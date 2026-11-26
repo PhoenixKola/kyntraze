@@ -1,5 +1,12 @@
 # Changelog
 
+## B38 Fracture Tactics: battle foundation
+- A separate turn-based party-battle mode behind a FRACTURE TACTICS title button, with its own save (`kyntraze-tactics-v1`), pure deterministic engine, Phaser battle scene and HUD. Fracture Rush is unchanged.
+- Slice: Kai base and Flarebound (real Rush sheets, hand-anchored beams, form reveal), a ranged and a melee foe, the Fracture Warden (two phases, break, named attack poses) on an ImageGen Gloam Circuit battlefield; Hollow Patrol and Fracture Warden practice encounters.
+- Visible foe intents, a turn queue, exact damage previews, dodge / parry timing (Standard, Extended or Automatic), optional attack timing, Guard / Charge / Transform, pause / leave / resume at safe boundaries.
+- ImageGen: battlefield, light overlay, mode crest and eight action icons. See docs/project/B38-STATUS.md.
+- B38 review fix pass: cleaned foe sheets (neighbour-frame spill), no HUD overlaps or description overflow, lone legal targets are picked automatically, pause menu has a close button, Flarebound no longer shows an orbiting halo.
+
 ## B37 Celestial Familiars
 - Every hero now fights beside a small beast companion: Kai's Solar Wyrmling (lunge-bite and fire burst), Ren's Ember Kit (three darting slashes at the most wounded foe), Sora's Dawn Fledgling (two feather flares), Vex's Abyssal Warden (a shove-and-stagger void pulse). It follows at a readable distance, assists every ~3-4 s (sooner right after a hero cast), flinches when the hero is hit, and cannot be hit or targeted.
 - Primal Overdrive fuses it into the hero (it sinks into the chest with a thread of light, a flash and a ring; no separate entity or attacks while Overdrive runs) and it re-forms from the hero when Overdrive ends. Defeat clears it; a revive summons it again.

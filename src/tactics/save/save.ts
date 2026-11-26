@@ -1,0 +1,43 @@
+/** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
+import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
+export const SAVE_VERSION = 1;
+export const SAVE_KEY = 'kyntraze-tactics-v1', QA_KEY = 'kyntraze-tactics-v1-qa';
+export interface Record1 { wins: number; losses: number; bestTurns: number | null }
+export interface Session { encounter: string; seed: number; training: boolean; snapshot: string; at: number }
+export interface TacticsSave { v: 1; settings: TacticsSettings; records: Record<string, Record1>; session: Session | null }
+export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
+export const blankSave = (): TacticsSave => ({ v: SAVE_VERSION, settings: { ...DEFAULT_SETTINGS }, records: {}, session: null });
+const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+/** Accepts any parsed JSON and returns a valid save, or null when it is unusable (wrong version, wrong shape). */
+export function validate(raw: unknown): TacticsSave | null {
+  if (!raw || typeof raw !== 'object') return null; const o = raw as Partial<TacticsSave>;
+  if (o.v !== SAVE_VERSION) return null;
+  const st = (o.settings ?? {}) as Partial<TacticsSettings>, settings: TacticsSettings = { timing: st.timing === 'extended' || st.timing === 'auto' ? st.timing : 'standard', quick: !!st.quick, reduced: !!st.reduced };
+  const records: Record<string, Record1> = {}; for (const [k, v] of Object.entries(o.records ?? {})) { const r = v as Partial<Record1>; records[k] = { wins: Math.max(0, Math.floor(num(r.wins))), losses: Math.max(0, Math.floor(num(r.losses))), bestTurns: r.bestTurns == null ? null : num(r.bestTurns) }; }
+  const se = o.session as Partial<Session> | null | undefined;
+  const session: Session | null = se && typeof se.snapshot === 'string' && typeof se.encounter === 'string' ? { encounter: se.encounter, seed: num(se.seed, 1), training: !!se.training, snapshot: se.snapshot, at: num(se.at) } : null;
+  return { v: SAVE_VERSION, settings, records, session };
+}
+export interface Loaded { save: TacticsSave; recovered: 'none' | 'backup' | 'fresh' }
+export function loadSave(kv: KV, key = SAVE_KEY): Loaded {
+  const read = (k: string): TacticsSave | null => { try { const t = kv.getItem(k); return t ? validate(JSON.parse(t)) : null; } catch { return null; } };
+  const main = read(key); if (main) return { save: main, recovered: 'none' };
+  const hadAny = kv.getItem(key) !== null || kv.getItem(`${key}.bak`) !== null; const bak = read(`${key}.bak`); if (bak) return { save: bak, recovered: 'backup' };
+  return { save: blankSave(), recovered: hadAny ? 'fresh' : 'none' };
+}
+/** Atomic-enough write: stage, verify by reading it back, keep the previous generation as a backup, then commit. Returns false (and leaves the old save intact) when storage fails. */
+export function writeSave(kv: KV, save: TacticsSave, key = SAVE_KEY): boolean {
+  try {
+    const text = JSON.stringify(save), tmp = `${key}.tmp`;
+    kv.setItem(tmp, text); if (kv.getItem(tmp) !== text) { kv.removeItem(tmp); return false; }
+    const old = kv.getItem(key); if (old) { try { if (validate(JSON.parse(old))) kv.setItem(`${key}.bak`, old); } catch { /* the old file was corrupt: keep the previous backup */ } }
+    kv.setItem(key, text); const ok = kv.getItem(key) === text; kv.removeItem(tmp); return ok;
+  } catch { return false; }
+}
+export function recordResult(save: TacticsSave, encounter: string, won: boolean, turns: number): TacticsSave {
+  const r = save.records[encounter] ?? { wins: 0, losses: 0, bestTurns: null };
+  return { ...save, records: { ...save.records, [encounter]: { wins: r.wins + (won ? 1 : 0), losses: r.losses + (won ? 0 : 1), bestTurns: won ? (r.bestTurns === null ? turns : Math.min(r.bestTurns, turns)) : r.bestTurns } } };
+}
+/** The browser store, or an in-memory fallback when storage is blocked. */
+export function browserKV(): KV { try { const t = '__kt'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
+export const activeKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : SAVE_KEY; } catch { return SAVE_KEY; } };
