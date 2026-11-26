@@ -1,0 +1,116 @@
+/** The battle HUD: turn queue, party cards, command rail, illustrated technique picker with exact previews (same resolver as the fight), target selection, timing prompts, pause and results. Everything is a real button (keyboard, pointer, gamepad); nothing shown here is a dead future-feature control. */
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { ASSET_BASE } from '../../app/assetBase';
+import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES } from '../content';
+import { RULES } from '../core/rules';
+import type { AbilityDef } from '../core/types';
+import type { BattleController, TacticsSettings } from '../presentation/BattleController';
+
+const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
+const PORTRAIT: Record<string, string[]> = { kai: [`${ASSET_BASE}ui/kai-portrait-base.png`, `${ASSET_BASE}ui/kai-portrait-f1.png`] };
+const CHIP: Record<string, { sheet: string }> = { pursuer: { sheet: 'art/tactics/foe_pursuer.webp' }, ranged: { sheet: 'art/enemies/ranged.png' }, warden: { sheet: 'art/tactics/foe_warden.webp' } };
+type Level = 'rail' | 'techs' | 'target';
+interface RailItem { id: 'attack' | 'techs' | 'guard' | 'charge' | 'form'; label: string; sub: string; icon: string; ab?: AbilityDef }
+const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscribe(l), () => ctl.version);
+
+function Bar({ v, max, cls, label, mark }: { v: number; max: number; cls: string; label?: string; mark?: number }) {
+  return <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}><i style={{ width: `${Math.max(0, Math.min(100, (v / max) * 100))}%` }}/>{mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }}/>}<b>{Math.round(v)}</b></div>;
+}
+function Chip({ id, enemy, art, hero, form }: { id: string; enemy: boolean; art?: string; hero?: string; form?: number }) {
+  if (!enemy) return <span className="tx-face" style={{ backgroundImage: `url(${PORTRAIT[hero ?? 'kai']?.[Math.min(form ?? 0, 1)] ?? PORTRAIT.kai[0]})` }} data-id={id}/>;
+  const c = CHIP[art ?? 'pursuer']; return <span className={`tx-face foe ${art}`} style={{ backgroundImage: `url(${ASSET_BASE}${c.sheet})` } as CSSProperties} data-id={id}/>;
+}
+
+export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave }: { ctl: BattleController; settings: TacticsSettings; onSettings: (s: TacticsSettings) => void; onRetry: () => void; onMenu: () => void; onLeave: () => void }) {
+  useCtl(ctl);
+  const s = ctl.state, disp = ctl.display, mode = ctl.mode, enc = ENCOUNTERS[s.encounter];
+  const heroes = s.actors.filter(a => a.side === 'hero'), foes = s.actors.filter(a => a.side === 'enemy' && !disp.actors[a.id]?.ko);
+  const [level, setLevel] = useState<Level>('rail'), [rail, setRail] = useState(0), [tech, setTech] = useState(0), [tgt, setTgt] = useState(0), [pending, setPending] = useState<string | null>(null), [paused, setPausedState] = useState(false), [pausePick, setPausePick] = useState(0);
+  const active = s.active ? s.actors.find(a => a.id === s.active) : null;
+  const abs = mode === 'command' ? ctl.abilities() : [];
+  const items: RailItem[] = useMemo(() => {
+    if (mode !== 'command') return [];
+    const atk = abs.find(a => a.kind === 'attack'), techs = abs.filter(a => a.kind === 'technique' || a.kind === 'signature'), tf = abs.find(a => a.kind === 'transform' || a.kind === 'revert'), out: RailItem[] = [];
+    if (atk) out.push({ id: 'attack', label: 'Attack', sub: atk.name, icon: atk.icon, ab: atk });
+    if (techs.length) out.push({ id: 'techs', label: 'Techniques', sub: `${techs.length} available`, icon: techs[0].icon });
+    const g = abs.find(a => a.kind === 'guard'), c = abs.find(a => a.kind === 'charge');
+    if (g) out.push({ id: 'guard', label: 'Guard', sub: '−45% next hit', icon: g.icon, ab: g }); if (c) out.push({ id: 'charge', label: 'Charge', sub: '+35 Energy', icon: c.icon, ab: c });
+    if (tf) out.push({ id: 'form', label: tf.kind === 'revert' ? 'Revert' : 'Transform', sub: tf.kind === 'revert' ? 'Back to base' : HEROES[active!.defId].forms[active!.form + 1]?.name ?? '', icon: tf.icon, ab: tf });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, ctl.version, active?.id]);
+  const techList = abs.filter(a => a.kind === 'technique' || a.kind === 'signature');
+  const why = useCallback((ab: AbilityDef, target?: string) => (active ? ctl.preview(ab.id, target)?.reason ?? null : null), [ctl, active]);
+  const aim = pending ? ABILITIES[pending] : null, targets = aim && active ? ctl.preview(aim.id)?.legalTargets.filter(id => !disp.actors[id]?.ko) ?? [] : [];
+  useEffect(() => { if (mode !== 'command') { setLevel('rail'); setPending(null); ctl.hoverTargets = []; } }, [mode, ctl]);
+  useEffect(() => { if (level === 'target' && aim) { const id = targets[Math.min(tgt, targets.length - 1)]; const pv = id ? ctl.preview(aim.id, id) : null; ctl.hoverTargets = pv ? pv.targets.map(t => t.id) : id ? [id] : []; ctl.touch(); } else if (ctl.hoverTargets.length) { ctl.hoverTargets = []; } }, [level, tgt, pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openAim = (ab: AbilityDef) => { const r = why(ab); if (r) { ctl.message = r; ctl.touch(); return; } const pv = ctl.preview(ab.id); const legal = pv?.legalTargets.filter(id => !disp.actors[id]?.ko) ?? []; if (pv?.needsTarget && legal.length === 1) { if (!ctl.choose({ ability: ab.id, target: legal[0] })) { setLevel('rail'); setPending(null); } } else if (pv?.needsTarget) { setPending(ab.id); setTgt(0); setLevel('target'); } else ctl.choose({ ability: ab.id }); };
+  const pickRail = (i: number) => { const it = items[i]; if (!it) return; setRail(i); if (it.id === 'techs') { setTech(0); setLevel('techs'); } else if (it.ab) openAim(it.ab); };
+  const confirmTarget = (idx = tgt) => { const id = targets[Math.min(idx, targets.length - 1)]; if (!aim || !id) return; const e = ctl.choose({ ability: aim.id, target: id }); if (e) return; setLevel('rail'); setPending(null); };
+  const back = () => { if (level === 'target') { setLevel(techList.some(t => t.id === pending) ? 'techs' : 'rail'); setPending(null); } else if (level === 'techs') setLevel('rail'); else if (mode === 'command') setPausedState(true); };
+
+  const key = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  key.current = (e: KeyboardEvent) => {
+    const k = e.key.toLowerCase(), c = (...ks: string[]) => ks.includes(k);
+    if (paused) { if (c('escape')) { setPausedState(false); ctl.setPaused(false); } else if (c('arrowup', 'w')) setPausePick(p => (p + 2) % 3); else if (c('arrowdown', 's')) setPausePick(p => (p + 1) % 3); else if (c('enter', ' ', 'z')) { [() => { setPausedState(false); ctl.setPaused(false); }, onMenu, onLeave][pausePick](); } else return; e.preventDefault(); return; }
+    if (c('escape') && mode === 'reaction') { setPausedState(true); ctl.setPaused(true); e.preventDefault(); return; }
+    if (mode === 'reaction') { if (c(' ', 'shift', 'j', 'z')) ctl.pressReaction('dodge'); else if (c('f', 'k', 'control', 'x')) ctl.pressReaction('parry'); else return; e.preventDefault(); return; }
+    if (mode === 'timing') { if (c(' ', 'enter', 'z')) ctl.pressAttack(); else if (c('escape', 'x', 'backspace')) ctl.cancelTiming(); else return; e.preventDefault(); return; }
+    if (mode === 'over') { if (c('enter', ' ')) onRetry(); else return; e.preventDefault(); return; }
+    if (mode !== 'command') { if (c('escape')) { setPausedState(true); ctl.setPaused(true); e.preventDefault(); } return; }
+    if (level === 'rail') { if (c('arrowup', 'w')) setRail(r => (r + items.length - 1) % items.length); else if (c('arrowdown', 's')) setRail(r => (r + 1) % items.length); else if (c('enter', ' ', 'z')) pickRail(rail); else if (/^[1-5]$/.test(k)) pickRail(Number(k) - 1); else if (c('escape')) { setPausedState(true); ctl.setPaused(true); } else return; }
+    else if (level === 'techs') { if (c('arrowup', 'w')) setTech(t => (t + techList.length - 1) % techList.length); else if (c('arrowdown', 's')) setTech(t => (t + 1) % techList.length); else if (c('enter', ' ', 'z')) openAim(techList[tech]); else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail'); else return; }
+    else if (c('arrowleft', 'a', 'arrowup', 'w')) setTgt(t => (t + targets.length - 1) % targets.length); else if (c('arrowright', 'd', 'arrowdown', 's')) setTgt(t => (t + 1) % targets.length); else if (c('enter', ' ', 'z')) confirmTarget(); else if (c('escape', 'x', 'backspace')) back(); else return;
+    e.preventDefault();
+  };
+  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.repeat && (ctl.mode === 'reaction' || ctl.mode === 'timing')) return; key.current(e); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [ctl]);
+  // gamepad (D-pad / left stick to move, A confirm, B back, X parry, Start pause): polled, edge-triggered
+  useEffect(() => {
+    let raf = 0; const prev: boolean[] = []; const press = (name: string) => key.current({ key: name, repeat: false, preventDefault() { /* noop */ } } as unknown as KeyboardEvent);
+    const map: [number, string][] = [[12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [0, ' '], [1, 'Escape'], [2, 'f'], [9, 'Escape']];
+    const loop = () => { const gp = navigator.getGamepads?.()[0]; if (gp) { for (const [b, name] of map) { const d = !!gp.buttons[b]?.pressed; if (d && !prev[b]) press(name); prev[b] = d; } const ax = gp.axes[0] ?? 0, ay = gp.axes[1] ?? 0; const st = [ay < -0.6, ay > 0.6, ax < -0.6, ax > 0.6]; ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].forEach((n, i) => { const id = 100 + i; if (st[i] && !prev[id]) press(n); prev[id] = st[i]; }); } raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf);
+  }, []);
+  useEffect(() => { const blur = () => { if (ctl.mode !== 'over') { ctl.setPaused(true); } }; const focus = () => { if (!paused) ctl.setPaused(false); }; window.addEventListener('blur', blur); window.addEventListener('focus', focus); return () => { window.removeEventListener('blur', blur); window.removeEventListener('focus', focus); }; }, [ctl, paused]);
+  useEffect(() => { if (!paused && ctl.paused && document.hasFocus()) ctl.setPaused(false); }, [paused, ctl]);
+
+  const focusItem = level === 'rail' ? items[rail] : null, focusAb = level === 'techs' ? techList[tech] : level === 'target' ? aim : focusItem?.ab ?? null;
+  const prevTarget = level === 'target' ? targets[Math.min(tgt, targets.length - 1)] : foes[0]?.id;
+  const pv = focusAb && active ? ctl.preview(focusAb.id, prevTarget) : null;
+  const p = ctl.prompt;
+  const reaction = mode === 'reaction' && p ? p : null;
+  const openPause = () => { setPausedState(true); ctl.setPaused(true); };
+  return <div className="tx-hud" data-testid="tx-hud" data-mode={mode}>
+    <div className="tx-top">
+      <div className="tx-enc"><b>{enc.name}</b><small>{enc.boss ? 'Boss' : 'Encounter'} · Round {Math.max(1, s.stats.rounds ?? 1)}</small></div>
+      <ol className="tx-queue" aria-label="Turn order" data-testid="tx-queue">{disp.queue.slice(0, RULES.queueLen).map((q, i) => { const a = s.actors.find(x => x.id === q.actor)!, enemy = a.side === 'enemy', it = disp.actors[a.id]?.intent, ab = it ? ABILITIES[it.ability] : null; return <li key={`${q.actor}-${i}`} className={`${enemy ? 'foe' : 'hero'} ${i === 0 ? 'now' : ''}`} title={a.name}><Chip id={a.id} enemy={enemy} art={enemy ? ENEMIES[a.defId].art : undefined} hero={a.defId} form={disp.actors[a.id]?.form}/>{enemy && ab && <img src={ico(ab.icon)} alt={ab.name} draggable={false}/>}<em>{i === 0 ? 'NOW' : i + 1}</em></li>; })}</ol>
+      <button type="button" className="tx-btn quiet" onClick={openPause} data-testid="tx-pause">PAUSE</button>
+    </div>
+    <div className="tx-party">{heroes.map(h => { const d = disp.actors[h.id], def = HEROES[h.defId], next = def.forms[d.form + 1];
+      return <div key={h.id} className={`tx-card ${active?.id === h.id && mode !== 'presenting' ? 'on' : ''} ${d.ko ? 'ko' : ''}`} data-testid={`tx-party-${h.id}`}>
+        <Chip id={h.id} enemy={false} hero={h.defId} form={d.form}/>
+        <div className="tx-card-body"><header><b>{h.name}</b><span className={`tx-form ${d.form ? 'f1' : ''}`}>{def.forms[d.form].name}</span>{d.guard && <span className="tx-guard">GUARD</span>}</header>
+          <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP"/><Bar v={d.energy} max={RULES.energyMax} cls="en" label="Energy"/><Bar v={d.drive} max={RULES.driveMax} cls={`dr ${next && d.drive >= next.entry ? 'ready' : ''}`} label="Drive" mark={next?.entry}/>
+          <small className="tx-lab"><span>HP</span><span>ENERGY</span><span>DRIVE{next && d.drive >= next.entry ? ' — READY' : next ? ` (${next.entry} to awaken)` : d.form ? ` — ${Math.max(0, h.formLeft)} turns` : ''}</span></small></div></div>; })}</div>
+    {mode === 'command' && <nav className="tx-rail" aria-label="Commands" data-testid="tx-rail">{items.map((it, i) => { const r = it.ab ? why(it.ab, foes[0]?.id) : null; return <button key={it.id} type="button" className={`tx-cmd ${rail === i && level === 'rail' ? 'focus' : ''} ${r ? 'locked' : ''}`} onClick={() => pickRail(i)} onMouseEnter={() => { if (level === 'rail') setRail(i); }} data-testid={`tx-cmd-${it.id}`} aria-label={`${it.label}: ${it.sub}${r ? `. ${r}` : ''}`}><img src={ico(it.icon)} alt="" draggable={false}/><span><b>{it.label}</b><small>{r ?? it.sub}</small></span><kbd>{i + 1}</kbd></button>; })}</nav>}
+    {mode === 'command' && <div className="tx-center">
+    {level === 'techs' && <section className="tx-techs" aria-label="Techniques" data-testid="tx-techs">{techList.map((a, i) => { const r = why(a); return <button key={a.id} type="button" className={`tx-tech ${tech === i ? 'focus' : ''} ${r ? 'locked' : ''}`} onClick={() => { setTech(i); openAim(a); }} onMouseEnter={() => setTech(i)} data-testid={`tx-tech-${a.id}`}><img src={ico(a.icon)} alt="" draggable={false}/><span><b>{a.name}</b><small>{a.kind === 'signature' ? 'SIGNATURE · ' : ''}{a.cost} EN · {a.target === 'all' ? 'All enemies' : a.target === 'adjacent' ? 'Target + neighbours' : a.target === 'self' ? 'Self' : 'One enemy'}{a.cooldown ? ` · CD ${a.cooldown}` : ''}</small>{r && <em>{r}</em>}</span></button>; })}</section>}
+    {level === 'target' && <div className="tx-targets" data-testid="tx-targets"><p>Select a target <kbd>←</kbd><kbd>→</kbd> <kbd>Enter</kbd> confirm · <kbd>Esc</kbd> back</p><div>{targets.map((id, i) => { const a = s.actors.find(x => x.id === id)!; return <button key={id} type="button" className={tgt === i ? 'focus' : ''} onClick={() => { setTgt(i); confirmTarget(i); }} onMouseEnter={() => setTgt(i)} data-testid={`tx-target-${id}`}>{a.name} <small>{disp.actors[id]?.hp}/{a.maxHp}</small></button>; })}</div></div>}
+    {pv && focusAb && <aside className="tx-preview" data-testid="tx-preview"><header><img src={ico(focusAb.icon)} alt="" draggable={false}/><div><b>{focusAb.name}</b><small>{focusAb.kind === 'enemy' ? '' : `${pv.cost ? `${pv.cost} Energy · ` : ''}Delay ${pv.delay.toFixed(2)}${pv.cooldown ? ` · cooldown ${pv.cooldown}` : ''}`}</small></div></header><p>{focusAb.text}</p>
+      {pv.targets.length > 0 && <ul>{pv.targets.map(t => { const a = s.actors.find(x => x.id === t.id)!; return <li key={t.id}><span>{a.name}</span><b>{t.perHit.length > 1 ? `${t.perHit.join(' + ')} = ` : ''}{t.total}</b>{t.weak > 1 && <em className="w">WEAK</em>}{t.weak < 1 && <em className="r">RESIST</em>}{t.lethal && <em className="k">LETHAL</em>}</li>; })}</ul>}
+      <footer>{pv.breakPower > 0 && <span>Break {pv.breakPower}</span>}{pv.critChance > 0 && pv.targets.length > 0 && <span>Crit {Math.round(pv.critChance * 100)}% ×1.5</span>}{pv.status.map(x => <span key={x} className="st">{x}</span>)}{pv.reason && <span className="no">{pv.reason}</span>}</footer></aside>}
+    </div>}
+    {ctl.message && mode === 'command' && <div className="tx-toast" role="status">{ctl.message}</div>}
+    {reaction && <div className="tx-react" data-testid="tx-react" aria-live="assertive"><p>{reaction.live ? 'NOW' : 'READ THE TELL'}</p><div>{(['dodge', 'parry'] as const).map(kind => <button key={kind} type="button" className={`tx-rbtn ${reaction.kinds.includes(kind) ? '' : 'off'}`} onClick={() => ctl.pressReaction(kind)} data-testid={`tx-prompt-${kind}`}><kbd>{kind === 'dodge' ? 'SPACE' : 'F'}</kbd><b>{kind === 'dodge' ? 'DODGE' : 'PARRY'}</b><small>{reaction.kinds.includes(kind) ? (kind === 'dodge' ? 'perfect = no damage' : 'perfect = ×0.25 + counter') : 'cannot answer this'}</small></button>)}</div></div>}
+    {mode === 'timing' && <div className="tx-react slim" data-testid="tx-timing" aria-live="assertive"><p>Press <kbd>SPACE</kbd> when the ring meets the mark <small>(optional · perfect = +15%)</small></p><button type="button" className="tx-rbtn" onClick={() => ctl.pressAttack()} data-testid="tx-prompt-attack"><b>STRIKE</b></button></div>}
+    {mode === 'presenting' && s.active && <div className="tx-acting" aria-hidden="true"/>}
+    {mode === 'over' && ctl.result && <div className="tx-results" data-testid="tx-results" role="dialog" aria-label="Battle results"><section className={ctl.result.outcome}><img className="crest" src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><h2>{ctl.result.outcome === 'won' ? 'VICTORY' : 'DEFEAT'}</h2><p>{enc.name}</p>
+      <dl><div><dt>Turns</dt><dd>{ctl.result.turns}</dd></div><div><dt>Damage dealt</dt><dd>{Math.round(ctl.result.damageDealt)}</dd></div><div><dt>Damage taken</dt><dd>{Math.round(ctl.result.damageTaken)}</dd></div><div><dt>Perfect strikes</dt><dd>{ctl.result.perfects}</dd></div></dl>
+      <small>Practice battle: no rewards, nothing here touches Fracture Rush.</small><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={onRetry} data-testid="tx-retry" autoFocus>RETRY</button><button type="button" className="tx-btn" onClick={onMenu} data-testid="tx-exit">BACK TO TACTICS</button></div></section></div>}
+    {paused && <div className="tx-results pause" data-testid="tx-pausemenu" role="dialog" aria-label="Paused"><section><button type="button" className="tx-x" onClick={() => { setPausedState(false); ctl.setPaused(false); }} aria-label="Close pause menu" data-testid="tx-pause-close">×</button><h2>PAUSED</h2>
+      <div className="tx-set"><label>Timing<select value={settings.timing} onChange={e => onSettings({ ...settings, timing: e.target.value as TacticsSettings['timing'] })} data-testid="tx-set-timing"><option value="standard">Standard (600 ms)</option><option value="extended">Extended (×1.6)</option><option value="auto">Automatic defence (×0.7)</option></select></label>
+        <label className="chk"><input type="checkbox" checked={settings.quick} onChange={e => onSettings({ ...settings, quick: e.target.checked })}/>Quick presentation</label><label className="chk"><input type="checkbox" checked={settings.reduced} onChange={e => onSettings({ ...settings, reduced: e.target.checked })}/>Reduced effects</label></div>
+      <div className="tx-actions col">{['RESUME', 'BACK TO MENU', 'LEAVE BATTLE'].map((l, i) => <button key={l} type="button" className={`tx-btn ${pausePick === i ? 'focus' : ''} ${i === 0 ? 'primary' : ''}`} onClick={() => [() => { setPausedState(false); ctl.setPaused(false); }, onMenu, onLeave][i]()} onMouseEnter={() => setPausePick(i)} data-testid={['tx-resume', 'tx-tomenu', 'tx-leave'][i]}>{l}</button>)}</div><small>Leaving keeps your place: you can resume from the Tactics menu.</small></section></div>}
+    {mode === 'loading' && <div className="tx-loading" data-testid="tx-loading"><img src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><p>PREPARING THE BATTLEFIELD</p></div>}
+  </div>;
+}

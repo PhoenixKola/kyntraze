@@ -1,0 +1,37 @@
+/** All shared Tactics tuning (contract v1). One place; nothing here is read from the UI or the presenter. Pure functions only. */
+import type { Grade, TimingGrade } from './types';
+export const RULES = {
+  tickBase: 1000, energyMax: 100, driveMax: 100, odMax: 100, startEnergy: 60, queueLen: 8,
+  basic: { delay: 1, energy: 15, drive: 15 },
+  guard: { delay: 0.85, energy: 10, drive: 10, mul: 0.55 },
+  charge: { delay: 1, energy: 35, drive: 25 },
+  transform: { delay: 0.9, cost: 20 }, revert: { delay: 0.9 },
+  techniqueDrive: 10, hitDrive: 8,
+  crit: 1.5, weak: 1.25, resist: 0.75, perfectAttack: 1.15,
+  expose: 1.25, breakWeak: 1.5, staggerDelay: 0.8,
+  react: { dodgePerfect: 0, parryPerfect: 0.25, good: 0.7, standard: 0.7, counterCoef: 0.6 },
+  /** milliseconds; `scale` stretches every window in the extended mode */
+  window: { total: 600, perfect: 160, good: 400, extended: 1.6, attackClose: 520, attackPerfect: 180 },
+  /** Form tiers: Drive spent to enter, damage and SPD multipliers, per-own-action drain and the cap on subsequent own actions. Index 0 unused (base). */
+  tiers: [null, { cost: 20, dmg: 1.3, spd: 1.05, drain: 10, acts: 6 }] as const,
+} as const;
+export const timingScale = (mode: 'standard' | 'extended'): number => (mode === 'extended' ? RULES.window.extended : 1);
+/** Grades a defensive press `ms` after the cue started. Perfect = the central 160 ms of the 600 ms window, good = the central 400 ms, anything else (or no press) is a miss. */
+export function gradeReaction(ms: number | null, scale = 1): Grade {
+  if (ms === null || ms < 0) return 'miss';
+  const w = RULES.window, c = (w.total * scale) / 2, d = Math.abs(ms - c);
+  if (ms > w.total * scale) return 'miss';
+  return d <= (w.perfect * scale) / 2 ? 'perfect' : d <= (w.good * scale) / 2 ? 'good' : 'miss';
+}
+/** Grades an attack press against the closing ring: only the central beat is perfect, anything else is an ordinary hit (never a penalty). */
+export function gradeAttack(ms: number | null, scale = 1): TimingGrade {
+  if (ms === null) return 'ok';
+  return Math.abs(ms - RULES.window.attackClose * scale) <= (RULES.window.attackPerfect * scale) / 2 ? 'perfect' : 'ok';
+}
+/** The multiplier a defensive result applies to one eligible hit (0 = a perfect dodge). Parry perfect also earns a counter, decided by the caller. */
+export function reactionMul(kind: 'dodge' | 'parry' | 'standard' | 'none', grade: Grade | 'standard' | 'none'): number {
+  if (kind === 'none' || grade === 'miss' || grade === 'none') return 1;
+  if (kind === 'standard' || grade === 'standard') return RULES.react.standard;
+  if (grade === 'good') return RULES.react.good;
+  return kind === 'dodge' ? RULES.react.dodgePerfect : RULES.react.parryPerfect;
+}

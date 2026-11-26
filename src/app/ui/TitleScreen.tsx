@@ -2,9 +2,9 @@ import { ASSET_BASE } from '../assetBase';
 import type { SaveV1 } from '../../sim/SaveSystem';
 import { HintBar } from './Chrome';
 import { MarksBadge } from './ProgressionScreen';
-interface Props { onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
+interface Props { onTactics?: () => void; onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
 /** B29 title: one dominant action that leads into the Fracture Nexus, two quiet secondary actions, and a single lower strip (progress on the left, controls in the middle, expansion on the right). */
-export function TitleScreen({ onArchives, onPlay, onSettings, onProgress, save }: Props) {
+export function TitleScreen({ onTactics, onArchives, onPlay, onSettings, onProgress, save }: Props) {
   return <main className="title-layout t29" data-testid="title-screen">
     <div className="title-art" aria-hidden="true"/>
     <div className="title-shade" aria-hidden="true"/>
@@ -17,6 +17,7 @@ export function TitleScreen({ onArchives, onPlay, onSettings, onProgress, save }
       <p className="title-subtitle">MOVE FAST. BREAK THE HORDE. CHARGE THE FRACTURE.</p>
       <div className="title-buttons">
         <button className="b29-cta t29-main" onClick={onPlay} data-testid="play-button" data-pad-default data-pad-start><b>ENTER THE FRACTURE</b><small>Open the Fracture Nexus</small></button>
+        {onTactics && <button className="b29-quiet t29-sec t29-tactics" onClick={onTactics} data-testid="tactics-button">FRACTURE TACTICS</button>}
         <button className="b29-quiet t29-sec" onClick={onProgress} data-testid="archives-button">ARCHIVES</button>
         <button className="b29-quiet t29-sec" onClick={onSettings}>SETTINGS</button>
       </div>
