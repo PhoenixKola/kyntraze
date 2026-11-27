@@ -62,3 +62,7 @@ HUD: upper turn queue/intent, enemy HP and break/status/target indicators near s
 ## Workflow and acceptance (all batches)
 
 Single agent, no subagents. No review folders committed; evidence under gitignored `test-results/`; concise `docs/project/Bxx-STATUS.md` with real results, assets and residual issues. No unrelated updates or commits/push without explicit authorization. Read repo instructions, inspect git status and prior gates. Run focused tests for all changed mechanics, typecheck/build, representative live normal-speed Chrome gameplay (not exclusively QA hooks/headless screenshots); actual controller/audio only report if tested. Compare visual gameplay at real scale. Profile representative heavy encounter relative to initial baseline on same environment; bounded particles, texture lifecycle, no accumulating timers/objects. Record short normal-speed clips if environment permits, don't claim unseen/heard verification. If blocked, provide exact commands and missing gate; do not advance or mark visual acceptance based on unit tests. Run broader regression at B38 and B43 and targeted Rush smoke each batch. Don't waste hours repeatedly running redundant suites. Owner acceptance before next batch execution. Stop after the specified scope. Do not invent new dependencies, rewrite accepted art, or auto-advance.
+
+## Decisions after B38
+
+- **No flight in Tactics** (owner, B39): Skybreaker is not a command and needs no airborne state; do not add it in later batches.

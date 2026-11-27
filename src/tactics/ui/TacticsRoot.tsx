@@ -5,12 +5,14 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { ENCOUNTERS, ENCOUNTER_IDS, ENEMIES } from '../content';
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
 import { BattleScene } from '../presentation/BattleScene';
+import { restore as restoreState } from '../core/engine';
+import { PartySelect } from './PartySelect';
 import { SH, SW } from '../presentation/views';
 import { activeKey, browserKV, loadSave, recordResult, writeSave, type TacticsSave } from '../save/save';
 import { BattleHud } from './BattleHud';
 import '../tactics.css';
 
-interface Run { id: string; seed: number; training: boolean; restore?: string; serial: number }
+interface Run { id: string; seed: number; training: boolean; party: string[]; restore?: string; serial: number }
 const seedNow = () => (Date.now() ^ (Math.floor(Math.random() * 0x7fffffff))) & 0x7fffffff;
 const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
 
@@ -18,11 +20,11 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onMenu }
   const host = useRef<HTMLDivElement>(null);
   const ctl = useMemo(() => {
     const hooks = {
-      onSafe: (json: string) => persist({ ...saveRef.current, session: { encounter: run.id, seed: run.seed, training: run.training, snapshot: json, at: Date.now() } }),
+      onSafe: (json: string) => persist({ ...saveRef.current, session: { encounter: run.id, seed: run.seed, training: run.training, party: run.party, snapshot: json, at: Date.now() } }),
       onOver: (r: Result) => persist({ ...recordResult(saveRef.current, run.id, r.outcome === 'won', r.turns), session: null }),
     };
     const restored = run.restore ? BattleController.fromSnapshot(run.restore, run.seed, settings, hooks) : null;
-    return restored ?? new BattleController(run.id, run.seed, settings, { training: run.training }, hooks);
+    return restored ?? new BattleController(run.id, run.seed, settings, { training: run.training, party: run.party }, hooks);
     // a battle is created once per run (serial); settings are applied live below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run.serial]);
@@ -31,7 +33,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onMenu }
     const el = host.current; if (!el) return;
     const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, backgroundColor: '#070d12', pixelArt: false, antialias: false, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new BattleScene(ctl)], input: { keyboard: false, gamepad: false } });
     if (import.meta.env.DEV) (window as unknown as { __TX_QA__?: unknown }).__TX_QA__ = { ctl, game };
-    const nearest = () => { for (const k of Object.keys(game.textures.list)) if (k.startsWith('tx-kai') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST); };
+    const nearest = () => { for (const k of Object.keys(game.textures.list)) if (k.startsWith('tx-h-') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST); };
     const t = window.setInterval(() => { if (ctl.mode !== 'loading') { nearest(); window.clearInterval(t); } }, 120);
     return () => { window.clearInterval(t); delete (window as unknown as { __TX_QA__?: unknown }).__TX_QA__; game.destroy(true); };
   }, [ctl]);
@@ -46,27 +48,29 @@ export function TacticsRoot({ onExit }: { onExit: () => void }) {
   const persist = useCallback((s: TacticsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setErr(true); else setErr(false); }, [kv, key]);
   const [run, setRun] = useState<Run | null>(null), [sel, setSel] = useState(0), [serial, setSerial] = useState(0), [training, setTraining] = useState(false);
   const settings = save.settings; const setSettings = (s: TacticsSettings) => persist({ ...saveRef.current, settings: s });
-  const start = (id: string, tr = training) => { setSerial(n => n + 1); setRun({ id, seed: seedNow(), training: tr, serial: serial + 1 }); };
-  const resume = () => { const se = saveRef.current.session; if (!se) return; setSerial(n => n + 1); setRun({ id: se.encounter, seed: se.seed, training: se.training, restore: se.snapshot, serial: serial + 1 }); };
+  const [picking, setPicking] = useState<string | null>(null);
+  const start = (id: string, party: string[], tr = training) => { setSerial(n => n + 1); setPicking(null); setRun({ id, seed: seedNow(), training: tr, party, serial: serial + 1 }); };
+  const resume = () => { const se = saveRef.current.session; if (!se) return; setSerial(n => n + 1); setRun({ id: se.encounter, seed: se.seed, training: se.training, party: se.party, restore: se.snapshot, serial: serial + 1 }); };
   const toMenu = () => { setRun(null); };
-  useEffect(() => { if (run) return; const h = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (k === 'escape') onExit(); else if (['arrowup', 'arrowleft', 'w', 'a'].includes(k)) setSel(s => (s + ENCOUNTER_IDS.length - 1) % ENCOUNTER_IDS.length); else if (['arrowdown', 'arrowright', 's', 'd'].includes(k)) setSel(s => (s + 1) % ENCOUNTER_IDS.length); else if (k === 'enter' || k === ' ') start(ENCOUNTER_IDS[sel]); else return; e.preventDefault(); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); });
-  if (run) return <Battle key={run.serial} run={run} settings={settings} saveRef={saveRef} persist={persist} onSettings={setSettings} onRetry={() => start(run.id, run.training)} onMenu={toMenu}/>;
-  const session = save.session;
+  useEffect(() => { if (run || picking) return; const h = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); if (k === 'escape') onExit(); else if (['arrowup', 'arrowleft', 'w', 'a'].includes(k)) setSel(s => (s + ENCOUNTER_IDS.length - 1) % ENCOUNTER_IDS.length); else if (['arrowdown', 'arrowright', 's', 'd'].includes(k)) setSel(s => (s + 1) % ENCOUNTER_IDS.length); else if (k === 'enter' || k === ' ') setPicking(ENCOUNTER_IDS[sel]); else return; e.preventDefault(); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); });
+  if (run) return <Battle key={run.serial} run={run} settings={settings} saveRef={saveRef} persist={persist} onSettings={setSettings} onRetry={() => start(run.id, run.party, run.training)} onMenu={toMenu}/>;
+  if (picking) return <PartySelect encounter={picking} initial={save.party} onBack={() => setPicking(null)} onBegin={party => { persist({ ...saveRef.current, party }); start(picking, party); }}/>;
+  // a battle saved by an older rules version cannot be resumed
+  const session = save.session && restoreState(save.session.snapshot) ? save.session : null;
   return <main className="tx-menu" data-testid="tx-menu"><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/gloam_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
-    <span className="tx-kai" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/kai/east/sheets/kai_east_idle.png)` }}/>
-    <header><button type="button" className="tx-btn quiet" onClick={onExit} data-testid="tx-back">← BACK</button><div className="tx-title"><img src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><div><p>KYNTRAZE</p><h1>FRACTURE TACTICS</h1><small>A turn-based party battle mode · practice slice</small></div></div></header>
+    <header><button type="button" className="tx-btn quiet" onClick={onExit} data-testid="tx-back">← BACK</button><div className="tx-title"><img src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><div><p>KYNTRAZE</p><h1>FRACTURE TACTICS</h1><small>A turn-based party battle mode · practice battles</small></div></div></header>
     {(note || err) && <p className="tx-note" role="alert">{err ? 'Could not write the Tactics save (storage blocked or full). You can keep playing; progress will not persist.' : note}<button type="button" onClick={() => setNote('')} aria-label="Dismiss">×</button></p>}
-    <section className="tx-cards" aria-label="Practice encounters">{ENCOUNTER_IDS.map((id, i) => { const e = ENCOUNTERS[id], r = save.records[id], art = ENEMIES[e.enemies[0]].art;
-      return <button key={id} type="button" className={`tx-enc-card ${sel === i ? 'on' : ''}`} onClick={() => { setSel(i); start(id); }} onMouseEnter={() => setSel(i)} data-testid={`tx-card-${id}`}>
+    <section className="tx-cards" aria-label="Practice encounters">{ENCOUNTER_IDS.map((id, i) => { const e = ENCOUNTERS[id], r = save.records[id], art = ENEMIES[e.sizes[0].enemies[0]].art;
+      return <button key={id} type="button" className={`tx-enc-card ${sel === i ? 'on' : ''}`} onClick={() => { setSel(i); setPicking(id); }} onMouseEnter={() => setSel(i)} data-testid={`tx-card-${id}`}>
         <span className={`tx-enc-art ${art}`} style={{ backgroundImage: `url(${ASSET_BASE}${art === 'warden' || art === 'pursuer' ? `art/tactics/foe_${art}.webp` : `art/enemies/${art}.png`})` }} aria-hidden="true"/>
-        <b>{e.name}</b><small>{e.boss ? 'BOSS · 2 PHASES' : `${e.enemies.length} FOES`}</small><p>{e.text}</p><em>{r ? `${r.wins} won · ${r.losses} lost${r.bestTurns ? ` · best ${r.bestTurns} turns` : ''}` : 'Not yet attempted'}</em><i className="go">BEGIN ›</i></button>; })}</section>
+        <b>{e.name}</b><small>{e.boss ? 'BOSS · 2 PHASES' : `${e.sizes[0].enemies.length} TO ${e.sizes[2].enemies.length} FOES`}</small><p>{e.text}</p><em>{r ? `${r.wins} won · ${r.losses} lost${r.bestTurns ? ` · best ${r.bestTurns} turns` : ''}` : 'Not yet attempted'}</em><i className="go">CHOOSE PARTY ›</i></button>; })}</section>
     <aside className="tx-side"><h3>Battle options</h3>
       <label>Timing prompts<select value={settings.timing} onChange={e => setSettings({ ...settings, timing: e.target.value as TacticsSettings['timing'] })} data-testid="tx-opt-timing"><option value="standard">Standard · 600 ms window</option><option value="extended">Extended · wider windows</option><option value="auto">Automatic defence (no prompts)</option></select></label>
       <label className="chk"><input type="checkbox" checked={settings.quick} onChange={e => setSettings({ ...settings, quick: e.target.checked })} data-testid="tx-opt-quick"/>Quick presentation</label>
       <label className="chk"><input type="checkbox" checked={settings.reduced} onChange={e => setSettings({ ...settings, reduced: e.target.checked })}/>Reduced effects</label>
-      <label className="chk"><input type="checkbox" checked={training} onChange={e => setTraining(e.target.checked)} data-testid="tx-opt-training"/>Training: Drive starts full <small>(try Flarebound at once)</small></label>
+      <label className="chk"><input type="checkbox" checked={training} onChange={e => setTraining(e.target.checked)} data-testid="tx-opt-training"/>Training: Drive starts full <small>(try any form at once)</small></label>
       {session && <div className="tx-resume"><b>Battle in progress</b><small>{ENCOUNTERS[session.encounter]?.name ?? 'Battle'}{session.training ? ' · training' : ''}</small><button type="button" className="tx-btn primary" onClick={resume} data-testid="tx-resume-battle">RESUME</button></div>}
-      <p className="tx-hint"><kbd>↑↓</kbd> choose · <kbd>Enter</kbd> begin · <kbd>Esc</kbd> back. In battle: arrows, Enter, Esc; <kbd>Space</kbd> dodge, <kbd>F</kbd> parry. Gamepad: D-pad, A, B, X.</p>
+      <p className="tx-hint"><kbd>↑↓</kbd> choose · <kbd>Enter</kbd> pick party · <kbd>Esc</kbd> back. In battle: arrows, Enter, Esc; <kbd>Space</kbd> dodge, <kbd>F</kbd> parry. Gamepad: D-pad, A, B, X.</p>
       <img className="tx-ic" src={ico('tx_guard')} alt="" draggable={false}/></aside>
   </main>;
 }

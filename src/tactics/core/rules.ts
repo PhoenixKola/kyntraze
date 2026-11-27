@@ -12,8 +12,13 @@ export const RULES = {
   react: { dodgePerfect: 0, parryPerfect: 0.25, good: 0.7, standard: 0.7, counterCoef: 0.6 },
   /** milliseconds; `scale` stretches every window in the extended mode */
   window: { total: 600, perfect: 160, good: 400, extended: 1.6, attackClose: 520, attackPerfect: 180 },
-  /** Form tiers: Drive spent to enter, damage and SPD multipliers, per-own-action drain and the cap on subsequent own actions. Index 0 unused (base). */
-  tiers: [null, { cost: 20, dmg: 1.3, spd: 1.05, drain: 10, acts: 6 }] as const,
+  /** Form tiers, the contract's ceilings: damage and SPD multipliers, per-own-action Drive drain and the cap on subsequent own actions. A form may sit below its damage ceiling in exchange for something else. Entry always costs transform.cost. */
+  tiers: [null, { dmg: 1.3, spd: 1.05, drain: 10, acts: 6 }, { dmg: 1.6, spd: 1.08, drain: 15, acts: 5 }, { dmg: 1.9, spd: 1.1, drain: 20, acts: 4 }] as const,
+  /** passives and formation */
+  passive: { furyMax: 0.2, evasionEvery: 3, evasionCounter: 0.6, riposte: 1.6, hunter: 1.2 },
+  perfectParryStance: 1.5,
+  /** how likely a foe is to aim at the front, middle and back hero */
+  formation: [3, 2, 1.5],
 } as const;
 export const timingScale = (mode: 'standard' | 'extended'): number => (mode === 'extended' ? RULES.window.extended : 1);
 /** Grades a defensive press `ms` after the cue started. Perfect = the central 160 ms of the 600 ms window, good = the central 400 ms, anything else (or no press) is a miss. */

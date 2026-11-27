@@ -7,7 +7,7 @@ test('title entry, pause, leave, resume, retry, exit: one canvas at a time, Rush
   await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await expect(page.getByTestId('title-screen')).toBeVisible(); await page.screenshot({ path: 'test-results/tx/30-title.png' });
   const before = await rush(page);
   await page.getByTestId('tactics-button').click(); await expect(page.getByTestId('tx-menu')).toBeVisible(); await expect(page.getByTestId('title-screen')).toHaveCount(0);
-  await page.getByTestId('tx-card-patrol').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
+  await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
   // act once, then pause with Esc and leave: the battle is kept at its last safe boundary
   await page.keyboard.press('1'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); await page.keyboard.press('Space');
   for (let i = 0; i < 400; i++) { const m = await page.getAttribute('[data-testid="tx-hud"]', 'data-mode'); if (m === 'reaction') { await page.waitForTimeout(280); await page.keyboard.press('Space'); } if (m === 'command') break; await page.waitForTimeout(30); }
@@ -23,17 +23,17 @@ test('title entry, pause, leave, resume, retry, exit: one canvas at a time, Rush
   expect(await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { settings: { timing: string } } } }).__TX_QA__.ctl.settings.timing)).toBe('extended');
   // leave to the menu, back to the title, in again: still exactly one canvas, still no Rush writes
   await page.keyboard.press('Escape'); await page.getByTestId('tx-tomenu').click(); await expect(page.getByTestId('tx-menu')).toBeVisible(); await page.getByTestId('tx-back').click(); await expect(page.getByTestId('title-screen')).toBeVisible();
-  await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-card-warden').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
+  await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-card-warden').click(); await page.getByTestId('tx-begin').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
   expect(await rush(page)).toBe(before); expect(errors).toEqual([]);
 });
 for (const [w, h] of [[960, 540], [640, 360], [1920, 1080]] as const) test(`readable at ${w}x${h}: menu and battle`, async ({ page }) => {
   test.setTimeout(120000); await page.setViewportSize({ width: w, height: h }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.waitForTimeout(1500); await page.screenshot({ path: `test-results/tx/40-menu-${w}.png` });
-  await page.getByTestId('tx-card-patrol').click(); await cmd(page); await page.waitForTimeout(500); await page.screenshot({ path: `test-results/tx/41-battle-${w}.png` });
+  await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page); await page.waitForTimeout(500); await page.screenshot({ path: `test-results/tx/41-battle-${w}.png` });
   const clipped = await page.evaluate(() => { const r = document.querySelector('.tx-stage')!.getBoundingClientRect(); return { w: r.width, h: r.height, ok: r.width <= window.innerWidth + 1 && r.height <= window.innerHeight + 1 }; }); expect(clipped.ok).toBe(true);
 });
 test('reduced effects and quick presentation still play a full round', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click();
-  await page.getByTestId('tx-opt-quick').check(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-card-patrol').click(); await cmd(page);
+  await page.getByTestId('tx-opt-quick').check(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page);
   await page.keyboard.press('3'); for (let i = 0; i < 200; i++) { if ((await page.getAttribute('[data-testid="tx-hud"]', 'data-mode')) === 'command' && i > 5) break; await page.waitForTimeout(30); } await cmd(page);
   await expect(page.getByTestId('tx-party-h0')).toBeVisible();
 });
