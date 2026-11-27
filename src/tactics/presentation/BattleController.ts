@@ -1,13 +1,13 @@
 /** Glue between the pure engine and everything that shows it. Owns the battle, hands the presenter ordered events in batches, runs the timing windows on the presenter's monotonic clock (frame-driven, frozen by pause / blur), and keeps a *display* model that the scene advances as each event lands so the HUD never runs ahead of the animation. No Phaser, no DOM. */
-import { ABILITIES } from '../content';
-import { abilitiesOf, actorOf, createBattle, preview, projectQueue, react, restore, serialize, submit, whyNot } from '../core/engine';
+import { ABILITIES, STATUSES } from '../content';
+import { abilitiesOf, actorOf, createBattle, needsTarget, preview, projectQueue, react, restore, serialize, submit, whyNot } from '../core/engine';
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
 
 export interface TacticsSettings { timing: 'standard' | 'extended' | 'auto'; quick: boolean; reduced: boolean }
 export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: false, reduced: false };
 export type UiMode = 'loading' | 'presenting' | 'command' | 'timing' | 'reaction' | 'over';
-export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
+export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number; stacks: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
 export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[] }
 export interface Result { outcome: 'won' | 'lost'; turns: number; damageDealt: number; damageTaken: number; perfects: number; seed: number }
 
@@ -16,13 +16,13 @@ export class BattleController {
   state: BattleState; mode: UiMode = 'loading'; prompt: Prompt | null = null; result: Result | null = null; message = ''; paused = false;
   display: { actors: Record<string, ActorView>; queue: { actor: string; tick: number }[]; activeId: string | null } = { actors: {}, queue: [], activeId: null };
   version = 0; private cueSeen = false; /** enemies the UI is aiming at (the scene draws the reticle) */ hoverTargets: string[] = []; private cursor = 0; private listeners = new Set<() => void>(); private lastAt = 0; private overSent = false;
-  constructor(readonly encounter: string, readonly seed: number, public settings: TacticsSettings, opts: { training?: boolean; restore?: BattleState } = {}, private hooks: ControllerHooks = {}) {
-    this.state = opts.restore ?? createBattle(encounter, seed, { training: opts.training });
+  constructor(readonly encounter: string, readonly seed: number, public settings: TacticsSettings, opts: { training?: boolean; party?: string[]; restore?: BattleState } = {}, private hooks: ControllerHooks = {}) {
+    this.state = opts.restore ?? createBattle(encounter, seed, { training: opts.training, party: opts.party });
     if (opts.restore) this.cursor = this.state.evSeq;
     for (const a of this.state.actors) this.display.actors[a.id] = this.viewOf(a.id);
   }
   /** Snapshot of one actor straight from the engine (used at the start and to resync after a restore). */
-  viewOf(id: string): ActorView { const a = actorOf(this.state, id); return { id, hp: a.hp, maxHp: a.maxHp, energy: a.energy, drive: a.drive, od: a.od, form: a.form, guard: a.guard, ko: a.ko, statuses: a.statuses.map(s => ({ id: s.id, turns: s.turns })), brk: a.brk ? { cur: a.brk.cur, max: a.brk.max, exposed: a.brk.exposed } : null, intent: a.intent ? { ...a.intent } : null }; }
+  viewOf(id: string): ActorView { const a = actorOf(this.state, id); return { id, hp: a.hp, maxHp: a.maxHp, energy: a.energy, drive: a.drive, od: a.od, form: a.form, guard: a.guard, ko: a.ko, statuses: a.statuses.map(s => ({ id: s.id, turns: s.turns, stacks: s.stacks })), brk: a.brk ? { cur: a.brk.cur, max: a.brk.max, exposed: a.brk.exposed } : null, intent: a.intent ? { ...a.intent } : null }; }
   subscribe(fn: () => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
   touch() { this.version++; for (const l of this.listeners) l(); }
   /** The scene calls this once its assets are ready: the opening events start playing. */
@@ -64,8 +64,8 @@ export class BattleController {
   choose(cmd: Command): string | null {
     if (this.mode !== 'command' || !this.state.active) return 'Not your turn';
     const a = actorOf(this.state, this.state.active), ab = ABILITIES[cmd.ability]; if (!ab) return 'Unknown command';
-    const why = whyNot(this.state, a, ab, cmd.target) ?? ((ab.target === 'single' || ab.target === 'adjacent' || ab.target === 'ally') && !cmd.target ? 'Needs a target' : null); if (why) { this.message = why; this.touch(); return why; }
-    const dmg = ab.hits.length > 0 && (ab.kind === 'attack' || ab.kind === 'technique' || ab.kind === 'signature');
+    const why = whyNot(this.state, a, ab, cmd.target, cmd.form) ?? (needsTarget(ab) && !cmd.target ? 'Needs a target' : null); if (why) { this.message = why; this.touch(); return why; }
+    const dmg = (ab.hits.length > 0 || (ab.status ?? []).some(x => STATUSES[x.id].delayed)) && (ab.kind === 'attack' || ab.kind === 'technique' || ab.kind === 'signature');
     if (dmg && this.settings.timing !== 'auto') { const sc = timingScale(this.settings.timing === 'extended' ? 'extended' : 'standard'); this.mode = 'timing'; this.prompt = { kind: 'attack', live: true, elapsed: 0, total: RULES.window.attackClose * sc, scale: sc, kinds: [], cmd, targets: cmd.target ? [cmd.target] : [] }; this.lastAt = performance.now(); this.touch(); return null; }
     this.commit({ ...cmd, timing: 'ok' }); return null;
   }
@@ -75,7 +75,7 @@ export class BattleController {
   private commit(cmd: Command) { const r = submit(this.state, cmd); if (!r.ok) { this.message = r.reason ?? 'Illegal command'; this.mode = 'command'; this.prompt = null; this.touch(); return; } this.mode = 'presenting'; this.prompt = null; this.message = ''; this.touch(); }
   setPaused(p: boolean) { this.paused = p; this.lastAt = performance.now(); this.touch(); }
   abilities() { const s = this.state; return s.active ? abilitiesOf(s, actorOf(s, s.active)) : []; }
-  preview(abilityId: string, target?: string) { return this.state.active ? preview(this.state, this.state.active, abilityId, target) : null; }
+  preview(abilityId: string, target?: string, form?: number) { return this.state.active ? preview(this.state, this.state.active, abilityId, target, form) : null; }
   json() { return serialize(this.state); }
   static fromSnapshot(json: string, seed: number, settings: TacticsSettings, hooks: ControllerHooks) { const st = restore(json); return st ? new BattleController(st.encounter, seed, settings, { restore: st }, hooks) : null; }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## B39 Fracture Tactics: full roster and forms
+- Kai, Ren, Sora and Vex with all thirteen kits and nine transformations, each command animated on its real form sheets; Flarebound's signature is correctly named Solar Vortex.
+- Party select (one to three heroes, role formation, animated form previews, practice sandbox), party HUD with form picker and ally targeting, encounters scaled by party size.
+- New mechanics: Ash Brands, Star Traces, Oath Marks, delayed blows, prisons, counter stances, evasion, echoes, domains, execution and form passives.
+- Every transformation wears Rush's flowing contour in its own colour and has a longer reveal.
+- Old B38 battle snapshots are no longer resumable. See docs/project/B39-STATUS.md.
+
 ## B38 Fracture Tactics: battle foundation
 - A separate turn-based party-battle mode behind a FRACTURE TACTICS title button, with its own save (`kyntraze-tactics-v1`), pure deterministic engine, Phaser battle scene and HUD. Fracture Rush is unchanged.
 - Slice: Kai base and Flarebound (real Rush sheets, hand-anchored beams, form reveal), a ranged and a melee foe, the Fracture Warden (two phases, break, named attack poses) on an ImageGen Gloam Circuit battlefield; Hollow Patrol and Fracture Warden practice encounters.

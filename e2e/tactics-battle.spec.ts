@@ -5,7 +5,7 @@ const snap = (page: Page) => page.evaluate(() => { const c = (window as unknown 
 const open = async (page: Page, id: string, opts: { training?: boolean; timing?: string } = {}) => {
   await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await expect(page.getByTestId('tx-menu')).toBeVisible();
   if (opts.training) await page.getByTestId('tx-opt-training').check(); if (opts.timing) await page.getByTestId('tx-opt-timing').selectOption(opts.timing);
-  await page.getByTestId(`tx-card-${id}`).click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
+  await page.getByTestId(`tx-card-${id}`).click(); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
 };
 /** a sensible human-ish policy driven only through keys */
 async function play(page: Page, shots: Record<string, string> = {}, limit = 3000) {
@@ -17,7 +17,7 @@ async function play(page: Page, shots: Record<string, string> = {}, limit = 3000
     if (s.mode === 'timing' && s.el >= 495) { await page.keyboard.press('Space'); await page.waitForTimeout(40); continue; }
     if (s.mode === 'command') {
       const key = `${s.form}:${Math.round(s.energy)}:${Math.round(s.drive)}:${i}`; if (key === last) { await page.waitForTimeout(20); continue; } last = key;
-      if (s.form === 0 && s.drive >= 65) { await page.keyboard.press('5'); shotTransform = true; if (shots.transform) { await page.waitForTimeout(900); await page.screenshot({ path: shots.transform }); } continue; }
+      if (s.form === 0 && s.drive >= 65) { await page.keyboard.press('5'); await page.getByTestId('tx-form-1').click(); shotTransform = true; if (shots.transform) { await page.waitForTimeout(900); await page.screenshot({ path: shots.transform }); } continue; }
       if (s.hp > 0 && s.energy >= 22 && s.form === 0 && !(s.cds.kai_r0 > 0) && s.energy >= 38) { await page.keyboard.press('2'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); continue; }
       if (s.form === 1 && s.energy >= 35 && !(s.cds.kai_v1 > 0)) { await page.keyboard.press('2'); for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); if ((await snap(page)).mode === 'command') await page.keyboard.press('Enter'); continue; }
       if (s.form === 1 && s.energy >= 26) { await page.keyboard.press('2'); await page.keyboard.press('Enter'); continue; }

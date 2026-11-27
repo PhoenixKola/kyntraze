@@ -1,0 +1,115 @@
+/** Which choreography each hero ability plays, with which real effect textures. Presentation data only: the engine never reads it. A texture key names its file: `b32/x` `b33/x` `b34/x` (webp), `kk/x` `ab/x` `b14/x` `ren/x` `sora/x` `vex/x` (png), and `fox/x` `phx/x` `vg/x` `ko/x` which are four-frame sequences. */
+export type Style =
+  | 'combo' | 'volley' | 'beam' | 'orb' | 'field' | 'rain' | 'rush' | 'leap' | 'creature' | 'cut' | 'self' | 'mark' | 'ally'
+  /* B38's bespoke Kai sequences */ | 'kai_lance' | 'kai_nova' | 'kai_scatter' | 'kai_rise' | 'kai_crucible' | 'kai_lunge';
+export interface Choreo {
+  style: Style; /** clips played in order (combo) or the single cast clip */ clips: string[];
+  /** main effect: slash, projectile, beam, falling object or creature */ fx?: string; /** impact on each target */ hit?: string; /** ground sigil / ring */ ground?: string; /** finishing flourish */ end?: string;
+  tint?: number; size?: number; /** announce the move's name */ call?: boolean;
+}
+const c = (style: Style, clips: string[], o: Omit<Choreo, 'style' | 'clips'> = {}): Choreo => ({ style, clips, ...o });
+const GOLD = 0xffc060, SILVER = 0xdfe8ff;
+
+export const CHOREO: Record<string, Choreo> = {
+  /* Kai */
+  kai_attack0: c('combo', ['BasicPunch'], { fx: 'b14/jab' }),
+  kai_q0: c('self', ['Uppercut'], { fx: 'b14/bloom', ground: 'kk/halo' }),
+  kai_e0: c('kai_lance', ['Beam']), kai_r0: c('kai_nova', ['Sphere'], { call: true }),
+  kai_attack1: c('combo', ['BasicPunch', 'BasicPunch', 'BasicPunch', 'Uppercut'], { fx: 'b14/jab', end: 'kk/slash', tint: 0xffb05a }),
+  kai_q1: c('kai_scatter', ['Beam']), kai_e1: c('kai_rise', ['Slam']), kai_r1: c('kai_crucible', ['Slam'], { call: true }), kai_v1: c('kai_lunge', ['Lunge'], { call: true }),
+  kai_attack2: c('combo', ['BasicPunch', 'Kick', 'BasicPunch', 'Uppercut'], { fx: 'b32/ki_claw', hit: 'b32/ki_star', end: 'b32/kl_strike', size: 150 }),
+  kai_q2: c('combo', ['BasicPunch', 'Kick', 'Uppercut'], { fx: 'b32/ki_comet', hit: 'ko/comet_burst', end: 'b32/ki_crack', size: 190, call: true }),
+  kai_e2: c('creature', ['Lunge'], { fx: 'ko/comet_dragon', hit: 'b32/ki_claw', end: 'b32/ki_crack', size: 420, call: true }),
+  kai_r2: c('beam', ['Beam'], { fx: 'b32/ki_comet', hit: 'ko/comet_burst', end: 'b32/ki_ring', size: 190, call: true }),
+  kai_v2: c('rush', ['Lunge', 'Uppercut'], { fx: 'ko/comet_orb', hit: 'b32/kl_web', end: 'b32/kl_strike', size: 280, call: true }),
+  kai_attack3: c('combo', ['BasicPunch', 'Kick', 'BasicPunch', 'Uppercut'], { fx: 'b32/ks_cut', hit: 'ko/still_burst', end: 'b32/ks_shards', size: 140, tint: SILVER }),
+  kai_q3: c('ally', ['Uppercut'], { fx: 'ko/still_burst', ground: 'b32/ks_sigil', call: true }),
+  kai_e3: c('beam', ['Beam'], { fx: 'b32/ks_wisp', hit: 'b32/ks_shards', end: 'b32/ks_reticle', size: 110, call: true }),
+  kai_r3: c('combo', ['BasicPunch', 'Kick', 'Uppercut', 'BasicPunch'], { fx: 'b32/ks_cut', hit: 'b32/ks_shards', end: 'ko/still_burst', size: 170, call: true }),
+  kai_v3: c('rush', ['Lunge', 'BasicPunch'], { fx: 'ko/still_orb', hit: 'b32/ks_shards', end: 'ko/still_burst', size: 270, call: true }),
+  /* Ren */
+  ren_attack0: c('combo', ['BasicPunch'], { fx: 'ren/rs_slash1', hit: 'ren/rs_impact', size: 90 }),
+  ren_q0: c('combo', ['BasicPunch'], { fx: 'ren/rs_slash1', hit: 'ren/rs_impact', end: 'ren/rs_finisher', size: 120, call: true }),
+  ren_e0: c('combo', ['Dash', 'BasicPunch', 'BasicPunch'], { fx: 'ren/rs_rush', hit: 'ren/rs_impact', end: 'ren/rs_fissure', size: 170, call: true }),
+  ren_r0: c('leap', ['Sphere'], { fx: 'ren/rs_meteor', hit: 'ren/rs_impact', ground: 'ren/rs_fissure', end: 'ren/rs_ring', size: 260, call: true }),
+  ren_attack1: c('combo', ['Jab', 'Kick', 'Hook', 'Uppercut'], { fx: 'b32/rf_claws', hit: 'ren/rs_impact', end: 'b32/rf_cross', size: 130 }),
+  ren_q1: c('field', ['Cyclone'], { fx: 'fox/cyclone_arc', hit: 'b32/rf_cinders', ground: 'fox/cyclone_crack', end: 'b32/rf_front', size: 330, call: true }),
+  ren_e1: c('combo', ['Rampage', 'Pound'], { fx: 'fox/paw_only', hit: 'b32/rf_crater', end: 'ren/rs_finisher', size: 230, call: true }),
+  ren_r1: c('rain', ['Pound'], { fx: 'fox/fist_r', hit: 'b32/rf_crater', ground: 'ren/rs_fissure', size: 230, call: true }),
+  ren_v1: c('rush', ['NovaCharge', 'Lunge'], { fx: 'fox/nova_orb', hit: 'fox/nova_core', end: 'b32/rf_front', size: 300, call: true }),
+  ren_attack2: c('combo', ['Hook', 'Kick', 'Jab', 'Uppercut'], { fx: 'b33/af_claws', hit: 'b33/af_cinders', size: 140 }),
+  ren_q2: c('combo', ['Jab', 'Hook', 'Uppercut'], { fx: 'b33/af_claws', hit: 'b33/af_cinders', end: 'b33/af_bite', size: 200, call: true }),
+  ren_e2: c('leap', ['Pound'], { fx: 'b33/af_tail', hit: 'b33/af_erupt', ground: 'b33/af_crater', end: 'b33/ef_tails', size: 300, call: true }),
+  ren_r2: c('creature', ['Pound', 'Beam'], { fx: 'b33/ef_head', hit: 'b33/af_erupt', ground: 'b33/af_core', end: 'b33/af_front', size: 440, call: true }),
+  ren_v2: c('rush', ['NovaCharge', 'Lunge'], { fx: 'b33/af_core', hit: 'b33/af_claws', end: 'b33/ef_jaw', size: 300, call: true }),
+  /* Sora */
+  sora_attack0: c('volley', ['BasicPunch'], { fx: 'sora/sm_needle', hit: 'sora/sm_hit', size: 90 }),
+  sora_q0: c('volley', ['Beam'], { fx: 'sora/sm_needle', hit: 'sora/sm_hit', size: 100, call: true }),
+  sora_e0: c('beam', ['Beam'], { fx: 'sora/sm_needle', hit: 'sora/sm_hit', end: 'sora/sl_vortex', size: 150, call: true }),
+  sora_r0: c('orb', ['Sphere'], { fx: 'phx/astral_orb', hit: 'sora/sm_hit', ground: 'sora/sm_ground', end: 'sora/sl_vortex', size: 200, call: true }),
+  sora_attack1: c('volley', ['BasicPunch'], { fx: 'phx/feather_blade', hit: 'sora/sm_hit', size: 100 }),
+  sora_q1: c('field', ['Beam'], { fx: 'phx/prison_form', hit: 'sora/sm_hit', ground: 'phx/mark_sigil', size: 200, call: true }),
+  sora_e1: c('mark', ['Sphere'], { ground: 'phx/mark_sigil', fx: 'b32/sc_star', size: 190, call: true }),
+  sora_r1: c('orb', ['Sphere'], { fx: 'phx/collapse_vortex', hit: 'phx/astral_burst', ground: 'sora/sm_ground', end: 'phx/collapse_burst', size: 300, call: true }),
+  sora_v1: c('orb', ['Sphere'], { fx: 'phx/astral_orb', hit: 'phx/astral_burst', end: 'phx/collapse_burst', size: 320, call: true }),
+  sora_attack2: c('volley', ['BasicPunch'], { fx: 'b34/sf_feather', hit: 'b34/sf_burst', size: 100 }),
+  sora_q2: c('volley', ['Beam'], { fx: 'b34/sf_lance', hit: 'b34/sf_burst', size: 150, call: true }),
+  sora_e2: c('rain', ['Sphere'], { fx: 'b34/sf_spear', hit: 'b34/sf_burst', ground: 'b34/sf_node', size: 100, call: true }),
+  sora_r2: c('creature', ['Beam', 'Sphere'], { fx: 'b34/ph_front', hit: 'b34/sf_burst', ground: 'b34/sf_diagram', end: 'b34/sf_nova', size: 430, call: true }),
+  sora_v2: c('orb', ['Sphere'], { fx: 'b34/sf_star', hit: 'b34/sf_burst', end: 'b34/ph_front', size: 340, call: true }),
+  /* Vex */
+  vex_attack0: c('combo', ['BasicPunch'], { fx: 'vex/rs_slash1', hit: 'vex/rs_impact', size: 120 }),
+  vex_q0: c('self', ['Guard'], { fx: 'vg/r_mirror', ground: 'vex/rs_ring', size: 150, call: true }),
+  vex_e0: c('rush', ['Dash', 'Riposte'], { fx: 'vg/r_portal', hit: 'vex/rs_finisher', size: 170, call: true }),
+  vex_r0: c('field', ['Sphere'], { fx: 'b32/vv_seal', hit: 'vex/rs_impact', ground: 'vg/r_seal', size: 170, call: true }),
+  vex_attack1: c('combo', ['Strike1', 'Strike2', 'Strike3', 'Strike4'], { fx: 'vg/r_slash', hit: 'vex/rs_impact', end: 'b32/vv_crescent', size: 170 }),
+  vex_q1: c('self', ['CastQ'], { fx: 'vg/r_mirror', ground: 'b32/vv_ripple', size: 190, call: true }),
+  vex_e1: c('rush', ['CastE', 'Strike3'], { fx: 'vg/r_portal', hit: 'vg/r_fangcut', end: 'b32/vv_crescent', size: 230, call: true }),
+  vex_r1: c('field', ['CastR'], { fx: 'vg/r_pillar', hit: 'vg/r_impact', ground: 'vg/r_seal', end: 'vg/r_crack', size: 190, call: true }),
+  vex_v1: c('rush', ['VCharge', 'VRelease'], { fx: 'vg/r_fang', hit: 'vg/r_fangcut', end: 'b32/vv_flash', size: 300, call: true }),
+  vex_attack2: c('cut', ['Strike1'], { fx: 'vg/v_cut', hit: 'b32/vv_flash', size: 150 }),
+  vex_q2: c('self', ['CastQ'], { fx: 'vg/v_clone', ground: 'b32/vv_ripple', size: 190, call: true }),
+  vex_e2: c('cut', ['CastE'], { fx: 'b32/vv_tear', hit: 'vg/v_cut', end: 'b32/vv_flash', size: 300, call: true }),
+  vex_r2: c('field', ['CastR'], { fx: 'vg/v_cut', hit: 'b32/vv_flash', ground: 'vg/v_ring', end: 'b32/vv_ripple', size: 220, call: true }),
+  vex_v2: c('orb', ['VCharge', 'VRelease'], { fx: 'vg/v_core', hit: 'vg/v_implode', end: 'vg/v_erupt', size: 320, call: true }),
+};
+/** Transformation reveal per hero and form, and the glow its copies and bursts use. */
+export const REVEAL: Record<string, { burst: string; ground: string; tint: number }[]> = {
+  kai: [{ burst: 'kk/halo', ground: 'kk/halo', tint: 0xffffff }, { burst: 'kk/erupt', ground: 'kk/sigil', tint: 0xffb35a }, { burst: 'b32/ki_star', ground: 'b32/ki_ring', tint: GOLD }, { burst: 'ko/still_burst', ground: 'b32/ks_sigil', tint: SILVER }],
+  ren: [{ burst: 'ren/rs_ring', ground: 'ren/rs_ring', tint: 0xffffff }, { burst: 'fox/activation', ground: 'ren/rs_fissure', tint: 0xff6a4a }, { burst: 'b33/ef_head', ground: 'b33/af_crater', tint: 0xff9a50 }],
+  sora: [{ burst: 'sora/sm_ring', ground: 'sora/sm_ring', tint: 0xffffff }, { burst: 'phx/activation', ground: 'sora/sm_ground', tint: 0x6ac8ff }, { burst: 'b34/ph_front', ground: 'b34/sf_nova', tint: 0xffd0f0 }],
+  vex: [{ burst: 'vex/rs_ring', ground: 'vex/rs_ring', tint: 0xffffff }, { burst: 'vg/g1_activation', ground: 'vg/r_ground', tint: 0xb480ff }, { burst: 'vg/v_reveal_flash', ground: 'vg/v_ground', tint: SILVER }],
+};
+/** What a delayed blow, a spent mark and a repeated strike look like. */
+export const EXTRA_FX: Record<string, { fx: string; size: number; fall?: boolean }> = {
+  oath: { fx: 'vg/r_impact', size: 220 }, spearfall: { fx: 'phx/spear_impact', size: 200, fall: true }, prison: { fx: 'phx/prison_shatter', size: 210 },
+  brand: { fx: 'b33/af_erupt', size: 200 }, trace: { fx: 'b34/sf_burst', size: 180 }, domain: { fx: 'vg/v_cut', size: 150 }, execute: { fx: 'b32/ki_crack', size: 220 },
+};
+export const SPEAR_FALL = 'phx/spear';
+/** A mark or a lingering status drawn on its owner while it lasts. */
+export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 'body' | 'ground' | 'copy' }> = {
+  brand: { fx: 'b33/af_brand', size: 46, at: 'head' }, trace: { fx: 'b34/sf_trace', size: 42, at: 'head' }, oath: { fx: 'b32/vv_seal', size: 46, at: 'head' },
+  prison: { fx: 'phx/prison_form', size: 170, at: 'body' }, spearfall: { fx: 'phx/mark_sigil', size: 170, at: 'ground' }, prism: { fx: 'b34/sf_node', size: 150, at: 'ground' },
+  halo: { fx: 'vg/r_mirror', size: 70, at: 'body' }, mirror: { fx: 'vg/r_mirror', size: 100, at: 'body' }, domain: { fx: 'vg/v_ring', size: 280, at: 'ground' },
+  shift: { fx: '', size: 0, at: 'copy' }, echo: { fx: '', size: 0, at: 'copy' }, decoy: { fx: '', size: 0, at: 'copy' }, legion: { fx: '', size: 0, at: 'copy' },
+};
+
+/** Painted effects with their own dark tones: drawn opaque, as Rush draws them. Everything else glows (additive). */
+export const isPainted = (key: string) => key.startsWith('b33/') || key === 'b32/vv_tear' || key === 'b34/ph_front';
+export const isSequence = (key: string) => /^(fox|phx|vg|ko)\//.test(key);
+const DIRS: Record<string, [string, string]> = { b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'] };
+/** [texture key, asset path] for every file behind one effect key. */
+export function fxFiles(key: string): [string, string][] {
+  const [dir, name] = key.split('/'), d = DIRS[dir]; if (!d) return [];
+  return isSequence(key) ? [0, 1, 2, 3].map(i => [`${key}#${i}`, `${d[0]}/${name}${i}.${d[1]}`] as [string, string]) : [[key, `${d[0]}/${name}.${d[1]}`]];
+}
+/** Every effect key a party can need: its own kits and reveals, plus the shared ones. */
+export function fxKeysFor(heroes: string[], abilityIds: string[]): string[] {
+  const out = new Set<string>(['b14/jab', 'b14/slash', 'b14/shatter', 'b14/bloom', 'b14/comet_streak', 'b14/lash_a', 'b14/sigil_f2', 'ab/flash', 'ab/dome', 'ab/ring', 'ab/impact', 'ab/orb', SPEAR_FALL]);
+  for (const k of ['burst', 'comet', 'erupt', 'glyph', 'halo', 'orb', 'pillar', 'sbeam', 'sigil', 'slash', 'tpring']) out.add(`kk/${k}`);
+  for (const id of abilityIds) { const ch = CHOREO[id]; if (ch) for (const k of [ch.fx, ch.hit, ch.ground, ch.end]) if (k) out.add(k); }
+  for (const h of heroes) for (const r of REVEAL[h] ?? []) { out.add(r.burst); out.add(r.ground); }
+  for (const e of Object.values(EXTRA_FX)) out.add(e.fx);
+  for (const s of Object.values(STATUS_FX)) if (s.fx) out.add(s.fx);
+  return [...out];
+}

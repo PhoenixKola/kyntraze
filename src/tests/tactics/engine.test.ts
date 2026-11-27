@@ -3,6 +3,7 @@ import { ABILITIES, ENCOUNTER_IDS, ENEMIES, STATUSES, validateContent } from '..
 import { actorOf, advance, calcHit, createBattle, effSpd, legalTargets, preview, projectQueue, react, restore, serialize, submit, whyNot } from '../../tactics/core/engine';
 import { RULES, gradeAttack, gradeReaction, reactionMul } from '../../tactics/core/rules';
 import { nextRng, seedState } from '../../tactics/core/rng';
+import { basicOnly, smart, winRate } from './bots';
 import type { BattleEvent, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 
 const STD: ReactionInput = { kind: 'standard', grade: 'standard' };
@@ -24,7 +25,7 @@ describe('Tactics content', () => {
     expect(validateContent()).toEqual([]);
     for (const a of Object.values(ABILITIES)) {
       if (a.kind === 'technique' || a.kind === 'signature') { expect(a.cost, a.id).toBeGreaterThanOrEqual(0); expect(a.cost, a.id).toBeLessThanOrEqual(45); expect(a.delay, a.id).toBeGreaterThanOrEqual(0.9); expect(a.delay, a.id).toBeLessThanOrEqual(1.6); }
-      if (a.kind === 'attack') { const sum = a.hits.reduce((t, h) => t + h.coef, 0); expect(sum, a.id).toBeCloseTo(1, 5); expect(a.delay).toBe(1); }
+      if (a.kind === 'attack') { const sum = a.hits.filter(h => h.on !== 'adjacent').reduce((t, h) => t + h.coef, 0); expect(sum, a.id).toBeCloseTo(1, 5); expect(a.delay).toBe(1); }
     }
     for (const id of ENCOUNTER_IDS) expect(() => createBattle(id, 1)).not.toThrow();
   });
@@ -213,7 +214,7 @@ describe('Tactics outcomes', () => {
     const b = restore(serialize(a))!; expect(b).not.toBeNull(); expect(b.rng).toBe(a.rng); const cont = (s: BattleState) => { s.events = []; for (let i = 0; i < 300 && !s.outcome; i++) { if (s.phase === 'reaction') react(s, STD); else submit(s, basic(s)); } return JSON.stringify({ e: s.events, o: s.outcome, t: s.tick, r: s.rng }); };
     expect(cont(b)).toBe(cont(a));
   });
-  it('refuses unsupported or corrupt snapshots instead of crashing', () => { expect(restore('{not json')).toBeNull(); expect(restore('{"v":2}')).toBeNull(); expect(restore('null')).toBeNull(); expect(restore(JSON.stringify({ v: 1, encounter: 'nope', actors: [], rng: 1, tick: 0 }))).toBeNull(); });
+  it('refuses unsupported or corrupt snapshots instead of crashing', () => { expect(restore('{not json')).toBeNull(); expect(restore('{"v":3}')).toBeNull(); expect(restore('null')).toBeNull(); expect(restore(JSON.stringify({ v: 1, encounter: 'nope', actors: [], rng: 1, tick: 0 }))).toBeNull(); });
 });
 
 describe('Tactics seeded simulations', () => {
@@ -232,7 +233,7 @@ describe('Tactics seeded simulations', () => {
     for (const enc of ENCOUNTER_IDS) for (const p of [basic, balanced]) { const r = rate(enc, p, 30); expect(r.turns).toBeLessThan(400); }
   });
   it('the ordinary fight is winnable without perfect timing and the boss is a real fight but not hopeless', () => {
-    const p = rate('patrol', balanced), w = rate('warden', balanced);
-    expect(p.wins).toBeGreaterThan(0.7); expect(w.wins).toBeGreaterThan(0.25); expect(w.wins).toBeLessThan(0.99);
+    const p = winRate('patrol', {}, smart(1)), basicBoss = winRate('warden', {}, basicOnly), w = winRate('warden', {}, smart(1));
+    expect(p.wins).toBeGreaterThan(0.85); expect(basicBoss.wins).toBeLessThan(0.5); expect(w.wins).toBeGreaterThan(0.5);
   });
 });
