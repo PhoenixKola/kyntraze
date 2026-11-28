@@ -21,6 +21,8 @@ const list: StatusDef[] = [
   { id: 'oath', name: 'Oath Mark', kind: 'mark', maxStacks: 3, turns: 2, delayed: { coef: 0.6, stat: 'atk', at: 'end', element: 'void', feed: 0.15, breakPower: 10 }, icon: 'vex_r', text: 'Detonates at the end of its second turn. Grows with its stacks and with 15% of the damage it takes meanwhile.' },
   { id: 'legion', name: 'Phantom Legion', kind: 'buff', maxStacks: 1, turns: 3, echo: { coef: 0.2, hits: 3 }, icon: 'vex_cf_legion', text: '3 turns: three copies each add a cut after Vex’s damaging actions.' },
   { id: 'domain', name: 'Exile Domain', kind: 'buff', maxStacks: 1, turns: 2, pulse: { coef: 0.5, stat: 'atk', element: 'void' }, icon: 'vex_cf_domain', text: '2 turns: the ring cuts every foe at the end of Vex’s turns.' },
+  /* team techniques */
+  { id: 'singularity', name: 'Singularity', kind: 'debuff', maxStacks: 1, turns: 2, spdMul: 0.8, icon: 'link_ren_sora', text: '2 turns: dragged inward, 20% slower.' },
   /* Overdrive */
   { id: 'still_guard', name: 'Still Guard', kind: 'buff', maxStacks: 1, turns: 2, evade: true, icon: 'evasion', text: 'The next attack misses. Lasts at most 2 turns.' },
   /* foes: stances and wind-ups (breaking the owner's guard removes the fragile ones) */

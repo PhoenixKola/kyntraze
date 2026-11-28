@@ -1,5 +1,10 @@
 # Changelog
 
+## B42 Fracture Tactics: progression and team techniques
+- A contract route with lasting experience, levels, loot and milestones that awaken every form; party, camp and shop screens; 18 items, three supplies and three difficulties.
+- Ultimates for all four heroes, six pair and two trio Link techniques, each with its own sequence.
+- Version 2 Tactics save with migration; balance tuned with a contract simulation harness. See docs/project/B42-STATUS.md.
+
 ## B41 Fracture Tactics: opponents, bosses and familiars
 - Twenty-one practice encounters across four realms with three new backdrops: twelve foe identities, nine multi-phase bosses with targetable parts, and a realm selection screen.
 - Celestial Familiars assist in turns; Overdrive for all nine forms merges the beast with its hero.

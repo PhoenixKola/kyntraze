@@ -1,23 +1,25 @@
-/** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
+/** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Version 2 adds the progression profile; a version 1 save (B38 to B41) is migrated on load. Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
 import { normalizeParty } from '../core/engine';
 import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
-export const SAVE_VERSION = 1;
+import { blankProfile, sanitiseProfile, type Profile } from '../progression/profile';
+export const SAVE_VERSION = 2;
 export const SAVE_KEY = 'kyntraze-tactics-v1', QA_KEY = 'kyntraze-tactics-v1-qa';
 export interface Record1 { wins: number; losses: number; bestTurns: number | null }
-export interface Session { encounter: string; seed: number; training: boolean; party: string[]; snapshot: string; at: number }
-export interface TacticsSave { v: 1; settings: TacticsSettings; /** the last party chosen */ party: string[]; records: Record<string, Record1>; session: Session | null }
+/** A suspended battle. `contract` battles pay rewards into the profile; practice never does. */
+export interface Session { encounter: string; seed: number; training: boolean; party: string[]; snapshot: string; at: number; mode: 'practice' | 'contract'; /** supplies the battle held at this point */ bag: Record<string, number> }
+export interface TacticsSave { v: 2; settings: TacticsSettings; /** the last party chosen */ party: string[]; records: Record<string, Record1>; session: Session | null; profile: Profile }
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
-export const blankSave = (): TacticsSave => ({ v: SAVE_VERSION, settings: { ...DEFAULT_SETTINGS }, party: ['kai'], records: {}, session: null });
+export const blankSave = (): TacticsSave => ({ v: SAVE_VERSION, settings: { ...DEFAULT_SETTINGS }, party: ['kai'], records: {}, session: null, profile: blankProfile() });
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-/** Accepts any parsed JSON and returns a valid save, or null when it is unusable (wrong version, wrong shape). */
+/** Accepts any parsed JSON and returns a valid current save, or null when it is unusable (unknown version, wrong shape). */
 export function validate(raw: unknown): TacticsSave | null {
-  if (!raw || typeof raw !== 'object') return null; const o = raw as Partial<TacticsSave>;
-  if (o.v !== SAVE_VERSION) return null;
+  if (!raw || typeof raw !== 'object') return null; const o = raw as Omit<Partial<TacticsSave>, 'v'> & { v?: unknown };
+  if (o.v !== SAVE_VERSION && o.v !== 1) return null;
   const st = (o.settings ?? {}) as Partial<TacticsSettings>, settings: TacticsSettings = { timing: st.timing === 'extended' || st.timing === 'auto' ? st.timing : 'standard', quick: !!st.quick, reduced: !!st.reduced };
   const records: Record<string, Record1> = {}; for (const [k, v] of Object.entries(o.records ?? {})) { const r = v as Partial<Record1>; records[k] = { wins: Math.max(0, Math.floor(num(r.wins))), losses: Math.max(0, Math.floor(num(r.losses))), bestTurns: r.bestTurns == null ? null : num(r.bestTurns) }; }
   const se = o.session as Partial<Session> | null | undefined;
-  const session: Session | null = se && typeof se.snapshot === 'string' && typeof se.encounter === 'string' ? { encounter: se.encounter, seed: num(se.seed, 1), training: !!se.training, party: normalizeParty(Array.isArray(se.party) ? se.party : undefined), snapshot: se.snapshot, at: num(se.at) } : null;
-  return { v: SAVE_VERSION, settings, party: normalizeParty(Array.isArray(o.party) ? o.party : undefined), records, session };
+  const session: Session | null = se && typeof se.snapshot === 'string' && typeof se.encounter === 'string' ? { encounter: se.encounter, seed: num(se.seed, 1), training: !!se.training, party: normalizeParty(Array.isArray(se.party) ? se.party : undefined), snapshot: se.snapshot, at: num(se.at), mode: o.v === SAVE_VERSION && se.mode === 'contract' ? 'contract' : 'practice', bag: Object.fromEntries(Object.entries(se.bag ?? {}).map(([k, v]) => [k, Math.max(0, Math.floor(num(v)))])) } : null;
+  return { v: SAVE_VERSION, settings, party: normalizeParty(Array.isArray(o.party) ? o.party : undefined), records, session, profile: o.v === SAVE_VERSION ? sanitiseProfile(o.profile) : blankProfile() };
 }
 export interface Loaded { save: TacticsSave; recovered: 'none' | 'backup' | 'fresh' }
 export function loadSave(kv: KV, key = SAVE_KEY): Loaded {
@@ -26,7 +28,7 @@ export function loadSave(kv: KV, key = SAVE_KEY): Loaded {
   const hadAny = kv.getItem(key) !== null || kv.getItem(`${key}.bak`) !== null; const bak = read(`${key}.bak`); if (bak) return { save: bak, recovered: 'backup' };
   return { save: blankSave(), recovered: hadAny ? 'fresh' : 'none' };
 }
-/** Atomic-enough write: stage, verify by reading it back, keep the previous generation as a backup, then commit. Returns false (and leaves the old save intact) when storage fails. */
+/** Atomic-enough write: stage, verify by reading it back, keep the previous generation as a backup, then commit. A reward and the cleared battle travel in one such write. Returns false (and leaves the old save intact) when storage fails. */
 export function writeSave(kv: KV, save: TacticsSave, key = SAVE_KEY): boolean {
   try {
     const text = JSON.stringify(save), tmp = `${key}.tmp`;

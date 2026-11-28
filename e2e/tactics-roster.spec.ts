@@ -5,7 +5,7 @@ type Q = { ctl: { mode: string; paused: boolean; prompt: { elapsed: number; live
 const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as unknown as { __TX_QA__?: Q }).__TX_QA__?.ctl.mode === mm, m, { timeout: 90000 });
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', r => { const why = r.failure()?.errorText ?? ''; if (!why.includes('ERR_ABORTED')) errors.push(`request failed ${r.url()} ${why}`); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 async function open(page: Page, encounter: string, party: string[], opts: { training?: boolean; timing?: string; shot?: string } = {}) {
-  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click();
+  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click();
   if (opts.training) await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(opts.timing ?? 'auto');
   await page.getByTestId(`tx-card-${encounter}`).click(); await expect(page.getByTestId('tx-partyselect')).toBeVisible();
   if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click();
@@ -75,7 +75,7 @@ test('party knock-outs and defeat, retry, and a battle resumed with its party', 
   await page.keyboard.press('Escape'); await page.getByTestId('tx-leave').click(); await page.getByTestId('tx-resume-battle').click(); await wait(page, 'command'); await expect(page.locator('[data-testid^="tx-party-h"]')).toHaveCount(2); expect(errors).toEqual([]);
 });
 for (const [w, h] of [[1920, 1080], [960, 540], [640, 360]] as const) test(`party select and a three-hero HUD at ${w}x${h}`, async ({ page }) => {
-  test.setTimeout(180000); const errors = watch(page); await page.setViewportSize({ width: w, height: h }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-hero-sora').click(); await page.getByTestId('tx-hero-vex').click(); await page.getByTestId('tx-formtab-1').click(); await page.waitForTimeout(500);
+  test.setTimeout(180000); const errors = watch(page); await page.setViewportSize({ width: w, height: h }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-hero-sora').click(); await page.getByTestId('tx-hero-vex').click(); await page.getByTestId('tx-formtab-1').click(); await page.waitForTimeout(500);
   await page.screenshot({ path: `test-results/tx/party/select-${w}.png` }); await expect(page.getByTestId('tx-begin')).toBeInViewport();
   await page.getByTestId('tx-begin').click(); await wait(page, 'command'); await page.waitForTimeout(500); await page.screenshot({ path: `test-results/tx/party/battle-${w}.png` });
   await page.keyboard.press('2'); await page.waitForTimeout(250); await page.screenshot({ path: `test-results/tx/party/techs-${w}.png` }); expect(errors).toEqual([]);

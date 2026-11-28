@@ -1,7 +1,10 @@
 /** Fracture Tactics content: four heroes, their thirteen kits, the foes and practice encounters. Typed, versioned data; the engine reads only this. Real-time Rush numbers are never imported: techniques are adapted from the live Rush kits into turn semantics. */
 import type { AbilityDef, HeroDef } from '../core/types';
 import { RULES } from '../core/rules';
+import { LINK_ABILITIES, ULTIMATES, ULTIMATE_ABILITIES } from './arts';
+import { CONTRACTS, MILESTONES } from './contracts';
 import { ENCOUNTERS } from './encounters';
+import { ITEMS, ITEM_ABILITIES } from './items';
 import { OVERDRIVE } from './familiars';
 import { ENEMIES, ENEMY_ABILITIES, SHARED_ABILITIES } from './foes';
 import { KAI, KAI_ABILITIES } from './kai';
@@ -14,9 +17,11 @@ export { ARENAS, ARENA_IDS, ENCOUNTERS, ENCOUNTER_IDS } from './encounters';
 export { FAMILIARS, OVERDRIVE } from './familiars';
 export { ENEMIES } from './foes';
 export { STATUSES } from './statuses';
-export const CONTENT_VERSION = 3;
+export { LINK_ABILITIES, ULTIMATES } from './arts';
+export { ITEM_ABILITIES } from './items';
+export const CONTENT_VERSION = 4;
 
-export const ABILITY_LIST: AbilityDef[] = [...SHARED_ABILITIES, ...KAI_ABILITIES, ...REN_ABILITIES, ...SORA_ABILITIES, ...VEX_ABILITIES, ...ENEMY_ABILITIES];
+export const ABILITY_LIST: AbilityDef[] = [...SHARED_ABILITIES, ...KAI_ABILITIES, ...REN_ABILITIES, ...SORA_ABILITIES, ...VEX_ABILITIES, ...ULTIMATE_ABILITIES, ...LINK_ABILITIES, ...ITEM_ABILITIES, ...ENEMY_ABILITIES];
 export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_LIST.map(a => [a.id, a]));
 export const HEROES: Record<string, HeroDef> = { kai: KAI, ren: REN_HERO, sora: SORA_HERO, vex: VEX_HERO };
 export const HERO_IDS = Object.keys(HEROES);
@@ -57,5 +62,10 @@ export function validateContent(): string[] {
   }
   for (const list of Object.values(OVERDRIVE)) for (const o of list) for (const id of [o?.onHit, o?.onStart]) if (id && !STATUSES[id]) errs.push(`overdrive: unknown status ${id}`);
   for (const enc of Object.values(ENCOUNTERS)) for (const size of enc.sizes) { if (!size.enemies.length || size.enemies.length > 4) errs.push(`${enc.id}: 1 to 4 foes`); for (const e of size.enemies) if (!ENEMIES[e] || ENEMIES[e].part) errs.push(`${enc.id}: unknown or part enemy ${e}`); }
+  for (const h of HERO_IDS) { if (ABILITIES[ULTIMATES[h]]?.kind !== 'ultimate') errs.push(`${h}: no ultimate`); }
+  for (const l of LINK_ABILITIES) { for (const h of l.heroes!) if (!HEROES[h]) errs.push(`${l.id}: unknown hero ${h}`); for (const h of l.hits) if (!h.by || !l.heroes!.includes(h.by)) errs.push(`${l.id}: a strike without its hero`); for (const h of l.heroes!) if (!l.hits.some(x => x.by === h)) errs.push(`${l.id}: ${h} takes no part`); }
+  for (const c of CONTRACTS) { if (!ENCOUNTERS[c.id]) errs.push(`contract ${c.id}: no such encounter`); if (c.item && !ITEMS[c.item]) errs.push(`contract ${c.id}: unknown item ${c.item}`); }
+  for (const m of MILESTONES) { if (m.require.kind === 'clear' && !CONTRACTS.some(c => c.id === (m.require as { contract: string }).contract)) errs.push(`${m.id}: unknown contract`); for (const [h, f] of m.forms ?? []) if (!HEROES[h]?.forms[f]) errs.push(`${m.id}: unknown form ${h}/${f}`); }
+  for (const h of HERO_IDS) for (const f of HEROES[h].forms.slice(1)) if (!MILESTONES.some(m => m.forms?.some(([x, y]) => x === h && y === f.id))) errs.push(`${h}/${f.id}: no milestone opens it`);
   return errs;
 }

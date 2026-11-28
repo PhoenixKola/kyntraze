@@ -3,7 +3,7 @@ import { SW, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
 import { MOMENT } from './sound';
 import { beats, cast, centroid, feet, hand, impact, landBeat, muzzle, retreat, touched, type Ctx, type Move, type Pt } from './moves';
-import type { FinisherId, SignatureId } from './timeline';
+import type { ArtId, FinisherId, SignatureId } from './timeline';
 
 export const at = (c: Ctx, beat: number[], foes: string[]) => { const t = touched(c, beat); return t.length ? t : foes.slice(0, 1); };
 const floor = (sc: BattleScene, ids: string[]) => Math.max(...ids.map(id => sc.viewPos(id).y + 70));
@@ -220,4 +220,4 @@ const vex_v2: Move = async (sc, c, h, _sp, foes) => {
   for (const v of pulled) void sc.tw(v.spr, { x: v.bx, y: v.by, angle: 0 }, 300, 'Back.easeOut'); await sc.wait(480);
 };
 
-export const FINISHER_MOVES: Record<Exclude<FinisherId, SignatureId>, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2 };
+export const FINISHER_MOVES: Record<Exclude<FinisherId, SignatureId | ArtId>, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2 };

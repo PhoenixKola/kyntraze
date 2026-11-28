@@ -22,6 +22,12 @@ export const RULES = {
   /** familiar assist: cooldown of one intervening owner turn */
   familiar: { cooldown: 2 },
   mimicCap: 1.8, foeCap: 6,
+  /** Ultimate: its own gauge, filled once per damaging action and once per hostile action that hurts; none from itself, links or assists */
+  ult: { max: 100, onAction: 12, onHit: 8 },
+  /** Link: shared gauge. `relay` when a different hero than the last one strikes; `edge` once per action for a weakness hit or a perfect defence */
+  link: { max: 100, relay: 15, edge: 10 },
+  /** equipment perks (content/items.ts says what each does) */
+  perk: { breaker: 1.2, weakness: 1.15, keen: 1.7, bulwark: 0.45, laststandAt: 0.3, laststand: 0.8, warded: 0.15, kindled: 20, surge: 20, familiar: 1.35, link: 5, zenith: 30 },
   /** how likely a foe is to aim at the front, middle and back hero */
   formation: [3, 2, 1.5],
 } as const;

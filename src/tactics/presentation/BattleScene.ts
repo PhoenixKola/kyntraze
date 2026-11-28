@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { registerContourFilter } from '../../game/render/contourFilter';
 import { ASSET_BASE } from '../../app/assetBase';
-import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
+import { ITEM_ABILITIES, ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
 import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
 import type { BattleController } from './BattleController';
@@ -61,7 +61,7 @@ export class BattleScene extends Phaser.Scene {
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
     const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
-    for (const n of new Set([...this.kitIds(), ...foeAbilities].map(id => ABILITIES[id].icon))) L.image(`ic-${n}`, `${B}ui/icons/${n}.png`);
+    for (const n of new Set([...this.kitIds(), ...foeAbilities, ...ITEM_ABILITIES.map(a => a.id)].map(id => ABILITIES[id].icon))) L.image(`ic-${n}`, `${B}ui/icons/${n}.png`);
     for (const a of this.party()) HERO_ART[a.defId].forEach((f, i) => L.json(`tx-m-${a.defId}${i}`, `${B}art/${f}/east/manifest.json`));
     for (const art of new Set(this.foeRoster().map(id => ENEMIES[id].art))) L.spritesheet(enemyKey(art), `${B}${foeSheet(art)}`, { frameWidth: FOE_ART[art].fw, frameHeight: FOE_ART[art].fh, endFrame: FOE_ART[art].count - 1 });
     const cues: string[] = [...Object.values(MOMENT)];
@@ -206,7 +206,7 @@ export class BattleScene extends Phaser.Scene {
       if (!show) continue;
       const w = Math.min(190, v.cfg.w * 0.85 + 30), x = v.x, y = Math.max(112, v.y - v.cfg.hpTop - 6); v.shownHp += (a.hp - v.shownHp) * Math.min(1, dt * 0.014); v.shownBrk += ((a.brk ? a.brk.cur / a.brk.max : 0) - v.shownBrk) * Math.min(1, dt * 0.014);
       g.fillStyle(0x05080c, 0.78).fillRoundedRect(x - w / 2 - 3, y - 3, w + 6, 17, 4); g.fillStyle(0x3a1018, 1).fillRect(x - w / 2, y, w, 8); g.fillStyle(a.hp / a.maxHp < 0.34 ? 0xff7a4a : 0xe0463e, 1).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 8); g.fillStyle(0xffffff, 0.18).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 3);
-      if (a.brk) { const exp = a.brk.exposed; g.fillStyle(0x0c1820, 1).fillRect(x - w / 2, y + 10, w, 4); g.fillStyle(exp ? 0xffffff : 0x56d8ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(x - w / 2, y + 10, w * (exp ? 1 : Math.max(0, v.shownBrk)), 4); }
+      if (a.brk) { const exp = a.brk.exposed; g.fillStyle(0x0c1820, 1).fillRect(x - w / 2, y + 10, w, 4); g.fillStyle(exp ? 0xffffff : 0x56d8ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(x - w / 2, y + 10, w * (exp ? 1 : Math.max(0, Math.min(1, v.shownBrk))), 4); }
       o.name.setPosition(x, y - 14); const actor = this.ctl.state.actors.find(q => q.id === id)!, through = guardFactor(this.ctl.state, actor);
       o.stat.setPosition(x, y + 16).setText([a.brk?.exposed ? 'EXPOSED' : '', through <= 0 ? 'SHIELDED' : through < 1 ? (this.ctl.state.actors.some(q => q.partOf === id && !q.ko) ? 'SHIELDED' : 'ARMOURED') : '', ...a.statuses.map(s => { const d = STATUSES[s.id]; return d.kind === 'mark' ? `${d.name.toUpperCase()} ×${s.stacks}` : `${d.name.toUpperCase()} ${s.turns}`; })].filter(Boolean).join('  '));
       const it = a.intent, ab = it ? ABILITIES[it.ability] : null;
@@ -293,6 +293,7 @@ export class BattleScene extends Phaser.Scene {
       const f = this.foes.get(a.id); if (f) { f.ko = a.ko; f.exposed = !!a.brk?.exposed; f.spr.setVisible(!a.ko).setAlpha(a.ko ? 0 : 1).setAngle(0); f.shadow.setVisible(!a.ko); if (!a.ko) { if (f.spr.x !== f.bx || f.spr.y !== f.by) f.place(f.bx, f.by); f.rest(); } }
       this.syncProps(a.id);
     }
+    this.ctl.display.link = this.ctl.state.link; this.ctl.display.items = { ...this.ctl.state.items };
     this.actingId = null; this.fb.settle(); this.ctl.setSkippable(false); this.ctl.touch();
   }
 
@@ -362,7 +363,11 @@ export class BattleScene extends Phaser.Scene {
   private async applyAux(e: BattleEvent) {
     const disp = this.ctl.display.actors;
     switch (e.t) {
-      case 'resource': { const d = disp[e.actor]; if (d) { d.energy = e.energy; d.drive = e.drive; d.od = e.od; this.ctl.touch(); } break; }
+      case 'resource': { const d = disp[e.actor]; if (d) { d.energy = e.energy; d.drive = e.drive; d.od = e.od; d.ult = e.ult; this.ctl.touch(); } break; }
+      case 'link': { this.ctl.display.link = e.value; this.ctl.touch(); break; }
+      case 'supply': { this.ctl.display.items = { ...this.ctl.display.items, [e.id]: e.left }; this.ctl.touch(); break; }
+      case 'partner': { const h = this.heroes.get(e.actor); if (h) this.float(h.x, h.y - 172, 'LINK', { color: '#ffe38a', size: 22 }); break; }
+      case 'revive': { const d = disp[e.actor], h = this.heroes.get(e.actor); if (d) { d.ko = false; d.hp = e.hp; this.ctl.touch(); } if (h) { h.ko = false; h.idle(); this.say(MOMENT.revive); void this.pulse('tf/fx_column', h.x, h.y + 12, { w0: 90, w1: 220, ms: 720, tint: 0xffc070, oy: 0.96, depth: 36 }); this.float(h.x, h.y - 160, 'REVIVED', { color: '#ffd98a', size: 26 }); await this.wait(420); } break; }
       case 'battle_start': { if (ENCOUNTERS[e.encounter].boss) { const v = [...this.foes.values()][0]; v.roar(); this.say(MOMENT.bossArrive); this.say(MOMENT.bossRoar); this.banner(ENCOUNTERS[e.encounter].name.toUpperCase(), '#ff8a6a', 'Break its guard'); this.shake(500, 0.007); await this.wait(900); v.rest(); } break; }
       case 'guard': { const d = disp[e.actor]; if (d) d.guard = e.on; this.heroes.get(e.actor)?.setShield(e.on); this.ctl.touch(); break; }
       case 'status': { const d = disp[e.actor]; if (d) { d.statuses = d.statuses.filter(s => s.id !== e.id); if (e.op !== 'expire') d.statuses.push({ id: e.id, turns: e.turns, stacks: e.stacks }); this.ctl.touch(); } this.syncProps(e.actor); const p = this.viewPos(e.actor), def = STATUSES[e.id]; if (e.op === 'apply') { this.float(p.x, p.y - 92, `${def.name.toUpperCase()}${def.kind === 'mark' ? ` ×${e.stacks}` : ''}`, { color: e.id === 'burn' ? '#ffa24a' : '#cfe8ff', size: 16, ms: 800 }); if (def.kind === 'mark') this.attachMark(e.actor, e.id); } break; }

@@ -322,3 +322,129 @@ Prompt:
 A sprite sheet of one summoned battle object, a HALO SIGIL: a floating golden rune disc seen from the front with an inner star and a thin broken halo ring around it, crisp pixel-art-influenced anime style matching the attached golden enemy sprite. Exactly FOUR states in one horizontal row, evenly spaced, same size and centre height: 1 idle calm glow, 2 charging bright with the ring spinning open, 3 struck and cracked, 4 breaking apart into shards. Flat solid pure green (#00FF00) background everywhere, no green on the object, no text, no shadow, no watermark.
 ```
 
+## 2026-11-28T14:27:30.123Z - gear_charm.png
+
+- File: gear_charm.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-4381-70c3-a0a6-7c8dfebe263c
+- Reference images: icons.png
+- Seconds: 37.5
+
+Prompt:
+
+```text
+6 game icons in a 3 by 2 grid, in this order left to right, top to bottom: 1 a small copper charm with a yellow spark; 2 a woven orange wrist band with a flame bead; 3 a sharp silver pendant with a red eye gem; 4 a small golden bell tied with a ribbon and a tiny beast motif; 5 a knotted cord of two intertwined glowing threads, blue and red; 6 a golden clockwork sigil with a cyan crystal; Steel rims on items 1 to 3, blue rims on items 4 and 5, a bright gold rim on item 6. Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T14:27:31.214Z - gear_focus.png
+
+- File: gear_focus.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-4381-70d2-9b86-a5c0d219f2d3
+- Reference images: icons.png
+- Seconds: 38.6
+
+Prompt:
+
+```text
+6 game icons in a 3 by 2 grid, in this order left to right, top to bottom: 1 simple cloth hand wraps; 2 iron knuckles glowing with ember orange; 3 a hand-held blue star-glass crystal lens; 4 a heavy cracked-stone breaker gauntlet; 5 a short prismatic crystal blade with rainbow edge; 6 an ornate gold-and-violet clawed gauntlet; Steel rims on items 1 to 3, blue rims on items 4 and 5, a bright gold rim on item 6. Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T14:27:35.995Z - gear_armor.png
+
+- File: gear_armor.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-43cc-74c2-a178-dfde17f94085
+- Reference images: icons.png
+- Seconds: 43.4
+
+Prompt:
+
+```text
+6 game icons in a 3 by 2 grid, in this order left to right, top to bottom: 1 a sturdy brown travelling vest; 2 a chest plate made of dark crystal shards; 3 a light teal wind-swept long coat; 4 a heavy magenta-black guardian mantle with a high collar; 5 a flowing rose-white feathered robe; 6 a black void shield-armour with a violet core; Steel rims on items 1 to 3, blue rims on items 4 and 5, a bright gold rim on item 6. Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T14:28:10.020Z - supplies.png
+
+- File: supplies.png (1774x887)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-d6ad-7020-96e9-3fd25aef4cb3
+- Reference images: icons.png
+- Seconds: 39.7
+
+Prompt:
+
+```text
+8 game icons in a 4 by 2 grid, in this order left to right, top to bottom: 1 a round green healing potion flask; 2 a slim cyan energy vial; 3 a glowing phoenix ember feather in flame; 4 a cluster of teal crystal currency shards; 5 a dark teal machine core orb; 6 a burning ember coal with cracks of lava; 7 a single golden-white celestial feather; 8 a violet shard of folded mirror glass; Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T14:28:20.794Z - hub_bg.png
+
+- File: hub_bg.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-ed63-70a3-8cb2-c5b074cbdd8f
+- Reference images: gloam_bg.png
+- Seconds: 44.6
+
+Prompt:
+
+```text
+A hidden keeper's refuge at night inside a ruined dark-teal circuit sanctuary: a low camp fire and lanterns on the right, weapon racks and crates, hanging banners, tall broken arches opening to a teal void with distant glowing sky shards. Painted 2D anime JRPG menu backdrop, 16:9 widescreen, rich layered depth, warm focal light, the left and centre calm and darker so interface panels read clearly over it. NO characters, NO creatures, NO text, NO UI, NO watermark.
+```
+
+## 2026-11-28T14:28:40.338Z - arts.png
+
+- File: arts.png (1448x1086)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228d-daed-7fa3-9e6c-d2ac04d49856
+- Reference images: icons.png
+- Seconds: 68.9
+
+Prompt:
+
+```text
+12 game icons in a 4 by 3 grid, in this order left to right, top to bottom: 1 a golden dragon spiralling around a fist striking upward; 2 nine crimson fox tails bursting from a red impact; 3 a blue-white phoenix rising inside a star ring; 4 a violet blade splitting a black horizon; 5 a golden dragon head and a red fist falling together; 6 a gold lance and a blue lance crossing in a bright point; 7 a red and blue vortex pulling shards inward; 8 a gold fist striking through a cracked violet seal; 9 a red claw and a violet blade crossing; 10 a blue anchor-star chained to violet rune seals; 11 three beasts, gold dragon, red fox and blue phoenix, circling a white sun; 12 a violet eclipse with a red claw and a blue star around it; Rows one and two have gold rims, row three silver-white rims. Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T14:28:48.806Z - shop_bg.png
+
+- File: shop_bg.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228e-7277-7071-a08c-01946dbc80fc
+- Reference images: gloam_bg.png
+- Seconds: 38.5
+
+Prompt:
+
+```text
+A travelling relic merchant's stall inside the same ruined sanctuary: a wooden counter and shelves full of glowing potions, crystals, folded armour and charms on the right side, warm amber lantern light, deep teal shadows. Painted 2D anime JRPG menu backdrop, 16:9 widescreen, rich layered depth, warm focal light, the left and centre calm and darker so interface panels read clearly over it. NO characters, NO creatures, NO text, NO UI, NO watermark.
+```
+
+## 2026-11-28T14:28:59.426Z - fx_ult_sigil.png
+
+- File: fx_ult_sigil.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228e-9c76-7883-9d40-d4091dc616f8
+- Reference images: none
+- Seconds: 38.4
+
+Prompt:
+
+```text
+A grand magic circle seen straight on: three concentric rings of fine white-gold runes with eight long pointed rays, mostly open black in the middle. Neutral white and pale gold only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T14:29:13.037Z - fx_link.png
+
+- File: fx_link.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2228e-e8ce-7af2-8cab-da6c6bc44814
+- Reference images: none
+- Seconds: 32.5
+
+Prompt:
+
+```text
+Two luminous energy ribbons spiralling around each other horizontally and meeting in a brilliant knot at the centre, with fine sparks. Neutral white only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
