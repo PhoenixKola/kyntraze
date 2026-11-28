@@ -1,5 +1,11 @@
 # Changelog
 
+## B40 Fracture Tactics: cinematic combat
+- Every command runs on a choreography timeline; fourteen bespoke finishers (at least one per kit) with portrait cut-ins, and nine bespoke transformation reveals with shorter repeats.
+- Foes stand still until something happens and use their own wind-up, strike, hurt and death frames.
+- Dodge, parry and strike prompts redesigned: converging ring, timing meter, verdict stamps, hit-stop, parry clash and barrier; new generated effect art.
+- Rush's sound library and music in battle, pause that freezes the stage, and Skip for hero animations. Rules are unchanged. See docs/project/B40-STATUS.md.
+
 ## B39 Fracture Tactics: full roster and forms
 - Kai, Ren, Sora and Vex with all thirteen kits and nine transformations, each command animated on its real form sheets; Flarebound's signature is correctly named Solar Vortex.
 - Party select (one to three heroes, role formation, animated form previews, practice sandbox), party HUD with form picker and ally targeting, encounters scaled by party size.

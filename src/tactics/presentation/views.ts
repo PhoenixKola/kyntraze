@@ -30,7 +30,7 @@ export class HeroView {
   constructor(private readonly scene: Phaser.Scene, readonly id: string, readonly hero: string, readonly clips: ClipSet[], public bx: number, public by: number, shieldKey: string, readonly speed: () => number, form = 0) {
     this.form = form; this.shadow = scene.add.ellipse(bx, by + 4, 120, 26, 0x000000, 0.38).setDepth(2);
     this.spr = scene.add.sprite(bx, by, heroSheetKey(hero, form, 'Idle'), 0).setDepth(10 + by / 1000);
-    this.shield = scene.textures.exists(shieldKey) ? scene.add.image(bx, by - 80, shieldKey).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(0.9).setDepth(12) : null;
+    this.shield = scene.textures.exists(shieldKey) ? scene.add.image(bx + 46, by - 80, shieldKey).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setScale(0.46).setDepth(12) : null;
     this.clips.forEach((_, f) => this.build(f)); void this.play('Idle', { loop: true });
     if ((scene.game.renderer as { type?: number }).type === Phaser.WEBGL) {
       this.spr.enableFilters(); const f = this.spr.filters!.internal as unknown as { camera: unknown; add: (c: unknown) => void };
@@ -56,7 +56,7 @@ export class HeroView {
   /** the key and frame of what is on screen now (summoned copies mirror it) */
   frameNow() { return { key: this.spr.texture.key, frame: this.spr.frame.name, ox: this.spr.originX, oy: this.spr.originY }; }
   info(clip: string): ClipInfo { return this.clips[this.form][clip] ?? this.clips[this.form].Idle; }
-  place(x: number, y: number) { this.spr.setPosition(x, y).setDepth(10 + y / 1000); this.shadow.setPosition(x, y + 4); this.shield?.setPosition(x + 14, y - 84); }
+  place(x: number, y: number) { this.spr.setPosition(x, y).setDepth(10 + y / 1000); this.shadow.setPosition(x, y + 4); this.shield?.setPosition(x + 46, y - 80); }
   get x() { return this.spr.x; } get y() { return this.spr.y; }
   get chest() { return { x: this.spr.x + 10, y: this.spr.y - 78 }; }
   /** Plays one real clip; resolves when it finishes (or at `stopAt`). Frame callbacks fire once each. */
@@ -77,32 +77,49 @@ export class HeroView {
   }
   idle() { if (this.ko) return; this.spr.off('animationupdate').off('animationcomplete'); void this.play('Idle', { loop: true }); }
   setForm(f: number) { this.form = f; this.idle(); }
-  setShield(on: boolean) { if (this.shield) this.scene.tweens.add({ targets: this.shield, alpha: on ? 0.55 : 0, duration: 180 }); }
+  setShield(on: boolean) { if (this.shield) this.scene.tweens.add({ targets: this.shield, alpha: on ? 0.38 : 0, duration: 180 }); }
   destroy() { this.spr.destroy(); this.shadow.destroy(); this.shield?.destroy(); for (const l of this.props.values()) l.forEach(o => o.destroy()); this.props.clear(); }
 }
 
-export interface EnemyArt { sheet: string; json: string; scale: number; oy: number; ox: number; crop?: number; pose?: Record<string, number>; hpTop: number; w: number }
+export interface FoeFrames { idle: number; windup: number; strike: number; hurt: number; death: number[]; recover?: number; roar?: number }
+export interface EnemyArt { sheet: string; json: string; scale: number; oy: number; ox: number; crop?: number; frames: FoeFrames; pose?: Record<string, number>; /** walk-cycle frames (played only while travelling) */ walk: number; hover?: boolean; hpTop: number; w: number }
+const SMALL: FoeFrames = { idle: 0, windup: 4, strike: 5, hurt: 6, death: [7] };
 export const ENEMY_ART: Record<string, EnemyArt> = {
-  pursuer: { sheet: 'art/tactics/foe_pursuer.webp', json: 'art/enemies/pursuer.json', scale: 1.2, ox: 0.5, oy: 0.96, hpTop: 140, w: 100 },
-  ranged: { sheet: 'art/enemies/ranged.png', json: 'art/enemies/ranged.json', scale: 1.25, ox: 0.5, oy: 0.96, hpTop: 190, w: 96 },
-  warden: { sheet: 'art/tactics/foe_warden.webp', json: 'art/bosses/warden.json', scale: 0.86, ox: 218 / 436, oy: 351 / 439, crop: 408, pose: { rupture_windup: 4, rupture_release: 5, sweep_windup: 6, sweep_strike: 7, charge_windup: 8, charge_strike: 9, recover: 10, hurt: 11, roar: 12, death: 13 }, hpTop: 330, w: 200 },
+  pursuer: { sheet: 'art/tactics/foe_pursuer.webp', json: 'art/enemies/pursuer.json', scale: 1.2, ox: 0.5, oy: 0.96, frames: SMALL, walk: 4, hpTop: 140, w: 100 },
+  ranged: { sheet: 'art/enemies/ranged.png', json: 'art/enemies/ranged.json', scale: 1.25, ox: 0.5, oy: 0.96, frames: SMALL, walk: 4, hover: true, hpTop: 190, w: 96 },
+  warden: { sheet: 'art/tactics/foe_warden.webp', json: 'art/bosses/warden.json', scale: 0.86, ox: 218 / 436, oy: 351 / 439, crop: 408, walk: 4, frames: { idle: 0, windup: 4, strike: 5, hurt: 11, death: [13, 14, 15], recover: 10, roar: 12 }, pose: { rupture_windup: 4, rupture_release: 5, sweep_windup: 6, sweep_strike: 7, charge_windup: 8, charge_strike: 9, recover: 10, hurt: 11, roar: 12 }, hpTop: 330, w: 200 },
 };
 export const enemyKey = (art: string) => `tx-foe-${art}`;
+export type FoeState = 'idle' | 'walk' | 'windup' | 'strike' | 'hurt' | 'death';
+/** A foe is still until something happens: it breathes (or hovers) at rest, and shows its own wind-up, strike, hurt and death frames. The walk cycle plays only while it travels. */
 export class EnemyView {
-  readonly spr: Phaser.GameObjects.Sprite; readonly shadow: Phaser.GameObjects.Ellipse; shownHp: number; shownBrk = 1; baseScale: number; ko = false; frames: number;
-  constructor(scene: Phaser.Scene, readonly id: string, readonly art: string, readonly cfg: EnemyArt, public bx: number, public by: number, hp: number, frames: number, fps: number, readonly speed: () => number) {
-    this.frames = frames; this.shownHp = hp; this.baseScale = cfg.scale;
+  readonly spr: Phaser.GameObjects.Sprite; readonly shadow: Phaser.GameObjects.Ellipse; shownHp: number; shownBrk = 1; baseScale: number; ko = false; state: FoeState = 'idle';
+  /** a broken foe slumps in its hurt frame until it recovers */ exposed = false; private hurtLeft = 0; private breath: number;
+  constructor(scene: Phaser.Scene, readonly id: string, readonly art: string, readonly cfg: EnemyArt, public bx: number, public by: number, hp: number, fps: number, readonly speed: () => number) {
+    this.shownHp = hp; this.baseScale = cfg.scale; this.breath = (bx % 97) / 15;
     this.shadow = scene.add.ellipse(bx, by + 4, cfg.w * 1.5, 28, 0x000000, 0.4).setDepth(2);
-    this.spr = scene.add.sprite(bx, by, enemyKey(art), 0).setOrigin(cfg.ox, cfg.oy).setScale(cfg.scale).setFlipX(true).setDepth(10 + by / 1000);
+    this.spr = scene.add.sprite(bx, by, enemyKey(art), cfg.frames.idle).setOrigin(cfg.ox, cfg.oy).setScale(cfg.scale).setFlipX(true).setDepth(10 + by / 1000);
     if (cfg.crop) this.spr.setCrop(0, 0, this.spr.width, cfg.crop);
-    const ak = `${enemyKey(art)}-loop`; if (!scene.anims.exists(ak)) scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(enemyKey(art), { start: 0, end: cfg.pose ? 3 : frames - 1 }), frameRate: fps, repeat: -1 });
-    this.spr.play(ak);
+    const ak = `${enemyKey(art)}-walk`; if (!scene.anims.exists(ak)) scene.anims.create({ key: ak, frames: scene.anims.generateFrameNumbers(enemyKey(art), { start: 0, end: cfg.walk - 1 }), frameRate: Math.max(8, fps), repeat: -1 });
   }
   get x() { return this.spr.x; } get y() { return this.spr.y; }
   get center() { return { x: this.spr.x, y: this.spr.y - this.cfg.hpTop * 0.5 }; }
   place(x: number, y: number) { this.spr.setPosition(x, y).setDepth(10 + y / 1000); this.shadow.setPosition(x, y + 4); }
-  /** Holds a named pose of the boss sheet (or just keeps looping for the walk-cycle foes). */
-  pose(name: string | null) { const f = name && this.cfg.pose ? this.cfg.pose[name] : undefined; if (f === undefined) { if (!this.spr.anims.isPlaying) this.spr.play(`${enemyKey(this.art)}-loop`); return; } this.spr.anims.stop(); this.spr.setFrame(f); }
-  loop() { if (this.ko) return; this.spr.play(`${enemyKey(this.art)}-loop`, true); }
+  private show(frame: number, state: FoeState) { this.spr.anims.stop(); this.spr.setFrame(frame); this.state = state; if (state !== 'idle') { this.spr.setScale(this.baseScale); this.spr.setOrigin(this.cfg.ox, this.cfg.oy); if (this.cfg.crop) this.spr.setCrop(0, 0, this.spr.frame.width, this.cfg.crop); } }
+  rest() { if (this.ko) return; this.hurtLeft = 0; this.show(this.exposed ? this.cfg.frames.hurt : this.cfg.frames.idle, 'idle'); }
+  walk() { if (this.ko) return; this.show(this.cfg.frames.idle, 'walk'); this.spr.play(`${enemyKey(this.art)}-walk`, true); }
+  windup(pose?: string) { this.show((pose && this.cfg.pose?.[pose]) || this.cfg.frames.windup, 'windup'); }
+  strike(pose?: string) { this.show((pose && this.cfg.pose?.[pose]) || this.cfg.frames.strike, 'strike'); }
+  recover() { this.show(this.cfg.frames.recover ?? this.cfg.frames.idle, 'strike'); }
+  roar() { this.show(this.cfg.frames.roar ?? this.cfg.frames.windup, 'windup'); }
+  /** a flinch; an attack pose is only broken by `force` (a perfect parry) */
+  hurt(ms = 300, force = false) { if (this.ko || (!force && (this.state === 'windup' || this.state === 'strike'))) return; this.show(this.cfg.frames.hurt, 'hurt'); this.hurtLeft = ms; }
+  deathFrame(i: number) { const d = this.cfg.frames.death; this.show(d[Math.min(i, d.length - 1)], 'death'); }
+  update(dt: number, still: boolean) {
+    if (this.state === 'hurt') { this.hurtLeft -= dt; if (this.hurtLeft <= 0) this.rest(); return; }
+    if (this.state !== 'idle' || this.ko || still) return;
+    this.breath += dt / (this.cfg.hover ? 520 : this.cfg.w > 150 ? 900 : 640); const w = Math.sin(this.breath);
+    if (this.cfg.hover) this.spr.setOrigin(this.cfg.ox, this.cfg.oy + 0.028 * (1 + w)); else this.spr.setScale(this.baseScale * (1 - 0.006 * w), this.baseScale * (1 + (this.cfg.w > 150 ? 0.012 : 0.022) * w));
+  }
   destroy() { this.spr.destroy(); this.shadow.destroy(); }
 }

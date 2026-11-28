@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 
-/** Gamepad as keys (D-pad / left stick to move, A confirm, B back, X parry / secondary, Start pause or begin): polled and edge-triggered. */
+/** Gamepad as keys (D-pad / left stick to move, A confirm, B back, X parry / secondary, Y skip an animation, Start pause or begin): polled and edge-triggered. */
 export function usePad(press: (key: string) => void, start = 'Escape') {
   const fn = useRef(press); fn.current = press;
   useEffect(() => {
     let raf = 0, primed = false; const prev: boolean[] = [];
-    const map: [number, string][] = [[12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [0, ' '], [1, 'Escape'], [2, 'f'], [9, start]];
+    const map: [number, string][] = [[12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [0, ' '], [1, 'Escape'], [2, 'f'], [3, 'Tab'], [9, start]];
     const loop = () => {
       const gp = navigator.getGamepads?.()[0];
       if (gp) {

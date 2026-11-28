@@ -5,6 +5,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { ENCOUNTERS, ENCOUNTER_IDS, ENEMIES } from '../content';
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
 import { BattleScene } from '../presentation/BattleScene';
+import { txDuck, txMusic, txStop } from '../presentation/audio';
 import { restore as restoreState } from '../core/engine';
 import { PartySelect } from './PartySelect';
 import { SH, SW } from '../presentation/views';
@@ -35,7 +36,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onMenu }
     if (import.meta.env.DEV) (window as unknown as { __TX_QA__?: unknown }).__TX_QA__ = { ctl, game };
     const nearest = () => { for (const k of Object.keys(game.textures.list)) if (k.startsWith('tx-h-') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST); };
     const t = window.setInterval(() => { if (ctl.mode !== 'loading') { nearest(); window.clearInterval(t); } }, 120);
-    return () => { window.clearInterval(t); delete (window as unknown as { __TX_QA__?: unknown }).__TX_QA__; game.destroy(true); };
+    return () => { window.clearInterval(t); delete (window as unknown as { __TX_QA__?: unknown }).__TX_QA__; game.destroy(true); txStop(); txDuck(1); txMusic('title'); };
   }, [ctl]);
   return <div className="tx-wrap"><div className="tx-stage" data-testid="tx-battle"><div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield"/><BattleHud ctl={ctl} settings={settings} onSettings={onSettings} onRetry={onRetry} onMenu={onMenu} onLeave={() => onMenu()}/></div></div>;
 }
