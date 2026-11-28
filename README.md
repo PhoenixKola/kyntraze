@@ -11,6 +11,8 @@
 
 The two never read or write each other's progress: clearing, resetting or corrupting one leaves the other untouched. Both run from the same commands below (browser and Windows desktop).
 
+**Everything unlocked:** add `?unlock=all` to the address for a play-for-fun mode in every game mode. It uses separate saves, so normal progress is never touched. In Tactics the story opens finished with every fight ready for a rematch, all four heroes at level 20, every form, Ultimate and item; New Game replays the story with all of it, and All Adventures reopens everything. Every future mode must support the same switch.
+
 ## Fracture Tactics: The Far Side
 
 A finite story of five chapters, set after Fracture Chronicles. Walk five realms and a sanctuary, recruit Kai, Ren, Sora and Vex, fight turn-based battles with timed dodges, parries and strikes, awaken every form, learn Ultimates and team Link techniques, and keep the seam.

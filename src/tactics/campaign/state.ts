@@ -21,8 +21,11 @@ export const completed = (c: CampaignState) => stepOf(c).kind === 'end';
 export const has = (c: CampaignState, flag: string) => c.flags.includes(flag);
 export const mark = (c: CampaignState, ...flags: string[]): CampaignState => { const add = [...new Set(flags)].filter(f => !c.flags.includes(f)); return add.length ? { ...c, flags: [...c.flags, ...add] } : c; };
 
+/** Set only by `?unlock=all`: every hero is in the party from the first scene. */
+export const ALL_HEROES = 'unlock:heroes';
 /** Heroes who have joined, in the order they joined. */
 export function roster(c: CampaignState): string[] {
+  if (c.flags.includes(ALL_HEROES)) return [...HERO_IDS];
   const out = ['kai'];
   for (const s of STEPS.slice(0, c.step)) if (s.kind === 'scene' && s.recruit && !out.includes(s.recruit)) out.push(s.recruit);
   return out;
