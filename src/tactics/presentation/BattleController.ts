@@ -9,12 +9,17 @@ export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: fa
 export type UiMode = 'loading' | 'presenting' | 'command' | 'timing' | 'reaction' | 'over';
 export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number; stacks: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
 export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[] }
+/** A screen-space moment the HUD draws over the stage: a portrait cut-in or the verdict on a timed press. Presentation only. */
+export interface Overlay { n: number; kind: 'cutin' | 'stamp'; title: string; sub?: string; hero?: string; form?: number; tint?: string; grade?: 'perfect' | 'good' | 'miss'; ms: number }
 export interface Result { outcome: 'won' | 'lost'; turns: number; damageDealt: number; damageTaken: number; perfects: number; seed: number }
 
 export interface ControllerHooks { onSafe?: (json: string) => void; onOver?: (r: Result) => void }
 export class BattleController {
   state: BattleState; mode: UiMode = 'loading'; prompt: Prompt | null = null; result: Result | null = null; message = ''; paused = false;
   display: { actors: Record<string, ActorView>; queue: { actor: string; tick: number }[]; activeId: string | null } = { actors: {}, queue: [], activeId: null };
+  cutin: Overlay | null = null; stamp: Overlay | null = null; private overlays = 0;
+  /** the presenter marks a hero action as skippable; a skip only hurries the animation: every event still lands in order and no prompt is skipped */
+  skippable = false; skipping = false;
   version = 0; private cueSeen = false; /** enemies the UI is aiming at (the scene draws the reticle) */ hoverTargets: string[] = []; private cursor = 0; private listeners = new Set<() => void>(); private lastAt = 0; private overSent = false;
   constructor(readonly encounter: string, readonly seed: number, public settings: TacticsSettings, opts: { training?: boolean; party?: string[]; restore?: BattleState } = {}, private hooks: ControllerHooks = {}) {
     this.state = opts.restore ?? createBattle(encounter, seed, { training: opts.training, party: opts.party });
@@ -25,6 +30,10 @@ export class BattleController {
   viewOf(id: string): ActorView { const a = actorOf(this.state, id); return { id, hp: a.hp, maxHp: a.maxHp, energy: a.energy, drive: a.drive, od: a.od, form: a.form, guard: a.guard, ko: a.ko, statuses: a.statuses.map(s => ({ id: s.id, turns: s.turns, stacks: s.stacks })), brk: a.brk ? { cur: a.brk.cur, max: a.brk.max, exposed: a.brk.exposed } : null, intent: a.intent ? { ...a.intent } : null }; }
   subscribe(fn: () => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
   touch() { this.version++; for (const l of this.listeners) l(); }
+  announce(o: Omit<Overlay, 'n'>): number { const full = { ...o, n: ++this.overlays }; if (o.kind === 'cutin') this.cutin = full; else this.stamp = full; this.touch(); return full.n; }
+  clearAnnounce(n: number) { let hit = false; if (this.cutin?.n === n) { this.cutin = null; hit = true; } if (this.stamp?.n === n) { this.stamp = null; hit = true; } if (hit) this.touch(); }
+  setSkippable(on: boolean) { if (this.skippable === on && (on || !this.skipping)) return; this.skippable = on; if (!on) this.skipping = false; this.touch(); }
+  requestSkip() { if (this.mode !== 'presenting' || !this.skippable || this.skipping || this.paused) return; this.skipping = true; this.cutin = null; this.touch(); }
   /** The scene calls this once its assets are ready: the opening events start playing. */
   ready() { if (this.mode !== 'loading') return; this.mode = 'presenting'; this.touch(); }
   /** Events not yet played, oldest first. */
@@ -43,6 +52,7 @@ export class BattleController {
   }
   /** The cue became visible: the defensive window starts now (auto mode answers at once with the standard defence). */
   cueStarted() {
+    this.skippable = false; this.skipping = false;
     if (this.mode === 'presenting' && this.state.phase === 'reaction') { this.cueSeen = true; return; }   // the cue played inside the batch that is still being shown
     const p = this.prompt; if (this.mode !== 'reaction' || !p || p.live) return;
     if (this.settings.timing === 'auto') { this.resolveReaction('standard', 'standard'); return; }

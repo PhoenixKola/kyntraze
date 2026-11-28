@@ -7,6 +7,7 @@ import { RULES } from '../core/rules';
 import type { AbilityDef, FormDef } from '../core/types';
 import { STATUSES } from '../content';
 import { portraitUrl } from '../presentation/views';
+import { Overlays, TimingMeter } from './BattleFx';
 import { usePad } from './usePad';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
@@ -16,8 +17,10 @@ type Level = 'rail' | 'techs' | 'forms' | 'target';
 interface RailItem { id: 'attack' | 'techs' | 'guard' | 'charge' | 'form'; label: string; sub: string; icon: string; ab?: AbilityDef }
 const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscribe(l), () => ctl.version);
 
-function Bar({ v, max, cls, label, mark }: { v: number; max: number; cls: string; label?: string; mark?: number }) {
-  return <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}><i style={{ width: `${Math.max(0, Math.min(100, (v / max) * 100))}%` }}/>{mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }}/>}<b>{Math.round(v)}</b></div>;
+/** `<s>` trails a loss so the size of a hit stays readable; `spend` marks what the aimed command would use. */
+function Bar({ v, max, cls, label, mark, spend }: { v: number; max: number; cls: string; label?: string; mark?: number; spend?: number }) {
+  const pct = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
+  return <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}><s style={{ width: pct(v) }}/><i style={{ width: pct(v) }}/>{!!spend && spend <= v && <q style={{ left: pct(v - spend), width: pct(spend) }} data-testid="tx-spend"/>}{mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }}/>}<b>{Math.round(v)}</b></div>;
 }
 function Chip({ id, enemy, art, hero, form }: { id: string; enemy: boolean; art?: string; hero?: string; form?: number }) {
   if (!enemy) return <span className="tx-face" style={{ backgroundImage: `url(${portraitUrl(hero ?? 'kai', form ?? 0)})` }} data-id={id}/>;
@@ -64,7 +67,7 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
     if (mode === 'reaction') { if (c(' ', 'shift', 'j', 'z')) ctl.pressReaction('dodge'); else if (c('f', 'k', 'control', 'x')) ctl.pressReaction('parry'); else return; e.preventDefault(); return; }
     if (mode === 'timing') { if (c(' ', 'enter', 'z')) ctl.pressAttack(); else if (c('escape', 'x', 'backspace')) ctl.cancelTiming(); else return; e.preventDefault(); return; }
     if (mode === 'over') { if (c('enter', ' ')) onRetry(); else return; e.preventDefault(); return; }
-    if (mode !== 'command') { if (c('escape')) { setPausedState(true); ctl.setPaused(true); e.preventDefault(); } return; }
+    if (mode !== 'command') { if (c('escape')) { setPausedState(true); ctl.setPaused(true); e.preventDefault(); } else if (c('tab') && mode === 'presenting') { if (!e.repeat) ctl.requestSkip(); e.preventDefault(); } return; }
     if (level === 'rail') { if (c('arrowup', 'w')) setRail(r => (r + items.length - 1) % items.length); else if (c('arrowdown', 's')) setRail(r => (r + 1) % items.length); else if (c('enter', ' ', 'z')) pickRail(rail); else if (/^[1-5]$/.test(k)) pickRail(Number(k) - 1); else if (c('escape')) { setPausedState(true); ctl.setPaused(true); } else return; }
     else if (level === 'techs') { if (c('arrowup', 'w')) setTech(t => (t + techList.length - 1) % techList.length); else if (c('arrowdown', 's')) setTech(t => (t + 1) % techList.length); else if (c('enter', ' ', 'z')) openAim(techList[tech]); else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail'); else return; }
     else if (level === 'forms') { if (c('arrowup', 'w')) setFormPick(f => (f + formList.length - 1) % formList.length); else if (c('arrowdown', 's')) setFormPick(f => (f + 1) % formList.length); else if (c('enter', ' ', 'z')) pickForm(formPick); else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail'); else return; }
@@ -92,7 +95,7 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
       return <div key={h.id} className={`tx-card ${active?.id === h.id && mode !== 'presenting' ? 'on' : ''} ${d.ko ? 'ko' : ''}`} data-testid={`tx-party-${h.id}`}>
         <Chip id={h.id} enemy={false} hero={h.defId} form={d.form}/>
         <div className="tx-card-body"><header><b>{h.name}</b><span className={`tx-form ${d.form ? 'f1' : ''}`}>{d.ko ? 'Down' : def.forms[d.form].name}</span>{d.guard && <span className="tx-guard">GUARD</span>}{d.statuses.map(st => <span key={st.id} className="tx-stat" title={STATUSES[st.id].text}>{STATUSES[st.id].name} {st.turns}</span>)}</header>
-          <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP"/><Bar v={d.energy} max={RULES.energyMax} cls="en" label="Energy"/><Bar v={d.drive} max={RULES.driveMax} cls={`dr ${ready ? 'ready' : ''}`} label="Drive" mark={base ? least : undefined}/>
+          <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP"/><Bar v={d.energy} max={RULES.energyMax} cls="en" label="Energy" spend={mode === 'command' && active?.id === h.id && pv && level !== 'forms' ? pv.cost : undefined}/><Bar v={d.drive} max={RULES.driveMax} cls={`dr ${ready ? 'ready' : ''}`} label="Drive" mark={base ? least : undefined}/>
           <small className="tx-lab"><span>HP</span><span>ENERGY</span><span>DRIVE{ready ? ' — READY' : base ? ` (${least} to awaken)` : ` — ${Math.max(0, h.formLeft)} turns`}</span></small></div></div>; })}</div>
     {mode === 'command' && <nav className="tx-rail" aria-label="Commands" data-testid="tx-rail">{items.map((it, i) => { const r = it.ab ? why(it.ab, foes[0]?.id) : null; return <button key={it.id} type="button" className={`tx-cmd ${rail === i && level === 'rail' ? 'focus' : ''} ${r ? 'locked' : ''}`} onClick={() => pickRail(i)} onMouseEnter={() => { if (level === 'rail') setRail(i); }} data-testid={`tx-cmd-${it.id}`} aria-label={`${it.label}: ${it.sub}${r ? `. ${r}` : ''}`}><img src={ico(it.icon)} alt="" draggable={false}/><span><b>{it.label}</b><small>{r ?? it.sub}</small></span><kbd>{i + 1}</kbd></button>; })}</nav>}
     {mode === 'command' && <div className="tx-center">
@@ -105,9 +108,10 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
       <footer>{pv.breakPower > 0 && <span>Break {pv.breakPower}</span>}{pv.critChance > 0 && pv.targets.length > 0 && <span>Crit {Math.round(pv.critChance * 100)}% ×1.5</span>}{pv.status.map(x => <span key={x.name} className="st" title={x.text}>{x.name}</span>)}{pv.reason && <span className="no">{pv.reason}</span>}</footer></aside>}
     </div>}
     {ctl.message && mode === 'command' && <div className="tx-toast" role="status">{ctl.message}</div>}
-    {reaction && <div className="tx-react" data-testid="tx-react" aria-live="assertive"><p>{reaction.live ? 'NOW' : 'READ THE TELL'} <small>{reaction.targets.map(id => s.actors.find(a => a.id === id)?.name).join(' · ')}</small></p><div>{(['dodge', 'parry'] as const).map(kind => <button key={kind} type="button" className={`tx-rbtn ${reaction.kinds.includes(kind) ? '' : 'off'}`} onClick={() => ctl.pressReaction(kind)} data-testid={`tx-prompt-${kind}`}><kbd>{kind === 'dodge' ? 'SPACE' : 'F'}</kbd><b>{kind === 'dodge' ? 'DODGE' : 'PARRY'}</b><small>{reaction.kinds.includes(kind) ? (kind === 'dodge' ? 'perfect = no damage' : 'perfect = ×0.25 + counter') : 'cannot answer this'}</small></button>)}</div></div>}
-    {mode === 'timing' && <div className="tx-react slim" data-testid="tx-timing" aria-live="assertive"><p>Press <kbd>SPACE</kbd> when the ring meets the mark <small>(optional · perfect = +15%)</small></p><button type="button" className="tx-rbtn" onClick={() => ctl.pressAttack()} data-testid="tx-prompt-attack"><b>STRIKE</b></button></div>}
-    {mode === 'presenting' && s.active && <div className="tx-acting" aria-hidden="true"/>}
+    {reaction && <div className="tx-react" data-testid="tx-react" aria-live="assertive"><p>{reaction.live ? 'NOW' : 'READ THE TELL'} <small>{reaction.targets.map(id => s.actors.find(a => a.id === id)?.name).join(' · ')}</small></p><TimingMeter ctl={ctl} kind="reaction"/><div>{(['dodge', 'parry'] as const).map(kind => <button key={kind} type="button" className={`tx-rbtn ${reaction.kinds.includes(kind) ? '' : 'off'}`} onClick={() => ctl.pressReaction(kind)} data-testid={`tx-prompt-${kind}`}><kbd>{kind === 'dodge' ? 'SPACE' : 'F'}</kbd><b>{kind === 'dodge' ? 'DODGE' : 'PARRY'}</b><small>{reaction.kinds.includes(kind) ? (kind === 'dodge' ? 'perfect = no damage' : 'perfect = ×0.25 + counter') : 'cannot answer this'}</small></button>)}</div></div>}
+    {mode === 'timing' && <div className="tx-react slim" data-testid="tx-timing" aria-live="assertive"><p>Press <kbd>SPACE</kbd> as the ring closes <small>(optional · perfect = +15%)</small></p><TimingMeter ctl={ctl} kind="attack"/><button type="button" className="tx-rbtn" onClick={() => ctl.pressAttack()} data-testid="tx-prompt-attack"><b>STRIKE</b></button></div>}
+    <Overlays ctl={ctl}/>
+    {mode === 'presenting' && ctl.skippable && !ctl.skipping && <button type="button" className="tx-skip" onClick={() => ctl.requestSkip()} data-testid="tx-skip">SKIP <kbd>Tab</kbd></button>}
     {mode === 'over' && ctl.result && <div className="tx-results" data-testid="tx-results" role="dialog" aria-label="Battle results"><section className={ctl.result.outcome}><img className="crest" src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><h2>{ctl.result.outcome === 'won' ? 'VICTORY' : 'DEFEAT'}</h2><p>{enc.name}</p>
       <dl><div><dt>Turns</dt><dd>{ctl.result.turns}</dd></div><div><dt>Damage dealt</dt><dd>{Math.round(ctl.result.damageDealt)}</dd></div><div><dt>Damage taken</dt><dd>{Math.round(ctl.result.damageTaken)}</dd></div><div><dt>Perfect strikes</dt><dd>{ctl.result.perfects}</dd></div></dl>
       <small>Practice battle: no rewards, nothing here touches Fracture Rush.</small><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={onRetry} data-testid="tx-retry" autoFocus>RETRY</button><button type="button" className="tx-btn" onClick={onMenu} data-testid="tx-exit">BACK TO TACTICS</button></div></section></div>}

@@ -56,3 +56,213 @@ Prompt:
 Eight HUD action icons for a turn-based game in a 4 by 2 grid, each a bold simple painted emblem inside a dark round medallion with a thin gold rim and a faint teal glow, reading clearly at 48 pixels, same style as the attached icon. 1 GUARD: a bold round shield with a light crack-free gold edge. 2 CHARGE: a glowing energy orb being gathered with small converging sparks. 3 TRANSFORM: a rising flame-wreathed figure silhouette in a burst of light. 4 REVERT: a circular arrow returning around a small figure. 5 CLAW: three diagonal claw slashes. 6 CRYSTAL BOLT: a single sharp crystal shard bolt flying right. 7 SHARD VOLLEY: three crystal shards fanning out. 8 QUAKE: a cracked ground ring with shards rising. Equal size, evenly spaced, dark violet-teal medallions with gold rims. PURE BLACK (#000000) background, no text, no letters, no watermark.
 ```
 
+## 2026-11-28T09:57:34.254Z - fx_cue_ring.png
+
+- File: fx_cue_ring.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-43a6-7163-9672-088756f2c938
+- Reference images: none
+- Seconds: 29.2
+
+Prompt:
+
+```text
+A thin circular timing ring seen straight on: one clean bright white ring with fine tapered blade-like ticks pointing inward at twelve positions and a faint outer shimmer; the middle is completely empty black. Neutral white and pale silver only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:57:35.991Z - fx_cue_target.png
+
+- File: fx_cue_target.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-43a7-75e0-b953-25eec6cbee09
+- Reference images: none
+- Seconds: 31
+
+Prompt:
+
+```text
+A circular target reticle ring seen straight on: an ornate gold double ring with four bold pointed notches at top, bottom, left and right, engraved look, glowing gold-white; the middle is completely empty black. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:57:37.074Z - fx_parry.png
+
+- File: fx_parry.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-43d3-74e3-a2c9-bfcfe6915aa0
+- Reference images: none
+- Seconds: 32
+
+Prompt:
+
+```text
+A violent sword-parry clash burst: a blinding white-gold impact point with sharp long cross-shaped glints, a thin broken shock ring and a spray of hot orange sparks flying outward. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:05.909Z - fx_barrier.png
+
+- File: fx_barrier.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-b8b2-7ed3-979b-74ffd8256ca8
+- Reference images: none
+- Seconds: 31.1
+
+Prompt:
+
+```text
+A defensive energy shield seen in three-quarter side view, curved and tall (taller than wide), made of interlocking hexagonal cyan-white crystal plates with a bright rim and a few light motes, semi-transparent feel with dark gaps between plates. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:08.191Z - fx_perfect.png
+
+- File: fx_perfect.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-bf0f-7660-bc5e-79f4578ad025
+- Reference images: none
+- Seconds: 31.6
+
+Prompt:
+
+```text
+A triumphant radiant starburst flare: eight tapered rays of unequal length, brilliant white centre fading to warm gold, tiny diamond sparkles around it. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:21.336Z - fx_warn.png
+
+- File: fx_warn.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22196-c2f9-75f2-8e78-8c693639d2f9
+- Reference images: none
+- Seconds: 43.7
+
+Prompt:
+
+```text
+A menacing danger warning sigil seen straight on from above: a circular red and crimson rune ring with jagged inward spikes and a broken inner triangle, glowing hot red; mostly open black in the middle. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:36.668Z - fx_shock.png
+
+- File: fx_shock.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-331b-75d2-98db-ebe9a0165ffc
+- Reference images: none
+- Seconds: 30.3
+
+Prompt:
+
+```text
+A circular shockwave ring seen straight on: one turbulent white energy ring, thick and bright on its inner edge, feathered wisps trailing outward; empty black centre. Neutral white only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:40.433Z - fx_column.png
+
+- File: fx_column.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-4167-71a0-afe0-ae826a768733
+- Reference images: none
+- Seconds: 31.3
+
+Prompt:
+
+```text
+A tall vertical pillar of rising energy, narrow (about one third of the width), bright white core with twisting ribbons and rising sparks, brightest at the base, fading out at the top. Neutral white and pale grey only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:58:50.118Z - fx_streak.png
+
+- File: fx_streak.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-6f37-7d93-a702-e407ecd38289
+- Reference images: none
+- Seconds: 28.4
+
+Prompt:
+
+```text
+A horizontal energy beam streak spanning the full width: a razor bright white core line with layered flowing plasma ribbons around it, tapering at both ends, wide and short (about one quarter of the frame height). Neutral white only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:59:05.499Z - fx_speed.png
+
+- File: fx_speed.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-ab73-71b1-876f-a9f3f3d38ea3
+- Reference images: none
+- Seconds: 28.3
+
+Prompt:
+
+```text
+Anime speed lines: many thin sharp white rays converging toward the centre from all edges, leaving a large empty black oval in the middle. Neutral white only. For this one element the rays reach the frame edges. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:59:16.186Z - hit_kai.png
+
+- File: hit_kai.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-ba6b-7d80-8738-94a96a92013e
+- Reference images: none
+- Seconds: 35.1
+
+Prompt:
+
+```text
+A precise martial-art impact burst in solar orange-gold with a thin silver-white crescent slicing through it: tight bright core, short clean angular shards, a few comet sparks. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:59:24.970Z - hit_ren.png
+
+- File: hit_ren.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22197-e074-72c0-946e-71ce084912fb
+- Reference images: none
+- Seconds: 34.2
+
+Prompt:
+
+```text
+A heavy crushing impact burst of crimson and ember orange pressure: thick jagged blast tongues, cracked glowing fragments, drifting hot ash flakes. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:59:38.663Z - hit_sora.png
+
+- File: hit_sora.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22198-1a40-7c51-9edb-5ed1e6c49176
+- Reference images: none
+- Seconds: 32.9
+
+Prompt:
+
+```text
+A crystalline impact: azure and ice-white faceted crystal shards exploding from a bright centre, with small four-point constellation stars joined by hairline light threads. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T09:59:54.286Z - fx_dust.png
+
+- File: fx_dust.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22198-67bc-7671-a017-d722cde58652
+- Reference images: none
+- Seconds: 28.8
+
+Prompt:
+
+```text
+A ground impact dust and debris burst seen from the side: a low wide cloud of pale grey-teal dust spreading left and right with small stone fragments flying up, flat bottom edge. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
+## 2026-11-28T10:00:14.294Z - hit_vex.png
+
+- File: hit_vex.png (1254x1254)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a22198-44db-7631-982c-ce0704fa5ed9
+- Reference images: none
+- Seconds: 57.7
+
+Prompt:
+
+```text
+A dimensional rift tear impact: a diagonal jagged violet slash splitting space, black-violet void inside, magenta-white glowing edges, small mirror-like shards. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
+```
+
