@@ -1,16 +1,20 @@
 /** Fracture Tactics content: four heroes, their thirteen kits, the foes and practice encounters. Typed, versioned data; the engine reads only this. Real-time Rush numbers are never imported: techniques are adapted from the live Rush kits into turn semantics. */
 import type { AbilityDef, HeroDef } from '../core/types';
 import { RULES } from '../core/rules';
-import { ENCOUNTERS, ENEMIES, ENEMY_ABILITIES, SHARED_ABILITIES } from './foes';
+import { ENCOUNTERS } from './encounters';
+import { OVERDRIVE } from './familiars';
+import { ENEMIES, ENEMY_ABILITIES, SHARED_ABILITIES } from './foes';
 import { KAI, KAI_ABILITIES } from './kai';
 import { REN_ABILITIES, REN_HERO } from './ren';
 import { SORA_ABILITIES, SORA_HERO } from './sora';
 import { STATUSES } from './statuses';
 import { VEX_ABILITIES, VEX_HERO } from './vex';
 
-export { ENCOUNTERS, ENCOUNTER_IDS, ENEMIES } from './foes';
+export { ARENAS, ARENA_IDS, ENCOUNTERS, ENCOUNTER_IDS } from './encounters';
+export { FAMILIARS, OVERDRIVE } from './familiars';
+export { ENEMIES } from './foes';
 export { STATUSES } from './statuses';
-export const CONTENT_VERSION = 2;
+export const CONTENT_VERSION = 3;
 
 export const ABILITY_LIST: AbilityDef[] = [...SHARED_ABILITIES, ...KAI_ABILITIES, ...REN_ABILITIES, ...SORA_ABILITIES, ...VEX_ABILITIES, ...ENEMY_ABILITIES];
 export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_LIST.map(a => [a.id, a]));
@@ -38,7 +42,20 @@ export function validateContent(): string[] {
     if (kit.filter(a => a.kind === 'signature').length !== (i ? 1 : 0)) errs.push(`${h.id}/${f.id}: signature count`);
     if (f.tier) { const t = RULES.tiers[f.tier]; if (f.dmg > t.dmg || f.spd > t.spd) errs.push(`${h.id}/${f.id}: above its tier ceiling`); }
   });
-  for (const e of Object.values(ENEMIES)) for (const id of e.abilities) if (!ABILITIES[id]) errs.push(`${e.id}: unknown ability ${id}`);
-  for (const enc of Object.values(ENCOUNTERS)) for (const size of enc.sizes) { if (!size.enemies.length || size.enemies.length > 4) errs.push(`${enc.id}: 1 to 4 foes`); for (const e of size.enemies) if (!ENEMIES[e]) errs.push(`${enc.id}: unknown enemy ${e}`); }
+  for (const e of Object.values(ENEMIES)) {
+    for (const id of e.abilities) if (!ABILITIES[id]) errs.push(`${e.id}: unknown ability ${id}`);
+    for (const id of e.opening ?? []) if (!e.abilities.includes(id)) errs.push(`${e.id}: opens with a move it does not have`);
+    for (const q of [...(e.parts ?? []), ...(e.phases ?? []).flatMap(x => x.parts ?? [])]) if (!ENEMIES[q.enemy]?.part) errs.push(`${e.id}: ${q.enemy} is not a part`);
+  }
+  for (const a of ABILITY_LIST) {
+    if (a.kind !== 'enemy') continue;
+    if (a.queues && (!ABILITIES[a.queues] || ABILITIES[a.queues].weight !== 0)) errs.push(`${a.id}: queues an unknown or freely chosen move`);
+    if (a.summon && !ENEMIES[a.summon.enemy]) errs.push(`${a.id}: summons the unknown ${a.summon.enemy}`);
+    for (const s of a.status ?? []) if (!STATUSES[s.id]) errs.push(`${a.id}: unknown status ${s.id}`);
+    for (const id of a.drops ?? []) if (!STATUSES[id]) errs.push(`${a.id}: drops unknown ${id}`);
+    if (a.hits.length && !a.friendly && a.target !== 'self' && !a.reaction?.length) errs.push(`${a.id}: a hostile move must say how it can be answered`);
+  }
+  for (const list of Object.values(OVERDRIVE)) for (const o of list) for (const id of [o?.onHit, o?.onStart]) if (id && !STATUSES[id]) errs.push(`overdrive: unknown status ${id}`);
+  for (const enc of Object.values(ENCOUNTERS)) for (const size of enc.sizes) { if (!size.enemies.length || size.enemies.length > 4) errs.push(`${enc.id}: 1 to 4 foes`); for (const e of size.enemies) if (!ENEMIES[e] || ENEMIES[e].part) errs.push(`${enc.id}: unknown or part enemy ${e}`); }
   return errs;
 }

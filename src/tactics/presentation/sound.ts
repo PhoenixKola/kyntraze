@@ -49,16 +49,42 @@ export const REVEAL_SOUND: Record<string, ({ charge: string; burst: string; comm
   vex: [null, { charge: 'syn:vx_v_charge', burst: 'syn:vx_od_start', commit: 'syn:vx_portal', end: 'syn:vx_od_end' }, { charge: 'syn:vx_domain', burst: 'syn:vx_od_start2', commit: 'syn:vx_horizon', end: 'syn:vx_od_end' }],
 };
 export interface FoeVoice { wind: string; strike: string; impact?: string }
+const f = (wind: string, strike: string, impact?: string): FoeVoice => ({ wind, strike, impact });
+const e = (n: string) => `${E}${n}`, b = (n: string) => `${B}${n}`;
+const CLAW = f(e('pursuer_wind'), e('slash')), LUNGE = f(e('pursuer_wind'), e('lunge')), SHOT = f(e('ranged_charge'), e('ranged_shot'), e('bolt_hit')), SLAM = f(e('bruiser_wind'), e('bruiser_slam')), RAM = f(b('charge_wind'), b('charge_hit'));
+const GUARD = f(b('aegis_brace'), 'syn:boss_open*0.7'), BLINK = f(b('seraph_blink_out'), 'syn:phase_blink'), HYMN = f(b('cantor_charge'), b('cantor_fire')), SIGIL = f('syn:sigil_pulse*0.8', 'syn:sigil_strike'), LANCE = f(e('flanker_wind'), 'syn:lance_strike'), NOVA = f(b('seraph_ring_wind'), b('seraph_ring_burst')), SPIRAL = f(b('seraph_volley_wind'), b('seraph_spiral_pulse')), BEAM = f(e('ranged_charge'), b('seraph_volley_fire'), e('bolt_hit')), CHARGE = f('syn:hourglass*0.8', 'syn:boss_open*0.8');
 export const FOE_SOUND: Record<string, FoeVoice> = {
-  claw_rake: { wind: `${E}pursuer_wind`, strike: `${E}slash` }, rending_lunge: { wind: `${E}pursuer_wind`, strike: `${E}lunge` },
-  crystal_bolt: { wind: `${E}ranged_charge`, strike: `${E}ranged_shot`, impact: `${E}bolt_hit` }, shard_volley: { wind: `${E}ranged_charge`, strike: `${E}ranged_shot`, impact: `${E}bolt_hit` },
-  guard_smash: { wind: `${B}rupture_warn`, strike: `${B}rupture_burst` }, shard_spear: { wind: `${B}sweep_wind`, strike: `${B}sweep_hit` },
-  fracture_quake: { wind: `${B}rupture_warn`, strike: `${B}rupture_burst` }, crushing_charge: { wind: `${B}charge_wind`, strike: `${B}charge_hit` },
+  claw_rake: CLAW, rending_lunge: LUNGE, crystal_bolt: SHOT, shard_volley: SHOT,
+  twin_cuts: f(e('flanker_wind'), e('slash')), stalker_coil: f(e('flanker_wind'), 'syn:phase_blink*0.5'), stalker_dash: f(e('flanker_wind'), e('lunge')),
+  breaker_fist: SLAM, breaker_raise: f(e('bruiser_wind'), 'syn:boss_open*0.5'), breaker_slam: SLAM,
+  aegis_raise: GUARD, aegis_bash: f(b('aegis_brace'), b('aegis_block')), aegis_ram: f(b('aegis_brace'), b('aegis_ram')),
+  cantor_rally: HYMN, cantor_fan: f(b('cantor_charge'), b('cantor_fire'), e('bolt_hit')),
+  lance_thrust: LANCE, lance_lock: f(e('flanker_wind'), 'syn:phase_blink*0.6'), lance_dive: f(b('charge_wind'), 'syn:lance_strike', b('charge_hit')),
+  scribe_quill: f('syn:sigil_pulse*0.7', e('ranged_shot'), e('bolt_hit')), scribe_inscribe: SIGIL, sigil_pulse: f('syn:sigil_pulse*0.6', 'syn:sigil_strike*0.8'),
+  bulwark_bastion: GUARD, bulwark_shove: RAM,
+  mimic_swipe: CLAW, mimic_echo: f('syn:rift*0.7', e('ranged_shot'), e('bolt_hit')),
+  harrier_peck: CLAW, harrier_blink: BLINK, harrier_strike: f(b('seraph_blink_in'), e('lunge')),
+  husk_well: f('syn:rift', b('rupture_burst')), husk_crush: SLAM,
+  guard_smash: f(b('rupture_warn'), b('rupture_burst')), shard_spear: f(b('sweep_wind'), b('sweep_hit')), fracture_quake: f(b('rupture_warn'), b('rupture_burst')), crushing_charge: RAM,
+  seraph_volley: f(b('seraph_volley_wind'), b('seraph_volley_fire'), e('bolt_hit')), seraph_vanish: BLINK, seraph_descend: f(b('seraph_blink_in'), b('charge_hit')), seraph_ring: NOVA, seraph_spiral: SPIRAL,
+  crystal_sweep: f(b('sweep_wind'), b('sweep_hit')), pillar_fall: f(b('rupture_warn'), b('rupture_burst')), crownless_slam: SLAM, fragment_throw: SHOT, core_burst: f(b('rupture_warn'), b('seraph_ring_burst')),
+  mirror_cone: f('syn:mark*0.8', e('slash'), e('bolt_hit')), delayed_line: BEAM, regent_split: f('syn:rift', 'syn:phase_blink'), fold_collapse: f('syn:rift', b('rupture_burst')), echo_barrage: SPIRAL, decoy_shard: SHOT,
+  oath_combo: f(b('sweep_wind'), b('sweep_hit')), oath_wave: f(b('sweep_wind'), b('seraph_volley_fire')), oath_stance: GUARD, oath_feint: f(e('flanker_wind'), 'syn:mark*0.6'), oath_step: BLINK, oath_answer: f(b('seraph_blink_in'), b('sweep_hit')),
+  mirror_aspect: f(b('aegis_brace'), 'syn:sigil_strike*0.7'), prism_beam: BEAM, prism_volley: f(b('seraph_volley_wind'), b('seraph_volley_fire'), e('bolt_hit')), mirror_nova: NOVA, shatter_slam: SLAM,
+  time_wells: f('syn:hourglass', 'syn:rift'), time_ring: f('syn:hourglass*0.8', b('seraph_ring_burst')), echo_slash: f('syn:hourglass*0.6', e('slash')), overload_charge: CHARGE, overload_burst: f(b('rupture_warn'), b('seraph_ring_burst'), b('rupture_burst')),
+  silent_note: SHOT, harmony: HYMN, dirge: SPIRAL, voice_line: BEAM, voice_cone: f(b('cantor_charge'), b('cantor_fire'), e('bolt_hit')), voice_ring: NOVA,
+  void_sweep: f(b('sweep_wind'), b('sweep_hit')), void_volley: SHOT, void_lanes: f(b('rupture_warn'), b('rupture_burst')), void_beams: BEAM, collapse_charge: CHARGE, collapse_pulse: f(b('rupture_warn'), b('seraph_ring_burst'), b('rupture_burst')), anchor_beam: BEAM, limb_slam: SLAM, head_beam: BEAM,
+};
+/** Overdrive: the merge, and the beast letting go */
+export const OD_SOUND: Record<string, { charge: string; burst: string; end: string }> = {
+  kai: { charge: 'syn:od_1', burst: `${K}finisher*0.8`, end: 'syn:od_end' }, ren: { charge: 'syn:rn_od_start', burst: 'syn:ash_reveal_break', end: 'syn:rn_od_end' },
+  sora: { charge: 'syn:sr_od_start', burst: 'syn:sera_reveal_break', end: 'syn:sr_od_end' }, vex: { charge: 'syn:vx_od_start', burst: 'syn:vx_horizon*0.8', end: 'syn:vx_od_end' },
 };
 /** shared moments */
 export const MOMENT = {
   hitLight: 'combat/hit_light*0.7', hitHeavy: 'combat/hit_heavy*0.8', hitBoss: 'combat/hit_boss*0.75', crit: 'b21/impact_frame*0.8', hurt: 'combat/player_hurt*0.85', block: 'combat/block_deflect*0.8',
   parryPerfect: 'syn:parry_perfect', parryGood: 'syn:parry_guard', dodge: `${K}evasion*0.8`, perfect: 'syn:tx_perfect', good: 'syn:tx_good*0.8', miss: 'syn:tx_hurt*0.5', cue: 'syn:tx_cue', strikePerfect: 'syn:tx_perfect*0.8',
+  assist: 'syn:fam_attack', assistHit: 'syn:fam_hit', merge: 'syn:fam_merge', reform: 'syn:fam_return', mend: 'syn:revive*0.5', spawn: 'syn:sigil_pulse*0.8', shielded: 'bosses/aegis_block*0.7', phased: 'syn:phase_blink',
   break: 'b21/shield_shatter', foeDown: `${E}death_small`, bossDown: `${B}warden_death`, bossHurt: `${B}warden_hurt*0.6`, bossRoar: `${B}warden_roar`, bossArrive: `${B}boss_warning`,
   heroDown: 'combat/player_hurt', revive: 'combat/revive', guard: 'syn:tx_guard', charge: 'syn:tx_charge', mark: 'syn:seal_mark*0.7', consume: 'syn:seal_detonate*0.8', win: 'syn:tx_win*0.6', lose: 'syn:tx_lose*0.6', swing: 'syn:tx_swing*0.5', dash: 'syn:tx_dash*0.7',
 } as const;
@@ -68,6 +94,7 @@ export function allCues(): string[] {
   for (const list of Object.values(VOICES)) for (const x of list) Object.values(x).forEach(c => out.add(c));
   for (const o of Object.values(OWN)) Object.values(o).forEach(c => out.add(c!));
   for (const list of Object.values(REVEAL_SOUND)) for (const r of list) if (r) Object.values(r).forEach(c => out.add(c));
-  for (const f of Object.values(FOE_SOUND)) { out.add(f.wind); out.add(f.strike); if (f.impact) out.add(f.impact); }
+  for (const v of Object.values(FOE_SOUND)) { out.add(v.wind); out.add(v.strike); if (v.impact) out.add(v.impact); }
+  for (const o of Object.values(OD_SOUND)) Object.values(o).forEach(c => out.add(c));
   return [...out];
 }

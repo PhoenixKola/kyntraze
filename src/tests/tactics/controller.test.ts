@@ -13,7 +13,7 @@ function toReaction(c: BattleController) { settle(c); for (let i = 0; i < 40 && 
 describe('Tactics controller flow', () => {
   it('shows the opening events, then hands the player a command and saves a safe-boundary snapshot', () => {
     const saves: string[] = []; const c = mk({}, 'patrol', 5, { onSafe: j => saves.push(j) }); expect(c.mode).toBe('presenting');
-    const ev = settle(c); expect(ev.some(e => e.t === 'battle_start')).toBe(true); expect(c.mode).toBe('command'); expect(saves).toHaveLength(1); expect(JSON.parse(saves[0]).v).toBe(2);
+    const ev = settle(c); expect(ev.some(e => e.t === 'battle_start')).toBe(true); expect(c.mode).toBe('command'); expect(saves).toHaveLength(1); expect(JSON.parse(saves[0]).v).toBe(3);
     expect(c.display.queue.length).toBeGreaterThan(0); expect(c.display.actors.h0.hp).toBe(500); expect(c.display.actors.e0.intent).not.toBeNull();
   });
   it('a damaging command opens the optional attack ring; a press near the close is perfect, a late timeout is a plain hit', () => {

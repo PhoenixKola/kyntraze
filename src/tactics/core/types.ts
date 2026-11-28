@@ -3,7 +3,7 @@ export type Side = 'hero' | 'enemy';
 export type Element = 'physical' | 'solar' | 'astral' | 'void';
 /** single / all / adjacent / chain are relative to the opposing side; ally / self are the actor's own side. chain: one hit at a time, round-robin from the chosen target. */
 export type TargetMode = 'self' | 'ally' | 'single' | 'all' | 'adjacent' | 'chain';
-export type AbilityKind = 'attack' | 'technique' | 'signature' | 'guard' | 'charge' | 'transform' | 'revert' | 'enemy';
+export type AbilityKind = 'attack' | 'technique' | 'signature' | 'guard' | 'charge' | 'transform' | 'revert' | 'overdrive' | 'enemy';
 export type ReactionKind = 'dodge' | 'parry';
 export type Grade = 'perfect' | 'good' | 'miss';
 export type TimingGrade = 'perfect' | 'ok';
@@ -28,6 +28,14 @@ export interface AbilityDef {
   bossMul?: number;
   /** chain mode: the most hits one target may take from this action */
   cap?: number;
+  /** enemy only: aimed at its own side (buffs, mending) */ friendly?: boolean;
+  /** enemy only: locks in the named ability as its next turn (a wind-up the player can answer or break) */ queues?: string;
+  /** enemy only: calls reinforcements, never above `max` alive at once */ summon?: { enemy: string; count: number; max: number };
+  /** statuses the user sheds when it uses this */ drops?: string[];
+  /** enemy only: Energy torn from every hero it hits */ drain?: number;
+  /** enemy only: fraction of max HP restored to each friendly target */ mend?: number;
+  /** enemy only: strikes with a copy of the last hero technique (its total coefficient times this, capped) */ mimic?: number;
+  /** enemy only: usable once per battle phase */ once?: boolean;
   /** enemy attacks that may be answered: which defensive inputs count, and whether the cue is shown */
   reaction?: ReactionKind[]; /** enemy only: phases (0-based) the move may be chosen in; default all */ phases?: number[]; /** enemy only: weight and target rule */ weight?: number; pick?: 'random' | 'lowestHp' | 'focus';
 }
@@ -47,6 +55,10 @@ export interface StatusDef {
   pulse?: { coef: number; stat: 'atk' | 'pow'; element: Element };
   /** foes are this much more likely to aim at the owner */
   draw?: number;
+  /** ends at once if the actor who granted it is broken or defeated (the player's way to dispel it) */ bound?: boolean;
+  /** shed when the owner is broken */ fragile?: boolean;
+  /** share of technique and signature damage thrown back at the attacker (basic attacks pass through) */ reflect?: number;
+  /** the owner answers the next hero action that hurts it with one blow of this coefficient */ riposte?: number;
 }
 export type PassiveId = 'fury' | 'evasion' | 'riposte' | 'hunter';
 export interface FormDef {
@@ -55,11 +67,26 @@ export interface FormDef {
   /** one line each: what this form is better at and what it costs */ edge: string; limit: string; /** how progression will grant it (not enforced in practice) */ unlock: string;
 }
 export interface HeroDef { id: string; name: string; title: string; role: string; /** formation: 0 front, 1 middle, 2 back */ rank: 0 | 1 | 2; stats: Stats; maxHp: number; forms: FormDef[] }
-export interface PhaseDef { at: number; id: string; text: string; spdMul?: number; resetBreak?: boolean }
-export interface EnemyDef { id: string; name: string; role: string; stats: Stats; maxHp: number; breakMax: number; weak: Element[]; resist: Element[]; abilities: string[]; boss: boolean; phases?: PhaseDef[]; art: string; /** Rush identity this adapts, for provenance */ source: string }
+export interface PhaseDef {
+  /** HP fraction that starts this phase (ignored when `partsDown`) */ at: number; id: string; text: string; spdMul?: number; resetBreak?: boolean;
+  /** starts when every part is destroyed instead */ partsDown?: boolean;
+  /** new parts that rise with the phase */ parts?: PartSpec[];
+  /** the core's shield from this phase on */ shielded?: number;
+}
+export interface PartSpec { enemy: string; count: number }
+export interface EnemyDef {
+  id: string; name: string; role: string; stats: Stats; maxHp: number; breakMax: number; weak: Element[]; resist: Element[]; abilities: string[]; boss: boolean; phases?: PhaseDef[]; art: string; /** Rush identity this adapts, for provenance */ source: string;
+  /** a piece of another foe: it can only join as a part */ part?: boolean;
+  /** damage taken multiplier while not exposed (crystal armour) */ armor?: number;
+  /** separately targetable pieces that fight beside the core */ parts?: PartSpec[];
+  /** the core takes this share of damage while any part lives (0 = nothing gets through) */ shielded?: number;
+  /** moves it opens with, in order, before choosing freely */ opening?: string[];
+}
 /** Composition for one party size, with multipliers on the foes' HP, attack stats and speed. */
 export interface EncounterSize { enemies: string[]; hp: number; atk: number; spd: number }
-export interface EncounterDef { id: string; name: string; text: string; sizes: [EncounterSize, EncounterSize, EncounterSize]; boss: boolean; arena: string }
+export type ArenaKey = 'gloam' | 'ashen' | 'aetherfall' | 'paradox';
+export type EncounterTier = 'normal' | 'elite' | 'mixed' | 'boss';
+export interface EncounterDef { id: string; name: string; text: string; sizes: [EncounterSize, EncounterSize, EncounterSize]; boss: boolean; arena: ArenaKey; tier: EncounterTier }
 
 export interface StatusInst { id: string; source: string; turns: number; stacks: number; /** the action that applied it: its owner's end-of-turn does not count that same turn */ appliedAt: number; /** the source's stat when applied (delayed and damaging statuses) */ power: number; /** damage banked into a delayed blow */ stored: number }
 export interface Intent { ability: string; targets: string[] }
@@ -69,18 +96,21 @@ export interface Actor {
   maxHp: number; hp: number; stats: Stats; energy: number; drive: number; od: number; shield: number;
   nextAct: number; ko: boolean; statuses: StatusInst[]; cooldowns: Record<string, number>;
   form: number; formLeft: number; guard: boolean; intent: Intent | null; brk: BreakState | null; phase: number; stagger: boolean; focus: string | null;
+  /** hero: Overdrive actions left (0 = not merged) and the familiar's own cooldown */ odLeft: number; famCd: number;
+  /** foe: the core this is a part of, a reinforcement (not required for victory), its locked follow-up, moves already spent this phase, opening moves used */
+  partOf: string | null; summoned: boolean; queued: string | null; spent: string[]; acted: number;
 }
 export interface Pending { actor: string; ability: string; targets: string[]; crit: boolean; actionId: number; kinds: ReactionKind[] }
 export type Outcome = 'won' | 'lost' | null;
 export interface BattleState {
-  v: 2; encounter: string; seed: number; rng: number; tick: number; actors: Actor[];
+  v: 3; encounter: string; seed: number; rng: number; tick: number; actors: Actor[];
   phase: 'command' | 'reaction' | 'won' | 'lost'; active: string | null; actionSeq: number; pending: Pending | null;
   evSeq: number; events: BattleEvent[]; outcome: Outcome; stats: { turns: number; damageDealt: number; damageTaken: number; perfects: number; /** hero turns started (the Round counter) */ rounds: number };
-  training: boolean;
+  training: boolean; /** total coefficient and element of the last hero attack, for mimics */ echo: { coef: number; element: Element } | null;
 }
 type Base = { seq: number; tick: number };
 /** Extra strikes that follow an action or a status: they are shown after the action's own hits. */
-export type HitExtra = { counter?: boolean; dot?: boolean; consume?: string; det?: string; echo?: boolean; pulse?: boolean; execute?: boolean };
+export type HitExtra = { counter?: boolean; dot?: boolean; consume?: string; det?: string; echo?: boolean; pulse?: boolean; execute?: boolean; /** a familiar's assist */ assist?: boolean; /** thrown back by a mirror */ reflected?: boolean; /** refused by a boss shield */ immune?: boolean };
 export type BattleEvent = Base & (
   | { t: 'battle_start'; encounter: string }
   | { t: 'turn_start'; actor: string }
@@ -101,6 +131,10 @@ export type BattleEvent = Base & (
   | { t: 'phase'; actor: string; phase: number; id: string; text: string }
   | { t: 'cooldown'; actor: string; ability: string; n: number }
   | { t: 'ko'; actor: string }
+  | { t: 'spawn'; actor: string; by: string; defId: string }
+  | { t: 'overdrive'; actor: string; on: boolean; form: number; reason?: 'spent' | 'form' | 'ko' }
+  | { t: 'mend'; actor: string; amount: number; hp: number }
+  | { t: 'shield'; actor: string; on: boolean }
   | { t: 'end'; outcome: 'won' | 'lost' }
 );
 /** Distributes over the union so `Omit` keeps every variant's own fields. */

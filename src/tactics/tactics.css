@@ -148,3 +148,28 @@
 .tx-fx.calm .tx-cutin { animation-name: tx-fade; } .tx-fx.calm .tx-cutin .speed { display: none; } .tx-fx.calm .tx-cutin .face, .tx-fx.calm .tx-cutin b, .tx-fx.calm .tx-stamp img { animation: none; } .tx-fx.calm .tx-stamp { animation-name: tx-fade; }
 @keyframes tx-fade { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tx-cutin, .tx-stamp, .tx-stamp.miss { animation-name: tx-fade; } .tx-cutin .speed { display: none; } .tx-cutin .face, .tx-cutin b, .tx-stamp img, .tx-bar q { animation: none; } }
+/* ---------- B41: realm tabs, encounter cards, Overdrive gauge */
+.tx-realm { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: clamp(8px, 1.4vh, 16px); min-width: 0; }
+.tx-arenas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); max-width: 980px; }
+.tx-arenas button { position: relative; overflow: hidden; display: grid; align-content: end; gap: 2px; min-height: clamp(62px, 11vh, 108px); padding: 8px 12px; text-align: left; font: inherit; color: var(--text); background: #08101a; border: 1px solid #2a3f51; border-radius: 10px; cursor: pointer; isolation: isolate; }
+.tx-arenas button span { position: absolute; inset: 0; background-size: cover; background-position: center 38%; z-index: -1; filter: saturate(.85) brightness(.62); transition: transform .35s, filter .25s; }
+.tx-arenas button::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgba(3, 7, 12, .9)); z-index: -1; }
+.tx-arenas button b { letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 1px 6px #000; } .tx-arenas button small { color: #cfe0e8; font-size: .78em; }
+.tx-arenas button.on { border-color: #ffd98a; box-shadow: 0 0 0 1px #ffd98a, 0 0 22px rgba(255, 200, 100, .35); } .tx-arenas button:hover span, .tx-arenas button.on span { filter: none; transform: scale(1.06); }
+.tx-blurb { margin: 0; color: #d6e6ee; text-shadow: 0 1px 6px #000; }
+.tx-hub .tx-cards { grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); max-width: 980px; }
+.tx-hub .tx-enc-card { display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 4px; align-content: start; padding: 12px 14px; min-height: 0; }
+.tx-enc-faces { display: flex; gap: 6px; } .tx-enc-faces i { width: clamp(40px, 4.2vw, 58px); aspect-ratio: 1; border-radius: 8px; background: #0b1520 center / contain no-repeat; border: 1px solid #35506a; }
+.tx-enc-card u { justify-self: start; text-decoration: none; font-size: .7em; letter-spacing: .2em; padding: 1px 8px; border-radius: 9px; background: #17314a; color: #bfe0ff; }
+.tx-enc-card.elite u { background: #43295a; color: #e8c8ff; } .tx-enc-card.mixed u { background: #1e4a44; color: #b8fff0; } .tx-enc-card.boss u { background: #5a1f24; color: #ffc0b8; } .tx-enc-card.boss { border-color: #7a3a40; } .tx-enc-card.boss .tx-enc-faces i { width: clamp(56px, 6vw, 82px); border-color: #a0505a; }
+.tx-hud .tx-face.foe { background-size: cover; background-position: center; image-rendering: auto; }
+.tx-odrow { display: grid; gap: 1px; } .tx-odrow em { font-style: normal; font-size: max(8px, calc(9.5 * var(--u))); letter-spacing: .12em; color: #c8b8ff; } .tx-bar.od i { background: linear-gradient(180deg, #e0b8ff, #8a4adf); }
+.tx-odrow.ready .tx-bar { border-color: #e0b8ff; box-shadow: 0 0 calc(10 * var(--u)) rgba(200, 140, 255, .8); animation: tx-pulse 1s ease-in-out infinite; } .tx-odrow.ready em { color: #fff; } .tx-odrow.on em { color: #ffe38a; } .tx-odrow.on .tx-bar i { background: linear-gradient(180deg, #ffe9a0, #e0901e); }
+.tx-party.multi .tx-odrow em { display: none; }
+.tx-preview li em.s { background: #1c3a52; color: #a8e8ff; }
+.tx-menu.tx-hub { grid-template-columns: minmax(0, 1fr) min(330px, 30vw); grid-auto-rows: max-content; grid-template-rows: none; column-gap: clamp(12px, 2vw, 26px); align-content: start; }
+.tx-hub > header, .tx-hub > .tx-note { grid-column: 1 / -1; } .tx-hub > .tx-realm { grid-column: 1; } .tx-menu.tx-hub > .tx-side { position: static; grid-column: 2; width: auto; align-self: start; }
+.tx-hub .tx-enc-card p { font-size: .88em; margin: 4px 0; } .tx-hub .tx-enc-card b { font-size: 1.05em; }
+@media (max-width: 900px) { .tx-menu.tx-hub { grid-template-columns: minmax(0, 1fr); } .tx-menu.tx-hub > .tx-side { grid-column: 1; } }
+@media (max-width: 760px) { .tx-arenas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tx-odrow.ready .tx-bar { animation: none; } .tx-arenas button span { transition: none; } }

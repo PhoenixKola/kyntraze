@@ -1,66 +1,135 @@
-/** Foe choreography on their real state frames: still at rest, a held wind-up that tells what is coming, the walk cycle only while travelling, a strike frame on contact and a walk home. */
-import { ABILITIES } from '../content';
+/** Foe choreography on their real state frames: still at rest, a held wind-up that tells what is coming, the walk cycle only while travelling, a strike frame on contact and a walk home. Every foe move names a staging here. */
+import { ABILITIES, ENEMIES } from '../content';
 import type { BattleScene } from './BattleScene';
 import { FOE_SOUND, MOMENT } from './sound';
 import type { Ctx, Pt } from './moves';
 import type { EnemyView } from './views';
 
-/** how each foe move is staged */
-export const FOE_STYLE: Record<string, 'claw' | 'lunge' | 'bolt' | 'volley' | 'smash' | 'spear' | 'quake' | 'charge'> = { claw_rake: 'claw', rending_lunge: 'lunge', crystal_bolt: 'bolt', shard_volley: 'volley', guard_smash: 'smash', shard_spear: 'spear', fracture_quake: 'quake', crushing_charge: 'charge' };
-const RED = 0xff5a4a, VOID = 0xff4a90;
+export type FoeStyle = 'claw' | 'lunge' | 'dive' | 'charge' | 'smash' | 'spear' | 'bolt' | 'volley' | 'beam' | 'cone' | 'quake' | 'rain' | 'nova' | 'self' | 'buff' | 'summon';
+type Look = 'pink' | 'violet' | 'gold' | 'teal' | 'ice' | 'amber';
+export interface FoeMove { style: FoeStyle; look: Look; /** a boss sheet's second or third pose */ pose?: 2 | 3 }
+const m = (style: FoeStyle, look: Look, pose?: 2 | 3): FoeMove => ({ style, look, pose });
+export const FOE_MOVE: Record<string, FoeMove> = {
+  claw_rake: m('claw', 'pink'), rending_lunge: m('lunge', 'pink'), crystal_bolt: m('bolt', 'pink'), shard_volley: m('volley', 'pink'),
+  twin_cuts: m('claw', 'violet'), stalker_coil: m('self', 'violet'), stalker_dash: m('charge', 'violet'),
+  breaker_fist: m('smash', 'pink'), breaker_raise: m('self', 'pink'), breaker_slam: m('quake', 'pink'),
+  aegis_raise: m('self', 'pink'), aegis_bash: m('claw', 'pink'), aegis_ram: m('charge', 'pink'),
+  cantor_rally: m('buff', 'pink'), cantor_fan: m('volley', 'pink'),
+  lance_thrust: m('spear', 'gold'), lance_lock: m('self', 'gold'), lance_dive: m('dive', 'gold'),
+  scribe_quill: m('bolt', 'gold'), scribe_inscribe: m('summon', 'gold'), sigil_pulse: m('nova', 'gold'),
+  bulwark_bastion: m('buff', 'gold'), bulwark_shove: m('charge', 'gold'),
+  mimic_swipe: m('claw', 'teal'), mimic_echo: m('bolt', 'teal'),
+  harrier_peck: m('claw', 'violet'), harrier_blink: m('self', 'violet'), harrier_strike: m('dive', 'violet'),
+  husk_well: m('quake', 'violet'), husk_crush: m('smash', 'violet'),
+  guard_smash: m('smash', 'pink'), shard_spear: m('spear', 'pink', 2), fracture_quake: m('quake', 'pink'), crushing_charge: m('charge', 'pink', 3),
+  seraph_volley: m('volley', 'violet'), seraph_vanish: m('self', 'violet', 3), seraph_descend: m('dive', 'violet', 3), seraph_ring: m('nova', 'violet', 2), seraph_spiral: m('nova', 'violet', 2),
+  crystal_sweep: m('rain', 'gold'), pillar_fall: m('rain', 'gold'), crownless_slam: m('smash', 'gold'), fragment_throw: m('volley', 'gold'), core_burst: m('nova', 'gold'),
+  mirror_cone: m('beam', 'teal'), delayed_line: m('beam', 'teal'), regent_split: m('summon', 'violet'), fold_collapse: m('rain', 'violet'), echo_barrage: m('rain', 'teal'), decoy_shard: m('bolt', 'violet'),
+  oath_combo: m('claw', 'violet'), oath_wave: m('nova', 'violet'), oath_stance: m('self', 'violet'), oath_feint: m('self', 'violet'), oath_step: m('self', 'violet'), oath_answer: m('lunge', 'violet'),
+  mirror_aspect: m('self', 'ice'), prism_beam: m('beam', 'ice'), prism_volley: m('volley', 'ice'), mirror_nova: m('nova', 'ice'), shatter_slam: m('smash', 'ice'),
+  time_wells: m('quake', 'amber'), time_ring: m('nova', 'amber'), echo_slash: m('claw', 'amber'), overload_charge: m('self', 'amber'), overload_burst: m('nova', 'amber'),
+  silent_note: m('bolt', 'violet'), harmony: m('buff', 'violet'), dirge: m('rain', 'violet'), voice_line: m('beam', 'ice'), voice_cone: m('cone', 'ice'), voice_ring: m('nova', 'ice'),
+  void_sweep: m('rain', 'violet'), void_volley: m('volley', 'violet'), void_lanes: m('quake', 'violet'), void_beams: m('beam', 'violet'), collapse_charge: m('self', 'violet'), collapse_pulse: m('nova', 'violet'), anchor_beam: m('beam', 'ice'), limb_slam: m('smash', 'violet'), head_beam: m('beam', 'ice'),
+};
+interface Skin { color: number; bolt: string; boltTint?: number; hit: string; hitTint?: number }
+const LOOK: Record<Look, Skin> = {
+  pink: { color: 0xff5a7a, bolt: 'bf/orb-bolt', hit: 'bf/prism-hit' },
+  violet: { color: 0xb070ff, bolt: 'bf/prism-bolt', hit: 'bf/prism-hit' },
+  gold: { color: 0xffd27a, bolt: 'tf/fx_perfect', hit: 'tf/fx_perfect', hitTint: 0xffd27a },
+  teal: { color: 0x5ff0dc, bolt: 'tf/fx_perfect', boltTint: 0x5ff0dc, hit: 'tf/hit_sora', hitTint: 0x70ffe0 },
+  ice: { color: 0xa8e8ff, bolt: 'tf/fx_perfect', boltTint: 0xa8e8ff, hit: 'tf/hit_sora' },
+  amber: { color: 0xffb040, bolt: 'tf/fx_perfect', boltTint: 0xffb040, hit: 'tf/hit_kai' },
+};
+const move = (sc: BattleScene, v: EnemyView, x: number, y: number, ms: number, ease = 'Sine.easeInOut') => Promise.all([sc.tw(v.spr, { x, y, angle: 0 }, ms, ease), sc.tw(v.shadow, { x }, ms, ease)]).then(() => undefined);
 /** where a foe action is aimed: its hero, or the middle of the party */
 function aim(sc: BattleScene, targets: string[]): Pt { const hs = targets.map(id => sc.heroes.get(id)).filter(h => !!h), list = hs.length ? hs : [...sc.heroes.values()]; return { x: list.reduce((s, h) => s + h!.bx, 0) / list.length, y: list.reduce((s, h) => s + h!.by, 0) / list.length }; }
-const move = (sc: BattleScene, v: EnemyView, x: number, y: number, ms: number, ease = 'Sine.easeInOut') => Promise.all([sc.tw(v.spr, { x, y, angle: 0 }, ms, ease), sc.tw(v.shadow, { x }, ms, ease)]).then(() => undefined);
-const glint = (sc: BattleScene, p: Pt, w: number) => { void sc.pulse('tf/fx_perfect', p.x, p.y, { w0: w * 0.4, w1: w, ms: 420, tint: RED }); };
-const shock = (sc: BattleScene, x: number, y: number, w: number, ms = 480) => { void sc.pulse('tf/fx_shock', x, y + 4, { w0: w * 0.15, w1: w, ms, a: 0.95, tint: RED, depth: 6, flat: 0.28, ease: 'Cubic.easeOut' }); };
+const shock = (sc: BattleScene, x: number, y: number, w: number, tint: number, ms = 480) => { void sc.pulse('tf/fx_shock', x, y + 4, { w0: w * 0.15, w1: w, ms, a: 0.95, tint, depth: 6, flat: 0.28, ease: 'Cubic.easeOut' }); };
 const dust = (sc: BattleScene, x: number, y: number, w: number) => { void sc.pulse('tf/fx_dust', x, y + 12, { w0: w * 0.45, w1: w, ms: 520, a: 0.75, oy: 0.92, depth: 36 }); };
+const burst = (sc: BattleScene, k: Skin, p: Pt, w: number) => { void sc.pulse(k.hit, p.x, p.y, { w0: w * 0.4, w1: w, ms: 280, tint: k.hitTint }); };
+/** where a foe's shot leaves it */
+const mouth = (v: EnemyView): Pt => ({ x: v.center.x - v.cfg.w * 0.4, y: v.center.y - 6 });
 
-export async function enemyWindup(sc: BattleScene, c: Ctx) {
-  const v = sc.foe(c.actor), style = FOE_STYLE[c.ab.id], hero = aim(sc, c.targets), snd = FOE_SOUND[c.ab.id];
-  if (snd) sc.say(snd.wind); void sc.focus((v.x + hero.x) / 2, (v.y + hero.y) / 2 - 30, c.targets.length > 1 ? 1.02 : 1.06, 300);
-  sc.banner(ABILITIES[c.ab.id].name.toUpperCase(), '#ff9a8a', '', 28);
-  const hand = { x: v.center.x - v.cfg.w * 0.45, y: v.center.y - 6 };
-  if (style === 'claw' || style === 'lunge') { v.windup(); glint(sc, { x: v.center.x + 8, y: v.y - v.cfg.hpTop * 0.8 }, 110); if (style === 'lunge') shock(sc, v.x, v.y, 230); await move(sc, v, v.bx + (style === 'lunge' ? 38 : 22), v.by, style === 'lunge' ? 420 : 300); }
-  else if (style === 'bolt' || style === 'volley') { v.windup(); sc.motes(hand, VOID, style === 'volley' ? 22 : 14, 'in', 400); void sc.pulse('ef-bolt-hit', hand.x, hand.y, { w0: 16, w1: style === 'volley' ? 150 : 100, ms: 440, a: 0.95, tint: 0xff70b0 }); await move(sc, v, v.bx + 10, v.by - (style === 'volley' ? 34 : 16), 380); }
-  else if (style === 'smash' || style === 'quake') { v.windup('rupture_windup'); sc.motes({ x: v.center.x - 40, y: v.y - v.cfg.hpTop * 0.85 }, VOID, 24, 'in', 480); shock(sc, v.x - 30, v.y, 420, 620); if (style === 'quake') void sc.pulse('tf/fx_warn', hero.x + 40, hero.y + 4, { w0: 300, w1: 640, ms: 700, a: 0.75, depth: 4, flat: 0.28 }); await move(sc, v, v.bx + 8, v.by - 18, 460); }
-  else if (style === 'spear') { v.windup('sweep_windup'); glint(sc, { x: v.center.x + 60, y: v.center.y - 40 }, 150); await move(sc, v, v.bx + 24, v.by, 340); }
-  else { v.windup('charge_windup'); dust(sc, v.x + 40, v.y, 260); void sc.pulse('ef-chevron', (v.x + hero.x) / 2, hero.y + 8, { w0: 240, w1: 260, ms: 560, a: 0.75, depth: 4 }); await move(sc, v, v.bx + 44, v.by, 440); }
+export async function foeWindup(sc: BattleScene, c: Ctx) {
+  const v = sc.foe(c.actor), mv = FOE_MOVE[c.ab.id] ?? m('claw', 'pink'), k = LOOK[mv.look], hero = aim(sc, c.targets), snd = FOE_SOUND[c.ab.id], own = mv.style === 'self' || mv.style === 'buff' || mv.style === 'summon';
+  if (snd) sc.say(snd.wind); void sc.focus(own ? (v.x + 640) / 2 : (v.x + hero.x) / 2, own ? v.y - 90 : (v.y + hero.y) / 2 - 30, own ? 1.08 : c.targets.length > 1 ? 1.02 : 1.06, 300);
+  sc.banner(ABILITIES[c.ab.id].name.toUpperCase(), `#${k.color.toString(16).padStart(6, '0')}`, '', 28);
+  v.windup(mv.pose); const head = { x: v.center.x, y: v.y - v.cfg.hpTop * 0.8 }, from = mouth(v);
+  if (mv.style === 'claw' || mv.style === 'spear') { void sc.pulse('tf/fx_perfect', head.x, head.y, { w0: 40, w1: 120, ms: 420, tint: k.color }); await move(sc, v, v.bx + 22, v.by, 300); }
+  else if (mv.style === 'lunge' || mv.style === 'charge') { shock(sc, v.x, v.y, 260, k.color); dust(sc, v.x + 50, v.y, 220); await move(sc, v, v.bx + 40, v.by, 420); }
+  else if (mv.style === 'dive') { sc.motes(head, k.color, 16, 'in', 400); await move(sc, v, v.bx - 20, v.by - 110, 420); }
+  else if (mv.style === 'smash') { sc.motes(head, k.color, 22, 'in', 480); shock(sc, v.x - 30, v.y, 380, k.color, 620); await move(sc, v, v.bx + 8, v.by - 20, 460); }
+  else if (mv.style === 'quake' || mv.style === 'rain' || mv.style === 'nova') { sc.motes(v.center, k.color, 28, 'in', 520); for (const id of c.targets) { const h = sc.heroes.get(id); if (h) void sc.pulse('tf/fx_warn', h.x, h.y + 6, { w0: 120, w1: 220, ms: 640, a: 0.85, tint: k.color, depth: 4, flat: 0.28 }); } void sc.pulse('tf/fx_shock', v.center.x, v.center.y, { w0: 420, w1: 80, ms: 520, a: 0.7, tint: k.color }); await move(sc, v, v.bx, v.by - 24, 520); }
+  else if (own) { shock(sc, v.x, v.y, 300, k.color, 560); void sc.pulse('tf/fx_cue_ring', v.center.x, v.center.y, { w0: v.cfg.w * 2.6, w1: v.cfg.w * 0.9, ms: 460, a: 0.8, tint: k.color }); await move(sc, v, v.bx, v.by - 10, 380); }
+  else { sc.motes(from, k.color, 18, 'in', 420); void sc.pulse(k.bolt, from.x, from.y, { w0: 20, w1: 96, ms: 440, a: 0.95, tint: k.boltTint }); await move(sc, v, v.bx + 12, v.by - 12, 400); }
 }
 
-export async function enemyStrike(sc: BattleScene, c: Ctx) {
-  const v = sc.foe(c.actor), style = FOE_STYLE[c.ab.id], hero = aim(sc, c.targets), marks = c.targets.map(id => sc.viewPos(id)), hp = { x: hero.x + 10, y: hero.y - 78 }, dodged = c.hits.length > 0 && c.hits.every(x => x.t === 'dodged'), snd = FOE_SOUND[c.ab.id];
-  v.spr.clearTint(); const go = () => { if (snd) sc.say(snd.strike); };
-  if (style === 'claw') {
-    v.walk(); await move(sc, v, hero.x + (dodged ? 60 : 130), hero.y + 4, 190, 'Quad.easeIn'); v.strike(); go(); await move(sc, v, hero.x + (dodged ? -60 : 92), hero.y + 4, 80, 'Cubic.easeIn');
-    void sc.pulse('b32/ki_claw', hp.x + 14, hp.y, { w0: 60, w1: 150, ms: 220, rot: -0.7, tint: 0xff6a8a }); c.landIdx(0); await sc.wait(200);
-  } else if (style === 'lunge') {
-    go(); v.strike(); const from = { x: v.spr.x, y: v.spr.y }, to = { x: hero.x + (dodged ? -80 : 94), y: hero.y + 4 };
+/** a move on the foe's own side: the pose, then what it raises */
+export async function foeSupport(sc: BattleScene, c: Ctx) {
+  const v = sc.foe(c.actor), mv = FOE_MOVE[c.ab.id] ?? m('self', 'pink'), k = LOOK[mv.look], snd = FOE_SOUND[c.ab.id];
+  v.strike(mv.pose); if (snd) sc.say(snd.strike);
+  if (mv.style === 'buff') { for (const id of c.targets) { const t = sc.foes.get(id); if (!t || t.ko || id === c.actor) continue; sc.streak(v.center, t.center, { w: 40, tint: k.color, ms: 420 }); void sc.pulse('bf/aura-ring', t.center.x, t.center.y, { w0: 60, w1: t.cfg.w * 2, ms: 460, a: 0.9 }); } shock(sc, v.x, v.y, 520, k.color, 620); }
+  else if (mv.style === 'summon') { shock(sc, v.x, v.y, 420, k.color, 620); void sc.pulse('bf/blink-sigil', v.x - v.cfg.w, v.y - 40, { w0: 60, w1: 200, ms: 600, a: 0.85 }); }
+  else { void sc.pulse('bf/shield-block', v.center.x - v.cfg.w * 0.4, v.center.y, { w0: 40, w1: 150, ms: 420 }); void sc.pulse('tf/fx_shock', v.center.x, v.center.y, { w0: 70, w1: v.cfg.w * 2.4, ms: 460, a: 0.85, tint: k.color }); sc.motes(v.center, k.color, 14, 'out', 600); }
+  await sc.wait(520);
+}
+
+export async function foeStrike(sc: BattleScene, c: Ctx) {
+  const v = sc.foe(c.actor), mv = FOE_MOVE[c.ab.id] ?? m('claw', 'pink'), k = LOOK[mv.look], hero = aim(sc, c.targets), marks = c.targets.map(id => sc.viewPos(id)), hp = { x: hero.x + 10, y: hero.y - 78 }, dodged = c.hits.length > 0 && c.hits.every(x => x.t === 'dodged'), snd = FOE_SOUND[c.ab.id], pose = mv.pose;
+  v.spr.clearTint(); const go = () => { if (snd) sc.say(snd.strike); }, ding = () => { if (snd?.impact) sc.say(snd.impact); }, big = ENEMIES[sc.defOf(c.actor)].boss, beats = c.maxIdx + 1;
+  if (mv.style === 'claw') {
+    v.walk(); await move(sc, v, hero.x + (dodged ? 70 : v.cfg.w * 0.5 + 110), hero.y + 4, 200, 'Quad.easeIn');
+    for (let i = 0; i < beats; i++) { v.strike(pose); go(); await move(sc, v, hero.x + (dodged ? -60 : v.cfg.w * 0.35 + 70) - i * 6, hero.y + 4, 80, 'Cubic.easeIn'); void sc.pulse('b32/ki_claw', hp.x + 14, hp.y - i * 12, { w0: 60, w1: 160, ms: 220, rot: i % 2 ? 0.7 : -0.7, tint: k.color }); c.landIdx(i); await sc.wait(130); if (i < beats - 1) { v.windup(pose); await move(sc, v, hero.x + v.cfg.w * 0.5 + 130, hero.y + 4, 90); } }
+    await sc.wait(80);
+  } else if (mv.style === 'lunge') {
+    go(); v.strike(pose); const from = { x: v.spr.x, y: v.spr.y }, to = { x: hero.x + (dodged ? -80 : v.cfg.w * 0.35 + 70), y: hero.y + 4 };
     await sc.each({ t: 0 }, { t: 1 }, 270, 'Quad.easeIn', t => { v.spr.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 130); v.shadow.x = v.spr.x; });
-    dust(sc, to.x - 30, to.y, 240); shock(sc, to.x - 40, to.y, 300); for (const r of [-0.8, 0.5]) void sc.pulse('b32/ki_claw', hp.x + 14, hp.y, { w0: 80, w1: 190, ms: 240, rot: r, tint: 0xff5a7a }); sc.shake(220, 0.007); c.landIdx(0); await sc.wait(240);
-  } else if (style === 'bolt') {
-    await move(sc, v, v.bx, v.by, 90); v.strike(); go(); const from = { x: v.center.x - 54, y: v.center.y - 6 }; void sc.pulse('tf/fx_perfect', from.x, from.y, { w0: 40, w1: 120, ms: 220, tint: VOID });
-    sc.streak(from, hp, { w: 22, tint: VOID, ms: 260 }); await sc.fly('ef-bolt', from, hp, 240, { w: 72 }); void sc.pulse('ef-bolt-hit', hp.x, hp.y, { w0: 60, w1: 200, ms: 260 }); c.landIdx(0); if (snd?.impact) sc.say(snd.impact); await sc.wait(160);
-  } else if (style === 'volley') {
-    await move(sc, v, v.bx, v.by - 20, 90); v.strike();
-    for (let w = 0; w <= c.maxIdx; w++) { const from = { x: v.center.x - 54, y: v.center.y - 6 }; go(); await Promise.all(Array.from({ length: Math.max(3, marks.length * 2) }, (_, k) => sc.wait(k * 38).then(() => { const to = marks[k % marks.length]; return sc.fly('ef-bolt', from, { x: to.x + ((k * 29) % 40) - 20, y: to.y + ((k * 47) % 60) - 30 }, 230, { w: 52, arc: ((k % 3) - 1) * 60 }); }))); for (const to of marks) void sc.pulse('ef-bolt-hit', to.x, to.y, { w0: 60, w1: 180, ms: 240 }); if (snd?.impact) sc.say(snd.impact); c.landIdx(w); await sc.wait(80); }
-  } else if (style === 'smash') {
-    v.walk(); await move(sc, v, hero.x + 220, hero.y - 30, 150); v.strike('rupture_release'); await move(sc, v, hero.x + (dodged ? 20 : 140), hero.y + 4, 110, 'Cubic.easeIn'); go();
-    shock(sc, hero.x + 40, hero.y, 560, 520); dust(sc, hero.x + 40, hero.y, 430); sc.shake(320, 0.012); c.landIdx(0); await sc.wait(300);
-  } else if (style === 'spear') {
-    for (let k = 0; k <= c.maxIdx; k++) { v.walk(); await move(sc, v, hero.x + 250, hero.y + 4, 120); v.strike('sweep_strike'); go(); await move(sc, v, hero.x + (dodged ? 130 : 180) - k * 20, hero.y + 4, 80, 'Cubic.easeIn'); sc.streak({ x: hp.x + 190, y: hp.y - k * 14 }, { x: hp.x - 40, y: hp.y - k * 8 }, { w: 46, tint: VOID, ms: 220 }); c.landIdx(k); await sc.wait(130); if (k < c.maxIdx) { v.windup('sweep_windup'); await move(sc, v, hero.x + 270, hero.y + 4, 100); } }
-  } else if (style === 'quake') {
-    v.strike('rupture_release'); await move(sc, v, v.bx - 20, v.by + 6, 110, 'Cubic.easeIn'); go(); shock(sc, v.x - 80, v.y, 1500, 620); dust(sc, v.x - 90, v.y, 380); sc.shake(560, 0.013); await sc.wait(260);
-    for (const id of c.targets) { const h = sc.heroes.get(id); if (!h) continue; void sc.pulse('tf/fx_column', h.x + 8, h.y + 16, { w0: 70, w1: 130, ms: 520, a: 0.95, tint: VOID, oy: 0.96, depth: 36 }); dust(sc, h.x, h.y, 200); } c.landIdx(0); await sc.wait(320);
+    dust(sc, to.x - 30, to.y, 240); shock(sc, to.x - 40, to.y, 300, k.color); for (const r of [-0.8, 0.5]) void sc.pulse('b32/ki_claw', hp.x + 14, hp.y, { w0: 80, w1: 200, ms: 240, rot: r, tint: k.color }); sc.shake(220, 0.007); c.landAll(); await sc.wait(240);
+  } else if (mv.style === 'dive') {
+    await move(sc, v, hero.x + 260, hero.y - 260, 260, 'Sine.easeOut'); v.strike(pose); go(); await sc.wait(120); sc.streak({ x: v.spr.x + 120, y: v.spr.y - 150 }, { x: hero.x + 30, y: hp.y }, { w: 110, tint: k.color, ms: 300 });
+    await move(sc, v, hero.x + (dodged ? -90 : v.cfg.w * 0.3 + 40), hero.y + 4, 160, 'Cubic.easeIn'); shock(sc, hero.x + 30, hero.y, 420, k.color); dust(sc, hero.x + 30, hero.y, 330); burst(sc, k, hp, 220); sc.shake(300, 0.012); c.landAll(); await sc.wait(280);
+  } else if (mv.style === 'charge') {
+    v.strike(pose); go(); sc.say(MOMENT.dash); const from = v.spr.x, y0 = v.spr.y, to = hero.x + (dodged ? -170 : v.cfg.w * 0.4 + 40);
+    let n = 0; await sc.each({ t: 0 }, { t: 1 }, 240, 'Cubic.easeIn', t => { v.spr.setPosition(from + (to - from) * t, y0 + (hero.y + 4 - y0) * t); v.shadow.x = v.spr.x; if (++n % 3 === 0) { dust(sc, v.spr.x + 90, hero.y, 170); sc.streak({ x: v.spr.x + 200, y: hp.y }, { x: v.spr.x - 20, y: hp.y }, { w: 60, tint: k.color, ms: 180 }); } });
+    shock(sc, hero.x + 40, hero.y, 460, k.color); burst(sc, k, hp, 200); sc.shake(340, 0.013); c.landAll(); await sc.wait(260);
+  } else if (mv.style === 'smash') {
+    v.walk(); await move(sc, v, hero.x + v.cfg.w + 70, hero.y - 40, 170); v.strike(pose); await move(sc, v, hero.x + (dodged ? 20 : v.cfg.w * 0.6 + 30), hero.y + 4, 110, 'Cubic.easeIn'); go();
+    shock(sc, hero.x + 40, hero.y, big ? 600 : 420, k.color, 520); dust(sc, hero.x + 40, hero.y, big ? 440 : 300); void sc.pulse(mv.look === 'pink' ? 'bf/rupture-burst' : k.hit, hero.x + 40, hero.y - 20, { w0: 90, w1: big ? 300 : 200, ms: 360, tint: mv.look === 'pink' ? undefined : k.color }); sc.shake(320, big ? 0.013 : 0.008); c.landAll(); await sc.wait(300);
+  } else if (mv.style === 'spear') {
+    for (let i = 0; i < beats; i++) { v.walk(); await move(sc, v, hero.x + v.cfg.w + 100, hero.y + 4, 120); v.strike(pose); go(); await move(sc, v, hero.x + (dodged ? 130 : v.cfg.w * 0.55 + 70) - i * 20, hero.y + 4, 80, 'Cubic.easeIn'); sc.streak({ x: hp.x + 200, y: hp.y - i * 14 }, { x: hp.x - 40, y: hp.y - i * 8 }, { w: 50, tint: k.color, ms: 220 }); c.landIdx(i); await sc.wait(130); if (i < beats - 1) { v.windup(pose); await move(sc, v, hero.x + v.cfg.w + 120, hero.y + 4, 100); } }
+  } else if (mv.style === 'bolt') {
+    await move(sc, v, v.bx, v.by, 90); v.strike(pose);
+    for (let i = 0; i < beats; i++) { go(); const from = mouth(v); sc.streak(from, hp, { w: 22, tint: k.color, ms: 260 }); await sc.fly(k.bolt, from, hp, 230, { w: k.bolt.startsWith('bf/') ? 96 : 80, tint: k.boltTint }); burst(sc, k, hp, 200); c.landIdx(i); ding(); await sc.wait(110); }
+  } else if (mv.style === 'volley') {
+    await move(sc, v, v.bx, v.by - 14, 90); v.strike(pose);
+    for (let i = 0; i < beats; i++) { const from = mouth(v); go(); const n = Math.max(3, marks.length * 2); await Promise.all(Array.from({ length: n }, (_, j) => sc.wait(j * 34).then(() => { const to = marks[j % marks.length]; return sc.fly(k.bolt, from, { x: to.x + ((j * 29) % 40) - 20, y: to.y + ((j * 47) % 60) - 30 }, 220, { w: k.bolt.startsWith('bf/') ? 66 : 54, arc: ((j % 3) - 1) * 70, tint: k.boltTint }); }))); for (const to of marks) burst(sc, k, to, 160); ding(); c.landIdx(i); await sc.wait(80); }
+  } else if (mv.style === 'beam') {
+    await move(sc, v, v.bx, v.by, 90); v.strike(pose); go(); sc.camFlash(90, 120, 100, 160); const from = mouth(v);
+    const beams = marks.map(to => { const end = { x: to.x - 220, y: to.y + (to.y - from.y) * 0.25 }; return sc.beam(from, end, { h: big ? 130 : 84, tint: k.color }); });
+    void sc.pulse(k.hit, from.x, from.y, { w0: 60, w1: 170, ms: 300, tint: k.hitTint });
+    for (let i = 0; i < beams.length; i++) beams[i].setDepth(36 + i);
+    for (let i = 0; i < beats; i++) { for (const b of beams) b.scaleY *= i % 2 ? 0.8 : 1.2; for (const to of marks) burst(sc, k, to, 180); c.landIdx(i); ding(); sc.shake(150, 0.006); await sc.wait(190); }
+    await Promise.all(beams.map(b => sc.tw(b, { scaleY: 0, alpha: 0 }, 180).then(() => b.destroy())));
+  } else if (mv.style === 'cone') {
+    v.strike(pose); go(); const from = mouth(v), a = Math.atan2(hp.y - from.y, hp.x - from.x);
+    void sc.pulse('bf/cone-strike', from.x - 40, from.y, { w0: 80, w1: 380, ms: 340, rot: a, tint: k.color, a: 0.8, ox: 0.05 }); await sc.wait(150); burst(sc, k, hp, 220); c.landAll(); sc.shake(180, 0.007); await sc.wait(260);
+  } else if (mv.style === 'quake') {
+    v.strike(pose); await move(sc, v, v.bx - 20, v.by + 6, 110, 'Cubic.easeIn'); go(); shock(sc, v.x - 80, v.y, 1500, k.color, 640); dust(sc, v.x - 90, v.y, 380); sc.shake(560, big ? 0.013 : 0.009); await sc.wait(260);
+    for (let i = 0; i < beats; i++) { for (const id of c.targets) { const h = sc.heroes.get(id); if (!h) continue; void sc.pulse('tf/fx_column', h.x + 8, h.y + 16, { w0: 70, w1: 140, ms: 520, a: 0.95, tint: k.color, oy: 0.96, depth: 36 }); dust(sc, h.x, h.y, 200); } c.landIdx(i); ding(); await sc.wait(220); }
+    await sc.wait(120);
+  } else if (mv.style === 'rain') {
+    v.strike(pose); go(); sc.shake(260, 0.005); await sc.wait(160);
+    for (let i = 0; i < beats; i++) { await Promise.all(c.targets.map((id, j) => { const p = sc.viewPos(id); return sc.wait(j * 60).then(() => sc.fly(mv.look === 'pink' || mv.look === 'violet' ? 'bf/prism-bolt' : k.bolt, { x: p.x + 130 - i * 90, y: -50 }, p, 230, { w: 150, tint: k.boltTint })); })); for (const id of c.targets) { const h = sc.heroes.get(id); if (!h) continue; burst(sc, k, h.chest, 230); void sc.pulse('tf/fx_column', h.x + 6, h.y + 16, { w0: 80, w1: 130, ms: 420, a: 0.85, tint: k.color, oy: 0.96, depth: 36 }); shock(sc, h.x, h.y, 240, k.color, 420); } ding(); c.landIdx(i); sc.shake(220, 0.009); await sc.wait(200); }
   } else {
-    v.strike('charge_strike'); go(); sc.say(MOMENT.dash); const from = v.spr.x, to = hero.x + (dodged ? -170 : 150);
-    let n = 0; await sc.each({ t: 0 }, { t: 1 }, 230, 'Cubic.easeIn', t => { v.spr.setPosition(from + (to - from) * t, v.by + (hero.y + 4 - v.by) * t); v.shadow.x = v.spr.x; if (++n % 3 === 0) { dust(sc, v.spr.x + 90, hero.y, 170); sc.streak({ x: v.spr.x + 200, y: hp.y }, { x: v.spr.x - 20, y: hp.y }, { w: 60, tint: VOID, ms: 180 }); } });
-    shock(sc, hero.x + 40, hero.y, 460); sc.shake(340, 0.013); c.landIdx(0); await sc.wait(260);
+    // nova: rings pour out of the foe and sweep the field
+    v.strike(pose); go(); const o = v.center;
+    for (let i = 0; i < beats; i++) { for (let r = 0; r < (big ? 3 : 2); r++) sc.time.delayedCall(sc.T(r * 80), () => { void sc.pulse('tf/fx_shock', o.x, o.y, { w0: 80, w1: 1900, ms: 620, a: 0.9 - r * 0.2, tint: k.color }); }); void sc.pulse(mv.look === 'pink' ? 'bf/boss-burst' : 'tf/fx_perfect', o.x, o.y, { w0: 100, w1: big ? 520 : 280, ms: 420, tint: mv.look === 'pink' ? undefined : k.color }); sc.shake(260, big ? 0.01 : 0.006); await sc.wait(240); for (const to of marks) burst(sc, k, to, 180); ding(); c.landIdx(i); await sc.wait(180); }
+    await sc.wait(120);
   }
 }
 
 export async function enemyReset(sc: BattleScene, id: string) {
   const v = sc.foe(id); if (v.ko) return; v.spr.clearTint();
   if (v.cfg.frames.recover !== undefined) { v.recover(); await sc.wait(160); }
-  const far = Math.abs(v.spr.x - v.bx) > 60; if (far) v.walk(); else v.rest();
+  const far = Math.abs(v.spr.x - v.bx) > 60 || Math.abs(v.spr.y - v.by) > 60; if (far) v.walk(); else v.rest();
   await Promise.all([move(sc, v, v.bx, v.by, far ? 340 : 200, 'Sine.easeInOut'), sc.focusHome()]); v.rest();
 }

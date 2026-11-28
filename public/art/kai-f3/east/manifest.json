@@ -403,6 +403,81 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "TxGuard": {
+   "sheet": "sheets/kai_east_txguard.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxGuard",
+   "events": {
+    "parry": 3,
+    "recover_start": 7
+   },
+   "frame_width": 112,
+   "frame_height": 177,
+   "origin_px": [
+    60.0,
+    181.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "TxWindup": {
+   "sheet": "sheets/kai_east_txwindup.png",
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxWindup",
+   "events": {
+    "hold": 5
+   },
+   "frame_width": 98,
+   "frame_height": 178,
+   "origin_px": [
+    58.0,
+    181.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "TxRecover": {
+   "sheet": "sheets/kai_east_txrecover.png",
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxRecover",
+   "events": {
+    "recover_start": 2
+   },
+   "frame_width": 116,
+   "frame_height": 178,
+   "origin_px": [
+    45.0,
+    182.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "TxIdle": {
+   "sheet": "sheets/kai_east_txidle.png",
+   "frames": 16,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 2.0,
+   "blender_action": "TxIdle",
+   "events": {},
+   "frame_width": 74,
+   "frame_height": 180,
+   "origin_px": [
+    39.0,
+    184.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
   }
  }
 }

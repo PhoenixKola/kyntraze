@@ -52,10 +52,12 @@ export class Feedback {
     const title = perfect ? (parry ? 'PERFECT PARRY' : 'PERFECT DODGE') : e.grade === 'standard' ? 'GUARDED' : good ? (parry ? 'GOOD PARRY' : 'GOOD DODGE') : 'MISSED';
     const sub = perfect ? (parry ? 'damage ×0.25 · counter' : 'no damage') : good ? 'damage ×0.7' : 'full damage';
     this.sc.stamp(title, sub, perfect ? 'perfect' : good ? 'good' : 'miss'); this.sc.say(perfect ? MOMENT.perfect : good ? MOMENT.good : MOMENT.miss);
-    for (const id of e.targets) { const h = this.sc.heroes.get(id); if (!h || h.ko) continue; if (perfect) { void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD }); this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320); } if (parry && e.grade !== 'miss' && h.has('Guard')) void h.play('Guard', { fps: 30, stopAt: h.contact('Guard') }); }
+    for (const id of e.targets) { const h = this.sc.heroes.get(id); if (!h || h.ko) continue; if (perfect) { void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD }); this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320); } if (parry && e.grade !== 'miss') this.guardUp(h); }
   }
-  /** a perfectly parried hero holds the guard instead of flinching */
-  get parrying() { return this.answer?.kind === 'parry' && this.answer.grade === 'perfect'; }
+  /** the parry pose: the form's own guard clip where its rig has one (Vex), else the Tactics guard */
+  private guardUp(h: HeroView) { if (h.has('Guard')) void h.play('Guard', { fps: 30, stopAt: h.contact('Guard') }); else if (h.has('TxGuard')) void h.play('TxGuard', { fps: 22 }).then(() => h.idle()); }
+  /** a hero whose parry connected holds the guard instead of flinching */
+  get parrying() { return this.answer?.kind === 'parry' && (this.answer.grade === 'perfect' || this.answer.grade === 'good'); }
   /** the strike is over */
   settle() { this.answer = null; this.opening = false; this.clearWarnings(); }
   /** a perfectly timed command: its first blow bites harder (to the eye; the damage was already decided) */
@@ -64,8 +66,9 @@ export class Feedback {
   /** a hit landing: numbers are the scene's; this is the body language */
   hit(h: HitEv) {
     const foe = this.sc.foes.get(h.target), hero = this.sc.heroes.get(h.target), from = this.sc.heroes.get(h.source), tp = this.sc.viewPos(h.target), heavy = h.dmg >= 60;
+    if (foe && h.immune) { this.sc.say(MOMENT.shielded); void this.sc.pulse('bf/shield-block', tp.x - 20, tp.y, { w0: 50, w1: 150, ms: 340 }); return; }
     if (foe) {
-      this.sc.say(h.crit ? MOMENT.crit : foe.cfg.w > 150 ? MOMENT.hitBoss : heavy ? MOMENT.hitHeavy : MOMENT.hitLight, 1, 0.96 + ((h.seq % 5) * 0.02));
+      this.sc.say(h.crit ? MOMENT.crit : foe.boss ? MOMENT.hitBoss : heavy ? MOMENT.hitHeavy : MOMENT.hitLight, 1, 0.96 + ((h.seq % 5) * 0.02));
       if (from && !h.dot) { const key = `tf/hit_${from.hero}`, w = h.crit ? 190 : heavy ? 150 : 96; void this.sc.pulse(key, tp.x + ((h.seq * 13) % 29) - 14, tp.y + ((h.seq * 7) % 31) - 15, { w0: w * 0.45, w1: w, ms: 240, rot: from.hero === 'vex' ? ((h.seq % 2) * 2 - 1) * 0.6 : ((h.seq % 7) - 3) * 0.25 }); if (from.hero === 'ren' && heavy) void this.sc.pulse('tf/fx_dust', foe.x, foe.y + 12, { w0: 90, w1: 210, ms: 380, a: 0.6, oy: 0.92, depth: 36 }); }
       if (h.crit) { this.sc.blip('tf/fx_perfect', tp.x, tp.y, { w: 170 }, 260); this.sc.hitstop(70); }
       if (this.opening && from && !h.dot) { this.opening = false; void this.sc.pulse('tf/fx_perfect', tp.x, tp.y, { w0: 90, w1: 300, ms: 340, tint: GOLD }); this.sc.hitstop(130); this.sc.shake(180, 0.008); }

@@ -266,3 +266,59 @@ Prompt:
 A dimensional rift tear impact: a diagonal jagged violet slash splitting space, black-violet void inside, magenta-white glowing edges, small mirror-like shards. Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
 ```
 
+## 2026-11-28T12:09:16.077Z - ashen_bg.png
+
+- File: ashen_bg.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2220e-aa32-7102-9de9-cf666707d34b
+- Reference images: gloam_bg.png, arena-ashen.webp
+- Seconds: 40.2
+
+Prompt:
+
+```text
+The Ashen Expanse: a scorched volcanic fortress ruin, cracked basalt platform with faint ember seams, broken black pillars and chains, distant lava falls and a smoke-red sky with drifting ash. Palette: charcoal, ember orange, deep crimson, dim gold. Painted 2D anime JRPG battle backdrop, 16:9 widescreen, SIDE VIEW with slight depth, matching the attached reference battlefield's painting quality, camera height and composition: a wide empty combat platform across the lower third, the centre-left and centre-right of the platform clear and empty for characters to stand, rich layered depth (dark foreground edge, lit mid platform, hazy far distance). The platform is darker and calmer than the background accents so characters read clearly on it. NO characters, NO creatures, NO text, NO UI, NO watermark.
+```
+
+## 2026-11-28T12:09:18.442Z - aetherfall_bg.png
+
+- File: aetherfall_bg.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2220e-aa53-7e12-9f52-afa2c1ae0b56
+- Reference images: gloam_bg.png, arena-aetherfall.webp
+- Seconds: 42.6
+
+Prompt:
+
+```text
+Aetherfall Citadel: a ruined celestial citadel above the clouds, pale marble and gold platform with sunken star inlays, shattered colonnades and floating masonry, a vast dawn sky with cloud sea and distant spires. Palette: ivory, muted gold, soft rose and sky blue, keeping the platform mid-dark. Painted 2D anime JRPG battle backdrop, 16:9 widescreen, SIDE VIEW with slight depth, matching the attached reference battlefield's painting quality, camera height and composition: a wide empty combat platform across the lower third, the centre-left and centre-right of the platform clear and empty for characters to stand, rich layered depth (dark foreground edge, lit mid platform, hazy far distance). The platform is darker and calmer than the background accents so characters read clearly on it. NO characters, NO creatures, NO text, NO UI, NO watermark.
+```
+
+## 2026-11-28T12:09:31.063Z - paradox_bg.png
+
+- File: paradox_bg.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2220e-aa55-7630-9b7f-0fc261a28fbd
+- Reference images: gloam_bg.png, arena-paradox.webp
+- Seconds: 55.2
+
+Prompt:
+
+```text
+The Paradox Dimension: an impossible folded hall, a dark glassy violet platform with cyan geometric lines, inverted staircases and fractured mirrored architecture curving into a starless violet void with floating clock-like rings. Palette: deep violet, indigo, cyan, magenta accents, near-black shadows. Painted 2D anime JRPG battle backdrop, 16:9 widescreen, SIDE VIEW with slight depth, matching the attached reference battlefield's painting quality, camera height and composition: a wide empty combat platform across the lower third, the centre-left and centre-right of the platform clear and empty for characters to stand, rich layered depth (dark foreground edge, lit mid platform, hazy far distance). The platform is darker and calmer than the background accents so characters read clearly on it. NO characters, NO creatures, NO text, NO UI, NO watermark.
+```
+
+## 2026-11-28T12:09:52.723Z - halo_sigil.png
+
+- File: halo_sigil.png (2172x724)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a2220f-481c-7691-bee3-1c17a523bd73
+- Reference images: halo_scribe.png
+- Seconds: 36.4
+
+Prompt:
+
+```text
+A sprite sheet of one summoned battle object, a HALO SIGIL: a floating golden rune disc seen from the front with an inner star and a thin broken halo ring around it, crisp pixel-art-influenced anime style matching the attached golden enemy sprite. Exactly FOUR states in one horizontal row, evenly spaced, same size and centre height: 1 idle calm glow, 2 charging bright with the ring spinning open, 3 struck and cracked, 4 breaking apart into shards. Flat solid pure green (#00FF00) background everywhere, no green on the object, no text, no shadow, no watermark.
+```
+

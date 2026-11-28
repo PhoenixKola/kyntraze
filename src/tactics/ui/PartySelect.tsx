@@ -34,7 +34,7 @@ export function PartySelect({ encounter, initial, onBack, onBegin }: { encounter
   usePad(k => { handler.current(k); }, 'Enter');
   const size = enc.sizes[Math.max(0, order.length - 1)];
   const foes = [...new Set(size.enemies)].map(id => `${size.enemies.filter(x => x === id).length > 1 ? `${size.enemies.filter(x => x === id).length}× ` : ''}${ENEMIES[id].name}`).join(', ');
-  return <main className="tx-menu tx-party-screen" data-testid="tx-partyselect"><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/gloam_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
+  return <main className="tx-menu tx-party-screen" data-testid="tx-partyselect"><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${enc.arena}_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
     <header><button type="button" className="tx-btn quiet" onClick={onBack} data-testid="tx-party-back">← BACK</button><div className="tx-title"><div><p>{enc.name}</p><h1>CHOOSE YOUR PARTY</h1><small>One to three heroes · formation follows their roles</small></div></div></header>
     <div className="tx-pick">
       <section className="tx-heroes" aria-label="Heroes">{HERO_IDS.map((id, i) => { const h = HEROES[id], slot = order.indexOf(id); return <button key={id} type="button" aria-pressed={slot >= 0} className={`tx-hero ${focus === i ? 'on' : ''} ${slot >= 0 ? 'picked' : ''}`} onClick={() => { look(i); toggle(id); }} onMouseEnter={() => { if (focus !== i) look(i); }} data-testid={`tx-hero-${id}`}>

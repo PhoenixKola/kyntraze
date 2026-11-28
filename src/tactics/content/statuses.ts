@@ -21,5 +21,24 @@ const list: StatusDef[] = [
   { id: 'oath', name: 'Oath Mark', kind: 'mark', maxStacks: 3, turns: 2, delayed: { coef: 0.6, stat: 'atk', at: 'end', element: 'void', feed: 0.15, breakPower: 10 }, icon: 'vex_r', text: 'Detonates at the end of its second turn. Grows with its stacks and with 15% of the damage it takes meanwhile.' },
   { id: 'legion', name: 'Phantom Legion', kind: 'buff', maxStacks: 1, turns: 3, echo: { coef: 0.2, hits: 3 }, icon: 'vex_cf_legion', text: '3 turns: three copies each add a cut after Vex’s damaging actions.' },
   { id: 'domain', name: 'Exile Domain', kind: 'buff', maxStacks: 1, turns: 2, pulse: { coef: 0.5, stat: 'atk', element: 'void' }, icon: 'vex_cf_domain', text: '2 turns: the ring cuts every foe at the end of Vex’s turns.' },
+  /* Overdrive */
+  { id: 'still_guard', name: 'Still Guard', kind: 'buff', maxStacks: 1, turns: 2, evade: true, icon: 'evasion', text: 'The next attack misses. Lasts at most 2 turns.' },
+  /* foes: stances and wind-ups (breaking the owner's guard removes the fragile ones) */
+  { id: 'coiled', name: 'Winding Up', kind: 'buff', maxStacks: 1, turns: 3, fragile: true, icon: 'tx_charge', text: 'A heavy move is coming on its next turn. Breaking its guard cancels it.' },
+  { id: 'aegis_shield', name: 'Shard Shield', kind: 'buff', maxStacks: 1, turns: 4, takenMul: 0.4, fragile: true, icon: 'tx_guard', text: 'Takes 60% less damage until it rams, or until its guard breaks.' },
+  { id: 'aloft', name: 'Aloft', kind: 'buff', maxStacks: 1, turns: 3, takenMul: 0.6, fragile: true, icon: 'evasion', text: 'Takes 40% less damage while it lines up the dive.' },
+  { id: 'phased', name: 'Phased', kind: 'buff', maxStacks: 1, turns: 3, evade: true, fragile: true, icon: 'evasion', text: 'The next attack on it passes straight through.' },
+  { id: 'mirrored', name: 'Mirror Aspect', kind: 'buff', maxStacks: 1, turns: 3, reflect: 0.35, fragile: true, icon: 'reversal', text: '35% of technique and signature damage is thrown back. Basic attacks pass.' },
+  { id: 'oath_stance', name: 'Guard Stance', kind: 'buff', maxStacks: 1, turns: 2, riposte: 1.5, takenMul: 0.7, fragile: true, icon: 'reversal', text: 'Takes 30% less and answers the next attack that hurts it.' },
+  { id: 'off_balance', name: 'Off Balance', kind: 'debuff', maxStacks: 1, turns: 2, takenMul: 1.3, icon: 'impact', text: 'Takes 30% more damage.' },
+  { id: 'core_open', name: 'Core Open', kind: 'debuff', maxStacks: 1, turns: 2, takenMul: 1.45, icon: 'nova', text: 'Takes 45% more damage.' },
+  /* foes: support (ends when whoever granted it is broken or defeated) */
+  { id: 'rally', name: 'Rallied', kind: 'buff', maxStacks: 1, turns: 3, dmgMul: 1.25, spdMul: 1.15, bound: true, icon: 'nova', text: 'Hits 25% harder and moves 15% faster while its Cantor sings.' },
+  { id: 'bastion', name: 'Bastion', kind: 'buff', maxStacks: 1, turns: 3, takenMul: 0.65, bound: true, icon: 'tx_guard', text: 'Takes 35% less damage while its Bulwark stands.' },
+  { id: 'harmony', name: 'Harmony', kind: 'buff', maxStacks: 1, turns: 3, dmgMul: 1.2, bound: true, icon: 'nova', text: 'Hits 20% harder while the core holds the chord.' },
+  /* foes on heroes */
+  { id: 'gravity', name: 'Gravity', kind: 'debuff', maxStacks: 1, turns: 2, spdMul: 0.85, icon: 'tx_quake', text: '2 turns: 15% slower.' },
+  { id: 'time_drag', name: 'Time Drag', kind: 'debuff', maxStacks: 1, turns: 2, spdMul: 0.75, icon: 'rift', text: '2 turns: 25% slower.' },
+  { id: 'delayed_echo', name: 'Delayed Echo', kind: 'debuff', maxStacks: 1, turns: 1, delayed: { coef: 0.7, stat: 'pow', at: 'end', element: 'void' }, icon: 'rift', text: 'The blow returns at the end of your next turn. It cannot be dodged.' },
 ];
 export const STATUSES: Record<string, StatusDef> = Object.fromEntries(list.map(s => [s.id, s]));

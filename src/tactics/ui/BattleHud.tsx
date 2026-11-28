@@ -1,7 +1,7 @@
 /** The battle HUD: turn queue, party cards, command rail, illustrated technique picker with exact previews (same resolver as the fight), target selection, timing prompts, pause and results. Everything is a real button (keyboard, pointer, gamepad); nothing shown here is a dead future-feature control. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES } from '../content';
+import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, OVERDRIVE } from '../content';
 import { whyNotForm } from '../core/engine';
 import { RULES } from '../core/rules';
 import type { AbilityDef, FormDef } from '../core/types';
@@ -12,9 +12,8 @@ import { usePad } from './usePad';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
 const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
-const CHIP: Record<string, { sheet: string }> = { pursuer: { sheet: 'art/tactics/foe_pursuer.webp' }, ranged: { sheet: 'art/enemies/ranged.png' }, warden: { sheet: 'art/tactics/foe_warden.webp' } };
 type Level = 'rail' | 'techs' | 'forms' | 'target';
-interface RailItem { id: 'attack' | 'techs' | 'guard' | 'charge' | 'form'; label: string; sub: string; icon: string; ab?: AbilityDef }
+interface RailItem { id: 'attack' | 'techs' | 'guard' | 'charge' | 'form' | 'overdrive'; label: string; sub: string; icon: string; ab?: AbilityDef }
 const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscribe(l), () => ctl.version);
 
 /** `<s>` trails a loss so the size of a hit stays readable; `spend` marks what the aimed command would use. */
@@ -24,13 +23,13 @@ function Bar({ v, max, cls, label, mark, spend }: { v: number; max: number; cls:
 }
 function Chip({ id, enemy, art, hero, form }: { id: string; enemy: boolean; art?: string; hero?: string; form?: number }) {
   if (!enemy) return <span className="tx-face" style={{ backgroundImage: `url(${portraitUrl(hero ?? 'kai', form ?? 0)})` }} data-id={id}/>;
-  const c = CHIP[art ?? 'pursuer']; return <span className={`tx-face foe ${art}`} style={{ backgroundImage: `url(${ASSET_BASE}${c.sheet})` } as CSSProperties} data-id={id}/>;
+  return <span className="tx-face foe" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/chip/${art ?? 'pursuer'}.webp)` } as CSSProperties} data-id={id}/>;
 }
 
 export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave }: { ctl: BattleController; settings: TacticsSettings; onSettings: (s: TacticsSettings) => void; onRetry: () => void; onMenu: () => void; onLeave: () => void }) {
   useCtl(ctl);
   const s = ctl.state, disp = ctl.display, mode = ctl.mode, enc = ENCOUNTERS[s.encounter];
-  const heroes = s.actors.filter(a => a.side === 'hero'), foes = s.actors.filter(a => a.side === 'enemy' && !disp.actors[a.id]?.ko);
+  const heroes = s.actors.filter(a => a.side === 'hero'), foes = s.actors.filter(a => a.side === 'enemy' && disp.actors[a.id] && !disp.actors[a.id].ko);
   const [level, setLevel] = useState<Level>('rail'), [rail, setRail] = useState(0), [tech, setTech] = useState(0), [tgt, setTgt] = useState(0), [pending, setPending] = useState<string | null>(null), [paused, setPausedState] = useState(false), [pausePick, setPausePick] = useState(0);
   const active = s.active ? s.actors.find(a => a.id === s.active) : null;
   const abs = mode === 'command' ? ctl.abilities() : [];
@@ -42,6 +41,7 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
     const g = abs.find(a => a.kind === 'guard'), c = abs.find(a => a.kind === 'charge');
     if (g) out.push({ id: 'guard', label: 'Guard', sub: '−45% next hit', icon: g.icon, ab: g }); if (c) out.push({ id: 'charge', label: 'Charge', sub: '+35 Energy', icon: c.icon, ab: c });
     if (tf) out.push({ id: 'form', label: tf.kind === 'revert' ? 'Revert' : 'Transform', sub: tf.kind === 'revert' ? 'Back to base' : 'Choose a form', icon: tf.icon, ab: tf });
+    const od = abs.find(a => a.kind === 'overdrive'); if (od && active) out.push({ id: 'overdrive', label: 'Overdrive', sub: active.odLeft > 0 ? 'Merged' : active.od >= RULES.odMax ? OVERDRIVE[active.defId]?.[active.form]?.name ?? 'Ready' : `${Math.floor(active.od)} / ${RULES.odMax}`, icon: od.icon, ab: od });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, ctl.version, active?.id]);
@@ -68,7 +68,7 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
     if (mode === 'timing') { if (c(' ', 'enter', 'z')) ctl.pressAttack(); else if (c('escape', 'x', 'backspace')) ctl.cancelTiming(); else return; e.preventDefault(); return; }
     if (mode === 'over') { if (c('enter', ' ')) onRetry(); else return; e.preventDefault(); return; }
     if (mode !== 'command') { if (c('escape')) { setPausedState(true); ctl.setPaused(true); e.preventDefault(); } else if (c('tab') && mode === 'presenting') { if (!e.repeat) ctl.requestSkip(); e.preventDefault(); } return; }
-    if (level === 'rail') { if (c('arrowup', 'w')) setRail(r => (r + items.length - 1) % items.length); else if (c('arrowdown', 's')) setRail(r => (r + 1) % items.length); else if (c('enter', ' ', 'z')) pickRail(rail); else if (/^[1-5]$/.test(k)) pickRail(Number(k) - 1); else if (c('escape')) { setPausedState(true); ctl.setPaused(true); } else return; }
+    if (level === 'rail') { if (c('arrowup', 'w')) setRail(r => (r + items.length - 1) % items.length); else if (c('arrowdown', 's')) setRail(r => (r + 1) % items.length); else if (c('enter', ' ', 'z')) pickRail(rail); else if (/^[1-6]$/.test(k)) pickRail(Number(k) - 1); else if (c('escape')) { setPausedState(true); ctl.setPaused(true); } else return; }
     else if (level === 'techs') { if (c('arrowup', 'w')) setTech(t => (t + techList.length - 1) % techList.length); else if (c('arrowdown', 's')) setTech(t => (t + 1) % techList.length); else if (c('enter', ' ', 'z')) openAim(techList[tech]); else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail'); else return; }
     else if (level === 'forms') { if (c('arrowup', 'w')) setFormPick(f => (f + formList.length - 1) % formList.length); else if (c('arrowdown', 's')) setFormPick(f => (f + 1) % formList.length); else if (c('enter', ' ', 'z')) pickForm(formPick); else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail'); else return; }
     else if (c('arrowleft', 'a', 'arrowup', 'w')) setTgt(t => (t + targets.length - 1) % targets.length); else if (c('arrowright', 'd', 'arrowdown', 's')) setTgt(t => (t + 1) % targets.length); else if (c('enter', ' ', 'z')) confirmTarget(); else if (c('escape', 'x', 'backspace')) back(); else return;
@@ -96,6 +96,7 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
         <Chip id={h.id} enemy={false} hero={h.defId} form={d.form}/>
         <div className="tx-card-body"><header><b>{h.name}</b><span className={`tx-form ${d.form ? 'f1' : ''}`}>{d.ko ? 'Down' : def.forms[d.form].name}</span>{d.guard && <span className="tx-guard">GUARD</span>}{d.statuses.map(st => <span key={st.id} className="tx-stat" title={STATUSES[st.id].text}>{STATUSES[st.id].name} {st.turns}</span>)}</header>
           <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP"/><Bar v={d.energy} max={RULES.energyMax} cls="en" label="Energy" spend={mode === 'command' && active?.id === h.id && pv && level !== 'forms' ? pv.cost : undefined}/><Bar v={d.drive} max={RULES.driveMax} cls={`dr ${ready ? 'ready' : ''}`} label="Drive" mark={base ? least : undefined}/>
+          {!base && <div className={`tx-odrow ${d.odLeft > 0 ? 'on' : d.od >= RULES.odMax ? 'ready' : ''}`} data-testid={`tx-od-${h.id}`}><Bar v={d.odLeft > 0 ? RULES.odMax * (d.odLeft / RULES.od.actions) : d.od} max={RULES.odMax} cls="od" label="Overdrive"/><em>{d.odLeft > 0 ? `MERGED · ${FAMILIARS[h.defId].name}` : d.od >= RULES.odMax ? 'OVERDRIVE READY' : 'OVERDRIVE'}</em></div>}
           <small className="tx-lab"><span>HP</span><span>ENERGY</span><span>DRIVE{ready ? ' — READY' : base ? ` (${least} to awaken)` : ` — ${Math.max(0, h.formLeft)} turns`}</span></small></div></div>; })}</div>
     {mode === 'command' && <nav className="tx-rail" aria-label="Commands" data-testid="tx-rail">{items.map((it, i) => { const r = it.ab ? why(it.ab, foes[0]?.id) : null; return <button key={it.id} type="button" className={`tx-cmd ${rail === i && level === 'rail' ? 'focus' : ''} ${r ? 'locked' : ''}`} onClick={() => pickRail(i)} onMouseEnter={() => { if (level === 'rail') setRail(i); }} data-testid={`tx-cmd-${it.id}`} aria-label={`${it.label}: ${it.sub}${r ? `. ${r}` : ''}`}><img src={ico(it.icon)} alt="" draggable={false}/><span><b>{it.label}</b><small>{r ?? it.sub}</small></span><kbd>{i + 1}</kbd></button>; })}</nav>}
     {mode === 'command' && <div className="tx-center">
@@ -103,8 +104,8 @@ export function BattleHud({ ctl, settings, onSettings, onRetry, onMenu, onLeave 
     {level === 'forms' && active && <section className="tx-techs" aria-label="Transformations" data-testid="tx-formlist">{formList.map((f, i) => { const r = whyNotForm(active, f.id); return <button key={f.id} type="button" className={`tx-tech ${formPick === i ? 'focus' : ''} ${r ? 'locked' : ''}`} onClick={() => { setFormPick(i); pickForm(i); }} onMouseEnter={() => setFormPick(i)} data-testid={`tx-form-${f.id}`}><img className="face" src={portraitUrl(active.defId, f.id)} alt="" draggable={false}/><span><b>{f.name}</b><small>{f.entry} Drive · −{f.drain} per action · {f.maxActs} actions</small>{r && <em>{r}</em>}</span></button>; })}</section>}
     {level === 'forms' && formList[formPick] && <aside className="tx-preview" data-testid="tx-formpreview"><header><img src={portraitUrl(active!.defId, formList[formPick].id)} alt="" draggable={false}/><div><b>{formList[formPick].name}</b><small>Damage ×{formList[formPick].dmg.toFixed(2)} · Speed ×{formList[formPick].spd.toFixed(2)}</small></div></header><p>{formList[formPick].edge}.</p><p className="cost">{formList[formPick].limit}.</p></aside>}
     {level === 'target' && <div className="tx-targets" data-testid="tx-targets"><p>{aim?.target === 'ally' ? 'Choose a hero' : 'Select a target'} <kbd>←</kbd><kbd>→</kbd> <kbd>Enter</kbd> confirm · <kbd>Esc</kbd> back</p><div>{targets.map((id, i) => { const a = s.actors.find(x => x.id === id)!; return <button key={id} type="button" className={tgt === i ? 'focus' : ''} onClick={() => { setTgt(i); confirmTarget(i); }} onMouseEnter={() => setTgt(i)} data-testid={`tx-target-${id}`}>{a.name} <small>{disp.actors[id]?.hp}/{a.maxHp}</small></button>; })}</div></div>}
-    {pv && focusAb && level !== 'forms' && <aside className="tx-preview" data-testid="tx-preview"><header><img src={ico(focusAb.icon)} alt="" draggable={false}/><div><b>{focusAb.name}</b><small>{focusAb.kind === 'enemy' ? '' : `${pv.cost ? `${pv.cost} Energy · ` : ''}Delay ${pv.delay.toFixed(2)}${pv.cooldown ? ` · cooldown ${pv.cooldown}` : ''}`}</small></div></header><p>{focusAb.text}</p>
-      {pv.targets.length > 0 && <ul>{pv.targets.map(t => { const a = s.actors.find(x => x.id === t.id)!; return <li key={t.id}><span>{a.name}</span><b>{t.perHit.length > 1 ? `${t.perHit.join(' + ')} = ` : ''}{t.total}</b>{t.weak > 1 && <em className="w">WEAK</em>}{t.weak < 1 && <em className="r">RESIST</em>}{t.consume > 0 && <em className="c">BURST +{t.consume}</em>}{t.execute && <em className="k">FINISHES</em>}{t.lethal && !t.execute && <em className="k">LETHAL</em>}</li>; })}</ul>}
+    {pv && focusAb && level !== 'forms' && <aside className="tx-preview" data-testid="tx-preview"><header><img src={ico(focusAb.icon)} alt="" draggable={false}/><div><b>{focusAb.name}</b><small>{focusAb.kind === 'enemy' ? '' : `${pv.cost ? `${pv.cost} Energy · ` : ''}Delay ${pv.delay.toFixed(2)}${pv.cooldown ? ` · cooldown ${pv.cooldown}` : ''}`}</small></div></header><p>{focusAb.kind === 'overdrive' && active ? `${OVERDRIVE[active.defId]?.[active.form]?.name ?? ''}: ${OVERDRIVE[active.defId]?.[active.form]?.text ?? ''} ${focusAb.text}` : focusAb.text}</p>
+      {pv.targets.length > 0 && <ul>{pv.targets.map(t => { const a = s.actors.find(x => x.id === t.id)!; return <li key={t.id}><span>{a.name}</span><b>{t.perHit.length > 1 ? `${t.perHit.join(' + ')} = ` : ''}{t.total}</b>{t.weak > 1 && <em className="w">WEAK</em>}{t.weak < 1 && <em className="r">RESIST</em>}{t.shield < 1 && <em className="s">{t.shield <= 0 ? 'SHIELDED' : `−${Math.round((1 - t.shield) * 100)}% ARMOUR`}</em>}{t.consume > 0 && <em className="c">BURST +{t.consume}</em>}{t.execute && <em className="k">FINISHES</em>}{t.lethal && !t.execute && <em className="k">LETHAL</em>}</li>; })}</ul>}
       <footer>{pv.breakPower > 0 && <span>Break {pv.breakPower}</span>}{pv.critChance > 0 && pv.targets.length > 0 && <span>Crit {Math.round(pv.critChance * 100)}% ×1.5</span>}{pv.status.map(x => <span key={x.name} className="st" title={x.text}>{x.name}</span>)}{pv.reason && <span className="no">{pv.reason}</span>}</footer></aside>}
     </div>}
     {ctl.message && mode === 'command' && <div className="tx-toast" role="status">{ctl.message}</div>}

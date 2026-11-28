@@ -28,7 +28,11 @@ export function muzzle(h: HeroView, clip = 'Beam'): Pt { if (h.hero === 'kai') {
 export function hand(h: HeroView, clip = 'Sphere'): Pt { if (h.hero === 'kai') { const a = SPHERE_RELEASE[KAI_KEY[h.form]].east; return { x: h.spr.x + a.x, y: h.spr.y + a.y }; } return anchor(h, clip, { x: h.spr.x + 44, y: h.spr.y - 90 }); }
 
 export async function approach(sc: BattleScene, h: HeroView, f: EnemyView, ms = 230) { const x = f.x - 118 - f.cfg.w * 0.3, y = f.y + 6; h.spr.setFlipX(false); void h.play('Run', { loop: true }); await sc.tw(h.spr, { x, y }, ms, 'Cubic.easeOut'); }
-export async function retreat(sc: BattleScene, h: HeroView, ms = 230) { if (Math.abs(h.spr.x - h.bx) < 4 && Math.abs(h.spr.y - h.by) < 4) { h.idle(); return; } h.spr.setFlipX(true); void h.play('Run', { loop: true }); await sc.tw(h.spr, { x: h.bx, y: h.by }, ms, 'Cubic.easeOut'); h.spr.setFlipX(false); h.idle(); }
+/** the anticipation held before a heavy technique */
+export const coil = (h: HeroView, fps = 18): Promise<void> => (h.has('TxWindup') ? h.play('TxWindup', { fps, stopAt: h.info('TxWindup').events.hold ?? 5 }) : Promise.resolve());
+/** the follow-through a heavy technique still owes: played once, on the ground, before the hero walks back */
+export async function followThrough(h: HeroView) { if (!h.owesRecovery) return; h.owesRecovery = false; if (h.airY !== null || h.ko || !h.has('TxRecover')) return; await h.play('TxRecover', { fps: 22 }); h.idle(); }
+export async function retreat(sc: BattleScene, h: HeroView, ms = 230) { await followThrough(h); if (Math.abs(h.spr.x - h.bx) < 4 && Math.abs(h.spr.y - h.by) < 4) { h.idle(); return; } h.spr.setFlipX(true); void h.play('Run', { loop: true }); await sc.tw(h.spr, { x: h.bx, y: h.by }, ms, 'Cubic.easeOut'); h.spr.setFlipX(false); h.idle(); }
 /** Plays a cast clip and runs `at` on its release frame; resolves when `at` has run and the clip reached it. */
 export async function cast(h: HeroView, clip: string, fps = 22, at?: () => void) {
   const k = h.contact(clip); let done = false; const fire = () => { if (!done) { done = true; at?.(); } };
@@ -220,7 +224,7 @@ export const STYLES: Record<Choreo['style'], Move> = { combo, volley, beam, orb,
 /** The shared commands (guard, charge, revert), coloured by the hero's current form. Transformations have their own reveals. */
 export async function command(sc: BattleScene, c: Ctx, h: HeroView): Promise<boolean> {
   const tint = glow(h), chest = { x: h.x + 6, y: h.y - 78 };
-  if (c.ab.kind === 'guard') { sc.say(MOMENT.guard); await sc.tw(h.spr, { scaleY: 0.94 }, 90); void sc.pulse('tf/fx_barrier', h.x + 48, h.y - 76, { w0: 74, w1: 100, ms: 520, ease: 'Sine.easeIn' }); void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 60, w1: 220, ms: 380, a: 0.6, tint: 0x9fe8ff, depth: 5, flat: 0.28 }); await sc.tw(h.spr, { scaleY: 1 }, 140); await sc.wait(120); return true; }
+  if (c.ab.kind === 'guard') { sc.say(MOMENT.guard); if (h.has('TxGuard')) void h.play('TxGuard', { fps: 20 }).then(() => h.idle()); await sc.tw(h.spr, { scaleY: 0.96 }, 90); void sc.pulse('tf/fx_barrier', h.x + 48, h.y - 76, { w0: 74, w1: 100, ms: 520, ease: 'Sine.easeIn' }); void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 60, w1: 220, ms: 380, a: 0.6, tint: 0x9fe8ff, depth: 5, flat: 0.28 }); await sc.tw(h.spr, { scaleY: 1 }, 140); await sc.wait(120); return true; }
   if (c.ab.kind === 'charge') { sc.say(MOMENT.charge); void sc.pulse('tf/fx_column', chest.x, h.y + 8, { w0: 90, w1: 150, ms: 760, a: 0.85, tint, oy: 0.96, depth: 9 }); sc.motes(chest, tint, 14, 'in', 420); for (let i = 0; i < 3; i++) sc.time.delayedCall(sc.T(i * 120), () => { void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 220, w1: 60, ms: 460, a: 0.7, tint, depth: 5, flat: 0.28 }); }); await sc.tw(h.spr, { scaleY: 0.95 }, 220); sc.blip('tf/fx_perfect', chest.x, chest.y, { w: 130, tint }, 300); await sc.tw(h.spr, { scaleY: 1 }, 130); await sc.wait(180); return true; }
   if (c.ab.kind === 'revert') { sc.say(c.snd.tail); void sc.pulse('tf/fx_shock', chest.x, chest.y, { w0: 260, w1: 60, ms: 380, a: 0.75 }); await sc.wait(220); return true; }
   return false;

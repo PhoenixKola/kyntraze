@@ -1,5 +1,10 @@
 # Changelog
 
+## B41 Fracture Tactics: opponents, bosses and familiars
+- Twenty-one practice encounters across four realms with three new backdrops: twelve foe identities, nine multi-phase bosses with targetable parts, and a realm selection screen.
+- Celestial Familiars assist in turns; Overdrive for all nine forms merges the beast with its hero.
+- New guard, wind-up, follow-through and idle clips for all thirteen hero forms, and own sequences for the eight remaining signatures and great techniques. See docs/project/B41-STATUS.md.
+
 ## B40 Fracture Tactics: cinematic combat
 - Every command runs on a choreography timeline; fourteen bespoke finishers (at least one per kit) with portrait cut-ins, and nine bespoke transformation reveals with shorter repeats.
 - Foes stand still until something happens and use their own wind-up, strike, hurt and death frames.

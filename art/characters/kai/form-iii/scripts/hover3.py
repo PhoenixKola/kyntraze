@@ -48,10 +48,25 @@ class Ctx:
 
 def bob(i, n, amp=1.2): return int(round(amp * math.sin(2 * math.pi * i / n)))
 
+# Fracture Tactics clips, per frame: (leg trail, extra lift, how much of the relaxed Form III arm carry applies)
+TX_HOVER = {
+    "TxGuard": [(0, 0, 1), (0, 0, .5), (0, -1, 0), (3, 0, 0), (-3, 1, 0), (-5, 2, 0), (-4, 1, 0), (-2, 0, .3), (0, 0, .8), (0, 0, 1)],
+    "TxWindup": [(0, 0, 1), (0, 0, .4), (-1, -1, 0), (-2, -2, 0), (-2, -2, 0), (-2, -2, 0), (-2, -2, 0), (-2, -2, 0)],
+    "TxRecover": [(7, -1, 0), (8, -1, 0), (6, 0, 0), (3, 1, 0), (1, 1, .2), (0, 1, .5), (0, 0, .9), (0, 0, 1)],
+}
+
 def hoverize(name, c, ctx, base_run=None):
     """Return the Form III version of clip `c` (a clip dict as the Form II builders return it)."""
     c = copy.deepcopy(c); fr = c["frames"]; n = len(fr); sx = ctx.sx
-    if name == "Idle":
+    if name in TX_HOVER:          # in the air a crouch reads as knees folding, so the grounded hip drop is mostly turned into a dip of the whole figure
+        for i, p in enumerate(fr):
+            trail, dl, relax = TX_HOVER[name][i]; ctx.hover_legs(p, i, n, trail=float(trail), sway=0.5)
+            for key, k in (("pelvis", 0.35), ("chest", 0.5), ("head", 0.5)):
+                if key in p: x, y = p[key]; p[key] = (x, y * k)
+            ctx.upright(p, -1, -1)
+            for k in ("arm_n", "arm_f"): p[k] = _relax_arm(p[k], RELAX_U * relax, RELAX_F * relax)
+            _lift(p, HOVER + dl)
+    elif name in ("Idle", "TxIdle"):
         for i, p in enumerate(fr):
             ctx.hover_legs(p, i, n, trail=0.0, sway=0.7); ctx.upright(p, -1, -1)
             for k in ("arm_n", "arm_f"): p[k] = _relax_arm(p[k])

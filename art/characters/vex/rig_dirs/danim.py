@@ -231,6 +231,10 @@ if r.FORM == "f1" and os.environ.get("VEX_STYLE"):   # B28: authored combat pose
     import danim_b28  # noqa: E402
     CLIPS += danim_b28.CLIPS
 
+if os.environ.get("KAI_TX") == "1":   # Fracture Tactics clips only (art/tactics/build_hero_clips.py); ordinary builds never take this branch
+    _s = HERE
+    while not os.path.isdir(os.path.join(_s, "_shared")) and os.path.dirname(_s) != _s: _s = os.path.dirname(_s)
+    sys.path.insert(0, os.path.join(_s, "_shared")); import tx_clips; CLIPS = [idle, run, punch] + tx_clips.clips(sys.modules[__name__])
 if r.F3:        # Form III (Stillfire Apex): levitation layer over the Form II poses (form-iii/scripts/hover3.py); every clip name and event the runtime knows stays
     sys.path.insert(0, os.environ["KAI_F3_SCRIPTS"]); import hover3
     _idle_raw = idle(); _run_raw = run()["frames"]; _punch_raw = punch(); _ctx = hover3.Ctx(D, SX if D in ("east", "west") else 0, _idle_raw["frames"])

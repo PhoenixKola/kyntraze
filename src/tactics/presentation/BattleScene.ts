@@ -2,30 +2,35 @@
 import Phaser from 'phaser';
 import { registerContourFilter } from '../../game/render/contourFilter';
 import { ASSET_BASE } from '../../app/assetBase';
-import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, STATUSES } from '../content';
+import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
+import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
 import type { BattleController } from './BattleController';
 import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
 import { CHOREO, EXTRA_FX, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
-import { enemyReset, enemyStrike, enemyWindup } from './foeMoves';
+import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
+import { FOE_ART } from './foeArt';
+import { FamiliarView, famFxKey, famFxUrl, famKey, famUrl, type FamSheet } from './familiarView';
+import { Mantle } from './overdrive';
 import { retreat, type Ctx, type DodgeEv, type HitEv } from './moves';
-import { FOE_SOUND, MOMENT, REVEAL_SOUND, voiceFor } from './sound';
+import { FOE_SOUND, MOMENT, OD_SOUND, REVEAL_SOUND, voiceFor } from './sound';
 import { heroMove } from './stage';
-import { CLIPS_USED, ENEMY_ART, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, heroSheetKey, heroUrl, parseClips, type ClipSet } from './views';
+import { ARENA_LOOK, foeLayout } from './layout';
+import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, foeSheet, heroSheetKey, heroUrl, parseClips, type ClipSet } from './views';
 
 const ENEMY_FX = ['aimline', 'bolt-hit', 'bolt', 'chevron', 'circle-slam', 'circle-warn', 'death-burst', 'hit-spark'];
 /** Heroes front to back. A lone hero stands centre stage; a party stays above the HUD cards. */
-const SLOTS = { h1: [{ x: 300, y: 512 }], h2: [{ x: 348, y: 486 }, { x: 196, y: 448 }], h3: [{ x: 392, y: 484 }, { x: 262, y: 436 }, { x: 130, y: 482 }], foe1: [{ x: 900, y: 540 }], foe2: [{ x: 840, y: 518 }, { x: 990, y: 556 }], foe3: [{ x: 775, y: 492 }, { x: 935, y: 556 }, { x: 1090, y: 498 }], foe4: [{ x: 742, y: 486 }, { x: 872, y: 556 }, { x: 1012, y: 488 }, { x: 1142, y: 556 }] };
+const SLOTS = { h1: [{ x: 330, y: 512 }], h2: [{ x: 372, y: 486 }, { x: 220, y: 448 }], h3: [{ x: 412, y: 484 }, { x: 286, y: 436 }, { x: 160, y: 482 }] };
 const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
 const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Box = { x0: number; x1: number; y0: number; y1: number };
 const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 'battle_start', 'intent']);
 /** hits that follow an action (shown after its own strikes) */
-const extra = (h: HitEv) => !!(h.counter || h.dot || h.det || h.consume || h.echo || h.pulse || h.execute);
+const extra = (h: HitEv) => !!(h.counter || h.dot || h.det || h.consume || h.echo || h.pulse || h.execute || h.assist || h.reflected);
 
 export class BattleScene extends Phaser.Scene {
-  readonly heroes = new Map<string, HeroView>(); readonly foes = new Map<string, EnemyView>(); private clips = new Map<string, ClipSet[]>();
+  readonly heroes = new Map<string, HeroView>(); readonly foes = new Map<string, EnemyView>(); readonly familiars = new Map<string, FamiliarView>(); private readonly mantles = new Map<string, Mantle>(); private clips = new Map<string, ClipSet[]>();
   private busy = false; private dead = false; private sp = 1; private uiG!: Phaser.GameObjects.Graphics; private fb!: Feedback;
   /** transient effect sprites, oldest first: a hard ceiling so no sequence can pile up draw calls */
   private readonly fx = new Set<Phaser.GameObjects.Sprite>(); private readonly seen = new Set<string>(); private readonly ducks: number[] = []; private stop = 0; private rate = 1; private wasPaused = false;
@@ -40,20 +45,29 @@ export class BattleScene extends Phaser.Scene {
   /* ------------------------------------------------------------------ loading */
   private party() { return this.ctl.state.actors.filter(a => a.side === 'hero'); }
   private foeActors() { return this.ctl.state.actors.filter(a => a.side === 'enemy'); }
+  /** every foe this battle can field: those present, and anything they may summon or raise */
+  private foeRoster(): string[] {
+    const out = new Set<string>(), add = (id: string) => { if (out.has(id)) return; out.add(id); const d = ENEMIES[id]; for (const q of [...(d.parts ?? []), ...(d.phases ?? []).flatMap(x => x.parts ?? [])]) add(q.enemy); for (const a of d.abilities) { const s = ABILITIES[a].summon; if (s) add(s.enemy); } };
+    for (const a of this.foeActors()) add(a.defId); return [...out];
+  }
+  defOf(id: string): string { return this.ctl.state.actors.find(a => a.id === id)!.defId; }
   private kitIds() { return this.party().flatMap(a => HEROES[a.defId].forms.flatMap(f => f.abilities)); }
   private fxKeys() { return fxKeysFor(this.party().map(a => a.defId), this.kitIds()); }
   preload() {
     const L = this.load, B = ASSET_BASE; L.setPath('');
-    L.image('tx-bg', `${B}art/tactics/gloam_bg.webp`); L.image('tx-light', `${B}art/tactics/light_overlay.webp`);
+    L.image('tx-bg', `${B}art/tactics/${ENCOUNTERS[this.ctl.encounter].arena}_bg.webp`); L.image('tx-light', `${B}art/tactics/light_overlay.webp`);
+    L.json('tx-fam-manifest', `${B}art/fam/manifest.json`);
+    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { for (const kind of ['shot', 'burst', 'sigil'] as const) L.image(famFxKey(FAMILIARS[a.defId].art, f, kind), famFxUrl(FAMILIARS[a.defId].art, f, kind)); });
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
-    const foeAbilities = this.foeActors().flatMap(a => ENEMIES[a.defId].abilities);
+    const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
     for (const n of new Set([...this.kitIds(), ...foeAbilities].map(id => ABILITIES[id].icon))) L.image(`ic-${n}`, `${B}ui/icons/${n}.png`);
     for (const a of this.party()) HERO_ART[a.defId].forEach((f, i) => L.json(`tx-m-${a.defId}${i}`, `${B}art/${f}/east/manifest.json`));
-    for (const id of new Set(this.foeActors().map(a => ENEMIES[a.defId].art))) L.json(`tx-json-${id}`, `${B}${ENEMY_ART[id].json}`);
+    for (const art of new Set(this.foeRoster().map(id => ENEMIES[id].art))) L.spritesheet(enemyKey(art), `${B}${foeSheet(art)}`, { frameWidth: FOE_ART[art].fw, frameHeight: FOE_ART[art].fh, endFrame: FOE_ART[art].count - 1 });
     const cues: string[] = [...Object.values(MOMENT)];
     for (const a of this.party()) { for (const f of HEROES[a.defId].forms) for (const id of f.abilities) cues.push(...Object.values(voiceFor(id, a.defId, f.id))); for (const r of REVEAL_SOUND[a.defId] ?? []) if (r) cues.push(...Object.values(r)); }
     for (const id of foeAbilities) { const v = FOE_SOUND[id]; if (v) cues.push(v.wind, v.strike, ...(v.impact ? [v.impact] : [])); }
+    for (const a of this.party()) cues.push(...Object.values(OD_SOUND[a.defId]));
     txPreload(cues);
     L.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (f: Phaser.Loader.File) => console.error(`[tactics] failed to load ${f.key} (${f.url})`));
   }
@@ -62,7 +76,8 @@ export class BattleScene extends Phaser.Scene {
       const sets = HERO_ART[a.defId].map((_, i) => parseClips(this.cache.json.get(`tx-m-${a.defId}${i}`))); this.clips.set(a.defId, sets);
       sets.forEach((set, form) => { for (const clip of CLIPS_USED) { const c = set[clip]; if (c) this.load.spritesheet(heroSheetKey(a.defId, form, clip), heroUrl(a.defId, form, clipSheet(c)), { frameWidth: c.fw, frameHeight: c.fh, endFrame: c.frames - 1 }); } });
     }
-    for (const id of new Set(this.foeActors().map(a => ENEMIES[a.defId].art))) { const j = this.cache.json.get(`tx-json-${id}`) as { frame_width: number; frame_height: number; frames: number }; this.load.spritesheet(enemyKey(id), `${ASSET_BASE}${ENEMY_ART[id].sheet}`, { frameWidth: j.frame_width, frameHeight: j.frame_height, endFrame: j.frames - 1 }); }
+    const fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
+    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { const art = FAMILIARS[a.defId].art; this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh }); });
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build()); this.load.start();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.dead = true; txStop(); txDuck(1); });
     this.events.once(Phaser.Scenes.Events.DESTROY, () => { this.dead = true; });
@@ -71,18 +86,29 @@ export class BattleScene extends Phaser.Scene {
     if (this.dead) return;
     this.cam = this.cameras.main; this.cam.setBackgroundColor('#070d12'); registerContourFilter(this.game);
     for (const k of this.fxKeys()) if (isSequence(k) && !this.anims.exists(`${k}-seq`)) this.anims.create({ key: `${k}-seq`, frames: fxFiles(k).filter(([key]) => this.textures.exists(key)).map(([key]) => ({ key })), frameRate: 12, repeat: -1 });
-    this.add.image(SW / 2, SH / 2 + 4, 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(0xd8e4e4);
+    const arena = ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena];
+    this.add.image(SW / 2, SH / 2 + 4, 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
     const heroes = this.party(), foes = this.foeActors();
-    const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3;
-    heroes.forEach((a, i) => { const p = hs[i]; this.heroes.set(a.id, new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form)); });
-    const fs = foes.length === 1 ? SLOTS.foe1 : foes.length === 2 ? SLOTS.foe2 : foes.length === 3 ? SLOTS.foe3 : SLOTS.foe4;
-    foes.forEach((a, i) => { const art = ENEMIES[a.defId].art, cfg = ENEMY_ART[art], j = this.cache.json.get(`tx-json-${art}`) as { fps: number }, p = fs[i]; this.foes.set(a.id, new EnemyView(this, a.id, art, cfg, p.x, p.y, a.hp, j.fps, () => this.sp)); this.makeOverhead(a.id, a.name); });
-    this.light = this.add.image(0, 0, 'tx-light').setOrigin(0, 0).setDisplaySize(SW * 0.64 * 1.04, SH * 0.74 * 1.04).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5).setDepth(30).setScrollFactor(1.08);
+    const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3, fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
+    heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = FAMILIARS[a.defId].art; this.familiars.set(a.id, new FamiliarView(this, h, art, fam[art])); });
+    // a foe that has yet to arrive (its spawn is still to be shown) is created when it does
+    const coming = new Set(this.ctl.unseen().flatMap(e => (e.t === 'spawn' ? [e.actor] : [])));
+    for (const a of foes) if (!coming.has(a.id)) this.addFoe(a.id);
+    this.light = this.add.image(0, 0, 'tx-light').setOrigin(0, 0).setDisplaySize(SW * 0.64 * 1.04, SH * 0.74 * 1.04).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5).setDepth(30).setScrollFactor(1.08).setTint(arena.light);
     this.uiG = this.add.graphics().setDepth(40); this.fb = new Feedback(this, this.ctl);
     this.marker = this.img('tf/fx_cue_target', 0, 0, { w: 160, depth: 3, keep: true }).setVisible(false);
-    this.ambientMotes(); this.ready = true; this.syncAll(); txMusic(ENCOUNTERS[this.ctl.encounter].boss ? 'warden' : 'gloam'); this.ctl.ready();
+    this.ambientMotes(); this.ready = true; for (const a of heroes) if (a.odLeft > 0) this.raiseMantle(this.hero(a.id), true); this.syncAll(); txMusic(ENCOUNTERS[this.ctl.encounter].boss ? 'warden' : 'gloam'); this.ctl.ready();
   }
-  private ambientMotes() { if (this.ctl.settings.reduced) return; for (let i = 0; i < 22; i++) { const m = this.add.image(Phaser.Math.Between(0, SW), Phaser.Math.Between(120, SH - 40), 'ab/flash').setBlendMode(Phaser.BlendModes.ADD).setScale(0.05 + Math.random() * 0.06).setAlpha(0).setDepth(31); this.tweens.add({ targets: m, y: m.y - 80 - Math.random() * 90, x: m.x + 30 - Math.random() * 60, alpha: { from: 0, to: 0.55 }, duration: 3600 + Math.random() * 3200, delay: Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } }
+  private ambientMotes() { if (this.ctl.settings.reduced) return; for (let i = 0; i < 22; i++) { const m = this.add.image(Phaser.Math.Between(0, SW), Phaser.Math.Between(120, SH - 40), 'ab/flash').setTint(ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena].mote).setBlendMode(Phaser.BlendModes.ADD).setScale(0.05 + Math.random() * 0.06).setAlpha(0).setDepth(31); this.tweens.add({ targets: m, y: m.y - 80 - Math.random() * 90, x: m.x + 30 - Math.random() * 60, alpha: { from: 0, to: 0.55 }, duration: 3600 + Math.random() * 3200, delay: Math.random() * 4000, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); } }
+
+  /** puts a foe on its mark; a late arrival fades and rises into place */
+  addFoe(id: string, arrive = false) {
+    if (this.foes.has(id)) return; const a = this.ctl.state.actors.find(q => q.id === id)!, def = ENEMIES[a.defId], at = foeLayout(this.ctl.state, id);
+    const v = new EnemyView(this, id, def.art, def.boss, at.x, at.y, a.hp, () => this.sp, at.scale); if (a.defId === 'regent_decoy') { v.ghostly = 0.62; v.spr.setTint(0x9fd8ff); }
+    this.foes.set(id, v); if (!this.overhead.has(id)) this.makeOverhead(id, a.name);
+    if (arrive) { v.spr.y -= 60; v.shadow.setAlpha(0); v.spr.setAlpha(0); void this.tw(v.spr, { y: at.y, alpha: v.ghostly }, 420, 'Back.easeOut'); void this.tw(v.shadow, { alpha: 1 }, 420); void this.pulse('tf/fx_column', at.x, at.y + 14, { w0: 90, w1: 180, ms: 560, a: 0.9, tint: 0xd0b0ff, oy: 0.96, depth: 36 }); void this.pulse('tf/fx_shock', at.x, at.y + 4, { w0: 60, w1: 300, ms: 520, a: 0.9, depth: 6, flat: 0.3 }); }
+  }
+  raiseMantle(h: HeroView, settled: boolean) { if (this.mantles.has(h.id)) return; const m = new Mantle(this, h, h.form); if (settled) m.settle(); this.mantles.set(h.id, m); const f = this.familiars.get(h.id); if (f) f.mode = 'merged'; }
 
   /* ------------------------------------------------------------------ small tools (shared with moves.ts) */
   T(ms: number) { return ms * this.sp; }
@@ -174,16 +200,17 @@ export class BattleScene extends Phaser.Scene {
   private drawOverhead(dt: number) {
     const g = this.uiG; g.clear(); const disp = this.ctl.display.actors, hover = this.ctl.hoverTargets, tt = this.time.now / 1000;
     // space already taken by every living foe's name and bars: intent plates stack above whatever they would cover
-    const taken: Box[] = [...this.foes.values()].filter(v => !v.ko).map(v => { const y = v.y - v.cfg.hpTop - 6, w = Math.max(v.cfg.w + 28, this.overhead.get(v.id)!.name.width); return { x0: v.x - w / 2, x1: v.x + w / 2, y0: y - 24, y1: y + 16 }; });
+    const taken: Box[] = [...this.foes.values()].filter(v => !v.ko).map(v => { const y = Math.max(112, v.y - v.cfg.hpTop - 6), w = Math.max(Math.min(190, v.cfg.w * 0.85 + 30) + 8, this.overhead.get(v.id)!.name.width); return { x0: v.x - w / 2, x1: v.x + w / 2, y0: y - 24, y1: y + 16 }; });
     for (const [id, v] of this.foes) {
-      const a = disp[id], o = this.overhead.get(id)!, show = !v.ko && !!a; for (const x of [o.name, o.plate, o.icon, o.stat]) x.setVisible(show && (x !== o.icon || !!a?.intent));
+      const a = disp[id], o = this.overhead.get(id)!, show = !v.ko && !!a && !a.ko; for (const x of [o.name, o.plate, o.icon, o.stat]) x.setVisible(show && (x !== o.icon || !!a?.intent));
       if (!show) continue;
-      const w = v.cfg.w * 1.0 + 20, x = v.x, y = v.y - v.cfg.hpTop - 6; v.shownHp += (a.hp - v.shownHp) * Math.min(1, dt * 0.014); v.shownBrk += ((a.brk ? a.brk.cur / a.brk.max : 0) - v.shownBrk) * Math.min(1, dt * 0.014);
+      const w = Math.min(190, v.cfg.w * 0.85 + 30), x = v.x, y = Math.max(112, v.y - v.cfg.hpTop - 6); v.shownHp += (a.hp - v.shownHp) * Math.min(1, dt * 0.014); v.shownBrk += ((a.brk ? a.brk.cur / a.brk.max : 0) - v.shownBrk) * Math.min(1, dt * 0.014);
       g.fillStyle(0x05080c, 0.78).fillRoundedRect(x - w / 2 - 3, y - 3, w + 6, 17, 4); g.fillStyle(0x3a1018, 1).fillRect(x - w / 2, y, w, 8); g.fillStyle(a.hp / a.maxHp < 0.34 ? 0xff7a4a : 0xe0463e, 1).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 8); g.fillStyle(0xffffff, 0.18).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 3);
       if (a.brk) { const exp = a.brk.exposed; g.fillStyle(0x0c1820, 1).fillRect(x - w / 2, y + 10, w, 4); g.fillStyle(exp ? 0xffffff : 0x56d8ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(x - w / 2, y + 10, w * (exp ? 1 : Math.max(0, v.shownBrk)), 4); }
-      o.name.setPosition(x, y - 14); o.stat.setPosition(x, y + 16).setText([a.brk?.exposed ? 'EXPOSED' : '', ...a.statuses.map(s => { const d = STATUSES[s.id]; return d.kind === 'mark' ? `${d.name.toUpperCase()} ×${s.stacks}` : `${d.name.toUpperCase()} ${s.turns}`; })].filter(Boolean).join('  '));
+      o.name.setPosition(x, y - 14); const actor = this.ctl.state.actors.find(q => q.id === id)!, through = guardFactor(this.ctl.state, actor);
+      o.stat.setPosition(x, y + 16).setText([a.brk?.exposed ? 'EXPOSED' : '', through <= 0 ? 'SHIELDED' : through < 1 ? (this.ctl.state.actors.some(q => q.partOf === id && !q.ko) ? 'SHIELDED' : 'ARMOURED') : '', ...a.statuses.map(s => { const d = STATUSES[s.id]; return d.kind === 'mark' ? `${d.name.toUpperCase()} ×${s.stacks}` : `${d.name.toUpperCase()} ${s.turns}`; })].filter(Boolean).join('  '));
       const it = a.intent, ab = it ? ABILITIES[it.ability] : null;
-      if (ab && it) { const tgt = it.targets.length > 1 ? 'ALL' : it.targets[0] ? this.ctl.state.actors.find(q => q.id === it.targets[0])?.name.toUpperCase() ?? '' : ''; o.plate.setText(`${ab.name}${tgt ? `  → ${tgt}` : ''}`); const tw0 = o.plate.width + 44; let py = y - 43; const clash = () => taken.some(b => x - tw0 / 2 < b.x1 + 2 && x + tw0 / 2 > b.x0 - 2 && py - 18 < b.y1 && py + 18 > b.y0); for (let n = 0; n < 12 && clash(); n++) py -= 14; taken.push({ x0: x - tw0 / 2, x1: x + tw0 / 2, y0: py - 18, y1: py + 18 }); g.fillStyle(0x090d13, 0.88).fillRoundedRect(x - tw0 / 2, py - 17, tw0, 34, 7); g.lineStyle(1.5, ab.tags.includes('heavy') ? RED : GOLD, 0.9).strokeRoundedRect(x - tw0 / 2, py - 17, tw0, 34, 7); o.icon.setTexture(`ic-${ab.icon}`).setPosition(x - tw0 / 2 + 20, py).setDisplaySize(26, 26).setVisible(true); o.plate.setPosition(x - tw0 / 2 + 38, py); }
+      if (ab && it) { const own = it.targets.length === 1 && it.targets[0] === id, tgt = own ? '' : it.targets.length > 1 ? 'ALL' : it.targets[0] ? this.ctl.state.actors.find(q => q.id === it.targets[0])?.name.toUpperCase() ?? '' : ''; o.plate.setText(`${ab.name}${tgt ? `  → ${tgt}` : ''}`); const tw0 = o.plate.width + 44, px = Math.min(SW - tw0 / 2 - 6, x); let py = y - 43; const clash = () => taken.some(b => px - tw0 / 2 < b.x1 + 2 && px + tw0 / 2 > b.x0 - 2 && py - 18 < b.y1 && py + 18 > b.y0); for (let n = 0; n < 12 && clash(); n++) py -= 14; taken.push({ x0: px - tw0 / 2, x1: px + tw0 / 2, y0: py - 18, y1: py + 18 }); g.fillStyle(0x090d13, 0.88).fillRoundedRect(px - tw0 / 2, py - 17, tw0, 34, 7); g.lineStyle(1.5, ab.tags.includes('heavy') ? RED : GOLD, 0.9).strokeRoundedRect(px - tw0 / 2, py - 17, tw0, 34, 7); o.icon.setTexture(`ic-${ab.icon}`).setPosition(px - tw0 / 2 + 20, py).setDisplaySize(26, 26).setVisible(true); o.plate.setPosition(px - tw0 / 2 + 38, py); }
       else { o.plate.setText(''); o.icon.setVisible(false); }
     }
     this.drawReticles(hover, tt);
@@ -240,6 +267,8 @@ export class BattleScene extends Phaser.Scene {
     this.light.setAlpha(0.42 + 0.1 * Math.sin(this.clock / 1400)); this.light.x = Math.sin(this.clock / 5200) * 10;
     for (const h of this.heroes.values()) { h.shadow.setPosition(h.spr.x, (h.airY ?? h.spr.y) + 4); h.spr.setDepth(h.spotlight ? 26 : 10 + (h.airY ?? h.spr.y) / 1000); h.surging = !!this.ctl.display.actors[h.id]?.statuses.some(x => x.id === 'surge'); h.updateEdge(still ? 0 : dt, this.ctl.settings.reduced); h.shield?.setPosition(h.spr.x + 46, h.spr.y - 80); }
     for (const f of this.foes.values()) { f.update(dt, still || this.ctl.settings.reduced); f.spr.setDepth((this.spot.has(f.id) ? 25 : 10) + f.spr.y / 1000); }
+    for (const f of this.familiars.values()) f.update(dt, still);
+    for (const [id, m] of this.mantles) { m.update(dt, still); if (m.gone) { m.destroy(); this.mantles.delete(id); } }
     this.drawOverhead(dt); this.fb.update(); this.drawProps();
     if (!this.busy && this.ctl.mode === 'presenting') {
       const evs = this.ctl.pull();
@@ -259,6 +288,8 @@ export class BattleScene extends Phaser.Scene {
     for (const a of this.ctl.state.actors) {
       this.ctl.display.actors[a.id] = this.ctl.viewOf(a.id);
       const h = this.heroes.get(a.id); if (h) { if (h.form !== a.form) h.setForm(a.form); h.setShield(a.guard); h.airY = null; if (a.ko && !h.ko) { h.ko = true; void h.play('Death'); } else if (!a.ko && h.ko) { h.ko = false; h.idle(); } }
+      if (a.side === 'enemy' && !this.foes.has(a.id) && !a.ko) this.addFoe(a.id);
+      if (h) { const fv = this.familiars.get(a.id)!; if (a.odLeft > 0 && !a.ko) this.raiseMantle(h, true); else { this.mantles.get(a.id)?.leave(); if (fv.mode !== 'follow') fv.mode = 'follow'; } }
       const f = this.foes.get(a.id); if (f) { f.ko = a.ko; f.exposed = !!a.brk?.exposed; f.spr.setVisible(!a.ko).setAlpha(a.ko ? 0 : 1).setAngle(0); f.shadow.setVisible(!a.ko); if (!a.ko) { if (f.spr.x !== f.bx || f.spr.y !== f.by) f.place(f.bx, f.by); f.rest(); } }
       this.syncProps(a.id);
     }
@@ -294,16 +325,17 @@ export class BattleScene extends Phaser.Scene {
       await heroMove(this, ctx); ctx.landAll(); await this.finishAux(ctx);
       h.airY = null; if (!h.ko) { if (Math.abs(h.spr.x - h.bx) > 4 || Math.abs(h.spr.y - h.by) > 4) await retreat(this, h); else h.idle(); } h.spr.setFlipX(false); await this.unfocus(); this.actingId = null; this.fb.settle(); this.ctl.setSkippable(false); return;
     }
-    this.actingId = e.actor; await enemyWindup(this, ctx);
+    this.actingId = e.actor; await foeWindup(this, ctx);
     if (prompts) { this.carry = { ab, actor: e.actor, targets: e.targets }; return; }
-    await enemyStrike(this, ctx); ctx.landAll(); await this.finishAux(ctx); await this.endFoe(e.actor);
+    if (ab.friendly || ab.target === 'self' || ab.summon) await foeSupport(this, ctx); else await foeStrike(this, ctx);
+    ctx.landAll(); await this.finishAux(ctx); await this.endFoe(e.actor);
   }
   private async endFoe(id: string) { await enemyReset(this, id); this.fb.settle(); this.actingId = null; }
   /** the second half of a telegraphed foe action, after the player's answer */
   private async doStrike(e: Extract<BattleEvent, { t: 'reaction' }>, group: BattleEvent[]) {
     const c = this.carry; this.carry = null; if (!c) { for (const x of group) await this.applyAux(x); return; }
     this.fb.verdict(e);
-    const ctx = this.makeCtx(c.actor, c.ab, c.targets, group); await enemyStrike(this, ctx); ctx.landAll(); await this.finishAux(ctx); await this.endFoe(c.actor);
+    const ctx = this.makeCtx(c.actor, c.ab, c.targets, group); await foeStrike(this, ctx); ctx.landAll(); await this.finishAux(ctx); await this.endFoe(c.actor);
   }
   private async finishAux(ctx: Ctx) { for (const x of ctx.aux) await this.applyAux(x); }
 
@@ -312,11 +344,13 @@ export class BattleScene extends Phaser.Scene {
   /** a single hit (or whiff) landing on its target */
   private land(h: HitEv | DodgeEv) {
     const tp = this.viewPos(h.target);
+    if (h.t === 'dodged') { const fv = this.foes.get(h.target); if (fv && h.idx === 0) { this.say(MOMENT.phased); this.float(fv.x, fv.center.y - 30, 'PHASED', { color: '#d8c8ff', size: 24 }); for (let i = 0; i < 3; i++) this.time.delayedCall(this.T(i * 60), () => { const g = this.add.sprite(fv.x, fv.y, fv.spr.texture.key, fv.spr.frame.name).setOrigin(fv.spr.originX, fv.spr.originY).setScale(fv.spr.scaleX, fv.spr.scaleY).setFlipX(true).setTint(0xb090ff).setAlpha(0.5).setDepth(34); this.tweens.add({ targets: g, x: g.x + 90, alpha: 0, duration: this.T(380), onComplete: () => g.destroy() }); }); return; } if (fv) return; }
     if (h.t === 'dodged') { const hv = this.heroes.get(h.target); if (hv && h.idx === 0) { void this.dodgeHop(hv); this.float(tp.x, tp.y - 40, h.evade ? 'EVADED' : 'DODGED', { color: h.evade ? '#e8eeff' : '#9fe8ff', size: 22 }); } this.fb.dodged(h); return; }
     const d = this.ctl.display.actors[h.target]; if (d) { d.hp = h.hp; d.maxHp = h.maxHp; this.ctl.touch(); }
     const foe = this.foes.get(h.target), hero = this.heroes.get(h.target);
     const color = h.dot ? '#ffa24a' : hero ? '#ff8f80' : h.crit ? '#ffd24a' : h.consume || h.det ? '#ffd0f4' : h.echo || h.pulse ? '#cfd8ff' : '#ffffff', size = h.crit ? 42 : h.dmg >= 60 ? 34 : 26;
-    this.float(tp.x + Phaser.Math.Between(-14, 14), tp.y - 30, `${h.dmg}${h.crit ? '!' : ''}`, { color, size });
+    this.float(tp.x + Phaser.Math.Between(-14, 14), tp.y - 30, h.immune ? 'SHIELDED' : `${h.dmg}${h.crit ? '!' : ''}`, { color: h.immune ? '#a8e8ff' : color, size: h.immune ? 22 : size });
+    if (hero) this.familiars.get(h.target)?.flinch();
     if (h.weak > 0) this.float(tp.x, tp.y - 62, 'WEAK', { color: '#8fe8ff', size: 15, ms: 800 }); else if (h.weak < 0) this.float(tp.x, tp.y - 62, 'RESIST', { color: '#9aa7b0', size: 15, ms: 800 });
     if (h.exposed) this.float(tp.x, tp.y - 78, 'EXPOSED ×1.25', { color: '#ffffff', size: 14, ms: 800 });
     this.fb.hit(h);
@@ -344,9 +378,23 @@ export class BattleScene extends Phaser.Scene {
         if (e.outcome === 'won') { const up = [...this.heroes.values()].filter(h => !h.ko); this.banner('VICTORY', '#ffd98a'); for (const h of up) void this.pulse('kk/halo', h.x, h.y, { w0: 90, w1: 300, ms: 700, a: 0.8 }); await Promise.all(up.map(h => h.play(h.has('Victory') ? 'Victory' : h.has('Uppercut') ? 'Uppercut' : 'Idle', h.has('Victory') ? { fps: 12 } : { stopAt: 11, fps: 20 }))); } else this.banner('DEFEAT', '#ff8a7a');
         await this.wait(350); break;
       }
-      case 'hit': if (e.counter) await this.counter(e); else if (e.echo) await this.echo(e); else if (extra(e)) await this.extraHit(e); break;
+      case 'spawn': { this.say(MOMENT.spawn); this.addFoe(e.actor, true); this.ctl.display.actors[e.actor] = { ...this.ctl.viewOf(e.actor), ko: false }; this.ctl.touch(); await this.wait(260); break; }
+      case 'mend': { const d = disp[e.actor]; if (d) { d.hp = e.hp; this.ctl.touch(); } const p = this.viewPos(e.actor); this.say(MOMENT.mend); this.float(p.x, p.y - 60, `+${e.amount}`, { color: '#8cf2a0', size: 26 }); this.motes(p, 0x8cf2a0, 12, 'out', 600); await this.wait(120); break; }
+      case 'shield': { const v = this.foes.get(e.actor); if (!v) break; this.say(e.on ? MOMENT.shielded : MOMENT.break); void this.pulse(e.on ? 'tf/fx_barrier' : 'tf/fx_parry', e.on ? v.x - v.cfg.w * 0.5 : v.x, v.center.y, { w0: 80, w1: e.on ? 180 : 360, ms: 520, tint: 0xa8e8ff }); this.float(v.x, v.center.y - 40, e.on ? 'SHIELDED' : 'SHIELD DOWN', { color: '#a8e8ff', size: 24 }); await this.wait(240); break; }
+      case 'overdrive': {
+        const d = disp[e.actor], h = this.heroes.get(e.actor); if (d) { d.odLeft = e.on ? 2 : 0; this.ctl.touch(); } if (!h) break;
+        if (e.on) { this.raiseMantle(h, false); break; }
+        const m = this.mantles.get(e.actor); if (m) { this.say(OD_SOUND[h.hero].end); m.leave(); void this.pulse('tf/fx_shock', h.chest.x, h.chest.y, { w0: 300, w1: 60, ms: 420, a: 0.8 }); if (e.reason === 'spent') this.float(h.x, h.y - 170, 'OVERDRIVE ENDS', { color: '#ffd98a', size: 20 }); await this.familiars.get(e.actor)?.reform(); }
+        break;
+      }
+      case 'hit': if (e.assist) await this.assist(e); else if (e.reflected) { const from = this.foes.get(e.source), to = this.viewPos(e.target); if (from) this.streak(from.center, to, { w: 50, tint: 0xa8e8ff, ms: 260 }); this.float(to.x, to.y - 90, 'REFLECTED', { color: '#a8e8ff', size: 20 }); this.land(e); await this.wait(200); } else if (e.counter && this.foes.has(e.source)) { const f = this.foe(e.source); f.strike(); this.float(f.x, f.center.y - 40, 'RIPOSTE', { color: '#d8a8ff', size: 22 }); this.streak(f.center, this.viewPos(e.target), { w: 60, tint: 0xd090ff, ms: 240 }); this.land(e); await this.wait(240); f.rest(); } else if (e.counter) await this.counter(e); else if (e.echo) await this.echo(e); else if (extra(e)) await this.extraHit(e); break;
       default: break;
     }
+  }
+  /** the familiar darts out, strikes once or in a flurry, and goes home */
+  private async assist(e: HitEv) {
+    const f = this.familiars.get(e.source), p = this.viewPos(e.target); if (!f || f.mode === 'merged') { this.land(e); return; }
+    if (e.idx === 0) await f.dart(p); f.impact(p, e.idx); this.land(e); await this.wait(90); if (e.idx >= e.of - 1 || e.killed) void f.back();
   }
   /** delayed blows, spent marks, domain cuts, executions and damage over time */
   private async extraHit(e: HitEv) {
@@ -374,7 +422,7 @@ export class BattleScene extends Phaser.Scene {
   private async applyKo(id: string) {
     const h = this.heroes.get(id), f = this.foes.get(id), d = this.ctl.display.actors[id]; d.ko = true; d.statuses = []; this.ctl.touch(); this.syncProps(id);
     if (h) { h.ko = true; this.say(MOMENT.heroDown); this.float(h.x, h.y - 150, 'DOWN', { color: '#ff8f80', size: 26 }); await h.play('Death'); return; }
-    if (!f) return; f.ko = true; const c = f.center, boss = f.cfg.w > 150;
+    if (!f) return; f.ko = true; const c = f.center, boss = f.boss;
     this.say(boss ? MOMENT.bossDown : MOMENT.foeDown); this.flash(f.spr, 0xffffff, 120); this.hitstop(boss ? 220 : 60); f.deathFrame(0);
     for (let i = 0; i < f.cfg.frames.death.length; i++) { f.deathFrame(i); if (boss) { void this.pulse('ef-death-burst', c.x + (i - 1) * 60, c.y + 20, { w0: 80, w1: 260, ms: 420 }); this.shake(220, 0.008); } await this.wait(boss ? 280 : 90); }
     void this.pulse('ef-death-burst', c.x, c.y + (boss ? 60 : 20), { w0: 80, w1: f.cfg.w * 2.2, ms: 480 }); void this.pulse('tf/fx_dust', f.x, f.y + 12, { w0: f.cfg.w, w1: f.cfg.w * 2.6, ms: 520, a: 0.7, oy: 0.92, depth: 36 });
