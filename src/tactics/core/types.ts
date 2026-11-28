@@ -2,15 +2,16 @@
 export type Side = 'hero' | 'enemy';
 export type Element = 'physical' | 'solar' | 'astral' | 'void';
 /** single / all / adjacent / chain are relative to the opposing side; ally / self are the actor's own side. chain: one hit at a time, round-robin from the chosen target. */
-export type TargetMode = 'self' | 'ally' | 'single' | 'all' | 'adjacent' | 'chain';
-export type AbilityKind = 'attack' | 'technique' | 'signature' | 'guard' | 'charge' | 'transform' | 'revert' | 'overdrive' | 'enemy';
+/** fallen: a knocked-out ally (revival) */
+export type TargetMode = 'self' | 'ally' | 'single' | 'all' | 'adjacent' | 'chain' | 'fallen';
+export type AbilityKind = 'attack' | 'technique' | 'signature' | 'guard' | 'charge' | 'transform' | 'revert' | 'overdrive' | 'ultimate' | 'link' | 'item' | 'enemy';
 export type ReactionKind = 'dodge' | 'parry';
 export type Grade = 'perfect' | 'good' | 'miss';
 export type TimingGrade = 'perfect' | 'ok';
 export interface Stats { atk: number; pow: number; def: number; spd: number; crit: number }
 
 /** One strike of an action. `on: 'adjacent'` hits only the neighbours of the primary target (adjacent mode); everything else hits each affected target. */
-export interface HitDef { coef: number; on?: 'primary' | 'adjacent' }
+export interface HitDef { coef: number; on?: 'primary' | 'adjacent'; /** link techniques: the hero whose strength this strike uses, with its own stat and element */ by?: string; stat?: 'atk' | 'pow'; element?: Element }
 export interface StatusApply { id: string; to: 'primary' | 'all' | 'self'; stacks?: number }
 /** After its own hits, an ability may spend a target's marks: one extra hit of `coef` per stack (only from `at` stacks up), with a share splashed to the neighbours. Consuming never re-marks. */
 export interface Consume { id: string; coef: number; at?: number; splash?: number }
@@ -28,6 +29,10 @@ export interface AbilityDef {
   bossMul?: number;
   /** chain mode: the most hits one target may take from this action */
   cap?: number;
+  /** items and some ultimates: shares of max HP healed or restored on revival, Energy returned; `party` heals every standing hero of the user's side */
+  restore?: { hp?: number; energy?: number; revive?: number; party?: number };
+  /** item only: the supply it spends */ supply?: string;
+  /** link only: the heroes who must all stand ready, and how far each partner's next turn is pushed */ heroes?: string[]; partnerDelay?: number;
   /** enemy only: aimed at its own side (buffs, mending) */ friendly?: boolean;
   /** enemy only: locks in the named ability as its next turn (a wind-up the player can answer or break) */ queues?: string;
   /** enemy only: calls reinforcements, never above `max` alive at once */ summon?: { enemy: string; count: number; max: number };
@@ -97,17 +102,23 @@ export interface Actor {
   nextAct: number; ko: boolean; statuses: StatusInst[]; cooldowns: Record<string, number>;
   form: number; formLeft: number; guard: boolean; intent: Intent | null; brk: BreakState | null; phase: number; stagger: boolean; focus: string | null;
   /** hero: Overdrive actions left (0 = not merged) and the familiar's own cooldown */ odLeft: number; famCd: number;
+  /** hero: level, the forms this battle allows (base always), equipment perks, Ultimate gauge and whether the Ultimate is learned */
+  level: number; forms: number[]; perks: string[]; ult: number; arts: boolean;
   /** foe: the core this is a part of, a reinforcement (not required for victory), its locked follow-up, moves already spent this phase, opening moves used */
   partOf: string | null; summoned: boolean; queued: string | null; spent: string[]; acted: number;
 }
 export interface Pending { actor: string; ability: string; targets: string[]; crit: boolean; actionId: number; kinds: ReactionKind[] }
 export type Outcome = 'won' | 'lost' | null;
 export interface BattleState {
-  v: 3; encounter: string; seed: number; rng: number; tick: number; actors: Actor[];
+  v: 4; encounter: string; seed: number; rng: number; tick: number; actors: Actor[];
   phase: 'command' | 'reaction' | 'won' | 'lost'; active: string | null; actionSeq: number; pending: Pending | null;
   evSeq: number; events: BattleEvent[]; outcome: Outcome; stats: { turns: number; damageDealt: number; damageTaken: number; perfects: number; /** hero turns started (the Round counter) */ rounds: number };
-  training: boolean; /** total coefficient and element of the last hero attack, for mimics */ echo: { coef: number; element: Element } | null;
+  training: boolean; /** shared Link gauge, and the last hero whose strike counted toward it */ link: number; lastStriker: string | null;
+  /** supplies carried into this battle, spent as they are used */ items: Record<string, number>;
+  /** contract scaling applied on top of the encounter's own multipliers */ scale: Scale;
+  /** total coefficient and element of the last hero attack, for mimics */ echo: { coef: number; element: Element } | null;
 }
+export interface Scale { hp: number; atk: number; def: number; spd: number }
 type Base = { seq: number; tick: number };
 /** Extra strikes that follow an action or a status: they are shown after the action's own hits. */
 export type HitExtra = { counter?: boolean; dot?: boolean; consume?: string; det?: string; echo?: boolean; pulse?: boolean; execute?: boolean; /** a familiar's assist */ assist?: boolean; /** thrown back by a mirror */ reflected?: boolean; /** refused by a boss shield */ immune?: boolean };
@@ -120,7 +131,11 @@ export type BattleEvent = Base & (
   | { t: 'reaction'; kind: ReactionKind | 'standard' | 'none'; grade: Grade | 'standard' | 'none'; mul: number; targets: string[] }
   | ({ t: 'hit'; source: string; target: string; dmg: number; hp: number; maxHp: number; crit: boolean; weak: number; idx: number; of: number; guard: boolean; exposed: boolean; killed: boolean; reaction?: string } & HitExtra)
   | { t: 'dodged'; source: string; target: string; idx: number; evade?: boolean }
-  | { t: 'resource'; actor: string; energy: number; drive: number; od: number }
+  | { t: 'resource'; actor: string; energy: number; drive: number; od: number; ult: number }
+  | { t: 'link'; value: number }
+  | { t: 'revive'; actor: string; hp: number }
+  | { t: 'partner'; actor: string; with: string }
+  | { t: 'supply'; id: string; left: number }
   | { t: 'guard'; actor: string; on: boolean }
   | { t: 'status'; actor: string; id: string; op: 'apply' | 'expire' | 'tick'; stacks: number; turns: number }
   | { t: 'break_dmg'; actor: string; amount: number; cur: number; max: number; weak: boolean }

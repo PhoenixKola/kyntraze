@@ -15,7 +15,7 @@ const FINISHERS: Record<string, [number, string, string?][]> = {
   vex: [[0, 'vex_r0'], [1, 'vex_v1', 'e1'], [2, 'vex_v2', 'e1'], [1, 'vex_r1'], [2, 'vex_r2']],
 };
 async function open(page: Page, encounter: string, party: string[], timing: string) {
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(timing);
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(timing);
   await page.getByTestId(`tx-card-${encounter}`).click(); if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click(); for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click();
   await page.getByTestId('tx-begin').click(); await wait(page, 'command');
 }
@@ -40,4 +40,23 @@ test('clip: foes attack and are answered', async ({ browser }) => {
     await page.waitForTimeout(1500);
   }
   const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/foes.webm`); await v?.delete();
+});
+/** B42: the progression screens walked through, and every Ultimate and team technique at normal speed */
+test('clip: contract, rewards and progression screens', async ({ browser }) => {
+  test.setTimeout(300000); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } }); const page = await ctx.newPage();
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.waitForTimeout(1500); await page.getByTestId('tx-contract-patrol').click(); await page.getByTestId('tx-hero-ren').click(); await page.waitForTimeout(900); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
+  for (let i = 0; i < 80; i++) { const m = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; if (c.mode === 'command') { for (const a of c.state.actors) if (a.side === 'enemy') a.hp = Math.min(a.hp, 40); const me = c.state.actors.find(a => a.id === c.state.active) as Actor & { defId: string }; c.choose({ ability: `${me.defId}_attack0`, target: c.state.actors.find(a => a.side === 'enemy' && a.hp > 0)!.id }); } return c.mode; }); if (m === 'over') break; await page.waitForTimeout(300); }
+  await page.waitForTimeout(3500); await page.getByTestId('tx-exit').click(); await page.getByTestId('tx-tab-party').click(); await page.waitForTimeout(900); await page.getByTestId('tx-equip-wraps_apprentice').hover(); await page.waitForTimeout(900); await page.getByTestId('tx-equip-wraps_apprentice').click(); await page.waitForTimeout(900); await page.getByTestId('tx-tab-camp').click(); await page.waitForTimeout(900); await page.getByTestId('tx-buy-vial').click(); await page.waitForTimeout(900); await page.getByTestId('tx-tab-contracts').click(); await page.waitForTimeout(1500);
+  const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/progression.webm`); await v?.delete();
+});
+const ARTS: [string, string[], [string, string][]][] = [
+  ['arts-a', ['kai', 'ren', 'sora'], [['kai', 'ult_kai'], ['ren', 'ult_ren'], ['sora', 'ult_sora'], ['kai', 'link_kai_ren'], ['sora', 'link_kai_sora'], ['ren', 'link_ren_sora'], ['kai', 'trio_kai_ren_sora']]],
+  ['arts-b', ['ren', 'sora', 'vex'], [['vex', 'ult_vex'], ['vex', 'link_ren_vex'], ['sora', 'link_sora_vex'], ['ren', 'trio_ren_sora_vex']]],
+  ['arts-c', ['kai', 'vex'], [['vex', 'link_kai_vex']]],
+];
+for (const [name, party, moves] of ARTS) test(`clip: ${name}`, async ({ browser }) => {
+  test.setTimeout(400000); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } }); const page = await ctx.newPage();
+  await open(page, 'patrol', party, 'auto');
+  for (const [hero, ability] of moves) { await wait(page, 'command'); await page.waitForTimeout(300); await page.evaluate(([h, a]) => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl, s = c.state as unknown as { active: string; link: number; actors: (Actor & { defId: string; ult: number; famCd: number })[] }; for (const x of s.actors) { x.hp = x.maxHp = 100000; if (x.side === 'enemy') x.nextAct = 1e9; else { x.ult = 100; x.nextAct = 0; x.famCd = 9; } } s.link = 100; s.active = s.actors.find(x => x.defId === h)!.id; c.choose({ ability: a, target: ['ult_kai', 'ult_sora', 'link_kai_sora', 'link_ren_sora', 'link_sora_vex', 'trio_kai_ren_sora'].includes(a) ? undefined : s.actors.find(x => x.side === 'enemy')!.id }); }, [hero, ability] as const); await page.waitForTimeout(300); await wait(page, 'command'); }
+  const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/${name}.webm`); await v?.delete();
 });

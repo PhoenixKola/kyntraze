@@ -6,7 +6,7 @@ const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as un
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 const prep = (page: Page) => page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; for (const a of c.state.actors) { a.hp = a.maxHp = 100000; if (a.side === 'hero') { a.energy = 100; a.cooldowns = {}; } } });
 async function open(page: Page, timing: string, reduced = false) {
-  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-timing').selectOption(timing); if (reduced) await page.getByText('Reduced effects').click();
+  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-timing').selectOption(timing); if (reduced) await page.getByText('Reduced effects').click();
   await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
 }
 /** guard until a defensive window is live, then wait for `ms` of it */

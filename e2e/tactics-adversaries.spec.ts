@@ -6,7 +6,7 @@ const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as un
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 const REALMS: Record<string, string[]> = { gloam: ['patrol', 'gloam_elite', 'gloam_mixed', 'warden', 'oathkeeper'], ashen: ['ashen_normal', 'ashen_elite', 'ashen_mixed', 'seraph', 'mirror_tyrant'], aetherfall: ['aether_normal', 'aether_elite', 'aether_mixed', 'castellan', 'hollow_choir'], paradox: ['paradox_normal', 'paradox_elite', 'paradox_mixed', 'paradox_regent', 'chronophage', 'void_sovereign'] };
 async function open(page: Page, realm: string, encounter: string, party: string[]) {
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-opt-quick').check();
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-opt-quick').check();
   await page.getByTestId(`tx-arena-${realm}`).click(); await page.getByTestId(`tx-card-${encounter}`).click(); if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click(); for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click();
   await page.getByTestId('tx-begin').click(); await wait(page, 'command');
 }
@@ -67,7 +67,7 @@ for (const [hero, forms] of [['kai', 3], ['ren', 2], ['sora', 2], ['vex', 2]] as
 
 test('a full boss battle by keyboard with no hooks, with two familiars merging', async ({ page }) => {
   test.setTimeout(900000); await page.setViewportSize({ width: 1280, height: 720 }); const errors = watch(page);
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-arena-aetherfall').click(); await page.getByTestId('tx-card-hollow_choir').click(); await page.getByTestId('tx-hero-sora').click(); await page.getByTestId('tx-hero-vex').click(); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-arena-aetherfall').click(); await page.getByTestId('tx-card-hollow_choir').click(); await page.getByTestId('tx-hero-sora').click(); await page.getByTestId('tx-hero-vex').click(); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
   const merged = new Set<string>(); let last = '', turns = 0, shots = 0;
   for (let i = 0; i < 40000; i++) {
     const s = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q & { ctl: { prompt: { elapsed: number; live: boolean; kinds: string[] } | null; result: { outcome: string } | null } } }).__TX_QA__.ctl, a = c.state.active ? c.state.actors.find(x => x.id === c.state.active)! : null; return { mode: c.mode, el: c.prompt?.elapsed ?? 0, live: !!c.prompt?.live, kinds: c.prompt?.kinds ?? [], hero: a?.defId ?? '', form: a?.form ?? 0, drive: a?.drive ?? 0, od: a?.od ?? 0, odLeft: a?.odLeft ?? 0, energy: a?.energy ?? 0, seq: (c.state as unknown as { actionSeq: number }).actionSeq, outcome: c.result?.outcome }; });
@@ -88,6 +88,6 @@ test('a full boss battle by keyboard with no hooks, with two familiars merging',
 });
 test('the realm screen at three sizes', async ({ page }) => {
   test.setTimeout(120000); const errors = watch(page);
-  for (const [w, h] of [[1920, 1080], [1280, 720], [640, 360]] as const) { await page.setViewportSize({ width: w, height: h }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); for (const r of Object.keys(REALMS)) { await page.getByTestId(`tx-arena-${r}`).click(); await page.waitForTimeout(450); await shot(page, `menu-${w}-${r}`); } }
+  for (const [w, h] of [[1920, 1080], [1280, 720], [640, 360]] as const) { await page.setViewportSize({ width: w, height: h }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); for (const r of Object.keys(REALMS)) { await page.getByTestId(`tx-arena-${r}`).click(); await page.waitForTimeout(450); await shot(page, `menu-${w}-${r}`); } }
   expect(errors).toEqual([]);
 });
