@@ -4,6 +4,7 @@ import { CONTRACT_BY_ID, DIFFICULTY, MILESTONES, REPEAT_SHARE } from '../content
 import { ITEMS, MATERIALS } from '../content/items';
 import { levelOf, type Profile } from '../progression/profile';
 import { art, icon } from './format';
+import { ModalX } from '../../app/ui/Chrome';
 
 const TIER = { normal: 'PATROL', elite: 'ELITE', mixed: 'WARBAND', boss: 'BOSS' } as const;
 export function Plate({ encounter, title, needs, state, profile, joined, onFight, onClose }: { encounter: string; title?: string; needs?: string; state: 'story' | 'trial' | 'cleared'; profile: Profile; joined: string[]; onFight: () => void; onClose: () => void }) {
@@ -12,6 +13,7 @@ export function Plate({ encounter, title, needs, state, profile, joined, onFight
   const level = Math.round(joined.map(h => levelOf(profile, h)).sort((a, b) => b - a).slice(0, 3).reduce((t, n, _i, list) => t + n / list.length, 0));
   const grants = again ? [] : MILESTONES.filter(m => m.require.kind === 'clear' && m.require.contract === encounter && !profile.milestones.includes(m.id));
   return <div className="tx-overlay tx-dim"><section className={`tx-modal tx-plate ${e.tier}`} role="dialog" aria-label={title ?? e.name} data-testid="tx-plate">
+    <ModalX onClose={onClose} testId="tx-plate-x"/>
     <span className="bg" aria-hidden="true" style={{ backgroundImage: `url(${art(`${e.arena}_bg.webp`)})` }}/>
     <small>{state === 'trial' ? 'OPTIONAL TRIAL' : again ? 'REMATCH' : TIER[e.tier]}</small><h2>{title ?? e.name}</h2><p className="text">{e.text}</p>
     <ul className="foes">{counts.map(f => <li key={f.id}><img src={art(`chip/${ENEMIES[f.id].art}.webp`)} alt=""/><span><b>{f.n > 1 ? `${f.n}× ` : ''}{ENEMIES[f.id].name}</b><small>{ENEMIES[f.id].weak.length ? `Weak: ${ENEMIES[f.id].weak.join(', ')}` : 'No weakness'}</small></span></li>)}</ul>

@@ -12,7 +12,7 @@ const ARTS: [party: string[], moves: [hero: string, ability: string][]][] = [
 ];
 for (const [party, moves] of ARTS) test(`arts in the scene: ${party.join(' + ')}`, async ({ page }) => {
   test.setTimeout(420000); await page.setViewportSize({ width: 1280, height: 720 }); const errors = watch(page);
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-card-patrol').click();
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-card-patrol').click();
   if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click(); for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click(); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
   for (const [hero, ability] of moves) {
     await wait(page, 'command'); await page.waitForTimeout(300);

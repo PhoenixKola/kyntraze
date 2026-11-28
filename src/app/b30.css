@@ -53,7 +53,7 @@
 @media (prefers-reduced-motion: reduce) { .tk-spot, .tk-rays, .tk-ring, .tk-flare, .tk-shard, .tk-ember { animation: none; } .tk-ring, .tk-flare, .tk-ember { display: none; } .tk-shard { transform: rotate(calc(var(--i) * 60deg)) translateX(calc(150 * var(--u))) scaleY(.38); } }
 /* ---- settings ---- */
 .settings-overlay .modal { background: linear-gradient(180deg, rgba(12, 22, 32, .97), rgba(7, 12, 19, .97)); }
-.settings-overlay h2 { letter-spacing: .14em; background: linear-gradient(180deg, #fff 10%, #8ff0ea 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.settings-overlay .modal h2 { letter-spacing: .14em; text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .8)); background: linear-gradient(180deg, #fff 10%, #8ff0ea 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .settings-overlay .group-title { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: max(11px, calc(13 * var(--u))); letter-spacing: .2em; color: #ffd98a; } .settings-overlay .group-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 207, 134, .6), transparent); }
 .settings-overlay .setting-options > label { padding: calc(6 * var(--u)) calc(10 * var(--u)); background: rgba(95, 200, 205, .05); border: 1px solid rgba(95, 200, 205, .14); border-left: calc(3 * var(--u)) solid rgba(95, 200, 205, .35); transition: background .14s, border-color .14s; } .settings-overlay .setting-options > label:hover, .settings-overlay .setting-options > label:focus-within { background: rgba(95, 230, 224, .1); border-left-color: #ffcf86; }
 .settings-overlay .setting-options small { color: #8fb0b9; }

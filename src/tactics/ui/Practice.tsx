@@ -13,7 +13,7 @@ export function Practice({ save, training, resumable, onTraining, onSettings, on
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (k === 'escape') onBack(); else if (e.target instanceof HTMLSelectElement) return;
+      if (k === 'escape') onBack(); else if (e.target instanceof Element && e.target.closest('.kt-select')) return;
       else if (['arrowleft', 'a'].includes(k)) setSel(s => (s + here.length - 1) % here.length); else if (['arrowright', 'd'].includes(k)) setSel(s => (s + 1) % here.length); else if (['arrowup', 'w', 'q'].includes(k)) toArena(arena - 1); else if (['arrowdown', 's', 'e'].includes(k)) toArena(arena + 1); else if (k === 'enter' || k === ' ') onPick(here[sel]); else return;
       e.preventDefault();
     };

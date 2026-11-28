@@ -6,7 +6,7 @@ const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as un
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('requestfailed', r => { const why = r.failure()?.errorText ?? ''; if (!why.includes('ERR_ABORTED')) errors.push(`request failed ${r.url()} ${why}`); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 async function open(page: Page, encounter: string, party: string[], opts: { training?: boolean; timing?: string; shot?: string } = {}) {
   await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click();
-  if (opts.training) await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(opts.timing ?? 'auto');
+  if (opts.training) await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${opts.timing ?? 'auto'}`).click();
   await page.getByTestId(`tx-card-${encounter}`).click(); await expect(page.getByTestId('tx-partyselect')).toBeVisible();
   if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click();
   for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click();

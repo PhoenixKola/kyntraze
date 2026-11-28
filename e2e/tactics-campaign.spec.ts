@@ -58,7 +58,7 @@ async function advance(page: Page, stop: (v: { area: string; goal: string | null
 test('a new story: title, prologue, walking, the first lesson fight, a quest, camp, then on to the credits and postgame', async ({ page }) => {
   test.setTimeout(900000); await page.setViewportSize({ width: 1280, height: 720 }); const errors = watch(page); await title(page); await page.evaluate(k => { localStorage.removeItem(k); localStorage.removeItem(`${k}.bak`); }, SAVE); await title(page);
   await expect(page.getByTestId('tx-continue')).toHaveCount(0); await page.waitForTimeout(900); await shot(page, '01-title');
-  await page.getByTestId('tx-newgame').click(); await page.waitForTimeout(500); await shot(page, '02-newgame'); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-new-confirm').click();
+  await page.getByTestId('tx-newgame').click(); await page.waitForTimeout(500); await shot(page, '02-newgame'); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-new-confirm').click();
   await expect(page.getByTestId('tx-story')).toBeVisible(); await page.waitForTimeout(1800); await shot(page, '03-prologue'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await read(page);
   await world(page); await page.waitForTimeout(900); await shot(page, '04-sanctuary');
   // walking by keyboard moves the party and stays on the floor

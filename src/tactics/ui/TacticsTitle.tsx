@@ -10,6 +10,7 @@ import { levelOf, type Profile } from '../progression/profile';
 import { portraitUrl } from '../presentation/views';
 import type { TacticsSettings } from '../presentation/BattleController';
 import { Options } from './Options';
+import { ModalX } from '../../app/ui/Chrome';
 
 interface Props { campaign: CampaignState | null; profile: Profile; settings: TacticsSettings; note: string; onNote: () => void; onContinue: () => void; onNew: (difficulty: Difficulty) => void; onPractice: () => void; onSettings: (s: TacticsSettings) => void; onExit: () => void; /** `?unlock=all` */ unlocked: boolean; onOpenAll: () => void }
 export function TacticsTitle({ campaign, profile, settings, note, onNote, onContinue, onNew, onPractice, onSettings, onExit, unlocked, onOpenAll }: Props) {
@@ -20,7 +21,6 @@ export function TacticsTitle({ campaign, profile, settings, note, onNote, onCont
     const h = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === 'escape') { e.preventDefault(); if (at.current.panel) setPanel(null); else onExit(); return; }
-      if (e.target instanceof HTMLSelectElement) return;
       const dir = ({ arrowup: 'UP', arrowdown: 'DOWN', arrowleft: 'LEFT', arrowright: 'RIGHT' } as const)[k as 'arrowup'];
       if (dir && root.current) { e.preventDefault(); moveFocus((root.current.querySelector<HTMLElement>('.tx-modal') ?? root.current), dir); }
     };
@@ -45,7 +45,7 @@ export function TacticsTitle({ campaign, profile, settings, note, onNote, onCont
     </nav>
     {campaign && <aside className="tx-title-party" aria-label="Your party">{party.map(h => <figure key={h}><img src={portraitUrl(h, 0)} alt={h}/><figcaption>Lv {levelOf(profile, h)}</figcaption></figure>)}</aside>}
     {note && <p className="tx-note" role="alert">{note}<button type="button" onClick={onNote} aria-label="Dismiss">×</button></p>}
-    {panel && <div className="tx-overlay tx-dim" data-pad-root=""><section className="tx-modal" role="dialog" aria-label={panel === 'new' ? 'New game' : 'Options'}>
+    {panel && <div className="tx-overlay tx-dim" data-pad-root=""><section className="tx-modal" role="dialog" aria-label={panel === 'new' ? 'New game' : 'Options'}><ModalX onClose={() => setPanel(null)} testId="tx-panel-x"/>
       {panel === 'new' ? <><h2>NEW GAME</h2>{canContinue && <p className="warn" data-testid="tx-new-warn">{unlocked ? 'This restarts the story in the unlock-all save, with everything still unlocked. Your normal save is not touched.' : 'This replaces your current Fracture Tactics progress: story, levels, equipment and shards. Fracture Rush is not touched.'}</p>}
         <Options settings={settings} onSettings={onSettings} difficulty={difficulty} onDifficulty={setDifficulty}/><p className="small">Everything here can be changed later from the camp menu.</p>
         <div className="tx-actions"><button type="button" className="tx-btn primary" onClick={() => onNew(difficulty)} data-testid="tx-new-confirm" {...(canContinue ? {} : { 'data-pad-default': true })}>{canContinue ? 'ERASE AND BEGIN' : 'BEGIN THE STORY'}</button><button type="button" className="tx-btn" onClick={() => setPanel(null)} data-testid="tx-new-cancel" data-pad-cancel {...(canContinue ? { 'data-pad-default': true } : {})}>KEEP PLAYING WHAT I HAVE</button></div></>

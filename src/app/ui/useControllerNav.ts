@@ -14,8 +14,9 @@ export const padFocusables = (root: HTMLElement) => [...root.querySelectorAll<HT
 
 /** Spatial focus move: nearest focusable in the pushed direction (primary distance + penalised sideways offset). Returns the element now focused. */
 export function moveFocus(root: HTMLElement, dir: NavDir): HTMLElement | null {
-  const els = padFocusables(root); if (!els.length) return null;
   const cur = document.activeElement as HTMLElement | null;
+  // focus never leaves an open drop-down list
+  const els = padFocusables(cur?.closest<HTMLElement>('[data-select-pop]') ?? root); if (!els.length) return null;
   if (!cur || !els.includes(cur)) { const d = root.querySelector<HTMLElement>('[data-pad-default]'); const t = d && els.includes(d) ? d : els[0]; t.focus(); return t; }
   const c = centre(cur); let best: HTMLElement | null = null, bestScore = Infinity;
   for (const e of els) {
@@ -28,11 +29,13 @@ export function moveFocus(root: HTMLElement, dir: NavDir): HTMLElement | null {
 }
 /** D-pad left/right on a focused slider or drop-down nudges it (and fires React's event) instead of moving focus; returns true when it handled the press. */
 export function stepRange(el: Element | null, dir: NavDir): boolean {
-  if (el instanceof HTMLSelectElement && (dir === 'LEFT' || dir === 'RIGHT')) { const next = Math.max(0, Math.min(el.options.length - 1, el.selectedIndex + (dir === 'RIGHT' ? 1 : -1))); if (next !== el.selectedIndex) { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set?.call(el, el.options[next].value); el.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
+  if (el instanceof HTMLElement && el.dataset.select !== undefined && (dir === 'LEFT' || dir === 'RIGHT')) { el.dispatchEvent(new CustomEvent('kt-step', { detail: dir === 'RIGHT' ? 1 : -1 })); return true; }
   if (!(el instanceof HTMLInputElement) || el.type !== 'range' || (dir !== 'LEFT' && dir !== 'RIGHT')) return false;
   const step = Number(el.step) || 1, next = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value) + (dir === 'RIGHT' ? step : -step)));
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, String(next)); el.dispatchEvent(new Event('input', { bubbles: true })); return true;
 }
+/** For screens that read the controller themselves: B closes an open drop-down before anything behind it. */
+export function closeOpenSelect(): boolean { const x = document.querySelector<HTMLElement>('[data-select-pop] [data-pad-cancel]'); x?.click(); return !!x; }
 export function activate(el: HTMLElement | null) { if (!el) return; if (el instanceof HTMLInputElement && el.type === 'text') { el.focus(); return; } el.click(); }
 
 /** Controller-only menu navigation for every React screen. Returns whether a controller is connected (for the badge / hints). `getPads` is injectable for tests. */

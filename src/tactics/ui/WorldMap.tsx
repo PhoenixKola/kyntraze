@@ -8,6 +8,7 @@ import { CHAPTERS } from '../campaign/story';
 import { areaOpen, objective, type CampaignState } from '../campaign/state';
 import type { Profile } from '../progression/profile';
 import { usePad } from './usePad';
+import { ModalX } from '../../app/ui/Chrome';
 
 const SPOT: Record<AreaId, [number, number]> = { nexus: [50, 52], gloam: [19, 72], ashen: [80, 74], aetherfall: [20, 27], paradox: [79, 27], seam: [50, 14] };
 export function WorldMap({ campaign, profile, onTravel, onClose }: { campaign: CampaignState; profile: Profile; onTravel: (a: AreaId) => void; onClose: () => void }) {
@@ -25,7 +26,7 @@ export function WorldMap({ campaign, profile, onTravel, onClose }: { campaign: C
   return <div className="tx-overlay tx-worldmap" data-testid="tx-worldmap" role="dialog" aria-label="World map" ref={root}>
     <div className="tx-map" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/maps/world.webp)` }}>
       <header><img src={`${ASSET_BASE}ui/icons/menu_map.png`} alt=""/><div><h2>THE WORLD</h2><small>Choose a destination</small></div></header>
-      <button type="button" className="tx-btn quiet close" onClick={onClose} data-testid="tx-map-close">CLOSE <kbd>Esc</kbd></button>
+      <ModalX onClose={onClose} testId="tx-map-close"/>
       {AREA_IDS.map(a => { const open = areaOpen(campaign, a), chapter = CHAPTERS.find(c => c.area === a), here = campaign.area === a, [x, y] = SPOT[a];
         return <button key={a} type="button" data-area={a} disabled={!open} className={`tx-node ${here ? 'here' : ''} ${goal === a ? 'goal' : ''}`} style={{ left: `${x}%`, top: `${y}%` }} onClick={() => (here ? onClose() : onTravel(a))} data-testid={`tx-area-${a}`}>
           <small>{chapter ? `Chapter ${chapter.n}` : 'Rest point'}</small><b>{open ? AREAS[a].name : 'Sealed'}</b><em>{!open ? 'The story has not reached it' : here ? 'You are here' : progress(a)}</em>{goal === a && open && <i>OBJECTIVE</i>}</button>; })}

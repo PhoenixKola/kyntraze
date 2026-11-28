@@ -2,7 +2,8 @@
 import Phaser from 'phaser';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { moveFocus, stepRange } from '../../app/ui/useControllerNav';
+import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
+import { ModalX } from '../../app/ui/Chrome';
 import { AREAS } from '../campaign/areas';
 import type { AreaId } from '../campaign/steps';
 import { CHAPTERS, SCENES, type Line } from '../campaign/story';
@@ -101,11 +102,12 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const press = (k: string, pad = false): boolean => {
     const s = state.current; if (s.blocked) return false;
     if (s.over) {
+      if (pad && k === 'escape' && closeOpenSelect()) return true;
       if (s.over.type === 'talk' || s.over.type === 'trial' || s.over.type === 'replay' || s.over.type === 'map') return false;
       if (k === 'escape' || (k === 'm' && s.over.type === 'menu')) { close(); return true; }
       const dir = ({ arrowup: 'UP', arrowdown: 'DOWN', arrowleft: 'LEFT', arrowright: 'RIGHT' } as const)[k as 'arrowup'], box = root.current?.querySelector<HTMLElement>('[data-nav]') ?? root.current;
       if (dir && box && pad && stepRange(document.activeElement, dir)) return true;
-      if (dir && box && !(document.activeElement instanceof HTMLSelectElement)) { moveFocus(box.querySelector<HTMLElement>('.tx-overlay') ?? box, dir); return true; }
+      if (dir && box) { moveFocus(box.querySelector<HTMLElement>('.tx-overlay') ?? box, dir); return true; }
       if (pad && k === ' ') { if (performance.now() - openedAt.current > 250) (document.activeElement as HTMLElement | null)?.click(); return true; }
       return false;
     }
@@ -154,9 +156,9 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
       {over?.type === 'map' && <WorldMap campaign={campaign} profile={profile} onTravel={goTo} onClose={close}/>}
       {over?.type === 'menu' && <CampMenu tab={over.tab} onTab={tab => { setSaid(''); setOver({ ...over, tab }); }} campaign={campaign} profile={profile} settings={settings} canRest={over.rest} said={said} onApply={apply} onCampaign={c => commit(c)} onSettings={onSettings} onDifficulty={d => persist({ ...saveRef.current, profile: { ...saveRef.current.profile, difficulty: d } })} onRematch={id => setOver({ type: 'plate', encounter: id, state: 'cleared' })} onReplay={scene => setOver({ type: 'replay', scene })} onExport={exportNow} onImport={text => { const next = importSave(text); if (!next?.campaign) { setSaid('That file is not a Fracture Tactics story save.'); return; } persist(next); setOver(null); setToast('Save imported'); }} onClose={close} onTitle={onTitle}/>}
       {over?.type === 'plate' && <Plate encounter={over.encounter} title={over.title} needs={over.needs} state={over.state} profile={profile} joined={party} onClose={close} onFight={() => { const e = over; setOver(null); commit({ ...saveRef.current.campaign!, x: Math.round(ctl.pos[0]), y: Math.round(ctl.pos[1]) }); onBattle(e.encounter, e.state === 'cleared' ? 'archive' : 'story', e.needs); }}/>}
-      {over?.type === 'rest' && <div className="tx-overlay tx-dim"><section className="tx-modal" role="dialog" aria-label="Rested" data-testid="tx-rested"><img className="crest" src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt=""/><h2>RESTED</h2><p>Everyone is whole again. If the party falls, you wake here.</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-rest-done">WALK ON</button><button type="button" className="tx-btn" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">OPEN CAMP</button></div></section></div>}
+      {over?.type === 'rest' && <div className="tx-overlay tx-dim"><section className="tx-modal" role="dialog" aria-label="Rested" data-testid="tx-rested"><ModalX onClose={close} testId="tx-rested-x"/><img className="crest" src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt=""/><h2>RESTED</h2><p>Everyone is whole again. If the party falls, you wake here.</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-rest-done">WALK ON</button><button type="button" className="tx-btn" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">OPEN CAMP</button></div></section></div>}
       {over?.type === 'talk' && !now && <><Dialogue field title={over.title} lines={over.lines} reduced={settings.reduced} onDone={() => setOver(over.reward ? { type: 'found', reward: over.reward, title: over.title } : over.then ?? null)}/></>}
-      {over?.type === 'found' && <div className="tx-overlay tx-dim"><section className="tx-modal tx-found" role="dialog" aria-label="Reward" data-testid="tx-found"><small>{over.title}</small><img src={icon(ITEMS[over.reward.item].icon)} alt=""/><h2>{ITEMS[over.reward.item].name}</h2><p>{ITEMS[over.reward.item].text}</p><p className="fx">{itemEffects(ITEMS[over.reward.item])}</p><p className="shards"><img src={icon('cur_shard')} alt="Shards"/>+{over.reward.shards}</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-found-ok">KEEP IT</button></div></section></div>}
+      {over?.type === 'found' && <div className="tx-overlay tx-dim"><section className="tx-modal tx-found" role="dialog" aria-label="Reward" data-testid="tx-found"><ModalX onClose={close} testId="tx-found-x"/><small>{over.title}</small><img src={icon(ITEMS[over.reward.item].icon)} alt=""/><h2>{ITEMS[over.reward.item].name}</h2><p>{ITEMS[over.reward.item].text}</p><p className="fx">{itemEffects(ITEMS[over.reward.item])}</p><p className="shards"><img src={icon('cur_shard')} alt="Shards"/>+{over.reward.shards}</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-found-ok">KEEP IT</button></div></section></div>}
       {over?.type === 'trial' && <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => { commit(mark(saveRef.current.campaign!, `scene:${over.scene}`)); setOver(over.plate); }}/>}
       {over?.type === 'replay' && <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => setOver({ type: 'menu', tab: 'codex', rest: false })}/>}
     </div>

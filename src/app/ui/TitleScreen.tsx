@@ -4,7 +4,7 @@ import { HintBar } from './Chrome';
 import { MarksBadge } from './ProgressionScreen';
 interface Props { onTactics?: () => void; onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
 const Crest = ({ name }: { name: string }) => <img className="t29-crest" src={`${ASSET_BASE}ui/icons/menu_${name}.png`} alt="" draggable={false}/>;
-/** B29 title: one dominant action that leads into the Fracture Nexus, two quiet secondary actions, and a single lower strip (progress on the left, controls in the middle, expansion on the right). */
+/** B29 title: one dominant action that leads into the Fracture Nexus, two quiet secondary actions, and a single compact lower row (marks and the expansion with the best run on the left, controls on the right). */
 export function TitleScreen({ onTactics, onArchives, onPlay, onSettings, onProgress, save }: Props) {
   return <main className="title-layout t29" data-testid="title-screen">
     <div className="title-art" aria-hidden="true"/>
@@ -24,9 +24,9 @@ export function TitleScreen({ onTactics, onArchives, onPlay, onSettings, onProgr
       </div>
     </div>
     <footer className="t29-strip">
-      <div className="t29-left"><MarksBadge marks={save.meta.marks} crest={save.meta.crest}/><span className="t29-best">{save.best ? <>PERSONAL BEST <b>{save.best.score.toLocaleString()} PTS</b> · {save.best.kills} KILLS</> : 'NO RECORDED RUNS · YOUR FIRST FRACTURE AWAITS'}</span></div>
+      <MarksBadge marks={save.meta.marks} crest={save.meta.crest}/>
+      {onArchives && <button className="horizons-btn" onClick={onArchives} data-testid="horizons-button"><img src={`${ASSET_BASE}ui/icons/tab_codex.png`} alt="" draggable={false}/><span><b>SHATTERED HORIZONS</b><small className="t29-best">{save.best ? <>BEST <em>{save.best.score.toLocaleString()} PTS</em> · {save.best.kills} KILLS</> : 'NO RECORDED RUNS YET'}</small></span><i aria-hidden="true">›</i></button>}
       <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }]}/>
-      <div className="t29-right">{onArchives && <button className="b29-quiet horizons-btn" onClick={onArchives} data-testid="horizons-button"><img className="tab-ico" src={`${ASSET_BASE}ui/icons/tab_codex.png`} alt="" draggable={false}/>SHATTERED HORIZONS ›</button>}<span className="chrome-note">ONE LIFE · INFINITE PRESSURE</span></div>
     </footer>
   </main>;
 }
