@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ENCOUNTERS, HEROES, HERO_IDS, LINK_ABILITIES, validateContent } from '../../tactics/content';
-import { CONTRACTS, MILESTONES } from '../../tactics/content/contracts';
+import { CONTRACTS, OPTIONAL_CONTRACTS, MILESTONES } from '../../tactics/content/contracts';
 import { ITEMS, ITEM_IDS, SLOTS, SUPPLY_CAP } from '../../tactics/content/items';
 import { actorOf, createBattle, extraAbilities, preview, react, restore, serialize, submit, whyNot } from '../../tactics/core/engine';
 import { RULES } from '../../tactics/core/rules';
@@ -107,7 +107,7 @@ describe('contracts and rewards', () => {
     const v = clearTo(blankProfile(), 'void_sovereign', ['vex']); expect(unlockedForms(v, 'vex')).toEqual([0, 1, 2]); expect(hasUltimate(v, 'vex')).toBe(true);
   });
   it('recommended levels follow the route’s own XP, with rewards inside the stated bands', () => {
-    let xp = 0; for (const c of CONTRACTS) { expect(c.level).toBe(levelFor(xp)); xp += c.xp; const t = ENCOUNTERS[c.id].tier; const [lo, hi] = t === 'normal' ? [60, 120] : t === 'boss' ? [300, 600] : [150, 250]; expect(c.xp, c.id).toBeGreaterThanOrEqual(lo); expect(c.xp, c.id).toBeLessThanOrEqual(hi); }
+    let xp = 0; for (const c of CONTRACTS) { expect(c.level).toBe(levelFor(xp)); if (!OPTIONAL_CONTRACTS.includes(c.id)) xp += c.xp; const t = ENCOUNTERS[c.id].tier; const [lo, hi] = t === 'normal' ? [60, 120] : t === 'boss' ? [300, 600] : [150, 250]; expect(c.xp, c.id).toBeGreaterThanOrEqual(lo); expect(c.xp, c.id).toBeLessThanOrEqual(hi); }
     expect(MILESTONES.every(m => m.id.startsWith('ms_'))).toBe(true);
   });
 });
@@ -172,7 +172,7 @@ describe('saving progression', () => {
     const live = createBattle('warden', 5, { party: ['kai', 'vex'], training: true }), old = JSON.parse(serialize(live));
     old.v = 3; for (const k of ['link', 'lastStriker', 'items', 'scale']) delete old[k]; for (const a of old.actors) for (const k of ['level', 'forms', 'perks', 'ult', 'arts']) delete a[k];
     const v1 = { v: 1, settings: { timing: 'extended', quick: true, reduced: false }, party: ['kai', 'vex'], records: { patrol: { wins: 2, losses: 0, bestTurns: 9 } }, session: { encounter: 'warden', seed: 5, training: true, party: ['kai', 'vex'], snapshot: JSON.stringify(old), at: 1 } };
-    const s = validate(v1)!; expect(s.v).toBe(2); expect(s.records.patrol.wins).toBe(2); expect(s.profile).toEqual(blankProfile()); expect(s.session?.mode).toBe('practice');
+    const s = validate(v1)!; expect(s.v).toBe(3); expect(s.campaign).toBeNull(); expect(s.records.patrol.wins).toBe(2); expect(s.profile).toEqual(blankProfile()); expect(s.session?.mode).toBe('practice');
     const back = restore(s.session!.snapshot)!; expect(back.v).toBe(4); expect(back.actors[0].forms).toEqual([0, 1, 2, 3]); expect(submit(back, { ability: 'guard' }).ok || back.phase === 'reaction').toBe(true);
   });
   it('round-trips a profile and repairs hostile values', () => {

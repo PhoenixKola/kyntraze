@@ -1,5 +1,11 @@
 # Changelog
 
+## B43 Fracture Tactics: The Far Side campaign
+- A five-chapter story with six walkable painted maps, a world map, recruitment of all four heroes, illustrated scenes, chapter cards, credits and a postgame.
+- Camp menu with party, tempering, shop and rest, encounter archive, quest log, codex and options; eight side quests and discoveries with keepsakes; lessons taught in battle.
+- Tactics save version 3 with migration, export and import. Framed battle interface, targeting on the fighters, and redesigned buttons on the main title screen.
+- Normal bosses hit harder. See docs/project/B43-STATUS.md.
+
 ## B42 Fracture Tactics: progression and team techniques
 - A contract route with lasting experience, levels, loot and milestones that awaken every form; party, camp and shop screens; 18 items, three supplies and three difficulties.
 - Ultimates for all four heroes, six pair and two trio Link techniques, each with its own sequence.

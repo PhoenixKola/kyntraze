@@ -3,6 +3,7 @@ import type { SaveV1 } from '../../sim/SaveSystem';
 import { HintBar } from './Chrome';
 import { MarksBadge } from './ProgressionScreen';
 interface Props { onTactics?: () => void; onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
+const Crest = ({ name }: { name: string }) => <img className="t29-crest" src={`${ASSET_BASE}ui/icons/menu_${name}.png`} alt="" draggable={false}/>;
 /** B29 title: one dominant action that leads into the Fracture Nexus, two quiet secondary actions, and a single lower strip (progress on the left, controls in the middle, expansion on the right). */
 export function TitleScreen({ onTactics, onArchives, onPlay, onSettings, onProgress, save }: Props) {
   return <main className="title-layout t29" data-testid="title-screen">
@@ -16,10 +17,10 @@ export function TitleScreen({ onTactics, onArchives, onPlay, onSettings, onProgr
       <h1 className="game-logo"><span>KYNTRAZE</span><strong>FRACTURE<br/>RUSH</strong></h1>
       <p className="title-subtitle">MOVE FAST. BREAK THE HORDE. CHARGE THE FRACTURE.</p>
       <div className="title-buttons">
-        <button className="b29-cta t29-main" onClick={onPlay} data-testid="play-button" data-pad-default data-pad-start><b>ENTER THE FRACTURE</b><small>Open the Fracture Nexus</small></button>
-        {onTactics && <button className="b29-quiet t29-sec t29-tactics" onClick={onTactics} data-testid="tactics-button">FRACTURE TACTICS</button>}
-        <button className="b29-quiet t29-sec" onClick={onProgress} data-testid="archives-button">ARCHIVES</button>
-        <button className="b29-quiet t29-sec" onClick={onSettings}>SETTINGS</button>
+        <button className="t29-menu t29-main" onClick={onPlay} data-testid="play-button" data-pad-default data-pad-start><Crest name="enter"/><span><b>ENTER THE FRACTURE</b><small>Open the Fracture Nexus</small></span></button>
+        {onTactics && <button className="t29-menu t29-sec t29-tactics" onClick={onTactics} data-testid="tactics-button"><Crest name="tactics"/><span><b>FRACTURE TACTICS</b><small>Turn-based story</small></span></button>}
+        <button className="t29-menu t29-sec" onClick={onProgress} data-testid="archives-button"><Crest name="archives"/><span><b>ARCHIVES</b><small>Armory and records</small></span></button>
+        <button className="t29-menu t29-sec" onClick={onSettings}><Crest name="settings"/><span><b>SETTINGS</b><small>Sound and play</small></span></button>
       </div>
     </div>
     <footer className="t29-strip">

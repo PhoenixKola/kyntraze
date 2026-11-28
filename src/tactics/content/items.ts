@@ -15,7 +15,7 @@ export const PERKS: Record<PerkId, string> = {
 };
 /** fractions of the hero's level stats; crit is added as is */
 export interface Bonus { hp?: number; atk?: number; pow?: number; def?: number; spd?: number; crit?: number }
-export interface ItemDef { id: string; name: string; slot: Slot; rarity: Rarity; level: number; bonus: Bonus; perk?: PerkId; price: number; /** relics also cost realm materials when bought */ materials?: Record<string, number>; text: string; icon: string }
+export interface ItemDef { id: string; name: string; slot: Slot; rarity: Rarity; level: number; bonus: Bonus; perk?: PerkId; price: number; /** relics also cost realm materials when bought */ materials?: Record<string, number>; /** a quest reward: never sold in the shop, never sold back */ keepsake?: boolean; text: string; icon: string }
 const it = (id: string, name: string, slot: Slot, rarity: Rarity, level: number, price: number, bonus: Bonus, text: string, o: Partial<ItemDef> = {}): ItemDef => ({ id, name, slot, rarity, level, price, bonus, text, icon: `gear_${id}`, ...o });
 const LIST: ItemDef[] = [
   it('wraps_apprentice', 'Apprentice Wraps', 'focus', 'common', 1, 80, { atk: 0.06, pow: 0.06 }, 'Plain cloth that steadies either kind of strike.'),
@@ -36,6 +36,16 @@ const LIST: ItemDef[] = [
   it('kinship_bell', 'Kinship Bell', 'charm', 'rare', 5, 360, { hp: 0.05 }, 'Your familiar answers it gladly.', { perk: 'familiar' }),
   it('bond_knot', 'Bondknot', 'charm', 'rare', 5, 360, { spd: 0.02 }, 'Two threads, one pull.', { perk: 'link' }),
   it('chrono_sigil', 'Chrono Sigil', 'charm', 'relic', 9, 700, { spd: 0.06 }, 'A stolen moment, kept for later.', { perk: 'zenith', materials: { paradox_glass: 6 } }),
+  ...([
+    ['relay_key', 'Relay Key', 'charm', { spd: 0.03, atk: 0.04, pow: 0.04 }, 'surge', 'It opens the tower that opened first.'],
+    ['amber_lantern', 'Lantern Left On', 'armor', { hp: 0.1, def: 0.08 }, 'kindled', 'Someone trimmed it for a runner who might come back.'],
+    ['ember_banner', 'Last Banner', 'armor', { def: 0.12, atk: 0.06 }, 'laststand', 'Singed, not burned.'],
+    ['gate_seal', 'Broken Order', 'focus', { atk: 0.08, pow: 0.08 }, 'breaker', 'The order to abandon the gate, finally broken.'],
+    ['tuning_fork', 'Patient Fork', 'focus', { pow: 0.14, spd: 0.02 }, 'zenith', 'It rings only for patient hands.'],
+    ['star_disc', 'Watcher’s Disc', 'charm', { crit: 0.07, spd: 0.02 }, 'keen', 'Still tracking the seam.'],
+    ['mirror_pendant', 'Honest Shard', 'charm', { hp: 0.06, def: 0.06 }, 'warded', 'It was never copied.'],
+    ['thread_compass', 'Loose End', 'charm', { hp: 0.05, atk: 0.05, pow: 0.05 }, 'link', 'Wound neatly by someone who meant to come back.'],
+  ] as [string, string, Slot, Bonus, PerkId, string][]).map(([id, name, slot, bonus, perk, text]) => it(id, name, slot, 'rare', 1, 0, bonus, text, { perk, keepsake: true })),
 ];
 export const ITEMS: Record<string, ItemDef> = Object.fromEntries(LIST.map(i => [i.id, i]));
 export const ITEM_IDS = LIST.map(i => i.id);
@@ -55,5 +65,9 @@ export const ITEM_ABILITIES: AbilityDef[] = [
   item({ id: 'item_vial', name: 'Ether Vial', icon: 'sup_vial', text: SUPPLIES.vial.text, target: 'ally', supply: 'vial', restore: { energy: 50 } }),
   item({ id: 'item_ember', name: 'Phoenix Ember', icon: 'sup_ember', text: SUPPLIES.ember.text, target: 'fallen', supply: 'ember', restore: { revive: 0.3 } }),
 ];
+
+/** Tempering, the lasting use for spare shards: each step adds 15% of the piece's own bonuses (a little HP for pieces that carry none). */
+export const TEMPER_MAX = 3, TEMPER_STEP = 0.15, TEMPER_BARE_HP = 0.015;
+export const TEMPER_COST: Record<Rarity, [number, number, number]> = { common: [120, 220, 360], rare: [200, 340, 520], relic: [320, 500, 760] };
 
 export const MATERIALS: Record<string, string> = { gloam_core: 'Gloam Core', ashen_ember: 'Ashen Ember', aether_feather: 'Aether Feather', paradox_glass: 'Paradox Glass' };

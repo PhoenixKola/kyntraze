@@ -1,8 +1,39 @@
-# KYNTRAZE: FRACTURE RUSH · Release Candidate (B21, owner review pending)
+# KYNTRAZE · Fracture Rush and Fracture Tactics (release candidate, owner review pending)
 
 > **Working title.** Standalone, original horde-survival game. This is a **release candidate pending owner sign-off**, not a final release. Artistic, audio-by-ear, real-GPU and human-playtest sign-off are listed in [B20-STATUS.md](docs/project/B20-STATUS.md) and [B20-RELEASE-CANDIDATE-CHECKLIST.md](docs/project/B20-RELEASE-CANDIDATE-CHECKLIST.md). The title is not trademark-cleared; see [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
 
-## What the game is
+## Two modes, one title screen
+
+| Mode | What it is | Where to start | Its save |
+|---|---|---|---|
+| **Fracture Rush** | The real-time horde-survival game | ENTER THE FRACTURE | `kyntraze-b00-v1` |
+| **Fracture Tactics** | A turn-based party RPG with its own story, *The Far Side* | FRACTURE TACTICS | `kyntraze-tactics-v1` (plus `.bak`) |
+
+The two never read or write each other's progress: clearing, resetting or corrupting one leaves the other untouched. Both run from the same commands below (browser and Windows desktop).
+
+## Fracture Tactics: The Far Side
+
+A finite story of five chapters, set after Fracture Chronicles. Walk five realms and a sanctuary, recruit Kai, Ren, Sora and Vex, fight turn-based battles with timed dodges, parries and strikes, awaken every form, learn Ultimates and team Link techniques, and keep the seam.
+
+- **Title:** Continue, New Game (asks before replacing progress), Practice (every encounter, every form, no rewards) and Options.
+- **Exploring:** walk to keepers, finds, rest crystals, the world gate and encounter markers. Fights are never random. `M` opens the camp menu: party and equipment, shop and rest, encounter archive, quest log, codex and options.
+- **Content:** 21 encounters (9 bosses, 2 of them optional trials), 8 side quests and discoveries, 26 equipment pieces with tempering, 3 supplies, 3 difficulties.
+- **Defeat:** retry, or wake at the last rest point. Levels, equipment and shards are kept; supplies used in the lost battle stay used.
+- **Saving:** automatic at safe moments, including mid-battle between turns. A damaged save is restored from its backup. Saves from earlier Tactics builds are migrated.
+
+| Action | Keyboard / mouse | Controller |
+|---|---|---|
+| Walk | WASD / arrows, or click the ground | Left stick / D-pad |
+| Use / talk | E or Enter, or click | A |
+| Camp menu | M or Esc | Start |
+| Battle menus | Arrows, Enter, Esc; keys 1-8 pick a command | D-pad, A, B |
+| Dodge / Parry | Space / F | A / X |
+| Timed strike | Space | A |
+| Skip a sequence / pause | Tab / Esc | Y / Start |
+
+Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md).
+
+## Fracture Rush
 
 A fast top-down survival run of about **15-18 minutes**. Move, auto-attack, spend Q / E / R abilities, level up with 3-card choices (25 upgrades, Common / Rare / Epic), survive escalating waves in one of **two arenas** (The Gloam Circuit, The Ashen Reliquary), beat the **Fracture Warden at ~8:00** and the **Null Seraph at ~15:00** (final warning at ~14:30). Defeating the Seraph wins the run after a staged death sequence.
 
@@ -20,7 +51,7 @@ Unlocks are per hero: a Ren or Sora milestone never unlocks Kai's forms, and Ren
 
 Fracture Marks are earned at the end of every run (once per run, never duplicated) and spent in the Armory: 5 starting boons, Reroll and Banish modules, 3 crests. 4 optional Contracts, 16 Feats and per-arena mastery objectives are tracked in the Archives. Boss timings and telegraphs never change with contracts.
 
-## Controls
+## Fracture Rush controls
 
 | Action | Keyboard / mouse | Controller |
 |---|---|---|
@@ -51,7 +82,7 @@ npm run build
 npm run preview      # production build, http://127.0.0.1:4173
 ```
 
-Progress lives in the browser's `localStorage` (key `kyntraze-b00-v1`). The `?qa=1` developer route only works on the dev server and writes a **separate** save (`kyntraze-b00-v1-qa`); production builds contain no QA hooks. Production smoke check: `PROD_URL=http://127.0.0.1:4173 npx playwright test e2e/prod-smoke.spec.ts`. Balance probe (relative evidence, not a player): `BALANCE=1 npx vitest run src/tests/balance.bot.test.ts`.
+Rush progress lives in the browser's `localStorage` (key `kyntraze-b00-v1`), Tactics progress under `kyntraze-tactics-v1`. The `?qa=1` developer route only works on the dev server and writes a **separate** save (`kyntraze-b00-v1-qa`); production builds contain no QA hooks. Production smoke check: `PROD_URL=http://127.0.0.1:4173 npx playwright test e2e/prod-smoke.spec.ts`. Balance probe (relative evidence, not a player): `BALANCE=1 npx vitest run src/tests/balance.bot.test.ts`.
 
 ### Windows desktop (Electron, B21)
 
@@ -69,6 +100,7 @@ npm run desktop:dist:win   # NSIS installer: release\KYNTRAZE-FRACTURE-RUSH-Setu
 
 ## Folder map
 
+- `src/tactics/`: Fracture Tactics (pure `core/`, `content/`, `campaign/`, `progression/`; `presentation/`, `world/` and `ui/`), art pipeline in `art/tactics/`.
 - `src/sim/`: authoritative seeded simulation, independent of React/Phaser.
 - `src/game/`: Phaser scenes, rendering, input, audio. `src/bridge/`: UI snapshot bridge. `src/app/`: React shell and screens.
 - `src/content/`: heroes, kits, upgrades, enemies, arenas, meta economy.
