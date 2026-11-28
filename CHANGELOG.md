@@ -1,5 +1,9 @@
 # Changelog
 
+## Fracture Tactics: `?unlock=all`
+
+- The Rush switch now works in Tactics, from its own save (`kyntraze-tactics-v1-unlockall`): finished story with every realm, scene and rematch, all heroes at level 20, every form, Ultimate and item, full shards, materials and supplies. New Game replays the story with everything unlocked; All Adventures reopens it.
+
 ## B43 Fracture Tactics: The Far Side campaign
 - A five-chapter story with six walkable painted maps, a world map, recruitment of all four heroes, illustrated scenes, chapter cards, credits and a postgame.
 - Camp menu with party, tempering, shop and rest, encounter archive, quest log, codex and options; eight side quests and discoveries with keepsakes; lessons taught in battle.

@@ -11,6 +11,8 @@ import { BattleScene } from '../presentation/BattleScene';
 import { txDuck, txMusic, txStop } from '../presentation/audio';
 import { SH, SW } from '../presentation/views';
 import { activeKey, blankSave, browserKV, loadSave, recordResult, writeSave, type TacticsSave } from '../save/save';
+import { openStory, unlockedNewGame, withEverything } from '../save/unlockAll';
+import { isUnlockAll } from '../../sim/SaveSystem';
 import { BattleHud, type Ending } from './BattleHud';
 import { Coach } from './Coach';
 import type { MenuTab } from './CampMenu';
@@ -83,7 +85,8 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
 export function TacticsRoot({ onExit }: { onExit: () => void }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
   const loaded = useMemo(() => loadSave(kv, key), [kv, key]);
-  const [save, setSave] = useState<TacticsSave>(loaded.save); const saveRef = useRef(save); saveRef.current = save;
+  const unlocked = useMemo(() => isUnlockAll(), []);
+  const [save, setSave] = useState<TacticsSave>(() => (unlocked ? withEverything(loaded.save) : loaded.save)); const saveRef = useRef(save); saveRef.current = save;
   const [note, setNote] = useState(loaded.recovered === 'backup' ? 'Your Tactics save was damaged and has been restored from its backup.' : loaded.recovered === 'fresh' ? 'Your Tactics save could not be read, so a fresh one was started. Fracture Rush is unaffected.' : '');
   const persist = useCallback((s: TacticsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Tactics save (storage blocked or full). You can keep playing; progress will not persist.'); }, [kv, key]);
   const [screen, setScreen] = useState<Screen>('title'), [run, setRun] = useState<Run | null>(null), serial = useRef(0), [training, setTraining] = useState(false);
@@ -103,9 +106,11 @@ export function TacticsRoot({ onExit }: { onExit: () => void }) {
   const cont = () => { if (!saveRef.current.campaign) persist({ ...saveRef.current, campaign: newCampaign() }); setMenu(null); enterStory(); };
   const newGame = (difficulty: Difficulty) => {
     const s = saveRef.current;
-    persist({ ...blankSave(), settings: s.settings, records: s.records, profile: { ...blankProfile(), difficulty }, campaign: newCampaign() });
+    const fresh = unlocked ? unlockedNewGame(difficulty) : { profile: { ...blankProfile(), difficulty }, campaign: newCampaign() };
+    persist({ ...blankSave(), settings: s.settings, records: s.records, ...fresh });
     setMenu(null); setScreen('world');
   };
+  const openAll = () => { persist(openStory(saveRef.current)); setMenu(null); setScreen('world'); };
   const leaveRun = (to: Screen, tab: MenuTab | null = null) => { setRun(null); setPicking(null); setMenu(tab); setScreen(to); };
 
   useEffect(() => () => { txStop(); }, []);
@@ -126,5 +131,5 @@ export function TacticsRoot({ onExit }: { onExit: () => void }) {
   if (screen === 'world' && save.campaign) return <WorldScreen save={save} persist={persist} saveRef={saveRef} settings={settings} onSettings={setSettings} notice={note} onNotice={() => setNote('')} openMenu={menu}
     onBattle={(encounter, from, needs) => { setMenu(null); setSaid(''); setPicking({ id: encounter, mode: 'contract', from, needs }); }} onTitle={() => { setMenu(null); setScreen('title'); }}/>;
   if (screen === 'practice') return <Practice save={save} training={training} resumable={session?.mode === 'practice'} onTraining={setTraining} onSettings={setSettings} onPick={id => setPicking({ id, mode: 'practice', from: 'archive' })} onResume={resume} onBack={() => setScreen('title')}/>;
-  return <TacticsTitle campaign={save.campaign} profile={save.profile} settings={settings} note={note} onNote={() => setNote('')} onContinue={cont} onNew={newGame} onPractice={() => setScreen('practice')} onSettings={setSettings} onExit={onExit}/>;
+  return <TacticsTitle campaign={save.campaign} profile={save.profile} settings={settings} note={note} onNote={() => setNote('')} onContinue={cont} onNew={newGame} onPractice={() => setScreen('practice')} onSettings={setSettings} onExit={onExit} unlocked={unlocked} onOpenAll={openAll}/>;
 }

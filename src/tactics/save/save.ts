@@ -1,10 +1,11 @@
 /** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Version 2 added the progression profile and version 3 the campaign; version 1 (B38 to B41) and version 2 (B42) saves are migrated on load. Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
+import { isUnlockAll } from '../../sim/SaveSystem';
 import { normalizeParty } from '../core/engine';
 import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
 import { blankProfile, sanitiseProfile, type Profile } from '../progression/profile';
 import { sanitiseCampaign, type CampaignState } from '../campaign/state';
 export const SAVE_VERSION = 3;
-export const SAVE_KEY = 'kyntraze-tactics-v1', QA_KEY = 'kyntraze-tactics-v1-qa';
+export const SAVE_KEY = 'kyntraze-tactics-v1', QA_KEY = 'kyntraze-tactics-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-tactics-v1-unlockall';
 export interface Record1 { wins: number; losses: number; bestTurns: number | null }
 /** A suspended battle. `contract` battles pay rewards into the profile; practice never does. */
 export interface Session { encounter: string; seed: number; training: boolean; party: string[]; snapshot: string; at: number; mode: 'practice' | 'contract'; /** where a contract battle was entered: the story map or the camp archive */ from?: 'story' | 'archive'; /** supplies the battle held at this point */ bag: Record<string, number> }
@@ -51,4 +52,4 @@ export const exportSave = (save: TacticsSave): string => JSON.stringify(save);
 export function importSave(text: string): TacticsSave | null { try { return validate(JSON.parse(text)); } catch { return null; } }
 /** The browser store, or an in-memory fallback when storage is blocked. */
 export function browserKV(): KV { try { const t = '__kt'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
-export const activeKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : SAVE_KEY; } catch { return SAVE_KEY; } };
+export const activeKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } };
