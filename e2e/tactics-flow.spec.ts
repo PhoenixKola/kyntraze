@@ -14,7 +14,7 @@ test('title entry, pause, leave, resume, retry, exit: one canvas at a time, Rush
   await cmd(page); const hpBefore = await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { actors: { hp: number; energy: number }[]; evSeq: number; tick: number } } } }).__TX_QA__.ctl.state.actors.map(a => [a.hp, a.energy]));
   const tickBefore = await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { tick: number } } } }).__TX_QA__.ctl.state.tick);
   await page.keyboard.press('Escape'); await expect(page.getByTestId('tx-pausemenu')).toBeVisible(); await page.screenshot({ path: 'test-results/tx/31-pause.png' });
-  await page.getByTestId('tx-set-timing').selectOption('extended'); await page.getByTestId('tx-tomenu').click(); await expect(page.getByTestId('tx-menu')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);
+  await page.getByTestId('tx-set-timing').click(); await page.getByTestId(`tx-set-timing-${'extended'}`).click(); await page.getByTestId('tx-tomenu').click(); await expect(page.getByTestId('tx-menu')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0);
   await expect(page.getByTestId('tx-resume-battle')).toBeVisible(); await page.screenshot({ path: 'test-results/tx/32-resume-menu.png' });
   await page.getByTestId('tx-resume-battle').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
   const hpAfter = await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { actors: { hp: number; energy: number }[] } } } }).__TX_QA__.ctl.state.actors.map(a => [a.hp, a.energy]));
@@ -33,7 +33,7 @@ for (const [w, h] of [[960, 540], [640, 360], [1920, 1080]] as const) test(`read
 });
 test('reduced effects and quick presentation still play a full round', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click();
-  await page.getByTestId('tx-opt-quick').check(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page);
+  await page.getByTestId('tx-opt-quick').check(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page);
   await page.keyboard.press('3'); for (let i = 0; i < 200; i++) { if ((await page.getAttribute('[data-testid="tx-hud"]', 'data-mode')) === 'command' && i > 5) break; await page.waitForTimeout(30); } await cmd(page);
   await expect(page.getByTestId('tx-party-h0')).toBeVisible();
 });

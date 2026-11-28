@@ -22,8 +22,8 @@ export function HintBar({ hints }: { hints: Hint[] }) {
     : <span key={h.label}><KeyCap k={h.key} pad={h.pad}/>{h.label}</span>)}</div>;
 }
 /** The shared close button of every dismissible modal (generated art, normal + hover). */
-export function ModalX({ onClose, label = 'Close' }: { onClose: () => void; label?: string }) {
-  return <button type="button" className="modal-x" onClick={e => { e.stopPropagation(); onClose(); }} aria-label={label} title={`${label} (Esc)`} data-testid="modal-x"/>;
+export function ModalX({ onClose, label = 'Close', testId = 'modal-x' }: { onClose: () => void; label?: string; testId?: string }) {
+  return <button type="button" className="modal-x" onClick={e => { e.stopPropagation(); onClose(); }} aria-label={label} title={`${label} (Esc)`} data-testid={testId}/>;
 }
 export function Panel({ title, eyebrow, children, className = '', onClose }: { title: string; eyebrow?: string; children: ReactNode; className?: string; onClose?: () => void }) {
   return <section className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={title}>

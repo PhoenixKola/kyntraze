@@ -13,6 +13,7 @@ import { Options } from './Options';
 import { Quests } from './Quests';
 import { Roster } from './Roster';
 import { icon } from './format';
+import { ModalX } from '../../app/ui/Chrome';
 
 export type MenuTab = 'party' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
 export const MENU_TABS: [MenuTab, string, string][] = [['party', 'PARTY', 'menu_tactics'], ['camp', 'SHOP & REST', 'menu_shop'], ['archive', 'ARCHIVE', 'menu_archives'], ['quests', 'QUESTS', 'menu_quest'], ['codex', 'CODEX', 'menu_map'], ['options', 'OPTIONS', 'menu_settings']];
@@ -23,7 +24,7 @@ export function CampMenu({ tab, onTab, campaign, profile, settings, canRest, sai
     <div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${tab === 'camp' ? 'shop_bg' : 'hub_bg'}.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
     <header><nav className="tx-hubtabs" role="tablist" aria-label="Camp screens">{MENU_TABS.map(([id, label, ico]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => onTab(id)} data-testid={`tx-tab-${id}`}><img src={icon(ico)} alt=""/><span>{label}</span></button>)}</nav>
       <ul className="tx-wallet" aria-label="Wallet" data-testid="tx-wallet"><li><img src={icon('cur_shard')} alt="Fracture Shards"/><b data-testid="tx-shards">{profile.shards}</b></li>{Object.entries(MATERIALS).map(([m, name]) => <li key={m} title={name}><img src={icon(`mat_${m}`)} alt={name}/><b>{profile.materials[m] ?? 0}</b></li>)}</ul>
-      <button type="button" className="tx-btn quiet" onClick={onClose} data-testid="tx-menu-close">CLOSE <kbd>Esc</kbd></button></header>
+      <ModalX onClose={onClose} testId="tx-menu-close"/></header>
     <div className="tx-campbody">
       {said && <p className="tx-said" role="status">{said}</p>}
       {teach && <p className="tx-teach" role="note"><b>{LESSON_BY_ID.equipment.title}</b> {LESSON_BY_ID.equipment.text} <button type="button" className="tx-link-btn" onClick={() => onCampaign(mark(campaign, 'lesson:equipment'))} data-testid="tx-teach-ok">Got it</button></p>}

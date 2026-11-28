@@ -15,7 +15,7 @@ const FINISHERS: Record<string, [number, string, string?][]> = {
   vex: [[0, 'vex_r0'], [1, 'vex_v1', 'e1'], [2, 'vex_v2', 'e1'], [1, 'vex_r1'], [2, 'vex_r2']],
 };
 async function open(page: Page, encounter: string, party: string[], timing: string) {
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(timing);
+  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${timing}`).click();
   await page.getByTestId(`tx-card-${encounter}`).click(); if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click(); for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click();
   await page.getByTestId('tx-begin').click(); await wait(page, 'command');
 }
@@ -46,7 +46,7 @@ test('clip: the story opens, the party walks and fights', async ({ browser }) =>
   test.setTimeout(300000); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } }); const page = await ctx.newPage();
   const world = () => page.waitForFunction(() => (window as unknown as { __TXW_QA__?: { ctl: { ready: boolean } } }).__TXW_QA__?.ctl.ready === true);
   const walk = (t: string) => page.evaluate(id => { (window as unknown as { __TXW_QA__: { ctl: { request: string } } }).__TXW_QA__.ctl.request = id; }, t);
-  await page.goto('/?qa=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.waitForTimeout(2500); await page.getByTestId('tx-newgame').click(); await page.waitForTimeout(900); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-new-confirm').click();
+  await page.goto('/?qa=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.waitForTimeout(2500); await page.getByTestId('tx-newgame').click(); await page.waitForTimeout(900); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-new-confirm').click();
   for (let i = 0; i < 3; i++) { await page.waitForTimeout(3200); await page.getByTestId('tx-story-next').click(); }
   await page.waitForTimeout(3000); await page.getByTestId('tx-chapter-go').click(); await world(); await page.waitForTimeout(1500);
   for (const [key, ms] of [['w', 1300], ['a', 900], ['d', 1700], ['w', 600]] as const) { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); }

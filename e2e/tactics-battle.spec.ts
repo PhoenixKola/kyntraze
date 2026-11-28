@@ -4,7 +4,7 @@ type Q = { ctl: { mode: string; prompt: { elapsed: number; live: boolean; kind: 
 const snap = (page: Page) => page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl, a = c.state.active ? c.state.actors.find(x => x.id === c.state.active) : null; return { mode: c.mode, el: c.prompt?.elapsed ?? 0, live: !!c.prompt?.live, kinds: c.prompt?.kinds ?? [], pk: c.prompt?.kind ?? '', drive: a?.drive ?? 0, energy: a?.energy ?? 0, form: a?.form ?? 0, cds: a?.cooldowns ?? {}, outcome: c.result?.outcome ?? null, hp: a?.hp ?? 0, perfects: c.state.stats.perfects }; });
 const open = async (page: Page, id: string, opts: { training?: boolean; timing?: string } = {}) => {
   await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await expect(page.getByTestId('tx-menu')).toBeVisible();
-  if (opts.training) await page.getByTestId('tx-opt-training').check(); if (opts.timing) await page.getByTestId('tx-opt-timing').selectOption(opts.timing);
+  if (opts.training) await page.getByTestId('tx-opt-training').check(); if (opts.timing) await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${opts.timing}`).click();
   await page.getByTestId(`tx-card-${id}`).click(); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
 };
 /** a sensible human-ish policy driven only through keys */

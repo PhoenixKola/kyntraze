@@ -12,6 +12,9 @@ import { STATUSES } from '../content';
 import { portraitUrl } from '../presentation/views';
 import { Overlays, TimingMeter } from './BattleFx';
 import { usePad } from './usePad';
+import { TIMINGS } from './Options';
+import { ModalX } from '../../app/ui/Chrome';
+import { Select } from '../../app/ui/Select';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
 const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
@@ -131,8 +134,8 @@ export function BattleHud({ ctl, settings, contract = false, reward = null, titl
       <dl><div><dt>Turns</dt><dd>{ctl.result.turns}</dd></div><div><dt>Damage dealt</dt><dd>{Math.round(ctl.result.damageDealt)}</dd></div><div><dt>Damage taken</dt><dd>{Math.round(ctl.result.damageTaken)}</dd></div><div><dt>Perfect strikes</dt><dd>{ctl.result.perfects}</dd></div></dl>
       {contract && reward && <Rewards reward={reward} calm={settings.reduced} joined={joined}/>}
       {!(contract && reward) && <small>{note}</small>}<div className="tx-actions">{endings(ctl.result.outcome).map((x, i) => <button key={x.id} type="button" className={`tx-btn ${i === 0 ? 'primary' : ''}`} onClick={x.run} data-testid={x.id} autoFocus={i === 0}>{x.label}</button>)}</div></section></div>}
-    {paused && <div className="tx-results pause" data-testid="tx-pausemenu" role="dialog" aria-label="Paused"><section><button type="button" className="tx-x" onClick={() => { setPausedState(false); ctl.setPaused(false); }} aria-label="Close pause menu" data-testid="tx-pause-close">×</button><h2>PAUSED</h2>
-      <div className="tx-set"><label>Timing<select value={settings.timing} onChange={e => onSettings({ ...settings, timing: e.target.value as TacticsSettings['timing'] })} data-testid="tx-set-timing"><option value="standard">Standard (600 ms)</option><option value="extended">Extended (×1.6)</option><option value="auto">Automatic defence (×0.7)</option></select></label>
+    {paused && <div className="tx-results pause" data-testid="tx-pausemenu" role="dialog" aria-label="Paused"><section><ModalX onClose={() => { setPausedState(false); ctl.setPaused(false); }} label="Resume" testId="tx-pause-close"/><h2>PAUSED</h2>
+      <div className="tx-set"><Select label="Timing prompts" value={settings.timing} onChange={timing => onSettings({ ...settings, timing })} testId="tx-set-timing" choices={TIMINGS}/>
         <label className="chk"><input type="checkbox" checked={settings.quick} onChange={e => onSettings({ ...settings, quick: e.target.checked })}/>Quick presentation</label><label className="chk"><input type="checkbox" checked={settings.reduced} onChange={e => onSettings({ ...settings, reduced: e.target.checked })}/>Reduced effects</label></div>
       <div className="tx-actions col">{['RESUME', ...leaveLabels].map((l, i) => <button key={l} type="button" className={`tx-btn ${pausePick === i ? 'focus' : ''} ${i === 0 ? 'primary' : ''}`} onClick={() => [() => { setPausedState(false); ctl.setPaused(false); }, onSuspend, onLeave][i]()} onMouseEnter={() => setPausePick(i)} data-testid={['tx-resume', 'tx-tomenu', 'tx-leave'][i]}>{l}</button>)}</div><small>Saving keeps your place so you can resume. {contract ? 'Retreating gives up the battle: no reward, and supplies used stay used.' : 'Ending practice discards the battle.'}</small></section></div>}
     {mode === 'loading' && <div className="tx-loading" data-testid="tx-loading"><img src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false}/><p>PREPARING THE BATTLEFIELD</p></div>}
