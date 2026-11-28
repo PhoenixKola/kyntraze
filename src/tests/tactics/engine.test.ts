@@ -8,7 +8,8 @@ import type { BattleEvent, BattleState, Command, ReactionInput } from '../../tac
 
 const STD: ReactionInput = { kind: 'standard', grade: 'standard' };
 const foes = (s: BattleState) => s.actors.filter(a => a.side === 'enemy' && !a.ko);
-const hero = (s: BattleState) => actorOf(s, 'h0');
+/** the hero with its familiar held back, so a test sees only the command's own strikes */
+const hero = (s: BattleState) => { const h = actorOf(s, 'h0'); h.famCd = 99; return h; };
 const drain = (s: BattleState): void => { while (s.phase === 'reaction') react(s, STD); };
 const ev = <T extends BattleEvent['t']>(s: BattleState, t: T) => s.events.filter((e): e is Extract<BattleEvent, { t: T }> => e.t === t);
 /** Plays a battle with a command policy and a reaction policy until it ends. */

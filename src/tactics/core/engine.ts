@@ -1,8 +1,8 @@
 /** Fracture Tactics battle engine. Commands -> validated state transition -> ordered typed events. No Phaser, DOM, clocks or Math.random: the same seed and the same commands always give the same battle, and a snapshot restores it exactly. Animation never decides anything; the presenter only plays the events returned here. */
-import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, STATUSES } from '../content';
+import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, OVERDRIVE, STATUSES } from '../content';
 import { nextRng, seedState } from './rng';
 import { RULES, reactionMul } from './rules';
-import type { AbilityDef, Actor, BattleEvent, BattleState, Command, EnemyDef, EventBody, FormDef, HeroDef, HitExtra, Intent, ReactionInput, StatusDef, Stats, StatusInst, TimingGrade } from './types';
+import type { AbilityDef, Actor, BattleEvent, BattleState, Command, EncounterSize, EnemyDef, EventBody, PartSpec, FormDef, HeroDef, HitExtra, Intent, ReactionInput, StatusDef, Stats, StatusInst, TimingGrade } from './types';
 
 const CAP_EVENTS = 900;
 export const actorOf = (s: BattleState, id: string): Actor => { const a = s.actors.find(x => x.id === id); if (!a) throw new Error(`unknown actor ${id}`); return a; };
@@ -16,7 +16,8 @@ function rand(s: BattleState): number { const [v, n] = nextRng(s.rng); s.rng = n
 const statusMul = (a: Actor, key: 'spdMul' | 'dmgMul' | 'basicMul' | 'takenMul'): number => a.statuses.reduce((m, st) => m * (STATUSES[st.id][key] ?? 1), 1);
 const statusWith = <K extends keyof StatusDef>(a: Actor, key: K): StatusInst | undefined => a.statuses.find(st => STATUSES[st.id][key] !== undefined);
 export const effSpd = (a: Actor): number => Math.max(1, a.stats.spd * (formDef(a)?.spd ?? 1) * statusMul(a, 'spdMul'));
-export const critChance = (a: Actor): number => Math.min(1, a.stats.crit + (formDef(a)?.crit ?? 0));
+const overdriveOf = (a: Actor) => (a.side === 'hero' && a.odLeft > 0 ? OVERDRIVE[a.defId]?.[a.form] ?? null : null);
+export const critChance = (a: Actor): number => Math.min(1, a.stats.crit + (formDef(a)?.crit ?? 0) + (overdriveOf(a)?.crit ?? 0));
 const delayTo = (a: Actor, delay: number): number => Math.max(1, Math.ceil((RULES.tickBase * delay) / effSpd(a)));
 const clampRes = (v: number, max: number) => Math.max(0, Math.min(max, v));
 const half = (a: Actor, v: number) => (a.form > 0 ? Math.floor(v / 2) : v);
@@ -33,20 +34,32 @@ export function normalizeParty(party?: string[]): string[] {
 export function createBattle(encounterId: string, seed: number, opts: BattleOptions = {}): BattleState {
   const enc = ENCOUNTERS[encounterId]; if (!enc) throw new Error(`unknown encounter ${encounterId}`);
   const party = normalizeParty(opts.party), size = enc.sizes[party.length - 1], actors: Actor[] = [];
-  party.forEach((id, slot) => { const d = HEROES[id]; actors.push(mkActor(`h${slot}`, 'hero', slot, id, d.name, d.maxHp, d.stats, null, opts.training ? 100 : 0)); });
-  const counts: Record<string, number> = {};
-  size.enemies.forEach((id, slot) => {
-    const d = ENEMIES[id]; counts[id] = (counts[id] ?? 0) + 1; const same = size.enemies.filter(x => x === id).length;
-    const stats: Stats = { ...d.stats, atk: Math.round(d.stats.atk * size.atk), pow: Math.round(d.stats.pow * size.atk), spd: Math.round(d.stats.spd * size.spd) };
-    actors.push(mkActor(`e${slot}`, 'enemy', slot, id, same > 1 ? `${d.name} ${String.fromCharCode(64 + counts[id])}` : d.name, Math.round(d.maxHp * size.hp), stats, Math.round(d.breakMax * (1 + (size.hp - 1) * 0.5)), 0));
-  });
-  const s: BattleState = { v: 2, encounter: encounterId, seed, rng: seedState(seed), tick: 0, actors, phase: 'command', active: null, actionSeq: 0, pending: null, evSeq: 0, events: [], outcome: null, stats: { turns: 0, damageDealt: 0, damageTaken: 0, perfects: 0, rounds: 0 }, training: !!opts.training };
+  party.forEach((id, slot) => { const d = HEROES[id], h = mkActor(`h${slot}`, 'hero', slot, id, d.name, d.maxHp, d.stats, null, opts.training ? 100 : 0); if (opts.training) h.od = RULES.odMax; actors.push(h); });
+  const counts: Record<string, number> = {}, total = (id: string) => size.enemies.filter(x => x === id).length;
+  size.enemies.forEach(id => { counts[id] = (counts[id] ?? 0) + 1; actors.push(mkFoe(actors, id, size, total(id) > 1 ? counts[id] : 0)); });
+  const s: BattleState = { v: 3, encounter: encounterId, seed, rng: seedState(seed), tick: 0, actors, phase: 'command', active: null, actionSeq: 0, pending: null, evSeq: 0, events: [], outcome: null, stats: { turns: 0, damageDealt: 0, damageTaken: 0, perfects: 0, rounds: 0 }, training: !!opts.training, echo: null };
+  for (const core of s.actors.filter(a => a.side === 'enemy' && !a.partOf)) addParts(s, core, ENEMIES[core.defId].parts ?? [], true);
   emit(s, { t: 'battle_start', encounter: encounterId });
   for (const a of s.actors) if (a.side === 'enemy') chooseIntent(s, a);
   advance(s); return s;
 }
+/** A foe with its encounter scaling; `n` labels duplicates A, B, C. */
+function mkFoe(actors: Actor[], id: string, size: EncounterSize, n: number): Actor {
+  const d = ENEMIES[id], slot = actors.filter(a => a.side === 'enemy').length;
+  const stats: Stats = { ...d.stats, atk: Math.round(d.stats.atk * size.atk), pow: Math.round(d.stats.pow * size.atk), spd: Math.round(d.stats.spd * size.spd) };
+  return mkActor(`e${slot}`, 'enemy', slot, id, n ? `${d.name} ${String.fromCharCode(64 + n)}` : d.name, Math.round(d.maxHp * size.hp), stats, d.breakMax ? Math.round(d.breakMax * (1 + (size.hp - 1) * 0.5)) : null, 0);
+}
+const sizeOf = (s: BattleState): EncounterSize => ENCOUNTERS[s.encounter].sizes[Math.max(0, s.actors.filter(a => a.side === 'hero').length - 1)];
+/** Raises boss parts or reinforcements mid-battle. */
+function join(s: BattleState, by: Actor, id: string, n: number, part: boolean, silent: boolean): Actor {
+  const a = mkFoe(s.actors, id, sizeOf(s), n); if (part) a.partOf = by.id; else a.summoned = true;
+  a.nextAct = s.tick + delayTo(a, 1); s.actors.push(a); if (!silent) { emit(s, { t: 'spawn', actor: a.id, by: by.id, defId: id }); chooseIntent(s, a); } return a;
+}
+function addParts(s: BattleState, core: Actor, parts: PartSpec[], silent: boolean) {
+  for (const spec of parts) for (let i = 0; i < spec.count; i++) join(s, core, spec.enemy, spec.count > 1 ? i + 1 : 0, true, silent);
+}
 function mkActor(id: string, side: 'hero' | 'enemy', slot: number, defId: string, name: string, maxHp: number, stats: Stats, breakMax: number | null, drive: number): Actor {
-  const a: Actor = { id, side, slot, defId, name, maxHp, hp: maxHp, stats: { ...stats }, energy: side === 'hero' ? RULES.startEnergy : 0, drive, od: 0, shield: 0, nextAct: 0, ko: false, statuses: [], cooldowns: {}, form: 0, formLeft: 0, guard: false, intent: null, brk: breakMax ? { max: breakMax, cur: breakMax, exposed: false, exposeTurns: 0, resist: 0 } : null, phase: 0, stagger: false, focus: null };
+  const a: Actor = { id, side, slot, defId, name, maxHp, hp: maxHp, stats: { ...stats }, energy: side === 'hero' ? RULES.startEnergy : 0, drive, od: 0, shield: 0, nextAct: 0, ko: false, statuses: [], cooldowns: {}, form: 0, formLeft: 0, guard: false, intent: null, brk: breakMax ? { max: breakMax, cur: breakMax, exposed: false, exposeTurns: 0, resist: 0 } : null, phase: 0, stagger: false, focus: null, odLeft: 0, famCd: 0, partOf: null, summoned: false, queued: null, spent: [], acted: 0 };
   a.nextAct = Math.ceil(RULES.tickBase / effSpd(a)); return a;
 }
 
@@ -75,6 +88,7 @@ export function whyNot(s: BattleState, a: Actor, ab: AbilityDef, target?: string
     const least = Math.min(...higher.map(f => f.entry)); return a.drive < least ? `Needs ${least} Drive` : null;
   }
   if (ab.kind === 'revert' && a.form === 0) return 'Already in base form';
+  if (ab.kind === 'overdrive') { if (a.form === 0) return 'Transform first'; if (a.odLeft > 0) return 'Overdrive is already running'; if (a.od < RULES.odMax) return `Overdrive ${Math.floor(a.od)} / ${RULES.odMax}`; }
   if (target !== undefined && needsTarget(ab) && !legalTargets(s, a, ab).includes(target)) return 'Invalid target';
   return null;
 }
@@ -110,11 +124,21 @@ function matchup(src: Actor, tgt: Actor, ab: AbilityDef): number {
   if (f?.passive === 'hunter' && (aimed || marked(tgt))) m *= RULES.passive.hunter;
   if (ab.bonus && (ab.bonus.when === 'aimedAtMe' ? aimed : marked(tgt))) m *= ab.bonus.mul;
   if (ab.bossMul && tgt.side === 'enemy' && enemyDef(tgt).boss) m *= ab.bossMul;
+  if (src.side === 'hero' && src.odLeft > 0) m *= RULES.od.dmg;
   return m;
 }
+/** What gets through a foe's armour and, for a core, the shield its living parts hold up. */
+export function guardFactor(s: BattleState, tgt: Actor): number {
+  if (tgt.side !== 'enemy') return 1; const d = enemyDef(tgt);
+  const armour = d.armor && !tgt.brk?.exposed ? d.armor : 1;
+  if (!s.actors.some(x => x.partOf === tgt.id && !x.ko)) return armour;
+  const stages = (d.phases ?? []).slice(0, tgt.phase).reverse().find(q => q.shielded !== undefined)?.shielded ?? d.shielded ?? 1;
+  return armour * stages;
+}
 /** One hit: max(1, round(stat * coef * 100/(100+DEF) * matchup * weakness * crit * timing * guard * reaction * exposed)). */
-export function calcHit(src: Actor, tgt: Actor, ab: AbilityDef, coef: number, m: Mods): number {
-  const v = statOf(src, ab.stat) * coef * (100 / (100 + Math.max(0, tgt.stats.def))) * matchup(src, tgt, ab) * weakness(tgt, ab.element) * (m.crit ? RULES.crit : 1) * (m.timing === 'perfect' ? RULES.perfectAttack : 1) * (m.guard ? RULES.guard.mul : 1) * m.react * (tgt.brk?.exposed ? RULES.expose : 1);
+export function calcHit(src: Actor, tgt: Actor, ab: AbilityDef, coef: number, m: Mods, through = 1): number {
+  if (through <= 0) return 0;
+  const v = statOf(src, ab.stat) * coef * (100 / (100 + Math.max(0, tgt.stats.def))) * matchup(src, tgt, ab) * weakness(tgt, ab.element) * (m.crit ? RULES.crit : 1) * (m.timing === 'perfect' ? RULES.perfectAttack : 1) * (m.guard ? RULES.guard.mul : 1) * m.react * (tgt.brk?.exposed ? RULES.expose : 1) * through;
   return Math.max(1, Math.round(v));
 }
 /** Applies a final damage amount, banks it into delayed marks, and records the event. */
@@ -123,19 +147,30 @@ function apply(s: BattleState, srcId: string, tgt: Actor, raw: number, info: { c
   tgt.hp = Math.max(0, tgt.hp - dmg); const killed = tgt.hp <= 0;
   if (tgt.side === 'enemy') s.stats.damageDealt += dmg; else s.stats.damageTaken += dmg;
   if (!info.det) for (const st of tgt.statuses) { const feed = STATUSES[st.id].delayed?.feed; if (feed) st.stored += dmg * feed; }
-  emit(s, { t: 'hit', source: srcId, target: tgt.id, dmg: raw, hp: tgt.hp, maxHp: tgt.maxHp, exposed, killed, ...info });
+  emit(s, { t: 'hit', source: srcId, target: tgt.id, dmg: raw, hp: tgt.hp, maxHp: tgt.maxHp, exposed, killed, ...(raw === 0 ? { immune: true } : {}), ...info });
   if (killed) knockOut(s, tgt);
   return dmg;
 }
 function damage(s: BattleState, src: Actor, tgt: Actor, ab: AbilityDef, coef: number, m: Mods, idx: number, of: number, extra: HitExtra & { reaction?: string } = {}): number {
   if (tgt.ko) return 0;
   const weak = weakness(tgt, ab.element);
-  return apply(s, src.id, tgt, calcHit(src, tgt, ab, coef, m), { crit: m.crit, weak: weak > 1 ? 1 : weak < 1 ? -1 : 0, idx, of, guard: m.guard, ...extra });
+  const through = guardFactor(s, tgt);
+  return apply(s, src.id, tgt, calcHit(src, tgt, ab, coef, m, through), { crit: m.crit && through > 0, weak: weak > 1 ? 1 : weak < 1 ? -1 : 0, idx, of, guard: m.guard, ...extra });
 }
+function endOverdrive(s: BattleState, a: Actor, reason: 'spent' | 'form' | 'ko') { if (a.odLeft <= 0) return; a.odLeft = 0; emit(s, { t: 'overdrive', actor: a.id, on: false, form: a.form, reason }); }
+/** Everything a broken or fallen actor was holding up for others goes with it. */
+function dispelFrom(s: BattleState, source: Actor) { for (const a of s.actors) for (const st of [...a.statuses]) if (st.source === source.id && STATUSES[st.id].bound) dropStatus(s, a, st.id); }
 function knockOut(s: BattleState, a: Actor) {
-  a.ko = true; a.hp = 0; a.statuses = []; a.intent = null; a.guard = false; a.stagger = false;
+  endOverdrive(s, a, 'ko'); a.ko = true; a.queued = null; a.hp = 0; a.statuses = []; a.intent = null; a.guard = false; a.stagger = false;
   if (a.form > 0) { emit(s, { t: 'form', actor: a.id, op: 'exit', form: 0, reason: 'ko' }); a.form = 0; a.formLeft = 0; }
-  emit(s, { t: 'ko', actor: a.id });
+  emit(s, { t: 'ko', actor: a.id }); dispelFrom(s, a);
+  if (a.side !== 'enemy') return;
+  for (const part of s.actors.filter(x => x.partOf === a.id && !x.ko)) knockOut(s, part);
+  const core = a.partOf ? actorOf(s, a.partOf) : null; if (!core || core.ko) return;
+  // a destroyed part staggers its core open; the last one may start the next phase
+  if (core.brk && !core.brk.exposed) { core.brk.cur = 0; core.brk.exposed = true; core.brk.exposeTurns = 1; core.intent = null; core.queued = null; emit(s, { t: 'break', actor: core.id }); }
+  if (!s.actors.some(x => x.partOf === core.id && !x.ko)) { emit(s, { t: 'shield', actor: core.id, on: false }); checkPhase(s, core); }
+  if (!core.intent) chooseIntent(s, core);
 }
 function breakBy(s: BattleState, tgt: Actor, power: number, element: AbilityDef['element']) {
   const b = tgt.brk; if (!b || tgt.ko || power <= 0 || b.exposed || b.resist > 0) return;
@@ -144,7 +179,8 @@ function breakBy(s: BattleState, tgt: Actor, power: number, element: AbilityDef[
   if (b.cur > 0) return;
   b.exposed = true; b.exposeTurns = 1; emit(s, { t: 'break', actor: tgt.id });
   // the break interrupts what it was about to do; ordinary foes also lose their next turn, bosses only lose the plan
-  tgt.intent = null; if (!enemyDef(tgt).boss) { tgt.stagger = true; emit(s, { t: 'stagger', actor: tgt.id }); } else chooseIntent(s, tgt);
+  tgt.intent = null; tgt.queued = null; dispelFrom(s, tgt); for (const st of [...tgt.statuses]) if (STATUSES[st.id].fragile) dropStatus(s, tgt, st.id);
+  if (!enemyDef(tgt).boss) { tgt.stagger = true; emit(s, { t: 'stagger', actor: tgt.id }); } else chooseIntent(s, tgt);
 }
 const breakHit = (s: BattleState, src: Actor, tgt: Actor, ab: AbilityDef, scale = 1) => breakBy(s, tgt, ab.breakPower * (formDef(src)?.breakMul ?? 1) * scale, ab.element);
 function applyStatus(s: BattleState, src: Actor, to: Actor, id: string, actionId: number, stacks = 1, powerMul = 1) {
@@ -168,10 +204,13 @@ function detonate(s: BattleState, tgt: Actor, st: StatusInst) {
 }
 function checkPhase(s: BattleState, a: Actor) {
   if (a.side !== 'enemy' || a.ko) return; const phases = enemyDef(a).phases; if (!phases) return;
-  while (a.phase < phases.length && a.hp / a.maxHp <= phases[a.phase].at) {
-    const p = phases[a.phase]; a.phase++; if (p.spdMul) a.stats.spd *= p.spdMul;
+  while (a.phase < phases.length) {
+    const p = phases[a.phase], due = p.partsDown ? !s.actors.some(x => x.partOf === a.id && !x.ko) : a.hp / a.maxHp <= p.at; if (!due) return;
+    a.phase++; if (p.spdMul) { a.stats.spd *= p.spdMul; for (const part of s.actors) if (part.partOf === a.id) part.stats.spd *= p.spdMul; }
     if (p.resetBreak && a.brk) { a.brk.cur = a.brk.max; a.brk.exposed = false; a.brk.exposeTurns = 0; a.brk.resist = 1; }
-    a.stagger = false; a.intent = null; emit(s, { t: 'phase', actor: a.id, phase: a.phase, id: p.id, text: p.text }); chooseIntent(s, a);
+    a.stagger = false; a.intent = null; a.queued = null; a.spent = []; emit(s, { t: 'phase', actor: a.id, phase: a.phase, id: p.id, text: p.text });
+    if (p.parts) { addParts(s, a, p.parts, false); emit(s, { t: 'shield', actor: a.id, on: true }); }
+    chooseIntent(s, a);
   }
 }
 function emitResource(s: BattleState, a: Actor) { if (a.side === 'hero') emit(s, { t: 'resource', actor: a.id, energy: a.energy, drive: a.drive, od: a.od }); }
@@ -179,28 +218,47 @@ function emitResource(s: BattleState, a: Actor) { if (a.side === 'hero') emit(s,
 /* ------------------------------------------------------------------ enemy intent */
 const aimWeight = (t: Actor) => (RULES.formation[t.slot] ?? 1) * t.statuses.reduce((m, st) => m * (STATUSES[st.id].draw ?? 1), 1);
 function pickTarget(s: BattleState, a: Actor, ab: AbilityDef): string[] {
-  const row = opposing(s, a); if (!row.length) return [];
+  if (ab.target === 'self' || ab.summon) return [a.id];
+  const row = ab.friendly ? alive(s, a.side) : opposing(s, a); if (!row.length) return [];
   if (ab.target === 'all') return row.map(x => x.id);
+  if (ab.friendly) { const others = row.filter(x => x.id !== a.id), list = others.length ? others : row; return [list.reduce((b, x) => (x.hp / x.maxHp < b.hp / b.maxHp ? x : b)).id]; }
   if (ab.pick === 'lowestHp') return [row.reduce((b, x) => (x.hp / x.maxHp < b.hp / b.maxHp ? x : b)).id];
   if (ab.pick === 'focus' && a.focus && row.some(x => x.id === a.focus)) return [a.focus];
   let r = rand(s) * row.reduce((t, x) => t + aimWeight(x), 0);
   for (const x of row) { r -= aimWeight(x); if (r < 0) return [x.id]; }
   return [row[row.length - 1].id];
 }
+/** Would choosing this move accomplish anything right now? */
+function useful(s: BattleState, a: Actor, ab: AbilityDef): boolean {
+  if (ab.once && a.spent.includes(ab.id)) return false;
+  if (ab.summon) { const alike = s.actors.filter(x => x.defId === ab.summon!.enemy && !x.ko).length; return alike < ab.summon.max && alive(s, 'enemy').length < RULES.foeCap; }
+  if (ab.mimic && !s.echo) return false;
+  if (ab.mend) return alive(s, a.side).some(x => x.hp < x.maxHp * 0.85);
+  if (ab.friendly && ab.status?.length) { const others = alive(s, a.side).filter(x => x.id !== a.id); return others.length > 0 && others.some(x => ab.status!.some(q => !x.statuses.some(st => st.id === q.id))); }
+  if (!ab.hits.length && ab.target === 'self' && ab.status?.length) return ab.status.some(q => !a.statuses.some(st => st.id === q.id));
+  return true;
+}
 export function chooseIntent(s: BattleState, a: Actor, retarget = false) {
   if (a.ko || !opposing(s, a).length) { a.intent = null; return; }
-  let pool = abilitiesOf(s, a).filter(ab => (a.cooldowns[ab.id] ?? 0) === 0); if (!pool.length) pool = abilitiesOf(s, a).slice(0, 1);
-  const total = pool.reduce((t, ab) => t + (ab.weight ?? 1), 0); let r = rand(s) * total, ab = pool[pool.length - 1];
-  for (const c of pool) { r -= c.weight ?? 1; if (r < 0) { ab = c; break; } }
-  const targets = pickTarget(s, a, ab); a.focus = targets[0] ?? a.focus; a.intent = { ability: ab.id, targets }; emit(s, { t: 'intent', actor: a.id, ability: ab.id, targets, ...(retarget ? { retarget } : {}) });
+  const kit = abilitiesOf(s, a), def = enemyDef(a);
+  let ab: AbilityDef | undefined = a.queued ? ABILITIES[a.queued] : undefined;
+  if (!ab && def.opening && a.acted < def.opening.length) ab = ABILITIES[def.opening[a.acted]];
+  if (ab && !a.queued && !useful(s, a, ab)) ab = undefined;
+  if (!ab) {
+    const free = kit.filter(x => (x.weight ?? 1) > 0);
+    let pool = free.filter(x => (a.cooldowns[x.id] ?? 0) === 0 && useful(s, a, x)); if (!pool.length) pool = free.filter(x => useful(s, a, x)); if (!pool.length) pool = free.slice(0, 1);
+    const total = pool.reduce((t, x) => t + (x.weight ?? 1), 0); let r = rand(s) * total; ab = pool[pool.length - 1];
+    for (const c of pool) { r -= c.weight ?? 1; if (r < 0) { ab = c; break; } }
+  }
+  const targets = pickTarget(s, a, ab); if (!ab.friendly && ab.target !== 'self') a.focus = targets[0] ?? a.focus; a.intent = { ability: ab.id, targets }; emit(s, { t: 'intent', actor: a.id, ability: ab.id, targets, ...(retarget ? { retarget } : {}) });
 }
 
 /* ------------------------------------------------------------------ turn flow */
 const pickNext = (s: BattleState): Actor | null => { let best: Actor | null = null; for (const a of s.actors) { if (a.ko) continue; if (!best || a.nextAct < best.nextAct || (a.nextAct === best.nextAct && (effSpd(a) > effSpd(best) || (effSpd(a) === effSpd(best) && a.id < best.id)))) best = a; } return best; };
 function settle(s: BattleState): boolean {
   if (s.outcome) return true;
-  const heroes = alive(s, 'hero').length, foes = alive(s, 'enemy').length;
-  if (foes === 0 && heroes > 0) { s.outcome = 'won'; s.phase = 'won'; } else if (heroes === 0) { s.outcome = 'lost'; s.phase = 'lost'; } else return false;
+  const heroes = alive(s, 'hero').length, foes = alive(s, 'enemy').filter(x => !x.summoned).length;
+  if (foes === 0 && heroes > 0) { for (const x of alive(s, 'enemy')) knockOut(s, x); s.outcome = 'won'; s.phase = 'won'; } else if (heroes === 0) { s.outcome = 'lost'; s.phase = 'lost'; } else return false;
   s.active = null; s.pending = null; emit(s, { t: 'end', outcome: s.outcome }); return true;
 }
 /** Runs the clock forward until a decision is needed (a hero command or a defensive reaction) or the battle is decided. */
@@ -219,14 +277,27 @@ export function advance(s: BattleState): void {
 function enemyTurn(s: BattleState, a: Actor): boolean {
   if (a.stagger) { a.stagger = false; emit(s, { t: 'stagger', actor: a.id }); finishAction(s, a, null, RULES.staggerDelay); return true; }
   let intent: Intent | null = a.intent; if (!intent) { chooseIntent(s, a); intent = a.intent; } if (!intent) return true;
-  const ab = ABILITIES[intent.ability]; let targets = intent.targets.filter(id => !actorOf(s, id).ko);
+  const ab = ABILITIES[intent.ability], own = !!ab.friendly || ab.target === 'self' || !!ab.summon; let targets = intent.targets.filter(id => !actorOf(s, id).ko);
   if (!targets.length || (ab.target !== 'all' && targets.length !== intent.targets.length)) { targets = pickTarget(s, a, ab); a.intent = { ability: ab.id, targets }; emit(s, { t: 'intent', actor: a.id, ability: ab.id, targets, retarget: true }); }
-  if (ab.target === 'all') targets = opposing(s, a).map(x => x.id);
+  if (ab.target === 'all') targets = (own ? alive(s, a.side) : opposing(s, a)).map(x => x.id);
   if (!targets.length) return true;
-  s.actionSeq++; const crit = rand(s) < a.stats.crit;
+  s.actionSeq++; const crit = rand(s) < a.stats.crit; a.acted++; if (a.queued === ab.id) a.queued = null; if (ab.once) a.spent.push(ab.id);
   emit(s, { t: 'action', actor: a.id, ability: ab.id, targets, kind: ab.kind, actionId: s.actionSeq });
-  if (ab.reaction && ab.reaction.length) { s.pending = { actor: a.id, ability: ab.id, targets, crit, actionId: s.actionSeq, kinds: ab.reaction }; s.phase = 'reaction'; emit(s, { t: 'reaction_prompt', actor: a.id, ability: ab.id, targets, kinds: ab.reaction }); return false; }
-  resolveEnemy(s, a, ab, targets, crit, { kind: 'none', grade: 'none' }); finishAction(s, a, ab); return true;
+  for (const id of ab.drops ?? []) dropStatus(s, a, id);
+  if (!own && ab.hits.length && ab.reaction?.length) { s.pending = { actor: a.id, ability: ab.id, targets, crit, actionId: s.actionSeq, kinds: ab.reaction }; s.phase = 'reaction'; emit(s, { t: 'reaction_prompt', actor: a.id, ability: ab.id, targets, kinds: ab.reaction }); return false; }
+  if (own) support(s, a, ab, targets); else resolveEnemy(s, a, ab, targets, crit, { kind: 'none', grade: 'none' });
+  finishAction(s, a, ab); return true;
+}
+/** A foe's move on its own side: buffs, mending, stances, reinforcements and locked wind-ups. */
+function support(s: BattleState, a: Actor, ab: AbilityDef, targets: string[]) {
+  for (const id of targets) {
+    const t = actorOf(s, id); if (t.ko) continue;
+    if (ab.mend) { const gain = Math.min(t.maxHp - t.hp, Math.round(t.maxHp * ab.mend)); if (gain > 0) { t.hp += gain; emit(s, { t: 'mend', actor: t.id, amount: gain, hp: t.hp }); } }
+    for (const st of ab.status ?? []) if (st.to !== 'self' && !(ab.friendly && t.id === a.id && STATUSES[st.id].bound)) applyStatus(s, a, t, st.id, s.actionSeq, st.stacks ?? 1);
+  }
+  for (const st of ab.status ?? []) if (st.to === 'self') applyStatus(s, a, a, st.id, s.actionSeq, st.stacks ?? 1);
+  if (ab.summon) { const alike = () => s.actors.filter(x => x.defId === ab.summon!.enemy && !x.ko).length; for (let i = 0; i < ab.summon.count && alike() < ab.summon.max && alive(s, 'enemy').length < RULES.foeCap; i++) join(s, a, ab.summon.enemy, s.actors.filter(x => x.defId === ab.summon!.enemy).length + 1, !!ENEMIES[ab.summon.enemy].part, false); if (ab.summon && ENEMIES[ab.summon.enemy].part) emit(s, { t: 'shield', actor: a.id, on: true }); }
+  if (ab.queues) a.queued = ab.queues;
 }
 function resolveEnemy(s: BattleState, a: Actor, ab: AbilityDef, targets: string[], crit: boolean, r: ReactionInput) {
   const eligible = r.kind === 'standard' || r.kind === 'none' || (ab.reaction ?? []).includes(r.kind);
@@ -240,16 +311,21 @@ function resolveEnemy(s: BattleState, a: Actor, ab: AbilityDef, targets: string[
     if (st) { evading.add(t.id); dropStatus(s, t, st.id); }
     else if (formDef(t)?.passive === 'evasion' && !((t.cooldowns._evasion ?? 0) > 0)) { evading.add(t.id); perfected.add(t.id); t.cooldowns._evasion = RULES.passive.evasionEvery; }
   }
-  const hurt = new Set<string>(), guarded = new Set<string>();
+  const hurt = new Set<string>(), guarded = new Set<string>(), reached = new Set<string>();
+  // a mimic strikes with what it just watched
+  const copied = ab.mimic && s.echo ? Math.min(RULES.mimicCap, s.echo.coef * ab.mimic) / Math.max(0.01, ab.hits.reduce((t, h) => t + h.coef, 0)) : 1, used: AbilityDef = ab.mimic && s.echo ? { ...ab, element: s.echo.element } : ab;
   ab.hits.forEach((h, i) => {
     for (const t of tgts) {
       if (t.ko) continue; if (t.guard) guarded.add(t.id);
       if (mul === 0 || evading.has(t.id)) { emit(s, { t: 'dodged', source: a.id, target: t.id, idx: i, ...(evading.has(t.id) ? { evade: true } : {}) }); continue; }
-      const d = damage(s, a, t, ab, h.coef, { crit, timing: 'ok', guard: t.guard, react: mul }, i, ab.hits.length, kind === 'none' ? {} : { reaction: `${kind}:${grade}` }); if (d > 0) hurt.add(t.id);
+      reached.add(t.id); const d = damage(s, a, t, used, h.coef * copied, { crit, timing: 'ok', guard: t.guard, react: mul }, i, ab.hits.length, kind === 'none' ? {} : { reaction: `${kind}:${grade}` }); if (d > 0) hurt.add(t.id);
     }
   });
   for (const id of guarded) { const t = actorOf(s, id); if (t.guard) { t.guard = false; emit(s, { t: 'guard', actor: t.id, on: false }); } }
-  for (const id of hurt) { const t = actorOf(s, id); if (!t.ko) { t.drive = clampRes(t.drive + half(t, RULES.hitDrive), RULES.driveMax); emitResource(s, t); } }
+  for (const id of reached) { const t = actorOf(s, id); if (t.ko) continue; for (const st of ab.status ?? []) if (st.to !== 'self') applyStatus(s, a, t, st.id, s.actionSeq, st.stacks ?? 1); if (ab.drain) { t.energy = clampRes(t.energy - ab.drain, RULES.energyMax); emitResource(s, t); } }
+  for (const st of ab.status ?? []) if (st.to === 'self' && !a.ko) applyStatus(s, a, a, st.id, s.actionSeq, st.stacks ?? 1);
+  if (ab.queues && !a.ko) a.queued = ab.queues;
+  for (const id of hurt) { const t = actorOf(s, id); if (!t.ko) { t.drive = clampRes(t.drive + half(t, RULES.hitDrive), RULES.driveMax); if (t.form > 0 && t.odLeft === 0) t.od = clampRes(t.od + RULES.od.onHit, RULES.odMax); emitResource(s, t); } }
   counters(s, a, tgts, kind === 'parry' && grade === 'perfect', perfected);
 }
 /** Answers to a hostile action: each targeted hero counters at most once (its stance, or the Stillfire echo); a perfect parry grants one ordinary counter if nobody else answered it that way. Counters never trigger anything further. */
@@ -280,6 +356,8 @@ export function react(s: BattleState, r: ReactionInput): boolean {
 
 /** End-of-action bookkeeping shared by heroes and foes: cooldowns, statuses, break exposure, form drain, delay, next intent. */
 function finishAction(s: BattleState, a: Actor, ab: AbilityDef | null, delayOverride?: number, entering = false) {
+  if (a.famCd > 0) a.famCd--;
+  if (a.odLeft > 0 && ab?.kind !== 'overdrive') { if (a.odLeft === 1) endOverdrive(s, a, 'spent'); else a.odLeft--; }
   const delay = delayOverride ?? ab?.delay ?? 1;
   if (a.ko) { settle(s); return; }
   // cooldowns: the one just set does not tick on its own cast
@@ -301,10 +379,10 @@ function finishAction(s: BattleState, a: Actor, ab: AbilityDef | null, delayOver
     const f = formDef(a); if (f) { a.drive = clampRes(a.drive - f.drain, RULES.driveMax); a.formLeft--; if (a.drive <= 0 || a.formLeft <= 0) exitForm(s, a, a.formLeft <= 0 ? 'limit' : 'drain'); }
   }
   a.nextAct = s.tick + delayTo(a, delay); emitResource(s, a);
-  if (a.side === 'enemy') { a.intent = null; chooseIntent(s, a); }
+  if (a.side === 'enemy' && !a.stagger) { a.intent = null; chooseIntent(s, a); }
   settle(s);
 }
-function exitForm(s: BattleState, a: Actor, reason: 'manual' | 'drain' | 'limit') { emit(s, { t: 'form', actor: a.id, op: 'exit', form: 0, reason }); a.form = 0; a.formLeft = 0; }
+function exitForm(s: BattleState, a: Actor, reason: 'manual' | 'drain' | 'limit') { endOverdrive(s, a, 'form'); emit(s, { t: 'form', actor: a.id, op: 'exit', form: 0, reason }); a.form = 0; a.formLeft = 0; }
 
 /* ------------------------------------------------------------------ hero commands */
 export interface CommandResult { ok: boolean; reason?: string }
@@ -325,14 +403,27 @@ function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) {
   if (ab.kind === 'guard') { a.guard = true; emit(s, { t: 'guard', actor: a.id, on: true }); }
   if (ab.kind === 'transform') { const id = cmd.form ?? defaultForm(a)!, next = heroDef(a).forms[id]; a.drive = clampRes(a.drive - RULES.transform.cost, RULES.driveMax); a.form = next.id; a.formLeft = next.maxActs; entering = true; emit(s, { t: 'form', actor: a.id, op: 'enter', form: next.id, reason: 'manual' }); }
   if (ab.kind === 'revert') exitForm(s, a, 'manual');
-  const tgts = targets.map(id => actorOf(s, id)), consumed = new Set<string>();
+  if (ab.kind === 'overdrive') { a.od = 0; a.odLeft = RULES.od.actions; emit(s, { t: 'overdrive', actor: a.id, on: true, form: a.form }); const o = overdriveOf(a); if (o?.onStart) applyStatus(s, a, a, o.onStart, s.actionSeq); }
+  const tgts = targets.map(id => actorOf(s, id)), consumed = new Set<string>(), od = overdriveOf(a), foes = ab.target !== 'self' && ab.target !== 'ally';
+  // a foe that has stepped out of phase lets this whole action pass through it
+  const missed = new Set<string>(); if (ab.hits.length) for (const t of tgts) { const st = t.side !== a.side && statusWith(t, 'evade'); if (st) { missed.add(t.id); dropStatus(s, t, st.id); } }
   if (ab.hits.length) {
-    const crit = rand(s) < critChance(a), plan = hitPlan(ab, targets);
-    ab.hits.forEach((h, i) => { for (const id of plan[i]) { const t = actorOf(s, id); if (t.ko) continue; damage(s, a, t, ab, h.coef, { crit, timing, guard: false, react: 1 }, i, ab.hits.length); } });
-    if (ab.execute) for (const t of tgts) if (!t.ko && t.side === 'enemy' && !enemyDef(t).boss && t.hp / t.maxHp <= ab.execute) apply(s, a.id, t, t.hp, { crit: false, weak: 0, idx: ab.hits.length - 1, of: ab.hits.length, guard: false, execute: true });
-    if (ab.consume) consumeMarks(s, a, ab, tgts, consumed);
-    for (const t of tgts) { if (t.ko || t.side === a.side) continue; breakHit(s, a, t, ab); checkPhase(s, t); }
+    const crit = rand(s) < critChance(a), plan = hitPlan(ab, targets), dealt = new Map<string, number>(), reflect = new Map<string, number>();
+    ab.hits.forEach((h, i) => { for (const id of plan[i]) { const t = actorOf(s, id); if (t.ko) continue; if (missed.has(id)) { emit(s, { t: 'dodged', source: a.id, target: id, idx: i, evade: true }); continue; } const mirror = ab.kind !== 'attack' ? statusWith(t, 'reflect') : undefined; const d = damage(s, a, t, ab, h.coef, { crit, timing, guard: false, react: 1 }, i, ab.hits.length); dealt.set(id, (dealt.get(id) ?? 0) + d); if (mirror && d > 0) reflect.set(id, (reflect.get(id) ?? 0) + d * STATUSES[mirror.id].reflect!); } });
+    if (ab.execute) for (const t of tgts) if (!t.ko && t.side === 'enemy' && !enemyDef(t).boss && !missed.has(t.id) && t.hp / t.maxHp <= ab.execute) apply(s, a.id, t, t.hp, { crit: false, weak: 0, idx: ab.hits.length - 1, of: ab.hits.length, guard: false, execute: true });
+    if (ab.consume) consumeMarks(s, a, ab, tgts.filter(t => !missed.has(t.id)), consumed);
+    for (const t of tgts) { if (t.ko || t.side === a.side || missed.has(t.id) || guardFactor(s, t) <= 0) continue; breakHit(s, a, t, ab, od?.breakMul ?? 1); checkPhase(s, t); }
     echoes(s, a, targets);
+    assist(s, a, targets);
+    if (od) {
+      for (const t of tgts) if (!t.ko && t.side !== a.side && od.onHit && (dealt.get(t.id) ?? 0) > 0 && !consumed.has(`${t.id}:${od.onHit}`)) applyStatus(s, a, t, od.onHit, s.actionSeq);
+      const sum = [...dealt.values()].reduce((x, y) => x + y, 0); if (od.leech && sum > 0 && !a.ko) { const gain = Math.min(a.maxHp - a.hp, Math.round(sum * od.leech)); if (gain > 0) { a.hp += gain; emit(s, { t: 'mend', actor: a.id, amount: gain, hp: a.hp }); } }
+    }
+    if (foes) s.echo = { coef: ab.hits.reduce((t, h) => t + h.coef, 0), element: ab.element };
+    // mirrors and ripostes answer last, once each
+    for (const [id, back] of reflect) if (!a.ko) apply(s, id, a, Math.max(1, Math.round(back)), { crit: false, weak: 0, idx: 0, of: 1, guard: false, reflected: true });
+    for (const t of tgts) { const st = !t.ko && !a.ko && (dealt.get(t.id) ?? 0) > 0 ? statusWith(t, 'riposte') : undefined; if (!st) continue; const d = STATUSES[st.id]; dropStatus(s, t, st.id); damage(s, t, a, ABILITIES[enemyDef(t).abilities[0]], d.riposte!, PLAIN, 0, 1, { counter: true }); }
+    if (a.ko) { settle(s); return; }
   }
   if (timing === 'perfect' && (ab.hits.length || (ab.status ?? []).some(x => STATUSES[x.id].delayed))) s.stats.perfects++;
   for (const st of ab.status ?? []) {
@@ -342,6 +433,7 @@ function perform(s: BattleState, a: Actor, ab: AbilityDef, cmd: Command) {
   // resources: Charge gives no Drive while transformed; every Drive gain is halved in a form
   const g = ab.gain; a.energy = clampRes(a.energy + Math.round((g.energy ?? 0) * (formDef(a)?.energyMul ?? 1)), RULES.energyMax);
   const dr = ab.kind === 'charge' && a.form > 0 ? 0 : g.drive ?? 0; if (dr) a.drive = clampRes(a.drive + half(a, dr), RULES.driveMax);
+  if (a.form > 0 && a.odLeft === 0 && ab.kind !== 'overdrive' && (ab.hits.length || (ab.status ?? []).some(x => STATUSES[x.id].delayed))) a.od = clampRes(a.od + RULES.od.onAction, RULES.odMax);
   finishAction(s, a, ab, undefined, entering);
 }
 function consumeMarks(s: BattleState, a: Actor, ab: AbilityDef, tgts: Actor[], consumed: Set<string>) {
@@ -353,6 +445,16 @@ function consumeMarks(s: BattleState, a: Actor, ab: AbilityDef, tgts: Actor[], c
     for (const o of near) damage(s, a, o, ab, c.coef * n * c.splash!, PLAIN, 0, 1, { consume: c.id });
   }
 }
+/** The owner's familiar joins one damaging action, then rests through the next. It builds no meter, never assists a counter or another assist, and is gone while merged. */
+function assist(s: BattleState, a: Actor, targets: string[]) {
+  if (a.side !== 'hero' || a.famCd > 0 || a.odLeft > 0 || a.ko) return; const f = FAMILIARS[a.defId], row = opposing(s, a).filter(x => guardFactor(s, x) > 0); if (!f || !row.length) return;
+  const hit = targets.map(id => actorOf(s, id)).filter(x => row.includes(x));
+  const t = f.pick === 'weakest' ? row.reduce((b, x) => (x.hp < b.hp ? x : b)) : f.pick === 'threat' ? row.find(x => x.intent?.targets.includes(a.id)) ?? hit[0] ?? row[0] : hit[0] ?? row[0];
+  const base = ABILITIES[abilitiesOf(s, a)[0].id], strike: AbilityDef = { ...base, element: f.element };
+  a.famCd = RULES.familiar.cooldown;
+  for (let i = 0; i < f.hits && !t.ko; i++) damage(s, a, t, strike, f.coef / f.hits, PLAIN, i, f.hits, { assist: true });
+  if (!t.ko) { breakBy(s, t, f.breakPower, f.element); checkPhase(s, t); }
+}
 /** Summoned copies repeat after the owner's own damaging actions (not the one that summoned them). */
 function echoes(s: BattleState, a: Actor, targets: string[]) {
   const basic = abilitiesOf(s, a)[0]; if (!basic) return;
@@ -363,7 +465,7 @@ function echoes(s: BattleState, a: Actor, targets: string[]) {
 }
 
 /* ------------------------------------------------------------------ previews (the same math as the resolver) */
-export interface PreviewTarget { id: string; perHit: number[]; total: number; weak: number; lethal: boolean; /** extra hit from spending marks */ consume: number; execute: boolean }
+export interface PreviewTarget { id: string; perHit: number[]; total: number; weak: number; lethal: boolean; /** extra hit from spending marks */ consume: number; execute: boolean; /** share getting through armour or a boss shield (1 = all) */ shield: number }
 export interface Preview { ok: boolean; reason: string | null; cost: number; delay: number; cooldown: number; legalTargets: string[]; needsTarget: boolean; critChance: number; breakPower: number; targets: PreviewTarget[]; status: { name: string; text: string }[] }
 export function preview(s: BattleState, actorId: string, abilityId: string, target?: string, form?: number): Preview {
   const a = actorOf(s, actorId), ab = ABILITIES[abilityId], legal = legalTargets(s, a, ab), needs = needsTarget(ab);
@@ -371,10 +473,10 @@ export function preview(s: BattleState, actorId: string, abilityId: string, targ
   if (ab.hits.length && (!needs || target)) {
     const ids = resolveTargets(s, a, ab, target), plan = hitPlan(ab, ids);
     for (const id of ids) {
-      const t = actorOf(s, id), per: number[] = []; ab.hits.forEach((h, i) => { if (plan[i].includes(id)) per.push(calcHit(a, t, ab, h.coef, PLAIN)); });
-      const base = per.reduce((x, y) => x + y, 0), n = ab.consume ? stacksOf(t, ab.consume.id) : 0, spend = ab.consume && n >= (ab.consume.at ?? 1) && per.length ? calcHit(a, t, ab, ab.consume.coef * n, PLAIN) : 0;
+      const t = actorOf(s, id), per: number[] = [], through = guardFactor(s, t); ab.hits.forEach((h, i) => { if (plan[i].includes(id)) per.push(calcHit(a, t, ab, h.coef, PLAIN, through)); });
+      const base = per.reduce((x, y) => x + y, 0), n = ab.consume ? stacksOf(t, ab.consume.id) : 0, spend = ab.consume && n >= (ab.consume.at ?? 1) && per.length ? calcHit(a, t, ab, ab.consume.coef * n, PLAIN, through) : 0;
       let total = base + spend; const exec = !!ab.execute && per.length > 0 && !enemyDef(t).boss && t.hp - base > 0 && (t.hp - base) / t.maxHp <= ab.execute; if (exec) total = Math.max(total, t.hp);
-      if (per.length) out.push({ id, perHit: per, total, weak: weakness(t, ab.element), lethal: total >= t.hp, consume: spend, execute: exec });
+      if (per.length) out.push({ id, perHit: per, total, weak: weakness(t, ab.element), lethal: total >= t.hp, consume: spend, execute: exec, shield: through });
     }
   }
   return { ok: !why, reason: why, cost: ab.cost, delay: ab.delay, cooldown: ab.cooldown, legalTargets: legal, needsTarget: needs, critChance: critChance(a), breakPower: Math.round(ab.breakPower * (formDef(a)?.breakMul ?? 1)), targets: out, status: (ab.status ?? []).map(x => ({ name: STATUSES[x.id].name, text: STATUSES[x.id].text })) };
@@ -393,7 +495,7 @@ export const serialize = (s: BattleState): string => JSON.stringify({ ...s, even
 export function restore(json: string): BattleState | null {
   try {
     const o = JSON.parse(json) as BattleState;
-    if (!o || o.v !== 2 || !ENCOUNTERS[o.encounter] || !Array.isArray(o.actors) || typeof o.rng !== 'number' || typeof o.tick !== 'number') return null;
+    if (!o || o.v !== 3 || !ENCOUNTERS[o.encounter] || !Array.isArray(o.actors) || typeof o.rng !== 'number' || typeof o.tick !== 'number') return null;
     for (const a of o.actors) {
       if (typeof a.id !== 'string' || !Number.isFinite(a.hp) || !(a.side === 'hero' ? HEROES[a.defId] : ENEMIES[a.defId])) return null;
       if (a.side === 'hero' && !HEROES[a.defId].forms[a.form]) return null;

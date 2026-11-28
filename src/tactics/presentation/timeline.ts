@@ -15,8 +15,11 @@ export type Step =
 export type Tier = 'basic' | 'technique' | 'finisher';
 export interface Timeline { id: string; tier: Tier; prepare: Step[]; /** a bespoke finisher id, or the shared act style */ act: string; settle: Step[] }
 
+/** signatures and great techniques staged in signatures.ts */
+export const SIGNATURES = ['kai_v2', 'kai_r3', 'ren_r1', 'ren_v2', 'sora_r1', 'sora_v2', 'vex_r1', 'vex_r2'] as const;
+export type SignatureId = (typeof SIGNATURES)[number];
 /** One bespoke finisher per kit at least (Cometheart has two: its beam and its dragon are the spectacle benchmark). */
-export const FINISHERS = ['kai_r0', 'kai_v1', 'kai_r2', 'kai_e2', 'kai_v3', 'ren_r0', 'ren_v1', 'ren_r2', 'sora_r0', 'sora_v1', 'sora_r2', 'vex_r0', 'vex_v1', 'vex_v2'] as const;
+export const FINISHERS = ['kai_r0', 'kai_v1', 'kai_r2', 'kai_e2', 'kai_v3', 'ren_r0', 'ren_v1', 'ren_r2', 'sora_r0', 'sora_v1', 'sora_r2', 'vex_r0', 'vex_v1', 'vex_v2', ...SIGNATURES] as const;
 export type FinisherId = (typeof FINISHERS)[number];
 export const isFinisher = (id: string): id is FinisherId => (FINISHERS as readonly string[]).includes(id);
 

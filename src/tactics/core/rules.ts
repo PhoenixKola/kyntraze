@@ -17,6 +17,11 @@ export const RULES = {
   /** passives and formation */
   passive: { furyMax: 0.2, evasionEvery: 3, evasionCounter: 0.6, riposte: 1.6, hunter: 1.2 },
   perfectParryStance: 1.5,
+  /** Overdrive (contract): meter only while transformed; two further own actions of +25% damage */
+  od: { onAction: 20, onHit: 10, actions: 2, dmg: 1.25, delay: 0.9 },
+  /** familiar assist: cooldown of one intervening owner turn */
+  familiar: { cooldown: 2 },
+  mimicCap: 1.8, foeCap: 6,
   /** how likely a foe is to aim at the front, middle and back hero */
   formation: [3, 2, 1.5],
 } as const;

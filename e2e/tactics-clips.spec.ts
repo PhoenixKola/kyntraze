@@ -9,10 +9,10 @@ const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as un
 const prep = (page: Page, foes: boolean) => page.evaluate(f => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; for (const a of c.state.actors) { a.hp = a.maxHp = 100000; if (a.side === 'hero') { a.energy = 100; a.cooldowns = {}; a.drive = 100; if (a.form) a.formLeft = 9; } else { if (a.brk) a.brk.cur = a.brk.max = 1e6; if (!f) a.nextAct += 100000; } } }, foes);
 const cast = async (page: Page, cmd: { ability: string; target?: string; form?: number }) => { await wait(page, 'command'); await prep(page, false); await page.waitForTimeout(250); await page.evaluate(c => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.choose(c), cmd); await page.waitForTimeout(200); await wait(page, 'command'); };
 const FINISHERS: Record<string, [number, string, string?][]> = {
-  kai: [[0, 'kai_r0'], [1, 'kai_v1', 'e1'], [2, 'kai_r2'], [2, 'kai_e2', 'e1'], [3, 'kai_v3', 'e1']],
-  ren: [[0, 'ren_r0'], [1, 'ren_v1', 'e1'], [2, 'ren_r2']],
-  sora: [[0, 'sora_r0'], [1, 'sora_v1', 'e1'], [2, 'sora_r2']],
-  vex: [[0, 'vex_r0'], [1, 'vex_v1', 'e1'], [2, 'vex_v2', 'e1']],
+  kai: [[0, 'kai_r0'], [1, 'kai_v1', 'e1'], [2, 'kai_r2'], [2, 'kai_e2', 'e1'], [3, 'kai_v3', 'e1'], [2, 'kai_v2', 'e1'], [3, 'kai_r3', 'e1']],
+  ren: [[0, 'ren_r0'], [1, 'ren_v1', 'e1'], [2, 'ren_r2'], [1, 'ren_r1', 'e1'], [2, 'ren_v2', 'e1']],
+  sora: [[0, 'sora_r0'], [1, 'sora_v1', 'e1'], [2, 'sora_r2'], [1, 'sora_r1'], [2, 'sora_v2', 'e1']],
+  vex: [[0, 'vex_r0'], [1, 'vex_v1', 'e1'], [2, 'vex_v2', 'e1'], [1, 'vex_r1'], [2, 'vex_r2']],
 };
 async function open(page: Page, encounter: string, party: string[], timing: string) {
   await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-opt-timing').selectOption(timing);

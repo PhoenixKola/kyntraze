@@ -95,19 +95,26 @@ export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 
 };
 
 /** Painted effects with their own dark tones: drawn opaque, as Rush draws them. Everything else glows (additive). */
-export const isPainted = (key: string) => key.startsWith('b33/') || key === 'b32/vv_tear' || key === 'b34/ph_front';
+export const isPainted = (key: string) => key.startsWith('b33/') || key.startsWith('bf/') || key === 'b32/vv_tear' || key === 'b34/ph_front';
 export const isSequence = (key: string) => /^(fox|phx|vg|ko)\//.test(key);
-const DIRS: Record<string, [string, string]> = { b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'], tf: ['art/tactics/fx', 'webp'] };
+const DIRS: Record<string, [string, string]> = { b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'], tf: ['art/tactics/fx', 'webp'], bf: ['art/bosses/fx', 'png'] };
 /** B40 generated effect art: cue rings, clashes, barriers, per-hero impacts. Loaded in every battle. */
 export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed'].map(n => `tf/fx_${n}`).concat(['tf/fx_dust'], ['kai', 'ren', 'sora', 'vex'].map(h => `tf/hit_${h}`));
 /** textures foe attacks draw, whoever is in the party */
-export const FOE_FX_KEYS = ['b32/ki_claw'];
+export const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bolt', 'prism-hit', 'rupture-burst', 'rupture-crater', 'shock-ring', 'aura-ring', 'blink-flash', 'blink-sigil', 'boss-burst', 'shield-block', 'warning-glyph', 'cone-strike'].map(n => `bf/${n}`)];
+/** beast mantles worn during Overdrive, per hero and form: [texture, offset x, offset y, width] from the feet */
+export const MANTLE: Record<string, ([string, number, number, number][] | null)[]> = {
+  kai: [null, [['ko/flare_dragon', -34, -150, 330], ['ko/flare_head', 18, -228, 150]], [['ko/comet_dragon', -34, -150, 350], ['ko/comet_head', 18, -232, 160]], [['ko/still_dragon', -34, -150, 340], ['ko/still_head', 18, -228, 150]]],
+  ren: [null, [['fox/tails_flare', -52, -118, 330], ['fox/head_front', 8, -214, 150]], [['b33/ef_tails', -56, -122, 340], ['b33/ef_head', 4, -216, 168]]],
+  sora: [null, [['phx/wing_side', -46, -142, 320], ['phx/head_side', 22, -224, 130]], [['b34/ph_wingback', -50, -150, 320], ['b34/ph_head', 20, -226, 140]]],
+  vex: [null, [['vg/g1_back', -30, -140, 290], ['vg/g1_head', 6, -222, 140], ['vg/g1_arm', -78, -104, 150]], [['vg/g2_back', -34, -150, 180], ['vg/g2_head', 6, -206, 100], ['vg/g2_arm', -80, -104, 150]]],
+};
 /** extra textures each hero's finishers and reveals draw */
 export const STAGE_FX: Record<string, string[]> = {
-  kai: ['kk/orb', 'kk/burst', 'kk/halo', 'kk/glyph', 'kk/pillar', 'kk/erupt', 'kk/sigil', 'kk/slash', 'kk/tpring', 'b14/bloom', 'b14/comet_streak', 'ko/comet_dragon', 'ko/comet_burst', 'ko/comet_orb', 'ko/still_orb', 'ko/still_burst', 'b32/ki_ring', 'b32/ki_star', 'b32/ki_crack', 'b32/ki_comet', 'b32/ks_cut', 'b32/ks_shards', 'b32/ks_sigil'],
-  ren: ['ren/rs_meteor', 'ren/rs_fissure', 'ren/rs_ring', 'ren/rs_impact', 'fox/nova_orb', 'fox/nova_core', 'fox/paw_only', 'fox/activation', 'b32/rf_crater', 'b32/rf_front', 'b33/ef_head', 'b33/ef_jaw', 'b33/af_core', 'b33/af_erupt', 'b33/af_crater', 'b33/af_cinders'],
-  sora: ['sora/sm_needle', 'sora/sm_ring', 'sora/sm_ground', 'sora/sm_hit', 'sora/sl_vortex', 'phx/astral_orb', 'phx/astral_burst', 'phx/collapse_burst', 'phx/prison_form', 'phx/prison_shatter', 'phx/activation', 'phx/mark_sigil', 'b32/sc_star', 'b34/ph_front', 'b34/sf_feather', 'b34/sf_diagram', 'b34/sf_nova', 'b34/sf_node', 'b34/sf_star', 'b34/sf_burst'],
-  vex: ['vex/rs_ring', 'vex/rs_impact', 'vg/r_portal', 'vg/r_fang', 'vg/r_fangcut', 'vg/r_slash', 'vg/r_seal', 'vg/r_ground', 'vg/g1_activation', 'vg/v_core', 'vg/v_implode', 'vg/v_erupt', 'vg/v_ground', 'vg/v_reveal_flash', 'vg/v_cut', 'b32/vv_seal', 'b32/vv_tear', 'b32/vv_flash', 'b32/vv_crescent'],
+  kai: ['kk/orb', 'kk/burst', 'kk/halo', 'kk/glyph', 'kk/pillar', 'kk/erupt', 'kk/sigil', 'kk/slash', 'kk/tpring', 'b14/bloom', 'b14/comet_streak', 'ko/comet_dragon', 'ko/comet_burst', 'ko/comet_orb', 'ko/still_orb', 'ko/still_burst', 'b32/ki_ring', 'b32/ki_star', 'b32/ki_crack', 'b32/ki_comet', 'b32/ks_cut', 'b32/ks_shards', 'b32/ks_sigil', 'b32/kl_strike', 'b32/kl_web', 'b32/kl_fork'],
+  ren: ['ren/rs_meteor', 'ren/rs_fissure', 'ren/rs_ring', 'ren/rs_impact', 'fox/nova_orb', 'fox/nova_core', 'fox/paw_only', 'fox/activation', 'b32/rf_crater', 'b32/rf_front', 'b33/ef_head', 'b33/ef_jaw', 'b33/af_core', 'b33/af_erupt', 'b33/af_crater', 'b33/af_cinders', 'b33/ef_tails', 'b33/ef_paw', 'b33/af_claws', 'fox/fist_l', 'fox/fist_r'],
+  sora: ['sora/sm_needle', 'sora/sm_ring', 'sora/sm_ground', 'sora/sm_hit', 'sora/sl_vortex', 'phx/astral_orb', 'phx/astral_burst', 'phx/collapse_burst', 'phx/prison_form', 'phx/prison_shatter', 'phx/activation', 'phx/mark_sigil', 'b32/sc_star', 'b34/ph_front', 'b34/sf_feather', 'b34/sf_diagram', 'b34/sf_nova', 'b34/sf_node', 'b34/sf_star', 'b34/sf_burst', 'phx/collapse_vortex', 'b34/ph_wingback', 'b34/ph_tail', 'b34/ph_wingup', 'b34/ph_head'],
+  vex: ['vex/rs_ring', 'vex/rs_impact', 'vg/r_portal', 'vg/r_fang', 'vg/r_fangcut', 'vg/r_slash', 'vg/r_seal', 'vg/r_ground', 'vg/g1_activation', 'vg/v_core', 'vg/v_implode', 'vg/v_erupt', 'vg/v_ground', 'vg/v_reveal_flash', 'vg/v_cut', 'b32/vv_seal', 'b32/vv_tear', 'b32/vv_flash', 'b32/vv_crescent', 'vg/r_pillar', 'vg/r_crack', 'vg/r_impact', 'vg/v_ring', 'vg/v_blade'],
 };
 /** [texture key, asset path] for every file behind one effect key. */
 export function fxFiles(key: string): [string, string][] {
@@ -118,7 +125,7 @@ export function fxFiles(key: string): [string, string][] {
 export function fxKeysFor(heroes: string[], abilityIds: string[]): string[] {
   const out = new Set<string>(['b14/jab', 'b14/slash', 'b14/shatter', 'b14/bloom', 'b14/comet_streak', 'b14/lash_a', 'b14/sigil_f2', 'ab/flash', 'ab/dome', 'ab/ring', 'ab/impact', 'ab/orb', SPEAR_FALL]);
   for (const k of ['burst', 'comet', 'erupt', 'glyph', 'halo', 'orb', 'pillar', 'sbeam', 'sigil', 'slash', 'tpring']) out.add(`kk/${k}`);
-  for (const k of [...TX_FX, ...FOE_FX_KEYS]) out.add(k); for (const h of heroes) for (const k of STAGE_FX[h] ?? []) out.add(k);
+  for (const k of [...TX_FX, ...FOE_FX_KEYS]) out.add(k); for (const h of heroes) for (const f of MANTLE[h] ?? []) for (const [k] of f ?? []) out.add(k); for (const h of heroes) for (const k of STAGE_FX[h] ?? []) out.add(k);
   for (const id of abilityIds) { const ch = CHOREO[id]; if (ch) for (const k of [ch.fx, ch.hit, ch.ground, ch.end]) if (k) out.add(k); }
   for (const h of heroes) for (const r of REVEAL[h] ?? []) { out.add(r.burst); out.add(r.ground); }
   for (const e of Object.values(EXTRA_FX)) out.add(e.fx);

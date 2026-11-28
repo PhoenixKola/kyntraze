@@ -18,7 +18,7 @@ function stage(hero: string, form = 0, party: string[] = [hero], encounter = 'pa
   const s = createBattle(encounter, 5, { party }); const a = s.actors.find(x => x.defId === hero)!;
   for (const x of s.actors) { x.hp = x.maxHp = 100000; x.stats.crit = -1; x.statuses = []; if (x.brk) x.brk.cur = x.brk.max = 100000; if (x.side === 'enemy') { x.nextAct = 100000; x.intent = { ability: x.intent!.ability, targets: [a.id] }; } else if (x !== a) x.nextAct = 90000; }
   while (s.phase === 'reaction') react(s, STD);
-  s.phase = 'command'; s.pending = null; s.active = a.id; a.energy = 100; a.drive = 100; a.form = form; a.formLeft = form ? HEROES[hero].forms[form].maxActs : 0; s.events = [];
+  s.phase = 'command'; s.pending = null; s.active = a.id; for (const x of s.actors) x.famCd = 99; a.od = 100; a.energy = 100; a.drive = 100; a.form = form; a.formLeft = form ? HEROES[hero].forms[form].maxActs : 0; s.events = [];
   return { s, a, foes: s.actors.filter(x => x.side === 'enemy') };
 }
 /** Lets a foe take its turn at the hero now, answered as given. */
@@ -201,7 +201,7 @@ describe('parties', () => {
     const s = createBattle('patrol', 1, { party: ['sora', 'vex', 'ren'] }); expect(s.actors.filter(a => a.side === 'hero').map(a => [a.id, a.defId])).toEqual([['h0', 'ren'], ['h1', 'vex'], ['h2', 'sora']]);
   });
   it('scales every encounter with party size, within four foes', () => {
-    for (const enc of Object.values(ENCOUNTERS)) { const hp = [1, 2, 3].map(n => createBattle(enc.id, 1, { party: HERO_IDS.slice(0, n) }).actors.filter(a => a.side === 'enemy')); expect(hp.every(f => f.length <= 4)).toBe(true); const total = hp.map(f => f.reduce((t, a) => t + a.maxHp, 0)); expect(total[1]).toBeGreaterThan(total[0]); expect(total[2]).toBeGreaterThan(total[1]); }
+    for (const enc of Object.values(ENCOUNTERS)) { const hp = [1, 2, 3].map(n => createBattle(enc.id, 1, { party: HERO_IDS.slice(0, n) }).actors.filter(a => a.side === 'enemy')); expect(hp.every(f => f.filter(a => !a.partOf).length <= 4 && f.length <= RULES.foeCap)).toBe(true); const total = hp.map(f => f.reduce((t, a) => t + a.maxHp, 0)); expect(total[1]).toBeGreaterThan(total[0]); expect(total[2]).toBeGreaterThan(total[1]); }
   });
   it('foes aim at the front more often than the back', () => {
     const count: Record<string, number> = {}; for (let seed = 1; seed < 400; seed++) { const s = createBattle('patrol', seed, { party: ['kai', 'vex', 'sora'] }); for (const e of s.actors) if (e.side === 'enemy' && e.intent && e.intent.targets.length === 1 && ABILITIES[e.intent.ability].pick === 'random') count[e.intent.targets[0]] = (count[e.intent.targets[0]] ?? 0) + 1; }

@@ -7,7 +7,7 @@ import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrad
 export interface TacticsSettings { timing: 'standard' | 'extended' | 'auto'; quick: boolean; reduced: boolean }
 export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: false, reduced: false };
 export type UiMode = 'loading' | 'presenting' | 'command' | 'timing' | 'reaction' | 'over';
-export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number; stacks: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
+export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; /** Overdrive actions left */ odLeft: number; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number; stacks: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
 export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[] }
 /** A screen-space moment the HUD draws over the stage: a portrait cut-in or the verdict on a timed press. Presentation only. */
 export interface Overlay { n: number; kind: 'cutin' | 'stamp'; title: string; sub?: string; hero?: string; form?: number; tint?: string; grade?: 'perfect' | 'good' | 'miss'; ms: number }
@@ -27,7 +27,7 @@ export class BattleController {
     for (const a of this.state.actors) this.display.actors[a.id] = this.viewOf(a.id);
   }
   /** Snapshot of one actor straight from the engine (used at the start and to resync after a restore). */
-  viewOf(id: string): ActorView { const a = actorOf(this.state, id); return { id, hp: a.hp, maxHp: a.maxHp, energy: a.energy, drive: a.drive, od: a.od, form: a.form, guard: a.guard, ko: a.ko, statuses: a.statuses.map(s => ({ id: s.id, turns: s.turns, stacks: s.stacks })), brk: a.brk ? { cur: a.brk.cur, max: a.brk.max, exposed: a.brk.exposed } : null, intent: a.intent ? { ...a.intent } : null }; }
+  viewOf(id: string): ActorView { const a = actorOf(this.state, id); return { id, hp: a.hp, maxHp: a.maxHp, energy: a.energy, drive: a.drive, od: a.od, odLeft: a.odLeft, form: a.form, guard: a.guard, ko: a.ko, statuses: a.statuses.map(s => ({ id: s.id, turns: s.turns, stacks: s.stacks })), brk: a.brk ? { cur: a.brk.cur, max: a.brk.max, exposed: a.brk.exposed } : null, intent: a.intent ? { ...a.intent } : null }; }
   subscribe(fn: () => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
   touch() { this.version++; for (const l of this.listeners) l(); }
   announce(o: Omit<Overlay, 'n'>): number { const full = { ...o, n: ++this.overlays }; if (o.kind === 'cutin') this.cutin = full; else this.stamp = full; this.touch(); return full.n; }
@@ -39,6 +39,8 @@ export class BattleController {
   /** Events not yet played, oldest first. */
   pull(): BattleEvent[] { const out = this.state.events.filter(e => e.seq >= this.cursor); if (out.length) this.cursor = out[out.length - 1].seq + 1; return out; }
   hasEvents() { return this.state.events.some(e => e.seq >= this.cursor); }
+  /** events the presenter has not taken yet (without taking them) */
+  unseen(): BattleEvent[] { return this.state.events.filter(e => e.seq >= this.cursor); }
   /** The scene finished playing a batch: decide what the player may do next. */
   presented() {
     if (this.mode !== 'presenting' || this.hasEvents()) return;

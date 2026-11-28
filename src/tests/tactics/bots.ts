@@ -1,6 +1,6 @@
 /** Seeded battle policies for the Tactics tests and the balance report. They use only public queries and the real preview. */
 import { ABILITIES, HEROES, STATUSES } from '../../tactics/content';
-import { abilitiesOf, actorOf, createBattle, delayedDamage, needsTarget, preview, react, submit, whyNot, whyNotForm, type BattleOptions } from '../../tactics/core/engine';
+import { abilitiesOf, actorOf, createBattle, delayedDamage, guardFactor, needsTarget, preview, react, submit, whyNot, whyNotForm, type BattleOptions } from '../../tactics/core/engine';
 import type { Actor, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 
 export const STD: ReactionInput = { kind: 'standard', grade: 'standard' };
@@ -17,7 +17,7 @@ export function legalCommands(s: BattleState): Command[] {
   return out;
 }
 /** Attack only. */
-export const basicOnly = (s: BattleState): Command => { const a = actorOf(s, s.active!); return { ability: HEROES[a.defId].forms[a.form].abilities[0], target: alive(s, 'enemy')[0].id }; };
+export const basicOnly = (s: BattleState): Command => { const a = actorOf(s, s.active!), ability = HEROES[a.defId].forms[a.form].abilities[0], foes = alive(s, 'enemy'); return { ability, target: (foes.find(f => guardFactor(s, f) > 0) ?? foes[0]).id }; };
 /** A sensible player: transforms in long fights, uses the best damage per time, sets up and defends when it matters. `form` pins which transformation it picks (0 = never). */
 export function smart(form: number | 'first' = 'first') {
   return (s: BattleState): Command => {
@@ -28,7 +28,8 @@ export function smart(form: number | 'first' = 'first') {
     for (const c of legalCommands(s)) {
       const ab = ABILITIES[c.ability]; if (ab.kind === 'transform' || ab.kind === 'revert') continue;
       let v = 0;
-      if (ab.kind === 'guard') v = foes.some(f => f.intent?.targets.includes(a.id) && ABILITIES[f.intent.ability].tags.includes('heavy')) && a.hp < a.maxHp * 0.22 ? 70 : 1;
+      if (ab.kind === 'overdrive') v = foes.reduce((t, f) => t + f.hp, 0) > 250 ? 160 : 5;
+      else if (ab.kind === 'guard') v = foes.some(f => f.intent?.targets.includes(a.id) && ABILITIES[f.intent.ability].tags.includes('heavy')) && a.hp < a.maxHp * 0.22 ? 70 : 1;
       else if (ab.kind === 'charge') v = a.energy < 12 && a.form === 0 ? 20 : 2;
       else {
         const pv = preview(s, a.id, ab.id, c.target);

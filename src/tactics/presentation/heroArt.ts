@@ -1,0 +1,4 @@
+/** Art folders per hero, indexed by form. All of them use the real east-facing Rush sheets at native scale. */
+export const HERO_ART: Record<string, readonly string[]> = { kai: ['kai', 'kai-f1', 'kai-f2', 'kai-f3'], ren: ['ren', 'ren-f1', 'ren-f2'], sora: ['sora', 'sora-f1', 'sora-f2'], vex: ['vex', 'vex-f1', 'vex-f2'] };
+/** The clips Tactics loads; the Tx ones are built for this mode (art/tactics/build_hero_clips.py). */
+export const CLIPS_USED = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death', 'Dash', 'Beam', 'Sphere', 'Lunge', 'Uppercut', 'Slam', 'Kick', 'Transform', 'Victory', 'Jab', 'Hook', 'Cyclone', 'Rampage', 'Pound', 'NovaCharge', 'Dive', 'Guard', 'Riposte', 'Strike1', 'Strike2', 'Strike3', 'Strike4', 'CastQ', 'CastE', 'CastR', 'VCharge', 'VRelease', 'Blink', 'TxIdle', 'TxGuard', 'TxWindup', 'TxRecover'] as const;

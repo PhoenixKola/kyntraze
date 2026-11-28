@@ -2,10 +2,14 @@
 import { SH, SW, type HeroView } from './views';
 import { CHOREO, type Choreo } from './choreo';
 import { FINISHER_MOVES } from './finishers';
-import { STYLES, command, glow, type Ctx } from './moves';
+import { STYLES, coil, command, followThrough, glow, type Ctx, type Move } from './moves';
+import { overdriveReveal } from './overdrive';
 import { reveal } from './reveals';
-import { isFinisher, timelineFor, type Step } from './timeline';
+import { SIGNATURE_MOVES } from './signatures';
+import { isFinisher, timelineFor, type FinisherId, type Step } from './timeline';
 import type { BattleScene } from './BattleScene';
+
+const SEQUENCES: Record<FinisherId, Move> = { ...FINISHER_MOVES, ...SIGNATURE_MOVES };
 
 interface Run { sc: BattleScene; c: Ctx; h: HeroView; foes: string[]; again: boolean; undo: (() => void)[] }
 async function step(r: Run, s: Step) {
@@ -30,14 +34,19 @@ async function step(r: Run, s: Step) {
 export async function heroMove(sc: BattleScene, c: Ctx): Promise<void> {
   const h = sc.hero(c.actor);
   if (c.ab.kind === 'transform') { await reveal(sc, c, h); return; }
+  if (c.ab.kind === 'overdrive') { await overdriveReveal(sc, c, h); return; }
   if (await command(sc, c, h)) return;
   const sp = CHOREO[c.ab.id]; if (!sp) { console.error(`[tactics] no choreography for ${c.ab.id}`); await sc.wait(200); return; }
   const foes = c.targets.filter(id => sc.foes.has(id)), list = foes.length ? foes : [...sc.foes.keys()].filter(id => !sc.foes.get(id)!.ko).slice(0, 1), tl = timelineFor(c.ab);
   const r: Run = { sc, c, h, foes, again: sc.seenBefore(`${h.hero}:${c.ab.id}`), undo: [] };
   try {
     for (const s of tl.prepare) await step(r, s);
-    const move = isFinisher(tl.act) ? FINISHER_MOVES[tl.act] : STYLES[tl.act as Choreo['style']];
-    await move(sc, c, h, sp, list); c.landAll();
+    // heavy offensive commands are coiled before and followed through after (the signature sequences coil themselves)
+    const heavy = tl.tier !== 'basic' && c.ab.target !== 'self' && c.ab.target !== 'ally';
+    if (heavy && !(tl.act in SIGNATURE_MOVES)) await coil(h);
+    h.owesRecovery = heavy;
+    const move = isFinisher(tl.act) ? SEQUENCES[tl.act] : STYLES[tl.act as Choreo['style']];
+    await move(sc, c, h, sp, list); c.landAll(); await followThrough(h);
     for (const s of tl.settle) await step(r, s);
-  } finally { for (const u of r.undo.reverse()) u(); sc.spot.clear(); h.spotlight = false; h.spr.setAlpha(1).setAngle(0).setVisible(true); }
+  } finally { h.owesRecovery = false; for (const u of r.undo.reverse()) u(); sc.spot.clear(); h.spotlight = false; h.spr.setAlpha(1).setAngle(0).setVisible(true); }
 }

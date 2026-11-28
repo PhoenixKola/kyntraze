@@ -3,23 +3,23 @@ import { SW, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
 import { MOMENT } from './sound';
 import { beats, cast, centroid, feet, hand, impact, landBeat, muzzle, retreat, touched, type Ctx, type Move, type Pt } from './moves';
-import type { FinisherId } from './timeline';
+import type { FinisherId, SignatureId } from './timeline';
 
-const at = (c: Ctx, beat: number[], foes: string[]) => { const t = touched(c, beat); return t.length ? t : foes.slice(0, 1); };
+export const at = (c: Ctx, beat: number[], foes: string[]) => { const t = touched(c, beat); return t.length ? t : foes.slice(0, 1); };
 const floor = (sc: BattleScene, ids: string[]) => Math.max(...ids.map(id => sc.viewPos(id).y + 70));
 /** one beat landing: sound, shake, the hit markers */
-const strike = (sc: BattleScene, c: Ctx, beat: number[], shake = 0.007, ms = 180) => { sc.say(c.snd.impact); sc.shake(ms, shake); landBeat(c, beat); };
+export const strike = (sc: BattleScene, c: Ctx, beat: number[], shake = 0.007, ms = 180) => { sc.say(c.snd.impact); sc.shake(ms, shake); landBeat(c, beat); };
 /** a flat ring racing along the floor */
-const quake = (sc: BattleScene, p: Pt, w: number, tint: number, ms = 520) => { void sc.pulse('tf/fx_shock', p.x, p.y, { w0: w * 0.15, w1: w, ms, a: 0.95, tint, depth: 6, flat: 0.28, ease: 'Cubic.easeOut' }); };
-const dust = (sc: BattleScene, p: Pt, w: number) => { void sc.pulse('tf/fx_dust', p.x, p.y + 8, { w0: w * 0.45, w1: w, ms: 520, a: 0.8, oy: 0.92, depth: 36 }); };
+export const quake = (sc: BattleScene, p: Pt, w: number, tint: number, ms = 520) => { void sc.pulse('tf/fx_shock', p.x, p.y, { w0: w * 0.15, w1: w, ms, a: 0.95, tint, depth: 6, flat: 0.28, ease: 'Cubic.easeOut' }); };
+export const dust = (sc: BattleScene, p: Pt, w: number) => { void sc.pulse('tf/fx_dust', p.x, p.y + 8, { w0: w * 0.45, w1: w, ms: 520, a: 0.8, oy: 0.92, depth: 36 }); };
 /** a grown effect that stays until released */
-function grow(sc: BattleScene, key: string, p: Pt, from: number, to: number, ms: number, o: { tint?: number; a?: number; depth?: number; oy?: number; rot?: number } = {}) {
+export function grow(sc: BattleScene, key: string, p: Pt, from: number, to: number, ms: number, o: { tint?: number; a?: number; depth?: number; oy?: number; rot?: number } = {}) {
   const im = sc.img(key, p.x, p.y, { w: from, a: 0, tint: o.tint, depth: o.depth, oy: o.oy, rot: o.rot }); const k = to / from;
   void sc.tw(im, { scaleX: im.scaleX * k, scaleY: im.scaleY * k, alpha: o.a ?? 0.95 }, ms, 'Back.easeOut'); return im;
 }
-const drop = (sc: BattleScene, ms: number, ...im: Phaser.GameObjects.Sprite[]) => { for (const o of im) void sc.tw(o, { alpha: 0 }, ms).then(() => o.destroy()); };
+export const drop = (sc: BattleScene, ms: number, ...im: Phaser.GameObjects.Sprite[]) => { for (const o of im) void sc.tw(o, { alpha: 0 }, ms).then(() => o.destroy()); };
 /** leave the floor: the shadow stays behind on it */
-async function rise(sc: BattleScene, h: HeroView, x: number, y: number, ms: number, clip: string) { h.airY ??= h.by; void h.play(clip, { fps: 20, stopAt: h.contact(clip) }); sc.ghost(h, 320, 0xffffff); await sc.tw(h.spr, { x, y }, ms, 'Sine.easeOut'); }
+export async function rise(sc: BattleScene, h: HeroView, x: number, y: number, ms: number, clip: string) { h.airY ??= h.by; void h.play(clip, { fps: 20, stopAt: h.contact(clip) }); sc.ghost(h, 320, 0xffffff); await sc.tw(h.spr, { x, y }, ms, 'Sine.easeOut'); }
 async function land(sc: BattleScene, h: HeroView, x: number, y: number, ms: number) { await sc.tw(h.spr, { x, y }, ms, 'Cubic.easeIn'); h.airY = null; }
 
 /* ------------------------------------------------------------------ Kai: solar and silver precision */
@@ -220,4 +220,4 @@ const vex_v2: Move = async (sc, c, h, _sp, foes) => {
   for (const v of pulled) void sc.tw(v.spr, { x: v.bx, y: v.by, angle: 0 }, 300, 'Back.easeOut'); await sc.wait(480);
 };
 
-export const FINISHER_MOVES: Record<FinisherId, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2 };
+export const FINISHER_MOVES: Record<Exclude<FinisherId, SignatureId>, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2 };
