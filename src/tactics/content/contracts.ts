@@ -14,23 +14,25 @@ const ROUTE: Row[] = [
   ['ashen_elite', 170, 130, { item: 'ember_knuckle' }],
   ['ashen_mixed', 180, 130, { item: 'windrunner_coat' }],
   ['seraph', 380, 280, { item: 'breaker_gauntlet', supplies: { ember: 1 } }],
-  ['oathkeeper', 420, 300, { item: 'oathforged_claw' }],
+  ['mirror_tyrant', 420, 340, { item: 'prism_edge' }],
   ['aether_normal', 120, 100, { supplies: { vial: 2 } }],
   ['aether_elite', 200, 150, { item: 'starglass_lens' }],
   ['aether_mixed', 210, 150, { item: 'bond_knot' }],
   ['castellan', 470, 320, { item: 'kinship_bell', supplies: { ember: 1 } }],
-  ['mirror_tyrant', 500, 340, { item: 'prism_edge' }],
   ['hollow_choir', 530, 360, { item: 'phoenix_raiment' }],
   ['paradox_normal', 120, 110, { supplies: { draught: 2 } }],
   ['paradox_elite', 220, 170, { item: 'keen_pendant' }],
   ['paradox_mixed', 240, 170, { supplies: { ember: 1 } }],
+  ['oathkeeper', 420, 300, { item: 'oathforged_claw' }],
   ['paradox_regent', 560, 380, { item: 'null_aegis' }],
-  ['chronophage', 600, 400, { item: 'chrono_sigil' }],
+  ['chronophage', 600, 400, { item: 'chrono_sigil', supplies: { ember: 1 } }],
   ['void_sovereign', 600, 600, { supplies: { ember: 2 } }],
 ];
+/** the two optional trials: their XP is a bonus, so recommended levels never assume it */
+export const OPTIONAL_CONTRACTS: readonly string[] = ['mirror_tyrant', 'oathkeeper'];
 let earned = 0;
 export const CONTRACTS: ContractDef[] = ROUTE.map(([id, xp, shards, reward], i) => {
-  const enc = ENCOUNTERS[id], level = levelFor(earned); earned += xp;
+  const enc = ENCOUNTERS[id], level = levelFor(earned); if (!OPTIONAL_CONTRACTS.includes(id)) earned += xp;
   return { id, after: i ? ROUTE[i - 1][0] : null, level, xp, shards, material: REALM_MATERIAL[enc.arena], materials: enc.tier === 'boss' ? 3 : enc.tier === 'normal' ? 1 : 2, ...reward };
 });
 export const CONTRACT_BY_ID: Record<string, ContractDef> = Object.fromEntries(CONTRACTS.map(c => [c.id, c]));
@@ -41,25 +43,26 @@ export type Requirement = { kind: 'clear'; contract: string; hero?: string } | {
 export interface MilestoneDef { id: string; name: string; require: Requirement; forms?: [hero: string, form: number][]; ultimate?: string; /** opens a shop tier */ stock?: 'rare' | 'relic'; text: string }
 export const MILESTONES: MilestoneDef[] = [
   { id: 'ms_training', name: 'First Ignition', require: { kind: 'clear', contract: 'patrol' }, forms: [['kai', 1]], text: 'Clear the Hollow Patrol contract.' },
-  { id: 'ms_vex_oath1', name: 'The Exile’s Word', require: { kind: 'clear', contract: 'gloam_mixed', hero: 'vex' }, forms: [['vex', 1]], text: 'Clear Hymn in the Dark with Vex in the party.' },
+  { id: 'ms_vex_oath1', name: 'The Exile’s Word', require: { kind: 'clear', contract: 'ashen_mixed', hero: 'vex' }, forms: [['vex', 1]], text: 'Clear Furnace Warband with Vex in the party.' },
   { id: 'ms_warden', name: 'Warden-Breaker', require: { kind: 'clear', contract: 'warden' }, forms: [['kai', 2], ['ren', 1], ['sora', 1]], stock: 'rare', text: 'Defeat the Fracture Warden.' },
-  { id: 'ms_seraph', name: 'Stillness', require: { kind: 'clear', contract: 'seraph' }, forms: [['kai', 3]], stock: 'relic', text: 'Defeat the Null Seraph.' },
+  { id: 'ms_seraph', name: 'Wingfall', require: { kind: 'clear', contract: 'seraph' }, stock: 'relic', text: 'Defeat the Null Seraph.' },
+  { id: 'ms_kai_still', name: 'Stillness', require: { kind: 'clear', contract: 'castellan', hero: 'kai' }, forms: [['kai', 3]], text: 'Defeat the Crownless Castellan with Kai in the party.' },
   { id: 'ms_vex_oath2', name: 'Judgment of the Exile', require: { kind: 'clear', contract: 'oathkeeper', hero: 'vex' }, forms: [['vex', 2]], text: 'Defeat the Oathkeeper with Vex in the party.' },
-  { id: 'ms_ren_trial', name: 'The Price of Ascension', require: { kind: 'clear', contract: 'castellan', hero: 'ren' }, forms: [['ren', 2]], text: 'Defeat the Crownless Castellan with Ren in the party.' },
+  { id: 'ms_ren_trial', name: 'The Price of Ascension', require: { kind: 'clear', contract: 'mirror_tyrant', hero: 'ren' }, forms: [['ren', 2]], text: 'Defeat the Mirror Tyrant with Ren in the party.' },
   { id: 'ms_sora_trial', name: 'The Names in the Song', require: { kind: 'clear', contract: 'hollow_choir', hero: 'sora' }, forms: [['sora', 2]], text: 'Silence the Hollow Choir with Sora in the party.' },
   ...['kai', 'ren', 'sora', 'vex'].map((hero): MilestoneDef => ({ id: `ms_${hero}_mastery`, name: `${hero[0].toUpperCase()}${hero.slice(1)}’s Mastery`, require: { kind: 'bosses', hero, count: 3 }, ultimate: hero, text: `Defeat three different bosses with ${hero[0].toUpperCase()}${hero.slice(1)} in the party.` })),
 ];
 
 export type Difficulty = 'story' | 'normal' | 'challenging';
 export const DIFFICULTY: Record<Difficulty, { name: string; hp: number; atk: number; spd: number; text: string }> = {
-  story: { name: 'Story', hp: 0.8, atk: 0.72, spd: 1, text: 'Foes have 20% less HP and hit 28% softer. Timing windows and rewards are unchanged.' },
-  normal: { name: 'Normal', hp: 1, atk: 1, spd: 1, text: 'The intended challenge.' },
-  challenging: { name: 'Challenging', hp: 1.18, atk: 1.18, spd: 1.04, text: 'Foes have 18% more HP, hit 18% harder and act a little sooner. Timing windows and rewards are unchanged.' },
+  story: { name: 'Story', hp: 0.8, atk: 0.72, spd: 1, text: 'Foes have 20% less HP and hit about a third softer. Timing windows and rewards are unchanged.' },
+  normal: { name: 'Normal', hp: 1, atk: 1.05, spd: 1, text: 'The intended challenge.' },
+  challenging: { name: 'Challenging', hp: 1.18, atk: 1.18, spd: 1.04, text: 'Foes have 18% more HP, hit about an eighth harder and act a little sooner. Timing windows and rewards are unchanged.' },
 };
 /** how a contract's foes grow with its level */
 export const FOE_GROWTH = { hp: 0.07, atk: 0.045, def: 0.03 } as const;
 /** a contract's bosses fight harder than their practice shadows: the party brings gear, supplies and arts */
-export const BOSS_EDGE = { hp: 1, atk: 1.14 } as const;
+export const BOSS_EDGE = { hp: 1.05, atk: 1.28 } as const;
 export function foeScale(level: number, difficulty: Difficulty, boss = false) {
   const d = DIFFICULTY[difficulty], n = Math.max(0, level - 1), edge = boss ? BOSS_EDGE : { hp: 1, atk: 1 };
   return { hp: (1 + FOE_GROWTH.hp * n) * d.hp * edge.hp, atk: (1 + FOE_GROWTH.atk * n) * d.atk * edge.atk, def: 1 + FOE_GROWTH.def * n, spd: d.spd };

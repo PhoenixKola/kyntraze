@@ -448,3 +448,297 @@ Prompt:
 Two luminous energy ribbons spiralling around each other horizontally and meeting in a brilliant knot at the centre, with fine sparks. Neutral white only (it will be tinted). Premium anime JRPG visual effect, painted with crisp bright core and soft falloff, one single centred element filling about 85% of a square frame, PURE BLACK (#000000) background everywhere else, no characters, no text, no letters, no watermark, no frame, no border.
 ```
 
+## 2026-11-28T15:46:34.326Z - map_gloam.png
+
+- File: map_gloam.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d5-3553-75c1-8749-19c6fabdff88
+- Reference images: gloam_bg.png
+- Seconds: 67.1
+
+Prompt:
+
+```text
+The Gloam Circuit: a dead machine hall turned into ruins. Dark teal stone and metal floors with glowing cyan circuit lines and amber lamps. A winding route from a small entrance platform at the bottom, through a central relay plaza, with side alcoves to the left and right, up to a large circular guardian arena at the top. Broken pillars, pipes and relay towers at the edges, black-teal drops between sections, joined by broad bridges. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:46:34.373Z - map_aetherfall.png
+
+- File: map_aetherfall.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d5-3553-7a32-93b2-51c1e2080902
+- Reference images: aetherfall_bg.png
+- Seconds: 67.1
+
+Prompt:
+
+```text
+Aetherfall Citadel: a ruined white-marble citadel adrift above a sea of clouds. Pale stone terraces with gold trim and blue crystal accents connected by wide bridges and stairs: an arrival terrace at the bottom, a garden court in the middle, a choir loft with broken organ pipes to the left, an observatory platform to the right, and a grand round gate court at the top. Open sky and clouds in every gap. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:46:36.531Z - map_nexus.png
+
+- File: map_nexus.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d5-3553-7d51-8baa-1911e0538b04
+- Reference images: hub_bg.png
+- Seconds: 69.3
+
+Prompt:
+
+```text
+A calm hidden sanctuary for travellers floating in a deep teal-and-indigo void: a central round stone plaza with a large glowing ring emblem inlaid in the floor; short broad walkways lead from the plaza to a merchant's stall platform with crates and awnings (left), a camp platform with tents and a fire pit (right), a library platform with bookshelves and a lectern (top left) and a tall stone portal arch on its own platform (top centre). Warm lantern light, teal rune lines, soft gold. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:46:40.750Z - map_ashen.png
+
+- File: map_ashen.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d5-3553-73d0-912e-b0021952e279
+- Reference images: ashen_bg.png
+- Seconds: 73.4
+
+Prompt:
+
+```text
+The Ashen Expanse: a burned fortress above rivers of glowing lava. Charcoal flagstone courtyards and broad stone causeways. A route from a broken outer gate at the bottom left, through an ember-lit training courtyard in the middle, a collapsed records vault to the right, up to a great scorched circular arena at the top. Rivers of lava separate the sections, ash drifts, torn red banners, ruined battlements at the edges. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:47:30.318Z - map_seam.png
+
+- File: map_seam.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d6-3bd1-7e63-9d2b-b4c124029c50
+- Reference images: paradox_bg.png
+- Seconds: 55.6
+
+Prompt:
+
+```text
+The far side of the seam: the edge of the world. A narrow-to-wide road of floating pale stone slabs stitched together with glowing golden threads, rising from the bottom of the image to a vast broken circular dais at the top where an enormous tear of white light splits a black-violet void. A few side ledges with old memorial stones. Awe-inspiring, quiet and ominous. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:47:37.105Z - map_paradox.png
+
+- File: map_paradox.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d6-3b5e-70f3-a37b-623b0d545f6d
+- Reference images: paradox_bg.png
+- Seconds: 62.4
+
+Prompt:
+
+```text
+The Paradox Dimension: an impossible folded hall of violet-black glass floors with thin cyan and gold edges, floating in a dark starry void. Broad mirrored platforms joined by wide glass bridges: an entry platform at the bottom, a hall of tall mirrors in the middle, a small clocktower island to the left, a shard garden to the right and a large circular throne platform at the top. A single hand-painted 2D anime JRPG exploration map seen from a high top-down three-quarter camera (like a classic 16-bit-era RPG overworld, rendered with rich modern painterly detail), landscape 3:2, the whole area visible at once with a consistent small character scale (a person would be about one twentieth of the image height). The walkable ground must be wide, flat, evenly lit and instantly readable: clearly paved floors, plazas and paths at least three people wide, sharply separated from impassable drops, walls and scenery. Tall objects stand only at the edges of walkable ground. Keep the middle of each open floor free of clutter. NO characters, NO creatures, NO monsters, NO text, NO letters, NO UI, NO grid, NO watermark, no border.
+```
+
+## 2026-11-28T15:47:38.843Z - worldmap.png
+
+- File: worldmap.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d6-43a2-7df0-9067-1087068be60d
+- Reference images: none
+- Seconds: 62
+
+Prompt:
+
+```text
+A beautiful illustrated world map for a JRPG chapter select, painted on a dark deep-teal void: four floating realms around a central glowing sanctuary ring. Bottom left: a dead teal machine hall with cyan circuit lights. Right: a burned black fortress over rivers of lava. Top left: a white-and-gold citadel above clouds. Top right: a violet folded glass dimension. At the very top centre: a thin vertical tear of white light. Faint golden threads connect the realms to the central sanctuary. 16:9, no text, no letters, no icons, no UI, no watermark.
+```
+
+## 2026-11-28T15:47:53.931Z - key_title.png
+
+- File: key_title.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d6-53e7-7061-a531-1434b60c4ee7
+- Reference images: kai-portrait-base.png, ref_ren.png, ref_sora.png, ref_vex.png
+- Seconds: 72.9
+
+Prompt:
+
+```text
+Four young anime heroes standing together on a cliff of broken teal stone, seen slightly from below, looking up at an enormous vertical tear of white light across a night sky; behind each hero faintly rises their spirit beast: a golden dragon, a crimson nine-tailed fox, a blue phoenix and a violet armoured guardian. Composition keeps the LEFT 40 percent darker and calmer for a menu. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:48:16.259Z - key_ch1.png
+
+- File: key_ch1.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-15d8-76e3-93fd-9eca69c3e480
+- Reference images: kai-portrait-base.png, gloam_bg.png
+- Seconds: 45.7
+
+Prompt:
+
+```text
+A young hero with spiky hair running into a dark ruined machine hall at night as a relay tower flickers back to life with cyan light; deep in the hall the silhouette of a giant hollow armoured warden made of pale light is forming. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:48:26.216Z - key_ch2.png
+
+- File: key_ch2.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-30bd-7482-8643-881e21d86b60
+- Reference images: ref_ren.png, ashen_bg.png
+- Seconds: 48.7
+
+Prompt:
+
+```text
+A broad-shouldered red-haired fighter holding a burned fortress gate open with both arms against a storm of ash and embers, lava glowing beyond, a hollow winged seraph of pale light descending in the smoke. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:48:26.653Z - key_ch3.png
+
+- File: key_ch3.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-374c-7531-b1e8-c61abc2d823f
+- Reference images: ref_sora.png, aetherfall_bg.png
+- Seconds: 47.5
+
+Prompt:
+
+```text
+A young archer-mage standing on a broken white marble bridge above clouds at golden hour, listening as hundreds of small lights, the names of lost keepers, rise like a choir from the ruined citadel. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:48:43.134Z - key_ch4.png
+
+- File: key_ch4.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-722c-7721-a62c-22383ee22cdb
+- Reference images: ref_vex.png, paradox_bg.png
+- Seconds: 48.9
+
+Prompt:
+
+```text
+An exiled swordfighter walking alone across a violet mirrored glass hall where each mirror shows an older memory of a council of robed figures; their reflection looks back over their shoulder. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:49:16.215Z - key_ch5.png
+
+- File: key_ch5.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-c8e3-7103-b9a4-c95595cf7799
+- Reference images: kai-portrait-base.png, ref_ren.png, ref_sora.png, ref_vex.png
+- Seconds: 59.7
+
+Prompt:
+
+```text
+Seen from behind: four heroes walking up a road of floating stone slabs stitched with golden threads toward a colossal tear of white light, where a faceless figure wearing an empty crowned armour is assembling itself from drifting pieces. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:49:18.626Z - key_end1.png
+
+- File: key_end1.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-efe4-7741-b596-3388ab61743d
+- Reference images: kai-portrait-base.png, ref_ren.png, ref_sora.png, ref_vex.png
+- Seconds: 52.2
+
+Prompt:
+
+```text
+Four young heroes standing shoulder to shoulder before the tear of light, each holding one glowing golden thread in an outstretched hand, the threads weaving into a great knot; their spirit beasts of gold, crimson, blue and violet circle overhead; the light is calm and warm. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:49:44.043Z - npc_portraits.png
+
+- File: npc_portraits.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d8-31be-7a52-b745-6c14ef19808e
+- Reference images: kai-portrait-base.png
+- Seconds: 60.7
+
+Prompt:
+
+```text
+A character portrait sheet for an anime JRPG: six different non-player characters in an exact 3 columns by 2 rows grid, each a head-and-shoulders portrait inside its own equal square panel with a dark teal painted background, consistent line art and cel shading matching the attached hero portrait. Top row: 1 a young relay technician with goggles pushed up into short teal-black hair and a work jacket; 2 an old grey-bearded gatewarden with a burn scar and dented armour; 3 a gentle blind choir listener with long silver hair and a pale blue shawl. Bottom row: 4 a hooded archivist with round spectacles and violet robes; 5 a cheerful stout travelling merchant with a big pack and an amber scarf; 6 an elderly calm lorekeeper woman with braided white hair holding a book. Thin black gaps between panels, no text, no letters, no watermark.
+```
+
+## 2026-11-28T15:49:57.546Z - props_a.png
+
+- File: props_a.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d8-b363-7971-a986-f159435ccb24
+- Reference images: ref_sprite.png
+- Seconds: 41.1
+
+Prompt:
+
+```text
+Eight map props for a top-down anime JRPG, each seen from a high three-quarter camera, painted with crisp dark outlines, in an exact 4 columns by 2 rows grid: 1 a closed ornate treasure chest with gold trim; 2 the same chest open and empty; 3 a glowing relay terminal pillar with a cyan screen; 4 a stone brazier with a warm orange flame; 5 a cluster of tall blue crystals; 6 an old memorial stone with a softly glowing golden rune; 7 a camp fire with two log seats; 8 a wooden merchant counter with potions and an awning. Each item is separate, fully visible, evenly spaced in an exact grid with wide gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta or pink-purple inside the items, no text, no letters, no watermark.
+```
+
+## 2026-11-28T15:50:02.255Z - props_b.png
+
+- File: props_b.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d8-bc85-7223-a7c8-785f8b6e087f
+- Reference images: ref_sprite.png
+- Seconds: 43.4
+
+Prompt:
+
+```text
+Six map props for a top-down anime JRPG, each seen from a high three-quarter camera, painted with crisp dark outlines, in an exact 3 columns by 2 rows grid: 1 a tall stone portal arch filled with a swirling teal light; 2 a floating golden save crystal over a small stone base; 3 a wooden lectern with an open glowing book; 4 a small broken cyan beacon lamp on a post; 5 a floating shard of mirror with violet glow; 6 a coiled golden thread spool glowing on a stone. Each item is separate, fully visible, evenly spaced in an exact grid with wide gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta or pink-purple inside the items, no text, no letters, no watermark.
+```
+
+## 2026-11-28T15:50:19.209Z - key_end2.png
+
+- File: key_end2.png (1672x941)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d7-f18b-70b1-acb1-0c6d4cf28d04
+- Reference images: kai-portrait-base.png, ref_ren.png, ref_sora.png, ref_vex.png
+- Seconds: 112.3
+
+Prompt:
+
+```text
+Dawn at a small hidden sanctuary camp: four young heroes resting around a low fire, relaxed and quietly happy, keeping watch; far away in the morning sky a thin calm line of light remains. The heroes must match the attached character portraits exactly (face, hair, costume and colours). Premium painted 2D anime JRPG story illustration, 16:9 widescreen, cinematic composition and lighting, the lower third calmer and darker so a dialogue box reads clearly over it. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+
+## 2026-11-28T15:50:25.519Z - keepsakes.png
+
+- File: keepsakes.png (1774x887)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d9-2087-7101-b22a-956e503120af
+- Reference images: icons.png
+- Seconds: 41
+
+Prompt:
+
+```text
+8 game icons in a 4 by 2 grid, in this order left to right, top to bottom: 1 a brass relay key with a cyan light; 2 a small amber lamp lantern; 3 a scorched red banner ribbon with a gold clasp; 4 a dented iron gate seal; 5 a pale blue tuning fork with feathers; 6 a silver star map disc; 7 a violet mirror pendant; 8 a golden threaded compass. All with bright gold rims. Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T15:50:38.747Z - ui_crests.png
+
+- File: ui_crests.png (1774x887)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222d9-5472-73a1-9d41-f276922d203c
+- Reference images: icons.png
+- Seconds: 41
+
+Prompt:
+
+```text
+8 menu emblems in a 4 by 2 grid, in this order left to right, top to bottom: 1 a jagged cyan fracture rift with an orange spark (enter the fracture); 2 two crossed blades over a turning dial (tactics battle); 3 an open ancient book with a glowing rune (archives); 4 a precise brass and teal gear (settings); 5 a compass over a floating island (world map); 6 a rolled quest scroll with a wax seal (quest log); 7 a camp tent with a fire (rest camp); 8 a coin pouch with crystal shards (shop). Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+
+## 2026-11-28T15:51:59.317Z - npc_sprites.png
+
+- File: npc_sprites.png (1536x1024)
+- Codex: 0.169.0-alpha.11.1 (model: gpt-6.1-sol)
+- Thread: 01a222da-7ca7-7f80-8f89-c49733428bca
+- Reference images: ref_sprite.png, npc_portraits.png
+- Seconds: 45.7
+
+Prompt:
+
+```text
+Six full-body standing sprites for a top-down anime JRPG map, seen from a high three-quarter camera facing the viewer, small chunky proportions about three heads tall, crisp dark outlines, painted pixel-art style matching the attached character sprite. In an exact 3 columns by 2 rows grid. Top row: 1 a young relay technician with goggles in teal-black hair and a work jacket; 2 an old grey-bearded gatewarden with dented armour and a spear; 3 a gentle blind choir listener with long silver hair and a pale blue shawl. Bottom row: 4 a hooded archivist with round spectacles and violet-grey robes; 5 a cheerful stout merchant with a huge pack and amber scarf; 6 an elderly lorekeeper woman with braided white hair holding a book. Each item is separate, fully visible, evenly spaced in an exact grid with wide gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta or pink-purple inside the items, no text, no letters, no watermark.
+```
+

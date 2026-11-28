@@ -1,7 +1,7 @@
 /** The durable Tactics profile and every transaction on it: levels, equipment, shop, rest, contract setup and the once-only reward claim. Pure functions: each returns a new profile (or why it refused) and never touches storage. */
 import { ENCOUNTERS, HEROES, HERO_IDS } from '../content';
 import { CONTRACTS, CONTRACT_BY_ID, MILESTONES, REPEAT_SHARE, foeScale, type ContractDef, type Difficulty, type MilestoneDef } from '../content/contracts';
-import { ITEMS, MATERIALS, SLOTS, SUPPLIES, SUPPLY_CAP, SUPPLY_IDS, type Slot, type SupplyId } from '../content/items';
+import { ITEMS, MATERIALS, SLOTS, SUPPLIES, SUPPLY_CAP, SUPPLY_IDS, TEMPER_COST, TEMPER_MAX, type Slot, type SupplyId } from '../content/items';
 import type { BattleOptions } from '../core/engine';
 import { nextRng, seedState } from '../core/rng';
 import type { BattleState } from '../core/types';
@@ -9,7 +9,7 @@ import { XP_SHARE, levelFor, xpFor } from './levels';
 import { heroNumbers } from './stats';
 
 export interface HeroProgress { xp: number; /** share of max HP left from the last contract */ hp: number; ko: boolean; gear: Record<Slot, number | null> }
-export interface Owned { uid: number; item: string }
+export interface Owned { uid: number; item: string; /** tempering steps, 0 to TEMPER_MAX */ plus?: number }
 export interface Profile {
   heroes: Record<string, HeroProgress>; inventory: Owned[]; nextUid: number; supplies: Record<SupplyId, number>; shards: number; materials: Record<string, number>;
   milestones: string[]; /** wins per contract */ cleared: Record<string, number>; /** the different bosses each hero has helped defeat */ bossWins: Record<string, string[]>;
@@ -34,12 +34,12 @@ export const unlockedForms = (p: Profile, hero: string): number[] => [0, ...MILE
 export const hasUltimate = (p: Profile, hero: string) => MILESTONES.some(m => m.ultimate === hero && p.milestones.includes(m.id));
 export const ownedOf = (p: Profile, uid: number | null) => (uid === null ? null : p.inventory.find(o => o.uid === uid) ?? null);
 export const wearer = (p: Profile, uid: number): string | null => HERO_IDS.find(h => SLOTS.some(s => p.heroes[h].gear[s] === uid)) ?? null;
-export const gearOf = (p: Profile, hero: string): string[] => SLOTS.map(s => ownedOf(p, p.heroes[hero].gear[s])?.item).filter((x): x is string => !!x);
+export const gearOf = (p: Profile, hero: string): Owned[] => SLOTS.map(s => ownedOf(p, p.heroes[hero].gear[s])).filter((x): x is Owned => !!x);
 export const numbersOf = (p: Profile, hero: string) => heroNumbers(hero, levelOf(p, hero), gearOf(p, hero));
 /** the same hero with one piece swapped in, for the comparison panel */
 export function numbersWith(p: Profile, hero: string, uid: number) {
   const o = ownedOf(p, uid); if (!o) return numbersOf(p, hero); const slot = ITEMS[o.item].slot;
-  const items = SLOTS.map(s => (s === slot ? o.item : ownedOf(p, p.heroes[hero].gear[s])?.item)).filter((x): x is string => !!x);
+  const items = SLOTS.map(s => (s === slot ? o : ownedOf(p, p.heroes[hero].gear[s]))).filter((x): x is Owned => !!x);
   return heroNumbers(hero, levelOf(p, hero), items);
 }
 export const available = (p: Profile, c: ContractDef): boolean => !c.after || (p.cleared[c.after] ?? 0) > 0;
@@ -71,6 +71,7 @@ export function whyNotBuy(p: Profile, id: string): string | null {
   const supply = SUPPLIES[id as SupplyId];
   if (supply) return p.supplies[supply.id] >= SUPPLY_CAP ? `You can carry ${SUPPLY_CAP}` : p.shards < supply.price ? 'Not enough shards' : null;
   const it = ITEMS[id]; if (!it) return 'Not sold here';
+  if (it.keepsake) return 'A keepsake is never sold';
   if (!stockOpen(p, it.rarity)) return it.rarity === 'rare' ? 'Opens when the Fracture Warden falls' : 'Opens when the Null Seraph falls';
   if (p.shards < it.price) return 'Not enough shards';
   const short = Object.entries(it.materials ?? {}).find(([m, n]) => (p.materials[m] ?? 0) < n); return short ? `Needs ${short[1]} ${MATERIALS[short[0]]}` : null;
@@ -85,15 +86,25 @@ export const sellPrice = (id: string) => Math.floor(ITEMS[id].price * SELL_SHARE
 export function sell(p: Profile, uid: number): Done {
   const o = ownedOf(p, uid); if (!o) return no('Not in the inventory');
   const who = wearer(p, uid); if (who) return no(`${HEROES[who].name} is wearing it`);
+  if (ITEMS[o.item].keepsake) return no('A keepsake is never sold');
   const next = clone(p); next.inventory = next.inventory.filter(x => x.uid !== uid); next.shards += sellPrice(o.item); return { ok: true, profile: next };
+}
+export const temperCost = (p: Profile, uid: number): number | null => { const o = ownedOf(p, uid); return o && (o.plus ?? 0) < TEMPER_MAX ? TEMPER_COST[ITEMS[o.item].rarity][o.plus ?? 0] : null; };
+export function whyNotTemper(p: Profile, uid: number): string | null {
+  const o = ownedOf(p, uid); if (!o) return 'Not in the inventory';
+  const cost = temperCost(p, uid); return cost === null ? 'Fully tempered' : p.shards < cost ? 'Not enough shards' : null;
+}
+export function temper(p: Profile, uid: number): Done {
+  const why = whyNotTemper(p, uid); if (why) return no(why);
+  const next = clone(p), cost = temperCost(p, uid)!, o = ownedOf(next, uid)!; next.shards -= cost; o.plus = (o.plus ?? 0) + 1; return { ok: true, profile: next };
 }
 /** Camp rest: the checkpoint heals and raises everyone. */
 export function rest(p: Profile): Profile { const next = clone(p); for (const h of HERO_IDS) { next.heroes[h].hp = 1; next.heroes[h].ko = false; } return next; }
 
 /* ------------------------------------------------------------------ contracts */
-export function contractOptions(p: Profile, contract: string, party: string[]): { ok: true; options: BattleOptions } | { ok: false; reason: string } {
+export function contractOptions(p: Profile, contract: string, party: string[], o: { /** the campaign opened this fight itself */ story?: boolean } = {}): { ok: true; options: BattleOptions } | { ok: false; reason: string } {
   const c = CONTRACT_BY_ID[contract]; if (!c) return { ok: false, reason: 'No such contract' };
-  if (!available(p, c)) return { ok: false, reason: `Clear ${ENCOUNTERS[c.after!].name} first` };
+  if (!o.story && !available(p, c)) return { ok: false, reason: `Clear ${ENCOUNTERS[c.after!].name} first` };
   if (!party.length) return { ok: false, reason: 'Pick at least one hero' };
   if (party.every(h => p.heroes[h].ko)) return { ok: false, reason: 'Everyone picked is down: rest at camp first' };
   const heroes = Object.fromEntries(party.map(h => { const n = numbersOf(p, h), s = p.heroes[h]; return [h, { level: levelOf(p, h), maxHp: n.maxHp, hp: s.ko ? 0 : Math.max(1, Math.round(n.maxHp * s.hp)), stats: n.stats, forms: unlockedForms(p, h), perks: n.perks, arts: hasUltimate(p, h) }]; }));
@@ -140,7 +151,7 @@ export function sanitiseProfile(raw: unknown): Profile {
   const b = blankProfile(); if (!raw || typeof raw !== 'object') return b; const o = raw as Partial<Profile>;
   const int = (v: unknown, d: number, max = 1e9) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : d);
   const seen = new Set<number>(), inventory: Owned[] = [];
-  for (const x of Array.isArray(o.inventory) ? o.inventory : b.inventory) { const uid = int(x?.uid, 0); if (uid > 0 && ITEMS[x?.item] && !seen.has(uid)) { seen.add(uid); inventory.push({ uid, item: x.item }); } }
+  for (const x of Array.isArray(o.inventory) ? o.inventory : b.inventory) { const uid = int(x?.uid, 0); if (uid > 0 && ITEMS[x?.item] && !seen.has(uid)) { seen.add(uid); const plus = int(x.plus, 0, TEMPER_MAX); inventory.push(plus ? { uid, item: x.item, plus } : { uid, item: x.item }); } }
   const worn = new Set<number>(), heroes: Profile['heroes'] = {};
   for (const id of HERO_IDS) {
     const h = (o.heroes ?? {})[id] as Partial<HeroProgress> | undefined, f = freshHero(); heroes[id] = f; if (!h) continue;

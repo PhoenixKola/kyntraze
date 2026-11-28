@@ -214,6 +214,8 @@ export class BattleScene extends Phaser.Scene {
       else { o.plate.setText(''); o.icon.setVisible(false); }
     }
     this.drawReticles(hover, tt);
+    for (const [id, v] of this.foes) this.ctl.spots[id] = { x: v.x, y: v.y, w: Math.max(100, Math.min(250, v.cfg.w * 1.2)), h: Math.max(110, Math.min(280, v.cfg.hpTop)) };
+    for (const [id, h] of this.heroes) this.ctl.spots[id] = { x: h.x, y: h.y, w: 128, h: 185 };
     const act = this.actingId ?? (this.ctl.mode === 'command' || this.ctl.mode === 'timing' ? this.ctl.display.activeId : null);
     const av = act ? this.heroes.get(act) ?? this.foes.get(act) : null; if (av && !av.ko) { const w = this.heroes.has(act!) ? 160 : this.foes.get(act!)!.cfg.w * 1.5 + 70, k = w / this.marker.width; this.marker.setVisible(true).setPosition(av.x, av.y + 6).setAlpha(0.6 + 0.25 * Math.sin(tt * 6)).setScale(k, k * 0.27); } else this.marker.setVisible(false);
   }

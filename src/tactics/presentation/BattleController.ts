@@ -20,7 +20,7 @@ export class BattleController {
   cutin: Overlay | null = null; stamp: Overlay | null = null; private overlays = 0;
   /** the presenter marks a hero action as skippable; a skip only hurries the animation: every event still lands in order and no prompt is skipped */
   skippable = false; skipping = false;
-  version = 0; private cueSeen = false; /** enemies the UI is aiming at (the scene draws the reticle) */ hoverTargets: string[] = []; private cursor = 0; private listeners = new Set<() => void>(); private lastAt = 0; private overSent = false;
+  version = 0; private cueSeen = false; /** enemies the UI is aiming at (the scene draws the reticle) */ hoverTargets: string[] = []; /** where each fighter stands on the 1280 x 720 stage (feet), so targets can be picked on the fighters themselves */ spots: Record<string, { x: number; y: number; w: number; h: number }> = {}; private cursor = 0; private listeners = new Set<() => void>(); private lastAt = 0; private overSent = false;
   constructor(readonly encounter: string, readonly seed: number, public settings: TacticsSettings, opts: BattleOptions & { restore?: BattleState } = {}, private hooks: ControllerHooks = {}) {
     this.state = opts.restore ?? createBattle(encounter, seed, opts);
     if (opts.restore) this.cursor = this.state.evSeq;

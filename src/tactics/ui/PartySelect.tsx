@@ -20,18 +20,19 @@ export function IdleSprite({ hero, form }: { hero: string; form: number }) {
 }
 
 /** With a `profile` this is a contract: levels, wounds and awakened forms are the hero's own. Without one it is the practice sandbox. */
-export function PartySelect({ encounter, initial, profile, notice, onBack, onBegin }: { encounter: string; initial: string[]; profile?: Profile; notice?: string; onBack: () => void; onBegin: (party: string[]) => void }) {
+export function PartySelect({ encounter, initial, profile, notice, joined = HERO_IDS, required, title, onBack, onBegin }: { encounter: string; initial: string[]; profile?: Profile; notice?: string; /** the heroes who can be picked */ joined?: string[]; /** a hero this fight cannot start without */ required?: string; /** the campaign's own name for the fight */ title?: string; onBack: () => void; onBegin: (party: string[]) => void }) {
   const enc = ENCOUNTERS[encounter], contract = profile ? CONTRACT_BY_ID[encounter] : null;
-  const [picks, setPicks] = useState<string[]>(() => normalizeParty(initial)), [focus, setFocus] = useState(() => HERO_IDS.indexOf(normalizeParty(initial)[0])), [formView, setFormView] = useState(0), [note, setNote] = useState('');
-  const hero = HEROES[HERO_IDS[focus]], form = hero.forms[Math.min(formView, hero.forms.length - 1)], order = picks.length ? normalizeParty(picks) : [];
-  const toggle = (id: string) => setPicks(p => { if (p.includes(id)) { setNote(''); return p.filter(x => x !== id); } if (p.length >= 3) { setNote('Three heroes at most: remove one first.'); return p; } setNote(''); return [...p, id]; });
+  const start = () => { const list = initial.filter(h => joined.includes(h)); if (required && !list.includes(required)) list.splice(2, 1, required); if (!list.length) list.push(joined[0]); return normalizeParty(list); };
+  const [picks, setPicks] = useState<string[]>(start), [focus, setFocus] = useState(() => joined.indexOf(start()[0])), [formView, setFormView] = useState(0), [note, setNote] = useState('');
+  const hero = HEROES[joined[focus] ?? joined[0]], form = hero.forms[Math.min(formView, hero.forms.length - 1)], order = picks.length ? normalizeParty(picks) : [];
+  const toggle = (id: string) => setPicks(p => { if (id === required && p.includes(id)) { setNote(`This fight needs ${HEROES[id].name}.`); return p; } if (p.includes(id)) { setNote(''); return p.filter(x => x !== id); } if (p.length >= 3) { setNote('Three heroes at most: remove one first.'); return p; } setNote(''); return [...p, id]; });
   const allDown = !!profile && picks.length > 0 && picks.every(h => profile.heroes[h].ko);
   const begin = () => { if (!picks.length) { setNote('Pick at least one hero.'); return; } if (allDown) { setNote('Everyone picked is down: rest at camp first.'); return; } onBegin(normalizeParty(picks)); };
   const open = profile ? unlockedForms(profile, hero.id) : null, locked = !!open && !open.includes(form.id);
   const look = (i: number) => { setFocus(i); setFormView(0); };
   const press = (k: string) => {
     const key = k.toLowerCase();
-    if (key === 'escape') onBack(); else if (key === 'arrowleft' || key === 'a') look((focus + HERO_IDS.length - 1) % HERO_IDS.length); else if (key === 'arrowright' || key === 'd') look((focus + 1) % HERO_IDS.length);
+    if (key === 'escape') onBack(); else if (key === 'arrowleft' || key === 'a') look((focus + joined.length - 1) % joined.length); else if (key === 'arrowright' || key === 'd') look((focus + 1) % joined.length);
     else if (key === 'arrowup' || key === 'w') setFormView(v => (v + hero.forms.length - 1) % hero.forms.length); else if (key === 'arrowdown' || key === 's') setFormView(v => (v + 1) % hero.forms.length);
     else if (key === ' ') toggle(hero.id); else if (key === 'enter') begin(); else return false; return true;
   };
@@ -40,11 +41,11 @@ export function PartySelect({ encounter, initial, profile, notice, onBack, onBeg
   usePad(k => { handler.current(k); }, 'Enter');
   const size = enc.sizes[Math.max(0, order.length - 1)];
   const foes = [...new Set(size.enemies)].map(id => `${size.enemies.filter(x => x === id).length > 1 ? `${size.enemies.filter(x => x === id).length}× ` : ''}${ENEMIES[id].name}`).join(', ');
-  return <main className="tx-menu tx-party-screen" data-testid="tx-partyselect"><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${enc.arena}_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
-    <header><button type="button" className="tx-btn quiet" onClick={onBack} data-testid="tx-party-back">← BACK</button><div className="tx-title"><div><p>{enc.name}</p><h1>CHOOSE YOUR PARTY</h1><small>{contract && profile ? `Contract · recommended level ${contract.level} · ${DIFFICULTY[profile.difficulty].name}` : 'Practice · level 1, everything open, no rewards'} · formation follows their roles</small></div></div></header>
+  return <main className="tx-menu tx-party-screen" data-testid="tx-partyselect" data-pad-self=""><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${enc.arena}_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
+    <header><button type="button" className="tx-btn quiet" onClick={onBack} data-testid="tx-party-back">← BACK</button><div className="tx-title"><div><p>{title ?? enc.name}</p><h1>CHOOSE YOUR PARTY</h1><small>{contract && profile ? `Recommended level ${contract.level} · ${DIFFICULTY[profile.difficulty].name}${required ? ` · ${HEROES[required].name} must take part` : ''}` : 'Practice · level 1, everything open, no rewards'} · formation follows their roles</small></div></div></header>
     <div className="tx-pick">
-      <section className="tx-heroes" aria-label="Heroes">{HERO_IDS.map((id, i) => { const h = HEROES[id], slot = order.indexOf(id); return <button key={id} type="button" aria-pressed={slot >= 0} className={`tx-hero ${focus === i ? 'on' : ''} ${slot >= 0 ? 'picked' : ''}`} onClick={() => { look(i); toggle(id); }} onMouseEnter={() => { if (focus !== i) look(i); }} data-testid={`tx-hero-${id}`}>
-        <img src={portraitUrl(id, 0)} alt="" draggable={false}/><IdleSprite hero={id} form={focus === i ? Math.min(formView, h.forms.length - 1) : 0}/><b>{h.name}</b><small>{profile ? `Lv ${levelOf(profile, id)} · ${profile.heroes[id].ko ? 'DOWN' : `${Math.max(1, Math.round(profile.heroes[id].hp * 100))}% HP`}${hasUltimate(profile, id) ? ' · Ultimate' : ''}` : h.role}</small><em>{slot >= 0 ? `✓ ${ROW[slot]}` : 'Add'}</em></button>; })}</section>
+      <section className="tx-heroes" aria-label="Heroes">{joined.map((id, i) => { const h = HEROES[id], slot = order.indexOf(id); return <button key={id} type="button" aria-pressed={slot >= 0} className={`tx-hero ${focus === i ? 'on' : ''} ${slot >= 0 ? 'picked' : ''}`} onClick={() => { look(i); toggle(id); }} onMouseEnter={() => { if (focus !== i) look(i); }} data-testid={`tx-hero-${id}`}>
+        <img src={portraitUrl(id, 0)} alt="" draggable={false}/><IdleSprite hero={id} form={focus === i ? Math.min(formView, h.forms.length - 1) : 0}/><b>{h.name}</b><small>{profile ? `Lv ${levelOf(profile, id)} · ${profile.heroes[id].ko ? 'DOWN' : `${Math.max(1, Math.round(profile.heroes[id].hp * 100))}% HP`}${hasUltimate(profile, id) ? ' · Ultimate' : ''}` : h.role}</small><em>{slot >= 0 ? `✓ ${ROW[slot]}${id === required ? ' · needed' : ''}` : 'Add'}</em></button>; })}</section>
       <section className="tx-forms" aria-label={`${hero.name}'s forms`} data-testid="tx-forms">
         <div className="tx-tabs" role="tablist">{hero.forms.map((f, i) => <button key={f.id} type="button" role="tab" aria-selected={form.id === f.id} className={form.id === f.id ? 'on' : ''} onClick={() => setFormView(i)} data-testid={`tx-formtab-${i}`}><img src={portraitUrl(hero.id, i)} alt="" draggable={false}/><span>{f.name}</span></button>)}</div>
         <p className="tx-edge"><b>Strength</b>{form.edge}</p><p className="tx-limit"><b>Cost</b>{form.limit}</p>

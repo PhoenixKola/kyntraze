@@ -41,13 +41,21 @@ test('clip: foes attack and are answered', async ({ browser }) => {
   }
   const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/foes.webm`); await v?.delete();
 });
-/** B42: the progression screens walked through, and every Ultimate and team technique at normal speed */
-test('clip: contract, rewards and progression screens', async ({ browser }) => {
+/** B42: every Ultimate and team technique at normal speed. B43: the story opening, walking the sanctuary, travel and a first fight. */
+test('clip: the story opens, the party walks and fights', async ({ browser }) => {
   test.setTimeout(300000); const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } }); const page = await ctx.newPage();
-  await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.waitForTimeout(1500); await page.getByTestId('tx-contract-patrol').click(); await page.getByTestId('tx-hero-ren').click(); await page.waitForTimeout(900); await page.getByTestId('tx-begin').click(); await wait(page, 'command');
+  const world = () => page.waitForFunction(() => (window as unknown as { __TXW_QA__?: { ctl: { ready: boolean } } }).__TXW_QA__?.ctl.ready === true);
+  const walk = (t: string) => page.evaluate(id => { (window as unknown as { __TXW_QA__: { ctl: { request: string } } }).__TXW_QA__.ctl.request = id; }, t);
+  await page.goto('/?qa=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.waitForTimeout(2500); await page.getByTestId('tx-newgame').click(); await page.waitForTimeout(900); await page.getByTestId('tx-opt-timing').selectOption('auto'); await page.getByTestId('tx-new-confirm').click();
+  for (let i = 0; i < 3; i++) { await page.waitForTimeout(3200); await page.getByTestId('tx-story-next').click(); }
+  await page.waitForTimeout(3000); await page.getByTestId('tx-chapter-go').click(); await world(); await page.waitForTimeout(1500);
+  for (const [key, ms] of [['w', 1300], ['a', 900], ['d', 1700], ['w', 600]] as const) { await page.keyboard.down(key); await page.waitForTimeout(ms); await page.keyboard.up(key); }
+  await walk('gate'); await page.getByTestId('tx-worldmap').waitFor(); await page.waitForTimeout(2000); await page.getByTestId('tx-area-gloam').click(); await page.waitForTimeout(3200); await page.getByTestId('tx-story-skip').click(); await world(); await page.waitForTimeout(1800);
+  await walk('fight:patrol'); await page.getByTestId('tx-plate').waitFor(); await page.waitForTimeout(2200); await page.getByTestId('tx-plate-fight').click(); await page.waitForTimeout(1500); await page.getByTestId('tx-begin').click(); await wait(page, 'command'); await page.waitForTimeout(2500);
   for (let i = 0; i < 80; i++) { const m = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; if (c.mode === 'command') { for (const a of c.state.actors) if (a.side === 'enemy') a.hp = Math.min(a.hp, 40); const me = c.state.actors.find(a => a.id === c.state.active) as Actor & { defId: string }; c.choose({ ability: `${me.defId}_attack0`, target: c.state.actors.find(a => a.side === 'enemy' && a.hp > 0)!.id }); } return c.mode; }); if (m === 'over') break; await page.waitForTimeout(300); }
-  await page.waitForTimeout(3500); await page.getByTestId('tx-exit').click(); await page.getByTestId('tx-tab-party').click(); await page.waitForTimeout(900); await page.getByTestId('tx-equip-wraps_apprentice').hover(); await page.waitForTimeout(900); await page.getByTestId('tx-equip-wraps_apprentice').click(); await page.waitForTimeout(900); await page.getByTestId('tx-tab-camp').click(); await page.waitForTimeout(900); await page.getByTestId('tx-buy-vial').click(); await page.waitForTimeout(900); await page.getByTestId('tx-tab-contracts').click(); await page.waitForTimeout(1500);
-  const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/progression.webm`); await v?.delete();
+  await page.waitForTimeout(3500); await page.getByTestId('tx-exit').click(); await page.waitForTimeout(4000); await page.getByTestId('tx-story-skip').click(); await world(); await page.waitForTimeout(1500); await page.keyboard.press('m'); await page.waitForTimeout(1500);
+  for (const t of ['camp', 'quests', 'codex']) { await page.getByTestId(`tx-tab-${t}`).click(); await page.waitForTimeout(1200); }
+  const v = page.video(); await ctx.close(); await v?.saveAs(`${OUT}/story.webm`); await v?.delete();
 });
 const ARTS: [string, string[], [string, string][]][] = [
   ['arts-a', ['kai', 'ren', 'sora'], [['kai', 'ult_kai'], ['ren', 'ult_ren'], ['sora', 'ult_sora'], ['kai', 'link_kai_ren'], ['sora', 'link_kai_sora'], ['ren', 'link_ren_sora'], ['kai', 'trio_kai_ren_sora']]],

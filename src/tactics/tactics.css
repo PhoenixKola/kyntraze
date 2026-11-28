@@ -91,7 +91,7 @@
 .tx-preview li em, .tx-preview footer span { font-style: normal; font-size: max(8.5px, calc(10 * var(--u))); letter-spacing: .06em; padding: 0 calc(5 * var(--u)); border-radius: 8px; background: #1b2a39; color: #bcd6e2; } .tx-preview em.w { background: #0d4a58; color: #8fe8ff; } .tx-preview em.r { background: #3a3a44; color: #aab; } .tx-preview em.k { background: #5a1c1c; color: #ff9a8a; }
 .tx-preview footer { display: flex; gap: calc(5 * var(--u)); flex-wrap: wrap; } .tx-preview footer .st { background: #5a2f0c; color: #ffcf8a; } .tx-preview footer .no { background: #4a1a1a; color: #ff9a8a; }
 .tx-toast { position: absolute; left: 50%; transform: translateX(-50%); top: calc(96 * var(--u)); z-index: 5; max-width: calc(560 * var(--u)); padding: calc(6 * var(--u)) calc(14 * var(--u)); background: rgba(70, 20, 20, .95); border: 1px solid #ff8a7a; border-radius: 6px; color: #ffd0c8; }
-.t29 .title-buttons .t29-tactics { color: #ffe2a8; border-color: #b8864a; grid-column: 1 / -1; }
+
 
 .tx-results section { position: relative; } .tx-x { position: absolute; top: calc(10 * var(--u)); right: calc(12 * var(--u)); width: calc(34 * var(--u)); height: calc(34 * var(--u)); min-width: 28px; min-height: 28px; display: grid; place-items: center; font: inherit; font-size: max(18px, calc(24 * var(--u))); line-height: 1; color: #cfe3ea; background: rgba(12, 22, 34, .92); border: 1px solid #58828f; border-radius: 50%; cursor: pointer; } .tx-x:hover, .tx-x:focus-visible { border-color: #ffd98a; color: #ffe9b8; outline: none; }
 

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { PadTracker, browserPads, type NavDir, type PadLike } from '../../game/input/gamepadMap';
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [tabindex="0"]';
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]';
 const visible = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 const centre = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
 
 /** The screen the controller currently drives: the topmost overlay (settings > pause / upgrade / results), else the title / hero-select page. In-game (no overlay) the Phaser InputController owns the pad. */
 export function findPadRoot(doc: Document = document): HTMLElement | null {
-  const overlays = doc.querySelectorAll<HTMLElement>('.overlay'); if (overlays.length) return overlays[overlays.length - 1];
-  return doc.querySelector<HTMLElement>('main[data-testid]');   // every menu screen is a <main data-testid> (title, Nexus hub, hero / mode / arena select, archives, progression, online lobby)
+  const overlays = doc.querySelectorAll<HTMLElement>('.overlay, [data-pad-root]'); if (overlays.length) return overlays[overlays.length - 1];
+  return doc.querySelector<HTMLElement>('main[data-testid]:not([data-pad-self])');   // a screen marked data-pad-self reads the controller itself   // every menu screen is a <main data-testid> (title, Nexus hub, hero / mode / arena select, archives, progression, online lobby)
 }
 export const padFocusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
 
@@ -26,8 +26,9 @@ export function moveFocus(root: HTMLElement, dir: NavDir): HTMLElement | null {
   }
   if (best) best.focus(); return best ?? cur;
 }
-/** D-pad left/right on a focused slider nudges it (and fires React's input event) instead of moving focus; returns true when it handled the press. */
+/** D-pad left/right on a focused slider or drop-down nudges it (and fires React's event) instead of moving focus; returns true when it handled the press. */
 export function stepRange(el: Element | null, dir: NavDir): boolean {
+  if (el instanceof HTMLSelectElement && (dir === 'LEFT' || dir === 'RIGHT')) { const next = Math.max(0, Math.min(el.options.length - 1, el.selectedIndex + (dir === 'RIGHT' ? 1 : -1))); if (next !== el.selectedIndex) { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set?.call(el, el.options[next].value); el.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
   if (!(el instanceof HTMLInputElement) || el.type !== 'range' || (dir !== 'LEFT' && dir !== 'RIGHT')) return false;
   const step = Number(el.step) || 1, next = Math.min(Number(el.max), Math.max(Number(el.min), Number(el.value) + (dir === 'RIGHT' ? step : -step)));
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, String(next)); el.dispatchEvent(new Event('input', { bubbles: true })); return true;
