@@ -4,6 +4,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { MANTLE, fxFiles, isPainted } from '../../tactics/presentation/choreo';
 import { FOE_ART } from '../../tactics/presentation/foeArt';
 import { CARD } from '../content/cards';
+import { ANIM_FRAMES, ANIM_RANGES, CREATURE_ANIMS } from '../content/creatureAnims';
 import type { Side } from '../core/types';
 import { KITS } from './kits';
 import { TEAM, feetAt } from './layout';
@@ -21,6 +22,9 @@ const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 
 const clipSets = new Map<string, Record<string, Clip>>();
 const heroDir = (side: Side) => (side === 0 ? 'east' : 'west');
 const famKey = (art: string) => `lg-fam-${art}`;
+const animKey = (art: string) => `lg-anim-${art}`;
+/** how the new creature loops play: frames per second and whether they repeat */
+const LOOPS = { idle: [8, -1], cast: [16, 0], recoil: [14, 0] } as const;
 const artOf = (def: string) => { const c = CARD[def]; return `${c.hero}${c.stage ? `-f${c.stage}` : ''}`; };
 
 /** The effect images a state keeps around itself (its Overdrive beast). */
@@ -32,7 +36,11 @@ export const fxFrames = (key: string) => fxFiles(key).map(([k]) => `lg-fx-${k}`)
 /** The sheets a card's hologram needs on a side (hero manifests are read first). */
 export async function sheetsFor(def: string, side: Side): Promise<Sheet[]> {
   const a = CARD[def].actor; if (!a) return [];
-  if (a.kind === 'foe') { const f = FOE_ART[a.art]; return [[`lg-foe-${a.art}`, `${ASSET_BASE}art/tactics/foe/${a.art}.webp`, f.fw, f.fh, f.count - 1]]; }
+  if (a.kind === 'foe') {
+    const f = FOE_ART[a.art], n = CREATURE_ANIMS[a.art], out: Sheet[] = [[`lg-foe-${a.art}`, `${ASSET_BASE}art/tactics/foe/${a.art}.webp`, f.fw, f.fh, f.count - 1]];
+    if (n) out.push([animKey(a.art), `${ASSET_BASE}art/legends/anim/${a.art}.webp`, n.fw, n.fh, ANIM_FRAMES - 1]);
+    return out;
+  }
   if (a.kind === 'familiar') { const f = FAM[a.art]; return [[famKey(a.art), `${ASSET_BASE}art/fam/${a.art}_f0.webp`, f.fw, f.fh, 11]]; }
   const art = artOf(def), set = `${art}-${heroDir(side)}`, base = `${ASSET_BASE}art/${art}/${heroDir(side)}/`, m = (await (await fetch(`${base}manifest.json`)).json()) as Manifest, clips = clipSets.get(set) ?? {}, out: Sheet[] = [];
   for (const name of new Set<string>([...HERO_CLIPS, KITS[def]?.clip ?? 'BasicPunch'])) {
@@ -50,7 +58,7 @@ export class Actor {
   readonly spr: Phaser.GameObjects.Sprite; private readonly rim: (Phaser.GameObjects.Sprite & { dx: number; dy: number })[]; private readonly scan: Phaser.GameObjects.Sprite; private readonly base: Phaser.GameObjects.Graphics; private readonly cone: Phaser.GameObjects.Image; private readonly shadow: Phaser.GameObjects.Ellipse; private readonly marks: Phaser.GameObjects.Graphics; private readonly mantle: Piece[] = [];
   home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private readonly art: string; private readonly flip: boolean; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
-  busy = false; dead = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0;
+  busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0;
   constructor(readonly scene: Phaser.Scene, readonly iid: number, readonly card: string, readonly side: Side, readonly slot: number) {
     const a = CARD[card].actor!; this.hero = a.kind === 'hero'; this.familiar = a.kind === 'familiar'; this.ranged = a.kind === 'hero' ? !!KITS[card]?.ranged : !!a.ranged; this.home = feetAt(side, slot); this.clock = (iid % 17) * 300; this.flip = a.kind !== 'hero' && side === 1;
     const { x, y, scale } = this.home, team = TEAM[side];
@@ -71,6 +79,10 @@ export class Actor {
       // tall enough to read, narrow enough that neighbours in a full row stay apart
       const f = FOE_ART[a.art], tall = Math.min(a.big ? 138 : 120, (72 * f.hpTop) / f.w); this.art = a.art; this.baseScale = (f.scale * tall * scale) / f.hpTop;
       this.spr = scene.add.sprite(x, y, `lg-foe-${a.art}`, f.frames.idle).setOrigin(this.flip ? 1 - f.ox : f.ox, f.oy).setFlipX(this.flip);
+      if (CREATURE_ANIMS[a.art] && scene.textures.exists(animKey(a.art))) {
+        scene.textures.get(animKey(a.art)).setFilter(Phaser.Textures.FilterMode.NEAREST); this.moving = true;
+        for (const [name, [rate, repeat]] of Object.entries(LOOPS)) { const key = `${animKey(a.art)}-${name}`, [start, end] = ANIM_RANGES[name as keyof typeof LOOPS]; if (!scene.anims.exists(key)) scene.anims.create({ key, frames: scene.anims.generateFrameNumbers(animKey(a.art), { start, end }), frameRate: rate, repeat }); }
+      }
     }
     this.spr.setScale(this.baseScale).setAlpha(0.95); this.spr.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     // edge light: flat team-coloured copies peeking out behind the silhouette (cheap, and the art keeps its own colours)
@@ -92,23 +104,40 @@ export class Actor {
   /** where its card's anchor is for movement (familiars ride above it) */
   get rest() { return { x: this.home.x, y: this.home.y - this.lift }; }
   get chest() { return { x: this.spr.x, y: this.spr.y - (this.familiar ? 0 : 62 * this.home.scale) }; }
+  /** the creature's own sheet and the new frames have different frame boxes: each sets its own feet */
+  private anchor(fresh: boolean) { const m = fresh ? CREATURE_ANIMS[this.art] : this.foe(); this.spr.setOrigin(this.flip ? 1 - m.ox : m.ox, m.oy); }
+  private pose(frame: number) { this.spr.anims.stop(); this.anchor(false); this.spr.setTexture(`lg-foe-${this.art}`, frame); }
+  private loop(name: keyof typeof LOOPS, from = 0) { this.anchor(true); this.spr.play({ key: `${animKey(this.art)}-${name}`, startFrame: from }, true); }
   idle() {
     this.busy = false; if (this.dead) return;
     if (this.hero) { const c = this.clips.Idle; this.spr.setOrigin(c.ox, c.oy); this.spr.play({ key: c.key, repeat: -1 }, true); }
     else if (this.familiar) this.spr.play(`lg-fam-${this.art}-idle`, true);
-    else { this.spr.anims.stop(); this.spr.setFrame(this.foe().frames.idle); }
+    else if (this.moving) { this.spr.setScale(this.baseScale); this.loop('idle', this.iid % 8); }
+    else this.pose(this.foe().frames.idle);
   }
-  /** a single pose of a creature */
+  /** one beat of a creature: winding up casts, being hit recoils */
   frame(name: 'idle' | 'windup' | 'strike' | 'hurt') {
-    if (this.hero || this.dead) return; this.busy = name !== 'idle'; this.spr.anims.stop(); this.spr.setScale(this.baseScale);
-    this.spr.setFrame(this.familiar ? (name === 'idle' ? 0 : FAM_FRAMES[name]) : this.foe().frames[name]);
+    if (this.hero || this.dead) return; this.busy = name !== 'idle'; this.spr.setScale(this.baseScale);
+    if (this.familiar) { this.spr.anims.stop(); this.spr.setFrame(name === 'idle' ? 0 : FAM_FRAMES[name]); return; }
+    if (this.moving && name === 'windup') this.loop('cast');
+    else if (this.moving && name === 'hurt') this.loop('recoil');
+    else if (this.moving && name === 'idle') this.loop('idle');
+    else this.pose(this.foe().frames[name]);
   }
-  deathFrame(i: number) { if (this.hero || this.familiar) return; const d = this.foe().frames.death; this.spr.setFrame(d[Math.min(i, d.length - 1)]); }
-  deathFrames() { return this.hero || this.familiar ? 0 : this.foe().frames.death.length; }
+  /** native fall poses first; creatures with only one or two then break apart on the new frames */
+  private falling(): { frame: number; fresh: boolean }[] {
+    const own = this.foe().frames.death.map(frame => ({ frame, fresh: false })), [a, z] = ANIM_RANGES.fall;
+    return this.moving && own.length < 3 ? [...own, ...Array.from({ length: z - a + 1 }, (_, i) => ({ frame: a + i, fresh: true }))] : own;
+  }
+  deathFrame(i: number) {
+    if (this.hero || this.familiar) return; const list = this.falling(), d = list[Math.min(i, list.length - 1)];
+    if (!d.fresh) { this.pose(d.frame); return; } this.spr.anims.stop(); this.anchor(true); this.spr.setTexture(animKey(this.art), d.frame);
+  }
+  deathFrames() { return this.hero || this.familiar ? 0 : this.falling().length; }
   walk() {
     if (this.hero) { this.clip('Run', 1, true); return; } this.busy = true; this.spr.setScale(this.baseScale);
     if (this.familiar) { this.spr.play(`lg-fam-${this.art}-move`, true); return; }
-    const key = `lg-walk-${this.art}`; if (!this.scene.anims.exists(key)) this.scene.anims.create({ key, frames: this.foe().frames.walk.map(frame => ({ key: `lg-foe-${this.art}`, frame })), frameRate: 10, repeat: -1 }); this.spr.play(key, true);
+    const key = `lg-walk-${this.art}`; if (!this.scene.anims.exists(key)) this.scene.anims.create({ key, frames: this.foe().frames.walk.map(frame => ({ key: `lg-foe-${this.art}`, frame })), frameRate: 10, repeat: -1 }); this.anchor(false); this.spr.play(key, true);
   }
   has(name: string) { return this.hero && !!this.clips[name] && this.scene.textures.exists(this.clips[name].key); }
   /** plays a hero clip; returns its length in ms and the moment its blow lands */
@@ -122,7 +151,9 @@ export class Actor {
     if (!this.spr.active) return; this.clock += dt;
     const s = this.spr, r = this.rise, frame = s.frame;
     if (r < 1) s.setCrop(0, frame.height * (1 - r), frame.width, frame.height * r + 1); else if (s.isCropped) s.setCrop();
-    if (!this.busy && !this.dead && !still && !this.hero && !this.familiar) s.setScale(this.baseScale * (1 - 0.008 * Math.sin(this.clock / 620)), this.baseScale * (1 + 0.022 * Math.sin(this.clock / 620)));
+    // reduced effects hold the first idle frame; creatures without new frames keep the gentle breathing
+    if (this.moving && !this.busy && !this.dead) { if (still && s.anims.isPlaying) { s.anims.stop(); s.setFrame(0); } else if (!still && !s.anims.isPlaying) this.loop('idle'); }
+    else if (!this.moving && !this.busy && !this.dead && !still && !this.hero && !this.familiar) s.setScale(this.baseScale * (1 - 0.008 * Math.sin(this.clock / 620)), this.baseScale * (1 + 0.022 * Math.sin(this.clock / 620)));
     if (this.familiar && !this.busy && !this.dead && !still) s.y = this.home.y - this.lift + Math.sin(this.clock / 380) * 3;
     const dim = this.exhausted && !this.busy; s.setTint(dim ? 0x8d93a8 : 0xffffff);
     const glow = (this.dead ? 0.2 : dim ? 0.18 : 0.42 + (still ? 0 : 0.08 * Math.sin(this.clock / 430))) * s.alpha;

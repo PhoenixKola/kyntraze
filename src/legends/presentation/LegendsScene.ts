@@ -222,7 +222,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private async fall(a: Actor) {
     lgCue('death'); a.depth(true); if (!a.hero) { a.frame('hurt'); await this.wait(180); }
     a.dead = true;
-    if (a.hero) { const t = a.clip('Death', 1.3); await this.wait(Math.min(900, t.total)); } else for (let i = 0; i < a.deathFrames(); i++) { a.deathFrame(i); await this.wait(110); }
+    if (a.hero) { const t = a.clip('Death', 1.3); await this.wait(Math.min(900, t.total)); } else for (let i = 0; i < a.deathFrames(); i++) { a.deathFrame(i); await this.wait(a.deathFrames() > 6 ? 80 : 110); }
     this.rising({ x: a.x, y: a.y - 10 }, TINT[CARD[a.card].allegiance], 24);
     await Promise.all([this.tw(a.spr, { alpha: 0 }, 420), this.tw(a, { rise: 0.05 }, 420)]);
     this.actors.delete(a.iid); a.destroy();
