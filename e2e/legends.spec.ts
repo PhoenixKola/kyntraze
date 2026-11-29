@@ -54,7 +54,7 @@ for (const [w, h] of [[960, 540], [640, 360]]) {
   test(`title, rules and opening hand fit at ${w}x${h}`, async ({ page }) => {
     const errors = watch(page); await page.setViewportSize({ width: w, height: h });
     await page.goto('/'); await page.getByTestId('legends-button').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/title-${w}.png` });
-    for (const id of ['lg-duel-open', 'lg-champions-open', 'lg-rules-open', 'lg-options-open', 'lg-back']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
+    for (const id of ['lg-duel-open', 'lg-library-open', 'lg-champions-open', 'lg-rules-open', 'lg-options-open', 'lg-back']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     await page.getByTestId('lg-rules-open').click(); await page.screenshot({ path: `${SHOTS}/rules-${w}.png` }); await page.getByTestId('lg-panel-x').click();
     await page.getByTestId('lg-duel-open').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/decks-${w}.png` }); for (const d of ['kai', 'ren', 'sora', 'vex']) { await page.getByTestId(`lg-deck-${d}`).scrollIntoViewIfNeeded(); await expect(page.getByTestId(`lg-deck-${d}`)).toBeInViewport({ ratio: .6 }); }
     await page.getByTestId('lg-panel-x').click(); await page.getByTestId('lg-champions-open').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/champions-${w}.png` }); await expect(page.getByTestId('lg-panel-x')).toBeInViewport({ ratio: 1 }); await page.getByTestId('lg-panel-x').click();
@@ -82,7 +82,7 @@ test('the title shows all four champion chains with their conditions', async ({ 
 test('a mixed deck can be chosen and starts a duel with its art', async ({ page }) => {
   const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lg-deck')).toHaveCount(8);
-  await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-deck-solar_ash').click();
+  await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-practice').check(); await page.getByTestId('lg-deck-solar_ash').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.screenshot({ path: `${SHOTS}/b46-opening.png` }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
   await expect(page.locator('.lg-art.pending')).toHaveCount(0); expect(errors).toEqual([]);
 });

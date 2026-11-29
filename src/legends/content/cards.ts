@@ -19,7 +19,7 @@ const pair = (partner: HeroId, text: string, ...effects: Effect[]) => ({ at: 0, 
 const on = (when: When, ...effects: Effect[]) => ({ when, effects });
 
 type Draft = Omit<CardDef, 'allegiance' | 'rarity'> & { rarity?: CardDef['rarity'] };
-const set = (allegiance: Allegiance, list: Draft[]): CardDef[] => list.map(c => ({ ...c, allegiance, rarity: c.rarity ?? (c.kind === 'champion' ? 'champion' : c.cost >= 3 ? 'rare' : 'common') }));
+const set = (allegiance: Allegiance, list: Draft[]): CardDef[] => list.map(c => ({ ...c, allegiance, rarity: c.rarity ?? (c.kind === 'champion' ? 'champion' : c.cost >= 5 || c.boost?.with ? 'epic' : c.cost >= 3 ? 'rare' : 'common') }));
 const foeActor = (art: string, o: { ranged?: boolean; big?: boolean } = {}) => ({ kind: 'foe' as const, art, ...o });
 const champion = (hero: HeroId) => ({ kind: 'champion' as const, hero, stage: 0, actor: { kind: 'hero' as const, hero }, triggers: BASE[hero].triggers, goals: BASE[hero].goals });
 const familiar = (hero: HeroId, art: 'dragon' | 'fox' | 'phoenix' | 'guardian', ranged = false) => ({ kind: 'familiar' as const, hero, actor: { kind: 'familiar' as const, art, ranged } });

@@ -46,7 +46,7 @@ export type GoalOn = 'impact' | 'strikeDamage' | 'offensive' | 'offensiveDamage'
 export interface Goal { on: GoalOn; need: number; label: string }
 
 export interface CardDef {
-  id: string; name: string; allegiance: Allegiance; kind: Kind; cost: number; text: string; rarity: 'common' | 'rare' | 'champion';
+  id: string; name: string; allegiance: Allegiance; kind: Kind; cost: number; text: string; rarity: 'common' | 'rare' | 'epic' | 'champion';
   atk?: number; hp?: number; keywords?: Keyword[]; timing?: Timing; targets?: TargetSpec[]; effects?: Effect[]; triggers?: Trigger[]; aura?: Aura;
   /** your first Technique each round costs this much less */ discount?: number;
   /** relics: stats given to the wearer */ grant?: { atk?: number; hp?: number };
