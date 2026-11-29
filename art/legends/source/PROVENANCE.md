@@ -2030,3 +2030,101 @@ Prompt:
 Repaint the attached dueling table image with an astral evening theme: deep blue starry sky with constellations, pearl and silver trim, floating crystal observatories, soft blue light. Keep exactly the same camera angle, composition and table geometry: the same table outline, perspective, centre line and centre ring in the same places, landscape 16:9. The flat playing surface stays smooth, fairly dark and uncluttered so cards and characters read clearly on it. No cards, no characters, no creatures, no text, no letters, no UI, no watermark.
 ```
 
+## 2026-11-29T02:27:06.003Z - crest_kai.png
+
+- File: crest_kai.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-2408-7510-8a96-d864b1fecd03
+- Reference images: none
+- Seconds: 33.2
+
+Prompt:
+
+```text
+A golden solar dragon coiled around a blazing sun. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
+```
+
+## 2026-11-29T02:27:08.435Z - crest_ren.png
+
+- File: crest_ren.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-23eb-7072-8bb9-744f112cc258
+- Reference images: none
+- Seconds: 35.6
+
+Prompt:
+
+```text
+A crimson nine-tailed fox head wreathed in ember flame. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
+```
+
+## 2026-11-29T02:27:10.618Z - crest_sora.png
+
+- File: crest_sora.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-2405-76a0-9ebd-741f253a2c5d
+- Reference images: none
+- Seconds: 37.8
+
+Prompt:
+
+```text
+A blue and pearl phoenix with a constellation star behind it. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
+```
+
+## 2026-11-29T02:27:19.595Z - lib_bg.png
+
+- File: lib_bg.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-2401-7f02-9974-901e7d1c3313
+- Reference images: none
+- Seconds: 46.8
+
+Prompt:
+
+```text
+A grand celestial card library, landscape 16:9: tall dark bookshelves and floating glowing card cases around an open central hall, warm gold and indigo light, a starry domed ceiling. Calm, dim and low-contrast in the middle so a user interface reads clearly on top. No text, no letters, no cards with writing, no UI, no watermark, no people.
+```
+
+## 2026-11-29T02:27:40.128Z - reward.png
+
+- File: reward.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-b864-7dd0-9ea3-c0049e6f720d
+- Reference images: none
+- Seconds: 29.3
+
+Prompt:
+
+```text
+An ornate open reward chest releasing glowing violet-gold echo crystal shards upward, dark backdrop, premium game reward illustration. No text, no letters, no watermark, no people.
+```
+
+## 2026-11-29T02:27:40.912Z - crest_neutral.png
+
+- File: crest_neutral.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-afe8-7df1-aa1a-ceb01b74127c
+- Reference images: none
+- Seconds: 32.2
+
+Prompt:
+
+```text
+A teal crystal shard star inside an ancient machine ring. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
+```
+
+## 2026-11-29T02:27:44.170Z - crest_vex.png
+
+- File: crest_vex.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22520-a686-7ac3-8093-6a71002e1934
+- Reference images: none
+- Seconds: 37.9
+
+Prompt:
+
+```text
+A violet abyssal guardian shield split by a thin rift. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
+```
+

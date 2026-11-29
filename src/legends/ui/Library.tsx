@@ -1,0 +1,129 @@
+/** The card library: browse, filter, inspect and craft the collection, build and share decks, and follow the milestones. */
+import { useState, type CSSProperties } from 'react';
+import { ModalX } from '../../app/ui/Chrome';
+import { Select } from '../../app/ui/Select';
+import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deployProblem, encodeDeck, expand, missing, ownedCount, price, toDeck } from '../collection/economy';
+import { ART } from '../content/artList';
+import { CARD, CARDS, KEYWORDS } from '../content/cards';
+import { DECKS, deckProblem } from '../content/decks';
+import { RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
+import type { LegendsSave, Preset } from '../save/save';
+import { ALLEGIANCE, CardFace, artUrl, keywordsIn, kindLabel } from './Card';
+import { Chain } from './Champions';
+
+const SIDES: Allegiance[] = ['kai', 'ren', 'sora', 'vex', 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
+const SORTS = { allegiance: 'Allegiance', cost: 'Cost', name: 'Name', rarity: 'Rarity' } as const;
+const RANK = { common: 0, rare: 1, epic: 2, champion: 3 } as const;
+interface Filters { q: string; side: string; kind: string; cost: string; rarity: string; keyword: string; own: string; sort: keyof typeof SORTS }
+const CLEAR: Filters = { q: '', side: 'all', kind: 'all', cost: 'all', rarity: 'all', keyword: 'all', own: 'all', sort: 'allegiance' };
+const opt = (all: string, entries: [string, string][]) => [{ value: 'all', label: all }, ...entries.map(([value, label]) => ({ value, label }))];
+const matches = (c: CardDef, q: string) => !q || `${c.name} ${c.text} ${c.boost?.text ?? ''} ${kindLabel(c)}`.toLowerCase().includes(q.trim().toLowerCase());
+const Crest = ({ side }: { side: Allegiance }) => (ART.has(`crest_${side}`) ? <img className="lg-crest" src={artUrl(`crest_${side}`)} alt=""/> : null);
+
+interface Props { save: LegendsSave; everything: boolean; onSave: (s: LegendsSave) => void; onBack: () => void }
+export function Library({ save, everything, onSave, onBack }: Props) {
+  const [tab, setTab] = useState<'cards' | 'decks' | 'milestones'>('cards'), [editing, setEditing] = useState<Preset | null>(null);
+  return <main className="lg-library" data-testid="lg-library">
+    <div className={`lg-library-bg ${ART.has('lib_bg') ? '' : 'plain'}`} aria-hidden="true" style={ART.has('lib_bg') ? { backgroundImage: `url(${artUrl('lib_bg')})` } : undefined}/>
+    <header><button type="button" className="lg-btn" onClick={() => (editing ? setEditing(null) : onBack())} data-testid="lg-library-back" data-pad-cancel>← {editing ? 'DECKS' : 'LEGENDS'}</button>
+      <h1>{editing ? 'DECK BUILDER' : 'COLLECTION & DECKS'}</h1>
+      <p data-testid="lg-shards"><b>{everything ? '∞' : save.shards}</b> Echo Shards · <b data-testid="lg-collected">{collected(save, everything)}</b>/{CARDS.length} cards</p></header>
+    {editing ? <Editor key={editing.id} preset={editing} save={save} everything={everything} onDone={p => { onSave({ ...save, decks: save.decks.some(d => d.id === p.id) ? save.decks.map(d => (d.id === p.id ? p : d)) : [...save.decks, p] }); setEditing(null); }}/>
+      : <><nav role="tablist">{(['cards', 'decks', 'milestones'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} className={`lg-btn ${tab === t ? 'primary' : ''}`} onClick={() => setTab(t)} data-testid={`lg-tab-${t}`} {...(tab === t ? { 'data-pad-default': true } : {})}>{t.toUpperCase()}</button>)}</nav>
+        {tab === 'cards' ? <Browser save={save} everything={everything} onSave={onSave}/> : tab === 'decks' ? <Decks save={save} everything={everything} onSave={onSave} onEdit={setEditing}/> : <Milestones save={save} everything={everything}/>}</>}
+  </main>;
+}
+
+function Browser({ save, everything, onSave }: Omit<Props, 'onBack'>) {
+  const [f, setF] = useState<Filters>(CLEAR), [page, setPage] = useState(0), [open, setOpen] = useState<string | null>(null);
+  const set = (patch: Partial<Filters>) => { setF({ ...f, ...patch }); setPage(0); };
+  const list = CARDS.filter(c => matches(c, f.q) && (f.side === 'all' || c.allegiance === f.side) && (f.kind === 'all' || c.kind === f.kind) && (f.cost === 'all' || (f.cost === '6' ? c.cost >= 6 : c.cost === Number(f.cost))) && (f.rarity === 'all' || c.rarity === f.rarity)
+    && (f.keyword === 'all' || keywordsIn(c).some(k => k.name === KEYWORDS[f.keyword as keyof typeof KEYWORDS].name)) && (f.own === 'all' || (f.own === 'owned') === ownedCount(save, c.id, everything) > 0))
+    .sort((a, b) => (f.sort === 'cost' ? a.cost - b.cost : f.sort === 'rarity' ? RANK[b.rarity] - RANK[a.rarity] : f.sort === 'allegiance' ? SIDES.indexOf(a.allegiance) - SIDES.indexOf(b.allegiance) : 0) || a.name.localeCompare(b.name));
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE)), at = Math.min(page, pages - 1);
+  return <section className="lg-browse">
+    <div className="lg-filters">
+      <label className="lg-search">Search<input type="search" value={f.q} maxLength={60} placeholder="Name or effect" onChange={e => set({ q: e.target.value })} data-testid="lg-search"/></label>
+      <Select label="Allegiance" value={f.side} onChange={side => set({ side })} testId="lg-f-side" choices={opt('All', SIDES.map(s => [s, ALLEGIANCE[s]]))}/>
+      <Select label="Type" value={f.kind} onChange={kind => set({ kind })} testId="lg-f-kind" choices={opt('All', KINDS.map(k => [k, k[0].toUpperCase() + k.slice(1)]))}/>
+      <Select label="Cost" value={f.cost} onChange={cost => set({ cost })} testId="lg-f-cost" choices={opt('Any', ['1', '2', '3', '4', '5', '6'].map(n => [n, n === '6' ? '6+' : n]))}/>
+      <Select label="Rarity" value={f.rarity} onChange={rarity => set({ rarity })} testId="lg-f-rarity" choices={opt('All', Object.entries(RARITY_NAME))}/>
+      <Select label="Keyword" value={f.keyword} onChange={keyword => set({ keyword })} testId="lg-f-keyword" choices={opt('Any', Object.entries(KEYWORDS).filter(([k]) => k !== 'exhausted').map(([k, v]) => [k, v.name]))}/>
+      <Select label="Owned" value={f.own} onChange={own => set({ own })} testId="lg-f-own" choices={opt('All', [['owned', 'Owned'], ['missing', 'Not owned']])}/>
+      <Select label="Sort by" value={f.sort} onChange={sort => set({ sort: sort as Filters['sort'] })} testId="lg-f-sort" choices={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}/>
+      <button type="button" className="lg-btn quiet" onClick={() => set(CLEAR)} data-testid="lg-f-reset">RESET</button>
+    </div>
+    <div className="lg-grid">{list.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map(c => { const have = ownedCount(save, c.id, everything); return <button key={c.id} type="button" className={have ? '' : 'unowned'} onClick={() => setOpen(c.id)} data-testid={`lg-card-${c.id}`} aria-label={`${c.name}, ${have} of ${cap(c.id)} owned`}><CardFace card={c.id}/><em>{have ? `${have}/${cap(c.id)}` : `NOT OWNED · ${price(c.id)}`}</em></button>; })}
+      {!list.length && <p>No card matches those filters.</p>}</div>
+    <footer><button type="button" className="lg-btn" disabled={at === 0} onClick={() => setPage(at - 1)} data-testid="lg-prev">‹ PREVIOUS</button><span data-testid="lg-page">{list.length} cards · page {at + 1} of {pages}</span><button type="button" className="lg-btn" disabled={at >= pages - 1} onClick={() => setPage(at + 1)} data-testid="lg-next">NEXT ›</button></footer>
+    {open && <Inspector id={open} save={save} everything={everything} onSave={onSave} onClose={() => setOpen(null)}/>}
+  </section>;
+}
+
+function Inspector({ id, save, everything, onSave, onClose }: { id: string; save: LegendsSave; everything: boolean; onSave: (s: LegendsSave) => void; onClose: () => void }) {
+  const c = CARD[id], have = ownedCount(save, id, everything), tried = craft(save, id), [zoom, setZoom] = useState(false);
+  const chain = c.kind === 'champion' || c.kind === 'familiar' ? (c.hero as HeroId) : null;
+  return <div className="lg-overlay" data-pad-root="" data-testid="lg-inspector"><section className={`lg-modal ${chain ? 'chain' : 'card'}`} role="dialog" aria-label={c.name}><ModalX onClose={onClose} testId="lg-inspector-x"/>
+    <h2>{c.name}</h2>
+    {zoom ? <button type="button" className="lg-zoom" onClick={() => setZoom(false)} aria-label="Close the large illustration"><img src={artUrl(`cards/${id}`)} alt={c.name}/></button>
+      : <div className="lg-inspect-row"><CardFace card={id} className="big"/><div>
+        <p><b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
+        <ul>{c.boost && <li><b>{c.boost.with ? 'Linked' : 'Awakened'}</b> {c.boost.text}</li>}{keywordsIn(c).map(k => <li key={k.name}><b>{k.name}</b> {k.text}</li>)}</ul>
+        <p data-testid="lg-owned">Owned {have} of {cap(id)}</p>
+        {!everything && <><button type="button" className="lg-btn primary" disabled={!tried.ok} onClick={() => { if (tried.ok) onSave(tried.save); }} data-testid="lg-craft">CRAFT A COPY · {price(id)}</button>{!tried.ok && <small data-testid="lg-craft-why">{tried.why}</small>}</>}
+        <button type="button" className="lg-btn" onClick={() => setZoom(true)} data-testid="lg-zoom">VIEW ILLUSTRATION</button></div></div>}
+    {chain && !zoom && <><h3>Evolution and fusion</h3><Chain hero={chain}/></>}
+    <button type="button" className="lg-btn" onClick={onClose} data-pad-default data-pad-cancel>CLOSE</button>
+  </section></div>;
+}
+
+const newId = () => `p${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+function Decks({ save, everything, onSave, onEdit }: Omit<Props, 'onBack'> & { onEdit: (p: Preset) => void }) {
+  const [code, setCode] = useState(''), [note, setNote] = useState(''), [removing, setRemoving] = useState<string | null>(null), [shared, setShared] = useState('');
+  const full = save.decks.length >= PAY.presets;
+  const add = (name: string, cards: Record<string, number>) => { const p = { id: newId(), name, cards: { ...cards } }; onSave({ ...save, decks: [...save.decks, p] }); return p; };
+  const load = () => { const r = decodeDeck(code); if (!r.ok) { setNote(r.why); return; } const p = add(r.name, r.cards), short = missing(save, expand(p.cards), everything); setNote(`Imported “${p.name}” as a new deck.${short.length ? ` You are missing ${short.length} of its cards, so it can only be played in practice.` : ''}`); setCode(''); };
+  return <section className="lg-decklist" data-testid="lg-decklist">
+    <div className="lg-decktools"><button type="button" className="lg-btn primary" disabled={full} onClick={() => onEdit({ id: newId(), name: `Deck ${save.decks.length + 1}`, cards: {} })} data-testid="lg-deck-new">+ NEW DECK</button>
+      <input value={code} onChange={e => setCode(e.target.value)} placeholder="Paste a deck code (KZL1.…)" aria-label="Deck code to import" data-testid="lg-code-in"/><button type="button" className="lg-btn" disabled={!code.trim() || full} onClick={load} data-testid="lg-code-import">IMPORT</button></div>
+    {note && <p className="lg-note-line" role="status" data-testid="lg-deck-note">{note}</p>}
+    {shared && <label className="lg-share">Deck code (select and copy)<textarea readOnly rows={3} value={shared} onFocus={e => e.target.select()} data-testid="lg-code-out"/></label>}
+    <div className="lg-presets">{save.decks.map(p => { const d = toDeck(p), why = deployProblem(save, d, { everything }), count = expand(p.cards).length; return <article key={p.id} className={why ? 'bad' : 'ok'} data-testid={`lg-preset-${p.id}`}>
+      <Crest side={d.heroes[0]}/><div><input value={p.name} maxLength={40} aria-label="Deck name" onChange={e => onSave({ ...save, decks: save.decks.map(x => (x.id === p.id ? { ...x, name: e.target.value || 'Deck' } : x)) })} data-testid="lg-preset-name"/><small>{count}/{RULES.deck} · {why ?? 'Ready to duel'}</small></div>
+      <button type="button" className="lg-btn" onClick={() => onEdit(p)} data-testid="lg-preset-edit">EDIT</button><button type="button" className="lg-btn" disabled={full} onClick={() => add(`${p.name} copy`.slice(0, 40), p.cards)} data-testid="lg-preset-copy">DUPLICATE</button>
+      <button type="button" className="lg-btn" onClick={() => setShared(encodeDeck(p))} data-testid="lg-preset-share">CODE</button>
+      <button type="button" className="lg-btn danger" onClick={() => { if (removing !== p.id) { setRemoving(p.id); return; } onSave({ ...save, deck: save.deck === p.id ? 'kai' : save.deck, decks: save.decks.filter(x => x.id !== p.id) }); setRemoving(null); }} data-testid="lg-preset-delete">{removing === p.id ? 'CONFIRM DELETE' : 'DELETE'}</button></article>; })}
+      {!save.decks.length && <p>No decks of your own yet. Start a new one, or copy a starter:</p>}</div>
+    <div className="lg-copy">{DECKS.map(d => <button key={d.id} type="button" className="lg-btn quiet" disabled={full} onClick={() => add(`${d.name} copy`, Object.fromEntries(d.list))} data-testid={`lg-copy-${d.id}`}>COPY {d.name.toUpperCase()}</button>)}</div>
+  </section>;
+}
+
+function Editor({ preset, save, everything, onDone }: { preset: Preset; save: LegendsSave; everything: boolean; onDone: (p: Preset) => void }) {
+  const [name, setName] = useState(preset.name), [cards, setCards] = useState(preset.cards), [q, setQ] = useState(''), [all, setAll] = useState(false);
+  const [sides, setSides] = useState<HeroId[]>(() => { const h = [...new Set(Object.keys(preset.cards).map(id => CARD[id].allegiance).filter((a): a is HeroId => a !== 'neutral'))].slice(0, 2); return h.length ? h : ['kai']; });
+  const list = expand(cards), allowed = (id: string) => CARD[id].allegiance === 'neutral' || sides.includes(CARD[id].allegiance as HeroId), invalid = Object.keys(cards).filter(id => !allowed(id));
+  const change = (id: string, by: number) => setCards(c => { const n = Math.max(0, Math.min(cap(id), (c[id] ?? 0) + by)), next = { ...c, [id]: n }; if (!n) delete next[id]; return next; });
+  const why = invalid.length ? `${invalid.length} card${invalid.length > 1 ? 's are' : ' is'} outside the chosen allegiances` : deckProblem(list), short = missing(save, list, everything);
+  const pool = CARDS.filter(c => allowed(c.id) && matches(c, q) && (all || ownedCount(save, c.id, everything) > 0)).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+  const curve = [1, 2, 3, 4, 5, 6].map(n => list.filter(id => (n === 6 ? CARD[id].cost >= 6 : CARD[id].cost === n)).length), tallest = Math.max(1, ...curve);
+  const kinds = KINDS.map(k => [k, list.filter(id => CARD[id].kind === k).length] as const).filter(([, n]) => n);
+  return <section className="lg-editor" data-testid="lg-editor">
+    <div className="lg-pool"><div className="lg-sides" role="group" aria-label="Allegiances (one or two)">{(['kai', 'ren', 'sora', 'vex'] as HeroId[]).map(h => <button key={h} type="button" className={sides.includes(h) ? `on ${h}` : h} aria-pressed={sides.includes(h)} onClick={() => setSides(s => (s.includes(h) ? (s.length > 1 ? s.filter(x => x !== h) : s) : [...s, h].slice(-2)))} data-testid={`lg-side-${h}`}><Crest side={h}/>{ALLEGIANCE[h]}</button>)}
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search the pool" data-testid="lg-pool-search"/><label className="chk"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} data-testid="lg-pool-all"/>Show cards I do not own</label></div>
+      <ul>{pool.map(c => { const have = ownedCount(save, c.id, everything), used = cards[c.id] ?? 0; return <li key={c.id}><button type="button" disabled={used >= cap(c.id) || (!all && used >= have) || list.length >= RULES.deck} onClick={() => change(c.id, 1)} data-testid={`lg-add-${c.id}`} title={c.text}><i>{c.cost}</i><img src={artUrl(`cards/${c.id}`)} alt="" loading="lazy"/><span><b>{c.name}</b><small>{kindLabel(c)}</small></span><em className={used > have ? 'short' : ''}>{used}/{cap(c.id)}{have < cap(c.id) ? ` · own ${have}` : ''}</em></button></li>; })}</ul></div>
+    <aside><input value={name} maxLength={40} onChange={e => setName(e.target.value)} aria-label="Deck name" data-testid="lg-editor-name"/>
+      <p className={why ? 'bad' : 'ok'} data-testid="lg-editor-status"><b>{list.length}/{RULES.deck}</b> {why ?? (short.length ? `Missing ${short.length} card${short.length > 1 ? 's' : ''}: playable in practice only` : 'Ready to duel')}</p>
+      {invalid.length > 0 && <button type="button" className="lg-btn danger" onClick={() => setCards(c => Object.fromEntries(Object.entries(c).filter(([id]) => allowed(id))))} data-testid="lg-remove-invalid">REMOVE {invalid.length} OUTSIDE CARD{invalid.length > 1 ? 'S' : ''}</button>}
+      <div className="lg-curve" aria-label={`Cost curve: ${curve.join(', ')}`}>{curve.map((n, i) => <span key={i}><u style={{ '--h': n / tallest } as CSSProperties}/><small>{i === 5 ? '6+' : i + 1}</small><b>{n}</b></span>)}</div>
+      <p className="small">{kinds.map(([k, n]) => `${n} ${k}`).join(' · ') || 'No cards yet'}</p>
+      <ol>{Object.keys(cards).sort((a, b) => CARD[a].cost - CARD[b].cost || CARD[a].name.localeCompare(CARD[b].name)).map(id => <li key={id} className={!allowed(id) || (cards[id] > ownedCount(save, id, everything)) ? 'bad' : ''}><button type="button" onClick={() => change(id, -1)} data-testid={`lg-remove-${id}`} aria-label={`Remove one ${CARD[id].name}`}><i>{CARD[id].cost}</i><span>{CARD[id].name}</span><b>×{cards[id]}</b></button></li>)}</ol>
+      <button type="button" className="lg-btn primary" onClick={() => onDone({ id: preset.id, name: name.trim() || 'Deck', cards })} data-testid="lg-editor-save" data-pad-default>SAVE{why ? ' DRAFT' : ' DECK'}</button></aside>
+  </section>;
+}
+
+function Milestones({ save, everything }: { save: LegendsSave; everything: boolean }) {
+  return <section className="lg-milestones" data-testid="lg-milestones">
+    <div className="lg-pay">{ART.has('reward') && <img src={artUrl('reward')} alt=""/>}<p>{everything ? 'Everything is unlocked in this separate profile; there is nothing to earn.' : `Winning a duel of at least ${PAY.minRounds} rounds pays ${PAY.firstWin} Echo Shards the first time against a deck and ${PAY.repeatWin} after that. Practice and showcase duels pay nothing. A copy you already own is paid in shards.`}</p></div>
+    <ul>{MILESTONES.map(m => { const [have, need] = m.progress(save), done = everything || save.claimed.includes(m.id); return <li key={m.id} className={done ? 'done' : ''} data-testid={`lg-milestone-${m.id}`}><b>{m.title}</b><span>{m.text}</span><small>{m.cards.length ? m.cards.map(id => CARD[id].name).join(', ') : `${m.shards} Echo Shards`}</small><em>{done ? 'CLAIMED' : `${Math.min(have, need)}/${need}`}</em></li>; })}</ul>
+  </section>;
+}

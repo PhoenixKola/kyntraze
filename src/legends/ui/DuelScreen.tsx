@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ModalX } from '../../app/ui/Chrome';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
-import { deckById, deckCards } from '../content/decks';
+import { deckCards } from '../content/decks';
 import { championActions, clashes, costOf, forecast, landed, nextForm, playsFor, problem, specsOf, stats, targetsFor, unitsOf } from '../core/board';
 import { RULES, type Action, type HeroId, type Side, type SnapUnit } from '../core/types';
 import { YOU, THEM, type DuelController } from '../presentation/controller';
@@ -26,10 +26,10 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck }
   const [sel, setSel] = useState<Sel>(null), [inspect, setInspect] = useState<Inspect | null>(null), [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options'>(null), [swap, setSwap] = useState<number[]>([]), [conceding, setConceding] = useState(false), [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null);
   const host = useRef<HTMLDivElement>(null), root = useRef<HTMLElement>(null);
   // each hero brings its own table; the shared one stands in if that painting is missing
-  const home = `arena_${deckById(ctl.deck).heroes[0]}`, arena = ART.has(home) ? home : 'arena';
+  const home = `arena_${ctl.deck.heroes[0]}`, arena = ART.has(home) ? home : 'arena';
   useEffect(() => {
     const el = host.current; if (!el) return;
-    const mine = deckCards(deckById(ctl.deck)).filter(c => CARD[c].actor);
+    const mine = deckCards(ctl.deck).filter(c => CARD[c].actor);
     const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, transparent: true, pixelArt: false, antialias: true, scale: { mode: Phaser.Scale.FIT }, scene: [new LegendsScene(ctl, [...new Set(mine)])], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false } });
     if (import.meta.env.DEV) (window as unknown as { __LG_QA__?: unknown }).__LG_QA__ = { ctl, game };
     return () => { delete (window as unknown as { __LG_QA__?: unknown }).__LG_QA__; game.destroy(true); };
@@ -229,6 +229,8 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck }
           <h2>{view.outcome.winner === null ? 'DRAW' : view.outcome.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>
           <p>{{ core: view.outcome.winner === null ? 'Both Cores broke at once.' : view.outcome.winner === YOU ? 'The enemy Core is broken.' : 'Your Core is broken.', deckout: view.outcome.winner === null ? 'Both decks ran out.' : view.outcome.winner === YOU ? 'The opponent had no card left to draw.' : 'You had no card left to draw.', concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.', rounds: `Round ${RULES.rounds} ended with both Cores standing.` }[view.outcome.reason]}</p>
           <dl><div><dt>Rounds</dt><dd>{view.round}</dd></div><div><dt>Your Core</dt><dd>{Math.max(0, view.players[YOU].core)}</dd></div><div><dt>Enemy Core</dt><dd>{Math.max(0, view.players[THEM].core)}</dd></div></dl>
+          {ctl.rewards.length > 0 && <ul className="lg-rewards" data-testid="lg-rewards">{ctl.rewards.map(r => <li key={r}>{r}</li>)}</ul>}
+          {ctl.options.practice && <p className="small">Practice duel: no rewards.</p>}
           <div className="lg-column"><button type="button" className="lg-btn primary" onClick={onRematch} data-testid="lg-rematch" data-pad-default autoFocus>DUEL AGAIN</button><button type="button" className="lg-btn" onClick={onChangeDeck} data-testid="lg-change">CHANGE DECK</button><button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-to-title" data-pad-cancel>LEGENDS TITLE</button></div></section></div>}
       </div>
     </div>

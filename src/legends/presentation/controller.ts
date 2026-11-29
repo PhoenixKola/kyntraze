@@ -1,10 +1,11 @@
 /** Runs one duel for the screen: applies actions to the pure engine, plays the resulting events on the stage in order, lets the opponent act from its own view, and keeps what the interface shows in step. Presentation never changes a result: skipping or leaving only skips pictures. */
 import { chooseAction } from '../ai/ai';
 import { CARD, CONTENT_VERSION } from '../content/cards';
+import { TOP } from '../content/champions';
 import { DECKS, deckById, deckCards, type Deck } from '../content/decks';
 import { legalActions } from '../core/board';
 import { applyAction, createMatch, snap as snapshot, type Record1 } from '../core/engine';
-import { RULES, type Action, type GameEvent, type Side, type Snap, type State, type View } from '../core/types';
+import { RULES, type Action, type GameEvent, type HeroId, type Side, type Snap, type State, type View } from '../core/types';
 import { eventsFor, viewFor } from '../core/view';
 import type { Settings } from '../save/save';
 
@@ -50,14 +51,15 @@ export function describe(e: GameEvent, snap: Snap): string {
   }
 }
 
-export interface Options { autoplayDelay?: number; onOver?: (state: State) => void; /** the other side's deck; chosen from the seed when left out */ opponent?: Deck['id']; /** the unlock-all demonstration duel */ showcase?: boolean }
+export interface Options { autoplayDelay?: number; onOver?: (state: State) => void; /** the other side's deck; chosen from the seed when left out */ opponent?: string; /** the unlock-all demonstration duel */ showcase?: boolean; /** all cards, no rewards */ practice?: boolean }
 export class DuelController {
   state: State; readonly record: Record1; shown: Snap; view: View; version = 0; busy = true; over = false; readonly log: string[] = []; reveal: Reveal | null = null; lastPass: Side | null = null; notice = '';
   private stage: Stage | null = null; private queue: GameEvent[] = []; private listeners = new Set<() => void>(); private timer = 0; private dead = false; private playing = false; private skipping = false; private keys = 0; private reported = false;
-  readonly opponent: Deck['id'];
-  constructor(readonly deck: Deck['id'], readonly seed: number, public settings: Settings, readonly options: Options = {}) {
-    const rest = DECKS.filter(d => d.id !== deck); this.opponent = options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
-    const decks: [string[], string[]] = [deckCards(deckById(deck)), deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
+  readonly opponent: string; /** identifies this duel so it can only ever be rewarded once */ readonly matchId: string; /** your heroes that reached their highest form */ readonly topped = new Set<HeroId>(); /** what the finished duel paid, for the result panel */ rewards: string[] = [];
+  constructor(readonly deck: Deck, readonly seed: number, public settings: Settings, readonly options: Options = {}) {
+    const rest = DECKS.filter(d => d.id !== deck.id); this.opponent = options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
+    this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`;
+    const decks: [string[], string[]] = [deckCards(deck), deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
     const m = createMatch({ seed, decks, showcase }); this.state = m.state; this.record = { seed, decks, showcase, rules: RULES.version, content: CONTENT_VERSION, actions: [] };
     this.shown = m.events[m.events.length - 1].snap; this.view = viewFor(m.state, YOU); this.queue.push(...m.events);
   }
@@ -77,6 +79,7 @@ export class DuelController {
   }
   private apply(a: Action): string | null {
     const r = applyAction(this.state, a); if (!r.ok) { this.notice = r.error; this.touch(); return r.error; }
+    for (const e of r.events) if (e.type === 'awaken' && e.side === YOU) { const c = CARD[e.card]; if (c.stage === TOP[c.hero!]) this.topped.add(c.hero!); }
     window.clearTimeout(this.timer); this.notice = ''; this.state = r.state; this.record.actions.push(a); this.view = viewFor(r.state, YOU); this.busy = true; this.queue.push(...eventsFor(r.events, YOU)); this.touch(); void this.pump(); return null;
   }
   /** Skip the pictures of everything already decided. */

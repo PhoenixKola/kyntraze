@@ -1,5 +1,10 @@
 # Changelog
 
+## B48 Fracture Legends: collection, deck building and progression
+
+- A card library with search, filters, inspector and crafting; a deck builder with shareable deck codes; Echo Shards, one-time milestones and rewards; profile export, import and reset. Practice duels use any card.
+- New creature sprite frames: idle loops, casting, recoil and disintegration for all 28 creatures. See `docs/project/B48-STATUS.md`.
+
 ## B47 Fracture Legends: spectacle and audio
 
 - Showpiece cut-ins and sequences, six pair attacks, nine boss arrivals and blows, effects for draws, burns, energy, blocks, relics, fields and the end of a duel.

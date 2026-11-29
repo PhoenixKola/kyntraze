@@ -22,6 +22,7 @@ describe('the Legends save', () => {
     expect(loadSave(kv, SAVE_KEY).record.wins).toBe(2); kv.setItem(SAVE_KEY, '{'); expect(loadSave(kv, SAVE_KEY).deck).toBe('ren'); expect(loadSave(mem(), SAVE_KEY)).toEqual(blankSave());
     kv.setItem(SAVE_KEY, JSON.stringify({ v: 1, deck: 'zz', record: { wins: -4 }, settings: { speed: 'warp' } })); expect(loadSave(kv, SAVE_KEY)).toMatchObject({ deck: 'kai', record: { wins: 0 }, settings: { speed: 'normal' } });
     expect(loadSave(kv, SAVE_KEY).opponent).toBe('random');
+    expect([...kv.map.keys()].some(k => k.endsWith('.quarantine'))).toBe(true);
     expect([...kv.map.keys()].every(k => k.startsWith(SAVE_KEY))).toBe(true);
   });
   it('leaves every card playable from the start, so unlock-all has no card to withhold', () => {
