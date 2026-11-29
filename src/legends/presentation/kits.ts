@@ -35,3 +35,28 @@ export const SHOWS: Record<string, Show> = {
   vex_execution: { fx: 'vg/r_fang', size: 210, mode: 'fall' }, vex_fang: { fx: 'vg/r_fangcut', size: 200, mode: 'target' }, vex_horizon: { fx: 'vg/v_cut', size: 230, mode: 'target' },
   vex_domain: { fx: 'vg/v_ring', size: 300, mode: 'ground' }, vex_severance: { fx: 'vg/r_portal', size: 200, mode: 'target' },
 };
+
+/* ---------------- B47 showpieces (data only; presentation/cinema.ts stages them) */
+/** `charge` gathers at the caster; `pillars` drop on each target; `cut` slices the air; `converge` closes orbs on targets; `flare` bursts a star; `erupt` breaks the ground under targets. */
+export type Move = 'charge' | 'pillars' | 'cut' | 'converge' | 'flare' | 'erupt';
+export interface Showpiece { moves: Move[]; cue: string }
+export const SHOWPIECES: Record<string, Showpiece> = {
+  kai_fang: { moves: ['charge'], cue: 'slam' }, kai_cannon: { moves: ['charge', 'flare'], cue: 'beam' }, kai_rift: { moves: ['cut'], cue: 'cut' }, kai_echo: { moves: ['flare'], cue: 'guard' },
+  ren_cataclysm: { moves: ['charge', 'erupt'], cue: 'slam' }, ren_maul: { moves: ['erupt'], cue: 'slam' }, ren_catastrophe: { moves: ['charge', 'erupt'], cue: 'slam' },
+  sora_lance: { moves: ['charge', 'flare'], cue: 'beam' }, sora_judgment: { moves: ['pillars'], cue: 'beam' }, sora_horizon: { moves: ['converge'], cue: 'charge' },
+  vex_severance: { moves: ['cut'], cue: 'cut' }, vex_horizon: { moves: ['charge', 'cut'], cue: 'cut' }, vex_domain: { moves: ['converge'], cue: 'guard' },
+  /* the six pair Techniques, staged when both champions stand */
+  kai_dragonfall: { moves: ['pillars', 'erupt'], cue: 'slam' }, kai_fracture_oath: { moves: ['flare'], cue: 'guard' }, sora_convergence: { moves: ['converge', 'flare'], cue: 'beam' },
+  ren_singularity: { moves: ['converge', 'erupt'], cue: 'slam' }, sora_horizon_link: { moves: ['pillars', 'cut'], cue: 'cut' }, vex_ruinbreaker: { moves: ['cut', 'erupt'], cue: 'slam' },
+};
+/** The nine boss followers: their own arrival and blow, from the Rush boss effect art. */
+export interface BossKit { fx: string; ground: string; size: number; tint: number }
+export const BOSSES: Record<string, BossKit> = {
+  kai_castellan: { fx: 'bf/rupture-burst', ground: 'bf/rupture-crater', size: 190, tint: 0xffd76a }, kai_seraph: { fx: 'bf/prism-hit', ground: 'bf/shock-ring', size: 200, tint: 0xd8c8ff },
+  ren_warden: { fx: 'bf/boss-burst', ground: 'bf/rupture-crater', size: 210, tint: 0xff5a8a }, sora_regent: { fx: 'bf/blink-flash', ground: 'bf/blink-sigil', size: 180, tint: 0x9fa8ff },
+  sora_choir: { fx: 'bf/cone-strike', ground: 'bf/aura-ring', size: 190, tint: 0xc89aff }, vex_keeper: { fx: 'bf/shield-block', ground: 'bf/aura-ring', size: 170, tint: 0xb48cff },
+  vex_tyrant: { fx: 'bf/prism-hit', ground: 'bf/blink-sigil', size: 200, tint: 0xbfe8ff }, n_chrono: { fx: 'bf/blink-flash', ground: 'bf/shock-ring', size: 190, tint: 0xffd98a },
+  n_sovereign: { fx: 'bf/boss-burst', ground: 'bf/shock-ring', size: 250, tint: 0xb06aff },
+};
+/** the impact an ordinary Technique of each allegiance leaves */
+export const FAMILY_FX: Record<string, string> = { kai: 'kk/burst', ren: 'ren/rs_impact', sora: 'sora/sm_hit', vex: 'vg/r_impact' };

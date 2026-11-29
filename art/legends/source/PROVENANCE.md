@@ -1974,3 +1974,59 @@ Prompt:
 A humming reactor relay pylon with teal energy arcs in a machine ruin. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
 ```
 
+## 2026-11-29T02:06:27.490Z - arena_vex.png
+
+- File: arena_vex.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2250d-1b82-7db2-b2ee-3e5abef31398
+- Reference images: arena.png
+- Seconds: 42.1
+
+Prompt:
+
+```text
+Repaint the attached dueling table image with an abyssal exile theme: violet void, broken gothic arches, dark slate with silver-violet inlay, drifting rift shards. Keep exactly the same camera angle, composition and table geometry: the same table outline, perspective, centre line and centre ring in the same places, landscape 16:9. The flat playing surface stays smooth, fairly dark and uncluttered so cards and characters read clearly on it. No cards, no characters, no creatures, no text, no letters, no UI, no watermark.
+```
+
+## 2026-11-29T02:06:29.750Z - arena_kai.png
+
+- File: arena_kai.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2250d-1bad-7e72-bc6b-b4f53d71857b
+- Reference images: arena.png
+- Seconds: 44.3
+
+Prompt:
+
+```text
+Repaint the attached dueling table image with a sunlit solar and dragon theme: warm gold dawn sky, floating white marble shrines, carved dragon ornaments, golden inlay. Keep exactly the same camera angle, composition and table geometry: the same table outline, perspective, centre line and centre ring in the same places, landscape 16:9. The flat playing surface stays smooth, fairly dark and uncluttered so cards and characters read clearly on it. No cards, no characters, no creatures, no text, no letters, no UI, no watermark.
+```
+
+## 2026-11-29T02:06:35.254Z - arena_ren.png
+
+- File: arena_ren.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2250d-1ba4-7f60-bd1d-891a62f43940
+- Reference images: arena.png
+- Seconds: 49.8
+
+Prompt:
+
+```text
+Repaint the attached dueling table image with an ember and ash theme: black volcanic stone, red lava light far below, torn crimson banners, nine-tailed fox carvings, smoky red sky. Keep exactly the same camera angle, composition and table geometry: the same table outline, perspective, centre line and centre ring in the same places, landscape 16:9. The flat playing surface stays smooth, fairly dark and uncluttered so cards and characters read clearly on it. No cards, no characters, no creatures, no text, no letters, no UI, no watermark.
+```
+
+## 2026-11-29T02:06:36.362Z - arena_sora.png
+
+- File: arena_sora.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2250d-1bac-7602-9acc-dac7c8522da2
+- Reference images: arena.png
+- Seconds: 51
+
+Prompt:
+
+```text
+Repaint the attached dueling table image with an astral evening theme: deep blue starry sky with constellations, pearl and silver trim, floating crystal observatories, soft blue light. Keep exactly the same camera angle, composition and table geometry: the same table outline, perspective, centre line and centre ring in the same places, landscape 16:9. The flat playing surface stays smooth, fairly dark and uncluttered so cards and characters read clearly on it. No cards, no characters, no creatures, no text, no letters, no UI, no watermark.
+```
+
