@@ -1414,3 +1414,563 @@ Prompt:
 Vex, exactly as in the attached portrait and sprite (match face, hair shape and colour, costume, colours and build; do not redesign) leaping down to drive the blade into a large glowing violet oath seal that binds a looming shadow crystal monster with chains of light; the only person in the picture is Vex, no other humans, no gore. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
 ```
 
+## 2026-11-29T01:46:15.976Z - kai_seraph.png
+
+- File: kai_seraph.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fa-873c-73b1-a785-726465c70a7a
+- Reference images: ref_seraph.png
+- Seconds: 48.4
+
+Prompt:
+
+```text
+A towering many-winged null seraph descending from a radiant sky. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:46:19.960Z - kai_sigil.png
+
+- File: kai_sigil.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fa-873c-7621-ad75-c024a27cd3a6
+- Reference images: ref_halo_sigil.png
+- Seconds: 52.4
+
+Prompt:
+
+```text
+A floating golden halo sigil construct spinning with solar light above white marble ruins. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:46:39.178Z - kai_castellan.png
+
+- File: kai_castellan.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fa-873c-72e3-be5c-36eaf05fffe6
+- Reference images: ref_castellan.png
+- Seconds: 71.6
+
+Prompt:
+
+```text
+A colossal crownless armoured castellan standing guard in a golden throne hall. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:46:51.746Z - kai_dragonfall.png
+
+- File: kai_dragonfall.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fa-8776-7013-adf1-29671be62418
+- Reference images: ref_kai0_portrait.png, ref_kai0_sprite.png, ref_ren0_portrait.png, ref_ren0_sprite.png
+- Seconds: 84
+
+Prompt:
+
+```text
+A two-hero combination attack: Kai (first attached portrait and sprite) and Ren (second attached portrait and sprite), both matching their references exactly in face, hair and costume, leaping together as a golden dragon and a crimson fire pillar crash down as one. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:46:58.125Z - kai_core.png
+
+- File: kai_core.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fb-53b9-7d60-a9c6-a5ee68b645b5
+- Reference images: none
+- Seconds: 38
+
+Prompt:
+
+```text
+A glowing comet core of molten gold set in a dark steel harness, floating over a stone plinth. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:47:09.966Z - kai_fracture_oath.png
+
+- File: kai_fracture_oath.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fb-4484-76f3-8fff-82f210ea6415
+- Reference images: ref_kai0_portrait.png, ref_kai0_sprite.png, ref_vex0_portrait.png, ref_vex0_sprite.png
+- Seconds: 53.6
+
+Prompt:
+
+```text
+A two-hero combination attack: Kai (first attached portrait and sprite) and Vex (second attached portrait and sprite), both matching their references exactly in face, hair and costume, standing back to back, a golden barrier and a violet oath seal overlapping into a shield. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:47:18.906Z - kai_mantle.png
+
+- File: kai_mantle.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fb-9ed4-7923-a62e-fdfdf0e660ef
+- Reference images: none
+- Seconds: 39.5
+
+Prompt:
+
+```text
+A silver mantle cloak flowing on an empty stand with quiet silver flame along its hem. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:47:39.315Z - kai_beacon.png
+
+- File: kai_beacon.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fb-d008-7982-8467-311705a4dbee
+- Reference images: none
+- Seconds: 47.3
+
+Prompt:
+
+```text
+A tall sky beacon tower firing a column of golden light over floating islands. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:47:43.700Z - ren_warden.png
+
+- File: ren_warden.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fb-e8e6-7483-9335-bf4140db13c9
+- Reference images: ref_warden.png
+- Seconds: 45.3
+
+Prompt:
+
+```text
+An immense fracture warden roaring in a cracked ember-lit arena. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:47:56.043Z - ren_hand.png
+
+- File: ren_hand.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fc-1787-71c2-a355-4e07c270584a
+- Reference images: ref_sov_arm.png
+- Seconds: 45.8
+
+Prompt:
+
+```text
+A gigantic severed sovereign gauntlet floating and clenching among ash and embers. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:48:13.328Z - ren_cone.png
+
+- File: ren_cone.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fc-3a15-71a3-8b20-3bd3eb86a971
+- Reference images: ref_choir_cone.png
+- Seconds: 54.2
+
+Prompt:
+
+```text
+A hovering choir voice blasting a cone of red resonance across a burnt cathedral. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:48:28.490Z - ren_catastrophe.png
+
+- File: ren_catastrophe.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fc-9afa-7811-9361-a1e89f5548b8
+- Reference images: ref_ren1_portrait.png, ref_ren1_sprite.png
+- Seconds: 44.5
+
+Prompt:
+
+```text
+Ren, exactly as in the attached portrait and sprite (match face, hair shape and colour, costume, colours and build; do not redesign) slamming the ground so a colossal crimson catastrophe of fire engulfs the field. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:48:33.179Z - ren_singularity.png
+
+- File: ren_singularity.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fc-8a24-7381-966a-d2965b8662bb
+- Reference images: ref_ren0_portrait.png, ref_ren0_sprite.png, ref_sora0_portrait.png, ref_sora0_sprite.png
+- Seconds: 53.6
+
+Prompt:
+
+```text
+A two-hero combination attack: Ren (first attached portrait and sprite) and Sora (second attached portrait and sprite), both matching their references exactly in face, hair and costume, pulling a scarlet singularity between their hands, red fire and blue starlight spiralling inward. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:48:41.405Z - ren_iron.png
+
+- File: ren_iron.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fc-cb18-7f33-be38-b50f0e2c185f
+- Reference images: none
+- Seconds: 45.1
+
+Prompt:
+
+```text
+A heavy black branding iron glowing red-hot, resting on a charred anvil. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:48:53.514Z - ren_pelt.png
+
+- File: ren_pelt.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-0e84-7891-ab7a-606e4c324787
+- Reference images: none
+- Seconds: 39.9
+
+Prompt:
+
+```text
+A fox-fur pelt cloak with ember-tipped tails draped over a scorched stone shrine. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:49:07.574Z - ren_gate.png
+
+- File: ren_gate.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-4a10-7011-a0da-a5df9d823657
+- Reference images: none
+- Seconds: 38.8
+
+Prompt:
+
+```text
+A towering gate of black iron wreathed in embers opening onto a lava realm. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:49:24.910Z - sora_regent.png
+
+- File: sora_regent.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-5c43-7c32-8ca4-0070213cdeaf
+- Reference images: ref_regent.png
+- Seconds: 51.4
+
+Prompt:
+
+```text
+A paradox regent with shifting clock-like geometry presiding over a starlit court. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:49:29.746Z - sora_ring.png
+
+- File: sora_ring.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-7c2a-75d1-9d75-354e5ecc216d
+- Reference images: ref_choir_ring.png
+- Seconds: 48.1
+
+Prompt:
+
+```text
+A hovering choir voice releasing perfect rings of blue sound in a moonlit loft. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:49:54.622Z - sora_choir.png
+
+- File: sora_choir.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-ab89-75e3-b714-b2734e84ce68
+- Reference images: ref_hollow_choir.png
+- Seconds: 60.9
+
+Prompt:
+
+```text
+A vast hollow choir singing in a ruined starlit cathedral. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:49:58.657Z - sora_convergence.png
+
+- File: sora_convergence.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fd-e263-79e0-b5b8-0139784ffa00
+- Reference images: ref_sora0_portrait.png, ref_sora0_sprite.png, ref_kai0_portrait.png, ref_kai0_sprite.png
+- Seconds: 50.8
+
+Prompt:
+
+```text
+A two-hero combination attack: Sora (first attached portrait and sprite) and Kai (second attached portrait and sprite), both matching their references exactly in face, hair and costume, converging a blue starlight beam and a golden energy beam into one point. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:50:06.445Z - sora_feather.png
+
+- File: sora_feather.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fe-38cc-7f01-a2b4-91b707ab63dc
+- Reference images: none
+- Seconds: 36.5
+
+Prompt:
+
+```text
+A single luminous pearl-and-rose seraph feather floating in evening light. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:50:35.883Z - sora_bow.png
+
+- File: sora_bow.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fe-9ab2-7b90-92c7-5395f50ab1a8
+- Reference images: none
+- Seconds: 41
+
+Prompt:
+
+```text
+An elegant bow of blue starlight with a string of connected stars, floating above a night terrace. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:50:38.056Z - sora_skygate.png
+
+- File: sora_skygate.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fe-a9db-7ba1-bdbe-4179cd48f8cf
+- Reference images: none
+- Seconds: 39.2
+
+Prompt:
+
+```text
+A circular sky gate of white stone and blue light standing open above a sea of clouds. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:50:53.371Z - vex_keeper.png
+
+- File: vex_keeper.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fe-c820-75f2-89ff-e1bef0b4f6c4
+- Reference images: ref_oathkeeper.png
+- Seconds: 46.7
+
+Prompt:
+
+```text
+A solemn armoured oathkeeper holding a glowing oath tablet in a violet hall. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:51:02.941Z - sora_horizon_link.png
+
+- File: sora_horizon_link.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224fe-267e-70c2-be4a-7a1ca5ee8c14
+- Reference images: ref_sora0_portrait.png, ref_sora0_sprite.png, ref_vex0_portrait.png, ref_vex0_sprite.png
+- Seconds: 97.7
+
+Prompt:
+
+```text
+A two-hero combination attack: Sora (first attached portrait and sprite) and Vex (second attached portrait and sprite), both matching their references exactly in face, hair and costume, sealing the horizon together, constellation lines and violet oath seals forming a vast cage. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:51:17.892Z - vex_crown.png
+
+- File: vex_crown.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-43ab-7ec1-a49c-ab245f956265
+- Reference images: ref_sov_head.png
+- Seconds: 39.6
+
+Prompt:
+
+```text
+A floating sovereign crown-head construct radiating violet void light. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:51:23.024Z - vex_tyrant.png
+
+- File: vex_tyrant.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-3b32-7980-a93f-a8bd2bc8dc85
+- Reference images: ref_mirror_tyrant.png
+- Seconds: 46.9
+
+Prompt:
+
+```text
+A mirror tyrant surrounded by shattered reflective panes in a glass palace. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:51:46.593Z - vex_ruinbreaker.png
+
+- File: vex_ruinbreaker.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-7fb5-7201-b601-c3141d15d271
+- Reference images: ref_vex0_portrait.png, ref_vex0_sprite.png, ref_ren0_portrait.png, ref_ren0_sprite.png
+- Seconds: 53
+
+Prompt:
+
+```text
+A two-hero combination attack: Vex (first attached portrait and sprite) and Ren (second attached portrait and sprite), both matching their references exactly in face, hair and costume, striking together: a violet reversal opens the guard and a crimson fist follows through. Only these two people. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:51:55.964Z - vex_oathbind.png
+
+- File: vex_oathbind.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-a51e-7ff1-be5b-9536f35c112e
+- Reference images: ref_vex1_portrait.png, ref_vex1_sprite.png
+- Seconds: 52.7
+
+Prompt:
+
+```text
+Vex, exactly as in the attached portrait and sprite (match face, hair shape and colour, costume, colours and build; do not redesign) casting violet oath chains that wrap and weaken a charging shadow monster. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:01.190Z - vex_cloak.png
+
+- File: vex_cloak.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-df4f-7723-bc8e-b5c3a25adf04
+- Reference images: none
+- Seconds: 43.1
+
+Prompt:
+
+```text
+A tattered exile's cloak of deep violet hanging from a broken blade in a ruin. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:02.080Z - vex_wager.png
+
+- File: vex_wager.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a224ff-f381-7a61-9da2-47b43b244a6f
+- Reference images: none
+- Seconds: 38.8
+
+Prompt:
+
+```text
+A pair of mirrored dice-like crystal seals balanced on an obsidian table. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:28.604Z - vex_shrine.png
+
+- File: vex_shrine.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22500-4f7e-7002-b428-2a8559d65ca8
+- Reference images: none
+- Seconds: 41.8
+
+Prompt:
+
+```text
+A quiet mirror shrine of tall reflective stones under a violet moon. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:45.772Z - n_vial.png
+
+- File: n_vial.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22500-8c2a-7012-80bf-534444328fe8
+- Reference images: none
+- Seconds: 43.4
+
+Prompt:
+
+```text
+A slender vial of swirling cyan ether on a brass stand, vapour curling upward. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:55.854Z - n_sovereign.png
+
+- File: n_sovereign.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22500-88f7-74c0-a461-e37eee0fc191
+- Reference images: ref_sovereign.png
+- Seconds: 54.4
+
+Prompt:
+
+```text
+The sovereign of the void looming over a shattered cosmic throne. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:52:56.113Z - n_chrono.png
+
+- File: n_chrono.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22500-73fd-7c21-be54-50c6490812ba
+- Reference images: ref_chronophage.png
+- Seconds: 59.9
+
+Prompt:
+
+```text
+A chronophage devouring floating clock fragments in a distorted hall. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:53:06.590Z - n_ember.png
+
+- File: n_ember.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22500-f36c-7c83-95a4-2b4635866f98
+- Reference images: none
+- Seconds: 37.8
+
+Prompt:
+
+```text
+A warm phoenix ember glowing inside a cradle of golden feathers. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:53:20.162Z - n_edge.png
+
+- File: n_edge.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22501-3684-7a81-834e-ff33856063d9
+- Reference images: none
+- Seconds: 34.2
+
+Prompt:
+
+```text
+A short sturdy breaker blade with a cracked glowing edge driven into stone. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:53:30.538Z - n_crest.png
+
+- File: n_crest.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22501-5e2c-7cc2-955b-f0f528cb87ff
+- Reference images: none
+- Seconds: 34.4
+
+Prompt:
+
+```text
+An ornate ancient reliquary crest of gold and teal gems resting on dark velvet. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:53:49.152Z - n_cache.png
+
+- File: n_cache.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22501-87f1-7782-971e-aeef7c46c051
+- Reference images: none
+- Seconds: 42.3
+
+Prompt:
+
+```text
+An open ancient reliquary chest releasing floating luminous blank cards in a vault. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+
+## 2026-11-29T01:53:49.634Z - n_relay.png
+
+- File: n_relay.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a22501-5f45-7080-9a43-8395c52a7d33
+- Reference images: none
+- Seconds: 53.2
+
+Prompt:
+
+```text
+A humming reactor relay pylon with teal energy arcs in a machine ruin. Objects and scenery only: no people, no characters, no faces, no hands. Premium anime trading-card illustration: crisp line art, cel shading with rich painterly detail, dramatic cinematic lighting, a strong readable silhouette, the subject large and centred inside a SQUARE frame with safe margins, a detailed atmospheric background that matches the subject. No text, no letters, no numbers, no symbols that look like writing, no card frame, no border, no UI, no watermark, no logo.
+```
+

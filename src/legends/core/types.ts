@@ -53,7 +53,7 @@ export interface CardDef {
   /** champions, forms, Overdrive states and familiars */ hero?: HeroId; stage?: number;
   /** what this stage must do before the next awakening */ goals?: Goal[];
   /** keywords the state always has and never loses */ innate?: Keyword[];
-  /** extra effects while your champion of this allegiance has reached the stage */ boost?: { at: number; text: string; effects: Effect[] };
+  /** extra effects while your champion of this allegiance has reached the stage; with `with`, a pair effect needing that champion too */ boost?: { at: number; with?: HeroId; text: string; effects: Effect[] };
   signature?: boolean;
   /** the hologram that rises from a unit card */ actor?: { kind: 'hero'; hero: HeroId } | { kind: 'foe'; art: string; ranged?: boolean; big?: boolean } | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian'; ranged?: boolean };
 }

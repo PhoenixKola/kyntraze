@@ -1,5 +1,10 @@
 # Changelog
 
+## B46 Fracture Legends: 120-card core set
+
+- 40 new cards complete the 120: creature and boss followers, six two-champion pair Techniques, new relics and fractures, all illustrated.
+- Four mixed sample decks; two champions can fight side by side. Foil sheen on rare cards. Card manifest in `docs/project/legends-cards.csv`. See `docs/project/B46-STATUS.md`.
+
 ## B45 Fracture Legends: champion evolution and celestial fusion
 
 - 80 deckable cards (16 per hero and 16 neutral) and four starter decks; the opponent's deck can be chosen.

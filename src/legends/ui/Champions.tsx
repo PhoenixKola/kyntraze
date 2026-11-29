@@ -23,9 +23,9 @@ export function Chain({ hero, unit }: { hero: HeroId; unit?: SnapUnit }) {
 }
 
 /** The small always-visible tracker for a champion on the table. */
-export function Tracker({ unit, mine, fusedUntil, round, onOpen }: { unit: SnapUnit; mine: boolean; fusedUntil: number | null; round: number; onOpen: () => void }) {
+export function Tracker({ unit, index, mine, fusedUntil, round, onOpen }: { unit: SnapUnit; index: number; mine: boolean; fusedUntil: number | null; round: number; onOpen: () => void }) {
   const hero = CARD[unit.card].hero!, next = nextForm(unit);
-  return <button type="button" className={`lg-tracker ${mine ? 'you' : 'them'} ${hero}`} onClick={onOpen} data-testid={`lg-tracker-${mine ? 0 : 1}`} aria-label={`${mine ? 'Your' : 'Enemy'} champion ${CARD[unit.def].name}. Open its chain`}>
+  return <button type="button" className={`lg-tracker ${mine ? 'you' : 'them'} ${hero}`} onClick={onOpen} style={index ? { [mine ? 'bottom' : 'top']: `calc(${(mine ? 138 : 128) + index * 92} * var(--u))` } : undefined} data-testid={`lg-tracker-${mine ? 0 : 1}${index ? '-b' : ''}`} aria-label={`${mine ? 'Your' : 'Enemy'} champion ${CARD[unit.def].name}. Open its chain`}>
     <b>{CARD[unit.def].name}</b>
     <span className="pips" aria-hidden="true">{states(hero).map((id, i) => <u key={id} className={i <= unit.form ? 'on' : ''}/>)}<u className={`od ${unit.overdrive ? 'on' : ''}`}/></span>
     {unit.overdrive ? <small className="done">OVERDRIVE · {fusedUntil !== null && fusedUntil > round ? 'ends next round' : 'ends this round'}</small>

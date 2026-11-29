@@ -18,7 +18,7 @@ export function CardArt({ card }: { card: string }) {
 }
 export function CardFace({ card, cost, attack, health, className = '', style }: { card: string; cost?: number; attack?: number; health?: number; className?: string; style?: CSSProperties }) {
   const c = CARD[card], unit = c.atk !== undefined, shown = cost ?? c.cost;
-  return <span className={`lg-card ${c.allegiance} ${c.kind} ${className}`} style={style}>
+  return <span className={`lg-card ${c.allegiance} ${c.kind} ${c.rarity === 'common' ? '' : 'foil'} ${className}`} style={style}>
     <span className="lg-frame"><CardArt card={card}/>
       <b className={`lg-cost ${shown < c.cost ? 'cheaper' : ''}`} title={c.kind === 'form' ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}>{shown}</b>
       <strong className="lg-name">{c.name}</strong>

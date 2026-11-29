@@ -1,10 +1,10 @@
 import { expect } from 'vitest';
 import { CARD } from '../../legends/content/cards';
-import { DECKS, deckCards } from '../../legends/content/decks';
+import { ALL_DECKS, deckCards } from '../../legends/content/decks';
 import { applyAction, createMatch } from '../../legends/core/engine';
 import type { Action, GameEvent, Side, State, Unit } from '../../legends/core/types';
 
-export const decks = (a = 0, b = 1): [string[], string[]] => [deckCards(DECKS[a]), deckCards(DECKS[b])];
+export const decks = (a = 0, b = 1): [string[], string[]] => [deckCards(ALL_DECKS[a]), deckCards(ALL_DECKS[b])];
 export const events: GameEvent[] = [];
 export function act(s: State, a: Action): State { const r = applyAction(s, a); if (!r.ok) throw new Error(`${a.type}: ${r.error}`); events.push(...r.events); return r.state; }
 export const pass = (s: State) => act(s, { type: 'pass', side: s.priority });

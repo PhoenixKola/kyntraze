@@ -1,8 +1,8 @@
-/** The B45 live set: 80 deckable cards (16 per hero allegiance and 16 neutral), a subset of the final 120. Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
-import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, Who } from '../core/types';
+/** The B46 core set: 120 deckable cards (24 per hero allegiance and 24 neutral). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
+import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, When, Who } from '../core/types';
 import { BASE, FORMS } from './champions';
 
-export const CONTENT_VERSION = 'b45.1';
+export const CONTENT_VERSION = 'b46.1';
 const ally = (label = 'an ally', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'ally', label, ...o });
 const foe = (label = 'an enemy unit', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'enemy', label, ...o });
 const fighter = (): TargetSpec => foe('an attacking or blocking enemy', { combatant: true });
@@ -14,6 +14,9 @@ const guard = (who: Who, amount: number): Effect => ({ op: 'guard', who, amount 
 const heal = (who: Who, amount: number): Effect => ({ op: 'heal', who, amount });
 const draw = (amount: number): Effect => ({ op: 'draw', amount });
 const boost = (at: number, text: string, ...effects: Effect[]) => ({ at, text, effects });
+/** a pair Technique: the printed effect always works; the rest needs both champions on the table */
+const pair = (partner: HeroId, text: string, ...effects: Effect[]) => ({ at: 0, with: partner, text, effects });
+const on = (when: When, ...effects: Effect[]) => ({ when, effects });
 
 type Draft = Omit<CardDef, 'allegiance' | 'rarity'> & { rarity?: CardDef['rarity'] };
 const set = (allegiance: Allegiance, list: Draft[]): CardDef[] => list.map(c => ({ ...c, allegiance, rarity: c.rarity ?? (c.kind === 'champion' ? 'champion' : c.cost >= 3 ? 'rare' : 'common') }));
@@ -38,6 +41,14 @@ const KAI = set('kai', [
   { id: 'kai_rift', name: 'Silver Rift', kind: 'technique', timing: 'reactive', cost: 3, signature: true, text: 'Signature. Deal 3 damage to an attacking or blocking enemy unit.', targets: [fighter()], effects: [hurt('target', 3)], boost: boost(3, 'Stillfire Apex: your champion gains Barrier.', gain('champion', 'barrier')) },
   { id: 'kai_gauntlet', name: 'Relay Gauntlet', kind: 'relic', cost: 2, text: 'The wearer has +1 attack and +1 health. When it strikes, gain 1 reserve energy.', grant: { atk: 1, hp: 1 }, triggers: [{ when: 'strike', effects: [{ op: 'reserve', amount: 1 }] }] },
   { id: 'kai_circuit', name: 'Kindled Circuit', kind: 'fracture', cost: 2, discount: 1, text: 'Your first Technique each round costs 1 less.' },
+  { id: 'kai_sigil', name: 'Halo Sigil', kind: 'unit', cost: 2, atk: 1, hp: 3, actor: foeActor('halo_sigil', { ranged: true }), text: 'When you play your 2nd Technique in a round, this gains +2 attack this round.', triggers: [{ when: 'technique', nth: 2, effects: [buff('self', 2)] }] },
+  { id: 'kai_castellan', name: 'Crownless Castellan', kind: 'unit', cost: 6, atk: 5, hp: 7, actor: foeActor('castellan', { big: true }), text: 'Summon: give every ally Guard 1 this round.', triggers: [on('summon', guard('allies', 1))] },
+  { id: 'kai_seraph', name: 'The Null Seraph', kind: 'unit', cost: 7, atk: 6, hp: 7, actor: foeActor('seraph', { big: true, ranged: true }), text: 'Summon: deal 3 damage to an enemy unit.', triggers: [{ when: 'summon', target: foe(), effects: [hurt('target', 3)] }] },
+  { id: 'kai_dragonfall', name: 'Crimson Dragonfall', kind: 'technique', timing: 'deliberate', cost: 4, text: 'Pair. Deal 3 damage to an enemy unit.', targets: [foe()], effects: [hurt('target', 3)], boost: pair('ren', 'With Kai and Ren: deal 2 damage to every enemy unit.', hurt('enemies', 2)) },
+  { id: 'kai_fracture_oath', name: 'Oath of Fracture', kind: 'technique', timing: 'reactive', cost: 2, text: 'Pair. Give an ally Guard 2 this round.', targets: [ally()], effects: [guard('target', 2)], boost: pair('vex', 'With Kai and Vex: it also gains Barrier.', gain('target', 'barrier')) },
+  { id: 'kai_core', name: 'Comet Core', kind: 'relic', cost: 3, text: 'The wearer has +2 attack and +1 health, and gains Barrier when equipped.', grant: { atk: 2, hp: 1 }, triggers: [on('summon', { op: 'keyword', who: 'self', keyword: 'barrier', until: 'permanent' })] },
+  { id: 'kai_mantle', name: 'Silver Mantle', kind: 'relic', cost: 2, text: 'The wearer has +2 health. When it attacks, it gains +1 attack this round.', grant: { hp: 2 }, triggers: [on('attack', buff('self', 1))] },
+  { id: 'kai_beacon', name: 'Skybeacon', kind: 'fracture', cost: 4, text: 'Your units have +1 attack.', aura: { scope: 'allies', atk: 1 } },
 ]);
 
 const REN = set('ren', [
@@ -57,6 +68,14 @@ const REN = set('ren', [
   { id: 'ren_impact', name: 'Bloodstar Impact', kind: 'technique', timing: 'reactive', cost: 2, text: 'Give an ally +2 attack this round. Deal 1 damage to an enemy unit and brand it.', targets: [ally(), foe()], effects: [buff('target', 2), hurt('second', 1), mark('second', 'brand')], boost: boost(1, 'Crimson Ascendant: draw 1 card.', draw(1)) },
   { id: 'ren_knuckles', name: 'Ashen Knuckles', kind: 'relic', cost: 2, text: 'The wearer has +3 attack. When it is defeated, deal 1 damage to the enemy Core.', grant: { atk: 3 }, triggers: [{ when: 'defeated', effects: [{ op: 'core', amount: 1 }] }] },
   { id: 'ren_ring', name: 'Scorched Ring', kind: 'fracture', cost: 3, text: 'Your attacking units have +1 attack.', aura: { scope: 'allies', atk: 1, attacking: true } },
+  { id: 'ren_warden', name: 'Fracture Warden', kind: 'unit', cost: 6, atk: 6, hp: 6, actor: foeActor('warden', { big: true }), text: 'Summon: deal 1 damage to every enemy unit and brand it.', triggers: [on('summon', hurt('enemies', 1), mark('enemies', 'brand'))] },
+  { id: 'ren_hand', name: 'Sovereign Hand', kind: 'unit', cost: 3, atk: 4, hp: 2, actor: foeActor('sov_arm'), text: 'When this is defeated, deal 2 damage to the strongest enemy unit.', triggers: [on('defeated', hurt('strongest', 2))] },
+  { id: 'ren_cone', name: 'Cone Voice', kind: 'unit', cost: 2, atk: 2, hp: 2, actor: foeActor('choir_cone', { ranged: true }), text: 'When this attacks, brand the strongest enemy unit.', triggers: [on('attack', mark('strongest', 'brand'))] },
+  { id: 'ren_singularity', name: 'Scarlet Singularity', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Pair. Deal 2 damage to up to 2 enemy units.', targets: [foe('enemy units', { max: 2 })], effects: [hurt('targets', 2)], boost: pair('sora', 'With Ren and Sora: put 1 Star Trace on every enemy unit.', mark('enemies', 'trace')) },
+  { id: 'ren_catastrophe', name: 'Crimson Catastrophe', kind: 'technique', timing: 'deliberate', cost: 5, text: 'Deal 4 damage to an enemy unit, then 1 damage to every enemy unit.', targets: [foe()], effects: [hurt('target', 4), hurt('enemies', 1)] },
+  { id: 'ren_iron', name: 'Brand Iron', kind: 'relic', cost: 2, text: 'The wearer has +1 attack. When it strikes a unit, brand it.', grant: { atk: 1 }, triggers: [on('strike', mark('struck', 'brand'))] },
+  { id: 'ren_pelt', name: 'Fox Spirit Pelt', kind: 'relic', cost: 3, text: 'The wearer has +2 attack and gains Breach when equipped.', grant: { atk: 2 }, triggers: [on('summon', { op: 'keyword', who: 'self', keyword: 'breach', until: 'permanent' })] },
+  { id: 'ren_gate', name: 'Ember Gate', kind: 'fracture', cost: 4, text: 'At the end of each round, deal 1 damage to the weakest enemy unit.', triggers: [on('roundEnd', hurt('weakest', 1))] },
 ]);
 
 const SORA = set('sora', [
@@ -76,6 +95,14 @@ const SORA = set('sora', [
   { id: 'sora_rebirth', name: 'Astral Rebirth', kind: 'technique', timing: 'reactive', cost: 3, text: 'Heal 9 damage from an ally and give it +2 health this round.', targets: [ally()], effects: [heal('target', 9), buff('target', 0, 2)], boost: boost(2, 'Eventide Seraph: it also gains Ward.', gain('target', 'ward')) },
   { id: 'sora_compass', name: 'Star Compass', kind: 'relic', cost: 2, text: 'The wearer has +1 attack. When it strikes a unit, put 1 Star Trace on it.', grant: { atk: 1 }, triggers: [{ when: 'strike', effects: [mark('struck', 'trace')] }] },
   { id: 'sora_observatory', name: 'Eventide Observatory', kind: 'fracture', cost: 3, text: 'At the start of each round, put 1 Star Trace on the strongest enemy unit.', triggers: [{ when: 'roundStart', effects: [mark('strongest', 'trace')] }] },
+  { id: 'sora_regent', name: 'Paradox Regent', kind: 'unit', cost: 6, atk: 4, hp: 7, actor: foeActor('regent', { big: true, ranged: true }), text: 'Summon: exhaust the strongest enemy unit and put 1 Star Trace on it.', triggers: [on('summon', mark('strongest', 'trace'), { op: 'exhaust', who: 'strongest' })] },
+  { id: 'sora_ring', name: 'Ring Voice', kind: 'unit', cost: 3, atk: 2, hp: 4, actor: foeActor('choir_ring', { ranged: true }), text: 'Summon: give another ally Ward.', triggers: [{ when: 'summon', target: ally('another ally', { other: true }), effects: [{ op: 'keyword', who: 'target', keyword: 'ward', until: 'permanent' }] }] },
+  { id: 'sora_choir', name: 'Hollow Choir', kind: 'unit', cost: 4, atk: 3, hp: 5, actor: foeActor('hollow_choir', { big: true, ranged: true }), text: 'When this attacks, heal 1 damage from each of your units.', triggers: [on('attack', heal('allies', 1))] },
+  { id: 'sora_convergence', name: 'Fracture Convergence', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Pair. Deal 3 damage to an enemy unit.', targets: [foe()], effects: [hurt('target', 3)], boost: pair('kai', 'With Sora and Kai: draw 2 cards.', draw(2)) },
+  { id: 'sora_horizon_link', name: 'Eclipse Horizon', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Pair. Exhaust an enemy unit and put 2 Star Trace on it.', targets: [foe()], effects: [{ op: 'exhaust', who: 'target' }, mark('target', 'trace', 2)], boost: pair('vex', 'With Sora and Vex: put 1 Oath Mark on every enemy unit.', mark('enemies', 'oath')) },
+  { id: 'sora_feather', name: 'Seraph Feather', kind: 'relic', cost: 2, text: 'The wearer has +1 health. At the start of each round, heal 2 damage from it.', grant: { hp: 1 }, triggers: [on('roundStart', heal('self', 2))] },
+  { id: 'sora_bow', name: 'Starstring Bow', kind: 'relic', cost: 3, text: 'The wearer has +2 attack. When it attacks, put 1 Star Trace on the strongest enemy unit.', grant: { atk: 2 }, triggers: [on('attack', mark('strongest', 'trace'))] },
+  { id: 'sora_skygate', name: 'Skygate', kind: 'fracture', cost: 4, text: 'At the end of each round, heal 2 damage from your champion and gain 1 reserve energy.', triggers: [on('roundEnd', heal('champion', 2), { op: 'reserve', amount: 1 })] },
 ]);
 
 const VEX = set('vex', [
@@ -95,6 +122,14 @@ const VEX = set('vex', [
   { id: 'vex_horizon', name: 'Event Horizon', kind: 'technique', timing: 'deliberate', cost: 6, text: 'Deal 2 damage to every enemy unit and put 1 Oath Mark on each.', effects: [hurt('enemies', 2), mark('enemies', 'oath')], boost: boost(2, 'Voidheart Exile: your champion gains Barrier.', gain('champion', 'barrier')) },
   { id: 'vex_edge', name: 'Oathbound Edge', kind: 'relic', cost: 2, text: 'The wearer has +1 attack, and gains Guard 1 now and at the start of each round.', grant: { atk: 1 }, triggers: [{ when: 'summon', effects: [guard('self', 1)] }, { when: 'roundStart', effects: [guard('self', 1)] }] },
   { id: 'vex_threshold', name: 'Exile’s Threshold', kind: 'fracture', cost: 3, text: 'At the start of each round, your champion gains Guard 2.', triggers: [{ when: 'roundStart', effects: [guard('champion', 2)] }] },
+  { id: 'vex_keeper', name: 'The Oathkeeper', kind: 'unit', cost: 5, atk: 4, hp: 6, actor: foeActor('oathkeeper', { big: true }), text: 'Summon: this gains Guard 3 this round. When this strikes a unit, put 1 Oath Mark on it.', triggers: [on('summon', guard('self', 3)), on('strike', mark('struck', 'oath'))] },
+  { id: 'vex_tyrant', name: 'The Mirror Tyrant', kind: 'unit', cost: 6, atk: 5, hp: 6, actor: foeActor('mirror_tyrant', { big: true }), text: 'Summon: put 1 Oath Mark on every enemy unit.', triggers: [on('summon', mark('enemies', 'oath'))] },
+  { id: 'vex_crown', name: 'Sovereign Crown', kind: 'unit', cost: 2, atk: 1, hp: 4, actor: foeActor('sov_head', { ranged: true }), text: 'When this attacks, put 1 Oath Mark on the strongest enemy unit.', triggers: [on('attack', mark('strongest', 'oath'))] },
+  { id: 'vex_ruinbreaker', name: 'Ruinbreaker', kind: 'technique', timing: 'reactive', cost: 3, text: 'Pair. Deal 2 damage to an attacking or blocking enemy unit.', targets: [fighter()], effects: [hurt('target', 2)], boost: pair('ren', 'With Vex and Ren: brand every enemy unit.', mark('enemies', 'brand')) },
+  { id: 'vex_oathbind', name: 'Oathbind', kind: 'technique', timing: 'reactive', cost: 2, text: 'Put 2 Oath Marks on an attacking or blocking enemy unit.', targets: [fighter()], effects: [mark('target', 'oath', 2)] },
+  { id: 'vex_cloak', name: 'Exile’s Cloak', kind: 'relic', cost: 2, text: 'The wearer has +2 health and gains Ward when equipped.', grant: { hp: 2 }, triggers: [on('summon', { op: 'keyword', who: 'self', keyword: 'ward', until: 'permanent' })] },
+  { id: 'vex_wager', name: 'Mirror Wager', kind: 'relic', cost: 3, text: 'The wearer has +1 attack and +1 health. When it is defeated, draw 2 cards.', grant: { atk: 1, hp: 1 }, triggers: [on('defeated', draw(2))] },
+  { id: 'vex_shrine', name: 'Mirror Shrine', kind: 'fracture', cost: 4, text: 'At the start of each round, put 1 Oath Mark on the strongest enemy unit.', triggers: [on('roundStart', mark('strongest', 'oath'))] },
 ]);
 
 const NEUTRAL = set('neutral', [
@@ -114,6 +149,14 @@ const NEUTRAL = set('neutral', [
   { id: 'n_lens', name: 'Starglass Lens', kind: 'relic', cost: 3, text: 'The wearer has +1 attack, and gains Ward now and at the start of each round.', grant: { atk: 1 }, triggers: [{ when: 'summon', effects: [{ op: 'keyword', who: 'self', keyword: 'ward', until: 'permanent' }] }, { when: 'roundStart', effects: [{ op: 'keyword', who: 'self', keyword: 'ward', until: 'permanent' }] }] },
   { id: 'n_sanctuary', name: 'Sanctuary Ring', kind: 'fracture', cost: 3, text: 'At the end of each round, heal 1 damage from each of your units.', triggers: [{ when: 'roundEnd', effects: [heal('allies', 1)] }] },
   { id: 'n_storm', name: 'Fracture Storm', kind: 'fracture', cost: 3, text: 'At the start of each round, deal 1 damage to every unit.', triggers: [{ when: 'roundStart', effects: [hurt('units', 1)] }] },
+  { id: 'n_chrono', name: 'The Chronophage', kind: 'unit', cost: 5, atk: 3, hp: 6, actor: foeActor('chronophage', { big: true }), text: 'Summon: draw 2 cards.', triggers: [on('summon', draw(2))] },
+  { id: 'n_sovereign', name: 'Sovereign of the Void', kind: 'unit', cost: 9, atk: 8, hp: 10, actor: foeActor('sovereign', { big: true }), text: 'Summon: deal 2 damage to every enemy unit.', triggers: [on('summon', hurt('enemies', 2))] },
+  { id: 'n_vial', name: 'Ether Vial', kind: 'technique', timing: 'deliberate', cost: 1, text: 'Gain 2 reserve energy.', effects: [{ op: 'reserve', amount: 2 }] },
+  { id: 'n_ember', name: 'Phoenix Ember', kind: 'technique', timing: 'reactive', cost: 2, text: 'Heal 5 damage from an ally and give it +1 attack this round.', targets: [ally()], effects: [heal('target', 5), buff('target', 1)] },
+  { id: 'n_edge', name: 'Breaker Edge', kind: 'relic', cost: 1, text: 'The wearer has +1 attack.', grant: { atk: 1 } },
+  { id: 'n_crest', name: 'Reliquary Crest', kind: 'relic', cost: 4, text: 'The wearer has +2 attack and +3 health.', grant: { atk: 2, hp: 3 } },
+  { id: 'n_relay', name: 'Reactor Relay', kind: 'fracture', cost: 2, text: 'At the end of each round, gain 1 reserve energy.', triggers: [on('roundEnd', { op: 'reserve', amount: 1 })] },
+  { id: 'n_cache', name: 'Reliquary Cache', kind: 'fracture', cost: 5, text: 'At the start of each round, draw 1 card.', triggers: [on('roundStart', draw(1))] },
 ]);
 
 /** every deckable card */

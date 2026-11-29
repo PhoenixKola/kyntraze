@@ -35,7 +35,7 @@ function duel(seed: number, a: number, b: number, hero: [boolean, boolean] = [fa
     for (const p of s.players) {
       expect(p.hand.length).toBeLessThanOrEqual(RULES.handMax); expect(p.reserve).toBeLessThanOrEqual(RULES.reserveMax); expect(p.energy).toBeGreaterThanOrEqual(0);
       // one familiar, wherever it is; a held slot is never occupied
-      expect(p.units.filter(u => u && CARD[u.card].kind === 'familiar').length + (p.fused ? 1 : 0)).toBeLessThanOrEqual(1);
+      const beasts = [...p.units.filter(u => u && CARD[u.card].kind === 'familiar').map(u => u!.card), ...(p.fused ? [p.fused.beast.card] : [])]; expect(new Set(beasts).size).toBe(beasts.length);
       if (p.fused) expect(p.units[p.fused.slot]).toBeNull();
     }
   }
@@ -53,21 +53,29 @@ describe('complete duels', () => {
     for (const t of ['summon', 'equip', 'field', 'cast', 'resolve', 'attack', 'block', 'clash', 'death', 'core', 'trigger', 'bank', 'outcome', 'progress', 'awaken', 'mark', 'guard']) expect(seen, t).toContain(t);
     console.log(`Legends AI duels: mean rounds ${(rounds / PAIRS.length).toFixed(1)}`);
   }, 300000);
+  it('plays every mixed deck through whole duels, relics, fields and reactions included', () => {
+    const seen = new Set<string>();
+    for (let m = 4; m < 8; m++) for (const [seed, foe] of [[900 + m, m - 4], [950 + m, 4 + ((m - 3) % 4)]]) {
+      const r = duel(seed, m, foe); expect(r.s.phase, `deck ${m} seed ${seed}`).toBe('over');
+      expect(replay({ ...r.setup, rules: RULES.version, content: CONTENT_VERSION, actions: r.actions })).toEqual(r.s); r.seen.forEach(t => seen.add(t));
+    }
+    for (const t of ['equip', 'field', 'cast', 'resolve', 'trigger', 'summon']) expect(seen, t).toContain(t);
+  }, 300000);
   it('lets every hero reach its highest form and fuse in a real duel against the computer', () => {
     // found by searching seeds with the awakening-minded player on one side; no counters or positions are set by hand
     const NATURAL: [hero: number, seed: number, foe: number][] = [[0, 4657, 1], [1, 3209, 2], [2, 102, 3], [3, 152, 1]];
     for (const [d, seed, foe] of NATURAL) {
       const r = duel(seed, d, foe, [true, false]);
-      expect([r.best[0], r.fused[0]], `${DECKS[d].id} seed ${seed}`).toEqual([TOP[DECKS[d].id], true]);
+      expect([r.best[0], r.fused[0]], `${DECKS[d].id} seed ${seed}`).toEqual([TOP[DECKS[d].heroes[0]], true]);
     }
   }, 120000);
   it.runIf(process.env.LG_BALANCE)('balance report', async () => {
-    const per = Number(process.env.LG_BALANCE) || 10, win = [0, 0, 0, 0], games = [0, 0, 0, 0], tops = [0, 0, 0, 0], fuses = [0, 0, 0, 0], stages = DECKS.map(d => Array<number>(TOP[d.id] + 1).fill(0));
+    const per = Number(process.env.LG_BALANCE) || 10, win = [0, 0, 0, 0], games = [0, 0, 0, 0], tops = [0, 0, 0, 0], fuses = [0, 0, 0, 0], stages = DECKS.map(d => Array<number>(TOP[d.heroes[0]] + 1).fill(0));
     let rounds = 0, first = 0, decided = 0, n = 0, draws = 0;
     for (let k = 0; k < per; k++) for (const [a, b] of PAIRS) {
       await new Promise(r => setTimeout(r, 0));
       const r = duel(5000 + n, a, b), o = r.s.outcome!.winner; n++; rounds += r.s.round;
-      [a, b].forEach((d, side) => { games[d]++; if (o === side) win[d]++; for (let st = 0; st <= r.best[side]; st++) stages[d][st]++; if (r.best[side] === TOP[DECKS[d].id]) tops[d]++; if (r.fused[side]) fuses[d]++; });
+      [a, b].forEach((d, side) => { games[d]++; if (o === side) win[d]++; for (let st = 0; st <= r.best[side]; st++) stages[d][st]++; if (r.best[side] === TOP[DECKS[d].heroes[0]]) tops[d]++; if (r.fused[side]) fuses[d]++; });
       if (o === null) draws++; else { decided++; if (o === r.s.first) first++; }
     }
     console.log(`BALANCE n=${n} draws=${draws} first=${first}/${decided} meanRounds=${(rounds / n).toFixed(1)}\n${DECKS.map((d, i) => `${d.id}: wins ${win[i]}/${games[i]}, reached stage ${stages[i].join('/')}, top ${tops[i]}, fused ${fuses[i]}`).join('\n')}`);
