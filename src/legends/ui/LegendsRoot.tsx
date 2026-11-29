@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalX } from '../../app/ui/Chrome';
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { CARD } from '../content/cards';
-import { DECKS, type Deck } from '../content/decks';
+import { ALL_DECKS, DECKS, MIXED, deckById, type Deck } from '../content/decks';
 import type { HeroId } from '../core/types';
 import { Select } from '../../app/ui/Select';
 import { Chain } from './Champions';
@@ -27,7 +27,7 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
   const persist = (s: LegendsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.'); };
   const setSettings = (settings: Settings) => { persist({ ...saveRef.current, settings }); lgSound(settings.sound); if (live.current) { live.current.settings = settings; live.current.touch(); } };
   const end = () => { live.current?.dispose(); live.current = null; lgStop(); setDuel(null); };
-  const [showcase, setShowcase] = useState(false), [hero, setHero] = useState<HeroId>(() => saveRef.current.deck);
+  const [showcase, setShowcase] = useState(false), [hero, setHero] = useState<HeroId>(() => deckById(saveRef.current.deck).heroes[0]);
   const begin = (deck: Deck['id'], show = showcase) => {
     end(); persist({ ...saveRef.current, deck }); lgSound(saveRef.current.settings.sound); setPanel(null);
     const foe = saveRef.current.opponent;
@@ -61,11 +61,11 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
     {panel && <div className="lg-overlay" data-pad-root=""><section className={`lg-modal ${panel}`} role="dialog" aria-label={TITLES[panel]}>
       <ModalX onClose={() => setPanel(null)} testId="lg-panel-x"/>
       <h2>{TITLES[panel]}</h2>
-      {panel === 'duel' ? <><div className="lg-decks">{DECKS.map(d => <button key={d.id} type="button" className={`lg-deck ${d.id} ${save.deck === d.id ? 'on' : ''}`} onClick={() => begin(d.id)} data-testid={`lg-deck-${d.id}`} {...(save.deck === d.id ? { 'data-pad-default': true } : {})}>
-        <CardFace card={d.champion} className="deck"/><span><b>{d.name}</b><small>{d.blurb}</small><em>PLAY THIS DECK</em></span></button>)}</div>
-        <div className="lg-setup"><Select label="Opponent" value={save.opponent} onChange={opponent => persist({ ...saveRef.current, opponent })} testId="lg-opponent" choices={[{ value: 'random' as const, label: 'Random', hint: 'One of the other three decks' }, ...DECKS.map(d => ({ value: d.id, label: d.name, hint: CARD[d.champion].name }))]}/>
+      {panel === 'duel' ? <>{([['Starter decks', DECKS], ['Mixed decks', MIXED]] as const).map(([title, list]) => <div key={title} className="lg-decks"><h3>{title}</h3>{list.map(d => <button key={d.id} type="button" className={`lg-deck ${d.heroes[0]} ${save.deck === d.id ? 'on' : ''}`} onClick={() => begin(d.id)} data-testid={`lg-deck-${d.id}`} {...(save.deck === d.id ? { 'data-pad-default': true } : {})}>
+        <CardFace card={d.champion} className="deck"/><span><b>{d.name}</b><small>{d.blurb}</small><em>PLAY THIS DECK</em></span></button>)}</div>)}
+        <div className="lg-setup"><Select label="Opponent" value={save.opponent} onChange={opponent => persist({ ...saveRef.current, opponent })} testId="lg-opponent" choices={[{ value: 'random' as const, label: 'Random', hint: 'One of the other three decks' }, ...ALL_DECKS.map(d => ({ value: d.id, label: d.name, hint: d.heroes.map(h => CARD[`${h}_champion`].name.split(',')[0]).join(' and ') }))]}/>
           {isUnlockAll() && <label className="chk"><input type="checkbox" checked={showcase} onChange={e => setShowcase(e.target.checked)} data-testid="lg-showcase"/>Showcase duel: full energy, champion and familiar in hand, awaken without conditions</label>}</div></>
-        : panel === 'champions' ? <><div className="lg-tabs" role="tablist">{DECKS.map(d => <button key={d.id} type="button" role="tab" aria-selected={hero === d.id} className={`lg-btn ${hero === d.id ? 'primary' : ''}`} onClick={() => setHero(d.id)} data-testid={`lg-tab-${d.id}`} {...(hero === d.id ? { 'data-pad-default': true } : {})}>{d.id}</button>)}</div><Chain hero={hero}/></>
+        : panel === 'champions' ? <><div className="lg-tabs" role="tablist">{DECKS.map(({ heroes: [h] }) => <button key={h} type="button" role="tab" aria-selected={hero === h} className={`lg-btn ${hero === h ? 'primary' : ''}`} onClick={() => setHero(h)} data-testid={`lg-tab-${h}`} {...(hero === h ? { 'data-pad-default': true } : {})}>{h}</button>)}</div><Chain hero={hero}/></>
         : panel === 'rules' ? <Rules/> : <LegendsOptions settings={save.settings} onSettings={setSettings}/>}
       {panel !== 'duel' && <button type="button" className="lg-btn primary" onClick={() => setPanel(null)} {...(panel === 'champions' ? {} : { 'data-pad-default': true })} data-pad-cancel data-testid="lg-panel-done">DONE</button>}
     </section></div>}

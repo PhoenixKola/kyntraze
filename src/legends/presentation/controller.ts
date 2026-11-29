@@ -56,7 +56,7 @@ export class DuelController {
   private stage: Stage | null = null; private queue: GameEvent[] = []; private listeners = new Set<() => void>(); private timer = 0; private dead = false; private playing = false; private skipping = false; private keys = 0; private reported = false;
   readonly opponent: Deck['id'];
   constructor(readonly deck: Deck['id'], readonly seed: number, public settings: Settings, readonly options: Options = {}) {
-    const rest = DECKS.filter(d => d.id !== deck); this.opponent = options.opponent ?? rest[seed % rest.length].id;
+    const rest = DECKS.filter(d => d.id !== deck); this.opponent = options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
     const decks: [string[], string[]] = [deckCards(deckById(deck)), deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
     const m = createMatch({ seed, decks, showcase }); this.state = m.state; this.record = { seed, decks, showcase, rules: RULES.version, content: CONTENT_VERSION, actions: [] };
     this.shown = m.events[m.events.length - 1].snap; this.view = viewFor(m.state, YOU); this.queue.push(...m.events);

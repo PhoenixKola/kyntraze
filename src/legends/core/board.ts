@@ -1,7 +1,7 @@
 /** Pure questions about a board: stats, costs, targets, legality and combat projection. A full state and a player's view answer them identically, so the interface, the AI and the engine can never disagree. */
 import { CARD, isUnitCard } from '../content/cards';
 import { TOP, formId, overdriveId } from '../content/champions';
-import { RULES, other, type Action, type Board, type CardDef, type Clash, type Goal, type Keyword, type Side, type TargetSpec, type Unit } from './types';
+import { RULES, other, type Action, type Allegiance, type Board, type CardDef, type Clash, type Goal, type Keyword, type Side, type TargetSpec, type Unit } from './types';
 
 export const unitsOf = (b: Board, side: Side): Unit[] => b.players[side].units.filter((u): u is Unit => !!u);
 export const allUnits = (b: Board): Unit[] => [...unitsOf(b, 0), ...unitsOf(b, 1)];
@@ -18,7 +18,8 @@ export function defId(u: Unit): string {
 }
 export const defOf = (u: Unit): CardDef => CARD[defId(u)];
 export const hasKeyword = (u: Unit, k: Keyword) => !!u.keywords[k] || !!defOf(u).innate?.includes(k);
-export const championOf = (b: Board, side: Side): Unit | null => unitsOf(b, side).find(u => CARD[u.card].kind === 'champion') ?? null;
+/** A side's champion; a mixed deck may field two, so a hero picks its own (a neutral card takes the first). */
+export const championOf = (b: Board, side: Side, hero?: Allegiance): Unit | null => unitsOf(b, side).find(u => CARD[u.card].kind === 'champion' && (!hero || hero === 'neutral' || CARD[u.card].hero === hero)) ?? null;
 
 export function stats(b: Board, u: Unit): { attack: number; maxHealth: number; health: number } {
   const def = defOf(u), relic = u.relic ? CARD[u.relic.card] : null;
@@ -37,9 +38,10 @@ export const spendable = (b: Board, side: Side, card: CardDef) => b.players[side
 export function payment(b: Board, side: Side, card: CardDef): { reserve: number; energy: number } {
   const cost = costOf(b, side, card), reserve = card.kind === 'technique' ? Math.min(cost, b.players[side].reserve) : 0; return { reserve, energy: cost - reserve };
 }
-/** Whether the champion of a Technique's allegiance has reached the stage that strengthens it. */
+/** Whether a Technique's extra effect applies: its champion has reached the stage, and for a pair both champions stand. */
 export function boosted(b: Board, side: Side, card: CardDef): boolean {
-  if (!card.boost) return false; const c = championOf(b, side); return !!c && CARD[c.card].hero === card.allegiance && c.form >= card.boost.at;
+  if (!card.boost || card.allegiance === 'neutral') return false; const c = championOf(b, side, card.allegiance);
+  return !!c && c.form >= card.boost.at && (!card.boost.with || !!championOf(b, side, card.boost.with));
 }
 export function targetsFor(b: Board, side: Side, spec: TargetSpec, self?: number): string[] {
   if (spec.side === 'enemy-technique') return b.stack.filter(i => i.side !== side).map(i => stackRef(i.id));
@@ -153,8 +155,8 @@ export function playsFor(b: Board, side: Side, iid: number): Action[] {
 }
 /** The awakening and fusion a side could commit to right now. */
 export function championActions(b: Board, side: Side): Action[] {
-  const c = championOf(b, side); if (!c) return [];
-  const out: Action[] = [{ type: 'awaken', side, unit: c.iid }, ...unitsOf(b, side).filter(u => CARD[u.card].kind === 'familiar').map(u => ({ type: 'fuse' as const, side, unit: c.iid, beast: u.iid }))];
+  const beasts = unitsOf(b, side).filter(u => CARD[u.card].kind === 'familiar');
+  const out: Action[] = unitsOf(b, side).filter(u => CARD[u.card].kind === 'champion').flatMap(c => [{ type: 'awaken' as const, side, unit: c.iid }, ...beasts.map(u => ({ type: 'fuse' as const, side, unit: c.iid, beast: u.iid }))]);
   return out.filter(a => !problem(b, a));
 }
 function blockLists(b: Board, side: Side): [number, number][][] {

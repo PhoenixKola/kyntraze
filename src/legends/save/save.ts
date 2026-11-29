@@ -1,6 +1,6 @@
 /** Fracture Legends save: its own versioned key (never the Rush or Tactics saves), validated on load, with a verified write and a backup generation. `?unlock=all` uses a separate store. Nothing is locked: all four starter decks, every card and every champion chain are open from the start. Unlock-all adds the showcase duel. */
 import { isUnlockAll } from '../../sim/SaveSystem';
-import { DECKS, type Deck } from '../content/decks';
+import { ALL_DECKS, type Deck } from '../content/decks';
 
 export const SAVE_VERSION = 1, SAVE_KEY = 'kyntraze-legends-v1', QA_KEY = 'kyntraze-legends-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall';
 export type Speed = 'normal' | 'fast' | 'instant';
@@ -9,7 +9,7 @@ export interface LegendsSave { v: 1; settings: Settings; deck: Deck['id']; oppon
 const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 } });
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
-const isDeck = (v: unknown): v is Deck['id'] => DECKS.some(d => d.id === v);
+const isDeck = (v: unknown): v is Deck['id'] => ALL_DECKS.some(d => d.id === v);
 export function validate(raw: unknown): LegendsSave | null {
   if (!raw || typeof raw !== 'object') return null; const o = raw as Partial<LegendsSave>; if (o.v !== SAVE_VERSION) return null;
   const st = (o.settings ?? {}) as Partial<Settings>, n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);

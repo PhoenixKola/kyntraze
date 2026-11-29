@@ -221,7 +221,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const list = targets.filter(t => t.startsWith('u:')).map(t => this.actors.get(Number(t.slice(2)))).filter((a): a is Actor => !!a);
     if (show) await this.need(from.actor?.card ?? `${def.allegiance}_champion`, side, [show.fx]);
     if (card === 'ren_meteor' && list.length > 1) { const [mine, them] = list, u = before.players.flatMap(p => p.units).find(x => x?.iid === mine.iid)!; if (show) this.art(show.fx, them.chest, show.size, 700); await this.strike(mine, them, { attacker: mine.iid, blocker: them.iid, toBlocker: u.attack, toAttacker: 0, toCore: 0 }, before); return; }
-    if (boosted) this.number({ x: from.at.x, y: from.at.y - 70 }, 'AWAKENED', '#ffe08a', 24);
+    if (boosted) this.number({ x: from.at.x, y: from.at.y - 70 }, def.boost?.with ? 'LINKED' : 'AWAKENED', '#ffe08a', 24);
     if (from.actor) { const t = from.actor.clip('Sphere', 1.5); lgCue('cast'); await this.wait(t.impact); } else { lgCue('cast'); this.ring(from.at, tint, 90, 90); await this.wait(220); }
     const harmful = def.effects?.some(e => e.op === 'damage' || e.op === 'defeat' || e.op === 'return' || e.op === 'consume');
     // area Techniques reach every unit on the side they strike

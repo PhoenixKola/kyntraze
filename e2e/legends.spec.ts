@@ -78,3 +78,11 @@ test('the title shows all four champion chains with their conditions', async ({ 
   }
   expect(errors).toEqual([]);
 });
+
+test('a mixed deck can be chosen and starts a duel with its art', async ({ page }) => {
+  const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lg-deck')).toHaveCount(8);
+  await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-deck-solar_ash').click();
+  await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.screenshot({ path: `${SHOTS}/b46-opening.png` }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
+  await expect(page.locator('.lg-art.pending')).toHaveCount(0); expect(errors).toEqual([]);
+});

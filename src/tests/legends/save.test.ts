@@ -5,7 +5,7 @@ import { MANTLE, REVEAL, fxFiles } from '../../tactics/presentation/choreo';
 import { ART } from '../../legends/content/artList';
 import { CARD, CARDS } from '../../legends/content/cards';
 import { FORMS } from '../../legends/content/champions';
-import { DECKS, deckCards } from '../../legends/content/decks';
+import { ALL_DECKS, deckCards } from '../../legends/content/decks';
 import { QA_KEY, SAVE_KEY, UNLOCK_ALL_KEY, activeKey, blankSave, loadSave, writeSave, type KV } from '../../legends/save/save';
 import { FOE_ART } from '../../tactics/presentation/foeArt';
 
@@ -25,7 +25,7 @@ describe('the Legends save', () => {
     expect([...kv.map.keys()].every(k => k.startsWith(SAVE_KEY))).toBe(true);
   });
   it('leaves every card playable from the start, so unlock-all has no card to withhold', () => {
-    const used = new Set(DECKS.flatMap(deckCards)); for (const c of CARDS) expect(used.has(c.id), c.id).toBe(true);
+    const used = new Set(ALL_DECKS.flatMap(deckCards)); for (const c of CARDS) expect(used.has(c.id), c.id).toBe(true);
   });
 });
 describe('Legends assets', () => {

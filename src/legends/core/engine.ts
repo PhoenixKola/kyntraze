@@ -3,7 +3,7 @@ import { CARD, CONTENT_VERSION, isUnitCard } from '../content/cards';
 import { deckProblem } from '../content/decks';
 import { allUnits, boosted, championOf, clashes, defId, defOf, findUnit, payment, problem, refUnit, specsOf, stats, targetsFor, unitsOf } from './board';
 import { shuffle } from './rng';
-import { MARK_CAP, RULES, other, type Action, type CardDef, type CardInst, type Condition, type Effect, type EventBody, type GameEvent, type GoalOn, type Mark, type Outcome, type Player, type Side, type Snap, type StackItem, type State, type Unit, type When } from './types';
+import { MARK_CAP, RULES, other, type Action, type Allegiance, type CardDef, type CardInst, type Condition, type Effect, type EventBody, type GameEvent, type GoalOn, type Mark, type Outcome, type Player, type Side, type Snap, type StackItem, type State, type Unit, type When } from './types';
 
 interface Pending { when: When; side: Side; slot: number; iid: number; card: string; effects: Effect[]; /** the wearer or unit the effects speak of */ self: number | null; targets: string[]; struck?: number | null }
 /** What a resolving Technique touched, for champion progress and "when your Technique…" passives. */
@@ -94,7 +94,7 @@ function settle(c: Ctx) {
     if (t.self !== null && !self && t.when !== 'defeated' && t.when !== 'strike' && t.when !== 'strikeCore') continue;
     nextGroup(c); emit(c, { type: 'trigger', unit: t.self, side: t.side, card: t.card });
     const source = self && CARD[self.card].kind === 'champion' ? self.iid : null;
-    for (const e of t.effects) run(c, e, { side: t.side, self: t.self, targets: t.targets, struck: t.struck ?? null, champion: source });
+    for (const e of t.effects) run(c, e, { side: t.side, self: t.self, targets: t.targets, struck: t.struck ?? null, champion: source, hero: CARD[t.card].allegiance });
     cleanup(c); judge(c); commit(c);
   }
   c.group = group; c.facts = facts;
@@ -102,7 +102,7 @@ function settle(c: Ctx) {
 
 /* ------------------------------------------------------------------ effects */
 /** `champion` is who gets the credit for damage these effects deal. */
-interface Scope { side: Side; self: number | null; targets: string[]; struck: number | null; champion: number | null }
+interface Scope { side: Side; self: number | null; targets: string[]; struck: number | null; champion: number | null; /** whose champion "your champion" means */ hero: Allegiance }
 function touch(c: Ctx, u: Unit) { const f = c.facts; if (!f) return; f.changed = true; (u.owner === f.side ? f.allies : f.enemies).add(u.iid); }
 const isChampion = (u: Unit) => CARD[u.card].kind === 'champion';
 /** One damage instance: Barrier stops all of it, Brand adds one, Guard soaks what it can. Returns what landed. */
@@ -141,7 +141,7 @@ function who(c: Ctx, e: { who: string }, sc: Scope): Unit[] {
   switch (e.who) {
     case 'target': return pick(sc.targets.slice(0, 1)); case 'second': return pick(sc.targets.slice(1, 2)); case 'targets': return pick(sc.targets);
     case 'self': return one(sc.self); case 'struck': return one(sc.struck);
-    case 'champion': { const u = championOf(c.s, sc.side); return u ? [u] : []; }
+    case 'champion': { const u = championOf(c.s, sc.side, sc.hero); return u ? [u] : []; }
     case 'weakest': return best(u => -stats(c.s, u).health); case 'strongest': return best(u => stats(c.s, u).attack);
     case 'allies': return unitsOf(c.s, sc.side); case 'enemies': return foes(); case 'units': return allUnits(c.s);
     default: return [];
@@ -222,7 +222,7 @@ function cast(c: Ctx, side: Side, inst: CardInst, targets: string[]) {
 }
 /** After a Technique: what its champion learned from it, and which passives answer. */
 function aftermath(c: Ctx, side: Side, card: CardDef, f: Facts) {
-  const s = c.s, p = s.players[side], champ = championOf(s, side), enemyTouched = f.enemies.size > 0;
+  const s = c.s, p = s.players[side], champ = championOf(s, side, card.allegiance), enemyTouched = f.enemies.size > 0;
   p.aimed = { ally: p.aimed.ally || f.allies.size > 0, foe: p.aimed.foe || enemyTouched };
   if (champ && CARD[champ.card].hero === card.allegiance) {
     const item = c.group;
@@ -254,13 +254,13 @@ function resolveItem(c: Ctx, item: StackItem) {
     delete only.keywords.ward; if (isChampion(only) && card.effects?.some(e => e.op === 'damage' || e.op === 'defeat' || e.op === 'consume')) { credit(c, only.iid, 'prevent'); credit(c, only.iid, 'weather'); }
     emit(c, { type: 'fizzle', ...base, reason: 'ward' }); commit(c); return;
   }
-  const strong = boosted(s, item.side, card), champ = championOf(s, item.side), mine = champ && CARD[champ.card].hero === card.allegiance ? champ.iid : null;
+  const strong = boosted(s, item.side, card), champ = card.allegiance === 'neutral' ? null : championOf(s, item.side, card.allegiance), mine = champ?.iid ?? null;
   emit(c, { type: 'resolve', ...base, targets: live.filter(Boolean), boosted: strong });
   const facts: Facts = { side: item.side, allies: new Set(), enemies: new Set(), damaged: false, hurtUnit: false, changed: false };
   // a chosen unit counts as touched even if the effect had nothing to change on it
   for (const t of live) { const u = refUnit(s, t); if (u) (u.owner === item.side ? facts.allies : facts.enemies).add(u.iid); }
   for (const e of [...(card.effects ?? []), ...(strong ? card.boost!.effects : [])]) {
-    c.facts = facts; run(c, e, { side: item.side, self: null, targets: live, struck: null, champion: mine }); settle(c); c.facts = null; if ((s.phase as string) === 'over') return;
+    c.facts = facts; run(c, e, { side: item.side, self: null, targets: live, struck: null, champion: mine, hero: card.allegiance }); settle(c); c.facts = null; if ((s.phase as string) === 'over') return;
   }
   aftermath(c, item.side, card, facts);
 }
