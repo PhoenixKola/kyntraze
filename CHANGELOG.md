@@ -1,5 +1,10 @@
 # Changelog
 
+## B47 Fracture Legends: spectacle and audio
+
+- Showpiece cut-ins and sequences, six pair attacks, nine boss arrivals and blows, effects for draws, burns, energy, blocks, relics, fields and the end of a duel.
+- Four hero duel tables, new sound cues, music ducking and a duel-effect volume. See `docs/project/B47-STATUS.md`.
+
 ## B46 Fracture Legends: 120-card core set
 
 - 40 new cards complete the 120: creature and boss followers, six two-champion pair Techniques, new relics and fractures, all illustrated.

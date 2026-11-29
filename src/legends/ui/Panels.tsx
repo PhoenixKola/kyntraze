@@ -25,6 +25,7 @@ export function LegendsOptions({ settings, onSettings }: { settings: Settings; o
     <Select label="Animation speed" value={settings.speed} onChange={speed => onSettings({ ...settings, speed })} testId="lg-opt-speed" choices={SPEEDS}/>
     {check('reduced', 'Reduced flashes and camera shake')}
     {check('sound', 'Duel sound effects')}
+    <Select label="Duel effect volume" value={settings.volume} onChange={volume => onSettings({ ...settings, volume })} testId="lg-opt-volume" choices={[{ value: 'full' as const, label: 'Full' }, { value: 'half' as const, label: 'Half' }, { value: 'low' as const, label: 'Low' }]}/>
     {check('autoPass', 'Pass for me when passing is the only possible answer')}
     <small>Music and overall volume follow the main Settings screen.</small>
   </div>;

@@ -25,6 +25,8 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck }
   const view = ctl.view, shown = ctl.shown, act = ctl.canAct, me = view.players[YOU];
   const [sel, setSel] = useState<Sel>(null), [inspect, setInspect] = useState<Inspect | null>(null), [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options'>(null), [swap, setSwap] = useState<number[]>([]), [conceding, setConceding] = useState(false), [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null);
   const host = useRef<HTMLDivElement>(null), root = useRef<HTMLElement>(null);
+  // each hero brings its own table; the shared one stands in if that painting is missing
+  const home = `arena_${deckById(ctl.deck).heroes[0]}`, arena = ART.has(home) ? home : 'arena';
   useEffect(() => {
     const el = host.current; if (!el) return;
     const mine = deckCards(deckById(ctl.deck)).filter(c => CARD[c].actor);
@@ -157,7 +159,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck }
 
   return <main ref={root} className={`lg-duel ${ctl.settings.reduced ? 'calm' : ''}`} data-testid="lg-duel" data-phase={view.phase} data-priority={view.priority} data-ready={act ? '1' : '0'} data-round={view.round}>
     <div className="lg-stage">
-      <div className={`lg-arena ${ART.has('arena') ? '' : 'plain'}`} aria-hidden="true" style={ART.has('arena') ? { backgroundImage: `url(${artUrl('arena')})` } : undefined}/>
+      <div className={`lg-arena ${ART.has(arena) ? '' : 'plain'}`} aria-hidden="true" data-arena={arena} style={ART.has(arena) ? { backgroundImage: `url(${artUrl(arena)})` } : undefined}/>
       {/* the table: cards lying in perspective */}
       <div className="lg-table" aria-hidden="true">
         {([1, 0] as Side[]).flatMap(side => Array.from({ length: RULES.slots }, (_, slot) => { const at = cardAt(side, slot), x = shown.players[side].units[slot]; return <span key={`${side}-${slot}`} className={`lg-lay ${side === YOU ? 'you' : 'them'} ${x ? 'filled' : 'empty'}`} style={box(at.x, at.y, CARD_W * at.scale, CARD_H * at.scale)}>{x && <span key={x.def} className={`lg-laid ${CARD[x.card].allegiance} ${x.exhausted ? 'tapped' : ''}`}><CardArt card={x.def}/></span>}{!x && shown.players[side].fused?.slot === slot && <span className={`lg-laid held ${CARD[shown.players[side].fused!.card].allegiance}`}><CardArt card={shown.players[side].fused!.card}/></span>}</span>; }))}

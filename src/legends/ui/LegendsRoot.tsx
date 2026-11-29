@@ -8,8 +8,8 @@ import type { HeroId } from '../core/types';
 import { Select } from '../../app/ui/Select';
 import { Chain } from './Champions';
 import { DuelController, YOU } from '../presentation/controller';
-import { lgMusic, lgSound, lgStop } from '../presentation/audio';
-import { activeKey, browserKV, loadSave, writeSave, type LegendsSave, type Settings } from '../save/save';
+import { lgMusic, lgSound, lgStop, lgVolume } from '../presentation/audio';
+import { VOLUME, activeKey, browserKV, loadSave, writeSave, type LegendsSave, type Settings } from '../save/save';
 import { CardArt, CardFace, artUrl } from './Card';
 import { DuelScreen } from './DuelScreen';
 import { LegendsOptions, Rules } from './Panels';
@@ -25,11 +25,11 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
   const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key)); const saveRef = useRef(save); saveRef.current = save;
   const [note, setNote] = useState(''), [panel, setPanel] = useState<Panel>(null), [duel, setDuel] = useState<DuelController | null>(null), live = useRef<DuelController | null>(null);
   const persist = (s: LegendsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.'); };
-  const setSettings = (settings: Settings) => { persist({ ...saveRef.current, settings }); lgSound(settings.sound); if (live.current) { live.current.settings = settings; live.current.touch(); } };
+  const setSettings = (settings: Settings) => { persist({ ...saveRef.current, settings }); lgSound(settings.sound); lgVolume(VOLUME[settings.volume]); if (live.current) { live.current.settings = settings; live.current.touch(); } };
   const end = () => { live.current?.dispose(); live.current = null; lgStop(); setDuel(null); };
   const [showcase, setShowcase] = useState(false), [hero, setHero] = useState<HeroId>(() => deckById(saveRef.current.deck).heroes[0]);
   const begin = (deck: Deck['id'], show = showcase) => {
-    end(); persist({ ...saveRef.current, deck }); lgSound(saveRef.current.settings.sound); setPanel(null);
+    end(); persist({ ...saveRef.current, deck }); lgSound(saveRef.current.settings.sound); lgVolume(VOLUME[saveRef.current.settings.volume]); setPanel(null);
     const foe = saveRef.current.opponent;
     const ctl = new DuelController(deck, seedFrom(), saveRef.current.settings, { opponent: foe === 'random' ? undefined : foe, showcase: show, onOver: s => { if (show) return; const r = { ...saveRef.current.record }, w = s.outcome!.winner; if (w === null) r.draws++; else if (w === YOU) r.wins++; else r.losses++; persist({ ...saveRef.current, record: r }); } });
     live.current = ctl; setDuel(ctl); lgMusic('gloam');
