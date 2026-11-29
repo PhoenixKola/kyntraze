@@ -1,0 +1,30 @@
+/** A card face: illustration plus real, readable text and numbers (nothing is baked into the art). */
+import type { CSSProperties } from 'react';
+import { ASSET_BASE } from '../../app/assetBase';
+import { ART } from '../content/artList';
+import { CARD, KEYWORDS } from '../content/cards';
+import type { Allegiance, CardDef } from '../core/types';
+
+export const artUrl = (name: string) => `${ASSET_BASE}art/legends/${name}.webp`;
+export const kindLabel = (c: CardDef) => (c.kind === 'technique' ? `${c.timing === 'reactive' ? 'Reactive' : 'Deliberate'} Technique` : { champion: 'Champion', unit: 'Unit', familiar: 'Familiar', relic: 'Relic', fracture: 'Fracture', form: 'Awakened', overdrive: 'Overdrive' }[c.kind]);
+export const ALLEGIANCE: Record<Allegiance, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex', neutral: 'Neutral' };
+/** allegiance is told by shape as well as colour */
+export const SIGIL: Record<Allegiance, string> = { kai: '▲', ren: '◆', sora: '★', vex: '■', neutral: '●' };
+const WORDS: [keyof typeof KEYWORDS, RegExp][] = [['barrier', /barrier/i], ['ward', /\bward\b/i], ['breach', /breach/i], ['guard', /\bguard \d/i], ['brand', /brand/i], ['trace', /star trace/i], ['oath', /oath[- ]mark/i]];
+export const keywordsIn = (c: CardDef) => { const text = `${c.text} ${c.boost?.text ?? ''}`; return WORDS.filter(([k, re]) => c.keywords?.includes(k as 'barrier') || c.innate?.includes(k as 'breach') || re.test(text)).map(([k]) => KEYWORDS[k]); };
+
+export function CardArt({ card }: { card: string }) {
+  return ART.has(card) ? <img className="lg-art" src={artUrl(`cards/${card}`)} alt="" draggable={false}/> : <span className="lg-art pending" aria-hidden="true"><i>{SIGIL[CARD[card].allegiance]}</i><em>ART PENDING</em></span>;
+}
+export function CardFace({ card, cost, attack, health, className = '', style }: { card: string; cost?: number; attack?: number; health?: number; className?: string; style?: CSSProperties }) {
+  const c = CARD[card], unit = c.atk !== undefined, shown = cost ?? c.cost;
+  return <span className={`lg-card ${c.allegiance} ${c.kind} ${className}`} style={style}>
+    <span className="lg-frame"><CardArt card={card}/>
+      <b className={`lg-cost ${shown < c.cost ? 'cheaper' : ''}`} title={c.kind === 'form' ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}>{shown}</b>
+      <strong className="lg-name">{c.name}</strong>
+      <small className="lg-type"><i aria-hidden="true">{SIGIL[c.allegiance]}</i> {ALLEGIANCE[c.allegiance]} · {kindLabel(c)}</small>
+      <span className={`lg-text ${c.text.length + (c.boost?.text.length ?? 0) > 120 ? 'long' : ''}`}>{c.text}{c.boost && <em>{c.boost.text}</em>}</span>
+      {unit && <><b className="lg-atk" title="Attack">{attack ?? c.atk}</b><b className={`lg-hp ${health !== undefined && health < c.hp! ? 'hurt' : ''}`} title="Health">{health ?? c.hp}</b></>}
+    </span>
+  </span>;
+}

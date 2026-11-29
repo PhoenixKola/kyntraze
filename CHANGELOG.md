@@ -1,5 +1,18 @@
 # Changelog
 
+## B45 Fracture Legends: champion evolution and celestial fusion
+
+- 80 deckable cards (16 per hero and 16 neutral) and four starter decks; the opponent's deck can be chosen.
+- All four champions awaken during a duel through nine forms, each with visible conditions, its own passive, strikes and Techniques that grow with it; four familiars and four fused Overdrive states.
+- Ash Brand, Star Trace, Oath Mark and Guard; transformation, merge and return sequences with the real form sheets, familiar sheets and Overdrive beasts.
+- A champion chain viewer, progress trackers for both sides, and a `?unlock=all` showcase duel. Rules version 2. See `docs/project/B45-STATUS.md`.
+
+## B44 Fracture Legends: duel foundation
+
+- New third mode behind its own title button: a card duel against the computer with 32 cards, two 30-card starter decks, attacks, blocks, reactions and a holographic battlefield using the real hero and foe sprites.
+- Own pure rules engine, opponent, save (`kyntraze-legends-v1`) and `?unlock=all` store. Desktop smoke now also launches Legends.
+- Illustrations for every card, the duel arena, the card back and the title art. See `docs/project/B44-STATUS.md`.
+
 ## Fracture Tactics: `?unlock=all`
 
 - The Rush switch now works in Tactics, from its own save (`kyntraze-tactics-v1-unlockall`): finished story with every realm, scene and rematch, all heroes at level 20, every form, Ultimate and item, full shards, materials and supplies. New Game replays the story with everything unlocked; All Adventures reopens it.

@@ -13,6 +13,10 @@ The two never read or write each other's progress: clearing, resetting or corrup
 
 **Everything unlocked:** add `?unlock=all` to the address for a play-for-fun mode in every game mode. It uses separate saves, so normal progress is never touched. In Tactics the story opens finished with every fight ready for a rematch, all four heroes at level 20, every form, Ultimate and item; New Game replays the story with all of it, and All Adventures reopens everything. Every future mode must support the same switch.
 
+## Fracture Legends (in development)
+
+A card duel where each unit rises from its card as a living projection. It has 80 cards, four starter decks (Kai, Ren, Sora, Vex) and one-against-the-computer duels. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for a two-round Overdrive. Deck building, adventure and online play are later batches. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `S` skips, `Esc` cancels or opens the menu. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Status: [B45-STATUS.md](docs/project/B45-STATUS.md).
+
 ## Fracture Tactics: The Far Side
 
 A finite story of five chapters, set after Fracture Chronicles. Walk five realms and a sanctuary, recruit Kai, Ren, Sora and Vex, fight turn-based battles with timed dodges, parries and strikes, awaken every form, learn Ultimates and team Link techniques, and keep the seam.
