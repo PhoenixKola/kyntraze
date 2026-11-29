@@ -35,6 +35,7 @@ import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { TacticsRoot } from '../tactics/ui/TacticsRoot';
+import { LegendsRoot } from '../legends/ui/LegendsRoot';
 import './ui.css';
 import { keyHint } from './keyHint';
 import { NexusHub, type NexusDest } from './ui/NexusHub';
@@ -88,11 +89,11 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
 }
 export default function App() {
   const pad = useControllerNav();
-  const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics'>('title');
+  const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends'>('title');
   const [mode, setMode] = useState<ModeChoice>({ id: 'classic' });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState('');
-  type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics';
+  type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends';
   /** the screen the player opened from the Fracture Nexus: its BACK returns to the hub instead of its usual parent */
   const [hubEntry, setHubEntry] = useState<View | null>(null);
   /** Menu route change: the current screen eases out (~110 ms) and the next eases in. Input is never blocked after the swap; a second press during the exit is ignored. */
@@ -154,8 +155,9 @@ export default function App() {
   const back = (view: View, fallback: View) => () => { if (hubEntry === view) { setHubEntry(null); go('nexus'); } else go(fallback); };
   return <PadContext.Provider value={pad.connected}><div className="app">
     {pad.connected && <ControllerBadge/>}
-    {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><TitleScreen onTactics={() => go('tactics')} onArchives={() => go('archives')} onPlay={() => { setHubEntry(null); go('nexus'); }} onSettings={() => setSettingsOpen(true)} onProgress={() => openProgress('title')} save={save}/></div>}
+    {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><TitleScreen onTactics={() => go('tactics')} onLegends={() => go('legends')} onArchives={() => go('archives')} onPlay={() => { setHubEntry(null); go('nexus'); }} onSettings={() => setSettingsOpen(true)} onProgress={() => openProgress('title')} save={save}/></div>}
     {view === 'tactics' && <TacticsRoot onExit={() => go('title')}/>}
+    {view === 'legends' && <LegendsRoot onExit={() => go('title')}/>}
     {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo}/></div>}
     {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}
     {view === 'mode' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ModeSelect choice={mode} onChoose={c => { setMode(c); if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]); if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]); }} onBack={back('mode', 'select')} onOnline={() => go('online')} save={save}/></div>}
