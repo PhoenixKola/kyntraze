@@ -30,7 +30,7 @@ Recording (gitignored, not reviewed): `test-results/legends/b47/showpieces.webm`
 - **Nobody has watched the motion live or heard any sound.** Screenshots are not motion or audio sign-off.
 - Most showpieces, pair attacks and boss attacks were not individually inspected.
 - No physical controller, real GPU, other browser, tab-suspension or ten-duel soak run; resize was covered only by the earlier layout tests.
-- No new sprite frames or optional shader: creatures and heroes use their existing sheets.
+- No optional shader. New creature sprite frames were added afterwards (see B48-STATUS).
 - Rush and Tactics tests were not rerun (their code is unchanged).
 
 ## Balance
