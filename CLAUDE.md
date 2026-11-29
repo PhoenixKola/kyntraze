@@ -1,0 +1,15 @@
+<!-- BEGIN AGENCY AGENTS MANAGED SECTION -->
+## Specialist delegation policy
+
+Continue ordinary prompts and implementation batches as usual. The lead Claude session owns architecture, coordination, implementation, final integration, and reporting. Use native subagents proactively when their expertise materially improves the work and justifies the usage. No explicit agent request is needed. Follow the user's scope, project standards, higher-priority instructions, and actual tool permissions. Delegation depends on context.
+
+This owner-approved policy supersedes the older project auto-memory rule that prohibited all subagents. Preserve that rule's intent by avoiding routine delegation, forks, and agent teams. Continue to honor any direct-work restriction in the current prompt. Existing batch start, visual approval, release, and Git authorization gates still apply.
+
+- Work directly on small edits, straightforward fixes, copy changes, simple UI adjustments, and routine questions. For medium features, use at most one specialist when an independent review or domain expertise adds material value.
+- For complex batches, normally use one or two specialists. Use three only for genuinely independent, high-value tasks. Match the review to `agency-architecture` for cross-module design, `agency-frontend` for UI fidelity and accessibility, `agency-security` for trust boundaries, `agency-qa` for acceptance risk, `agency-performance` for measured bottlenecks, `agency-devops` for releases and migrations, or `agency-game-design` for gameplay systems and balance.
+- Obtain focused security review for materially security-sensitive changes and focused review for risky migrations when the relevant specialist is available. Otherwise review directly and disclose the limitation.
+- Give each specialist a precise scope, relevant files and context, constraints, acceptance criteria, and a concise deliverable. Prefer review or bounded independent work. Sequence dependent tasks and parallelize only independent tasks with no overlapping writes. Keep this workflow in the foreground, without recursive delegation or agent teams. For assigned implementation, use an existing appropriately permitted implementation agent if available, or implement directly. Keep reviewer tools read-only.
+- Reuse evidence and test results. The lead owns one proportionate validation plan, including focused tests for changed behavior, relevant security and regression checks, and builds or typechecks when warranted. Honor mandatory project gates. Avoid duplicate suites, prolonged repetitive checks, and weakening assertions.
+- Verify recommendations, resolve contradictory findings, and fix material issues. Preserve existing batch workflows, visual owner approvals, release gates, and authorization requirements. If usage is limited or an agent fails, avoid repeated retries and continue directly where feasible.
+- In the closeout, name only specialists that actually ran, why they ran, material findings, validation performed, and any remaining limitations. If none ran, say direct execution was appropriate.
+<!-- END AGENCY AGENTS MANAGED SECTION -->
