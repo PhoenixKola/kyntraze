@@ -1,5 +1,5 @@
 /** The remaining signatures and great techniques, each with its own staging: together with finishers.ts every kit's signature and strongest technique has a sequence of its own. */
-import { SH, SW } from './views';
+import { PX, PY, SH, SW } from './views';
 import type { BattleScene } from './BattleScene';
 import { beats, cast, centroid, coil, feet, impact, retreat, type Move, type Pt } from './moves';
 import { at, drop, dust, grow, quake, rise, strike } from './finishers';
@@ -126,7 +126,7 @@ export const vex_r1: Move = async (sc, c, h, _sp, foes) => {
 export const vex_r2: Move = async (sc, c, h, _sp, foes) => {
   const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), low = floorOf(sc, foes);
   await coil(h, 14); sc.say(c.snd.charge); await cast(h, 'CastR', 18);
-  const dark = sc.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, 0x05030a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.55 }, 420); for (const id of foes) sc.spot.add(id); h.spotlight = true;
+  const dark = sc.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x05030a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.55 }, 420); for (const id of foes) sc.spot.add(id); h.spotlight = true;
   const ring = grow(sc, 'vg/v_ring', { x: ctr.x, y: low - 30 }, 90, 560, 620, { depth: 22, a: 0.85 }), ground = grow(sc, 'tf/fx_shock', { x: (h.x + ctr.x) / 2 + 40, y: low - 22 }, 120, 940, 620, { depth: 5, a: 0.7, tint: 0xbfb0ff }); ground.setScale(ground.scaleX, ground.scaleY * 0.28); sc.say(c.snd.release); await sc.wait(520);
   const blades = foes.flatMap((id, i) => [-1, 0, 1].map(k => { const p = sc.viewPos(id), b = sc.img('vg/v_blade', p.x + k * 54, p.y - 290 - Math.abs(k) * 20, { w: 40, a: 0, rot: k * 0.14, depth: 37 }); void sc.tw(b, { alpha: 0.95, y: b.y + 40 }, 260 + i * 60 + (k + 1) * 40); return { b, p, k }; }));
   await sc.wait(640); sc.hitstop(170);

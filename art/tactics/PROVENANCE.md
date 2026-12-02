@@ -742,3 +742,17 @@ Prompt:
 Six full-body standing sprites for a top-down anime JRPG map, seen from a high three-quarter camera facing the viewer, small chunky proportions about three heads tall, crisp dark outlines, painted pixel-art style matching the attached character sprite. In an exact 3 columns by 2 rows grid. Top row: 1 a young relay technician with goggles in teal-black hair and a work jacket; 2 an old grey-bearded gatewarden with dented armour and a spear; 3 a gentle blind choir listener with long silver hair and a pale blue shawl. Bottom row: 4 a hooded archivist with round spectacles and violet-grey robes; 5 a cheerful stout merchant with a huge pack and amber scarf; 6 an elderly lorekeeper woman with braided white hair holding a book. Each item is separate, fully visible, evenly spaced in an exact grid with wide gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta or pink-purple inside the items, no text, no letters, no watermark.
 ```
 
+## 2026-12-02T22:10:51.743Z - b52_crests.png
+
+- File: b52_crests.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a238ce-9858-72e3-bc92-97ea404a99b6
+- Reference images: ui_crests.png, icons.png
+- Seconds: 59.2
+
+Prompt:
+
+```text
+8 menu emblems in a 4 by 2 grid, in this order left to right, top to bottom: 1 two crossed training swords over a glowing open scroll (combat lessons); 2 a golden crown above four small coloured gems in a row (the keepers); 3 a horned monster skull with glowing violet eyes (bestiary); 4 a story book with a ribbon bookmark and a small star above it (story scenes); 5 a game controller crossed with a keyboard key (controls); 6 a steel chestplate in front of a small anvil (equipment shop); 7 a brass merchant's balance scale with crystal shards on one pan (sell); 8 a small camp fire with crossed logs and warm sparks (rest). Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
+```
+

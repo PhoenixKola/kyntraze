@@ -33,7 +33,7 @@ for (const [w, h] of [[960, 540], [640, 360], [1920, 1080]] as const) test(`read
 });
 test('reduced effects and quick presentation still play a full round', async ({ page }) => {
   test.setTimeout(180000); await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click();
-  await page.getByTestId('tx-opt-quick').check(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page);
+  await page.getByTestId('tx-opt-pace').click(); await page.getByTestId('tx-opt-pace-quick').click(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${'auto'}`).click(); await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page);
   await page.keyboard.press('3'); for (let i = 0; i < 200; i++) { if ((await page.getAttribute('[data-testid="tx-hud"]', 'data-mode')) === 'command' && i > 5) break; await page.waitForTimeout(30); } await cmd(page);
   await expect(page.getByTestId('tx-party-h0')).toBeVisible();
 });

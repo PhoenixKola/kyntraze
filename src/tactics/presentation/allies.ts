@@ -1,5 +1,5 @@
 /** The four Ultimates and the eight team techniques. In a link every participant acts: each strike is performed by the hero whose strength it uses, then all of them deliver one shared payoff and walk home. Like every act they only reveal the engine's hits. */
-import { SH, SW, type HeroView } from './views';
+import { PX, PY, SH, SW, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
 import { MOMENT } from './sound';
 import { beats, cast, centroid, coil, feet, impact, muzzle, type Ctx, type Move } from './moves';
@@ -7,6 +7,9 @@ import { at, drop, dust, grow, quake, rise, strike } from './finishers';
 import type { ArtId } from './timeline';
 
 const TINT: Record<string, number> = { kai: 0xffc040, ren: 0xff5040, sora: 0x7ac8ff, vex: 0xa060ff };
+/** Kai's beast follows his form: Flarebound orange, Cometheart gold, Stillfire silver (base Kai borrows the comet). */
+const KO = ['comet', 'flare', 'comet', 'still'] as const, KO_TINT = { flare: 0xff9040, comet: 0xffc040, still: 0xd8e8ff } as const;
+const kaiKo = (sc: BattleScene, hv?: HeroView) => KO[(hv ?? [...sc.heroes.values()].find(v => v.hero === 'kai'))?.form ?? 0] ?? 'comet';
 const floorOf = (sc: BattleScene, ids: string[]) => Math.max(...ids.map(id => sc.viewPos(id).y + 70));
 const home = (sc: BattleScene, h: HeroView, ms = 220) => sc.tw(h.spr, { x: h.bx, y: h.by }, ms, 'Cubic.easeOut').then(() => { h.spr.setFlipX(false); h.airY = null; h.idle(); });
 /** everyone the technique names, the actor first */
@@ -50,7 +53,7 @@ const land = (sc: BattleScene, c: Ctx, foes: string[], fin: number[], tint: numb
 
 /** Crimson Dragonfall: the dragon dives and the fox-spirit fist drives it into the floor. */
 const link_kai_ren = linked(async (sc, c, _w, foes, fin) => {
-  const p = centroid(sc, at(c, fin, foes)), dragon = grow(sc, 'ko/comet_dragon', { x: p.x - 260, y: p.y - 300 }, 120, 420, 220, { depth: 37 }), fist = grow(sc, 'fox/fist_r', { x: p.x + 180, y: p.y - 320 }, 80, 260, 220, { depth: 37 }); await sc.wait(240);
+  const p = centroid(sc, at(c, fin, foes)), dragon = grow(sc, `ko/${kaiKo(sc)}_dragon`, { x: p.x - 260, y: p.y - 300 }, 120, 420, 220, { depth: 37 }), fist = grow(sc, 'fox/fist_r', { x: p.x + 180, y: p.y - 320 }, 80, 260, 220, { depth: 37 }); await sc.wait(240);
   await Promise.all([sc.tw(dragon, { x: p.x - 30, y: p.y - 20 }, 170, 'Cubic.easeIn'), sc.tw(fist, { x: p.x + 20, y: p.y - 10 }, 170, 'Cubic.easeIn')]); land(sc, c, foes, fin, 0xff7a30); sc.camFlash(220, 255, 170, 100);
   void sc.pulse('fox/nova_core', p.x, p.y, { w0: 180, w1: 640, ms: 560 }); const pit = grow(sc, 'b32/rf_crater', { x: p.x, y: p.y + 80 }, 180, 460, 180, { depth: 5 }); drop(sc, 260, dragon, fist); await sc.wait(300); drop(sc, 300, pit);
 });
@@ -85,15 +88,15 @@ const link_sora_vex = linked(async (sc, c, who, foes, fin) => {
 });
 /** Triune Dawnbreak: dragon, fox and phoenix rise into one sun and fall as dawn. */
 const trio_kai_ren_sora = linked(async (sc, c, _w, foes, fin) => {
-  const ctr = centroid(sc, foes), sky = { x: ctr.x - 40, y: 170 };
-  const sigil = grow(sc, 'tf/fx_ult_sigil', sky, 80, 460, 460, { tint: 0xffe0a0, depth: 23 }), heads = ([['ko/comet_head', -190, 40], ['fox/head_front', 0, 170], ['phx/head_side', 190, 40]] as const).map(([k, dx, dy]) => grow(sc, k, { x: sky.x + dx, y: sky.y + dy }, 40, 190, 380, { depth: 36 }));
+  const ctr = centroid(sc, foes), sky = { x: ctr.x - 40, y: 170 }, ko = kaiKo(sc);
+  const sigil = grow(sc, 'tf/fx_ult_sigil', sky, 80, 460, 460, { tint: 0xffe0a0, depth: 23 }), heads = ([[`ko/${ko}_head`, -190, 40], ['fox/head_front', 0, 170], ['phx/head_side', 190, 40]] as const).map(([k, dx, dy]) => grow(sc, k, { x: sky.x + dx, y: sky.y + dy }, 40, 190, 380, { depth: 36 }));
   void sc.tw(sigil, { angle: 150 }, 1300, 'Linear'); await sc.wait(480); await Promise.all(heads.map(x => sc.tw(x, { x: sky.x, y: sky.y }, 300, 'Cubic.easeIn'))); heads.forEach(x => x.destroy());
-  const sun = grow(sc, 'ko/comet_orb', sky, 60, 330, 280, { depth: 37 }); sc.say(c.snd.charge); await sc.wait(320); await sc.tw(sun, { x: ctr.x, y: ctr.y, scaleX: sun.scaleX * 1.4, scaleY: sun.scaleY * 1.4 }, 180, 'Cubic.easeIn'); sun.destroy();
-  land(sc, c, foes, fin, 0xffe080, 900); sc.camFlash(280, 255, 240, 200); void sc.pulse('b34/sf_nova', ctr.x, ctr.y, { w0: 240, w1: 960, ms: 640 }); void sc.pulse('ko/comet_burst', ctr.x, ctr.y, { w0: 200, w1: 640, ms: 560 }); for (const id of foes) void sc.pulse('tf/fx_column', feet(sc, id).x, feet(sc, id).y + 10, { w0: 90, w1: 210, ms: 560, tint: 0xffe0a0, oy: 0.96, depth: 36 }); drop(sc, 300, sigil);
+  const sun = grow(sc, `ko/${ko === 'still' ? 'still' : 'comet'}_orb`, sky, 60, 330, 280, { depth: 37 }); sc.say(c.snd.charge); await sc.wait(320); await sc.tw(sun, { x: ctr.x, y: ctr.y, scaleX: sun.scaleX * 1.4, scaleY: sun.scaleY * 1.4 }, 180, 'Cubic.easeIn'); sun.destroy();
+  land(sc, c, foes, fin, 0xffe080, 900); sc.camFlash(280, 255, 240, 200); void sc.pulse('b34/sf_nova', ctr.x, ctr.y, { w0: 240, w1: 960, ms: 640 }); void sc.pulse(`ko/${ko}_burst`, ctr.x, ctr.y, { w0: 200, w1: 640, ms: 560 }); for (const id of foes) void sc.pulse('tf/fx_column', feet(sc, id).x, feet(sc, id).y + 10, { w0: 90, w1: 210, ms: 560, tint: 0xffe0a0, oy: 0.96, depth: 36 }); drop(sc, 300, sigil);
 });
 /** Eclipsed Covenant: the stage goes out, starlight pins, the blade opens, the fox closes. */
 const trio_ren_sora_vex = linked(async (sc, c, _w, foes, fin) => {
-  const id = at(c, fin, foes)[0], p = sc.viewPos(id), dark = sc.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, 0x04020a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.6 }, 300); for (const x of foes) sc.spot.add(x);
+  const id = at(c, fin, foes)[0], p = sc.viewPos(id), dark = sc.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x04020a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.6 }, 300); for (const x of foes) sc.spot.add(x);
   const ring = grow(sc, 'tf/fx_ult_sigil', p, 520, 260, 420, { tint: 0xa070ff, depth: 23 }), jaw = grow(sc, 'b33/ef_head', { x: p.x - 230, y: p.y - 60 }, 100, 380, 420, { depth: 37 }); await sc.wait(520); void sc.pulse('b32/vv_tear', p.x, p.y, { w0: 200, w1: 520, ms: 320 }); sc.say(c.snd.swing); await sc.wait(200); jaw.setTexture('b33/ef_jaw');
   await sc.tw(jaw, { x: p.x, y: p.y }, 140, 'Cubic.easeIn'); land(sc, c, foes, fin, 0xb060ff, 820); sc.camFlash(260, 200, 150, 255); void sc.pulse('vg/v_erupt', p.x, floorOf(sc, [id]), { w0: 220, w1: 620, ms: 620, oy: 0.9 }); void sc.pulse('b33/ef_jaw', p.x, p.y, { w0: 340, w1: 600, ms: 340 });
   drop(sc, 300, ring, jaw); void sc.tw(dark, { fillAlpha: 0 }, 520).then(() => dark.destroy()); await sc.wait(320); sc.spot.clear();
@@ -101,21 +104,21 @@ const trio_ren_sora_vex = linked(async (sc, c, _w, foes, fin) => {
 
 /** Heaven-Splitting Nova */
 const ult_kai: Move = async (sc, c, h, _sp, foes) => {
-  const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), sky = { x: (h.bx + ctr.x) / 2, y: 150 };
-  sc.say(c.snd.charge); await coil(h, 12); const sigil = grow(sc, 'tf/fx_ult_sigil', { x: h.x, y: h.y + 4 }, 90, 460, 420, { tint: 0xffc040, depth: 5 }); sigil.setScale(sigil.scaleX, sigil.scaleY * 0.3);
-  await rise(sc, h, h.x + 30, h.y - 160, 380, 'Uppercut'); const dragon = grow(sc, 'ko/comet_dragon', { x: h.x - 40, y: h.y - 60 }, 100, 480, 420, { depth: 24 }), sun = grow(sc, 'ko/comet_orb', sky, 30, 360, 700, { depth: 36 }); sc.motes(sky, 0xffd060, 44, 'in', 760); sc.shake(700, 0.005);
+  const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), sky = { x: (h.bx + ctr.x) / 2, y: 150 }, ko = kaiKo(sc, h), tint = KO_TINT[ko];
+  sc.say(c.snd.charge); await coil(h, 12); const sigil = grow(sc, 'tf/fx_ult_sigil', { x: h.x, y: h.y + 4 }, 90, 460, 420, { tint, depth: 5 }); sigil.setScale(sigil.scaleX, sigil.scaleY * 0.3);
+  await rise(sc, h, h.x + 30, h.y - 160, 380, 'Uppercut'); const dragon = grow(sc, `ko/${ko}_dragon`, { x: h.x - 40, y: h.y - 60 }, 100, 480, 420, { depth: 24 }), sun = grow(sc, `ko/${ko}_orb`, sky, 30, 360, 700, { depth: 36 }); sc.motes(sky, tint, 44, 'in', 760); sc.shake(700, 0.005);
   await sc.tw(dragon, { x: sky.x - 60, y: sky.y + 70 }, 460, 'Sine.easeInOut'); await sc.wait(320); sc.say(c.snd.release); void h.play('Slam', { fps: 20, stopAt: h.contact('Slam') });
   await Promise.all([sc.tw(sun, { x: ctr.x, y: ctr.y }, 340, 'Cubic.easeIn'), sc.tw(dragon, { x: ctr.x - 80, y: ctr.y - 30 }, 340, 'Cubic.easeIn')]);
-  for (let i = 0; i < bs.length - 1; i++) { sc.say(c.snd.swing); void sc.pulse('ko/comet_burst', ctr.x + (i - 1) * 90, ctr.y + (i % 2) * 40, { w0: 100, w1: 320, ms: 260 }); strike(sc, c, bs[i], 0.008, 140); await sc.wait(150); }
+  for (let i = 0; i < bs.length - 1; i++) { sc.say(c.snd.swing); void sc.pulse(`ko/${ko}_burst`, ctr.x + (i - 1) * 90, ctr.y + (i % 2) * 40, { w0: 100, w1: 320, ms: 260 }); strike(sc, c, bs[i], 0.008, 140); await sc.wait(150); }
   const fin = bs[bs.length - 1]; sc.hitstop(240); sun.destroy(); dragon.destroy(); sc.say(c.snd.tail); sc.camFlash(300, 255, 230, 150);
-  void sc.pulse('ko/comet_burst', ctr.x, ctr.y, { w0: 260, w1: 1000, ms: 700 }); void sc.pulse('b32/kl_web', ctr.x, ctr.y, { w0: 240, w1: 900, ms: 640 }); quake(sc, { x: ctr.x, y: floorOf(sc, foes) }, 1000, 0xffc040); for (const id of foes) { void sc.pulse('tf/fx_column', feet(sc, id).x, feet(sc, id).y + 10, { w0: 100, w1: 240, ms: 620, tint: 0xffd060, oy: 0.96, depth: 36 }); dust(sc, feet(sc, id), 260); }
+  void sc.pulse(`ko/${ko}_burst`, ctr.x, ctr.y, { w0: 260, w1: 1000, ms: 700 }); void sc.pulse('b32/kl_web', ctr.x, ctr.y, { w0: 240, w1: 900, ms: 640 }); quake(sc, { x: ctr.x, y: floorOf(sc, foes) }, 1000, tint); for (const id of foes) { void sc.pulse('tf/fx_column', feet(sc, id).x, feet(sc, id).y + 10, { w0: 100, w1: 240, ms: 620, tint, oy: 0.96, depth: 36 }); dust(sc, feet(sc, id), 260); }
   strike(sc, c, fin, 0.02, 560); await sc.wait(480); drop(sc, 300, sigil); await sc.tw(h.spr, { x: h.bx, y: h.by }, 300, 'Cubic.easeIn'); h.airY = null; h.idle();
 };
 /** Ninefold Ruin */
 const ult_ren: Move = async (sc, c, h, _sp, foes) => {
   const bs = beats(c.ab, c.maxIdx), id = foes[0], f = sc.foe(id), p = sc.viewPos(id), x = f.x - 110 - f.cfg.w * 0.2;
-  sc.say(c.snd.charge); await coil(h, 12); const tails = grow(sc, 'b33/ef_tails', { x: h.x - 80, y: h.y - 110 }, 100, 460, 620, { depth: 24 }); const crack = grow(sc, 'ren/rs_fissure', { x: h.x, y: h.y + 6 }, 80, 380, 600, { depth: 5 }); sc.motes(h.chest, 0xff6040, 40, 'in', 700); sc.shake(700, 0.005); await sc.wait(740);
-  sc.say(c.snd.release); void h.play('Dash', { fps: 34, stopAt: 6 }); await Promise.all([sc.tw(h.spr, { x, y: f.y + 8 }, 170, 'Cubic.easeIn'), sc.tw(tails, { x: x - 90, y: f.y - 110 }, 170, 'Cubic.easeIn')]);
+  sc.say(c.snd.charge); await coil(h, 12); const f2 = h.form >= 2, tails = grow(sc, f2 ? 'b33/ef_tails' : 'fox/tails_flare', { x: h.x - (f2 ? 150 : 60), y: h.y - (f2 ? 200 : 150) }, 100, f2 ? 460 : 400, 620, { depth: 9 }); if (f2) tails.setFlipX(true); const crack = grow(sc, 'ren/rs_fissure', { x: h.x, y: h.y + 6 }, 80, 380, 600, { depth: 5 }); sc.motes(h.chest, 0xff6040, 40, 'in', 700); sc.shake(700, 0.005); await sc.wait(740);
+  sc.say(c.snd.release); void h.play('Dash', { fps: 34, stopAt: 6 }); await Promise.all([sc.tw(h.spr, { x, y: f.y + 8 }, 170, 'Cubic.easeIn'), sc.tw(tails, { x: x - (f2 ? 160 : 70), y: f.y - (f2 ? 200 : 150) }, 170, 'Cubic.easeIn')]);
   const clips = ['BasicPunch', 'Hook', 'Uppercut', 'Kick'];
   for (let i = 0; i < bs.length - 1; i++) { const clip = clips[i % clips.length]; void h.play(clip, { fps: 52, stopAt: h.contact(clip) }); await sc.wait(62); void sc.pulse(i % 2 ? 'b33/af_claws' : 'ren/rs_impact', p.x + ((i * 37) % 80) - 40, p.y + ((i * 53) % 70) - 35, { w0: 90, w1: 240, ms: 190, rot: (i - 4) * 0.4 }); impact(sc, 'tf/hit_ren', p, 150); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.006, 80); await sc.wait(58); }
   await coil(h, 40); const fist = grow(sc, 'fox/fist_r', { x: p.x - 280, y: p.y - 260 }, 90, 360, 260, { depth: 37 }); await sc.wait(320); void h.play('Pound', { fps: 28 }); await sc.tw(fist, { x: p.x, y: p.y }, 130, 'Cubic.easeIn');
@@ -135,7 +138,7 @@ const ult_sora: Move = async (sc, c, h, _sp, foes) => {
 /** Last Oath: Null Horizon */
 const ult_vex: Move = async (sc, c, h, _sp, foes) => {
   const bs = beats(c.ab, c.maxIdx), id = foes[0], f = sc.foe(id), p = sc.viewPos(id);
-  sc.say(c.snd.charge); await coil(h, 10); const dark = sc.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, 0x030108, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.68 }, 520); for (const x of foes) sc.spot.add(x);
+  sc.say(c.snd.charge); await coil(h, 10); const dark = sc.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x030108, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.68 }, 520); for (const x of foes) sc.spot.add(x);
   const sigil = grow(sc, 'tf/fx_ult_sigil', { x: h.x, y: h.y - 90 }, 420, 200, 620, { tint: 0xa060ff, depth: 23 }); sc.motes(h.chest, 0xb080ff, 36, 'in', 700); await sc.wait(760);
   const line = sc.beam({ x: -60, y: p.y }, { x: SW + 60, y: p.y }, { h: 6, tint: 0xe0c8ff, depth: 36 }); sc.say(c.snd.release); await sc.wait(260);
   void h.play('Dash', { fps: 40, stopAt: 6 }); sc.ghost(h, 360, 0xa070ff); await sc.tw(h.spr, { x: Math.min(SW - 80, f.x + 170), y: f.y + 8 }, 110, 'Cubic.easeIn'); void h.play('Lunge', { fps: 36, stopAt: 6 }); await sc.wait(120);

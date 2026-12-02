@@ -10,7 +10,7 @@ interface Piece { im: Phaser.GameObjects.Sprite; dx: number; dy: number; s: numb
 export class Mantle {
   private readonly pieces: Piece[] = []; private t = 0; private presence = 0; private leaving = false;
   constructor(private readonly sc: BattleScene, private readonly owner: HeroView, readonly form: number) {
-    for (const [i, [key, dx, dy, w]] of (MANTLE[owner.hero]?.[form] ?? []).entries()) { const im = sc.img(key, owner.x + dx, owner.y + dy, { w, a: 0, keep: true, depth: 8 + i * 0.01 }); this.pieces.push({ im, dx, dy, s: im.scaleX, i }); }
+    for (const [i, [key, dx, dy, w, mirror]] of (MANTLE[owner.hero]?.[form] ?? []).entries()) { const im = sc.img(key, owner.x + dx, owner.y + dy, { w, a: 0, keep: true, depth: 8 + i * 0.01 }); if (mirror) im.setFlipX(true); this.pieces.push({ im, dx, dy, s: im.scaleX, i }); }
   }
   /** instant: the battle was restored mid-Overdrive */
   settle() { this.presence = 1; }

@@ -36,3 +36,20 @@
 .ms-confirm { flex: none; display: flex; justify-content: flex-end; }
 @media (max-height: 420px) { .ms-list { width: calc(226 * var(--u)); } .ms-poster { grid-template-columns: calc(120 * var(--u)) 1fr; padding: calc(8 * var(--u)) calc(12 * var(--u)); } .ms-emblem img { width: calc(112 * var(--u)); height: calc(112 * var(--u)); } .ms-segb small, .ms-facts div:nth-child(3) { display: none; } .ms-party .b29-ph { display: none; } .ms-note { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ms-poster, .ms-emblem img, .ms-halo { animation: none; } }
+
+/* ---------- B52: Living Fractures as a real switch with a fixed-size explanation (never reflows the poster) */
+.ms-living { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(12 * var(--u)); padding: calc(7 * var(--u)) calc(10 * var(--u)); background: linear-gradient(90deg, rgba(10, 22, 32, .88), rgba(10, 22, 32, .4)); border: 1px solid rgba(95, 200, 205, .22); border-radius: calc(6 * var(--u)); transition: border-color .2s, background .2s; }
+.ms-living.on { border-color: rgba(255, 207, 134, .55); background: linear-gradient(90deg, rgba(48, 32, 12, .88), rgba(10, 22, 32, .45)); }
+.ms-switch { display: flex; align-items: center; gap: calc(9 * var(--u)); padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.ms-sw-track { position: relative; flex: none; width: calc(40 * var(--u)); height: calc(20 * var(--u)); border-radius: 99px; background: #0c1820; border: 1px solid #3a5866; transition: background .2s, border-color .2s, box-shadow .2s; }
+.ms-sw-track i { position: absolute; top: 50%; left: calc(3 * var(--u)); width: calc(13 * var(--u)); height: calc(13 * var(--u)); margin-top: calc(-6.5 * var(--u)); border-radius: 50%; background: #8aa9b3; transition: left .22s cubic-bezier(.2, .8, .2, 1), background .2s, box-shadow .2s; }
+.ms-living.on .ms-sw-track { background: rgba(255, 190, 90, .25); border-color: #ffcf86; box-shadow: 0 0 calc(10 * var(--u)) rgba(255, 190, 90, .35); }
+.ms-living.on .ms-sw-track i { left: calc(23 * var(--u)); background: #ffe6b8; box-shadow: 0 0 calc(8 * var(--u)) #ffcf86; }
+.ms-sw-copy { display: grid; } .ms-sw-copy b { font-size: max(10px, calc(12 * var(--u))); letter-spacing: .06em; white-space: nowrap; } .ms-sw-copy small { font-size: max(8px, calc(9 * var(--u))); color: #8fb4bf; letter-spacing: .08em; white-space: nowrap; }
+.ms-living.on .ms-sw-copy small { color: #ffcf86; }
+.ms-switch:focus-visible .ms-sw-track, .using-pad .ms-switch:focus .ms-sw-track { outline: calc(2 * var(--u)) solid #bff9f4; outline-offset: 2px; }
+.ms-switch:focus { outline: none; }
+.ms-living-copy { margin: 0; min-height: 2.8em; display: flex; align-items: center; font-size: max(9px, calc(10 * var(--u))); line-height: 1.4; color: #c9dde2; animation: ms-copy-in .25s ease both; }
+.ms-living-copy b { color: #f4e2be; font-weight: 700; margin-right: .3em; }
+@keyframes ms-copy-in { from { opacity: 0; transform: translateY(2px); } }
+@media (prefers-reduced-motion: reduce) { .ms-living-copy { animation: none; } .ms-sw-track i { transition: none; } }

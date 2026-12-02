@@ -7,6 +7,12 @@ import { CLIPS_USED, HERO_ART } from './heroArt';
 
 export { CLIPS_USED, HERO_ART };
 export const SW = 1280, SH = 720;
+/** Internal render scale: the battle draws at SW*RES x SH*RES so a large window shows it 1:1 instead of upscaled and blurred. Logic and layout stay in SW x SH units; the camera carries the scale. */
+export let RES = 1;
+export const setRes = (r: number) => { RES = r; };
+/** Objects with a scroll factor other than 1 sit this far off under the base zoom (the camera pivots on its own centre). */
+export const PX = (x: number, sf = 0) => x + (1 - sf) * SW * (RES - 1) / 2;
+export const PY = (y: number, sf = 0) => y + (1 - sf) * SH * (RES - 1) / 2;
 export interface ClipInfo { frames: number; fps: number; loop: boolean; fw: number; fh: number; ox: number; oy: number; events: Record<string, number> }
 export type ClipSet = Record<string, ClipInfo>;
 export const heroSheetKey = (hero: string, form: number, clip: string) => `tx-h-${hero}${form}-${clip}`;

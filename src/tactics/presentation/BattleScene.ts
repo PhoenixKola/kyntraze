@@ -5,7 +5,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { ITEM_ABILITIES, ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
 import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
-import type { BattleController } from './BattleController';
+import { PACE_SCALE, paceOf, type BattleController } from './BattleController';
 import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
 import { CHOREO, EXTRA_FX, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
@@ -17,7 +17,7 @@ import { retreat, type Ctx, type DodgeEv, type HitEv } from './moves';
 import { FOE_SOUND, MOMENT, OD_SOUND, REVEAL_SOUND, voiceFor } from './sound';
 import { heroMove } from './stage';
 import { ARENA_LOOK, foeLayout } from './layout';
-import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, foeSheet, heroSheetKey, heroUrl, parseClips, type ClipSet } from './views';
+import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, foeSheet, heroSheetKey, heroUrl, parseClips, PX, PY, RES, type ClipSet } from './views';
 
 const ENEMY_FX = ['aimline', 'bolt-hit', 'bolt', 'chevron', 'circle-slam', 'circle-warn', 'death-burst', 'hit-spark'];
 /** Heroes front to back. A lone hero stands centre stage; a party stays above the HUD cards. */
@@ -84,17 +84,17 @@ export class BattleScene extends Phaser.Scene {
   }
   private build() {
     if (this.dead) return;
-    this.cam = this.cameras.main; this.cam.setBackgroundColor('#070d12'); registerContourFilter(this.game);
+    this.cam = this.cameras.main; this.cam.setBackgroundColor('#070d12'); this.cam.setZoom(RES); this.cam.centerOn(SW / 2, SH / 2); registerContourFilter(this.game);
     for (const k of this.fxKeys()) if (isSequence(k) && !this.anims.exists(`${k}-seq`)) this.anims.create({ key: `${k}-seq`, frames: fxFiles(k).filter(([key]) => this.textures.exists(key)).map(([key]) => ({ key })), frameRate: 12, repeat: -1 });
     const arena = ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena];
-    this.add.image(SW / 2, SH / 2 + 4, 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
+    this.add.image(PX(SW / 2, 0.9), PY(SH / 2 + 4, 0.9), 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
     const heroes = this.party(), foes = this.foeActors();
     const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3, fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
     heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = FAMILIARS[a.defId].art; this.familiars.set(a.id, new FamiliarView(this, h, art, fam[art])); });
     // a foe that has yet to arrive (its spawn is still to be shown) is created when it does
     const coming = new Set(this.ctl.unseen().flatMap(e => (e.t === 'spawn' ? [e.actor] : [])));
     for (const a of foes) if (!coming.has(a.id)) this.addFoe(a.id);
-    this.light = this.add.image(0, 0, 'tx-light').setOrigin(0, 0).setDisplaySize(SW * 0.64 * 1.04, SH * 0.74 * 1.04).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5).setDepth(30).setScrollFactor(1.08).setTint(arena.light);
+    this.light = this.add.image(PX(0, 1.08), PY(0, 1.08), 'tx-light').setOrigin(0, 0).setDisplaySize(SW * 0.64 * 1.04, SH * 0.74 * 1.04).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5).setDepth(30).setScrollFactor(1.08).setTint(arena.light);
     this.uiG = this.add.graphics().setDepth(40); this.fb = new Feedback(this, this.ctl);
     this.marker = this.img('tf/fx_cue_target', 0, 0, { w: 160, depth: 3, keep: true }).setVisible(false);
     this.ambientMotes(); this.ready = true; for (const a of heroes) if (a.odLeft > 0) this.raiseMantle(this.hero(a.id), true); this.syncAll(); txMusic(ENCOUNTERS[this.ctl.encounter].boss ? 'warden' : 'gloam'); this.ctl.ready();
@@ -156,7 +156,7 @@ export class BattleScene extends Phaser.Scene {
   duck(level: number): () => void { this.ducks.push(level); txDuck(Math.min(...this.ducks)); return () => { const i = this.ducks.indexOf(level); if (i >= 0) this.ducks.splice(i, 1); txDuck(this.ducks.length ? Math.min(...this.ducks) : 1); }; }
   /** a few frames of near-stillness on a decisive contact */
   hitstop(ms: number) { this.stop = Math.max(this.stop, this.ctl.settings.reduced ? ms * 0.3 : ms); }
-  hurtVignette() { if (this.ctl.settings.reduced) return; const r = this.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, 0xa01818, 0.2).setDepth(58).setScrollFactor(0); this.tweens.add({ targets: r, fillAlpha: 0, duration: this.T(300), onComplete: () => r.destroy() }); }
+  hurtVignette() { if (this.ctl.settings.reduced) return; const r = this.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0xa01818, 0.2).setDepth(58).setScrollFactor(0); this.tweens.add({ targets: r, fillAlpha: 0, duration: this.T(300), onComplete: () => r.destroy() }); }
   seenBefore(key: string): boolean { const had = this.seen.has(key); this.seen.add(key); return had; }
   cutin(hero: string, form: number, title: string, tint: number, ms: number, sub?: string) { if (this.ctl.skipping) return; const n = this.ctl.announce({ kind: 'cutin', hero, form, title, sub: sub ?? HEROES[hero].forms[form].name, tint: `#${tint.toString(16).padStart(6, '0')}`, ms: this.T(ms) }); this.time.delayedCall(this.T(ms), () => this.ctl.clearAnnounce(n)); }
   stamp(title: string, sub: string, grade: 'perfect' | 'good' | 'miss') { const n = this.ctl.announce({ kind: 'stamp', title, sub, grade, ms: 1000 }); this.time.delayedCall(1000, () => this.ctl.clearAnnounce(n)); }
@@ -168,33 +168,33 @@ export class BattleScene extends Phaser.Scene {
   flash(spr: Phaser.GameObjects.Sprite, color: number, ms = 60) { spr.setTint(color); spr.tintMode = Phaser.TintModes.FILL; window.setTimeout(() => { if (spr.active) { spr.clearTint(); spr.tintMode = Phaser.TintModes.MULTIPLY; } }, ms); }
   /** a tinted wash that peaks well short of white, so the blow it marks stays visible */
   camFlash(ms: number, r: number, g: number, b: number) {
-    if (this.ctl.settings.reduced || ms <= 0) return; const v = this.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, (r << 16) | (g << 8) | b, 0.42).setDepth(57).setScrollFactor(0).setBlendMode(Phaser.BlendModes.ADD);
+    if (this.ctl.settings.reduced || ms <= 0) return; const v = this.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, (r << 16) | (g << 8) | b, 0.42).setDepth(57).setScrollFactor(0).setBlendMode(Phaser.BlendModes.ADD);
     this.tweens.add({ targets: v, fillAlpha: 0, duration: this.T(ms), ease: 'Quad.easeOut', onComplete: () => v.destroy() });
   }
   shake(ms: number, k: number) { if (!this.ctl.settings.reduced) this.cam.shake(this.T(ms), k); }
   /** the stage falls into shadow behind a spotlit hero; returns the release */
   dim(alpha: number, ms: number): () => void {
-    const r = this.add.rectangle(SW / 2, SH / 2, SW * 1.4, SH * 1.4, 0x03060c, 0).setDepth(20).setScrollFactor(0); this.tweens.add({ targets: r, fillAlpha: alpha, duration: this.T(ms) });
+    const r = this.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x03060c, 0).setDepth(20).setScrollFactor(0); this.tweens.add({ targets: r, fillAlpha: alpha, duration: this.T(ms) });
     return () => { this.tweens.add({ targets: r, fillAlpha: 0, duration: this.T(420), onComplete: () => r.destroy() }); };
   }
   edgePreview(h: HeroView, form: number | null) { h.igniting = form; }
   get reducedEffects() { return this.ctl.settings.reduced; }
   /** Zoom toward a point, but never past the edge of the backdrop: the centre is clamped so no black ever shows. */
-  focus(x: number, y: number, z: number, ms: number) { const cx = Phaser.Math.Clamp(x, SW / 2 / z, SW - SW / 2 / z), cy = Phaser.Math.Clamp(y, SH / 2 / z, SH - SH / 2 / z); return new Promise<void>(res => { if (this.dead) { res(); return; } this.tweens.add({ targets: this.focusP, z, x: cx, y: cy, duration: this.T(ms), ease: 'Sine.easeInOut', onUpdate: () => { this.cam.setZoom(this.focusP.z); this.cam.centerOn(this.focusP.x, this.focusP.y); }, onComplete: () => res() }); }); }
+  focus(x: number, y: number, z: number, ms: number) { const cx = Phaser.Math.Clamp(x, SW / 2 / z, SW - SW / 2 / z), cy = Phaser.Math.Clamp(y, SH / 2 / z, SH - SH / 2 / z); return new Promise<void>(res => { if (this.dead) { res(); return; } this.tweens.add({ targets: this.focusP, z, x: cx, y: cy, duration: this.T(ms), ease: 'Sine.easeInOut', onUpdate: () => { this.cam.setZoom(this.focusP.z * RES); this.cam.centerOn(this.focusP.x, this.focusP.y); }, onComplete: () => res() }); }); }
   private unfocus() { return this.focus(SW / 2, SH / 2, 1, 260); }
   float(x: number, y: number, text: string, o: { color?: string; size?: number; stroke?: string; ms?: number } = {}) {
-    const t = this.add.text(x, y, text, { fontFamily: FONT, fontStyle: '700', fontSize: `${o.size ?? 26}px`, color: o.color ?? '#ffffff', stroke: o.stroke ?? '#10151c', strokeThickness: 5 }).setOrigin(0.5).setDepth(60);
+    const t = this.add.text(x, y, text, { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: `${o.size ?? 26}px`, color: o.color ?? '#ffffff', stroke: o.stroke ?? '#10151c', strokeThickness: 5 }).setOrigin(0.5).setDepth(60);
     this.tweens.add({ targets: t, y: y - 52, alpha: { from: 1, to: 0 }, duration: this.T(o.ms ?? 900), ease: 'Cubic.easeOut', onComplete: () => t.destroy() }); return t;
   }
   banner(text: string, color = '#ffd98a', sub = '', size = 46) {
-    const t = this.add.text(SW / 2, 196, text, { fontFamily: FONT, fontStyle: '700', fontSize: `${size}px`, color, stroke: '#0a0f14', strokeThickness: 8 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0).setScale(1.25);
-    const u = sub ? this.add.text(SW / 2, 238, sub, { fontFamily: FONT, fontSize: '20px', color: '#cfe7ee', stroke: '#0a0f14', strokeThickness: 5 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0) : null;
+    const t = this.add.text(PX(SW / 2), PY(196), text, { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: `${size}px`, color, stroke: '#0a0f14', strokeThickness: 8 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0).setScale(1.25);
+    const u = sub ? this.add.text(PX(SW / 2), PY(238), sub, { fontFamily: FONT, resolution: RES, fontSize: '20px', color: '#cfe7ee', stroke: '#0a0f14', strokeThickness: 5 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0) : null;
     this.tweens.add({ targets: [t, ...(u ? [u] : [])], alpha: 1, scale: 1, duration: this.T(260), ease: 'Back.easeOut' }); this.time.delayedCall(this.T(1300), () => this.tweens.add({ targets: [t, ...(u ? [u] : [])], alpha: 0, duration: 380, onComplete: () => { t.destroy(); u?.destroy(); } }));
   }
 
   /* ------------------------------------------------------------------ overhead UI for foes */
   private makeOverhead(id: string, name: string) {
-    const f = { fontFamily: FONT, fontStyle: '700' };
+    const f = { fontFamily: FONT, resolution: RES, fontStyle: '700' };
     this.overhead.set(id, { name: this.add.text(0, 0, name.toUpperCase(), { ...f, fontSize: '15px', color: '#e8f1f4', stroke: '#0a0f14', strokeThickness: 4 }).setOrigin(0.5).setDepth(41), plate: this.add.text(0, 0, '', { ...f, fontSize: '15px', color: '#ffe9b0', stroke: '#0a0f14', strokeThickness: 4 }).setOrigin(0, 0.5).setDepth(43), icon: this.add.image(0, 0, 'ic-tx_claw').setDisplaySize(30, 30).setDepth(43).setVisible(false), stat: this.add.text(0, 0, '', { ...f, fontSize: '12px', color: '#9fe8ff', stroke: '#0a0f14', strokeThickness: 3, align: 'center', wordWrap: { width: 150 } }).setOrigin(0.5, 0).setDepth(41) });
   }
   private drawOverhead(dt: number) {
@@ -265,8 +265,8 @@ export class BattleScene extends Phaser.Scene {
   /* ------------------------------------------------------------------ frame loop */
   update(_t: number, dt: number) {
     if (!this.ready || this.dead) return;
-    this.sp = this.ctl.settings.quick ? 0.62 : 1; this.ctl.tick(dt); this.pace(dt); const still = this.rate < 0.5; if (!still) this.clock += dt;
-    this.light.setAlpha(0.42 + 0.1 * Math.sin(this.clock / 1400)); this.light.x = Math.sin(this.clock / 5200) * 10;
+    this.sp = PACE_SCALE[paceOf(this.ctl.settings)]; this.ctl.tick(dt); this.pace(dt); const still = this.rate < 0.5; if (!still) this.clock += dt;
+    this.light.setAlpha(0.42 + 0.1 * Math.sin(this.clock / 1400)); this.light.x = PX(0, 1.08) + Math.sin(this.clock / 5200) * 10;
     for (const h of this.heroes.values()) { h.shadow.setPosition(h.spr.x, (h.airY ?? h.spr.y) + 4); h.spr.setDepth(h.spotlight ? 26 : 10 + (h.airY ?? h.spr.y) / 1000); h.surging = !!this.ctl.display.actors[h.id]?.statuses.some(x => x.id === 'surge'); h.updateEdge(still ? 0 : dt, this.ctl.settings.reduced); h.shield?.setPosition(h.spr.x + 46, h.spr.y - 80); }
     for (const f of this.foes.values()) { f.update(dt, still || this.ctl.settings.reduced); f.spr.setDepth((this.spot.has(f.id) ? 25 : 10) + f.spr.y / 1000); }
     for (const f of this.familiars.values()) f.update(dt, still);
@@ -304,12 +304,12 @@ export class BattleScene extends Phaser.Scene {
     let i = 0;
     while (i < evs.length && !this.dead) {
       const e = evs[i];
-      if (e.t === 'turn_start') { this.actingId = this.foes.has(e.actor) ? e.actor : null; if (this.foes.has(e.actor)) this.ctl.display.activeId = e.actor; i++; continue; }
+      if (e.t === 'turn_start') { this.actingId = this.foes.has(e.actor) ? e.actor : null; if (this.foes.has(e.actor)) { this.ctl.display.activeId = e.actor; this.ctl.touch(); await this.wait(200); } i++; continue; }
       if (e.t === 'intent') { const d = this.ctl.display.actors[e.actor]; if (d) d.intent = { ability: e.ability, targets: e.targets }; this.ctl.touch(); i++; continue; }
       if (e.t === 'reaction_prompt') { await this.cue(e); this.ctl.cueStarted(); i++; continue; }
       if (e.t === 'action' || e.t === 'reaction') {
         const j = this.groupEnd(evs, i + 1), group = evs.slice(i + 1, j);
-        if (e.t === 'action') await this.doAction(e, group, evs[j]?.t === 'reaction_prompt'); else await this.doStrike(e, group);
+        if (e.t === 'action') { await this.doAction(e, group, evs[j]?.t === 'reaction_prompt'); if (evs[j]?.t !== 'reaction_prompt') await this.wait(230); } else await this.doStrike(e, group);
         i = j; continue;
       }
       await this.applyAux(e); i++;

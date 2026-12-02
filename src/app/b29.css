@@ -4,7 +4,7 @@
 .b29-bg { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: brightness(.38) saturate(1.05) blur(1px); animation: b29-breathe 10s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes b29-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
 .b29-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgba(2, 5, 12, .75) 100%), linear-gradient(180deg, rgba(2, 6, 14, .6), transparent 18%, transparent 78%, rgba(2, 6, 14, .85)); }
-.b29 > * { position: relative; z-index: 1; } .b29 > .b29-bg, .b29 > .b29-veil { position: absolute; z-index: 0; }
+.b29 > * { position: relative; z-index: 1; } .b29 > .b29-bg, .b29 > .b29-veil { position: absolute; z-index: 0; } .b29 > .b29-clip { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .b29-head { display: flex; align-items: flex-start; gap: calc(16 * var(--u)); flex: none; margin-bottom: calc(10 * var(--u)); }
 .b29-back { align-self: flex-start; white-space: nowrap; padding-top: calc(4 * var(--u)); font-size: max(9px, calc(12 * var(--u))); letter-spacing: .12em; }
 .b29-titles { flex: 1 1 auto; min-width: 0; } .b29-titles .eyebrow { margin: 0; } .b29-titles h2 { margin: calc(2 * var(--u)) 0 0; font-size: max(16px, calc(30 * var(--u))); letter-spacing: .16em; line-height: 1.05; background: linear-gradient(180deg, #fff 10%, #8ff0ea 60%, #ffcf86 110%); -webkit-background-clip: text; background-clip: text; color: transparent; }

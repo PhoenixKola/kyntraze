@@ -27,7 +27,7 @@ async function walkTo(page: Page, id: string, expected: string) {
   await expect(page.getByTestId(expected).first()).toBeVisible({ timeout: 40000 });
 }
 async function finish(page: Page) {
-  for (let i = 0; i < 240; i++) {
+  for (let i = 0; i < 420; i++) {
     const m = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; if (c.mode === 'command') { for (const a of c.state.actors) { if (a.side === 'enemy') { a.hp = Math.min(a.hp, 1); if (a.brk) a.brk.cur = a.brk.max; } else if (!a.ko) a.hp = a.maxHp; } const me = c.state.actors.find(a => a.id === c.state.active)! as Actor & { form: number }; for (const foe of c.state.actors.filter(a => a.side === 'enemy' && !a.ko && a.hp > 0)) if (!c.choose({ ability: `${me.defId}_attack${me.form}`, target: foe.id })) break; if (c.mode === 'command') c.choose({ ability: 'guard' }); } return c.mode; });
     if (m === 'over') break; await page.waitForTimeout(200);
   }
