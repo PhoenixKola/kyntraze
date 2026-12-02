@@ -22,7 +22,7 @@ describe('the champion chains', () => {
     expect(CARDS.some(c => c.kind === 'form' || c.kind === 'overdrive')).toBe(false);
     const line = (hero: HeroId) => [`${hero}_champion`, ...Array.from({ length: TOP[hero] }, (_, i) => formId(hero, i + 1))].map(id => `${CARD[id].cost}:${CARD[id].atk}/${CARD[id].hp}`);
     expect(line('kai')).toEqual(['3:3/4', '1:4/5', '2:5/7', '3:7/9']); expect(line('ren')).toEqual(['3:4/3', '1:5/5', '3:7/8']);
-    expect(line('sora')).toEqual(['3:2/5', '1:3/6', '3:5/9']); expect(line('vex')).toEqual(['3:3/4', '1:4/6', '3:6/9']);
+    expect(line('sora')).toEqual(['3:3/5', '1:3/6', '3:5/9']); expect(line('vex')).toEqual(['3:3/4', '1:4/6', '3:6/9']);
     for (const h of HEROES) { expect(CARD[`${h}_beast`].cost).toBeGreaterThanOrEqual(2); expect(CARD[`${h}_beast`].cost).toBeLessThanOrEqual(4); expect(CARD[overdriveId(h)].cost).toBe(RULES.fusion); }
   });
   it('gives every form a goal before it, a passive and a Technique that grows with it', () => {

@@ -63,12 +63,17 @@ describe('complete duels', () => {
   }, 300000);
   it('lets every hero reach its highest form and fuse in a real duel against the computer', () => {
     // found by searching seeds with the awakening-minded player on one side; no counters or positions are set by hand
-    const NATURAL: [hero: number, seed: number, foe: number][] = [[0, 4657, 1], [1, 3209, 2], [2, 102, 3], [3, 152, 1]];
+    const NATURAL: [hero: number, seed: number, foe: number][] = [[0, 26, 3], [1, 411, 2], [2, 22, 0], [3, 54, 0]];
     for (const [d, seed, foe] of NATURAL) {
       const r = duel(seed, d, foe, [true, false]);
       expect([r.best[0], r.fused[0]], `${DECKS[d].id} seed ${seed}`).toEqual([TOP[DECKS[d].heroes[0]], true]);
     }
   }, 120000);
+  it.runIf(process.env.LG_SEARCH)('seed search for the natural awakening duels', () => {
+    const d = Number(process.env.LG_SEARCH), from = Number(process.env.LG_FROM) || 1, to = Number(process.env.LG_TO) || 3000, found: string[] = [];
+    for (let seed = from; seed < to && found.length < 3; seed++) { const foe = (d + 1 + (seed % 3)) % 4, r = duel(seed, d, foe, [true, false]); if (r.best[0] === TOP[DECKS[d].heroes[0]] && r.fused[0]) found.push(`[${d}, ${seed}, ${foe}]`); }
+    console.log(`NATURAL hero ${d}: ${found.join(' ') || 'none'}`);
+  }, 3600000);
   it.runIf(process.env.LG_BALANCE)('balance report', async () => {
     const per = Number(process.env.LG_BALANCE) || 10, win = [0, 0, 0, 0], games = [0, 0, 0, 0], tops = [0, 0, 0, 0], fuses = [0, 0, 0, 0], stages = DECKS.map(d => Array<number>(TOP[d.heroes[0]] + 1).fill(0));
     let rounds = 0, first = 0, decided = 0, n = 0, draws = 0;

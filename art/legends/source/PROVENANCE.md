@@ -2128,3 +2128,171 @@ Prompt:
 A violet abyssal guardian shield split by a thin rift. A single ornate circular emblem for a fantasy card game, perfectly centred and filling the square, polished metal relief with an inner glow, on a plain very dark navy background. No text, no letters, no numbers, no watermark, no characters, no people.
 ```
 
+## 2026-12-02T12:20:14.438Z - academy_bg.png
+
+- File: academy_bg.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-3972-78b3-a72b-11a40e4ef7ee
+- Reference images: none
+- Seconds: 35.9
+
+Prompt:
+
+```text
+A grand celestial training hall for a card-battle academy, landscape 16:9: a wide dark stone amphitheatre with floating holographic practice cards, gentle gold and teal light shafts, a starry dome. Calm, dim and low-contrast in the middle so a user interface reads clearly on top. No people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:20:23.537Z - tutor.png
+
+- File: tutor.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-3972-7621-a4e6-38112f73a539
+- Reference images: none
+- Seconds: 45
+
+Prompt:
+
+```text
+An original serene holographic instructor for a card-battle academy, portrait bust: a tall luminous figure made of translucent teal and gold light, a smooth faceless head crowned by a thin floating halo ring, a high collar and flowing coat of layered glowing light panels, one open hand presenting a single floating blank glowing card. Dark celestial background, centred in a SQUARE frame with safe margins, premium anime game character art. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:20:24.168Z - lab_bg.png
+
+- File: lab_bg.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-3972-7a53-8f69-6c1e9cbbf466
+- Reference images: none
+- Seconds: 45.6
+
+Prompt:
+
+```text
+A hushed holographic practice laboratory, landscape 16:9: a dark circular chamber with a glowing empty dueling table at the centre, floating scenario panels as pure light shapes, violet and teal glow, a few brass instruments. Calm, dim and low-contrast in the middle so a user interface reads clearly on top. No people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:20:33.200Z - lesson_1.png
+
+- File: lesson_1.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-3972-7600-9c22-d0a92dbaab67
+- Reference images: none
+- Seconds: 54.6
+
+Prompt:
+
+```text
+Five holographic cards fanned in mid-air above a dark celestial table, one of them being swapped out through a ring of light for a fresh card, a single glowing blue energy crystal floating below. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:21:04.800Z - lesson_2.png
+
+- File: lesson_2.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-c879-7f32-b546-5c2d6aa4bfad
+- Reference images: none
+- Seconds: 49
+
+Prompt:
+
+```text
+Two streams of light, one gold and one violet, passing back and forth over a dark dueling table like a rally, while leftover glowing crystals drift into a small luminous reserve vault at the table edge. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:21:15.251Z - lesson_3.png
+
+- File: lesson_3.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-e7aa-77e1-b405-9b7100f5d381
+- Reference images: none
+- Seconds: 51.4
+
+Prompt:
+
+```text
+A glowing golden sword-shaped token hovering over the near side of a dark dueling table, a crystal creature hologram charging along an open lane toward a bright enemy core crystal. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:21:17.446Z - lesson_4.png
+
+- File: lesson_4.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b2-ea3e-7722-9a82-808aaf45eb04
+- Reference images: none
+- Seconds: 53
+
+Prompt:
+
+```text
+An armoured crystal guardian hologram stepping into a lane in front of a lunging raider hologram, a burst of blue and gold impact sparks between them, a core crystal safe behind the guardian. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:21:24.642Z - lesson_5.png
+
+- File: lesson_5.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b3-0d3f-7d93-8551-bcf0c1b07108
+- Reference images: none
+- Seconds: 51.2
+
+Prompt:
+
+```text
+A tall stack of glowing spell cards floating one above another resolving from the top down, a golden seal disc cutting through the middle one, a faded bolt dissolving into nothing on one side. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:22:06.495Z - graduation.png
+
+- File: graduation.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b3-d5ff-7a72-a4cc-116ac0aebb57
+- Reference images: none
+- Seconds: 41.7
+
+Prompt:
+
+```text
+An ornate radiant laurel ring held open in the centre of a dark celestial hall, four glowing hero crests (a gold dragon, a crimson fox, a blue phoenix and a violet guardian shield) orbiting inside it, rising sparks, a grand commencement atmosphere, landscape 16:9. No people. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:22:11.071Z - lesson_8.png
+
+- File: lesson_8.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b3-b9f1-7491-a153-63f54463810d
+- Reference images: none
+- Seconds: 53.4
+
+Prompt:
+
+```text
+A huge luminous dragon spirit spiralling into a glowing fighter silhouette in a burst of overdrive light, a small hourglass of light dissolving above them as the fusion ticks away. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:22:16.037Z - lesson_6.png
+
+- File: lesson_6.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b3-894e-7b43-a29b-965232d31c4a
+- Reference images: none
+- Seconds: 70.9
+
+Prompt:
+
+```text
+A relic gauntlet of brass and steel clasping onto a crystal creature hologram, a large glowing field emblem spread across the table, and three floating light emblems: a barrier shield, a ward ring and a breaching spear. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T12:27:15.721Z - lesson_7.png
+
+- File: lesson_7.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a236b3-b1d2-70d1-8dbf-3abad4afc55c
+- Reference images: none
+- Seconds: 360.2
+
+Prompt:
+
+```text
+A heroic armoured silhouette made of golden light rising on a column of rings, cracks of radiance splitting its surface to reveal a larger brighter form, progress rings filling around it. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+

@@ -1,25 +1,31 @@
-/** Fracture Legends profile: its own versioned key (never the Rush or Tactics saves), validated on load and import, with a verified write, a backup generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the reward ledger; version 1 profiles are carried over. */
+/** Fracture Legends profile: its own versioned key (never the Rush or Tactics saves), validated on load and import, with a verified write, a backup generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the reward ledger; version 3 (B49) adds the opponent tier, the coach, the academy's progress and the practice lab's own settings. Older profiles are carried over. */
 import { isUnlockAll } from '../../sim/SaveSystem';
+import { TIERS, type Tier } from '../ai/brain';
 import { PAY, cap, starterOwned } from '../collection/economy';
 import { CARD } from '../content/cards';
 import { ALL_DECKS } from '../content/decks';
 import type { HeroId } from '../core/types';
 
-export const SAVE_VERSION = 2, SAVE_KEY = 'kyntraze-legends-v1', QA_KEY = 'kyntraze-legends-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall', SIZE_LIMIT = 200_000;
+export const SAVE_VERSION = 3, SAVE_KEY = 'kyntraze-legends-v1', QA_KEY = 'kyntraze-legends-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall', SIZE_LIMIT = 200_000;
 export type Speed = 'normal' | 'fast' | 'instant';
 export type Volume = 'full' | 'half' | 'low';
 export const VOLUME: Record<Volume, number> = { full: 1, half: 0.55, low: 0.28 };
-export interface Settings { speed: Speed; reduced: boolean; sound: boolean; autoPass: boolean; volume: Volume }
+export interface Settings { speed: Speed; reduced: boolean; sound: boolean; autoPass: boolean; volume: Volume; /** how hard the computer thinks */ tier: Tier; /** short hints while you play */ coach: boolean }
+/** Progress through the academy lessons. Lessons never touch the duel record. */
+export interface Academy { done: string[]; mistakes: Record<string, number>; graduated: boolean }
+/** The practice lab keeps its own choices, apart from the duel menu's. */
+export interface Lab { deck: string; foe: string; tier: Tier; scenario: string; speed: Speed }
 /** a deck the player built; it may be an unfinished draft */
 export interface Preset { id: string; name: string; cards: Record<string, number> }
 export interface LegendsSave {
-  v: 2; settings: Settings; deck: string; opponent: string; record: { wins: number; losses: number; draws: number };
+  v: 3; settings: Settings; deck: string; opponent: string; record: { wins: number; losses: number; draws: number };
   owned: Record<string, number>; shards: number; wins: Record<HeroId, number>; tops: Record<HeroId, number>; beaten: Record<string, number>; claimed: string[]; ledger: string[]; decks: Preset[];
+  academy: Academy; lab: Lab;
   /** reserved for the card adventure (B50) */ adventure: null;
 }
 const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({ kai: f('kai'), ren: f('ren'), sora: f('sora'), vex: f('vex') });
-export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full' }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], adventure: null });
+export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], academy: { done: [], mistakes: {}, graduated: false }, lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' }, adventure: null });
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e7, Math.max(0, Math.floor(v))) : 0);
@@ -27,21 +33,25 @@ const strings = (v: unknown, max: number) => (Array.isArray(v) ? v.filter((x): x
 const collectible = (id: string) => Object.hasOwn(CARD, id) && CARD[id].kind !== 'form' && CARD[id].kind !== 'overdrive';
 const counts = (v: unknown): Record<string, number> => Object.fromEntries(Object.entries(obj(v)).flatMap(([id, c]) => (collectible(id) && n(c) > 0 ? [[id, Math.min(cap(id), n(c))] as [string, number]] : [])));
 export function validate(raw: unknown): LegendsSave | null {
-  const o = obj(raw); if (o.v !== 1 && o.v !== SAVE_VERSION) return null;
+  const o = obj(raw); if (o.v !== 1 && o.v !== 2 && o.v !== SAVE_VERSION) return null;
   const base = blankSave(), st = obj(o.settings), rec = obj(o.record), old = o.v === 1;
   const seen = new Set<string>();
   const decks: Preset[] = (old || !Array.isArray(o.decks) ? [] : (o.decks as unknown[])).flatMap(d => { const p = obj(d); if (typeof p.id !== 'string' || !/^p[a-z0-9]{1,20}$/.test(p.id) || seen.has(p.id)) return []; seen.add(p.id); return [{ id: p.id, name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 40) : 'Deck', cards: counts(p.cards) }]; }).slice(0, PAY.presets);
   const known = (v: unknown): v is string => ALL_DECKS.some(d => d.id === v) || decks.some(d => d.id === v);
+  const tier = (v: unknown, fallback: Tier): Tier => (TIERS.includes(v as Tier) ? (v as Tier) : fallback), speed = (v: unknown): Speed => (v === 'fast' || v === 'instant' ? v : 'normal');
+  const ac = obj(o.academy), lb = obj(o.lab), lessonId = (x: unknown): x is string => typeof x === 'string' && /^[a-z0-9_]{1,30}$/.test(x);
   const owned = old ? base.owned : counts(o.owned);
   // the starter copies can never be lost
   for (const [id, c] of Object.entries(base.owned)) owned[id] = Math.max(owned[id] ?? 0, c);
   return {
     v: SAVE_VERSION,
-    settings: { speed: st.speed === 'fast' || st.speed === 'instant' ? st.speed : 'normal', reduced: !!st.reduced, sound: st.sound !== false, autoPass: st.autoPass !== false, volume: st.volume === 'half' || st.volume === 'low' ? st.volume : 'full' },
+    settings: { speed: st.speed === 'fast' || st.speed === 'instant' ? st.speed : 'normal', reduced: !!st.reduced, sound: st.sound !== false, autoPass: st.autoPass !== false, volume: st.volume === 'half' || st.volume === 'low' ? st.volume : 'full', tier: tier(st.tier, 'adept'), coach: st.coach !== false },
     deck: known(o.deck) ? o.deck : 'kai', opponent: ALL_DECKS.some(d => d.id === o.opponent) ? (o.opponent as string) : 'random',
     record: { wins: n(rec.wins), losses: n(rec.losses), draws: n(rec.draws) }, owned, shards: old ? base.shards : n(o.shards),
     wins: heroes(h => n(obj(o.wins)[h])), tops: heroes(h => n(obj(o.tops)[h])), beaten: Object.fromEntries(Object.entries(obj(o.beaten)).filter(([k]) => k.length < 40).map(([k, v]) => [k, n(v)])),
     claimed: strings(o.claimed, 100), ledger: strings(o.ledger, PAY.ledger), decks, adventure: null,
+    academy: { done: [...new Set(Array.isArray(ac.done) ? ac.done.filter(lessonId) : [])].slice(0, 24), mistakes: Object.fromEntries(Object.entries(obj(ac.mistakes)).filter(([k]) => lessonId(k)).map(([k, m]) => [k, Math.min(999, n(m))])), graduated: ac.graduated === true },
+    lab: { deck: known(lb.deck) ? lb.deck : 'kai', foe: ALL_DECKS.some(d => d.id === lb.foe) ? (lb.foe as string) : 'ren', tier: tier(lb.tier, 'adept'), scenario: lessonId(lb.scenario) ? lb.scenario : 'duel', speed: speed(lb.speed) },
   };
 }
 /** Text from a file or an import box. Refuses oversized, unreadable and newer data. */
