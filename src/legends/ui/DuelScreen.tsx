@@ -17,13 +17,14 @@ import { CoachHint, LessonCoach } from './Coach';
 import { LessonComplete, type LessonEnd } from './Academy';
 import { LegendsOptions, Rules } from './Panels';
 import { coachHint } from '../tutorial/coach';
+import { AdventureResult, BossPanel, CueOverlay, type AdventureEnd } from './AdventureHud';
 
 type Sel = null | { kind: 'card'; iid: number; slot: number | null; targets: string[] } | { kind: 'attack'; ids: number[] } | { kind: 'block'; pairs: [number, number][]; pick: number | null } | { kind: 'grow'; action: Extract<Action, { type: 'awaken' | 'fuse' }> };
 interface Inspect { card: string; unit?: SnapUnit }
 const u = (n: number) => `calc(${Math.round(n * 10) / 10} * var(--u))`;
 const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: u(x - w / 2), top: u(y - h / 2), width: u(w), height: u(h) });
 
-export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, lesson }: { ctl: DuelController; onSettings: (s: Settings) => void; onRematch: () => void; onLeave: () => void; onChangeDeck: () => void; /** set while a lesson is being taught */ lesson?: LessonEnd }) {
+export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, lesson, adventure }: { ctl: DuelController; onSettings: (s: Settings) => void; onRematch: () => void; onLeave: () => void; onChangeDeck: () => void; /** set while a lesson is being taught */ lesson?: LessonEnd; /** set during a Fractured Paths encounter */ adventure?: AdventureEnd }) {
   useSyncExternalStore(ctl.subscribe, () => ctl.version);
   const view = ctl.view, shown = ctl.shown, act = ctl.canAct, me = view.players[YOU];
   const [dismissed, setDismissed] = useState<string[]>([]), [sel, setSel] = useState<Sel>(null), [inspect, setInspect] = useState<Inspect | null>(null), [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options'>(null), [swap, setSwap] = useState<number[]>([]), [conceding, setConceding] = useState(false), [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null);
@@ -214,6 +215,8 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
           {canPass && !sel && <button type="button" className="lg-btn" onClick={pass} data-testid="lg-pass">{view.phase === 'window' ? 'LET IT RESOLVE' : ctl.lastPass === THEM ? 'END ROUND' : 'PASS'}</button>}
           {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && <button type="button" className="lg-btn quiet" onClick={() => ctl.skip()} data-testid="lg-skip">SKIP <kbd>S</kbd></button>}
         </div>
+        {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card })}/>}
+        {adventure && <CueOverlay ctl={ctl}/>}
         <button type="button" className="lg-menu-btn" onClick={() => setMenu('pause')} data-testid="lg-menu" data-pad-start>MENU</button>
         {(prompt || ctl.notice) && <p className={`lg-prompt ${ctl.notice ? 'warn' : ''}`} role="status" data-testid="lg-prompt">{ctl.notice || prompt}</p>}
         {ctl.run && !ctl.run.finished && <LessonCoach ctl={ctl} onSkip={() => { ctl.run!.skip(); ctl.touch(); }} onExit={onLeave}/>}
@@ -231,12 +234,13 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
           <h2>{menu === 'pause' ? 'DUEL MENU' : menu.toUpperCase()}</h2>
           {menu === 'rules' ? <Rules/> : menu === 'options' ? <LegendsOptions settings={ctl.settings} onSettings={onSettings}/> : <p>The table waits for you.</p>}
           {menu === 'pause' ? <div className="lg-column"><button type="button" className="lg-btn primary" onClick={() => setMenu(null)} data-testid="lg-resume" data-pad-default data-pad-cancel>RESUME</button><button type="button" className="lg-btn" onClick={() => setMenu('rules')} data-testid="lg-pause-rules">RULES</button><button type="button" className="lg-btn" onClick={() => setMenu('options')} data-testid="lg-pause-options">OPTIONS</button>
-            {!ctl.run && <button type="button" className="lg-btn danger" onClick={() => { if (!conceding) { setConceding(true); return; } ctl.act({ type: 'concede', side: YOU }); setMenu(null); setConceding(false); }} data-testid="lg-concede">{conceding ? 'CONFIRM: GIVE UP THIS DUEL' : 'CONCEDE'}</button>}
-            <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-leave">{ctl.run ? 'LEAVE THE LESSON' : 'LEAVE (THE DUEL IS NOT SAVED)'}</button></div>
+            {!ctl.run && <button type="button" className="lg-btn danger" onClick={() => { if (!conceding) { setConceding(true); return; } ctl.act({ type: 'concede', side: YOU }); setMenu(null); setConceding(false); }} data-testid="lg-concede">{conceding ? (adventure ? 'CONFIRM: GIVE UP, THIS ENDS THE RUN' : 'CONFIRM: GIVE UP THIS DUEL') : 'CONCEDE'}</button>}
+            <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-leave">{ctl.run ? 'LEAVE THE LESSON' : adventure ? 'BACK TO THE PATHS (THIS DUEL RESTARTS WHEN YOU RETURN)' : 'LEAVE (THE DUEL IS NOT SAVED)'}</button></div>
             : <button type="button" className="lg-btn primary" onClick={() => setMenu('pause')} data-pad-default data-pad-cancel data-testid="lg-menu-back">BACK</button>}
         </section></div>}
         {ctl.run?.finished && lesson && <LessonComplete run={ctl.run} end={lesson}/>}
-        {ctl.over && !ctl.run && view.outcome && <div className="lg-overlay lg-result" data-pad-root="" data-testid="lg-result" data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}><section className="lg-modal" role="dialog" aria-label="Duel result">
+        {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure}/>}
+        {ctl.over && !ctl.run && !adventure && view.outcome && <div className="lg-overlay lg-result" data-pad-root="" data-testid="lg-result" data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}><section className="lg-modal" role="dialog" aria-label="Duel result">
           <h2>{view.outcome.winner === null ? 'DRAW' : view.outcome.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>
           <p>{{ core: view.outcome.winner === null ? 'Both Cores broke at once.' : view.outcome.winner === YOU ? 'The enemy Core is broken.' : 'Your Core is broken.', deckout: view.outcome.winner === null ? 'Both decks ran out.' : view.outcome.winner === YOU ? 'The opponent had no card left to draw.' : 'You had no card left to draw.', concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.', rounds: `Round ${RULES.rounds} ended with both Cores standing.` }[view.outcome.reason]}</p>
           <dl><div><dt>Rounds</dt><dd>{view.round}</dd></div><div><dt>Your Core</dt><dd>{Math.max(0, view.players[YOU].core)}</dd></div><div><dt>Enemy Core</dt><dd>{Math.max(0, view.players[THEM].core)}</dd></div></dl>

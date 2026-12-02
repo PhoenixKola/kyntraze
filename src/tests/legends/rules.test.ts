@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, CARDS } from '../../legends/content/cards';
+import { CARD, CARDS, isStandard } from '../../legends/content/cards';
 import { DECKS, MIXED, deckCards, deckProblem } from '../../legends/content/decks';
 import { ART } from '../../legends/content/artList';
 import { costOf, forecast, legalActions, problem, stats } from '../../legends/core/board';
@@ -16,7 +16,7 @@ describe('the live set', () => {
     expect(shape('neutral')).toEqual([24, 0, 0, 8, 8, 4, 4]);
     const works = (c: (typeof CARDS)[number]) => JSON.stringify([c.kind, c.hero, c.cost, c.atk, c.hp, c.keywords, c.timing, c.targets, c.effects, c.boost?.effects, c.triggers, c.aura, c.discount, c.grant]);
     expect(new Set(CARDS.map(works)).size).toBe(120);
-    for (const c of Object.values(CARD)) {
+    for (const c of Object.values(CARD).filter(x => isStandard(x.id))) {
       expect(ART.has(c.id), `${c.id} art`).toBe(true); expect(c.cost >= 1 && c.cost <= 10, c.id).toBe(true);
       for (const k of [...(c.keywords ?? []), ...(c.innate ?? [])]) expect(['barrier', 'ward', 'breach'], c.id).toContain(k);
       if (c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar') expect(c.actor, c.id).toBeTruthy(); if (c.kind === 'technique') expect(c.effects?.length, c.id).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('the live set', () => {
     expect(CARDS.filter(c => c.boost?.with).map(c => [c.allegiance, c.boost!.with!].sort().join('+')).sort()).toEqual(['kai+ren', 'kai+sora', 'kai+vex', 'ren+sora', 'ren+vex', 'sora+vex']);
   });
   it('states in its text only numbers that its data holds', () => {
-    for (const c of Object.values(CARD)) {
+    for (const c of Object.values(CARD).filter(x => isStandard(x.id))) {
       for (const [text, data] of [[c.text, [c.effects, c.triggers, c.aura, c.discount === undefined ? null : { discount: c.discount }, c.grant, c.targets]], [c.boost?.text ?? '', [c.boost?.effects]]] as const)
         for (const n of text.match(/\d+/g) ?? []) expect(new RegExp(`:${n}(?!\\d)`).test(JSON.stringify(data)), `${c.id} says ${n}`).toBe(true);
     }

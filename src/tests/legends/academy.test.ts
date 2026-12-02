@@ -32,7 +32,7 @@ describe('academy rewards and progress', () => {
 
 describe('save version 3', () => {
   it('carries older profiles over with academy, lab, difficulty and hints at their defaults', () => {
-    for (const v of [1, 2]) { const s = validate({ v, settings: { speed: 'fast' }, record: { wins: 2, losses: 0, draws: 0 } })!; expect(s.v).toBe(3); expect(s.academy).toEqual({ done: [], mistakes: {}, graduated: false }); expect(s.settings.tier).toBe('adept'); expect(s.settings.coach).toBe(true); expect(s.lab.scenario).toBe('duel'); expect(s.settings.speed).toBe('fast'); expect(s.record.wins).toBe(2); }
+    for (const v of [1, 2]) { const s = validate({ v, settings: { speed: 'fast' }, record: { wins: 2, losses: 0, draws: 0 } })!; expect(s.v).toBe(4); expect(s.academy).toEqual({ done: [], mistakes: {}, graduated: false }); expect(s.settings.tier).toBe('adept'); expect(s.settings.coach).toBe(true); expect(s.lab.scenario).toBe('duel'); expect(s.settings.speed).toBe('fast'); expect(s.record.wins).toBe(2); }
   });
   it('repairs hostile academy and lab values', () => {
     const s = validate({ v: 3, academy: { done: ['turns', 'turns', '../x', 7, 'a'.repeat(99)], mistakes: { turns: -5, '../y': 3, attack: 'x' }, graduated: 'yes' }, lab: { deck: 'nope', foe: 'zzz', tier: 'god', scenario: '<b>', speed: 'warp' }, settings: { tier: 'omega', coach: 'x' } })!;

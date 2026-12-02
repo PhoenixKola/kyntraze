@@ -2,11 +2,12 @@
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { TIERS, type Tier } from '../ai/brain';
 import { PAY, cap, starterOwned } from '../collection/economy';
-import { CARD } from '../content/cards';
+import { isStandard } from '../content/cards';
 import { ALL_DECKS } from '../content/decks';
 import type { HeroId } from '../core/types';
+import { blankAdventure, validateProfile, validateRun, type AdventureSave } from '../adventure/store';
 
-export const SAVE_VERSION = 3, SAVE_KEY = 'kyntraze-legends-v1', QA_KEY = 'kyntraze-legends-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall', SIZE_LIMIT = 200_000;
+export const SAVE_VERSION = 4, SAVE_KEY = 'kyntraze-legends-v1', QA_KEY = 'kyntraze-legends-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall', SIZE_LIMIT = 200_000;
 export type Speed = 'normal' | 'fast' | 'instant';
 export type Volume = 'full' | 'half' | 'low';
 export const VOLUME: Record<Volume, number> = { full: 1, half: 0.55, low: 0.28 };
@@ -18,22 +19,22 @@ export interface Lab { deck: string; foe: string; tier: Tier; scenario: string; 
 /** a deck the player built; it may be an unfinished draft */
 export interface Preset { id: string; name: string; cards: Record<string, number> }
 export interface LegendsSave {
-  v: 3; settings: Settings; deck: string; opponent: string; record: { wins: number; losses: number; draws: number };
+  v: 4; settings: Settings; deck: string; opponent: string; record: { wins: number; losses: number; draws: number };
   owned: Record<string, number>; shards: number; wins: Record<HeroId, number>; tops: Record<HeroId, number>; beaten: Record<string, number>; claimed: string[]; ledger: string[]; decks: Preset[];
   academy: Academy; lab: Lab;
-  /** reserved for the card adventure (B50) */ adventure: null;
+  /** B50: the run in progress (at most one) and what you have ever done on the paths */ adventure: AdventureSave;
 }
 const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({ kai: f('kai'), ren: f('ren'), sora: f('sora'), vex: f('vex') });
-export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], academy: { done: [], mistakes: {}, graduated: false }, lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' }, adventure: null });
+export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], academy: { done: [], mistakes: {}, graduated: false }, lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' }, adventure: blankAdventure() });
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e7, Math.max(0, Math.floor(v))) : 0);
 const strings = (v: unknown, max: number) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length < 80).slice(-max) : []);
-const collectible = (id: string) => Object.hasOwn(CARD, id) && CARD[id].kind !== 'form' && CARD[id].kind !== 'overdrive';
+const collectible = isStandard;
 const counts = (v: unknown): Record<string, number> => Object.fromEntries(Object.entries(obj(v)).flatMap(([id, c]) => (collectible(id) && n(c) > 0 ? [[id, Math.min(cap(id), n(c))] as [string, number]] : [])));
 export function validate(raw: unknown): LegendsSave | null {
-  const o = obj(raw); if (o.v !== 1 && o.v !== 2 && o.v !== SAVE_VERSION) return null;
+  const o = obj(raw); if (o.v !== 1 && o.v !== 2 && o.v !== 3 && o.v !== SAVE_VERSION) return null;
   const base = blankSave(), st = obj(o.settings), rec = obj(o.record), old = o.v === 1;
   const seen = new Set<string>();
   const decks: Preset[] = (old || !Array.isArray(o.decks) ? [] : (o.decks as unknown[])).flatMap(d => { const p = obj(d); if (typeof p.id !== 'string' || !/^p[a-z0-9]{1,20}$/.test(p.id) || seen.has(p.id)) return []; seen.add(p.id); return [{ id: p.id, name: typeof p.name === 'string' && p.name.trim() ? p.name.slice(0, 40) : 'Deck', cards: counts(p.cards) }]; }).slice(0, PAY.presets);
@@ -49,7 +50,7 @@ export function validate(raw: unknown): LegendsSave | null {
     deck: known(o.deck) ? o.deck : 'kai', opponent: ALL_DECKS.some(d => d.id === o.opponent) ? (o.opponent as string) : 'random',
     record: { wins: n(rec.wins), losses: n(rec.losses), draws: n(rec.draws) }, owned, shards: old ? base.shards : n(o.shards),
     wins: heroes(h => n(obj(o.wins)[h])), tops: heroes(h => n(obj(o.tops)[h])), beaten: Object.fromEntries(Object.entries(obj(o.beaten)).filter(([k]) => k.length < 40).map(([k, v]) => [k, n(v)])),
-    claimed: strings(o.claimed, 100), ledger: strings(o.ledger, PAY.ledger), decks, adventure: null,
+    claimed: strings(o.claimed, 100), ledger: strings(o.ledger, PAY.ledger), decks, adventure: { run: o.v === 4 ? validateRun(obj(o.adventure).run) : null, profile: o.v === 4 ? validateProfile(obj(o.adventure).profile) : validateProfile(null) },
     academy: { done: [...new Set(Array.isArray(ac.done) ? ac.done.filter(lessonId) : [])].slice(0, 24), mistakes: Object.fromEntries(Object.entries(obj(ac.mistakes)).filter(([k]) => lessonId(k)).map(([k, m]) => [k, Math.min(999, n(m))])), graduated: ac.graduated === true },
     lab: { deck: known(lb.deck) ? lb.deck : 'kai', foe: ALL_DECKS.some(d => d.id === lb.foe) ? (lb.foe as string) : 'ren', tier: tier(lb.tier, 'adept'), scenario: lessonId(lb.scenario) ? lb.scenario : 'duel', speed: speed(lb.speed) },
   };

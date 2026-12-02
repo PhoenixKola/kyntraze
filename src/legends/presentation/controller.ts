@@ -5,7 +5,7 @@ import { TOP } from '../content/champions';
 import { DECKS, deckById, deckCards, type Deck } from '../content/decks';
 import { legalActions, problem } from '../core/board';
 import { applyAction, createMatch, snap as snapshot, type Record1 } from '../core/engine';
-import { RULES, type Action, type GameEvent, type HeroId, type Side, type Snap, type State, type View } from '../core/types';
+import { RULES, type Action, type GameEvent, type HeroId, type PveSetup, type Side, type Snap, type State, type View } from '../core/types';
 import { eventsFor, viewFor } from '../core/view';
 import type { Settings } from '../save/save';
 import type { Fixture } from '../tutorial/fixtures';
@@ -14,6 +14,10 @@ import { LessonRun, type Lesson } from '../tutorial/runner';
 export const YOU: Side = 0, THEM: Side = 1;
 export interface Stage { reset(snap: Snap): void; show(e: GameEvent, before: Snap): Promise<void>; sync(snap: Snap): void; skip(): void }
 export interface Reveal { card: string; side: Side; key: number; label: string }
+/** A scripted moment of an adventure encounter: the boss arriving, a new phase, or the finisher. */
+export interface Cue { key: number; kind: 'arrive' | 'phase' | 'finish'; title: string; text: string; boss: string }
+/** An adventure encounter: its engine setup, the encounter's deck and the label for the screen. */
+export interface Adventure { pve: PveSetup; foe: string[]; id: string; name: string }
 const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark' } as const;
 
 /** One readable line for an event, from your side of the table. */
@@ -49,25 +53,27 @@ export function describe(e: GameEvent, snap: Snap): string {
     case 'consume': return `${name(e.unit)}: ${MARKS[e.mark]} consumed (${e.n})`;
     case 'prevent': return `${name(e.unit)}: Guard stops ${e.amount}`;
     case 'exhaust': return `${name(e.unit)} is locked down`;
+    case 'arrive': return `${e.name} arrives: ${CARD[e.card].name}`;
+    case 'phase': return `${e.name}: ${e.text}`;
     default: return '';
   }
 }
 
-export interface Options { /** how hard the opponent thinks */ tier?: Tier; /** an authored lesson: its position, its opponent and its steps */ lesson?: Lesson; /** a practice scenario's starting position */ setup?: () => Fixture; autoplayDelay?: number; onOver?: (state: State) => void; /** the other side's deck; chosen from the seed when left out */ opponent?: string; /** the unlock-all demonstration duel */ showcase?: boolean; /** all cards, no rewards */ practice?: boolean; /** the unassisted graduation duel: hints stay off */ graduation?: boolean; /** a practice-lab duel: it keeps its own speed */ lab?: boolean }
+export interface Options { /** how hard the opponent thinks */ tier?: Tier; /** an authored lesson: its position, its opponent and its steps */ lesson?: Lesson; /** a practice scenario's starting position */ setup?: () => Fixture; autoplayDelay?: number; onOver?: (state: State) => void; /** the other side's deck; chosen from the seed when left out */ opponent?: string; /** the unlock-all demonstration duel */ showcase?: boolean; /** all cards, no rewards */ practice?: boolean; /** the unassisted graduation duel: hints stay off */ graduation?: boolean; /** a practice-lab duel: it keeps its own speed */ lab?: boolean; /** a Fractured Paths encounter (B50) */ adventure?: Adventure }
 export class DuelController {
-  state: State; readonly record: Record1; shown: Snap; view: View; version = 0; busy = true; over = false; readonly log: string[] = []; reveal: Reveal | null = null; lastPass: Side | null = null; notice = '';
+  state: State; readonly record: Record1; shown: Snap; view: View; version = 0; busy = true; over = false; readonly log: string[] = []; reveal: Reveal | null = null; lastPass: Side | null = null; notice = ''; cue: Cue | null = null;
   private stage: Stage | null = null; private queue: GameEvent[] = []; private listeners = new Set<() => void>(); private timer = 0; private dead = false; private playing = false; private skipping = false; private keys = 0; private reported = false;
   readonly opponent: string; readonly tier: Tier; /** the lesson being taught, if any */ readonly run: LessonRun | null; /** what the opponent is doing, for the thinking status */ thought = ''; /** identifies this duel so it can only ever be rewarded once */ readonly matchId: string; /** your heroes that reached their highest form */ readonly topped = new Set<HeroId>(); /** what the finished duel paid, for the result panel */ rewards: string[] = [];
   constructor(readonly deck: Deck, readonly seed: number, public settings: Settings, readonly options: Options = {}) {
-    const rest = DECKS.filter(d => d.id !== deck.id); this.opponent = options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
+    const rest = DECKS.filter(d => d.id !== deck.id); this.opponent = options.adventure?.id ?? options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
     this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`; this.tier = options.tier ?? settings.tier ?? 'adept'; this.run = options.lesson ? new LessonRun(options.lesson) : null;
     const fixed = options.lesson?.stage() ?? options.setup?.();
     if (fixed) {
       // an authored position: shown as it stands, with no opening to play out
       this.state = fixed.state; this.record = { seed, decks: fixed.decks, rules: RULES.version, content: CONTENT_VERSION, actions: [] }; this.shown = snapshot(fixed.state); this.view = viewFor(fixed.state, YOU); this.busy = false;
     } else {
-      const decks: [string[], string[]] = [deckCards(deck), deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
-      const m = createMatch({ seed, decks, showcase }); this.state = m.state; this.record = { seed, decks, showcase, rules: RULES.version, content: CONTENT_VERSION, actions: [] };
+      const adv = options.adventure, decks: [string[], string[]] = [deckCards(deck), adv ? adv.foe : deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
+      const m = createMatch({ seed, decks, showcase, pve: adv?.pve }); this.state = m.state; this.record = { seed, decks, showcase, ...(adv ? { pve: adv.pve } : {}), rules: RULES.version, content: CONTENT_VERSION, actions: [] };
       this.shown = m.events[m.events.length - 1].snap; this.view = viewFor(m.state, YOU); this.queue.push(...m.events);
     }
     this.run?.settle(this.view);
@@ -123,6 +129,11 @@ export class DuelController {
       const live = !this.skipping && this.settings.speed !== 'instant';
       if (e.type === 'play' && live) this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
       if ((e.type === 'awaken' || e.type === 'fuse') && live) this.reveal = { card: e.card, side: e.side, key: ++this.keys, label: `${e.side === YOU ? 'YOUR' : 'ENEMY'} ${e.type === 'fuse' ? 'OVERDRIVE' : 'AWAKENING'}` };
+      if (live && this.options.adventure) {
+        if (e.type === 'arrive') this.cue = { key: ++this.keys, kind: 'arrive', title: e.name.toUpperCase(), text: `${CARD[e.card].name} enters`, boss: this.options.adventure.pve.boss };
+        else if (e.type === 'phase') this.cue = { key: ++this.keys, kind: 'phase', title: e.name, text: e.text, boss: this.options.adventure.pve.boss };
+        else if (e.type === 'outcome' && e.outcome.winner === YOU) this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name.toUpperCase(), text: '', boss: this.options.adventure.pve.boss };
+      }
       if (e.type === 'resolve' || e.type === 'summon' || e.type === 'equip' || e.type === 'field' || e.type === 'round' || e.type === 'pass') this.reveal = null;
       // the new numbers appear once the picture has landed; things that must exist first appear at once
       if (e.type === 'summon' || e.type === 'attack' || e.type === 'block' || e.type === 'cast' || e.type === 'round' || e.type === 'play') this.shown = e.snap;
@@ -142,7 +153,7 @@ export class DuelController {
       const action: Action = v.phase === 'mulligan' ? { type: 'mulligan', side: THEM, cards: [] } : v.phase === 'block' ? { type: 'block', side: THEM, blocks: [] } : { type: 'pass', side: THEM };
       return { action, note: '', nodes: 0 };
     }
-    return think(v, { tier: this.tier, seed: this.seed * 7 + 1, deck: deckCards(deckById(this.opponent)) });
+    return think(v, { tier: this.tier, seed: this.seed * 7 + 1, deck: this.options.adventure?.foe ?? deckCards(deckById(this.opponent)) });
   }
   private next() {
     const s = this.state, wait = this.settings.speed === 'instant' ? 120 : this.settings.speed === 'fast' ? 300 : this.options.autoplayDelay ?? 650;

@@ -2296,3 +2296,493 @@ Prompt:
 A heroic armoured silhouette made of golden light rising on a column of rings, cracks of radiance splitting its surface to reveal a larger brighter form, progress rings filling around it. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject, a dark celestial dueling hall with warm gold, ember and indigo light. Holographic projections made of light, not people with faces. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-02T15:10:47.727Z - ad_map_3.png
+
+- File: ad_map_3.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-239f-71b0-93ed-1c7975fbb423
+- Reference images: none
+- Seconds: 51
+
+Prompt:
+
+```text
+The Aetherfall Citadel: floating white-gold sky islands joined by glowing bridges and waterfalls of light, a vast citadel above the clouds, soft blue air. A painted fantasy route-map backdrop seen from above at a slight angle, landscape 16:9, with distinct open areas and winding clear paths where a game could place nodes, a calm dim middle so overlaid icons and lines read clearly, richly detailed edges, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:10:51.267Z - ad_map_4.png
+
+- File: ad_map_4.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-239f-75f2-9c40-f389e4dfb960
+- Reference images: none
+- Seconds: 54.5
+
+Prompt:
+
+```text
+The Paradox Expanse: a violet starfield of drifting clockwork rings, impossible stairs and mirrored islands, constellations forming loose paths. A painted fantasy route-map backdrop seen from above at a slight angle, landscape 16:9, with distinct open areas and winding clear paths where a game could place nodes, a calm dim middle so overlaid icons and lines read clearly, richly detailed edges, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:10.715Z - ad_map_1.png
+
+- File: ad_map_1.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-23b6-7f02-8db3-49d2e830ab28
+- Reference images: none
+- Seconds: 74
+
+Prompt:
+
+```text
+The Gloam Circuit: a dusk-teal network of relay towers, glowing cable roads and broken bridges over a dim valley, a tall lit tower far in the distance. A painted fantasy route-map backdrop seen from above at a slight angle, landscape 16:9, with distinct open areas and winding clear paths where a game could place nodes, a calm dim middle so overlaid icons and lines read clearly, richly detailed edges, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:12.280Z - ad_map_2.png
+
+- File: ad_map_2.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-23a0-7db1-a765-a145e861f502
+- Reference images: none
+- Seconds: 75.5
+
+Prompt:
+
+```text
+The Ashen Reliquary: ember-lit ruined cloisters, a long winding stair of cracked stone and drifting ash, red furnace glow in the cracks, a distant reliquary spire. A painted fantasy route-map backdrop seen from above at a slight angle, landscape 16:9, with distinct open areas and winding clear paths where a game could place nodes, a calm dim middle so overlaid icons and lines read clearly, richly detailed edges, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:26.190Z - ad_icon_duel.png
+
+- File: ad_icon_duel.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-f79c-7633-9fd4-c9acc30f5375
+- Reference images: none
+- Seconds: 34.6
+
+Prompt:
+
+```text
+Two crossed glowing blades over a small round shield. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:51.731Z - ad_icon_boss.png
+
+- File: ad_icon_boss.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-4a1b-7132-9984-333b4eb2252b
+- Reference images: none
+- Seconds: 39.1
+
+Prompt:
+
+```text
+A great jagged crown split by a bright crack of light, with a menacing eye above. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:54.190Z - ad_icon_elite.png
+
+- File: ad_icon_elite.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-43a9-7a61-aacd-5da6b22f0a8e
+- Reference images: none
+- Seconds: 43.2
+
+Prompt:
+
+```text
+A horned crowned skull helm wreathed in ember flame. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:11:58.646Z - ad_map_5.png
+
+- File: ad_map_5.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374e-e9c2-7831-ba54-10d72b5b3114
+- Reference images: none
+- Seconds: 70.7
+
+Prompt:
+
+```text
+The Seam: a luminous crack running across a black void, ribbons of gold and violet light crossing it, floating fragments of every realm around a final throne gate. A painted fantasy route-map backdrop seen from above at a slight angle, landscape 16:9, with distinct open areas and winding clear paths where a game could place nodes, a calm dim middle so overlaid icons and lines read clearly, richly detailed edges, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:12:08.808Z - ad_icon_shrine.png
+
+- File: ad_icon_shrine.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-8018-7ce2-b2be-662751052dc0
+- Reference images: none
+- Seconds: 42.4
+
+Prompt:
+
+```text
+A small stone shrine with a floating luminous card and two opposing offerings of light. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:12:26.847Z - ad_icon_merchant.png
+
+- File: ad_icon_merchant.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-e3d1-7192-98bd-544548510d39
+- Reference images: none
+- Seconds: 34.9
+
+Prompt:
+
+```text
+A brass-bound satchel spilling glowing coins and a floating card. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:12:28.337Z - ad_icon_rest.png
+
+- File: ad_icon_rest.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-ed94-76e2-8ee3-210a8446ff37
+- Reference images: none
+- Seconds: 33.9
+
+Prompt:
+
+```text
+A calm campfire of blue-gold light under a crescent moon. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:12:35.090Z - ad_icon_reward.png
+
+- File: ad_icon_reward.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2374f-ff8e-7ca2-bd45-733e1904e7ad
+- Reference images: none
+- Seconds: 36.1
+
+Prompt:
+
+```text
+An ornate open chest overflowing with cards and rays of gold light. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:12:47.082Z - ad_icon_unknown.png
+
+- File: ad_icon_unknown.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23750-269b-71f0-984d-1060addc240b
+- Reference images: none
+- Seconds: 38
+
+Prompt:
+
+```text
+A glowing question-mark shaped swirl of violet light inside a ring. A single bold game icon centred in a SQUARE frame on a dark plain background with generous margins: glowing gold-rimmed emblem, crisp line art, cel shading, strong simple silhouette that reads at 64 pixels. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:13:18.683Z - ad_story_prologue.png
+
+- File: ad_story_prologue.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23750-6da1-7a33-8055-33251055352d
+- Reference images: none
+- Seconds: 51.5
+
+Prompt:
+
+```text
+A vast dark projection arena built by the Nexus, thousands of floating holographic echoes of old duels hanging like constellations, a single lit path of cards leading to a distant seam of light. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:13:21.553Z - ad_story_2.png
+
+- File: ad_story_2.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23750-8d53-7d00-b738-12cfb9b7e95d
+- Reference images: none
+- Seconds: 46.2
+
+Prompt:
+
+```text
+An ember-lit reliquary hall with long rows of empty armour stands, a single stone tablet glowing with a violet oath, drifting ash like snow. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:13:21.559Z - ad_story_1.png
+
+- File: ad_story_1.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23750-7332-70a0-abe6-13293ae8ffdd
+- Reference images: none
+- Seconds: 52.9
+
+Prompt:
+
+```text
+A crowd of identical shield-bearing echoes marching in lockstep along a lit relay-tower road at dusk, one tall guardian silhouette waiting at the end. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:13:50.399Z - ad_story_3.png
+
+- File: ad_story_3.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23750-bbef-7930-b8ed-45f20ad09b42
+- Reference images: none
+- Seconds: 63.1
+
+Prompt:
+
+```text
+A sky citadel above the clouds, enormous white wings of light unfolding from a silent throne, tiny hero silhouettes on a glowing bridge. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:14:09.175Z - ad_story_4.png
+
+- File: ad_story_4.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-372c-7902-b0db-491f6d4dc9fc
+- Reference images: none
+- Seconds: 50.3
+
+Prompt:
+
+```text
+A mirrored court of floating clock hands and broken glass planes, a crowned regent silhouette of rotating geometry, stars wheeling backward. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:14:09.480Z - ad_story_end.png
+
+- File: ad_story_end.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-42a6-7840-ab5a-9d0324ac94de
+- Reference images: none
+- Seconds: 47.7
+
+Prompt:
+
+```text
+The seam closing into a thin line of warm light, four hero crests burning steady above a calm restored dueling table, drifting golden sparks, a hopeful dawn. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:14:09.714Z - ad_story_5.png
+
+- File: ad_story_5.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-42a5-72e3-b021-a4c994f9baf1
+- Reference images: none
+- Seconds: 47.9
+
+Prompt:
+
+```text
+The seam torn open across the void like a glowing wound, a colossal throne of pale fragments beyond it, four small hero crests of gold, crimson, blue and violet rising to meet it. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:14:27.302Z - ad_story_defeat.png
+
+- File: ad_story_defeat.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-b344-7ca3-850c-3bac7248e176
+- Reference images: none
+- Seconds: 36.6
+
+Prompt:
+
+```text
+A fading holographic dueling table, cards dissolving into drifting light motes, a lone path of light waiting to be walked again, melancholy but hopeful. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:15:08.203Z - ad_boss_warden.png
+
+- File: ad_boss_warden.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-fe8d-7640-9550-9852f1fdccca
+- Reference images: ref_warden.png
+- Seconds: 58.3
+
+Prompt:
+
+```text
+The Fracture Warden, a massive armoured guardian, braced behind a wall of its own cracked bulwark in an ember-lit gloam arena, shield-plates of light orbiting it. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:15:08.509Z - ad_boss_choir.png
+
+- File: ad_boss_choir.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-ff4d-7973-862d-1ef9b526bb12
+- Reference images: ref_hollow_choir.png
+- Seconds: 58.4
+
+Prompt:
+
+```text
+The Hollow Choir, a vast chorus of hollow robed figures of light, singing in a ruined starlit cathedral, sound-rings spreading. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:15:19.534Z - ad_key.png
+
+- File: ad_key.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23751-fd2a-7aa1-95a9-b4cbae5db97a
+- Reference images: none
+- Seconds: 70
+
+Prompt:
+
+```text
+A grand illustrated route-map unrolled across a dark celestial table, five glowing realms along a winding golden path ending at a crack of violet light, tiny holographic cards drifting above. Premium anime card-game illustration, landscape 16:9: crisp line art, cel shading with rich painterly detail, cinematic lighting, one clear focal subject. Holographic projections made of light; any person is a faceless silhouette of light. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:15:41.350Z - ad_boss_oathkeeper.png
+
+- File: ad_boss_oathkeeper.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23752-434d-7552-bbb9-d0ef22f88efd
+- Reference images: ref_oathkeeper.png
+- Seconds: 73.8
+
+Prompt:
+
+```text
+The Oathkeeper, a solemn armoured judge holding a glowing violet oath tablet, chains of light waiting like drawn bows, in a violet hall of stone. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:16:05.426Z - ad_boss_castellan.png
+
+- File: ad_boss_castellan.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23752-e57e-7231-871a-5d7230c7fe8f
+- Reference images: ref_castellan.png
+- Seconds: 56.4
+
+Prompt:
+
+```text
+The Crownless Castellan, a colossal armoured lord commanding a rising wall of golden fortifications in a throne hall, battlements of light growing around it. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:16:08.917Z - ad_boss_seraph.png
+
+- File: ad_boss_seraph.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23752-e489-7340-8b49-37facdea5cc2
+- Reference images: ref_seraph.png
+- Seconds: 60.1
+
+Prompt:
+
+```text
+The Null Seraph, a many-winged silent angel descending, rings of silence dimming every light beneath it, in a radiant white-gold sky. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:16:24.072Z - ad_boss_tyrant.png
+
+- File: ad_boss_tyrant.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23753-0f7e-7b50-90cf-17e922e4e785
+- Reference images: ref_mirror_tyrant.png
+- Seconds: 64.3
+
+Prompt:
+
+```text
+The Mirror Tyrant, surrounded by shattered reflective panes each showing a copy of the heroes, in a glass palace. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:16:31.557Z - ad_boss_regent.png
+
+- File: ad_boss_regent.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23753-6477-7b20-958a-91fe859a37ad
+- Reference images: ref_regent.png
+- Seconds: 50
+
+Prompt:
+
+```text
+The Paradox Regent with shifting clock-like geometry, hands of a giant clock spinning around it, presiding over a starlit court. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:16:56.132Z - ad_boss_chrono.png
+
+- File: ad_boss_chrono.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23753-c2a6-7031-b8b6-2e2268ba395b
+- Reference images: ref_chronophage.png
+- Seconds: 50.4
+
+Prompt:
+
+```text
+The Chronophage devouring floating clock fragments, its jaws trailing broken hours, a hall of distorted time. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:17:02.959Z - ad_boss_sovereign.png
+
+- File: ad_boss_sovereign.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23753-d057-7c40-8062-da827e8ecc8a
+- Reference images: ref_sovereign.png
+- Seconds: 53.8
+
+Prompt:
+
+```text
+The Sovereign of the Void rising over a shattered cosmic throne, an enormous form of dark crystal and pale light with a gaping crown of fragments. Premium anime boss-encounter splash art, landscape 16:9: the boss is huge, centred and menacing in a dramatic arena with cinematic rim light, a strong readable silhouette. The creature must match the attached reference sprite exactly in shape, armour, colours and proportions, repainted as a detailed illustration. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:17:10.298Z - ad_origin_kai.png
+
+- File: ad_origin_kai.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23754-0c71-76d3-8266-239cf39db532
+- Reference images: kai-portrait-base.png
+- Seconds: 45.8
+
+Prompt:
+
+```text
+Kai, the young fighter in the attached portrait (match face, spiky black hair, black jacket with white and gold trim, bandaged hands exactly), golden dragon light behind him on a dusk relay tower. Premium anime character key art, landscape 4:3, the hero centred in a confident ready pose with safe margins, a dynamic realm backdrop behind, cel shading and rich painterly detail. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:17:20.597Z - ad_origin_ren.png
+
+- File: ad_origin_ren.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23754-2916-7a03-8db1-96415b33c0e0
+- Reference images: ref_ren.png
+- Seconds: 48.7
+
+Prompt:
+
+```text
+Ren, the red-haired fighter in the attached portrait (match face, hair, red and black costume and facial scar exactly), crimson fox flames behind him in an ember reliquary. Premium anime character key art, landscape 4:3, the hero centred in a confident ready pose with safe margins, a dynamic realm backdrop behind, cel shading and rich painterly detail. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:17:48.808Z - ad_origin_sora.png
+
+- File: ad_origin_sora.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23754-892d-77c1-b4dc-8854f1fa244f
+- Reference images: ref_sora0_portrait.png
+- Seconds: 52.3
+
+Prompt:
+
+```text
+Sora, the archer in the attached portrait (match face, hair and costume exactly), a blue phoenix of light behind her over a sky citadel. Premium anime character key art, landscape 4:3, the hero centred in a confident ready pose with safe margins, a dynamic realm backdrop behind, cel shading and rich painterly detail. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-02T15:18:43.937Z - ad_origin_vex.png
+
+- File: ad_origin_vex.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23754-a3ee-7723-958b-7490a83e8b64
+- Reference images: ref_vex0_portrait.png
+- Seconds: 100.6
+
+Prompt:
+
+```text
+Vex, the figure in the attached portrait (match face, hair and costume exactly), a violet guardian shield of light behind them in a paradox starfield. Premium anime character key art, landscape 4:3, the hero centred in a confident ready pose with safe margins, a dynamic realm backdrop behind, cel shading and rich painterly detail. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
