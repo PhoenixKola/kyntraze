@@ -86,3 +86,7 @@
 .settings-overlay .st-controls .pad-map { font-size: max(10px, calc(12 * var(--u))); }
 @keyframes st-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .settings-overlay .settings-cols.st-pane { animation: none; } }
+
+/* B53 fix: the key hints sit inside the settings frame, clear of its bottom border */
+.settings-overlay .modal .hintbar { justify-content: flex-start; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(18 * var(--u)); margin: calc(4 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); padding: 0; }
+.settings-overlay .modal { padding-bottom: calc(20 * var(--u)); }
