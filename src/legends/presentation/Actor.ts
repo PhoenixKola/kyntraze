@@ -56,11 +56,11 @@ const MANTLE_SIZE = 0.84;
 interface Piece { im: Phaser.GameObjects.Image; frames: string[]; dx: number; dy: number; scale: number; i: number }
 export class Actor {
   readonly spr: Phaser.GameObjects.Sprite; private readonly rim: (Phaser.GameObjects.Sprite & { dx: number; dy: number })[]; private readonly scan: Phaser.GameObjects.Sprite; private readonly base: Phaser.GameObjects.Graphics; private readonly cone: Phaser.GameObjects.Image; private readonly shadow: Phaser.GameObjects.Ellipse; private readonly marks: Phaser.GameObjects.Graphics; private readonly mantle: Piece[] = [];
-  home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private readonly art: string; private readonly flip: boolean; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
+  home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private art: string; private flip: boolean; /** which way it faces now; it turns toward whatever it strikes and turns home again */ facing: 'east' | 'west'; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
   busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0;
   constructor(readonly scene: Phaser.Scene, readonly iid: number, readonly card: string, readonly side: Side, readonly slot: number) {
-    const a = CARD[card].actor!; this.hero = a.kind === 'hero'; this.familiar = a.kind === 'familiar'; this.ranged = a.kind === 'hero' ? !!KITS[card]?.ranged : !!a.ranged; this.home = feetAt(side, slot); this.clock = (iid % 17) * 300; this.flip = a.kind !== 'hero' && side === 1;
+    const a = CARD[card].actor!; this.hero = a.kind === 'hero'; this.familiar = a.kind === 'familiar'; this.ranged = a.kind === 'hero' ? !!KITS[card]?.ranged : !!a.ranged; this.home = feetAt(side, slot); this.clock = (iid % 17) * 300; this.flip = a.kind !== 'hero' && side === 1; this.facing = heroDir(side);
     const { x, y, scale } = this.home, team = TEAM[side];
     this.shadow = scene.add.ellipse(x, y + 4, 86 * scale, 20 * scale, 0x000000, 0.45);
     this.base = scene.add.graphics().setPosition(x, y + 4).setScale(scale);
@@ -138,6 +138,17 @@ export class Actor {
     if (this.hero) { this.clip('Run', 1, true); return; } this.busy = true; this.spr.setScale(this.baseScale);
     if (this.familiar) { this.spr.play(`lg-fam-${this.art}-move`, true); return; }
     const key = `lg-walk-${this.art}`; if (!this.scene.anims.exists(key)) this.scene.anims.create({ key, frames: this.foe().frames.walk.map(frame => ({ key: `lg-foe-${this.art}`, frame })), frameRate: 10, repeat: -1 }); this.anchor(false); this.spr.play(key, true);
+  }
+  /** Turns to face a point. Heroes swap to their sheet for that direction (loaded by the scene first); creatures and familiars mirror. */
+  face(want: 'east' | 'west') {
+    if (want === this.facing || this.dead) return;
+    if (this.hero) {
+      const set = `${artOf(this.card)}-${want}`, c = clipSets.get(set); if (!c?.Idle || !this.scene.textures.exists(c.Idle.key)) return;
+      for (const k of Object.values(c)) if (!this.scene.anims.exists(k.key) && this.scene.textures.exists(k.key)) this.scene.anims.create({ key: k.key, frames: this.scene.anims.generateFrameNumbers(k.key, { start: 0, end: k.frames - 1 }), frameRate: k.fps, repeat: 0 });
+      this.art = set; this.clips = c; this.facing = want; const i = c.Idle; this.spr.setOrigin(i.ox, i.oy); return;
+    }
+    this.facing = want; this.flip = want === 'west'; this.spr.setFlipX(this.flip);
+    if (this.familiar) { const f = FAM[this.art as keyof typeof FAM]; this.spr.setOrigin(this.flip ? 1 - f.px / f.fw : f.px / f.fw, f.py / f.fh); } else this.anchor(this.moving && this.spr.texture.key === animKey(this.art));
   }
   has(name: string) { return this.hero && !!this.clips[name] && this.scene.textures.exists(this.clips[name].key); }
   /** plays a hero clip; returns its length in ms and the moment its blow lands */

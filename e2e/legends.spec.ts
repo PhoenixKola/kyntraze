@@ -5,7 +5,7 @@ const SHOTS = 'test-results/legends';
 const ready = (page: Page) => page.waitForSelector('[data-testid="lg-duel"][data-ready="1"], [data-testid="lg-result"]', { timeout: 60000 });
 async function open(page: Page, url = '/?seed=4242') {
   await page.goto(url); await page.getByTestId('legends-button').click(); await expect(page.getByTestId('lg-title')).toBeVisible();
-  await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await expect(page.getByTestId('lg-mulligan')).toBeVisible();
+  await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click(); await expect(page.getByTestId('lg-mulligan')).toBeVisible();
 }
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 
@@ -58,7 +58,7 @@ for (const [w, h] of [[960, 540], [640, 360]]) {
     await page.getByTestId('lg-rules-open').click(); await page.screenshot({ path: `${SHOTS}/rules-${w}.png` }); await page.getByTestId('lg-panel-x').click();
     await page.getByTestId('lg-duel-open').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/decks-${w}.png` }); for (const d of ['kai', 'ren', 'sora', 'vex']) { await page.getByTestId(`lg-deck-${d}`).scrollIntoViewIfNeeded(); await expect(page.getByTestId(`lg-deck-${d}`)).toBeInViewport({ ratio: .6 }); }
     await page.getByTestId('lg-panel-x').click(); await page.getByTestId('lg-champions-open').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/champions-${w}.png` }); await expect(page.getByTestId('lg-panel-x')).toBeInViewport({ ratio: 1 }); await page.getByTestId('lg-panel-x').click();
-    await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-vex').click(); await page.waitForTimeout(900); await page.screenshot({ path: `${SHOTS}/opening-${w}.png` });
+    await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-vex').click(); await page.getByTestId('lg-start').click(); await page.waitForTimeout(900); await page.screenshot({ path: `${SHOTS}/opening-${w}.png` });
     await expect(page.getByTestId('lg-mulligan-ok')).toBeInViewport({ ratio: 1 }); expect(errors).toEqual([]);
   });
 }
@@ -81,8 +81,8 @@ test('the title shows all four champion chains with their conditions', async ({ 
 
 test('a mixed deck can be chosen and starts a duel with its art', async ({ page }) => {
   const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lg-deck')).toHaveCount(8);
-  await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-practice').check(); await page.getByTestId('lg-deck-solar_ash').click();
+  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lg-deck')).toHaveCount(4);
+  await page.getByTestId('lg-dtab-mixed').click(); await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-practice').check(); await page.getByTestId('lg-deck-solar_ash').click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.screenshot({ path: `${SHOTS}/b46-opening.png` }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
   await expect(page.locator('.lg-art.pending')).toHaveCount(0); expect(errors).toEqual([]);
 });

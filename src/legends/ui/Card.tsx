@@ -4,6 +4,8 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS } from '../content/cards';
 import type { Allegiance, CardDef } from '../core/types';
+import INSETS from '../content/frameInsets.json';
+import { lgArt } from './Kit';
 
 export const artUrl = (name: string) => `${ASSET_BASE}art/legends/${name}.webp`;
 export const kindLabel = (c: CardDef) => (c.kind === 'technique' ? `${c.timing === 'reactive' ? 'Reactive' : 'Deliberate'} Technique` : { champion: 'Champion', unit: 'Unit', familiar: 'Familiar', relic: 'Relic', fracture: c.id.startsWith('rule_') ? 'Encounter rule' : 'Fracture', form: 'Awakened', overdrive: 'Overdrive' }[c.kind]);
@@ -18,9 +20,13 @@ export function CardArt({ card }: { card: string }) {
   card = CARD[card].base ?? card;
   return ART.has(card) ? <img className="lg-art" src={artUrl(`cards/${card}`)} alt="" draggable={false}/> : <span className="lg-art pending" aria-hidden="true"><i>{SIGIL[CARD[card].allegiance]}</i><em>ART PENDING</em></span>;
 }
+/** which of the nine ImageGen frames a card wears: the silhouette alone tells the kind */
+export const frameOf = (c: CardDef) => c.kind === 'technique' ? (c.timing === 'reactive' ? 'reactive' : 'deliberate') : c.kind === 'fracture' ? 'field' : c.kind === 'form' ? 'awakened' : c.kind;
+const inset = (k: string) => (INSETS as Record<string, { l: number; r: number; t: number; b: number }>)[k] ?? INSETS.unit;
 export function CardFace({ card, cost, attack, health, className = '', style }: { card: string; cost?: number; attack?: number; health?: number; className?: string; style?: CSSProperties }) {
-  const c = CARD[card], unit = c.atk !== undefined, shown = cost ?? c.cost;
-  return <span className={`lg-card ${c.allegiance} ${c.kind} ${c.rarity === 'common' ? '' : 'foil'} ${className}`} style={style}>
+  const c = CARD[card], unit = c.atk !== undefined, shown = cost ?? c.cost, fk = frameOf(c), fi = inset(fk);
+  const vars = { '--fi-l': `${fi.l * .8}cqw`, '--fi-r': `${fi.r * .8}cqw`, '--fi-t': `${fi.t * .62 * 1.4}cqw`, '--fi-b': `${fi.b * .8 * 1.4}cqw`, ...style } as CSSProperties;
+  return <span className={`lg-card ${c.allegiance} ${c.kind} ${c.rarity === 'common' ? '' : 'foil'} ${className}`} style={vars}>
     <span className="lg-frame"><CardArt card={card}/>
       <b className={`lg-cost ${shown < c.cost ? 'cheaper' : ''}`} title={c.kind === 'form' ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}>{shown}</b>
       <strong className="lg-name">{c.name}</strong>{c.base && <i className="lg-plus" title="Upgraded for this adventure">+</i>}
@@ -28,5 +34,6 @@ export function CardFace({ card, cost, attack, health, className = '', style }: 
       <span className={`lg-text ${c.text.length + (c.boost?.text.length ?? 0) > 120 ? 'long' : ''}`}>{c.text}{c.boost && <em>{c.boost.text}</em>}</span>
       {unit && <><b className="lg-atk" title="Attack">{attack ?? c.atk}</b><b className={`lg-hp ${health !== undefined && health < c.hp! ? 'hurt' : ''}`} title="Health">{health ?? c.hp}</b></>}
     </span>
+    <img className="lg-fr" src={lgArt(`fr_${fk}`)} alt="" draggable={false}/>
   </span>;
 }

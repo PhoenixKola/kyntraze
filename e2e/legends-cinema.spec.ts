@@ -26,7 +26,7 @@ test('showpieces, a pair attack, boss arrival and the ending play without errors
   test.setTimeout(240000);
   const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 720 }, recordVideo: { dir: 'test-results/pw/video', size: { width: 1280, height: 720 } } }), page = await context.newPage();
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' || m.text().includes('[legends]')) errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click();
+  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
   await expect(page.locator('[data-arena="arena_kai"]')).toHaveCount(1);
   const foes = ['n_mimic', 'n_mimic', 'n_mimic', null, null];

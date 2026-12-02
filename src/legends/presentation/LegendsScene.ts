@@ -200,8 +200,10 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     };
     a.depth(true);
     // where the blow is thrown from: beside the target, or stepping toward the enemy Core
-    const spot = target ? { x: target.home.x - dir * 84 * target.home.scale, y: target.home.y + 6 - (a.rest.y < a.home.y ? a.home.y - a.rest.y : 0) } : { x: a.home.x + dir * 60, y: (a.home.y + feetAt(foeSide, 2).y) / 2 + 16 };
-    const aim = target ? target.chest : coreHit(foeSide);
+    const aim = target ? target.chest : coreHit(foeSide), toward = Math.sign(aim.x - a.home.x) || dir;
+    const spot = target ? { x: target.home.x - dir * 84 * target.home.scale, y: target.home.y + 6 - (a.rest.y < a.home.y ? a.home.y - a.rest.y : 0) } : { x: a.home.x + toward * 60, y: (a.home.y + feetAt(foeSide, 2).y) / 2 + 16 };
+    // it always faces what it strikes: the sheet for that direction first, then the turn
+    const stand = a.ranged ? a.x : spot.x; if (Math.abs(aim.x - stand) > 12) { const way = aim.x < stand ? 'west' : 'east'; if (way !== a.facing && a.hero) await this.need(a.card, (way === 'east' ? 0 : 1) as Side); a.face(way); }
     if (BOSSES[a.card]) { lgCue('charge', 0.7); a.frame('windup'); this.ring(a.chest, BOSSES[a.card].tint, 130, 130); await this.wait(280); }
     if (a.ranged) {
       lgCue('cast');
@@ -214,8 +216,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       else { a.frame('windup'); await this.wait(230); a.frame('strike'); if (!target) await this.bolt(a.chest, aim, tint, 240); else await this.tw(a.spr, { x: spot.x + dir * 22 }, 80); hit(); await this.wait(330); }
     }
     target?.idle();
-    if (Math.hypot(a.x - a.rest.x, a.y - a.rest.y) > 4) { a.walk(); await this.moveTo(a, a.rest, 340); }
-    a.idle(); a.place(a.rest.x, a.rest.y); a.depth();
+    if (Math.hypot(a.x - a.rest.x, a.y - a.rest.y) > 4) { if (Math.abs(a.rest.x - a.x) > 12) { const back = a.rest.x < a.x ? 'west' : 'east'; if (a.hero && back !== a.facing) await this.need(a.card, (back === 'east' ? 0 : 1) as Side); a.face(back); } a.walk(); await this.moveTo(a, a.rest, 340); }
+    a.face(a.side === 0 ? 'east' : 'west'); a.idle(); a.place(a.rest.x, a.rest.y); a.depth();
   }
   private async leave(a: Actor, to: Point, ms: number) { a.walk(); await this.moveTo(a, to, ms); }
   private moveTo(a: Actor, to: Point, ms: number) { const o = { x: a.x, y: a.y }; return this.tw(o, { x: to.x, y: to.y, onUpdate: () => { if (a.spr.active) a.place(o.x, o.y); } }, ms).then(() => { if (a.spr.active) a.place(to.x, to.y); }); }
