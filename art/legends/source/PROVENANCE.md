@@ -2786,3 +2786,17 @@ Prompt:
 Vex, the figure in the attached portrait (match face, hair and costume exactly), a violet guardian shield of light behind them in a paradox starfield. Premium anime character key art, landscape 4:3, the hero centred in a confident ready pose with safe margins, a dynamic realm backdrop behind, cel shading and rich painterly detail. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-02T20:14:01.749Z - lobby_bg.png
+
+- File: lobby_bg.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23863-c2f2-70a3-bc33-ec8113c41815
+- Reference images: none
+- Seconds: 50.8
+
+Prompt:
+
+```text
+A grand empty duelling hall at twilight: a circular glowing card table in the centre of a floating stone platform, two facing arches of gold and violet light on either side as if two players will meet, drifting holographic cards and distant lantern-lit sky islands, a calm dark centre so panels laid over it read clearly. Premium anime card-game illustration, landscape 16:9, crisp line art, cel shading, rich painterly detail, cinematic lighting, no people, no characters. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+

@@ -21,7 +21,7 @@ describe('the champion chains', () => {
     expect(FORMS.filter(f => f.kind === 'form').length).toBe(9); expect(FORMS.filter(f => f.kind === 'overdrive').length).toBe(4);
     expect(CARDS.some(c => c.kind === 'form' || c.kind === 'overdrive')).toBe(false);
     const line = (hero: HeroId) => [`${hero}_champion`, ...Array.from({ length: TOP[hero] }, (_, i) => formId(hero, i + 1))].map(id => `${CARD[id].cost}:${CARD[id].atk}/${CARD[id].hp}`);
-    expect(line('kai')).toEqual(['3:3/4', '1:4/5', '2:5/7', '3:7/9']); expect(line('ren')).toEqual(['3:4/3', '1:5/5', '3:7/8']);
+    expect(line('kai')).toEqual(['3:3/5', '1:4/5', '2:5/7', '3:7/9']); expect(line('ren')).toEqual(['3:4/4', '1:5/5', '3:7/8']);
     expect(line('sora')).toEqual(['3:3/5', '1:3/6', '3:5/9']); expect(line('vex')).toEqual(['3:3/4', '1:4/6', '3:6/9']);
     for (const h of HEROES) { expect(CARD[`${h}_beast`].cost).toBeGreaterThanOrEqual(2); expect(CARD[`${h}_beast`].cost).toBeLessThanOrEqual(4); expect(CARD[overdriveId(h)].cost).toBe(RULES.fusion); }
   });
@@ -75,23 +75,23 @@ describe('awakening', () => {
 describe('progress counts', () => {
   it('Ren: one per combat group with damage; none through a Barrier, none if Ren falls', () => {
     let s = position({ units: [champion('ren')] }, { units: ['n_mimic'] }); s = resolve(block(attack(s, 0), [0, 0])); expect(unit(s, 0, 0)).toBeNull();
-    let c = resolve(block(attack(position({ units: [champion('ren')] }), 0))); expect(have(c, 0, 'strikeDamage')).toBe(1);
-    const b = resolve(block(attack(position({ units: [champion('ren')] }, { units: [['n_walker', { keywords: { barrier: 'permanent' } }]] }), 0), [0, 0])); expect(have(b, 0, 'strikeDamage')).toBe(0);
-    c = back(back(c)); c.priority = c.token = 0; c.tokenUsed = false; c = resolve(block(attack(c, 0))); expect(have(c, 0, 'strikeDamage')).toBe(2); expect(goalsOf(unit(c, 0, 0)!).every(g => g.done)).toBe(true);
+    let c = resolve(block(attack(position({ units: [champion('ren')] }), 0))); expect(have(c, 0, 'impact')).toBe(1);
+    const b = resolve(block(attack(position({ units: [champion('ren')] }, { units: [['n_walker', { keywords: { barrier: 'permanent' } }]] }), 0), [0, 0])); expect(have(b, 0, 'impact')).toBe(0);
+    c = back(back(c)); c.priority = c.token = 0; c.tokenUsed = false; c = resolve(block(attack(c, 0))); expect(have(c, 0, 'impact')).toBe(2); expect(goalsOf(unit(c, 0, 0)!).every(g => g.done)).toBe(true);
   });
   it('Ren: harvest counts each damaged enemy once, only after the stage began', () => {
     let s = position({ units: [champion('ren', { form: 1 })], hand: ['ren_cyclone', 'ren_cyclone'] }, { units: [['n_walker', { damage: 1 }], ['n_walker', { damage: 1 }], 'n_aegis'] });
-    s = resolve(play(s, 0, 'ren_cyclone')); expect(unit(s, 1, 0)).toBeNull(); expect(have(s, 0, 'harvest')).toBe(2);
-    s = pass(s); s = resolve(play(s, 0, 'ren_cyclone')); expect(have(s, 0, 'harvest')).toBe(2);
+    s = resolve(play(s, 0, 'ren_cyclone')); expect(unit(s, 1, 0)).toBeNull(); expect(have(s, 0, 'harvest')).toBe(1);
+    s = pass(s); s = resolve(play(s, 0, 'ren_cyclone')); expect(have(s, 0, 'harvest')).toBe(1);
   });
   it('Kai: impact from strikes and Kai Techniques, then offensive chain and signature', () => {
     let s = position({ units: [champion('kai')], hand: ['kai_lance', 'n_spark'] }, { units: ['n_mimic'] });
     s = resolve(play(s, 0, 'n_spark', [ref(s, 1, 0)])); expect(have(s, 0, 'impact')).toBe(0);
     s = pass(s); s = resolve(play(s, 0, 'kai_lance', [ref(s, 1, 0)])); expect(have(s, 0, 'impact')).toBe(1);
     let o = position({ units: [champion('kai', { form: 1 })], hand: ['kai_lance', 'kai_lance', 'kai_bloom'] }, { units: ['n_mimic', 'n_aegis'] });
-    o = resolve(play(o, 0, 'kai_lance', [ref(o, 1, 0)])); o = pass(o); o = resolve(play(o, 0, 'kai_lance', [ref(o, 1, 1)])); expect([have(o, 0, 'offensive'), have(o, 0, 'offensiveDamage')]).toEqual([1, 1]);
-    o = pass(o); o = resolve(play(o, 0, 'kai_bloom')); expect(have(o, 0, 'offensive')).toBe(2);
-    let a = position({ units: [champion('kai', { form: 2 })], hand: ['kai_fang'] }, { units: ['n_mimic'] }); a = resolve(play(a, 0, 'kai_fang', [ref(a, 1, 0)])); expect(have(a, 0, 'signature')).toBe(1);
+    o = resolve(play(o, 0, 'kai_lance', [ref(o, 1, 0)])); o = pass(o); o = resolve(play(o, 0, 'kai_lance', [ref(o, 1, 1)])); expect([have(o, 0, 'offensive'), have(o, 0, 'offensiveDamage')]).toEqual([1, 0]);
+    o = pass(o); o = resolve(play(o, 0, 'kai_bloom')); expect(have(o, 0, 'offensive')).toBe(1);
+    let a = position({ units: [champion('kai', { form: 2 })], hand: ['kai_fang'] }, { units: ['n_mimic'] }); a = resolve(play(a, 0, 'kai_fang', [ref(a, 1, 0)])); expect(have(a, 0, 'offensiveDamage')).toBe(1);
     a = pass(a); a = resolve(block(attack(a, 0))); expect(have(a, 0, 'combat')).toBe(1);
   });
   it('Sora: affecting Techniques, then three different ones touching both sides', () => {

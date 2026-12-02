@@ -5,7 +5,8 @@ import { ModalX } from '../../app/ui/Chrome';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
 import { deckCards } from '../content/decks';
-import { championActions, clashes, costOf, forecast, landed, nextForm, playsFor, problem, specsOf, stats, targetsFor, unitsOf } from '../core/board';
+import { think } from '../ai/brain';
+import { championActions, legalActions, clashes, costOf, forecast, landed, nextForm, playsFor, problem, specsOf, stats, targetsFor, unitsOf } from '../core/board';
 import { RULES, type Action, type HeroId, type Side, type SnapUnit } from '../core/types';
 import { YOU, THEM, type DuelController } from '../presentation/controller';
 import { LegendsScene } from '../presentation/LegendsScene';
@@ -18,13 +19,15 @@ import { LessonComplete, type LessonEnd } from './Academy';
 import { LegendsOptions, Rules } from './Panels';
 import { coachHint } from '../tutorial/coach';
 import { AdventureResult, BossPanel, CueOverlay, type AdventureEnd } from './AdventureHud';
+import { OnlineBar, OnlineResult } from './OnlineHud';
+import type { OnlineSession } from '../net/session';
 
 type Sel = null | { kind: 'card'; iid: number; slot: number | null; targets: string[] } | { kind: 'attack'; ids: number[] } | { kind: 'block'; pairs: [number, number][]; pick: number | null } | { kind: 'grow'; action: Extract<Action, { type: 'awaken' | 'fuse' }> };
 interface Inspect { card: string; unit?: SnapUnit }
 const u = (n: number) => `calc(${Math.round(n * 10) / 10} * var(--u))`;
 const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: u(x - w / 2), top: u(y - h / 2), width: u(w), height: u(h) });
 
-export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, lesson, adventure }: { ctl: DuelController; onSettings: (s: Settings) => void; onRematch: () => void; onLeave: () => void; onChangeDeck: () => void; /** set while a lesson is being taught */ lesson?: LessonEnd; /** set during a Fractured Paths encounter */ adventure?: AdventureEnd }) {
+export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, lesson, adventure, online }: { /** set during an online friend duel */ online?: { session: OnlineSession; onTable: () => void }; ctl: DuelController; onSettings: (s: Settings) => void; onRematch: () => void; onLeave: () => void; onChangeDeck: () => void; /** set while a lesson is being taught */ lesson?: LessonEnd; /** set during a Fractured Paths encounter */ adventure?: AdventureEnd }) {
   useSyncExternalStore(ctl.subscribe, () => ctl.version);
   const view = ctl.view, shown = ctl.shown, act = ctl.canAct, me = view.players[YOU];
   const [dismissed, setDismissed] = useState<string[]>([]), [sel, setSel] = useState<Sel>(null), [inspect, setInspect] = useState<Inspect | null>(null), [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options'>(null), [swap, setSwap] = useState<number[]>([]), [conceding, setConceding] = useState(false), [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null);
@@ -35,7 +38,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
     const el = host.current; if (!el) return;
     const mine = deckCards(ctl.deck).filter(c => CARD[c].actor);
     const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, transparent: true, pixelArt: false, antialias: true, scale: { mode: Phaser.Scale.FIT }, scene: [new LegendsScene(ctl, [...new Set(mine)])], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false } });
-    if (import.meta.env.DEV) (window as unknown as { __LG_QA__?: unknown }).__LG_QA__ = { ctl, game };
+    if (import.meta.env.DEV) (window as unknown as { __LG_QA__?: unknown }).__LG_QA__ = { ctl, game, net: online?.session.net ?? null, think, legalActions };
     return () => { delete (window as unknown as { __LG_QA__?: unknown }).__LG_QA__; game.destroy(true); };
   }, [ctl]);
   // a selection never survives the position it was made for; blocking starts selected
@@ -132,8 +135,9 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
   const marksOf = (x: SnapUnit) => (['brand', 'trace', 'oath'] as const).filter(m => x.marks[m]);
   const title = (x: SnapUnit) => `${x.owner === YOU ? 'Your' : 'Enemy'} ${CARD[x.def].name}, ${x.attack} attack, ${x.health} health${Object.keys(x.keywords).map(k => `, ${k}`).join('')}${x.guard ? `, guard ${x.guard}` : ''}${marksOf(x).map(m => `, ${KEYWORDS[m].name} ${x.marks[m]}`).join('')}${x.exhausted ? ', exhausted' : ''}`;
   const prompt = (() => {
+    if (online && view.phase === 'mulligan' && me.mulliganed && !ctl.over) return `Waiting for ${online.session.foe} to choose an opening hand`;
     if (ctl.over || view.phase === 'mulligan') return '';
-    if (!act) return ctl.thinking ? (ctl.thought ? `Opponent: ${ctl.thought.toLowerCase()}…` : 'Opponent is thinking…') : '';
+    if (!act) return online ? `Waiting for ${online.session.foe}` : ctl.thinking ? (ctl.thought ? `Opponent: ${ctl.thought.toLowerCase()}…` : 'Opponent is thinking…') : '';
     if (def && sel?.kind === 'card') {
       if (needSlot && sel.slot === null) return `Choose a slot for ${def.name}`;
       const specs = specsOf(def); if (targetChoices.length && sel.targets.length < specs.length) return `Choose ${specs[Math.min(sel.targets.length, specs.length - 1)].label}`;
@@ -199,7 +203,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
           </div>;
         })}
         {/* your hand */}
-        {view.phase !== 'mulligan' && <div className="lg-hand" aria-label="Your hand">{me.hand.map((c, i) => { const n = me.hand.length, mid = i - (n - 1) / 2, gap = Math.min(104, 660 / Math.max(1, n - 1)), on = sel?.kind === 'card' && sel.iid === c.iid; return <button key={c.iid} type="button" className={`lg-held ${playable.has(c.iid) ? 'playable' : ''} ${on ? 'on' : ''}`} style={{ left: u(612 + mid * gap - 58), top: u(551 + Math.abs(mid) * 3), width: u(116), height: u(166), '--tilt': `${mid * 3}deg`, zIndex: on ? 30 : 10 + i } as CSSProperties} onClick={() => pickCard(c.iid)} onMouseEnter={() => setInspect({ card: c.card })} onMouseLeave={() => setInspect(null)} onFocus={() => setInspect({ card: c.card })} aria-pressed={on} aria-label={`${CARD[c.card].name}, ${kindLabel(CARD[c.card])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[c.card].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`} data-testid={`lg-hand-${c.card}`} data-playable={playable.has(c.iid) ? '1' : '0'}><CardFace card={c.card} cost={costOf(view, YOU, CARD[c.card])} className="hand"/></button>; })}</div>}
+        {view.phase !== 'mulligan' && <div className="lg-hand" aria-label="Your hand">{me.hand.map((c, i) => { const n = me.hand.length, mid = i - (n - 1) / 2, gap = Math.min(124, 720 / Math.max(1, n - 1)), on = sel?.kind === 'card' && sel.iid === c.iid; return <button key={c.iid} type="button" className={`lg-held ${playable.has(c.iid) ? 'playable' : ''} ${on ? 'on' : ''}`} style={{ left: u(612 + mid * gap - 58), top: u(542 + Math.abs(mid) * 3), width: u(116), height: u(166), '--tilt': `${mid * 3}deg`, zIndex: on ? 30 : 10 + i } as CSSProperties} onClick={() => pickCard(c.iid)} onMouseEnter={() => setInspect({ card: c.card })} onMouseLeave={() => setInspect(null)} onFocus={() => setInspect({ card: c.card })} aria-pressed={on} aria-label={`${CARD[c.card].name}, ${kindLabel(CARD[c.card])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[c.card].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`} data-testid={`lg-hand-${c.card}`} data-playable={playable.has(c.iid) ? '1' : '0'}><CardFace card={c.card} cost={costOf(view, YOU, CARD[c.card])} className="hand"/></button>; })}</div>}
         {/* right column */}
         <div className="lg-side">
           <div className="lg-round"><b>ROUND {Math.max(1, shown.round)}</b>{shown.round >= RULES.surge && <em className="surge" title={`Fracture Surge: both Cores take ${shown.round - RULES.surge + 1} at the start of this round`}>SURGE {shown.round - RULES.surge + 1}</em>}<span className={shown.token === YOU ? 'you' : 'them'}>{shown.token === YOU ? 'Your' : 'Enemy'} attack{shown.tokenUsed ? ' (spent)' : ''}</span></div>
@@ -215,6 +219,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
           {canPass && !sel && <button type="button" className="lg-btn" onClick={pass} data-testid="lg-pass">{view.phase === 'window' ? 'LET IT RESOLVE' : ctl.lastPass === THEM ? 'END ROUND' : 'PASS'}</button>}
           {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && <button type="button" className="lg-btn quiet" onClick={() => ctl.skip()} data-testid="lg-skip">SKIP <kbd>S</kbd></button>}
         </div>
+        {online && <OnlineBar ctl={ctl} session={online.session}/>}
         {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card })}/>}
         {adventure && <CueOverlay ctl={ctl}/>}
         <button type="button" className="lg-menu-btn" onClick={() => setMenu('pause')} data-testid="lg-menu" data-pad-start>MENU</button>
@@ -235,12 +240,13 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
           {menu === 'rules' ? <Rules/> : menu === 'options' ? <LegendsOptions settings={ctl.settings} onSettings={onSettings}/> : <p>The table waits for you.</p>}
           {menu === 'pause' ? <div className="lg-column"><button type="button" className="lg-btn primary" onClick={() => setMenu(null)} data-testid="lg-resume" data-pad-default data-pad-cancel>RESUME</button><button type="button" className="lg-btn" onClick={() => setMenu('rules')} data-testid="lg-pause-rules">RULES</button><button type="button" className="lg-btn" onClick={() => setMenu('options')} data-testid="lg-pause-options">OPTIONS</button>
             {!ctl.run && <button type="button" className="lg-btn danger" onClick={() => { if (!conceding) { setConceding(true); return; } ctl.act({ type: 'concede', side: YOU }); setMenu(null); setConceding(false); }} data-testid="lg-concede">{conceding ? (adventure ? 'CONFIRM: GIVE UP, THIS ENDS THE RUN' : 'CONFIRM: GIVE UP THIS DUEL') : 'CONCEDE'}</button>}
-            <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-leave">{ctl.run ? 'LEAVE THE LESSON' : adventure ? 'BACK TO THE PATHS (THIS DUEL RESTARTS WHEN YOU RETURN)' : 'LEAVE (THE DUEL IS NOT SAVED)'}</button></div>
+            <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-leave">{ctl.run ? 'LEAVE THE LESSON' : online ? 'LEAVE THE TABLE (THIS FORFEITS THE DUEL)' : adventure ? 'BACK TO THE PATHS (THIS DUEL RESTARTS WHEN YOU RETURN)' : 'LEAVE (THE DUEL IS NOT SAVED)'}</button></div>
             : <button type="button" className="lg-btn primary" onClick={() => setMenu('pause')} data-pad-default data-pad-cancel data-testid="lg-menu-back">BACK</button>}
         </section></div>}
         {ctl.run?.finished && lesson && <LessonComplete run={ctl.run} end={lesson}/>}
         {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure}/>}
-        {ctl.over && !ctl.run && !adventure && view.outcome && <div className="lg-overlay lg-result" data-pad-root="" data-testid="lg-result" data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}><section className="lg-modal" role="dialog" aria-label="Duel result">
+        {ctl.over && online && <OnlineResult ctl={ctl} session={online.session} onTable={online.onTable} onLeave={onLeave}/>}
+        {ctl.over && !ctl.run && !adventure && !online && view.outcome && <div className="lg-overlay lg-result" data-pad-root="" data-testid="lg-result" data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}><section className="lg-modal" role="dialog" aria-label="Duel result">
           <h2>{view.outcome.winner === null ? 'DRAW' : view.outcome.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>
           <p>{{ core: view.outcome.winner === null ? 'Both Cores broke at once.' : view.outcome.winner === YOU ? 'The enemy Core is broken.' : 'Your Core is broken.', deckout: view.outcome.winner === null ? 'Both decks ran out.' : view.outcome.winner === YOU ? 'The opponent had no card left to draw.' : 'You had no card left to draw.', concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.', rounds: `Round ${RULES.rounds} ended with both Cores standing.` }[view.outcome.reason]}</p>
           <dl><div><dt>Rounds</dt><dd>{view.round}</dd></div><div><dt>Your Core</dt><dd>{Math.max(0, view.players[YOU].core)}</dd></div><div><dt>Enemy Core</dt><dd>{Math.max(0, view.players[THEM].core)}</dd></div></dl>

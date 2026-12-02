@@ -33,7 +33,7 @@ const CSP_BASE = [
   "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob:", "media-src 'self' blob: data:", "@@CONNECT@@", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ];
-const cspNow = () => CSP_BASE.map(d => (d === '@@CONNECT@@' ? `connect-src 'self' blob: data:${serverOrigin ? ` ${serverOrigin} ${httpOf(serverOrigin)}` : ''}` : d)).join('; ');
+const cspNow = () => CSP_BASE.map(d => (d === '@@CONNECT@@' ? `connect-src 'self' blob: data: ws://127.0.0.1:* ws://localhost:*${serverOrigin ? ` ${serverOrigin} ${httpOf(serverOrigin)}` : ''}` : d)).join('; ');
 
 /** Map an app:// request to a file inside dist/ and refuse anything that escapes it. */
 function resolveInDist(requestUrl) {
@@ -88,7 +88,7 @@ function lockDownSession() {
   ses.setPermissionCheckHandler(() => false);
   ses.webRequest.onBeforeRequest((details, cb) => {   // nothing but the local game is ever fetched: no remote scripts, images, fonts or XHR
     const u = details.url;
-    const ok = u.startsWith('app://') || u.startsWith('blob:') || u.startsWith('data:') || u.startsWith('devtools:') || (DEV_URL && u.startsWith(new URL(DEV_URL).origin)) || (DEV_URL && u.startsWith('ws://127.0.0.1:')) || (serverOrigin && (u.startsWith(serverOrigin + '/') || u === serverOrigin || u.startsWith(httpOf(serverOrigin) + '/')));
+    const ok = u.startsWith('app://') || u.startsWith('blob:') || u.startsWith('data:') || u.startsWith('devtools:') || (DEV_URL && u.startsWith(new URL(DEV_URL).origin)) || u.startsWith('ws://127.0.0.1:') || u.startsWith('ws://localhost:') || (serverOrigin && (u.startsWith(serverOrigin + '/') || u === serverOrigin || u.startsWith(httpOf(serverOrigin) + '/')));
     cb({ cancel: !ok });
   });
 }

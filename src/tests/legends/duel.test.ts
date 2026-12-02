@@ -63,7 +63,7 @@ describe('complete duels', () => {
   }, 300000);
   it('lets every hero reach its highest form and fuse in a real duel against the computer', () => {
     // found by searching seeds with the awakening-minded player on one side; no counters or positions are set by hand
-    const NATURAL: [hero: number, seed: number, foe: number][] = [[0, 26, 3], [1, 411, 2], [2, 22, 0], [3, 54, 0]];
+    const NATURAL: [hero: number, seed: number, foe: number][] = [[0, 5, 3], [1, 18, 2], [2, 6, 3], [3, 3, 0]];
     for (const [d, seed, foe] of NATURAL) {
       const r = duel(seed, d, foe, [true, false]);
       expect([r.best[0], r.fused[0]], `${DECKS[d].id} seed ${seed}`).toEqual([TOP[DECKS[d].heroes[0]], true]);

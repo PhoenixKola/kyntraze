@@ -93,7 +93,7 @@
 .lg-library nav { display: flex; gap: .5em; justify-content: center; }
 .lg-library input, .lg-library textarea, .lg-profile textarea { box-sizing: border-box; font: inherit; color: #fff4dc; background: rgba(12, 12, 30, .92); border: 1px solid #6a5a9a; border-radius: 6px; padding: .35em .6em; min-width: 0; } .lg-library input[type=checkbox] { width: 1.1em; height: 1.1em; accent-color: #e8a53a; }
 .lg-browse, .lg-decklist, .lg-milestones { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5em; } .lg-decklist, .lg-milestones { overflow-y: auto; }
-.lg-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .45em; } .lg-search { display: grid; gap: .15em; font-size: .85em; }
+.lg-filters { display: flex; flex-wrap: wrap; align-items: start; gap: .45em; } .lg-filters > button { align-self: end; } .lg-search { display: grid; gap: .15em; font-size: .85em; } .lg-search input { box-sizing: border-box; min-height: 2.9em; }
 .lg-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(9.5em, 13vw), 1fr)); align-content: start; gap: .7em; overflow-y: auto; padding: .4em; }
 .lg-grid > button { display: grid; gap: .25em; justify-items: center; padding: 0; background: none; border: 0; cursor: pointer; transition: translate .14s; } .lg-grid > button:hover, .lg-grid > button:focus-visible { translate: 0 -4px; outline: none; } .lg-grid > button:focus-visible .lg-frame { outline: 2px solid #fff; } .lg-grid > button.unowned .lg-card { filter: grayscale(.85) brightness(.6); } .lg-grid em { font-style: normal; font-size: .78em; font-weight: 900; letter-spacing: .12em; color: #ffd98a; }
 .lg-browse footer { display: flex; justify-content: center; align-items: center; gap: 1em; }
@@ -222,3 +222,13 @@
 @media (max-width: 760px) { .lg-decks { grid-template-columns: minmax(0, 1fr); } .lg-title > .lg-title-heroes { opacity: .4; } }
 @media (max-height: 460px) { .lg-title { font-size: 10.5px; gap: 6px; } .lg-title-block h1 { font-size: 30px; } .lg-menu { gap: 3px; } .lg-menu button { padding-block: .25em; } .lg-menu button small { display: none; } .lg-deck { grid-template-columns: minmax(0, 6em) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .lg-btn.grow, .lg-title-bg, .lg-lanes path, .lg-core.low, .lg-unit.targetable::before, .lg-slot, .lg-reveal, .lg-laid { animation: none; } .lg-menu button:hover, .lg-held:hover { transform: none; } }
+@media (max-height: 800px) { .lg-menu button small { display: none; } .lg-menu button { padding: .3em 1.1em; } }
+@media (max-height: 480px) { .lg-menu { grid-template-columns: 1fr 1fr; width: min(30em, 100%); } .lg-menu button b { font-size: 1em; letter-spacing: .12em; } .lg-menu button.back { grid-column: 1 / -1; } }
+
+/* ---------- B51: one shared motion and focus language for every Legends screen */
+@keyframes lg-screen-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+.lg-title, .lg-library, .lg-academy, .lg-lab, .lg-online, .lg-ad:not(.lg-ad-story) { animation: lg-screen-in .28s cubic-bezier(.2, .7, .2, 1) both; }
+.lg-title button:focus-visible, .lg-library button:focus-visible, .lg-academy button:focus-visible, .lg-lab button:focus-visible, .lg-lab select:focus-visible, .lg-online button:focus-visible, .lg-online input:focus-visible, .lg-ad button:focus-visible, .lg-duel button:focus-visible, .lg-overlay button:focus-visible, .lg-library select:focus-visible, .lg-library input:focus-visible, .lg-academy input:focus-visible { outline: 2px solid #ffd98a; outline-offset: 3px; box-shadow: 0 0 0 5px rgba(255, 217, 138, .22), 0 0 16px rgba(255, 190, 90, .45); }
+.lg-btn:not(:disabled):active, .lg-menu button:active { translate: 0 1px; filter: brightness(.92); }
+.lg-btn:disabled { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .lg-title, .lg-library, .lg-academy, .lg-lab, .lg-online, .lg-ad { animation: none; } }

@@ -11,7 +11,7 @@ import type { HeroId } from '../core/types';
 import { Select } from '../../app/ui/Select';
 import { Chain } from './Champions';
 import { DuelController, YOU, type Options } from '../presentation/controller';
-import { lgMusic, lgSound, lgStop, lgVolume } from '../presentation/audio';
+import { lgMusic, lgSound, lgStop, lgUiSounds, lgVolume } from '../presentation/audio';
 import { QA_KEY, VOLUME, activeKey, blankSave, browserKV, loadSave, parseProfile, writeSave, type Lab as LabSave, type LegendsSave, type Settings } from '../save/save';
 import { LESSONS, lessonById } from '../tutorial/lessons';
 import { finishLesson, graduate } from '../tutorial/rewards';
@@ -19,6 +19,8 @@ import { scenarioById } from '../tutorial/scenarios';
 import { CardArt, CardFace, artUrl } from './Card';
 import { Academy } from './Academy';
 import { Adventure } from './Adventure';
+import { Online } from './Online';
+import { OnlineSession } from '../net/session';
 import { claimBoss, finishRun, noteSeen } from '../adventure/rewards';
 import { encounterById } from '../adventure/data';
 import { fightSetup, settleFight, type Fight, type Run } from '../adventure/run';
@@ -51,13 +53,14 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
   const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key)); const saveRef = useRef(save); saveRef.current = save;
   const [note, setNote] = useState(''), [panel, setPanel] = useState<Panel>(null), [duel, setDuel] = useState<DuelController | null>(null), live = useRef<DuelController | null>(null);
-  const [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure'>('title'), [advNotes, setAdvNotes] = useState<string[]>([]), [advBack, setAdvBack] = useState(false), [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null), ended = useRef(new WeakSet<object>());
+  const [session, setSession] = useState<OnlineSession | null>(null), sessionRef = useRef<OnlineSession | null>(null), [, bump] = useState(0), [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>('title'), [advNotes, setAdvNotes] = useState<string[]>([]), [advBack, setAdvBack] = useState(false), [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null), ended = useRef(new WeakSet<object>());
   const persist = (s: LegendsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.'); };
   const setSettings = (settings: Settings) => {
     const o = live.current?.options, kept = saveRef.current.settings;
     // the graduation duel hides hints and the lab picks its own speed, without changing what you saved
     const saved: Settings = { ...settings, coach: o?.graduation ? kept.coach : settings.coach, speed: o?.lab ? kept.speed : settings.speed };
     persist({ ...saveRef.current, settings: saved }); lgSound(saved.sound); lgVolume(VOLUME[saved.volume]); if (live.current) { live.current.settings = settings; live.current.touch(); }
+    const online = sessionRef.current?.ctl; if (online) { online.settings = settings; online.touch(); }
   };
   const end = () => { live.current?.dispose(); live.current = null; lgStop(); setDuel(null); setLessonEnd(null); };
   const [showcase, setShowcase] = useState(false), [practice, setPractice] = useState(false), [hero, setHero] = useState<HeroId>(() => findDeck(saveRef.current, saveRef.current.deck).heroes[0]);
@@ -107,8 +110,13 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
     } });
     start(ctl, 'gloam'); setScreen('adventure');
   };
+  sessionRef.current = session;
+  useEffect(() => lgUiSounds(), []);
+  useEffect(() => session?.on(() => bump(n => n + 1)), [session]);
+  useEffect(() => () => { sessionRef.current?.close(); }, []);
+  const onlineCtl = session?.ctl ?? null;
+  useEffect(() => { if (onlineCtl) lgMusic('gloam'); else if (!duel) lgMusic('title'); return () => { if (onlineCtl) lgStop(); }; }, [onlineCtl, duel]);
   useEffect(() => () => { live.current?.dispose(); live.current = null; lgStop(); }, []);
-  useEffect(() => { if (!duel) lgMusic('title'); }, [duel]);
   useEffect(() => {
     if (duel || screen !== 'title') return;
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); if (panel) setPanel(null); else onExit(); } };
@@ -117,6 +125,7 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
   const root = useRef<HTMLElement>(null);
   useEffect(() => { if (!duel && screen === 'title') root.current?.querySelector<HTMLElement>(panel ? '.lg-modal [data-pad-default]' : '.lg-menu button')?.focus(); }, [panel, duel, screen]);
 
+  if (session && onlineCtl) return <DuelScreen key={onlineCtl.matchId} ctl={onlineCtl} onSettings={setSettings} onRematch={() => session.askRematch()} onChangeDeck={() => session.toTable()} onLeave={() => { session.leave(); setScreen('online'); }} online={{ session, onTable: () => session.toTable() }}/>;
   if (duel) {
     const run = duel.run, index = run ? LESSONS.findIndex(l => l.id === run.lesson.id) : -1, comeBack = () => { end(); setPanel(null); setScreen(run ? 'academy' : duel.options.lab ? 'lab' : duel.options.adventure ? 'adventure' : 'title'); if (duel.options.adventure) setAdvBack(true); };
     return <DuelScreen key={duel.seed} ctl={duel} onSettings={setSettings} onRematch={() => begin(duel.deck, { showcase: duel.options.showcase, practice: duel.options.practice, tier: duel.options.tier, setup: duel.options.setup, opponent: duel.options.opponent, graduation: duel.options.graduation, lab: duel.options.lab, speed: duel.options.lab ? duel.settings.speed : undefined })} onLeave={comeBack} onChangeDeck={() => { end(); setPanel('duel'); }}
@@ -125,6 +134,7 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
   }
   const r = save.record;
   if (screen === 'adventure') return <Adventure key={advBack ? 'back' : 'open'} fromDuel={advBack} save={save} onSave={persist} onFight={beginFight} onBack={() => setScreen('title')} makeSeed={seedFrom} notes={advNotes} onNotes={setAdvNotes} everything={everything}/>;
+  if (screen === 'online') return <Online save={save} everything={everything} session={session} onSession={setSession} settings={() => saveRef.current.settings} onBack={() => { setSession(null); setScreen('title'); }}/>;
   if (screen === 'academy') return <Academy save={save} onLesson={beginLesson} onGraduation={() => begin(DECKS[0], { tier: 'initiate', opponent: 'ren', graduation: true })} onCoach={coach => setSettings({ ...saveRef.current.settings, coach })} onBack={() => setScreen('title')}/>;
   if (screen === 'lab') return <Lab save={save} onChange={lab => persist({ ...saveRef.current, lab })} onStart={startLab} onPreview={() => setScreen('preview')} onBack={() => setScreen('title')}/>;
   if (screen === 'preview') return <Library save={save} everything onSave={() => undefined} onBack={() => setScreen('lab')}/>;
@@ -136,6 +146,7 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
       <nav className="lg-menu" aria-label="Fracture Legends">
         <button type="button" className="primary" onClick={() => setPanel('duel')} data-testid="lg-duel-open" data-pad-default data-pad-start><b>DUEL</b><small>{r.wins || r.losses || r.draws ? `${r.wins} won · ${r.losses} lost · ${r.draws} drawn` : 'You against the table'}</small></button>
         <button type="button" onClick={() => { setPanel(null); setAdvNotes([]); setAdvBack(false); setScreen('adventure'); }} data-testid="lg-adventure-open"><b>THE FRACTURED PATHS</b><small>{save.adventure.run && !save.adventure.run.result ? `Run in progress · chapter ${save.adventure.run.chapter} of 5` : save.adventure.profile.victories ? `${save.adventure.profile.victories} won · a new route every run` : 'A card adventure across five realms'}</small></button>
+        <button type="button" onClick={() => { setPanel(null); setScreen('online'); }} data-testid="lg-online-open"><b>ONLINE FRIEND DUELS</b><small>Host a table or join a friend with a code</small></button>
         <button type="button" onClick={() => { setPanel(null); setScreen('academy'); }} data-testid="lg-academy-open"><b>ACADEMY</b><small>{save.academy.graduated ? 'Graduated' : `${LESSONS.filter(l => save.academy.done.includes(l.id)).length} of ${LESSONS.length} lessons`} · learn by playing</small></button>
         <button type="button" onClick={() => { setPanel(null); setScreen('library'); }} data-testid="lg-library-open"><b>COLLECTION &amp; DECKS</b><small>{everything ? 'Every card' : `${save.shards} Echo Shards`} · build your own decks</small></button>
         <button type="button" onClick={() => { setPanel(null); setScreen('lab'); }} data-testid="lg-lab-open"><b>PRACTICE LAB</b><small>Pick a position, a deck and a difficulty</small></button>

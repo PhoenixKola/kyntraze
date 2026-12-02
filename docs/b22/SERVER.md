@@ -35,3 +35,24 @@ Clients send input and choices only (`src/net/protocol.ts`: strict parser, 2 KB 
 
 ## Desktop (Electron)
 The packaged app allows exactly one configured server: set it in the Online lobby (stored in `userData/b22-net.json`) or via `KYNT_SERVER_URL`. Only `wss://host` (or `ws://` to loopback) is accepted; CSP `connect-src` and the request filter are widened for that single origin and nothing else. Offline solo play requests no network.
+
+## Fracture Legends online duels (B51)
+**On the official Render server:** Legends is served by the same service, at `wss://kyntraze.onrender.com/legends`, and it is the default server in the Legends online lobby. After pushing, let Render redeploy, and set the environment variable `KYNT_TRUST_PROXY=1` there (Render sits behind a proxy; without it every player looks like one address and the per-address connection cap and join-code lockout would apply to everyone together). `KYNT_ORIGINS` is shared with Rush: if you restrict origins, list the page that hosts the game. The free instance sleeps, so the first connection can take up to two minutes; the lobby says so and waits.
+
+The same process also serves one-against-one friend duels for Fracture Legends at the `/legends` path. Rush keeps every other path.
+```
+npm run server                                  # or: npx vite-node src/server/main.ts
+curl http://127.0.0.1:2567/legends/health
+```
+In the game: Fracture Legends -> ONLINE FRIEND DUELS -> server `ws://127.0.0.1:2567/legends` (plain ws only to loopback or a private address; anything public must be `wss://`). One player hosts a table and shares the 6-character code, the other joins with it. Both must run the same game version (the server compares a content hash of protocol, rules and card ids and refuses a mismatch).
+
+Environment (all optional): `KYNT_LEGENDS=0` turns Legends off, `KYNT_ORIGINS` (shared with Rush; with none set only loopback browser origins and `app://kyntraze` are accepted, a list replaces the loopback default; clients with no Origin header, such as scripts, are allowed), `KYNT_TRUST_PROXY=1` reads the client address from `X-Forwarded-For` when behind your own proxy, `KYNT_LG_MAX_ROOMS`. `KYNT_LG_MAIN_MS`, `KYNT_LG_BLOCK_MS`, `KYNT_LG_MULL_MS`, `KYNT_LG_GRACE_MS` (at least 1000) exist only so tests can shorten the clock.
+
+What the server owns: the match (the deterministic engine), both shuffles (crypto randomness), the clock and every result. A client sends typed intents with a request id and the revision it saw; the seat comes from the connection, never from the message. A stale, duplicate, illegal or out-of-turn intent is rejected and changes nothing. Each seat only ever receives its own view: the opponent's hand, deck order and draw or burn identities are never in a frame (the tests scan raw frames for this).
+
+Clock: 30 s per decision (45 s for the opening hand). A timeout passes, declines to block or keeps the hand; it never plays a card. Three timeouts in a row forfeit (`timeout`). A dropped connection pauses the clock for up to 90 s, once per seat; both seats gone past that cancels the duel with no winner (`abandoned`). Leaving mid-duel forfeits (`left`).
+
+Limits: frames above 8 KB are refused, one token bucket per connection, a per-address connection cap, a per-address lockout after repeated wrong join codes, a maximum number of rooms, a hello timeout, a room reaper and expiring opaque reconnect tokens. Results are a local, unranked note on each client; there is no account, ranking, chat or storage on the server.
+
+Known limits: one server process (rooms are memory only and vanish on restart), no spectators, no matchmaking beyond a shared code, no text or voice chat, and the free-tier sleep caveats above apply. Not load-tested beyond the unit and two-browser tests.
+

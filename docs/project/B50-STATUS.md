@@ -27,10 +27,10 @@ A separate route-map roguelite inside Fracture Legends (title button "THE FRACTU
 
 ## Not verified / honest limits
 - Balance: normals are about 70 to 90 percent for starter decks at Adept skill. A simple greedy run-bot almost never beats the first guardian (single digits percent) and rarely wins a full run. Guardian Cores were tuned quickly by eye, not to a full target. A human with deckbuilding intent should do better; expect tuning after owner play.
-- Sovereign finisher cue is not covered in the browser (fixture state); its phases are.
+- (B51) The Sovereign finisher cue is now covered in the browser.
 - Not browser-tested at normal speed: shrine, merchant, rest and defeat screens (covered by unit tests only); the "accelerated fixture" ending skips the route and uses a concede.
 - Audio, controller and Electron for the new screens were not checked.
-- Awakening rarity and the Ascendant-vs-Adept AI gap were not addressed in this batch.
+- (B51) Awakening rarity, the AI tier gap and a measured guardian balance pass were done in B51; see `B51-STATUS.md`.
 
 ## Owner test path
 Title, Fracture Legends, THE FRACTURED PATHS, Begin a run, pick a hero, walk chapter 1, try a rest, merchant and shrine, lose once, reload mid-duel and resume. `?unlock=all` for every difficulty and codex entry.

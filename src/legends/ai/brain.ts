@@ -20,7 +20,7 @@ const BUDGET: Record<Tier, number> = { initiate: 90, adept: 900, ascendant: 5000
 interface Cfg { depth: number; beam: number; exposure: number; respond: boolean; verify: boolean; noise: number; champ: number; deep: boolean }
 const CFG: Record<Tier, Cfg> = {
   initiate: { depth: 1, beam: 2, exposure: 0, respond: false, verify: false, noise: 0.55, champ: 0.55, deep: false },
-  adept: { depth: 1, beam: 1, exposure: 0.5, respond: false, verify: true, noise: 0.3, champ: 1, deep: false },
+  adept: { depth: 1, beam: 1, exposure: 0.5, respond: false, verify: true, noise: 0.42, champ: 1, deep: false },
   ascendant: { depth: 3, beam: 3, exposure: 1, respond: true, verify: true, noise: 0, champ: 1, deep: true },
 };
 

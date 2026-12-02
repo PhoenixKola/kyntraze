@@ -3,7 +3,7 @@ import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, When, Who }
 import { BASE, FORMS } from './champions';
 import { PASSIVES, upgradeOf } from './passives';
 
-export const CONTENT_VERSION = 'b50.1';
+export const CONTENT_VERSION = 'b51.1';
 const ally = (label = 'an ally', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'ally', label, ...o });
 const foe = (label = 'an enemy unit', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'enemy', label, ...o });
 const fighter = (): TargetSpec => foe('an attacking or blocking enemy', { combatant: true });
@@ -26,7 +26,7 @@ const champion = (hero: HeroId) => ({ kind: 'champion' as const, hero, stage: 0,
 const familiar = (hero: HeroId, art: 'dragon' | 'fox' | 'phoenix' | 'guardian', ranged = false) => ({ kind: 'familiar' as const, hero, actor: { kind: 'familiar' as const, art, ranged } });
 
 const KAI = set('kai', [
-  { id: 'kai_champion', name: 'Kai, Kinetic Vanguard', ...champion('kai'), cost: 3, atk: 3, hp: 4, text: 'Momentum: when you play a Technique, Kai gains +1 attack this round (up to 2 times).' },
+  { id: 'kai_champion', name: 'Kai, Kinetic Vanguard', ...champion('kai'), cost: 3, atk: 3, hp: 5, text: 'Momentum: when you play a Technique, Kai gains +1 attack this round (up to 2 times).' },
   { id: 'kai_beast', name: 'Solar Wyrmling', ...familiar('kai', 'dragon', true), cost: 3, atk: 2, hp: 3, text: 'When this attacks, your champion gains +2 attack this round. Fuses with Stillfire Apex Kai.', triggers: [{ when: 'attack', effects: [buff('champion', 2)] }] },
   { id: 'kai_lancer', name: 'Sky Lancer Scout', kind: 'unit', cost: 2, atk: 2, hp: 2, actor: foeActor('sky_lancer'), text: 'When this strikes the enemy Core, draw 1 card.', triggers: [{ when: 'strikeCore', effects: [draw(1)] }] },
   { id: 'kai_bulwark', name: 'Citadel Bulwark', kind: 'unit', cost: 4, atk: 3, hp: 6, actor: foeActor('citadel_bulwark', { big: true }), text: 'Summon: give another ally Barrier.', triggers: [{ when: 'summon', target: ally('another ally', { other: true }), effects: [{ op: 'keyword', who: 'target', keyword: 'barrier', until: 'permanent' }] }] },
@@ -53,7 +53,7 @@ const KAI = set('kai', [
 ]);
 
 const REN = set('ren', [
-  { id: 'ren_champion', name: 'Ren, Crimson Fighter', ...champion('ren'), cost: 3, atk: 4, hp: 3, text: 'When Ren strikes a unit, brand it with Ash.' },
+  { id: 'ren_champion', name: 'Ren, Crimson Fighter', ...champion('ren'), cost: 3, atk: 4, hp: 4, text: 'When Ren strikes a unit, brand it with Ash.' },
   { id: 'ren_beast', name: 'Ember Kit', ...familiar('ren', 'fox'), cost: 2, atk: 2, hp: 2, text: 'When this attacks, deal 1 damage to the weakest enemy unit. Fuses with Ashen Eclipse Ren.', triggers: [{ when: 'attack', effects: [hurt('weakest', 1)] }] },
   { id: 'ren_hammer', name: 'Furnace Hammer', kind: 'unit', cost: 4, atk: 5, hp: 4, keywords: ['breach'], actor: foeActor('bruiser', { big: true }), text: 'Breach.' },
   { id: 'ren_stalker', name: 'Ember Stalker', kind: 'unit', cost: 2, atk: 3, hp: 2, actor: foeActor('flanker'), text: 'Summon: brand an enemy unit.', triggers: [{ when: 'summon', target: foe(), effects: [mark('target', 'brand')] }] },

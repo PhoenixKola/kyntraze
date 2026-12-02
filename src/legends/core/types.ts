@@ -1,8 +1,8 @@
-/** Fracture Legends rules v2: every shape the pure core works on. No DOM, no Phaser, no clocks. */
+/** Fracture Legends rules v4: every shape the pure core works on. No DOM, no Phaser, no clocks. */
 export type Side = 0 | 1;
 export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
-export const RULES = { version: 3, deck: 30, copies: 2, hand: 4, handMax: 8, core: 25, slots: 5, energyMax: 10, reserveMax: 3, rounds: 30, surge: 10, stack: 6, triggers: 64, fusion: 2 } as const;
+export const RULES = { version: 4, call: 8, deck: 30, copies: 2, hand: 4, handMax: 8, core: 25, slots: 5, energyMax: 10, reserveMax: 3, rounds: 30, surge: 10, stack: 6, triggers: 64, fusion: 2 } as const;
 
 export type HeroId = 'kai' | 'ren' | 'sora' | 'vex';
 export type Allegiance = HeroId | 'neutral';
