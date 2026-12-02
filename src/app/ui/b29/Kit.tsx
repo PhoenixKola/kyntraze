@@ -10,7 +10,7 @@ interface FrameProps { testId?: string; eyebrow: string; title: string; sub?: st
 export function Frame({ testId, eyebrow, title, sub, onBack, backLabel = '← BACK', right, hints = DEFAULT_HINTS, className = '', accent, bg, lit, children }: FrameProps) {
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onBack(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [onBack]);
   return <main className={`b29 ${lit ? 'lit' : ''} ${className}`} data-testid={testId} style={accent ? ({ '--acc': accent } as CSSProperties) : undefined}>
-    <div className="b29-bg" style={{ backgroundImage: `url(${ASSET_BASE}${bg ?? 'art/nexus/bg.webp'})` }} aria-hidden="true"/><div className="b29-veil" aria-hidden="true"/>
+    <div className="b29-clip" aria-hidden="true"><div className="b29-bg" style={{ backgroundImage: `url(${ASSET_BASE}${bg ?? 'art/nexus/bg.webp'})` }}/></div><div className="b29-veil" aria-hidden="true"/>
     <header className="b29-head"><button type="button" className="text-button b29-back" onClick={onBack} data-pad-cancel>{backLabel}</button>
       <div className="b29-titles"><p className="eyebrow"><span className="orange-tick"/>{eyebrow}</p><h2>{title}</h2>{sub && <p className="b29-sub">{sub}</p>}</div>{right && <div className="b29-right">{right}</div>}</header>
     <div className="b29-body">{children}</div>

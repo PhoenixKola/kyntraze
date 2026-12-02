@@ -1,9 +1,13 @@
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { GameSettings, VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
 import { HintBar, ModalX } from './Chrome';
+type Tab = 'audio' | 'play' | 'controls';
+const TABS: [Tab, string, string][] = [['audio', 'Audio', '♪'], ['play', 'Gameplay', '◈'], ['controls', 'Controls', '⌘']];
 interface Props { settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; }
 export function SettingsPanel({ settings, onChange, onClose }: Props) {
+  const [tab, setTab] = useState<Tab>(() => document.documentElement.classList.contains('using-pad') ? 'controls' : 'audio');
+  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key !== 'q' && e.key !== 'e' && e.key !== 'PageUp' && e.key !== 'PageDown') return; const i = TABS.findIndex(t => t[0] === tab), d = e.key === 'q' || e.key === 'PageUp' ? -1 : 1; setTab(TABS[(i + d + TABS.length) % TABS.length][0]); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [tab]);
   // capture phase + stopPropagation: Esc closes Settings only; it must not also reach the game's pause toggle underneath
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true); }, [onClose]);
   const toggle = (id: 'mute' | 'reducedEffects' | 'pauseOnBlur' | 'coopSplit') => onChange({ ...settings, [id]: !settings[id] });
@@ -13,20 +17,25 @@ export function SettingsPanel({ settings, onChange, onClose }: Props) {
   return <div className="overlay settings-overlay" data-testid="settings-menu"><section className="modal compact-modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <ModalX onClose={onClose}/>
     <p className="eyebrow">LOCAL PLAYER CONFIGURATION</p><h2 id="settings-title">SETTINGS</h2>
-    <div className="settings-cols">
-      <div><h3 className="group-title">GAME</h3><div className="setting-options">
+    <div className="st-tabs" role="tablist" aria-label="Settings sections">
+      {TABS.map(([id, name, icon]) => <button key={id} type="button" role="tab" id={`st-tab-${id}`} aria-selected={tab === id} aria-controls="st-pane" className={tab === id ? 'on' : ''} data-testid={`settings-tab-${id}`} onClick={() => setTab(id)}><i aria-hidden="true">{icon}</i>{name}</button>)}
+    </div>
+    <div className={`settings-cols st-pane st-${tab}`} id="st-pane" role="tabpanel" aria-labelledby={`st-tab-${tab}`} key={tab}>
+      {tab === 'audio' && <div className="setting-options st-grid">
         {row('mute', 'Mute sound', 'Silences music, effects and UI')}
         {slider('master', 'Master volume', 'Overall level')}
         {slider('music', 'Music', 'The score')}
         {slider('sfx', 'Sound effects', 'Combat, abilities, enemies, ambience')}
         {slider('ui', 'Interface', 'Clicks, level-up, pickups')}
+      </div>}
+      {tab === 'play' && <div className="setting-options st-grid">
         {row('reducedEffects', 'Reduced visual effects', 'Removes flashes, halo and camera shake')}
         {row('pauseOnBlur', 'Pause on focus loss', 'Prevents damage while alt-tabbed')}
         {row('coopSplit', 'Co-op split screen', 'Local co-op: splits the view when the partners are far apart')}
-      </div></div>
-      <div><h3 className="group-title">CONTROLS</h3><ControllerMap/></div>
+      </div>}
+      {tab === 'controls' && <ControllerMap/>}
     </div>
     <button className="primary-button" onClick={onClose} data-pad-cancel data-pad-default>SAVE &amp; CLOSE</button>
-    <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'TOGGLE' }, { key: 'ESC', pad: 'B', label: 'CLOSE' }]}/>
+    <HintBar hints={[{ key: 'Q / E', pad: '✥', label: 'SECTION' }, { key: 'ENTER', pad: 'A', label: 'TOGGLE' },{ key: 'ESC', pad: 'B', label: 'CLOSE' }]}/>
   </section></div>;
 }

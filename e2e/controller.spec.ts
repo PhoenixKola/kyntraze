@@ -19,7 +19,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: t
   await page.setViewportSize({ width: w, height: h }); await install(page); await page.goto('/?seed=61&qa=1');
   await connect(page); await expect(page.getByTestId('pad-badge')).toBeVisible();
   // title -> hero select -> deploy, with A only
-  await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
+  await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
   await page.screenshot({ path: `test-results/pad-heroselect-${w}x${h}.png` });
   await tap(page, 'A'); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(300);
   await page.evaluate(() => { const s = (window as unknown as W).__KYNT_QA__!.sim(); s.player.hp = 1e6; s.player.nextXp = 1e9; s.player.attackClock = 1e9; (s as unknown as { spawnTimer: number }).spawnTimer = 1e9; });

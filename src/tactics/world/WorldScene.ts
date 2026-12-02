@@ -50,7 +50,7 @@ export class WorldScene extends Phaser.Scene {
   }
   create() {
     const a = this.area;
-    this.add.image(0, 0, `map-${a.map}`).setOrigin(0).setDisplaySize(MAP_W, MAP_H).setDepth(-10);
+    this.add.image(0, 0, `map-${a.map}`).setOrigin(0).setDisplaySize(MAP_W, MAP_H).setDepth(-10).setTint(0xcfd4da);
     for (const hero of [this.ctl.view.leader, this.ctl.view.follower].filter((h): h is string => !!h)) for (const dir of DIRS) for (const c of ['Idle', 'Run'] as const) {
       const key = `w-${hero}-${dir}-${c}`; this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: this.manifest(hero, dir).animations[c].frames - 1 }), frameRate: this.manifest(hero, dir).animations[c].fps, repeat: -1 });
@@ -91,13 +91,13 @@ export class WorldScene extends Phaser.Scene {
   private build(t: Thing): Phaser.GameObjects.GameObject[] {
     const parts: Phaser.GameObjects.GameObject[] = [], s = depthScale(t.y), tint = { story: 0xffc85a, trial: 0xc58bff, cleared: 0x6fd8c8, offer: 0xffe27a, turnin: 0x8dffb0 }[t.state ?? 'cleared'];
     const ring = (w: number, colour: number, alpha: number) => { const g = this.add.image(t.x, t.y, 'w-glow').setTint(colour).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(w * s, w * 0.42 * s).setAlpha(alpha).setDepth(t.y - 2); parts.push(g); if (!this.ctl.reduced) this.tweens.add({ targets: g, alpha: alpha * 0.45, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); };
-    if (t.kind === 'marker') ring(t.state === 'cleared' ? 90 : 190, tint, t.state === 'cleared' ? 0.35 : 0.85);
+    if (t.kind === 'marker') ring(t.state === 'cleared' ? 74 : 190, tint, t.state === 'cleared' ? 0.22 : 0.85);
     else if (t.kind === 'part') ring(120, 0xffe9a0, 0.8);
     else if (t.kind === 'rest') ring(130, 0xffd070, 0.7);
     else if (t.kind === 'gate') ring(170, 0x70e8ff, 0.7);
     if (t.art) {
-      if (t.kind !== 'marker' || t.state !== 'cleared') { const sh = this.add.ellipse(t.x, t.y, (t.height ?? 80) * 0.55 * s, 15 * s, 0x000000, 0.34).setDepth(t.y - 1); parts.push(sh); }
-      const img = this.add.image(t.x, t.y + 4, t.art, t.frame ? 0 : undefined).setOrigin(t.frame?.ox ?? 0.5, t.frame?.oy ?? 1).setDepth(t.y); const k = ((t.height ?? 80) / img.height) * s; if (t.frame) this.textures.get(t.art).setFilter(Phaser.Textures.FilterMode.NEAREST); img.setScale(k).setAlpha(t.state === 'cleared' ? 0.8 : 1);
+      const settled = t.kind === 'marker' && t.state === 'cleared'; { const sh = this.add.ellipse(t.x, t.y + (settled ? 2 : 0), (t.height ?? 80) * (settled ? 1.25 : 0.55) * s, (settled ? 12 : 15) * s, 0x000000, settled ? 0.42 : 0.34).setDepth(t.y - 1); parts.push(sh); }
+      const img = this.add.image(t.x, t.y + 4, t.art, t.frame ? 0 : undefined).setOrigin(t.frame?.ox ?? 0.5, t.frame?.oy ?? 1).setDepth(t.y); const k = ((t.height ?? 80) / img.height) * s; if (t.frame) this.textures.get(t.art).setFilter(Phaser.Textures.FilterMode.NEAREST); img.setScale(k).setAlpha(1); if (t.kind === 'marker' && t.state === 'cleared') { img.setTint(0xb8d4e4); const shine = this.add.image(t.x, t.y - (t.height ?? 80) * s * 0.45, 'w-glow').setTint(0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(46 * s, 58 * s).setAlpha(0.16).setDepth(t.y + 0.5); parts.push(shine); if (!this.ctl.reduced) this.tweens.add({ targets: shine, alpha: 0.32, duration: 1700 + (t.x % 500), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
       parts.push(img);
       if (!this.ctl.reduced && (t.kind === 'marker' || t.kind === 'npc' || t.kind === 'part')) this.tweens.add({ targets: img, scaleY: k * (t.kind === 'part' ? 1.05 : 1.025), duration: 1100 + (t.x % 400), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }

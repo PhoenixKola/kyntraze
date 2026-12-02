@@ -4,8 +4,12 @@ import { abilitiesOf, actorOf, createBattle, extraAbilities, needsTarget, previe
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
 
-export interface TacticsSettings { timing: 'standard' | 'extended' | 'auto'; quick: boolean; reduced: boolean }
-export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: false, reduced: false };
+export type BattlePace = 'cinematic' | 'standard' | 'quick';
+export interface TacticsSettings { timing: 'standard' | 'extended' | 'auto'; quick: boolean; reduced: boolean; /** presentation speed; older saves only carry `quick` */ pace?: BattlePace }
+export const DEFAULT_SETTINGS: TacticsSettings = { timing: 'standard', quick: false, reduced: false, pace: 'standard' };
+export const paceOf = (s: TacticsSettings): BattlePace => s.pace ?? (s.quick ? 'quick' : 'standard');
+/** Multiplier on every presentation duration. Standard is deliberately a little slower than the raw choreography so each action can be read. */
+export const PACE_SCALE: Record<BattlePace, number> = { cinematic: 1.45, standard: 1.2, quick: 0.62 };
 export type UiMode = 'loading' | 'presenting' | 'command' | 'timing' | 'reaction' | 'over';
 export interface ActorView { id: string; hp: number; maxHp: number; energy: number; drive: number; od: number; /** Overdrive actions left */ odLeft: number; ult: number; arts: boolean; form: number; guard: boolean; ko: boolean; statuses: { id: string; turns: number; stacks: number }[]; brk: { cur: number; max: number; exposed: boolean } | null; intent: { ability: string; targets: string[] } | null }
 export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[] }

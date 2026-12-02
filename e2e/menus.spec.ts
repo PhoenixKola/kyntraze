@@ -33,9 +33,9 @@ test('Esc closes Settings on the title screen', async ({ page }) => {
   await page.keyboard.press('Escape'); await expect(page.getByTestId('settings-menu')).toHaveCount(0);
 });
 
-test('Esc on hero select goes back to the title', async ({ page }) => {
+test('Esc on hero select goes back to the nexus', async ({ page }) => {
   await page.goto('/'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('hero-select')).toBeVisible();
-  await page.keyboard.press('Escape'); await expect(page.getByTestId('title-screen')).toBeVisible();
+  await page.keyboard.press('Escape'); await expect(page.getByTestId('nexus-heroes')).toBeVisible();
 });
 
 test('a loading screen is shown until the arena is ready, then the HUD appears', async ({ page }) => {

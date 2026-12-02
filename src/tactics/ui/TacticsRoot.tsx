@@ -9,7 +9,7 @@ import { blankProfile, claimVictory, contractOptions, contractSeed, spendSupplie
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
 import { BattleScene } from '../presentation/BattleScene';
 import { txDuck, txMusic, txStop } from '../presentation/audio';
-import { SH, SW } from '../presentation/views';
+import { RES, SH, SW, setRes } from '../presentation/views';
 import { activeKey, blankSave, browserKV, loadSave, recordResult, writeSave, type TacticsSave } from '../save/save';
 import { openStory, unlockedNewGame, withEverything } from '../save/unlockAll';
 import { isUnlockAll } from '../../sim/SaveSystem';
@@ -22,6 +22,7 @@ import { TacticsTitle } from './TacticsTitle';
 import { WorldScreen, type Origin } from './WorldScreen';
 import '../tactics.css';
 import '../campaign.css';
+import '../b52.css';
 
 type Mode = 'practice' | 'contract';
 interface Run { id: string; seed: number; training: boolean; party: string[]; mode: Mode; from: Origin; needs?: string; options?: BattleOptions; restore?: string; bag?: Record<string, number>; serial: number }
@@ -63,7 +64,8 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
   ctl.settings = settings;
   useEffect(() => {
     const el = host.current; if (!el) return;
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, backgroundColor: '#070d12', pixelArt: false, antialias: false, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new BattleScene(ctl)], input: { keyboard: false, gamepad: false } });
+    setRes(Math.min(2, Math.max(1, Math.round((el.clientWidth || SW) * (window.devicePixelRatio || 1) / SW * 4) / 4)));
+    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW * RES, height: SH * RES, backgroundColor: '#070d12', pixelArt: false, antialias: false, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new BattleScene(ctl)], input: { keyboard: false, gamepad: false } });
     if (import.meta.env.DEV) (window as unknown as { __TX_QA__?: unknown }).__TX_QA__ = { ctl, game };
     const nearest = () => { for (const k of Object.keys(game.textures.list)) if (k.startsWith('tx-h-') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST); };
     const t = window.setInterval(() => { if (ctl.mode !== 'loading') { nearest(); window.clearInterval(t); } }, 120);

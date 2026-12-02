@@ -7,6 +7,10 @@ import { migrateB22, type B22Save } from '../b22/save';
 export const SAVE_KEY = 'kyntraze-b00-v1';
 import { COSMETICS, OUTFITS } from '../b22/cosmetics';
 import { MILESTONES } from '../b22/mastery';
+import { RELICS } from '../b22/relics';
+import { BRANCHES } from '../b22/branches';
+import { LEGENDARIES } from '../b22/legendary';
+import { BOSS_KINDS } from '../content/enemies';
 import { FEATS, MASTERY, UNLOCK_BY_ID, type UnlockId } from '../content/meta';
 import { MARKS_CAP } from './MetaSystem';
 /** B18: the dev-only QA route (`?qa=1` on the dev server) reads and writes a SEPARATE store, so test runs can never mint marks, feats or unlocks in the real save. Production builds never use it. */
@@ -18,7 +22,7 @@ export const isUnlockAll = () => { try { const v = new URLSearchParams(globalThi
 export const activeSaveKey = () => (isQaRoute() ? QA_SAVE_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY);
 /** Pure: the save with everything unlocked (progress records and settings are kept). */
 export function withEverythingUnlocked(save: SaveV1): SaveV1 {
-  const b22 = { ...save.b22!, vexForms: [true, true] as [boolean, boolean], renF2: true, soraF2: true, story: { done: [1, 2, 3] as (1 | 2 | 3)[], seen: true }, chronicles: { ...(save.b22!.chronicles ?? { seen: [], visits: 1, last: null }), done: CHRONICLES.map(c => c.id) }, mastery: Object.fromEntries(MILESTONES.map(m => [m.id, true])) as Record<string, true>, owned: [...new Set([...(save.b22?.owned ?? []), ...COSMETICS.map(c => c.id), ...OUTFITS.map(o => o.id)])] };
+  const b22 = { ...save.b22!, vexForms: [true, true] as [boolean, boolean], renF2: true, soraF2: true, story: { done: [1, 2, 3] as (1 | 2 | 3)[], seen: true }, chronicles: { ...(save.b22!.chronicles ?? { seen: [], visits: 1, last: null }), done: CHRONICLES.map(c => c.id) }, mastery: Object.fromEntries(MILESTONES.map(m => [m.id, true])) as Record<string, true>, owned: [...new Set([...(save.b22?.owned ?? []), ...COSMETICS.map(c => c.id), ...OUTFITS.map(o => o.id)])], seen: { relics: RELICS.map(r => r.id), branches: BRANCHES.map(b => b.id), legends: LEGENDARIES.map(l => l.id), bosses: [...BOSS_KINDS] } };
   const meta = { ...save.meta!, marks: MARKS_CAP, owned: Object.keys(UNLOCK_BY_ID) as UnlockId[], feats: { ...Object.fromEntries(FEATS.map(f => [f.id, 0])), ...save.meta!.feats }, mastery: { ...Object.fromEntries(ARENA_IDS.flatMap(a => MASTERY[a].map(d => [`${a}.${d.id}`, true]))) as Record<string, true>, ...save.meta!.mastery }, introSeen: true };
   return { ...save, b22, meta, unlocks: { cometheart: true, stillfire: true, ren: true, sora: true } };
 }

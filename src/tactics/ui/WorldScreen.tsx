@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
+import { selectJustClosed } from '../../app/ui/Select';
 import { ModalX } from '../../app/ui/Chrome';
 import { AREAS } from '../campaign/areas';
 import type { AreaId } from '../campaign/steps';
@@ -102,6 +103,8 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const press = (k: string, pad = false): boolean => {
     const s = state.current; if (s.blocked) return false;
     if (s.over) {
+      // the app-wide pad nav already drives an open drop-down; acting here too would step or close twice
+      if (pad && (selectJustClosed() || (document.activeElement as HTMLElement | null)?.closest('[data-select-pop]'))) return true;
       if (pad && k === 'escape' && closeOpenSelect()) return true;
       if (s.over.type === 'talk' || s.over.type === 'trial' || s.over.type === 'replay' || s.over.type === 'map') return false;
       if (k === 'escape' || (k === 'm' && s.over.type === 'menu')) { close(); return true; }
@@ -143,12 +146,12 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
     <div className="tx-world-canvas" ref={host} aria-label={`${AREAS[view.area].name}, exploration map`}/>
     <div className="tx-world-veil" aria-hidden="true"/>
     {!hide && <div className="tx-whud">
-      <div className="where"><small>{completed(campaign) ? 'THE WATCH' : `CHAPTER ${chapter.n} · ${chapter.name.toUpperCase()}`}</small><b data-testid="tx-area-name">{AREAS[view.area].name}</b></div>
-      <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective"><img src={icon('menu_quest')} alt=""/><span><small>OBJECTIVE{o.area !== view.area ? ` · ${AREAS[o.area].name}` : ''}</small><b>{o.text}</b></span></button>
+      <div className="where" key={view.area}><small>{completed(campaign) ? 'THE WATCH' : `CHAPTER ${chapter.n} · ${chapter.name.toUpperCase()}`}</small><b data-testid="tx-area-name">{AREAS[view.area].name}</b><i className="rule" aria-hidden="true"/></div>
+      <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective"><i className="gem" aria-hidden="true"/><span><small>OBJECTIVE{o.area !== view.area ? ` · ${AREAS[o.area].name}` : ''}</small><b>{o.text}</b></span><em className="open" aria-hidden="true">Quests ›</em></button>
       <nav aria-label="Menu"><button type="button" onClick={() => setOver({ type: 'menu', tab: 'party', rest: false })} data-testid="tx-open-menu"><img src={icon('menu_camp')} alt=""/><span>Camp <kbd>M</kbd></span></button></nav>
       <ul className="party" aria-label="Party">{ordered.map(h => { const s = profile.heroes[h], share = s.ko ? 0 : Math.max(1, Math.round(s.hp * 100)); return <li key={h} className={s.ko ? 'ko' : ''}><img src={portraitUrl(h, 0)} alt={HEROES[h].name}/><div><b>{HEROES[h].name} <small>Lv {levelOf(profile, h)}</small></b><span className="hp"><i style={{ width: `${share}%` }}/></span></div></li>; })}</ul>
       {near && !over && <button type="button" className="prompt" onClick={() => ctl.act()} data-testid="tx-prompt"><kbd>E</kbd><b>{near.verb}</b><span>{near.label || 'the remnant'}</span></button>}
-      <p className="keys"><kbd>WASD</kbd> or click to walk · <kbd>E</kbd> use · <kbd>M</kbd> menu</p>
+      <p className="keys" key={`keys-${view.area}`}><kbd>WASD</kbd> or click to walk · <kbd>E</kbd> use · <kbd>M</kbd> menu</p>
     </div>}
     {toast && <p className="tx-world-toast" role="status" data-testid="tx-toast">{toast}</p>}
     {notice && <p className="tx-note" role="alert">{notice}<button type="button" onClick={onNotice} aria-label="Dismiss">×</button></p>}

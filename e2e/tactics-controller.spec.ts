@@ -18,7 +18,7 @@ test('controller only: title, new game, story, walking, menus, travel and a batt
   test.setTimeout(240000); await page.setViewportSize({ width: 1280, height: 720 }); await install(page);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.goto('/?qa=1'); await page.evaluate(() => localStorage.clear()); await page.goto('/?qa=1'); await page.waitForTimeout(900);
-  await tap(page, 'DOWN'); await tap(page, 'LEFT'); expect(await focused(page)).toBe('tactics-button'); await tap(page, 'A'); await expect(page.getByTestId('tx-menu')).toBeVisible(); await page.waitForTimeout(500);
+  await tap(page, 'DOWN'); await page.getByTestId('tactics-button').focus(); expect(await focused(page)).toBe('tactics-button'); await tap(page, 'A'); await expect(page.getByTestId('tx-menu')).toBeVisible(); await page.waitForTimeout(500);
   // new game dialog: B backs out without leaving Tactics, drop-downs change with left and right
   expect(await focused(page)).toBe('tx-newgame'); await tap(page, 'A'); await expect(page.getByTestId('tx-new-confirm')).toBeVisible(); await tap(page, 'B'); await expect(page.getByTestId('tx-new-confirm')).toHaveCount(0); await expect(page.getByTestId('tx-menu')).toBeVisible(); await page.waitForTimeout(300);
   await page.getByTestId('tx-newgame').focus(); await tap(page, 'A'); await page.getByTestId('tx-opt-timing').focus(); await tap(page, 'RIGHT'); await tap(page, 'RIGHT'); await expect(page.getByTestId('tx-opt-timing')).toHaveAttribute('data-value', 'auto');

@@ -64,9 +64,13 @@ export function ProgressionScreen({ vexForms = [false, false], renF2 = false, so
   };
   const ctItem = (c: ContractDef | null) => {
     const id = c?.id ?? null, on = meta.contract === id, ok = !c || contractAvailable(meta, c.id);
-    return <li key={id ?? 'none'}><button type="button" className={`b29-card pa-item ${on ? 'on' : ''} ${ct?.id === id && !on ? 'insp' : ''} ${ok ? '' : 'locked'}`} onClick={() => { setCt(c); if (ok) { onMeta(setContract(meta, id)); audio()?.ui('ui_toggle_on'); } else setNote(c?.req?.label.toUpperCase() ?? ''); }} onFocus={() => setCt(c)} onMouseEnter={() => setCt(c)} onKeyDown={noRepeat} data-testid={`contract-${id ?? 'none'}`} aria-pressed={on} aria-label={c ? `${c.name}. ${c.rule}` : 'No contract'}>
-      <span className="pa-ico">{c ? <img src={icon(c.icon)} alt="" draggable={false}/> : <i className="pg-none" aria-hidden="true"/>}</span><span className="pa-copy"><b>{c ? c.name : 'STANDARD RUN'}</b><small>{on ? 'SELECTED' : !ok ? `LOCKED · ${c!.req?.label.toUpperCase()}` : c ? `+${c.bonus} ${CURRENCY.short} ON VICTORY` : 'DEFAULT'}</small></span>{on && <em className="b29-check" aria-hidden="true">✓</em>}</button></li>;
+    return <li key={id ?? 'none'}><button type="button" className={`pa-ct ${on ? 'on' : ''} ${ct?.id === id && !on ? 'insp' : ''} ${ok ? '' : 'locked'} ${c ? '' : 'base'}`} onClick={() => { setCt(c); if (ok) { onMeta(setContract(meta, id)); audio()?.ui('ui_toggle_on'); } else setNote(c?.req?.label.toUpperCase() ?? ''); }} onFocus={() => setCt(c)} onMouseEnter={() => setCt(c)} onKeyDown={noRepeat} data-testid={`contract-${id ?? 'none'}`} aria-pressed={on} aria-label={c ? `${c.name}. ${c.rule}` : 'No contract'}>
+      <span className="pa-ct-ico">{c ? <img src={icon(c.icon)} alt="" draggable={false}/> : <i className="pg-none" aria-hidden="true"/>}</span>
+      <span className="pa-ct-body"><b>{c ? c.name : 'Standard run'}</b><small>{c ? c.rule : 'No extra rules. The default way to play.'}</small></span>
+      <span className="pa-ct-reward">{c ? <><b>+{c.bonus}</b><em>{CURRENCY.short} on win</em></> : <em>No bonus</em>}</span>
+      <span className="pa-ct-state">{on ? '✓ Selected' : !ok ? `Locked · ${c!.req?.label}` : 'Available'}</span></button></li>;
   };
+  const totals = (() => { let runs = 0, wins = 0, best = 0; for (const h of HEROES) { const r = meta.heroes[h.id]; runs += r.runs; wins += r.wins; if (r.bestSeconds && (!best || r.bestSeconds < best)) best = r.bestSeconds; } let mDone = 0, mAll = 0; for (const a of ARENA_IDS) for (const d of MASTERY[a]) { mAll++; if (masteryDone(meta, a, d.id)) mDone++; } return { runs, wins, best, mDone, mAll }; })();
   const featsDone = FEATS.filter(f => meta.feats[f.id] !== undefined).length;
   const heading = tab === 'armory' ? 'ARMORY' : tab === 'contracts' ? 'CONTRACTS' : 'RECORDS';
   const ctShown = ct ?? (meta.contract ? CONTRACTS.find(c => c.id === meta.contract) ?? null : null);
@@ -82,10 +86,11 @@ export function ProgressionScreen({ vexForms = [false, false], renF2 = false, so
             {row('PROFILE CRESTS', 'COSMETIC')}<ul className="pa-grid">{UNLOCKS.filter(u => u.kind === 'crest').map(item)}</ul>
           </>}
           {tab === 'contracts' && <>
-            {row('OPT-IN CONTRACT', 'ONE AT A TIME · BONUS PAYS ONLY ON VICTORY')}<ul className="pa-grid">{ctItem(null)}{CONTRACTS.map(c => ctItem(c))}</ul>
+            {row('OPT-IN CONTRACT', 'ONE AT A TIME · BONUS PAYS ONLY ON VICTORY')}<ul className="pa-cts">{ctItem(null)}{CONTRACTS.map(c => ctItem(c))}</ul>
             <p className="pa-note">Contracts only change the rules listed on the card. Boss times, telegraphs and the 15:00 finale never change.</p>
           </>}
           {tab === 'archives' && <>
+            <ul className="pa-sum" data-testid="records-summary">{([['Runs', totals.runs, '⟳'], ['Victories', totals.wins, '✦'], ['Win rate', totals.runs ? `${Math.round((100 * totals.wins) / totals.runs)}%` : '—', '◎'], ['Fastest win', totals.best ? roundedTime(totals.best) : '—', '⧗'], ['Feats', `${featsDone}/${FEATS.length}`, '❖'], ['Mastery', `${totals.mDone}/${totals.mAll}`, '▲']] as [string, string | number, string][]).map(([k, v, g], i) => <li key={k} style={{ '--i': i } as CSSProperties}><i aria-hidden="true">{g}</i><b>{typeof v === 'number' ? v.toLocaleString() : v}</b><span>{k}</span></li>)}</ul>
             <Tabs value={sub} onChange={setSub} testPrefix="rec" tabs={[{ id: 'runners', label: 'RUNNERS' }, { id: 'arenas', label: 'ARENA MASTERY' }, { id: 'feats', label: 'FEATS', badge: `${featsDone}/${FEATS.length}` }]}/>
             {sub === 'runners' && <>
               <div className="pa-runners" data-testid="runner-records">{HEROES.map(h => {

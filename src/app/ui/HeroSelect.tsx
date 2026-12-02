@@ -27,7 +27,9 @@ const FAM_ID = { kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' } a
 /** The hero's Celestial Familiar in the colour of the inspected form (its real idle frames); a silhouette while the form is locked. */
 function FamPreview({ hero, fi }: { hero: HeroId; fi: number }) {
   const d = FAMILIARS[hero], id = FAM_ID[hero], f = famForm(hero, fi);
-  return <div className="hs-fam" key={`${hero}-${f}`} data-testid="hs-familiar" title={`${d.title}: assists in combat and fuses into you during Overdrive.`}>
+  // preview staging only: each awakening shows the familiar a little larger and brighter (the in-run familiar keeps its size)
+  return <div className={`hs-fam lv${Math.min(3, fi)}`} key={`${hero}-${fi}`} data-testid="hs-familiar" data-stage={fi} style={{ '--fam-s': 1 + Math.min(3, fi) * 0.17 } as CSSProperties} title={`${d.title}: assists in combat and fuses into you during Overdrive.`}>
+    <span className="hs-fam-aura" aria-hidden="true"/><span className="hs-fam-ring" aria-hidden="true"/>
     <span className={`hs-fam-spr ${id}`} style={{ backgroundImage: `url(${ASSET_BASE}art/fam/${id}_f${f}.webp)` } as CSSProperties} role="img" aria-label={`${d.name}, idle`}/>
     <span className="hs-fam-tag"><em>Familiar</em><b>{d.name}</b></span>
   </div>;
@@ -63,15 +65,16 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
     <aside className="hs-side">
       <Tabs tabs={[{ id: 'run', label: 'Run setup' }, { id: 'kit', label: 'Abilities' }]} value={tab} onChange={setTab} testPrefix="hs-tab"/>
       {tab === 'run' ? <div className="hs-config">
+        <p className="hs-sec"><span>Loadout</span><small>Click a tile to change it</small></p>
         <div className="hs-loadout" data-testid="loadout-strip" aria-label="Run loadout">
-          <button type="button" className="hs-row" onClick={() => onProgress('armory')} data-testid="loadout-boon"><em>Boon</em><b>{save.meta.boon ? UNLOCK_BY_ID[`boon_${save.meta.boon}` as UnlockId].name : 'None'}</b><i aria-hidden="true">›</i></button>
-          <button type="button" className="hs-row" onClick={() => onProgress('contracts')} data-testid="loadout-contract"><em>Contract</em><b>{save.meta.contract ? CONTRACT_BY_ID[save.meta.contract].name : 'Standard run'}</b><i aria-hidden="true">›</i></button>
-          {onMode && <button type="button" className="hs-row" onClick={onMode} data-testid="mode-open"><em>Mode</em><b>{modeName ?? 'Classic'}</b><i aria-hidden="true">›</i></button>}
-          <button type="button" className="hs-row" onClick={() => onProgress('armory')} data-testid="open-armory"><em>{save.meta.marks.toLocaleString()} Marks</em><b>Armory</b><i aria-hidden="true">›</i></button>
+          <button type="button" className={`hs-row hs-tile ${save.meta.boon ? 'set' : ''}`} onClick={() => onProgress('armory')} data-testid="loadout-boon"><i aria-hidden="true">✦</i><em>Boon</em><b>{save.meta.boon ? UNLOCK_BY_ID[`boon_${save.meta.boon}` as UnlockId].name : 'None'}</b><small>{save.meta.boon ? 'A head start for this run' : 'Pick one in the Armory'}</small></button>
+          <button type="button" className={`hs-row hs-tile ${save.meta.contract ? 'set risk' : ''}`} onClick={() => onProgress('contracts')} data-testid="loadout-contract"><i aria-hidden="true">❖</i><em>Contract</em><b>{save.meta.contract ? CONTRACT_BY_ID[save.meta.contract].name : 'Standard run'}</b><small>{save.meta.contract ? 'Harder run, bigger reward' : 'No extra risk'}</small></button>
+          {onMode && <button type="button" className="hs-row hs-tile set" onClick={onMode} data-testid="mode-open"><i aria-hidden="true">⬡</i><em>Mode</em><b>{modeName ?? 'Classic'}</b><small>Run type and co-op</small></button>}
+          <button type="button" className="hs-row hs-tile" onClick={() => onProgress('armory')} data-testid="open-armory"><i aria-hidden="true">⚔</i><em>Armory</em><b>{save.meta.marks.toLocaleString()} Marks</b><small>Spend on unlocks</small></button>
         </div>
         {locked ? <span className="mode-lock hs-lock" data-testid="mode-lock">{locked}</span>
           : <button type="button" className="hs-arena" onClick={onArena} data-testid="arena-open" style={{ '--card': `url(${arenaCardUrl(arena)})` } as CSSProperties} aria-label={`Arena: ${ARENAS[arena].name}. Change arena`}><span className="hs-arena-art" aria-hidden="true"/><span className="hs-arena-copy"><em>Arena</em><b>{ARENAS[arena].name}</b></span><span className="hs-arena-go">Change ›</span></button>}
-        <label className="hs-seed"><span>Run seed</span><input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random on start"/></label>
+        <label className="hs-seed"><span>Run seed <small>optional · leave empty for a random run</small></span><input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random on start"/></label>
       </div> : <ul className="hs-kit b29-scroll" data-testid="hs-kit" aria-label={`${cur.full} abilities`}>{isLocked ? <li className="hs-kit-lock"><b>Sealed</b><small>{cur.how}</small></li> : kit.map(a => <li key={a.key + a.name}><img src={`${ASSET_BASE}ui/icons/${a.icon}.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/><kbd>{a.key}</kbd><span><b>{a.name}</b><small>{a.text}</small></span></li>)}</ul>}
       <div className="hs-deploy"><Cta onClick={onStart} testId="start-run" sub={`${sel.name} · ${modeName ?? 'Classic'}`}>DEPLOY</Cta></div>
     </aside>

@@ -7,19 +7,24 @@ import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { ASSET_BASE } from '../assetBase';
 import { HintBar } from './Chrome';
 import { nexusLine } from '../../b31/nexusChatter';
+import { FAMILIARS } from '../../content/familiars';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
 
 export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles';
-const NAV: { id: NexusDest; label: string; sub: string; glyph: string }[] = [
-  { id: 'chronicles', label: 'FRACTURE CHRONICLES', sub: 'The story of the four runners', glyph: '✧' },
-  { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', glyph: '◈' },
-  { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', glyph: '⬡' },
-  { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', glyph: '◎' },
-  { id: 'armory', label: 'ARMORY', sub: 'Unlocks and outfits', glyph: '⚔' },
-  { id: 'contracts', label: 'CONTRACTS', sub: 'Boons and risks', glyph: '❖' },
-  { id: 'archives', label: 'ARCHIVES', sub: 'Mastery and horizons', glyph: '▤' },
-  { id: 'records', label: 'RECORDS', sub: 'Marks and best runs', glyph: '✦' },
-  { id: 'settings', label: 'SETTINGS', sub: 'Audio, video, controls', glyph: '⚙' },
+type Nav = { id: NexusDest; label: string; sub: string; glyph: string };
+/** Destinations grouped by intent: play now, prepare the next run, look back. Settings sits apart as a utility. */
+const GROUPS: { name: string; items: Nav[] }[] = [
+  { name: 'Play', items: [
+    { id: 'chronicles', label: 'CHRONICLES', sub: 'The story of the four runners', glyph: '✧' },
+    { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', glyph: '◈' },
+    { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', glyph: '⬡' },
+    { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', glyph: '◎' }] },
+  { name: 'Prepare', items: [
+    { id: 'armory', label: 'ARMORY', sub: 'Unlocks and outfits', glyph: '⚔' },
+    { id: 'contracts', label: 'CONTRACTS', sub: 'Boons and risks', glyph: '❖' }] },
+  { name: 'Legacy', items: [
+    { id: 'archives', label: 'ARCHIVES', sub: 'Mastery and horizons', glyph: '▤' },
+    { id: 'records', label: 'RECORDS', sub: 'Marks and best runs', glyph: '✦' }] },
 ];
 const ACCENT: Record<HeroId, string> = { kai: '#ffab4a', ren: '#ff4a5c', sora: '#5eb6ff', vex: '#a982ff' };
 const BLURB: Record<HeroId, string> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.' };
@@ -35,11 +40,11 @@ function forms(save: SaveV1, h: HeroId): [number, number] {   // transformations
   return [Number(!!save.unlocks?.[h as 'ren' | 'sora']), 1];
 }
 /** Sanctuary attunement 0..3 from unlocked forms, mastery milestones, finished story chapters and a recorded run. Drives extra aurora, floor runes and lit beacons. */
-function attunement(save: SaveV1): { tier: 0 | 1 | 2 | 3; energy: number; mastery: [number, number] } {
+function attunement(save: SaveV1): { tier: 0 | 1 | 2 | 3; energy: number; mastery: [number, number]; score: number } {
   const f = HEROES.map(h => forms(save, h.id)), fr = f.reduce((a, [n]) => a + n, 0) / f.reduce((a, [, m]) => a + m, 0);
   const mc = Object.keys(save.b22?.mastery ?? {}).length, mt = Math.max(1, MILESTONES.length), story = (save.b22?.story?.done?.length ?? 0) / 3;
   const score = fr * 0.45 + (mc / mt) * 0.35 + story * 0.12 + (save.best ? 0.08 : 0);
-  return { tier: score >= 0.75 ? 3 : score >= 0.45 ? 2 : score >= 0.22 ? 1 : 0, energy: 0.45 + 0.55 * Math.min(1, score + fr * 0.2), mastery: [mc, mt] };
+  return { tier: score >= 0.75 ? 3 : score >= 0.45 ? 2 : score >= 0.22 ? 1 : 0, energy: 0.45 + 0.55 * Math.min(1, score + fr * 0.2), mastery: [mc, mt], score: Math.min(1, score) };
 }
 function Sprite({ id, punch }: { id: HeroId; punch: boolean }) {
   const [w, h] = FRAME[id], n = punch ? 14 : 16;
@@ -93,10 +98,11 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo }: Prop
       <div className="nx-floor" aria-hidden="true"><div className="nx-runes">{'ᚠᚢᚦᚨᚱᚲᚷᚹ'.split('').map((r, i) => <i key={i} style={{ '--i': i } as CSSProperties}>{r}</i>)}</div></div>
       <div className="nx-beacons" aria-hidden="true"><i/><i/></div>
       <div className="nx-layer nx-motes" aria-hidden="true">{motes.map((m, i) => <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }}/>)}</div>
-      <header className="nx-title"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel>← TITLE</button>
+      <header className="nx-title"><div className="nx-util"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel>← TITLE</button><button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings"><i aria-hidden="true">⚙</i>SETTINGS</button></div>
         <p className="eyebrow"><span className="orange-tick"/>DIMENSIONAL SANCTUARY</p><h1>FRACTURE NEXUS</h1><p className="nx-tag">Between runs, the broken world holds still.</p></header>
-      <nav className="nx-nav" aria-label="Fracture Nexus destinations">{NAV.map((n, i) => <button key={n.id} type="button" className="nx-item" style={{ '--i': i } as CSSProperties} onClick={() => onGo(n.id)} data-testid={`nexus-${n.id}`}>
-        <i aria-hidden="true">{n.glyph}</i><span><b>{n.label}</b><small>{n.sub}</small></span></button>)}</nav>
+      <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi}`} aria-label={g.name}><h2><span>{g.name}</span></h2>
+        {g.items.map((n, i) => <button key={n.id} type="button" className="nx-item" style={{ '--i': gi * 3 + i } as CSSProperties} onClick={() => onGo(n.id)} data-testid={`nexus-${n.id}`}>
+          <i aria-hidden="true">{n.glyph}</i><span><b>{n.label}</b><small>{n.sub}</small></span><em aria-hidden="true">›</em></button>)}</section>)}</nav>
       <section className="nx-gate-wrap" aria-label="Deploy">
         <button type="button" className="nx-gate" onClick={deploy} onPointerEnter={() => hubAudio.gate(true)} onPointerLeave={() => hubAudio.gate(false)} onFocus={() => hubAudio.gate(true)} onBlur={() => hubAudio.gate(false)} data-testid="nexus-deploy" data-pad-default data-pad-start aria-label={`Deploy ${sel.name} into ${arenaName}`}>
           <span className="nx-halo" aria-hidden="true"/>
@@ -113,9 +119,19 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo }: Prop
         <span className="nx-lift"><Sprite id={h.id} punch={pn}/></span>
         {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true"/>}
         <span className="nx-hero-cap"><b>{on ? '✓ ' : ''}{h.name}</b><small>{n}/{m} FORMS</small></span></button>; })}</section>
-      <aside className="nx-focus" aria-live="polite"><b style={{ color: c }}>{sel.name} · {sel.title}</b><span>{BLURB[hero]}</span><small>{sel.weapon} · {fn}/{fm} forms unlocked · {tale}</small>
-        <blockquote className="nx-say" data-testid="nexus-say"><b style={{ color: c }}>{say.who}</b><q>{say.text}</q></blockquote>
-        <small className="nx-att" title="Grows with unlocked forms, mastery and story progress"><span>ATTUNEMENT</span><i className={att.tier >= 1 ? 'on' : ''}/><i className={att.tier >= 2 ? 'on' : ''}/><i className={att.tier >= 3 ? 'on' : ''}/></small></aside>
+      <aside className="nx-focus" aria-live="polite" key={hero}>
+        <header className="nx-f-head"><span className="nx-f-eye">Selected runner</span><h2>{sel.name}</h2><em>{sel.title}</em></header>
+        <p className="nx-f-blurb">{BLURB[hero]}</p>
+        <dl className="nx-f-facts">
+          <div><dt>Weapon</dt><dd>{sel.weapon}</dd></div>
+          <div><dt>Forms</dt><dd className="nx-f-pips" aria-label={`${fn} of ${fm} transformations unlocked`}>{Array.from({ length: fm }, (_, k) => <i key={k} className={k < fn ? 'on' : ''}/>)}<span>{fn}/{fm}</span></dd></div>
+          <div><dt>Familiar</dt><dd>{FAMILIARS[hero].name}</dd></div>
+          <div><dt>Story</dt><dd>{tale}</dd></div>
+        </dl>
+        <blockquote className="nx-say" data-testid="nexus-say"><b>{say.who}</b><q>{say.text}</q></blockquote>
+        <div className="nx-att" title="Grows with unlocked forms, mastery and story progress"><div className="nx-att-top"><span>Sanctuary attunement</span><b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b></div>
+          <div className="nx-att-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(att.score * 100)} aria-label="Attunement"><i style={{ width: `${Math.max(3, att.score * 100).toFixed(1)}%` }}/>{[22, 45, 75].map(m => <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }}/>)}</div>
+          <small>Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery</small></div></aside>
       <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'TITLE' }]}/>
     </div>
     <div className="nx-flash" aria-hidden="true"/>
