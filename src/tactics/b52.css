@@ -351,3 +351,17 @@
   .tx-campmenu .tx-hubtabs button.on::after, .tx-campbody > *, .ar-sum li, .tx-codex .page, .cx-detail, .tx-quests .state.turnin, .tx-camp.b52 .tx-shop, .tx-camp.b52 .tx-sell, .tx-plate h2, .tx-plate .foes li, .tx-forms .tx-fhead, .tx-whud .where, .tx-whud .where .rule, .tx-whud .goal .gem, .tx-whud .prompt, .tx-whud .keys { animation: none !important; }
   .tx-quests .qc:hover, .tx-camp.b52 ul.cards li:hover, .cx-grid button:hover, .tx-codex > nav button:hover, .tx-roster > nav button:hover { transform: none; }
 }
+
+/* ---------- practice: the options panel gets the room the card grid leaves free */
+.tx-menu.tx-hub { grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 540px); column-gap: clamp(18px, 2.6vw, 44px); }
+.tx-menu.tx-hub > .tx-side { padding: 1.1em 1.3em 1.2em; gap: .9em; }
+.tx-menu.tx-hub > .tx-side > h3 { font-size: 1.05em; letter-spacing: .3em; }
+.tx-menu.tx-hub > .tx-side .tx-options { width: 100%; gap: 1.05em; }
+.tx-menu.tx-hub > .tx-side .tx-opt-group { padding: .85em 1.05em 1em; gap: .75em; }
+.tx-menu.tx-hub > .tx-side .tx-toggle { gap: 1em; padding: .55em .2em; }
+.tx-menu.tx-hub > .tx-side .tx-toggle small { font-size: .88em; line-height: 1.45; }
+@media (max-width: 900px) { .tx-menu.tx-hub { grid-template-columns: minmax(0, 1fr); } }
+.tx-hub .tx-cards { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); max-width: none; }
+.tx-menu.tx-hub > .tx-side { gap: .65em; padding-block: .95em 1em; } .tx-menu.tx-hub > .tx-side .tx-options { gap: .75em; }
+.tx-menu.tx-hub > .tx-side .tx-opt-group { padding: .7em 1em .8em; gap: .6em; } .tx-menu.tx-hub > .tx-side .tx-toggle { padding: .4em .2em; }
+.tx-menu.tx-hub > .tx-side .tx-hint { font-size: .8em; line-height: 1.7; margin: 0; }
