@@ -12,7 +12,7 @@ const BOTH: Trigger = { when: 'resolved', cond: 'both', perRound: 1, effects: [{
 /** What the base champion cards carry: their opening passive and first goals. */
 export const BASE: Record<HeroId, { triggers: Trigger[]; goals: Goal[] }> = {
   kai: { triggers: [MOMENTUM], goals: [g('impact', 2, 'Deal damage with Kai’s strikes or Kai Techniques, on separate occasions')] },
-  ren: { triggers: [BRANDING], goals: [g('strikeDamage', 2, 'Ren’s strike deals damage in separate combats')] },
+  ren: { triggers: [BRANDING], goals: [g('impact', 2, 'Deal damage with Ren’s strikes or Ren Techniques, on separate occasions')] },
   sora: { triggers: [{ when: 'summon', target: { side: 'enemy', label: 'an enemy unit' }, effects: [{ op: 'mark', who: 'target', mark: 'trace', n: 1 }] }], goals: [g('affect', 2, 'Resolve Sora Techniques that affect units')] },
   vex: { triggers: [{ when: 'summon', effects: [{ op: 'keyword', who: 'self', keyword: 'barrier', until: 'permanent' }] }], goals: [g('prevent', 2, 'Prevent damage to Vex with Barrier, Guard or Ward, on separate occasions')] },
 };
@@ -23,12 +23,12 @@ const od = RULES.fusion;
 
 export const FORMS: readonly CardDef[] = [
   ...chain('kai', 'form', [
-    { id: 'kai_f1', name: 'Flarebound Kai', stage: 1, cost: 1, atk: 4, hp: 5, text: 'Momentum: +1 attack for each Technique you play (up to 2 each round). Your 2nd Technique each round gives 1 reserve energy.', triggers: [MOMENTUM, { when: 'technique', nth: 2, effects: [{ op: 'reserve', amount: 1 }] }], goals: [g('offensive', 2, 'Resolve different Kai Techniques on enemies'), g('offensiveDamage', 1, 'One of them deals damage')] },
-    { id: 'kai_f2', name: 'Cometheart Kai', stage: 2, cost: 2, atk: 5, hp: 7, text: 'Momentum. Comet Chain: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core.', triggers: [MOMENTUM, { when: 'resolved', cond: 'damagedEnemy', perRound: 1, effects: [{ op: 'core', amount: 1 }] }], goals: [g('combat', 2, 'Survive combats where Kai strikes or is struck'), g('signature', 1, 'Deal damage with a signature Kai Technique')] },
+    { id: 'kai_f1', name: 'Flarebound Kai', stage: 1, cost: 1, atk: 4, hp: 5, text: 'Momentum: +1 attack for each Technique you play (up to 2 each round). Your 2nd Technique each round gives 1 reserve energy.', triggers: [MOMENTUM, { when: 'technique', nth: 2, effects: [{ op: 'reserve', amount: 1 }] }], goals: [g('offensive', 1, 'Resolve a Kai Technique on an enemy')] },
+    { id: 'kai_f2', name: 'Cometheart Kai', stage: 2, cost: 2, atk: 5, hp: 7, text: 'Momentum. Comet Chain: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core.', triggers: [MOMENTUM, { when: 'resolved', cond: 'damagedEnemy', perRound: 1, effects: [{ op: 'core', amount: 1 }] }], goals: [g('combat', 1, 'Survive a combat where Kai strikes or is struck'), g('offensiveDamage', 1, 'Deal damage with a Kai Technique')] },
     { id: 'kai_f3', name: 'Stillfire Apex Kai', stage: 3, cost: 3, atk: 7, hp: 9, text: 'Momentum. Stillness: Kai gains Barrier at the start of each round.', triggers: [MOMENTUM, { when: 'roundStart', effects: [{ op: 'keyword', who: 'self', keyword: 'barrier', until: 'round' }] }] },
   ]),
   ...chain('ren', 'form', [
-    { id: 'ren_f1', name: 'Crimson Ascendant Ren', stage: 1, cost: 1, atk: 5, hp: 5, text: 'When Ren strikes a unit, brand it with Ash and heal 1 damage from Ren.', triggers: [BRANDING, { when: 'strike', effects: [{ op: 'heal', who: 'self', amount: 1 }] }], goals: [g('harvest', 2, 'Defeat enemy units that Ren or Ren Techniques damaged')] },
+    { id: 'ren_f1', name: 'Crimson Ascendant Ren', stage: 1, cost: 1, atk: 5, hp: 5, text: 'When Ren strikes a unit, brand it with Ash and heal 1 damage from Ren.', triggers: [BRANDING, { when: 'strike', effects: [{ op: 'heal', who: 'self', amount: 1 }] }], goals: [g('harvest', 1, 'Defeat an enemy unit that Ren or a Ren Technique damaged')] },
     { id: 'ren_f2', name: 'Ashen Eclipse Ren', stage: 2, cost: 3, atk: 7, hp: 8, text: 'When Ren strikes a unit, brand it. 1 time each round, when a branded enemy unit is defeated, deal 1 damage to the enemy Core.', triggers: [BRANDING, { when: 'enemyDefeated', cond: 'branded', perRound: 1, effects: [{ op: 'core', amount: 1 }] }] },
   ]),
   ...chain('sora', 'form', [

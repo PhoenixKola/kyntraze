@@ -33,10 +33,12 @@ export class WsConn {
     }
   }
 }
-export function attachWs(server: Server, onConn: (c: WsConn, req: IncomingMessage) => void, opts: { maxPayload?: number; origins?: string[] } = {}) {
+/** `accept` claims an upgrade by its path (an unclaimed one is left for another listener on the same server); `originOk` replaces the plain allow-list when a module needs its own origin policy. */
+export function attachWs(server: Server, onConn: (c: WsConn, req: IncomingMessage) => void, opts: { maxPayload?: number; origins?: string[]; accept?: (path: string) => boolean; originOk?: (origin: string | undefined) => boolean } = {}) {
   server.on('upgrade', (req, sock) => {
+    if (opts.accept && !opts.accept(new URL(req.url ?? '/', 'http://x').pathname)) return;
     const key = req.headers['sec-websocket-key'], origin = req.headers.origin;
-    if (req.headers.upgrade?.toLowerCase() !== 'websocket' || typeof key !== 'string' || req.headers['sec-websocket-version'] !== '13' || (opts.origins && opts.origins.length && origin && !opts.origins.includes(origin))) { sock.write('HTTP/1.1 400 Bad Request\r\n\r\n'); sock.destroy(); return; }
+    if (req.headers.upgrade?.toLowerCase() !== 'websocket' || typeof key !== 'string' || req.headers['sec-websocket-version'] !== '13' || (opts.originOk ? !opts.originOk(origin) : opts.origins && opts.origins.length && origin && !opts.origins.includes(origin))) { sock.write('HTTP/1.1 400 Bad Request\r\n\r\n'); sock.destroy(); return; }
     const accept = createHash('sha1').update(key + GUID).digest('base64');
     sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
     const c = new WsConn(sock, opts.maxPayload ?? 4096); c.remote = String(req.socket.remoteAddress ?? ''); onConn(c, req);

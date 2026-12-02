@@ -1,5 +1,11 @@
 # Changelog
 
+## B51 Fracture Legends: online friend duels
+
+- Real 1v1 online duels through the shared server at `/legends`: host or join by a 6-character code, deck picker, ready-up, rematch, reconnect by an expiring token, a server-owned clock (30 s, three timeouts forfeit), and a result card. The server runs the engine, shuffles both decks, validates every intent and sends each seat only its own view. Strict schema, origin checks, rate limits, join-code lockout, size caps. Unranked: no shards, no collection changes.
+- Rules version 4, content b51.1 (measured with a paired-seed tournament): the champion and its familiar always lie within the first 8 cards; a simultaneous Core break goes to the less-broken Core (draws fell from about 12.5% to about 1.2%); Ren 4/4, Kai 3/5; easier early awakening goals for Kai and Ren (all four heroes now reach their top form in a few percent to a fifth of duels, instead of almost never).
+- UI sound cues (hover, click, confirm, back, error), the Sovereign finisher is covered in the browser, and the guardian balance pass is recorded in `docs/project/B51-STATUS.md`. See that file for the owner checklist and what is not verified.
+
 ## B50 Fracture Legends: The Fractured Paths
 
 - A replayable illustrated roguelite route map alongside standard duels: four hero origins, five chapters (four realms and the Seam), seeded branching maps (duel, elite, boss, shrine, merchant, rest, reward), 15 authored encounters plus all nine guardians, run deck rules (25 to 40 cards, adventure-only upgraded cards, relics, a Glint currency), checkpoint saves with resume, a codex, badges, story scenes and credits, and four difficulty levels. Boss rules use a typed, budgeted PvE extension (rules v3 unchanged; content b50.1; save v4). Adventure cards never enter standard decks or the collection. See `docs/project/B50-STATUS.md`.

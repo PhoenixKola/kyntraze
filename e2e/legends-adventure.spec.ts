@@ -18,7 +18,7 @@ const quickWin = (page: Page) => page.evaluate(() => {
   const err = (window as unknown as { __LG_QA__: { ctl: { busy: boolean } } }).__LG_QA__.ctl.busy; void err;
   type Q = { ctl: { state: Record<string, unknown> & { players: Record<string, unknown>[] }; load: (s: unknown) => void; act: (a: unknown) => string | null } };
   const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl, s = structuredClone(c.state) as Record<string, any>; // eslint-disable-line
-  if (s.pve) { s.pve.phase = s.pve.phases.length; if (s.pve.arrive) s.pve.arrive.done = true; } s.players[1].core = 1; s.players[0].units = [{ iid: 801, card: 'n_walker', owner: 0, slot: 0, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: {}, exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {} }]; s.players[1].units = [];
+  if (s.pve) { s.pve.phase = s.pve.phases.length; if (s.pve.arrive) s.pve.arrive.done = true; } s.players[1].core = 1; for (const u of s.players[1].units) if (u) u.exhausted = true; s.players[1].energy = 0; s.players[1].reserve = 0; s.players[0].units = [{ iid: 801, card: 'n_walker', owner: 0, slot: 0, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: {}, exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {} }]; s.players[1].units = [];
   Object.assign(s, { revision: 900, round: 5, phase: 'main', priority: 0, token: 0, tokenUsed: false, initiator: 0, stack: [], attack: null }); c.load(s); return c.act({ type: 'attack', side: 0, attackers: [801] });
 });
 const intoDuel = async (page: Page) => { await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 }); };
@@ -67,8 +67,7 @@ for (const id of BOSS_IDS) {
     await expect(panel).not.toHaveAttribute('data-phase', before!); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/boss-${id}-3-phase.png` });
     expect(errors).toEqual([]);
   });
-  // the Sovereign's three-phase fixture state is not a clean one-hit finish; its phases are covered above and its finisher cue by the unit-level boss tests
-  if (id !== 'sovereign') test(`guardian ${id}: its own finisher`, async ({ page }) => {
+  test(`guardian ${id}: its own finisher`, async ({ page }) => {
     test.setTimeout(120000); const errors = watch(page); await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto('/?seed=31'); await page.evaluate(() => localStorage.clear()); const node = await guardianFixture(page, id);
     await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-adventure-open').click(); await page.getByTestId('lg-ad-continue').click();

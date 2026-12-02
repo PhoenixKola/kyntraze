@@ -3,7 +3,7 @@ import { CARD, CONTENT_VERSION, isDeckable, isUnitCard } from '../content/cards'
 import { pveSnap } from './view';
 import { deckProblem } from '../content/decks';
 import { allUnits, boosted, championOf, clashes, defId, defOf, findUnit, payment, problem, refUnit, specsOf, stats, targetsFor, unitsOf } from './board';
-import { shuffle } from './rng';
+import { next, shuffle } from './rng';
 import { MARK_CAP, RULES, other, type Action, type Allegiance, type CardDef, type CardInst, type Condition, type Effect, type EventBody, type GameEvent, type GoalOn, type Mark, type Outcome, type Player, type PveSetup, type Side, type Snap, type StackItem, type State, type Unit, type When } from './types';
 
 interface Pending { when: When; side: Side; slot: number; iid: number; card: string; effects: Effect[]; /** the wearer or unit the effects speak of */ self: number | null; targets: string[]; struck?: number | null }
@@ -79,12 +79,13 @@ function cleanup(c: Ctx) {
   }
 }
 function finish(c: Ctx, outcome: Outcome) { c.s.outcome = outcome; c.s.phase = 'over'; c.queue = []; c.credits = []; emit(c, { type: 'outcome', outcome }); }
-/** Victory is judged at group boundaries only, so simultaneous lethal and simultaneous deck-out are draws (in an adventure encounter the tie goes to you). */
+/** Victory is judged at group boundaries only. When both Cores break at the same moment the Core that is less broken wins, and only an exact tie (or a simultaneous deck-out) is a draw; in an adventure encounter a tie goes to you. */
 function judge(c: Ctx) {
   if (c.s.phase === 'over') return;
   const [a, b] = c.s.players, dead = [a.core <= 0 || a.deckedOut, b.core <= 0 || b.deckedOut];
   if (!dead[0] && !dead[1]) return;
-  finish(c, { winner: dead[0] && dead[1] ? (c.s.pve ? 0 : null) : dead[0] ? 1 : 0, reason: a.core <= 0 || b.core <= 0 ? 'core' : 'deckout' });
+  const bothCores = a.core <= 0 && b.core <= 0, closer: Side | null = bothCores && a.core !== b.core ? (a.core > b.core ? 0 : 1) : null;
+  finish(c, { winner: dead[0] && dead[1] ? (c.s.pve ? 0 : closer) : dead[0] ? 1 : 0, reason: a.core <= 0 || b.core <= 0 ? 'core' : 'deckout' });
 }
 /** An encounter's next phase begins the moment its Core has fallen to the threshold and it still stands. */
 function phaseCheck(c: Ctx) {
@@ -409,6 +410,12 @@ export function createMatch({ seed, decks, showcase, pve }: Setup): { state: Sta
   let rng = seed >>> 0, nextId = 0;
   const players = decks.map((list, side) => {
     const [after, deck] = shuffle(rng, list.map(card => ({ iid: ++nextId, card }))); rng = after;
+    // Champion call: your champion and its familiar always lie within the first RULES.call cards you will see (the opening hand counts), so a deck's identity shows up in most duels
+    const star = (x: CardInst) => CARD[x.card].kind === 'champion' || CARD[x.card].kind === 'familiar', near = Math.max(0, deck.length - RULES.call);
+    for (let i = 0; i < near; i++) if (star(deck[i])) {
+      const free: number[] = []; for (let k = near; k < deck.length; k++) if (!star(deck[k])) free.push(k);
+      if (!free.length) break; const [after, r] = next(rng); rng = after; const j = free[Math.floor(r * free.length)]; [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
     if (showcase?.[side]) { const stars = deck.filter(x => CARD[x.card].kind === 'champion' || CARD[x.card].kind === 'familiar'); deck.splice(0, deck.length, ...deck.filter(x => !stars.includes(x)), ...stars); }
     const p: Player = { core: RULES.core, energy: 0, maxEnergy: 0, reserve: 0, units: Array<Unit | null>(RULES.slots).fill(null), field: null, hand: deck.splice(deck.length - RULES.hand), discard: [], techUsed: false, techCount: 0, aimed: { ally: false, foe: false }, mulliganed: false, fused: null, fusedOnce: [], showcase: !!showcase?.[side], deck, pick: null, deckedOut: false };
     return p;

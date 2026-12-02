@@ -15,6 +15,9 @@ Object.assign(SFX, {
   lg_slam: { f0: 150, f1: 32, dur: 0.75, noise: 0.55, decay: 4.5, wave: 'sine', gain: 0.95 }, lg_beam: { f0: 520, f1: 120, dur: 0.9, noise: 0.35, decay: 3, wave: 'saw', gain: 0.75 },
   lg_cut: { f0: 2400, f1: 260, dur: 0.28, noise: 0.5, decay: 11, wave: 'saw', gain: 0.6 }, lg_boss: { f0: 70, f1: 38, dur: 1.2, noise: 0.45, decay: 2.4, wave: 'saw', gain: 0.9 },
   lg_field: { f0: 260, f1: 520, dur: 0.8, noise: 0.08, decay: 3, wave: 'sine', gain: 0.55 }, lg_equip: { f0: 880, f1: 1320, dur: 0.3, noise: 0.05, decay: 8, wave: 'bell', gain: 0.45, fm: 2.2 },
+  lg_ui_hover: { f0: 1500, f1: 1700, dur: 0.04, noise: 0.05, decay: 60, wave: 'sine', gain: 0.1 }, lg_ui_click: { f0: 900, f1: 600, dur: 0.07, noise: 0.1, decay: 40, wave: 'sine', gain: 0.25 },
+  lg_ui_confirm: { f0: 660, f1: 1320, dur: 0.22, noise: 0.03, decay: 12, wave: 'bell', gain: 0.35, fm: 2 }, lg_ui_back: { f0: 700, f1: 380, dur: 0.12, noise: 0.05, decay: 25, wave: 'sine', gain: 0.25 },
+  lg_ui_error: { f0: 220, f1: 150, dur: 0.2, noise: 0.15, decay: 14, wave: 'square', gain: 0.25 }, lg_ui_reward: { f0: 700, f1: 1760, dur: 0.6, noise: 0.02, decay: 5, wave: 'bell', gain: 0.45, fm: 2.6 },
   lg_win: { f0: 520, f1: 1560, dur: 1.0, noise: 0.03, decay: 2.6, wave: 'bell', gain: 0.75, fm: 2.4 }, lg_lose: { f0: 300, f1: 70, dur: 1.0, noise: 0.3, decay: 3, wave: 'square', gain: 0.5 },
 });
 const bank = new B22Sfx(), live = new Set<AudioBufferSourceNode>(), last = new Map<string, number>();
@@ -43,3 +46,12 @@ export function lgDuck(ms: number): void {
 }
 export function lgUnduck(): void { try { if (!ducked) return; const g = sharedAbilityAudio()?.synthGraph; if (g) { ducked.node.gain.cancelScheduledValues(g.ctx.currentTime); ducked.node.gain.setValueAtTime(ducked.base, g.ctx.currentTime); } ducked = null; } catch { /* audio is optional */ } }
 export const lgMusic = (cue: MusicCue): void => { sharedAbilityAudio()?.setCue(cue, 1.2); };
+
+/** One delegated listener gives every Legends button a hover, click, confirm or back cue; volume and mute still apply. */
+export function lgUiSounds(root: Document = document): () => void {
+  const pick = (t: EventTarget | null) => (t instanceof Element ? t.closest<HTMLButtonElement>('button:not(:disabled)') : null), boardless = (b: Element | null) => !!b && (!b.closest('[data-testid="lg-duel"]') || b.matches('.lg-btn') || !!b.closest('.lg-overlay'));
+  const over = (e: PointerEvent) => { const b = pick(e.target); if (boardless(b) && !b!.contains(e.relatedTarget as Node | null)) lgCue('ui_hover'); };
+  const click = (e: Event) => { const b = pick(e.target); if (b && boardless(b)) lgCue(b.hasAttribute('data-pad-cancel') ? 'ui_back' : b.classList.contains('primary') ? 'ui_confirm' : 'ui_click'); };
+  root.addEventListener('pointerover', over as EventListener); root.addEventListener('click', click);
+  return () => { root.removeEventListener('pointerover', over as EventListener); root.removeEventListener('click', click); };
+}

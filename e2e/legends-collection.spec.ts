@@ -42,6 +42,6 @@ for (const [w, h] of [[960, 540], [640, 360]]) {
     await page.getByTestId('lg-tab-decks').click(); await page.getByTestId('lg-deck-new').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/editor-${w}.png` });
     for (const id of ['lg-editor-save', 'lg-editor-status', 'lg-library-back']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     await page.getByTestId('lg-library-back').focus(); await page.keyboard.press('Enter'); await expect(page.getByTestId('lg-decklist')).toBeVisible(); await page.getByTestId('lg-library-back').click();
-    await page.getByTestId('lg-options-open').click(); await page.getByTestId('lg-profile-export').scrollIntoViewIfNeeded(); await page.getByTestId('lg-profile-export').click(); expect(await page.getByTestId('lg-profile-text').inputValue()).toContain('"v":3'); expect(errors).toEqual([]);
+    await page.getByTestId('lg-options-open').click(); await page.getByTestId('lg-profile-export').scrollIntoViewIfNeeded(); await page.getByTestId('lg-profile-export').click(); expect(await page.getByTestId('lg-profile-text').inputValue()).toContain('"v":4'); expect(errors).toEqual([]);
   });
 }
