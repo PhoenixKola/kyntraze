@@ -1,5 +1,5 @@
 /** The offline collection: what is owned, what crafting costs, what a won duel pays and the one-time milestones. Pure: every function returns a new save. No money, no random packs. */
-import { CARD, CARDS } from '../content/cards';
+import { CARD, CARDS, isStandard } from '../content/cards';
 import { ALL_DECKS, DECKS, deckById, deckCards, deckProblem, type Deck } from '../content/decks';
 import { RULES, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
@@ -25,7 +25,7 @@ export function missing(s: LegendsSave, cards: string[], everything = false): [i
 }
 export type Craft = { ok: true; save: LegendsSave } | { ok: false; why: string };
 export function craft(s: LegendsSave, id: string): Craft {
-  const c = CARD[id]; if (!c || c.kind === 'form' || c.kind === 'overdrive') return { ok: false, why: 'That is not a collectible card' };
+  if (!isStandard(id)) return { ok: false, why: 'That is not a collectible card' };
   if (ownedCount(s, id) >= cap(id)) return { ok: false, why: 'You own every copy' };
   if (s.shards < price(id)) return { ok: false, why: `Needs ${price(id)} Echo Shards` };
   return { ok: true, save: { ...s, shards: s.shards - price(id), owned: { ...s.owned, [id]: ownedCount(s, id) + 1 } } };
@@ -93,7 +93,7 @@ export function decodeDeck(code: string): { ok: true; name: string; cards: Recor
   const cards: Record<string, number> = {};
   for (const e of o.c as unknown[]) {
     if (!Array.isArray(e) || e.length !== 2) return bad('The code is damaged');
-    const [id, n] = e as [unknown, unknown]; if (typeof id !== 'string' || !Object.hasOwn(CARD, id) || CARD[id].kind === 'form' || CARD[id].kind === 'overdrive') return bad('The code names a card that does not exist');
+    const [id, n] = e as [unknown, unknown]; if (typeof id !== 'string' || !isStandard(id)) return bad('The code names a card that does not exist');
     if (!Number.isInteger(n) || (n as number) < 1 || (n as number) > cap(id) || cards[id]) return bad('The code has an illegal card count');
     cards[id] = n as number;
   }

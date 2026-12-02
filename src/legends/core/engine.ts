@@ -1,9 +1,10 @@
 /** Fracture Legends duel engine: createMatch and applyAction. Each call returns a new state and the ordered events that produced it; a rejected action changes nothing and consumes no randomness. Deterministic, replayable, no DOM, no clocks. */
-import { CARD, CONTENT_VERSION, isUnitCard } from '../content/cards';
+import { CARD, CONTENT_VERSION, isDeckable, isUnitCard } from '../content/cards';
+import { pveSnap } from './view';
 import { deckProblem } from '../content/decks';
 import { allUnits, boosted, championOf, clashes, defId, defOf, findUnit, payment, problem, refUnit, specsOf, stats, targetsFor, unitsOf } from './board';
 import { shuffle } from './rng';
-import { MARK_CAP, RULES, other, type Action, type Allegiance, type CardDef, type CardInst, type Condition, type Effect, type EventBody, type GameEvent, type GoalOn, type Mark, type Outcome, type Player, type Side, type Snap, type StackItem, type State, type Unit, type When } from './types';
+import { MARK_CAP, RULES, other, type Action, type Allegiance, type CardDef, type CardInst, type Condition, type Effect, type EventBody, type GameEvent, type GoalOn, type Mark, type Outcome, type Player, type PveSetup, type Side, type Snap, type StackItem, type State, type Unit, type When } from './types';
 
 interface Pending { when: When; side: Side; slot: number; iid: number; card: string; effects: Effect[]; /** the wearer or unit the effects speak of */ self: number | null; targets: string[]; struck?: number | null }
 /** What a resolving Technique touched, for champion progress and "when your Technique…" passives. */
@@ -15,6 +16,7 @@ const nextGroup = (c: Ctx) => { c.group = `${c.s.revision}.${++c.groups}`; };
 
 export function snap(s: State): Snap {
   return {
+    ...(s.pve ? { pve: pveSnap(s) } : {}),
     round: s.round, phase: s.phase, priority: s.priority, token: s.token, tokenUsed: s.tokenUsed, stack: s.stack.map(i => ({ ...i, targets: [...i.targets] })), attack: s.attack ? { side: s.attack.side, lanes: s.attack.lanes.map(l => ({ ...l })) } : null,
     players: s.players.map(p => ({
       core: p.core, energy: p.energy, maxEnergy: p.maxEnergy, reserve: p.reserve, handCount: p.hand.length, deckCount: p.deck.length, field: p.field ? { ...p.field } : null, fused: p.fused ? { slot: p.fused.slot, card: p.fused.beast.card, champion: p.fused.champion, until: p.fused.until } : null, fusedOnce: [...p.fusedOnce],
@@ -50,8 +52,10 @@ function pendingOf(u: Unit, when: When, o: Match = {}): Pending[] {
   }));
 }
 function fieldPending(s: State, side: Side, when: When): Pending[] {
-  const f = s.players[side].field; if (!f) return [];
-  return (CARD[f.card].triggers ?? []).filter(t => t.when === when).map(t => ({ when, side, slot: -1, iid: f.iid, card: f.card, effects: t.effects, self: null, targets: [] }));
+  const f = s.players[side].field, passive = side === 1 && s.pve?.passive ? s.pve.passive : null;
+  const own = f ? (CARD[f.card].triggers ?? []).filter(t => t.when === when).map(t => ({ when, side, slot: -1, iid: f.iid, card: f.card, effects: t.effects, self: null, targets: [] })) : [];
+  const boss = passive ? (CARD[passive].triggers ?? []).filter(t => t.when === when).map(t => ({ when, side, slot: -2, iid: 0, card: passive, effects: t.effects, self: null, targets: [] })) : [];
+  return [...boss, ...own];
 }
 const boardPending = (s: State, when: When) => ([0, 1] as Side[]).flatMap(side => [...fieldPending(s, side, when), ...unitsOf(s, side).flatMap(u => pendingOf(u, when))]);
 /** Takes a unit off the board; its relic is discarded. */
@@ -75,16 +79,32 @@ function cleanup(c: Ctx) {
   }
 }
 function finish(c: Ctx, outcome: Outcome) { c.s.outcome = outcome; c.s.phase = 'over'; c.queue = []; c.credits = []; emit(c, { type: 'outcome', outcome }); }
-/** Victory is judged at group boundaries only, so simultaneous lethal and simultaneous deck-out are draws. */
+/** Victory is judged at group boundaries only, so simultaneous lethal and simultaneous deck-out are draws (in an adventure encounter the tie goes to you). */
 function judge(c: Ctx) {
   if (c.s.phase === 'over') return;
   const [a, b] = c.s.players, dead = [a.core <= 0 || a.deckedOut, b.core <= 0 || b.deckedOut];
   if (!dead[0] && !dead[1]) return;
-  finish(c, { winner: dead[0] && dead[1] ? null : dead[0] ? 1 : 0, reason: a.core <= 0 || b.core <= 0 ? 'core' : 'deckout' });
+  finish(c, { winner: dead[0] && dead[1] ? (c.s.pve ? 0 : null) : dead[0] ? 1 : 0, reason: a.core <= 0 || b.core <= 0 ? 'core' : 'deckout' });
+}
+/** An encounter's next phase begins the moment its Core has fallen to the threshold and it still stands. */
+function phaseCheck(c: Ctx) {
+  const s = c.s, pve = s.pve; if (!pve || s.phase === 'over') return;
+  for (;;) {
+    const ph = pve.phases[pve.phase], boss = s.players[1]; if (!ph || boss.core <= 0 || boss.core > ph.at) return;
+    pve.phase++; pve.passive = ph.passive; if (ph.restore) boss.core = Math.min(pve.start, boss.core + ph.restore);
+    if (ph.energy) { boss.energy = Math.min(RULES.energyMax, boss.energy + ph.energy); }
+    nextGroup(c); emit(c, { type: 'phase', phase: pve.phase, name: ph.name, text: ph.text, passive: ph.passive });
+    for (const u of ph.units ?? []) {
+      if (boss.units[u.slot]) continue;
+      const unit = fresh({ iid: ++s.nextId, card: u.card }, 1, u.slot); boss.units[u.slot] = unit; emit(c, { type: 'summon', side: 1, unit: unit.iid, slot: u.slot, card: u.card });
+    }
+    for (const e of ph.effects ?? []) run(c, e, { side: 1, self: null, targets: [], struck: null, champion: null, hero: 'neutral' });
+    cleanup(c);
+  }
 }
 function settle(c: Ctx) {
   if (c.s.phase === 'over') return;
-  cleanup(c); judge(c); commit(c);
+  cleanup(c); phaseCheck(c); judge(c); commit(c);
   const group = c.group, facts = c.facts; c.facts = null;
   while (c.queue.length && (c.s.phase as string) !== 'over') {
     const t = c.queue.shift()!;
@@ -95,7 +115,7 @@ function settle(c: Ctx) {
     nextGroup(c); emit(c, { type: 'trigger', unit: t.self, side: t.side, card: t.card });
     const source = self && CARD[self.card].kind === 'champion' ? self.iid : null;
     for (const e of t.effects) run(c, e, { side: t.side, self: t.self, targets: t.targets, struck: t.struck ?? null, champion: source, hero: CARD[t.card].allegiance });
-    cleanup(c); judge(c); commit(c);
+    cleanup(c); phaseCheck(c); judge(c); commit(c);
   }
   c.group = group; c.facts = facts;
 }
@@ -183,11 +203,22 @@ function run(c: Ctx, e: Effect, sc: Scope) {
 }
 
 /* ------------------------------------------------------------------ rounds */
+/** The encounter's signature unit enters on its round with its Summon: a targeted Summon takes the strongest of your units. */
+function arrive(c: Ctx) {
+  const s = c.s, a = s.pve?.arrive; if (!a || a.done || s.round < a.round) return;
+  const boss = s.players[1], slot = boss.units[a.unit.slot] ? boss.units.findIndex(u => !u) : a.unit.slot; if (slot < 0) return;
+  a.done = true; const unit = fresh({ iid: ++s.nextId, card: a.unit.card }, 1, slot); unit.damage = a.unit.damage ?? 0; boss.units[slot] = unit;
+  emit(c, { type: 'arrive', unit: unit.iid, card: unit.card, name: s.pve!.name }); emit(c, { type: 'summon', side: 1, unit: unit.iid, slot, card: unit.card });
+  const top = unitsOf(s, 0).sort((x, y) => stats(s, y).attack - stats(s, x).attack || x.slot - y.slot)[0];
+  enqueue(c, pendingOf(unit, 'summon', { targets: top && CARD[unit.card].triggers?.some(t => t.when === 'summon' && t.target) ? [`u:${top.iid}`] : [] }));
+}
 function startRound(c: Ctx, round: number) {
   const s = c.s; s.round = round; s.token = ((s.first + round - 1) % 2) as Side; s.tokenUsed = false; s.mainPasses = 0; s.initiator = s.token; s.priority = s.token; s.phase = 'main';
   for (const p of s.players) { p.maxEnergy = p.showcase ? RULES.energyMax : Math.min(RULES.energyMax, round); p.energy = p.maxEnergy; p.techUsed = false; p.techCount = 0; p.aimed = { ally: false, foe: false }; }
+  if (s.pve?.energy) { const b = s.players[1]; b.maxEnergy = Math.min(RULES.energyMax, b.maxEnergy + s.pve.energy); b.energy = b.maxEnergy; }
   for (const u of allUnits(s)) { u.exhausted = false; u.uses = {}; }
   nextGroup(c); emit(c, { type: 'round', round, token: s.token });
+  arrive(c);
   enqueue(c, boardPending(s, 'roundStart')); settle(c); if ((s.phase as string) === 'over') return;
   if (round > 1) { draw(c, 0, 1); draw(c, 1, 1); settle(c); }
   if (round >= RULES.surge && (s.phase as string) !== 'over') { nextGroup(c); for (const side of [0, 1] as const) damageCore(c, side, round - RULES.surge + 1, false, null); settle(c); }
@@ -371,9 +402,10 @@ export function applyAction(state: State, action: Action): Result {
   return { ok: true, state: c.s, events: c.events };
 }
 /** `showcase` (the unlock-all demonstration duel only): that side opens with its champion and familiar, full energy, and no awakening conditions. */
-export interface Setup { seed: number; decks: [string[], string[]]; showcase?: [boolean, boolean] }
-export function createMatch({ seed, decks, showcase }: Setup): { state: State; events: GameEvent[] } {
-  for (const d of decks) { const why = deckProblem(d); if (why) throw new Error(why); }
+export interface Setup { seed: number; decks: [string[], string[]]; showcase?: [boolean, boolean]; /** an adventure encounter (B50); absent in every standard duel */ pve?: PveSetup }
+export function createMatch({ seed, decks, showcase, pve }: Setup): { state: State; events: GameEvent[] } {
+  if (pve) { for (const d of decks) { const bad = d.find(id => !CARD[id] || !isDeckable(CARD[id])); if (bad) throw new Error(`Unknown or non-deck card ${bad}`); } }
+  else for (const d of decks) { const why = deckProblem(d); if (why) throw new Error(why); }
   let rng = seed >>> 0, nextId = 0;
   const players = decks.map((list, side) => {
     const [after, deck] = shuffle(rng, list.map(card => ({ iid: ++nextId, card }))); rng = after;
@@ -384,6 +416,11 @@ export function createMatch({ seed, decks, showcase }: Setup): { state: State; e
   const [after, order] = shuffle(rng, [0, 1] as Side[]); rng = after;
   const first = order[0];
   const state: State = { rules: RULES.version, content: CONTENT_VERSION, seed: seed >>> 0, rng, round: 0, phase: 'mulligan', priority: first, token: first, tokenUsed: false, stack: [], attack: null, players, outcome: null, revision: 0, first, initiator: first, mainPasses: 0, windowPasses: 0, nextId, seq: 0 };
+  if (pve) {
+    players[0].core = pve.core[0]; players[1].core = pve.core[1]; players[0].reserve = Math.min(RULES.reserveMax, pve.reserve ?? 0);
+    for (const u of pve.start ?? []) { const unit = fresh({ iid: ++state.nextId, card: u.card }, 1, u.slot); unit.damage = u.damage ?? 0; players[1].units[u.slot] = unit; }
+    state.pve = { version: 1, boss: pve.boss, name: pve.name, phase: 0, passive: pve.passive ?? null, start: pve.core[1], phases: pve.phases ?? [], energy: pve.energy ?? 0, arrive: pve.arrive ? { ...pve.arrive, done: false } : null };
+  }
   const c = context(state); emit(c, { type: 'start', first });
   return { state, events: c.events };
 }

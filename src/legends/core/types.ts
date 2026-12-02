@@ -55,6 +55,7 @@ export interface CardDef {
   /** keywords the state always has and never loses */ innate?: Keyword[];
   /** extra effects while your champion of this allegiance has reached the stage; with `with`, a pair effect needing that champion too */ boost?: { at: number; with?: HeroId; text: string; effects: Effect[] };
   signature?: boolean;
+  /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
   /** the hologram that rises from a unit card */ actor?: { kind: 'hero'; hero: HeroId } | { kind: 'foe'; art: string; ranged?: boolean; big?: boolean } | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian'; ranged?: boolean };
 }
 
@@ -81,10 +82,22 @@ export interface BoardPlayer {
 }
 export interface Board { round: number; phase: Phase; priority: Side; token: Side; tokenUsed: boolean; stack: StackItem[]; attack: Attack | null; players: [BoardPlayer, BoardPlayer]; outcome: Outcome | null; revision: number }
 
+/** B50 adventure rule extension (version PVE_RULES). Only an adventure encounter carries one; side 1 is always the encounter's side. Everything here is public and deterministic. */
+export const PVE_RULES = { version: 1, passiveTriggers: 4, passiveEffects: 3, phases: 2 } as const;
+export interface PveUnit { card: string; slot: number; /** arrives already wounded (only at the start of an encounter) */ damage?: number }
+export interface PvePhase { /** the phase begins at the start of the next settle after this side's Core is at or below this */ at: number; name: string; text: string; passive: string; /** Core restored (never above the starting Core) */ restore?: number; units?: PveUnit[]; effects?: Effect[]; energy?: number }
+export interface PveArrive { round: number; unit: PveUnit }
+export interface PveSetup {
+  version: 1; boss: string; name: string;
+  /** starting Core of [you, encounter] */ core: [number, number]; /** energy banked for you at the start (a run relic) */ reserve?: number; /** extra energy for the encounter each round (to the energy cap) */ energy?: number;
+  /** the encounter’s signature unit enters at the start of this round with its Summon (a scripted reveal) */ arrive?: PveArrive; /** a passive: a card whose roundStart/roundEnd triggers run for side 1; never in a hand, deck or discard */ passive?: string; start?: PveUnit[]; phases?: PvePhase[];
+  /** adventure decks may differ in size and copies (the run layer validates them) */ free: true;
+}
+export interface PveState { version: 1; boss: string; name: string; phase: number; passive: string | null; start: number; phases: PvePhase[]; energy: number; arrive: (PveArrive & { done: boolean }) | null }
 export interface Player extends BoardPlayer { deck: CardInst[]; /** hidden choice waiting for the other side */ pick: number[] | null; deckedOut: boolean }
-export interface State extends Board { rules: number; content: string; seed: number; rng: number; players: [Player, Player]; first: Side; initiator: Side; mainPasses: number; windowPasses: number; nextId: number; seq: number }
+export interface State extends Board { rules: number; content: string; seed: number; rng: number; players: [Player, Player]; first: Side; initiator: Side; mainPasses: number; windowPasses: number; nextId: number; seq: number; pve?: PveState }
 export interface ViewPlayer extends BoardPlayer { handCount: number; deckCount: number }
-export interface View extends Board { you: Side; players: [ViewPlayer, ViewPlayer] }
+export interface View extends Board { pve?: SnapPve; you: Side; players: [ViewPlayer, ViewPlayer] }
 
 export type Action =
   | { type: 'mulligan'; side: Side; cards: number[] }
@@ -98,7 +111,8 @@ export type Action =
 
 /** The public board as it stood when an event happened: safe for either player. `def` is the card whose stats and art the unit shows now. */
 export interface SnapUnit extends Unit { def: string; attack: number; health: number; maxHealth: number }
-export interface Snap { round: number; phase: Phase; priority: Side; token: Side; tokenUsed: boolean; stack: StackItem[]; attack: Attack | null; players: { core: number; energy: number; maxEnergy: number; reserve: number; handCount: number; deckCount: number; field: CardInst | null; units: (SnapUnit | null)[]; fused: { slot: number; card: string; champion: number; until: number } | null; fusedOnce: string[] }[] }
+export interface SnapPve { boss: string; name: string; phase: number; phases: number; passive: string | null; nextAt: number | null }
+export interface Snap { pve?: SnapPve; round: number; phase: Phase; priority: Side; token: Side; tokenUsed: boolean; stack: StackItem[]; attack: Attack | null; players: { core: number; energy: number; maxEnergy: number; reserve: number; handCount: number; deckCount: number; field: CardInst | null; units: (SnapUnit | null)[]; fused: { slot: number; card: string; champion: number; until: number } | null; fusedOnce: string[] }[] }
 export interface Clash { attacker: number; blocker: number | null; toBlocker: number; toAttacker: number; toCore: number }
 export type EventBody =
   | { type: 'start'; first: Side }
@@ -141,5 +155,7 @@ export type EventBody =
   | { type: 'reserve'; side: Side; amount: number }
   | { type: 'pass'; side: Side }
   | { type: 'bank'; side: Side; amount: number }
+  | { type: 'arrive'; unit: number; card: string; name: string }
+  | { type: 'phase'; phase: number; name: string; text: string; passive: string }
   | { type: 'outcome'; outcome: Outcome };
 export type GameEvent = EventBody & { seq: number; rev: number; snap: Snap };

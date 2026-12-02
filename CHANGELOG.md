@@ -1,5 +1,9 @@
 # Changelog
 
+## B50 Fracture Legends: The Fractured Paths
+
+- A replayable illustrated roguelite route map alongside standard duels: four hero origins, five chapters (four realms and the Seam), seeded branching maps (duel, elite, boss, shrine, merchant, rest, reward), 15 authored encounters plus all nine guardians, run deck rules (25 to 40 cards, adventure-only upgraded cards, relics, a Glint currency), checkpoint saves with resume, a codex, badges, story scenes and credits, and four difficulty levels. Boss rules use a typed, budgeted PvE extension (rules v3 unchanged; content b50.1; save v4). Adventure cards never enter standard decks or the collection. See `docs/project/B50-STATUS.md`.
+
 ## B49 Fracture Legends: AI and tutorials
 
 - Three computer difficulties (Initiate, Adept, Ascendant) that decide from their own view only, within a node budget and with a legal fallback; the B44 player stays as a benchmark baseline.

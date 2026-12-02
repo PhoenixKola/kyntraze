@@ -1,8 +1,9 @@
 /** The B46 core set: 120 deckable cards (24 per hero allegiance and 24 neutral). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
 import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, When, Who } from '../core/types';
 import { BASE, FORMS } from './champions';
+import { PASSIVES, upgradeOf } from './passives';
 
-export const CONTENT_VERSION = 'b49.1';
+export const CONTENT_VERSION = 'b50.1';
 const ally = (label = 'an ally', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'ally', label, ...o });
 const foe = (label = 'an enemy unit', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'enemy', label, ...o });
 const fighter = (): TargetSpec => foe('an attacking or blocking enemy', { combatant: true });
@@ -162,7 +163,14 @@ const NEUTRAL = set('neutral', [
 /** every deckable card */
 export const CARDS: readonly CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...NEUTRAL];
 /** every definition by id, linked champion states included */
-export const CARD: Readonly<Record<string, CardDef>> = Object.fromEntries([...CARDS, ...FORMS].map(c => [c.id, c]));
+/** adventure-only upgrade copies (`id+`) of every deckable card; not part of CARDS */
+export const UPGRADES: readonly CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
+export const CARD: Readonly<Record<string, CardDef>> = Object.fromEntries([...CARDS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]));
+/** playable from a hand in an adventure deck: any real card or its upgrade; never a linked state or an encounter passive */
+export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.id.startsWith('rule_');
+/** a card the standard game knows: the 120 core cards, never an adventure upgrade, an encounter rule or a linked state */
+export const isStandard = (id: string) => Object.hasOwn(CARD, id) && CARD[id].kind !== 'form' && CARD[id].kind !== 'overdrive' && !CARD[id].base && !id.startsWith('rule_');
+export const baseId = (id: string) => CARD[id]?.base ?? id;
 export const isUnitCard = (c: CardDef) => c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar';
 export const KEYWORDS: Record<'barrier' | 'ward' | 'breach' | 'guard' | 'exhausted' | 'brand' | 'trace' | 'oath', { name: string; text: string }> = {
   barrier: { name: 'Barrier', text: 'Prevents the next damage this unit would take, then is gone.' },
