@@ -190,6 +190,7 @@ function startRound(c: Ctx, round: number) {
   nextGroup(c); emit(c, { type: 'round', round, token: s.token });
   enqueue(c, boardPending(s, 'roundStart')); settle(c); if ((s.phase as string) === 'over') return;
   if (round > 1) { draw(c, 0, 1); draw(c, 1, 1); settle(c); }
+  if (round >= RULES.surge && (s.phase as string) !== 'over') { nextGroup(c); for (const side of [0, 1] as const) damageCore(c, side, round - RULES.surge + 1, false, null); settle(c); }
 }
 /** The Overdrive ends: the champion returns to its highest form keeping its damage, and a survivor's familiar re-forms in its held slot. */
 function unfuse(c: Ctx, side: Side) {

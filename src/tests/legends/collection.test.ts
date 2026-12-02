@@ -54,14 +54,14 @@ describe('deck presets and codes', () => {
 describe('the profile', () => {
   it('carries a B44-B47 profile over, keeping settings and record', () => {
     const s = validate({ v: 1, settings: { speed: 'fast' }, deck: 'vex', opponent: 'kai', record: { wins: 4, losses: 1, draws: 0 } })!;
-    expect([s.v, s.settings.speed, s.deck, s.opponent, s.record.wins, s.shards]).toEqual([2, 'fast', 'vex', 'kai', 4, 100]); expect(collected(s)).toBe(80);
+    expect([s.v, s.settings.speed, s.deck, s.opponent, s.record.wins, s.shards]).toEqual([3, 'fast', 'vex', 'kai', 4, 100]); expect(collected(s)).toBe(80);
   });
   it('repairs hostile values and never loses the starter copies', () => {
     const s = validate({ v: 2, shards: -50, owned: { n_walker: 99, kai_f1: 1, junk: 2, kai_champion: 0 }, decks: [{ id: '../x', cards: {} }, { id: 'pok', name: '', cards: { n_walker: 9, junk: 1 } }, { id: 'pok', cards: {} }], deck: 'gone', claimed: [1, 'a'], ledger: 'x' })!;
     expect([s.shards, s.owned.n_walker, s.owned.kai_champion, s.owned.junk, s.deck]).toEqual([0, 2, 1, undefined, 'kai']); expect(s.decks).toEqual([{ id: 'pok', name: 'Deck', cards: { n_walker: 2 } }]); expect(s.claimed).toEqual(['a']); expect(CARDS.every(c => (s.owned[c.id] ?? 0) <= cap(c.id))).toBe(true);
   });
   it('refuses newer, oversized and unreadable imports, and quarantines damage', () => {
-    expect(parseProfile(JSON.stringify({ v: 3 })).ok).toBe(false); expect(parseProfile('x'.repeat(SIZE_LIMIT + 1)).ok).toBe(false); expect(parseProfile('{').ok).toBe(false); expect(parseProfile(JSON.stringify(blankSave())).ok).toBe(true);
+    expect(parseProfile(JSON.stringify({ v: 4 })).ok).toBe(false); expect(parseProfile('x'.repeat(SIZE_LIMIT + 1)).ok).toBe(false); expect(parseProfile('{').ok).toBe(false); expect(parseProfile(JSON.stringify(blankSave())).ok).toBe(true);
     const kv = mem(); writeSave(kv, { ...blankSave(), shards: 7 }, SAVE_KEY); writeSave(kv, { ...blankSave(), shards: 9 }, SAVE_KEY); kv.setItem(SAVE_KEY, 'broken');
     expect(loadSave(kv, SAVE_KEY).shards).toBe(7); expect(kv.getItem(`${SAVE_KEY}.quarantine`)).toBe('broken'); expect([...kv.map.keys()].every(k => k.startsWith(SAVE_KEY))).toBe(true);
   });

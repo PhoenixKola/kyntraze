@@ -1,5 +1,11 @@
 # Changelog
 
+## B49 Fracture Legends: AI and tutorials
+
+- Three computer difficulties (Initiate, Adept, Ascendant) that decide from their own view only, within a node budget and with a legal fallback; the B44 player stays as a benchmark baseline.
+- An Academy of eight real mini-duel lessons plus an unassisted graduation duel, optional coach hints, and a Practice Lab (choose decks, difficulty, a known position and speed; no rewards or record).
+- Rules version 3: Fracture Surge, from round 10 both Cores take rising damage so duels end in about 13 rounds instead of stalling. Content b49.1: small Sora buffs. Save version 3. See `docs/project/B49-STATUS.md`.
+
 ## B48 Fracture Legends: collection, deck building and progression
 
 - A card library with search, filters, inspector and crafting; a deck builder with shareable deck codes; Echo Shards, one-time milestones and rewards; profile export, import and reset. Practice duels use any card.

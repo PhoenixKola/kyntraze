@@ -1,5 +1,6 @@
 /** Rules and options, shared by the Legends title and the duel's menu. */
 import { Select } from '../../app/ui/Select';
+import { TIERS, TIER_INFO } from '../ai/brain';
 import { KEYWORDS } from '../content/cards';
 import { RULES } from '../core/types';
 import type { Settings, Speed } from '../save/save';
@@ -7,6 +8,7 @@ import type { Settings, Speed } from '../save/save';
 export function Rules() {
   return <div className="lg-rules" data-testid="lg-rules">
     <section><h3>The goal</h3><p>Bring the opposing Core from {RULES.core} to 0. If both fall at the same moment, or after round {RULES.rounds}, the duel is a draw. Needing to draw from an empty deck loses.</p></section>
+    <section><h3>Fracture Surge</h3><p>From round {RULES.surge}, the table fractures: at the start of each round both Cores take damage, 1 in round {RULES.surge} and 1 more every round after. Stalling cannot win, so duels end in about a dozen rounds.</p></section>
     <section><h3>Energy</h3><p>Your energy grows by 1 each round, up to {RULES.energyMax}, and refills. Up to {RULES.reserveMax} unspent energy is banked as <b>reserve</b>, which pays only for Techniques and is spent first.</p></section>
     <section><h3>Rounds and turns</h3><p>Each round one player holds the <b>attack token</b>; it alternates. Players take turns: play one card, attack, or pass. Two passes in a row end the round. You draw 1 card each new round (hand limit {RULES.handMax}).</p></section>
     <section><h3>Attacking</h3><p>The token holder sends 1 to {RULES.slots} ready units, once per round. The defender may give each attacker one ready blocker. Both sides may then answer with Reactive Techniques. Attackers and blockers strike at the same moment; unblocked attackers hit the Core. A lane stays blocked even if its blocker leaves.</p></section>
@@ -20,13 +22,15 @@ export function Rules() {
 }
 const SPEEDS: { value: Speed; label: string; hint: string }[] = [{ value: 'normal', label: 'Normal', hint: 'Full presentation' }, { value: 'fast', label: 'Fast', hint: 'About twice as quick' }, { value: 'instant', label: 'Instant', hint: 'Results only' }];
 export function LegendsOptions({ settings, onSettings }: { settings: Settings; onSettings: (s: Settings) => void }) {
-  const check = (key: 'reduced' | 'sound' | 'autoPass', label: string) => <label className="chk"><input type="checkbox" checked={settings[key]} onChange={e => onSettings({ ...settings, [key]: e.target.checked })} data-testid={`lg-opt-${key}`}/>{label}</label>;
+  const check = (key: 'reduced' | 'sound' | 'autoPass' | 'coach', label: string) => <label className="chk"><input type="checkbox" checked={settings[key]} onChange={e => onSettings({ ...settings, [key]: e.target.checked })} data-testid={`lg-opt-${key}`}/>{label}</label>;
   return <div className="lg-options">
     <Select label="Animation speed" value={settings.speed} onChange={speed => onSettings({ ...settings, speed })} testId="lg-opt-speed" choices={SPEEDS}/>
     {check('reduced', 'Reduced flashes and camera shake')}
     {check('sound', 'Duel sound effects')}
     <Select label="Duel effect volume" value={settings.volume} onChange={volume => onSettings({ ...settings, volume })} testId="lg-opt-volume" choices={[{ value: 'full' as const, label: 'Full' }, { value: 'half' as const, label: 'Half' }, { value: 'low' as const, label: 'Low' }]}/>
     {check('autoPass', 'Pass for me when passing is the only possible answer')}
+    {check('coach', 'Coach hints: one short tip when a choice matters')}
+    <Select label="Opponent difficulty" value={settings.tier} onChange={tier => onSettings({ ...settings, tier })} testId="lg-opt-tier" choices={TIERS.map(t => ({ value: t, label: TIER_INFO[t].name, hint: TIER_INFO[t].blurb }))}/>
     <small>Music and overall volume follow the main Settings screen.</small>
   </div>;
 }

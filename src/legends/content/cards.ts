@@ -2,7 +2,7 @@
 import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, When, Who } from '../core/types';
 import { BASE, FORMS } from './champions';
 
-export const CONTENT_VERSION = 'b46.1';
+export const CONTENT_VERSION = 'b49.1';
 const ally = (label = 'an ally', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'ally', label, ...o });
 const foe = (label = 'an enemy unit', o: Partial<TargetSpec> = {}): TargetSpec => ({ side: 'enemy', label, ...o });
 const fighter = (): TargetSpec => foe('an attacking or blocking enemy', { combatant: true });
@@ -79,15 +79,15 @@ const REN = set('ren', [
 ]);
 
 const SORA = set('sora', [
-  { id: 'sora_champion', name: 'Sora, Starlit Marksman', ...champion('sora'), cost: 3, atk: 2, hp: 5, text: 'Summon: put 1 Star Trace on an enemy unit.' },
+  { id: 'sora_champion', name: 'Sora, Starlit Marksman', ...champion('sora'), cost: 3, atk: 3, hp: 5, text: 'Summon: put 1 Star Trace on an enemy unit.' },
   { id: 'sora_beast', name: 'Dawn Fledgling', ...familiar('sora', 'phoenix', true), cost: 2, atk: 1, hp: 3, text: 'At the end of each round, heal 1 damage from your champion. Fuses with Eventide Seraph Sora.', triggers: [{ when: 'roundEnd', effects: [heal('champion', 1)] }] },
-  { id: 'sora_harrier', name: 'Phase Harrier', kind: 'unit', cost: 3, atk: 3, hp: 3, actor: foeActor('phase_harrier'), text: 'Summon: put 2 Star Trace on an enemy unit.', triggers: [{ when: 'summon', target: foe(), effects: [mark('target', 'trace', 2)] }] },
-  { id: 'sora_voice', name: 'Choir Voice', kind: 'unit', cost: 2, atk: 1, hp: 3, actor: foeActor('choir_line', { ranged: true }), text: 'When this attacks, put 1 Star Trace on the strongest enemy unit.', triggers: [{ when: 'attack', effects: [mark('strongest', 'trace')] }] },
+  { id: 'sora_harrier', name: 'Phase Harrier', kind: 'unit', cost: 3, atk: 3, hp: 4, actor: foeActor('phase_harrier'), text: 'Summon: put 2 Star Trace on an enemy unit.', triggers: [{ when: 'summon', target: foe(), effects: [mark('target', 'trace', 2)] }] },
+  { id: 'sora_voice', name: 'Choir Voice', kind: 'unit', cost: 2, atk: 2, hp: 3, actor: foeActor('choir_line', { ranged: true }), text: 'When this attacks, put 1 Star Trace on the strongest enemy unit.', triggers: [{ when: 'attack', effects: [mark('strongest', 'trace')] }] },
   { id: 'sora_volley', name: 'Azure Volley', kind: 'technique', timing: 'deliberate', cost: 2, text: 'Deal 1 damage to up to 3 enemy units.', targets: [foe('enemy units', { max: 3 })], effects: [hurt('targets', 1)], boost: boost(1, 'Azure Sovereign: put 1 Star Trace on each.', mark('targets', 'trace')) },
   { id: 'sora_lance', name: 'Celestial Lance', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Consume the Star Trace on an enemy unit for 1 damage each, then deal 3 damage to it.', targets: [foe()], effects: [{ op: 'consume', who: 'target', mark: 'trace', per: 1 }, hurt('target', 3)] },
   { id: 'sora_horizon', name: 'Zero Horizon', kind: 'technique', timing: 'deliberate', cost: 5, text: 'Consume every Star Trace on enemy units for 2 damage each, then deal 1 damage to every enemy unit.', effects: [{ op: 'consume', who: 'enemies', mark: 'trace', per: 2 }, hurt('enemies', 1)], boost: boost(2, 'Eventide Seraph: heal 2 damage from each of your units.', heal('allies', 2)) },
   { id: 'sora_prison', name: 'Azure Prison', kind: 'technique', timing: 'deliberate', cost: 2, text: 'Exhaust an enemy unit and put 1 Star Trace on it.', targets: [foe()], effects: [{ op: 'exhaust', who: 'target' }, mark('target', 'trace')], boost: boost(1, 'Azure Sovereign: it also takes 1 damage.', hurt('target', 1)) },
-  { id: 'sora_spear', name: 'Heaven’s Spear', kind: 'technique', timing: 'deliberate', cost: 4, text: 'Deal 3 damage to an enemy unit, and 3 more if it carries Star Trace.', targets: [foe()], effects: [{ op: 'damage', who: 'target', amount: 3, plus: { mark: 'trace', amount: 3 } }], boost: boost(2, 'Eventide Seraph: your champion gains +2 health this round.', buff('champion', 0, 2)) },
+  { id: 'sora_spear', name: 'Heaven’s Spear', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Deal 3 damage to an enemy unit, and 3 more if it carries Star Trace.', targets: [foe()], effects: [{ op: 'damage', who: 'target', amount: 3, plus: { mark: 'trace', amount: 3 } }], boost: boost(2, 'Eventide Seraph: your champion gains +2 health this round.', buff('champion', 0, 2)) },
   { id: 'sora_collapse', name: 'Celestial Collapse', kind: 'technique', timing: 'deliberate', cost: 4, text: 'Put 1 Star Trace on every enemy unit and deal 1 damage to each.', effects: [mark('enemies', 'trace'), hurt('enemies', 1)], boost: boost(1, 'Azure Sovereign: draw 1 card.', draw(1)) },
   { id: 'sora_pierce', name: 'Constellation Pierce', kind: 'technique', timing: 'reactive', cost: 2, text: 'Give an ally +1 health this round. Deal 2 damage to an attacking or blocking enemy unit.', targets: [ally(), fighter()], effects: [buff('target', 0, 1), hurt('second', 2)], boost: boost(1, 'Azure Sovereign: put 1 Star Trace on that enemy.', mark('second', 'trace')) },
   { id: 'sora_descent', name: 'Seraph’s Descent', kind: 'technique', timing: 'reactive', cost: 1, text: 'Give an ally +1 attack and Guard 2 this round.', targets: [ally()], effects: [buff('target', 1), guard('target', 2)], boost: boost(2, 'Eventide Seraph: heal 3 damage from it.', heal('target', 3)) },
