@@ -23,7 +23,7 @@ test('collection to deck to duel to reward', async ({ page }) => {
   await page.getByTestId('lg-tab-milestones').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/milestones-1920.png` });
   await page.getByTestId('lg-library-back').click();
   // duel with the new deck; the QA hook only brings the enemy Core to its last points
-  await page.getByTestId('lg-duel-open').click(); await page.locator('[data-testid^="lg-deck-p"]').first().click();
+  await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-dtab-mine').click(); await page.locator('[data-testid^="lg-deck-p"]').first().click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 });
   await page.evaluate(() => { type Q = { ctl: { state: Record<string, unknown> & { players: Record<string, unknown>[] }; load: (s: unknown) => void; act: (a: unknown) => string | null } }; const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl, s = structuredClone(c.state);
     s.players[0].units = [{ iid: 801, card: 'n_walker', owner: 0, slot: 0, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: {}, exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {} }, null, null, null, null]; s.players[1].units = [null, null, null, null, null]; s.players[1].core = 1; s.players[1].hand = [];
@@ -42,6 +42,6 @@ for (const [w, h] of [[960, 540], [640, 360]]) {
     await page.getByTestId('lg-tab-decks').click(); await page.getByTestId('lg-deck-new').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${SHOTS}/editor-${w}.png` });
     for (const id of ['lg-editor-save', 'lg-editor-status', 'lg-library-back']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     await page.getByTestId('lg-library-back').focus(); await page.keyboard.press('Enter'); await expect(page.getByTestId('lg-decklist')).toBeVisible(); await page.getByTestId('lg-library-back').click();
-    await page.getByTestId('lg-options-open').click(); await page.getByTestId('lg-profile-export').scrollIntoViewIfNeeded(); await page.getByTestId('lg-profile-export').click(); expect(await page.getByTestId('lg-profile-text').inputValue()).toContain('"v":4'); expect(errors).toEqual([]);
+    await page.getByTestId('lg-options-open').click(); await page.getByTestId('lg-optab-profile').click(); await page.getByTestId('lg-profile-export').scrollIntoViewIfNeeded(); await page.getByTestId('lg-profile-export').click(); expect(await page.getByTestId('lg-profile-text').inputValue()).toContain('"v":4'); expect(errors).toEqual([]);
   });
 }

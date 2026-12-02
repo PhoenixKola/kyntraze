@@ -20,7 +20,7 @@ for (const hero of ['kai', 'ren', 'sora', 'vex'] as const) {
     test.setTimeout(240000);
     const context = await browser.newContext({ baseURL, viewport: { width: 1280, height: 720 }, recordVideo: { dir: 'test-results/pw/video', size: { width: 1280, height: 720 } } }), page = await context.newPage();
     const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' || m.text().includes('[legends]')) errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-    await page.goto('/?unlock=all&seed=11'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-opponent').click(); await page.getByTestId(`lg-opponent-${OPPONENT[hero]}`).click(); await page.getByTestId('lg-showcase').check(); await page.getByTestId(`lg-deck-${hero}`).click();
+    await page.goto('/?unlock=all&seed=11'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-opponent').click(); await page.getByTestId(`lg-opponent-${OPPONENT[hero]}`).click(); await page.getByTestId('lg-showcase').check(); await page.getByTestId(`lg-deck-${hero}`).click(); await page.getByTestId('lg-start').click();
     await expect(page.getByTestId('lg-showcase-note')).toBeVisible(); await page.waitForTimeout(700); await page.getByTestId('lg-mulligan-ok').click();
     const champion = page.locator(`[data-testid^="lg-unit-0-"][data-card="${hero}_champion"]`), fused = page.getByTestId('lg-fused-0');
     let merged = false, returned = false, shot = '';

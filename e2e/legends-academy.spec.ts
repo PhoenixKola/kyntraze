@@ -82,7 +82,7 @@ test('academy: all eight lessons can be completed, then the graduation duel is a
 for (const tier of ['initiate', 'adept', 'ascendant'] as const) {
   test(`a whole duel against the ${tier} tier ends legally, with a visible thinking status`, async ({ page }) => {
     test.setTimeout(200000); const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
-    await seed(page, { settings: { tier, coach: false } }); await hub(page); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click();
+    await seed(page, { settings: { tier, coach: false } }); await hub(page); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
     await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 });
     let thought = false;
     for (let i = 0; i < 900; i++) {
