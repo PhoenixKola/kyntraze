@@ -9,6 +9,8 @@ export interface FamSheet { fw: number; fh: number; cols: number; rows: number; 
 export const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, recover: 10, hurt: 11 } as const;
 export const famKey = (art: string, form: number) => `tx-fam-${art}-f${form}`;
 export const famFxKey = (art: string, form: number, kind: 'shot' | 'burst' | 'sigil') => `tx-famfx-${art}-f${form}-${kind}`;
+export const famFuseKey = (art: string, kind: 'wrap' | 'crest' | 'flare') => `tx-famfuse-${art}-${kind}`;
+export const famFuseUrl = (art: string, kind: string) => `${ASSET_BASE}art/fam/fuse_${art}_${kind}.webp`;
 export const famUrl = (art: string, form: number) => `${ASSET_BASE}art/fam/${art}_f${form}.webp`;
 export const famFxUrl = (art: string, form: number, kind: string) => `${ASSET_BASE}art/fam/fx_${art}_f${form}_${kind}.webp`;
 /** drawn width of a 256 px frame, and how high above the floor each beast rides */
@@ -52,11 +54,13 @@ export class FamiliarView {
     this.mode = 'busy'; this.skin(); this.sc.say(MOMENT.merge); const from = { x: this.spr.x, y: this.spr.y }, s0 = this.spr.scaleX; this.spr.setFrame(FAM_FRAMES.move[2]);
     await this.sc.each({ t: 0 }, { t: 1 }, ms, 'Cubic.easeIn', t => { const c = this.owner.chest, a = t * Math.PI * 3.4, r = (1 - t) * 120; this.spr.setPosition(from.x + (c.x - from.x) * t + Math.cos(a) * r, from.y + (c.y - from.y) * t + Math.sin(a) * r * 0.55).setScale(s0 * (1 - 0.75 * t)).setAlpha(1 - t * t * 0.8); if (Math.floor(t * 40) % 3 === 0) this.sc.blip(famFxKey(this.art, this.form, 'burst'), this.spr.x, this.spr.y, { w: 40, a: 0.7 }, 180); });
     this.mode = 'merged'; this.spr.setScale(s0).setAlpha(1);
+    const c = this.owner.chest; void this.sc.pulse(famFuseKey(this.art, 'wrap'), c.x, c.y, { w0: 260, w1: 60, ms: 420, a: 0.9, depth: 10 }); void this.sc.pulse(famFuseKey(this.art, 'crest'), c.x, c.y - 6, { w0: 150, w1: 330, ms: 800, a: 0.8, depth: 5 }); void this.sc.pulse(famFuseKey(this.art, 'flare'), c.x, this.owner.by + 6, { w0: 130, w1: 230, ms: 650, a: 0.85, oy: 0.96, depth: 10 });
   }
   /** re-forms out of the owner and returns to its place */
   async reform() {
     if (this.owner.ko) { this.mode = 'follow'; return; }
     this.mode = 'busy'; this.skin(); this.sc.say(MOMENT.reform); const c = this.owner.chest, h = this.home(), s = SIZE[this.art] / this.sheet.fw;
+    void this.sc.pulse(famFuseKey(this.art, 'flare'), c.x, this.owner.by + 6, { w0: 110, w1: 190, ms: 560, a: 0.8, oy: 0.96, depth: 10 });
     this.spr.setPosition(c.x, c.y).setScale(s * 0.2).setAlpha(0).setFrame(FAM_FRAMES.idle[0]).setVisible(true); this.sc.blip(famFxKey(this.art, this.form, 'sigil'), c.x, this.owner.by + 4, { w: 190, a: 0.9, depth: 5 }, 700);
     await this.sc.tw(this.spr, { x: h.x, y: h.y, scaleX: s, scaleY: s, alpha: 1 }, 620, 'Back.easeOut'); this.mode = 'follow';
   }

@@ -11,7 +11,7 @@ import { CHOREO, EXTRA_FX, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted,
 import { Feedback } from './feedback';
 import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
 import { FOE_ART } from './foeArt';
-import { FamiliarView, famFxKey, famFxUrl, famKey, famUrl, type FamSheet } from './familiarView';
+import { FamiliarView, famFuseKey, famFuseUrl, famFxKey, famFxUrl, famKey, famUrl, type FamSheet } from './familiarView';
 import { Mantle } from './overdrive';
 import { retreat, type Ctx, type DodgeEv, type HitEv } from './moves';
 import { FOE_SOUND, MOMENT, OD_SOUND, REVEAL_SOUND, voiceFor } from './sound';
@@ -58,6 +58,7 @@ export class BattleScene extends Phaser.Scene {
     L.image('tx-bg', `${B}art/tactics/${ENCOUNTERS[this.ctl.encounter].arena}_bg.webp`); L.image('tx-light', `${B}art/tactics/light_overlay.webp`);
     L.json('tx-fam-manifest', `${B}art/fam/manifest.json`);
     for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { for (const kind of ['shot', 'burst', 'sigil'] as const) L.image(famFxKey(FAMILIARS[a.defId].art, f, kind), famFxUrl(FAMILIARS[a.defId].art, f, kind)); });
+    for (const a of this.party()) for (const kind of ['wrap', 'crest', 'flare'] as const) L.image(famFuseKey(FAMILIARS[a.defId].art, kind), famFuseUrl(FAMILIARS[a.defId].art, kind));
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
     const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
