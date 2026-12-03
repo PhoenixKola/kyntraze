@@ -21,6 +21,8 @@ import { PASSIVE_AURA } from './fxPolicy';
 import { CONTOUR, ContourController, EDGE_STATES, edgePalette, formKey, registerContourFilter } from './contourFilter';
 import { HeroFxView } from './heroFxView';
 import { BodyMotion, styleFor } from './bodyMotion';
+/** the clips that perform an automatic strike; a new entry or a restart of one is one beat (render only) */
+const STRIKE_CLIPS = new Set(['BasicPunch', 'RunPunchUpper', 'Lunge', 'Rampage']);
 import { HAIR_ANCHORS_KEY, HAIR_STYLE, HairDriver, type HairTable } from './hairRig';
 import { HairLayer } from './hairLayer';
 import { OutfitLayer } from './outfitLayer';
@@ -55,7 +57,7 @@ export class EntityRenderer {
   private lastY = NaN;
   private moveHold = 0;
   private kaiAura: AuraView | null = null; private kaiAuraState: AuraState | null = null;
-  private flash = 0; private readonly motion = new BodyMotion(); private baseScale = KAI_SCALE;
+  private flash = 0; private readonly motion = new BodyMotion(); private strikeBeat = 0; private wasStrike = false; private lastStrikeFrame = -1; private baseScale = KAI_SCALE;
   private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
   private furyId = 0; private furyBeat = -1; private furyTime = -9;
   /** Ren's last Crimson Fury beat and how long ago it landed, from the real ren_auto events (null before the first one) */
@@ -156,7 +158,8 @@ export class EntityRenderer {
   /** B21.1: spring lean / squash / bob around the feet for the current hero state (identity while dead, in a reveal or frozen). */
   private applyMotion(state: GameState, dt: number, hero: 'kai' | 'ren' | 'sora' | 'vex', reduced: boolean, hurt: boolean, dashing: boolean, clip: string, facing: string) {
     const p = state.player, frozen = !!state.cinema || clip === 'Transform' || state.phase !== 'running', cast = state.cast ?? state.hx.act;
-    const m = this.motion.update({ dt, style: styleFor(hero, p.form), vx: this.velX, vy: this.velY, maxSpeed: p.speed * 1.2, dashing, dashDx: p.dashDx, dashDy: p.dashDy, casting: !!cast, released: !!cast && cast.released, hurt, hurtDir: facing === 'east' ? -1 : 1, alive: p.hp > 0, frozen, reduced });
+    const fr = Number(this.hero.frame.name), striking = STRIKE_CLIPS.has(clip); if (striking && (!this.wasStrike || fr < this.lastStrikeFrame)) this.strikeBeat++; this.wasStrike = striking; this.lastStrikeFrame = striking ? fr : -1;
+    const m = this.motion.update({ dt, strikeBeat: this.strikeBeat, flying: p.flyT > 0, facing: facing === 'east' ? 1 : facing === 'west' ? -1 : 0, style: styleFor(hero, p.form), vx: this.velX, vy: this.velY, maxSpeed: p.speed * 1.2, dashing, dashDx: p.dashDx, dashDy: p.dashDy, casting: !!cast, released: !!cast && cast.released, hurt, hurtDir: facing === 'east' ? -1 : 1, alive: p.hp > 0, frozen, reduced });
     const bank = state.player.flyT > 0 ? Math.max(-0.4, Math.min(0.4, this.velX / 520)) : 0;
     for (const s of [this.hero, this.legs]) { s.setRotation(m.rot + bank).setScale(this.baseScale * m.sx, this.baseScale * m.sy); }
     // B28: Voidheart Exile hovers a few px above his GROUND collision feet (the shadow and every gameplay position stay on the ground); flight uses its own lift

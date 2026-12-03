@@ -29,7 +29,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
       <header className="rx-head">
         <img className="rx-crest" src={`${base}ui/${won ? 'victory-crest' : 'defeat-crest'}.png`} alt="" draggable={false}/>
         <div className="rx-titles">
-          <p className="eyebrow rx-eyebrow" data-testid="result-hero">{chron ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ') : won ? 'THE NULL SERAPH IS DOWN' : 'CONNECTION TO THE ZONE LOST'}</p>
+          <p className="eyebrow rx-eyebrow" data-testid="result-hero">{chron ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ') : `${heroName} · ${won ? 'THE NULL SERAPH IS DOWN' : 'CONNECTION TO THE ZONE LOST'}`}</p>
           <h2 id="result-title" className="rx-title">{chron ? (won ? 'CHAPTER COMPLETE' : 'MISSION FAILED') : won ? 'THE FRACTURE HOLDS' : 'RUN TERMINATED'}</h2>
           {chron ? <p className="rx-sub" data-testid="chron-result">{chron.name}{won ? (chron.reward > 0 ? ` · first clear +${chron.reward} Marks` : ' · replay, no second reward') : ' · nothing is lost. Try again, or step back to the map.'}</p> : won && <p className="rx-sub">{heroName} sealed the rift. The zone falls quiet.</p>}
           {s.b22Crest && <p className="res-b22crest rx-equipped" data-testid="res-b22crest"><img src={`${base}ui/crests/${s.b22Crest}_s.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }}/>EQUIPPED CREST · {COSMETICS.find(c => c.id === s.b22Crest)?.name.toUpperCase() ?? ''}</p>}
