@@ -11,6 +11,7 @@ import { BOSS_DOWN, scenes } from '../adventure/story';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 import { CardFace, artUrl } from './Card';
+import { Seg, lgArt } from './Kit';
 import '../adventure.css';
 
 const bg = (key: string) => (ART.has(key) ? { backgroundImage: `url(${artUrl(key)})` } : undefined);
@@ -20,7 +21,8 @@ type View = 'hub' | 'hero' | 'run' | 'codex' | 'badges' | 'how' | 'credits';
 
 export interface AdventureProps { /** coming back from a duel: land on the run, not the menu */ fromDuel?: boolean; /** the unlock-all store: every difficulty and codex entry is open */ everything: boolean; /** what the last duel paid (boss and badge notes), kept by the screen that ran it */ notes: string[]; onNotes: (n: string[]) => void; save: LegendsSave; onSave: (s: LegendsSave) => void; onFight: (fight: Fight, run: Run, practice: boolean) => void; onBack: () => void; makeSeed: () => number }
 
-function Ico({ kind, size = '' }: { kind: string; size?: string }) { return ART.has(ICON[kind]) ? <img className={`ico ${size}`} src={artUrl(ICON[kind])} alt="" draggable={false}/> : <span className={`ico plain ${size}`} aria-hidden="true">{kind[0].toUpperCase()}</span>; }
+const ND: Record<string, string> = { duel: 'nd_duel', elite: 'nd_elite', boss: 'nd_boss', shrine: 'nd_shrine', merchant: 'nd_shop', rest: 'nd_rest', reward: 'nd_cache' };
+function Ico({ kind, size = '' }: { kind: string; size?: string }) { if (ND[kind]) return <img className={`ico nd ${size}`} src={lgArt(ND[kind])} alt="" draggable={false}/>; return ART.has(ICON[kind]) ? <img className={`ico ${size}`} src={artUrl(ICON[kind])} alt="" draggable={false}/> : <span className={`ico plain ${size}`} aria-hidden="true">{kind[0].toUpperCase()}</span>; }
 
 /* ------------------------------------------------------------------ story */
 function Story({ hero, ids, onDone }: { hero: HeroId; ids: string[]; onDone: (read: string[]) => void }) {
@@ -169,7 +171,8 @@ function HeroPick({ save, everything, onBegin, onBack }: { everything: boolean; 
     <section className="sheet"><h1>CHOOSE YOUR ORIGIN</h1>
       <div className="origins" role="radiogroup" aria-label="Hero">{ORIGINS.map(x => <button key={x.hero} type="button" role="radio" aria-checked={hero === x.hero} className={`origin ${x.hero} ${hero === x.hero ? 'on' : ''}`} onClick={() => setHero(x.hero)} data-testid={`lg-ad-origin-${x.hero}`} {...(hero === x.hero ? { 'data-pad-default': true } : {})}><span className="art" style={bg(x.art)}/><b>{cap1(x.hero)}</b><small>{x.realm} · {p.heroWins[x.hero]} wins</small></button>)}</div>
       <div className="detail"><h2>{o.name}</h2><p>{o.line}</p><p><b>Start:</b> the {cap1(hero)} starter deck (30 cards, adventure rules: 25 to 40 cards), {RUN.core} Core, {RUN.startGlints} Glints and the relic <b>{r.glyph} {r.name}</b>: {r.text}</p></div>
-      <label className="asc">Difficulty <select value={asc} onChange={e => setAsc(Number(e.target.value))} data-testid="lg-ad-asc">{Array.from({ length: top + 1 }, (_, i) => <option key={i} value={i}>{i === 0 ? 'Standard' : `Ascension ${i}: foes have ${i * 2} more Core${i >= 2 ? ', legends play at full skill' : ''}`}</option>)}</select></label>
+      {top === 0 ? <p className="asc" data-testid="lg-ad-asc">Difficulty: <b>Standard</b> <small>more levels unlock as you win</small></p>
+        : <Seg label="Difficulty" value={String(asc)} onChange={v => setAsc(Number(v))} testId="lg-ad-asc" note={asc === 0 ? 'The standard route.' : `Foes have ${asc * 2} more Core${asc >= 2 ? ', legends play at full skill' : ''}.`} options={Array.from({ length: top + 1 }, (_, i) => ({ value: String(i), label: i === 0 ? 'Standard' : `Ascension ${i}` }))}/>}
       <div className="row"><button type="button" className="lg-btn quiet" onClick={onBack} data-pad-cancel data-testid="lg-ad-hero-back">BACK</button><button type="button" className="lg-btn primary" onClick={() => onBegin(hero, asc)} data-testid="lg-ad-begin" data-pad-start>WALK THE PATH</button></div></section></main>;
 }
 function Codex({ save, everything, onBack }: { everything: boolean; save: LegendsSave; onBack: () => void }) {

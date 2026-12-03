@@ -59,11 +59,23 @@ export class Cinema {
     if (this.sc.skipping) return; lgCue('crack', 0.9);
     for (let i = 0; i < (this.calm ? 5 : n); i++) { const a = (i / n) * Math.PI * 2 + 0.3, s = this.sc.add.triangle(at.x, at.y, 0, 14, 6, 0, 12, 18, tint, 0.95).setDepth(89).setAngle(i * 47); this.sc.fade(s, { x: at.x + Math.cos(a) * (70 + (i % 3) * 26), y: at.y + Math.sin(a) * (54 + (i % 4) * 18) + 20, angle: i * 47 + 220, alpha: 0 }, 520); }
   }
-  /** a card back leaves its deck for a hand; a burned one turns to embers */
+  /** the real card back of a side (yours warm, theirs cool) as a scene texture */
+  private async back(side: Side) {
+    const key = `lg-back-${side}`; if (this.sc.textures.exists(key)) return key;
+    await new Promise<void>(res => { const l = this.sc.load; l.image(key, `${ASSET_BASE}art/legends/b53/${side === 0 ? 'back_you' : 'back_foe'}.webp`); l.once('complete', () => res()); l.once('loaderror', () => res()); l.start(); });
+    return key;
+  }
+  /** A card back arcs from its deck to a hand; a burned one turns to embers. Your own draws are shown by the hand itself, which lands the real face. */
   async draw(side: Side, burned: boolean) {
     if (this.sc.skipping) return; const from = deckAt(side), to = side === 0 ? { x: 640, y: 640 } : { x: 640, y: 28 };
-    const c = this.sc.add.rectangle(from.x, from.y, 52, 74, 0x1a1546, 1).setStrokeStyle(3, 0xc99a52).setDepth(90);
-    this.sc.props.add(c); lgCue('draw'); await this.sc.tw(c, { x: to.x, y: to.y, angle: side ? 180 : 360 }, 220, 'Cubic.easeOut'); this.sc.props.delete(c); c.destroy();
+    lgCue('draw');
+    if (side === 1 || burned) {
+      const key = await this.back(side); if (this.sc.skipping) return;
+      const c = this.sc.textures.exists(key) ? this.sc.add.image(from.x, from.y, key).setDisplaySize(52, 74) : this.sc.add.rectangle(from.x, from.y, 52, 74, 0x1a1546, 1);
+      c.setDepth(90); this.sc.props.add(c); const o = { t: 0 };
+      await this.sc.tw(o, { t: 1, onUpdate: () => { const k = o.t, e = k * k * (3 - 2 * k); c.setPosition(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 70).setAngle(e * (side ? 200 : 340)).setScale(1 + Math.sin(Math.PI * e) * 0.25); } }, 480, 'Linear');
+      this.sc.props.delete(c); c.destroy();
+    } else await this.sc.wait(260);
     if (burned) { lgCue('burn'); this.sc.rising(to, 0xff6a2a, 20); this.sc.number(to, 'BURNED', '#ff9a5a', 28); await this.sc.wait(360); }
   }
   /** a card's own picture travels or unfurls (relic to wearer, field onto the table) */

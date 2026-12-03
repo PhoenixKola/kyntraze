@@ -1,6 +1,6 @@
 /** The card library: browse, filter, inspect and craft the collection, build and share decks, and follow the milestones. */
 import { useState, type CSSProperties } from 'react';
-import { ModalX } from '../../app/ui/Chrome';
+import { Ic, LgClose as ModalX } from './Kit';
 import { Select } from '../../app/ui/Select';
 import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deployProblem, encodeDeck, expand, missing, ownedCount, price, toDeck } from '../collection/economy';
 import { ART } from '../content/artList';
@@ -27,7 +27,7 @@ export function Library({ save, everything, onSave, onBack }: Props) {
     <div className={`lg-library-bg ${ART.has('lib_bg') ? '' : 'plain'}`} aria-hidden="true" style={ART.has('lib_bg') ? { backgroundImage: `url(${artUrl('lib_bg')})` } : undefined}/>
     <header><button type="button" className="lg-btn" onClick={() => (editing ? setEditing(null) : onBack())} data-testid="lg-library-back" data-pad-cancel>← {editing ? 'DECKS' : 'LEGENDS'}</button>
       <h1>{editing ? 'DECK BUILDER' : 'COLLECTION & DECKS'}</h1>
-      <p data-testid="lg-shards"><b>{everything ? '∞' : save.shards}</b> Echo Shards · <b data-testid="lg-collected">{collected(save, everything)}</b>/{CARDS.length} cards</p></header>
+      <p data-testid="lg-shards"><Ic n="rs_shard"/> <b>{everything ? '∞' : save.shards}</b> Echo Shards · <b data-testid="lg-collected">{collected(save, everything)}</b>/{CARDS.length} cards</p></header>
     {editing ? <Editor key={editing.id} preset={editing} save={save} everything={everything} onDone={p => { onSave({ ...save, decks: save.decks.some(d => d.id === p.id) ? save.decks.map(d => (d.id === p.id ? p : d)) : [...save.decks, p] }); setEditing(null); }}/>
       : <><nav role="tablist">{(['cards', 'decks', 'milestones'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} className={`lg-btn ${tab === t ? 'primary' : ''}`} onClick={() => setTab(t)} data-testid={`lg-tab-${t}`} {...(tab === t ? { 'data-pad-default': true } : {})}>{t.toUpperCase()}</button>)}</nav>
         {tab === 'cards' ? <Browser save={save} everything={everything} onSave={onSave}/> : tab === 'decks' ? <Decks save={save} everything={everything} onSave={onSave} onEdit={setEditing}/> : <Milestones save={save} everything={everything}/>}</>}
@@ -53,7 +53,7 @@ function Browser({ save, everything, onSave }: Omit<Props, 'onBack'>) {
       <Select label="Sort by" value={f.sort} onChange={sort => set({ sort: sort as Filters['sort'] })} testId="lg-f-sort" choices={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}/>
       <button type="button" className="lg-btn quiet" onClick={() => set(CLEAR)} data-testid="lg-f-reset">RESET</button>
     </div>
-    <div className="lg-grid">{list.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map(c => { const have = ownedCount(save, c.id, everything); return <button key={c.id} type="button" className={have ? '' : 'unowned'} onClick={() => setOpen(c.id)} data-testid={`lg-card-${c.id}`} aria-label={`${c.name}, ${have} of ${cap(c.id)} owned`}><CardFace card={c.id}/><em>{have ? `${have}/${cap(c.id)}` : `NOT OWNED · ${price(c.id)}`}</em></button>; })}
+    <div className="lg-grid">{list.slice(at * PER_PAGE, (at + 1) * PER_PAGE).map(c => { const have = ownedCount(save, c.id, everything); return <button key={c.id} type="button" className={have ? '' : 'unowned'} onClick={() => setOpen(c.id)} data-testid={`lg-card-${c.id}`} aria-label={`${c.name}, ${have} of ${cap(c.id)} owned`}><CardFace card={c.id}/><Ic n={`ra_${c.rarity}`} className="lg-rar"/><em>{have ? `${have}/${cap(c.id)}` : `NOT OWNED · ${price(c.id)}`}</em></button>; })}
       {!list.length && <p>No card matches those filters.</p>}</div>
     <footer><button type="button" className="lg-btn" disabled={at === 0} onClick={() => setPage(at - 1)} data-testid="lg-prev">‹ PREVIOUS</button><span data-testid="lg-page">{list.length} cards · page {at + 1} of {pages}</span><button type="button" className="lg-btn" disabled={at >= pages - 1} onClick={() => setPage(at + 1)} data-testid="lg-next">NEXT ›</button></footer>
     {open && <Inspector id={open} save={save} everything={everything} onSave={onSave} onClose={() => setOpen(null)}/>}
@@ -67,7 +67,7 @@ function Inspector({ id, save, everything, onSave, onClose }: { id: string; save
     <h2>{c.name}</h2>
     {zoom ? <button type="button" className="lg-zoom" onClick={() => setZoom(false)} aria-label="Close the large illustration"><img src={artUrl(`cards/${id}`)} alt={c.name}/></button>
       : <div className="lg-inspect-row"><CardFace card={id} className="big"/><div>
-        <p><b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
+        <p><Ic n={`ra_${c.rarity}`}/> <b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
         <ul>{c.boost && <li><b>{c.boost.with ? 'Linked' : 'Awakened'}</b> {c.boost.text}</li>}{keywordsIn(c).map(k => <li key={k.name}><b>{k.name}</b> {k.text}</li>)}</ul>
         <p data-testid="lg-owned">Owned {have} of {cap(id)}</p>
         {!everything && <><button type="button" className="lg-btn primary" disabled={!tried.ok} onClick={() => { if (tried.ok) onSave(tried.save); }} data-testid="lg-craft">CRAFT A COPY · {price(id)}</button>{!tried.ok && <small data-testid="lg-craft-why">{tried.why}</small>}</>}
@@ -94,7 +94,7 @@ function Decks({ save, everything, onSave, onEdit }: Omit<Props, 'onBack'> & { o
       <button type="button" className="lg-btn" onClick={() => setShared(encodeDeck(p))} data-testid="lg-preset-share">CODE</button>
       <button type="button" className="lg-btn danger" onClick={() => { if (removing !== p.id) { setRemoving(p.id); return; } onSave({ ...save, deck: save.deck === p.id ? 'kai' : save.deck, decks: save.decks.filter(x => x.id !== p.id) }); setRemoving(null); }} data-testid="lg-preset-delete">{removing === p.id ? 'CONFIRM DELETE' : 'DELETE'}</button></article>; })}
       {!save.decks.length && <p>No decks of your own yet. Start a new one, or copy a starter:</p>}</div>
-    <div className="lg-copy">{DECKS.map(d => <button key={d.id} type="button" className="lg-btn quiet" disabled={full} onClick={() => add(`${d.name} copy`, Object.fromEntries(d.list))} data-testid={`lg-copy-${d.id}`}>COPY {d.name.toUpperCase()}</button>)}</div>
+    <div className="lg-copy">{DECKS.map(d => <button key={d.id} type="button" className="lg-btn quiet" disabled={full} onClick={() => add(`${d.name} copy`, Object.fromEntries(d.list))} data-testid={`lg-copy-${d.id}`} title="Makes an editable deck from this list. It does not grant cards you do not own.">Use {d.name} as template</button>)}</div>
   </section>;
 }
 

@@ -55,6 +55,7 @@ export async function sheetsFor(def: string, side: Side): Promise<Sheet[]> {
 const MANTLE_SIZE = 0.84;
 interface Piece { im: Phaser.GameObjects.Image; frames: string[]; dx: number; dy: number; scale: number; i: number }
 export class Actor {
+  /** playback tempo of the table (set by the scene): hero clips run at this fraction of their authored speed so they match the scene's waits */ static tempo = 1;
   readonly spr: Phaser.GameObjects.Sprite; private readonly rim: (Phaser.GameObjects.Sprite & { dx: number; dy: number })[]; private readonly scan: Phaser.GameObjects.Sprite; private readonly base: Phaser.GameObjects.Graphics; private readonly cone: Phaser.GameObjects.Image; private readonly shadow: Phaser.GameObjects.Ellipse; private readonly marks: Phaser.GameObjects.Graphics; private readonly mantle: Piece[] = [];
   home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private art: string; private flip: boolean; /** which way it faces now; it turns toward whatever it strikes and turns home again */ facing: 'east' | 'west'; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
@@ -153,7 +154,7 @@ export class Actor {
   has(name: string) { return this.hero && !!this.clips[name] && this.scene.textures.exists(this.clips[name].key); }
   /** plays a hero clip; returns its length in ms and the moment its blow lands */
   clip(name: string, rate = 1, loop = false): { total: number; impact: number } {
-    const c = this.has(name) ? this.clips[name] : this.clips.Idle; this.busy = true; this.spr.setOrigin(c.ox, c.oy); this.spr.play({ key: c.key, frameRate: c.fps * rate, repeat: loop ? -1 : 0 }, true);
+    const c = this.has(name) ? this.clips[name] : this.clips.Idle; this.busy = true; this.spr.setOrigin(c.ox, c.oy); this.spr.play({ key: c.key, frameRate: (c.fps * rate) / Actor.tempo, repeat: loop ? -1 : 0 }, true);
     return { total: (c.frames / (c.fps * rate)) * 1000, impact: (c.impact / (c.fps * rate)) * 1000 };
   }
   place(x: number, y: number) { this.spr.setPosition(x, y); this.shadow.setPosition(x, y + 4 + this.lift); }
