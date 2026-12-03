@@ -9,9 +9,13 @@ export function foldEvents(events: readonly BEvent[]): Record<number, Folded> {
     switch (e.kind) {
       case 'spawn': out[e.actor] = { cell: e.cell, hp: e.hp, max: e.amount, alive: true, shield: 0 }; break;
       case 'move': u.cell = e.to; break;
+      case 'dash': u.cell = e.to; break;
+      case 'knock': t.cell = e.to; break;
+      case 'summon': out[e.actor] = { cell: e.cell, hp: e.hp, max: e.amount, alive: true, shield: 0 }; break;
+      case 'expire': if (!u.alive) throw new Error(`unit ${e.actor} expired after dying`); u.alive = false; break;
       case 'hit': t.shield -= e.absorbed; t.hp = e.hp; break;
       case 'heal': t.hp = e.hp; break;
-      case 'shield': t.shield += e.amount; break;
+      case 'shield': t.shield = Math.max(0, t.shield + e.amount); break;
       case 'death': if (!u.alive) throw new Error(`unit ${e.actor} died twice`); u.alive = false; break;
       default: break;
     }

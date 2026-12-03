@@ -43,13 +43,17 @@ describe('battle', () => {
       for (const e of r.events) {
         if (e.tick !== lastTick) { for (const a of arrive.filter(x => x.at <= e.tick)) { if (dest.has(a.uid)) { cell.set(a.uid, dest.get(a.uid)!); dest.delete(a.uid); } } for (let i = arrive.length - 1; i >= 0; i--) if (arrive[i].at <= e.tick) arrive.splice(i, 1); check(); lastTick = e.tick; }
         if (e.kind === 'move') { dest.set(e.actor, e.to); arrive.push({ at: e.tick + e.dur, uid: e.actor }); }
-        if (e.kind === 'death') { alive.delete(e.actor); dest.delete(e.actor); }
+        if (e.kind === 'dash') cell.set(e.actor, e.to);
+        if (e.kind === 'knock') cell.set(e.target, e.to);
+        if (e.kind === 'summon') { alive.add(e.actor); cell.set(e.actor, e.cell); }
+        if (e.kind === 'death' || e.kind === 'expire') { alive.delete(e.actor); dest.delete(e.actor); }
+        check();
       }
       for (const sp of specs) { const f = folded[sp.uid]; expect(f.alive).toBe(r.survivors.includes(sp.uid)); expect(f.hp).toBeGreaterThanOrEqual(0); if (f.alive) expect(f.hp).toBeLessThanOrEqual(f.max); }
       if (r.reason === 'wipe') expect(r.winner === 0 ? specs.filter(s => s.side === 1).every(s => !folded[s.uid].alive) : specs.filter(s => s.side === 0).every(s => !folded[s.uid].alive)).toBe(true);
       let healthy = true; for (const e of r.events) if (e.kind === 'hit' || e.kind === 'heal') healthy = healthy && e.hp >= 0; expect(healthy).toBe(true);
     }
-  });
+  }, 60000);
   it('a melee unit walks to an adjacent cell and a ranged unit holds its range', () => {
     const m = simulate([{ uid: 1, def: 'kai', rank: 1, side: 0, cell: cellId(3, 7) }, { uid: 2, def: 'aegis', rank: 1, side: 1, cell: cellId(3, 0) }], 1);
     expect(m.events.filter(e => e.kind === 'move' && e.actor === 1).length).toBeGreaterThan(3);

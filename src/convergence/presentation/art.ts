@@ -1,6 +1,6 @@
 /** Art adapter: reads the approved Rush hero manifests and the Tactics foe strips without altering them, and describes how each Convergence unit is drawn. */
 import { ASSET_BASE } from '../../app/assetBase';
-import { FOE_ART, type FoeArt } from '../../tactics/presentation/foeArt';
+import { FOE_ART, type FoeArt, type FoeFrames } from '../../tactics/presentation/foeArt';
 import { UNIT, UNITS, type UnitDef } from '../content/units';
 
 export interface Clip { key: string; url: string; frames: number; fps: number; fw: number; fh: number; ox: number; oy: number; release: number; loop: boolean }
@@ -10,10 +10,13 @@ const CAST_CLIP: Record<string, string> = { kai: 'Slam', ren: 'Sphere', sora: 'B
 const NEED = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death'] as const;
 export const artBase = ASSET_BASE;
 export const heroUrl = (hero: string, p: string) => `${ASSET_BASE}art/${hero}/east/${p}`;
-export const foeUrl = (key: string) => `${ASSET_BASE}art/tactics/foe/${key}.webp`;
+export const foeUrl = (key: string) => key.startsWith('fam-') ? `${ASSET_BASE}art/fam/${key.slice(4)}_f0.webp` : `${ASSET_BASE}art/tactics/foe/${key}.webp`;
 export const portraitUrl = (def: UnitDef): string => def.hero ? (def.hero === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${def.hero}-portrait-base.webp`) : foeUrl(def.foe!);
-/** display height of each unit in cell widths (feet to top of head) */
-export const HEIGHT: Record<string, number> = { aegis: 1.12, lancer: 1.02, cantor: 1.02, scribe: 1.02, kai: 1.06, ren: 1.1, sora: 1.06, vex: 1.06 };
+
+const FAMF: FoeFrames = { idle: 0, walk: [4, 5, 6, 7], windup: 8, strike: 9, hurt: 11, death: [11] };
+/** celestial familiar grid sheets (4 columns, 12 frames); origin sits `hover` px under the body pivot so the beast floats above its cell */
+const fam = (fw: number, fh: number, px: number, py: number, hover: number): FoeArt => ({ fw, fh, count: 12, ox: px / fw, oy: (py + hover) / fh, scale: 1, hpTop: 0, w: 0, hover: true, frames: FAMF });
+export const FAM_ART: Record<string, FoeArt> = { 'fam-dragon': fam(256, 256, 126, 122, 46), 'fam-fox': fam(256, 256, 120, 128, 26), 'fam-phoenix': fam(256, 192, 141, 92, 62), 'fam-guardian': fam(256, 256, 136, 116, 46) };
 
 export interface ArtTables { heroes: Record<string, HeroClips>; foes: Record<string, FoeArt> }
 export async function loadArtTables(fetcher: typeof fetch = fetch): Promise<ArtTables> {
@@ -27,7 +30,7 @@ export async function loadArtTables(fetcher: typeof fetch = fetch): Promise<ArtT
     const set: HeroClips = {}; for (const n of NEED) { const c = clip(n, n); if (c) set[n] = c; }
     const cast = clip(CAST_CLIP[h], 'Cast'); if (cast) set.Cast = cast; heroes[h] = set;
   }
-  return { heroes, foes: FOE_ART };
+  return { heroes, foes: { ...FOE_ART, ...FAM_ART } };
 }
 export const defsUsed = (ids: Iterable<string>): UnitDef[] => [...new Set(ids)].map(id => UNIT[id]).filter(Boolean);
 export const ALL_DEFS = UNITS;

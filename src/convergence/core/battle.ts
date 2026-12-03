@@ -1,90 +1,199 @@
-/** Deterministic auto-battle on the 7x8 board at 20 ticks per second. Pure: it takes unit specs and a seed, returns the full event log. Rules (policy, versioned with RULES_VERSION):
+/** Deterministic auto-battle on the 7x8 board at 20 ticks per second. Pure: unit specs plus a seed in, a full event log out. Policy (versioned with RULES_VERSION):
  *  - units act in ascending uid order; damage lands immediately but deaths are swept at the end of the tick, so same-tick hits are simultaneous and nobody dies twice;
- *  - movement reserves the destination cell when it starts, so units never overlap; a blocked unit steps toward the target or waits a few ticks;
- *  - basic attack = windup, impact check (target alive and still in range, else a miss), recovery; energy +10 per hit dealt, +5 per hit taken, cast at 100 when the ability has a valid target;
- *  - mitigation damage*100/(100+defence), minimum 1, shield first; shields last the fight and are capped at half of max HP;
- *  - the fight ends when a side has no living units or at 30 logical seconds (survivor HP fraction, then survivor count, else a draw). */
-import { RANK_ABILITY, RANK_STAT, UNIT, type Ability, type UnitDef } from '../content/units';
+ *  - movement reserves the destination cell when it starts; dashes and knockbacks only use cells that are free and unreserved;
+ *  - basic attack = windup, impact check (target alive and in range, else a miss), recovery; energy +10 (+trait) per basic hit dealt, +5 per hit taken; cast at 100 when the ability has a valid target;
+ *  - mitigation damage*100/(100+defence), minimum 1, shield first; shields last 8 s and are capped at half of max HP;
+ *  - stun and root refresh (never stack) and grant 1 s of immunity afterwards, so nothing can be chain-locked; slow and expose refresh to the strongest value;
+ *  - summons: lifetime and a cap per summoner, expire with their summoner, never count as survivors, for the HP comparison or for ending a fight;
+ *  - the fight ends when a side has no living real units, or at 30 logical seconds (survivor HP fraction, then survivor count, else a draw). */
+import { RANK_ABILITY, RANK_STAT, SUMMONS, defOf, type Ability, type Status, type SummonDef, type UnitDef } from '../content/units';
+import { clampMods, type Mods } from '../content/mods';
 import { Rng, hash32 } from './rng';
 import { CELLS, distance, neighbors } from './hex';
 
-export const TICK_HZ = 20, CAP_TICKS = 600, RULES_VERSION = 'cv-0.1';
-export interface BattleSpec { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number }
-export type EvKind = 'spawn' | 'move' | 'attack' | 'hit' | 'miss' | 'cast' | 'heal' | 'shield' | 'stun' | 'interrupt' | 'death' | 'end';
+export const TICK_HZ = 20, CAP_TICKS = 600, RULES_VERSION = 'cv-0.2';
+export interface BattleSpec { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number; mods?: Partial<Mods> }
+export type EvKind = 'spawn' | 'move' | 'attack' | 'hit' | 'miss' | 'cast' | 'heal' | 'shield' | 'stun' | 'interrupt' | 'death' | 'end' | 'dash' | 'knock' | 'status' | 'zone' | 'summon' | 'expire' | 'energy';
 export interface BEvent { seq: number; tick: number; kind: EvKind; actor: number; target: number; from: number; to: number; cell: number; amount: number; absorbed: number; hp: number; energy: number; ability: string; dur: number }
-export interface Tally { dealt: number; taken: number; healed: number; kills: number }
-export interface BattleResult { winner: 0 | 1 | null; reason: 'wipe' | 'cap' | 'draw'; ticks: number; survivors: number[]; events: BEvent[]; hash: number; tally: Record<number, Tally>; hpLeft: [number, number]; hpStart: [number, number] }
+export interface Tally { dealt: number; taken: number; healed: number; kills: number; casts: number }
+export interface BattleResult { winner: 0 | 1 | null; reason: 'wipe' | 'cap' | 'draw'; ticks: number; survivors: number[]; events: BEvent[]; hash: number; tally: Record<number, Tally>; hpLeft: [number, number]; hpStart: [number, number]; stalls: number }
 
 interface U {
-  idx: number; uid: number; d: UnitDef; rank: 1 | 2 | 3; side: 0 | 1; cell: number; dest: number; max: number; hp: number; atk: number; shield: number; energy: number; alive: boolean;
-  phase: 'idle' | 'move' | 'windup' | 'cast' | 'recover'; t: number; tgt: number; castTgt: number; stun: number; ps: number;
+  idx: number; uid: number; d: UnitDef; rank: 1 | 2 | 3; side: 0 | 1; cell: number; dest: number; max: number; hp: number; atk: number; armor: number; resist: number; m: Mods;
+  shield: number; shieldT: number; energy: number; alive: boolean; phase: 'idle' | 'move' | 'windup' | 'cast' | 'recover'; t: number; tgt: number; castTgt: number; ps: number;
+  stun: number; immStun: number; root: number; immRoot: number; slow: number; slowPct: number; expose: number; exposePct: number; mark: [number, number];
+  real: boolean; owner: number; ttl: number; lastUsed: boolean;
 }
-const STUN_TICKS = 30, BLOCK_WAIT = 4;
+interface Zone { owner: number; side: 0 | 1; cell: number; radius: number; left: number; next: number; gap: number; raw: number; status?: Status; type: UnitDef['type']; ability: string }
+/** from SURGE_FROM every blow hits harder (+SURGE_PER_100 per 100 ticks) so stalemates between tanks and healers always resolve */
+const SURGE_FROM = 300, SURGE_PER_100 = 0.7;
+const STUN_IMM = 20, SHIELD_LIFE = 160, MARK_TICKS = 120, MARK_CAP = 2, BLOCK_WAIT = 4, SUMMON_UID = 100000;
+const minTicks = (x: number) => Math.max(2, Math.round(x));
 
 export function simulate(specs: readonly BattleSpec[], seed: number): BattleResult {
-  const rng = new Rng(hash32(seed, 'battle')), events: BEvent[] = [], tally: Record<number, Tally> = {}, lastHit = new Map<number, number>();
-  const units: U[] = [...specs].sort((a, b) => a.uid - b.uid).map((s, idx) => {
-    const d = UNIT[s.def]; if (!d) throw new Error(`unknown unit ${s.def}`);
-    const m = RANK_STAT[s.rank]; tally[s.uid] = { dealt: 0, taken: 0, healed: 0, kills: 0 };
-    return { idx, uid: s.uid, d, rank: s.rank, side: s.side, cell: s.cell, dest: -1, max: Math.floor(d.hp * m), hp: Math.floor(d.hp * m), atk: Math.floor(d.atk * m), shield: 0, energy: d.energy, alive: true, phase: 'idle', t: 0, tgt: -1, castTgt: -1, stun: 0, ps: RANK_ABILITY[s.rank] };
-  });
+  const rng = new Rng(hash32(seed, 'battle')), events: BEvent[] = [], tally: Record<number, Tally> = {}, lastHit = new Map<number, number>(), zones: Zone[] = [];
+  let stalls = 0, summonSeq = 0;
+  const units: U[] = [];
+  const mk = (s: BattleSpec, d: UnitDef, owner: U | null): U => {
+    const m = clampMods(s.mods ?? {}), k = RANK_STAT[s.rank];
+    let hp = Math.floor(d.hp * k * (1 + m.hpPct / 100)), atk = Math.floor(d.atk * k * (1 + m.atkPct / 100));
+    if (owner) { const sd = d as SummonDef; hp = Math.max(1, Math.floor(owner.max * sd.hpPct / 100)); atk = Math.max(1, Math.floor(owner.atk * sd.atkPct / 100)); }
+    const u: U = { idx: units.length, uid: s.uid, d, rank: s.rank, side: s.side, cell: s.cell, dest: -1, max: hp, hp, atk, armor: d.armor + m.armor, resist: d.resist + m.resist, m,
+      shield: 0, shieldT: 0, energy: Math.min(100, d.energy + m.energyStart), alive: true, phase: 'idle', t: 0, tgt: -1, castTgt: -1, ps: RANK_ABILITY[s.rank] * (1 + m.apPct / 100),
+      stun: 0, immStun: 0, root: 0, immRoot: 0, slow: 0, slowPct: 0, expose: 0, exposePct: 0, mark: [0, 0], real: !owner, owner: owner ? owner.idx : -1, ttl: 0, lastUsed: false };
+    units.push(u); tally[s.uid] = { dealt: 0, taken: 0, healed: 0, kills: 0, casts: 0 }; return u;
+  };
+  for (const s of [...specs].sort((a, b) => a.uid - b.uid)) { const d = defOf(s.def); if (!d) throw new Error(`unknown unit ${s.def}`); mk(s, d, null); }
   const occ = new Int16Array(CELLS).fill(-1);
   for (const u of units) { if (occ[u.cell] !== -1) throw new Error(`cell ${u.cell} occupied twice`); occ[u.cell] = u.idx; }
-  const hpStart: [number, number] = [0, 0]; for (const u of units) hpStart[u.side] += u.max;
+  const markPct: [number, number] = [0, 0]; for (const u of units) markPct[u.side] = Math.max(markPct[u.side], u.m.markPct);
   let tick = 0;
   const ev = (kind: EvKind, p: Partial<BEvent>) => { events.push({ seq: events.length, tick, kind, actor: -1, target: -1, from: -1, to: -1, cell: -1, amount: 0, absorbed: 0, hp: 0, energy: 0, ability: '', dur: 0, ...p }); };
   for (const u of units) ev('spawn', { actor: u.uid, cell: u.cell, hp: u.hp, energy: u.energy, amount: u.max });
   const enemies = (u: U) => units.filter(o => o.alive && o.side !== u.side);
   const allies = (u: U) => units.filter(o => o.alive && o.side === u.side);
+  const credit = (u: U) => (u.real ? u.uid : units[u.owner].uid);
+  const adjAllies = (u: U) => neighbors(u.cell).map(c => occ[c]).filter(i => i >= 0 && units[i].alive && units[i].side === u.side && i !== u.idx).map(i => units[i]);
   const nearest = (u: U, list: U[], from = u.cell): U | null => {
     let best = 99, c: U[] = []; for (const o of list) { const d = distance(from, o.cell); if (d < best) { best = d; c = [o]; } else if (d === best) c.push(o); }
     return c.length ? (c.length === 1 ? c[0] : c[rng.int(c.length)]) : null;
   };
-  const deal = (src: U, dst: U, raw: number, a: { ability?: string; pierce?: number; basic?: boolean }) => {
-    const def = (src.d.type === 'phys' ? dst.d.armor : dst.d.resist) * (1 - (a.pierce ?? 0));
-    const total = Math.max(1, Math.floor((raw * 100) / (100 + def))), soak = Math.min(dst.shield, total);
-    dst.shield -= soak; dst.hp -= total - soak; lastHit.set(dst.uid, src.uid); tally[src.uid].dealt += total; tally[dst.uid].taken += total;
-    if (a.basic) src.energy = Math.min(100, src.energy + 10); dst.energy = Math.min(100, dst.energy + 5);
-    ev('hit', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: total, absorbed: soak, hp: Math.max(0, dst.hp), energy: dst.energy, ability: a.ability ?? '' });
-  };
-  const heal = (src: U, dst: U, amount: number) => {
-    const n = Math.max(0, Math.min(Math.floor(amount), dst.max - dst.hp)); if (n <= 0) return; dst.hp += n; tally[src.uid].healed += n;
-    ev('heal', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: n, hp: dst.hp, energy: dst.energy });
-  };
-  const shield = (src: U, dst: U, amount: number) => {
-    const n = Math.max(0, Math.min(Math.floor(amount), Math.floor(dst.max / 2) - dst.shield)); if (n <= 0) return; dst.shield += n;
+  const slowMul = (u: U) => (u.slow > 0 ? 1 + u.slowPct / 100 : 1);
+  const recoverFor = (u: U, base: number) => minTicks(base * (1 - u.m.recoverPct / 100) * slowMul(u));
+  const stepFor = (u: U) => minTicks(u.d.move * (100 / (100 + u.m.speedPct)) * slowMul(u));
+
+  const shield = (src: U, dst: U, amount: number, sup = false) => {
+    const a = Math.floor(amount * (sup ? 1 + src.m.support / 100 : 1)), n = Math.max(0, Math.min(a, Math.floor(dst.max / 2) - dst.shield)); if (n <= 0) return; dst.shield += n; dst.shieldT = SHIELD_LIFE;
     ev('shield', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: n, hp: dst.hp });
   };
-  const stun = (src: U, dst: U) => {
-    dst.stun = Math.max(dst.stun, STUN_TICKS);
-    if (dst.phase === 'windup' || dst.phase === 'cast') { dst.phase = 'idle'; dst.t = 0; ev('interrupt', { actor: dst.uid, cell: dst.cell }); }
-    ev('stun', { actor: src.uid, target: dst.uid, cell: dst.cell, dur: STUN_TICKS });
+  const heal = (src: U, dst: U, amount: number, sup = false) => {
+    const a = Math.floor(amount * (sup ? 1 + src.m.support / 100 : 1)), n = Math.max(0, Math.min(a, dst.max - dst.hp)); if (n <= 0) return; dst.hp += n; tally[credit(src)].healed += n;
+    ev('heal', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: n, hp: dst.hp, energy: dst.energy });
   };
+  const giveEnergy = (src: U, dst: U, n: number) => { const g = Math.min(100 - dst.energy, n); if (g <= 0) return; dst.energy += g; ev('energy', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: g, energy: dst.energy }); };
+  const deal = (src: U, dst: U, raw: number, a: { ability?: string; pierce?: number; basic?: boolean }) => {
+    const pierce = Math.min(0.9, (a.pierce ?? 0) + src.m.pierce / 100), adj = adjAllies(dst);
+    let def = (src.d.type === 'phys' ? dst.armor : dst.resist) + Math.min(30, adj.reduce((s, o) => s + o.m.auraArmor, 0));
+    if (dst.expose > 0) def *= 1 - dst.exposePct / 100; def *= 1 - pierce;
+    let r = raw * (1 + Math.min(20, adjAllies(src).reduce((s, o) => s + o.m.auraAtk, 0)) / 100);
+    if (distance(src.cell, dst.cell) >= 3) r *= 1 + src.m.farPct / 100;
+    if (dst.hp < dst.max / 2) r *= 1 + src.m.lowPct / 100;
+    if (markPct[src.side] > 0 && dst.mark[src.side] > 0) r *= 1 + markPct[src.side] / 100;
+    if (tick > SURGE_FROM) r *= 1 + ((tick - SURGE_FROM) / 100) * SURGE_PER_100;
+    let total = Math.max(1, Math.floor((r * 100) / (100 + def)));
+    if (dst.m.adjDR > 0 && adj.length) total = Math.max(1, Math.floor((total * (100 - dst.m.adjDR)) / 100));
+    const soak = Math.min(dst.shield, total); dst.shield -= soak; dst.hp -= total - soak; lastHit.set(dst.uid, credit(src)); tally[credit(src)].dealt += total; tally[dst.uid].taken += total;
+    if (a.basic) src.energy = Math.min(100, src.energy + 10 + src.m.energyHit); dst.energy = Math.min(100, dst.energy + 5);
+    ev('hit', { actor: src.uid, target: dst.uid, cell: dst.cell, amount: total, absorbed: soak, hp: Math.max(0, dst.hp), energy: dst.energy, ability: a.ability ?? '' });
+    if (src.m.lifesteal > 0 && src.alive) heal(src, src, (total * src.m.lifesteal) / 100);
+    if (src.real && src.m.markPct > 0 && dst.mark[src.side] === 0 && units.filter(o => o.alive && o.mark[src.side] > 0).length < MARK_CAP) { dst.mark[src.side] = MARK_TICKS; ev('status', { actor: src.uid, target: dst.uid, cell: dst.cell, ability: 'mark', dur: MARK_TICKS }); }
+    if (dst.m.lastStand > 0 && !dst.lastUsed && dst.hp > 0 && dst.hp < dst.max * 0.35) { dst.lastUsed = true; shield(dst, dst, (dst.max * dst.m.lastStand) / 100); }
+  };
+  const interrupt = (u: U) => { if (u.phase === 'windup') { u.phase = 'idle'; u.t = 0; ev('interrupt', { actor: u.uid, cell: u.cell }); } };
+  const applyStatus = (src: U, dst: U, s: Status) => {
+    if (s.kind === 'stun') {
+      if (dst.stun > 0) dst.stun = Math.max(dst.stun, s.ticks); else if (dst.immStun > 0) return; else dst.stun = s.ticks;
+      interrupt(dst); ev('stun', { actor: src.uid, target: dst.uid, cell: dst.cell, dur: s.ticks }); return;
+    }
+    if (s.kind === 'root') { if (dst.root > 0) dst.root = Math.max(dst.root, s.ticks); else if (dst.immRoot > 0) return; else dst.root = s.ticks; }
+    else if (s.kind === 'slow') { dst.slow = Math.max(dst.slow, s.ticks); dst.slowPct = Math.max(dst.slowPct, s.pct ?? 0); }
+    else { dst.expose = Math.max(dst.expose, s.ticks); dst.exposePct = Math.max(dst.exposePct, s.pct ?? 0); }
+    ev('status', { actor: src.uid, target: dst.uid, cell: dst.cell, ability: s.kind, dur: s.ticks, amount: s.pct ?? 0 });
+  };
+  const freeAround = (cell: number) => neighbors(cell).filter(c => occ[c] === -1);
 
+  /* ---------------------------------------------------------------- abilities */
+  const woundedAlly = (u: U, within: number, strict: boolean): U | null => {
+    let best: U | null = null, f = strict ? 1 : 2; for (const o of allies(u)) { const r = o.hp / o.max; if (r < f - 1e-9 && distance(u.cell, o.cell) <= within) { f = r; best = o; } } return best;
+  };
+  /** where a unit is or is about to be (a step reserves its destination) */
+  const spot = (o: U) => (o.dest >= 0 ? o.dest : o.cell);
+  const dashTarget = (u: U, ab: Ability): U | null => {
+    const p = ab.p, list = enemies(u).filter(o => distance(u.cell, spot(o)) <= (p.radius ?? 5) && (distance(u.cell, spot(o)) === 1 || freeAround(spot(o)).length > 0));
+    if (!list.length) return null;
+    return list.sort((a, b) => (p.mode === 'strongest' ? b.atk - a.atk : a.hp - b.hp) || distance(u.cell, spot(a)) - distance(u.cell, spot(b)) || a.uid - b.uid)[0];
+  };
   /** the ability's target for this decision, or null when casting now would do nothing */
   const castTarget = (u: U, tgt: U): U | null => {
-    const a = u.d.ability.id;
-    if (a === 'chorus') { let best: U | null = null, f = 1; for (const o of allies(u)) { const r = o.hp / o.max; if (r < f - 1e-9 && distance(u.cell, o.cell) <= 4) { f = r; best = o; } } return best; }
-    if (a === 'bulwark') return distance(u.cell, tgt.cell) <= 3 ? u : null;
-    return distance(u.cell, tgt.cell) <= u.d.range ? tgt : null;
+    const ab = u.d.ability, p = ab.p, inRange = distance(u.cell, tgt.cell) <= u.d.range;
+    switch (ab.family) {
+      case 'strike': case 'bolt': case 'knock': return inRange ? tgt : null;
+      case 'volley': return enemies(u).some(o => distance(u.cell, o.cell) <= u.d.range) ? tgt : null;
+      case 'spin': return enemies(u).some(o => distance(u.cell, o.cell) === 1) ? u : null;
+      case 'root': case 'expose': case 'burst': case 'zone':
+        if (p.center === 'self') return enemies(u).some(o => distance(u.cell, o.cell) <= (p.radius ?? 1)) ? u : null;
+        return inRange ? tgt : null;
+      case 'dash': return dashTarget(u, ab);
+      case 'shield': return p.mode === 'ally' ? woundedAlly(u, 4, false) : u;
+      case 'heal': return p.mode === 'area' ? (allies(u).some(o => o.hp < o.max && distance(u.cell, o.cell) <= (p.radius ?? 2)) ? u : null) : woundedAlly(u, 4, true);
+      case 'energize': return allies(u).some(o => o !== u && o.energy < 100 && distance(u.cell, o.cell) <= (p.radius ?? 3)) ? u : null;
+      case 'summon': return units.filter(o => o.alive && o.owner === u.idx).length < (p.cap ?? 2) && freeAround(u.cell).length > 0 ? u : null;
+    }
   };
-  const effect = (u: U, ab: Ability, tgt: U | null) => {
-    const p = (ab.power * u.ps) / 100;
-    switch (ab.id) {
-      case 'rupture': { if (!tgt) return; deal(u, tgt, u.atk * p, { ability: ab.id }); for (const n of enemies(u)) if (n !== tgt && distance(n.cell, tgt.cell) === 1) deal(u, n, u.atk * p * 0.5, { ability: ab.id }); return; }
-      case 'cyclone': { let any = false; for (const n of enemies(u)) if (distance(n.cell, u.cell) === 1) { any = true; deal(u, n, u.atk * p, { ability: ab.id }); } if (any) heal(u, u, u.max * 0.08 * u.ps); return; }
-      case 'beam': { if (tgt) deal(u, tgt, u.atk * p, { ability: ab.id, pierce: 0.5 }); return; }
-      case 'rift': {
-        if (!tgt) return; deal(u, tgt, u.atk * p, { ability: ab.id }); stun(u, tgt);
-        const other = nearest(u, enemies(u).filter(o => o !== tgt), tgt.cell); if (other) deal(u, other, u.atk * p * 0.6, { ability: ab.id }); return;
+  const spawnSummon = (u: U, id: string, ttl: number, cell: number) => {
+    const sd = SUMMONS[id], uid = SUMMON_UID + summonSeq++, s = mk({ uid, def: id, rank: 1, side: u.side, cell }, sd, u);
+    s.ttl = ttl; s.energy = 0; occ[cell] = s.idx; ev('summon', { actor: uid, target: u.uid, cell, hp: s.hp, amount: s.max, ability: id, dur: ttl }); return s;
+  };
+  const pushed = (u: U, tgt: U, n: number) => {
+    for (let i = 0; i < n; i++) {
+      if (tgt.dest >= 0 || !tgt.alive) return; const d0 = distance(u.cell, tgt.cell);
+      const opts = neighbors(tgt.cell).filter(c => occ[c] === -1 && distance(u.cell, c) > d0).sort((a, b) => distance(u.cell, b) - distance(u.cell, a) || a - b);
+      if (!opts.length) return; const to = opts[0], from = tgt.cell; occ[from] = -1; occ[to] = tgt.idx; tgt.cell = to; interrupt(tgt);
+      ev('knock', { actor: u.uid, target: tgt.uid, from, to, cell: to });
+    }
+  };
+  const effect = (u: U, ab: Ability, tgt: U): boolean => {
+    const p = ab.p, pw = (ab.power * u.ps) / 100, raw = u.atk * pw, id = ab.id;
+    const st = (o: U) => { if (p.status && o.alive) applyStatus(u, o, p.status); };
+    switch (ab.family) {
+      case 'strike': { for (let i = 0; i < (p.hits ?? 1); i++) deal(u, tgt, raw, { ability: id }); if (p.splash) for (const n of enemies(u)) if (n !== tgt && distance(n.cell, tgt.cell) === 1) deal(u, n, raw * p.splash, { ability: id }); return true; }
+      case 'spin': { const hit = enemies(u).filter(o => distance(o.cell, u.cell) === 1); if (!hit.length) return false; for (const n of hit) { deal(u, n, raw, { ability: id }); st(n); } if (p.selfHeal) heal(u, u, (u.max * p.selfHeal * RANK_ABILITY[u.rank]) / 100); return true; }
+      case 'bolt': deal(u, tgt, raw, { ability: id, pierce: p.pierce }); return true;
+      case 'volley': { const list = enemies(u).filter(o => distance(u.cell, o.cell) <= u.d.range).sort((a, b) => distance(u.cell, a.cell) - distance(u.cell, b.cell) || a.uid - b.uid).slice(0, p.n ?? 3); for (const o of list) deal(u, o, raw, { ability: id }); return list.length > 0; }
+      case 'burst': { const c = p.center === 'self' ? u.cell : tgt.cell, hit = enemies(u).filter(o => distance(o.cell, c) <= (p.radius ?? 1)); if (!hit.length) return false; for (const o of hit) { deal(u, o, o === tgt || p.center === 'self' ? raw : raw * (p.splash ?? 0.6), { ability: id }); st(o); } return true; }
+      case 'shield': {
+        if (p.mode === 'area') { for (const o of allies(u).filter(a => distance(a.cell, u.cell) <= (p.radius ?? 3))) shield(u, o, (o.max * pw * (o === u ? 1.4 : (p.side ?? 1))) / 1, true); return true; }
+        const c = p.mode === 'ally' ? tgt : u; shield(u, c, c.max * pw, true); for (const o of adjAllies(c)) shield(u, o, o.max * pw * (p.side ?? 0.6), true); return true;
       }
-      case 'volley': { const list = enemies(u).filter(o => distance(u.cell, o.cell) <= u.d.range).sort((a, b) => distance(u.cell, a.cell) - distance(u.cell, b.cell) || a.uid - b.uid).slice(0, 3); for (const o of list) deal(u, o, u.atk * p, { ability: ab.id }); return; }
-      case 'nova': { if (!tgt) return; deal(u, tgt, u.atk * p, { ability: ab.id }); for (const n of enemies(u)) if (n !== tgt && distance(n.cell, tgt.cell) === 1) deal(u, n, u.atk * p * 0.6, { ability: ab.id }); return; }
-      case 'bulwark': { shield(u, u, u.max * p); for (const o of allies(u)) if (o !== u && distance(o.cell, u.cell) === 1) shield(u, o, u.max * p * 0.6); return; }
-      case 'chorus': { if (!tgt) return; heal(u, tgt, tgt.max * p); tgt.energy = Math.min(100, tgt.energy + 25); return; }
+      case 'heal': {
+        if (p.mode === 'area') { let any = false; for (const o of allies(u).filter(a => a.hp < a.max && distance(a.cell, u.cell) <= (p.radius ?? 2))) { heal(u, o, o.max * pw, true); any = true; } return any; }
+        heal(u, tgt, tgt.max * pw, true); if (p.energy) giveEnergy(u, tgt, Math.floor(p.energy * (1 + u.m.support / 100))); return true;
+      }
+      case 'root': {
+        if (p.center === 'self') { const hit = enemies(u).filter(o => distance(o.cell, u.cell) <= (p.radius ?? 1)); if (!hit.length) return false; for (const o of hit) { deal(u, o, raw, { ability: id }); st(o); } return true; }
+        deal(u, tgt, raw, { ability: id }); st(tgt);
+        if (p.splash) { const o = nearest(u, enemies(u).filter(x => x !== tgt), tgt.cell); if (o) deal(u, o, raw * p.splash, { ability: id }); }
+        return true;
+      }
+      case 'knock': deal(u, tgt, raw, { ability: id }); pushed(u, tgt, p.push ?? 1); return true;
+      case 'expose': {
+        if (p.center === 'self') { const hit = enemies(u).filter(o => distance(o.cell, u.cell) <= (p.radius ?? 2)); if (!hit.length) return false; for (const o of hit) { deal(u, o, raw, { ability: id }); st(o); } return true; }
+        deal(u, tgt, raw, { ability: id }); st(tgt); return true;
+      }
+      case 'zone': {
+        const c = p.center === 'self' ? u.cell : tgt.cell; for (let i = zones.length - 1; i >= 0; i--) if (zones[i].owner === u.idx) zones.splice(i, 1);
+        zones.push({ owner: u.idx, side: u.side, cell: c, radius: p.radius ?? 1, left: p.pulses ?? 3, next: tick + (p.gap ?? 10), gap: p.gap ?? 10, raw, status: p.status, type: u.d.type, ability: id });
+        ev('zone', { actor: u.uid, cell: c, amount: p.radius ?? 1, dur: (p.pulses ?? 3) * (p.gap ?? 10), ability: id }); return true;
+      }
+      case 'dash': {
+        const t = dashTarget(u, ab); if (!t) return false; let to = u.cell;
+        if (distance(u.cell, spot(t)) > 1) { const c = freeAround(spot(t)).sort((a, b) => distance(u.cell, a) - distance(u.cell, b) || a - b)[0]; if (c === undefined) return false; to = c; }
+        if (to !== u.cell) { const from = u.cell; occ[from] = -1; occ[to] = u.idx; u.cell = to; ev('dash', { actor: u.uid, target: t.uid, from, to, cell: to, ability: id }); }
+        u.tgt = t.idx; deal(u, t, raw, { ability: id }); return true;
+      }
+      case 'summon': {
+        const have = units.filter(o => o.alive && o.owner === u.idx).length; let n = 0;
+        for (let i = 0; i < (p.count ?? 1) && have + n < (p.cap ?? 2); i++) { const c = freeAround(u.cell)[0]; if (c === undefined) break; spawnSummon(u, p.summon!, p.ttl ?? 160, c); n++; }
+        return n > 0;
+      }
+      case 'energize': {
+        const list = allies(u).filter(o => o !== u && o.energy < 100 && distance(u.cell, o.cell) <= (p.radius ?? 3)).sort((a, b) => a.energy - b.energy || a.uid - b.uid).slice(0, p.n ?? 2);
+        for (const o of list) giveEnergy(u, o, Math.floor(p.energy! * RANK_ABILITY[u.rank] * (1 + u.m.support / 100))); return list.length > 0;
+      }
     }
   };
 
+  /* ---------------------------------------------------------------- movement */
   const stepToward = (u: U, tgt: U): number => {
     const goal = (c: number) => distance(c, tgt.cell) <= u.d.range;
     const prev = new Int16Array(CELLS).fill(-2); prev[u.cell] = -1; const q = [u.cell];
@@ -96,62 +205,82 @@ export function simulate(specs: readonly BattleSpec[], seed: number): BattleResu
     for (const n of neighbors(u.cell)) if (occ[n] === -1) { const d = distance(n, tgt.cell); if (d < bd) { bd = d; best = n; } }
     return best;
   };
-
+  const kill = (u: U, ev0: EvKind) => {
+    u.alive = false; occ[u.cell] = -1; if (u.dest >= 0) { occ[u.dest] = -1; u.dest = -1; } u.phase = 'idle';
+    const killer = lastHit.get(u.uid) ?? -1; if (ev0 === 'death') { if (killer >= 0 && tally[killer]) tally[killer].kills++; ev('death', { actor: u.uid, target: killer, cell: u.cell }); } else ev('expire', { actor: u.uid, cell: u.cell });
+  };
   const sweepDeaths = (): void => {
-    for (const u of units) if (u.alive && u.hp <= 0) {
-      u.alive = false; occ[u.cell] = -1; if (u.dest >= 0) { occ[u.dest] = -1; u.dest = -1; } u.phase = 'idle';
-      const killer = lastHit.get(u.uid) ?? -1; if (killer >= 0) tally[killer].kills++;
-      ev('death', { actor: u.uid, target: killer, cell: u.cell });
-    }
+    for (const u of units) if (u.alive && u.hp <= 0) kill(u, 'death');
+    for (const u of units) if (u.alive && !u.real && (!units[u.owner].alive || u.ttl <= 0)) kill(u, 'expire');
+  };
+  const pickTarget = (u: U): U | null => {
+    const foes = enemies(u).filter(o => o.hp > 0), cur = u.tgt >= 0 && units[u.tgt].alive && units[u.tgt].hp > 0 ? units[u.tgt] : null, pol = u.d.target;
+    if (pol === 'nearest') { if (cur && distance(u.cell, cur.cell) <= u.d.range) return cur; return nearest(u, foes); }
+    if (cur) return cur; if (!foes.length) return null;
+    return [...foes].sort((a, b) => (pol === 'weakest' ? a.hp - b.hp : pol === 'strongest' ? b.atk - a.atk : distance(u.cell, b.cell) - distance(u.cell, a.cell)) || distance(u.cell, a.cell) - distance(u.cell, b.cell) || a.uid - b.uid)[0];
   };
 
+  /* ---------------------------------------------------------------- the fight */
+  for (const u of units) if (u.m.shieldStart > 0) shield(u, u, (u.max * u.m.shieldStart) / 100);
+  const realAlive = (side: 0 | 1) => units.filter(u => u.alive && u.real && u.side === side).length;
   let winner: 0 | 1 | null = null, reason: BattleResult['reason'] = 'cap', ended = false;
   while (tick < CAP_TICKS && !ended) {
     tick++;
+    for (const z of zones) if (z.left > 0 && tick >= z.next) {
+      z.left--; z.next += z.gap; const o = units[z.owner];
+      for (const f of units.filter(x => x.alive && x.side !== z.side && distance(x.cell, z.cell) <= z.radius)) {
+        if (o.alive) deal(o, f, z.raw, { ability: z.ability });
+        if (z.status && f.alive) applyStatus(o, f, z.status);
+      }
+    }
     for (const u of units) {
       if (!u.alive) continue;
-      if (u.stun > 0) u.stun--;
+      if (u.stun > 0 && --u.stun === 0) u.immStun = STUN_IMM; else if (u.immStun > 0 && u.stun === 0) u.immStun--;
+      if (u.root > 0 && --u.root === 0) u.immRoot = STUN_IMM; else if (u.immRoot > 0 && u.root === 0) u.immRoot--;
+      if (u.slow > 0) u.slow--; if (u.expose > 0) u.expose--; if (u.mark[0] > 0) u.mark[0]--; if (u.mark[1] > 0) u.mark[1]--;
+      if (u.ttl > 0) u.ttl--;
+      if (u.shield > 0 && --u.shieldT <= 0) { ev('shield', { actor: u.uid, target: u.uid, cell: u.cell, amount: -u.shield, hp: u.hp }); u.shield = 0; }
+      if (u.m.regen > 0 && tick % 20 === 0 && u.hp > 0) heal(u, u, Math.max(1, (u.max * u.m.regen) / 100));
       if (u.phase === 'idle') continue;
       if (u.phase === 'move') { if (--u.t <= 0) { occ[u.cell] = -1; u.cell = u.dest; u.dest = -1; u.phase = 'idle'; } continue; }
       if (--u.t > 0) continue;
       if (u.phase === 'windup') {
         const tg = u.tgt >= 0 ? units[u.tgt] : null;
-        if (tg && tg.alive && distance(u.cell, tg.cell) <= u.d.range) { deal(u, tg, u.atk, { basic: true }); } else ev('miss', { actor: u.uid, target: tg?.uid ?? -1, cell: u.cell });
-        u.phase = 'recover'; u.t = u.d.recover;
+        if (tg && tg.alive && distance(u.cell, tg.cell) <= u.d.range) deal(u, tg, u.atk, { basic: true }); else ev('miss', { actor: u.uid, target: tg?.uid ?? -1, cell: u.cell });
+        u.phase = 'recover'; u.t = recoverFor(u, u.d.recover);
       } else if (u.phase === 'cast') {
-        let tg = u.castTgt >= 0 ? units[u.castTgt] : null; const ab = u.d.ability;
-        if (!tg || !tg.alive) tg = ab.id === 'bulwark' ? u : ab.id === 'chorus' ? castTarget(u, u) : nearest(u, enemies(u).filter(o => distance(u.cell, o.cell) <= u.d.range));
-        if (tg) effect(u, ab, tg);
-        else ev('miss', { actor: u.uid, ability: ab.id, cell: u.cell });
-        u.phase = 'recover'; u.t = ab.recover;
+        const ab = u.d.ability; let tg = u.castTgt >= 0 ? units[u.castTgt] : null;
+        if (!tg || !tg.alive) tg = castTarget(u, pickTarget(u) ?? u);
+        const done = tg ? effect(u, ab, tg) : false; if (!done) ev('miss', { actor: u.uid, ability: ab.id, cell: u.cell });
+        u.phase = 'recover'; u.t = recoverFor(u, ab.recover);
       } else if (u.phase === 'recover') u.phase = 'idle';
     }
     for (const u of units) {
       if (!u.alive || u.hp <= 0 || u.phase !== 'idle' || u.stun > 0) continue;
-      let tg: U | null = u.tgt >= 0 && units[u.tgt].alive ? units[u.tgt] : null;
-      if (!tg || distance(u.cell, tg.cell) > u.d.range) { tg = nearest(u, enemies(u).filter(o => o.hp > 0)); u.tgt = tg ? tg.idx : -1; }
-      if (!tg) continue;
-      if (u.energy >= 100) {
+      const tg = pickTarget(u); u.tgt = tg ? tg.idx : -1; if (!tg) continue;
+      if (u.energy >= 100 && u.real) {
         const ct = castTarget(u, tg);
-        if (ct) { u.energy = 0; u.castTgt = ct.idx; u.phase = 'cast'; u.t = u.d.ability.windup; ev('cast', { actor: u.uid, target: ct.uid, cell: u.cell, ability: u.d.ability.id, dur: u.t, energy: 0 }); continue; }
+        if (ct) { u.energy = 0; u.castTgt = ct.idx; u.phase = 'cast'; u.t = u.d.ability.windup; tally[u.uid].casts++; ev('cast', { actor: u.uid, target: ct.uid, cell: u.cell, ability: u.d.ability.id, dur: u.t, energy: 0 }); continue; }
       }
       if (distance(u.cell, tg.cell) <= u.d.range) { u.phase = 'windup'; u.t = u.d.windup; ev('attack', { actor: u.uid, target: tg.uid, cell: u.cell, dur: u.t }); continue; }
+      if (u.root > 0) { u.phase = 'recover'; u.t = BLOCK_WAIT; continue; }
       const step = stepToward(u, tg);
-      if (step >= 0) { occ[step] = u.idx; u.dest = step; u.phase = 'move'; u.t = u.d.move; ev('move', { actor: u.uid, from: u.cell, to: step, cell: u.cell, dur: u.t }); }
-      else { u.phase = 'recover'; u.t = BLOCK_WAIT; }
+      if (step >= 0) { occ[step] = u.idx; u.dest = step; u.phase = 'move'; u.t = stepFor(u); ev('move', { actor: u.uid, from: u.cell, to: step, cell: u.cell, dur: u.t }); }
+      else { u.phase = 'recover'; u.t = BLOCK_WAIT; stalls++; }
     }
     sweepDeaths();
-    const a = units.filter(u => u.alive && u.side === 0).length, b = units.filter(u => u.alive && u.side === 1).length;
+    const a = realAlive(0), b = realAlive(1);
     if (a === 0 || b === 0) { ended = true; reason = a === 0 && b === 0 ? 'draw' : 'wipe'; winner = a === 0 && b === 0 ? null : a > 0 ? 0 : 1; }
   }
-  const hpLeft: [number, number] = [0, 0], count: [number, number] = [0, 0];
-  for (const u of units) if (u.alive) { hpLeft[u.side] += Math.max(0, u.hp); count[u.side]++; }
+  const hpLeft: [number, number] = [0, 0], count: [number, number] = [0, 0], hpReal: [number, number] = [0, 0];
+  for (const u of units) if (u.real) hpReal[u.side] += u.max;
+  for (const u of units) if (u.alive && u.real) { hpLeft[u.side] += Math.max(0, u.hp); count[u.side]++; }
   if (!ended) {
-    const fa = hpStart[0] ? hpLeft[0] / hpStart[0] : 0, fb = hpStart[1] ? hpLeft[1] / hpStart[1] : 0;
+    const fa = hpReal[0] ? hpLeft[0] / hpReal[0] : 0, fb = hpReal[1] ? hpLeft[1] / hpReal[1] : 0;
     winner = fa > fb + 1e-9 ? 0 : fb > fa + 1e-9 ? 1 : count[0] > count[1] ? 0 : count[1] > count[0] ? 1 : null; reason = winner === null ? 'draw' : 'cap';
   }
   ev('end', { amount: winner === null ? -1 : winner, ability: reason });
   let h = hash32(seed, specs.length);
   for (const e of events) h = hash32(h, e.tick, e.kind, e.actor, e.target, e.amount, e.hp, e.cell, e.to);
-  return { winner, reason, ticks: tick, survivors: units.filter(u => u.alive).map(u => u.uid), events, hash: h, tally, hpLeft, hpStart };
+  return { winner, reason, ticks: tick, survivors: units.filter(u => u.alive && u.real).map(u => u.uid), events, hash: h, tally, hpLeft, hpStart: hpReal, stalls };
 }

@@ -1,0 +1,26 @@
+/** Unit inspector: three short tabs (stats with their real modifiers, ability, relics) so the card never needs an inner scroller. */
+import { useState } from 'react';
+import { defOf } from '../content/units';
+import { abilityText, TARGET_TEXT } from '../content/describe';
+import { RELIC, SLOTS_PER_UNIT } from '../content/relics';
+import { sellValueFor, type Match, type SeatState } from '../core/match';
+import { Btn, Portrait, Tabs } from './kit';
+import { TierGem, TraitChip } from './Brief';
+import { RelicIcon, previewStats } from './Items';
+import { abilityIcon } from './data';
+
+type Tab = 'stats' | 'ability' | 'gear';
+export function Inspector({ m, s, uid, canAct, confirm, onSell, onCancel, onUnequip }: { m: Match; s: SeatState; uid: number | null; canAct: boolean; confirm: boolean; onSell: () => void; onCancel: () => void; onUnequip: (uid: number, inst: number) => void }) {
+  const [tab, setTab] = useState<Tab>('stats'), p = uid !== null ? s.pieces[uid] : null;
+  if (!p) return <section className="cv-card insp empty"><h3>UNIT</h3><p className="cv-sub">Select a unit on the bench or the board to read its stats, ability and relics.</p></section>;
+  const d = defOf(p.def), { now } = previewStats(m, s, p.uid, null), base = { hp: Math.floor(d.hp * [1, 1, 1.65, 2.5][p.rank]), atk: Math.floor(d.atk * [1, 1, 1.65, 2.5][p.rank]), armor: d.armor, resist: d.resist }, val = sellValueFor(s, p);
+  const row = (k: 'hp' | 'atk' | 'armor' | 'resist', label: string) => <div key={k}><dt>{label}</dt><dd>{now[k]}{now[k] !== base[k] && <small className="up"> +{now[k] - base[k]}</small>}</dd></div>;
+  return <section className="cv-card insp" data-testid="cv-inspector"><h3>{d.name.toUpperCase()}<span className="rank">{'★'.repeat(p.rank - 1)}</span></h3>
+    <div className="cv-insp-head"><Portrait def={p.def}/><div><div className="cv-chips"><TraitChip id={d.origin}/><TraitChip id={d.role}/></div><TierGem tier={d.tier}/></div></div>
+    <Tabs<Tab> label="Unit details" value={tab} onChange={setTab} tabs={[{ v: 'stats', label: 'STATS' }, { v: 'ability', label: 'ABILITY' }, { v: 'gear', label: `RELICS ${p.gear.length}/${SLOTS_PER_UNIT}` }]}/>
+    {tab === 'stats' && <dl className="cv-nums big">{row('hp', 'HP')}{row('atk', 'ATK')}{row('armor', 'ARMOR')}{row('resist', 'RESIST')}<div><dt>RANGE</dt><dd>{d.range}</dd></div><div><dt>ENERGY</dt><dd>{d.energy}</dd></div></dl>}
+    {tab === 'ability' && <div className="cv-abil"><img src={abilityIcon(d.id)} alt="" draggable={false}/><p><b>{d.ability.name}</b> {abilityText(d, p.rank)}</p><p className="cv-note">{TARGET_TEXT[d.target]}</p><p className="cv-note counter"><b>Counterplay</b> {d.counter}</p></div>}
+    {tab === 'gear' && <ul className="cv-gear">{Array.from({ length: SLOTS_PER_UNIT }, (_, i) => { const g = p.gear[i], r = g !== undefined ? RELIC[m.relics[g]] : null; return <li key={i}>{r ? <><RelicIcon id={r.id}/><span><b>{r.name}</b><small>{r.text}</small></span><button type="button" className="cv-link" disabled={!canAct} onClick={() => onUnequip(p.uid, g)} data-testid={`cv-unequip-${i}`}>REMOVE</button></> : <><span className="cv-isl"/><span className="cv-sub">Empty slot</span></>}</li>; })}</ul>}
+    {canAct && <div className="cv-row">{confirm ? <><Btn v="danger" onClick={onSell} data-testid="cv-sell-confirm">CONFIRM SELL +{val}</Btn><Btn v="quiet" onClick={onCancel}>CANCEL</Btn></> : <Btn v="quiet" onClick={onSell} data-testid="cv-sell">SELL +{val}</Btn>}</div>}
+  </section>;
+}
