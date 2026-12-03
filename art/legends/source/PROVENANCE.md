@@ -3164,3 +3164,451 @@ Prompt:
 A 4 by 2 grid of eight separate small soft glowing light motes and spark shapes: round bokeh dot, four-point sparkle, tiny ember, thin streak, floating petal of light, tiny star, soft ring, drifting dust speck, each in warm gold or pale cyan, evenly spaced with wide black gaps. On a completely pure black (#000000) background, glowing light only, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-03T03:04:43.466Z - b55_clouds.png
+
+- File: b55_clouds.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-1dcd-7283-b8b6-9a2dce8ef0fc
+- Reference images: none
+- Seconds: 27.5
+
+Prompt:
+
+```text
+Wide soft drifting cloud-bank wisps lit pale gold with violet undersides, thin layered streamers across the full width, a horizontal band composition, landscape 16:9. On a completely pure black (#000000) background, glowing light only, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T03:04:52.282Z - b55_seams.png
+
+- File: b55_seams.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-1dcd-75a0-8859-2eae5501171c
+- Reference images: none
+- Seconds: 36.3
+
+Prompt:
+
+```text
+Several thin curving ribbons of molten gold and pale cyan light that branch and re-join like a river delta, flowing from the left side to the right side across the frame, with small glowing knots where they meet, crisp thin ribbons, symmetrical balance, landscape 16:9. On a completely pure black (#000000) background, glowing light only, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T03:05:01.656Z - b55_map.png
+
+- File: b55_map.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-1dcd-7430-a6fc-93f68e106b26
+- Reference images: none
+- Seconds: 45.6
+
+Prompt:
+
+```text
+A dark celestial CARTOGRAPHY sheet seen straight on, 16:9: deep midnight-navy star-chart parchment with fine gold constellation lines, faint engraved compass rings, soft nebula clouds in corners, an ornate compass rose in the far bottom-left corner, a thin ornamental border. The centre 70 percent is an almost empty calm dark field with only the faintest star dust, reserved for route nodes. No islands drawn in the centre. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:05:26.383Z - b55_key.png
+
+- File: b55_key.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-1dcd-7952-a869-8d6d9f64b673
+- Reference images: kai-portrait-base.png, ref_ren.png, sora-portrait-base.webp, vex-portrait-base.webp
+- Seconds: 70.3
+
+Prompt:
+
+```text
+Cinematic key art, 16:9: four young heroes (Kai with spiky black hair and a black and gold jacket, Ren with red hair and a red and black costume, Sora with silver-blue hair and a flowing pale coat, Vex in a dark long coat with a violet blade) walking away along a luminous golden seam-road of floating stone toward a vast radiant convergence of light on the horizon, floating realms on both sides (teal machine ruin, ember sanctum, white marble sky fortress, violet mirror hall). Seen from behind and slightly below, epic and hopeful. The LEFT 40 percent is darker and calm for a menu. Match the heroes to the attached portraits. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T03:05:30.746Z - b55_gloam.png
+
+- File: b55_gloam.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-8b12-7971-a497-c888a6c85da6
+- Reference images: none
+- Seconds: 46.4
+
+Prompt:
+
+```text
+The Gloam Circuit: a vast teal-lit machine hall whose floor circuitry glows in long lanes, giant relay pylons and cooling stacks, cold steel, drifting sparks, the far horizon fading into dark cloud. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:05:49.925Z - b55_aether.png
+
+- File: b55_aether.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-cfb9-71b3-97a1-44c7bb8f4613
+- Reference images: none
+- Seconds: 48.1
+
+Prompt:
+
+```text
+Aetherfall Citadel: a ruined sky fortress of pale gold stone over an open abyss, broken banners, hanging masonry, celestial light shafts breaking through high clouds. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:08.786Z - b55_ashen.png
+
+- File: b55_ashen.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dc-ab2f-7182-a757-8668e1d1da50
+- Reference images: none
+- Seconds: 76.3
+
+Prompt:
+
+```text
+The Ashen Reliquary: a burned ritual sanctum under a grey sky, toppled pillars, charred verdigris statues and four tall charged pylons, ash drifting, faint ember glow in the cracks. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:14.882Z - b55_seam.png
+
+- File: b55_seam.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dd-4148-77d2-9f5e-d1110d7c883a
+- Reference images: none
+- Seconds: 43.9
+
+Prompt:
+
+```text
+The Seam's Heart: a colossal circular convergence platform where four glowing seams of gold, teal, ember and violet light meet at a blinding white-gold core, enormous broken ring-arches rising around it, the void and distant realms beyond the edge, awe-inspiring and final. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:20.164Z - b55_paradox.png
+
+- File: b55_paradox.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dd-3035-7530-89e8-079aef5c4534
+- Reference images: none
+- Seconds: 53.6
+
+Prompt:
+
+```text
+The Paradox Expanse: a folded dimension of black-violet glass with mirrored relics, floating prism clusters and inverted spires reflected upside down, cyan-violet light bending through the folds. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:43.819Z - b55_archive.png
+
+- File: b55_archive.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dd-8c3b-7b10-b0c1-773f33408266
+- Reference images: none
+- Seconds: 53.7
+
+Prompt:
+
+```text
+The Silent Archive: a hidden cold library of floating pale-blue crystal shelves and slow-turning star-chart rings in a dark hush, thousands of dormant light-books, a single warm lamp-like beacon in the middle distance, mysterious and quiet. Wide environment illustration, landscape 3:2, atmospheric depth, the centre calm and uncluttered. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:56.298Z - b55_floor_seam.png
+
+- File: b55_floor_seam.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dd-ede5-7be3-aa5e-20d82e0b148a
+- Reference images: none
+- Seconds: 41.2
+
+Prompt:
+
+```text
+The floor of the Seam's Heart: dark polished star-metal flagstones with fine inlaid seams of gold, teal, ember and violet light, subtle. A seamless TOP-DOWN floor texture seen from directly above, square, filling the whole image edge to edge with no border, no vignette, no perspective, no objects standing on it, an even medium-low contrast surface that tiles, readable under bright combat effects. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:06:59.613Z - b55_sanctuary.png
+
+- File: b55_sanctuary.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239dd-d60a-77e2-aff0-52f64c0a55ea
+- Reference images: none
+- Seconds: 50.6
+
+Prompt:
+
+```text
+A small floating SANCTUARY platform of pale warm stone with a calm campfire-like lantern of golden light, soft grass and a few glowing flowers, a stone arch portal on the far edge, a vast dusk sky beyond with the next realms drifting in the distance as small glowing islands, peaceful and welcoming. Wide scene, landscape 3:2, the bottom third plain stone floor. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:07:06.849Z - b55_floor_archive.png
+
+- File: b55_floor_archive.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239de-0277-79c0-86af-63b358bd4f69
+- Reference images: none
+- Seconds: 46.5
+
+Prompt:
+
+```text
+The floor of the Silent Archive: cool slate-blue glass tiles with faint etched star-chart lines and pale silver inlay, subtle. A seamless TOP-DOWN floor texture seen from directly above, square, filling the whole image edge to edge with no border, no vignette, no perspective, no objects standing on it, an even medium-low contrast surface that tiles, readable under bright combat effects. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:07:34.203Z - b55_props_seam.png
+
+- File: b55_props_seam.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239de-5ef6-7620-a198-2fdc3acfbb1f
+- Reference images: none
+- Seconds: 50.1
+
+Prompt:
+
+```text
+6 solid props of the Seam's Heart in a 3 by 2 grid, left to right then top to bottom: 1 a tall broken ring-arch fragment of dark star-metal with a gold seam glowing through it; 2 a squat convergence pylon with four coloured light veins; 3 a cracked obelisk of black glass with a glowing teal crack; 4 a low wide fallen-plinth slab with an ember seam; 5 a floating shard cluster hovering just above the ground on a dark base; 6 a short crystal brazier holding a white-gold flame. Each prop is a single standalone object drawn in three-quarter top-down game perspective (as in a 2D action game), with its base resting on the ground, a soft contact shadow only directly beneath it, separated by wide gaps in an exact grid, on a completely FLAT PURE MAGENTA (#FF00FF) background, no magenta inside the objects. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:07:41.944Z - b55_portal.png
+
+- File: b55_portal.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239de-b87e-7102-9560-22dfb8bd2be4
+- Reference images: none
+- Seconds: 34.9
+
+Prompt:
+
+```text
+A top-down glowing circular PORTAL on the ground: concentric rotating rings of gold and cyan light with a swirling bright core, spiral wisps, perfectly circular and centred, square. On a completely pure black (#000000) background, glowing light only, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T03:07:50.324Z - b55_props_archive.png
+
+- File: b55_props_archive.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239de-8f93-79b3-b288-9d3c71131679
+- Reference images: none
+- Seconds: 53.8
+
+Prompt:
+
+```text
+6 solid props of the Silent Archive in a 3 by 2 grid, left to right then top to bottom: 1 a tall crystal bookshelf glowing with dormant pale-blue light-books; 2 a standing star-chart ring on a plinth, slowly turning; 3 a low reading-desk of pale stone with a glass lamp; 4 a toppled crystal shelf lying on its side; 5 a tall silent lantern-stand with a cold blue flame; 6 a round stone pedestal holding a closed glowing book. Each prop is a single standalone object drawn in three-quarter top-down game perspective (as in a 2D action game), with its base resting on the ground, a soft contact shadow only directly beneath it, separated by wide gaps in an exact grid, on a completely FLAT PURE MAGENTA (#FF00FF) background, no magenta inside the objects. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:07:57.196Z - b55_landmarks.png
+
+- File: b55_landmarks.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239de-9c58-7f73-8b65-9f0ef0224c57
+- Reference images: none
+- Seconds: 57.4
+
+Prompt:
+
+```text
+6 world landmarks in a 3 by 2 grid, left to right then top to bottom: 1 a tall RELAY BEACON, a slim brass-and-teal pylon with a dim crystal on top (dormant); 2 the same relay beacon fully ACTIVE with a bright cyan-gold crystal and light rings; 3 a floating ESCORT BEACON, a glowing amber orb in a small gold cage-ring hovering above a base; 4 a SEAL SHRINE, a short stone pillar with a single glowing rune ring floating above it (dormant); 5 an EXIT PORTAL ARCH, a tall stone ring-gate standing upright with a swirling gold and cyan portal inside; 6 a RESONANCE FRAGMENT, a floating pale violet-white crystal shard with a faint halo. All viewed in three-quarter top-down game perspective. Each prop is a single standalone object drawn in three-quarter top-down game perspective (as in a 2D action game), with its base resting on the ground, a soft contact shadow only directly beneath it, separated by wide gaps in an exact grid, on a completely FLAT PURE MAGENTA (#FF00FF) background, no magenta inside the objects. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:08:01.629Z - b55_shafts.png
+
+- File: b55_shafts.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239df-2353-7a02-8026-ac40ce7416b0
+- Reference images: none
+- Seconds: 27.2
+
+Prompt:
+
+```text
+Three or four tall soft diagonal shafts of pale gold light falling from the top of the frame to the bottom with faint drifting dust, parallel, fading to nothing at the edges, landscape 16:9. On a completely pure black (#000000) background, glowing light only, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T03:08:52.857Z - b55_icons_obj.png
+
+- File: b55_icons_obj.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239df-4190-7d92-8983-c051449bd3b9
+- Reference images: none
+- Seconds: 70.7
+
+Prompt:
+
+```text
+11 icons in a 4 by 3 grid (the last cell empty), left to right then top to bottom: 1 an armoured elite skull crest over a broken gate (breach); 2 a beacon pylon with radiating rings (relay); 3 a glowing orb inside a ring with a trailing path (escort); 4 a crowned horned guardian head (guardian hunt); 5 a floating rune ring above three small pillars (convergence seal); 6 a shield with a heart (safe path); 7 a flame over crossed blades (dangerous path); 8 a faceted gem with sparkles (reward); 9 a two-sided scroll with a pact seal (bargain); 10 a crescent moon and key (secret). Last cell empty. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T03:08:55.314Z - b55_icons_res.png
+
+- File: b55_icons_res.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a239df-6266-7e81-8212-13619389a6e9
+- Reference images: none
+- Seconds: 64.8
+
+Prompt:
+
+```text
+8 icons in a 4 by 2 grid, left to right then top to bottom: 1 a teal gear-and-circuit sigil (Gloam resonance); 2 an ember pylon sigil in ash grey and orange (Ashen resonance); 3 a gold winged crown sigil (Aetherfall resonance); 4 a violet folded-mirror sigil (Paradox resonance); 5 a golden first-victory laurel crest; 6 a split gold-and-teal two-road crest (both routes discovered); 7 a silver crescent over an open book crest (Silent Archive guardian defeated); 8 a radiant eight-pointed star over a winding road (full route mastery). Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime action-RPG art: a fractured celestial world of floating realms joined by glowing seams, crisp line art, cel shading with rich painterly detail, cinematic light, strong readable silhouette.
+```
+
+## 2026-12-03T05:32:03.377Z - b56_arena.png
+
+- File: b56_arena.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23a62-c3af-7173-b7c2-2791fb0ed736
+- Reference images: none
+- Seconds: 43.2
+
+Prompt:
+
+```text
+The backdrop for a strategy battle board, 16:9 landscape: a vast celestial war-room open to the sky, a calm wide dark obsidian terrace with brass-inlaid edges in the lower middle that stays EMPTY and uncluttered for a game board (no grid lines, no markings on the floor, no characters), tall carved stone pillars and banner frames far left and far right, floating ruined realms and soft violet-teal nebula clouds in the far distance, warm brass lanterns glowing at the edges, strong depth. The centre of the image is calm, dark and low contrast. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T05:32:09.321Z - b56_fore.png
+
+- File: b56_fore.png (1199x1312)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23a62-c3af-7952-97d6-5479a22c6bf2
+- Reference images: none
+- Seconds: 49.2
+
+Prompt:
+
+```text
+A set of 4 foreground framing silhouettes in a 2 by 2 grid, left to right then top to bottom: 1 a tall dark carved stone pillar with a brass band and a hanging banner (no emblem on the banner); 2 a cluster of floating broken obsidian shards with a faint violet glow; 3 a standing brass brazier with soft golden flame; 4 a curling glowing celestial vine of teal leaves. Each is a single standalone object, dark and softly lit from within, separated by wide gaps in an exact grid. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T05:32:28.887Z - b56_key.png
+
+- File: b56_key.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23a62-c3af-7a91-86e3-b62c64fbd8f6
+- Reference images: kai-portrait-base.png, ref_ren.png, sora-portrait-base.webp, vex-portrait-base.webp
+- Seconds: 68.6
+
+Prompt:
+
+```text
+Cinematic key art, 16:9: a lone Conductor in a long dark coat seen from behind, standing at the rim of a vast floating obsidian-and-brass war table in the sky, commanding a small array of glowing hex-shaped fields; beyond them four young heroes (Kai with spiky black hair and a black and gold jacket, Ren with red hair and a red and black costume, Sora with silver-blue hair and a flowing pale coat, Vex in a dark long coat with a violet blade) stand ready in formation on the nearest cells, a silver dragon familiar and a small fox spirit hovering beside them, floating celestial realms and golden seams of light behind. The LEFT 40 percent is darker and calm for a menu. Match the heroes to the attached portraits. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T05:32:36.285Z - b56_icons.png
+
+- File: b56_icons.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23a62-c3af-76c2-96be-b5e42db831f7
+- Reference images: none
+- Seconds: 76.1
+
+Prompt:
+
+```text
+12 icons in a 4 by 3 grid, left to right then top to bottom: 1 a glowing aether crystal (currency); 2 a brass heart-shield crest (Conductor Integrity); 3 an ascending star-stair (level); 4 two circling arrows over a die (reroll); 5 a brass padlock (lock the shop); 6 a round shield with a steel wall (tank role); 7 a bow and drawn arrow (ranged role); 8 a floating spell orb with runes of light (caster role); 9 a gentle hand releasing healing light (support role); 10 a crossed blade and star (hero crest); 11 a stopwatch with a sunburst (prep timer); 12 a crossed pair of swords over a hexagon (combat). Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:32:06.269Z - b57_traits.png
+
+- File: b57_traits.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ad0-99d3-7c03-9824-53ce73b64765
+- Reference images: none
+- Seconds: 47.8
+
+Prompt:
+
+```text
+10 trait crests in a 5 by 2 grid, left to right then top to bottom: 1 a crescent moon behind a shadow veil (Gloam); 2 a flame inside cracked stone (Ashen); 3 a falling feather-star with clouds (Aetherfall); 4 a split mirror hexagon (Paradox); 5 a tower shield (Vanguard); 6 two crossed rapiers (Duelist); 7 an open tome with a floating orb (Arcanist); 8 a bow with a drawn arrow (Marksman); 9 a warding barrier arch (Warden); 10 a spool with glowing threads (Weaver);. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:32:41.812Z - b57_docs_a.png
+
+- File: b57_docs_a.png (1261x1247)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ad0-99d3-7042-9f5a-54d72973f95e
+- Reference images: none
+- Seconds: 83.4
+
+Prompt:
+
+```text
+9 doctrine emblems in a 3 by 3 grid, left to right then top to bottom: 1 a brass chest of glowing coins; 2 an open ledger with a glowing quill; 3 a scholar's cap over a coin and a scroll; 4 an iron-bound chest bursting with crystals; 5 a wax seal stamp over two exchanging hands; 6 a crescent moon above falling coins; 7 rows of helmets in a line; 8 a sword wrapped in an oath ribbon; 9 an hourglass with motion streaks;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:32:47.117Z - b57_docs_b.png
+
+- File: b57_docs_b.png (1261x1247)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ad0-99d3-7c51-9133-76d55a7e52f5
+- Reference images: none
+- Seconds: 88.7
+
+Prompt:
+
+```text
+9 doctrine emblems in a 3 by 3 grid, left to right then top to bottom: 1 a glowing hanging lantern; 2 a stone rampart with banners; 3 a hawk above a target ring; 4 a war table with one extra empty chair; 5 two clasped hands with matching sigils; 6 a training dummy with crossed weapons; 7 an iron gate at the front of a formation; 8 a vow scroll resting behind a bow; 9 a single banner on a lone hill;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:32:50.625Z - b57_relics.png
+
+- File: b57_relics.png (1263x1246)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ad0-99d3-7c81-8941-c0a80cdfeee1
+- Reference images: none
+- Seconds: 92.2
+
+Prompt:
+
+```text
+16 relic icons in a 4 by 4 grid, left to right then top to bottom: 1 a heavy brass breastplate; 2 a violet hooded mantle with glowing runes; 3 a pair of steel leg greaves; 4 a small winged boot charm; 5 a swirling wind bracer; 6 a glowing crystal lens in a brass ring; 7 a faceted prism splitting a ray of light; 8 a glowing runic seal disc; 9 a razor-sharp blade fragment; 10 a hunter's scope with a crosshair; 11 an arrowhead boring through a shield; 12 a small brass bell with green light; 13 a glass vial of crimson liquid; 14 a short pennant banner on a pole; 15 a heraldic shield crest with a chevron; 16 a cracked stone bastion tower with a glowing core;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:33:33.015Z - b57_abil_a.png
+
+- File: b57_abil_a.png (1266x1242)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ad1-541d-7c50-97ff-ed9c245fd05d
+- Reference images: none
+- Seconds: 86.5
+
+Prompt:
+
+```text
+16 ability icons in a 4 by 4 grid, left to right then top to bottom: 1 a glowing brass barrier dome; 2 three arrows in a fan; 3 a musical note with green light; 4 an armoured fist with cracks; 5 three claw slashes splitting armour; 6 ground with rings of embers; 7 a dash blur through a rift; 8 a frosty musical note; 9 a halo burst of light; 10 two linked orbs with sparks; 11 shockwave arcs pushing outward; 12 concentric ward rings; 13 a double slash arc; 14 a chain of light around a point; 15 an anchor with a chain; 16 a spiral gravity vortex;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:52:04.790Z - b57_stats.png
+
+- File: b57_stats.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23add-f748-7d60-9b79-6da1d5493f27
+- Reference images: none
+- Seconds: 370.1
+
+Prompt:
+
+```text
+8 stat icons in a 4 by 2 grid, left to right then top to bottom: 1 a red heart (health); 2 a sword (attack); 3 a steel armour plate (armor); 4 a glowing ward sigil (resistance); 5 a bow (range); 6 a lightning bolt (energy); 7 a winged boot (speed); 8 an empty glowing ring socket (relic slot);. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:52:39.463Z - b57_neutrals.png
+
+- File: b57_neutrals.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23add-f74f-72f1-ad8d-586201e0cd3b
+- Reference images: none
+- Seconds: 404.8
+
+Prompt:
+
+```text
+6 encounter emblems in a 3 by 2 grid, left to right then top to bottom: 1 a lone broken signpost with three shard creature silhouettes; 2 a ruined choir loft with three hollow singers; 3 a long wall of sentinels and shields; 4 a court of rift mirrors with a hooded regent; 5 a shattered keep with a huge armoured castellan; 6 the broken remnants of a floating sovereign throne;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T07:52:54.913Z - b57_abil_b.png
+
+- File: b57_abil_b.png (1261x1247)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23add-f756-7e53-a5c0-73b270649c32
+- Reference images: none
+- Seconds: 420.2
+
+Prompt:
+
+```text
+16 ability icons in a 4 by 4 grid, left to right then top to bottom: 1 a ring of chain links; 2 a giant cleaving arc; 3 a whirl of shattered mirror; 4 floating crystal shards from a head; 5 a cracked ground with a tower shape; 6 a banner shield with an oath mark; 7 two ghostly crowned figures; 8 a clock face with falling sand; 9 a fist of sun fire; 10 a red whirlwind; 11 a blue beam of light; 12 a purple rift with two blades; 13 a fox paw with a flame; 14 a rising sun and feather; 15 a cone of dragon breath; 16 a dark watching eye;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
