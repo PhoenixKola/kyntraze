@@ -3,7 +3,7 @@
 .t29 .game-logo span { font-size: calc(40 * var(--u)); } .t29 .game-logo strong { font-size: calc(54 * var(--u)); } .t29 .title-content .logo-mark { width: calc(54 * var(--u)); height: auto; margin: 0; } .t29 .title-content .eyebrow { margin: calc(4 * var(--u)) 0; } .t29 .title-content .game-logo { margin: 0; }
 .t29 .title-subtitle { margin: calc(8 * var(--u)) 0 calc(14 * var(--u)); color: #b9d3d8; }
 /* B43: one matched family of crested menu plates; the primary spans the row, later entries simply flow into new columns */
-.t29 .title-content .title-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(6 * var(--u)); width: calc(430 * var(--u)); max-width: 100%; padding: 0; }
+.t29 .title-content .title-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(6 * var(--u)); width: calc(520 * var(--u)); max-width: 100%; padding: 0; }
 .t29 .t29-menu { position: relative; display: flex; align-items: center; min-width: 0; font: inherit; color: #eaf8f8; cursor: pointer; background: linear-gradient(180deg, rgba(14, 36, 50, .94), rgba(5, 12, 20, .92)) padding-box; border: calc(9 * var(--u)) solid transparent; border-image: url(/ui/kit/hud-frame.webp) 40 fill / calc(11 * var(--u)) stretch; filter: drop-shadow(0 calc(5 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, .6)); transition: transform .16s ease, filter .16s ease; }
 .t29 .t29-menu b { display: block; letter-spacing: .1em; white-space: normal; overflow-wrap: anywhere; line-height: 1.12; } .t29 .t29-menu small { display: block; letter-spacing: .05em; color: #93b9c2; font-size: max(8px, calc(9.5 * var(--u))); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .t29 .t29-menu span { min-width: 0; max-width: 100%; }
