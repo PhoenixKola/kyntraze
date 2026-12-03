@@ -1,0 +1,31 @@
+/** Convergence options: four tabs, each setting really changes behaviour (volumes and mute drive the audio bus, reduced effects/motion drive the scene, speed drives playback, prep timer drives the clock, hints toggle the key legend). */
+import { useState } from 'react';
+import type { Settings } from '../save/save';
+import { Seg, Tabs } from './kit';
+
+type Tab = 'audio' | 'graphics' | 'controls' | 'access';
+const Slider = ({ label, value, onChange, id }: { label: string; value: number; onChange: (v: number) => void; id: string }) =>
+  <label className="cv-field" htmlFor={id}><span>{label}</span><input id={id} type="range" min={0} max={100} step={5} value={Math.round(value * 100)} onChange={e => onChange(Number(e.target.value) / 100)} aria-valuetext={`${Math.round(value * 100)} percent`} data-testid={`cv-opt-${id}`}/><b>{Math.round(value * 100)}</b></label>;
+const Toggle = ({ label, note, on, onChange, id }: { label: string; note: string; on: boolean; onChange: (b: boolean) => void; id: string }) =>
+  <div className="cv-field wide"><div><b id={`${id}-l`}>{label}</b><small>{note}</small></div><button type="button" role="switch" aria-checked={on} aria-labelledby={`${id}-l`} className={`cv-switch ${on ? 'on' : ''}`} onClick={() => onChange(!on)} data-testid={`cv-opt-${id}`}><i/></button></div>;
+
+export function OptionsPanel({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
+  const [tab, setTab] = useState<Tab>('audio'), set = (p: Partial<Settings>) => onChange({ ...settings, ...p });
+  return <div className="cv-options" data-testid="cv-options">
+    <Tabs<Tab> label="Option groups" value={tab} onChange={setTab} tabs={[{ v: 'audio', label: 'AUDIO' }, { v: 'graphics', label: 'GRAPHICS' }, { v: 'controls', label: 'CONTROLS' }, { v: 'access', label: 'ACCESSIBILITY' }]}/>
+    <div className="cv-tabpanel" role="tabpanel" aria-labelledby={`cv-tab-${tab}`}>
+      {tab === 'audio' && <>
+        <Slider id="master" label="Master volume" value={settings.master} onChange={v => set({ master: v })}/><Slider id="music" label="Music" value={settings.music} onChange={v => set({ music: v })}/><Slider id="sfx" label="Effects" value={settings.sfx} onChange={v => set({ sfx: v })}/>
+        <Toggle id="mute" label="Mute everything" note="Silences music and effects without changing the sliders." on={settings.mute} onChange={b => set({ mute: b })}/></>}
+      {tab === 'graphics' && <>
+        <Toggle id="fx" label="Reduced effects" note="Fewer particles and bolts, simpler hit sparks. Damage numbers and health bars stay." on={settings.reducedEffects} onChange={b => set({ reducedEffects: b })}/>
+        <div className="cv-field wide"><div><b>Battle speed</b><small>Offline only. Results never change with speed.</small></div><Seg<1 | 1.5 | 2> label="Battle speed" value={settings.speed} onChange={v => set({ speed: v })} options={[{ v: 1, label: '1×' }, { v: 1.5, label: '1.5×' }, { v: 2, label: '2×' }]}/></div></>}
+      {tab === 'controls' && <>
+        <Toggle id="hints" label="Show key hints" note="The legend along the bottom of the planning screen." on={settings.hints} onChange={b => set({ hints: b })}/>
+        <ul className="cv-keys"><li><kbd>1</kbd>–<kbd>5</kbd> Buy the offer</li><li><kbd>R</kbd> Reroll</li><li><kbd>E</kbd> Train (XP)</li><li><kbd>L</kbd> Lock the shop</li><li><kbd>G</kbd> Ready</li><li><kbd>Esc</kbd> Deselect, then pause</li><li><kbd>Tab</kbd>/arrows Move over the board; <kbd>Enter</kbd> picks up and places</li><li>Controller: d-pad to move, A to select, B to go back</li></ul></>}
+      {tab === 'access' && <>
+        <Toggle id="motion" label="Reduced motion" note="No bobbing, shaking or drifting scenery. Focus rings and meaning stay." on={settings.reducedMotion} onChange={b => set({ reducedMotion: b })}/>
+        <div className="cv-field wide"><div><b>Planning timer</b><small>Standard is {45} s. Long is 90 s. Off never ends planning on its own.</small></div><Seg<'standard' | 'long' | 'off'> label="Planning timer" value={settings.prepTimer} onChange={v => set({ prepTimer: v })} options={[{ v: 'standard', label: 'STANDARD' }, { v: 'long', label: 'LONG' }, { v: 'off', label: 'OFF' }]}/></div></>}
+    </div>
+  </div>;
+}
