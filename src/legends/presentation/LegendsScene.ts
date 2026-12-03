@@ -72,7 +72,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private dress(a: Actor, u: SnapUnit) { a.exhausted = u.exhausted; a.barrier = !!u.keywords.barrier; a.ward = !!u.keywords.ward; a.guard = u.guard; a.brand = u.marks.brand ?? 0; a.trace = u.marks.trace ?? 0; a.oath = u.marks.oath ?? 0; }
 
   /* ------------------------------------------------------------------ timing */
-  private get pace() { return this.ctl.settings.speed === 'fast' ? 0.55 : 1; }
+  /** Normal is deliberately unhurried (wind-up, travel, contact hold, recovery all readable); Fast is about twice as quick; Instant never reaches the scene's timers. */
+  private get pace() { return this.ctl.settings.speed === 'fast' ? 0.7 : 1.3; }
   private hold(start: (done: () => void) => void): Promise<void> {
     return new Promise(res => { if (this.skipping || this.dead) { res(); return; } const done = () => { if (this.pending.delete(done)) res(); }; this.pending.add(done); start(done); });
   }
@@ -272,6 +273,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   /* ------------------------------------------------------------------ the event adapter */
   async show(e: GameEvent, before: Snap): Promise<void> {
     if (this.ctl.settings.speed === 'instant') { this.sync(e.snap); return; }
+    Actor.tempo = this.pace;
     const turn = ++this.wanted; this.skipping = false; this.fieldSnap = e.type === 'fuse' ? before : e.snap;
     const find = (iid: number) => this.actors.get(iid) ?? null, unitIn = (iid: number) => e.snap.players.flatMap(p => p.units).find(u => u?.iid === iid) ?? null;
     switch (e.type) {

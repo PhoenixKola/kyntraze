@@ -1,7 +1,7 @@
 /** The duel: one Phaser canvas for the holograms between two layers of real HTML (the cards on the table below, every control and number above). */
 import Phaser from 'phaser';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { ModalX } from '../../app/ui/Chrome';
+import { LgClose as ModalX } from './Kit';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
 import { deckCards } from '../content/decks';
