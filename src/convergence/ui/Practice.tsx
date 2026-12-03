@@ -3,6 +3,10 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { simulate, type BattleResult, type BattleSpec } from '../core/battle';
 import { CELLS, NEAR_CELLS, cellId, isNear, neighbors, centre, rowOf, colOf } from '../core/hex';
 import { UNIT, UNITS } from '../content/units';
+import { RELICS, RELIC, relicFits } from '../content/relics';
+import { activeTraits, TRAIT, traitsOf } from '../content/synergy';
+import { addMods, type Mods } from '../content/mods';
+import { TraitChip } from './Brief';
 import type { ViewUnit } from '../presentation/Actor';
 import type { ArtTables } from '../presentation/art';
 import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
@@ -12,7 +16,12 @@ import { Btn, Portrait, Seg, Stat } from './kit';
 import { Modal } from './Trial';
 import { OptionsPanel } from './Options';
 
-interface Placed { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number }
+interface Placed { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number; relic?: string }
+/** the same modifier sources the match applies: active traits for their carriers plus the chosen relic */
+export function practiceMods(units: Placed[], u: Placed, traits: boolean): Partial<Mods> {
+  let out: Partial<Mods> = {}; if (traits) { const mates = units.filter(x => x.side === u.side).map(x => x.def); for (const t of activeTraits(mates)) if (t.tier >= 0 && traitsOf(u.def).includes(t.id)) out = addMods(out, TRAIT[t.id].tiers[t.tier].mods); }
+  if (u.relic) out = addMods(out, RELIC[u.relic].mods); return out;
+}
 const ALL = UNITS.map(u => u.id);
 const SAMPLE: Placed[] = [
   { uid: 1, def: 'aegis', rank: 1, side: 0, cell: cellId(3, 4) }, { uid: 2, def: 'kai', rank: 1, side: 0, cell: cellId(2, 5) }, { uid: 3, def: 'sora', rank: 1, side: 0, cell: cellId(4, 7) }, { uid: 4, def: 'cantor', rank: 1, side: 0, cell: cellId(3, 7) },
@@ -26,7 +35,7 @@ export function Practice({ art, settings, onSettings, onExit }: { art: ArtTables
 
 function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; settings: Settings; onSettings: (s: Settings) => void; onExit: () => void }) {
   const { scene, proj, layout } = api, [, bump] = useReducer((n: number) => n + 1, 0);
-  const [units, setUnits] = useState<Placed[]>(SAMPLE), [def, setDef] = useState('kai'), [rank, setRank] = useState<1 | 2 | 3>(1), [side, setSide] = useState<0 | 1>(0), [seed, setSeed] = useState(7), [mode, setMode] = useState<'arrange' | 'run' | 'done'>('arrange');
+  const [units, setUnits] = useState<Placed[]>(SAMPLE), [def, setDef] = useState('kai'), [relic, setRelic] = useState(''), [useTraits, setUseTraits] = useState(true), [rank, setRank] = useState<1 | 2 | 3>(1), [side, setSide] = useState<0 | 1>(0), [seed, setSeed] = useState(7), [mode, setMode] = useState<'arrange' | 'run' | 'done'>('arrange');
   const [res, setRes] = useState<BattleResult | null>(null), [paused, setPaused] = useState(false), [speed, setSpeed] = useState<1 | 1.5 | 2>(settings.speed), [menu, setMenu] = useState(false), [hover, setHover] = useState(-1), [cursor, setCursor] = useState(cellId(3, 5)), [note, setNote] = useState('');
   const uidRef = useRef(1000), stageEl = api.host;
   useEffect(() => { cvVolume(settings); }, [settings]);
@@ -40,11 +49,11 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
     if (here) { setUnits(units.filter(u => u !== here)); cvSfx('sell'); setNote(`Removed ${UNIT[here.def].name}.`); return; }
     const want: 0 | 1 = isNear(cell) ? 0 : 1; if (want !== side) { setNote(`That cell belongs to the ${want === 0 ? 'near' : 'far'} side: switch the side above first.`); cvSfx('deny'); return; }
     if (count(side) >= 8) { setNote('A side holds at most eight units.'); cvSfx('deny'); return; }
-    setUnits([...units, { uid: ++uidRef.current, def, rank, side, cell }]); cvSfx('place'); setNote('');
+    setUnits([...units, { uid: ++uidRef.current, def, rank, side, cell, relic: relic && relicFits(RELIC[relic], UNIT[def]).ok ? relic : undefined }]); cvSfx('place'); setNote('');
   };
   const run = () => {
     if (!units.some(u => u.side === 0) || !units.some(u => u.side === 1)) { setNote('Both sides need at least one unit.'); cvSfx('deny'); return; }
-    const specs: BattleSpec[] = units.map(u => ({ uid: u.uid, def: u.def, rank: u.rank, side: u.side, cell: u.cell })), r = simulate(specs, seed); setRes(r); setMode('run'); setPaused(false); setNote('');
+    const specs: BattleSpec[] = units.map(u => ({ uid: u.uid, def: u.def, rank: u.rank, side: u.side, cell: u.cell, mods: practiceMods(units, u, useTraits) })), r = simulate(specs, seed); setRes(r); setMode('run'); setPaused(false); setNote('');
     scene?.play(r, view, () => setMode('done')); scene?.setSpeed(speed);
   };
   const reset = () => { scene?.clearUnits(); setMode('arrange'); setRes(null); setPaused(false); bump(); };
@@ -67,10 +76,13 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
       <section className="cv-card"><h3>PLACE A UNIT</h3>
         <div className="cv-pal" role="radiogroup" aria-label="Unit">{UNITS.map(u => <button key={u.id} type="button" role="radio" aria-checked={def === u.id} className={def === u.id ? 'on' : ''} onClick={() => setDef(u.id)} title={`${u.name} · ${u.role}`} data-testid={`cv-pal-${u.id}`}><Portrait def={u.id}/><span>{u.name}</span></button>)}</div>
         <div className="cv-field wide"><div><b>Rank</b></div><Seg<1 | 2 | 3> label="Rank" value={rank} onChange={setRank} options={[{ v: 1, label: '★' }, { v: 2, label: '★★' }, { v: 3, label: '★★★' }]}/></div>
+        <label className="cv-field wide"><span>Relic for the next unit</span><select value={relic} onChange={e => setRelic(e.target.value)} data-testid="cv-pr-relic"><option value="">None</option>{RELICS.filter(r => relicFits(r, UNIT[def]).ok).map(r => <option key={r.id} value={r.id}>{r.name}: {r.text}</option>)}</select></label>
+        <label className="cv-field wide cv-check"><input type="checkbox" checked={useTraits} onChange={e => setUseTraits(e.target.checked)} data-testid="cv-pr-traits"/><span>Apply active traits</span></label>
         <div className="cv-field wide"><div><b>Side</b></div><Seg<0 | 1> label="Side to place on" value={side} onChange={setSide} options={[{ v: 0, label: 'NEAR' }, { v: 1, label: 'FAR' }]}/></div></section>
     </aside>}
     {!layout.compact && <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: layout.sideW + 30, bottom: layout.insets.bottom + 8 }} aria-label="Battle summary">
       <section className="cv-card"><h3>BATTLE</h3><div className="cv-strip"><Stat k="NEAR" v={count(0)}/><Stat k="FAR" v={count(1)}/></div>
+        {([0, 1] as const).map(sd => <div key={sd} className="cv-chips" aria-label={`${sd === 0 ? 'Near' : 'Far'} side traits`}>{activeTraits(units.filter(x => x.side === sd).map(x => x.def)).filter(t => t.tier >= 0).map(t => <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier}/>)}</div>)}
         {res && <ul className="cv-income" data-testid="cv-pr-result"><li><span>Winner</span><b>{res.winner === null ? 'Draw' : res.winner === 0 ? 'Near' : 'Far'}</b></li><li><span>Length</span><b>{(res.ticks / 20).toFixed(1)} s</b></li><li><span>Ended by</span><b>{res.reason}</b></li><li><span>Hash</span><b>{res.hash.toString(16)}</b></li></ul>}
         {mode === 'done' && res && <ul className="cv-dmg">{units.map(u => <li key={u.uid} className={res.survivors.includes(u.uid) ? '' : 'ko'}><Portrait def={u.def}/><span>{UNIT[u.def].name}</span><b>{t[u.uid]?.dealt ?? 0}</b></li>)}</ul>}</section>
     </aside>}

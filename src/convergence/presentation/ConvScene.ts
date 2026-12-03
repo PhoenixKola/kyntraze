@@ -1,7 +1,7 @@
 /** The living battlefield: arena plates with parallax and ambient light, the projected hex board, units, effects and damage numbers. It owns no rules; React tells it what is on the board, and a Playback of core events drives combat. */
 import Phaser from 'phaser';
 import type { BEvent, BattleResult } from '../core/battle';
-import { UNIT } from '../content/units';
+import { UNIT, SUMMONS, defOf, type Family } from '../content/units';
 import { artBase, foeUrl, type ArtTables } from './art';
 import { Actor, DT, type ViewUnit } from './Actor';
 import { FxLayer, type FxCtx } from './fx';
@@ -12,8 +12,9 @@ import { statsOf } from '../core/match';
 export interface Marks { selected: number; legal: readonly number[]; illegal: readonly number[]; hover: number; cursor: number }
 export interface SceneOpts { reducedEffects: boolean; reducedMotion: boolean; speed: 1 | 1.5 | 2 }
 export const BASE_URL = (p: string) => `${artBase}${p}`;
-const TINT: Record<string, number> = { rupture: 0xffa23c, cyclone: 0xff4a3c, beam: 0x6fd8ff, rift: 0xb56bff, bulwark: 0xffe08a, volley: 0xffe08a, nova: 0xfff0b0, chorus: 0x9dffb4 };
-const BOLT: Record<string, number> = { lancer: 0xffe08a, scribe: 0xb48cff, cantor: 0xd8ffb0, sora: 0x6fd8ff, vex: 0xc9a5ff };
+const TINT: Record<Family, number> = { strike: 0xffe2a0, spin: 0xff5a3c, dash: 0xb56bff, bolt: 0x6fd8ff, volley: 0xffe08a, burst: 0xffa23c, shield: 0xffe08a, heal: 0x9dffb4, root: 0x7fe6ff, knock: 0xffa23c, summon: 0xb48cff, energize: 0xd8ffb0, expose: 0xff6a8a, zone: 0xff8a3c };
+const STATUS: Record<string, { c: number; label: string }> = { root: { c: 0x7fe6ff, label: 'ROOTED' }, slow: { c: 0x6fa8ff, label: 'SLOWED' }, stun: { c: 0xc9a5ff, label: 'STUNNED' }, expose: { c: 0xff6a8a, label: 'EXPOSED' }, mark: { c: 0xb56bff, label: 'MARKED' } };
+const BOLT = (id: string): number => TINT[defOf(id).ability.family === 'bolt' ? 'bolt' : 'volley'];
 
 type Pt = { x: number; y: number };
 type LooseG = Phaser.GameObjects.Graphics & { fillPoints(p: Pt[], close?: boolean): LooseG; strokePoints(p: Pt[], close?: boolean): LooseG };
@@ -32,7 +33,7 @@ export class ConvScene extends Phaser.Scene {
     this.load.image('cv-arena', BASE_URL('art/convergence/arena.webp'));
     for (const n of ['brazier', 'shards', 'pillar']) this.load.image(`cv-fore-${n}`, BASE_URL(`art/convergence/fore/${n}.webp`));
     this.load.image('cv-shafts', BASE_URL('art/odyssey/shafts.webp')); this.load.image('cv-clouds', BASE_URL('art/odyssey/clouds.webp'));
-    const heroes = new Set(this.defs.map(d => UNIT[d].hero).filter(Boolean) as string[]), foes = new Set(this.defs.map(d => UNIT[d].foe).filter(Boolean) as string[]);
+    const heroes = new Set(this.defs.map(d => UNIT[d].hero).filter(Boolean) as string[]), foes = new Set([...this.defs.map(d => UNIT[d].foe).filter(Boolean) as string[], ...Object.values(SUMMONS).map(x => x.foe!)]);
     for (const h of heroes) for (const c of Object.values(this.art.heroes[h])) this.load.spritesheet(c!.key, c!.url, { frameWidth: c!.fw, frameHeight: c!.fh, endFrame: c!.frames - 1 });
     for (const f of foes) { const a = this.art.foes[f]; this.load.spritesheet(`cv-foe-${f}`, foeUrl(f), { frameWidth: a.fw, frameHeight: a.fh, endFrame: a.count - 1 }); }
   }
@@ -97,7 +98,8 @@ export class ConvScene extends Phaser.Scene {
     if (this.shafts) this.shafts.setScale(Math.max(W / this.shafts.width, H / this.shafts.height)).setPosition(W / 2, H / 2);
     for (const f of this.fore) { const hgt = f.kind === 'brazier' ? this.proj.cw * 1.7 : this.proj.cw * 1.3; f.img.setScale(hgt / f.img.height); }
   }
-  private anchor: FxCtx['anchor'] = (uid, part) => { const a = this.actors.get(uid); if (!a || !this.proj) return null; const L = a.logical(this.now()), P = this.proj.at(L.x, L.y), h = [1.45, 1.4][0] * 0; void h; const hh = (UNIT[a.u.def] ? 1 : 1) * 0; void hh; const cw = this.proj.cw, s = P.s / cw, ht = (part === 'feet' ? 0 : part === 'chest' ? 0.7 : 1.35) * cw * s; return { x: P.x, y: P.y - ht, s: P.s, h: ht }; };
+  private anchor: FxCtx['anchor'] = (uid, part) => { const a = this.actors.get(uid); if (!a || !this.proj) return null; const L = a.logical(this.now()), P = this.proj.at(L.x, L.y), cw = this.proj.cw, ht = (part === 'feet' ? 0 : part === 'chest' ? 0.5 * a.def.h : a.def.h) * cw * (P.s / cw); return { x: P.x, y: P.y - ht, s: P.s, h: ht }; };
+  private cellAt: FxCtx['cell'] = id => { if (!this.proj) return null; const c = this.proj.cell(id), L = this.proj.cw; return { x: c.x, y: c.y, s: L }; };
   private now() { return this.pb ? this.base + this.pb.t : this.clock; }
 
   /* ---------------------------------------------------------------------------- events */
@@ -112,20 +114,22 @@ export class ConvScene extends Phaser.Scene {
     switch (e.kind) {
       case 'spawn': if (a) { a.hp = e.hp; a.energy = e.energy; } break;
       case 'move': if (a) { a.cell = e.from; a.setPose({ kind: 'move', t0: T, dur: e.dur, from: e.from, to: e.to }); const f = this.faceCells(e.from, e.to); if (f) a.face = f; } break;
-      case 'attack': if (a) { faceTo(a, tg); a.setPose({ kind: 'attack', t0: T, dur: e.dur }); if (tg && a.def.range > 1 && !reduced) { this.fx.bolt(T + e.dur * 0.5, e.dur * 0.5, a.u.uid, tg.u.uid, BOLT[a.def.id] ?? 0xffe08a, 0.9); } } break;
+      case 'attack': if (a) { faceTo(a, tg); a.setPose({ kind: 'attack', t0: T, dur: e.dur }); if (tg && a.def.range > 1 && !reduced) { this.fx.bolt(T + e.dur * 0.5, e.dur * 0.5, a.u.uid, tg.u.uid, BOLT(a.def.id), 0.9); } } break;
       case 'cast': if (a) {
         faceTo(a, tg); a.setPose({ kind: 'cast', t0: T, dur: e.dur }); a.energy = 0; this.text(a.def.ability.name.toUpperCase(), a.u.uid, '#ffe9b0', T, 30, 0.85, 1.6);
-        const at = e.tick + e.dur, hits = ev.filter(x => x.tick === at && x.actor === e.actor && (x.kind === 'hit' || x.kind === 'heal' || x.kind === 'shield')), c = TINT[e.ability] ?? 0xffffff, t1 = this.base + at;
+        const at = e.tick + e.dur, fam = a.def.ability.family, hits = ev.filter(x => x.tick === at && x.actor === e.actor && (x.kind === 'hit' || x.kind === 'heal' || x.kind === 'shield')), c = TINT[fam], t1 = this.base + at;
         const first = hits[0] ? hits[0].target : e.target;
-        switch (e.ability) {
-          case 'rupture': for (const h of hits) this.fx.shock(t1, 10, h.target, c, h.target === first ? 1.1 : 0.7); break;
-          case 'cyclone': this.fx.cyclone(t1 - 2, 14, e.actor, c); break;
-          case 'beam': this.fx.beam(t1, 9, e.actor, e.target, c); break;
-          case 'rift': this.fx.rift(t1 - 4, 18, first, c); this.fx.swirl(t1 - 4, 18, first, c, 0.8); break;
+        if (!reduced) switch (fam) {
+          case 'strike': case 'knock': case 'burst': for (const h of hits) this.fx.shock(t1, 10, h.target, c, h.target === first ? 1.1 : 0.7); break;
+          case 'spin': this.fx.cyclone(t1 - 2, 14, e.actor, c); break;
+          case 'bolt': this.fx.beam(t1, 9, e.actor, e.target, c); break;
           case 'volley': hits.forEach((h, i) => this.fx.bolt(t1 - 2 + i, 5, e.actor, h.target, c, 1.1)); break;
-          case 'nova': for (const h of hits) this.fx.halo(t1, 16, h.target, c); break;
-          case 'chorus': for (const h of hits) this.fx.rise(t1, 24, h.target, c); break;
-          case 'bulwark': break;
+          case 'root': this.fx.swirl(t1 - 2, 16, first, c, 0.8); break;
+          case 'expose': this.fx.rift(t1 - 4, 18, first, c); break;
+          case 'summon': this.fx.halo(t1, 16, e.actor, c); break;
+          case 'energize': for (const h of ev.filter(x => x.tick === at && x.actor === e.actor && x.kind === 'energy')) this.fx.ring(t1, 14, h.target, c, 0.7, 3, 'chest'); break;
+          case 'heal': for (const h of hits) this.fx.rise(t1, 24, h.target, c); break;
+          case 'dash': case 'shield': case 'zone': break;
         }
       } break;
       case 'hit': if (tg) {
@@ -136,14 +140,21 @@ export class ConvScene extends Phaser.Scene {
       } break;
       case 'miss': if (a) this.text('MISS', e.actor, '#9fb0c4', T, 14, 0.8); break;
       case 'heal': if (tg) { tg.hp = e.hp; this.text(`+${e.amount}`, tg.u.uid, '#9dffb4', T, 22, 1); } break;
-      case 'shield': if (tg) { tg.shield += e.amount; this.fx.dome(T, 22, tg.u.uid, 0xffe08a); } break;
-      case 'stun': if (tg) { tg.stunUntil = T + e.dur; this.text('STUNNED', tg.u.uid, '#c9a5ff', T, 26, 0.8); } break;
+      case 'shield': if (tg) { if (e.amount >= 0) { tg.shield += e.amount; this.fx.dome(T, 22, tg.u.uid, 0xffe08a); } else tg.shield = Math.max(0, tg.shield + e.amount); } break;
+      case 'stun': if (tg) { tg.stunUntil = T + e.dur; tg.status.stun = T + e.dur; this.text('STUNNED', tg.u.uid, '#c9a5ff', T, 26, 0.8); } break;
+      case 'status': if (tg) { const st = STATUS[e.ability]; if (st) { tg.status[e.ability] = T + e.dur; if (e.ability === 'stun') tg.stunUntil = T + e.dur; this.text(st.label, tg.u.uid, '#' + st.c.toString(16).padStart(6, '0'), T, 26, 0.75); if (!reduced) this.fx.ring(T, 12, tg.u.uid, st.c, 0.6, 3, 'chest'); } } break;
+      case 'energy': if (tg) tg.energy = e.energy; break;
+      case 'dash': if (a) { faceTo(a, tg); a.cell = e.from; a.setPose({ kind: 'move', t0: T, dur: 3, from: e.from, to: e.to }); if (!reduced) this.fx.burst(T, 8, a.u.uid, TINT.dash, 6, 1.1); } break;
+      case 'knock': if (tg) { tg.cell = e.from; tg.setPose({ kind: 'move', t0: T, dur: 4, from: e.from, to: e.to }); if (!reduced) this.fx.ring(T, 10, tg.u.uid, TINT.knock, 0.6, 3); } break;
+      case 'zone': if (!reduced || true) this.fx.zone(T, e.dur, e.cell, e.amount, a ? TINT.zone : TINT.zone); break;
+      case 'summon': { const own = this.actors.get(e.target), d = defOf(e.ability); if (own && !this.actors.has(e.actor)) { const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell }, n = new Actor(this, u, this.art, e.hp, e.amount, d.energy); n.dim = 1; n.face = own.face; this.actors.set(e.actor, n); this.fx.halo(T, 14, e.actor, TINT.summon); } } break;
+      case 'expire': if (a) { a.alive = false; a.hp = 0; a.setPose({ kind: 'dead', t0: T }); if (!reduced) this.fx.burst(T, 10, a.u.uid, TINT.summon, 6, 1); } break;
       case 'interrupt': if (a && a.alive) a.setPose({ kind: 'idle' }); break;
       case 'death': if (a) { a.alive = false; a.hp = 0; a.setPose({ kind: 'dead', t0: T }); this.fx.burst(T, 14, a.u.uid, 0xffffff, 10, 1.6); } break;
       case 'end': break;
     }
   }
-  private faceCells(a: number, b: number): 1 | -1 | 0 { const ax = this.proj.at(0, 0); void ax; const cA = this.proj.cell(a), cB = this.proj.cell(b); return Math.abs(cA.x - cB.x) < 0.5 ? 0 : cB.x > cA.x ? 1 : -1; }
+  private faceCells(a: number, b: number): 1 | -1 | 0 { const cA = this.proj.cell(a), cB = this.proj.cell(b); return Math.abs(cA.x - cB.x) < 0.5 ? 0 : cB.x > cA.x ? 1 : -1; }
 
   /* ---------------------------------------------------------------------------- frame */
   update(_: number, deltaMs: number) {
@@ -160,7 +171,7 @@ export class ConvScene extends Phaser.Scene {
       else if (!this.pb) a.raised = a.selected ? 1.0 + (reduced ? 0 : 0.35 * Math.sin(T * 0.3)) : a.hover ? 0.5 : 0;
       a.draw(T, this.proj, this.dpr, this.opts.reducedEffects || reduced);
     }
-    this.drawBoard(T); this.fx.update(T, { anchor: this.anchor, dpr: this.dpr, reduced: this.opts.reducedEffects });
+    this.drawBoard(T); this.fx.update(T, { anchor: this.anchor, cell: this.cellAt, dpr: this.dpr, reduced: this.opts.reducedEffects });
     this.drawAmbient(T); this.drawLabels(T);
   }
   private settle(a: Actor, T: number) { const p = a.pose; if (p.kind === 'move' && T >= p.t0 + p.dur) { a.cell = p.to; a.setPose({ kind: 'idle' }); } }

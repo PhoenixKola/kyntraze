@@ -1,9 +1,9 @@
 /** Scoped Convergence primitives. Each kind of action looks like what it does: primary (the next step), secondary, quiet, danger, a segmented choice, tabs, a stat strip, a unit portrait and a portal tooltip. */
 import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { portraitUrl, foeUrl } from '../presentation/art';
+import { portraitUrl, foeUrl, FAM_ART } from '../presentation/art';
 import { FOE_ART } from '../../tactics/presentation/foeArt';
-import { UNIT } from '../content/units';
+import { defOf } from '../content/units';
 import { ASSET_BASE } from '../../app/assetBase';
 
 export const cvArt = (p: string) => `${ASSET_BASE}art/convergence/${p}`;
@@ -22,10 +22,12 @@ export function Tabs<T extends string>({ value, tabs, onChange, label }: { value
   </div>;
 }
 export const Stat = ({ k, v, icon }: { k: string; v: ReactNode; icon?: string }) => <div className="cv-stat">{icon && <Ico n={icon}/>}<small>{k}</small><b>{v}</b></div>;
-/** a unit's face: a hero portrait, or the first frame of the foe's strip */
+/** a unit's face: a hero portrait, a celestial familiar (first cell of its grid) or the first frame of the foe's strip */
 export function Portrait({ def, className = '' }: { def: string; className?: string }) {
-  const d = UNIT[def];
+  const d = defOf(def);
   if (d.hero) return <span className={`cv-face hero ${className}`} style={{ backgroundImage: `url(${portraitUrl(d)})` }} role="img" aria-label={d.name}/>;
+  const fam = FAM_ART[d.foe!];
+  if (fam) return <span className={`cv-face foe fam ${className}`} style={{ backgroundImage: `url(${foeUrl(d.foe!)})`, aspectRatio: `${fam.fw} / ${fam.fh}` }} role="img" aria-label={d.name}/>;
   const f = FOE_ART[d.foe!];
   return <span className={`cv-face foe ${className}`} style={{ backgroundImage: `url(${foeUrl(d.foe!)})`, aspectRatio: `${f.fw} / ${f.fh}` }} role="img" aria-label={d.name}/>;
 }

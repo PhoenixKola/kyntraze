@@ -83,6 +83,7 @@ test('a complete trial: ready, combat, results, six rounds or elimination, then 
   let rounds = 0;
   for (; rounds < 8; rounds++) {
     if (await page.getByTestId('cv-over').count()) break;
+    while (await page.getByTestId('cv-choice').count()) { await page.getByTestId('cv-choice-0').click(); await page.waitForTimeout(250); }
     // spend what we can on units and deploy up to two of them
     for (let i = 0; i < 5; i++) if ((await aether(page)) >= 3) await page.getByTestId(`cv-offer-${i}`).click().catch(() => undefined);
     const cells = [45, 46, 38, 39];

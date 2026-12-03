@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 
 export interface Anchor { x: number; y: number; s: number; h: number }
-export interface FxCtx { anchor(uid: number, part: 'feet' | 'chest' | 'head'): Anchor | null; dpr: number; reduced: boolean }
+export interface FxCtx { anchor(uid: number, part: 'feet' | 'chest' | 'head'): Anchor | null; cell(id: number): { x: number; y: number; s: number } | null; dpr: number; reduced: boolean }
 interface Fx { t0: number; dur: number; add: boolean; draw(g: Phaser.GameObjects.Graphics, k: number, c: FxCtx): void }
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k, easeOut = (k: number) => 1 - (1 - k) ** 3;
 
@@ -66,5 +66,11 @@ export class FxLayer {
   cyclone(t0: number, dur: number, uid: number, color: number) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'chest'); if (!a) return; const r = a.s * (0.55 + 0.6 * easeOut(k));
       for (let i = 0; i < 3; i++) { const st = k * 9 + i * 2.094; g.lineStyle(7 * c.dpr * (1 - k), color, 0.9 * (1 - k)); g.beginPath(); g.arc(a.x, a.y, r, st, st + 1.6, false); g.strokePath(); } g.lineStyle(2 * c.dpr, 0xffffff, 0.7 * (1 - k)).strokeCircle(a.x, a.y, r * 0.7); } });
+  }
+  /** a lingering ground zone: the area pulses and fades; radius in cells */
+  zone(t0: number, dur: number, cellId: number, radius: number, color: number) {
+    this.push({ t0, dur: dur + 6, add: true, draw: (g, k, c) => { const a = c.cell(cellId); if (!a) return; const r = a.s * (0.55 + 0.75 * radius) , pulse = 0.5 + 0.5 * Math.sin(k * dur * 0.7), fade = k > 0.85 ? (1 - k) / 0.15 : 1;
+      g.fillStyle(color, (0.12 + 0.08 * pulse) * fade).fillEllipse(a.x, a.y, r * 2, r * 1.04); g.lineStyle(3 * c.dpr, color, 0.8 * fade).strokeEllipse(a.x, a.y, r * 2, r * 1.04); g.lineStyle(1.5 * c.dpr, 0xffffff, 0.5 * fade).strokeEllipse(a.x, a.y, r * (1.2 + 0.4 * pulse), r * 0.62 * (1.2 + 0.4 * pulse));
+      if (!c.reduced) for (let i = 0; i < 6; i++) { const ph = (i * 0.37 + k * 2) % 1; g.fillStyle(color, (1 - ph) * 0.8 * fade).fillCircle(a.x + Math.cos(i * 1.7) * r * 0.7 * (0.4 + (i % 3) * 0.3), a.y - ph * a.s * 0.5 + Math.sin(i * 1.7) * r * 0.2, 2 * c.dpr); } } });
   }
 }

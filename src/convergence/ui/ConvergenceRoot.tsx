@@ -7,10 +7,12 @@ import { activeKey, browserKV, loadProfile, writeProfile, type ConvergenceProfil
 import { Btn, cvArt } from './kit';
 import { OptionsPanel } from './Options';
 import { Practice } from './Practice';
+import { Compendium } from './Compendium';
 import { Modal, Trial, type TrialEnd } from './Trial';
 import '../convergence.css';
+import '../convergence-b57.css';
 
-type Screen = 'menu' | 'trial' | 'practice';
+type Screen = 'menu' | 'trial' | 'practice' | 'compendium';
 
 export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
@@ -24,6 +26,7 @@ export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
   const t = profile.trial, s = profile.settings;
   if (screen === 'trial' && art) return <Trial key={run} art={art} settings={s} onSettings={setSettings} onExit={() => setScreen('menu')} onEnd={end} onAgain={() => setRun(r => r + 1)}/>;
   if (screen === 'practice' && art) return <Practice art={art} settings={s} onSettings={setSettings} onExit={() => setScreen('menu')}/>;
+  if (screen === 'compendium') return <Compendium onExit={() => setScreen('menu')}/>;
   return <main className="cv-menu" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={isUnlockAll() ? '1' : '0'}>
     <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('key.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
     <section className="cv-menu-col">
@@ -34,6 +37,7 @@ export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
         <Btn v="primary" className="cv-play-btn" onClick={() => setScreen('trial')} why={failed ? 'The battle art could not be loaded. Go back and try again.' : !art ? 'Loading the battlefield…' : undefined} data-testid="cv-play" data-pad-default>PLAY TRIAL<small>Six rounds against a rival Conductor</small></Btn>
         <div className="cv-menu-row">
           <Btn onClick={() => setScreen('practice')} why={!art ? 'Loading the battlefield…' : undefined} data-testid="cv-practice-btn">PRACTICE</Btn>
+          <Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">COMPENDIUM</Btn>
           <Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">OPTIONS</Btn>
           <Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ BACK</Btn>
         </div>
