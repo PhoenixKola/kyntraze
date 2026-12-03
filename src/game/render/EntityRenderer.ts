@@ -291,7 +291,7 @@ export class EntityRenderer {
       this.hairStep(state, dt, hero, key, pose.frame, pose.clip, hurt, reduced);
       this.applyMotion(state, dt, hero, reduced, hurt, p.dashRemaining > 0, pose.clip, pose.facing);
       this.ghostTrail(state, dt, x, y, rigOf(hero), reduced); this.blinkTrail(state, dt, reduced);
-      this.hand = this.heroAnchors ? handAnchorWorld(this.heroAnchors, look === 'f2' && hero === 'vex' ? 'f2' : form, pose.facing, pose.clip, pose.frame, x, y + this.hoverY, this.baseScale) : null;
+      this.hand = this.heroAnchors ? handAnchorWorld(this.heroAnchors, look === 'f2' && (hero === 'vex' || hero === 'ren') ? 'f2' : form, pose.facing, pose.clip, pose.frame, x, y + this.hoverY, this.baseScale) : null;
 
     } else {
       this.hero.setVisible(false); this.legs.setVisible(false); this.heroDeadT = dead ? this.heroDeadT + dt : 0; const ren = hero === 'ren';

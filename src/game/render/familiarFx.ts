@@ -22,7 +22,7 @@ interface Fx { img: Phaser.GameObjects.Image; life: number; max: number; kind: '
 interface Man { fw: number; fh: number; px: number; py: number }
 class FamView {
   readonly body: Phaser.GameObjects.Sprite; readonly glow: Phaser.GameObjects.Sprite; readonly sigil: Phaser.GameObjects.Image; readonly g: Phaser.GameObjects.Graphics; readonly link: Phaser.GameObjects.Graphics;
-  readonly fx: Fx[] = []; x = 0; y = 0; fresh = true; prevMode = ''; lastFx = -9; clock = Math.random() * 6; trail: { x: number; y: number }[] = []; shotSeen = new Set<number>(); moteT = 0; speed = 0; id = '';
+  readonly fx: Fx[] = []; x = 0; y = 0; fresh = true; prevMode = ''; lastFx = -9; clock = Math.random() * 6; trail: { x: number; y: number }[] = []; shotSeen = new Set<number>(); moteT = 0; speed = 0; id = ''; m0x = 0; m0y = 0; ringT = 0;
   constructor(readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     this.body = scene.add.sprite(0, 0, blank).setVisible(false); this.glow = scene.add.sprite(0, 0, blank).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
@@ -67,8 +67,12 @@ export class FamiliarLayer {
   }
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
-    const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form); v.spawn(famFxKey(def.id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
-    v.spawn(famFxKey(def.id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
+    const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id; v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
+    v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
+    if (id === 'dragon') { v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.8, 0.3, 1.15, 0.6, pal.edge, 3.8); v.spawn(famFxKey(id, w.form, 'burst'), x, y - 6, 'burst', 0.6, 0.1, 0.9, 0.7, pal.accent, 10.9); }
+    else if (id === 'fox') for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.34; v.spawn(famFxKey(id, w.form, 'shot'), x, y, 'shot', 0.34, 0.2, 0.55, 0.8, i % 2 ? pal.accent : pal.edge, 10.7, a, 0, 0.5); }
+    else if (id === 'phoenix') for (let i = 0; i < 12; i++) { const a = i * 0.52; v.spawn(vfxKey('spark', false), x, y, 'mote', 0.9, 0.35, 0.05, 0.9, i % 2 ? pal.accent : pal.edge, 10.8, 0, 0.5, 0.5, Math.cos(a) * 90, Math.sin(a) * 60 - 70); }
+    else { v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.7, 0.45, 1.3, 0.7, pal.edge, 3.8); v.spawn(famFxKey(id, w.form, 'sigil'), x, y, 'ring', 0.5, 0.15, 0.7, 0.9, pal.accent, 10.8); }
   }
   private draw(v: FamView, s: GameState, f: Familiar, def: FamiliarDef, w: Who, tex: string, dt: number, reduced: boolean) {
     const m = this.man?.[def.id], fw = m?.fw ?? 256, fh = m?.fh ?? 256, ox = (m?.px ?? 128) / fw, oy = (m?.py ?? 128) / fh, T = s.time, sc = (SIZE[def.id] ?? 110) / fw;
@@ -77,9 +81,18 @@ export class FamiliarLayer {
     const k = far ? 1 : 1 - Math.exp(-dt * (f.mode === 'strike' || f.mode === 'windup' || f.mode === 'merge' ? 36 : 20)); v.x += (f.x - v.x) * k; v.y += (f.y - v.y) * k; v.fresh = false;
     v.speed = dt > 0 ? Math.hypot(v.x - px0, v.y - py0) / dt : 0;
     const chestX = w.px, chestY = w.py - 30, pal = famPalette(w.hero, w.form), fk = (kind: string) => famFxKey(def.id, w.form, kind);
+    // fusion path: each species travels to its hero's chest its own way (dragon corkscrews, fox leaps, phoenix banks in a wide circle, guardian glides and pulses)
+    if (f.mode === 'merge' && v.prevMode === 'merge') {
+      const u = clamp01(f.t / FAM_MERGE), e = u * u * (3 - 2 * u), r = 1 - e, ty = chestY + 14, bx = v.m0x + (chestX - v.m0x) * e; let by = v.m0y + (ty - v.m0y) * e, ox2 = 0;
+      if (def.id === 'dragon') { const a = u * Math.PI * 4; ox2 = Math.cos(a) * 40 * r; by += Math.sin(a) * 22 * r; }
+      else if (def.id === 'fox') by -= Math.sin(Math.PI * u) * 52;
+      else if (def.id === 'phoenix') { const a = u * Math.PI * 2.4; ox2 = Math.cos(a) * 64 * r; by += Math.sin(a) * 28 * r - 10 * Math.sin(Math.PI * u); }
+      v.x = bx + ox2; v.y = by;
+    }
     // lifecycle transitions
     if (v.prevMode !== f.mode) {
       if (v.prevMode === 'merge' && f.mode === 'gone') this.fuse(v, def, w);
+      if (f.mode === 'merge' && v.prevMode !== 'merge') { v.m0x = v.x; v.m0y = v.y; v.trail.length = 0; v.ringT = 0; }
       if (f.mode === 'merge' && v.prevMode !== 'merge') v.spawn(fk('sigil'), v.x, v.y + 14, 'ring', 0.5, 0.45, 0.2, 0.85, pal.accent, 3.8);
       if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
       v.prevMode = f.mode;
@@ -118,6 +131,12 @@ export class FamiliarLayer {
       const u = f.mode === 'merge' ? clamp01(f.t / FAM_MERGE) : 1 - clamp01(f.t / FAM_REFORM), a = (f.mode === 'merge' ? 0.55 * (1 - u * 0.4) : 0.4 * u), bx = v.x, by = yy - 8;
       v.link.lineStyle(2.2, pal.edge, a); v.link.beginPath(); v.link.moveTo(bx, by); v.link.lineTo(bx + (chestX - bx) * 0.5 + Math.sin(v.clock * 20) * 4, by + (chestY - by) * 0.5 + Math.cos(v.clock * 17) * 4); v.link.lineTo(chestX, chestY); v.link.strokePath();
     }
+    if (f.mode === 'merge') {
+      v.trail.push({ x: v.x, y: yy - 8 }); if (v.trail.length > 16) v.trail.shift();
+      for (let i = 1; i < v.trail.length; i++) { const q0 = v.trail[i - 1], q1 = v.trail[i], u2 = i / v.trail.length; v.link.lineStyle(1 + 7 * u2 * (1 - clamp01(f.t / FAM_MERGE) * 0.5), i % 2 ? pal.edge : pal.accent, 0.5 * u2); v.link.beginPath(); v.link.moveTo(q0.x, q0.y); v.link.lineTo(q1.x, q1.y); v.link.strokePath(); }
+      if (def.id === 'guardian') { v.ringT -= dt; if (v.ringT <= 0) { v.ringT = 0.16; v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.35, 0.3, 0.7, 0.6, pal.accent, 3.8); } }
+      if (!reduced) { v.moteT -= dt * 0.5; const a2 = v.clock * 53, r2 = 70 + (a2 % 1) * 40; if (Math.floor(v.clock * 40) % 2 === 0) v.spawn(vfxKey('spark', false), chestX + Math.cos(a2) * r2, chestY + Math.sin(a2) * r2 * 0.7, 'mote', 0.28, 0.22, 0.04, 0.8, pal.edge, 10.5, 0, 0.5, 0.5, -Math.cos(a2) * r2 / 0.28, -Math.sin(a2) * r2 * 0.7 / 0.28); }
+    } else v.trail.length = 0;
     if (!reduced) {
       v.moteT -= dt; const active = f.mode === 'merge' || f.mode === 'reform' || (f.mode === 'follow' && moving && v.speed > 140);
       if (active && v.moteT <= 0) { v.moteT = f.mode === 'follow' ? 0.09 : 0.035; const a = v.clock * 37; v.spawn(vfxKey('spark', false), v.x - (flip ? -1 : 1) * 10 + Math.cos(a) * 8, yy + Math.sin(a) * 8, 'mote', 0.45, 0.2, 0.05, 0.7, pal.edge, 9.5, 0, 0.5, 0.5, Math.cos(a) * 26, Math.sin(a) * 26 - 12); }

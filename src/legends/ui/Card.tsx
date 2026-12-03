@@ -31,7 +31,7 @@ export function CardFace({ card, cost, attack, health, className = '', style }: 
       <b className={`lg-cost ${shown < c.cost ? 'cheaper' : ''}`} title={c.kind === 'form' ? 'Energy to awaken' : c.kind === 'overdrive' ? 'Energy to fuse' : 'Energy cost'}>{shown}</b>
       <strong className="lg-name">{c.name}</strong>{c.base && <i className="lg-plus" title="Upgraded for this adventure">+</i>}
       <small className="lg-type"><i aria-hidden="true">{SIGIL[c.allegiance]}</i> {ALLEGIANCE[c.allegiance]} · {kindLabel(c)}</small>
-      <span className={`lg-text ${c.text.length + (c.boost?.text.length ?? 0) > 120 ? 'long' : ''}`}>{c.text}{c.boost && <em>{c.boost.text}</em>}</span>
+      <span className={`lg-text ${(n => n > 190 ? 'long xxl' : n > 150 ? 'long xl' : n > 110 ? 'long' : '')(c.text.length + (c.boost?.text.length ?? 0))}`}>{c.text}{c.boost && <em>{c.boost.text}</em>}</span>
       {unit && <><b className="lg-atk" title="Attack">{attack ?? c.atk}</b><b className={`lg-hp ${health !== undefined && health < c.hp! ? 'hurt' : ''}`} title="Health">{health ?? c.hp}</b></>}
     </span>
     <img className="lg-fr" src={lgArt(`fr_${fk}`)} alt="" draggable={false}/>

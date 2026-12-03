@@ -151,23 +151,34 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     await this.need(u.def, u.owner); if (this.dead) return;
     lgDuck(big ? 1800 : 600); lgCue(kind === 'fuse' ? 'fuse' : big ? 'awaken' : 'summon');
     const dim = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0x03020a, 0).setDepth(55); this.props.add(dim);
-    old.depth(true); old.busy = true;
+    old.depth(true); old.busy = true; let stage: (() => Promise<void>) | null = null;
     if (big) {
-      lgCue('summon'); void this.tw(dim, { fillAlpha: 0.62 }, 260);
+      lgCue('summon'); void this.tw(dim, { fillAlpha: 0.78 }, 300); stage = this.awakeStage(home, tint);
       this.art(reveal.ground, { x: home.x, y: home.y + 6 }, 250 * home.scale, 1500, { depth: 56, flat: 0.34, from: 0.2 });
-      for (let i = 0; i < 3; i++) { this.ring({ x: home.x, y: home.y - 60 * home.scale }, tint, 240 - i * 60, 260 - i * 60); await this.wait(150); }
+      for (let i = 0; i < 5; i++) { this.ring({ x: home.x, y: home.y - 60 * home.scale }, tint, 300 - i * 50, 300 - i * 50); await this.wait(130); }
     }
     const white = this.add.sprite(old.spr.x, old.spr.y, old.spr.texture.key, old.spr.frame.name).setOrigin(old.spr.originX, old.spr.originY).setFlipX(old.spr.flipX).setScale(old.spr.scaleX, old.spr.scaleY).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL).setAlpha(0).setDepth(70); this.props.add(white);
     await this.tw(white, { alpha: 1 }, big ? 240 : 140);
     const a = await this.actor(u); if (!a) return;
     this.dress(a, u); a.depth(true); a.busy = true; a.presence = kind === 'fuse' ? 0 : 1;
-    this.rising({ x: a.x, y: a.y }, tint, big ? 36 : 14);
-    if (big) { this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 }); this.shake(0.012, 420); lgCue('core'); this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint); }
+    this.rising({ x: a.x, y: a.y }, tint, big ? 64 : 14);
+    if (big) { const fl = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0xffffff, 0.9).setDepth(80); this.props.add(fl); void this.tw(fl, { fillAlpha: 0 }, 520, 'Quad.easeOut').then(() => { this.props.delete(fl); fl.destroy(); }); this.burst({ x: a.chest.x, y: a.chest.y }, tint, 44, 160); this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 }); this.shake(0.018, 560); lgCue('core'); this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint); }
     void this.tw(white, { alpha: 0, scaleX: white.scaleX * 1.5, scaleY: white.scaleY * 1.5 }, 460).then(() => { this.props.delete(white); white.destroy(); });
     if (kind === 'fuse') void this.tw(a, { presence: 1 }, 700, 'Back.easeOut');
     if (big && a.has('Transform')) { const t = a.clip('Transform', 1.2); await this.wait(Math.min(1300, t.total)); } else await this.wait(big ? 900 : 320);
+    if (stage) await stage();
     await this.tw(dim, { fillAlpha: 0 }, 240); this.props.delete(dim); dim.destroy();
     a.idle(); a.presence = 1; a.depth();
+  }
+  /** Awakening staging: letterbox bars, a light pillar and radiating rays around the champion; the returned closer fades them out. */
+  private awakeStage(home: Point & { scale: number }, tint: number): () => Promise<void> {
+    const parts: Phaser.GameObjects.Rectangle[] = [], keep = (r: Phaser.GameObjects.Rectangle) => { this.props.add(r); parts.push(r); return r; };
+    const top = keep(this.add.rectangle(SW / 2, -70, SW, 140, 0x000000).setDepth(57)), bot = keep(this.add.rectangle(SW / 2, SH + 70, SW, 140, 0x000000).setDepth(57));
+    void this.tw(top, { y: 46 }, 320, 'Cubic.easeOut'); void this.tw(bot, { y: SH - 46 }, 320, 'Cubic.easeOut');
+    const cy = home.y - 70 * home.scale, pillar = keep(this.add.rectangle(home.x, cy, 18, SH * 1.4, tint, 0).setDepth(56).setBlendMode(Phaser.BlendModes.ADD).setScale(0.2, 1));
+    void this.tw(pillar, { fillAlpha: 0.55, scaleX: 3.2 }, 700, 'Quad.easeOut');
+    for (let i = 0; i < 12; i++) { const ray = keep(this.add.rectangle(home.x, cy, 5, 640 * home.scale + 220, tint, 0).setOrigin(0.5, 1).setDepth(56).setBlendMode(Phaser.BlendModes.ADD).setRotation(i * Math.PI / 6).setScale(1, 0.1)); void this.tw(ray, { fillAlpha: 0.38, scaleY: 1, rotation: ray.rotation + (i % 2 ? 0.5 : -0.5) }, 1200, 'Quad.easeOut'); }
+    return async () => { await Promise.all([this.tw(top, { y: -70 }, 280), this.tw(bot, { y: SH + 70 }, 280), ...parts.slice(2).map(r => this.tw(r, { fillAlpha: 0 }, 320))]); for (const r of parts) { this.props.delete(r); r.destroy(); } };
   }
   /** The familiar spirals into its champion's chest. */
   private async merge(beast: Actor, champion: Actor) {

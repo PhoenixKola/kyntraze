@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { GameSettings, VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
-import { HintBar, ModalX } from './Chrome';
+import { ModalX } from './Chrome';
 type Tab = 'audio' | 'play' | 'controls';
 const TABS: [Tab, string, string][] = [['audio', 'Audio', '♪'], ['play', 'Gameplay', '◈'], ['controls', 'Controls', '⌘']];
 interface Props { settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; }
@@ -36,6 +36,5 @@ export function SettingsPanel({ settings, onChange, onClose }: Props) {
       {tab === 'controls' && <ControllerMap/>}
     </div>
     <button className="primary-button" onClick={onClose} data-pad-cancel data-pad-default>SAVE &amp; CLOSE</button>
-    <HintBar hints={[{ key: 'Q / E', pad: '✥', label: 'SECTION' }, { key: 'ENTER', pad: 'A', label: 'TOGGLE' },{ key: 'ESC', pad: 'B', label: 'CLOSE' }]}/>
   </section></div>;
 }

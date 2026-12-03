@@ -4,8 +4,9 @@ import json, os, sys
 import numpy as np
 d, form = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__)); REN = os.path.dirname(HERE)
-if form == "f1":
-    os.environ["KAI_FORM"] = "f1"; os.environ["REN_ROOT_SOUTH"] = os.path.join(REN, "f1", "south"); os.environ["KAI_ROOT"] = os.path.join(REN, "f1")
+if form in ("f1", "f2"):
+    os.environ["KAI_FORM"] = "f1"; os.environ["REN_ROOT_SOUTH"] = os.path.join(REN, form, "south"); os.environ["KAI_ROOT"] = os.path.join(REN, form); os.environ["KAI_PAD_TOP"] = os.environ.get("KAI_PAD_TOP", "28")
+    if form == "f2": os.environ["REN_ECLIPSE"] = "1"
 if d == "south":
     sys.path.insert(0, os.path.join(REN, "rig")); import anim as a, rig as r
 else:
@@ -28,4 +29,4 @@ def run(name):
         res.append(fr)
     return res
 B26_CLIPS = ("Jab", "Kick", "Hook", "Uppercut", "Cyclone", "Rampage", "Pound", "NovaCharge", "Lunge", "Takeoff", "Glide", "Dive")   # Form I only (art/characters/ren/rig/anim_b26.py)
-if __name__ == "__main__": print(json.dumps({**{"Beam": run("Beam"), "Sphere": run("Sphere"), "BasicPunch": run("BasicPunch")}, **({c: run(c) for c in B26_CLIPS} if form == "f1" else {})}))
+if __name__ == "__main__": print(json.dumps({**{"Beam": run("Beam"), "Sphere": run("Sphere"), "BasicPunch": run("BasicPunch")}, **({c: run(c) for c in B26_CLIPS} if form in ("f1", "f2") else {})}))

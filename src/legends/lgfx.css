@@ -263,3 +263,25 @@ button:hover > .lgf-medal img, label:hover > .lgf-medal img, [role=tab][aria-sel
 @media (prefers-reduced-motion: reduce) { .lg-ambient *, .lg-core .lg-ring, .lg-round > b { animation: none !important; } }
 .lgf-lab-mid { gap: .6em; } .lgf-scen { gap: .3em; } .lgf-scen button { padding: .35em .6em; } .lgf-scen small { font-size: .7em; line-height: 1.2; }
 .lgf-lab-head h1 { font-size: 1.6em !important; } .lgf-lab-head p { font-size: .82em; max-width: 70em; margin-top: .2em !important; }
+/* HUD fixes: academy's generic .lg-ring size clashed with the core ring, plate overflow, round pill text */
+.lg-core .lg-ring { width: auto !important; height: auto !important; }
+.lg-plate { min-width: calc(190 * var(--u)); } .lg-plate .lg-energy, .lg-plate .lg-reserve { flex-wrap: nowrap; white-space: nowrap; } .lg-plate .lg-reserve { font-size: max(8px, calc(11 * var(--u))); letter-spacing: .12em; font-weight: 800; color: #d9d2f2; } .lg-plate .gems u { width: calc(6 * var(--u)); } .lg-plate .lg-reserve .gems { margin-left: calc(4 * var(--u)); gap: calc(5 * var(--u)); } .lg-plate .lg-reserve .gems u { width: calc(9 * var(--u)); height: calc(9 * var(--u)); }
+.lg-plate .core-tag { white-space: nowrap; }
+.lg-round { grid-template-columns: auto minmax(0, 1fr); } .lg-round > span { display: grid; justify-items: center; gap: 0; padding: calc(4 * var(--u)) calc(10 * var(--u)); line-height: 1.1; border-radius: calc(10 * var(--u)); text-align: center; white-space: nowrap; } .lg-round > span b { font-size: 1em; letter-spacing: .1em; line-height: 1.15; text-shadow: none; animation: none; } .lg-round > span small { font-size: .78em; letter-spacing: .18em; text-transform: uppercase; opacity: .7; } .lg-round > span.spent { opacity: .75; }
+/* duel log: a two-lane timeline (opponent left, you right), glyph badges, round dividers */
+.lg-modal:has(.lgf-hist) { width: min(46em, 94vw) !important; max-width: none !important; background: radial-gradient(ellipse at 50% 0, rgba(70, 52, 140, .5), transparent 60%), linear-gradient(180deg, #181a42, #0a0b22) !important; border: 1px solid rgba(255, 217, 138, .5) !important; box-shadow: 0 0 3em rgba(120, 90, 255, .3), 0 2em 5em rgba(0, 0, 0, .7) !important; }
+.lgf-hist { position: relative; display: grid; gap: .45em; margin: 0; padding: .4em .6em .4em 0; list-style: none; max-height: 62vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6a5a9a transparent; }
+.lgf-hist::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, rgba(190, 170, 255, .3) 8%, rgba(190, 170, 255, .3) 92%, transparent); }
+.lgf-hist li { position: relative; display: flex; align-items: center; gap: .6em; width: 46%; padding: .5em .8em; border-radius: .7em; font-weight: 700; font-size: .95em; background: linear-gradient(135deg, rgba(40, 42, 92, .9), rgba(20, 22, 54, .9)); border: 1px solid rgba(190, 170, 255, .28); animation: lgf-histin .4s cubic-bezier(.2, 1, .3, 1) both; animation-delay: calc(min(var(--n, 0), 12) * 25ms); }
+.lgf-hist li i { flex: none; display: grid; place-items: center; width: 1.8em; height: 1.8em; font-style: normal; border-radius: 50%; color: #1a1030; background: #cdbdff; box-shadow: 0 0 .8em rgba(166, 144, 255, .55); }
+.lgf-hist li span { flex: 1; min-width: 0; } .lgf-hist li em { flex: none; font-style: normal; font-size: .72em; opacity: .45; }
+.lgf-hist li.you { margin-left: auto; flex-direction: row-reverse; text-align: right; background: linear-gradient(225deg, rgba(92, 62, 20, .9), rgba(38, 26, 12, .9)); border-color: rgba(255, 207, 134, .5); } .lgf-hist li.you i { background: #ffcf86; box-shadow: 0 0 .8em rgba(255, 190, 90, .6); }
+.lgf-hist li.you::after, .lgf-hist li.them::after { content: ''; position: absolute; top: 50%; width: 4%; height: 2px; background: rgba(190, 170, 255, .35); } .lgf-hist li.you::after { left: -4.2%; } .lgf-hist li.them::after { right: -4.2%; }
+.lgf-hist li.sys, .lgf-hist li.round { width: 62%; margin: 0 auto; justify-content: center; text-align: center; } .lgf-hist li.round { padding: .3em 1em; letter-spacing: .25em; text-transform: uppercase; font-size: .8em; color: #ffe2a0; border-radius: 999px; background: rgba(0, 0, 0, .55); border-color: rgba(255, 217, 138, .6); }
+.lgf-hist li.hit span { color: #ffb9a0; } .lgf-hist li.atk i { background: #ff9a7a; }
+@keyframes lgf-histin { from { opacity: 0; translate: 0 .6em; } }
+/* card text fits: longer rules text steps down and gives the text box more of the frame */
+.lg-text.long { font-size: max(6px, 5.3cqw); line-height: 1.14; } .lg-text.xl { font-size: max(5.5px, 4.6cqw); line-height: 1.1; } .lg-text.xxl { font-size: max(5px, 4.1cqw); line-height: 1.08; }
+.lg-card:has(.lg-text.xl) .lg-art { height: 36%; } .lg-card:has(.lg-text.xxl) .lg-art { height: 30%; }
+.lg-card.unit .lg-text.long, .lg-card.champion .lg-text.long { padding-bottom: 11cqw; }
+.lgf-hist { width: min(40em, 84vw); box-sizing: border-box; margin-inline: auto; } .lgf-hist li { font-size: .92em; } .lgf-hist li span { overflow-wrap: anywhere; }
