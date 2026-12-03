@@ -7,7 +7,7 @@ out = {"schema": "kyntraze.hand-anchors/1", "unit": "sprite px relative to the m
 for form in ("base", "f1", "f3"):
     out["forms"][form] = {}
     for d in ("south", "north", "east", "west"):
-        r = subprocess.run([sys.executable, os.path.join(HERE, "hand_anchors.py"), d, form], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "hand_anchors.py"), d, form], capture_output=True, text=True, env=dict(os.environ, POSE_STYLE="kai_" + form))
         if r.returncode: print(r.stderr[-1500:]); sys.exit(1)
         j = json.loads(r.stdout)
         for clip in j:

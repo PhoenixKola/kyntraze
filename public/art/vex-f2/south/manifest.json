@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 1.6,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 160,
+   "frame_height": 158,
+   "origin_px": [
+    58.0,
+    146.0
+   ]
   },
   "Run": {
    "sheet": "sheets/vex_south_run.png",
@@ -42,7 +48,13 @@
     "foot_contact_near": 0,
     "foot_contact_far": 4
    },
-   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s."
+   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s.",
+   "frame_width": 160,
+   "frame_height": 158,
+   "origin_px": [
+    58.0,
+    146.0
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/vex_south_basicpunch.png",
@@ -57,7 +69,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)"
+   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)",
+   "frame_width": 160,
+   "frame_height": 158,
+   "origin_px": [
+    58.0,
+    146.0
+   ]
   },
   "RunLower": {
    "sheet": "sheets/vex_south_runlower.png",
@@ -68,10 +86,10 @@
    "blender_action": "RunLower",
    "events": {},
    "frame_width": 66,
-   "frame_height": 95,
+   "frame_height": 96,
    "origin_px": [
     27.0,
-    83.0
+    84.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -86,11 +104,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 162,
+   "frame_width": 149,
    "frame_height": 113,
    "origin_px": [
-    71.0,
-    144.0
+    58.0,
+    145.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -108,11 +126,11 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 162,
-   "frame_height": 153,
+   "frame_width": 141,
+   "frame_height": 154,
    "origin_px": [
-    79.0,
-    143.0
+    58.0,
+    144.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -128,10 +146,10 @@
     "impact": 0,
     "interruptible_from": 5
    },
-   "frame_width": 166,
+   "frame_width": 153,
    "frame_height": 152,
    "origin_px": [
-    72.0,
+    58.0,
     143.0
    ],
    "terminal": "once",
@@ -173,10 +191,10 @@
     "recover_start": 20,
     "interruptible_from": 22
    },
-   "frame_width": 134,
+   "frame_width": 129,
    "frame_height": 152,
    "origin_px": [
-    63.0,
+    58.0,
     143.0
    ],
    "terminal": "once",
@@ -215,10 +233,10 @@
    "blender_action": "Guard",
    "events": {},
    "frame_width": 102,
-   "frame_height": 145,
+   "frame_height": 144,
    "origin_px": [
     58.0,
-    136.0
+    135.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -236,11 +254,11 @@
     "recover_start": 6,
     "interruptible_from": 9
    },
-   "frame_width": 127,
-   "frame_height": 147,
+   "frame_width": 103,
+   "frame_height": 148,
    "origin_px": [
-    82.0,
-    136.0
+    58.0,
+    137.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -255,10 +273,10 @@
    "events": {
     "hold": 8
    },
-   "frame_width": 126,
+   "frame_width": 102,
    "frame_height": 161,
    "origin_px": [
-    82.0,
+    58.0,
     152.0
    ],
    "terminal": "once",
@@ -279,10 +297,10 @@
     "reveal_hold": 8,
     "interruptible_from": 10
    },
-   "frame_width": 145,
+   "frame_width": 120,
    "frame_height": 167,
    "origin_px": [
-    82.0,
+    58.0,
     158.0
    ],
    "terminal": "once",
@@ -519,10 +537,10 @@
    "duration_s": 0.4,
    "blender_action": "Glide",
    "events": {},
-   "frame_width": 92,
+   "frame_width": 90,
    "frame_height": 136,
    "origin_px": [
-    38.0,
+    37.0,
     179.0
    ],
    "terminal": "once",
