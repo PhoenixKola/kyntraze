@@ -1,0 +1,489 @@
+{
+  "uniform": {
+    "matches": 54,
+    "rounds": {
+      "min": 19,
+      "median": 23,
+      "p90": 25,
+      "max": 25,
+      "atCap": 0
+    },
+    "minutesEstimate": {
+      "median": 27.5,
+      "p10": 24.7,
+      "p90": 29.7
+    },
+    "byDifficulty": {
+      "adept": {
+        "n": 144,
+        "avgPlace": 4.5,
+        "winPct": 12.5,
+        "top4Pct": 50
+      },
+      "ascendant": {
+        "n": 144,
+        "avgPlace": 4.5,
+        "winPct": 12.5,
+        "top4Pct": 50
+      },
+      "initiate": {
+        "n": 144,
+        "avgPlace": 4.5,
+        "winPct": 12.5,
+        "top4Pct": 50
+      }
+    },
+    "byPersonality": {
+      "bond": {
+        "n": 72,
+        "avgPlace": 4.32,
+        "winPct": 23.6,
+        "top4Pct": 51.4
+      },
+      "flex": {
+        "n": 72,
+        "avgPlace": 4.75,
+        "winPct": 12.5,
+        "top4Pct": 37.5
+      },
+      "ranged": {
+        "n": 72,
+        "avgPlace": 4.51,
+        "winPct": 12.5,
+        "top4Pct": 52.8
+      },
+      "saver": {
+        "n": 72,
+        "avgPlace": 4.28,
+        "winPct": 6.9,
+        "top4Pct": 54.2
+      },
+      "tempo": {
+        "n": 72,
+        "avgPlace": 4.57,
+        "winPct": 8.3,
+        "top4Pct": 56.9
+      },
+      "vertical": {
+        "n": 72,
+        "avgPlace": 4.57,
+        "winPct": 11.1,
+        "top4Pct": 47.2
+      }
+    },
+    "bySeat": {
+      "seat0": {
+        "n": 54,
+        "avgPlace": 4.65,
+        "winPct": 11.1,
+        "top4Pct": 42.6
+      },
+      "seat1": {
+        "n": 54,
+        "avgPlace": 5.02,
+        "winPct": 7.4,
+        "top4Pct": 38.9
+      },
+      "seat2": {
+        "n": 54,
+        "avgPlace": 4.57,
+        "winPct": 14.8,
+        "top4Pct": 50
+      },
+      "seat3": {
+        "n": 54,
+        "avgPlace": 4.37,
+        "winPct": 11.1,
+        "top4Pct": 57.4
+      },
+      "seat4": {
+        "n": 54,
+        "avgPlace": 3.94,
+        "winPct": 18.5,
+        "top4Pct": 61.1
+      },
+      "seat5": {
+        "n": 54,
+        "avgPlace": 4.07,
+        "winPct": 16.7,
+        "top4Pct": 61.1
+      },
+      "seat6": {
+        "n": 54,
+        "avgPlace": 4.5,
+        "winPct": 9.3,
+        "top4Pct": 50
+      },
+      "seat7": {
+        "n": 54,
+        "avgPlace": 4.87,
+        "winPct": 11.1,
+        "top4Pct": 38.9
+      }
+    },
+    "byLevel": {
+      "lvl5": {
+        "n": 14,
+        "avgPlace": 7.57,
+        "winPct": 0,
+        "top4Pct": 0
+      },
+      "lvl6": {
+        "n": 103,
+        "avgPlace": 6.28,
+        "winPct": 0,
+        "top4Pct": 19.4
+      },
+      "lvl7": {
+        "n": 207,
+        "avgPlace": 4.54,
+        "winPct": 9.7,
+        "top4Pct": 45.9
+      },
+      "lvl8": {
+        "n": 108,
+        "avgPlace": 2.32,
+        "winPct": 31.5,
+        "top4Pct": 93.5
+      }
+    },
+    "heroes": {
+      "sora": {
+        "held": 122,
+        "winPct": 25.4,
+        "avgPlace": 3.86
+      },
+      "kai": {
+        "held": 107,
+        "winPct": 23.4,
+        "avgPlace": 3.9
+      },
+      "ren": {
+        "held": 113,
+        "winPct": 18.6,
+        "avgPlace": 4.26
+      },
+      "vex": {
+        "held": 191,
+        "winPct": 12.6,
+        "avgPlace": 4.13
+      }
+    },
+    "noHero": {
+      "n": 98,
+      "winPct": 3.1
+    },
+    "traits": {
+      "Aetherfall:1": {
+        "n": 76,
+        "winPct": 9.2,
+        "avgPlace": 5.33
+      },
+      "Aetherfall:2": {
+        "n": 33,
+        "winPct": 18.2,
+        "avgPlace": 4.06
+      },
+      "Arcanist:1": {
+        "n": 25,
+        "winPct": 0,
+        "avgPlace": 5.52
+      },
+      "Arcanist:2": {
+        "n": 14,
+        "winPct": 14.3,
+        "avgPlace": 4.21
+      },
+      "Ashen:1": {
+        "n": 31,
+        "winPct": 9.7,
+        "avgPlace": 4.58
+      },
+      "Ashen:2": {
+        "n": 19,
+        "winPct": 26.3,
+        "avgPlace": 4.68
+      },
+      "Duelist:1": {
+        "n": 16,
+        "winPct": 0,
+        "avgPlace": 4.75
+      },
+      "Gloam:1": {
+        "n": 41,
+        "winPct": 4.9,
+        "avgPlace": 5.29
+      },
+      "Gloam:2": {
+        "n": 41,
+        "winPct": 19.5,
+        "avgPlace": 4.15
+      },
+      "Paradox:1": {
+        "n": 25,
+        "winPct": 12,
+        "avgPlace": 4.16
+      },
+      "Paradox:2": {
+        "n": 62,
+        "winPct": 14.5,
+        "avgPlace": 3.65
+      },
+      "Weaver:2": {
+        "n": 8,
+        "winPct": 12.5,
+        "avgPlace": 3.5
+      }
+    },
+    "rank3PerSeat": 0.01,
+    "winnerRank3": 0.04,
+    "formsPerMatch": 185.3,
+    "fusionsPerMatch": 4.2,
+    "fightsPerMatch": 93,
+    "timeoutPct": 0.7,
+    "neutralLossPct": 9.2,
+    "invalidActions": 0,
+    "budgetExhausted": 0,
+    "botMsPerMatch": 582,
+    "worstBotMs": 128,
+    "worstFightMs": 48,
+    "worstFightEvents": 1168,
+    "avgFightSeconds": 17.1
+  },
+  "mixed": {
+    "matches": 27,
+    "rounds": {
+      "min": 19,
+      "median": 23,
+      "p90": 25,
+      "max": 26,
+      "atCap": 0
+    },
+    "minutesEstimate": {
+      "median": 27.2,
+      "p10": 22.9,
+      "p90": 30.5
+    },
+    "byDifficulty": {
+      "adept": {
+        "n": 72,
+        "avgPlace": 4.15,
+        "winPct": 13.9,
+        "top4Pct": 59.7
+      },
+      "ascendant": {
+        "n": 72,
+        "avgPlace": 3.83,
+        "winPct": 22.2,
+        "top4Pct": 61.1
+      },
+      "initiate": {
+        "n": 72,
+        "avgPlace": 5.51,
+        "winPct": 1.4,
+        "top4Pct": 29.2
+      }
+    },
+    "byPersonality": {
+      "bond": {
+        "n": 36,
+        "avgPlace": 5.22,
+        "winPct": 8.3,
+        "top4Pct": 30.6
+      },
+      "flex": {
+        "n": 35,
+        "avgPlace": 4.14,
+        "winPct": 14.3,
+        "top4Pct": 54.3
+      },
+      "ranged": {
+        "n": 37,
+        "avgPlace": 4.3,
+        "winPct": 16.2,
+        "top4Pct": 54.1
+      },
+      "saver": {
+        "n": 37,
+        "avgPlace": 4.97,
+        "winPct": 10.8,
+        "top4Pct": 43.2
+      },
+      "tempo": {
+        "n": 36,
+        "avgPlace": 4.11,
+        "winPct": 8.3,
+        "top4Pct": 61.1
+      },
+      "vertical": {
+        "n": 35,
+        "avgPlace": 4.23,
+        "winPct": 17.1,
+        "top4Pct": 57.1
+      }
+    },
+    "bySeat": {
+      "seat0": {
+        "n": 27,
+        "avgPlace": 4.96,
+        "winPct": 7.4,
+        "top4Pct": 44.4
+      },
+      "seat1": {
+        "n": 27,
+        "avgPlace": 5,
+        "winPct": 7.4,
+        "top4Pct": 40.7
+      },
+      "seat2": {
+        "n": 27,
+        "avgPlace": 4.22,
+        "winPct": 22.2,
+        "top4Pct": 48.1
+      },
+      "seat3": {
+        "n": 27,
+        "avgPlace": 4.74,
+        "winPct": 11.1,
+        "top4Pct": 48.1
+      },
+      "seat4": {
+        "n": 27,
+        "avgPlace": 5.04,
+        "winPct": 11.1,
+        "top4Pct": 40.7
+      },
+      "seat5": {
+        "n": 27,
+        "avgPlace": 3.85,
+        "winPct": 18.5,
+        "top4Pct": 63
+      },
+      "seat6": {
+        "n": 27,
+        "avgPlace": 4.07,
+        "winPct": 11.1,
+        "top4Pct": 55.6
+      },
+      "seat7": {
+        "n": 27,
+        "avgPlace": 4.11,
+        "winPct": 11.1,
+        "top4Pct": 59.3
+      }
+    },
+    "byLevel": {
+      "lvl5": {
+        "n": 6,
+        "avgPlace": 7.67,
+        "winPct": 0,
+        "top4Pct": 0
+      },
+      "lvl6": {
+        "n": 54,
+        "avgPlace": 6.54,
+        "winPct": 0,
+        "top4Pct": 7.4
+      },
+      "lvl7": {
+        "n": 93,
+        "avgPlace": 4.76,
+        "winPct": 1.1,
+        "top4Pct": 45.2
+      },
+      "lvl8": {
+        "n": 63,
+        "avgPlace": 2.06,
+        "winPct": 41.3,
+        "top4Pct": 98.4
+      }
+    },
+    "heroes": {
+      "ren": {
+        "held": 66,
+        "winPct": 13.6,
+        "avgPlace": 4.27
+      },
+      "vex": {
+        "held": 73,
+        "winPct": 12.3,
+        "avgPlace": 4
+      },
+      "sora": {
+        "held": 60,
+        "winPct": 13.3,
+        "avgPlace": 4.7
+      },
+      "kai": {
+        "held": 53,
+        "winPct": 18.9,
+        "avgPlace": 4.04
+      }
+    },
+    "noHero": {
+      "n": 53,
+      "winPct": 9.4
+    },
+    "traits": {
+      "Aetherfall:1": {
+        "n": 35,
+        "winPct": 14.3,
+        "avgPlace": 4.71
+      },
+      "Aetherfall:2": {
+        "n": 23,
+        "winPct": 17.4,
+        "avgPlace": 4.35
+      },
+      "Arcanist:1": {
+        "n": 15,
+        "winPct": 0,
+        "avgPlace": 5.87
+      },
+      "Ashen:1": {
+        "n": 13,
+        "winPct": 0,
+        "avgPlace": 4.23
+      },
+      "Ashen:2": {
+        "n": 14,
+        "winPct": 28.6,
+        "avgPlace": 3.64
+      },
+      "Gloam:1": {
+        "n": 26,
+        "winPct": 3.8,
+        "avgPlace": 5
+      },
+      "Gloam:2": {
+        "n": 22,
+        "winPct": 22.7,
+        "avgPlace": 3.82
+      },
+      "Paradox:1": {
+        "n": 8,
+        "winPct": 0,
+        "avgPlace": 4.88
+      },
+      "Paradox:2": {
+        "n": 21,
+        "winPct": 14.3,
+        "avgPlace": 3.62
+      }
+    },
+    "rank3PerSeat": 0,
+    "winnerRank3": 0,
+    "formsPerMatch": 161.4,
+    "fusionsPerMatch": 3.33,
+    "fightsPerMatch": 91,
+    "timeoutPct": 0.89,
+    "neutralLossPct": 9.7,
+    "invalidActions": 0,
+    "budgetExhausted": 0,
+    "botMsPerMatch": 575,
+    "worstBotMs": 123,
+    "worstFightMs": 21,
+    "worstFightEvents": 1121,
+    "avgFightSeconds": 17.3
+  }
+}

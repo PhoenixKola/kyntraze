@@ -4,7 +4,7 @@ const dir = 'test-results/convergence/b57';
 async function open(page: Page, w = 1920, h = 1080, q = '') {
   await page.setViewportSize({ width: w, height: h }); await page.goto(`/?seed=11&qa=1${q}`); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor();
 }
-async function trial(page: Page) { await page.getByTestId('cv-play').click(); await page.getByTestId('cv-trial').waitFor(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 }); }
+async function trial(page: Page) { await page.getByTestId('cv-play').click(); await page.getByTestId('cv-start').click(); await page.getByTestId('cv-trial').waitFor(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 }); }
 
 test('shop gallery and planning look', async ({ page }) => {
   test.setTimeout(120000); const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));

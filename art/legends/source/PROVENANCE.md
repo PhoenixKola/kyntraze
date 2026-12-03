@@ -3682,3 +3682,325 @@ Prompt:
 A dim circuit-city vault at dusk: dark slate floor with faint teal conduit lines far from the centre, towering server-spire pylons and cable arches left and right, slow teal and cyan lights drifting in a hazy deep-blue air, small brass accents. The backdrop for a strategy battle board, 16:9 landscape. In the lower middle a wide calm dark flat stage area stays EMPTY and uncluttered for a game board (no grid lines, no markings, no characters, no text). Tall structures at the far left and far right edges frame the scene, the centre of the image is calm, dark and low contrast, strong depth and atmosphere. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light.
 ```
 
+## 2026-12-03T18:55:20.209Z - b59_c0.png
+
+- File: b59_c0.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d42-56cf-7ac0-a8fb-a896b32502a8
+- Reference images: none
+- Seconds: 33.4
+
+Prompt:
+
+```text
+A calm young woman conductor in a deep teal tailored coat with fine silver circuitry lines, short dark hair, steady confident eyes, a small floating teal rune-baton at her shoulder. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:55:21.624Z - b59_c2.png
+
+- File: b59_c2.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d42-56cf-7011-b84b-37bd92483310
+- Reference images: none
+- Seconds: 34.8
+
+Prompt:
+
+```text
+A tall elegant androgynous conductor with long pale-gold hair and a white and azure ceremonial mantle with winged shoulder plates, serene half-smile, soft golden light. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:55:36.295Z - b59_c1.png
+
+- File: b59_c1.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d42-56cf-7ed2-b60c-4fe215ac09a1
+- Reference images: none
+- Seconds: 49.5
+
+Prompt:
+
+```text
+A broad, grinning man conductor with ash-grey braided hair and a scorched crimson cloak clasped with a charred reliquary pin, ember light on his scarred cheek. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:55:59.700Z - b59_c3.png
+
+- File: b59_c3.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d42-dda1-7182-8ade-b3b34b7529a6
+- Reference images: none
+- Seconds: 38
+
+Prompt:
+
+```text
+A sharp-featured young conductor with violet-streaked silver hair and a shattered-glass collar, mismatched eyes, faint violet rifts bending around their head. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:56:00.264Z - b59_c4.png
+
+- File: b59_c4.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d42-dedf-7450-b938-c92db2381920
+- Reference images: none
+- Seconds: 38.2
+
+Prompt:
+
+```text
+An older stern woman conductor with grey-streaked dark hair tied back, a layered navy and bronze officer's coat with seven small bells on the lapel, a measured gaze. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:56:13.269Z - b59_c5.png
+
+- File: b59_c5.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d43-17e6-7e61-83cf-bdff4faa23f7
+- Reference images: none
+- Seconds: 36.7
+
+Prompt:
+
+```text
+A thin scholarly man conductor with round brass spectacles and curly chestnut hair, an ink-stained midnight blue robe with floating loose pages of pale light around him. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:56:38.438Z - b59_c7.png
+
+- File: b59_c7.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d43-759e-7711-8ed3-c1db05581846
+- Reference images: none
+- Seconds: 37.8
+
+Prompt:
+
+```text
+A composed young man conductor with sea-green wind-swept hair and a flowing teal and white scarf, calm closed-mouth smile, a faint glowing tide pattern behind him. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:56:38.892Z - b59_c6.png
+
+- File: b59_c6.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d43-72c0-72a3-a5cf-01413f824287
+- Reference images: none
+- Seconds: 39
+
+Prompt:
+
+```text
+A freckled young woman conductor with a copper ponytail and goggles pushed up on her forehead, an ember-orange field jacket, a mischievous grin, sparks drifting past. Head-and-shoulders portrait of an original fictional rival conductor for an anime auto-battler, facing three-quarter to camera, a strong readable silhouette, dramatic rim light, centred in a SQUARE frame with safe margins, a simple dark atmospheric backdrop with a subtle glow in their signature colour. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:57:16.640Z - b59_badges.png
+
+- File: b59_badges.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d43-a972-75a3-88e1-6c85dbfe9529
+- Reference images: none
+- Seconds: 62.8
+
+Prompt:
+
+```text
+A 4 by 3 grid of twelve distinct achievement badge emblems for an anime strategy game, each a round medallion with a different central symbol: a lit baton, a four-point final-four crest, a golden crown of converging rays, an open academy tome with a laurel, a hero silhouette bursting into light, a dragon and a fused star, a three-star rank crest, a deep-rooted tree, a plain cloak with no hero, a shield with a high number mark but no letters, a black-and-gold ascendant wing, and a veteran laurel with ten notches. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem icon, on a completely pure black (#000000) background, no labels. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:57:22.942Z - b59_cosmetics.png
+
+- File: b59_cosmetics.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d44-0aac-79e1-a8bd-54e6b7051415
+- Reference images: none
+- Seconds: 44.2
+
+Prompt:
+
+```text
+A 3 by 3 grid of nine cosmetic profile items: four hanging cloth banners (a dawn banner with a rising sun over teal, a gilded banner with three stars on deep blue, an ashen wolf banner in charcoal and ember red, an ascendant banner in violet and white with a wing) and five round crests (a scholar's quill-and-book crest, an ember flame crest, a verdant leaf crest, a bastion tower crest, a veteran laurel crest). Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem icon, on a completely pure black (#000000) background, no labels. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:57:24.930Z - b59_chapters.png
+
+- File: b59_chapters.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d44-0c3c-7692-8723-b9824accc4d9
+- Reference images: none
+- Seconds: 45.8
+
+Prompt:
+
+```text
+A 3 by 2 grid of six chapter crests for a learning path, each an ornate round gold-trimmed medallion: 1 a single glowing unit orb being lifted, 2 a hex formation of three small orbs, 3 a coin pouch with a rising arrow, 4 two linked glowing trait runes with a relic gem, 5 a hero silhouette with a small beast silhouette merging in light, 6 a round table of eight seats with a crown above. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem icon, on a completely pure black (#000000) background, no labels. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:58:01.206Z - b59_lesson2.png
+
+- File: b59_lesson2.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d44-b815-7a50-b6e6-011d375ccd51
+- Reference images: none
+- Seconds: 38
+
+Prompt:
+
+```text
+A top-down angled view of a glowing hexagonal battlefield where a front line of heavy armoured guardians holds ground and a back line of archers and mages stands behind them, soft blue and gold highlights on the cells. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:58:08.682Z - b59_lesson3.png
+
+- File: b59_lesson3.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d44-bfd4-77d2-8d44-83cffbac39f0
+- Reference images: none
+- Seconds: 43.5
+
+Prompt:
+
+```text
+A ceremonial treasury of floating luminous aether coins stacking into towers above a hex board, a tiny rising interest glow, calm teal and gold light, a bench of small unit figurines on a shelf. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:58:12.669Z - b59_lesson1.png
+
+- File: b59_lesson1.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d44-9f93-7561-b0ac-79613b02fc71
+- Reference images: none
+- Seconds: 55.8
+
+Prompt:
+
+```text
+A glowing unit portal on a stone dais as a hand reaches out to recruit a small armoured warrior from a shop of floating cards, the dais lit warm gold, a hex board glowing faintly in the distance. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:58:55.744Z - b59_lesson6.png
+
+- File: b59_lesson6.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d45-7bed-7931-802f-765e3888f469
+- Reference images: none
+- Seconds: 42.6
+
+Prompt:
+
+```text
+A grand circular tournament hall seen from above with eight glowing conductor platforms around a central hex battlefield, banners hanging, a crown of light above the centre, teal gold and violet. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:58:57.437Z - b59_lesson5.png
+
+- File: b59_lesson5.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d45-6dc2-7f31-b02d-580dfe59fe47
+- Reference images: none
+- Seconds: 47.9
+
+Prompt:
+
+```text
+Four glowing hero silhouettes in different power poses with four large luminous celestial beasts (a gold dragon, a nine-tailed fox, a phoenix, a hooded guardian) arcing toward them and merging into light, a cosmic dusk behind. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:59:00.149Z - b59_lesson4.png
+
+- File: b59_lesson4.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d45-4d3b-7743-a1f4-07fb8d4ee990
+- Reference images: none
+- Seconds: 58.7
+
+Prompt:
+
+```text
+A workshop altar where three linked glowing rune circles, each in a different colour, activate as a relic gem is set into a warrior's gauntlet, sparks of matching colour rising. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:59:45.985Z - b59_home_academy.png
+
+- File: b59_home_academy.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d46-3365-71a3-a852-eb609183ab3d
+- Reference images: none
+- Seconds: 45.6
+
+Prompt:
+
+```text
+An ancient academy library hall with tall arched windows, floating open tomes projecting small glowing battle holograms, warm lantern light and teal dusk. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:59:50.017Z - b59_home_practice.png
+
+- File: b59_home_practice.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d46-292f-7e52-add5-9c2e666a4d95
+- Reference images: none
+- Seconds: 52.3
+
+Prompt:
+
+```text
+A quiet training laboratory with a holographic hex board, floating unit figurines on a workbench and glowing rune dials, calm blue and amber light. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T18:59:58.905Z - b59_home_play.png
+
+- File: b59_home_play.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d46-22e4-7673-b529-fb13be58ec73
+- Reference images: none
+- Seconds: 62.8
+
+Prompt:
+
+```text
+A dramatic scene of eight conductors' glowing platforms ringed around a vast hex battlefield where two armies clash in a burst of golden and teal light, a crown of converging light rising above the winner's platform. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T19:00:22.583Z - b59_outcome_win.png
+
+- File: b59_outcome_win.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d46-e683-7031-a6f7-4d0047239009
+- Reference images: none
+- Seconds: 36.4
+
+Prompt:
+
+```text
+A triumphant dawn over a vast hex battlefield, rays of golden light converging on a raised dais with a gleaming crown of light, drifting petals of light, banners rising, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T19:00:23.218Z - b59_outcome_loss.png
+
+- File: b59_outcome_loss.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d46-f696-7023-b80e-4e464652c817
+- Reference images: none
+- Seconds: 33
+
+Prompt:
+
+```text
+A quiet dusk over a vast hex battlefield after the fight, embers and fading light drifting, a fallen banner and a single lantern glowing, calm and reflective, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T19:00:39.012Z - b59_records.png
+
+- File: b59_records.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23d47-1947-7b82-b809-9b2ce4becc0e
+- Reference images: none
+- Seconds: 39.9
+
+Prompt:
+
+```text
+A hall of records: a long wall of glowing banners and medallion niches in dark stone, a central display case with a golden crest, warm candlelight and teal rim light, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+

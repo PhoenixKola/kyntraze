@@ -1,52 +1,79 @@
-/** Fracture Convergence entry: its own menu, Trial, Practice and Options behind one tile on the main title. Lazy-loaded; its own profile; unmounting tears down the canvas, audio and key listeners and leaves every other mode untouched. */
+/** Fracture Convergence entry: the home screen (Play Tournament, Practice Lab, Academy, Compendium, Records, Options) behind one tile on the main title. Lazy-loaded; its own versioned profile; unmounting tears down the canvas, audio and key listeners and leaves every other mode untouched. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { loadArtTables, type ArtTables } from '../presentation/art';
 import { cvStop, cvVolume } from '../presentation/audio';
-import { activeKey, browserKV, loadProfile, writeProfile, type ConvergenceProfile, type Settings } from '../save/save';
+import { activeKey, browserKV, blankProfile, clearProfile, exportProfile, importProfile, loadProfile, writeProfile, type ArenaId, type ConvergenceProfile, type Settings } from '../save/save';
+import { awardLesson, awardMatch, discover, unlockedArenas, MILESTONE, type LessonId, type MatchRecord } from '../core/progress';
+import { newTournament, type Tournament } from '../core/tournament';
+import type { Difficulty } from '../core/ai';
 import { Btn, cvArt } from './kit';
 import { OptionsPanel } from './Options';
 import { Practice } from './Practice';
 import { Compendium } from './Compendium';
-import { Modal, Trial, type TrialEnd } from './Trial';
+import { Academy, lessonStatus } from './Academy';
+import { Setup } from './Setup';
+import { Records } from './Records';
+import { Modal } from './Trial';
+import { MatchScreen } from './MatchScreen';
+import type { After, EndData } from './EndScreen';
+import { ordinal } from './Standings';
 import '../convergence.css';
 import '../convergence-b57.css';
 import '../convergence-b58.css';
+import '../convergence-b59.css';
 
-type Screen = 'menu' | 'trial' | 'practice' | 'compendium';
+type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records';
+const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };
 
 export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
-  const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
+  const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [profile, setProfile] = useState<ConvergenceProfile>(() => loadProfile(kv, key)), pRef = useRef(profile); pRef.current = profile;
   const [screen, setScreen] = useState<Screen>('menu'), [run, setRun] = useState(0), [art, setArt] = useState<ArtTables | null>(null), [failed, setFailed] = useState(false), [options, setOptions] = useState(false), [note, setNote] = useState('');
+  const [tour, setTour] = useState<Tournament | null>(null), [after, setAfter] = useState<After | null>(null), [toasts, setToasts] = useState<string[]>([]), cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null }>({ d: 'adept', a: 'aether', seed: null });
   const persist = useCallback((p: ConvergenceProfile) => { pRef.current = p; setProfile(p); if (!writeProfile(kv, p, key)) setNote('Could not save the Convergence profile (storage blocked or full). You can keep playing.'); }, [kv, key]);
   const setSettings = useCallback((s: Settings) => { persist({ ...pRef.current, settings: s }); cvVolume(s); }, [persist]);
   useEffect(() => { cvVolume(pRef.current.settings); return () => cvStop(); }, []);
   useEffect(() => { let live = true; loadArtTables().then(a => { if (live) setArt(a); }).catch(() => { if (live) setFailed(true); }); return () => { live = false; }; }, []);
-  const end = useCallback((e: TrialEnd) => { const t = pRef.current.trial; persist({ ...pRef.current, trial: { played: t.played + 1, won: t.won + (e.won ? 1 : 0), lost: t.lost + (e.won ? 0 : 1), bestIntegrity: e.won ? Math.max(t.bestIntegrity ?? 0, e.integrity) : t.bestIntegrity, lastSeed: e.seed } }); }, [persist]);
-  const t = profile.trial, s = profile.settings;
-  if (screen === 'trial' && art) return <Trial key={run} art={art} settings={s} onSettings={setSettings} onExit={() => setScreen('menu')} onEnd={end} onAgain={() => setRun(r => r + 1)}/>;
+  const pr = profile.progress, s = profile.settings, st = lessonStatus(pr), arenaOk = unlockedArenas(pr.badges, unlockAll).includes(s.arena) ? s.arena : unlockedArenas(pr.badges, unlockAll)[0];
+  const queue = useCallback((ids: string[]) => { if (ids.length) setToasts(t => [...t, ...ids]); }, []);
+  useEffect(() => { if (screen === 'tournament' || !toasts.length) return; const t = setTimeout(() => setToasts(x => x.slice(1)), 4200); return () => clearTimeout(t); }, [toasts, screen]);
+
+  const begin = (d: Difficulty, a: ArenaId, seed: number | null) => { cfg.current = { d, a, seed }; setAfter(null); const ns = { ...pRef.current.settings, arena: a }; persist({ ...pRef.current, settings: ns, progress: { ...pRef.current.progress, difficulty: d } }); setTour(newTournament(seed ?? freshSeed(), d, a)); setRun(r => r + 1); setScreen('tournament'); };
+  const again = () => begin(cfg.current.d, arenaOk, null);
+  const onEnd = useCallback((rec: MatchRecord, data: EndData) => {
+    const before = pRef.current, r = awardMatch(before.progress, rec); let p = r.progress;
+    p = discover(p, 'units', data.field); p = discover(p, 'traits', data.traits.map(x => x.id));
+    persist({ ...before, progress: p }); setAfter({ earned: r.earned, duplicate: r.duplicate, best: p.best, played: p.played, wins: p.firstPlaces, top4: p.top4, newBest: !r.duplicate && (before.progress.best === null || rec.place < before.progress.best), crest: p.crest }); queue(r.earned);
+  }, [persist, queue]);
+  const onLesson = useCallback((id: LessonId, goals: number) => { const r = awardLesson(pRef.current.progress, id, goals); persist({ ...pRef.current, progress: r.progress }); queue(r.earned); }, [persist, queue]);
+  const exportNow = () => { const url = URL.createObjectURL(new Blob([exportProfile(pRef.current)], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = 'fracture-convergence-profile.json'; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  const importNow = (text: string) => { const p = importProfile(text); if (!p) return false; persist(p); return true; };
+  const resetNow = () => { clearProfile(kv, key); const b = blankProfile(); pRef.current = b; setProfile(b); };
+
+  const toast = toasts[0] ? <aside className="cv-milestone" role="status" data-testid="cv-milestone"><img src={cvArt(`badges/b${(MILESTONE[toasts[0]]?.icon ?? 0)}.webp`)} alt="" width={44} height={44}/><span><small>MILESTONE</small><b>{MILESTONE[toasts[0]]?.name ?? toasts[0]}</b></span><button type="button" aria-label="Dismiss" onClick={() => setToasts(x => x.slice(1))}>✕</button></aside> : null;
+  if (screen === 'tournament' && art && tour) return <>{<MatchScreen key={run} art={art} settings={{ ...s, arena: arenaOk }} onSettings={setSettings} session={{ kind: 'tournament', t: tour }} onExit={() => { setScreen('menu'); setTour(null); }} onEnd={onEnd} after={after ? { ...after, crest: pr.crest } : null} onAgain={again} onSetup={() => { setTour(null); setScreen('setup'); }}/>}</>;
   if (screen === 'practice' && art) return <Practice art={art} settings={s} onSettings={setSettings} onExit={() => setScreen('menu')}/>;
+  if (screen === 'academy' && art) return <>{<Academy art={art} settings={s} onSettings={setSettings} progress={pr} onComplete={onLesson} onExit={() => setScreen('menu')}/>}{toast}</>;
   if (screen === 'compendium') return <Compendium onExit={() => setScreen('menu')}/>;
-  return <main className="cv-menu" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={isUnlockAll() ? '1' : '0'}>
+  if (screen === 'setup') return <Setup progress={pr} unlockAll={unlockAll} arena={arenaOk} onStart={begin} onBack={() => setScreen('menu')}/>;
+  if (screen === 'records') return <>{<Records progress={pr} unlockAll={unlockAll} arena={arenaOk} onArena={a => setSettings({ ...s, arena: a })} onCosmetic={(k, id) => persist({ ...pRef.current, progress: { ...pRef.current.progress, [k]: id } })} onReset={resetNow} onExport={exportNow} onImport={importNow} onBack={() => setScreen('menu')}/>}{toast}</>;
+  const loading = !art && !failed, why = failed ? 'The battle art could not be loaded. Go back and try again.' : loading ? 'Loading the battlefield…' : undefined;
+  return <main className="cv-home" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={unlockAll ? '1' : '0'}>
     <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('key.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
-    <section className="cv-menu-col">
-      <p className="cv-eyebrow"><i/>KYNTRAZE</p>
-      <h1>FRACTURE<br/><strong>CONVERGENCE</strong></h1>
-      <p className="cv-tag">Draft your team. Place it on the board. Then watch the fight you built.</p>
-      <div className="cv-menu-actions">
-        <Btn v="primary" className="cv-play-btn" onClick={() => setScreen('trial')} why={failed ? 'The battle art could not be loaded. Go back and try again.' : !art ? 'Loading the battlefield…' : undefined} data-testid="cv-play" data-pad-default>PLAY TRIAL<small>Six rounds against a rival Conductor</small></Btn>
-        <div className="cv-menu-row">
-          <Btn onClick={() => setScreen('practice')} why={!art ? 'Loading the battlefield…' : undefined} data-testid="cv-practice-btn">PRACTICE</Btn>
-          <Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">COMPENDIUM</Btn>
-          <Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">OPTIONS</Btn>
-          <Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ BACK</Btn>
-        </div>
-      </div>
-      <dl className="cv-record" aria-label="Your trial record"><div><dt>TRIALS</dt><dd data-testid="cv-rec-played">{t.played}</dd></div><div><dt>WON</dt><dd>{t.won}</dd></div><div><dt>LOST</dt><dd>{t.lost}</dd></div><div><dt>BEST INTEGRITY</dt><dd>{t.bestIntegrity ?? '–'}</dd></div></dl>
-      {failed && <p className="cv-warn" role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}
-      {note && <p className="cv-warn" role="status">{note}</p>}
-    </section>
+    <Btn v="quiet" className="cv-home-back" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ BACK TO KYNTRAZE</Btn>
+    <header className="cv-home-title"><p className="cv-eyebrow"><i/>KYNTRAZE</p><h1>FRACTURE <strong>CONVERGENCE</strong></h1><p className="cv-tag">Draft your team. Place it on the board. Then watch the fight you built.</p></header>
+    <div className="cv-home-tiles">
+      <button type="button" className="cv-tile play" onClick={() => setScreen('setup')} aria-disabled={why ? true : undefined} data-why={why} data-testid="cv-play" data-pad-default style={{ backgroundImage: `url(${cvArt('home/play.webp')})` }}><span className="shade"/><span className="t"><small>8 CONDUCTORS · ONE POOL</small><b>PLAY TOURNAMENT</b><span>Outlast seven rival conductors. Draft, scout, adapt and converge.</span><em>{pr.played ? `${pr.played} played · best ${pr.best ? ordinal(pr.best) : '–'}` : 'Your first tournament'}</em></span></button>
+      <button type="button" className="cv-tile practice" onClick={() => setScreen('practice')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-practice-btn" style={{ backgroundImage: `url(${cvArt('home/practice.webp')})` }}><span className="shade"/><span className="t"><small>SANDBOX</small><b>PRACTICE LAB</b><span>Build both teams and test a fight. Not a record.</span></span></button>
+      <button type="button" className={`cv-tile academy ${st.done === 0 ? 'new' : ''}`} onClick={() => setScreen('academy')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-academy-btn" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }}><span className="shade"/><span className="t"><small>{st.done === 0 ? 'NEW? START HERE' : `${st.done}/6 COMPLETE`}</small><b>ACADEMY</b><span>Six short lessons on the real board.</span></span></button>
+    </div>
+    <nav className="cv-home-row" aria-label="More"><Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">COMPENDIUM</Btn><Btn onClick={() => setScreen('records')} data-testid="cv-records-btn">RECORDS</Btn><Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">OPTIONS</Btn></nav>
+    <dl className="cv-record" aria-label="Your record"><div><dt>TOURNAMENTS</dt><dd data-testid="cv-rec-played">{pr.played}</dd></div><div><dt>WINS</dt><dd>{pr.firstPlaces}</dd></div><div><dt>BEST FINISH</dt><dd>{pr.best ? ordinal(pr.best) : '–'}</dd></div><div><dt>BADGES</dt><dd>{pr.badges.length}/12</dd></div></dl>
+    {failed && <p className="cv-warn" role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}
+    {note && <p className="cv-warn" role="status">{note}</p>}
+    {unlockAll && <p className="cv-chip warn cv-home-unlock">UNLOCK-ALL TEST SAVE · cosmetics only · isolated</p>}
+    {toast}
     {options && <Modal title="OPTIONS" wide onClose={() => setOptions(false)}><OptionsPanel settings={s} onChange={setSettings}/><div className="cv-modal-actions"><Btn v="primary" onClick={() => setOptions(false)} data-pad-default data-testid="cv-options-done">DONE</Btn></div></Modal>}
   </main>;
 }
