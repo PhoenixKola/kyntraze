@@ -18,6 +18,7 @@ import { updateHero } from './HeroSystem';
 import { gradeRun } from './GameTelemetry';
 import { updateArenaHazards } from './ArenaHazards';
 import { setActiveArena } from './CollisionSystem';
+import { initOdyssey, stepOdysseyIdle, updateOdyssey, odysseyDepart, odysseyStay, odysseyPick, odysseyVote, odysseyReady, odysseyAbstain } from './OdysseySystem';
 import type { ArenaId } from '../content/arenas';
 import { applyRunConfig, NO_CONFIG, type RunConfig } from './RunConfig';
 import { updateB22 } from './B22Tick';
@@ -51,12 +52,23 @@ export class Simulation {
   private fHeld = false;
   private eHeld = false;
   private rHeld = false; private kc = { sig: false, od: false };
-  constructor(seed: number, arenaId: ArenaId = 'gloam', cometUnlocked = false, apexUnlocked = false, config: RunConfig = NO_CONFIG) { this.rng = new SeededRng(seed); setActiveArena(arenaId); this.state = makeState(seed, arenaId, cometUnlocked, apexUnlocked); applyRunConfig(this.state, config); startLiving(this.state); if (this.state.plan.cycle > 0) this.state.b22.endless = { fromT: 0, cycle: 0, bossAt: 120, offered: false, extracted: false }; }
+  constructor(seed: number, arenaId: ArenaId = 'gloam', cometUnlocked = false, apexUnlocked = false, config: RunConfig = NO_CONFIG) { this.rng = new SeededRng(seed); setActiveArena(arenaId); this.state = makeState(seed, arenaId, cometUnlocked, apexUnlocked); applyRunConfig(this.state, config); if (config.plan?.mode === 'odyssey') initOdyssey(this.state, config.odyssey?.entry ?? (arenaId === 'ashen' ? 'ashen' : 'gloam'), config.odyssey?.runId); startLiving(this.state); if (this.state.plan.cycle > 0) this.state.b22.endless = { fromT: 0, cycle: 0, bossAt: 120, offered: false, extracted: false }; }
   private readonly buf = { q: 0, e: 0, r: 0, v: 0 };
+  /** Binds this simulation's own arena collision. Every entry point calls it first, so two simulations (server rooms, or one transitioning between realms) never read each other's geometry. */
+  enter() { setActiveArena(this.state.arenaId); }
+  /** B55 Odyssey commands: the one validated path by which the journey advances (the server calls exactly these). */
+  odyDepart() { this.enter(); return odysseyDepart(this.state); }
+  odyStay() { this.enter(); return odysseyStay(this.state); }
+  odyPick(slot: number, choice: string, epoch: number) { this.enter(); return odysseyPick(this.state, slot, choice, epoch); }
+  odyVote(slot: number, option: string, epoch: number) { this.enter(); return odysseyVote(this.state, slot, option, epoch); }
+  odyReady(slot: number, epoch: number) { this.enter(); return odysseyReady(this.state, slot, epoch); }
+  odyAbstain(slot: number) { this.enter(); return odysseyAbstain(this.state, slot); }
   /** B22.6: bring a second fighter into the SAME simulation (local couch or an online peer). */
-  joinPartner(config: RunCfg, mode: 'local' | 'online' = 'local', names: [string, string] = ['P1', 'P2']) { return createParty(this.state, config, mode, names); }
+  joinPartner(config: RunCfg, mode: 'local' | 'online' = 'local', names: [string, string] = ['P1', 'P2']) { this.enter(); return createParty(this.state, config, mode, names); }
   step(dt: number, input: InputState, input2?: InputState) {
-    const s = this.state; if (s.phase !== 'running') return;
+    const s = this.state; this.enter();
+    if (s.phase === 'odyssey') { stepOdysseyIdle(s, dt); return; }
+    if (s.phase !== 'running') return;
     if (s.party) { this.stepParty(dt, [input, input2 ?? { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }]); return; }
     { const f = s.player.form, id = s.hero === 'kai' ? f : s.hero === 'ren' ? 10 : s.hero === 'sora' ? 11 : 11 + f; if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }   // B19: Ren / Sora log their own ids (10 / 11), never Kai's Flarebound   // B18: feats read the forms Kai actually used
     if (s.cinema) { updateCinema(s, dt); this.fHeld = !!(input.f || input.fHeld); this.qHeld = input.q; this.eHeld = !!input.beam; this.rHeld = !!input.sphere; return; }   // B12: the reveal freezes the whole run (clock, enemies, shots, hazards, cooldowns, i-frames)
@@ -96,7 +108,8 @@ export class Simulation {
     updateB22(s, dt, input, this.rng);
     updateContactDamage(s);
     if (s.phase !== 'running') return;
-    if (s.lf) updateLiving(s, dt);
+    if (s.odyssey) updateOdyssey(s, dt, this.rng);
+    if (s.lf && (!s.odyssey || s.odyssey.living && s.odyssey.stage === 'combat')) updateLiving(s, dt);
     collectPickups(s, dt, () => { s.upgradeOffers = createOffer(s, this.rng); offerLegendary(s); });
     if (s.phase === 'running' && s.bossReward > 0 && s.time >= s.rewardAt) { s.bossReward--; s.phase = 'upgrade'; s.rewardPick = true; s.upgradeOffers = createOffer(s, this.rng, true); offerLegendary(s); }
     pruneDeadEntities(s);
@@ -178,7 +191,8 @@ export class Simulation {
     }
     swapTo(s, 0); void evStart;
     if (s.phase === 'running') resolveCoop(s, dt);
-    if (s.phase === 'running' && s.lf) updateLiving(s, dt);
+    if (s.phase === 'running' && s.odyssey) updateOdyssey(s, dt, this.rng);
+    if (s.phase === 'running' && s.lf && (!s.odyssey || s.odyssey.living && s.odyssey.stage === 'combat')) updateLiving(s, dt);
     if (s.phase !== 'running') return;
     if (s.bossReward > 0 && s.time >= s.rewardAt) { s.bossReward--; s.rewardPick = true; for (let i = 0; i < P.slots.length; i++) if (!P.slots[i].down.out) P.queue.push(i); }
     pruneDeadEntities(s);

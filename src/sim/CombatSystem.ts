@@ -20,6 +20,7 @@ import { noteBossKill } from './B22Mastery';
 import { vexIntercept } from './VexSystem';
 import { vexFormIntercept } from './VexCombat';
 import { downFighter } from './CoopSystem';
+import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
 
 /** `src` names what hurt Kai (contact, lunge, dash, ram, slam, bolt, orb, rupture, sweep, rush, prism, ...) so feedback and tests can tell a telegraphed ability from body contact. */
 export function damagePlayer(state: GameState, damage: number, src = 'contact', from?: { x: number; y: number }, owner?: number): boolean {
@@ -138,6 +139,8 @@ function bossDefeated(state: GameState, boss: Enemy) {
     state.announce = { id: 'cometheart', text: 'COMETHEART UNLOCKED', sub: 'Full Drive + F awakens Form II', at: state.time + 2.5 };
   }
   pushEnemyEvent(state, 'boss_defeated', boss, 0, 0, boss.kind);
+  if (state.odyssey && !step?.ends) { odysseyGuardianDown(state, boss); return; }   // B55: an intermediate guardian clears the stage; it never runs the run's result logic
+  if (state.odyssey && step?.ends) odysseyFinaleDown(state);
   if (step?.ends || step?.reward === 'victory') { if (plan.unlocks && boss.kind === 'seraph' && !state.apexUnlocked && state.hero === 'kai') state.apexUnlockedNow = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'ren' && state.heroFormUnlocked && !state.renF2) state.renF2Now = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'sora' && state.heroFormUnlocked && !state.soraF2) state.soraF2Now = true; if (state.phase === 'running') winRun(state); return; }   // B13: a Seraph victory unlocks Stillfire Apex for the NEXT run (never mid-run)
   // the mid-run payoff: a heal now, then a guaranteed Rare-or-better pick once the death animation has played
   const heal = plan.mode === 'boss_rush' ? plan.interHeal : 0.4;

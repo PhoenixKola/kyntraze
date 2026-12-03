@@ -26,6 +26,8 @@ import { ARENAS as ARENA_DEFS } from '../../content/arenas';
 import type { ArenaId } from '../../content/arenas';
 import { ArenaMarks } from '../render/arenaMarks';
 import { LfLayer } from '../render/livingFractures';
+import { OdysseyLayer } from '../render/odysseyLayer';
+import { loadClassicSet, loadOdysseyShared } from '../render/odysseyWorld';
 import { spawnEvent } from '../../sim/LivingFractures';
 import { LightLayer } from '../render/lightLayer';
 import { EvoFx } from '../render/evoFx';
@@ -58,7 +60,7 @@ export class ArenaScene extends Phaser.Scene {
   private get reduced() { return this.bridge.getSettings().reducedEffects || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   private lastPtrX = NaN; private lastPtrY = NaN;
   private lastInput: InputState = { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false };
-  constructor(private readonly bridge: GameBridge, private readonly seed: number, private readonly arena: ArenaId = 'gloam') { super({ key: 'ArenaScene' }); }
+  constructor(private readonly bridge: GameBridge, private readonly seed: number, private arena: ArenaId = 'gloam') { super({ key: 'ArenaScene' }); }
   create() {
     const net = this.bridge.getNet();
     this.simulation = net ? new RemoteSimulation(net, this.seed, this.arena) as unknown as Simulation : new Simulation(this.seed, this.arena, this.bridge.getUnlocks().cometheart, !!this.bridge.getUnlocks().stillfire, this.bridge.getRunConfig());
@@ -88,14 +90,25 @@ export class ArenaScene extends Phaser.Scene {
       (window as unknown as { __KYNT_QA__: Record<string, unknown> }).__KYNT_QA__.killBoss = (kind: string) => { const b = this.simulation.state.enemies.find(e => e.kind === kind && e.hp > 0); if (b) { if (b.ai) b.ai.invuln = false; damageEnemy(this.simulation.state, b, 1e9); } };
     }
   }
+  /** B55 Odyssey: the world swap. `worldIx` is the stage epoch the visible world was built for; a stage change destroys the old arena's objects, loads the next realm's art, rebuilds, and only then answers the ready handshake. */
+  private floorImg: Phaser.GameObjects.Image | null = null; private oLayer: OdysseyLayer | null = null; private worldIx = 0; private swapping = false;
+  private destroyWorld() { this.floorImg?.destroy(); this.floorImg = null; this.props?.destroy(); this.props = null; this.realmProps?.destroy(); this.realmProps = null; this.ambience?.destroy(); this.ambience = null; this.hazardView?.destroy(); this.hazardView = null; this.marks?.destroy(); this.marks = null; }
+  private buildWorld() { const proc = !!ARENA_DEFS[this.arena].procedural; if (proc) { this.floorImg = createRealmFloor(this, this.arena); this.realmProps = new RealmProps(this, this.arena); } else { this.floorImg = createArenaFloor(this, this.arena); this.props = new ArenaProps(this, this.arena); this.ambience = new Ambience(this, this.arena); this.hazardView = new ArenaHazardView(this); } this.marks = new ArenaMarks(this, this.arena); }
+  private async swapWorld(ix: number, arena: ArenaId) {
+    this.swapping = true; this.destroyWorld();
+    try { await loadOdysseyShared(this); await loadClassicSet(this, arena, null); } catch { /* a missing realm file leaves the procedural fallback; the sim's ready timeout bounds the wait */ }
+    if (this.disposed) return;
+    this.arena = arena; this.buildWorld(); this.worldIx = ix; this.swapping = false; this.bridge.odyReadyAll(ix);
+  }
   private fams: FamiliarLayer | null = null; private lfLayer: LfLayer | null = null; private b22: B22Overlay | null = null; private realmProps: RealmProps | null = null;
-  private createArena() { const proc = !!ARENA_DEFS[this.arena].procedural; if (proc) { createRealmFloor(this, this.arena); this.realmProps = new RealmProps(this, this.arena); } else { createArenaFloor(this, this.arena); this.props = new ArenaProps(this, this.arena); this.ambience = import.meta.env.DEV && new URLSearchParams(window.location.search).get('noamb') === '1' ? null : new Ambience(this, this.arena); this.hazardView = new ArenaHazardView(this); } this.b22 = new B22Overlay(this); this.lfLayer = new LfLayer(this); this.marks = new ArenaMarks(this, this.arena); this.floorLights = new LightLayer(this); this.evoFx = new EvoFx(this); this.presentation = new Presentation(this); }
+  private createArena() { const proc = !!ARENA_DEFS[this.arena].procedural; if (proc) { this.floorImg = createRealmFloor(this, this.arena); this.realmProps = new RealmProps(this, this.arena); } else { this.floorImg = createArenaFloor(this, this.arena); this.props = new ArenaProps(this, this.arena); this.ambience = import.meta.env.DEV && new URLSearchParams(window.location.search).get('noamb') === '1' ? null : new Ambience(this, this.arena); this.hazardView = new ArenaHazardView(this); } this.b22 = new B22Overlay(this); this.lfLayer = new LfLayer(this); this.marks = new ArenaMarks(this, this.arena); this.floorLights = new LightLayer(this); this.evoFx = new EvoFx(this); this.presentation = new Presentation(this); }
   update(_time: number, delta: number) {
     if (this.disposed || !this.simulation) return;
     // Sample action key presses per authoritative simulation tick so 120Hz displays
     // cannot swallow a dash/Q/F press on a frame without a fixed step.
     { const ptr = this.input.activePointer, w = this.cameras.main.getWorldPoint(ptr.x, ptr.y), pl = this.simulation.state.player, dx = w.x - pl.x, dy = w.y - (pl.y + 6), d = Math.hypot(dx, dy), moved = ptr.x !== this.lastPtrX || ptr.y !== this.lastPtrY || ptr.isDown; this.lastPtrX = ptr.x; this.lastPtrY = ptr.y; this.controller.setPointerAim(d > 14 ? { x: dx / d, y: dy / d, d } : null, moved); this.controller.selectorOpen = pl && this.simulation.state.selector.open; }   // B13: Silver Rift aim
     let simDelta = delta; if (this.hitstopLeft > 0) { this.hitstopLeft -= delta; simDelta = 0; }   // B12: a visual hit-stop is just skipped sim ticks (the sim itself is never slowed or edited)
+    { const od = this.simulation.state.odyssey; if (od) { if (!this.oLayer) { this.oLayer = new OdysseyLayer(this); void loadOdysseyShared(this); } if (od.ix !== this.worldIx && !this.swapping) void this.swapWorld(od.ix, od.node.arena as ArenaId); } }
     this.fixed.tick(simDelta, dt => { this.lastInput = this.controller.read(); if (this.simulation.state.party) this.simulation.step(dt, this.lastInput, this.controller.readP2()); else this.simulation.step(dt, this.lastInput); });
     const s = this.simulation.state;
     this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height) * this.entityRenderer.cameraZoom());
@@ -121,6 +134,7 @@ export class ArenaScene extends Phaser.Scene {
         const q = pr.debugPose(), k = formKey(pv.view.hero, pv.view.player.form); this.presentation.partner(q.x, q.y, k ? RING_TINT[k] : 0xbff4ff, true, np.down.downed);
       } else { this.pview = null; this.partnerHero = null; this.presentation.partner(0, 0, 0, false, false); }
     }
+    this.oLayer?.update(s, s.phase === 'running' ? delta / 1000 : 0, this.reduced);
     this.fams?.update(s, s.phase === 'running' && simDelta > 0 ? delta / 1000 : 0, this.reduced);
     this.b22?.update(s, s.phase === 'running' ? delta / 1000 : 0, this.reduced); this.lfLayer?.update(s, s.phase === 'running' ? delta / 1000 : 0, this.reduced);
     this.props?.update(s, this.time.now / 1000); this.ambience?.update(this.time.now / 1000, this.reduced); this.hazardView?.sync(s, s.phase === 'running' ? delta / 1000 : 0); this.marks?.update(s, delta / 1000, this.reduced); this.floorLights?.update(s, delta / 1000, this.reduced); this.evoFx?.update(s, delta / 1000, this.reduced);
@@ -136,7 +150,7 @@ export class ArenaScene extends Phaser.Scene {
     this.publishClock += delta;
     if (twoFighters && !this.calmed) { this.calmed = true; const cam = this.cameras.main, orig = cam.shake.bind(cam); cam.shake = ((ms?: number, k?: number | Phaser.Math.Vector2, force?: boolean) => orig(Math.min(ms ?? 100, 90), typeof k === 'number' ? Math.min(k * 0.3, 0.0012) : k, force)) as typeof cam.shake; }   // co-op: two fighters' hits stack into constant shaking, so every camera shake is softened
     const sig = s.phase === 'upgrade' ? this.bridge.offerSignature() : '';
-    if ((s.phase === 'running' && this.publishClock >= 100) || this.bridge.snapshot().phase !== s.phase || (s.phase === 'upgrade' && sig !== this.offerSig)) { this.publishClock = 0; this.offerSig = sig; this.bridge.publish(); }
+    if (((s.phase === 'running' || s.phase === 'odyssey') && this.publishClock >= 100) || this.bridge.snapshot().phase !== s.phase || (s.phase === 'upgrade' && sig !== this.offerSig)) { this.publishClock = 0; this.offerSig = sig; this.bridge.publish(); }
   }
   private revealCur = 0; private cam2: Phaser.Cameras.Scene2D.Camera | null = null; private splitOn = false;
   /** Shared view while close; automatic left/right split (one camera per fighter) when far apart, with hysteresis. */
@@ -164,7 +178,7 @@ export class ArenaScene extends Phaser.Scene {
   private dispose() {
     if (this.disposed) return; this.disposed = true; this.scale.off(Phaser.Scale.Events.RESIZE);
     this.events.off('b21-cue', this.onCue); window.removeEventListener('keydown', this.unlockAudio); window.removeEventListener('pointerdown', this.unlockAudio); this.audio?.dispose();
-    this.controller?.destroy(); this.entityRenderer?.destroy(); this.partnerRenderer?.destroy(); this.partnerRenderer = null; this.fx?.destroy(); this.fams?.destroy(); this.readout?.destroy(); this.presentation?.destroy(); this.debug?.destroy(); this.props?.destroy(); this.realmProps?.destroy(); this.b22?.destroy(); this.lfLayer?.destroy(); this.ambience?.destroy(); this.hazardView?.destroy(); this.marks?.destroy(); this.floorLights?.destroy(); this.evoFx?.destroy(); this.bridge.unbind();
+    this.controller?.destroy(); this.entityRenderer?.destroy(); this.partnerRenderer?.destroy(); this.partnerRenderer = null; this.fx?.destroy(); this.fams?.destroy(); this.readout?.destroy(); this.presentation?.destroy(); this.debug?.destroy(); this.props?.destroy(); this.realmProps?.destroy(); this.oLayer?.destroy(); this.floorImg = null; this.b22?.destroy(); this.lfLayer?.destroy(); this.ambience?.destroy(); this.hazardView?.destroy(); this.marks?.destroy(); this.floorLights?.destroy(); this.evoFx?.destroy(); this.bridge.unbind();
     delete (window as Window & { __KYNT_QA__?: unknown }).__KYNT_QA__;
   }
 }

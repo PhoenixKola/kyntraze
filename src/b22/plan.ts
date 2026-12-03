@@ -6,8 +6,8 @@ import type { HeroId } from '../content/heroes';
 import type { ModifierId } from './challenges';
 
 export const PLAN_VERSION = 1;
-export type RunModeId = 'classic' | 'endless' | 'fracture_expedition' | 'boss_rush' | 'daily_challenge' | 'weekly_challenge' | 'vex_trial' | 'campaign';
-export const RUN_MODE_IDS: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial', 'campaign'];
+export type RunModeId = 'classic' | 'endless' | 'fracture_expedition' | 'boss_rush' | 'daily_challenge' | 'weekly_challenge' | 'vex_trial' | 'campaign' | 'odyssey';
+export const RUN_MODE_IDS: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial', 'campaign', 'odyssey'];
 export type StepKind = 'boss' | 'relic' | 'elite_wave' | 'hold';
 /** What defeating a boss step pays: the Warden-style heal + a guaranteed rare pick, a relic offer, nothing extra, or the end of the run. */
 export type StepReward = 'heal_pick' | 'relic' | 'none' | 'victory';
@@ -96,18 +96,22 @@ export const vexChapterPlan = (chapter: 1 | 2 | 3): RunPlan => mk({
     : [{ id: 'trial1', kind: 'elite_wave', trigger: 'time', at: 150, reward: 'victory', ends: true, wave: [{ kind: 'aegis', n: 1 }, { kind: 'pursuer', n: 4 }] }],
 });
 
+/** B55 Fracture Odyssey: the launch plan only carries the mode and the seed contract; the live per-stage plan (src/odyssey/data.ts stagePlan) replaces it inside the simulation. */
+export const ODYSSEY_RULES = 1;
+export const odysseyPlan = (living = false): RunPlan => mk({ mode: 'odyssey', id: living ? 'odyssey+lf' : 'odyssey', name: living ? 'Fracture Odyssey + Living Fractures' : 'Fracture Odyssey', blurb: 'One continuous journey: three realms, a convergence finale, and a build that travels with you.', steps: [], rules: ODYSSEY_RULES, living, ranked: false, unlocks: false });
 export const planFor = (mode: RunModeId, opts: { arena?: ArenaId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean } = {}): RunPlan => {
   switch (mode) {
     case 'endless': return ENDLESS_PLAN;
     case 'fracture_expedition': return expeditionPlan(opts.arena === 'paradox' ? 'paradox' : 'aetherfall');
     case 'boss_rush': return bossRushPlan(opts.track ?? 'initiation', opts.practice);
     case 'vex_trial': return vexChapterPlan(opts.chapter ?? 1);
+    case 'odyssey': return odysseyPlan();
     default: return CLASSIC_PLAN;
   }
 };
 
 /** B31B Living Fractures: the run rule is available on Classic, Endless and the Fracture Expedition only (never Daily / Weekly, Boss Rush, Vex Trial or an authored campaign mission). Event runs carry their own plan id, so they are a distinct seed contract, and are unranked. */
-export const LIVING_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition'];
+export const LIVING_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canLive = (plan: RunPlan) => LIVING_MODES.includes(plan.mode) && !plan.practice;
 export const withLiving = (plan: RunPlan): RunPlan => (plan.living || !canLive(plan) ? plan : { ...plan, id: `${plan.id}+lf`, name: `${plan.name} + Living Fractures`, living: true, ranked: false });
 export const stepById = (plan: RunPlan, id: string) => plan.steps.find(s => s.id === id);

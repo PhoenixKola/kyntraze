@@ -70,6 +70,7 @@ export const FEAT_BY_ID = Object.fromEntries(FEATS.map(f => [f.id, f])) as Recor
 
 export interface MasteryDef { id: string; name: string; blurb: string; reward: number }
 export const MASTERY: Record<ArenaId, MasteryDef[]> = {
+  seam: [], archive: [],
   gloam: [
     { id: 'clear', name: 'Seal the Circuit', blurb: 'Win a run here.', reward: 12 },
     { id: 'long', name: 'Long Haul', blurb: 'Survive 10:00 here.', reward: 12 },

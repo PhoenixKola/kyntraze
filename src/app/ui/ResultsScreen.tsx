@@ -16,10 +16,11 @@ interface Props { s: UiSnapshot; onRetry: () => void; onHome: () => void; onProg
 const base = ASSET_BASE;
 
 /** Victory and defeat share one structure (stats, build, actions) so the flow is the same; victory adds the key art, crest and a gold treatment. */
+import { JourneyTimeline } from './OdysseyUi';
 export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron }: Props) {
   const won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
   const heroName = HERO_BY_ID[s.hero].name;
-  const stats: [string, string | number, string?][] = [['TIME', roundedTime(s.seconds)], ['LEVEL', s.level], ['ELIMS', s.kills], ['BOSSES', `${s.bosses}/2`], ['ARENA', s.arenaName.replace(/^THE /, ''), 'wide'], ['SEED', s.seed, 'wide']];
+  const od = s.ody, stats: [string, string | number, string?][] = [['TIME', roundedTime(s.seconds)], ['LEVEL', s.level], ['ELIMS', s.kills], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length] : ['BOSSES', `${s.bosses}/2`], ['ARENA', s.arenaName.replace(/^THE /, ''), 'wide'], ['SEED', s.seed, 'wide']];
   return <div className={`overlay results-overlay rx ${won ? 'won' : 'lost'}`} data-testid="results-screen" data-outcome={won ? 'victory' : 'defeat'}>
     <div className="rx-bg" style={{ backgroundImage: `url(${base}ui/${won ? 'victory-key' : 'defeat-key'}.webp)` }} aria-hidden="true"/><div className="rx-shade" aria-hidden="true"/><div className="rx-motes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     {won && <VictoryPoseView hero={s.hero} form={s.bestForm}/>}
@@ -29,8 +30,8 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
       <header className="rx-head">
         <img className="rx-crest" src={`${base}ui/${won ? 'victory-crest' : 'defeat-crest'}.png`} alt="" draggable={false}/>
         <div className="rx-titles">
-          <p className="eyebrow rx-eyebrow" data-testid="result-hero">{chron ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ') : `${heroName} · ${won ? 'THE NULL SERAPH IS DOWN' : 'CONNECTION TO THE ZONE LOST'}`}</p>
-          <h2 id="result-title" className="rx-title">{chron ? (won ? 'CHAPTER COMPLETE' : 'MISSION FAILED') : won ? 'THE FRACTURE HOLDS' : 'RUN TERMINATED'}</h2>
+          <p className="eyebrow rx-eyebrow" data-testid="result-hero">{chron ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ') : od ? `${heroName} · FRACTURE ODYSSEY` : `${heroName} · ${won ? 'THE NULL SERAPH IS DOWN' : 'CONNECTION TO THE ZONE LOST'}`}</p>
+          <h2 id="result-title" className="rx-title">{chron ? (won ? 'CHAPTER COMPLETE' : 'MISSION FAILED') : od ? (won ? 'THE SEAM IS WHOLE' : 'THE JOURNEY ENDS') : won ? 'THE FRACTURE HOLDS' : 'RUN TERMINATED'}</h2>
           {chron ? <p className="rx-sub" data-testid="chron-result">{chron.name}{won ? (chron.reward > 0 ? ` · first clear +${chron.reward} Marks` : ' · replay, no second reward') : ' · nothing is lost. Try again, or step back to the map.'}</p> : won && <p className="rx-sub">{heroName} sealed the rift. The zone falls quiet.</p>}
           {s.b22Crest && <p className="res-b22crest rx-equipped" data-testid="res-b22crest"><img src={`${base}ui/crests/${s.b22Crest}_s.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }}/>EQUIPPED CREST · {COSMETICS.find(c => c.id === s.b22Crest)?.name.toUpperCase() ?? ''}</p>}
         </div>
@@ -39,6 +40,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
       <div className="rx-scroll">
         {chron && <p className="rx-chron" data-testid="chron-reward"><b>{chron.name}</b>{won ? (chron.reward > 0 ? ` · first clear: +${chron.reward} Marks` : ' · replay: no second reward') : ' · the mission was lost. Nothing is taken; try again or return to the map.'}</p>}
         <div className="rx-stats">{stats.map(([k, v, w]) => <div key={k} className={`rx-stat ${w ?? ''}`} title={k === 'ELIMS' ? 'ELIMINATIONS' : k}><span>{k}</span><strong className={k === 'ARENA' ? 'res-arena' : ''}>{v}</strong></div>)}</div>
+        {od && <JourneyTimeline o={od}/>}
         {s.lf && (s.lf.summary.hist.length > 0 || s.lf.summary.stats.discovered > 0) && <section className="lf-sum rx-lf" data-testid="lf-summary"><h4>LIVING FRACTURES · {s.lf.summary.stats.won} won · {s.lf.summary.stats.failed + s.lf.summary.stats.expired} missed{s.lf.summary.stats.relics ? ` · ${s.lf.summary.stats.relics} relic${s.lf.summary.stats.relics > 1 ? 's' : ''}` : ''}</h4><ul>{s.lf.summary.hist.slice(-5).map((h, i) => <li key={i} className={h.outcome}><b>{LF_COPY[h.kind].name}</b><em>{h.outcome.toUpperCase()}</em><span>{h.note}</span></li>)}</ul></section>}
         {rw && <div className="rw-panel rx-rw" data-testid="reward-panel">
           <header><span>{CURRENCY.name} EARNED</span><b data-testid="reward-total">+{rw.total}</b><MarksBadge marks={rw.balance} crest={s.crest}/></header>

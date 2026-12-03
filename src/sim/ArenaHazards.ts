@@ -1,18 +1,19 @@
 import { ARENAS, PROP_FOOTPRINTS } from '../content/arenas';
 import { isBoss } from '../content/enemies';
 import type { GameState } from './GameState';
+import { pressureTime } from './stageClock';
 
 const BOSS_QUIET = 2.5;
 const bossLive = (s: GameState) => s.enemies.some(e => isBoss(e.kind) && !e.part && e.hp > 0);
 /** Arena hazard director: one telegraphed hazard at a time, never while a boss is in a committed attack, deterministic (cycle index, no RNG). Data lives in content/arenas.ts. */
 export function updateArenaHazards(state: GameState) {
-  const def = ARENAS[state.arenaId].hazard, ah = state.arenaHazard;
+  const src = (state.odyssey?.hazardSrc ?? state.arenaId) as keyof typeof ARENAS, def = ARENAS[src].hazard, ah = state.arenaHazard, T = pressureTime(state);   // B55: the finale borrows the chosen realm's hazard table; cadence follows the stage clock
   const bossBusy = state.enemies.some(e => isBoss(e.kind) && !e.part && e.hp > 0 && e.mode !== 'move' && e.mode !== 'recover') || state.hazards.some(h => h.owner !== 0 && !h.fired);
-  if (bossBusy) ah.quietUntil = state.time + BOSS_QUIET;
-  if (ah.nextAt === 0) ah.nextAt = def.startAt;
+  if (bossBusy) ah.quietUntil = state.time + BOSS_QUIET;   // quietUntil / nextAt stay absolute sim times
+  if (ah.nextAt === 0) ah.nextAt = state.time + Math.max(0, def.startAt - T);
   if (state.time < ah.nextAt || state.time < ah.quietUntil || state.hazards.some(h => h.owner === 0 && !h.fired)) return;
   const bossAlive = bossLive(state);
-  const u = Math.min(1, Math.max(0, (state.time - def.startAt) / Math.max(1, def.intervalEndAt - def.startAt)));
+  const u = Math.min(1, Math.max(0, (T - def.startAt) / Math.max(1, def.intervalEndAt - def.startAt)));
   const mods = state.plan.modifiers;
   const modScale = (mods.includes('fractured_momentum') ? 0.77 : 1) * (mods.includes('skyfall_circuit') ? 0.6 : 1);
   ah.nextAt = state.time + (def.intervalStart + (def.intervalEnd - def.intervalStart) * u) * (bossAlive ? 1.6 : 1) * state.run.hazardMult * modScale;
@@ -23,7 +24,7 @@ export function updateArenaHazards(state: GameState) {
     state.hazards.push({ id: state.nextId++, shape: 'rect', x: lane.x, y: lane.y, w: lane.w, h: lane.h, r: 0, ang: 0, arc: 0, delay: def.warn, total: def.warn, active: def.active, damage: def.damage, owner: 0, tag: 'surge', fired: false, ttl: 0 });
     warnEvent(lane.x, lane.y, 'surge');
   } else if (def.id === 'pylon-pulse') {
-    const pylons = ARENAS[state.arenaId].solids.filter(s => s.prop === 'pylon'), p = pylons[def.order![i % def.order!.length] % pylons.length], fp = PROP_FOOTPRINTS.pylon;
+    const pylons = ARENAS[state.arenaId].solids.filter(s => s.prop === 'pylon' || s.prop === 'convergence-pylon'), p = pylons[def.order![i % def.order!.length] % pylons.length], fp = PROP_FOOTPRINTS[p.prop as 'pylon'];
     const x = p.x + fp.w / 2, y = p.y + fp.h / 2;
     state.hazards.push({ id: state.nextId++, shape: 'circle', x, y, r: def.radius!, ang: 0, arc: 0, delay: def.warn, total: def.warn, active: def.active, damage: def.damage, owner: 0, tag: 'pylon', fired: false, ttl: 0 });
     warnEvent(x, y, 'pylon');

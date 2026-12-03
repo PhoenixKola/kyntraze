@@ -83,7 +83,7 @@ export interface ArenaLf {
   elite: { kinds: MobKind[] }; shrine: { name: string; pairs: [BargainId, BargainId][] }; relay: { name: string; type: RelayType; raid: MobKind[] };
   echoName: string; weights: Record<LfKind, number>; accent: number;
 }
-export const ARENA_LF: Record<ArenaId, ArenaLf> = {
+const LF_BASE: Record<Exclude<ArenaId, 'seam' | 'archive'>, ArenaLf> = {
   gloam: {
     rift: { name: 'Conduit Rift', group: [{ kind: 'bruiser', n: 1 }, { kind: 'flanker', n: 5 }, { kind: 'ranged', n: 2 }] }, cache: { name: 'Charged Core', ambush: [{ kind: 'flanker', n: 4 }, { kind: 'ranged', n: 1 }] },
     elite: { kinds: ['bruiser', 'cantor'] }, shrine: { name: 'Breaker Shrine', pairs: [['blood_pact', 'tempo_debt'], ['hungry_flame', 'wardens_toll']] }, relay: { name: 'Reactor Relay', type: 'defend', raid: ['pursuer', 'flanker'] },
@@ -105,6 +105,8 @@ export const ARENA_LF: Record<ArenaId, ArenaLf> = {
     echoName: 'Paradox Echo', weights: { rift: 3, shrine: 2, cache: 2, elite: 2, relay: 2, echo: 2 }, accent: 0xb18cff,
   },
 };
+/** Odyssey-only arenas never host Living Fractures (lfAllowed); they borrow a table so exhaustive lookups stay total. */
+export const ARENA_LF: Record<ArenaId, ArenaLf> = { ...LF_BASE, seam: LF_BASE.ashen, archive: LF_BASE.paradox };
 
 export const LF_COPY: Record<LfKind, { name: string; verb: string; icon: string; short: string }> = {
   rift: { name: 'Rift Portal', verb: 'Step into the ring', icon: 'rift', short: 'RIFT' },

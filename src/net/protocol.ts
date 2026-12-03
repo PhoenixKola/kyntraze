@@ -2,10 +2,12 @@
 import type { InputState } from '../sim/GameState';
 import { HERO_IDS, type HeroId } from '../content/heroes';
 
+/** v3 (B55): Fracture Odyssey rooms (`create` with mode 'odyssey') and the stage-epoched `ody` command (depart / stay / pick / vote / abstain / ready); snapshots carry the journey block. Legends has its own protocol and is untouched. */
 /** v2 (B31B): `create` may carry the Living Fractures flag, `room` reports it and snapshots carry the shared event world. A v1 client or server is refused with an explicit update error. */
-export const PROTOCOL_VERSION = 2, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
-export type RoomMode = 'classic' | 'fracture_expedition' | 'boss_rush';
-export const ROOM_MODES: readonly RoomMode[] = ['classic', 'fracture_expedition', 'boss_rush'];
+export const PROTOCOL_VERSION = 3, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
+export type RoomMode = 'classic' | 'fracture_expedition' | 'boss_rush' | 'odyssey';
+export const ROOM_MODES: readonly RoomMode[] = ['classic', 'fracture_expedition', 'boss_rush', 'odyssey'];
+export type OdyCmd = { a: 'depart' } | { a: 'stay' } | { a: 'abstain'; epoch: number } | { a: 'ready'; epoch: number } | { a: 'pick'; epoch: number; id: string } | { a: 'vote'; epoch: number; id: string };
 export type ClientMsg =
   | { t: 'hello'; v: number; name: string; token?: string; /** QA / owner switch (?unlock=all): everything unlocked for this player; such runs are never ranked */ unlock?: boolean }
   | { t: 'create'; hero: HeroId; mode: RoomMode; arena: string; /** B31B: opt the room into Living Fractures (Classic / Expedition only; the server decides and echoes it back) */ lf?: boolean }
@@ -13,6 +15,7 @@ export type ClientMsg =
   | { t: 'ready'; ready: boolean; hero?: HeroId }
   | { t: 'input'; seq: number; i: WireInput }
   | { t: 'pick'; kind: 'upgrade' | 'branch' | 'relic' | 'legend'; id: string }
+  | { t: 'ody'; c: OdyCmd }
   | { t: 'pause'; on?: boolean } | { t: 'leave' } | { t: 'ping'; n: number };
 export interface WireInput { x: number; y: number; dash: boolean; q: boolean; f: boolean; beam: boolean; sphere: boolean; beamHeld: boolean; fHeld: boolean; sig?: boolean; sigHeld?: boolean; od?: boolean; sigAbort?: boolean; flyHeld?: boolean; flyToggle?: boolean; /** Form Shift pick 1-3, one-shot */ selPick?: 1 | 2 | 3; aimX?: number; aimY?: number; aimSrc?: 'pointer' | 'stick'; aimDist?: number }
 export type ServerMsg =
@@ -44,6 +47,14 @@ export function parseClient(raw: string): ClientMsg | null {
       return { t: 'input', seq: o.seq as number, i: i as unknown as WireInput };
     }
     case 'pick': return (o.kind === 'upgrade' || o.kind === 'branch' || o.kind === 'relic' || o.kind === 'legend') && typeof o.id === 'string' && /^[a-z_]{2,32}$/.test(o.id) ? { t: 'pick', kind: o.kind, id: o.id } : null;
+    case 'ody': {
+      const c = o.c as Record<string, unknown> | undefined; if (!c || typeof c !== 'object') return null;
+      const ep = fin(c.epoch, 0, 1000), id = typeof c.id === 'string' && /^[a-z_:0-9]{2,40}$/.test(c.id);
+      if (c.a === 'depart' || c.a === 'stay') return { t: 'ody', c: { a: c.a } };
+      if ((c.a === 'abstain' || c.a === 'ready') && ep) return { t: 'ody', c: { a: c.a, epoch: c.epoch as number } };
+      if ((c.a === 'pick' || c.a === 'vote') && ep && id) return { t: 'ody', c: { a: c.a, epoch: c.epoch as number, id: c.id as string } };
+      return null;
+    }
     case 'pause': return o.on === undefined || typeof o.on === 'boolean' ? { t: 'pause', ...(o.on === undefined ? {} : { on: o.on as boolean }) } : null;
     case 'leave': return { t: 'leave' };
     case 'ping': return fin(o.n, 0, 1e9) ? { t: 'ping', n: o.n as number } : null;

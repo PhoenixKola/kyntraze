@@ -2,7 +2,7 @@
 import { MovePredictor, reconcile } from './prediction';
 import type { GameState, InputState } from '../sim/GameState';
 import { applySnapshot, blankClientState, type Snap } from './snapshot';
-import { PROTOCOL_VERSION, fromInputState, type RoomMode, type ServerMsg } from './protocol';
+import { PROTOCOL_VERSION, fromInputState, type OdyCmd, type RoomMode, type ServerMsg } from './protocol';
 import type { HeroId } from '../content/heroes';
 import type { ArenaId } from '../content/arenas';
 import { CONNECT_TIMEOUT_MS } from './defaultServer';
@@ -31,6 +31,8 @@ export class NetClient {
       };
     });
   }
+  /** B55: one Odyssey command for this player's own slot (the server validates the epoch and authority). */
+  odyssey(c: OdyCmd) { this.send({ t: 'ody', c }); }
   send(m: object) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   ack = 0;
   sendInput(i: InputState) { this.send({ t: 'input', seq: ++this.seq, i: fromInputState(i) }); return this.seq; }

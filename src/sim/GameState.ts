@@ -10,7 +10,9 @@ import type { B22State } from '../b22/state';
 import type { Party } from './CoopSystem';
 import type { LfState } from '../b31/fractures';
 import { makeB22 } from '../b22/state';
-export type RunPhase = 'running' | 'paused' | 'upgrade' | 'dead' | 'victory' | 'extract';
+import type { OdyState } from '../odyssey/types';
+/** 'odyssey' = a Fracture Odyssey non-combat stage (exit prompt, sanctuary, route vote, transfer): the world is frozen exactly like a pause, but the journey state machine is live. */
+export type RunPhase = 'running' | 'paused' | 'upgrade' | 'dead' | 'victory' | 'extract' | 'odyssey';
 /** A one-shot run milestone message (finale warning); the HUD shows it for a few seconds. */
 export interface Announce { id: string; text: string; sub: string; at: number }
 export interface Vec { x: number; y: number }
@@ -73,6 +75,7 @@ export type FamMode = 'reform' | 'follow' | 'windup' | 'strike' | 'recover' | 'm
 export interface FamPend { at: number; t0: number; id: number; dmg: number; sx: number; sy: number; tx: number; ty: number }
 export interface Familiar { x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
 export interface GameState {
+  /** B55 Fracture Odyssey: the journey (absent in every other mode) */ odyssey?: OdyState;
   /** Celestial Familiars: this fighter's companion (absent until its first summon) */ fam?: Familiar;
   /** B31B: the Living Fractures director and its events; absent unless the run opted in */ lf?: LfState;
   /** B22: owner id of the hazard currently resolving (so a parry knows who struck) */ lastHazardOwner?: number;
