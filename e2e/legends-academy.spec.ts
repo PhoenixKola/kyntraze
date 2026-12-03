@@ -99,8 +99,7 @@ for (const tier of ['initiate', 'adept', 'ascendant'] as const) {
 test('practice lab: choose deck, foe, tier, position and speed; no rewards, no record, separate choices', async ({ page }) => {
   test.setTimeout(180000); const errors = watch(page); await page.setViewportSize({ width: 1600, height: 900 });
   await seed(page); await hub(page); await page.getByTestId('lg-lab-open').click(); await expect(page.getByTestId('lg-lab')).toBeVisible();
-  const pick = async (id: string, label: string) => { await page.getByTestId(id).click(); await page.getByRole('option', { name: new RegExp(label, 'i') }).first().click(); };
-  await pick('lg-lab-tier', 'Ascendant'); await pick('lg-lab-scenario', 'Ready to awaken'); await pick('lg-lab-foe', 'Ashen');
+  await page.getByTestId('lg-lab-tier-ascendant').click(); await page.getByTestId('lg-lab-scenario-awaken').click(); await page.locator('[data-testid^="lg-lab-foe-"]').filter({ hasText: 'Ashen' }).first().click();
   expect((await save(page)).lab).toMatchObject({ tier: 'ascendant', scenario: 'awaken' });
   await page.screenshot({ path: `${SHOTS}/e2e-lab.png` });
   await page.getByTestId('lg-lab-start').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 });

@@ -13,7 +13,7 @@ import type { HeroId } from '../core/types';
 import { Chain } from './Champions';
 import { DuelController, YOU, type Options } from '../presentation/controller';
 import { lgMusic, lgSound, lgStop, lgUiSounds, lgVolume } from '../presentation/audio';
-import { QA_KEY, VOLUME, activeKey, blankSave, browserKV, loadSave, parseProfile, writeSave, type Lab as LabSave, type LegendsSave, type Settings } from '../save/save';
+import { QA_KEY, VOLUME, activeKey, browserKV, loadSave, writeSave, type Lab as LabSave, type LegendsSave, type Settings } from '../save/save';
 import { LESSONS, lessonById } from '../tutorial/lessons';
 import { finishLesson, graduate } from '../tutorial/rewards';
 import { scenarioById } from '../tutorial/scenarios';
@@ -27,7 +27,8 @@ import { fightSetup, settleFight, type Fight, type Run } from '../adventure/run'
 import type { Deck as LegendsDeck } from '../content/decks';
 import { DuelScreen } from './DuelScreen';
 import { Lab } from './Lab';
-import { LegendsOptions, Rules } from './Panels';
+import { LegendsOptions, Profile, Rules } from './Panels';
+import '../lgfx.css';
 import '../legends.css';
 import '../academy.css';
 import '../lgui.css';
@@ -36,17 +37,6 @@ type Panel = 'duel' | 'champions' | 'rules' | 'options' | null;
 const seedFrom = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; };
 /** how a duel is set up beyond the deck */
 interface Mode { showcase?: boolean; practice?: boolean; tier?: Tier; opponent?: string; setup?: Options['setup']; graduation?: boolean; lab?: boolean; speed?: Settings['speed'] }
-
-/** Export, import and reset of the Legends profile only; Rush and Tactics are never touched. */
-function Profile({ save, onSave }: { save: LegendsSave; onSave: (s: LegendsSave) => void }) {
-  const [text, setText] = useState(''), [said, setSaid] = useState(''), [sure, setSure] = useState(false);
-  return <div className="lg-profile"><h3>Legends profile</h3>
-    <textarea rows={3} value={text} onChange={e => setText(e.target.value)} placeholder="Export fills this box. To import, paste a profile here." aria-label="Profile data" data-testid="lg-profile-text"/>
-    <div><button type="button" className="lg-btn" onClick={() => { setText(JSON.stringify(save)); setSaid('Select the text and copy it somewhere safe.'); }} data-testid="lg-profile-export">EXPORT</button>
-      <button type="button" className="lg-btn" disabled={!text.trim()} onClick={() => { const r = parseProfile(text); if (r.ok) onSave(r.save); setSaid(r.ok ? 'Profile imported.' : r.why); }} data-testid="lg-profile-import">IMPORT</button>
-      <button type="button" className="lg-btn danger" onClick={() => { if (!sure) { setSure(true); return; } onSave(blankSave()); setSure(false); setSaid('Legends progress has been reset.'); }} data-testid="lg-profile-reset">{sure ? 'CONFIRM: ERASE LEGENDS PROGRESS' : 'RESET'}</button></div>
-    {said && <small role="status" data-testid="lg-profile-said">{said}</small>}</div>;
-}
 
 export function LegendsRoot({ onExit }: { onExit: () => void }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
@@ -145,7 +135,7 @@ export function LegendsRoot({ onExit }: { onExit: () => void }) {
     <div className="lgp-scroll lg-chain-wrap"><Chain hero={hero}/></div></Page>;
   if (panel === 'rules') return <Page testId="lg-rules-page" kicker="Fracture Legends" title="Rules" sub="How a duel is played." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done">Done</button>}><Rules/></Page>;
   if (panel === 'options') return <Page testId="lg-options-page" kicker="Fracture Legends" title="Options" sub="Pace, sound and play. Your changes save at once." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done" data-pad-default>Done</button>}>
-    <Tabs value={optTab} onChange={setOptTab} label="Options" testPrefix="lg-optab" tabs={[{ id: 'settings', label: 'Settings' }, { id: 'profile', label: 'Profile' }]}/>
+    <Tabs value={optTab} onChange={setOptTab} label="Options" testPrefix="lg-optab" tabs={[{ id: 'settings', label: 'Settings', medal: 'speed' }, { id: 'profile', label: 'Profile', medal: 'profile' }]}/>
     <div className="lgp-scroll">{optTab === 'settings' ? <LegendsOptions settings={save.settings} onSettings={setSettings}/> : <Profile save={save} onSave={persist}/>}</div></Page>;
   return <Home save={save} everything={everything} note={note} onNote={setNote} onOpen={open} onExit={onExit} rootRef={root}/>;
 }

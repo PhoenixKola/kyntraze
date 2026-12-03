@@ -8,11 +8,11 @@ export const vfxUrl = (n: string, solar: boolean) => `/art/fx/kai-abilities/vfx/
 export interface FxSpawn {
   key: string; x: number; y: number; depth: number; life: number;
   blend?: 'add' | 'normal' | 'screen'; vx?: number; vy?: number; s0?: number; s1?: number; sy?: number;
-  a0?: number; a1?: number; rot?: number; spin?: number; delay?: number; ox?: number; oy?: number; flipX?: boolean; tint?: number; ay?: number;
+  a0?: number; a1?: number; rot?: number; spin?: number; delay?: number; ox?: number; oy?: number; flipX?: boolean; tint?: number; ay?: number; /** flat colour instead of multiply: art made in cyan can only be recoloured to a true silver this way */ fill?: boolean;
   /** fade in over the first fraction of life (0..1); default instant */
   fadeIn?: number;
 }
-interface Live extends Required<Omit<FxSpawn, 'key' | 'ox' | 'oy' | 'flipX' | 'fadeIn' | 'tint'>> { img: Phaser.GameObjects.Image; age: number; ox: number; oy: number; fadeIn: number }
+interface Live extends Required<Omit<FxSpawn, 'key' | 'ox' | 'oy' | 'flipX' | 'fadeIn' | 'tint' | 'fill'>> { img: Phaser.GameObjects.Image; age: number; ox: number; oy: number; fadeIn: number }
 
 const BLEND = { add: Phaser.BlendModes.ADD, normal: Phaser.BlendModes.NORMAL, screen: Phaser.BlendModes.SCREEN } as const;
 
@@ -26,7 +26,7 @@ export class FxPool {
     if (this.live.length >= this.cap) return;
     const list = this.free.get(o.key); const img = list?.pop() ?? this.scene.add.image(0, 0, o.key);
     img.setVisible(true).setDepth(o.depth).setBlendMode(BLEND[o.blend ?? 'normal']).setFlipX(!!o.flipX).setAlpha(0);
-    if (o.tint !== undefined) img.setTint(o.tint); else img.clearTint();
+    if (o.tint !== undefined) { img.setTint(o.tint); img.setTintMode(o.fill ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY); } else img.clearTint();
     if (o.ox !== undefined || o.oy !== undefined) img.setOrigin(o.ox ?? 0.5, o.oy ?? 0.5); else img.setOrigin(0.5, 0.5);
     this.live.push({ img, age: 0, life: o.life, x: o.x, y: o.y, vx: o.vx ?? 0, vy: o.vy ?? 0, s0: o.s0 ?? 1, s1: o.s1 ?? o.s0 ?? 1, sy: o.sy ?? 1, a0: o.a0 ?? 1, a1: o.a1 ?? 0, rot: o.rot ?? 0, spin: o.spin ?? 0,
       delay: o.delay ?? 0, ay: o.ay ?? 0, blend: o.blend ?? 'normal', depth: o.depth, ox: o.ox ?? 0.5, oy: o.oy ?? 0.5, fadeIn: o.fadeIn ?? 0 });

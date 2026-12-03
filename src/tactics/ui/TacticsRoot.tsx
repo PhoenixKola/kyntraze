@@ -23,6 +23,7 @@ import { WorldScreen, type Origin } from './WorldScreen';
 import '../tactics.css';
 import '../campaign.css';
 import '../b52.css';
+import '../fix58.css';
 
 type Mode = 'practice' | 'contract';
 interface Run { id: string; seed: number; training: boolean; party: string[]; mode: Mode; from: Origin; needs?: string; options?: BattleOptions; restore?: string; bag?: Record<string, number>; serial: number }

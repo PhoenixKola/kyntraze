@@ -14,7 +14,9 @@ export const ULTIMATE_ABILITIES: AbilityDef[] = [
 
 /** one strike of a team technique, by the named hero's own ATK or POW and element */
 const by = (hero: string, stat: 'atk' | 'pow', element: Element, ...coefs: number[]): HitDef[] => coefs.map(coef => ({ coef, by: hero, stat, element }));
-const link = (id: string, name: string, heroes: string[], o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => A({ id, name, kind: 'link', owner: 'link', delay: heroes.length > 2 ? 1.6 : 1.2, partnerDelay: heroes.length > 2 ? 1.35 : 1, heroes, icon: id, breakPower: 30, gain: {}, tags: ['link'], ...o });
+/** a full Link gauge is the team's whole relay, so its strikes are scaled to land as the heaviest thing the party owns outside an Ultimate */
+const LINK_MUL = { pair: 1.85, trio: 1.6 };
+const link = (id: string, name: string, heroes: string[], o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => { const mul = heroes.length > 2 ? LINK_MUL.trio : LINK_MUL.pair; return A({ id, name, kind: 'link', owner: 'link', delay: heroes.length > 2 ? 1.6 : 1.2, partnerDelay: heroes.length > 2 ? 1.35 : 1, heroes, icon: id, breakPower: 30, gain: {}, tags: ['link'], ...o, hits: o.hits.map(h => ({ ...h, coef: Math.round(h.coef * mul * 100) / 100 })) }); };
 export const LINK_ABILITIES: AbilityDef[] = [
   link('link_kai_ren', 'Crimson Dragonfall', ['kai', 'ren'], { text: 'Kai marks the target with a dragon strike; Ren’s heavy blow erupts through it and its neighbours.', target: 'adjacent', hits: [...at('primary', by('kai', 'atk', 'solar', 0.6, 0.7)), ...at('primary', by('ren', 'atk', 'physical', 2.0)), ...at('adjacent', by('ren', 'atk', 'physical', 0.9))], breakPower: 50, tags: ['link', 'melee'] }),
   link('link_kai_sora', 'Fracture Convergence', ['kai', 'sora'], { text: 'Two lances cross: gold and blue pass through every foe at once.', target: 'all', hits: [...by('kai', 'pow', 'solar', 0.5, 0.5), ...by('sora', 'pow', 'astral', 0.5, 0.5)], breakPower: 28 }),

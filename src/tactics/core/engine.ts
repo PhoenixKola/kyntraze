@@ -364,7 +364,7 @@ function resolveEnemy(s: BattleState, a: Actor, ab: AbilityDef, targets: string[
   for (const id of reached) { const t = actorOf(s, id); if (t.ko) continue; for (const st of ab.status ?? []) if (st.to !== 'self') applyStatus(s, a, t, st.id, s.actionSeq, st.stacks ?? 1); if (ab.drain) { t.energy = clampRes(t.energy - ab.drain, RULES.energyMax); emitResource(s, t); } }
   for (const st of ab.status ?? []) if (st.to === 'self' && !a.ko) applyStatus(s, a, a, st.id, s.actionSeq, st.stacks ?? 1);
   if (ab.queues && !a.ko) a.queued = ab.queues;
-  for (const id of hurt) { const t = actorOf(s, id); if (!t.ko) { t.drive = clampRes(t.drive + half(t, RULES.hitDrive), RULES.driveMax); if (t.form > 0 && t.odLeft === 0) t.od = clampRes(t.od + RULES.od.onHit, RULES.odMax); if (t.arts) t.ult = clampRes(t.ult + RULES.ult.onHit, RULES.ult.max); emitResource(s, t); } }
+  for (const id of hurt) { const t = actorOf(s, id); if (!t.ko) { t.drive = clampRes(t.drive + RULES.hitDrive, RULES.driveMax); if (t.form > 0 && t.odLeft === 0) t.od = clampRes(t.od + RULES.od.onHit, RULES.odMax); if (t.arts) t.ult = clampRes(t.ult + RULES.ult.onHit, RULES.ult.max); emitResource(s, t); } }
   if (grade === 'perfect') { const t = tgts.find(x => !x.ko); if (t) addLink(s, t, RULES.link.edge); }
   counters(s, a, tgts, kind === 'parry' && grade === 'perfect', perfected);
 }

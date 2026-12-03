@@ -60,12 +60,12 @@ export class WorldScene extends Phaser.Scene {
     this.mate = this.ctl.view.follower ? new Walker(this, this.ctl.view.follower, this.at[0] - 30, this.at[1] + 8) : null;
     this.trail = [this.at];
     this.glowTexture();
-    const cam = this.cameras.main; cam.setBounds(0, 0, MAP_W, MAP_H).setZoom(ZOOM).startFollow(this.lead.sprite, false, 0.12, 0.12, 0, 30); cam.centerOn(this.at[0], this.at[1]);
+    const cam = this.cameras.main; const fit = () => cam.setZoom(Math.max(ZOOM * this.scale.height / 720, this.scale.width / MAP_W, this.scale.height / MAP_H)); fit(); this.scale.on(Phaser.Scale.Events.RESIZE, fit); cam.setBounds(0, 0, MAP_W, MAP_H).startFollow(this.lead.sprite, false, 0.12, 0.12, 0, 30); cam.centerOn(this.at[0], this.at[1]);
     if (!this.ctl.reduced) { cam.fadeIn(420, 4, 8, 12); this.motes(a.tint); }
     this.arrow = this.add.triangle(0, 0, 0, 0, 26, 0, 13, 20, 0xffd36b).setStrokeStyle(2, 0x2a1a00).setDepth(5000).setVisible(false);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.click(p.worldX, p.worldY));
     this.seen = -1; this.ctl.setReady();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.input.removeAllListeners(); });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.input.removeAllListeners(); this.scale.off(Phaser.Scale.Events.RESIZE); });
   }
   private glowTexture() {
     if (this.textures.exists('w-glow')) return;

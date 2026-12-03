@@ -57,7 +57,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const host = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current; if (!el) return;
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, backgroundColor: '#05090e', pixelArt: false, antialias: true, scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new WorldScene(ctl)], input: { keyboard: false, gamepad: false } });
+    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: el.clientWidth || SW, height: el.clientHeight || SH, backgroundColor: '#05090e', pixelArt: false, antialias: true, roundPixels: false, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.NO_CENTER }, scene: [new WorldScene(ctl)], input: { keyboard: false, gamepad: false } });
     if (import.meta.env.DEV) (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__ = { ctl, game };
     return () => { delete (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__; game.destroy(true); txStop(); };
   }, [ctl]);

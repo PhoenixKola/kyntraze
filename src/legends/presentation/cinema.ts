@@ -72,8 +72,8 @@ export class Cinema {
     if (side === 1 || burned) {
       const key = await this.back(side); if (this.sc.skipping) return;
       const c = this.sc.textures.exists(key) ? this.sc.add.image(from.x, from.y, key).setDisplaySize(52, 74) : this.sc.add.rectangle(from.x, from.y, 52, 74, 0x1a1546, 1);
-      c.setDepth(90); this.sc.props.add(c); const o = { t: 0 };
-      await this.sc.tw(o, { t: 1, onUpdate: () => { const k = o.t, e = k * k * (3 - 2 * k); c.setPosition(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 70).setAngle(e * (side ? 200 : 340)).setScale(1 + Math.sin(Math.PI * e) * 0.25); } }, 480, 'Linear');
+      c.setDepth(90); this.sc.props.add(c); const o = { t: 0 }, base = c.scaleX, tone = side === 0 ? 0xffd98a : 0xb9a6ff;
+      await this.sc.tw(o, { t: 1, onUpdate: () => { const k = o.t, e = k * k * (3 - 2 * k); c.setPosition(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 70).setAngle(e * (side ? 200 : 340)).setScale(base * (1 + Math.sin(Math.PI * e) * 0.18)); if (!this.sc.skipping && Math.random() < 0.7) this.sc.rising({ x: c.x, y: c.y }, tone, 3); } }, 480, 'Linear');
       this.sc.props.delete(c); c.destroy();
     } else await this.sc.wait(260);
     if (burned) { lgCue('burn'); this.sc.rising(to, 0xff6a2a, 20); this.sc.number(to, 'BURNED', '#ff9a5a', 28); await this.sc.wait(360); }

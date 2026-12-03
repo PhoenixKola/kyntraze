@@ -6,7 +6,7 @@ export const RULES = {
   guard: { delay: 0.85, energy: 10, drive: 10, mul: 0.55 },
   charge: { delay: 1, energy: 35, drive: 25 },
   transform: { delay: 0.9, cost: 20 }, revert: { delay: 0.9 },
-  techniqueDrive: 10, hitDrive: 8,
+  techniqueDrive: 10, hitDrive: 16,
   crit: 1.5, weak: 1.25, resist: 0.75, perfectAttack: 1.15,
   expose: 1.25, breakWeak: 1.5, staggerDelay: 0.8,
   react: { dodgePerfect: 0, parryPerfect: 0.25, good: 0.7, standard: 0.7, counterCoef: 0.6 },
@@ -18,7 +18,7 @@ export const RULES = {
   passive: { furyMax: 0.2, evasionEvery: 3, evasionCounter: 0.6, riposte: 1.6, hunter: 1.2 },
   perfectParryStance: 1.5,
   /** Overdrive (contract): meter only while transformed; two further own actions of +25% damage */
-  od: { onAction: 20, onHit: 10, actions: 2, dmg: 1.25, delay: 0.9 },
+  od: { onAction: 34, onHit: 24, actions: 2, dmg: 1.25, delay: 0.9 },
   /** familiar assist: cooldown of one intervening owner turn */
   familiar: { cooldown: 2 },
   mimicCap: 1.8, foeCap: 6,
