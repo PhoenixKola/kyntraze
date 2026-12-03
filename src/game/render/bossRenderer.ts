@@ -97,7 +97,7 @@ export class BossRenderer {
         const w = this.texW(bossFxKey('shock-ring'));
         this.pool.spawn({ key: bossFxKey('shock-ring'), x: ev.x, y: ev.y + 20, depth: 10, life: 0.4, s0: 0.2, s1: 110 / w, a0: 0.9, a1: 0 });
         kick(this.scene.cameras.main, 110, 0.0035, reduced);
-      } else if (ev.kind === 'enemy_death' && ev.tag === 'boss') this.startDeath(ev.enemy as BossKind, ev.x, ev.y, reduced);
+      } else if (ev.kind === 'enemy_death' && ev.tag === 'boss' && this.manifests[ev.enemy as BossKind]) this.startDeath(ev.enemy as BossKind, ev.x, ev.y, reduced);
     }
   }
 

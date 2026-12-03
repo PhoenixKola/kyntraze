@@ -34,6 +34,7 @@ import { ControllerBadge } from './ui/ControllerBadge';
 import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
+import { OdysseyOverlay } from './ui/OdysseyUi';
 import { TacticsRoot } from '../tactics/ui/TacticsRoot';
 import { LegendsRoot } from '../legends/ui/LegendsRoot';
 import './ui.css';
@@ -60,7 +61,7 @@ import './b31.css';
 import './b35.css';
 import './b31b.css';
 const initialSave = loadSave();
-interface RunSetup { net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
+interface RunSetup { odyssey?: { entry: 'gloam' | 'ashen' }; net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
 function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, onProgress, onSettings, outro, chronId, onChronNext, onChronMap, onOutroSeen }: { chronId?: ChronicleId | null; onChronNext?: (id: ChronicleId) => void; onChronMap?: () => void; onOutroSeen?: () => void; onLobby: () => void; outro?: StoryBeat; bridge: GameBridge; seed: number; arena: ArenaId; pad: boolean; onHome: () => void; onProgress: () => void; onSettings: () => void }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const snapshot = useSyncExternalStore(listener => bridge.subscribe(listener), () => bridge.snapshot());
@@ -82,6 +83,8 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
     {(snapshot.phase === 'upgrade' || snapshot.phase === 'extract') && snapshot.asc && (snapshot.asc.branch || snapshot.asc.relics || snapshot.asc.extract) && <AscensionPicker branchKey={snapshot.asc.branch ? hint(snapshot.asc.branch.slot) : null} asc={snapshot.asc} onBranch={id => bridge.chooseBranch(id)} onRelic={id => bridge.chooseRelic(id)} onExtract={() => bridge.extract()} onPushOn={() => bridge.pushOn()}/>}
     {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && snapshot.cards.length === 0 && !snapshot.asc?.legend && <div className="overlay lv-overlay" data-testid="waiting-pick"><section className="lv-modal" role="status"><header className="lv-head"><div><p className="eyebrow">CO-OP</p><h2>YOUR PARTNER IS CHOOSING</h2></div></header></section></div>}
     {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && (snapshot.cards.length > 0 || !!snapshot.asc?.legend) && <LevelUpScreen key={`${snapshot.party?.chooser ?? 'solo'}|${snapshot.level}|${snapshot.cards.map(c => c.id).join(',')}`} hint={hint} legend={snapshot.asc?.legend ?? null} onLegend={id => bridge.chooseLegendary(id)} level={snapshot.level} reward={snapshot.rewardPick} cards={snapshot.cards} owned={snapshot.owned} onChoose={id => bridge.choose(id)} rerolls={snapshot.rerolls} banishes={snapshot.banishes} onReroll={() => bridge.reroll()} onBanish={id => bridge.banish(id)} />}
+    {snapshot.ody && snapshot.phase === 'odyssey' && (() => { const net = bridge.getNet(), room = net?.room, n = snapshot.party || snapshot.partner ? 2 : 1, slots = net ? [room?.you ?? 0] : Array.from({ length: n }, (_, i) => i), epoch = snapshot.ody!.ix;
+      return <OdysseyOverlay o={snapshot.ody!} slots={slots} epoch={epoch} online={!!net} names={net && room ? room.players.map(p => p.name) : ['P1', 'P2']} onDepart={() => bridge.odyDepart()} onStay={() => bridge.odyStay()} onPick={(sl, id) => bridge.odyPick(sl, id, epoch)} onVote={(sl, id) => bridge.odyVote(sl, id, epoch)} onAbstain={sl => bridge.odyVote(sl, 'abstain', epoch)}/>; })()}
     {snapshot.phase === 'paused' && <PauseMenu s={snapshot} online={!!bridge.getNet()} onResume={() => bridge.togglePause()} onHome={onHome} onSettings={onSettings}/>}
     {outro && !outroSeen && snapshot.phase === 'victory' && snapshot.victoryShown && <StoryPanel beat={outro} onDone={() => { setOutroSeen(true); onOutroSeen?.(); }}/>}
     {(!outro || outroSeen || snapshot.phase !== 'victory') && ((snapshot.phase === 'dead' && snapshot.deathShown) || (snapshot.phase === 'victory' && snapshot.victoryShown)) && <ResultsScreen s={snapshot} onRetry={() => window.dispatchEvent(new CustomEvent('kyntraze-retry'))} onHome={onHome} onProgress={onProgress} onEndless={() => bridge.continueEndless()} chron={chron}/>}
@@ -103,7 +106,7 @@ export default function App() {
   const urlArena = new URLSearchParams(window.location.search).get('arena');
   const [arena, setArena] = useState<ArenaId>(isArenaId(urlArena) ? urlArena : initialSave.arena ?? DEFAULT_ARENA);
   const [run, setRun] = useState<{ seed: number; serial: number; arena: ArenaId; setup: RunSetup }>({ seed: 0, serial: 0, arena, setup: { plan: null } });
-  const bridge = useMemo(() => { const base = run.serial === 0 ? save : loadSave(); const b = new GameBridge(run.setup.hero ? { ...base, hero: run.setup.hero } : base); if (run.setup.coop) b.setCoop(run.setup.coop); if (run.setup.net) b.setNet(run.setup.net); if (run.setup.plan) b.setMode(run.setup.plan, { startRelic: run.setup.startRelic, challengeId: run.setup.challengeId, hero: run.setup.hero }); return b; }, [run.serial]); // intentionally new per run
+  const bridge = useMemo(() => { const base = run.serial === 0 ? save : loadSave(); const b = new GameBridge(run.setup.hero ? { ...base, hero: run.setup.hero } : base); if (run.setup.coop) b.setCoop(run.setup.coop); if (run.setup.net) b.setNet(run.setup.net); if (run.setup.plan) b.setMode(run.setup.plan, { odyssey: run.setup.odyssey, startRelic: run.setup.startRelic, challengeId: run.setup.challengeId, hero: run.setup.hero }); return b; }, [run.serial]); // intentionally new per run
   const allowedArenas = mode.id === 'classic' ? CLASSIC_ARENAS : mode.id === 'fracture_expedition' ? REALM_ARENAS : undefined;
   const modeName = mode.id === 'boss_rush' ? `BOSS RUSH · ${mode.track ?? 'initiation'}${mode.practice ? ' (PRACTICE)' : ''}`.toUpperCase().replace(/_/g, ' ') : mode.id === 'vex_trial' ? `VEX TRIAL · CH ${mode.chapter ?? 1}` : mode.id.replace(/_/g, ' ').toUpperCase();
   const lockedHero = mode.id === 'vex_trial' ? 'vex' as HeroId : null;
@@ -125,6 +128,7 @@ export default function App() {
     setChronId(null);
     const now = Date.now(); let setup: RunSetup = { plan: null }, nextArena = arena, nextSeed = parseSeed(seedInput.trim());
     if (mode.id === 'daily_challenge' || mode.id === 'weekly_challenge') { const ch = mode.id === 'daily_challenge' ? dailyChallenge(now) : weeklyChallenge(now); setup = { plan: ch.plan, challengeId: ch.id, startRelic: ch.startRelic, hero: ch.hero ?? undefined }; nextArena = ch.arena; nextSeed = ch.seed; }
+    else if (mode.id === 'odyssey') { const entry = mode.entry ?? 'gloam'; nextArena = entry; setup = { plan: planFor('odyssey', {}), odyssey: { entry } }; }
     else if (mode.id !== 'classic') { const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena; nextArena = mode.id === 'vex_trial' ? planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena : a; setup = { plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }), hero: lockedHero ?? undefined }; }
     else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];
     if (mode.living) { const base = setup.plan ?? CLASSIC_PLAN; if (canLive(base)) setup = { ...setup, plan: withLiving(base) }; }   // B31B: opt-in world events; a distinct seed contract, unranked

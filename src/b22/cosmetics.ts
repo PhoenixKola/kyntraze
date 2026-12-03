@@ -30,6 +30,10 @@ export const COSMETICS: readonly CosmeticDef[] = [
   { id: 'crest_expedition', kind: 'crest_mode', name: 'Expedition crest', source: 'Finish a Fracture Expedition' },
   { id: 'crest_alliance', kind: 'crest_mode', name: 'Alliance crest', source: 'Win a co-op run' },
   { id: 'crest_vanguard', kind: 'crest_mode', name: 'Vanguard crest', source: 'Finish the Trial of the Oathbroken' },
+  { id: 'crest_odyssey', kind: 'crest_mode', name: 'Odyssey crest', source: 'Finish a Fracture Odyssey' },
+  { id: 'crest_odyssey_seam', kind: 'crest_mode', name: 'Seam crest', source: 'Finish an Odyssey with a convergence modifier you have not used before' },
+  { id: 'crest_odyssey_archive', kind: 'crest_mode', name: 'Archive crest', source: 'Defeat the Archivist in the Silent Archive' },
+  { id: 'crest_odyssey_grand', kind: 'crest_mode', name: 'Wayfarer crest', source: 'Finish an Odyssey through four different routes' },
   { id: 'crest_daily', kind: 'crest_mode', name: 'Daily crest', source: 'Complete a Daily Challenge' },
 ];
 export const COSMETIC_IDS = new Set(COSMETICS.map(c => c.id));

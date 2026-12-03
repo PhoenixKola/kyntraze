@@ -12,6 +12,8 @@ import type { NetClient } from '../net/RemoteSimulation';
 import { slotPlayer } from '../sim/CoopSystem';
 import { slotHero } from '../sim/CoopCombos';
 import { REVIVE } from '../b22/pairs';
+import { odyHud } from '../odyssey/view';
+import { odysseyFacts } from '../odyssey/facts';
 import { applyB22Result, migrateB22, type B22Grant, type B22RunResult } from '../b22/save';
 import type { RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
@@ -63,7 +65,7 @@ export class GameBridge {
     this.config = { boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null, contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null, ...tools, hero, heroForm: hero !== 'kai' && !!save.unlocks?.[hero as 'ren' | 'sora'], vexForms: save.b22?.vexForms, renF2: hero === 'ren' && !!save.b22?.renF2, soraF2: hero === 'sora' && !!save.b22?.soraF2 };
   }
   /** B22: deploy into a mode (Endless, Expedition, Boss Rush, Daily / Weekly, Vex Trial); frozen into the run config before the sim is built. */
-  setMode(plan: RunPlan, opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId } = {}) { this.config = { ...this.config, plan, startRelic: opts.startRelic ?? null, ...(opts.hero ? { hero: opts.hero } : {}) }; this.challengeId = opts.challengeId; }
+  setMode(plan: RunPlan, opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId; odyssey?: { entry: 'gloam' | 'ashen' } } = {}) { this.config = { ...this.config, plan, startRelic: opts.startRelic ?? null, ...(opts.odyssey ? { odyssey: { entry: opts.odyssey.entry, runId: this.runId } } : {}), ...(opts.hero ? { hero: opts.hero } : {}) }; this.challengeId = opts.challengeId; }
   getB22Grant() { return this.b22Grant; }
   /** B22.6 local couch co-op: the partner's hero (a fresh loadout; no saved unlocks are shared). */
   private partner: HeroId | null = null;
@@ -103,7 +105,7 @@ export class GameBridge {
       nextXp: p.nextXp, level: p.level, seconds: s.time, kills: s.kills, enemies: s.enemies.length,
       dashCooldown: p.dashCooldown, sigCd: p.sigCd, odMeter: p.odMeter, odT: p.odT, sigCharge: sigCharge(s) ? Math.min(1, sigCharge(s)!.charge / SIG.stages[2]) : 0, sigTier: sigCharge(s)?.tier ?? -1, flying: p.flyT > 0, dashLeft: dashMax(s) - Math.min(dashMax(s), p.dashUsed), dashMax: dashMax(s), qCooldown: p.qCooldown, beamCooldown: p.beamCooldown, sphereCooldown: p.sphereCooldown, drive: p.drive, form: p.form, dragonCooldown: p.dragonCooldown, cometCooldown: p.cometCooldown, hero: s.hero, heroFormUnlocked: s.hero === 'vex' ? (s.b22.vex.forms[0] || s.b22.vex.forms[1]) : s.heroFormUnlocked, heroReady: s.hero !== 'kai' && formChoices(s).includes(1), lanceCharge: lance ? lance.charge / SORA.e.maxCharge : 0, lanceTier: lance ? SORA.e.tiers.reduce((t, v, i) => (lance.charge >= v ? i : t), -1) : -1, heroAct: s.hx?.act?.act ?? '', cometUnlocked: s.cometUnlocked, cometReady: formChoices(s).includes(2), apexUnlocked: s.apexUnlocked, apexReady: formChoices(s).includes(3), riftCooldown: p.riftCooldown, reversalCooldown: p.reversalCooldown, evadeCooldown: p.evadeCooldown, riftCharge: s.cast?.kind === 'rift' && !s.cast.released ? Math.min(1, s.cast.t / RIFT.maxCharge) : 0, selector: { open: !!s.selector?.open, pick: selectedForm(s) ?? 0, choices: formChoices(s), left: Math.max(0, SELECTOR_MAX - (s.selector?.held ?? 0)) }, cinema: !!s.cinema,
       formCooldown: p.formCooldown, offers: [...s.upgradeOffers], score: this.sim!.stats().score, deathShown: this.deathShown, boss: bossHud(s), cards: s.phase === 'upgrade' ? this.asChooserView(() => s.upgradeOffers.map(id => offerCard(s, id))) : [], owned: this.asChooserView(() => UPGRADES.filter(u => (s.upgradeStacks[u.id] ?? 0) > 0).map(u => ({ id: u.id, stacks: s.upgradeStacks[u.id] }))), map: withAlly(s, miniMap(s)),
-      kit: kitSnap(s), cdMax: { q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown, flare: RISE.cooldown * s.mods.beamCd, crucible: CRUCIBLE.cooldown * s.mods.sphereCd, dash: 3.2 * s.mods.dashCd, beam: (s.hero === 'ren' ? (p.form === 2 ? ASH_E.cooldown : p.form ? REN_E.cooldown : REN.e.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_E.cooldown : SORA.e.cooldown) : BEAM.cooldown) * s.mods.beamCd, sphere: (s.hero === 'ren' ? (p.form === 2 ? ASH_R.cooldown : p.form ? REN_R.cooldown : REN.r.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_R.cooldown : SORA.r.cooldown) : SPHERE.cooldown) * s.mods.sphereCd, form: (s.hero === 'kai' ? RULES.formCooldown : s.hero === 'ren' && p.form === 2 ? ASH.cooldown : s.hero === 'sora' && p.form === 2 ? SERA.cooldown : ASCEND.cooldown) * s.mods.formCd, dragon: DRAGON.cooldown * s.mods.beamCd, comet: CANNON.cooldown * s.mods.sphereCd, rift: RIFT.cooldown * s.mods.beamCd, reversal: REVERSAL.cooldown * s.mods.sphereCd, evade: EVASION.cooldown }, run: runHud(s), victoryShown: this.victoryShown, rewardPick: s.rewardPick, contract: this.config.contract, boon: this.config.boon, rerolls: s.run?.rerollsLeft ?? 0, banishes: s.run?.banishesLeft ?? 0, reward: this.reward, lf: lfHud(s), marks: this.save.meta.marks, crest: this.save.meta.crest, bosses: s.bossesDefeated, sinceRevive: s.time - s.reviveAt, revives: s.mods.revive, arenaName: (ARENAS[s.arenaId] ?? ARENAS.gloam).name.toUpperCase() };
+      kit: kitSnap(s), cdMax: { q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown, flare: RISE.cooldown * s.mods.beamCd, crucible: CRUCIBLE.cooldown * s.mods.sphereCd, dash: 3.2 * s.mods.dashCd, beam: (s.hero === 'ren' ? (p.form === 2 ? ASH_E.cooldown : p.form ? REN_E.cooldown : REN.e.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_E.cooldown : SORA.e.cooldown) : BEAM.cooldown) * s.mods.beamCd, sphere: (s.hero === 'ren' ? (p.form === 2 ? ASH_R.cooldown : p.form ? REN_R.cooldown : REN.r.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_R.cooldown : SORA.r.cooldown) : SPHERE.cooldown) * s.mods.sphereCd, form: (s.hero === 'kai' ? RULES.formCooldown : s.hero === 'ren' && p.form === 2 ? ASH.cooldown : s.hero === 'sora' && p.form === 2 ? SERA.cooldown : ASCEND.cooldown) * s.mods.formCd, dragon: DRAGON.cooldown * s.mods.beamCd, comet: CANNON.cooldown * s.mods.sphereCd, rift: RIFT.cooldown * s.mods.beamCd, reversal: REVERSAL.cooldown * s.mods.sphereCd, evade: EVASION.cooldown }, run: runHud(s), victoryShown: this.victoryShown, rewardPick: s.rewardPick, contract: this.config.contract, boon: this.config.boon, rerolls: s.run?.rerollsLeft ?? 0, banishes: s.run?.banishesLeft ?? 0, reward: this.reward, lf: lfHud(s), ody: odyHud(s), marks: this.save.meta.marks, crest: this.save.meta.crest, bosses: s.bossesDefeated, sinceRevive: s.time - s.reviveAt, revives: s.mods.revive, arenaName: (ARENAS[s.arenaId] ?? ARENAS.gloam).name.toUpperCase() };
     if ((s.phase === 'dead' || s.phase === 'victory') && phaseChanged) {
       const stats = this.sim!.stats();
       this.finalizeMeta(s);
@@ -117,21 +119,22 @@ export class GameBridge {
     if (this.finalized) return; this.finalized = true; if (this.net) return; if (this.endlessLeg) { this.recordB22(s, true); return; }   // the Classic result was recorded at the victory; the Endless leg never repeats Classic rewards
     let maxCat = 0; for (const c of ['core', 'beam', 'sphere', 'survival', 'mobility', 'pickup', 'drive'] as UpgradeCategory[]) maxCat = Math.max(maxCat, categoryStacks(s, c));
     const won = s.phase === 'victory', warden = s.bossesDefeated >= 1 || won;
-    const classic = (s.plan?.mode ?? 'classic') === 'classic', practice = !!s.plan?.practice || s.plan?.mode === 'campaign';   // story missions are unranked and never pay per-run Marks (the one-time chapter reward is granted in recordB22)
+    const classic = (s.plan?.mode ?? 'classic') === 'classic', practice = !!s.plan?.practice || s.plan?.mode === 'campaign' || s.plan?.mode === 'odyssey';   // story missions are unranked and never pay per-run Marks (the one-time chapter reward is granted in recordB22)
     const result: RunResult = { hero: s.hero, runId: this.runId, arena: s.arenaId, won: classic && won, seconds: s.time, kills: s.kills, level: s.player.level, score: this.sim!.stats().score, wardenKills: classic && warden ? 1 : 0, seraphKills: classic && won ? 1 : 0, formsUsed: [...(s.run?.formsUsed ?? [])], maxCategoryStacks: maxCat, contract: this.config.contract };
     const out = practice ? { meta: this.save.meta, reward: null } : finalizeRun(this.save.meta, result);
     this.recordB22(s, false);
     this.save.meta = { ...out.meta, introSeen: true };
+    if (this.b22Grant?.odysseyMarks && this.save.meta) { const m = this.b22Grant.odysseyMarks; this.save.meta = { ...this.save.meta, marks: Math.min(MARKS_CAP, this.save.meta.marks + m), lifetime: this.save.meta.lifetime + m }; }   // B55: one capped grant, guarded by the run ledger and the save's own flag
     for (const id of this.b22Grant?.chronicles ?? []) if (this.save.meta) { const m = CHRONICLE_BY_ID[id as ChronicleId].marks; this.save.meta = { ...this.save.meta, marks: Math.min(MARKS_CAP, this.save.meta.marks + m), lifetime: this.save.meta.lifetime + m }; }
     // B31A: the one-time chapter reward is applied after the run's own meta so it is never overwritten
-    this.reward = out.reward ? { ...out.reward, firstRun: out.reward.firstRun && !out.meta.introSeen } : null; storeSave(this.save);
+    this.reward = out.reward ? { ...out.reward, firstRun: out.reward.firstRun && !out.meta.introSeen } : (this.b22Grant?.odysseyMarks && this.save.meta ? { lines: [{ label: 'First Odyssey victory', marks: this.b22Grant.odysseyMarks }], total: this.b22Grant.odysseyMarks, newFeats: [], newMastery: [], unlocked: [], balance: this.save.meta.marks, contract: null, contractDone: false, firstRun: false } as RunReward : null); storeSave(this.save);
   }
   /** B22 records / mastery / cosmetics, applied at most once per run id (the ledger inside the save). Offline numbers stay LOCAL records. */
   private recordB22(s: GameState, endlessLeg: boolean) {
     if (!s.plan || !s.b22) return;   // hand-built states (tests) carry no B22 block
     const won = s.phase === 'victory', mode = endlessLeg ? 'endless' as const : s.plan.mode, cyc = s.b22.endless?.cycle ?? 0;
     const chapter = mode === 'vex_trial' ? Number(s.plan.id.slice(-1)) as 1 | 2 | 3 : undefined;
-    const res: B22RunResult = { runId: endlessLeg ? `${this.runId}:endless` : this.runId, mode, hero: s.hero, arena: s.arenaId, party: s.b22.party ? 2 : 1, won: endlessLeg ? !!s.b22.endless?.extracted : won, seconds: s.time, kills: s.kills, level: s.player.level, score: this.sim!.stats().score, cycle: cyc, counters: s.b22.m, relics: s.b22.relics, branches: s.b22.branches, legends: s.b22.legendary, bosses: s.plan.steps.filter(st => st.kind === 'boss' && s.encounter.doneAt[st.id] !== undefined).map(st => st.boss!).concat(s.bossesDefeated > 0 && s.plan.mode === 'classic' ? ['warden'] : []), challengeId: this.challengeId, storyChapter: chapter, chronicleId: chronicleOfPlan(s.plan) ?? undefined, extracted: s.b22.endless?.extracted, practice: s.plan.practice, living: !!s.plan.living };
+    const res: B22RunResult = { runId: endlessLeg ? `${this.runId}:endless` : this.runId, mode, hero: s.hero, arena: s.arenaId, party: s.b22.party ? 2 : 1, won: endlessLeg ? !!s.b22.endless?.extracted : won, seconds: s.time, kills: s.kills, level: s.player.level, score: this.sim!.stats().score, cycle: cyc, counters: s.b22.m, relics: s.b22.relics, branches: s.b22.branches, legends: s.b22.legendary, bosses: s.plan.steps.filter(st => st.kind === 'boss' && s.encounter.doneAt[st.id] !== undefined).map(st => st.boss!).concat(s.bossesDefeated > 0 && s.plan.mode === 'classic' ? ['warden'] : []), challengeId: this.challengeId, storyChapter: chapter, chronicleId: chronicleOfPlan(s.plan) ?? undefined, extracted: s.b22.endless?.extracted, practice: s.plan.practice, living: !!s.plan.living, odyssey: s.odyssey ? odysseyFacts(s) : undefined };
     const out = applyB22Result(migrateB22(this.save.b22), res); this.save.b22 = out.save; this.b22Grant = out.grant;
     storeSave(this.save);
   }
@@ -154,6 +157,15 @@ export class GameBridge {
   chooseLegendary(id: string) { if (this.sim?.chooseLegendary(id as never)) this.publish(true); }
   /** Endless: the Classic victory is already recorded (once); the endless leg writes its own records and never re-awards Classic rewards. */
   continueEndless() { if (this.sim?.continueEndless()) { this.endlessLeg = true; this.victoryShown = false; this.publish(true); } }
+  /** B55 Fracture Odyssey commands: every one carries the stage epoch so a stale click can never advance the wrong stage. Online clients send them to the server instead (this.net). */
+  private ody<T>(local: (sim: NonNullable<GameBridge['sim']>) => T, net?: () => void): T | false { if (this.net) { net?.(); return false; } const sim = this.sim; if (!sim) return false; const r = local(sim); this.publish(true); return r; }
+  odyDepart() { return this.ody(sim => sim.odyDepart(), () => this.net?.odyssey({ a: 'depart' })); }
+  odyStay() { return this.ody(sim => sim.odyStay(), () => this.net?.odyssey({ a: 'stay' })); }
+  odyPick(slot: number, choice: string, epoch: number) { return this.ody(sim => sim.odyPick(slot, choice, epoch), () => this.net?.odyssey({ a: 'pick', id: choice, epoch })); }
+  odyVote(slot: number, option: string, epoch: number) { return this.ody(sim => (option === 'abstain' ? sim.odyAbstain(slot) : sim.odyVote(slot, option, epoch)), () => this.net?.odyssey({ a: option === 'abstain' ? 'abstain' : 'vote', id: option, epoch } as never)); }
+  odyReady(slot: number, epoch: number) { return this.ody(sim => sim.odyReady(slot, epoch), () => this.net?.odyssey({ a: 'ready', epoch })); }
+  /** The renderer finished building the new stage's world: tell the sim (every local fighter) or the server (this player). */
+  odyReadyAll(epoch: number) { const s = this.sim?.state; if (this.net) { this.net.odyssey({ a: 'ready', epoch }); return; } const n = s?.party ? s.party.slots.length : 1; for (let i = 0; i < n; i++) this.sim?.odyReady(i, epoch); this.publish(true); }
   extract() { if (this.sim?.extract()) this.publish(true); }
   pushOn() { if (this.sim?.pushOn()) this.publish(true); }
   private endlessLeg = false;
@@ -213,7 +225,7 @@ function runHud(s: GameState): RunHud {
   const finaleOut = !!s.encounter.spawned.seraph, bossUp = s.enemies.some(e => isBoss(e.kind) && e.hp > 0);
   const next = !s.encounter.spawned.warden ? { label: 'FRACTURE WARDEN', at: w } : !finaleOut ? { label: 'NULL SERAPH', at: f } : { label: bossUp ? 'DEFEAT THE SERAPH' : '', at: 0 };
   const a = s.announce && s.time - s.announce.at < 6 ? { text: s.announce.text, sub: s.announce.sub, age: s.time - s.announce.at } : null;
-  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.mode === 'campaign' ? campaignObjective(s) : undefined };
+  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.mode === 'campaign' ? campaignObjective(s) : s.odyssey ? s.odyssey.node.name.toUpperCase() : undefined, hideTrack: !!s.odyssey };
 }
 
 /** Online: the partner's fighter snapshot (player, hero, hx, cast, mods, ultimate) laid over the local state gives the same ability view as a local second fighter. */

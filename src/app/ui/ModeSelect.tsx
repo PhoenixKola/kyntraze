@@ -9,29 +9,30 @@ import { ASSET_BASE } from '../assetBase';
 import { isQaRoute } from '../../sim/SaveSystem';
 
 import { HERO_IDS, type HeroId } from '../../content/heroes';
-export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition only) */ living?: boolean }
+export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen' }
 interface Props { onOnline?: () => void; choice: ModeChoice; onChoose: (c: ModeChoice) => void; onBack: () => void; save: SaveV1; now?: number }
 const fmt = (s: number) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
 const MODES: { id: RunModeId; title: string; name: string; blurb: string; length: string; ranked: string }[] = [
   { id: 'classic', title: 'Classic', name: 'CLASSIC', blurb: 'The original campaign: the Fracture Warden at 8:00, the Null Seraph at 15:00.', length: '15–18 min', ranked: 'Records · Marks · unlocks' },
   { id: 'endless', title: 'Endless', name: 'ENDLESS', blurb: 'Survive escalating five-minute cycles. Extract at a milestone or push on. Also offered after a Classic win.', length: 'open-ended', ranked: 'Own records · no Classic rewards repeated' },
   { id: 'fracture_expedition', title: 'Fracture Expedition', name: 'FRACTURE EXPEDITION', blurb: 'Three acts through Aetherfall Citadel or the Paradox Expanse: new enemies, hazards, relics and a realm boss.', length: '≈ 20 min', ranked: 'Own records · relic collection' },
+  { id: 'odyssey', title: 'Fracture Odyssey', name: 'FRACTURE ODYSSEY', blurb: 'One continuous journey through three realms to the Seam’s Heart. Your build, your relics and your choices travel with you. Hidden detours reward the curious.', length: '≈ 35–50 min', ranked: 'Unranked · own crests and one Marks grant' },
   { id: 'boss_rush', title: 'Boss Rush', name: 'BOSS RUSH', blurb: 'Back-to-back bosses with a heal and a pick between fights. Choose a gauntlet.', length: '4–12 min', ranked: 'Own records · practice is unranked' },
   { id: 'daily_challenge', title: 'Daily Challenge', name: 'DAILY CHALLENGE', blurb: 'Same seed, arena and rules for everyone on the same UTC day.', length: '≈ 8 min', ranked: 'LOCAL record · not server-verified' },
   { id: 'weekly_challenge', title: 'Weekly Challenge', name: 'WEEKLY CHALLENGE', blurb: 'A longer seeded run with two modifiers, fixed for the UTC week.', length: '≈ 15 min', ranked: 'LOCAL record · not server-verified' },
   { id: 'vex_trial', title: 'Trial of the Oathbroken', name: 'TRIAL OF THE OATHBROKEN', blurb: "Vex's three-chapter story: the Broken Oath, the Fractured Accord, Judgment of the Exile.", length: '3 chapters', ranked: 'Unlocks Riftbound and Voidheart Exile' },
 ];
-const LIVE: RunModeId[] = ['classic', 'endless', 'fracture_expedition'];
+const LIVE: RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Props) {
   const [t] = useState(() => now ?? Date.now());
   const b22 = save.b22, daily = dailyChallenge(t), weekly = weeklyChallenge(t), done = b22?.story.done ?? [];
   const best = (id: RunModeId) => { let x = 0; for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore); return x; };
   void recordKey;
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
-  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
+  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
   const face = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id);
-  const support = (id: RunModeId) => id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
+  const support = (id: RunModeId) => id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' || id === 'odyssey' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
   const party = choice.coop ? 'local' : 'solo';
   const facts: [string, string][] = [['Length', cur.length], ['Players', support(cur.id).map(s => s.charAt(0) + s.slice(1).toLowerCase()).join(' · ')], ['Rewards', cur.ranked]];
   return <Frame testId="mode-select" eyebrow="00 / MISSION OBSERVATORY" title="How does the fracture end?" sub="Pick the run, then who fights beside you." onBack={onBack} className="ms" accent="#ffcf86" bg="art/menu/observatory.webp" lit
@@ -51,6 +52,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
               <span className="ms-sw-track" aria-hidden="true"><i/></span><span className="ms-sw-copy"><b>Living Fractures</b><small>{choice.living ? 'On · unranked' : 'Off · ranked'}</small></span></button>
             <p className="ms-living-copy">{choice.living ? <><b>World events join the fight:</b> rift portals, corrupted shrines, caches, roaming elites, relays and celestial echoes. Ranked records are not touched.</> : <><b>The classic run,</b> exactly as always. Your ranked records count.</>}</p>
           </div>}
+          {choice.id === 'odyssey' && <div className="ms-optrow" role="group" aria-label="Starting realm">{(['gloam', 'ashen'] as const).map(e => <button key={e} type="button" className={`ms-opt ${(choice.entry ?? 'gloam') === e ? 'on' : ''}`} data-testid={`odyssey-entry-${e}`} onClick={() => onChoose({ ...choice, entry: e })}>{e === 'gloam' ? 'Begin: Gloam Circuit' : 'Begin: Ashen Reliquary'}</button>)}</div>}
           {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}
           {choice.id === 'vex_trial' && <div className="ms-optrow">{([1, 2, 3] as const).map(c => { const open = qa || c === 1 || done.includes((c - 1) as 1 | 2); return <button key={c} type="button" disabled={!open} className={`ms-opt ${choice.chapter === c ? 'on' : ''}`} data-testid={`chapter-${c}`} onClick={() => onChoose({ ...choice, chapter: c })}>{['I · The Broken Oath', 'II · The Fractured Accord', 'III · Judgment of the Exile'][c - 1]} {done.includes(c) ? '✓' : open ? '' : '🔒'}</button>; })}{qa && <small className="dim">QA route: all chapters open.</small>}</div>}
           {chal && <div className="mode-chal ms-chal" data-testid="challenge-preview"><b>{chal.id}</b> · {ARENAS[chal.arena].name} · {chal.hero ? `hero: ${chal.hero.toUpperCase()}` : 'any hero'} · resets in {fmt(untilReset(chal, t))} (UTC)

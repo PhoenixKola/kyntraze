@@ -12,7 +12,7 @@ export const arenaFxKey = (n: string) => `arena-fx-${n}`;
 export const FLOOR_TILE_COUNT = 8;
 export const floorTileKey = (i: number) => `arena-floor-${i}`;
 export const floorTileUrl = (id: ArenaId, i: number) => `${ARENAS[id].floorDir}/floor-${i}.png`;
-export const HAZARD_FX: Record<ArenaId, string[]> = { gloam: ['surge-warn', 'surge-active', 'surge-warn-b', 'surge-active-b'], ashen: ['pulse-ring', 'pylon-glow'], aetherfall: [], paradox: [] };
+export const HAZARD_FX: Record<ArenaId, string[]> = { gloam: ['surge-warn', 'surge-active', 'surge-warn-b', 'surge-active-b'], ashen: ['pulse-ring', 'pylon-glow'], aetherfall: [], paradox: [], seam: [], archive: [] };
 export interface PropManifestEntry { file: string; scale?: number; origin: [number, number]; footprint: { w: number; h: number }; solid: boolean; frames?: number; frame?: { w: number; h: number } }
 export type PropManifest = Record<string, PropManifestEntry>;
 export const parsePropManifest = (raw: unknown): PropManifest => { const o = raw as { props?: PropManifest }; return (o && typeof o === 'object' && o.props ? o.props : (raw as PropManifest)) ?? {}; };
@@ -21,13 +21,15 @@ export function arenaPropNames(id: ArenaId): string[] { const a = ARENAS[id]; re
 
 const TILE = 128;
 const bakedByArena = new Map<ArenaId, HTMLCanvasElement>();
+/** true once an arena's floor has been baked (its tile textures are no longer needed) */
+export const isFloorBaked = (id: ArenaId) => bakedByArena.has(id);
 const hash = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const WEIGHTS: Record<ArenaId, number[]> = {
   // plain plates dominate; vents / stripes / scorch are rare so the floor never competes with the hero (tile 5 = teal lane, 3 = scorch)
   gloam: [0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 6, 7, 7, 7, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 3],
   // ashen: 0-2 plain, 3 cracked, 4 rubble-light, 7 worn; inlay (5,6) only on the lanes
   ashen: [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 7, 7, 7, 0, 1, 2, 3, 4, 7, 0, 1, 2, 0, 3],
-  aetherfall: [0], paradox: [0],
+  aetherfall: [0], paradox: [0], seam: [0], archive: [0],
 };
 
 function drawImage(ctx: CanvasRenderingContext2D, img: CanvasImageSource, cx: number, cy: number, w: number, h: number, rot = 0, flip = false) {

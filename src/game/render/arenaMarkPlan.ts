@@ -56,7 +56,7 @@ export const DECALS = { gloam: { crack: ['g_crack_a', 'g_crack_b', 'g_crack_c', 
 export const decalKey = (n: string) => `b21-dmg-${n}`;
 /** `art` maps a decal name to its pixel width when the ImageGen decal is loaded (absent = fall back to the generic crack/scorch art). */
 /** every arena has its OWN material; only gloam / ashen have authored decal sheets, the realms use tinted generic marks until their decals exist */
-const markArena = (a: ArenaId): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => a;
+const markArena = (a: ArenaId): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => (a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : a);
 const decalSet = (a: ArenaId) => (a === 'gloam' || a === 'ashen' ? DECALS[a] : null);
 export function markSpawns(m: MarkPlan, arena: ArenaId, reduced: boolean, art?: (name: string) => number | undefined): FxSpawn[] {
   const mat = MATERIAL[markArena(arena)], decals = decalSet(arena), neutral = m.hero === 'kai' || m.hero === 'hostile', glow = m.glow ?? (arena === 'ashen' && neutral ? VERDIGRIS : mat.glow && m.hero === 'hostile' ? mat.glow : HERO_GLOW[m.hero]), out: FxSpawn[] = [];

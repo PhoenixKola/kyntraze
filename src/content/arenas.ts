@@ -1,4 +1,7 @@
-export type ArenaId = 'gloam' | 'ashen' | 'aetherfall' | 'paradox';
+/** 'seam' (The Seam's Heart) and 'archive' (The Silent Archive) are Fracture Odyssey-only: never in ARENA_IDS, so no selector, challenge pool, story or save filter can reach them. */
+export type ArenaId = 'gloam' | 'ashen' | 'aetherfall' | 'paradox' | 'seam' | 'archive';
+export const ODYSSEY_ARENAS: readonly ArenaId[] = ['seam', 'archive'];
+export const isOdysseyArena = (id: ArenaId) => id === 'seam' || id === 'archive';
 export const ARENA_IDS: ArenaId[] = ['gloam', 'ashen', 'aetherfall', 'paradox'];
 /** The two original arenas (Classic and the original bosses); the realms are Fractured Realms content. */
 export const CLASSIC_ARENAS: readonly ArenaId[] = ['gloam', 'ashen'];
@@ -13,6 +16,10 @@ export const PROP_FOOTPRINTS = {
   'sky-pillar': { w: 70, h: 60 }, 'broken-standard': { w: 50, h: 44 }, 'celestial-plinth': { w: 130, h: 70 }, 'fallen-arch': { w: 180, h: 56 }, 'gilded-brazier': { w: 50, h: 50 }, 'hanging-mass': { w: 120, h: 80 },
   // B22 The Paradox Expanse
   'mirror-shard': { w: 60, h: 100 }, 'folded-monolith': { w: 80, h: 100 }, 'prism-cluster': { w: 110, h: 70 }, 'inverted-spire': { w: 70, h: 90 }, 'echo-obelisk': { w: 56, h: 110 }, 'rift-plinth': { w: 130, h: 60 },
+  // B55 Odyssey: The Seam's Heart
+  'seam-arch': { w: 170, h: 56 }, 'convergence-pylon': { w: 60, h: 44 }, 'star-obelisk': { w: 70, h: 110 }, 'fallen-plinth': { w: 130, h: 60 }, 'shard-cluster': { w: 80, h: 70 }, 'seam-brazier': { w: 50, h: 50 },
+  // B55 Odyssey: The Silent Archive
+  'crystal-shelf': { w: 150, h: 56 }, 'star-ring': { w: 80, h: 80 }, 'reading-desk': { w: 130, h: 60 }, 'toppled-shelf': { w: 170, h: 56 }, 'cold-lantern': { w: 50, h: 50 }, 'book-pedestal': { w: 60, h: 60 },
 } as const;
 export type SolidProp = keyof typeof PROP_FOOTPRINTS;
 /** x,y = top-left of the footprint rect. */
@@ -105,6 +112,35 @@ ARENAS.paradox = {
     folds: [{ x: 700, y: 640, r: 150 }, { x: 1500, y: 640, r: 150 }, { x: 1100, y: 1000, r: 170 }, { x: 560, y: 1040, r: 130 }, { x: 1700, y: 1040, r: 130 }] },
   floorDir: '', artDir: 'art/arenas/paradox', rimMode: 'strips', inset: 90, shade: { tint: 'rgba(10,4,30,0.18)', alpha: 0.18, vignette: 0.7 },
   palette: { floorA: '#171433', floorB: '#201a45', seam: '#5b4fb0', accent: '#6fe3e1', rim: '#07050f', sky: '#04020c' },
+};
+
+ARENAS.seam = {
+  id: 'seam', name: "The Seam's Heart", unlocked: true, difficulty: 'FINALE', procedural: true, theme: 'aetherfall',
+  blurb: 'Where every seam of the fracture meets. A circular convergence of star-metal and four colours of light, and the Sovereign waiting at its core.',
+  mood: ['CONVERGENT', 'RADIANT', 'FINAL'], hazardCue: 'The route modifier you chose decides how the floor strikes',
+  solids: [
+    { prop: 'convergence-pylon', x: 500, y: 400 }, { prop: 'convergence-pylon', x: 1640, y: 400 }, { prop: 'convergence-pylon', x: 500, y: 1160 }, { prop: 'convergence-pylon', x: 1640, y: 1160 },
+    { prop: 'seam-arch', x: 840, y: 330 }, { prop: 'fallen-plinth', x: 1230, y: 1210 }, { prop: 'shard-cluster', x: 330, y: 760 }, { prop: 'star-obelisk', x: 1820, y: 740 },
+    { prop: 'seam-brazier', x: 1010, y: 560 }, { prop: 'seam-brazier', x: 1150, y: 1010 },
+  ],
+  decor: [],
+  hazard: { id: 'shatterfall', name: 'Seam Pressure', startAt: 40, intervalStart: 12, intervalEnd: 8, intervalEndAt: 400, warn: 1.9, active: 0.7, damage: 20, cells: AETHER_CELLS, stagger: 0.28, lateAt: 240,
+    patterns: [[0, 3], [2, 5], [7, 8], [3, 4, 5], [0, 1, 2], [6, 8], [1, 4]], latePatterns: [[0, 3, 6, 1, 7], [2, 5, 8, 1, 7], [0, 1, 2, 6, 8], [3, 4, 5, 0, 2]] },
+  floorDir: '', artDir: 'art/odyssey/seam', rimMode: 'strips', inset: 90, shade: { tint: 'rgba(20,16,40,0.10)', alpha: 0.1, vignette: 0.6 },
+  palette: { floorA: '#1a1c33', floorB: '#222640', seam: '#d8b45a', accent: '#fff0b8', rim: '#07060f', sky: '#05030f' },
+};
+ARENAS.archive = {
+  id: 'archive', name: 'The Silent Archive', unlocked: true, difficulty: 'SECRET', procedural: true, theme: 'paradox',
+  blurb: 'A hush of crystal shelves and slow star-charts. Nothing here is hostile until you wake it.',
+  mood: ['HUSHED', 'COLD', 'HIDDEN'], hazardCue: 'No floor hazards: the Archive tests the seals and its keeper',
+  solids: [
+    { prop: 'crystal-shelf', x: 560, y: 380 }, { prop: 'crystal-shelf', x: 1480, y: 380 }, { prop: 'crystal-shelf', x: 560, y: 1160 }, { prop: 'crystal-shelf', x: 1480, y: 1160 },
+    { prop: 'reading-desk', x: 330, y: 780 }, { prop: 'toppled-shelf', x: 1130, y: 250 }, { prop: 'cold-lantern', x: 1850, y: 780 }, { prop: 'book-pedestal', x: 1060, y: 1190 }, { prop: 'star-ring', x: 1800, y: 420 },
+  ],
+  decor: [],
+  hazard: { id: 'reality-fold', name: 'Hush', startAt: 99999, intervalStart: 99999, intervalEnd: 99999, intervalEndAt: 100000, warn: 1.8, active: 0.5, damage: 0, radius: 120, echoGap: 2.2, folds: [{ x: 1100, y: 800, r: 120 }] },
+  floorDir: '', artDir: 'art/odyssey/archive', rimMode: 'strips', inset: 90, shade: { tint: 'rgba(8,16,40,0.14)', alpha: 0.14, vignette: 0.7 },
+  palette: { floorA: '#1b2a44', floorB: '#223350', seam: '#7fa8d8', accent: '#cfe6ff', rim: '#050a14', sky: '#02050c' },
 };
 
 export const DEFAULT_ARENA: ArenaId = 'gloam';

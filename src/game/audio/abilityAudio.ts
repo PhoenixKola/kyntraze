@@ -1,6 +1,7 @@
 import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
 import { isBoss } from '../../content/enemies';
 import type { AbilityEvent, EnemyEvent, GameState, Impact } from '../../sim/GameState';
+const musicArena = (a: string): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => (a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : a as 'gloam');
 import { MusicDirector, STINGERS, type MusicCue } from './music';
 import { UPGRADES } from '../../content/upgrades';
 
@@ -318,12 +319,12 @@ export class AbilityAudio {
   /** The score follows the simulation: arena theme, boss themes while a boss is alive, victory / defeat, ducking for pause, level-up, boss warnings and transformation reveals. */
   private driveMusic(s: GameState) {
     const m = this.music; if (!m) return;
-    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; void m.preload([s.arenaId, 'warden', 'seraph', 'victory', 'defeat']); }
+    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; void m.preload([musicArena(s.arenaId), 'warden', 'seraph', 'victory', 'defeat']); }
     const boss = s.enemies.find(e => e.hp > 0 && isBoss(e.kind) && !e.part);
     if (s.phase === 'victory') {   // B17: the Seraph's death is staged for ~2 s; the score drops to a near-silent beat, then the victory theme enters on the shimmer
       if (this.victorySeen < 0) this.victorySeen = this.ctx.currentTime;
       if (this.ctx.currentTime - this.victorySeen < VICTORY_BEAT_S) m.setCue(null, 0.5); else m.setCue('victory', 0.15);
-    } else if (s.phase === 'dead') m.setCue('defeat', 0.5); else m.setCue(boss ? boss.kind as MusicCue : s.arenaId, boss ? 0.9 : 2.4);
+    } else if (s.phase === 'dead') m.setCue('defeat', 0.5); else m.setCue(boss ? boss.kind as MusicCue : musicArena(s.arenaId), boss ? 0.9 : 2.4);
     if (s.time < 5) { this.finalWarned = false; this.lastBosses = s.bossesDefeated; }
     if (s.phase === 'running') {
       if (s.hero === 'kai' && s.player.drive >= 65 && this.lastDrive < 65 && s.player.form === 0) this.ui('drive_ready', 0.9); else if (s.player.drive >= 100 && this.lastDrive < 100) this.ui('drive_ready', 0.9, 1.25);
@@ -352,7 +353,7 @@ export class AbilityAudio {
       this.lastPhase = s.phase;
     }
     this.driveMusic(s);
-    if (s.phase === 'running') this.ambient(s.arenaId, s.time);
+    if (s.phase === 'running') this.ambient(musicArena(s.arenaId), s.time);
     if (s.phase === 'running' && s.hero !== 'kai' && s.player.form === 1 && !s.cinema && s.time >= this.nextHover) { this.nextHover = s.time + 1.9; this.play(s.hero === 'ren' ? 'ren_aura' : 'sora_aura', 'aura', 0.55); }   // B19: the transformed state's very soft sustained bed, re-armed from the sim clock like Kai's hover
     if (s.phase === 'running' && s.hero === 'kai' && s.player.form === 3 && !s.cinema && s.time >= this.nextHover) { this.nextHover = s.time + 1.9; this.play('aura_hover', 'aura', 0.55); }   // B13: a very soft sustained hover tone, re-armed from the sim clock so pause / death / form end silence it
     if (s.phase === 'running' && s.player.form === 2 && !s.cinema && s.time >= this.nextCrackle) { this.nextCrackle = s.time + 2.4 + Math.random() * 3; this.play('aura_crackle', 'aura', 0.55); }   // a quiet low crackle while Form II burns

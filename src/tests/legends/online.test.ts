@@ -5,6 +5,7 @@ import { startServer } from '../../server';
 import { think } from '../../legends/ai/brain';
 import { DECKS, MIXED, deckCards } from '../../legends/content/decks';
 import { CARD } from '../../legends/content/cards';
+import { PROTOCOL_VERSION } from '../../net/protocol';
 import { LEGENDS_PROTOCOL, contentHash, parseClient, type IntentBody, type ServerMsg } from '../../legends/net/protocol';
 import type { Action, View } from '../../legends/core/types';
 
@@ -49,7 +50,7 @@ describe('Legends online: transport and Rush coexistence', () => {
       const h = await (await fetch(`http://127.0.0.1:${srv.port}/legends/health`)).json() as any; expect(h).toMatchObject({ ok: true, game: 'fracture-legends', protocol: LEGENDS_PROTOCOL, hash: contentHash() }); expect(JSON.stringify(h)).not.toMatch(/token|seed/);
       const rush = await (await fetch(`http://127.0.0.1:${srv.port}/health`)).json() as any; expect(rush.ok).toBe(true); expect(rush.v).not.toBe(LEGENDS_PROTOCOL + 100);
       const r = new WebSocket(`ws://127.0.0.1:${srv.port}`), got: any[] = []; r.onmessage = e => got.push(JSON.parse(String(e.data))); await new Promise<void>(res => { r.onopen = () => res(); });
-      r.send(JSON.stringify({ t: 'hello', v: 2, name: 'RushPlayer' })); for (let i = 0; i < 100 && !got.length; i++) await new Promise(x => setTimeout(x, 10)); expect(got[0].t).toBe('welcome'); r.close();
+      r.send(JSON.stringify({ t: 'hello', v: PROTOCOL_VERSION, name: 'RushPlayer' })); for (let i = 0; i < 100 && !got.length; i++) await new Promise(x => setTimeout(x, 10)); expect(got[0].t).toBe('welcome'); r.close();
       const lg = await client(srv.port); expect(lg.msgs[0].t).toBe('welcome'); expect((lg.msgs[0] as any).hash).toBe(contentHash()); lg.ws.close();
     } finally { srv.close(); }
   });

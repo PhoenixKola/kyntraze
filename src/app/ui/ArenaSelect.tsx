@@ -6,7 +6,7 @@ import { Chip, Cta, Frame } from './b29/Kit';
 export const arenaCardUrl = (id: ArenaId) => `${ASSET_BASE}${ARENAS[id].artDir}/card.png`;
 const scenic = (id: ArenaId) => `art/menu/arena-${id}.webp`;
 interface Props { selected: ArenaId; onSelect: (id: ArenaId) => void; onBack: () => void; allowed?: readonly ArenaId[]; /** arenas the current mode cannot use stay visible; choosing one offers the mode that does (mode id, arena) */ onSwitchMode?: (mode: 'classic' | 'fracture_expedition', arena: ArenaId) => void }
-const ACCENT: Record<ArenaId, string> = { gloam: '#5fe6e0', ashen: '#ff8a4a', aetherfall: '#ffd98a', paradox: '#c58bff' };
+const ACCENT: Record<ArenaId, string> = { gloam: '#5fe6e0', ashen: '#ff8a4a', aetherfall: '#ffd98a', paradox: '#c58bff', seam: '#8fe3ff', archive: '#b9a8d8' };
 const REALM = (id: ArenaId) => id === 'aetherfall' || id === 'paradox';
 const cover = (n: number) => n <= 4 ? 'Open ground' : n <= 7 ? 'Some cover' : 'Plenty of cover';
 const preview = (id: ArenaId) => { const a = ARENAS[id]; return `url(${arenaCardUrl(id)}), ${a.procedural ? `linear-gradient(160deg, ${a.palette!.sky}, ${a.palette!.floorB} 55%, ${a.palette!.accent})` : 'linear-gradient(#0b131d, #0b131d)'}`; };

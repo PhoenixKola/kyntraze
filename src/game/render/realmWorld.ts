@@ -10,6 +10,7 @@ import { finisherFor, formKey } from './edgePalette';
 import { bossDamageLevel } from './bodyReaction';
 import { slotPlayer } from '../../sim/CoopSystem';
 import { grayKey } from './vexTint';
+import { ODY_PROP_INDEX, odyTex } from '../../odyssey/assets';
 
 const hash = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const col = (hex: string) => Phaser.Display.Color.HexStringToColor(hex).color;
@@ -56,7 +57,7 @@ export class RealmProps {
       const f = PROP_FOOTPRINTS[s.prop], x = s.x, y = s.y, w = f.w, h = f.h, tall = Math.min(110, 30 + w * 0.6);
       const base = id === 'aetherfall' ? col('#b9ae8a') : col('#2a2358'), top = id === 'aetherfall' ? col('#e3d6a6') : col('#4a3f98'), edge = col(p.accent);
       g.fillStyle(0x000000, 0.35); g.fillEllipse(x + w / 2, y + h, w * 1.15, h * 0.6);
-      const pk = `b22-prop_${id === 'aetherfall' ? (/plinth|monolith|obelisk/.test(s.prop) ? 1 : 0) : (/spire|shard|obelisk/.test(s.prop) ? 2 : 3)}`;
+      const pk = id === 'seam' || id === 'archive' ? odyTex.prop(id, ODY_PROP_INDEX[s.prop] ?? 0) : `b22-prop_${id === 'aetherfall' ? (/plinth|monolith|obelisk/.test(s.prop) ? 1 : 0) : (/spire|shard|obelisk/.test(s.prop) ? 2 : 3)}`;
       if (scene.textures.exists(pk)) { const im = scene.add.image(x + w / 2, y + h, pk).setOrigin(0.5, 1).setDepth(5.01 + y * 1e-5); im.setDisplaySize(Math.max(w * 1.25, 60), Math.max(w * 1.25, 60) * im.height / im.width); this.imgs.push(im); continue; }
       g.fillStyle(base, 1); g.fillRect(x, y - tall * 0.35, w, h + tall * 0.35); g.fillStyle(top, 1); g.fillRect(x, y - tall * 0.35, w, Math.max(8, tall * 0.28));
       if (s.prop.includes('shard') || s.prop.includes('spire') || s.prop.includes('prism')) { g.fillStyle(top, 0.9); g.fillTriangle(x + 4, y, x + w / 2, y - tall * 1.4, x + w - 4, y); }
