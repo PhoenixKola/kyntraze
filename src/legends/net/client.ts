@@ -37,7 +37,16 @@ export class LegendsNet {
   private emit() { this.listeners.forEach(f => f()); }
   private fail(msg: string) { this.error = msg; this.emit(); }
 
-  connect(): Promise<void> {
+  /** Free hosting sleeps and a proxy may refuse the first sockets while it wakes, so a first failed attempt is retried for about two and a half minutes before it is reported. */
+  async connect(): Promise<void> {
+    const wakes = /onrender\.com/.test(this.url) && !this.token, until = Date.now() + 150_000;
+    for (;;) {
+      this.waking = wakes && Date.now() < until;
+      try { return await this.connectOnce(); } catch (e) { if (!(e instanceof Error && e.message === 'wake') || !this.wantOpen) throw e; await new Promise(r => setTimeout(r, 3000)); }
+    }
+  }
+  private waking = false;
+  private connectOnce(): Promise<void> {
     this.wantOpen = true; return new Promise((resolve, reject) => {
       this.link = this.token ? 'reconnecting' : 'connecting'; this.emit(); let welcomed = false, ws: WebSocket;
       try { ws = new this.Socket(this.url); } catch { this.link = 'closed'; this.fail('Could not open that address.'); reject(new Error('address')); return; }
@@ -47,6 +56,7 @@ export class LegendsNet {
       ws.onerror = () => undefined;
       ws.onclose = () => {
         clearTimeout(timer); if (this.ws !== ws) return; this.ws = null; if (this.beat) clearInterval(this.beat); this.beat = null; this.pings.clear();
+        if (!welcomed && this.waking && !this.error) { this.link = 'connecting'; this.emit(); reject(new Error('wake')); return; }
         if (!welcomed) { this.link = 'closed'; this.fail(this.error ?? 'Could not reach the server. Is it running, and is the address right?'); reject(new Error('closed')); return; }
         if (this.wantOpen && this.token && this.room && this.room.state !== 'over') { this.link = 'reconnecting'; this.feed?.link('reconnecting', this.foeHere); this.emit(); this.again(); } else { this.link = 'closed'; this.emit(); }
       };

@@ -34,11 +34,13 @@ export function CampMenu({ tab, onTab, campaign, profile, settings, canRest, sai
       {tab === 'quests' && <Quests campaign={campaign} profile={profile}/>}
       {tab === 'codex' && <Codex campaign={campaign} profile={profile} onReplay={onReplay}/>}
       {tab === 'options' && <div className="tx-optpage"><Options settings={settings} onSettings={onSettings} difficulty={profile.difficulty} onDifficulty={onDifficulty} tutorials={campaign.tutorials} onTutorials={on => onCampaign({ ...campaign, tutorials: on })}/>
-        <button type="button" className="tx-btn" onClick={() => onCampaign({ ...campaign, flags: campaign.flags.filter(f => !f.startsWith('lesson:')), tutorials: true })} data-testid="tx-relearn">TEACH THE LESSONS AGAIN</button>
-        <button type="button" className="tx-btn" onClick={onTitle} data-testid="tx-to-title">SAVE AND RETURN TO TITLE</button><small>Progress is saved as you play.</small>
-        <div className="tx-transfer"><button type="button" className="tx-btn quiet" onClick={onExport} data-testid="tx-export">EXPORT SAVE</button>
-          <label className="tx-btn quiet">IMPORT SAVE<input type="file" accept="application/json,.json" data-testid="tx-import" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then(onImport); }}/></label></div>
-        <small>Export keeps a copy of your Tactics progress as a file. Importing replaces the current progress.</small></div>}
+        <div className="tx-optacts">
+          <button type="button" className="tx-btn" onClick={() => onCampaign({ ...campaign, flags: campaign.flags.filter(f => !f.startsWith('lesson:')), tutorials: true })} data-testid="tx-relearn">TEACH THE LESSONS AGAIN</button>
+          <button type="button" className="tx-btn" onClick={onTitle} data-testid="tx-to-title">SAVE AND RETURN TO TITLE</button>
+          <small>Progress is saved as you play.</small>
+          <button type="button" className="tx-btn quiet" onClick={onExport} data-testid="tx-export">EXPORT SAVE</button>
+          <label className="tx-btn quiet">IMPORT SAVE<input type="file" accept="application/json,.json" data-testid="tx-import" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then(onImport); }}/></label>
+          <small>Export keeps a copy of your Tactics progress as a file. Importing replaces the current progress.</small></div></div>}
     </div>
   </div>;
 }

@@ -1,0 +1,11 @@
+/* Tactics polish: uniform option buttons, live meter feedback */
+.tx-optpage { max-width: 42em !important; width: min(42em, 100%); }
+.tx-optpage .tx-optacts { display: grid; grid-template-columns: 1fr 1fr; gap: .7em .9em; width: 100%; justify-items: stretch; align-items: stretch; }
+.tx-optacts small { grid-column: 1 / -1; }
+.tx-optacts .tx-btn, .tx-optacts label.tx-btn { width: 100%; box-sizing: border-box; min-height: 3.3em; margin: 0; padding: .25em .4em; text-align: center; line-height: 1.2; font-size: .92em; white-space: normal; border-width: 0 1.7em; cursor: pointer; }
+.tx-optacts label.tx-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.tx-hud .tx-bar b { animation: txf-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; display: inline-block; }
+@keyframes txf-pop { from { scale: 1.55; filter: brightness(2); } }
+.tx-hud .tx-bar.dr s, .tx-hud .tx-bar.od s, .tx-hud .tx-bar.ul s { transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+.tx-hud .tx-odrow.ready .tx-bar, .tx-hud .tx-bar.dr.ready { animation: txf-ready 1.1s ease-in-out infinite; }
+@keyframes txf-ready { 50% { box-shadow: 0 0 calc(12 * var(--u)) rgba(255, 214, 120, .9); filter: brightness(1.25); } }

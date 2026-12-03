@@ -11,7 +11,7 @@ import { BOSS_DOWN, scenes } from '../adventure/story';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 import { CardFace, artUrl } from './Card';
-import { Seg, lgArt } from './Kit';
+import { Medal, Seg, lgArt } from './Kit';
 import '../adventure.css';
 
 const bg = (key: string) => (ART.has(key) ? { backgroundImage: `url(${artUrl(key)})` } : undefined);
@@ -97,7 +97,7 @@ function MapView({ run, commit, enterFight, openDeck, leave }: { run: Run; commi
     </aside>
     <footer className="bottom"><Bar label="CORE" v={run.core} max={RUN.core} cls="core"/><span className="glints" title="Glints are this run’s own currency" data-testid="lg-ad-glints">◆ {run.glints}</span>
       <span className="relics" aria-label="Relics">{run.relics.map(id => { const r = relicById(id)!; return <i key={id} title={`${r.name}: ${r.text}`} tabIndex={0} data-testid={`lg-ad-relic-${id}`}>{r.glyph}</i>; })}{Array.from({ length: RELIC_MAX - run.relics.length }, (_, i) => <i key={`e${i}`} className="empty" aria-hidden="true">·</i>)}</span>
-      <button type="button" className="lg-btn" onClick={openDeck} data-testid="lg-ad-deck-open">DECK {run.deck.length}</button><button type="button" className="lg-btn quiet" onClick={leave} data-testid="lg-ad-leave">PATHS MENU</button></footer>
+      <button type="button" className="lg-btn" onClick={openDeck} data-testid="lg-ad-deck-open"><Medal n="deck" size="sm"/>DECK {run.deck.length}</button><button type="button" className="lg-btn quiet" onClick={leave} data-testid="lg-ad-leave"><Medal n="travel" size="sm"/>PATHS MENU</button></footer>
   </main>;
 }
 
@@ -158,11 +158,11 @@ function Hub({ save, onNew, onContinue, setView, onBack }: { save: LegendsSave; 
   return <main className="lg-ad lg-ad-hub" data-testid="lg-ad-hub"><div className="scene" style={bg('ad_key')} aria-hidden="true"/>
     <div className="title"><p>FRACTURE LEGENDS</p><h1>THE FRACTURED PATHS</h1><h2>A card adventure across five realms</h2></div>
     <nav className="menu" aria-label="The Fractured Paths">
-      {live && <button type="button" className="primary" onClick={onContinue} data-testid="lg-ad-continue" data-pad-default data-pad-start><b>CONTINUE THE RUN</b><small>{cap1(run.hero)} · chapter {run.chapter} of {RUN.chapters} · Core {run.core}/{RUN.core} · {run.deck.length} cards{run.stage === 'fight' ? ' · duel in progress (it restarts)' : ''}</small></button>}
-      <button type="button" className={live ? '' : 'primary'} onClick={onNew} data-testid="lg-ad-new" {...(live ? {} : { 'data-pad-default': true, 'data-pad-start': true })}><b>{live ? 'START A NEW RUN' : 'BEGIN A RUN'}</b><small>{live ? 'This replaces your run in progress (you will be asked)' : 'Choose a hero. A new route every time.'}</small></button>
-      <button type="button" onClick={() => setView('codex')} data-testid="lg-ad-codex-open"><b>CODEX</b><small>{p.seen.bosses.length} of {BOSSES.length} guardians met · {p.seen.relics.length} of {RELICS.length} relics</small></button>
-      <button type="button" onClick={() => setView('badges')} data-testid="lg-ad-badges-open"><b>BADGES &amp; RECORD</b><small>{p.badges.length} of {BADGES.length} badges · {p.victories} won, {p.defeats} lost</small></button>
-      <button type="button" onClick={() => setView('how')} data-testid="lg-ad-how-open"><b>HOW IT WORKS</b><small>Rules of a run, in one page</small></button>
+      {live && <button type="button" className="primary" onClick={onContinue} data-testid="lg-ad-continue" data-pad-default data-pad-start><Medal n="travel"/><span className="tx"><b>CONTINUE THE RUN</b><small>{cap1(run.hero)} · chapter {run.chapter} of {RUN.chapters} · Core {run.core}/{RUN.core} · {run.deck.length} cards{run.stage === 'fight' ? ' · duel in progress (it restarts)' : ''}</small></span><i className="go">›</i></button>}
+      <button type="button" className={live ? '' : 'primary'} onClick={onNew} data-testid="lg-ad-new" {...(live ? {} : { 'data-pad-default': true, 'data-pad-start': true })}><Medal n="play"/><span className="tx"><b>{live ? 'START A NEW RUN' : 'BEGIN A RUN'}</b><small>{live ? 'This replaces your run in progress (you will be asked)' : 'Choose a hero. A new route every time.'}</small></span><i className="go">›</i></button>
+      <button type="button" onClick={() => setView('codex')} data-testid="lg-ad-codex-open"><Medal n="keywords"/><span className="tx"><b>CODEX</b><small>{p.seen.bosses.length} of {BOSSES.length} guardians met · {p.seen.relics.length} of {RELICS.length} relics</small></span><i className="go">›</i></button>
+      <button type="button" onClick={() => setView('badges')} data-testid="lg-ad-badges-open"><Medal n="milestone"/><span className="tx"><b>BADGES &amp; RECORD</b><small>{p.badges.length} of {BADGES.length} badges · {p.victories} won, {p.defeats} lost</small></span><i className="go">›</i></button>
+      <button type="button" onClick={() => setView('how')} data-testid="lg-ad-how-open"><Medal n="coach"/><span className="tx"><b>HOW IT WORKS</b><small>Rules of a run, in one page</small></span><i className="go">›</i></button>
       <button type="button" className="back" onClick={onBack} data-testid="lg-ad-back" data-pad-cancel>← BACK TO FRACTURE LEGENDS</button></nav></main>;
 }
 function HeroPick({ save, everything, onBegin, onBack }: { everything: boolean; save: LegendsSave; onBegin: (h: HeroId, asc: number) => void; onBack: () => void }) {
@@ -191,15 +191,17 @@ function Badges({ save, onBack }: { save: LegendsSave; onBack: () => void }) {
     <button type="button" className="lg-btn primary" onClick={onBack} data-pad-default data-pad-cancel data-testid="lg-ad-badges-back">BACK</button></section></main>;
 }
 function How({ onBack }: { onBack: () => void }) {
-  return <main className="lg-ad lg-ad-codex" data-testid="lg-ad-how"><section className="sheet how"><h1>HOW A RUN WORKS</h1><ul>
-    <li><b>Five realms, one route each.</b> Pick a hero and walk five chapters. Each chapter is a map of nodes; you choose your path, and the route is different every run.</li>
-    <li><b>Your deck grows.</b> After a duel take one card of three (or skip for Glints). Your deck must stay between 25 and 40 cards, three copies at most, champions and creatures once. Upgraded copies (+) exist only inside the adventure.</li>
-    <li><b>Core carries over.</b> You start with {RUN.core} Core and it is not refilled between duels. Winning a duel gives back {RUN.afterglow} (an elite {RUN.afterglowElite}); a rest heals {RUN.heal}; a guardian's fall heals {RUN.chapterHeal}; merchants and shrines can heal more at a price. A tie in a duel goes to you.</li>
-    <li><b>Glints are only for this run.</b> They buy cards, relics, healing, upgrades and trims. They do not exist outside the adventure.</li>
-    <li><b>Guardians have public rules.</b> Each one arrives with its own rule in force and changes phase at half Core. You can read both before you fight.</li>
-    <li><b>Saving.</b> The run is saved after every node. If you quit during a duel, it restarts from its first turn with the same opponent and shuffle. Defeat ends the run; the next one starts fresh.</li>
-    <li><b>Nothing leaks out.</b> Adventure cards, upgrades and relics never enter your collection decks, standard duels or online play. Shards and a few cards are rewarded once, through your normal profile.</li></ul>
-    <button type="button" className="lg-btn primary" onClick={onBack} data-pad-default data-pad-cancel data-testid="lg-ad-how-back">BACK</button></section></main>;
+  const pts: [string, string, React.ReactNode][] = [
+    ['travel', 'Five realms, one route each', <>Pick a hero and walk five chapters. Each chapter is a map of nodes; you choose your path, and the route is different every run.</>],
+    ['deck', 'Your deck grows', <>After a duel take one card of three (or skip for Glints). Your deck must stay between 25 and 40 cards, three copies at most, champions and creatures once. Upgraded copies (+) exist only inside the adventure.</>],
+    ['goal', 'Core carries over', <>You start with {RUN.core} Core and it is not refilled between duels. Winning gives back {RUN.afterglow} (an elite {RUN.afterglowElite}); a rest heals {RUN.heal}; a guardian's fall heals {RUN.chapterHeal}; merchants and shrines can heal more at a price. A tie goes to you.</>],
+    ['milestone', 'Glints are only for this run', <>They buy cards, relics, healing, upgrades and trims. They do not exist outside the adventure.</>],
+    ['attack', 'Guardians have public rules', <>Each one arrives with its own rule in force and changes phase at half Core. You can read both before you fight.</>],
+    ['template', 'Saving', <>The run is saved after every node. If you quit during a duel, it restarts from its first turn with the same opponent and shuffle. Defeat ends the run; the next starts fresh.</>],
+    ['server', 'Nothing leaks out', <>Adventure cards, upgrades and relics never enter your collection decks, standard duels or online play. Shards and a few cards are rewarded once, through your normal profile.</>]];
+  return <main className="lg-ad lg-ad-codex lg-ad-how2" data-testid="lg-ad-how"><div className="scene" style={bg('ad_key')} aria-hidden="true"/>
+    <header className="hw-head"><button type="button" className="lg-btn quiet" onClick={onBack} data-testid="lg-ad-how-back" data-pad-default data-pad-cancel>← BACK</button><div><small>THE FRACTURED PATHS</small><h1>HOW A RUN WORKS</h1></div></header>
+    <ol className="hw-grid">{pts.map(([ic, t, body], i) => <li key={t} style={{ '--i': i } as React.CSSProperties}><Medal n={ic} size="lg"/><i className="n">{i + 1}</i><b>{t}</b><p>{body}</p></li>)}</ol></main>;
 }
 function Credits({ onBack }: { onBack: () => void }) {
   return <main className="lg-ad lg-ad-credits" data-testid="lg-ad-credits"><div className="scene" style={bg('ad_story_end')} aria-hidden="true"/><div className="roll"><h1>THE FRACTURED PATHS</h1>{[['Design & code', 'KYNTRAZE'], ['Illustration', 'Painted with ImageGen: realms, guardians, heroes and emblems'], ['Guardians', BOSSES.map(b => b.name).join(' · ')], ['Realms', CHAPTERS.map(c => c.realm).join(' · ')], ['With thanks', 'Everyone who walks the Paths']].map(([h, t]) => <section key={h}><small>{h}</small><p>{t}</p></section>)}</div>

@@ -90,3 +90,8 @@
 /* B53 fix: the key hints sit inside the settings frame, clear of its bottom border */
 .settings-overlay .modal .hintbar { justify-content: flex-start; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(18 * var(--u)); margin: calc(4 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); padding: 0; }
 .settings-overlay .modal { padding-bottom: calc(20 * var(--u)); }
+
+/* B58: the Settings hint bar sits fully inside the frame, centred under the button, clear of the corner brackets */
+.settings-overlay .modal { padding-bottom: calc(46 * var(--u)) !important; }
+.settings-overlay .modal .hintbar { justify-content: center; flex-wrap: wrap; margin: calc(10 * var(--u)) calc(40 * var(--u)) 0 !important; padding: 0 0 calc(4 * var(--u)); max-width: calc(100% - 80 * var(--u)); box-sizing: border-box; }
+.settings-overlay .modal .hintbar .hint-btn, .settings-overlay .modal .hintbar span { min-width: 0; }

@@ -27,7 +27,7 @@ const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscrib
 /** `<s>` trails a loss so the size of a hit stays readable; `spend` marks what the aimed command would use. */
 function Bar({ v, max, cls, label, mark, spend, tag }: { v: number; max: number; cls: string; label?: string; mark?: number; spend?: number; tag?: string }) {
   const pct = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
-  return <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}><s style={{ width: pct(v) }}/><i style={{ width: pct(v) }}/>{!!spend && spend <= v && <q style={{ left: pct(v - spend), width: pct(spend) }} data-testid="tx-spend"/>}{mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }}/>}{tag && <em className="tag">{tag}</em>}<b>{Math.round(v)}</b></div>;
+  return <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}><s style={{ width: pct(v) }}/><i style={{ width: pct(v) }}/>{!!spend && spend <= v && <q style={{ left: pct(v - spend), width: pct(spend) }} data-testid="tx-spend"/>}{mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }}/>}{tag && <em className="tag">{tag}</em>}<b key={Math.round(v)}>{Math.round(v)}</b></div>;
 }
 function Chip({ id, enemy, art, hero, form }: { id: string; enemy: boolean; art?: string; hero?: string; form?: number }) {
   if (!enemy) return <span className="tx-face" style={{ backgroundImage: `url(${portraitUrl(hero ?? 'kai', form ?? 0)})` }} data-id={id}/>;

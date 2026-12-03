@@ -10,6 +10,7 @@ import { CLOCK_DEFAULT } from '../net/protocol';
 import { OnlineSession, readReceipt } from '../net/session';
 import type { LegendsSave, Settings } from '../save/save';
 import { artUrl } from './Card';
+import { Medal } from './Kit';
 import '../online.css';
 
 const OFFICIAL = defaultServer();
@@ -51,22 +52,24 @@ export function Online({ save, everything: _everything, session, onSession, onBa
 
   return <main ref={root} className="lg-online" data-testid="lg-online">
     <div className={`lg-online-bg ${bg ? '' : 'plain'}`} aria-hidden="true" style={bg ? { backgroundImage: `url(${artUrl(bg)})` } : undefined}/>
-    <header><button type="button" className="lg-btn" onClick={exit} data-testid="lg-online-back" data-pad-cancel>← LEGENDS</button><h1>ONLINE FRIEND DUELS</h1>
+    <header><button type="button" className="lg-btn" onClick={exit} data-testid="lg-online-back" data-pad-cancel>← LEGENDS</button><div className="ttl"><small>FRACTURE LEGENDS</small><h1>ONLINE FRIEND DUELS</h1></div>
       <p className={`lg-ol-link ${link}`} role="status" data-testid="lg-ol-link"><i aria-hidden="true"/>{label}</p></header>
     <div className="lg-online-body">
       <section className="lg-ol-card" aria-label="Table">
         {!room ? <>
-          <h2>Find a table</h2>
-          <label>Your name<input value={name} maxLength={20} onChange={e => setName(e.target.value)} data-testid="lg-ol-name" autoComplete="off"/></label>
-          {official ? <p className="lg-ol-official" data-testid="lg-ol-official">Using the official server ({OFFICIAL.replace(/^wss?:\/\//, '').replace(/\/legends$/, '')}). <button type="button" className="lg-ol-how" onClick={() => setCustom(true)} data-testid="lg-ol-custom">Use a custom server</button></p>
-          : <label>Server<input value={url} onChange={e => setUrl(e.target.value)} spellCheck={false} inputMode="url" data-testid="lg-ol-server" aria-describedby="lg-ol-server-help"/></label>}
-          {link === 'connecting' && /onrender\.com/.test(url) && <small role="status" data-testid="lg-ol-wake">Free hosting sleeps when idle. Waking the server can take up to two minutes; keep this screen open.</small>}
-          {!official && <small id="lg-ol-server-help">Hosting yourself? Run <code>npm run server</code>, then use <code>ws://127.0.0.1:2567/legends</code>. A public server must be <code>wss://</code>. <button type="button" className="lg-ol-how" onClick={() => { setUrl(OFFICIAL); setCustom(false); }}>Use the official server</button></small>}
-          <div className="lg-ol-row"><button type="button" className="lg-btn primary" disabled={!deck || link === 'connecting'} onClick={() => connect(s => s.net.create())} data-testid="lg-ol-host" data-pad-default>{link === 'connecting' ? 'CONNECTING…' : 'HOST A TABLE'}</button></div>
-          <div className="lg-ol-or" aria-hidden="true"><span>or join a friend</span></div>
-          <form className="lg-ol-row" onSubmit={e => { e.preventDefault(); if (code.length === 6) connect(s => s.net.join(code)); }}>
-            <input className="code" value={code} maxLength={6} placeholder="CODE" aria-label="Table code" onChange={e => setCode(e.target.value.toUpperCase().replace(ALPHA, ''))} data-testid="lg-ol-code" autoComplete="off" spellCheck={false}/>
-            <button type="submit" className="lg-btn" disabled={code.length !== 6 || !deck || link === 'connecting'} data-testid="lg-ol-join">JOIN</button></form>
+          <h2><Medal n="server" size="sm"/>Find a table</h2>
+          <ol className="lgf-steps">
+            <li><i>1</i><div className="body"><label>Your name<input value={name} maxLength={20} onChange={e => setName(e.target.value)} data-testid="lg-ol-name" autoComplete="off"/></label>
+              {official ? <p className="lg-ol-official" data-testid="lg-ol-official"><Medal n="server" size="sm"/><span>Official server <b>{OFFICIAL.replace(/^wss?:\/\//, '').replace(/\/legends$/, '')}</b></span> <button type="button" className="lg-ol-how" onClick={() => setCustom(true)} data-testid="lg-ol-custom">Use a custom server</button></p>
+              : <label>Server<input value={url} onChange={e => setUrl(e.target.value)} spellCheck={false} inputMode="url" data-testid="lg-ol-server" aria-describedby="lg-ol-server-help"/></label>}
+              {link === 'connecting' && /onrender\.com/.test(url) && <small role="status" data-testid="lg-ol-wake" className="wake"><i className="spin" aria-hidden="true"/>Free hosting sleeps when idle. Waking the server can take up to two minutes; keep this screen open.</small>}
+              {!official && <small id="lg-ol-server-help">Hosting yourself? Run <code>npm run server</code>, then use <code>ws://127.0.0.1:2567/legends</code>. A public server must be <code>wss://</code>. <button type="button" className="lg-ol-how" onClick={() => { setUrl(OFFICIAL); setCustom(false); }}>Use the official server</button></small>}</div></li>
+            <li><i>2</i><div className="body doors">
+              <div className="door host"><Medal n="host" size="lg"/><b>Host a table</b><small>Get a code and share it</small><button type="button" className="lg-btn primary" disabled={!deck || link === 'connecting'} onClick={() => connect(s => s.net.create())} data-testid="lg-ol-host" data-pad-default>{link === 'connecting' ? 'CONNECTING…' : 'HOST A TABLE'}</button></div>
+              <div className="or" aria-hidden="true"><span>or</span></div>
+              <form className="door join" onSubmit={e => { e.preventDefault(); if (code.length === 6) connect(s => s.net.join(code)); }}><Medal n="join" size="lg"/><b>Join a friend</b><small>Type their six letters</small>
+                <input className="code" value={code} maxLength={6} placeholder="CODE" aria-label="Table code" onChange={e => setCode(e.target.value.toUpperCase().replace(ALPHA, ''))} data-testid="lg-ol-code" autoComplete="off" spellCheck={false}/>
+                <button type="submit" className="lg-btn" disabled={code.length !== 6 || !deck || link === 'connecting'} data-testid="lg-ol-join">JOIN</button></form></div></li></ol>
         </> : <>
           <h2>{state === 'over' ? 'Rematch table' : 'Your table'}</h2>
           <div className="lg-ol-code" aria-label={`Table code ${room.code.split('').join(' ')}`}><span data-testid="lg-ol-room-code">{room.code}</span>
@@ -88,7 +91,7 @@ export function Online({ save, everything: _everything, session, onSession, onBa
           <li>Friend duels are unranked. They pay no Echo Shards and change no collection, and the record on this screen is only a local note.</li></ul>}
       </section>
       <section className="lg-ol-card decks" aria-label="Deck">
-        <h2>Your deck</h2>
+        <h2><Medal n="deck" size="sm"/>Your deck</h2>
         <div className="lg-ol-decks" role="radiogroup" aria-label="Deck for online duels">{decks.map(({ d, why }) => <button key={d.id} type="button" role="radio" aria-checked={pick === d.id} disabled={!!why} className={`lg-ol-deck ${pick === d.id ? 'on' : ''}`} onClick={() => { setPick(d.id); if (session) session.pickDeck(d); }} data-testid={`lg-ol-deck-${d.id}`} title={why ?? d.blurb}>
           <img className="th" src={artUrl(`cards/${d.champion}`)} alt="" draggable={false}/><span><b>{d.name}</b><small>{why ?? d.heroes.map(h => h.toUpperCase()).join(' + ')}</small></span></button>)}</div>
         {deck && <><p className="lg-ol-legal" data-testid="lg-ol-legal"><b>{deckCards(deck).length}/30</b> · legal for online play · any card is allowed, you do not need to own it</p><Roster deck={deck}/></>}

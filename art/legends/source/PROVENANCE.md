@@ -3612,3 +3612,31 @@ Prompt:
 16 ability icons in a 4 by 4 grid, left to right then top to bottom: 1 a ring of chain links; 2 a giant cleaving arc; 3 a whirl of shattered mirror; 4 floating crystal shards from a head; 5 a cracked ground with a tower shape; 6 a banner shield with an oath mark; 7 two ghostly crowned figures; 8 a clock face with falling sand; 9 a fist of sun fire; 10 a red whirlwind; 11 a blue beam of light; 12 a purple rift with two blades; 13 a fox paw with a flame; 14 a rising sun and feather; 15 a cone of dragon breath; 16 a dark watching eye;. Each is a bold, simple, richly painted emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art: a celestial war-room, obsidian stone with warm brass inlays and restrained violet and teal light, crisp line art, cel shading with painterly detail, cinematic light.
 ```
 
+## 2026-12-03T09:01:55.059Z - lgfix_a.png
+
+- File: lgfix_a.png (1246x1263)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23b22-2ad2-7ac0-b82e-a814eec90d3c
+- Reference images: none
+- Seconds: 91.1
+
+Prompt:
+
+```text
+16 icons in a 4 by 4 grid, left to right then top to bottom: 1 an hourglass with golden sand (speed); 2 a soft glowing eye with calm rays (reduced flashes); 3 a speaker with golden sound waves; 4 a round volume dial knob; 5 a forward double chevron arrow (auto-pass); 6 a glowing lantern (coach hint); 7 a crowned sword (difficulty); 8 a glowing core crystal in a ring (goal); 9 a jagged lightning crack through stone (surge); 10 a blue energy orb with a bolt; 11 two circling arrows around a token (turns); 12 a crossed blade and shield (attack); 13 a single ornate playing card; 14 a hero helm with a crown; 15 an unrolled scroll with a seal (keywords); 16 a brass keyboard keycap (controls);. Each is a bold, simple, richly painted fantasy emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T09:01:59.522Z - lgfix_b.png
+
+- File: lgfix_b.png (1261x1247)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23b22-2ad2-7e53-9763-d7dc1e49bd46
+- Reference images: none
+- Seconds: 95.6
+
+Prompt:
+
+```text
+16 icons in a 4 by 4 grid, left to right then top to bottom: 1 a hooded duelist sigil (profile); 2 a box with an outgoing arrow (export); 3 a box with an incoming arrow (import); 4 a flame consuming a page (reset); 5 a watchtower with a banner (host a table); 6 an ornate key and door (join); 7 a glowing beacon crystal (server); 8 a stack of cards (deck); 9 a golden trophy (milestone); 10 a blueprint scroll with a ruler (template); 11 a training dummy with a target (practice); 12 a glowing eye above a card (preview); 13 a funnel (filter); 14 a magnifying glass (search); 15 a brass compass rose (travel); 16 a quill over a scroll (battle log);. Each is a bold, simple, richly painted fantasy emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+

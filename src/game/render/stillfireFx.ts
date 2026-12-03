@@ -5,6 +5,7 @@ import { RIFT } from '../../content/stillfire';
 import { beamOrigin } from '../../sim/AbilitySystem';
 import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
+import { drawAimLane } from './aimLane';
 import { GroundDecal, b14Key } from './b14fx';
 
 /** B13 Stillfire Apex effects: silver / ice-white, thin and quiet. Sprites are ImageGen art cut by art/characters/kai/form-iii/fx-scripts (manifest.json lists what exists; anything missing is skipped, never an error). */
@@ -13,7 +14,8 @@ export const F3_FX_MANIFEST_URL = '/art/fx/kai-form3/manifest.json';
 export const f3fxKey = (n: string) => `f3fx-${n}`;
 export const f3fxUrl = (n: string) => `/art/fx/kai-form3/${n}.png`;
 
-const SILVER = 0xdcecff, ICE = 0xa9d4ff, WHITE = 0xffffff, ROCK = 0xc4ccd8;
+/** the dash is a true neutral silver, painted flat over the cyan art */
+const DASHSILVER = 0xe2e5ea, SILVER = 0xdcecff, ICE = 0xa9d4ff, WHITE = 0xffffff, ROCK = 0xc4ccd8;
 const rnd = Math.random;
 const pick = <T,>(a: readonly T[]) => a[(rnd() * a.length) | 0];
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -77,7 +79,7 @@ export class ApexFx {
 
   private spawn(key: string, x: number, y: number, o: { depth?: number; life: number; blend?: 'add' | 'normal'; tint?: number; vx?: number; vy?: number; ay?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; spin?: number; delay?: number; ox?: number; oy?: number; sy?: number; fadeIn?: number }) {
     if (!this.has(key)) return;
-    this.pool.spawn({ key: f3fxKey(key), x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', tint: o.tint ?? SILVER, ...o });
+    this.pool.spawn({ key: f3fxKey(key), x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', tint: o.tint ?? SILVER, ...o, fill: o.tint === DASHSILVER });
   }
   /** B14 ImageGen sprites (silver slash, glass shards, target reticle, bloom): additive, tinted, pooled with the rest. */
   private b(key: string, x: number, y: number, o: { depth?: number; life: number; tint?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; delay?: number; ox?: number; oy?: number; flipX?: boolean; sy?: number; spin?: number }) {
@@ -216,7 +218,7 @@ export class ApexFx {
       this.wispClock -= dt;
       if ((moving || dashing) && dm > 0.2 && this.wispClock <= 0) {
         this.wispClock = (dashing ? 0.018 : 0.06) / thin; const nx = this.dirX / dm, ny = this.dirY / dm;
-        this.spawn(pick(['aura_wisp_a', 'aura_wisp_b', 'aura_wisp_c']), c.x - nx * 10 * k + (rnd() - 0.5) * 14 * k, bodyY + (rnd() - 0.5) * 40 * k, { depth: 9.5, life: dashing ? 0.3 : 0.5, tint: SILVER, vx: -nx * (dashing ? 160 : 70), vy: -ny * (dashing ? 160 : 70) - 8, s0: 0.7 * k, s1: 1.1 * k, a0: 0.55, a1: 0, rot: Math.atan2(-ny, -nx), fadeIn: 0.15 });
+        this.spawn(pick(['aura_wisp_a', 'aura_wisp_b', 'aura_wisp_c']), c.x - nx * 10 * k + (rnd() - 0.5) * 14 * k, bodyY + (rnd() - 0.5) * 40 * k, { depth: 9.5, life: dashing ? 0.3 : 0.5, tint: dashing ? DASHSILVER : SILVER, vx: -nx * (dashing ? 160 : 70), vy: -ny * (dashing ? 160 : 70) - 8, s0: 0.7 * k, s1: 1.1 * k, a0: 0.55, a1: 0, rot: Math.atan2(-ny, -nx), fadeIn: 0.15 });
       }
       if (!moving && !dashing && this.moteClock <= 0 && !cin) { this.moteClock = 0.5 / thin; this.spawn(pick(['mote_a', 'mote_b']), c.x + (rnd() - 0.5) * 36 * k, bodyY + (rnd() - 0.5) * 50 * k, { life: 1.3, tint: WHITE, vy: -16 - rnd() * 14, vx: (rnd() - 0.5) * 8, s0: 0.5, s1: 0.2, a0: 0.9, a1: 0, fadeIn: 0.2 }); }
       this.distortClock -= dt;
@@ -224,8 +226,8 @@ export class ApexFx {
       if (!reduced && !cin && this.rockClock <= 0 && !dashing) { this.rockClock = (moving ? 1.8 : 1.1) / thin; this.floatRocks(c.x, c.y + 2, 1, 38 * k, 1.5); }
     }
     // ---- dash: the body vanishes, a silver afterimage stays at the departure point
-    if (dashing && !this.dashWas) { this.ghost(hero, 0.55, 0.65, SILVER, c.x, c.y); this.spawn('afterimage_streak', c.x, bodyY, { depth: 10.2, life: 0.25, tint: WHITE, a0: 0.8, a1: 0, rot: Math.atan2(s.player.dashDy, s.player.dashDx) }); this.ring(c.x, c.y, 1.3, 0.4, SILVER, 0.6); }
-    if (!dashing && this.dashWas) { this.ring(c.x, c.y, 1.7, 0.5, WHITE, 0.55); this.floatRocks(c.x, c.y, reduced ? 1 : 3, 40 * k, 1.3); }
+    if (dashing && !this.dashWas) { this.ghost(hero, 0.55, 0.65, DASHSILVER, c.x, c.y); this.spawn('afterimage_streak', c.x, bodyY, { depth: 10.2, life: 0.25, tint: DASHSILVER, a0: 0.8, a1: 0, rot: Math.atan2(s.player.dashDy, s.player.dashDx) }); this.ring(c.x, c.y, 1.3, 0.4, DASHSILVER, 0.6); }
+    if (!dashing && this.dashWas) { this.ring(c.x, c.y, 1.7, 0.5, DASHSILVER, 0.55); this.floatRocks(c.x, c.y, reduced ? 1 : 3, 40 * k, 1.3); }
     this.dashWas = dashing;
     this.heroAlphaMul = dashing ? 0.22 : 1;
 
@@ -233,11 +235,8 @@ export class ApexFx {
     this.g.clear();
     if (charging && cast) {
       const o = c.hand?.m ?? beamOrigin(s, cast), ch = clamp01(cast.t / RIFT.maxCharge), dx = cast.dirX, dy = cast.dirY, len = 120 + 300 * ch;
-      this.g.lineStyle(1.5, SILVER, 0.16 + 0.34 * ch).beginPath().moveTo(o.x + dx * 24, o.y + dy * 24).lineTo(o.x + dx * len, o.y + dy * len).strokePath();
-      this.g.lineStyle(1, WHITE, 0.4 * ch).beginPath().moveTo(o.x + dx * 24, o.y + dy * 24).lineTo(o.x + dx * (len * 0.6), o.y + dy * (len * 0.6)).strokePath();
+      drawAimLane(this.g, o.x, o.y, dx, dy, len, 18 + 10 * ch, { color: SILVER, core: WHITE, charge: ch, clock: this.clock, reduced });
       this.reticleClock -= dt;
-      this.spawn('rift_reticle_ring', o.x + dx * len, o.y + dy * len, { depth: 10.4, life: 0.07, tint: SILVER, s0: 0.5 + 0.3 * ch, s1: 0.5 + 0.3 * ch, a0: 0.8, a1: 0.8 });
-      for (let d = 70; d < len - 20; d += 70) this.spawn('rift_reticle_tick', o.x + dx * d, o.y + dy * d, { depth: 10.4, life: 0.07, tint: SILVER, s0: 0.5, s1: 0.5, a0: 0.55 * ch + 0.15, a1: 0.55 * ch + 0.15, rot: Math.atan2(dy, dx) });
       if (this.core) { const pulse = 0.9 + 0.1 * Math.sin(this.clock * 18); this.core.setVisible(true).setPosition(Math.round(o.x), Math.round(o.y)).setScale((0.28 + 0.62 * ch) * pulse * k).setAlpha(0.55 + 0.4 * ch).setRotation(this.clock * 2); }
       if (this.moteClock <= 0 || ch > 0) { if (rnd() < 0.55 * thin) { const a = rnd() * 6.283, r = 36 + rnd() * 34; this.spawn('mote_b', o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.8, { life: 0.22, tint: WHITE, vx: -Math.cos(a) * r * 4, vy: -Math.sin(a) * r * 3.2, s0: 0.55, s1: 0.15, a0: 0.9, a1: 0 }); } }
       const tier = ch * RIFT.maxCharge >= RIFT.tier2At ? 2 : ch * RIFT.maxCharge >= RIFT.tier1At ? 1 : 0;
