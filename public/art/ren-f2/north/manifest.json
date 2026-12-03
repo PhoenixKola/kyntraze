@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 1.6,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 116,
+   "frame_height": 162,
+   "origin_px": [
+    60.0,
+    159.0
+   ]
   },
   "Run": {
    "sheet": "sheets/ren_north_run.png",
@@ -41,7 +47,13 @@
    "events": {
     "foot_contact_near": 0,
     "foot_contact_far": 4
-   }
+   },
+   "frame_width": 116,
+   "frame_height": 162,
+   "origin_px": [
+    60.0,
+    159.0
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/ren_north_basicpunch.png",
@@ -56,7 +68,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself"
+   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself",
+   "frame_width": 116,
+   "frame_height": 162,
+   "origin_px": [
+    60.0,
+    159.0
+   ]
   },
   "RunLower": {
    "sheet": "sheets/ren_north_runlower.png",
@@ -66,11 +84,11 @@
    "duration_s": 0.5714,
    "blender_action": "RunLower",
    "events": {},
-   "frame_width": 66,
-   "frame_height": 93,
+   "frame_width": 72,
+   "frame_height": 86,
    "origin_px": [
-    34.0,
-    90.0
+    38.0,
+    83.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -85,11 +103,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 86,
-   "frame_height": 118,
+   "frame_width": 90,
+   "frame_height": 115,
    "origin_px": [
-    42.0,
-    170.0
+    46.0,
+    159.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
