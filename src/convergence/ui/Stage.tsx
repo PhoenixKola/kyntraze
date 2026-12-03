@@ -42,6 +42,7 @@ export function Stage({ art, defs, settings, flip = false, children, onScene, cl
     game.scale.resize(Math.round(size.w * dpr), Math.round(size.h * dpr)); const c = game.canvas; c.style.width = `${size.w}px`; c.style.height = `${size.h}px`;
     scene.setView(size.w, size.h, dpr, layout.insets, flip);
   }, [scene, size, dpr, layout, flip]);
+  useEffect(() => { scene?.setArena(settings.arena); }, [scene, settings.arena]);
   useEffect(() => { scene?.setOptions({ reducedEffects: settings.reducedEffects, reducedMotion: settings.reducedMotion, speed: settings.speed }); }, [scene, settings.reducedEffects, settings.reducedMotion, settings.speed]);
   return <div className={`cv-stage ${className}`} ref={root} data-compact={layout.compact ? '1' : '0'}>
     <div className="cv-canvas" ref={canvas} aria-hidden="true"/>

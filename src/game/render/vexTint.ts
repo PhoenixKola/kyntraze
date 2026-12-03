@@ -34,3 +34,15 @@ export function blueKey(scene: Phaser.Scene, key: string): string {
     x.putImageData(d, 0, 0); scene.textures.addCanvas(bk, c); return bk;
   } catch { return key; }
 }
+
+/** Fusion art is painted dark orange: drained to neutral and lifted so an additive layer reads as a bright, tintable light (`<key>_l`). */
+export function lightKey(scene: Phaser.Scene, key: string): string {
+  const lk = `${key}_l`; if (scene.textures.exists(lk) || !scene.textures.exists(key)) return scene.textures.exists(lk) ? lk : key;
+  try {
+    const src = scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); if (!x) return key;
+    x.drawImage(src, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, (0.3 * a[i] + 0.59 * a[i + 1] + 0.11 * a[i + 2]) * 2.1 + 14); a[i] = l; a[i + 1] = l; a[i + 2] = l; }
+    x.putImageData(d, 0, 0); scene.textures.addCanvas(lk, c); return lk;
+  } catch { return key; }
+}
+

@@ -2,7 +2,7 @@
 export type Role = 'Vanguard' | 'Duelist' | 'Arcanist' | 'Marksman' | 'Warden' | 'Weaver';
 export type Origin = 'Gloam' | 'Ashen' | 'Aetherfall' | 'Paradox';
 export type DmgType = 'phys' | 'arcane';
-export type Family = 'strike' | 'spin' | 'dash' | 'bolt' | 'volley' | 'burst' | 'shield' | 'heal' | 'root' | 'knock' | 'summon' | 'energize' | 'expose' | 'zone';
+export type Family = 'strike' | 'spin' | 'dash' | 'bolt' | 'volley' | 'burst' | 'shield' | 'heal' | 'root' | 'knock' | 'summon' | 'energize' | 'expose' | 'zone' | 'brand';
 export type Policy = 'nearest' | 'weakest' | 'strongest' | 'farthest';
 export interface Status { kind: 'root' | 'slow' | 'stun' | 'expose'; ticks: number; pct?: number }
 export interface AbilityParams {

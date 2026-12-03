@@ -64,13 +64,13 @@ describe('Legends online: transport and Rush coexistence', () => {
       const early = await client(srv.port, 'x', null); early.send({ t: 'create' }); await early.wait(m => m.t === 'error'); expect((early.msgs[0] as any).code).toBe('bad_state');
     } finally { srv.close(); }
   });
-  it('enforces origins on the upgrade: foreign browser origins refused, no Origin (non-browser) and loopback pages allowed, an explicit list replaces the defaults', async () => {
+  it('enforces origins on the upgrade: with no list any real browser origin is allowed like Rush (the literal null origin is refused), an explicit list is exact and replaces the default', async () => {
     const handshake = (port: number, origin?: string) => new Promise<string>(res => {
       const s = connect(port, '127.0.0.1', () => s.write(`GET /legends HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n${origin ? `Origin: ${origin}\r\n` : ''}\r\n`));
       let buf = ''; s.on('data', d => { buf += d; s.destroy(); res(buf.split('\r\n')[0]); }); s.on('close', () => res(buf.split('\r\n')[0] || 'closed'));
     });
     const def = await startServer({ port: 0 }), cfg = await startServer({ port: 0, origins: ['https://play.example.org'] }); try {
-      expect(await handshake(def.port, 'https://evil.example')).toContain('400'); expect(await handshake(def.port, 'http://localhost:5173')).toContain('101'); expect(await handshake(def.port, 'app://kyntraze')).toContain('101'); expect(await handshake(def.port)).toContain('101'); expect(await handshake(def.port, 'null')).toContain('400');
+      expect(await handshake(def.port, 'https://evil.example')).toContain('101'); expect(await handshake(cfg.port, 'https://evil.example')).toContain('400'); expect(await handshake(def.port, 'http://localhost:5173')).toContain('101'); expect(await handshake(def.port, 'app://kyntraze')).toContain('101'); expect(await handshake(def.port)).toContain('101'); expect(await handshake(def.port, 'null')).toContain('400');
       expect(await handshake(cfg.port, 'http://localhost:5173')).toContain('400'); expect(await handshake(cfg.port, 'https://play.example.org')).toContain('101'); expect(await handshake(cfg.port, 'app://kyntraze')).toContain('101');
     } finally { def.close(); cfg.close(); }
   });

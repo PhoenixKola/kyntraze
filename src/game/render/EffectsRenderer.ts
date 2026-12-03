@@ -23,7 +23,7 @@ export class EffectsRenderer {
     const p = state.player, hero = state.hero, mine = hero !== 'kai', solar = !mine && p.form >= 1 && p.form !== 3;   // B20: Ren / Sora never borrow Kai's orange solar set; they have their own ImageGen dash and hit art
     this.f2Tint = hero !== 'kai' && hero !== 'vex' && p.form === 2 ? (hero === 'ren' ? REN_F2_TINT : SORA_F2_TINT) : null; this.vexNow = hero === 'vex' || !!this.f2Tint; this.vexForm = p.form; const rh = hero === 'vex' ? 'ren' : hero;
     const g2 = (hero === 'vex' || !!this.f2Tint) && p.form === 2, hk = (n: string) => { const key = heroFxKey(hero === 'vex' ? 'vex' : rh === 'ren' ? 'ren' : 'sora', n); return g2 ? grayKey(this.scene, key) : key; }, hcol = hero === 'vex' ? vexTint(p.form).main : this.f2Tint ? this.f2Tint.main : rh === 'ren' ? 0xff4a3a : 0x9fe8ff;   // B13: Stillfire Apex keeps the cool cyan/silver effect set
-    const k = (n: string) => vfxKey(n, solar);
+    const k = (n: string) => vfxKey(n, solar), still = hero === 'kai' && p.form === 3, silver = still ? { tint: 0xe2e5ea, fill: true } : {};   // Stillfire's dash is neutral silver: the cyan base art is painted flat over
     const running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
     const dt = running ? Math.min(0.05, this.scene.game.loop.delta / 1000) : 0;   // frozen with the sim while paused / choosing an upgrade
     const rnd = Math.random; let bursts = 0;
@@ -67,7 +67,7 @@ export class EffectsRenderer {
       } else if (e.kind === 'pulse') {
         if (p.form === 3) this.spawnApexImpact(e.x, e.y, p.qRadius * 1.25, reduced); else this.spawnImpact(e.x, e.y, p.qRadius * (solar ? 1.25 : 1), solar, reduced);
       } else if (e.kind === 'dash') {
-        if (mine) this.spawnHeroDash(e.x, e.y, p.dashDx, p.dashDy, hk, p.form >= 1, reduced); else this.spawnDashStart(e.x, e.y, p.dashDx, p.dashDy, solar, reduced);
+        if (mine) this.spawnHeroDash(e.x, e.y, p.dashDx, p.dashDy, hk, p.form >= 1, reduced); else this.spawnDashStart(e.x, e.y, p.dashDx, p.dashDy, solar, reduced, still);
       }
     }
     // dash: a streak/afterimage ribbon is laid behind Kai while he moves
@@ -78,7 +78,7 @@ export class EffectsRenderer {
         const len = Math.hypot(p.dashDx, p.dashDy) || 1, ux = p.dashDx / len, uy = p.dashDy / len, ang = Math.atan2(uy, ux), side = (rnd() - 0.5) * 22;
         const cx = p.x - uy * side, cy = p.y - 6 + ux * side;
         if (mine) { this.pool.spawn({ ...this.vtint(), key: hk(rh === 'ren' ? 'rs_dashlines' : 'sm_dashlines'), x: cx, y: cy, depth: 9.2, life: 0.22, blend: 'add', ox: 1, oy: 0.5, rot: ang, s0: p.form ? 0.2 : 0.16, s1: p.form ? 0.13 : 0.1, a0: 0.9, a1: 0 }); if (p.form && !reduced) this.pool.spawn({ ...this.vtint(), key: hk(rh === 'ren' ? 'rs_afterimage' : 'sm_afterimage'), x: cx, y: cy, depth: 9.15, life: 0.26, blend: 'add', ox: 1, oy: 0.5, rot: ang, s0: 0.17, s1: 0.1, a0: 0.8, a1: 0 }); continue; }
-        this.pool.spawn({ key: k('dash_lines'), x: cx, y: cy, depth: 9.2, life: 0.2, blend: 'normal', ox: 1, oy: 0.5, rot: ang, s0: solar ? 0.78 : 0.62, s1: solar ? 0.5 : 0.4, a0: 0.9, a1: 0 });
+        this.pool.spawn({ ...silver, key: k('dash_lines'), x: cx, y: cy, depth: 9.2, life: 0.2, blend: still ? 'add' : 'normal', ox: 1, oy: 0.5, rot: ang, s0: solar ? 0.78 : 0.62, s1: solar ? 0.5 : 0.4, a0: 0.9, a1: 0 });
         if (solar) this.pool.spawn({ key: vfxKey('mote' + ((rnd() * 3) | 0), true), x: cx, y: cy, depth: 9.1, life: 0.3, blend: 'add', ox: 1, oy: 0.5, rot: ang + (rnd() - 0.5) * 0.6, vx: -ux * 60, vy: -uy * 60 - 20, s0: 0.9, s1: 0.4, a0: 1, a1: 0 });
       }
     } else this.trailClock = 0;
@@ -142,13 +142,13 @@ export class EffectsRenderer {
     this.pool.spawn({ ...this.vtint(), key: hk(ren ? 'rs_dashslash' : 'sm_dashslash'), x: x + ux * 8, y: y - 8 + uy * 8, depth: 9.3, life: 0.22, blend: 'add', rot: ang + Math.PI, s0: form ? 0.2 : 0.15, s1: form ? 0.3 : 0.22, a0: 1, a1: 0, vx: ux * 90, vy: uy * 90 });
     if (form) this.pool.spawn({ ...this.vtint(), key: hk(ren ? 'rs_ring' : 'sm_ring'), x, y: fy, depth: 5.5, life: 0.3, blend: 'add', s0: 0.08, s1: 0.28, sy: 1, a0: 0.9, a1: 0 });
   }
-  private spawnDashStart(x: number, y: number, dx: number, dy: number, solar: boolean, reduced: boolean) {
-    const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, ang = Math.atan2(uy, ux), fy = y + KAI_GROUND_DY - 4, rnd = Math.random;
+  private spawnDashStart(x: number, y: number, dx: number, dy: number, solar: boolean, reduced: boolean, still = false) {
+    const sv = still ? { tint: 0xe2e5ea, fill: true } : {}, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, ang = Math.atan2(uy, ux), fy = y + KAI_GROUND_DY - 4, rnd = Math.random;
     const dust = (ox: number, oy: number, s: number, delay: number) => this.pool.spawn({ key: vfxKey('dust', solar), x: ox, y: oy, depth: 5.8, life: 0.4, blend: 'normal', s0: s * 0.55, s1: s, a0: 0.85, a1: 0, vy: -16, vx: -ux * 20, delay, flipX: rnd() > 0.5 });
     dust(x - ux * 8, fy, solar ? 0.72 : 0.58, 0); dust(x - ux * 22, fy + 2, solar ? 0.55 : 0.44, 0.04);
     if (reduced) return;
-    this.pool.spawn({ key: vfxKey('dash_slash', solar), x: x + ux * 6, y: y - 8 + uy * 6, depth: 9.3, life: 0.2, blend: 'normal', rot: ang, s0: solar ? 0.75 : 0.6, s1: solar ? 1.1 : 0.9, a0: 1, a1: 0, vx: ux * 70, vy: uy * 70 });
-    this.pool.spawn({ key: vfxKey('spark', solar), x, y: y - 6, depth: 10.5, life: 0.14, blend: 'add', s0: 0.2, s1: solar ? 0.8 : 0.6, a0: 0.9, a1: 0, rot: rnd() * 3 });
+    this.pool.spawn({ ...sv, key: vfxKey('dash_slash', solar), x: x + ux * 6, y: y - 8 + uy * 6, depth: 9.3, life: 0.2, blend: still ? 'add' : 'normal', rot: ang, s0: solar ? 0.75 : 0.6, s1: solar ? 1.1 : 0.9, a0: 1, a1: 0, vx: ux * 70, vy: uy * 70 });
+    this.pool.spawn({ ...sv, key: vfxKey('spark', solar), x, y: y - 6, depth: 10.5, life: 0.14, blend: 'add', s0: 0.2, s1: solar ? 0.8 : 0.6, a0: 0.9, a1: 0, rot: rnd() * 3 });
     if (solar) this.pool.spawn({ key: vfxKey('circ_wave', true), x, y: fy, depth: 5.5, life: 0.28, blend: 'normal', s0: 0.08, s1: 0.28, sy: 0.5, a0: 0.9, a1: 0 });
   }
 
