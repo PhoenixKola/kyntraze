@@ -7,6 +7,9 @@ import { vfxKey } from './fxPool';
 
 export const FAM_IDS = ['dragon', 'fox', 'phoenix', 'guardian'] as const;
 export const FAM_KINDS = ['shot', 'burst', 'sigil'] as const;
+export const FAM_FUSE_KINDS = ['wrap', 'crest', 'flare'] as const;
+export const famFuseKey = (id: string, kind: string) => `fam-fuse-${id}-${kind}`;
+export const famFuseUrl = (id: string, kind: string) => `/art/fam/fuse_${id}_${kind}.webp`;
 export const famBodyKey = (id: string, form: number) => `fam-body-${id}-f${form}`;
 export const famBodyUrl = (id: string, form: number) => `/art/fam/${id}_f${form}.webp`;
 export const famFxKey = (id: string, form: number, kind: string) => `fam-fx-${id}-f${form}-${kind}`;
@@ -67,7 +70,9 @@ export class FamiliarLayer {
   }
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
-    const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id; v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
+    const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id;
+    v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.9, pal.edge, 10.6); v.spawn(famFuseKey(id, 'crest'), x, y - 6, 'ring', 1.0, 0.25, 0.62, 0.8, pal.accent, 3.7); v.spawn(famFuseKey(id, 'flare'), x, w.py + 8, 'burst', 0.75, 0.35, 0.6, 0.85, pal.edge, 10.5, 0, 0.5, 0.96);
+    v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
     v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
     if (id === 'dragon') { v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.8, 0.3, 1.15, 0.6, pal.edge, 3.8); v.spawn(famFxKey(id, w.form, 'burst'), x, y - 6, 'burst', 0.6, 0.1, 0.9, 0.7, pal.accent, 10.9); }
     else if (id === 'fox') for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.34; v.spawn(famFxKey(id, w.form, 'shot'), x, y, 'shot', 0.34, 0.2, 0.55, 0.8, i % 2 ? pal.accent : pal.edge, 10.7, a, 0, 0.5); }
@@ -93,8 +98,9 @@ export class FamiliarLayer {
     if (v.prevMode !== f.mode) {
       if (v.prevMode === 'merge' && f.mode === 'gone') this.fuse(v, def, w);
       if (f.mode === 'merge' && v.prevMode !== 'merge') { v.m0x = v.x; v.m0y = v.y; v.trail.length = 0; v.ringT = 0; }
+      if (f.mode === 'merge' && v.prevMode !== 'merge') v.spawn(famFuseKey(def.id, 'wrap'), v.x, v.y, 'ring', FAM_MERGE, 0.28, 0.06, 0.7, pal.accent, 10.6);
       if (f.mode === 'merge' && v.prevMode !== 'merge') v.spawn(fk('sigil'), v.x, v.y + 14, 'ring', 0.5, 0.45, 0.2, 0.85, pal.accent, 3.8);
-      if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
+      if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(famFuseKey(def.id, 'flare'), v.x, v.y + 14, 'burst', 0.6, 0.3, 0.45, 0.8, pal.edge, 10.5, 0, 0.5, 0.96); v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
       v.prevMode = f.mode;
     }
     if (f.mode === 'gone') { v.body.setVisible(false); v.glow.setVisible(false); v.sigil.setVisible(false); v.link.clear(); v.g.clear(); v.tick(dt); return; }

@@ -27,7 +27,7 @@ import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
-import { FAM_FORMS, FAM_HERO_ID, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFxKey, famFxUrl } from '../render/familiarFx';
+import { FAM_FORMS, FAM_HERO_ID, FAM_FUSE_KINDS, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFuseKey, famFuseUrl, famFxKey, famFxUrl } from '../render/familiarFx';
 import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
 import { COMET_FX_NAMES, cometFxKey, cometFxUrl } from '../render/cometFx';
 import { B14_FX_NAMES, b14Key, b14Url } from '../render/b14fx';
@@ -57,6 +57,7 @@ export class BootScene extends Phaser.Scene {
     this.load.json(HAIR_ANCHORS_KEY, '/art/hair-anchors.json');   // B23: per-frame head anchors for the hair rig (optional: without it the hair simply stays pinned)
     this.load.json(F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL); this.load.json(FAM_MANIFEST_KEY, FAM_MANIFEST_URL);   // Celestial Familiars: pose-sheet frame sizes
     for (const h of this.fighters) for (let f = 0; f < FAM_FORMS[h]; f++) for (const kind of FAM_KINDS) this.load.image(famFxKey(FAM_HERO_ID[h], f, kind), famFxUrl(FAM_HERO_ID[h], f, kind));
+    for (const h of this.fighters) for (const kind of FAM_FUSE_KINDS) this.load.image(famFuseKey(FAM_HERO_ID[h], kind), famFuseUrl(FAM_HERO_ID[h], kind));
     B21_GROUPS.forEach(g => this.load.json(b21ManifestKey(g), b21ManifestUrl(g)));   // B21: optional art groups, a missing manifest is ignored
     B22_ART.forEach(n => this.load.image(`b22-${n}`, `art/b22/${n}.png`));
     COMET_FX_NAMES.forEach(n => this.load.image(cometFxKey(n), cometFxUrl(n)));

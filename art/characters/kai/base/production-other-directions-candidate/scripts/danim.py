@@ -273,6 +273,7 @@ def export(path):
     data = {"clips": []}
     for fn in CLIPS:
         c = fn(); frames = []
+        sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', '_shared')); import pose_style; c = pose_style.apply(c, float(SX) if D in ('east','west') else 0.0)
         for ch, order, errs, slots in solve_clip(c):
             frames.append({"bones": {b: {"rot": round(v.get("rot", 0.0), 5), "loc": list(v.get("loc", (0, 0))), "sy": round(v.get("sy", 1.0), 5)} for b, v in ch.items()},
                            "far_leg_front": 1 if order else 0, "slots": slots, "planted_err": errs})

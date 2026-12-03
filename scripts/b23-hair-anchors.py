@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 ART = os.path.join(os.path.dirname(__file__), '..', 'public', 'art')
-APPEARANCES = [('kai', 'kai'), ('kai-f1', 'kaif1'), ('kai-f2', 'kaif2'), ('kai-f3', 'kaif3'), ('ren', 'ren'), ('ren-f1', 'renf1'), ('sora', 'sora'), ('sora-f1', 'soraf1'), ('vex', 'vex'), ('vex-f1', 'vexf1'), ('vex-f2', 'vexf2')]
+APPEARANCES = [('kai', 'kai'), ('kai-f1', 'kaif1'), ('kai-f2', 'kaif2'), ('kai-f3', 'kaif3'), ('ren', 'ren'), ('ren-f1', 'renf1'), ('ren-f2', 'renf2'), ('sora', 'sora'), ('sora-f1', 'soraf1'), ('sora-f2', 'soraf2'), ('vex', 'vex'), ('vex-f1', 'vexf1'), ('vex-f2', 'vexf2')]
 DIRS = ['south', 'north', 'east', 'west']
 SKIP = {'Death', 'Transform'}   # hair is left pinned in these clips (collapse / cinematic: no reliable head)
 
