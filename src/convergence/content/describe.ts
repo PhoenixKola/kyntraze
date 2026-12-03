@@ -31,6 +31,7 @@ export function abilityText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
     case 'summon': return sentence(`conjures ${p.count} ${p.count! > 1 ? 'fighters' : 'fighter'} for ${secs(p.ttl!)} (at most ${p.cap} at once). They do not count as survivors or for traits`);
     case 'energize': return sentence(`grants ${Math.round(p.energy! * k)} energy to ${p.n! >= 8 ? 'every ally' : `${p.n} allies`} within ${p.radius} cells`);
     case 'expose': return sentence(join([`${p.center === 'self' ? `exposes every foe within ${p.radius} cells` : `hits the target for ${dmg} ${arc} damage`}`, status(p.status), p.center === 'self' ? `dealing ${dmg}` : '']));
+    case 'brand': return sentence(`brands the target for ${dmg} ${arc} damage; a moment later the brand detonates for ${Math.round(pw * 0.9)}% attack ${arc} damage on the target and every foe beside it. The blast needs the target alive`);
     case 'zone': return sentence(join([`${p.center === 'self' ? 'pulses around itself' : 'sets the ground burning around the target'} ${p.pulses} times for ${pw}% attack ${arc} damage to foes within ${p.radius} cell${p.radius! > 1 ? 's' : ''}`, status(p.status)]));
   }
 }

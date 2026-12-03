@@ -11,6 +11,7 @@ import { Compendium } from './Compendium';
 import { Modal, Trial, type TrialEnd } from './Trial';
 import '../convergence.css';
 import '../convergence-b57.css';
+import '../convergence-b58.css';
 
 type Screen = 'menu' | 'trial' | 'practice' | 'compendium';
 

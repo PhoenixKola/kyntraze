@@ -3640,3 +3640,45 @@ Prompt:
 16 icons in a 4 by 4 grid, left to right then top to bottom: 1 a hooded duelist sigil (profile); 2 a box with an outgoing arrow (export); 3 a box with an incoming arrow (import); 4 a flame consuming a page (reset); 5 a watchtower with a banner (host a table); 6 an ornate key and door (join); 7 a glowing beacon crystal (server); 8 a stack of cards (deck); 9 a golden trophy (milestone); 10 a blueprint scroll with a ruler (template); 11 a training dummy with a target (practice); 12 a glowing eye above a card (preview); 13 a funnel (filter); 14 a magnifying glass (search); 15 a brass compass rose (travel); 16 a quill over a scroll (battle log);. Each is a bold, simple, richly painted fantasy emblem inside a dark round medallion with a thin metal rim, reading clearly at 40 pixels, all medallions the same size, evenly spaced in an exact grid with clear gaps, on a completely FLAT PURE MAGENTA (#FF00FF) background with no shadows on the background, no magenta inside the medallions. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-03T17:11:06.384Z - b58_arena_paradox.png
+
+- File: b58_arena_paradox.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ce2-9bcf-72f0-8311-c89e1cbbb7e6
+- Reference images: none
+- Seconds: 53.5
+
+Prompt:
+
+```text
+A dimensional expanse: a calm dark glassy floor reflecting a violet void, floating shattered mirror-planes and impossible stairways left and right, soft violet and silver rifts and ripples in the far distance, faint stars, a cool silver-violet glow. The backdrop for a strategy battle board, 16:9 landscape. In the lower middle a wide calm dark flat stage area stays EMPTY and uncluttered for a game board (no grid lines, no markings, no characters, no text). Tall structures at the far left and far right edges frame the scene, the centre of the image is calm, dark and low contrast, strong depth and atmosphere. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T17:11:10.985Z - b58_arena_ashen.png
+
+- File: b58_arena_ashen.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ce2-9bcf-7c22-a68d-aa42673a6090
+- Reference images: none
+- Seconds: 58.1
+
+Prompt:
+
+```text
+A burnt cathedral reliquary: charred black stone floor with dull ember cracks only at the far edges, huge broken gothic arches and fallen reliquary shrines left and right, drifting ash and glowing embers in a smoky orange-red haze, a dim crimson light from high stained windows. The backdrop for a strategy battle board, 16:9 landscape. In the lower middle a wide calm dark flat stage area stays EMPTY and uncluttered for a game board (no grid lines, no markings, no characters, no text). Tall structures at the far left and far right edges frame the scene, the centre of the image is calm, dark and low contrast, strong depth and atmosphere. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light.
+```
+
+## 2026-12-03T17:11:11.830Z - b58_arena_gloam.png
+
+- File: b58_arena_gloam.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23ce2-9bcf-7f11-9fd8-12613b4aa8f0
+- Reference images: none
+- Seconds: 59
+
+Prompt:
+
+```text
+A dim circuit-city vault at dusk: dark slate floor with faint teal conduit lines far from the centre, towering server-spire pylons and cable arches left and right, slow teal and cyan lights drifting in a hazy deep-blue air, small brass accents. The backdrop for a strategy battle board, 16:9 landscape. In the lower middle a wide calm dark flat stage area stays EMPTY and uncluttered for a game board (no grid lines, no markings, no characters, no text). Tall structures at the far left and far right edges frame the scene, the centre of the image is calm, dark and low contrast, strong depth and atmosphere. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light.
+```
+

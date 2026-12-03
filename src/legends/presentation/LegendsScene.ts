@@ -1,4 +1,6 @@
 /** The duel stage. It decides nothing: it plays the engine's ordered events with the real sprite sheets, and can be told to jump to the final picture at any moment. */
+import { famPalette } from '../../content/familiars';
+import { grayKey } from '../../game/render/vexTint';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import { REVEAL, isPainted } from '../../tactics/presentation/choreo';
@@ -148,12 +150,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   }
   /** A champion changes state: the table darkens, the old shape whites out, the new one performs its own arrival under the state's sigil. */
   /** the beast's Overdrive fusion art (spirit wrap closing in, crest behind the champion, flare at its feet); loaded on first use */
-  private async fuseArt(hero: string, at: Point, scale: number) {
+  private async fuseArt(hero: string, at: Point, scale: number, stage = 0) {
     const sp = ({ kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' } as Record<string, string>)[hero]; if (!sp || this.skipping || this.dead) return;
     const keys = (['wrap', 'crest', 'flare'] as const).map(k => [k, `lg-fuse-${sp}-${k}`, `${ASSET_BASE}art/fam/fuse_${sp}_${k}.webp`] as const), miss = keys.filter(([, k]) => !this.textures.exists(k));
     if (miss.length) await new Promise<void>(res => { for (const [, k, url] of miss) this.load.image(k, url); this.load.once(Phaser.Loader.Events.COMPLETE, () => res()); this.load.start(); });
     if (this.dead || this.skipping) return;
-    const put = (k: string, x: number, y: number, w0: number, w1: number, ms: number, depth: number, oy = 0.5) => { const im = this.add.image(x, y, k).setOrigin(0.5, oy).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setAlpha(0.9); const f = (w: number) => (w * scale) / Math.max(1, im.width); im.setScale(f(w0)); this.props.add(im); void this.tw(im, { scaleX: f(w1), scaleY: f(w1), alpha: 0 }, ms * this.pace, 'Quad.easeOut').then(() => { this.props.delete(im); im.destroy(); }); };
+    const pal = famPalette(hero as 'kai', stage), put = (k: string, x: number, y: number, w0: number, w1: number, ms: number, depth: number, oy = 0.5) => { const im = this.add.image(x, y, grayKey(this, k)).setOrigin(0.5, oy).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setAlpha(0.9).setTint(k.endsWith('crest') ? pal.accent : pal.edge); const f = (w: number) => (w * scale) / Math.max(1, im.width); im.setScale(f(w0)); this.props.add(im); void this.tw(im, { scaleX: f(w1), scaleY: f(w1), alpha: 0 }, ms * this.pace, 'Quad.easeOut').then(() => { this.props.delete(im); im.destroy(); }); };
     put(keys[0][1], at.x, at.y, 340, 80, 520, 72); put(keys[1][1], at.x, at.y - 8, 190, 400, 900, 54); put(keys[2][1], at.x, at.y + 62 * scale, 150, 260, 700, 72, 0.96);
   }
   private async transform(old: Actor, u: SnapUnit, kind: 'awaken' | 'fuse' | 'revert') {
@@ -175,7 +177,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     if (big) { const fl = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0xffffff, 0.9).setDepth(80); this.props.add(fl); void this.tw(fl, { fillAlpha: 0 }, 520, 'Quad.easeOut').then(() => { this.props.delete(fl); fl.destroy(); }); this.burst({ x: a.chest.x, y: a.chest.y }, tint, 44, 160); this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 }); this.shake(0.018, 560); lgCue('core'); this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint); }
     void this.tw(white, { alpha: 0, scaleX: white.scaleX * 1.5, scaleY: white.scaleY * 1.5 }, 460).then(() => { this.props.delete(white); white.destroy(); });
     if (kind === 'fuse') void this.tw(a, { presence: 1 }, 700, 'Back.easeOut');
-    if (kind === 'fuse') void this.fuseArt(def.hero!, { x: a.chest.x, y: a.chest.y }, home.scale);
+    if (kind === 'fuse') void this.fuseArt(def.hero!, { x: a.chest.x, y: a.chest.y }, home.scale, def.stage ?? 0);
     if (big && a.has('Transform')) { const t = a.clip('Transform', 1.2); await this.wait(Math.min(1300, t.total)); } else await this.wait(big ? 900 : 320);
     if (stage) await stage();
     await this.tw(dim, { fillAlpha: 0 }, 240); this.props.delete(dim); dim.destroy();

@@ -1,4 +1,5 @@
 /** Celestial Familiars (view): draws every fighter's companion from the simulation's `fam` state alone (solo, local co-op slot 2, and the online partner's snapshot view), so each player sees every beast. Body = ImageGen pose sheet (idle 0-3, move 4-7, windup 8, strike 9, recover 10, hit 11); the Overdrive fusion, the re-forming, strike streaks, impacts and the hero-beast link are layered on top with the effect sprites. */
+import { grayKey } from './vexTint';
 import Phaser from 'phaser';
 import type { Familiar, GameState } from '../../sim/GameState';
 import { FAMILIARS, FAM_FORMS, FAM_MERGE, FAM_REFORM, FAM_SPAWN, famForm, famPalette, type FamiliarDef } from '../../content/familiars';
@@ -36,6 +37,7 @@ class FamView {
   hide() { this.body.setVisible(false); this.glow.setVisible(false); this.sigil.setVisible(false); this.g.clear(); this.link.clear(); this.fresh = true; this.prevMode = ''; }
   spawn(tex: string, x: number, y: number, kind: Fx['kind'], life: number, s0: number, s1: number, a: number, tint: number, depth = 10.7, rot = 0, ox = 0.5, oy = 0.5, vx = 0, vy = 0) {
     if (!this.scene.textures.exists(tex) || this.fx.length > 28) return;
+    if (tex.startsWith('fam-fuse-')) tex = grayKey(this.scene, tex);   // the fusion art is painted orange: multiplying it by silver/blue lands on orange or olive, so shade it neutral and let the form tint colour it
     const img = this.scene.add.image(x, y, tex).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setDepth(depth).setRotation(rot).setOrigin(ox, oy).setAlpha(a); this.fx.push({ img, life, max: life, kind, s0, s1, a, vx, vy });
   }
   tick(dt: number) {

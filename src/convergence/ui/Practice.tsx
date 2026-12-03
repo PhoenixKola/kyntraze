@@ -1,6 +1,7 @@
 /** Practice sandbox: arrange both sides freely (up to eight a side, any rank, repeats allowed), choose the seed, then run, pause, step and reset the same deterministic battle used by the Trial. The 8v8 fixture is a layout stress aid, not a match. */
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { simulate, type BattleResult, type BattleSpec } from '../core/battle';
+import { simulate, type BattleOpts, type BattleResult, type BattleSpec } from '../core/battle';
+import { FORM_COUNT, FAM_OF, type HeroId } from '../content/forms';
 import { CELLS, NEAR_CELLS, cellId, isNear, neighbors, centre, rowOf, colOf } from '../core/hex';
 import { UNIT, UNITS } from '../content/units';
 import { RELICS, RELIC, relicFits } from '../content/relics';
@@ -15,6 +16,8 @@ import { Stage, type StageApi } from './Stage';
 import { Btn, Portrait, Seg, Stat } from './kit';
 import { Modal } from './Trial';
 import { OptionsPanel } from './Options';
+import { ReportButton } from './Report';
+import { heroOfFamiliar } from './Forms';
 
 interface Placed { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number; relic?: string }
 /** the same modifier sources the match applies: active traits for their carriers plus the chosen relic */
@@ -35,12 +38,14 @@ export function Practice({ art, settings, onSettings, onExit }: { art: ArtTables
 
 function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; settings: Settings; onSettings: (s: Settings) => void; onExit: () => void }) {
   const { scene, proj, layout } = api, [, bump] = useReducer((n: number) => n + 1, 0);
-  const [units, setUnits] = useState<Placed[]>(SAMPLE), [def, setDef] = useState('kai'), [relic, setRelic] = useState(''), [useTraits, setUseTraits] = useState(true), [rank, setRank] = useState<1 | 2 | 3>(1), [side, setSide] = useState<0 | 1>(0), [seed, setSeed] = useState(7), [mode, setMode] = useState<'arrange' | 'run' | 'done'>('arrange');
+  const [units, setUnits] = useState<Placed[]>(SAMPLE), [def, setDef] = useState('kai'), [relic, setRelic] = useState(''), [useTraits, setUseTraits] = useState(true), [rank, setRank] = useState<1 | 2 | 3>(1), [side, setSide] = useState<0 | 1>(0), [seed, setSeed] = useState(7), [fixForm, setFixForm] = useState<0 | 1 | 2 | 3>(0), [fixBond, setFixBond] = useState(false), [mode, setMode] = useState<'arrange' | 'run' | 'done'>('arrange');
   const [res, setRes] = useState<BattleResult | null>(null), [paused, setPaused] = useState(false), [speed, setSpeed] = useState<1 | 1.5 | 2>(settings.speed), [menu, setMenu] = useState(false), [hover, setHover] = useState(-1), [cursor, setCursor] = useState(cellId(3, 5)), [note, setNote] = useState('');
   const uidRef = useRef(1000), stageEl = api.host;
   useEffect(() => { cvVolume(settings); }, [settings]);
   useEffect(() => { cvMusic(!settings.mute && settings.music > 0); return () => cvMusic(false); }, [settings.mute, settings.music]);
-  const view = useMemo<ViewUnit[]>(() => units.map(u => ({ ...u })), [units]);
+  const view = useMemo<ViewUnit[]>(() => units.map(u => {
+    const d = UNIT[u.def], h = (d.hero ?? heroOfFamiliar(u.def)) as HeroId | null; return { ...u, stage: h ? Math.min(FORM_COUNT[h] - 1, fixForm) : 0 };
+  }), [units, fixForm]);
   useEffect(() => { if (mode === 'arrange') scene?.setUnits(view, {}); }, [scene, view, mode]);
   useEffect(() => { scene?.setMarks({ selected: -1, legal: mode === 'arrange' ? NEAR_CELLS.filter(c => side === 0 && !units.some(u => u.cell === c)) : [], illegal: [], hover: mode === 'arrange' ? hover : -1, cursor: -1 }); }, [scene, mode, hover, side, units]);
   const count = (s: 0 | 1) => units.filter(u => u.side === s).length;
@@ -51,9 +56,15 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
     if (count(side) >= 8) { setNote('A side holds at most eight units.'); cvSfx('deny'); return; }
     setUnits([...units, { uid: ++uidRef.current, def, rank, side, cell, relic: relic && relicFits(RELIC[relic], UNIT[def]).ok ? relic : undefined }]); cvSfx('place'); setNote('');
   };
+  /** fixtures only (never a real match): start heroes in a later form and/or with their matched familiar's Bond full, so rare states can be inspected */
+  const fixtureOpts = (): BattleOpts => {
+    const o: BattleOpts = { form0: {}, res0: {}, bond0: {} };
+    for (const u of units) { const h = UNIT[u.def].hero as HeroId | undefined; if (!h) continue; const last = FORM_COUNT[h] - 1, st = Math.min(last, fixForm); o.form0![u.uid] = st; if (fixBond && units.some(f => f.side === u.side && UNIT[f.def].foe === `fam-${FAM_OF[h]}`)) o.bond0![u.uid] = 100; }
+    return o;
+  };
   const run = () => {
     if (!units.some(u => u.side === 0) || !units.some(u => u.side === 1)) { setNote('Both sides need at least one unit.'); cvSfx('deny'); return; }
-    const specs: BattleSpec[] = units.map(u => ({ uid: u.uid, def: u.def, rank: u.rank, side: u.side, cell: u.cell, mods: practiceMods(units, u, useTraits) })), r = simulate(specs, seed); setRes(r); setMode('run'); setPaused(false); setNote('');
+    const specs: BattleSpec[] = units.map(u => ({ uid: u.uid, def: u.def, rank: u.rank, side: u.side, cell: u.cell, mods: practiceMods(units, u, useTraits) })), r = simulate(specs, seed, fixtureOpts()); setRes(r); setMode('run'); setPaused(false); setNote('');
     scene?.play(r, view, () => setMode('done')); scene?.setSpeed(speed);
   };
   const reset = () => { scene?.clearUnits(); setMode('arrange'); setRes(null); setPaused(false); bump(); };
@@ -83,6 +94,9 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
     {!layout.compact && <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: layout.sideW + 30, bottom: layout.insets.bottom + 8 }} aria-label="Battle summary">
       <section className="cv-card"><h3>BATTLE</h3><div className="cv-strip"><Stat k="NEAR" v={count(0)}/><Stat k="FAR" v={count(1)}/></div>
         {([0, 1] as const).map(sd => <div key={sd} className="cv-chips" aria-label={`${sd === 0 ? 'Near' : 'Far'} side traits`}>{activeTraits(units.filter(x => x.side === sd).map(x => x.def)).filter(t => t.tier >= 0).map(t => <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier}/>)}</div>)}
+        <details className="cv-fixture" data-testid="cv-pr-fixture"><summary>AWAKENING FIXTURE</summary><p>Practice only. Real matches always start every hero in the base form.</p>
+          <div className="cv-field stack"><div><b>Heroes start in form</b></div><Seg<0 | 1 | 2 | 3> label="Starting form" value={fixForm} onChange={setFixForm} options={[{ v: 0, label: 'BASE' }, { v: 1, label: 'I' }, { v: 2, label: 'II' }, { v: 3, label: 'III' }]}/></div>
+          <label className="cv-field wide cv-check"><input type="checkbox" checked={fixBond} onChange={e => setFixBond(e.target.checked)} data-testid="cv-pr-bond"/><span>Matched familiars start with full Bond</span></label></details>
         {res && <ul className="cv-income" data-testid="cv-pr-result"><li><span>Winner</span><b>{res.winner === null ? 'Draw' : res.winner === 0 ? 'Near' : 'Far'}</b></li><li><span>Length</span><b>{(res.ticks / 20).toFixed(1)} s</b></li><li><span>Ended by</span><b>{res.reason}</b></li><li><span>Hash</span><b>{res.hash.toString(16)}</b></li></ul>}
         {mode === 'done' && res && <ul className="cv-dmg">{units.map(u => <li key={u.uid} className={res.survivors.includes(u.uid) ? '' : 'ko'}><Portrait def={u.def}/><span>{UNIT[u.def].name}</span><b>{t[u.uid]?.dealt ?? 0}</b></li>)}</ul>}</section>
     </aside>}
@@ -98,9 +112,11 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
       <div className="cv-pr-row">
         {layout.compact && mode === 'arrange' && <><label className="cv-field"><span>Unit</span><select value={def} onChange={e => setDef(e.target.value)} data-testid="cv-pr-def">{UNITS.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
           <Btn onClick={() => setSide(side === 0 ? 1 : 0)} data-testid="cv-pr-side">SIDE: {side === 0 ? 'NEAR' : 'FAR'}</Btn><Btn onClick={() => setRank(rank === 3 ? 1 : ((rank + 1) as 1 | 2 | 3))} data-testid="cv-pr-rank">{'★'.repeat(rank)}</Btn></>}
+        {layout.compact && mode === 'arrange' && <><label className="cv-field"><span>Start form</span><select value={fixForm} onChange={e => setFixForm(Number(e.target.value) as 0 | 1 | 2 | 3)} data-testid="cv-pr-form-c"><option value={0}>Base</option><option value={1}>Form I</option><option value={2}>Form II</option><option value={3}>Form III</option></select></label><label className="cv-field cv-check"><input type="checkbox" checked={fixBond} onChange={e => setFixBond(e.target.checked)} data-testid="cv-pr-bond"/><span>Full Bond</span></label></>}
         <label className="cv-field"><span>Seed</span><input type="number" min={1} max={4294967295} value={seed} onChange={e => setSeed(Math.max(1, Math.floor(Number(e.target.value) || 1)))} disabled={mode === 'run'} data-testid="cv-pr-seed"/></label>
         {mode === 'arrange' && <><Btn v="primary" onClick={run} data-testid="cv-pr-run" data-pad-default>RUN BATTLE</Btn><Btn onClick={() => { setUnits(SAMPLE); setNote(''); }} data-testid="cv-pr-sample">SAMPLE 4v4</Btn><Btn onClick={() => { setUnits(STRESS()); setNote('Layout stress fixture: 8 against 8 for checking readability. It is not a match.'); }} data-testid="cv-pr-stress">8v8 LAYOUT FIXTURE</Btn><Btn v="quiet" onClick={() => setUnits([])} data-testid="cv-pr-clear">CLEAR</Btn><Btn v="quiet" onClick={() => setSeed(s => (s % 4294967295) + 1)} data-testid="cv-pr-seed-next">NEW SEED</Btn></>}
         {mode === 'run' && <><Btn onClick={() => { const p = !paused; scene?.pause(p); setPaused(p); }} data-testid="cv-ctl-pause">{paused ? 'RESUME' : 'PAUSE'}</Btn><Btn onClick={() => { scene?.step(); setPaused(true); }} data-testid="cv-ctl-step">STEP 1 TICK</Btn><Btn onClick={() => { const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; setSpeed(n); scene?.setSpeed(n); onSettings({ ...settings, speed: n }); }} data-testid="cv-ctl-speed">SPEED {speed}×</Btn><Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">SKIP</Btn><Btn v="danger" onClick={reset} data-testid="cv-pr-reset">RESET</Btn></>}
+        {mode === 'done' && res && <ReportButton r={res} units={units}/>}
         {mode === 'done' && <><Btn v="primary" onClick={reset} data-testid="cv-pr-reset" data-pad-default>BACK TO ARRANGING</Btn><Btn onClick={() => { reset(); setTimeout(run, 80); }} data-testid="cv-pr-again">RUN AGAIN</Btn></>}
         <span className="cv-sub" aria-hidden="true">{mode === 'arrange' ? (layout.compact ? 'Tap a cell to place; tap a unit to remove it.' : 'Pick a unit and a side, then click a cell to place it. Click a placed unit to remove it.') : ''}</span>
       </div>

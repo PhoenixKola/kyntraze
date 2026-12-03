@@ -6,6 +6,7 @@ import { Btn, Portrait, Seg } from './kit';
 import { TierGem, TraitChip, UnitBrief } from './Brief';
 import { Modal } from './Trial';
 import { TIER } from './data';
+import { FormsPanel, hasFormsTab } from './Forms';
 
 const PAGE = 12, COLS = 4;
 const COMPS: { name: string; units: string[]; plan: string }[] = [
@@ -53,6 +54,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
       <aside className="cv-comp-side" aria-label={`${u.name} details`} data-testid="cv-comp-detail" data-unit={u.id}>
         <button type="button" className="cv-zoom" onClick={() => setZoom(true)} aria-label={`Enlarge the art of ${u.name}`} data-testid="cv-comp-zoom"><Portrait def={u.id}/><span>ZOOM</span></button>
         <UnitBrief def={u.id}/>
+        {hasFormsTab(u.id) && <details className="cv-comp-forms" data-testid="cv-comp-forms"><summary>{u.hero ? 'AWAKENINGS & FUSION' : 'BOND & FUSION'}</summary><FormsPanel def={u.id} partnerOnBoard={false}/></details>}
       </aside>
     </div>
     {zoom && <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}><div className="cv-zoomed"><Portrait def={u.id}/></div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">CLOSE</Btn></div></Modal>}

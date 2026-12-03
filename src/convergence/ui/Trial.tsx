@@ -22,6 +22,7 @@ import { Inspector } from './Inspector';
 import { doctrineIcon, neutralIcon } from './data';
 import { useEased } from './hooks';
 import { OptionsPanel } from './Options';
+import { ReportButton } from './Report';
 
 type UiPhase = 'prep' | 'locked' | 'combat' | 'result' | 'over';
 export interface TrialEnd { won: boolean; integrity: number; rounds: number; seed: number }
@@ -269,6 +270,7 @@ function ResultCard({ m, r, seats, phase, onNext }: { m: Match; r: BattleResult;
     <header><strong>{you === 'win' ? 'VICTORY' : you === 'loss' ? 'DEFEAT' : 'DRAW'}</strong><small>{n ? `${n.name} · ` : ''}{r.reason === 'cap' ? 'Time ran out: decided by remaining health' : r.reason === 'draw' ? 'Nothing left standing on either side' : `Round ${L.round} · ${(r.ticks / 20).toFixed(1)} s`}</small></header>
     <div className="cv-res-cols"><div><h4>YOUR UNITS · damage</h4><ul>{mine.map(row)}</ul></div><div><h4>{n ? n.name.toUpperCase() : 'RIVAL UNITS'} · damage</h4><ul>{foes.map(row)}</ul></div></div>
     <footer><span className="loss">{L.damage[0] > 0 ? `You lose ${L.damage[0]} Integrity` : 'You keep your Integrity'}{L.kind === 'pvp' && L.damage[1] > 0 ? ` · Rival loses ${L.damage[1]}` : ''}{n && L.winner === 0 ? ' · Reward waiting' : ''}{gain > 0 ? ` · +${gain} Aether next planning` : ''}</span>
+      <ReportButton r={r} units={seats} you={0}/>
       {phase === 'result' && <Btn v="primary" onClick={onNext} data-testid="cv-next" data-pad-default>{last ? 'SEE THE TRIAL RESULT' : `NEXT: ROUND ${m.round + 1}`}</Btn>}</footer>
   </section>;
 }

@@ -36,20 +36,22 @@ describe('battle', () => {
       const folded = foldEvents(r.events); const occ = new Map<number, number>();
       for (const sp of specs) expect(folded[sp.uid]).toBeTruthy();
       // replay positions tick by tick: no two units ever share a cell (a mover holds both its cell and its destination)
-      const cell = new Map<number, number>(), dest = new Map<number, number>(), alive = new Set(specs.map(s => s.uid));
+      const cell = new Map<number, number>(), dest = new Map<number, number>(), alive = new Set(specs.map(s => s.uid)), away = new Set<number>();
       for (const sp of specs) cell.set(sp.uid, sp.cell);
       const arrive: { at: number; uid: number }[] = []; let lastTick = 0;
-      const check = () => { occ.clear(); for (const uid of alive) for (const c of [cell.get(uid)!, dest.get(uid) ?? -1]) { if (c < 0) continue; expect(occ.has(c), `cell ${c} twice (seed ${k})`).toBe(false); occ.set(c, uid); } };
+      const check = () => { occ.clear(); for (const uid of alive) if (!away.has(uid)) for (const c of [cell.get(uid)!, dest.get(uid) ?? -1]) { if (c < 0) continue; expect(occ.has(c), `cell ${c} twice (seed ${k})`).toBe(false); occ.set(c, uid); } };
       for (const e of r.events) {
         if (e.tick !== lastTick) { for (const a of arrive.filter(x => x.at <= e.tick)) { if (dest.has(a.uid)) { cell.set(a.uid, dest.get(a.uid)!); dest.delete(a.uid); } } for (let i = arrive.length - 1; i >= 0; i--) if (arrive[i].at <= e.tick) arrive.splice(i, 1); check(); lastTick = e.tick; }
         if (e.kind === 'move') { dest.set(e.actor, e.to); arrive.push({ at: e.tick + e.dur, uid: e.actor }); }
+        if (e.kind === 'merge') { away.add(e.actor); dest.delete(e.actor); }
+        if (e.kind === 'reform' && e.cell >= 0) { away.delete(e.actor); cell.set(e.actor, e.cell); }
         if (e.kind === 'dash') cell.set(e.actor, e.to);
         if (e.kind === 'knock') cell.set(e.target, e.to);
         if (e.kind === 'summon') { alive.add(e.actor); cell.set(e.actor, e.cell); }
         if (e.kind === 'death' || e.kind === 'expire') { alive.delete(e.actor); dest.delete(e.actor); }
         check();
       }
-      for (const sp of specs) { const f = folded[sp.uid]; expect(f.alive).toBe(r.survivors.includes(sp.uid)); expect(f.hp).toBeGreaterThanOrEqual(0); if (f.alive) expect(f.hp).toBeLessThanOrEqual(f.max); }
+      for (const sp of specs) { const f = folded[sp.uid]; expect(f.alive && !f.away).toBe(r.survivors.includes(sp.uid)); expect(f.hp).toBeGreaterThanOrEqual(0); if (f.alive) expect(f.hp).toBeLessThanOrEqual(f.max); }
       if (r.reason === 'wipe') expect(r.winner === 0 ? specs.filter(s => s.side === 1).every(s => !folded[s.uid].alive) : specs.filter(s => s.side === 0).every(s => !folded[s.uid].alive)).toBe(true);
       let healthy = true; for (const e of r.events) if (e.kind === 'hit' || e.kind === 'heal') healthy = healthy && e.hp >= 0; expect(healthy).toBe(true);
     }
