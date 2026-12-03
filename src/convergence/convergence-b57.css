@@ -95,7 +95,7 @@ button.cv-isl:focus-visible { outline: 3px solid var(--brass-hi); outline-offset
 .cv-ccard kbd { position: absolute; left: 8px; top: 8px; } .cv-ccard.kind-economy { border-color: #e6c06a; } .cv-ccard.kind-combat { border-color: #ff8a7a; } .cv-ccard.kind-formation { border-color: #7ee6d2; } .cv-ccard.aeth { border-color: #ffe08a; }
 
 /* ------------------------------------------------------------------ compendium */
-.cv-comp { display: grid; grid-template-rows: auto minmax(0, 1fr); background: #0b0813; overflow: hidden; } .cv-menu-shade.solid { background: radial-gradient(ellipse at 30% 0%, #251a42, #0b0813 70%); }
+.cv-comp { display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: #0b0813; overflow: hidden; } .cv-menu-shade.solid { background: radial-gradient(ellipse at 30% 0%, #251a42, #0b0813 70%); }
 .cv-comp > .cv-menu-shade { position: absolute; inset: 0; } .cv-comp > :not(.cv-menu-shade) { position: relative; }
 .cv-comp-top { display: flex; align-items: center; gap: 1em; padding: .8em max(14px, calc(30 * var(--cu))); border-bottom: 1px solid #ffffff22; } .cv-comp-top h1 { margin: 0; font: 700 clamp(16px, calc(26 * var(--cu)), 30px) var(--serif); letter-spacing: .18em; color: var(--gold); flex: 1; }
 .cv-search input { background: #1a1430; border: 1px solid #ffffff33; border-radius: 3px; color: var(--text); padding: .6em .9em; min-width: min(30vw, 320px); font: 600 14px var(--sans); } .cv-search input:focus { outline: 3px solid var(--brass-hi); outline-offset: 1px; }

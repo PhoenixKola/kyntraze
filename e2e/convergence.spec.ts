@@ -6,7 +6,7 @@ const MATRIX: [number, number][] = [[1920, 1080], [1366, 768], [1280, 720], [960
 async function open(page: Page, w = 1920, h = 1080) {
   await page.setViewportSize({ width: w, height: h }); await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor();
 }
-async function trial(page: Page) { await page.getByTestId('cv-play').click(); await page.getByTestId('cv-trial').waitFor(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 }); }
+async function trial(page: Page) { await page.getByTestId('cv-play').click(); await page.getByTestId('cv-start').click(); await page.getByTestId('cv-trial').waitFor(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 }); }
 async function overflow(page: Page) { return page.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, y: document.documentElement.scrollHeight - innerHeight })); }
 async function inView(page: Page, id: string) { const b = await page.getByTestId(id).boundingBox(); const vp = page.viewportSize()!; expect(b, id).not.toBeNull(); expect(b!.x, id).toBeGreaterThanOrEqual(-1); expect(b!.y, id).toBeGreaterThanOrEqual(-1); expect(b!.x + b!.width, id).toBeLessThanOrEqual(vp.width + 1); expect(b!.y + b!.height, id).toBeLessThanOrEqual(vp.height + 1); }
 const aether = async (page: Page) => Number(await page.getByTestId('cv-aether').getAttribute('data-value'));
@@ -32,7 +32,7 @@ test('title tile fits and the shell has no overflow across the viewport matrix',
 
 test('portrait shows the rotate prompt and nothing overflows', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 900 }); await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor();
-  const msg = await page.evaluate(() => getComputedStyle(document.querySelector('.cv-menu')!, '::after').content); expect(msg).toContain('Rotate'); expect(await overflow(page)).toEqual({ x: 0, y: 0 });
+  const msg = await page.evaluate(() => getComputedStyle(document.querySelector('.cv-home')!, '::after').content); expect(msg).toContain('Rotate'); expect(await overflow(page)).toEqual({ x: 0, y: 0 });
   await page.screenshot({ path: `${dir}/portrait.png` });
 });
 
@@ -152,7 +152,7 @@ test('entering and leaving Convergence repeatedly leaves the title and other mod
 test('pad path: the default action and cancel markers drive the menu', async ({ page }) => {
   await open(page, 1280, 720);
   expect(await page.locator('[data-pad-default]').count()).toBe(1); expect(await page.locator('[data-pad-cancel]').count()).toBe(1);
-  await page.getByTestId('cv-play').focus(); await page.keyboard.press('Enter'); await page.getByTestId('cv-trial').waitFor();
+  await page.getByTestId('cv-play').focus(); await page.keyboard.press('Enter'); await page.getByTestId('cv-start').click(); await page.getByTestId('cv-trial').waitFor();
   await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 });
   expect(await page.locator('[data-pad-default]').count()).toBeGreaterThanOrEqual(1);
 });

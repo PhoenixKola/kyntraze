@@ -11,7 +11,7 @@ import { RULES_VERSION, simulate, type BattleResult, type BattleSpec } from './b
 import { NEAR_CELLS, isNear, mirror, rowOf } from './hex';
 import { Rng, hash32 } from './rng';
 
-export const RULES = { version: RULES_VERSION, integrity: 80, aether: 10, level: 2, maxLevel: 8, bench: 8, shop: 5, reroll: 2, xpBuy: 4, xpCost: 4, xpPerRound: 2, xpNeed: [4, 6, 10, 16, 24, 36], baseIncome: 5, interestCap: 3, prepSeconds: 45, trialRounds: 6, maxRounds: 30, neutralFail: 2, neutralAether: 2, maxSeats: 8,
+export const RULES = { version: RULES_VERSION, integrity: 80, aether: 10, level: 2, maxLevel: 8, bench: 8, shop: 5, reroll: 2, xpBuy: 4, xpCost: 4, xpPerRound: 2, xpNeed: [4, 6, 10, 16, 24, 36], baseIncome: 5, interestCap: 3, prepSeconds: 45, trialRounds: 6, maxRounds: 30, neutralFail: 2, neutralAether: 2, maxSeats: 8, dmgBase: 4, dmgRamp: 2, dmgCap: 28,
   odds: { 2: [80, 20, 0, 0, 0], 3: [60, 35, 5, 0, 0], 4: [45, 35, 18, 2, 0], 5: [30, 40, 25, 5, 0], 6: [20, 35, 30, 13, 2], 7: [15, 25, 35, 20, 5], 8: [10, 20, 30, 30, 10] } as Record<number, number[]> } as const;
 export type Seat = number;
 export interface Piece { uid: number; def: string; rank: 1 | 2 | 3; /** relic instance ids */ gear: number[] }
@@ -26,7 +26,9 @@ export interface RoundResult { round: number; kind: 'neutral' | 'pvp'; foe: Seat
 export interface Match {
   v: 2; rules: string; seed: number; round: number; roundCap: number; phase: 'prep' | 'combat' | 'over'; seats: SeatState[]; pool: Record<string, number>; nextUid: number; relics: Record<number, string>; nextRelic: number;
   last: RoundResult | null; history: RoundResult[]; outcome: PairOutcome[] | null; winner: Seat | null; placements: Seat[]; botSeq: number; eliminations: number;
+  /** the exact specs and seed of every fight of the round being resolved, so any pairing can be replayed to the same hash */ fights: FightLog[];
 }
+export interface FightLog { a: Seat; b: Seat | null; neutral: string | null; specs: BattleSpec[]; seed: number }
 export type Loc = { bench: number } | { cell: number };
 export type Done = { ok: true } | { ok: false; reason: string };
 const ok: Done = { ok: true }, no = (reason: string): Done => ({ ok: false, reason });
@@ -65,7 +67,7 @@ function blankSeat(id: Seat, human: boolean): SeatState {
 }
 export function newMatch(seed: number, seats = 2, roundCap: number = seats === 2 ? RULES.trialRounds : RULES.maxRounds): Match {
   const pool: Record<string, number> = {}; for (const u of UNITS) pool[u.id] = budget(u.id);
-  const m: Match = { v: 2, rules: RULES.version, seed: seed >>> 0, round: 1, roundCap, phase: 'prep', seats: Array.from({ length: Math.max(2, Math.min(RULES.maxSeats, seats)) }, (_, i) => blankSeat(i, i === 0)), pool, nextUid: 1, relics: {}, nextRelic: 1, last: null, history: [], outcome: null, winner: null, placements: [], botSeq: 0, eliminations: 0 };
+  const m: Match = { v: 2, rules: RULES.version, seed: seed >>> 0, round: 1, roundCap, phase: 'prep', seats: Array.from({ length: Math.max(2, Math.min(RULES.maxSeats, seats)) }, (_, i) => blankSeat(i, i === 0)), pool, nextUid: 1, relics: {}, nextRelic: 1, last: null, history: [], outcome: null, winner: null, placements: [], botSeq: 0, eliminations: 0, fights: [] };
   for (const s of m.seats) rollShop(m, s);
   return m;
 }
@@ -233,7 +235,7 @@ export function modsOf(m: Match, s: SeatState, uid: number, defs = fieldedDefs(s
 export const statsOf = (def: string, rank: 1 | 2 | 3, mods: Partial<Mods> = {}) => { const d = UNIT[def], k = RANK_STAT[rank]; return { hp: Math.floor(d.hp * k * (1 + (mods.hpPct ?? 0) / 100)), atk: Math.floor(d.atk * k * (1 + (mods.atkPct ?? 0) / 100)), armor: d.armor + (mods.armor ?? 0), resist: d.resist + (mods.resist ?? 0) }; };
 
 /* ------------------------------------------------------------------------------------ pairings and battles */
-function seatSpecs(m: Match, s: SeatState, side: 0 | 1): BattleSpec[] {
+export function seatSpecs(m: Match, s: SeatState, side: 0 | 1): BattleSpec[] {
   const defs = fieldedDefs(s), states = traitStates(s, defs), out: BattleSpec[] = [];
   for (const [c, u] of Object.entries(s.board)) { const p = s.pieces[u]; out.push({ uid: p.uid, def: p.def, rank: p.rank, side, cell: side === 0 ? Number(c) : mirror(Number(c)), mods: modsOf(m, s, u, defs, states) }); }
   return out;
@@ -260,25 +262,25 @@ export function pairingsFor(m: Match): { a: Seat; b: Seat | null }[] {
   }
   return best.sort((x, y) => x.a - y.a);
 }
-const lossDamage = (round: number, survivors: number) => Math.min(20, 2 + Math.floor(round / 4) + survivors);
+const lossDamage = (round: number, survivors: number) => Math.min(RULES.dmgCap, RULES.dmgBase + Math.floor(round / RULES.dmgRamp) + survivors);
 
 /** locks every formation and fights the round for all seats; returns the local seat's battle for playback. Nothing is applied to the roster until `resolve` */
 export function fight(m: Match, seat: Seat = 0): BattleResult | null {
   if (m.phase !== 'prep') return null;
   for (const s of m.seats) while (s.pending.length) { if (!choose(m, s.id, firstLegal(s)).ok) s.pending.shift(); }
   m.phase = 'combat'; const neutral = neutralFor(m.round), outcome: PairOutcome[] = []; let view: BattleResult | null = null, viewPair: PairOutcome | null = null;
-  const run = (specs: BattleSpec[], key: number) => simulate(specs, hash32(m.seed, 'fight', m.round, key));
+  m.fights = []; const run = (specs: BattleSpec[], key: number, a: Seat, b: Seat | null, nid: string | null) => { const seed = hash32(m.seed, 'fight', m.round, key); m.fights.push({ a, b, neutral: nid, specs, seed }); return simulate(specs, seed); };
   const count = (r: BattleResult, a: number[]): [number, number] => { let x = 0, y = 0; for (const u of r.survivors) { if (a.includes(u)) x++; else y++; } return [x, y]; };
   if (neutral) {
     for (const s of alive(m)) {
-      const specs = [...seatSpecs(m, s, 0), ...neutralSpecs(neutral)]; const r = run(specs, s.id), mine = specs.filter(x => x.side === 0).map(x => x.uid), sv = count(r, mine);
+      const specs = [...seatSpecs(m, s, 0), ...neutralSpecs(neutral)]; const r = run(specs, s.id, s.id, null, neutral.id), mine = specs.filter(x => x.side === 0).map(x => x.uid), sv = count(r, mine);
       const won = r.winner === 0, o: PairOutcome = { a: s.id, b: null, echo: false, winner: won ? s.id : null, reason: r.reason, hash: r.hash, ticks: r.ticks, survivors: sv, damage: [won ? 0 : RULES.neutralFail, 0], neutral: neutral.id };
       if (!won && r.winner === null) o.damage = [0, 0]; outcome.push(o); if (s.id === seat) { view = r; viewPair = o; }
     }
   } else {
     for (const [i, p] of pairingsFor(m).entries()) {
       const other = p.b ?? echoOf(m, p.a); if (other === null) continue;
-      const specs = [...seatSpecs(m, m.seats[p.a], 0), ...seatSpecs(m, m.seats[other], 1)], r = run(specs, i), mine = specs.filter(x => x.side === 0).map(x => x.uid), sv = count(r, mine);
+      const specs = [...seatSpecs(m, m.seats[p.a], 0), ...seatSpecs(m, m.seats[other], 1)], r = run(specs, i, p.a, p.b, null), mine = specs.filter(x => x.side === 0).map(x => x.uid), sv = count(r, mine);
       const dmg: [number, number] = [0, 0]; let winner: Seat | null = null;
       if (r.winner !== null) { winner = r.winner === 0 ? p.a : other; const lose = r.winner === 0 ? 1 : 0; dmg[lose] = lossDamage(m.round, sv[r.winner]); } else dmg[0] = dmg[1] = 1;
       outcome.push({ a: p.a, b: p.b, echo: p.b === null, winner, reason: r.reason, hash: r.hash, ticks: r.ticks, survivors: sv, damage: p.b === null ? [dmg[0], 0] : dmg, neutral: null });
@@ -286,10 +288,11 @@ export function fight(m: Match, seat: Seat = 0): BattleResult | null {
     }
   }
   m.outcome = outcome;
-  if (view && viewPair) {
-    const foe = viewPair.b, sv = viewPair.survivors;
+  const vp = viewPair ?? outcome[0] ?? null;
+  if (vp) {
+    const viewPair = vp, foe = viewPair.b, sv = viewPair.survivors;
     const damage = Array(m.seats.length).fill(0); for (const o of outcome) { damage[o.a] += o.damage[0]; if (o.b !== null) damage[o.b] += o.damage[1]; }
-    m.last = { round: m.round, kind: neutral ? 'neutral' : 'pvp', foe: neutral ? null : foe ?? echoOf(m, seat), neutral: neutral?.id ?? null, echo: viewPair.echo, winner: viewPair.winner, reason: viewPair.reason, hash: view.hash, damage, income: Array(m.seats.length).fill(0), survivors: sv, ticks: view.ticks, pairs: outcome };
+    m.last = { round: m.round, kind: neutral ? 'neutral' : 'pvp', foe: neutral ? null : foe ?? echoOf(m, seat), neutral: neutral?.id ?? null, echo: viewPair.echo, winner: viewPair.winner, reason: viewPair.reason, hash: view?.hash ?? viewPair.hash, damage, income: Array(m.seats.length).fill(0), survivors: sv, ticks: view?.ticks ?? viewPair.ticks, pairs: outcome };
   }
   return view;
 }

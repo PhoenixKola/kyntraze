@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ORIGINS, ROLES, UNITS, defOf, type UnitDef } from '../content/units';
 import { activeTraits } from '../content/synergy';
-import { Btn, Portrait, Seg } from './kit';
+import { Btn, Portrait, Seg, Tabs } from './kit';
+import { Lore, LORE_TABS, type LoreTab } from './Lore';
 import { TierGem, TraitChip, UnitBrief } from './Brief';
 import { Modal } from './Trial';
 import { TIER } from './data';
@@ -17,7 +18,7 @@ const COMPS: { name: string; units: string[]; plan: string }[] = [
 ];
 
 export function Compendium({ onExit }: { onExit: () => void }) {
-  const [origin, setOrigin] = useState<'all' | (typeof ORIGINS)[number]>('all'), [role, setRole] = useState<'all' | (typeof ROLES)[number]>('all'), [tier, setTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0), [q, setQ] = useState(''), [page, setPage] = useState(0), [sel, setSel] = useState('aegis'), [zoom, setZoom] = useState(false);
+  const [origin, setOrigin] = useState<'all' | (typeof ORIGINS)[number]>('all'), [role, setRole] = useState<'all' | (typeof ROLES)[number]>('all'), [tier, setTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0), [q, setQ] = useState(''), [page, setPage] = useState(0), [sel, setSel] = useState('aegis'), [zoom, setZoom] = useState(false), [tab, setTab] = useState<'units' | LoreTab>('units');
   const search = useRef<HTMLInputElement>(null), grid = useRef<HTMLDivElement>(null);
   const list = useMemo(() => UNITS.filter(u => (origin === 'all' || u.origin === origin) && (role === 'all' || u.role === role) && (!tier || u.tier === tier) && (!q.trim() || `${u.name} ${u.origin} ${u.role} ${u.ability.name} ${u.blurb}`.toLowerCase().includes(q.trim().toLowerCase()))), [origin, role, tier, q]);
   const pages = Math.max(1, Math.ceil(list.length / PAGE)), pg = Math.min(page, pages - 1), shown = list.slice(pg * PAGE, pg * PAGE + PAGE);
@@ -25,11 +26,12 @@ export function Compendium({ onExit }: { onExit: () => void }) {
   useEffect(() => { if (list.length && !list.some(u => u.id === sel)) setSel(list[0].id); }, [list, sel]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      if (tab !== 'units') { if (e.key === 'Escape') onExit(); return; }
       const tag = (e.target as HTMLElement)?.tagName; if (zoom || tag === 'INPUT' || tag === 'SELECT') { if (e.key === 'Escape' && tag === 'INPUT') (e.target as HTMLElement).blur(); return; }
       if (e.key === '/') { e.preventDefault(); search.current?.focus(); } else if (e.key === 'PageDown') setPage(p => Math.min(pages - 1, p + 1)); else if (e.key === 'PageUp') setPage(p => Math.max(0, p - 1)); else if (e.key === 'Escape') onExit();
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [pages, zoom, onExit]);
+  }, [pages, zoom, onExit, tab]);
   const move = (e: React.KeyboardEvent, i: number) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? COLS : e.key === 'ArrowUp' ? -COLS : 0; if (!d) return; e.preventDefault();
     const n = i + d; if (n < 0 || n >= shown.length) { if (n >= shown.length && pg < pages - 1) setPage(pg + 1); else if (n < 0 && pg > 0) setPage(pg - 1); return; }
@@ -39,7 +41,8 @@ export function Compendium({ onExit }: { onExit: () => void }) {
   return <main className="cv-menu cv-comp" data-testid="cv-compendium" aria-label="Unit Compendium">
     <div className="cv-menu-shade solid" aria-hidden="true"/>
     <header className="cv-comp-top"><Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-comp-back">‹ MENU</Btn><h1>UNIT COMPENDIUM</h1><label className="cv-search"><span className="cv-sr">Search units</span><input ref={search} type="search" placeholder="Search name, trait or ability  ( / )" value={q} onChange={e => setQ(e.target.value)} data-testid="cv-comp-search"/></label><span className="cv-count" data-testid="cv-comp-count">{list.length} of {UNITS.length}</span></header>
-    <div className="cv-comp-body">
+    <Tabs<'units' | LoreTab> label="Compendium section" value={tab} onChange={setTab} tabs={[{ v: 'units', label: 'UNITS' }, ...LORE_TABS]}/>
+    {tab !== 'units' ? <div className="cv-comp-body lore"><Lore tab={tab}/></div> : <div className="cv-comp-body">
       <section className="cv-comp-main">
         <div className="cv-filters"><Seg label="Origin" value={origin} onChange={setOrigin} options={[{ v: 'all', label: 'ALL' }, ...ORIGINS.map(o => ({ v: o, label: o.toUpperCase() }))]}/><Seg label="Role" value={role} onChange={setRole} options={[{ v: 'all', label: 'ALL' }, ...ROLES.map(o => ({ v: o, label: o.toUpperCase() }))]}/><Seg<number> label="Tier" value={tier} onChange={v => setTier(v as 0 | 1 | 2 | 3 | 4 | 5)} options={[{ v: 0, label: 'ALL' }, ...[1, 2, 3, 4, 5].map(t => ({ v: t, label: `${t}` }))]}/></div>
         <div className="cv-ugrid" role="grid" aria-label="Units" ref={grid} data-page={pg}>
@@ -56,7 +59,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
         <UnitBrief def={u.id}/>
         {hasFormsTab(u.id) && <details className="cv-comp-forms" data-testid="cv-comp-forms"><summary>{u.hero ? 'AWAKENINGS & FUSION' : 'BOND & FUSION'}</summary><FormsPanel def={u.id} partnerOnBoard={false}/></details>}
       </aside>
-    </div>
+    </div>}
     {zoom && <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}><div className="cv-zoomed"><Portrait def={u.id}/></div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">CLOSE</Btn></div></Modal>}
   </main>;
 }

@@ -17,7 +17,7 @@ describe('convergence profile', () => {
     expect(r.profile.trial.played).toBe(0); expect(r.profile.trial.won).toBe(2); expect(r.profile.trial.bestIntegrity).toBe(80);
   });
   it('rejects corrupt, wrong-version, non-object and oversized input', () => {
-    expect(parseProfile('{"v":1,').ok).toBe(false); expect(parseProfile('{"v":2}').ok).toBe(false); expect(parseProfile('7').ok).toBe(false); expect(parseProfile('null').ok).toBe(false);
+    expect(parseProfile('{"v":1,').ok).toBe(false); expect(parseProfile('{"v":3}').ok).toBe(false); expect(parseProfile('7').ok).toBe(false); expect(parseProfile('null').ok).toBe(false);
     expect(parseProfile(' '.repeat(SIZE_LIMIT + 1)).ok).toBe(false);
   });
   it('quarantines a corrupt save and falls back to the backup, then to a blank profile', () => {
