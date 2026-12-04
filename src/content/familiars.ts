@@ -41,5 +41,9 @@ export function registerFamiliar(hero: string, b: FamBehaviour, hasStyle: (s: st
   FAM_FORMS[hero] = c.forms.length; PAL[hero] = a.map(x => ({ accent: x.accent, edge: x.edge }));
 }
 export function familiarOf(hero: string): FamiliarDef { const d = Object.prototype.hasOwnProperty.call(FAMILIARS, hero) ? FAMILIARS[hero] : undefined; if (!d) throw new Error(`Rush: no familiar registered for hero "${hero}"`); return d; }
-export const famForm = (hero: HeroId, form: number) => Math.max(0, Math.min((FAM_FORMS[hero] ?? 1) - 1, Math.floor(form) || 0));
-export const famPalette = (hero: HeroId, form: number) => { const p = PAL[hero]; if (!p) throw new Error(`Rush: no familiar palette for hero "${hero}"`); return p[famForm(hero, form)]; };
+export const famForm = (hero: string, form: number) => Math.max(0, Math.min((FAM_FORMS[hero] ?? 1) - 1, Math.floor(form) || 0));
+/** companion palette per form: shipped heroes from the module table, a later hero straight from its registry appearances (no Rush registration needed for other modes) */
+export const famPalette = (hero: string, form: number) => {
+  const p = PAL[hero] ?? activeRegistry().get(hero)?.companion.appearances.map(x => ({ accent: x.accent, edge: x.edge })); if (!p) throw new Error(`no companion palette for hero "${hero}"`);
+  return p[Math.max(0, Math.min(p.length - 1, Math.floor(form) || 0))];
+};

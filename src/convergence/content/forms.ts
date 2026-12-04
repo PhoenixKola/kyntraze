@@ -1,20 +1,21 @@
 /** B58: the nine canonical transformations (four heroes, 13 forms with the base forms) and the four Overdrive fusions. Pure data, no art imports. A hero's Resonance fills from real combat (see battle.ts), and each form
  *  changes its tactical behaviour: ability family, range, cadence and a bounded stat multiplier. Stage 0 is the base unit in units.ts. Multipliers are relative to the rank-scaled base stats and never stack with each other. */
-import { characters, PRODUCTION, type CharacterId } from '../../characters/catalog';
+import { characters } from '../../characters/catalog';
 import type { Ability, AbilityParams, Family, UnitDef } from './units';
 import type { Mods } from './mods';
 
-export type HeroId = CharacterId;
-export type FamId = (typeof PRODUCTION)[number]['companion']['id'];
+/** registry-validated id: any registered hero, not a finite union */
+export type HeroId = string;
+export type FamId = string;
 /** canonical companion of each hero (from src/characters) */
-export const FAM_OF = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.companion.id])) as Record<HeroId, FamId>;
+export const FAM_OF = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.companion.id])) as Record<string, FamId>;
 /** Convergence-local adapter: the recruitable unit that stands for each companion (a unit id is not a companion id) */
-export const FAM_UNIT: Record<FamId, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian' };
+export const FAM_UNIT: Record<string, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian' };
 /** the hero units are recruited under their canonical hero id */
 export const HERO_OF_UNIT: Record<string, HeroId> = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.id]));
 
 export interface FormDef {
-  id: string; name: string; hero: HeroId; stage: 0 | 1 | 2 | 3;
+  id: string; name: string; hero: HeroId; stage: number;
   /** Resonance (0..100) at which this form is entered */ need: number;
   hpMul: number; atkMul: number; armor: number; resist: number;
   ability: Ability; range?: number; windup?: number; recover?: number; move?: number; mods?: Partial<Mods>;
@@ -32,11 +33,11 @@ export const OD_TICKS = 120, REFORM_WAIT = 60, FORM_TICKS = 14, ARRIVE_TICKS = 9
 export const OD_ATK = 1.15, OD_RECOVER = 0.15;
 
 const ab = (id: string, name: string, family: Family, power: number, windup: number, recover: number, p: AbilityParams = {}): Ability => ({ id, name, family, power, windup, recover, p });
-const F = (hero: HeroId, stage: 0 | 1 | 2 | 3, id: string, name: string, art: string, need: number, mul: [number, number], ability: Ability, blurb: string, counter: string, extra: Partial<FormDef> = {}): FormDef =>
+const F = (hero: HeroId, stage: number, id: string, name: string, art: string, need: number, mul: [number, number], ability: Ability, blurb: string, counter: string, extra: Partial<FormDef> = {}): FormDef =>
   ({ id, name, hero, stage, need, hpMul: mul[0], atkMul: mul[1], armor: 0, resist: 0, ability, art, blurb, counter, ...extra });
 
 /** stage 0 keeps the ability in units.ts; its entry only names the form and its art */
-export const HERO_FORMS: Record<HeroId, FormDef[]> = {
+export const HERO_FORMS: Record<string, FormDef[]> = {
   kai: [
     F('kai', 0, 'kai_base', 'Comet Fists', 'kai', 0, [1, 1], ab('rupture', 'Solar Rupture', 'strike', 240, 8, 10, { splash: 0.5 }), 'Close-range comet strikes.', 'A shield wall or a stun interrupts his cadence.'),
     F('kai', 1, 'kai_flarebound', 'Flarebound', 'kai-f1', 40, [1.12, 1.12], ab('flare_cleave', 'Flare Cleave', 'strike', 250, 7, 10, { splash: 0.9 }), 'A directional cleave: the target and nearly as hard on every foe beside it.', 'Spread the front line; the cleave only reaches cells adjacent to the target.', { move: 8 }),
@@ -59,12 +60,12 @@ export const HERO_FORMS: Record<HeroId, FormDef[]> = {
     F('vex', 2, 'vex_exile', 'Voidheart Exile', 'vex-f2', 90, [1.28, 1.3], ab('void_displace', 'Void Displacement', 'knock', 270, 9, 10, { push: 2 }), 'Precise void displacement: strikes and throws the target two cells back.', 'The throw needs open cells behind the target; a walled-in target stays put.', { mods: { recoverPct: 10 }, range: 1 }),
   ],
 };
-export const FORM_COUNT: Record<HeroId, number> = { kai: 4, ren: 3, sora: 3, vex: 3 };
+export const FORM_COUNT: Record<string, number> = { kai: 4, ren: 3, sora: 3, vex: 3 };
 export const TOTAL_FORMS = 13, TRANSFORMATIONS = 9;
 
 /** each Overdrive swaps the signature for six seconds while the matched familiar rides inside the hero */
 export interface OverdriveDef { hero: HeroId; fam: FamId; name: string; ability: Ability; blurb: string }
-export const OVERDRIVE: Record<HeroId, OverdriveDef> = {
+export const OVERDRIVE: Record<string, OverdriveDef> = {
   kai: { hero: 'kai', fam: 'dragon', name: 'Dragon Descent', ability: ab('dragon_descent', 'Dragon Descent', 'burst', 330, 9, 8, { radius: 2, center: 'target', splash: 0.7 }), blurb: 'The Solar Wyrmling rides inside Kai: his signature becomes a two-cell dragonfire burst.' },
   ren: { hero: 'ren', fam: 'fox', name: 'Nine-Tail Whirl', ability: ab('nine_tail_whirl', 'Nine-Tail Whirl', 'spin', 230, 8, 8, { selfHeal: 6, status: { kind: 'expose', ticks: 60, pct: 20 } }), blurb: 'The Ember Kit wraps Ren in nine tails: a whirl that exposes everything beside him.' },
   sora: { hero: 'sora', fam: 'phoenix', name: 'Dawn Star Rain', ability: ab('dawn_star_rain', 'Dawn Star Rain', 'volley', 190, 9, 8, { n: 5 }), blurb: 'The Dawn Fledgling lifts Sora: five star lines across the foes in reach.' },

@@ -28,6 +28,7 @@ export interface CharacterDef {
   readonly companion: CompanionDef; readonly fusion: FusionDef;
   /** semantic ability identities (a fantasy shared across games; the rules live in each mode) */ readonly abilities: readonly string[];
   readonly modes: Partial<Record<ModeId, ModeBinding>>;
+  /** staged release: a published character may omit a mode only by naming it here with a reason (e.g. `arrives in the next batch`); a staged mode is not playable, not in its roster and not in its content hash */ readonly staged?: Partial<Record<ModeId, string>>;
 }
 export const defineCharacter = <const T extends CharacterDef>(c: T): T => c;
 export const ID_RE = /^[a-z][a-z0-9-]{1,23}$/, FORM_RE = /^[a-z][a-z0-9-]{1,23}\.[a-z][a-z0-9-]{1,23}$/;

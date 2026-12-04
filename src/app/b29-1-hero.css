@@ -92,3 +92,10 @@
 .hs-kit li kbd { grid-column: 2; justify-self: start; margin-bottom: 2px; padding: 0 .5em; min-width: 0; border-radius: 4px; background: #1a2a36; border: 1px solid #3a5866; color: #ffcf86; }
 .hs-kit li span { grid-column: 2; }
 .hs-kit li:hover { border-color: rgba(255, 207, 134, .45); }
+
+/* B64.2: more than five runners are paged (5 per page) with a pager under the rail; the shipped four keep the approved column */
+.hs-roster.paged { gap: calc(5 * var(--u)); } .hs-roster.paged .hs-hero { flex: 1 1 0; min-height: calc(40 * var(--u)); }
+.hs-pager { flex: none; display: flex; align-items: center; justify-content: center; gap: calc(10 * var(--u)); color: #9fbac2; font-size: max(11px, calc(13 * var(--u))); letter-spacing: .08em; }
+.hs-pager button { min-width: max(28px, calc(34 * var(--u))); min-height: max(28px, calc(30 * var(--u))); border-radius: 6px; border: 1px solid rgba(160, 200, 210, .35); background: rgba(6, 12, 20, .8); color: #e6f6f7; font-size: 1.15em; cursor: pointer; }
+.hs-pager button:disabled { opacity: .35; cursor: default; } .hs-pager button:not(:disabled):hover, .hs-pager button:focus-visible { border-color: #8fe0e8; outline: none; background: rgba(40, 80, 90, .7); }
+.hs-hero-t b, .hs-hero-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

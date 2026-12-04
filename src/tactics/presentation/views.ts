@@ -4,6 +4,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { CONTOUR, ContourController, formKey } from '../../game/render/contourFilter';
 import { FOE_ART, type FoeArt } from './foeArt';
 import { CLIPS_USED, HERO_ART } from './heroArt';
+import { portraitPath } from '../../characters/resolve';
 
 export { CLIPS_USED, HERO_ART };
 export const SW = 1280, SH = 720;
@@ -17,7 +18,7 @@ export interface ClipInfo { frames: number; fps: number; loop: boolean; fw: numb
 export type ClipSet = Record<string, ClipInfo>;
 export const heroSheetKey = (hero: string, form: number, clip: string) => `tx-h-${hero}${form}-${clip}`;
 export const heroUrl = (hero: string, form: number, p: string) => `${ASSET_BASE}art/${HERO_ART[hero][form]}/east/${p}`;
-export const portraitUrl = (hero: string, form: number) => (hero === 'kai' ? `${ASSET_BASE}ui/kai-portrait-${form ? `f${form}` : 'base'}.png` : `${ASSET_BASE}ui/heroes/${hero}-portrait-${form ? `f${form}` : 'base'}.webp`);
+export const portraitUrl = (hero: string, form: number) => `${ASSET_BASE}${portraitPath(hero, form, 'tactics')}`;
 
 export function parseClips(raw: unknown): ClipSet {
   const m = raw as { frame_width: number; frame_height: number; origin_px: [number, number]; animations: Record<string, { sheet: string; frames: number; fps: number; loop: boolean; events?: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number] }> };

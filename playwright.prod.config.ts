@@ -1,0 +1,3 @@
+import { defineConfig, devices } from '@playwright/test';
+/** Specs against the PRODUCTION build served by `vite preview` on port 5198 (run `npm run build` first). npx playwright test -c playwright.prod.config.ts e2e/lifecycle-b642.spec.ts */
+export default defineConfig({ testDir: './e2e', timeout: 120000, workers: 1, use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:5198', launchOptions: { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] } }, webServer: { command: 'npx vite preview --port 5198 --strictPort', url: 'http://127.0.0.1:5198', reuseExistingServer: true, timeout: 60000 } });

@@ -161,11 +161,11 @@ const NEUTRAL = set('neutral', [
 ]);
 
 /** every deckable card */
-export const CARDS: readonly CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...NEUTRAL];
+export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...NEUTRAL];
 /** every definition by id, linked champion states included */
 /** adventure-only upgrade copies (`id+`) of every deckable card; not part of CARDS */
-export const UPGRADES: readonly CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
-export const CARD: Readonly<Record<string, CardDef>> = Object.fromEntries([...CARDS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]));
+export const UPGRADES: CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
+export const CARD: Record<string, CardDef> = Object.fromEntries([...CARDS, ...FORMS, ...PASSIVES, ...UPGRADES].map(c => [c.id, c]));
 /** playable from a hand in an adventure deck: any real card or its upgrade; never a linked state or an encounter passive */
 export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overdrive' && !c.id.startsWith('rule_');
 /** a card the standard game knows: the 120 core cards, never an adventure upgrade, an encounter rule or a linked state */

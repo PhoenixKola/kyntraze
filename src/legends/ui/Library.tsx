@@ -10,7 +10,7 @@ import type { LegendsSave, Preset } from '../save/save';
 import { ALLEGIANCE, CardFace, artUrl, keywordsIn, kindLabel } from './Card';
 import { Chain } from './Champions';
 
-const SIDES: Allegiance[] = [...LEGENDS_HEROES, 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
+const sidesOf = (): Allegiance[] => [...LEGENDS_HEROES, 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
 const SORTS = { allegiance: 'Allegiance', cost: 'Cost', name: 'Name', rarity: 'Rarity' } as const;
 const RANK = { common: 0, rare: 1, epic: 2, champion: 3 } as const;
 interface Filters { q: string; side: string; kind: string; cost: string; rarity: string; keyword: string; own: string; sort: keyof typeof SORTS }
@@ -33,7 +33,7 @@ export function Library({ save, everything, onSave, onBack }: Props) {
 }
 
 function Browser({ save, everything, onSave }: Omit<Props, 'onBack'>) {
-  const [f, setF] = useState<Filters>(CLEAR), [page, setPage] = useState(0), [open, setOpen] = useState<string | null>(null);
+  const SIDES = sidesOf(), [f, setF] = useState<Filters>(CLEAR), [page, setPage] = useState(0), [open, setOpen] = useState<string | null>(null);
   const set = (patch: Partial<Filters>) => { setF({ ...f, ...patch }); setPage(0); };
   const list = CARDS.filter(c => matches(c, f.q) && (f.side === 'all' || c.allegiance === f.side) && (f.kind === 'all' || c.kind === f.kind) && (f.cost === 'all' || (f.cost === '6' ? c.cost >= 6 : c.cost === Number(f.cost))) && (f.rarity === 'all' || c.rarity === f.rarity)
     && (f.keyword === 'all' || keywordsIn(c).some(k => k.name === KEYWORDS[f.keyword as keyof typeof KEYWORDS].name)) && (f.own === 'all' || (f.own === 'owned') === ownedCount(save, c.id, everything) > 0))

@@ -29,7 +29,7 @@ const CFG: Record<Tier, Cfg> = {
 export interface W { core: number; foeCore: number; atk: number; hp: number; hand: number; champ: number; keyword: number; waste: number; danger: number; swing: number; tech: number; hold: number }
 const BASE: W = { core: 1, foeCore: 1, atk: 1.3, hp: 1, hand: 1.1, champ: 1, keyword: 1, waste: 0.45, danger: 1, swing: 0, tech: 0, hold: 0 };
 /** Kai chains Techniques for momentum; Ren attacks and wants the Core; Sora protects and strikes when it is safe; Vex keeps energy back for answers. */
-export const PROFILE: Record<HeroId, Partial<W>> = {
+export const PROFILE: Record<string, Partial<W>> = {
   kai: { champ: 1.2, tech: 0.9, hand: 1 },
   ren: { foeCore: 1.4, swing: 1.2, hand: 0.9, danger: 0.85, atk: 1.45 },
   sora: { hp: 1.05, keyword: 1.5, danger: 1, swing: 0.5, champ: 1.1, atk: 1.4 },
@@ -42,7 +42,7 @@ export function heroesOf(v: View, deck?: readonly string[]): HeroId[] {
 }
 export function weightsFor(heroes: HeroId[], cfg: Cfg): W {
   const w = { ...BASE }; const list = heroes.length ? heroes : [];
-  for (const k of Object.keys(w) as (keyof W)[]) if (list.length) w[k] = list.reduce((t, h) => t + (PROFILE[h][k] ?? BASE[k]), 0) / list.length;
+  for (const k of Object.keys(w) as (keyof W)[]) if (list.length) w[k] = list.reduce((t, h) => t + (PROFILE[h]?.[k] ?? BASE[k]), 0) / list.length;
   w.champ *= cfg.champ; return w;
 }
 /** tuned by self-play against the B44 baseline once the Fracture Surge made racing matter */

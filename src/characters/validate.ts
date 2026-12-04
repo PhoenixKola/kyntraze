@@ -38,7 +38,13 @@ export function validateDefs(defs: readonly CharacterDef[]): Issue[] {
     if (!safePath(c.fusion.art)) push(h, 'fusion.art', `unsafe path "${c.fusion.art}"`);
     const ab = new Set<string>(); for (const a of c.abilities) { if (!a.startsWith(`${h}.`)) push(h, 'abilities', `semantic ability "${a}" must be namespaced "${h}.*"`); if (ab.has(a)) push(h, 'abilities', `duplicate ability ${a}`); ab.add(a); }
     for (const [m, b] of Object.entries(c.modes)) { if (!(MODE_IDS as readonly string[]).includes(m)) push(h, 'modes', `unknown mode "${m}"`); else if (b && b.role !== ROLE_OF[m as keyof typeof ROLE_OF]) push(h, `modes.${m}`, `expected role ${ROLE_OF[m as keyof typeof ROLE_OF]}, observed ${b.role}`); }
-    if (c.status === 'published') for (const m of MODE_IDS) if (!c.modes[m]) push(h, `modes.${m}`, 'published characters take part in all six games and the Nexus by default; declare the mode or keep the character as a draft');
+    if (c.status === 'published') for (const m of MODE_IDS) {
+      const why = c.staged?.[m];   // an explicit, reasoned staged release: the mode is omitted on purpose and nothing in it is playable or negotiated
+      if (!c.modes[m] && !why) push(h, `modes.${m}`, 'published characters take part in all six games and the Nexus by default; declare the mode, list it under `staged` with a reason, or keep the character as a draft');
+      if (c.modes[m] && why) push(h, `staged.${m}`, 'a mode cannot be both declared and staged');
+      if (why !== undefined && !(typeof why === 'string' && why.trim().length >= 8)) push(h, `staged.${m}`, 'a staged mode needs a reason of at least eight characters');
+    }
+    for (const m of Object.keys(c.staged ?? {})) if (!(MODE_IDS as readonly string[]).includes(m)) push(h, 'staged', `unknown mode "${m}"`);
   }
   return out;
 }
