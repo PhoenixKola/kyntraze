@@ -23,13 +23,16 @@ export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void 
 
 export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; title: string; onClose: () => void }) {
   const levels = outcome.growth.filter(g => g.k === 'level'), learns = outcome.growth.filter(g => g.k === 'learn');
-  return <Modal title={outcome.blackout ? 'You blacked out' : outcome.fled ? 'You got away' : outcome.won ? 'Victory' : 'Defeat'} onClose={onClose} actions={<Btn v="primary" onClick={onClose} data-pad-default data-testid="result-continue">Continue</Btn>}>
-    {outcome.blackout && <p>Your team was overwhelmed. You are carried back to the Haven sanctuary and healed. A tenth of your coins is lost in the scramble.</p>}
-    {outcome.fled && <p>You slipped away from {title}.</p>}
-    {outcome.won && <><p className="bs-result-line">You won against {title}. <b>+{outcome.xp} XP</b> · <Coin n={outcome.coins}/></p>
-      {outcome.bound && <p className="bs-result-bound"><CreatureImg id={outcome.bound.species} className="mini"/> <b>{nameOf(outcome.bound)}</b> {outcome.boundWhere === 'team' ? 'joined your team!' : outcome.boundWhere === 'storage' ? 'was sent to storage.' : 'could not be kept: everything is full.'}</p>}
-      {levels.length > 0 && <ul className="bs-result-list">{levels.map((g, k) => g.k === 'level' ? <li key={k}>{nameOfUid(g.uid)} reached <b>Lv {g.level}</b></li> : null)}</ul>}
-      {learns.length > 0 && <ul className="bs-result-list">{learns.map((g, k) => g.k === 'learn' ? <li key={k}>New technique learned{g.equipped ? '' : ' (kept in the Party screen)'}.</li> : null)}</ul>}
+  const v = outcome.blackout ? 'lose' : outcome.fled ? 'flee' : outcome.won ? 'win' : 'lose', head = outcome.blackout ? 'You blacked out' : outcome.fled ? 'You got away' : outcome.won ? 'Victory' : 'Defeat';
+  return <Modal title={head} variant={v} kicker={outcome.won ? 'Battle won' : outcome.fled ? 'Escaped' : 'Battle lost'} onClose={onClose} actions={<Btn v="primary" onClick={onClose} data-pad-default data-testid="result-continue">Continue</Btn>}>
+    {outcome.blackout && <p className="bs-result-text">Your team was overwhelmed. You are carried back to the Haven sanctuary and healed. A tenth of your coins is lost in the scramble.</p>}
+    {outcome.fled && <p className="bs-result-text">You slipped away from {title} without a scratch.</p>}
+    {!outcome.won && !outcome.fled && !outcome.blackout && <p className="bs-result-text">{title} proved too strong this time. Heal up and try again.</p>}
+    {outcome.won && <>
+      <p className="bs-result-text">You won against <b>{title}</b>.</p>
+      <div className="bs-reward-row"><span className="bs-reward"><small>Experience</small><b>+{outcome.xp} XP</b></span><span className="bs-reward"><small>Coins</small><b><Coin n={outcome.coins}/></b></span></div>
+      {outcome.bound && <p className="bs-result-bound"><CreatureImg id={outcome.bound.species} className="mini"/><span><small>New companion</small><b>{nameOf(outcome.bound)}</b> {outcome.boundWhere === 'team' ? 'joined your team!' : outcome.boundWhere === 'storage' ? 'was sent to storage.' : 'could not be kept: everything is full.'}</span></p>}
+      {(levels.length > 0 || learns.length > 0) && <ul className="bs-result-list">{levels.map((g, k) => g.k === 'level' ? <li key={`l${k}`}><span className="up">▲</span>{nameOfUid(g.uid)} reached <b>Lv {g.level}</b></li> : null)}{learns.map((g, k) => g.k === 'learn' ? <li key={`n${k}`}><span className="up">✦</span>New technique learned{g.equipped ? '' : ' (kept in the Party screen)'}</li> : null)}</ul>}
       {outcome.newMilestones.length > 0 && <div className="bs-ms-new">{outcome.newMilestones.map(id => <span key={id} className="bs-badge">✦ {MILESTONES.find(m => m.id === id)?.name}</span>)}</div>}</>}
   </Modal>;
 }

@@ -97,7 +97,7 @@ export class ConvScene extends Phaser.Scene {
       }
     });
   }
-  clearUnits() { this.whenReady(() => { for (const a of this.actors.values()) a.destroy(); this.actors.clear(); this.fx.clear(); this.sprFx.forEach(f => f.img.destroy()); this.sprFx = []; this.pb = null; for (const l of this.labels) l.t.destroy(); this.labels = []; }); }
+  clearUnits() { this.cheer = null; this.whenReady(() => { for (const a of this.actors.values()) a.destroy(); this.actors.clear(); this.fx.clear(); this.sprFx.forEach(f => f.img.destroy()); this.sprFx = []; this.pb = null; for (const l of this.labels) l.t.destroy(); this.labels = []; }); }
   /** screen position of a unit's feet in CSS pixels (for DOM overlays) */
   feet(uid: number): { x: number; y: number } | null { const a = this.actors.get(uid); if (!a || !this.proj) return null; const L = a.logical(this.clock), P = this.proj.at(L.x, L.y); return { x: P.x / this.dpr, y: P.y / this.dpr }; }
   /** start playing a fought round; the roster given is what stands on the board at tick 0 */
@@ -119,6 +119,8 @@ export class ConvScene extends Phaser.Scene {
   /** join a battle already under way: catch up to `tick` without waiting */
   seek(tick: number) { if (this.pb) this.consume(this.pb.seek(tick)); }
   setSpeed(s: 1 | 1.5 | 2) { this.opts = { ...this.opts, speed: s }; if (this.pb) this.pb.speed = s; }
+  private cheer: { side: 0 | 1; t0: number } | null = null;
+  celebrate(side: 0 | 1 | null) { this.cheer = side === null ? null : { side, t0: this.now() }; }
   get playing() { return !!this.pb && !this.pb.finished; }
 
   /* ---------------------------------------------------------------------------- layout */
@@ -250,6 +252,7 @@ export class ConvScene extends Phaser.Scene {
       this.settle(a, T); a.flash = Math.max(0, a.flash - dt / 160);
       if (this.pb && a.u.side === 1 && a.dim < 1) { a.dim = Math.min(1, a.dim + dt / 450); a.raised = (1 - a.dim) * 5; }
       else if (!this.pb) a.raised = a.selected ? 1.0 + (reduced ? 0 : 0.35 * Math.sin(T * 0.3)) : a.hover ? 0.5 : 0;
+      if (this.cheer && a.alive && a.u.side === this.cheer.side) a.raised = reduced ? 0 : Math.abs(Math.sin((T - this.cheer.t0) * 0.32)) * 0.9;
       a.draw(T, this.proj, this.dpr, this.opts.reducedEffects || reduced);
     }
     this.drawSprFx(T); this.drawBoard(T); this.fx.update(T, { anchor: this.anchor, cell: this.cellAt, dpr: this.dpr, reduced: this.opts.reducedEffects });
@@ -304,7 +307,7 @@ export class ConvScene extends Phaser.Scene {
   }
   private drawBoard(T: number) {
     const g = this.board as unknown as LooseG, p = this.proj; g.clear();
-    const corner = (x: number, y: number) => p.at(x, y), pad = 0.62, slab = p.cw * 0.2;
+    const corner = (x: number, y: number) => p.at(x, y), pad = 0.7, slab = p.cw * 0.2;
     const P = [corner(-pad, -pad * 0.9), corner(6.5 + pad, -pad * 0.9), corner(6.5 + pad, 7 * 0.8660254 + pad * 0.9), corner(-pad, 7 * 0.8660254 + pad * 0.9)];
     g.fillStyle(0x000000, 0.35).fillPoints(P.map(q => ({ x: q.x, y: q.y + slab * 1.7 })), true);
     g.fillStyle(0x1b1426, 1).fillPoints([P[3], P[2], { x: P[2].x, y: P[2].y + slab }, { x: P[3].x, y: P[3].y + slab }], true);
@@ -312,10 +315,12 @@ export class ConvScene extends Phaser.Scene {
     const fl = [p.at(-0.55, 3.031), p.at(7.05, 3.031)]; g.lineStyle(Math.max(2, p.cw * 0.025), 0xffe3a0, 0.55).lineBetween(fl[0].x, fl[0].y, fl[1].x, fl[1].y);
     const legal = new Set(this.marks.legal), bad = new Set(this.marks.illegal);
     for (let id = 0; id < 56; id++) {
-      const k = p.corners(id), near = (p.flip ? id < 28 : id >= 28), mine = near;
+      const kf = p.corners(id), cc = p.cell(id), near = (p.flip ? id < 28 : id >= 28), mine = near, k = kf.map(q => ({ x: cc.x + (q.x - cc.x) * 0.92, y: cc.y + (q.y - cc.y) * 0.92 }));
       const row = Math.floor(id / 7), shade = ((id % 7) + row) % 2 ? 1 : 0;
-      g.fillStyle(mine ? (shade ? 0x3b2f5e : 0x34294f) : (shade ? 0x1c1630 : 0x171127), 1).fillPoints(k, true);
-      g.lineStyle(1.3 * this.dpr, mine ? 0x7ee6d2 : 0xc99a4a, mine ? 0.38 : 0.3).strokePoints(k, true);
+      g.fillStyle(0x000000, 0.28).fillPoints(k.map(q => ({ x: q.x, y: q.y + p.cw * 0.045 })), true);
+      g.fillStyle(mine ? (shade ? 0x3d3262 : 0x352b55) : (shade ? 0x20193a : 0x1a1430), 1).fillPoints(k, true);
+      g.fillStyle(0xffffff, mine ? 0.05 : 0.03).fillPoints([k[3], k[4], k[5], k[0]].map(q => ({ x: q.x, y: q.y })), true);
+      g.lineStyle(1.2 * this.dpr, mine ? 0x7ee6d2 : 0xd9ac5c, mine ? 0.34 : 0.26).strokePoints(k, true);
       if (id === this.marks.hover) { g.fillStyle(0xffffff, 0.12).fillPoints(k, true); g.lineStyle(2 * this.dpr, 0xffffff, 0.8).strokePoints(k, true); }
       if (legal.has(id)) { const pulse = this.opts.reducedMotion ? 0.3 : 0.25 + 0.08 * Math.sin(T * 0.25); g.fillStyle(0x4ee0c9, pulse).fillPoints(k, true); g.lineStyle(2 * this.dpr, 0x7ff0e0, 0.9).strokePoints(k, true); }
       if (bad.has(id)) { g.fillStyle(0xff4a3c, 0.14).fillPoints(k, true); g.lineStyle(2 * this.dpr, 0xff8a7a, 0.9).strokePoints(k, true); const c = p.cell(id), r = p.cw * 0.16; g.lineBetween(c.x - r, c.y - r * 0.6, c.x + r, c.y + r * 0.6); g.lineBetween(c.x - r, c.y + r * 0.6, c.x + r, c.y - r * 0.6); }

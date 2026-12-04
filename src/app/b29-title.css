@@ -34,3 +34,21 @@
 
 /* readable build version on the entry screen */
 .title-hudline .b29-chip.mute { font-size: max(13px, calc(15 * var(--u))); font-weight: 700; letter-spacing: .1em; padding: calc(5 * var(--u)) calc(12 * var(--u)); color: #f4efe0; background: rgba(6, 10, 16, .82); border-color: rgba(255, 214, 140, .65); text-shadow: 0 1px 2px #000; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+/* B61: four mode tiles in one row, Archives and Settings as a top-right utility cluster */
+.t29 .title-content .title-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.t29 .t29-util { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+.t29 .t29-ubtn { display: inline-flex; align-items: center; gap: calc(7 * var(--u)); cursor: pointer; font: 700 max(11px, calc(12 * var(--u))) inherit; letter-spacing: .12em; text-transform: uppercase; color: #e6f4f4; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); border-radius: 999px; border: 1px solid rgba(255, 214, 140, .55); background: rgba(6, 10, 16, .82); transition: transform .15s, filter .15s, border-color .15s; }
+.t29 .t29-ubtn .t29-crest { width: max(22px, calc(28 * var(--u))); height: max(22px, calc(28 * var(--u))); }
+.t29 .t29-ubtn:hover, .t29 .t29-ubtn:focus-visible { transform: translateY(-2px); filter: brightness(1.25); border-color: #ffd68c; outline: none; }
+.t29 .t29-beast-crest { display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 40%, #f6c46a, #6a3a14 75%); box-shadow: 0 0 0 calc(2 * var(--u)) rgba(255, 214, 140, .55); } .t29 .t29-beast-crest img { width: 92%; height: 92%; object-fit: contain; }
+/* Fracture Beasts loading screen */
+.bs-boot { position: fixed; inset: 0; display: grid; place-items: center; background: #120d08; color: #f2e6c8; overflow: hidden; font-family: Georgia, 'Palatino Linotype', serif; }
+.bs-boot-art { position: absolute; inset: -4%; background: url(/art/beasts/key/title.webp) center/cover; filter: blur(6px) brightness(.55) saturate(1.1); animation: bs-boot-drift 8s ease-in-out infinite alternate; }
+.bs-boot::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(18,13,8,.1), rgba(18,13,8,.85)); }
+.bs-boot-card { position: relative; z-index: 1; text-align: center; display: grid; gap: .6em; justify-items: center; font-size: clamp(12px, 1.6vmin, 20px); }
+.bs-boot-card small { letter-spacing: .5em; font-weight: 800; color: #c79a3b; font-family: system-ui, sans-serif; font-size: .8em; }
+.bs-boot-card h1 { margin: 0; font-size: 4.2em; line-height: 1; text-shadow: 0 .06em .4em #000; } .bs-boot-card h1 em { font-style: normal; color: #e6b24a; display: block; }
+.bs-boot-bar { width: 22em; height: .45em; border-radius: 1em; background: rgba(255,255,255,.12); overflow: hidden; margin-top: .8em; border: 1px solid rgba(214,170,84,.5); } .bs-boot-bar i { display: block; height: 100%; width: 40%; border-radius: 1em; background: linear-gradient(90deg, #8a5a14, #f2c562, #8a5a14); animation: bs-boot-run 1.3s ease-in-out infinite; }
+.bs-boot-card p { margin: 0; color: rgba(242,230,200,.75); font-style: italic; }
+@keyframes bs-boot-run { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } } @keyframes bs-boot-drift { to { transform: scale(1.06) translateX(1%); } }
+@media (prefers-reduced-motion: reduce) { .bs-boot-art, .bs-boot-bar i { animation: none; } }

@@ -29,10 +29,11 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const [st, setSt] = useState<BattleState>(start), [disp, setDisp] = useState<Disp>(() => snap(start)), [line, setLine] = useState<string>(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
   const [busy, setBusy] = useState(false), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnim] = useState<{ side: 0 | 1; kind: 'attack' | 'hurt' | 'faint' | 'cast' } | null>(null);
   const [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), [flash, setFlash] = useState(0), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string } | null>(null);
-  const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false);
+  const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const unit = options.reducedMotion ? 160 : 520 / speed, delay = (k = 1) => sleep(unit * k);
+  const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
   const me = activeOf(st, 0), foe = activeOf(st, 1), mySp = SPECIES_BY_ID[me.species], foeSp = SPECIES_BY_ID[foe.species];
+  useEffect(() => { logRef.current?.scrollTo({ top: 1e5 }); }, [log, shown]);
   const say = useCallback((t: string) => { setLine(t); setLog(l => [...l.slice(-30), t]); }, []);
   const nameOf = (s: BattleState, side: 0 | 1, idx?: number) => { const f = s.sides[side].fighters[idx ?? s.sides[side].active]; return side === 1 && s.rules.wild ? `The wild ${f.nick}` : f.nick; };
   const pop = (side: 0 | 1, text: string, kind: Pop['kind']) => { const id = popId.current++; setPops(p => [...p, { id, side, text, kind }]); setTimeout(() => setPops(p => p.filter(x => x.id !== id)), 1100); };
@@ -130,7 +131,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
 
   return <main ref={rootRef} className={`bs-battle mood-${mood} ${shake.n ? `shake-${shake.n}-${shake.k % 2}` : ''}`} data-testid="bs-battle" data-pad-self data-turn={disp.turn} data-phase={st.phase}>
     <img className="bs-bg" src={bArt(`bg/${mood}.webp`)} alt="" draggable={false}/><div className="bs-vig"/>
-    <header className="bs-btop"><span className="bs-btitle">{title}</span><span className="bs-turn">Turn {disp.turn}</span>{net && <Countdown deadline={net.deadline}/>}<span className="bs-spacer"/>
+    <header className="bs-btop"><div className="bs-bplate"><span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : 'Keeper battle'}</span><b>{canBind ? title.replace(/^an? wild /i, '') : title}</b></div><span className="bs-turn"><small>Turn</small><b>{disp.turn}</b></span>{net && <Countdown deadline={net.deadline}/>}<span className="bs-spacer"/>
       <button type="button" className="bs-mini" onClick={() => setShown(s => !s)} aria-pressed={shown}>Log</button>
       <button type="button" className="bs-mini" onClick={() => setSpeed(s => (s === 1 ? 2 : 1))} aria-label={`Battle speed ${speed}x`}>{speed}×</button></header>
     <section className={`bs-field foe ${anim?.side === 1 ? `anim-${anim.kind}` : ''} ${disp.fainted[1][disp.active[1]] ? 'down' : ''}`} aria-label="Opponent">
@@ -148,10 +149,10 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
     </section>
     <div className="bs-fx" aria-hidden>{fx.map(f => <FxView key={f.id} f={f}/>)}{flash > 0 && <div key={flash} className="bs-flash"/>}</div>
     <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">{line}</div>
-    {shown && <aside className="bs-log" aria-label="Battle log">{log.slice(-12).map((l, i) => <p key={i}>{l}</p>)}</aside>}
+    {shown && <aside className="bs-log" aria-label="Battle log"><header><b>Battle log</b><button type="button" onClick={() => setShown(false)} aria-label="Close log">✕</button></header><div className="bs-log-body" ref={logRef}>{log.length === 0 && <p className="empty">Nothing has happened yet.</p>}{log.slice(-30).map((l, i, a) => <p key={i} className={i === a.length - 1 ? 'new' : ''}>{l}</p>)}</div></aside>}
     <footer className="bs-dock" aria-label="Commands">
       <div className="bs-moves">{moveCards.map(({ slot, fc, use }) => { const m = fc.move; return <button key={slot} type="button" className={`bs-move ${fc.mul}`} data-aff={m.aff} style={{ ['--aff' as string]: FX_COLOR(m.aff) }} disabled={busy || st.phase !== 'choose' || !use.ok} data-testid={`move-${slot}`} onClick={() => commit({ t: 'move', slot })} title={use.ok ? m.text : use.why}>
-        <span className="bs-move-gem"><AffIcon a={m.aff} size={22}/></span>
+        <span className="bs-move-lead"><span className="bs-move-gem"><AffIcon a={m.aff} size={22}/></span><kbd>{slot + 1}</kbd></span>
         <span className="bs-move-body">
           <span className="bs-move-h"><b>{m.name}</b>{m.signature && <em>SIGNATURE</em>}</span>
           <span className="bs-move-s">{m.cat === 'status' ? <span className="kind">Support</span> : <><span className="kind">{m.cat === 'phys' ? 'Strike' : 'Spirit'}</span><span className="dmg"><b>{fc.min === fc.max ? fc.min : `${fc.min}–${fc.max}`}</b> dmg{fc.hits > 1 ? ` ×${fc.hits}` : ''}</span><span>{m.acc}%</span></>}</span>
@@ -159,7 +160,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           <span className="bs-move-d">{m.text}</span>
         </span>
         <span className="bs-move-cost" title="Energy cost"><Icon n="bolt" size={12}/>{m.cost}</span>
-        {m.cat !== 'status' && (fc.mul === 'advantage' || fc.mul === 'resisted') && <span className={`bs-tag ${fc.mul}`}>{fc.mul === 'advantage' ? 'STRONG' : 'WEAK'}</span>}<kbd>{slot + 1}</kbd></button>; })}</div>
+        </button>; })}</div>
       <div className="bs-acts">
         <ActBtn icon="shield" label="Brace" sub="+25 energy" disabled={busy || st.phase !== 'choose'} onClick={() => commit({ t: 'brace' })} data-testid="act-brace"/>
         <ActBtn icon="swap" label="Switch" disabled={busy || !canSwitch} onClick={() => setMenu('switch')} data-testid="act-switch"/>

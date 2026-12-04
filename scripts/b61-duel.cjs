@@ -3,7 +3,7 @@ const { chromium } = require('@playwright/test'); const fs = require('fs'), path
 const out = process.argv[2], port = process.argv[3] || '5199'; fs.mkdirSync(out, { recursive: true }); const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(); const mk = async () => { const p = await (await b.newContext({ viewport: { width: 1600, height: 900 } })).newPage(); p.errs = []; p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.text().slice(0, 200)); }); p.on('pageerror', e => p.errs.push(String(e).slice(0, 200))); return p; };
-  const A = await mk(), B = await mk(); const open = async p => { await p.goto(`http://127.0.0.1:${port}/?beasts=1`); await p.getByTestId('bs-home').waitFor(); await p.getByTestId('bs-duel').click(); await p.getByTestId('duel-server').waitFor({ state: 'attached' }).catch(() => {}); };
+  const A = await mk(), B = await mk(); const open = async p => { await p.goto(`http://127.0.0.1:${port}/?`); await p.getByTestId('beasts-button').click(); await p.getByTestId('bs-home').waitFor(); await p.getByTestId('bs-duel').click(); await p.getByTestId('duel-server').waitFor({ state: 'attached' }).catch(() => {}); };
   await open(A); await open(B);
   for (const p of [A, B]) { await p.getByText('Server address').click(); await p.getByTestId('duel-server').fill('ws://127.0.0.1:2599/beasts'); }
   await A.getByTestId('duel-connect').click(); await sleep(2500); await A.screenshot({ path: path.join(out, 'after-connect.png') }); console.log('err', await A.getByTestId('duel-error').allInnerTexts()); await A.getByTestId('duel-create').click(); await A.getByTestId('duel-room-code').waitFor();

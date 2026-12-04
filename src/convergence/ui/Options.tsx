@@ -26,12 +26,18 @@ function ArenaPicker({ value, onChange }: { value: ArenaId; onChange: (a: ArenaI
     <p className="cv-note">Arenas are cosmetic. The board, hitboxes and every rule are identical in all four.</p>
   </div>;
 }
+const KEYS: { t: string; rows: [string, string][] }[] = [
+  { t: 'PLANNING', rows: [['1 2 3 4 5', 'Buy the matching offer'], ['R', 'Reroll the shop'], ['E', 'Train: buy XP'], ['L', 'Lock the shop'], ['G', 'Ready for battle']] },
+  { t: 'BOARD AND MENUS', rows: [['Tab', 'Move between controls'], ['← ↑ ↓ →', 'Move over the board'], ['Enter', 'Pick up and place a unit'], ['Esc', 'Deselect, then pause']] },
+  { t: 'CONTROLLER', rows: [['D-pad', 'Move'], ['A', 'Select'], ['B', 'Go back']] },
+];
 export function OptionsPanel({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
   const [tab, setTab] = useState<Tab>('audio'), set = (p: Partial<Settings>) => onChange({ ...settings, ...p });
   return <div className="cv-options" data-testid="cv-options">
     <Tabs<Tab> label="Option groups" value={tab} onChange={setTab} tabs={[{ v: 'audio', label: 'AUDIO' }, { v: 'graphics', label: 'GRAPHICS' }, { v: 'controls', label: 'CONTROLS' }, { v: 'access', label: 'ACCESSIBILITY' }]}/>
     <div className="cv-tabpanel" role="tabpanel" aria-labelledby={`cv-tab-${tab}`}>
       {tab === 'audio' && <>
+        <p className="cv-opt-intro">Balance music and effects, or silence everything with one switch.</p>
         <Slider id="master" label="Master volume" value={settings.master} onChange={v => set({ master: v })}/><Slider id="music" label="Music" value={settings.music} onChange={v => set({ music: v })}/><Slider id="sfx" label="Effects" value={settings.sfx} onChange={v => set({ sfx: v })}/>
         <Toggle id="mute" label="Mute everything" note="Silences music and effects without changing the sliders." on={settings.mute} onChange={b => set({ mute: b })}/></>}
       {tab === 'graphics' && <>
@@ -40,8 +46,9 @@ export function OptionsPanel({ settings, onChange }: { settings: Settings; onCha
         <div className="cv-field wide"><div><b>Battle speed</b><small>Offline only. Results never change with speed.</small></div><Seg<1 | 1.5 | 2> label="Battle speed" value={settings.speed} onChange={v => set({ speed: v })} options={[{ v: 1, label: '1×' }, { v: 1.5, label: '1.5×' }, { v: 2, label: '2×' }]}/></div></>}
       {tab === 'controls' && <>
         <Toggle id="hints" label="Show key hints" note="The legend along the bottom of the planning screen." on={settings.hints} onChange={b => set({ hints: b })}/>
-        <ul className="cv-keys"><li><kbd>1</kbd>–<kbd>5</kbd> Buy the offer</li><li><kbd>R</kbd> Reroll</li><li><kbd>E</kbd> Train (XP)</li><li><kbd>L</kbd> Lock the shop</li><li><kbd>G</kbd> Ready</li><li><kbd>Esc</kbd> Deselect, then pause</li><li><kbd>Tab</kbd>/arrows Move over the board; <kbd>Enter</kbd> picks up and places</li><li>Controller: d-pad to move, A to select, B to go back</li></ul></>}
+        {KEYS.map(g => <section key={g.t} className="cv-keygroup"><h4>{g.t}</h4><ul className="cv-keygrid">{g.rows.map(([k, label]) => <li key={label}><span className="caps">{k.split(' ').map(c => <kbd key={c}>{c}</kbd>)}</span><span className="act">{label}</span></li>)}</ul></section>)}</>}
       {tab === 'access' && <>
+        <p className="cv-opt-intro">Make the game comfortable to play. Every setting applies immediately and is saved on this device.</p>
         <Toggle id="motion" label="Reduced motion" note="No bobbing, shaking or drifting scenery. Focus rings and meaning stay." on={settings.reducedMotion} onChange={b => set({ reducedMotion: b })}/>
         <div className="cv-field wide"><div><b>Planning timer</b><small>Standard is {45} s. Long is 90 s. Off never ends planning on its own.</small></div><Seg<'standard' | 'long' | 'off'> label="Planning timer" value={settings.prepTimer} onChange={v => set({ prepTimer: v })} options={[{ v: 'standard', label: 'STANDARD' }, { v: 'long', label: 'LONG' }, { v: 'off', label: 'OFF' }]}/></div></>}
     </div>

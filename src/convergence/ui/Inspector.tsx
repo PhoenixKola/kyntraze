@@ -4,7 +4,7 @@ import { defOf } from '../content/units';
 import { abilityText, TARGET_TEXT } from '../content/describe';
 import { RELIC, SLOTS_PER_UNIT } from '../content/relics';
 import { sellValueFor, type Match, type SeatState } from '../core/match';
-import { Btn, Portrait, Tabs } from './kit';
+import { Btn, Ico, Portrait, Tabs } from './kit';
 import { TierGem, TraitChip } from './Brief';
 import { RelicIcon, previewStats } from './Items';
 import { abilityIcon } from './data';
@@ -25,6 +25,6 @@ export function Inspector({ m, s, uid, canAct, confirm, onSell, onCancel, onUneq
     {tab === 'ability' && <div className="cv-abil"><img src={abilityIcon(d.id)} alt="" draggable={false}/><p><b>{d.ability.name}</b> {abilityText(d, p.rank)}</p><p className="cv-note">{TARGET_TEXT[d.target]}</p><p className="cv-note counter"><b>Counterplay</b> {d.counter}</p></div>}
     {tab === 'forms' && <FormsPanel def={p.def} partnerOnBoard={partnerOn(s, p.def)}/>}
     {tab === 'gear' && <ul className="cv-gear">{Array.from({ length: SLOTS_PER_UNIT }, (_, i) => { const g = p.gear[i], r = g !== undefined ? RELIC[m.relics[g]] : null; return <li key={i}>{r ? <><RelicIcon id={r.id}/><span><b>{r.name}</b><small>{r.text}</small></span><button type="button" className="cv-link" disabled={!canAct} onClick={() => onUnequip(p.uid, g)} data-testid={`cv-unequip-${i}`}>REMOVE</button></> : <><span className="cv-isl"/><span className="cv-sub">Empty slot</span></>}</li>; })}</ul>}
-    {canAct && <div className="cv-row">{confirm ? <><Btn v="danger" onClick={onSell} data-testid="cv-sell-confirm">CONFIRM SELL +{val}</Btn><Btn v="quiet" onClick={onCancel}>CANCEL</Btn></> : <Btn v="quiet" onClick={onSell} data-testid="cv-sell">SELL +{val}</Btn>}</div>}
+    {canAct && <div className="cv-row">{confirm ? <><Btn v="danger" className="cv-sellbtn" onClick={onSell} data-testid="cv-sell-confirm"><span>CONFIRM SELL</span><b><Ico n="aether"/>+{val}</b></Btn><Btn v="quiet" onClick={onCancel}>CANCEL</Btn></> : <Btn v="quiet" className="cv-sellbtn" onClick={onSell} data-testid="cv-sell"><span>SELL</span><b><Ico n="aether"/>+{val}</b></Btn>}</div>}
   </section>;
 }
