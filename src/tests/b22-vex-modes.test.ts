@@ -101,12 +101,12 @@ describe('B22 modes: Endless', () => {
   it('extract ends the run as a success without touching Classic bookkeeping; defeat in Endless is a normal defeat', () => {
     const { sim, s } = quiet({ hp: 1e6 }); s.time = 900; s.phase = 'victory'; sim.continueEndless(); run(sim, ENDLESS_CYCLE + 2, idle, st => { st.player.hp = 1e9; if (st.phase === 'upgrade') st.phase = 'running'; }); expect(s.phase).toBe('extract'); expect(sim.extract()).toBe(true); expect(s.phase).toBe('victory'); expect(s.b22.endless!.extracted).toBe(true);
     const d = quiet({ hp: 50 }); d.s.time = 900; d.s.phase = 'victory'; d.sim.continueEndless(); d.s.player.hp = 1; damagePlayer(d.s, 50, 'contact'); expect(d.s.phase).toBe('dead');
-  });
+  }, 30000);   // an Endless cycle is ~1.8 s of simulation alone (same on the pre-B64 baseline); the 5 s default only fails under parallel CPU load
   it('a direct Endless run starts its cycle clock at 0, caps enemies, introduces bosses from the rotation, and scales without unbounded growth', () => {
     const { sim, s } = quiet({ hp: 1e9, plan: undefined }); s.plan = { ...s.plan, mode: 'endless', id: 'endless', cycle: 300, steps: [], unlocks: false }; s.b22.endless = { fromT: 0, cycle: 0, bossAt: 120, offered: false, extracted: false }; s.encounter.forced = false; s.spawnTimer = 0; let peak = 0, boss = '';
     run(sim, 240, idle, st => { st.player.hp = 1e9; st.player.maxHp = 1e9; if (st.phase === 'upgrade') st.phase = 'running'; peak = Math.max(peak, st.enemies.length); const b = st.enemies.find(e => e.hp > 0 && e.kind === 'warden'); if (b) boss = 'warden'; });
     expect(peak).toBeLessThanOrEqual(115); expect(boss).toBe('warden'); expect(s.phase).toBe('running');
-  });
+  }, 30000);
 });
 
 describe('B22 modes: Boss Rush, Expedition, challenges, Vex trial', () => {

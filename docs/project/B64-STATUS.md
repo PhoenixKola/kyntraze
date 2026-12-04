@@ -1,5 +1,7 @@
 # B64 Universal Character & Companion Framework - status
 
+> Historical B64 report, kept as written. The follow-up that closes part of its gaps is `B64.1-STATUS.md` (Rush form lifecycle registry, hero hooks, resolver, parity, fixtures; several gates remain partial).
+
 Built and locally verified. Owner acceptance is open. The framework, the migration of all four heroes and four companions, the validators, the authoring kit and the docs are real and consumed by production code. **Not everything the brief lists is done**: see "Not done / partial". No new production hero or content; B65 not started.
 
 ## Baseline

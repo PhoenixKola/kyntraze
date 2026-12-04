@@ -31,7 +31,7 @@ export interface BattleOptions { training?: boolean; /** 1 to 3 distinct hero id
 export const NO_SCALE: Scale = { hp: 1, atk: 1, def: 1, spd: 1 };
 /** Distinct known heroes, at most three, ordered front to back. */
 export function normalizeParty(party?: string[]): string[] {
-  const ids = [...new Set(party ?? [])].filter(id => HEROES[id]).slice(0, 3);
+  const ids = [...new Set(party ?? [])].filter(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(HEROES, id)).slice(0, 3);   // own keys only: '__proto__' / 'constructor' are not heroes
   return (ids.length ? ids : ['kai']).sort((x, y) => HEROES[x].rank - HEROES[y].rank);
 }
 export function createBattle(encounterId: string, seed: number, opts: BattleOptions = {}): BattleState {

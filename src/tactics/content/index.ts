@@ -3,7 +3,7 @@ import { characters } from '../../characters/catalog';
 import type { AbilityDef, HeroDef } from '../core/types';
 import { RULES } from '../core/rules';
 import { LINK_ABILITIES, ULTIMATES, ULTIMATE_ABILITIES } from './arts';
-import { CONTRACTS, MILESTONES } from './contracts';
+import { CONTRACTS, MILESTONES, type MilestoneDef } from './contracts';
 import { ENCOUNTERS } from './encounters';
 import { ITEMS, ITEM_ABILITIES } from './items';
 import { OVERDRIVE } from './familiars';
@@ -28,6 +28,21 @@ export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_
 const BUNDLES: Record<string, HeroDef> = { kai: KAI, ren: REN_HERO, sora: SORA_HERO, vex: VEX_HERO };
 export const HERO_IDS: string[] = characters.forMode('tactics').map(c => { if (!BUNDLES[c.id]) throw new Error(`Tactics: no hero bundle registered for published character "${c.id}"`); return c.id; });
 export const HEROES: Record<string, HeroDef> = Object.fromEntries(HERO_IDS.map(id => [id, BUNDLES[id]]));
+
+/** Register the Tactics bundle of a hero authored after B64: the HeroDef, its own abilities, its ultimate and the milestones that open its forms. The hero must take the party-recruit role in the registry and have one FormDef per registry form in order. The bundle is then run through the same content self-check as the shipped heroes (three techniques per kit, one signature per form, an ultimate, a milestone per form...); any error about this hero rolls everything back and throws, so an incomplete bundle can never be half-registered. */
+export interface TacticsBundle { hero: HeroDef; abilities: AbilityDef[]; ultimate: AbilityDef; milestones: MilestoneDef[] }
+export function registerTacticsHero(b: TacticsBundle, reg: { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly unknown[] } | undefined }) {
+  const { hero, ultimate } = b, c = reg.get(hero.id); if (!c || !c.modes.tactics) throw new Error(`Tactics: "${hero.id}" is not a party recruit in the active registry`);
+  if (Object.prototype.hasOwnProperty.call(HEROES, hero.id)) throw new Error(`Tactics bundle for "${hero.id}" is already registered`);
+  if (hero.forms.length !== c.forms.length) throw new Error(`Tactics bundle "${hero.id}": ${hero.forms.length} forms but the character has ${c.forms.length}`);
+  const add = [...b.abilities, ultimate], ids = new Set(add.map(a => a.id)); if (ids.size !== add.length) throw new Error(`Tactics bundle "${hero.id}": duplicate ability id`);
+  for (const a of add) if (Object.prototype.hasOwnProperty.call(ABILITIES, a.id)) throw new Error(`Tactics bundle "${hero.id}": ability "${a.id}" already exists`);
+  const m0 = MILESTONES.length, l0 = ABILITY_LIST.length;
+  for (const a of add) { ABILITIES[a.id] = a; ABILITY_LIST.push(a); }
+  HEROES[hero.id] = hero; HERO_IDS.push(hero.id); ULTIMATES[hero.id] = ultimate.id; MILESTONES.push(...b.milestones);
+  const errs = validateContent().filter(e => e.includes(hero.id));
+  if (errs.length) { for (const a of add) delete ABILITIES[a.id]; ABILITY_LIST.length = l0; delete HEROES[hero.id]; HERO_IDS.splice(HERO_IDS.indexOf(hero.id), 1); delete ULTIMATES[hero.id]; MILESTONES.length = m0; throw new Error(`Tactics bundle "${hero.id}" is incomplete: ${errs.join('; ')}`); }
+}
 
 /** Content self-check used by the tests and the loader: ids are unique and resolve, every kit has its full shape, forms respect their tier ceilings. */
 export function validateContent(): string[] {

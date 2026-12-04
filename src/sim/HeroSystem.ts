@@ -78,10 +78,19 @@ function aimFromMuzzle(s: GameState, ox: number, oy: number, range: number, fall
   if (!best) return fallback; const d = normalize(best.x - ox, best.y - oy); return d.x || d.y ? d : fallback;
 }
 
+/** Combat handlers of a hero authored after B64: the automatic attack and the three ability slots. The shipped Ren / Sora / Vex kits stay in the tables below; any other hero must register here and an unregistered one fails loudly (it is never given Sora's kit). Each handler reads and writes its own cooldowns through the usual `GameState` fields. */
+export interface HeroCombat { auto(s: GameState): void; q(s: GameState): boolean; e(s: GameState): boolean; r(s: GameState): boolean; tick?(s: GameState, dt: number): void }
+const COMBAT = new Map<string, HeroCombat>();
+const SHIPPED = new Set(['ren', 'sora', 'vex']);
+export function registerHeroCombat(hero: string, c: HeroCombat) { if (SHIPPED.has(hero) || COMBAT.has(hero)) throw new Error(`hero combat for "${hero}" is already registered`); for (const k of ['auto', 'q', 'e', 'r'] as const) if (typeof c[k] !== 'function') throw new Error(`hero combat for "${hero}" is missing "${k}"`); COMBAT.set(hero, c); }
+export const hasHeroCombat = (hero: string) => SHIPPED.has(hero) || COMBAT.has(hero);
+const combatOf = (hero: string): HeroCombat | null => { if (SHIPPED.has(hero)) return null; const c = COMBAT.get(hero); if (!c) throw new Error(`Rush: no hero combat registered for "${hero}"`); return c; };
+
 /* ------------------------------------------------------------------ automatic attacks */
 export function updateHeroAuto(s: GameState, dt: number) {
   const p = s.player; if (s.hx.act || s.cinema) return;
   p.attackClock -= dt; if (p.attackClock > 0) return;
+  const rc = combatOf(s.hero); if (rc) { rc.auto(s); return; }
   if (s.hero === 'ren') { if (s.player.form === 2) ashAuto(s); else renAuto(s); } else if (s.hero === 'vex') { if (inForm(s)) vexFormAuto(s); else vexAuto(s); } else soraAuto(s);
 }
 function renAuto(s: GameState) {
@@ -121,6 +130,7 @@ function spawnBolt(s: GameState, o: { lock?: number; x: number; y: number; dirX:
 /* ------------------------------------------------------------------ Q */
 export function heroActivateQ(s: GameState): boolean {
   const p = s.player; if (p.qCooldown > 0 || s.hx.act || s.cinema || p.dashRemaining > 0 || p.hp <= 0) return false;
+  const rc = combatOf(s.hero); if (rc) return rc.q(s);
   const form = inForm(s);
   if (s.hero === 'vex') return form ? vexFormQ(s) : vexQ(s);   // B28: Mirror Guard / Phantom Legion replace Parry Halo while transformed
   if (s.hero === 'sora' && s.player.form === 2) return seraQ(s);   // B34: Constellation Pierce in Eventide Seraph
@@ -175,12 +185,14 @@ function updateAzureVolley(s: GameState, c: HeroCast) {
 /* ------------------------------------------------------------------ E */
 export function heroStartE(s: GameState): boolean {
   const p = s.player; if (p.beamCooldown > 0 || s.hx.act || s.cinema || p.dashRemaining > 0 || p.hp <= 0 || s.phase !== 'running') return false;
+  const rc = combatOf(s.hero); if (rc) return rc.e(s);
   return s.hero === 'ren' ? (p.form === 2 ? ashE(s) : inForm(s) ? renE(s) : startRush(s)) : s.hero === 'vex' ? (inForm(s) ? vexFormE(s) : vexE(s)) : p.form === 2 ? seraE(s) : inForm(s) ? soraE(s) : startLance(s);
 }
 export function heroStartR(s: GameState): boolean {
   const p = s.player;
   if (s.hero === 'vex' && !inForm(s) && s.b22.marks.some(m => m.src === 'seal') && s.phase === 'running' && !s.cinema && p.hp > 0) return vexR(s);   // R again: detonate the Seal early (base form only)
   if (p.sphereCooldown > 0 || s.hx.act || s.cinema || p.dashRemaining > 0 || p.hp <= 0 || s.phase !== 'running') return false;   // the cooldown / busy guard had been swallowed by the comment above
+  { const rc = combatOf(s.hero); if (rc) return rc.r(s); }
   return s.hero === 'ren' ? (p.form === 2 ? ashR(s) : inForm(s) ? renR(s) : startBloodstar(s)) : s.hero === 'vex' ? (inForm(s) ? vexFormR(s) : vexR(s)) : p.form === 2 ? seraR(s) : inForm(s) ? soraR(s) : startHorizon(s);
 }
 /** Meteor Rush plan: chain of nearest unvisited enemies, each reachable by a wall-free straight line. Fixed at the press, so the route is predictable. */
@@ -387,7 +399,7 @@ function updateOrbs(s: GameState, dt: number) {
 
 /* ------------------------------------------------------------------ per-tick update */
 export function updateHero(s: GameState, dt: number) {
-  const h = s.hx; h.t += dt; updateRenCombat(s, dt); updateSoraCombat(s, dt); updateVexCombat(s, dt);
+  const h = s.hx; h.t += dt; combatOf(s.hero)?.tick?.(s, dt); updateRenCombat(s, dt); updateSoraCombat(s, dt); updateVexCombat(s, dt);
   if (s.hero === 'vex') updateVexMarks(s, dt);
   for (const r of h.rings) r.t += dt; h.rings = h.rings.filter(r => r.t < r.dur);
   for (const a of h.arcs) a.t += dt; h.arcs = h.arcs.filter(a => a.t < a.dur);

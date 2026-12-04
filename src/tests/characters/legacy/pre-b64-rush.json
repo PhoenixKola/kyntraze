@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "b22": {
+  "v": 1,
+  "vexForms": [
+   true,
+   false
+  ],
+  "story": {
+   "done": [],
+   "seen": false
+  },
+  "mastery": {},
+  "owned": [],
+  "equipped": {
+   "outfit": {},
+   "crest": null,
+   "aura": {}
+  },
+  "records": {},
+  "challenges": {},
+  "seen": {
+   "relics": [],
+   "branches": [],
+   "legends": [],
+   "bosses": []
+  },
+  "server": {
+   "url": "",
+   "name": ""
+  },
+  "ledger": [],
+  "chronicles": {
+   "done": [],
+   "seen": [],
+   "visits": 0,
+   "last": null
+  },
+  "odyssey": {
+   "v": 1,
+   "runs": 0,
+   "wins": 0,
+   "bestSeconds": 0,
+   "routes": [],
+   "mods": [],
+   "archive": false,
+   "guardians": [],
+   "lore": [],
+   "marksGranted": false
+  },
+  "renF2": true
+ },
+ "meta": {
+  "v": 1,
+  "marks": 80,
+  "lifetime": 80,
+  "owned": [],
+  "boon": null,
+  "contract": null,
+  "crest": null,
+  "feats": {
+   "first_run": 0,
+   "warden_down": 0,
+   "first_win": 0
+  },
+  "mastery": {},
+  "counters": {
+   "runs": 1,
+   "wins": 1,
+   "deaths": 0,
+   "kills": 0,
+   "wardenKills": 1,
+   "seraphKills": 1
+  },
+  "arenas": {
+   "gloam": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "bestScore": 0,
+    "bestLevel": 0,
+    "wardenKills": 0,
+    "seraphKills": 0
+   },
+   "ashen": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "bestScore": 0,
+    "bestLevel": 0,
+    "wardenKills": 0,
+    "seraphKills": 0
+   },
+   "aetherfall": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "bestScore": 0,
+    "bestLevel": 0,
+    "wardenKills": 0,
+    "seraphKills": 0
+   },
+   "paradox": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "bestScore": 0,
+    "bestLevel": 0,
+    "wardenKills": 0,
+    "seraphKills": 0
+   }
+  },
+  "granted": [],
+  "introSeen": false,
+  "legacyGift": 80,
+  "heroes": {
+   "kai": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "wardenKills": 0
+   },
+   "ren": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "wardenKills": 0
+   },
+   "sora": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "wardenKills": 0
+   },
+   "vex": {
+    "runs": 0,
+    "wins": 0,
+    "bestSeconds": 0,
+    "wardenKills": 0
+   }
+  }
+ },
+ "settings": {
+  "mute": false,
+  "reducedEffects": false,
+  "pauseOnBlur": true,
+  "coopSplit": true,
+  "master": 0.5,
+  "music": 0.7,
+  "sfx": 1,
+  "ui": 0.8
+ },
+ "best": {
+  "score": 5000,
+  "survivalSeconds": 900,
+  "kills": 400,
+  "level": 20,
+  "seed": 7,
+  "victory": true,
+  "hero": "ren"
+ },
+ "hero": "sora",
+ "arena": "gloam",
+ "unlocks": {
+  "cometheart": true,
+  "stillfire": false,
+  "ren": true,
+  "sora": true
+ }
+}

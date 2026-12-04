@@ -8,7 +8,7 @@ import { updateAutoWeapon, activateQ } from './WeaponSystem';
 import { updateContactDamage } from './CombatSystem';
 import { collectPickups } from './PickupSystem';
 import { applyUpgrade, createOffer, gainXp } from './UpgradeSystem';
-import { activateForm, formInput, updateCinema, updateSelector } from './FormSystem';
+import { formRecordId, activateForm, finishReveal, formInput, updateCinema, updateSelector } from './FormSystem';
 import { updateDrive } from './DriveSystem';
 import { pruneDeadEntities } from './EntityRegistry';
 import type { UpgradeId } from '../content/upgrades';
@@ -70,7 +70,7 @@ export class Simulation {
     if (s.phase === 'odyssey') { stepOdysseyIdle(s, dt); return; }
     if (s.phase !== 'running') return;
     if (s.party) { this.stepParty(dt, [input, input2 ?? { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }]); return; }
-    { const f = s.player.form, id = s.hero === 'kai' ? f : s.hero === 'ren' ? 10 : s.hero === 'sora' ? 11 : 11 + f; if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }   // B19: Ren / Sora log their own ids (10 / 11), never Kai's Flarebound   // B18: feats read the forms Kai actually used
+    { const f = s.player.form, id = formRecordId(s.hero, f); if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }   // B19: Ren / Sora log their own ids (10 / 11), never Kai's Flarebound   // B18: feats read the forms Kai actually used
     if (s.cinema) { updateCinema(s, dt); this.fHeld = !!(input.f || input.fHeld); this.qHeld = input.q; this.eHeld = !!input.beam; this.rHeld = !!input.sphere; return; }   // B12: the reveal freezes the whole run (clock, enemies, shots, hazards, cooldowns, i-frames)
     if (s.selector.open) {   // the form selector freezes the run just like the reveal; only its own input is read
       const fd = !!(input.f || input.fHeld); trackAim(s, input);
@@ -202,7 +202,7 @@ export class Simulation {
   /** The solo per-fighter pass, run once per standing fighter with that fighter swapped in. Forms start instantly in co-op (no world freeze); the timed team sync is handled by Resonance. */
   private playerPhase(s: GameState, dt: number, input: InputState, slot: Slot) {
     const edge = slot.edge, bf = edge.buf;
-    { const f = s.player.form, id = s.hero === 'kai' ? f : s.hero === 'ren' ? 10 : s.hero === 'sora' ? 11 : 11 + f; if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }
+    { const f = s.player.form, id = formRecordId(s.hero, f); if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }
     trackAim(s, input); s.hx.moving = input.x !== 0 || input.y !== 0;
     movePlayer(s, input, dt);
     bf.q = Math.max(0, bf.q - dt); bf.e = Math.max(0, bf.e - dt); bf.r = Math.max(0, bf.r - dt);
@@ -211,7 +211,7 @@ export class Simulation {
     if (input.q && !edge.q) { if (!castQ()) bf.q = ABILITY_BUFFER; else bf.q = 0; } else if (bf.q > 0 && castQ()) bf.q = 0;
     const fDown = !!(input.f || input.fHeld); const wasF = edge.f; formShiftInput(s, input, fDown, wasF); formInput(s, fDown, wasF);
     if (s.selector.open) { activateForm(s); s.selector.open = false; }
-    if (s.cinema) { const c = s.cinema; s.cinema = null; s.player.form = c.to as 1 | 2 | 3; s.player.drive = 100; s.player.invulnerable = Math.max(s.player.invulnerable, 0.5); if (s.hero === 'vex') s.vexSeen[c.to - 1]++; if (s.hero === 'ren' && c.to === 2) s.renSeen2++; else if (s.hero === 'sora' && c.to === 2) s.soraSeen2++; else if (s.hero !== 'kai') s.heroFormSeen++; slot.formAt = s.time; s.b22.ev.push({ id: s.b22.evId++, kind: 'form_instant', x: s.player.x, y: s.player.y }); }
+    if (s.cinema) { const c = s.cinema; s.cinema = null; s.player.form = c.to; s.player.drive = 100; s.player.invulnerable = Math.max(s.player.invulnerable, 0.5); finishReveal(s, c.to); slot.formAt = s.time; s.b22.ev.push({ id: s.b22.evId++, kind: 'form_instant', x: s.player.x, y: s.player.y }); }
     const bufE = s.hero !== 'sora';
     const castE = () => { const ok = !ult && startAbility(s, 'beam'); if (ok) { onCast(s, 'e'); slot.aimAtE = { x: s.player.aimX, y: s.player.aimY, t: s.time }; } return ok; };
     const castR = () => { if (ult) return false; if (ultReady(s) && startUltimate(s)) return true; const ok = startAbility(s, 'sphere'); if (ok) onCast(s, 'r'); return ok; };

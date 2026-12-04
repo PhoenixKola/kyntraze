@@ -1,5 +1,12 @@
 # Changelog
 
+## B64.1 Character framework completion
+
+- Rush form lifecycle (choices, cinematic timing, events, Drive drain, end, reveal progress) is owned by a registered `FormPolicy`; the four shipped heroes are four policies with identical numbers (same-seed parity with the pre-B64 build verified). Forms are ordered stages with no fixed ceiling; new heroes use `ascensionPolicy()`.
+- Registration hooks: Rush hero kit / combat / familiar, Tactics bundle (self-checked, all-or-nothing), Arena kit and ability handlers; shared runtime asset resolver (`src/characters/resolve.ts`) used by Rush hero sheets and the Nexus.
+- Nexus avatar picker pages and navigates rosters above four. Tactics party normalisation no longer accepts prototype keys. Three Endless tests get the justified 30 s timeout.
+- Test-only fixture hero run through the real Rush simulation, Arena match and Tactics battle; real-socket content negotiation tests; pre-B64 profile fixtures. Docs: `docs/project/B64.1-STATUS.md` (several gates remain partial).
+
 ## B63 The Living Nexus: universal title, Quick Play and a walkable six-game city
 
 - New KYNTRAZE title with Enter the Nexus and Quick Play; Quick Play opens any of the six games on its home screen and returns to the same tile.

@@ -157,7 +157,7 @@ export class AbilityAudio {
   stopAll(fadeS = 0.04, keepUi = false) { for (const v of [...this.voices]) if (!(keepUi && v.slot === 'ui')) this.stopVoice(v, fadeS); }
 
   /** Apply one sim event. Sounds follow the simulation (charge / release / pulse / burst ticks), never display frame callbacks. */
-  handle(ev: AbilityEvent, form: 0 | 1 | 2 | 3, hero: CharacterId = 'kai') {
+  handle(ev: AbilityEvent, form: number, hero: CharacterId = 'kai') {
     if (hero !== 'kai' && this.handleHero(ev, hero === 'vex' ? 'ren' : hero)) return;
     const f1 = form >= 1 ? '_f1' : '';
     switch (ev.kind) {

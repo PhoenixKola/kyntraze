@@ -3,7 +3,7 @@ import type { AbilityDef, Element, HitDef } from '../core/types';
 import { A, H } from './lib';
 
 const at = (on: 'primary' | 'adjacent', hits: HitDef[]): HitDef[] => hits.map(h => ({ ...h, on }));
-const ult = (owner: string, id: string, name: string, o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => A({ id, name, kind: 'ultimate', owner, delay: 1.6, breakPower: 40, icon: id, gain: {}, tags: ['ultimate'], ...o });
+export const ult = (owner: string, id: string, name: string, o: Partial<AbilityDef> & Pick<AbilityDef, 'text' | 'target' | 'hits'>): AbilityDef => A({ id, name, kind: 'ultimate', owner, delay: 1.6, breakPower: 40, icon: id, gain: {}, tags: ['ultimate'], ...o });
 export const ULTIMATES: Record<string, string> = { kai: 'ult_kai', ren: 'ult_ren', sora: 'ult_sora', vex: 'ult_vex' };
 export const ULTIMATE_ABILITIES: AbilityDef[] = [
   ult('kai', 'ult_kai', 'Heaven-Splitting Nova', { text: 'The dragon carries a sun above the field and brings it down on every foe.', target: 'all', hits: H(0.4, 0.4, 0.4, 1.9), stat: 'pow', element: 'solar', breakPower: 46 }),

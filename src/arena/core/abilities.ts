@@ -13,6 +13,11 @@ const aimDist = (p: PlayerS, dflt: number, max: number, min = 50) => { const l =
 const mods = (p: PlayerS) => formMods(p.hero, p.formT > 0 ? p.form : 0);
 const finalForm = (p: PlayerS) => p.formT > 0 && p.form === HEROES[p.hero].forms.length - 1;
 
+/** Handlers for abilities of heroes authored after B64: deterministic sim changes only; they return the cooldown refund fraction (0 for none). The built-in ids stay in the switch below. */
+type Handler = (m: Match, p: PlayerS, ax: number, ay: number) => number | void;
+const EXTRA = new Map<string, Handler>();
+export function registerArenaAbility(id: string, h: Handler) { if (EXTRA.has(id) || BUILTIN.has(id)) throw new Error(`arena ability "${id}" is already registered`); EXTRA.set(id, h); }
+const BUILTIN = new Set(['solar_drive', 'ember_pounce', 'comet_feint', 'celestial_arc', 'rift_step', 'fox_trail', 'void_anchor', 'sky_guard', 'guardian_reversal', 'dragon_relay', 'nine_tail', 'phoenix_lift']);
 export function abilityReady(p: PlayerS, slot: 0 | 1 | 2): string | null {
   if (!p.active) return 'inactive'; if (p.stagger > 0) return 'staggered'; if (p.abilT > 0 || p.dashT > 0) return 'busy';
   const cd = slot === 2 ? p.sigCd : p.abCd[slot], def = HEROES[p.hero].abilities[slot];
@@ -24,7 +29,8 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
   const def = HEROES[p.hero].abilities[slot], [ax, ay] = aimOf(p), cdTicks = def.cd / mods(p).cdRate;
   p.energy -= def.cost; p.stats.boostUsed += def.cost; p.regenDelay = TUNE.regenDelay; p.stats.abilities++; p.charging = false; p.windT = 0;
   let refund = 0;
-  switch (def.id) {
+  if (!BUILTIN.has(def.id)) { const h = EXTRA.get(def.id); if (!h) throw new Error(`Arena: ability "${def.id}" of ${p.hero} has no registered handler`); refund = h(m, p, ax, ay) ?? 0; }
+  else switch (def.id) {
     case 'solar_drive': start(p, 'solar_drive', ax, ay, T(AB.solar_drive.dur), AB.solar_drive.power, AB.solar_drive.arc, AB.solar_drive.reach); break;
     case 'ember_pounce': start(p, 'ember_pounce', ax, ay, T(AB.ember_pounce.dur), AB.ember_pounce.power, AB.ember_pounce.arc, AB.ember_pounce.reach); break;
     case 'comet_feint': { const side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1; start(p, 'comet_feint', ax, ay, T(AB.comet_feint.delay) + T(0.1), AB.comet_feint.power, AB.comet_feint.arc, AB.comet_feint.reach); p.feintT = side; break; }

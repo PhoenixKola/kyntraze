@@ -1,0 +1,16 @@
+{
+ "v": 1,
+ "avatar": "vex",
+ "appearance": 2,
+ "anchor": {
+  "space": "plaza",
+  "id": "start"
+ },
+ "welcomed": true,
+ "lastQuick": "legends",
+ "prefs": {
+  "hideFamiliar": true,
+  "textSpeed": "fast",
+  "showHints": false
+ }
+}

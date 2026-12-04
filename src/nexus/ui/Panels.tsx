@@ -1,11 +1,11 @@
 /** Living Nexus overlays: launch panel, world map, avatar showcase, dialogue and hub pause. Each is a focus-trapped dialog (Escape / B closes), semantic buttons, and keeps readable states without relying on colour. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { characters } from '../../characters/catalog';
+import { activeRegistry } from '../../characters/resolve';
 import { SPACES } from '../content';
 import { HERO_SPEAKERS, type Speaker } from '../dialogue';
 import { GAME_IDS, GAMES, type GameDef, type GameId, type SpaceId } from '../registry';
-import { AVATARS, type AvatarId, type NexusPrefs } from '../save/profile';
+import { type AvatarId, type NexusPrefs } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { drawClip, formCount, loadHero, type HeroSet } from '../render/sprites';
 import { CompassMark, Glyph } from './glyphs';
@@ -85,14 +85,26 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
   return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true"/>;
 }
 const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.' };
-export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${characters.require(h).portrait}`;
+export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
+/** cards per page: the shipped four stay on one row; larger rosters use two rows of four per page */
+export const AVATAR_PAGE = 8;
 export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<string, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
-  const hero = characters.require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
-  return <Dialog label="Choose your avatar" className="nx-avatar" onClose={onClose} testId="avatar-picker">
+  const roster = activeRegistry().forMode('nexus').map(c => c.id as AvatarId), hero = activeRegistry().require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
+  const paged = roster.length > AVATAR_PAGE, pages = paged ? Math.ceil(roster.length / AVATAR_PAGE) : 1, idx = Math.max(0, roster.indexOf(avatar));
+  const [page, setPage] = useState(() => (paged ? Math.floor(idx / AVATAR_PAGE) : 0)), grid = useRef<HTMLDivElement>(null), want = useRef<AvatarId | null>(null);
+  const shown = paged ? roster.slice(page * AVATAR_PAGE, page * AVATAR_PAGE + AVATAR_PAGE) : roster;
+  useEffect(() => { if (want.current) { grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${want.current}"]`)?.focus(); want.current = null; } }, [page]);
+  const move = (e: React.KeyboardEvent, h: AvatarId) => {
+    const cols = shown.length <= 4 ? shown.length : 4, i = roster.indexOf(h); let to = i;
+    if (e.key === 'ArrowRight') to = Math.min(roster.length - 1, i + 1); else if (e.key === 'ArrowLeft') to = Math.max(0, i - 1); else if (e.key === 'ArrowDown') to = Math.min(roster.length - 1, i + cols); else if (e.key === 'ArrowUp') to = Math.max(0, i - cols); else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = roster.length - 1; else if (e.key === 'PageDown' && paged) to = Math.min(roster.length - 1, (page + 1) * AVATAR_PAGE); else if (e.key === 'PageUp' && paged) to = Math.max(0, (page - 1) * AVATAR_PAGE); else return;
+    e.preventDefault(); e.stopPropagation(); const target = roster[to], tp = paged ? Math.floor(to / AVATAR_PAGE) : 0; want.current = target; if (tp !== page) setPage(tp); else { grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${target}"]`)?.focus(); want.current = null; }
+  };
+  return <Dialog label="Choose your avatar" className={`nx-avatar ${roster.length > 4 ? 'nxa-dense' : ''}`} onClose={onClose} testId="avatar-picker">
     <header className="nxm-head"><div><small>Hub avatar</small><h2>Who walks the city?</h2></div><CloseX onClose={onClose} id="avatar-close"/></header>
     <p className="nxa-note"><Glyph n="info" size={14}/>This only changes how you look in the Nexus. Your party, deck and team in each game are untouched.</p>
-    <div className="nxa-row" role="radiogroup" aria-label="Avatar">{AVATARS.map(h => { const d = characters.require(h), on = h === avatar; return <button key={h} type="button" role="radio" aria-checked={on} className={`nxa-card ${on ? 'on' : ''}`} style={{ '--ac': d.accent } as CSSProperties} onClick={() => onPick(h)} data-testid={`avatar-${h}`} data-autofocus={on ? true : undefined}>
+    <div className="nxa-row" ref={grid} role="radiogroup" aria-label="Avatar" data-count={roster.length} data-page={page}>{shown.map(h => { const d = activeRegistry().require(h), on = h === avatar; return <button key={h} type="button" role="radio" aria-checked={on} tabIndex={on || (!shown.includes(avatar) && h === shown[0]) ? 0 : -1} className={`nxa-card ${on ? 'on' : ''}`} style={{ '--ac': d.accent } as CSSProperties} onClick={() => onPick(h)} onKeyDown={e => move(e, h)} data-testid={`avatar-${h}`} data-autofocus={on ? true : undefined} title={`${d.name}: ${d.title}`}>
       <HeroPreview hero={h} form={on ? appearance : 0}/><b>{d.name}</b><em>{d.title}</em>{on && <span className="nxa-on"><Glyph n="check" size={14}/>Chosen</span>}</button>; })}</div>
+    {paged && <nav className="nxa-pager" aria-label="Avatar pages"><button type="button" className="nx-btn quiet" disabled={page === 0} onClick={() => setPage(page - 1)} data-testid="avatar-prev" aria-label="Previous page"><Glyph n="back" size={16}/></button><span aria-live="polite" data-testid="avatar-page">Page {page + 1} of {pages}</span><button type="button" className="nx-btn quiet" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} data-testid="avatar-next" aria-label="Next page"><Glyph n="chev" size={16}/></button></nav>}
     <div className="nxa-detail" style={{ '--ac': hero.accent } as CSSProperties}>
       <div className="nxa-who"><img src={portraitOf(avatar)} alt="" draggable={false}/><div><small>{hero.title}</small><h3>{hero.name}</h3><p>{BLURB[avatar] ?? hero.role}</p><span className="nxa-pet"><Glyph n="paw" size={14}/>{fam.name}<em>follows you</em></span></div></div>
       <div className="nxa-opts"><Switch on={hideFamiliar} onChange={onFamiliar} label="Hide familiar" hint="Keep the view clear" testId="hide-familiar"/>
