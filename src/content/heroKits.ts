@@ -1,5 +1,4 @@
 /** B19: every number and every word of Ren's and Sora's kits. The sim, the renderers, the audio and the HUD read these; nothing here knows about Phaser. */
-import type { HeroId } from './heroes';
 import type { UpgradeCategory, UpgradeId } from './upgrades';
 
 export type HeroAct = 'crimson_break' | 'meteor_rush' | 'bloodstar' | 'azure_volley' | 'celestial_lance' | 'zero_horizon' | 'parry_halo' | 'rift_reversal' | 'oathbreaker_seal' | 'infernal_cyclone' | 'scarlet_rampage' | 'crimson_catastrophe' | 'nova_fist' | 'azure_prison' | 'heavens_spear' | 'azure_collapse' | 'astral_devastation' | 'mirror_guard' | 'rift_execution' | 'oath_ruin' | 'abyssal_fang' | 'phantom_legion' | 'dim_severance' | 'domain_exile' | 'event_horizon' | 'eclipse_maul' | 'ninefold_rupture' | 'ashen_cataclysm' | 'eclipse_fang' | 'constellation_pierce' | 'seraphs_descent' | 'eventide_judgment' | 'astral_rebirth' | 'ultimate';
@@ -43,8 +42,10 @@ export const SORA = {
 } as const;
 
 /** Display metadata the HUD, hero select and results read. */
-export interface HeroKitInfo { act: { q: string; e: string; r: string }; auto: string; form: string; /** a second transformation */ form2?: string; formShort: string; quote: string; roleLine: string; blurbs: { auto: string; q: string; e: string; r: string; form: string }; catNames: Partial<Record<UpgradeCategory, string>> }
-export const HERO_KIT: Record<'ren' | 'sora' | 'vex', HeroKitInfo> = {
+export interface HeroBaseStats { hp: number; speed: number; attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number; radius: number }
+export interface HeroKitInfo { /** run stats of a hero registered after B64 (the shipped three read their own kit tables) */ base?: HeroBaseStats; act: { q: string; e: string; r: string }; auto: string; form: string; /** a second transformation */ form2?: string; formShort: string; quote: string; roleLine: string; blurbs: { auto: string; q: string; e: string; r: string; form: string }; catNames: Partial<Record<UpgradeCategory, string>> }
+/** display kits by hero id: the three shipped runners are authored here; a hero registered later calls `registerHeroKit` (Kai's kit is its own combat pipeline and has no entry) */
+export const HERO_KIT: Record<string, HeroKitInfo> = {
   ren: {
     act: { q: REN.q.name, e: REN.e.name, r: REN.r.name }, auto: REN.auto.name, form: 'Crimson Ascendant', form2: 'Ashen Eclipse', formShort: 'ASCENDANT',
     quote: 'Pressure is the only plan.', roleLine: 'Close-range brawler · risk and momentum',
@@ -133,5 +134,20 @@ export const UPGRADE_OVERRIDES: Record<'ren' | 'sora' | 'vex', Partial<Record<Up
     plating: { blurb: 'Take less damage from everything; a late guard softens even more.' },
   },
 };
-export const heroKit = (hero: HeroId) => (hero === 'kai' ? null : HERO_KIT[hero]);
-export const heroBase = (hero: 'ren' | 'sora' | 'vex') => RS[hero].base;
+export function validateHeroKit(id: string, k: HeroKitInfo): string[] {
+  const e: string[] = [], need = (v: unknown, w: string) => { if (typeof v !== 'string' || !v.trim()) e.push(`${id}: ${w} is required`); };
+  for (const s of ['q', 'e', 'r'] as const) { need(k.act?.[s], `act.${s}`); need(k.blurbs?.[s], `blurbs.${s}`); }
+  if (k.base) for (const [n, v] of Object.entries(k.base)) if (!Number.isFinite(v) || v <= 0) e.push(`${id}: base.${n} must be a positive number`);
+  need(k.auto, 'auto'); need(k.form, 'form'); need(k.formShort, 'formShort'); need(k.quote, 'quote'); need(k.roleLine, 'roleLine'); need(k.blurbs?.auto, 'blurbs.auto'); need(k.blurbs?.form, 'blurbs.form');
+  return e;
+}
+export function registerHeroKit(id: string, k: HeroKitInfo) {
+  if (id === 'kai') throw new Error('Kai has no registered kit: his combat pipeline is the base');
+  if (Object.prototype.hasOwnProperty.call(HERO_KIT, id)) throw new Error(`hero kit for "${id}" is already registered`);
+  const e = validateHeroKit(id, k); if (e.length) throw new Error(`hero kit "${id}" is incomplete: ${e.join('; ')}`);
+  HERO_KIT[id] = k;
+}
+/** the kit of a registered hero; an unregistered hero fails loudly (never Kai's or another hero's kit) */
+export const heroKit = (hero: string): HeroKitInfo | null => { if (hero === 'kai') return null; if (!Object.prototype.hasOwnProperty.call(HERO_KIT, hero)) throw new Error(`Rush: no hero kit registered for "${hero}"`); return HERO_KIT[hero]; };
+/** Rush base stats of a non-Kai hero: the three shipped kits, or the registered kit's `base`; never another hero's numbers */
+export const heroBase = (hero: string): HeroBaseStats => { if (hero === 'ren' || hero === 'sora' || hero === 'vex') return RS[hero].base; const b = heroKit(hero)?.base; if (!b) throw new Error(`Rush: hero kit "${hero}" has no base stats`); return b; };

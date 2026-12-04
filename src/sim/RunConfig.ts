@@ -2,7 +2,7 @@ import { CONTRACT_RULES, RUN_TOOLS, type BoonId, type ContractId } from '../cont
 import type { UpgradeId } from '../content/upgrades';
 import type { GameState } from './GameState';
 import type { HeroId } from '../content/heroes';
-import { REN, SORA, VEX } from '../content/heroKits';
+import { heroBase } from '../content/heroKits';
 import { CLASSIC_PLAN, type RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
 import { MODIFIER_RULES } from '../b22/challenges';
@@ -54,6 +54,6 @@ export function applyRunConfig(state: GameState, config: RunConfig) {
 export function applyHero(state: GameState, hero: HeroId, formUnlocked: boolean) {
   const p = state.player; state.hero = hero; state.heroFormUnlocked = hero !== 'kai' && formUnlocked;
   if (hero === 'kai') return;
-  const b = hero === 'ren' ? REN.base : hero === 'vex' ? VEX.base : SORA.base;
+  const b = heroBase(hero);
   p.maxHp = b.hp; p.hp = b.hp; p.speed = b.speed; p.attackDamage = b.attackDamage; p.attackPeriod = b.attackPeriod; p.attackRange = b.attackRange; p.targets = b.targets; p.qDamage = b.qDamage; p.qRadius = b.qRadius; p.radius = b.radius;
 }

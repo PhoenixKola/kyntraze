@@ -12,7 +12,7 @@ export interface HeroDef {
 const M = (speed: number, strike: number, cdRate: number, boostDrain: number, reach: number, dur: number): FormMods => ({ speed, strike, cdRate, boostDrain, reach, dur });
 export const BASE_MODS = M(1, 1, 1, 1, 0, 0);
 
-export const HEROES: Record<HeroId, HeroDef> = {
+export const HEROES: Record<string, HeroDef> = {
   kai: {
     id: 'kai', name: 'KAI', title: 'Kinetic Vanguard', role: 'Striker', accent: '#eeb56c', style: 'Power play: heavy shots, short bursts, big finishes.', familiar: 'Solar Wyrmling', familiarKind: 'wyrm',
     stats: { power: 5, speed: 3, control: 3, defense: 2 }, blurb: 'Kai turns momentum into goals. His abilities launch him at the core and the Solar Wyrmling rockets it onward.',
@@ -73,7 +73,16 @@ export const HEROES: Record<HeroId, HeroDef> = {
 };
 export const KIT_COUNT = Object.values(HEROES).reduce((n, h) => n + h.forms.length, 0);
 export const heroForms = (h: HeroId) => HEROES[h].forms;
-export const formMods = (h: HeroId, form: number): FormMods => HEROES[h].forms[Math.max(0, Math.min(HEROES[h].forms.length - 1, form))].mods;
+/** Register the sports kit of a hero authored after B64: it must be an Arena athlete in the active registry, carry one FormDef per registry form in order (ascending thresholds), and three ability slots. The ability ids must be built in or registered with `registerArenaAbility` (checked when the kit is used by the sim, with a clear error). */
+export function registerArenaHero(def: HeroDef, reg: { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly unknown[] } | undefined }) {
+  const c = reg.get(def.id); if (!c || !c.modes.arena) throw new Error(`Arena: "${def.id}" is not an Arena athlete in the active registry`);
+  if (Object.prototype.hasOwnProperty.call(HEROES, def.id)) throw new Error(`Arena kit for "${def.id}" is already registered`);
+  if (def.forms.length !== c.forms.length) throw new Error(`Arena kit "${def.id}": ${def.forms.length} forms but the character has ${c.forms.length}`);
+  def.forms.forEach((f, i) => { if (i > 0 && !(f.threshold > def.forms[i - 1].threshold)) throw new Error(`Arena kit "${def.id}": form thresholds must ascend`); });
+  if (def.abilities.length !== 3 || def.abilities.some((a, i) => a.slot !== i)) throw new Error(`Arena kit "${def.id}": exactly three abilities in slots 0, 1 and 2`);
+  HEROES[def.id] = def;
+}
+export const formMods = (h: string, form: number): FormMods => HEROES[h].forms[Math.max(0, Math.min(HEROES[h].forms.length - 1, form))].mods;
 
 /** Tuning (units per second unless stated). */
 export const TUNE = {

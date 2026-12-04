@@ -1,0 +1,94 @@
+{
+ "v": 3,
+ "settings": {
+  "timing": "standard",
+  "quick": false,
+  "reduced": false,
+  "pace": "standard"
+ },
+ "party": [
+  "kai",
+  "ren",
+  "sora"
+ ],
+ "records": {},
+ "session": null,
+ "profile": {
+  "heroes": {
+   "kai": {
+    "xp": 0,
+    "hp": 1,
+    "ko": false,
+    "gear": {
+     "focus": null,
+     "armor": null,
+     "charm": null
+    }
+   },
+   "ren": {
+    "xp": 0,
+    "hp": 1,
+    "ko": false,
+    "gear": {
+     "focus": null,
+     "armor": null,
+     "charm": null
+    }
+   },
+   "sora": {
+    "xp": 0,
+    "hp": 1,
+    "ko": false,
+    "gear": {
+     "focus": null,
+     "armor": null,
+     "charm": null
+    }
+   },
+   "vex": {
+    "xp": 0,
+    "hp": 1,
+    "ko": false,
+    "gear": {
+     "focus": null,
+     "armor": null,
+     "charm": null
+    }
+   }
+  },
+  "inventory": [
+   {
+    "uid": 1,
+    "item": "travel_vest"
+   },
+   {
+    "uid": 2,
+    "item": "spark_charm"
+   }
+  ],
+  "nextUid": 3,
+  "supplies": {
+   "draught": 2,
+   "vial": 1,
+   "ember": 0
+  },
+  "shards": 120,
+  "materials": {
+   "gloam_core": 0,
+   "ashen_ember": 0,
+   "aether_feather": 0,
+   "paradox_glass": 0
+  },
+  "milestones": [],
+  "cleared": {},
+  "bossWins": {
+   "kai": [],
+   "ren": [],
+   "sora": [],
+   "vex": []
+  },
+  "receipts": [],
+  "difficulty": "normal"
+ },
+ "campaign": null
+}

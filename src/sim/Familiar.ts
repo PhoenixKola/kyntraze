@@ -2,7 +2,7 @@
 import type { Enemy, Familiar, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { emit, push } from './HeroSystem';
-import { FAMILIARS, FAM_ASSIST_CD, FAM_ASSIST_GAP, FAM_MERGE, FAM_REFORM, FAM_SPAWN, type FamiliarDef } from '../content/familiars';
+import { familiarOf, FAM_ASSIST_CD, FAM_ASSIST_GAP, FAM_MERGE, FAM_REFORM, FAM_SPAWN, type FamiliarDef } from '../content/familiars';
 
 const HIT = { fx: true, noOd: true } as const;
 const MAX_FX = 5, MAX_PEND = 6, TELEPORT = 640;
@@ -101,7 +101,7 @@ function flushPend(s: GameState, f: Familiar) {
 export function updateFamiliar(s: GameState, dt: number) {
   const p = s.player;
   if (p.hp <= 0 || s.run.noFamiliar) { s.fam = undefined; return; }
-  const def = FAMILIARS[s.hero], T = s.time; let f = s.fam;
+  const def = familiarOf(s.hero), T = s.time; let f = s.fam;
   if (!f) { f = s.fam = born(s); emit(s, 'fam_spawn', f.x, f.y, 0); }
   const od = p.odT > 0;
   if (od && f.mode !== 'merge' && f.mode !== 'gone') { f.mode = 'merge'; f.t = 0; f.pend.length = 0; f.tid = 0; emit(s, 'fam_merge', f.x, f.y, 0); }

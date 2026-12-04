@@ -1,8 +1,8 @@
 import '../selector.css';
 import { ASSET_BASE } from '../assetBase';
 
-type Form = 1 | 2 | 3;
-interface Props { hero?: string; open: boolean; pick: 0 | 1 | 2 | 3; choices: Form[]; left: number; pad: boolean; onHover: (f: Form) => void; onChoose: (f: Form) => void }
+type Form = number;
+interface Props { hero?: string; open: boolean; pick: number; choices: Form[]; left: number; pad: boolean; onHover: (f: Form) => void; onChoose: (f: Form) => void }
 interface Card { name: string; sub: string; cost: string; moves: string[]; img: string; fc: string }
 const KAI: Record<Form, Card> = {
   1: { name: 'FLAREBOUND', sub: 'Solar fire and rising pillars', cost: '65% DRIVE', moves: ['Rising Flare', 'Sunfall Crucible', 'Solar Vortex'], img: `${ASSET_BASE}ui/kai-portrait-f1.png`, fc: '#ff8a3c' },

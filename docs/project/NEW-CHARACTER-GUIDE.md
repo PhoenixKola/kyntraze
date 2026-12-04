@@ -19,16 +19,20 @@ Fill `BRIEF.md`: identity, lore, palette, and a distinct silhouette per form (ha
 Replace every `TODO` in `src/characters/drafts/<id>.ts` (ids, names, tiers, stages 0..N, animFolder, portrait, accents, companion appearance per form, fusion, namespaced abilities). `npm run characters:check` validates drafts (structure) and the asset verifier (files, manifests) once paths are real.
 
 ## 4. Author each game's local content (the creative work)
-| Game | You write |
-|---|---|
-| Rush | kit in `heroKits.ts`; combat module; `BEHAVIOUR` entry in `content/familiars.ts` (+ `registerFamStyle` for a new style); `registerFormPolicy` in `sim/FormSystem.ts`; unlock flags in the save adapter; cinematic events for the new forms |
-| Tactics | hero module under `tactics/content/`, `BUNDLES` entry, techniques, familiar, recruit gate, optional authored link arts |
-| Legends | `BASE` triggers/goals, form + overdrive virtual cards, familiar cards, a legal starter deck (never an automatic card pool), local handlers |
-| Convergence | `HERO_FORMS` stages, `FAM_UNIT`, units (cost, rarity, traits), AI considerations |
-| Beasts | echo species + trial in the campaign, entry in `beasts/content/echoes.ts`, journal text |
-| Arena | `HEROES` kit with form mods and three sporting abilities, AI hints |
-| Nexus | `FORM_EARNED` entries, optional `FAM_LOOK`, authored dialogue and a resident post |
-Most of these are `Record<HeroId, …>` tables: the compiler lists what is missing once the id is in the catalog.
+After B64.1 each of these is a **registration call plus authored data**: no generic type union, selector, path builder, event ladder or save/network parser needs another branch. Every registration validates its input, fails loudly with the hero, mode and missing piece, and never falls back to another hero's kit or art.
+| Game | You write | Registration (extension point) |
+|---|---|---|
+| Rush | combat handlers (auto, Q, E, R, optional per-tick), kit text and `base` stats, form policy, companion behaviour and style, unlock flags | `registerHeroCombat` (`sim/HeroSystem.ts`), `registerHeroKit` (`content/heroKits.ts`), `registerFormPolicy` with `ascensionPolicy(...)` or a full `FormPolicy` (`sim/FormSystem.ts`), `registerFamStyle` + `registerFamiliar` (`sim/Familiar.ts`, `content/familiars.ts`) |
+| Tactics | `HeroDef`, abilities per form, signature per transformation, ultimate, milestones that open each form | `registerTacticsHero(bundle, registry)` (`tactics/content`): runs the shipped content self-check and rolls back if anything about the hero is missing |
+| Arena | `HeroDef` sports kit (form mods with ascending thresholds, three abilities) and a handler for each new ability id | `registerArenaHero` (`arena/content/kits.ts`), `registerArenaAbility` (`arena/core/abilities.ts`) |
+| Legends | `BASE` triggers/goals, form + overdrive virtual cards, familiar cards, a legal starter deck (never an automatic card pool) | authored in `legends/content`; **no registration hook yet** (see B64.1-STATUS) |
+| Convergence | `HERO_FORMS` stages, `FAM_UNIT`, units (cost, rarity, traits), AI considerations | authored in `convergence/content`; **no registration hook yet** |
+| Beasts | echo species + trial, entry in `beasts/content/echoes.ts`, journal text | authored; the echo table is the hook |
+| Nexus | `FORM_EARNED` entries, optional `FAM_LOOK`, authored dialogue and a resident post | none needed: avatars, speakers and appearances derive from the active registry |
+The runtime art for every mode is resolved by `src/characters/resolve.ts` (`animFolder`, `animManifest`, `portraitPath`, `crestPath`, `companionSheetPath`, `fusionArtPath`) from the descriptors in your package, so folders do not have to match the hero id.
+
+## 4b. Prove it before publishing (test-only, no production edit)
+`src/tests/characters/fixtureRuntime.ts` installs a synthetic hero through the public Rush hooks above; `fixture-rush`, `fixture-arena` and `fixture-tactics` run it through the real simulation, match and battle engines. Copy that pattern for your hero: provide an isolated registry with `provideRegistry(createRegistry([...PRODUCTION, yourDef]))`, register your parts, and assert real behaviour. `harness/roster.html?n=12` renders the real Nexus avatar picker with N synthetic identities (dev server only; it is not part of the production build): `e2e/roster-b64.spec.ts`.
 
 ## 5. Publish
 1. Move the draft to `src/characters/packages/<id>.ts` (export a named const), set `status: 'published'`, add one import and one entry to `PRODUCTION` in `catalog.ts`.

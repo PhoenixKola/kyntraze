@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "settings": {
+  "master": 0.8,
+  "music": 0.5,
+  "sfx": 0.8,
+  "ui": 0.7,
+  "muted": false,
+  "shake": true,
+  "reducedFx": false,
+  "reducedMotion": false,
+  "colorblind": false,
+  "hints": true,
+  "replays": true,
+  "aimAssist": false,
+  "coreSkin": 0,
+  "trail": 0,
+  "banner": 0,
+  "emblem": 0,
+  "celebration": 0,
+  "bindings": {
+   "up": [
+    "KeyW",
+    "ArrowUp"
+   ],
+   "down": [
+    "KeyS",
+    "ArrowDown"
+   ],
+   "left": [
+    "KeyA",
+    "ArrowLeft"
+   ],
+   "right": [
+    "KeyD",
+    "ArrowRight"
+   ],
+   "strike": [
+    "Mouse0",
+    "KeyJ"
+   ],
+   "pass": [
+    "Mouse2",
+    "KeyK"
+   ],
+   "boost": [
+    "ShiftLeft",
+    "ShiftRight"
+   ],
+   "dash": [
+    "Space"
+   ],
+   "abilityA": [
+    "KeyQ"
+   ],
+   "abilityB": [
+    "KeyE"
+   ],
+   "signature": [
+    "KeyR"
+   ],
+   "form": [
+    "KeyF"
+   ],
+   "ping": [
+    "KeyC"
+   ],
+   "pause": [
+    "Escape",
+    "KeyP"
+   ],
+   "skip": [
+    "Enter"
+   ]
+  },
+  "textLarge": false,
+  "hideCosmetics": false
+ },
+ "setup": {
+  "mode": "3v3",
+  "hero": "vex",
+  "arena": "aetherfall",
+  "difficulty": "adept",
+  "duration": 300,
+  "goalLimit": 0,
+  "mate": null,
+  "mate2": null,
+  "p2": false,
+  "clubName": "Your Club",
+  "crest": 0
+ },
+ "totals": {
+  "matches": 0,
+  "wins": 4,
+  "draws": 0,
+  "losses": 0,
+  "goals": 0,
+  "assists": 0,
+  "saves": 0,
+  "shots": 0,
+  "passes": 0,
+  "forms": 0,
+  "finalForms": 2,
+  "cupsFinished": 0,
+  "cupsWon": 0,
+  "byHero": {
+   "vex": {
+    "m": 3
+   }
+  },
+  "byMode": {},
+  "maxDeficitWin": 0,
+  "practiceMinutes": 0,
+  "drillRuns": 0
+ },
+ "records": [],
+ "milestones": {},
+ "owned": [
+  "core0",
+  "trail0",
+  "banner0",
+  "emblem0",
+  "celebration0"
+ ],
+ "drills": {},
+ "cup": null,
+ "cupHistory": [],
+ "online": [],
+ "seen": [],
+ "created": 1796416247894
+}

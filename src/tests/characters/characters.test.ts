@@ -17,7 +17,7 @@ import { echoHeroes, echoOfHero } from '../../beasts/content/echoes';
 import { FAMILIARS, FAM_FORMS } from '../../content/familiars';
 import { HERO_KIT } from '../../content/heroKits';
 import { HEROES as RUSH_HEROES } from '../../content/heroes';
-import { hasFormPolicy, registerFormPolicy, formChoices } from '../../sim/FormSystem';
+import { ascensionPolicy, hasFormPolicy, registerFormPolicy, formChoices } from '../../sim/FormSystem';
 import { hasFamStyle, registerFamStyle } from '../../sim/Familiar';
 import { crowd, fixtureHero, quadHero, soloHero } from './fixtures';
 
@@ -120,7 +120,7 @@ describe('every mode consumes the catalog (UC02, UC04-UC09)', () => {
 describe('local extension points (UC14)', () => {
   it('Rush form policy: an unregistered hero fails loudly; a registered one is used', () => {
     const st = { phase: 'running', cinema: null, player: { formCooldown: 0, hp: 10, form: 0, drive: 100 }, hero: 'fixture-hero' } as never;
-    expect(() => formChoices(st)).toThrow(/no form policy/); registerFormPolicy('fixture-hero', { revealKey: f => `fx${f}`, choices: () => [1, 2] }); expect(formChoices(st)).toEqual([1, 2]); expect(() => registerFormPolicy('fixture-hero', { revealKey: () => '', choices: () => [] })).toThrow(/already/);
+    expect(() => formChoices(st)).toThrow(/no form policy/); registerFormPolicy('fixture-hero', ascensionPolicy({ hero: 'fixture-hero', forms: 2, drain: 3, cooldown: 10 })); expect(formChoices(st)).toEqual([1, 2]); expect(() => registerFormPolicy('fixture-hero', ascensionPolicy({ hero: 'fixture-hero', forms: 1, drain: 3, cooldown: 10 }))).toThrow(/already/);
   });
   it('companion styles: a custom style registers once and unknown styles are not silently mapped', () => {
     expect(hasFamStyle('fixture-style')).toBe(false); registerFamStyle('fixture-style', { len: 0.3, approach: () => undefined, strike: () => undefined }); expect(hasFamStyle('fixture-style')).toBe(true); expect(() => registerFamStyle('bite', { len: 1, approach: () => undefined, strike: () => undefined })).toThrow(/already/);

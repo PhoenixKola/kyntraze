@@ -1,0 +1,44 @@
+{
+ "v": 2,
+ "settings": {
+  "master": 0.8,
+  "music": 0.5,
+  "sfx": 0.8,
+  "mute": false,
+  "reducedEffects": false,
+  "reducedMotion": false,
+  "speed": 1,
+  "prepTimer": "standard",
+  "hints": true,
+  "arena": "aether"
+ },
+ "trial": {
+  "played": 5,
+  "won": 3,
+  "lost": 0,
+  "bestIntegrity": null,
+  "lastSeed": null
+ },
+ "progress": {
+  "played": 5,
+  "top4": 0,
+  "firstPlaces": 2,
+  "best": null,
+  "history": [],
+  "awarded": [],
+  "academy": {},
+  "lastLesson": null,
+  "discovered": {
+   "units": [],
+   "traits": [],
+   "relics": [],
+   "doctrines": []
+  },
+  "badges": [],
+  "difficulty": "initiate",
+  "banner": "none",
+  "crest": "none",
+  "seen": []
+ },
+ "online": []
+}

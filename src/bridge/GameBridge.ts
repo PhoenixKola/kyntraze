@@ -151,7 +151,7 @@ export class GameBridge {
   setInjector(fn: ((code: string) => void) | null) { this.injector = fn; }
   pressKey(code: string) { if (this.sim?.state.phase === 'running') this.injector?.(code); }
   /** Form selector, from the pointer: hover highlights a card, a click starts it. */
-  pickForm(f: 1 | 2 | 3, confirm: boolean) { const s = this.sim?.state; if (!s?.selector.open || !formChoices(s).includes(f)) return; s.selector.pick = f; if (confirm) activateForm(s, f); this.publish(true); }
+  pickForm(f: number, confirm: boolean) { const s = this.sim?.state; if (!s?.selector.open || !formChoices(s).includes(f)) return; s.selector.pick = f; if (confirm) activateForm(s, f); this.publish(true); }
   chooseBranch(id: string) { if (this.sim?.chooseBranch(id as never)) this.publish(true); }
   chooseRelic(id: string) { if (this.sim?.chooseRelic(id as never)) this.publish(true); }
   chooseLegendary(id: string) { if (this.sim?.chooseLegendary(id as never)) this.publish(true); }

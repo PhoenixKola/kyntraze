@@ -21,7 +21,7 @@ import type { AbilityTip } from '../../bridge/abilityTips';
 import { ABILITY_KEYS } from '../../bridge/abilityView';
 import { OD, SIG } from '../../content/kaiCombat';
 
-interface Props { s: UiSnapshot; pad: boolean; onPause: () => void; reduced?: boolean; onForm?: (f: 1 | 2 | 3, confirm: boolean) => void; onKey?: (code: string) => void; }
+interface Props { s: UiSnapshot; pad: boolean; onPause: () => void; reduced?: boolean; onForm?: (f: number, confirm: boolean) => void; onKey?: (code: string) => void; }
 const SLOT_KEY: Record<string, string> = { sig: 'KeyV', od: 'KeyG', shift: 'ShiftLeft', q: 'KeyQ', e: 'KeyE', r: 'KeyR', f: 'KeyF' };
 
 const icon = (name: string) => `url(${ASSET_BASE}ui/icons/${name}.png)`;

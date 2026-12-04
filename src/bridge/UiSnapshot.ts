@@ -11,9 +11,9 @@ import type { OdyHud } from '../odyssey/view';
 export interface UiSnapshot {
   phase: RunPhase; seed: number; hp: number; maxHp: number; xp: number; nextXp: number; level: number;
   seconds: number; kills: number; enemies: number; dashCooldown: number; sigCd: number; odMeter: number; odT: number; sigCharge: number; sigTier: number; flying: boolean; dashLeft: number; dashMax: number; qCooldown: number; beamCooldown: number; sphereCooldown: number;
-  drive: number; form: 0 | 1 | 2 | 3; formCooldown: number; dragonCooldown: number; cometCooldown: number;
+  drive: number; form: number; formCooldown: number; dragonCooldown: number; cometCooldown: number;
   /** B13 Stillfire Apex: unlocked in the save, startable now (gate + full Drive), Silver Rift / Instinct Reversal / Perfect Evasion cooldowns, Rift charge 0..1 while E is held, the F selector (open + the form it would start + the choices) */
-  apexUnlocked: boolean; apexReady: boolean; riftCooldown: number; reversalCooldown: number; evadeCooldown: number; riftCharge: number; selector: { open: boolean; pick: 0 | 1 | 2 | 3; choices: (1 | 2 | 3)[]; left: number };
+  apexUnlocked: boolean; apexReady: boolean; riftCooldown: number; reversalCooldown: number; evadeCooldown: number; riftCharge: number; selector: { open: boolean; pick: number; choices: number[]; left: number };
   /** Form II: unlocked for this account, a full Drive gauge + F would start it right now, and the reveal is playing. */
   cometUnlocked: boolean; cometReady: boolean; cinema: boolean; offers: UpgradeId[]; score: number;
   /** True once Kai's Death animation has finished and held (render-driven); the Results overlay waits for it. */
