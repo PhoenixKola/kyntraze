@@ -1,0 +1,60 @@
+/** Event presentation shared by offline and online sessions: HUD feed, goal banner, sound cues and the goal replay ring buffer. Presentation only; nothing here can change a rules outcome. */
+import type { Ev, Team } from '../core/types';
+import type { ArenaAudio } from './audio';
+import { blend, type RView } from './snapshot';
+
+export interface FeedItem { id: number; text: string; kind: 'pass' | 'save' | 'shot' | 'form' | 'info' | 'goal'; team: Team | -1; t: number }
+export type GoalBanner = { ev: Extract<Ev, { t: 'goal' }>; t: number } | null;
+export interface Who { name: string; team: Team }
+
+export class Presenter {
+  feed: FeedItem[] = []; goalBanner: GoalBanner = null; private feedId = 0; private ring: RView[] = []; private replay: { frames: RView[]; at: number } | null = null;
+  constructor(private audio: ArenaAudio | null, private who: (i: number) => Who | undefined, private replaysOn: boolean, private practice: boolean) {}
+  get replaying() { return this.replay !== null; }
+  get replayLeft() { return this.replay ? Math.max(0, (this.replay.frames.length - this.replay.at) / 30) : 0; }
+  timers(dt: number) { for (const f of this.feed) f.t -= dt; this.feed = this.feed.filter(f => f.t > 0); if (this.goalBanner && (this.goalBanner.t -= dt) <= 0) this.goalBanner = null; }
+  record(rv: RView) { if (rv.tick % 2 === 0) { this.ring.push(rv); if (this.ring.length > 330) this.ring.shift(); } }
+  private nm(i: number) { return this.who(i)?.name ?? '?'; }
+  private note(text: string, kind: FeedItem['kind'], p: number) { this.feed.push({ id: ++this.feedId, text, kind, team: this.who(p)?.team ?? -1, t: 2.6 }); if (this.feed.length > 4) this.feed.shift(); }
+  /** Returns what the session must react to (replay start, match end). */
+  events(evs: Ev[]): { replay: boolean; end: boolean } {
+    let replay = false, end = false;
+    for (const e of evs) {
+      this.sound(e);
+      switch (e.t) {
+        case 'goal': this.goalBanner = { ev: e, t: 3.2 }; this.feed.push({ id: ++this.feedId, text: 'GOAL', kind: 'goal', team: e.team, t: 3 }); break;
+        case 'save': this.note(`Save · ${this.nm(e.p)}`, 'save', e.p); break;
+        case 'pass': this.note(`Pass · ${this.nm(e.from)} → ${this.nm(e.to)}`, 'pass', e.from); break;
+        case 'shot': if (e.on) this.note(`Shot on target · ${this.nm(e.p)}`, 'shot', e.p); break;
+        case 'form': if (e.on) this.note(`${this.nm(e.p)} awakens`, 'form', e.p); break;
+        case 'phase': if (e.phase === 'replay') replay = true; break;
+        case 'end': end = true; break;
+        case 'countdown': this.audio?.sfx(e.n === 0 ? 'go' : 'tick'); break;
+        case 'kickoff': this.audio?.sfx('go'); break;
+      }
+    }
+    return { replay, end };
+  }
+  intensity(live: boolean, closing: boolean) { this.audio?.setIntensity(live ? Math.min(1, 0.3 + (closing ? 0.5 : 0)) : 0.2); }
+  private sound(e: Ev) {
+    const a = this.audio; if (!a) return;
+    switch (e.t) {
+      case 'strike': a.sfx(e.charged ? 'charged' : 'strike'); break; case 'touch': if (e.speed > 140) a.sfx('touch', Math.min(1, e.speed / 600)); break; case 'wall': a.sfx('wall', Math.min(1, e.speed / 900)); break;
+      case 'pad': a.sfx('pad'); break; case 'dash': a.sfx('dash'); break; case 'stagger': a.sfx('stagger'); break; case 'save': a.sfx('save'); break; case 'pass': a.sfx('pass'); break;
+      case 'ability': a.sfx(e.slot === 2 && !e.kind.endsWith('_hit') ? 'signature' : e.kind.endsWith('_hit') ? 'strike' : 'ability'); break; case 'form': if (e.on) a.sfx('form'); break;
+      case 'goal': a.sfx(e.own ? 'ownGoal' : 'goal'); break; case 'end': a.sfx('whistle'); break; case 'ping': a.sfx('ping'); break; default: break;
+    }
+  }
+  startReplay(): boolean {
+    if (!this.replaysOn || this.practice) return false;
+    const frames = this.ring.slice(Math.max(0, this.ring.length - 1 - Math.round(3.2 * 30))); if (frames.length < 20) return false;
+    this.replay = { frames: frames.concat(frames.slice(-1).flatMap(f => [f, f, f, f, f, f])), at: 0 }; return true;
+  }
+  /** Advances the replay; `done` means it finished (or was skipped) and the live feed resumes. */
+  replayFrame(dt: number, skip: boolean): { rv: RView; done: boolean } | null {
+    const r = this.replay; if (!r) return null; r.at += dt * 30;
+    const i = Math.min(r.frames.length - 1, Math.floor(r.at)), rv = blend(r.frames[i], r.frames[Math.min(r.frames.length - 1, i + 1)], r.at - i), done = r.at >= r.frames.length - 1 || skip;
+    if (done) this.replay = null; return { rv, done };
+  }
+  endReplay() { this.replay = null; }
+}

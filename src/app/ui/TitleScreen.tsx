@@ -2,10 +2,10 @@ import { ASSET_BASE } from '../assetBase';
 import type { SaveV1 } from '../../sim/SaveSystem';
 import { HintBar } from './Chrome';
 import { MarksBadge } from './ProgressionScreen';
-interface Props { onTactics?: () => void; onLegends?: () => void; onConvergence?: () => void; onBeasts?: () => void; onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
+interface Props { onTactics?: () => void; onLegends?: () => void; onConvergence?: () => void; onBeasts?: () => void; onArena?: () => void; onArchives?: () => void; onPlay: () => void; onSettings: () => void; onProgress: () => void; save: SaveV1 }
 const Crest = ({ name }: { name: string }) => <img className="t29-crest" src={`${ASSET_BASE}ui/icons/menu_${name}.png`} alt="" draggable={false}/>;
 /** B29 title: one dominant action that leads into the Fracture Nexus, two quiet secondary actions, and a single compact lower row (marks and the expansion with the best run on the left, controls on the right). */
-export function TitleScreen({ onTactics, onLegends, onConvergence, onBeasts, onArchives, onPlay, onSettings, onProgress, save }: Props) {
+export function TitleScreen({ onTactics, onLegends, onConvergence, onBeasts, onArena, onArchives, onPlay, onSettings, onProgress, save }: Props) {
   return <main className="title-layout t29" data-testid="title-screen">
     <div className="title-art" aria-hidden="true"/>
     <div className="title-shade" aria-hidden="true"/>
@@ -21,6 +21,7 @@ export function TitleScreen({ onTactics, onLegends, onConvergence, onBeasts, onA
         {onTactics && <button className="t29-menu t29-sec t29-tactics" onClick={onTactics} data-testid="tactics-button"><Crest name="tactics"/><span><b>FRACTURE TACTICS</b><small>Turn-based story</small></span></button>}
         {onLegends && <button className="t29-menu t29-sec t29-tactics" onClick={onLegends} data-testid="legends-button"><Crest name="quest"/><span><b>FRACTURE LEGENDS</b><small>Card duels</small></span></button>}
         {onBeasts && <button className="t29-menu t29-sec t29-tactics" onClick={onBeasts} data-testid="beasts-button"><span className="t29-crest t29-beast-crest"><img src={`${ASSET_BASE}art/beasts/sp/cinderling.webp`} alt="" draggable={false}/></span><span><b>FRACTURE BEASTS</b><small>Creature RPG</small></span></button>}
+        {onArena && <button className="t29-menu t29-sec t29-tactics" onClick={onArena} data-testid="arena-sport-button"><img className="t29-crest" src={`${ASSET_BASE}art/arena/crest/c0.webp`} alt="" draggable={false}/><span><b>FRACTURE ARENA</b><small>Arena sport</small></span></button>}
         {onConvergence && <button className="t29-menu t29-sec t29-tactics" onClick={onConvergence} data-testid="convergence-button"><img className="t29-crest" src={`${ASSET_BASE}art/convergence/ico/combat.webp`} alt="" draggable={false}/><span><b>FRACTURE CONVERGENCE</b><small>Auto-battler</small></span></button>}
       </div>
     </div>
