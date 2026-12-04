@@ -8,6 +8,7 @@ import { checkCounters } from '../save/progress';
 import type { Profile } from '../save/save';
 import type { MatchCtx, ModeApi } from './api';
 import { HeroCard } from './Home';
+import { Ic } from './icons';
 import { Back, Btn, Chip, arArt } from './kit';
 
 const MEDAL = ['', 'Bronze', 'Silver', 'Gold'];
@@ -54,10 +55,11 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
       <header className="ar-top"><Back onClick={api.onBack}/><h2>Practice Academy</h2><Chip tone="gold">{Object.values(profile.drills).filter(m => m.medal > 0).length} / {DRILLS.length} passed</Chip></header>
       <section className="ar-card"><h3>Practice hero</h3><div className="ar-hrow">{HERO_IDS.map(h => <HeroCard key={h} h={h} on={hero === h} onPick={() => setHero(h)} small/>)}</div><p className="ar-dim ar-small">{HEROES[hero].style}</p></section>
       <section className="ar-drills" aria-label="Drills">
-        {DRILLS.map((d, i) => { const m = profile.drills[d.id]; return <button key={d.id} className="ar-drillcard" onClick={() => run(d)} data-testid={`ar-drill-${d.id}`} data-medal={m?.medal ?? 0}>
-          <span className="ar-drillno">{i + 1}</span><span><b>{d.name}</b><small>{d.blurb}</small><em>{d.target} {d.unit} · {fmt(d.limit)} limit</em></span>
-          <i className="ar-medal" aria-label={m?.medal ? `${MEDAL[m.medal]} medal` : 'No medal yet'}>{m?.medal ? MEDAL[m.medal] : '—'}</i>{m?.best ? <small className="ar-best">Best {fmt(m.best)}</small> : null}</button>; })}
-        <button className="ar-drillcard free" onClick={() => run(null)} data-testid="ar-drill-free"><span className="ar-drillno">∞</span><span><b>Freeplay</b><small>An empty arena for testing your kit.</small><em>No limits · nothing recorded</em></span></button>
+        {DRILLS.map((d, i) => { const m = profile.drills[d.id], md = m?.medal ?? 0; return <button key={d.id} className="ar-drillcard" onClick={() => run(d)} data-testid={`ar-drill-${d.id}`} data-medal={md}>
+          <span className="ar-drillno">{i + 1}</span>
+          <span className="ar-dc-body"><b>{d.name}</b><small>{d.blurb}</small><span className="ar-dc-meta"><em>{d.target} {d.unit}</em><em>{fmt(d.limit)} limit</em>{m?.best ? <em className="best">Best {fmt(m.best)}</em> : null}</span></span>
+          <i className="ar-medal" aria-label={md ? `${MEDAL[md]} medal` : 'No medal yet'}><Ic n={md ? 'medal' : 'lock'} size={15}/><span>{md ? MEDAL[md] : 'Open'}</span></i></button>; })}
+        <button className="ar-drillcard free" onClick={() => run(null)} data-testid="ar-drill-free"><span className="ar-drillno"><Ic n="target" size={20}/></span><span className="ar-dc-body"><b>Freeplay</b><small>An empty arena for testing your kit.</small><span className="ar-dc-meta"><em>No limits</em><em>Nothing recorded</em></span></span><i className="ar-medal free"><Ic n="play" size={14}/><span>Play</span></i></button>
       </section>
     </main>
   );

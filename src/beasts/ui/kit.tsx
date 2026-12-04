@@ -33,7 +33,7 @@ export function Btn({ v = 'secondary', children, className = '', why, ...p }: Bu
   return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
 }
 export const Panel = ({ title, children, className = '', right }: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) => <section className={`bs-panel ${className}`}>{(title || right) && <header><h3>{title}</h3>{right}</header>}{children}</section>;
-export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt';
+export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt' | 'sigil' | 'talk' | 'heart' | 'quill' | 'pin' | 'bang' | 'ask' | 'box' | 'star' | 'lock' | 'pen' | 'leaf' | 'trash' | 'plus' | 'potion';
 const ICON: Record<IconId, string> = {
   book: 'M4 4.5C4 3.7 4.7 3 5.5 3H11v16H5.5C4.7 19 4 18.3 4 17.5v-13zM20 4.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5v-13zM6 21h12',
   compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5L13.4 13.4 8.5 15.5l2.1-4.9 4.9-2.1z',
@@ -50,6 +50,21 @@ const ICON: Record<IconId, string> = {
   party: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14 15c.6-.3 1.3-.5 2-.5 2.5 0 4.5 1.8 4.5 4.5',
   duel: 'M12 3l2.4 5.4 5.6.6-4.2 3.8 1.3 5.7L12 15.6 6.9 18.5l1.3-5.7L4 9l5.6-.6L12 3z',
   bolt: 'M13 2L5 13h6l-1 9 9-12h-6z',
+  sigil: 'M12 3l2.4 5.6 6 .5-4.6 4 1.4 5.900L12 15.800 6.800 19l1.400-5.900-4.600-4 6-.5L12 3z',
+  talk: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 10h8M8 13h5',
+  heart: 'M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.300a4.300 4.300 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z',
+  quill: 'M20 4c-8 0-13 4.500-13 12l-2.500 4.500M20 4c.500 8-4.500 13-12 13M9 14.500h6',
+  pin: 'M12 21s-6.500-5.600-6.500-10.500a6.500 6.500 0 0 1 13 0C18.500 15.400 12 21 12 21zM12 8a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z',
+  bang: 'M12 4.500v10M12 18.500v1',
+  ask: 'M9 9a3 3 0 1 1 4.600 2.500c-1 .700-1.600 1.200-1.600 2.500M12 18.500v1',
+  box: 'M3.500 7.500L12 3.500l8.500 4v9L12 20.500l-8.500-4v-9zM3.500 7.500L12 11.500l8.500-4M12 11.500v9',
+  star: 'M12 3.500l2.700 5.500 6 .9-4.400 4.200 1 6L12 17.300 6.700 20.100l1-6L3.300 9.900l6-.9L12 3.500z',
+  lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2.500',
+  pen: 'M4 20l1-4L16.500 4.500a2 2 0 0 1 3 0l0 0a2 2 0 0 1 0 3L8 19l-4 1zM14.500 6.500l3 3',
+  leaf: 'M5 19C4 10 9 4 20 4c0 11-6 16-13 15M5 19l8-8',
+  trash: 'M5 7h14M9 7V4.500h6V7M7 7l1 13h8l1-13M10 11v6M14 11v6',
+  plus: 'M12 5v14M5 12h14',
+  potion: 'M9.500 3h5M10.500 3v5L5.500 17a2.500 2.500 0 0 0 2.200 3.500h8.600a2.500 2.500 0 0 0 2.200-3.500L13.500 8V3M8 14h8',
 };
 export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => <svg className="bs-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICON[n]}/></svg>;
 /** Large ornate menu plate with a medallion icon, label, hint and a sheen on hover. */
