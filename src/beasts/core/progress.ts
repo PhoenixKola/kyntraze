@@ -32,7 +32,7 @@ export function makeCreature(j: Journal, species: SpeciesId, level: number, caug
 
 export type GrowthEvent = { k: 'level'; uid: string; level: number } | { k: 'learn'; uid: string; move: MoveId; equipped: boolean } | { k: 'evo-ready'; uid: string; to: SpeciesId };
 export function evolutionReady(c: Creature, zone: ZoneId): SpeciesId | null {
-  const sp = SPECIES_BY_ID[c.species]; if (!sp.to || !sp.evo || c.deferred) return null;
+  const sp = SPECIES_BY_ID[c.species]; if (!sp.to || !sp.evo) return null;
   if (c.level < sp.evo.level) return null; if (sp.evo.bond && c.bond < sp.evo.bond) return null; if (sp.evo.zone && sp.evo.zone !== zone) return null;
   return sp.to;
 }
@@ -56,7 +56,7 @@ export function evolve(j: Journal, c: Creature): { ok: boolean; from: SpeciesId;
   c.hp = Math.max(1, Math.round(maxHp(c) * ratio)); j.seen[c.species] = 1; j.owned[c.species] = 1; j.records.evolutions++; return { ok: true, from, to: c.species };
 }
 /** Declining an evolution never loses it: the creature can evolve later from its detail page. */
-export function deferEvolution(c: Creature) { c.deferred = false; c.evoReady = true; }
+export function deferEvolution(c: Creature) { c.deferred = true; c.evoReady = true; }
 export const addBond = (c: Creature, n: number) => { c.bond = Math.max(0, Math.min(BOND_MAX, c.bond + n)); };
 export const bondTier = (b: number): 0 | 1 | 2 | 3 => b >= 75 ? 3 : b >= 45 ? 2 : b >= 20 ? 1 : 0;
 /** Bond bonus: tiers lend a small, capped bump to damage and to ignoring a bad status, never to stats directly. */

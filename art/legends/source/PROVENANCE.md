@@ -4046,3 +4046,1221 @@ Prompt:
 A 4 by 2 grid of eight distinct podium seat sigils for eight rival conductors, each a round gold-trimmed medallion with a different glowing central symbol and colour: teal wave, ember flame, golden sun, violet rift, azure wing, rose bloom, green leaf, silver moon. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-04T06:49:29.453Z - b61_sp_dewfin.png
+
+- File: b61_sp_dewfin.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-1541-7770-9e50-280f89d05825
+- Reference images: none
+- Seconds: 38.8
+
+Prompt:
+
+```text
+Dewfin: A slick, round amphibian with sail-like fins that fan out when it is happy. It never startles. Draw a small, endearing, rounded young creature, colour palette of teal, azure and pearl white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:49:30.217Z - b61_sp_cinderling.png
+
+- File: b61_sp_cinderling.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-1541-70b2-b640-4ac4e2599db6
+- Reference images: none
+- Seconds: 39.6
+
+Prompt:
+
+```text
+Cinderling: An ember-coated cub that warms every stone it sleeps on. It bolts from rest to a sprint in one heartbeat. Draw a small, endearing, rounded young creature, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:49:34.359Z - b61_sp_solcrest.png
+
+- File: b61_sp_solcrest.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-1541-7693-bfad-ffbea2ddad60
+- Reference images: none
+- Seconds: 43.7
+
+Prompt:
+
+```text
+Solcrest: A horned, wing-frilled solar predator. At dawn its crest opens like a second sun. Draw a majestic, imposing fully evolved creature with ornate natural armour or plumage, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:49:34.641Z - b61_sp_hearthmaw.png
+
+- File: b61_sp_hearthmaw.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-1541-7d02-bb8d-3c2ba7682c3e
+- Reference images: none
+- Seconds: 44
+
+Prompt:
+
+```text
+Hearthmaw: Its jaws glow like a banked forge. A frill of heat shimmers around its shoulders as it hunts. Draw a larger, leaner, more confident evolved creature, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:50:17.026Z - b61_sp_rillguard.png
+
+- File: b61_sp_rillguard.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-b3af-7150-ab12-0d5bc4c1e1aa
+- Reference images: none
+- Seconds: 45.5
+
+Prompt:
+
+```text
+Rillguard: Plates of river-glass line its back. It plants itself in the current and lets everything break against it. Draw a larger, leaner, more confident evolved creature, colour palette of teal, azure and pearl white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:50:18.640Z - b61_sp_tidemantle.png
+
+- File: b61_sp_tidemantle.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-b3ae-79e1-bee1-de2a0215c482
+- Reference images: none
+- Seconds: 47.2
+
+Prompt:
+
+```text
+Tidemantle: A plated river sentinel draped in a mantle of living water that rises and falls with its breath. Draw a majestic, imposing fully evolved creature with ornate natural armour or plumage, colour palette of teal, azure and pearl white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:50:22.896Z - b61_sp_mossprig.png
+
+- File: b61_sp_mossprig.png (1230x1278)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-c214-75d3-8eba-0c1fbc879c80
+- Reference images: none
+- Seconds: 47.6
+
+Prompt:
+
+```text
+Mossprig: A sprouting woodland fawn with a bud between its ears that opens a little more each time it is praised. Draw a small, endearing, rounded young creature, colour palette of leaf green, moss and soft gold. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:50:24.719Z - b61_sp_briarhart.png
+
+- File: b61_sp_briarhart.png (1230x1278)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd0-c2da-7451-8c3c-0018e11cf501
+- Reference images: none
+- Seconds: 49.3
+
+Prompt:
+
+```text
+Briarhart: Young antlers of living briar crown its head. Birds nest in them and it does not mind. Draw a larger, leaner, more confident evolved creature, colour palette of leaf green, moss and soft gold. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:03.948Z - b61_sp_canopy_king.png
+
+- File: b61_sp_canopy_king.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd1-6860-7c33-a943-6594362fda6e
+- Reference images: none
+- Seconds: 46.3
+
+Prompt:
+
+```text
+Canopy King: An antlered canopy guardian whose branches carry whole gardens. The forest leans toward it. Draw a majestic, imposing fully evolved creature with ornate natural armour or plumage, colour palette of leaf green, moss and soft gold. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:04.911Z - b61_sp_shardmole.png
+
+- File: b61_sp_shardmole.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd1-6d56-7902-a01b-6851879581d1
+- Reference images: none
+- Seconds: 45.9
+
+Prompt:
+
+```text
+Shardmole: A burrowing mole armoured in crystal plates. It curls up and becomes part of the rock. Draw a small, endearing, rounded young creature, colour palette of amber, slate grey and pale crystal. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:05.717Z - b61_sp_flintusk.png
+
+- File: b61_sp_flintusk.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd1-84f5-7153-b984-010c78ebd32e
+- Reference images: none
+- Seconds: 40.7
+
+Prompt:
+
+```text
+Flintusk: A low-slung, boar-like ram with chipped flint tusks. It settles every argument head first. Draw a small, endearing, rounded young creature, colour palette of amber, slate grey and pale crystal. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:09.397Z - b61_sp_geodeback.png
+
+- File: b61_sp_geodeback.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd1-7f27-7e60-8c46-686293b8b318
+- Reference images: none
+- Seconds: 46.1
+
+Prompt:
+
+```text
+Geodeback: A walking geode. Its back opens in slow clicks to show a hollow of glittering crystal. Draw a larger, leaner, more confident evolved creature, colour palette of amber, slate grey and pale crystal. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:41.640Z - b61_sp_zephyrlet.png
+
+- File: b61_sp_zephyrlet.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-21ec-74a1-84ac-b0e732fba7cd
+- Reference images: none
+- Seconds: 36.4
+
+Prompt:
+
+```text
+Zephyrlet: A small wind glider with sail membranes along its arms. It rides the thinnest breeze. Draw a small, endearing, rounded young creature, colour palette of electric yellow, indigo and white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:48.355Z - b61_sp_basaltusk.png
+
+- File: b61_sp_basaltusk.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-2188-79a3-8c9b-664290cc7f39
+- Reference images: none
+- Seconds: 43.3
+
+Prompt:
+
+```text
+Basaltusk: Black basalt tusks as long as a rowing oar. Walls are a suggestion. Draw a larger, leaner, more confident evolved creature, colour palette of amber, slate grey and pale crystal. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:49.098Z - b61_sp_stormsail.png
+
+- File: b61_sp_stormsail.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-2570-7f22-aa94-178b7cf7fabd
+- Reference images: none
+- Seconds: 43.1
+
+Prompt:
+
+```text
+Stormsail: Wide, translucent sails snap taut around it. It crosses a valley in three wingbeats. Draw a larger, leaner, more confident evolved creature, colour palette of electric yellow, indigo and white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:51:50.126Z - b61_sp_coilwing.png
+
+- File: b61_sp_coilwing.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-3485-77b0-821e-df4e84ae3356
+- Reference images: none
+- Seconds: 40.1
+
+Prompt:
+
+```text
+Coilwing: A serpentine body with two static-charged wings. Every hair near it stands on end. Draw a small, endearing, rounded young creature, colour palette of electric yellow, indigo and white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:52:26.286Z - b61_sp_voltwing.png
+
+- File: b61_sp_voltwing.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-b09a-75f2-a112-da7a1a79af01
+- Reference images: none
+- Seconds: 44.4
+
+Prompt:
+
+```text
+Voltwing: Its wings spark in long arcs that drag clouds into its wake. Draw a larger, leaner, more confident evolved creature, colour palette of electric yellow, indigo and white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:52:31.789Z - b61_sp_veilray.png
+
+- File: b61_sp_veilray.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-cee2-7ac2-95fa-63ee9cc33044
+- Reference images: none
+- Seconds: 42.2
+
+Prompt:
+
+```text
+Veilray: A floating translucent ray whose trailing veils cleanse whatever they brush. Draw a larger, leaner, more confident evolved creature, colour palette of teal, azure and pearl white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:52:33.521Z - b61_sp_reedling.png
+
+- File: b61_sp_reedling.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-d215-74f1-84d4-bb093c5ac998
+- Reference images: none
+- Seconds: 43.1
+
+Prompt:
+
+```text
+Reedling: A reed-insect that hums as it walks on stilted legs. It leaves tiny woven traps everywhere. Draw a small, endearing, rounded young creature, colour palette of leaf green, moss and soft gold. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:52:35.354Z - b61_sp_mistdrop.png
+
+- File: b61_sp_mistdrop.png (1312x1199)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd2-cb2e-7be2-b251-bed0a3aeaf69
+- Reference images: none
+- Seconds: 46.7
+
+Prompt:
+
+```text
+Mistdrop: A floating, translucent droplet with a faint face. It drifts after anyone who is hurt. Draw a small, endearing, rounded young creature, colour palette of teal, azure and pearl white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:12.172Z - b61_sp_thornweaver.png
+
+- File: b61_sp_thornweaver.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd3-5ee2-7d51-a483-a21855eb0eec
+- Reference images: none
+- Seconds: 45.7
+
+Prompt:
+
+```text
+Thornweaver: Six thorned arms weave webs of living reed faster than the eye can follow. Draw a larger, leaner, more confident evolved creature, colour palette of leaf green, moss and soft gold. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:14.909Z - b61_sp_ashsprite.png
+
+- File: b61_sp_ashsprite.png (1312x1199)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd3-74a6-7132-90e6-42c6caf7592e
+- Reference images: none
+- Seconds: 42.8
+
+Prompt:
+
+```text
+Ashsprite: A living puff of soot with two bright eyes and a temper. It leaves a black handprint on everything. Draw a small, endearing, rounded young creature, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:15.551Z - b61_sp_pyreclaw.png
+
+- File: b61_sp_pyreclaw.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd3-7b48-7cb3-ad1b-83df6dccfec8
+- Reference images: none
+- Seconds: 41.8
+
+Prompt:
+
+```text
+Pyreclaw: Soot packed hard into armoured talons. It fights in a cloud of its own embers. Draw a larger, leaner, more confident evolved creature, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:18.003Z - b61_sp_riftmite.png
+
+- File: b61_sp_riftmite.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd3-8243-7950-9a93-015588e62541
+- Reference images: none
+- Seconds: 42.4
+
+Prompt:
+
+```text
+Riftmite: A folded, many-legged insect that seems to step out of one place and into another. Draw a small, endearing, rounded young creature, colour palette of violet, midnight blue and pale lavender light. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:57.972Z - b61_sp_duskbell.png
+
+- File: b61_sp_duskbell.png (1312x1199)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-2189-7050-b825-4cecf71e9cf4
+- Reference images: none
+- Seconds: 41.7
+
+Prompt:
+
+```text
+Duskbell: A floating bell-shaped bloom that opens only at dusk. Its chime makes enemies hesitate. Draw a small, endearing, rounded young creature, colour palette of violet, midnight blue and pale lavender light. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:53:58.993Z - b61_sp_solar_wyrmling_echo.png
+
+- File: b61_sp_solar_wyrmling_echo.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-28ff-7010-962d-08c2a4b5b233
+- Reference images: none
+- Seconds: 40.8
+
+Prompt:
+
+```text
+Solar Wyrmling Echo: A neighbouring realm’s echo of a golden dragon, born of the same light but not of the same bond. It strikes once, precisely. Draw an ethereal, translucent, glowing celestial echo creature wreathed in drifting light, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:02.252Z - b61_sp_nullmantis.png
+
+- File: b61_sp_nullmantis.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-1583-79a1-8368-bb63d6218c86
+- Reference images: none
+- Seconds: 49.1
+
+Prompt:
+
+```text
+Nullmantis: A dimensional mantis whose forearms fold the air itself. Spells simply stop near it. Draw a larger, leaner, more confident evolved creature, colour palette of violet, midnight blue and pale lavender light. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:04.537Z - b61_sp_nocturne_bloom.png
+
+- File: b61_sp_nocturne_bloom.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-1f8b-7e62-9a5f-5bd2763e7048
+- Reference images: none
+- Seconds: 48.7
+
+Prompt:
+
+```text
+Nocturne Bloom: A full night-flowering bloom the size of a lantern. Its lull is felt, not heard. Draw a larger, leaner, more confident evolved creature, colour palette of violet, midnight blue and pale lavender light. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:40.065Z - b61_sp_ember_kit_echo.png
+
+- File: b61_sp_ember_kit_echo.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-c7c3-7070-bc84-81f1a48aa150
+- Reference images: none
+- Seconds: 41.2
+
+Prompt:
+
+```text
+Ember Kit Echo: A nine-tailed fox of mirrored flame, an echo that learned its tricks alone. It is never quite where it appears to be. Draw an ethereal, translucent, glowing celestial echo creature wreathed in drifting light, colour palette of ember orange, crimson and warm gold glow. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:40.507Z - b61_sp_dawn_fledgling_echo.png
+
+- File: b61_sp_dawn_fledgling_echo.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-cb0e-75e3-838a-8638fcee6f87
+- Reference images: none
+- Seconds: 40.8
+
+Prompt:
+
+```text
+Dawn Fledgling Echo: A radiant plumed echo that sings the storm calm. Its song heals what lightning leaves. Draw an ethereal, translucent, glowing celestial echo creature wreathed in drifting light, colour palette of electric yellow, indigo and white. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:42.627Z - b61_gd_moss_golem.png
+
+- File: b61_gd_moss_golem.png (1312x1199)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-df8c-75a0-9f53-efaa7f48492b
+- Reference images: none
+- Seconds: 37.7
+
+Prompt:
+
+```text
+Moss Golem: The Academy’s patient practice partner, grown from the garden wall itself. Draw a large, powerful, original guardian creature, colour palette of leaf green, moss and soft gold, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:54:52.789Z - b61_sp_abyssal_warden_echo.png
+
+- File: b61_sp_abyssal_warden_echo.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd4-de5b-7a52-8814-8f262e9b8fc4
+- Reference images: none
+- Seconds: 48.2
+
+Prompt:
+
+```text
+Abyssal Warden Echo: A spectral mass anchored in the Rift, a warden of its own making. It holds the line and holds still. Draw an ethereal, translucent, glowing celestial echo creature wreathed in drifting light, colour palette of violet, midnight blue and pale lavender light. Distinct, original creature design. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:55:19.111Z - b61_gd_briar_sentinel.png
+
+- File: b61_gd_briar_sentinel.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd5-6a88-7762-b89d-5843431d94f7
+- Reference images: none
+- Seconds: 38.6
+
+Prompt:
+
+```text
+Briar Sentinel: Guardian of the Canopy Seal. Its thorns remember every trespasser. Draw a large, powerful, original guardian creature, colour palette of leaf green, moss and soft gold, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:55:21.379Z - b61_gd_ember_warden.png
+
+- File: b61_gd_ember_warden.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd5-6b82-7b31-bfef-43969d77aa28
+- Reference images: none
+- Seconds: 40.6
+
+Prompt:
+
+```text
+Ember Warden: A slag-skinned lookout who keeps the Ashen Reach’s old beacons alight. Draw a large, powerful, original guardian creature, colour palette of ember orange, crimson and warm gold glow, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:55:31.658Z - b61_gd_cinder_colossus.png
+
+- File: b61_gd_cinder_colossus.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd5-7520-70e2-8142-6962a82d116e
+- Reference images: none
+- Seconds: 48.4
+
+Prompt:
+
+```text
+Cinder Colossus: Guardian of the Ashen Seal. It was a volcano once, and still thinks so. Draw a large, powerful, original guardian creature, colour palette of ember orange, crimson and warm gold glow, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:55:38.809Z - b61_gd_brine_leviathan.png
+
+- File: b61_gd_brine_leviathan.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd5-9b6d-78d1-8c3d-80ada245f4e1
+- Reference images: none
+- Seconds: 45.8
+
+Prompt:
+
+```text
+Brine Leviathan: A mirror-scaled giant that sleeps under the basin’s still surface. Draw a large, powerful, original guardian creature, colour palette of teal, azure and pearl white, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:55:58.580Z - b61_gd_nimbus_hawk.png
+
+- File: b61_gd_nimbus_hawk.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-0bc3-7d43-9a42-e0edbbc3e8a0
+- Reference images: none
+- Seconds: 36.8
+
+Prompt:
+
+```text
+Nimbus Hawk: A cloud-drifting hunter that patrols the Stormspire terraces. Draw a large, powerful, original guardian creature, colour palette of electric yellow, indigo and white, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:04.853Z - b61_gd_tide_oracle.png
+
+- File: b61_gd_tide_oracle.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-05f8-7162-b616-48405cdbb91b
+- Reference images: none
+- Seconds: 44.6
+
+Prompt:
+
+```text
+Tide Oracle: Guardian of the Tide Seal. It speaks in reflections and answers in rain. Draw a large, powerful, original guardian creature, colour palette of teal, azure and pearl white, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:12.108Z - b61_gd_tempest_roc.png
+
+- File: b61_gd_tempest_roc.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-336e-7342-aceb-5a49e7d17fa4
+- Reference images: none
+- Seconds: 40.2
+
+Prompt:
+
+```text
+Tempest Roc: Guardian of the Storm Seal. The spire’s lightning is its breathing. Draw a large, powerful, original guardian creature, colour palette of electric yellow, indigo and white, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:18.076Z - b61_npc_keeper1.png
+
+- File: b61_npc_keeper1.png (1024x1536)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-3eb8-7ff1-9752-cc0df5ebe0e8
+- Reference images: none
+- Seconds: 43.3
+
+Prompt:
+
+```text
+A young Keeper with a long auburn braid, a green scarf, a cream tunic and a short russet cape. Original premium anime character illustration in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, a full-body young adventurer standing, three-quarter view facing right, slightly chibi proportions (large head, small body), a brass lantern at the belt, a leather satchel and a pouch of woven seals, the whole figure visible with generous margins. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:23.691Z - b61_npc_keeper0.png
+
+- File: b61_npc_keeper0.png (1199x1312)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-3ebb-7b61-9904-887122aa8771
+- Reference images: none
+- Seconds: 48.9
+
+Prompt:
+
+```text
+A young Keeper with short messy dark hair, a teal travel coat with gold trim and sturdy boots. Original premium anime character illustration in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, a full-body young adventurer standing, three-quarter view facing right, slightly chibi proportions (large head, small body), a brass lantern at the belt, a leather satchel and a pouch of woven seals, the whole figure visible with generous margins. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:23.710Z - b61_npc_keeper2.png
+
+- File: b61_npc_keeper2.png (1024x1536)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-3eae-7d42-9e12-e221dc00dad3
+- Reference images: none
+- Seconds: 48.9
+
+Prompt:
+
+```text
+A young Keeper with silver curly hair, an indigo cloak with star embroidery and fingerless gloves. Original premium anime character illustration in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, a full-body young adventurer standing, three-quarter view facing right, slightly chibi proportions (large head, small body), a brass lantern at the belt, a leather satchel and a pouch of woven seals, the whole figure visible with generous margins. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:25.038Z - b61_gd_obsidian_titan.png
+
+- File: b61_gd_obsidian_titan.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-529e-7510-8e55-fd385028e8d2
+- Reference images: none
+- Seconds: 45.1
+
+Prompt:
+
+```text
+Obsidian Titan: The quarry’s oldest digger. It carries the memory of what the Fracture first cracked. Draw a large, powerful, original guardian creature, colour palette of amber, slate grey and pale crystal, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:26.679Z - b61_npc_tamsin.png
+
+- File: b61_npc_tamsin.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-3ebb-7293-8b98-7f2dfd3576d4
+- Reference images: none
+- Seconds: 51.9
+
+Prompt:
+
+```text
+Tamsin, a cheerful first-year Academy apprentice, round glasses, short brown bob, green student robe, ink-stained fingers. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:48.878Z - b61_gd_gloom_weaver.png
+
+- File: b61_gd_gloom_weaver.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-9e1d-7852-bcb5-e9766bd4f159
+- Reference images: none
+- Seconds: 49.6
+
+Prompt:
+
+```text
+Gloom Weaver: It stitches the Rift’s torn edges shut, and tears them when it is afraid. Draw a large, powerful, original guardian creature, colour palette of violet, midnight blue and pale lavender light, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:56:49.206Z - b61_gd_aegis_hound.png
+
+- File: b61_gd_aegis_hound.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-b4ee-7d50-a2a8-68595d11fb07
+- Reference images: none
+- Seconds: 44.1
+
+Prompt:
+
+```text
+Aegis Hound: Your rival’s ace, raised with more stubbornness than sense. Draw a large, powerful, original guardian creature, colour palette of amber, slate grey and pale crystal, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:04.697Z - b61_gd_fracture_avatar.png
+
+- File: b61_gd_fracture_avatar.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-d129-7190-8085-946d37541a97
+- Reference images: none
+- Seconds: 52.3
+
+Prompt:
+
+```text
+Fracture Avatar: The wound in the Fold given a shape: not evil, only unfinished. Draw a large, powerful, original guardian creature, colour palette of violet, midnight blue and pale lavender light, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:05.976Z - b61_npc_juno.png
+
+- File: b61_npc_juno.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-0bb6-7143-b47d-19a4d5b9fd7f
+- Reference images: none
+- Seconds: 38.7
+
+Prompt:
+
+```text
+Juno, an athletic canopy climber with a yellow bandana, rope over the shoulder and a daring grin. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:09.947Z - b61_npc_oren.png
+
+- File: b61_npc_oren.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-eaa5-7fb2-9db3-aa12c88da782
+- Reference images: none
+- Seconds: 51.1
+
+Prompt:
+
+```text
+Oren, a stern broad-shouldered gate keeper with a grey moustache, brass helmet pushed back and a heavy cloak. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:12.322Z - b61_npc_mara.png
+
+- File: b61_npc_mara.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd6-ff5f-7020-8f01-d0a6bb9c0747
+- Reference images: none
+- Seconds: 48.2
+
+Prompt:
+
+```text
+Mara Vell, a confident sharp-eyed rival Keeper about 17, spiky copper hair with a red headband, a fitted dark travel jacket and a determined smirk. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:16.032Z - b61_npc_wren.png
+
+- File: b61_npc_wren.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-0261-7b63-b2b7-a248be92660b
+- Reference images: none
+- Seconds: 51.2
+
+Prompt:
+
+```text
+Wren, a freckled forest forager with leaf-green hair tied in a knot, a basket of berries and a bright grin. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:16.738Z - b61_gd_fold_seraph.png
+
+- File: b61_gd_fold_seraph.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-0441-7db1-bdc5-64bbe1fac795
+- Reference images: none
+- Seconds: 51.3
+
+Prompt:
+
+```text
+Fold Seraph: What the Fracture Avatar becomes once it is heard: a seam of dawn. Draw a large, powerful, original guardian creature, colour palette of ember orange, crimson and warm gold glow, ornate and imposing but not frightening. Original premium anime creature-collection illustration drawn like a hand-inked naturalist field guide: confident dark-brown ink line art, soft gouache cel shading, rich warm colour, a clean readable silhouette, a single creature, full body, three-quarter view facing right, centred with generous margins, the whole creature visible. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:45.967Z - b61_npc_bede.png
+
+- File: b61_npc_bede.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-a3d4-7a41-b21f-4813505f9c0e
+- Reference images: none
+- Seconds: 39.7
+
+Prompt:
+
+```text
+Bede, a gentle elderly seal pilgrim in a hooded moss-coloured robe with a wooden staff and kind eyes. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:54.362Z - b61_zone_canopy.png
+
+- File: b61_zone_canopy.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-62a0-7d21-b75f-83db219f1fdc
+- Reference images: none
+- Seconds: 64.8
+
+Prompt:
+
+```text
+Verdant Canopy: a cathedral forest of giant living trees with sunbeams in coins, rope bridges, moss paths, mushroom rings and glowing berry patches, lush greens and gold. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:54.460Z - b61_zone_haven.png
+
+- File: b61_zone_haven.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-62a1-7192-8db0-885a40861a40
+- Reference images: none
+- Seconds: 64.9
+
+Prompt:
+
+```text
+Keeper's Haven: a terraced hillside village of lantern-lit pale stone houses, an academy hall with a tall tower, a small garden with a well, cobbled paths and a sanctuary pond, warm evening light. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:57:56.605Z - b61_zone_ashen.png
+
+- File: b61_zone_ashen.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-a162-7743-ae50-7d16df7f9cd0
+- Reference images: none
+- Seconds: 51
+
+Prompt:
+
+```text
+Ashen Reach: black volcanic glass plains with slow chimneys of smoke, ember-lit cracks, old stone beacon towers, ash-grey and orange glow. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:03.126Z - b61_npc_cole.png
+
+- File: b61_npc_cole.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-b3fe-7ee1-aaf8-2fd8507d50ae
+- Reference images: none
+- Seconds: 52.7
+
+Prompt:
+
+```text
+Cole, a soot-smudged ember-glass hauler with goggles on his forehead, rolled sleeves and a leather apron. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:04.802Z - b61_npc_ivi.png
+
+- File: b61_npc_ivi.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-be66-7e40-9907-59c666af1d26
+- Reference images: none
+- Seconds: 51.7
+
+Prompt:
+
+```text
+Ivi, a wiry chimney sweep girl with a grey-streaked braid, a black cap and a long brush on her shoulder. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:08.184Z - b61_npc_pell.png
+
+- File: b61_npc_pell.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-cc59-7bc3-8c06-d71c31b9730e
+- Reference images: none
+- Seconds: 51.6
+
+Prompt:
+
+```text
+Pell, a quiet beacon tender in an orange hooded cloak with a small lantern and weathered kind face. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:09.008Z - b61_zone_basin.png
+
+- File: b61_zone_basin.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd7-cdd6-72d3-95bf-b692113f57f2
+- Reference images: none
+- Seconds: 52
+
+Prompt:
+
+```text
+Tidemirror Basin: a vast mirror-still lake with stepping-stone paths, wooden piers, reed islets, a pale sunken stair and soft blue-teal mist, perfect sky reflections. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:43.835Z - b61_npc_lio.png
+
+- File: b61_npc_lio.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-461b-7380-9095-3ffad6f1dc5a
+- Reference images: none
+- Seconds: 56
+
+Prompt:
+
+```text
+Lio, a calm lake fisher in a teal oilskin coat with a straw hat and a fishing net. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:48.601Z - b61_npc_naru.png
+
+- File: b61_npc_naru.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-8998-7693-8de5-bbd6a727b479
+- Reference images: none
+- Seconds: 43.5
+
+Prompt:
+
+```text
+Naru, a lanky stilt walker with a wide hat, bare feet and a relaxed amused smile, damp reeds in the hair. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:49.674Z - b61_zone_rift.png
+
+- File: b61_zone_rift.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-69ab-7b93-b54a-3f7cfb17aaaa
+- Reference images: none
+- Seconds: 52.8
+
+Prompt:
+
+```text
+Umbral Rift: a torn night-violet seam in the world with floating rock islands, thin glowing threads of dusk-silk, pale lantern flowers and a starry void, deep violet and midnight blue. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:50.950Z - b61_npc_sera.png
+
+- File: b61_npc_sera.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-8319-7352-b4bd-c9e5fa1e8e52
+- Reference images: none
+- Seconds: 47.5
+
+Prompt:
+
+```text
+Sera, a thoughtful mirror reader with long silver-blue hair, a pale blue robe and a small hand mirror. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:51.988Z - b61_npc_kes.png
+
+- File: b61_npc_kes.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-9750-7ac3-ba7f-846e000f0131
+- Reference images: none
+- Seconds: 43.4
+
+Prompt:
+
+```text
+Kes, a speedy terrace messenger with a windswept white scarf, a courier satchel and goggles. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:58:57.301Z - b61_zone_quarry.png
+
+- File: b61_zone_quarry.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-61d0-7822-b2dc-96cc597a0d33
+- Reference images: none
+- Seconds: 62.4
+
+Prompt:
+
+```text
+Gloam Quarry: a deep terraced crystal quarry pit with glowing amethyst and amber veins, mine rails, lamps, dark stone, dim warm lantern light. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:08.805Z - b61_zone_heart.png
+
+- File: b61_zone_heart.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-99ff-70e3-ab6d-4ef16778f0d2
+- Reference images: none
+- Seconds: 59.5
+
+Prompt:
+
+```text
+Heart of the Fold: a sacred circular plaza floating between realms, dawn-coloured light, concentric stone rings, four faint seal pedestals and woven threads of light converging overhead. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:16.073Z - b61_zone_spire.png
+
+- File: b61_zone_spire.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd8-62b0-7e73-8c04-787ec5fa8419
+- Reference images: none
+- Seconds: 81
+
+Prompt:
+
+```text
+Stormspire Terraces: stone stairways and terraces cut into a cloud-wrapped spire, lightning rods, wind banners, gaps with narrow bridges, indigo storm sky and white lightning. Painted fantasy field-atlas map illustration of a single region seen from a high three-quarter angle, one clear winding path network connecting several open clearings, wide open walkable ground, landmarks around the edges, soft atmospheric depth, warm hand-inked parchment-adventure feel with rich colour, landscape 3:2, no characters, no creatures, no text, no letters, no UI. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:29.087Z - b61_npc_hob.png
+
+- File: b61_npc_hob.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-34c5-7293-9b10-3562d47a4af2
+- Reference images: none
+- Seconds: 40.2
+
+Prompt:
+
+```text
+Hob, a stocky crystal cutter with a dusty beard, a miner helmet lamp and thick gloves. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:31.872Z - b61_bg_meadow.png
+
+- File: b61_bg_meadow.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-38ca-78f2-b495-3f6ff2eba8f3
+- Reference images: none
+- Seconds: 41.9
+
+Prompt:
+
+```text
+A battle backdrop: a sunlit forest glade with soft green light and drifting pollen. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:34.763Z - b61_bg_ember.png
+
+- File: b61_bg_ember.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-56a4-7403-84fb-5f2a74379db4
+- Reference images: none
+- Seconds: 37.2
+
+Prompt:
+
+```text
+A battle backdrop: a black glass plain under a smoky orange sky with distant chimneys of fire. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:36.566Z - b61_npc_dara.png
+
+- File: b61_npc_dara.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-2336-7cf2-b528-59116f3892cf
+- Reference images: none
+- Seconds: 52.2
+
+Prompt:
+
+```text
+Dara, a lightning rod keeper with wild static-raised hair, a copper rod strapped to the back and a bright laugh. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:43.254Z - b61_npc_ima.png
+
+- File: b61_npc_ima.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-3de2-7262-a29e-4982cf815c74
+- Reference images: none
+- Seconds: 52
+
+Prompt:
+
+```text
+Ima, a small determined lamp bearer in a patched cloak, carrying a bright glass lantern in both hands. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:45.888Z - b61_npc_vesh.png
+
+- File: b61_npc_vesh.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-4255-7120-ad83-9dff6ba125ef
+- Reference images: none
+- Seconds: 53.6
+
+Prompt:
+
+```text
+Vesh, a tall stern quarry warden in dark plate with amber crystal pauldrons and a scarred cheek. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T06:59:57.862Z - b61_bg_storm.png
+
+- File: b61_bg_storm.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-9fc6-7b40-a197-9aec29f7534a
+- Reference images: none
+- Seconds: 41.6
+
+Prompt:
+
+```text
+A battle backdrop: a high stone terrace in a swirling indigo storm with distant lightning. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:05.814Z - b61_bg_water.png
+
+- File: b61_bg_water.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-83ef-7981-8b9e-4e43d78c0676
+- Reference images: none
+- Seconds: 56.7
+
+Prompt:
+
+```text
+A battle backdrop: a shallow mirror lake at dusk with pale reeds and reflected clouds. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:11.099Z - b61_npc_nox.png
+
+- File: b61_npc_nox.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-d533-7970-817f-3daa84ebba45
+- Reference images: none
+- Seconds: 41.1
+
+Prompt:
+
+```text
+Nox, a hooded rift scout with violet-tinted skin shadows, narrowed eyes and a half-mask. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:14.560Z - b61_bg_rift.png
+
+- File: b61_bg_rift.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-e8d1-7db2-a3aa-4e474c37659c
+- Reference images: none
+- Seconds: 39.6
+
+Prompt:
+
+```text
+A battle backdrop: a violet night rift with floating rocks and a starry tear in the sky. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:15.452Z - b61_bg_stone.png
+
+- File: b61_bg_stone.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-ddd3-7891-aa20-805b23fb2a2f
+- Reference images: none
+- Seconds: 43.3
+
+Prompt:
+
+```text
+A battle backdrop: a deep crystal quarry with glowing veins and warm lamps. Wide atmospheric battle backdrop, landscape 16:9, a calm open ground plane in the lower third for two creatures to stand on, a rich painted distant scene above, soft depth of field, no characters, no creatures, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:27.367Z - b61_npc_elder_maro.png
+
+- File: b61_npc_elder_maro.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-0a37-7062-8692-3cc0898328a2
+- Reference images: none
+- Seconds: 43.8
+
+Prompt:
+
+```text
+Elder Maro, the warm elderly head of the Keeper Academy, white beard, round spectacles, deep blue robe with a lantern pin. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:29.153Z - b61_npc_lyre.png
+
+- File: b61_npc_lyre.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fd9-efed-7993-8569-0f7b81579030
+- Reference images: none
+- Seconds: 52.3
+
+Prompt:
+
+```text
+Lyre, a graceful seam mender with long dusk-violet hair threaded with silver silk, holding a glowing needle. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:29.154Z - b61_npc_healer_ysolde.png
+
+- File: b61_npc_healer_ysolde.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-16eb-7b42-b85a-178d4ddee4e6
+- Reference images: none
+- Seconds: 42.3
+
+Prompt:
+
+```text
+Healer Ysolde, a serene sanctuary healer with a flower crown, a pale green apron and gentle hands. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:00:57.615Z - b61_npc_shopkeeper.png
+
+- File: b61_npc_shopkeeper.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-7b7b-7431-8d0a-28cca6d63ece
+- Reference images: none
+- Seconds: 45.1
+
+Prompt:
+
+```text
+Brindle, a cheerful round-faced shopkeeper with rosy cheeks, a patterned waistcoat and a pencil behind the ear. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:01:05.921Z - b61_icons_seals.png
+
+- File: b61_icons_seals.png (2172x724)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-bd84-7e02-a8e0-8867492275c6
+- Reference images: none
+- Seconds: 36.5
+
+Prompt:
+
+```text
+A 4 by 1 row of four large distinct realm seal medallions, hand-inked field-guide style: a green leaf-and-antler seal, a red-orange flame-and-glass seal, a teal drop-and-mirror seal, a yellow-indigo lightning-and-feather seal, each ornate with a gold rim. Arranged in a clean grid with wide even gaps, every item fully inside its own cell and never touching another, each a bold readable painted emblem on a completely pure black (#000000) background, no labels, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:01:09.216Z - b61_npc_academy_master.png
+
+- File: b61_npc_academy_master.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-bbdf-70a2-a391-f292064290ac
+- Reference images: none
+- Seconds: 40.2
+
+Prompt:
+
+```text
+Professor Alder, a lively academy instructor with unruly hair, a patched tweed coat and a pointing stick. Original premium anime bust portrait in a hand-inked field-guide style: confident dark-brown ink line art, soft gouache cel shading, expressive face looking slightly toward the viewer, head and shoulders centred, a soft warm parchment-coloured painted backdrop with a faint vignette, square 1:1 composition, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:01:54.245Z - b61_icons_items.png
+
+- File: b61_icons_items.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fda-bd83-7843-950d-7a6e1f9ade85
+- Reference images: none
+- Seconds: 84.8
+
+Prompt:
+
+```text
+A 4 by 3 grid of twelve distinct item icons for a creature-collection game, hand-inked field-guide style with gouache shading: (1) a woven sigil disc seal, (2) a denser gold-ringed greater seal disc, (3) a rainbow-edged affinity seal disc, (4) a small green tonic vial, (5) a large glowing vital draught flask, (6) a glowing revive seed, (7) a blue energy nectar drop in a tiny jar, (8) a clear salve tin, (9) a ripe red bond berry cluster, (10) a brass field lens, (11) a small brass keeper's charm on a cord, (12) a small leather coin pouch. Arranged in a clean grid with wide even gaps, every item fully inside its own cell and never touching another, each a bold readable painted emblem on a completely pure black (#000000) background, no labels, no text. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T07:08:36.941Z - b61_key_title.png
+
+- File: b61_key_title.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23fdb-3021-7390-ab6b-f0b348e7fef0
+- Reference images: none
+- Seconds: 458.1
+
+Prompt:
+
+```text
+Cinematic key art for a creature-collection adventure, landscape 3:2: a young Keeper with a brass lantern seen from behind on a cliff edge at dawn with a small ember lion cub, a teal amphibian and a green fawn at their feet, looking out over a vast valley of eight distinct realms stitched together by glowing threads of light: green forest, black glass ash plains, a mirror lake, a storm spire, a crystal quarry, a violet rift and a luminous heart at the horizon. The upper left is calm sky for a logo. Hand-inked field-guide style with rich gouache colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
