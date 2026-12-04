@@ -1,10 +1,12 @@
 /** NexusProfileV1: the Living Nexus's own isolated namespace. It stores only the hub avatar, a safe return anchor, welcome flag and hub preferences; it never copies or writes any game's save. */
+import { characters, type CharacterId } from '../../characters/catalog';
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { GAME_IDS, isGameId, type GameId } from '../registry';
 
 export const PROFILE_VERSION = 1, PROFILE_KEY = 'kyntraze-nexus-v1', PROFILE_QA_KEY = 'kyntraze-nexus-v1-qa', PROFILE_UNLOCK_KEY = 'kyntraze-nexus-v1-unlockall', PROFILE_LIMIT = 4000;
-export type AvatarId = 'kai' | 'ren' | 'sora' | 'vex';
-export const AVATARS: readonly AvatarId[] = ['kai', 'ren', 'sora', 'vex'];
+export type AvatarId = CharacterId;
+/** every published character that takes the avatar role, in release order */
+export const AVATARS: readonly AvatarId[] = characters.forMode('nexus').map(c => c.id);
 export type TextSpeed = 'normal' | 'fast';
 export interface NexusPrefs { hideFamiliar: boolean; textSpeed: TextSpeed; showHints: boolean }
 export interface NexusProfile { v: 1; avatar: AvatarId; appearance: number; /** where the avatar last stood: a named anchor, never raw coordinates */ anchor: { space: string; id: string }; welcomed: boolean; lastQuick: GameId; prefs: NexusPrefs }
@@ -25,7 +27,7 @@ export function parseProfile(text: string | null): NexusProfile | null {
   let raw: unknown; try { raw = JSON.parse(text); } catch { return null; }
   const r = rec(raw); if (r.v !== PROFILE_VERSION) return null;
   const d = blankProfile(), a = rec(r.anchor), p = rec(r.prefs);
-  return { v: 1, avatar: isAvatar(r.avatar) ? r.avatar : d.avatar, appearance: Number.isInteger(r.appearance) && (r.appearance as number) >= 0 && (r.appearance as number) < 4 ? (r.appearance as number) : 0,
+  return { v: 1, avatar: isAvatar(r.avatar) ? r.avatar : d.avatar, appearance: Number.isInteger(r.appearance) && (r.appearance as number) >= 0 && (r.appearance as number) < 16 ? (r.appearance as number) : 0,
     anchor: { space: id(a.space, d.anchor.space), id: id(a.id, d.anchor.id) }, welcomed: r.welcomed === true, lastQuick: isGameId(r.lastQuick) ? r.lastQuick : d.lastQuick,
     prefs: { hideFamiliar: p.hideFamiliar === true, textSpeed: p.textSpeed === 'fast' ? 'fast' : 'normal', showHints: p.showHints !== false } };
 }

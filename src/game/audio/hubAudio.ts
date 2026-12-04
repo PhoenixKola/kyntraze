@@ -1,7 +1,8 @@
 import { sharedAbilityAudio } from './abilityAudio';
 
 /** Fracture Nexus sound: all synthesized at runtime (no sample files). Ambient pad + shimmer bells + wind + a portal hum that swells when the gate is hovered, plus hub-specific interaction sounds. Routed through the shared music / sfx / ui buses, so mute and the volume sliders apply. Nothing here has been verified by ear. */
-type HeroKey = 'kai' | 'ren' | 'sora' | 'vex';
+import type { CharacterId } from '../../characters/catalog';
+type HeroKey = CharacterId;
 const CHORDS: number[][] = [[110, 164.81, 220, 261.63], [87.31, 130.81, 174.61, 220], [130.81, 196, 261.63, 329.63], [98, 146.83, 196, 246.94]];
 const PENTA = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 interface Graph { ctx: AudioContext; music: AudioNode; sfx: AudioNode; ui: AudioNode }
@@ -50,7 +51,8 @@ class HubAudio {
       if (h === 'kai') { this.tone(c, o, 'triangle', 392, 392, t, 0.35, 0.14); this.tone(c, o, 'triangle', 587, 587, t, 0.4, 0.12, 0.05); this.tone(c, o, 'sine', 784, 1180, t, 0.5, 0.08, 0.1); }
       else if (h === 'ren') { this.tone(c, o, 'sine', 140, 45, t, 0.4, 0.3); this.tone(c, o, 'sawtooth', 110, 80, t, 0.25, 0.08); const n = this.noise(c, 0.4), bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; const e = c.createGain(); e.gain.setValueAtTime(0.0001, t + 0.03); e.gain.linearRampToValueAtTime(0.05, t + 0.08); e.gain.exponentialRampToValueAtTime(0.0005, t + 0.45); n.connect(bp); bp.connect(e); e.connect(o); n.start(t); n.stop(t + 0.5); }
       else if (h === 'sora') { [880, 1174.7, 1568, 2093].forEach((f, i) => this.tone(c, o, 'sine', f, f, t, 0.5, 0.08, i * 0.07)); }
-      else { this.tone(c, o, 'sawtooth', 220, 70, t, 0.6, 0.07); this.tone(c, o, 'sawtooth', 233, 74, t, 0.6, 0.07); this.tone(c, o, 'sine', 1400, 300, t, 0.5, 0.05, 0.04); }
+      else if (h === 'vex') { this.tone(c, o, 'sawtooth', 220, 70, t, 0.6, 0.07); this.tone(c, o, 'sawtooth', 233, 74, t, 0.6, 0.07); this.tone(c, o, 'sine', 1400, 300, t, 0.5, 0.05, 0.04); }
+      else { this.tone(c, o, 'triangle', 523.25, 523.25, t, 0.3, 0.12); this.tone(c, o, 'sine', 784, 784, t, 0.4, 0.09, 0.06); }   // a registered hero without its own signature gets a neutral chime
     });
   }
   /** Living Nexus cues (all synthesized, on the shared buses): a soft footfall, a portal swell, a travel whoosh, a familiar chirp and a district chime in the district's key. */

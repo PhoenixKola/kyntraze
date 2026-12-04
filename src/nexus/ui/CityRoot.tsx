@@ -6,7 +6,7 @@ import { SPACE_IDS, SPACES, type SpaceDef } from '../content';
 import { GUIDE_LINES, HERO_SPEAKERS, linesFor } from '../dialogue';
 import { GAMES, type GameId, type SpaceId } from '../registry';
 import { CityRuntime, type Target } from '../render/runtime';
-import { loadProfile, resetProfile, saveProfile, type AvatarId, type NexusPrefs, type NexusProfile } from '../save/profile';
+import { AVATARS, loadProfile, resetProfile, saveProfile, type AvatarId, type NexusPrefs, type NexusProfile } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { CompassMark, Glyph } from './glyphs';
 import { isCompatRoute } from './Title';
@@ -16,12 +16,14 @@ import type { Speaker } from '../dialogue';
 
 export interface LaunchToken { id: number; cancelled: () => boolean }
 export interface CityProps {
-  entry: { space: SpaceId; anchor: string } | null; reduced: boolean; readStatuses: () => Record<GameId, DistrictStatus>; readForms: () => Record<AvatarId, number>; readBeasts: () => string[];
+  entry: { space: SpaceId; anchor: string } | null; reduced: boolean; readStatuses: () => Record<GameId, DistrictStatus>; readForms: () => Record<string, number>; readBeasts: () => string[];
   openQuick: GameId | null; notes: string[]; onLaunch: (g: GameId, shortcut: string | null, token: LaunchToken, via: 'portal' | 'quick' | 'map') => Promise<void>; onTitle: () => void; onSettings: () => void; onQuickFocus: (g: GameId) => void;
 }
 type Overlay = null | { k: 'quick' } | { k: 'map' } | { k: 'avatar' } | { k: 'pause' } | { k: 'launch'; game: GameId; via: 'portal' | 'map' } | { k: 'talk'; speaker: Speaker; lines: string[]; host?: string };
 const validEntry = (e: { space: SpaceId; anchor: string } | null) => (e && SPACES[e.space] ? e : null);
 const pageVisits = new Map<string, number>();
+/** authored: which game's progress each resident hero comments on (a hero without an entry comments on Rush) */
+const HERO_HOME: Partial<Record<AvatarId, GameId>> = { kai: 'rush', ren: 'rush', sora: 'beasts', vex: 'legends' };
 
 export function CityRoot(p: CityProps) {
   const canvas = useRef<HTMLCanvasElement>(null), promptEl = useRef<HTMLDivElement>(null), rt = useRef<CityRuntime | null>(null), shell = useRef<HTMLElement>(null);
@@ -83,7 +85,7 @@ export function CityRoot(p: CityProps) {
     const t = rt.current?.interactTarget(); if (!t || ovRef.current || transit.current) return; const r = rt.current!, sp = r.current, visits = profRef.current.welcomed ? 1 : 0, st = statuses;
     if (t.kind === 'portal') { setPhase('ready'); setErr(''); setOverlay({ k: 'launch', game: t.id as GameId, via: 'portal' }); return; }
     if (t.kind === 'host' && sp.host) { const game = sp.id as GameId, n = (pageVisits.get(sp.host.id) ?? visits); pageVisits.set(sp.host.id, 1); setOverlay({ k: 'talk', speaker: speakerFor(sp.host.id, sp.host.name, sp.host.role, GAMES[game]?.accent ?? '#9be'), lines: linesFor(sp.host.id, { visits: n, status: st[game] }), host: sp.host.id }); return; }
-    if (t.kind === 'hero') { const h = t.id as AvatarId, home = ({ kai: 'rush', ren: 'rush', sora: 'beasts', vex: 'legends' } as const)[h], n = pageVisits.get(h) ?? visits; pageVisits.set(h, 1); setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) }); return; }
+    if (t.kind === 'hero') { const h = t.id as AvatarId, home = HERO_HOME[h] ?? 'rush', n = pageVisits.get(h) ?? visits; pageVisits.set(h, 1); setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) }); return; }
     if (t.kind === 'spot') { const s = sp.spots.find(x => x.id === t.id); if (s) { r.playMoment(s.moment, s.at); say(s.lines[0]); hubAudio.select(); } return; }
     if (t.kind === 'creature') { r.playMoment('creature', t.at); say('It hops closer, curious, and settles beside you.'); hubAudio.select(); }
   }, [statuses]);
@@ -91,7 +93,7 @@ export function CityRoot(p: CityProps) {
 
   // first optional welcome (once per profile): a short, skippable guide in the plaza
   useEffect(() => {
-    if (profile.welcomed || !space || space.id !== 'plaza' || overlay) return; const id = window.setTimeout(() => { if (!ovRef.current && !profRef.current.welcomed) { { const g = (['kai', 'ren', 'sora', 'vex'] as AvatarId[]).find(h => h !== profRef.current.avatar)!; setOverlay({ k: 'talk', speaker: { ...HERO_SPEAKERS[g], role: 'A welcome, once' }, lines: GUIDE_LINES }); } patch({ welcomed: true }); } }, 1100); return () => window.clearTimeout(id);
+    if (profile.welcomed || !space || space.id !== 'plaza' || overlay) return; const id = window.setTimeout(() => { if (!ovRef.current && !profRef.current.welcomed) { { const g = AVATARS.find(h => h !== profRef.current.avatar); if (g) setOverlay({ k: 'talk', speaker: { ...HERO_SPEAKERS[g], role: 'A welcome, once' }, lines: GUIDE_LINES }); } patch({ welcomed: true }); } }, 1100); return () => window.clearTimeout(id);
   }, [space, overlay, profile.welcomed, patch]);
 
   // ---- keys and gamepad ------------------------------------------------------------------------------------------------------------------------

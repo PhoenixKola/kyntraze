@@ -4,7 +4,10 @@ export const other = (s: Side): Side => (s === 0 ? 1 : 0);
 
 export const RULES = { version: 4, call: 8, deck: 30, copies: 2, hand: 4, handMax: 8, core: 25, slots: 5, energyMax: 10, reserveMax: 3, rounds: 30, surge: 10, stack: 6, triggers: 64, fusion: 2 } as const;
 
-export type HeroId = 'kai' | 'ren' | 'sora' | 'vex';
+import { characters, type CharacterId } from '../../characters/catalog';
+export type HeroId = CharacterId;
+/** champions that take part in Legends, in release order (each also needs authored cards in content/champions.ts) */
+export const LEGENDS_HEROES: readonly HeroId[] = characters.forMode('legends').map(c => c.id);
 export type Allegiance = HeroId | 'neutral';
 /** `form` and `overdrive` are linked states of a champion; they are never deck cards. */
 export type Kind = 'champion' | 'unit' | 'familiar' | 'technique' | 'relic' | 'fracture' | 'form' | 'overdrive';

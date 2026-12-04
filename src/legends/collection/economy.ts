@@ -1,10 +1,10 @@
 /** The offline collection: what is owned, what crafting costs, what a won duel pays and the one-time milestones. Pure: every function returns a new save. No money, no random packs. */
 import { CARD, CARDS, isStandard } from '../content/cards';
 import { ALL_DECKS, DECKS, deckById, deckCards, deckProblem, type Deck } from '../content/decks';
-import { RULES, type HeroId } from '../core/types';
+import { LEGENDS_HEROES, RULES, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
 
-export const HEROES: readonly HeroId[] = ['kai', 'ren', 'sora', 'vex'];
+export const HEROES: readonly HeroId[] = LEGENDS_HEROES;
 export const PRICE = { common: 20, rare: 40, epic: 70, champion: 100 } as const;
 export const RARITY_NAME = { common: 'Common', rare: 'Rare', epic: 'Epic', champion: 'Legendary' } as const;
 export const PAY = { start: 100, firstWin: 30, repeatWin: 10, /** repeats against one opponent at the full rate */ fullRepeats: 20, lateWin: 5, minRounds: 3, ledger: 200, presets: 20 } as const;

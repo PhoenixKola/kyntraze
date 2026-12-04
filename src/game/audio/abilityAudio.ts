@@ -1,3 +1,4 @@
+import type { CharacterId } from '../../characters/catalog';
 import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
 import { isBoss } from '../../content/enemies';
 import type { AbilityEvent, EnemyEvent, GameState, Impact } from '../../sim/GameState';
@@ -156,7 +157,7 @@ export class AbilityAudio {
   stopAll(fadeS = 0.04, keepUi = false) { for (const v of [...this.voices]) if (!(keepUi && v.slot === 'ui')) this.stopVoice(v, fadeS); }
 
   /** Apply one sim event. Sounds follow the simulation (charge / release / pulse / burst ticks), never display frame callbacks. */
-  handle(ev: AbilityEvent, form: 0 | 1 | 2 | 3, hero: 'kai' | 'ren' | 'sora' | 'vex' = 'kai') {
+  handle(ev: AbilityEvent, form: 0 | 1 | 2 | 3, hero: CharacterId = 'kai') {
     if (hero !== 'kai' && this.handleHero(ev, hero === 'vex' ? 'ren' : hero)) return;
     const f1 = form >= 1 ? '_f1' : '';
     switch (ev.kind) {

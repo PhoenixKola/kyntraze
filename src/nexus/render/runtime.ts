@@ -6,7 +6,7 @@ import type { DistrictStatus } from '../status';
 import { NavGrid, dist, type Pt } from '../world/nav';
 import { Avatar, Follower, Patroller, type Intent } from '../world/sim';
 import { artUrl, loadImage, nexusArt, prune } from './assets';
-import { FAM_ART, FAM_FRAMES, FAM_HOVER, drawClip, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
+import { FAM_FRAMES, famArt, famHover, drawClip, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
 
 export type TargetKind = 'portal' | 'host' | 'hero' | 'spot' | 'creature';
 export interface Target { kind: TargetKind; id: string; label: string; at: Pt }
@@ -19,8 +19,6 @@ interface Spark { x: number; y: number; vx: number; vy: number; life: number; ma
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const depth = (y: number) => 0.82 + 0.3 * clamp((y - 430) / 456, 0, 1);
 const HERO_SCALE = 1.0;
-const HOME: Record<AvatarId, SpaceId> = { kai: 'plaza', ren: 'rush', sora: 'beasts', vex: 'legends' };
-export const heroHome = (h: AvatarId): SpaceId => HOME[h];
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
 export class CityRuntime {
@@ -207,8 +205,8 @@ export class CityRuntime {
     g.restore();
   }
   private drawFam(g: CanvasRenderingContext2D, t: number) {
-    const f = this.famSheet!, art = FAM_ART[this.o.avatar], fr = this.fam.state === 'react' ? FAM_FRAMES.react[Math.floor(t * 8) % 3] : this.fam.state === 'move' ? FAM_FRAMES.move[Math.floor(t * 12) % 4] : FAM_FRAMES.idle[Math.floor(t * 6) % 4];
-    const s = depth(this.fam.pos[1]), hover = FAM_HOVER[art] * s + (this.o.reduced ? 0 : this.fam.hover);
+    const f = this.famSheet!, art = famArt(this.o.avatar), fr = this.fam.state === 'react' ? FAM_FRAMES.react[Math.floor(t * 8) % 3] : this.fam.state === 'move' ? FAM_FRAMES.move[Math.floor(t * 12) % 4] : FAM_FRAMES.idle[Math.floor(t * 6) % 4];
+    const s = depth(this.fam.pos[1]), hover = famHover(art) * s + (this.o.reduced ? 0 : this.fam.hover);
     g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(this.fam.pos[0], this.fam.pos[1] + 2, 30 * s, 8 * s, 0, 0, Math.PI * 2); g.fill();
     if (this.fam.catchUp > 0) { g.globalCompositeOperation = 'lighter'; const r = (0.6 - this.fam.catchUp) * 160 + 20; g.strokeStyle = rgba(this.accent(), this.fam.catchUp / 0.6); g.lineWidth = 3; g.beginPath(); g.arc(this.fam.pos[0], this.fam.pos[1] - hover, r, 0, Math.PI * 2); g.stroke(); g.globalCompositeOperation = 'source-over'; }
     drawFamiliar(g, f, art, fr, this.fam.pos[0], this.fam.pos[1] - hover, s * 0.92, this.fam.flip); g.restore();

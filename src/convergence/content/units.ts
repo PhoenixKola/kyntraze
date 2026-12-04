@@ -1,3 +1,4 @@
+import type { CharacterId, PRODUCTION } from '../../characters/catalog';
 /** The 32 draftable units of ruleset cv-0.2: four signature heroes (base form), four celestial familiars and 24 inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived from the same numbers. */
 export type Role = 'Vanguard' | 'Duelist' | 'Arcanist' | 'Marksman' | 'Warden' | 'Weaver';
 export type Origin = 'Gloam' | 'Ashen' | 'Aetherfall' | 'Paradox';
@@ -16,7 +17,7 @@ export interface AbilityParams {
 }
 export interface Ability { id: string; name: string; family: Family; /** percent of attack (damage) or of max HP (heal/shield) */ power: number; windup: number; recover: number; p: AbilityParams }
 export interface UnitDef {
-  id: string; name: string; tier: 1 | 2 | 3 | 4 | 5; origin: Origin; role: Role; hero?: 'kai' | 'ren' | 'sora' | 'vex'; familiar?: 'dragon' | 'fox' | 'phoenix' | 'guardian'; foe?: string; summon?: boolean;
+  id: string; name: string; tier: 1 | 2 | 3 | 4 | 5; origin: Origin; role: Role; hero?: CharacterId; familiar?: (typeof PRODUCTION)[number]['companion']['id']; foe?: string; summon?: boolean;
   hp: number; atk: number; type: DmgType; armor: number; resist: number; range: number; target: Policy;
   /** ticks (20 per second): attack windup to impact, recovery after, ticks to cross one cell, starting energy */ windup: number; recover: number; move: number; energy: number;
   /** display height in cell widths, feet to crown */ h: number; ability: Ability; blurb: string; counter: string;

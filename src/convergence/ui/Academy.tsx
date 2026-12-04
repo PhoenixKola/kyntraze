@@ -1,4 +1,5 @@
 /** The Academy: a six-chapter illustrated learning path. Lessons run on the real match engine; every goal is a predicate over the live state, so nothing completes by pressing Next. Never forced: it is one tile on the home screen. */
+import { characters } from '../../characters/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { simulate, type BattleSpec } from '../core/battle';
 import { FAM_OF, FAM_UNIT, type HeroId } from '../content/forms';
@@ -74,7 +75,7 @@ function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, o
 }
 
 /** Lesson 5: a deterministic guided fixture with the real hero, matched familiar and rules. Resonance and Bond start high so the rare moments appear; real matches earn them. */
-const HEROES: HeroId[] = ['kai', 'ren', 'sora', 'vex'];
+const HEROES: readonly HeroId[] = characters.forMode('convergence').map(c => c.id);
 function AwakeningLesson({ art, settings, lesson, onSnap, coach, onExit }: { art: ArtTables; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
   return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} className="practice">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
 }

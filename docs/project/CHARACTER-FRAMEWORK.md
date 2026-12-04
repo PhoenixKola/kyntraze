@@ -1,0 +1,55 @@
+# Character framework (B64)
+
+One canonical identity per character, many independent mechanics. `src/characters/` holds pure, immutable data; every game keeps its own rules and consumes the catalog through a narrow local adapter.
+
+## Layout
+| Path | Purpose |
+|---|---|
+| `src/characters/model.ts` | Types (`CharacterDef`, `FormDef`, `CompanionDef`, `FusionDef`), mode roles, `defineCharacter` |
+| `src/characters/packages/{kai,ren,sora,vex}.ts` | Canonical data of the four shipped heroes |
+| `src/characters/catalog.ts` | **The one composition point**: `PRODUCTION`, `characters` registry, derived `CharacterId` union |
+| `src/characters/registry.ts` | `createRegistry(defs)` (isolated, frozen) and the query API |
+| `src/characters/validate.ts` | Structural and cross-reference rules, actionable issues |
+| `src/characters/compatibility.ts` | Frozen legacy maps (Legends card ids, Convergence form ids, numeric stages), per mode |
+| `src/characters/assets.ts` | Logical descriptors resolved to the real public paths (metadata only) |
+| `src/characters/fingerprint.ts` | Deterministic identity fingerprint + per-mode handler versions for online negotiation |
+| `src/characters/verify.node.ts` | Node-only filesystem verifier (never bundled) |
+| `src/characters/drafts/` | Draft packages, not imported by the catalog |
+| `src/tests/characters/` | Tests and the test-only fixtures |
+
+Dependency rule (tested): `src/characters` imports only itself. No Simulation, Phaser, DOM, React, saves or servers.
+
+## Identity model
+- Ids are durable and namespaced: hero `kai`, form `kai.stillfire`, companion `dragon`, fusion `dragon-fusion`, ability `kai.lance`. Never labels, indices or folder names.
+- A form carries its historical numeric `stage` (0 = base, strictly increasing). Stages are frozen once shipped; saves and wire formats keep using them, validated against that hero (never clamped into another form).
+- Tiers: `base`, `normal`, `epic` (the default authoring template), `special` (an authored exception such as Kai's Cometheart). The number of forms is data; the validator enforces base → normal → epic only for the two-transformation template.
+- Overdrive/fusion is its own `FusionDef`, not a form or a rank.
+- Status: `draft` / `test-only` / `published`. Only `published` appears in `registry.published`, `ids`, `has()` and `forMode()`.
+
+## Query API (`characters.*`)
+`all`, `published`, `ids`, `has(id)`, `get(id)`, `require(id)`, `forms(id)`, `form(id, formId)`, `formAtStage(id, n)`, `stageOf(formId)`, `companion(id)`, `fusion(id)`, `heroOfCompanion(cid)`, `forMode(mode)`, `roleIn(id, mode)`. Order is the explicit `order` field. Lists are frozen.
+
+## Roles by mode
+| Mode | Role | Local adapter that must exist for every published character |
+|---|---|---|
+| rush | action-hero | `content/heroKits.ts` kit, `content/familiars.ts` `BEHAVIOUR`, `registerFormPolicy` in `sim/FormSystem.ts`, hero combat module |
+| tactics | party-recruit | `tactics/content/index.ts` `BUNDLES` entry (kit, forms, familiar) |
+| legends | champion | `legends/content/champions.ts` `BASE`, form and overdrive cards, `TOP` |
+| convergence | recruit-unit | `convergence/content/forms.ts` `HERO_FORMS`, `FAM_UNIT`, `content/units.ts` |
+| beasts | echo-link | `beasts/content/echoes.ts` link + species + trial in the Beasts campaign |
+| arena | athlete | `arena/content/kits.ts` `HEROES` |
+| nexus | avatar | `nexus/status.ts` `FORM_EARNED`, `nexus/render/sprites.ts` `FAM_LOOK` (optional), authored dialogue/residents (optional) |
+Missing adapters fail loudly: most are `Record<HeroId, …>` tables (compile error until added) and `src/tests/characters` checks coverage and form counts across modes.
+
+## Local extension points
+- `registerFormPolicy(hero, { choices, revealKey })` (Rush forms).
+- `registerFamStyle(id, { approach, strike, len, beats?, score? })` (Rush companion behaviour; the four shipped styles are registered the same way).
+- Mode tables above. Nothing is discovered by scanning the filesystem at runtime.
+
+## Compatibility and online
+Storage keys and save shapes are unchanged. `compatibility.ts` is the only place that maps historical ids; unknown input yields `undefined`. `characterFingerprint(mode)` is folded into the Legends, Convergence, Arena and Beasts content hashes: it changes when roster identity (ids, order, forms, companion, fusion, abilities, roles) or the mode's `HANDLER_VERSION` changes, never for art or colour edits. Bump `HANDLER_VERSION[mode]` whenever a mode's hero mechanics change; server and client must then be deployed together (a mismatch is rejected at the handshake as before).
+
+## Validation commands
+- `npm run characters:check` — registry, validation negatives, cross-mode coverage, compatibility, fingerprint, asset files and manifests, drafts, scaffold script, dependency rules.
+- `npm run typecheck`, `npm run build`, `npm test` as usual.
+- `npm run characters:new -- <id> --name NAME --companion <id> [--forms N]` — dry run; add `--write` to create a draft.

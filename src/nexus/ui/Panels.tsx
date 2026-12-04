@@ -1,8 +1,7 @@
 /** Living Nexus overlays: launch panel, world map, avatar showcase, dialogue and hub pause. Each is a focus-trapped dialog (Escape / B closes), semantic buttons, and keeps readable states without relying on colour. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { HEROES } from '../../content/heroes';
-import { FAMILIARS } from '../../content/familiars';
+import { characters } from '../../characters/catalog';
 import { SPACES } from '../content';
 import { HERO_SPEAKERS, type Speaker } from '../dialogue';
 import { GAME_IDS, GAMES, type GameDef, type GameId, type SpaceId } from '../registry';
@@ -85,17 +84,17 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
   }, [hero, form]);
   return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true"/>;
 }
-const BLURB: Record<AvatarId, string> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.' };
-export const portraitOf = (h: AvatarId) => (h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`);
-export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<AvatarId, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
-  const hero = HEROES.find(h => h.id === avatar)!, fam = FAMILIARS[avatar], max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
+const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.' };
+export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${characters.require(h).portrait}`;
+export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<string, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
+  const hero = characters.require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
   return <Dialog label="Choose your avatar" className="nx-avatar" onClose={onClose} testId="avatar-picker">
     <header className="nxm-head"><div><small>Hub avatar</small><h2>Who walks the city?</h2></div><CloseX onClose={onClose} id="avatar-close"/></header>
     <p className="nxa-note"><Glyph n="info" size={14}/>This only changes how you look in the Nexus. Your party, deck and team in each game are untouched.</p>
-    <div className="nxa-row" role="radiogroup" aria-label="Avatar">{AVATARS.map(h => { const d = HEROES.find(x => x.id === h)!, on = h === avatar; return <button key={h} type="button" role="radio" aria-checked={on} className={`nxa-card ${on ? 'on' : ''}`} style={{ '--ac': d.accent } as CSSProperties} onClick={() => onPick(h)} data-testid={`avatar-${h}`} data-autofocus={on ? true : undefined}>
+    <div className="nxa-row" role="radiogroup" aria-label="Avatar">{AVATARS.map(h => { const d = characters.require(h), on = h === avatar; return <button key={h} type="button" role="radio" aria-checked={on} className={`nxa-card ${on ? 'on' : ''}`} style={{ '--ac': d.accent } as CSSProperties} onClick={() => onPick(h)} data-testid={`avatar-${h}`} data-autofocus={on ? true : undefined}>
       <HeroPreview hero={h} form={on ? appearance : 0}/><b>{d.name}</b><em>{d.title}</em>{on && <span className="nxa-on"><Glyph n="check" size={14}/>Chosen</span>}</button>; })}</div>
     <div className="nxa-detail" style={{ '--ac': hero.accent } as CSSProperties}>
-      <div className="nxa-who"><img src={portraitOf(avatar)} alt="" draggable={false}/><div><small>{hero.title}</small><h3>{hero.name}</h3><p>{BLURB[avatar]}</p><span className="nxa-pet"><Glyph n="paw" size={14}/>{fam.name}<em>follows you</em></span></div></div>
+      <div className="nxa-who"><img src={portraitOf(avatar)} alt="" draggable={false}/><div><small>{hero.title}</small><h3>{hero.name}</h3><p>{BLURB[avatar] ?? hero.role}</p><span className="nxa-pet"><Glyph n="paw" size={14}/>{fam.name}<em>follows you</em></span></div></div>
       <div className="nxa-opts"><Switch on={hideFamiliar} onChange={onFamiliar} label="Hide familiar" hint="Keep the view clear" testId="hide-familiar"/>
         {max > 0 ? <div className="nxa-forms" role="radiogroup" aria-label="Appearance (earned forms)"><small>Appearance <em>(visual only)</em></small><div>{Array.from({ length: max + 1 }, (_, i) => <button key={i} type="button" role="radio" aria-checked={appearance === i} className={appearance === i ? 'on' : ''} onClick={() => onAppearance(i)} data-testid={`appearance-${i}`}>{i === 0 ? 'Base' : `Form ${i}`}</button>)}</div></div> : <p className="nxa-hint">Earn transformations in Fracture Rush to unlock more looks.</p>}</div></div>
     <footer className="nxa-foot"><button type="button" className="nx-btn primary" onClick={onClose} data-pad-cancel data-testid="avatar-done">Done</button></footer>

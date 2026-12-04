@@ -1,10 +1,11 @@
 /** B31A: what the selected runner says in the Nexus. Reacts to real campaign state (last mission result, arc progress, the finale, the other runners' arcs, unlocked forms) and rotates with the visit counter, so the same line never repeats on consecutive returns. Pure. */
+import { characters } from '../characters/catalog';
 import type { HeroId } from '../content/heroes';
 import { CHRONICLE_BY_ID, allArcsDone, arcDone, chronicleDone, type ProgressSource } from './chronicles';
 
 export interface Chatter { who: string; text: string }
 const NAME: Record<HeroId, string> = { kai: 'KAI', ren: 'REN', sora: 'SORA', vex: 'VEX' };
-const OTHERS: Record<HeroId, HeroId[]> = { kai: ['ren', 'sora', 'vex'], ren: ['kai', 'sora', 'vex'], sora: ['kai', 'ren', 'vex'], vex: ['kai', 'ren', 'sora'] };
+const OTHERS = Object.fromEntries(characters.ids.map(h => [h, characters.ids.filter(o => o !== h)])) as Record<HeroId, HeroId[]>;
 
 const LOST: Record<HeroId, string[]> = {
   kai: ['I went in too fast again. Next time I stand first, then strike.', 'Falling is part of the run. Getting back up is the part that counts.', 'The dragon did not leave. That is something.'],

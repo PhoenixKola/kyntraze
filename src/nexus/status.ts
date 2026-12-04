@@ -1,4 +1,5 @@
 /** DistrictStatus: display-only reactions derived from each game's existing save. Read-only: it only ever calls getItem, never a game's loader (some loaders migrate or write), and it never touches a key it does not own. Unknown or damaged data degrades to neutral. */
+import { characters } from '../characters/catalog';
 import { STEPS } from '../tactics/campaign/steps';
 import { GAME_IDS, type GameId } from './registry';
 
@@ -36,7 +37,7 @@ const DERIVE: Record<GameId, (d: Record<string, unknown>) => DistrictStatus> = {
     return d.campaign ? lit('tactics', done, done ? `${done} chapter${done === 1 ? '' : 's'} walked` : 'Expedition begun', `${keysOf(c.quests)} quests noted`) : lit('tactics', 0, 'Not started', 'No expedition yet');
   },
   legends: d => {
-    const w = rec(d.wins), ac = rec(d.academy), heroes = ['kai', 'ren', 'sora', 'vex'].filter(h => n(w[h]) > 0).length, grad = ac.graduated === true ? 1 : 0;
+    const w = rec(d.wins), ac = rec(d.academy), heroes = characters.forMode('legends').filter(c => n(w[c.id]) > 0).length, grad = ac.graduated === true ? 1 : 0;
     return lit('legends', heroes + grad, heroes + grad ? `${heroes + grad} emblems lit` : 'No emblems yet', grad ? 'Academy graduate' : 'Academy open');
   },
   convergence: d => {
@@ -69,12 +70,18 @@ export function readStatuses(kv: ReadKV, opts: { qa?: boolean; preview?: boolean
 /** A one-line summary for a launch panel chip, never naming an undiscovered thing. */
 export const statusLine = (s: DistrictStatus): string => (s.state === 'preview' ? 'Preview' : s.label);
 
-/** Highest earned appearance index per hero (a visual identity choice only), from the Rush save. Unearned forms are never offered. */
-export function readEarnedForms(kv: ReadKV, opts: { qa?: boolean; preview?: boolean } = {}): Record<'kai' | 'ren' | 'sora' | 'vex', number> {
-  if (opts.preview) return { kai: 3, ren: 2, sora: 2, vex: 2 };
-  const r = read(kv, opts.qa ? STATUS_KEYS.rush.qa : STATUS_KEYS.rush.normal); if (r.kind !== 'ok') return { kai: 1, ren: 0, sora: 0, vex: 0 };
-  const un = rec(r.data.unlocks), b = rec(r.data.b22), vf = Array.isArray(b.vexForms) ? b.vexForms : [];
-  return { kai: 1 + Number(!!un.cometheart) + Number(!!un.stillfire), ren: Number(!!un.ren) + Number(!!b.renF2), sora: Number(!!un.sora) + Number(!!b.soraF2), vex: Number(vf[0] === true) + Number(vf[1] === true) };
+/** Nexus-local adapter: how each form is earned in the Rush save (read-only). A form without an entry is never offered; a new character adds its entries here. */
+const FORM_EARNED: Record<string, (un: Record<string, unknown>, b22: Record<string, unknown>) => boolean> = {
+  'kai.flarebound': () => true, 'kai.cometheart': un => !!un.cometheart, 'kai.stillfire': un => !!un.stillfire,
+  'ren.ascendant': un => !!un.ren, 'ren.eclipse': (_u, b) => !!b.renF2, 'sora.sovereign': un => !!un.sora, 'sora.seraph': (_u, b) => !!b.soraF2,
+  'vex.riftbound': (_u, b) => (Array.isArray(b.vexForms) ? b.vexForms : [])[0] === true, 'vex.exile': (_u, b) => (Array.isArray(b.vexForms) ? b.vexForms : [])[1] === true,
+};
+/** Highest earned appearance index (position in the hero's form list) per published avatar: a visual identity choice only. Forms are counted while consecutive from the first. */
+export function readEarnedForms(kv: ReadKV, opts: { qa?: boolean; preview?: boolean } = {}): Record<string, number> {
+  const r = opts.preview ? null : read(kv, opts.qa ? STATUS_KEYS.rush.qa : STATUS_KEYS.rush.normal), un = r?.kind === 'ok' ? rec(r.data.unlocks) : {}, b22 = r?.kind === 'ok' ? rec(r.data.b22) : {};
+  const out: Record<string, number> = {};
+  for (const c of characters.forMode('nexus')) { let n = 0; for (let i = 1; i < c.forms.length; i++) { if (opts.preview || FORM_EARNED[c.forms[i].id]?.(un, b22)) n = i; else break; } out[c.id] = n; }
+  return out;
 }
 /** Species ids the player has actually met (never undiscovered ones), for the sanctuary's visitors. */
 export function readBeastIds(kv: ReadKV, opts: { qa?: boolean; preview?: boolean } = {}): string[] {

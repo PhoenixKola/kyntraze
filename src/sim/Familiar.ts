@@ -24,7 +24,7 @@ function pick(s: GameState, def: FamiliarDef, from?: Enemy): Enemy | null {
   const p = s.player; let best: Enemy | null = null, bs = Infinity;
   for (const e of s.enemies) {
     if (!alive(e) || e === from) continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d > def.range + e.radius) continue;
-    const score = def.style === 'darts' ? e.hp / e.maxHp + d / 20000 : d; if (score < bs) { bs = score; best = e; }
+    const score = styleOf(def).score?.(e, d) ?? d; if (score < bs) { bs = score; best = e; }
   }
   return best;
 }
@@ -41,37 +41,55 @@ function begin(s: GameState, f: Familiar, def: FamiliarDef) {
 function windup(s: GameState, f: Familiar, def: FamiliarDef, dt: number) {
   const p = s.player, e = byId(s, f.tid); if (e && alive(e)) { f.tx = e.x; f.ty = e.y; }
   const dx = f.tx - p.x, dy = f.ty - p.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-  if (def.style === 'bite') chase(f, f.tx - ux * 34, f.ty - uy * 34, 11, 900, dt);
-  else if (def.style === 'pulse') chase(f, p.x + ux * Math.min(d * 0.55, 120), p.y + uy * Math.min(d * 0.55, 120), 8, 700, dt);
-  else if (def.style === 'flares') chase(f, p.x - ux * 22, p.y - uy * 22 - 10, 7, 500, dt);
-  else chase(f, p.x + ux * 28, p.y + uy * 28, 12, 900, dt);
+  styleOf(def).approach(f, p, ux, uy, d, dt);
   f.face = f.tx >= f.x ? 1 : -1;
   if (f.t >= def.windup) { f.mode = 'strike'; f.t = 0; f.hop = 0; strike(s, f, def); }
 }
-const STRIKE_LEN = { bite: 0.2, darts: 0.46, flares: 0.22, pulse: 0.22 } as const;
 /** One beat of the assist, called when the strike begins and (darts / flares) on later beats. */
-function strike(s: GameState, f: Familiar, def: FamiliarDef) {
+function strike(s: GameState, f: Familiar, def: FamiliarDef) { styleOf(def).strike(s, f, def); }
+
+/** A companion style: how it picks, approaches and strikes. The four shipped styles are registered below; a new companion registers its own with `registerFamStyle` (a local module, before the first run) and names it in its behaviour table. */
+export interface FamStyleHandler { score?(e: Enemy, d: number): number; approach(f: Familiar, p: { x: number; y: number }, ux: number, uy: number, d: number, dt: number): void; strike(s: GameState, f: Familiar, def: FamiliarDef): void; /** seconds the strike state lasts */ len: number; /** extra beats while striking (darts, flares) */ beats?(s: GameState, f: Familiar, def: FamiliarDef): void }
+const STYLES = new Map<string, FamStyleHandler>();
+export function registerFamStyle(id: string, h: FamStyleHandler) { if (STYLES.has(id)) throw new Error(`companion style "${id}" is already registered`); STYLES.set(id, h); }
+export const hasFamStyle = (id: string) => STYLES.has(id);
+const styleOf = (def: FamiliarDef): FamStyleHandler => { const h = STYLES.get(def.style); if (!h) throw new Error(`companion style "${def.style}" has no registered handler`); return h; };
+registerFamStyle('bite', { len: 0.2,
+  approach: (f, _p, ux, uy, _d, dt) => chase(f, f.tx - ux * 34, f.ty - uy * 34, 11, 900, dt),
+  strike(s, f, def) {
   const T = s.time, base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
-  if (def.style === 'bite') {
     if (!e) e = pick(s, def); if (!e) return;
     hit(s, f, e, base, 1); f.x = e.x - Math.sign(e.x - s.player.x || 1) * (e.radius + 14); f.y = e.y;
     let n = 0; for (const o of s.enemies) { if (o === e || !alive(o) || n >= 5) continue; if (Math.hypot(o.x - e.x, o.y - e.y) <= 72 + o.radius) { damageEnemy(s, o, base * 0.42, HIT); n++; } }
     addFx(f, T, e.x, e.y, 3);
-  } else if (def.style === 'darts') {
+  } });
+registerFamStyle('darts', { len: 0.46, score: (e, d) => e.hp / e.maxHp + d / 20000,
+  approach: (f, p, ux, uy, _d, dt) => chase(f, p.x + ux * 28, p.y + uy * 28, 12, 900, dt),
+  beats(s, f, def) { const beat = Math.floor(f.t / 0.14); if (beat > f.hop && beat <= 2) { f.hop = beat; strike(s, f, def); } },
+  strike(s, f, def) {
+  const base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
     if (!e) e = pick(s, def, undefined); if (!e) return; f.tid = e.id;
     const a = f.hop * 2.1 + (f.hop % 2 ? Math.PI : 0), r = e.radius + 22; f.x = e.x + Math.cos(a) * r; f.y = e.y + Math.sin(a) * r * 0.7; f.face = e.x >= f.x ? 1 : -1;
     hit(s, f, e, base * (e.hp < e.maxHp * 0.5 ? 1.35 : 1), f.hop === 2 ? 2 : 0);
-  } else if (def.style === 'flares') {
+  } });
+registerFamStyle('flares', { len: 0.22,
+  approach: (f, p, ux, uy, _d, dt) => chase(f, p.x - ux * 22, p.y - uy * 22 - 10, 7, 500, dt),
+  beats(s, f, def) { if (f.hop === 0 && f.t >= 0.12) { f.hop = 1; strike(s, f, def); } },
+  strike(s, f, def) {
+  const T = s.time, base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
     if (!e) e = pick(s, def); if (!e) return; f.tid = e.id; if (f.pend.length >= MAX_PEND) return;
     const d = Math.hypot(e.x - f.x, e.y - f.y); f.pend.push({ at: T + 0.1 + d / 900, t0: T, id: e.id, dmg: base, sx: f.x, sy: f.y - def.hover * 0.6, tx: e.x, ty: e.y });
-  } else {
+  } });
+registerFamStyle('pulse', { len: 0.22,
+  approach: (f, p, ux, uy, d, dt) => chase(f, p.x + ux * Math.min(d * 0.55, 120), p.y + uy * Math.min(d * 0.55, 120), 8, 700, dt),
+  strike(s, f, def) {
+  const T = s.time, base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
     let n = 0; for (const o of s.enemies) {
       if (!alive(o) || n >= 6) continue; if (Math.hypot(o.x - f.x, o.y - f.y) > 112 + o.radius) continue;
       damageEnemy(s, o, base, HIT); push(s, o, o.x - f.x, o.y - f.y, 34, 0.28); addFx(f, T, o.x, o.y, 0); n++;
     }
     addFx(f, T, f.x, f.y, 4);
-  }
-}
+  } });
 function flushPend(s: GameState, f: Familiar) {
   if (!f.pend.length) return; const T = s.time;
   for (let i = f.pend.length - 1; i >= 0; i--) {
@@ -115,9 +133,7 @@ export function updateFamiliar(s: GameState, dt: number) {
     f.cd -= dt; if (f.cd <= 0) begin(s, f, def);
   } else if (f.mode === 'windup') windup(s, f, def, dt);
   else if (f.mode === 'strike') {
-    const len = STRIKE_LEN[def.style];
-    if (def.style === 'darts') { const beat = Math.floor(f.t / 0.14); if (beat > f.hop && beat <= 2) { f.hop = beat; strike(s, f, def); } }
-    else if (def.style === 'flares' && f.hop === 0 && f.t >= 0.12) { f.hop = 1; strike(s, f, def); }
+    const h = styleOf(def), len = h.len; h.beats?.(s, f, def);
     if (f.t >= len) { f.mode = 'recover'; f.t = 0; f.cd = def.cd; }
   } else {
     chase(f, anchorX, anchorY, def.follow * 0.8, def.speed, dt);

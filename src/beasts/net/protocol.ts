@@ -1,4 +1,5 @@
 /** Fracture Beasts friend-duel protocol (its own path, version and content hash; independent of Rush, Legends and Convergence). Clients send typed commands only; the server owns the seed, the rules and the clocks. */
+import { characterFingerprint } from '../../characters/fingerprint';
 import type { BattleState, Command, Ev, Fighter } from '../core/battle';
 import { fighterFromCreature } from '../core/battle';
 import { MOVE } from '../content/moves';
@@ -11,7 +12,7 @@ export const CLOCK_DEFAULT = { turn: 30_000, replace: 20_000, grace: 45_000, tok
 export type ClockCfg = { -readonly [K in keyof typeof CLOCK_DEFAULT]: number };
 function fnv(t: string): string { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 const DUEL_SPECIES = SPECIES;
-export const contentHash = () => fnv([BEASTS_PROTOCOL, DUEL_LEVEL, DUEL_SPECIES.map(s => s.id).sort().join(','), Object.keys(MOVE).sort().join(',')].join('|'));
+export const contentHash = () => fnv([BEASTS_PROTOCOL, DUEL_LEVEL, DUEL_SPECIES.map(s => s.id).sort().join(','), Object.keys(MOVE).sort().join(','), characterFingerprint('beasts')].join('|'));
 
 export interface TeamEntry { species: string; moves: string[] }
 /** The moves a creature may bring to a normalised duel: everything its line learns by the duel level. */
