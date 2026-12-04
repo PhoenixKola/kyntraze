@@ -7,7 +7,7 @@ export const RULES = { version: 4, call: 8, deck: 30, copies: 2, hand: 4, handMa
 import { characters, type CharacterId } from '../../characters/catalog';
 export type HeroId = CharacterId;
 /** champions that take part in Legends, in release order (each also needs authored cards in content/champions.ts) */
-export const LEGENDS_HEROES: readonly HeroId[] = characters.forMode('legends').map(c => c.id);
+export const LEGENDS_HEROES: HeroId[] = characters.forMode('legends').map(c => c.id);
 export type Allegiance = HeroId | 'neutral';
 /** `form` and `overdrive` are linked states of a champion; they are never deck cards. */
 export type Kind = 'champion' | 'unit' | 'familiar' | 'technique' | 'relic' | 'fracture' | 'form' | 'overdrive';

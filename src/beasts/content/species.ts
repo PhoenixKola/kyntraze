@@ -51,7 +51,7 @@ export const SPECIES: SpeciesDef[] = [
 export const SPECIES_BY_ID: Record<string, SpeciesDef> = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 export const FAMILIES = [...new Set(SPECIES.map(s => s.family))];
 export const STARTERS = ['cinderling', 'dewfin', 'mossprig'] as const;
-export const ECHOES = SPECIES.filter(s => s.rarity === 'legend').map(s => s.id);
+export const ECHOES: string[] = SPECIES.filter(s => s.rarity === 'legend').map(s => s.id);
 /** Every move a species may learn, including the ones inherited from earlier stages (own learnset plus the pre-evolution chain). */
 export function learnset(id: string): { level: number; move: string }[] {
   const out: { level: number; move: string }[] = []; const seen = new Set<string>();

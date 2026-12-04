@@ -16,8 +16,18 @@ const FLIGHT: KitAbility = { key: 'ALT', name: 'Skybreaker flight', text: 'Trans
 const OD = (hero: HeroId, form = 1): KitAbility => ({ key: 'G', name: 'Primal Overdrive', text: 'Fight while transformed to fill the meter, then press G for 10 s of +25% damage and a spectral beast.', icon: hero === 'ren' ? (form === 2 ? 'ren2_od' : 'ren_cf_overdrive') : hero === 'sora' ? (form === 2 ? 'sora2_od' : 'sora_cf_overdrive') : hero === 'vex' ? 'vex_cf_oath' : 'overdrive' });
 const sheetOf = (dir: string, h: HeroId) => `art/${dir}/south/sheets/${h}_south_idle.png`;
 
+/** Selector read-out of a hero authored after B64: its appearances (base first), ability list per appearance, copy lines and unlock rule. Validated against the registry; the four shipped heroes keep their authored ladders below. */
+export interface HeroView { forms: FormView[]; kit(form: number): KitAbility[]; fantasy: string; style: string; unlocked?(save: unknown, form: FormView): boolean }
+const VIEWS = new Map<string, HeroView>();
+export function registerHeroView(hero: string, v: HeroView, formCount: number) {
+  if (VIEWS.has(hero)) throw new Error(`hero view for "${hero}" is already registered`);
+  if (v.forms.length !== formCount || v.forms[0]?.k !== 'base') throw new Error(`hero view "${hero}": ${v.forms.length} appearances for ${formCount} forms (the first must be base)`);
+  VIEWS.set(hero, v); return () => { VIEWS.delete(hero); };
+}
+export const heroViewOf = (hero: string): HeroView | undefined => VIEWS.get(hero);
 /** Appearances in order (base first), with idle sheets, frame sizes and the real unlock wording. */
 export function formsFor(hero: HeroId): FormView[] {
+  const reg = VIEWS.get(hero); if (reg) return reg.forms;
   if (hero === 'kai') return [
     { k: 'base', label: 'Base', full: 'Kai', kitIcon: 'crest-base', sheet: sheetOf('kai', 'kai'), frame: [152, 167], how: 'Always available' },
     { k: 'f1', label: 'Flarebound', full: 'Flarebound', kitIcon: 'crest-f1', sheet: sheetOf('kai-f1', 'kai'), frame: [152, 176], how: 'Build Drive to 65%, then press F' },
@@ -39,6 +49,7 @@ export function formsFor(hero: HeroId): FormView[] {
 
 /** Abilities of one appearance (index into formsFor). */
 export function kitFor(hero: HeroId, form: number): KitAbility[] {
+  const reg = VIEWS.get(hero); if (reg) return reg.kit(Math.min(form, reg.forms.length - 1));
   const dash: KitAbility = { key: 'SHIFT', name: 'Dash', text: 'A short burst with brief invulnerability: dash through an attack to dodge it.', icon: 'dash' };
   if (hero === 'kai') {
     const f = Math.min(3, form);

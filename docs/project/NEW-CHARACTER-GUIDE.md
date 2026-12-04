@@ -25,14 +25,18 @@ After B64.1 each of these is a **registration call plus authored data**: no gene
 | Rush | combat handlers (auto, Q, E, R, optional per-tick), kit text and `base` stats, form policy, companion behaviour and style, unlock flags | `registerHeroCombat` (`sim/HeroSystem.ts`), `registerHeroKit` (`content/heroKits.ts`), `registerFormPolicy` with `ascensionPolicy(...)` or a full `FormPolicy` (`sim/FormSystem.ts`), `registerFamStyle` + `registerFamiliar` (`sim/Familiar.ts`, `content/familiars.ts`) |
 | Tactics | `HeroDef`, abilities per form, signature per transformation, ultimate, milestones that open each form | `registerTacticsHero(bundle, registry)` (`tactics/content`): runs the shipped content self-check and rolls back if anything about the hero is missing |
 | Arena | `HeroDef` sports kit (form mods with ascending thresholds, three abilities) and a handler for each new ability id | `registerArenaHero` (`arena/content/kits.ts`), `registerArenaAbility` (`arena/core/abilities.ts`) |
-| Legends | `BASE` triggers/goals, form + overdrive virtual cards, familiar cards, a legal starter deck (never an automatic card pool) | authored in `legends/content`; **no registration hook yet** (see B64.1-STATUS) |
-| Convergence | `HERO_FORMS` stages, `FAM_UNIT`, units (cost, rarity, traits), AI considerations | authored in `convergence/content`; **no registration hook yet** |
-| Beasts | echo species + trial, entry in `beasts/content/echoes.ts`, journal text | authored; the echo table is the hook |
+| Legends | champion + companion + deckable cards, one linked form state per transformation (`<hero>_f<n>`) and one Overdrive (`<hero>_od`), opening passive and goals, a legal 30-card starter list | `registerLegendsHero(bundle, registry)` (`legends/content/register.ts`): validated, deck-legality proven, all-or-nothing, returns `undo` |
+| Convergence | hero unit, separately recruitable companion unit, ordered forms (Resonance gates, bounded multipliers, signatures), Overdrive | `registerConvergenceHero(bundle, registry)` (`convergence/content/register.ts`): feeds the real pool, shop, board, combat and art tables |
+| Beasts | legend echo species, the moves it needs, the trial opponent that awards it | `registerBeastsEcho(bundle, registry)` (`beasts/content/register.ts`): companion link, species, moves, trial; acquisition only through the trial |
 | Nexus | `FORM_EARNED` entries, optional `FAM_LOOK`, authored dialogue and a resident post | none needed: avatars, speakers and appearances derive from the active registry |
+| Rush hero select | appearance list (idle sheets, frames, unlock wording), ability list per appearance, two copy lines | `registerHeroView(hero, view, formCount)` (`app/heroKitView.ts`); the roster is paged automatically above five heroes |
 The runtime art for every mode is resolved by `src/characters/resolve.ts` (`animFolder`, `animManifest`, `portraitPath`, `crestPath`, `companionSheetPath`, `fusionArtPath`) from the descriptors in your package, so folders do not have to match the hero id.
 
 ## 4b. Prove it before publishing (test-only, no production edit)
 `src/tests/characters/fixtureRuntime.ts` installs a synthetic hero through the public Rush hooks above; `fixture-rush`, `fixture-arena` and `fixture-tactics` run it through the real simulation, match and battle engines. Copy that pattern for your hero: provide an isolated registry with `provideRegistry(createRegistry([...PRODUCTION, yourDef]))`, register your parts, and assert real behaviour. `harness/roster.html?n=12` renders the real Nexus avatar picker with N synthetic identities (dev server only; it is not part of the production build): `e2e/roster-b64.spec.ts`.
+
+## 4c. Staged release (B65 Rush + Nexus first, B66 the rest)
+A published character normally declares all seven modes. To publish earlier in fewer modes, list each omitted mode under `staged` with a reason (`staged: { tactics: 'authored bundle arrives in B66', ... }`): the validator then accepts it, the hero appears only in the declared modes' rosters and content hashes, and the other modes refuse to register content for it until the mode is moved from `staged` to `modes` together with its authored bundle. A published character with an omitted mode and no reason is rejected (`src/tests/characters/staged.test.ts`).
 
 ## 5. Publish
 1. Move the draft to `src/characters/packages/<id>.ts` (export a named const), set `status: 'published'`, add one import and one entry to `PRODUCTION` in `catalog.ts`.
@@ -41,3 +45,12 @@ The runtime art for every mode is resolved by `src/characters/resolve.ts` (`anim
 
 ## Worked example
 `src/tests/characters/fixtures.ts` defines `fixture-hero` (base, ascent, zenith, a companion and a fusion), a zero-transformation hero, a four-transformation hero and a 14-identity roster. They run through the same `createRegistry`, validator and fingerprint as production; they are never imported by production code.
+
+## Exact checklist for a new hero (after B64.2)
+1. `npm run characters:new -- <id>` (dry run) then `--write`: package draft, brief, release checklist.
+2. Fill `src/characters/packages/<id>.ts` (identity, forms, companion, fusion, descriptors) and add it to `PRODUCTION` in `catalog.ts`.
+3. Rush: `registerHeroKit`, `registerHeroCombat`, `registerFormPolicy(ascensionPolicy(..))` (or a full policy), `registerFamStyle` + `registerFamiliar`, `registerHeroView` for the selector.
+4. Tactics `registerTacticsHero`; Legends `registerLegendsHero`; Convergence `registerConvergenceHero`; Beasts `registerBeastsEcho`; Arena `registerArenaHero` + `registerArenaAbility`; Nexus `FORM_EARNED` / `FAM_LOOK` (or list the mode under `staged`).
+5. Real art and audio (ImageGen reference, B54-quality sprites, companion, VFX): the creative work.
+6. Copy the fixture tests in `src/tests/characters/fixture-*.test.ts`, run `npm run characters:check`, `npx tsc -b`, `npm run build`, the browser specs, bump `HANDLER_VERSION` for modes whose rules changed, deploy client and server together.
+No generic roster list, selector layout, path builder, event ladder, save or network parser needs editing.

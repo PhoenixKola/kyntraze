@@ -1,5 +1,5 @@
 /** Art adapter: reads the approved Rush hero manifests and the Tactics foe strips without altering them, and describes how each Convergence unit is drawn. */
-import { characters } from '../../characters/catalog';
+import { activeRegistry, animFolder, portraitPath } from '../../characters/resolve';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FOE_ART, type FoeArt, type FoeFrames } from '../../tactics/presentation/foeArt';
 import { UNIT, UNITS, type UnitDef } from '../content/units';
@@ -17,9 +17,10 @@ export const formPrefix = (hero: string, stage: number) => (stage ? `cv-${hero}f
 /** celestial familiar sheets follow their owner's form (silver dragon after Stillfire): stage 0 is the original key */
 export const famSheetKey = (foe: string, stage: number) => (stage ? `cv-foe-${foe}-f${stage}` : `cv-foe-${foe}`);
 export const famSheetUrl = (foe: string, stage: number) => `${ASSET_BASE}art/fam/${foe.slice(4)}_f${stage}.webp`;
-export const FAM_HERO: Record<FamId, HeroId> = { dragon: 'kai', fox: 'ren', phoenix: 'sora', guardian: 'vex' };
+export const FAM_HERO = new Proxy({} as Record<FamId, HeroId>, { get: (_t, k) => activeRegistry().heroOfCompanion(String(k))?.id });
 export const foeUrl = (key: string) => key.startsWith('fam-') ? `${ASSET_BASE}art/fam/${key.slice(4)}_f0.webp` : `${ASSET_BASE}art/tactics/foe/${key}.webp`;
-export const portraitUrl = (def: UnitDef): string => def.hero ? (def.hero === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${def.hero}-portrait-base.webp`) : foeUrl(def.foe!);
+/** hero portraits come from the shared resolver (canonical descriptors), not a folder convention */
+export const portraitUrl = (def: UnitDef): string => def.hero ? `${ASSET_BASE}${portraitPath(def.hero, 0, 'convergence')}` : foeUrl(def.foe!);
 
 const FAMF: FoeFrames = { idle: 0, walk: [4, 5, 6, 7], windup: 8, strike: 9, hurt: 11, death: [11] };
 /** celestial familiar grid sheets (4 columns, 12 frames); origin sits `hover` px under the body pivot so the beast floats above its cell */
@@ -29,17 +30,17 @@ export const FAM_ART: Record<string, FoeArt> = { 'fam-dragon': fam(256, 256, 126
 export interface ArtTables { heroes: Record<string, HeroClips>; /** every form of every hero, by stage */ forms: Record<string, HeroClips[]>; foes: Record<string, FoeArt> }
 export async function loadArtTables(fetcher: typeof fetch = fetch): Promise<ArtTables> {
   const heroes: Record<string, HeroClips> = {}, forms: Record<string, HeroClips[]> = {};
-  for (const h of characters.forMode('convergence').map(c => c.id) as HeroId[]) {
+  for (const h of Object.keys(HERO_FORMS)) {
    forms[h] = [];
    for (let stage = 0; stage < FORM_COUNT[h]; stage++) {
-    const dir = HERO_FORMS[h][stage].art, url = (p: string) => `${ASSET_BASE}art/${dir}/east/${p}`;
+    const dir = animFolder(h, HERO_FORMS[h][stage].stage, 'convergence'), url = (p: string) => `${ASSET_BASE}art/${dir}/east/${p}`;
     const m = await (await fetcher(url('manifest.json'))).json() as { frame_width: number; frame_height: number; origin_px: [number, number]; animations: Record<string, { sheet: string; frames: number; fps: number; loop: boolean; events?: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number] }> };
     const clip = (name: string, as: string): Clip | undefined => {
       const a = m.animations[name]; if (!a) return undefined; const fw = a.frame_width ?? m.frame_width, fh = a.frame_height ?? m.frame_height, o = a.origin_px ?? m.origin_px, ev = a.events ?? {};
       return { key: `${formPrefix(h, stage)}-${as}`, url: url(a.sheet), frames: a.frames, fps: a.fps, fw, fh, ox: o[0] / fw, oy: o[1] / fh, release: ev.release ?? ev.impact ?? Math.floor(a.frames / 3), loop: a.loop };
     };
     const set: HeroClips = {}; for (const n of NEED) { const c = clip(n, n); if (c) set[n] = c; }
-    const cast = clip(CAST_CLIP[h], 'Cast'); if (cast) set.Cast = cast; const tf = clip('Transform', 'Transform'); if (tf) set.Transform = tf; forms[h].push(set); if (!stage) heroes[h] = set;
+    const cast = clip(CAST_CLIP[h] ?? 'BasicPunch', 'Cast'); if (cast) set.Cast = cast; const tf = clip('Transform', 'Transform'); if (tf) set.Transform = tf; forms[h].push(set); if (!stage) heroes[h] = set;
    }
   }
   return { heroes, forms, foes: { ...FOE_ART, ...FAM_ART } };

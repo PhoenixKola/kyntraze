@@ -1,4 +1,5 @@
 /** A card face: illustration plus real, readable text and numbers (nothing is baked into the art). */
+import { activeRegistry } from '../../characters/resolve';
 import type { CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { ART } from '../content/artList';
@@ -9,9 +10,12 @@ import { lgArt } from './Kit';
 
 export const artUrl = (name: string) => `${ASSET_BASE}art/legends/${name}.webp`;
 export const kindLabel = (c: CardDef) => (c.kind === 'technique' ? `${c.timing === 'reactive' ? 'Reactive' : 'Deliberate'} Technique` : { champion: 'Champion', unit: 'Unit', familiar: 'Familiar', relic: 'Relic', fracture: c.id.startsWith('rule_') ? 'Encounter rule' : 'Fracture', form: 'Awakened', overdrive: 'Overdrive' }[c.kind]);
-export const ALLEGIANCE: Record<Allegiance, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex', neutral: 'Neutral' };
+/** labels and sigils follow the active character registry, so a champion registered later needs no edit here */
+const SIGILS = ['▲', '◆', '★', '■', '◈', '✦', '❖', '⬢'];
+const nice = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+export const ALLEGIANCE = new Proxy({} as Record<Allegiance, string>, { get: (_t, k) => (k === 'neutral' ? 'Neutral' : nice(activeRegistry().get(String(k))?.name ?? String(k))) });
 /** allegiance is told by shape as well as colour */
-export const SIGIL: Record<Allegiance, string> = { kai: '▲', ren: '◆', sora: '★', vex: '■', neutral: '●' };
+export const SIGIL = new Proxy({} as Record<Allegiance, string>, { get: (_t, k) => { if (k === 'neutral') return '●'; const i = activeRegistry().all.findIndex(c => c.id === String(k)); return SIGILS[(i < 0 ? 0 : i) % SIGILS.length]; } });
 const WORDS: [keyof typeof KEYWORDS, RegExp][] = [['barrier', /barrier/i], ['ward', /\bward\b/i], ['breach', /breach/i], ['guard', /\bguard \d/i], ['brand', /brand/i], ['trace', /star trace/i], ['oath', /oath[- ]mark/i]];
 export const keywordsIn = (c: CardDef) => { const text = `${c.text} ${c.boost?.text ?? ''}`; return WORDS.filter(([k, re]) => c.keywords?.includes(k as 'barrier') || c.innate?.includes(k as 'breach') || re.test(text)).map(([k]) => KEYWORDS[k]); };
 

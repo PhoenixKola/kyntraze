@@ -1,5 +1,5 @@
 /** Hero identities, 13 sport kits (9 transformations) and the ability parameter tables. Every number the sim uses lives here. */
-import type { HeroId } from '../core/types';
+import { HERO_IDS, type HeroId } from '../core/types';
 
 export interface FormMods { speed: number; strike: number; cdRate: number; boostDrain: number; reach: number; dur: number }
 export interface FormDef { id: string; name: string; art: string; threshold: number; mods: FormMods; blurb: string }
@@ -80,7 +80,7 @@ export function registerArenaHero(def: HeroDef, reg: { get(id: string): { modes:
   if (def.forms.length !== c.forms.length) throw new Error(`Arena kit "${def.id}": ${def.forms.length} forms but the character has ${c.forms.length}`);
   def.forms.forEach((f, i) => { if (i > 0 && !(f.threshold > def.forms[i - 1].threshold)) throw new Error(`Arena kit "${def.id}": form thresholds must ascend`); });
   if (def.abilities.length !== 3 || def.abilities.some((a, i) => a.slot !== i)) throw new Error(`Arena kit "${def.id}": exactly three abilities in slots 0, 1 and 2`);
-  HEROES[def.id] = def;
+  HEROES[def.id] = def; (HERO_IDS as string[]).push(def.id);
 }
 export const formMods = (h: string, form: number): FormMods => HEROES[h].forms[Math.max(0, Math.min(HEROES[h].forms.length - 1, form))].mods;
 

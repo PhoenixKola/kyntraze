@@ -217,7 +217,7 @@ export class ConvScene extends Phaser.Scene {
     const at = T + ARRIVE_TICKS; this.text(OVERDRIVE[hero].name.toUpperCase(), h.u.uid, '#ffe9b0', at, 56, 1.35, 1.1);
     if (reduced) return;
     this.fx.tether(T, ARRIVE_TICKS + 4, f.u.uid, h.u.uid, pal.accent, 1.4);
-    const W = { dragon: [2.6, 1.0], fox: [2.4, 0.9], phoenix: [2.8, 1.1], guardian: [2.2, 0.8] }[fam];
+    const W = { dragon: [2.6, 1.0], fox: [2.4, 0.9], phoenix: [2.8, 1.1], guardian: [2.2, 0.8] }[fam as 'dragon'] ?? [2.4, 1.0];
     this.sprite('wrap', fam, hero, stage, { uid: h.u.uid, t0: at, dur: 14, w0: W[0], w1: 0.7, a: 0.9, spin: fam === 'fox' ? 5 : fam === 'dragon' ? 3 : 0 });
     this.sprite('crest', fam, hero, stage, fam === 'phoenix' ? { uid: h.u.uid, t0: at, dur: 22, part: 'head', w0: 0.8, w1: 3.2, dy0: 0.2, dy1: -0.9 } : fam === 'dragon' ? { uid: h.u.uid, t0: at - 2, dur: 24, part: 'head', w0: 1.2, w1: 2.8, dy0: -1.6, dy1: 0.2 } : { uid: h.u.uid, t0: at, dur: 20, w0: 1.0, w1: 2.4 });
     this.sprite('flare', fam, hero, stage, { uid: h.u.uid, t0: at, dur: 16, part: 'feet', w0: 1.0, w1: 2.4, a: 0.85 });

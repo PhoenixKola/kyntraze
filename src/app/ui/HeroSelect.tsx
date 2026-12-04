@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { HEROES, type HeroId } from '../../content/heroes';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { heroesNow, type HeroId } from '../../content/heroes';
+import { activeRegistry, crestPath, portraitPath } from '../../characters/resolve';
 import { ARENAS, type ArenaId } from '../../content/arenas';
 import { arenaCardUrl } from './ArenaSelect';
 import type { SaveV1 } from '../../sim/SaveSystem';
@@ -7,26 +8,25 @@ import { ASSET_BASE } from '../assetBase';
 import type { ProgressTab } from './ProgressionScreen';
 import { CONTRACT_BY_ID, UNLOCK_BY_ID, type UnlockId } from '../../content/meta';
 import { Card, Chip, Cta, Frame, Tabs } from './b29/Kit';
-import { formsFor, kitFor, type FormView } from '../heroKitView';
+import { formsFor, heroViewOf, kitFor, type FormView } from '../heroKitView';
 import { FAMILIARS, famForm } from '../../content/familiars';
 
 const kitImg = (n: string) => `${ASSET_BASE}ui/kit/${n}.webp`;
-const PORTRAIT = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
-const FANTASY: Record<HeroId, string> = {
+const PORTRAIT = (h: HeroId) => `${ASSET_BASE}${portraitPath(h, 0, 'rush')}`;
+const FANTASY: Partial<Record<string, string>> = {
   kai: 'A momentum fighter who snowballs through the horde and ascends through three transformations.',
   ren: 'A crimson brawler who stays in arm\'s reach and trades heavy blows for sustained pressure.',
   sora: 'An azure duelist who keeps distance with blades and rules the field from range.',
   vex: 'A fallen vanguard who punishes mistakes with ripostes and cuts through space itself.',
 };
 /** What each runner is for, in plain words (qualitative, no invented numbers). */
-const STYLE: Record<HeroId, string> = { kai: 'Close range · momentum · 3 transformations', ren: 'Close range · heavy hits · 2 transformations', sora: 'Long range · blades · 2 transformations', vex: 'Mid range · ripostes and cuts · 2 transformations' };
-const unlocked = (save: SaveV1, hero: HeroId, f: FormView) => f.k === 'base' || f.k === 'f1' && hero === 'kai' ? true : hero === 'kai' ? !!save.unlocks?.[f.k === 'f2' ? 'cometheart' : 'stillfire'] : hero === 'vex' ? !!save.b22?.vexForms?.[f.k === 'f1' ? 0 : 1] : hero === 'ren' && f.k === 'f2' ? !!save.b22?.renF2 : hero === 'sora' && f.k === 'f2' ? !!save.b22?.soraF2 : !!save.unlocks?.[hero as 'ren' | 'sora'];
-const crestOf = (hero: HeroId, f: FormView) => hero === 'kai' ? kitImg(f.kitIcon) : `${ASSET_BASE}ui/heroes/${hero}-crest-${f.k === 'base' ? 'base' : 'form'}.webp`;
+const STYLE: Partial<Record<string, string>> = { kai: 'Close range · momentum · 3 transformations', ren: 'Close range · heavy hits · 2 transformations', sora: 'Long range · blades · 2 transformations', vex: 'Mid range · ripostes and cuts · 2 transformations' };
+const unlocked = (save: SaveV1, hero: HeroId, f: FormView) => heroViewOf(hero) ? (f.k === 'base' || !!heroViewOf(hero)!.unlocked?.(save, f)) : f.k === 'base' || f.k === 'f1' && hero === 'kai' ? true : hero === 'kai' ? !!save.unlocks?.[f.k === 'f2' ? 'cometheart' : 'stillfire'] : hero === 'vex' ? !!save.b22?.vexForms?.[f.k === 'f1' ? 0 : 1] : hero === 'ren' && f.k === 'f2' ? !!save.b22?.renF2 : hero === 'sora' && f.k === 'f2' ? !!save.b22?.soraF2 : !!save.unlocks?.[hero as 'ren' | 'sora'];
+const crestOf = (hero: HeroId, f: FormView) => heroViewOf(hero) ? `${ASSET_BASE}${crestPath(hero, 'rush')}` : hero === 'kai' ? kitImg(f.kitIcon) : `${ASSET_BASE}ui/heroes/${hero}-crest-${f.k === 'base' ? 'base' : 'form'}.webp`;
 
-const FAM_ID = { kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' } as const;
 /** The hero's Celestial Familiar in the colour of the inspected form (its real idle frames); a silhouette while the form is locked. */
 function FamPreview({ hero, fi }: { hero: HeroId; fi: number }) {
-  const d = FAMILIARS[hero], id = FAM_ID[hero], f = famForm(hero, fi);
+  const comp = activeRegistry().companion(hero), d = FAMILIARS[hero] ?? { title: comp.title, name: comp.name }, id = comp.id, f = famForm(hero, fi);
   // preview staging only: each awakening shows the familiar a little larger and brighter (the in-run familiar keeps its size)
   return <div className={`hs-fam lv${Math.min(3, fi)}`} key={`${hero}-${fi}`} data-testid="hs-familiar" data-stage={fi} style={{ '--fam-s': 1 + Math.min(3, fi) * 0.17 } as CSSProperties} title={`${d.title}: assists in combat and fuses into you during Overdrive.`}>
     <span className="hs-fam-aura" aria-hidden="true"/><span className="hs-fam-ring" aria-hidden="true"/>
@@ -40,23 +40,41 @@ function Showcase({ hero, form, locked, burst }: { hero: HeroId; form: FormView;
   return <div className={`hs-stage ${locked ? 'locked' : ''}`} key={`${hero}-${form.k}-${burst}`}>
     <span className="hs-aura" aria-hidden="true"/><span className="hs-aura b" aria-hidden="true"/>
     <span className="hs-spr" style={{ '--fw': w, '--fh': h, backgroundImage: `url(${ASSET_BASE}${form.sheet})` } as CSSProperties} role="img" aria-label={locked ? 'Locked appearance, silhouette' : `${form.full}, idle`}/>
-    <span className="hs-plinth" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/plinth-${HEROES.findIndex(x => x.id === hero)}.webp)` }} aria-hidden="true"/>
+    <span className="hs-plinth" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/plinth-${Math.max(0, heroesNow().findIndex(x => x.id === hero)) % 4}.webp)` }} aria-hidden="true"/>
   </div>;
+}
+const PAGE = 5;
+/** Four or five heroes keep the approved single column; more are paged (5 per page) with a pager that follows the selected hero, arrow / Home / End / PageUp / PageDown navigation across pages and focus that lands on the new page. */
+function Roster({ heroes, hero, save, onPick }: { heroes: ReturnType<typeof heroesNow>; hero: HeroId; save: SaveV1; onPick: (h: HeroId) => void }) {
+  const paged = heroes.length > PAGE, pages = paged ? Math.ceil(heroes.length / PAGE) : 1, idx = Math.max(0, heroes.findIndex(h => h.id === hero));
+  const [page, setPage] = useState(() => (paged ? Math.floor(idx / PAGE) : 0)), nav = useRef<HTMLElement>(null), want = useRef<string | null>(null);
+  const shown = paged ? heroes.slice(page * PAGE, page * PAGE + PAGE) : heroes;
+  useEffect(() => { if (paged && Math.floor(idx / PAGE) !== page && want.current === null) setPage(Math.floor(idx / PAGE)); /* selection moved elsewhere (controller / key) */ }, [idx]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (want.current) { nav.current?.querySelector<HTMLElement>(`[data-testid="hero-card-${want.current}"]`)?.focus(); want.current = null; } }, [page]);
+  const move = (e: React.KeyboardEvent, id: string) => {
+    const i = heroes.findIndex(h => h.id === id); let to = i;
+    if (e.key === 'ArrowDown') to = Math.min(heroes.length - 1, i + 1); else if (e.key === 'ArrowUp') to = Math.max(0, i - 1); else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = heroes.length - 1; else if (e.key === 'PageDown' && paged) to = Math.min(heroes.length - 1, (page + 1) * PAGE); else if (e.key === 'PageUp' && paged) to = Math.max(0, (page - 1) * PAGE); else return;
+    e.preventDefault(); const tp = paged ? Math.floor(to / PAGE) : 0; want.current = heroes[to].id; if (tp !== page) setPage(tp); else { nav.current?.querySelector<HTMLElement>(`[data-testid="hero-card-${want.current}"]`)?.focus(); want.current = null; }
+  };
+  return <nav ref={nav} className={`hs-roster ${paged ? 'paged' : ''}`} aria-label="Runners" data-count={heroes.length} data-page={page}>
+    {shown.map(h => { const fs = formsFor(h.id), n = fs.filter(f => unlocked(save, h.id, f)).length - 1, m = fs.length - 1, i = heroes.indexOf(h);
+      return <Card key={h.id} on={hero === h.id} accent={h.accent} onClick={() => onPick(h.id)} testId={`hero-card-${h.id}`} className="hs-hero" label={`${h.name}, ${h.title}`} onKeyDown={(e: React.KeyboardEvent) => move(e, h.id)}>
+        <img className="hs-face" src={PORTRAIT(h.id)} alt="" draggable={false}/><span className="hs-hero-t"><b>{h.name}</b><small>{h.title.charAt(0) + h.title.slice(1).toLowerCase()}</small><small className="hs-tf">{n}/{m} forms</small></span><i className="hs-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</i></Card>; })}
+    {paged && <div className="hs-pager" role="group" aria-label="Runner pages"><button type="button" onClick={() => setPage(page - 1)} disabled={page === 0} aria-label="Previous page" data-testid="hero-prev">‹</button><span aria-live="polite" data-testid="hero-page">{page + 1} / {pages}</span><button type="button" onClick={() => setPage(page + 1)} disabled={page >= pages - 1} aria-label="Next page" data-testid="hero-next">›</button></div>}
+  </nav>;
 }
 interface Props { modeName?: string; onMode?: () => void; locked?: string | null; hero: HeroId; onHero: (h: HeroId) => void; onProgress: (tab: ProgressTab) => void; onBack: () => void; onStart: () => void; seed: string; onSeed: (value: string) => void; arena: ArenaId; onArena: () => void; save: SaveV1; }
 export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress, onBack, onStart, seed, onSeed, arena, onArena, save }: Props) {
-  const sel = HEROES.find(h => h.id === hero) ?? HEROES[0], forms = formsFor(sel.id);
+  const HEROES = heroesNow(), sel = HEROES.find(h => h.id === hero) ?? HEROES[0], forms = formsFor(sel.id), view = heroViewOf(sel.id);
   const [fi, setFi] = useState(0), [tab, setTab] = useState<'run' | 'kit'>('run'), [burst, setBurst] = useState(0);
   useEffect(() => { setFi(0); }, [hero]);   // presentation only: inspecting a form never changes the save or the run
   const cur = forms[Math.min(fi, forms.length - 1)], isLocked = !unlocked(save, sel.id, cur), open = forms.filter(f => unlocked(save, sel.id, f)).length;
   const kit = kitFor(sel.id, Math.min(fi, forms.length - 1));
   return <Frame testId="hero-select" eyebrow="01 / RUNNER SELECTION" title="Who faces the fracture?" onBack={onBack} className="hs" accent={sel.accent} bg="art/menu/hero_chamber.webp" lit
     hints={[{ key: 'ENTER', pad: 'A', label: 'DEPLOY' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }]}>
-    <nav className="hs-roster" aria-label="Runners">{HEROES.map((h, i) => { const fs = formsFor(h.id), n = fs.filter(f => unlocked(save, h.id, f)).length - 1, m = fs.length - 1;
-      return <Card key={h.id} on={hero === h.id} accent={h.accent} onClick={() => { onHero(h.id); setBurst(b => b + 1); }} testId={`hero-card-${h.id}`} className="hs-hero" label={`${h.name}, ${h.title}`}>
-        <img className="hs-face" src={PORTRAIT(h.id)} alt="" draggable={false}/><span className="hs-hero-t"><b>{h.name}</b><small>{h.title.charAt(0) + h.title.slice(1).toLowerCase()}</small><small className="hs-tf">{n}/{m} forms</small></span><i className="hs-no" aria-hidden="true">0{i + 1}</i></Card>; })}</nav>
+    <Roster heroes={HEROES} hero={hero} save={save} onPick={h => { onHero(h); setBurst(b => b + 1); }}/>
     <section className="hs-spot" style={{ '--c': sel.accent } as CSSProperties} aria-live="polite" aria-label={`${sel.name} showcase`}>
-      <header className="hs-name"><Chip tone="gold">{sel.title}</Chip><h3 style={{ color: sel.accent }}>{sel.name}</h3><p>{STYLE[sel.id]}</p><p className="hs-fantasy">{FANTASY[sel.id]}</p></header>
+      <header className="hs-name"><Chip tone="gold">{sel.title}</Chip><h3 style={{ color: sel.accent }}>{sel.name}</h3><p>{STYLE[sel.id] ?? view?.style ?? sel.role}</p><p className="hs-fantasy">{FANTASY[sel.id] ?? view?.fantasy ?? ''}</p></header>
       <Showcase hero={sel.id} form={cur} locked={isLocked} burst={burst}/><FamPreview hero={sel.id} fi={Math.min(fi, forms.length - 1)}/>
       <div className="hs-info"><b>{isLocked ? 'Locked appearance' : cur.full}</b><small>{isLocked ? cur.how : fi === 0 ? 'Starting appearance. Transformations awaken in a run with F.' : 'Preview only. Awakens in a run once Drive is full.'}</small></div>
       <ul className="hs-forms" aria-label={`${sel.name} appearances`}>{forms.map((f, i) => { const lk = !unlocked(save, sel.id, f); return <li key={f.k}><button type="button" className={`hs-form ${i === fi ? 'insp' : ''} ${lk ? 'sealed' : ''}`} onClick={() => setFi(i)} aria-pressed={i === fi} data-testid={`form-${f.k}`} title={lk ? f.how : f.full}>

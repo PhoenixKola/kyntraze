@@ -1,8 +1,7 @@
 /** The Academy: a six-chapter illustrated learning path. Lessons run on the real match engine; every goal is a predicate over the live state, so nothing completes by pressing Next. Never forced: it is one tile on the home screen. */
-import { characters } from '../../characters/catalog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { simulate, type BattleSpec } from '../core/battle';
-import { FAM_OF, FAM_UNIT, type HeroId } from '../content/forms';
+import { FAM_OF, FAM_UNIT, HERO_FORMS, type HeroId } from '../content/forms';
 import { cellId, mirror } from '../core/hex';
 import { defOf } from '../content/units';
 import { LESSONS, LESSON, formationSig, freshCtx, lessonMatch, lessonTournament, type LessonCtx, type LessonDef, type Snap } from '../core/lessons';
@@ -75,7 +74,7 @@ function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, o
 }
 
 /** Lesson 5: a deterministic guided fixture with the real hero, matched familiar and rules. Resonance and Bond start high so the rare moments appear; real matches earn them. */
-const HEROES: readonly HeroId[] = characters.forMode('convergence').map(c => c.id);
+const heroesNow = (): readonly HeroId[] => Object.keys(HERO_FORMS);
 function AwakeningLesson({ art, settings, lesson, onSnap, coach, onExit }: { art: ArtTables; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
   return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} className="practice">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
 }
@@ -99,7 +98,7 @@ function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: Sta
   return <main className="cv-play practice lesson5" data-testid="cv-awaken" data-coach={mode === 'pick' ? (hero ? 'stage' : 'heroes') : 'stage'} style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }} aria-label="Academy lesson: Awakening and bond">
     <header className="cv-top" style={{ height: layout.insets.top }}><Btn v="quiet" className="cv-back" onClick={onExit} data-pad-cancel data-testid="cv-leave">‹ ACADEMY</Btn><div className="cv-phase"><small>LESSON {lesson.no}</small><strong>{lesson.title.toUpperCase()}</strong></div></header>
     <aside className="cv-side left" style={{ top: layout.insets.top + 8, width: Math.max(layout.sideW, 230), bottom: layout.insets.bottom + 8 }}>
-      <section className="cv-card"><h3>CHOOSE A HERO</h3><div className="cv-herochips" role="radiogroup" aria-label="Hero">{HEROES.map(h => <button key={h} type="button" role="radio" aria-checked={hero === h} className={hero === h ? 'on' : ''} onClick={() => mode !== 'run' && show(h)} data-testid={`cv-hero-${h}`}><Portrait def={h}/><span>{defOf(h).name}</span></button>)}</div>
+      <section className="cv-card"><h3>CHOOSE A HERO</h3><div className="cv-herochips" role="radiogroup" aria-label="Hero">{heroesNow().map(h => <button key={h} type="button" role="radio" aria-checked={hero === h} className={hero === h ? 'on' : ''} onClick={() => mode !== 'run' && show(h)} data-testid={`cv-hero-${h}`}><Portrait def={h}/><span>{defOf(h).name}</span></button>)}</div>
         <p className="cv-sub">Fixture: {hero ? `${defOf(hero).name} and ${defOf(FAM_UNIT[FAM_OF[hero]]).name} start with full Resonance and Bond.` : 'pick a hero to see its familiar.'} In a real match both are earned in combat.</p></section>
       <section className="cv-card"><h3>RANK IS NOT FORM</h3><p className="cv-sub">Stars come from combining three copies. A hero's form comes from Resonance earned during the fight and resets every round.</p></section>
     </aside>

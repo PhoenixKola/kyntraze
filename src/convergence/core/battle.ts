@@ -6,7 +6,7 @@
  *  - stun and root refresh (never stack) and grant 1 s of immunity afterwards, so nothing can be chain-locked; slow and expose refresh to the strongest value;
  *  - summons: lifetime and a cap per summoner, expire with their summoner, never count as survivors, for the HP comparison or for ending a fight;
  *  - the fight ends when a side has no living real units, or at 30 logical seconds (survivor HP fraction, then survivor count, else a draw). */
-import { FORM_COUNT, FORM_TICKS, ARRIVE_TICKS, BOND, FAM_OF, HERO_FORMS, OD_ATK, OD_RECOVER, OD_TICKS, OVERDRIVE, REFORM_WAIT, RES, formOf, formUnit, odUnit, type HeroId } from '../content/forms';
+import { FORM_COUNT, FORM_TICKS, ARRIVE_TICKS, BOND, FAM_OF, HERO_FORMS, OD_ATK, OD_RECOVER, OD_TICKS, OVERDRIVE, REFORM_WAIT, RES, formOf, formUnit, odUnit } from '../content/forms';
 import { RANK_ABILITY, RANK_STAT, SUMMONS, defOf, type Ability, type Status, type SummonDef, type UnitDef } from '../content/units';
 import { addMods, clampMods, type Mods } from '../content/mods';
 import { Rng, hash32 } from './rng';
@@ -27,7 +27,7 @@ interface U {
   stun: number; immStun: number; root: number; immRoot: number; slow: number; slowPct: number; expose: number; exposePct: number; mark: [number, number];
   real: boolean; owner: number; ttl: number; lastUsed: boolean;
   /** B58 forms: base unit, current form def, hero id, stage, Resonance, hp/atk before the form multiplier, mods before the form, partner index, Bond (hero side), merged flag, Overdrive end tick, reform request tick, brand fuse */
-  base: UnitDef; fdef: UnitDef; hero: HeroId | null; form: number; res: number; hp0: number; atk0: number; m0: Mods; pair: number; bond: number; merged: boolean; fused: boolean; od: number; pend: number; dirty: boolean; brandT: number; brandSrc: number; brandRaw: number;
+  base: UnitDef; fdef: UnitDef; hero: string | null; form: number; res: number; hp0: number; atk0: number; m0: Mods; pair: number; bond: number; merged: boolean; fused: boolean; od: number; pend: number; dirty: boolean; brandT: number; brandSrc: number; brandRaw: number;
 }
 interface Zone { owner: number; side: 0 | 1; cell: number; radius: number; left: number; next: number; gap: number; raw: number; status?: Status; type: UnitDef['type']; ability: string }
 /** from SURGE_FROM every blow hits harder (+SURGE_PER_100 per 100 ticks) so stalemates between tanks and healers always resolve */

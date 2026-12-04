@@ -10,7 +10,7 @@ const OATHBLADE: Trigger = { when: 'strike', effects: [{ op: 'mark', who: 'struc
 const BOTH: Trigger = { when: 'resolved', cond: 'both', perRound: 1, effects: [{ op: 'draw', amount: 1 }] };
 
 /** What the base champion cards carry: their opening passive and first goals. */
-export const BASE: Record<HeroId, { triggers: Trigger[]; goals: Goal[] }> = {
+export const BASE: Record<string, { triggers: Trigger[]; goals: Goal[] }> = {
   kai: { triggers: [MOMENTUM], goals: [g('impact', 2, 'Deal damage with Kai’s strikes or Kai Techniques, on separate occasions')] },
   ren: { triggers: [BRANDING], goals: [g('impact', 2, 'Deal damage with Ren’s strikes or Ren Techniques, on separate occasions')] },
   sora: { triggers: [{ when: 'summon', target: { side: 'enemy', label: 'an enemy unit' }, effects: [{ op: 'mark', who: 'target', mark: 'trace', n: 1 }] }], goals: [g('affect', 2, 'Resolve Sora Techniques that affect units')] },
@@ -21,7 +21,7 @@ type Draft = Omit<CardDef, 'allegiance' | 'rarity' | 'kind' | 'hero' | 'actor'>;
 const chain = (hero: HeroId, kind: 'form' | 'overdrive', list: Draft[]): CardDef[] => list.map(f => ({ ...f, allegiance: hero, kind, hero, rarity: 'champion', actor: { kind: 'hero', hero } }));
 const od = RULES.fusion;
 
-export const FORMS: readonly CardDef[] = [
+export const FORMS: CardDef[] = [
   ...chain('kai', 'form', [
     { id: 'kai_f1', name: 'Flarebound Kai', stage: 1, cost: 1, atk: 4, hp: 5, text: 'Momentum: +1 attack for each Technique you play (up to 2 each round). Your 2nd Technique each round gives 1 reserve energy.', triggers: [MOMENTUM, { when: 'technique', nth: 2, effects: [{ op: 'reserve', amount: 1 }] }], goals: [g('offensive', 1, 'Resolve a Kai Technique on an enemy')] },
     { id: 'kai_f2', name: 'Cometheart Kai', stage: 2, cost: 2, atk: 5, hp: 7, text: 'Momentum. Comet Chain: 1 time each round, when your Technique damages an enemy unit, deal 1 damage to the enemy Core.', triggers: [MOMENTUM, { when: 'resolved', cond: 'damagedEnemy', perRound: 1, effects: [{ op: 'core', amount: 1 }] }], goals: [g('combat', 1, 'Survive a combat where Kai strikes or is struck'), g('offensiveDamage', 1, 'Deal damage with a Kai Technique')] },
@@ -54,4 +54,4 @@ export const FORMS: readonly CardDef[] = [
 ];
 export const formId = (hero: HeroId, stage: number) => `${hero}_f${stage}`;
 export const overdriveId = (hero: HeroId) => `${hero}_od`;
-export const TOP: Record<HeroId, number> = { kai: 3, ren: 2, sora: 2, vex: 2 };
+export const TOP: Record<string, number> = { kai: 3, ren: 2, sora: 2, vex: 2 };

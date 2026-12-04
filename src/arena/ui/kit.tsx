@@ -1,4 +1,5 @@
 /** Fracture Arena UI primitives: crisp esports-broadcast look (indigo glass, gold rails, team colour accents). Each action looks like what it does: primary / secondary / quiet / destructive. */
+import { activeRegistry, portraitPath } from '../../characters/resolve';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
@@ -6,7 +7,7 @@ import { HERO_IDS, type HeroId } from '../core/types';
 export type { Settings } from '../save/save';
 
 export const arArt = (p: string) => `${ASSET_BASE}art/arena/${p}`;
-export const portrait = (h: HeroId, form = 0) => (h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-${form ? `f${form}` : 'base'}.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-${form ? `f${Math.min(form, 2)}` : 'base'}.webp`);
+export const portrait = (h: HeroId, form = 0) => `${ASSET_BASE}${portraitPath(h, Math.min(form, activeRegistry().forms(h).length - 1), 'arena')}`;
 export const abilityIcon = (h: HeroId, i: number) => arArt(`icons/ab${HERO_IDS.indexOf(h) * 3 + i}.webp`);
 export const baseIcon = (i: number) => arArt(`icons/base${i}.webp`);
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
