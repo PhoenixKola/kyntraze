@@ -4004,3 +4004,45 @@ Prompt:
 A hall of records: a long wall of glowing banners and medallion niches in dark stone, a central display case with a golden crest, warm candlelight and teal rim light, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, the lower edge calm for a caption overlay. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-03T21:49:01.790Z - b60_home_online.png
+
+- File: b60_home_online.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23de1-4eab-7ed3-bbdc-f140b1af2bf0
+- Reference images: none
+- Seconds: 37
+
+Prompt:
+
+```text
+Two distant floating celestial platforms in a night sky joined by luminous threads of light, each platform with a ring of small glowing podiums around a shared glowing hex table, a crown of converging light rising between them, teal and gold light, stars and clouds. Wide illustration, landscape 3:2, the focal subject large and clear, no text, no characters, the lower edge calm for UI overlays. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T21:49:17.159Z - b60_lobby.png
+
+- File: b60_lobby.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23de1-4eab-7b30-bb71-aa98a8c2dcbd
+- Reference images: none
+- Seconds: 52.4
+
+Prompt:
+
+```text
+The interior of a vast circular celestial meeting chamber seen from a slightly raised angle: eight empty ornate podiums ring a glowing hexagonal battlefield table at the centre, each podium lit by a different coloured aura (teal, ember red, gold, violet, azure, rose, green, silver), tall arched windows open onto a starfield and a ringed moon, hanging banners, drifting motes of light, the centre of the floor calm and dark for overlay panels. Wide illustration, landscape 3:2, the focal subject large and clear, no text, no characters, the lower edge calm for UI overlays. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-03T21:49:27.167Z - b60_seats.png
+
+- File: b60_seats.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a23de1-4eab-7a63-bedd-17c778d3ec42
+- Reference images: none
+- Seconds: 62.4
+
+Prompt:
+
+```text
+A 4 by 2 grid of eight distinct podium seat sigils for eight rival conductors, each a round gold-trimmed medallion with a different glowing central symbol and colour: teal wave, ember flame, golden sun, violet rift, azure wing, rose bloom, green leaf, silver moon. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime strategy-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+

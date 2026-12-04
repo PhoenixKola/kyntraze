@@ -1,5 +1,13 @@
 # Changelog
 
+## B60 Fracture Convergence: online tables and release hardening
+
+- Private online tables for up to eight players at `/convergence`: host or join by a six-letter code, an illustrated eight-chair lobby, AI conductors fill empty chairs, ready-up, reconnect, bot takeover for idle or departed players, and rematch with a fresh seed.
+- Server-authoritative: seed, shared pool, shops, clocks, bots and results live on the server; per-seat views, strict validation, request-id dedupe, content-hash handshake, caps, lockouts and an aggregate-only health route.
+- Friend results are a private, unranked note on the device with a match id and receipt: no leaderboard, badge or unlock effect. `?unlock=all` stays isolated and gives no online advantage.
+- New tests: real-socket server security and scale tests, client clock and save tests, an exact-count content inventory, and two-browser end-to-end runs.
+- Docs: `docs/b22/SERVER.md` (Convergence path, environment, proxy, limits) and `docs/project/B60-STATUS.md`.
+
 ## B51 Fracture Legends: online friend duels
 
 - Real 1v1 online duels through the shared server at `/legends`: host or join by a 6-character code, deck picker, ready-up, rematch, reconnect by an expiring token, a server-owned clock (30 s, three timeouts forfeit), and a result card. The server runs the engine, shuffles both decks, validates every intent and sends each seat only its own view. Strict schema, origin checks, rate limits, join-code lockout, size caps. Unranked: no shards, no collection changes.

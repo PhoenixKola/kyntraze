@@ -11,6 +11,8 @@ export class Playback {
     this.t += (ms / 1000) * 20 * this.speed; return this.drain();
   }
   step(): BEvent[] { if (this.finished) return []; this.t = Math.floor(this.t) + 1; return this.drain(); }
+  /** jump forward to a tick (a reconnect checkpoint): everything up to it plays at once */
+  seek(tick: number): BEvent[] { if (this.finished) return []; this.t = Math.max(this.t, tick); return this.drain(); }
   /** play everything that is left at once */
   settle(): BEvent[] { this.t = this.result.ticks + this.holdTicks; return this.drain(); }
   private drain(): BEvent[] {

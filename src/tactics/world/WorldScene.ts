@@ -7,7 +7,7 @@ import type { Thing, WorldController } from './WorldController';
 
 const DIRS = ['south', 'west', 'north', 'east'] as const;
 type Dir = (typeof DIRS)[number];
-interface Clip { sheet: string; frames: number; fps: number }
+interface Clip { sheet: string; frames: number; fps: number; frame_width?: number; frame_height?: number; origin_px?: [number, number] }
 interface Manifest { frame_width: number; frame_height: number; origin_normalized: [number, number]; animations: Record<'Idle' | 'Run', Clip> }
 const SPEED = 250, ZOOM = 1.28, HERO_SCALE = 0.5, TRAIL_GAP = 62;
 
@@ -21,7 +21,8 @@ class Walker {
     if (moving) this.dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north');
     const key = `w-${this.hero}-${this.dir}-${moving ? 'Run' : 'Idle'}`, m = this.scene.manifest(this.hero, this.dir), s = depthScale(y);
     if (key !== this.key) { this.key = key; this.sprite.play(key, true); }
-    this.sprite.setOrigin(m.origin_normalized[0], m.origin_normalized[1]).setPosition(x, y).setScale(HERO_SCALE * s).setDepth(y);
+    const clip = m.animations[moving ? 'Run' : 'Idle'], o = clip.origin_px && clip.frame_width && clip.frame_height ? [clip.origin_px[0] / clip.frame_width, clip.origin_px[1] / clip.frame_height] : m.origin_normalized;
+    this.sprite.setOrigin(o[0], o[1]).setPosition(x, y).setScale(HERO_SCALE * s).setDepth(y);
     this.shadow.setPosition(x, y).setScale(s).setDepth(y - 1);
   }
 }
@@ -38,7 +39,7 @@ export class WorldScene extends Phaser.Scene {
     this.load.image(`map-${a.map}`, `${art}maps/${this.ctl.view.area}.webp`);
     for (const hero of [this.ctl.view.leader, this.ctl.view.follower].filter((h): h is string => !!h)) for (const dir of DIRS) {
       const key = `wm-${hero}-${dir}`; this.load.json(key, `${ASSET_BASE}art/${hero}/${dir}/manifest.json`);
-      this.load.once(`filecomplete-json-${key}`, () => { const m = this.manifest(hero, dir); for (const c of ['Idle', 'Run'] as const) this.load.spritesheet(`w-${hero}-${dir}-${c}`, `${ASSET_BASE}art/${hero}/${dir}/${m.animations[c].sheet}`, { frameWidth: m.frame_width, frameHeight: m.frame_height }); });
+      this.load.once(`filecomplete-json-${key}`, () => { const m = this.manifest(hero, dir); for (const c of ['Idle', 'Run'] as const) this.load.spritesheet(`w-${hero}-${dir}-${c}`, `${ASSET_BASE}art/${hero}/${dir}/${m.animations[c].sheet}`, { frameWidth: m.animations[c].frame_width ?? m.frame_width, frameHeight: m.animations[c].frame_height ?? m.frame_height }); });
     }
     for (const t of this.ctl.view.things) this.want(t);
     for (const p of ['props/savecrystal.png', 'props/portal.png', 'props/crystals.png']) this.load.image(p, `${art}${p}`);

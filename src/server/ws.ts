@@ -14,6 +14,8 @@ export class WsConn {
     const n = payload.length, h = n < 126 ? Buffer.from([0x80 | op, n]) : n < 65536 ? Buffer.from([0x80 | op, 126, n >> 8, n & 255]) : (() => { const b = Buffer.alloc(10); b[0] = 0x80 | op; b[1] = 127; b.writeBigUInt64BE(BigInt(n), 2); return b; })();
     return Buffer.concat([h, payload]);
   }
+  /** bytes queued for a slow reader; a module can drop a connection that falls too far behind */
+  get buffered(): number { return (this.sock as unknown as { writableLength?: number }).writableLength ?? 0; }
   send(text: string) { if (!this.closed) this.sock.write(this.frame(1, Buffer.from(text, 'utf8'))); }
   close(code = 1000) { if (this.closed) return; try { const p = Buffer.alloc(2); p.writeUInt16BE(code); this.sock.write(this.frame(8, p)); } catch { /* socket gone */ } this.sock.end(); this.end(); }
   private data(d: Buffer) {

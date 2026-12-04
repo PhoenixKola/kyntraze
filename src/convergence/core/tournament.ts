@@ -8,7 +8,7 @@ export const TOURNAMENT_VERSION = 't-1.0';
 export const SEATS = 8;
 export type ArenaKey = 'gloam' | 'ashen' | 'aether' | 'paradox';
 export const ARENA_KEYS: readonly ArenaKey[] = ['gloam', 'ashen', 'aether', 'paradox'];
-export interface Identity { seat: Seat; name: string; title: string; portrait: number; crest: number; arena: ArenaKey; profile: BotProfile | null }
+export interface Identity { seat: Seat; name: string; title: string; portrait: number; crest: number; arena: ArenaKey; profile: BotProfile | null; /** shown instead of the AI personality (online: who really sits there) */ label?: string }
 export interface Tournament {
   id: string; v: typeof TOURNAMENT_VERSION; seed: number; difficulty: Difficulty; match: Match; ids: Identity[]; reports: BotReport[]; awarded: boolean;
   /** rounds the human has watched, played or skipped; used to bound background-tab catch-up */ watched: number;
@@ -27,6 +27,15 @@ export function makeIdentities(seed: number, difficulty: Difficulty, arena: Aren
     ids.push({ seat: i, name: take(names), title: take(titles), portrait: take(faces), crest: rng.int(8), arena: ARENA_KEYS[rng.int(ARENA_KEYS.length)], profile: { difficulty, personality: p } });
   }
   return ids;
+}
+/** online table: human seats are shuffled over the eight chairs by the caller; every other chair is a bot with its own seeded identity (seat 0 included, so no chair is special) */
+export function newOnlineTournament(seed: number, fightKey: number, difficulty: Difficulty, arena: ArenaKey, humans: { seat: Seat; name: string }[], id: string): Tournament {
+  const m = newMatch(seed, SEATS, RULES.maxRounds); m.fightKey = fightKey >>> 0;
+  const ids = makeIdentities(seed, difficulty, arena), rng = new Rng(hash32(seed, 'ident0')), spare = PERSONALITIES[rng.int(PERSONALITIES.length)];
+  ids[0] = { ...ids[0], name: NAMES.find(n => !ids.some(x => x.name === n)) ?? 'Corvin Ashe', title: TITLES.find(t => !ids.some(x => x.title === t)) ?? TITLES[0], arena: ARENA_KEYS[rng.int(ARENA_KEYS.length)], profile: { difficulty, personality: spare } };
+  for (const h of humans) { ids[h.seat] = { ...ids[h.seat], name: h.name, profile: null, arena }; m.seats[h.seat].human = true; }
+  for (const s of m.seats) if (!humans.some(h => h.seat === s.id)) s.human = false;
+  return { id, v: TOURNAMENT_VERSION, seed: seed >>> 0, difficulty, match: m, ids, reports: [], awarded: false, watched: 0 };
 }
 export const matchIdOf = (seed: number, difficulty: Difficulty) => `cvm-${(seed >>> 0).toString(36)}-${difficulty[0]}-${TOURNAMENT_VERSION}-${AI_VERSION}`;
 
