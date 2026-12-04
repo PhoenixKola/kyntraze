@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIES, SPECIES_BY_ID, FAMILIES, STARTERS, ECHOES, learnset } from '../../beasts/content/species';
+import { SPECIES, FAMILIES, STARTERS, ECHOES, learnset } from '../../beasts/content/species';
 import { MOVES, SIGNATURES } from '../../beasts/content/moves';
 import { affinityMul } from '../../beasts/core/stats';
-import { activeOf, bindChance, defaultRules, fighterFromCreature, forecast, legalCommands, newBattle, replaceFainted, resolveTurn, type BattleState, type Command, type Fighter, type Side } from '../../beasts/core/battle';
+import { bindChance, defaultRules, fighterFromCreature, forecast, legalCommands, newBattle, replaceFainted, resolveTurn, type BattleState, type Command, type Fighter, type Side } from '../../beasts/core/battle';
 import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
 import type { Creature, SpeciesId } from '../../beasts/core/types';
 
 const mk = (species: SpeciesId, level = 20, uid = species): Creature => {
-  const sp = SPECIES_BY_ID[species]; const moves = learnset(species).filter(l => l.level <= level).slice(-4).map(l => l.move);
-  return { uid, species, nick: '', level, xp: 0, bond: 0, hp: 9999, moves, known: moves, fav: false, lock: false, caught: 'test', evoReady: false, deferred: false } as Creature & { caught: string };
+  const moves = learnset(species).filter(l => l.level <= level).slice(-4).map(l => l.move);
+  return { uid, species, nick: '', level, xp: 0, bond: 0, hp: 9999, moves, known: moves, fav: false, lock: false, caught: 'haven', evoReady: false, deferred: false };
 };
 const side = (name: string, team: Creature[], skill = 1, kind: Side['kind'] = 'trainer'): Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | 'delayed' | 'switched'> => ({ name, fighters: team.map(c => fighterFromCreature(c)), items: {}, kind, skill });
 function sim(a: Creature[], b: Creature[], seed: number): BattleState {
