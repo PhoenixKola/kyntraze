@@ -1,6 +1,6 @@
 # B60 status: Fracture Convergence online tables and release hardening
 
-Status: built, tested and pushed; **owner review open**. Nothing here claims human acceptance, a production deployment or legal clearance. B61 has not been started.
+Status: built, tested and pushed (commit `8db9140`); **owner review open**. Nothing here claims human acceptance, a production deployment or legal clearance. B61 has not been started.
 
 Versions: online protocol `1`, content hash `ae6002da` (rules `cv-0.3`, tournament `t-1.0`, AI `ai-1.0`, whole content pool), match id `cvo-<10 hex>-t-1.0`, receipt = HMAC-SHA256 truncated to 24 hex characters over `matchId|seat|place|version`.
 
