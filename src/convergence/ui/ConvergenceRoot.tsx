@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { loadArtTables, type ArtTables } from '../presentation/art';
 import { cvStop, cvVolume } from '../presentation/audio';
-import { activeKey, browserKV, blankProfile, clearProfile, exportProfile, importProfile, loadProfile, writeProfile, type ArenaId, type ConvergenceProfile, type Settings } from '../save/save';
+import { ONLINE_MAX, activeKey, browserKV, blankProfile, clearProfile, exportProfile, importProfile, loadProfile, writeProfile, type ArenaId, type ConvergenceProfile, type OnlineNote, type Settings } from '../save/save';
 import { awardLesson, awardMatch, discover, unlockedArenas, MILESTONE, type LessonId, type MatchRecord } from '../core/progress';
 import { newTournament, type Tournament } from '../core/tournament';
 import type { Difficulty } from '../core/ai';
@@ -13,6 +13,7 @@ import { Practice } from './Practice';
 import { Compendium } from './Compendium';
 import { Academy, lessonStatus } from './Academy';
 import { Setup } from './Setup';
+import { OnlineRoot } from './Online';
 import { Records } from './Records';
 import { Modal } from './Trial';
 import { MatchScreen } from './MatchScreen';
@@ -22,8 +23,9 @@ import '../convergence.css';
 import '../convergence-b57.css';
 import '../convergence-b58.css';
 import '../convergence-b59.css';
+import '../convergence-b60.css';
 
-type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records';
+type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';
 const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };
 
 export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
@@ -46,6 +48,8 @@ export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
     p = discover(p, 'units', data.field); p = discover(p, 'traits', data.traits.map(x => x.id));
     persist({ ...before, progress: p }); setAfter({ earned: r.earned, duplicate: r.duplicate, best: p.best, played: p.played, wins: p.firstPlaces, top4: p.top4, newBest: !r.duplicate && (before.progress.best === null || rec.place < before.progress.best), crest: p.crest }); queue(r.earned);
   }, [persist, queue]);
+  /** a friend table leaves one private, unranked note per match id: no milestone, unlock or leaderboard entry */
+  const onOnline = useCallback((n: OnlineNote): boolean => { const cur = pRef.current; if (cur.online.some(x => x.id === n.id)) return true; persist({ ...cur, online: [n, ...cur.online].slice(0, ONLINE_MAX) }); return true; }, [persist]);
   const onLesson = useCallback((id: LessonId, goals: number) => { const r = awardLesson(pRef.current.progress, id, goals); persist({ ...pRef.current, progress: r.progress }); queue(r.earned); }, [persist, queue]);
   const exportNow = () => { const url = URL.createObjectURL(new Blob([exportProfile(pRef.current)], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = 'fracture-convergence-profile.json'; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); };
   const importNow = (text: string) => { const p = importProfile(text); if (!p) return false; persist(p); return true; };
@@ -53,6 +57,7 @@ export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
 
   const toast = toasts[0] ? <aside className="cv-milestone" role="status" data-testid="cv-milestone"><img src={cvArt(`badges/b${(MILESTONE[toasts[0]]?.icon ?? 0)}.webp`)} alt="" width={44} height={44}/><span><small>MILESTONE</small><b>{MILESTONE[toasts[0]]?.name ?? toasts[0]}</b></span><button type="button" aria-label="Dismiss" onClick={() => setToasts(x => x.slice(1))}>✕</button></aside> : null;
   if (screen === 'tournament' && art && tour) return <>{<MatchScreen key={run} art={art} settings={{ ...s, arena: arenaOk }} onSettings={setSettings} session={{ kind: 'tournament', t: tour }} onExit={() => { setScreen('menu'); setTour(null); }} onEnd={onEnd} after={after ? { ...after, crest: pr.crest } : null} onAgain={again} onSetup={() => { setTour(null); setScreen('setup'); }}/>}</>;
+  if (screen === 'online' && art) return <OnlineRoot art={art} settings={{ ...s, arena: arenaOk }} onSettings={setSettings} onExit={() => setScreen('menu')} onNote={onOnline} arenaOpen={unlockedArenas(pr.badges, unlockAll)} defaults={{ arena: arenaOk, difficulty: pr.difficulty }}/>;
   if (screen === 'practice' && art) return <Practice art={art} settings={s} onSettings={setSettings} onExit={() => setScreen('menu')}/>;
   if (screen === 'academy' && art) return <>{<Academy art={art} settings={s} onSettings={setSettings} progress={pr} onComplete={onLesson} onExit={() => setScreen('menu')}/>}{toast}</>;
   if (screen === 'compendium') return <Compendium onExit={() => setScreen('menu')}/>;
@@ -67,6 +72,7 @@ export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
       <button type="button" className="cv-tile play" onClick={() => setScreen('setup')} aria-disabled={why ? true : undefined} data-why={why} data-testid="cv-play" data-pad-default style={{ backgroundImage: `url(${cvArt('home/play.webp')})` }}><span className="shade"/><span className="t"><small>8 CONDUCTORS · ONE POOL</small><b>PLAY TOURNAMENT</b><span>Outlast seven rival conductors. Draft, scout, adapt and converge.</span><em>{pr.played ? `${pr.played} played · best ${pr.best ? ordinal(pr.best) : '–'}` : 'Your first tournament'}</em></span></button>
       <button type="button" className="cv-tile practice" onClick={() => setScreen('practice')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-practice-btn" style={{ backgroundImage: `url(${cvArt('home/practice.webp')})` }}><span className="shade"/><span className="t"><small>SANDBOX</small><b>PRACTICE LAB</b><span>Build both teams and test a fight. Not a record.</span></span></button>
       <button type="button" className={`cv-tile academy ${st.done === 0 ? 'new' : ''}`} onClick={() => setScreen('academy')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-academy-btn" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }}><span className="shade"/><span className="t"><small>{st.done === 0 ? 'NEW? START HERE' : `${st.done}/6 COMPLETE`}</small><b>ACADEMY</b><span>Six short lessons on the real board.</span></span></button>
+      <button type="button" className="cv-tile online" onClick={() => setScreen('online')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-online-btn" style={{ backgroundImage: `url(${cvArt('home/online.webp')})` }}><span className="shade"/><span className="t"><small>PRIVATE TABLES · UP TO 8 PLAYERS</small><b>PLAY WITH FRIENDS</b><span>Host or join a six-letter table. AI conductors fill the empty chairs.</span>{pr.played > 0 || profile.online.length > 0 ? <em>{profile.online.length ? `${profile.online.length} online table${profile.online.length > 1 ? 's' : ''} played` : 'Online tables are separate from your records'}</em> : null}</span></button>
     </div>
     <nav className="cv-home-row" aria-label="More"><Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">COMPENDIUM</Btn><Btn onClick={() => setScreen('records')} data-testid="cv-records-btn">RECORDS</Btn><Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">OPTIONS</Btn></nav>
     <dl className="cv-record" aria-label="Your record"><div><dt>TOURNAMENTS</dt><dd data-testid="cv-rec-played">{pr.played}</dd></div><div><dt>WINS</dt><dd>{pr.firstPlaces}</dd></div><div><dt>BEST FINISH</dt><dd>{pr.best ? ordinal(pr.best) : '–'}</dd></div><div><dt>BADGES</dt><dd>{pr.badges.length}/12</dd></div></dl>

@@ -10,9 +10,12 @@ export type ArenaId = PArena;
 export const ARENAS: ArenaId[] = ['gloam', 'ashen', 'aether', 'paradox'];
 export interface Settings { master: number; music: number; sfx: number; mute: boolean; reducedEffects: boolean; reducedMotion: boolean; speed: Speed; prepTimer: PrepTimer; hints: boolean; arena: ArenaId }
 export interface TrialRecord { played: number; won: number; lost: number; bestIntegrity: number | null; lastSeed: number | null }
-export interface ConvergenceProfile { v: 2; settings: Settings; trial: TrialRecord; progress: Progress }
+/** a private, unranked note about one online table: never a leaderboard entry and never a reward */
+export interface OnlineNote { id: string; receipt: string; place: number; humans: number; rounds: number; difficulty: Difficulty; arena: ArenaId; ts: number }
+export const ONLINE_MAX = 30;
+export interface ConvergenceProfile { v: 2; settings: Settings; trial: TrialRecord; progress: Progress; online: OnlineNote[] }
 export const defaultSettings = (): Settings => ({ master: 0.8, music: 0.5, sfx: 0.8, mute: false, reducedEffects: false, reducedMotion: false, speed: 1, prepTimer: 'standard', hints: true, arena: 'aether' });
-export const blankProfile = (): ConvergenceProfile => ({ v: 2, settings: defaultSettings(), trial: { played: 0, won: 0, lost: 0, bestIntegrity: null, lastSeed: null }, progress: blankProgress() });
+export const blankProfile = (): ConvergenceProfile => ({ v: 2, settings: defaultSettings(), trial: { played: 0, won: 0, lost: 0, bestIntegrity: null, lastSeed: null }, progress: blankProgress(), online: [] });
 const num = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d);
 const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
 /** Unknown or damaged fields fall back to defaults field by field; a wrong version or a non-object is rejected. */
@@ -22,7 +25,7 @@ export function parseProfile(text: string): { ok: true; profile: ConvergenceProf
   if (!raw || typeof raw !== 'object') return { ok: false, why: 'not a profile' };
   const r = raw as Record<string, unknown>; if (r.v !== SAVE_VERSION && r.v !== 1) return { ok: false, why: 'unknown version' };
   const d = defaultSettings(), s = (r.settings && typeof r.settings === 'object' ? r.settings : {}) as Record<string, unknown>, t = (r.trial && typeof r.trial === 'object' ? r.trial : {}) as Record<string, unknown>;
-  return { ok: true, profile: { v: 2, progress: parseProgress(r.progress),
+  return { ok: true, profile: { v: 2, progress: parseProgress(r.progress), online: parseOnline(r.online),
     settings: { master: num(s.master, 0, 1, d.master), music: num(s.music, 0, 1, d.music), sfx: num(s.sfx, 0, 1, d.sfx), mute: bool(s.mute, d.mute), reducedEffects: bool(s.reducedEffects, d.reducedEffects), reducedMotion: bool(s.reducedMotion, d.reducedMotion),
       speed: s.speed === 1.5 || s.speed === 2 ? s.speed : 1, prepTimer: s.prepTimer === 'long' || s.prepTimer === 'off' ? s.prepTimer : 'standard', hints: bool(s.hints, d.hints), arena: ARENAS.includes(s.arena as ArenaId) ? s.arena as ArenaId : d.arena },
     trial: { played: num(t.played, 0, 1e6, 0) | 0, won: num(t.won, 0, 1e6, 0) | 0, lost: num(t.lost, 0, 1e6, 0) | 0, bestIntegrity: t.bestIntegrity === null ? null : num(t.bestIntegrity, 0, 80, 0), lastSeed: t.lastSeed === null ? null : num(t.lastSeed, 0, 4294967295, 0) } } };
@@ -32,6 +35,15 @@ const BANNER_IDS = ['none', 'dawn', 'gilded', 'ashen_wolf', 'ascendant'], CREST_
 function parseRecord(x: unknown): MatchRecord | null {
   if (!x || typeof x !== 'object') return null; const r = x as Record<string, unknown>; if (typeof r.id !== 'string' || r.id.length > 60) return null;
   return { id: r.id, seed: num(r.seed, 0, 4294967295, 0) | 0, difficulty: DIFFICULTIES.includes(r.difficulty as Difficulty) ? r.difficulty as Difficulty : 'initiate', arena: ARENAS.includes(r.arena as ArenaId) ? r.arena as ArenaId : 'aether', place: num(r.place, 1, 8, 8) | 0, rounds: num(r.rounds, 0, 40, 0) | 0, integrity: num(r.integrity, 0, 80, 0) | 0, wins: num(r.wins, 0, 40, 0) | 0, losses: num(r.losses, 0, 40, 0) | 0, heroes: strs(r.heroes, 4), bestUnit: typeof r.bestUnit === 'string' && r.bestUnit.length < 40 ? r.bestUnit : null, topTrait: typeof r.topTrait === 'string' && r.topTrait.length < 40 ? r.topTrait : 'none', traitTiers: num(r.traitTiers, 0, 20, 0) | 0, damage: num(r.damage, 0, 1e7, 0) | 0, rank3: num(r.rank3, 0, 32, 0) | 0, forms: num(r.forms, 0, 999, 0) | 0, fusions: num(r.fusions, 0, 999, 0) | 0, ts: num(r.ts, 0, 8.64e15, 0), field: strs(r.field, 8) };
+}
+function parseOnline(x: unknown): OnlineNote[] {
+  const seen = new Set<string>(), out: OnlineNote[] = [];
+  for (const v of Array.isArray(x) ? x : []) {
+    if (!v || typeof v !== 'object') continue; const r = v as Record<string, unknown>;
+    if (typeof r.id !== 'string' || !/^cvo-[0-9a-f]{10}-[\w.-]{1,24}$/.test(r.id) || seen.has(r.id) || typeof r.receipt !== 'string' || !/^[0-9a-f]{24}$/.test(r.receipt)) continue; seen.add(r.id);
+    out.push({ id: r.id, receipt: r.receipt, place: num(r.place, 1, 8, 8) | 0, humans: num(r.humans, 1, 8, 1) | 0, rounds: num(r.rounds, 0, 40, 0) | 0, difficulty: DIFFICULTIES.includes(r.difficulty as Difficulty) ? r.difficulty as Difficulty : 'adept', arena: ARENAS.includes(r.arena as ArenaId) ? r.arena as ArenaId : 'aether', ts: num(r.ts, 0, 8.64e15, 0) });
+  }
+  return out.slice(0, ONLINE_MAX);
 }
 export function parseProgress(x: unknown): Progress {
   const b = blankProgress(); if (!x || typeof x !== 'object') return b; const r = x as Record<string, unknown>, d = (r.discovered && typeof r.discovered === 'object' ? r.discovered : {}) as Record<string, unknown>, a = (r.academy && typeof r.academy === 'object' ? r.academy : {}) as Record<string, unknown>;

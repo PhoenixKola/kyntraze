@@ -56,3 +56,22 @@ Limits: frames above 8 KB are refused, one token bucket per connection, a per-ad
 
 Known limits: one server process (rooms are memory only and vanish on restart), no spectators, no matchmaking beyond a shared code, no text or voice chat, and the free-tier sleep caveats above apply. Not load-tested beyond the unit and two-browser tests.
 
+
+## Fracture Convergence online tables (B60)
+
+The same process serves private tables of up to eight players for Fracture Convergence at `/convergence` (Rush keeps `/`, Legends keeps `/legends`). The official default is `wss://kyntraze.onrender.com/convergence`; locally it is `ws://127.0.0.1:2567/convergence`. **Production is not verified by this batch:** after pushing, redeploy the Render service (Manual Deploy -> Deploy latest commit), wait for it to wake, then check `https://kyntraze.onrender.com/convergence/health` shows `"enabled":true` and a `hash` equal to the one printed by a local `curl http://127.0.0.1:2567/convergence/health`.
+
+```
+npm run server
+curl http://127.0.0.1:2567/convergence/health
+```
+
+Environment (all optional): `KYNT_CONVERGENCE=0` keeps the path but answers every client with a plain "switched off" error. `KYNT_CV_MAX_ROOMS` (default 40) and `KYNT_CV_MAX_CONNS` (default 400) are separate from Rush and Legends. `KYNT_ORIGINS` and `KYNT_TRUST_PROXY=1` are shared with the other modes: behind Render's proxy set `KYNT_TRUST_PROXY=1` so per-address caps and lockouts use `X-Forwarded-For`; never set it on a server that is reachable directly. Test-only clock overrides (each at least 1000 ms): `KYNT_CV_PREP_FIRST_MS`, `KYNT_CV_PREP_MS`, `KYNT_CV_GRACE_MS`, `KYNT_CV_RESULTS_MS`, `KYNT_CV_SETTLE_MS`. Do not set them in production. TLS is terminated by the proxy, exactly as for the other modes.
+
+What the server owns: the seed, the shared unit pool, every shop, the clocks, the bots and the results. A client sends typed intents (buy, sell, place, equip, reroll, level, lock, choose, ready) with a request id and the revision it saw; the server validates each against the live state and replies per seat. Nobody receives another player's shop, bench, Aether or the seed. The handshake carries a content hash of the rules, AI, tournament format and the whole content pool: two builds that disagree cannot sit at one table. Battles are replayed on each client and checked against the server's hash.
+
+Clocks: 45 s for the first planning phase, 30 s afterwards, fights capped at 33 s, results 6 s. Two empty planning phases in a row, or a connection that stays gone longer than 90 s, hand the seat to a bot; a returning player resumes at the next planning phase. Leaving gives the seat to a bot for good. When every human is gone for two minutes the table is abandoned. Reconnect tokens rotate on each resume and live ten minutes after the connection drops.
+
+Friend results: a finished table gives each player a match id and an HMAC receipt, saved on that device as a private, unranked note. There is no leaderboard, no badge or unlock progress and no cloud save from friend tables, and `?unlock=all` uses its own save and gives no online advantage.
+
+Limits and known risks: one server process, so rooms live in memory and vanish on restart (players see a plain "table closed" message); no spectators, chat or matchmaking beyond a shared code; frames above 1 KB are refused; one token bucket per connection; a per-address connection cap and a code-guess lockout; a hello timeout. The 32-bit match seed is never sent, but it could in principle be brute-forced offline by a determined player who has captured several full fights, so this is a friendly-table design, not a ranked-play design. Measured load (4 tables, 14 humans, 23 rounds each) is in `docs/project/B60-metrics.json`: server CPU about 42% of wall time on one core, tick p95 about 1 ms, peak memory 153 MB, largest frame 15 KB.

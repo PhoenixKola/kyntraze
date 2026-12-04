@@ -116,6 +116,8 @@ export class ConvScene extends Phaser.Scene {
   get paused() { return !!this.pb?.paused; }
   step() { if (this.pb) { this.pb.paused = true; this.consume(this.pb.step()); } }
   skip() { if (this.pb) this.consume(this.pb.settle()); }
+  /** join a battle already under way: catch up to `tick` without waiting */
+  seek(tick: number) { if (this.pb) this.consume(this.pb.seek(tick)); }
   setSpeed(s: 1 | 1.5 | 2) { this.opts = { ...this.opts, speed: s }; if (this.pb) this.pb.speed = s; }
   get playing() { return !!this.pb && !this.pb.finished; }
 

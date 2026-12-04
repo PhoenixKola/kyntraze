@@ -31,21 +31,47 @@ import { Modal, prepSeconds } from './Trial';
 import { Face, ScoutCard, Standings, ordinal } from './Standings';
 import type { Snap, UiPhase } from '../core/lessons';
 import { EndScreen, type After, type EndData } from './EndScreen';
+import { simulate } from '../core/battle';
+import { canBuy, canChoose, canEquip, canSell } from '../core/match';
+import { buildReplica, applyOver, applyResult, type Replica } from '../net/replica';
+import { Countdown } from '../net/clock';
+import type { ConvergenceNet } from '../net/client';
+import type { FightMsg, IntentBody } from '../net/protocol';
+import type { OnlineNote } from '../save/save';
+import type { Presence } from './Standings';
 
 export type { UiPhase, Snap };
 export type Session = { kind: 'tournament'; t: Tournament } | { kind: 'lesson'; m: Match; title: string; foe: string };
+export type OnlineSession = { kind: 'online'; net: ConvergenceNet };
+/** what the match screen needs to run an online table: the live link, a read-only copy of the last server frame, and the hooks back to the lobby */
+export interface OnlineCtl { net: ConvergenceNet; rep: Replica; setFlip: (f: boolean) => void; onNote?: (n: OnlineNote) => boolean }
 const ALL_DEFS = Object.keys(UNIT);
 const RELIC_NAME = (m: Match, inst: number) => RELIC[m.relics[inst]].name;
 export interface Acc { damage: number; byDef: Record<string, number>; forms: number; fusions: number; rank3: number; hist: { round: number; kind: 'neutral' | 'pvp'; foe: string; res: 'win' | 'loss' | 'draw'; lost: number; secs: number }[] }
 
-export function MatchScreen(p: { art: ArtTables; settings: Settings; onSettings: (s: Settings) => void; session: Session; onExit: () => void; onEnd?: (rec: MatchRecord, data: EndData) => void; onAgain?: () => void; onLessonRound?: (won: boolean) => void; coach?: (s: Snap) => ReactNode; onSnap?: (s: Snap) => void; banner?: string; after?: After | null; onSetup?: () => void; focus?: (s: Snap) => string }) {
-  return <Stage art={p.art} defs={ALL_DEFS} settings={p.settings} className="trial tourney">{api => <MatchBody api={api} {...p}/>}</Stage>;
+type Props = { art: ArtTables; settings: Settings; onSettings: (s: Settings) => void; session: Session; onExit: () => void; onEnd?: (rec: MatchRecord, data: EndData) => void; onAgain?: () => void; onLessonRound?: (won: boolean) => void; coach?: (s: Snap) => ReactNode; onSnap?: (s: Snap) => void; banner?: string; after?: After | null; onSetup?: () => void; focus?: (s: Snap) => string };
+export function MatchScreen(p: Omit<Props, 'session'> & { session: Session | OnlineSession; onNote?: (n: OnlineNote) => boolean; onLobby?: () => void }) {
+  if (p.session.kind === 'online') return <OnlineGate {...(p as Omit<Props, 'session'>)} net={p.session.net} onNote={p.onNote}/>;
+  const q = p as Props; return <Stage art={q.art} defs={ALL_DEFS} settings={q.settings} className="trial tourney">{api => <MatchBody api={api} {...q}/>}</Stage>;
 }
-type Props = Parameters<typeof MatchScreen>[0];
+/** the online table: a read-only picture of the last server frame (my seat first), re-drawn on every message, with my own pending placements laid over it until the server answers */
+function OnlineGate(p: Omit<Props, 'session'> & { net: ConvergenceNet; onNote?: (n: OnlineNote) => boolean }) {
+  const { net } = p, [, bump] = useReducer((n: number) => n + 1, 0), [flip, setFlip] = useState(false), repRef = useRef<Replica | null>(null);
+  useEffect(() => net.on(bump), [net]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rep = useMemo(() => {
+    if (!net.view) return null; const r = buildReplica(net.view, repRef.current);
+    if (net.result) applyResult(r, net.result); if (net.over) applyOver(r, net.over);
+    for (const b of net.pending.values()) if (b.type === 'place') place(r.m, 0, b.uid, b.bench !== undefined ? { bench: b.bench } : { cell: b.cell! });
+    repRef.current = r; return r;
+  }, [net, net.seq]);
+  if (!rep) return <main className="cv-online cv-ol-joining" role="status" data-testid="cv-ol-joining"><p>Joining the table…</p></main>;
+  return <Stage art={p.art} defs={ALL_DEFS} settings={p.settings} flip={flip} className="trial tourney">{api => <MatchBody api={api} {...p} session={{ kind: 'tournament', t: rep.t }} online={{ net, rep, setFlip, onNote: p.onNote }}/>}</Stage>;
+}
 
-export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
+export function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineCtl }) {
   const { settings, onSettings, session, onExit, onEnd, onAgain } = p, { scene, proj, layout } = api, [, bump] = useReducer((n: number) => n + 1, 0);
-  const t = session.kind === 'tournament' ? session.t : null, m = session.kind === 'tournament' ? session.t.match : session.m, me = m.seats[0], ids = t?.ids;
+  const t = session.kind === 'tournament' ? session.t : null, m = session.kind === 'tournament' ? session.t.match : session.m, me = m.seats[0], ids = t?.ids, on = p.online, net = on?.net, view = net?.view ?? null;
   const nameOf = useCallback((seat: number) => (seat === 0 ? 'You' : ids ? ids[seat].name : session.kind === 'lesson' ? session.foe : `Seat ${seat}`), [ids, session]);
   const [phase, setPhase] = useState<UiPhase>('prep'), [sel, setSel] = useState<number | null>(null), [toast, setToast] = useState<{ text: string; bad: boolean; n: number } | null>(null), [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels' | 'board'>(null), [relicSel, setRelicSel] = useState<number | null>(null), [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number }>(null);
   const [time, setTime] = useState(prepSeconds(settings)), [hover, setHover] = useState<number>(-1), [cursor, setCursor] = useState<number>(NEAR_CELLS[17]), [drag, setDrag] = useState<null | { uid: number; x: number; y: number }>(null);
@@ -62,6 +88,64 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
   useEffect(() => { cvMusic(!settings.mute && settings.music > 0); return () => cvMusic(false); }, [settings.mute, settings.music]);
   useEffect(() => { if (!banner) return; const x = setTimeout(() => setBanner(null), reduced ? 900 : 1500); return () => clearTimeout(x); }, [banner, reduced]);
   useEffect(() => { const v = () => setHidden(document.visibilityState === 'hidden'); document.addEventListener('visibilitychange', v); return () => document.removeEventListener('visibilitychange', v); }, []);
+
+  /* ------------------------------------------------------------------ online table: every frame comes from the server */
+  const [played, setPlayed] = useState(0), [desync, setDesync] = useState(false), [onlineNote, setOnlineNote] = useState<OnlineNote | null>(null), [noteSaved, setNoteSaved] = useState(true);
+  const H = useRef({ round: 0, fight: -1, over: -1, fightRound: 0 }), cd = useRef(new Countdown()), fightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const meSrv = view?.seat ?? 0, myPub = view?.seats.find(s => s.seat === meSrv), readyOn = !!on && !!myPub?.ready, away = !!on && myPub?.control === 'away', loc = on?.rep.loc ?? ((x: number) => x);
+  const marks = useMemo(() => {
+    if (!on || !view) return undefined; const live = net!.roster, o: Record<number, Presence> = {};
+    for (const s of view.seats) { const r = live?.find(x => x.seat === s.seat); o[loc(s.seat)] = { human: s.human, ready: r ? r.ready : s.ready, away: (r ? r.control : s.control) === 'away', off: !(r ? r.connected : s.connected) }; }
+    return o; // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, view, net?.seq]);
+  useEffect(() => { if (!on || !net) return; const tick = () => { const left = cd.current.read(net.view?.deadline ?? null, net.serverNow()); setTime(left === null ? 0 : Math.ceil(left / 1000)); }; tick(); const id = setInterval(tick, 250); return () => clearInterval(id); }, [on, net]);
+  useEffect(() => { const r = net?.reject; if (!r) return; say(r.msg, true); cvSfx('deny'); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [net?.reject?.n]);
+  const go = (body: IntentBody, pre: Done | null, okText: string | null, sfx: Parameters<typeof cvSfx>[0], tag: string): boolean => {
+    if (pre && !pre.ok) { say(pre.reason, true); cvSfx('deny'); return false; }
+    const r = net!.intent(body); if ('error' in r) { say(r.error, true); cvSfx('deny'); return false; }
+    if (okText) say(okText); cvSfx(sfx); if (tag) mark(tag); return true;
+  };
+  const onlineReady = () => {
+    if (!net || !view) return; if (scouting !== null) { say('You are viewing a rival. Return to your board first.', true); cvSfx('deny'); return; }
+    const r = net.intent({ type: 'lockin', on: !readyOn }); if ('error' in r) { say(r.error, true); cvSfx('deny'); return; } cvSfx('ready'); mark('ready');
+  };
+  const playOnline = (fm: FightMsg) => {
+    if (!scene || !net) return; H.current.fightRound = fm.round;
+    const res = simulate(fm.specs, fm.seed);
+    if (res.hash !== fm.hash) { setDesync(true); setPhase('combat'); setBanner(null); return; }
+    const swap = !fm.first, orient = (r: BattleResult): BattleResult => (swap ? { ...r, winner: r.winner === null ? null : ((1 - r.winner) as 0 | 1), hpLeft: [r.hpLeft[1], r.hpLeft[0]], hpStart: [r.hpStart[1], r.hpStart[0]] } : r);
+    const units: ViewUnit[] = fm.specs.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: swap ? ((1 - s.side) as 0 | 1) : s.side, cell: s.cell })), ores = orient(res);
+    on!.setFlip(swap); setFightLog({ round: fm.round, seats: units }); setResult(null); setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready');
+    const wait = Math.max(0, fm.startsAt - net.serverNow());
+    if (fightTimer.current) clearTimeout(fightTimer.current);
+    fightTimer.current = setTimeout(() => {
+      scene.play(res, units, () => { setResult(ores); setPlayed(fm.round); cvSfx(ores.winner === 0 ? 'win' : ores.winner === 1 ? 'lose' : 'tick'); });
+      scene.setSpeed(1); const late = net.serverNow() - fm.startsAt; if (late > 200) scene.seek(late / 50);
+      setPhase('combat'); setBanner(null);
+    }, wait);
+  };
+  const finishOnline = () => {
+    if (!net?.over || !view || !t || endSent.current) return; endSent.current = true; const o = net.over; setPhase('over'); scene?.clearUnits();
+    const tr = traitStates(me).filter(x => x.tier >= 0), field = Object.values(me.board).map(u => me.pieces[u].def), best = Object.entries(view.stats.byDef).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? null, place = t.match.placements.indexOf(0) + 1;
+    acc.current = { damage: view.stats.damage, byDef: view.stats.byDef, forms: view.stats.forms, fusions: view.stats.fusions, rank3: view.stats.rank3, hist: view.hist.map(h => ({ round: h.round, kind: h.kind, foe: h.kind === 'neutral' ? neutralFor(h.round)?.name ?? 'Neutral' : h.foe === null ? 'an echo' : nameOf(loc(h.foe)), res: h.res, lost: h.lost, secs: Math.round(h.ticks / 20) })) };
+    setEnd({ rows: standings(t), traits: tr.map(x => ({ id: x.id, tier: x.tier, count: x.count })), field, best, seed: 0, difficulty: view.difficulty });
+    const note: OnlineNote = { id: o.matchId, receipt: o.receipt, place, humans: view.seats.filter(s => s.human).length, rounds: t.match.history.length, difficulty: view.difficulty, arena: view.arena, ts: Date.now() };
+    setOnlineNote(note); setNoteSaved(on!.onNote ? on!.onNote(note) : true);
+  };
+  useEffect(() => {
+    if (!on || !net || !view || !scene) return; const h = H.current;
+    if (view.phase === 'prep' && h.round !== view.round) {
+      h.round = view.round; if (fightTimer.current) { clearTimeout(fightTimer.current); fightTimer.current = null; }
+      scene.clearUnits(); on.setFlip(false); setResult(null); setSel(null); setScouting(null); setConfirmSell(false); setMenu(x => (x === 'board' ? null : x));
+      setPhase(ph => (me.eliminated ? (ph === 'watch' ? 'watch' : 'out') : 'prep'));
+      const n = neutralFor(view.round), foe = view.foe !== null && !view.neutral ? loc(view.foe) : null;
+      setBanner(n ? `ROUND ${view.round} · ${n.name.toUpperCase()}` : foe !== null ? `ROUND ${view.round} · VS ${nameOf(foe).toUpperCase()}` : `ROUND ${view.round}`);
+    }
+    if (net.fight && net.fight.rev !== h.fight) { h.fight = net.fight.rev; playOnline(net.fight); }
+    if (net.over && net.over.rev !== h.over) { h.over = net.over.rev; finishOnline(); }
+  });
+  useEffect(() => { if (on && net?.result && played === net.result.round && H.current.fightRound === net.result.round && (phase === 'combat' || phase === 'locked')) setPhase('result'); }, [on, net?.seq, played, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (fightTimer.current) clearTimeout(fightTimer.current); }, []);
 
   /* ------------------------------------------------------------------ the board mirrors the match */
   const pieceView = useCallback((uid: number): ViewUnit => { const pc = me.pieces[uid]; const cell = Number(Object.keys(me.board).find(c => me.board[Number(c)] === uid)); return { uid, def: pc.def, rank: pc.rank, side: 0, cell }; }, [me]);
@@ -91,20 +175,20 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
       if (!to) return; const id = ++flyId.current; setFlyers(f => [...f, { id, from, to: to!, def }]); setTimeout(() => setFlyers(f => f.filter(x => x.id !== id)), 460);
     });
   };
-  const guard = () => { if (scoutSeat) { say('You are viewing a rival. Return to your board to act.', true); cvSfx('deny'); return true; } return phase !== 'prep'; };
+  const guard = () => { if (on && readyOn) { say('Cancel Ready to change your formation.', true); cvSfx('deny'); return true; } if (on && away) { say('A bot is playing your seat. You resume at the start of the next round.', true); cvSfx('deny'); return true; } if (scoutSeat) { say('You are viewing a rival. Return to your board to act.', true); cvSfx('deny'); return true; } return phase !== 'prep'; };
   const doBuy = (slot: number) => {
-    if (guard()) return; const def = me.shop[slot], from = shopRefs.current[slot]?.getBoundingClientRect(), before = new Set(Object.keys(me.pieces).map(Number));
+    if (guard()) return; if (on) { go({ type: 'buy', slot }, canBuy(m, 0, slot), null, 'buy', 'buy'); return; } const def = me.shop[slot], from = shopRefs.current[slot]?.getBoundingClientRect(), before = new Set(Object.keys(me.pieces).map(Number));
     if (!def) { say('That offer is empty.', true); cvSfx('deny'); return; }
     const ok = act(buy(m, 0, slot), `Bought ${defOf(def).name}.`, 'buy', 'buy'); if (ok) { const fresh = Object.keys(me.pieces).map(Number).find(u => !before.has(u)) ?? null; fly(from, fresh, def); }
   };
-  const doPlace = (uid: number, to: Loc) => { if (guard()) return; const r = place(m, 0, uid, to); if (act(r, null, 'place', 'place') && r.ok) { setSel(null); if ('cell' in to) mark('field'); else mark('bench'); } };
-  const doSell = (uid: number) => { if (guard()) return; const pc = me.pieces[uid]; if (!pc) return; const v = sellValueFor(me, pc); if (act(sell(m, 0, uid), `Sold ${defOf(pc.def).name} for ${v} Aether.`, 'sell', 'sell')) { setSel(null); setConfirmSell(false); } };
-  const doReroll = () => { if (!guard()) act(reroll(m, 0), null, 'reroll', 'reroll'); };
-  const doXp = () => { if (!guard()) act(buyXp(m, 0), `Trained: +${RULES.xpBuy} XP.`, 'buy', 'xp'); };
-  const doEquip = (inst: number, uid: number) => { if (guard()) return; const r = equip(m, 0, inst, uid); if (act(r, `Equipped ${RELIC_NAME(m, inst)} on ${defOf(me.pieces[uid].def).name}.`, 'place', 'equip')) setRelicSel(null); };
-  const doUnequip = (uid: number, inst: number) => { if (!guard()) act(unequip(m, 0, uid, inst), 'Relic returned to your inventory.', 'place', 'unequip'); };
-  const doPick = (i: number) => { if (!guard()) act(choose(m, 0, i), 'Choice made.', 'buy', 'choose'); };
-  const doLock = () => { if (guard()) return; setLock(m, 0, !me.locked); cvSfx('lock'); mark('lock'); say(me.locked ? 'Shop unlocked.' : 'Shop locked: these offers stay next round.'); bump(); };
+  const doPlace = (uid: number, to: Loc) => { if (guard()) return; if (on) { const pre = canPlace(m, 0, uid, to); if (!pre.ok) { say(pre.reason, true); cvSfx('deny'); return; } place(m, 0, uid, to); if (go({ type: 'place', uid, ...('bench' in to ? { bench: to.bench } : { cell: to.cell }) }, null, null, 'place', 'place')) { setSel(null); mark('cell' in to ? 'field' : 'bench'); } bump(); return; } const r = place(m, 0, uid, to); if (act(r, null, 'place', 'place') && r.ok) { setSel(null); if ('cell' in to) mark('field'); else mark('bench'); } };
+  const doSell = (uid: number) => { if (guard()) return; const pc = me.pieces[uid]; if (!pc) return; if (on) { if (go({ type: 'sell', uid }, canSell(m, 0, uid), null, 'sell', 'sell')) { setSel(null); setConfirmSell(false); } return; } const v = sellValueFor(me, pc); if (act(sell(m, 0, uid), `Sold ${defOf(pc.def).name} for ${v} Aether.`, 'sell', 'sell')) { setSel(null); setConfirmSell(false); } };
+  const doReroll = () => { if (guard()) return; if (on) { go({ type: 'reroll' }, me.aether < rerollCost(me) ? { ok: false, reason: `A reroll costs ${rerollCost(me)} Aether.` } : null, null, 'reroll', 'reroll'); return; } act(reroll(m, 0), null, 'reroll', 'reroll'); };
+  const doXp = () => { if (guard()) return; if (on) { go({ type: 'xp' }, me.level >= RULES.maxLevel ? { ok: false, reason: 'You are at the top level.' } : me.aether < xpCostOf(me) ? { ok: false, reason: `Training costs ${xpCostOf(me)} Aether.` } : null, null, 'buy', 'xp'); return; } act(buyXp(m, 0), `Trained: +${RULES.xpBuy} XP.`, 'buy', 'xp'); };
+  const doEquip = (inst: number, uid: number) => { if (guard()) return; if (on) { if (go({ type: 'equip', inst, uid }, canEquip(m, 0, inst, uid), null, 'place', 'equip')) setRelicSel(null); return; } const r = equip(m, 0, inst, uid); if (act(r, `Equipped ${RELIC_NAME(m, inst)} on ${defOf(me.pieces[uid].def).name}.`, 'place', 'equip')) setRelicSel(null); };
+  const doUnequip = (uid: number, inst: number) => { if (guard()) return; if (on) { go({ type: 'unequip', uid, inst }, null, null, 'place', 'unequip'); return; } act(unequip(m, 0, uid, inst), 'Relic returned to your inventory.', 'place', 'unequip'); };
+  const doPick = (i: number) => { if (guard()) return; if (on) { go({ type: 'choose', index: i }, canChoose(m, 0, i), null, 'buy', 'choose'); return; } act(choose(m, 0, i), 'Choice made.', 'buy', 'choose'); };
+  const doLock = () => { if (guard()) return; if (on) { go({ type: 'shoplock', on: !me.locked }, null, null, 'lock', 'lock'); return; } setLock(m, 0, !me.locked); cvSfx('lock'); mark('lock'); say(me.locked ? 'Shop unlocked.' : 'Shop locked: these offers stay next round.'); bump(); };
   const scout = (seat: number | null) => { if (phase !== 'prep') return; setScouting(seat); setSel(null); if (seat !== null) mark('scout'); };
 
   /* ------------------------------------------------------------------ the fight */
@@ -122,10 +206,10 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
     setTimeout(() => { scene.play(res, units, rr => { setResult(rr); setPhase('result'); cvSfx(rr.winner === 0 ? 'win' : rr.winner === 1 ? 'lose' : 'tick'); }); scene.setSpeed(speed); setPaused(false); setPhase('combat'); setBanner(null); }, reduced ? 350 : 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, scene, m, t, speed, reduced]);
-  const ready = startFight;
+  const ready = on ? onlineReady : startFight;
   const pausedClock = !!menu || hidden;
-  useEffect(() => { if (phase !== 'prep' || !prepSeconds(settings) || pausedClock) return; const id = setInterval(() => setTime(x => x - 1), 1000); return () => clearInterval(id); }, [phase, settings, pausedClock]);
-  useEffect(() => { if (phase === 'prep' && prepSeconds(settings) && time <= 0 && !pausedClock) ready(); }, [time, phase, settings, pausedClock, ready]);
+  useEffect(() => { if (on || phase !== 'prep' || !prepSeconds(settings) || pausedClock) return; const id = setInterval(() => setTime(x => x - 1), 1000); return () => clearInterval(id); }, [phase, settings, pausedClock]);
+  useEffect(() => { if (!on && phase === 'prep' && prepSeconds(settings) && time <= 0 && !pausedClock) ready(); }, [time, phase, settings, pausedClock, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finishMatch = useCallback(() => {
     if (endSent.current || !t) return; endSent.current = true; setPhase('over');
@@ -199,7 +283,7 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
     };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   });
-  useEffect(() => { if (menu && menu !== 'board') { scene?.pause(true); setPaused(true); } else if (phase === 'combat' || phase === 'replay') { scene?.pause(false); setPaused(false); } }, [menu, scene, phase]);
+  useEffect(() => { if (on) return; if (menu && menu !== 'board') { scene?.pause(true); setPaused(true); } else if (phase === 'combat' || phase === 'replay') { scene?.pause(false); setPaused(false); } }, [menu, scene, phase]);
   const moveCursor = (e: React.KeyboardEvent, id: number) => {
     const dir = e.key === 'ArrowLeft' ? 'W' : e.key === 'ArrowRight' ? 'E' : e.key === 'ArrowUp' ? 'N' : e.key === 'ArrowDown' ? 'S' : null; if (!dir) return; e.preventDefault();
     const c0 = centre(id); let best = -1, bd = Infinity;
@@ -213,11 +297,12 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
   const snap: Snap = { m, phase, sel, did: did.current, scouting, won: m.last ? m.last.winner === 0 : null, round: m.round };
   useEffect(() => { p.onSnap?.(snap); /* eslint-disable-next-line react-hooks/exhaustive-deps */ });
   const phaseLabel = phase === 'prep' ? (encounter ? 'ENCOUNTER' : 'PLANNING') : phase === 'locked' ? 'LOCKED' : phase === 'combat' ? 'COMBAT' : phase === 'result' ? 'RESULT' : phase === 'out' ? 'ELIMINATED' : phase === 'watch' ? 'WATCHING' : phase === 'replay' ? 'REPLAY' : 'FINISHED';
-  const timeText = phase === 'prep' && prepSeconds(settings) ? `${Math.floor(Math.max(0, time) / 60)}:${String(Math.max(0, time) % 60).padStart(2, '0')}` : phase === 'prep' ? 'NO LIMIT' : phase === 'combat' || phase === 'replay' ? (paused ? 'PAUSED' : `${speed}×`) : '';
+  const clockOn = on ? true : !!prepSeconds(settings), fmt = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+  const timeText = on ? (phase === 'prep' ? fmt(time) : phase === 'result' ? `NEXT ${time}s` : phase === 'combat' || phase === 'locked' ? 'LIVE' : '') : phase === 'prep' && prepSeconds(settings) ? `${Math.floor(Math.max(0, time) / 60)}:${String(Math.max(0, time) % 60).padStart(2, '0')}` : phase === 'prep' ? 'NO LIMIT' : phase === 'combat' || phase === 'replay' ? (paused ? 'PAUSED' : `${speed}×`) : '';
   const costFail = (def: string | null) => (def && me.aether < costOf(def) ? `Need ${costOf(def) - me.aether} more Aether` : null);
   const inc = incomeBreakdown(me), pend = phase === 'prep' && !scoutSeat ? me.pending[0] : undefined, rc = rerollCost(me), xc = xpCostOf(me), blocked = phase !== 'prep' || !!pend || !!scoutSeat;
   const why = (x?: string) => (blocked ? (scoutSeat ? 'Return to your board first.' : pend ? 'Make your choice first.' : 'Combat has started.') : x);
-  const pr = t && phase === 'prep' && !isNeutralRound(m.round) ? pairingsFor(m).find(x => x.a === 0 || x.b === 0) : null, nextSeat = pr ? (pr.a === 0 ? pr.b : pr.a) : null;
+  const pr = !on && t && phase === 'prep' && !isNeutralRound(m.round) ? pairingsFor(m).find(x => x.a === 0 || x.b === 0) : null, nextSeat = on ? (phase === 'prep' && view && view.foe !== null && !view.neutral ? loc(view.foe) : null) : pr ? (pr.a === 0 ? pr.b : pr.a) : null;
   const rows = t ? standings(t) : [];
   const incomeTip = <ul className="cv-income tip"><li><span>Base</span><b>+{inc.base}</b></li><li><span>Interest ({me.aether} Aether)</span><b>+{inc.interest}</b></li>{inc.doctrine > 0 && <li><span>Doctrines</span><b>+{inc.doctrine}</b></li>}<li><span>Win bonus</span><b>+{inc.winBonus} if you win</b></li><li><span>{inc.streakKind ? `${inc.streakLen} ${inc.streakKind} streak` : 'Streak'}</span><b>{inc.streakIfContinued ? `+${inc.streakIfContinued} if it continues` : 'none yet'}</b></li><li className="sum"><span>Guaranteed</span><b>+{inc.sure}</b></li></ul>;
   const foeSeat = session.kind === 'lesson' ? m.seats[1] : null;
@@ -229,7 +314,7 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
   </>;
   const scoutInfo = scoutSeat && t ? <ScoutCard id={t.ids[scoutSeat.id]} integrity={scoutSeat.integrity} level={scoutSeat.level} units={Object.values(scoutSeat.board).map(u => scoutSeat.pieces[u].def)} traits={traitStates(scoutSeat).filter(x => x.tier >= 0).map(x => `${x.id} ${x.count}`)} doctrines={scoutSeat.doctrines} onBack={() => setScouting(null)}/> : null;
   const rival = <>
-    {t ? <Standings rows={rows} scouting={scouting} onScout={scout} next={nextSeat} canScout={phase === 'prep'} compact={layout.tiny || api.size.h < 800}/>
+    {t ? <Standings rows={rows} scouting={scouting} onScout={scout} next={nextSeat} canScout={phase === 'prep'} compact={layout.tiny || api.size.h < 800} marks={marks}/>
       : encounter || (phase !== 'prep' && m.last?.kind === 'neutral' && phase !== 'locked') ? (() => { const n = encounter ?? neutralFor(m.last!.round)!; return <section className="cv-card rival neutral" data-testid="cv-neutral"><h3>NEUTRAL ENCOUNTER</h3><div className="cv-nrow"><img src={neutralIcon(n.id)} alt=""/><div><strong>{n.name}</strong><p className="cv-sub">{n.lesson}</p></div></div><p className="cv-sub">Win for a reward. Lose and you pay {RULES.neutralFail} Integrity.</p></section>; })()
       : foeSeat && <section className="cv-card rival"><h3>{session.kind === 'lesson' ? session.foe.toUpperCase() : 'RIVAL'}</h3><div className="cv-strip"><Stat k="LEVEL" v={foeSeat.level}/><Stat k="WINS" v={foeSeat.wins}/></div><p className="cv-sub" data-testid="cv-rival-state">{phase === 'prep' ? 'Preparing a formation…' : `Formation locked · ${Object.keys(foeSeat.board).length}/${foeSeat.level} fielded`}</p></section>}
     {scoutInfo}
@@ -238,6 +323,7 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
     <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag}/>
   </>;
   const readyN = t ? t.match.seats.filter(s => !s.eliminated && s.id !== 0).length : 0;
+  const humansLive = marks ? Object.entries(marks).filter(([i, x]) => x.human && !x.away && !x.off && !m.seats[Number(i)].eliminated) : [], humanCount = humansLive.length, readyCount = humansLive.filter(([, x]) => x.ready).length;
   const nextName = nextSeat !== null && t ? t.ids[nextSeat].name : null;
 
   return <main className="cv-play" data-testid="cv-trial" data-mode={session.kind} data-coach={p.focus?.(snap) ?? ''} data-result={phase === 'result' || phase === 'over' ? '1' : '0'} style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }} aria-label={session.kind === 'tournament' ? 'Fracture Convergence tournament' : `Academy lesson: ${session.title}`}>
@@ -245,12 +331,13 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
     <header className="cv-top" style={{ height: layout.insets.top }}>
       <Btn v="quiet" className="cv-back" onClick={() => setMenu('leave')} data-pad-cancel data-testid="cv-leave" aria-label="Leave to the Convergence menu">‹ MENU</Btn>
       <div className="cv-seat you"><Ico n="integrity"/><span className="who">YOU</span><i className="cv-bar"><u style={{ width: `${me.integrity / RULES.integrity * 100}%` }}/></i><b data-testid="cv-integrity">{me.integrity}</b></div>
-      <div className={`cv-phase p-${phase}`} data-testid="cv-phase" data-phase={phase}><small>ROUND <b data-testid="cv-round">{Math.min(m.round, m.roundCap)}</b> / {m.roundCap}</small><strong>{phaseLabel}</strong><span className="cv-clock" data-testid="cv-clock" data-low={phase === 'prep' && prepSeconds(settings) && time <= 10 ? '1' : '0'}>{timeText}</span></div>
+      <div className={`cv-phase p-${phase}`} data-testid="cv-phase" data-phase={phase}><small>ROUND <b data-testid="cv-round">{Math.min(m.round, m.roundCap)}</b> / {m.roundCap}</small><strong>{phaseLabel}</strong><span className="cv-clock" data-testid="cv-clock" data-low={phase === 'prep' && clockOn && time <= 10 ? '1' : '0'}>{timeText}</span></div>
       {t ? <div className="cv-next" data-testid="cv-next-opp" aria-label={nextName ? `Next opponent: ${nextName}` : encounter ? `Neutral encounter: ${encounter.name}` : 'Round status'}>{nextName && t ? <><Face id={t.ids[nextSeat!]} size={28}/><span><small>NEXT OPPONENT</small><b>{nextName}</b></span></> : encounter ? <><img src={neutralIcon(encounter.id)} alt="" width={28} height={28}/><span><small>ENCOUNTER</small><b>{encounter.name}</b></span></> : <span><small>{phase === 'prep' ? 'RIVALS' : 'ROUND'}</small><b>{phase === 'prep' ? `${readyN} alive` : phaseLabel}</b></span>}</div>
         : foeSeat && <div className="cv-seat foe"><b data-testid="cv-foe-integrity">{foeSeat.integrity}</b><i className="cv-bar"><u style={{ width: `${foeSeat.integrity / RULES.integrity * 100}%` }}/></i><span className="who">RIVAL</span><Ico n="integrity"/></div>}
       {layout.compact && <Btn v="quiet" onClick={() => setMenu('panels')} data-testid="cv-panels-btn" aria-label="Traits, standings, relics and unit details">PANELS ▾</Btn>}
-      <Btn v="quiet" className="cv-pause" onClick={() => setMenu('pause')} data-testid="cv-pause" aria-label="Pause menu">❚❚</Btn>
+      <Btn v="quiet" className="cv-pause" onClick={() => setMenu('pause')} data-testid="cv-pause" aria-label={on ? 'Menu (the clock keeps running)' : 'Pause menu'}>{on ? '☰' : '❚❚'}</Btn>
     </header>
+    {on && net && phase !== 'over' && (net.link !== 'open' || away || desync) && <div className={`cv-ol-banner ${net.link !== 'open' ? 'warn' : ''}`} role="status" data-testid="cv-ol-banner" style={{ top: layout.insets.top + 6 }}>{net.link !== 'open' ? <><i className="cv-spin" aria-hidden="true"/><span><b>Connection lost.</b> Reconnecting. Your seat is held for about 90 seconds; a bot plays it if you are away longer.</span></> : desync ? <span><b>This build and the server disagree about this fight.</b> Update the game so every player sees the same battle. The result shown is still the server's.</span> : <span><b>A bot is playing your seat.</b> You resume at the start of the next round.</span>}</div>}
 
     {!layout.compact && <aside className="cv-side left" style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }} aria-label="Formation, traits and unit details">{sidebars}</aside>}
     {!layout.compact && <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }} aria-label="Standings, income, doctrines and relics">{rival}</aside>}
@@ -272,7 +359,7 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
 
     {toast && <div className={`cv-toast ${toast.bad ? 'bad' : ''}`} style={{ bottom: layout.insets.bottom + 10 }} data-testid="cv-toast" key={toast.n} aria-hidden="true">{toast.text}</div>}
     {banner && <div className={`cv-banner ${reduced ? 'calm' : ''}`} data-testid="cv-banner" aria-hidden="true"><span>{banner}</span></div>}
-    {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={prepSeconds(settings) ? Math.max(0, time) : null}/>}
+    {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={clockOn ? Math.max(0, time) : null}/>}
 
     <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
       <div className="cv-econ" aria-label="Economy">
@@ -294,25 +381,26 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props) {
         </div>
       </div>
       <div className="cv-go">
-        {phase === 'prep' && <Btn v="primary" className="cv-ready" onClick={ready} data-testid="cv-ready" data-pad-default title="Lock your formation and fight (G)" why={scoutSeat ? 'Return to your board first.' : undefined}>READY<small>{Object.keys(me.board).length === 0 ? 'NO UNITS FIELDED' : `${fielded(me)}/${cap(me)} FIELDED`}</small></Btn>}
+        {phase === 'prep' && <Btn v="primary" className="cv-ready" onClick={ready} data-testid="cv-ready" data-pad-default title="Lock your formation and fight (G)" why={scoutSeat ? 'Return to your board first.' : away ? 'A bot is playing your seat.' : undefined} aria-pressed={on ? readyOn : undefined}>{on && readyOn ? 'READY ✓' : 'READY'}<small>{on ? `${readyOn ? 'TAP TO CANCEL' : `${fielded(me)}/${cap(me)} FIELDED`} · ${readyCount}/${humanCount} READY` : Object.keys(me.board).length === 0 ? 'NO UNITS FIELDED' : `${fielded(me)}/${cap(me)} FIELDED`}</small></Btn>}
         {phase === 'locked' && <div className="cv-wait" data-testid="cv-locked">FORMATIONS LOCKED</div>}
-        {(phase === 'combat' || phase === 'replay') && <div className="cv-ctl"><Btn onClick={() => { const pp = !paused; scene?.pause(pp); setPaused(pp); }} data-testid="cv-ctl-pause">{paused ? 'RESUME' : 'PAUSE'}</Btn><Btn onClick={() => { const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; setSpeed(n); scene?.setSpeed(n); onSettings({ ...settings, speed: n }); }} data-testid="cv-ctl-speed">SPEED {speed}×</Btn><Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">SKIP</Btn></div>}
+        {on && phase === 'combat' && <div className="cv-wait" data-testid="cv-live">{played > 0 && played === H.current.fightRound ? 'WAITING FOR THE OTHER FIGHTS' : 'LIVE · 1×'}</div>}
+        {(phase === 'replay' || (phase === 'combat' && !on)) && <div className="cv-ctl"><Btn onClick={() => { const pp = !paused; scene?.pause(pp); setPaused(pp); }} data-testid="cv-ctl-pause">{paused ? 'RESUME' : 'PAUSE'}</Btn><Btn onClick={() => { const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; setSpeed(n); scene?.setSpeed(n); onSettings({ ...settings, speed: n }); }} data-testid="cv-ctl-speed">SPEED {speed}×</Btn><Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">SKIP</Btn></div>}
         {phase === 'result' && <div className="cv-wait">ROUND OVER</div>}
-        {phase === 'watch' && <div className="cv-ctl"><Btn v="primary" onClick={stepWatch} data-testid="cv-watch-next">PLAY NEXT ROUND</Btn><Btn v="quiet" onClick={skipToEnd} data-testid="cv-watch-skip">SKIP TO RESULT</Btn></div>}
+        {phase === 'watch' && <div className="cv-ctl">{on ? <><Btn v="primary" onClick={() => setMenu('board')} why={m.history.length === 0 ? 'No round has finished yet.' : undefined} data-testid="cv-watch-board">LAST ROUND'S FIGHTS</Btn><Btn v="quiet" onClick={onExit} data-testid="cv-watch-leave">LEAVE TABLE</Btn></> : <><Btn v="primary" onClick={stepWatch} data-testid="cv-watch-next">PLAY NEXT ROUND</Btn><Btn v="quiet" onClick={skipToEnd} data-testid="cv-watch-skip">SKIP TO RESULT</Btn></>}</div>}
       </div>
     </footer>
 
     {phase === 'replay' && replay && <div className="cv-replaybar" role="status" data-testid="cv-replaybar"><span>REPLAY · <b>{replay.label}</b></span>{replay.done && <Btn v="primary" onClick={closeReplay} data-testid="cv-replay-close">BACK TO RESULTS</Btn>}{!replay.done && <Btn v="quiet" onClick={closeReplay}>CLOSE</Btn>}</div>}
-    {phase === 'result' && result && <ResultCard m={m} r={result} seats={fightLog.seats} onNext={next} nameOf={nameOf} tournament={!!t} onBoard={() => { mark('board'); setMenu('board'); }} />}
-    {phase === 'out' && t && <div className="cv-scrim" data-pad-root=""><section className="cv-modal end loss" role="dialog" aria-modal="true" aria-label="You were eliminated" data-testid="cv-out"><h2>ELIMINATED</h2><p className="cv-lede">Your Integrity reached zero in round {m.history[m.history.length - 1]?.round}. You placed <b>{ordinal(m.seats.filter(s => !s.eliminated).length + 1)}</b> or lower. Rival Conductors keep fighting; you can watch every remaining round, or go straight to the final result.</p>
-      <div className="cv-modal-actions"><Btn v="primary" onClick={() => { setPhase('watch'); setScouting(null); setBanner('SPECTATING'); }} data-testid="cv-out-watch" data-pad-default>WATCH THE REST</Btn><Btn onClick={skipToEnd} data-testid="cv-out-skip">SEE FINAL RESULT</Btn><Btn v="quiet" onClick={onExit} data-testid="cv-out-leave">LEAVE</Btn></div></section></div>}
-    {phase === 'over' && t && end && <EndScreen t={t} data={end} acc={acc.current} rec={recRef.current} after={p.after} onExit={onExit} onAgain={onAgain} onSetup={p.onSetup} />}
+    {phase === 'result' && result && <ResultCard m={m} r={result} seats={fightLog.seats} onNext={next} nameOf={nameOf} tournament={!!t} onBoard={() => { mark('board'); setMenu('board'); }} online={on ? { eliminated: me.eliminated, left: time, onContinue: () => setPhase('out') } : undefined}/>}
+    {phase === 'out' && t && <div className="cv-scrim" data-pad-root=""><section className="cv-modal end loss" role="dialog" aria-modal="true" aria-label="You were eliminated" data-testid="cv-out"><h2>ELIMINATED</h2><p className="cv-lede">Your Integrity reached zero in round {m.history[m.history.length - 1]?.round}. You placed <b>{ordinal(m.seats.filter(s => !s.eliminated).length + 1)}</b> or lower. {on ? 'The other conductors keep fighting. Stay to watch the standings change round by round, or leave the table.' : 'Rival Conductors keep fighting; you can watch every remaining round, or go straight to the final result.'}</p>
+      <div className="cv-modal-actions"><Btn v="primary" onClick={() => { setPhase('watch'); setScouting(null); setBanner('SPECTATING'); }} data-testid="cv-out-watch" data-pad-default>WATCH THE REST</Btn>{!on && <Btn onClick={skipToEnd} data-testid="cv-out-skip">SEE FINAL RESULT</Btn>}<Btn v="quiet" onClick={onExit} data-testid="cv-out-leave">LEAVE</Btn></div></section></div>}
+    {phase === 'over' && t && end && <EndScreen t={t} data={end} acc={acc.current} rec={recRef.current} after={p.after} onExit={onExit} onAgain={onAgain} onSetup={p.onSetup} online={on && onlineNote && net ? { note: onlineNote, humans: onlineNote.humans, abandoned: !!net.over?.abandoned, here: net.room ? 1 : 0, saved: noteSaved, onRematch: () => net.rematch(), link: net.link } : undefined}/>}
     {phase === 'over' && !t && <LessonOver m={m} onExit={onExit}/>}
-    {menu === 'board' && t && <RoundBoard t={t} onWatch={playPair} onClose={() => { if (phase === 'watch' || watchBoard) continueWatch(); else setMenu(null); }} spectating={phase === 'watch' || watchBoard}/>}
+    {menu === 'board' && t && <RoundBoard t={t} onWatch={playPair} onClose={() => { if (!on && (phase === 'watch' || watchBoard)) continueWatch(); else setMenu(null); }} spectating={!on && (phase === 'watch' || watchBoard)}/>}
     {menu === 'panels' && <Modal title="TRAITS, STANDINGS AND UNITS" wide onClose={() => setMenu(null)}><div className="cv-panels">{sidebars}{rival}</div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu(null)} data-pad-default>DONE</Btn></div></Modal>}
-    {menu === 'pause' && <Modal title="PAUSED" onClose={() => setMenu(null)}><p className="cv-lede">The planning clock is stopped while this menu is open.</p><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-testid="cv-resume">RESUME</Btn><Btn onClick={() => setMenu('options')} data-testid="cv-open-options">OPTIONS</Btn><Btn v="danger" onClick={() => setMenu('leave')} data-testid="cv-pause-leave">{session.kind === 'tournament' ? 'LEAVE TOURNAMENT' : 'LEAVE LESSON'}</Btn></div></Modal>}
+    {menu === 'pause' && <Modal title={on ? 'MENU' : 'PAUSED'} onClose={() => setMenu(null)}><p className="cv-lede">{on ? 'Online tables cannot be paused: the clock keeps running while this menu is open.' : 'The planning clock is stopped while this menu is open.'}</p><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-testid="cv-resume">RESUME</Btn><Btn onClick={() => setMenu('options')} data-testid="cv-open-options">OPTIONS</Btn><Btn v="danger" onClick={() => setMenu('leave')} data-testid="cv-pause-leave">{session.kind === 'tournament' ? 'LEAVE TOURNAMENT' : 'LEAVE LESSON'}</Btn></div></Modal>}
     {menu === 'options' && <Modal title="OPTIONS" wide onClose={() => setMenu('pause')}><OptionsPanel settings={settings} onChange={s => { onSettings(s); setSpeed(s.speed); }}/><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu('pause')} data-pad-default data-testid="cv-options-back">DONE</Btn></div></Modal>}
-    {menu === 'leave' && <Modal title={session.kind === 'tournament' ? 'LEAVE THE TOURNAMENT?' : 'LEAVE THIS LESSON?'} onClose={() => setMenu(null)}><p className="cv-lede">{session.kind === 'tournament' ? 'A tournament cannot be resumed after you leave or reload: it will not be saved, counted or awarded. Your records and your other modes are not affected.' : 'Your progress in this lesson is not saved. Completed lessons stay completed.'}</p><div className="cv-modal-actions"><Btn v="danger" onClick={onExit} data-testid="cv-leave-yes">LEAVE</Btn><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-pad-cancel data-testid="cv-leave-no">KEEP PLAYING</Btn></div></Modal>}
+    {menu === 'leave' && <Modal title={session.kind === 'tournament' ? 'LEAVE THE TOURNAMENT?' : 'LEAVE THIS LESSON?'} onClose={() => setMenu(null)}><p className="cv-lede">{on ? 'Leaving hands your seat to a bot for the rest of the tournament, and you cannot rejoin this table. Nothing is added to your records.' : session.kind === 'tournament' ? 'A tournament cannot be resumed after you leave or reload: it will not be saved, counted or awarded. Your records and your other modes are not affected.' : 'Your progress in this lesson is not saved. Completed lessons stay completed.'}</p><div className="cv-modal-actions"><Btn v="danger" onClick={onExit} data-testid="cv-leave-yes">LEAVE</Btn><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-pad-cancel data-testid="cv-leave-no">KEEP PLAYING</Btn></div></Modal>}
     {live && onBoard.length === 0 && !pend && !p.coach && <p className="cv-coach" role="status">{me.bench.some(b => b !== null) ? 'Select a unit on your bench, then a cell on your half of the board.' : 'Buy a unit from the shop below to begin.'}</p>}
     {p.coach && phase !== 'over' && p.coach(snap)}
     {settings.hints && !layout.tiny && phase === 'prep' && !p.coach && <div className="cv-hints" aria-hidden="true"><kbd>1–5</kbd> buy <kbd>R</kbd> reroll <kbd>E</kbd> train <kbd>L</kbd> lock <kbd>G</kbd> ready <kbd>Esc</kbd> pause</div>}
@@ -327,7 +415,7 @@ function RoundBoard({ t, onWatch, onClose, spectating }: { t: Tournament; onWatc
   })}</ul>
   <div className="cv-modal-actions"><Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-board-close">{spectating ? 'CONTINUE' : 'DONE'}</Btn></div></Modal>;
 }
-function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard }: { m: Match; r: BattleResult; seats: ViewUnit[]; onNext: () => void; nameOf: (s: number) => string; tournament: boolean; onBoard: () => void }) {
+function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard, online }: { m: Match; r: BattleResult; seats: ViewUnit[]; onNext: () => void; nameOf: (s: number) => string; tournament: boolean; onBoard: () => void; online?: { eliminated: boolean; left: number; onContinue: () => void } }) {
   const L = m.last!, you = L.winner === 0 ? 'win' : L.winner === null ? 'draw' : 'loss', mine = seats.filter(s => s.side === 0), foes = seats.filter(s => s.side === 1), maxDealt = Math.max(1, ...seats.map(s => r.tally[s.uid]?.dealt ?? 0));
   const n = L.kind === 'neutral' ? neutralFor(L.round) : null, foeName = n ? n.name : nameOf(L.foe ?? -1), row = (s: ViewUnit) => { const tl = r.tally[s.uid], alive = r.survivors.includes(s.uid), d = defOf(s.def); return <li key={s.uid} className={alive ? '' : 'ko'}><Portrait def={s.def}/><span className="n">{d.name}{!alive && <em> fell</em>}</span><i className="bar"><u style={{ width: `${(tl?.dealt ?? 0) / maxDealt * 100}%` }}/></i><b>{tl?.dealt ?? 0}</b>{(tl?.healed ?? 0) > 0 && <small>+{tl.healed} healed</small>}</li>; };
   const gain = L.income[0] ?? 0, me = m.seats[0], lastRound = m.phase !== 'over' && (m.round >= m.roundCap || me.integrity - L.damage[0] <= 0 || m.seats.filter(s => !s.eliminated).length <= 2 && false);
@@ -337,7 +425,7 @@ function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard }: { m: M
     <footer><span className="loss">{L.damage[0] > 0 ? `You lose ${L.damage[0]} Integrity` : 'You keep your Integrity'}{L.kind === 'pvp' && L.damage[1] > 0 && !L.echo ? ` · ${foeName} loses ${L.damage[1]}` : ''}{n && L.winner === 0 ? ' · Reward waiting' : ''}{gain > 0 ? ` · +${gain} Aether next planning` : ''}</span>
       <ReportButton r={r} units={seats} you={0}/>
       {tournament && <Btn v="secondary" onClick={onBoard} data-testid="cv-allfights">ALL FIGHTS</Btn>}
-      <Btn v="primary" onClick={onNext} data-testid="cv-next" data-pad-default>{lastRound ? 'CONTINUE' : `NEXT: ROUND ${m.round + 1}`}</Btn></footer>
+      {online ? (online.eliminated ? <Btn v="primary" onClick={online.onContinue} data-testid="cv-ol-continue" data-pad-default>CONTINUE</Btn> : <span className="cv-nextin" role="timer" data-testid="cv-ol-nextin">NEXT ROUND IN {online.left}s</span>) : <Btn v="primary" onClick={onNext} data-testid="cv-next" data-pad-default>{lastRound ? 'CONTINUE' : `NEXT: ROUND ${m.round + 1}`}</Btn>}</footer>
   </section>;
 }
 function LessonOver({ m, onExit }: { m: Match; onExit: () => void }) { return <div className="cv-scrim over" data-pad-root=""><section className="cv-modal end" role="dialog" aria-modal="true" aria-label="Lesson finished"><h2>PRACTICE MATCH OVER</h2><p className="cv-lede">{m.winner === 0 ? 'You won the practice rounds.' : 'The practice rival won this time.'}</p><div className="cv-modal-actions"><Btn v="primary" onClick={onExit} data-pad-default>BACK</Btn></div></section></div>; }

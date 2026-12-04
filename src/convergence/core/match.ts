@@ -27,6 +27,7 @@ export interface Match {
   v: 2; rules: string; seed: number; round: number; roundCap: number; phase: 'prep' | 'combat' | 'over'; seats: SeatState[]; pool: Record<string, number>; nextUid: number; relics: Record<number, string>; nextRelic: number;
   last: RoundResult | null; history: RoundResult[]; outcome: PairOutcome[] | null; winner: Seat | null; placements: Seat[]; botSeq: number; eliminations: number;
   /** the exact specs and seed of every fight of the round being resolved, so any pairing can be replayed to the same hash */ fights: FightLog[];
+  /** online only: a server-side secret that seeds the fights, so the fight seeds sent to clients reveal nothing about the shop stream */ fightKey?: number;
 }
 export interface FightLog { a: Seat; b: Seat | null; neutral: string | null; specs: BattleSpec[]; seed: number }
 export type Loc = { bench: number } | { cell: number };
@@ -250,7 +251,7 @@ export function battleSpecs(m: Match, seat: Seat = 0): BattleSpec[] {
   return [...seatSpecs(m, m.seats[mine], 0), ...seatSpecs(m, m.seats[other!], 1)];
 }
 export const isNeutralRound = (round: number) => (NEUTRAL_ROUNDS as readonly number[]).includes(round);
-const echoOf = (m: Match, seat: Seat): Seat | null => { const others = alive(m).filter(s => s.id !== seat); return others.length ? others[hash32(m.seed, 'echo', m.round, seat) % others.length].id : null; };
+export const echoOf = (m: Match, seat: Seat): Seat | null => { const others = alive(m).filter(s => s.id !== seat); return others.length ? others[hash32(m.seed, 'echo', m.round, seat) % others.length].id : null; };
 /** alive seats shuffled by a dedicated stream, avoiding last round's pairs when it can; an odd seat fights an echo of another seat's formation */
 export function pairingsFor(m: Match): { a: Seat; b: Seat | null }[] {
   const live = alive(m).map(s => s.id), prev = new Set<string>(); for (const p of m.history[m.history.length - 1]?.pairs ?? []) if (p.b !== null && !p.echo) prev.add(`${Math.min(p.a, p.b)}-${Math.max(p.a, p.b)}`);
@@ -265,11 +266,11 @@ export function pairingsFor(m: Match): { a: Seat; b: Seat | null }[] {
 const lossDamage = (round: number, survivors: number) => Math.min(RULES.dmgCap, RULES.dmgBase + Math.floor(round / RULES.dmgRamp) + survivors);
 
 /** locks every formation and fights the round for all seats; returns the local seat's battle for playback. Nothing is applied to the roster until `resolve` */
-export function fight(m: Match, seat: Seat = 0): BattleResult | null {
+export function fight(m: Match, seat: Seat = 0, tap?: (f: FightLog, r: BattleResult) => void): BattleResult | null {
   if (m.phase !== 'prep') return null;
   for (const s of m.seats) while (s.pending.length) { if (!choose(m, s.id, firstLegal(s)).ok) s.pending.shift(); }
   m.phase = 'combat'; const neutral = neutralFor(m.round), outcome: PairOutcome[] = []; let view: BattleResult | null = null, viewPair: PairOutcome | null = null;
-  m.fights = []; const run = (specs: BattleSpec[], key: number, a: Seat, b: Seat | null, nid: string | null) => { const seed = hash32(m.seed, 'fight', m.round, key); m.fights.push({ a, b, neutral: nid, specs, seed }); return simulate(specs, seed); };
+  m.fights = []; const run = (specs: BattleSpec[], key: number, a: Seat, b: Seat | null, nid: string | null) => { const seed = hash32(m.fightKey ?? m.seed, 'fight', m.round, key), f: FightLog = { a, b, neutral: nid, specs, seed }; m.fights.push(f); const r = simulate(specs, seed); tap?.(f, r); return r; };
   const count = (r: BattleResult, a: number[]): [number, number] => { let x = 0, y = 0; for (const u of r.survivors) { if (a.includes(u)) x++; else y++; } return [x, y]; };
   if (neutral) {
     for (const s of alive(m)) {

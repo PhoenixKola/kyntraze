@@ -1,0 +1,65 @@
+{
+  "when": "2026-12-03T21:43:08.418Z",
+  "tables": 4,
+  "humans": 14,
+  "rounds": 23,
+  "wallSeconds": 13.8,
+  "cpuMs": 5829,
+  "cpuShareOfWall": 0.42,
+  "heapGrowthMB": 51.8,
+  "peakRssMB": 153,
+  "tickMs": {
+    "p50": 0,
+    "p95": 1.02,
+    "p99": 11.55,
+    "max": 61,
+    "n": 2802
+  },
+  "eightHumanClientBytes": {
+    "perClientTotalKB": 730,
+    "perRoundKB": 31.7,
+    "largestFrameKB": 15.1,
+    "byType": {
+      "welcome": {
+        "n": 8,
+        "bytes": 608,
+        "max": 76
+      },
+      "room": {
+        "n": 100,
+        "bytes": 76615,
+        "max": 841
+      },
+      "state": {
+        "n": 675,
+        "bytes": 3364174,
+        "max": 6482
+      },
+      "fight": {
+        "n": 145,
+        "bytes": 139011,
+        "max": 1522
+      },
+      "result": {
+        "n": 184,
+        "bytes": 1698352,
+        "max": 15414
+      },
+      "reject": {
+        "n": 1422,
+        "bytes": 161274,
+        "max": 134
+      },
+      "roster": {
+        "n": 968,
+        "bytes": 493656,
+        "max": 513
+      },
+      "over": {
+        "n": 8,
+        "bytes": 43799,
+        "max": 6649
+      }
+    }
+  }
+}
