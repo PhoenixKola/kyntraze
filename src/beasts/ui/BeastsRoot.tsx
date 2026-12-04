@@ -21,7 +21,7 @@ import { World } from './World';
 import { Party } from './Party';
 import { JournalScreen, Records } from './Journal';
 import { BattleResult, Dialogue, EvolutionScene, OptionsPanel, Sanctuary, Shop, setUidNames, type Line } from './Misc';
-import { Btn, Coin, Modal } from './kit';
+import { Btn, Coin, Modal, Icon, MenuBtn } from './kit';
 import { Duel } from './Duel';
 import '../beasts.css';
 
@@ -187,7 +187,11 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
   if (screen === 'battle' && battle) return wrap(<Battle key={battle.seed} start={battle.state} mood={MOOD_OF[battle.zone] ?? 'meadow'} options={journal.options} title={battle.title} seed={battle.seed} canBind={!battle.opponent} onDone={onBattleDone}/>);
   const z = ZONE_BY_ID[journal.zone];
   return wrap(<main className="bs-worldscreen" data-testid="bs-worldscreen">
-    <header className="bs-hud"><div className="bs-hud-l"><b>{z.name}</b><small>Chapter {chapterOf(journal)} · {journal.keeper.name}</small></div><div className="bs-hud-r"><Coin n={journal.coins}/><Btn v="quiet" onClick={() => setScreen('party')} data-testid="hud-party">Party <kbd>P</kbd></Btn><Btn v="quiet" onClick={() => { setJournalTab('species'); setScreen('journal'); }} data-testid="hud-journal">Journal <kbd>J</kbd></Btn><Btn v="quiet" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel>Menu <kbd>Esc</kbd></Btn></div></header>
+    <header className="bs-hud"><div className="bs-hud-l"><span className="bs-hud-crest" aria-hidden><Icon n="compass" size={22}/></span><span className="bs-hud-name"><b>{z.name}</b><small>Chapter {chapterOf(journal)} · {journal.keeper.name}</small></span></div>
+      <div className="bs-hud-r"><span className="bs-hud-coins" title="Coins"><Coin n={journal.coins}/></span>
+        <button type="button" className="bs-hud-btn" onClick={() => setScreen('party')} data-testid="hud-party"><Icon n="party" size={20}/><b>Party</b><kbd>P</kbd></button>
+        <button type="button" className="bs-hud-btn" onClick={() => { setJournalTab('species'); setScreen('journal'); }} data-testid="hud-journal"><Icon n="book" size={20}/><b>Journal</b><kbd>J</kbd></button>
+        <button type="button" className="bs-hud-btn" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel><Icon n="cog" size={20}/><b>Menu</b><kbd>Esc</kbd></button></div></header>
     {area && <World journal={journal} area={area} start={start} spotVisible={spotVisible} spotDone={spotDone} onWild={startWild} onSpot={onSpot} onExit={onExitZone} onMove={onMove} paused={worldPaused}/>}
     {dlg && <Dialogue lines={dlg.lines} onDone={() => { const t = dlg.then; setDlg(null); t?.(); }}/>}
     {result && <BattleResult outcome={result.o} title={result.title} onClose={() => { const a = result.after; setResult(null); a(); }}/>}
@@ -195,7 +199,11 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
     {shop && <Shop journal={journal} edit={edit} onClose={() => setShop(false)}/>}
     {sanct && <Sanctuary edit={edit} onClose={() => setSanct(false)}/>}
     {opts && <OptionsPanel options={journal.options} onChange={setOptions} onClose={() => setOpts(false)} onExport={exportNow} onImport={importNow} onReset={resetNow} unlockAll={unlockAll}/>}
-    {menu && <Modal title="Paused" onClose={() => setMenu(false)} actions={<Btn v="primary" onClick={() => setMenu(false)} data-pad-default data-testid="menu-resume">Resume</Btn>}><div className="bs-pause"><Btn onClick={() => { setMenu(false); setOpts(true); }} data-testid="menu-options">Options</Btn><Btn onClick={() => { setMenu(false); setScreen('records'); }}>Records</Btn><Btn onClick={() => { setMenu(false); setScreen('home'); }} data-testid="menu-home">Save &amp; leave to menu</Btn></div></Modal>}
+    {menu && <Modal title="Paused" onClose={() => setMenu(false)}><div className="bs-pause">
+      <MenuBtn v="primary" icon="compass" label="Resume" hint="Back to the adventure" onClick={() => setMenu(false)} data-pad-default data-testid="menu-resume"/>
+      <MenuBtn icon="party" label="Party" hint="Team, storage and techniques" onClick={() => { setMenu(false); setScreen('party'); }}/>
+      <MenuBtn icon="book" label="Field Journal" hint="Species, quests, atlas and milestones" onClick={() => { setMenu(false); setJournalTab('species'); setScreen('journal'); }}/>
+      <div className="bs-tiles"><button type="button" className="bs-tile" onClick={() => { setMenu(false); setOpts(true); }} data-testid="menu-options"><Icon n="cog" size={22}/><b>Options</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); setScreen('records'); }}><Icon n="scroll" size={22}/><b>Records</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); setScreen('home'); }} data-testid="menu-home"><Icon n="back" size={22}/><b>Save &amp; exit</b></button></div></div></Modal>}
     {chapterCard && <div className="bs-chapter" role="status" data-testid="bs-chapter"><small>Chapter {chapterCard}</small><h2>{story_chapter(chapterCard)}</h2></div>}
   </main>);
 }

@@ -22,7 +22,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
   useEffect(() => { p.current = start; setPos(start); path.current = []; exiting.current = false; }, [area, start]);
   useEffect(() => {
     const dn = (e: KeyboardEvent) => { if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys.current.add(k); path.current = []; if (k.startsWith('arrow')) e.preventDefault(); }
-      if ((k === 'e' || k === 'enter' || k === ' ') && !pausedRef.current && !(e.target instanceof HTMLButtonElement)) { const s = near(p.current); if (s) { e.preventDefault(); onSpot(s); } } };
+      if ((k === 'e' || k === 'enter' || k === ' ') && !pausedRef.current && !(e.target instanceof HTMLButtonElement && k !== 'e')) { const s = near(p.current); if (s) { e.preventDefault(); onSpot(s); } } };
     const up = (e: KeyboardEvent) => { keys.current.delete(e.key.toLowerCase()); }; const blur = () => keys.current.clear();
     window.addEventListener('keydown', dn); window.addEventListener('keyup', up); window.addEventListener('blur', blur); return () => { window.removeEventListener('keydown', dn); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
   }, [near, onSpot]);

@@ -33,9 +33,36 @@ export function Btn({ v = 'secondary', children, className = '', why, ...p }: Bu
   return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
 }
 export const Panel = ({ title, children, className = '', right }: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) => <section className={`bs-panel ${className}`}>{(title || right) && <header><h3>{title}</h3>{right}</header>}{children}</section>;
+export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt';
+const ICON: Record<IconId, string> = {
+  book: 'M4 4.5C4 3.7 4.7 3 5.5 3H11v16H5.5C4.7 19 4 18.3 4 17.5v-13zM20 4.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5v-13zM6 21h12',
+  compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5L13.4 13.4 8.5 15.5l2.1-4.9 4.9-2.1z',
+  swords: 'M4 4l8 8M4 4h4M4 4v4M20 4l-8 8M20 4h-4M20 4v4M10 14l-5 5M14 14l5 5M3 21l3-3M21 21l-3-3',
+  map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6zM9 4v14M15 6v14',
+  scroll: 'M7 3h11a2 2 0 0 1 2 2v1H9a2 2 0 0 0-2 2v10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h11v9a3 3 0 0 1-3 3H8M12 12h5M12 15h4',
+  cog: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10.5 2.5h3l.5 2.4 1.9.8 2.1-1.3 2.1 2.1-1.3 2.1.8 1.9 2.4.5v3l-2.4.5-.8 1.9 1.3 2.1-2.1 2.1-2.1-1.3-1.9.8-.5 2.4h-3l-.5-2.4-1.9-.8-2.1 1.3-2.1-2.1 1.3-2.1-.8-1.9-2.4-.5v-3l2.4-.5.8-1.9-1.3-2.1 2.1-2.1 2.1 1.3 1.9-.8z',
+  back: 'M15 5l-7 7 7 7M8 12h12',
+  shield: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6l8-3zM12 6v12',
+  swap: 'M5 8h13l-3-3M19 16H6l3 3M18 8l-3 3M6 16l3-3',
+  bag: 'M6 8h12l1 12H5L6 8zM9 8V6a3 3 0 0 1 6 0v2M9 13h6',
+  seal: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  run: 'M13 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM9 20l2.5-5-2-2 1-4.5 3 1.5 2.5 2.5M15 21l-2-5M7 11l-2.5 1M13 9l3-1.5',
+  party: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 20c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14 15c.6-.3 1.3-.5 2-.5 2.5 0 4.5 1.8 4.5 4.5',
+  duel: 'M12 3l2.4 5.4 5.6.6-4.2 3.8 1.3 5.7L12 15.6 6.9 18.5l1.3-5.7L4 9l5.6-.6L12 3z',
+  bolt: 'M13 2L5 13h6l-1 9 9-12h-6z',
+};
+export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => <svg className="bs-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICON[n]}/></svg>;
+/** Large ornate menu plate with a medallion icon, label, hint and a sheen on hover. */
+export function MenuBtn({ icon, label, hint, v = 'secondary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; hint?: string; v?: 'primary' | 'secondary' }) {
+  return <button type="button" {...p} className={`bs-mb ${v} ${className}`}><span className="bs-mb-med"><Icon n={icon} size={26}/></span><span className="bs-mb-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><span className="bs-mb-go" aria-hidden>›</span></button>;
+}
+/** Square battle command tile: round icon on top, label beneath. */
+export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; sub?: string; tone?: 'quiet' | 'gold' | 'danger'; why?: string }) {
+  return <button type="button" {...p} className={`bs-act ${tone} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}><span className="bs-act-i"><Icon n={icon} size={22}/></span><b>{label}</b>{sub && <small>{sub}</small>}</button>;
+}
 export function Bar({ value, max, kind, label }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string }) {
   const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
-  return <div className={`bs-bar ${tone}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-label={label ?? kind}><i style={{ width: `${p * 100}%` }}/></div>;
+  return <div className={`bs-bar ${tone}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-label={label ?? kind}><u style={{ width: `${p * 100}%` }}/><i style={{ width: `${p * 100}%` }}/></div>;
 }
 const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);
 export const creatureUrl = (id: string) => bArt(`${GD.has(id) ? 'gd' : 'sp'}/${id}.webp`);
