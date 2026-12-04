@@ -8,15 +8,17 @@ const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
 export const isCompatRoute = () => { try { const q = new URLSearchParams(location.search); return q.get('qa') === '1' || q.has('seed') || q.has('arena') || q.has('hero') || q.has('ascend') || q.has('unlock') || q.get('legacy') === '1'; } catch { return false; } };
 interface Props { onEnter: () => void; onQuick: () => void; onSettings: () => void; onArchives: () => void; onLaunch: (g: GameId) => void; onHorizons: () => void; best: string; resume?: boolean }
 const CREDITS: [string, string][] = [
-  ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'], ['Artwork', 'Original art generated with ImageGen from the project art bible, then cleaned and composed by hand'],
-  ['Music & sound', 'Synthesised in the browser by the game; no third-party recordings'], ['Engine & libraries', 'React, Phaser, Vite, TypeScript (MIT)'], ['Notices', 'Full third-party licence notices: LICENSE-NOTICES.md in the project'],
+  ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'], ['Artwork', 'Original, generated with ImageGen and finished by hand'],
+  ['Music & sound', 'Synthesised in the browser, no recordings'], ['Engine & libraries', 'React, Phaser, Vite, TypeScript (MIT)'], ['Licences', 'See LICENSE-NOTICES.md'],
 ];
 function Credits({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const prev = document.activeElement; ref.current?.querySelector<HTMLElement>('button')?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', k, true); return () => { window.removeEventListener('keydown', k, true); (prev as HTMLElement | null)?.focus?.(); }; }, [onClose]);
   return <div className="nxq-scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} data-pad-root><section ref={ref} className="nx-card nx-credits" role="dialog" aria-modal="true" aria-label="Credits" data-testid="credits">
-    <header><div><small>KYNTRAZE</small><h2>Credits</h2></div><button type="button" className="nxq-x" onClick={onClose} aria-label="Close credits" data-pad-cancel data-testid="credits-close"><Glyph n="close" size={18}/></button></header>
-    <dl>{CREDITS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section></div>;
+    <button type="button" className="nxq-x" onClick={onClose} aria-label="Close credits" data-pad-cancel data-testid="credits-close"><Glyph n="close" size={18}/></button>
+    <header><img src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false}/><h2>KYNTRAZE</h2><p>Credits</p></header>
+    <dl>{CREDITS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <footer>Six games. One living world.</footer></section></div>;
 }
 export function UniversalTitle({ onEnter, onQuick, onSettings, onArchives, onLaunch, onHorizons, best, resume }: Props) {
   const [credits, setCredits] = useState(false), compat = isCompatRoute();

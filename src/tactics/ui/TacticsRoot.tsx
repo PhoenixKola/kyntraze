@@ -23,6 +23,7 @@ import { WorldScreen, type Origin } from './WorldScreen';
 import '../tactics.css';
 import '../campaign.css';
 import '../b52.css';
+import '../expedition-buttons.css';
 import '../fix58.css';
 
 type Mode = 'practice' | 'contract';
