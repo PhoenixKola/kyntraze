@@ -9,7 +9,7 @@ import { Modal } from './Trial';
 import { TIER } from './data';
 import { FormsPanel, hasFormsTab } from './Forms';
 
-const PAGE = 12, COLS = 4;
+const PAGE = 9999, COLS = 4;
 const COMPS: { name: string; units: string[]; plan: string }[] = [
   { name: 'Aetherfall Bastion', units: ['aegis', 'lancer', 'cantor', 'scribe', 'citadel_bulwark', 'sora'], plan: 'Everyone opens shielded. Hold the front with Aegis and the Bulwark, let Lancer and Sora finish from behind.' },
   { name: 'Ashen Rush', units: ['bruiser', 'pursuer', 'channeler', 'kai', 'sov_arm', 'fledgling'], plan: 'Extra starting energy means spells fire at once. Strike first, before slower teams are ready.' },
@@ -50,7 +50,6 @@ export function Compendium({ onExit }: { onExit: () => void }) {
             onClick={() => setSel(x.id)} onFocus={() => setSel(x.id)} onKeyDown={e => move(e, i)} aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}`}><span className="art"><Portrait def={x.id}/></span><span className="nm">{x.name}</span><span className="mt"><TierGem tier={x.tier}/><TraitChip id={x.origin}/></span></button>)}
           {!shown.length && <p className="cv-empty" role="status">No unit matches these filters.</p>}
         </div>
-        <nav className="cv-pager" aria-label="Pages"><Btn onClick={() => setPage(pg - 1)} why={pg === 0 ? 'First page.' : undefined} data-testid="cv-comp-prev">‹ PREV</Btn><span data-testid="cv-comp-page">PAGE {pg + 1} / {pages}</span><Btn onClick={() => setPage(pg + 1)} why={pg >= pages - 1 ? 'Last page.' : undefined} data-testid="cv-comp-next">NEXT ›</Btn></nav>
         <section className="cv-comps" aria-label="Suggested compositions"><h2>SUGGESTED COMPOSITIONS</h2><div className="row">{COMPS.map(c => { const st = activeTraits(c.units).filter(t => t.tier >= 0).slice(0, 2);
           return <article key={c.name} className="cv-comp-card"><h3>{c.name}</h3><div className="faces">{c.units.map(id => <button key={id} type="button" onClick={() => { setSel(id); setOrigin('all'); setRole('all'); setTier(0); setQ(''); }} aria-label={`Show ${defOf(id).name}`}><Portrait def={id}/></button>)}</div><p>{c.plan}</p><div className="cv-chips">{st.map(t => <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier}/>)}</div></article>; })}</div></section>
       </section>

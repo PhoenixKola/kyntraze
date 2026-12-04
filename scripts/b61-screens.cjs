@@ -6,7 +6,7 @@ fs.mkdirSync(out, { recursive: true }); const sleep = ms => new Promise(r => set
   const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: W, height: H } })).newPage(); const errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 240)); }); page.on('pageerror', e => errs.push('pageerror ' + String(e).slice(0, 300)));
   const shot = async n => { await sleep(500); await page.screenshot({ path: path.join(out, `${n}-${W}x${H}.png`) }); };
-  await page.goto(`http://127.0.0.1:${port}/?beasts=1&unlock=all`); await page.getByTestId('bs-home').waitFor(); await sleep(600); await shot('h-home');
+  await page.goto(`http://127.0.0.1:${port}/?unlock=all`); await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-home').waitFor(); await sleep(600); await shot('h-home');
   await page.getByTestId('bs-continue').click(); await sleep(1500);
   for (let i = 0; i < 14; i++) { if (await page.getByTestId('bs-dialogue').count()) { await page.keyboard.press('Enter'); await sleep(150); } else break; }
   await sleep(3500); await shot('h-world');

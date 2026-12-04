@@ -12,7 +12,7 @@ import { Modal } from './Trial';
 export type LoreTab = 'traits' | 'relics' | 'doctrines' | 'mechanics' | 'neutrals';
 export const LORE_TABS: { v: LoreTab; label: string }[] = [{ v: 'traits', label: 'TRAITS' }, { v: 'relics', label: 'RELICS' }, { v: 'doctrines', label: 'DOCTRINES' }, { v: 'mechanics', label: 'MECHANICS' }, { v: 'neutrals', label: 'NEUTRALS' }];
 interface Card { id: string; name: string; tag: string; text: string[]; img?: string; units?: string[] }
-const PAGE = 8;
+const PAGE = 999;
 const MECH: Card[] = [
   { id: 'econ', name: 'Aether and interest', tag: 'ECONOMY', text: [`Each round you earn ${RULES.baseIncome} Aether, plus a win or loss streak bonus.`, `Every 10 Aether you hold earns 1 more at the start of the round, up to ${RULES.interestCap}. Saving is a real choice.`, `Shop rerolls cost ${RULES.reroll} Aether. Training costs ${RULES.xpCost} Aether for ${RULES.xpBuy} XP.`], img: 'ico/aether.webp' },
   { id: 'level', name: 'Level and the shop', tag: 'GROWTH', text: [`You start at level ${RULES.level} and can reach ${RULES.maxLevel}. Level raises the number of units you may field and the odds of higher tiers in your shop.`, 'Three copies of a unit combine into the next rank. Combining keeps your relics.'], img: 'ico/level.webp' },
@@ -36,7 +36,6 @@ export function Lore({ tab }: { tab: LoreTab }) {
     <div className="cv-loregrid">{shown.map(c => <article key={c.id} className="cv-lorecard" data-testid={`cv-lore-card-${c.id}`}>
       {c.img && <button type="button" className="art" onClick={() => setBig(c)} aria-label={`Enlarge ${c.name}`}><img src={cvArt(c.img)} alt="" loading="lazy" draggable={false}/></button>}
       <div className="txt"><small>{c.tag}</small><h3>{c.name}</h3>{c.text.map((t, i) => <p key={i}>{t}</p>)}{c.units && <div className="faces">{c.units.map((d, i) => <span key={i} title={defOf(d).name}><Portrait def={d}/></span>)}</div>}</div></article>)}</div>
-    <nav className="cv-pager" aria-label="Pages"><Btn onClick={() => setPage(pg - 1)} why={pg === 0 ? 'First page.' : undefined} data-testid="cv-lore-prev">‹ PREV</Btn><span data-testid="cv-lore-page">PAGE {pg + 1} / {pages}</span><Btn onClick={() => setPage(pg + 1)} why={pg >= pages - 1 ? 'Last page.' : undefined} data-testid="cv-lore-next">NEXT ›</Btn></nav>
     {big?.img && <Modal title={big.name.toUpperCase()} wide onClose={() => setBig(null)}><div className="cv-zoomed"><img className="cv-lorebig" src={cvArt(big.img)} alt={big.name}/></div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setBig(null)} data-pad-default data-testid="cv-lore-close">CLOSE</Btn></div></Modal>}
   </section>;
 }

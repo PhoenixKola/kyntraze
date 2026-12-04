@@ -203,7 +203,7 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: 
     let res: BattleResult | null; if (t) res = playRound(t, 0); else { prepareBot(m); res = fight(m); }
     if (!res) return; setResult(null);
     const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell })); setFightLog({ round: m.round, seats: units }); tally(res, units, m.round); bump();
-    setTimeout(() => { scene.play(res, units, rr => { setResult(rr); setPhase('result'); cvSfx(rr.winner === 0 ? 'win' : rr.winner === 1 ? 'lose' : 'tick'); }); scene.setSpeed(speed); setPaused(false); setPhase('combat'); setBanner(null); }, reduced ? 350 : 900);
+    setTimeout(() => { scene.play(res, units, rr => { setResult(rr); cvSfx(rr.winner === 0 ? 'win' : rr.winner === 1 ? 'lose' : 'tick'); scene.celebrate(rr.winner); setBanner(rr.winner === 0 ? 'VICTORY' : rr.winner === 1 ? 'DEFEAT' : 'DRAW'); setTimeout(() => { setBanner(null); setPhase('result'); }, reduced ? 400 : 1500); }); scene.setSpeed(speed); setPaused(false); setPhase('combat'); setBanner(null); }, reduced ? 350 : 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, scene, m, t, speed, reduced]);
   const ready = on ? onlineReady : startFight;
