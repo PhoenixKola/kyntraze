@@ -1,0 +1,117 @@
+/** Practice academy: eight state-checked drills. Every objective is verified from sim events and positions, never from timers alone. */
+import { HEROES } from '../content/kits';
+import type { Match } from './sim';
+import { buildLineup } from './lineup';
+import { Rng } from './rng';
+import { FIELD, GOAL_BOT, GOAL_TOP, type Ev, type HeroId, type MatchCfg } from './types';
+
+export interface DrillDef { id: string; name: string; blurb: string; steps: string; unit: string; target: number; limit: number; gold: number; silver: number; mode: '1v1' | '2v2'; opponents: 'none' | 'idle' | 'bot' }
+export const DRILLS: DrillDef[] = [
+  { id: 'move_aim', name: 'Move and Aim', blurb: 'Learn your movement and boost.', steps: 'Touch each lit beacon in order. Hold Shift to boost between them.', unit: 'beacons', target: 6, limit: 45, gold: 22, silver: 32, mode: '1v1', opponents: 'none' },
+  { id: 'strikes', name: 'Strike Timing', blurb: 'Quick taps and charged strikes.', steps: 'Strike the core through the ring. Tap for a quick strike, hold to charge power.', unit: 'rings', target: 5, limit: 60, gold: 30, silver: 45, mode: '1v1', opponents: 'none' },
+  { id: 'banks', name: 'Bank Shots', blurb: 'Use the walls to beat the keeper.', steps: 'Score after the core bounces off a wall. Direct goals do not count.', unit: 'bank goals', target: 3, limit: 100, gold: 50, silver: 75, mode: '1v1', opponents: 'idle' },
+  { id: 'pass_receive', name: 'Pass and Receive', blurb: 'Move the core to a teammate.', steps: 'Pass (right click or K) to your teammate. They relocate after each completed pass.', unit: 'passes', target: 5, limit: 80, gold: 40, silver: 60, mode: '2v2', opponents: 'idle' },
+  { id: 'boost_intercept', name: 'Boost and Intercept', blurb: 'Cut off incoming shots.', steps: 'The core is fired at your goal. Boost across and touch it before it gets past the line.', unit: 'intercepts', target: 5, limit: 60, gold: 30, silver: 45, mode: '1v1', opponents: 'none' },
+  { id: 'saves', name: 'Goalkeeping', blurb: 'Defend your goal.', steps: 'Shots come from all over. Block each one with your body or a strike. Four goals conceded fails the drill.', unit: 'saves', target: 5, limit: 100, gold: 45, silver: 70, mode: '1v1', opponents: 'none' },
+  { id: 'abilities_forms', name: 'Abilities and Awakening', blurb: 'Your whole kit in one run.', steps: 'Use Ability 1, Ability 2 and your Signature, then press F to awaken. Resonance is pre-charged.', unit: 'steps', target: 4, limit: 90, gold: 30, silver: 55, mode: '1v1', opponents: 'none' },
+  { id: 'scrimmage', name: 'Scrimmage', blurb: 'A short match against a beginner bot.', steps: 'Score two goals before the clock runs out. Passing and abilities all count.', unit: 'goals', target: 2, limit: 150, gold: 60, silver: 100, mode: '1v1', opponents: 'bot' },
+];
+export const DRILL_BY_ID: Record<string, DrillDef> = Object.fromEntries(DRILLS.map(d => [d.id, d]));
+export interface Marker { x: number; y: number; r: number; col: string; label?: string; on?: boolean }
+export type DrillState = 'ready' | 'running' | 'done' | 'failed';
+const M = FIELD.h / 2, CY = (GOAL_TOP + GOAL_BOT) / 2;
+
+export function drillConfig(def: DrillDef | null, hero: HeroId, seed: number, arena: string): MatchCfg {
+  const base = buildLineup({ mode: def?.mode ?? '1v1', hero, difficulty: 'initiate', seed, clubName: 'Practice', arena, duration: 600, goalLimit: def?.id === 'scrimmage' ? 2 : 0, practice: true, humanName: 'You' });
+  const seats = base.seats.map(s => {
+    if (s.human) return { ...s, resonance: def?.id === 'abilities_forms' ? HEROES[hero].forms[1].threshold + 2 : 0 };
+    const mate = s.team === 0; if (mate) return { ...s, idle: true, bot: undefined };
+    return def?.opponents === 'bot' ? s : { ...s, idle: true, bot: undefined };
+  });
+  return { ...base, seats, duration: def?.id === 'scrimmage' ? 180 : 600, noClock: def?.id !== 'scrimmage', overtime: 0 };
+}
+
+export class Drill {
+  state: DrillState = 'ready'; elapsed = 0; progress = 0; hint = ''; markers: Marker[] = []; misses = 0; flash = 0;
+  private rng: Rng; private beacon = 0; private touched = false; private wall = 0; private wait = 0; private spot = 0; private steps = new Set<string>(); private fired = false; private idle = 0;
+  constructor(readonly def: DrillDef, seed: number) { this.rng = new Rng(seed ^ 0x77aa31); this.hint = def.steps; }
+  get target() { return this.def.target; }
+  get left() { return Math.max(0, this.def.limit - this.elapsed); }
+  get medal(): 0 | 1 | 2 | 3 { if (this.state !== 'done') return 0; return this.elapsed <= this.def.gold ? 3 : this.elapsed <= this.def.silver ? 2 : 1; }
+
+  /** Called after every sim step. Mutates only practice-owned objects (core placement, idle seats, energy). */
+  step(m: Match, evs: Ev[]) {
+    if (this.state === 'done' || this.state === 'failed') return;
+    const me = m.players.find(p => p.human); if (!me || m.phase === 'ended') return;
+    if (m.phase !== 'live') return;
+    if (this.state === 'ready') { this.state = 'running'; this.setup(m); }
+    this.elapsed += 1 / 60; me.energy = 100;
+    if (this.elapsed >= this.def.limit) { this.state = 'failed'; this.hint = 'Out of time. Try again.'; this.markers = []; return; }
+    switch (this.def.id) {
+      case 'move_aim': this.moveAim(m, me); break; case 'strikes': this.strikes(m, me, evs); break; case 'banks': this.banks(m, me, evs); break;
+      case 'pass_receive': this.pass(m, me, evs); break; case 'boost_intercept': this.intercept(m, me, evs); break; case 'saves': this.saves(m, me, evs); break;
+      case 'abilities_forms': this.kit(m, me, evs); break; case 'scrimmage': this.scrimmage(m, evs); break;
+    }
+    if (this.progress >= this.def.target) { this.state = 'done'; this.markers = []; this.hint = 'Drill complete.'; }
+  }
+  private place(m: Match, x: number, y: number) { const c = m.core; c.x = x; c.y = y; c.vx = 0; c.vy = 0; c.spin = 0; c.curve = 0; c.curveX = 0; c.curveY = 0; c.lastX = x; c.lastY = y; }
+  private fire(m: Match, x: number, y: number, tx: number, ty: number, speed: number) { this.place(m, x, y); const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy) || 1; m.core.vx = (dx / d) * speed; m.core.vy = (dy / d) * speed; }
+  private setup(m: Match) {
+    const me = m.players.find(p => p.human)!;
+    switch (this.def.id) {
+      case 'move_aim': this.place(m, FIELD.w / 2, M); this.beacons(); break;
+      case 'strikes': this.ring(m); break;
+      case 'banks': this.place(m, 760, M); break;
+      case 'pass_receive': { this.place(m, me.x + 80, me.y); this.moveMate(m); break; }
+      case 'boost_intercept': this.place(m, 1100, M); break;
+      case 'saves': this.place(m, FIELD.w / 2, M); me.x = 200; me.y = M; this.wait = 1.5; break;
+      default: break;
+    }
+  }
+  private beacons() {
+    const pts = [[420, 220], [1180, 220], [1180, 690], [420, 690], [800, 450], [1380, 450]]; this.markers = pts.map(([x, y], i) => ({ x, y, r: 36, col: '#ffd070', label: String(i + 1), on: i === this.beacon }));
+  }
+  private moveAim(_m: Match, me: { x: number; y: number }) {
+    const b = this.markers[this.beacon]; if (!b) return; if (Math.hypot(me.x - b.x, me.y - b.y) < b.r + 26) { this.progress++; this.beacon++; this.flash = 1; this.markers.forEach((k, i) => (k.on = i === this.beacon)); if (this.beacon >= this.markers.length) this.markers = []; }
+  }
+  private ring(m: Match) { const x = 1000 + this.rng.range(0, 380), y = 160 + this.rng.range(0, 580); this.markers = [{ x, y, r: 62, col: '#8ff0ff', label: '◎' }]; this.place(m, 560 + this.rng.range(0, 160), 200 + this.rng.range(0, 500)); this.touched = false; this.idle = 0; }
+  private strikes(m: Match, _me: unknown, evs: Ev[]) {
+    for (const e of evs) if (e.t === 'strike') this.touched = true;
+    const r = this.markers[0], c = m.core; if (!r) return;
+    if (this.touched && Math.hypot(c.x - r.x, c.y - r.y) < r.r && Math.hypot(c.vx, c.vy) > 120) { this.progress++; this.flash = 1; if (this.progress < this.def.target) this.ring(m); return; }
+    if (Math.hypot(c.vx, c.vy) < 25) { this.idle += 1 / 60; if (this.idle > (this.touched ? 2.2 : 12)) this.ring(m); } else this.idle = 0;
+  }
+  private banks(m: Match, _me: unknown, evs: Ev[]) {
+    for (const e of evs) { if (e.t === 'strike') this.wall = 0; if (e.t === 'wall') this.wall++; if (e.t === 'goal') { if (e.team === 0 && this.wall > 0 && !e.own) { this.progress++; this.flash = 1; this.hint = `Bank goal ${this.progress} of ${this.def.target}.`; } else if (e.team === 0) this.hint = 'That went straight in. Bounce it off a wall first.'; this.wall = 0; } }
+    void m;
+  }
+  private moveMate(m: Match) {
+    const mate = m.players.find(p => !p.human && p.team === 0)!, spots = [[900, 200], [900, 700], [1250, 450], [600, 170], [600, 730], [1100, 300]], s = spots[this.spot++ % spots.length]; mate.x = s[0]; mate.y = s[1]; mate.vx = 0; mate.vy = 0; this.markers = [{ x: s[0], y: s[1], r: 44, col: '#7dffb0', label: '↯' }];
+  }
+  private pass(m: Match, me: { idx: number; x: number; y: number }, evs: Ev[]) {
+    for (const e of evs) if (e.t === 'pass') { const mate = m.players.find(p => !p.human && p.team === 0)!; if (e.from === me.idx && e.to === mate.idx) { this.progress++; this.flash = 1; if (this.progress < this.def.target) { this.moveMate(m); this.place(m, me.x + 70, me.y); } } }
+    const c = m.core; if (Math.hypot(c.vx, c.vy) < 20 && Math.hypot(c.x - me.x, c.y - me.y) > 600) this.place(m, me.x + 70, me.y);
+  }
+  private intercept(m: Match, me: { x: number }, evs: Ev[]) {
+    const c = m.core;
+    for (const e of evs) if (e.t === 'touch' && m.players[e.p]?.human && this.fired) { this.progress++; this.flash = 1; this.fired = false; this.wait = 0.9; }
+    if (this.wait > 0) { this.wait -= 1 / 60; if (this.wait <= 0) this.launchIntercept(m); return; }
+    if (!this.fired) { this.launchIntercept(m); return; }
+    if (c.x < 150 || Math.hypot(c.vx, c.vy) < 40) { this.misses++; this.fired = false; this.wait = 0.8; this.hint = 'Missed. Boost earlier to cut across.'; }
+    void me;
+  }
+  private launchIntercept(m: Match) { const y = 120 + this.rng.range(0, 660); this.fire(m, 1300, y, 0, CY + this.rng.range(-80, 80), 560 + this.rng.range(0, 160)); this.fired = true; this.hint = 'Shot incoming. Boost and touch the core.'; }
+  private saves(m: Match, me: { x: number; y: number }, evs: Ev[]) {
+    if (this.wait > 0) { this.wait -= 1 / 60; if (this.wait <= 0) { const sx = 520 + this.rng.range(0, 700), sy = 120 + this.rng.range(0, 660); this.fire(m, sx, sy, 30, CY + this.rng.range(-70, 70), 720 + this.rng.range(0, 160)); this.fired = true; } return; }
+    if (!this.fired) { this.wait = 1.2; return; }
+    for (const e of evs) { if (e.t === 'touch' && m.players[e.p]?.human) { this.progress++; this.flash = 1; this.fired = false; this.wait = 1.2; this.hint = `Blocked ${this.progress} of ${this.def.target}.`; return; } if (e.t === 'goal') { this.misses++; this.fired = false; this.wait = 2.8; this.hint = `Conceded ${this.misses} of 4.`; if (this.misses >= 4) { this.state = 'failed'; this.hint = 'Four conceded. Try again.'; } return; } }
+    if (Math.hypot(m.core.vx, m.core.vy) < 30) { this.fired = false; this.wait = 0.6; }
+    void me;
+  }
+  private kit(m: Match, me: { idx: number }, evs: Ev[]) {
+    for (const e of evs) { if (e.t === 'ability' && e.p === me.idx && !e.kind.endsWith('_hit') && !e.kind.startsWith('rift_')) this.steps.add(`s${e.slot}`); if (e.t === 'form' && e.p === me.idx && e.on) this.steps.add('form'); }
+    this.progress = this.steps.size; const next = !this.steps.has('s0') ? 'Use Ability 1 (Q)' : !this.steps.has('s1') ? 'Use Ability 2 (E)' : !this.steps.has('s2') ? 'Use your Signature (R)' : 'Press F to awaken'; this.hint = next;
+    for (const p of m.players) if (p.human) { p.abCd[0] = Math.min(p.abCd[0], 0); p.abCd[1] = Math.min(p.abCd[1], 0); p.sigCd = Math.min(p.sigCd, 0); }
+  }
+  private scrimmage(_m: Match, evs: Ev[]) { for (const e of evs) { if (e.t === 'goal') { if (e.team === 0 && !e.own) this.progress++; } if (e.t === 'end' && e.winner !== 0 && this.progress < this.def.target) { this.state = 'failed'; this.hint = 'The bot won this one. Try again.'; } } }
+}

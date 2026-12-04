@@ -34,8 +34,8 @@
 
 /* readable build version on the entry screen */
 .title-hudline .b29-chip.mute { font-size: max(13px, calc(15 * var(--u))); font-weight: 700; letter-spacing: .1em; padding: calc(5 * var(--u)) calc(12 * var(--u)); color: #f4efe0; background: rgba(6, 10, 16, .82); border-color: rgba(255, 214, 140, .65); text-shadow: 0 1px 2px #000; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
-/* B61: four mode tiles in one row, Archives and Settings as a top-right utility cluster */
-.t29 .title-content .title-buttons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* B61/B62: five mode tiles in one row, Archives and Settings as a top-right utility cluster */
+.t29 .title-content .title-buttons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .t29 .t29-util { display: flex; align-items: center; gap: calc(8 * var(--u)); }
 .t29 .t29-ubtn { display: inline-flex; align-items: center; gap: calc(7 * var(--u)); cursor: pointer; font: 700 max(11px, calc(12 * var(--u))) inherit; letter-spacing: .12em; text-transform: uppercase; color: #e6f4f4; padding: calc(4 * var(--u)) calc(12 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)); border-radius: 999px; border: 1px solid rgba(255, 214, 140, .55); background: rgba(6, 10, 16, .82); transition: transform .15s, filter .15s, border-color .15s; }
 .t29 .t29-ubtn .t29-crest { width: max(22px, calc(28 * var(--u))); height: max(22px, calc(28 * var(--u))); }

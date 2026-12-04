@@ -5264,3 +5264,311 @@ Prompt:
 Cinematic key art for a creature-collection adventure, landscape 3:2: a young Keeper with a brass lantern seen from behind on a cliff edge at dawn with a small ember lion cub, a teal amphibian and a green fawn at their feet, looking out over a vast valley of eight distinct realms stitched together by glowing threads of light: green forest, black glass ash plains, a mirror lake, a storm spire, a crystal quarry, a violet rift and a luminous heart at the horizon. The upper left is calm sky for a logo. Hand-inked field-guide style with rich gouache colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-04T10:46:31.665Z - b62_stad_ashen.png
+
+- File: b62_stad_ashen.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-15b1-7301-8931-e07f4e3a8956
+- Reference images: none
+- Seconds: 39.7
+
+Prompt:
+
+```text
+Ashen Coliseum: ember-lit dark stone coliseum with torn crimson banners, glowing cracks of lava along the rim, drifting sparks and dust, charcoal-grey stone playing surface. Orthographic straight-down top view, landscape 16:9. In the exact centre is a large flat empty rectangular playing surface (about 62 percent of the image width and 62 percent of its height) with smooth rounded corners, calm even low-contrast surface texture, no lines, no markings, no goals, no objects and no characters on it. Around it a grand celestial esports stadium: raised rim wall, glowing light strips, banners and crystalline stands filling the borders to the image edge, ornate and atmospheric, brighter and busier toward the outer edge and calm near the playing surface. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:46:32.798Z - b62_stad_aetherfall.png
+
+- File: b62_stad_aetherfall.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-15b1-71d2-8f2b-69e534136a6b
+- Reference images: none
+- Seconds: 40.8
+
+Prompt:
+
+```text
+Aetherfall Stadium: gold and white celestial marble architecture, drifting golden banners, soft sunlit clouds beyond the rim, warm gold light strips, pale cream-marble playing surface. Orthographic straight-down top view, landscape 16:9. In the exact centre is a large flat empty rectangular playing surface (about 62 percent of the image width and 62 percent of its height) with smooth rounded corners, calm even low-contrast surface texture, no lines, no markings, no goals, no objects and no characters on it. Around it a grand celestial esports stadium: raised rim wall, glowing light strips, banners and crystalline stands filling the borders to the image edge, ornate and atmospheric, brighter and busier toward the outer edge and calm near the playing surface. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:46:35.415Z - b62_stad_gloam.png
+
+- File: b62_stad_gloam.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-15b1-7f73-93ae-8dd11c77c61e
+- Reference images: none
+- Seconds: 43.4
+
+Prompt:
+
+```text
+Gloam Circuit Arena: a cool teal-and-steel industrial celestial ring, moving cyan light circuits, machine pylons, dark blue-grey metal playing surface with faint circuitry. Orthographic straight-down top view, landscape 16:9. In the exact centre is a large flat empty rectangular playing surface (about 62 percent of the image width and 62 percent of its height) with smooth rounded corners, calm even low-contrast surface texture, no lines, no markings, no goals, no objects and no characters on it. Around it a grand celestial esports stadium: raised rim wall, glowing light strips, banners and crystalline stands filling the borders to the image edge, ornate and atmospheric, brighter and busier toward the outer edge and calm near the playing surface. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:46:42.882Z - b62_key.png
+
+- File: b62_key.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-15b1-7113-ac0b-f720b835fa33
+- Reference images: ref_kai0_portrait.png, ref_ren0_portrait.png, ref_sora0_portrait.png, ref_vex0_portrait.png
+- Seconds: 50.7
+
+Prompt:
+
+```text
+Cinematic key art for a celestial anime arena sport, landscape 16:9: four athletes in dynamic sport poses sweeping across a glowing stadium pitch toward a luminous energy core in the centre: Kai (golden light, striking), Ren (crimson ember trails, lunging), Sora (azure and white, arcing a pass), Vex (violet void, sliding to defend). Match each attached portrait's face, hair and costume exactly. Crystalline stadium and light beams behind, motion streaks, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:09.526Z - b62_home_cup.png
+
+- File: b62_home_cup.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-be93-7b12-b727-2a07046f5401
+- Reference images: none
+- Seconds: 33.9
+
+Prompt:
+
+```text
+A grand golden championship cup on a pedestal above a stadium of cheering lights, six team banners hanging around it, confetti of light. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:13.451Z - b62_stad_paradox.png
+
+- File: b62_stad_paradox.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-b0c3-7821-9854-ee1699b6a723
+- Reference images: none
+- Seconds: 41.4
+
+Prompt:
+
+```text
+Paradox Pavilion: violet floating crystal fragments and mirrored glass pavilion, shimmering magenta and indigo light, deep purple glassy playing surface. Orthographic straight-down top view, landscape 16:9. In the exact centre is a large flat empty rectangular playing surface (about 62 percent of the image width and 62 percent of its height) with smooth rounded corners, calm even low-contrast surface texture, no lines, no markings, no goals, no objects and no characters on it. Around it a grand celestial esports stadium: raised rim wall, glowing light strips, banners and crystalline stands filling the borders to the image edge, ornate and atmospheric, brighter and busier toward the outer edge and calm near the playing surface. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:14.512Z - b62_home_quick.png
+
+- File: b62_home_quick.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-b4b2-79a0-a1c2-60d1d40a4f76
+- Reference images: none
+- Seconds: 41.4
+
+Prompt:
+
+```text
+Two teams of three glowing celestial athletes clashing near a luminous energy core on a bright stadium pitch, dynamic action seen from a raised angle, an exciting match in progress. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:23.356Z - b62_home_online.png
+
+- File: b62_home_online.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240a9-dc2e-7951-9988-c631302c561a
+- Reference images: none
+- Seconds: 40.2
+
+Prompt:
+
+```text
+Two distant floating stadium platforms in a night sky joined by luminous threads of light, each with a glowing pitch, a bright core of energy racing between them. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:48.181Z - b62_home_train.png
+
+- File: b62_home_train.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-43f6-71c3-9f50-907bbffcd417
+- Reference images: none
+- Seconds: 38.4
+
+Prompt:
+
+```text
+An empty practice stadium at dawn with target rings, floating hoops of light and holographic drill markers hovering over the pitch, a single energy core resting at the centre. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:50.757Z - b62_home_records.png
+
+- File: b62_home_records.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-57dd-7de2-ab14-ca4965fc9d31
+- Reference images: none
+- Seconds: 36
+
+Prompt:
+
+```text
+An open celestial trophy cabinet of glowing glass shelves holding medals, emblems and banners, warm light, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:47:50.879Z - b62_home_heroes.png
+
+- File: b62_home_heroes.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-53d3-7111-8548-1ed37b705df5
+- Reference images: none
+- Seconds: 37.1
+
+Prompt:
+
+```text
+A circular hall of honour with four glowing pedestals in gold, crimson, azure and violet, each bearing an empty athlete crest emblem, light shafts from above, no characters. Wide illustration, landscape 3:2, the focal subject large and clear, no text, the lower edge calm for UI overlays. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:10.849Z - b62_crests.png
+
+- File: b62_crests.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-7a92-7c82-b44e-597da91f67d8
+- Reference images: none
+- Seconds: 47.1
+
+Prompt:
+
+```text
+A 4 by 2 grid of eight distinct round club crests for celestial sports teams, each a bold gold-trimmed medallion with a different central animal or symbol and colour: golden lion, crimson comet, teal wave, violet moth, azure heron, emerald stag, white owl, black wolf. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:23.760Z - b62_cosm_emblems.png
+
+- File: b62_cosm_emblems.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-e5f1-7fe3-849d-e3e369647c02
+- Reference images: none
+- Seconds: 32.6
+
+Prompt:
+
+```text
+A 2 by 2 grid of four small round player emblems, each a glowing gold-rimmed badge with a different symbol: a rising sun, a shield with wings, a crown of flames, a crescent with stars. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:26.995Z - b62_cosm_cores.png
+
+- File: b62_cosm_cores.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-e651-78c2-96fc-7398407035de
+- Reference images: none
+- Seconds: 35.7
+
+Prompt:
+
+```text
+A 2 by 2 grid of four top-down views of a glowing round energy ball, each a different design of identical round shape and size: gold sun core with white rim, crimson ember core, azure crystal core, violet void core, each with a crisp bright outer rim. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:34.386Z - b62_cosm_banners.png
+
+- File: b62_cosm_banners.png (1216x1293)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240aa-dc0e-7ea3-a218-cbc9109f03fd
+- Reference images: none
+- Seconds: 45.9
+
+Prompt:
+
+```text
+A 2 by 2 grid of four ornate hanging club banners, each a tall pennant with a different pattern and colour scheme: gold chevrons, crimson flames, teal waves, violet stars, no letters. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:48.999Z - b62_cosm_trails.png
+
+- File: b62_cosm_trails.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240ab-3455-7bd2-8715-fd3efb87074d
+- Reference images: none
+- Seconds: 37.8
+
+Prompt:
+
+```text
+A 2 by 2 grid of four horizontal speed trails of light flowing right to left, each a different style: golden sparks, crimson flame ribbon, teal water streak, violet stardust. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:48:59.636Z - b62_goalburst.png
+
+- File: b62_goalburst.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240ab-8f89-7913-b394-08a98b73d44c
+- Reference images: none
+- Seconds: 25
+
+Prompt:
+
+```text
+A radial burst of golden-white light with sharp rays and sparks exploding outward from the centre, glowing light only. On a completely pure black (#000000) background, meant to be blended additively over a scene. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:49:01.405Z - b62_core.png
+
+- File: b62_core.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240ab-7358-7d83-8e09-98b23657372c
+- Reference images: none
+- Seconds: 34.1
+
+Prompt:
+
+```text
+A single top-down glowing energy core, a perfect circle: a bright white-gold luminous sphere with swirling inner light, a crisp thin bright white rim, a subtle dark inner ring, centred and filling most of the image. Pure black background. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:49:08.071Z - b62_cosm_celebs.png
+
+- File: b62_cosm_celebs.png (1218x1292)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240ab-6679-7e20-a009-11e6731dcf51
+- Reference images: none
+- Seconds: 43.9
+
+Prompt:
+
+```text
+A 2 by 2 grid of four goal celebration bursts seen from above, each a radial explosion of light: golden dragon swirl, crimson fox flames, azure phoenix feathers, violet portal rings. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T10:49:23.727Z - b62_trophy.png
+
+- File: b62_trophy.png (1312x1199)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240ab-c8a0-7801-9ab6-99ddbb7a6d03
+- Reference images: none
+- Seconds: 34.4
+
+Prompt:
+
+```text
+A single ornate celestial championship trophy: a golden cup with wing-shaped handles and a glowing white-blue star core, standing on a small dark pedestal, centred, still-life illustration. Pure black background. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T11:13:19.572Z - b62_icons_base.png
+
+- File: b62_icons_base.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240c1-81ef-7f63-ba72-d9c952517801
+- Reference images: none
+- Seconds: 47
+
+Prompt:
+
+```text
+A 3 by 2 grid of six round gold-rimmed action medallions for a celestial sports game: a fist striking a glowing ball, a curved pass arrow between two dots, a lightning bolt boost, a speed-dash chevron, a rising star resonance meter, a burst awakening sun. Each a bold simple glyph in white and gold on a dark blue medallion. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T11:13:28.641Z - b62_icons_ab.png
+
+- File: b62_icons_ab.png (1086x1448)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a240c1-81ef-7e03-980d-7707271dc61d
+- Reference images: none
+- Seconds: 56.1
+
+Prompt:
+
+```text
+A 3 by 4 grid of twelve round gold-rimmed ability medallions for a celestial sports game, one row per hero, each medallion a bold simple glyph in the hero colour. Row 1 gold (Kai): a forward fiery dash arrow, a sidestep arrow with a fist, a small golden dragon. Row 2 crimson (Ren): a diagonal lunge claw, a trail of ember paw prints, a nine-tailed fox head. Row 3 azure (Sora): a curved arrow arc, a glowing shield wall, a phoenix with wings spread. Row 4 violet (Vex): a blink portal with two rings, a swirling vortex anchor, a guardian shield with eyes. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
