@@ -2,7 +2,7 @@
 import type { Dir } from '../content';
 import { dist, type NavGrid, type Pt } from './nav';
 
-export const WALK = 214, SPRINT = 330, ACCEL = 1500, DECEL = 2100, MAX_DT = 0.05;
+export const WALK = 280, SPRINT = 430, ACCEL = 1500, DECEL = 2100, MAX_DT = 0.05;
 export interface Intent { x: number; y: number; sprint: boolean }
 export const clampDt = (dt: number) => Math.min(MAX_DT, Math.max(0, dt));
 /** Nearest cardinal facing with hysteresis, so a slight stick wobble never flips the sprite. */

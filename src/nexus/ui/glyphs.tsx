@@ -17,8 +17,13 @@ const P: Record<string, ReactNode> = {
   eye: <><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></>,
   home: <path d="M4 11l8-6.500L20 11v8.500H4V11zM10 19.500V14h4v5.500"/>,
   star: <path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800 6.800 19.600l1-5.800L3.500 9.700l5.900-.8L12 3.500z"/>,
+  chev: <path d="M9 5l7 7-7 7"/>,
   walk: <><circle cx="13" cy="4.500" r="1.800"/><path d="M9 21l2.500-6.500L9 11.500l2-3.500 3.500 2 2.500 1.500M11.500 14.500L15 18l.5 3"/></>,
 };
+export function CompassMark({ size = 24, className = '' }: { size?: number; className?: string }) {
+  return <svg className={`nx-glyph ${className}`} viewBox="0 0 48 48" width={size} height={size} aria-hidden focusable="false"><circle cx="24" cy="24" r="20" fill="none" stroke="#7a5a1c" strokeWidth="2"/><circle cx="24" cy="24" r="16.500" fill="#fff6dc" stroke="#d8a93f" strokeWidth="1.500"/>
+    <path d="M24 5l4.500 14.500L43 24l-14.500 4.500L24 43l-4.500-14.500L5 24l14.500-4.500z" fill="#e0b24a" stroke="#7a5a1c" strokeWidth="1.200" strokeLinejoin="round"/><path d="M24 11l2.400 10.600L37 24l-10.600 2.400L24 37l-2.400-10.600L11 24l10.600-2.400z" fill="#2f9f93"/><circle cx="24" cy="24" r="3" fill="#fff6dc" stroke="#7a5a1c" strokeWidth="1"/></svg>;
+}
 export type GlyphName = keyof typeof P;
 export function Glyph({ n, size = 18, className = '' }: { n: GlyphName; size?: number; className?: string }) {
   return <svg className={`nx-glyph ${className}`} viewBox="0 0 24 24" width={size} height={size} aria-hidden focusable="false" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">{P[n]}</svg>;

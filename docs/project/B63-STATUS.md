@@ -63,7 +63,7 @@ New: title key art, world map, 7 environment plates, 6 portal structures (+ aper
 - Audio: cues are synthesised (`hubAudio` step / portal / travel / chirp / district chime) and were not listened to.
 - Physical gamepad (stick, A/B/X/Y/LB/RB/Start mapped in code only).
 - Frame time on real hardware; headless software GL only. Electron and the production Render deploy were not run.
-- Walking time: plaza centre to a portal is about 5 s at 214 u/s (the brief targeted 8-18 s; shorter on purpose, speed is one constant).
+- Walking time: plaza centre to a portal is about 4 s at 280 u/s (the brief targeted 8-18 s; shorter on purpose, speed is one constant).
 - Touch, portrait fallback, the hidden-tab behaviour in a real browser.
 
 ## Owner playtest

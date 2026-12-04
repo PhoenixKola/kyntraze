@@ -9,7 +9,7 @@ import { GAME_IDS, GAMES, type GameDef, type GameId, type SpaceId } from '../reg
 import { AVATARS, type AvatarId, type NexusPrefs } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { drawClip, formCount, loadHero, type HeroSet } from '../render/sprites';
-import { Glyph } from './glyphs';
+import { CompassMark, Glyph } from './glyphs';
 import { StatusChip } from './QuickPlay';
 
 const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
@@ -24,20 +24,23 @@ export function Dialog({ label, className = '', onClose, children, testId, scrim
   const body = <section ref={ref} className={`nx-card ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={key} data-testid={testId}>{children}</section>;
   return scrim ? <div className="nxq-scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }} data-pad-root>{body}</div> : <div className="nx-free" data-pad-root>{body}</div>;
 }
+export const Switch = ({ on, onChange, label, hint, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string; testId?: string }) => <label className="nxsw"><span><b>{label}</b>{hint && <small>{hint}</small>}</span><input type="checkbox" role="switch" checked={on} onChange={e => onChange(e.target.checked)} data-testid={testId}/><i aria-hidden="true"/></label>;
 const CloseX = ({ onClose, id = 'panel-close' }: { onClose: () => void; id?: string }) => <button type="button" className="nxq-x" onClick={onClose} aria-label="Close" title="Close (Esc)" data-pad-cancel data-testid={id}><Glyph n="close" size={18}/></button>;
 
 // ---- launch panel -----------------------------------------------------------------------------------------------------------------------------------
 export function LaunchPanel({ game, status, phase, error, onPrimary, onShortcut, onClose, onRetry, fromCity }: { game: GameDef; status?: DistrictStatus; phase: 'ready' | 'loading' | 'failed'; error: string; onPrimary: () => void; onShortcut: (id: string) => void; onClose: () => void; onRetry: () => void; fromCity: boolean }) {
   return <Dialog label={`${game.title} launch panel`} className="nx-launch" onClose={onClose} testId="launch-panel">
-    <div className="nxl-art" style={{ backgroundImage: `url(${art(`launch/${game.id}.webp`)})`, '--ac': game.accent } as CSSProperties}><span aria-hidden="true"/><img src={art(`crest-${game.id}.webp`)} alt="" draggable={false}/>
-      <div className="nxl-title"><small>{game.district} · {game.genre}</small><h2>{game.title}</h2></div><CloseX onClose={onClose} id="launch-close"/></div>
+    <div className="nxl-art" style={{ '--ac': game.accent } as CSSProperties}><div className="nxl-pic" style={{ backgroundImage: `url(${art(`launch/${game.id}.webp`)})` }}/><span className="nxl-fade" aria-hidden="true"/><span className="nxl-sheen" aria-hidden="true"/>
+      <span className="nxl-crest"><img src={art(`crest-${game.id}.webp`)} alt="" draggable={false}/></span>
+      <div className="nxl-title"><small><i aria-hidden="true"/>{game.district}<em>{game.genre}</em></small><h2>{game.title}</h2></div><CloseX onClose={onClose} id="launch-close"/></div>
     <div className="nxl-body" style={{ '--ac': game.accent } as CSSProperties}>
       <p className="nxl-line">{game.line}</p>
-      <p className="nxl-lands"><Glyph n="pin" size={14}/>Opens: {game.landing}</p>
-      <div className="nxl-status"><StatusChip s={status}/>{status && <small>{status.detail}</small>}</div>
+      <div className="nxl-meta"><span className="nxl-lands"><Glyph n="pin" size={14}/>Opens {game.landing}</span><StatusChip s={status}/></div>
+      {status && status.state !== 'preview' && <small className="nxl-detail">{status.detail}</small>}
+      {status?.state === 'preview' && <small className="nxl-detail">{status.detail}</small>}
       {phase === 'failed' ? <div className="nxl-fail" role="alert"><b>Could not open {game.short}.</b><span>{error || 'The game files did not load.'} Nothing was changed.</span><div><button type="button" className="nx-btn primary" onClick={onRetry} data-autofocus data-testid="launch-retry">Try again</button><button type="button" className="nx-btn" onClick={onClose}>Back to the city</button><button type="button" className="nx-btn quiet" onClick={() => window.location.reload()} data-testid="launch-reload" title="A browser keeps a failed download until the page reloads. Your saves are not touched.">Reload page</button></div></div>
-        : <><button type="button" className="nx-btn primary big" disabled={phase === 'loading'} onClick={onPrimary} data-autofocus data-testid="launch-primary"><Glyph n="play" size={18}/>{phase === 'loading' ? 'Preparing…' : game.primary}</button>
-          {game.shortcuts.length > 0 && <div className="nxl-short" role="group" aria-label="Open a specific screen">{game.shortcuts.map(s => <button key={s.id} type="button" className="nx-btn" disabled={phase === 'loading'} onClick={() => onShortcut(s.id)} title={s.hint} data-testid={`launch-${s.id}`}><b>{s.label}</b><small>{s.hint}</small></button>)}</div>}
+        : <><button type="button" className="nx-btn primary big nxl-go" disabled={phase === 'loading'} onClick={onPrimary} data-autofocus data-testid="launch-primary"><span className="nxl-go-glow" aria-hidden="true"/><Glyph n="play" size={18}/>{phase === 'loading' ? 'Preparing…' : game.primary}<Glyph n="chev" size={18} className="nxl-go-arrow"/></button>
+          {game.shortcuts.length > 0 && <><small className="nxl-or">Or jump straight to</small><div className="nxl-short" role="group" aria-label="Open a specific screen">{game.shortcuts.map(s => <button key={s.id} type="button" className="nxl-card" disabled={phase === 'loading'} onClick={() => onShortcut(s.id)} title={s.hint} data-testid={`launch-${s.id}`}><b>{s.label}</b><small>{s.hint}</small><Glyph n="chev" size={16}/></button>)}</div></>}
           <button type="button" className="nx-btn quiet" onClick={onClose} data-pad-cancel data-testid="launch-cancel">{phase === 'loading' ? 'Cancel' : fromCity ? 'Stay in the city' : 'Back'}</button></>}
     </div>
   </Dialog>;
@@ -59,7 +62,7 @@ export function WorldMap({ here, statuses, avatar, onTravel, onLaunch, onClose, 
       <div className="nxm-stage" style={{ backgroundImage: `url(${art('map.webp')})` }}>
         <svg className="nxm-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{MAP_ORDER.slice(1).map(id => <line key={id} x1={MAP_POS.plaza[0] * 100} y1={MAP_POS.plaza[1] * 100} x2={MAP_POS[id][0] * 100} y2={MAP_POS[id][1] * 100}/>)}</svg>
         {MAP_ORDER.map(id => { const gm = id === 'plaza' ? null : GAMES[id as GameId], [x, y] = MAP_POS[id]; return <button key={id} type="button" data-map={id} className={`nxm-pin ${sel === id ? 'on' : ''} ${here === id ? 'here' : ''}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--ac': gm?.accent ?? SPACES.plaza.accent } as CSSProperties} onClick={() => setSel(id)} onFocus={() => setSel(id)} onDoubleClick={() => !busy && onTravel(id)} aria-pressed={sel === id} aria-label={`${SPACES[id].name}${here === id ? ' (you are here)' : ''}`} data-testid={`map-${id}`} data-autofocus={id === here ? true : undefined}>
-          <span className="nxm-ring"><img src={gm ? art(`crest-${id}.webp`) : art('crest-plaza.webp')} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }} draggable={false}/></span><span className="nxm-tag">{SPACES[id].name}</span>{here === id && <span className="nxm-here"><img src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`} alt="" draggable={false} onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}/>You are here</span>}</button>; })}
+          <span className="nxm-ring">{gm ? <img src={art(`crest-${id}.webp`)} alt="" draggable={false}/> : <CompassMark size={28}/>}</span><span className="nxm-tag">{SPACES[id].name}</span>{here === id && <span className="nxm-here"><img src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`} alt="" draggable={false} onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}/>You are here</span>}</button>; })}
       </div>
       <aside className="nxm-info" style={{ '--ac': g?.accent ?? SPACES.plaza.accent } as CSSProperties} aria-live="polite">
         <small>{sp.kicker}</small><h3>{sp.name}</h3><p>{g ? g.line : 'The great fountain court at the heart of the city. Every road begins here.'}</p>{g && <div className="nxl-status"><StatusChip s={statuses[g.id]}/></div>}
@@ -91,10 +94,10 @@ export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick,
     <p className="nxa-note"><Glyph n="info" size={14}/>This only changes how you look in the Nexus. Your party, deck and team in each game are untouched.</p>
     <div className="nxa-row" role="radiogroup" aria-label="Avatar">{AVATARS.map(h => { const d = HEROES.find(x => x.id === h)!, on = h === avatar; return <button key={h} type="button" role="radio" aria-checked={on} className={`nxa-card ${on ? 'on' : ''}`} style={{ '--ac': d.accent } as CSSProperties} onClick={() => onPick(h)} data-testid={`avatar-${h}`} data-autofocus={on ? true : undefined}>
       <HeroPreview hero={h} form={on ? appearance : 0}/><b>{d.name}</b><em>{d.title}</em>{on && <span className="nxa-on"><Glyph n="check" size={14}/>Chosen</span>}</button>; })}</div>
-    <div className="nxa-detail" style={{ '--ac': hero.accent } as CSSProperties}><img src={portraitOf(avatar)} alt="" draggable={false}/>
-      <div><h3>{hero.name}</h3><p>{BLURB[avatar]}</p><p className="nxa-fam"><Glyph n="paw" size={14}/>{fam.name}: follows you everywhere</p></div>
-      <div className="nxa-opts"><label className="nxa-toggle"><input type="checkbox" checked={hideFamiliar} onChange={e => onFamiliar(e.target.checked)} data-testid="hide-familiar"/><span>Hide familiar</span></label>
-        {max > 0 && <div className="nxa-forms" role="radiogroup" aria-label="Appearance (earned forms)"><small>Appearance</small>{Array.from({ length: max + 1 }, (_, i) => <button key={i} type="button" role="radio" aria-checked={appearance === i} className={appearance === i ? 'on' : ''} onClick={() => onAppearance(i)} data-testid={`appearance-${i}`}>{i === 0 ? 'Base' : `Form ${i}`}</button>)}</div>}</div></div>
+    <div className="nxa-detail" style={{ '--ac': hero.accent } as CSSProperties}>
+      <div className="nxa-who"><img src={portraitOf(avatar)} alt="" draggable={false}/><div><small>{hero.title}</small><h3>{hero.name}</h3><p>{BLURB[avatar]}</p><span className="nxa-pet"><Glyph n="paw" size={14}/>{fam.name}<em>follows you</em></span></div></div>
+      <div className="nxa-opts"><Switch on={hideFamiliar} onChange={onFamiliar} label="Hide familiar" hint="Keep the view clear" testId="hide-familiar"/>
+        {max > 0 ? <div className="nxa-forms" role="radiogroup" aria-label="Appearance (earned forms)"><small>Appearance <em>(visual only)</em></small><div>{Array.from({ length: max + 1 }, (_, i) => <button key={i} type="button" role="radio" aria-checked={appearance === i} className={appearance === i ? 'on' : ''} onClick={() => onAppearance(i)} data-testid={`appearance-${i}`}>{i === 0 ? 'Base' : `Form ${i}`}</button>)}</div></div> : <p className="nxa-hint">Earn transformations in Fracture Rush to unlock more looks.</p>}</div></div>
     <footer className="nxa-foot"><button type="button" className="nx-btn primary" onClick={onClose} data-pad-cancel data-testid="avatar-done">Done</button></footer>
   </Dialog>;
 }
@@ -120,21 +123,14 @@ export const speakerFor = (id: string, name: string, role: string, accent: strin
 // ---- hub pause --------------------------------------------------------------------------------------------------------------------------------------
 export function HubPause({ prefs, onPrefs, onClose, onAvatar, onMap, onQuick, onSettings, onTitle, onReset }: { prefs: NexusPrefs; onPrefs: (p: Partial<NexusPrefs>) => void; onClose: () => void; onAvatar: () => void; onMap: () => void; onQuick: () => void; onSettings: () => void; onTitle: () => void; onReset: () => void }) {
   const [confirm, setConfirm] = useState(false);
+  const tile = (g: 'map' | 'bolt' | 'user' | 'gear', label: string, key: string | null, fn: () => void, id: string) => <button type="button" className="nxp-tile" onClick={fn} data-testid={id}><i><Glyph n={g} size={22}/></i><b>{label}</b>{key && <kbd>{key}</kbd>}</button>;
   return <Dialog label="Living Nexus menu" className="nx-pause" onClose={onClose} testId="hub-pause">
-    <header className="nxm-head"><div><small>The Living Nexus</small><h2>Paused</h2></div><CloseX onClose={onClose} id="pause-close"/></header>
-    <div className="nxp-list">
-      <button type="button" className="nx-btn primary" onClick={onClose} data-autofocus data-testid="pause-resume"><Glyph n="play" size={16}/>Resume</button>
-      <button type="button" className="nx-btn" onClick={onMap} data-testid="pause-map"><Glyph n="map" size={16}/>World map<small>M</small></button>
-      <button type="button" className="nx-btn" onClick={onQuick} data-testid="pause-quick"><Glyph n="bolt" size={16}/>Quick Play<small>Q</small></button>
-      <button type="button" className="nx-btn" onClick={onAvatar} data-testid="pause-avatar"><Glyph n="user" size={16}/>Avatar & familiar</button>
-      <button type="button" className="nx-btn" onClick={onSettings} data-testid="pause-settings"><Glyph n="gear" size={16}/>Settings (sound, motion)</button>
-      <label className="nxa-toggle"><input type="checkbox" checked={prefs.hideFamiliar} onChange={e => onPrefs({ hideFamiliar: e.target.checked })}/><span>Hide familiar</span></label>
-      <label className="nxa-toggle"><input type="checkbox" checked={prefs.textSpeed === 'fast'} onChange={e => onPrefs({ textSpeed: e.target.checked ? 'fast' : 'normal' })}/><span>Instant dialogue text</span></label>
-      <label className="nxa-toggle"><input type="checkbox" checked={prefs.showHints} onChange={e => onPrefs({ showHints: e.target.checked })}/><span>Show control hints</span></label>
-      <div className="nxp-sep"/>
-      {confirm ? <div className="nxl-fail" role="alert"><b>Reset Nexus preferences?</b><span>Avatar, position and hub options return to defaults. Your games and their saves are not touched.</span><div><button type="button" className="nx-btn danger" onClick={() => { setConfirm(false); onReset(); }} data-testid="pause-reset-yes">Reset</button><button type="button" className="nx-btn" onClick={() => setConfirm(false)}>Keep</button></div></div>
-        : <button type="button" className="nx-btn quiet" onClick={() => setConfirm(true)} data-testid="pause-reset">Reset Nexus preferences</button>}
-      <button type="button" className="nx-btn quiet" onClick={onTitle} data-testid="pause-title"><Glyph n="home" size={16}/>Back to the title</button>
-    </div></Dialog>;
+    <header className="nxp-head"><div><small>The Living Nexus</small><h2>Paused</h2></div><CloseX onClose={onClose} id="pause-close"/></header>
+    <button type="button" className="nx-btn primary big nxp-resume" onClick={onClose} data-autofocus data-testid="pause-resume"><Glyph n="play" size={18}/>Resume</button>
+    <div className="nxp-tiles">{tile('map', 'World map', 'M', onMap, 'pause-map')}{tile('bolt', 'Quick Play', 'Q', onQuick, 'pause-quick')}{tile('user', 'Avatar', 'C', onAvatar, 'pause-avatar')}{tile('gear', 'Settings', null, onSettings, 'pause-settings')}</div>
+    <div className="nxp-switches"><Switch on={prefs.hideFamiliar} onChange={v => onPrefs({ hideFamiliar: v })} label="Hide familiar"/><Switch on={prefs.textSpeed === 'fast'} onChange={v => onPrefs({ textSpeed: v ? 'fast' : 'normal' })} label="Instant dialogue text"/><Switch on={prefs.showHints} onChange={v => onPrefs({ showHints: v })} label="Control hints"/></div>
+    {confirm ? <div className="nxl-fail" role="alert"><b>Reset Nexus preferences?</b><span>Avatar, position and hub options return to defaults. Your games and their saves are not touched.</span><div><button type="button" className="nx-btn danger" onClick={() => { setConfirm(false); onReset(); }} data-testid="pause-reset-yes">Reset</button><button type="button" className="nx-btn" onClick={() => setConfirm(false)}>Keep</button></div></div>
+      : <footer className="nxp-foot"><button type="button" className="nxp-link" onClick={onTitle} data-testid="pause-title"><Glyph n="home" size={15}/>Back to the title</button><button type="button" className="nxp-link dim" onClick={() => setConfirm(true)} data-testid="pause-reset">Reset preferences</button></footer>}
+  </Dialog>;
 }
 export { GAME_IDS };

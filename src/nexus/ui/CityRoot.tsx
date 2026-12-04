@@ -8,7 +8,7 @@ import { GAMES, type GameId, type SpaceId } from '../registry';
 import { CityRuntime, type Target } from '../render/runtime';
 import { loadProfile, resetProfile, saveProfile, type AvatarId, type NexusPrefs, type NexusProfile } from '../save/profile';
 import type { DistrictStatus } from '../status';
-import { Glyph } from './glyphs';
+import { CompassMark, Glyph } from './glyphs';
 import { isCompatRoute } from './Title';
 import { AvatarPicker, DialogueBox, HubPause, LaunchPanel, WorldMap, speakerFor } from './Panels';
 import { QuickPlay } from './QuickPlay';
@@ -28,7 +28,7 @@ export function CityRoot(p: CityProps) {
   const [profile, setProfile] = useState<NexusProfile>(() => loadProfile()), profRef = useRef(profile); profRef.current = profile;
   const [statuses, setStatuses] = useState(p.readStatuses), [forms, setForms] = useState(p.readForms);
   const [overlay, setOverlay] = useState<Overlay>(p.openQuick ? { k: 'quick' } : null), ovRef = useRef(overlay); ovRef.current = overlay;
-  const [space, setSpace] = useState<SpaceDef | null>(null), [target, setTarget] = useState<Target | null>(null), [fade, setFade] = useState(true), [title, setTitle] = useState(0), [hints, setHints] = useState(true), [caption, setCaption] = useState('');
+  const [space, setSpace] = useState<SpaceDef | null>(null), [target, setTarget] = useState<Target | null>(null), [fade, setFade] = useState(true), [fadeTo, setFadeTo] = useState<SpaceId | null>(null), [title, setTitle] = useState(0), [hints, setHints] = useState(true), [caption, setCaption] = useState('');
   const [phase, setPhase] = useState<'ready' | 'loading' | 'failed'>('ready'), [err, setErr] = useState(''), [qFocus, setQFocus] = useState<GameId>(p.openQuick ?? profile.lastQuick), [toasts, setToasts] = useState<string[]>(p.notes);
   const transit = useRef(false), tokenSeq = useRef(0), liveFlag = useRef<{ v: boolean } | null>(null), padPrev = useRef<boolean[]>([]), mounted = useRef(true), hintTimer = useRef(0), capTimer = useRef(0);
   const reduced = p.reduced; const compat = useMemo(isCompatRoute, []);
@@ -60,7 +60,7 @@ export function CityRoot(p: CityProps) {
 
   // ---- travel (never launches a game) --------------------------------------------------------------------------------------------------------
   const travel = useCallback(async (to: SpaceId, anchor: string) => {
-    const r = rt.current; if (!r || transit.current) return; transit.current = true; hubAudio.travel(); setOverlay(null); setFade(true); setTarget(null);
+    const r = rt.current; if (!r || transit.current) return; transit.current = true; hubAudio.travel(); setOverlay(null); setFadeTo(to); setFade(true); setTarget(null);
     await new Promise(res => window.setTimeout(res, reduced ? 0 : 260)); if (!mounted.current) return;
     try { await r.enter(to, anchor); } catch { transit.current = false; setFade(false); return; }
     patch({ anchor: { space: to, id: anchor } });
@@ -129,7 +129,7 @@ export function CityRoot(p: CityProps) {
     <canvas ref={canvas} className="nxc-canvas" role="img" aria-label={space ? `${space.name}. ${space.kicker}. Use the arrow keys or WASD to walk.` : 'Loading the Living Nexus'} data-testid="nexus-canvas"/>
     <div ref={promptEl} className="nxc-prompt" style={{ opacity: 0 }} aria-hidden={!target}>{target && <button type="button" tabIndex={-1} onClick={interact} data-testid="nexus-prompt"><kbd>E</kbd><span><b>{targetLabel}</b>{target.kind === 'portal' && <small>{statuses[target.id as GameId]?.label ?? ''}</small>}</span></button>}</div>
     <div className="nx-live" role="status" aria-live="polite">{space ? `${space.name}.${target ? ` ${targetLabel}. Press E.` : ''}` : ''}</div>
-    {space && <header className="nxc-title" key={title} style={{ '--ac': space.accent } as React.CSSProperties} data-testid="district-title"><span className="nxc-title-ring" aria-hidden="true">{gameHere && <img src={`${import.meta.env.BASE_URL}art/nexus/crest-${gameHere}.webp`} alt="" draggable={false}/>}</span><div><small>{space.kicker}</small><h1>{space.name}</h1></div></header>}
+    {space && <header className="nxc-title" key={title} style={{ '--ac': space.accent } as React.CSSProperties} data-testid="district-title"><span className="nxc-title-ring" aria-hidden="true">{gameHere ? <img src={`${import.meta.env.BASE_URL}art/nexus/crest-${gameHere}.webp`} alt="" draggable={false}/> : <CompassMark size={34}/>}</span><div><small>{space.kicker}</small><h1>{space.name}</h1></div></header>}
     <nav className="nxc-hud" aria-label="City controls">
       <button type="button" className="nxh" onClick={() => openOverlay({ k: 'map' })} data-testid="hud-map" title="World map (M)"><Glyph n="map" size={18}/><span>Map</span><kbd>M</kbd></button>
       <button type="button" className="nxh" onClick={() => openOverlay({ k: 'quick' })} data-testid="hud-quick" title="Quick Play (Q)"><Glyph n="bolt" size={18}/><span>Quick Play</span><kbd>Q</kbd></button>
@@ -138,7 +138,7 @@ export function CityRoot(p: CityProps) {
     {hints && profile.prefs.showHints && !overlay && <div className="nxc-hints" aria-hidden="true"><span><kbd>WASD</kbd><kbd>←↑↓→</kbd>Walk</span><span><kbd>Shift</kbd>Run</span><span><kbd>E</kbd>Interact</span><span><kbd>F</kbd>Greet</span><span><kbd>Click</kbd>Walk there</span></div>}
     {caption && <p className="nxc-caption" role="status" data-testid="city-caption">{caption}</p>}
     {toasts.length > 0 && <div className="nxc-toasts" role="status">{toasts.map((t, i) => <button key={t + i} type="button" onClick={() => dismissToast(i)}><Glyph n="star" size={14}/>{t}</button>)}</div>}
-    <div className={`nxc-fade ${fade ? 'on' : ''}`} aria-hidden="true"/>
+    <div className={`nxc-fade ${fade ? 'on' : ''}`} aria-hidden={!fade} role={fade ? 'status' : undefined}>{fade && <div className="nxc-loader"><span className="nxc-spin"><i/><b>{fadeTo && fadeTo !== 'plaza' ? <img src={`${import.meta.env.BASE_URL}art/nexus/crest-${fadeTo}.webp`} alt="" draggable={false}/> : <CompassMark size={44}/>}</b></span><strong>{fadeTo ? `Travelling to ${SPACES[fadeTo].name}` : 'Entering the Nexus'}</strong><em><i/></em></div>}</div>
     {overlay?.k === 'quick' && <QuickPlay statuses={statuses} focus={qFocus} mode="city" busy={phase === 'loading'} onClose={closeOverlay} onFocus={g => { setQFocus(g); p.onQuickFocus(g); }} onLaunch={g => { setPhase('ready'); void launch(g, null, 'quick'); }} onTravel={g => fastTravel(g)}/>}
     {overlay?.k === 'map' && <WorldMap here={here} statuses={statuses} avatar={profile.avatar} busy={false} onClose={closeOverlay} onTravel={fastTravel} onLaunch={g => { setPhase('ready'); setOverlay({ k: 'launch', game: g, via: 'map' }); }}/>}
     {overlay?.k === 'avatar' && <AvatarPicker avatar={profile.avatar} appearance={profile.appearance} earned={forms} hideFamiliar={profile.prefs.hideFamiliar} onPick={pickAvatar} onAppearance={pickLook} onFamiliar={h => prefs({ hideFamiliar: h })} onClose={closeOverlay}/>}
