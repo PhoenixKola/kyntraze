@@ -6,11 +6,14 @@ import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { STORAGE_MAX, TEAM_MAX, addBond, bondTier, canRelease, equipMove, evolutionReady, moveToStorage, moveToTeam, release, shareBerry, swapTeamStorage, type Journal } from '../core/progress';
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
-import { AFF_COLOR, AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Modal, nameOf, Panel } from './kit';
+import { AFF_COLOR, AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, nameOf, Panel, type IconId } from './kit';
 import { AFFINITIES } from '../core/types';
 import { sfx } from '../presentation/audio';
 
 const TALENT: Record<string, string> = { fracture: 'Fracture: shatters cracked stone', mistguide: 'Mistguide: reads fog', trailsight: 'Trailsight: follows hidden trails', wade: 'Wade: crosses shallows', glide: 'Glide: crosses wind gaps', lumen: 'Lumen: lights dark alcoves' };
+function PA({ icon, label, on, tone, why, className = '', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; on?: boolean; tone?: 'danger'; why?: string }) {
+  return <button type="button" {...p} className={`bs-pa ${tone ?? ''} ${on ? 'on' : ''} ${className}`} aria-pressed={on} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}><span className="bs-pa-i"><Icon n={icon} size={18}/></span><span>{label}</span></button>;
+}
 const STAT_NAME = { hp: 'Health', pow: 'Power', grd: 'Guard', spi: 'Spirit', spd: 'Speed' } as const;
 export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void; onEvolve: (uid: string) => void }) {
   const all = useMemo(() => [...journal.team, ...journal.storage], [journal]);
@@ -41,16 +44,21 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
             <span className="bs-kmove-s">{eq ? 'Equipped' : 'Equip'}</span></button>; })}</div>
         </section>
         <div className="bs-detail-acts">
-          {evolutionReady(c, journal.zone) && <Btn v="primary" onClick={() => onEvolve(c.uid)} data-testid="evolve">Evolve into {SPECIES_BY_ID[sp.to!].name}</Btn>}
-          {sp.to && !evolutionReady(c, journal.zone) && sp.evo && <span className="bs-evo-req">Evolves at Lv {sp.evo.level}{sp.evo.bond ? `, Bond ${sp.evo.bond}` : ''}{sp.evo.zone ? `, in ${sp.evo.zone}` : ''}</span>}
-          {inTeam ? <Btn onClick={() => edit(j => { moveToStorage(j, c.uid); })} why={journal.team.length <= 1 ? 'Your team needs at least one creature.' : journal.storage.length >= STORAGE_MAX ? 'Storage is full.' : undefined} data-testid="to-storage">Send to storage</Btn> : <Btn onClick={() => edit(j => { if (!moveToTeam(j, c.uid)) { const w = j.team.find(x => x.hp > 0 && x.uid !== c.uid) ?? j.team[0]; if (w) swapTeamStorage(j, w.uid, c.uid); } })} data-testid="to-team">{journal.team.length < TEAM_MAX ? 'Add to team' : 'Swap with first team member'}</Btn>}
-          <Btn v="quiet" onClick={() => mut(x => { x.fav = !x.fav; })} aria-pressed={c.fav}>{c.fav ? '★ Favourite' : '☆ Favourite'}</Btn>
-          <Btn v="quiet" onClick={() => mut(x => { x.lock = !x.lock; })} aria-pressed={c.lock}>{c.lock ? '🔒 Locked' : 'Lock'}</Btn>
-          <Btn v="quiet" onClick={() => { setNick(c.nick); setRename(true); }}>Rename</Btn>
-          {(journal.items.berry ?? 0) > 0 && <Btn v="quiet" onClick={() => edit(j => { shareBerry(j, c.uid); })} why={journal.restBerries >= 5 ? 'Enough treats for this rest.' : undefined}>Share Bond Berry</Btn>}
-          {(['tonic', 'draught'] as const).map(it => (journal.items[it] ?? 0) > 0 && c.hp < maxHp(c) && c.hp > 0 ? <Btn key={it} v="quiet" onClick={() => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === c.uid)!; j.items[it]--; if (j.items[it] <= 0) delete j.items[it]; t.hp = Math.min(maxHp(t), t.hp + Math.floor(maxHp(t) * (ITEM[it].amount ?? 0) / 100)); addBond(t, 1); })}>{ITEM[it].name} ({journal.items[it]})</Btn> : null)}
-          {(journal.items.seed ?? 0) > 0 && c.hp <= 0 && <Btn v="quiet" onClick={() => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === c.uid)!; j.items.seed--; if (j.items.seed <= 0) delete j.items.seed; t.hp = Math.floor(maxHp(t) / 2); })}>Revive Seed</Btn>}
-          <Btn v="danger" onClick={() => setConfirm(true)} why={canRelease(journal, c.uid).ok ? undefined : canRelease(journal, c.uid).why} data-testid="release">Release</Btn>
+          {(evolutionReady(c, journal.zone) || (sp.to && sp.evo)) && <div className="bs-acts-evo">{evolutionReady(c, journal.zone) ? <Btn v="primary" onClick={() => onEvolve(c.uid)} data-testid="evolve">Evolve into {SPECIES_BY_ID[sp.to!].name}</Btn> : <span className="bs-evo-req">Evolves at Lv {sp.evo!.level}{sp.evo!.bond ? `, Bond ${sp.evo!.bond}` : ''}{sp.evo!.zone ? `, in ${sp.evo!.zone}` : ''}</span>}</div>}
+          <div className="bs-agroup"><h5>Place</h5><div className="bs-agroup-b">
+            {inTeam ? <PA icon="box" label="Send to storage" onClick={() => edit(j => { moveToStorage(j, c.uid); })} why={journal.team.length <= 1 ? 'Your team needs at least one creature.' : journal.storage.length >= STORAGE_MAX ? 'Storage is full.' : undefined} data-testid="to-storage"/> : <PA icon="party" label={journal.team.length < TEAM_MAX ? 'Add to team' : 'Swap into team'} onClick={() => edit(j => { if (!moveToTeam(j, c.uid)) { const w = j.team.find(x => x.hp > 0 && x.uid !== c.uid) ?? j.team[0]; if (w) swapTeamStorage(j, w.uid, c.uid); } })} data-testid="to-team"/>}
+          </div></div>
+          <div className="bs-agroup"><h5>Mark</h5><div className="bs-agroup-b">
+            <PA icon="star" label="Favourite" on={c.fav} onClick={() => mut(x => { x.fav = !x.fav; })}/>
+            <PA icon="lock" label={c.lock ? 'Locked' : 'Lock'} on={c.lock} onClick={() => mut(x => { x.lock = !x.lock; })}/>
+          </div></div>
+          <div className="bs-agroup"><h5>Care</h5><div className="bs-agroup-b">
+            <PA icon="pen" label="Rename" onClick={() => { setNick(c.nick); setRename(true); }}/>
+            {(journal.items.berry ?? 0) > 0 && <PA icon="leaf" label="Bond Berry" onClick={() => edit(j => { shareBerry(j, c.uid); })} why={journal.restBerries >= 5 ? 'Enough treats for this rest.' : undefined}/>}
+            {(['tonic', 'draught'] as const).map(it => (journal.items[it] ?? 0) > 0 && c.hp < maxHp(c) && c.hp > 0 ? <PA key={it} icon="potion" label={`${ITEM[it].name} (${journal.items[it]})`} onClick={() => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === c.uid)!; j.items[it]--; if (j.items[it] <= 0) delete j.items[it]; t.hp = Math.min(maxHp(t), t.hp + Math.floor(maxHp(t) * (ITEM[it].amount ?? 0) / 100)); addBond(t, 1); })}/> : null)}
+            {(journal.items.seed ?? 0) > 0 && c.hp <= 0 && <PA icon="plus" label="Revive Seed" onClick={() => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === c.uid)!; j.items.seed--; if (j.items.seed <= 0) delete j.items.seed; t.hp = Math.floor(maxHp(t) / 2); })}/>}
+          </div></div>
+          <div className="bs-agroup end"><h5>Danger</h5><div className="bs-agroup-b"><PA icon="trash" label="Release" tone="danger" onClick={() => setConfirm(true)} why={canRelease(journal, c.uid).ok ? undefined : canRelease(journal, c.uid).why} data-testid="release"/></div></div>
         </div>
       </Panel> : null}
     </div>

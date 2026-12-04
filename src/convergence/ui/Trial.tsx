@@ -249,7 +249,7 @@ function TrialBody({ api, settings, onSettings, onExit, onEnd, onAgain }: { api:
   </main>;
 }
 
-export function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
+export function Modal({ title, onClose, children, wide = false, badge }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; badge?: 'pause' | 'leave' }) {
   const ref = useRef<HTMLDivElement>(null), prev = useRef<Element | null>(null);
   useEffect(() => { prev.current = document.activeElement; ref.current?.querySelector<HTMLElement>('[data-pad-default], button')?.focus(); ref.current?.scrollTo(0, 0); return () => { (prev.current as HTMLElement | null)?.focus?.(); }; }, []);
   useEffect(() => {
@@ -259,7 +259,7 @@ export function Modal({ title, onClose, children, wide = false }: { title: strin
     };
     window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true);
   }, [onClose]);
-  return <div className="cv-scrim" data-pad-root="" onPointerDown={e => { if (e.target === e.currentTarget) onClose(); }}><section className={`cv-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}><h2>{title}</h2>{children}</section></div>;
+  return <div className="cv-scrim" data-pad-root="" onPointerDown={e => { if (e.target === e.currentTarget) onClose(); }}><section className={`cv-modal ${wide ? 'wide' : ''} ${badge ? `badged ${badge}` : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>{badge && <span className="cv-mbadge" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{badge === 'pause' ? <><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></> : <><path d="M10 4.500H6.500A1.500 1.500 0 0 0 5 6v12a1.500 1.500 0 0 0 1.500 1.500H10"/><path d="M14.500 8l4 4-4 4M18.500 12H9.500"/></>}</svg></span>}<h2>{title}</h2>{children}</section></div>;
 }
 
 function ResultCard({ m, r, seats, phase, onNext }: { m: Match; r: BattleResult; seats: ViewUnit[]; phase: UiPhase; onNext: () => void }) {

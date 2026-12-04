@@ -4,14 +4,14 @@ import type { Journal } from '../core/progress';
 import { ZONE_BY_ID } from '../content/campaign';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
 import type { Area, Spot } from '../world/areas';
-import { Bar, bArt } from './kit';
+import { Bar, Icon, bArt, type IconId } from './kit';
 import { maxHp } from '../core/stats';
 import { SPECIES_BY_ID } from '../content/species';
 import { sfx } from '../presentation/audio';
 
 const SPEED = 330, REACH = 78, WILD_STEPS = 56;
 export interface WorldProps { journal: Journal; area: Area; spotVisible: (s: Spot) => boolean; spotDone: (s: Spot) => boolean; onWild: () => void; onSpot: (s: Spot) => void; onExit: (to: Area['exits'][number]) => void; onMove: (p: Pt, steps: number) => void; paused: boolean; start: Pt; mapRef?: (e: HTMLElement | null) => void }
-const SPOT_ICON: Record<string, string> = { trainer: '⚔', guardian: '✦', rival: '⚔', trial: '✧', rematch: '⚔', talk: '💬', sanctuary: '❀', shop: '◈', academy: '✎', sign: '⌖', quest: '!', secret: '?', seal: '✦' };
+const SPOT_ICON: Record<string, IconId> = { trainer: 'swords', guardian: 'sigil', rival: 'swords', trial: 'sigil', rematch: 'swords', talk: 'talk', sanctuary: 'heart', shop: 'bag', academy: 'quill', sign: 'pin', quest: 'bang', secret: 'ask', seal: 'sigil' };
 
 export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, onExit, onMove, paused, start, mapRef }: WorldProps) {
   const [pos, setPos] = useState<Pt>(start), [face, setFace] = useState<1 | -1>(1), [walking, setWalking] = useState(false), [hint, setHint] = useState<Spot | null>(null), [msg, setMsg] = useState('');
@@ -59,7 +59,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
   return <div className="bs-world-wrap" data-testid="bs-world" data-zone={area.zone}>
     <div className="bs-map" ref={mapRef} onClick={click} style={{ ['--mw' as string]: MAP_W, ['--mh' as string]: MAP_H }} role="application" aria-label={`${z.name} map. Walk with WASD or the arrow keys, or click a place to walk there.`}>
       <img src={bArt(`zone/${area.zone}.webp`)} alt="" draggable={false}/>
-      {spots.map(s => { const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop'; return <button key={s.id} type="button" className={`bs-spot k-${s.kind} ${done ? 'done' : ''} ${hint?.id === s.id ? 'near' : ''}`} style={{ left: `${(s.at.x / MAP_W) * 100}%`, top: `${(s.at.y / MAP_H) * 100}%` }} aria-label={s.label} data-testid={`spot-${s.id}`} tabIndex={-1} onClick={e => { e.stopPropagation(); if (dist(p.current, s.at) < REACH + 30) onSpot(s); else { path.current = findPath(grid, p.current, s.at); } }}><span>{s.icon ?? SPOT_ICON[s.kind]}</span></button>; })}
+      {spots.map(s => { const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop'; return <button key={s.id} type="button" className={`bs-spot k-${s.kind} ${done ? 'done' : ''} ${hint?.id === s.id ? 'near' : ''}`} style={{ left: `${(s.at.x / MAP_W) * 100}%`, top: `${(s.at.y / MAP_H) * 100}%` }} aria-label={s.label} data-testid={`spot-${s.id}`} tabIndex={-1} onClick={e => { e.stopPropagation(); if (dist(p.current, s.at) < REACH + 30) onSpot(s); else { path.current = findPath(grid, p.current, s.at); } }}><Icon n={SPOT_ICON[s.kind] ?? 'pin'} size={20}/><span className="bs-tip" aria-hidden>{s.label}</span></button>; })}
       {area.exits.map(ex => <div key={ex.id} className="bs-exit" style={{ left: `${(ex.at.x / MAP_W) * 100}%`, top: `${(ex.at.y / MAP_H) * 100}%` }} aria-hidden><span>{ex.label}</span></div>)}
       <div className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'calm' : ''}`} style={{ left: `${(pos.x / MAP_W) * 100}%`, top: `${(pos.y / MAP_H) * 100}%`, ['--k' as string]: sc }} data-testid="bs-keeper" data-x={Math.round(pos.x)} data-y={Math.round(pos.y)}>
         <i className="bs-kshadow"/><img src={bArt(`npc/keeper${journal.keeper.look}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face})` }}/>
@@ -68,6 +68,6 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     </div>
     {hint && !paused && <div className="bs-prompt" role="status" data-testid="bs-prompt"><kbd>E</kbd><span>{hint.label}</span></div>}
     {msg && <div className="bs-toast-mini" role="status">{msg}</div>}
-    <aside className="bs-team-strip" aria-label="Team">{journal.team.map(c => <div key={c.uid} className={c.hp <= 0 ? 'down' : ''}><img src={bArt(`sp/${c.species}.webp`)} alt="" draggable={false}/><span><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><Bar value={c.hp} max={maxHp(c)} kind="hp"/></span></div>)}</aside>
+    <aside className="bs-team-strip" aria-label="Team"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={bArt(`sp/${c.species}.webp`)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
   </div>;
 }

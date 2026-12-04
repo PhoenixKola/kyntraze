@@ -32,7 +32,7 @@ const clone = <T,>(x: T): T => structuredClone(x);
 export default function BeastsRoot({ onExit }: { onExit: () => void }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [journal, setJournal] = useState<Journal | null>(() => loadJournal(kv, key)), jr = useRef(journal); jr.current = journal;
-  const recordsBack = useRef<Screen>('home'); const [screen, setScreen] = useState<Screen>('home'), [note, setNote] = useState(''), [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null), [battle, setBattle] = useState<BattleCtx | null>(null);
+  const recordsBack = useRef<Screen>('home'), journalBack = useRef<Screen>('world'), posRef = useRef<Pt | null>(null); const [screen, setScreen] = useState<Screen>('home'), [note, setNote] = useState(''), [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null), [battle, setBattle] = useState<BattleCtx | null>(null);
   const [result, setResult] = useState<{ o: Outcome; title: string; after: () => void } | null>(null), [evo, setEvo] = useState<string | null>(null), [shop, setShop] = useState(false), [sanct, setSanct] = useState(false), [opts, setOpts] = useState(false), [menu, setMenu] = useState(false), [confirmNew, setConfirmNew] = useState(false);
   const [start, setStart] = useState<Pt>({ x: 0, y: 0 }), [chapterCard, setChapterCard] = useState<number | null>(null), [journalTab, setJournalTab] = useState<'species' | 'quests' | 'atlas' | 'milestones'>('species'), [toast, setToast] = useState('');
   const lastTick = useRef(Date.now()), pending = useRef<string[]>([]);
@@ -48,7 +48,7 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
   useEffect(() => { const t = setInterval(() => { if (jr.current && (screen === 'world' || screen === 'battle')) { const now = Date.now(); const j = clone(jr.current); j.records.playMs += now - lastTick.current; lastTick.current = now; commit(j); } else lastTick.current = Date.now(); }, 30000); return () => clearInterval(t); }, [screen, commit]);
 
   const area = journal ? areaOf(journal.zone) : null;
-  const enterWorld = useCallback((j: Journal, at?: Pt) => { const a = areaOf(j.zone); setStart(at ?? a.spawn); setScreen('world'); lastTick.current = Date.now(); void a; }, []);
+  const enterWorld = useCallback((j: Journal, at?: Pt) => { const a = areaOf(j.zone); posRef.current = { ...(at ?? a.spawn) }; setStart({ ...(at ?? a.spawn) }); setScreen('world'); lastTick.current = Date.now(); void a; }, []);
 
   // ---------- story beats and progression after something happened
   const afterChange = useCallback((j: Journal, then: () => void) => {
@@ -143,16 +143,19 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
   const onExitZone = useCallback((ex: Exit) => {
     const j = jr.current!; const o = zoneOpen(j, ex.to);
     if (!o.open) { flash(o.why ?? 'The way is closed.'); const a = areaOf(j.zone); const back = { x: ex.at.x + (a.spawn.x - ex.at.x) * 0.2, y: ex.at.y + (a.spawn.y - ex.at.y) * 0.2 }; setStart({ ...back }); return; }
-    edit(x => { x.zone = ex.to; x.at = ex.arrive; }); sfx('switch'); setStart({ ...ex.arrive });
+    edit(x => { x.zone = ex.to; x.at = ex.arrive; }); sfx('switch'); posRef.current = { ...ex.arrive }; setStart({ ...ex.arrive });
   }, [edit, flash]);
-  const onMove = useCallback(() => undefined, []);
+  const onMove = useCallback((p: Pt) => { posRef.current = p; }, []);
+  const backToWorld = useCallback(() => { if (posRef.current) setStart({ ...posRef.current }); setScreen('world'); }, []);
+  const goBack = useCallback((s: Screen) => { if (s === 'world') backToWorld(); else setScreen(s); }, [backToWorld]);
+  const openJournal = useCallback((tab: 'species' | 'quests' | 'atlas' | 'milestones', from: Screen) => { journalBack.current = from; setJournalTab(tab); setScreen('journal'); }, []);
   const worldPaused = !!(dlg || battle || result || evo || shop || sanct || opts || menu || chapterCard);
 
   // ---------- keyboard shortcuts in the world
   useEffect(() => {
-    if (screen !== 'world' || worldPaused) return; const k = (e: KeyboardEvent) => { if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const c = e.key.toLowerCase(); if (c === 'p') setScreen('party'); else if (c === 'j') { setJournalTab('species'); setScreen('journal'); } else if (c === 'm') { setJournalTab('atlas'); setScreen('journal'); } else if (c === 'q') { setJournalTab('quests'); setScreen('journal'); } else if (c === 'escape') setMenu(true); };
+    if (screen !== 'world' || worldPaused) return; const k = (e: KeyboardEvent) => { if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const c = e.key.toLowerCase(); if (c === 'p') setScreen('party'); else if (c === 'j') openJournal('species', 'world'); else if (c === 'm') openJournal('atlas', 'world'); else if (c === 'q') openJournal('quests', 'world'); else if (c === 'escape') setMenu(true); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [screen, worldPaused]);
+  }, [screen, worldPaused, openJournal]);
 
   // ---------- evolution
   const onEvoChoice = useCallback((go: boolean) => {
@@ -174,16 +177,16 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
   useEffect(() => { if (!note) return; const t = window.setTimeout(() => setNote(''), 4200); return () => window.clearTimeout(t); }, [note]);
   const wrap = (children: React.ReactNode) => <div className={`bs-root ${journal?.options.highContrast ? 'hc' : ''} ${journal?.options.reducedMotion ? 'rm' : ''}`} data-testid="beasts-root">{children}{note && <div className="bs-note-bar" role="alert"><span>{note}</span><button type="button" onClick={() => setNote('')} aria-label="Dismiss">✕</button></div>}{toast && <div className="bs-toast" role="status">{toast}</div>}</div>;
 
-  if (screen === 'home') return wrap(<><Home journal={journal} unlockAll={unlockAll} onContinue={() => journal && enterWorld(journal, journal.at.x ? journal.at : undefined)} onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))} onDuel={() => setScreen('duel')} onRecords={() => journal ? (recordsBack.current = 'home', setScreen('records')) : setNote('Begin a journey first to see records.')} onOptions={() => setOpts(true)} onExit={onExit} onAtlas={() => { if (journal) { setJournalTab('species'); setScreen('journal'); } else setNote('Begin a journey first to open the Field Atlas.'); }}/>
+  if (screen === 'home') return wrap(<><Home journal={journal} unlockAll={unlockAll} onContinue={() => journal && enterWorld(journal, journal.at.x ? journal.at : undefined)} onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))} onDuel={() => setScreen('duel')} onRecords={() => journal ? (recordsBack.current = 'home', setScreen('records')) : setNote('Begin a journey first to see records.')} onOptions={() => setOpts(true)} onExit={onExit} onAtlas={() => { if (journal) openJournal('atlas', 'home'); else setNote('Begin a journey first to open the Field Atlas.'); }}/>
     {confirmNew && <Modal title="Start a new journey?" onClose={() => setConfirmNew(false)} actions={<><Btn onClick={() => setConfirmNew(false)} data-pad-default>Keep my journal</Btn><Btn v="danger" onClick={() => { setConfirmNew(false); resetNow(); setScreen('new'); }} data-testid="new-confirm">Replace it</Btn></>}><p>Your current journal ({journal?.keeper.name}) will be erased.</p></Modal>}
     {opts && journal && <OptionsPanel options={journal.options} onChange={setOptions} onClose={() => setOpts(false)} onExport={exportNow} onImport={importNow} onReset={resetNow} unlockAll={unlockAll}/>}
     {opts && !journal && <Modal title="Options" onClose={() => setOpts(false)} actions={<Btn v="primary" onClick={() => setOpts(false)}>Done</Btn>}><p>Begin a journey to change options; they are kept inside each journal.</p></Modal>}</>);
   if (screen === 'new') return wrap(<NewJourney onStart={begin} onBack={() => setScreen('home')}/>);
   if (screen === 'duel') return wrap(<Duel journal={journal} onExit={() => setScreen('home')}/>);
   if (!journal) return wrap(<Home journal={null} unlockAll={unlockAll} onContinue={() => undefined} onNew={() => setScreen('new')} onDuel={() => setScreen('duel')} onRecords={() => undefined} onOptions={() => undefined} onExit={onExit} onAtlas={() => undefined}/>);
-  if (screen === 'party') return wrap(<Party journal={journal} edit={edit} onClose={() => setScreen('world')} onEvolve={uid => { setScreen('world'); setEvo(uid); evoDone.current = () => setScreen('party'); }}/>);
-  if (screen === 'journal') return wrap(<JournalScreen journal={journal} tab={journalTab} onClose={() => (unlockAll || journal ? setScreen(journal.records.battles || journal.team.length ? 'world' : 'home') : setScreen('home'))}/>);
-  if (screen === 'records') return wrap(<Records journal={journal} onClose={() => setScreen(recordsBack.current)}/>);
+  if (screen === 'party') return wrap(<Party journal={journal} edit={edit} onClose={backToWorld} onEvolve={uid => { backToWorld(); setEvo(uid); evoDone.current = () => setScreen('party'); }}/>);
+  if (screen === 'journal') return wrap(<JournalScreen journal={journal} tab={journalTab} onClose={() => goBack(journalBack.current === 'world' && (journal.records.battles || journal.team.length) ? 'world' : 'home')}/>);
+  if (screen === 'records') return wrap(<Records journal={journal} onClose={() => goBack(recordsBack.current)}/>);
   if (screen === 'credits') return wrap(<Credits onDone={() => { setScreen('world'); say(story.EPILOGUE, () => afterChange(jr.current!, () => enterWorld(jr.current!))); }}/>);
   if (screen === 'battle' && battle) return wrap(<Battle key={battle.seed} start={battle.state} mood={MOOD_OF[battle.zone] ?? 'meadow'} options={journal.options} title={battle.title} seed={battle.seed} canBind={!battle.opponent} onDone={onBattleDone}/>);
   const z = ZONE_BY_ID[journal.zone];
@@ -191,7 +194,7 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
     <header className="bs-hud"><div className="bs-hud-l"><span className="bs-hud-crest" aria-hidden><Icon n="compass" size={22}/></span><span className="bs-hud-name"><b>{z.name}</b><small>Chapter {chapterOf(journal)} · {journal.keeper.name}</small></span></div>
       <div className="bs-hud-r"><span className="bs-hud-coins" title="Coins"><Coin n={journal.coins}/></span>
         <button type="button" className="bs-hud-btn" onClick={() => setScreen('party')} data-testid="hud-party"><Icon n="party" size={20}/><b>Party</b><kbd>P</kbd></button>
-        <button type="button" className="bs-hud-btn" onClick={() => { setJournalTab('species'); setScreen('journal'); }} data-testid="hud-journal"><Icon n="book" size={20}/><b>Journal</b><kbd>J</kbd></button>
+        <button type="button" className="bs-hud-btn" onClick={() => openJournal('species', 'world')} data-testid="hud-journal"><Icon n="book" size={20}/><b>Journal</b><kbd>J</kbd></button>
         <button type="button" className="bs-hud-btn" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel><Icon n="cog" size={20}/><b>Menu</b><kbd>Esc</kbd></button></div></header>
     {area && <World journal={journal} area={area} start={start} spotVisible={spotVisible} spotDone={spotDone} onWild={startWild} onSpot={onSpot} onExit={onExitZone} onMove={onMove} paused={worldPaused}/>}
     {dlg && <Dialogue lines={dlg.lines} onDone={() => { const t = dlg.then; setDlg(null); t?.(); }}/>}
@@ -203,7 +206,7 @@ export default function BeastsRoot({ onExit }: { onExit: () => void }) {
     {menu && <Modal title="Paused" onClose={() => setMenu(false)}><div className="bs-pause">
       <MenuBtn v="primary" icon="compass" label="Resume" hint="Back to the adventure" onClick={() => setMenu(false)} data-pad-default data-testid="menu-resume"/>
       <MenuBtn icon="party" label="Party" hint="Team, storage and techniques" onClick={() => { setMenu(false); setScreen('party'); }}/>
-      <MenuBtn icon="book" label="Field Journal" hint="Species, quests, atlas and milestones" onClick={() => { setMenu(false); setJournalTab('species'); setScreen('journal'); }}/>
+      <MenuBtn icon="book" label="Field Journal" hint="Species, quests, atlas and milestones" onClick={() => { setMenu(false); openJournal('species', 'world'); }}/>
       <div className="bs-tiles"><button type="button" className="bs-tile" onClick={() => { setMenu(false); setOpts(true); }} data-testid="menu-options"><Icon n="cog" size={22}/><b>Options</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); recordsBack.current = 'world'; setScreen('records'); }}><Icon n="scroll" size={22}/><b>Records</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); setScreen('home'); }} data-testid="menu-home"><Icon n="back" size={22}/><b>Save &amp; exit</b></button></div></div></Modal>}
     {chapterCard && <div className="bs-chapter" role="status" data-testid="bs-chapter"><small>Chapter {chapterCard}</small><h2>{story_chapter(chapterCard)}</h2></div>}
   </main>);

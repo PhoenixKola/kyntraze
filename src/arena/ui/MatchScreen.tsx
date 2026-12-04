@@ -1,4 +1,5 @@
 /** The live match: pitch canvas plus broadcast HUD (scoreboard, local ability dock, announcements, feed, pause). Offline and online sessions share it through the Session interface. */
+import { Ic } from './icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HEROES } from '../content/kits';
 import { TUNE } from '../content/kits';
@@ -84,8 +85,8 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
         </header>
         {rv.so && (rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result') && <Shootout rv={rv} tc={tc}/>}
         <div className="ar-actions">
-          {!session.online && <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg></button>}
-          <button className="ar-icon-btn" onClick={() => { audio?.sfx('ui'); onSettings(); if (!session.online) doPause(); }} aria-label="Options" title="Options"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.3-1.9-.3a6.9 6.9 0 0 0-.7-1.6l1.1-1.6-1.4-1.4-1.6 1.1a6.9 6.9 0 0 0-1.6-.7l-.3-1.9h-2l-.3 1.9c-.6.1-1.1.4-1.6.7L8.6 7.9 7.2 9.3l1.1 1.6c-.3.5-.6 1-.7 1.6l-1.9.3v2l1.9.3c.1.6.4 1.1.7 1.6l-1.1 1.6 1.4 1.4 1.6-1.1c.5.3 1 .6 1.6.7l.3 1.9h2l.3-1.9c.6-.1 1.1-.4 1.6-.7l1.6 1.1 1.4-1.4-1.1-1.6c.3-.5.6-1 .7-1.6l1.9-.3z" fill="currentColor"/></svg></button>
+          {!session.online && <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause"><Ic n="pause" size={18}/></button>}
+          <button className="ar-icon-btn" onClick={() => { audio?.sfx('ui'); onSettings(); if (!session.online) doPause(); }} aria-label="Options" title="Options"><Ic n="gear" size={19}/></button>
         </div>
         <ul className="ar-feed" aria-live="polite">{session.feed.map(f => <li key={f.id} data-kind={f.kind} style={{ '--tc': f.team >= 0 ? tc(f.team as Team) : '#fff' } as React.CSSProperties}>{f.text}</li>)}</ul>
         {local.map((seat, i) => rv.players[seat] && <Dock key={seat} p={rv.players[seat]} bindings={bindings} slot={i} count={local.length} tc={tc(rv.players[seat].team)} practiceNote={!!session.cfg.practice}/>)}
@@ -97,9 +98,9 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
         {session.online && (session.lag > 0 || session.rtt > 0) && <div className="ar-net" data-bad={session.rtt > 180 ? 1 : 0}>{session.rtt} ms</div>}
         {practice}
       </>}
-      {rotate && <div className="ar-rotate" role="alert"><div className="ar-rot-icon" aria-hidden>⟳</div><h2>Rotate your device</h2><p>Fracture Arena is played in landscape so the whole pitch stays visible.</p></div>}
-      {paused && !confirm && <div className="ar-scrim" role="dialog" aria-modal="true" aria-label="Paused"><div className="ar-modal"><small className="ar-kicker">PAUSED</small><h2>Match paused</h2><p className="ar-dim">The clock, bots and replay are frozen.</p><div className="ar-stack"><Btn kind="primary" onClick={resume} autoFocus>Resume</Btn><Btn onClick={() => { onSettings(); }}>Options &amp; controls</Btn><Btn kind="danger" onClick={() => setConfirm(true)}>Quit match</Btn></div></div></div>}
-      {confirm && <div className="ar-scrim" role="alertdialog" aria-modal="true" aria-label="Quit match"><div className="ar-modal"><small className="ar-kicker warn">LEAVE MATCH</small><h2>Quit this match?</h2><p className="ar-dim">{session.cfg.cup ? 'This fixture is not recorded as played. You can replay it from the cup screen.' : session.cfg.practice ? 'Practice is not recorded.' : 'An unfinished match is not recorded.'}</p><div className="ar-row"><Btn onClick={() => setConfirm(false)} autoFocus>Keep playing</Btn><Btn kind="danger" onClick={onQuit}>Quit</Btn></div></div></div>}
+      {rotate && <div className="ar-rotate" role="alert"><div className="ar-rot-icon" aria-hidden><Ic n="rotate" size={64}/></div><h2>Rotate your device</h2><p>Fracture Arena is played in landscape so the whole pitch stays visible.</p></div>}
+      {paused && !confirm && <div className="ar-scrim" role="dialog" aria-modal="true" aria-label="Paused"><div className="ar-modal ar-pausebox"><div className="ar-mbadge"><Ic n="pause" size={26}/></div><small className="ar-kicker">PAUSED</small><h2>Match paused</h2><p className="ar-dim">The clock, bots and replay are frozen.</p><div className="ar-stack"><Btn kind="primary" icon={<Ic n="play" size={16}/>} onClick={resume} autoFocus>Resume</Btn><Btn icon={<Ic n="gear" size={16}/>} onClick={() => { onSettings(); }}>Options &amp; controls</Btn><Btn kind="danger" icon={<Ic n="exit" size={16}/>} onClick={() => setConfirm(true)}>Quit match</Btn></div></div></div>}
+      {confirm && <div className="ar-scrim" role="alertdialog" aria-modal="true" aria-label="Quit match"><div className="ar-modal ar-pausebox warnbox"><div className="ar-mbadge warn"><Ic n="exit" size={26}/></div><small className="ar-kicker warn">LEAVE MATCH</small><h2>Quit this match?</h2><p className="ar-dim">{session.cfg.cup ? 'This fixture is not recorded as played. You can replay it from the cup screen.' : session.cfg.practice ? 'Practice is not recorded.' : 'An unfinished match is not recorded.'}</p><div className="ar-row ar-mrow"><Btn onClick={() => setConfirm(false)} autoFocus icon={<Ic n="play" size={16}/>}>Keep playing</Btn><Btn kind="danger" onClick={onQuit} icon={<Ic n="exit" size={16}/>}>Quit</Btn></div></div></div>}
     </div>
   );
 }
