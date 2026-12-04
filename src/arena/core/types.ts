@@ -1,6 +1,8 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 export const RULES_VERSION = 1;
 export const TICK_RATE = 60, DT = 1 / TICK_RATE;
+/** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
+export const AIM_RANGE = 360;
 export const FIELD = { w: 1600, h: 900, goalW: 240, goalD: 90, post: 14, corner: 84 } as const;
 export const GOAL_TOP = (FIELD.h - FIELD.goalW) / 2, GOAL_BOT = GOAL_TOP + FIELD.goalW;
 export const CORE_R = 20, PLAYER_R = 28, CORE_MAX = 1800, PLAYER_MASS = 7;

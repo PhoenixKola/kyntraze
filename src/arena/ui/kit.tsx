@@ -26,14 +26,14 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
   const id = useId(); return <div className="ar-toggle"><button id={id} type="button" role="switch" aria-checked={on} className={on ? 'on' : ''} onClick={() => onChange(!on)}><i/></button><label htmlFor={id}><b>{label}</b>{hint && <small>{hint}</small>}</label></div>;
 }
 export function Slider({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
-  const id = useId(); return <div className="ar-slider"><label htmlFor={id}>{label}</label><input id={id} type="range" min={0} max={100} value={Math.round(value * 100)} onChange={e => onChange(Number(e.target.value) / 100)}/><output>{Math.round(value * 100)}</output></div>;
+  const id = useId(); return <div className="ar-slider"><label htmlFor={id}>{label}</label><input id={id} type="range" min={0} max={100} value={Math.round(value * 100)} style={{ '--v': `${Math.round(value * 100)}%` } as React.CSSProperties} onChange={e => onChange(Number(e.target.value) / 100)}/><output>{Math.round(value * 100)}</output></div>;
 }
 export function Tabs<T extends string>({ value, onChange, tabs, label }: { value: T; onChange: (v: T) => void; tabs: { v: T; label: string; badge?: string | number }[]; label: string }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   return <div className="ar-tabs" role="tablist" aria-label={label} onKeyDown={e => { const i = tabs.findIndex(t => t.v === value); const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1; if (n >= 0 && n < tabs.length) { e.preventDefault(); onChange(tabs[n].v); refs.current[n]?.focus(); } }}>{tabs.map((t, i) => <button key={t.v} ref={el => { refs.current[i] = el; }} role="tab" aria-selected={t.v === value} tabIndex={t.v === value ? 0 : -1} className={t.v === value ? 'on' : ''} onClick={() => onChange(t.v)}>{t.label}{t.badge !== undefined && <em>{t.badge}</em>}</button>)}</div>;
 }
 /** Modal in a portal with focus trap, Escape and focus return; never auto-scrolls the page. */
-export function Modal({ title, kicker, children, onClose, wide = false, critical = false, testId }: { title: string; kicker?: string; children: ReactNode; onClose: () => void; wide?: boolean; critical?: boolean; testId?: string }) {
+export function Modal({ title, kicker, children, onClose, wide = false, critical = false, testId, bare = false }: { title: string; kicker?: string; children: ReactNode; onClose: () => void; wide?: boolean; critical?: boolean; testId?: string; bare?: boolean }) {
   const ref = useRef<HTMLDivElement>(null), prev = useRef<Element | null>(null);
   useEffect(() => {
     prev.current = document.activeElement; const el = ref.current!; const f = () => [...el.querySelectorAll<HTMLElement>('button,[href],input,select,[tabindex]:not([tabindex="-1"])')].filter(x => !x.hasAttribute('disabled'));
@@ -41,7 +41,7 @@ export function Modal({ title, kicker, children, onClose, wide = false, critical
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !critical) { e.stopPropagation(); onClose(); } if (e.key === 'Tab') { const l = f(); if (!l.length) return; const a = l[0], b = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); } else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); } } };
     el.addEventListener('keydown', key); return () => { el.removeEventListener('keydown', key); (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true }); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return createPortal(<div className="ar-scrim" onMouseDown={e => { if (e.target === e.currentTarget && !critical) onClose(); }}><div ref={ref} className={`ar-modal ${wide ? 'wide' : ''}`} role={critical ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={title} tabIndex={-1} data-testid={testId}>{kicker && <small className="ar-kicker">{kicker}</small>}<h2>{title}</h2>{children}</div></div>, document.body);
+  return createPortal(<div className="ar-scrim" onMouseDown={e => { if (e.target === e.currentTarget && !critical) onClose(); }}><div ref={ref} className={`ar-modal ${wide ? 'wide' : ''} ${bare ? 'bare' : ''}`} role={critical ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={title} tabIndex={-1} data-testid={testId}>{!bare && kicker && <small className="ar-kicker">{kicker}</small>}{!bare && <h2>{title}</h2>}{children}</div></div>, document.body);
 }
 export function Chip({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`ar-chip ${tone}`}>{children}</span>; }
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) { return <div className="ar-stat"><small>{label}</small><b>{value}</b>{sub && <em>{sub}</em>}</div>; }

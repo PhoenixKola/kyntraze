@@ -21,16 +21,17 @@ type ReactNodeLike = React.ReactNode;
 
 export function MatchScreen({ session, arena, settings, teams, audio, bindings, onSettings, onQuit, onFinish, practice, subtitle }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null), view = useRef<ArenaView | null>(null), [ready, setReady] = useState(false), [rv, setRv] = useState<RView | null>(null), [paused, setPaused] = useState(false), [confirm, setConfirm] = useState(false);
-  const [rotate, setRotate] = useState(false), [flash, setFlash] = useState<{ k: number; text: string } | null>(null), [bump, setBump] = useState<[number, number]>([0, 0]), [, force] = useState(0);
+  const [rotate, setRotate] = useState(false), [flash, setFlash] = useState<{ k: number; text: string } | null>(null), [bump, setBump] = useState<[number, number]>([0, 0]), [, force] = useState(0), [awake, setAwake] = useState<{ k: number; hero: import('../core/types').HeroId; form: number; team: Team; mine: boolean } | null>(null);
   const lastPhase = useRef<Phase | ''>(''), lastScore = useRef<[number, number]>([0, 0]);
   const reduce = settings.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
+    if (import.meta.env.DEV) (window as unknown as { __arena?: unknown }).__arena = { session };
     let live = true; const cv = canvas.current!; session.toWorld = (cx, cy) => view.current?.toWorld(cx, cy) ?? { x: 0, y: 0 };
     (async () => {
       const imgs = await loadArenaImages(arena); await preloadHeroes(session.cfg.seats.map(s => ({ hero: s.hero, form: 0 })));
       if (!live) return; const v = new ArenaView(cv, imgs, { reducedMotion: !!reduce, reducedFx: settings.reducedFx, shake: settings.shake, colorblind: settings.colorblind, coreSkin: settings.coreSkin, trail: settings.trail, localSeats: session.localSeats, showHints: settings.hints });
-      view.current = v; session.onEvents = (evs, r) => { for (const e of evs) v.event(e, r); }; setReady(true);
+      view.current = v; session.onEvents = (evs, r) => { for (const e of evs) { v.event(e, r); if (e.t === 'form' && e.on) { const p = r.players[e.p]; if (p) setAwake({ k: Date.now() + e.p, hero: p.hero, form: e.form, team: p.team, mine: session.localSeats.includes(e.p) }); } } }; setReady(true);
     })();
     return () => { live = false; session.onEvents = null; };
   }, [arena]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -91,6 +92,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
         {cd > 0 && <div className="ar-count" key={`${rv.phase}${cd}`} data-testid="ar-countdown" aria-live="assertive">{cd}</div>}
         {flash && <div className="ar-flash" key={flash.k} onAnimationEnd={() => setFlash(null)}>{flash.text}</div>}
         {banner && (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && <>{cos && banner.ev.team === mine && !banner.ev.own && <img className="ar-celeb" src={arArt(`cosm/celeb${settings.celebration % 4}.webp`)} alt="" aria-hidden/>}<GoalBanner ev={banner.ev} players={rv.players} teams={teams} tc={tc}/></>}
+        {awake && <Awakening key={awake.k} a={awake} tc={tc(awake.team)} onDone={() => setAwake(null)}/>}
         {rv.phase === 'replay' && <div className="ar-replay" data-testid="ar-replay"><b>REPLAY</b><span>Press <kbd>{keyLabel(bindings.skip[0])}</kbd> to skip</span><button className="ar-btn quiet" onClick={() => { session.skip(); audio?.sfx('ui'); }}>Skip</button></div>}
         {session.online && (session.lag > 0 || session.rtt > 0) && <div className="ar-net" data-bad={session.rtt > 180 ? 1 : 0}>{session.rtt} ms</div>}
         {practice}
@@ -107,8 +109,27 @@ function Shootout({ rv, tc }: { rv: RView; tc: (t: Team) => string }) {
   return <div className="ar-so"><div style={{ '--tc': tc(0) } as React.CSSProperties}>{dots(0)}</div><span>{so.att === 0 ? '◀ attacking' : 'defending'}</span><div style={{ '--tc': tc(1) } as React.CSSProperties}>{dots(1)}</div></div>;
 }
 function GoalBanner({ ev, players, teams, tc }: { ev: Extract<import('../core/types').Ev, { t: 'goal' }>; players: RView['players']; teams: [TeamInfo, TeamInfo]; tc: (t: Team) => string }) {
-  const sc = players[ev.scorer], as = ev.assist >= 0 ? players[ev.assist] : null;
-  return <div className="ar-goal" style={{ '--tc': tc(ev.team) } as React.CSSProperties} data-testid="ar-goal"><b>{ev.own ? 'OWN GOAL' : 'GOAL!'}</b><span className="ar-who">{teams[ev.team].name}{sc ? ` · ${sc.name}` : ''}</span>{as && <span className="ar-assist">Assist · {as.name}</span>}<small>{Math.round(ev.speed)} u/s · {fmtClock(ev.time)}</small></div>;
+  const sc = players[ev.scorer], as = ev.assist >= 0 ? players[ev.assist] : null, word = ev.own ? 'OWN GOAL' : 'GOAL', dir = ev.team === 0 ? 1 : -1;
+  const bits = useMemo(() => [...Array(26)].map((_, i) => ({ x: (i * 37) % 100, d: (i * 53) % 40 / 100, s: 0.6 + ((i * 29) % 10) / 10, r: (i * 71) % 360, w: 6 + (i * 13) % 9 })), []);
+  return (
+    <div className="ar-goal" style={{ '--tc': tc(ev.team), '--dir': dir } as React.CSSProperties} data-testid="ar-goal" data-own={ev.own ? 1 : 0}>
+      <div className="ar-goal-bar"/><div className="ar-goal-streaks" aria-hidden><i/><i/><i/></div>
+      <div className="ar-goal-bits" aria-hidden>{bits.map((b, i) => <u key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, '--s': b.s, '--r': `${b.r}deg`, width: `${b.w}px`, height: `${b.w * 0.5}px` } as React.CSSProperties}/>)}</div>
+      <b className="ar-goal-word" aria-label={word}>{[...word].map((ch, i) => <span key={i} style={{ animationDelay: `${i * 0.05}s` }}>{ch === ' ' ? ' ' : ch}</span>)}</b>
+      <div className="ar-goal-who"><small>{teams[ev.team].name}</small>{sc && <strong>{sc.name}</strong>}</div>
+      <div className="ar-goal-meta">{as && <span>Assist · {as.name}</span>}<span>{Math.round(ev.speed)} u/s</span><span>{fmtClock(ev.time)}</span></div>
+    </div>
+  );
+}
+function Awakening({ a, tc, onDone }: { a: { hero: import('../core/types').HeroId; form: number; mine: boolean }; tc: string; onDone: () => void }) {
+  const h = HEROES[a.hero], f = h.forms[Math.min(a.form, h.forms.length - 1)];
+  return (
+    <div className="ar-awake" data-mine={a.mine ? 1 : 0} style={{ '--hc': h.accent, '--tc': tc } as React.CSSProperties} onAnimationEnd={e => { if (e.target === e.currentTarget) onDone(); }} data-testid="ar-awake" role="status">
+      <div className="ar-awake-rays" aria-hidden/><div className="ar-awake-band"/>
+      <img src={portrait(a.hero, a.form)} alt="" width={96} height={96}/>
+      <div className="ar-awake-text"><small>{h.name} awakens</small><b>{f.name}</b></div>
+    </div>
+  );
 }
 
 function Dock({ p, bindings, slot, count, tc, practiceNote }: { p: RView['players'][number]; bindings: Bindings; slot: number; count: number; tc: string; practiceNote: boolean }) {
