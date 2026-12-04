@@ -1,5 +1,5 @@
 /** Input devices. Each device turns raw keys / mouse / pad into the sport's normalized Input (move, aim, held buttons, edge presses). Press edges accumulate until the sim consumes them, so a quick tap is never lost between ticks. */
-import { HELD, PRESS, type Input } from '../core/types';
+import { AIM_RANGE, HELD, PRESS, type Input } from '../core/types';
 
 export type Action = 'up' | 'down' | 'left' | 'right' | 'strike' | 'pass' | 'boost' | 'dash' | 'abilityA' | 'abilityB' | 'signature' | 'form' | 'ping' | 'pause' | 'skip';
 export type Bindings = Record<Action, string[]>;
@@ -19,7 +19,7 @@ export class KeyboardMouse implements Device {
   id = 'kbm'; kind = 'kbm' as const; private down = new Set<string>(); private press = 0; private mouse: { cx: number; cy: number; moved: boolean } = { cx: 0, cy: 0, moved: false }; private pingKind = 0;
   constructor(private target: HTMLElement, private bind: () => Bindings, private onPause: () => void) {
     window.addEventListener('keydown', this.kd); window.addEventListener('keyup', this.ku); window.addEventListener('blur', this.blur);
-    target.addEventListener('mousedown', this.md); window.addEventListener('mouseup', this.mu); target.addEventListener('mousemove', this.mm); target.addEventListener('contextmenu', this.cm);
+    target.addEventListener('mousedown', this.md); window.addEventListener('mouseup', this.mu); window.addEventListener('mousemove', this.mm); target.addEventListener('contextmenu', this.cm);
   }
   connected() { return true; }
   private act(code: string, fn: (a: Action) => void) { const b = this.bind(); for (const a of Object.keys(b) as Action[]) if (b[a].includes(code)) fn(a); }
@@ -34,12 +34,12 @@ export class KeyboardMouse implements Device {
   private held(a: Action) { return this.bind()[a].some(c => this.down.has(c)); }
   read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input {
     let mx = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0), my = (this.held('down') ? 1 : 0) - (this.held('up') ? 1 : 0); const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
-    let ax = 0, ay = 0; if (this.mouse.moved && aimFrom) { const w = toWorld(this.mouse.cx, this.mouse.cy), dx = w.x - aimFrom.x, dy = w.y - aimFrom.y, d = Math.hypot(dx, dy); if (d > 12) { ax = dx / d; ay = dy / d; } }
+    let ax = 0, ay = 0; if (this.mouse.moved && aimFrom) { const w = toWorld(this.mouse.cx, this.mouse.cy), dx = w.x - aimFrom.x, dy = w.y - aimFrom.y, d = Math.hypot(dx, dy); if (d > 12) { const m = Math.min(1, Math.max(0.04, d / AIM_RANGE)); ax = (dx / d) * m; ay = (dy / d) * m; } }
     const press = this.press; this.press = 0; const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0);
     return { mx, my, ax, ay, held, press, ping: this.pingKind };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */
-  dispose() { window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); this.target.removeEventListener('mousedown', this.md); window.removeEventListener('mouseup', this.mu); this.target.removeEventListener('mousemove', this.mm); this.target.removeEventListener('contextmenu', this.cm); }
+  dispose() { window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); this.target.removeEventListener('mousedown', this.md); window.removeEventListener('mouseup', this.mu); window.removeEventListener('mousemove', this.mm); this.target.removeEventListener('contextmenu', this.cm); }
 }
 
 /** Standard-mapping gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash, LB/RB abilities, Y signature, LT awaken, Start pause. */

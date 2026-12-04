@@ -19,7 +19,10 @@ export class ArenaAudio {
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
   }
-  private ok() { return !!this.ctx && this.ctx.state === 'running' && !!this.buses && this.voices < 18; }
+  private ok() { return !!this.ctx && this.ctx.state !== 'closed' && !!this.buses && this.voices < 22; }
+  private calm = false;
+  /** Quiet looping score for menus; starts only after the first gesture. */
+  menuMusic() { if (!this.ctx || this.musicTimer || this.levels.muted) return; this.music('aetherfall', true); }
   private tone(bus: Bus | 'music', f0: number, f1: number, dur: number, type: OscillatorType, vol: number, delay = 0, attack = 0.005) {
     if (!this.ok() && bus !== 'music') return; const c = this.ctx!, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(this.buses![bus]); o.start(t); o.stop(t + dur + 0.05); this.voices++; o.onended = () => { this.voices--; };
@@ -41,13 +44,14 @@ export class ArenaAudio {
       case 'pass': this.tone('sfx', 660, 990, 0.12, 'sine', 0.22 * v); break;
       case 'ability': this.hiss('sfx', 0.32, 0.4 * v, 400, 4200, 0, 3); this.tone('sfx', 330, 660, 0.3, 'sawtooth', 0.18 * v); break;
       case 'signature': this.hiss('sfx', 0.5, 0.5 * v, 300, 5200, 0, 3); this.tone('sfx', 220, 880, 0.5, 'sawtooth', 0.28 * v); this.tone('sfx', 440, 1760, 0.5, 'triangle', 0.2 * v, 0.08); break;
-      case 'form': for (let i = 0; i < 4; i++) this.tone('sfx', 262 * 2 ** (i / 3), 262 * 2 ** (i / 3 + 1), 0.7, i % 2 ? 'triangle' : 'sawtooth', 0.2 * v, i * 0.09); this.hiss('sfx', 0.7, 0.35 * v, 200, 6000); break;
-      case 'goal': for (const [i, f] of [262, 330, 392, 523].entries()) this.tone('sfx', f, f * 1.01, 1.2, 'sawtooth', 0.22 * v, i * 0.06, 0.02); this.tone('sfx', 130, 65, 0.9, 'sine', 0.6 * v); this.hiss('sfx', 1.4, 0.45 * v, 800, 4000, 0.05); break;
+      case 'form': for (let i = 0; i < 6; i++) this.tone('sfx', 196 * 2 ** (i / 3), 196 * 2 ** (i / 3 + 1.2), 0.55, i % 2 ? 'triangle' : 'sawtooth', 0.17 * v, i * 0.055); this.hiss('sfx', 0.38, 0.45 * v, 180, 7000, 0, 2); this.tone('sfx', 90, 28, 0.9, 'sine', 0.8 * v, 0.34); this.hiss('sfx', 0.9, 0.5 * v, 6000, 500, 0.34, 0.8); for (let i = 0; i < 4; i++) this.tone('sfx', 784 * 2 ** (i / 4), 784 * 2 ** (i / 4), 0.9, 'triangle', 0.1 * v, 0.38 + i * 0.07); break;
+      case 'hover': this.tone('ui', 1250, 1250, 0.025, 'sine', 0.05 * v); break;
+      case 'goal': for (const [i, f] of [262, 330, 392, 523].entries()) this.tone('sfx', f, f * 1.01, 1.2, 'sawtooth', 0.22 * v, i * 0.06, 0.02); this.tone('sfx', 130, 65, 0.9, 'sine', 0.6 * v); this.hiss('sfx', 1.4, 0.45 * v, 800, 4000, 0.05); this.hiss('sfx', 2.6, 0.5 * v, 500, 1600, 0.1, 0.6); this.tone('sfx', 196, 196, 1.6, 'square', 0.12 * v, 0.2); break;
       case 'ownGoal': this.tone('sfx', 392, 196, 0.8, 'triangle', 0.3 * v); break;
       case 'tick': this.tone('sfx', 880, 880, 0.08, 'square', 0.18 * v); break;
       case 'go': this.tone('sfx', 1320, 1320, 0.35, 'square', 0.22 * v); this.tone('sfx', 880, 880, 0.35, 'triangle', 0.22 * v); this.hiss('sfx', 0.3, 0.3 * v, 1500, 6000); break;
       case 'whistle': this.tone('sfx', 2300, 2250, 0.5, 'sine', 0.3 * v); this.tone('sfx', 2420, 2380, 0.5, 'sine', 0.25 * v, 0.02); break;
-      case 'win': for (const [i, f] of [392, 494, 587, 784].entries()) this.tone('sfx', f, f, 0.5, 'triangle', 0.26 * v, i * 0.13); break;
+      case 'win': for (const [i, f] of [392, 494, 587, 784, 988].entries()) { this.tone('sfx', f, f, 0.7, 'triangle', 0.26 * v, i * 0.13); this.tone('sfx', f / 2, f / 2, 0.7, 'sawtooth', 0.08 * v, i * 0.13); } this.hiss('sfx', 1.6, 0.3 * v, 900, 3000, 0.4, 0.6); break;
       case 'lose': for (const [i, f] of [330, 294, 262].entries()) this.tone('sfx', f, f * 0.98, 0.6, 'triangle', 0.22 * v, i * 0.2); break;
       case 'ping': this.tone('ui', 1100, 1500, 0.12, 'sine', 0.3 * v); break;
       case 'ui': this.tone('ui', 700, 820, 0.05, 'sine', 0.16 * v); break;
@@ -57,19 +61,19 @@ export class ArenaAudio {
     }
   }
   // ------------------------------------------------------------------ music: a loop of chord-tone arpeggio over a bass, scheduled ahead of time
-  music(arena: string) {
-    this.stopMusic(); if (!this.ctx || this.levels.muted) return; this.arena = arena in SCALES ? arena : 'aetherfall'; this.step = 0; this.nextAt = this.ctx.currentTime + 0.1;
+  music(arena: string, calm = false) {
+    this.stopMusic(); this.calm = calm; if (!this.ctx || this.levels.muted) return; this.arena = arena in SCALES ? arena : 'aetherfall'; this.step = 0; this.nextAt = this.ctx.currentTime + 0.1;
     this.musicTimer = setInterval(() => this.schedule(), 120); this.schedule();
-    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); s.buffer = this.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = 0.03; s.connect(f); f.connect(g); g.connect(this.buses!.music); s.start(); this.crowd = { src: s, g };
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); s.buffer = this.noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 700; g.gain.value = calm ? 0.012 : 0.03; s.connect(f); f.connect(g); g.connect(this.buses!.music); s.start(); this.crowd = { src: s, g };
   }
   setIntensity(i: number) { this.intensity = Math.max(0, Math.min(1, i)); if (this.crowd && this.ctx) this.crowd.g.gain.setTargetAtTime(0.025 + this.intensity * 0.09, this.ctx.currentTime, 0.3); }
   private schedule() {
-    if (!this.ctx) return; const c = this.ctx, scale = SCALES[this.arena], root = ROOT[this.arena], bpm = 104 + this.intensity * 16, sp = 60 / bpm / 2; const chords = [0, 5, 3, 7];
+    if (!this.ctx) return; const c = this.ctx, scale = SCALES[this.arena], root = ROOT[this.arena], bpm = this.calm ? 82 : 104 + this.intensity * 16, sp = 60 / bpm / 2; const chords = [0, 5, 3, 7];
     while (this.nextAt < c.currentTime + 0.45) {
       const bar = Math.floor(this.step / 16) % 4, st = this.step % 16, ch = chords[bar], t = this.nextAt - c.currentTime;
       if (st % 4 === 0) this.tone('music', root * 2 ** (ch / 12), root * 2 ** (ch / 12) * 0.98, sp * 3.4, 'sawtooth', 0.34, t, 0.01);
       if (st % 2 === 0 || this.intensity > 0.5) { const n = scale[(st * 3 + bar * 2) % scale.length] + ch; this.tone('music', root * 4 * 2 ** (n / 12), root * 4 * 2 ** (n / 12), sp * 1.7, 'triangle', 0.14 + this.intensity * 0.05, t, 0.006); }
-      if (st % 8 === 0) this.tone('music', 90, 40, 0.18, 'sine', 0.55, t); if (st % 4 === 2) this.hiss('music', 0.05, 0.1 + this.intensity * 0.06, 6000, 7000, t);
+      if (!this.calm && st % 8 === 0) this.tone('music', 90, 40, 0.18, 'sine', 0.55, t); if (!this.calm && st % 4 === 2) this.hiss('music', 0.05, 0.1 + this.intensity * 0.06, 6000, 7000, t);
       this.nextAt += sp; this.step++;
     }
   }

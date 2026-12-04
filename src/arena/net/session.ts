@@ -56,7 +56,7 @@ export class NetSession implements Session {
   private tickInput(rv: RView | null) {
     const seat = this.localSeats[0], p = rv?.players[seat], pos = this.pred ? { x: this.pred.x + this.off.x, y: this.pred.y + this.off.y } : p ? { x: p.x, y: p.y } : null;
     let inp = this.device.read(pos, this.toWorld ?? (() => ({ x: 0, y: 0 }))); if (this.skipNext) { inp = { ...inp, press: inp.press | PRESS.SKIP }; this.skipNext = false; }
-    if (inp.ax || inp.ay) this.aim = { x: inp.ax, y: inp.ay };
+    if (inp.ax || inp.ay) { const l = Math.hypot(inp.ax, inp.ay); this.aim = { x: inp.ax / l, y: inp.ay / l }; }
     const s = ++this.seq, w: WireInput = { s, mx: clampU(inp.mx), my: clampU(inp.my), ax: clampU(inp.ax), ay: clampU(inp.ay), h: inp.held & 3, p: inp.press & 0x3ff };
     this.pending.push(w); this.unacked.push({ seq: s, inp: { ...inp, press: inp.press } }); if (this.unacked.length > 180) this.unacked.shift();
     if (this.pred && rv?.phase === 'live') this.stepGhost(inp);

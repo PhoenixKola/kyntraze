@@ -17,6 +17,7 @@ export class ArenaView {
   readonly ctx: CanvasRenderingContext2D; w = 1; h = 1; dpr = 1; s = 1; ox = 0; oy = 0; zoom = 1; fx = 0; fy = 0;
   private parts: Particle[] = []; private anims = new Map<number, Anim>(); private trail: { x: number; y: number }[] = []; private shakeT = 0; private shakeMag = 0; private famImg = new Map<string, { img: HTMLImageElement; meta: FamSheet } | null>();
   private ghosts: { x: number; y: number; pv: PV; t: number }[] = []; private frameClock = 0;
+  private awk: { x: number; y: number; col: string; t: number; tier: number; boom: boolean; idx: number }[] = []; private flashA = 0; private flashCol = '#ffffff'; private motes: { x: number; y: number; z: number; sp: number; ph: number }[] = [];
   /** Practice markers in field units (drill beacons and target rings). */
   markers: { x: number; y: number; r: number; col: string; label?: string; on?: boolean }[] = [];
   constructor(readonly canvas: HTMLCanvasElement, public imgs: ArenaImages, public opts: ViewOpts) { this.ctx = canvas.getContext('2d')!; this.resize(); }
@@ -40,8 +41,8 @@ export class ArenaView {
       case 'wall': if (fxOn && e.speed > 380) this.sparks(e.x, e.y, '#fff2c0', 6, 200); break;
       case 'pad': { const pd = PADS[e.pad]; if (pd) this.ring(pd.x, pd.y, '#9cf6ff', pd.big ? 80 : 56, 0.5); break; }
       case 'dash': { const p = P(e.p); if (p) { this.ring(p.x, p.y, TEAM_COL(p.team, this.opts.colorblind), 70, 0.3); for (let i = 0; i < 4; i++) this.ghosts.push({ x: p.x, y: p.y, pv: p, t: 0.26 + i * 0.02 }); } break; }
-      case 'ability': { const p = P(e.p); if (!p) break; const a = this.anim(p); const kind = e.kind; a.cast = { clip: kind.startsWith('sky') || kind === 'guardian_reversal' ? 'TxGuard' : kind === 'phoenix_lift' || kind === 'dragon_relay' || kind === 'nine_tail' ? 'Sphere' : kind === 'celestial_arc' || kind === 'fox_trail' || kind === 'void_anchor' ? 'Beam' : 'Dash', until: this.frameClock + 0.5 }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, HERO_COL[p.hero], 110, 0.4); if (fxOn) this.sparks(rv.core.x, rv.core.y, HERO_COL[p.hero], 16, 380); this.shake(4, 0.15); } else this.ring(p.x, p.y, HERO_COL[p.hero], 80, 0.4); break; }
-      case 'form': { const p = P(e.p); if (!p) break; const a = this.anim(p); if (e.on) { a.xform = this.frameClock + 0.9; this.ring(p.x, p.y, HERO_COL[p.hero], 150, 0.8); this.ring(p.x, p.y, '#ffffff', 90, 0.5); if (fxOn) this.sparks(p.x, p.y, HERO_COL[p.hero], 28, 300); } else this.ring(p.x, p.y, HERO_COL[p.hero], 70, 0.3); break; }
+      case 'ability': { const p = P(e.p); if (!p) break; const a = this.anim(p); const kind = e.kind; a.cast = { clip: kind.startsWith('sky') || kind === 'guardian_reversal' ? 'TxGuard' : kind === 'phoenix_lift' || kind === 'dragon_relay' || kind === 'nine_tail' ? 'Sphere' : kind === 'celestial_arc' || kind === 'fox_trail' || kind === 'void_anchor' ? 'Beam' : 'Dash', until: this.frameClock + 0.5 }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, HERO_COL[p.hero], 110, 0.4); if (fxOn) this.sparks(rv.core.x, rv.core.y, HERO_COL[p.hero], 16, 380); this.shake(4, 0.15); } else this.abilityFx(p, e.slot, kind); break; }
+      case 'form': { const p = P(e.p); if (!p) break; const a = this.anim(p); if (e.on) { a.xform = this.frameClock + 0.9; this.awaken(p); } else this.ring(p.x, p.y, HERO_COL[p.hero], 70, 0.3); break; }
       case 'stagger': { const p = P(e.p); if (p) this.sparks(p.x, p.y, '#ffffff', 8, 220); break; }
       case 'goal': this.goalFx(e.team, rv); break;
       case 'save': { const p = P(e.p); if (p) { this.ring(rv.core.x, rv.core.y, '#8fffd0', 100, 0.45); if (fxOn) this.sparks(rv.core.x, rv.core.y, '#8fffd0', 14, 300); } break; }
@@ -54,6 +55,54 @@ export class ArenaView {
     this.parts.push({ x: gx, y: gy, vx: 0, vy: 0, life: 1.1, max: 1.1, size: 520, col, add: true, kind: 'burst' }); this.ring(gx, gy, '#ffffff', 260, 1.0); this.ring(gx, gy, col, 380, 1.3);
     if (fxOn) { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2 + Math.random(), sp = 160 + Math.random() * 520; this.parts.push({ x: gx + dir * 30, y: gy + (Math.random() - 0.5) * 220, vx: Math.cos(a) * sp + dir * 260, vy: Math.sin(a) * sp, life: 1.4 + Math.random(), max: 2.2, size: 5 + Math.random() * 6, col: i % 3 ? col : '#fff4c0', add: i % 2 === 0, kind: 'conf', rot: Math.random() * 6 }); } }
     this.shake(9, 0.5); void rv;
+  }
+  /** Awakening: gather, flash, shockwave, pillar of light, rays and a lasting aura. All additive and cheap. */
+  private awaken(p: PV) {
+    const col = HERO_COL[p.hero]; this.awk.push({ x: p.x, y: p.y, col, t: 0, tier: Math.max(1, p.form), boom: false, idx: p.idx });
+    this.ring(p.x, p.y, col, 90, 0.5); if (this.opts.reducedFx) { this.flash(col, 0.35); return; }
+    for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, d = 170 + Math.random() * 120, v = d / 0.34; this.parts.push({ x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d - 20, vx: -Math.cos(a) * v * 0.22, vy: -Math.sin(a) * v * 0.22, life: 0.42, max: 0.42, size: 3 + Math.random() * 3, col: i % 3 ? col : '#ffffff', add: true, kind: 'spark' }); }
+  }
+  private awakenBoom(w: { x: number; y: number; col: string; tier: number }) {
+    const fx = !this.opts.reducedFx; this.flash(w.col, 0.5); this.shake(12 + w.tier * 2, 0.55);
+    this.parts.push({ x: w.x, y: w.y, vx: 0, vy: 0, life: 0.9, max: 0.9, size: 420, col: w.col, add: true, kind: 'burst' });
+    this.ring(w.x, w.y, '#ffffff', 190, 0.55); this.ring(w.x, w.y, w.col, 330, 0.85); this.ring(w.x, w.y, w.col, 480, 1.2);
+    if (fx) { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2 + Math.random() * 0.2, v = 260 + Math.random() * 520; this.parts.push({ x: w.x, y: w.y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 80, life: 0.5 + Math.random() * 0.7, max: 1.2, size: 3 + Math.random() * 5, col: i % 4 ? w.col : '#fff6d0', add: true, kind: 'spark' }); } }
+  }
+  private abilityFx(p: PV, slot: number, kind: string) {
+    const col = HERO_COL[p.hero], big = slot === 2, fx = !this.opts.reducedFx; this.ring(p.x, p.y, col, big ? 190 : 100, big ? 0.7 : 0.45);
+    if (big) { this.ring(p.x, p.y, '#ffffff', 120, 0.4); this.shake(6, 0.25); this.flash(col, 0.22); }
+    if (fx) { const n = big ? 34 : 16; for (let i = 0; i < n; i++) { const a = Math.atan2(p.fy ?? 0, p.fx ?? 1) + (Math.random() - 0.5) * (big ? 2.4 : 1.4), v = (big ? 520 : 360) * (0.4 + Math.random() * 0.8); this.parts.push({ x: p.x, y: p.y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4 + Math.random() * 0.4, max: 0.8, size: 2.5 + Math.random() * 3.5, col: i % 3 ? col : '#ffffff', add: true, kind: 'spark' }); } }
+    void kind;
+  }
+  private flash(col: string, a: number) { this.flashCol = col; this.flashA = Math.max(this.flashA, this.opts.reducedMotion ? a * 0.4 : a); }
+  private drawAwakenBack() {
+    if (!this.awk.length) return; const c = this.ctx, s = this.s;
+    for (const w of this.awk) {
+      const u = w.t / 1.7, x = this.ox + w.x * s, y = this.oy + w.y * s, env = Math.sin(Math.min(1, u * 1.1) * Math.PI) ** 0.6; if (env <= 0.01) continue;
+      c.save(); const dim = c.createRadialGradient(x, y, 60 * s, x, y, 520 * s); dim.addColorStop(0, 'rgba(0,0,0,0)'); dim.addColorStop(1, `rgba(2,4,16,${0.5 * env})`); c.fillStyle = dim; c.fillRect(-this.w, -this.h, this.w * 3, this.h * 3);
+      c.globalCompositeOperation = 'lighter'; c.translate(x, y + 6 * s); c.scale(1, 0.5); const R = (60 + Math.min(1, u * 2.2) * 80) * s; c.globalAlpha = env * 0.9; c.strokeStyle = w.col; c.lineWidth = Math.max(2, 3 * s);
+      c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.stroke(); c.rotate(w.t * 1.6);
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.72, Math.sin(a) * R * 0.72); c.lineTo(Math.cos(a + Math.PI * 2 / 3) * R * 0.72, Math.sin(a + Math.PI * 2 / 3) * R * 0.72); c.stroke(); }
+      c.restore();
+    }
+  }
+  private drawAwakenFront(dt: number) {
+    if (!this.awk.length) return; const c = this.ctx, s = this.s, keep: typeof this.awk = [];
+    for (const w of this.awk) {
+      w.t += dt; if (!w.boom && w.t >= 0.34) { w.boom = true; this.awakenBoom(w); } if (w.t < 1.7) keep.push(w); if (!w.boom) continue;
+      const u = (w.t - 0.34) / 1.36, x = this.ox + w.x * s, y = this.oy + w.y * s, grow = 1 - (1 - Math.min(1, u * 3)) ** 3, fade = Math.max(0, 1 - u) ** 1.4;
+      c.save(); c.globalCompositeOperation = 'lighter';
+      const H = 560 * s * grow, W = (34 + 22 * w.tier) * s * (1 - u * 0.4), g = c.createLinearGradient(0, y - H, 0, y); g.addColorStop(0, w.col + '00'); g.addColorStop(0.55, w.col + 'aa'); g.addColorStop(1, '#ffffffee'); c.globalAlpha = fade; c.fillStyle = g; c.fillRect(x - W / 2, y - H, W, H);
+      c.fillStyle = w.col + '55'; c.fillRect(x - W * 1.4, y - H * 0.8, W * 2.8, H * 0.8);
+      if (!this.opts.reducedFx) { c.translate(x, y - 34 * s); c.rotate(w.t * 0.9); c.globalAlpha = fade * 0.8; for (let i = 0; i < 14; i++) { c.rotate((Math.PI * 2) / 14); const L = (150 + (i % 2) * 90) * s * grow; const rg = c.createLinearGradient(0, 0, L, 0); rg.addColorStop(0, '#ffffffcc'); rg.addColorStop(1, w.col + '00'); c.fillStyle = rg; c.beginPath(); c.moveTo(0, -3 * s); c.lineTo(L, 0); c.lineTo(0, 3 * s); c.fill(); } }
+      c.restore();
+    }
+    this.awk = keep;
+  }
+  private drawFlash(dt: number) { if (this.flashA <= 0.01) { this.flashA = 0; return; } const c = this.ctx; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(0.9, this.flashA); c.fillStyle = this.flashCol; c.fillRect(0, 0, this.w, this.h); c.globalAlpha = Math.min(0.9, this.flashA) * 0.3; c.fillStyle = '#fff'; c.fillRect(0, 0, this.w, this.h); c.restore(); this.flashA *= Math.max(0, 1 - dt * 6); }
+  private drawMotes(dt: number) {
+    if (this.opts.reducedFx || this.opts.reducedMotion) return; const c = this.ctx, s = this.s; while (this.motes.length < 34) this.motes.push({ x: Math.random() * FIELD.w, y: Math.random() * FIELD.h, z: 0.4 + Math.random() * 0.9, sp: 8 + Math.random() * 16, ph: Math.random() * 6.28 });
+    c.save(); c.globalCompositeOperation = 'lighter'; for (const m of this.motes) { m.y -= m.sp * dt; m.x += Math.sin(this.frameClock * 0.6 + m.ph) * 6 * dt; if (m.y < -10) { m.y = FIELD.h + 10; m.x = Math.random() * FIELD.w; } c.globalAlpha = 0.08 + 0.1 * Math.sin(this.frameClock * 1.3 + m.ph) ** 2; c.fillStyle = '#fff2c8'; c.beginPath(); c.arc(this.ox + m.x * s, this.oy + m.y * s, 1.6 * s * m.z + 0.6, 0, Math.PI * 2); c.fill(); } c.restore();
   }
   private ring(x: number, y: number, col: string, size: number, life: number) { this.parts.push({ x, y, vx: 0, vy: 0, life, max: life, size, col, add: true, kind: 'ring' }); }
   private sparks(x: number, y: number, col: string, n: number, sp: number) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.65); this.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.35 + Math.random() * 0.3, max: 0.65, size: 2.5 + Math.random() * 3, col, add: true, kind: 'spark' }); } }
@@ -69,9 +118,9 @@ export class ArenaView {
     this.zoom += (z - this.zoom) * Math.min(1, dt * 5); this.fx += ((fo.x - FIELD.w / 2) * 0.55 - this.fx) * Math.min(1, dt * 4);
     c.save(); c.translate(sx, sy);
     const cx = this.w / 2, cy = this.oy + (FIELD.h * this.s) / 2; c.translate(cx, cy); c.scale(this.zoom, this.zoom); c.translate(-cx - this.fx * this.s * (this.zoom - 1) * 1.1, -cy);
-    this.drawPlate(); this.drawField(rv); this.drawPads(rv); this.drawZones(rv); this.drawMarkers();
-    this.drawActors(rv, dt, o); this.drawFams(rv); this.drawFx(dt); this.drawCore(rv, dt);
-    c.restore(); this.vignette();
+    this.drawPlate(); this.drawField(rv); this.drawMotes(dt); this.drawPads(rv); this.drawZones(rv); this.drawMarkers(); this.drawAwakenBack();
+    this.drawActors(rv, dt, o); this.drawFams(rv); this.drawAwakenFront(dt); this.drawFx(dt); this.drawCore(rv, dt);
+    c.restore(); this.vignette(); this.drawFlash(dt);
   }
   private drawPlate() {
     const c = this.ctx, im = this.imgs.plate, [x0, y0, x1, y1] = this.imgs.rect; c.fillStyle = '#05060c'; c.fillRect(-this.w, -this.h, this.w * 3, this.h * 3); if (!im) return;
@@ -197,7 +246,7 @@ export class ArenaView {
       // boost flame
       if (p.boosting && !this.opts.reducedFx) { c.save(); c.globalCompositeOperation = 'lighter'; const sp = Math.hypot(p.vx, p.vy) || 1, bx = -p.vx / sp, by = -p.vy / sp; const gr = c.createRadialGradient(x + bx * 26 * s, y + by * 26 * s, 2, x + bx * 26 * s, y + by * 26 * s, 34 * s); gr.addColorStop(0, 'rgba(255,230,140,0.9)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x + bx * 26 * s, y + by * 26 * s, 34 * s, 0, Math.PI * 2); c.fill(); c.restore(); }
       // form aura
-      if (p.form > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(x, y - 30 * s, 8, x, y - 30 * s, 70 * s); const col = HERO_COL[p.hero]; gr.addColorStop(0, col + '66'); gr.addColorStop(1, col + '00'); c.fillStyle = gr; c.beginPath(); c.arc(x, y - 30 * s, 70 * s, 0, Math.PI * 2); c.fill(); c.restore(); }
+      if (p.form > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const gr = c.createRadialGradient(x, y - 30 * s, 8, x, y - 30 * s, 70 * s); const col = HERO_COL[p.hero]; gr.addColorStop(0, col + '66'); gr.addColorStop(1, col + '00'); c.fillStyle = gr; c.beginPath(); c.arc(x, y - 30 * s, 70 * s, 0, Math.PI * 2); c.fill(); c.translate(x, y + 5 * s); c.scale(1, 0.5); c.rotate(now * 1.2); c.strokeStyle = col; c.globalAlpha = 0.55 + 0.25 * Math.sin(now * 5); c.lineWidth = Math.max(2, 2.5 * s); c.setLineDash([14 * s, 10 * s]); c.beginPath(); c.arc(0, 0, 46 * s, 0, Math.PI * 2); c.stroke(); c.restore(); if (!this.opts.reducedFx && Math.random() < dt * (14 + p.form * 8)) this.parts.push({ x: p.x + (Math.random() - 0.5) * 36, y: p.y - 8, vx: (Math.random() - 0.5) * 30, vy: -90 - Math.random() * 80, life: 0.9, max: 0.9, size: 2.5 + Math.random() * 2.5, col: Math.random() < 0.3 ? '#ffffff' : col, add: true, kind: 'spark' }); }
       this.sprite(p, a, rv, x, y, false);
       // marker and aim
       const my = y - 112 * s; c.save(); c.fillStyle = tc; c.strokeStyle = 'rgba(0,0,0,0.65)'; c.lineWidth = 2; c.beginPath(); if (p.team === 0) { c.moveTo(x, my + 9 * s); c.lineTo(x - 8 * s, my - 3 * s); c.lineTo(x + 8 * s, my - 3 * s); } else { c.moveTo(x, my + 11 * s); c.lineTo(x - 8 * s, my); c.lineTo(x, my - 11 * s + 11 * s); c.lineTo(x + 8 * s, my); } c.closePath(); c.fill(); c.stroke();

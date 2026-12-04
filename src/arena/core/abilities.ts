@@ -1,13 +1,15 @@
 /** Hero abilities, familiars and fields. Presentation never decides outcomes: everything here changes only deterministic sim state. */
 import type { Match } from './sim';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
-import { CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
+import { AIM_RANGE, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 import { goalX } from './geometry';
 
 export const T = (s: number) => Math.max(1, Math.round(s / DT));
 const hyp = Math.hypot;
 export const unit = (x: number, y: number, fx = 1, fy = 0): [number, number] => { const l = hyp(x, y); return l > 1e-6 ? [x / l, y / l] : [fx, fy]; };
 export const aimOf = (p: PlayerS): [number, number] => { const i = p.inp; if (hyp(i.ax, i.ay) > 0.01) return unit(i.ax, i.ay); if (hyp(i.mx, i.my) > 0.01) return unit(i.mx, i.my); return [p.fx, p.fy]; };
+/** Distance the pointer asked for, clamped to the ability's own range; pads and keyboards (no pointer) use the default. */
+const aimDist = (p: PlayerS, dflt: number, max: number, min = 50) => { const l = hyp(p.inp.ax, p.inp.ay); return l > 0.01 && l < 0.999 ? Math.max(min, Math.min(max, l * AIM_RANGE)) : dflt; };
 const mods = (p: PlayerS) => formMods(p.hero, p.formT > 0 ? p.form : 0);
 const finalForm = (p: PlayerS) => p.formT > 0 && p.form === HEROES[p.hero].forms.length - 1;
 
@@ -31,10 +33,10 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
       if (d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) { m.hit(p, ax, ay, AB.celestial_arc.power * mods(p).strike, 3); m.core.curve = T(AB.celestial_arc.curveT); m.core.curveX = -ay * side * AB.celestial_arc.curve; m.core.curveY = ax * side * AB.celestial_arc.curve; p.abilT = 0; } else { refund = 0.5; m.emit({ t: 'whiff', p: p.idx }); }
       break; }
     case 'rift_step': { if (!riftStep(m, p, ax, ay)) refund = 0.7; else p.recover = AB.rift_step.recover; break; }
-    case 'fox_trail': m.zones.push({ id: m.nextObj++, kind: 'slow', owner: p.idx, team: p.team, x: p.x + ax * AB.fox_trail.dist, y: p.y + ay * AB.fox_trail.dist, r: AB.fox_trail.r, t: T(AB.fox_trail.t) }); break;
-    case 'void_anchor': m.zones.push({ id: m.nextObj++, kind: 'anchor', owner: p.idx, team: p.team, x: p.x + ax * AB.void_anchor.dist, y: p.y + ay * AB.void_anchor.dist, r: AB.void_anchor.r, t: T(AB.void_anchor.t) }); break;
-    case 'sky_guard': m.fields.push({ id: m.nextObj++, kind: 'guard', owner: p.idx, team: p.team, x: p.x + ax * AB.sky_guard.dist, y: p.y + ay * AB.sky_guard.dist, nx: ax, ny: ay, half: AB.sky_guard.half, t: T(AB.sky_guard.t), wind: 0, used: false }); break;
-    case 'guardian_reversal': { const v = finalForm(p), half = v ? AB.guardian_reversal.halfV : AB.guardian_reversal.half; m.fields.push({ id: m.nextObj++, kind: 'barrier', owner: p.idx, team: p.team, x: p.x + ax * AB.guardian_reversal.dist, y: p.y + ay * AB.guardian_reversal.dist, nx: ax, ny: ay, half, t: T(AB.guardian_reversal.t + AB.guardian_reversal.wind), wind: T(AB.guardian_reversal.wind), used: false }); p.abilT = 0; break; }
+    case 'fox_trail': m.zones.push({ id: m.nextObj++, kind: 'slow', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.fox_trail.dist, 260), y: p.y + ay * aimDist(p, AB.fox_trail.dist, 260), r: AB.fox_trail.r, t: T(AB.fox_trail.t) }); break;
+    case 'void_anchor': m.zones.push({ id: m.nextObj++, kind: 'anchor', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.void_anchor.dist, 300), y: p.y + ay * aimDist(p, AB.void_anchor.dist, 300), r: AB.void_anchor.r, t: T(AB.void_anchor.t) }); break;
+    case 'sky_guard': m.fields.push({ id: m.nextObj++, kind: 'guard', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.sky_guard.dist, 220), y: p.y + ay * aimDist(p, AB.sky_guard.dist, 220), nx: ax, ny: ay, half: AB.sky_guard.half, t: T(AB.sky_guard.t), wind: 0, used: false }); break;
+    case 'guardian_reversal': { const v = finalForm(p), half = v ? AB.guardian_reversal.halfV : AB.guardian_reversal.half; m.fields.push({ id: m.nextObj++, kind: 'barrier', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.guardian_reversal.dist, 240), y: p.y + ay * aimDist(p, AB.guardian_reversal.dist, 240), nx: ax, ny: ay, half, t: T(AB.guardian_reversal.t + AB.guardian_reversal.wind), wind: T(AB.guardian_reversal.wind), used: false }); p.abilT = 0; break; }
     case 'dragon_relay': { const v = finalForm(p), len = v ? AB.dragon_relay.lenV : AB.dragon_relay.len; m.fams.push({ id: m.nextObj++, kind: 'wyrm', owner: p.idx, team: p.team, t: 0, wind: T(AB.dragon_relay.wind), dur: T(AB.dragon_relay.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: 0, cy: 0, dx: ax, dy: ay, speed: v ? AB.dragon_relay.speedV : AB.dragon_relay.speed, width: AB.dragon_relay.width, used: false, variant: v ? 1 : 0 }); break; }
     case 'nine_tail': { const v = finalForm(p), side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1, len = AB.nine_tail.len;
       const mk = (sd: number): FamS => ({ id: m.nextObj++, kind: 'fox', owner: p.idx, team: p.team, t: 0, wind: T(AB.nine_tail.wind), dur: T(AB.nine_tail.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: p.x + ax * len * 0.5 + -ay * AB.nine_tail.bend * sd, cy: p.y + ay * len * 0 + ax * AB.nine_tail.bend * sd + ay * len * 0.5, dx: ax, dy: ay, speed: AB.nine_tail.speed, width: AB.nine_tail.width, used: false, variant: v ? 1 : 0 });
@@ -52,7 +54,7 @@ function start(p: PlayerS, kind: string, dx: number, dy: number, ticks: number, 
 }
 
 function riftStep(m: Match, p: PlayerS, ax: number, ay: number): boolean {
-  for (let d = AB.rift_step.dist; d >= AB.rift_step.minDist; d -= 20) {
+  for (let d = Math.min(AB.rift_step.dist, aimDist(p, AB.rift_step.dist, AB.rift_step.dist, AB.rift_step.minDist)); d >= AB.rift_step.minDist; d -= 20) {
     const x = p.x + ax * d, y = p.y + ay * d; if (x < PLAYER_R + 6 || x > FIELD.w - PLAYER_R - 6 || y < PLAYER_R + 6 || y > FIELD.h - PLAYER_R - 6) continue;
     if (hyp(x - m.core.x, y - m.core.y) < PLAYER_R + CORE_R + 6) continue; if (m.players.some(q => q !== p && q.active && hyp(q.x - x, y - q.y) < PLAYER_R * 2 + 6)) continue;
     m.emit({ t: 'ability', p: p.idx, slot: 0, kind: 'rift_from' }); p.x = x; p.y = y; return true;

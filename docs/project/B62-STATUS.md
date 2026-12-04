@@ -53,3 +53,9 @@ Route `wss://kyntraze.onrender.com/arena`, health `https://kyntraze.onrender.com
 - [ ] Gamepad test.
 - [ ] Listen to the sound mix.
 - [ ] Two-device online test after redeploy.
+
+## Polish pass (after owner review)
+- Fixed: home tile bottom-edge sliver (background repeat), Heroes now fits one screen with an animated stage, Records redesigned (club header, win ring, stat tiles, history), Options rebuilt as sidebar layout with grouped keycap bindings and styled sliders, new goal banner, new awakening sequence (gather, flash, shockwave, light pillar, rays, lasting aura, banner), richer ability effects and ambient motes.
+- Aim: mouse movement is now read on the whole window, and zone abilities (Void Anchor, Fox Trail, Sky Guard, Guardian Reversal, Rift Step) land at the cursor distance within their range (`aim.test.ts`).
+- Audio: menu click/hover sounds, calm menu music, win/lose cues, stronger goal and awakening cues. Verified that the audio graph starts and schedules voices; nobody has listened to it.
+- Online: verified two clients against the live Render server (connect, room, start, about 20 snapshots/s). No server fault found; the lobby overflow at 810 px height was a CSS class clash and is fixed.
