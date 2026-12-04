@@ -6,7 +6,7 @@ import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { STORAGE_MAX, TEAM_MAX, addBond, bondTier, canRelease, equipMove, evolutionReady, moveToStorage, moveToTeam, release, shareBerry, swapTeamStorage, type Journal } from '../core/progress';
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
-import { AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Modal, nameOf, Panel } from './kit';
+import { AFF_COLOR, AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Modal, nameOf, Panel } from './kit';
 import { AFFINITIES } from '../core/types';
 import { sfx } from '../presentation/audio';
 
@@ -31,9 +31,15 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
             <div className="bs-lvl"><b>Bond {c.bond}</b><Bar value={c.bond} max={100} kind="bond" label="Bond"/><small>Tier {bondTier(c.bond)}</small></div>
             <p className="bs-blurb">{sp.blurb}</p><p className="bs-note">{sp.temperament}{sp.talent ? ` · ${TALENT[sp.talent]}` : ''} · {c.caught === 'starter' ? 'Your first partner' : c.caught === 'trial' ? 'Won in a trial' : c.caught === 'gift' ? 'A gift' : `Bound in ${c.caught}`}</p>
             <div className="bs-stats5">{(['hp', 'pow', 'grd', 'spi', 'spd'] as const).map(k => <div key={k}><small>{STAT_NAME[k]}</small><Bar value={statsFor(sp, c.level)[k]} max={statsFor({ ...sp, base: { hp: 110, pow: 110, grd: 110, spi: 110, spd: 110 } }, c.level)[k]} kind="bond"/><b>{statsFor(sp, c.level)[k]}</b></div>)}</div></div></div>
-        <h4>Techniques <small>(choose up to four)</small></h4>
-        <div className="bs-loadout">{[0, 1, 2, 3].map(i => { const m = c.moves[i] ? MOVE[c.moves[i]] : null; return <div key={i} className={`bs-lslot ${m ? '' : 'empty'}`}>{m ? <><AffIcon a={m.aff} size={16}/><b>{m.name}</b><small>{m.cat === 'status' ? 'Support' : `${m.power} pow`} · ⚡{m.cost}</small></> : <span>Empty</span>}</div>; })}</div>
-        <div className="bs-known" role="list" aria-label="Known techniques">{c.known.map(id => { const m = MOVE[id], eq = c.moves.includes(id); return <button key={id} type="button" role="listitem" className={`bs-kmove ${eq ? 'eq' : ''}`} title={m.text} data-testid={`known-${id}`} onClick={() => mut(x => { if (eq) { if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id); } else if (x.moves.length < 4) x.moves.push(id); else equipMove(x, 3, id); })}><AffIcon a={m.aff} size={14}/>{m.name}{m.signature ? ' ✦' : ''}{eq ? ' ✓' : ''}</button>; })}</div>
+        <section className="bs-tech" aria-label="Techniques">
+          <header className="bs-tech-h"><h4>Equipped techniques</h4><small>{c.moves.length}/4 · tap a known technique to equip or remove it</small></header>
+          <div className="bs-loadout">{[0, 1, 2, 3].map(i => { const m = c.moves[i] ? MOVE[c.moves[i]] : null; return <div key={i} className={`bs-lslot ${m ? '' : 'empty'}`} style={m ? { ['--aff' as string]: AFF_COLOR[m.aff as keyof typeof AFF_COLOR] ?? '#9a8660' } : undefined}>{m ? <><span className="bs-lslot-gem"><AffIcon a={m.aff} size={20}/></span><span className="bs-lslot-t"><b>{m.name}</b><small>{m.cat === 'status' ? 'Support' : `${m.power} power`} · {m.acc}% · ⚡{m.cost}</small></span></> : <span className="bs-lslot-empty">Slot {i + 1} empty</span>}</div>; })}</div>
+          <header className="bs-tech-h"><h4>Known techniques</h4><small>{c.known.length} learned</small></header>
+          <div className="bs-known" role="list" aria-label="Known techniques">{c.known.map(id => { const m = MOVE[id], eq = c.moves.includes(id); return <button key={id} type="button" role="listitem" className={`bs-kmove ${eq ? 'eq' : ''}`} style={{ ['--aff' as string]: AFF_COLOR[m.aff as keyof typeof AFF_COLOR] ?? '#9a8660' }} aria-pressed={eq} data-testid={`known-${id}`} onClick={() => mut(x => { if (eq) { if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id); } else if (x.moves.length < 4) x.moves.push(id); else equipMove(x, 3, id); })}>
+            <span className="bs-kmove-gem"><AffIcon a={m.aff} size={18}/></span>
+            <span className="bs-kmove-t"><b>{m.name}{m.signature ? ' ✦' : ''}</b><small>{m.cat === 'status' ? 'Support' : `${m.power} power`} · ⚡{m.cost}</small><em>{m.text}</em></span>
+            <span className="bs-kmove-s">{eq ? 'Equipped' : 'Equip'}</span></button>; })}</div>
+        </section>
         <div className="bs-detail-acts">
           {evolutionReady(c, journal.zone) && <Btn v="primary" onClick={() => onEvolve(c.uid)} data-testid="evolve">Evolve into {SPECIES_BY_ID[sp.to!].name}</Btn>}
           {sp.to && !evolutionReady(c, journal.zone) && sp.evo && <span className="bs-evo-req">Evolves at Lv {sp.evo.level}{sp.evo.bond ? `, Bond ${sp.evo.bond}` : ''}{sp.evo.zone ? `, in ${sp.evo.zone}` : ''}</span>}
