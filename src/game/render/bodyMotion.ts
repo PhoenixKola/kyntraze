@@ -1,3 +1,4 @@
+import type { CharacterId } from '../../characters/catalog';
 /** B21.1: runtime body motion for the eight hero states. Critically-damped springs turn the real velocity, dash, cast and hurt state into a small lean / squash / hover offset applied around the feet (the sprite origin), so starts, stops, turns, landings and hits carry weight in every facing without touching the authored sheets. Presentation only. */
 export type MotionStyle = 'kai' | 'flare' | 'comet' | 'still' | 'ren' | 'ren_asc' | 'ren_ecl' | 'sora' | 'sora_sov' | 'sora_ser' | 'vex' | 'vex_rift' | 'vex_void';
 export interface Signature {
@@ -24,7 +25,7 @@ export const SIGNATURE: Record<MotionStyle, Signature> = {
   vex_void: { lean: 0.022, leanSpring: 9,  squash: 0.45, bob: 0.2, bobHz: 6,   hover: 0,   breathe: 0.008, stopKick: 0.3 },
   sora_sov: { lean: 0.03,  leanSpring: 8,  squash: 0.4,  bob: 0,   bobHz: 0,   hover: 0,   breathe: 0.007, stopKick: 0.2 },
 };
-export const styleFor = (hero: 'kai' | 'ren' | 'sora' | 'vex', form: number): MotionStyle =>
+export const styleFor = (hero: CharacterId, form: number): MotionStyle =>
   hero === 'vex' ? (form === 2 ? 'vex_void' : form === 1 ? 'vex_rift' : 'vex') : hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : 'kai') : hero === 'ren' ? (form >= 2 ? 'ren_ecl' : form ? 'ren_asc' : 'ren') : (form >= 2 ? 'sora_ser' : form ? 'sora_sov' : 'sora');
 
 export interface MotionIn { dt: number; style: MotionStyle; vx: number; vy: number; maxSpeed: number; dashing: boolean; dashDx: number; dashDy: number; casting: boolean; released: boolean; hurt: boolean; hurtDir: number; alive: boolean; frozen: boolean; reduced: boolean; /** B54: counts automatic strike beats started by the renderer; each new value is one beat */ strikeBeat?: number; /** B54: -1 west, 1 east, 0 north or south */ facing?: number; /** B54: true while the hero is in legal flight (takeoff stretches, landing squashes) */ flying?: boolean }

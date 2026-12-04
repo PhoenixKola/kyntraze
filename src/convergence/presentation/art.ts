@@ -1,4 +1,5 @@
 /** Art adapter: reads the approved Rush hero manifests and the Tactics foe strips without altering them, and describes how each Convergence unit is drawn. */
+import { characters } from '../../characters/catalog';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FOE_ART, type FoeArt, type FoeFrames } from '../../tactics/presentation/foeArt';
 import { UNIT, UNITS, type UnitDef } from '../content/units';
@@ -28,7 +29,7 @@ export const FAM_ART: Record<string, FoeArt> = { 'fam-dragon': fam(256, 256, 126
 export interface ArtTables { heroes: Record<string, HeroClips>; /** every form of every hero, by stage */ forms: Record<string, HeroClips[]>; foes: Record<string, FoeArt> }
 export async function loadArtTables(fetcher: typeof fetch = fetch): Promise<ArtTables> {
   const heroes: Record<string, HeroClips> = {}, forms: Record<string, HeroClips[]> = {};
-  for (const h of ['kai', 'ren', 'sora', 'vex'] as HeroId[]) {
+  for (const h of characters.forMode('convergence').map(c => c.id) as HeroId[]) {
    forms[h] = [];
    for (let stage = 0; stage < FORM_COUNT[h]; stage++) {
     const dir = HERO_FORMS[h][stage].art, url = (p: string) => `${ASSET_BASE}art/${dir}/east/${p}`;

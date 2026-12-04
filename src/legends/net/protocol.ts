@@ -1,4 +1,5 @@
 /** Fracture Legends online protocol (independent of the Rush co-op protocol). Clients send typed intents only; the server owns shuffles, the seed, legality, the clock and the result. Everything a client sends is validated here against a strict, bounded schema. */
+import { characterFingerprint } from '../../characters/fingerprint';
 import { CARD, CONTENT_VERSION } from '../content/cards';
 import { RULES, type GameEvent, type Snap, type View } from '../core/types';
 
@@ -10,7 +11,7 @@ export const CLOCK_DEFAULT = { main: 30_000, block: 30_000, mulligan: 45_000, gr
 
 function fnv(text: string): string { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 /** One short fingerprint of the rules and the card pool: two builds that disagree on either cannot duel. */
-export const contentHash = (): string => fnv(`${LEGENDS_PROTOCOL}|${RULES.version}|${CONTENT_VERSION}|${Object.keys(CARD).sort().join(',')}`);
+export const contentHash = (): string => fnv(`${LEGENDS_PROTOCOL}|${RULES.version}|${CONTENT_VERSION}|${Object.keys(CARD).sort().join(',')}|${characterFingerprint('legends')}`);
 
 export type IntentBody =
   | { type: 'mulligan'; cards: number[] }

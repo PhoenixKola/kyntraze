@@ -21,7 +21,9 @@
     "desktop:dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
     "desktop:pack": "npm run build && electron-builder --win dir --x64 --publish never",
     "desktop:smoke": "node scripts/desktop-smoke.cjs",
-    "server": "vite-node src/server/main.ts"
+    "server": "vite-node src/server/main.ts",
+    "characters:check": "vitest run src/tests/characters",
+    "characters:new": "node scripts/new-character.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1",

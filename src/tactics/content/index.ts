@@ -1,4 +1,5 @@
 /** Fracture Tactics content: four heroes, their thirteen kits, the foes and practice encounters. Typed, versioned data; the engine reads only this. Real-time Rush numbers are never imported: techniques are adapted from the live Rush kits into turn semantics. */
+import { characters } from '../../characters/catalog';
 import type { AbilityDef, HeroDef } from '../core/types';
 import { RULES } from '../core/rules';
 import { LINK_ABILITIES, ULTIMATES, ULTIMATE_ABILITIES } from './arts';
@@ -23,8 +24,10 @@ export const CONTENT_VERSION = 4;
 
 export const ABILITY_LIST: AbilityDef[] = [...SHARED_ABILITIES, ...KAI_ABILITIES, ...REN_ABILITIES, ...SORA_ABILITIES, ...VEX_ABILITIES, ...ULTIMATE_ABILITIES, ...LINK_ABILITIES, ...ITEM_ABILITIES, ...ENEMY_ABILITIES];
 export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_LIST.map(a => [a.id, a]));
-export const HEROES: Record<string, HeroDef> = { kai: KAI, ren: REN_HERO, sora: SORA_HERO, vex: VEX_HERO };
-export const HERO_IDS = Object.keys(HEROES);
+/** Tactics hero bundles (local rules), keyed by canonical id. A published character that takes the party-recruit role must have one: composition below fails loudly otherwise. */
+const BUNDLES: Record<string, HeroDef> = { kai: KAI, ren: REN_HERO, sora: SORA_HERO, vex: VEX_HERO };
+export const HERO_IDS: string[] = characters.forMode('tactics').map(c => { if (!BUNDLES[c.id]) throw new Error(`Tactics: no hero bundle registered for published character "${c.id}"`); return c.id; });
+export const HEROES: Record<string, HeroDef> = Object.fromEntries(HERO_IDS.map(id => [id, BUNDLES[id]]));
 
 /** Content self-check used by the tests and the loader: ids are unique and resolve, every kit has its full shape, forms respect their tier ceilings. */
 export function validateContent(): string[] {

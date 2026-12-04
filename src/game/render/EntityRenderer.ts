@@ -1,3 +1,4 @@
+import type { CharacterId } from '../../characters/catalog';
 import { vexTint } from './vexTint';
 import { KaiPresence } from './kaiPresence';
 import { KaiCombatFx } from './kaiCombatFx';
@@ -88,7 +89,7 @@ export class EntityRenderer {
   private lastRipEv = 0; private riposteAt = -99;
   private readonly hairDrv = new HairDriver(); private readonly hairLayer: HairLayer; private readonly outfitLayer: OutfitLayer; private readonly hairTable: HairTable | undefined;
   /** B23: the character's hair tips are deformed from real motion (hairRig); the roots stay pinned. */
-  private hairStep(state: GameState, dt: number, hero: 'kai' | 'ren' | 'sora' | 'vex', key: string, frame: number, clip: string, hurt: boolean, reduced: boolean) {
+  private hairStep(state: GameState, dt: number, hero: CharacterId, key: string, frame: number, clip: string, hurt: boolean, reduced: boolean) {
     const p = state.player, st = HAIR_STYLE[styleFor(hero, p.form)], dead = state.phase === 'dead' || p.hp <= 0, cast = state.cast ?? state.hx.act;
     const o = this.hairDrv.update({ dt, vx: this.velX, vy: this.velY, maxSpeed: p.speed * 1.2, frozen: !!state.cinema || clip === 'Transform' || state.phase !== 'running', reduced, style: st, released: !!cast && cast.released, hurt, hurtDir: this.pose.facing === 'east' ? -1 : 1, dead });
     this.hairLayer.apply(this.hero, this.hairTable, key, frame, o.x, o.y, st.low, st.ramp);
@@ -156,7 +157,7 @@ export class EntityRenderer {
   }
   /** Voidheart Exile: the runner levitates over a dark void disc, a broken crimson halo turns behind the head and shards orbit the body. */
   /** B21.1: spring lean / squash / bob around the feet for the current hero state (identity while dead, in a reveal or frozen). */
-  private applyMotion(state: GameState, dt: number, hero: 'kai' | 'ren' | 'sora' | 'vex', reduced: boolean, hurt: boolean, dashing: boolean, clip: string, facing: string) {
+  private applyMotion(state: GameState, dt: number, hero: CharacterId, reduced: boolean, hurt: boolean, dashing: boolean, clip: string, facing: string) {
     const p = state.player, frozen = !!state.cinema || clip === 'Transform' || state.phase !== 'running', cast = state.cast ?? state.hx.act;
     const fr = Number(this.hero.frame.name), striking = STRIKE_CLIPS.has(clip); if (striking && (!this.wasStrike || fr < this.lastStrikeFrame)) this.strikeBeat++; this.wasStrike = striking; this.lastStrikeFrame = striking ? fr : -1;
     const m = this.motion.update({ dt, strikeBeat: this.strikeBeat, flying: p.flyT > 0, facing: facing === 'east' ? 1 : facing === 'west' ? -1 : 0, style: styleFor(hero, p.form), vx: this.velX, vy: this.velY, maxSpeed: p.speed * 1.2, dashing, dashDx: p.dashDx, dashDy: p.dashDy, casting: !!cast, released: !!cast && cast.released, hurt, hurtDir: facing === 'east' ? -1 : 1, alive: p.hp > 0, frozen, reduced });

@@ -1,4 +1,5 @@
 /** B21.5 (pure half): temporary battle scars on the floor. Pure `planMarks` decides WHAT a real sim event leaves behind (material-correct per arena, sized from the real radius); `ArenaMarks` draws them from a bounded FxPool and lets them fade. Cosmetic only: never touches collision, hazards or the simulation. */
+import type { CharacterId } from '../../characters/catalog';
 import type { ArenaId } from '../../content/arenas';
 import type { GameState } from '../../sim/GameState';
 import { REN, SORA } from '../../content/heroKits';
@@ -7,7 +8,7 @@ import { CRUCIBLE, RISE } from '../../content/kaiKit';
 import type { FxSpawn } from './fxPool';
 const vfxKey = (n: string, solar: boolean) => `vfx-${n}-${solar ? 's' : 'b'}`;   // same key contract as fxPool (kept here so this file stays Phaser-free and unit-testable)
 
-export type MarkHero = 'kai' | 'ren' | 'sora' | 'vex' | 'hostile';
+export type MarkHero = CharacterId | 'hostile';
 export interface MarkPlan { kind: 'crack' | 'scorch' | 'lane'; x: number; y: number; radius: number; rot: number; hero: MarkHero; life: number; strong: boolean; /** glow override (Voidheart marks are graphite-silver, never violet or red) */ glow?: number }
 
 const HERO_GLOW: Record<MarkHero, number> = { kai: 0xffb347, ren: 0xff3a2a, sora: 0x55c0ff, vex: 0xa06af0, hostile: 0xd0407a };

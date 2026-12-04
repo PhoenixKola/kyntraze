@@ -1,12 +1,12 @@
 /** Short, skippable resident lines (two or three sentences at most per beat). Offline local residents, never presented as other players. First visit, revisit and an earned-progress variant per speaker. */
+import { characters } from '../characters/catalog';
 import type { AvatarId } from './save/profile';
 import type { DistrictStatus } from './status';
 
 export interface Speaker { id: string; name: string; role: string; /** a hero id uses the real portrait; anything else uses a host figure */ hero?: AvatarId; accent: string }
-export const HERO_SPEAKERS: Record<AvatarId, Speaker> = {
-  kai: { id: 'kai', name: 'Kai', role: 'Kinetic vanguard', hero: 'kai', accent: '#eeb56c' }, ren: { id: 'ren', name: 'Ren', role: 'Crimson fighter', hero: 'ren', accent: '#ff4a3d' },
-  sora: { id: 'sora', name: 'Sora', role: 'Azure fighter', hero: 'sora', accent: '#59b8ff' }, vex: { id: 'vex', name: 'Vex', role: 'Fallen vanguard', hero: 'vex', accent: '#a070ff' },
-};
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+/** speakers for every published avatar, built from the canonical catalog */
+export const HERO_SPEAKERS = Object.fromEntries(characters.forMode('nexus').map(c => [c.id, { id: c.id, name: cap(c.name), role: cap(c.title), hero: c.id, accent: c.accent } as Speaker])) as Record<AvatarId, Speaker>;
 interface Lines { first: string[]; again: string[]; earned: string[] }
 const L: Record<string, Lines> = {
   kai: { first: ['Welcome to the Nexus. Every realm keeps a door here.', 'Walk up to a glowing gate and press E. Or just open Quick Play and go.'], again: ['Back again? The city remembers where you stood.'], earned: ['The Sanctum shrines are glowing brighter. Whatever you did out there, it shows from here.'] },
@@ -20,10 +20,12 @@ const L: Record<string, Lines> = {
   maro: { first: ['Maro, keeper of the sanctuary. Welcome. Quietly, please.', 'The creatures you have met visit the garden. The rest are still shy.'], again: ['They were hoping you would come back.'], earned: ['Look at them all. They came because you were kind.'] },
   ilsa: { first: ['Coach Ilsa. Three players, one core, one rule: score.', 'Warm up with the Academy drills, or go straight for the Cup.'], again: ['Back on the pitch? Stretch first.'], earned: ['That cup result is hanging in the tunnel. The crowd knows your name.'] },
 };
+/** a registered hero without authored city lines still greets the player (authored lines replace this) */
+const GENERIC_HERO: Lines = { first: ['Welcome to the Nexus. Walk up to any glowing gate and press E.'], again: ['Good to see you again.'], earned: ['The city shows what you have earned. It suits you.'] };
 export const GUIDE_LINES = ['Welcome to the Living Nexus. This is where the six realms meet.', 'Use WASD or the arrow keys to walk. Press E at a gate or a resident, M for the map, Q for Quick Play.', 'You can skip all of this at any time: Quick Play opens any game in one step.'];
 export const ALL_SPEAKER_IDS = Object.keys(L);
 export function linesFor(id: string, ctx: { visits: number; status?: DistrictStatus | null }): string[] {
-  const l = L[id]; if (!l) return [];
+  const l = L[id] ?? (characters.has(id) ? GENERIC_HERO : undefined); if (!l) return [];
   if (ctx.status && (ctx.status.state === 'earned' || ctx.status.state === 'preview')) return l.earned;
   return ctx.visits <= 0 ? l.first : l.again;
 }

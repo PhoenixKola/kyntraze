@@ -1,0 +1,1 @@
+Drafts live here, one file per character, exporting `default` a `CharacterDef` with `status: 'draft'`. They are NOT imported by `catalog.ts`, so they are invisible to players, servers and `?unlock=all`. `npm run characters:check` validates every draft; publishing means moving the import into `catalog.ts` and setting `status: 'published'` after the release checklist passes.

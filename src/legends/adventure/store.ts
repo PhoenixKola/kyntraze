@@ -1,10 +1,10 @@
 /** B50 adventure persistence shapes: the profile (what you have ever done), validation of a loaded or imported run, and badges. Hostile or damaged values are repaired or the run is dropped; the profile never is. */
 import { CARD } from '../content/cards';
-import type { HeroId } from '../core/types';
+import { LEGENDS_HEROES, type HeroId } from '../core/types';
 import { BOSSES, ENCOUNTERS, RELICS, RUN } from './data';
 import { blankStats, deckIssue, genMap, type Offer, type Run, type Stage, type Summary } from './run';
 
-export const HEROES: readonly HeroId[] = ['kai', 'ren', 'sora', 'vex'];
+export const HEROES: readonly HeroId[] = LEGENDS_HEROES;
 export interface AdvProfile {
   runs: number; victories: number; defeats: number; heroWins: Record<HeroId, number>; bossKills: Record<string, number>;
   /** the highest difficulty you may start (0-3) */ unlocked: number; seen: { bosses: string[]; relics: string[]; scenes: string[]; encounters: string[] };

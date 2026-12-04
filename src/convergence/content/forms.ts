@@ -1,13 +1,17 @@
 /** B58: the nine canonical transformations (four heroes, 13 forms with the base forms) and the four Overdrive fusions. Pure data, no art imports. A hero's Resonance fills from real combat (see battle.ts), and each form
  *  changes its tactical behaviour: ability family, range, cadence and a bounded stat multiplier. Stage 0 is the base unit in units.ts. Multipliers are relative to the rank-scaled base stats and never stack with each other. */
+import { characters, PRODUCTION, type CharacterId } from '../../characters/catalog';
 import type { Ability, AbilityParams, Family, UnitDef } from './units';
 import type { Mods } from './mods';
 
-export type HeroId = 'kai' | 'ren' | 'sora' | 'vex';
-export type FamId = 'dragon' | 'fox' | 'phoenix' | 'guardian';
-export const FAM_OF: Record<HeroId, FamId> = { kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' };
+export type HeroId = CharacterId;
+export type FamId = (typeof PRODUCTION)[number]['companion']['id'];
+/** canonical companion of each hero (from src/characters) */
+export const FAM_OF = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.companion.id])) as Record<HeroId, FamId>;
+/** Convergence-local adapter: the recruitable unit that stands for each companion (a unit id is not a companion id) */
 export const FAM_UNIT: Record<FamId, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian' };
-export const HERO_OF_UNIT: Record<string, HeroId> = { kai: 'kai', ren: 'ren', sora: 'sora', vex: 'vex' };
+/** the hero units are recruited under their canonical hero id */
+export const HERO_OF_UNIT: Record<string, HeroId> = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.id]));
 
 export interface FormDef {
   id: string; name: string; hero: HeroId; stage: 0 | 1 | 2 | 3;

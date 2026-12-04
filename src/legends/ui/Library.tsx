@@ -5,12 +5,12 @@ import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deploy
 import { ART } from '../content/artList';
 import { CARD, CARDS, KEYWORDS } from '../content/cards';
 import { DECKS, deckProblem } from '../content/decks';
-import { RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
+import { LEGENDS_HEROES, RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
 import { ALLEGIANCE, CardFace, artUrl, keywordsIn, kindLabel } from './Card';
 import { Chain } from './Champions';
 
-const SIDES: Allegiance[] = ['kai', 'ren', 'sora', 'vex', 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
+const SIDES: Allegiance[] = [...LEGENDS_HEROES, 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
 const SORTS = { allegiance: 'Allegiance', cost: 'Cost', name: 'Name', rarity: 'Rarity' } as const;
 const RANK = { common: 0, rare: 1, epic: 2, champion: 3 } as const;
 interface Filters { q: string; side: string; kind: string; cost: string; rarity: string; keyword: string; own: string; sort: keyof typeof SORTS }
@@ -118,7 +118,7 @@ function Editor({ preset, save, everything, onDone }: { preset: Preset; save: Le
   const curve = [1, 2, 3, 4, 5, 6].map(n => list.filter(id => (n === 6 ? CARD[id].cost >= 6 : CARD[id].cost === n)).length), tallest = Math.max(1, ...curve);
   const kinds = KINDS.map(k => [k, list.filter(id => CARD[id].kind === k).length] as const).filter(([, n]) => n);
   return <section className="lg-editor" data-testid="lg-editor">
-    <div className="lg-pool"><div className="lg-sides" role="group" aria-label="Allegiances (one or two)">{(['kai', 'ren', 'sora', 'vex'] as HeroId[]).map(h => <button key={h} type="button" className={sides.includes(h) ? `on ${h}` : h} aria-pressed={sides.includes(h)} onClick={() => setSides(s => (s.includes(h) ? (s.length > 1 ? s.filter(x => x !== h) : s) : [...s, h].slice(-2)))} data-testid={`lg-side-${h}`}><Crest side={h}/>{ALLEGIANCE[h]}</button>)}
+    <div className="lg-pool"><div className="lg-sides" role="group" aria-label="Allegiances (one or two)">{LEGENDS_HEROES.map(h => <button key={h} type="button" className={sides.includes(h) ? `on ${h}` : h} aria-pressed={sides.includes(h)} onClick={() => setSides(s => (s.includes(h) ? (s.length > 1 ? s.filter(x => x !== h) : s) : [...s, h].slice(-2)))} data-testid={`lg-side-${h}`}><Crest side={h}/>{ALLEGIANCE[h]}</button>)}
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search" aria-label="Search the pool" data-testid="lg-pool-search"/><label className="chk"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} data-testid="lg-pool-all"/>Show cards I do not own</label></div>
       <ul>{pool.map(c => { const have = ownedCount(save, c.id, everything), used = cards[c.id] ?? 0; return <li key={c.id}><button type="button" disabled={used >= cap(c.id) || (!all && used >= have) || list.length >= RULES.deck} onClick={() => change(c.id, 1)} data-testid={`lg-add-${c.id}`} title={c.text}><i>{c.cost}</i><img src={artUrl(`cards/${c.id}`)} alt="" loading="lazy"/><span><b>{c.name}</b><small>{kindLabel(c)}</small></span><em className={used > have ? 'short' : ''}>{used}/{cap(c.id)}{have < cap(c.id) ? ` · own ${have}` : ''}</em></button></li>; })}</ul></div>
     <aside><input value={name} maxLength={40} onChange={e => setName(e.target.value)} aria-label="Deck name" data-testid="lg-editor-name"/>

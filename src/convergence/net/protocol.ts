@@ -1,4 +1,5 @@
 /** Fracture Convergence online protocol (independent of the Rush co-op and Legends protocols). Clients send typed intents only; the server owns the seed, the shared pool, every private shop, the clocks, the pairings, the bots and every result. Each frame a client sends is validated against a strict, bounded schema. No chat, no accounts, no ranking. */
+import { characterFingerprint } from '../../characters/fingerprint';
 import { RULES, type Pending } from '../core/match';
 import type { BattleSpec } from '../core/battle';
 import { TOURNAMENT_VERSION, ARENA_KEYS, type ArenaKey } from '../core/tournament';
@@ -18,7 +19,7 @@ export type ClockCfg = { -readonly [K in keyof typeof CLOCK_DEFAULT]: number };
 
 function fnv(text: string): string { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 /** One short fingerprint of the rules, the AI, the tournament format and the whole content pool: two builds that disagree cannot play together. */
-export const contentHash = (): string => fnv([CV_PROTOCOL, RULES.version, TOURNAMENT_VERSION, AI_VERSION, UNITS.map(u => u.id).sort().join(','), RELICS.map(r => r.id).sort().join(','), DOCTRINES.map(d => d.id).sort().join(',')].join('|'));
+export const contentHash = (): string => fnv([CV_PROTOCOL, RULES.version, TOURNAMENT_VERSION, AI_VERSION, UNITS.map(u => u.id).sort().join(','), RELICS.map(r => r.id).sort().join(','), DOCTRINES.map(d => d.id).sort().join(','), characterFingerprint('convergence')].join('|'));
 
 export type IntentBody =
   | { type: 'buy'; slot: number } | { type: 'sell'; uid: number } | { type: 'reroll' } | { type: 'xp' }

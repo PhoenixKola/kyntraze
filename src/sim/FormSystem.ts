@@ -11,9 +11,15 @@ import { ASH } from '../content/renEclipse';
 import { SERA } from '../content/soraSeraph';
 import { clearHero } from './HeroSystem';
 import { b22Emit } from '../b22/state';
+/** Rush form policy per hero: which forms may start now, and the reveal id emitted at the commit moment. Heroes register here (this module is the one local place); an unregistered hero fails loudly instead of inheriting Kai's or Vex's rules. */
+export interface FormPolicy { choices(state: GameState): (1 | 2 | 3)[]; revealKey(form: number): string }
+const POLICIES = new Map<string, FormPolicy>();
+export function registerFormPolicy(hero: string, p: FormPolicy) { if (POLICIES.has(hero)) throw new Error(`form policy for "${hero}" is already registered`); POLICIES.set(hero, p); }
+export const hasFormPolicy = (hero: string) => POLICIES.has(hero);
+/** a bare test state has no hero: it is Kai, as GameState defaults */
+const policyOf = (hero: string | undefined): FormPolicy => { const p = POLICIES.get(hero ?? 'kai'); if (!p) throw new Error(`Rush: no form policy registered for hero "${hero}"`); return p; };
 /** B23: one reveal event per form at the real commit moment (same frame as the sprite / stats change); the renderer and audio read it by id (advancedFx / b22Sfx). */
-const revealKey = (hero: string, form: number) => (hero === 'kai' ? ['', 'flare', 'comet', 'still'][form] : hero === 'vex' ? `vex${form}` : hero === 'ren' && form === 2 ? 'ren2' : hero === 'sora' && form === 2 ? 'sora2' : hero) || '';
-export const emitReveal = (s: GameState) => { const k = revealKey(s.hero, s.player.form); if (k) b22Emit(s.b22, `reveal_${k}`, s.player.x, s.player.y, { n: 150 }); };
+export const emitReveal = (s: GameState) => { const k = policyOf(s.hero).revealKey(s.player.form); if (k) b22Emit(s.b22, `reveal_${k}`, s.player.x, s.player.y, { n: 150 }); };
 
 function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number) {
   s.abilityEvents.push({ id: s.nextId++, kind, x, y, n });
@@ -21,14 +27,9 @@ function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: nu
 }
 /** Every form F could start right now (ascending). Flarebound needs 65 % Drive, Cometheart a FULL gauge after the Warden, Stillfire Apex a FULL gauge when the save has it (no time gate). */
 export function formChoices(state: GameState): (1 | 2 | 3)[] {
-  const p = state.player; const r: (1 | 2 | 3)[] = [];
-  if (state.phase !== 'running' || state.cinema || p.formCooldown > 0 || p.hp <= 0) return r;
-  if (state.hero === 'vex') { const f = state.b22.vex.forms; if (p.form === 0 && p.drive >= ASCEND.charge - 1e-6) { if (f[0]) r.push(1); if (f[1]) r.push(2); } return r; }   // B22: Vex has Riftbound and Voidheart Exile
-  if (state.hero !== 'kai') { if (state.heroFormUnlocked && p.form === 0 && p.drive >= ASCEND.charge - 1e-6) { r.push(1); if (state.hero === 'ren' && state.renF2) r.push(2); if (state.hero === 'sora' && state.soraF2) r.push(2); } return r; }   // B19: Ren / Sora have Base + ONE transformation
-  if (p.form === 0 && p.drive >= RULES.formCharge) r.push(1);
-  if (state.cometUnlocked && p.form < 2 && p.drive >= COMET.charge - 1e-6) r.push(2);
-  if (state.apexUnlocked && p.form !== 3 && state.time >= state.apexGate && p.drive >= APEX.charge - 1e-6) r.push(3);
-  return r;
+  const p = state.player;
+  if (state.phase !== 'running' || state.cinema || p.formCooldown > 0 || p.hp <= 0) return [];
+  return policyOf(state.hero).choices(state);
 }
 /** The forms a plain tap can pick between: Flarebound drops out when a full-Drive form is available (the B12 rule), but stays in the selector. */
 const primary = (c: (1 | 2 | 3)[]) => (c.some(f => f > 1) ? c.filter(f => f > 1) : c);
@@ -100,3 +101,22 @@ export function endForm3(s: GameState) {
   const p = s.player; emit(s, 'form3_end', p.x, p.y); p.form = 0; p.formCooldown = APEX.cooldown * s.mods.formCd; p.vx = 0; p.vy = 0;
   if (s.cast && s.cast.kind === 'rift' && !s.cast.released) cancelCast(s);   // an unreleased charge dies with the form (its cooldown stays spent)
 }
+
+// ---- the four shipped policies (logic moved verbatim from the former hero ladder) ----
+registerFormPolicy('kai', { revealKey: f => ['', 'flare', 'comet', 'still'][f] ?? '', choices(state) {
+  const p = state.player, r: (1 | 2 | 3)[] = [];
+  if (p.form === 0 && p.drive >= RULES.formCharge) r.push(1);
+  if (state.cometUnlocked && p.form < 2 && p.drive >= COMET.charge - 1e-6) r.push(2);
+  if (state.apexUnlocked && p.form !== 3 && state.time >= state.apexGate && p.drive >= APEX.charge - 1e-6) r.push(3);
+  return r;
+} });
+registerFormPolicy('vex', { revealKey: f => `vex${f}`, choices(state) {   // B22: Vex has Riftbound and Voidheart Exile
+  const p = state.player, r: (1 | 2 | 3)[] = [], f = state.b22.vex.forms;
+  if (p.form === 0 && p.drive >= ASCEND.charge - 1e-6) { if (f[0]) r.push(1); if (f[1]) r.push(2); } return r;
+} });
+const oneAscension = (second: (s: GameState) => boolean): FormPolicy['choices'] => state => {   // B19: Ren / Sora have Base + one transformation (+ a second once earned)
+  const p = state.player, r: (1 | 2 | 3)[] = [];
+  if (state.heroFormUnlocked && p.form === 0 && p.drive >= ASCEND.charge - 1e-6) { r.push(1); if (second(state)) r.push(2); } return r;
+};
+registerFormPolicy('ren', { revealKey: f => (f === 2 ? 'ren2' : 'ren'), choices: oneAscension(s => s.renF2) });
+registerFormPolicy('sora', { revealKey: f => (f === 2 ? 'sora2' : 'sora'), choices: oneAscension(s => s.soraF2) });

@@ -1,4 +1,5 @@
 /** Fracture Arena online protocol: private friend rooms on `/arena`, authoritative 60 Hz server, 20 Hz compact snapshots. The client only ever sends normalised input; positions, cooldowns, score and clock are server state. */
+import { characterFingerprint } from '../../characters/fingerprint';
 import { AB, HEROES, TUNE } from '../content/kits';
 import { ARENAS } from '../content/progression';
 import { HERO_IDS, MODE_SIZE, RULES_VERSION, type Difficulty, type Ev, type HeroId, type Input, type ModeId } from '../core/types';
@@ -29,7 +30,7 @@ export type ServerMsg =
 
 /** A hash of everything that decides physics and kits, so a client with different tuning cannot join. */
 export function contentHash(): string {
-  const s = JSON.stringify([RULES_VERSION, TUNE, AB, HERO_IDS.map(h => [h, HEROES[h].forms.map(f => [f.threshold, f.mods]), HEROES[h].abilities.map(a => [a.id, a.cd, a.cost])])]); let h = 0x811c9dc5;
+  const s = JSON.stringify([RULES_VERSION, TUNE, AB, HERO_IDS.map(h => [h, HEROES[h].forms.map(f => [f.threshold, f.mods]), HEROES[h].abilities.map(a => [a.id, a.cd, a.cost])]), characterFingerprint('arena')]); let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0');
 }
 

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 /** Fracture Tactics lifecycle: entry from the title, pause / leave / resume at a safe boundary, one canvas at a time, Rush save untouched, small viewports. Stills in test-results/tx (gitignored). */
 const cmd = (page: Page) => page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
-const rush = (page: Page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('kyntraze') && !k.includes('tactics')).sort().map(k => [k, localStorage.getItem(k)])));
+const rush = (page: Page) => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('kyntraze') && !k.includes('tactics') && !k.includes('nexus')).sort().map(k => [k, localStorage.getItem(k)])));
 test('title entry, pause, leave, resume, retry, exit: one canvas at a time, Rush save never touched', async ({ page }) => {
   test.setTimeout(240000); const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/?qa=1'); await expect(page.getByTestId('title-screen')).toBeVisible(); await page.screenshot({ path: 'test-results/tx/30-title.png' });
