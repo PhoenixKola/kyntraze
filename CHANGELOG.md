@@ -1,5 +1,11 @@
 # Changelog
 
+## B63 The Living Nexus: universal title, Quick Play and a walkable six-game city
+
+- New KYNTRAZE title with Enter the Nexus and Quick Play; Quick Play opens any of the six games on its home screen and returns to the same tile.
+- A walkable 2.5D city: plaza plus six districts with physical portals, four avatars and their familiars, residents, local moments, a world map and fast travel. Display-only reactions read each game's save without writing it. Own isolated `kyntraze-nexus-v1` profile.
+- Each game root accepts an optional entry screen; native exits return to the origin (title, quick tile or district). Rush keeps its shrine hub. Docs: `docs/project/B63-STATUS.md`.
+
 ## B60 Fracture Convergence: online tables and release hardening
 
 - Private online tables for up to eight players at `/convergence`: host or join by a six-letter code, an illustrated eight-chair lobby, AI conductors fill empty chairs, ready-up, reconnect, bot takeover for idle or departed players, and rematch with a fresh seed.

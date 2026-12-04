@@ -1,0 +1,3 @@
+import { defineConfig, devices } from '@playwright/test';
+/** Living Nexus specs against a dev server on port 5199 (5173 may belong to another project). npx playwright test -c playwright.b63.config.ts */
+export default defineConfig({ testDir: './e2e', testMatch: process.env.B63_ALL ? /.*.spec.ts/ : ['nexus-b63.spec.ts', 'title-layout.spec.ts'], timeout: 90000, workers: 1, use: { ...devices['Desktop Chrome'], baseURL: 'http://127.0.0.1:5199', launchOptions: { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] } }, webServer: { command: 'npx vite --port 5199 --strictPort', url: 'http://127.0.0.1:5199', reuseExistingServer: true, timeout: 60000 } });

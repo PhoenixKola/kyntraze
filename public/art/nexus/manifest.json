@@ -1,0 +1,614 @@
+{
+ "generator": "ImageGen via scripts/gen-image.py (Codex bridge)",
+ "items": {
+  "plaza.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 344008,
+   "kind": "plate",
+   "source": "b63_plate_plaza"
+  },
+  "rush.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 269960,
+   "kind": "plate",
+   "source": "b63_plate_rush"
+  },
+  "tactics.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 311626,
+   "kind": "plate",
+   "source": "b63_plate_tactics"
+  },
+  "legends.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 371380,
+   "kind": "plate",
+   "source": "b63_plate_legends"
+  },
+  "convergence.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 294972,
+   "kind": "plate",
+   "source": "b63_plate_convergence"
+  },
+  "beasts.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 374636,
+   "kind": "plate",
+   "source": "b63_plate_beasts"
+  },
+  "arena.webp": {
+   "w": 1672,
+   "h": 941,
+   "bytes": 301042,
+   "kind": "plate",
+   "source": "b63_plate_arena"
+  },
+  "portal-rush.webp": {
+   "w": 657,
+   "h": 760,
+   "bytes": 137910,
+   "kind": "portal",
+   "source": "b63_portal_rush"
+  },
+  "portal-rush-hole.webp": {
+   "w": 657,
+   "h": 760,
+   "bytes": 11198,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_rush"
+  },
+  "portal-tactics.webp": {
+   "w": 707,
+   "h": 760,
+   "bytes": 154852,
+   "kind": "portal",
+   "source": "b63_portal_tactics"
+  },
+  "portal-tactics-hole.webp": {
+   "w": 707,
+   "h": 760,
+   "bytes": 6944,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_tactics"
+  },
+  "portal-legends.webp": {
+   "w": 699,
+   "h": 760,
+   "bytes": 197916,
+   "kind": "portal",
+   "source": "b63_portal_legends"
+  },
+  "portal-legends-hole.webp": {
+   "w": 699,
+   "h": 760,
+   "bytes": 26136,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_legends"
+  },
+  "portal-convergence.webp": {
+   "w": 720,
+   "h": 760,
+   "bytes": 151114,
+   "kind": "portal",
+   "source": "b63_portal_convergence"
+  },
+  "portal-convergence-hole.webp": {
+   "w": 720,
+   "h": 760,
+   "bytes": 9306,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_convergence"
+  },
+  "portal-beasts.webp": {
+   "w": 746,
+   "h": 760,
+   "bytes": 242368,
+   "kind": "portal",
+   "source": "b63_portal_beasts"
+  },
+  "portal-beasts-hole.webp": {
+   "w": 746,
+   "h": 760,
+   "bytes": 22768,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_beasts"
+  },
+  "portal-arena.webp": {
+   "w": 713,
+   "h": 760,
+   "bytes": 153854,
+   "kind": "portal",
+   "source": "b63_portal_arena"
+  },
+  "portal-arena-hole.webp": {
+   "w": 713,
+   "h": 760,
+   "bytes": 7878,
+   "kind": "portal aperture mask",
+   "source": "b63_portal_arena"
+  },
+  "decor-plaza-0.webp": {
+   "w": 173,
+   "h": 320,
+   "bytes": 19922,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-plaza-1.webp": {
+   "w": 337,
+   "h": 320,
+   "bytes": 40238,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-plaza-2.webp": {
+   "w": 230,
+   "h": 320,
+   "bytes": 28642,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-plaza-3.webp": {
+   "w": 115,
+   "h": 320,
+   "bytes": 17772,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-plaza-4.webp": {
+   "w": 362,
+   "h": 320,
+   "bytes": 33742,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-plaza-5.webp": {
+   "w": 197,
+   "h": 320,
+   "bytes": 25352,
+   "kind": "decor",
+   "source": "b63_decor_plaza"
+  },
+  "decor-rush-0.webp": {
+   "w": 217,
+   "h": 320,
+   "bytes": 24122,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-rush-1.webp": {
+   "w": 233,
+   "h": 320,
+   "bytes": 28088,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-rush-2.webp": {
+   "w": 314,
+   "h": 320,
+   "bytes": 42478,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-rush-3.webp": {
+   "w": 223,
+   "h": 320,
+   "bytes": 23494,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-rush-4.webp": {
+   "w": 222,
+   "h": 320,
+   "bytes": 22146,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-rush-5.webp": {
+   "w": 279,
+   "h": 320,
+   "bytes": 26912,
+   "kind": "decor",
+   "source": "b63_decor_rush"
+  },
+  "decor-tactics-0.webp": {
+   "w": 179,
+   "h": 320,
+   "bytes": 20472,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-tactics-1.webp": {
+   "w": 381,
+   "h": 320,
+   "bytes": 42370,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-tactics-2.webp": {
+   "w": 320,
+   "h": 320,
+   "bytes": 40982,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-tactics-3.webp": {
+   "w": 180,
+   "h": 320,
+   "bytes": 19922,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-tactics-4.webp": {
+   "w": 282,
+   "h": 320,
+   "bytes": 32472,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-tactics-5.webp": {
+   "w": 293,
+   "h": 320,
+   "bytes": 42900,
+   "kind": "decor",
+   "source": "b63_decor_tactics"
+  },
+  "decor-legends-0.webp": {
+   "w": 243,
+   "h": 320,
+   "bytes": 23252,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-legends-1.webp": {
+   "w": 249,
+   "h": 320,
+   "bytes": 33622,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-legends-2.webp": {
+   "w": 246,
+   "h": 320,
+   "bytes": 22764,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-legends-3.webp": {
+   "w": 233,
+   "h": 320,
+   "bytes": 29640,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-legends-4.webp": {
+   "w": 175,
+   "h": 320,
+   "bytes": 21640,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-legends-5.webp": {
+   "w": 237,
+   "h": 320,
+   "bytes": 30610,
+   "kind": "decor",
+   "source": "b63_decor_legends"
+  },
+  "decor-convergence-0.webp": {
+   "w": 206,
+   "h": 320,
+   "bytes": 23634,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-convergence-1.webp": {
+   "w": 420,
+   "h": 320,
+   "bytes": 41600,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-convergence-2.webp": {
+   "w": 211,
+   "h": 320,
+   "bytes": 24574,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-convergence-3.webp": {
+   "w": 324,
+   "h": 320,
+   "bytes": 33732,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-convergence-4.webp": {
+   "w": 290,
+   "h": 320,
+   "bytes": 39650,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-convergence-5.webp": {
+   "w": 225,
+   "h": 320,
+   "bytes": 22272,
+   "kind": "decor",
+   "source": "b63_decor_convergence"
+  },
+  "decor-beasts-0.webp": {
+   "w": 325,
+   "h": 320,
+   "bytes": 55496,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-beasts-1.webp": {
+   "w": 307,
+   "h": 320,
+   "bytes": 56536,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-beasts-2.webp": {
+   "w": 321,
+   "h": 320,
+   "bytes": 38754,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-beasts-3.webp": {
+   "w": 348,
+   "h": 320,
+   "bytes": 50130,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-beasts-4.webp": {
+   "w": 175,
+   "h": 320,
+   "bytes": 26834,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-beasts-5.webp": {
+   "w": 338,
+   "h": 320,
+   "bytes": 32428,
+   "kind": "decor",
+   "source": "b63_decor_beasts"
+  },
+  "decor-arena-0.webp": {
+   "w": 259,
+   "h": 320,
+   "bytes": 21646,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "decor-arena-1.webp": {
+   "w": 180,
+   "h": 320,
+   "bytes": 21862,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "decor-arena-2.webp": {
+   "w": 295,
+   "h": 320,
+   "bytes": 34600,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "decor-arena-3.webp": {
+   "w": 344,
+   "h": 320,
+   "bytes": 42666,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "decor-arena-4.webp": {
+   "w": 206,
+   "h": 320,
+   "bytes": 28302,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "decor-arena-5.webp": {
+   "w": 237,
+   "h": 320,
+   "bytes": 22894,
+   "kind": "decor",
+   "source": "b63_decor_arena"
+  },
+  "crest-rush.webp": {
+   "w": 245,
+   "h": 256,
+   "bytes": 29132,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "crest-tactics.webp": {
+   "w": 246,
+   "h": 256,
+   "bytes": 31200,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "crest-legends.webp": {
+   "w": 245,
+   "h": 256,
+   "bytes": 28964,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "crest-convergence.webp": {
+   "w": 261,
+   "h": 256,
+   "bytes": 32490,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "crest-beasts.webp": {
+   "w": 261,
+   "h": 256,
+   "bytes": 33998,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "crest-arena.webp": {
+   "w": 262,
+   "h": 256,
+   "bytes": 33560,
+   "kind": "crest",
+   "source": "b63_crests"
+  },
+  "host-brann.webp": {
+   "w": 280,
+   "h": 640,
+   "bytes": 58206,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-brann-portrait.webp": {
+   "w": 320,
+   "h": 337,
+   "bytes": 33356,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "host-teodra.webp": {
+   "w": 292,
+   "h": 640,
+   "bytes": 64494,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-teodra-portrait.webp": {
+   "w": 320,
+   "h": 323,
+   "bytes": 34650,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "host-lume.webp": {
+   "w": 292,
+   "h": 640,
+   "bytes": 72042,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-lume-portrait.webp": {
+   "w": 320,
+   "h": 323,
+   "bytes": 38860,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "host-qell.webp": {
+   "w": 265,
+   "h": 640,
+   "bytes": 58672,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-qell-portrait.webp": {
+   "w": 320,
+   "h": 356,
+   "bytes": 38214,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "host-maro.webp": {
+   "w": 272,
+   "h": 640,
+   "bytes": 69746,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-maro-portrait.webp": {
+   "w": 320,
+   "h": 347,
+   "bytes": 41482,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "host-ilsa.webp": {
+   "w": 262,
+   "h": 640,
+   "bytes": 54014,
+   "kind": "host",
+   "source": "b63_hosts"
+  },
+  "host-ilsa-portrait.webp": {
+   "w": 320,
+   "h": 360,
+   "bytes": 38928,
+   "kind": "portrait",
+   "source": "b63_hosts"
+  },
+  "title.webp": {
+   "w": 1920,
+   "h": 1081,
+   "bytes": 351134,
+   "kind": "title",
+   "source": "b63_title"
+  },
+  "map.webp": {
+   "w": 1536,
+   "h": 1024,
+   "bytes": 498864,
+   "kind": "map",
+   "source": "b63_map"
+  },
+  "launch/rush.webp": {
+   "w": 1100,
+   "h": 619,
+   "bytes": 147020,
+   "kind": "launch (existing key art, resized)",
+   "source": "art/legends/source/b63_plate_rush.png"
+  },
+  "launch/tactics.webp": {
+   "w": 1100,
+   "h": 619,
+   "bytes": 96100,
+   "kind": "launch (existing key art, resized)",
+   "source": "public/art/tactics/story/key_title.webp"
+  },
+  "launch/legends.webp": {
+   "w": 1100,
+   "h": 619,
+   "bytes": 170968,
+   "kind": "launch (existing key art, resized)",
+   "source": "public/art/legends/ad_key.webp"
+  },
+  "launch/convergence.webp": {
+   "w": 1100,
+   "h": 619,
+   "bytes": 108354,
+   "kind": "launch (existing key art, resized)",
+   "source": "public/art/convergence/key.webp"
+  },
+  "launch/beasts.webp": {
+   "w": 1100,
+   "h": 733,
+   "bytes": 273138,
+   "kind": "launch (existing key art, resized)",
+   "source": "public/art/beasts/key/title.webp"
+  },
+  "launch/arena.webp": {
+   "w": 1100,
+   "h": 619,
+   "bytes": 204472,
+   "kind": "launch (existing key art, resized)",
+   "source": "public/art/arena/home/key.webp"
+  }
+ }
+}

@@ -29,10 +29,10 @@ type Screen = 'home' | 'new' | 'world' | 'battle' | 'party' | 'journal' | 'recor
 interface BattleCtx { state: BattleState; zone: Journal['zone']; opponent?: Opponent; wildFoe?: ReturnType<typeof wildCreature>; title: string; seed: number }
 const clone = <T,>(x: T): T => structuredClone(x);
 
-export default function BeastsRoot({ onExit }: { onExit: () => void }) {
+export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [journal, setJournal] = useState<Journal | null>(() => loadJournal(kv, key)), jr = useRef(journal); jr.current = journal;
-  const recordsBack = useRef<Screen>('home'), journalBack = useRef<Screen>('world'), posRef = useRef<Pt | null>(null); const [screen, setScreen] = useState<Screen>('home'), [note, setNote] = useState(''), [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null), [battle, setBattle] = useState<BattleCtx | null>(null);
+  const recordsBack = useRef<Screen>('home'), journalBack = useRef<Screen>('world'), posRef = useRef<Pt | null>(null); const [screen, setScreen] = useState<Screen>(entry === 'duel' ? 'duel' : 'home'), [note, setNote] = useState(''), [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null), [battle, setBattle] = useState<BattleCtx | null>(null);
   const [result, setResult] = useState<{ o: Outcome; title: string; after: () => void } | null>(null), [evo, setEvo] = useState<string | null>(null), [shop, setShop] = useState(false), [sanct, setSanct] = useState(false), [opts, setOpts] = useState(false), [menu, setMenu] = useState(false), [confirmNew, setConfirmNew] = useState(false);
   const [start, setStart] = useState<Pt>({ x: 0, y: 0 }), [chapterCard, setChapterCard] = useState<number | null>(null), [journalTab, setJournalTab] = useState<'species' | 'quests' | 'atlas' | 'milestones'>('species'), [toast, setToast] = useState('');
   const lastTick = useRef(Date.now()), pending = useRef<string[]>([]);

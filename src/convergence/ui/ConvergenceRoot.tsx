@@ -29,10 +29,10 @@ import '../convergence-b61.css';
 type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';
 const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };
 
-export default function ConvergenceRoot({ onExit }: { onExit: () => void }) {
+export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [profile, setProfile] = useState<ConvergenceProfile>(() => loadProfile(kv, key)), pRef = useRef(profile); pRef.current = profile;
-  const [screen, setScreen] = useState<Screen>('menu'), [run, setRun] = useState(0), [art, setArt] = useState<ArtTables | null>(null), [failed, setFailed] = useState(false), [options, setOptions] = useState(false), [note, setNote] = useState('');
+  const [screen, setScreen] = useState<Screen>(entry === 'academy' || entry === 'practice' || entry === 'compendium' ? entry : 'menu'), [run, setRun] = useState(0), [art, setArt] = useState<ArtTables | null>(null), [failed, setFailed] = useState(false), [options, setOptions] = useState(false), [note, setNote] = useState('');
   const [tour, setTour] = useState<Tournament | null>(null), [after, setAfter] = useState<After | null>(null), [toasts, setToasts] = useState<string[]>([]), cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null }>({ d: 'adept', a: 'aether', seed: null });
   const persist = useCallback((p: ConvergenceProfile) => { pRef.current = p; setProfile(p); if (!writeProfile(kv, p, key)) setNote('Could not save the Convergence profile (storage blocked or full). You can keep playing.'); }, [kv, key]);
   const setSettings = useCallback((s: Settings) => { persist({ ...pRef.current, settings: s }); cvVolume(s); }, [persist]);

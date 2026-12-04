@@ -5572,3 +5572,339 @@ Prompt:
 A 3 by 4 grid of twelve round gold-rimmed ability medallions for a celestial sports game, one row per hero, each medallion a bold simple glyph in the hero colour. Row 1 gold (Kai): a forward fiery dash arrow, a sidestep arrow with a fist, a small golden dragon. Row 2 crimson (Ren): a diagonal lunge claw, a trail of ember paw prints, a nine-tailed fox head. Row 3 azure (Sora): a curved arrow arc, a glowing shield wall, a phoenix with wings spread. Row 4 violet (Vex): a blink portal with two rings, a swirling vortex anchor, a guardian shield with eyes. Arranged in a clean grid with wide even gaps between items, every item fully inside its own cell and never touching another, each drawn as a bold readable emblem on a completely pure black (#000000) background, no labels, no text. Original premium anime sports-game art, crisp line art, cel shading with painterly detail, cinematic light, rich colour. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
 ```
 
+## 2026-12-04T15:23:28.638Z - b63_plate_plaza.png
+
+- File: b63_plate_plaza.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a6-275f-7880-b9b4-22f82cd56a7b
+- Reference images: none
+- Seconds: 71.5
+
+Prompt:
+
+```text
+The Nexus Plaza: a grand celestial fountain of light water in the back middle, a wide ring of floating realm fragments drifting above it, the floor inlaid with a large six-way astronomical compass in gold and teal, soft sky with layered clouds and distant floating towers, white-gold and teal palette, four heraldic hero motifs carved into the surrounding pillars. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:24:52.024Z - b63_plate_rush.png
+
+- File: b63_plate_rush.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a7-c0c4-7882-95eb-2a281df660cd
+- Reference images: none
+- Seconds: 49.9
+
+Prompt:
+
+```text
+The Combat Sanctum: an ember-lit obsidian arena forecourt, carved shrines and weapon racks along the back, training dummies in silhouette, an ancient rift altar glowing crimson at the rear wall, cracks of orange light in black stone, drifting embers, crimson-orange and black palette. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:24:57.566Z - b63_plate_tactics.png
+
+- File: b63_plate_tactics.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a7-c0d4-7552-ba71-9dc52d31cc8d
+- Reference images: none
+- Seconds: 55.5
+
+Prompt:
+
+```text
+The Expedition Gate: a quiet expedition courtyard of pale stone with hanging cloth banners, stacked supply crates and rolled maps along the walls, a large route mosaic of inlaid paths on the floor, layered distant realm paths over a misty valley, sage green, parchment and warm amber palette. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:24:57.849Z - b63_plate_legends.png
+
+- File: b63_plate_legends.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a7-c081-74b0-9bb2-350d0d947940
+- Reference images: none
+- Seconds: 55.7
+
+Prompt:
+
+```text
+The Dueling Observatory: a celestial observatory terrace with a great brass domed telescope tower at the back, a huge rotating orrery of golden rings floating above the dais, faint floating card silhouettes of light, star charts inlaid in the floor, deep indigo, violet and gold palette. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:25:18.475Z - b63_title.png
+
+- File: b63_title.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a7-c0ca-7e40-813d-531cb2b625a7
+- Reference images: ref_b63_kai.png, ref_b63_ren.png, ref_b63_sora.png, ref_b63_vex.png
+- Seconds: 76.3
+
+Prompt:
+
+```text
+Cinematic key art for a franchise title screen, landscape 16:9: four young heroes stand shoulder to shoulder on a vast floating terrace in front of a glowing celestial capital: Kai (gold light, black jacket), Ren (crimson, ember trails), Sora (azure and white), Vex (violet void). Six distinct luminous realm motifs float in the sky around the city: a crimson rift, an expedition seal, a ring of cards, a strategic star grid, a garden of leaves, a stadium of light. The composition is strongly centred with calm dark space at the left edge and bottom for logo and menu. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:25:21.566Z - b63_map.png
+
+- File: b63_map.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a7-c0d5-7032-aae1-30f43b58f7a7
+- Reference images: none
+- Seconds: 79.4
+
+Prompt:
+
+```text
+An illustrated parchment-and-starlight world map of a celestial capital seen from above, landscape 3:2: a round central plaza with a fountain, six paths radiating to six distinct districts around it: west an obsidian arena with embers, north-west a quiet expedition courtyard with banners, north-east a domed observatory with orbiting rings, east a hexagonal council terrace with a glowing table, south-west a lush garden with ponds, south-east an oval stadium with floodlights. Soft glowing routes join them, floating islands and clouds beyond the edges. Calm area at the bottom for a caption. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:25:41.874Z - b63_plate_convergence.png
+
+- File: b63_plate_convergence.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a8-83e2-7863-86e9-e7df930a4343
+- Reference images: none
+- Seconds: 49.6
+
+Prompt:
+
+```text
+The Council Chamber: an open strategic planning terrace with a ring of tall empty council seats around the back, a glowing circular holographic battlefield table, shifting constellation sigils on the pillars and floor, steel, cyan and silver palette with white light. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:25:45.035Z - b63_plate_arena.png
+
+- File: b63_plate_arena.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a8-9ab0-78a3-bc84-08d950027dbe
+- Reference images: none
+- Seconds: 46.9
+
+Prompt:
+
+```text
+The Grand Stadium plaza: a grand sporting entrance forecourt with the curved wall of a huge stadium at the back, tall floodlight towers, banner poles and flag stands along the sides, a glowing training pitch ring on the floor, crowd glow beyond the wall, white, royal blue and gold palette. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:25:49.619Z - b63_plate_beasts.png
+
+- File: b63_plate_beasts.png (1672x941)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a8-9994-7161-8282-8fcc116f4d21
+- Reference images: none
+- Seconds: 51.7
+
+Prompt:
+
+```text
+The Celestial Sanctuary: a lush sheltered garden courtyard with shallow pools and a waterfall at the back, flowering trees and swaying plants, soft sunbeams, a curved sanctuary colonnade of pale wood and stone, emerald green, soft gold and aqua palette. Landscape 16:9 game environment plate in a gentle three-quarter elevated view like a premium RPG town map: a broad open walkable stone-paved ground fills the lower 55 percent of the frame and is completely clear of objects, architecture and landmarks stand along the back and frame the left and right edges, and in the middle of the back area is an empty circular stone dais with nothing standing on it. No characters, no creatures. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:08.774Z - b63_portal_rush.png
+
+- File: b63_portal_rush.png (1161x1355)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a8-ebcc-7213-a0b6-931cb8ea8be6
+- Reference images: none
+- Seconds: 50
+
+Prompt:
+
+```text
+A tall obsidian arch split by a jagged glowing crimson fissure frame, flaming braziers on both sides, carved fists and embers worked into the stone, ember-lit. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:23.597Z - b63_portal_tactics.png
+
+- File: b63_portal_tactics.png (1208x1302)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a8-f827-75e2-896a-a2e352029e8d
+- Reference images: none
+- Seconds: 61.6
+
+Prompt:
+
+```text
+A stone expedition-seal gateway: a round archway ringed with a large carved compass-rose seal at its crown, hanging cloth banners down both sides, small lanterns, weathered pale stone with sage-green trim. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:37.260Z - b63_portal_convergence.png
+
+- File: b63_portal_convergence.png (1216x1293)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a9-533b-78a0-9e91-b1a3be5d06e8
+- Reference images: none
+- Seconds: 51.9
+
+Prompt:
+
+```text
+A hexagonal frame gateway of steel and cyan light, constellation nodes joined by thin luminous lines along its edges, six angular pylons on its base, silver and teal. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:37.404Z - b63_portal_legends.png
+
+- File: b63_portal_legends.png (1199x1312)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a9-47f6-7e12-83e3-820f2a9695ce
+- Reference images: none
+- Seconds: 55
+
+Prompt:
+
+```text
+A gateway made of three concentric golden astrolabe rings standing upright on a stone base, small card-shaped plaques floating around the rings, indigo stone with gold inlay. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:43.636Z - b63_portal_beasts.png
+
+- File: b63_portal_beasts.png (1224x1285)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a9-650f-71d1-92ec-505fc6373314
+- Reference images: none
+- Seconds: 53.7
+
+Prompt:
+
+```text
+A living-wood arch of twisting branches heavy with leaves and glowing flowers, round aperture in the centre, mossy stones at the base, small crystal lanterns hanging from it. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:26:56.266Z - b63_portal_arena.png
+
+- File: b63_portal_arena.png (1212x1298)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a9-b029-73f0-a071-75731a662f79
+- Reference images: none
+- Seconds: 47.2
+
+Prompt:
+
+```text
+An illuminated stadium tunnel mouth: a wide curved arch of white and blue stone with bright floodlight arrays above it, two tall flag poles with gold-and-blue flags at its sides, glowing trim lines. A single freestanding ornate gateway structure seen straight from the front, tall portrait composition, centred, filling the frame with a small margin, drawn as a solid object with a clear silhouette and a base that sits on the ground. The opening in the middle of the gateway is an empty see-through hole. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:27:16.574Z - b63_decor_plaza.png
+
+- File: b63_decor_plaza.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241a9-e9a1-7140-9c42-facace129a8e
+- Reference images: none
+- Seconds: 52.7
+
+Prompt:
+
+```text
+Six plaza decor pieces: a tall gold-and-white hanging banner, a floating chunk of ruin with a small tree, a glowing teal crystal cluster, a carved stone lantern pillar, a drifting ring of golden light, a small marble statue of a robed figure. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:27:25.299Z - b63_decor_tactics.png
+
+- File: b63_decor_tactics.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-2006-7251-a59a-e98e180e819e
+- Reference images: none
+- Seconds: 47.5
+
+Prompt:
+
+```text
+Six expedition decor pieces: a green cloth banner on a pole, a stack of wooden supply crates with a rope, a standing map board with a parchment map, a hanging lantern on a post, a small campfire with a pot, a tall potted fern. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:27:32.465Z - b63_decor_rush.png
+
+- File: b63_decor_rush.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-1f44-7fa0-ac13-6afdbadcef44
+- Reference images: none
+- Seconds: 54.8
+
+Prompt:
+
+```text
+Six combat sanctum decor pieces: a tattered crimson banner on a pole, an iron brazier full of flame, a weapon rack with staves and gauntlets, a straw-and-wood training dummy, a floating shard of obsidian with a glowing crack, a cluster of red crystals. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:27:36.528Z - b63_decor_legends.png
+
+- File: b63_decor_legends.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-385c-7ce1-8015-0fb0cdda03b8
+- Reference images: none
+- Seconds: 52.5
+
+Prompt:
+
+```text
+Six observatory decor pieces: a floating glowing playing-card shape with a faint sigil, a small brass armillary sphere on a stand, a tall violet banner with gold trim, a floating chunk of stone carrying a small telescope, a glowing violet crystal on a pedestal, a stack of floating books. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:27:48.210Z - b63_decor_convergence.png
+
+- File: b63_decor_convergence.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-69f6-7000-b32f-f3771be90684
+- Reference images: none
+- Seconds: 51.5
+
+Prompt:
+
+```text
+Six council decor pieces: a tall cyan holographic banner, a floating hexagonal tile of light, a steel pylon with a glowing top, a small holographic chess-like miniature battlefield on a pedestal, a floating constellation sigil ring, a tall angular council chair. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:28:03.412Z - b63_decor_beasts.png
+
+- File: b63_decor_beasts.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-b866-7443-8071-4443291c55ad
+- Reference images: none
+- Seconds: 46.6
+
+Prompt:
+
+```text
+Six sanctuary decor pieces: a flowering shrub with glowing blossoms, a hanging vine curtain with glowing flowers, a small stone fountain with flowing water, a mossy boulder with ferns, a tall leaf-sail banner on a wooden pole, a floating cluster of glowing seed lanterns. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:28:17.355Z - b63_decor_arena.png
+
+- File: b63_decor_arena.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-da91-7990-9465-7d6527fa48e8
+- Reference images: none
+- Seconds: 51.8
+
+Prompt:
+
+```text
+Six stadium decor pieces: a tall blue-and-gold flag on a pole, a floodlight tower with bright lamps, a round glowing training target ring on a stand, a ball rack with glowing energy cores, a gold trophy on a pedestal, a hanging club pennant. Arranged in a clean 3 by 2 grid with wide even gaps, every item fully inside its own cell and never touching another, each a separate standalone decorative object seen from a slightly elevated front angle, no ground, no shadows. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:28:49.760Z - b63_crests.png
+
+- File: b63_crests.png (1536x1024)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241aa-f75f-74b2-825f-ba07e89c1f1f
+- Reference images: none
+- Seconds: 76.8
+
+Prompt:
+
+```text
+A 3 by 2 grid of six round district crests, each a bold gold-trimmed medallion with a central glyph in its district colour: a crimson rift splitting a fist, a green compass-rose seal, an indigo ring of orbiting cards, a cyan hexagonal star grid, an emerald leaf with a drop of light, a blue stadium arch with a star. Evenly spaced with clear gaps, every medallion the same size. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
+## 2026-12-04T15:31:47.602Z - b63_hosts.png
+
+- File: b63_hosts.png (1024x1536)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a241ab-067d-76d1-96ce-fde546fc974c
+- Reference images: none
+- Seconds: 250.7
+
+Prompt:
+
+```text
+A 3 by 2 grid of six full-body standing characters in a premium anime style, each a district host seen from the front, calm welcoming pose, evenly spaced with clear gaps: a broad scarred arena trainer in black and crimson, a lean expedition guide in a green travel cloak with a rolled map, a robed astronomer in indigo and gold holding a floating card, a precise strategist in silver and cyan with a tablet of light, a gentle sanctuary keeper in a leaf-green tunic with a small glowing creature on the shoulder, a cheerful sports coach in a blue and gold jacket with a whistle. The whole background is one completely FLAT PURE MAGENTA (#FF00FF) with no shadow, no gradient and no texture on it, and no magenta or pink-purple anywhere inside the subject, so it can be cut out cleanly. Original premium anime action-RPG art: an ancient celestial capital suspended where the realms intersect, monumental carved stone, obsidian, luminous seams, floating architecture, old astronomical mechanisms and restrained magic. Crisp line art, cel shading with rich painterly detail, warm key light from the upper left, strong readable silhouettes. No text, no letters, no numbers, no symbols that look like writing, no UI, no watermark, no logo.
+```
+
