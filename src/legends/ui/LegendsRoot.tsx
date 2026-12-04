@@ -38,11 +38,11 @@ const seedFrom = () => { const q = Number(new URLSearchParams(window.location.se
 /** how a duel is set up beyond the deck */
 interface Mode { showcase?: boolean; practice?: boolean; tier?: Tier; opponent?: string; setup?: Options['setup']; graduation?: boolean; lab?: boolean; speed?: Settings['speed'] }
 
-export function LegendsRoot({ onExit }: { onExit: () => void }) {
+export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
   const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key)); const saveRef = useRef(save); saveRef.current = save;
   const [optTab, setOptTab] = useState<'settings' | 'profile'>('settings'), [note, setNote] = useState(''), [panel, setPanel] = useState<Panel>(null), [duel, setDuel] = useState<DuelController | null>(null), live = useRef<DuelController | null>(null);
-  const [session, setSession] = useState<OnlineSession | null>(null), sessionRef = useRef<OnlineSession | null>(null), [, bump] = useState(0), [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>('title'), [advNotes, setAdvNotes] = useState<string[]>([]), [advBack, setAdvBack] = useState(false), [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null), ended = useRef(new WeakSet<object>());
+  const [session, setSession] = useState<OnlineSession | null>(null), sessionRef = useRef<OnlineSession | null>(null), [, bump] = useState(0), [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>(entry === 'academy' || entry === 'adventure' || entry === 'online' ? entry : 'title'), [advNotes, setAdvNotes] = useState<string[]>([]), [advBack, setAdvBack] = useState(false), [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null), ended = useRef(new WeakSet<object>());
   const persist = (s: LegendsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.'); };
   const setSettings = (settings: Settings) => {
     const o = live.current?.options, kept = saveRef.current.settings;

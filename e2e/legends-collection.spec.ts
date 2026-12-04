@@ -6,7 +6,7 @@ const hub = async (page: Page) => { await page.goto('/?seed=31'); await page.get
 
 test('collection to deck to duel to reward', async ({ page }) => {
   test.setTimeout(150000); const errors = watch(page); await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('kyntraze-b00-v1', 'rush-bytes'); localStorage.setItem('kyntraze-tactics-v1', 'tactics-bytes'); });
+  await page.goto('/?legacy=1'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('kyntraze-b00-v1', 'rush-bytes'); localStorage.setItem('kyntraze-tactics-v1', 'tactics-bytes'); });
   await hub(page); await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-collected')).toHaveText('80');
   await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/cards-1920.png` });
   // find an unowned card, inspect and craft it

@@ -53,6 +53,13 @@ class HubAudio {
       else { this.tone(c, o, 'sawtooth', 220, 70, t, 0.6, 0.07); this.tone(c, o, 'sawtooth', 233, 74, t, 0.6, 0.07); this.tone(c, o, 'sine', 1400, 300, t, 0.5, 0.05, 0.04); }
     });
   }
+  /** Living Nexus cues (all synthesized, on the shared buses): a soft footfall, a portal swell, a travel whoosh, a familiar chirp and a district chime in the district's key. */
+  step(hard = false) { this.env('sfx', (c, t, o) => { const n = this.noise(c, 0.08), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = hard ? 900 : 620; const e = c.createGain(); e.gain.setValueAtTime(0.05, t); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.07); n.connect(lp); lp.connect(e); e.connect(o); n.start(t); n.stop(t + 0.09); }, 0.8); }
+  portalOpen() { this.env('sfx', (c, t, o) => { this.tone(c, o, 'sine', 196, 392, t, 0.7, 0.16); this.tone(c, o, 'triangle', 392, 784, t, 0.6, 0.08, 0.05); [659.25, 987.77, 1318.5].forEach((f, i) => this.tone(c, o, 'sine', f, f, t, 0.5, 0.05, 0.12 + i * 0.07)); }); }
+  travel() { this.env('sfx', (c, t, o) => { const n = this.noise(c, 0.9), bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1; bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 0.45); const e = c.createGain(); e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.09, t + 0.2); e.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); n.connect(bp); bp.connect(e); e.connect(o); n.start(t); n.stop(t + 0.8); this.tone(c, o, 'sine', 330, 660, t, 0.5, 0.05, 0.1); }); }
+  chirp() { this.env('ui', (c, t, o) => { this.tone(c, o, 'sine', 1500, 2300, t, 0.09, 0.07); this.tone(c, o, 'sine', 1900, 2800, t, 0.1, 0.06, 0.09); }); }
+  /** A short chime per district (index 0..6): the plaza is a calm fifth, each district shifts the root. */
+  district(i: number) { const root = [392, 220, 330, 294, 262, 349, 440][i % 7] ?? 392; this.env('ui', (c, t, o) => { [1, 1.5, 2].forEach((m, k) => this.tone(c, o, 'sine', root * m, root * m, t, 0.7, 0.07, k * 0.09)); }); }
   /** Deploy: a rising filtered rush into a sub drop with a bright shimmer tail. */
   deploy() {
     this.env('sfx', (c, t, o) => {

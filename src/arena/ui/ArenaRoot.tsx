@@ -23,9 +23,9 @@ const TrainScreen = lazy(() => import('./TrainScreen'));
 const OnlineScreen = lazy(() => import('./OnlineScreen'));
 const kv = browserKV();
 
-export default function ArenaRoot({ onExit }: { onExit: () => void }) {
+export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const [profile, setProfile] = useState<Profile>(() => (isUnlockAll() ? fixtureProfile() : loadProfile(kv)));
-  const [screen, setScreen] = useState<Screen>('home'), [options, setOptions] = useState(false), [session, setSession] = useState<Session | null>(null), [ctx, setCtx] = useState<MatchCtx | null>(null), [result, setResult] = useState<MatchResult | null>(null), [earned, setEarned] = useState<string[]>([]);
+  const [screen, setScreen] = useState<Screen>(entry === 'cup' || entry === 'train' || entry === 'online' ? entry : 'home'), [options, setOptions] = useState(false), [session, setSession] = useState<Session | null>(null), [ctx, setCtx] = useState<MatchCtx | null>(null), [result, setResult] = useState<MatchResult | null>(null), [earned, setEarned] = useState<string[]>([]);
   const audio = useRef<ArenaAudio | null>(null), profileRef = useRef(profile), root = useRef<HTMLDivElement>(null), sessionRef = useRef<Session | null>(null), toasts = useToasts();
   profileRef.current = profile; const s = profile.settings;
   if (!audio.current) audio.current = new ArenaAudio();

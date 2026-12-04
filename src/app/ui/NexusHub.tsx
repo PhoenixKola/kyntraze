@@ -50,9 +50,9 @@ function Sprite({ id, punch }: { id: HeroId; punch: boolean }) {
   const [w, h] = FRAME[id], n = punch ? 14 : 16;
   return <span className={`nx-spr ${punch ? 'punch' : ''}`} style={{ '--fw': w, '--fh': h, '--n': n, '--sn': n - 1, '--dur': punch ? '.875s' : '1.6s', backgroundImage: `url(${sheet(id, punch ? 'basicpunch' : 'idle')})` } as CSSProperties} aria-hidden="true"/>;
 }
-interface Props { save: SaveV1; hero: HeroId; arenaName: string; modeName: string; onHero: (h: HeroId) => void; onGo: (d: NexusDest) => void }
+interface Props { save: SaveV1; hero: HeroId; arenaName: string; modeName: string; onHero: (h: HeroId) => void; onGo: (d: NexusDest) => void; backLabel?: string }
 /** Fracture Nexus: the home hub between runs. Layered drifting sanctuary, a living rift gate that carries the selected runner into the arena, four hero shrines with the real animated sprites, a navigation rail, a synthesized ambience, and an attunement that grows with progression. Presentation over existing screens. */
-export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo }: Props) {
+export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLabel = 'TITLE' }: Props) {
   const root = useRef<HTMLElement | null>(null);
   const reduced = save.settings.reducedEffects || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const att = useMemo(() => attunement(save), [save]);
@@ -98,7 +98,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo }: Prop
       <div className="nx-floor" aria-hidden="true"><div className="nx-runes">{'ᚠᚢᚦᚨᚱᚲᚷᚹ'.split('').map((r, i) => <i key={i} style={{ '--i': i } as CSSProperties}>{r}</i>)}</div></div>
       <div className="nx-beacons" aria-hidden="true"><i/><i/></div>
       <div className="nx-layer nx-motes" aria-hidden="true">{motes.map((m, i) => <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }}/>)}</div>
-      <header className="nx-title"><div className="nx-util"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel>← TITLE</button><button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings"><i aria-hidden="true">⚙</i>SETTINGS</button></div>
+      <header className="nx-title"><div className="nx-util"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">← {backLabel}</button><button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings"><i aria-hidden="true">⚙</i>SETTINGS</button></div>
         <p className="eyebrow"><span className="orange-tick"/>DIMENSIONAL SANCTUARY</p><h1>FRACTURE NEXUS</h1><p className="nx-tag">Between runs, the broken world holds still.</p></header>
       <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi}`} aria-label={g.name}><h2><span>{g.name}</span></h2>
         {g.items.map((n, i) => <button key={n.id} type="button" className="nx-item" style={{ '--i': gi * 3 + i } as CSSProperties} onClick={() => onGo(n.id)} data-testid={`nexus-${n.id}`}>
@@ -132,7 +132,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo }: Prop
         <div className="nx-att" title="Grows with unlocked forms, mastery and story progress"><div className="nx-att-top"><span>Sanctuary attunement</span><b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b></div>
           <div className="nx-att-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(att.score * 100)} aria-label="Attunement"><i style={{ width: `${Math.max(3, att.score * 100).toFixed(1)}%` }}/>{[22, 45, 75].map(m => <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }}/>)}</div>
           <small>Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery</small></div></aside>
-      <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'TITLE' }]}/>
+      <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: backLabel }]}/>
     </div>
     <div className="nx-flash" aria-hidden="true"/>
   </main>;

@@ -4,7 +4,7 @@ const SHOTS = 'test-results/legends/b49';
 const KEY = 'kyntraze-legends-v1';
 const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); }); return errors; };
 const seed = async (page: Page, patch: Record<string, unknown> = {}) => {
-  await page.goto('/'); await page.evaluate(([k, p]) => { localStorage.clear(); localStorage.setItem(k as string, JSON.stringify({ v: 3, shards: 100, settings: { speed: 'instant', sound: false, reduced: true, ...(p as { settings?: object }).settings }, ...(p as object) })); localStorage.setItem('kyntraze-b00-v1', 'rush-bytes'); localStorage.setItem('kyntraze-tactics-v1', 'tactics-bytes'); }, [KEY, patch] as const);
+  await page.goto('/?legacy=1'); await page.evaluate(([k, p]) => { localStorage.clear(); localStorage.setItem(k as string, JSON.stringify({ v: 3, shards: 100, settings: { speed: 'instant', sound: false, reduced: true, ...(p as { settings?: object }).settings }, ...(p as object) })); localStorage.setItem('kyntraze-b00-v1', 'rush-bytes'); localStorage.setItem('kyntraze-tactics-v1', 'tactics-bytes'); }, [KEY, patch] as const);
 };
 const hub = async (page: Page) => { await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await expect(page.getByTestId('lg-title')).toBeVisible(); };
 const save = (page: Page) => page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)!); return { shards: 100, record: { wins: 0, losses: 0, draws: 0 }, academy: { done: [], mistakes: {}, graduated: false }, ...s, settings: s.settings ?? {} }; }, KEY);

@@ -33,3 +33,9 @@ No font files are bundled. The UI uses a system stack (Bahnschrift, Segoe UI, In
 
 ## Name
 `KYNTRAZE: FRACTURE RUSH` is a working title only. No trademark search has been done beyond a preliminary check. Check WIPO / EUIPO / USPTO / UKIPO / Albanian DPPI and storefront collisions before launch. Hero names and likenesses are original; any resemblance to existing characters is unintended and should be reviewed.
+
+## The Living Nexus (B63)
+- **Code:** original. No new dependencies.
+- **Art:** the title, world map, seven environment plates, six portal structures, decor sheets, crests and six resident characters were generated with ImageGen (`scripts/gen-image.py`) from original prompts (`art/nexus/run_b63.py`; the portal and plate prompts are in `art/legends/source/PROVENANCE.md`), then keyed, trimmed and compressed by `art/nexus/process_b63.py`. Per-file sources and sizes: `public/art/nexus/manifest.json`. Launch panel images are resized copies of each game's own accepted key art. Hero and familiar sprites are the shipped ones.
+- **Sound:** city cues are synthesised in code on the shared audio graph; no samples.
+- **Not cleared:** as for the rest of the project, commercial use of the generated art has not been reviewed.

@@ -4,7 +4,7 @@ const noScroll = (page: Page, sel: string) => page.evaluate(s => { const el = do
 
 for (const [w, h] of [[1410, 905], [960, 540], [640, 360]] as const) {
   test(`hero select fits without scrolling at ${w}x${h}`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
+    await page.setViewportSize({ width: w, height: h }); await page.goto('/?legacy=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
     await expect(page.getByTestId('hero-select')).toBeVisible();
     const d = await noScroll(page, '[data-testid="hero-select"]'); expect(d!.y).toBeLessThanOrEqual(1); expect(d!.x).toBeLessThanOrEqual(1);
     const box = await page.getByTestId('start-run').boundingBox(); expect(box!.y + box!.height).toBeLessThanOrEqual(h + 0.5);
@@ -29,12 +29,12 @@ test('pause + settings: no scrollbars, Esc closes Settings only, switches centre
 });
 
 test('Esc closes Settings on the title screen', async ({ page }) => {
-  await page.goto('/'); await page.getByRole('button', { name: /SETTINGS/ }).first().click(); await expect(page.getByTestId('settings-menu')).toBeVisible();
+  await page.goto('/'); await page.getByTestId('settings-button').click(); await expect(page.getByTestId('settings-menu')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByTestId('settings-menu')).toHaveCount(0);
 });
 
 test('Esc on hero select goes back to the nexus', async ({ page }) => {
-  await page.goto('/'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('hero-select')).toBeVisible();
+  await page.goto('/?legacy=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('hero-select')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByTestId('nexus-heroes')).toBeVisible();
 });
 

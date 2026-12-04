@@ -11,7 +11,7 @@ const watch = (page: Page) => { const errors: string[] = []; page.on('pageerror'
 
 test('keyboard duel: mulligan, play, pass, skip, menu and leaving cleanly', async ({ page }) => {
   test.setTimeout(120000); const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/'); await page.evaluate(() => localStorage.clear());
+  await page.goto('/?legacy=1'); await page.evaluate(() => localStorage.clear());
   // find an opening that holds the one-cost unit and lets you act first
   for (let seed = 1; seed < 40; seed++) { await open(page, `/?seed=${seed}`); if ((await page.getByTestId('lg-open-n_walker').count()) && (await page.getByText('You hold the first attack.').count())) break; }
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled(); await page.getByTestId('lg-mulligan-ok').focus(); await page.keyboard.press('Enter'); await expect(page.getByTestId('lg-mulligan')).toHaveCount(0); await expect(page.locator('[data-testid^="lg-hand-"]')).toHaveCount(4); await ready(page);
@@ -53,7 +53,7 @@ test('a response turns a predicted loss into survival', async ({ page }) => {
 for (const [w, h] of [[960, 540], [640, 360]]) {
   test(`title, rules and opening hand fit at ${w}x${h}`, async ({ page }) => {
     const errors = watch(page); await page.setViewportSize({ width: w, height: h });
-    await page.goto('/'); await page.getByTestId('legends-button').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/title-${w}.png` });
+    await page.goto('/?legacy=1'); await page.getByTestId('legends-button').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/title-${w}.png` });
     for (const id of ['lg-duel-open', 'lg-library-open', 'lg-champions-open', 'lg-rules-open', 'lg-options-open', 'lg-back']) await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
     await page.getByTestId('lg-rules-open').click(); await page.screenshot({ path: `${SHOTS}/rules-${w}.png` }); await page.getByTestId('lg-panel-x').click();
     await page.getByTestId('lg-duel-open').click(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/decks-${w}.png` }); for (const d of ['kai', 'ren', 'sora', 'vex']) { await page.getByTestId(`lg-deck-${d}`).scrollIntoViewIfNeeded(); await expect(page.getByTestId(`lg-deck-${d}`)).toBeInViewport({ ratio: .6 }); }
@@ -71,7 +71,7 @@ test('?unlock=all shows its badge and writes only its own store', async ({ page 
 
 test('the title shows all four champion chains with their conditions', async ({ page }) => {
   const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-champions-open').click();
+  await page.goto('/?legacy=1'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-champions-open').click();
   for (const [hero, forms] of [['kai', 3], ['ren', 2], ['sora', 2], ['vex', 2]] as const) {
     await page.getByTestId(`lg-tab-${hero}`).click(); await expect(page.getByTestId(`lg-chain-${hero}`).locator('section')).toHaveCount(forms + 3); await expect(page.getByTestId(`lg-chain-${hero}_od`)).toBeVisible();
     await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/b45/chain-${hero}.png` });

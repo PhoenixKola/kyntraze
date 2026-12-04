@@ -1,9 +1,8 @@
-import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { GameBridge } from '../bridge/GameBridge';
 import { createGame } from '../game/createGame';
 import { parseSeed } from '../core/SeededRng';
 import { loadSave, storeSave, type GameSettings, type SaveV1 } from '../sim/SaveSystem';
-import { TitleScreen } from './ui/TitleScreen';
 import { HeroSelect } from './ui/HeroSelect';
 import { ArenaSelect } from './ui/ArenaSelect';
 import type { HeroId } from '../content/heroes';
@@ -43,6 +42,14 @@ const FractureArenaRoot = lazy(() => import('../arena/ui/ArenaRoot'));
 import './ui.css';
 import { keyHint } from './keyHint';
 import { NexusHub, type NexusDest } from './ui/NexusHub';
+import { UniversalTitle } from '../nexus/ui/Title';
+import { CityRoot, type LaunchToken } from '../nexus/ui/CityRoot';
+import { QuickPlay } from '../nexus/ui/QuickPlay';
+import { safeShortcut, type GameId, type SpaceId } from '../nexus/registry';
+import { newReactions, readBeastIds, readEarnedForms, readStatuses, type DistrictStatus } from '../nexus/status';
+import { browserKV as nexusKV, loadProfile as loadNexus, saveProfile as saveNexus } from '../nexus/save/profile';
+import { isQaRoute, isUnlockAll } from '../sim/SaveSystem';
+import '../nexus/ui/nexus63.css';
 import './nexus.css';
 import './b29.css';
 import './b29-hero-mode.css';
@@ -95,11 +102,12 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
 }
 export default function App() {
   const pad = useControllerNav();
-  const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena'>('title');
+  const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city'>('title');
   const [mode, setMode] = useState<ModeChoice>({ id: 'classic' });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState('');
-  type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena';
+  type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
+  type Origin = { kind: 'title'; via: 'quick' | 'compat' } | { kind: 'city'; via: 'portal' | 'quick' | 'map' };
   /** the screen the player opened from the Fracture Nexus: its BACK returns to the hub instead of its usual parent */
   const [hubEntry, setHubEntry] = useState<View | null>(null);
   /** Menu route change: the current screen eases out (~110 ms) and the next eases in. Input is never blocked after the swap; a second press during the exit is ignored. */
@@ -145,30 +153,60 @@ export default function App() {
   // B16 audio: unlock on the first real gesture, follow the saved mix, play the title theme outside a run (the arena scene owns the score during one)
   useEffect(() => { const a = sharedAbilityAudio(); const un = () => { void a?.unlock(); }; window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); const off = installUiSounds(); return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); off(); }; }, []);
   useEffect(() => { const a = sharedAbilityAudio(); a?.setVolumes(save.settings); a?.setMuted(save.settings.mute); }, [save.settings]);
-  useEffect(() => { if (view !== 'game' && view !== 'nexus') sharedAbilityAudio()?.setCue('title', 1.2); }, [view]);
+  useEffect(() => { if (view !== 'game' && view !== 'nexus' && view !== 'city') sharedAbilityAudio()?.setCue('title', 1.2); }, [view]);
   const [progTab, setProgTab] = useState<ProgressTab>('armory'); const [progFrom, setProgFrom] = useState<'title' | 'select' | 'nexus'>('title');
   /** Meta changes (purchase / equip / contract) are saved at once and survive navigation, reload and retries. */
   const updateMeta = (meta: SaveV1['meta']) => { const updated = { ...save, meta }; setSave(updated); storeSave(updated); };
   const openProgress = (from: 'title' | 'select' | 'nexus', tab: ProgressTab = 'armory') => { setProgFrom(from); setProgTab(tab); setSave(loadSave()); go('progress'); };
   const home = () => { setHubEntry(null); setView('nexus'); setSettingsOpen(false); setSave(loadSave()); };
   const nexusGo = (d: NexusDest) => {
-    if (d === 'title') { setHubEntry(null); go('title'); return; }
+    if (d === 'title') { setHubEntry(null); exitGame('rush'); return; }
     if (d === 'deploy') { setVeil(true); window.setTimeout(() => setVeil(false), 900); start(); return; }
     if (d === 'settings') { setSettingsOpen(true); return; }
     if (d === 'armory' || d === 'contracts' || d === 'records') { setHubEntry('progress'); openProgress('nexus', d === 'records' ? 'archives' : d); return; }
     if (d === 'chronicles') { setHubEntry('chronicles'); setSave(loadSave()); go('chronicles'); return; }
     const to: View = d === 'heroes' ? 'select' : d === 'modes' ? 'mode' : d === 'online' ? 'online' : 'archives'; setHubEntry(to); go(to);
   };
+  // ---- B63 Living Nexus: origin matrix, launching and returning ------------------------------------------------------------------------
+  const nexusOpts = () => ({ qa: isQaRoute(), preview: isUnlockAll() });
+  const allStatuses = () => readStatuses(nexusKV(), nexusOpts());
+  const [origin, setOrigin] = useState<Origin | null>(null), [entry, setEntry] = useState<string | null>(null), [titleQuick, setTitleQuick] = useState<GameId | null>(null), [titleErr, setTitleErr] = useState(''), [cityEntry, setCityEntry] = useState<{ space: SpaceId; anchor: string } | null>(null), [cityQuick, setCityQuick] = useState<GameId | null>(null), [cityNotes, setCityNotes] = useState<string[]>([]), [cityKey, setCityKey] = useState(0);
+  const snapshot = useRef<Record<GameId, DistrictStatus> | null>(null), launching = useRef(false), quickFocus = useRef<GameId>(loadNexus().lastQuick);
+  useEffect(() => { launching.current = false; }, [view]);
+  const VIEW_OF: Record<Exclude<GameId, 'rush'>, View> = { tactics: 'tactics', legends: 'legends', convergence: 'convergence', beasts: 'beasts', arena: 'fracturearena' };
+  const LAZY: Partial<Record<GameId, () => Promise<unknown>>> = { convergence: () => import('../convergence/ui/ConvergenceRoot'), beasts: () => import('../beasts/ui/BeastsRoot'), arena: () => import('../arena/ui/ArenaRoot') };
+  /** One controlled launch: prepare the game's shell first (a failed import rejects and nothing changes), honour a cancelled token, never start twice. */
+  const launchGame = async (g: GameId, shortcut: string | null, from: Origin, token?: LaunchToken) => {
+    if (launching.current) return; launching.current = true;
+    try { await LAZY[g]?.(); } catch (e) { launching.current = false; throw e instanceof Error ? e : new Error('The game files did not load.'); }
+    if (token?.cancelled()) { launching.current = false; return; }
+    snapshot.current = allStatuses(); setOrigin(from); const sc = safeShortcut(g, shortcut); setEntry(sc); setTitleErr('');
+    const nx = loadNexus(); if (nx.lastQuick !== g) saveNexus({ ...nx, lastQuick: g });
+    if (g === 'rush') { setSettingsOpen(false); if (sc) nexusGo(sc as NexusDest); else { setHubEntry(null); go('nexus'); } } else go(VIEW_OF[g]);
+  };
+  /** Native top-level exit of any game: back to where the player came from (title, quick-play tile, or the city). */
+  const exitGame = (g: GameId) => {
+    setEntry(null); const o = origin, fresh = allStatuses(), notes = newReactions(snapshot.current, fresh); snapshot.current = null;
+    if (!o || o.kind === 'title') { setTitleQuick(o?.via === 'quick' ? g : null); go('title'); return; }
+    setCityNotes(notes); setCityQuick(o.via === 'quick' ? g : null); setCityEntry(o.via === 'quick' ? null : { space: g, anchor: 'from_game' }); setCityKey(k => k + 1); setSave(loadSave()); go('city');
+  };
   const back = (view: View, fallback: View) => () => { if (hubEntry === view) { setHubEntry(null); go('nexus'); } else go(fallback); };
   return <PadContext.Provider value={pad.connected}><div className="app">
     {pad.connected && <ControllerBadge/>}
-    {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><TitleScreen onTactics={() => go('tactics')} onLegends={() => go('legends')} onConvergence={() => go('convergence')} onBeasts={() => go('beasts')} onArena={() => go('fracturearena')} onArchives={() => go('archives')} onPlay={() => { setHubEntry(null); go('nexus'); }} onSettings={() => setSettingsOpen(true)} onProgress={() => openProgress('title')} save={save}/></div>}
-    {view === 'tactics' && <TacticsRoot onExit={() => go('title')}/>}
-    {view === 'legends' && <LegendsRoot onExit={() => go('title')}/>}
-    {view === 'convergence' && <Suspense fallback={<div className="cv-boot" role="status">Loading Fracture Convergence…</div>}><ConvergenceRoot onExit={() => go('title')}/></Suspense>}
-    {view === 'fracturearena' && <Suspense fallback={<div className="ar-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot onExit={() => go('title')}/></Suspense>}
-    {view === 'beasts' && <Suspense fallback={<div className="bs-boot" role="status" aria-label="Loading Fracture Beasts"><div className="bs-boot-art"/><div className="bs-boot-card"><small>KYNTRAZE</small><h1>Fracture <em>Beasts</em></h1><div className="bs-boot-bar"><i/></div><p>Gathering the creatures…</p></div></div>}><BeastsRoot onExit={() => go('title')}/></Suspense>}
-    {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo}/></div>}
+    {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><UniversalTitle best={save.best ? `${save.best.score.toLocaleString()} pts` : 'No recorded runs yet'} resume={false}
+      onEnter={() => { setHubEntry(null); setCityEntry(null); setCityQuick(null); setCityNotes([]); setSave(loadSave()); setCityKey(k => k + 1); go('city'); }} onQuick={() => { setTitleErr(''); setTitleQuick(quickFocus.current); }} onSettings={() => setSettingsOpen(true)} onArchives={() => openProgress('title')} onHorizons={() => go('archives')}
+      onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(() => undefined)}/>
+      {titleQuick && <QuickPlay statuses={allStatuses()} focus={titleQuick} mode="title" busy={false} error={titleErr} onRetry={() => { setTitleErr(''); void launchGame(titleQuick, null, { kind: 'title', via: 'quick' }).catch(e => setTitleErr(e instanceof Error ? e.message : 'The game files did not load.')); }} onClose={() => { quickFocus.current = titleQuick; setTitleQuick(null); setTitleErr(''); }} onFocus={g => { quickFocus.current = g; setTitleQuick(g); }}
+        onLaunch={g => { setTitleErr(''); void launchGame(g, null, { kind: 'title', via: 'quick' }).catch(e => setTitleErr(e instanceof Error ? e.message : 'The game files did not load.')); }}/>}</div>}
+    {view === 'city' && <div className={`screen ${leaving ? 'leaving' : ''}`}><CityRoot key={cityKey} entry={cityEntry} openQuick={cityQuick} notes={cityNotes} reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+      readStatuses={allStatuses} readForms={() => readEarnedForms(nexusKV(), nexusOpts())} readBeasts={() => readBeastIds(nexusKV(), nexusOpts())} onQuickFocus={g => { quickFocus.current = g; }}
+      onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)} onTitle={() => { setTitleQuick(null); go('title'); }} onSettings={() => setSettingsOpen(true)}/></div>}
+    {view === 'tactics' && <TacticsRoot entry={entry ?? undefined} onExit={() => exitGame('tactics')}/>}
+    {view === 'legends' && <LegendsRoot entry={entry ?? undefined} onExit={() => exitGame('legends')}/>}
+    {view === 'convergence' && <Suspense fallback={<div className="cv-boot" role="status">Loading Fracture Convergence…</div>}><ConvergenceRoot entry={entry ?? undefined} onExit={() => exitGame('convergence')}/></Suspense>}
+    {view === 'fracturearena' && <Suspense fallback={<div className="ar-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')}/></Suspense>}
+    {view === 'beasts' && <Suspense fallback={<div className="bs-boot" role="status" aria-label="Loading Fracture Beasts"><div className="bs-boot-art"/><div className="bs-boot-card"><small>KYNTRAZE</small><h1>Fracture <em>Beasts</em></h1><div className="bs-boot-bar"><i/></div><p>Gathering the creatures…</p></div></div>}><BeastsRoot entry={entry ?? undefined} onExit={() => exitGame('beasts')}/></Suspense>}
+    {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo} backLabel={origin?.kind === 'city' ? 'LIVING NEXUS' : 'TITLE'}/></div>}
     {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}
     {view === 'mode' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ModeSelect choice={mode} onChoose={c => { setMode(c); if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]); if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]); }} onBack={back('mode', 'select')} onOnline={() => go('online')} save={save}/></div>}
     {view === 'archives' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArchivesScreen save={save} onBack={back('archives', 'title')} onSave={b => { const u = { ...save, b22: b }; setSave(u); storeSave(u); }}/></div>}
