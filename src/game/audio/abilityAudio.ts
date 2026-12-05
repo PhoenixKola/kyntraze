@@ -65,6 +65,11 @@ export const ARENA_MIX = { level: 0.62, hearRange: 1400, minGain: 0.4, ambient: 
 export const BOSS_MIX = { level: 0.78, hearRange: 1100, minGain: 0.45, maxVoices: 4, minGap: 0.045 } as const;
 export const ENEMY_MIX = { level: 0.5, hearRange: 620, minGain: 0.12, maxVoices: 6, minGap: 0.045 } as const;
 /** Voice slots: a new sound in a slot replaces the old one (no stacked charge swells, one beam body, one burst). `pulse` allows two overlapping zaps. */
+/** A hero registered after B64 brings its own sound list (original, loaded with the others) and an event handler; the shared mixer, buses, voice caps, mute and volume apply unchanged. */
+export interface HeroAudioApi { play(name: string, slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura' | 'hit' | 'cue', vol?: number, rate?: number): void; stop(slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura', fadeS?: number): void }
+export interface HeroAudio { sounds: readonly string[]; url(name: string): string; handle(api: HeroAudioApi, ev: AbilityEvent, form: number): boolean }
+const HERO_AUDIO = new Map<string, HeroAudio>();
+export function registerHeroAudio(hero: string, a: HeroAudio) { if (HERO_AUDIO.has(hero)) throw new Error(`hero audio for "${hero}" is already registered`); HERO_AUDIO.set(hero, a); }
 type Slot = 'cue' | 'zap' | 'ui' | 'hit' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
 const MAX_PULSE_VOICES = 2;
 /** B19: the very frequent tiny sounds (Ren's auto punches, Sora's needles) share two voices and a minimum gap, so a fast fire rate can never become a buzz. */
@@ -107,7 +112,7 @@ export class AbilityAudio {
       void this.music.preload(['title', ...STINGERS]).then(() => { if (this.wantCue) this.music?.setCue(this.wantCue, 0.8); });
       if (this.wantCue) this.music.setCue(this.wantCue, 0.8);
     }
-    this.loading ??= Promise.all([...ABILITY_SOUNDS.map(n => [n, soundUrl(n)] as const), ...ENEMY_SOUNDS.map(n => [n, enemySoundUrl(n)] as const), ...BOSS_SOUNDS.map(n => [n, bossSoundUrl(n)] as const), ...ARENA_SOUNDS.map(n => [n, arenaSoundUrl(n)] as const), ...COMBAT_SOUNDS.map(n => [n, combatSoundUrl(n)] as const), ...B21_SOUNDS.map(n => [n, b21SoundUrl(n)] as const), ...UI_SOUNDS.map(n => [n, uiSoundUrl(n)] as const)].map(async ([n, url]) => { try { this.buffers.set(n, await this.ctx.decodeAudioData(await this.fetchBuffer(url))); } catch { /* a missing sound must never break the game */ } })).then(() => undefined);
+    this.loading ??= Promise.all([...ABILITY_SOUNDS.map(n => [n, soundUrl(n)] as const), ...ENEMY_SOUNDS.map(n => [n, enemySoundUrl(n)] as const), ...BOSS_SOUNDS.map(n => [n, bossSoundUrl(n)] as const), ...ARENA_SOUNDS.map(n => [n, arenaSoundUrl(n)] as const), ...COMBAT_SOUNDS.map(n => [n, combatSoundUrl(n)] as const), ...B21_SOUNDS.map(n => [n, b21SoundUrl(n)] as const), ...UI_SOUNDS.map(n => [n, uiSoundUrl(n)] as const), ...[...HERO_AUDIO.values()].flatMap(h => h.sounds.map(n => [n, h.url(n)] as const))].map(async ([n, url]) => { try { this.buffers.set(n, await this.ctx.decodeAudioData(await this.fetchBuffer(url))); } catch { /* a missing sound must never break the game */ } })).then(() => undefined);
     return this.loading;
   }
 
@@ -133,7 +138,7 @@ export class AbilityAudio {
   cue(name: B21Sound, vol = 1, rate = 1) { const now = this.ctx.currentTime, last = this.lastCue.get(name) ?? -9; if (now - last < B21_MIX.minGap) return; this.lastCue.set(name, now); this.play(name, 'cue', vol, rate); }
   private lastEnemy = new Map<string, number>();
   private lastEnemyEvent = 0;
-  private play(name: AbilitySound | EnemySound | BossSound | ArenaSound | CombatSound | UiSound | HeroSound | B21Sound, slot: Slot, vol = 1, rate = 1) {
+  private play(name: AbilitySound | EnemySound | BossSound | ArenaSound | CombatSound | UiSound | HeroSound | B21Sound | (string & {}), slot: Slot, vol = 1, rate = 1) {
     const buf = this.buffers.get(name); if (!buf || !this.master || this.muted) return;
     if (slot === 'ui') { if ([...this.voices].filter(v => v.slot === 'ui').length >= 4) return; }
     else if (slot === 'enemy') { if ([...this.voices].filter(v => v.slot === 'enemy').length >= ENEMY_MIX.maxVoices) return; }
@@ -158,7 +163,8 @@ export class AbilityAudio {
 
   /** Apply one sim event. Sounds follow the simulation (charge / release / pulse / burst ticks), never display frame callbacks. */
   handle(ev: AbilityEvent, form: number, hero: CharacterId = 'kai') {
-    if (hero !== 'kai' && this.handleHero(ev, hero === 'vex' ? 'ren' : hero)) return;
+    { const ha = HERO_AUDIO.get(hero); if (ha) { ha.handle({ play: (n, sl, v, r) => this.play(n, sl, v, r), stop: (sl, f) => this.stopSlot(sl, f ?? 0.05) }, ev, form); return; } }
+    if (hero !== 'kai' && this.handleHero(ev, hero === 'vex' ? 'ren' : (hero as 'ren' | 'sora'))) return;
     const f1 = form >= 1 ? '_f1' : '';
     switch (ev.kind) {
       // B12 Form II: every voice is started and stopped by a sim event, so the sound follows the timeline exactly (and cancel / death / pause silence it through the shared slots)

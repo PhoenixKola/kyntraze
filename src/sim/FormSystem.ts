@@ -173,15 +173,16 @@ registerFormPolicy('ren', twoAscension('ren', ASCEND.ren, ASH, s => s.renF2, { s
 registerFormPolicy('sora', twoAscension('sora', ASCEND.sora, SERA, s => s.soraF2, { start: 'sera_start', break: 'sera_break', commit: 'sera_commit', end: 'sera_end' }, { get: s => s.soraSeen2, bump: s => { s.soraSeen2++; } }));
 
 /** The default ordered-transformation policy for a hero authored after B64: stages 1..n in order, `unlocked(state, n)` gates each stage, reveal progress is keyed by hero and stage in `state.formSeen` (no per-hero GameState field), the generic ascend reveal events and the shared cinema timing. A hero with other timing or events passes a full custom FormPolicy instead. */
-export interface AscensionSpec { hero: string; forms: number; revealKey?(form: number): string; unlocked?(s: GameState, form: number): boolean; drain: number | readonly number[]; cooldown: number }
+export interface AscensionSpec { hero: string; forms: number; revealKey?(form: number): string; unlocked?(s: GameState, form: number): boolean; drain: number | readonly number[]; cooldown: number;
+  /** authored reveal timing per form (default: the shared ascension timing) */ timing?(form: number, first: boolean): FormTiming; /** presentation events per form (default: the shared ascend_* events) */ events?(form: number): FormEvents; knock?(form: number): FormKnock; omen?(form: number): boolean }
 export function ascensionPolicy(spec: AscensionSpec): FormPolicy {
   const key = (f: number) => `${spec.hero}:${f}`;
   return {
     revealKey: spec.revealKey ?? (f => `${spec.hero}${f}`),
     choices(state) { const p = state.player, r: number[] = []; if (p.form === 0 && p.drive >= ASCEND.charge - 1e-6) for (let f = 1; f <= spec.forms; f++) if (!spec.unlocked || spec.unlocked(state, f)) r.push(f); return r; },
-    cinema: (_f, first) => timing(ASCEND, first), events: () => ASC_EV, knock: () => ASCEND,
+    cinema: (f, first) => spec.timing?.(f, first) ?? timing(ASCEND, first), events: f => spec.events?.(f) ?? ASC_EV, knock: f => spec.knock?.(f) ?? ASCEND, ...(spec.omen ? { omen: spec.omen } : {}),
     drain: f => (typeof spec.drain === 'number' ? spec.drain : spec.drain[Math.min(spec.drain.length - 1, f - 1)]),
     seen: { get: (s, f) => s.formSeen[key(f)] ?? 0, bump: (s, f) => { s.formSeen[key(f)] = (s.formSeen[key(f)] ?? 0) + 1; } },
-    end(s) { const p = s.player; emit(s, 'ascend_end', p.x, p.y); p.form = 0; p.formCooldown = spec.cooldown * s.mods.formCd; clearBuild(s); },
+    end(s) { const p = s.player, f = p.form; emit(s, spec.events?.(f).end ?? 'ascend_end', p.x, p.y); p.form = 0; p.formCooldown = spec.cooldown * s.mods.formCd; clearBuild(s); },
   };
 }

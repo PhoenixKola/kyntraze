@@ -1,10 +1,10 @@
 /** NexusProfileV1: the Living Nexus's own isolated namespace. It stores only the hub avatar, a safe return anchor, welcome flag and hub preferences; it never copies or writes any game's save. */
-import { characters, type CharacterId } from '../../characters/catalog';
+import { characters, type ModeCharacterId } from '../../characters/catalog';
 import { isUnlockAll } from '../../sim/SaveSystem';
 import { GAME_IDS, isGameId, type GameId } from '../registry';
 
 export const PROFILE_VERSION = 1, PROFILE_KEY = 'kyntraze-nexus-v1', PROFILE_QA_KEY = 'kyntraze-nexus-v1-qa', PROFILE_UNLOCK_KEY = 'kyntraze-nexus-v1-unlockall', PROFILE_LIMIT = 4000;
-export type AvatarId = CharacterId;
+export type AvatarId = ModeCharacterId<'nexus'>;
 /** every published character that takes the avatar role, in release order */
 export const AVATARS: readonly AvatarId[] = characters.forMode('nexus').map(c => c.id);
 export type TextSpeed = 'normal' | 'fast';

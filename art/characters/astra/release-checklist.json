@@ -1,0 +1,22 @@
+{
+  "character": "astra",
+  "standard": "base + normal ascension + epic ascension + one companion + a distinct Overdrive/fusion",
+  "declaredTransformations": 2,
+  "automated": [
+    "catalog validation (npm run characters:check)",
+    "asset files and manifests exist (verifyAssets)",
+    "every mode adapter registered",
+    "legacy compatibility map entries",
+    "fingerprint changed and handler versions bumped",
+    "save compatibility tests",
+    "online registry agreement"
+  ],
+  "humanReviewed": [
+    "original silhouette per form",
+    "final form exceptional with VFX off",
+    "companion personality and motion",
+    "balance and playtest in all six games",
+    "responsive UI screenshots",
+    "normal-speed animation review"
+  ]
+}

@@ -1,4 +1,5 @@
 import { SeededRng } from '../core/SeededRng';
+import { registerAstra } from './astraRegister';
 import { RULES } from '../core/Rules';
 import { makeState, type GameState, type InputState } from './GameState';
 import { movePlayer } from './MovementSystem';
@@ -45,6 +46,7 @@ function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolea
   bf.v = input.sigAbort || started ? 0 : press ? V_BUFFER : retry ? Math.max(0, bf.v - dt) : 0;
   return k;
 }
+registerAstra();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
   readonly rng: SeededRng;

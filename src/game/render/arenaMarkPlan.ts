@@ -11,7 +11,7 @@ const vfxKey = (n: string, solar: boolean) => `vfx-${n}-${solar ? 's' : 'b'}`;  
 export type MarkHero = CharacterId | 'hostile';
 export interface MarkPlan { kind: 'crack' | 'scorch' | 'lane'; x: number; y: number; radius: number; rot: number; hero: MarkHero; life: number; strong: boolean; /** glow override (Voidheart marks are graphite-silver, never violet or red) */ glow?: number }
 
-const HERO_GLOW: Record<MarkHero, number> = { kai: 0xffb347, ren: 0xff3a2a, sora: 0x55c0ff, vex: 0xa06af0, hostile: 0xd0407a };
+const HERO_GLOW: Record<MarkHero, number> = { kai: 0xffb347, ren: 0xff3a2a, sora: 0x55c0ff, vex: 0xa06af0, astra: 0xe0b24a, hostile: 0xd0407a };
 const VOID_GLOW = 0xaab4c2;
 /** Material of each floor: Gloam is scored dark metal with thin lit seams, Ashen is cracked charcoal masonry with verdigris resonance. */
 export const MATERIAL = {

@@ -40,12 +40,13 @@ export const MILESTONE_BY_ID = Object.fromEntries(MILESTONES.map(m => [m.id, m])
 export const milestonesOf = (form: FormKey) => MILESTONES.filter(m => m.form === form);
 export const isMilestoneId = (v: unknown): v is string => typeof v === 'string' && v in MILESTONE_BY_ID;
 /** Ultimates: one per hero. R becomes the ULTIMATE while the gauge is full (surfaced on the HUD); nothing is keyboard-only. */
-export type UltimateId = 'celestial_dragonbreaker' | 'scarlet_cataclysm' | 'azure_event_horizon' | 'judgment_of_the_exile';
+export type UltimateId = 'celestial_dragonbreaker' | 'scarlet_cataclysm' | 'azure_event_horizon' | 'judgment_of_the_exile' | 'worldbreaker';
 export interface UltimateDef { id: UltimateId; hero: HeroId; name: string; blurb: string; cooldown: number; lockout: number; icon: string }
 export const ULTIMATES: Record<HeroId, UltimateDef> = {
   kai: { id: 'celestial_dragonbreaker', hero: 'kai', name: 'Celestial Dragonbreaker', blurb: 'Three escalating golden strikes, then a directional finishing cannon.', cooldown: 60, lockout: 2.4, icon: 'ult_celestial_dragonbreaker' },
   ren: { id: 'scarlet_cataclysm', hero: 'ren', name: 'Scarlet Cataclysm', blurb: 'Charge a real contact, then detonate a heavy ground collapse. A miss leaves you open.', cooldown: 60, lockout: 2.2, icon: 'ult_scarlet_cataclysm' },
   sora: { id: 'azure_event_horizon', hero: 'sora', name: 'Azure Event Horizon', blurb: 'Arrange orbiting energy, then release a targeted convergence beam.', cooldown: 60, lockout: 2.4, icon: 'ult_azure_event_horizon' },
+  astra: { id: 'worldbreaker', hero: 'astra', name: 'Worldbreaker', blurb: 'Lift and anchor everything nearby, then bring the whole weight down in one heavy impact.', cooldown: 60, lockout: 2.4, icon: 'ult_worldbreaker' },
   vex: { id: 'judgment_of_the_exile', hero: 'vex', name: 'Judgment of the Exile', blurb: 'Mark, counter and finish. Strongest when timed; still lands without a parry.', cooldown: 60, lockout: 2.2, icon: 'ult_judgment_of_the_exile' },
 };
 export const ULTIMATE_RULES = { unlockLevel: 14, needsBranches: 1, chargePerDamage: 0.045, chargePerHit: 0.35, max: 100 } as const;

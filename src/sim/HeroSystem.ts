@@ -79,7 +79,11 @@ function aimFromMuzzle(s: GameState, ox: number, oy: number, range: number, fall
 }
 
 /** Combat handlers of a hero authored after B64: the automatic attack and the three ability slots. The shipped Ren / Sora / Vex kits stay in the tables below; any other hero must register here and an unregistered one fails loudly (it is never given Sora's kit). Each handler reads and writes its own cooldowns through the usual `GameState` fields. */
-export interface HeroCombat { auto(s: GameState): void; q(s: GameState): boolean; e(s: GameState): boolean; r(s: GameState): boolean; tick?(s: GameState, dt: number): void }
+export interface HeroCombat { auto(s: GameState): void; q(s: GameState): boolean; e(s: GameState): boolean; r(s: GameState): boolean; tick?(s: GameState, dt: number): void;
+  /** movement multiplier while `c` is active (0 = rooted); default 1 */ moveScale?(s: GameState, c: HeroCast): number;
+  /** dash / form reveal ends the act now: clean up the act's own state; default just clears the act with a cancel event */ cancel?(s: GameState, c: HeroCast): void;
+  /** may a hit interrupt this act right now? default no (committed) */ interrupt?(s: GameState, c: HeroCast): boolean;
+  /** hard reset (form reveal, retry, stage change): drop every object this hero keeps in `hx` */ clear?(s: GameState): void }
 const COMBAT = new Map<string, HeroCombat>();
 const SHIPPED = new Set(['ren', 'sora', 'vex']);
 export function registerHeroCombat(hero: string, c: HeroCombat) { if (SHIPPED.has(hero) || COMBAT.has(hero)) throw new Error(`hero combat for "${hero}" is already registered`); for (const k of ['auto', 'q', 'e', 'r'] as const) if (typeof c[k] !== 'function') throw new Error(`hero combat for "${hero}" is missing "${k}"`); COMBAT.set(hero, c); }
@@ -468,6 +472,7 @@ function updateBolts(s: GameState, dt: number) {
 /** castMoveScale for the heroes (0 = rooted by a committed move). */
 export function heroMoveScale(s: GameState): number {
   const c = s.hx.act; if (!c) return 1;
+  { const rc = combatOf(s.hero); if (rc) return rc.moveScale?.(s, c) ?? 1; }
   switch (c.act) {
     case 'crimson_break': return c.moving ? REN.q.moveScale : 0.28;
     case 'meteor_rush': return 0;
@@ -482,11 +487,13 @@ export function heroMoveScale(s: GameState): number {
     case 'constellation_pierce': case 'seraphs_descent': case 'eventide_judgment': case 'astral_rebirth': return seraMoveScale(c);
     case 'mirror_guard': case 'rift_execution': case 'oath_ruin': case 'abyssal_fang': case 'phantom_legion': case 'dim_severance': case 'domain_exile': case 'event_horizon': return vexFormMoveScale(c);
     case 'ultimate': return 0.2;
+    default: return 1;   // a registered act of a hero whose combat registered no scale (handled above): never reaches here for shipped heroes
   }
 }
 /** Dash (or the form reveal) ends the move now. A cancelled Lance charge is never free; a dash does not cancel the orbs already summoned. */
 export function cancelHero(s: GameState) {
   const c = s.hx.act; if (!c) return;
+  { const rc = combatOf(s.hero); if (rc) { if (rc.cancel) rc.cancel(s, c); else { emit(s, 'cast_cancel', s.player.x, s.player.y); s.hx.act = null; } return; } }
   if (isAshAct(c)) { ashCancelAct(s, c); return; }
   if (isRenAct(c)) { renCancelAct(s, c); return; }
   if (isSeraAct(c)) { seraCancelAct(s, c); return; }
@@ -497,6 +504,6 @@ export function cancelHero(s: GameState) {
   emit(s, 'cast_cancel', s.player.x, s.player.y); s.hx.act = null;
 }
 /** A hit interrupts only an unreleased Lance charge; every other move is committed. */
-export function interruptHero(s: GameState) { const c = s.hx.act; if (c && ((c.act === 'celestial_lance' && !c.released) || (c.act === 'nova_fist' && !c.released) || (c.act === 'eclipse_fang' && !c.released) || (c.act === 'astral_devastation' && !c.released) || (c.act === 'astral_rebirth' && !c.released) || ((c.act === 'abyssal_fang' || c.act === 'event_horizon') && !c.released))) cancelHero(s); }
+export function interruptHero(s: GameState) { const c = s.hx.act; { const rc = combatOf(s.hero); if (rc) { if (c && rc.interrupt?.(s, c)) cancelHero(s); return; } } if (c && ((c.act === 'celestial_lance' && !c.released) || (c.act === 'nova_fist' && !c.released) || (c.act === 'eclipse_fang' && !c.released) || (c.act === 'astral_devastation' && !c.released) || (c.act === 'astral_rebirth' && !c.released) || ((c.act === 'abyssal_fang' || c.act === 'event_horizon') && !c.released))) cancelHero(s); }
 /** Hard reset used by the transformation reveal: nothing of the old move may leak into the cinematic. */
-export function clearHero(s: GameState) { s.hx.act = null; s.hx.brands = []; s.hx.traces = []; s.hx.sf = []; s.hx.vf = []; s.hx.bolts = []; s.hx.orbs = []; s.hx.orbPhase = 'none'; s.hx.pending = []; s.hx.arcs = []; s.hx.rings = []; }
+export function clearHero(s: GameState) { combatOf(s.hero)?.clear?.(s); s.hx.act = null; s.hx.brands = []; s.hx.traces = []; s.hx.sf = []; s.hx.vf = []; s.hx.bolts = []; s.hx.orbs = []; s.hx.orbPhase = 'none'; s.hx.pending = []; s.hx.arcs = []; s.hx.rings = []; }

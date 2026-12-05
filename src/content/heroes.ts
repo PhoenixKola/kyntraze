@@ -1,7 +1,7 @@
-import { characters, type CharacterId } from '../characters/catalog';
+import { characters, type ModeCharacterId } from '../characters/catalog';
 import { activeRegistry } from '../characters/resolve';
 /** Rush identity is derived from the canonical catalog (src/characters). Local kit data stays in heroKits.ts. */
-export type HeroId = CharacterId;
+export type HeroId = ModeCharacterId<'rush'>;
 export const HERO_IDS: readonly HeroId[] = characters.ids;
 export const isHeroId = (v: unknown): v is HeroId => characters.has(v);
 export interface HeroDef { id: HeroId; name: string; title: string; accent: string; weapon: string; role: string; playable: boolean; /** display names of every form, base first */ forms: readonly string[] }

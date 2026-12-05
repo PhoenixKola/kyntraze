@@ -8,7 +8,7 @@ import type { RelicId } from '../b22/relics';
 import { MODIFIER_RULES } from '../b22/challenges';
 
 /** B18: what the player chose before deploying. Captured once at run start and applied deterministically (no RNG), so a seed + config always replays identically. */
-export interface RunConfig { boon: BoonId | null; contract: ContractId | null; rerolls: number; banishes: number; /** B19: the runner and whether its transformation is unlocked in the save (Kai's own forms keep their separate flags) */ hero?: HeroId; heroForm?: boolean; /** B33: Ren's Ashen Eclipse unlocked in the save */ renF2?: boolean; /** B34: Sora's Eventide Seraph unlocked in the save */ soraF2?: boolean;
+export interface RunConfig { /** earned transformation stage of a hero registered after B64 (from the save's `earned` table) */ heroStage?: number; boon: BoonId | null; contract: ContractId | null; rerolls: number; banishes: number; /** B19: the runner and whether its transformation is unlocked in the save (Kai's own forms keep their separate flags) */ hero?: HeroId; heroForm?: boolean; /** B33: Ren's Ashen Eclipse unlocked in the save */ renF2?: boolean; /** B34: Sora's Eventide Seraph unlocked in the save */ soraF2?: boolean;
   /** B22: the run plan (omitted = Classic), Vex's transformation unlocks (Riftbound, Voidheart), a starting relic, whether the ultimate may be earned, and the co-op partner (set by the party layer) */ plan?: RunPlan; vexForms?: [boolean, boolean]; startRelic?: RelicId | null;
   /** B55: the Fracture Odyssey entry realm and run id (the plan carries the mode; the journey itself is built by the simulation) */ odyssey?: { entry: 'gloam' | 'ashen'; runId?: string } }
 export const NO_CONFIG: RunConfig = { boon: null, contract: null, rerolls: 0, banishes: 0 };
@@ -22,6 +22,7 @@ export function applyRunConfig(state: GameState, config: RunConfig) {
   const p = state.player; state.run = makeRunState(config);
   state.plan = config.plan ?? CLASSIC_PLAN; state.b22.modifiers = [...state.plan.modifiers];
   applyHero(state, config.hero ?? 'kai', !!config.heroForm);
+  state.earnedStage = Math.max(0, Math.floor(config.heroStage ?? 0)); if (state.earnedStage >= 1 && state.hero !== 'kai') state.heroFormUnlocked = true;
   if (config.vexForms) state.b22.vex.forms = [...config.vexForms];
   state.renF2 = state.hero === 'ren' && state.heroFormUnlocked && !!config.renF2;
   state.soraF2 = state.hero === 'sora' && state.heroFormUnlocked && !!config.soraF2;

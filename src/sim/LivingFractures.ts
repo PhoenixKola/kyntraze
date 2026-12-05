@@ -364,11 +364,12 @@ function stepEcho(s: GameState, ev: LfEvent, fs: Fx[], dt: number) {
     a[0] = near(fs, ev.x, ev.y, E.enterR).length ? a[0] + dt : Math.max(0, a[0] - dt * 2); ev.p = Math.min(1, a[0] / E.enterT);
     if (a[0] >= E.enterT) {
       ev.st = 'active'; ev.ta = s.time; a[2] = s.time; a[4] = s.time + 1.2; lf.stats.started++; ev.who = near(fs, ev.x, ev.y, E.enterR)[0]?.slot ?? 0;
-      const limit = hero === 'kai' ? E.kai.dur + 14 : hero === 'ren' ? E.ren.orbs * (E.ren.orbT + 2) + 14 : hero === 'sora' ? 46 : E.vex.limit + 14; ev.ex = deadline(s, limit);
+      const limit = hero === 'kai' ? E.kai.dur + 14 : hero === 'ren' ? E.ren.orbs * (E.ren.orbT + 2) + 14 : hero === 'sora' ? 46 : hero === 'astra' ? E.astra.nodes * (E.astra.nodeT + 2) + 14 : E.vex.limit + 14; ev.ex = deadline(s, limit);
       const add = (k: MobKind, n: number) => { const pts = ringPoints(s, lf, ev.x, ev.y, ev.r + 40, n); for (const p of pts) if (room(s, 1)) ev.ids.push(mob(s, k, p.x, p.y, 1, { lfEcho: 1 }).id); };
       const base = ARENA_LF[s.arenaId].cache.ambush[0].kind;
-      if (hero === 'kai') add(base, Math.round(3 * partyK(s))); else if (hero === 'ren') add(base, 2); else if (hero === 'sora') add(base, Math.round(3 * partyK(s)));
-      else { const k = ARENA_LF[s.arenaId].elite.kinds[0], p = { x: ev.x, y: ev.y }; if (room(s, 1)) { const e = mob(s, k, p.x, p.y, 1.7 * (s.party ? 1.4 : 1), { lfEcho: 1, lfWard: 1 }); ev.ids.unshift(e.id); ev.hpMax = e.maxHp; ev.hp = e.hp; a[3] = 0; a[4] = s.time + E.vex.every; } }
+      if (hero === 'kai') add(base, Math.round(3 * partyK(s))); else if (hero === 'ren' || hero === 'astra') add(base, 2); else if (hero === 'sora') add(base, Math.round(3 * partyK(s)));
+      else if (hero === 'vex') { const k = ARENA_LF[s.arenaId].elite.kinds[0], p = { x: ev.x, y: ev.y }; if (room(s, 1)) { const e = mob(s, k, p.x, p.y, 1.7 * (s.party ? 1.4 : 1), { lfEcho: 1, lfWard: 1 }); ev.ids.unshift(e.id); ev.hpMax = e.maxHp; ev.hp = e.hp; a[3] = 0; a[4] = s.time + E.vex.every; } }
+      else { a[3] = 0; a[7] = 0; a[4] = s.time + 1; }   // a hero registered later: its own trial below (Astra: anchor three gravity nodes)
       say(s, 'echo', `${BLESSINGS[hero].place.toUpperCase()}`, BLESSINGS[hero].trial);
     }
     return;
@@ -395,6 +396,14 @@ function stepEcho(s: GameState, ev: LfEvent, fs: Fx[], dt: number) {
     ev.p = Math.min(1, t / (S.cycles * per + S.apexT));
     if (a[3] >= S.cycles && a[9] === 0 && s.time >= a[4] - 0.2) { const p = echoPoint(s, lf, ev, undefined, 0.85); a[5] = p.x; a[6] = p.y; a[7] = s.time + S.apexT; a[9] = 1; say(s, 'echo', 'THE APEX OPENS', 'Reach the marker'); }
     if (a[9] === 1) { if (near(fs, a[5], a[6], S.touch).length) return win(); if (s.time >= a[7]) return fail('The updraft closed'); }
+  } else if (hero === 'astra') {
+    const G = E.astra;   // Anchor the Seam: three gravity nodes appear one at a time; stand in each long enough to anchor it while mass rings close in around it
+    if (a[7] <= 0 && a[3] < G.nodes && s.time >= a[4]) { const p = echoPoint(s, lf, ev, a[3] > 0 ? { x: a[5], y: a[6] } : undefined, 0.78); a[5] = p.x; a[6] = p.y; a[7] = s.time + G.nodeT; a[8] = 0; for (let i = 0; i < G.ring; i++) { const th = (i / G.ring) * TAU + 0.6; haz(s, ev, { shape: 'circle', x: p.x + Math.cos(th) * 84, y: p.y + Math.sin(th) * 84, r: G.r, delay: G.delay + i * 0.5, damage: G.dmg, tag: 'lf_ember' }); } }
+    if (a[7] > 0) {
+      ev.p = (a[3] + Math.min(1, a[8] / G.hold)) / G.nodes;
+      if (near(fs, a[5], a[6], G.touch).length) { a[8] += dt; if (a[8] >= G.hold) { a[3]++; a[7] = 0; a[4] = s.time + 0.8; ev.p = a[3] / G.nodes; if (a[3] >= G.nodes) return win(); } } else a[8] = Math.max(0, a[8] - dt * 2);
+      if (a[7] > 0 && s.time >= a[7]) return fail('The gravity node collapsed');
+    }
   } else {
     const W = eliteEnemy(s, ev); ev.p = W ? 1 - W.hp / W.maxHp : 1; if (W) { ev.hp = W.hp; ev.hpMax = W.maxHp; ev.x = ev.x; }
     if (!W || W.hp <= 0) return win();

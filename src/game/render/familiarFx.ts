@@ -5,6 +5,7 @@ import type { Familiar, GameState } from '../../sim/GameState';
 import { FAMILIARS, FAM_FORMS, FAM_MERGE, FAM_REFORM, FAM_SPAWN, famForm, famPalette, type FamiliarDef } from '../../content/familiars';
 import type { HeroId } from '../../content/heroes';
 import { vfxKey } from './fxPool';
+import { activeRegistry } from '../../characters/resolve';
 
 export const FAM_IDS = ['dragon', 'fox', 'phoenix', 'guardian'] as const;
 export const FAM_KINDS = ['shot', 'burst', 'sigil'] as const;
@@ -15,11 +16,12 @@ export const famBodyKey = (id: string, form: number) => `fam-body-${id}-f${form}
 export const famBodyUrl = (id: string, form: number) => `/art/fam/${id}_f${form}.webp`;
 export const famFxKey = (id: string, form: number, kind: string) => `fam-fx-${id}-f${form}-${kind}`;
 export const famFxUrl = (id: string, form: number, kind: string) => `/art/fam/fx_${id}_f${form}_${kind}.webp`;
-export const FAM_HERO_ID: Record<HeroId, (typeof FAM_IDS)[number]> = { kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' };
+/** the canonical companion id of a hero, from the active registry (so a hero registered later needs no entry here) */
+export const FAM_HERO_ID = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id });
 export { FAM_FORMS };
 export const FAM_MANIFEST_KEY = 'fam-manifest', FAM_MANIFEST_URL = '/art/fam/manifest.json';
 /** displayed width (px) of one 256 px frame */
-const SIZE: Record<string, number> = { dragon: 112, fox: 108, phoenix: 138, guardian: 112 };
+const SIZE: Record<string, number> = { dragon: 112, fox: 108, phoenix: 138, guardian: 112, orvath: 142 };
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 interface Fx { img: Phaser.GameObjects.Image; life: number; max: number; kind: 'burst' | 'shot' | 'ring' | 'mote'; s0: number; s1: number; a: number; vx?: number; vy?: number }

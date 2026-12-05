@@ -47,7 +47,7 @@ export function createOffer(state: GameState, rng: SeededRng, premium = false, a
 /** `before → after` for a card, computed by applying it to a copy of the build. */
 export function previewUpgrade(state: GameState, id: UpgradeId): { label: string; before: string; after: string } {
   const def = UPGRADE_BY_ID[id]; const sim = { player: { ...state.player }, mods: { ...state.mods } };
-  const ov = state.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[state.hero][id];   // B19: the card shows the number THIS runner's ability actually uses
+  const ov = state.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[state.hero]?.[id];   // B19: the card shows the number THIS runner's ability actually uses
   const read = ov?.read ?? def.stat.read, digits = ov?.digits ?? def.stat.digits ?? 0, unit = ov?.unit ?? def.stat.unit ?? '';
   const before = read(sim); def.apply(sim); const after = read(sim);
   const f = (v: number) => `${v.toFixed(digits)}${unit}`;

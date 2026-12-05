@@ -1,4 +1,5 @@
 /** Kai combat identity (authoritative sim): form-specific automatic fighting styles, the charged signature technique of each transformation (hold, aim, release, lunge, contact, detonate) and Primal Overdrive. The renderer only reads the state and events produced here. */
+import { overdriveOf, registeredCombatInput, registeredOdGain } from './HeroOverdrive';
 import type { AbilityEventKind, Cast, Enemy, GameState, InputState } from './GameState';
 import { AUTO, FLY, MELEE, OD, SHIFT, SIG, type Beat, type SigForm } from '../content/kaiCombat';
 import { formChoices } from './FormSystem';
@@ -159,7 +160,7 @@ export function startOverdrive(s: GameState): boolean {
   p.odMeter = 0; p.odT = OD.duration; emit(s, 'od_start', p.x, p.y, p.form); return true;
 }
 /** Per-hit meter gain, called from damageEnemy for a transformed Kai that is not already in Overdrive. */
-export function odGain(s: GameState, kill = false) { const p = s.player; if (s.hero === 'ren') { renOdGain(s, kill); return; } if (s.hero === 'sora') { soraOdGain(s, kill); return; } if (s.hero === 'vex') { vexOdGain(s, kill); return; } if (s.hero === 'kai' && p.form >= 1 && p.odT <= 0) p.odMeter = Math.min(100, p.odMeter + (kill ? OD.perKill : OD.perHit)); }
+export function odGain(s: GameState, kill = false) { const p = s.player; if (overdriveOf(s.hero)) { registeredOdGain(s, kill); return; } if (s.hero === 'ren') { renOdGain(s, kill); return; } if (s.hero === 'sora') { soraOdGain(s, kill); return; } if (s.hero === 'vex') { vexOdGain(s, kill); return; } if (s.hero === 'kai' && p.form >= 1 && p.odT <= 0) p.odMeter = Math.min(100, p.odMeter + (kill ? OD.perKill : OD.perHit)); }
 
 /* ------------------------------------------------------------------ per-tick + input */
 export function updateKaiCombat(s: GameState, dt: number) {
@@ -219,6 +220,7 @@ export function flyIntent(s: GameState, input: InputState): boolean {
 }
 /** Called once per tick per fighter with their raw input and the previous tick's held state; returns the new held flags. */
 export function kaiCombatInput(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }): { sig: boolean; od: boolean } {
+  if (overdriveOf(s.hero)) return registeredCombatInput(s, input, prev);   // a hero registered after B64: the shared Overdrive lifecycle
   if (s.hero === 'vex') return vexCombatInput(s, input, prev);   // B28: Vex's V / G / flight live in VexCombat
   if (s.hero === 'sora') return soraCombatInput(s, input, prev);   // B27: Sora's V / G / flight live in SoraCombat
   if (s.hero === 'ren') return renCombatInput(s, input, prev);   // B26: Ren's V / G / flight live in RenCombat
