@@ -4,19 +4,21 @@ import type { GameState } from '../../sim/GameState';
 import { ACT, ASTRA, EV } from '../../content/astraKit';
 import { bladePos } from '../../sim/AstraCombat';
 import { heroFxKey } from './heroFxView';
+import { OrvathSpirit } from './orvathSpirit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 
 const GOLD = 0xe0b24a, IVORY = 0xfff2c8, TEAL = 0x27a3a3, DEEP = 0x061014, SILVER = 0xdff3f1;
 const FORM_TINT = [GOLD, SILVER, 0xffc94a] as const;
 interface Burst { x: number; y: number; t: number; dur: number; r: number; kind: 'snap' | 'slam' | 'collapse' | 'ult' | 'hit' | 'finish' | 'absorb' | 'release' | 'od'; x2?: number; y2?: number; big: boolean }
 const ease = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
+const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const ELL = 0.56;   // the 3/4 ground squash used by every ground telegraph in the game
 
 export class AstraFxView {
-  private readonly ground: Phaser.GameObjects.Graphics; private readonly glow: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
+  private flyK = 0; private readonly spirit: OrvathSpirit; private readonly ground: Phaser.GameObjects.Graphics; private readonly glow: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
   scale = 0.5; private xf = { t: -1, broke: false, flashed: false }; private odK = 0; private bursts: Burst[] = []; private lastEvent = 0; private shake = 0; private zoom = 1; private hitstop = 0; private t = 0;
   constructor(private readonly scene: Phaser.Scene, private readonly mine = true) {
-    this.ground = scene.add.graphics().setDepth(4.2); this.glow = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD);
+    this.ground = scene.add.graphics().setDepth(4.2); this.glow = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); this.spirit = new OrvathSpirit(scene);
   }
   cameraZoom() { return this.zoom; } takeHitstop() { const v = this.hitstop; this.hitstop = 0; return v; } /** Phaser's camera shake takes a fraction of the view (about 0.002 to 0.012), never pixels: the old 3..9 threw the whole world off screen for a frame (the black flash on Q) */
   takeShake() { const v = this.shake; this.shake = 0; return Math.min(0.011, v * 0.0014); }
@@ -120,19 +122,31 @@ export class AstraFxView {
     void crowded;
   }
   /** Overdrive spirit (Orvath coiled around her), the Verdict gather, and the whole transformation sequence. All read from sim state: nothing here decides an outcome. */
+  private flightFx(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, H: number) {
+    const p = s.player, on = p.flyT > 0 && p.hp > 0 && !s.cinema; this.flyK += ((on ? 1 : 0) - this.flyK) * Math.min(1, dt * 8);
+    const k = this.flyK; if (k < 0.03) return;
+    const sp = Math.hypot(p.vx, p.vy), ux = sp > 30 ? p.vx / sp : -(s.player.aimX || 1), uy = sp > 30 ? p.vy / sp : 0, t = this.t, cy = wy - H * 0.36;
+    // a gravity field under her: two slow rings and orbiting crescents mark that the ground no longer holds her
+    for (let r = 0; r < 2; r++) { const rr = (0.34 + 0.16 * r + 0.03 * Math.sin(t * 3 + r)) * H; this.ground.lineStyle(2.4, tint, (0.55 - 0.18 * r) * k).strokeEllipse(wx, wy + 4, rr * 2, rr * 0.8); }
+    for (let i = 0; i < 4; i++) { const a = t * 2.4 + i * 1.5708, x = wx + Math.cos(a) * H * 0.4, y = wy + 4 + Math.sin(a) * H * 0.16; this.crescent(this.glow, x, y, 8, a + 1.57, tint, 0.9 * k); }
+    if (reduced) return;
+    // streaming trail: ribbons of light and stars behind the direction of travel
+    for (let i = 0; i < 5; i++) {
+      const off = (i - 2) * 9, len = (60 + 70 * Math.min(1, sp / 300)) * (1 - Math.abs(i - 2) * 0.16), sx = wx - uy * off, sy = cy + ux * off * 0.6;
+      this.glow.lineStyle(3 - Math.abs(i - 2) * 0.6, i === 2 ? 0xffffff : tint, (i === 2 ? 0.6 : 0.4) * k);
+      this.glow.beginPath().moveTo(sx, sy); for (let q = 1; q <= 6; q++) { const u = q / 6, wv = Math.sin(t * 9 - q * 0.9 + i) * 5 * u; this.glow.lineTo(sx - ux * len * u - uy * wv, sy - uy * len * u * 0.7 + ux * wv); } this.glow.strokePath();
+    }
+    for (let i = 0; i < 6; i++) { const u = ((t * 1.6 + i / 6) % 1), x = wx - ux * (20 + u * 120) + Math.sin(i * 7.3) * 14, y = cy - uy * (20 + u * 120) * 0.7 + Math.cos(i * 5.1) * 16; this.glow.fillStyle(0xffffff, (1 - u) * 0.8 * k).fillCircle(x, y, 2.2 * (1 - u) + 0.8); }
+  }
   private extras(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, f: number) {
     const p = s.player, S = this.scale / 0.5, H = 154 * this.scale, cy = wy - H * 0.5, on = p.odT > 0 && !s.cinema && p.hp > 0;
     this.odK += ((on ? 1 : 0) - this.odK) * Math.min(1, dt * (on ? 7 : 5));
-    if (this.odK > 0.02 && !reduced) {   // the spirit of Orvath stands around her: its body arches high behind her, the head rears over her shoulder, a coil crosses in front of her feet (the same layered idea as the other heroes' Overdrive beasts)
-      const k = this.odK * Math.min(1, p.odT / 0.7 + 0.2), dir = s.player.aimX < -0.15 ? -1 : 1, fr = Math.floor(this.t * 7) % 4, nx = (fr + 1) % 4, bl = (this.t * 7) % 1, sway = Math.sin(this.t * 1.7) * 3 * S, rise = (1 - Math.min(1, (ASTRA.od.duration - p.odT) / 0.5)) * 24;
-      const set = (n: string, x: number, y: number, h: number, a: number, rot: number, depth: number, oy: number, flip = false) => { for (const [fi, aa] of [[fr, a * (1 - bl)], [nx, a * bl]] as const) { const key = heroFxKey('astra', `${n}_f${f}${fi}`); if (aa > 0.02 && this.scene.textures.exists(key)) { const im = this.imgs[this.used] ?? (this.imgs.length < 80 ? this.imgs[this.imgs.push(this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD)) - 1] : null); if (!im) continue; this.used++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale((flip ? -1 : 1) * h / im.height, h / im.height).setAlpha(Math.min(1, aa)).setRotation(rot).clearTint(); } } };
-      this.ground.fillStyle(0x07111c, 0.42 * k).fillEllipse(wx - dir * H * 0.25, wy - H * 0.55, H * 2.1, H * 1.5); this.ground.fillStyle(0x07111c, 0.3 * k).fillEllipse(wx + dir * H * 0.5, wy - H * 1.0, H * 0.95, H * 0.8);
-      const left = Math.max(0, Math.min(1, p.odT / ASTRA.od.duration)); this.ground.lineStyle(5, 0x07111c, 0.55 * k).beginPath().arc(wx, wy + 2, H * 0.62, -Math.PI / 2, Math.PI * 1.5).strokePath(); this.ground.lineStyle(3, tint, 0.95 * k).beginPath().arc(wx, wy + 2, H * 0.62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left).strokePath();
-      set('odback', wx - dir * 4 * S + sway, wy + 10 * S + rise, H * 1.55, 0.6 * k, 0, 8.8, 0.95, dir < 0);
-      set('odhead', wx + dir * H * 0.5 + sway * 0.6, wy - H * 1.02 + rise, H * 0.95, 1.0 * k, dir * 0.06 * Math.sin(this.t * 2.4), 10.45, 0.5, dir < 0);
-      set('odfront', wx + dir * 2 * S, wy - H * 0.12 + rise * 0.4, H * 0.52, 0.86 * k, 0, 10.5, 0.5, dir < 0);
+    if (this.odK > 0.02 && !reduced) {   // Orvath's spirit: one living serpent coiled round her (see orvathSpirit.ts)
+      const k = this.odK * Math.min(1, p.odT / 0.7 + 0.2);
+      this.spirit.update({ dt, clock: this.t, x: wx, y: wy, sc: H / 96, form: Math.min(2, f) as 0 | 1 | 2, amount: k, vx: p.vx ?? 0, vy: p.vy ?? 0, aimX: s.player.aimX, fly: p.flyT > 0, reduced });
       this.glow.fillStyle(tint, 0.1 * k).fillEllipse(wx, wy - 2, 90 * S, 26 * S);
-    }
+    } else if (this.spirit.visible) this.spirit.hide();
+    this.flightFx(s, dt, reduced, wx, wy, tint, H);
     const c = s.cinema;
     if (!c || p.hp <= 0) { this.xf.t = -1; this.xf.broke = false; this.xf.flashed = false; return; }
     const to = Math.min(2, Math.max(1, c.to || p.form)), tt = FORM_TINT[to], t = c.t, g = Math.min(1, t / Math.max(0.1, c.breakAt)), post = Math.max(0, t - c.commitAt), fade = Math.max(0, 1 - post / Math.max(0.5, c.dur - c.commitAt)), long = c.first ? 1 : 0.7;
@@ -147,7 +161,22 @@ export class AstraFxView {
       this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * ease(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
       if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.85 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.7 * fade, 0, tt, 9.4, 1); }
     }
+    this.reveal(c, wx, wy, reduced);
     this.xf.t = t;
   }
-  destroy() { this.ground.destroy(); this.glow.destroy(); for (const im of this.imgs) im.destroy(); this.imgs.length = 0; }
+  /** The shared transformation language of the other heroes (gathering motes, converging rays, an escalating pulse, the eruption column and the double shockwave, a camera push), in Astra's gold, silver and teal. Everything is centred on her feet and chest. */
+  private reveal(c: NonNullable<GameState['cinema']>, wx: number, wy: number, reduced: boolean) {
+    const to = Math.min(2, Math.max(1, c.to || 1)), PAL = to === 2 ? { deep: 0x5a3a08, mid: 0xffc94a, hot: 0xfff0b0, core: 0xffffff } : { deep: 0x0c3640, mid: 0x7fe3e0, hot: 0xdffcff, core: 0xffffff }, t = c.t, commit = Math.min(1, t / c.commitAt), calm = reduced, fx = wx, fy = wy;
+    this.zoom = reduced ? 1 : Math.max(this.zoom, 1 + 0.2 * Math.sin(Math.min(1, t / (c.dur * 0.8)) * Math.PI * 0.5) * (t < c.commitAt + 0.5 ? 1 : 1 - Math.min(1, (t - c.commitAt - 0.5) / 0.6)));
+    const n = calm ? 10 : 28; for (let i = 0; i < n; i++) { const ph = (t * 1.1 + i / n) % 1, a = (i / n) * Math.PI * 2 + t * 4 * (1 + commit), r = (1 - ph) * (100 - 34 * commit); this.glow.fillStyle(i % 2 ? PAL.hot : PAL.mid, 0.9 * ph).fillCircle(fx + Math.cos(a) * r, fy - 36 + Math.sin(a) * r * 0.75, 2 + 2.4 * ph); }
+    const pulse = 0.5 + 0.5 * Math.sin(t * (6 + 14 * commit)); this.ground.fillStyle(PAL.deep, 0.22 + 0.28 * commit).fillEllipse(fx, fy + 4, 80 + 60 * commit, 30 + 20 * commit);
+    this.glow.lineStyle(3, PAL.mid, 0.45 + 0.4 * pulse).strokeEllipse(fx, fy + 4, 70 + 46 * commit * pulse, 26 + 16 * commit * pulse);
+    for (let i = 0; i < (calm ? 8 : 18); i++) { const an = (i / 18) * Math.PI * 2 + t * 0.8, r0 = (160 - 76 * commit) * (0.8 + 0.2 * hash(i)), r1 = r0 * 0.55; this.glow.lineStyle(1.8, i % 2 ? PAL.core : PAL.hot, (0.16 + 0.55 * commit) * (0.5 + 0.5 * pulse)).lineBetween(fx + Math.cos(an) * r0, fy - 36 + Math.sin(an) * r0 * 0.7, fx + Math.cos(an) * r1, fy - 36 + Math.sin(an) * r1 * 0.7); }
+    if (t >= c.breakAt) {
+      const b = (t - c.breakAt) / (c.dur - c.breakAt + 0.001), a = Math.max(0, 1 - b * 1.4);
+      this.glow.fillStyle(PAL.core, 0.6 * a).fillRect(fx - 24 * (1 - b * 0.4), fy - 360, 48 * (1 - b * 0.4), 380); this.glow.fillStyle(PAL.hot, 0.32 * a).fillRect(fx - 48, fy - 360, 96, 380);
+      for (let k = 0; k < 2; k++) { const rr = 190 * ease(b - k * 0.12); if (rr > 0) this.ground.lineStyle(Math.max(2, 10 * a), PAL.mid, 0.85 * a).strokeEllipse(fx, fy + 6, rr * 2, rr * 1.1); }
+    }
+  }
+  destroy() { this.spirit.destroy(); this.ground.destroy(); this.glow.destroy(); for (const im of this.imgs) im.destroy(); this.imgs.length = 0; }
 }

@@ -1,4 +1,5 @@
 /** Field Journal: the species atlas (seen / owned, habitats, how to find each), quests, milestones and the realm atlas, plus records. */
+import { ThemedSelect } from '../../ui/ThemedSelect';
 import { useMemo, useState } from 'react';
 import { SPECIES, SPECIES_BY_ID } from '../content/species';
 import { MILESTONES, OPPONENTS, QUESTS, SECRETS, ZONE_INFO, wildTable } from '../content/campaign';
@@ -39,7 +40,7 @@ function Species({ journal, sel, setSel, filter, setFilter, only, setOnly }: { j
   return <div className="bs-dex bj-dex">
     <section className="bj-card bj-list"><header className="bj-card-h"><h3>Species</h3></header>
       <div className="bs-filter" role="radiogroup" aria-label="Affinity filter"><button type="button" role="radio" aria-checked={filter === 'all'} className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all' as never)}>All</button>{AFFINITIES.map(a => <button key={a} type="button" role="radio" aria-checked={filter === a} className={filter === a ? 'on' : ''} onClick={() => setFilter(a as never)} aria-label={AFF_NAME[a]}><AffIcon a={a} size={16}/></button>)}
-        <select value={only} onChange={e => setOnly(e.target.value as never)} aria-label="Show"><option value="all">All</option><option value="owned">Bound</option><option value="missing">Not bound</option></select></div>
+        <ThemedSelect label="Show" value={only} onChange={v => setOnly(v as never)} options={[{ value: 'all', label: 'All' }, { value: 'owned', label: 'Bound' }, { value: 'missing', label: 'Not bound' }]}/></div>
       <div className="bs-dex-grid">{list.map(s => <button key={s.id} type="button" className={`bs-dex-cell ${sel === s.id ? 'on' : ''} ${journal.owned[s.id] ? 'own' : journal.seen[s.id] ? 'seen' : 'unk'}`} onClick={() => setSel(s.id)} data-testid={`dex-${s.id}`} aria-label={journal.seen[s.id] ? s.name : 'Unknown species'}><CreatureImg id={s.id} className="mini" silhouette={!journal.seen[s.id]}/><small>{journal.seen[s.id] ? s.name : '???'}</small></button>)}</div></section>
     <section className={`bj-card bj-detail aff-${sp.aff}`}>
       <div className="bj-hero"><div className={`bj-portrait aff-${sp.aff}`}><CreatureImg id={sel} className="big" silhouette={!seen} scale/></div>

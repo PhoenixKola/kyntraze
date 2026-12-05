@@ -25,7 +25,7 @@ test('Astra fixes in the real scene', async ({ page }) => {
   // V signature
   await patch(page, "s.player.sigCd = 0; s.player.drive = 100;"); await page.keyboard.press('v'); await page.waitForTimeout(500); expect((await st(page)).act).toBe('astra:verdict'); await page.screenshot({ path: 'test-results/b66fix/verdict-gather.png' }); await page.waitForTimeout(700); await page.screenshot({ path: 'test-results/b66fix/verdict-snap.png' }); await page.waitForTimeout(1200);
   // flight: Left Alt in solo (Ctrl in co-op, controller BACK)
-  await page.keyboard.press('Alt'); await page.waitForTimeout(900); const fl = await st(page); await page.screenshot({ path: 'test-results/b66fix/fly.png' }); expect(fl.fly).toBeGreaterThan(0); await page.keyboard.press('Alt'); await page.waitForTimeout(500);
+  await page.keyboard.press('Alt'); await page.keyboard.down('a'); await page.waitForTimeout(900); const fl = await st(page); await page.screenshot({ path: 'test-results/b66fix/fly.png' }); expect(fl.fly).toBeGreaterThan(0); await page.keyboard.up('a'); await page.keyboard.press('Alt'); await page.waitForTimeout(500);
   // Overdrive
   await patch(page, "s.player.odMeter = 100; s.player.drive = 100;"); await page.keyboard.press('g'); await page.waitForTimeout(500); await page.screenshot({ path: 'test-results/b66fix/od-start.png' }); await page.waitForTimeout(1500); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(700); await page.screenshot({ path: 'test-results/b66fix/od-run.png' }); await page.keyboard.up('ArrowLeft');
   expect((await st(page)).odT).toBeGreaterThan(0); expect(errs).toEqual([]);

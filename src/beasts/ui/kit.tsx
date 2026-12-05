@@ -30,7 +30,7 @@ export const STATUS_LABEL: Record<StatusId, { name: string; glyph: string; text:
 };
 
 export function Btn({ v = 'secondary', children, className = '', why, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { v?: 'primary' | 'secondary' | 'quiet' | 'danger'; why?: string }) {
-  return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
+  return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} aria-describedby={undefined} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
 }
 export const Panel = ({ title, children, className = '', right }: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) => <section className={`bs-panel ${className}`}>{(title || right) && <header><h3>{title}</h3>{right}</header>}{children}</section>;
 export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt' | 'sigil' | 'talk' | 'heart' | 'quill' | 'pin' | 'bang' | 'ask' | 'box' | 'star' | 'lock' | 'pen' | 'leaf' | 'trash' | 'plus' | 'potion';
@@ -72,8 +72,9 @@ export function MenuBtn({ icon, label, hint, v = 'secondary', className = '', ..
   return <button type="button" {...p} className={`bs-mb ${v} ${className}`}><span className="bs-mb-med"><Icon n={icon} size={26}/></span><span className="bs-mb-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><span className="bs-mb-go" aria-hidden>›</span></button>;
 }
 /** Square battle command tile: round icon on top, label beneath. */
+const ACT_TIP: Record<string, string> = { Brace: 'Skip your attack and recover 25 energy. Damage you take this turn is still dealt.', Switch: 'Swap the creature in battle for another healthy one on your team. The new one takes the enemy turn.', Bag: 'Use a potion, elixir or other item from your bag instead of attacking.', Bind: 'Throw a seal to bind the wild creature to your team. Weaker, hurt or afflicted creatures bind more easily.', Flee: 'Run from the wild encounter. Your chance depends on the speed of both creatures.' };
 export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; sub?: string; tone?: 'quiet' | 'gold' | 'danger'; why?: string }) {
-  return <button type="button" {...p} className={`bs-act ${tone} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}><span className="bs-act-i"><Icon n={icon} size={22}/></span><b>{label}</b>{sub && <small>{sub}</small>}</button>;
+  return <button type="button" {...p} className={`bs-act ${tone} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}><span className="bs-act-i"><Icon n={icon} size={22}/></span><b>{label}</b>{sub && <small>{sub}</small>}<span className="bs-tip" role="tooltip"><b>{label}</b>{why ?? ACT_TIP[label] ?? p.title}</span></button>;
 }
 export function Bar({ value, max, kind, label }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string }) {
   const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;

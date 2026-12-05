@@ -25,6 +25,7 @@ import '../convergence-b58.css';
 import '../convergence-b59.css';
 import '../convergence-b60.css';
 import '../convergence-b61.css';
+import '../convergence-b66.css';
 
 type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';
 const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };

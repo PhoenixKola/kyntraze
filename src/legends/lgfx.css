@@ -285,3 +285,11 @@ button:hover > .lgf-medal img, label:hover > .lgf-medal img, [role=tab][aria-sel
 .lg-card:has(.lg-text.xl) .lg-art { height: 36%; } .lg-card:has(.lg-text.xxl) .lg-art { height: 30%; }
 .lg-card.unit .lg-text.long, .lg-card.champion .lg-text.long { padding-bottom: 11cqw; }
 .lgf-hist { width: min(40em, 84vw); box-sizing: border-box; margin-inline: auto; } .lgf-hist li { font-size: .92em; } .lgf-hist li span { overflow-wrap: anywhere; }
+/* filters: the whole list scrolls instead of being clipped, with room at the foot */
+.lgf-filters { overflow-y: auto !important; overflow-x: hidden; padding-bottom: 1.6em !important; scrollbar-width: thin; scrollbar-color: rgba(255, 190, 90, .5) transparent; }
+.lgf-filters > button { margin-top: .3em; flex-shrink: 0; }
+/* deck pickers: every tile keeps its own height, so a tile never sits over the one behind it; the name is always shown */
+.lgf-decks { grid-auto-rows: max-content; overflow-y: auto; max-height: 100%; padding: .3em .3em .6em; }
+.lgf-decks button { aspect-ratio: auto; height: auto; grid-template-rows: auto auto; }
+.lgf-decks img { height: auto; aspect-ratio: 1 / 1; }
+.lgf-decks b { min-height: 2.4em; display: grid; place-items: center; font-size: .78em; }

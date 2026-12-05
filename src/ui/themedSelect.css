@@ -1,0 +1,11 @@
+.ts { position: relative; display: inline-block; min-width: 9em; font: 700 .95em var(--sans, system-ui, sans-serif); }
+.ts-btn { display: flex; align-items: center; justify-content: space-between; gap: .8em; width: 100%; min-height: 2.5em; padding: .5em .9em; color: var(--text, #f4ecd8); text-align: left; cursor: pointer; font: inherit; background: linear-gradient(180deg, rgba(34, 28, 66, .95), rgba(12, 10, 28, .98)); border: 1px solid rgba(255, 214, 140, .45); border-radius: .6em; transition: border-color .15s, box-shadow .15s; }
+.ts-btn:hover, .ts.open .ts-btn, .ts-btn:focus-visible { border-color: #ffd98a; box-shadow: 0 0 .9em rgba(255, 190, 90, .3); outline: none; }
+.ts-btn i { width: .55em; height: .55em; border: solid #ffd98a; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-25%); transition: transform .15s; flex: none; }
+.ts.open .ts-btn i { transform: rotate(-135deg) translateY(-25%); }
+.ts-list { position: absolute; z-index: 60; top: calc(100% + .35em); left: 0; min-width: 100%; width: max-content; max-width: 30em; max-height: 16em; overflow: auto; margin: 0; padding: .3em; list-style: none; background: rgba(12, 10, 28, .99); border: 1px solid rgba(255, 214, 140, .55); border-radius: .7em; box-shadow: 0 1em 2.4em rgba(0, 0, 0, .7); scrollbar-width: thin; }
+.ts-list li { padding: .55em .8em; border-radius: .45em; color: var(--text, #f4ecd8); cursor: pointer; white-space: nowrap; }
+.ts-list li[data-hot="true"] { background: rgba(255, 190, 90, .2); }
+.ts-list li.sel { color: #ffd98a; }
+.ts-list li.sel::after { content: ' \2713'; }
+.ts-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; clip-path: inset(50%); }
