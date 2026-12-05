@@ -5,18 +5,20 @@ import { slideMove } from './CollisionSystem';
 import { normalize } from '../core/Math';
 import { isBoss } from '../content/enemies';
 import { ACT, ASTRA, EV } from '../content/astraKit';
-import { aimDir, hand, newCast, nearest, pickGround, push, type HeroCombat } from './HeroSystem';
+import { aimDir, driveGain, hand, newCast, nearest, pickGround, push, type HeroCombat } from './HeroSystem';
 import { byDistId, emit as emitFx, fixed } from './SoraCombat';
 import { registeredOdTick } from './HeroOverdrive';
 
 export interface AstraShard { id: number; x0: number; y0: number; tid: number; tx: number; ty: number; t: number; hitT: number; dur: number; dmg: number; hit: boolean; last: boolean; n: number }
-export interface AstraOrbit { t: number; dur: number; n: number; r: number; f: number; ang0: number; omega: number; hitCd: Record<number, number>; released: boolean; dirX: number; dirY: number }
+export interface AstraOrbit { inner: number; t: number; dur: number; n: number; r: number; f: number; ang0: number; omega: number; hitCd: Record<number, number>; released: boolean; dirX: number; dirY: number }
 export interface AstraWell { id: number; x: number; y: number; r: number; t: number; dur: number; f: number; moved: Record<number, number>; absorbed: number; collapsed: boolean; after: boolean; od: boolean }
-export interface AstraFx { shards: AstraShard[]; orbit?: AstraOrbit; wells: AstraWell[]; /** enemies currently lifted (visual only) with their lift fraction */ lift: Record<number, number>; /** Crush bookkeeping (per cast) */ moved: Record<number, number>; hits: Record<number, number>; cx: number; cy: number; cr: number }
+export interface AstraLens { x: number; y: number; r: number; t: number; dur: number }
+export interface AstraFx { lens?: AstraLens; shards: AstraShard[]; orbit?: AstraOrbit; wells: AstraWell[]; /** enemies currently lifted (visual only) with their lift fraction */ lift: Record<number, number>; /** Crush bookkeeping (per cast) */ moved: Record<number, number>; hits: Record<number, number>; cx: number; cy: number; cr: number }
 const ax = (s: GameState): AstraFx => (s.hx.ax ??= { shards: [], wells: [], lift: {}, moved: {}, hits: {}, cx: 0, cy: 0, cr: 0 });
 const alive = (e: Enemy) => e.hp > 0;
 const F = (s: GameState) => Math.min(2, Math.max(0, s.player.form));
 const odOn = (s: GameState) => s.player.odT > 0;
+const has = (s: GameState, id: string) => (s.b22.branches as string[]).includes(id);
 const fm = (s: GameState) => (s.player.form >= 1 ? s.mods.formPower : 1);
 
 /** where the crescents leave her hands */
@@ -59,7 +61,7 @@ function updateShards(s: GameState, dt: number) {
 /* ------------------------------------------------------------------ Gravity Crush (Q) */
 function q(s: GameState): boolean {
   const p = s.player, f = F(s), Q = ASTRA.q, pt = pickGround(s, Q.range, Q.defaultRange, Q.cluster, ASTRA.base.radius), d = normalize(pt.x - p.x, pt.y - p.y);
-  p.qCooldown = Q.cooldown; const c = newCast(s, ACT.crush, d.x || d.y ? d : normalize(p.aimX, p.aimY), Q.dur[f]); c.tx = pt.x; c.ty = pt.y; c.len = Q.radius[f] * (p.qRadius / ASTRA.base.qRadius) * (odOn(s) ? ASTRA.od.qRadius : 1); s.hx.act = c;
+  p.qCooldown = Q.cooldown; const c = newCast(s, ACT.crush, d.x || d.y ? d : normalize(p.aimX, p.aimY), Q.dur[f]); c.tx = pt.x; c.ty = pt.y; c.len = Q.radius[f] * (p.qRadius / ASTRA.base.qRadius) * (odOn(s) ? ASTRA.od.qRadius : 1) * (has(s, 'crushing_pressure') ? 0.88 : 1); s.hx.act = c;
   const a = ax(s); a.moved = {}; a.hits = {}; a.cx = pt.x; a.cy = pt.y; a.cr = c.len; a.lift = {};
   emitFx(s, EV.crush_cast, pt.x, pt.y, Math.round(c.len)); return true;
 }
@@ -70,11 +72,12 @@ function pullTo(e: Enemy, cx: number, cy: number, speed: number, dt: number, mov
 }
 function snap(s: GameState, c: HeroCast, mul: number, slam: boolean) {
   const p = s.player, Q = ASTRA.q, f = c.form, a = ax(s); let n = 0;
-  const dmg = p.qDamage * mul * fm(s);
+  const dmg = p.qDamage * mul * fm(s) * (has(s, 'crushing_pressure') ? 1.25 : 1);
+  if (has(s, 'gravity_lens')) a.lens = { x: a.cx, y: a.cy, r: a.cr, t: 0, dur: 1.5 };
   for (const e of s.enemies.filter(alive).sort(byDistId(a.cx, a.cy))) {
     if (n >= Q.cap) break; if (Math.hypot(e.x - a.cx, e.y - a.cy) > a.cr + e.radius) continue;
     if ((a.hits[e.id] ?? 0) >= Q.hitCap) continue; a.hits[e.id] = (a.hits[e.id] ?? 0) + 1;
-    const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * Q.bossMul : dmg, { area: true, slot: 'q' }); if (!boss && e.hp > 0) e.stagger = Math.max(e.stagger, Q.stagger * (slam ? 1.4 : 1)); else if (boss) e.stagger = Math.max(e.stagger, Q.bossStagger * 0.5); n++;
+    const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * Q.bossMul : dmg, { area: true, slot: 'q' }); if (!boss && e.hp > 0) e.stagger = Math.max(e.stagger, Q.stagger * (slam ? 1.4 : 1) * (has(s, 'crushing_pressure') ? 1.6 : 1)); else if (boss) e.stagger = Math.max(e.stagger, Q.bossStagger * 0.5); n++;
   }
   emitFx(s, slam ? EV.crush_slam : EV.crush_snap, a.cx, a.cy, f | (Math.min(n, 63) << 4));
 }
@@ -82,7 +85,7 @@ function updateCrush(s: GameState, c: HeroCast, dt: number, before: number) {
   const Q = ASTRA.q, f = c.form, a = ax(s);
   if (c.t >= Q.pullFrom[f] && c.t < Q.pulses[f][Q.pulses[f].length - 1][0]) {   // pull (Dominion pulls harder in its second layer, Empress lifts instead of pulling)
     const speed = Q.pullSpeed * (f === 1 && c.t >= 0.7 ? 1.4 : f === 2 ? 0.55 : 1);
-    for (const e of s.enemies) if (alive(e) && Math.hypot(e.x - a.cx, e.y - a.cy) <= a.cr + e.radius) pullTo(e, a.cx, a.cy, speed, dt, a.moved, Q.pullCap);
+    for (const e of s.enemies) if (alive(e) && Math.hypot(e.x - a.cx, e.y - a.cy) <= a.cr + e.radius) pullTo(e, a.cx, a.cy, speed, dt, a.moved, Q.pullCap * (has(s, 'gravity_lens') ? 1.35 : 1));
     if (before < Q.pullFrom[f]) emitFx(s, EV.crush_pull, a.cx, a.cy, f);
   }
   if (f === 2) {   // Imperial Crush: clustered enemies are lifted (presentation only; positions stay authoritative) until the slam
@@ -96,18 +99,18 @@ function updateCrush(s: GameState, c: HeroCast, dt: number, before: number) {
 function e(s: GameState): boolean {
   const p = s.player, f = F(s), E = ASTRA.e, d = aimDir(s, p.attackRange);
   p.beamCooldown = E.cooldown * s.mods.beamCd; const c = newCast(s, ACT.orbit, d, E.gesture); s.hx.act = c;
-  const n = E.blades[f] + (odOn(s) ? ASTRA.od.extraOrbit : 0), a = ax(s);
-  a.orbit = { t: 0, dur: E.duration[f], n, r: E.radius[f] * s.mods.beamWidth, f, ang0: (s.time * 1.7) % (Math.PI * 2), omega: E.omega[f], hitCd: {}, released: false, dirX: d.x, dirY: d.y };
+  const n = E.blades[f] + (odOn(s) ? ASTRA.od.extraOrbit : 0), a = ax(s), inner = has(s, 'binary_orbit') ? 2 : 0;
+  a.orbit = { inner, t: 0, dur: E.duration[f] * (has(s, 'binary_orbit') ? 0.85 : 1) + 0.6 * Math.max(0, s.mods.beamLinger), n, r: E.radius[f] * s.mods.beamWidth, f, ang0: (s.time * 1.7) % (Math.PI * 2), omega: E.omega[f], hitCd: {}, released: false, dirX: d.x, dirY: d.y };
   emitFx(s, EV.orbit_start, p.x, p.y, n); return true;
 }
-export const bladePos = (o: AstraOrbit, px: number, py: number, i: number) => { const ang = o.ang0 + o.omega * o.t + (i / o.n) * Math.PI * 2 + (o.f === 2 ? 0.45 * Math.sin(i * 2.1) : 0), rr = o.r * (o.f === 2 ? 1 + 0.12 * Math.sin(i * 1.7 + o.t * 2) : 1); return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 }; };
+export const bladePos = (o: AstraOrbit, px: number, py: number, i: number) => { if (i >= o.n) { const k = i - o.n, ang = o.ang0 - o.omega * 1.3 * o.t + (k / Math.max(1, o.inner)) * Math.PI * 2, rr = o.r * 0.7; return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 }; } const ang = o.ang0 + o.omega * o.t + (i / o.n) * Math.PI * 2 + (o.f === 2 ? 0.45 * Math.sin(i * 2.1) : 0), rr = o.r * (o.f === 2 ? 1 + 0.12 * Math.sin(i * 1.7 + o.t * 2) : 1); return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 }; };
 function updateOrbit(s: GameState, dt: number) {
   const a = ax(s), o = a.orbit; if (!o) return; const p = s.player, E = ASTRA.e;
   o.t += dt; for (const k of Object.keys(o.hitCd)) { o.hitCd[+k] -= dt; if (o.hitCd[+k] <= 0) delete o.hitCd[+k]; }
   const dmg = p.attackDamage * E.mul[o.f] * s.mods.beamDamage * fm(s); let hits = 0;
-  for (let i = 0; i < o.n && hits < E.perTick; i++) {
+  for (let i = 0; i < o.n + o.inner && hits < E.perTick; i++) {
     const b = bladePos(o, p.x, p.y, i);
-    for (const en of s.enemies) { if (hits >= E.perTick) break; if (!alive(en) || o.hitCd[en.id]) continue; if (Math.hypot(en.x - b.x, en.y - b.y) > E.bladeR + en.radius) continue; o.hitCd[en.id] = E.contactCd; damageEnemy(s, en, dmg, { area: true, slot: 'e' }); hits++; emitFx(s, EV.orbit_hit, en.x, en.y, i); }
+    for (const en of s.enemies) { if (hits >= E.perTick) break; if (!alive(en) || o.hitCd[en.id]) continue; if (Math.hypot(en.x - b.x, en.y - b.y) > E.bladeR + en.radius) continue; o.hitCd[en.id] = E.contactCd; damageEnemy(s, en, dmg, { area: true, slot: 'e' }); hits++; emitFx(s, EV.orbit_hit, en.x, en.y, i); if (s.mods.beamDrive > 0) driveGain(s, s.mods.beamDrive); if (has(s, 'tidal_flare')) { let k = 0; for (const o2 of s.enemies.filter(alive).sort(byDistId(en.x, en.y))) { if (k >= 2) break; if (o2 === en || Math.hypot(o2.x - en.x, o2.y - en.y) > 70) continue; damageEnemy(s, o2, dmg * 0.4, { area: true, slot: 'e' }); k++; } } }
   }
   if (o.f === 2 && !o.released && o.t >= o.dur - 0.35) {   // Celestial Arsenal: the orbit converges and is released along the aimed line
     o.released = true; const R = E.release, d = normalize(o.dirX, o.dirY); let n = 0;
@@ -125,7 +128,7 @@ function r(s: GameState): boolean {
   const p = s.player, f = F(s), R = ASTRA.r, pt = pickGround(s, R.range, R.defaultRange, R.cluster, ASTRA.base.radius), d = normalize(pt.x - p.x, pt.y - p.y);
   p.sphereCooldown = R.cooldown * s.mods.sphereCd; const c = newCast(s, ACT.horizon, d.x || d.y ? d : normalize(p.aimX, p.aimY), R.gesture); c.tx = pt.x; c.ty = pt.y; s.hx.act = c;
   const a = ax(s); if (a.wells.length >= R.wellCap) a.wells.shift();
-  const od = odOn(s); a.wells.push({ id: s.nextId++, x: pt.x, y: pt.y, r: R.radius[f] * s.mods.sphereRadius, t: 0, dur: R.duration[f] + (od ? ASTRA.od.wellTime : 0), f, moved: {}, absorbed: 0, collapsed: false, after: false, od });
+  const od = odOn(s); a.wells.push({ id: s.nextId++, x: pt.x, y: pt.y, r: R.radius[f] * s.mods.sphereRadius * (has(s, 'deep_well') ? 0.9 : 1), t: 0, dur: R.duration[f] + (od ? ASTRA.od.wellTime : 0) + (has(s, 'deep_well') ? 1 : 0), f, moved: {}, absorbed: 0, collapsed: false, after: false, od });
   emitFx(s, EV.horizon_cast, pt.x, pt.y, Math.round(R.radius[f] * s.mods.sphereRadius)); return true;
 }
 /** ordinary enemy projectiles only: never boss attacks, arena hazards (owner 0) or anything of the other fighter */
@@ -133,8 +136,8 @@ const absorbable = (s: GameState, h: GameState['enemyShots'][number]) => (h.kind
 function updateWells(s: GameState, dt: number) {
   const a = ax(s), R = ASTRA.r, keep: AstraWell[] = []; const p = s.player;
   for (const w of a.wells) {
-    const before = w.t; w.t += dt; const f = w.f, pullK = (w.od ? ASTRA.od.wellPull : 1);
-    if (w.t < R.collapseAt[f] && !w.collapsed) {
+    const before = w.t; w.t += dt; const f = w.f, pullK = (w.od ? ASTRA.od.wellPull : 1) * (has(s, 'deep_well') ? 1.25 : 1), cAt = f === 2 ? w.dur - 0.6 : w.dur;
+    if (w.t < cAt && !w.collapsed) {
       const rad = w.r * (f === 1 && w.t >= R.swirlUntil ? 0.85 : 1);
       for (const en of s.enemies) {
         if (!alive(en) || fixed(en)) continue; const dx = w.x - en.x, dy = w.y - en.y, d = Math.hypot(dx, dy); if (d > rad + en.radius) continue;
@@ -145,13 +148,15 @@ function updateWells(s: GameState, dt: number) {
       }
       const cap = R.absorbCap[f]; for (const h of s.enemyShots) { if (w.absorbed >= cap) break; if (h.ttl <= 0 || Math.hypot(h.x - w.x, h.y - w.y) > w.r || !absorbable(s, h)) continue; h.ttl = 0; w.absorbed++; emitFx(s, EV.horizon_absorb, h.x, h.y, w.absorbed); }
     }
-    if (!w.collapsed && w.t >= R.collapseAt[f]) {
-      w.collapsed = true; a.lift = {}; let n = 0; const dmg = p.qDamage * R.mul[f] * s.mods.sphereDamage * fm(s);
+    if (!w.collapsed && w.t >= cAt) {
+      w.collapsed = true; a.lift = {}; let n = 0; const dmg = p.qDamage * R.mul[f] * s.mods.sphereDamage * fm(s) * (has(s, 'shattering_collapse') ? 1.35 : 1);
       for (const en of s.enemies.filter(alive).sort(byDistId(w.x, w.y))) { if (n >= R.cap) break; if (Math.hypot(en.x - w.x, en.y - w.y) > w.r + en.radius) continue; const boss = isBoss(en.kind) || !!en.part; damageEnemy(s, en, boss ? dmg * R.bossMul : dmg, { area: true, slot: 'r' }); if (en.hp > 0) en.stagger = Math.max(en.stagger, boss ? R.bossStagger : R.stagger); n++; }
       emitFx(s, EV.horizon_collapse, w.x, w.y, f | (Math.min(n, 63) << 4));
     }
-    if (f === 2 && w.collapsed && !w.after && w.t >= R.aftershock.at) { w.after = true; let n = 0; const dmg = p.qDamage * R.mul[f] * R.aftershock.mul * s.mods.sphereDamage * fm(s); for (const en of s.enemies.filter(alive).sort(byDistId(w.x, w.y))) { if (n >= R.cap) break; if (Math.hypot(en.x - w.x, en.y - w.y) > w.r * 1.15 + en.radius) continue; damageEnemy(s, en, dmg, { area: true, slot: 'r' }); n++; } emitFx(s, EV.horizon_collapse, w.x, w.y, 8 | (Math.min(n, 63) << 4)); }
-    void before; if (w.t < (f === 2 ? R.aftershock.at + 0.3 : R.collapseAt[f] + 0.35)) keep.push(w);
+    // aftershocks (bounded: one per well): Empress always, Shattering Collapse always, Afterpull / Twin Collapse echo (half / full strength)
+    const echo = s.mods.sphereEcho, shock = f === 2 || has(s, 'shattering_collapse') || echo > 0, shockMul = (f === 2 ? R.aftershock.mul : 0) + (has(s, 'shattering_collapse') ? 0.5 : 0) + (echo === 2 ? 1 : echo === 1 ? 0.5 : 0);
+    if (shock && w.collapsed && !w.after && w.t >= cAt + (f === 2 ? 0.6 : 0.5)) { w.after = true; let n = 0; const dmg = p.qDamage * R.mul[f] * Math.min(1.2, shockMul) * s.mods.sphereDamage * fm(s); for (const en of s.enemies.filter(alive).sort(byDistId(w.x, w.y))) { if (n >= R.cap) break; if (Math.hypot(en.x - w.x, en.y - w.y) > w.r * 1.15 + en.radius) continue; damageEnemy(s, en, dmg, { area: true, slot: 'r' }); n++; } emitFx(s, EV.horizon_collapse, w.x, w.y, 8 | (Math.min(n, 63) << 4)); }
+    void before; if (w.t < cAt + 0.9) keep.push(w);
   }
   a.wells = keep;
 }
@@ -163,10 +168,12 @@ function tick(s: GameState, dt: number) {
   if (p.hp <= 0 || s.cinema) { if (s.hx.ax) s.hx.ax = undefined; return; }
   const a = s.hx.ax; const c = s.hx.act;
   if (!a && !c) return;
-  ax(s); updateShards(s, dt); updateOrbit(s, dt); updateWells(s, dt);
+  ax(s); updateShards(s, dt); updateOrbit(s, dt); updateWells(s, dt); updateLens(s, dt);
   if (c && c.act === ACT.crush) updateCrush(s, c, dt, c.t - dt);
   const x = s.hx.ax; if (x && !x.shards.length && !x.orbit && !x.wells.length && !Object.keys(x.lift).length && !s.hx.act) s.hx.ax = undefined;
 }
+/** Gravity Lens: for 1.5 s foes inside the snapped field stay staggered (the engine's slow); bosses and parts never */
+function updateLens(s: GameState, dt: number) { const l = s.hx.ax?.lens; if (!l) return; l.t += dt; if (l.t >= l.dur) { s.hx.ax!.lens = undefined; return; } for (const e of s.enemies) if (alive(e) && !fixed(e) && Math.hypot(e.x - l.x, e.y - l.y) <= l.r + e.radius) e.stagger = Math.max(e.stagger, 0.12); }
 function clear(s: GameState) { s.hx.ax = undefined; }
 function moveScale(_s: GameState, c: HeroCast): number { const f = c.form; return c.act === ACT.crush ? ASTRA.q.moveScale[f] : c.act === ACT.orbit ? ASTRA.e.moveScale : c.act === ACT.horizon ? ASTRA.r.moveScale : c.act === ACT.worldbreaker ? 0.2 : 1; }
 function cancel(s: GameState, c: HeroCast) {
@@ -174,4 +181,20 @@ function cancel(s: GameState, c: HeroCast) {
   if (c.act === ACT.crush) { const a = ax(s); a.lift = {}; }
   emitFx(s, 'cast_cancel', s.player.x, s.player.y); s.hx.act = null;
 }
+/* ------------------------------------------------------------------ Worldbreaker (earned ultimate) */
+export const astraUltimate = {
+  dur: (s: GameState) => ASTRA.ult.dur[F(s)],
+  start(s: GameState, a: { dirX: number; dirY: number }) { const c = newCast(s, ACT.worldbreaker, { x: a.dirX, y: a.dirY }, ASTRA.ult.dur[F(s)]); s.hx.act = c; ax(s).lift = {}; emitFx(s, EV.ult_cast, s.player.x, s.player.y, F(s)); },
+  update(s: GameState, a: { t: number; hits: number[] }, dt: number, before: number) {
+    const U = ASTRA.ult, f = F(s), p = s.player, R = U.radius[f], at = (x: number) => before < x && a.t >= x, x = ax(s);
+    if (at(U.liftAt)) { a.hits = []; for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (a.hits.length >= U.cap) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius || fixed(e)) continue; a.hits.push(e.id); } emitFx(s, EV.ult_lift, p.x, p.y, a.hits.length); }
+    if (a.t >= U.liftAt && a.t < U.slamAt[f]) for (const id of a.hits) { const e = s.enemies.find(o => o.id === id && alive(o)); if (e) { e.stagger = Math.max(e.stagger, 0.2); x.lift[id] = Math.min(1, (x.lift[id] ?? 0) + dt / 0.35); } }   // anchored: held in place and lifted for presentation only, for at most the lift-to-slam window
+    if (at(U.slamAt[f])) {
+      x.lift = {}; let n = 0; const dmg = p.qDamage * U.mul[f] * fm(s);
+      for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (n >= U.cap) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? Math.min(dmg * U.bossMul, e.maxHp * 0.08) : dmg, { area: true, fx: true }); if (e.hp > 0) e.stagger = Math.max(e.stagger, boss ? U.bossStagger : U.stagger); n++; }
+      emitFx(s, EV.ult_slam, p.x, p.y, f | (Math.min(n, 63) << 4));
+    }
+  },
+  end(s: GameState) { if (s.hx.ax) s.hx.ax.lift = {}; },
+};
 export const astraCombat: HeroCombat = { auto, q, e, r, tick, clear, moveScale, cancel };

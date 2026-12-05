@@ -11,6 +11,10 @@ import { emit, nearest } from './HeroSystem';
 import { freeAim } from './ApexSystem';
 
 const alive = (e: Enemy) => e.hp > 0;
+/** The timeline of a registered hero's ultimate: duration by form, an optional start hook and one update per tick (the shipped four stay in the chain below). Everything it does must be bounded and deterministic. */
+export interface UltTimeline { dur(s: GameState): number; start?(s: GameState, a: NonNullable<GameState['b22']['ult']['act']>): void; update(s: GameState, a: NonNullable<GameState['b22']['ult']['act']>, dt: number, before: number): void; end?(s: GameState): void }
+const TIMELINES = new Map<string, UltTimeline>();
+export function registerUltimateTimeline(hero: string, t: UltTimeline) { if (['kai', 'ren', 'sora', 'vex'].includes(hero) || TIMELINES.has(hero)) throw new Error(`ultimate timeline for "${hero}" is already registered`); TIMELINES.set(hero, t); }
 const q = (s: GameState) => s.player.qDamage;
 export const ultReady = (s: GameState) => s.b22.ult.unlocked && s.b22.ult.charge >= ULTIMATE_RULES.max - 1e-6 && s.b22.ult.cd <= 0 && !s.b22.ult.act;
 export const ultActive = (s: GameState) => !!s.b22.ult.act;
@@ -28,17 +32,19 @@ const aimOf = (s: GameState, range: number) => {
 export function startUltimate(s: GameState): boolean {
   if (!ultReady(s) || s.phase !== 'running' || s.cinema || s.player.hp <= 0 || s.player.dashRemaining > 0 || s.hx.act || s.cast) return false;
   const p = s.player, d = aimOf(s, 600), def = ULTIMATES[s.hero];
-  const dur = s.hero === 'kai' ? 2.5 : s.hero === 'ren' ? 2.4 : s.hero === 'sora' ? 2.6 : 2.2;
+  const tl = TIMELINES.get(s.hero), dur = tl ? tl.dur(s) : s.hero === 'kai' ? 2.5 : s.hero === 'ren' ? 2.4 : s.hero === 'sora' ? 2.6 : 2.2;
   const t = nearest(s, 380); const tx = t?.x ?? p.x + d.x * 180, ty = t?.y ?? p.y + d.y * 180;
   s.b22.ult.act = { id: def.id, t: 0, dur, dirX: d.x, dirY: d.y, tx, ty, step: 0, hits: [] }; s.b22.ult.charge = 0; s.b22.ult.cd = def.cooldown;
-  p.invulnerable = Math.max(p.invulnerable, 0.3); bump(s.b22, 'ult.cast');
+  p.invulnerable = Math.max(p.invulnerable, 0.3); bump(s.b22, 'ult.cast'); tl?.start?.(s, s.b22.ult.act);
   emit(s, 'ult_start', p.x, p.y); b22Emit(s.b22, 'ult_start', p.x, p.y, { tag: def.id }); return true;
 }
 const ultHit = (s: GameState, e: Enemy, dmg: number) => damageEnemy(s, e, isBoss(e.kind) ? Math.min(dmg, e.maxHp * 0.08) : dmg, { area: true, fx: true });
 export function updateUltimate(s: GameState, dt: number) {
   const u = s.b22.ult; u.cd = Math.max(0, u.cd - dt); const a = u.act; if (!a) return;
   const p = s.player, before = a.t; a.t += dt; const at = (x: number) => before < x && a.t >= x, rel = (kind: string, n: number) => { emit(s, 'ult_release', p.x, p.y, n); b22Emit(s.b22, kind, a.tx, a.ty, { n }); };
-  if (s.hero === 'kai') {
+  const tl = TIMELINES.get(s.hero);
+  if (tl) tl.update(s, a, dt, before);
+  else if (s.hero === 'kai') {
     if (at(0.5)) { areaFx(s, a.tx, a.ty, 110, q(s) * 1.5, 60, 0.4, 10, 'ult_strike'); rel('ult_strike', 0); }
     if (at(0.9)) { areaFx(s, a.tx, a.ty, 150, q(s) * 2.0, 80, 0.5, 12, 'ult_strike'); rel('ult_strike', 1); }
     if (at(1.3)) { areaFx(s, a.tx, a.ty, 190, q(s) * 2.6, 100, 0.6, 14, 'ult_strike'); rel('ult_strike', 2); }
@@ -55,7 +61,7 @@ export function updateUltimate(s: GameState, dt: number) {
     if (a.t < 1.0) { const d = aimOf(s, 760); a.dirX = d.x; a.dirY = d.y; }   // aim tracks while the orbits arrange, then locks
     if (at(1.0)) rel('ult_lock', 0);
     if (at(1.4)) { lineFx(s, p.x, p.y, p.x + a.dirX * 820, p.y + a.dirY * 820, 96, q(s) * 5.5, 14, 'ult_beam'); rel('ult_beam', 1); }
-  } else {
+  } else if (s.hero === 'vex') {
     if (at(0.3)) {
       let bosses = 0; const c = s.enemies.filter(e => alive(e) && !e.part && (e.x - p.x) ** 2 + (e.y - p.y) ** 2 < 440 ** 2).sort((x, y) => (x.x - p.x) ** 2 + (x.y - p.y) ** 2 - ((y.x - p.x) ** 2 + (y.y - p.y) ** 2));
       for (const e of c) { if (a.hits.length >= 6) break; if (isBoss(e.kind)) { if (bosses) continue; bosses++; } a.hits.push(e.id); b22Emit(s.b22, 'mark', e.x, e.y, { n: e.id }); }
@@ -66,6 +72,6 @@ export function updateUltimate(s: GameState, dt: number) {
       while (a.step <= idx && a.step < a.hits.length) { const e = s.enemies.find(x => x.id === a.hits[a.step] && alive(x)); if (e) { ultHit(s, e, q(s) * 2.2 * (timed ? 1.6 : 1)); b22Emit(s.b22, 'ult_judge', e.x, e.y, { n: timed ? 1 : 0 }); emit(s, 'ult_release', e.x, e.y, timed ? 1 : 0); } a.step++; }
     }
   }
-  if (a.t >= a.dur) { u.act = null; emit(s, 'ult_end', p.x, p.y); p.invulnerable = Math.max(0, p.invulnerable); }
+  if (a.t >= a.dur) { u.act = null; tl?.end?.(s); emit(s, 'ult_end', p.x, p.y); p.invulnerable = Math.max(0, p.invulnerable); }
 }
 void schedule;

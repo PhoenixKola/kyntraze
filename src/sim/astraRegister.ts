@@ -1,16 +1,18 @@
 /** Registers Astra's Rush parts (kit text and stats, combat, form policy, Overdrive, companion, upgrades). Idempotent and import-order independent: the simulation entry (sim/Simulation.ts) calls it at load, so the browser, Electron and the authoritative server all see the same hero before any lookup. */
-import { ASTRA, ASTRA_UNLOCK, EV } from '../content/astraKit';
+import { ACT, ASTRA, ASTRA_UNLOCK, EV } from '../content/astraKit';
 import { registerHeroKit, registerUpgradeOverrides, type HeroKitInfo, type UpgradeOverride } from '../content/heroKits';
 import { registerFamiliar } from '../content/familiars';
 import { ascensionPolicy, registerFormPolicy } from './FormSystem';
 import { FAM_HELPERS, hasFamStyle, registerFamStyle } from './Familiar';
 import { registerHeroCombat, push } from './HeroSystem';
 import { registerOverdrive } from './HeroOverdrive';
-import { astraCombat } from './AstraCombat';
+import { astraCombat, astraUltimate } from './AstraCombat';
+import { registerUltimateTimeline } from './UltimateSystem';
 import { damageEnemy } from './CombatSystem';
 import { emit as emitFx, fixed } from './SoraCombat';
 import { isBoss } from '../content/enemies';
 import { activeRegistry } from '../characters/resolve';
+import { registerRenderProfile } from '../assets/heroProfile';
 import type { Enemy, GameState } from './GameState';
 import type { UpgradeId } from '../content/upgrades';
 
@@ -63,6 +65,12 @@ export function registerAstra() {
     timing: (_f, first) => (first ? K.drive.cinemaFirst : K.drive.cinemaRepeat),
     events: () => ({ start: 'ascend_start', break: 'ascend_break', commit: 'ascend_commit', end: 'ascend_end' }),
   }));
+  registerRenderProfile({
+    hero: 'astra', clips: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], required: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], fuseClip: 'Fuse',
+    acts: { [ACT.crush]: { clip: 'CastQ', releaseAt: f => K.q.pullFrom[f], holdTo: f => K.q.pulses[f][K.q.pulses[f].length - 1][0] }, [ACT.orbit]: { clip: 'CastE', releaseAt: () => 0.12 }, [ACT.horizon]: { clip: 'CastR', releaseAt: () => 0.4 }, [ACT.worldbreaker]: { clip: 'Ult', releaseAt: () => K.ult.liftAt, holdTo: f => K.ult.slamAt[f] } },
+    fx: ['aura', 'orbit_blade', 'shard', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark'],
+  });
+  registerUltimateTimeline('astra', astraUltimate);
   registerOverdrive('astra', { ...K.od, startEvent: EV.od_start, endEvent: EV.od_end });
   if (!hasFamStyle('coil')) registerFamStyle('coil', { len: 0.3, approach: (f, p, ux, uy, _d, dt) => FAM_HELPERS.chase(f, p.x + ux * 56 - uy * 20, p.y + uy * 56 + ux * 20, 9, 800, dt), strike(s, f) { coilStrike(s, f); } });
   registerFamiliar('astra', { style: 'coil', dist: K.coil.dist, follow: K.coil.follow, speed: K.coil.speed, cd: K.coil.cd, range: K.coil.range, mul: 0.75, windup: K.coil.windup, recover: K.coil.recover, hover: K.coil.hover }, hasFamStyle);

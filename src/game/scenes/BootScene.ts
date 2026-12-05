@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { PROFILE_REGISTRY_KEY, parseProfileManifest, profileManifestUrl, profileSheetUrl, profileTextureKey, renderProfileOf, stageCount, type ProfileSet } from '../../assets/heroProfile';
 import { STARTER_TEXTURES } from '../../assets/atlasRegistry';
 import { ABILITY_FX_NAMES, abilityFxKey, abilityFxUrl } from '../render/abilityFx';
 import { KK_FX, kkKey, kkUrl } from '../render/kaiKitFx';
@@ -53,6 +54,7 @@ export class BootScene extends Phaser.Scene {
       if (HERO_SHEETS[h].base) { for (const form of heroForms(h)) KAI_DIRS.forEach(dir => this.load.json(`hero-${h}-${form}-manifest-${dir}`, heroManifestUrl(h, dir, form))); if (HERO_SHEETS[h].anchors) this.load.json(HERO_ANCHORS_KEY(h), heroAnchorsUrl(h)); }
       HERO_FX_NAMES[h].forEach((n: string) => this.load.image(heroFxKey(h, n), heroFxUrl(h, n)));
     }
+    for (const h of this.fighters) { const prof = renderProfileOf(h); if (!prof) continue; for (let st = 0; st < stageCount(h); st++) KAI_DIRS.forEach(dir => this.load.json(`rh-${h}-s${st}-manifest-${dir}`, profileManifestUrl(h, dir, st))); prof.fx.forEach(n => this.load.image(heroFxKey(h, n), heroFxUrl(h, n))); }   // B65: heroes registered after B64 load one manifest set per stage through the shared resolver
     { const oid = equippedOutfit(); if (hasAccessory(oid, this.hero0)) for (const v of ['front', 'side', 'back'] as AccView[]) this.load.image(accKey(oid, v), accUrl(oid, v)); }   // B23: the equipped outfit's head accessory (3 views)
     this.load.json(HAIR_ANCHORS_KEY, '/art/hair-anchors.json');   // B23: per-frame head anchors for the hair rig (optional: without it the hair simply stays pinned)
     this.load.json(F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL); this.load.json(FAM_MANIFEST_KEY, FAM_MANIFEST_URL);   // Celestial Familiars: pose-sheet frame sizes
@@ -114,6 +116,13 @@ export class BootScene extends Phaser.Scene {
         for (const dir of KAI_DIRS) for (const clip of [...(form === 'base' ? KAI_CLIPS : KAI_F1_CLIPS), ...(h === 'vex' ? VEX_CLIPS : []), ...(h === 'ren' && (form === 'f1' || form === 'f2') ? REN_F1_CLIPS : []), ...(h === 'sora' && (form === 'f1' || form === 'f2') ? SORA_F1_CLIPS : []), ...(h === 'vex' && form === 'f1' ? VEX_F1_CLIPS : []), ...(h === 'vex' && form === 'f2' ? VEX_F2_CLIPS : [])]) { const m = set[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue; this.load.spritesheet(heroTextureKey(h, dir, clip, form), heroSheetUrl(h, dir, a, form), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
       }
       this.registry.set(HERO_ANCHORS_KEY(h), this.cache.json.get(HERO_ANCHORS_KEY(h)));
+    }
+    for (const h of this.fighters) {   // B65: a missing or malformed manifest of a registered hero stops the load with the hero, stage, direction and clip named (no silent substitute art)
+      const prof = renderProfileOf(h); if (!prof) continue;
+      for (let st = 0; st < stageCount(h); st++) {
+        const set = {} as ProfileSet; for (const dir of KAI_DIRS) set[dir] = parseProfileManifest(this.cache.json.get(`rh-${h}-s${st}-manifest-${dir}`), dir, prof, st); this.registry.set(PROFILE_REGISTRY_KEY(h, st), set);
+        for (const dir of KAI_DIRS) for (const clip of prof.clips) { const m = set[dir], a = m.animations[clip]; if (!a) continue; this.load.spritesheet(profileTextureKey(h, st, dir, clip), profileSheetUrl(h, dir, a, st), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
+      }
     }
     { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; if (fm[id]) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(famBodyKey(id, f), famBodyUrl(id, f), { frameWidth: fm[id].fw, frameHeight: fm[id].fh, endFrame: 11 }); } }
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
