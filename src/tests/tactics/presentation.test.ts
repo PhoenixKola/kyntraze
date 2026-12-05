@@ -26,7 +26,7 @@ describe('Tactics choreography coverage', () => {
     const foe = source('foeMoves'), reveals = source('reveals');
     for (const e of Object.values(ENEMIES)) for (const id of e.abilities) { expect(FOE_SOUND[id], id).toBeTruthy(); expect(foe, id).toContain(`${id}:`); }
     for (const h of HERO_IDS) { expect(REVEAL_SOUND[h]).toHaveLength(HEROES[h].forms.length); for (let i = 1; i < HEROES[h].forms.length; i++) expect(REVEAL_SOUND[h][i], `${h}${i}`).toBeTruthy(); }
-    expect((reveals.match(/\{ dim: [\d.]+, ms: \d+/g) ?? []).length).toBe(9);
+    expect((reveals.match(/\{ dim: [\d.]+, ms: \d+/g) ?? []).length).toBe(11);
   });
   it('every sound cue is a real sample on disk or a registered synth recipe', () => {
     for (const cue of allCues()) { const [id] = cue.split('*'); if (id.startsWith('syn:')) expect(SFX[id.slice(4)], cue).toBeTruthy(); else expect(existsSync(`public/audio/${id}.wav`), cue).toBe(true); }

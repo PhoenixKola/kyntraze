@@ -6,7 +6,7 @@ import { beats, cast, centroid, coil, feet, impact, muzzle, type Ctx, type Move 
 import { at, drop, dust, grow, quake, rise, strike } from './finishers';
 import type { ArtId } from './timeline';
 
-const TINT: Record<string, number> = { kai: 0xffc040, ren: 0xff5040, sora: 0x7ac8ff, vex: 0xa060ff };
+const TINT: Record<string, number> = { kai: 0xffc040, ren: 0xff5040, sora: 0x7ac8ff, vex: 0xa060ff, astra: 0xe0b24a };
 /** Kai's beast follows his form: Flarebound orange, Cometheart gold, Stillfire silver (base Kai borrows the comet). */
 const KO = ['comet', 'flare', 'comet', 'still'] as const, KO_TINT = { flare: 0xff9040, comet: 0xffc040, still: 0xd8e8ff } as const;
 const kaiKo = (sc: BattleScene, hv?: HeroView) => KO[(hv ?? [...sc.heroes.values()].find(v => v.hero === 'kai'))?.form ?? 0] ?? 'comet';
@@ -20,9 +20,14 @@ function turns(c: Ctx): { by: string; list: number[][] }[] {
   for (const b of beats(c.ab, c.maxIdx)) { const by = c.ab.hits[b[0]]?.by ?? '', last = out[out.length - 1]; if (last && last.by === by) last.list.push(b); else out.push({ by, list: [b] }); }
   return out;
 }
-const MELEE: Record<string, string[]> = { kai: ['BasicPunch', 'Uppercut', 'Kick'], ren: ['Hook', 'Uppercut', 'Slam'], vex: ['Lunge', 'BasicPunch', 'Uppercut'] };
+const MELEE: Record<string, string[]> = { astra: ['Strike', 'Strike', 'Strike'], kai: ['BasicPunch', 'Uppercut', 'Kick'], ren: ['Hook', 'Uppercut', 'Slam'], vex: ['Lunge', 'BasicPunch', 'Uppercut'] };
 /** one participant's share: Sora from her place with beams, the others at arm's length */
 async function share(sc: BattleScene, c: Ctx, hv: HeroView, list: number[][], foes: string[]) {
+  if (hv.hero === 'astra') {
+    await cast(hv, 'Sphere', 24);
+    for (const b of list) { const ids = at(c, b, foes), m = muzzle(hv); sc.say(c.snd.release); for (const id of ids) { const p = sc.viewPos(id); void sc.fly('ax/orbit_blade', m, p, 200, { w: 70 }).then(() => impact(sc, 'tf/hit_astra', p, 160)); } strike(sc, c, b, 0.006, 130); await sc.wait(150); }
+    hv.idle(); return;
+  }
   if (hv.hero === 'sora') {
     await cast(hv, 'Beam', 30);
     for (const b of list) { const ids = at(c, b, foes), m = muzzle(hv); sc.say(c.snd.release); for (const id of ids) { sc.streak(m, sc.viewPos(id), { w: 56, tint: TINT.sora, ms: 240 }); impact(sc, 'tf/hit_sora', sc.viewPos(id), 160); } strike(sc, c, b, 0.006, 130); await sc.wait(130); }
@@ -147,4 +152,37 @@ const ult_vex: Move = async (sc, c, h, _sp, foes) => {
   void sc.pulse('b32/vv_tear', p.x, p.y, { w0: 300, w1: 900, ms: 560 }); void sc.pulse('vg/v_erupt', p.x, floorOf(sc, [id]), { w0: 240, w1: 700, ms: 640, oy: 0.9 }); quake(sc, feet(sc, id), 1000, 0xa060ff); for (const x of at(c, fin, foes)) impact(sc, 'vg/r_impact', sc.viewPos(x), 280); strike(sc, c, fin, 0.019, 540); drop(sc, 300, line); await sc.wait(420);
   drop(sc, 320, sigil); void sc.tw(dark, { fillAlpha: 0 }, 480).then(() => dark.destroy()); await sc.wait(160); await home(sc, h, 240); sc.spot.clear();
 };
-export const ART_MOVES: Record<ArtId, Move> = { ult_kai, ult_ren, ult_sora, ult_vex, link_kai_ren, link_kai_sora, link_ren_sora, link_kai_vex, link_ren_vex, link_sora_vex, trio_kai_ren_sora, trio_ren_sora_vex };
+/** the payoff every Astra pair shares: a horizon closes on the target and the pair's own burst lands inside it */
+async function gravity(sc: BattleScene, c: Ctx, foes: string[], fin: number[], tint: number, burst: string) {
+  const ids = at(c, fin, foes), eye = centroid(sc, ids), ring = grow(sc, 'ax/well_ring', { x: eye.x, y: eye.y - 20 }, 60, 420, 320, { depth: 23, tint }); void sc.tw(ring, { angle: 200 }, 900, 'Linear'); sc.motes(eye, tint, 26, 'in', 420); await sc.wait(380);
+  land(sc, c, foes, fin, tint, 760); sc.camFlash(200, 255, 240, 220); void sc.pulse(burst, eye.x, eye.y, { w0: 140, w1: 620, ms: 520 }); void sc.pulse('ax/crush_ring', eye.x, eye.y, { w0: 100, w1: 560, ms: 460 }); drop(sc, 300, ring); await sc.wait(260);
+}
+/** Comet Orbit: Kai's lance rides Astra's ring around the whole field. */
+const link_kai_astra = linked(async (sc, c, _w, foes, fin) => {
+  await gravity(sc, c, foes, fin, 0xffc040, 'ko/comet_burst');
+});
+/** Falling Crater: the sky is pinned over the target and Ren drives it into the floor. */
+const link_ren_astra = linked(async (sc, c, _w, foes, fin) => {
+  await gravity(sc, c, foes, fin, 0xff7a50, 'ren/rs_impact');
+});
+/** Star Ring: Sora's stars close into the orbit around every foe. */
+const link_sora_astra = linked(async (sc, c, _w, foes, fin) => {
+  await gravity(sc, c, foes, fin, 0x9ac8ff, 'phx/collapse_burst');
+});
+/** Horizon Sentence: Vex seals the target on the horizon and Astra passes sentence. */
+const link_vex_astra = linked(async (sc, c, _w, foes, fin) => {
+  await gravity(sc, c, foes, fin, 0xb080ff, 'vg/v_erupt');
+});
+/** Worldbreaker: the sky is lifted over the field and brought down. */
+const ult_astra: Move = async (sc, c, h, _sp, foes) => {
+  const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), sky = { x: ctr.x - 20, y: 150 };
+  sc.say(c.snd.charge); await coil(h, 12); await cast(h, 'Ult', 20);
+  const dark = sc.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, 0x03060a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.6 }, 480); for (const x of foes) sc.spot.add(x);
+  const sigil = grow(sc, 'ax/halo', sky, 100, 540, 520, { depth: 22, tint: 0xffc94a }), planet = grow(sc, 'ax/well_core', sky, 40, 300, 520, { depth: 36 }); void sc.tw(sigil, { angle: 200 }, 1800, 'Linear'); sc.motes(sky, 0xffc94a, 44, 'in', 700); await sc.wait(600); sc.say(c.snd.release);
+  await sc.tw(planet, { x: ctr.x, y: ctr.y }, 300, 'Cubic.easeIn');
+  for (let i = 0; i < bs.length - 1; i++) { for (const id of at(c, bs[i], foes)) void sc.pulse('ax/crush_ring', sc.viewPos(id).x, sc.viewPos(id).y, { w0: 80, w1: 300, ms: 300 }); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.009, 150); await sc.wait(160); }
+  const fin = bs[bs.length - 1]; sc.hitstop(240); planet.destroy(); sc.say(c.snd.tail); sc.camFlash(300, 255, 240, 190);
+  void sc.pulse('ax/x_halo_burst', ctr.x, ctr.y, { w0: 260, w1: 1000, ms: 700 }); void sc.pulse('ax/x_rays', ctr.x, ctr.y, { w0: 240, w1: 900, ms: 620 }); quake(sc, { x: ctr.x, y: floorOf(sc, foes) }, 1000, 0xffc94a); for (const id of foes) impact(sc, 'tf/hit_astra', sc.viewPos(id), 300);
+  strike(sc, c, fin, 0.02, 560); await sc.wait(460); drop(sc, 300, sigil); void sc.tw(dark, { fillAlpha: 0 }, 480).then(() => dark.destroy()); sc.spot.clear(); h.idle();
+};
+export const ART_MOVES: Record<ArtId, Move> = { ult_kai, ult_ren, ult_sora, ult_vex, ult_astra, link_kai_astra, link_ren_astra, link_sora_astra, link_vex_astra, link_kai_ren, link_kai_sora, link_ren_sora, link_kai_vex, link_ren_vex, link_sora_vex, trio_kai_ren_sora, trio_ren_sora_vex };

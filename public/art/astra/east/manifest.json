@@ -297,6 +297,77 @@
     46.0,
     148.0
    ]
+  },
+  "TxGuard": {
+   "sheet": "sheets/astra_east_txguard.png",
+   "frames": 10,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxGuard",
+   "events": {
+    "parry": 3,
+    "recover_start": 7
+   },
+   "frame_width": 133,
+   "frame_height": 166,
+   "origin_px": [
+    70.0,
+    159.0
+   ],
+   "terminal": "once"
+  },
+  "TxWindup": {
+   "sheet": "sheets/astra_east_txwindup.png",
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxWindup",
+   "events": {
+    "hold": 5
+   },
+   "frame_width": 128,
+   "frame_height": 152,
+   "origin_px": [
+    54.0,
+    148.0
+   ],
+   "terminal": "once"
+  },
+  "TxRecover": {
+   "sheet": "sheets/astra_east_txrecover.png",
+   "frames": 8,
+   "fps": 16,
+   "loop": false,
+   "duration_s": 0.5,
+   "blender_action": "TxRecover",
+   "events": {
+    "recover_start": 2
+   },
+   "frame_width": 146,
+   "frame_height": 154,
+   "origin_px": [
+    75.0,
+    150.0
+   ],
+   "terminal": "once"
+  },
+  "TxIdle": {
+   "sheet": "sheets/astra_east_idle.png",
+   "frames": 16,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 1.6,
+   "blender_action": "TxIdle",
+   "events": {},
+   "frame_width": 87,
+   "frame_height": 154,
+   "origin_px": [
+    46.0,
+    149.0
+   ],
+   "terminal": "once"
   }
  }
 }

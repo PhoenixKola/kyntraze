@@ -220,4 +220,34 @@ const vex_v2: Move = async (sc, c, h, _sp, foes) => {
   for (const v of pulled) void sc.tw(v.spr, { x: v.bx, y: v.by, angle: 0 }, 300, 'Back.easeOut'); await sc.wait(480);
 };
 
-export const FINISHER_MOVES: Record<Exclude<FinisherId, SignatureId | ArtId>, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2 };
+/* ------------------------------------------------------------------ Astra: gravity, orbit and weight */
+/** Event Horizon: a horizon opens over the field and drags every foe toward it while crescents cut, then it folds shut in one shock. */
+const astra_r0: Move = async (sc, c, h, _sp, foes) => {
+  const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), eye = { x: ctr.x, y: ctr.y - 30 };
+  await cast(h, 'Sphere', 16); const ring = grow(sc, 'ax/well_ring', eye, 60, 420, 420, { depth: 23 }), core = grow(sc, 'ax/well_core', eye, 40, 190, 360); void sc.tw(ring, { angle: 220 }, 1300, 'Linear'); sc.say(c.snd.release); sc.motes(eye, 0x9fe0d8, 28, 'in', 600);
+  const held = foes.map(id => { const f = sc.foe(id); void sc.tw(f.spr, { x: f.bx + (eye.x - f.bx) * 0.4, y: f.by - 30 }, 420, 'Sine.easeInOut'); return f; }); await sc.wait(480);
+  for (let i = 0; i < bs.length - 1; i++) { for (const id of at(c, bs[i], foes)) impact(sc, 'ax/impact', sc.viewPos(id), 170); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.008, 140); await sc.wait(110); }
+  sc.hitstop(150); sc.camFlash(160, 200, 255, 240); void sc.pulse('ax/crush_ring', eye.x, eye.y, { w0: 120, w1: 560, ms: 480 }); quake(sc, { x: eye.x, y: floor(sc, foes) }, 520, 0x7fe0d6); strike(sc, c, bs[bs.length - 1], 0.012, 380);
+  for (const f of held) void sc.tw(f.spr, { x: f.bx, y: f.by }, 260, 'Back.easeOut'); drop(sc, 260, ring, core); await sc.wait(320);
+};
+/** Dominion Verdict: four blades take their places around the condemned foe, then close on it together. */
+const astra_v1: Move = async (sc, c, h, _sp, foes) => {
+  const bs = beats(c.ab, c.maxIdx), id = foes[0], p = sc.viewPos(id), g = feet(sc, id); await cast(h, 'Ult', 18);
+  const ring = grow(sc, 'ax/well_ring', g, 60, 300, 300, { depth: 5 }), blades = [0, 1, 2, 3].map(i => { const a = i * Math.PI / 2 + 0.4; return sc.img('ax/orbit_blade', p.x + Math.cos(a) * 190, p.y + Math.sin(a) * 100 - 30, { w: 90, a: 0, depth: 37, rot: a + Math.PI / 2 }); });
+  sc.say(c.snd.release); for (const b of blades) { sc.streak(hand(h), { x: b.x, y: b.y }, { w: 24, tint: 0x9fe0d8, ms: 220 }); void sc.tw(b, { alpha: 1 }, 180); } await sc.wait(320);
+  for (let i = 0; i < bs.length - 1; i++) { impact(sc, 'ax/impact', p, 190); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.008, 140); await sc.wait(130); }
+  await Promise.all(blades.map(b => sc.tw(b, { x: p.x, y: p.y - 30 }, 170, 'Cubic.easeIn'))); drop(sc, 120, ...blades); sc.hitstop(190); sc.camFlash(180, 215, 255, 245);
+  void sc.pulse('ax/crush_ring', p.x, p.y, { w0: 100, w1: 520, ms: 440 }); void sc.pulse('ax/x_rays', p.x, p.y, { w0: 120, w1: 480, ms: 400 }); quake(sc, g, 560, 0x7fe0d6); const fin = bs[bs.length - 1]; for (const t of at(c, fin, foes)) impact(sc, 'tf/hit_astra', sc.viewPos(t), 240); strike(sc, c, fin, 0.016, 460);
+  drop(sc, 280, ring); await sc.wait(320);
+};
+/** Empress's Decree: a throne of light opens above the field and the sky is let down on one foe. */
+const astra_v2: Move = async (sc, c, h, _sp, foes) => {
+  const bs = beats(c.ab, c.maxIdx), id = foes[0], p = sc.viewPos(id), g = feet(sc, id); await cast(h, 'Ult', 18);
+  const dark = sc.add.rectangle(480, 270, 1400, 800, 0x03060a, 0).setDepth(20.5).setScrollFactor(0); void sc.tw(dark, { fillAlpha: sc.reducedEffects ? 0.2 : 0.55 }, 360); for (const x of foes) sc.spot.add(x);
+  const throne = grow(sc, 'ax/halo', { x: p.x, y: 120 }, 80, 360, 420, { depth: 23, tint: 0xffc94a }); void sc.tw(throne, { angle: 120 }, 1200, 'Linear'); sc.motes({ x: p.x, y: 140 }, 0xffc94a, 36, 'in', 600); await sc.wait(520); sc.say(c.snd.release);
+  const pillar = grow(sc, 'ax/x_pillar', { x: p.x, y: g.y + 10 }, 60, 200, 220, { oy: 0.95, depth: 36 }); for (let i = 0; i < bs.length - 1; i++) { impact(sc, 'ax/x_shards', p, 220); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.009, 150); await sc.wait(170); }
+  const fin = bs[bs.length - 1]; sc.hitstop(240); sc.camFlash(280, 255, 235, 170); void sc.pulse('ax/x_halo_burst', p.x, p.y, { w0: 180, w1: 760, ms: 600 }); void sc.pulse('ax/crush_ring', p.x, p.y, { w0: 140, w1: 700, ms: 560 }); quake(sc, g, 780, 0xffc94a); for (const t of at(c, fin, foes)) impact(sc, 'tf/hit_astra', sc.viewPos(t), 280); strike(sc, c, fin, 0.019, 520);
+  drop(sc, 300, throne, pillar); void sc.tw(dark, { fillAlpha: 0 }, 420).then(() => dark.destroy()); await sc.wait(360); sc.spot.clear();
+};
+
+export const FINISHER_MOVES: Record<Exclude<FinisherId, SignatureId | ArtId>, Move> = { kai_r0, kai_v1, kai_r2, kai_e2, kai_v3, ren_r0, ren_v1, ren_r2, sora_r0, sora_v1, sora_r2, vex_r0, vex_v1, vex_v2, astra_r0, astra_v1, astra_v2 };

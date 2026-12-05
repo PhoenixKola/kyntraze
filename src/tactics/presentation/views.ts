@@ -20,10 +20,13 @@ export const heroSheetKey = (hero: string, form: number, clip: string) => `tx-h-
 export const heroUrl = (hero: string, form: number, p: string) => `${ASSET_BASE}art/${HERO_ART[hero][form]}/east/${p}`;
 export const portraitUrl = (hero: string, form: number) => `${ASSET_BASE}${portraitPath(hero, form, 'tactics')}`;
 
+const ALIAS: [string, string[]][] = [['BasicPunch', ['Strike']], ['Jab', ['Strike']], ['Hook', ['Strike']], ['Kick', ['Strike']], ['Lunge', ['RunStrike', 'Strike']], ['Beam', ['CastE']], ['Sphere', ['CastR', 'CastQ']], ['Uppercut', ['CastQ']], ['Slam', ['CastR']], ['Pound', ['CastR']], ['VCharge', ['CastQ']], ['VRelease', ['CastR']], ['Guard', ['TxGuard']], ['Riposte', ['Strike']], ['NovaCharge', ['CastR']], ['Dive', ['Fly', 'Dash']], ['Blink', ['Dash']], ['Cyclone', ['CastE']], ['Rampage', ['Strike']], ['Strike1', ['Strike']], ['Strike2', ['Strike']], ['Strike3', ['Strike']], ['Strike4', ['Strike']]];
 export function parseClips(raw: unknown): ClipSet {
   const m = raw as { frame_width: number; frame_height: number; origin_px: [number, number]; animations: Record<string, { sheet: string; frames: number; fps: number; loop: boolean; events?: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number] }> };
   const out: ClipSet = {};
   for (const [k, a] of Object.entries(m.animations)) { const fw = a.frame_width ?? m.frame_width, fh = a.frame_height ?? m.frame_height, o = a.origin_px ?? m.origin_px; out[k] = { frames: a.frames, fps: a.fps, loop: a.loop, fw, fh, ox: o[0] / fw, oy: o[1] / fh, events: a.events ?? {} }; (out[k] as ClipInfo & { sheet?: string }).sheet = a.sheet; }
+  /* heroes authored after the Kai rigs name their clips for Rush: the shared acts ask for the Kai names and take these */
+  for (const [want, from] of ALIAS) if (!out[want]) { const src = from.map(n => out[n]).find(Boolean); if (src) out[want] = src; }
   return out;
 }
 export const clipSheet = (c: ClipInfo): string => (c as ClipInfo & { sheet: string }).sheet;

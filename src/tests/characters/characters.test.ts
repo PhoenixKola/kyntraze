@@ -26,7 +26,7 @@ const bad = (patch: Partial<CharacterDef>) => validateDefs([{ ...fixtureHero, st
 
 registerAstra();   // B65: the shipped Rush registrations of a published hero are made by the simulation entry; this test imports pieces
 /** modes Astra is published in (B65 Rush + Nexus, B66 adds the rest as each adapter lands); the others stay staged */
-const ASTRA_LIVE = ['rush', 'nexus', 'beasts', 'arena', 'convergence', 'legends'];
+const ASTRA_LIVE = ['rush', 'nexus', 'beasts', 'arena', 'convergence', 'legends', 'tactics'];
 describe('production catalog (UC01)', () => {
   it('is the shipped inventory (B65): five heroes, eleven transformations, 16 form states, five companions, five fusions', () => {
     expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);

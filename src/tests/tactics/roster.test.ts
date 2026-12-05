@@ -29,9 +29,9 @@ function foeStrikes(s: BattleState, foe: Actor, target: Actor, r: ReactionInput 
 const again = (s: BattleState, a: Actor) => { s.phase = 'command'; s.active = a.id; a.energy = 100; };
 
 describe('Tactics roster content', () => {
-  it('has four heroes and thirteen kits with their live names, and passes the content self-check', () => {
+  it('has five heroes and sixteen kits with their live names, and passes the content self-check', () => {
     expect(validateContent()).toEqual([]);
-    expect(KITS.map(k => `${HEROES[k.hero].name}/${k.form.name}`)).toEqual(['Kai/Base', 'Kai/Flarebound', 'Kai/Cometheart', 'Kai/Stillfire Apex', 'Ren/Base', 'Ren/Crimson Ascendant', 'Ren/Ashen Eclipse', 'Sora/Base', 'Sora/Azure Sovereign', 'Sora/Eventide Seraph', 'Vex/Base', 'Vex/Riftbound', 'Vex/Voidheart Exile']);
+    expect(KITS.map(k => `${HEROES[k.hero].name}/${k.form.name}`)).toEqual(['Kai/Base', 'Kai/Flarebound', 'Kai/Cometheart', 'Kai/Stillfire Apex', 'Ren/Base', 'Ren/Crimson Ascendant', 'Ren/Ashen Eclipse', 'Sora/Base', 'Sora/Azure Sovereign', 'Sora/Eventide Seraph', 'Vex/Base', 'Vex/Riftbound', 'Vex/Voidheart Exile', 'Astra/Base', 'Astra/Astral Dominion', 'Astra/Singularity Empress']);
     const names = (h: string, f: number) => HEROES[h].forms[f].abilities.filter(strikes).map(id => ABILITIES[id].name);
     expect(names('kai', 1)).toEqual(['Solar Barrage', 'Scatter Burst', 'Rising Flare', 'Sunfall Crucible', 'Solar Vortex']);
     expect(names('kai', 2)).toEqual(['Thunder Fangs', 'Meteor Drive', 'Dragonfang Rush', 'Cometbreaker Cannon', 'Thunderstar Breaker']);
@@ -55,7 +55,7 @@ describe('Tactics roster content', () => {
   });
   it('gives every form a distinct edge and limit and never sits above its tier ceiling', () => {
     for (const { form } of KITS.filter(k => k.form.id)) { expect(form.edge.length).toBeGreaterThan(10); expect(form.limit.length).toBeGreaterThan(10); const t = RULES.tiers[form.tier as 1 | 2 | 3]; expect(form.dmg).toBeLessThanOrEqual(t.dmg); expect(form.spd).toBeLessThanOrEqual(t.spd); expect(form.drain).toBe(t.drain); expect(form.maxActs).toBe(t.acts); }
-    expect(new Set(KITS.filter(k => k.form.id).map(k => k.form.edge)).size).toBe(9);
+    expect(new Set(KITS.filter(k => k.form.id).map(k => k.form.edge)).size).toBe(11);
     expect(HEROES.kai.forms[1].entry).toBe(65); for (const { hero, form } of KITS) if (form.id && !(hero === 'kai' && form.id === 1)) expect(form.entry).toBe(100);
   });
 });

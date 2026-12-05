@@ -42,6 +42,7 @@ export const STEPS: readonly Step[] = [
   fight('aether_normal', 'aetherfall', 'Pass the citadel watch'),
   fight('aether_elite', 'aetherfall', 'Break the bastion in the garden court'),
   scene('aether_mid'),
+  scene('astra_join', { recruit: 'astra' }),
   fight('aether_mixed', 'aetherfall', 'Survive the hunt on the observatory bridge'),
   scene('castellan_pre'),
   fight('castellan', 'aetherfall', 'Answer the Castellan with Kai', { needs: 'kai', title: 'The Castellan’s Echo' }),

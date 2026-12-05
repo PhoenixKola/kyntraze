@@ -1,10 +1,10 @@
 /** The campaign's written story: "The Far Side", an aftermath of Fracture Chronicles. Canon it builds on and never undoes: the four keepers knotted the Unbroken Line, the Sovereign's cutting ended, and the seam itself stayed open with something on the far side noticing. That something ("the Answer") has no shape of its own, so it wears what the hollow offices left behind. */
-export type Speaker = 'NARRATOR' | 'KAI' | 'REN' | 'SORA' | 'VEX' | 'MIRA' | 'OREN' | 'ILO' | 'SEF' | 'BRAM' | 'HESTA' | 'THE ANSWER';
+export type Speaker = 'NARRATOR' | 'KAI' | 'REN' | 'SORA' | 'VEX' | 'ASTRA' | 'MIRA' | 'OREN' | 'ILO' | 'SEF' | 'BRAM' | 'HESTA' | 'THE ANSWER';
 export interface Line { who: Speaker; text: string }
 export interface SceneDef { id: string; chapter: number; title: string; place: string; /** art key under art/tactics/story, or an area map for field talk */ art: string; lines: Line[] }
 
 const S = (id: string, chapter: number, title: string, place: string, art: string, lines: [Speaker, string][]): SceneDef => ({ id, chapter, title, place, art, lines: lines.map(([who, text]) => ({ who, text })) });
-const N: Speaker = 'NARRATOR', K: Speaker = 'KAI', R: Speaker = 'REN', O: Speaker = 'SORA', V: Speaker = 'VEX';
+const N: Speaker = 'NARRATOR', K: Speaker = 'KAI', R: Speaker = 'REN', O: Speaker = 'SORA', V: Speaker = 'VEX', AS: Speaker = 'ASTRA';
 
 const LIST: SceneDef[] = [
   /* ------------------------------------------------------------- chapter 1 */
@@ -86,6 +86,14 @@ const LIST: SceneDef[] = [
     [K, 'And now?'],
     [O, 'Now I think precision with nothing behind it is the thing we are fighting.'],
     [R, 'Good. Miss one on purpose. It will not know what to do.'],
+  ]),
+  S('astra_join', 3, 'The Weight of Stars', 'Aetherfall Citadel, the observatory bridge', 'map_aetherfall', [
+    [AS, 'You are walking where the bridge has already fallen once. Step on the lit stones only.'],
+    [O, 'Astra. The keeper of the Observatory. I thought the Aetherfall took you with it.'],
+    [AS, 'It took the floor. I stayed with the sky. Something below is pulling the cuts straight, and I know that weight.'],
+    [K, 'Then you know where it is anchored.'],
+    [AS, 'Everything has a weight. Take me with you, and I will show you what this one is made of.'],
+    [N, 'Orvath uncoils from the dark of the observatory dome, and the bridge holds.'],
   ]),
   S('castellan_pre', 3, 'The Gate Without a Crown', 'Aetherfall Citadel, the grand gate', 'map_aetherfall', [
     [K, 'The Castellan. I fought it standing still.'],
@@ -189,7 +197,7 @@ export const CHAPTERS: { n: number; name: string; area: string; hero: string; ar
 
 export const CREDITS: [string, string[]][] = [
   ['KYNTRAZE', ['Fracture Tactics', 'The Far Side']],
-  ['The keepers', ['Kai, bonded to the dragon', 'Ren, bonded to the fox', 'Sora, bonded to the phoenix', 'Vex, bonded to the guardian']],
+  ['The keepers', ['Kai, bonded to the dragon', 'Ren, bonded to the fox', 'Sora, bonded to the phoenix', 'Vex, bonded to the guardian', 'Astra, bonded to the leviathan']],
   ['Those who stayed', ['Mira, relay technician', 'Oren, gatewarden', 'Ilo, who listens', 'Sef, archivist', 'Bram, merchant', 'Hesta, lorekeeper']],
   ['Made with', ['Phaser, React and TypeScript', 'Hero rigs built in Blender', 'Illustration generated with ImageGen and finished by script', 'Music and sound from Fracture Rush']],
   ['', ['Thank you for keeping the watch.']],

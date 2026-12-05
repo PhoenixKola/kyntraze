@@ -57,6 +57,21 @@ export const CHOREO: Record<string, Choreo> = {
   sora_e2: c('rain', ['Sphere'], { fx: 'b34/sf_spear', hit: 'b34/sf_burst', ground: 'b34/sf_node', size: 100, call: true }),
   sora_r2: c('creature', ['Beam', 'Sphere'], { fx: 'b34/ph_front', hit: 'b34/sf_burst', ground: 'b34/sf_diagram', end: 'b34/sf_nova', size: 430, call: true }),
   sora_v2: c('orb', ['Sphere'], { fx: 'b34/sf_star', hit: 'b34/sf_burst', end: 'b34/ph_front', size: 340, call: true }),
+  /* Astra */
+  astra_attack0: c('combo', ['Strike'], { fx: 'ax/orbit_blade', hit: 'ax/impact', size: 110 }),
+  astra_q0: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/well_ring', size: 150, call: true }),
+  astra_e0: c('self', ['CastE'], { fx: 'ax/orbit_blade', ground: 'ax/halo', size: 150, call: true }),
+  astra_r0: c('field', ['CastR'], { fx: 'ax/well_core', hit: 'ax/impact', ground: 'ax/well_ring', size: 170, call: true }),
+  astra_attack1: c('combo', ['Strike', 'Strike'], { fx: 'ax/orbit_blade', hit: 'ax/impact', end: 'ax/x_swirl', size: 130, tint: 0x9fe0d8 }),
+  astra_q1: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 190, call: true }),
+  astra_e1: c('self', ['CastE'], { fx: 'ax/x_halo_burst', ground: 'ax/halo', size: 190, call: true }),
+  astra_r1: c('field', ['CastR'], { fx: 'ax/x_swirl', hit: 'ax/x_shards', ground: 'ax/well_ring', size: 200, call: true }),
+  astra_v1: c('orb', ['Ult'], { fx: 'ax/well_core', hit: 'ax/crush_ring', end: 'ax/x_rays', size: 260, call: true }),
+  astra_attack2: c('combo', ['Strike', 'Strike', 'Strike'], { fx: 'ax/shard', hit: 'ax/impact', end: 'ax/x_shards', size: 140, tint: 0xffc94a }),
+  astra_q2: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 220, call: true }),
+  astra_e2: c('self', ['CastE'], { fx: 'ax/x_pillar', ground: 'ax/halo', size: 220, call: true }),
+  astra_r2: c('field', ['CastR'], { fx: 'ax/x_swirl', hit: 'ax/x_shards', ground: 'ax/x_shockwave', end: 'ax/x_halo_burst', size: 240, call: true }),
+  astra_v2: c('orb', ['Ult'], { fx: 'ax/well_core', hit: 'ax/x_halo_burst', end: 'ax/x_rays', size: 300, call: true }),
   /* Vex */
   vex_attack0: c('combo', ['BasicPunch'], { fx: 'vex/rs_slash1', hit: 'vex/rs_impact', size: 120 }),
   vex_q0: c('self', ['Guard'], { fx: 'vg/r_mirror', ground: 'vex/rs_ring', size: 150, call: true }),
@@ -100,7 +115,7 @@ export const isPainted = (key: string) => key.startsWith('b33/') || key.startsWi
 export const isSequence = (key: string) => /^(fox|phx|vg|ko)\//.test(key);
 const DIRS: Record<string, [string, string]> = { ax: ['art/fx/astra', 'png'], b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'], tf: ['art/tactics/fx', 'webp'], bf: ['art/bosses/fx', 'png'] };
 /** B40 generated effect art: cue rings, clashes, barriers, per-hero impacts. Loaded in every battle. */
-export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed'].map(n => `tf/fx_${n}`).concat(['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'], ['kai', 'ren', 'sora', 'vex'].map(h => `tf/hit_${h}`));
+export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed'].map(n => `tf/fx_${n}`).concat(['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'], ['kai', 'ren', 'sora', 'vex', 'astra'].map(h => `tf/hit_${h}`));
 /** textures foe attacks draw, whoever is in the party */
 export const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bolt', 'prism-hit', 'rupture-burst', 'rupture-crater', 'shock-ring', 'aura-ring', 'blink-flash', 'blink-sigil', 'boss-burst', 'shield-block', 'warning-glyph', 'cone-strike'].map(n => `bf/${n}`)];
 /** beast mantles worn during Overdrive, per hero and form: [texture, offset x, offset y, width] from the feet */
@@ -116,8 +131,8 @@ export const STAGE_FX: Record<string, string[]> = {
   kai: ['kk/orb', 'kk/burst', 'kk/halo', 'kk/glyph', 'kk/pillar', 'kk/erupt', 'kk/sigil', 'kk/slash', 'kk/tpring', 'b14/bloom', 'b14/comet_streak', 'ko/comet_dragon', 'ko/comet_burst', 'ko/comet_orb', 'ko/still_orb', 'ko/still_burst', 'ko/flare_dragon', 'ko/flare_head', 'ko/flare_orb', 'ko/flare_burst', 'ko/still_dragon', 'ko/still_head', 'b32/ki_ring', 'b32/ki_star', 'b32/ki_crack', 'b32/ki_comet', 'b32/ks_cut', 'b32/ks_shards', 'b32/ks_sigil', 'b32/kl_strike', 'b32/kl_web', 'b32/kl_fork', 'ko/comet_head'],
   ren: ['ren/rs_meteor', 'ren/rs_fissure', 'ren/rs_ring', 'ren/rs_impact', 'fox/nova_orb', 'fox/nova_core', 'fox/paw_only', 'fox/activation', 'b32/rf_crater', 'b32/rf_front', 'b33/ef_head', 'b33/ef_jaw', 'b33/af_core', 'b33/af_erupt', 'b33/af_crater', 'b33/af_cinders', 'b33/ef_tails', 'b33/ef_paw', 'b33/af_claws', 'fox/tails_flare', 'fox/fist_l', 'fox/fist_r', 'fox/head_front', 'b32/rf_crater', 'ren/rs_fissure'],
   sora: ['sora/sm_needle', 'sora/sm_ring', 'sora/sm_ground', 'sora/sm_hit', 'sora/sl_vortex', 'phx/astral_orb', 'phx/astral_burst', 'phx/collapse_burst', 'phx/prison_form', 'phx/prison_shatter', 'phx/activation', 'phx/mark_sigil', 'b32/sc_star', 'b34/ph_front', 'b34/sf_feather', 'b34/sf_diagram', 'b34/sf_nova', 'b34/sf_node', 'b34/sf_star', 'b34/sf_burst', 'phx/collapse_vortex', 'b34/ph_wingback', 'b34/ph_tail', 'b34/ph_wingup', 'b34/ph_head', 'phx/head_side', 'b34/sf_burst'],
+  astra: ['ax/halo', 'ax/x_swirl', 'ax/x_shockwave', 'ax/x_halo_burst', 'ax/crush_ring', 'ax/impact', 'ax/orbit_blade', 'ax/shard', 'ax/well_core', 'ax/well_ring', 'ax/x_shards', 'ax/x_pillar', 'ax/x_rays', 'ax/od_back_2', 'ax/od_front_2'],
   vex: ['vex/rs_ring', 'vex/rs_impact', 'vg/r_portal', 'vg/r_fang', 'vg/r_fangcut', 'vg/r_slash', 'vg/r_seal', 'vg/r_ground', 'vg/g1_activation', 'vg/v_core', 'vg/v_implode', 'vg/v_erupt', 'vg/v_ground', 'vg/v_reveal_flash', 'vg/v_cut', 'b32/vv_seal', 'b32/vv_tear', 'b32/vv_flash', 'b32/vv_crescent', 'vg/r_pillar', 'vg/r_crack', 'vg/r_impact', 'vg/v_ring', 'vg/v_blade'],
-  astra: ['ax/halo', 'ax/x_swirl', 'ax/x_shockwave', 'ax/x_halo_burst', 'ax/crush_ring', 'ax/impact', 'ax/od_back_2', 'ax/od_front_2'],
 };
 /** [texture key, asset path] for every file behind one effect key. */
 export function fxFiles(key: string): [string, string][] {
