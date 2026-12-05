@@ -34,11 +34,12 @@ describe('Legends assets', () => {
     for (const name of ART) expect(existsSync(`public/art/legends/${CARD[name] ? `cards/${name}` : name}.webp`), name).toBe(true);
     for (const c of [...CARDS, ...FORMS]) {
       const a = c.actor; if (!a) continue;
-      if (a.kind === 'foe') { expect(FOE_ART[a.art], c.id).toBeTruthy(); expect(existsSync(`public/art/tactics/foe/${a.art}.webp`)).toBe(true); }
+      if (a.kind === 'foe' && (a as { own?: boolean }).own) expect(existsSync(`public/art/legends/foe/${a.art}.webp`), c.id).toBe(true);
+      else if (a.kind === 'foe') { expect(FOE_ART[a.art], c.id).toBeTruthy(); expect(existsSync(`public/art/tactics/foe/${a.art}.webp`)).toBe(true); }
       else if (a.kind === 'familiar') expect(existsSync(`public/art/fam/${a.art}_f0.webp`), c.id).toBe(true);
       else for (const side of ['east', 'west']) {
         const dir = `public/art/${a.hero}${c.stage ? `-f${c.stage}` : ''}/${side}`, m = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) as { animations: Record<string, { sheet: string }> };
-        for (const clip of ['Idle', 'Run', 'Hurt', 'Death', 'Sphere', KITS[c.id].clip]) { expect(m.animations[clip], `${c.id} ${side} ${clip}`).toBeTruthy(); expect(existsSync(`${dir}/${m.animations[clip].sheet}`)).toBe(true); }
+        for (const clip of ['Idle', 'Run', 'Hurt', 'Death', 'Sphere', KITS[c.id].clip]) { const AL: Record<string, string[]> = { BasicPunch: ['Strike'], Beam: ['CastE'], Sphere: ['CastR', 'CastQ'] }, an = m.animations[clip] ?? (AL[clip] ?? []).map(n => m.animations[n]).find(Boolean); expect(an, `${c.id} ${side} ${clip}`).toBeTruthy(); expect(existsSync(`${dir}/${an.sheet}`)).toBe(true); }
       }
       if (c.kind === 'form' || c.kind === 'overdrive' || c.kind === 'champion') { const r = REVEAL[c.hero!][c.stage!]; for (const [, path] of fxFiles(KITS[c.id].fx).concat(fxFiles(r.burst), fxFiles(r.ground), c.kind === 'overdrive' ? MANTLE[c.hero!]![c.stage!]!.flatMap(p => fxFiles(p[0])) : [])) expect(existsSync(`public/${path}`), `${c.id} ${path}`).toBe(true); }
     }

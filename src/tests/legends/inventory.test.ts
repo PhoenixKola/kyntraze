@@ -5,11 +5,11 @@ import { CARD, CARDS, isStandard } from '../../legends/content/cards';
 
 describe('card inventory', () => {
   const standard = CARDS.filter(c => isStandard(c.id));
-  it('has exactly 120 deckable cards, nine forms and four Overdrive states, none deckable', () => {
-    expect(standard.length).toBe(120);
+  it('has exactly 144 deckable cards, eleven forms and five Overdrive states, none deckable', () => {
+    expect(standard.length).toBe(144);
     const virtual = Object.values(CARD).filter(c => c.kind === 'form' || c.kind === 'overdrive');
-    expect(virtual.filter(c => c.kind === 'form').length).toBe(9);
-    expect(virtual.filter(c => c.kind === 'overdrive').length).toBe(4);
+    expect(virtual.filter(c => c.kind === 'form').length).toBe(11);
+    expect(virtual.filter(c => c.kind === 'overdrive').length).toBe(5);
     for (const c of virtual) expect(isStandard(c.id), c.id).toBe(false);
   });
   it('gives every card an illustration that is listed and exists on disk', () => {

@@ -19,7 +19,7 @@ const KINDS_INFO: { fr: string; name: string; text: ReactNode }[] = [
   { fr: 'fr_champion', name: 'Champion', text: <>Your hero. One per deck, stands in a slot and grows through its forms.</> }, { fr: 'fr_familiar', name: 'Familiar', text: <>The champion’s celestial companion. Fuses with it at the highest form.</> },
   { fr: 'fr_unit', name: 'Unit', text: <>Stands in one of your {RULES.slots} slots. Attacks and blocks.</> }, { fr: 'fr_deliberate', name: 'Deliberate Technique', text: <>Played on your turn. The enemy can answer it.</> },
   { fr: 'fr_reactive', name: 'Reactive Technique', text: <>Only answers an attack or another Technique.</> }, { fr: 'fr_relic', name: 'Relic', text: <>Equips one ally, one per unit, and stays with it.</> }, { fr: 'fr_field', name: 'Fracture', text: <>Fills your single field slot and changes the whole table.</> }];
-const KEY_ICON: Record<string, string> = { barrier: 'st_barrier', ward: 'st_ward', breach: 'st_breach', guard: 'st_guard', exhausted: 'st_tired', brand: 'st_ash', trace: 'st_trace', oath: 'st_oath' };
+const KEY_ICON: Record<string, string> = { barrier: 'st_barrier', ward: 'st_ward', breach: 'st_breach', guard: 'st_guard', exhausted: 'st_tired', brand: 'st_ash', trace: 'st_trace', oath: 'st_oath', weight: 'st_weight' };
 const Key = ({ k }: { k: string }) => <kbd>{k}</kbd>;
 /** The field guide: a chapter rail on the left and an illustrated page on the right, one chapter at a time. */
 export function Rules() {

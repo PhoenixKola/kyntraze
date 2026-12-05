@@ -19,7 +19,7 @@ export interface Reveal { card: string; side: Side; key: number; label: string }
 export interface Cue { key: number; kind: 'arrive' | 'phase' | 'finish'; title: string; text: string; boss: string }
 /** An adventure encounter: its engine setup, the encounter's deck and the label for the screen. */
 export interface Adventure { pve: PveSetup; foe: string[]; id: string; name: string }
-const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark' } as const;
+const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark', weight: 'Gravity Weight' } as const;
 
 /** One readable line for an event, from your side of the table. */
 export function describe(e: GameEvent, snap: Snap): string {

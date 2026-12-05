@@ -18,12 +18,13 @@ export class AstraFxView {
   constructor(private readonly scene: Phaser.Scene, private readonly mine = true) {
     this.ground = scene.add.graphics().setDepth(4.2); this.glow = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD);
   }
-  cameraZoom() { return this.zoom; } takeHitstop() { const v = this.hitstop; this.hitstop = 0; return v; } takeShake() { const v = this.shake; this.shake = 0; return v; }
+  cameraZoom() { return this.zoom; } takeHitstop() { const v = this.hitstop; this.hitstop = 0; return v; } /** Phaser's camera shake takes a fraction of the view (about 0.002 to 0.012), never pixels: the old 3..9 threw the whole world off screen for a frame (the black flash on Q) */
+  takeShake() { const v = this.shake; this.shake = 0; return Math.min(0.011, v * 0.0014); }
   /** pooled additive image; returns false when the authored texture is not loaded (the caller draws the procedural fallback) */
-  private put(name: string, x: number, y: number, scale: number, alpha: number, rot = 0, tint?: number, depth = 10.7): boolean {
+  private put(name: string, x: number, y: number, scale: number, alpha: number, rot = 0, tint?: number, depth = 10.7, oy = 0.5): boolean {
     const key = heroFxKey('astra', name); if (!this.scene.textures.exists(key) || alpha <= 0.01) return false;
     let im = this.imgs[this.used]; if (!im) { if (this.imgs.length >= 80) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.7); this.imgs.push(im); }
-    this.used++; im.setTexture(key).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(scale).setAlpha(Math.min(1, alpha)).setRotation(rot); if (tint !== undefined) im.setTint(tint); else im.clearTint(); return true;
+    this.used++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(scale).setAlpha(Math.min(1, alpha)).setRotation(rot); if (tint !== undefined) im.setTint(tint); else im.clearTint(); return true;
   }
   private crescent(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, rot: number, col: number, a: number) {
     const pts: Phaser.Math.Vector2[] = [], n = 10; for (let i = 0; i <= n; i++) { const u = -1.15 + (2.3 * i) / n; pts.push(new Phaser.Math.Vector2(Math.cos(u) * r, Math.sin(u) * r)); }
@@ -51,10 +52,19 @@ export class AstraFxView {
       }
     }
   }
+  private warm = 0;
+  /** The first frame an effect type is drawn compiles its pipeline and uploads its textures; on slow machines that frame came out black. Everything the hero can draw is drawn once, nearly invisible, in the first frames of the run so the cost is paid up front. */
+  private warmUp(wx: number, wy: number, tint: number) {
+    const names = ['aura', 'orbit_blade', 'shard_0', 'shard_1', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark', 'x_pillar', 'x_shockwave', 'x_swirl', 'x_rays', 'x_halo_burst', 'x_shards', 'odback_f00', 'odhead_f00', 'odfront_f00', 'odback_f10', 'odback_f20'];
+    for (const n of names) this.put(n, wx, wy - 40, 0.2, 0.01, 0, tint);
+    this.ground.fillStyle(DEEP, 0.01).fillEllipse(wx, wy, 40, 20); this.ground.lineStyle(2, tint, 0.01).strokeEllipse(wx, wy, 60, 30).beginPath().moveTo(wx - 10, wy).lineTo(wx + 10, wy).strokePath();
+    this.glow.fillStyle(tint, 0.01).fillCircle(wx, wy, 6); this.glow.lineStyle(2, IVORY, 0.01).strokeCircle(wx, wy, 12).beginPath().moveTo(wx, wy).lineTo(wx + 8, wy - 8).strokePath(); this.crescent(this.glow, wx, wy, 8, 0.5, tint, 0.01);
+  }
   update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number) {
     this.t += dt; this.used = 0; this.ground.clear(); this.glow.clear(); for (const im of this.imgs) im.setVisible(false);
     this.zoom += (1 - this.zoom) * Math.min(1, dt * 4);
     if (!this.mine) { this.events(s, reduced); } else this.events(s, reduced);
+    if (this.warm < 4) { this.warm++; this.warmUp(wx, wy, FORM_TINT[Math.min(2, s.player.form)]); }
     const a = s.hx.ax, p = s.player, f = Math.min(2, p.form), tint = FORM_TINT[f], live = s.phase === 'running' || s.phase === 'victory', hx = wx, hy = wy - 30;
     // ---- Gravity Crush: boundary during windup, inward flow while it pulls, lift columns for the Empress
     const c = s.hx.act;
@@ -83,7 +93,7 @@ export class AstraFxView {
       for (const h of a.shards) {
         const out = h.t < h.hitT, u = out ? ease(h.t / h.hitT) : ease((h.t - h.hitT) / Math.max(0.05, h.dur - h.hitT)), x = out ? h.x0 + (h.tx - h.x0) * u : h.tx + (hx - h.tx) * u, y = out ? h.y0 + (h.ty - 16 - h.y0) * u : h.ty - 16 + (hy - h.ty + 16) * u;
         const ang = Math.atan2(out ? h.ty - 16 - h.y0 : hy - h.ty, out ? h.tx - h.x0 : hx - h.tx) + (h.n % 2 ? 0.5 : -0.5) * (1 - u);
-        if (!this.put(`shard_${Math.floor(this.t * 20 + h.n) % 4}`, x, y, 0.62 * (this.scale / 0.5), 1, ang + (this.t * 14 * (h.n % 2 ? 1 : -1)) * 0, f === 0 ? undefined : tint)) this.crescent(this.glow, x, y, 9, ang, tint, 0.95);
+        if (!this.put(`shard_${Math.floor(this.t * 20 + h.n) % 4}`, x, y, 0.4 * (this.scale / 0.5), 1, ang + (this.t * 14 * (h.n % 2 ? 1 : -1)) * 0, f === 0 ? undefined : tint)) this.crescent(this.glow, x, y, 9, ang, tint, 0.95);
         this.glow.lineStyle(2, tint, 0.35 * (1 - u)).beginPath().moveTo(x, y).lineTo(x - Math.cos(ang) * 18, y - Math.sin(ang) * 18).strokePath();
       }
       const o = a.orbit; if (o) {
@@ -112,16 +122,19 @@ export class AstraFxView {
   private extras(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, f: number) {
     const p = s.player, S = this.scale / 0.5, H = 154 * this.scale, cy = wy - H * 0.5, on = p.odT > 0 && !s.cinema && p.hp > 0;
     this.odK += ((on ? 1 : 0) - this.odK) * Math.min(1, dt * (on ? 7 : 5));
-    if (this.odK > 0.02 && !reduced) {   // the spirit serpent wraps her body: its rear strands pass behind her, the head and front coil in front
-      const k = this.odK * Math.min(1, p.odT / 0.7 + 0.2), sway = Math.sin(this.t * 2.1) * 0.05, pulse = 1 + Math.sin(this.t * 3.4) * 0.03, dh = (H * 1.35) / 360;
-      this.put(`od_back_${f}`, wx, cy - 2, dh * pulse, 0.85 * k, -sway, undefined, 8.7); this.put(`od_front_${f}`, wx + 2, cy - 4, dh * pulse, 0.9 * k, sway, undefined, 10.5);
-      if (Math.floor(this.t * 6) % 3 === 0) this.glow.fillStyle(tint, 0.1 * k).fillEllipse(wx, wy - 4, 62 * S, 18 * S);
+    if (this.odK > 0.02 && !reduced) {   // the spirit of Orvath stands around her: its body arches high behind her, the head rears over her shoulder, a coil crosses in front of her feet (the same layered idea as the other heroes' Overdrive beasts)
+      const k = this.odK * Math.min(1, p.odT / 0.7 + 0.2), dir = s.player.aimX < -0.15 ? -1 : 1, fr = Math.floor(this.t * 7) % 4, nx = (fr + 1) % 4, bl = (this.t * 7) % 1, sway = Math.sin(this.t * 1.7) * 3 * S, rise = (1 - Math.min(1, (ASTRA.od.duration - p.odT) / 0.5)) * 24;
+      const set = (n: string, x: number, y: number, h: number, a: number, rot: number, depth: number, oy: number, flip = false) => { for (const [fi, aa] of [[fr, a * (1 - bl)], [nx, a * bl]] as const) { const key = heroFxKey('astra', `${n}_f${f}${fi}`); if (aa > 0.02 && this.scene.textures.exists(key)) { const im = this.imgs[this.used] ?? (this.imgs.length < 80 ? this.imgs[this.imgs.push(this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD)) - 1] : null); if (!im) continue; this.used++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale((flip ? -1 : 1) * h / im.height, h / im.height).setAlpha(Math.min(1, aa)).setRotation(rot).clearTint(); } } };
+      set('odback', wx - dir * 4 * S + sway, wy + 10 * S + rise, H * 2.0, 0.78 * k, 0, 8.8, 0.95, dir < 0);
+      set('odhead', wx + dir * H * 0.5 + sway * 0.6, wy - H * 1.02 + rise, H * 0.82, 0.92 * k, dir * 0.06 * Math.sin(this.t * 2.4), 10.45, 0.5, dir < 0);
+      set('odfront', wx + dir * 2 * S, wy - H * 0.12 + rise * 0.4, H * 0.52, 0.86 * k, 0, 10.5, 0.5, dir < 0);
+      this.glow.fillStyle(tint, 0.1 * k).fillEllipse(wx, wy - 2, 90 * S, 26 * S);
     }
     const c = s.cinema;
     if (!c || p.hp <= 0) { this.xf.t = -1; this.xf.broke = false; this.xf.flashed = false; return; }
     const to = Math.min(2, Math.max(1, c.to || p.form)), tt = FORM_TINT[to], t = c.t, g = Math.min(1, t / Math.max(0.1, c.breakAt)), post = Math.max(0, t - c.commitAt), fade = Math.max(0, 1 - post / Math.max(0.5, c.dur - c.commitAt)), long = c.first ? 1 : 0.7;
     if (t < c.commitAt) {   // gather: a pillar of light, crescents spiralling in, the lens tightening
-      this.put('x_pillar', wx, wy + 6, (H * 1.9 * g) / 320, 0.85 * g, 0, tt, 9.6); this.put('x_swirl', wx, cy, (H * (1.9 - 1.0 * g) * 1.0) / 320 * long + 0.001, 0.8 * g, -t * 3.2, tt, 9.6);
+      this.put('x_pillar', wx, wy + 6, (H * 1.9 * g) / 320, 0.85 * g, 0, tt, 9.6, 1); this.put('x_swirl', wx, cy, (H * (1.9 - 1.0 * g) * 1.0) / 320 * long + 0.001, 0.8 * g, -t * 3.2, tt, 9.6);
       this.ground.lineStyle(3, tt, 0.5 * g).strokeEllipse(wx, wy + 2, H * (2.2 - 1.6 * g), H * (2.2 - 1.6 * g) * ELL);
     }
     if (t >= c.breakAt && !this.xf.broke) { this.xf.broke = true; this.hitstop = Math.max(this.hitstop, 90); if (!reduced) { this.shake = Math.max(this.shake, 5); this.scene.cameras.main.flash(c.first ? 260 : 150, (tt >> 16) & 255, (tt >> 8) & 255, tt & 255, true); } }
@@ -129,7 +142,7 @@ export class AstraFxView {
       const u = Math.min(1, (t - c.breakAt) / 0.7);
       this.put('x_rays', wx, cy, ((H * (0.8 + 2.4 * u)) / 320) * long, 0.95 * (1 - u) ** 0.8 * (t < c.commitAt + 0.4 ? 1 : fade), t * 0.6, tt, 9.7);
       this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * ease(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
-      if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.85 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.8 * fade, post * 0.15, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.7 * fade, 0, tt, 9.4); }
+      if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.85 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.7 * fade, 0, tt, 9.4, 1); }
     }
     this.xf.t = t;
   }

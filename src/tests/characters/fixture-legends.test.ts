@@ -31,7 +31,7 @@ describe('B64.1/2 fixture champion through the real Legends engine', () => {
     expect([CARDS.length, FORMS.length, Object.keys(CARD).length, LEGENDS_HEROES.length]).toEqual(n);
   });
   it('is discoverable without editing generic filters, its starter deck is legal, shipped inventory is intact, and the fixture changes the content hash only while registered', () => {
-    expect(LEGENDS_HEROES as string[]).toContain(H); expect(deckProblem(deck())).toBeNull(); expect(CARDS.filter(c => (c.allegiance as string) !== H).length).toBe(120); expect(FORMS.filter(f => (f.allegiance as string) !== H).length).toBe(13);
+    expect(LEGENDS_HEROES as string[]).toContain(H); expect(deckProblem(deck())).toBeNull(); expect(CARDS.filter(c => (c.allegiance as string) !== H).length).toBe(144); expect(FORMS.filter(f => (f.allegiance as string) !== H).length).toBe(16);
     expect(isStandard(`${H}_prism`)).toBe(true); expect(TOP[H]).toBe(2); expect(contentHash()).not.toBe(hashBefore);
     expect(CARDS.filter(c => (c.allegiance as string) === H).every(c => c.kind !== 'form' && c.kind !== 'overdrive')).toBe(true);
     const bad = deck(); bad[0] = 'fixture-draft_champion'; expect(deckProblem(bad)).toMatch(/Unknown card/);
@@ -58,8 +58,8 @@ describe('B64.1/2 fixture champion through the real Legends engine', () => {
     expect(t.outcome).not.toBeNull(); expect(t.outcome!.winner).toBe(0);
     void held;
   });
-  it('undo removes every trace; the production inventory is exactly the shipped 120 + 13', () => {
-    undo(); restoreReg(); expect(LEGENDS_HEROES as string[]).not.toContain(H); expect(CARDS.length).toBe(120); expect(FORMS.length).toBe(13); expect(CARD[`${H}_champion`]).toBeUndefined(); expect(contentHash()).toBe(hashBefore);
+  it('undo removes every trace; the production inventory is exactly the shipped 144 + 16', () => {
+    undo(); restoreReg(); expect(LEGENDS_HEROES as string[]).not.toContain(H); expect(CARDS.length).toBe(144); expect(FORMS.length).toBe(16); expect(CARD[`${H}_champion`]).toBeUndefined(); expect(contentHash()).toBe(hashBefore);
     restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerLegendsHero(legendsFixture(), activeRegistry() as never);
   });
 });

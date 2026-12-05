@@ -16,7 +16,7 @@ const nice = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
 export const ALLEGIANCE = new Proxy({} as Record<Allegiance, string>, { get: (_t, k) => (k === 'neutral' ? 'Neutral' : nice(activeRegistry().get(String(k))?.name ?? String(k))) });
 /** allegiance is told by shape as well as colour */
 export const SIGIL = new Proxy({} as Record<Allegiance, string>, { get: (_t, k) => { if (k === 'neutral') return '●'; const i = activeRegistry().all.findIndex(c => c.id === String(k)); return SIGILS[(i < 0 ? 0 : i) % SIGILS.length]; } });
-const WORDS: [keyof typeof KEYWORDS, RegExp][] = [['barrier', /barrier/i], ['ward', /\bward\b/i], ['breach', /breach/i], ['guard', /\bguard \d/i], ['brand', /brand/i], ['trace', /star trace/i], ['oath', /oath[- ]mark/i]];
+const WORDS: [keyof typeof KEYWORDS, RegExp][] = [['barrier', /barrier/i], ['ward', /\bward\b/i], ['breach', /breach/i], ['guard', /\bguard \d/i], ['brand', /brand/i], ['trace', /star trace/i], ['oath', /oath[- ]mark/i], ['weight', /gravity weight|weight/i]];
 export const keywordsIn = (c: CardDef) => { const text = `${c.text} ${c.boost?.text ?? ''}`; return WORDS.filter(([k, re]) => c.keywords?.includes(k as 'barrier') || c.innate?.includes(k as 'breach') || re.test(text)).map(([k]) => KEYWORDS[k]); };
 
 export function CardArt({ card }: { card: string }) {

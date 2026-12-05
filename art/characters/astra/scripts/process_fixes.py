@@ -38,4 +38,11 @@ if os.path.exists(f'{F}/branch_icons.png'):
     for k, id_ in enumerate(ids):
         c, r = k % 3, k // 3; cell = s.crop((c * W // 3, r * H // 2, (c + 1) * W // 3, (r + 1) * H // 2)); cell = cell.crop(cell.getchannel('A').getbbox()); cell = cell.resize((128, round(cell.height * 128 / cell.width)), Image.LANCZOS); cell.save(f'{PUB}/art/b22/ic_{id_}.png', optimize=True)
     done.append('branch_icons')
+for src, key, H in (('od_back4', 'odback', 380), ('od_head4', 'odhead', 260), ('od_front4', 'odfront', 200)):
+    if not os.path.exists(f'{F}/{src}.png'): continue
+    for r in range(3):
+        row = [lum_alpha(c) for rr, cc, c in cells(f'{F}/{src}.png', 4, 3) if rr == r]
+        boxes = [Image.fromarray((al > 30).astype(np.uint8) * 255).getbbox() for _, al in row]; u = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+        for c, (im, al) in enumerate(row): im.crop(u).resize((round((u[2] - u[0]) * H / (u[3] - u[1])), H), Image.LANCZOS).save(f'{FX}/{key}_f{r}{c}.png', optimize=True)
+    done.append(src)
 print('done', done)
