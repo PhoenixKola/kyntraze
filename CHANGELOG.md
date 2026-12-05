@@ -1,5 +1,13 @@
 # Changelog
 
+## B65 Astra, Gravity Sovereign, and Orvath (Fracture Rush + the Nexus)
+
+- A fifth runner: Astra, a gravity controller with three looks that change her hair (obsidian-black, then silver-white with deep-teal tips, then molten gold), and her companion Orvath. Orbital Shards, Gravity Crush, Orbit Blades, Event Horizon, the earned Worldbreaker ultimate, the Leviathan Coil familiar and the Infinite Horizon fusion; every pull, hit count and projectile absorb is bounded and deterministic.
+- Art: three full sprite sets (13 clips, four directions), Orvath in three forms with effects and fusion art, portraits, crests, per-form ability icons and effect sprites, all generated with ImageGen and assembled by the scripts in `art/characters/astra`; 27 original sound effects (`scripts/astra-synth.py`).
+- Rush: hero select (paged roster, per-form tabs, real kit), HUD and tooltips from the kit, transform picker, Records, victory pose, solo, local and online co-op (protocol 4), Odyssey stage transfer. Nexus: avatar, Orvath, form follows the earned stage, a gravity anchor in the Combat Sanctum with dialogue.
+- Framework: namespaced acts and events, generic earned stages, `HeroCombat` cancel / interrupt / clear, shared Overdrive and ultimate registries, mode-scoped hero id types, a data-driven renderer for registered heroes. Tactics, Legends, Convergence, Beasts and Arena stay unchanged (staged for B66).
+- Docs: `docs/project/B65-STATUS.md`, `NEW-CHARACTER-GUIDE.md` (lessons from Astra).
+
 ## B64.1 Character framework completion
 
 - Rush form lifecycle (choices, cinematic timing, events, Drive drain, end, reveal progress) is owned by a registered `FormPolicy`; the four shipped heroes are four policies with identical numbers (same-seed parity with the pre-B64 build verified). Forms are ordered stages with no fixed ceiling; new heroes use `ascensionPolicy()`.

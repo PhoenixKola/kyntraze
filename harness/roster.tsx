@@ -8,8 +8,8 @@ import { crowd } from '../src/tests/characters/fixtures';
 import { AvatarPicker } from '../src/nexus/ui/Panels';
 import '../src/nexus/ui/nexus63.css';
 
-const n = Math.max(4, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
-const fixtures = crowd(n - 4).map((c, i) => ({ ...c, status: 'published' as const, name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`, title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY' }));
+const n = Math.max(PRODUCTION.length, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
+const fixtures = crowd(n - PRODUCTION.length).map((c, i) => ({ ...c, status: 'published' as const, name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`, title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY' }));
 provideRegistry(createRegistry([...PRODUCTION, ...fixtures]) as never);
 function App() {
   const [avatar, setAvatar] = useState<string>(new URLSearchParams(location.search).get('pick') ?? 'kai'); const [app, setApp] = useState(0), [hide, setHide] = useState(false);

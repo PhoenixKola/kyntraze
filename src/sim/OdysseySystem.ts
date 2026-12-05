@@ -98,6 +98,7 @@ function resetFighter(s: GameState, place: { x: number; y: number }) {
   const p = s.player; s.cast = null; s.sphere = null; s.blasts = []; s.echoes = []; s.selector.open = false; s.cinema = null;
   const hx = s.hx; hx.act = null; hx.bolts = []; hx.orbs = []; hx.echoOrbs = []; hx.orbPhase = 'none'; hx.orbT = 0; hx.rings = []; hx.pending = []; hx.arcs = []; hx.traces = []; hx.brands = []; hx.sf = []; hx.vf = [];
   if (hx.kk) { hx.kk.shots = []; hx.kk.clone = null; hx.kk.pillars = []; hx.kk.riseHits = {}; hx.kk.riseDir = null; hx.kk.crucible = null; }
+  if (hx.ax) hx.ax = undefined;   // B65: a registered hero's blades, wells and shards belong to the old world
   if (s.b22.ult.act) s.b22.ult.act = null;
   p.dashRemaining = 0; p.dashDx = 0; p.dashDy = 0; p.vx = 0; p.vy = 0; p.flyOn = false; p.flyT = 0; p.flyHold = 0; p.air = 0; p.invulnerable = Math.max(p.invulnerable, 2);
   p.x = place.x; p.y = place.y; s.b22.dashStart = null; s.b22.bearings = [];

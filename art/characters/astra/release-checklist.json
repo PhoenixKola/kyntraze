@@ -12,11 +12,12 @@
     "online registry agreement"
   ],
   "humanReviewed": [
-    "original silhouette per form",
-    "final form exceptional with VFX off",
-    "companion personality and motion",
-    "balance and playtest in all six games",
-    "responsive UI screenshots",
-    "normal-speed animation review"
-  ]
+    "original silhouette per form (OWNER REVIEW OPEN)",
+    "final form exceptional with VFX off (OWNER REVIEW OPEN)",
+    "companion personality and motion (OWNER REVIEW OPEN)",
+    "balance and playtest in all six games (OWNER REVIEW OPEN)",
+    "responsive UI screenshots (OWNER REVIEW OPEN)",
+    "normal-speed animation review (OWNER REVIEW OPEN)"
+  ],
+  "status": "published for Rush and the Nexus (B65); see docs/project/B65-STATUS.md"
 }

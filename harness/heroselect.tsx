@@ -1,4 +1,4 @@
-/** TEST-ONLY harness (not a production build input): the real Rush HeroSelect against an isolated registry of the shipped four plus N synthetic identities: ?n=5|8|12. */
+/** TEST-ONLY harness (not a production build input): the real Rush HeroSelect against an isolated registry of the shipped five plus synthetic (n = total) identities: ?n=5|8|12. */
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { PRODUCTION } from '../src/characters/catalog';
@@ -32,8 +32,8 @@ import '../src/app/b30-2.css';
 import '../src/app/b31.css';
 import '../src/app/b35.css';
 import '../src/app/b31b.css';
-const n = Math.max(4, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
-const fixtures = crowd(n - 4).map((c, i) => ({ ...c, status: 'published' as const, name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`, title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY' }));
+const n = Math.max(PRODUCTION.length, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
+const fixtures = crowd(n - PRODUCTION.length).map((c, i) => ({ ...c, status: 'published' as const, name: i === 0 ? 'AN EXTREMELY LONG SYNTHETIC NAME' : `TESTER ${i + 1}`, title: i % 3 === 0 ? 'A VERY LONG SYNTHETIC TITLE LINE' : 'TEST ONLY' }));
 provideRegistry(createRegistry([...PRODUCTION, ...fixtures]) as never);
 for (const f of fixtures) {
   const forms: FormView[] = f.forms.map((fm, k) => ({ k: k === 0 ? 'base' : `f${k}`, label: k === 0 ? 'Base' : fm.name, full: fm.name, kitIcon: 'base', sheet: `art/${fm.animFolder}/south/sheets/kai_south_idle.png`, frame: [152, 167], how: k === 0 ? 'Always available' : 'Test unlock' }));

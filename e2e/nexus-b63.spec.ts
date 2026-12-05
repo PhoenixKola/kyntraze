@@ -55,9 +55,9 @@ test('save isolation: title, walking, dialogue, travel, avatar and map leave eve
   const nexus = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-nexus-v1-qa') ?? 'null')); expect(nexus.avatar).toBe('sora'); expect(nexus.v).toBe(1);
 });
 
-test('avatars: all four heroes and familiars load without errors and persist', async ({ page }) => {
+test('avatars: all five heroes and familiars load without errors and persist', async ({ page }) => {
   const errs = errors(page); await enter(page);
-  for (const h of ['ren', 'sora', 'vex', 'kai']) { await page.keyboard.press('c'); await page.getByTestId(`avatar-${h}`).click(); await page.getByTestId('avatar-done').click(); await page.waitForTimeout(1500); await expect(page.getByTestId('hud-avatar')).toContainText(h, { ignoreCase: true }); }
+  for (const h of ['ren', 'sora', 'vex', 'astra', 'kai']) { await page.keyboard.press('c'); await page.getByTestId(`avatar-${h}`).click(); await page.getByTestId('avatar-done').click(); await page.waitForTimeout(1500); await expect(page.getByTestId('hud-avatar')).toContainText(h, { ignoreCase: true }); }
   await page.keyboard.press('c'); await page.getByTestId('hide-familiar').check(); await page.getByTestId('avatar-done').click();
   await page.reload(); await page.getByTestId('nexus-city-button').click(); await city(page); await page.waitForTimeout(900);
   const p = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-nexus-v1-qa')!)); expect(p.avatar).toBe('kai'); expect(p.prefs.hideFamiliar).toBe(true); expect(errs).toEqual([]);

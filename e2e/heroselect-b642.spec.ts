@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-/** B64.2: the real Rush HeroSelect with 4, 5, 8 and 12 eligible heroes (shipped four + synthetic clones) at the four layouts. */
+/** B64.2: the real Rush HeroSelect with 4, 5, 8 and 12 eligible heroes (the shipped five + synthetic clones; n is the total) at the four layouts. */
 const SIZES = [{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 960, h: 540 }, { w: 640, h: 360 }];
 const open = async (page: Page, n: number, pick?: string) => { await page.goto(`/harness/heroselect.html?n=${n}${pick ? `&pick=${pick}` : ''}`); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(600); };
 const metrics = (page: Page) => page.evaluate(() => {
@@ -11,10 +11,10 @@ const metrics = (page: Page) => page.evaluate(() => {
   return { cards: cards.length, outside: cards.filter(out).length, overlap, deployIn: !!deploy && !out(deploy), pager: !!document.querySelector('[data-testid="hero-page"]'), docOverflowX: document.documentElement.scrollWidth - vw, backIn: back ? !out(back) : null,
     clippedText: cards.filter(c => [...c.querySelectorAll('b,small')].some(t => (t as HTMLElement).scrollWidth > (t as HTMLElement).clientWidth + 1 && getComputedStyle(t).textOverflow !== 'ellipsis')).length };
 });
-for (const n of [4, 5, 8, 12]) for (const v of SIZES) {
+for (const n of [5, 6, 8, 12]) for (const v of SIZES) {
   test(`hero select with ${n} heroes at ${v.w}x${v.h}`, async ({ page }) => {
     await page.setViewportSize({ width: v.w, height: v.h }); await open(page, n); await page.screenshot({ path: `test-results/b64-roster/rush-${n}-${v.w}x${v.h}.png` });
-    const m = await metrics(page); expect(m.cards).toBe(Math.min(n, n > 5 ? 5 : 4 + (n - 4))); expect(m.outside).toBe(0); expect(m.overlap).toBe(false); expect(m.deployIn).toBe(true); expect(m.docOverflowX).toBeLessThanOrEqual(1); expect(m.clippedText).toBe(0); expect(m.pager).toBe(n > 5);
+    const m = await metrics(page); expect(m.cards).toBe(Math.min(n, 5)); expect(m.outside).toBe(0); expect(m.overlap).toBe(false); expect(m.deployIn).toBe(true); expect(m.docOverflowX).toBeLessThanOrEqual(1); expect(m.clippedText).toBe(0); expect(m.pager).toBe(n > 5);
   });
 }
 test('12 heroes: selection, preview, form tabs, paging, keyboard reach, focus landing and confirm', async ({ page }) => {

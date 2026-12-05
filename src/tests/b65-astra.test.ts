@@ -42,6 +42,17 @@ describe('B65 Astra: registration and identity', () => {
   });
 });
 
+describe('B65 Astra: the transformation contour follows the hair colour', () => {
+  it('base has none, Dominion is teal-silver, Empress is gold; no borrowed Ren/Sora/Vex palette', async () => {
+    const { formKey, edgePalette, RING_TINT } = await import('../game/render/edgePalette');
+    expect(formKey('astra', 0)).toBeNull(); expect(formKey('astra', 1)).toBe('astra1'); expect(formKey('astra', 2)).toBe('astra2');
+    const hue = (c: number[]) => { const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn || 1e-9; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return ((h * 60) + 360) % 360; };
+    expect(hue(edgePalette('astra1').c2)).toBeGreaterThan(160); expect(hue(edgePalette('astra1').c2)).toBeLessThan(200);   // teal
+    expect(hue(edgePalette('astra2').c2)).toBeGreaterThan(35); expect(hue(edgePalette('astra2').c2)).toBeLessThan(55);   // gold
+    expect(RING_TINT.astra1).toBe(0x7fe0d6); expect(RING_TINT.astra2).toBe(0xffc94a);
+  });
+});
+
 describe('B65 Astra: Orbital Shards', () => {
   it('launches bounded crescents that hit the nearest enemy and never exceed the shard cap', () => {
     const { sim, s } = setup(0, [[1250, 800]]); s.player.attackClock = 0; run(sim, 3.0, idle());
@@ -115,4 +126,32 @@ describe('B65 Astra: shipped art honours the manifest contract', () => {
     const l = JSON.parse(readFileSync('public/audio/astra/loudness.json', 'utf8')) as Record<string, { peak_dBFS: number; seconds: number }>; expect(Object.keys(l).length).toBeGreaterThanOrEqual(26);
     for (const [n, v] of Object.entries(l)) { expect(existsSync(`public/audio/astra/${n}.wav`), n).toBe(true); expect(v.peak_dBFS, n).toBeLessThan(-1); expect(v.seconds, n).toBeLessThan(4); }
   });
+});
+
+describe('B65 Astra: online and co-op', () => {
+  it('her extension state (orbit blades, wells, shards, lens) reaches a client snapshot and clears when it ends', async () => {
+    const { applySnapshot, blankClientState, toSnapshot } = await import('../net/snapshot');
+    const sim = new Simulation(7, 'gloam', true, true, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2 }); sim.joinPartner({ ...NO_CONFIG, hero: 'kai' }, 'online', ['A', 'B']);
+    const s = sim.state; s.spawnTimer = 1e9; s.nextFlanker = 1e9; s.player.hp = s.player.maxHp = 1e6; s.enemies = [foe(100, 1300, 800)];
+    sim.step(DT, idle({ beam: true }), idle()); for (let k = 0; k < 20; k++) sim.step(DT, idle(), idle()); sim.step(DT, idle({ sphere: true }), idle()); for (let k = 0; k < 20; k++) sim.step(DT, idle(), idle());
+    expect(s.hx.ax?.orbit).toBeTruthy(); expect(s.hx.ax?.wells.length).toBeGreaterThan(0);
+    const client = blankClientState(7, 'gloam'); applySnapshot(client, JSON.parse(JSON.stringify(toSnapshot(s, 1, 0))));
+    expect(client.hero).toBe('astra'); expect(client.hx.ax?.orbit?.n).toBe(s.hx.ax!.orbit!.n); expect(client.hx.ax?.wells.length).toBe(s.hx.ax!.wells.length); expect(client.earnedStage).toBe(2);
+    s.hx.ax = undefined; applySnapshot(client, JSON.parse(JSON.stringify(toSnapshot(s, 2, 0)))); expect(client.hx.ax).toBeUndefined();
+  });
+  it('a co-op run with Astra and another hero steps deterministically (same seed, same inputs, same state)', () => {
+    const mk = () => { const sim = new Simulation(11, 'gloam', true, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2 }); sim.joinPartner({ ...NO_CONFIG, hero: 'ren' }, 'local', ['A', 'B']); return sim; };
+    const a = mk(), b = mk(); for (let k = 0; k < 600; k++) { const i = idle({ beam: k === 30, q: k === 90, sphere: k === 200, x: k % 120 < 60 ? 1 : -1 }); a.step(DT, i, idle()); b.step(DT, i, idle()); }
+    expect(JSON.stringify(a.state.hx.ax)).toBe(JSON.stringify(b.state.hx.ax)); expect(a.state.kills).toBe(b.state.kills); expect(a.state.player.x).toBe(b.state.player.x); expect(a.state.time).toBe(b.state.time);
+  });
+});
+
+describe('B65 Astra: Odyssey stage transfer', () => {
+  it('keeps her earned stages and form unlock across a stage and clears blades and wells bound to the old world', async () => {
+    const { odysseyPlan } = await import('../odyssey/data'); const { finish, leave } = await import('./b55util');
+    const sim = new Simulation(11, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2, plan: odysseyPlan(), odyssey: { entry: 'gloam' } }), s = sim.state;
+    s.player.hp = s.player.maxHp = 1e6; s.player.nextXp = 1e9; s.player.attackClock = 1e9; s.player.form = 2; s.player.drive = 70;
+    sim.step(DT, idle({ beam: true })); for (let k = 0; k < 10; k++) sim.step(DT, idle()); expect(s.hx.ax?.orbit).toBeTruthy();
+    finish(sim, s); leave(sim, s); expect(s.hx.ax).toBeUndefined(); expect(s.earnedStage).toBe(2); expect(s.hero).toBe('astra'); expect(s.heroFormUnlocked).toBe(true);   // (a form that drained out during a long stage is not re-granted; the earned stage is what persists)
+  }, 60000);
 });
