@@ -4,7 +4,8 @@ import { HERO_IDS, type HeroId } from '../content/heroes';
 
 /** v3 (B55): Fracture Odyssey rooms (`create` with mode 'odyssey') and the stage-epoched `ody` command (depart / stay / pick / vote / abstain / ready); snapshots carry the journey block. Legends has its own protocol and is untouched. */
 /** v2 (B31B): `create` may carry the Living Fractures flag, `room` reports it and snapshots carry the shared event world. A v1 client or server is refused with an explicit update error. */
-export const PROTOCOL_VERSION = 3, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
+// B65: 4 - Astra joined the Rush roster and snapshots carry her extension state and the earned stage; a client without her is refused with "Update required" instead of drawing a hero it does not know.
+export const PROTOCOL_VERSION = 4, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
 export type RoomMode = 'classic' | 'fracture_expedition' | 'boss_rush' | 'odyssey';
 export const ROOM_MODES: readonly RoomMode[] = ['classic', 'fracture_expedition', 'boss_rush', 'odyssey'];
 export type OdyCmd = { a: 'depart' } | { a: 'stay' } | { a: 'abstain'; epoch: number } | { a: 'ready'; epoch: number } | { a: 'pick'; epoch: number; id: string } | { a: 'vote'; epoch: number; id: string };

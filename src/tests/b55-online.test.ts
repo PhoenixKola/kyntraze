@@ -37,8 +37,8 @@ function clearOnServer(room: Room) {
   }
 }
 describe('B55 online: Odyssey rooms (real sockets, two real clients)', () => {
-  it('protocol v3 parses only well-formed Odyssey commands', () => {
-    expect(PROTOCOL_VERSION).toBe(3); expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'depart' } }))).toEqual({ t: 'ody', c: { a: 'depart' } });
+  it('protocol v4 (Odyssey commands from v3) parses only well-formed Odyssey commands', () => {
+    expect(PROTOCOL_VERSION).toBe(4); expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'depart' } }))).toEqual({ t: 'ody', c: { a: 'depart' } });
     expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'pick', epoch: 2, id: 'heal' } }))).toBeTruthy(); expect(parseClient(JSON.stringify({ t: 'ody', c: { a: 'vote', epoch: 2, id: 'seam:relay_pulses' } }))).toBeTruthy();
     for (const bad of [{ a: 'pick', epoch: -1, id: 'heal' }, { a: 'pick', epoch: 2 }, { a: 'vote', epoch: 2, id: 'X; DROP' }, { a: 'cheat' }, { a: 'ready' }, { a: 'pick', epoch: 99999, id: 'heal' }, null, 'x']) expect(parseClient(JSON.stringify({ t: 'ody', c: bad }))).toBeNull();
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'odyssey', arena: 'gloam' }))).toBeTruthy(); expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'legends', arena: 'gloam' }))).toBeNull();

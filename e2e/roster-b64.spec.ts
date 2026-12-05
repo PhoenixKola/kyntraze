@@ -21,13 +21,13 @@ test('12 identities: paging, keyboard reach, selection persists across pages, fo
   await page.getByTestId('avatar-prev').click(); await expect(page.getByTestId('avatar-kai')).toHaveAttribute('aria-checked', 'false');
   await page.getByTestId('avatar-next').click(); await expect(page.getByTestId(id)).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('avatar-prev').click(); await page.getByTestId('avatar-kai').focus(); await page.keyboard.press('End');
-  await expect(page.getByTestId('avatar-page')).toHaveText('Page 2 of 2'); await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid'))).toMatch(/^avatar-crowd-7$/);
+  await expect(page.getByTestId('avatar-page')).toHaveText('Page 2 of 2'); await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid'))).toMatch(/^avatar-crowd-6$/);
   await page.keyboard.press('Home'); await expect(page.getByTestId('avatar-page')).toHaveText('Page 1 of 2'); await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-testid'))).toBe('avatar-kai');
   await page.screenshot({ path: 'test-results/b64-roster/avatar-12-keyboard.png' });
 });
-test('4 identities at 640x360 (baseline)', async ({ page }) => { await page.setViewportSize({ width: 640, height: 360 }); await open(page, 4); await page.screenshot({ path: 'test-results/b64-roster/avatar-4-640x360.png' }); });
-test('the shipped four keep the single approved row (no pager, no dense layout)', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 }); await open(page, 4);
-  expect(await page.locator('.nxa-card').count()).toBe(4); expect(await page.locator('.nxa-dense').count()).toBe(0); expect(await page.getByTestId('avatar-page').count()).toBe(0);
+test('5 identities at 640x360 (baseline)', async ({ page }) => { await page.setViewportSize({ width: 640, height: 360 }); await open(page, 5); await page.screenshot({ path: 'test-results/b64-roster/avatar-5-640x360.png' }); });
+test('the shipped five fit one page without a pager', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 }); await open(page, 5);
+  expect(await page.locator('.nxa-card').count()).toBe(5); expect(await page.getByTestId('avatar-page').count()).toBe(0);   // five fit one page (the compact two-row layout above four is by design)
   await page.screenshot({ path: 'test-results/b64-roster/avatar-4-1280x720.png' });
 });
