@@ -127,9 +127,9 @@ describe('the Ultimate', () => {
 });
 
 describe('Link techniques', () => {
-  it('there are the six pairs and two trios, each using every named hero', () => {
-    expect(LINK_ABILITIES.filter(l => l.heroes!.length === 2)).toHaveLength(6); expect(LINK_ABILITIES.filter(l => l.heroes!.length === 3)).toHaveLength(2);
-    expect(new Set(LINK_ABILITIES.filter(l => l.heroes!.length === 2).map(l => [...l.heroes!].sort().join('+'))).size).toBe(6);
+  it('there are the ten pairs and two trios, each using every named hero', () => {
+    expect(LINK_ABILITIES.filter(l => l.heroes!.length === 2)).toHaveLength(10); expect(LINK_ABILITIES.filter(l => l.heroes!.length === 3)).toHaveLength(2);
+    expect(new Set(LINK_ABILITIES.filter(l => l.heroes!.length === 2).map(l => [...l.heroes!].sort().join('+'))).size).toBe(10);
   });
   it.each(LINK_ABILITIES.map(l => [l.id, l] as const))('%s spends the gauge, strikes with each hero and delays the partners without an extra turn', (id, def) => {
     const s = ready(def.heroes!), actor = hero(s, def.heroes![0]); s.link = 100; turnTo(s, actor.defId);

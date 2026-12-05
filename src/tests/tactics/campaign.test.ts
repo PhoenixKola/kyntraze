@@ -40,11 +40,11 @@ describe('the campaign route', () => {
     expect(completed(c)).toBe(true); expect(seen.filter(s => s.startsWith('chapter'))).toEqual([1, 2, 3, 4, 5].map(n => `chapter ${n}`));
     for (const s of STEPS) if (s.kind === 'scene') expect(seen, s.scene).toContain(s.scene);
     for (const t of TRIALS) expect(seen).toContain(t.won);
-    expect(order.length).toBe(Object.keys(ENCOUNTERS).length); expect(roster(c)).toEqual(['kai', 'ren', 'sora', 'vex']); expect(chapterOf(c)).toBe(5); expect(p.cleared.void_sovereign).toBe(1);
+    expect(order.length).toBe(Object.keys(ENCOUNTERS).length); expect(roster(c)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']); expect(chapterOf(c)).toBe(5); expect(p.cleared.void_sovereign).toBe(1);
   });
   it('awakens every form before the final fight when both trials are taken, and every ultimate by the end', () => {
     const { p } = playThrough();
-    for (const [h, top] of [['kai', 3], ['ren', 2], ['sora', 2], ['vex', 2]] as const) { expect(unlockedForms(p, h), h).toEqual(Array.from({ length: top + 1 }, (_, i) => i)); expect(hasUltimate(p, h), h).toBe(true); }
+    for (const [h, top] of [['kai', 3], ['ren', 2], ['sora', 2], ['vex', 2], ['astra', 2]] as const) { expect(unlockedForms(p, h), h).toEqual(Array.from({ length: top + 1 }, (_, i) => i)); expect(hasUltimate(p, h), h).toBe(true); }
     expect(MILESTONES.every(m => p.milestones.includes(m.id))).toBe(true);
   });
   it('finishes without the optional trials, which only cost the two forms they teach', () => {

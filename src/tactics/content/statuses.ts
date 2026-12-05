@@ -21,6 +21,12 @@ const list: StatusDef[] = [
   { id: 'oath', name: 'Oath Mark', kind: 'mark', maxStacks: 3, turns: 2, delayed: { coef: 0.6, stat: 'atk', at: 'end', element: 'void', feed: 0.15, breakPower: 10 }, icon: 'vex_r', text: 'Detonates at the end of its second turn. Grows with its stacks and with 15% of the damage it takes meanwhile.' },
   { id: 'legion', name: 'Phantom Legion', kind: 'buff', maxStacks: 1, turns: 3, echo: { coef: 0.2, hits: 3 }, icon: 'vex_cf_legion', text: '3 turns: three copies each add a cut after Vex’s damaging actions.' },
   { id: 'domain', name: 'Exile Domain', kind: 'buff', maxStacks: 1, turns: 2, pulse: { coef: 0.5, stat: 'atk', element: 'void' }, icon: 'vex_cf_domain', text: '2 turns: the ring cuts every foe at the end of Vex’s turns.' },
+  /* Astra */
+  { id: 'weight', name: 'Gravity Weight', kind: 'mark', maxStacks: 3, turns: 3, icon: 'astra_q', text: 'Up to 3 stacks, 3 turns. Astra’s Crush, Collapse, Verdict and Decree spend the stacks.' },
+  { id: 'orbit', name: 'Orbit Blades', kind: 'buff', maxStacks: 1, turns: 3, echo: { coef: 0.2, hits: 2 }, icon: 'astra_e', text: '3 turns: two crescents add a cut after each of Astra’s damaging actions.' },
+  { id: 'crown', name: 'Crown of Blades', kind: 'buff', maxStacks: 1, turns: 3, echo: { coef: 0.22, hits: 3 }, icon: 'astra1_e', text: '3 turns: three blades add a cut after each of Astra’s damaging actions.' },
+  { id: 'well', name: 'Astral Well', kind: 'debuff', maxStacks: 1, turns: 2, spdMul: 0.75, delayed: { coef: 0.7, stat: 'pow', at: 'end', element: 'void', feed: 0.1, breakPower: 12 }, icon: 'astra1_r', text: '25% slower. Collapses at the end of its second turn, harder for the damage it takes meanwhile.' },
+  { id: 'arsenal', name: 'Celestial Arsenal', kind: 'buff', maxStacks: 1, turns: 3, pulse: { coef: 0.4, stat: 'pow', element: 'astral' }, icon: 'astra2_e', text: '3 turns: the arsenal cuts every foe at the end of Astra’s turns.' },
   /* team techniques */
   { id: 'singularity', name: 'Singularity', kind: 'debuff', maxStacks: 1, turns: 2, spdMul: 0.8, icon: 'link_ren_sora', text: '2 turns: dragged inward, 20% slower.' },
   /* Overdrive */

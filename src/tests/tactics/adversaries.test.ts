@@ -149,8 +149,8 @@ describe('familiars', () => {
 
 describe('Overdrive', () => {
   const forms = HERO_IDS.flatMap(h => HEROES[h].forms.slice(1).map(f => ({ h, f })));
-  it('exists for all nine forms and fills only while transformed', () => {
-    expect(forms).toHaveLength(9); for (const { h, f } of forms) expect(OVERDRIVE[h][f.id], `${h}${f.id}`).toBeTruthy(); for (const h of HERO_IDS) expect(OVERDRIVE[h][0]).toBeNull();
+  it('exists for all eleven forms and fills only while transformed', () => {
+    expect(forms).toHaveLength(11); for (const { h, f } of forms) expect(OVERDRIVE[h][f.id], `${h}${f.id}`).toBeTruthy(); for (const h of HERO_IDS) expect(OVERDRIVE[h][0]).toBeNull();
     const { s, a, foes } = stage('patrol'); hit(s, a, 'kai_attack0', foes()[0].id); expect(a.od).toBe(0); expect(whyNot(s, a, ABILITIES.overdrive)).toMatch(/Not available/);
   });
   for (const { h, f } of forms) it(`${HEROES[h].name} ${f.name}: merges for two commands with its effect, then lets go`, () => {

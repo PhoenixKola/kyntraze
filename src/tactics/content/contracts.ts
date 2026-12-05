@@ -50,7 +50,9 @@ export const MILESTONES: MilestoneDef[] = [
   { id: 'ms_vex_oath2', name: 'Judgment of the Exile', require: { kind: 'clear', contract: 'oathkeeper', hero: 'vex' }, forms: [['vex', 2]], text: 'Defeat the Oathkeeper with Vex in the party.' },
   { id: 'ms_ren_trial', name: 'The Price of Ascension', require: { kind: 'clear', contract: 'mirror_tyrant', hero: 'ren' }, forms: [['ren', 2]], text: 'Defeat the Mirror Tyrant with Ren in the party.' },
   { id: 'ms_sora_trial', name: 'The Names in the Song', require: { kind: 'clear', contract: 'hollow_choir', hero: 'sora' }, forms: [['sora', 2]], text: 'Silence the Hollow Choir with Sora in the party.' },
-  ...['kai', 'ren', 'sora', 'vex'].map((hero): MilestoneDef => ({ id: `ms_${hero}_mastery`, name: `${hero[0].toUpperCase()}${hero.slice(1)}’s Mastery`, require: { kind: 'bosses', hero, count: 3 }, ultimate: hero, text: `Defeat three different bosses with ${hero[0].toUpperCase()}${hero.slice(1)} in the party.` })),
+  { id: 'ms_astra_trial1', name: 'The Weight of Stars', require: { kind: 'clear', contract: 'hollow_choir', hero: 'astra' }, forms: [['astra', 1]], text: 'Silence the Hollow Choir with Astra in the party.' },
+  { id: 'ms_astra_trial2', name: 'The Sovereign’s Seat', require: { kind: 'clear', contract: 'paradox_regent', hero: 'astra' }, forms: [['astra', 2]], text: 'Strike the Paradox Regent with Astra in the party.' },
+  ...['kai', 'ren', 'sora', 'vex', 'astra'].map((hero): MilestoneDef => ({ id: `ms_${hero}_mastery`, name: `${hero[0].toUpperCase()}${hero.slice(1)}’s Mastery`, require: { kind: 'bosses', hero, count: 3 }, ultimate: hero, text: `Defeat three different bosses with ${hero[0].toUpperCase()}${hero.slice(1)} in the party.` })),
 ];
 
 export type Difficulty = 'story' | 'normal' | 'challenging';

@@ -28,6 +28,11 @@ export const VOICES: Record<string, Voice[]> = {
     v('syn:vx_cut_b*0.75', 'syn:vx_v_charge*0.8', 'syn:vx_v_release*0.85', 'syn:vx_v_hit*0.85', 'syn:vx_echo*0.55'),
     v('syn:vx_judg*0.75', 'syn:vx_domain*0.8', 'syn:vx_sever*0.85', 'syn:vx_horizon*0.85', 'syn:vx_reconnect*0.55'),
   ],
+  astra: [
+    v('astra/shard_launch*0.7', 'astra/crush_charge*0.8', 'astra/orbit_release*0.8', 'astra/crush_slam*0.85', 'astra/orbit_end*0.55'),
+    v('astra/shard_launch*0.75', 'astra/orbit_start*0.85', 'astra/horizon_cast*0.85', 'astra/horizon_collapse*0.85', 'astra/orbit_end*0.6'),
+    v('astra/shard_hit*0.75', 'astra/horizon_well*0.85', 'astra/orbit_release*0.85', 'astra/crush_snap*0.9', 'astra/shard_finisher*0.6'),
+  ],
 };
 /** finishers that sound unlike their kit's ordinary technique */
 const OWN: Record<string, Partial<Voice>> = {
@@ -35,6 +40,9 @@ const OWN: Record<string, Partial<Voice>> = {
   kai_r2: { charge: `${K}comet_gather*0.95`, release: `${K}comet_fire*0.95`, impact: `${K}beam_pulse_1*0.7`, tail: `${K}comet_end*0.75` },
   kai_v3: { release: `${K}rift_blink*0.9`, impact: `${K}reversal_hit_c*0.85`, tail: `${K}finisher3*0.8` },
   ren_r0: { release: `${H}bloodstar_leap*0.9`, impact: `${H}bloodstar_slam*0.95` },
+  astra_r0: { release: `astra/horizon_cast*0.9`, impact: `astra/horizon_collapse*0.95` },
+  astra_v1: { release: `astra/crush_snap*0.9`, impact: `astra/crush_slam*0.9` },
+  astra_v2: { charge: `astra/ult_lift*0.9`, release: `astra/ult_cast*0.9`, impact: `astra/ult_slam*0.95` },
   sora_r0: { release: `${H}horizon_converge*0.9`, impact: `${H}horizon_burst*0.95` },
 };
 export function voiceFor(abilityId: string, hero: string, form: number): Voice {
@@ -46,6 +54,7 @@ export const REVEAL_SOUND: Record<string, ({ charge: string; burst: string; comm
   kai: [null, { charge: `${K}sphere_gather_f1`, burst: 'combat/form1_ignite', commit: `${K}beam_fire_f1*0.5`, end: `${K}beam_end` }, { charge: `${K}form2_charge`, burst: `${K}form2_break`, commit: `${K}form2_commit`, end: `${K}form2_end` }, { charge: `${K}form3_silence`, burst: `${K}form3_omen`, commit: `${K}form3_reveal`, end: `${K}form3_end` }],
   ren: [null, { charge: `${H}ren_ascend_charge`, burst: `${H}ren_ascend_break`, commit: `${H}ren_ascend_commit`, end: `${H}ren_ascend_end` }, { charge: 'syn:ash_reveal_start', burst: 'syn:ash_reveal_break', commit: 'syn:ash_reveal_commit', end: 'syn:ash_end' }],
   sora: [null, { charge: `${H}sora_ascend_charge`, burst: `${H}sora_ascend_break`, commit: `${H}sora_ascend_commit`, end: `${H}sora_ascend_end` }, { charge: 'syn:sera_reveal_start', burst: 'syn:sera_reveal_break', commit: 'syn:sera_reveal_commit', end: 'syn:sera_end' }],
+  astra: [null, { charge: 'astra/ascend_charge', burst: 'astra/ascend_break', commit: 'astra/ascend_commit', end: 'astra/ascend_end' }, { charge: 'astra/horizon_well', burst: 'astra/ascend_break', commit: 'astra/horizon_collapse', end: 'astra/ascend_end' }],
   vex: [null, { charge: 'syn:vx_v_charge', burst: 'syn:vx_od_start', commit: 'syn:vx_portal', end: 'syn:vx_od_end' }, { charge: 'syn:vx_domain', burst: 'syn:vx_od_start2', commit: 'syn:vx_horizon', end: 'syn:vx_od_end' }],
 };
 export interface FoeVoice { wind: string; strike: string; impact?: string }
@@ -78,7 +87,7 @@ export const FOE_SOUND: Record<string, FoeVoice> = {
 /** Overdrive: the merge, and the beast letting go */
 export const OD_SOUND: Record<string, { charge: string; burst: string; end: string }> = {
   kai: { charge: 'syn:od_1', burst: `${K}finisher*0.8`, end: 'syn:od_end' }, ren: { charge: 'syn:rn_od_start', burst: 'syn:ash_reveal_break', end: 'syn:rn_od_end' },
-  sora: { charge: 'syn:sr_od_start', burst: 'syn:sera_reveal_break', end: 'syn:sr_od_end' }, vex: { charge: 'syn:vx_od_start', burst: 'syn:vx_horizon*0.8', end: 'syn:vx_od_end' },
+  sora: { charge: 'syn:sr_od_start', burst: 'syn:sera_reveal_break', end: 'syn:sr_od_end' }, vex: { charge: 'syn:vx_od_start', burst: 'syn:vx_horizon*0.8', end: 'syn:vx_od_end' }, astra: { charge: 'astra/od_start', burst: 'astra/ult_slam*0.9', end: 'astra/od_end' },
 };
 /** shared moments */
 export const MOMENT = {

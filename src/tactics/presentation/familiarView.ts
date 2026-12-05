@@ -16,8 +16,8 @@ export const famFuseUrl = (art: string, kind: string) => `${ASSET_BASE}art/fam/f
 export const famUrl = (art: string, form: number) => `${ASSET_BASE}art/fam/${art}_f${form}.webp`;
 export const famFxUrl = (art: string, form: number, kind: string) => `${ASSET_BASE}art/fam/fx_${art}_f${form}_${kind}.webp`;
 /** drawn width of a 256 px frame, and how high above the floor each beast rides */
-const SIZE: Record<string, number> = { dragon: 128, fox: 124, phoenix: 156, guardian: 128 };
-const HOVER: Record<string, number> = { dragon: 104, fox: 18, phoenix: 128, guardian: 86 };
+const SIZE: Record<string, number> = { dragon: 128, fox: 124, phoenix: 156, guardian: 128, orvath: 150 };
+const HOVER: Record<string, number> = { dragon: 104, fox: 18, phoenix: 128, guardian: 86, orvath: 100 };
 
 export class FamiliarView {
   readonly spr: Phaser.GameObjects.Sprite; private readonly shadow: Phaser.GameObjects.Ellipse; private t: number; private hurtLeft = 0;
@@ -30,7 +30,7 @@ export class FamiliarView {
     this.skin();
   }
   private fuseTex(kind: 'wrap' | 'crest' | 'flare') { return grayKey(this.sc, famFuseKey(this.art, kind)); }
-  private fuseTint(kind: 'wrap' | 'crest' | 'flare') { const hero = ({ dragon: 'kai', fox: 'ren', phoenix: 'sora', guardian: 'vex' } as const)[this.art as 'dragon'], p = famPalette(hero, this.owner.form); return kind === 'crest' ? p.accent : p.edge; }
+  private fuseTint(kind: 'wrap' | 'crest' | 'flare') { const hero = ({ dragon: 'kai', fox: 'ren', phoenix: 'sora', guardian: 'vex', orvath: 'astra' } as const)[this.art as 'dragon'], p = famPalette(hero, this.owner.form); return kind === 'crest' ? p.accent : p.edge; }
   private skin() { if (this.form === this.owner.form) return; this.form = this.owner.form; this.spr.setTexture(famKey(this.art, this.form), 0); }
   home(): Pt { return { x: this.owner.spr.x - 84, y: this.owner.by - HOVER[this.art] }; }
   update(dt: number, still: boolean) {

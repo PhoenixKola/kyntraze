@@ -9,6 +9,8 @@ const ARTS: [party: string[], moves: [hero: string, ability: string][]][] = [
   [['kai', 'ren', 'sora'], [['kai', 'ult_kai'], ['ren', 'ult_ren'], ['sora', 'ult_sora'], ['kai', 'link_kai_ren'], ['sora', 'link_kai_sora'], ['ren', 'link_ren_sora'], ['kai', 'trio_kai_ren_sora']]],
   [['ren', 'sora', 'vex'], [['vex', 'ult_vex'], ['vex', 'link_ren_vex'], ['sora', 'link_sora_vex'], ['ren', 'trio_ren_sora_vex']]],
   [['kai', 'vex'], [['vex', 'link_kai_vex']]],
+  [['kai', 'ren', 'astra'], [['astra', 'ult_astra'], ['astra', 'link_kai_astra'], ['ren', 'link_ren_astra']]],
+  [['sora', 'vex', 'astra'], [['sora', 'link_sora_astra'], ['vex', 'link_vex_astra']]],
 ];
 for (const [party, moves] of ARTS) test(`arts in the scene: ${party.join(' + ')}`, async ({ page }) => {
   test.setTimeout(420000); await page.setViewportSize({ width: 1280, height: 720 }); const errors = watch(page);
