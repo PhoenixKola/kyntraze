@@ -1,5 +1,13 @@
 # Changelog
 
+## B66 Astra in every mode (Tactics, Legends, Convergence, Beasts, Arena)
+
+- Tactics: recruit scene, three forms, Gravity Weight, Worldbreaker ultimate, four links, Orvath familiar, two trials.
+- Legends: 24 cards (9 units, 9 techniques, 3 relics, 1 engine, champion, familiar), Gravity Court and Orbital Dawn decks, adventure origin.
+- Convergence, Beasts, Arena: Astra and Orvath units, forms and Infinite Horizon.
+- Rush: distinct Q/E/R per form (Dominion chain Q, crowned E, carried Horizon R; Empress gravity-zone Q, arsenal E), layered Overdrive, smaller auto crescents, visible base dash, centred transformation FX, no black flash on Q, premium boot splash.
+- Docs: `docs/project/B66-STATUS.md`.
+
 ## B65 Astra, Gravity Sovereign, and Orvath (Fracture Rush + the Nexus)
 
 - A fifth runner: Astra, a gravity controller with three looks that change her hair (obsidian-black, then silver-white with deep-teal tips, then molten gold), and her companion Orvath. Orbital Shards, Gravity Crush, Orbit Blades, Event Horizon, the earned Worldbreaker ultimate, the Leviathan Coil familiar and the Infinite Horizon fusion; every pull, hit count and projectile absorb is bounded and deterministic.

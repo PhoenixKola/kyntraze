@@ -67,3 +67,9 @@ Astra is the reference implementation of this workflow; copy her files.
 - **Audio:** `scripts/astra-synth.py` (original numpy synthesis) + `src/game/audio/astraAudio.ts` (event map registered through `registerHeroAudio`).
 - **Network:** adding a roster hero or snapshot fields bumps `PROTOCOL_VERSION` (an old client is refused with "Update required"); `net/snapshot.ts` carries `hx.ax` and `earnedStage`.
 - **Staging:** `staged` omits the other five modes with a reason; `ModeCharacterId<M>` keeps their id unions free of the hero. B66 removes each reason when the content exists.
+
+## Lessons from publishing Astra everywhere (B66)
+- **Publishing a mode:** remove it from `staged`, add it to `modes`, bump `HANDLER_VERSION` in `fingerprint.ts`, and add it to the `ASTRA_LIVE` list in `src/tests/characters/characters.test.ts`. Tests that asserted the staged state must be flipped.
+- **Tactics:** register a `HeroDef` bundle plus ultimate, links and milestones; contract bands are enforced by tests (basic coefficients sum to 1.0, technique cost <= 45). Finishers, signatures and art moves must match `FINISHERS`/`ARTS` in `timeline.ts`.
+- **Legends:** 24 deckable cards shape (champion, familiar, 9 units, 9 techniques, relics, one Fracture engine); a deck must include a new relic and neutrals to pass the legality tests.
+- **Rush forms:** give each form different mechanics, not bigger numbers (chains, anchored rings, carried areas, zones, ranged blade fire).
