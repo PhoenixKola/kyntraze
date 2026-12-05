@@ -3,7 +3,8 @@ import { REN_E, REN_R } from '../content/renCombat';
 import { SORA_E, SORA_R } from '../content/soraCombat';
 import { VEX1_E, VEX1_R, VEX2_E, VEX2_R } from '../content/vexCombat';
 import type { GameState } from '../sim/GameState';
-import { ASCEND, REN, SORA } from '../content/heroKits';
+import { ASCEND, HERO_KIT, REN, SORA } from '../content/heroKits';
+import type { UiSnapshot } from './UiSnapshot';
 import { BEAM, SPHERE } from '../content/abilities';
 import { CANNON, DRAGON } from '../content/cometheart';
 import { EVASION, REVERSAL, RIFT } from '../content/stillfire';
@@ -33,9 +34,14 @@ export function abilityView(s: GameState): AbilityView {
     renF2: s.hero === 'ren' && s.renF2, soraF2: s.hero === 'sora' && s.soraF2, heroFormUnlocked: s.hero === 'vex' ? !!(s.b22?.vex?.forms?.[0] || s.b22?.vex?.forms?.[1]) : s.heroFormUnlocked, heroReady: s.hero !== 'kai' && formChoices(s).includes(1), cometUnlocked: s.cometUnlocked, cometReady: formChoices(s).includes(2), apexUnlocked: s.apexUnlocked, apexReady: formChoices(s).includes(3), cinema: !!s.cinema,
     lanceCharge: lance ? lance.charge / SORA.e.maxCharge : 0, lanceTier: lance ? SORA.e.tiers.reduce((t, v, i) => (lance.charge >= v ? i : t), -1) : -1, riftCharge: s.cast?.kind === 'rift' && !s.cast.released ? Math.min(1, s.cast.t / RIFT.maxCharge) : 0,
     kit: kitSnap(s),
-    cdMax: { q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown, flare: RISE.cooldown * s.mods.beamCd, crucible: CRUCIBLE.cooldown * s.mods.sphereCd, dash: 3.2 * s.mods.dashCd, beam: (s.hero === 'ren' ? (p.form ? REN_E.cooldown : REN.e.cooldown) : s.hero === 'sora' ? (p.form ? SORA_E.cooldown : SORA.e.cooldown) : s.hero === 'vex' ? (p.form === 1 ? VEX1_E.cooldown : p.form === 2 ? VEX2_E.cooldown : 9) : BEAM.cooldown) * s.mods.beamCd, sphere: (s.hero === 'ren' ? (p.form ? REN_R.cooldown : REN.r.cooldown) : s.hero === 'sora' ? (p.form ? SORA_R.cooldown : SORA.r.cooldown) : s.hero === 'vex' ? (p.form === 1 ? VEX1_R.cooldown : p.form === 2 ? VEX2_R.cooldown : 18) : SPHERE.cooldown) * s.mods.sphereCd, form: (s.hero === 'kai' ? RULES.formCooldown : ASCEND.cooldown) * s.mods.formCd, dragon: DRAGON.cooldown * s.mods.beamCd, comet: CANNON.cooldown * s.mods.sphereCd, rift: RIFT.cooldown * s.mods.beamCd, reversal: REVERSAL.cooldown * s.mods.sphereCd, evade: EVASION.cooldown },
+    cdMax: withHudCooldowns(s, { q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown, flare: RISE.cooldown * s.mods.beamCd, crucible: CRUCIBLE.cooldown * s.mods.sphereCd, dash: 3.2 * s.mods.dashCd, beam: (s.hero === 'ren' ? (p.form ? REN_E.cooldown : REN.e.cooldown) : s.hero === 'sora' ? (p.form ? SORA_E.cooldown : SORA.e.cooldown) : s.hero === 'vex' ? (p.form === 1 ? VEX1_E.cooldown : p.form === 2 ? VEX2_E.cooldown : 9) : BEAM.cooldown) * s.mods.beamCd, sphere: (s.hero === 'ren' ? (p.form ? REN_R.cooldown : REN.r.cooldown) : s.hero === 'sora' ? (p.form ? SORA_R.cooldown : SORA.r.cooldown) : s.hero === 'vex' ? (p.form === 1 ? VEX1_R.cooldown : p.form === 2 ? VEX2_R.cooldown : 18) : SPHERE.cooldown) * s.mods.sphereCd, form: (s.hero === 'kai' ? RULES.formCooldown : ASCEND.cooldown) * s.mods.formCd, dragon: DRAGON.cooldown * s.mods.beamCd, comet: CANNON.cooldown * s.mods.sphereCd, rift: RIFT.cooldown * s.mods.beamCd, reversal: REVERSAL.cooldown * s.mods.sphereCd, evade: EVASION.cooldown }),
     tips, ult: u && u.unlocked ? { name: u.act ? 'ACTIVE' : 'ULTIMATE', charge: u.charge, cd: u.cd, ready: u.charge >= 100 && u.cd <= 0, active: !!u.act } : null,
   };
 }
 /** The fighter-specific slice of a UiSnapshot, so the same ability bar component renders either player. */
+/** a registered hero's own cooldown maxima (its kit supplies them) replace Kai's constants so the sweeps and the tooltips read the right numbers */
+export function withHudCooldowns(s: GameState, cd: UiSnapshot['cdMax']): UiSnapshot['cdMax'] {
+  const h = HERO_KIT[s.hero]?.hud; if (!h) return cd; const m = h.cd(s.player.form);
+  return { ...cd, q: m.q, beam: m.e * s.mods.beamCd, sphere: m.r * s.mods.sphereCd, form: m.form * s.mods.formCd };
+}
 export const ABILITY_KEYS = ['hero', 'form', 'drive', 'formCooldown', 'dashCooldown', 'sigCd', 'odMeter', 'odT', 'sigCharge', 'sigTier', 'flying', 'dashLeft', 'dashMax', 'qCooldown', 'beamCooldown', 'sphereCooldown', 'dragonCooldown', 'cometCooldown', 'riftCooldown', 'reversalCooldown', 'evadeCooldown', 'heroFormUnlocked', 'heroReady', 'cometUnlocked', 'cometReady', 'apexUnlocked', 'apexReady', 'cinema', 'lanceCharge', 'lanceTier', 'riftCharge', 'kit', 'cdMax', 'tips'] as const;

@@ -23,7 +23,7 @@ type Overlay = null | { k: 'quick' } | { k: 'map' } | { k: 'avatar' } | { k: 'pa
 const validEntry = (e: { space: SpaceId; anchor: string } | null) => (e && SPACES[e.space] ? e : null);
 const pageVisits = new Map<string, number>();
 /** authored: which game's progress each resident hero comments on (a hero without an entry comments on Rush) */
-const HERO_HOME: Partial<Record<AvatarId, GameId>> = { kai: 'rush', ren: 'rush', sora: 'beasts', vex: 'legends' };
+const HERO_HOME: Partial<Record<AvatarId, GameId>> = { kai: 'rush', ren: 'rush', sora: 'beasts', vex: 'legends', astra: 'rush' };
 
 export function CityRoot(p: CityProps) {
   const canvas = useRef<HTMLCanvasElement>(null), promptEl = useRef<HTMLDivElement>(null), rt = useRef<CityRuntime | null>(null), shell = useRef<HTMLElement>(null);

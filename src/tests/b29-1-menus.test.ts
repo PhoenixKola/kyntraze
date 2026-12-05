@@ -8,14 +8,14 @@ const pub = (p: string) => existsSync(`public/${p}`);
 describe('B29.1 hero showcase data', () => {
   it('lists base plus every real transformation per hero (Kai 3, Ren 2, Sora 1, Vex 2) with real idle sheets', () => {
     const n = Object.fromEntries(HEROES.map(h => [h.id, formsFor(h.id).length - 1]));
-    expect(n).toEqual({ kai: 3, ren: 2, sora: 2, vex: 2 });
+    expect(n).toEqual({ kai: 3, ren: 2, sora: 2, vex: 2, astra: 2 });
     for (const h of HEROES) for (const f of formsFor(h.id)) expect(pub(f.sheet), f.sheet).toBe(true);
   });
   it('every appearance has a real kit: auto, Q, E, R, dash; transformed ones add V, Overdrive and flight', () => {
     for (const h of HEROES) formsFor(h.id).forEach((_, i) => {
       const keys = kitFor(h.id, i).map(a => a.key);
       for (const k of ['AUTO', 'Q', 'E', 'R', 'SHIFT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k);
-      if (i > 0) for (const k of ['V', 'G', 'ALT']) expect(keys, `${h.id}/${i} ${k}`).toContain(k); else expect(keys).not.toContain('V');
+      if (i > 0) for (const k of h.id === 'astra' ? ['G'] : ['V', 'G', 'ALT'])   /* Astra's ultimate replaces R when charged and she does not fly */ expect(keys, `${h.id}/${i} ${k}`).toContain(k); else expect(keys).not.toContain('V');
       for (const a of kitFor(h.id, i)) { expect(a.name.length).toBeGreaterThan(2); expect(a.text.length).toBeGreaterThan(10); expect(pub(`ui/icons/${a.icon}.png`), `${h.id}/${i} icon ${a.icon}`).toBe(true); }
     });
   });

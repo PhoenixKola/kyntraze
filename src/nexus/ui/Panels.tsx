@@ -84,7 +84,7 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
   }, [hero, form]);
   return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true"/>;
 }
-const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.' };
+const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Orbiting blades, crushing fields, a weightless well.' };
 export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
 /** cards per page: the shipped four stay on one row; larger rosters use two rows of four per page */
 export const AVATAR_PAGE = 8;

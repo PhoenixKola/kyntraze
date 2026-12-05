@@ -71,16 +71,17 @@ export function readStatuses(kv: ReadKV, opts: { qa?: boolean; preview?: boolean
 export const statusLine = (s: DistrictStatus): string => (s.state === 'preview' ? 'Preview' : s.label);
 
 /** Nexus-local adapter: how each form is earned in the Rush save (read-only). A form without an entry is never offered; a new character adds its entries here. */
-const FORM_EARNED: Record<string, (un: Record<string, unknown>, b22: Record<string, unknown>) => boolean> = {
+const FORM_EARNED: Record<string, (un: Record<string, unknown>, b22: Record<string, unknown>, earned: Record<string, unknown>) => boolean> = {
+  'astra.dominion': (_u, _b, e) => Number(e.astra) >= 1, 'astra.empress': (_u, _b, e) => Number(e.astra) >= 2,   // B65: a hero registered after B64 keeps her earned stage in save.earned
   'kai.flarebound': () => true, 'kai.cometheart': un => !!un.cometheart, 'kai.stillfire': un => !!un.stillfire,
   'ren.ascendant': un => !!un.ren, 'ren.eclipse': (_u, b) => !!b.renF2, 'sora.sovereign': un => !!un.sora, 'sora.seraph': (_u, b) => !!b.soraF2,
   'vex.riftbound': (_u, b) => (Array.isArray(b.vexForms) ? b.vexForms : [])[0] === true, 'vex.exile': (_u, b) => (Array.isArray(b.vexForms) ? b.vexForms : [])[1] === true,
 };
 /** Highest earned appearance index (position in the hero's form list) per published avatar: a visual identity choice only. Forms are counted while consecutive from the first. */
 export function readEarnedForms(kv: ReadKV, opts: { qa?: boolean; preview?: boolean } = {}): Record<string, number> {
-  const r = opts.preview ? null : read(kv, opts.qa ? STATUS_KEYS.rush.qa : STATUS_KEYS.rush.normal), un = r?.kind === 'ok' ? rec(r.data.unlocks) : {}, b22 = r?.kind === 'ok' ? rec(r.data.b22) : {};
+  const r = opts.preview ? null : read(kv, opts.qa ? STATUS_KEYS.rush.qa : STATUS_KEYS.rush.normal), un = r?.kind === 'ok' ? rec(r.data.unlocks) : {}, b22 = r?.kind === 'ok' ? rec(r.data.b22) : {}, earned = r?.kind === 'ok' ? rec(r.data.earned) : {};
   const out: Record<string, number> = {};
-  for (const c of characters.forMode('nexus')) { let n = 0; for (let i = 1; i < c.forms.length; i++) { if (opts.preview || FORM_EARNED[c.forms[i].id]?.(un, b22)) n = i; else break; } out[c.id] = n; }
+  for (const c of characters.forMode('nexus')) { let n = 0; for (let i = 1; i < c.forms.length; i++) { if (opts.preview || FORM_EARNED[c.forms[i].id]?.(un, b22, earned)) n = i; else break; } out[c.id] = n; }
   return out;
 }
 /** Species ids the player has actually met (never undiscovered ones), for the sanctuary's visitors. */

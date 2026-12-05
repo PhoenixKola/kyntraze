@@ -45,13 +45,14 @@ class HubAudio {
   private tone(c: AudioContext, o: GainNode, type: OscillatorType, f0: number, f1: number, t: number, dur: number, peak: number, delay = 0) { const s = c.createOscillator(), e = c.createGain(); s.type = type; s.frequency.setValueAtTime(f0, t + delay); s.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + delay + dur); e.gain.setValueAtTime(0, t + delay); e.gain.linearRampToValueAtTime(peak, t + delay + 0.008); e.gain.exponentialRampToValueAtTime(0.0006, t + delay + dur); s.connect(e); e.connect(o); s.start(t + delay); s.stop(t + delay + dur + 0.05); }
   hover() { this.env('ui', (c, t, o) => this.tone(c, o, 'sine', 1180, 1560, t, 0.07, 0.07), 1); }
   select() { this.env('ui', (c, t, o) => { this.tone(c, o, 'triangle', 660, 660, t, 0.12, 0.12); this.tone(c, o, 'sine', 990, 990, t, 0.2, 0.09, 0.06); }); }
-  /** A distinct signature per hero: Kai bright fifth, Ren low thud and ember hiss, Sora crystal arpeggio, Vex detuned void sweep. */
+  /** A distinct signature per hero: Kai bright fifth, Ren low thud and ember hiss, Sora crystal arpeggio, Vex detuned void sweep, Astra a gravity drop under three bells. */
   hero(h: HeroKey) {
     this.env('ui', (c, t, o) => {
       if (h === 'kai') { this.tone(c, o, 'triangle', 392, 392, t, 0.35, 0.14); this.tone(c, o, 'triangle', 587, 587, t, 0.4, 0.12, 0.05); this.tone(c, o, 'sine', 784, 1180, t, 0.5, 0.08, 0.1); }
       else if (h === 'ren') { this.tone(c, o, 'sine', 140, 45, t, 0.4, 0.3); this.tone(c, o, 'sawtooth', 110, 80, t, 0.25, 0.08); const n = this.noise(c, 0.4), bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; const e = c.createGain(); e.gain.setValueAtTime(0.0001, t + 0.03); e.gain.linearRampToValueAtTime(0.05, t + 0.08); e.gain.exponentialRampToValueAtTime(0.0005, t + 0.45); n.connect(bp); bp.connect(e); e.connect(o); n.start(t); n.stop(t + 0.5); }
       else if (h === 'sora') { [880, 1174.7, 1568, 2093].forEach((f, i) => this.tone(c, o, 'sine', f, f, t, 0.5, 0.08, i * 0.07)); }
       else if (h === 'vex') { this.tone(c, o, 'sawtooth', 220, 70, t, 0.6, 0.07); this.tone(c, o, 'sawtooth', 233, 74, t, 0.6, 0.07); this.tone(c, o, 'sine', 1400, 300, t, 0.5, 0.05, 0.04); }
+      else if (h === 'astra') { this.tone(c, o, 'sine', 98, 61, t, 0.5, 0.2); [784, 1175, 1568].forEach((f, i) => this.tone(c, o, 'sine', f, f * 0.998, t, 0.8, 0.07, 0.08 + i * 0.1)); this.tone(c, o, 'triangle', 392, 392, t, 0.6, 0.06, 0.05); }   // low gravity drop, then three descending-to-rising crescent bells
       else { this.tone(c, o, 'triangle', 523.25, 523.25, t, 0.3, 0.12); this.tone(c, o, 'sine', 784, 784, t, 0.4, 0.09, 0.06); }   // a registered hero without its own signature gets a neutral chime
     });
   }

@@ -36,9 +36,9 @@ describe('B31B definitions', () => {
     for (const id of BARGAIN_IDS) { const b = BARGAINS[id]; expect(b.boon.length).toBeGreaterThan(8); expect(b.curse.length).toBeGreaterThan(8); expect(b.curseFx.length).toBeGreaterThan(0); expect(b.fx.length + (b.drive ?? 0) + (b.od ?? 0)).toBeGreaterThan(0); expect(b.dur).toBeGreaterThanOrEqual(45); }
     for (const id of ARENA_IDS) for (const [a, b] of ARENA_LF[id].shrine.pairs) { expect(a).not.toBe(b); expect(BARGAINS[a].curse).not.toBe(BARGAINS[b].curse); expect(BARGAINS[a].boon).not.toBe(BARGAINS[b].boon); }
   });
-  it('four Celestial Echo variants carry four distinct blessings and four distinct trials', () => {
+  it('every runner (five with Astra) carries a distinct Celestial Echo blessing and trial', () => {
     expect(Object.keys(BLESSINGS).sort()).toEqual([...HERO_IDS].sort());
-    expect(new Set(HERO_IDS.map(h => JSON.stringify(BLESSINGS[h].fx))).size).toBe(4); expect(new Set(HERO_IDS.map(h => BLESSINGS[h].trial)).size).toBe(4);
+    expect(new Set(HERO_IDS.map(h => JSON.stringify(BLESSINGS[h].fx))).size).toBe(HERO_IDS.length); expect(new Set(HERO_IDS.map(h => BLESSINGS[h].trial)).size).toBe(HERO_IDS.length); expect(HERO_IDS).toContain('astra');
   });
   it('the rule is available only on Classic, Endless and Expedition; everything else is excluded from random events', () => {
     expect(canLive(CLASSIC_PLAN) && canLive(ENDLESS_PLAN) && canLive(expeditionPlan('paradox'))).toBe(true);
@@ -192,7 +192,7 @@ describe('B31B Celestial Echo', () => {
     const { sim, s } = lfSim({ hero, arena: 'paradox' }), e = spawnEvent(s, 'echo', at)!; expect(e.hero).toBe(hero); foot(s, e.x, e.y); run(sim, 1.2); expect(e.st).toBe('active');
     const stay = () => foot(s, e.x, e.y + 20);
     if (hero === 'kai') { for (let i = 0; i < 300 && e.st === 'active'; i++) { stay(); run(sim, 0.1); } }
-    else if (hero === 'ren') { for (let i = 0; i < 400 && e.st === 'active'; i++) { if (e.aux[7] > 0) foot(s, e.aux[5], e.aux[6]); else stay(); run(sim, 0.1); } }
+    else if (hero === 'ren' || hero === 'astra') { for (let i = 0; i < 400 && e.st === 'active'; i++) { if (e.aux[7] > 0) foot(s, e.aux[5], e.aux[6]); else stay(); run(sim, 0.1); } }
     else if (hero === 'sora') { for (let i = 0; i < 400 && e.st === 'active'; i++) { if (e.aux[9] === 1) foot(s, e.aux[5], e.aux[6]); else stay(); run(sim, 0.1); } }
     else { for (let i = 0; i < 25 && e.st === 'active'; i++) { stay(); run(sim, 0.2); } killIds(s, e); run(sim, 0.2); }
     return { s, e };
@@ -200,7 +200,7 @@ describe('B31B Celestial Echo', () => {
   for (const hero of HERO_IDS) it(`${hero}: the trial can be won and grants its own blessing once`, () => {
     const { s, e } = trial(hero); expect(e.st).toBe('won'); const B = BLESSINGS[hero], fx = s.lf!.fx.find(f => f.label === B.name)!; expect(fx).toBeTruthy(); expect(fx.dur).toBe(B.dur);
     expect(s.player.drive).toBeGreaterThanOrEqual(B.drive - 1); expect(s.lf!.stats.won).toBe(1); expect(s.lf!.fx.filter(f => f.label === B.name).length).toBe(1);
-    if (hero === 'kai') expect(lfCdr(s, 0)).toBeCloseTo(1.3, 5); if (hero === 'ren') expect(lfCdr(s, 0, true)).toBeGreaterThan(1.5); if (hero === 'sora') expect(lfMul(s, 'taken')).toBeCloseTo(0.88, 5); if (hero === 'vex') expect(lfMul(s, 'taken')).toBeCloseTo(0.78, 5);
+    if (hero === 'kai') expect(lfCdr(s, 0)).toBeCloseTo(1.3, 5); if (hero === 'ren') expect(lfCdr(s, 0, true)).toBeGreaterThan(1.5); if (hero === 'sora') expect(lfMul(s, 'taken')).toBeCloseTo(0.88, 5); if (hero === 'vex') expect(lfMul(s, 'taken')).toBeCloseTo(0.78, 5); if (hero === 'astra') { expect(lfMul(s, 'taken')).toBeCloseTo(0.9, 5); expect(lfCdr(s, 0)).toBeCloseTo(1.2, 5); }
   });
   it('failing is clean: leaving the sigil ends the trial, removes its hazards and grants nothing', () => {
     const { sim, s } = lfSim({ hero: 'kai' }), e = spawnEvent(s, 'echo', at)!; foot(s, e.x, e.y); run(sim, 4); expect(s.hazards.some(h => h.tag === 'lf_ember')).toBe(true); foot(s, 300, 1450); run(sim, F.echo.leave + 1);

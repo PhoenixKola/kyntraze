@@ -1,7 +1,7 @@
 /** B23: one visual signature per B22 entry (24 branches, 12 legendaries, 8 relics, 6 pair attacks, 4 ultimates). The sim emits the entry's own id at the effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative only: collision geometry is drawn elsewhere. */
 export type Shape = 'quake' | 'cone' | 'prism' | 'flames' | 'star' | 'twin' | 'chain' | 'shatter' | 'relay' | 'burst' | 'rain' | 'crater' | 'spiral' | 'lanes' | 'meridian' | 'dots' | 'implode' | 'shield' | 'mirror' | 'slash' | 'eclipse' | 'marks' | 'judgment' | 'sigil' | 'dawn' | 'hourglass' | 'rift' | 'compass' | 'lens' | 'feather' | 'dragon' | 'ring';
 export interface Signature { shape: Shape; color: number; hot: number; n: number; dur: number }
-const KAI = [0xffb347, 0xfff0b0], REN = [0xff4a3a, 0xffc060], SORA = [0x59b8ff, 0xe6fbff], VEX = [0xa070ff, 0xf0dcff];
+const KAI = [0xffb347, 0xfff0b0], REN = [0xff4a3a, 0xffc060], SORA = [0x59b8ff, 0xe6fbff], VEX = [0xa070ff, 0xf0dcff], ASTRA = [0xe0b24a, 0xfff2c8];
 const S = (shape: Shape, c: number[], n = 6, dur = 0.5): Signature => ({ shape, color: c[0], hot: c[1], n, dur });
 export const SIGNATURES: Record<string, Signature> = {
   seismic_impact: S('quake', KAI, 2, 0.55), pressure_wave: S('cone', KAI, 5, 0.4), prism_conductor: S('prism', KAI, 3, 0.35), burning_wake: S('flames', KAI, 7, 0.6), starfall_bloom: S('star', KAI, 8, 0.6), twin_nova: S('twin', KAI, 2, 0.6),
@@ -20,6 +20,8 @@ export const SIGNATURES: Record<string, Signature> = {
   pair_oath: S('judgment', [0xffb347, 0xa070ff], 2, 0.9), pair_ruinbreaker: S('crater', [0xff4a3a, 0xa070ff], 10, 0.9), pair_eclipse: S('eclipse', [0x59b8ff, 0xa070ff], 2, 0.9),
   reveal_flare: S('flames', [0xffa21c, 0xfff1a0], 11, 0.9), reveal_comet: S('shatter', [0xffd12a, 0xffffff], 14, 0.7), reveal_still: S('implode', [0xc9d6ee, 0xffffff], 3, 1.1), reveal_ren2: S('implode', [0xff9a3c, 0xf4ead8], 7, 1.0), reveal_sora2: S('implode', [0xf6d9e6, 0xfff6e8], 7, 1.0), reveal_ren: S('burst', [0xff3a2a, 0xffc060], 12, 0.8), reveal_sora: S('meridian', [0x35c2ff, 0xe6fbff], 5, 0.9), reveal_vex1: S('rift', [0xa06af0, 0xf0dcff], 6, 0.8), reveal_vex2: S('eclipse', [0x7d8896, 0xeef3fa], 3, 1.1),
   finisher_flare: S('star', [0xffa21c, 0xfff1a0], 10, 0.8), finisher_comet: S('dragon', [0xffd12a, 0xffffff], 7, 0.8), finisher_still: S('lens', [0xc9d6ee, 0xffffff], 2, 0.9), finisher_ren: S('crater', [0xff3a2a, 0xffc060], 12, 0.8), finisher_sora: S('prism', [0x35c2ff, 0xe6fbff], 6, 0.8), finisher_vex1: S('marks', [0xa06af0, 0xf0dcff], 6, 0.8), finisher_vex2: S('judgment', [0x7d8896, 0xeef3fa], 3, 0.9),
+  gravity_lens: S('lens', ASTRA, 2, 0.55), crushing_pressure: S('implode', ASTRA, 4, 0.5), binary_orbit: S('ring', ASTRA, 6, 0.6), tidal_flare: S('twin', ASTRA, 3, 0.45), deep_well: S('eclipse', ASTRA, 2, 0.7), shattering_collapse: S('shatter', ASTRA, 10, 0.6),
+  ult_astra: S('dawn', [0xe0b24a, 0xfffbe8], 8, 1.0),
   ult_kai: S('dragon', [0xffc24a, 0xffffff], 9, 1.0), ult_ren: S('crater', [0xff3a2a, 0xffd0a0], 14, 1.0), ult_sora: S('meridian', [0x59b8ff, 0xffffff], 5, 1.0), ult_vex: S('judgment', [0xa070ff, 0xffffff], 5, 1.0),
 };
 export const signatureOf = (id: string): Signature | null => SIGNATURES[id] ?? null;

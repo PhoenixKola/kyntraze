@@ -9,7 +9,7 @@ export type Ambient = 'motes' | 'embers' | 'leaves' | 'fireflies' | 'mist' | 'co
 export interface Anchor { id: string; at: Pt; face: Dir }
 export interface Exit { id: string; to: SpaceId; at: Pt; r: number; label: string; /** anchor id in the target space the player arrives on */ arrive: string; face: Dir }
 export interface Portal { game: GameId; /** base of the structure, on its dais */ at: Pt; /** drawn height in world units */ h: number; /** where the avatar stands to use it */ spot: Pt; r: number }
-export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally';
+export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally' | 'gravity';
 export interface Spot { id: string; at: Pt; r: number; label: string; moment: MomentId; lines: string[]; block?: Ellipse }
 export interface DecorDef { /** index of the cell in the district decor sheet (0..5) */ cell: number; at: Pt; h: number; anim: 'sway' | 'bob' | 'pulse' | 'flicker' | 'orbit' | 'none'; /** drawn above everything (sky elements) */ sky?: boolean; flip?: boolean; phase?: number }
 export interface HostDef { id: string; name: string; role: string; cell: number; at: Pt; h: number; r: number; face: Dir }
@@ -42,7 +42,7 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
     decor: [], ambient: ['motes', 'compass', 'glints'], heroPost: { hero: 'kai', path: [[640, 600], [980, 620], [880, 760], [560, 720]], dwell: 3.2 } },
   rush: { id: 'rush', name: 'Combat Sanctum', kicker: 'Fracture Rush', accent: '#ff6a3a', plate: 'art/nexus/rush.webp', ...D.rush, walk: ground(D.rush.top), block: [],
     anchors: anchorsFor('rush', D.rush.top, D.rush.dais.cx), exits: [toPlaza('rush')], portal: portalFor('rush', D.rush.dais.cx, D.rush.top, D.rush.dais.cy + 26, 400),
-    spots: [{ id: 'altar', at: [1285, 520], r: 80, label: 'Inspect the rift altar', moment: 'altar', lines: ['The old Fracture Nexus rift. It still hums when a run is won.'] }],
+    spots: [{ id: 'altar', at: [1285, 520], r: 80, label: 'Inspect the rift altar', moment: 'altar', lines: ['The old Fracture Nexus rift. It still hums when a run is won.'] }, { id: 'anchor', at: [300, 610], r: 78, label: 'Touch the gravity anchor', moment: 'gravity', lines: ['A ring of crescent blades hangs in the air, turning without a sound. Astra left it here to keep the Sanctum from drifting.', 'It is heavier than it looks. Everything about her is.'] }],
     host: { id: 'brann', name: 'Brann', role: 'Arena trainer', cell: 0, at: [1160, 580], h: 175, r: 90, face: 'west' }, heroPost: { hero: 'ren', path: [[420, 600], [640, 700], [380, 760]], dwell: 3.6 },
     decor: [], ambient: ['embers', 'heat', 'motes'] },
   tactics: { id: 'tactics', name: 'Expedition Gate', kicker: 'Fracture Tactics', accent: '#7fc48a', plate: 'art/nexus/tactics.webp', ...D.tactics, walk: ground(D.tactics.top), block: [],

@@ -1,3 +1,4 @@
+import { registerAstra } from '../../sim/astraRegister';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -23,6 +24,7 @@ import { crowd, fixtureHero, quadHero, soloHero } from './fixtures';
 
 const bad = (patch: Partial<CharacterDef>) => validateDefs([{ ...fixtureHero, status: 'published', ...patch } as CharacterDef]).map(i => `${i.where}: ${i.message}`);
 
+registerAstra();   // B65: the shipped Rush registrations of a published hero are made by the simulation entry; this test imports pieces
 describe('production catalog (UC01)', () => {
   it('is the shipped inventory (B65): five heroes, eleven transformations, 16 form states, five companions, five fusions', () => {
     expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);

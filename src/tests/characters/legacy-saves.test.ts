@@ -20,8 +20,12 @@ describe('B64.1 pre-B64 profiles load unchanged on the current build', () => {
     expect(JSON.stringify(migrateSave(JSON.parse(JSON.stringify(migrateSave(a)))))).toBe(JSON.stringify(a));
   });
   it('Rush: a save naming an unknown, draft or fixture hero never selects it and never grants forms', () => {
-    for (const hero of ['fixture-hero', '__proto__', 'KAI', 'astra', 7, null]) { const s = migrateSave({ ...json('rush'), hero, best: { ...json('rush').best, hero }, unlocks: { cometheart: false, stillfire: false, ren: false, sora: false, 'fixture-hero': true } }); expect(s.hero).toBe('kai'); expect(s.best?.hero).toBeUndefined(); expect(s.unlocks?.ren).toBeUndefined(); expect(JSON.stringify(s)).not.toContain('fixture-hero'); }
+    for (const hero of ['fixture-hero', '__proto__', 'KAI', 'astra-ii', 7, null]) { const s = migrateSave({ ...json('rush'), hero, best: { ...json('rush').best, hero }, unlocks: { cometheart: false, stillfire: false, ren: false, sora: false, 'fixture-hero': true } }); expect(s.hero).toBe('kai'); expect(s.best?.hero).toBeUndefined(); expect(s.unlocks?.ren).toBeUndefined(); expect(JSON.stringify(s)).not.toContain('fixture-hero'); }
     expect(migrateSave({ b22: { v: 1, vexForms: ['yes', 1], renF2: 'true', soraF2: 1 } }).b22?.renF2).toBeFalsy();
+  });
+  it('Rush: Astra (B65) is a valid hero; her earned stage is clamped to her form count and never granted by another hero or by garbage', () => {
+    const a = migrateSave({ ...json('rush'), hero: 'astra', earned: { astra: 9, kai: 5, ren: 1, 'fixture-hero': 2, bogus: 'x' } }); expect(a.hero).toBe('astra'); expect(a.earned?.astra).toBe(2); expect(a.earned?.kai).toBeUndefined(); expect(a.earned?.ren).toBeUndefined(); expect(JSON.stringify(a)).not.toContain('fixture-hero');
+    const b = migrateSave({ ...json('rush'), hero: 'astra', earned: { astra: -3 } }); expect(b.earned?.astra ?? 0).toBe(0); expect(migrateSave({ ...json('rush'), earned: 'x' }).earned ?? {}).toEqual({});
   });
   it('Nexus: avatar, appearance, anchor, lastQuick and preferences are kept; an unknown avatar falls back to the default without touching the rest', () => {
     const p = nexus(raw('nexus'))!; expect(p).toMatchObject({ avatar: 'vex', appearance: 2, lastQuick: 'legends', welcomed: true, anchor: { space: 'plaza', id: 'start' }, prefs: { hideFamiliar: true, textSpeed: 'fast', showHints: false } });

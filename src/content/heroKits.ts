@@ -1,5 +1,6 @@
 /** B19: every number and every word of Ren's and Sora's kits. The sim, the renderers, the audio and the HUD read these; nothing here knows about Phaser. */
 import type { UpgradeCategory, UpgradeId } from './upgrades';
+import type { GameState } from '../sim/GameState';
 
 /** the acts of the three shipped runners (frozen) */
 export type LegacyHeroAct = 'crimson_break' | 'meteor_rush' | 'bloodstar' | 'azure_volley' | 'celestial_lance' | 'zero_horizon' | 'parry_halo' | 'rift_reversal' | 'oathbreaker_seal' | 'infernal_cyclone' | 'scarlet_rampage' | 'crimson_catastrophe' | 'nova_fist' | 'azure_prison' | 'heavens_spear' | 'azure_collapse' | 'astral_devastation' | 'mirror_guard' | 'rift_execution' | 'oath_ruin' | 'abyssal_fang' | 'phantom_legion' | 'dim_severance' | 'domain_exile' | 'event_horizon' | 'eclipse_maul' | 'ninefold_rupture' | 'ashen_cataclysm' | 'eclipse_fang' | 'constellation_pierce' | 'seraphs_descent' | 'eventide_judgment' | 'astral_rebirth' | 'ultimate';
@@ -49,7 +50,10 @@ export const SORA = {
 
 /** Display metadata the HUD, hero select and results read. */
 export interface HeroBaseStats { hp: number; speed: number; attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number; radius: number }
-export interface HeroKitInfo { /** run stats of a hero registered after B64 (the shipped three read their own kit tables) */ base?: HeroBaseStats; act: { q: string; e: string; r: string }; auto: string; form: string; /** a second transformation */ form2?: string; formShort: string; quote: string; roleLine: string; blurbs: { auto: string; q: string; e: string; r: string; form: string }; catNames: Partial<Record<UpgradeCategory, string>> }
+/** What the ability bar and kit panel show for a registered hero, per transformation stage (0 base, 1, 2): one entry per tile with its icon (public/ui/icons/<icon>.png), plus the live cooldown maxima that drive the sweeps. */
+export interface HeroHudTile { name: string; text: string; icon: string }
+export interface HeroHud { forms: { auto: HeroHudTile; q: HeroHudTile; e: HeroHudTile; r: HeroHudTile; v: HeroHudTile; od: HeroHudTile; form: HeroHudTile }[]; cd: (form: number) => { q: number; e: number; r: number; form: number }; /** the numbers this run's build produces right now, for the hover tooltips */ stats: (s: GameState) => { q: [string, string][]; e: [string, string][]; r: [string, string][]; f: [string, string][] } }
+export interface HeroKitInfo { /** the ability bar content of a hero registered after B64 */ hud?: HeroHud; /** run stats of a hero registered after B64 (the shipped three read their own kit tables) */ base?: HeroBaseStats; act: { q: string; e: string; r: string }; auto: string; form: string; /** a second transformation */ form2?: string; formShort: string; quote: string; roleLine: string; blurbs: { auto: string; q: string; e: string; r: string; form: string }; catNames: Partial<Record<UpgradeCategory, string>> }
 /** display kits by hero id: the three shipped runners are authored here; a hero registered later calls `registerHeroKit` (Kai's kit is its own combat pipeline and has no entry) */
 export const HERO_KIT: Record<string, HeroKitInfo> = {
   ren: {

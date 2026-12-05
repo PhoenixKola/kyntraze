@@ -124,7 +124,8 @@ describe('district status adapters', () => {
     const kv = mem({ [RUSH]: JSON.stringify({ unlocks: { cometheart: true, ren: true }, b22: { vexForms: [true, false], chronicles: { done: ['a', 'b'] } } }), [ARENA]: JSON.stringify({ totals: { matches: 4, cupsFinished: 1, cupsWon: 0 } }),
       [CONV]: JSON.stringify({ progress: { played: 3, best: 2, firstPlaces: 0 } }), [BEASTS]: JSON.stringify({ owned: { cinderling: 1 }, seen: { cinderling: 1, mossprig: 1 } }), [LEG]: JSON.stringify({ wins: { kai: 2, ren: 0 }, academy: { graduated: true } }) });
     const s = readStatuses(kv); expect(s.rush.state).toBe('earned'); expect(s.rush.level).toBe(4); expect(s.arena.level).toBe(2); expect(s.convergence.level).toBe(2); expect(s.beasts.level).toBe(2); expect(s.legends.level).toBe(2);
-    expect(readEarnedForms(kv)).toEqual({ kai: 2, ren: 1, sora: 0, vex: 1 }); expect(readBeastIds(kv).sort()).toEqual(['cinderling', 'mossprig']);
+    expect(readEarnedForms(kv)).toEqual({ kai: 2, ren: 1, sora: 0, vex: 1, astra: 0 });
+    const kv2 = mem({ [RUSH]: JSON.stringify({ earned: { astra: 2 } }) }); expect(readEarnedForms(kv2).astra).toBe(2); expect(readEarnedForms(mem({ [RUSH]: JSON.stringify({ earned: { astra: 1 } }) })).astra).toBe(1); expect(readEarnedForms(mem({ [RUSH]: JSON.stringify({ earned: { astra: 'x' } }) })).astra).toBe(0); expect(readBeastIds(kv).sort()).toEqual(['cinderling', 'mossprig']);
   });
   it('preview never reads ordinary progress', () => { const kv = mem({ [RUSH]: '{}' }); const s = readStatuses(kv, { preview: true }); expect(kv.calls).toEqual([]); for (const g of GAME_IDS) { expect(s[g].state).toBe('preview'); expect(s[g].level).toBe(s[g].max); } expect(Object.keys(previewStatus())).toHaveLength(6); });
   it('announces only genuinely new reactions, once', () => {

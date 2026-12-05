@@ -1,0 +1,86 @@
+# Image generation log
+
+## 2026-12-05T07:24:23.380Z - astra-base-east-p1.png
+
+- File: astra-base-east-p1.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a24515-f577-7120-8351-82ba002f72af
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 66.9
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: 1 IDLE neutral relaxed stance, weight balanced, one hand slightly raised palm up; 2 IDLE inhale: chest lifted, shoulders up, hair and cloth lifted slightly; 3 HURT recoil: torso thrown back, head turned, arms flung; 4 HURT stagger: hunched forward, one knee bent, hand to chest; 5 DASH start: crouched lean forward, arms back; 6 DASH full stretch: body low and long, leaning hard forward, cloth streaming back; 7 GUARD: arms crossed in front of the body bracing; 8 VICTORY: confident pose, one hand raised, gentle smile.
+```
+
+## 2026-12-05T07:25:44.944Z - astra-base-east-p2.png
+
+- File: astra-base-east-p2.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a24516-fd83-76e1-bde9-93e81cd4d5e9
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 80.9
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: RUN CYCLE running to the RIGHT in pure side profile, eight poses of a fast graceful run: 1 contact (front leg extended, rear arm forward); 2 down (knees bent, body lowest); 3 passing (one foot under the body, other leg lifted behind); 4 up (pushing off, body highest, both feet briefly off the ground); 5 contact with the OTHER leg forward; 6 down; 7 passing the other way; 8 up. Hair and cloth trail behind and bounce.
+```
+
+## 2026-12-05T07:26:43.884Z - astra-base-east-p3.png
+
+- File: astra-base-east-p3.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a24518-3a63-7461-bc42-a48565140a97
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 58.7
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: 1 STRIKE anticipation: one arm drawn back, body coiled; 2 STRIKE launch: arm thrust forward with open palm pushing, body leaning in; 3 STRIKE follow-through: arm fully extended, body low, back leg trailing; 4 STRIKE recover: straightening up, arm retracting; 5 CAST gather: both arms rising with palms facing each other in front of the chest; 6 CAST hold: arms raised overhead with hands pressed together, eyes closed in focus; 7 CAST crush: one palm slammed downward in front, fingers spread, body bent forward; 8 CAST release: arms open wide, chest out, looking up.
+```
+
+## 2026-12-05T07:27:42.791Z - astra-base-east-p4.png
+
+- File: astra-base-east-p4.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a24519-20fc-7850-a986-8179997950b2
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 58.6
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: 1 CAST orbit gather: arms spread wide apart at shoulder height, fingers splayed, one knee bent; 2 CAST orbit spin: body turned, one arm extended forward and one drawn back like throwing; 3 CAST orbit hold: both arms crossed over chest, wide stance; 4 CAST orbit snap: arms flung outward and down, a decisive pose; 5 CAST well: one arm reaching up high with the palm open toward the sky, the other hand at the hip; 6 CAST well hold: kneeling slightly, one hand pressed on the ground; 7 CAST collapse: fist clenched pulled down in front of the body, leaning back; 8 CAST well finish: standing tall, arm lowering, calm.
+```
+
+## 2026-12-05T07:28:49.683Z - astra-base-east-p5.png
+
+- File: astra-base-east-p5.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2451a-0702-7c41-abbb-9ee02b95c204
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 66.6
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: 1 ULTIMATE rise: body lifted off the ground on tiptoe, arms lowering at sides, head back; 2 ULTIMATE lift: floating higher with the feet hanging, arms spread wide overhead like wings; 3 ULTIMATE gather: floating, arms raised together above the head, fists clenched; 4 ULTIMATE slam: plunging downward, both fists driven toward the ground; 5 DEATH hit: struck, body arching backward; 6 DEATH fall: falling to the side onto one knee, arm outstretched; 7 DEATH down: collapsed sitting, head bowed; 8 DEATH final: lying on the ground on her back, arms by her sides, eyes closed.
+```
+
+## 2026-12-05T07:29:46.333Z - astra-base-east-p6.png
+
+- File: astra-base-east-p6.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2451b-0c40-7c92-9648-74165e8a2732
+- Reference images: kai-style-ref-6x.png, astra-px-base.png
+- Seconds: 56.3
+
+Prompt:
+
+```text
+Pixel-art KEY-POSE SHEET of ONE character for a 2D game animation. Attached: (1) the existing game hero KAI magnified 6x with nearest-neighbour (style and scale reference: chunky pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing); (2) ASTRA's approved pixel-art turnaround for this form (identity: face, hair colour, costume, palette; keep it EXACTLY, including her hair colour for this form). Draw ASTRA full body in pure SIDE PROFILE facing RIGHT (same as the turnaround's middle figure), EIGHT different poses in a clean 4 columns x 2 rows grid (reading order 1-4 top row, 5-8 bottom row), every pose the same size as in her turnaround, same pixel-block size, feet on the same ground line inside every cell, whole figure including hair and cloth fully inside its cell, all on flat solid magenta #ff00ff with generous clear gaps, no pose touching another. The figure ONLY: no energy effects, no magic orbs, no floating weapons, no ground shadow, no grid lines, no numbers, no labels, no text, no watermark. Chunky pixel blocks, no anti-aliasing, no gradients. Poses in order: 1 TRANSFORM crouch: curled into herself hugging her arms, head bowed; 2 TRANSFORM charge: hands clenched at the sides, body glowing stiff, head back, rising slightly; 3 TRANSFORM burst: arms flung wide open and back, chest forward, face to the sky, floating; 4 TRANSFORM reveal: standing tall in a triumphant heroic pose, one hand to the chest; 5 FUSE reach: both hands extended forward, palms up, offering; 6 FUSE join: hands together in front of the chest, fingers interlaced, eyes closed; 7 FUSE rise: floating, arms stretched high above the head holding hands together; 8 FUSE finish: arms sweeping down and out, glorious pose.
+```
+
