@@ -1,0 +1,70 @@
+{
+ "sheets": {
+  "body0": {
+   "frame_width": 242,
+   "frame_height": 220,
+   "origin_px": [
+    121,
+    214
+   ],
+   "frames": 16,
+   "columns": 4,
+   "stand_px": 210
+  },
+  "body1": {
+   "frame_width": 196,
+   "frame_height": 210,
+   "origin_px": [
+    98,
+    204
+   ],
+   "frames": 16,
+   "columns": 4,
+   "stand_px": 210
+  },
+  "body2": {
+   "frame_width": 220,
+   "frame_height": 240,
+   "origin_px": [
+    110,
+    234
+   ],
+   "frames": 16,
+   "columns": 4,
+   "stand_px": 210
+  },
+  "comp": {
+   "frame_width": 426,
+   "frame_height": 148,
+   "origin_px": [
+    213,
+    142
+   ],
+   "frames": 16,
+   "columns": 4,
+   "stand_px": 120
+  },
+  "fusion": {
+   "frame_width": 320,
+   "frame_height": 230,
+   "origin_px": [
+    160,
+    224
+   ],
+   "frames": 16,
+   "columns": 4,
+   "stand_px": 210
+  },
+  "trans": {
+   "frame_width": 208,
+   "frame_height": 230,
+   "origin_px": [
+    104,
+    224
+   ],
+   "frames": 8,
+   "columns": 4,
+   "stand_px": 210
+  }
+ }
+}

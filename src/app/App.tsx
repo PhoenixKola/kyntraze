@@ -17,7 +17,7 @@ import { ArchivesScreen } from './ui/ArchivesScreen';
 import type { NetClient } from '../net/RemoteSimulation';
 import { migrateB22 } from '../b22/save';
 import { CLASSIC_ARENAS, REALM_ARENAS } from '../content/arenas';
-import { CLASSIC_PLAN, planFor, withLiving, canLive, withBondArts, canBond, type RunPlan } from '../b22/plan';
+import { CLASSIC_PLAN, planFor, rivalHuntPlan, withLiving, canLive, withBondArts, canBond, type RunPlan } from '../b22/plan';
 import { dailyChallenge, weeklyChallenge } from '../b22/challenges';
 import type { RelicId } from '../b22/relics';
 import { StoryPanel } from './ui/StoryPanel';
@@ -139,6 +139,7 @@ export default function App() {
     setChronId(null);
     const now = Date.now(); let setup: RunSetup = { plan: null }, nextArena = arena, nextSeed = parseSeed(seedInput.trim());
     if (mode.id === 'daily_challenge' || mode.id === 'weekly_challenge') { const ch = mode.id === 'daily_challenge' ? dailyChallenge(now) : weeklyChallenge(now); setup = { plan: ch.plan, challengeId: ch.id, startRelic: ch.startRelic, hero: ch.hero ?? undefined }; nextArena = ch.arena; nextSeed = ch.seed; }
+    else if (mode.id === 'rival_hunt') { const r = mode.rival ?? 'vaelor'; setup = { plan: rivalHuntPlan(r, mode.tier ?? 'standard', !!mode.practice), hero: lockedHero ?? undefined }; nextArena = setup.plan?.arena ?? arena; }
     else if (mode.id === 'odyssey') { const entry = mode.entry ?? 'gloam'; nextArena = entry; setup = { plan: planFor('odyssey', {}), odyssey: { entry } }; }
     else if (mode.id !== 'classic') { const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena; nextArena = mode.id === 'vex_trial' ? planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena : a; setup = { plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }), hero: lockedHero ?? undefined }; }
     else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];

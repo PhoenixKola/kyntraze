@@ -18,7 +18,7 @@ import { normalize } from '../core/Math';
 export interface NemRun {
   rival: RivalId; tier: Tier; training: boolean; /** the player has beaten this rival before: the rematch lines play */ rematch: boolean;
   win: Window; prev: Record<number, { x: number; y: number; dash: boolean; ult: boolean; d: number }>; sampleT: number; castSeen: number;
-  hits: number; hurtBy: number; dodged: number; clashes: number; clashFails: number; stages: number; transformedAt: number[]; fusedAt: number; reformedAt: number; startedAt: number;
+  hits: number; hurtBy: number; dodged: number; interrupts: number; clashes: number; clashFails: number; stages: number; transformedAt: number[]; fusedAt: number; reformedAt: number; startedAt: number;
   caption: { text: string; who: string; until: number } | null; captionN: number; announcedTarget: number; defeatedAt: number;
 }
 const CAST_KIND = /(start|cast|launch|fire|release|charge)$/;
@@ -39,7 +39,7 @@ export function spawnRival(s: GameState, id: RivalId, step?: EncounterStep): Ene
     s.enemies = s.enemies.filter(o => isRival(o.kind)); s.hazards = []; s.enemyShots = [];   // the duel starts clean: warm-up mobs leave without paying anything
     const ns = makeNS(r, tier, s.seed);
     const e = addEnemy(s, { kind: id, x, y, hp, maxHp: hp, radius: r.radius, speed: r.ai.speed, damage: 0, touchCooldown: 0, mode: 'intro', modeT: 2.2, attackCd: 1, aimX: n.x, aimY: n.y, ai: { phase: 1, pat: 0, atk: '', step: 0, t: 0, acc: 0, exposed: false, invuln: true, side: 1, destX: 0, destY: 0, gap: 0, push: 0 }, stepId, ex: ns });
-    s.nem = { rival: id, tier, training: !!s.plan.practice, rematch: !!(s.run as { rematch?: boolean }).rematch, win: blankWindow(), prev: {}, sampleT: 0, castSeen: 0, hits: 0, hurtBy: 0, dodged: 0, clashes: 0, clashFails: 0, stages: 0, transformedAt: [], fusedAt: -1, reformedAt: -1, startedAt: s.time, caption: null, captionN: 0, announcedTarget: -1, defeatedAt: -1 };
+    s.nem = { rival: id, tier, training: !!s.plan.practice, rematch: !!(s.run as { rematch?: boolean }).rematch, win: blankWindow(), prev: {}, sampleT: 0, castSeen: 0, hits: 0, hurtBy: 0, dodged: 0, interrupts: 0, clashes: 0, clashFails: 0, stages: 0, transformedAt: [], fusedAt: -1, reformedAt: -1, startedAt: s.time, caption: null, captionN: 0, announcedTarget: -1, defeatedAt: -1 };
     s.encounter.spawned[stepId] = true; s.b22.bossHurt = false;
     pushEnemyEvent(s, 'enemy_intro', e, n.x, n.y, id); caption(s, r, s.nem.rematch ? r.lines.rematch : r.lines.first);
     return e;
@@ -68,6 +68,7 @@ function rivalEvent(s: GameState, e: Enemy, r: RivalDef, kind: string, tag?: str
   if (kind === 'phase') { const st = Number(tag); nr.stages = st; nr.transformedAt.push(s.time); caption(s, r, st === 1 ? r.lines.transform : r.lines.epic); pushEnemyEvent(s, 'enemy_phase', e, e.aimX, e.aimY, tag); }
   else if (kind === 'fusion') { nr.fusedAt = s.time; caption(s, r, r.lines.fusion); }
   else if (kind === 'reform') nr.reformedAt = s.time;
+  else if (kind === 'interrupt') nr.interrupts++;
   else if (kind === 'cue') caption(s, r, tag ?? '');
   else if (kind === 'target') { nr.announcedTarget = Number(tag); }
 }
