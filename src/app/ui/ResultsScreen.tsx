@@ -42,6 +42,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         <div className="rx-stats">{stats.map(([k, v, w]) => <div key={k} className={`rx-stat ${w ?? ''}`} title={k === 'ELIMS' ? 'ELIMINATIONS' : k}><span>{k}</span><strong className={k === 'ARENA' ? 'res-arena' : ''}>{v}</strong></div>)}</div>
         {od && <JourneyTimeline o={od}/>}
         {s.lf && (s.lf.summary.hist.length > 0 || s.lf.summary.stats.discovered > 0) && <section className="lf-sum rx-lf" data-testid="lf-summary"><h4>LIVING FRACTURES · {s.lf.summary.stats.won} won · {s.lf.summary.stats.failed + s.lf.summary.stats.expired} missed{s.lf.summary.stats.relics ? ` · ${s.lf.summary.stats.relics} relic${s.lf.summary.stats.relics > 1 ? 's' : ''}` : ''}</h4><ul>{s.lf.summary.hist.slice(-5).map((h, i) => <li key={i} className={h.outcome}><b>{LF_COPY[h.kind].name}</b><em>{h.outcome.toUpperCase()}</em><span>{h.note}</span></li>)}</ul></section>}
+        {s.bondNews.length > 0 && <div className="rw-panel rx-rw rx-bond" data-testid="bond-news"><header><span>CELESTIAL BONDS</span></header><ul>{s.bondNews.map(l => <li key={l}><span>{l}</span></li>)}</ul></div>}
         {rw && <div className="rw-panel rx-rw" data-testid="reward-panel">
           <header><span>{CURRENCY.name} EARNED</span><b data-testid="reward-total">+{rw.total}</b><MarksBadge marks={rw.balance} crest={s.crest}/></header>
           <ul>{rw.lines.map(l => <li key={l.label}><span>{l.label}</span><b>+{l.marks}</b></li>)}</ul>

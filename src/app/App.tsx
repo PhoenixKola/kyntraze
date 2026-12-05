@@ -17,7 +17,7 @@ import { ArchivesScreen } from './ui/ArchivesScreen';
 import type { NetClient } from '../net/RemoteSimulation';
 import { migrateB22 } from '../b22/save';
 import { CLASSIC_ARENAS, REALM_ARENAS } from '../content/arenas';
-import { CLASSIC_PLAN, planFor, withLiving, canLive, type RunPlan } from '../b22/plan';
+import { CLASSIC_PLAN, planFor, withLiving, canLive, withBondArts, canBond, type RunPlan } from '../b22/plan';
 import { dailyChallenge, weeklyChallenge } from '../b22/challenges';
 import type { RelicId } from '../b22/relics';
 import { StoryPanel } from './ui/StoryPanel';
@@ -143,6 +143,7 @@ export default function App() {
     else if (mode.id !== 'classic') { const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena; nextArena = mode.id === 'vex_trial' ? planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena : a; setup = { plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }), hero: lockedHero ?? undefined }; }
     else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];
     if (mode.living) { const base = setup.plan ?? CLASSIC_PLAN; if (canLive(base)) setup = { ...setup, plan: withLiving(base) }; }   // B31B: opt-in world events; a distinct seed contract, unranked
+    if (mode.bond) { const base = setup.plan ?? CLASSIC_PLAN; if (canBond(base)) setup = { ...setup, plan: withBondArts(base) }; }   // B68: opt-in companion techniques; a distinct seed contract, unranked
     setup = { ...setup, coop: mode.coop }; setRun(s => ({ seed: nextSeed, serial: s.serial + 1, arena: nextArena, setup })); setView('game');
   };
   const outro = mode.id === 'vex_trial' ? chapterStory(mode.chapter ?? 1)?.outro : undefined;

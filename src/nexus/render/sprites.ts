@@ -1,4 +1,5 @@
 /** Hero and familiar sprite access for the city: the shipped four-direction Idle/Run strips (manifest-driven, foot-anchored) and the side-view familiar sheets. */
+import { lookOf } from '../../bonds/runtime';
 import type { Dir } from '../content';
 import type { AvatarId } from '../save/profile';
 import { activeRegistry as reg, animFolder } from '../../characters/resolve';
@@ -47,6 +48,8 @@ export const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], react: [8, 9
 export async function loadFamiliar(h: AvatarId, form: number): Promise<{ img: HTMLImageElement; sheet: FamSheet } | null> {
   const art = famArt(h), man = await loadJson<Record<string, FamSheet>>(artUrl('fam/manifest.json')), sheet = man?.[art]; if (!sheet) return null;
   const ap = reg().companion(h).appearances, pick = ap[Math.min(Math.max(0, form), ap.length - 1)];
+  const stage = lookOf(h), fm = /_f(\d)$/.exec(pick.sheet), grown = stage > 1 && fm ? man?.[`${art}_s${stage}`] : undefined;
+  if (grown && fm) { const g = await loadImage(artUrl(`fam/${art}_s${stage}_f${fm[1]}.webp`)); if (g) return { img: g, sheet: grown }; }
   const img = (await loadImage(artUrl(`fam/${pick.sheet}.webp`))) ?? (await loadImage(artUrl(`fam/${ap[0].sheet}.webp`))); return img ? { img, sheet } : null;
 }
 export function drawFamiliar(ctx: CanvasRenderingContext2D, f: { img: HTMLImageElement; sheet: FamSheet }, art: string, frame: number, x: number, y: number, scale: number, flip: boolean) {

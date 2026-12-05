@@ -6,6 +6,9 @@ import { FAMILIARS, FAM_FORMS, FAM_MERGE, FAM_REFORM, FAM_SPAWN, famForm, famPal
 import type { HeroId } from '../../content/heroes';
 import { vfxKey } from './fxPool';
 import { activeRegistry } from '../../characters/resolve';
+import { bodyKey, bodyManifest, spiritKey } from '../../bonds/assets';
+import { bondOfHero, type BondStage } from '../../bonds/model';
+import { lookOf } from '../../bonds/runtime';
 
 export const FAM_IDS = ['dragon', 'fox', 'phoenix', 'guardian'] as const;
 export const FAM_KINDS = ['shot', 'burst', 'sigil'] as const;
@@ -22,24 +25,26 @@ export { FAM_FORMS };
 export const FAM_MANIFEST_KEY = 'fam-manifest', FAM_MANIFEST_URL = '/art/fam/manifest.json';
 /** displayed width (px) of one 256 px frame */
 const SIZE: Record<string, number> = { dragon: 112, fox: 108, phoenix: 138, guardian: 112, orvath: 142 };
+/** a mature sheet fills more of its frame than the chibi Stage I sheet: this keeps the beast's world size within a deliberate step of the original */
+const FIT: Record<string, number> = { dragon: 0.86, fox: 0.9, phoenix: 0.86, guardian: 0.88, orvath: 0.86 };
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 interface Fx { img: Phaser.GameObjects.Image; life: number; max: number; kind: 'burst' | 'shot' | 'ring' | 'mote'; s0: number; s1: number; a: number; vx?: number; vy?: number }
 interface Man { fw: number; fh: number; px: number; py: number }
 class FamView {
-  readonly body: Phaser.GameObjects.Sprite; readonly glow: Phaser.GameObjects.Sprite; readonly sigil: Phaser.GameObjects.Image; readonly g: Phaser.GameObjects.Graphics; readonly link: Phaser.GameObjects.Graphics;
+  readonly body: Phaser.GameObjects.Sprite; readonly glow: Phaser.GameObjects.Sprite; readonly sigil: Phaser.GameObjects.Image; readonly spirit: Phaser.GameObjects.Image; goneT = 0; readonly g: Phaser.GameObjects.Graphics; readonly link: Phaser.GameObjects.Graphics;
   readonly fx: Fx[] = []; x = 0; y = 0; fresh = true; prevMode = ''; lastFx = -9; clock = Math.random() * 6; trail: { x: number; y: number }[] = []; shotSeen = new Set<number>(); moteT = 0; speed = 0; id = ''; m0x = 0; m0y = 0; ringT = 0;
   constructor(readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     this.body = scene.add.sprite(0, 0, blank).setVisible(false); this.glow = scene.add.sprite(0, 0, blank).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
     this.sigil = scene.add.image(0, 0, blank).setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.7);
-    this.g = scene.add.graphics().setDepth(3.6); this.link = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD);
+    this.spirit = scene.add.image(0, 0, blank).setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.65); this.g = scene.add.graphics().setDepth(3.6); this.link = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD);
   }
   put(key: string, frame: number) { if (this.body.texture.key !== key || this.body.frame.name !== String(frame)) { this.body.setTexture(key, frame); this.glow.setTexture(key, frame); } }
-  hide() { this.body.setVisible(false); this.glow.setVisible(false); this.sigil.setVisible(false); this.g.clear(); this.link.clear(); this.fresh = true; this.prevMode = ''; }
+  hide() { this.body.setVisible(false); this.glow.setVisible(false); this.sigil.setVisible(false); this.spirit.setVisible(false); this.goneT = 0; this.g.clear(); this.link.clear(); this.fresh = true; this.prevMode = ''; }
   spawn(tex: string, x: number, y: number, kind: Fx['kind'], life: number, s0: number, s1: number, a: number, tint: number, depth = 10.7, rot = 0, ox = 0.5, oy = 0.5, vx = 0, vy = 0) {
     if (!this.scene.textures.exists(tex) || this.fx.length > 28) return;
-    if (tex.startsWith('fam-fuse-')) tex = grayKey(this.scene, tex);   // the fusion art is painted orange: multiplying it by silver/blue lands on orange or olive, so shade it neutral and let the form tint colour it
+    if (tex.startsWith('fam-fuse-') || tex.startsWith('fam-spirit-')) tex = grayKey(this.scene, tex);   // the fusion art is painted orange: multiplying it by silver/blue lands on orange or olive, so shade it neutral and let the form tint colour it
     const img = this.scene.add.image(x, y, tex).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setDepth(depth).setRotation(rot).setOrigin(ox, oy).setAlpha(a); this.fx.push({ img, life, max: life, kind, s0, s1, a, vx, vy });
   }
   tick(dt: number) {
@@ -49,32 +54,33 @@ class FamView {
       if (f.vx || f.vy) { f.img.x += (f.vx ?? 0) * dt; f.img.y += (f.vy ?? 0) * dt; }
     }
   }
-  destroy() { this.body.destroy(); this.glow.destroy(); this.sigil.destroy(); this.g.destroy(); this.link.destroy(); for (const f of this.fx) f.img.destroy(); this.fx.length = 0; }
+  destroy() { this.body.destroy(); this.glow.destroy(); this.sigil.destroy(); this.spirit.destroy(); this.g.destroy(); this.link.destroy(); for (const f of this.fx) f.img.destroy(); this.fx.length = 0; }
 }
-interface Who { key: string; hero: HeroId; form: number; fam: Familiar | undefined; px: number; py: number; hp: number }
+interface Who { key: string; /** growth stage drawn for this fighter (an online partner always shows Stage I: appearance is client-local) */ stage: BondStage; hero: HeroId; form: number; fam: Familiar | undefined; px: number; py: number; hp: number }
 export class FamiliarLayer {
   private readonly views = new Map<string, FamView>(); private man: Record<string, Man> | null = null;
   constructor(private readonly scene: Phaser.Scene) { const m = scene.cache.json.get(FAM_MANIFEST_KEY); if (m && typeof m === 'object') this.man = m as Record<string, Man>; }
   /** every fighter whose beast should be drawn: the local one, the local co-op partner (second slot) or the online partner (their server view) */
   private fighters(s: GameState): Who[] {
-    const out: Who[] = [{ key: 'a', hero: s.hero, form: famForm(s.hero, s.player.form), fam: s.fam, px: s.player.x, py: s.player.y, hp: s.player.hp }];
-    if (s.party) { const b = s.party.slots[1].bag; out.push({ key: 'b', hero: b.hero, form: famForm(b.hero, b.player.form), fam: b.fam, px: b.player.x, py: b.player.y, hp: b.player.hp }); }
-    else { const n = (s as unknown as { partner?: { hero: HeroId; fam?: Familiar | null; player: { x: number; y: number; hp: number; form: number } } }).partner; if (n && n.player) out.push({ key: 'b', hero: n.hero, form: famForm(n.hero, n.player.form), fam: n.fam ?? undefined, px: n.player.x, py: n.player.y, hp: n.player.hp }); }
+    const out: Who[] = [{ key: 'a', stage: lookOf(s.hero), hero: s.hero, form: famForm(s.hero, s.player.form), fam: s.fam, px: s.player.x, py: s.player.y, hp: s.player.hp }];
+    if (s.party) { const b = s.party.slots[1].bag; out.push({ key: 'b', stage: lookOf(b.hero), hero: b.hero, form: famForm(b.hero, b.player.form), fam: b.fam, px: b.player.x, py: b.player.y, hp: b.player.hp }); }
+    else { const n = (s as unknown as { partner?: { hero: HeroId; fam?: Familiar | null; player: { x: number; y: number; hp: number; form: number } } }).partner; if (n && n.player) out.push({ key: 'b', stage: 1, hero: n.hero, form: famForm(n.hero, n.player.form), fam: n.fam ?? undefined, px: n.player.x, py: n.player.y, hp: n.player.hp }); }
     return out;
   }
   update(s: GameState, dt: number, reduced: boolean) {
     const seen = new Set<string>(), run = s.phase !== 'dead';
     for (const w of this.fighters(s)) {
-      const v = this.views.get(w.key) ?? (() => { const n = new FamView(this.scene); this.views.set(w.key, n); return n; })(), def = FAMILIARS[w.hero], tex = famBodyKey(def.id, w.form);
+      const v = this.views.get(w.key) ?? (() => { const n = new FamView(this.scene); this.views.set(w.key, n); return n; })(), def = FAMILIARS[w.hero], want = bodyKey(def.id, w.stage, w.form), tex = this.scene.textures.exists(want) ? want : famBodyKey(def.id, w.form), stage: BondStage = tex === want ? w.stage : 1;
       seen.add(w.key); const f = w.fam;
       if (!f || !run || w.hp <= 0 || !this.scene.textures.exists(tex)) { v.hide(); v.tick(dt); continue; }
-      this.draw(v, s, f, def, w, tex, dt, reduced);
+      this.draw(v, s, f, def, w, tex, stage, dt, reduced);
     }
     for (const [k, v] of this.views) if (!seen.has(k)) { v.destroy(); this.views.delete(k); }
   }
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
     const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id;
+    if (w.stage >= 2 && this.scene.textures.exists(spiritKey(id, w.stage, 'wrap'))) v.spawn(spiritKey(id, w.stage, 'wrap'), x, y, 'ring', 1.1, 0.3, 0.9 + 0.12 * w.stage, 0.85, pal.accent, 10.55);   // the mature beast's own spirit wrap
     v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.9, pal.edge, 10.6); v.spawn(famFuseKey(id, 'crest'), x, y - 6, 'ring', 1.0, 0.25, 0.62, 0.8, pal.accent, 3.7); v.spawn(famFuseKey(id, 'flare'), x, w.py + 8, 'burst', 0.75, 0.35, 0.6, 0.85, pal.edge, 10.5, 0, 0.5, 0.96);
     v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
     v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
@@ -83,8 +89,8 @@ export class FamiliarLayer {
     else if (id === 'phoenix') for (let i = 0; i < 12; i++) { const a = i * 0.52; v.spawn(vfxKey('spark', false), x, y, 'mote', 0.9, 0.35, 0.05, 0.9, i % 2 ? pal.accent : pal.edge, 10.8, 0, 0.5, 0.5, Math.cos(a) * 90, Math.sin(a) * 60 - 70); }
     else { v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.7, 0.45, 1.3, 0.7, pal.edge, 3.8); v.spawn(famFxKey(id, w.form, 'sigil'), x, y, 'ring', 0.5, 0.15, 0.7, 0.9, pal.accent, 10.8); }
   }
-  private draw(v: FamView, s: GameState, f: Familiar, def: FamiliarDef, w: Who, tex: string, dt: number, reduced: boolean) {
-    const m = this.man?.[def.id], fw = m?.fw ?? 256, fh = m?.fh ?? 256, ox = (m?.px ?? 128) / fw, oy = (m?.py ?? 128) / fh, T = s.time, sc = (SIZE[def.id] ?? 110) / fw;
+  private draw(v: FamView, s: GameState, f: Familiar, def: FamiliarDef, w: Who, tex: string, stage: BondStage, dt: number, reduced: boolean) {
+    const m = this.man?.[bodyManifest(def.id, stage)], fw = m?.fw ?? 256, fh = m?.fh ?? 256, ox = (m?.px ?? 128) / fw, oy = (m?.py ?? 128) / fh, T = s.time, sc = (SIZE[def.id] ?? 110) * (stage > 1 ? (bondOfHero(w.hero)?.stages[stage - 1].scale ?? 1) * (FIT[def.id] ?? 1) : 1) / fw;
     v.clock += dt; v.id = def.id;
     const px0 = v.x, py0 = v.y, far = Math.hypot(f.x - v.x, f.y - v.y) > 300 || v.fresh;
     const k = far ? 1 : 1 - Math.exp(-dt * (f.mode === 'strike' || f.mode === 'windup' || f.mode === 'merge' ? 36 : 20)); v.x += (f.x - v.x) * k; v.y += (f.y - v.y) * k; v.fresh = false;
@@ -107,6 +113,12 @@ export class FamiliarLayer {
       if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(famFuseKey(def.id, 'flare'), v.x, v.y + 14, 'burst', 0.6, 0.3, 0.45, 0.8, pal.edge, 10.5, 0, 0.5, 0.96); v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
       v.prevMode = f.mode;
     }
+    // B68 spirit armour: while the beast is fused into its hero (Overdrive), a Stage II / III beast hangs behind the hero as a spectral armour in the form's colours
+    const sk = spiritKey(def.id, stage, 'armor');
+    if (f.mode === 'gone' && stage >= 2 && this.scene.textures.exists(sk)) {
+      v.goneT += dt; const u = clamp01(v.goneT / 0.6), pulse = reduced ? 0 : Math.sin(v.clock * 2.4) * 0.1, W = stage === 3 ? 330 : 250, tk = grayKey(this.scene, sk), src = this.scene.textures.get(tk).getSourceImage() as { width: number };
+      v.spirit.setTexture(tk).setVisible(true).setTint(pal.edge).setPosition(w.px, w.py - 34 - 6 * pulse).setScale(W / (src.width || 420) * (0.85 + 0.15 * easeOut(u)) * (1 + pulse * 0.3)).setAlpha((0.34 + 0.2 * stage / 3) * easeOut(u) * (1 + pulse));
+    } else { v.spirit.setVisible(false); v.goneT = 0; }
     if (f.mode === 'gone') { v.body.setVisible(false); v.glow.setVisible(false); v.sigil.setVisible(false); v.link.clear(); v.g.clear(); v.tick(dt); return; }
     // impacts and strike streaks from the sim's own ledger
     for (const q of f.fx) if (q.at > v.lastFx) {

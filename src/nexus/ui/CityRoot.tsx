@@ -12,6 +12,7 @@ import { CompassMark, Glyph } from './glyphs';
 import { isCompatRoute } from './Title';
 import { AvatarPicker, DialogueBox, HubPause, LaunchPanel, WorldMap, speakerFor } from './Panels';
 import { QuickPlay } from './QuickPlay';
+import { BondSanctuary } from '../../bonds/ui/BondSanctuary';
 import type { Speaker } from '../dialogue';
 
 export interface LaunchToken { id: number; cancelled: () => boolean }
@@ -19,7 +20,7 @@ export interface CityProps {
   entry: { space: SpaceId; anchor: string } | null; reduced: boolean; readStatuses: () => Record<GameId, DistrictStatus>; readForms: () => Record<string, number>; readBeasts: () => string[];
   openQuick: GameId | null; notes: string[]; onLaunch: (g: GameId, shortcut: string | null, token: LaunchToken, via: 'portal' | 'quick' | 'map') => Promise<void>; onTitle: () => void; onSettings: () => void; onQuickFocus: (g: GameId) => void;
 }
-type Overlay = null | { k: 'quick' } | { k: 'map' } | { k: 'avatar' } | { k: 'pause' } | { k: 'launch'; game: GameId; via: 'portal' | 'map' } | { k: 'talk'; speaker: Speaker; lines: string[]; host?: string };
+type Overlay = null | { k: 'bonds' } | { k: 'quick' } | { k: 'map' } | { k: 'avatar' } | { k: 'pause' } | { k: 'launch'; game: GameId; via: 'portal' | 'map' } | { k: 'talk'; speaker: Speaker; lines: string[]; host?: string };
 const validEntry = (e: { space: SpaceId; anchor: string } | null) => (e && SPACES[e.space] ? e : null);
 const pageVisits = new Map<string, number>();
 /** authored: which game's progress each resident hero comments on (a hero without an entry comments on Rush) */
@@ -48,7 +49,7 @@ export function CityRoot(p: CityProps) {
       onTravel: (to, anchor) => void travel(to, anchor), onStep: () => hubAudio.step(), onFamiliar: () => hubAudio.chirp(), onNearPortal: () => undefined,
       onReady: sp => { if (!mounted.current) return; setSpace(sp); setTitle(n => n + 1); setFade(false); transit.current = false; hubAudio.district(SPACE_IDS.indexOf(sp.id)); showHints(); } });
     rt.current = r; void r.loadCrests(); void r.start(start.space, start.anchor);
-    if (compat) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing }) };
+    if (compat) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), openBonds: () => setOverlay({ k: 'bonds' }), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing }) };
     // ambience: shares the hub score; retries on the first gesture while audio is still locked
     sharedAbilityAudio()?.music?.setCue(null, 1.2); const go = () => { if (hubAudio.start()) { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); } }; go(); window.addEventListener('pointerdown', go); window.addEventListener('keydown', go);
     const focus = () => { setStatuses(p.readStatuses()); setForms(p.readForms()); }; window.addEventListener('focus', focus);
@@ -86,7 +87,7 @@ export function CityRoot(p: CityProps) {
     if (t.kind === 'portal') { setPhase('ready'); setErr(''); setOverlay({ k: 'launch', game: t.id as GameId, via: 'portal' }); return; }
     if (t.kind === 'host' && sp.host) { const game = sp.id as GameId, n = (pageVisits.get(sp.host.id) ?? visits); pageVisits.set(sp.host.id, 1); setOverlay({ k: 'talk', speaker: speakerFor(sp.host.id, sp.host.name, sp.host.role, GAMES[game]?.accent ?? '#9be'), lines: linesFor(sp.host.id, { visits: n, status: st[game] }), host: sp.host.id }); return; }
     if (t.kind === 'hero') { const h = t.id as AvatarId, home = HERO_HOME[h] ?? 'rush', n = pageVisits.get(h) ?? visits; pageVisits.set(h, 1); setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) }); return; }
-    if (t.kind === 'spot') { const s = sp.spots.find(x => x.id === t.id); if (s) { r.playMoment(s.moment, s.at); say(s.lines[0]); hubAudio.select(); } return; }
+    if (t.kind === 'spot') { const s = sp.spots.find(x => x.id === t.id); if (s) { if (s.moment === 'bonds') { say(s.lines[0]); hubAudio.select(); setOverlay({ k: 'bonds' }); return; } r.playMoment(s.moment, s.at); say(s.lines[0]); hubAudio.select(); } return; }
     if (t.kind === 'creature') { r.playMoment('creature', t.at); say('It hops closer, curious, and settles beside you.'); hubAudio.select(); }
   }, [statuses]);
   const openOverlay = (o: Overlay) => { if (transit.current || liveFlag.current) return; setOverlay(o); };
@@ -141,6 +142,7 @@ export function CityRoot(p: CityProps) {
     {caption && <p className="nxc-caption" role="status" data-testid="city-caption">{caption}</p>}
     {toasts.length > 0 && <div className="nxc-toasts" role="status">{toasts.map((t, i) => <button key={t + i} type="button" onClick={() => dismissToast(i)}><Glyph n="star" size={14}/>{t}</button>)}</div>}
     <div className={`nxc-fade ${fade ? 'on' : ''}`} aria-hidden={!fade} role={fade ? 'status' : undefined}>{fade && <div className="nxc-loader"><span className="nxc-spin"><i/><b>{fadeTo && fadeTo !== 'plaza' ? <img src={`${import.meta.env.BASE_URL}art/nexus/crest-${fadeTo}.webp`} alt="" draggable={false}/> : <CompassMark size={44}/>}</b></span><strong>{fadeTo ? `Travelling to ${SPACES[fadeTo].name}` : 'Entering the Nexus'}</strong><em><i/></em></div>}</div>
+    {overlay?.k === 'bonds' && <BondSanctuary mode="sanctuary" hero={profile.avatar} reduced={reduced} onClose={closeOverlay}/>}
     {overlay?.k === 'quick' && <QuickPlay statuses={statuses} focus={qFocus} mode="city" busy={phase === 'loading'} onClose={closeOverlay} onFocus={g => { setQFocus(g); p.onQuickFocus(g); }} onLaunch={g => { setPhase('ready'); void launch(g, null, 'quick'); }} onTravel={g => fastTravel(g)}/>}
     {overlay?.k === 'map' && <WorldMap here={here} statuses={statuses} avatar={profile.avatar} busy={false} onClose={closeOverlay} onTravel={fastTravel} onLaunch={g => { setPhase('ready'); setOverlay({ k: 'launch', game: g, via: 'map' }); }}/>}
     {overlay?.k === 'avatar' && <AvatarPicker avatar={profile.avatar} appearance={profile.appearance} earned={forms} hideFamiliar={profile.prefs.hideFamiliar} onPick={pickAvatar} onAppearance={pickLook} onFamiliar={h => prefs({ hideFamiliar: h })} onClose={closeOverlay}/>}

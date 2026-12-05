@@ -37,6 +37,7 @@ export interface RunPlan {
   /** endless: seconds per escalation cycle (0 = not endless) */ cycle: number;
   /** a seed contract version; bumped when spawn / content generation changes */ rules: number;
   /** B31B: the opt-in Living Fractures rule (world events). Such a run is a different seed contract and never enters the ranked boards. */ living?: boolean;
+  /** B68: the opt-in Bond Arts rule: companions may use a chosen technique. A distinct seed contract and record set, never ranked. */ bondArts?: boolean;
 }
 
 export const mk = (p: Partial<RunPlan> & Pick<RunPlan, 'mode' | 'id' | 'name' | 'steps'>): RunPlan => ({ v: PLAN_VERSION, blurb: '', arena: null, heroLock: null, duration: 0, pool: 'classic', mobs: 'full', threat: THREAT_CURVE, breathers: true, finaleQuietFrom: null, acts: [], unlocks: false, ranked: false, practice: false, interHeal: 0, modifiers: [], cycle: 0, rules: 1, ...p });
@@ -114,6 +115,10 @@ export const planFor = (mode: RunModeId, opts: { arena?: ArenaId; track?: BossRu
 export const LIVING_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canLive = (plan: RunPlan) => LIVING_MODES.includes(plan.mode) && !plan.practice;
 export const withLiving = (plan: RunPlan): RunPlan => (plan.living || !canLive(plan) ? plan : { ...plan, id: `${plan.id}+lf`, name: `${plan.name} + Living Fractures`, living: true, ranked: false });
+/** B68 Bond Arts: available on Classic, Endless, the Fracture Expedition and Odyssey (never Daily / Weekly, Boss Rush, Vex Trial, campaign or practice). */
+export const BOND_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
+export const canBond = (plan: RunPlan) => BOND_MODES.includes(plan.mode) && !plan.practice;
+export const withBondArts = (plan: RunPlan): RunPlan => (plan.bondArts || !canBond(plan) ? plan : { ...plan, id: `${plan.id}+ba`, name: `${plan.name} + Bond Arts`, bondArts: true, ranked: false });
 export const stepById = (plan: RunPlan, id: string) => plan.steps.find(s => s.id === id);
 export const planEndsOn = (plan: RunPlan): EncounterStep | undefined => plan.steps.find(s => s.ends);
 /** Threat budget on a plan's own curve (linear interpolation, same contract as encounters.threatBudget). */
