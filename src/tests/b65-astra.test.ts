@@ -29,8 +29,8 @@ describe('B65 Astra: registration and identity', () => {
     expect(HERO_KIT.astra.hud?.forms).toHaveLength(3); expect(hasFormPolicy('astra')).toBe(true); expect(overdriveOf('astra')).toBeTruthy();
     for (const f of HERO_KIT.astra.hud!.forms) for (const t of [f.auto, f.q, f.e, f.r, f.od]) { expect(t.name.length).toBeGreaterThan(2); expect(t.text.length).toBeGreaterThan(15); expect(existsSync(join('public/ui/icons', `${t.icon}.png`)), t.icon).toBe(true); }
   });
-  it('is staged: Tactics, Legends and Convergence do not list her yet (B66 publishes Beasts and Arena)', () => {
-    for (const m of ['tactics', 'legends', 'convergence'] as const) expect(characters.forMode(m).map(c => c.id), m).not.toContain('astra');
+  it('is published in Tactics, Legends and Convergence (B66)', () => {
+    for (const m of ['tactics', 'legends', 'convergence'] as const) expect(characters.forMode(m).map(c => c.id), m).toContain('astra');
   });
   it('her acts are namespaced and a forged act id is refused', () => {
     for (const a of Object.values(ACT)) expect(isRegisteredAct(a)).toBe(true);
@@ -170,5 +170,24 @@ describe('B65 fixes after owner play: V signature, flight, dashes', () => {
   it('flight starts only when transformed, drains Drive, and lands with the cooldown', () => {
     const base = setup(0); run(base.sim, 0.6, idle({ flyHeld: true })); expect(base.s.player.flyT).toBe(0);
     const { sim, s } = setup(1); s.player.drive = 100; run(sim, 0.6, idle({ flyHeld: true })); expect(s.player.flyT).toBeGreaterThan(0); expect(s.player.drive).toBeLessThan(100); run(sim, 0.4, idle()); expect(s.player.flyT).toBe(0); expect(s.player.flyCd).toBeGreaterThan(0);
+  });
+});
+
+describe('B66 Astra: each form has its own Q, E and R mechanics', () => {
+  it('Dominion Q leaps to a distant enemy outside the first field and damages it', () => {
+    const { sim, s } = setup(1, [[1300, 800], [1500, 800]]); sim.step(DT, idle({ q: true })); run(sim, 3);
+    expect(s.enemies[1].hp, 'second target reached by the chain').toBeLessThan(1e6);
+  });
+  it('Dominion E crowns the cluster: the ring leaves the player', () => {
+    const { sim, s } = setup(1, [[1250, 800], [1290, 820]]); s.player.beamCooldown = 0; sim.step(DT, idle({ beam: true })); run(sim, 0.2);
+    const o = s.hx.ax?.orbit; expect(o?.cx, 'crown anchor').toBeDefined(); expect(Math.abs((o!.cx ?? 0) - s.player.x)).toBeGreaterThan(40);
+  });
+  it('Empress E fires blades at distant enemies', () => {
+    const { sim, s } = setup(2, [[1400, 800]]); s.player.beamCooldown = 0; sim.step(DT, idle({ beam: true })); run(sim, 2);
+    expect(s.enemies[0].hp).toBeLessThan(1e6);
+  });
+  it('Dominion R follows the player and spares the core', () => {
+    const { sim, s } = setup(1, [[1100, 810, 1e6]]); s.player.sphereCooldown = 0; sim.step(DT, idle({ sphere: true })); run(sim, 0.3);
+    const w = s.hx.ax?.wells[0]; expect(w?.carry).toBe(true); s.player.x = 1180; run(sim, 0.3); expect(Math.hypot(s.hx.ax!.wells[0].x - s.player.x, s.hx.ax!.wells[0].y - s.player.y)).toBeLessThan(2);
   });
 });

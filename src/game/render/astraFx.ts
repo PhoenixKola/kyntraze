@@ -98,8 +98,8 @@ export class AstraFxView {
       }
       const o = a.orbit; if (o) {
         const k = Math.min(1, o.t / 0.2) * (o.t > o.dur - 0.25 ? Math.max(0, (o.dur - o.t) / 0.25) : 1);
-        this.ring(this.ground, p.x, p.y + KAI_GROUND_DY * 0.5, o.r, FORM_TINT[o.f], 0.18 * k, 1);
-        for (let i = 0; i < o.n + o.inner; i++) { const b = bladePos(o, p.x, p.y + 0, i), ang = Math.atan2(b.y - (p.y - 14), b.x - p.x) + Math.PI / 2 + (o.f === 2 ? 0.4 : 0); if (!this.put('orbit_blade', b.x, b.y, 0.6, k, ang, FORM_TINT[o.f])) this.crescent(this.glow, b.x, b.y, 11, ang, FORM_TINT[o.f], 0.95 * k); }
+        const ox = o.cx ?? p.x, oy = o.cy ?? p.y; this.ring(this.ground, ox, oy + KAI_GROUND_DY * 0.5, o.r, FORM_TINT[o.f], 0.18 * k, 1);
+        for (let i = 0; i < o.n + o.inner; i++) { const b = bladePos(o, ox, oy, i), ang = Math.atan2(b.y - (oy - 14), b.x - ox) + Math.PI / 2 + (o.f === 2 ? 0.4 : 0); if (!this.put('orbit_blade', b.x, b.y, 0.6, k, ang, FORM_TINT[o.f])) this.crescent(this.glow, b.x, b.y, 11, ang, FORM_TINT[o.f], 0.95 * k); }
       }
     }
     // ---- bursts
@@ -113,6 +113,7 @@ export class AstraFxView {
       else if (b.kind === 'ult') { this.ring(this.glow as never, b.x, b.y, b.r * e, IVORY, 0.9 * fa, 6); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.7 * fa, 4); this.glow.fillStyle(IVORY, 0.35 * fa).fillEllipse(b.x, b.y, b.r * 2 * e, b.r * 2 * ELL * e); }
       else if (b.kind === 'release' && b.x2 !== undefined) { this.glow.lineStyle(10 * fa + 2, IVORY, 0.8 * fa).beginPath().moveTo(b.x, b.y - 14).lineTo(b.x + (b.x2 - b.x) * Math.min(1, e * 1.6), b.y - 14 + ((b.y2 ?? b.y) - b.y) * Math.min(1, e * 1.6)).strokePath(); }
       else if (b.kind === 'finish') { this.ring(this.glow as never, b.x, b.y, b.r * (0.3 + 0.9 * e), IVORY, 0.9 * fa, 3); }
+      else if (b.kind === 'od') this.ring(this.glow as never, b.x, b.y, b.r * (0.3 + 0.9 * e), IVORY, 0.8 * fa, 4);
       else { this.glow.fillStyle(IVORY, 0.85 * fa).fillCircle(b.x, b.y - 8, b.r * (0.4 + 0.6 * e)); }
     }
     this.bursts = keep; this.extras(s, dt, reduced, wx, wy, tint, f); if (!live && !this.bursts.length) this.glow.clear();
