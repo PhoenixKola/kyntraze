@@ -1,3 +1,4 @@
+import { nemesisAbort } from './Nemesis';
 import { SeededRng } from '../core/SeededRng';
 import { registerAstra } from './astraRegister';
 import { RULES } from '../core/Rules';
@@ -71,7 +72,7 @@ export class Simulation {
   step(dt: number, input: InputState, input2?: InputState) {
     const s = this.state; this.enter();
     if (s.phase === 'odyssey') { stepOdysseyIdle(s, dt); return; }
-    if (s.phase !== 'running') return;
+    if (s.phase !== 'running') { if (s.phase === 'dead' && s.nem && !s.nem.over) { s.nem.over = true; nemesisAbort(s); } return; }
     if (s.party) { this.stepParty(dt, [input, input2 ?? { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }]); return; }
     { const f = s.player.form, id = formRecordId(s.hero, f); if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id); }   // B19: Ren / Sora log their own ids (10 / 11), never Kai's Flarebound   // B18: feats read the forms Kai actually used
     if (s.cinema) { updateCinema(s, dt); this.fHeld = !!(input.f || input.fHeld); this.qHeld = input.q; this.eHeld = !!input.beam; this.rHeld = !!input.sphere; return; }   // B12: the reveal freezes the whole run (clock, enemies, shots, hazards, cooldowns, i-frames)

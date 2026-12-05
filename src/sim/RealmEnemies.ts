@@ -1,6 +1,7 @@
 /** B22 Fractured Realms enemy behaviours: six archetypes (+ the Halo Scribe's sigil object), each making the player take a different decision. Every attack is a real simulated hazard or shot with a telegraph, a release and a recovery; nothing here is renderer-only. */
+import { rivalDodged } from './Nemesis';
 import type { Enemy, EnemyShot, GameState, Hazard } from './GameState';
-import { ENEMIES, groundDy, type MobKind } from '../content/enemies';
+import { ENEMIES, groundDy, isRival, type MobKind } from '../content/enemies';
 import { blocked, slideMove } from './CollisionSystem';
 import { addEnemy, pushEnemyEvent } from './EntityRegistry';
 import { circle, cone, lane, sigil } from './bosses/kit';
@@ -25,7 +26,7 @@ export function wellFactor(state: GameState, s: EnemyShot): number {
 }
 /** A boss hazard was dodged with dash i-frames: the boss behaviour may open (Oathkeeper), mastery counts a perfect evade. */
 export function onDodgedHazard(state: GameState, h: Hazard) {
-  const e = state.enemies.find(x => x.id === h.owner && x.hp > 0); if (e) behaviorOf(e.kind)?.onEvade?.(state, e);
+  const e = state.enemies.find(x => x.id === h.owner && x.hp > 0); if (e) behaviorOf(e.kind)?.onEvade?.(state, e); if (e && isRival(e.kind)) rivalDodged(state);
   state.b22.m['dodge.hazard'] = (state.b22.m['dodge.hazard'] ?? 0) + 1; onPerfectDodge(state);   // (Stillfire's own 'evade.count' only comes from its Perfect Evasion event)
 }
 /** Removes telegraphs whose owner died before release (a dead Lancer must not strike) and the Husk's well when it dies or is staggered. */

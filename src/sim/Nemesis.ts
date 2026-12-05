@@ -19,7 +19,7 @@ export interface NemRun {
   rival: RivalId; tier: Tier; training: boolean; /** the player has beaten this rival before: the rematch lines play */ rematch: boolean;
   win: Window; prev: Record<number, { x: number; y: number; dash: boolean; ult: boolean; d: number }>; sampleT: number; castSeen: number;
   hits: number; hurtBy: number; dodged: number; interrupts: number; clashes: number; clashFails: number; stages: number; transformedAt: number[]; fusedAt: number; reformedAt: number; startedAt: number;
-  caption: { text: string; who: string; until: number } | null; captionN: number; announcedTarget: number; defeatedAt: number;
+  over?: boolean; caption: { text: string; who: string; until: number } | null; captionN: number; announcedTarget: number; defeatedAt: number;
 }
 const CAST_KIND = /(start|cast|launch|fire|release|charge)$/;
 const SKIP_KIND = /auto|fly|_od_|od_|shift|trace|end$|cancel/;
@@ -111,8 +111,8 @@ export function rivalDamage(s: GameState, e: Enemy, dmg: number, opts?: { area?:
   return dmg * mul;
 }
 /** a hostile hazard of this rival was honestly dodged (kept for feats) */
-export function rivalDodged(s: GameState) { if (s.nem) s.nem.dodged++; }
-export function rivalHurt(s: GameState) { if (s.nem) s.nem.hurtBy++; }
+export function rivalDodged(s: GameState) { if (s.nem && s.nem.defeatedAt < 0) s.nem.dodged++; }
+export function rivalHurt(s: GameState) { if (s.nem && s.nem.defeatedAt < 0) s.nem.hurtBy++; }
 /** the rival fell: it owns nothing afterwards, the defeat line plays once */
 export function nemesisDefeated(s: GameState, e: Enemy) {
   const r = RIVALS[e.kind as RivalId], ns = nsOf(e), nr = s.nem; if (!nr) return;

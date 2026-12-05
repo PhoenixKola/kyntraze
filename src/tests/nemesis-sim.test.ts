@@ -57,4 +57,11 @@ describe('B67 rival in the simulation', () => {
   it('training plans are practice (no rewards) and keep the same rival rules', () => {
     const { s } = hunt('ilyra', 'standard', 'kai', true); expect(s.plan.practice).toBe(true); expect(s.plan.unlocks).toBe(false);
   });
+  it('the fighter falling stops the rival and clears everything it owns; hits taken are counted for feats', () => {
+    const { sim, s } = hunt('vaelor'); toDuel(sim); run(sim, 12); const e = rival(s)!;
+    s.player.invulnerable = 0; s.player.hp = 1; (s.nem as { hurtBy: number }).hurtBy = 0;
+    s.hazards.push({ id: 9999, shape: 'circle', x: s.player.x, y: s.player.y, r: 60, ang: 0, arc: 0, delay: 0, total: 0.1, damage: 50, owner: e.id, tag: 'x', fired: false } as never);
+    run(sim, 1); expect(s.phase).toBe('dead'); expect(s.nem!.hurtBy).toBeGreaterThan(0);
+    sim.step(DT, idle); sim.step(DT, idle); expect(e.ex!.mode).toBe(MODE.abort); expect(s.hazards.filter(h => h.owner === e.id).length).toBe(0); expect(s.enemyShots.filter(x => x.owner === e.id).length).toBe(0);
+  });
 });

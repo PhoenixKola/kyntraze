@@ -27,7 +27,7 @@ export interface OdyState {
   /** sim time the stage began, the escalation offset added to the pressure clock, and the stage's active combat seconds */ stageStart: number; bias: number; combat: number; totalCombat: number; grace: number;
   obj: Objective; side: SideState | null; fragment: Fragment | null; exit: ExitPortal | null;
   /** realms whose resonance fragment has been attuned, the earned resonance tokens, discoveries (lore ids) and claimed reward ids */ fragments: Realm[]; resonance: string[]; discoveries: string[]; claimed: string[]; guardians: string[];
-  decision: Decision | null; /** options to come back to after the Silent Archive */ resume: string[] | null; archive: { offered: boolean; entered: boolean; done: boolean };
+  decision: Decision | null; /** options to come back to after the Silent Archive */ resume: string[] | null; archive: { offered: boolean; entered: boolean; done: boolean }; /** B67: the optional rival detour (at most one per journey, chosen by the run seed) */ rival: { offered: boolean; entered: boolean; done: boolean; id: string };
   /** per fighter: has this client finished building the new stage (transfer handshake), and the seconds left to wait for it */ ready: boolean[]; readyLeft: number; mod: FinaleMod | null;
   /** hazards of this stage come from another realm's table (the chosen finale modifier) */ hazardSrc: OdyArena | null;
   /** bargain: enemy hp multiplier this stage; and a per-stage id counter for objective ids */ pact: number; result: OdyResult | null; notices: { id: number; text: string; at: number }[]; nid: number;

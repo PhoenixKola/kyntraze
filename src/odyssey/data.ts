@@ -1,6 +1,8 @@
 /** B55 Fracture Odyssey: the pure data of a journey. A curated acyclic route graph (three primary realms, one finale), the realm / objective / side-encounter / finale tables, risk assignment and the stage plans the director reads. No simulation state here: everything is a pure function of the root seed and the player's choices. */
 import type { ArenaId } from '../content/arenas';
 import type { BossKind } from '../content/enemies';
+import { RIVAL_IDS, type RivalId } from '../nemesis/types';
+import { RIVALS } from '../nemesis/rivals';
 import { mk, streamSeed, ODYSSEY_RULES, odysseyPlan, type RunPlan } from '../b22/plan';
 export { ODYSSEY_RULES, odysseyPlan };
 
@@ -81,6 +83,13 @@ export const SANCTUARY = { heal: 0.25, healSteady: 0.35, drive: 40, timeoutOnlin
 /** One concrete stage of a journey. */
 export interface StageNode { ix: number; /** 0..3: the chapter whose escalation applies */ chapter: number; kind: 'primary' | 'finale' | 'secret'; arena: OdyArena; realm: Realm | null; objective: ObjFamily; risk: Risk; guardian: BossKind; guardianName: string; hpMul: number; threatMul: number; foeHpMul: number; bias: number; side: SideId | null; mod: FinaleMod | null; seed: number; name: string }
 export const hash32 = (seed: number, tag: string) => streamSeed(seed, tag);
+/** B67: the rival a journey may offer (a pure function of the run seed) and whether this journey offers one at all (two journeys in three) */
+export const rivalOfRun = (root: number): RivalId => RIVAL_IDS[hash32(root, 'rival') % RIVAL_IDS.length];
+export const journeyOffersRival = (root: number): boolean => hash32(root, 'rivaloffer') % 3 !== 0;
+export function makeRivalNode(root: number, ix: number, id: RivalId): StageNode {
+  const r = RIVALS[id], seed = hash32(root, `rival${ix}:${id}`), arena = r.arenaHome[hash32(seed, 'arena') % r.arenaHome.length] as Realm, ch = Math.min(2, Math.max(0, ix - 1));
+  return { ix, chapter: ch, kind: 'secret', arena, realm: null, objective: 'hunt', risk: 'secret', guardian: id, guardianName: `${r.name}, ${r.title}`, hpMul: 0.55, threatMul: 0.8, foeHpMul: 1, bias: CHAPTER_BIAS[ch], side: null, mod: null, seed, name: `The Rival Duel: ${r.name}` };
+}
 /** Which of the phase's two options is the steady one is a seeded coin: neither is universally superior. */
 export function riskOf(root: number, phase: number, realm: Realm, options: readonly Realm[]): Risk {
   const first = [...options].sort()[0], flip = hash32(root, `risk${phase}`) & 1, steadyIsFirst = flip === 1;

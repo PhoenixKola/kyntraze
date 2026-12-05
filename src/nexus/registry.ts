@@ -12,7 +12,7 @@ export interface GameDef {
 export const GAMES: Record<GameId, GameDef> = {
   rush: { id: 'rush', title: 'Fracture Rush', short: 'Rush', genre: 'Action roguelite', line: 'Break the horde, charge the fracture, and push deeper every run.', district: 'Combat Sanctum', place: 'Ember-lit arena gate', accent: '#ff6a3a', hue: 14,
     landing: 'The Fracture Sanctum: runner, modes and deploy', primary: 'Enter the Sanctum', key: 'art/nexus/launch/rush.webp', testId: 'play-button',
-    shortcuts: [{ id: 'heroes', label: 'Heroes & arena', hint: 'Pick a runner, arena and seed' }, { id: 'modes', label: 'Modes & Odyssey', hint: 'Run types, co-op, Odyssey' }, { id: 'chronicles', label: 'Chronicles', hint: 'The story of the four runners' }] },
+    shortcuts: [{ id: 'heroes', label: 'Heroes & arena', hint: 'Pick a runner, arena and seed' }, { id: 'modes', label: 'Modes & Odyssey', hint: 'Run types, co-op, Odyssey' }, { id: 'chronicles', label: 'Chronicles', hint: 'The story of the four runners' }, { id: 'rivals', label: 'Rival Hunt', hint: 'Duel Vaelor, Ilyra or Draeven' }] },
   tactics: { id: 'tactics', title: 'Fracture Tactics', short: 'Tactics', genre: 'Turn-based adventure', line: 'Lead a party across the realms, one carefully timed turn at a time.', district: 'Expedition Gate', place: 'Expedition courtyard', accent: '#7fc48a', hue: 135,
     landing: 'The Tactics home screen', primary: 'Open Fracture Tactics', key: 'art/nexus/launch/tactics.webp', testId: 'tactics-button',
     shortcuts: [{ id: 'practice', label: 'Practice battle', hint: 'Try the combat, nothing is saved' }] },

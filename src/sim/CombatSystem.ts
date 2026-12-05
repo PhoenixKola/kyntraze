@@ -1,3 +1,4 @@
+import { rivalHurt } from './Nemesis';
 import type { Enemy, GameState } from './GameState';
 import { hasOverdrive, overdriveOf } from './HeroOverdrive';
 import { lfMul } from './lfHooks';
@@ -37,7 +38,7 @@ export function damagePlayer(state: GameState, damage: number, src = 'contact', 
     if (tryPerfectEvasion(state, from)) return false;
   }
   p.hp = Math.max(0, p.hp - Math.max(0, damage) * wardFactor(state, damage) * state.mods.armor * state.run.damageTakenMult * lfMul(state, 'taken') * (state.b22.dawnT > 0 ? 0.65 : 1)); p.invulnerable = RULES.contactInvulnerability; state.b22.bossHurt = true;
-  state.lastHit = { src, t: state.time };
+  state.lastHit = { src, t: state.time }; if (state.nem) rivalHurt(state);
   state.impacts.push({ id: state.nextId++, kind: 'hurt', x: p.x, y: p.y, ttl: 0.4, life: 0.4, heavy: damage >= 20 });
   interruptOnHit(state);
   if (p.hp <= 0 && state.mods.revive > 0) {   // Second Wind: the killing blow is refused once, with a protective grace window and a ring that shoves the crowd back
