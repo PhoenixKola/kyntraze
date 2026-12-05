@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { SaveV1 } from '../../sim/SaveSystem';
 import { BOSS_RUSH_TRACKS, type BossRushTrack, type RunModeId } from '../../b22/plan';
 import { dailyChallenge, weeklyChallenge, untilReset, MODIFIER_BY_ID } from '../../b22/challenges';
@@ -6,10 +6,14 @@ import { ARENAS } from '../../content/arenas';
 import { Card, Cta, Frame, Panel } from './b29/Kit';
 import { recordKey } from '../../b22/save';
 import { ASSET_BASE } from '../assetBase';
-import { isQaRoute } from '../../sim/SaveSystem';
+import { isQaRoute, isUnlockAll as isUnlockAllRoute } from '../../sim/SaveSystem';
+import { RIVAL_IDS, TIER_RULES, type RivalId, type Tier } from '../../nemesis/types';
+import { RIVALS } from '../../nemesis/rivals';
+import { RivalCodex } from '../../nemesis/ui/Codex';
+import { FEATS, FEAT_INFO, crestsOf, loadNemesis, recordOf, veteranOpen } from '../../nemesis/ledger';
 
 import { HERO_IDS, type HeroId } from '../../content/heroes';
-export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B68: the opt-in Bond Arts rule (same modes as Living Fractures) */ bond?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen' }
+export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B68: the opt-in Bond Arts rule (same modes as Living Fractures) */ bond?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen'; /** B67: the rival and difficulty of a Rival Hunt (practice = the training preview) */ rival?: RivalId; tier?: Tier }
 interface Props { onOnline?: () => void; choice: ModeChoice; onChoose: (c: ModeChoice) => void; onBack: () => void; save: SaveV1; now?: number }
 const fmt = (s: number) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
 const MODES: { id: RunModeId; title: string; name: string; blurb: string; length: string; ranked: string }[] = [
@@ -17,11 +21,27 @@ const MODES: { id: RunModeId; title: string; name: string; blurb: string; length
   { id: 'endless', title: 'Endless', name: 'ENDLESS', blurb: 'Survive escalating five-minute cycles. Extract at a milestone or push on. Also offered after a Classic win.', length: 'open-ended', ranked: 'Own records · no Classic rewards repeated' },
   { id: 'fracture_expedition', title: 'Fracture Expedition', name: 'FRACTURE EXPEDITION', blurb: 'Three acts through Aetherfall Citadel or the Paradox Expanse: new enemies, hazards, relics and a realm boss.', length: '≈ 20 min', ranked: 'Own records · relic collection' },
   { id: 'odyssey', title: 'Fracture Odyssey', name: 'FRACTURE ODYSSEY', blurb: 'One continuous journey through three realms to the Seam’s Heart. Your build, your relics and your choices travel with you. Hidden detours reward the curious.', length: '≈ 35–50 min', ranked: 'Unranked · own crests and one Marks grant' },
+  { id: 'rival_hunt', title: 'Rival Hunt', name: 'RIVAL HUNT', blurb: 'Duel one of three named rival warriors who study how you fight. Fixed arena, fixed rules, no add-ons: just you, a few seconds of warm-up and a rival with a companion and two transformations.', length: '≈ 4–7 min', ranked: 'Unranked · own record, crest and codex' },
   { id: 'boss_rush', title: 'Boss Rush', name: 'BOSS RUSH', blurb: 'Back-to-back bosses with a heal and a pick between fights. Choose a gauntlet.', length: '4–12 min', ranked: 'Own records · practice is unranked' },
   { id: 'daily_challenge', title: 'Daily Challenge', name: 'DAILY CHALLENGE', blurb: 'Same seed, arena and rules for everyone on the same UTC day.', length: '≈ 8 min', ranked: 'LOCAL record · not server-verified' },
   { id: 'weekly_challenge', title: 'Weekly Challenge', name: 'WEEKLY CHALLENGE', blurb: 'A longer seeded run with two modifiers, fixed for the UTC week.', length: '≈ 15 min', ranked: 'LOCAL record · not server-verified' },
   { id: 'vex_trial', title: 'Trial of the Oathbroken', name: 'TRIAL OF THE OATHBROKEN', blurb: "Vex's three-chapter story: the Broken Oath, the Fractured Accord, Judgment of the Exile.", length: '3 chapters', ranked: 'Unlocks Riftbound and Voidheart Exile' },
 ];
+function RivalPick({ choice, onChoose, nem, all }: { choice: ModeChoice; onChoose: (c: ModeChoice) => void; nem: ReturnType<typeof loadNemesis>; all: boolean }) {
+  const [codex, setCodex] = useState(false), id = choice.rival ?? 'vaelor', tier = choice.tier ?? 'standard', r = RIVALS[id], rec = recordOf(nem, id), vet = veteranOpen(nem, id) || all, cr = crestsOf(nem, id);
+  return <div className="rv-pick" data-testid="rival-pick">
+    <div className="rv-cards" role="radiogroup" aria-label="Rival">{RIVAL_IDS.map(i => { const x = RIVALS[i], on = i === id, c = crestsOf(nem, i); return <button key={i} type="button" role="radio" aria-checked={on} className={`rv-card ${on ? 'on' : ''}`} data-testid={`rival-${i}`} style={{ '--rv-p': x.palette.primary, '--rv-s': x.palette.secondary, '--rv-a': x.palette.accent, '--rv-g': x.palette.glow } as React.CSSProperties} onClick={() => onChoose({ ...choice, rival: i, tier: choice.tier === 'veteran' && !(veteranOpen(nem, i) || all) ? 'standard' : choice.tier })}>
+      <span className="rv-port"><img src={`${ASSET_BASE}art/rivals/${i}/portrait.webp`} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/></span><b>{x.name}</b><small>{x.title}</small>{c.crest && <i className="rv-medal" title="Veteran crest earned" aria-label="Veteran crest earned">★</i>}</button>; })}</div>
+    <p className="rv-fantasy"><b>{r.name}, {r.title}.</b> {r.blurb} Companion: {r.companion.name}. Forms: {r.forms.join(' · ')}.</p>
+    <div className="ms-optrow" role="radiogroup" aria-label="Difficulty">{(['standard', 'veteran'] as Tier[]).map(t => { const open = t === 'standard' || vet; return <button key={t} type="button" role="radio" aria-checked={tier === t} disabled={!open} className={`ms-opt ${tier === t ? 'on' : ''}`} data-testid={`tier-${t}`} onClick={() => onChoose({ ...choice, tier: t })}><b>{TIER_RULES[t].label}</b> {open ? '' : '🔒 defeat on Standard'}</button>; })}
+      <button type="button" className="ms-opt" data-testid="rival-codex-open" onClick={() => setCodex(true)}>Codex</button>
+      <button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="rival-training" aria-pressed={!!choice.practice} onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Training preview: {choice.practice ? 'on · unranked, no record' : 'off'}</button></div>
+    <p className="rv-tiernote" data-testid="tier-note"><b>{TIER_RULES[tier].label}:</b> {TIER_RULES[tier].blurb} Same health, damage and warnings on both difficulties.</p>
+    <div className="rv-record" data-testid="rival-record"><span>Defeated <b>{rec.wins[0] + rec.wins[1]}</b></span><span>Best <b>{rec.best[0] || rec.best[1] ? `${Math.floor(Math.min(...[rec.best[0], rec.best[1]].filter(Boolean)) / 60)}:${String(Math.floor(Math.min(...[rec.best[0], rec.best[1]].filter(Boolean)) % 60)).padStart(2, '0')}` : '—'}</b></span>
+      {FEATS.map(f => <span key={f} className={rec.feats[f] ? 'on' : ''} title={FEAT_INFO[f].rule}>{rec.feats[f] ? '◆' : '◇'} {FEAT_INFO[f].name}</span>)}{cr.banner && <span className="on">◆ Banner</span>}</div>
+    {codex && <RivalCodex id={id} nem={nem} all={all} onClose={() => setCodex(false)}/>}
+  </div>;
+}
 const LIVE: RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Props) {
   const [t] = useState(() => now ?? Date.now());
@@ -29,11 +49,11 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
   const best = (id: RunModeId) => { let x = 0; for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore); return x; };
   void recordKey;
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
-  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, bond: LIVE.includes(id) ? choice.bond : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
+  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, bond: LIVE.includes(id) ? choice.bond : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, rival: id === 'rival_hunt' ? (choice.rival ?? 'vaelor') : undefined, tier: id === 'rival_hunt' ? (choice.tier ?? 'standard') : undefined, practice: id === 'rival_hunt' || id === 'boss_rush' ? choice.practice : undefined, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
   const face = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id);
-  const support = (id: RunModeId) => id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' || id === 'odyssey' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
-  const party = choice.coop ? 'local' : 'solo';
+  const support = (id: RunModeId) => id === 'rival_hunt' ? ['SOLO', 'LOCAL CO-OP'] : id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' || id === 'odyssey' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
+  const party = choice.coop ? 'local' : 'solo', nem = useMemo(() => loadNemesis(), []), qaAll = qa || isUnlockAllRoute();
   const facts: [string, string][] = [['Length', cur.length], ['Players', support(cur.id).map(s => s.charAt(0) + s.slice(1).toLowerCase()).join(' · ')], ['Rewards', cur.ranked]];
   return <Frame testId="mode-select" eyebrow="00 / MISSION OBSERVATORY" title="How does the fracture end?" sub="Pick the run, then who fights beside you." onBack={onBack} className="ms" accent="#ffcf86" bg="art/menu/observatory.webp" lit
     hints={[{ key: 'CLICK', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }]}>
@@ -41,8 +61,8 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
       {MODES.map((m, i) => { const on = choice.id === m.id; return <button key={m.id} type="button" role="radio" aria-checked={on} className={`ms-mode ${on ? 'on' : ''}`} data-testid={`mode-${m.id}`} data-pad-default={on ? '' : undefined} onClick={() => pick(m.id)}>
         <img src={`${ASSET_BASE}art/menu/mode-${m.id}.webp`} alt="" draggable={false}/><span className="ms-mode-t"><b>{m.title}</b><small>{m.length}{best(m.id) > 0 ? ` · Best ${best(m.id).toLocaleString()}` : ''}</small></span><i className="ms-no" aria-hidden="true">0{i + 1}</i>{on && <em className="ms-on" aria-hidden="true">✓</em>}</button>; })}
     </nav>
-    <div className="ms-right">
-      <section className="ms-poster" aria-live="polite" key={cur.id}>
+    <div className={`ms-right ${cur.id === 'rival_hunt' ? 'rvm' : ''}`}>
+      <section className={`ms-poster ${cur.id === 'rival_hunt' ? 'rvmode' : ''}`} aria-live="polite" key={cur.id}>
         <div className="ms-emblem"><span className="ms-halo" aria-hidden="true"/><img src={`${ASSET_BASE}art/menu/mode-${cur.id}.webp`} alt="" draggable={false}/></div>
         <div className="ms-copy"><p className="eyebrow">Selected mode</p><h3>{cur.title}</h3><p className="ms-blurb">{cur.blurb}</p>
           <dl className="ms-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
@@ -58,6 +78,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
             <p className="ms-living-copy">{choice.bond ? <><b>Companions may use their chosen Bond Art</b> (set in the Bond Sanctuary). One technique per fighter, fixed for the run. Ranked records are not touched.</> : <><b>Companions fight as always.</b> Growth only changes how they look.</>}</p>
           </div>}
           {choice.id === 'odyssey' && <div className="ms-optrow" role="group" aria-label="Starting realm">{(['gloam', 'ashen'] as const).map(e => <button key={e} type="button" className={`ms-opt ${(choice.entry ?? 'gloam') === e ? 'on' : ''}`} data-testid={`odyssey-entry-${e}`} onClick={() => onChoose({ ...choice, entry: e })}>{e === 'gloam' ? 'Begin: Gloam Circuit' : 'Begin: Ashen Reliquary'}</button>)}</div>}
+          {choice.id === 'rival_hunt' && <RivalPick choice={choice} onChoose={onChoose} nem={nem} all={qaAll}/>}
           {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}
           {choice.id === 'vex_trial' && <div className="ms-optrow">{([1, 2, 3] as const).map(c => { const open = qa || c === 1 || done.includes((c - 1) as 1 | 2); return <button key={c} type="button" disabled={!open} className={`ms-opt ${choice.chapter === c ? 'on' : ''}`} data-testid={`chapter-${c}`} onClick={() => onChoose({ ...choice, chapter: c })}>{['I · The Broken Oath', 'II · The Fractured Accord', 'III · Judgment of the Exile'][c - 1]} {done.includes(c) ? '✓' : open ? '' : '🔒'}</button>; })}{qa && <small className="dim">QA route: all chapters open.</small>}</div>}
           {chal && <div className="mode-chal ms-chal" data-testid="challenge-preview"><b>{chal.id}</b> · {ARENAS[chal.arena].name} · {chal.hero ? `hero: ${chal.hero.toUpperCase()}` : 'any hero'} · resets in {fmt(untilReset(chal, t))} (UTC)

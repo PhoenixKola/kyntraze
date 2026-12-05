@@ -5,7 +5,7 @@ import { ARENAS, PROP_FOOTPRINTS, type ArenaId } from '../../content/arenas';
 import { RULES } from '../../core/Rules';
 import type { Enemy, GameState, Hazard } from '../../sim/GameState';
 import { BOSSES } from '../../content/bosses';
-import { ENEMIES, isBoss, isRealmKind, type BossKind, type MobKind } from '../../content/enemies';
+import { ENEMIES, isBoss, isRealmKind, isRival, type BossKind, type MobKind } from '../../content/enemies';
 import { finisherFor, formKey } from './edgePalette';
 import { bossDamageLevel } from './bodyReaction';
 import { slotPlayer } from '../../sim/CoopSystem';
@@ -144,7 +144,7 @@ export class B22Overlay {
     }
     // ---- actors
     const seen = new Set<number>(); this.used.clear();
-    for (const e of s.enemies) { if (e.hp <= 0) continue; if (!isRealmKind(e.kind) && !(isBoss(e.kind) && e.kind !== 'warden' && e.kind !== 'seraph')) continue; seen.add(e.id); this.actor(ag, e, s); }
+    for (const e of s.enemies) { if (e.hp <= 0) continue; if (!isRealmKind(e.kind) && !(isBoss(e.kind) && e.kind !== 'warden' && e.kind !== 'seraph' && !isRival(e.kind))) continue; seen.add(e.id); this.actor(ag, e, s); }
     for (const id of this.lastHp.keys()) if (!seen.has(id)) this.lastHp.delete(id);
     for (const [id, d] of this.dmgImgs) if (!this.used.has(id)) { d.destroy(); this.dmgImgs.delete(id); }
     for (const [id, im] of this.imgs) if (!this.used.has(id)) { const dk = `b22-${im.getData('k')}_f7`; if (this.scene.textures.exists(dk)) im.setTexture(dk).clearTint(); else im.setTint(0xffffff); if (this.scene.textures.exists(dk)) im.tintMode = Phaser.TintModes.MULTIPLY; else im.tintMode = Phaser.TintModes.FILL; const base = im.getData('k') as string, strip = this.scene.textures.exists(`b22-${base}_d0`); if (strip) { im.setTexture(`b22-${base}_d0`).clearTint(); im.tintMode = Phaser.TintModes.MULTIPLY; }   // B23: authored six-frame death strip for the realm mobs
