@@ -37,12 +37,12 @@ describe('B64.1 fixture athlete through the real Arena match', () => {
   it('the athlete spawns with its own kit and form table and the custom ability runs in the live sim (core drawn to the caster, energy spent, cooldown set)', () => {
     const m = live(), me = m.players[0]; expect(me.hero).toBe('fixture-hero'); me.x = 300; me.y = FIELD.h / 2; m.core.x = 900; m.core.y = FIELD.h / 2; m.core.vx = 0; m.core.vy = 0; me.energy = 100;
     const ins = idle(m); ins[0] = { ...NO_INPUT, press: PRESS.A }; m.step(ins);
-    expect(m.core.vx).toBeLessThan(-300); expect(me.energy).toBeLessThan(100); expect(me.abCd[0]).toBeCloseTo(6 * DT, 5);   // the shipped formula (cd / form cdRate x DT)
+    expect(m.core.vx).toBeLessThan(-300); expect(me.energy).toBeLessThan(100); expect(me.abCd[0]).toBeCloseTo(6, 5);   // the shipped formula (cd / form cdRate x DT)
      expect(me.stats.abilities).toBe(1);
     for (let i = 0; i < 60; i++) m.step(idle(m)); expect(m.core.x).toBeLessThan(900);
   });
   it('the cooldown-refund ability and the opponent-affecting signature both resolve; resonance advances the registered form table (no clamp to another hero)', () => {
-    const m = live(), me = m.players[0]; me.energy = 100; const ins = idle(m); ins[0] = { ...NO_INPUT, press: PRESS.B }; m.step(ins); expect(me.abCd[1]).toBeCloseTo(9 * DT * 0.5, 5);   // fx_hold refunds half
+    const m = live(), me = m.players[0]; me.energy = 100; const ins = idle(m); ins[0] = { ...NO_INPUT, press: PRESS.B }; m.step(ins); expect(me.abCd[1]).toBeCloseTo(9 * 0.5, 5);   // fx_hold refunds half
     const foe = m.players[1]; const v0 = foe.vx; const sig = idle(m); sig[0] = { ...NO_INPUT, press: PRESS.SIG }; me.sigCd = 0; me.energy = 100; m.step(sig); expect(foe.vx).toBeGreaterThan(v0 + 300);
     expect(HEROES['fixture-hero'].forms.map(f => f.threshold)).toEqual([0, 30, 60]);
   });

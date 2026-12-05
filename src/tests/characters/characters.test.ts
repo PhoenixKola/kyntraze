@@ -26,7 +26,7 @@ const bad = (patch: Partial<CharacterDef>) => validateDefs([{ ...fixtureHero, st
 
 registerAstra();   // B65: the shipped Rush registrations of a published hero are made by the simulation entry; this test imports pieces
 /** modes Astra is published in (B65 Rush + Nexus, B66 adds the rest as each adapter lands); the others stay staged */
-const ASTRA_LIVE = ['rush', 'nexus', 'beasts'];
+const ASTRA_LIVE = ['rush', 'nexus', 'beasts', 'arena'];
 describe('production catalog (UC01)', () => {
   it('is the shipped inventory (B65): five heroes, eleven transformations, 16 form states, five companions, five fusions', () => {
     expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
@@ -80,7 +80,7 @@ describe('validation negatives (UC03)', () => {
 
 describe('isolated registries and unusual form counts (UC14)', () => {
   it('a fixture registry never touches production and keeps drafts unlisted', () => {
-    const reg = createRegistry([...PRODUCTION, fixtureHero]); expect(reg.all.map(c => c.id)).toContain('fixture-hero'); expect(reg.published.map(c => c.id)).not.toContain('fixture-hero'); expect(reg.has('fixture-hero')).toBe(false); expect(reg.forMode('arena').map(c => c.id)).toEqual(['kai', 'ren', 'sora', 'vex']);
+    const reg = createRegistry([...PRODUCTION, fixtureHero]); expect(reg.all.map(c => c.id)).toContain('fixture-hero'); expect(reg.published.map(c => c.id)).not.toContain('fixture-hero'); expect(reg.has('fixture-hero')).toBe(false); expect(reg.forMode('arena').map(c => c.id)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
     expect(characters.get('fixture-hero')).toBeUndefined(); expect(createRegistry([PRODUCTION[0]]).ids).toEqual(['kai']);
     const pub = createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' }]); expect(pub.ids.at(-1)).toBe('fixture-hero'); expect(pub.companion('fixture-hero').appearances).toHaveLength(3); expect(pub.heroOfCompanion('fixture-pet')?.id).toBe('fixture-hero'); expect(validateDefs(pub.all)).toEqual([]);
   });

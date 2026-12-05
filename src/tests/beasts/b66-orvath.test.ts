@@ -10,7 +10,7 @@ import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
 import { makeCreature } from '../../beasts/core/progress';
 import { parseJournal } from '../../beasts/save/save';
 
-const play = (s: BattleState, seed: number): BattleState => { for (let i = 0; i < 300 && s.phase !== 'over'; i++) { if (s.phase === 'replace') { for (const sd of [0, 1] as const) if (s.need[sd]) s = replaceFainted(s, sd, chooseReplacement(s, sd)).state; continue; } s = resolveTurn(s, [chooseCommand(s, 0, 3 as never, seed + i), chooseCommand(s, 1, 3 as never, seed + i + 9)]).state; } return s; };
+const play = (s: BattleState, seed: number): BattleState => { for (let i = 0; i < 300 && s.phase !== 'over'; i++) { if (s.phase === 'replace') { for (const sd of [0, 1] as const) if (s.need[sd]) s = replaceFainted(s, sd, chooseReplacement(s, sd)).state; continue; } s = resolveTurn(s, [chooseCommand(s, 0, seed + i), chooseCommand(s, 1, seed + i + 1)]).state; } return s; };
 
 describe('B66 Beasts: Orvath, Celestial Leviathan Echo (production content)', () => {
   it('is linked to the canonical companion, legendary, stone, with a unique signature and three authored moves', () => {
