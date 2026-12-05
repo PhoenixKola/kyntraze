@@ -19,6 +19,13 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
   const dash: AbilityTip = { name: 'Dash', key: 'SHIFT / SPACE', pad: 'A', blurb: 'A short burst of movement. Brief invulnerability: dash through a hostile attack to dodge it.', stats: [['Cooldown', cd(3.2 * m.dashCd)], ['Distance', '~175 px'], ['Invulnerable', '0.25s']] };
   const ult = s.b22.ult.unlocked ? ` When the ULTIMATE gauge is full, R fires ${ULTIMATES[s.hero].name} instead.` : '';
   let qt: AbilityTip, et: AbilityTip, rt: AbilityTip, ft: AbilityTip;
+  if (hk?.hud) {   // a registered hero: the kit supplies names, text and the live numbers
+    const t = hk.hud.forms[Math.min(2, f)], st = hk.hud.stats(s);
+    qt = { name: t.q.name, key: 'Q', pad: 'X', blurb: t.q.text, stats: st.q }; et = { name: t.e.name, key: 'E', pad: 'RB', blurb: t.e.text, stats: st.e }; rt = { name: t.r.name, key: 'R', pad: 'LB', blurb: t.r.text + ult, stats: st.r };
+    ft = { name: t.form.name, key: 'F', pad: 'Y', blurb: t.form.text, stats: st.f };
+    if (s.b22.ult.unlocked) rt.stats.push(['Ultimate', s.b22.ult.cd > 0 ? `cooling ${n(s.b22.ult.cd)}s` : `${Math.floor(s.b22.ult.charge)}% charged`]);
+    return { dash, q: qt, e: et, r: rt, f: ft };
+  }
   if (s.hero === 'kai') {
     const rScale = p.qRadius / 132, qd = q / 34;
     qt = f === 1 ? { name: SCATTER.name, key: 'Q', pad: 'X', blurb: 'Ten small ki blasts in rapid alternating volleys, spread across nearby enemies. Each one explodes on impact.', stats: [['Blasts', n(SCATTER.shots)], ['Damage / blast', n(q * SCATTER.damageMul * m.formPower, 1)], ['Blast radius', `${n(SCATTER.blast * rScale)} px`], ['Cooldown', cd(SCATTER.cooldown)]] }

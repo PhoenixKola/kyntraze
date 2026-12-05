@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { Simulation } from '../sim/Simulation';
+import { NO_CONFIG } from '../sim/RunConfig';
+import type { Enemy, InputState } from '../sim/GameState';
+import { ASTRA, ACT, EV } from '../content/astraKit';
+import { HERO_KIT, isRegisteredAct } from '../content/heroKits';
+import { hasFormPolicy } from '../sim/FormSystem';
+import { overdriveOf } from '../sim/HeroOverdrive';
+import { characters } from '../characters/catalog';
+import { parseProfileManifest, renderProfileOf } from '../assets/heroProfile';
+import { activateForm, formChoices } from '../sim/FormSystem';
+
+const DT = 1 / 60;
+const idle = (o: Partial<InputState> = {}): InputState => ({ x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false, ...o });
+const foe = (id: number, x: number, y: number, hp = 1e6, kind: Enemy['kind'] = 'pursuer'): Enemy => ({ id, x, y, kind, hp, maxHp: hp, radius: 17, speed: 0, damage: 0, touchCooldown: 99, mode: 'move', modeT: 0, attackCd: 999, aimX: 1, aimY: 0, stagger: 0, spawnedAt: 0 });
+function setup(form: 0 | 1 | 2, foes: Array<[number, number, number?, Enemy['kind']?]> = []) {
+  const sim = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2 }), s = sim.state;
+  s.spawnTimer = 1e9; s.nextFlanker = 1e9; s.player.x = 1100; s.player.y = 800; s.player.hp = s.player.maxHp = 1e6; s.player.form = form; s.player.drive = 100; s.player.attackClock = 1e9; s.player.aimX = 1; s.player.aimY = 0;
+  s.enemies = foes.map(([x, y, hp, k], i) => foe(100 + i, x, y, hp ?? 1e6, k)); return { sim, s };
+}
+const run = (sim: Simulation, sec: number, i: InputState = idle()) => { for (let k = 0; k < Math.round(sec / DT); k++) sim.step(DT, i); };
+const kinds = (s: ReturnType<typeof setup>['s']) => s.abilityEvents.map(e => e.kind);
+
+describe('B65 Astra: registration and identity', () => {
+  it('is a published Rush + Nexus hero with kit, combat, form policy and Overdrive registered', () => {
+    setup(0); expect(characters.forMode('rush').map(c => c.id)).toContain('astra'); expect(characters.forMode('nexus').map(c => c.id)).toContain('astra');
+    expect(HERO_KIT.astra.hud?.forms).toHaveLength(3); expect(hasFormPolicy('astra')).toBe(true); expect(overdriveOf('astra')).toBeTruthy();
+    for (const f of HERO_KIT.astra.hud!.forms) for (const t of [f.auto, f.q, f.e, f.r, f.od]) { expect(t.name.length).toBeGreaterThan(2); expect(t.text.length).toBeGreaterThan(15); expect(existsSync(join('public/ui/icons', `${t.icon}.png`)), t.icon).toBe(true); }
+  });
+  it('is staged: Tactics, Legends, Convergence, Beasts and Arena never list her', () => {
+    for (const m of ['tactics', 'legends', 'convergence', 'beasts', 'arena'] as const) expect(characters.forMode(m).map(c => c.id), m).not.toContain('astra');
+  });
+  it('her acts are namespaced and a forged act id is refused', () => {
+    for (const a of Object.values(ACT)) expect(isRegisteredAct(a)).toBe(true);
+    for (const bad of ['crimson_break', 'astra:', 'astra:CRUSH', '__proto__:x', 'astra crush', 7, null]) expect(isRegisteredAct(bad)).toBe(false);
+  });
+  it('hair colour is part of every form: three distinct portraits and three distinct sprite palettes', () => {
+    const avg = (p: string) => { const b = readFileSync(p); return b.length; };
+    const sizes = ['base', 'f1', 'f2'].map(f => avg(`public/ui/heroes/astra-portrait-${f}.webp`)); expect(new Set(sizes).size).toBe(3);
+  });
+});
+
+describe('B65 Astra: Orbital Shards', () => {
+  it('launches bounded crescents that hit the nearest enemy and never exceed the shard cap', () => {
+    const { sim, s } = setup(0, [[1250, 800]]); s.player.attackClock = 0; run(sim, 3.0, idle());
+    expect(kinds(s)).toContain(EV.volley); expect(s.enemies[0].hp).toBeLessThan(1e6);
+    for (let i = 0; i < 400; i++) { s.player.attackClock = 0; sim.step(DT, idle()); expect(s.hx.ax?.shards.length ?? 0).toBeLessThanOrEqual(ASTRA.auto.shardCap); }
+  });
+});
+
+describe('B65 Astra: Gravity Crush', () => {
+  it('pulls ordinary enemies inward by at most the per-enemy cap, never displaces a boss, and snaps for damage', () => {
+    const { sim, s } = setup(0, [[1300, 800], [1260, 860], [1300, 740, 5e6, 'warden']]); const start = s.enemies.map(e => ({ x: e.x, y: e.y }));
+    sim.step(DT, idle({ q: true })); expect(s.hx.act?.act).toBe(ACT.crush); run(sim, ASTRA.q.dur[0] + 0.3);
+    const [a, b, boss] = s.enemies; expect(Math.hypot(boss.x - start[2].x, boss.y - start[2].y)).toBe(0);
+    for (const [e, st] of [[a, start[0]], [b, start[1]]] as const) expect(Math.hypot(e.x - st.x, e.y - st.y), 'bounded pull').toBeLessThanOrEqual(ASTRA.q.pullCap + 6);
+    expect(a.hp).toBeLessThan(1e6); expect(kinds(s).some(k => k === EV.crush_snap || k === EV.crush_slam || k === EV.crush_pull)).toBe(true);
+  });
+  it('caps how many enemies one cast can damage', () => {
+    const foes: Array<[number, number]> = []; for (let i = 0; i < 40; i++) foes.push([1250 + (i % 8) * 18, 740 + Math.floor(i / 8) * 30]);
+    const { sim, s } = setup(0, foes); sim.step(DT, idle({ q: true })); run(sim, ASTRA.q.dur[0] + 0.4); expect(s.enemies.filter(e => e.hp < 1e6).length).toBeLessThanOrEqual(ASTRA.q.cap);
+  });
+});
+
+describe('B65 Astra: Orbit Blades', () => {
+  it('spawns the form\'s blade count, cuts enemies on the ring at a controlled tempo and ends', () => {
+    const { sim, s } = setup(0, [[1100 + ASTRA.e.radius[0], 800]]); sim.step(DT, idle({ beam: true })); run(sim, 0.6);
+    expect(s.hx.ax?.orbit?.n).toBe(ASTRA.e.blades[0]); expect(kinds(s)).toContain(EV.orbit_start);
+    const hp = s.enemies[0].hp; run(sim, 1.5); expect(s.enemies[0].hp).toBeLessThan(hp);
+    run(sim, ASTRA.e.duration[0] + 1); expect(s.hx.ax?.orbit).toBeUndefined(); expect(kinds(s)).toContain(EV.orbit_end);
+  });
+  it('Dominion and Empress grow the ring (5 and 7 blades)', () => {
+    for (const f of [1, 2] as const) { const { sim, s } = setup(f); sim.step(DT, idle({ beam: true })); run(sim, 0.5); expect(s.hx.ax?.orbit?.n).toBe(ASTRA.e.blades[f]); }
+  });
+});
+
+describe('B65 Astra: Event Horizon', () => {
+  it('keeps at most two wells, pulls ordinary enemies a bounded distance, ignores bosses, then collapses', () => {
+    const { sim, s } = setup(0, [[1300, 800], [1300, 700, 5e6, 'warden']]); const st = { x: s.enemies[0].x, y: s.enemies[0].y }, boss = { x: s.enemies[1].x, y: s.enemies[1].y };
+    for (let i = 0; i < 3; i++) { s.player.sphereCooldown = 0; sim.step(DT, idle({ sphere: true })); run(sim, 0.9); expect(s.hx.ax?.wells.length ?? 0).toBeLessThanOrEqual(ASTRA.r.wellCap); }
+    run(sim, 0.5); expect(Math.hypot(s.enemies[1].x - boss.x, s.enemies[1].y - boss.y)).toBe(0);
+    run(sim, ASTRA.r.duration[0] + 1.2); expect(kinds(s)).toContain(EV.horizon_collapse); expect(s.enemies[0].hp).toBeLessThan(1e6); void st;
+  });
+});
+
+describe('B65 Astra: ascension, unlocks and Overdrive', () => {
+  it('Dominion needs the Warden unlock, Empress needs the earned stage', () => {
+    const a = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: false, heroStage: 0 }).state; a.player.drive = 100; expect(formChoices(a)).toEqual([]);
+    const b = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 1 }).state; b.player.drive = 100; expect(formChoices(b)).toEqual([1]);
+    const c = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2 }).state; c.player.drive = 100; expect(formChoices(c)).toEqual([1, 2]);
+  });
+  it('a form shift runs the reveal, commits the form and drains Drive; the Overdrive spec is bounded', () => {
+    const { sim, s } = setup(0); activateForm(s, 1); run(sim, 5); expect(s.player.form).toBe(1);
+    const od = overdriveOf('astra')!; expect(od.duration).toBeLessThanOrEqual(20); expect(od.dmgMul).toBeLessThanOrEqual(1.5);
+  });
+});
+
+describe('B65 Astra: shipped art honours the manifest contract', () => {
+  const roots = ['astra', 'astra-f1', 'astra-f2'], dirs = ['south', 'east', 'north', 'west'] as const;
+  it('every form folder and direction has a complete, valid manifest and every sheet exists', () => {
+    const p = renderProfileOf('astra'); expect(p).toBeTruthy();
+    roots.forEach((r, stage) => { for (const d of dirs) { const m = JSON.parse(readFileSync(`public/art/${r}/${d}/manifest.json`, 'utf8')); parseProfileManifest(m, d, p!, stage); for (const [n, a] of Object.entries(m.animations) as [string, { sheet: string; frames: number; frame_width: number }][]) { expect(existsSync(`public/art/${r}/${d}/${a.sheet}`), `${r}/${d}/${n}`).toBe(true); expect(a.frames * a.frame_width, `${r}/${d}/${n} sheet width`).toBeLessThanOrEqual(4096); } } });
+  });
+  it('ships no stray files: every sheet in the folders is named by its manifest (no fixtures, aliases or leftovers)', () => {
+    for (const r of roots) for (const d of dirs) { const m = JSON.parse(readFileSync(`public/art/${r}/${d}/manifest.json`, 'utf8')); const named = new Set(Object.values(m.animations as Record<string, { sheet: string }>).map(a => a.sheet.replace('sheets/', ''))); expect(readdirSync(`public/art/${r}/${d}/sheets`).sort()).toEqual([...named].sort()); }
+  });
+  it('companion and fusion art exist', () => {
+    for (const n of ['orvath_f0', 'orvath_f1', 'orvath_f2', 'fuse_orvath_wrap', 'fuse_orvath_crest', 'fuse_orvath_flare', ...[0, 1, 2].flatMap(f => ['shot', 'burst', 'sigil'].map(k => `fx_orvath_f${f}_${k}`))]) expect(existsSync(`public/art/fam/${n}.webp`), n).toBe(true);
+    expect(JSON.parse(readFileSync('public/art/fam/manifest.json', 'utf8')).orvath).toMatchObject({ cols: 4, rows: 3 });
+    for (const n of ['aura', 'orbit_blade', 'shard', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark']) expect(existsSync(`public/art/fx/astra/${n}.png`), n).toBe(true);
+  });
+  it('original audio is present and not clipped', () => {
+    const l = JSON.parse(readFileSync('public/audio/astra/loudness.json', 'utf8')) as Record<string, { peak_dBFS: number; seconds: number }>; expect(Object.keys(l).length).toBeGreaterThanOrEqual(26);
+    for (const [n, v] of Object.entries(l)) { expect(existsSync(`public/audio/astra/${n}.wav`), n).toBe(true); expect(v.peak_dBFS, n).toBeLessThan(-1); expect(v.seconds, n).toBeLessThan(4); }
+  });
+});

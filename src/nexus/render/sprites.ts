@@ -39,7 +39,7 @@ export interface FamSheet { fw: number; fh: number; cols: number; rows: number; 
 /** the companion key in public/art/fam/manifest.json is the canonical companion id */
 export const famArt = (h: AvatarId) => reg().companion(h).id;
 /** Nexus-local presentation of each companion (drawn width of a 256 px frame, hover height); a companion without an entry gets the neutral default */
-const FAM_LOOK: Record<string, { size: number; hover: number }> = { dragon: { size: 128, hover: 56 }, fox: { size: 124, hover: 4 }, phoenix: { size: 156, hover: 66 }, guardian: { size: 128, hover: 44 } };
+const FAM_LOOK: Record<string, { size: number; hover: number }> = { dragon: { size: 128, hover: 56 }, fox: { size: 124, hover: 4 }, phoenix: { size: 156, hover: 66 }, guardian: { size: 128, hover: 44 }, orvath: { size: 142, hover: 54 } };
 const FAM_DEFAULT = { size: 128, hover: 50 };
 export const famSize = (art: string) => (FAM_LOOK[art] ?? FAM_DEFAULT).size;
 export const famHover = (art: string) => (FAM_LOOK[art] ?? FAM_DEFAULT).hover;

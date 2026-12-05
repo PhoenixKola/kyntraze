@@ -66,10 +66,12 @@ export const BOSS_MIX = { level: 0.78, hearRange: 1100, minGain: 0.45, maxVoices
 export const ENEMY_MIX = { level: 0.5, hearRange: 620, minGain: 0.12, maxVoices: 6, minGap: 0.045 } as const;
 /** Voice slots: a new sound in a slot replaces the old one (no stacked charge swells, one beam body, one burst). `pulse` allows two overlapping zaps. */
 /** A hero registered after B64 brings its own sound list (original, loaded with the others) and an event handler; the shared mixer, buses, voice caps, mute and volume apply unchanged. */
+import { ASTRA_AUDIO } from './astraAudio';
 export interface HeroAudioApi { play(name: string, slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura' | 'hit' | 'cue', vol?: number, rate?: number): void; stop(slot: 'charge' | 'fire' | 'burst' | 'pulse' | 'misc' | 'aura', fadeS?: number): void }
 export interface HeroAudio { sounds: readonly string[]; url(name: string): string; handle(api: HeroAudioApi, ev: AbilityEvent, form: number): boolean }
 const HERO_AUDIO = new Map<string, HeroAudio>();
 export function registerHeroAudio(hero: string, a: HeroAudio) { if (HERO_AUDIO.has(hero)) throw new Error(`hero audio for "${hero}" is already registered`); HERO_AUDIO.set(hero, a); }
+registerHeroAudio('astra', ASTRA_AUDIO);
 type Slot = 'cue' | 'zap' | 'ui' | 'hit' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
 const MAX_PULSE_VOICES = 2;
 /** B19: the very frequent tiny sounds (Ren's auto punches, Sora's needles) share two voices and a minimum gap, so a fast fire rate can never become a buzz. */

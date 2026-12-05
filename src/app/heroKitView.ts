@@ -62,9 +62,24 @@ export function kitFor(hero: HeroId, form: number): KitAbility[] {
     return out;
   }
   const hk = HERO_KIT[hero];
+  if (hk.hud) { const t = hk.hud.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }] : []), dash]; }
   const baseIcon = (s: string) => `${hero}_${s}`;
   if (form === 0) return [{ key: 'AUTO', name: hk.auto, text: hk.blurbs.auto, icon: baseIcon('auto') }, { key: 'Q', name: hk.act.q, text: hk.blurbs.q, icon: baseIcon('q') }, { key: 'E', name: hk.act.e, text: hk.blurbs.e, icon: baseIcon('e') }, { key: 'R', name: hk.act.r, text: hk.blurbs.r, icon: baseIcon('r') }, dash];
   const I = hero === 'ren' ? (form === 2 ? ASH_FORM_INFO : REN_FORM_INFO) : hero === 'sora' ? (form === 2 ? SERA_FORM_INFO : SORA_FORM_INFO) : VEX_FORM_INFO[form === 2 ? 2 : 1];
   const ic = hero === 'ren' && form === 2 ? ['ren2_auto', 'ren2_q', 'ren2_e', 'ren2_r', 'ren2_v'] : hero === 'ren' ? ['ren_auto', 'ren_cf_cyclone', 'ren_cf_rampage', 'ren_cf_catastrophe', 'ren_cf_nova_fist'] : hero === 'sora' && form === 2 ? ['sora2_auto', 'sora2_q', 'sora2_e', 'sora2_r', 'sora2_v'] : hero === 'sora' ? ['sora_cf_blades', 'sora_cf_prison', 'sora_cf_spear', 'sora_cf_collapse', 'sora_cf_devastation'] : form === 2 ? ['vex_cf_judgment', 'vex_cf_legion', 'vex_cf_sever', 'vex_cf_domain', 'vex_cf_horizon'] : ['vex_cf_auto1', 'vex_cf_mirror', 'vex_cf_execution', 'vex_cf_oath', 'vex_cf_fang'];
   return [{ key: 'AUTO', name: I.auto.name, text: I.auto.text, icon: ic[0] }, { key: 'Q', name: I.q.name, text: I.q.text, icon: ic[1] }, { key: 'E', name: I.e.name, text: I.e.text, icon: ic[2] }, { key: 'R', name: I.r.name, text: I.r.text, icon: ic[3] }, { key: 'V', name: I.v.name, text: I.v.text, icon: ic[4] }, { ...OD(hero, form), name: I.od.name, text: I.od.text }, dash, FLIGHT];
 }
+
+/** Astra (B65): a registered hero's selector read-out; the unlock rule reads the earned stage the save keeps for her (Warden win -> 1, Null Seraph win -> 2). */
+import { registerAstraKit } from '../content/astraHud';
+const astraKit = (form: number): KitAbility[] => { const t = HERO_KIT.astra.hud!.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }] : []), { key: 'SHIFT', name: 'Dash', text: 'A short burst of movement with brief invulnerability.', icon: 'dash' }]; };
+export const registerAstraView = () => registerHeroView('astra', {
+  forms: [
+    { k: 'base', label: 'Base', full: 'Gravity Sovereign', kitIcon: 'astra_f', sheet: sheetOf('astra', 'astra' as HeroId), frame: [97, 154], how: 'Always available' },
+    { k: 'f1', label: 'Dominion', full: 'Astral Dominion', kitIcon: 'astra1_f', sheet: sheetOf('astra-f1', 'astra' as HeroId), frame: [100, 158], how: 'Defeat the Fracture Warden with Astra' },
+    { k: 'f2', label: 'Empress', full: 'Singularity Empress', kitIcon: 'astra2_f', sheet: sheetOf('astra-f2', 'astra' as HeroId), frame: [117, 155], how: 'Win a run by defeating the Null Seraph with Astra' }],
+  kit: astraKit, fantasy: 'A gravity controller: crescent blades in orbit, compression fields and a weightless well. Her hair, halo and armor change with every ascension.', style: 'Controller · mass, orbit and pressure',
+  unlocked: (save, f) => { const e = ((save as { earned?: Record<string, number> }).earned?.astra ?? 0); return f.k === 'f1' ? e >= 1 : f.k === 'f2' ? e >= 2 : true; },
+}, 3);
+
+registerAstraKit(); if (!heroViewOf('astra')) registerAstraView();

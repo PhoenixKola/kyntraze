@@ -64,10 +64,11 @@ export class AstraFxView {
     }
     // ---- lift marks: a soft column and a lifted shadow under every lifted enemy
     if (a) for (const id of Object.keys(a.lift)) { const e = s.enemies.find(o => o.id === +id); if (!e || e.hp <= 0) continue; const k = a.lift[+id]; this.ground.fillStyle(0x000000, 0.28 * k).fillEllipse(e.x, e.y + e.radius * 0.7, e.radius * 1.4, e.radius * 0.6); this.glow.lineStyle(2, tint, 0.45 * k).beginPath().moveTo(e.x - e.radius * 0.6, e.y + e.radius * 0.6).lineTo(e.x - e.radius * 0.5, e.y - 40 * k).moveTo(e.x + e.radius * 0.6, e.y + e.radius * 0.6).lineTo(e.x + e.radius * 0.5, e.y - 40 * k).strokePath(); }
-    if (a?.lens) { const l = a.lens, k = 1 - l.t / l.dur; this.ring(this.ground, l.x, l.y, l.r * (0.7 + 0.3 * k), TEAL, 0.55 * k, 2); this.ground.fillStyle(TEAL, 0.07 * k).fillEllipse(l.x, l.y, l.r * 2, l.r * 2 * ELL); }
+    if (a?.lens) { const l = a.lens, k = 1 - l.t / l.dur; if (!reduced) this.put('lens', l.x, l.y - 6, (l.r * 2 * (0.7 + 0.3 * k)) / 256, 0.55 * k); this.ring(this.ground, l.x, l.y, l.r * (0.7 + 0.3 * k), TEAL, 0.55 * k, 2); this.ground.fillStyle(TEAL, 0.07 * k).fillEllipse(l.x, l.y, l.r * 2, l.r * 2 * ELL); }
     // ---- Event Horizon wells: a dark lensed core, contracting rings, swirl motes, the absorb radius shown for the whole life
     if (a) for (const w of a.wells) {
       const u = w.collapsed ? 1 : w.t / w.dur, cAt = w.f === 2 ? w.dur - 0.6 : w.dur, life = Math.min(1, w.t / 0.35), fade = w.collapsed ? Math.max(0, 1 - (w.t - cAt) / 0.5) : 1, r = w.r * (w.f === 1 && w.t > ASTRA.r.swirlUntil ? 0.85 : 1);
+      if (!reduced) this.put('well_ring', w.x, w.y, (r * 2.1) / 256, 0.8 * life * fade, this.t * 0.35, FORM_TINT[w.f]);
       this.ground.fillStyle(DEEP, 0.34 * life * fade).fillEllipse(w.x, w.y, r * 2, r * 2 * ELL); this.ring(this.ground, w.x, w.y, r, FORM_TINT[w.f], 0.65 * life * fade, 3);
       for (let i = 0; i < 3; i++) { const ph = ((this.t * 0.7 + i / 3) % 1); this.ring(this.glow as never, w.x, w.y, r * (1 - ph * 0.8), tint, 0.5 * (1 - ph) * life * fade, 2); }
       const coreR = (14 + 12 * Math.min(1, u)) * (w.collapsed ? Math.max(0, 1 - (w.t - cAt) / 0.4) : 1);
@@ -92,6 +93,7 @@ export class AstraFxView {
     const keep: Burst[] = [];
     for (const b of this.bursts) {
       b.t += dt; const u = b.t / b.dur; if (u >= 1) continue; keep.push(b); const e = ease(u), fa = 1 - u;
+      if (!reduced && (b.kind === 'hit' || b.kind === 'finish' || b.kind === 'absorb' || b.kind === 'collapse' || b.kind === 'ult')) this.put(b.kind === 'hit' || b.kind === 'absorb' ? 'spark' : 'impact', b.x, b.y - 8, ((b.kind === 'hit' || b.kind === 'absorb' ? 3.2 : 2) * b.r * (0.4 + 0.8 * e)) / (b.kind === 'hit' || b.kind === 'absorb' ? 64 : 256), 0.9 * fa, b.kind === 'hit' ? this.t * 3 : 0);
       if (b.kind === 'snap' || b.kind === 'slam') { this.ring(this.glow as never, b.x, b.y, b.r * (1.05 - 0.9 * e), IVORY, 0.9 * fa, 4); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.6 * fa, 3); if (b.kind === 'slam') for (let i = 0; i < 10; i++) { const ang = (i / 10) * Math.PI * 2; this.ground.lineStyle(3, 0x1a1a1a, 0.5 * fa).beginPath().moveTo(b.x + Math.cos(ang) * b.r * 0.2, b.y + Math.sin(ang) * b.r * 0.2 * ELL).lineTo(b.x + Math.cos(ang) * b.r * 0.9 * e, b.y + Math.sin(ang) * b.r * 0.9 * e * ELL).strokePath(); } }
       else if (b.kind === 'collapse') { this.ring(this.glow as never, b.x, b.y, b.r * (1 - 0.95 * e) + 6, IVORY, 0.95 * fa, 5); this.glow.fillStyle(IVORY, 0.7 * fa * (1 - e)).fillCircle(b.x, b.y - 10, 26 * (1 - e) + 6); this.ring(this.ground, b.x, b.y, b.r * (0.3 + 0.8 * e), tint, 0.55 * fa, 3); }
       else if (b.kind === 'ult') { this.ring(this.glow as never, b.x, b.y, b.r * e, IVORY, 0.9 * fa, 6); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.7 * fa, 4); this.glow.fillStyle(IVORY, 0.35 * fa).fillEllipse(b.x, b.y, b.r * 2 * e, b.r * 2 * ELL * e); }

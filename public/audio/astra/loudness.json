@@ -1,0 +1,164 @@
+{
+ "shard_launch": {
+  "seconds": 0.16,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -17.4,
+  "clipped_samples": 0
+ },
+ "shard_hit": {
+  "seconds": 0.12,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -19.0,
+  "clipped_samples": 0
+ },
+ "shard_finisher": {
+  "seconds": 0.5,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -21.6,
+  "clipped_samples": 0
+ },
+ "crush_charge": {
+  "seconds": 0.55,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -10.4,
+  "clipped_samples": 0
+ },
+ "crush_snap": {
+  "seconds": 0.5,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -21.8,
+  "clipped_samples": 0
+ },
+ "crush_slam": {
+  "seconds": 0.9,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -19.4,
+  "clipped_samples": 0
+ },
+ "crush_lift": {
+  "seconds": 0.9,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -14.2,
+  "clipped_samples": 0
+ },
+ "orbit_start": {
+  "seconds": 0.5,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -15.9,
+  "clipped_samples": 0
+ },
+ "orbit_hit": {
+  "seconds": 0.14,
+  "peak_dBFS": -4.6,
+  "rms_dBFS": -19.6,
+  "clipped_samples": 0
+ },
+ "orbit_release": {
+  "seconds": 0.45,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -16.8,
+  "clipped_samples": 0
+ },
+ "orbit_end": {
+  "seconds": 0.4,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -15.0,
+  "clipped_samples": 0
+ },
+ "horizon_cast": {
+  "seconds": 0.9,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -11.8,
+  "clipped_samples": 0
+ },
+ "horizon_absorb": {
+  "seconds": 0.16,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -16.1,
+  "clipped_samples": 0
+ },
+ "horizon_collapse": {
+  "seconds": 1.45,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -18.5,
+  "clipped_samples": 0
+ },
+ "horizon_well": {
+  "seconds": 1.2,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -13.7,
+  "clipped_samples": 0
+ },
+ "ult_cast": {
+  "seconds": 1.1,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -13.4,
+  "clipped_samples": 0
+ },
+ "ult_lift": {
+  "seconds": 0.9,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -17.3,
+  "clipped_samples": 0
+ },
+ "ult_slam": {
+  "seconds": 1.7,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -21.5,
+  "clipped_samples": 0
+ },
+ "od_start": {
+  "seconds": 1.3,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -18.7,
+  "clipped_samples": 0
+ },
+ "od_end": {
+  "seconds": 0.7,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -15.6,
+  "clipped_samples": 0
+ },
+ "coil_strike": {
+  "seconds": 0.3,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -18.2,
+  "clipped_samples": 0
+ },
+ "coil_pulse": {
+  "seconds": 0.2,
+  "peak_dBFS": -5.4,
+  "rms_dBFS": -19.2,
+  "clipped_samples": 0
+ },
+ "ascend_charge": {
+  "seconds": 1.5,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -16.3,
+  "clipped_samples": 0
+ },
+ "ascend_break": {
+  "seconds": 1.0,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -20.5,
+  "clipped_samples": 0
+ },
+ "ascend_commit": {
+  "seconds": 1.6,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -19.4,
+  "clipped_samples": 0
+ },
+ "ascend_end": {
+  "seconds": 0.8,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -15.9,
+  "clipped_samples": 0
+ },
+ "hub_chime": {
+  "seconds": 1.3,
+  "peak_dBFS": -4.2,
+  "rms_dBFS": -18.3,
+  "clipped_samples": 0
+ }
+}

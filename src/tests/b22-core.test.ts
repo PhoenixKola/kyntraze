@@ -23,16 +23,16 @@ describe('B22 content counts (the audited matrix)', () => {
     expect(REALM_KINDS.filter(k => k !== 'halo_sigil')).toHaveLength(6); expect(Object.keys(ENEMIES)).toHaveLength(13);
     expect(BOSS_KINDS).toHaveLength(9); expect(Object.keys(BOSSES)).toHaveLength(9);
     expect(BOSS_KINDS.filter(k => k !== 'warden' && k !== 'seraph')).toHaveLength(7);
-    expect(HEROES.map(h => h.id)).toEqual(['kai', 'ren', 'sora', 'vex']);
+    expect(HEROES.map(h => h.id)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);   // B65: Astra is the fifth published runner (her B22 content is branches + an ultimate; legendaries, outfits and pair attacks stay with the shipped four)
   });
   it('8 relics (4 per realm), 24 branches (2 per slot per hero), 12 legendary recipes, 4 ultimates, 7 forms x 3 milestones, 6 pairings, 8 outfits', () => {
     expect(RELICS).toHaveLength(8); expect(RELICS.filter(r => r.realm === 'aetherfall')).toHaveLength(4); expect(RELICS.filter(r => r.realm === 'paradox')).toHaveLength(4); expect(new Set(RELIC_IDS).size).toBe(8);
-    expect(BRANCHES).toHaveLength(24);
+    expect(BRANCHES.filter(b => b.hero !== 'astra')).toHaveLength(24); expect(BRANCHES.filter(b => b.hero === 'astra')).toHaveLength(6);
     for (const h of HEROES) for (const slot of ['q', 'e', 'r'] as const) { const b = branchesFor(h.id, slot); expect(b).toHaveLength(2); expect(b[0].side).toBe('A'); expect(b[1].side).toBe('B'); expect(b[0].name).not.toBe(b[1].name); }
-    expect(new Set(BRANCHES.map(b => b.id)).size).toBe(24);
-    expect(LEGENDARIES).toHaveLength(12); for (const h of HEROES) expect(LEGENDARIES.filter(l => l.hero === h.id)).toHaveLength(3);
-    expect(Object.keys(ULTIMATES)).toHaveLength(4); expect(FORM_KEYS).toHaveLength(7); expect(MILESTONES).toHaveLength(21); for (const f of FORM_KEYS) expect(milestonesOf(f).map(m => m.tier)).toEqual(['initiate', 'adept', 'master']);
-    expect(PAIRS).toHaveLength(6); expect(new Set(PAIRS.map(p => [...p.heroes].sort().join('+'))).size).toBe(6); expect(OUTFITS).toHaveLength(8); for (const h of HEROES) expect(OUTFITS.filter(o => o.hero === h.id)).toHaveLength(2);
+    expect(new Set(BRANCHES.map(b => b.id)).size).toBe(30);
+    expect(LEGENDARIES).toHaveLength(12); for (const h of HEROES.filter(h => h.id !== 'astra')) expect(LEGENDARIES.filter(l => l.hero === h.id)).toHaveLength(3);
+    expect(Object.keys(ULTIMATES)).toHaveLength(5); expect(FORM_KEYS).toHaveLength(7); expect(MILESTONES).toHaveLength(21); for (const f of FORM_KEYS) expect(milestonesOf(f).map(m => m.tier)).toEqual(['initiate', 'adept', 'master']);
+    expect(PAIRS).toHaveLength(6); expect(new Set(PAIRS.map(p => [...p.heroes].sort().join('+'))).size).toBe(6); expect(OUTFITS).toHaveLength(8); for (const h of HEROES.filter(h => h.id !== 'astra')) expect(OUTFITS.filter(o => o.hero === h.id)).toHaveLength(2);
     expect(pairOf('ren', 'vex')?.id).toBe('ren_vex'); expect(pairOf('kai', 'kai')).toBeNull();
   });
   it('every branch has a real tradeoff text and a slot unlock rule; every outfit differs in palette', () => {

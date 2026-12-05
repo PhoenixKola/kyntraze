@@ -32,7 +32,7 @@ function auto(s: GameState) {
   const d = normalize(t0.x - p.x, t0.y - p.y), m = muzzle(s, d.x, d.y);
   let t1: Enemy | null = null;
   if (A.targetCap[f] > 1) { let bd = A.secondRange ** 2; for (const e of s.enemies) { if (!alive(e) || e.id === t0.id) continue; const q = (e.x - t0.x) ** 2 + (e.y - t0.y) ** 2; if (q < bd || (q === bd && t1 && e.id < t1.id)) { bd = q; t1 = e; } } }
-  const n = A.blades[f] + (odOn(s) ? ASTRA.od.extraBlades : 0), dmg = p.attackDamage * A.mul[f] * fm(s);
+  const n = Math.min(A.blades[f] + (odOn(s) ? ASTRA.od.extraBlades : 0), A.shardCap - ax_.shards.length), dmg = p.attackDamage * A.mul[f] * fm(s);
   for (let i = 0; i < n; i++) {
     const tg = i % 2 === 1 && t1 ? t1 : t0, hitT = A.flight + i * A.gap[f];
     ax_.shards.push({ id: s.nextId++, x0: m.x, y0: m.y, tid: tg.id, tx: tg.x, ty: tg.y, t: 0, hitT, dur: hitT + A.back, dmg, hit: false, last: i === n - 1, n: i });
