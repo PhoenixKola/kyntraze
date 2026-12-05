@@ -62,7 +62,7 @@ export class GameBridge {
     if (!save.meta) save.meta = blankMeta();   // hand-built saves (tests, very old callers) get an empty meta
     const m = save.meta, tools = toolCharges(m.owned.includes('tool_reroll'), m.owned.includes('tool_banish'));
     const hero = save.hero ?? 'kai';
-    this.config = { boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null, contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null, ...tools, hero, heroForm: hero !== 'kai' && !!save.unlocks?.[hero as 'ren' | 'sora'], vexForms: save.b22?.vexForms, renF2: hero === 'ren' && !!save.b22?.renF2, soraF2: hero === 'sora' && !!save.b22?.soraF2 };
+    this.config = { boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null, contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null, ...tools, hero, heroForm: hero !== 'kai' && !!save.unlocks?.[hero as 'ren' | 'sora'], vexForms: save.b22?.vexForms, renF2: hero === 'ren' && !!save.b22?.renF2, soraF2: hero === 'sora' && !!save.b22?.soraF2, heroStage: save.earned?.[hero] ?? 0 };
   }
   /** B22: deploy into a mode (Endless, Expedition, Boss Rush, Daily / Weekly, Vex Trial); frozen into the run config before the sim is built. */
   setMode(plan: RunPlan, opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId; odyssey?: { entry: 'gloam' | 'ashen' } } = {}) { this.config = { ...this.config, plan, startRelic: opts.startRelic ?? null, ...(opts.odyssey ? { odyssey: { entry: opts.odyssey.entry, runId: this.runId } } : {}), ...(opts.hero ? { hero: opts.hero } : {}) }; this.challengeId = opts.challengeId; }
@@ -96,7 +96,9 @@ export class GameBridge {
     const phaseChanged = this.lastPhase !== s.phase;
     if (s.soraF2Now) { s.soraF2Now = false; this.save.b22 = { ...(this.save.b22 ?? migrateB22(null)), soraF2: true }; storeSave(this.save); }   // B34: a Null Seraph victory as Sora earns Eventide Seraph for the NEXT run
     if (s.renF2Now) { s.renF2Now = false; this.save.b22 = { ...(this.save.b22 ?? migrateB22(null)), renF2: true }; storeSave(this.save); }   // B33: a Null Seraph victory as Ren earns Ashen Eclipse for the NEXT run
+    if (s.earnedNow) { const h = s.hero; this.save.earned = { ...(this.save.earned ?? {}), [h]: Math.max(this.save.earned?.[h] ?? 0, s.earnedNow) }; s.earnedNow = 0; storeSave(this.save); }   // B65: a stage earned by a hero registered after B64
     if (s.apexUnlockedNow) { s.apexUnlockedNow = false; this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), stillfire: true }; storeSave(this.save); }
+    if (s.heroFormUnlockedNow && s.hero !== 'kai' && !['ren', 'sora', 'vex'].includes(s.hero)) { s.heroFormUnlockedNow = false; this.save.earned = { ...(this.save.earned ?? {}), [s.hero]: Math.max(this.save.earned?.[s.hero] ?? 0, 1) }; storeSave(this.save); }
     if (s.heroFormUnlockedNow && s.hero !== 'kai') { s.heroFormUnlockedNow = false; this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), [s.hero]: true }; storeSave(this.save); }   // B19: the Warden unlocked this runner's transformation for good
     if (s.cometUnlockedNow) { s.cometUnlockedNow = false; this.save.unlocks = { ...(this.save.unlocks ?? { cometheart: false }), cometheart: true }; storeSave(this.save); }
     if (s.phase !== 'dead') this.deathShown = false;
@@ -186,7 +188,7 @@ function bossHud(s: GameState): BossHud | null {
 const CATEGORY_SLOT: Partial<Record<string, OfferCard['slot']>> = { core: 'auto', beam: 'e', sphere: 'r', drive: 'f' };
 const UPGRADE_SLOT: Partial<Record<UpgradeId, OfferCard['slot']>> = { pulse: 'q', dashcool: 'dash' };
 function offerCard(s: GameState, id: UpgradeId): OfferCard {
-  const u = UPGRADE_BY_ID[id], pv = previewUpgrade(s, id), ov = s.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[s.hero][id];
+  const u = UPGRADE_BY_ID[id], pv = previewUpgrade(s, id), ov = s.hero === 'kai' ? undefined : UPGRADE_OVERRIDES[s.hero]?.[id];
   return { slot: UPGRADE_SLOT[id] ?? CATEGORY_SLOT[u.category], id, name: ov?.name ?? u.name, blurb: ov?.blurb ?? u.blurb, catName: s.hero === 'kai' ? undefined : HERO_KIT[s.hero].catNames[u.category], category: u.category, rarity: u.rarity, stack: s.upgradeStacks[id] ?? 0, max: u.maxStacks, label: pv.label, before: pv.before, after: pv.after };
 }
 function withAlly(s: GameState, m: MiniMap): MiniMap {

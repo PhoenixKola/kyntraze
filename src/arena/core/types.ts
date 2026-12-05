@@ -1,5 +1,5 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
-import { characters, type CharacterId } from '../../characters/catalog';
+import { idsFor, type ModeCharacterId } from '../../characters/catalog';
 export const RULES_VERSION = 1;
 export const TICK_RATE = 60, DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
@@ -9,8 +9,8 @@ export const GOAL_TOP = (FIELD.h - FIELD.goalW) / 2, GOAL_BOT = GOAL_TOP + FIELD
 export const CORE_R = 20, PLAYER_R = 28, CORE_MAX = 1800, PLAYER_MASS = 7;
 export type Team = 0 | 1;
 /** the sport roster comes from the canonical catalog (characters that declare the athlete role); kits stay in content/kits.ts */
-export type HeroId = CharacterId;
-export const HERO_IDS: HeroId[] = characters.forMode('arena').map(c => c.id);
+export type HeroId = ModeCharacterId<'arena'>;
+export const HERO_IDS: HeroId[] = [...idsFor('arena')];
 export type Phase = 'countdown' | 'live' | 'goal' | 'replay' | 'ot_countdown' | 'so_intro' | 'so_live' | 'so_result' | 'ended';
 export type ModeId = '3v3' | '2v2' | '1v1' | 'practice';
 export const MODE_SIZE: Record<ModeId, number> = { '3v3': 3, '2v2': 2, '1v1': 1, practice: 3 };

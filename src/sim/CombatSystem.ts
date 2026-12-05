@@ -1,4 +1,5 @@
 import type { Enemy, GameState } from './GameState';
+import { hasOverdrive, overdriveOf } from './HeroOverdrive';
 import { lfMul } from './lfHooks';
 import { OD } from '../content/kaiCombat';
 import { odGain } from './KaiCombat';
@@ -59,7 +60,7 @@ export const xpTimeScale = (t: number) => 1 + t / 400;
 export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts?: HitOpts): boolean {
   if (enemy.hp <= 0) return false;
   if (state.lf) damage *= lfMul(state, 'dmg');   // B31B: a shrine bargain / event boon on the attacker
-  if ((state.hero === 'kai' || state.hero === 'ren' || state.hero === 'sora' || state.hero === 'vex') && state.player.odT > 0) damage *= OD.dmgMul;   // Primal Overdrive (Ren's Crimson Nine-Tailed Fox shares the reference +25%)
+  if (hasOverdrive(state.hero) && state.player.odT > 0) damage *= overdriveOf(state.hero)?.dmgMul ?? OD.dmgMul;   // Primal Overdrive (Ren's Crimson Nine-Tailed Fox shares the reference +25%)
   if (enemy.ai?.invuln) return false;
   let dmg = Math.max(0, damage), blocked = false;
   const boss = isBoss(enemy.kind);
@@ -141,7 +142,7 @@ function bossDefeated(state: GameState, boss: Enemy) {
   pushEnemyEvent(state, 'boss_defeated', boss, 0, 0, boss.kind);
   if (state.odyssey && !step?.ends) { odysseyGuardianDown(state, boss); return; }   // B55: an intermediate guardian clears the stage; it never runs the run's result logic
   if (state.odyssey && step?.ends) odysseyFinaleDown(state);
-  if (step?.ends || step?.reward === 'victory') { if (plan.unlocks && boss.kind === 'seraph' && !state.apexUnlocked && state.hero === 'kai') state.apexUnlockedNow = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'ren' && state.heroFormUnlocked && !state.renF2) state.renF2Now = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'sora' && state.heroFormUnlocked && !state.soraF2) state.soraF2Now = true; if (state.phase === 'running') winRun(state); return; }   // B13: a Seraph victory unlocks Stillfire Apex for the NEXT run (never mid-run)
+  if (step?.ends || step?.reward === 'victory') { if (plan.unlocks && boss.kind === 'seraph' && !state.apexUnlocked && state.hero === 'kai') state.apexUnlockedNow = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'ren' && state.heroFormUnlocked && !state.renF2) state.renF2Now = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'sora' && state.heroFormUnlocked && !state.soraF2) state.soraF2Now = true; if (plan.unlocks && boss.kind === 'seraph' && state.hero !== 'kai' && state.hero !== 'ren' && state.hero !== 'sora' && state.hero !== 'vex' && state.heroFormUnlocked && state.earnedStage < 2) state.earnedNow = 2; if (state.phase === 'running') winRun(state); return; }   // B13: a Seraph victory unlocks Stillfire Apex for the NEXT run (never mid-run)
   // the mid-run payoff: a heal now, then a guaranteed Rare-or-better pick once the death animation has played
   const heal = plan.mode === 'boss_rush' ? plan.interHeal : 0.4;
   state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.player.maxHp * heal); state.bossReward++; state.rewardAt = state.time + def.deathT + 0.8;

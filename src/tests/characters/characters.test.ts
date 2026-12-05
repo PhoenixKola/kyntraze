@@ -24,19 +24,19 @@ import { crowd, fixtureHero, quadHero, soloHero } from './fixtures';
 const bad = (patch: Partial<CharacterDef>) => validateDefs([{ ...fixtureHero, status: 'published', ...patch } as CharacterDef]).map(i => `${i.where}: ${i.message}`);
 
 describe('production catalog (UC01)', () => {
-  it('is the shipped inventory: four heroes, nine transformations, 13 form states, four companions, four fusions', () => {
-    expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex']);
-    expect(PRODUCTION.map(c => c.forms.length - 1)).toEqual([3, 2, 2, 2]); expect(PRODUCTION.reduce((n, c) => n + c.forms.length - 1, 0)).toBe(9); expect(PRODUCTION.reduce((n, c) => n + c.forms.length, 0)).toBe(13);
-    expect(new Set(PRODUCTION.map(c => c.companion.id)).size).toBe(4); expect(new Set(PRODUCTION.map(c => c.fusion.id)).size).toBe(4);
-    expect(PRODUCTION.map(c => c.companion.name)).toEqual(['Solar Wyrmling', 'Ember Kit', 'Dawn Fledgling', 'Abyssal Warden']);
+  it('is the shipped inventory (B65): five heroes, eleven transformations, 16 form states, five companions, five fusions', () => {
+    expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
+    expect(PRODUCTION.map(c => c.forms.length - 1)).toEqual([3, 2, 2, 2, 2]); expect(PRODUCTION.reduce((n, c) => n + c.forms.length - 1, 0)).toBe(11); expect(PRODUCTION.reduce((n, c) => n + c.forms.length, 0)).toBe(16);
+    expect(new Set(PRODUCTION.map(c => c.companion.id)).size).toBe(5); expect(new Set(PRODUCTION.map(c => c.fusion.id)).size).toBe(5);
+    expect(PRODUCTION.map(c => c.companion.name)).toEqual(['Solar Wyrmling', 'Ember Kit', 'Dawn Fledgling', 'Abyssal Warden', 'Orvath']);
   });
   it('keeps Kai\'s three transformations and the default base → normal → epic template for the others', () => {
     expect(characters.forms('kai').map(f => f.name)).toEqual(['Comet Fists', 'Flarebound', 'Cometheart', 'Stillfire Apex']);
-    for (const h of ['ren', 'sora', 'vex']) expect(characters.forms(h).map(f => f.tier)).toEqual(['base', 'normal', 'epic']);
+    for (const h of ['ren', 'sora', 'vex', 'astra']) expect(characters.forms(h).map(f => f.tier)).toEqual(['base', 'normal', 'epic']);
   });
   it('validates, is ordered by explicit release order, and every published hero has every mode role', () => {
-    expect(validateDefs(PRODUCTION)).toEqual([]); expect(characters.published.map(c => c.order)).toEqual([0, 1, 2, 3]);
-    for (const c of PRODUCTION) for (const [m, r] of Object.entries(ROLE_OF)) expect(c.modes[m as keyof typeof ROLE_OF]?.role).toBe(r);
+    expect(validateDefs(PRODUCTION)).toEqual([]); expect(characters.published.map(c => c.order)).toEqual([0, 1, 2, 3, 50]);
+    for (const c of PRODUCTION as readonly CharacterDef[]) for (const [m, r] of Object.entries(ROLE_OF)) { const mm = m as keyof typeof ROLE_OF; if (c.id === 'astra' && !['rush', 'nexus'].includes(m)) { expect(c.modes[mm]).toBeUndefined(); expect(c.staged?.[mm]).toMatch(/B66/); } else expect(c.modes[mm]?.role).toBe(r); }   // Astra is Rush + Nexus first; the other five modes are staged with a reason
   });
   it('contains no test-only or draft character and rejects fixture ids at every public parser', () => {
     expect(characters.all.every(c => c.status === 'published')).toBe(true);
@@ -91,8 +91,8 @@ describe('isolated registries and unusual form counts (UC14)', () => {
 });
 
 describe('legacy compatibility maps', () => {
-  it('map every shipped Legends card id and Convergence form id to its canonical form, per mode', () => {
-    for (const c of PRODUCTION) for (const f of c.forms) { if (f.stage > 0) { expect(formFromLegendsCard(formId(c.id, f.stage))).toBe(f.id); expect(CARD[formId(c.id, f.stage)]).toBeTruthy(); } expect(formFromConvergenceId(HERO_FORMS[c.id][f.stage].id)).toBe(f.id); }
+  it('map every shipped Legends card id and Convergence form id to its canonical form, per mode (the four heroes that take part in those modes)', () => {
+    for (const c of characters.forMode('legends').filter(x => characters.roleIn(x.id, 'convergence'))) for (const f of c.forms) { if (f.stage > 0) { expect(formFromLegendsCard(formId(c.id as 'kai', f.stage))).toBe(f.id); expect(CARD[formId(c.id as 'kai', f.stage)]).toBeTruthy(); } expect(formFromConvergenceId(HERO_FORMS[c.id][f.stage].id)).toBe(f.id); }
     expect(formFromLegendsCard('kai_f9')).toBeUndefined(); expect(formFromLegendsCard('__proto__')).toBeUndefined(); expect(formFromConvergenceId('kai_f1')).toBeUndefined(); expect(Object.isFrozen(LEGACY.legends)).toBe(true);
   });
 });
@@ -101,12 +101,12 @@ describe('every mode consumes the catalog (UC02, UC04-UC09)', () => {
   it('Rush: heroes, kits, form policies and familiars cover each published hero with the canonical form counts', () => {
     for (const c of characters.forMode('rush')) {
       expect(RUSH_HEROES.find(h => h.id === c.id)?.forms).toEqual(c.forms.map(f => f.name)); expect(hasFormPolicy(c.id)).toBe(true); expect(FAM_FORMS[c.id]).toBe(c.forms.length);
-      expect(FAMILIARS[c.id].id).toBe(c.companion.id); expect(FAMILIARS[c.id].name).toBe(c.companion.name); if (c.id !== 'kai') expect(HERO_KIT[c.id as 'ren']).toBeTruthy();
+      expect(FAMILIARS[c.id].id).toBe(c.companion.id); expect(FAMILIARS[c.id].name).toBe(c.companion.name); if (c.id !== 'kai') expect(HERO_KIT[c.id]).toBeTruthy();
     }
   });
   it('Tactics: a party bundle for every recruit', () => { for (const c of characters.forMode('tactics')) expect(TACTICS_HEROES[c.id]?.id).toBe(c.id); });
   it('Legends: base kit, form cards and overdrive per champion; the top stage matches the form list', () => {
-    for (const c of characters.forMode('legends')) { expect(LEGENDS_BASE[c.id]).toBeTruthy(); expect(LEGENDS_TOP[c.id]).toBe(c.forms.length - 1); expect(CARD[overdriveId(c.id)]).toBeTruthy(); }
+    for (const c of characters.forMode('legends')) { expect(LEGENDS_BASE[c.id]).toBeTruthy(); expect(LEGENDS_TOP[c.id]).toBe(c.forms.length - 1); expect(CARD[overdriveId(c.id as 'kai')]).toBeTruthy(); }
   });
   it('Convergence: stage tables, art folders and the companion unit agree', () => {
     for (const c of characters.forMode('convergence')) { expect(HERO_FORMS[c.id].map(f => f.art)).toEqual(c.forms.map(f => f.animFolder)); expect(HERO_FORMS[c.id].map(f => f.name)).toEqual(c.forms.map(f => f.name)); }

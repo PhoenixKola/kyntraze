@@ -8,7 +8,7 @@ export const LF_ATLAS = 'lf';
 export const LF_MARKS = ['swift', 'volatile', 'warded', 'relic', 'boon', 'trophy'] as const;
 export const lfMarkKey = (n: string) => `lfm-${n}`;
 const MOD_COLOR = { swift: 0x5fe8ff, volatile: 0xff7a3a, warded: 0xc08cff } as const;
-const HERO_COLOR = { kai: 0xffab4a, ren: 0xff4a5c, sora: 0x5eb6ff, vex: 0xa982ff } as const;
+const HERO_COLOR = { kai: 0xffab4a, ren: 0xff4a5c, sora: 0x5eb6ff, vex: 0xa982ff, astra: 0xe0b24a } as const;
 const TAU = Math.PI * 2;
 interface Vis { main?: Phaser.GameObjects.Image; extra?: Phaser.GameObjects.Image; label?: Phaser.GameObjects.Text; label2?: Phaser.GameObjects.Text; prompt: Phaser.GameObjects.Text; crest?: Phaser.GameObjects.Image }
 const txt = (scene: Phaser.Scene, size: number, color = '#ffffff') => scene.add.text(0, 0, '', { fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: `${size}px`, fontStyle: '800', color, stroke: '#05060c', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(14);

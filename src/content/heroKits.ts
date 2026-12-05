@@ -1,7 +1,13 @@
 /** B19: every number and every word of Ren's and Sora's kits. The sim, the renderers, the audio and the HUD read these; nothing here knows about Phaser. */
 import type { UpgradeCategory, UpgradeId } from './upgrades';
 
-export type HeroAct = 'crimson_break' | 'meteor_rush' | 'bloodstar' | 'azure_volley' | 'celestial_lance' | 'zero_horizon' | 'parry_halo' | 'rift_reversal' | 'oathbreaker_seal' | 'infernal_cyclone' | 'scarlet_rampage' | 'crimson_catastrophe' | 'nova_fist' | 'azure_prison' | 'heavens_spear' | 'azure_collapse' | 'astral_devastation' | 'mirror_guard' | 'rift_execution' | 'oath_ruin' | 'abyssal_fang' | 'phantom_legion' | 'dim_severance' | 'domain_exile' | 'event_horizon' | 'eclipse_maul' | 'ninefold_rupture' | 'ashen_cataclysm' | 'eclipse_fang' | 'constellation_pierce' | 'seraphs_descent' | 'eventide_judgment' | 'astral_rebirth' | 'ultimate';
+/** the acts of the three shipped runners (frozen) */
+export type LegacyHeroAct = 'crimson_break' | 'meteor_rush' | 'bloodstar' | 'azure_volley' | 'celestial_lance' | 'zero_horizon' | 'parry_halo' | 'rift_reversal' | 'oathbreaker_seal' | 'infernal_cyclone' | 'scarlet_rampage' | 'crimson_catastrophe' | 'nova_fist' | 'azure_prison' | 'heavens_spear' | 'azure_collapse' | 'astral_devastation' | 'mirror_guard' | 'rift_execution' | 'oath_ruin' | 'abyssal_fang' | 'phantom_legion' | 'dim_severance' | 'domain_exile' | 'event_horizon' | 'eclipse_maul' | 'ninefold_rupture' | 'ashen_cataclysm' | 'eclipse_fang' | 'constellation_pierce' | 'seraphs_descent' | 'eventide_judgment' | 'astral_rebirth' | 'ultimate';
+/** A registered hero's act id is `<hero>:<act>` (namespaced, lowercase, bounded): it can never collide with a legacy act. Validated by `isRegisteredAct` wherever it arrives from outside the sim. */
+export type RegisteredAct = `${string}:${string}`;
+export type HeroAct = LegacyHeroAct | RegisteredAct;
+export const REGISTERED_ACT = /^[a-z][a-z0-9-]{1,23}:[a-z][a-z0-9_]{1,31}$/;
+export const isRegisteredAct = (v: unknown): v is RegisteredAct => typeof v === 'string' && v.length <= 64 && REGISTERED_ACT.test(v);
 
 /** Both new heroes have exactly one transformation (form id 1). The unlock is the same milestone for each, earned by playing that hero. */
 export const ASCEND = {
@@ -75,7 +81,7 @@ export const HERO_KIT: Record<string, HeroKitInfo> = {
 export interface UpgradeOverride { name?: string; blurb?: string; label?: string; /** replaces the card's number (the actual stat of THIS hero's ability) */ read?: (s: { player: { attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number }; mods: { beamWidth: number; beamDamage: number; beamCd: number; beamLinger: number; sphereRadius: number; sphereDamage: number; sphereCd: number; sphereEcho: number; formDrain: number; formPower: number } }) => number; unit?: string; digits?: number }
 const RS = { ren: REN, sora: SORA, vex: VEX };
 /** Hero-specific wording and the number each card actually changes. Cards not listed keep Kai's wording (they are hero-neutral: health, speed, pickup, XP, dash, regen...). */
-export const UPGRADE_OVERRIDES: Record<'ren' | 'sora' | 'vex', Partial<Record<UpgradeId, UpgradeOverride>>> = {
+export const UPGRADE_OVERRIDES: Record<string, Partial<Record<UpgradeId, UpgradeOverride>>> = {
   ren: {
     impact: { name: 'HEAVY HAND', blurb: 'Hammer Chain punches hit harder.', label: 'Punch damage' },
     tempo: { name: 'QUICKEN', blurb: 'Hammer Chain strikes faster.', label: 'Chains / sec' },
@@ -151,3 +157,9 @@ export function registerHeroKit(id: string, k: HeroKitInfo) {
 export const heroKit = (hero: string): HeroKitInfo | null => { if (hero === 'kai') return null; if (!Object.prototype.hasOwnProperty.call(HERO_KIT, hero)) throw new Error(`Rush: no hero kit registered for "${hero}"`); return HERO_KIT[hero]; };
 /** Rush base stats of a non-Kai hero: the three shipped kits, or the registered kit's `base`; never another hero's numbers */
 export const heroBase = (hero: string): HeroBaseStats => { if (hero === 'ren' || hero === 'sora' || hero === 'vex') return RS[hero].base; const b = heroKit(hero)?.base; if (!b) throw new Error(`Rush: hero kit "${hero}" has no base stats`); return b; };
+
+/** a hero registered after B64 supplies the cards' own wording and number readers (every shared upgrade must map to a real effect of THIS hero's kit) */
+export function registerUpgradeOverrides(hero: string, o: Partial<Record<UpgradeId, UpgradeOverride>>) {
+  if (hero === 'kai' || ['ren', 'sora', 'vex'].includes(hero) || Object.prototype.hasOwnProperty.call(UPGRADE_OVERRIDES, hero)) throw new Error(`upgrade overrides for "${hero}" are already registered`);
+  UPGRADE_OVERRIDES[hero] = o;
+}

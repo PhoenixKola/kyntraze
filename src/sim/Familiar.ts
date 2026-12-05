@@ -28,6 +28,8 @@ function pick(s: GameState, def: FamiliarDef, from?: Enemy): Enemy | null {
   }
   return best;
 }
+/** the small helpers a companion style authored outside this file needs (all bounded and deterministic) */
+export const FAM_HELPERS = { chase, baseDamage, alive, addFx, HIT, MAX_FX } as const;
 const byId = (s: GameState, id: number) => { for (const e of s.enemies) if (e.id === id) return e; return null; };
 
 function hit(s: GameState, f: Familiar, e: Enemy, dmg: number, k: number) {
