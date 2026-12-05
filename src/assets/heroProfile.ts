@@ -102,9 +102,9 @@ export class ProfileAnimator {
     if (a && i.moving && !(plan?.whileMoving ?? true)) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
     const runStep = i.dt * Math.min(18, Math.max(10, 14 * i.runSpeed / 250)) / 14;
     if (this.moveNow) this.runTime += runStep; else this.runTime = 0;
-    const next = this.hurtT >= 0 ? 'Hurt' : this.fuseT >= 0 ? this.profile.fuseClip! : (i.dashing || this.dashRec >= 0) ? 'Dash' : a && plan && this.has(plan.clip) ? plan.clip : this.strikeT >= 0 && !i.moving && this.has('Strike') ? 'Strike' : this.moveNow ? 'Run' : 'Idle';
-    if (next !== this.clip) { this.clip = next; this.time = 0; }
-    if (next === 'Run') this.time += runStep; else if (next === 'Idle') this.time += i.dt;
+    const next = this.hurtT >= 0 ? 'Hurt' : this.fuseT >= 0 ? this.profile.fuseClip! : (i.dashing || this.dashRec >= 0) ? 'Dash' : a && plan && this.has(plan.clip) ? plan.clip : this.strikeT >= 0 && !i.moving && this.has('Strike') ? 'Strike' : this.strikeT >= 0 && i.moving && this.has('RunStrike') ? 'RunStrike' : i.flying && this.has('Fly') ? 'Fly' : this.moveNow ? 'Run' : 'Idle';
+    if (next !== this.clip) { const keep = (next === 'Run' && this.clip === 'RunStrike') || (next === 'RunStrike' && this.clip === 'Run'); this.clip = next; if (!keep) this.time = 0; }   // attacking on the move keeps the stride phase
+    if (next === 'Run' || next === 'RunStrike') this.time += runStep; else if (next === 'Idle' || next === 'Fly') this.time += i.dt;
     return this.pose(events);
   }
   pose(events: ProfilePose['events'][number][] = []): ProfilePose {

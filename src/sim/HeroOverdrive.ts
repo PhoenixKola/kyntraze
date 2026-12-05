@@ -37,7 +37,7 @@ export function registeredOdTick(s: GameState, dt: number) {
   p.odT -= dt; if (p.odT <= 0) { p.odT = 0; emit(s, sp.endEvent, p.x, p.y, p.form); }
 }
 /** G (the shared Overdrive key) for a registered hero: starts on the press edge only */
-export function registeredCombatInput(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }): { sig: boolean; od: boolean } {
-  const odDown = !!input.od; if (odDown && !prev.od) registeredOdStart(s);
-  return { sig: false, od: odDown };
+export function registeredCombatInput(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }, onSig?: (s: GameState) => void): { sig: boolean; od: boolean } {
+  const odDown = !!input.od, sigDown = !!(input.sig || input.sigHeld); if (odDown && !prev.od) registeredOdStart(s); s.sigHeld = !!input.sigHeld; if (sigDown && !prev.sig) onSig?.(s);
+  return { sig: sigDown, od: odDown };
 }

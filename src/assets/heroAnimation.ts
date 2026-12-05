@@ -37,7 +37,7 @@ export interface HeroActView { /** seconds since this act's successful counter (
 export interface HeroAnimInput {
   dt: number; alive: boolean; moving: boolean; inputX: number; inputY: number; runSpeed: number;
   dashing: boolean; dashX: number; dashY: number; dashRemaining: number; hurt: boolean;
-  form: number; cinema: { t: number; dur: number; commitAt: number } | null;
+  form: number; cinema: { t: number; dur: number; commitAt: number } | null; /** airborne (Skybreaker-style flight): a registered hero may supply a Fly clip */ flying?: boolean;
   act: HeroActView | null;
   /** the sim's last automatic strike (time it happened, offset direction) */ strike: { t: number; x: number; y: number };
   /** B26 Ren Crimson Fury: the last auto beat (0 jab, 1 kick, 2 hook, 3 uppercut) and seconds since it landed; null when none */ fury?: { beat: number; t: number } | null;

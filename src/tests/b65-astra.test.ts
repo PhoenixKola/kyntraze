@@ -29,8 +29,8 @@ describe('B65 Astra: registration and identity', () => {
     expect(HERO_KIT.astra.hud?.forms).toHaveLength(3); expect(hasFormPolicy('astra')).toBe(true); expect(overdriveOf('astra')).toBeTruthy();
     for (const f of HERO_KIT.astra.hud!.forms) for (const t of [f.auto, f.q, f.e, f.r, f.od]) { expect(t.name.length).toBeGreaterThan(2); expect(t.text.length).toBeGreaterThan(15); expect(existsSync(join('public/ui/icons', `${t.icon}.png`)), t.icon).toBe(true); }
   });
-  it('is staged: Tactics, Legends, Convergence, Beasts and Arena never list her', () => {
-    for (const m of ['tactics', 'legends', 'convergence', 'beasts', 'arena'] as const) expect(characters.forMode(m).map(c => c.id), m).not.toContain('astra');
+  it('is staged: Tactics, Legends and Convergence do not list her yet (B66 publishes Beasts and Arena)', () => {
+    for (const m of ['tactics', 'legends', 'convergence'] as const) expect(characters.forMode(m).map(c => c.id), m).not.toContain('astra');
   });
   it('her acts are namespaced and a forged act id is refused', () => {
     for (const a of Object.values(ACT)) expect(isRegisteredAct(a)).toBe(true);
@@ -154,4 +154,21 @@ describe('B65 Astra: Odyssey stage transfer', () => {
     sim.step(DT, idle({ beam: true })); for (let k = 0; k < 10; k++) sim.step(DT, idle()); expect(s.hx.ax?.orbit).toBeTruthy();
     finish(sim, s); leave(sim, s); expect(s.hx.ax).toBeUndefined(); expect(s.earnedStage).toBe(2); expect(s.hero).toBe('astra'); expect(s.heroFormUnlocked).toBe(true);   // (a form that drained out during a long stage is not re-granted; the earned stage is what persists)
   }, 60000);
+});
+
+describe('B65 fixes after owner play: V signature, flight, dashes', () => {
+  it('dashes grow with each ascension (1, 2, 3)', async () => {
+    const { dashMax } = await import('../sim/MovementSystem'); const { s } = setup(0); for (const [f, n] of [[0, 1], [1, 2], [2, 3]] as const) { s.player.form = f; expect(dashMax(s)).toBe(n); }
+  });
+  it('V is locked in the base form, then Gravity Verdict gathers bounded, holds, and crushes once; bosses never move', () => {
+    const base = setup(0, [[1200, 800]]); base.sim.step(DT, idle({ sig: true })); expect(base.s.hx.act).toBeNull(); expect(base.s.player.sigCd).toBe(0);
+    const { sim, s } = setup(1, [[1200, 800], [1230, 840], [1100, 960, 5e6, 'warden']]); const bossAt = { x: s.enemies[2].x, y: s.enemies[2].y }, starts = s.enemies.slice(0, 2).map(e => ({ x: e.x, y: e.y }));
+    sim.step(DT, idle({ sig: true })); expect(s.hx.act?.act).toBe(ACT.verdict); expect(s.player.sigCd).toBeGreaterThan(10); run(sim, ASTRA.v.dur[1] + 0.3);
+    expect(Math.hypot(s.enemies[2].x - bossAt.x, s.enemies[2].y - bossAt.y)).toBe(0); s.enemies.slice(0, 2).forEach((e, i) => { expect(Math.hypot(e.x - starts[i].x, e.y - starts[i].y)).toBeLessThanOrEqual(ASTRA.v.pull + 6); expect(e.hp).toBeLessThan(1e6); });
+    expect(kinds(s)).toContain(EV.verdict_snap); sim.step(DT, idle({ sig: true })); expect(s.hx.act).toBeNull();   // on cooldown: a second press does nothing
+  });
+  it('flight starts only when transformed, drains Drive, and lands with the cooldown', () => {
+    const base = setup(0); run(base.sim, 0.6, idle({ flyHeld: true })); expect(base.s.player.flyT).toBe(0);
+    const { sim, s } = setup(1); s.player.drive = 100; run(sim, 0.6, idle({ flyHeld: true })); expect(s.player.flyT).toBeGreaterThan(0); expect(s.player.drive).toBeLessThan(100); run(sim, 0.4, idle()); expect(s.player.flyT).toBe(0); expect(s.player.flyCd).toBeGreaterThan(0);
+  });
 });
