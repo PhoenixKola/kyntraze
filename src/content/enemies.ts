@@ -1,5 +1,6 @@
 export type MobKind = 'pursuer' | 'flanker' | 'bruiser' | 'ranged' | 'aegis' | 'cantor' | 'sky_lancer' | 'halo_scribe' | 'citadel_bulwark' | 'rift_mimic' | 'phase_harrier' | 'singularity_husk' | 'halo_sigil';
-export type BossKind = 'warden' | 'seraph' | 'castellan' | 'regent' | 'oathkeeper' | 'mirror_tyrant' | 'chronophage' | 'hollow_choir' | 'sovereign';
+import type { RivalId } from '../nemesis/types';
+export type BossKind = RivalId | 'warden' | 'seraph' | 'castellan' | 'regent' | 'oathkeeper' | 'mirror_tyrant' | 'chronophage' | 'hollow_choir' | 'sovereign';
 export type EnemyKind = MobKind | BossKind;
 export type EnemyAttack = 'lunge' | 'dash' | 'slam' | 'shot' | 'lance' | 'sigil' | 'barrier' | 'echo' | 'blink' | 'pull' | 'pulse';
 export interface EnemyDef {
@@ -51,7 +52,10 @@ export const ENEMY_KINDS: MobKind[] = ['pursuer', 'flanker', 'bruiser', 'ranged'
 export const REALM_KINDS: MobKind[] = ['sky_lancer', 'halo_scribe', 'citadel_bulwark', 'rift_mimic', 'phase_harrier', 'singularity_husk', 'halo_sigil'];
 export const isRealmKind = (k: string): boolean => (REALM_KINDS as string[]).includes(k);
 export const BOSS_KINDS: readonly BossKind[] = ['warden', 'seraph', 'castellan', 'regent', 'oathkeeper', 'mirror_tyrant', 'chronophage', 'hollow_choir', 'sovereign'];
-export const isBoss = (k: EnemyKind): k is BossKind => (BOSS_KINDS as readonly string[]).includes(k);
+/** B67: the three recurring rivals are hostile bosses of their own subsystem; they are NOT in BOSS_KINDS (no rotation, boss rush or endless pool can reach them) */
+export const RIVAL_KINDS: readonly BossKind[] = ['vaelor', 'ilyra', 'draeven'];
+export const isRival = (k: string): boolean => (RIVAL_KINDS as readonly string[]).includes(k);
+export const isBoss = (k: EnemyKind): k is BossKind => (BOSS_KINDS as readonly string[]).includes(k) || isRival(k);
 /** Ground-plane contract (B07.1): a hostile area is centred on its owner's feet and hurts Kai only when his feet disc overlaps it. */
 export const PLAYER_FOOT_DY = 24;
 export const FOOT_RADIUS = 6;

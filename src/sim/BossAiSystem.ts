@@ -1,6 +1,7 @@
 import type { BossAi, Enemy, GameState } from './GameState';
 import { BOSSES, SERAPH, WARDEN } from '../content/bosses';
-import { groundDy, isBoss, type BossKind } from '../content/enemies';
+import { groundDy, isBoss, isRival, type BossKind } from '../content/enemies';
+import { spawnRival, updateNemesis } from './Nemesis';
 import { normalize } from '../core/Math';
 import { RULES } from '../core/Rules';
 import { blocked, slideMove } from './CollisionSystem';
@@ -27,6 +28,7 @@ const clearOwn = (state: GameState, e: Enemy) => { state.hazards = state.hazards
 
 /** Place a boss in the arena (outside Kai's reach, never inside an obstacle) in its intro state. Deterministic: first free angle from a seed-derived start. */
 export function spawnBoss(state: GameState, kind: BossKind, step?: EncounterStep): Enemy | null {
+  if (isRival(kind)) return spawnRival(state, kind as 'vaelor' | 'ilyra' | 'draeven', step);   // B67: a rival runs its own subsystem
   const def = BOSSES[kind], p = state.player, beh = behaviorOf(kind), dist = kind === 'warden' ? 520 : kind === 'seraph' ? 330 : kind === 'castellan' ? 460 : 380;
   const id = step?.id ?? kind, hp = Math.round(def.hp * (step?.hpMul ?? 1) * (state.b22.party ? COOP_BALANCE.bossHp : 1));
   if (beh?.spawnAt) {
@@ -56,6 +58,7 @@ function startPhase(state: GameState, e: Enemy, ai: BossAi) {
 }
 
 export function updateBoss(state: GameState, e: Enemy, dt: number) {
+  if (isRival(e.kind)) { updateNemesis(state, e, dt); return; }
   if (isB22Boss(e.kind)) { updateB22Boss(state, e, dt); return; }
   const ai = (e.ai ??= newAi()), def = BOSSES[e.kind as BossKind], p = state.player;
   e.touchCooldown = Math.max(0, e.touchCooldown - dt); e.attackCd = Math.max(0, e.attackCd - dt);
