@@ -153,7 +153,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
     return ctl.lastPass === THEM ? 'Opponent passed. Passing now ends the round' : awakening ? 'Your champion can awaken' : fusion ? 'Fusion is ready' : canAttack ? 'Your turn: play a card, attack or pass' : 'Your turn: play a card or pass';
   })();
   const growLabel = sel?.kind !== 'grow' || !champion ? '' : sel.action.type === 'awaken' ? `AWAKEN · ${nextForm(champion)?.cost ?? ''}` : `FUSE · ${RULES.fusion}`;
-  const confirmLabel = growLabel ? growLabel : playAction && def ? `${isUnitCard(def) ? 'SUMMON' : def.kind === 'technique' ? 'CAST' : 'PLAY'} · ${costOf(view, YOU, def)}` : sel?.kind === 'attack' ? `ATTACK WITH ${sel.ids.length}` : sel?.kind === 'block' ? (sel.pairs.length ? `BLOCK WITH ${sel.pairs.length}` : 'NO BLOCKS') : '';
+  const confirmLabel = growLabel ? growLabel : playAction && def && !confirmAction && sel?.kind === 'card' && targetChoices.length ? 'CHOOSE A TARGET ON THE TABLE' : playAction && def ? `${isUnitCard(def) ? 'SUMMON' : def.kind === 'technique' ? 'CAST' : 'PLAY'} · ${costOf(view, YOU, def)}` : sel?.kind === 'attack' ? `ATTACK WITH ${sel.ids.length}` : sel?.kind === 'block' ? (sel.pairs.length ? `BLOCK WITH ${sel.pairs.length}` : 'NO BLOCKS') : '';
   const hint = !ctl.run && ctl.settings.coach && act && !ctl.over ? coachHint(view, { opponentPassed: ctl.lastPass === THEM }) : null, shownHint = hint && !dismissed.includes(hint.id) ? hint : null;
   useEffect(() => {
     const ids = ctl.run && !ctl.run.finished ? ctl.run.step.focus?.(ctl.view) ?? [] : [], els = ids.map(id => root.current?.querySelector(`[data-testid="${id}"]`)).filter((e): e is Element => !!e);
