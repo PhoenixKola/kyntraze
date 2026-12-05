@@ -6,6 +6,7 @@ import { addEnemy } from './EntityRegistry';
 import { blocked } from './CollisionSystem';
 import { BOSS_MOB_CAP, BOSS_THREAT_CAP, THREAT_COST, budgetScale } from '../content/encounters';
 import { bossAlive, spawnBoss } from './BossAiSystem';
+import { rivalAlive } from './Nemesis';
 import { ENDLESS_BOSS_ROTATION, ENDLESS_CYCLE, planBudget, type EncounterStep } from '../b22/plan';
 import { REALM_BASE, REALM_TABLE, endlessKinds, type RealmSlot } from '../b22/realms';
 import { MODIFIER_RULES } from '../b22/challenges';
@@ -37,7 +38,7 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
     }
     if (plan.cycle > 0 && state.b22.endless) endlessBosses(state);
   }
-  if (plan.mobs === 'none' || (plan.mobs === 'adds' && !boss)) return;
+  if (plan.mobs === 'none' || (plan.mobs === 'adds' && !boss) || rivalAlive(state)) return;   // B67: nothing else spawns during a duel
   const cap = boss ? BOSS_MOB_CAP : Math.round(RULES.maxEnemies * (state.b22.party ? 1.1 : 1));
   if (state.enemies.length >= cap) return;
   state.spawnTimer -= dt;

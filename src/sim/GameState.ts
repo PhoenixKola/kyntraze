@@ -36,7 +36,7 @@ export interface Enemy extends Vec { id: number; kind: EnemyKind; hp: number; ma
 export interface EnemyShot extends Vec { id: number; vx: number; vy: number; ttl: number; damage: number; radius: number; kind?: 'bolt' | 'orb' | 'prism' | 'shard' | 'time' | 'reflect' | 'lance'; dodged?: boolean; /** B22: local time factor from a Chronophage well (1 = normal); the shot really moves at speed x k */ k?: number; owner?: number; }
 /** A timed ground area: warns for `delay` seconds, then resolves once against Kai's feet. circle/cone hurt; sigil is a marker only. Centre is a ground point. */
 export interface Hazard extends Vec { id: number; shape: 'circle' | 'cone' | 'sigil' | 'rect' | 'lane'; r: number; w?: number; h?: number; active?: number; activeLeft?: number; ang: number; arc: number; delay: number; total: number; damage: number; owner: number; tag: string; fired: boolean; ttl: number; lane?: number; /** B22: pull strength (well), pulled distance so far, hp (destructible), a 0..1 phase offset for repeats */ pull?: number; pulled?: number; echo?: boolean; slow?: number; dodged?: boolean }
-export type EnemyEventKind = 'enemy_telegraph' | 'enemy_strike' | 'enemy_shot' | 'enemy_shot_hit' | 'enemy_death' | 'enemy_slam' | 'enemy_phase' | 'enemy_intro' | 'enemy_block' | 'enemy_hurt' | 'hazard_fire' | 'hazard_warn' | 'boss_defeated';
+export type EnemyEventKind = 'nemesis' | 'enemy_telegraph' | 'enemy_strike' | 'enemy_shot' | 'enemy_shot_hit' | 'enemy_death' | 'enemy_slam' | 'enemy_phase' | 'enemy_intro' | 'enemy_block' | 'enemy_hurt' | 'hazard_fire' | 'hazard_warn' | 'boss_defeated';
 export interface EnemyEvent extends Vec { id: number; kind: EnemyEventKind; enemy: EnemyKind; enemyId: number; dirX: number; dirY: number; tag?: string }
 /** tier picks the crystal art: 0 shard, 1 gem, 2 large gem (elites), 3 boss core. */
 export interface Pickup extends Vec { id: number; xp: number; age: number; tier?: 0 | 1 | 2 | 3; }
@@ -78,6 +78,7 @@ export type FamMode = 'reform' | 'follow' | 'windup' | 'strike' | 'recover' | 'm
 export interface FamPend { at: number; t0: number; id: number; dmg: number; sx: number; sy: number; tx: number; ty: number }
 export interface Familiar { /** B68 Rift Guard: the ward is up until this run time */ bw?: number; x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
 export interface GameState {
+  /** B67: the live rival encounter bookkeeping (absent unless a rival was spawned) */ nem?: import('./Nemesis').NemRun;
   /** B55 Fracture Odyssey: the journey (absent in every other mode) */ odyssey?: OdyState;
   /** Celestial Familiars: this fighter's companion (absent until its first summon) */ fam?: Familiar;
   /** B31B: the Living Fractures director and its events; absent unless the run opted in */ lf?: LfState;

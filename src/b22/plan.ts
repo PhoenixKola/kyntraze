@@ -4,10 +4,12 @@ import { THREAT_CURVE } from '../content/encounters';
 import type { ArenaId } from '../content/arenas';
 import type { HeroId } from '../content/heroes';
 import type { ModifierId } from './challenges';
+import type { RivalId, Tier } from '../nemesis/types';
+import { RIVALS } from '../nemesis/rivals';
 
 export const PLAN_VERSION = 1;
-export type RunModeId = 'classic' | 'endless' | 'fracture_expedition' | 'boss_rush' | 'daily_challenge' | 'weekly_challenge' | 'vex_trial' | 'campaign' | 'odyssey';
-export const RUN_MODE_IDS: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial', 'campaign', 'odyssey'];
+export type RunModeId = 'classic' | 'endless' | 'fracture_expedition' | 'boss_rush' | 'daily_challenge' | 'weekly_challenge' | 'vex_trial' | 'campaign' | 'odyssey' | 'rival_hunt';
+export const RUN_MODE_IDS: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'boss_rush', 'daily_challenge', 'weekly_challenge', 'vex_trial', 'campaign', 'odyssey', 'rival_hunt'];
 export type StepKind = 'boss' | 'relic' | 'elite_wave' | 'hold';
 /** What defeating a boss step pays: the Warden-style heal + a guaranteed rare pick, a relic offer, nothing extra, or the end of the run. */
 export type StepReward = 'heal_pick' | 'relic' | 'none' | 'victory';
@@ -37,6 +39,7 @@ export interface RunPlan {
   /** endless: seconds per escalation cycle (0 = not endless) */ cycle: number;
   /** a seed contract version; bumped when spawn / content generation changes */ rules: number;
   /** B31B: the opt-in Living Fractures rule (world events). Such a run is a different seed contract and never enters the ranked boards. */ living?: boolean;
+  /** B67: a Rival Hunt names its rival and tier; absent in every other plan */ rival?: { id: RivalId; tier: Tier };
   /** B68: the opt-in Bond Arts rule: companions may use a chosen technique. A distinct seed contract and record set, never ranked. */ bondArts?: boolean;
 }
 
@@ -119,6 +122,10 @@ export const withLiving = (plan: RunPlan): RunPlan => (plan.living || !canLive(p
 export const BOND_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canBond = (plan: RunPlan) => BOND_MODES.includes(plan.mode) && !plan.practice;
 export const withBondArts = (plan: RunPlan): RunPlan => (plan.bondArts || !canBond(plan) ? plan : { ...plan, id: `${plan.id}+ba`, name: `${plan.name} + Bond Arts`, bondArts: true, ranked: false });
+/** B67 Rival Hunt: a short deterministic warm-up, then one duel. Unranked, its own seed contract (`rules` 1 + the plan id), no Classic unlocks. Training (`practice`) writes no rewards. */
+export const RIVAL_WARMUP = 45;
+export const rivalHuntPlan = (id: RivalId, tier: Tier, training = false): RunPlan => { const r = RIVALS[id]; return mk({ mode: 'rival_hunt', id: `rival_${id}_${tier}${training ? '_t' : ''}`, name: `Rival Hunt: ${r.name}${training ? ' (training)' : ''}`, blurb: `${r.title}. ${r.fantasy}`, rival: { id, tier }, practice: training, ranked: false, unlocks: false, mobs: 'full', breathers: false, threat: [[0, 5], [RIVAL_WARMUP, 9]],
+  steps: [{ id: 'rival', kind: 'boss', boss: id, trigger: 'time', at: RIVAL_WARMUP, reward: 'victory', ends: true, warnAt: RIVAL_WARMUP - 8, warnText: `${r.name.toUpperCase()} APPROACHES`, warnSub: r.title }] }); };
 export const stepById = (plan: RunPlan, id: string) => plan.steps.find(s => s.id === id);
 export const planEndsOn = (plan: RunPlan): EncounterStep | undefined => plan.steps.find(s => s.ends);
 /** Threat budget on a plan's own curve (linear interpolation, same contract as encounters.threatBudget). */

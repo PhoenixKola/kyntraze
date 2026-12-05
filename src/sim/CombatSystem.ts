@@ -4,7 +4,8 @@ import { lfMul } from './lfHooks';
 import { OD } from '../content/kaiCombat';
 import { odGain } from './KaiCombat';
 import { distanceSquared } from '../core/Math';
-import { ENEMIES, isBoss, type BossKind } from '../content/enemies';
+import { ENEMIES, isBoss, isRival, type BossKind } from '../content/enemies';
+import { nemesisDefeated, rivalDamage } from './Nemesis';
 import { BOSSES } from '../content/bosses';
 import { addPickup, pushEnemyEvent } from './EntityRegistry';
 import { RULES } from '../core/Rules';
@@ -70,6 +71,7 @@ export function damageEnemy(state: GameState, enemy: Enemy, damage: number, opts
     if (enemy.part && state.party && enemy.part.role === 'anchor') {   // B22.6 co-op rule A: a Sovereign anchor is LINKED: one fighter can deal at most 60% of its health, the rest must come from the partner
       const k = `d${state.party.cur}`, ex = (enemy.ex ??= {}), room = Math.max(0, enemy.maxHp * 0.6 - (ex[k] ?? 0)); dmg = Math.min(dmg, room); ex[k] = (ex[k] ?? 0) + dmg; if (dmg <= 0) return false;
     }
+    if (!enemy.part && isRival(enemy.kind)) { dmg = rivalDamage(state, enemy, dmg, opts); if (dmg <= 0) return false; }   // B67: stance, protection and assist interrupts
     if (!enemy.part) {
       const beh = behaviorOf(enemy.kind); if (beh?.onDamage) dmg = beh.onDamage(state, enemy, dmg, opts);   // B22 bosses route / refuse / reflect here
       if (dmg <= 0) return false;
@@ -122,6 +124,7 @@ export function winRun(state: GameState) {
 }
 /** A boss fell. The run plan decides what that means: a heal + pick (Warden, boss-rush legs, endless), the end of the run (the plan's final step), nothing special. Classic unlocks (Cometheart, Stillfire, hero forms) fire only on the Classic plan. */
 function bossDefeated(state: GameState, boss: Enemy) {
+  if (isRival(boss.kind)) nemesisDefeated(state, boss);
   const def = BOSSES[boss.kind as BossKind], plan = state.plan, stepId = boss.stepId ?? boss.kind, step = stepById(plan, stepId);
   behaviorOf(boss.kind)?.onDeath?.(state, boss);
   state.hazards = state.hazards.filter(h => h.owner !== boss.id);
