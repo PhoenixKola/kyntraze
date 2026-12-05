@@ -1,4 +1,4 @@
-/** Fracture Beasts techniques: 60 typed moves (8 neutral, 36 common across the six affinities, 16 signatures). Costs: basics 0, common 5-28, signatures 35-50. Effects are data; the battle engine owns the handlers. */
+/** Fracture Beasts techniques: 63 typed moves (8 neutral, 37 common across the six affinities, 17 signatures, 1 more common in B66 plus Orvath's coil). Costs: basics 0, common 5-28, signatures 35-50. Effects are data; the battle engine owns the handlers. */
 import type { Effect, MoveAffinity, MoveDef, StatusId } from '../core/types';
 type Cat = MoveDef['cat'];
 const ef = {
@@ -79,6 +79,10 @@ export const MOVES: MoveDef[] = [
   m('nine_tail_mirage', 'Nine-Tail Mirage', 'flame', 'spirit', 52, 100, 45, 'Strikes now and again at the end of next turn, guarding in between.', [ef.guard(40)], { delay: 1, signature: true }),
   m('dawnsong', 'Dawnsong', 'storm', 'spirit', 56, 100, 45, 'A radiant strike that heals you for 25% and gives Mend.', [ef.heal(25), ef.inf('mend', 100, 3, 'self')], { signature: true }),
   m('wardens_anchor', 'Warden’s Anchor', 'umbral', 'spirit', 40, 100, 40, 'Halves damage this turn, raises a 30% ward and may Daze.', [ef.guard(60), ef.ward(30, 3), ef.inf('daze', 50, 1)], { signature: true }),
+  // B66: Orvath, Celestial Leviathan Echo (stone): pressure, a bounded anchor, and one costly break
+  m('leviathan_coil', 'Leviathan Coil', 'stone', 'spirit', 42, 95, 40, 'Coils the foe: may Snare it, and raises a 15% ward on the coiling echo.', [ef.inf('snare', 70, 2), ef.ward(15, 3)], { signature: true }),
+  m('gravitic_anchor', 'Gravitic Anchor', 'stone', 'status', 0, 100, 22, 'Takes 40% less damage this turn and may Snare the foe.', [ef.guard(40), ef.inf('snare', 80, 2)]),
+  m('horizon_break', 'Horizon Break', 'stone', 'phys', 98, 85, 45, 'A crushing two-turn blow; the echo takes 20% of the damage back.', [ef.recoil(20)], { charge: true }),
 ];
 export const MOVE: Record<string, MoveDef> = Object.fromEntries(MOVES.map(x => [x.id, x]));
 export const SIGNATURES = MOVES.filter(x => x.signature);

@@ -4,7 +4,7 @@ import { SPECIES_BY_ID } from './species';
 export interface EchoLink { companion: string; species: string; trial: string }
 export const ECHO_LINKS: EchoLink[] = [
   { companion: 'dragon', species: 'solar_wyrmling_echo', trial: 'trial_solar' }, { companion: 'fox', species: 'ember_kit_echo', trial: 'trial_mirage' },
-  { companion: 'phoenix', species: 'dawn_fledgling_echo', trial: 'trial_dawn' }, { companion: 'guardian', species: 'abyssal_warden_echo', trial: 'trial_warden' },
+  { companion: 'phoenix', species: 'dawn_fledgling_echo', trial: 'trial_dawn' }, { companion: 'guardian', species: 'abyssal_warden_echo', trial: 'trial_warden' }, { companion: 'orvath', species: 'orvath_echo', trial: 'trial_weight' },
 ];
 /** echo species of a hero's companion, or undefined */
 export const echoOfHero = (hero: string): EchoLink | undefined => { const c = activeRegistry().get(hero)?.companion.id; return ECHO_LINKS.find(l => l.companion === c); };

@@ -25,6 +25,8 @@ import { crowd, fixtureHero, quadHero, soloHero } from './fixtures';
 const bad = (patch: Partial<CharacterDef>) => validateDefs([{ ...fixtureHero, status: 'published', ...patch } as CharacterDef]).map(i => `${i.where}: ${i.message}`);
 
 registerAstra();   // B65: the shipped Rush registrations of a published hero are made by the simulation entry; this test imports pieces
+/** modes Astra is published in (B65 Rush + Nexus, B66 adds the rest as each adapter lands); the others stay staged */
+const ASTRA_LIVE = ['rush', 'nexus', 'beasts'];
 describe('production catalog (UC01)', () => {
   it('is the shipped inventory (B65): five heroes, eleven transformations, 16 form states, five companions, five fusions', () => {
     expect(CHARACTER_IDS).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
@@ -38,7 +40,7 @@ describe('production catalog (UC01)', () => {
   });
   it('validates, is ordered by explicit release order, and every published hero has every mode role', () => {
     expect(validateDefs(PRODUCTION)).toEqual([]); expect(characters.published.map(c => c.order)).toEqual([0, 1, 2, 3, 50]);
-    for (const c of PRODUCTION as readonly CharacterDef[]) for (const [m, r] of Object.entries(ROLE_OF)) { const mm = m as keyof typeof ROLE_OF; if (c.id === 'astra' && !['rush', 'nexus'].includes(m)) { expect(c.modes[mm]).toBeUndefined(); expect(c.staged?.[mm]).toMatch(/B66/); } else expect(c.modes[mm]?.role).toBe(r); }   // Astra is Rush + Nexus first; the other five modes are staged with a reason
+    for (const c of PRODUCTION as readonly CharacterDef[]) for (const [m, r] of Object.entries(ROLE_OF)) { const mm = m as keyof typeof ROLE_OF; if (c.id === 'astra' && !ASTRA_LIVE.includes(m)) { expect(c.modes[mm]).toBeUndefined(); expect(c.staged?.[mm]).toMatch(/B66/); } else expect(c.modes[mm]?.role).toBe(r); }   // Astra is Rush + Nexus first; the other five modes are staged with a reason
   });
   it('contains no test-only or draft character and rejects fixture ids at every public parser', () => {
     expect(characters.all.every(c => c.status === 'published')).toBe(true);
@@ -116,7 +118,7 @@ describe('every mode consumes the catalog (UC02, UC04-UC09)', () => {
   it('Arena: kits and form art agree with the canonical forms', () => {
     for (const c of characters.forMode('arena')) { const k = ARENA_HEROES[c.id]; expect(k.forms.map(f => f.art)).toEqual(c.forms.map(f => f.animFolder)); }
   });
-  it('Beasts: each companion has a real, collectible echo species and a trial', () => { expect(echoHeroes()).toEqual(['kai', 'ren', 'sora', 'vex']); expect(echoOfHero('sora')?.species).toBe('dawn_fledgling_echo'); expect(echoOfHero('nobody')).toBeUndefined(); });
+  it('Beasts: each companion has a real, collectible echo species and a trial', () => { expect(echoHeroes()).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']); expect(echoOfHero('astra')?.species).toBe('orvath_echo'); expect(echoOfHero('sora')?.species).toBe('dawn_fledgling_echo'); expect(echoOfHero('nobody')).toBeUndefined(); });
 });
 
 describe('local extension points (UC14)', () => {

@@ -22,7 +22,7 @@ function sim(a: Creature[], b: Creature[], seed: number): BattleState {
 
 describe('beasts content', () => {
   it('has the required inventory', () => {
-    expect(SPECIES.length).toBe(31); expect(FAMILIES.length).toBe(16); expect(STARTERS.length).toBe(3); expect(ECHOES.length).toBe(4);
+    expect(SPECIES.length).toBe(32); expect(FAMILIES.length).toBe(17); expect(STARTERS.length).toBe(3); expect(ECHOES.length).toBe(5);
     expect(MOVES.length).toBeGreaterThanOrEqual(48); expect(SIGNATURES.length).toBeGreaterThanOrEqual(16);
   });
   it('wheel is Flame>Verdant>Stone>Storm>Tide>Umbral>Flame', () => {
