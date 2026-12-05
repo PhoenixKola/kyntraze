@@ -15,7 +15,7 @@ const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
 const ELL = 0.56;   // the 3/4 ground squash used by every ground telegraph in the game
 
 export class AstraFxView {
-  private flyK = 0; private readonly spirit: OrvathSpirit; private readonly ground: Phaser.GameObjects.Graphics; private readonly glow: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
+  private flyK = 0; private fvx = NaN; private fvy = 0; private fpx = 0; private fpy = 0; private readonly spirit: OrvathSpirit; private readonly ground: Phaser.GameObjects.Graphics; private readonly glow: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
   scale = 0.5; private xf = { t: -1, broke: false, flashed: false }; private odK = 0; private bursts: Burst[] = []; private lastEvent = 0; private shake = 0; private zoom = 1; private hitstop = 0; private t = 0;
   constructor(private readonly scene: Phaser.Scene, private readonly mine = true) {
     this.ground = scene.add.graphics().setDepth(4.2); this.glow = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); this.spirit = new OrvathSpirit(scene);
@@ -125,18 +125,23 @@ export class AstraFxView {
   private flightFx(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, H: number) {
     const p = s.player, on = p.flyT > 0 && p.hp > 0 && !s.cinema; this.flyK += ((on ? 1 : 0) - this.flyK) * Math.min(1, dt * 8);
     const k = this.flyK; if (k < 0.03) return;
-    const sp = Math.hypot(p.vx, p.vy), ux = sp > 30 ? p.vx / sp : -(s.player.aimX || 1), uy = sp > 30 ? p.vy / sp : 0, t = this.t, cy = wy - H * 0.36;
+    if (Number.isNaN(this.fvx)) { this.fpx = p.x; this.fpy = p.y; this.fvx = this.fvy = 0; }
+    if (dt > 0) { const ddx = p.x - this.fpx, ddy = p.y - this.fpy; if (Math.hypot(ddx, ddy) > 90) { this.fvx = this.fvy = 0; } else { const q = Math.min(1, dt * 10); this.fvx += (ddx / dt - this.fvx) * q; this.fvy += (ddy / dt - this.fvy) * q; } }
+    this.fpx = p.x; this.fpy = p.y;
+    const sp = Math.hypot(this.fvx, this.fvy), ux = sp > 1 ? this.fvx / sp : 0, uy = sp > 1 ? this.fvy / sp : 0, t = this.t, cy = wy - H * 0.36, mv = Math.min(1, Math.max(0, (sp - 40) / 160)) * k;
     // a gravity field under her: two slow rings and orbiting crescents mark that the ground no longer holds her
     for (let r = 0; r < 2; r++) { const rr = (0.34 + 0.16 * r + 0.03 * Math.sin(t * 3 + r)) * H; this.ground.lineStyle(2.4, tint, (0.55 - 0.18 * r) * k).strokeEllipse(wx, wy + 4, rr * 2, rr * 0.8); }
     for (let i = 0; i < 4; i++) { const a = t * 2.4 + i * 1.5708, x = wx + Math.cos(a) * H * 0.4, y = wy + 4 + Math.sin(a) * H * 0.16; this.crescent(this.glow, x, y, 8, a + 1.57, tint, 0.9 * k); }
     if (reduced) return;
-    // streaming trail: ribbons of light and stars behind the direction of travel
-    for (let i = 0; i < 5; i++) {
-      const off = (i - 2) * 9, len = (60 + 70 * Math.min(1, sp / 300)) * (1 - Math.abs(i - 2) * 0.16), sx = wx - uy * off, sy = cy + ux * off * 0.6;
-      this.glow.lineStyle(3 - Math.abs(i - 2) * 0.6, i === 2 ? 0xffffff : tint, (i === 2 ? 0.6 : 0.4) * k);
-      this.glow.beginPath().moveTo(sx, sy); for (let q = 1; q <= 6; q++) { const u = q / 6, wv = Math.sin(t * 9 - q * 0.9 + i) * 5 * u; this.glow.lineTo(sx - ux * len * u - uy * wv, sy - uy * len * u * 0.7 + ux * wv); } this.glow.strokePath();
+    if (mv < 0.05) return;
+    // a slim ribbon trail streaming straight back from the direction she actually travels
+    for (let i = 0; i < 3; i++) {
+      const off = (i - 1) * 8, len = (46 + 56 * Math.min(1, sp / 320)) * (1 - Math.abs(i - 1) * 0.25), sx = wx - uy * off, sy = cy + ux * off;
+      this.glow.lineStyle(i === 1 ? 2.4 : 1.4, i === 1 ? 0xffffff : tint, (i === 1 ? 0.45 : 0.28) * mv);
+      this.glow.beginPath().moveTo(sx, sy);
+      for (let q = 1; q <= 6; q++) { const u = q / 6, wv = Math.sin(t * 9 - q * 0.9 + i) * 2.5 * u; this.glow.lineTo(sx - ux * len * u - uy * wv, sy - uy * len * u + ux * wv); }
+      this.glow.strokePath();
     }
-    for (let i = 0; i < 6; i++) { const u = ((t * 1.6 + i / 6) % 1), x = wx - ux * (20 + u * 120) + Math.sin(i * 7.3) * 14, y = cy - uy * (20 + u * 120) * 0.7 + Math.cos(i * 5.1) * 16; this.glow.fillStyle(0xffffff, (1 - u) * 0.8 * k).fillCircle(x, y, 2.2 * (1 - u) + 0.8); }
   }
   private extras(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, f: number) {
     const p = s.player, S = this.scale / 0.5, H = 154 * this.scale, cy = wy - H * 0.5, on = p.odT > 0 && !s.cinema && p.hp > 0;
