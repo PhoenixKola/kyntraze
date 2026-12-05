@@ -1,0 +1,16 @@
+/* B66 readability pass: larger type everywhere, a clearer toast, and a styled drop-down */
+.cv-menu, .cv-stage { font-size: max(16px, calc(21 * var(--cu))); }
+.cv-stage .cv-card h3, .cv-stage .cv-card header { letter-spacing: .12em; }
+.cv-stage .cv-note, .cv-stage .cv-sub, .cv-stage .cv-card p, .cv-stage .cv-card small { font-size: max(13px, 1em); line-height: 1.4; }
+.cv-play > .cv-toast { top: calc(var(--cv-top, 64px) + 10px); bottom: auto !important; display: flex; align-items: center; gap: .7em; padding: .75em 1.5em; font-size: 1.12em; letter-spacing: .02em; border-radius: .7em; border: 1px solid rgba(255, 217, 138, .75); background: linear-gradient(180deg, rgba(38, 28, 70, .97), rgba(10, 8, 24, .98)); box-shadow: 0 .6em 2em rgba(0, 0, 0, .65), 0 0 1.4em rgba(255, 190, 90, .22); z-index: 40; }
+.cv-play > .cv-toast::before { content: ''; width: .7em; height: .7em; flex: none; border-radius: 50%; background: radial-gradient(circle, #fff3c2, #ffb84a 60%, transparent 72%); box-shadow: 0 0 .7em #ffb84a; }
+.cv-play > .cv-toast.bad { border-color: #ff8a7a; box-shadow: 0 .6em 2em rgba(0, 0, 0, .65), 0 0 1.4em rgba(255, 90, 70, .3); }
+.cv-play > .cv-toast.bad::before { background: radial-gradient(circle, #ffe0da, #ff5a4a 60%, transparent 72%); box-shadow: 0 0 .7em #ff5a4a; }
+.cv-filters .ts { min-width: 11em; } .cv-field .ts, .cv-pr-row .ts, .cv-palbar .ts { width: 100%; }
+.cv-side { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 190, 90, .45) transparent; padding-right: 2px; }
+.cv-side.right .cv-card, .cv-side.left .cv-card { flex-shrink: 0; }
+.cv-dock { padding-bottom: max(18px, calc(26 * var(--cu))); }
+/* bench portraits fill their slot exactly and never spill out of it */
+.cv-slot { overflow: hidden; } .cv-slot button { min-width: 0; min-height: 0; }
+.cv-slot .cv-face { width: 100%; height: 100%; aspect-ratio: auto; background-size: contain; background-position: center; }
+.cv-gallery .cv-offer, .cv-ucell { overflow: hidden; }

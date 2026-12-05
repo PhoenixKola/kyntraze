@@ -10,8 +10,8 @@ export interface Layout { compact: boolean; tiny: boolean; insets: Insets; sideW
 /** HUD-safe areas by viewport. The dock is the same height in planning and combat so the board never jumps. */
 export function layoutFor(w: number, h: number): Layout {
   const compact = h < 640 || w < 980, tiny = h < 520;
-  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = tiny ? 128 : compact ? 150 : Math.max(176, Math.min(272, Math.round(h * 0.255)));
-  return { compact, tiny, insets: { top, bottom, left: 0, right: 0 }, sideW: compact ? 0 : Math.round(Math.min(300, Math.max(210, w * 0.15))) };
+  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = tiny ? 128 : compact ? 150 : Math.max(196, Math.min(300, Math.round(h * 0.285)));
+  return { compact, tiny, insets: { top, bottom, left: 0, right: 0 }, sideW: compact ? 0 : Math.round(Math.min(360, Math.max(240, w * 0.17))) };
 }
 export interface StageApi { scene: ConvScene | null; proj: Projection; size: { w: number; h: number }; layout: Layout; dpr: number; host: HTMLDivElement | null }
 

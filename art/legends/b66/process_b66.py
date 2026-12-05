@@ -36,7 +36,7 @@ if os.path.exists(f'{D}/support.png'):
     for k, n in enumerate(['sigil', 'compass', 'halo', 'engine']): cell(f'{D}/support.png', 2, 2, k).save(f'{CARDS}/astra_{n}.webp', 'WEBP', quality=88, method=6)
     done.append('support')
 if os.path.exists(f'{D}/busts.png'):
-    for k, ids in enumerate([['astra_champion'], ['astra_f1'], ['astra_f2', 'astra_od']]):
+    for k, ids in enumerate([['astra_champion'], ['astra_f1'], ['astra_f2']]):
         b = cell(f'{D}/busts.png', 3, 1, k, 4)
         for i in ids: b.save(f'{CARDS}/{i}.webp', 'WEBP', quality=88, method=6)
     done.append('busts')

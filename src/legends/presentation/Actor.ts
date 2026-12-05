@@ -103,7 +103,7 @@ export class Actor {
     });
     this.depth(); this.idle();
   }
-  private foe() { return FOE_ART[this.art]; }
+  private foe() { return foeArtOf(this.art); }
   /** far row behind the near row; an actor that has left home stands above both */
   depth(lift = false) { const d = lift ? 60 : this.side === 0 ? 30 : 12, y = this.spr.y / 1000; for (const p of this.mantle) p.im.setDepth(d - 5 + y + p.i * 0.01); this.cone.setDepth(d - 2 + y); this.base.setDepth(d - 3 + y); this.shadow.setDepth(d - 4 + y); this.spr.setDepth(d + y); for (const r of this.rim) r.setDepth(d - 1 + y); this.scan.setDepth(d + 0.1 + y); this.marks.setDepth(d + 0.2 + y); }
   get x() { return this.spr.x; } get y() { return this.spr.y; }

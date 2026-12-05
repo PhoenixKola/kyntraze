@@ -137,7 +137,7 @@ function Dock({ p, bindings, slot, count, tc, practiceNote }: { p: RView['player
   const h = HEROES[p.hero], form = h.forms[p.tier + 1], thr = form?.threshold ?? 100, ready = !!p.formReady, active = p.formT > 0 && p.form > 0;
   const keys = [bindings.abilityA[0], bindings.abilityB[0], bindings.signature[0]];
   return (
-    <section className="ar-dock" data-side={count > 1 && slot === 1 ? 'right' : 'left'} style={{ '--tc': tc, '--hc': h.accent } as React.CSSProperties} aria-label={`${h.name} controls`} data-testid="ar-dock">
+    <section className="ar-dock" data-coop={count > 1 ? 1 : 0} data-side={count > 1 && slot === 1 ? 'right' : 'left'} style={{ '--tc': tc, '--hc': h.accent } as React.CSSProperties} aria-label={`${h.name} controls`} data-testid="ar-dock">
       <div className="ar-dock-hero"><img src={portrait(p.hero, active ? p.form : 0)} alt="" width={54} height={54}/><div><b>{h.name}</b><small>{active ? h.forms[p.form].name : h.role}</small></div></div>
       <div className="ar-meter boost" data-low={p.energy < 20 ? 1 : 0} title="Boost energy"><i style={{ width: `${p.energy}%` }}/><span>BOOST {Math.round(p.energy)}</span></div>
       <div className="ar-abs">{h.abilities.map((a, i) => { const cd = i === 2 ? p.sigCd : p.abCd[i], total = a.cd, frac = Math.min(1, cd / total), short = p.energy < a.cost && cd <= 0; return (

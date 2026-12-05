@@ -34,7 +34,8 @@ export class RegisteredHeroView {
     const stage = Math.min(2, pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage), lifted = !dead && !state.cinema ? HOVER[stage] + Math.sin(this.t * 2.2) * BOB[stage] : 0;
     const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : p.air * ASTRA.fly.lift)) * (scale / 0.5));
     if (sprite.texture.key !== key) sprite.setTexture(key);
-    sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale); legs.setVisible(false);
+    const flying = p.flyT > 0 && !dead, bank = flying ? Math.max(-0.28, Math.min(0.28, p.vx / 900)) : 0; this.bank += (bank - this.bank) * Math.min(1, dt * 9);
+    sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale).setRotation(this.bank); legs.setVisible(false);
     const hitFlash = !dead && p.invulnerable > 0.6 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
     sprite.setAlpha(alpha); sprite.tintMode = Phaser.TintModes.MULTIPLY; if (hitFlash) { sprite.setTint(0xffeef2); sprite.tintMode = Phaser.TintModes.FILL; } else sprite.clearTint();
     const sh = 1 - Math.min(1, (gy - y) / 40) * 0.35; ground.fillStyle(0x000000, 0.34 * sh).fillEllipse(x, gy + 2, 40 * sh, 12 * sh);
@@ -42,7 +43,7 @@ export class RegisteredHeroView {
     return { x, y };
   }
   /** Afterimage silhouettes in the colour of her hair for the form she is in: every dash, and every fast run once transformed (the same cadence the other heroes use). */
-  private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
+  private bank = 0; private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
   private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose) {
     const p = state.player, f = Math.min(2, p.form), moving = Math.hypot(p.vx, p.vy) > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
     this.ghostClock -= dt;

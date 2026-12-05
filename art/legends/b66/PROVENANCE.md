@@ -70,3 +70,17 @@ Prompt:
 A wide painted scene for a card-game adventure hero select: ASTRA, a young woman with long black hair, obsidian gravity-armour and a dark teal coat, standing on a high observatory balcony of a floating citadel at dusk, a huge ringed gravity well and orbiting stone shards behind her, premium hand-painted 2D card-game art with rich lighting, crisp readable silhouettes, warm ivory, antique gold, graphite and thin teal palette (an astronomical observatory fantasy), 4:3 composition, no text
 ```
 
+## 2026-12-05T16:50:48.933Z - od.png
+
+- File: od.png (1254x1254)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a2471c-4e21-7050-bc1c-c95cf3a7106b
+- Reference images: astra-px-emp.png
+- Seconds: 82.5
+
+Prompt:
+
+```text
+One square painted card illustration, premium hand-painted 2D card-game art with rich lighting, crisp readable silhouettes, warm ivory, antique gold, graphite and thin teal palette (an astronomical observatory fantasy): INFINITE HORIZON ASTRA. The same woman as the attached reference (Singularity Empress Astra: radiant molten-gold hair, crown spike, broken gold halo, obsidian and gold gravity armour) shown from the waist up in a powerful pose, fused with ORVATH, a huge white-and-teal celestial leviathan dragon with a gold-crowned head, whose long feathered body spirals around her in a great ring above and behind her, its head rearing beside her shoulder; a luminous infinity-shaped gravity ring and falling stars behind them, dramatic deep-indigo space with gold and teal light. Clearly different from a plain portrait: the leviathan is the second half of the picture. No text.
+```
+

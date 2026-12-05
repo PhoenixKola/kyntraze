@@ -96,3 +96,6 @@ kbd { font-family: var(--head); font-size: .78em; padding: .1em .55em; border-ra
 .ar-celeb { position: absolute; z-index: 6; left: 50%; top: 52%; width: min(46vh, 40vw); transform: translate(-50%, -50%); mix-blend-mode: screen; pointer-events: none; animation: ar-celeb 3s ease-out both; }
 @keyframes ar-celeb { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.5) rotate(-6deg); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 80% { opacity: .85; } 100% { opacity: 0; transform: translate(-50%, -52%) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .ar-pennant { animation: none; } .ar-celeb { animation: none; opacity: .7; } }
+/* local co-op: both control docks sit together at the bottom centre */
+.ar-dock[data-coop="1"][data-side="left"] { left: auto; right: calc(50% + .4em); }
+.ar-dock[data-coop="1"][data-side="right"] { right: auto; left: calc(50% + .4em); }
