@@ -139,9 +139,9 @@ export class GameBridge {
   /** B67: the rival duel result (once, local, normal store only; training, online and unlock-all duels never count) */
   private finalizeNemesis(s: GameState) {
     try {
-      const nr = s.nem; if (this.net || !nr || !s.plan || s.plan.mode !== 'rival_hunt') return;
-      const cur = loadNemesis(), earns = nemesisEarnsHere(), won = s.phase === 'victory', end = nr.defeatedAt >= 0 ? nr.defeatedAt : s.time;
-      const r = ingestDuel(cur, { runId: this.runId, rival: nr.rival, tier: nr.tier, training: nr.training || !!s.plan.practice, won, seconds: Math.max(0, end - nr.startedAt), hurt: nr.hurtBy, clashWins: nr.clashes, interrupts: nr.interrupts, eligible: earns && (s.phase === 'victory' || s.phase === 'dead') });
+      const nr = s.nem; if (this.net || !nr || !s.plan || (s.plan.mode !== 'rival_hunt' && s.plan.mode !== 'odyssey')) return;
+      const cur = loadNemesis(), earns = nemesisEarnsHere(), won = nr.defeatedAt >= 0, end = nr.defeatedAt >= 0 ? nr.defeatedAt : s.time;
+      const r = ingestDuel(cur, { runId: `${this.runId}:${nr.rival}`, rival: nr.rival, tier: nr.tier, training: nr.training || !!s.plan.practice, won, seconds: Math.max(0, end - nr.startedAt), hurt: nr.hurtBy, clashWins: nr.clashes, interrupts: nr.interrupts, eligible: earns && (won || s.phase === 'victory' || s.phase === 'dead') });
       if (r.profile !== cur) saveNemesis(r.profile);
       this.nemesisNews = [...(r.first ? ['First defeat: the codex page opens'] : []), ...r.newFeats.map(f => `Feat: ${FEAT_INFO[f].name}`)];
     } catch { /* rival records must never break a result screen */ }

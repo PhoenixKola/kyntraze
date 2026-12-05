@@ -3,6 +3,8 @@ import { FINALE_MODS, PHASE_NAMES, REALM, RISK, SANCTUARY, type FinaleMod, type 
 import type { Decision, JourneyEntry, OdyResult, OdyStage } from './types';
 import { RELIC_BY_ID } from '../b22/relics';
 import type { RelicId } from '../b22/relics';
+import { RIVALS } from '../nemesis/rivals';
+import type { RivalId } from '../nemesis/types';
 import type { GameState } from '../sim/GameState';
 import { objectiveView, type ObjectiveView, healFraction } from '../sim/OdysseySystem';
 
@@ -23,6 +25,7 @@ export function choiceFor(s: GameState, id: string): Choice {
   if (id === 'revive') return { id, label: 'Rise again', sub: 'Return to the fight at 35% health', tag: 'revive' };
   if (id.startsWith('relic:')) { const r = RELIC_BY_ID[id.slice(6) as RelicId]; return { id, label: r?.name ?? id, sub: r ? `${r.effect}` : 'A relic', tag: 'relic' }; }
   if (id === 'archive') return { id, label: 'The Silent Archive', sub: 'A hidden detour: one optional guardian, one rare reward. Then the road resumes.', tag: 'secret' };
+  if (id.startsWith('rival:')) { const r = RIVALS[id.slice(6) as RivalId]; return { id, label: r ? `Rival: ${r.name}` : 'A rival', sub: r ? `A hidden duel with ${r.title}: one optional rival, one rare reward. Then the road resumes.` : '', tag: 'secret' }; }
   if (id.startsWith('seam:')) { const m = FINALE_MODS[id.slice(5) as FinaleMod]; return { id, label: `The Seam: ${m?.name ?? id}`, sub: m?.blurb ?? '', tag: 'finale' }; }
   const r = REALM[id as Realm]; return r ? { id, label: r.name, sub: `${r.foes}. Guardian: ${r.guardianName}`, tag: 'realm' } : { id, label: id, sub: '', tag: 'realm' };
 }

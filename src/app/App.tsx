@@ -166,6 +166,7 @@ export default function App() {
     if (d === 'deploy') { setVeil(true); window.setTimeout(() => setVeil(false), 900); start(); return; }
     if (d === 'settings') { setSettingsOpen(true); return; }
     if (d === 'armory' || d === 'contracts' || d === 'records') { setHubEntry('progress'); openProgress('nexus', d === 'records' ? 'archives' : d); return; }
+    if (d === 'rivals') { setMode(m => ({ ...m, id: 'rival_hunt', rival: m.rival ?? 'vaelor', tier: m.tier ?? 'standard', track: undefined, chapter: undefined, entry: undefined })); setHubEntry('mode'); go('mode'); return; }
     if (d === 'chronicles') { setHubEntry('chronicles'); setSave(loadSave()); go('chronicles'); return; }
     const to: View = d === 'heroes' ? 'select' : d === 'modes' ? 'mode' : d === 'online' ? 'online' : 'archives'; setHubEntry(to); go(to);
   };

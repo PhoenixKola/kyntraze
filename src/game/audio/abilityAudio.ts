@@ -324,16 +324,22 @@ export class AbilityAudio {
     this.play(`amb_${arena}_${Math.random() < 0.5 ? 'a' : 'b'}` as ArenaSound, 'misc', ARENA_MIX.ambient);
   }
 
-  private victorySeen = -1; private lastDrive = 0; private lastBosses = 0; private finalWarned = false; private eventDuck = { until: 0, level: 1 }; private lastDuck = -1; private preloaded = '';
+  private lastNemStage = 0; private lastNemFuse = 0; private victorySeen = -1; private lastDrive = 0; private lastBosses = 0; private finalWarned = false; private eventDuck = { until: 0, level: 1 }; private lastDuck = -1; private preloaded = '';
   /** The score follows the simulation: arena theme, boss themes while a boss is alive, victory / defeat, ducking for pause, level-up, boss warnings and transformation reveals. */
   private driveMusic(s: GameState) {
     const m = this.music; if (!m) return;
-    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; void m.preload([musicArena(s.arenaId), 'warden', 'seraph', 'victory', 'defeat']); }
+    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; void m.preload([musicArena(s.arenaId), 'warden', 'seraph', 'victory', 'defeat', ...(s.plan?.rival ? [s.plan.rival.id, 'stinger_boss', 'stinger_final_warning'] : [])]); }
     const boss = s.enemies.find(e => e.hp > 0 && isBoss(e.kind) && !e.part);
     if (s.phase === 'victory') {   // B17: the Seraph's death is staged for ~2 s; the score drops to a near-silent beat, then the victory theme enters on the shimmer
       if (this.victorySeen < 0) this.victorySeen = this.ctx.currentTime;
       if (this.ctx.currentTime - this.victorySeen < VICTORY_BEAT_S) m.setCue(null, 0.5); else m.setCue('victory', 0.15);
     } else if (s.phase === 'dead') m.setCue('defeat', 0.5); else m.setCue(boss ? boss.kind as MusicCue : musicArena(s.arenaId), boss ? 0.9 : 2.4);
+    if (s.nem && boss && s.phase === 'running') {   // B67: a rival's transformations and its earned fusion get a short sting over the duel theme
+      const st = boss.ex?.stage ?? 0, fz = boss.ex?.fuse ?? 0;
+      if (st > this.lastNemStage) { m.stinger('stinger_boss', 0.8); this.eventDuck = { until: this.ctx.currentTime + 1.6, level: 0.5 }; }
+      if (fz === 1 && this.lastNemFuse !== 1) { m.stinger('stinger_final_warning', 0.7); this.eventDuck = { until: this.ctx.currentTime + 2, level: 0.5 }; }
+      this.lastNemStage = st; this.lastNemFuse = fz;
+    } else { this.lastNemStage = 0; this.lastNemFuse = 0; }
     if (s.time < 5) { this.finalWarned = false; this.lastBosses = s.bossesDefeated; }
     if (s.phase === 'running') {
       if (s.hero === 'kai' && s.player.drive >= 65 && this.lastDrive < 65 && s.player.form === 0) this.ui('drive_ready', 0.9); else if (s.player.drive >= 100 && this.lastDrive < 100) this.ui('drive_ready', 0.9, 1.25);

@@ -61,7 +61,7 @@ function RouteSelect({ o, a }: { o: OdyHud; a: Acts }) {
     <p className="ody-lede">{a.online || a.slots.length > 1 ? 'Vote together. If you disagree when the timer ends, the host’s vote decides.' : 'Pick where the journey leads next.'}</p>
     <div className="ody-opts">{r.options.map((c, i) => { const who = r.votes.map((v, s) => (v === c.id ? s : -1)).filter(s => s >= 0);
       return <button key={c.id} type="button" className={`ody-dest ${c.tag} ${who.length ? 'voted' : ''}`} data-testid={`ody-route-${c.id.replace(':', '-')}`} data-pad-default={i === 0 ? '' : undefined} disabled={voted(mine) != null} onClick={() => a.onVote(mine, c.id)}>
-        <img className="ody-dest-art" src={img(odyArt.dest(c.tag === 'finale' ? 'seam' : c.id === 'archive' ? 'archive' : c.id))} alt="" draggable={false}/>
+        <img className="ody-dest-art" src={c.id.startsWith('rival:') ? `${ASSET_BASE}art/rivals/${c.id.slice(6)}/backdrop.webp` : img(odyArt.dest(c.tag === 'finale' ? 'seam' : c.id === 'archive' ? 'archive' : c.id))} alt="" draggable={false}/>
         <span className="ody-dest-t"><b>{c.label}</b><small>{c.sub}</small></span><kbd>{i + 1}</kbd>
         {who.length > 0 && <span className="ody-votes">{who.map(s => <i key={s}>{a.names[s] ?? `P${s + 1}`}</i>)}</span>}</button>; })}</div>
     {a.slots.length > 0 && voted(mine) != null && !r.resolved && <p className="ody-wait" role="status">{r.votes.every(v => v != null) ? 'Setting out…' : 'Waiting for your partner…'}</p>}

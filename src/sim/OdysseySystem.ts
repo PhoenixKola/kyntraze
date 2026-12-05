@@ -6,7 +6,9 @@ import { BOSSES } from '../content/bosses';
 import type { ArenaId } from '../content/arenas';
 import { streamSeed } from '../b22/plan';
 import { RELIC_IDS, type RelicId } from '../b22/relics';
-import { FINALE_MODS, OBJ_ICON, REALM, RISK, SANCTUARY, SIDES, makeNode, optionsAfter, stagePlan, type FinaleMod, type ObjFamily, type Realm, type StageNode } from '../odyssey/data';
+import { isRivalId } from '../nemesis/rivals';
+import type { RivalId } from '../nemesis/types';
+import { FINALE_MODS, OBJ_ICON, REALM, RISK, SANCTUARY, SIDES, journeyOffersRival, makeNode, makeRivalNode, optionsAfter, rivalOfRun, stagePlan, type FinaleMod, type ObjFamily, type Realm, type StageNode } from '../odyssey/data';
 import type { Anchor, Decision, JourneyEntry, OdyResult, OdyState, Objective, SideState } from '../odyssey/types';
 import type { Enemy, Fighter, GameState } from './GameState';
 import { blocked, setActiveArena } from './CollisionSystem';
@@ -57,7 +59,7 @@ const say = (s: GameState, text: string, sub = '') => { s.announce = { id: 'step
 export function initOdyssey(s: GameState, entry: Realm, runId = ''): OdyState {
   const root = s.seed, node = makeNode(root, 0, entry, { options: optionsAfter([]) });
   const od: OdyState = { v: 1, runId, root, rules: s.plan.rules, living: !!s.plan.living, entry, nodes: [node], journal: [], ix: 0, node, stage: 'combat', stageStart: 0, bias: node.bias, combat: 0, totalCombat: 0, grace: GRACE,
-    obj: blankObj(node.objective), side: null, fragment: null, exit: null, fragments: [], resonance: [], discoveries: [], claimed: [], guardians: [], decision: null, resume: null, archive: { offered: false, entered: false, done: false },
+    obj: blankObj(node.objective), side: null, fragment: null, exit: null, fragments: [], resonance: [], discoveries: [], claimed: [], guardians: [], decision: null, resume: null, archive: { offered: false, entered: false, done: false }, rival: { offered: false, entered: false, done: false, id: rivalOfRun(root) },
     ready: [], readyLeft: 0, mod: null, hazardSrc: null, pact: 1, result: null, notices: [], nid: 0 };
   s.odyssey = od; s.plan = stagePlan(node, od.living); s.arenaId = node.arena as ArenaId; setActiveArena(s.arenaId);
   s.spawnTimer = GRACE; s.nextFlanker = 7;
@@ -74,6 +76,7 @@ function layoutStage(s: GameState, node: StageNode) {
   let obj = blankObj(node.objective);
   const place = (n: number, sep: number, extra: { x: number; y: number; r: number }[] = []) => pickPoints(rng, n, { sep, clear: 74, avoid: [...avoid, ...extra] });
   if (node.kind === 'finale') { obj.phase = 'gate'; obj.note = 'Walk to the gate at the heart of the Seam'; }
+  else if (node.kind === 'secret' && isRivalId(node.guardian)) { obj.phase = 'gate'; obj.note = 'Walk to the gate: a rival waits'; }
   else if (node.objective === 'relay') { obj.anchors = place(3, 620).map((p, i) => anchor(`relay${i}`, p)); obj.note = 'Attune the glowing relay'; }
   else if (node.objective === 'seal') {
     obj.anchors = place(3, 520).map((p, i) => anchor(`seal${i}`, p, i)); const order = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = rng.int(i + 1); [order[i], order[j]] = [order[j], order[i]]; } obj.order = order; obj.note = 'Light the shrines in the order shown';
@@ -220,6 +223,7 @@ function updateFragment(s: GameState, dt: number) {
     od.discoveries.push(`fragment:${r}`);
     if (od.fragments.length >= 2 && !od.archive.offered) { od.archive.offered = true; od.discoveries.push('archive:found'); say(s, 'THE SECOND FRAGMENT SINGS', 'A hidden path opens at the next sanctuary'); }
     else say(s, 'RESONANCE FRAGMENT', `${od.fragments.length} of 2 attuned`);
+    if (!od.rival.offered && od.fragments.length >= 1 && journeyOffersRival(od.root)) { od.rival.offered = true; od.discoveries.push('rival:found'); }
   }
 }
 
@@ -255,7 +259,7 @@ export function odysseyGuardianDown(s: GameState, boss: Enemy) {
   if (od.stage !== 'combat' && od.stage !== 'clear_pending') return;
   od.guardians.includes(n.guardian) || od.guardians.push(n.guardian); cur(od).guardianDown = true; cur(od).seconds = Math.round(od.combat);
   if (n.kind === 'primary' && n.realm) { const tok = REALM[n.realm].token; if (!od.resonance.includes(tok)) od.resonance.push(tok); }
-  if (n.kind === 'secret') { od.archive.done = true; od.discoveries.push('archive:guardian'); s.b22.relicWanted = true; }
+  if (n.kind === 'secret') { if (isRivalId(n.guardian)) { od.rival.done = true; od.discoveries.push(`rival:${n.guardian}`); } else { od.archive.done = true; od.discoveries.push('archive:guardian'); } s.b22.relicWanted = true; }
   od.stage = 'clear_pending'; od.obj.phase = 'done';
   // one payment per guardian: a rare pick (plus the contract's bonus), a heal only on the steady contract, and the guardian's reward crystals
   s.bossReward += 1 + risk.bonusPicks; s.rewardAt = s.time + def.deathT + 0.8;
@@ -265,7 +269,7 @@ export function odysseyGuardianDown(s: GameState, boss: Enemy) {
   s.enemies = s.enemies.filter(e => e === boss || e.part?.of === boss.id); s.hazards = []; s.enemyShots = []; s.arenaHazard.nextAt = 1e9; s.spawnTimer = 1e9;
   const at = openNear(Math.min(W - 260, Math.max(260, boss.x * 0.6 + 1100 * 0.4)), Math.min(H - 260, Math.max(260, boss.y * 0.6 + 800 * 0.4)), 90);
   od.exit = { x: at.x, y: at.y, open: false, inside: false, since: s.time, cd: 0, settleT: 0 };
-  say(s, 'GUARDIAN FALLEN', n.kind === 'secret' ? 'The Archive falls silent' : `${REALM[n.realm!]?.tokenName ?? 'Resonance'} gained`);
+  say(s, 'GUARDIAN FALLEN', n.kind === 'secret' ? (isRivalId(n.guardian) ? 'The rival yields' : 'The Archive falls silent') : `${REALM[n.realm!]?.tokenName ?? 'Resonance'} gained`);
 }
 export function odysseyFinaleDown(s: GameState) { const od = od$(s); od.stage = 'summary'; od.guardians.includes(od.node.guardian) || od.guardians.push(od.node.guardian); cur(od).guardianDown = true; cur(od).seconds = Math.round(od.combat); od.obj.phase = 'done'; od.result = odysseyResult(s, true); }
 /** The journey's summary (also used for defeat and abandonment): pure read of the authoritative state. */
@@ -324,6 +328,7 @@ function routeIds(s: GameState): string[] {
   if (od.resume) return od.resume.slice();
   if (prim.length >= 3) opts = od.resonance.map(t => `seam:${MOD_BY_TOKEN[t]}`); else opts = optionsAfter(prim.map(n => n.realm!));
   if (od.archive.offered && !od.archive.entered && !od.archive.done) opts.push('archive');
+  if (od.rival.offered && !od.rival.entered && !od.rival.done) opts.push(`rival:${od.rival.id}`);
   return opts;
 }
 function openRoute(s: GameState): boolean {
@@ -354,6 +359,7 @@ function startNext(s: GameState, id: string) {
   const od = od$(s), prim = od.nodes.filter(n => n.kind === 'primary');
   let node: StageNode;
   if (id === 'archive') { od.resume = routeIds(s).filter(x => x !== 'archive'); od.archive.entered = true; node = makeNode(od.root, od.ix + 1, 'archive'); }
+  else if (id.startsWith('rival:') && od.rival.offered && !od.rival.entered && !od.rival.done) { od.resume = routeIds(s).filter(x => !x.startsWith('rival:')); od.rival.entered = true; node = makeRivalNode(od.root, od.ix + 1, od.rival.id as RivalId); }
   else if (id.startsWith('seam:')) { od.resume = null; node = makeNode(od.root, od.ix + 1, 'seam', { mod: id.slice(5) as FinaleMod }); }
   else { const opts = (od.resume as Realm[] | null) ?? optionsAfter(prim.map(n => n.realm!)); od.resume = null; node = makeNode(od.root, od.ix + 1, id as Realm, { options: opts }); }
   beginStage(s, node);
