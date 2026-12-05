@@ -24,11 +24,12 @@ export function stageFromTrials(t: Partial<Record<TrialId, true>>): BondStage {
 function cleanBond(raw: unknown): CompanionBond {
   const r = rec(raw), b = blankBond(), t = rec(r.trials), ce = rec(r.ceremony), k = rec(r.counters);
   for (const id of TRIAL_IDS) if (t[id] === true) b.trials[id] = true;
-  b.stage = Math.max(int(r.stage, 1, 3, 1), stageFromTrials(b.trials)) as BondStage; b.look = Math.min(b.stage, int(r.look, 1, 3, 1)) as BondStage;
+  b.stage = Math.max(int(r.stage, 1, 3, 1), stageFromTrials(b.trials)) as BondStage; const open = bondKey() === BOND_UNLOCK_KEY;   // the unlock-all store has every stage open, so its look and art must not be clamped to the (always 1) earned stage
+  b.look = (open ? int(r.look, 1, 3, 1) : Math.min(b.stage, int(r.look, 1, 3, 1))) as BondStage;
   b.foes = Array.isArray(r.foes) ? [...new Set(r.foes.filter((x): x is string => typeof x === 'string' && /^[a-z0-9_:]{1,32}$/.test(x)))].slice(0, 12) : [];
   b.counters = { merges: int(k.merges, 0, BOND_RULES.counterCap, 0), best: int(k.best, 0, 9999, 0) };
   if (ce[2] === true && b.stage >= 2) b.ceremony[2] = true; if (ce[3] === true && b.stage >= 3) b.ceremony[3] = true;
-  const a = typeof r.art === 'string' ? artOf(r.art) : undefined; b.art = a && a.stage <= b.stage ? a.id : null;
+  const a = typeof r.art === 'string' ? artOf(r.art) : undefined; b.art = a && (open || a.stage <= b.stage) ? a.id : null;
   return b;
 }
 /** Field by field: a wrong version or non-object gives null; damaged fields fall back to defaults; unknown companion ids are dropped (never used to grant anything). */
