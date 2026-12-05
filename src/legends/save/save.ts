@@ -25,7 +25,7 @@ export interface LegendsSave {
   /** B50: the run in progress (at most one) and what you have ever done on the paths */ adventure: AdventureSave;
 }
 const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
-const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({ kai: f('kai'), ren: f('ren'), sora: f('sora'), vex: f('vex') });
+const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({ kai: f('kai'), ren: f('ren'), sora: f('sora'), vex: f('vex'), astra: f('astra') });
 export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], academy: { done: [], mistakes: {}, graduated: false }, lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' }, adventure: blankAdventure() });
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});

@@ -16,9 +16,14 @@ type Sheet = [key: string, url: string, w: number, h: number, end: number];
 /** the familiar sheets: frame size and body centre; drawn width and how high above its card each one rides */
 const FAM = {
   dragon: { fw: 256, fh: 256, px: 126, py: 122, w: 112, hover: 46 }, fox: { fw: 256, fh: 256, px: 120, py: 128, w: 108, hover: 26 },
-  phoenix: { fw: 256, fh: 192, px: 141, py: 92, w: 128, hover: 62 }, guardian: { fw: 256, fh: 256, px: 136, py: 116, w: 112, hover: 46 },
+  phoenix: { fw: 256, fh: 192, px: 141, py: 92, w: 128, hover: 62 }, guardian: { fw: 256, fh: 256, px: 136, py: 116, w: 112, hover: 46 }, orvath: { fw: 256, fh: 256, px: 131, py: 128, w: 128, hover: 54 },
 } as const;
 const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, hurt: 11 } as const;
+/** a unit authored after B64 ships one painted render (its own file, one frame): the shared single-frame description */
+const OWN_ART = { fw: 512, fh: 512, count: 1, ox: 0.5, oy: 0.93, scale: 1, hpTop: 400, w: 300, hover: false, frames: { idle: 0, walk: [0], windup: 0, strike: 0, hurt: 0, death: [0] } } as unknown as (typeof FOE_ART)[string];
+const foeArtOf = (art: string) => FOE_ART[art] ?? OWN_ART;
+/** a hero authored after the Kai-family rigs names her clips for Rush: the table asks for the Kai names and falls back to these */
+const CLIP_ALIAS: Record<string, string[]> = { BasicPunch: ['Strike'], Beam: ['CastE'], Sphere: ['CastR', 'CastQ'] };
 const clipSets = new Map<string, Record<string, Clip>>();
 const heroDir = (side: Side) => (side === 0 ? 'east' : 'west');
 const famKey = (art: string) => `lg-fam-${art}`;
@@ -37,14 +42,14 @@ export const fxFrames = (key: string) => fxFiles(key).map(([k]) => `lg-fx-${k}`)
 export async function sheetsFor(def: string, side: Side): Promise<Sheet[]> {
   const a = CARD[def].actor; if (!a) return [];
   if (a.kind === 'foe') {
-    const f = FOE_ART[a.art], n = CREATURE_ANIMS[a.art], out: Sheet[] = [[`lg-foe-${a.art}`, `${ASSET_BASE}art/tactics/foe/${a.art}.webp`, f.fw, f.fh, f.count - 1]];
+    const f = foeArtOf(a.art), n = CREATURE_ANIMS[a.art], out: Sheet[] = [[`lg-foe-${a.art}`, a.own ? `${ASSET_BASE}art/legends/foe/${a.art}.webp` : `${ASSET_BASE}art/tactics/foe/${a.art}.webp`, f.fw, f.fh, f.count - 1]];
     if (n) out.push([animKey(a.art), `${ASSET_BASE}art/legends/anim/${a.art}.webp`, n.fw, n.fh, ANIM_FRAMES - 1]);
     return out;
   }
   if (a.kind === 'familiar') { const f = FAM[a.art]; return [[famKey(a.art), `${ASSET_BASE}art/fam/${a.art}_f0.webp`, f.fw, f.fh, 11]]; }
   const art = artOf(def), set = `${art}-${heroDir(side)}`, base = `${ASSET_BASE}art/${art}/${heroDir(side)}/`, m = (await (await fetch(`${base}manifest.json`)).json()) as Manifest, clips = clipSets.get(set) ?? {}, out: Sheet[] = [];
   for (const name of new Set<string>([...HERO_CLIPS, KITS[def]?.clip ?? 'BasicPunch'])) {
-    const c = m.animations[name]; if (!c) continue; const w = c.frame_width ?? m.frame_width, h = c.frame_height ?? m.frame_height, o = c.origin_px ?? m.origin_px, key = `lg-${set}-${name}`;
+    const c = m.animations[name] ?? (CLIP_ALIAS[name] ?? []).map(n => m.animations[n]).find(Boolean); if (!c) continue; const w = c.frame_width ?? m.frame_width, h = c.frame_height ?? m.frame_height, o = c.origin_px ?? m.origin_px, key = `lg-${set}-${name}`;
     clips[name] = { key, frames: c.frames, fps: c.fps, ox: o[0] / w, oy: o[1] / h, impact: c.events?.impact ?? c.events?.release ?? Math.floor(c.frames * 0.45) };
     out.push([key, `${base}${c.sheet}`, w, h, c.frames - 1]);
   }
@@ -59,7 +64,7 @@ export class Actor {
   readonly spr: Phaser.GameObjects.Sprite; private readonly rim: (Phaser.GameObjects.Sprite & { dx: number; dy: number })[]; private readonly scan: Phaser.GameObjects.Sprite; private readonly base: Phaser.GameObjects.Graphics; private readonly cone: Phaser.GameObjects.Image; private readonly shadow: Phaser.GameObjects.Ellipse; private readonly marks: Phaser.GameObjects.Graphics; private readonly mantle: Piece[] = [];
   home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private art: string; private flip: boolean; /** which way it faces now; it turns toward whatever it strikes and turns home again */ facing: 'east' | 'west'; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
-  busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0;
+  busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0; weight = 0;
   constructor(readonly scene: Phaser.Scene, readonly iid: number, readonly card: string, readonly side: Side, readonly slot: number) {
     const a = CARD[card].actor!; this.hero = a.kind === 'hero'; this.familiar = a.kind === 'familiar'; this.ranged = a.kind === 'hero' ? !!KITS[card]?.ranged : !!a.ranged; this.home = feetAt(side, slot); this.clock = (iid % 17) * 300; this.flip = a.kind !== 'hero' && side === 1; this.facing = heroDir(side);
     const { x, y, scale } = this.home, team = TEAM[side];
@@ -78,7 +83,7 @@ export class Actor {
       for (const [name, frames, rate] of [['idle', FAM_FRAMES.idle, 6], ['move', FAM_FRAMES.move, 11]] as const) { const key = `lg-fam-${a.art}-${name}`; if (!scene.anims.exists(key)) scene.anims.create({ key, frames: frames.map(frame => ({ key: famKey(a.art), frame })), frameRate: rate, repeat: -1 }); }
     } else {
       // tall enough to read, narrow enough that neighbours in a full row stay apart
-      const f = FOE_ART[a.art], tall = Math.min(a.big ? 138 : 120, (72 * f.hpTop) / f.w); this.art = a.art; this.baseScale = (f.scale * tall * scale) / f.hpTop;
+      const f = foeArtOf(a.art), tall = Math.min(a.big ? 138 : 120, (72 * f.hpTop) / f.w); this.art = a.art; this.baseScale = (f.scale * tall * scale) / f.hpTop;
       this.spr = scene.add.sprite(x, y, `lg-foe-${a.art}`, f.frames.idle).setOrigin(this.flip ? 1 - f.ox : f.ox, f.oy).setFlipX(this.flip);
       if (CREATURE_ANIMS[a.art] && scene.textures.exists(animKey(a.art))) {
         scene.textures.get(animKey(a.art)).setFilter(Phaser.Textures.FilterMode.NEAREST); this.moving = true;
@@ -187,6 +192,7 @@ export class Actor {
     if (this.guard > 0) { const way = this.side === 0 ? 0 : Math.PI; m.lineStyle(4, 0xdfe8ff, 0.9).beginPath(); m.arc(cx, cy, 54 * h, way - 0.85, way + 0.85); m.strokePath(); m.lineStyle(2, 0xdfe8ff, 0.5).beginPath(); m.arc(cx, cy, 62 * h, way - 0.6, way + 0.6); m.strokePath(); }
     for (let i = 0; i < this.brand * 2; i++) { const p = (this.clock / 900 + i / (this.brand * 2)) % 1; m.fillStyle(0xff4b2e, 1 - p).fillCircle(cx + Math.sin(i * 2.1 + this.clock / 400) * 28 * h, s.y - 20 * h - p * 80 * h, 3.4 * h); }
     for (let i = 0; i < this.trace; i++) { const a = this.clock / 650 + (i / this.trace) * Math.PI * 2, px = cx + Math.cos(a) * 40 * h, py = cy - 42 * h + Math.sin(a) * 10 * h; m.lineStyle(2, 0x8fd8ff, 0.95).lineBetween(px - 6 * h, py, px + 6 * h, py).lineBetween(px, py - 6 * h, px, py + 6 * h); m.fillStyle(0xffffff, 1).fillCircle(px, py, 2 * h); }
+    for (let i = 0; i < this.weight; i++) { const a = -this.clock / 800 + (i / this.weight) * Math.PI * 2, px = cx + Math.cos(a) * 36 * h, py = cy - 38 * h + Math.sin(a) * 9 * h; m.lineStyle(2, 0xe0b24a, 0.95).strokeCircle(px, py, 5 * h); m.fillStyle(0xfff2c8, 0.9).fillCircle(px, py, 2 * h); }
     for (let i = 0; i < this.oath; i++) m.lineStyle(2, 0xb48cff, 0.9).strokeCircle(cx + (i - (this.oath - 1) / 2) * 20 * h, cy - 56 * h, 7 * h + Math.sin(this.clock / 260 + i) * h);
   }
   destroy() { for (const o of [this.spr, ...this.rim, this.scan, this.base, this.cone, this.shadow, this.marks, ...this.mantle.map(p => p.im)]) o.destroy(); }

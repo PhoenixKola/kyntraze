@@ -15,7 +15,7 @@ import { SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout
 
 const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Point = { x: number; y: number };
-const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK' } as const;
+const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
 /** the effect art a state draws: its blow, its arrival and its beast */
 const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = REVEAL[c.hero][c.stage ?? 0]; return [KITS[def].fx, r.burst, r.ground, ...mantleKeys(def)]; };
 
@@ -72,7 +72,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const again = this.actors.get(u.iid); if (same(again)) return again!;
     again?.destroy(); const a = new Actor(this, u.iid, u.def, u.owner, u.slot); this.actors.set(u.iid, a); return a;
   }
-  private dress(a: Actor, u: SnapUnit) { a.exhausted = u.exhausted; a.barrier = !!u.keywords.barrier; a.ward = !!u.keywords.ward; a.guard = u.guard; a.brand = u.marks.brand ?? 0; a.trace = u.marks.trace ?? 0; a.oath = u.marks.oath ?? 0; }
+  private dress(a: Actor, u: SnapUnit) { a.exhausted = u.exhausted; a.barrier = !!u.keywords.barrier; a.ward = !!u.keywords.ward; a.guard = u.guard; a.brand = u.marks.brand ?? 0; a.trace = u.marks.trace ?? 0; a.oath = u.marks.oath ?? 0; a.weight = u.marks.weight ?? 0; }
 
   /* ------------------------------------------------------------------ timing */
   /** Normal is deliberately unhurried (wind-up, travel, contact hold, recovery all readable); Fast is about twice as quick; Instant never reaches the scene's timers. */

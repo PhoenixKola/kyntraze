@@ -9,13 +9,13 @@ import { eventsFor, viewFor } from '../../legends/core/view';
 import { act, attack, block, decks, held, pass, play, position, ref, resolve, unit } from './kit';
 
 describe('the live set', () => {
-  it('is exactly 120 unique cards in the agreed distribution, all with art', () => {
-    expect(CARDS.length).toBe(120); expect(new Set(CARDS.map(c => c.id)).size).toBe(120); expect(new Set(CARDS.map(c => c.name)).size).toBe(120);
+  it('is exactly 144 unique cards in the agreed distribution, all with art', () => {
+    expect(CARDS.length).toBe(144); expect(new Set(CARDS.map(c => c.id)).size).toBe(144); expect(new Set(CARDS.map(c => c.name)).size).toBe(144);
     const shape = (a: string) => { const l = CARDS.filter(c => c.allegiance === a), n = (k: string) => l.filter(c => c.kind === k).length; return [l.length, n('champion'), n('familiar'), n('unit'), n('technique'), n('relic'), n('fracture')]; };
-    for (const a of ['kai', 'ren', 'sora', 'vex']) { expect(shape(a), a).toEqual([24, 1, 1, 5, 12, 3, 2]); expect(new Set(CARDS.filter(c => c.allegiance === a && c.kind === 'technique').map(c => c.timing))).toEqual(new Set(['deliberate', 'reactive'])); }
+    for (const a of ['kai', 'ren', 'sora', 'vex', 'astra']) { expect(shape(a), a).toEqual(a === 'astra' ? [24, 1, 1, 9, 9, 3, 1] : [24, 1, 1, 5, 12, 3, 2]); expect(new Set(CARDS.filter(c => c.allegiance === a && c.kind === 'technique').map(c => c.timing))).toEqual(new Set(['deliberate', 'reactive'])); }
     expect(shape('neutral')).toEqual([24, 0, 0, 8, 8, 4, 4]);
     const works = (c: (typeof CARDS)[number]) => JSON.stringify([c.kind, c.hero, c.cost, c.atk, c.hp, c.keywords, c.timing, c.targets, c.effects, c.boost?.effects, c.triggers, c.aura, c.discount, c.grant]);
-    expect(new Set(CARDS.map(works)).size).toBe(120);
+    expect(new Set(CARDS.map(works)).size).toBe(144);
     for (const c of Object.values(CARD).filter(x => isStandard(x.id))) {
       expect(ART.has(c.id), `${c.id} art`).toBe(true); expect(c.cost >= 1 && c.cost <= 10, c.id).toBe(true);
       for (const k of [...(c.keywords ?? []), ...(c.innate ?? [])]) expect(['barrier', 'ward', 'breach'], c.id).toContain(k);
@@ -30,8 +30,8 @@ describe('the live set', () => {
     }
   });
   it('builds four legal mono-allegiance starter decks and refuses bad ones', () => {
-    expect(DECKS.map(d => d.id)).toEqual(['kai', 'ren', 'sora', 'vex']);
-    expect(MIXED.length).toBe(4); for (const d of MIXED) { const cards = deckCards(d); expect(deckProblem(cards), d.name).toBeNull(); expect(new Set(cards.map(id => CARD[id].allegiance).filter(a => a !== 'neutral')), d.name).toEqual(new Set(d.heroes)); for (const h of d.heroes) expect(cards).toContain(`${h}_champion`); }
+    expect(DECKS.map(d => d.id)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);
+    expect(MIXED.length).toBe(5); for (const d of MIXED) { const cards = deckCards(d); expect(deckProblem(cards), d.name).toBeNull(); expect(new Set(cards.map(id => CARD[id].allegiance).filter(a => a !== 'neutral')), d.name).toEqual(new Set(d.heroes)); for (const h of d.heroes) expect(cards).toContain(`${h}_champion`); }
     for (const d of DECKS) { const cards = deckCards(d); expect(deckProblem(cards), d.name).toBeNull(); expect(new Set(cards.map(id => CARD[id].allegiance))).toEqual(new Set([d.id, 'neutral'])); expect(cards).toContain(`${d.id}_champion`); expect(cards).toContain(`${d.id}_beast`); }
     const k = deckCards(DECKS[0]), spare = k.filter(id => id !== 'kai_champion' && id !== 'kai_beast');
     expect(deckProblem(k.slice(1))).toMatch(/30/); expect(deckProblem([...k.slice(0, -1), 'kai_champion'])).toMatch(/at most 1/); expect(deckProblem([...k.slice(0, -1), 'kai_beast'])).toMatch(/at most 1/);

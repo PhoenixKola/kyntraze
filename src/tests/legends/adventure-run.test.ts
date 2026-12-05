@@ -93,7 +93,7 @@ describe('content', () => {
     expect(new Set(BOSSES.map(b => b.card)).size).toBe(9);
   });
   it('keeps every adventure card out of the standard game', () => {
-    expect(CARDS.length).toBe(120); expect(CARDS.every(c => isStandard(c.id))).toBe(true);
+    expect(CARDS.length).toBe(144); expect(CARDS.every(c => isStandard(c.id))).toBe(true);
     expect(UPGRADES.length).toBeGreaterThan(100); for (const u of UPGRADES) { expect(isStandard(u.id)).toBe(false); expect(CARD[u.base!]).toBeTruthy(); }
     const std = deckCards(DECKS[0]); expect(deckProblem(std)).toBeNull();
     expect(deckProblem([...std.slice(0, -1), 'kai_lancer+'])).toMatch(/Unknown/); expect(deckProblem([...std.slice(0, -1), 'rule_warden_1'])).toMatch(/Unknown/);

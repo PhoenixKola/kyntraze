@@ -13,7 +13,7 @@ export function registerHeroFx(hero: string, make: (scene: Phaser.Scene, mine: b
 registerHeroFx('astra', (scene, mine) => new AstraFxView(scene, mine));
 /** body bob and lift per stage: grounded, barely lifted, weightless (px at the base scale) */
 /** silhouette colour per stage: the colour of her hair (obsidian with an ivory edge, silver-teal, molten gold) */
-const SILHOUETTE = [0x4b4658, 0xcdf7f1, 0xffc94a] as const;
+const SILHOUETTE = [0x9a8cc4, 0xcdf7f1, 0xffc94a] as const;
 const HOVER = [0, 5, 13] as const, BOB = [0, 1.2, 2.6] as const;
 
 export class RegisteredHeroView {
@@ -49,9 +49,9 @@ export class RegisteredHeroView {
     if (fast && this.ghostClock <= 0 && sprite.visible && state.phase === 'running') {
       this.ghostClock = dashing ? 0.026 : 0.055; let g = this.ghosts.find(q => q.life <= 0);
       if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, sprite.texture.key, 0).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
-      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(f === 0 ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD).setTint(SILHOUETTE[f]); g.spr.tintMode = Phaser.TintModes.FILL; }
+      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(Phaser.BlendModes.ADD).setTint(SILHOUETTE[f]); g.spr.tintMode = Phaser.TintModes.FILL; }
     }
-    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.5 : 0.62)); } else g.spr.setVisible(false); }
+    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.85 : 0.7)); } else g.spr.setVisible(false); }
   }
   destroy() { this.fx.destroy(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts.length = 0; }
 }

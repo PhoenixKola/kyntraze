@@ -17,13 +17,15 @@ const PLAY: Record<string, string> = {
   ren: 'Aggro. Brand, break through guards and finish fast.',
   sora: 'Control. Trace and lock targets while support keeps allies alive.',
   vex: 'Defence. Block, prevent, and punish whoever attacks.',
+  astra: 'Control. Weigh the enemy board with Gravity Weight, then collapse it in one turn.',
+  orbital_dawn: 'Tempo and setup. Astra weighs the board; Kai’s momentum finishes it.',
   solar_ash: 'Heavy fire. Big bodies and area damage behind two champions.',
   star_oath: 'Attrition. Lock down, weaken and outlast with great creatures.',
   dawn_pursuit: 'Tempo. Cheap Techniques and steady cards, converging late.',
   ruinbreakers: 'Exchanges. Win every trade, then finish the marked.',
 };
 const KIND_NAME: Record<string, string> = { champion: 'Champion', unit: 'Units', familiar: 'Familiar', technique: 'Techniques', relic: 'Relics', fracture: 'Fields' };
-const HERO_NAME: Record<HeroId, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex' };
+const HERO_NAME: Record<HeroId, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex', astra: 'Astra' };
 
 function summary(d: Deck) {
   const cards = deckCards(d).map(id => CARD[id]), kinds = new Map<string, number>(), curve = Array(7).fill(0) as number[];

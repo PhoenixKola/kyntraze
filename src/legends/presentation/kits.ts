@@ -2,9 +2,13 @@
 import type { HeroId } from '../core/types';
 
 export interface Kit { /** the attack clip of this state */ clip: string; /** strikes from its own place instead of closing in */ ranged?: boolean; /** effect art shown where the blow lands */ fx: string; size: number; tint: number }
-export const HERO_TINT: Record<HeroId, number> = { kai: 0xffbd4f, ren: 0xff4f43, sora: 0x6ab8ff, vex: 0xb48cff };
+export const HERO_TINT: Record<HeroId, number> = { kai: 0xffbd4f, ren: 0xff4f43, sora: 0x6ab8ff, vex: 0xb48cff, astra: 0xe0b24a };
 export const ALLEGIANCE_TINT = { ...HERO_TINT, neutral: 0x7fe0ff } as const;
 export const KITS: Record<string, Kit> = {
+  astra_champion: { clip: 'BasicPunch', fx: 'ax/impact', size: 150, tint: 0xe0b24a },
+  astra_f1: { clip: 'Beam', ranged: true, fx: 'ax/x_swirl', size: 190, tint: 0x7fe0d6 },
+  astra_f2: { clip: 'Sphere', ranged: true, fx: 'ax/crush_ring', size: 230, tint: 0xffc94a },
+  astra_od: { clip: 'Sphere', ranged: true, fx: 'ax/x_shockwave', size: 250, tint: 0xfff2c8 },
   kai_champion: { clip: 'BasicPunch', fx: 'kk/slash', size: 130, tint: 0x6fd8ff },
   kai_f1: { clip: 'Lunge', fx: 'kk/erupt', size: 170, tint: 0xff9a3a },
   kai_f2: { clip: 'Uppercut', fx: 'b32/ki_star', size: 180, tint: 0xffd12a },

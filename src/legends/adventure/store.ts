@@ -10,7 +10,7 @@ export interface AdvProfile {
   /** the highest difficulty you may start (0-3) */ unlocked: number; seen: { bosses: string[]; relics: string[]; scenes: string[]; encounters: string[] };
   badges: string[]; settledRuns: string[]; last: Summary | null; bestChapter: number;
 }
-const heroCount = (): Record<HeroId, number> => ({ kai: 0, ren: 0, sora: 0, vex: 0 });
+const heroCount = (): Record<HeroId, number> => ({ kai: 0, ren: 0, sora: 0, vex: 0, astra: 0 });
 export const blankProfile = (): AdvProfile => ({ runs: 0, victories: 0, defeats: 0, heroWins: heroCount(), bossKills: {}, unlocked: 0, seen: { bosses: [], relics: [], scenes: [], encounters: [] }, badges: [], settledRuns: [], last: null, bestChapter: 0 });
 export interface AdventureSave { run: Run | null; profile: AdvProfile }
 export const blankAdventure = (): AdventureSave => ({ run: null, profile: blankProfile() });
@@ -40,7 +40,7 @@ export function validateProfile(raw: unknown): AdvProfile {
   const o = obj(raw), s = obj(o.seen), hw = obj(o.heroWins), bk = obj(o.bossKills), last = obj(o.last);
   const summary: Summary | null = HEROES.includes(last.hero as HeroId) && (last.result === 'victory' || last.result === 'defeat') ? { hero: last.hero as HeroId, result: last.result, chapter: Math.min(RUN.chapters, Math.max(1, num(last.chapter))), bosses: ids(last.bosses, () => true, 12), deck: num(last.deck, 99), relics: ids(last.relics, () => true, 8), upgrades: num(last.upgrades, 99), stats: sanitizeStats(last.stats), cause: typeof last.cause === 'string' ? last.cause.slice(0, 60) : null } : null;
   return {
-    runs: num(o.runs), victories: num(o.victories), defeats: num(o.defeats), heroWins: { kai: num(hw.kai), ren: num(hw.ren), sora: num(hw.sora), vex: num(hw.vex) },
+    runs: num(o.runs), victories: num(o.victories), defeats: num(o.defeats), heroWins: { kai: num(hw.kai), ren: num(hw.ren), sora: num(hw.sora), vex: num(hw.vex), astra: num(hw.astra) },
     bossKills: Object.fromEntries(BOSSES.filter(b => num(bk[b.id]) > 0).map(b => [b.id, num(bk[b.id])])), unlocked: Math.min(RUN.maxAscension, num(o.unlocked)),
     seen: { bosses: ids(s.bosses, bossId), relics: ids(s.relics, relicId), scenes: ids(s.scenes, scene, 60), encounters: ids(s.encounters, encId) }, badges: ids(o.badges, id => BADGES.some(b => b.id === id)), settledRuns: ids(o.settledRuns, id => /^r[a-z0-9-]{1,30}$/.test(id), 40), last: summary, bestChapter: Math.min(RUN.chapters, num(o.bestChapter)),
   };

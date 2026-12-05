@@ -13,8 +13,8 @@ export type Allegiance = HeroId | 'neutral';
 export type Kind = 'champion' | 'unit' | 'familiar' | 'technique' | 'relic' | 'fracture' | 'form' | 'overdrive';
 export type Keyword = 'barrier' | 'ward' | 'breach';
 /** Hero-owned counters. A mark is only ever put on a unit by the opposing side. */
-export type Mark = 'brand' | 'trace' | 'oath';
-export const MARK_CAP: Record<Mark, number> = { brand: 3, trace: 3, oath: 2 };
+export type Mark = 'brand' | 'trace' | 'oath' | 'weight';
+export const MARK_CAP: Record<Mark, number> = { brand: 3, trace: 3, oath: 2, weight: 3 };
 export type Timing = 'deliberate' | 'reactive';
 export type Duration = 'round' | 'permanent';
 
@@ -59,7 +59,7 @@ export interface CardDef {
   /** extra effects while your champion of this allegiance has reached the stage; with `with`, a pair effect needing that champion too */ boost?: { at: number; with?: HeroId; text: string; effects: Effect[] };
   signature?: boolean;
   /** an adventure upgrade variant: the standard card it was made from (never deckable in a standard duel) */ base?: string;
-  /** the hologram that rises from a unit card */ actor?: { kind: 'hero'; hero: HeroId } | { kind: 'foe'; art: string; ranged?: boolean; big?: boolean } | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian'; ranged?: boolean };
+  /** the hologram that rises from a unit card */ actor?: { kind: 'hero'; hero: HeroId } | { kind: 'foe'; art: string; ranged?: boolean; big?: boolean; /** a unit authored after B64 ships its own render under public/art/legends/foe */ own?: boolean } | { kind: 'familiar'; art: 'dragon' | 'fox' | 'phoenix' | 'guardian' | 'orvath'; ranged?: boolean };
 }
 
 export interface CardInst { iid: number; card: string }

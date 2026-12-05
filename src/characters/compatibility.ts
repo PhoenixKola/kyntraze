@@ -4,7 +4,7 @@ type Legacy = Readonly<Record<string, string>>;
 /** `<hero>_f<stage>` card ids (Legends virtual states) -> canonical form id */
 const legendsForm: Record<string, string> = {}, convergenceForm: Record<string, string> = {
   kai_base: 'kai.base', kai_flarebound: 'kai.flarebound', kai_cometheart: 'kai.cometheart', kai_stillfire: 'kai.stillfire', ren_base: 'ren.base', ren_ascendant: 'ren.ascendant', ren_eclipse: 'ren.eclipse',
-  sora_base: 'sora.base', sora_sovereign: 'sora.sovereign', sora_seraph: 'sora.seraph', vex_base: 'vex.base', vex_riftbound: 'vex.riftbound', vex_exile: 'vex.exile',
+  sora_base: 'sora.base', sora_sovereign: 'sora.sovereign', sora_seraph: 'sora.seraph', vex_base: 'vex.base', vex_riftbound: 'vex.riftbound', vex_exile: 'vex.exile', astra_base: 'astra.base', astra_dominion: 'astra.dominion', astra_empress: 'astra.empress',
 };
 for (const c of characters.all) for (const f of c.forms) if (f.stage > 0) legendsForm[`${c.id}_f${f.stage}`] = f.id;
 /** Rush and Tactics store the numeric stage; Nexus appearances store it too */

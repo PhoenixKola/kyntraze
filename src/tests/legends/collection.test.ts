@@ -10,10 +10,10 @@ const win = (o: Partial<MatchResult> = {}): MatchResult => ({ matchId: `m${++ser
 
 describe('a fresh collection', () => {
   it('can build all four starters exactly, but not the mixed decks, which practice allows', () => {
-    const s = blankSave(); expect(s.shards).toBe(100); expect(collected(s)).toBe(80);
+    const s = blankSave(); expect(s.shards).toBe(100); expect(collected(s)).toBe(104);   // five starter decks
     for (const d of DECKS) expect(deployProblem(s, d), d.name).toBeNull();
     for (const d of MIXED.slice(0, 2)) { expect(deployProblem(s, d)).toMatch(/Missing/); expect(deployProblem(s, d, { practice: true })).toBeNull(); expect(deployProblem(s, d, { everything: true })).toBeNull(); }
-    expect(missing(s, deckCards(DECKS[0]))).toEqual([]); expect(collected(s, true)).toBe(120);
+    expect(missing(s, deckCards(DECKS[0]))).toEqual([]); expect(collected(s, true)).toBe(144);
   });
 });
 describe('crafting', () => {
@@ -31,10 +31,10 @@ describe('rewards', () => {
     r = settle(r.save, win()); expect(r.save.shards).toBe(after + PAY.repeatWin);
     for (const o of [{ eligible: false }, { rounds: 2 }, { won: false }]) { const next = settle(r.save, win(o)); expect(next.save.shards).toBe(r.save.shards); expect(next.save.beaten).toEqual(r.save.beaten); }
   });
-  it('grants milestones once; twelve victories collect all 120 cards', () => {
+  it('grants milestones once; fifteen victories collect all 144 cards', () => {
     let s: LegendsSave = blankSave();
-    for (const h of ['kai', 'ren', 'sora', 'vex'] as const) for (let i = 0; i < 3; i++) { s = { ...s, record: { ...s.record, wins: s.record.wins + 1 } }; s = settle(s, win({ heroes: [h], opponent: h })).save; }
-    expect(collected(s)).toBe(120); expect(s.claimed.length).toBe(MILESTONES.filter(m => !m.id.startsWith('top:')).length); expect(new Set(s.claimed).size).toBe(s.claimed.length);
+    for (const h of ['kai', 'ren', 'sora', 'vex', 'astra'] as const) for (let i = 0; i < 3; i++) { s = { ...s, record: { ...s.record, wins: s.record.wins + 1 } }; s = settle(s, win({ heroes: [h], opponent: h })).save; }
+    expect(collected(s)).toBe(144); expect(s.claimed.length).toBe(MILESTONES.filter(m => !m.id.startsWith('top:')).length); expect(new Set(s.claimed).size).toBe(s.claimed.length);
     const topped = settle(s, win({ won: false, topped: ['vex'] })); expect(topped.save.claimed).toContain('top:vex'); expect(topped.save.shards).toBe(s.shards + 60);
   });
   it('turns a copy already owned into shards', () => {
@@ -54,7 +54,7 @@ describe('deck presets and codes', () => {
 describe('the profile', () => {
   it('carries a B44-B47 profile over, keeping settings and record', () => {
     const s = validate({ v: 1, settings: { speed: 'fast' }, deck: 'vex', opponent: 'kai', record: { wins: 4, losses: 1, draws: 0 } })!;
-    expect([s.v, s.settings.speed, s.deck, s.opponent, s.record.wins, s.shards]).toEqual([4, 'fast', 'vex', 'kai', 4, 100]); expect(collected(s)).toBe(80);
+    expect([s.v, s.settings.speed, s.deck, s.opponent, s.record.wins, s.shards]).toEqual([4, 'fast', 'vex', 'kai', 4, 100]); expect(collected(s)).toBe(104);   // five starter decks
   });
   it('repairs hostile values and never loses the starter copies', () => {
     const s = validate({ v: 2, shards: -50, owned: { n_walker: 99, kai_f1: 1, junk: 2, kai_champion: 0 }, decks: [{ id: '../x', cards: {} }, { id: 'pok', name: '', cards: { n_walker: 9, junk: 1 } }, { id: 'pok', cards: {} }], deck: 'gone', claimed: [1, 'a'], ledger: 'x' })!;

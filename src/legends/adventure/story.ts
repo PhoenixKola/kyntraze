@@ -4,11 +4,12 @@ import { originOf } from './data';
 
 export interface Line { who: string; text: string }
 export interface Scene { id: string; art: string; title: string; lines: Line[] }
-const HERO: Record<HeroId, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex' };
+const HERO: Record<HeroId, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex', astra: 'Astra' };
 const GREAT: Record<HeroId, string> = {
   kai: 'Every road I walked started on a relay tower. If the echoes lost their way, I want to know who turned the lights off.',
   ren: 'I climbed out of the Reliquary fire once. I’m not letting echoes burn down there forever.',
   sora: 'The seam is the only thing in the sky I never learned to read. Time I did.',
+  astra: 'Every echo still keeps its weight. If this table is losing its balance, I am the one who knows where the anchor sits.',
   vex: 'They exiled me for remembering. Fine. I remember every blow, and I’ll answer all of them.',
 };
 

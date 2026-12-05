@@ -1,4 +1,4 @@
-/** The B46 core set: 120 deckable cards (24 per hero allegiance and 24 neutral). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
+/** The core set: 144 deckable cards (24 per hero allegiance for five heroes, B66 added Astra's, and 24 neutral). Data only: every cost, target and effect is machine-readable. Fracture cards fill the one field slot. B44 ids are unchanged. */
 import type { Allegiance, CardDef, Effect, HeroId, Mark, TargetSpec, When, Who } from '../core/types';
 import { BASE, FORMS } from './champions';
 import { PASSIVES, upgradeOf } from './passives';
@@ -21,9 +21,9 @@ const on = (when: When, ...effects: Effect[]) => ({ when, effects });
 
 type Draft = Omit<CardDef, 'allegiance' | 'rarity'> & { rarity?: CardDef['rarity'] };
 const set = (allegiance: Allegiance, list: Draft[]): CardDef[] => list.map(c => ({ ...c, allegiance, rarity: c.rarity ?? (c.kind === 'champion' ? 'champion' : c.cost >= 5 || c.boost?.with ? 'epic' : c.cost >= 3 ? 'rare' : 'common') }));
-const foeActor = (art: string, o: { ranged?: boolean; big?: boolean } = {}) => ({ kind: 'foe' as const, art, ...o });
+const foeActor = (art: string, o: { ranged?: boolean; big?: boolean; own?: boolean } = {}) => ({ kind: 'foe' as const, art, ...o });
 const champion = (hero: HeroId) => ({ kind: 'champion' as const, hero, stage: 0, actor: { kind: 'hero' as const, hero }, triggers: BASE[hero].triggers, goals: BASE[hero].goals });
-const familiar = (hero: HeroId, art: 'dragon' | 'fox' | 'phoenix' | 'guardian', ranged = false) => ({ kind: 'familiar' as const, hero, actor: { kind: 'familiar' as const, art, ranged } });
+const familiar = (hero: HeroId, art: 'dragon' | 'fox' | 'phoenix' | 'guardian' | 'orvath', ranged = false) => ({ kind: 'familiar' as const, hero, actor: { kind: 'familiar' as const, art, ranged } });
 
 const KAI = set('kai', [
   { id: 'kai_champion', name: 'Kai, Kinetic Vanguard', ...champion('kai'), cost: 3, atk: 3, hp: 5, text: 'Momentum: when you play a Technique, Kai gains +1 attack this round (up to 2 times).' },
@@ -133,6 +133,33 @@ const VEX = set('vex', [
   { id: 'vex_shrine', name: 'Mirror Shrine', kind: 'fracture', cost: 4, text: 'At the start of each round, put 1 Oath Mark on the strongest enemy unit.', triggers: [on('roundStart', mark('strongest', 'oath'))] },
 ]);
 
+const ASTRA = set('astra', [
+  { id: 'astra_champion', name: 'Astra, Gravity Sovereign', ...champion('astra'), cost: 3, atk: 3, hp: 5, text: 'Gravity: the first Technique you play each round puts 1 Gravity Weight on the weakest enemy unit.' },
+  { id: 'astra_beast', name: 'Orvath, Celestial Leviathan', ...familiar('astra', 'orvath'), cost: 3, atk: 2, hp: 4, text: 'When this strikes a unit, put 1 Gravity Weight on it. Fuses with Singularity Empress Astra.', triggers: [{ when: 'strike', effects: [mark('struck', 'weight')] }] },
+  { id: 'astra_squire', name: 'Orbit Squire', kind: 'unit', cost: 1, atk: 1, hp: 2, actor: foeActor('astra_squire', { own: true }), text: 'Summon: put 1 Gravity Weight on the weakest enemy unit.', triggers: [on('summon', mark('weakest', 'weight'))] },
+  { id: 'astra_sentinel', name: 'Massbound Sentinel', kind: 'unit', cost: 3, atk: 2, hp: 6, actor: foeActor('astra_sentinel', { own: true, big: true }), text: 'At the start of each round, this gains Guard 1.', triggers: [on('roundStart', guard('self', 1))] },
+  { id: 'astra_surveyor', name: 'Gilded Surveyor', kind: 'unit', cost: 2, atk: 1, hp: 3, actor: foeActor('astra_surveyor', { own: true, ranged: true }), text: 'When this attacks, put 1 Gravity Weight on the strongest enemy unit.', triggers: [on('attack', mark('strongest', 'weight'))] },
+  { id: 'astra_keeper', name: 'Observatory Keeper', kind: 'unit', cost: 4, atk: 3, hp: 5, actor: foeActor('astra_keeper', { own: true }), text: 'Summon: your champion gains Barrier.', triggers: [on('summon', { op: 'keyword', who: 'champion', keyword: 'barrier', until: 'permanent' })] },
+  { id: 'astra_duelist', name: 'Crescent Duelist', kind: 'unit', cost: 2, atk: 3, hp: 2, actor: foeActor('astra_duelist', { own: true }), text: 'When this strikes a unit, put 1 Gravity Weight on it.', triggers: [on('strike', mark('struck', 'weight'))] },
+  { id: 'astra_adept', name: 'Gravity Adept', kind: 'unit', cost: 3, atk: 2, hp: 3, actor: foeActor('astra_adept', { own: true, ranged: true }), text: 'Summon: deal 1 damage to every enemy unit, and 1 more to each carrying Gravity Weight.', triggers: [on('summon', { op: 'damage', who: 'enemies', amount: 1, plus: { mark: 'weight', amount: 1 } })] },
+  { id: 'astra_knight', name: 'Anchor Knight', kind: 'unit', cost: 4, atk: 3, hp: 6, actor: foeActor('astra_knight', { own: true, big: true }), text: 'Summon: give another ally Guard 2.', triggers: [{ when: 'summon', target: ally('another ally', { other: true }), effects: [guard('target', 2)] }] },
+  { id: 'astra_harbinger', name: 'Astral Harbinger', kind: 'unit', cost: 5, atk: 4, hp: 5, actor: foeActor('astra_harbinger', { own: true }), text: 'Summon: put 1 Gravity Weight on every enemy unit.', triggers: [on('summon', mark('enemies', 'weight'))] },
+  { id: 'astra_colossus', name: 'Horizon Colossus', kind: 'unit', cost: 6, atk: 5, hp: 7, actor: foeActor('astra_colossus', { own: true, big: true }), text: 'Summon: remove all Gravity Weight from enemy units and deal 2 damage for each stack removed.', triggers: [on('summon', { op: 'consume', who: 'enemies', mark: 'weight', per: 2 })] },
+  { id: 'astra_shards', name: 'Orbital Shards', kind: 'technique', timing: 'deliberate', cost: 1, text: 'Deal 1 damage to an enemy unit and put 1 Gravity Weight on it.', targets: [foe()], effects: [hurt('target', 1), mark('target', 'weight')], boost: boost(1, 'Astral Dominion: put 1 more Gravity Weight on it.', mark('target', 'weight')) },
+  { id: 'astra_crush', name: 'Gravity Crush', kind: 'technique', timing: 'deliberate', cost: 2, text: 'Put 2 Gravity Weight on an enemy unit and deal 1 damage to it.', targets: [foe()], effects: [mark('target', 'weight', 2), hurt('target', 1)], boost: boost(1, 'Astral Dominion: your champion gains +1 attack this round.', buff('champion', 1)) },
+  { id: 'astra_blades', name: 'Orbit Blades', kind: 'technique', timing: 'reactive', cost: 2, text: 'Deal 2 damage to an attacking or blocking enemy unit.', targets: [fighter()], effects: [hurt('target', 2)], boost: boost(2, 'Singularity Empress: also put 1 Gravity Weight on it.', mark('target', 'weight')) },
+  { id: 'astra_collapse', name: 'Gravitic Collapse', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Remove the Gravity Weight from an enemy unit: each stack deals 3 damage.', targets: [foe('a weighted enemy unit', { marked: 'weight' })], effects: [{ op: 'consume', who: 'target', mark: 'weight', per: 3 }], boost: boost(1, 'Astral Dominion: draw 1 card.', draw(1)) },
+  { id: 'astra_horizon', name: 'Astra’s Event Horizon', kind: 'technique', timing: 'deliberate', cost: 4, text: 'Put 1 Gravity Weight on every enemy unit and exhaust the weakest enemy unit.', effects: [mark('enemies', 'weight'), { op: 'exhaust', who: 'weakest' }], boost: boost(2, 'Singularity Empress: your champion gains Barrier.', gain('champion', 'barrier')) },
+  { id: 'astra_crown', name: 'Crown of Blades', kind: 'technique', timing: 'deliberate', cost: 3, text: 'Deal 1 damage to up to 3 enemy units.', targets: [foe('enemy units', { max: 3 })], effects: [hurt('targets', 1)], boost: boost(1, 'Astral Dominion: deal 1 more damage to each.', hurt('targets', 1)) },
+  { id: 'astra_astral', name: 'Astral Horizon', kind: 'technique', timing: 'reactive', cost: 4, text: 'Give every ally Guard 1 this round and put 1 Gravity Weight on the strongest enemy unit.', effects: [guard('allies', 1), mark('strongest', 'weight')], boost: boost(1, 'Astral Dominion: draw 1 card.', draw(1)) },
+  { id: 'astra_imperial', name: 'Imperial Crush', kind: 'technique', timing: 'deliberate', cost: 5, text: 'Deal 3 damage to an enemy unit, and 3 more if it carries Gravity Weight.', targets: [foe()], effects: [{ op: 'damage', who: 'target', amount: 3, plus: { mark: 'weight', amount: 3 } }], boost: boost(2, 'Singularity Empress: deal 2 damage to the enemy Core.', { op: 'core', amount: 2 }) },
+  { id: 'astra_worldbreaker', name: 'Worldbreaker', kind: 'technique', timing: 'deliberate', cost: 6, signature: true, text: 'Signature. Deal 2 damage to every enemy unit, and 2 more to each carrying Gravity Weight.', effects: [{ op: 'damage', who: 'enemies', amount: 2, plus: { mark: 'weight', amount: 2 } }], boost: boost(2, 'Singularity Empress: deal 2 damage to the enemy Core.', { op: 'core', amount: 2 }) },
+  { id: 'astra_sigil', name: 'Anchor Sigil', kind: 'relic', cost: 2, text: 'The wearer has +1 health and gains Guard 1 at the start of each round.', grant: { hp: 1 }, triggers: [on('roundStart', guard('self', 1))] },
+  { id: 'astra_compass', name: 'Orbital Compass', kind: 'relic', cost: 2, text: 'The wearer has +1 attack. When it strikes a unit, put 1 Gravity Weight on it.', grant: { atk: 1 }, triggers: [on('strike', mark('struck', 'weight'))] },
+  { id: 'astra_halo', name: 'Fractured Halo', kind: 'relic', cost: 3, text: 'The wearer has +1 attack and +1 health. When it is defeated, draw 1 card.', grant: { atk: 1, hp: 1 }, triggers: [on('defeated', draw(1))] },
+  { id: 'astra_engine', name: 'Observatory Engine', kind: 'fracture', cost: 4, text: 'At the start of each round, put 1 Gravity Weight on the strongest enemy unit.', triggers: [on('roundStart', mark('strongest', 'weight'))] },
+]);
+
 const NEUTRAL = set('neutral', [
   { id: 'n_walker', name: 'Shardwalker', kind: 'unit', cost: 1, atk: 1, hp: 2, actor: foeActor('pursuer'), text: 'When this attacks, it gains +1 attack this round.', triggers: [{ when: 'attack', effects: [buff('self', 1)] }] },
   { id: 'n_channeler', name: 'Shard Channeler', kind: 'unit', cost: 2, atk: 2, hp: 2, actor: foeActor('channeler', { ranged: true }), text: 'Summon: deal 1 damage to an enemy unit.', triggers: [{ when: 'summon', target: foe(), effects: [hurt('target', 1)] }] },
@@ -161,7 +188,7 @@ const NEUTRAL = set('neutral', [
 ]);
 
 /** every deckable card */
-export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...NEUTRAL];
+export const CARDS: CardDef[] = [...KAI, ...REN, ...SORA, ...VEX, ...ASTRA, ...NEUTRAL];
 /** every definition by id, linked champion states included */
 /** adventure-only upgrade copies (`id+`) of every deckable card; not part of CARDS */
 export const UPGRADES: CardDef[] = CARDS.map(upgradeOf).filter((c): c is CardDef => !!c);
@@ -172,7 +199,7 @@ export const isDeckable = (c: CardDef) => c.kind !== 'form' && c.kind !== 'overd
 export const isStandard = (id: string) => Object.hasOwn(CARD, id) && CARD[id].kind !== 'form' && CARD[id].kind !== 'overdrive' && !CARD[id].base && !id.startsWith('rule_');
 export const baseId = (id: string) => CARD[id]?.base ?? id;
 export const isUnitCard = (c: CardDef) => c.kind === 'unit' || c.kind === 'champion' || c.kind === 'familiar';
-export const KEYWORDS: Record<'barrier' | 'ward' | 'breach' | 'guard' | 'exhausted' | 'brand' | 'trace' | 'oath', { name: string; text: string }> = {
+export const KEYWORDS: Record<'barrier' | 'ward' | 'breach' | 'guard' | 'exhausted' | 'brand' | 'trace' | 'oath' | 'weight', { name: string; text: string }> = {
   barrier: { name: 'Barrier', text: 'Prevents the next damage this unit would take, then is gone.' },
   ward: { name: 'Ward', text: 'Cancels the next enemy Technique that targets only this unit, then is gone. Does not stop attacks.' },
   breach: { name: 'Breach', text: 'Attack damage beyond the blocker’s health and Guard carries through to the Core. A blocker with Barrier stops it.' },
@@ -180,5 +207,6 @@ export const KEYWORDS: Record<'barrier' | 'ward' | 'breach' | 'guard' | 'exhaust
   exhausted: { name: 'Exhausted', text: 'Has attacked or blocked, or was locked down. Cannot attack or block until next round.' },
   brand: { name: 'Ash Brand', text: 'Ren’s mark (up to 3). A branded unit takes 1 extra damage every time it is damaged. Some Techniques consume the stacks.' },
   trace: { name: 'Star Trace', text: 'Sora’s mark (up to 3). Does nothing alone: Sora’s Techniques consume it or strike harder. 1 stack fades at each round’s end.' },
+  weight: { name: 'Gravity Weight', text: 'Astra’s mark (up to 3). Does nothing alone: Astra’s Techniques and units consume it or strike harder. 1 stack fades at each round’s end.' },
   oath: { name: 'Oath Mark', text: 'Vex’s mark (up to 2). Each stack gives -1 attack. 1 stack fades at each round’s end.' },
 };

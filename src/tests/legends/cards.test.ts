@@ -9,7 +9,7 @@ function table(id: string): State {
   const c = CARD[id], hero = c.allegiance === 'neutral' || c.kind === 'champion' ? null : c.allegiance, partner = c.boost?.with;
   const champ = (h: string | null | undefined) => (h ? [`${h}_champion`, { damage: 2 }] as [string, { damage: number }] : null);
   const reactive = c.timing === 'reactive';
-  const s = position({ units: [champ(hero), champ(partner), ['n_aegis', { damage: 3 }]], hand: [id] }, { units: [['n_mimic', { hp: 20, marks: { brand: 1, trace: 1, oath: 1 } }], ['n_walker', { damage: 1 }]], hand: ['n_insight'] });
+  const s = position({ units: [champ(hero), champ(partner), ['n_aegis', { damage: 3 }]], hand: [id] }, { units: [['n_mimic', { hp: 20, marks: { brand: 1, trace: 1, oath: 1, weight: 1 } }], ['n_walker', { damage: 1 }]], hand: ['n_insight'] });
   if (!reactive) return s;
   const foe = unit(s, 1, 0)!, mine = unit(s, 0, 2)!;
   return Object.assign(s, { phase: 'window', attack: { side: 1, lanes: [{ attacker: foe.iid, blocker: mine.iid, blocked: true }] }, stack: [{ id: 99000, side: 1, inst: { iid: 99001, card: 'n_insight' }, targets: [] }], initiator: 1 });

@@ -8,7 +8,7 @@ import { ANIM_FRAMES, ANIM_RANGES, CREATURE_ANIMS } from '../../legends/content/
 
 describe('creature animation frames', () => {
   it('exist for every creature card, in frames the sheet can hold', () => {
-    for (const c of CARDS) { if (c.actor?.kind !== 'foe') continue; const m = CREATURE_ANIMS[c.actor.art]; expect(m, c.id).toBeTruthy(); expect(existsSync(`public/art/legends/anim/${c.actor.art}.webp`)).toBe(true); expect(m.ox > 0 && m.ox < 1 && m.oy > 0 && m.oy <= 1).toBe(true); }
+    for (const c of CARDS) { if (c.actor?.kind !== 'foe' || (c.actor as { own?: boolean }).own) continue; const m = CREATURE_ANIMS[c.actor.art]; expect(m, c.id).toBeTruthy(); expect(existsSync(`public/art/legends/anim/${c.actor.art}.webp`)).toBe(true); expect(m.ox > 0 && m.ox < 1 && m.oy > 0 && m.oy <= 1).toBe(true); }
     expect(ANIM_RANGES.fall[1]).toBe(ANIM_FRAMES - 1);
   });
 });

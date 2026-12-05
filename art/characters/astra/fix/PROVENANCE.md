@@ -70,3 +70,45 @@ Prompt:
 A set of SIX ability-branch icons in a clean 3 columns x 2 rows grid on flat solid magenta #ff00ff, each a round painted game icon (circular dark frame with a thin antique-gold rim and a vivid painted emblem inside, bold silhouette readable at 64 px), cohesive set for ASTRA the gravity controller (palette ivory, antique gold, graphite, thin teal, warm glow). Row 1: (1) GRAVITY LENS: a glass-like lens that bends light with a slowing ring; (2) CRUSHING PRESSURE: a compressing fist-shaped field crushing inward with a heavy downward snap; (3) BINARY ORBIT: two counter-rotating rings of crescent blades around a star. Row 2: (4) TIDAL FLARE: crescent blades splashing a wave of light outward; (5) DEEP WELL: a deep dark funnel well with a bright rim pulling light down; (6) SHATTERING COLLAPSE: a collapsing sphere shattering into shards with a ring aftershock. No text, no letters, no numbers.
 ```
 
+## 2026-12-05T10:40:32.035Z - od_back4.png
+
+- File: od_back4.png (1774x887)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a245c9-aec7-7882-844e-5ec483f64a3c
+- Reference images: ref_wrap.png
+- Seconds: 57.2
+
+Prompt:
+
+```text
+Overdrive companion spirit, BACK BODY pieces, for a premium anime action game, additive-light style on PURE BLACK (#000000). The attached images show ORVATH, a celestial gravity serpent. Draw the translucent glowing spirit body of ORVATH as a GIANT serpent coil that rises like a tall arch BEHIND a standing hero: seen from the side, its thick scaled body sweeps up from the ground on the left, arcs high overhead (about twice a person's height) and descends on the right, leaving a big empty space in the middle where the hero stands; ivory-and-graphite scales with gold edge lines, teal inner glow, trailing gold crescent shards and wisps. A clean 4 columns x 3 rows grid: each COLUMN is one animation frame (the same body swaying slightly differently: frame 1 relaxed, 2 breathing in and rising, 3 peak, 4 settling), each ROW is one form: row 1 graphite-ivory-gold, row 2 silver-white and deep teal, row 3 molten gold and ivory with teal glints. Wide proportions about 1.5:1 per cell, no hero, no ground, no text.
+```
+
+## 2026-12-05T10:41:19.872Z - od_head4.png
+
+- File: od_head4.png (1448x1086)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a245ca-90bf-7eb3-b39b-873f6a884603
+- Reference images: ref_wrap.png
+- Seconds: 47.5
+
+Prompt:
+
+```text
+Overdrive companion spirit, HEAD piece, for a premium anime action game, additive-light style on PURE BLACK (#000000). The attached images show ORVATH, a celestial gravity serpent. Draw only ORVATH's translucent glowing spirit HEAD and upper neck, in side view facing RIGHT, rearing and looking forward over a hero's shoulder: crescent horns, ivory mane, calm bright teal eyes, ivory-and-gold scales, a broken gold halo ring behind the head, soft mist at the severed neck end. A clean 4 columns x 3 rows grid: each COLUMN is one animation frame (frame 1 neutral, 2 jaw slightly open and mane lifting, 3 mane at its peak, 4 settling), each ROW is one form: row 1 graphite-ivory-gold, row 2 silver-white and deep teal, row 3 molten gold and ivory with teal glints. Square cells, no body, no text.
+```
+
+## 2026-12-05T10:42:07.906Z - od_front4.png
+
+- File: od_front4.png (2148x732)
+- Codex: 0.171.0-alpha.13.2 (model: gpt-6.1-sol)
+- Thread: 01a245cb-49e7-7f21-8fd8-f296b6b29153
+- Reference images: ref_wrap.png
+- Seconds: 47.8
+
+Prompt:
+
+```text
+Overdrive companion spirit, FRONT COIL pieces, for a premium anime action game, additive-light style on PURE BLACK (#000000). The attached images show ORVATH, a celestial gravity serpent. Draw a low translucent glowing spirit coil of ORVATH's body that passes IN FRONT of a hero's feet and waist: seen from the side, a thick scaled body loop sweeping across the bottom with the tail tip curling up on the right and gold crescent shards orbiting, ivory-and-graphite scales with gold edges and teal glow. A clean 4 columns x 3 rows grid: each COLUMN is one animation frame (the coil flowing slightly differently each frame), each ROW is one form: row 1 graphite-ivory-gold, row 2 silver-white and deep teal, row 3 molten gold and ivory with teal glints. Wide flat proportions about 2.2:1 per cell, no hero, no text.
+```
+

@@ -120,6 +120,7 @@ export const ORIGINS: readonly Origin[] = [
   { hero: 'ren', name: 'Ren, Ashen Breaker', line: 'Ren came out of the Reliquary fire with a scar and a promise to break what keeps echoes in line.', relic: 'steady_ward', art: 'ad_origin_ren', realm: 'Ashen Reliquary' },
   { hero: 'sora', name: 'Sora, Starlit Archer', line: 'From above the Aetherfall, Sora saw the seam first, and knew the quiet came from there.', relic: 'scout_lens', art: 'ad_origin_sora', realm: 'Aetherfall Citadel' },
   { hero: 'vex', name: 'Vex, the Exile', line: 'Cast out of the Paradox Expanse, Vex answers every blow and remembers every one.', relic: 'campfire_kit', art: 'ad_origin_vex', realm: 'Paradox Expanse' },
+  { hero: 'astra', name: 'Astra, Gravity Sovereign', line: 'Astra drew the Aetherfall down once already, and now weighs every echo against the sky it fell from.', relic: 'seal_ledger', art: 'ad_origin_astra', realm: 'Aetherfall Citadel' },
 ];
 export const originOf = (h: HeroId) => ORIGINS.find(o => o.hero === h)!;
 

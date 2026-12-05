@@ -240,7 +240,7 @@ function endRound(c: Ctx) {
   settle(c); if ((s.phase as string) === 'over') return;
   for (const u of allUnits(s)) {
     u.roundAtk = 0; u.roundHp = 0; u.guard = 0; for (const k of ['barrier', 'ward', 'breach'] as const) if (u.keywords[k] === 'round') delete u.keywords[k];
-    for (const m of ['trace', 'oath'] as Mark[]) if (u.marks[m]) { if (--u.marks[m]! <= 0) delete u.marks[m]; }
+    for (const m of ['trace', 'oath', 'weight'] as Mark[]) if (u.marks[m]) { if (--u.marks[m]! <= 0) delete u.marks[m]; }
   }
   settle(c); if ((s.phase as string) === 'over') return;
   for (const side of [0, 1] as Side[]) { const p = s.players[side], add = Math.min(p.energy, RULES.reserveMax - p.reserve); p.energy = 0; if (add > 0) { p.reserve += add; emit(c, { type: 'bank', side, amount: add }); } }
