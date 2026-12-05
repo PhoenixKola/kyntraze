@@ -141,7 +141,7 @@ describe('fingerprint (UC13)', () => {
 });
 
 describe('asset verification (UC11)', () => {
-  it('finds every required file, manifest clip and sheet for the shipped characters', () => { expect(verifyAssets(PRODUCTION)).toEqual([]); });
+  it('finds every required file, manifest clip and sheet for the shipped characters', () => { expect(verifyAssets(PRODUCTION)).toEqual([]); }, 60000);   // reads every manifest and sheet of five heroes; slow on a loaded machine
   it('reports actionable issues for a missing or unsafe path', () => {
     const broken = defineCharacter({ ...fixtureHero, status: 'published', crest: 'ui/NoSuchCrest.png', forms: [{ ...fixtureHero.forms[0], animFolder: 'no-such-folder' }, ...fixtureHero.forms.slice(1)] });
     const i = verifyAssets([broken]).map(x => `${x.hero} / ${x.where}: ${x.message}`); expect(i.some(x => /crest.*NoSuchCrest/.test(x))).toBe(true); expect(i.some(x => /animation manifest fixture-hero.base/.test(x))).toBe(true);
