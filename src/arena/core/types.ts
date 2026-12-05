@@ -28,9 +28,9 @@ export interface MatchCfg {
   /** practice only: kits free to switch, no clock */ noClock?: boolean; fixture?: boolean; debugForms?: boolean;
 }
 export interface V2 { x: number; y: number }
-export interface ZoneS { id: number; kind: 'slow' | 'anchor'; owner: number; team: Team; x: number; y: number; r: number; t: number }
+export interface ZoneS { id: number; kind: 'slow' | 'anchor' | 'orbit'; owner: number; team: Team; x: number; y: number; r: number; t: number }
 export interface FieldS { id: number; kind: 'guard' | 'barrier'; owner: number; team: Team; x: number; y: number; nx: number; ny: number; half: number; t: number; wind: number; used: boolean }
-export interface FamS { id: number; kind: 'wyrm' | 'fox' | 'phoenix'; owner: number; team: Team; t: number; wind: number; dur: number; x: number; y: number; px: number; py: number; ex: number; ey: number; cx: number; cy: number; dx: number; dy: number; speed: number; width: number; used: boolean; variant: number }
+export interface FamS { id: number; kind: 'wyrm' | 'fox' | 'phoenix' | 'serpent'; owner: number; team: Team; t: number; wind: number; dur: number; x: number; y: number; px: number; py: number; ex: number; ey: number; cx: number; cy: number; dx: number; dy: number; speed: number; width: number; used: boolean; variant: number }
 export interface PlayerS {
   idx: number; team: Team; hero: HeroId; name: string; human: boolean;
   x: number; y: number; vx: number; vy: number; fx: number; fy: number; ax: number; ay: number;

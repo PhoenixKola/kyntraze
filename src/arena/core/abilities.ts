@@ -17,7 +17,7 @@ const finalForm = (p: PlayerS) => p.formT > 0 && p.form === HEROES[p.hero].forms
 type Handler = (m: Match, p: PlayerS, ax: number, ay: number) => number | void;
 const EXTRA = new Map<string, Handler>();
 export function registerArenaAbility(id: string, h: Handler) { if (EXTRA.has(id) || BUILTIN.has(id)) throw new Error(`arena ability "${id}" is already registered`); EXTRA.set(id, h); }
-const BUILTIN = new Set(['solar_drive', 'ember_pounce', 'comet_feint', 'celestial_arc', 'rift_step', 'fox_trail', 'void_anchor', 'sky_guard', 'guardian_reversal', 'dragon_relay', 'nine_tail', 'phoenix_lift']);
+const BUILTIN = new Set(['solar_drive', 'ember_pounce', 'comet_feint', 'celestial_arc', 'rift_step', 'fox_trail', 'void_anchor', 'sky_guard', 'guardian_reversal', 'dragon_relay', 'nine_tail', 'phoenix_lift', 'gravity_drive', 'orbital_field', 'leviathan_relay']);
 export function abilityReady(p: PlayerS, slot: 0 | 1 | 2): string | null {
   if (!p.active) return 'inactive'; if (p.stagger > 0) return 'staggered'; if (p.abilT > 0 || p.dashT > 0) return 'busy';
   const cd = slot === 2 ? p.sigCd : p.abCd[slot], def = HEROES[p.hero].abilities[slot];
@@ -26,7 +26,7 @@ export function abilityReady(p: PlayerS, slot: 0 | 1 | 2): string | null {
 
 export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
   if (m.phase !== 'live' && m.phase !== 'so_live') return; if (abilityReady(p, slot)) return;
-  const def = HEROES[p.hero].abilities[slot], [ax, ay] = aimOf(p), cdTicks = def.cd / mods(p).cdRate;
+  const def = HEROES[p.hero].abilities[slot], [ax, ay] = aimOf(p), cdSec = def.cd / mods(p).cdRate;
   p.energy -= def.cost; p.stats.boostUsed += def.cost; p.regenDelay = TUNE.regenDelay; p.stats.abilities++; p.charging = false; p.windT = 0;
   let refund = 0;
   if (!BUILTIN.has(def.id)) { const h = EXTRA.get(def.id); if (!h) throw new Error(`Arena: ability "${def.id}" of ${p.hero} has no registered handler`); refund = h(m, p, ax, ay) ?? 0; }
@@ -38,6 +38,10 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
       const dx = m.core.x - p.x, dy = m.core.y - p.y, d = hyp(dx, dy), reach = PLAYER_R + CORE_R + AB.celestial_arc.reach, side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1;
       if (d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) { m.hit(p, ax, ay, AB.celestial_arc.power * mods(p).strike, 3); m.core.curve = T(AB.celestial_arc.curveT); m.core.curveX = -ay * side * AB.celestial_arc.curve; m.core.curveY = ax * side * AB.celestial_arc.curve; p.abilT = 0; } else { refund = 0.5; m.emit({ t: 'whiff', p: p.idx }); }
       break; }
+    case 'gravity_drive': start(p, 'gravity_drive', ax, ay, T(AB.gravity_drive.dur), AB.gravity_drive.power, AB.gravity_drive.arc, AB.gravity_drive.reach); p.feintT = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1; break;
+    case 'orbital_field': m.zones.push({ id: m.nextObj++, kind: 'orbit', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.orbital_field.dist, 280), y: p.y + ay * aimDist(p, AB.orbital_field.dist, 280), r: AB.orbital_field.r * (finalForm(p) ? 1.15 : 1), t: T(AB.orbital_field.t) }); break;
+    case 'leviathan_relay': { const v = finalForm(p), side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1, len = v ? AB.leviathan_relay.lenV : AB.leviathan_relay.len;
+      m.fams.push({ id: m.nextObj++, kind: 'serpent', owner: p.idx, team: p.team, t: 0, wind: T(AB.leviathan_relay.wind), dur: T(AB.leviathan_relay.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: p.x + ax * len * 0.5 + -ay * AB.leviathan_relay.bend * side, cy: p.y + ay * len * 0.5 + ax * AB.leviathan_relay.bend * side, dx: ax, dy: ay, speed: v ? AB.leviathan_relay.speedV : AB.leviathan_relay.speed, width: v ? AB.leviathan_relay.widthV : AB.leviathan_relay.width, used: false, variant: v ? 1 : 0 }); break; }
     case 'rift_step': { if (!riftStep(m, p, ax, ay)) refund = 0.7; else p.recover = AB.rift_step.recover; break; }
     case 'fox_trail': m.zones.push({ id: m.nextObj++, kind: 'slow', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.fox_trail.dist, 260), y: p.y + ay * aimDist(p, AB.fox_trail.dist, 260), r: AB.fox_trail.r, t: T(AB.fox_trail.t) }); break;
     case 'void_anchor': m.zones.push({ id: m.nextObj++, kind: 'anchor', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.void_anchor.dist, 300), y: p.y + ay * aimDist(p, AB.void_anchor.dist, 300), r: AB.void_anchor.r, t: T(AB.void_anchor.t) }); break;
@@ -51,7 +55,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
       m.fams.push({ id: m.nextObj++, kind: 'phoenix', owner: p.idx, team: p.team, t: 0, wind: T(AB.phoenix_lift.wind), dur: T(AB.phoenix_lift.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * AB.phoenix_lift.len, ey: p.y + ay * AB.phoenix_lift.len, cx: 0, cy: 0, dx: ax, dy: ay, speed: AB.phoenix_lift.speed, width: half, used: false, variant: v ? 1 : 0 });
       for (const q of m.players) if (q.active && q.team === p.team && hyp(q.x - p.x, q.y - p.y) <= AB.phoenix_lift.radius) q.energy = Math.min(TUNE.energyMax, q.energy + pulse); break; }
   }
-  const cd = cdTicks * (1 - refund) * DT; if (slot === 2) p.sigCd = cd; else p.abCd[slot] = cd;
+  const cd = cdSec * (1 - refund); if (slot === 2) p.sigCd = cd; else p.abCd[slot] = cd;
   m.emit({ t: 'ability', p: p.idx, slot, kind: def.id }); m.gain(p, 1.5, 'cast');
 }
 
@@ -76,6 +80,9 @@ export function tickAction(m: Match, p: PlayerS) {
     const sp = k === 'solar_drive' ? AB.solar_drive.speed : AB.ember_pounce.speed; p.vx = p.abilDx * sp * mods(p).speed; p.vy = p.abilDy * sp * mods(p).speed; p.fx = p.abilDx; p.fy = p.abilDy;
     if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, p.abilArc, p.abilReach, 4)) p.abilHit = true;
     for (const q of m.players) if (q.active && q.team !== p.team && hyp(q.x - p.x, q.y - p.y) < PLAYER_R * 2 + 4) { const [nx, ny] = unit(q.x - p.x, q.y - p.y); if (k === 'ember_pounce') m.stagger(q, AB.ember_pounce.stagger, nx * 120, ny * 120); else { q.vx += nx * AB.solar_drive.shove * 0.35; q.vy += ny * AB.solar_drive.shove * 0.35; } }
+  } else if (k === 'gravity_drive') {
+    p.vx = p.abilDx * AB.gravity_drive.speed * mods(p).speed; p.vy = p.abilDy * AB.gravity_drive.speed * mods(p).speed; p.fx = p.abilDx; p.fy = p.abilDy;
+    if (!p.abilHit && m.hitIfInReach(p, p.abilDx, p.abilDy, p.abilPow * mods(p).strike, p.abilArc, p.abilReach, 4)) { p.abilHit = true; m.core.curve = T(AB.gravity_drive.bendT); m.core.curveX = -p.abilDy * p.feintT * AB.gravity_drive.bend; m.core.curveY = p.abilDx * p.feintT * AB.gravity_drive.bend; }
   } else if (k === 'comet_feint') {
     const total = T(AB.comet_feint.delay) + T(0.1), el = total - p.abilT, stepT = T(AB.comet_feint.stepDur);
     if (el <= stepT) { const sx = -p.abilDy * p.feintT, sy = p.abilDx * p.feintT; p.vx = sx * (AB.comet_feint.step / AB.comet_feint.stepDur); p.vy = sy * (AB.comet_feint.step / AB.comet_feint.stepDur); }
@@ -86,14 +93,14 @@ export function tickAction(m: Match, p: PlayerS) {
 
 /** Zones, fields and familiars: advance, then act on the core and rivals. */
 export function tickObjects(m: Match) {
-  for (const z of m.zones) { z.t--; for (const q of m.players) if (q.active && q.team !== z.team && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5) q.zoneSlow = Math.min(q.zoneSlow, z.kind === 'slow' ? AB.fox_trail.slow : AB.void_anchor.slow); }
+  for (const z of m.zones) { z.t--; for (const q of m.players) if (q.active && q.team !== z.team && hyp(q.x - z.x, q.y - z.y) < z.r + PLAYER_R * 0.5) q.zoneSlow = Math.min(q.zoneSlow, z.kind === 'slow' ? AB.fox_trail.slow : z.kind === 'orbit' ? AB.orbital_field.slow : AB.void_anchor.slow); }
   m.zones = m.zones.filter(z => z.t > 0);
   for (const f of m.fields) { f.t--; if (f.wind > 0) f.wind--; if (f.kind === 'barrier' && f.wind === 0 && !f.used && f.t === T(AB.guardian_reversal.t) - 1) pulse(m, f); }
   m.fields = m.fields.filter(f => f.t > 0);
   for (const f of m.fams) {
     if (f.wind > 0) { f.wind--; continue; } f.t++;
     const u = Math.min(1, f.t / f.dur); let px = f.x, py = f.y, tx = f.dx, ty = f.dy;
-    if (f.kind === 'fox') { const a = 1 - u; px = a * a * f.px + 2 * a * u * f.cx + u * u * f.ex; py = a * a * f.py + 2 * a * u * f.cy + u * u * f.ey; [tx, ty] = unit(2 * a * (f.cx - f.px) + 2 * u * (f.ex - f.cx), 2 * a * (f.cy - f.py) + 2 * u * (f.ey - f.cy), f.dx, f.dy); }
+    if (f.kind === 'fox' || f.kind === 'serpent') { const a = 1 - u; px = a * a * f.px + 2 * a * u * f.cx + u * u * f.ex; py = a * a * f.py + 2 * a * u * f.cy + u * u * f.ey; [tx, ty] = unit(2 * a * (f.cx - f.px) + 2 * u * (f.ex - f.cx), 2 * a * (f.cy - f.py) + 2 * u * (f.ey - f.cy), f.dx, f.dy); }
     else { px = f.px + (f.ex - f.px) * u; py = f.py + (f.ey - f.py) * u; }
     f.x = px; f.y = py;
     if (!f.used) {
@@ -129,7 +136,8 @@ export function fieldCollide(m: Match, f: FieldS): boolean {
 export function zoneCore(m: Match) {
   const c = m.core;
   for (const z of m.zones) { const dx = z.x - c.x, dy = z.y - c.y, d = hyp(dx, dy); if (d >= z.r + CORE_R) continue;
-    if (z.kind === 'anchor') { const [nx, ny] = unit(dx, dy); const s = AB.void_anchor.pull * DT * Math.min(1, d / z.r + 0.2); c.vx = c.vx * AB.void_anchor.drag + nx * s; c.vy = c.vy * AB.void_anchor.drag + ny * s; }
+    if (z.kind === 'orbit') { const sp = hyp(c.vx, c.vy); if (sp > 60) { const sg = z.team === 0 ? 1 : -1, turn = Math.min(AB.orbital_field.maxTurn, (520 * DT) / sp) * sg * Math.min(1, 1.2 - d / (z.r + CORE_R)), cs = Math.cos(turn), sn = Math.sin(turn); const nvx = c.vx * cs - c.vy * sn, nvy = c.vx * sn + c.vy * cs; c.vx = nvx; c.vy = nvy; } }   // a pure rotation: it bends the path and never adds speed
+    else if (z.kind === 'anchor') { const [nx, ny] = unit(dx, dy); const s = AB.void_anchor.pull * DT * Math.min(1, d / z.r + 0.2); c.vx = c.vx * AB.void_anchor.drag + nx * s; c.vy = c.vy * AB.void_anchor.drag + ny * s; }
     else { c.vx *= 0.975; c.vy *= 0.975; } }
 }
 export const GOALS = { GOAL_TOP, GOAL_BOT, goalX };

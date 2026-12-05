@@ -103,6 +103,7 @@ export class Bot {
       case 'kai': if (role === 0 && R(0) && dc < 260 && along > 40 && dc > 70) return 0; if (role === 0 && R(1) && foeNear && dc < 200) return 1; if (R(2) && along > 80 && along < 360 && Math.abs(-(c.x - p.x) * ay + (c.y - p.y) * ax) < 90 && this.headingAt({ x: c.x, y: c.y, vx: ax * 600, vy: ay * 600 }, goalX(p.team === 0 ? 1 : 0))) return 2; break;
       case 'ren': if (role !== 1 && R(0) && dc < 250 && along > 30 && dc > 70) return 0; if (R(1) && foeNear && role !== 1) return 1; if (R(2) && role === 0 && along > 60 && along < 380 && Math.abs(-(c.x - p.x) * ay + (c.y - p.y) * ax) < 100) return 2; break;
       case 'sora': if (R(0) && dc < 120 && role !== 2) return 0; if (R(1) && (threat || (role === 2 && dc < 260))) return 1; if (R(2) && role !== 2 && along > 60 && along < 400 && Math.abs(-(c.x - p.x) * ay + (c.y - p.y) * ax) < 80) return 2; break;
+      case 'astra': if (R(0) && role !== 2 && dc < 110 && along > 20 && along < 90) return 0; if (R(1) && (threat || (role === 2 && dc < 260))) return 1; if (R(2) && role !== 2 && along > 100 && along < 360 && Math.abs(-(c.x - p.x) * ay + (c.y - p.y) * ax) < 70) return 2; break;
       case 'vex': if (R(0) && role === 2 && threat && dc > 300) return 0; if (R(1) && (threat || (role === 2 && dc < 240))) return 1; if (R(2) && threat && hyp(c.x - goalX(p.team), 0) < 520) return 2; break;
     }
     void m; void AB; void HEROES; return -1;

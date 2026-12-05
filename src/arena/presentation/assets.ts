@@ -2,6 +2,7 @@
 import { ASSET_BASE } from '../../app/assetBase';
 import { HEROES } from '../content/kits';
 import type { HeroId } from '../core/types';
+import { activeRegistry } from '../../characters/resolve';
 
 export const arenaArt = (p: string) => `${ASSET_BASE}art/arena/${p}`;
 const imgs = new Map<string, Promise<HTMLImageElement | null>>(), done = new Map<string, HTMLImageElement>();
@@ -35,24 +36,28 @@ export function loadHeroPack(hero: HeroId, form: number): Promise<HeroPack> {
   const job = (async () => {
     await Promise.all(DIRS.map(async d => {
       const m = await loadJson<Manifest>(`${ASSET_BASE}art/${art}/${d}/manifest.json`); if (!m) return; pack.manifests[d] = m;
-      await Promise.all(CLIPS.map(async c => { const info = m.animations[c]; if (!info) return; const im = await loadImg(`${ASSET_BASE}art/${art}/${d}/${info.sheet}`); if (im) pack.sheets.set(`${d}:${c}`, im); }));
+      await Promise.all([...CLIPS, ...ALIAS_NAMES].map(async c => { const info = m.animations[c]; if (!info) return; const im = await loadImg(`${ASSET_BASE}art/${art}/${d}/${info.sheet}`); if (im) pack.sheets.set(`${d}:${c}`, im); }));
     }));
     pack.ready = true; packs.set(k, pack); return pack;
   })();
   packLoads.set(k, job); return job;
 }
+/** A hero authored after the Kai-family rigs names its clips for the Rush runtime (Strike, CastQ ...): the sport asks for the Kai names and falls back through these before it falls back to Idle. */
+export const CLIP_ALIAS: Partial<Record<Clip, readonly string[]>> = { BasicPunch: ['Strike'], Beam: ['CastE'], Sphere: ['CastR', 'CastQ'], TxGuard: ['CastQ'], TxWindup: ['CastQ'], Lunge: ['Dash'] };
+const ALIAS_NAMES = [...new Set(Object.values(CLIP_ALIAS).flat())];
 export function clipOf(pack: HeroPack, dir: Dir, clip: Clip): { info: ClipInfo; img: HTMLImageElement; clip: Clip } | null {
   const m = pack.manifests[dir]; if (!m) return null;
-  for (const c of [clip, 'Idle'] as Clip[]) { const info = m.animations[c], img = pack.sheets.get(`${dir}:${c}`); if (info && img) return { info, img, clip: c }; }
+  for (const c of [clip, ...(CLIP_ALIAS[clip] ?? []), 'Idle'] as string[]) { const info = m.animations[c], img = pack.sheets.get(`${dir}:${c}`); if (info && img) return { info, img, clip: clip === c ? clip : (c as Clip) }; }
   return null;
 }
-export const hasClip = (pack: HeroPack, dir: Dir, clip: Clip) => !!pack.manifests[dir]?.animations[clip] && pack.sheets.has(`${dir}:${clip}`);
+export const hasClip = (pack: HeroPack, dir: Dir, clip: Clip) => [clip, ...(CLIP_ALIAS[clip] ?? [])].some(c => !!pack.manifests[dir]?.animations[c] && pack.sheets.has(`${dir}:${c}`));
 
 export interface FamSheet { fw: number; fh: number; cols: number; rows: number; px: number; py: number }
-export const FAM_KEYS: Record<HeroId, string> = { kai: 'dragon', ren: 'fox', sora: 'phoenix', vex: 'guardian' };
+/** the companion sheet key is the canonical companion id of the hero (dragon, fox, phoenix, guardian, orvath ...) */
+export const FAM_KEYS = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id ?? 'dragon' });
 export async function loadFam(hero: HeroId, form: number): Promise<{ img: HTMLImageElement; meta: FamSheet } | null> {
   const meta = (await loadJson<Record<string, FamSheet>>(`${ASSET_BASE}art/fam/manifest.json`))?.[FAM_KEYS[hero]]; if (!meta) return null;
-  const f = Math.min(form, hero === 'kai' ? 3 : 2), img = await loadImg(`${ASSET_BASE}art/fam/${FAM_KEYS[hero]}_f${f}.webp`); return img ? { img, meta } : null;
+  const f = Math.min(form, (activeRegistry().get(hero)?.forms.length ?? 3) - 1), img = await loadImg(`${ASSET_BASE}art/fam/${FAM_KEYS[hero]}_f${f}.webp`); return img ? { img, meta } : null;
 }
 
 export interface ArenaImages { plate: HTMLImageElement | null; rect: [number, number, number, number]; core: HTMLImageElement | null; burst: HTMLImageElement | null }

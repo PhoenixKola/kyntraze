@@ -5,7 +5,7 @@ export interface FormMods { speed: number; strike: number; cdRate: number; boost
 export interface FormDef { id: string; name: string; art: string; threshold: number; mods: FormMods; blurb: string }
 export interface AbilityDef { id: string; name: string; slot: 0 | 1 | 2; cd: number; cost: number; blurb: string; icon: string; tags: string[] }
 export interface HeroDef {
-  id: HeroId; name: string; title: string; role: string; accent: string; style: string; familiar: string; familiarKind: 'wyrm' | 'fox' | 'phoenix' | 'guardian';
+  id: HeroId; name: string; title: string; role: string; accent: string; style: string; familiar: string; familiarKind: 'wyrm' | 'fox' | 'phoenix' | 'guardian' | 'serpent';
   stats: { power: number; speed: number; control: number; defense: number }; blurb: string;
   forms: FormDef[]; abilities: [AbilityDef, AbilityDef, AbilityDef];
 }
@@ -70,6 +70,20 @@ export const HEROES: Record<string, HeroDef> = {
       { id: 'guardian_reversal', name: 'Guardian Reversal', slot: 2, cd: 28, cost: 35, icon: 'guardian', blurb: 'The Abyssal Warden raises a timed barrier that reverses the core once.', tags: ['familiar', 'barrier'] },
     ],
   },
+  astra: {
+    id: 'astra', name: 'ASTRA', title: 'Gravity Sovereign', role: 'Playmaker', accent: '#e0b24a', style: 'Control: bent trajectories, orbit fields and a curved relay.', familiar: 'Orvath', familiarKind: 'serpent',
+    stats: { power: 3, speed: 3, control: 5, defense: 3 }, blurb: 'Astra shapes the play. Gravity Drive redirects the core with a controlled bend, Orbital Field curls it around a point, and Orvath carries a previewed relay.',
+    forms: [
+      { id: 'base', name: 'Gravity Sovereign', art: 'astra', threshold: 0, mods: BASE_MODS, blurb: 'Patient, precise controller.' },
+      { id: 'astral-dominion', name: 'Astral Dominion', art: 'astra-f1', threshold: 40, mods: M(1.05, 1.06, 1.1, 0.93, 5, 10), blurb: 'Dominion poise: tighter field timing, quicker cooldowns.' },
+      { id: 'singularity-empress', name: 'Singularity Empress', art: 'astra-f2', threshold: 80, mods: M(1.06, 1.08, 1.12, 0.9, 7, 9), blurb: 'Empress: a longer, wider Leviathan Relay and a broader field.' },
+    ],
+    abilities: [
+      { id: 'gravity_drive', name: 'Gravity Drive', slot: 0, cd: 8, cost: 15, icon: 'burst', blurb: 'A short burst along your aim. If the core is in reach it is struck and bent a little toward your side input.', tags: ['burst', 'curve'] },
+      { id: 'orbital_field', name: 'Orbital Field', slot: 1, cd: 11, cost: 20, icon: 'orbit', blurb: 'A small field that curls the core around its centre. Rivals who cross it are only slightly slowed.', tags: ['zone', 'curve'] },
+      { id: 'leviathan_relay', name: 'Leviathan Relay', slot: 2, cd: 25, cost: 35, icon: 'serpent', blurb: 'Orvath follows a previewed curve and redirects the core once.', tags: ['familiar', 'redirect'] },
+    ],
+  },
 };
 export const KIT_COUNT = Object.values(HEROES).reduce((n, h) => n + h.forms.length, 0);
 export const heroForms = (h: HeroId) => HEROES[h].forms;
@@ -108,5 +122,8 @@ export const AB = {
   phoenix_lift: { len: 420, half: 40, halfV: 55, dur: 0.55, speed: 820, pulse: 25, pulseV: 40, radius: 320, wind: 0.2 },
   rift_step: { dist: 230, minDist: 40, recover: 0.1 },
   void_anchor: { dist: 160, r: 70, t: 2.2, pull: 900, drag: 0.96, slow: 0.7 },
+  gravity_drive: { dur: 0.22, speed: 640, power: 680, arc: 0.45, reach: 26, bend: 300, bendT: 0.5 },
+  orbital_field: { dist: 150, r: 84, t: 2.4, maxTurn: 0.045, slow: 0.9 },
+  leviathan_relay: { len: 400, bend: 120, dur: 0.55, speed: 880, width: 46, wind: 0.25, lenV: 470, speedV: 960, widthV: 56 },
   guardian_reversal: { dist: 120, half: 100, halfV: 130, t: 0.9, wind: 0.25, push: 320, stagger: 0.3, pushR: 130, pushRV: 170 },
 } as const;

@@ -7,7 +7,7 @@ import type { PV, RView } from './snapshot';
 
 export interface ViewOpts { reducedMotion: boolean; reducedFx: boolean; shake: boolean; colorblind: boolean; coreSkin: number; trail: number; localSeats: number[]; showHints: boolean }
 export const TEAM_COL = (t: Team, cb: boolean) => (cb ? (t === 0 ? '#3b8dff' : '#ffa31a') : t === 0 ? '#2fe3d1' : '#ff4f9a');
-const HERO_COL: Record<string, string> = { kai: '#eeb56c', ren: '#ff4a3d', sora: '#59b8ff', vex: '#a070ff' };
+const HERO_COL: Record<string, string> = { kai: '#eeb56c', ren: '#ff4a3d', sora: '#59b8ff', vex: '#a070ff', astra: '#e0b24a' };
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; col: string; add: boolean; kind: 'spark' | 'ring' | 'glow' | 'conf' | 'burst' | 'streak'; rot?: number; grow?: number }
 interface Anim { clip: Clip; t0: number; dir: Dir; strikeAt: number; cast: { clip: Clip; until: number } | null; prevWind: boolean; prevForm: number; xform: number; joy: number }
 const TRAIL_STYLES = ['#ffe9a8', '#ff8a4a', '#6ff0e4', '#c79cff'];
@@ -41,7 +41,7 @@ export class ArenaView {
       case 'wall': if (fxOn && e.speed > 380) this.sparks(e.x, e.y, '#fff2c0', 6, 200); break;
       case 'pad': { const pd = PADS[e.pad]; if (pd) this.ring(pd.x, pd.y, '#9cf6ff', pd.big ? 80 : 56, 0.5); break; }
       case 'dash': { const p = P(e.p); if (p) { this.ring(p.x, p.y, TEAM_COL(p.team, this.opts.colorblind), 70, 0.3); for (let i = 0; i < 4; i++) this.ghosts.push({ x: p.x, y: p.y, pv: p, t: 0.26 + i * 0.02 }); } break; }
-      case 'ability': { const p = P(e.p); if (!p) break; const a = this.anim(p); const kind = e.kind; a.cast = { clip: kind.startsWith('sky') || kind === 'guardian_reversal' ? 'TxGuard' : kind === 'phoenix_lift' || kind === 'dragon_relay' || kind === 'nine_tail' ? 'Sphere' : kind === 'celestial_arc' || kind === 'fox_trail' || kind === 'void_anchor' ? 'Beam' : 'Dash', until: this.frameClock + 0.5 }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, HERO_COL[p.hero], 110, 0.4); if (fxOn) this.sparks(rv.core.x, rv.core.y, HERO_COL[p.hero], 16, 380); this.shake(4, 0.15); } else this.abilityFx(p, e.slot, kind); break; }
+      case 'ability': { const p = P(e.p); if (!p) break; const a = this.anim(p); const kind = e.kind; a.cast = { clip: kind.startsWith('sky') || kind === 'guardian_reversal' ? 'TxGuard' : kind === 'phoenix_lift' || kind === 'dragon_relay' || kind === 'nine_tail' || kind === 'leviathan_relay' ? 'Sphere' : kind === 'celestial_arc' || kind === 'fox_trail' || kind === 'void_anchor' || kind === 'orbital_field' ? 'Beam' : 'Dash', until: this.frameClock + 0.5 }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, HERO_COL[p.hero], 110, 0.4); if (fxOn) this.sparks(rv.core.x, rv.core.y, HERO_COL[p.hero], 16, 380); this.shake(4, 0.15); } else this.abilityFx(p, e.slot, kind); break; }
       case 'form': { const p = P(e.p); if (!p) break; const a = this.anim(p); if (e.on) { a.xform = this.frameClock + 0.9; this.awaken(p); } else this.ring(p.x, p.y, HERO_COL[p.hero], 70, 0.3); break; }
       case 'stagger': { const p = P(e.p); if (p) this.sparks(p.x, p.y, '#ffffff', 8, 220); break; }
       case 'goal': this.goalFx(e.team, rv); break;
@@ -177,10 +177,10 @@ export class ArenaView {
   private drawZones(rv: RView) {
     const c = this.ctx, s = this.s, now = this.frameClock;
     for (const z of rv.zones) {
-      const x = this.ox + z.x * s, y = this.oy + z.y * s, r = z.r * s, col = z.kind === 'anchor' ? '#b38aff' : '#ff8a4a', fade = Math.min(1, z.t / 40);
-      c.save(); c.globalAlpha = 0.85 * fade; const g = c.createRadialGradient(x, y, r * 0.1, x, y, r); g.addColorStop(0, z.kind === 'anchor' ? 'rgba(120,70,220,0.5)' : 'rgba(255,120,60,0.36)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      const x = this.ox + z.x * s, y = this.oy + z.y * s, r = z.r * s, col = z.kind === 'anchor' ? '#b38aff' : z.kind === 'orbit' ? '#e0b24a' : '#ff8a4a', fade = Math.min(1, z.t / 40);
+      c.save(); c.globalAlpha = 0.85 * fade; const g = c.createRadialGradient(x, y, r * 0.1, x, y, r); g.addColorStop(0, z.kind === 'anchor' ? 'rgba(120,70,220,0.5)' : z.kind === 'orbit' ? 'rgba(224,178,74,0.34)' : 'rgba(255,120,60,0.36)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
       c.strokeStyle = col; c.lineWidth = Math.max(2, 3 * s); c.setLineDash([10 * s, 8 * s]); c.lineDashOffset = this.opts.reducedMotion ? 0 : -now * 30 * s * (z.kind === 'anchor' ? -1 : 1); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-      if (z.kind === 'anchor') { c.beginPath(); c.arc(x, y, r * 0.42, 0, Math.PI * 2); c.stroke(); } c.restore();
+      if (z.kind === 'anchor') { c.beginPath(); c.arc(x, y, r * 0.42, 0, Math.PI * 2); c.stroke(); } if (z.kind === 'orbit') { c.setLineDash([]); for (let i = 0; i < 3; i++) { const a = now * 2.2 * (z.team === 0 ? 1 : -1) + (i / 3) * Math.PI * 2; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, Math.max(3, 6 * s), 0, Math.PI * 2); c.fillStyle = '#fff2c0'; c.fill(); } } c.restore();
     }
     for (const f of rv.fields) {
       const x = this.ox + f.x * s, y = this.oy + f.y * s, tx = -f.ny, ty = f.nx, hl = f.half * s, col = f.kind === 'guard' ? '#7fd0ff' : '#b38aff', fade = Math.min(1, f.t / 20), tele = f.wind > 0;
@@ -194,7 +194,7 @@ export class ArenaView {
       const x0 = this.ox + f.px * s, y0 = this.oy + f.py * s, x1 = this.ox + f.ex * s, y1 = this.oy + f.ey * s, owner = rv.players[f.owner], col = owner ? HERO_COL[owner.hero] : '#fff', tele = f.wind > 0;
       if (tele || f.t < f.dur) {
         c.save(); c.globalAlpha = tele ? 0.5 + 0.2 * Math.sin(this.frameClock * 14) : 0.22; c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 10 * s; c.lineWidth = Math.max(3, (f.kind === 'phoenix' ? f.width * 2 : 8) * s); c.lineCap = 'round'; if (tele) c.setLineDash([12 * s, 10 * s]);
-        c.beginPath(); c.moveTo(x0, y0); if (f.kind === 'fox') c.quadraticCurveTo(this.ox + f.cx * s, this.oy + f.cy * s, x1, y1); else c.lineTo(x1, y1); c.stroke(); c.restore();
+        c.beginPath(); c.moveTo(x0, y0); if (f.kind === 'fox' || f.kind === 'serpent') c.quadraticCurveTo(this.ox + f.cx * s, this.oy + f.cy * s, x1, y1); else c.lineTo(x1, y1); c.stroke(); c.restore();
       }
       if (!tele && f.t < f.dur + 6 && owner) {
         const key = `${owner.hero}:${owner.tier}`; if (!this.famImg.has(key)) { this.famImg.set(key, null); void loadFam(owner.hero, owner.tier).then(v => this.famImg.set(key, v)); }
@@ -211,7 +211,7 @@ export class ArenaView {
     const goalCelebrate = (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && (rv.phase === 'ended' ? rv.winner === p.team : rv.score[p.team] > 0 && this.lastScorer === p.team);
     if (p.stagger > 0) return { clip: 'Hurt', frame: Math.floor((0.45 - p.stagger) * 20), loop: false };
     if (a.xform > now && pack && hasClip(pack, a.dir, 'Transform')) return { clip: 'Transform', frame: Math.floor((0.9 - (a.xform - now)) * 20), loop: false };
-    if (p.abilT > 0 && (p.abilKind === 'solar_drive' || p.abilKind === 'ember_pounce' || p.abilKind === 'comet_feint')) return { clip: p.abilKind === 'comet_feint' ? 'Dash' : 'Dash', frame: Math.floor(((now - a.strikeAt) * 22)), loop: false };
+    if (p.abilT > 0 && (p.abilKind === 'solar_drive' || p.abilKind === 'ember_pounce' || p.abilKind === 'comet_feint' || p.abilKind === 'gravity_drive')) return { clip: p.abilKind === 'comet_feint' ? 'Dash' : 'Dash', frame: Math.floor(((now - a.strikeAt) * 22)), loop: false };
     if (a.cast && a.cast.until > now) return { clip: a.cast.clip, frame: Math.floor((0.5 - (a.cast.until - now)) * 40), loop: false };
     if (p.dashT > 0) return { clip: 'Dash', frame: Math.floor((8 - p.dashT) * 1.4), loop: false };
     if (p.windT > 0 || p.contactT > 0) { return { clip: 'BasicPunch', frame: 2 + Math.floor((now - a.strikeAt) * 38), loop: false }; }
