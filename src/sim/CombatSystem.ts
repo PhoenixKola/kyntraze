@@ -18,6 +18,7 @@ import { stepById } from '../b22/plan';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { b22PostDamage, b22PreDamage, type HitOpts } from './B22Hooks';
 import { noteBossKill } from './B22Mastery';
+import { wardFactor, bondBossDown } from './BondRun';
 import { vexIntercept } from './VexSystem';
 import { vexFormIntercept } from './VexCombat';
 import { downFighter } from './CoopSystem';
@@ -34,7 +35,7 @@ export function damagePlayer(state: GameState, damage: number, src = 'contact', 
     let from: { x: number; y: number } | undefined, best = Infinity; for (const e of state.enemies) { if (e.hp <= 0) continue; const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2; if (d < best) { best = d; from = e; } }
     if (tryPerfectEvasion(state, from)) return false;
   }
-  p.hp = Math.max(0, p.hp - Math.max(0, damage) * state.mods.armor * state.run.damageTakenMult * lfMul(state, 'taken') * (state.b22.dawnT > 0 ? 0.65 : 1)); p.invulnerable = RULES.contactInvulnerability; state.b22.bossHurt = true;
+  p.hp = Math.max(0, p.hp - Math.max(0, damage) * wardFactor(state, damage) * state.mods.armor * state.run.damageTakenMult * lfMul(state, 'taken') * (state.b22.dawnT > 0 ? 0.65 : 1)); p.invulnerable = RULES.contactInvulnerability; state.b22.bossHurt = true;
   state.lastHit = { src, t: state.time };
   state.impacts.push({ id: state.nextId++, kind: 'hurt', x: p.x, y: p.y, ttl: 0.4, life: 0.4, heavy: damage >= 20 });
   interruptOnHit(state);
@@ -126,7 +127,7 @@ function bossDefeated(state: GameState, boss: Enemy) {
   state.hazards = state.hazards.filter(h => h.owner !== boss.id);
   state.enemyShots = state.enemyShots.filter(s => s.kind !== 'prism' && s.owner !== boss.id);
   state.bossesDefeated++; state.lastBossDefeatAt = state.time; state.encounter.doneAt[stepId] = state.time;
-  noteBossKill(state, boss);
+  noteBossKill(state, boss); bondBossDown(state, boss.kind);
   if (plan.unlocks && state.hero !== 'kai' && state.hero !== 'vex' && boss.kind === ASCEND.unlockBoss && !state.heroFormUnlocked) {   // B19: the Warden unlocks THIS runner's transformation (Kai's Cometheart is only ever unlocked by Kai)
     state.heroFormUnlocked = true; state.heroFormUnlockedNow = true; state.player.drive = 100;
     state.announce = { id: 'ascend', text: `${HERO_KIT[state.hero as 'ren' | 'sora'].form.toUpperCase()} UNLOCKED`, sub: 'Full Drive + F awakens your transformation', at: state.time + 2.5 };

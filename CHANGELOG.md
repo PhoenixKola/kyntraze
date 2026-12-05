@@ -1,5 +1,13 @@
 # Changelog
 
+## B68 Celestial Bonds (companion growth)
+
+- Five companions grow through three stages (ten new creature designs, ImageGen, magenta-keyed), earned by two of three trials per tier (Warden / assists + survival / Overdrive merges; Seraph / Odyssey realms / two other bosses). Progress is local, per owner, with three isolated stores (normal, `?unlock=all`, QA), backup and corrupt-store recovery, and merge-by-maximum export/import.
+- Celestial Sanctuary Bond Shrine in the Nexus: companion carousel, stage and hero-form previews, growth ceremony (reduced-effects path), trials, Bond Art cards, Greet / Cheer / Rest, data panel. The Nexus follower wears the chosen body.
+- Ten Bond Arts (opt-in "Bond Arts" run rule, unranked, solo/couch, no meter or ultimate credit), per-fighter in co-op, deterministic. Spirit armour when the fused beast is merged at Stage II/III.
+- Per-mode capability map (`MODE_CAPS`), `registerBond` for future heroes, `src/tests/bonds`.
+- Docs: `docs/project/B68-STATUS.md`.
+
 ## B66 Astra in every mode (Tactics, Legends, Convergence, Beasts, Arena)
 
 - Tactics: recruit scene, three forms, Gravity Weight, Worldbreaker ultimate, four links, Orvath familiar, two trials.

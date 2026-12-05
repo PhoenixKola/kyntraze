@@ -76,7 +76,7 @@ export interface HeroFx { /** B65: Astra's live gravity objects (shards, orbit b
 /** Celestial Familiars: the small beast that fights beside a hero and fuses into them during Overdrive. Plain numbers only (it travels in snapshots). `t` = seconds in `mode`; `k` = 0 first summon / 1 return after Overdrive. */
 export type FamMode = 'reform' | 'follow' | 'windup' | 'strike' | 'recover' | 'merge' | 'gone';
 export interface FamPend { at: number; t0: number; id: number; dmg: number; sx: number; sy: number; tx: number; ty: number }
-export interface Familiar { x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
+export interface Familiar { /** B68 Rift Guard: the ward is up until this run time */ bw?: number; x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
 export interface GameState {
   /** B55 Fracture Odyssey: the journey (absent in every other mode) */ odyssey?: OdyState;
   /** Celestial Familiars: this fighter's companion (absent until its first summon) */ fam?: Familiar;

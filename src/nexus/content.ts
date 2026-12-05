@@ -9,7 +9,7 @@ export type Ambient = 'motes' | 'embers' | 'leaves' | 'fireflies' | 'mist' | 'co
 export interface Anchor { id: string; at: Pt; face: Dir }
 export interface Exit { id: string; to: SpaceId; at: Pt; r: number; label: string; /** anchor id in the target space the player arrives on */ arrive: string; face: Dir }
 export interface Portal { game: GameId; /** base of the structure, on its dais */ at: Pt; /** drawn height in world units */ h: number; /** where the avatar stands to use it */ spot: Pt; r: number }
-export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally' | 'gravity';
+export type MomentId = 'compass' | 'altar' | 'routemap' | 'cards' | 'holotable' | 'creature' | 'rally' | 'gravity' | 'bonds';
 export interface Spot { id: string; at: Pt; r: number; label: string; moment: MomentId; lines: string[]; block?: Ellipse }
 export interface DecorDef { /** index of the cell in the district decor sheet (0..5) */ cell: number; at: Pt; h: number; anim: 'sway' | 'bob' | 'pulse' | 'flicker' | 'orbit' | 'none'; /** drawn above everything (sky elements) */ sky?: boolean; flip?: boolean; phase?: number }
 export interface HostDef { id: string; name: string; role: string; cell: number; at: Pt; h: number; r: number; face: Dir }
@@ -60,7 +60,8 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
     host: { id: 'qell', name: 'Qell', role: 'Council strategist', cell: 3, at: [1100, 600], h: 175, r: 90, face: 'west' }, decor: [], ambient: ['constellation', 'scan', 'motes'] },
   beasts: { id: 'beasts', name: 'Celestial Sanctuary', kicker: 'Fracture Beasts', accent: '#5fd29a', plate: 'art/nexus/beasts.webp', ...D.beasts, walk: ground(D.beasts.top), block: [],
     anchors: anchorsFor('beasts', D.beasts.top, D.beasts.dais.cx), exits: [toPlaza('beasts')], portal: portalFor('beasts', D.beasts.dais.cx, D.beasts.top, D.beasts.dais.cy + 26, 400),
-    spots: [{ id: 'creature', at: [430, 640], r: 84, label: 'Greet the creatures', moment: 'creature', lines: ['They only come as close as they are comfortable with. Stay still and let them decide.'] }],
+    spots: [{ id: 'creature', at: [430, 640], r: 84, label: 'Greet the creatures', moment: 'creature', lines: ['They only come as close as they are comfortable with. Stay still and let them decide.'] },
+      { id: 'bonds', at: [1052, 846], r: 96, label: 'Visit the Bond Shrine', moment: 'bonds', lines: ['Five perches, one for every companion. They grow with the trust you earn together.'], block: { cx: 1052, cy: 774, rx: 112, ry: 30 } }],
     host: { id: 'maro', name: 'Maro', role: 'Sanctuary keeper', cell: 4, at: [1130, 600], h: 175, r: 90, face: 'west' }, heroPost: { hero: 'sora', path: [[620, 690], [900, 740], [1010, 660]], dwell: 3.8 },
     decor: [], ambient: ['leaves', 'fireflies', 'glints'] },
   arena: { id: 'arena', name: 'Grand Stadium', kicker: 'Fracture Arena', accent: '#58a6ff', plate: 'art/nexus/arena.webp', ...D.arena, walk: ground(D.arena.top), block: [],
@@ -85,7 +86,7 @@ const DECOR: Record<SpaceId, DecorDef[]> = {
   convergence: [{ cell: 0, at: [112, 660], h: 260, anim: 'sway' }, { cell: 1, at: [400, 260], h: 90, anim: 'bob', sky: true }, { cell: 2, at: [1446, 606], h: 170, anim: 'pulse' }, { cell: 3, at: [1280, 590], h: 180, anim: 'pulse' },
     { cell: 4, at: [800, 200], h: 220, anim: 'orbit', sky: true }, { cell: 5, at: [206, 530], h: 170, anim: 'none' }],
   beasts: [{ cell: 0, at: [118, 726], h: 190, anim: 'sway' }, { cell: 1, at: [1296, 330], h: 170, anim: 'sway', sky: true }, { cell: 2, at: [1310, 610], h: 170, anim: 'none' }, { cell: 3, at: [1486, 790], h: 150, anim: 'none' },
-    { cell: 4, at: [212, 566], h: 260, anim: 'sway' }, { cell: 5, at: [1090, 250], h: 100, anim: 'bob', sky: true }],
+    { cell: 4, at: [212, 566], h: 260, anim: 'sway' }, { cell: 5, at: [1090, 250], h: 100, anim: 'bob', sky: true }, { cell: 6, at: [1052, 800], h: 230, anim: 'none' }],
   arena: [{ cell: 0, at: [124, 664], h: 290, anim: 'sway' }, { cell: 1, at: [1484, 566], h: 300, anim: 'pulse' }, { cell: 2, at: [436, 660], h: 150, anim: 'bob' }, { cell: 3, at: [1404, 806], h: 140, anim: 'none' },
     { cell: 4, at: [1290, 566], h: 130, anim: 'pulse' }, { cell: 5, at: [206, 546], h: 180, anim: 'sway' }],
 };

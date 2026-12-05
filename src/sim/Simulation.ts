@@ -32,6 +32,7 @@ import type { RelicId } from '../b22/relics';
 import { beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
 import { startLiving, updateLiving } from './LivingFractures';
 import { updateFamiliar } from './Familiar';
+import { registerBondArts } from './BondArts';
 import { createParty, inSlot, standing, swapTo, tether, updateRevives, type Slot } from './CoopSystem';
 import { resolveCoop } from './CoopCombos';
 import type { RunConfig as RunCfg } from './RunConfig';
@@ -46,7 +47,7 @@ function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolea
   bf.v = input.sigAbort || started ? 0 : press ? V_BUFFER : retry ? Math.max(0, bf.v - dt) : 0;
   return k;
 }
-registerAstra();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
+registerAstra(); registerBondArts();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
   readonly rng: SeededRng;

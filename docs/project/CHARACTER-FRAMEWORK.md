@@ -59,3 +59,7 @@ Storage keys and save shapes are unchanged. `compatibility.ts` is the only place
 - **Ordered forms in Rush**: `FormPolicy` now owns choices, reveal ids, cinematic timing, presentation events, knock-back, Drive drain, end handling and reveal progress; `ascensionPolicy(...)` is the default for new heroes (progress in `GameState.formSeen['hero:form']`, no per-hero field). `FormId` is a plain ordered stage number; an explicit stage that is not offered is refused, never substituted. `formRecordId` keeps the historical run-statistics ids for the four shipped heroes and gives later heroes collision-free ids.
 - **Registrations**: Rush combat/kit/familiar, Tactics bundle (self-checked, all-or-nothing), Arena kit + ability handlers. Legends, Convergence and Beasts remain authored tables (see status).
 - **Fingerprints** use the active registry, so an isolated roster produces a genuinely different content hash (tested through real sockets against all four online modes).
+
+## Companion growth is optional (B68)
+
+`src/bonds/` is a shared, additive namespace keyed by the companion's stable id. A hero registered without `registerBond` keeps a Stage I companion, no Bond Arts and no sanctuary entry beyond its Stage I preview. See the optional-growth section of `NEW-CHARACTER-GUIDE.md`.

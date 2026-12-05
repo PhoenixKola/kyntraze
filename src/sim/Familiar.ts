@@ -2,6 +2,7 @@
 import type { Enemy, Familiar, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { emit, push } from './HeroSystem';
+import { artOf, type BondArtDef } from '../bonds/arts';
 import { familiarOf, FAM_ASSIST_CD, FAM_ASSIST_GAP, FAM_MERGE, FAM_REFORM, FAM_SPAWN, type FamiliarDef } from '../content/familiars';
 
 const HIT = { fx: true, noOd: true } as const;
@@ -32,8 +33,10 @@ function pick(s: GameState, def: FamiliarDef, from?: Enemy): Enemy | null {
 export const FAM_HELPERS = { chase, baseDamage, alive, addFx, HIT, MAX_FX } as const;
 const byId = (s: GameState, id: number) => { for (const e of s.enemies) if (e.id === id) return e; return null; };
 
+/** a real assist landed: counted for the bond trials, with the Odyssey realm it happened in */
+export function noteAssist(s: GameState) { const b = s.run.bond; if (b.assist < 9999) b.assist++; const r = s.odyssey?.node?.realm; if (r && !b.realms.includes(r) && b.realms.length < 8) b.realms.push(r); }
 function hit(s: GameState, f: Familiar, e: Enemy, dmg: number, k: number) {
-  damageEnemy(s, e, dmg, HIT); addFx(f, s.time, e.x, e.y, k); emit(s, 'fam_hit', e.x, e.y, k);
+  damageEnemy(s, e, dmg, HIT); noteAssist(s); addFx(f, s.time, e.x, e.y, k); emit(s, 'fam_hit', e.x, e.y, k);
 }
 /** Starts an assist if a foe is in reach; otherwise retry shortly. */
 function begin(s: GameState, f: Familiar, def: FamiliarDef) {
@@ -62,7 +65,7 @@ registerFamStyle('bite', { len: 0.2,
   const T = s.time, base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
     if (!e) e = pick(s, def); if (!e) return;
     hit(s, f, e, base, 1); f.x = e.x - Math.sign(e.x - s.player.x || 1) * (e.radius + 14); f.y = e.y;
-    let n = 0; for (const o of s.enemies) { if (o === e || !alive(o) || n >= 5) continue; if (Math.hypot(o.x - e.x, o.y - e.y) <= 72 + o.radius) { damageEnemy(s, o, base * 0.42, HIT); n++; } }
+    let n = 0; for (const o of s.enemies) { if (o === e || !alive(o) || n >= 5) continue; if (Math.hypot(o.x - e.x, o.y - e.y) <= 72 + o.radius) { damageEnemy(s, o, base * 0.42, HIT); noteAssist(s); n++; } }
     addFx(f, T, e.x, e.y, 3);
   } });
 registerFamStyle('darts', { len: 0.46, score: (e, d) => e.hp / e.maxHp + d / 20000,
@@ -88,7 +91,7 @@ registerFamStyle('pulse', { len: 0.22,
   const T = s.time, base = baseDamage(s) * def.mul; let e = byId(s, f.tid); if (e && !alive(e)) e = null;
     let n = 0; for (const o of s.enemies) {
       if (!alive(o) || n >= 6) continue; if (Math.hypot(o.x - f.x, o.y - f.y) > 112 + o.radius) continue;
-      damageEnemy(s, o, base, HIT); push(s, o, o.x - f.x, o.y - f.y, 34, 0.28); addFx(f, T, o.x, o.y, 0); n++;
+      damageEnemy(s, o, base, HIT); noteAssist(s); push(s, o, o.x - f.x, o.y - f.y, 34, 0.28); addFx(f, T, o.x, o.y, 0); n++;
     }
     addFx(f, T, f.x, f.y, 4);
   } });
@@ -100,16 +103,25 @@ function flushPend(s: GameState, f: Familiar) {
   }
 }
 
+/** B68: the companion's tuning with its chosen Bond Art laid over it (the art replaces the ordinary assist cycle; absent, the original def is returned untouched) */
+export function effectiveDef(s: GameState): FamiliarDef {
+  const base = familiarOf(s.hero), a = artOf(s.run.bondArt); if (!a || a.companion !== base.id) return base;
+  return { ...base, style: a.style, cd: a.cd, mul: a.mul, windup: a.windup, recover: a.recover };
+}
+export const bondArtOf = (def: FamiliarDef): BondArtDef | undefined => artByStyle.get(def.style);
+const artByStyle = new Map<string, BondArtDef>();
+export function registerArtStyle(a: BondArtDef, h: FamStyleHandler) { registerFamStyle(a.style, h); artByStyle.set(a.style, a); }
+
 export function updateFamiliar(s: GameState, dt: number) {
   const p = s.player;
   if (p.hp <= 0 || s.run.noFamiliar) { s.fam = undefined; return; }
-  const def = familiarOf(s.hero), T = s.time; let f = s.fam;
+  const def = effectiveDef(s), T = s.time; let f = s.fam;
   if (!f) { f = s.fam = born(s); emit(s, 'fam_spawn', f.x, f.y, 0); }
   const od = p.odT > 0;
-  if (od && f.mode !== 'merge' && f.mode !== 'gone') { f.mode = 'merge'; f.t = 0; f.pend.length = 0; f.tid = 0; emit(s, 'fam_merge', f.x, f.y, 0); }
+  if (od && f.mode !== 'merge' && f.mode !== 'gone') { f.mode = 'merge'; f.t = 0; f.pend.length = 0; f.tid = 0; f.bw = undefined; emit(s, 'fam_merge', f.x, f.y, 0); }
   else if (!od && (f.mode === 'merge' || f.mode === 'gone')) {
     if (f.mode === 'gone') { f.x = p.x + f.side * 14; f.y = p.y - 8; }
-    f.mode = 'reform'; f.t = 0; f.k = 1; f.cd = Math.max(f.cd, 1.4); emit(s, 'fam_return', f.x, f.y, 0);
+    f.mode = 'reform'; f.t = 0; f.k = 1; f.cd = Math.max(f.cd, 1.4); emit(s, 'fam_return', f.x, f.y, 0); if (s.run.bond.merges < 99) s.run.bond.merges++;
   }
   f.t += dt;
   if (p.hp < f.hp - 0.5) f.hurt = T; f.hp = p.hp;

@@ -43,7 +43,7 @@ export interface UiSnapshot {
   rewardPick: boolean;
   bosses: number;
   /** B18: this run's contract / boon, remaining level-up tools, the finished run's mark breakdown (null until the run ends) and the persistent balance */
-  contract: ContractId | null; boon: BoonId | null; rerolls: number; banishes: number; reward: RunReward | null; marks: number; crest: string | null;
+  contract: ContractId | null; boon: BoonId | null; rerolls: number; banishes: number; reward: RunReward | null; /** B68: bond trials and growth earned by this finished run (empty until the run is finalised) */ bondNews: string[]; marks: number; crest: string | null;
   /** B31B Living Fractures: events, live boons / curses, announcements and the result summary (null when the rule is off) */ lf: LfHud | null; /** B55 Fracture Odyssey (null in every other mode) */ ody: OdyHud | null;
 }
 /** Run progress for the HUD: the clock, the plan's two boss times, and the next event to hint at. */
@@ -59,4 +59,4 @@ export interface BossHud { id: string; name: string; hp: number; maxHp: number; 
 export const blankSnapshot: UiSnapshot = { kit: { surge: 0, cloneHp: 0, cloneLife: 0, crucible: false, beat: 0, chain: 'none' }, phase: 'running', seed: 0, hp: 100, maxHp: 100, xp: 0, nextXp: 7,
   level: 1, seconds: 0, kills: 0, enemies: 0, dashCooldown: 0, sigCd: 0, odMeter: 0, odT: 0, sigCharge: 0, sigTier: -1, flying: false, dashLeft: 1, dashMax: 1, qCooldown: 0, beamCooldown: 0, sphereCooldown: 0, drive: 0,
   form: 0, formCooldown: 0, dragonCooldown: 0, cometCooldown: 0, apexUnlocked: false, apexReady: false, riftCooldown: 0, reversalCooldown: 0, evadeCooldown: 0, riftCharge: 0, selector: { open: false, pick: 0, choices: [], left: 4 }, cometUnlocked: false, cometReady: false, hero: 'kai', heroFormUnlocked: false, heroReady: false, lanceCharge: 0, lanceTier: -1, heroAct: '', cinema: false, offers: [], score: 0, deathShown: false, boss: null, arenaName: 'THE GLOAM CIRCUIT', cards: [], owned: [], map: blankMap, cdMax: { q: 8.5, flare: 9, crucible: 18, dash: 3.2, beam: 7, sphere: 16, form: 6, dragon: 9, comet: 22, rift: 8, reversal: 14, evade: 9 }, sinceRevive: 999, revives: 0, victoryShown: false, rewardPick: false, bosses: 0,
-  bestForm: 0, b22Crest: null, tips: null, asc: null, partner: null, party: null, contract: null, boon: null, rerolls: 0, banishes: 0, reward: null, marks: 0, crest: null, lf: null, ody: null, run: { t: 0, wardenAt: 480, finaleAt: 900, wardenDone: false, finaleOut: false, nextLabel: 'FRACTURE WARDEN', nextIn: 480, announce: null } };
+  bestForm: 0, b22Crest: null, tips: null, asc: null, partner: null, party: null, contract: null, boon: null, rerolls: 0, banishes: 0, reward: null, bondNews: [], marks: 0, crest: null, lf: null, ody: null, run: { t: 0, wardenAt: 480, finaleAt: 900, wardenDone: false, finaleOut: false, nextLabel: 'FRACTURE WARDEN', nextIn: 480, announce: null } };

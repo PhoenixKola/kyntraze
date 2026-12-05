@@ -28,6 +28,8 @@ import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
+import { bodyKey, bodyManifest, bodyUrl, SPIRIT_KINDS, spiritKey, spiritUrl } from '../../bonds/assets';
+import { lookOf } from '../../bonds/runtime';
 import { FAM_FORMS, FAM_HERO_ID, FAM_FUSE_KINDS, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFuseKey, famFuseUrl, famFxKey, famFxUrl } from '../render/familiarFx';
 import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
 import { COMET_FX_NAMES, cometFxKey, cometFxUrl } from '../render/cometFx';
@@ -60,6 +62,7 @@ export class BootScene extends Phaser.Scene {
     this.load.json(F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL); this.load.json(FAM_MANIFEST_KEY, FAM_MANIFEST_URL);   // Celestial Familiars: pose-sheet frame sizes
     for (const h of this.fighters) for (let f = 0; f < FAM_FORMS[h]; f++) for (const kind of FAM_KINDS) this.load.image(famFxKey(FAM_HERO_ID[h], f, kind), famFxUrl(FAM_HERO_ID[h], f, kind));
     for (const h of this.fighters) for (const kind of FAM_FUSE_KINDS) this.load.image(famFuseKey(FAM_HERO_ID[h], kind), famFuseUrl(FAM_HERO_ID[h], kind));
+    for (const h of this.fighters) { const st = lookOf(h); if (st >= 2) for (const kind of SPIRIT_KINDS) this.load.image(spiritKey(FAM_HERO_ID[h], st, kind), spiritUrl(FAM_HERO_ID[h], st, kind)); }   // B68: the chosen growth stage's spirit armour
     B21_GROUPS.forEach(g => this.load.json(b21ManifestKey(g), b21ManifestUrl(g)));   // B21: optional art groups, a missing manifest is ignored
     B22_ART.forEach(n => this.load.image(`b22-${n}`, `art/b22/${n}.png`));
     COMET_FX_NAMES.forEach(n => this.load.image(cometFxKey(n), cometFxUrl(n)));
@@ -124,7 +127,7 @@ export class BootScene extends Phaser.Scene {
         for (const dir of KAI_DIRS) for (const clip of prof.clips) { const m = set[dir], a = m.animations[clip]; if (!a) continue; this.load.spritesheet(profileTextureKey(h, st, dir, clip), profileSheetUrl(h, dir, a, st), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
       }
     }
-    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; if (fm[id]) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(famBodyKey(id, f), famBodyUrl(id, f), { frameWidth: fm[id].fw, frameHeight: fm[id].fh, endFrame: 11 }); } }
+    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; if (fm[id]) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(famBodyKey(id, f), famBodyUrl(id, f), { frameWidth: fm[id].fw, frameHeight: fm[id].fh, endFrame: 11 }); const st = lookOf(h), g = fm[bodyManifest(id, st)]; if (st >= 2 && g) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 }); } }
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
     if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n)) this.load.image(f3fxKey(n), f3fxUrl(n));

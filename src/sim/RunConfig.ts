@@ -6,22 +6,26 @@ import { heroBase } from '../content/heroKits';
 import { CLASSIC_PLAN, type RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
 import { MODIFIER_RULES } from '../b22/challenges';
+import { artOf } from '../bonds/arts';
+import { bondOfHero } from '../bonds/model';
+import { blankStats, type BondRunStats } from '../bonds/ingest';
 
 /** B18: what the player chose before deploying. Captured once at run start and applied deterministically (no RNG), so a seed + config always replays identically. */
-export interface RunConfig { /** earned transformation stage of a hero registered after B64 (from the save's `earned` table) */ heroStage?: number; boon: BoonId | null; contract: ContractId | null; rerolls: number; banishes: number; /** B19: the runner and whether its transformation is unlocked in the save (Kai's own forms keep their separate flags) */ hero?: HeroId; heroForm?: boolean; /** B33: Ren's Ashen Eclipse unlocked in the save */ renF2?: boolean; /** B34: Sora's Eventide Seraph unlocked in the save */ soraF2?: boolean;
+export interface RunConfig { /** B68: the chosen Bond Art (only honoured when the plan opted in; online rooms never set it) */ bondArt?: string; /** earned transformation stage of a hero registered after B64 (from the save's `earned` table) */ heroStage?: number; boon: BoonId | null; contract: ContractId | null; rerolls: number; banishes: number; /** B19: the runner and whether its transformation is unlocked in the save (Kai's own forms keep their separate flags) */ hero?: HeroId; heroForm?: boolean; /** B33: Ren's Ashen Eclipse unlocked in the save */ renF2?: boolean; /** B34: Sora's Eventide Seraph unlocked in the save */ soraF2?: boolean;
   /** B22: the run plan (omitted = Classic), Vex's transformation unlocks (Riftbound, Voidheart), a starting relic, whether the ultimate may be earned, and the co-op partner (set by the party layer) */ plan?: RunPlan; vexForms?: [boolean, boolean]; startRelic?: RelicId | null;
   /** B55: the Fracture Odyssey entry realm and run id (the plan carries the mode; the journey itself is built by the simulation) */ odyssey?: { entry: 'gloam' | 'ashen'; runId?: string } }
 export const NO_CONFIG: RunConfig = { boon: null, contract: null, rerolls: 0, banishes: 0 };
 export const toolCharges = (rerollOwned: boolean, banishOwned: boolean) => ({ rerolls: rerollOwned ? RUN_TOOLS.rerolls : 0, banishes: banishOwned ? RUN_TOOLS.banishes : 0 });
 
-export interface RunState { config: RunConfig; /** QA / isolation tests only: no Celestial Familiar for this fighter */ noFamiliar?: boolean; rerollsLeft: number; banishesLeft: number; /** cards struck by the player this run */ banished: UpgradeId[]; /** cards a contract removes from the pool */ excluded: UpgradeId[]; spawnMult: number; hazardMult: number; /** B22 contracts */ damageTakenMult: number; enemyHpMult: number; noRegen: boolean; formsUsed: number[] }
-export const makeRunState = (config: RunConfig = NO_CONFIG): RunState => ({ config, rerollsLeft: config.rerolls, banishesLeft: config.banishes, banished: [], excluded: [], spawnMult: 1, hazardMult: 1, damageTakenMult: 1, enemyHpMult: 1, noRegen: false, formsUsed: [] });
+export interface RunState { config: RunConfig; /** QA / isolation tests only: no Celestial Familiar for this fighter */ noFamiliar?: boolean; rerollsLeft: number; banishesLeft: number; /** cards struck by the player this run */ banished: UpgradeId[]; /** cards a contract removes from the pool */ excluded: UpgradeId[]; spawnMult: number; hazardMult: number; /** B22 contracts */ damageTakenMult: number; enemyHpMult: number; noRegen: boolean; formsUsed: number[]; /** B68: the Bond Art this fighter chose for the run (set once at start, immutable) */ bondArt?: string; /** B68: what this fighter's companion did this run (feeds bond trials at the end of an eligible run) */ bond: BondRunStats }
+export const makeRunState = (config: RunConfig = NO_CONFIG): RunState => ({ config, rerollsLeft: config.rerolls, banishesLeft: config.banishes, banished: [], excluded: [], spawnMult: 1, hazardMult: 1, damageTakenMult: 1, enemyHpMult: 1, noRegen: false, formsUsed: [], bond: blankStats() });
 
 /** Applies the boon and contract to a fresh state. Every effect is a small fixed number from content/meta.ts. */
 export function applyRunConfig(state: GameState, config: RunConfig) {
   const p = state.player; state.run = makeRunState(config);
   state.plan = config.plan ?? CLASSIC_PLAN; state.b22.modifiers = [...state.plan.modifiers];
   applyHero(state, config.hero ?? 'kai', !!config.heroForm);
+  { const a = artOf(config.bondArt); if (a && state.plan.bondArts && bondOfHero(state.hero)?.companion === a.companion) state.run.bondArt = a.id; }
   state.earnedStage = Math.max(0, Math.floor(config.heroStage ?? 0)); if (state.earnedStage >= 1 && state.hero !== 'kai') state.heroFormUnlocked = true;
   if (config.vexForms) state.b22.vex.forms = [...config.vexForms];
   state.renF2 = state.hero === 'ren' && state.heroFormUnlocked && !!config.renF2;

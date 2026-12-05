@@ -9,7 +9,7 @@ import { ASSET_BASE } from '../assetBase';
 import { isQaRoute } from '../../sim/SaveSystem';
 
 import { HERO_IDS, type HeroId } from '../../content/heroes';
-export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen' }
+export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B68: the opt-in Bond Arts rule (same modes as Living Fractures) */ bond?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen' }
 interface Props { onOnline?: () => void; choice: ModeChoice; onChoose: (c: ModeChoice) => void; onBack: () => void; save: SaveV1; now?: number }
 const fmt = (s: number) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
 const MODES: { id: RunModeId; title: string; name: string; blurb: string; length: string; ranked: string }[] = [
@@ -29,7 +29,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
   const best = (id: RunModeId) => { let x = 0; for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore); return x; };
   void recordKey;
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
-  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
+  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, bond: LIVE.includes(id) ? choice.bond : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
   const face = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id);
   const support = (id: RunModeId) => id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' || id === 'odyssey' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
@@ -51,6 +51,11 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
             <button type="button" className="ms-switch" data-testid="living-toggle" aria-pressed={!!choice.living} onClick={() => onChoose({ ...choice, living: !choice.living })}>
               <span className="ms-sw-track" aria-hidden="true"><i/></span><span className="ms-sw-copy"><b>Living Fractures</b><small>{choice.living ? 'On · unranked' : 'Off · ranked'}</small></span></button>
             <p className="ms-living-copy">{choice.living ? <><b>World events join the fight:</b> rift portals, corrupted shrines, caches, roaming elites, relays and celestial echoes. Ranked records are not touched.</> : <><b>The classic run,</b> exactly as always. Your ranked records count.</>}</p>
+          </div>}
+          {LIVE.includes(choice.id) && <div className={`ms-living ${choice.bond ? 'on' : ''}`}>
+            <button type="button" className="ms-switch" data-testid="bond-toggle" aria-pressed={!!choice.bond} onClick={() => onChoose({ ...choice, bond: !choice.bond })}>
+              <span className="ms-sw-track" aria-hidden="true"><i/></span><span className="ms-sw-copy"><b>Bond Arts</b><small>{choice.bond ? 'On · unranked' : 'Off · ranked'}</small></span></button>
+            <p className="ms-living-copy">{choice.bond ? <><b>Companions may use their chosen Bond Art</b> (set in the Bond Sanctuary). One technique per fighter, fixed for the run. Ranked records are not touched.</> : <><b>Companions fight as always.</b> Growth only changes how they look.</>}</p>
           </div>}
           {choice.id === 'odyssey' && <div className="ms-optrow" role="group" aria-label="Starting realm">{(['gloam', 'ashen'] as const).map(e => <button key={e} type="button" className={`ms-opt ${(choice.entry ?? 'gloam') === e ? 'on' : ''}`} data-testid={`odyssey-entry-${e}`} onClick={() => onChoose({ ...choice, entry: e })}>{e === 'gloam' ? 'Begin: Gloam Circuit' : 'Begin: Ashen Reliquary'}</button>)}</div>}
           {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}

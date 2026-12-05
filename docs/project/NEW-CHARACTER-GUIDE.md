@@ -73,3 +73,7 @@ Astra is the reference implementation of this workflow; copy her files.
 - **Tactics:** register a `HeroDef` bundle plus ultimate, links and milestones; contract bands are enforced by tests (basic coefficients sum to 1.0, technique cost <= 45). Finishers, signatures and art moves must match `FINISHERS`/`ARTS` in `timeline.ts`.
 - **Legends:** 24 deckable cards shape (champion, familiar, 9 units, 9 techniques, relics, one Fracture engine); a deck must include a new relic and neutrals to pass the legality tests.
 - **Rush forms:** give each form different mechanics, not bigger numbers (chains, anchored rings, carried areas, zones, ranged blade fire).
+
+## Optional companion growth (B68 Celestial Bonds)
+
+A hero's companion stays Stage I with no Bond Arts unless the hero opts in. To opt in: call `registerBond({ companion, hero, stages:[I,II,III], arts:[stageIIId, stageIIIid], voice })` from `src/bonds/model.ts` (it throws for a companion that does not belong to the hero), add the two `BondArtDef` rows in `src/bonds/arts.ts` with a registered style (`registerArtStyle` in `src/sim/BondArts.ts`), and ship `public/art/fam/<id>_s2|s3_f<form>.webp` (4x4 sheets, frames 0-11 as Stage I plus 12 greeting, 13 happy, 14 rest, 15 turn), manifest entries `<id>_s2|s3`, spirit armour/wrap images and `public/art/bonds/art_<artid>.webp`. Generate on a flat MAGENTA key and never paint near-black fur (a black key cannot be separated from dark fur; see `art/fam/b68/process_b68.py`). The asset test in `src/tests/bonds/bonds.test.ts` covers the files.
