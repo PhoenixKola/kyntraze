@@ -12,7 +12,7 @@ describe('beasts campaign content', () => {
   it('meets the inventory targets', () => {
     expect(OPPONENTS.length).toBeGreaterThanOrEqual(30); expect(GUARDIANS.length).toBeGreaterThanOrEqual(12); expect(QUESTS.length).toBeGreaterThanOrEqual(12);
     expect(SECRETS.length).toBeGreaterThanOrEqual(12); expect(MILESTONES.length).toBeGreaterThanOrEqual(16); expect(ZONE_INFO.length).toBe(8);
-    expect(OPPONENTS.filter(o => o.kind === 'rematch').length).toBeGreaterThanOrEqual(6); expect(OPPONENTS.filter(o => o.kind === 'trial').length).toBe(4);
+    expect(OPPONENTS.filter(o => o.kind === 'rematch').length).toBeGreaterThanOrEqual(6); expect(OPPONENTS.filter(o => o.kind === 'trial').length).toBe(5);
     expect(OPPONENTS.filter(o => o.seal).length).toBe(4);
   });
   it('ids are unique and every reference resolves', () => {

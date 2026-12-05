@@ -36,8 +36,8 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
     const n = [SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]; expect(() => registerBeastsEcho(bundle(), activeRegistry() as never)).toThrow(/already/); expect([SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]).toEqual(n);
   });
   it('the echo link, species, move and trial are discoverable without editing generic tables; shipped inventory is intact', () => {
-    expect(echoOfHero(H)?.species).toBe('fixture_sprite_echo'); expect(echoHeroes()).toContain(H); expect(SPECIES.filter(s => s.id !== 'fixture_sprite_echo').length).toBe(31); expect(ECHOES.length).toBe(5);
-    expect(OPPONENTS.filter(o => o.kind === 'trial').length).toBe(5); expect(learnset('fixture_sprite_echo').map(l => l.move)).toContain('fixture_prism'); expect(contentHash()).not.toBe(hashBefore);
+    expect(echoOfHero(H)?.species).toBe('fixture_sprite_echo'); expect(echoHeroes()).toContain(H); expect(SPECIES.filter(s => s.id !== 'fixture_sprite_echo').length).toBe(32); expect(ECHOES.length).toBe(6);
+    expect(OPPONENTS.filter(o => o.kind === 'trial').length).toBe(6); expect(learnset('fixture_sprite_echo').map(l => l.move)).toContain('fixture_prism'); expect(contentHash()).not.toBe(hashBefore);
     for (const z of ZONE_INFO) expect(wildTable(z.id).some(w => w.species === 'fixture_sprite_echo')).toBe(false);   // only the trial grants it
   });
   it('the trial is gated, fought with the real trainer battle, and acquisition adds the echo to the journal, which survives a save round trip', () => {
@@ -61,7 +61,7 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
     s = play(s, 5); expect(s.phase).toBe('over'); expect(s.result).toBeTruthy();
   });
   it('undo restores the shipped tables and the content hash', () => {
-    undo(); restoreReg(); expect(SPECIES.length).toBe(31); expect(MOVE.fixture_prism).toBeUndefined(); expect(OPPONENTS.length).toBe(OPPONENTS.filter(o => o.id !== 'trial_fixture').length); expect(ECHOES.length).toBe(4); expect(echoOfHero(H)).toBeUndefined(); expect(contentHash()).toBe(hashBefore);
+    undo(); restoreReg(); expect(SPECIES.length).toBe(32); expect(MOVE.fixture_prism).toBeUndefined(); expect(OPPONENTS.length).toBe(OPPONENTS.filter(o => o.id !== 'trial_fixture').length); expect(ECHOES.length).toBe(5); expect(echoOfHero(H)).toBeUndefined(); expect(contentHash()).toBe(hashBefore);
     restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerBeastsEcho(bundle(), activeRegistry() as never);
   });
 });
