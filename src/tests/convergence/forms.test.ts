@@ -6,13 +6,13 @@ import { cellId, distance } from '../../convergence/core/hex';
 import { Rng, hash32 } from '../../convergence/core/rng';
 import { foldEvents } from '../../convergence/core/replay';
 
-const HEROES: HeroId[] = ['kai', 'ren', 'sora', 'vex'];
+const HEROES: HeroId[] = ['kai', 'ren', 'sora', 'vex', 'astra'];
 const front = (side: 0 | 1, ids: string[], start: number): BattleSpec[] => ids.map((def, k) => ({ uid: start + k, def, rank: 1, side, cell: cellId([3, 2, 4, 1, 5, 0, 6][k % 7], side === 0 ? 6 + (k > 6 ? 1 : 0) : 1 - (k > 6 ? 1 : 0)) }));
 const tanks = (start = 101) => front(1, ['castellan', 'oathkeeper', 'mirror_tyrant', 'citadel_bulwark'], start);
 const evs = (r: { events: BEvent[] }, k: BEvent['kind'], a?: number) => r.events.filter(e => e.kind === k && (a === undefined || e.actor === a));
 
-describe('B58 forms: roster of 13', () => {
-  it('has four heroes, 13 forms and nine transformations, in order, with distinct abilities', () => {
+describe('B58 forms: roster of 16 (five heroes after B66)', () => {
+  it('has five heroes, 16 forms and eleven transformations, in order, with distinct abilities', () => {
     expect(HEROES.reduce((n, h) => n + FORM_COUNT[h], 0)).toBe(TOTAL_FORMS); expect(TOTAL_FORMS - HEROES.length).toBe(TRANSFORMATIONS);
     for (const h of HEROES) {
       const f = HERO_FORMS[h]; expect(f.length).toBe(FORM_COUNT[h]); expect(f.map(x => x.stage)).toEqual(f.map((_, i) => i));
@@ -81,10 +81,10 @@ describe('B58 Bond and Overdrive fusion', () => {
   it('never fuses twice in one round, and Bond does not grow after the fusion', () => {
     for (const h of HEROES) { const r = fusion(h, 11); expect(evs(r, 'merge').length).toBeLessThanOrEqual(1); }
   });
-  it('four pairs fuse at once without breaking occupancy or events', () => {
+  it('five pairs fuse at once without breaking occupancy or events', () => {
     const mine = HEROES.flatMap(h => [h, FAM_UNIT[FAM_OF[h]]]), specs = [...front(0, mine, 1), ...front(1, ['castellan', 'oathkeeper', 'mirror_tyrant', 'citadel_bulwark', 'regent', 'chronophage'], 101)];
     const opts: BattleOpts = { form0: Object.fromEntries(HEROES.map((h, i) => [i * 2 + 1, FORM_COUNT[h] - 1])), bond0: Object.fromEntries(HEROES.map((_, i) => [i * 2 + 1, 100])) };
-    const r = simulate(specs, 21, opts); const merges = evs(r, 'merge'); expect(merges.length).toBe(4); expect(new Set(merges.map(e => e.target)).size).toBe(4);
+    const r = simulate(specs, 21, opts); const merges = evs(r, 'merge'); expect(merges.length).toBe(5); expect(new Set(merges.map(e => e.target)).size).toBe(5);
     const f = foldEvents(r.events); for (const e of r.events) void e; for (const sp of specs) expect(f[sp.uid]).toBeTruthy();
     // no two units on one cell at any event
     const cell = new Map<number, number>(), away = new Set<number>(), alive = new Set(specs.map(s => s.uid)); for (const s of specs) cell.set(s.uid, s.cell); const dest = new Map<number, number>(), arrive: { at: number; uid: number }[] = [];

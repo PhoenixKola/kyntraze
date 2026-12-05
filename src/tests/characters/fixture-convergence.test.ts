@@ -29,8 +29,8 @@ describe('B64.2 fixture hero and companion through the real Convergence engine',
     const n = UNITS.length; expect(() => registerConvergenceHero(convergenceFixture(), activeRegistry() as never)).toThrow(/already registered/); expect(UNITS.length).toBe(n);
     const gate = convergenceFixture(); gate.forms[2].need = 10; expect(validateConvergenceBundle({ ...gate, hero: H }, activeRegistry() as never).join()).toMatch(/already registered/);
   });
-  it('unit, companion, ownership maps and shipped inventory: 32 shipped units untouched, +2 only while registered', () => {
-    expect(UNITS.filter(u => !['fixture-hero', 'fixture-sprite'].includes(u.id)).length).toBe(32); expect(UNIT[FAM_UNIT[FAM_OF[H]]].id).toBe('fixture-sprite'); expect(OVERDRIVE[H].fam).toBe('fixture-pet'); expect(FORM_COUNT[H]).toBe(3);
+  it('unit, companion, ownership maps and shipped inventory: 34 shipped units untouched, +2 only while registered', () => {
+    expect(UNITS.filter(u => !['fixture-hero', 'fixture-sprite'].includes(u.id)).length).toBe(34); expect(UNIT[FAM_UNIT[FAM_OF[H]]].id).toBe('fixture-sprite'); expect(OVERDRIVE[H].fam).toBe('fixture-pet'); expect(FORM_COUNT[H]).toBe(3);
     expect(formOf(H, 2).name).toBe('Fixture Zenith'); expect(HERO_FORMS[H].map(f => f.stage)).toEqual([0, 1, 2]); expect(contentHash()).not.toBe(hashBefore);
     expect(FAM_HERO['fixture-pet']).toBe(H);
   });
@@ -61,7 +61,7 @@ describe('B64.2 fixture hero and companion through the real Convergence engine',
     const t = await loadArtTables(fetcher); expect(seen.some(u => u.includes('art/sora-f1/east/manifest.json'))).toBe(true); expect(seen.some(u => u.includes('art/fixture-hero'))).toBe(false); expect(t.forms[H].length).toBe(3);
   });
   it('undo restores the shipped tables and the content hash', () => {
-    undo(); restoreReg(); expect(UNITS.length).toBe(32); expect(UNIT[H]).toBeUndefined(); expect(FORM_COUNT[H]).toBeUndefined(); expect(contentHash()).toBe(hashBefore); expect(budget('kai')).toBe(TIER_COUNT[2]);
+    undo(); restoreReg(); expect(UNITS.length).toBe(34); expect(UNIT[H]).toBeUndefined(); expect(FORM_COUNT[H]).toBeUndefined(); expect(contentHash()).toBe(hashBefore); expect(budget('kai')).toBe(TIER_COUNT[2]);
     restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerConvergenceHero(convergenceFixture(), activeRegistry() as never);
   });
 });

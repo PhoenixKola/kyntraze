@@ -34,6 +34,7 @@ const mk = (near: string[], far: string[]): Placed[] => [...near.map((d, i) => (
 const PRESETS: Record<string, { name: string; make: () => Placed[] }> = {
   mirror: { name: 'Mirror: Kai and Aegis vs the same', make: () => mk(['aegis', 'kai', 'cantor'], ['aegis', 'kai', 'cantor']) },
   wall: { name: 'Front-line wall vs backline', make: () => mk(['aegis', 'aegis', 'lancer', 'cantor'], ['sora', 'scribe', 'vex', 'ren']) },
+  astra: { name: 'Astra and Orvath: the gravity pair vs a front line', make: () => mk(['astra', 'leviathan', 'aegis'], ['bruiser', 'pursuer', 'cantor']) },
   heroes: { name: 'Four heroes vs four heroes', make: () => mk(['kai', 'ren', 'sora', 'vex'], ['kai', 'ren', 'sora', 'vex']) },
 };
 const STRESS = (): Placed[] => { const out: Placed[] = []; ALL.forEach((d, i) => { out.push({ uid: i + 1, def: d, rank: 1, side: 0, cell: cellId(i % 7 + (i > 6 ? 0 : 0), 4 + Math.floor(i / 4) * 1 + (i % 2)) }); out.push({ uid: 101 + i, def: ALL[(i + 3) % ALL.length], rank: 1, side: 1, cell: cellId((i * 2 + 1) % 7, Math.floor(i / 4) + (i % 2) * 2) }); }); const used = new Set<number>(); return out.filter(p => { if (used.has(p.cell)) return false; used.add(p.cell); return isNear(p.cell) === (p.side === 0); }); };

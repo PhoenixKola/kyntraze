@@ -14,15 +14,15 @@ function posAt(ev: BEvent[], uid: number, tick: number): number {
   for (const e of ev) { if (e.tick > tick) break; if (e.kind === 'spawn' && e.actor === uid) c = e.cell; if (e.kind === 'move' && e.actor === uid) c = e.to; if ((e.kind === 'dash' && e.actor === uid) || (e.kind === 'knock' && e.target === uid)) c = e.to; }
   return c;
 }
-const FAM_ART = ['fam-dragon', 'fam-fox', 'fam-phoenix', 'fam-guardian'];
+const FAM_ART = ['fam-dragon', 'fam-fox', 'fam-phoenix', 'fam-guardian', 'fam-orvath'];
 
 describe('roster content', () => {
-  it('has exactly 32 units with the contract tier, origin and role distribution', () => {
-    expect(UNITS.length).toBe(32); expect(new Set(UNITS.map(u => u.id)).size).toBe(32);
-    expect([1, 2, 3, 4, 5].map(t => UNITS.filter(u => u.tier === t).length)).toEqual([8, 8, 7, 5, 4]);
-    expect(UNITS.filter(u => u.hero).length).toBe(4); expect(UNITS.filter(u => u.familiar).length).toBe(4); expect(UNITS.filter(u => !u.hero && !u.familiar).length).toBe(24);
-    for (const o of ORIGINS) { expect(UNITS.filter(u => u.origin === o).length).toBe(8); expect(UNITS.filter(u => u.origin === o && !u.hero && !u.familiar).length).toBe(6); }
-    for (const r of ROLES) { const n = UNITS.filter(u => u.role === r).length; expect(n).toBeGreaterThanOrEqual(5); expect(n).toBeLessThanOrEqual(6); }
+  it('has exactly 34 units (32 shipped + Astra and Orvath, B66) with the contract tier, origin and role distribution', () => {
+    expect(UNITS.length).toBe(34); expect(new Set(UNITS.map(u => u.id)).size).toBe(34);
+    expect([1, 2, 3, 4, 5].map(t => UNITS.filter(u => u.tier === t).length)).toEqual([8, 8, 8, 6, 4]);
+    expect(UNITS.filter(u => u.hero).length).toBe(5); expect(UNITS.filter(u => u.familiar).length).toBe(5); expect(UNITS.filter(u => !u.hero && !u.familiar).length).toBe(24);
+    for (const o of ORIGINS) { expect(UNITS.filter(u => u.origin === o).length).toBe(o === 'Aetherfall' ? 10 : 8); expect(UNITS.filter(u => u.origin === o && !u.hero && !u.familiar).length).toBe(6); }
+    for (const r of ROLES) { const n = UNITS.filter(u => u.role === r).length; expect(n).toBeGreaterThanOrEqual(5); expect(n).toBeLessThanOrEqual(7); }
     for (const t of [2, 3, 4]) expect(UNITS.some(u => u.tier === t && u.hero)).toBe(true);
   });
   it('every unit is complete: no blank text, valid art, distinct kit', () => {
@@ -37,7 +37,7 @@ describe('roster content', () => {
   });
   it('uses every ability family and no unit is a copy of another kit', () => {
     const fam = new Set<Family>(UNITS.map(u => u.ability.family)); expect(fam.size).toBe(14);
-    const sig = new Set(UNITS.map(u => JSON.stringify([u.ability.family, u.ability.p, u.ability.power]))); expect(sig.size).toBe(32);
+    const sig = new Set(UNITS.map(u => JSON.stringify([u.ability.family, u.ability.p, u.ability.power]))); expect(sig.size).toBe(34);
     const aoe = UNITS.filter(u => ['burst', 'spin', 'zone'].includes(u.ability.family)).length; expect(aoe).toBeLessThan(10);
   });
   it('text is derived from the numbers and tracks rank', () => {
