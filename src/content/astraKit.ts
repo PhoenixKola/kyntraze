@@ -22,16 +22,24 @@ export const ASTRA = {
     /** [time, damage x qDamage] of each damaging pulse (base: one snap; Dominion: outer then inner; Empress: three lifted pulses then the slam) */
     pulses: [[[0.8, 1.0]], [[0.7, 0.55], [1.0, 0.85]], [[0.6, 0.4], [0.85, 0.4], [1.1, 0.4], [1.25, 1.0]]] as readonly (readonly (readonly [number, number])[])[],
     liftFrom: 0.3, liftTo: 1.25, liftPx: 34,
+    /** Gravitic Collapse (Dominion): after the second snap the field jumps to the nearest foe outside it, twice more */
+    chain: { jumps: 2, every: 0.42, range: 250, mul: [0.6, 0.45], pullStep: 34 },
+    /** Imperial Crush (Empress): the slam leaves a crushing field that pulses and holds ordinary foes */
+    zone: { dur: 3.2, every: 0.8, mul: 0.3 },
   },
   /** Orbit Blades: blades circle her for a short time and hit on controlled contact intervals */
   e: {
     cooldown: 10, blades: [3, 5, 7], radius: [66, 88, 104], omega: [3.4, 4.0, 3.0], duration: [3.6, 4.2, 3.4], gesture: 0.3, moveScale: 0.55, contactCd: 0.4, bladeR: 15, mul: [1.6, 1.5, 1.4], perTick: 6,
     expiry: { radius: 124, mul: 1.8, cap: 10 }, release: { len: 320, width: 56, mul: 2.4, cap: 8 },
+    /** Crown of Blades (Dominion): the crown is placed on the aimed ground and circles there while she moves */
+    crown: { range: 330, defaultRange: 230, cluster: 150 },
+    /** Celestial Arsenal (Empress): the blades hang over her and are loosed one at a time at the nearest foe */
+    arsenal: { every: 0.3, range: 380, mul: 1.15 },
   },
   /** Event Horizon (Astra): a visible gravitational well: pulls ordinary enemies, absorbs eligible ordinary projectiles up to a cap, then collapses */
   r: {
     cooldown: 22, range: 330, defaultRange: 260, cluster: 150, radius: [140, 150, 176], duration: [3.0, 3.0, 3.4], gesture: 0.8, moveScale: 0.45, pullSpeed: [90, 100, 110], pullCap: 140, absorbCap: [4, 6, 8], cap: 14,
-    mul: [1.9, 2.2, 2.6], collapseAt: [3.0, 3.0, 2.8], aftershock: { at: 3.4, mul: 0.7 }, swirlUntil: 1.8, liftTo: 0.9, holdTo: 2.2, stagger: 0.5, bossStagger: 0.3, bossMul: 0.8, wellCap: 2,
+    mul: [1.9, 2.2, 2.6], collapseAt: [3.0, 3.0, 2.8], aftershock: { at: 3.4, mul: 0.7 }, swirlUntil: 1.8, liftTo: 0.9, holdTo: 2.2, carryKeep: 0.4, stagger: 0.5, bossStagger: 0.3, bossMul: 0.8, wellCap: 2,
   },
   /** Worldbreaker (earned ultimate): lift and anchor nearby enemies, then a heavy downward impact */
   ult: { radius: [210, 230, 260], liftAt: 0.7, slamAt: [1.4, 1.5, 1.7], dur: [2.2, 2.4, 2.7], mul: [4.0, 4.6, 5.4], cap: 18, stagger: 0.9, bossMul: 0.6, bossStagger: 0.4 },
