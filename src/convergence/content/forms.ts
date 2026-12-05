@@ -1,4 +1,4 @@
-/** B58: the nine canonical transformations (four heroes, 13 forms with the base forms) and the four Overdrive fusions. Pure data, no art imports. A hero's Resonance fills from real combat (see battle.ts), and each form
+/** B58: the canonical transformations (B66: five heroes, 16 forms with the base forms, 11 transformations) and the five Overdrive fusions. Pure data, no art imports. A hero's Resonance fills from real combat (see battle.ts), and each form
  *  changes its tactical behaviour: ability family, range, cadence and a bounded stat multiplier. Stage 0 is the base unit in units.ts. Multipliers are relative to the rank-scaled base stats and never stack with each other. */
 import { characters } from '../../characters/catalog';
 import type { Ability, AbilityParams, Family, UnitDef } from './units';
@@ -10,7 +10,7 @@ export type FamId = string;
 /** canonical companion of each hero (from src/characters) */
 export const FAM_OF = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.companion.id])) as Record<string, FamId>;
 /** Convergence-local adapter: the recruitable unit that stands for each companion (a unit id is not a companion id) */
-export const FAM_UNIT: Record<string, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian' };
+export const FAM_UNIT: Record<string, string> = { dragon: 'wyrmling', fox: 'kit', phoenix: 'fledgling', guardian: 'guardian', orvath: 'leviathan' };
 /** the hero units are recruited under their canonical hero id */
 export const HERO_OF_UNIT: Record<string, HeroId> = Object.fromEntries(characters.forMode('convergence').map(c => [c.id, c.id]));
 
@@ -59,9 +59,14 @@ export const HERO_FORMS: Record<string, FormDef[]> = {
     F('vex', 1, 'vex_riftbound', 'Riftbound', 'vex-f1', 45, [1.15, 1.15], ab('rift_blink', 'Rift Blink', 'dash', 230, 7, 9, { mode: 'weakest', radius: 4 }), 'A controlled blink to the weakest foe in reach, striking on arrival.', 'The blink needs a free cell beside its victim; a packed backline denies it.', { range: 1 }),
     F('vex', 2, 'vex_exile', 'Voidheart Exile', 'vex-f2', 90, [1.28, 1.3], ab('void_displace', 'Void Displacement', 'knock', 270, 9, 10, { push: 2 }), 'Precise void displacement: strikes and throws the target two cells back.', 'The throw needs open cells behind the target; a walled-in target stays put.', { mods: { recoverPct: 10 }, range: 1 }),
   ],
+  astra: [
+    F('astra', 0, 'astra_base', 'Gravity Sovereign', 'astra', 0, [1, 1], ab('gravity_crush', 'Gravity Crush', 'root', 190, 9, 10, { status: { kind: 'slow', ticks: 40, pct: 35 }, splash: 0.6 }), 'A controller who bends the line with a slowing crush.', 'The slow is short and she has little health; dive her backline.'),
+    F('astra', 1, 'astra_dominion', 'Astral Dominion', 'astra-f1', 45, [1.14, 1.14], ab('crown_of_blades', 'Crown of Blades', 'spin', 215, 8, 10, { status: { kind: 'slow', ticks: 30, pct: 25 } }), 'Orbiting blades cut every foe beside her and slow them.', 'The orbit only reaches adjacent cells; keep your carries at range and let her come to them.', { range: 1 }),
+    F('astra', 2, 'astra_empress', 'Singularity Empress', 'astra-f2', 90, [1.26, 1.28], ab('singularity_throne', 'Singularity Throne', 'burst', 320, 10, 10, { radius: 2, center: 'target', splash: 0.7 }), 'A staged compression: a heavy two-cell impact on the target.', 'The impact is slow to wind up and can be interrupted by a stun; spread so one throne cannot hit three.', { mods: { recoverPct: 8 } }),
+  ],
 };
-export const FORM_COUNT: Record<string, number> = { kai: 4, ren: 3, sora: 3, vex: 3 };
-export const TOTAL_FORMS = 13, TRANSFORMATIONS = 9;
+export const FORM_COUNT: Record<string, number> = { kai: 4, ren: 3, sora: 3, vex: 3, astra: 3 };
+export const TOTAL_FORMS = 16, TRANSFORMATIONS = 11;
 
 /** each Overdrive swaps the signature for six seconds while the matched familiar rides inside the hero */
 export interface OverdriveDef { hero: HeroId; fam: FamId; name: string; ability: Ability; blurb: string }
@@ -69,6 +74,7 @@ export const OVERDRIVE: Record<string, OverdriveDef> = {
   kai: { hero: 'kai', fam: 'dragon', name: 'Dragon Descent', ability: ab('dragon_descent', 'Dragon Descent', 'burst', 330, 9, 8, { radius: 2, center: 'target', splash: 0.7 }), blurb: 'The Solar Wyrmling rides inside Kai: his signature becomes a two-cell dragonfire burst.' },
   ren: { hero: 'ren', fam: 'fox', name: 'Nine-Tail Whirl', ability: ab('nine_tail_whirl', 'Nine-Tail Whirl', 'spin', 230, 8, 8, { selfHeal: 6, status: { kind: 'expose', ticks: 60, pct: 20 } }), blurb: 'The Ember Kit wraps Ren in nine tails: a whirl that exposes everything beside him.' },
   sora: { hero: 'sora', fam: 'phoenix', name: 'Dawn Star Rain', ability: ab('dawn_star_rain', 'Dawn Star Rain', 'volley', 190, 9, 8, { n: 5 }), blurb: 'The Dawn Fledgling lifts Sora: five star lines across the foes in reach.' },
+  astra: { hero: 'astra', fam: 'orvath', name: 'Infinite Horizon', ability: ab('infinite_horizon', 'Infinite Horizon', 'expose', 90, 9, 8, { center: 'self', radius: 2, status: { kind: 'expose', ticks: 80, pct: 30 } }), blurb: 'Orvath coils around Astra: every foe within two cells is compressed and exposed.' },
   vex: { hero: 'vex', fam: 'guardian', name: 'Abyssal Bind', ability: ab('abyssal_bind', 'Abyssal Bind', 'root', 200, 9, 8, { center: 'self', radius: 2, status: { kind: 'root', ticks: 30, pct: 0 } }), blurb: 'The Abyssal Warden stands behind Vex: foes within two cells are bound for a moment.' },
 };
 

@@ -51,8 +51,8 @@ describe('Convergence online client: private friend-table notes', () => {
 
 describe('Convergence release inventory', () => {
   it('ships exactly the promised content with art present for every item', () => {
-    expect(UNITS).toHaveLength(32); expect(TRANSFORMATIONS).toBe(9); expect(TOTAL_FORMS).toBe(13); expect(Object.values(HERO_FORMS).flat()).toHaveLength(13);
-    expect(Object.keys(FAM_OF)).toHaveLength(4); expect(ARENAS).toHaveLength(4); expect(RELICS).toHaveLength(16); expect(DOCTRINES).toHaveLength(18); expect(NEUTRALS).toHaveLength(6);
+    expect(UNITS).toHaveLength(34); expect(TRANSFORMATIONS).toBe(11); expect(TOTAL_FORMS).toBe(16); expect(Object.values(HERO_FORMS).flat()).toHaveLength(16);
+    expect(Object.keys(FAM_OF)).toHaveLength(5); expect(ARENAS).toHaveLength(4); expect(RELICS).toHaveLength(16); expect(DOCTRINES).toHaveLength(18); expect(NEUTRALS).toHaveLength(6);
     expect(LESSONS).toHaveLength(6); expect(Object.keys(DIFFICULTY_INFO)).toHaveLength(3);
     const art = (p: string) => existsSync(`public/art/convergence/${p}`);
     expect(RELICS.filter(r => !art(`relics/${r.id}.webp`)).map(r => r.id)).toEqual([]); expect(DOCTRINES.filter(d => !art(`doctrines/${d.id}.webp`)).map(d => d.id)).toEqual([]);

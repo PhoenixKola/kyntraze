@@ -1,4 +1,4 @@
-/** The 32 draftable units of ruleset cv-0.2: four signature heroes (base form), four celestial familiars and 24 inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived from the same numbers. */
+/** The 34 draftable units of ruleset cv-0.2 (32 shipped + Astra and Orvath, B66): five signature heroes (base form), five celestial familiars and 24 inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived from the same numbers. */
 export type Role = 'Vanguard' | 'Duelist' | 'Arcanist' | 'Marksman' | 'Warden' | 'Weaver';
 export type Origin = 'Gloam' | 'Ashen' | 'Aetherfall' | 'Paradox';
 export type DmgType = 'phys' | 'arcane';
@@ -101,6 +101,11 @@ export const UNITS: UnitDef[] = [
     ab('solar_breath', 'Solar Breath', 'burst', 200, 12, 10, { radius: 2, center: 'target', splash: 0.7 }), 'A young dragon whose breath sprawls over two cells.', 'The long windup is its weakness: a stun or a dive stops the breath.'),
   U({ id: 'guardian', name: 'Abyssal Warden', tier: 4, origin: 'Gloam', role: 'Warden', familiar: 'guardian', foe: 'fam-guardian', hp: 980, atk: 50, type: 'phys', armor: 50, resist: 45, range: 1, windup: 9, recover: 16, move: 11, energy: 35, h: 1.2 },
     ab('abyssal_gaze', 'Abyssal Gaze', 'expose', 60, 9, 10, { radius: 2, center: 'self', status: { kind: 'expose', ticks: 100, pct: 25 } }), 'A bound guardian whose gaze strips the guard of every foe near it.', 'Only foes within two cells are exposed; keep carries back.'),
+  // B66: Astra, Gravity Sovereign, and Orvath, the Celestial Leviathan: a backline controller and a separately recruitable front-line coil
+  U({ id: 'astra', name: 'Astra', tier: 4, origin: 'Aetherfall', role: 'Arcanist', hero: 'astra', hp: 520, atk: 54, type: 'arcane', armor: 25, resist: 35, range: 3, windup: 9, recover: 14, move: 10, energy: 30, h: 1.08 },
+    ab('gravity_crush', 'Gravity Crush', 'root', 190, 9, 10, { status: { kind: 'slow', ticks: 40, pct: 35 }, splash: 0.6 }), 'A gravity sovereign who bends the line: her crush slows the target and what stands beside it.', 'The slow is short and she has little health; dive her backline or stun the windup.'),
+  U({ id: 'leviathan', name: 'Orvath', tier: 3, origin: 'Aetherfall', role: 'Warden', familiar: 'orvath', foe: 'fam-orvath', hp: 780, atk: 40, type: 'phys', armor: 40, resist: 40, range: 1, windup: 9, recover: 16, move: 11, energy: 30, h: 1.15 },
+    ab('leviathan_coil', 'Leviathan Coil', 'root', 130, 9, 12, { status: { kind: 'root', ticks: 24, pct: 0 }, splash: 0.4 }), 'A celestial serpent that coils the nearest foe in place and guards the line it holds.', 'The root is brief and only one foe is held; spread your carries and burst it down.'),
 ];
 export const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u])) as Record<string, UnitDef>;
 export const BY_ORIGIN = (o: Origin) => UNITS.filter(u => u.origin === o);

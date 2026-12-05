@@ -21,8 +21,8 @@ export const ARENA_FILE: Record<ArenaId, string> = { gloam: 'art/convergence/are
 const ARENA_GLOW: Record<ArenaId, number> = { gloam: 0x59f0e0, ashen: 0xff7a3a, aether: 0xffb347, paradox: 0xc9a5ff };
 export const BASE_URL = (p: string) => `${artBase}${p}`;
 const TINT: Record<Family, number> = { strike: 0xffe2a0, spin: 0xff5a3c, dash: 0xb56bff, bolt: 0x6fd8ff, volley: 0xffe08a, burst: 0xffa23c, shield: 0xffe08a, heal: 0x9dffb4, root: 0x7fe6ff, knock: 0xffa23c, summon: 0xb48cff, energize: 0xd8ffb0, expose: 0xff6a8a, zone: 0xff8a3c, brand: 0xff7a2e };
-const HERO_COL: Record<string, number> = { kai: 0xffb347, ren: 0xff5a3c, sora: 0x7fd8ff, vex: 0xb56bff };
-const FORM_COL: Record<string, number[]> = { kai: [0x6fd8ff, 0xffb347, 0xffd12a, 0xdfe8f2], ren: [0xff6a3a, 0xff3a2a, 0xc8793a], sora: [0x35c2ff, 0x5a8cff, 0xf6c8e2], vex: [0x8a7be8, 0xa06af0, 0x8a929e] };
+const HERO_COL: Record<string, number> = { kai: 0xffb347, ren: 0xff5a3c, sora: 0x7fd8ff, vex: 0xb56bff, astra: 0xe0b24a };
+const FORM_COL: Record<string, number[]> = { kai: [0x6fd8ff, 0xffb347, 0xffd12a, 0xdfe8f2], ren: [0xff6a3a, 0xff3a2a, 0xc8793a], sora: [0x35c2ff, 0x5a8cff, 0xf6c8e2], vex: [0x8a7be8, 0xa06af0, 0x8a929e], astra: [0xe0b24a, 0x7fe0d6, 0xffc94a] };
 const STATUS: Record<string, { c: number; label: string }> = { root: { c: 0x7fe6ff, label: 'ROOTED' }, slow: { c: 0x6fa8ff, label: 'SLOWED' }, stun: { c: 0xc9a5ff, label: 'STUNNED' }, expose: { c: 0xff6a8a, label: 'EXPOSED' }, mark: { c: 0xb56bff, label: 'MARKED' }, brand: { c: 0xff7a2e, label: 'BRANDED' } };
 const BOLT = (id: string): number => TINT[defOf(id).ability.family === 'bolt' ? 'bolt' : 'volley'];
 

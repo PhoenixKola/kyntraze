@@ -41,7 +41,7 @@ export class Actor {
     if (this.pose.kind === 'move') { const b = centre(this.pose.to), k = Math.min(1, Math.max(0, (t - this.pose.t0) / this.pose.dur)), e = k; return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e }; }
     return a;
   }
-  private odColor() { return ({ kai: 0xffb347, ren: 0xff5a3c, sora: 0x7fd8ff, vex: 0xb56bff } as Record<string, number>)[this.def.hero ?? 'kai'] ?? 0xffe08a; }
+  private odColor() { return ({ kai: 0xffb347, ren: 0xff5a3c, sora: 0x7fd8ff, vex: 0xb56bff, astra: 0xe0b24a } as Record<string, number>)[this.def.hero ?? 'kai'] ?? 0xffe08a; }
   private foeFrame(t: number): number {
     const f = this.art.foes[this.def.foe!].frames, p = this.pose;
     if (p.kind === 'dead') return f.death[Math.min(f.death.length - 1, Math.floor(((t - p.t0) * DT) * 12))];
