@@ -162,23 +162,59 @@ function updateWells(s: GameState, dt: number) {
 }
 
 /* ------------------------------------------------------------------ per tick, lifecycle hooks */
+/* ------------------------------------------------------------------ V: the signature (Orbital / Dominion Verdict, Empress's Decree) */
+/** Transformed only, one shared cooldown. Windup, then every ordinary enemy near her is drawn inward (bounded per enemy), held and lifted for presentation, and crushed together once. Bosses and parts are never moved and take a capped hit. */
+function sig(s: GameState) {
+  const p = s.player, V = ASTRA.v, f = F(s);
+  if (p.form < 1 || p.sigCd > 0 || s.hx.act || s.cinema || s.phase !== 'running' || p.hp <= 0 || p.flyT > 0 || s.b22.ult.act) return;
+  p.sigCd = V.cooldown * s.mods.beamCd; const d = aimDir(s, p.attackRange), c = newCast(s, ACT.verdict, d, V.dur[f]); c.tx = p.x; c.ty = p.y; c.len = V.radius[f]; s.hx.act = c; const a = ax(s); a.moved = {}; a.hits = {}; a.lift = {};
+  emitFx(s, EV.verdict_cast, p.x, p.y, f);
+}
+function updateVerdict(s: GameState, c: HeroCast, dt: number, before: number) {
+  const V = ASTRA.v, f = c.form, p = s.player, a = ax(s), R = c.len, near = (e: Enemy) => alive(e) && !fixed(e) && Math.hypot(e.x - p.x, e.y - p.y) <= R + e.radius;
+  if (c.t >= V.windup[f] && c.t < V.snapAt[f]) {
+    for (const e of s.enemies.filter(near)) { pullTo(e, p.x, p.y, V.pullSpeed, dt, a.moved, V.pull); a.lift[e.id] = Math.min(1, (a.lift[e.id] ?? 0) + dt / 0.3); }
+    if (before < V.windup[f]) emitFx(s, EV.verdict_pull, p.x, p.y, f);
+  }
+  if (before < V.snapAt[f] && c.t >= V.snapAt[f]) {
+    a.lift = {}; let n = 0; const dmg = p.qDamage * V.mul[f] * fm(s);
+    for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (n >= V.cap) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? Math.min(dmg * V.bossMul, e.maxHp * V.bossCap) : dmg, { area: true, fx: true }); if (!boss && e.hp > 0) e.stagger = Math.max(e.stagger, V.stagger); n++; }
+    emitFx(s, EV.verdict_snap, p.x, p.y, f | (Math.min(n, 63) << 4));
+  }
+}
+/* ------------------------------------------------------------------ flight (transformed only) */
+function updateFlight(s: GameState, dt: number) {
+  const p = s.player, held = s.flyHeld, F_ = ASTRA.fly, f = F(s);
+  p.flyCd = Math.max(0, p.flyCd - dt); p.flyHold = held ? p.flyHold + dt : 0;
+  if (p.flyT === 0) p.air = Math.max(0, p.air - dt * 8);
+  const busy = !!s.hx.act || !!s.cinema || p.hp <= 0 || p.form < 1 || !!s.b22.ult.act;
+  if (p.flyT === 0) { if (!busy && held && p.flyHold >= F_.holdToLift && p.flyCd <= 0 && p.drive >= F_.minDrive && p.dashRemaining <= 0) { p.flyT = 0.001; emitFx(s, EV.fly_start, p.x, p.y, f); } return; }
+  p.flyT += dt; p.air += (1 - p.air) * Math.min(1, dt * F_.rise); p.drive = Math.max(0, p.drive - F_.drain[f] * dt);
+  if (!held || p.flyT > F_.maxT || p.drive < 8 || busy) {
+    const dive = !busy && p.flyT >= F_.slamMinT; p.flyT = 0; p.flyCd = F_.cooldown; p.flyHold = 0; p.flyOn = false; let n = 0;
+    if (dive) { const R = F_.slamR[f], dmg = p.qDamage * F_.slamMul[f] * fm(s); for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (n >= 14) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * 0.5 : dmg, { area: true, fx: true }); if (!boss && e.hp > 0) { const d = normalize(e.x - p.x, e.y - p.y); slideMove(e, d.x * F_.slamPush * 0.3, d.y * F_.slamPush * 0.3, 1); } n++; } p.invulnerable = Math.max(p.invulnerable, 0.15); }
+    emitFx(s, EV.fly_land, p.x, p.y, (dive ? 1 : 0) | (Math.min(n, 63) << 4) | f);
+  }
+}
 function tick(s: GameState, dt: number) {
   const p = s.player;
-  registeredOdTick(s, dt);
-  if (p.hp <= 0 || s.cinema) { if (s.hx.ax) s.hx.ax = undefined; return; }
+  registeredOdTick(s, dt); p.sigCd = Math.max(0, p.sigCd - dt);
+  if (p.hp <= 0 || s.cinema) { if (s.hx.ax) s.hx.ax = undefined; if (p.flyT > 0) { p.flyT = 0; p.air = 0; } return; }
+  updateFlight(s, dt);
   const a = s.hx.ax; const c = s.hx.act;
   if (!a && !c) return;
   ax(s); updateShards(s, dt); updateOrbit(s, dt); updateWells(s, dt); updateLens(s, dt);
   if (c && c.act === ACT.crush) updateCrush(s, c, dt, c.t - dt);
+  if (c && c.act === ACT.verdict) updateVerdict(s, c, dt, c.t - dt);
   const x = s.hx.ax; if (x && !x.shards.length && !x.orbit && !x.wells.length && !Object.keys(x.lift).length && !s.hx.act) s.hx.ax = undefined;
 }
 /** Gravity Lens: for 1.5 s foes inside the snapped field stay staggered (the engine's slow); bosses and parts never */
 function updateLens(s: GameState, dt: number) { const l = s.hx.ax?.lens; if (!l) return; l.t += dt; if (l.t >= l.dur) { s.hx.ax!.lens = undefined; return; } for (const e of s.enemies) if (alive(e) && !fixed(e) && Math.hypot(e.x - l.x, e.y - l.y) <= l.r + e.radius) e.stagger = Math.max(e.stagger, 0.12); }
 function clear(s: GameState) { s.hx.ax = undefined; }
-function moveScale(_s: GameState, c: HeroCast): number { const f = c.form; return c.act === ACT.crush ? ASTRA.q.moveScale[f] : c.act === ACT.orbit ? ASTRA.e.moveScale : c.act === ACT.horizon ? ASTRA.r.moveScale : c.act === ACT.worldbreaker ? 0.2 : 1; }
+function moveScale(_s: GameState, c: HeroCast): number { const f = c.form; return c.act === ACT.crush ? ASTRA.q.moveScale[f] : c.act === ACT.orbit ? ASTRA.e.moveScale : c.act === ACT.horizon ? ASTRA.r.moveScale : c.act === ACT.worldbreaker ? 0.2 : c.act === ACT.verdict ? ASTRA.v.moveScale : 1; }
 function cancel(s: GameState, c: HeroCast) {
   // a dash ends the cast: a Crush that has not snapped yet is wasted (its cooldown stays spent); orbit blades and wells already placed keep running
-  if (c.act === ACT.crush) { const a = ax(s); a.lift = {}; }
+  if (c.act === ACT.crush || c.act === ACT.verdict) { const a = ax(s); a.lift = {}; }
   emitFx(s, 'cast_cancel', s.player.x, s.player.y); s.hx.act = null;
 }
 /* ------------------------------------------------------------------ Worldbreaker (earned ultimate) */
@@ -197,4 +233,4 @@ export const astraUltimate = {
   },
   end(s: GameState) { if (s.hx.ax) s.hx.ax.lift = {}; },
 };
-export const astraCombat: HeroCombat = { auto, q, e, r, tick, clear, moveScale, cancel };
+export const astraCombat: HeroCombat = { auto, q, e, r, tick, clear, moveScale, cancel, sig };

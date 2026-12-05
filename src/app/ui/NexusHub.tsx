@@ -1,3 +1,4 @@
+import { characters } from '../../characters/catalog';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HEROES, type HeroId } from '../../content/heroes';
 import type { SaveV1 } from '../../sim/SaveSystem';
@@ -29,7 +30,7 @@ const GROUPS: { name: string; items: Nav[] }[] = [
 const ACCENT: Record<HeroId, string> = { kai: '#ffab4a', ren: '#ff4a5c', sora: '#5eb6ff', vex: '#a982ff', astra: '#e0b24a' };
 const BLURB: Record<HeroId, string> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Mass, orbit and pressure.' };
 /** Real game sprites (transparent south-facing sheets): frame size, Idle (16 f, 10 fps) and BasicPunch (14 f, 16 fps) strips. */
-const FRAME: Record<HeroId, [number, number]> = { kai: [152, 167], ren: [160, 170], sora: [152, 167], vex: [166, 170], astra: [168, 178] };
+const FRAME: Record<HeroId, [number, number]> = { kai: [152, 167], ren: [160, 170], sora: [152, 167], vex: [166, 170], astra: [97, 154] };
 const sheet = (h: HeroId, clip: 'idle' | 'basicpunch') => `${ASSET_BASE}art/${h}/south/sheets/${h}_south_${clip}.png`;
 const FX_COUNT = 7;
 function forms(save: SaveV1, h: HeroId): [number, number] {   // transformations unlocked / total (base is not counted, for every hero)
@@ -37,6 +38,7 @@ function forms(save: SaveV1, h: HeroId): [number, number] {   // transformations
   if (h === 'vex') { const v = save.b22?.vexForms ?? [false, false]; return [Number(v[0]) + Number(v[1]), 2]; }
   if (h === 'ren') return [Number(!!save.unlocks?.ren) + Number(!!save.b22?.renF2), 2];
   if (h === 'sora') return [Number(!!save.unlocks?.sora) + Number(!!save.b22?.soraF2), 2];
+  const reg = characters.get(h); if (reg) { const top = reg.forms.length - 1; return [Math.min(top, save.earned?.[h] ?? 0), top]; }   // a hero registered after B64 keeps her earned stage in save.earned
   return [Number(!!save.unlocks?.[h as 'ren' | 'sora']), 1];
 }
 /** Sanctuary attunement 0..3 from unlocked forms, mastery milestones, finished story chapters and a recorded run. Drives extra aurora, floor runes and lit beacons. */
@@ -116,7 +118,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
         <span className="nx-plinth" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/plinth-${i}.webp)` }} aria-hidden="true"/>
         <span className="nx-beam" aria-hidden="true"/>
         <span className={`nx-fx fx-${h.id}`} aria-hidden="true">{Array.from({ length: FX_COUNT }, (_, k) => <i key={k} style={{ '--k': k } as CSSProperties}/>)}</span>
-        <span className="nx-lift"><Sprite id={h.id} punch={pn}/></span>
+        <span className="nx-lift"><Sprite id={h.id} punch={pn && h.id !== 'astra'}/></span>
         {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true"/>}
         <span className="nx-hero-cap"><b>{on ? '✓ ' : ''}{h.name}</b><small>{n}/{m} FORMS</small></span></button>; })}</section>
       <aside className="nx-focus" aria-live="polite" key={hero}>

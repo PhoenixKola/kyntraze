@@ -12,13 +12,13 @@ const FORM_TEXT = [
   { auto: 'Three blades strike up to two targets per volley, then converge on a finisher.', q: 'Two collapses: an outer pull, then a tighter inner snap.', e: 'Five wider blades and an inner ring.', r: 'A wider well with a longer pull, more absorbed projectiles and an aftershock.', od: 'Infinite Horizon: damage, Crush radius, blades and wells all grow while Orvath is fused.' },
   { auto: 'Four blades across two targets with a heavier convergence.', q: 'Weightless lift: enemies rise, three pressure pulses, then a slam.', e: 'Seven blades; at the end they release in a piercing line.', r: 'A monumental well that lifts enemies, absorbs more and collapses in a larger blast.', od: 'Infinite Horizon: the same fusion at Empress strength; the broken halo opens around you.' },
 ];
-const V = [T(N.ult, 'Lift every nearby ordinary enemy, then slam them down (earned ultimate).', 'astra_v'), T(N.ult, 'A wider, heavier slam.', 'astra1_v'), T(N.ult, 'The heaviest slam in her arsenal.', 'astra2_v')];
+const V = [T(K.v.names[0], 'Transform to unlock. Draws every nearby ordinary enemy inward, then crushes them together.', 'astra_v'), T(K.v.names[1], 'Press V: enemies near you are pulled in a short, bounded distance, held, then crushed together.', 'astra1_v'), T(K.v.names[2], 'Press V: a wide decree that lifts and gathers nearby enemies, then crushes them in one heavy impact.', 'astra2_v')];
 export const ASTRA_HUD: HeroHud = {
   forms: [0, 1, 2].map(f => ({
     auto: T(N.auto[f], FORM_TEXT[f].auto, `${ICON[f]}_auto`), q: T(N.q[f], FORM_TEXT[f].q, `${ICON[f]}_q`), e: T(N.e[f], FORM_TEXT[f].e, `${ICON[f]}_e`), r: T(N.r[f], FORM_TEXT[f].r, `${ICON[f]}_r`),
     v: V[f], od: T(K.names.od, FORM_TEXT[f].od, `${ICON[f]}_od`), form: T(N.form[f === 2 ? 2 : 1], f === 0 ? `Full Drive and F: ${N.form[1]}.` : f === 1 ? `${N.form[2]} unlocks after a Null Seraph victory.` : `${N.form[2]} is active.`, `${ICON[f]}_f`),
   })),
-  cd: () => ({ q: K.q.cooldown, e: K.e.cooldown, r: K.r.cooldown, form: K.drive.cooldown }),
+  cd: () => ({ q: K.q.cooldown, e: K.e.cooldown, r: K.r.cooldown, form: K.drive.cooldown, v: K.v.cooldown }),
   stats: s => {
     const f = Math.min(2, s.player.form), p = s.player, m = s.mods, n = (v: number, d = 0) => v.toFixed(d), cd = (v: number) => `${n(v, 1)}s`, pulses = K.q.pulses[f];
     return {

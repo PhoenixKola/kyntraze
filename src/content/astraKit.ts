@@ -2,12 +2,12 @@
 export const ASTRA_ID = 'astra';
 export const A = (s: string) => `astra:${s}` as const;
 /** acts (HeroCast.act) */
-export const ACT = { crush: A('crush'), orbit: A('orbit'), horizon: A('horizon'), worldbreaker: A('worldbreaker') } as const;
+export const ACT = { crush: A('crush'), orbit: A('orbit'), horizon: A('horizon'), worldbreaker: A('worldbreaker'), verdict: A('verdict') } as const;
 /** presentation events (AbilityEvent.kind) */
 export const EV = {
   volley: A('volley'), shard_hit: A('shard_hit'), finisher: A('finisher'), crush_cast: A('crush_cast'), crush_pull: A('crush_pull'), crush_snap: A('crush_snap'), crush_slam: A('crush_slam'),
   orbit_start: A('orbit_start'), orbit_hit: A('orbit_hit'), orbit_end: A('orbit_end'), orbit_release: A('orbit_release'), horizon_cast: A('horizon_cast'), horizon_absorb: A('horizon_absorb'), horizon_collapse: A('horizon_collapse'),
-  od_start: A('od_start'), od_end: A('od_end'), ult_cast: A('ult_cast'), ult_lift: A('ult_lift'), ult_slam: A('ult_slam'), coil: A('coil'), coil_pulse: A('coil_pulse'),
+  od_start: A('od_start'), od_end: A('od_end'), verdict_cast: A('verdict_cast'), verdict_pull: A('verdict_pull'), verdict_snap: A('verdict_snap'), fly_start: A('fly_start'), fly_land: A('fly_land'), ult_cast: A('ult_cast'), ult_lift: A('ult_lift'), ult_slam: A('ult_slam'), coil: A('coil'), coil_pulse: A('coil_pulse'),
 } as const;
 
 export const ASTRA = {
@@ -35,6 +35,12 @@ export const ASTRA = {
   },
   /** Worldbreaker (earned ultimate): lift and anchor nearby enemies, then a heavy downward impact */
   ult: { radius: [210, 230, 260], liftAt: 0.7, slamAt: [1.4, 1.5, 1.7], dur: [2.2, 2.4, 2.7], mul: [4.0, 4.6, 5.4], cap: 18, stagger: 0.9, bossMul: 0.6, bossStagger: 0.4 },
+  /** V, the transformed-only signature (Gravity Verdict): every ordinary enemy near her is drawn inward a bounded distance, held, then crushed together; each form is heavier and wider. Distinct from the earned Worldbreaker ultimate (R when the gauge is full). */
+  v: { names: ['Orbital Verdict', 'Dominion Verdict', "Empress's Decree"], cooldown: 15, radius: [190, 220, 250], windup: [0.45, 0.45, 0.4], dur: [1.0, 1.1, 1.3], snapAt: [0.75, 0.8, 0.95], mul: [1.9, 2.4, 3.0], cap: 12, pull: 95, pullSpeed: 260, stagger: 0.6, bossMul: 0.5, bossCap: 0.06, moveScale: 0.25 },
+  /** Skybreaker-style flight, transformed only (hold dash or Ctrl); Drive drains, a landing after a long flight is one bounded slam */
+  fly: { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, speed: [1, 1.4, 1.5], rise: 7, drain: [0, 5.6, 5.2], slamR: [0, 110, 140], slamMul: [0, 1.2, 1.6], slamPush: 120, lift: 38 },
+  /** dashes per stage (the others get a second at their top form; Astra earns one more with each ascension) */
+  dashes: [1, 2, 3],
   /** Infinite Horizon: while fused */
   od: { duration: 10, perHit: 3, perKill: 6, dmgMul: 1.2, speedMul: 1.06, window: 0.25, windowHits: 6, extraBlades: 1, qRadius: 1.12, extraOrbit: 2, wellTime: 0.6, wellPull: 1.2 },
   /** Orvath's Leviathan Coil */

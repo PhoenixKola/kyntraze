@@ -1,3 +1,4 @@
+import { renderProfileOf } from '../../assets/heroProfile';
 import { grayKey, vexTint } from './vexTint';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
@@ -24,7 +25,7 @@ export class EffectsRenderer {
     this.f2Tint = hero !== 'kai' && hero !== 'vex' && p.form === 2 ? (hero === 'ren' ? REN_F2_TINT : SORA_F2_TINT) : null; this.vexNow = hero === 'vex' || !!this.f2Tint; this.vexForm = p.form; const rh = hero === 'vex' ? 'ren' : hero;
     const g2 = (hero === 'vex' || !!this.f2Tint) && p.form === 2, hk = (n: string) => { const key = heroFxKey(hero === 'vex' ? 'vex' : rh === 'ren' ? 'ren' : 'sora', n); return g2 ? grayKey(this.scene, key) : key; }, hcol = hero === 'vex' ? vexTint(p.form).main : this.f2Tint ? this.f2Tint.main : rh === 'ren' ? 0xff4a3a : 0x9fe8ff;   // B13: Stillfire Apex keeps the cool cyan/silver effect set
     const k = (n: string) => vfxKey(n, solar), still = hero === 'kai' && p.form === 3, silver = still ? { tint: 0xe2e5ea, fill: true } : {};   // Stillfire's dash is neutral silver: the cyan base art is painted flat over
-    const running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
+    const registered = !!renderProfileOf(hero), running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
     const dt = running ? Math.min(0.05, this.scene.game.loop.delta / 1000) : 0;   // frozen with the sim while paused / choosing an upgrade
     const rnd = Math.random; let bursts = 0;
     for (const e of state.impacts) {
@@ -67,11 +68,11 @@ export class EffectsRenderer {
       } else if (e.kind === 'pulse') {
         if (p.form === 3) this.spawnApexImpact(e.x, e.y, p.qRadius * 1.25, reduced); else this.spawnImpact(e.x, e.y, p.qRadius * (solar ? 1.25 : 1), solar, reduced);
       } else if (e.kind === 'dash') {
-        if (mine) this.spawnHeroDash(e.x, e.y, p.dashDx, p.dashDy, hk, p.form >= 1, reduced); else this.spawnDashStart(e.x, e.y, p.dashDx, p.dashDy, solar, reduced, still);
+        if (registered) { /* a registered hero draws her own dash (silhouettes in her hair colour); never another hero's streaks */ } else if (mine) this.spawnHeroDash(e.x, e.y, p.dashDx, p.dashDy, hk, p.form >= 1, reduced); else this.spawnDashStart(e.x, e.y, p.dashDx, p.dashDy, solar, reduced, still);
       }
     }
     // dash: a streak/afterimage ribbon is laid behind Kai while he moves
-    if (p.dashRemaining > 0 && running && !reduced) {
+    if (p.dashRemaining > 0 && running && !reduced && !registered) {
       this.trailClock += dt;
       while (this.trailClock >= DASH_TRAIL_STEP) {
         this.trailClock -= DASH_TRAIL_STEP;

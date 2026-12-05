@@ -5,12 +5,15 @@ import { PROFILE_REGISTRY_KEY, ProfileAnimator, profileClipFrame, profileTexture
 import type { HeroActView } from '../../assets/heroAnimation';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { AstraFxView } from './astraFx';
+import { ASTRA } from '../../content/astraKit';
 
 export interface HeroFxLike { update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void; takeShake(): number; cameraZoom(): number; takeHitstop(): number; destroy(): void }
 const FX = new Map<string, (scene: Phaser.Scene, mine: boolean) => HeroFxLike>();
 export function registerHeroFx(hero: string, make: (scene: Phaser.Scene, mine: boolean) => HeroFxLike) { if (FX.has(hero)) throw new Error(`hero fx for "${hero}" is already registered`); FX.set(hero, make); }
 registerHeroFx('astra', (scene, mine) => new AstraFxView(scene, mine));
 /** body bob and lift per stage: grounded, barely lifted, weightless (px at the base scale) */
+/** silhouette colour per stage: the colour of her hair (obsidian with an ivory edge, silver-teal, molten gold) */
+const SILHOUETTE = [0x4b4658, 0xcdf7f1, 0xffc94a] as const;
 const HOVER = [0, 5, 13] as const, BOB = [0, 1.2, 2.6] as const;
 
 export class RegisteredHeroView {
@@ -25,18 +28,30 @@ export class RegisteredHeroView {
   update(state: GameState, input: InputState, dt: number, sprite: Phaser.GameObjects.Sprite, legs: Phaser.GameObjects.Sprite, ground: Phaser.GameObjects.Graphics, scale: number, o: { hurt: boolean; moving: boolean; reduced: boolean; crowded: boolean; riposte?: number }): { x: number; y: number } {
     const p = state.player, c = state.hx.act, dead = state.phase === 'dead' || p.hp <= 0; this.t += dt;
     const view: HeroActView | null = c ? { id: c.id, act: c.act, t: c.t, dur: c.dur, face: c.face, released: c.released, moving: c.moving, beats: c.beats, hop: c.hop, hops: c.hops.length, hopT: c.hopT, charge: c.charge } : null;
-    const pose = this.anim.update({ dt, alive: !dead, moving: o.moving, inputX: input.x, inputY: input.y, runSpeed: p.speed, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt: o.hurt, form: p.form, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never : null, act: view, strike: state.hx.strike, od: p.odT > 0 });
+    const pose = this.anim.update({ dt, alive: !dead, moving: o.moving, inputX: input.x, inputY: input.y, runSpeed: p.speed, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt: o.hurt, form: p.form, flying: p.flyT > 0, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never : null, act: view, strike: state.hx.strike, od: p.odT > 0 });
     this.pose = pose;
     const set = this.scene.registry.get(PROFILE_REGISTRY_KEY(this.hero, pose.stage)) as ProfileSet, m = set[pose.facing], fr = profileClipFrame(m, pose.clip), key = profileTextureKey(this.hero, pose.stage, pose.facing, pose.clip);
     const stage = Math.min(2, pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage), lifted = !dead && !state.cinema ? HOVER[stage] + Math.sin(this.t * 2.2) * BOB[stage] : 0;
-    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round(lifted * (scale / 0.5));
+    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : p.air * ASTRA.fly.lift)) * (scale / 0.5));
     if (sprite.texture.key !== key) sprite.setTexture(key);
     sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale); legs.setVisible(false);
     const hitFlash = !dead && p.invulnerable > 0.6 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
     sprite.setAlpha(alpha); sprite.tintMode = Phaser.TintModes.MULTIPLY; if (hitFlash) { sprite.setTint(0xffeef2); sprite.tintMode = Phaser.TintModes.FILL; } else sprite.clearTint();
     const sh = 1 - Math.min(1, (gy - y) / 40) * 0.35; ground.fillStyle(0x000000, 0.34 * sh).fillEllipse(x, gy + 2, 40 * sh, 12 * sh);
-    this.fx.update(state, dt, o.reduced, o.crowded, x, y);
+    (this.fx as { scale?: number }).scale = scale; this.fx.update(state, dt, o.reduced, o.crowded, x, y); this.silhouettes(state, dt, sprite, x, y, scale, o.reduced, pose);
     return { x, y };
   }
-  destroy() { this.fx.destroy(); }
+  /** Afterimage silhouettes in the colour of her hair for the form she is in: every dash, and every fast run once transformed (the same cadence the other heroes use). */
+  private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
+  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose) {
+    const p = state.player, f = Math.min(2, p.form), moving = Math.hypot(p.vx, p.vy) > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
+    this.ghostClock -= dt;
+    if (fast && this.ghostClock <= 0 && sprite.visible && state.phase === 'running') {
+      this.ghostClock = dashing ? 0.026 : 0.055; let g = this.ghosts.find(q => q.life <= 0);
+      if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, sprite.texture.key, 0).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
+      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(f === 0 ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD).setTint(SILHOUETTE[f]); g.spr.tintMode = Phaser.TintModes.FILL; }
+    }
+    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.5 : 0.62)); } else g.spr.setVisible(false); }
+  }
+  destroy() { this.fx.destroy(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts.length = 0; }
 }

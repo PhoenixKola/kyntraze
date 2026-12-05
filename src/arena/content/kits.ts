@@ -75,12 +75,12 @@ export const HEROES: Record<string, HeroDef> = {
     stats: { power: 3, speed: 3, control: 5, defense: 3 }, blurb: 'Astra shapes the play. Gravity Drive redirects the core with a controlled bend, Orbital Field curls it around a point, and Orvath carries a previewed relay.',
     forms: [
       { id: 'base', name: 'Gravity Sovereign', art: 'astra', threshold: 0, mods: BASE_MODS, blurb: 'Patient, precise controller.' },
-      { id: 'astral-dominion', name: 'Astral Dominion', art: 'astra-f1', threshold: 40, mods: M(1.05, 1.06, 1.1, 0.93, 5, 10), blurb: 'Dominion poise: tighter field timing, quicker cooldowns.' },
-      { id: 'singularity-empress', name: 'Singularity Empress', art: 'astra-f2', threshold: 80, mods: M(1.06, 1.08, 1.12, 0.9, 7, 9), blurb: 'Empress: a longer, wider Leviathan Relay and a broader field.' },
+      { id: 'astral-dominion', name: 'Astral Dominion', art: 'astra-f1', threshold: 40, mods: M(1.03, 1.03, 1.05, 0.96, 3, 10), blurb: 'Dominion poise: tighter field timing, quicker cooldowns.' },
+      { id: 'singularity-empress', name: 'Singularity Empress', art: 'astra-f2', threshold: 80, mods: M(1.04, 1.05, 1.07, 0.94, 5, 9), blurb: 'Empress: a longer, wider Leviathan Relay and a broader field.' },
     ],
     abilities: [
-      { id: 'gravity_drive', name: 'Gravity Drive', slot: 0, cd: 8, cost: 15, icon: 'burst', blurb: 'A short burst along your aim. If the core is in reach it is struck and bent a little toward your side input.', tags: ['burst', 'curve'] },
-      { id: 'orbital_field', name: 'Orbital Field', slot: 1, cd: 11, cost: 20, icon: 'orbit', blurb: 'A small field that curls the core around its centre. Rivals who cross it are only slightly slowed.', tags: ['zone', 'curve'] },
+      { id: 'gravity_drive', name: 'Gravity Drive', slot: 0, cd: 9, cost: 16, icon: 'burst', blurb: 'A short burst along your aim. If the core is in reach it is struck and bent a little toward your side input.', tags: ['burst', 'curve'] },
+      { id: 'orbital_field', name: 'Orbital Field', slot: 1, cd: 12, cost: 22, icon: 'orbit', blurb: 'A small field that curls the core around its centre. Rivals who cross it are only slightly slowed.', tags: ['zone', 'curve'] },
       { id: 'leviathan_relay', name: 'Leviathan Relay', slot: 2, cd: 25, cost: 35, icon: 'serpent', blurb: 'Orvath follows a previewed curve and redirects the core once.', tags: ['familiar', 'redirect'] },
     ],
   },

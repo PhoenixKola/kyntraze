@@ -62,7 +62,7 @@ export function kitFor(hero: HeroId, form: number): KitAbility[] {
     return out;
   }
   const hk = HERO_KIT[hero];
-  if (hk.hud) { const t = hk.hud.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }] : []), dash]; }
+  if (hk.hud) { const t = hk.hud.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'V', name: t.v.name, text: t.v.text, icon: t.v.icon }, { key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }, FLIGHT] : []), dash]; }
   const baseIcon = (s: string) => `${hero}_${s}`;
   if (form === 0) return [{ key: 'AUTO', name: hk.auto, text: hk.blurbs.auto, icon: baseIcon('auto') }, { key: 'Q', name: hk.act.q, text: hk.blurbs.q, icon: baseIcon('q') }, { key: 'E', name: hk.act.e, text: hk.blurbs.e, icon: baseIcon('e') }, { key: 'R', name: hk.act.r, text: hk.blurbs.r, icon: baseIcon('r') }, dash];
   const I = hero === 'ren' ? (form === 2 ? ASH_FORM_INFO : REN_FORM_INFO) : hero === 'sora' ? (form === 2 ? SERA_FORM_INFO : SORA_FORM_INFO) : VEX_FORM_INFO[form === 2 ? 2 : 1];
@@ -72,7 +72,7 @@ export function kitFor(hero: HeroId, form: number): KitAbility[] {
 
 /** Astra (B65): a registered hero's selector read-out; the unlock rule reads the earned stage the save keeps for her (Warden win -> 1, Null Seraph win -> 2). */
 import { registerAstraKit } from '../content/astraHud';
-const astraKit = (form: number): KitAbility[] => { const t = HERO_KIT.astra.hud!.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }] : []), { key: 'SHIFT', name: 'Dash', text: 'A short burst of movement with brief invulnerability.', icon: 'dash' }]; };
+const astraKit = (form: number): KitAbility[] => { const t = HERO_KIT.astra.hud!.forms[Math.min(2, form)]; return [{ key: 'AUTO', name: t.auto.name, text: t.auto.text, icon: t.auto.icon }, { key: 'Q', name: t.q.name, text: t.q.text, icon: t.q.icon }, { key: 'E', name: t.e.name, text: t.e.text, icon: t.e.icon }, { key: 'R', name: t.r.name, text: t.r.text, icon: t.r.icon }, ...(form > 0 ? [{ key: 'V', name: t.v.name, text: t.v.text, icon: t.v.icon }, { key: 'G', name: t.od.name, text: t.od.text, icon: t.od.icon }, FLIGHT] : []), { key: 'SHIFT', name: 'Dash', text: 'A short burst of movement with brief invulnerability. A second dash with Dominion, a third with Empress.', icon: 'dash' }]; };
 export const registerAstraView = () => registerHeroView('astra', {
   forms: [
     { k: 'base', label: 'Base', full: 'Gravity Sovereign', kitIcon: 'astra_f', sheet: sheetOf('astra', 'astra' as HeroId), frame: [97, 154], how: 'Always available' },

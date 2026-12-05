@@ -3,7 +3,7 @@ orvath_f0..f2.png (4x3 poses) -> public/art/fam/orvath_f<N>.webp (+ the orvath e
 orvath_fx.png (3x3) -> public/art/fam/fx_orvath_f<N>_<shot|burst|sigil>.webp ; orvath_fuse.png (3x3) -> public/art/fam/fuse_orvath_<wrap|crest|flare>.webp (middle row)"""
 import sys, os, json
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 import importlib.util
 src = open(os.path.join(os.path.dirname(__file__), 'process.py'), encoding='utf-8').read().split('manifest = {}')[0]   # flood / tidy helpers only
@@ -15,6 +15,8 @@ for f in range(3):
     im = Image.open(p); W, H = im.size; cw, ch = W // 4, H // 3; k = FRAME_W / cw; fw, fh = FRAME_W, round(ch * k); cells = []
     for i in range(12):
         c, r = i % 4, i // 4; s = tidy(flood(im.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)), enclosed=900)); cells.append(s.resize((fw, fh), Image.LANCZOS))
+    for i in range(4, 8): cells[i] = cells[[0, 1, 2, 1][i - 4]].copy()   # the generated swim row carries motion-blur streaks that read as a smeared companion; the calm hover frames, moved by the sim, are crisp
+    cells = [c.filter(ImageFilter.UnsharpMask(radius=1.4, percent=140, threshold=2)) for c in cells]
     cents = []
     for s in cells:
         al = np.asarray(s)[..., 3].astype(float); ys, xs = np.mgrid[0:fh, 0:fw]; t = al.sum() or 1; cents.append(((al * xs).sum() / t, (al * ys).sum() / t))

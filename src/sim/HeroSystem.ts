@@ -83,10 +83,12 @@ export interface HeroCombat { auto(s: GameState): void; q(s: GameState): boolean
   /** movement multiplier while `c` is active (0 = rooted); default 1 */ moveScale?(s: GameState, c: HeroCast): number;
   /** dash / form reveal ends the act now: clean up the act's own state; default just clears the act with a cancel event */ cancel?(s: GameState, c: HeroCast): void;
   /** may a hit interrupt this act right now? default no (committed) */ interrupt?(s: GameState, c: HeroCast): boolean;
-  /** hard reset (form reveal, retry, stage change): drop every object this hero keeps in `hx` */ clear?(s: GameState): void }
+  /** hard reset (form reveal, retry, stage change): drop every object this hero keeps in `hx` */ clear?(s: GameState): void;
+  /** the V signature key went down (press edge only); the hero decides whether it can fire */ sig?(s: GameState): void }
 const COMBAT = new Map<string, HeroCombat>();
 const SHIPPED = new Set(['ren', 'sora', 'vex']);
 export function registerHeroCombat(hero: string, c: HeroCombat) { if (SHIPPED.has(hero) || COMBAT.has(hero)) throw new Error(`hero combat for "${hero}" is already registered`); for (const k of ['auto', 'q', 'e', 'r'] as const) if (typeof c[k] !== 'function') throw new Error(`hero combat for "${hero}" is missing "${k}"`); COMBAT.set(hero, c); }
+export function heroSignature(s: GameState) { const c = COMBAT.get(s.hero); c?.sig?.(s); }
 export const hasHeroCombat = (hero: string) => SHIPPED.has(hero) || COMBAT.has(hero);
 const combatOf = (hero: string): HeroCombat | null => { if (SHIPPED.has(hero)) return null; const c = COMBAT.get(hero); if (!c) throw new Error(`Rush: no hero combat registered for "${hero}"`); return c; };
 

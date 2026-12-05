@@ -224,6 +224,39 @@
     149.0
    ]
   },
+  "RunStrike": {
+   "sheet": "sheets/astra_north_runstrike.png",
+   "frames": 8,
+   "fps": 14,
+   "loop": true,
+   "duration_s": 0.5714,
+   "blender_action": "RunStrike",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 102,
+   "frame_height": 158,
+   "origin_px": [
+    51.0,
+    152.0
+   ]
+  },
+  "Fly": {
+   "sheet": "sheets/astra_north_fly.png",
+   "frames": 12,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 1.2,
+   "blender_action": "Fly",
+   "events": {},
+   "frame_width": 113,
+   "frame_height": 153,
+   "origin_px": [
+    57.0,
+    143.0
+   ]
+  },
   "Fuse": {
    "sheet": "sheets/astra_north_fuse.png",
    "frames": 24,

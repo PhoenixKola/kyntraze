@@ -39,9 +39,9 @@ export function registerAstra() {
     events: () => ({ start: 'ascend_start', break: 'ascend_break', commit: 'ascend_commit', end: 'ascend_end' }),
   }));
   registerRenderProfile({
-    hero: 'astra', clips: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], required: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], fuseClip: 'Fuse',
-    acts: { [ACT.crush]: { clip: 'CastQ', releaseAt: f => K.q.pullFrom[f], holdTo: f => K.q.pulses[f][K.q.pulses[f].length - 1][0] }, [ACT.orbit]: { clip: 'CastE', releaseAt: () => 0.12 }, [ACT.horizon]: { clip: 'CastR', releaseAt: () => 0.4 }, [ACT.worldbreaker]: { clip: 'Ult', releaseAt: () => K.ult.liftAt, holdTo: f => K.ult.slamAt[f] } },
-    fx: ['aura', 'orbit_blade', 'shard', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark'],
+    hero: 'astra', clips: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse', 'RunStrike', 'Fly'], required: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], fuseClip: 'Fuse',
+    acts: { [ACT.crush]: { clip: 'CastQ', releaseAt: f => K.q.pullFrom[f], holdTo: f => K.q.pulses[f][K.q.pulses[f].length - 1][0] }, [ACT.orbit]: { clip: 'CastE', releaseAt: () => 0.12 }, [ACT.horizon]: { clip: 'CastR', releaseAt: () => 0.4 }, [ACT.worldbreaker]: { clip: 'Ult', releaseAt: () => K.ult.liftAt, holdTo: f => K.ult.slamAt[f] }, [ACT.verdict]: { clip: 'Ult', releaseAt: f => K.v.windup[f], holdTo: f => K.v.snapAt[f] } },
+    fx: ['aura', 'orbit_blade', 'shard', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark', 'od_back_0', 'od_back_1', 'od_back_2', 'od_front_0', 'od_front_1', 'od_front_2', 'shard_0', 'shard_1', 'shard_2', 'shard_3', 'x_pillar', 'x_shockwave', 'x_swirl', 'x_rays', 'x_halo_burst', 'x_shards'],
   });
   registerUltimateTimeline('astra', astraUltimate);
   registerOverdrive('astra', { ...K.od, startEvent: EV.od_start, endEvent: EV.od_end });
