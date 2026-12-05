@@ -6,7 +6,8 @@ export type BranchId =
   | 'seismic_impact' | 'pressure_wave' | 'prism_conductor' | 'burning_wake' | 'starfall_bloom' | 'twin_nova'
   | 'relentless_chain' | 'crimson_guardbreak' | 'bloodline_relay' | 'meteor_collision' | 'red_comet_rain' | 'crimson_crater'
   | 'needle_spiral' | 'stormline_array' | 'piercing_meridian' | 'celestial_prism' | 'starfield_array' | 'celestial_collapse'
-  | 'reversal_guard' | 'mirror_counter' | 'shadow_riposte' | 'eclipse_shift' | 'marked_detonation' | 'severance_judgment';
+  | 'reversal_guard' | 'mirror_counter' | 'shadow_riposte' | 'eclipse_shift' | 'marked_detonation' | 'severance_judgment'
+  | 'gravity_lens' | 'crushing_pressure' | 'binary_orbit' | 'tidal_flare' | 'deep_well' | 'shattering_collapse';
 export interface BranchDef {
   id: BranchId; hero: HeroId; slot: Slot; side: 'A' | 'B'; name: string; skill: string;
   /** what it adds, then what it costs: both are real */ gain: string; cost: string; icon: string;
@@ -38,6 +39,12 @@ export const BRANCHES: readonly BranchDef[] = [
   B('eclipse_shift', 'vex', 'e', 'B', 'Eclipse Shift', 'Rift Reversal', 'A longer evasive shift that leaves a damaging fracture line.', 'Cooldown +15%.', { beamCd: 1.15 }),
   B('marked_detonation', 'vex', 'r', 'A', 'Marked Detonation', 'Oathbreaker Seal', 'Marks chain-explode between valid foes.', 'Each mark deals less.', { sphereDamage: 0.9 }),
   B('severance_judgment', 'vex', 'r', 'B', 'Severance Judgment', 'Oathbreaker Seal', 'Fewer, empowered marks focus a priority enemy and open a vulnerability window.', 'Only 2 marks.', { sphereDamage: 1.0 }),
+  B('gravity_lens', 'astra', 'q', 'A', 'Gravity Lens', 'Gravity Crush', 'The field pulls 35% further and leaves a lens that slows foes in it for 1.5 s.', 'Snap damage -10%.', { qDamage: 0.9 }),
+  B('crushing_pressure', 'astra', 'q', 'B', 'Crushing Pressure', 'Gravity Crush', 'The snap hits 25% harder and staggers longer.', 'Field radius -12%, cooldown +10%.', { qCd: 1.1 }),
+  B('binary_orbit', 'astra', 'e', 'A', 'Binary Orbit', 'Orbit Blades', 'A counter-rotating inner ring of 2 more blades at 70% radius.', 'Orbit time -15%.', {}),
+  B('tidal_flare', 'astra', 'e', 'B', 'Tidal Flare', 'Orbit Blades', 'Each blade contact splashes 40% damage to up to 2 foes beside the target.', 'Cooldown +12%.', { beamCd: 1.12 }),
+  B('deep_well', 'astra', 'r', 'A', 'Deep Well', 'Event Horizon', 'The well lasts 1 s longer and pulls 25% harder (same displacement cap).', 'Well radius -10%.', { sphereRadius: 0.9 }),
+  B('shattering_collapse', 'astra', 'r', 'B', 'Shattering Collapse', 'Event Horizon', 'The collapse deals 35% more damage and leaves a short aftershock ring.', 'Cooldown +15%.', { sphereCd: 1.15 }),
 ];
 /** B26: what a Ren branch does while Crimson Ascendant is active (the base-form text above stays the base behaviour). */
 export const REN_FORM_NOTE: Partial<Record<BranchId, string>> = {

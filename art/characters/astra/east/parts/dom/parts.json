@@ -1,0 +1,200 @@
+{
+ "head": {
+  "src": [
+   748,
+   530
+  ],
+  "native": [
+   73,
+   51
+  ],
+  "sheet": 1
+ },
+ "hair_back": {
+  "src": [
+   658,
+   541
+  ],
+  "native": [
+   107,
+   88
+  ],
+  "sheet": 1
+ },
+ "torso": {
+  "src": [
+   348,
+   468
+  ],
+  "native": [
+   32,
+   43
+  ],
+  "sheet": 2
+ },
+ "hips": {
+  "src": [
+   438,
+   423
+  ],
+  "native": [
+   43,
+   42
+  ],
+  "sheet": 2
+ },
+ "halo": {
+  "src": [
+   435,
+   119
+  ],
+  "native": [
+   110,
+   31
+  ],
+  "sheet": 2
+ },
+ "coat_tail_l": {
+  "src": [
+   236,
+   638
+  ],
+  "native": [
+   24,
+   65
+  ],
+  "sheet": 3
+ },
+ "coat_tail_r": {
+  "src": [
+   277,
+   638
+  ],
+  "native": [
+   28,
+   65
+  ],
+  "sheet": 3
+ },
+ "shard_sh_a": {
+  "src": [
+   203,
+   158
+  ],
+  "native": [
+   28,
+   22
+  ],
+  "sheet": 3
+ },
+ "shard_sh_b": {
+  "src": [
+   136,
+   126
+  ],
+  "native": [
+   24,
+   22
+  ],
+  "sheet": 3
+ },
+ "shard_waist": {
+  "src": [
+   242,
+   148
+  ],
+  "native": [
+   29,
+   18
+  ],
+  "sheet": 3
+ },
+ "upper_arm": {
+  "src": [
+   164,
+   352
+  ],
+  "native": [
+   13,
+   30
+  ],
+  "sheet": 4
+ },
+ "forearm": {
+  "src": [
+   130,
+   347
+  ],
+  "native": [
+   10,
+   27
+  ],
+  "sheet": 4
+ },
+ "hand": {
+  "src": [
+   136,
+   291
+  ],
+  "native": [
+   7,
+   16
+  ],
+  "sheet": 4
+ },
+ "crescent": {
+  "src": [
+   145,
+   160
+  ],
+  "native": [
+   27,
+   30
+  ],
+  "sheet": 4
+ },
+ "crescent_b": {
+  "src": [
+   115,
+   122
+  ],
+  "native": [
+   21,
+   22
+  ],
+  "sheet": 4
+ },
+ "thigh": {
+  "src": [
+   201,
+   448
+  ],
+  "native": [
+   16,
+   37
+  ],
+  "sheet": 5
+ },
+ "shin": {
+  "src": [
+   133,
+   425
+  ],
+  "native": [
+   11,
+   35
+  ],
+  "sheet": 5
+ },
+ "boot": {
+  "src": [
+   243,
+   269
+  ],
+  "native": [
+   19,
+   21
+  ],
+  "sheet": 5
+ }
+}

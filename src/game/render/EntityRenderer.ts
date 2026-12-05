@@ -21,6 +21,8 @@ import { SeraFx } from './seraFx';
 import { PASSIVE_AURA } from './fxPolicy';
 import { CONTOUR, ContourController, EDGE_STATES, edgePalette, formKey, registerContourFilter } from './contourFilter';
 import { HeroFxView } from './heroFxView';
+import { RegisteredHeroView } from './registeredHero';
+import { renderProfileOf } from '../../assets/heroProfile';
 import { BodyMotion, styleFor } from './bodyMotion';
 /** the clips that perform an automatic strike; a new entry or a restart of one is one beat (render only) */
 const STRIKE_CLIPS = new Set(['BasicPunch', 'RunPunchUpper', 'Lunge', 'Rampage']);
@@ -64,7 +66,7 @@ export class EntityRenderer {
   /** Ren's last Crimson Fury beat and how long ago it landed, from the real ren_auto events (null before the first one) */
   private furyView(state: GameState): { beat: number; t: number } | null { for (const e of state.abilityEvents) if (e.id > this.furyId) { this.furyId = e.id; if (e.kind === 'ren_auto' || e.kind === 'vex_auto' || e.kind === 'ash_auto') { this.furyBeat = (e.n ?? 0) & 3; this.furyTime = state.time; } } return this.furyBeat < 0 ? null : { beat: this.furyBeat, t: state.time - this.furyTime }; }
   private heroDeadT = 0; private heroAnim: HeroAnimator | null | undefined; private heroAnchors: AnchorTable | undefined;
-  private heroFx: HeroFxView | null = null; private heroBody: Phaser.GameObjects.Graphics | null = null;
+  private heroFx: HeroFxView | null = null; private heroBody: Phaser.GameObjects.Graphics | null = null; private reg: RegisteredHeroView | null = null;
   private orbs = new Map<number, { gem: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image }>();
   /** `partner` = the second fighter of local co-op: the same hero pipeline, but no world (enemies, bosses, pickups) and no shared ability-event layers, which the first renderer already draws once. */
   constructor(private readonly scene: Phaser.Scene, private readonly partner = false, private readonly ownKaiFx = false) {
@@ -135,10 +137,10 @@ export class EntityRenderer {
   }
   private edgePower = 0; private edgeFlow = 1;
   /** B12: camera punch-in factor of the Form II reveal, and a pending visual hit-stop (ms) the scene turns into skipped sim ticks. */
-  cameraZoom() { return this.cometFx.cameraZoom() * this.apexFx.cameraZoom() * (this.heroFx?.cameraZoom() ?? 1); }
-  takeHitstop() { return Math.max(this.cometFx.takeHitstop(), this.apexFx.takeHitstop(), this.heroFx?.takeHitstop() ?? 0, this.b32?.takeHitstop() ?? 0, this.ashFx?.takeHitstop() ?? 0, this.seraFx?.takeHitstop() ?? 0); }
+  cameraZoom() { return this.cometFx.cameraZoom() * this.apexFx.cameraZoom() * (this.heroFx?.cameraZoom() ?? 1) * (this.reg?.fx.cameraZoom() ?? 1); }
+  takeHitstop() { return Math.max(this.cometFx.takeHitstop(), this.apexFx.takeHitstop(), this.heroFx?.takeHitstop() ?? 0, this.reg?.fx.takeHitstop() ?? 0, this.b32?.takeHitstop() ?? 0, this.ashFx?.takeHitstop() ?? 0, this.seraFx?.takeHitstop() ?? 0); }
   /** Hero animation state, for the dev-only QA hook. */
-  deathPresented() { return this.heroFx ? (this.heroAnim ? this.heroAnim.deathPresented() : this.heroDeadT > 1) : this.animator.deathPresented(); }
+  deathPresented() { if (this.reg) return this.reg.deathPresented(); return this.heroFx ? (this.heroAnim ? this.heroAnim.deathPresented() : this.heroDeadT > 1) : this.animator.deathPresented(); }
   /** QA-only size comparison; the shipped default stays KAI_SCALE. */
   setHeroScale(scale: number) { this.baseScale = scale; this.hero.setScale(scale); this.legs.setScale(scale); }
   /** B21.3: Kai's three forms get the same living aura (gold flame, gold lightning, silver mist) layered behind the existing form effects. */
@@ -266,6 +268,14 @@ export class EntityRenderer {
     if (Number.isNaN(this.lastX)) { this.lastX = p.x; this.lastY = p.y; }
     if (Math.hypot(p.x - this.lastX, p.y - this.lastY) > 0.05) this.moveHold = 0.1; else this.moveHold = Math.max(0, this.moveHold - dt);
     this.lastX = p.x; this.lastY = p.y;
+    const prof = renderProfileOf(state.hero);
+    if (prof) {   // B65: a hero registered after B64 is drawn by its own view; there is no fall-through to Ren / Sora art
+      this.reg ??= new RegisteredHeroView(this.scene, state.hero, prof, this.partner); this.heroBody ??= this.scene.add.graphics().setDepth(4.4); this.heroBody.clear();
+      const r = this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, { hurt, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, reduced, crowded: state.enemies.length > 45 });
+      this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] }; void r;
+      const sh = this.reg.fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
+      return;
+    }
     if (!this.heroFx) { this.heroFx = new HeroFxView(this.scene, rigOf(hero), hero); this.heroBody = this.scene.add.graphics().setDepth(10); }
     if (this.heroAnim === undefined) {
       const b = this.scene.registry.get(HERO_REGISTRY_KEY(hero, 'base')) as KaiManifests | undefined;
