@@ -57,8 +57,8 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
             <span className="bd-ground" aria-hidden="true"/>
           </div>
           <p className="bd-line" role="status" aria-live="polite">{note || def.voice.greet}</p>
-          <div className="bd-acts" role="group" aria-label="Interact"><button type="button" className="bd-btn" onClick={() => act('greet', def.voice.greet)} data-testid="bond-greet">Greet</button><button type="button" className="bd-btn" onClick={() => act('happy', def.voice.happy)}>Cheer</button><button type="button" className="bd-btn" onClick={() => act('rest', def.voice.rest)}>Rest</button>
-            <button type="button" className={`bd-btn ${fuse ? 'on' : ''}`} aria-pressed={fuse} disabled={pv < 2} onClick={() => setFuse(f => !f)} data-testid="bond-fuse" title={pv < 2 ? 'Stage II and III have their own spirit armour' : 'Preview the Overdrive fusion look'}>Fusion look</button></div>
+          <div className="bd-acts" role="group" aria-label="Interact"><button type="button" className="bd-btn" onClick={() => act('greet', def.voice.greet)} data-testid="bond-greet"><i className="bd-ic" aria-hidden="true">&#128075;</i>Greet</button><button type="button" className="bd-btn" onClick={() => act('happy', def.voice.happy)}><i className="bd-ic" aria-hidden="true">&#10024;</i>Cheer</button><button type="button" className="bd-btn" onClick={() => act('rest', def.voice.rest)}><i className="bd-ic" aria-hidden="true">&#9790;</i>Rest</button>
+            <button type="button" className={`bd-btn ${fuse ? 'on' : ''}`} aria-pressed={fuse} disabled={pv < 2} onClick={() => setFuse(f => !f)} data-testid="bond-fuse" title={pv < 2 ? 'Stage II and III have their own spirit armour' : 'Preview the Overdrive fusion look'}><i className="bd-ic" aria-hidden="true">&#9670;</i>Fusion look</button></div>
         </div>
         <div className="bd-info">
           <div className="bd-title"><small>{hdef.name}'s companion · {hdef.companion.name}</small><h3>{def.stages[pv - 1].title}</h3><p>{def.stages[pv - 1].blurb}</p></div>
