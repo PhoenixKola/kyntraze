@@ -6,7 +6,7 @@ import { FAMILIARS, FAM_FORMS, FAM_MERGE, FAM_REFORM, FAM_SPAWN, famForm, famPal
 import type { HeroId } from '../../content/heroes';
 import { vfxKey } from './fxPool';
 import { activeRegistry } from '../../characters/resolve';
-import { bodyKey, bodyManifest, spiritKey } from '../../bonds/assets';
+import { bodyKey, bodyManifest } from '../../bonds/assets';
 import { bondOfHero, type BondStage } from '../../bonds/model';
 import { lookOf } from '../../bonds/runtime';
 
@@ -80,7 +80,6 @@ export class FamiliarLayer {
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
     const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id;
-    if (w.stage >= 2 && this.scene.textures.exists(spiritKey(id, w.stage, 'wrap'))) v.spawn(spiritKey(id, w.stage, 'wrap'), x, y, 'ring', 1.1, 0.3, 0.9 + 0.12 * w.stage, 0.85, pal.accent, 10.55);   // the mature beast's own spirit wrap
     v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.9, pal.edge, 10.6); v.spawn(famFuseKey(id, 'crest'), x, y - 6, 'ring', 1.0, 0.25, 0.62, 0.8, pal.accent, 3.7); v.spawn(famFuseKey(id, 'flare'), x, w.py + 8, 'burst', 0.75, 0.35, 0.6, 0.85, pal.edge, 10.5, 0, 0.5, 0.96);
     v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
     v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
@@ -113,12 +112,7 @@ export class FamiliarLayer {
       if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(famFuseKey(def.id, 'flare'), v.x, v.y + 14, 'burst', 0.6, 0.3, 0.45, 0.8, pal.edge, 10.5, 0, 0.5, 0.96); v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
       v.prevMode = f.mode;
     }
-    // B68 spirit armour: while the beast is fused into its hero (Overdrive), a Stage II / III beast hangs behind the hero as a spectral armour in the form's colours
-    const sk = spiritKey(def.id, stage, 'armor');
-    if (f.mode === 'gone' && stage >= 2 && this.scene.textures.exists(sk)) {
-      v.goneT += dt; const u = clamp01(v.goneT / 0.6), pulse = reduced ? 0 : Math.sin(v.clock * 2.4) * 0.1, W = stage === 3 ? 330 : 250, tk = grayKey(this.scene, sk), src = this.scene.textures.get(tk).getSourceImage() as { width: number };
-      v.spirit.setTexture(tk).setVisible(true).setTint(pal.edge).setPosition(w.px, w.py - 34 - 6 * pulse).setScale(W / (src.width || 420) * (0.85 + 0.15 * easeOut(u)) * (1 + pulse * 0.3)).setAlpha((0.34 + 0.2 * stage / 3) * easeOut(u) * (1 + pulse));
-    } else { v.spirit.setVisible(false); v.goneT = 0; }
+    v.spirit.setVisible(false); v.goneT = 0;
     if (f.mode === 'gone') { v.body.setVisible(false); v.glow.setVisible(false); v.sigil.setVisible(false); v.link.clear(); v.g.clear(); v.tick(dt); return; }
     // impacts and strike streaks from the sim's own ledger
     for (const q of f.fx) if (q.at > v.lastFx) {
