@@ -28,7 +28,7 @@ import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
-import { bodyKey, bodyManifest, bodyUrl, SPIRIT_KINDS, spiritKey, spiritUrl } from '../../bonds/assets';
+import { bodyKey, bodyManifest, bodyUrl } from '../../bonds/assets';
 import { lookOf } from '../../bonds/runtime';
 import { FAM_FORMS, FAM_HERO_ID, FAM_FUSE_KINDS, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFuseKey, famFuseUrl, famFxKey, famFxUrl } from '../render/familiarFx';
 import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
@@ -62,7 +62,6 @@ export class BootScene extends Phaser.Scene {
     this.load.json(F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL); this.load.json(FAM_MANIFEST_KEY, FAM_MANIFEST_URL);   // Celestial Familiars: pose-sheet frame sizes
     for (const h of this.fighters) for (let f = 0; f < FAM_FORMS[h]; f++) for (const kind of FAM_KINDS) this.load.image(famFxKey(FAM_HERO_ID[h], f, kind), famFxUrl(FAM_HERO_ID[h], f, kind));
     for (const h of this.fighters) for (const kind of FAM_FUSE_KINDS) this.load.image(famFuseKey(FAM_HERO_ID[h], kind), famFuseUrl(FAM_HERO_ID[h], kind));
-    for (const h of this.fighters) { const st = lookOf(h); if (st >= 2) for (const kind of SPIRIT_KINDS) this.load.image(spiritKey(FAM_HERO_ID[h], st, kind), spiritUrl(FAM_HERO_ID[h], st, kind)); }   // B68: the chosen growth stage's spirit armour
     B21_GROUPS.forEach(g => this.load.json(b21ManifestKey(g), b21ManifestUrl(g)));   // B21: optional art groups, a missing manifest is ignored
     B22_ART.forEach(n => this.load.image(`b22-${n}`, `art/b22/${n}.png`));
     COMET_FX_NAMES.forEach(n => this.load.image(cometFxKey(n), cometFxUrl(n)));
