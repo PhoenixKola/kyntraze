@@ -77,3 +77,14 @@ Astra is the reference implementation of this workflow; copy her files.
 ## Optional companion growth (B68 Celestial Bonds)
 
 A hero's companion stays Stage I with no Bond Arts unless the hero opts in. To opt in: call `registerBond({ companion, hero, stages:[I,II,III], arts:[stageIIId, stageIIIid], voice })` from `src/bonds/model.ts` (it throws for a companion that does not belong to the hero), add the two `BondArtDef` rows in `src/bonds/arts.ts` with a registered style (`registerArtStyle` in `src/sim/BondArts.ts`), and ship `public/art/fam/<id>_s2|s3_f<form>.webp` (4x4 sheets, frames 0-11 as Stage I plus 12 greeting, 13 happy, 14 rest, 15 turn), manifest entries `<id>_s2|s3`, spirit armour/wrap images and `public/art/bonds/art_<artid>.webp`. Generate on a flat MAGENTA key and never paint near-black fur (a black key cannot be separated from dark fur; see `art/fam/b68/process_b68.py`). The asset test in `src/tests/bonds/bonds.test.ts` covers the files.
+
+## Optional Mastery package (B69 Fracture Mastery)
+
+A new hero works under Mastery Rules with no extra code: `profileOf(hero)` falls back to a generic profile (momentum opening, no launches, no combo cards), perfect evades and chains apply to its real Q / E / R hits, and nothing ever links early. To give the hero a real package, edit `src/sim/mastery/rules.ts`:
+
+- `MASTERY_PROFILES[hero]`: title, mechanic line, opening kind (`rip`) and its bonus (keep it at or below 0.25; the per-hit cap is 0.30), launch slots (ordinary foes only), two combo cards (steps, condition, payoff). These drive the codex, hero select and Dojo copy.
+- `LINKABLE[actKey]`: only acts whose last owned hit lands before the final recovery stretch. Measure it: add the hero to the M02 sweep in `src/tests/mastery/mastery.test.ts` (link damage and hit count must never exceed the uncancelled cast). Never list ultimates, V signatures, guards or hold-release moves.
+- `DEFERRED`: act keys whose payload lands after the act (blasts, fields, seals, orbiting objects), so the later hits still count for that slot.
+- `STANCES`: `hero:form:slot` for casts that never strike (buffs, guards, summons); they count as a chain step in reach of a foe.
+- Tag the hero's auto strikes so they never feed Mastery: run them inside the auto dispatcher (already wrapped by `asAuto`) or pass `slot: 'none'`.
+- `src/tests/mastery/mastery-coverage.test.ts` must still report every Q / E / R in every form as able to feed a chain; add an optional Dojo lesson in `src/sim/mastery/dojo.ts` if the hero has a signature sequence.

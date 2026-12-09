@@ -1,4 +1,5 @@
 import type { GameState } from './GameState';
+import { asAuto } from './mastery/hooks';
 import { damageEnemy } from './CombatSystem';
 import { distanceSquared } from '../core/Math';
 import { heroActivateQ, updateHeroAuto } from './HeroSystem';
@@ -9,9 +10,9 @@ import { kaiAuto } from './KaiCombat';
 import { handOffset, strikeHand } from './Strike';
 export function updateAutoWeapon(state: GameState, dt: number) {
   const p = state.player;
-  if (state.hero !== 'kai') { updateHeroAuto(state, dt); return; }
+  if (state.hero !== 'kai') { asAuto(state, () => updateHeroAuto(state, dt)); return; }
   if (state.cast) return;   // signature abilities own Kai's hands; the basic attack resumes afterwards
-  kaiAuto(state, dt); return;
+  asAuto(state, () => kaiAuto(state, dt)); return;
   p.attackClock -= dt;
   if (p.attackClock > 0) return;
   p.attackClock += Math.max(0.16, p.attackPeriod * (p.form ? 0.75 : 1));

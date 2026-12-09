@@ -44,8 +44,11 @@ export interface UiSnapshot {
   bosses: number;
   /** B18: this run's contract / boon, remaining level-up tools, the finished run's mark breakdown (null until the run ends) and the persistent balance */
   contract: ContractId | null; boon: BoonId | null; rerolls: number; banishes: number; reward: RunReward | null; /** B68: bond trials and growth earned by this finished run (empty until the run is finalised) */ bondNews: string[]; /** B67: rival feats and unlocks earned by this finished duel */ nemesisNews: string[]; marks: number; crest: string | null;
+  /** B69 Mastery Rules: the live chain / opening / cue view for this fighter (absent in Standard runs), the Dojo view and what a finished run earned */ mastery?: import('../sim/mastery/hooks').MasteryHud; dojo?: DojoView | null; masteryNews?: string[];
   /** B31B Living Fractures: events, live boons / curses, announcements and the result summary (null when the rule is off) */ lf: LfHud | null; /** B55 Fracture Odyssey (null in every other mode) */ ody: OdyHud | null;
 }
+/** B69 Dojo: the lesson list with completion, the active lesson's goal and the resolved result */
+export interface DojoView { lesson: number; goal: string; result: string; done: Record<string, true>; saved: Record<string, true>; hero: string }
 /** Run progress for the HUD: the clock, the plan's two boss times, and the next event to hint at. */
 export interface RunHud { t: number; wardenAt: number; finaleAt: number; wardenDone: boolean; finaleOut: boolean; nextLabel: string; nextIn: number; announce: { text: string; sub: string; age: number } | null; /** B31A: the live mission objective of a Fracture Chronicles run (replaces the Classic boss countdown) */ objText?: string; /** B55: an Odyssey has no fixed boss clock, so the Classic boss track is hidden */ hideTrack?: boolean }
 export interface OfferCard { /** which ability or control this card improves, for the key hint */ slot?: 'auto' | 'q' | 'e' | 'r' | 'dash' | 'f'; id: UpgradeId; name: string; blurb: string; /** hero-specific category label (Ren: RUSH / IMPACT, Sora: LANCE / HORIZON) */ catName?: string; category: UpgradeCategory; rarity: Rarity; stack: number; max: number; label: string; before: string; after: string }

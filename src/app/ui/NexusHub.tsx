@@ -11,7 +11,7 @@ import { nexusLine } from '../../b31/nexusChatter';
 import { FAMILIARS } from '../../content/familiars';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
 
-export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles' | 'rivals';
+export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles' | 'rivals' | 'dojo';
 type Nav = { id: NexusDest; label: string; sub: string; glyph: string };
 /** Destinations grouped by intent: play now, prepare the next run, look back. Settings sits apart as a utility. */
 const GROUPS: { name: string; items: Nav[] }[] = [

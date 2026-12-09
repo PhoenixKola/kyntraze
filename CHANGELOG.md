@@ -1,5 +1,14 @@
 # Changelog
 
+## B69 Fracture Mastery (optional advanced combat)
+
+- Opt-in "Mastery Rules" on Classic, Endless, Expedition, Odyssey and Rival Hunt (never Daily, Weekly, Boss Rush, story or practice); unranked with separate cosmetic records and feats (`kyntraze-mastery-v1`, `-qa`, `-unlockall`). Standard rules are byte-identical on the same seed (M01 fingerprints).
+- Perfect evade (a real, non-contact attack refused within 0.15 s of a dash, one per attack, 1.2 s cooldown) opens a hero-specific counter; Vex's perfect parry opens a reversal. Hit-confirmed recovery links from an authored, measured table. Three different moves chain; the hit completing the set is a +15% finisher, then a lock. Bounded launches with air follow-ups and one landing (bosses, rivals, heavies resist). Deferred payloads and stances count; auto strikes, companions and effects never do.
+- Five hero packages (Kai momentum, Ren retaliation, Sora precision, Vex reversal, Astra gravity), combo cards in mode select and hero select, live chain / opening / finisher cue, ring and stinger feedback, lifted-foe arc in the renderer.
+- Mastery Dojo: ten lessons plus free practice on the real rules, reachable from mode select, the first-visit invitation and the Combat Sanctum shortcut.
+- Online co-op: protocol v5 (`ma` room flag, per-fighter Mastery view, lifted foes in snapshots). The Render server must be redeployed with this build.
+- Docs: `docs/project/B69-STATUS.md`, Mastery package in `NEW-CHARACTER-GUIDE.md`.
+
 ## B68 Celestial Bonds (companion growth)
 
 - Five companions grow through three stages (ten new creature designs, ImageGen, magenta-keyed), earned by two of three trials per tier (Warden / assists + survival / Overdrive merges; Seraph / Odyssey realms / two other bosses). Progress is local, per owner, with three isolated stores (normal, `?unlock=all`, QA), backup and corrupt-store recovery, and merge-by-maximum export/import.
