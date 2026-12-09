@@ -1,4 +1,5 @@
 /** B55 Fracture Odyssey: the headless journey director. A validated state machine (combat -> clear_pending -> exit_open -> exit_prompt -> sanctuary -> route_select -> transferring -> combat, with the finale ending in the run's one victory), five objective families, side encounters, resonance fragments, the Silent Archive detour and every command that advances any of it. No browser, image, sound or wall-clock dependency: the same seed, choices and inputs always produce the same journey. */
+import { clearMasteryTransient } from './mastery/hooks';
 import { RULES } from '../core/Rules';
 import { SeededRng } from '../core/SeededRng';
 import { ENEMIES, isBoss, type MobKind } from '../content/enemies';
@@ -102,7 +103,7 @@ function resetFighter(s: GameState, place: { x: number; y: number }) {
   const hx = s.hx; hx.act = null; hx.bolts = []; hx.orbs = []; hx.echoOrbs = []; hx.orbPhase = 'none'; hx.orbT = 0; hx.rings = []; hx.pending = []; hx.arcs = []; hx.traces = []; hx.brands = []; hx.sf = []; hx.vf = [];
   if (hx.kk) { hx.kk.shots = []; hx.kk.clone = null; hx.kk.pillars = []; hx.kk.riseHits = {}; hx.kk.riseDir = null; hx.kk.crucible = null; }
   if (hx.ax) hx.ax = undefined;   // B65: a registered hero's blades, wells and shards belong to the old world
-  if (s.b22.ult.act) s.b22.ult.act = null;
+  if (s.b22.ult.act) s.b22.ult.act = null; clearMasteryTransient(s);
   p.dashRemaining = 0; p.dashDx = 0; p.dashDy = 0; p.vx = 0; p.vy = 0; p.flyOn = false; p.flyT = 0; p.flyHold = 0; p.air = 0; p.invulnerable = Math.max(p.invulnerable, 2);
   p.x = place.x; p.y = place.y; s.b22.dashStart = null; s.b22.bearings = [];
   const f = s.fam; if (f) { f.tid = 0; f.pend.length = 0; f.fx = []; if (f.mode !== 'merge' && f.mode !== 'gone') { f.x = p.x + f.side * 36; f.y = p.y - 6; f.lx = p.x; } }

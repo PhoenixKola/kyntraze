@@ -31,7 +31,7 @@ export type Ex = Record<string, number>;
 export interface BossAi { phase: 1 | 2 | 3; pat: number; atk: string; step: number; t: number; acc: number; exposed: boolean; invuln: boolean; side: 1 | -1; destX: number; destY: number; gap: number; push: number }
 export interface Enemy extends Vec { id: number; kind: EnemyKind; hp: number; maxHp: number; radius: number; speed: number; damage: number; touchCooldown: number;
   /** attack state machine: the attack timeline is simulated, the renderer only reads it */
-  mode: EnemyMode; modeT: number; attackCd: number; aimX: number; aimY: number; stagger: number; spawnedAt: number; ai?: BossAi; blockT?: number;
+  mode: EnemyMode; modeT: number; attackCd: number; aimX: number; aimY: number; stagger: number; spawnedAt: number; ai?: BossAi; blockT?: number; /** B69: a foe held in the air by a Mastery launch (ordinary foes only) and its relaunch immunity tick */ lift?: { t0: number; x: number; y: number; land: number; air: boolean }; liftImm?: number;
   /** B22: the plan step this boss belongs to, behaviour scratch, and (multi-part bosses) which boss it is a part of and its role */ stepId?: string; ex?: Ex; echo?: { at: number; x: number; y: number; ang: number; kind: string }[]; part?: { of: number; role: string }; }
 export interface EnemyShot extends Vec { id: number; vx: number; vy: number; ttl: number; damage: number; radius: number; kind?: 'bolt' | 'orb' | 'prism' | 'shard' | 'time' | 'reflect' | 'lance'; dodged?: boolean; /** B22: local time factor from a Chronophage well (1 = normal); the shot really moves at speed x k */ k?: number; owner?: number; }
 /** A timed ground area: warns for `delay` seconds, then resolves once against Kai's feet. circle/cone hurt; sigil is a marker only. Centre is a ground point. */
@@ -78,6 +78,7 @@ export type FamMode = 'reform' | 'follow' | 'windup' | 'strike' | 'recover' | 'm
 export interface FamPend { at: number; t0: number; id: number; dmg: number; sx: number; sy: number; tx: number; ty: number }
 export interface Familiar { /** B68 Rift Guard: the ward is up until this run time */ bw?: number; x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
 export interface GameState {
+  /** B69: Mastery Rules state for this fighter (absent in every Standard run) */ mastery?: import('./mastery/state').MasteryState;
   /** B67: the live rival encounter bookkeeping (absent unless a rival was spawned) */ nem?: import('./Nemesis').NemRun;
   /** B55 Fracture Odyssey: the journey (absent in every other mode) */ odyssey?: OdyState;
   /** Celestial Familiars: this fighter's companion (absent until its first summon) */ fam?: Familiar;

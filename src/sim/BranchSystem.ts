@@ -1,6 +1,7 @@
 /** B22 Ascension Protocol: the authoritative effects of the 24 ability branches and the 12 legendary recipes. Everything is built from five bounded primitives (area, cone, line, chain, zone) so caps, boss limits and anti-recursion are enforced in ONE place. Effects fire from real events: a cast starting, or a real hit logged by CombatSystem. Nothing here is a renderer effect. */
 import type { Enemy, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
+import { masteryCast } from './mastery/hooks';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
 import { BEAM } from '../content/abilities';
@@ -103,7 +104,7 @@ export function onCast(s: GameState, slot: Slot) {
   const c = s.cast, h = s.hx.act, dir = c ? { x: c.dirX, y: c.dirY } : h ? { x: h.dirX, y: h.dirY } : normalize(p.aimX, p.aimY);
   const ang = Math.atan2(dir.y, dir.x);
   if (c?.kind === 'dragon') bump(b, 'dragon.cast');
-  b.castHits = []; b.castId = ++seq;
+  b.castHits = []; b.castId = ++seq; if (s.mastery) masteryCast(s, slot);
   // ---- Kai
   if (s.hero === 'kai') {
     if (slot === 'q') {

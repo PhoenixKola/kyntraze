@@ -7,6 +7,7 @@ import { CLASSIC_PLAN, type RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { artOf } from '../bonds/arts';
+import { initMastery } from './mastery/hooks';
 import { bondOfHero } from '../bonds/model';
 import { blankStats, type BondRunStats } from '../bonds/ingest';
 
@@ -25,6 +26,7 @@ export function applyRunConfig(state: GameState, config: RunConfig) {
   const p = state.player; state.run = makeRunState(config);
   state.plan = config.plan ?? CLASSIC_PLAN; state.b22.modifiers = [...state.plan.modifiers];
   applyHero(state, config.hero ?? 'kai', !!config.heroForm);
+  initMastery(state);   // B69: only when the plan opted in
   { const a = artOf(config.bondArt); if (a && state.plan.bondArts && bondOfHero(state.hero)?.companion === a.companion) state.run.bondArt = a.id; }
   state.earnedStage = Math.max(0, Math.floor(config.heroStage ?? 0)); if (state.earnedStage >= 1 && state.hero !== 'kai') state.heroFormUnlocked = true;
   if (config.vexForms) state.b22.vex.forms = [...config.vexForms];

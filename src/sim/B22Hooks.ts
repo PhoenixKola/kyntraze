@@ -8,6 +8,7 @@ import { activeForm } from './B22Mastery';
 import { onHitLogged, onNeedleHit, slotOfAct } from './BranchSystem';
 import { chargeUltimate } from './UltimateSystem';
 import { damageEnemy } from './CombatSystem';
+import { masteryOnHit, masteryPreDamage } from './mastery/hooks';
 
 /** `slot` is the damage producer's own ability slot, set where the damage is emitted; 'none' marks a hit that belongs to no slot (auto strikes, clone strikes). It overrides every inference from the live cast. */
 export interface HitOpts { /** B28: a spectral copy's hit never feeds the Overdrive meter */ noOd?: boolean; area?: boolean; proj?: boolean; fx?: boolean; slot?: Slot | 'none' }
@@ -15,6 +16,7 @@ const hitSlot = (s: GameState, o?: HitOpts): Slot | null => (o?.slot === 'none' 
 export function b22PreDamage(s: GameState, e: Enemy, dmg: number, o?: HitOpts): number {
   if (o?.fx) return dmg;
   const b = s.b22; let m = 1;
+  if (s.mastery) m *= masteryPreDamage(s, e, dmg, o, hitSlot(s, o));
   if (b.relics.length) {
     if (b.sigilCharge > 0 && dmg >= RELIC_RULES.sigil.minHit && !e.ai?.invuln) { m *= RELIC_RULES.sigil.mul; b.sigilCharge = 0; b22Emit(b, 'sigil_strike', e.x, e.y); }
     if (b.featherBoost > s.time && hitSlot(s, o) === 'e') m *= RELIC_RULES.feather.mul;
@@ -39,6 +41,7 @@ export function b22PostDamage(s: GameState, e: Enemy, dmg: number, o?: HitOpts):
       if (t) { b.prismAt = s.time; damageEnemy(s, t, dmg * RELIC_RULES.prism.share, { area: true, fx: true }); b22Emit(b, 'prism', e.x, e.y, { x2: t.x, y2: t.y }); }
     }
   }
+  if (s.mastery) masteryOnHit(s, e, dmg, slot, o);
   onHitLogged(s, e, dmg, slot);
   if (o?.proj && s.hero === 'sora' && !slot) onNeedleHit(s, e, dmg);
   void isBoss;

@@ -1,4 +1,5 @@
 import { rivalHurt } from './Nemesis';
+import { masteryParry, masteryRefused } from './mastery/hooks';
 import type { Enemy, GameState } from './GameState';
 import { hasOverdrive, overdriveOf } from './HeroOverdrive';
 import { lfMul } from './lfHooks';
@@ -29,9 +30,9 @@ import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
 /** `src` names what hurt Kai (contact, lunge, dash, ram, slam, bolt, orb, rupture, sweep, rush, prism, ...) so feedback and tests can tell a telegraphed ability from body contact. */
 export function damagePlayer(state: GameState, damage: number, src = 'contact', from?: { x: number; y: number }, owner?: number): boolean {
   const p = state.player;
-  if (p.invulnerable > 0 || state.phase !== 'running' || (state.party && p.hp <= 0)) return false;
+  if (p.invulnerable > 0 || state.phase !== 'running' || (state.party && p.hp <= 0)) { if (p.invulnerable > 0) masteryRefused(state, src, owner ?? state.lastHazardOwner); return false; }
   if (state.hero === 'vex') {   // B22: Parry Halo. A hit in the perfect window is refused and answered; a late hit is only softened. Arena hazards (owner 0) are never parryable.
-    const g = vexIntercept(state, damage, from, owner ?? state.lastHazardOwner) ?? vexFormIntercept(state, damage, from, owner ?? state.lastHazardOwner); if (g) { if (g.parried) { p.invulnerable = Math.max(p.invulnerable, 0.25); return false; } damage = g.dmg; }
+    const g = vexIntercept(state, damage, from, owner ?? state.lastHazardOwner) ?? vexFormIntercept(state, damage, from, owner ?? state.lastHazardOwner); if (g) { if (g.parried) { p.invulnerable = Math.max(p.invulnerable, 0.25); masteryParry(state); return false; } damage = g.dmg; }
   }
   if (p.form === 3 && p.evadeCooldown <= 0) {   // B13 Perfect Evasion: the nearest attacker is the threat Kai reads; one hit refused, then a cooldown
     let from: { x: number; y: number } | undefined, best = Infinity; for (const e of state.enemies) { if (e.hp <= 0) continue; const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2; if (d < best) { best = d; from = e; } }
@@ -160,6 +161,7 @@ function bossDefeated(state: GameState, boss: Enemy) {
 
 /** Body contact is a threat while an enemy walks (move) or is open (recover). It is suppressed during the telegraph (windup) and during non-contact strikes (slam, shots), because those attacks carry their own damage: no double hit. Lunge/dash/ram/rush strikes hurt on contact with the attack's damage. */
 export function contactDamage(e: Enemy): { dmg: number; src: string } | null {
+  if (e.lift) return null;   // B69: a foe held in the air cannot touch anyone
   if (e.mode === 'windup' || e.mode === 'intro' || e.mode === 'phase' || e.mode === 'blink') return null;
   if (isBoss(e.kind)) {
     if (e.mode === 'strike') return null;   // boss strikes hurt through their own ground-plane checks
