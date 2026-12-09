@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { kick } from './cameraKick';
 import type { Enemy, GameState } from '../../sim/GameState';
+import { MR, tickOf } from '../../sim/mastery/rules';
 import { ENEMIES, ENEMY_KINDS, AIM_LOCK_FRACTION, groundDy, isBoss, isRealmKind, type MobKind as EnemyKind } from '../../content/enemies';
 import { FxPool, vfxKey } from './fxPool';
 import { b14Key } from './b14fx';
@@ -156,7 +157,8 @@ export class EnemyRenderer {
       else if (tr.hurt > 0 && e.mode !== 'recover') frame = FRAME.hurt;
       else frame = Math.floor(tr.t * m.fps * Math.min(1.7, Math.max(0.6, e.speed / def.moveSpeed))) % 4;
       spr.setFrame(frame).setFlipX(tr.face < 0);
-      const hover = def.caster ? -9 - Math.sin(tr.t * 4 + e.id) * 3 : 0;
+      const lu = e.lift ? Math.min(1, Math.max(0, (tickOf(state.time) - e.lift.t0) / MR.liftTicks)) : -1;   // B69 Mastery launch: the body arcs up and back down over the sim's lift window; gameplay stays on the ground
+      const hover = (def.caster ? -9 - Math.sin(tr.t * 4 + e.id) * 3 : 0) - (lu >= 0 ? 4 * lu * (1 - lu) * MR.liftHeight : 0);
       const shake = e.mode === 'windup' && e.kind === 'bruiser' ? Math.sin(tr.t * 60) * (0.8 + prog * 1.6) : 0;
       const lean = e.mode === 'windup' && e.kind !== 'bruiser' ? prog * 2 : 0;
       const feetY = e.y + groundDy(def.radius), act = attackPose(e.kind, e.mode, prog, e.mode === 'recover' ? e.modeT / Math.max(0.05, def.attack.recover) : 0);

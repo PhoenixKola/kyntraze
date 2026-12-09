@@ -1,4 +1,5 @@
 import { clearMasteryTransient } from './mastery/hooks';
+import { asAuto } from './mastery/hooks';
 import { strikeHand } from './Strike';
 /** B19: the combat kits of Ren (crimson brawler) and Sora (azure controller). Kai's systems are untouched; Simulation / WeaponSystem / AbilitySystem hand over to this file only when `state.hero !== 'kai'`.
  *  Slot mapping: Q = qCooldown, E = beamCooldown (+ beam mods), R = sphereCooldown (+ sphere mods). The automatic attack is separate from Q and keeps running while moving. */
@@ -461,7 +462,7 @@ function updateBolts(s: GameState, dt: number) {
       b.x += sx; b.y += sy; if (blocked(b.x, b.y, 0)) { wall = true; break; }
       for (const e of s.enemies) {
         if (!alive(e) || b.hits.includes(e.id)) continue; if ((e.x - b.x) ** 2 + (e.y - b.y) ** 2 > (e.radius + b.radius) ** 2) continue;
-        damageEnemy(s, e, b.damage, { proj: true }); b.hits.push(e.id); if (b.kind === 'feather') addTrace(s, e); if (b.kind === 'needle') driveGain(s, 1.1);
+        if (b.kind === 'volley') damageEnemy(s, e, b.damage, { proj: true }); else asAuto(s, () => damageEnemy(s, e, b.damage, { proj: true })); b.hits.push(e.id); if (b.kind === 'feather') addTrace(s, e); if (b.kind === 'needle') driveGain(s, 1.1);
         if (b.pierce <= 0) { dead = true; break; } b.pierce--;
       }
     }

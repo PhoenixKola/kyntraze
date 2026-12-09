@@ -1,4 +1,5 @@
 import { artFor } from '../../bonds/runtime';
+import { MasteryFx } from '../render/masteryFx';
 import { CombatReadout } from '../render/combatReadout';
 import { loadSave } from '../../sim/SaveSystem';
 import Phaser from 'phaser';
@@ -118,6 +119,7 @@ export class ArenaScene extends Phaser.Scene {
     { const all = s.abilityEvents; if (twoFighters) s.abilityEvents = all.filter(e => (e.slot ?? 0) === 0); try { this.entityRenderer.sync(s, this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced); } finally { s.abilityEvents = all; } }   // each fighter's renderer only sees the effects that fighter produced
     this.hitstopLeft = Math.max(this.hitstopLeft, this.entityRenderer.takeHitstop());
     for (const ev of s.b22.ev) { if (ev.id <= this.revealCur) continue; this.revealCur = ev.id; const a = REVEAL_ACCENT[ev.kind]; if (a && !this.reduced) { if (a.shake > 0) this.cameras.main.shake(a.shakeMs, a.shake); if (a.flash) this.cameras.main.flash(a.flash.ms, ...a.flash.rgb, true); } }
+    (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio);
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
     const hp = this.entityRenderer.debugPose(), k0 = formKey(s.hero, s.player.form) ?? (s.hero === 'kai' && s.hx.kk?.surge ? 'surge' : null);
     this.presentation.update(s, hp.x, hp.y + (hp.lift ?? 0), hp.visualForm !== 'base', this.reduced, k0 ? RING_TINT[k0] : null);
@@ -153,6 +155,7 @@ export class ArenaScene extends Phaser.Scene {
     const sig = s.phase === 'upgrade' ? this.bridge.offerSignature() : '';
     if (((s.phase === 'running' || s.phase === 'odyssey') && this.publishClock >= 100) || this.bridge.snapshot().phase !== s.phase || (s.phase === 'upgrade' && sig !== this.offerSig)) { this.publishClock = 0; this.offerSig = sig; this.bridge.publish(); }
   }
+  private maFx: MasteryFx | null = null;
   private revealCur = 0; private cam2: Phaser.Cameras.Scene2D.Camera | null = null; private splitOn = false;
   /** Shared view while close; automatic left/right split (one camera per fighter) when far apart, with hysteresis. */
   private coopCamera(s: Simulation['state']) {

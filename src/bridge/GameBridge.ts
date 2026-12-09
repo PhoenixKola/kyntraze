@@ -24,6 +24,9 @@ import { lfHud, lfMarks } from './lfHud';
 import { endLiving } from '../sim/LivingFractures';
 import { abilityView, withHudCooldowns } from './abilityView';
 import { artFor } from '../bonds/runtime';
+import { masteryHud } from '../sim/mastery/hooks';
+import { dojoCommand } from '../sim/mastery/dojo';
+import { FEATS as MASTERY_FEATS, loadRecord, recordDojo, recordRun, saveRecord } from '../sim/mastery/records';
 import { importFromSave, ingestRun } from '../bonds/ingest';
 import { bondEarnsHere, loadBond, saveBond } from '../bonds/profile';
 import { TRIALS, bondOfHero } from '../bonds/model';
@@ -32,7 +35,7 @@ import { bestFormOf } from '../app/ui/victoryPose';
 import { inSlot } from '../sim/CoopSystem';
 import type { GameState as GS } from '../sim/GameState';
 import { ascView } from './ascView';
-import { blankSnapshot, type MiniMap, type OfferCard, type RunHud, type UiSnapshot } from './UiSnapshot';
+import { blankSnapshot, type DojoView, type MiniMap, type OfferCard, type RunHud, type UiSnapshot } from './UiSnapshot';
 import { UPGRADES, UPGRADE_BY_ID, type UpgradeId } from '../content/upgrades';
 import { previewUpgrade } from '../sim/UpgradeSystem';
 import { ENEMIES, isBoss, isRival, type BossKind } from '../content/enemies';
@@ -60,7 +63,7 @@ export class GameBridge {
   private victoryShown = false;
   /** B18: one identity per run (never derived from the seed, so retrying the same seed is a new run); its reward is granted at most once. */
   readonly runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  private reward: RunReward | null = null; private finalized = false; private bondNews: string[] = []; private nemesisNews: string[] = [];
+  private reward: RunReward | null = null; private finalized = false; private bondNews: string[] = []; private nemesisNews: string[] = []; private masteryNews: string[] = []; private dojoSaved: Record<string, true> | null = null;
   private config: RunConfig; private challengeId: string | undefined; private b22Grant: B22Grant | null = null;
   constructor(private readonly save: SaveV1) {
     setOutfitSkin(save.b22?.equipped?.outfit?.[save.hero ?? 'kai'] ?? null); setEdgeDetails(save.b22?.equipped?.aura ?? {}); setFinisherRewards(save.b22?.owned ?? []);
@@ -112,6 +115,7 @@ export class GameBridge {
       nextXp: p.nextXp, level: p.level, seconds: s.time, kills: s.kills, enemies: s.enemies.length,
       dashCooldown: p.dashCooldown, sigCd: p.sigCd, odMeter: p.odMeter, odT: p.odT, sigCharge: sigCharge(s) ? Math.min(1, sigCharge(s)!.charge / SIG.stages[2]) : 0, sigTier: sigCharge(s)?.tier ?? -1, flying: p.flyT > 0, dashLeft: dashMax(s) - Math.min(dashMax(s), p.dashUsed), dashMax: dashMax(s), qCooldown: p.qCooldown, beamCooldown: p.beamCooldown, sphereCooldown: p.sphereCooldown, drive: p.drive, form: p.form, dragonCooldown: p.dragonCooldown, cometCooldown: p.cometCooldown, hero: s.hero, heroFormUnlocked: s.hero === 'vex' ? (s.b22.vex.forms[0] || s.b22.vex.forms[1]) : s.heroFormUnlocked, heroReady: s.hero !== 'kai' && formChoices(s).includes(1), lanceCharge: lance ? lance.charge / SORA.e.maxCharge : 0, lanceTier: lance ? SORA.e.tiers.reduce((t, v, i) => (lance.charge >= v ? i : t), -1) : -1, heroAct: s.hx?.act?.act ?? '', cometUnlocked: s.cometUnlocked, cometReady: formChoices(s).includes(2), apexUnlocked: s.apexUnlocked, apexReady: formChoices(s).includes(3), riftCooldown: p.riftCooldown, reversalCooldown: p.reversalCooldown, evadeCooldown: p.evadeCooldown, riftCharge: s.cast?.kind === 'rift' && !s.cast.released ? Math.min(1, s.cast.t / RIFT.maxCharge) : 0, selector: { open: !!s.selector?.open, pick: selectedForm(s) ?? 0, choices: formChoices(s), left: Math.max(0, SELECTOR_MAX - (s.selector?.held ?? 0)) }, cinema: !!s.cinema,
       formCooldown: p.formCooldown, offers: [...s.upgradeOffers], score: this.sim!.stats().score, deathShown: this.deathShown, boss: bossHud(s), cards: s.phase === 'upgrade' ? this.asChooserView(() => s.upgradeOffers.map(id => offerCard(s, id))) : [], owned: this.asChooserView(() => UPGRADES.filter(u => (s.upgradeStacks[u.id] ?? 0) > 0).map(u => ({ id: u.id, stacks: s.upgradeStacks[u.id] }))), map: withAlly(s, miniMap(s)),
+      mastery: masteryHud(s), dojo: this.dojoView(s), masteryNews: this.masteryNews,
       kit: kitSnap(s), cdMax: withHudCooldowns(s, { q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown, flare: RISE.cooldown * s.mods.beamCd, crucible: CRUCIBLE.cooldown * s.mods.sphereCd, dash: 3.2 * s.mods.dashCd, beam: (s.hero === 'ren' ? (p.form === 2 ? ASH_E.cooldown : p.form ? REN_E.cooldown : REN.e.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_E.cooldown : SORA.e.cooldown) : BEAM.cooldown) * s.mods.beamCd, sphere: (s.hero === 'ren' ? (p.form === 2 ? ASH_R.cooldown : p.form ? REN_R.cooldown : REN.r.cooldown) : s.hero === 'sora' ? (p.form === 2 ? SERA_R.cooldown : SORA.r.cooldown) : SPHERE.cooldown) * s.mods.sphereCd, form: (s.hero === 'kai' ? RULES.formCooldown : s.hero === 'ren' && p.form === 2 ? ASH.cooldown : s.hero === 'sora' && p.form === 2 ? SERA.cooldown : ASCEND.cooldown) * s.mods.formCd, dragon: DRAGON.cooldown * s.mods.beamCd, comet: CANNON.cooldown * s.mods.sphereCd, rift: RIFT.cooldown * s.mods.beamCd, reversal: REVERSAL.cooldown * s.mods.sphereCd, evade: EVASION.cooldown }), run: runHud(s), victoryShown: this.victoryShown, rewardPick: s.rewardPick, contract: this.config.contract, boon: this.config.boon, rerolls: s.run?.rerollsLeft ?? 0, banishes: s.run?.banishesLeft ?? 0, reward: this.reward, bondNews: this.bondNews, nemesisNews: this.nemesisNews, lf: lfHud(s), ody: odyHud(s), marks: this.save.meta.marks, crest: this.save.meta.crest, bosses: s.bossesDefeated, sinceRevive: s.time - s.reviveAt, revives: s.mods.revive, arenaName: (ARENAS[s.arenaId] ?? ARENAS.gloam).name.toUpperCase() };
     if ((s.phase === 'dead' || s.phase === 'victory') && phaseChanged) {
       const stats = this.sim!.stats();
@@ -129,12 +133,29 @@ export class GameBridge {
     const classic = (s.plan?.mode ?? 'classic') === 'classic', practice = !!s.plan?.practice || s.plan?.mode === 'campaign' || s.plan?.mode === 'odyssey' || s.plan?.mode === 'rival_hunt';   // story missions are unranked and never pay per-run Marks (the one-time chapter reward is granted in recordB22)
     const result: RunResult = { hero: s.hero, runId: this.runId, arena: s.arenaId, won: classic && won, seconds: s.time, kills: s.kills, level: s.player.level, score: this.sim!.stats().score, wardenKills: classic && warden ? 1 : 0, seraphKills: classic && won ? 1 : 0, formsUsed: [...(s.run?.formsUsed ?? [])], maxCategoryStacks: maxCat, contract: this.config.contract };
     const out = practice ? { meta: this.save.meta, reward: null } : finalizeRun(this.save.meta, result);
-    this.recordB22(s, false); this.finalizeBonds(s); this.finalizeNemesis(s);
+    this.recordB22(s, false); this.finalizeBonds(s); this.finalizeNemesis(s); this.finalizeMastery(s);
     this.save.meta = { ...out.meta, introSeen: true };
     if (this.b22Grant?.odysseyMarks && this.save.meta) { const m = this.b22Grant.odysseyMarks; this.save.meta = { ...this.save.meta, marks: Math.min(MARKS_CAP, this.save.meta.marks + m), lifetime: this.save.meta.lifetime + m }; }   // B55: one capped grant, guarded by the run ledger and the save's own flag
     for (const id of this.b22Grant?.chronicles ?? []) if (this.save.meta) { const m = CHRONICLE_BY_ID[id as ChronicleId].marks; this.save.meta = { ...this.save.meta, marks: Math.min(MARKS_CAP, this.save.meta.marks + m), lifetime: this.save.meta.lifetime + m }; }
     // B31A: the one-time chapter reward is applied after the run's own meta so it is never overwritten
     this.reward = out.reward ? { ...out.reward, firstRun: out.reward.firstRun && !out.meta.introSeen } : (this.b22Grant?.odysseyMarks && this.save.meta ? { lines: [{ label: 'First Odyssey victory', marks: this.b22Grant.odysseyMarks }], total: this.b22Grant.odysseyMarks, newFeats: [], newMastery: [], unlocked: [], balance: this.save.meta.marks, contract: null, contractDone: false, firstRun: false } as RunReward : null); storeSave(this.save);
+  }
+  /** B69: Dojo view; a newly passed lesson is stored at once (cosmetic badges only, separate store, never online) */
+  private dojoView(s: GameState): DojoView | null {
+    const d = s.mastery?.dojo; if (!d || !s.plan?.dojo) return null;
+    if (!this.dojoSaved) this.dojoSaved = loadRecord().dojo;
+    if (!this.net && Object.keys(d.done).some(k => !this.dojoSaved![k])) { try { const r = recordDojo(loadRecord(), d.done); if (r.changed) saveRecord(r.record); this.dojoSaved = r.record.dojo; } catch { /* a badge must never break the lesson */ } }
+    return { lesson: d.lesson, goal: d.goal, result: d.result, done: { ...d.done }, saved: { ...this.dojoSaved }, hero: s.hero };
+  }
+  dojo(cmd: string) { if (this.sim && !this.net) dojoCommand(this.sim.state, cmd); }
+  /** B69: a finished Mastery run updates its own cosmetic tallies and feats (never practice, never the Dojo, never online) */
+  private finalizeMastery(s: GameState) {
+    try {
+      if (this.net || !s.plan?.mastery || s.plan.practice || s.plan.dojo || !s.mastery) return;
+      const n = s.party ? s.party.slots.length : 1; let rec = loadRecord(); const news: string[] = [];
+      for (let i = 0; i < n; i++) { const v = inSlotOf(s, i, () => ({ hero: s.hero, st: s.mastery ? { ...s.mastery.stats } : null })); if (!v.st) continue; news.push(`${n > 1 ? `P${i + 1} · ` : ''}Perfect evades ${v.st.evades} · Links ${v.st.links} · Finishers ${v.st.finishers} · Counters ${v.st.counters} · Launches ${v.st.launches}`); const r = recordRun(rec, `${this.runId}:${i}`, v.hero, s.phase === 'victory', v.st); rec = r.record; news.push(...r.feats.map(f => `Mastery feat: ${MASTERY_FEATS[f].name}`)); }
+      saveRecord(rec); this.masteryNews = news;
+    } catch { /* records must never break a result screen */ }
   }
   /** B67: the rival duel result (once, local, normal store only; training, online and unlock-all duels never count) */
   private finalizeNemesis(s: GameState) {
@@ -263,7 +284,7 @@ function runHud(s: GameState): RunHud {
   const finaleOut = !!s.encounter.spawned.seraph, bossUp = s.enemies.some(e => isBoss(e.kind) && e.hp > 0);
   const next = !s.encounter.spawned.warden ? { label: 'FRACTURE WARDEN', at: w } : !finaleOut ? { label: 'NULL SERAPH', at: f } : { label: bossUp ? 'DEFEAT THE SERAPH' : '', at: 0 };
   const a = s.announce && s.time - s.announce.at < 6 ? { text: s.announce.text, sub: s.announce.sub, age: s.time - s.announce.at } : null;
-  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.mode === 'campaign' ? campaignObjective(s) : s.odyssey ? s.odyssey.node.name.toUpperCase() : undefined, hideTrack: !!s.odyssey };
+  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.dojo ? 'MASTERY DOJO · PRACTICE' : s.plan?.mode === 'campaign' ? campaignObjective(s) : s.odyssey ? s.odyssey.node.name.toUpperCase() : undefined, hideTrack: !!s.odyssey || !!s.plan?.dojo };
 }
 
 /** Online: the partner's fighter snapshot (player, hero, hx, cast, mods, ultimate) laid over the local state gives the same ability view as a local second fighter. */

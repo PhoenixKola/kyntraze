@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { MasteryCodex } from './MasteryUi';
+import { profileOf } from '../../sim/mastery/rules';
 import { heroesNow, type HeroId } from '../../content/heroes';
 import { activeRegistry, crestPath, portraitPath } from '../../characters/resolve';
 import { ARENAS, type ArenaId } from '../../content/arenas';
@@ -66,7 +68,7 @@ function Roster({ heroes, hero, save, onPick }: { heroes: ReturnType<typeof hero
 interface Props { modeName?: string; onMode?: () => void; locked?: string | null; hero: HeroId; onHero: (h: HeroId) => void; onProgress: (tab: ProgressTab) => void; onBack: () => void; onStart: () => void; seed: string; onSeed: (value: string) => void; arena: ArenaId; onArena: () => void; save: SaveV1; }
 export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress, onBack, onStart, seed, onSeed, arena, onArena, save }: Props) {
   const HEROES = heroesNow(), sel = HEROES.find(h => h.id === hero) ?? HEROES[0], forms = formsFor(sel.id), view = heroViewOf(sel.id);
-  const [fi, setFi] = useState(0), [tab, setTab] = useState<'run' | 'kit'>('run'), [burst, setBurst] = useState(0);
+  const [fi, setFi] = useState(0), [tab, setTab] = useState<'run' | 'kit'>('run'), [burst, setBurst] = useState(0); const [codex, setCodex] = useState(false);
   useEffect(() => { setFi(0); }, [hero]);   // presentation only: inspecting a form never changes the save or the run
   const cur = forms[Math.min(fi, forms.length - 1)], isLocked = !unlocked(save, sel.id, cur), open = forms.filter(f => unlocked(save, sel.id, f)).length;
   const kit = kitFor(sel.id, Math.min(fi, forms.length - 1));
@@ -93,7 +95,8 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
         {locked ? <span className="mode-lock hs-lock" data-testid="mode-lock">{locked}</span>
           : <button type="button" className="hs-arena" onClick={onArena} data-testid="arena-open" style={{ '--card': `url(${arenaCardUrl(arena)})` } as CSSProperties} aria-label={`Arena: ${ARENAS[arena].name}. Change arena`}><span className="hs-arena-art" aria-hidden="true"/><span className="hs-arena-copy"><em>Arena</em><b>{ARENAS[arena].name}</b></span><span className="hs-arena-go">Change ›</span></button>}
         <label className="hs-seed"><span>Run seed <small>optional · leave empty for a random run</small></span><input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random on start"/></label>
-      </div> : <ul className="hs-kit b29-scroll" data-testid="hs-kit" aria-label={`${cur.full} abilities`}>{isLocked ? <li className="hs-kit-lock"><b>Sealed</b><small>{cur.how}</small></li> : kit.map(a => <li key={a.key + a.name}><img src={`${ASSET_BASE}ui/icons/${a.icon}.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/><kbd>{a.key}</kbd><span><b>{a.name}</b><small>{a.text}</small></span></li>)}</ul>}
+      </div> : <ul className="hs-kit b29-scroll" data-testid="hs-kit" aria-label={`${cur.full} abilities`}>{isLocked ? <li className="hs-kit-lock"><b>Sealed</b><small>{cur.how}</small></li> : kit.map(a => <li key={a.key + a.name}><img src={`${ASSET_BASE}ui/icons/${a.icon}.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/><kbd>{a.key}</kbd><span><b>{a.name}</b><small>{a.text}</small></span></li>)}<li className="hs-kit-ma"><button type="button" className="ms-opt" data-testid="hs-mastery-combos" onClick={() => setCodex(true)}><b>Mastery combos</b> <small>{profileOf(sel.id).title} · optional rules</small></button></li></ul>}
+      {codex && <MasteryCodex hero={sel.id} onClose={() => setCodex(false)}/>}
       <div className="hs-deploy"><Cta onClick={onStart} testId="start-run" sub={`${sel.name} · ${modeName ?? 'Classic'}`}>DEPLOY</Cta></div>
     </aside>
   </Frame>;

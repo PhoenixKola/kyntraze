@@ -17,7 +17,8 @@ import { ArchivesScreen } from './ui/ArchivesScreen';
 import type { NetClient } from '../net/RemoteSimulation';
 import { migrateB22 } from '../b22/save';
 import { CLASSIC_ARENAS, REALM_ARENAS } from '../content/arenas';
-import { CLASSIC_PLAN, planFor, rivalHuntPlan, withLiving, canLive, withBondArts, canBond, type RunPlan } from '../b22/plan';
+import { DojoPanel, MasteryCue } from './ui/MasteryUi';
+import { CLASSIC_PLAN, planFor, rivalHuntPlan, withLiving, canLive, withBondArts, canBond, canMastery, withMastery, dojoPlan, type RunPlan } from '../b22/plan';
 import { dailyChallenge, weeklyChallenge } from '../b22/challenges';
 import type { RelicId } from '../b22/relics';
 import { StoryPanel } from './ui/StoryPanel';
@@ -89,7 +90,7 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
   }, [host, bridge, seed, arena]);
   const chron: ChronResult | undefined = chronId && (snapshot.phase === 'victory' || snapshot.phase === 'dead') ? (() => { const c = CHRONICLE_BY_ID[chronId], sv = loadSave(), nx = snapshot.phase === 'victory' ? nextChronicle({ chronicles: sv.b22?.chronicles, story: { done: sv.b22?.story?.done ?? [] } }, chronId) : null; return { kicker: c.kicker, name: c.name, reward: bridge.firstClearMarks(), onNext: nx && onChronNext ? () => onChronNext(nx) : undefined, nextLabel: nx === 'finale' ? 'THE FINALE' : 'NEXT CHAPTER', onMap: () => onChronMap?.() }; })() : undefined;
   const hint = (slot: Parameters<typeof keyHint>[0]) => keyHint(slot, { pad, chooser: snapshot.party?.chooser ?? 0, coop: !!snapshot.party && !bridge.getNet() });
-  return <div className="game-shell" data-testid="game-shell"><div className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena"/>{ready && <Hud s={snapshot} pad={pad} onPause={() => bridge.togglePause()} reduced={bridge.getSettings().reducedEffects} onForm={(f, go) => bridge.pickForm(f, go)} onKey={code => bridge.pressKey(code)}/>}{!ready && <LoadingScreen objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined} progress={progress} arena={ARENAS[arena].name.toUpperCase()} arenaId={arena} hero={bridge.loadingHeroes().hero} boon={snapshot.boon} contract={snapshot.contract} seed={snapshot.seed} partner={bridge.loadingHeroes().partner}/>}
+  return <div className={`game-shell ${snapshot.dojo ? 'in-dojo' : ''}`} data-testid="game-shell"><div className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena"/>{ready && <Hud s={snapshot} pad={pad} onPause={() => bridge.togglePause()} reduced={bridge.getSettings().reducedEffects} onForm={(f, go) => bridge.pickForm(f, go)} onKey={code => bridge.pressKey(code)}/>}{ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.getSettings().reducedEffects}/>}{ready && snapshot.dojo && snapshot.phase === 'running' && <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome}/>}{!ready && <LoadingScreen objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined} progress={progress} arena={ARENAS[arena].name.toUpperCase()} arenaId={arena} hero={bridge.loadingHeroes().hero} boon={snapshot.boon} contract={snapshot.contract} seed={snapshot.seed} partner={bridge.loadingHeroes().partner}/>}
     {(snapshot.phase === 'upgrade' || snapshot.phase === 'extract') && snapshot.asc && (snapshot.asc.branch || snapshot.asc.relics || snapshot.asc.extract) && <AscensionPicker branchKey={snapshot.asc.branch ? hint(snapshot.asc.branch.slot) : null} asc={snapshot.asc} onBranch={id => bridge.chooseBranch(id)} onRelic={id => bridge.chooseRelic(id)} onExtract={() => bridge.extract()} onPushOn={() => bridge.pushOn()}/>}
     {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && snapshot.cards.length === 0 && !snapshot.asc?.legend && <div className="overlay lv-overlay" data-testid="waiting-pick"><section className="lv-modal" role="status"><header className="lv-head"><div><p className="eyebrow">CO-OP</p><h2>YOUR PARTNER IS CHOOSING</h2></div></header></section></div>}
     {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && (snapshot.cards.length > 0 || !!snapshot.asc?.legend) && <LevelUpScreen key={`${snapshot.party?.chooser ?? 'solo'}|${snapshot.level}|${snapshot.cards.map(c => c.id).join(',')}`} hint={hint} legend={snapshot.asc?.legend ?? null} onLegend={id => bridge.chooseLegendary(id)} level={snapshot.level} reward={snapshot.rewardPick} cards={snapshot.cards} owned={snapshot.owned} onChoose={id => bridge.choose(id)} rerolls={snapshot.rerolls} banishes={snapshot.banishes} onReroll={() => bridge.reroll()} onBanish={id => bridge.banish(id)} />}
@@ -143,8 +144,10 @@ export default function App() {
     else if (mode.id === 'odyssey') { const entry = mode.entry ?? 'gloam'; nextArena = entry; setup = { plan: planFor('odyssey', {}), odyssey: { entry } }; }
     else if (mode.id !== 'classic') { const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena; nextArena = mode.id === 'vex_trial' ? planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena : a; setup = { plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }), hero: lockedHero ?? undefined }; }
     else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];
+    if (mode.dojo && mode.id === 'classic') { setRun(s => ({ seed: nextSeed, serial: s.serial + 1, arena: nextArena, setup: { plan: dojoPlan() } })); setView('game'); return; }   // B69: solo practice, no spawns or rewards
     if (mode.living) { const base = setup.plan ?? CLASSIC_PLAN; if (canLive(base)) setup = { ...setup, plan: withLiving(base) }; }   // B31B: opt-in world events; a distinct seed contract, unranked
     if (mode.bond) { const base = setup.plan ?? CLASSIC_PLAN; if (canBond(base)) setup = { ...setup, plan: withBondArts(base) }; }   // B68: opt-in companion techniques; a distinct seed contract, unranked
+    if (mode.mastery) { const base = setup.plan ?? CLASSIC_PLAN; if (canMastery(base)) setup = { ...setup, plan: withMastery(base) }; }   // B69: opt-in advanced combat rules; unranked, own records
     setup = { ...setup, coop: mode.coop }; setRun(s => ({ seed: nextSeed, serial: s.serial + 1, arena: nextArena, setup })); setView('game');
   };
   const outro = mode.id === 'vex_trial' ? chapterStory(mode.chapter ?? 1)?.outro : undefined;
@@ -167,6 +170,7 @@ export default function App() {
     if (d === 'settings') { setSettingsOpen(true); return; }
     if (d === 'armory' || d === 'contracts' || d === 'records') { setHubEntry('progress'); openProgress('nexus', d === 'records' ? 'archives' : d); return; }
     if (d === 'rivals') { setMode(m => ({ ...m, id: 'rival_hunt', rival: m.rival ?? 'vaelor', tier: m.tier ?? 'standard', track: undefined, chapter: undefined, entry: undefined })); setHubEntry('mode'); go('mode'); return; }
+    if (d === 'dojo') { setMode({ id: 'classic', dojo: true }); setHubEntry('mode'); go('mode'); return; }
     if (d === 'chronicles') { setHubEntry('chronicles'); setSave(loadSave()); go('chronicles'); return; }
     const to: View = d === 'heroes' ? 'select' : d === 'modes' ? 'mode' : d === 'online' ? 'online' : 'archives'; setHubEntry(to); go(to);
   };

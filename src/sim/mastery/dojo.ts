@@ -3,14 +3,14 @@ import type { GameState } from '../GameState';
 import { addEnemy } from '../EntityRegistry';
 import { ENEMIES } from '../../content/enemies';
 import { tickOf } from './rules';
-import type { MasteryEv, MasteryState } from './state';
+import { blankChain, type MasteryEv, type MasteryState } from './state';
 
 export interface Lesson { id: string; n: number; title: string; goal: string; hint: string; hero?: string; setup: 'dummy' | 'striker' | 'pack'; test: (e: MasteryEv) => boolean }
 export const LESSONS: readonly Lesson[] = [
   { id: 'recovery', n: 1, title: 'Commitment and escape', goal: 'Land a move, then dash out during its final recovery.', hint: 'Hit the dummy with E, then tap dash just before the cast ends. A missed move cannot link.', setup: 'dummy', test: e => e.k === 'link' },
   { id: 'evade', n: 2, title: 'Perfect evade', goal: 'Dash through the striker\'s lunge just as it lands.', hint: 'Wait for its wind-up flash, then dash toward the strike. Dashing early or late is still a normal, safe dodge.', setup: 'striker', test: e => e.k === 'evade' },
   { id: 'counter', n: 3, title: 'Counter strike', goal: 'After a perfect evade, answer with a move that hits.', hint: 'The opening lasts about a second and goes to the next move you start after the evade.', setup: 'striker', test: e => e.k === 'counter' },
-  { id: 'chain', n: 4, title: 'Chain and finisher', goal: 'Hit with Q, E and R in any order, then land one more move.', hint: 'Three different moves that each connect inside about two seconds arm the finisher.', setup: 'dummy', test: e => e.k === 'finisher' },
+  { id: 'chain', n: 4, title: 'Chain and finisher', goal: 'Hit with Q, E and R in any order: the third is the finisher.', hint: 'Three different moves, each connecting within about two seconds of the last. The hit that completes the set gains +15%.', setup: 'dummy', test: e => e.k === 'finisher' },
   { id: 'launch', n: 5, title: 'Launch and follow-up', goal: 'Lift an ordinary foe, then hit it while it hangs.', hint: 'Only ordinary foes lift. Bosses and rivals resist. Relaunch has a cooldown.', setup: 'pack', test: e => e.k === 'air' },
   { id: 'kai', n: 6, title: 'Kai: momentum', goal: 'Link a landed move into a dash, then strike with the momentum.', hint: 'Land E, dash in its last 0.2 s, then start Q or E within a second.', hero: 'kai', setup: 'dummy', test: e => e.k === 'counter' && e.tag === 'momentum' },
   { id: 'ren', n: 7, title: 'Ren: retaliation', goal: 'Perfect-evade a strike, then retaliate.', hint: 'Ash Brands add to the answer. Evade first, then start your move.', hero: 'ren', setup: 'striker', test: e => e.k === 'counter' && e.tag === 'retaliation' },
@@ -35,7 +35,7 @@ function spawn(s: GameState, d: DojoState, kind: 'dummy' | 'striker' | 'pack') {
 }
 function reset(s: GameState, d: DojoState) {
   clearTargets(s, d); const p = s.player; p.hp = p.maxHp; p.qCooldown = 0; p.beamCooldown = 0; p.sphereCooldown = 0; p.dragonCooldown = 0; p.cometCooldown = 0; p.riftCooldown = 0; p.reversalCooldown = 0;   // explicit reset only
-  const m = s.mastery!; m.rip = null; m.chain = { ...m.chain, step: 0, last: null, armed: -1, lock: -1 }; m.cur = null; d.result = ''; d.passAt = -1; d.evSeen = m.nid - 1; s.cast = null; s.hx.act = null;
+  const m = s.mastery!; m.rip = null; m.chain = blankChain(); m.cur = null; d.result = ''; d.passAt = -1; d.evSeen = m.nid - 1; s.cast = null; s.hx.act = null;
 }
 export function dojoCommand(s: GameState, cmd: string) { const d = s.mastery?.dojo; if (d) d.cmd = cmd; }
 export function updateDojo(s: GameState, _dt: number) {

@@ -7,7 +7,7 @@ import { ENEMIES } from '../../content/enemies';
 import { contactDamage, damageEnemy, damagePlayer } from '../../sim/CombatSystem';
 import { onCast } from '../../sim/BranchSystem';
 import { MR, tickOf } from '../../sim/mastery/rules';
-import { masteryHud, masteryLinkable, updateLifts, updateMastery } from '../../sim/mastery/hooks';
+import { asAuto, masteryHud, masteryLinkable, updateLifts, updateMastery } from '../../sim/mastery/hooks';
 import type { Enemy, GameState, InputState } from '../../sim/GameState';
 import type { HeroId } from '../../content/heroes';
 import { Simulation } from '../../sim/Simulation';
@@ -83,23 +83,41 @@ describe('B69 M03: perfect evade', () => {
 
 describe('B69 M04: chains', () => {
   const cast = (s: GameState, slot: 'q' | 'e' | 'r') => onCast(s, slot);
-  it('three different moves that each hit arm the finisher; the next cast cashes +15% once, then a lock', () => {
-    const { s } = quiet({ plan: MA }); const e = mob(s, 60, 0, 'bruiser');
+  it('three different moves that each hit: the hit completing the chain is the finisher (+15% once), then a lock', () => {
+    const { s } = quiet({ plan: MA, hero: 'ren' }); const e = mob(s, 60, 0, 'bruiser');
     cast(s, 'q'); damageEnemy(s, e, 10, { slot: 'q' }); damageEnemy(s, e, 10, { slot: 'q' });   // a multi-hit cast feeds the chain once
     expect(s.mastery!.chain.step).toBe(1);
     cast(s, 'q'); damageEnemy(s, e, 10, { slot: 'q' }); expect(s.mastery!.chain.step).toBe(1);   // the same move again does not advance
-    cast(s, 'e'); damageEnemy(s, e, 10, { slot: 'e' }); cast(s, 'r'); damageEnemy(s, e, 10, { slot: 'r' });
-    expect(s.mastery!.chain.step).toBe(3); expect(masteryHud(s)!.armed).toBe(true);
-    let hp = e.hp; damageEnemy(s, e, 10, { slot: 'r' }); expect(hp - e.hp).toBeCloseTo(10, 5);   // the arming cast itself cannot cash it
-    cast(s, 'q'); hp = e.hp; damageEnemy(s, e, 10, { slot: 'q' }); expect(hp - e.hp).toBeCloseTo(11.5, 5);
-    expect(s.mastery!.stats.finishers).toBe(1); expect(s.mastery!.chain.step).toBe(0);
+    cast(s, 'e'); let hp = e.hp; damageEnemy(s, e, 10, { slot: 'e' }); expect(hp - e.hp).toBeCloseTo(10, 5);
+    expect(s.mastery!.chain.step).toBe(2); expect(masteryHud(s)!.armed).toBe(true);
+    cast(s, 'r'); hp = e.hp; damageEnemy(s, e, 10, { slot: 'r' }); expect(hp - e.hp).toBeCloseTo(11.5, 5);
+    hp = e.hp; damageEnemy(s, e, 10, { slot: 'r' }); expect(hp - e.hp).toBeCloseTo(10, 5);   // only the first hit of the finishing cast
+    expect(s.mastery!.stats.finishers).toBe(1); expect(s.mastery!.stats.chains).toBe(1); expect(s.mastery!.chain.step).toBe(0);
     cast(s, 'e'); damageEnemy(s, e, 10, { slot: 'e' }); expect(s.mastery!.chain.step).toBe(0);   // locked: a reward never qualifies recursively
   });
   it('whiffs, auto strikes, effect damage and slotless hits never count; the window expires', () => {
     const { s } = quiet({ plan: MA }); const e = mob(s);
-    cast(s, 'q'); damageEnemy(s, e, 10, { slot: 'none' }); damageEnemy(s, e, 10, { fx: true, slot: 'q' }); expect(s.mastery!.chain.step).toBe(0);
-    damageEnemy(s, e, 10, { slot: 'q' }); expect(s.mastery!.chain.step).toBe(1);
+    cast(s, 'e'); damageEnemy(s, e, 10, { slot: 'none' }); damageEnemy(s, e, 10, { fx: true, slot: 'e' }); asAuto(s, () => damageEnemy(s, e, 10, { slot: 'e' })); expect(s.mastery!.chain.step).toBe(0);
+    damageEnemy(s, e, 10, { slot: 'e' }); expect(s.mastery!.chain.step).toBe(1);
     tickTo(s, MR.chainWin + 1); updateMastery(s, DT); expect(s.mastery!.chain.step).toBe(0);
+  });
+  it('three DIFFERENT slots: Q, E, Q is still two steps', () => {
+    const { s } = quiet({ plan: MA, hero: 'ren' }); const e = mob(s);
+    for (const k of ['q', 'e', 'q'] as const) { cast(s, k); damageEnemy(s, e, 10, { slot: k }); }
+    expect(s.mastery!.chain.step).toBe(2); expect(s.mastery!.stats.chains).toBe(0);
+  });
+  it('a deferred payload (a detonating sphere, a field) owns its later untagged hits for a bounded time; auto strikes never borrow it', () => {
+    const { sim, s } = quiet({ plan: MA }); const e = mob(s, 100, 0, 'bruiser');
+    s.player.x = 900; s.player.y = 900; e.x = 1000; e.y = 900; s.player.aimX = 1; s.player.aimY = 0;
+    sim.step(DT, { ...idle, sphere: true }); expect(s.mastery!.own?.slot).toBe('r');
+    for (let i = 0; i < 200; i++) sim.step(DT, idle);
+    expect(s.mastery!.counted.r).toBe(s.mastery!.castOf.r);   // the detonation after the cast counted for R
+    const own = s.mastery!.own!; tickTo(s, own.until - tickOf(s.time) + 1); const step = s.mastery!.chain.step; damageEnemy(s, e, 10); expect(s.mastery!.chain.step).toBe(step);
+  });
+  it("stances: Kai's Surge Step in reach of a foe is one chain step; out of reach it is not", () => {
+    const near = quiet({ plan: MA }); mob(near.s, 120); cast(near.s, 'q'); expect(near.s.mastery!.chain.step).toBe(1);
+    const far = quiet({ plan: MA }); mob(far.s, 900); cast(far.s, 'q'); expect(far.s.mastery!.chain.step).toBe(0);
+    const ren = quiet({ plan: MA, hero: 'ren' }); mob(ren.s, 120); cast(ren.s, 'q'); expect(ren.s.mastery!.chain.step).toBe(0);
   });
   it('a single-target hit on a far foe restarts the chain; area hits may carry it', () => {
     const { s } = quiet({ plan: MA }); const a = mob(s, 60), b = mob(s, 600);
@@ -167,7 +185,7 @@ describe('B69 M02: recovery link contract across real casts', () => {
       expect(base.ok && lk.ok).toBe(true); expect(lk.hits, `${hero} f${f} ${k} hit count`).toBeLessThanOrEqual(base.hits); expect(lk.dealt, `${hero} f${f} ${k} damage`).toBeLessThanOrEqual(base.dealt * 1.005 + 1e-6);
       rows.push(`${hero} f${f} ${k}: base ${Math.round(base.dealt)} link ${lk.linked ? Math.round(lk.dealt) : '-'}`);
     }
-    console.log(rows.join('\n'));
+    void rows;
   }, 120000);
   it('a whiffed cast cannot link: the dash is buffered like Standard and the cast completes', () => {
     const { sim, s } = quiet({ plan: MA }); s.player.x = 900; s.player.y = 900; s.player.aimX = 1; s.player.aimY = 0;
@@ -198,4 +216,42 @@ describe('B69 M07: Dojo', () => {
     expect(s.mastery!.dojo!.result).toBe('success'); expect(s.mastery!.dojo!.done.evade).toBe(true);
     expect(s.plan.practice).toBe(true); expect(s.kills).toBe(0);
   });
+});
+describe('B69 M04: deferred payloads and the chain window', () => {
+  it('Kai Q, E, then R whose sphere lands after the window: the sphere finishes the chain because R was cast inside it', () => {
+    const { sim, s } = quiet({ plan: MA }); const e = mob(s, 100, 0, 'bruiser', 1e6); s.player.aimX = 1; s.player.aimY = 0;
+    onCast(s, 'q'); onCast(s, 'e'); damageEnemy(s, e, 10, { slot: 'e' }); expect(s.mastery!.chain.step).toBe(2);
+    tickTo(s, MR.chainWin - 20); sim.step(DT, { ...idle, sphere: true }); expect(s.mastery!.own?.slot).toBe('r');
+    for (let i = 0; i < 200 && s.mastery!.stats.chains < 1; i++) sim.step(DT, idle);
+    expect(s.mastery!.stats.chains).toBe(1); expect(s.mastery!.stats.finishers).toBe(1);
+  });
+  it('a deferred cast begun after the window has passed does not rescue the chain', () => {
+    const { sim, s } = quiet({ plan: MA }); const e = mob(s, 100, 0, 'bruiser', 1e6); s.player.aimX = 1; s.player.aimY = 0;
+    onCast(s, 'q'); onCast(s, 'e'); damageEnemy(s, e, 10, { slot: 'e' });
+    tickTo(s, MR.chainWin + 10); updateMastery(s, DT); sim.step(DT, { ...idle, sphere: true });
+    for (let i = 0; i < 200; i++) sim.step(DT, idle);
+    expect(s.mastery!.stats.chains).toBe(0);
+  });
+});
+describe('B69 M07: Dojo lesson 2 is passable with real inputs', () => {
+  it('dashing through the striker\'s lunge at the end of its wind-up is a perfect evade; dashing away is a normal dodge', () => {
+    const run = (lead: number) => {
+      const sim = new Simulation(3, 'gloam', false, false, { ...NO_CONFIG, hero: 'kai', plan: dojoPlan() }); const s = sim.state; s.player.x = 900; s.player.y = 900;
+      sim.step(DT, idle); s.mastery!.dojo!.cmd = 'sel:2';
+      for (let i = 0; i < 1500 && s.mastery!.dojo!.result !== 'success'; i++) {
+        const e = s.enemies.find(x => x.hp > 0 && s.mastery!.dojo!.ids.includes(x.id)); let inp: InputState = idle;
+        if (e && e.mode === 'windup' && e.modeT <= lead + 1e-6 && e.modeT > lead - 1 / 60 && s.player.dashCooldown <= 0) { const dx = e.x - s.player.x, dy = e.y - s.player.y, d = Math.hypot(dx, dy) || 1; inp = { ...idle, dash: true, x: dx / d, y: dy / d }; }
+        sim.step(DT, inp);
+      }
+      return s.mastery!.dojo!.result === 'success';
+    };
+    expect(run(1 / 60)).toBe(true); expect(run(0.3)).toBe(false);
+  });
+});
+describe('B69 M07: the Dojo is practice only', () => {
+  it('nine minutes in the Dojo: no boss, no wave, no death, nothing ranked', () => {
+    const sim = new Simulation(3, 'gloam', false, false, { ...NO_CONFIG, hero: 'kai', plan: dojoPlan() }); const s = sim.state;
+    for (let i = 0; i < 9 * 60 * 60; i++) sim.step(DT, idle);
+    expect(s.phase).toBe('running'); expect(s.enemies.filter(e => e.hp > 0 && !s.mastery!.dojo!.ids.includes(e.id))).toEqual([]); expect(s.plan.ranked).toBe(false);
+  }, 60000);
 });
