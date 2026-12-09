@@ -41,6 +41,7 @@ export interface RunPlan {
   /** B31B: the opt-in Living Fractures rule (world events). Such a run is a different seed contract and never enters the ranked boards. */ living?: boolean;
   /** B67: a Rival Hunt names its rival and tier; absent in every other plan */ rival?: { id: RivalId; tier: Tier };
   /** B68: the opt-in Bond Arts rule: companions may use a chosen technique. A distinct seed contract and record set, never ranked. */ bondArts?: boolean;
+  /** B69: the opt-in Mastery Rules ruleset (advanced combat). A distinct seed contract and record set, never ranked. */ mastery?: boolean; /** B69: the Mastery Dojo practice plan */ dojo?: boolean;
 }
 
 export const mk = (p: Partial<RunPlan> & Pick<RunPlan, 'mode' | 'id' | 'name' | 'steps'>): RunPlan => ({ v: PLAN_VERSION, blurb: '', arena: null, heroLock: null, duration: 0, pool: 'classic', mobs: 'full', threat: THREAT_CURVE, breathers: true, finaleQuietFrom: null, acts: [], unlocks: false, ranked: false, practice: false, interHeal: 0, modifiers: [], cycle: 0, rules: 1, ...p });
@@ -122,6 +123,12 @@ export const withLiving = (plan: RunPlan): RunPlan => (plan.living || !canLive(p
 export const BOND_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canBond = (plan: RunPlan) => BOND_MODES.includes(plan.mode) && !plan.practice;
 export const withBondArts = (plan: RunPlan): RunPlan => (plan.bondArts || !canBond(plan) ? plan : { ...plan, id: `${plan.id}+ba`, name: `${plan.name} + Bond Arts`, bondArts: true, ranked: false });
+/** B69 Mastery Rules: Classic-style runs, Odyssey and Rival Hunt, solo or co-op, never practice (the Dojo is its own plan), Daily, Weekly, Boss Rush, Trial or campaign. The id suffix is always last, so Bond Arts + Mastery is `+ba+ma`. */
+export const MASTERY_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey', 'rival_hunt'];
+export const canMastery = (plan: RunPlan) => MASTERY_MODES.includes(plan.mode) && !plan.practice && !plan.dojo;
+export const withMastery = (plan: RunPlan): RunPlan => (plan.mastery || !canMastery(plan) ? plan : { ...plan, id: `${plan.id}+ma`, name: `${plan.name} + Mastery`, mastery: true, ranked: false });
+/** The Mastery Dojo: a practice-only plan with no spawns, no bosses and no rewards. */
+export const dojoPlan = (): RunPlan => mk({ mode: 'classic', id: 'classic_dojo', name: 'Mastery Dojo', blurb: 'Ten short lessons and free practice on the real combat rules.', steps: [], mobs: 'none', breathers: false, practice: true, ranked: false, unlocks: false, mastery: true, dojo: true });
 /** B67 Rival Hunt: a short deterministic warm-up, then one duel. Unranked, its own seed contract (`rules` 1 + the plan id), no Classic unlocks. Training (`practice`) writes no rewards. */
 export const RIVAL_WARMUP = 45;
 export const rivalHuntPlan = (id: RivalId, tier: Tier, training = false): RunPlan => { const r = RIVALS[id]; return mk({ mode: 'rival_hunt', id: `rival_${id}_${tier}${training ? '_t' : ''}`, name: `Rival Hunt: ${r.name}${training ? ' (training)' : ''}`, blurb: `${r.title}. ${r.fantasy}`, rival: { id, tier }, practice: training, ranked: false, unlocks: false, mobs: 'full', breathers: false, threat: [[0, 5], [RIVAL_WARMUP, 9]],

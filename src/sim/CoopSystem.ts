@@ -1,4 +1,5 @@
 /** B22.6 Fracture Alliance: two REAL fighters in ONE authoritative simulation. Each fighter is a Slot holding its own player, hero, hx, cast, mods, upgrade stacks, B22 block and input edges. The sim keeps every system single-player-shaped by swapping the active slot into the GameState fields (a pointer swap, never a copy) while it runs a per-player step; shared systems (enemies, shots, hazards, pickups, the plan) run once. Enemies pick the nearest standing fighter; every hit, hazard and shot is tested against each fighter; XP is shared and each fighter chooses their own upgrades in a queue; a downed fighter can be revived by the partner. Solo runs never create a party and take the unchanged code path. */
+import { clearMasteryTransient } from './mastery/hooks';
 import type { GameState, InputState } from './GameState';
 import { makeState } from './GameState';
 import { applyRunConfig, type RunConfig } from './RunConfig';
@@ -9,7 +10,7 @@ import type { Enemy } from './GameState';
 import { xpThreshold } from './GameState';
 import { lfMul } from './lfHooks';
 
-export const SLOT_KEYS = ['player', 'hero', 'hx', 'cast', 'sphere', 'mods', 'upgradeStacks', 'aim', 'eHeld', 'b22', 'heroFormUnlocked', 'heroFormUnlockedNow', 'heroFormSeen', 'formSeen', 'earnedStage', 'earnedNow', 'renF2', 'renF2Now', 'renSeen2', 'soraF2', 'soraF2Now', 'soraSeen2', 'vexSeen', 'run', 'echoes', 'blasts', 'apexUnlocked', 'apexUnlockedNow', 'cometUnlocked', 'cometUnlockedNow', 'levelUpAt', 'fam'] as const;
+export const SLOT_KEYS = ['mastery', 'player', 'hero', 'hx', 'cast', 'sphere', 'mods', 'upgradeStacks', 'aim', 'eHeld', 'b22', 'heroFormUnlocked', 'heroFormUnlockedNow', 'heroFormSeen', 'formSeen', 'earnedStage', 'earnedNow', 'renF2', 'renF2Now', 'renSeen2', 'soraF2', 'soraF2Now', 'soraSeen2', 'vexSeen', 'run', 'echoes', 'blasts', 'apexUnlocked', 'apexUnlockedNow', 'cometUnlocked', 'cometUnlockedNow', 'levelUpAt', 'fam'] as const;
 export type SlotBag = Pick<GameState, (typeof SLOT_KEYS)[number]>;
 export interface Down { downed: boolean; out: boolean; t: number; revives: number; hold: number }
 export interface Edge { sig?: boolean; od?: boolean; q: boolean; f: boolean; e: boolean; r: boolean; buf: { q: number; e: number; r: number; v: number } }
@@ -67,7 +68,7 @@ export const pendingChoice = (s: GameState) => !!s.party && s.party.queue.length
 /* ------------------------------------------------------------------ downed / revive */
 export function downFighter(s: GameState) {
   const p = s.party!, i = p.cur, d = p.slots[i].down; if (d.downed || d.out) return;
-  s.player.hp = 0; s.player.vx = 0; s.player.vy = 0; s.cast = null; s.hx.act = null; s.b22.ult.act = null; s.fam = undefined;
+  s.player.hp = 0; s.player.vx = 0; s.player.vy = 0; s.cast = null; s.hx.act = null; s.b22.ult.act = null; s.fam = undefined; clearMasteryTransient(s);
   d.downed = true; d.t = 0; d.hold = 0; s.impacts.push({ id: s.nextId++, kind: 'hurt', x: s.player.x, y: s.player.y, ttl: 0.5, life: 0.5, heavy: true });
   if (!p.slots.some((_, k) => k !== i && standing(s, k))) s.phase = 'dead';   // nobody left standing
 }

@@ -1,3 +1,4 @@
+import { clearMasteryTransient } from './mastery/hooks';
 import { strikeHand } from './Strike';
 /** B19: the combat kits of Ren (crimson brawler) and Sora (azure controller). Kai's systems are untouched; Simulation / WeaponSystem / AbilitySystem hand over to this file only when `state.hero !== 'kai'`.
  *  Slot mapping: Q = qCooldown, E = beamCooldown (+ beam mods), R = sphereCooldown (+ sphere mods). The automatic attack is separate from Q and keeps running while moving. */
@@ -508,4 +509,4 @@ export function cancelHero(s: GameState) {
 /** A hit interrupts only an unreleased Lance charge; every other move is committed. */
 export function interruptHero(s: GameState) { const c = s.hx.act; { const rc = combatOf(s.hero); if (rc) { if (c && rc.interrupt?.(s, c)) cancelHero(s); return; } } if (c && ((c.act === 'celestial_lance' && !c.released) || (c.act === 'nova_fist' && !c.released) || (c.act === 'eclipse_fang' && !c.released) || (c.act === 'astral_devastation' && !c.released) || (c.act === 'astral_rebirth' && !c.released) || ((c.act === 'abyssal_fang' || c.act === 'event_horizon') && !c.released))) cancelHero(s); }
 /** Hard reset used by the transformation reveal: nothing of the old move may leak into the cinematic. */
-export function clearHero(s: GameState) { combatOf(s.hero)?.clear?.(s); s.hx.act = null; s.hx.brands = []; s.hx.traces = []; s.hx.sf = []; s.hx.vf = []; s.hx.bolts = []; s.hx.orbs = []; s.hx.orbPhase = 'none'; s.hx.pending = []; s.hx.arcs = []; s.hx.rings = []; }
+export function clearHero(s: GameState) { clearMasteryTransient(s); combatOf(s.hero)?.clear?.(s); s.hx.act = null; s.hx.brands = []; s.hx.traces = []; s.hx.sf = []; s.hx.vf = []; s.hx.bolts = []; s.hx.orbs = []; s.hx.orbPhase = 'none'; s.hx.pending = []; s.hx.arcs = []; s.hx.rings = []; }

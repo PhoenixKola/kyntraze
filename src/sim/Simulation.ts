@@ -48,6 +48,7 @@ function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolea
   bf.v = input.sigAbort || started ? 0 : press ? V_BUFFER : retry ? Math.max(0, bf.v - dt) : 0;
   return k;
 }
+import { masteryLinkCast, updateLifts, updateMastery } from './mastery/hooks';
 registerAstra(); registerBondArts();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
@@ -87,12 +88,12 @@ export class Simulation {
     // B20 input buffer: a Q / E / R press refused only because a cast or a cooldown is about to end is retried for ABILITY_BUFFER seconds, then dropped. Sora's E is a hold/release charge, so it is never buffered.
     const bf = this.buf; bf.q = Math.max(0, bf.q - dt); bf.e = Math.max(0, bf.e - dt); bf.r = Math.max(0, bf.r - dt);
     const ult = !!s.b22.ult.act;   // B22: the ultimate owns the fighter's hands until it ends
-    const castQ = () => { s.b22.ctxSlot = 'q'; const ok = !ult && activateQ(s); s.b22.ctxSlot = null; if (ok) onCast(s, 'q'); return ok; };
+    const castQ = () => masteryLinkCast(s, () => { s.b22.ctxSlot = 'q'; const ok = !ult && activateQ(s); s.b22.ctxSlot = null; if (ok) onCast(s, 'q'); return ok; });
     if (input.q && !this.qHeld) { if (!castQ()) bf.q = ABILITY_BUFFER; else bf.q = 0; } else if (bf.q > 0 && castQ()) bf.q = 0;
     const fDown = !!(input.f || input.fHeld); formShiftInput(s, input, fDown, this.fHeld); formInput(s, fDown, this.fHeld);   // the press edge counts too, so a tap shorter than one tick is never lost
     const bufE = s.hero !== 'sora';
-    const castE = () => { const ok = !ult && startAbility(s, 'beam'); if (ok) onCast(s, 'e'); return ok; };
-    const castR = () => { if (ult) return false; if (ultReady(s) && startUltimate(s)) return true; const ok = startAbility(s, 'sphere'); if (ok) onCast(s, 'r'); return ok; };
+    const castE = () => masteryLinkCast(s, () => { const ok = !ult && startAbility(s, 'beam'); if (ok) onCast(s, 'e'); return ok; });
+    const castR = () => { if (ult) return false; if (ultReady(s) && startUltimate(s)) return true; return masteryLinkCast(s, () => { const ok = startAbility(s, 'sphere'); if (ok) onCast(s, 'r'); return ok; }); };
     if (input.beam && !this.eHeld) { if (!castE() && bufE) bf.e = ABILITY_BUFFER; else bf.e = 0; } else if (bf.e > 0 && bufE && castE()) bf.e = 0;
     if (input.sphere && !this.rHeld) { if (!castR()) bf.r = ABILITY_BUFFER; else bf.r = 0; } else if (bf.r > 0 && castR()) bf.r = 0;
     this.qHeld = input.q; this.fHeld = fDown; this.eHeld = !!input.beam || !!input.beamHeld; this.rHeld = !!input.sphere; s.eHeld = !!input.beamHeld;
@@ -105,6 +106,7 @@ export class Simulation {
     updateFamiliar(s, dt);
     updateDirector(s, this.rng, dt);
     moveEnemies(s, dt);
+    updateLifts(s); updateMastery(s, dt);   // B69
     updateEnemyShots(s, dt);
     updateArenaHazards(s);
     updateHazards(s, dt);
@@ -184,9 +186,9 @@ export class Simulation {
     }
     swapTo(s, 0); updateRevives(s, dt); tether(s);
     updateDirector(s, this.rng, dt);
-    moveEnemies(s, dt); updateEnemyShots(s, dt); updateArenaHazards(s); updateHazards(s, dt);
+    moveEnemies(s, dt); updateLifts(s); updateEnemyShots(s, dt); updateArenaHazards(s); updateHazards(s, dt);
     for (let i = 0; i < P.slots.length; i++) {
-      if (!standing(s, i)) continue; swapTo(s, i);
+      if (!standing(s, i)) continue; swapTo(s, i); updateMastery(s, dt);
       if (!s.b22.ult.act) updateAutoWeapon(s, dt);
       P.slots[i].lastHits = s.b22.hits.slice();
       updateB22(s, dt, inputs[i], this.rng); updateContactDamage(s);
@@ -211,14 +213,14 @@ export class Simulation {
     movePlayer(s, input, dt);
     bf.q = Math.max(0, bf.q - dt); bf.e = Math.max(0, bf.e - dt); bf.r = Math.max(0, bf.r - dt);
     const ult = !!s.b22.ult.act;
-    const castQ = () => { s.b22.ctxSlot = 'q'; const ok = !ult && activateQ(s); s.b22.ctxSlot = null; if (ok) onCast(s, 'q'); return ok; };
+    const castQ = () => masteryLinkCast(s, () => { s.b22.ctxSlot = 'q'; const ok = !ult && activateQ(s); s.b22.ctxSlot = null; if (ok) onCast(s, 'q'); return ok; });
     if (input.q && !edge.q) { if (!castQ()) bf.q = ABILITY_BUFFER; else bf.q = 0; } else if (bf.q > 0 && castQ()) bf.q = 0;
     const fDown = !!(input.f || input.fHeld); const wasF = edge.f; formShiftInput(s, input, fDown, wasF); formInput(s, fDown, wasF);
     if (s.selector.open) { activateForm(s); s.selector.open = false; }
     if (s.cinema) { const c = s.cinema; s.cinema = null; s.player.form = c.to; s.player.drive = 100; s.player.invulnerable = Math.max(s.player.invulnerable, 0.5); finishReveal(s, c.to); slot.formAt = s.time; s.b22.ev.push({ id: s.b22.evId++, kind: 'form_instant', x: s.player.x, y: s.player.y }); }
     const bufE = s.hero !== 'sora';
-    const castE = () => { const ok = !ult && startAbility(s, 'beam'); if (ok) { onCast(s, 'e'); slot.aimAtE = { x: s.player.aimX, y: s.player.aimY, t: s.time }; } return ok; };
-    const castR = () => { if (ult) return false; if (ultReady(s) && startUltimate(s)) return true; const ok = startAbility(s, 'sphere'); if (ok) onCast(s, 'r'); return ok; };
+    const castE = () => masteryLinkCast(s, () => { const ok = !ult && startAbility(s, 'beam'); if (ok) { onCast(s, 'e'); slot.aimAtE = { x: s.player.aimX, y: s.player.aimY, t: s.time }; } return ok; });
+    const castR = () => { if (ult) return false; if (ultReady(s) && startUltimate(s)) return true; return masteryLinkCast(s, () => { const ok = startAbility(s, 'sphere'); if (ok) onCast(s, 'r'); return ok; }); };
     if (input.beam && !edge.e) { if (!castE() && bufE) bf.e = ABILITY_BUFFER; else bf.e = 0; } else if (bf.e > 0 && bufE && castE()) bf.e = 0;
     if (input.sphere && !edge.r) { if (!castR()) bf.r = ABILITY_BUFFER; else bf.r = 0; } else if (bf.r > 0 && castR()) bf.r = 0;
     edge.q = input.q; edge.f = fDown; edge.e = !!input.beam || !!input.beamHeld; edge.r = !!input.sphere; s.eHeld = !!input.beamHeld;
