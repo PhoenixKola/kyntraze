@@ -56,7 +56,7 @@ export function loadBond(kv: KV = browserKV(), key = bondKey()): BondProfile {
   } catch { return blankProfile(); }
 }
 export function saveBond(p: BondProfile, kv: KV = browserKV(), key = bondKey()): boolean {
-  try { const prev = kv.getItem(key); if (prev && parseBond(prev)) kv.setItem(`${key}-bak`, prev); kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; }
+  try { const prev = kv.getItem(key); if (prev && parseBond(prev)) { try { kv.setItem(`${key}-bak`, prev); } catch { /* a failed backup must not block the record itself */ } } kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; }
 }
 /** the named shared action: a self-describing document of this profile only */
 export function exportBond(p: BondProfile): string { return JSON.stringify({ kyntraze: 'bond-profile', ...p }); }
