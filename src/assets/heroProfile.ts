@@ -14,12 +14,14 @@ export interface HeroRenderProfile {
   /** every clip name a manifest may carry (all are loaded when present) and the ones that MUST exist */ clips: readonly string[]; required: readonly string[];
   acts: Record<string, ActPlan>;
   /** additive effect images under art/fx/<hero>/ */ fx: readonly string[];
+  /** the hero's own hit spark (one of `fx`), drawn on every enemy hit; a registered hero never borrows another hero's hit art */ hitFx: string;
   /** a one-shot clip played when Overdrive starts (optional) */ fuseClip?: string;
 }
 const PROFILES = new Map<string, HeroRenderProfile>();
 export function registerRenderProfile(p: HeroRenderProfile) {
   if (PROFILES.has(p.hero)) throw new Error(`render profile for "${p.hero}" is already registered`);
   for (const r of p.required) if (!p.clips.includes(r)) throw new Error(`render profile "${p.hero}": required clip ${r} is not in the clip list`);
+  if (!p.fx.includes(p.hitFx)) throw new Error(`render profile "${p.hero}": hitFx ${p.hitFx} is not in the fx list`);
   for (const a of ['Idle', 'Run', 'Hurt', 'Death', 'Transform', 'Dash']) if (!p.required.includes(a)) throw new Error(`render profile "${p.hero}": ${a} is a required clip`);
   PROFILES.set(p.hero, p);
 }
