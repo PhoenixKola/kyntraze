@@ -39,8 +39,8 @@
     "electron": "45.3.3",
     "electron-builder": "26.18.0",
     "typescript": "5.9.3",
-    "vite": "7.1.12",
-    "vitest": "3.2.4"
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
   },
   "description": "KYNTRAZE: FRACTURE RUSH - original sci-fi survival action game (web + Windows desktop)",
   "author": "KYNTRAZE",
