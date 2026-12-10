@@ -1,5 +1,5 @@
 /** Fracture Legends profile: its own versioned key (never the Rush or Tactics saves), validated on load and import, with a verified write, a backup generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the reward ledger; version 3 (B49) adds the opponent tier, the coach, the academy's progress and the practice lab's own settings. Older profiles are carried over. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { TIERS, type Tier } from '../ai/brain';
 import { PAY, cap, starterOwned } from '../collection/economy';
 import { isStandard } from '../content/cards';
@@ -73,5 +73,5 @@ export function writeSave(kv: KV, save: LegendsSave, key = activeKey()): boolean
     kv.setItem(key, text); return kv.getItem(key) === text;
   } catch { return false; }
 }
-export function browserKV(): KV { try { const t = '__lg'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
-export function activeKey(): string { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } }
+export const browserKV = (): KV => sharedKV();
+export function activeKey(): string { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); }

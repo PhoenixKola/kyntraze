@@ -1,6 +1,6 @@
 /** Fracture Convergence entry: the home screen (Play Tournament, Practice Lab, Academy, Compendium, Records, Options) behind one tile on the main title. Lazy-loaded; its own versioned profile; unmounting tears down the canvas, audio and key listeners and leaves every other mode untouched. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { loadArtTables, type ArtTables } from '../presentation/art';
 import { cvStop, cvVolume } from '../presentation/audio';
 import { ONLINE_MAX, activeKey, browserKV, blankProfile, clearProfile, exportProfile, importProfile, loadProfile, writeProfile, type ArenaId, type ConvergenceProfile, type OnlineNote, type Settings } from '../save/save';

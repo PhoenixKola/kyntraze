@@ -1,5 +1,5 @@
 /** The Fracture Legends home: three artwork-led modes, compact secondary doors, and the options/back footer. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { LESSONS } from '../tutorial/lessons';
 import type { LegendsSave } from '../save/save';
 import { CardArt, artUrl } from './Card';

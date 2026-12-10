@@ -1,6 +1,6 @@
 /** One online friend-duel session on the client: the connection, the chosen deck and, while a duel runs, the controller that shows it. Lives above the lobby screen so the link survives going into and out of the duel. */
 import { DuelController } from '../presentation/controller';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import type { Deck } from '../content/decks';
 import { deckCards } from '../content/decks';
 import type { Settings } from '../save/save';
