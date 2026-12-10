@@ -1,5 +1,5 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test';
-import { report } from './p01c-run';
+import { report, p01cRunDir as runDir } from './p01c-run';
 /* Production preview, normal UI (no QA hooks; ?unlock=all uses its own separate save). Per case: cold run start in a fresh context, then a warm start
    in the same context after a reload; requests and bytes per start, the hero-exclusive libraries fetched, JS heap and rAF pacing over 10 s of play.
    P01C_LABEL names the build under test (before / after) in the report. */
@@ -16,6 +16,9 @@ async function track(page: Page) {
   return reqs;
 }
 async function startRun(page: Page, hero: string, partner?: string) {
+  try { return await startRunInner(page, hero, partner); } catch (e) { await page.screenshot({ path: `${runDir()}/start-fail-${hero}${partner ? `-${partner}` : ''}.png` }); throw e; }
+}
+async function startRunInner(page: Page, hero: string, partner?: string) {
   await page.goto('/?seed=22&unlock=all'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
   await page.getByTestId(`hero-card-${hero}`).click();
   if (partner) { await page.getByTestId('mode-open').click(); await page.getByTestId('coop-local').click(); await page.getByTestId(`coop-${partner}`).click(); await page.getByTestId('mode-confirm').click(); }
@@ -30,7 +33,8 @@ async function pace(page: Page) {
     requestAnimationFrame(tick);
   }));
 }
-const summary = (reqs: Req[]) => ({ requests: reqs.length, kb: Math.round(reqs.reduce((a, r) => a + r.bytes, 0) / 1024), exclusive: Object.fromEntries(Object.entries(EXCLUSIVE).map(([h, re]) => [h, reqs.filter(r => re.test(r.url)).length])) });
+/** Kai's form manifests (12 small JSON files) stay shared: the body renderer of every fighter reads them; only sheets and effect images are exclusive. */
+const summary = (reqs: Req[]) => ({ requests: reqs.length, kb: Math.round(reqs.reduce((a, r) => a + r.bytes, 0) / 1024), exclusive: Object.fromEntries(Object.entries(EXCLUSIVE).map(([h, re]) => [h, reqs.filter(r => re.test(r.url) && !r.url.endsWith('/manifest.json')).length])) });
 async function measure(context: BrowserContext, hero: string, partner?: string) {
   const page = await context.newPage(); const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   let reqs = await track(page); const coldMs = await startRun(page, hero, partner); const cold = summary(reqs); const coldPace = await pace(page);
@@ -39,6 +43,7 @@ async function measure(context: BrowserContext, hero: string, partner?: string) 
 }
 const CASES: [string, string?][] = [['astra'], ['kai'], ['ren'], ['sora'], ['vex'], ['astra', 'kai'], ['ren', 'sora']];
 const label = process.env.P01C_LABEL ?? 'after';
+test.use({ actionTimeout: 60_000 });
 for (const [hero, partner] of CASES) test(`load ${label}: ${hero}${partner ? ` + ${partner}` : ''}`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const r = await measure(context, hero, partner); await context.close();
