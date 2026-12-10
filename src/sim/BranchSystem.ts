@@ -97,14 +97,13 @@ export function chooseLegendary(s: GameState, id: LegendaryId): boolean {
 }
 
 /* ---------------------------------------------------------------- casts */
-let seq = 0;
 /** A Q / E / R actually started. Counts the cast (this is what makes a branch "earned") and fires its immediate / scheduled effects. */
 export function onCast(s: GameState, slot: Slot) {
   const p = s.player, b = s.b22, at = s.time; b.casts[slot]++; bump(b, `cast.${slot}`);
   const c = s.cast, h = s.hx.act, dir = c ? { x: c.dirX, y: c.dirY } : h ? { x: h.dirX, y: h.dirY } : normalize(p.aimX, p.aimY);
   const ang = Math.atan2(dir.y, dir.x);
   if (c?.kind === 'dragon') bump(b, 'dragon.cast');
-  b.castHits = []; b.castId = ++seq; if (s.mastery) masteryCast(s, slot);
+  b.castHits = []; b.castId = ++s.castSeq; if (s.mastery) masteryCast(s, slot);
   // ---- Kai
   if (s.hero === 'kai') {
     if (slot === 'q') {
