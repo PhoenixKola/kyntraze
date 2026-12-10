@@ -1,5 +1,18 @@
 # Changelog
 
+## Perfection Phase 01 closeout (engineering)
+
+- Fixed a blank screen after a reload or relaunch when Astra was the saved runner.
+- Rush loads only the effect libraries of the heroes in the run: an Astra run fetches 2,118 files (84 MB) instead of 3,881 (154 MB), and every other case is lighter too. Astra's hit spark no longer looks for a Sora texture.
+- Rush online server: leaving revokes the reconnect token, and a replaced connection loses its authority at once (takes effect after the server is redeployed; `KYNT_TRUST_PROXY=1` still required).
+- Saves: progress is kept for the session when the browser refuses to store it, and a damaged victory record can no longer grant Kai's Stillfire.
+- Rush rules: a hazard's owner ends with its strike (Vex's parry and Mastery credit), the cast counter belongs to the run, and co-op renderers read fighters without touching the simulation.
+- Roster: arena seat defaults follow the whole roster, shuffles are uniform, the launch heroes are one frozen list, and Living Fractures no longer crashes for a hero without an echo trial.
+- Styles: Arena and Convergence no longer restyle keyboard keys and focus rings across the app; dead Archives rules were removed.
+- Desktop: the packaged-app smoke reaches every mode again through Quick Play. Vitest runs on half the cores, so a green run exits cleanly.
+- Browser checks at normal speed: every form of every hero, co-op merge and reform (including Stage III companions), Mastery solo and co-op, Rival Hunt co-op, online two-client play.
+- Docs: `docs/project/PERFECTION-P01-AUDIT.md` (A33–A45), `docs/project/PERFECTION-P01-STATUS.md`.
+
 ## Perfection Phase 01 (engineering foundation)
 
 - Faster start: the Rush renderer, Fracture Tactics, Fracture Legends and Phaser now load when first opened. Startup JavaScript fell from 1,195 kB to 405 kB (gzip), and the title is usable in about 200 ms instead of 340 ms (software rendering, relative figures).
