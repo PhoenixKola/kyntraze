@@ -89,6 +89,16 @@ export const CHOREO: Record<string, Choreo> = {
   vex_v2: c('orb', ['VCharge', 'VRelease'], { fx: 'vg/v_core', hit: 'vg/v_implode', end: 'vg/v_erupt', size: 320, call: true }),
 };
 /** Transformation reveal per hero and form, and the glow its copies and bursts use. */
+const HIT: Record<string, string> = {};
+/** the impact sheet a hero's blows land with */
+export const hitKey = (hero: string) => HIT[hero] ?? `tf/hit_${hero}`;
+/** a registered recruit's battle presentation: one staging per ability id, and the impact sheet its blows land with */
+export function registerTacticsView(hero: string, v: { choreo: Record<string, Choreo>; hit: string }) {
+  for (const id of Object.keys(v.choreo)) { if (!id.startsWith(`${hero}_`)) throw new Error(`Tactics view "${hero}": ability "${id}" belongs to another hero`); if (Object.prototype.hasOwnProperty.call(CHOREO, id)) throw new Error(`Tactics view "${hero}": "${id}" is already staged`); }
+  Object.assign(CHOREO, v.choreo); HIT[hero] = v.hit;
+}
+/** a recruit without its own reveal table glows with the neutral base halo */
+export const revealOf = (hero: string, form: number) => REVEAL[hero]?.[form] ?? REVEAL.kai[0];
 export const REVEAL: Record<string, { burst: string; ground: string; tint: number }[]> = {
   kai: [{ burst: 'kk/halo', ground: 'kk/halo', tint: 0xffffff }, { burst: 'kk/erupt', ground: 'kk/sigil', tint: 0xffb35a }, { burst: 'b32/ki_star', ground: 'b32/ki_ring', tint: GOLD }, { burst: 'ko/still_burst', ground: 'b32/ks_sigil', tint: SILVER }],
   ren: [{ burst: 'ren/rs_ring', ground: 'ren/rs_ring', tint: 0xffffff }, { burst: 'fox/activation', ground: 'ren/rs_fissure', tint: 0xff6a4a }, { burst: 'b33/ef_head', ground: 'b33/af_crater', tint: 0xff9a50 }],
@@ -143,7 +153,7 @@ export function fxFiles(key: string): [string, string][] {
 export function fxKeysFor(heroes: string[], abilityIds: string[]): string[] {
   const out = new Set<string>(['b14/jab', 'b14/slash', 'b14/shatter', 'b14/bloom', 'b14/comet_streak', 'b14/lash_a', 'b14/sigil_f2', 'ab/flash', 'ab/dome', 'ab/ring', 'ab/impact', 'ab/orb', SPEAR_FALL]);
   for (const k of ['burst', 'comet', 'erupt', 'glyph', 'halo', 'orb', 'pillar', 'sbeam', 'sigil', 'slash', 'tpring']) out.add(`kk/${k}`);
-  for (const k of [...TX_FX, ...FOE_FX_KEYS]) out.add(k); for (const h of heroes) for (const f of MANTLE[h] ?? []) for (const [k] of f ?? []) out.add(k); for (const h of heroes) for (const k of STAGE_FX[h] ?? []) out.add(k);
+  for (const k of [...TX_FX, ...FOE_FX_KEYS]) out.add(k); for (const h of heroes) out.add(hitKey(h)); for (const h of heroes) for (const f of MANTLE[h] ?? []) for (const [k] of f ?? []) out.add(k); for (const h of heroes) for (const k of STAGE_FX[h] ?? []) out.add(k);
   for (const id of abilityIds) { const ch = CHOREO[id]; if (ch) for (const k of [ch.fx, ch.hit, ch.ground, ch.end]) if (k) out.add(k); }
   for (const h of heroes) for (const r of REVEAL[h] ?? []) { out.add(r.burst); out.add(r.ground); }
   for (const e of Object.values(EXTRA_FX)) out.add(e.fx);

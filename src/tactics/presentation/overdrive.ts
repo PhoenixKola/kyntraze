@@ -1,8 +1,8 @@
 /** Overdrive on stage: the familiar spirals into its owner, and the form's great beast stands behind them as a living mantle until the merge ends, when the little one re-forms. */
 import { HEROES, OVERDRIVE } from '../content';
 import type { BattleScene } from './BattleScene';
-import { MANTLE, REVEAL } from './choreo';
-import { OD_SOUND } from './sound';
+import { MANTLE, revealOf } from './choreo';
+import { odSound } from './sound';
 import type { Ctx } from './moves';
 import type { HeroView } from './views';
 
@@ -27,7 +27,7 @@ export class Mantle {
 /** the activation: the stage dims, the familiar flies in, energy spirals converge and the beast rises behind its owner */
 export async function overdriveReveal(sc: BattleScene, c: Ctx, h: HeroView) {
   const rule = OVERDRIVE[h.hero]?.[h.form]; if (!rule) return;
-  const again = sc.seenBefore(`od:${h.id}:${h.form}`), calm = sc.reducedEffects, tint = REVEAL[h.hero][h.form].tint, snd = OD_SOUND[h.hero], fam = sc.familiars.get(h.id);
+  const again = sc.seenBefore(`od:${h.id}:${h.form}`), calm = sc.reducedEffects, tint = revealOf(h.hero, h.form).tint, snd = odSound(h.hero), fam = sc.familiars.get(h.id);
   const undim = sc.dim(calm ? 0.3 : 0.7, 300), unduck = sc.duck(0.35); h.spotlight = true;
   try {
     void sc.focus(h.x + 110, h.y - 130, calm ? 1.05 : again ? 1.14 : 1.26, 420); sc.say(snd.charge);

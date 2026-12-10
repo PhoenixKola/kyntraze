@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { registerContourFilter } from '../../game/render/contourFilter';
 import { ASSET_BASE } from '../../app/assetBase';
 import { growthSheet, viewerLooks } from '../../bonds/cosmetic';
+import { companionBody, companionFxPath, fusionArtPath } from '../../characters/resolve';
 import type { BondStage } from '../../bonds/model';
 import { ITEM_ABILITIES, ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
 import { guardFactor } from '../core/engine';
@@ -13,10 +14,10 @@ import { CHOREO, EXTRA_FX, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted,
 import { Feedback } from './feedback';
 import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
 import { FOE_ART } from './foeArt';
-import { FamiliarView, famFuseKey, famFuseUrl, famFxKey, famFxUrl, famKey, famUrl, type FamSheet } from './familiarView';
+import { FamiliarView, famFuseKey, famFxKey, famKey, famUrl, type FamSheet } from './familiarView';
 import { Mantle } from './overdrive';
 import { retreat, type Ctx, type DodgeEv, type HitEv } from './moves';
-import { FOE_SOUND, MOMENT, OD_SOUND, REVEAL_SOUND, voiceFor } from './sound';
+import { FOE_SOUND, MOMENT, REVEAL_SOUND, odSound, voiceFor } from './sound';
 import { heroMove } from './stage';
 import { ARENA_LOOK, foeLayout } from './layout';
 import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey, foeSheet, heroSheetKey, heroUrl, parseClips, PX, PY, RES, type ClipSet } from './views';
@@ -24,6 +25,8 @@ import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey,
 const ENEMY_FX = ['aimline', 'bolt-hit', 'bolt', 'chevron', 'circle-slam', 'circle-warn', 'death-burst', 'hit-spark'];
 /** Heroes front to back. A lone hero stands centre stage; a party stays above the HUD cards. */
 const SLOTS = { h1: [{ x: 330, y: 512 }], h2: [{ x: 372, y: 486 }, { x: 220, y: 448 }], h3: [{ x: 412, y: 484 }, { x: 286, y: 436 }, { x: 160, y: 482 }] };
+/** the companion sheet family a recruit wears: its Tactics familiar rule, else the active registry's companion */
+const famArt = (id: string) => FAMILIARS[id]?.art ?? companionBody(id, 0, 'tactics').manifest;
 const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
 const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Box = { x0: number; x1: number; y0: number; y1: number };
@@ -60,8 +63,8 @@ export class BattleScene extends Phaser.Scene {
     const L = this.load, B = ASSET_BASE; L.setPath('');
     L.image('tx-bg', `${B}art/tactics/${ENCOUNTERS[this.ctl.encounter].arena}_bg.webp`); L.image('tx-light', `${B}art/tactics/light_overlay.webp`);
     L.json('tx-fam-manifest', `${B}art/fam/manifest.json`);
-    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { for (const kind of ['shot', 'burst', 'sigil'] as const) L.image(famFxKey(FAMILIARS[a.defId].art, f, kind), famFxUrl(FAMILIARS[a.defId].art, f, kind)); });
-    for (const a of this.party()) for (const kind of ['wrap', 'crest', 'flare'] as const) L.image(famFuseKey(FAMILIARS[a.defId].art, kind), famFuseUrl(FAMILIARS[a.defId].art, kind));
+    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { for (const kind of ['shot', 'burst', 'sigil'] as const) L.image(famFxKey(famArt(a.defId), f, kind), `${B}${companionFxPath(a.defId, f, kind, 'tactics')}`); });
+    for (const a of this.party()) for (const kind of ['wrap', 'crest', 'flare'] as const) L.image(famFuseKey(famArt(a.defId), kind), `${B}${fusionArtPath(a.defId, kind, 'tactics')}`);
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
     const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
@@ -71,7 +74,7 @@ export class BattleScene extends Phaser.Scene {
     const cues: string[] = [...Object.values(MOMENT)];
     for (const a of this.party()) { for (const f of HEROES[a.defId].forms) for (const id of f.abilities) cues.push(...Object.values(voiceFor(id, a.defId, f.id))); for (const r of REVEAL_SOUND[a.defId] ?? []) if (r) cues.push(...Object.values(r)); }
     for (const id of foeAbilities) { const v = FOE_SOUND[id]; if (v) cues.push(v.wind, v.strike, ...(v.impact ? [v.impact] : [])); }
-    for (const a of this.party()) cues.push(...Object.values(OD_SOUND[a.defId]));
+    for (const a of this.party()) cues.push(...Object.values(odSound(a.defId)));
     txPreload(cues);
     L.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (f: Phaser.Loader.File) => console.error(`[tactics] failed to load ${f.key} (${f.url})`));
   }
@@ -81,8 +84,8 @@ export class BattleScene extends Phaser.Scene {
       sets.forEach((set, form) => { for (const clip of CLIPS_USED) { const c = set[clip]; if (c) this.load.spritesheet(heroSheetKey(a.defId, form, clip), heroUrl(a.defId, form, clipSheet(c)), { frameWidth: c.fw, frameHeight: c.fh, endFrame: c.frames - 1 }); } });
     }
     const fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
-    this.looks = viewerLooks(this.party().map(a => FAMILIARS[a.defId].art));   // P02: read once per battle; cosmetic only
-    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { const art = FAMILIARS[a.defId].art, g = growthSheet(art, this.looks[art] ?? 1, f); if (g) this.load.spritesheet(famKey(art, f, g.stage), `${ASSET_BASE}${g.path}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 }); else this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh }); });
+    this.looks = viewerLooks(this.party().map(a => famArt(a.defId)));   // P02: read once per battle; cosmetic only
+    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { const art = famArt(a.defId), g = growthSheet(art, this.looks[art] ?? 1, f); if (g) this.load.spritesheet(famKey(art, f, g.stage), `${ASSET_BASE}${g.path}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 }); else this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh }); });
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build()); this.load.start();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.dead = true; txStop(); txDuck(1); });
     this.events.once(Phaser.Scenes.Events.DESTROY, () => { this.dead = true; });
@@ -95,7 +98,7 @@ export class BattleScene extends Phaser.Scene {
     this.add.image(PX(SW / 2, 0.9), PY(SH / 2 + 4, 0.9), 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
     const heroes = this.party(), foes = this.foeActors();
     const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3, fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
-    heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = FAMILIARS[a.defId].art, g = growthSheet(art, this.looks[art] ?? 1, 0); this.familiars.set(a.id, g ? new FamiliarView(this, h, art, g, g.stage) : new FamiliarView(this, h, art, fam[art])); });
+    heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = famArt(a.defId), g = growthSheet(art, this.looks[art] ?? 1, 0); this.familiars.set(a.id, g ? new FamiliarView(this, h, art, g, g.stage) : new FamiliarView(this, h, art, fam[art])); });
     // a foe that has yet to arrive (its spawn is still to be shown) is created when it does
     const coming = new Set(this.ctl.unseen().flatMap(e => (e.t === 'spawn' ? [e.actor] : [])));
     for (const a of foes) if (!coming.has(a.id)) this.addFoe(a.id);
@@ -396,7 +399,7 @@ export class BattleScene extends Phaser.Scene {
       case 'overdrive': {
         const d = disp[e.actor], h = this.heroes.get(e.actor); if (d) { d.odLeft = e.on ? 2 : 0; this.ctl.touch(); } if (!h) break;
         if (e.on) { this.raiseMantle(h, false); break; }
-        const m = this.mantles.get(e.actor); if (m) { this.say(OD_SOUND[h.hero].end); m.leave(); void this.pulse('tf/fx_shock', h.chest.x, h.chest.y, { w0: 300, w1: 60, ms: 420, a: 0.8 }); if (e.reason === 'spent') this.float(h.x, h.y - 170, 'OVERDRIVE ENDS', { color: '#ffd98a', size: 20 }); await this.familiars.get(e.actor)?.reform(); }
+        const m = this.mantles.get(e.actor); if (m) { this.say(odSound(h.hero).end); m.leave(); void this.pulse('tf/fx_shock', h.chest.x, h.chest.y, { w0: 300, w1: 60, ms: 420, a: 0.8 }); if (e.reason === 'spent') this.float(h.x, h.y - 170, 'OVERDRIVE ENDS', { color: '#ffd98a', size: 20 }); await this.familiars.get(e.actor)?.reform(); }
         break;
       }
       case 'hit': if (e.assist) await this.assist(e); else if (e.reflected) { const from = this.foes.get(e.source), to = this.viewPos(e.target); if (from) this.streak(from.center, to, { w: 50, tint: 0xa8e8ff, ms: 260 }); this.float(to.x, to.y - 90, 'REFLECTED', { color: '#a8e8ff', size: 20 }); this.land(e); await this.wait(200); } else if (e.counter && this.foes.has(e.source)) { const f = this.foe(e.source); f.strike(); this.float(f.x, f.center.y - 40, 'RIPOSTE', { color: '#d8a8ff', size: 22 }); this.streak(f.center, this.viewPos(e.target), { w: 60, tint: 0xd090ff, ms: 240 }); this.land(e); await this.wait(240); f.rest(); } else if (e.counter) await this.counter(e); else if (e.echo) await this.echo(e); else if (extra(e)) await this.extraHit(e); break;

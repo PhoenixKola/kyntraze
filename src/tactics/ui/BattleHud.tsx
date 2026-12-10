@@ -1,7 +1,7 @@
 /** The battle HUD: turn queue, party cards, command rail, illustrated technique picker with exact previews (same resolver as the fight), target selection, timing prompts, pause and results. Everything is a real button (keyboard, pointer, gamepad); nothing shown here is a dead future-feature control. */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, OVERDRIVE } from '../content';
+import { ABILITIES, ENCOUNTERS, ENEMIES, familiarName, HEROES, OVERDRIVE } from '../content';
 import { partnersOf, whyNotForm } from '../core/engine';
 import { SUPPLIES, type SupplyId } from '../content/items';
 import type { Reward } from '../progression/profile';
@@ -113,7 +113,7 @@ export function BattleHud({ ctl, settings, contract = false, reward = null, titl
         <Chip id={h.id} enemy={false} hero={h.defId} form={d.form}/>
         <div className="tx-card-body"><header><b>{h.name}</b><span className={`tx-form ${d.form ? 'f1' : ''}`}>{d.ko ? 'Down' : def.forms[d.form].name}</span>{d.guard && <span className="tx-guard">GUARD</span>}{d.statuses.map(st => <span key={st.id} className="tx-stat" title={STATUSES[st.id].text}>{STATUSES[st.id].name} {st.turns}</span>)}</header>
           <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP" tag="HP"/><div className="tx-duo"><Bar v={d.energy} max={RULES.energyMax} cls="en" label="Energy" tag="EN" spend={mode === 'command' && active?.id === h.id && pv && level !== 'forms' ? pv.cost : undefined}/><Bar v={d.drive} max={RULES.driveMax} cls={`dr ${ready ? 'ready' : ''}`} label="Drive" tag="DR" mark={base ? least : undefined}/></div>
-          {!base && <div className={`tx-odrow ${d.odLeft > 0 ? 'on' : d.od >= RULES.odMax ? 'ready' : ''}`} data-testid={`tx-od-${h.id}`}><Bar v={d.odLeft > 0 ? RULES.odMax * (d.odLeft / RULES.od.actions) : d.od} max={RULES.odMax} cls="od" label="Overdrive"/><em>{d.odLeft > 0 ? `MERGED · ${FAMILIARS[h.defId].name}` : d.od >= RULES.odMax ? 'OVERDRIVE READY' : 'OVERDRIVE'}</em></div>}
+          {!base && <div className={`tx-odrow ${d.odLeft > 0 ? 'on' : d.od >= RULES.odMax ? 'ready' : ''}`} data-testid={`tx-od-${h.id}`}><Bar v={d.odLeft > 0 ? RULES.odMax * (d.odLeft / RULES.od.actions) : d.od} max={RULES.odMax} cls="od" label="Overdrive"/><em>{d.odLeft > 0 ? `MERGED · ${familiarName(h.defId)}` : d.od >= RULES.odMax ? 'OVERDRIVE READY' : 'OVERDRIVE'}</em></div>}
           {d.arts && <div className={`tx-odrow ult ${d.ult >= RULES.ult.max ? 'ready' : ''}`} data-testid={`tx-ult-${h.id}`}><Bar v={d.ult} max={RULES.ult.max} cls="ul" label="Ultimate"/><em>{d.ult >= RULES.ult.max ? 'ULTIMATE READY' : 'ULTIMATE'}</em></div>}
           <small className={`tx-lab ${ready ? 'ready' : ''}`}><span>{ready ? 'Drive ready · Transform' : base ? `Drive ${least} to awaken` : `${def.forms[d.form].name} · ${Math.max(0, h.formLeft)} turns left`}</span></small></div></div>; })}</div>}
     {heroes.length > 1 && mode !== 'over' && mode !== 'loading' && <div className={`tx-link ${disp.link >= RULES.link.max ? 'ready' : ''}`} data-testid="tx-link"><b><i aria-hidden="true">⚭</i>Link</b><Bar v={disp.link} max={RULES.link.max} cls="lk" label="Link gauge"/><small>{disp.link >= RULES.link.max ? 'READY' : `${Math.floor(disp.link)} / ${RULES.link.max}`}</small><span className="gain" key={Math.floor(disp.link / 10)} aria-hidden="true"/></div>}

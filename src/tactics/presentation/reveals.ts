@@ -1,7 +1,7 @@
 /** Transformations: one frame shared by all nine (the stage dims, the new contour ignites on the body, the form commits on one flash), and a bespoke gathering and break for each form. A form already revealed in this battle uses the short repeat. */
 import { HEROES } from '../content';
 import type { BattleScene } from './BattleScene';
-import { REVEAL } from './choreo';
+import { revealOf } from './choreo';
 import { REVEAL_SOUND } from './sound';
 import type { Ctx, Pt } from './moves';
 import type { HeroView } from './views';
@@ -60,7 +60,7 @@ export const revealForms = (): [string, number][] => Object.entries(FORMS).flatM
 
 export async function reveal(sc: BattleScene, c: Ctx, h: HeroView) {
   const enter = c.aux.find(e => e.t === 'form' && e.op === 'enter'), form = enter && enter.t === 'form' ? enter.form : h.form;
-  const spec = FORMS[h.hero]?.[form], r = REVEAL[h.hero][form], snd = REVEAL_SOUND[h.hero]?.[form], name = HEROES[h.hero].forms[form].name;
+  const spec = FORMS[h.hero]?.[form], r = revealOf(h.hero, form), snd = REVEAL_SOUND[h.hero]?.[form], name = HEROES[h.hero].forms[form].name;
   if (!spec || !snd) { h.setForm(form); return; }
   const again = sc.seenBefore(`form:${h.id}:${form}`), calm = sc.reducedEffects, x = h.x, y = h.y;
   const s: Stage = { sc, h, x, y, chest: { x: x + 6, y: y - 76 }, tint: r.tint, held: [] };

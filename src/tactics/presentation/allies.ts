@@ -1,6 +1,7 @@
 /** The four Ultimates and the eight team techniques. In a link every participant acts: each strike is performed by the hero whose strength it uses, then all of them deliver one shared payoff and walk home. Like every act they only reveal the engine's hits. */
 import { PX, PY, SH, SW, type HeroView } from './views';
 import type { BattleScene } from './BattleScene';
+import { hitKey } from './choreo';
 import { MOMENT } from './sound';
 import { beats, cast, centroid, coil, feet, impact, muzzle, type Ctx, type Move } from './moves';
 import { at, drop, dust, grow, quake, rise, strike } from './finishers';
@@ -35,7 +36,7 @@ async function share(sc: BattleScene, c: Ctx, hv: HeroView, list: number[][], fo
   }
   const first = at(c, list[0], foes), f = sc.foe(first[0]), clips = MELEE[hv.hero];
   hv.airY = null; void hv.play('Dash', { fps: 34, stopAt: 6 }); sc.ghost(hv, 280, TINT[hv.hero]); sc.say(MOMENT.dash); await sc.tw(hv.spr, { x: f.x - 100 - f.cfg.w * 0.2, y: f.y + 8 }, 150, 'Cubic.easeIn');
-  for (let i = 0; i < list.length; i++) { const clip = clips[i % clips.length], ids = at(c, list[i], foes); await hv.play(clip, { fps: 40, stopAt: hv.contact(clip) }); sc.say(c.snd.swing); for (const id of ids) impact(sc, `tf/hit_${hv.hero}`, sc.viewPos(id), 170); strike(sc, c, list[i], 0.008, 140); await sc.wait(100); }
+  for (let i = 0; i < list.length; i++) { const clip = clips[i % clips.length], ids = at(c, list[i], foes); await hv.play(clip, { fps: 40, stopAt: hv.contact(clip) }); sc.say(c.snd.swing); for (const id of ids) impact(sc, hitKey(hv.hero), sc.viewPos(id), 170); strike(sc, c, list[i], 0.008, 140); await sc.wait(100); }
   await home(sc, hv, 190);
 }
 /** gather: all coil, ribbons join them */
