@@ -96,3 +96,37 @@ test('Tactics: the fixture joins the real party select, fights a practice battle
   report('fixture-tactics.json', { end, transformed, errors: e, missing: miss });
   expect(end.mode).toBe('over'); expect(['won', 'lost']).toContain(end.outcome); expect(e).toEqual([]); expect(miss).toEqual([]);
 });
+
+/** plays a hand card into the first open slot, and a target if it asks */
+async function deploy(page: Page, card: string): Promise<boolean> {
+  const held = page.locator(`[data-testid="lg-hand-${card}"][data-playable="1"]`); if (!(await held.count())) return false;
+  await held.first().click(); await page.locator('[data-testid^="lg-slot-"]').first().click();
+  if (await page.getByTestId('lg-confirm').isDisabled()) await page.locator('.lg-unit.targetable').first().click();
+  await page.getByTestId('lg-confirm').click(); return true;
+}
+test('Legends: the fixture deck is chosen in the real deck list, its champion is summoned, awakens to its top form, fuses with its familiar and the familiar returns', async ({ page }) => {
+  test.setTimeout(300_000); const e = errs(page), miss = missing(page);
+  page.on('console', m => { if (m.text().includes('[legends]')) e.push(m.text()); });
+  const ready = () => page.waitForSelector('[data-testid="lg-duel"][data-ready="1"], [data-testid="lg-result"]', { timeout: 90000 }).catch(async x => { console.log('STUCK', e.slice(0, 6), miss.slice(0, 6), await page.getByTestId('lg-duel').evaluate(d => Object.fromEntries([...d.attributes].map(a => [a.name, a.value])))); throw x; });
+  await page.goto('/harness/fixture.html?unlock=all&seed=11'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click();
+  await page.getByTestId('lg-opponent').click(); await page.getByTestId('lg-opponent-sora').click(); await page.getByTestId('lg-showcase').check();
+  await page.getByTestId(`lg-deck-${H}`).scrollIntoViewIfNeeded(); await shot(page, 'legends-decks'); await page.getByTestId(`lg-deck-${H}`).click(); await page.getByTestId('lg-start').click();
+  await page.waitForTimeout(700); await page.getByTestId('lg-mulligan-ok').click();
+  const champion = page.locator(`[data-testid^="lg-unit-0-"][data-card="${H}_champion"]`), fused = page.getByTestId('lg-fused-0'), forms: string[] = [];
+  let merged = false, returned = false;
+  for (let step = 0; step < 90 && !returned; step++) {
+    await ready(); if (await page.getByTestId('lg-result').count()) break;
+    const form = (await champion.count()) ? await champion.getAttribute('data-form') ?? '' : '';
+    if (form && !forms.includes(form)) { forms.push(form); await shot(page, `legends-${form}`); }
+    if (merged && !(await fused.count())) { returned = true; await page.waitForTimeout(600); await shot(page, 'legends-returned'); break; }
+    if ((await page.getByTestId('lg-duel').getAttribute('data-phase')) !== 'main') { await page.getByTestId((await page.getByTestId('lg-pass').count()) ? 'lg-pass' : 'lg-confirm').click(); await page.waitForTimeout(250); continue; }
+    if (!form && (await deploy(page, `${H}_champion`))) continue;
+    if (form && !merged && !(await page.locator(`[data-testid^="lg-unit-0-"][data-card="${H}_beast"]`).count()) && (await deploy(page, `${H}_beast`))) continue;
+    if (await page.getByTestId('lg-awaken').count()) { await page.keyboard.press('w'); await page.getByTestId('lg-confirm').click(); await page.waitForTimeout(1000); continue; }
+    if (await page.getByTestId('lg-fuse').count()) { await page.getByTestId('lg-fuse').click(); await page.getByTestId('lg-confirm').click(); merged = true; await page.waitForTimeout(700); await ready(); await expect(fused).toBeVisible(); await shot(page, 'legends-merged'); continue; }
+    await page.getByTestId('lg-pass').click(); await page.waitForTimeout(250);
+  }
+  report('fixture-legends.json', { forms, merged, returned, errors: e, missing: miss });
+  expect(forms).toEqual(expect.arrayContaining([`${H}_f1`, `${H}_f2`, `${H}_od`])); expect(merged).toBe(true); expect(returned).toBe(true);
+  await expect(champion).toHaveAttribute('data-form', `${H}_f2`); expect(e).toEqual([]); expect(miss).toEqual([]);
+});

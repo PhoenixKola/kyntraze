@@ -1,6 +1,7 @@
 /** One hologram: a real hero, familiar or foe sheet standing above its card, with a projected pedestal, light cone, edge glow and a travelling scan band. An Overdrive champion wears its great beast behind it. It only draws. */
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
+import { animFolder } from '../../characters/resolve';
 import { MANTLE, fxFiles, isPainted } from '../../tactics/presentation/choreo';
 import { FOE_ART } from '../../tactics/presentation/foeArt';
 import { CARD } from '../content/cards';
@@ -39,7 +40,7 @@ const famSheet = (art: keyof typeof FAM) => { const g = growthSheet(art, famLook
 const animKey = (art: string) => `lg-anim-${art}`;
 /** how the new creature loops play: frames per second and whether they repeat */
 const LOOPS = { idle: [8, -1], cast: [16, 0], recoil: [14, 0] } as const;
-const artOf = (def: string) => { const c = CARD[def]; return `${c.hero}${c.stage ? `-f${c.stage}` : ''}`; };
+const artOf = (def: string) => { const c = CARD[def]; return animFolder(c.hero!, c.stage ?? 0, 'legends'); };
 
 /** The effect images a state keeps around itself (its Overdrive beast). */
 export function mantleKeys(def: string): string[] { const c = CARD[def]; return c.kind === 'overdrive' ? (MANTLE[c.hero!]?.[c.stage!] ?? []).map(p => p[0]) : []; }

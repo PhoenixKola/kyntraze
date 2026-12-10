@@ -3,7 +3,7 @@ import { famPalette } from '../../content/familiars';
 import { grayKey } from '../../game/render/vexTint';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
-import { REVEAL, isPainted } from '../../tactics/presentation/choreo';
+import { isPainted, revealOf } from '../../tactics/presentation/choreo';
 import { CARD } from '../content/cards';
 import type { Clash, GameEvent, Side, Snap, SnapUnit } from '../core/types';
 import { Actor, fxFrames, fxImages, mantleKeys, resetFamLooks, sheetsFor } from './Actor';
@@ -17,7 +17,7 @@ const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Point = { x: number; y: number };
 const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
 /** the effect art a state draws: its blow, its arrival and its beast */
-const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = REVEAL[c.hero][c.stage ?? 0]; return [KITS[def].fx, r.burst, r.ground, ...mantleKeys(def)]; };
+const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...mantleKeys(def)]; };
 
 export class LegendsScene extends Phaser.Scene implements Stage {
   readonly actors = new Map<number, Actor>(); private loading: Promise<void> = Promise.resolve(); private readonly pending = new Set<() => void>(); skipping = false; private dead = false; readonly cinema = new Cinema(this); private live = 0; private mote = 0; private fields!: Phaser.GameObjects.Graphics; private fieldSnap: Snap | null = null; private clock = 0; private wanted = 0;
@@ -159,7 +159,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     put(keys[0][1], at.x, at.y, 340, 80, 520, 72); put(keys[1][1], at.x, at.y - 8, 190, 400, 900, 54); put(keys[2][1], at.x, at.y + 62 * scale, 150, 260, 700, 72, 0.96);
   }
   private async transform(old: Actor, u: SnapUnit, kind: 'awaken' | 'fuse' | 'revert') {
-    const def = CARD[u.def], reveal = REVEAL[def.hero!][def.stage ?? 0], tint = TINT[def.allegiance], big = kind !== 'revert', home = old.home;
+    const def = CARD[u.def], reveal = revealOf(def.hero!, def.stage ?? 0), tint = TINT[def.allegiance], big = kind !== 'revert', home = old.home;
     await this.need(u.def, u.owner); if (this.dead) return;
     lgDuck(big ? 1800 : 600); lgCue(kind === 'fuse' ? 'fuse' : big ? 'awaken' : 'summon');
     const dim = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0x03020a, 0).setDepth(55); this.props.add(dim);

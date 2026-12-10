@@ -11,6 +11,7 @@ import { legendsFixture } from '../src/tests/characters/legendsFixture';
 import { convergenceFixture } from '../src/tests/characters/convergenceFixture';
 import { registerTacticsHero } from '../src/tactics/content';
 import { CHOREO, registerTacticsView } from '../src/tactics/presentation/choreo';
+import { KITS, registerLegendsView } from '../src/legends/presentation/kits';
 import { registerLegendsHero } from '../src/legends/content/register';
 import { registerConvergenceHero } from '../src/convergence/content/register';
 import { registerBeastsEcho } from '../src/beasts/content/register';
@@ -22,7 +23,7 @@ const fixture = { ...fixtureHero, status: 'published' as const };
 const extras: CharacterDef[] = crowd(n).map(c => ({ ...c, modes: { rush: { role: 'action-hero' }, nexus: { role: 'avatar' } }, staged: { tactics: 'picker stress fixture', legends: 'picker stress fixture', convergence: 'picker stress fixture', beasts: 'picker stress fixture', arena: 'picker stress fixture' } }) as never);
 installFixtureHeroes([fixture, ...extras]);
 const reg = activeRegistry() as never;
-registerTacticsHero(tacticsFixture(), reg); registerTacticsView(fixture.id, { hit: 'tf/hit_sora', choreo: Object.fromEntries(Object.keys(CHOREO).filter(k => k.startsWith('sora_')).map(k => [k.replace('sora_', `${fixture.id}_`), CHOREO[k]])) }); registerLegendsHero(legendsFixture(), reg); registerConvergenceHero(convergenceFixture(), reg); registerBeastsEcho(beastsFixture(), reg); installArenaFixture();
+registerTacticsHero(tacticsFixture(), reg); registerTacticsView(fixture.id, { hit: 'tf/hit_sora', choreo: Object.fromEntries(Object.keys(CHOREO).filter(k => k.startsWith('sora_')).map(k => [k.replace('sora_', `${fixture.id}_`), CHOREO[k]])) }); registerLegendsHero(legendsFixture(), reg); registerLegendsView(fixture.id, { tint: 0x9fe8ff, family: 'sora/sm_hit', kits: Object.fromEntries(['champion', 'f1', 'f2', 'od'].map(k => [`${fixture.id}_${k}`, KITS[`sora_${k}`]])) }); registerConvergenceHero(convergenceFixture(), reg); registerBeastsEcho(beastsFixture(), reg); installArenaFixture();
 /* the selector read-out of each test hero through the public hero-view hook: its own appearances (idle sheets from the art folders its forms declare) */
 const FRAME: Record<string, [number, number]> = { sora: [152, 167], 'sora-f1': [152, 177], 'sora-f2': [156, 180] };
 for (const d of [fixture, ...extras]) {
