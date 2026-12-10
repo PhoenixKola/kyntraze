@@ -1,2 +1,2 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['src/tests/**/*.test.ts'], environment: 'node' } });
+export default defineConfig({ test: { include: ['src/tests/**/*.test.ts'], environment: 'node', maxWorkers: '50%' } });   // at one worker per core the long synchronous suites starve the main process and onTaskUpdate RPCs time out
