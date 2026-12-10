@@ -11,7 +11,7 @@
 .lb-field { display: flex; flex-direction: column; gap: 3px; font-size: max(10.5px, calc(12 * var(--u))); color: #8fb4bf; } .lb-field input { background: #0b1218; border: 1px solid #34505f; color: #fff; padding: calc(6 * var(--u)) calc(9 * var(--u)); font-size: max(12px, calc(14 * var(--u))); } .lb-field input:focus { outline: calc(2 * var(--u)) solid #bff9f4; outline-offset: 1px; }
 .lb-code { text-align: center; letter-spacing: .5em; font-size: max(15px, calc(22 * var(--u))) !important; font-weight: 700; text-transform: uppercase; }
 .lb-adv summary { cursor: pointer; font-size: max(10px, calc(11 * var(--u))); color: #7f9aa4; } .lb-adv[open] summary { margin-bottom: 4px; }
-.lb-heroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--u)); } .lb-heroes .b29-card { align-items: center; padding: calc(5 * var(--u)) calc(4 * var(--u)); }
+.lb-heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(92 * var(--u)), 1fr)); gap: calc(6 * var(--u)); } .lb-heroes .b29-card { align-items: center; padding: calc(5 * var(--u)) calc(4 * var(--u)); }
 .lb-split { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); } .lb-half { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; } .lb-half h4 { margin: 0; font-size: max(12px, calc(14 * var(--u))); color: #fff3d6; letter-spacing: .04em; } .lb-half .b29-cta { min-width: 0; padding: calc(7 * var(--u)) calc(8 * var(--u)); } .lb-half .b29-cta b { font-size: max(11px, calc(15 * var(--u))); letter-spacing: .12em; }
 .lb-modes { display: flex; flex-direction: column; gap: calc(4 * var(--u)); } .lb-modes .b29-card { padding: calc(4 * var(--u)) calc(8 * var(--u)); }
 .lb-roomcode { display: flex; align-items: baseline; gap: calc(10 * var(--u)); } .lb-roomcode small { font-size: max(10px, calc(11 * var(--u))); color: #8fb4bf; } .lb-roomcode b { font-size: max(22px, calc(40 * var(--u))); letter-spacing: .3em; color: #fff3d6; text-shadow: 0 0 calc(12 * var(--u)) rgba(255, 190, 110, .5); }
@@ -42,3 +42,9 @@
   .b29-lobby .lb-plate small { display: none; } .b29-lobby .lb-modes .b29-card { padding: calc(3 * var(--u)) calc(8 * var(--u)); } .b29-lobby .lb-note { font-size: 9.5px; }
 }
 .b29-lobby .lb-split { flex: 0 0 auto; min-height: auto; display: grid; grid-template-columns: 1fr 1fr; }
+
+/* P02: the per-seat companion look / Bond Art picker and the reconnect lines */
+.lb-bond { display: grid; gap: calc(6 * var(--u)); min-width: 0; width: 100%; }
+.lb-bond .ms-optrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--u)), 1fr)); gap: calc(5 * var(--u)); min-width: 0; }
+.lb-bond .ms-opt { min-width: 0; white-space: normal; text-align: center; line-height: 1.25; padding: calc(5 * var(--u)) calc(8 * var(--u)); font-size: max(10px, calc(12 * var(--u))); }
+.lb-bond .lb-note, .lb-status { overflow-wrap: anywhere; max-width: 100%; }

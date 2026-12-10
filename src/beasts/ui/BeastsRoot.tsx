@@ -23,6 +23,7 @@ import { JournalScreen, Records } from './Journal';
 import { BattleResult, Dialogue, EvolutionScene, OptionsPanel, Sanctuary, Shop, setUidNames, type Line } from './Misc';
 import { Btn, Coin, Modal, Icon, MenuBtn } from './kit';
 import { Duel } from './Duel';
+import { mentorOfTrial } from './mentor';
 import '../beasts.css';
 
 type Screen = 'home' | 'new' | 'world' | 'battle' | 'party' | 'journal' | 'records' | 'credits' | 'duel';
@@ -136,7 +137,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
       const o = OPPONENT_BY_ID[s.opponent]; const av = availableOpponent(j, o);
       if (!av.ok) { say([{ who: o.name, portrait: o.portrait, text: av.why === 'Already beaten.' ? 'Good battle earlier. Come back after the story, I may have more to show you.' : 'Not yet. Finish what is ahead of you first.' }]); return; }
       const lines: Line[] = o.id === 'rival_1' ? story.RIVAL_INTRO : [];
-      say([...lines, { who: name, portrait: o.portrait, text: o.intro }], () => startOpponent(o)); return;
+      const mentor = o.kind === 'trial' ? mentorOfTrial(o.id) ?? undefined : undefined;
+      say([...lines, { who: name, portrait: o.portrait, text: o.intro, ...(mentor ? { mentor } : {}) }], () => startOpponent(o)); return;
     }
     say([{ who: name, portrait: s.portrait, text: 'Good to see you.' }]);
   }, [edit, say, startOpponent, completeQuest]);

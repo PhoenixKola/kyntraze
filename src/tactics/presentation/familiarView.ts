@@ -6,10 +6,12 @@ import type { Pt } from './moves';
 import type { HeroView } from './views';
 import { famPalette } from '../../content/familiars';
 import { grayKey } from '../../game/render/vexTint';
+import type { BondStage } from '../../bonds/model';
 
 export interface FamSheet { fw: number; fh: number; cols: number; rows: number; px: number; py: number }
 export const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, recover: 10, hurt: 11 } as const;
-export const famKey = (art: string, form: number) => `tx-fam-${art}-f${form}`;
+/** the chosen growth stage is part of the key (P02), so a Stage I texture cached by an earlier battle is never shown as Stage II */
+export const famKey = (art: string, form: number, stage: BondStage = 1) => (stage > 1 ? `tx-fam-${art}-s${stage}-f${form}` : `tx-fam-${art}-f${form}`);
 export const famFxKey = (art: string, form: number, kind: 'shot' | 'burst' | 'sigil') => `tx-famfx-${art}-f${form}-${kind}`;
 export const famFuseKey = (art: string, kind: 'wrap' | 'crest' | 'flare') => `tx-famfuse-${art}-${kind}`;
 export const famFuseUrl = (art: string, kind: string) => `${ASSET_BASE}art/fam/fuse_${art}_${kind}.webp`;
@@ -23,15 +25,15 @@ export class FamiliarView {
   readonly spr: Phaser.GameObjects.Sprite; private readonly shadow: Phaser.GameObjects.Ellipse; private t: number; private hurtLeft = 0;
   /** follow: beside its owner · busy: on an assist or a merge flight · merged: gone into the hero */
   mode: 'follow' | 'busy' | 'merged' = 'follow'; private form = -1;
-  constructor(private readonly sc: BattleScene, private readonly owner: HeroView, readonly art: string, private readonly sheet: FamSheet) {
+  constructor(private readonly sc: BattleScene, private readonly owner: HeroView, readonly art: string, private readonly sheet: FamSheet, /** P02: the viewer's chosen growth look (cosmetic only) */ readonly stage: BondStage = 1) {
     this.t = (owner.bx % 89) / 7; const h = this.home();
     this.shadow = sc.add.ellipse(h.x, owner.by + 8, 50, 11, 0x000000, 0.24).setDepth(2.5);
-    this.spr = sc.add.sprite(h.x, h.y, famKey(art, owner.form), 0).setOrigin(sheet.px / sheet.fw, sheet.py / sheet.fh).setScale(SIZE[art] / sheet.fw);
+    this.spr = sc.add.sprite(h.x, h.y, famKey(art, owner.form, stage), 0).setOrigin(sheet.px / sheet.fw, sheet.py / sheet.fh).setScale(SIZE[art] / sheet.fw);
     this.skin();
   }
   private fuseTex(kind: 'wrap' | 'crest' | 'flare') { return grayKey(this.sc, famFuseKey(this.art, kind)); }
   private fuseTint(kind: 'wrap' | 'crest' | 'flare') { const hero = ({ dragon: 'kai', fox: 'ren', phoenix: 'sora', guardian: 'vex', orvath: 'astra' } as const)[this.art as 'dragon'], p = famPalette(hero, this.owner.form); return kind === 'crest' ? p.accent : p.edge; }
-  private skin() { if (this.form === this.owner.form) return; this.form = this.owner.form; this.spr.setTexture(famKey(this.art, this.form), 0); }
+  private skin() { if (this.form === this.owner.form) return; this.form = this.owner.form; this.spr.setTexture(famKey(this.art, this.form, this.stage), 0); }
   home(): Pt { return { x: this.owner.spr.x - 84, y: this.owner.by - HOVER[this.art] }; }
   update(dt: number, still: boolean) {
     this.skin(); const gone = this.owner.ko || this.mode === 'merged'; this.spr.setVisible(!gone); this.shadow.setVisible(!gone); if (gone || still) return;

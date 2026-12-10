@@ -1,4 +1,5 @@
 /** Runtime art for Fracture Arena: URLs under ASSET_BASE, a tiny image cache, hero sprite sheets (reused read-only from the shipped Rush rigs) and familiar sheets. */
+import { growthSheet, viewerLook } from '../../bonds/cosmetic';
 import { ASSET_BASE } from '../../app/assetBase';
 import { HEROES } from '../content/kits';
 import type { HeroId } from '../core/types';
@@ -55,9 +56,13 @@ export const hasClip = (pack: HeroPack, dir: Dir, clip: Clip) => [clip, ...(CLIP
 export interface FamSheet { fw: number; fh: number; cols: number; rows: number; px: number; py: number }
 /** the companion sheet key is the canonical companion id of the hero (dragon, fox, phoenix, guardian, orvath ...) */
 export const FAM_KEYS = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id ?? 'dragon' });
+/** The familiar sheet drawn beside a player: P02 uses this device's chosen growth body for that companion (viewer-local and cosmetic: no hitbox, vision,
+ *  physics or rule reads it, and nothing is sent to the other players). The caller caches one result per hero and form for the match. */
 export async function loadFam(hero: HeroId, form: number): Promise<{ img: HTMLImageElement; meta: FamSheet } | null> {
-  const meta = (await loadJson<Record<string, FamSheet>>(`${ASSET_BASE}art/fam/manifest.json`))?.[FAM_KEYS[hero]]; if (!meta) return null;
-  const f = Math.min(form, (activeRegistry().get(hero)?.forms.length ?? 3) - 1), img = await loadImg(`${ASSET_BASE}art/fam/${FAM_KEYS[hero]}_f${f}.webp`); return img ? { img, meta } : null;
+  const id = FAM_KEYS[hero], f = Math.min(form, (activeRegistry().get(hero)?.forms.length ?? 3) - 1), g = growthSheet(id, viewerLook(id), f);
+  if (g) { const img = await loadImg(`${ASSET_BASE}${g.path}`); if (img) return { img, meta: { fw: g.fw, fh: g.fh, cols: g.cols, rows: g.rows, px: g.px, py: g.py } }; }
+  const meta = (await loadJson<Record<string, FamSheet>>(`${ASSET_BASE}art/fam/manifest.json`))?.[id]; if (!meta) return null;
+  const img = await loadImg(`${ASSET_BASE}art/fam/${id}_f${f}.webp`); return img ? { img, meta } : null;
 }
 
 export interface ArenaImages { plate: HTMLImageElement | null; rect: [number, number, number, number]; core: HTMLImageElement | null; burst: HTMLImageElement | null }

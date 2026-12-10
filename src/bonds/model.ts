@@ -13,7 +13,7 @@ export const BOND_RULES = {
   /** B: legitimate familiar assist hits and survived seconds in one eligible run (or a victory) */ assistHits: 20, survive: 480,
   /** C: completed Overdrive merge + reform pairs (across runs) */ merges: 2,
   /** E: distinct Odyssey combat realms in which the familiar landed a real assist, in one journey */ realms: 2,
-  /** F: distinct bosses defeated at Standard or higher (the Nemesis rivals once B67 is installed; otherwise two distinct existing bosses other than the Warden and the Seraph) */ rivals: 2,
+  /** F: distinct foes beyond the Warden and the Seraph defeated while standing, across eligible runs: a Nemesis rival (Rival Hunt at Standard or Veteran, or an Odyssey detour; never training) or another boss (Regent, Chronophage, Hollow Choir...) */ rivals: 2,
   /** retained run ids for deduplication */ ledger: 64, counterCap: 99,
 } as const;
 
@@ -24,20 +24,20 @@ export const TRIALS: Record<TrialId, TrialDef> = {
   C: { id: 'C', tier: 2, title: 'One Spirit', hint: `Complete ${BOND_RULES.merges} Overdrive merges and returns.` },
   D: { id: 'D', tier: 3, title: 'Seraph Breaker', hint: 'Defeat the Null Seraph together.' },
   E: { id: 'E', tier: 3, title: 'Realm Walker', hint: `Land an assist in ${BOND_RULES.realms} different Odyssey realms in one journey.` },
-  F: { id: 'F', tier: 3, title: 'Rival Hunters', hint: `Defeat ${BOND_RULES.rivals} different rivals or elite bosses.` },
+  F: { id: 'F', tier: 3, title: 'Rival Hunters', hint: `Defeat ${BOND_RULES.rivals} different rivals, or bosses beyond the Warden and the Seraph, while standing.` },
 };
 
 /** how each mode treats a bond appearance and the Bond Arts (documented capability map, read by the sanctuary and the status report) */
 export type BondModeId = 'rush' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'arena' | 'nexus';
-export interface ModeCaps { growthPreview: boolean; cosmeticInPlay: boolean; fusionCosmetic: boolean; bondArts: boolean; note: string }
+export interface ModeCaps { growthPreview: boolean; cosmeticInPlay: boolean; fusionCosmetic: boolean; bondArts: boolean; /** the look is read from this device only: it changes how you see the companion, never what another player sees */ viewerLocal: boolean; /** where the chosen body is drawn in play */ where: string; note: string }
 export const MODE_CAPS: Record<BondModeId, ModeCaps> = {
-  nexus: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: true, bondArts: false, note: 'The sanctuary and the follower use the chosen body.' },
-  rush: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: true, bondArts: true, note: 'Chosen body and spirit armour in play; Bond Arts are an opt-in, unranked run rule (local, solo or couch).' },
-  tactics: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, note: 'The in-battle familiar wears the chosen body; rules and anchors are unchanged.' },
-  legends: { growthPreview: true, cosmeticInPlay: false, fusionCosmetic: false, bondArts: false, note: 'Gallery preview only; card art, ids, costs and awakenings are unchanged.' },
-  convergence: { growthPreview: true, cosmeticInPlay: false, fusionCosmetic: false, bondArts: false, note: 'Gallery preview only; unit readability and ranks are unchanged.' },
-  beasts: { growthPreview: true, cosmeticInPlay: false, fusionCosmetic: false, bondArts: false, note: 'Echo species and evolution chains stay separate; the sanctuary shows the companion as a mentor preview.' },
-  arena: { growthPreview: true, cosmeticInPlay: false, fusionCosmetic: false, bondArts: false, note: 'Gallery preview only; ball and player readability and fairness are unchanged.' },
+  nexus: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: true, bondArts: false, viewerLocal: true, where: 'Sanctuary shrine and the follower', note: 'The sanctuary and the follower use the chosen body.' },
+  rush: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: true, bondArts: true, viewerLocal: false, where: 'The familiar beside you, its spirit armour while merged, and its return', note: 'Chosen body and spirit armour in play. Bond Arts are an opt-in, unranked run rule (solo, couch, and private online rooms, where each seat picks its own look and art and both players see them).' },
+  tactics: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, viewerLocal: true, where: 'Each hero\'s battle familiar, its assist, merge flight and reform', note: 'The battle familiar wears the chosen body through assist, merge and reform; the fused overlay keeps its original art. Turns, damage and anchors are unchanged.' },
+  legends: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, viewerLocal: true, where: 'The familiar card\'s hologram on the board', note: 'Seen on your screen only: the card, its id, text, cost, stats and awakening chain are unchanged, and your opponent sees their own choice.' },
+  convergence: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, viewerLocal: true, where: 'Familiar units on the bench and board', note: 'Seen on your screen only: the unit id, stars, traits, rank badge and size are unchanged.' },
+  beasts: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, viewerLocal: true, where: 'The mentor figure in a legendary echo trial', note: 'Your companion watches its echo trial in the chosen body. The echo species, its art, evolution chain, type, stats and capture rules stay separate.' },
+  arena: { growthPreview: true, cosmeticInPlay: true, fusionCosmetic: false, bondArts: false, viewerLocal: true, where: 'The familiar drawn along a signature\'s path', note: 'Seen on your screen only: no hitbox, physics, vision or rule reads it; the core, players and goals read as before.' },
 };
 
 /** per-stage authored text and combat scale; `scale` is the in-world size multiplier (deliberately small so a mature beast never hides a telegraph) */
