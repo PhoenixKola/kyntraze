@@ -19,9 +19,9 @@ export function schedule(): [number, number][][] {
   return out;
 }
 export function newCup(opts: { seed: number; difficulty: Difficulty; hero: HeroId; clubName: string; crest: number }): Cup {
-  const rng = new Rng(opts.seed ^ 0x51ed270b), pool = FOE_NAMES.filter(c => c.i !== opts.crest % FOE_NAMES.length).sort(() => rng.next() - 0.5).slice(0, 5), st = STRENGTH[opts.difficulty];
+  const rng = new Rng(opts.seed ^ 0x51ed270b), pool = rng.shuffle(FOE_NAMES.filter(c => c.i !== opts.crest % FOE_NAMES.length)).slice(0, 5), st = STRENGTH[opts.difficulty];
   const clubs: CupClub[] = [{ name: opts.clubName, crest: opts.crest, heroes: [opts.hero], strength: 1 }];
-  pool.forEach((c, i) => { const hs = [...HERO_IDS].sort(() => rng.next() - 0.5); clubs.push({ name: c.name, crest: c.i, heroes: hs, strength: st[i] }); });
+  pool.forEach((c, i) => { const hs = rng.shuffle(HERO_IDS); clubs.push({ name: c.name, crest: c.i, heroes: hs, strength: st[i] }); });
   const fixtures: Fixture[] = []; schedule().forEach((round, r) => round.forEach(([home, away]) => fixtures.push({ round: r, home, away, hs: 0, as: 0, how: 'reg', sw: -1, played: false, real: home === 0 || away === 0 })));
   return { v: 1, id: `cup${opts.seed}`, seed: opts.seed >>> 0, difficulty: opts.difficulty, hero: opts.hero, round: 0, clubs, fixtures, done: false, startedAt: Date.now() };
 }

@@ -6,4 +6,6 @@ export class Rng {
   int(n: number) { return Math.floor(this.next() * n); }
   pick<T>(a: readonly T[]): T { return a[this.int(a.length)]; }
   chance(p: number) { return this.next() < p; }
+  /** unbiased Fisher-Yates over a copy; a random sort comparator is biased and its result depends on the engine's sort algorithm */
+  shuffle<T>(a: readonly T[]): T[] { const o = [...a]; for (let i = o.length - 1; i > 0; i--) { const j = this.int(i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 }

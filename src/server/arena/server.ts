@@ -6,7 +6,7 @@ import { Bot } from '../../arena/core/bot';
 import { Rng } from '../../arena/core/rng';
 import { summarize } from '../../arena/core/results';
 import { Match } from '../../arena/core/sim';
-import { DT, HERO_IDS, MODE_SIZE, NO_INPUT, RULES_VERSION, type Ev, type HeroId, type Input, type MatchCfg, type SeatCfg } from '../../arena/core/types';
+import { DT, HERO_IDS, MODE_SIZE, defaultSeatHero, NO_INPUT, RULES_VERSION, type Ev, type HeroId, type Input, type MatchCfg, type SeatCfg } from '../../arena/core/types';
 import { viewOf } from '../../arena/presentation/snapshot';
 import { ARENA_PATH, ARENA_PROTOCOL, DEFAULT_ROOM_CFG, MAX_FRAME, MAX_HUMANS, compactView, contentHash, maxHumans, parseClient, type ClientMsg, type ErrCode, type RoomCfg, type RoomInfo, type RoomPlayer, type ServerMsg, type StartSeat, type WireInput } from '../../arena/net/protocol';
 import { attachWs, type WsConn } from '../ws';
@@ -38,13 +38,13 @@ export function createArena(o: ArenaOpts = {}) {
   const migrateHost = (room: Room) => { if (room.players[room.host]?.conn) return; const next = humans(room).find(([s]) => s.conn); if (next) room.host = next[1]; };
   const removeSeat = (room: Room, slot: number) => { const s = room.players[slot]; if (!s) return; tokens.delete(s.token); room.players[slot] = null; if (s.conn) s.conn.seat = null; migrateHost(room); };
   const addSeat = (room: Room, slot: number, cl: Client) => {
-    const team: 0 | 1 = teamCount(room, 0) <= teamCount(room, 1) && teamCount(room, 0) < MODE_SIZE[room.cfg.mode] ? 0 : 1, hero = freeHero(room, team, HERO_IDS[slot % 4]) ?? 'kai', token = randomBytes(24).toString('hex');
+    const team: 0 | 1 = teamCount(room, 0) <= teamCount(room, 1) && teamCount(room, 0) < MODE_SIZE[room.cfg.mode] ? 0 : 1, hero = freeHero(room, team, defaultSeatHero(slot)) ?? 'kai', token = randomBytes(24).toString('hex');
     room.players[slot] = { name: cl.name, hero, team, ready: false, conn: cl, token, gone: null, queue: [], lastIn: NO_INPUT, lastSeq: 0, ack: 0, lastRecv: now(), bot: null, mseat: -1, closedSeat: false }; tokens.set(token, { room, slot }); cl.seat = { room, slot }; if (humans(room).length === 1) room.host = slot; return token;
   };
 
   // ---- match lifecycle -----------------------------------------------------------------------------------------------
   const buildCfg = (room: Room): { cfg: MatchCfg; roster: StartSeat[] } => {
-    const n = MODE_SIZE[room.cfg.mode], rng = new Rng(room.botSeed ^ 0x2545f491), pool = [...ALIASES].sort(() => rng.next() - 0.5); let ai = 0;
+    const n = MODE_SIZE[room.cfg.mode], rng = new Rng(room.botSeed ^ 0x2545f491), pool = rng.shuffle(ALIASES); let ai = 0;
     const seats: SeatCfg[] = [], roster: StartSeat[] = [];
     for (const team of [0, 1] as const) {
       const hs = humans(room).filter(([s]) => s.team === team).sort((a, b) => a[1] - b[1]), used = new Set<HeroId>();
