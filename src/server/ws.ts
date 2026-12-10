@@ -7,7 +7,9 @@ const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 export class WsConn {
   onMessage: (text: string) => void = () => undefined; onClose: () => void = () => undefined; closed = false; remote = ''; private buf = Buffer.alloc(0); private frag: Buffer[] = []; private fragLen = 0;
   constructor(private readonly sock: Duplex, private readonly maxPayload: number) {
-    sock.on('data', d => this.data(d)); sock.on('close', () => this.end()); sock.on('error', () => this.end()); (sock as unknown as { setNoDelay?: (v: boolean) => void }).setNoDelay?.(true);
+    sock.on('data', d => this.data(d)); sock.on('close', () => this.end());
+    /* the HTTP server keeps upgraded sockets half-open: a peer FIN without a close frame (a crashed tab, a network switch) must still end the connection */
+    sock.on('end', () => { this.end(); sock.destroy(); }); sock.on('error', () => this.end()); (sock as unknown as { setNoDelay?: (v: boolean) => void }).setNoDelay?.(true);
   }
   private end() { if (this.closed) return; this.closed = true; this.onClose(); }
   private frame(op: number, payload: Buffer) {

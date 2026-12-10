@@ -22,7 +22,7 @@ import { dailyChallenge, weeklyChallenge } from '../b22/challenges';
 import type { RelicId } from '../b22/relics';
 import { StoryPanel } from './ui/StoryPanel';
 import { chapterStory, type StoryBeat } from '../b22/story';
-import { ResultsScreen, type ChronResult } from './ui/ResultsScreen';
+import { ResultsScreen, type ChronResult, type OnlineResultView } from './ui/ResultsScreen';
 import { ChroniclesScreen } from './ui/ChroniclesScreen';
 import { CHRONICLE_BY_ID, nextChronicle, type ChronicleId } from '../b31/chronicles';
 import { SettingsPanel } from './ui/SettingsPanel';
@@ -73,12 +73,13 @@ import './b35.css';
 import './b31b.css';
 const initialSave = loadSave();
 interface RunSetup { odyssey?: { entry: 'gloam' | 'ashen' }; net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
-function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, onProgress, onSettings, outro, chronId, onChronNext, onChronMap, onOutroSeen }: { chronId?: ChronicleId | null; onChronNext?: (id: ChronicleId) => void; onChronMap?: () => void; onOutroSeen?: () => void; onLobby: () => void; outro?: StoryBeat; bridge: GameBridge; seed: number; arena: ArenaId; pad: boolean; onHome: () => void; onProgress: () => void; onSettings: () => void }) {
+function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, onRematchLobby, onProgress, onSettings, outro, chronId, onChronNext, onChronMap, onOutroSeen }: { chronId?: ChronicleId | null; onChronNext?: (id: ChronicleId) => void; onChronMap?: () => void; onOutroSeen?: () => void; onLobby: (note?: string) => void; onRematchLobby: (net: NetClient) => void; outro?: StoryBeat; bridge: GameBridge; seed: number; arena: ArenaId; pad: boolean; onHome: () => void; onProgress: () => void; onSettings: () => void }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const snapshot = useSyncExternalStore(listener => bridge.subscribe(listener), () => bridge.snapshot());
   const [outroSeen, setOutroSeen] = useState(false);
   const onHome = () => { bridge.getNet()?.close(); leaveToTitle(); };
-  useEffect(() => { const net = bridge.getNet(); if (!net) return; return net.on(() => { if (net.partnerLeft) { net.close(); onLobby(); } }); });
+  const net = bridge.getNet(), [, netTick] = useState(0);
+  useEffect(() => { if (!net) return; return net.on(() => { netTick(n => n + 1); if (net.partnerLeft) { net.close(); onLobby('Your partner left the run. Create or join a room to play again.'); } else if (net.status === 'connected' && net.room?.state === 'lobby' && net.result) { net.result = null; onRematchLobby(net); } }); });   // a rematch: the same connection and room go back to the lobby
   const [progress, setProgress] = useState(0); const [ready, setReady] = useState(false);
   useEffect(() => { const load = (e: Event) => setProgress(Math.max(0, Math.min(1, (e as CustomEvent<number>).detail))); const done = () => setReady(true); window.addEventListener('kyntraze-load', load); window.addEventListener('kyntraze-ready', done); return () => { window.removeEventListener('kyntraze-load', load); window.removeEventListener('kyntraze-ready', done); }; }, []);
   useEffect(() => {
@@ -99,15 +100,33 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
       return <OdysseyOverlay o={snapshot.ody!} slots={slots} epoch={epoch} online={!!net} names={net && room ? room.players.map(p => p.name) : ['P1', 'P2']} onDepart={() => bridge.odyDepart()} onStay={() => bridge.odyStay()} onPick={(sl, id) => bridge.odyPick(sl, id, epoch)} onVote={(sl, id) => bridge.odyVote(sl, id, epoch)} onAbstain={sl => bridge.odyVote(sl, 'abstain', epoch)}/>; })()}
     {snapshot.phase === 'paused' && <PauseMenu s={snapshot} online={!!bridge.getNet()} onResume={() => bridge.togglePause()} onHome={onHome} onSettings={onSettings}/>}
     {outro && !outroSeen && snapshot.phase === 'victory' && snapshot.victoryShown && <StoryPanel beat={outro} onDone={() => { setOutroSeen(true); onOutroSeen?.(); }}/>}
-    {(!outro || outroSeen || snapshot.phase !== 'victory') && ((snapshot.phase === 'dead' && snapshot.deathShown) || (snapshot.phase === 'victory' && snapshot.victoryShown)) && <ResultsScreen s={snapshot} onRetry={() => window.dispatchEvent(new CustomEvent('kyntraze-retry'))} onHome={onHome} onProgress={onProgress} onEndless={() => bridge.continueEndless()} chron={chron}/>}
+    {(!outro || outroSeen || snapshot.phase !== 'victory') && ((snapshot.phase === 'dead' && snapshot.deathShown) || (snapshot.phase === 'victory' && snapshot.victoryShown)) && <ResultsScreen s={snapshot} onRetry={() => window.dispatchEvent(new CustomEvent('kyntraze-retry'))} onHome={onHome} onProgress={onProgress} onEndless={() => bridge.continueEndless()} chron={chron} online={net ? onlineResult(net, () => { net.close(); onLobby(); }) : undefined}/>}
+    {net && <NetStatusOverlay net={net} onLeave={onHome} onLobby={() => { net.close(); onLobby(); }}/>}
   </div>;
+}
+/** P02: the authoritative online result plus both seats' rematch state; null until the server's result arrives */
+function onlineResult(net: NetClient, onLobby: () => void): OnlineResultView | undefined {
+  const r = net.result, room = net.room; if (!r || !room) return undefined; const me = room.players[room.you], them = room.players.find((_, i) => i !== room.you);
+  return { label: r.label ?? room.label ?? '', ranked: !!r.ranked, rank: r.rank, partnerHere: !!them && them.connected, mine: !!me?.rematch, theirs: !!them?.rematch, onRematch: () => net.rematch(), onLobby };
+}
+/** P02: the online connection's state during a run: a resume in progress (play is frozen, nothing is sent) or a terminal reason with a way out */
+function NetStatusOverlay({ net, onLeave, onLobby }: { net: NetClient; onLeave: () => void; onLobby: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { if (net.status !== 'reconnecting') return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [net.status]);
+  const them = net.room?.players.find((_, i) => i !== net.room?.you);
+  if (net.status === 'reconnecting') return <div className="overlay lv-overlay net-overlay" data-testid="net-reconnecting"><section className="lv-modal" role="status" aria-live="polite"><header className="lv-head"><div><p className="eyebrow">ONLINE</p><h2>CONNECTION LOST · RECONNECTING</h2></div></header>
+    <p className="lv-sub">Your seat is held for a short time. Play is frozen on this screen until the connection returns ({Math.max(0, Math.ceil((net.resumeUntil - now) / 1000))} s).</p><div className="lv-actions"><button type="button" className="rx-btn ghost" onClick={onLeave} data-testid="net-leave"><b>LEAVE THE RUN</b></button></div></section></div>;
+  if (net.status === 'failed' && net.room?.state !== 'ended') return <div className="overlay lv-overlay net-overlay" data-testid="net-failed"><section className="lv-modal" role="alert"><header className="lv-head"><div><p className="eyebrow">ONLINE</p><h2>THE CONNECTION DID NOT COME BACK</h2></div></header>
+    <p className="lv-sub" data-testid="net-failure">{net.failure ?? 'Disconnected.'}</p><div className="lv-actions"><button type="button" className="rx-btn gold" onClick={onLobby} data-testid="net-lobby"><b>ONLINE LOBBY</b></button><button type="button" className="rx-btn ghost" onClick={onLeave}><b>RETURN TO TITLE</b></button></div></section></div>;
+  if (net.status === 'connected' && them && !them.connected && net.room?.state === 'running') return <div className="net-partner-away" role="status" data-testid="net-partner-away">{them.name} lost the connection · seat held {them.grace ?? 0} s</div>;
+  return null;
 }
 export default function App() {
   const pad = useControllerNav();
   const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city'>('title');
   const [mode, setMode] = useState<ModeChoice>({ id: 'classic' });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState('');
+  const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState(''); const [lobbyNet, setLobbyNet] = useState<NetClient | null>(null);
   type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
   type Origin = { kind: 'title'; via: 'quick' | 'compat' } | { kind: 'city'; via: 'portal' | 'quick' | 'map' };
   /** the screen the player opened from the Fracture Nexus: its BACK returns to the hub instead of its usual parent */
@@ -218,11 +237,11 @@ export default function App() {
     {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}
     {view === 'mode' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ModeSelect choice={mode} onChoose={c => { setMode(c); if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]); if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]); }} onBack={back('mode', 'select')} onOnline={() => go('online')} save={save}/></div>}
     {view === 'archives' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArchivesScreen save={save} onBack={back('archives', 'title')} onSave={b => { const u = { ...save, b22: b }; setSave(u); storeSave(u); }}/></div>}
-    {view === 'online' && <div className={`screen ${leaving ? 'leaving' : ''}`}><OnlineLobby notice={lobbyNote} savedUrl={save.b22?.server.url ?? ''} savedName={save.b22?.server.name ?? ''} hero={save.hero ?? 'kai'} onSaveServer={(url, name) => { const b = migrateB22(save.b22); const u = { ...save, b22: { ...b, server: { url, name } } }; setSave(u); storeSave(u); }} onBack={back('online', 'mode')} onStart={net => { setRun(r => ({ seed: 1, serial: r.serial + 1, arena: (net.room?.arena as ArenaId) ?? 'gloam', setup: { plan: null, net } })); setView('game'); }}/></div>}
+    {view === 'online' && <div className={`screen ${leaving ? 'leaving' : ''}`}><OnlineLobby key={lobbyNet ? `net-${run.serial}` : 'fresh'} initialNet={lobbyNet} notice={lobbyNote} savedUrl={save.b22?.server.url ?? ''} savedName={save.b22?.server.name ?? ''} hero={save.hero ?? 'kai'} onSaveServer={(url, name) => { const b = migrateB22(save.b22); const u = { ...save, b22: { ...b, server: { url, name } } }; setSave(u); storeSave(u); }} onBack={() => { setLobbyNet(null); back('online', 'mode')(); }} onStart={net => { setLobbyNet(null); setRun(r => ({ seed: 1, serial: r.serial + 1, arena: (net.room?.arena as ArenaId) ?? 'gloam', setup: { plan: null, net } })); setView('game'); }}/></div>}
     {view === 'select' && <div className={`screen ${leaving ? 'leaving' : ''}`}><HeroSelect modeName={modeName} onMode={() => go('mode')} locked={lockedHero ? 'HERO LOCKED: VEX' : mode.id === 'daily_challenge' || mode.id === 'weekly_challenge' ? 'ARENA / SEED SET BY THE CHALLENGE' : null} hero={lockedHero ?? save.hero ?? 'kai'} onHero={chooseHero} onBack={back('select', 'nexus')} onStart={() => start()} seed={seedInput} onSeed={setSeedInput} arena={arena} onArena={() => go('arena')} onProgress={tab => openProgress('select', tab)} save={save}/></div>}
     {view === 'progress' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ProgressionScreen earned={save.earned} vexForms={save.b22?.vexForms ?? [false, false]} renF2={!!save.b22?.renF2} soraF2={!!save.b22?.soraF2} meta={save.meta} unlocks={{ cometheart: !!save.unlocks?.cometheart, stillfire: !!save.unlocks?.stillfire, ren: !!save.unlocks?.ren, sora: !!save.unlocks?.sora }} tab={progTab} onTab={setProgTab} onMeta={updateMeta} onBack={() => { if (progFrom === 'nexus') setHubEntry(null); go(progFrom); }} onDeploy={progFrom === 'select' ? () => start() : undefined}/></div>}
     {view === 'arena' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArenaSelect selected={arena} onSelect={chooseArena} onBack={() => go('select')} allowed={allowedArenas} onSwitchMode={(m, a) => { setMode({ id: m }); chooseArena(a); }}/></div>}
-    {view === 'game' && <GameStage chronId={chronId} onChronNext={id => startChronicle(id)} onChronMap={() => { setHubEntry('chronicles'); setSave(loadSave()); setView('chronicles'); }} onOutroSeen={() => chronId && markSeen(chronId, 'outro')} outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined} key={run.serial} bridge={bridge} seed={run.seed} arena={run.arena} pad={pad.connected} onHome={home} onLobby={() => { setLobbyNote('Your partner left the run. Create or join a room to play again.'); setView('online'); }} onProgress={() => { setSave(loadSave()); setProgFrom('select'); setProgTab('armory'); setView('progress'); }} onSettings={() => setSettingsOpen(true)}/>}
+    {view === 'game' && <GameStage chronId={chronId} onChronNext={id => startChronicle(id)} onChronMap={() => { setHubEntry('chronicles'); setSave(loadSave()); setView('chronicles'); }} onOutroSeen={() => chronId && markSeen(chronId, 'outro')} outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined} key={run.serial} bridge={bridge} seed={run.seed} arena={run.arena} pad={pad.connected} onHome={home} onLobby={note => { setLobbyNote(note ?? ''); setLobbyNet(null); setView('online'); }} onRematchLobby={n => { setLobbyNote(''); setLobbyNet(n); setView('online'); }} onProgress={() => { setSave(loadSave()); setProgFrom('select'); setProgTab('armory'); setView('progress'); }} onSettings={() => setSettingsOpen(true)}/>}
     {veil && <div className="nx-veil" aria-hidden="true"/>}
     {scene && <StoryPanel beat={scene.beat} doneLabel={scene.after ? 'BEGIN' : 'CLOSE'} onDone={() => { if (scene.after) scene.after(); else setScene(null); }}/>}
     {story && <StoryPanel beat={story} doneLabel="BEGIN" onDone={() => { setStory(null); start(false, true); }}/>}

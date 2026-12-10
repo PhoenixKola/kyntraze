@@ -2,10 +2,10 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { attachWs, type WsConn } from './ws';
-import { Room, newCode, type Player } from './room';
+import { Room, newCode, ROOM_TIMING, type Player } from './room';
+import { roomPlan } from '../net/roomRules';
 import { Store } from './store';
-import { PROTOCOL_VERSION, parseClient, type ServerMsg } from '../net/protocol';
-import { isArenaId } from '../content/arenas';
+import { PROTOCOL_VERSION, parseClient, type ResumeRefusal, type ServerMsg } from '../net/protocol';
 import { LEGENDS_PATH } from '../legends/net/protocol';
 import { createLegends, type LegendsOpts } from './legends/server';
 import { CV_PATH } from '../convergence/net/protocol';
@@ -17,15 +17,19 @@ import { createArena, type ArenaOpts } from './arena/server';
 
 /** `legends: false` turns the Fracture Legends friend-duel module (path /legends) off. */
 export interface ServerOpts { port?: number; dataFile?: string | null; origins?: string[]; maxRooms?: number; legends?: LegendsOpts | false; /** `convergence: false` keeps the path but answers every connection with a plain "switched off" error */ convergence?: ConvergenceOpts | false; /** `beasts: false` answers the /beasts path with a plain "switched off" error */ beasts?: BeastsOpts | false; /** `arena: false` answers the /arena path with a plain "switched off" error */ arena?: ArenaOpts | false;
-  /** Rush endpoint limits, matching the other modes */ maxConns?: number; maxPerIp?: number; helloMs?: number; guessFails?: number; guessWindowMs?: number; guessLockMs?: number; lobbyIdleMs?: number; reapMs?: number; /** read the client address from the last X-Forwarded-For entry (only behind a trusted proxy) */ trustProxy?: boolean }
+  /** Rush endpoint limits, matching the other modes */ maxConns?: number; maxPerIp?: number; helloMs?: number; guessFails?: number; guessWindowMs?: number; guessLockMs?: number; lobbyIdleMs?: number; /** P02: a socket that sends nothing (not even the client's 3 s ping) for this long is a dead peer and is closed */ silenceMs?: number; reapMs?: number; /** P02 seat reservations: simulation seconds in a run, wall ms in the lobby, wall ms a finished room keeps its result (tests shorten them) */ runGraceS?: number; lobbyGraceMs?: number; endedKeepMs?: number; /** read the client address from the last X-Forwarded-For entry (only behind a trusted proxy) */ trustProxy?: boolean }
 export function startServer(o: ServerOpts = {}) {
   const store = new Store(o.dataFile ?? null), rooms = new Map<string, Room>(), maxRooms = o.maxRooms ?? 100, started = Date.now();
   const tokens = new Map<string, { room: Room; player: Player }>();
-  const cfg = { maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, hello: o.helloMs ?? 10_000, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, lobbyIdle: o.lobbyIdleMs ?? 900_000, reap: o.reapMs ?? 30_000 };
+  const timing = { graceS: o.runGraceS ?? ROOM_TIMING.graceS, lobbyGraceMs: o.lobbyGraceMs ?? ROOM_TIMING.lobbyGraceMs, endedKeepMs: o.endedKeepMs ?? ROOM_TIMING.endedKeepMs };
+  /** why a token stopped working, so a resume gets a precise refusal; bounded (oldest dropped) and never holds a seat */
+  const revoked = new Map<string, ResumeRefusal>(); const revoke = (t: string, why: ResumeRefusal) => { tokens.delete(t); revoked.delete(t); revoked.set(t, why); if (revoked.size > 4000) revoked.delete(revoked.keys().next().value as string); };
+  const cfg = { maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, hello: o.helloMs ?? 10_000, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, lobbyIdle: o.lobbyIdleMs ?? 900_000, reap: o.reapMs ?? 30_000, silence: o.silenceMs ?? 20_000 };
   const perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(); let conns = 0;
   // idempotent: leave, finish and the reaper may all drop the same room, and its code may already belong to a newer room
-  const drop = (r: Room) => { if (rooms.get(r.code) === r) rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) tokens.delete(k); r.destroy(); };
-  const live = (t: { room: Room; player: Player }) => rooms.get(t.room.code) === t.room && t.room.state !== 'ended' && t.room.players.includes(t.player);
+  const drop = (r: Room) => { if (rooms.get(r.code) === r) rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) revoke(k, 'ended'); r.destroy(); };
+  const seatGone = (p: Player, why: 'expired' | 'left') => revoke(p.token, why);
+  const live = (t: { room: Room; player: Player }) => rooms.get(t.room.code) === t.room && t.room.seatHeld(t.player);
   const guessBlocked = (ip: string) => (guesses.get(ip)?.lockedUntil ?? 0) > Date.now();
   const noteGuess = (ip: string) => { const t = Date.now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < cfg.guessWindow); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
   const lg = o.legends === false ? null : createLegends({ origins: o.origins, ...o.legends });
@@ -45,8 +49,10 @@ export function startServer(o: ServerOpts = {}) {
     if (conns >= cfg.maxConns || (perIp.get(ip) ?? 0) >= cfg.maxPerIp) { send(c, { t: 'error', code: 'server_full', msg: 'Too many connections' }); c.close(1013); return; }
     conns++; perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
     let name = '', unlock = false, me: { room: Room; player: Player } | null = null, hello = false, bucket = 200, last = Date.now(), strikes = 0;
+    let heardAt = Date.now(); const silence = setInterval(() => { if (Date.now() - heardAt > cfg.silence) c.close(1001); }, Math.min(5000, cfg.silence / 2)); silence.unref?.();
     const helloTimer = setTimeout(() => { if (!hello) { send(c, { t: 'error', code: 'bad_state', msg: 'no hello' }); c.close(1008); } }, cfg.hello); helloTimer.unref?.();
     c.onMessage = text => {
+      heardAt = Date.now();
       const now = Date.now(); bucket = Math.min(200, bucket + ((now - last) / 1000) * 140); last = now; if (--bucket < 0) { if (++strikes > 3) { send(c, { t: 'error', code: 'rate_limit', msg: 'slow down' }); c.close(1008); } return; }
       const m = parseClient(text); if (!m) { if (++strikes > 20) c.close(1003); send(c, { t: 'error', code: 'bad_message', msg: 'malformed message' }); return; }
       // a socket that was replaced by a reconnect, or whose player left or was removed, has no authority over the room any more
@@ -56,25 +62,31 @@ export function startServer(o: ServerOpts = {}) {
       if (!hello) {
         if (m.t !== 'hello') return; if (m.v !== PROTOCOL_VERSION) { send(c, { t: 'error', code: 'version', msg: `Update required: server protocol ${PROTOCOL_VERSION}` }); c.close(1002); return; }
         name = m.name; hello = true; unlock = !!m.unlock;
-        const t = m.token ? tokens.get(m.token) : undefined;
-        if (t && t.player.token === m.token && live(t)) { me = t; t.room.rebind(t.player, c); } else if (t) tokens.delete(m.token!);
-        send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: me?.player.id ?? randomBytes(8).toString('hex'), token: me?.player.token ?? '', serverTime: Date.now() }); return;
+        if (m.token) {   // a resume: either the exact held seat comes back, or an explicit refusal (never a fresh welcome that looks like success)
+          const t = tokens.get(m.token);
+          if (t && t.player.token === m.token && live(t)) { me = t; t.room.rebind(t.player, c); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: t.player.id, token: t.player.token, serverTime: Date.now(), resumed: true, ack: t.player.lastSeq }); t.room.afterResume(t.player); return; }
+          const why: ResumeRefusal = t ? (t.room.state === 'lobby' ? 'expired' : t.room.state === 'ended' ? 'ended' : 'expired') : revoked.get(m.token) ?? 'unknown'; if (t) revoke(m.token, why);
+          send(c, { t: 'error', code: 'resume_refused', reason: why, msg: why === 'left' ? 'You left that room.' : why === 'expired' ? 'Your seat was not held any longer.' : why === 'ended' ? 'That run has ended.' : 'The server does not know that session (it may have restarted).' }); return;
+        }
+        send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: randomBytes(8).toString('hex'), token: '', serverTime: Date.now() }); return;
       }
       if (m.t === 'create') {
         if (me || rooms.size >= maxRooms) { send(c, { t: 'error', code: me ? 'bad_state' : 'room_full', msg: 'cannot create' }); return; }
-        let code = newCode(); while (rooms.has(code)) code = newCode(); const arena = isArenaId(m.arena) ? m.arena : 'gloam';
-        const room = new Room(code, m.mode, arena, !!m.lf && m.mode !== 'boss_rush', store, drop, !!m.ma && m.mode !== 'boss_rush');
-        rooms.set(code, room); const p = room.add(name, m.hero, c, unlock)!; me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
+        const opts = { mode: m.mode, arena: m.arena, lf: !!m.lf, ma: !!m.ma, ba: !!m.ba, ...(m.rival ? { rival: m.rival } : {}), ...(m.tier ? { tier: m.tier } : {}) };
+        if (!roomPlan(opts)) { send(c, { t: 'error', code: 'bad_options', msg: 'Those room options are not a legal combination.' }); return; }   // the server builds the plan; a client never supplies one
+        let code = newCode(); while (rooms.has(code)) code = newCode();
+        const room = new Room(code, opts, store, drop, timing, seatGone);
+        rooms.set(code, room); const p = room.add(name, m.hero, c, unlock, m.bond)!; me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
       }
       if (m.t === 'join') {
         if (guessBlocked(ip)) { send(c, { t: 'error', code: 'locked', msg: 'Too many wrong codes. Wait a little and try again.' }); return; }
         const room = rooms.get(m.code); if (!room) { noteGuess(ip); send(c, { t: 'error', code: 'no_room', msg: 'no such room' }); return; } if (me) { send(c, { t: 'error', code: 'bad_state', msg: 'already in a room' }); return; }
-        const p = room.add(name, m.hero, c, unlock); if (!p) { send(c, { t: 'error', code: 'room_full', msg: 'room is full or already started' }); return; } me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
+        const p = room.add(name, m.hero, c, unlock, m.bond); if (!p) { send(c, { t: 'error', code: 'room_full', msg: 'room is full or already started' }); return; } me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
       }
-      if (m.t === 'leave') { if (me) { tokens.delete(me.player.token); me.room.leave(me.player); me = null; } return; }
+      if (m.t === 'leave') { if (me) { revoke(me.player.token, 'left'); me.room.leave(me.player); me = null; } return; }
       if (me) me.room.handle(me.player, m); else send(c, { t: 'error', code: 'bad_state', msg: 'not in a room' });
     };
-    c.onClose = () => { clearTimeout(helloTimer); conns--; const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); if (me && me.player.conn === c) { const { room, player } = me; room.detach(player); if (!room.players.includes(player)) tokens.delete(player.token); } me = null; };
+    c.onClose = () => { clearTimeout(helloTimer); clearInterval(silence); conns--; const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); if (me && me.player.conn === c) { const { room, player } = me; room.detach(player); if (!room.players.includes(player)) revoke(player.token, 'expired'); } me = null; };
   }, { origins: o.origins, maxPayload: 4096, accept: p => p !== LEGENDS_PATH && p !== CV_PATH && p !== BEASTS_PATH && p !== ARENA_PATH });
   lg?.attach(http); cv.attach(http); bs.attach(http); ar.attach(http);
   // a lobby nobody has spoken in for lobbyIdleMs is closed: its sockets, tokens and code all go (running and ended rooms end themselves)

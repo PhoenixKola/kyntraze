@@ -31,6 +31,7 @@ import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
 import { rushAssetPlan, type HeroFxGroup } from '../assetPlan';
 import { bodyKey, bodyManifest, bodyUrl } from '../../bonds/assets';
 import { lookOf } from '../../bonds/runtime';
+import type { BondStage } from '../../bonds/model';
 import { FAM_FORMS, FAM_HERO_ID, FAM_FUSE_KINDS, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFuseKey, famFuseUrl, famFxKey, famFxUrl } from '../render/familiarFx';
 import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
 import { COMET_FX_NAMES, cometFxKey, cometFxUrl } from '../render/cometFx';
@@ -41,7 +42,9 @@ import { KAI_F3_REGISTRY_KEY, KAI_F2_REGISTRY_KEY, KAI_ANCHORS_KEY, KAI_ANCHORS_
 export class BootScene extends Phaser.Scene {
   /** Every hero that fights this run (the runner plus co-op partners): each gets its own explicitly keyed sheet set. Kai's sheets are always loaded. */
   private readonly arts: HeroArt[]; private readonly hero0: HeroId; private readonly fighters: HeroId[]; private readonly plan: ReadonlySet<HeroFxGroup>;
-  constructor(private readonly arena: ArenaId = 'gloam', hero: HeroId = 'kai', mates: readonly HeroId[] = []) { super({ key: 'BootScene' }); this.hero0 = hero; this.fighters = [...new Set<HeroId>([hero, ...mates])]; this.arts = [...new Set([hero, ...mates])].filter(isHeroArt); this.plan = rushAssetPlan(this.fighters); }
+  constructor(private readonly arena: ArenaId = 'gloam', hero: HeroId = 'kai', mates: readonly HeroId[] = [], private readonly looks: readonly { hero: HeroId; look: BondStage }[] = []) { super({ key: 'BootScene' }); this.hero0 = hero; this.fighters = [...new Set<HeroId>([hero, ...mates])]; this.arts = [...new Set([hero, ...mates])].filter(isHeroArt); this.plan = rushAssetPlan(this.fighters); }
+  /** The growth stages drawn for hero h: every seat's look (two same-hero online seats may differ), else the local profile's. */
+  private stagesOf(h: HeroId): BondStage[] { const st = this.looks.filter(l => l.hero === h).map(l => l.look); return [...new Set(st.length ? st : [lookOf(h)])]; }
   /** Two load phases (starter assets, then the ~100 Kai sheets whose frame sizes come from the manifests): report one combined 0..1 to the loading screen. */
   private report(phase: 0 | 1, v: number) { window.dispatchEvent(new CustomEvent('kyntraze-load', { detail: phase === 0 ? v * 0.2 : 0.2 + v * 0.8 })); }
   preload() {
@@ -127,7 +130,7 @@ export class BootScene extends Phaser.Scene {
         for (const dir of KAI_DIRS) for (const clip of prof.clips) { const m = set[dir], a = m.animations[clip]; if (!a) continue; this.load.spritesheet(profileTextureKey(h, st, dir, clip), profileSheetUrl(h, dir, a, st), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
       }
     }
-    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; if (fm[id]) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(famBodyKey(id, f), famBodyUrl(id, f), { frameWidth: fm[id].fw, frameHeight: fm[id].fh, endFrame: 11 }); const st = lookOf(h), g = fm[bodyManifest(id, st)]; if (st >= 2 && g) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 }); } }
+    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; if (fm[id]) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(famBodyKey(id, f), famBodyUrl(id, f), { frameWidth: fm[id].fw, frameHeight: fm[id].fh, endFrame: 11 }); for (const st of this.stagesOf(h)) { const g = fm[bodyManifest(id, st)]; if (st >= 2 && g) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 }); } } }
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
     if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n)) this.load.image(f3fxKey(n), f3fxUrl(n));
