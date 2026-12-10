@@ -1,5 +1,5 @@
 /** BondProfileV1: the shared, additive bond namespace (its own storage keys, separate from every game's save). Normal, ?unlock=all and dev-QA runs use three isolated stores; a corrupt store is stashed and the last good backup restored; export/import is an explicit action that merges by maximum and never resets anything. Progress is LOCAL: it cannot be trusted across computers and online play never writes it. */
-import { isUnlockAll } from '../sim/SaveSystem';
+import { profileKey } from '../core/profileStore';
 import { browserKV, type KV } from '../nexus/save/profile';
 import { BOND_RULES, TRIAL_IDS, type BondStage, type TrialId, companionIds, isCompanionId } from './model';
 import { artOf } from './arts';
@@ -10,7 +10,7 @@ export interface CompanionBond { /** distinct bosses defeated together, newest l
 export interface BondProfile { v: 1; c: Record<string, CompanionBond>; /** deduplication ledger of finalised events, newest last, bounded */ ledger: string[]; /** which milestones came from the existing save when first imported */ imported: string[]; /** a Bond Art banner / tutorial flag */ seen: { intro?: true } }
 export const blankBond = (): CompanionBond => ({ foes: [], stage: 1, trials: {}, counters: { merges: 0, best: 0 }, look: 1, art: null, ceremony: {} });
 export const blankProfile = (): BondProfile => ({ v: 1, c: {}, ledger: [], imported: [], seen: {} });
-export const bondKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? BOND_QA_KEY : isUnlockAll() ? BOND_UNLOCK_KEY : BOND_KEY; } catch { return BOND_KEY; } };
+export const bondKey = (): string => { return profileKey({ normal: BOND_KEY, unlockall: BOND_UNLOCK_KEY, qa: BOND_QA_KEY }); };
 /** achievements are earned in the normal store only; the unlock-all and QA stores keep choices and never mint trials */
 export const bondEarnsHere = (): boolean => bondKey() === BOND_KEY;
 

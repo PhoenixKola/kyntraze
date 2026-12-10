@@ -1,4 +1,5 @@
 import { CHRONICLES } from '../b31/chronicles';
+import { isQaRoute, isUnlockAll, profileKey } from '../core/profileStore';
 import type { RunTelemetry } from './GameTelemetry';
 import { ARENA_IDS, DEFAULT_ARENA, isArenaId, type ArenaId } from '../content/arenas';
 import { migrateMeta, type MetaState } from './MetaSystem';
@@ -16,11 +17,10 @@ import { FEATS, MASTERY, UNLOCK_BY_ID, type UnlockId } from '../content/meta';
 import { MARKS_CAP } from './MetaSystem';
 /** B18: the dev-only QA route (`?qa=1` on the dev server) reads and writes a SEPARATE store, so test runs can never mint marks, feats or unlocks in the real save. Production builds never use it. */
 export const QA_SAVE_KEY = 'kyntraze-b00-v1-qa';
-export const isQaRoute = () => { try { return !!import.meta.env.DEV && new URLSearchParams(globalThis.location?.search ?? '').get('qa') === '1'; } catch { return false; } };
+export { isQaRoute, isUnlockAll };
 /** Test switch: `?unlock=all` (any build, local or hosted) opens every hero, form, outfit, crest, boon, arena and Vex chapter. It reads and writes its own store, so the real save is never touched. */
 export const UNLOCK_ALL_KEY = 'kyntraze-b00-v1-unlockall';
-export const isUnlockAll = () => { try { const v = new URLSearchParams(globalThis.location?.search ?? '').get('unlock'); return v === 'all' || v === '1' || v === 'true'; } catch { return false; } };
-export const activeSaveKey = () => (isQaRoute() ? QA_SAVE_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY);
+export const activeSaveKey = () => profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_SAVE_KEY });
 /** Pure: the save with everything unlocked (progress records and settings are kept). */
 export function withEverythingUnlocked(save: SaveV1): SaveV1 {
   const b22 = { ...save.b22!, vexForms: [true, true] as [boolean, boolean], renF2: true, soraF2: true, story: { done: [1, 2, 3] as (1 | 2 | 3)[], seen: true }, chronicles: { ...(save.b22!.chronicles ?? { seen: [], visits: 1, last: null }), done: CHRONICLES.map(c => c.id) }, mastery: Object.fromEntries(MILESTONES.map(m => [m.id, true])) as Record<string, true>, owned: [...new Set([...(save.b22?.owned ?? []), ...COSMETICS.map(c => c.id), ...OUTFITS.map(o => o.id)])], seen: { relics: RELICS.map(r => r.id), branches: BRANCHES.map(b => b.id), legends: LEGENDARIES.map(l => l.id), bosses: [...BOSS_KINDS] } };

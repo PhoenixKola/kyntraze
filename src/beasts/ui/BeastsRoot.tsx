@@ -1,6 +1,6 @@
 /** Fracture Beasts entry: home, new journey, the explorable realms, battles, party, journal and the story beats between them. Lazy-loaded; its own versioned journal; unmounting stops audio and listeners and leaves every other mode untouched. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { OPPONENT_BY_ID, QUESTS, SECRETS, STORY, ZONE_BY_ID, type Opponent } from '../content/campaign';
 import { QUEST_RULES, progressKey, questProgress } from '../content/questRules';
 import * as story from '../content/story';

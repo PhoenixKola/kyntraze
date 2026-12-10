@@ -1,5 +1,5 @@
 /** B67 Nemesis record ledger: its own storage keys (never the game save), three isolated stores (normal, ?unlock=all, dev QA), additive and tolerant parsing, local-only progress. Training and unlock-all duels never earn anything; a duel result is counted once per run id. */
-import { isUnlockAll } from '../sim/SaveSystem';
+import { profileKey } from '../core/profileStore';
 import { browserKV, type KV } from '../nexus/save/profile';
 import { RIVAL_IDS, type RivalId, type Tier } from './types';
 
@@ -17,7 +17,7 @@ export interface RivalRecord { /** victories per tier [standard, veteran] */ win
 export interface NemesisProfile { v: 1; r: Partial<Record<RivalId, RivalRecord>>; /** run ids already counted, newest last */ ledger: string[]; seen: { codex?: true } }
 export const blankRecord = (): RivalRecord => ({ wins: [0, 0], attempts: 0, best: [0, 0], feats: {} });
 export const blankNemesis = (): NemesisProfile => ({ v: 1, r: {}, ledger: [], seen: {} });
-export const nemesisKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? NEM_QA_KEY : isUnlockAll() ? NEM_UNLOCK_KEY : NEM_KEY; } catch { return NEM_KEY; } };
+export const nemesisKey = (): string => { return profileKey({ normal: NEM_KEY, unlockall: NEM_UNLOCK_KEY, qa: NEM_QA_KEY }); };
 export const nemesisEarnsHere = (): boolean => nemesisKey() === NEM_KEY;
 
 const rec = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});

@@ -1,5 +1,5 @@
 /** Convergence profile: its own versioned key (normal, ?qa=1 in dev, ?unlock=all), never read or written by another mode. Invalid data is quarantined and replaced with defaults. No permanent stat boosts live here: only settings and trial records. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { DIFFICULTIES, type Difficulty } from '../core/ai';
 import { blankProgress, MILESTONE, LESSON_IDS, HISTORY_MAX, AWARDED_MAX, DISCOVER_MAX, type ArenaId as PArena, type LessonId, type MatchRecord, type Progress } from '../core/progress';
 
@@ -57,10 +57,10 @@ export function parseProgress(x: unknown): Progress {
 export const exportProfile = (p: ConvergenceProfile): string => JSON.stringify(p, null, 1);
 export function importProfile(text: string): ConvergenceProfile | null { const r = parseProfile(text); return r.ok ? r.profile : null; }
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
-export function browserKV(): KV { try { const t = '__cv'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
+export const browserKV = (): KV => sharedKV();
 /** removes exactly this profile's own keys (the save, its backup and its quarantine copy) and nothing else */
 export function clearProfile(kv: KV, key = activeKey()): void { for (const k of [key, `${key}.bak`, `${key}.quarantine`]) { try { kv.removeItem ? kv.removeItem(k) : kv.setItem(k, ''); } catch { /* storage blocked */ } } }
-export function activeKey(): string { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } }
+export function activeKey(): string { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); }
 export function loadProfile(kv: KV, key = activeKey()): ConvergenceProfile {
   const read = (k: string) => { try { const t = kv.getItem(k); if (!t) return null; const r = parseProfile(t); if (r.ok) return r.profile; kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT)); return null; } catch { return null; } };
   return read(key) ?? read(`${key}.bak`) ?? blankProfile();

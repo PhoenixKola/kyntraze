@@ -6,7 +6,7 @@ import { PROTOCOL_VERSION, fromInputState, type OdyCmd, type RoomMode, type Serv
 import type { HeroId } from '../content/heroes';
 import type { ArenaId } from '../content/arenas';
 import { CONNECT_TIMEOUT_MS } from './defaultServer';
-import { isUnlockAll } from '../sim/SaveSystem';
+import { isUnlockAll } from '../core/profileStore';
 
 export interface RoomView { code: string; mode: RoomMode; arena: string; lf?: boolean; ma?: boolean; state: 'lobby' | 'running' | 'ended'; you: number; players: { name: string; hero: HeroId; ready: boolean; connected: boolean }[] }
 export interface NetResult { won: boolean; seconds: number; kills: number; score: number; runId: string; verified: true; rank?: number }

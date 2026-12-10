@@ -1,6 +1,6 @@
 /** Fracture Legends entry point: its own title, academy, practice lab, rules, options and duel behind one button on the main title. Its own save; never touches Rush or Tactics. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import type { Tier } from '../ai/brain';
 import { CARD } from '../content/cards';
 import { DECKS, type Deck } from '../content/decks';

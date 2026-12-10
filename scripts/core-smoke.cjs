@@ -1,21 +1,19 @@
 /* Dependency-light smoke test for the authoritative TypeScript core.
- * Requires TypeScript (npm install), or KYN_TSC_PATH set to a global TS path.
+ * The core is bundled once with esbuild (shipped with Vite) into a temporary CommonJS file, because Node 22
+ * strips types from .ts itself and loads them as ES modules, which a require hook cannot override.
  */
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const ts = require(process.env.KYN_TSC_PATH || 'typescript');
-require.extensions['.ts'] = function (mod, filename) {
-  const raw = fs.readFileSync(filename, 'utf8');
-  const js = ts.transpileModule(raw, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  mod._compile(js, filename);
-};
+const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '../src');
-const { Simulation } = require(path.join(root, 'sim/Simulation.ts'));
-const { damageEnemy, damagePlayer } = require(path.join(root, 'sim/CombatSystem.ts'));
-const { addEnemy } = require(path.join(root, 'sim/EntityRegistry.ts'));
-const { validateContent } = require(path.join(root, 'content/validateContent.ts'));
-const { migrateSave } = require(path.join(root, 'sim/SaveSystem.ts'));
+const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kyn-smoke-')), 'core.cjs');
+esbuild.buildSync({
+  stdin: { contents: ["export { Simulation } from './sim/Simulation';", "export { damageEnemy, damagePlayer } from './sim/CombatSystem';", "export { addEnemy } from './sim/EntityRegistry';", "export { validateContent } from './content/validateContent';", "export { migrateSave } from './sim/SaveSystem';"].join('\n'), resolveDir: root, loader: 'ts' },
+  bundle: true, platform: 'node', format: 'cjs', target: 'node22', outfile: out, logLevel: 'error', define: { 'import.meta.env': '{"DEV":false,"PROD":true}' },
+});
+const { Simulation, damageEnemy, damagePlayer, addEnemy, validateContent, migrateSave } = require(out);
 const idle = { x: 0, y: 0, dash: false, q: false, f: false };
 assert.deepEqual(validateContent(), []);
 const sim = new Simulation(1234);
@@ -35,4 +33,5 @@ assert.equal(migrateSave({ settings: { mute: true } }).settings.mute, true);
 const a = new Simulation(71), b = new Simulation(71);
 for (let i = 0; i < 240; i++) { a.step(1 / 60, idle); b.step(1 / 60, idle); }
 assert.deepEqual(a.state.enemies, b.state.enemies);
+fs.rmSync(path.dirname(out), { recursive: true, force: true });
 console.log('B00 core smoke: 8 groups of checks PASSED');

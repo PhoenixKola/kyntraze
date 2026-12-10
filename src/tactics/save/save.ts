@@ -1,5 +1,5 @@
 /** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Version 2 added the progression profile and version 3 the campaign; version 1 (B38 to B41) and version 2 (B42) saves are migrated on load. Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { normalizeParty } from '../core/engine';
 import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
 import { blankProfile, sanitiseProfile, type Profile } from '../progression/profile';
@@ -51,5 +51,5 @@ export function recordResult(save: TacticsSave, encounter: string, won: boolean,
 export const exportSave = (save: TacticsSave): string => JSON.stringify(save);
 export function importSave(text: string): TacticsSave | null { try { return validate(JSON.parse(text)); } catch { return null; } }
 /** The browser store, or an in-memory fallback when storage is blocked. */
-export function browserKV(): KV { try { const t = '__kt'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
-export const activeKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } };
+export const browserKV = (): KV => sharedKV();
+export const activeKey = (): string => { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); };

@@ -1,5 +1,5 @@
 /** Fracture Convergence online: connect, host or join a six-letter table, the celestial lobby with eight visible chairs, then the match itself. The server owns everything that matters; this file only asks it for things and shows what it answers, in plain words, with no browser alerts and no invented progress. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DIFFICULTIES, DIFFICULTY_INFO, type Difficulty } from '../core/ai';
 import type { ArenaKey } from '../core/tournament';

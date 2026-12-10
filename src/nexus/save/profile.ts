@@ -1,6 +1,6 @@
 /** NexusProfileV1: the Living Nexus's own isolated namespace. It stores only the hub avatar, a safe return anchor, welcome flag and hub preferences; it never copies or writes any game's save. */
 import { characters, type ModeCharacterId } from '../../characters/catalog';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey as keyFor } from '../../core/profileStore';
 import { GAME_IDS, isGameId, type GameId } from '../registry';
 
 export const PROFILE_VERSION = 1, PROFILE_KEY = 'kyntraze-nexus-v1', PROFILE_QA_KEY = 'kyntraze-nexus-v1-qa', PROFILE_UNLOCK_KEY = 'kyntraze-nexus-v1-unlockall', PROFILE_LIMIT = 4000;
@@ -14,11 +14,9 @@ export interface KV { getItem(k: string): string | null; setItem(k: string, v: s
 export const blankProfile = (): NexusProfile => ({ v: 1, avatar: 'kai', appearance: 0, anchor: { space: 'plaza', id: 'start' }, welcomed: false, lastQuick: 'rush', prefs: { hideFamiliar: false, textSpeed: 'normal', showHints: true } });
 export const isAvatar = (v: unknown): v is AvatarId => typeof v === 'string' && (AVATARS as readonly string[]).includes(v);
 export function profileKey(): string {
-  try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? PROFILE_QA_KEY : isUnlockAll() ? PROFILE_UNLOCK_KEY : PROFILE_KEY; } catch { return PROFILE_KEY; }
+  return keyFor({ normal: PROFILE_KEY, unlockall: PROFILE_UNLOCK_KEY, qa: PROFILE_QA_KEY });
 }
-export function browserKV(): KV {
-  try { const t = '__nx'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; }
-}
+export const browserKV = (): KV => sharedKV();
 const rec = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
 const id = (x: unknown, d: string) => (typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x) ? x : d);
 /** Field by field: a wrong version or non-object gives null (caller uses a blank profile); damaged fields fall back to defaults. */

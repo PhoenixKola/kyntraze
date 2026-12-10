@@ -1,5 +1,5 @@
 /** B69: Mastery records. Cosmetic only (feats, dojo badges, per-hero tallies); separate from Standard, Nemesis and Bond records, with its own QA and unlock-all stores. Nothing here grants power. */
-import { isUnlockAll } from '../SaveSystem';
+import { profileKey } from '../../core/profileStore';
 import type { MasteryStats } from './state';
 import { LESSONS } from './dojo';
 
@@ -18,7 +18,7 @@ export const blankRecord = (): MasteryRecord => ({ v: 1, dojo: {}, invite: false
 const tally = (): HeroTally => ({ runs: 0, wins: 0, evades: 0, chains: 0, finishers: 0, counters: 0, launches: 0, bestEvades: 0, bestFinishers: 0 });
 export interface KV { get(k: string): string | null; set(k: string, v: string): void }
 export const browserKV = (): KV => ({ get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage full or blocked */ } } });
-export const masteryKey = (): string => { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? MASTERY_QA_KEY : isUnlockAll() ? MASTERY_UNLOCK_KEY : MASTERY_KEY; } catch { return MASTERY_KEY; } };
+export const masteryKey = (): string => { return profileKey({ normal: MASTERY_KEY, unlockall: MASTERY_UNLOCK_KEY, qa: MASTERY_QA_KEY }); };
 const num = (v: unknown, hi = 1e6) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.floor(v))) : 0);
 export function parseRecord(text: string | null): MasteryRecord {
   const out = blankRecord(); if (!text) return out; let r: Record<string, unknown>; try { r = JSON.parse(text); } catch { return out; } if (!r || typeof r !== 'object' || r.v !== 1) return out;

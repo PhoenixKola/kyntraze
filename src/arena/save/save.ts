@@ -1,5 +1,5 @@
 /** Arena profile: own versioned key (normal, ?qa=1 in dev, ?unlock=all fixture), backup and quarantine copies, size limit, strict sanitising on load and import. Never reads or writes another mode's key. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { COSMETICS, FREE_COSMETICS, MILESTONES, isArena, type ArenaId } from '../content/progression';
 import { DEFAULT_BINDINGS, type Action, type Bindings } from '../presentation/input';
 import { DEFAULT_LEVELS } from '../presentation/audio';
@@ -7,8 +7,8 @@ import { HERO_IDS, type Difficulty, type HeroId, type ModeId } from '../core/typ
 
 export const SAVE_VERSION = 1, SAVE_KEY = 'kyntraze-arena-v1', QA_KEY = 'kyntraze-arena-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-arena-v1-unlockall', SIZE_LIMIT = 300_000;
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
-export function browserKV(): KV { try { const t = '__ar'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
-export function activeKey(): string { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } }
+export const browserKV = (): KV => sharedKV();
+export function activeKey(): string { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); }
 
 export interface Settings {
   master: number; music: number; sfx: number; ui: number; muted: boolean; shake: boolean; reducedFx: boolean; reducedMotion: boolean; colorblind: boolean; hints: boolean; replays: boolean; aimAssist: boolean;

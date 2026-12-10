@@ -1,5 +1,5 @@
 /** Journal storage: its own versioned key (normal, ?qa=1 in dev, ?unlock=all fixture), a backup copy and a quarantine copy for damaged data. Never reads or writes another mode's key. */
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { defaultOptions, emptyRecords, type Journal, type Options } from '../core/progress';
 import { fixtureJournal } from '../core/session';
 import { SPECIES_BY_ID } from '../content/species';
@@ -9,8 +9,8 @@ import type { Creature } from '../core/types';
 
 export const SAVE_VERSION = 1, SAVE_KEY = 'kyntraze-beasts-v1', QA_KEY = 'kyntraze-beasts-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-beasts-v1-unlockall', SIZE_LIMIT = 400_000;
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
-export function browserKV(): KV { try { const t = '__bs'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; } catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; } }
-export function activeKey(): string { try { return import.meta.env.DEV && new URLSearchParams(location.search).get('qa') === '1' ? QA_KEY : isUnlockAll() ? UNLOCK_ALL_KEY : SAVE_KEY; } catch { return SAVE_KEY; } }
+export const browserKV = (): KV => sharedKV();
+export function activeKey(): string { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); }
 const num = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d);
 const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
 const rec = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? x as Record<string, unknown> : {});

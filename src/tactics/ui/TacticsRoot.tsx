@@ -12,7 +12,7 @@ import { txDuck, txMusic, txStop } from '../presentation/audio';
 import { RES, SH, SW, setRes } from '../presentation/views';
 import { activeKey, blankSave, browserKV, loadSave, recordResult, writeSave, type TacticsSave } from '../save/save';
 import { openStory, unlockedNewGame, withEverything } from '../save/unlockAll';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { BattleHud, type Ending } from './BattleHud';
 import { Coach } from './Coach';
 import type { MenuTab } from './CampMenu';

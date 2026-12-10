@@ -6,7 +6,7 @@ import { CARD } from '../content/cards';
 import { ALL_DECKS, DECKS, MIXED, deckCards, type Deck } from '../content/decks';
 import { TOP, formId } from '../content/champions';
 import { deployProblem, toDeck } from '../collection/economy';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 import { CardFace } from './Card';

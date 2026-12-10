@@ -10,7 +10,7 @@ import { ArenaAudio } from '../presentation/audio';
 import { LocalSession, type HumanSeat, type Session } from '../presentation/controller';
 import { KeyboardMouse, Pad, SPLIT_P1, SPLIT_P2, padsConnected } from '../presentation/input';
 import { applyMatch } from '../save/progress';
-import { isUnlockAll } from '../../sim/SaveSystem';
+import { isUnlockAll } from '../../core/profileStore';
 import { blankProfile, browserKV, clearProfile, fixtureProfile, loadProfile, writeProfile, type Profile, type Setup, type Settings } from '../save/save';
 import type { MatchCtx, ModeApi, Screen } from './api';
 import { Home, EndScreen, Setup as SetupScreen, type Dest } from './Home';
