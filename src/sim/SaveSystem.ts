@@ -44,7 +44,7 @@ export function migrateSave(raw: unknown): SaveV1 {
     best = { score: Math.max(0, Number(b.score)), survivalSeconds: Math.max(0, Number(b.survivalSeconds)), kills: Math.max(0, Number(b.kills)), level: Math.max(1, Number(b.level)), seed: Number(b.seed) >>> 0, victory: b.victory === true, ...(isHeroId(b.hero) ? { hero: b.hero } : {}) };
   }
   const un = typeof obj.unlocks === 'object' && obj.unlocks !== null ? obj.unlocks as Record<string, unknown> : {};
-  const kaiWin = best?.victory === true && (!best.hero || best.hero === 'kai');   // a Ren / Sora victory never unlocks Kai's Form III
+  const kaiWin = best?.victory === true && (b.hero === undefined || best.hero === 'kai');   // a Ren / Sora victory never unlocks Kai's Form III; only a genuinely absent hero (older saves) means Kai, never a damaged one
   const unlocks = { cometheart: un.cometheart === true, stillfire: un.stillfire === true || kaiWin };
   const earnedRaw = typeof obj.earned === 'object' && obj.earned !== null && !Array.isArray(obj.earned) ? obj.earned as Record<string, unknown> : {}, earned: Record<string, number> = {};
   for (const h of Object.keys(earnedRaw)) { const c = isHeroId(h) ? activeRegistry().get(h) : undefined, v = earnedRaw[h]; if (c && !hasLegacyRushKit(h) && typeof v === 'number' && Number.isInteger(v) && v >= 1) earned[h] = Math.min(v, c.forms.length - 1); }   // unknown / forged / draft ids are dropped, stages never exceed the hero's own forms
