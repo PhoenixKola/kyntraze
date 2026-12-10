@@ -22,7 +22,8 @@ import { RemoteSimulation } from '../../net/RemoteSimulation';
 import { FamiliarLayer } from '../render/familiarFx';
 import { blankPartnerView, partnerView } from '../../net/snapshot';
 import type { GameState } from '../../sim/GameState';
-import { inSlot, slotPlayer } from '../../sim/CoopSystem';
+import { slotPlayer } from '../../sim/CoopSystem';
+import { FighterProjection } from '../../sim/fighterView';
 import { RING_TINT, formKey } from '../render/contourFilter';
 import { B22Overlay, RealmProps, createRealmFloor } from '../render/realmWorld';
 import { ARENAS as ARENA_DEFS } from '../../content/arenas';
@@ -46,7 +47,7 @@ const VICTORY_CELEBRATE_MS = 1800, VICTORY_RESULTS_MS = 4300;
 export class ArenaScene extends Phaser.Scene {
   private simulation!: Simulation;
   private controller!: InputController;
-  private entityRenderer!: EntityRenderer; private partnerRenderer: EntityRenderer | null = null; private pview: GameState | null = null; private partnerHero: HeroId | null = null;
+  private entityRenderer!: EntityRenderer; private partnerRenderer: EntityRenderer | null = null; private readonly views = [new FighterProjection(), new FighterProjection()]; private pview: GameState | null = null; private partnerHero: HeroId | null = null;
   private fx!: EffectsRenderer;
   private presentation!: Presentation;
   private fixed = new FixedStep();
@@ -117,7 +118,7 @@ export class ArenaScene extends Phaser.Scene {
     this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height) * this.entityRenderer.cameraZoom());
     { const P = s.party; if (P) this.coopCamera(s); else { this.setSplit(false); followPlayer(this.cameras.main, s.player.x, s.player.y); } }
     const twoFighters = !!s.party || !!(s as unknown as { partner?: unknown }).partner;
-    { const all = s.abilityEvents; if (twoFighters) s.abilityEvents = all.filter(e => (e.slot ?? 0) === 0); try { this.entityRenderer.sync(s, this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced); } finally { s.abilityEvents = all; } }   // each fighter's renderer only sees the effects that fighter produced
+    this.entityRenderer.sync(this.views[0].of(s, 0, twoFighters), this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced);   // each fighter's renderer draws a read-only view holding only that fighter's effects
     this.hitstopLeft = Math.max(this.hitstopLeft, this.entityRenderer.takeHitstop());
     for (const ev of s.b22.ev) { if (ev.id <= this.revealCur) continue; this.revealCur = ev.id; const a = REVEAL_ACCENT[ev.kind]; if (a && !this.reduced) { if (a.shake > 0) this.cameras.main.shake(a.shakeMs, a.shake); if (a.flash) this.cameras.main.flash(a.flash.ms, ...a.flash.rgb, true); } }
     (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio);
@@ -126,8 +127,8 @@ export class ArenaScene extends Phaser.Scene {
     this.presentation.update(s, hp.x, hp.y + (hp.lift ?? 0), hp.visualForm !== 'base', this.reduced, k0 ? RING_TINT[k0] : null);
     if (s.party) {
       this.partnerRenderer ??= new EntityRenderer(this, true, s.party.slots[1].bag.hero === 'kai');
-      const d = s.party.slots[1].down, in1 = s.party.slots[1].input, pr = this.partnerRenderer, all = s.abilityEvents;
-      inSlot(s, 1, () => { s.abilityEvents = all.filter(e => e.slot === 1); try { pr.sync(s, in1, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced); const q = pr.debugPose(), k = formKey(s.hero, s.player.form); this.presentation.partner(q.x, q.y, k ? RING_TINT[k] : 0xbff4ff, true, d.downed); } finally { s.abilityEvents = all; } });
+      const d = s.party.slots[1].down, in1 = s.party.slots[1].input, pr = this.partnerRenderer, v1 = this.views[1].of(s, 1);
+      pr.sync(v1, in1, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced); const q = pr.debugPose(), k = formKey(v1.hero, v1.player.form); this.presentation.partner(q.x, q.y, k ? RING_TINT[k] : 0xbff4ff, true, d.downed);
     } else {
       const np = (s as unknown as { partner?: { hero: HeroId; down: { downed: boolean } } }).partner;
       if (np && this.simulation instanceof RemoteSimulation) {   // online: the other player is drawn by the same hero pipeline, from a read-only view of their server state

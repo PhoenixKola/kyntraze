@@ -10,6 +10,7 @@ import Phaser from 'phaser';
 import { RULES } from '../../core/Rules';
 import { FxPool, vfxKey } from './fxPool';
 import type { GameState, InputState } from '../../sim/GameState';
+import type { FighterView } from '../../sim/fighterView';
 import { FormFx } from './formFx';
 import { CometFx } from './cometFx';
 import { ApexFx } from './stillfireFx';
@@ -184,7 +185,8 @@ export class EntityRenderer {
     if (dt > 0) { const ddx = p.x - this.prevPX, ddy = p.y - this.prevPY; if (Math.hypot(ddx, ddy) > 90) { this.velX = this.velY = 0; } else { const k = Math.min(1, dt * 14); this.velX += (ddx / dt - this.velX) * k; this.velY += (ddy / dt - this.velY) * k; } }
     this.prevPX = p.x; this.prevPY = p.y;
   }
-  sync(state: GameState, input: InputState, deltaMs = 0, reducedEffects = false) {
+  /** `state` is a read-only fighter view (see sim/fighterView): drawing never writes gameplay state */
+  sync(state: FighterView, input: InputState, deltaMs = 0, reducedEffects = false) {
     this.trackVelocity(state, state.phase === 'running' ? Math.min(0.1, deltaMs / 1000) : 0);
     this.updateAura(state, Math.min(0.1, deltaMs / 1000), reducedEffects); this.updateStroke(state, Math.min(0.1, deltaMs / 1000), reducedEffects);
     if (state.hero !== 'kai') { this.syncHero(state, input, deltaMs, reducedEffects); this.syncWorld(state, deltaMs, reducedEffects); return; }
