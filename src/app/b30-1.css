@@ -1,15 +1,15 @@
 /* B30.1 closeout: Mastery layout, Records surfaces. */
 
 /* Mastery: bounded two-column grid (list ~32%, detail the rest). The old flex row let the rail inherit .b29-scroll sizing and left a dead gulf. */
-.ar-split { display: grid; grid-template-columns: minmax(calc(230 * var(--u)), 32%) minmax(0, 1fr); gap: calc(14 * var(--u)); align-items: stretch; }
-.ar-split > .ar-rail { width: auto; min-width: 0; flex: none; overflow-y: auto; padding-right: calc(4 * var(--u)); }
-.ar-split > .ar-detail { min-width: 0; min-height: 0; flex: none; overflow: hidden; background: linear-gradient(180deg, rgba(9, 17, 27, .94), rgba(5, 10, 17, .94)); border: 1px solid color-mix(in srgb, var(--acc) 40%, #1b2d38); border-top: calc(3 * var(--u)) solid var(--acc); }
-.ar-split .ar-form { padding: calc(8 * var(--u)) calc(12 * var(--u)); background: linear-gradient(90deg, rgba(10, 20, 31, .92), rgba(6, 12, 20, .9)); }
-.ar-split .ar-ms { overflow-y: auto; padding-right: calc(4 * var(--u)); }
-.ar-split .ar-milestone { padding: calc(10 * var(--u)) calc(14 * var(--u)); background: linear-gradient(90deg, rgba(14, 24, 34, .9), rgba(6, 12, 20, .9)); }
-.ar-split .ar-milestone.done { background: linear-gradient(90deg, rgba(70, 48, 16, .6), rgba(8, 14, 22, .92)); }
-.ar-split .ar-dhead { padding-bottom: calc(8 * var(--u)); border-bottom: 1px solid rgba(255, 255, 255, .08); }
-@media (max-height: 420px) { .ar-split { grid-template-columns: minmax(calc(210 * var(--u)), 34%) minmax(0, 1fr); gap: calc(8 * var(--u)); } }
+.arv-split { display: grid; grid-template-columns: minmax(calc(230 * var(--u)), 32%) minmax(0, 1fr); gap: calc(14 * var(--u)); align-items: stretch; }
+.arv-split > .ar-rail { width: auto; min-width: 0; flex: none; overflow-y: auto; padding-right: calc(4 * var(--u)); }
+.arv-split > .ar-detail { min-width: 0; min-height: 0; flex: none; overflow: hidden; background: linear-gradient(180deg, rgba(9, 17, 27, .94), rgba(5, 10, 17, .94)); border: 1px solid color-mix(in srgb, var(--acc) 40%, #1b2d38); border-top: calc(3 * var(--u)) solid var(--acc); }
+.arv-split .ar-form { padding: calc(8 * var(--u)) calc(12 * var(--u)); background: linear-gradient(90deg, rgba(10, 20, 31, .92), rgba(6, 12, 20, .9)); }
+.arv-split .ar-ms { overflow-y: auto; padding-right: calc(4 * var(--u)); }
+.arv-split .ar-milestone { padding: calc(10 * var(--u)) calc(14 * var(--u)); background: linear-gradient(90deg, rgba(14, 24, 34, .9), rgba(6, 12, 20, .9)); }
+.arv-split .ar-milestone.done { background: linear-gradient(90deg, rgba(70, 48, 16, .6), rgba(8, 14, 22, .92)); }
+.arv-split .ar-dhead { padding-bottom: calc(8 * var(--u)); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+@media (max-height: 420px) { .arv-split { grid-template-columns: minmax(calc(210 * var(--u)), 34%) minmax(0, 1fr); gap: calc(8 * var(--u)); } }
 
 /* Records: opaque dark surfaces, a real gutter under the tabs, 4-up when wide and 2-up when not, content scrolls on its own. */
 .pa-archives .pa-scroll, .pa-col .pa-scroll { padding: 0 calc(4 * var(--u)) calc(8 * var(--u)) 0; }
@@ -22,7 +22,7 @@
 .pa-runner dl div { background: rgba(255, 255, 255, .05); }
 .pa-arena.b29-panel, .pa-feats li, .pa-arena { background: linear-gradient(180deg, rgba(10, 18, 28, .97), rgba(5, 10, 17, .97)); }
 @media (max-height: 420px) { .pa-runners { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .pa-runner header img { width: calc(40 * var(--u)); height: calc(40 * var(--u)); } }
-.ar-split > .ar-detail { max-width: none; margin: 0; justify-content: flex-start; justify-self: stretch; width: auto; animation: none; border-right: 1px solid color-mix(in srgb, var(--acc) 40%, #1b2d38); padding: calc(12 * var(--u)) calc(16 * var(--u)); gap: calc(10 * var(--u)); }
+.arv-split > .ar-detail { max-width: none; margin: 0; justify-content: flex-start; justify-self: stretch; width: auto; animation: none; border-right: 1px solid color-mix(in srgb, var(--acc) 40%, #1b2d38); padding: calc(12 * var(--u)) calc(16 * var(--u)); gap: calc(10 * var(--u)); }
 
 /* ---- pause: dark command surface, crest + summary left, build and ranked actions right ---- */
 .pz { background: radial-gradient(ellipse at 50% 45%, rgba(3, 7, 13, .55), rgba(2, 4, 8, .9) 85%); backdrop-filter: blur(4px) saturate(.7) brightness(.8); display: grid; place-items: center; }
