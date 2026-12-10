@@ -8,7 +8,7 @@
 .cv-menu *, .cv-stage * { box-sizing: border-box; }
 .cv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cv-ico { width: 1.5em; height: 1.5em; object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px #000a); }
-kbd { font: 700 0.8em var(--sans); padding: 0 0.4em; border: 1px solid #ffffff44; border-bottom-width: 2px; border-radius: 4px; background: #0006; }
+:where([class^="cv-"], [class*=" cv-"]) kbd { font: 700 0.8em var(--sans); padding: 0 0.4em; border: 1px solid #ffffff44; border-bottom-width: 2px; border-radius: 4px; background: #0006; }
 
 /* ------------------------------------------------------------------ buttons and controls: each kind looks like what it does */
 .cv-btn { appearance: none; font: 700 max(12px, calc(14 * var(--cu))) var(--sans); letter-spacing: .12em; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .6em; padding: .7em 1.2em; min-height: max(36px, calc(42 * var(--cu))); border-radius: 3px; border: 1px solid #ffffff2a; background: linear-gradient(180deg, #2a2142, #1a1430); transition: transform .12s, background .12s, border-color .12s, box-shadow .12s; position: relative; }

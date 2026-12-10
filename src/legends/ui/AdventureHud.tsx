@@ -15,7 +15,7 @@ export function BossPanel({ ctl, onInspect }: { ctl: DuelController; onInspect: 
   const adv = ctl.options.adventure, pve = ctl.view.pve; if (!adv || !pve) return null;
   const boss = bossOf(pve.boss), passive = pve.passive ? CARD[pve.passive] : null, next = adv.pve.phases?.[pve.phase] ?? null, foe = ctl.view.players[THEM];
   return <aside className={`lg-ad-boss ${boss ? 'boss' : ''}`} data-testid="lg-boss-panel" data-boss={pve.boss} data-phase={pve.phase} aria-label={`Encounter rules: ${pve.name}`}>
-    {boss && ART.has(boss.art) && <span className="portrait" aria-hidden="true" style={{ backgroundImage: `url(${artUrl(boss.art)})` }}/>}
+    {boss && ART.has(boss.art) && <span className="lg-ad-portrait" aria-hidden="true" style={{ backgroundImage: `url(${artUrl(boss.art)})` }}/>}
     <b className="name">{pve.name}</b>
     {boss && <small className="title">{boss.title}</small>}
     {pve.phases > 0 && <span className="pips" aria-label={`Phase ${pve.phase + 1} of ${pve.phases + 1}`}>{Array.from({ length: pve.phases + 1 }, (_, i) => <i key={i} className={i < pve.phase ? 'done' : i === pve.phase ? 'now' : ''}/>)}<em>PHASE {pve.phase + 1}</em></span>}
