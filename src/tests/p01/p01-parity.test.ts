@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { allTraces } from './traces';
+
+/** Phase 01 behaviour lock: digests captured on the pre-refactor build (27a5738). Re-capture only for a documented, intended correction: P01_TRACE_OUT=<file> npx vitest run src/tests/p01 */
+const FILE = new URL('./p01-baseline.json', import.meta.url);
+describe('Perfection P01 cross-engine deterministic parity', () => {
+  it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {
+    const now = allTraces();
+    if (process.env.P01_TRACE_OUT) { writeFileSync(process.env.P01_TRACE_OUT, JSON.stringify(now, null, 1)); return; }
+    expect(existsSync(FILE)).toBe(true);
+    const base = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, string[]>;
+    expect(Object.keys(now).sort()).toEqual(Object.keys(base).sort());
+    for (const k of Object.keys(base)) expect(now[k], k).toEqual(base[k]);
+  }, 300000);
+});
