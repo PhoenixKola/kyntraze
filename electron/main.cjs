@@ -1,7 +1,7 @@
 'use strict';
 /** KYNTRAZE desktop shell. No gameplay lives here: it only hosts the same Vite build (dist/) in a locked-down window.
  *  Packaged: dist/ is served from a private app://kyntraze origin (standard + secure + fetch-capable), so the game's absolute /art and /audio URLs resolve exactly like on a web server and localStorage has one stable origin across launches and updates.
- *  Dev: only the loopback Vite server (127.0.0.1) is ever loaded. No preload and no IPC: the renderer needs no native API. */
+ *  Dev: only the loopback Vite server (127.0.0.1) is ever loaded. The preload exposes one thing over IPC, read / set the online game-server address, which main validates; no other native API reaches the renderer. */
 const { app, BrowserWindow, Menu, protocol, session, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -30,7 +30,7 @@ let serverOrigin = DEFAULT_SERVER;
 function loadServer() { try { serverOrigin = safeServer(JSON.parse(fs.readFileSync(NET_FILE(), 'utf8')).url) || DEFAULT_SERVER; } catch { serverOrigin = DEFAULT_SERVER; } if (process.env.KYNT_SERVER_URL) serverOrigin = safeServer(process.env.KYNT_SERVER_URL) || serverOrigin; }
 const httpOf = o => (o ? o.replace(/^wss:/, 'https:').replace(/^ws:/, 'http:') : '');
 const CSP_BASE = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' data: https://fonts.gstatic.com",
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
   "img-src 'self' data: blob:", "media-src 'self' blob: data:", "@@CONNECT@@", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
 ];
 const cspNow = () => CSP_BASE.map(d => (d === '@@CONNECT@@' ? `connect-src 'self' blob: data: ws://127.0.0.1:* ws://localhost:*${serverOrigin ? ` ${serverOrigin} ${httpOf(serverOrigin)}` : ''}` : d)).join('; ');
