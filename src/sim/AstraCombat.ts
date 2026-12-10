@@ -7,7 +7,6 @@ import { isBoss } from '../content/enemies';
 import { ACT, ASTRA, EV } from '../content/astraKit';
 import { aimDir, driveGain, hand, newCast, nearest, pickGround, push, type HeroCombat } from './HeroSystem';
 import { byDistId, emit as emitFx, fixed } from './SoraCombat';
-import { registeredOdTick } from './HeroOverdrive';
 
 export interface AstraShard { id: number; x0: number; y0: number; tid: number; tx: number; ty: number; t: number; hitT: number; dur: number; dmg: number; hit: boolean; last: boolean; n: number }
 export interface AstraOrbit { cx?: number; cy?: number; fire: number; inner: number; t: number; dur: number; n: number; r: number; f: number; ang0: number; omega: number; hitCd: Record<number, number>; released: boolean; dirX: number; dirY: number }
@@ -216,7 +215,7 @@ function updateFlight(s: GameState, dt: number) {
 }
 function tick(s: GameState, dt: number) {
   const p = s.player;
-  registeredOdTick(s, dt); p.sigCd = Math.max(0, p.sigCd - dt);
+  p.sigCd = Math.max(0, p.sigCd - dt);
   if (p.hp <= 0 || s.cinema) { if (s.hx.ax) s.hx.ax = undefined; if (p.flyT > 0) { p.flyT = 0; p.air = 0; } return; }
   updateFlight(s, dt);
   const a = s.hx.ax; const c = s.hx.act;

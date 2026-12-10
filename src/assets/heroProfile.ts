@@ -16,6 +16,7 @@ export interface HeroRenderProfile {
   /** additive effect images under art/fx/<hero>/ */ fx: readonly string[];
   /** the hero's own hit spark (one of `fx`), drawn on every enemy hit; a registered hero never borrows another hero's hit art */ hitFx: string;
   /** a one-shot clip played when Overdrive starts (optional) */ fuseClip?: string;
+  /** the folder under art/fx/ holding `fx` (default: the hero id) */ fxRoot?: string;
 }
 const PROFILES = new Map<string, HeroRenderProfile>();
 export function registerRenderProfile(p: HeroRenderProfile) {
@@ -25,6 +26,7 @@ export function registerRenderProfile(p: HeroRenderProfile) {
   for (const a of ['Idle', 'Run', 'Hurt', 'Death', 'Transform', 'Dash']) if (!p.required.includes(a)) throw new Error(`render profile "${p.hero}": ${a} is a required clip`);
   PROFILES.set(p.hero, p);
 }
+export const profileFxUrl = (p: HeroRenderProfile, n: string) => `/art/fx/${p.fxRoot ?? p.hero}/${n}.png`;
 export const renderProfileOf = (hero: string): HeroRenderProfile | undefined => PROFILES.get(hero);
 /** stages of a registered hero straight from the registry: 0 base, 1..n transformations */
 export const stageCount = (hero: string) => activeRegistry().forms(hero).length;
@@ -44,6 +46,7 @@ export function parseProfileManifest(raw: unknown, dir: Facing, p: HeroRenderPro
   if (!Array.isArray(m.origin_px) || m.origin_px.length !== 2) throw new Error(`hero manifest ${who}: origin_px`); num(m.origin_px[0], `${who} origin x`); num(m.origin_px[1], `${who} origin y`);
   if (!m.root_motion || m.root_motion.baked !== false) throw new Error(`hero manifest ${who}: root_motion.baked must be false`);
   for (const c of p.required) {
+    if (c === 'Transform' && stage === 0) continue;   /* the reveal plays on the sheet of the form being entered, never the base */
     const a = m.animations?.[c]; if (!a || typeof a.sheet !== 'string') throw new Error(`hero manifest ${who}: missing required clip ${c}`);
     num(a.frames, `${who} ${c} frames`); num(a.fps, `${who} ${c} fps`); if (typeof a.loop !== 'boolean') throw new Error(`hero manifest ${who}: ${c} loop`);
     if (a.frame_width !== undefined) { num(a.frame_width, `${who} ${c} frame_width`); num(a.frame_height, `${who} ${c} frame_height`); if (!Array.isArray(a.origin_px) || a.origin_px.length !== 2) throw new Error(`hero manifest ${who}: ${c} origin_px`); }

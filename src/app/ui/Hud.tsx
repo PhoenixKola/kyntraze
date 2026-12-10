@@ -1,4 +1,5 @@
 import { ASH_E, ASH_FORM_INFO, ASH_Q, ASH_R, ASH_V } from '../../content/renEclipse';
+import { activeRegistry, crestPath, portraitPath } from '../../characters/resolve';
 import { REN_E, REN_FORM_INFO, REN_Q, REN_R, REN_V } from '../../content/renCombat';
 import { SORA_E, SORA_FORM_INFO, SORA_Q, SORA_R, SORA_V } from '../../content/soraCombat';
 import { SERA_E, SERA_FORM_INFO, SERA_Q, SERA_R, SERA_V } from '../../content/soraSeraph';
@@ -42,6 +43,10 @@ function Mantle({ k, on, compact }: { k: string; on: boolean; compact: boolean }
   return <div className={`mantle ${vis} b-${name} ${compact ? 'compact' : ''}`} aria-hidden="true" data-testid="od-mantle" data-beast={name}>{compact ? <img className="seg whole" src={src} alt="" draggable={false}/> : <><img className="seg tail" src={src} alt="" draggable={false}/><img className="seg body" src={src} alt="" draggable={false}/><img className="seg head" src={src} alt="" draggable={false}/></>}</div>;
 }
 const FORM_KEY = (hero: string, form: number) => `${hero}${form}`;
+/** a hero's HUD portrait / crest from the registry (form portraits by stage; the transformed crest is the base crest's -form sibling when one is authored) */
+const heroPortrait = (hero: string, form: number) => { const fs = activeRegistry().forms(hero); return portraitPath(hero, fs[Math.min(form, fs.length - 1)]?.stage ?? 0); };
+const heroCrest = (hero: string, formed: boolean) => { const c = crestPath(hero); return formed && c.includes('-crest-base') ? c.replace('-crest-base', '-crest-form') : c; };
+
 export function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = false }: { s: BarView; pad: boolean; onKey?: (code: string) => void; prefix?: string; compact?: boolean; reduced?: boolean }) {
   const [xf, setXf] = useState<0 | 1 | 2>(0), prevForm = useRef<number | null>(null);
   useEffect(() => { const p = prevForm.current; prevForm.current = s.form; if (p === null || p === s.form) return; setXf(s.form === 0 ? 2 : 1); const t = window.setTimeout(() => setXf(0), 850); return () => window.clearTimeout(t); }, [s.form]);
@@ -168,7 +173,7 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
     {hit.n > 0 && <div key={hit.n} className={`hit-vignette ${reduced ? 'calm' : ''}`} data-testid="hit-vignette" style={{ '--k': hit.k } as CSSProperties} aria-hidden="true"/>}
     {s.sinceRevive < 1 && <div className="revive-flash" aria-hidden="true"/>}
     <div className={`hud-panel hud-health ${s.partner ? '' : 'solo'}`} data-hero={s.hero} data-form={`${s.hero}${s.form}`}>
-      <div className={`portrait ${s.form ? 'is-form' : ''} ${f2 ? 'is-form2' : ''} ${f3 ? 'is-form3' : ''}`}><img src={hk ? `${ASSET_BASE}ui/heroes/${U}-portrait-${s.form === 2 ? 'f2' : s.form ? 'f1' : 'base'}.webp` : `${ASSET_BASE}ui/kai-portrait-${f3 ? 'f3' : f2 ? 'f2' : s.form ? 'f1' : 'base'}.png`} alt="" draggable={false}/><img className="crest" src={hk ? `${ASSET_BASE}ui/heroes/${U}-crest-${s.form ? 'form' : 'base'}.webp` : `${ASSET_BASE}ui/kit/crest-${f3 ? 'f3' : f2 ? 'f2' : s.form ? 'f1' : 'base'}.webp`} alt="" draggable={false}/><span className="lvl" aria-label={`Level ${s.level}`}>{s.level}</span>{!s.partner && <i className="lvl-ring" aria-hidden="true"/>}{!s.partner && s.odT > 0 && BEAST[`${s.hero}${s.form}`] && <i className="od-sigil" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}ui/hud/beast_${BEAST[`${s.hero}${s.form}`]}.webp)` }}/>}{s.revives > 0 && <span className="revive-badge" style={{ '--ico': icon('heart') } as CSSProperties} title="Second Wind ready" aria-label="Second Wind ready"/>}</div>
+      <div className={`portrait ${s.form ? 'is-form' : ''} ${f2 ? 'is-form2' : ''} ${f3 ? 'is-form3' : ''}`}><img src={hk ? `${ASSET_BASE}${heroPortrait(U, s.form)}` : `${ASSET_BASE}ui/kai-portrait-${f3 ? 'f3' : f2 ? 'f2' : s.form ? 'f1' : 'base'}.png`} alt="" draggable={false}/><img className="crest" src={hk ? `${ASSET_BASE}${heroCrest(U, s.form > 0)}` : `${ASSET_BASE}ui/kit/crest-${f3 ? 'f3' : f2 ? 'f2' : s.form ? 'f1' : 'base'}.webp`} alt="" draggable={false}/><span className="lvl" aria-label={`Level ${s.level}`}>{s.level}</span>{!s.partner && <i className="lvl-ring" aria-hidden="true"/>}{!s.partner && s.odT > 0 && BEAST[`${s.hero}${s.form}`] && <i className="od-sigil" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}ui/hud/beast_${BEAST[`${s.hero}${s.form}`]}.webp)` }}/>}{s.revives > 0 && <span className="revive-badge" style={{ '--ico': icon('heart') } as CSSProperties} title="Second Wind ready" aria-label="Second Wind ready"/>}</div>
       <div className="vitals">
         <div className={`bar-hp ${low ? 'low' : ''}`} role="progressbar" aria-label="Health" aria-valuenow={Math.ceil(s.hp)} aria-valuemax={Math.ceil(s.maxHp)}>
           <i className="trail" style={{ width: pct(hpFrac * 100) }}/><i className="fill" style={{ width: pct(hpFrac * 100) }}/>

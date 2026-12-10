@@ -27,6 +27,15 @@ export function companionSheetPath(hero: string, stage = 0, mode?: ModeId) {
   const d = need(hero, 'companion', mode), a = d.companion.appearances, f = d.forms.find(x => x.stage === stage); if (!f) throw new AssetResolveError(hero, 'companion', `no form at stage ${stage}`, mode);
   const own = a.find(x => x.form === f.id) ?? a[Math.min(d.forms.indexOf(f), a.length - 1)]; if (!own) throw new AssetResolveError(hero, 'companion', 'no appearance', mode); return `art/fam/${own.sheet}.webp`;
 }
+/** a companion's combat effect sheet (shot / burst / sigil) for the n-th form, named after the appearance sheet the registry declares for it */
+export function companionFxPath(hero: string, formIndex: number, kind: string, mode?: ModeId) {
+  const a = need(hero, 'companion', mode).companion.appearances, own = a[Math.min(Math.max(0, formIndex), a.length - 1)]; if (!own) throw new AssetResolveError(hero, 'companion', 'no appearance', mode); return `art/fam/fx_${own.sheet}_${kind}.webp`;
+}
+/** a companion's body sheet for the n-th form, and the frame-size entry it shares in art/fam/manifest.json (the sheet name without its _f<n> suffix) */
+export function companionBody(hero: string, formIndex: number, mode?: ModeId) {
+  const a = need(hero, 'companion', mode).companion.appearances, own = a[Math.min(Math.max(0, formIndex), a.length - 1)]; if (!own) throw new AssetResolveError(hero, 'companion', 'no appearance', mode);
+  return { url: `art/fam/${own.sheet}.webp`, manifest: own.sheet.replace(/_f\d+$/, '') };
+}
 export const fusionArtPath = (hero: string, kind: 'wrap' | 'crest' | 'flare', mode?: ModeId) => `art/${need(hero, 'fusion', mode).fusion.art}_${kind}.webp`;
 /** an optional cosmetic role: a missing character gives null (the caller draws its explicit neutral placeholder), never another hero's art */
 export const optionalAsset = <T>(f: () => T): T | null => { try { return f(); } catch (e) { if (e instanceof AssetResolveError) return null; throw e; } };

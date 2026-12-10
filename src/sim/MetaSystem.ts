@@ -103,7 +103,7 @@ export function finalizeRun(prev: MetaState, r: RunResult): { meta: MetaState; r
   const run: RunResult = { ...r, seconds, kills };
   const c = m.counters; c.runs++; c.kills = Math.min(1e9, c.kills + kills); if (r.won) c.wins++; else c.deaths++; c.wardenKills += r.wardenKills > 0 ? 1 : 0; c.seraphKills += r.seraphKills > 0 ? 1 : 0;
   const a = m.arenas[r.arena]; a.runs++; if (r.won) a.wins++; a.bestSeconds = Math.max(a.bestSeconds, Math.floor(seconds)); a.bestScore = Math.max(a.bestScore, clampInt(r.score, 0, 1e9)); a.bestLevel = Math.max(a.bestLevel, clampInt(r.level, 0, 1e4)); a.wardenKills += r.wardenKills > 0 ? 1 : 0; a.seraphKills += r.seraphKills > 0 ? 1 : 0;
-  { const hid: HeroId = isHeroId(r.hero) ? r.hero : 'kai', h = m.heroes[hid]; h.runs++; if (r.won) h.wins++; h.bestSeconds = Math.max(h.bestSeconds, Math.floor(seconds)); h.wardenKills += r.wardenKills > 0 ? 1 : 0; }
+  { const hid: HeroId = isHeroId(r.hero) ? r.hero : 'kai', h = m.heroes[hid] ??= { runs: 0, wins: 0, bestSeconds: 0, wardenKills: 0 }; h.runs++; if (r.won) h.wins++; h.bestSeconds = Math.max(h.bestSeconds, Math.floor(seconds)); h.wardenKills += r.wardenKills > 0 ? 1 : 0; }
   const lines = computeEarnings(run), newFeats: FeatId[] = [], newMastery: string[] = [];
   const earn = (id: FeatId, ok: boolean) => { if (ok && m.feats[id] === undefined) { m.feats[id] = c.runs; newFeats.push(id); lines.push({ label: `FEAT · ${FEAT_BY_ID[id].name}`, marks: FEAT_BY_ID[id].reward }); } };
   earn('first_run', c.runs >= 1); earn('warden_down', c.wardenKills >= 1); earn('first_win', c.wins >= 1); earn('gloam_win', m.arenas.gloam.wins >= 1); earn('ashen_win', m.arenas.ashen.wins >= 1); earn('wins5', c.wins >= 5);

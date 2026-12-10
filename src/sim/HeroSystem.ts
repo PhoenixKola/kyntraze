@@ -1,4 +1,5 @@
 import { clearMasteryTransient } from './mastery/hooks';
+import { registeredOdTick } from './HeroOverdrive';
 import { asAuto } from './mastery/hooks';
 import { strikeHand } from './Strike';
 import { hasLegacyRushKit } from './heroProgress';
@@ -407,7 +408,7 @@ function updateOrbs(s: GameState, dt: number) {
 
 /* ------------------------------------------------------------------ per-tick update */
 export function updateHero(s: GameState, dt: number) {
-  const h = s.hx; h.t += dt; combatOf(s.hero)?.tick?.(s, dt); updateRenCombat(s, dt); updateSoraCombat(s, dt); updateVexCombat(s, dt);
+  const h = s.hx; h.t += dt; registeredOdTick(s, dt); combatOf(s.hero)?.tick?.(s, dt);   /* the shared Overdrive countdown of every registered hero (a no-op without a spec), before the hero's own tick */ updateRenCombat(s, dt); updateSoraCombat(s, dt); updateVexCombat(s, dt);
   if (s.hero === 'vex') updateVexMarks(s, dt);
   for (const r of h.rings) r.t += dt; h.rings = h.rings.filter(r => r.t < r.dur);
   for (const a of h.arcs) a.t += dt; h.arcs = h.arcs.filter(a => a.t < a.dur);

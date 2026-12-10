@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { registeredOdStart } from '../../sim/HeroOverdrive';
 import { fixtureHero, soloHero, quadHero } from './fixtures';
 import { installFixtureHeroes, FIXTURE_BASE } from './fixtureRuntime';
 import { quiet, run, idle } from '../b22util';
@@ -46,8 +47,9 @@ describe('B64.1 fixture hero through the real Rush simulation', () => {
   });
   it('the companion assists with its own registered style while the auto weapon is parked, fuses during Overdrive and returns', () => {
     const { sim, s } = hero('fixture-hero'); const e = foe(s, 200); run(sim, 4); expect(s.fam).toBeTruthy(); expect(e.hp).toBeLessThan(1e6);
-    s.player.odT = 3; run(sim, 1); expect(s.fam?.mode === 'merge' || s.fam?.mode === 'gone').toBe(true);
-    s.player.odT = 0; run(sim, 0.3); expect(s.fam?.mode).toBe('reform'); run(sim, 2); expect(['follow', 'windup', 'strike']).toContain(s.fam?.mode);
+    s.player.drive = 100; expect(activateForm(s, 1)).toBe(true); run(sim, 3.5); s.player.odMeter = 100; expect(registeredOdStart(s)).toBe(true);   // the test-only Overdrive, started on its real lifecycle
+    run(sim, 1); expect(s.fam?.mode === 'merge' || s.fam?.mode === 'gone').toBe(true);
+    run(sim, 5.2); expect(s.player.odT).toBe(0); expect(s.fam?.mode).toBe('reform'); run(sim, 2); expect(['follow', 'windup', 'strike']).toContain(s.fam?.mode);
     expect(FAMILIARS['fixture-hero'].id).toBe('fixture-pet');
   });
   it('ability and form lifecycle survives death, retry and a stage transfer without leaking a shipped hero\'s state', () => {

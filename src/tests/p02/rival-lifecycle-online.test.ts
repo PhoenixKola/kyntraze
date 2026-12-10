@@ -36,15 +36,17 @@ describe('P02 B: the rival\'s full lifecycle reaches both online clients', () =>
       a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true }); await a.wait(m => m.t === 'room' && m.state === 'running');
       const room = srv.rooms.get(r.code as string)!, sim = room.sim!, s = sim.state; protect(room); s.time = RIVAL_WARMUP - 0.01;
       const order: string[] = [];
-      for (let chunk = 0; chunk < 500 && !(s.nem && s.nem.defeatedAt >= 0); chunk++) {
-        for (let i = 0; i < 30; i++) {
+      for (let chunk = 0; chunk < 1500 && !(s.nem && s.nem.defeatedAt >= 0); chunk++) {
+        for (let i = 0; i < 10; i++) {
           protect(room); const e = s.enemies.find(x => isRival(x.kind) && x.hp > 0), id0 = s.nextId;
           if (e && e.hp > e.maxHp * 0.3 && !e.ai?.invuln) damageEnemy(s, e, e.hp - e.maxHp * 0.3);
           if (e && order.includes('reform') && !e.ai?.invuln) damageEnemy(s, e, e.hp + 1);
           sim.step(1 / 60, idle, idle);
           for (const v of s.enemyEvents) if (v.id >= id0 && v.kind === 'nemesis' && v.tag) { const k = v.tag.split(':')[0]; if (!order.includes(k)) order.push(k); }
         }
-        await sleep(15);
+        /* every chunk is seen by both clients before the next: a snapshot carries the last 40 events, so a slow (loaded) send rate can never skip one */
+        if (room.state !== 'running' || s.phase !== 'running' || (s.nem && s.nem.defeatedAt >= 0)) break;   // the room ends with the duel and stops snapshotting
+        const na = a.msgs.length, nb = b.msgs.length; await a.wait(m => m.t === 'snap' && a.msgs.indexOf(m) >= na, 8000); await b.wait(m => m.t === 'snap' && b.msgs.indexOf(m) >= nb, 8000);
       }
       expect(s.nem!.defeatedAt).toBeGreaterThanOrEqual(0);
       expect(order.indexOf('phase')).toBeGreaterThanOrEqual(0); expect(order.indexOf('fusion')).toBeGreaterThan(order.indexOf('phase')); expect(order.indexOf('reform')).toBeGreaterThan(order.indexOf('fusion'));
