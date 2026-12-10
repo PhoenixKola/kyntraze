@@ -1,4 +1,4 @@
-/** B23: everything the HUD ability bar needs for ONE fighter, read from a state with that fighter active (the second co-op fighter is computed with `inSlot(s, 1, ...)`, an online partner from a state view built on their snapshot). Same expressions the first player's snapshot uses, so both bars always agree with the sim. */
+/** B23: everything the HUD ability bar needs for ONE fighter, read from that fighter's view (the second co-op fighter through a read-only FighterProjection, an online partner from a state view built on their snapshot). Same expressions the first player's snapshot uses, so both bars always agree with the sim. */
 import { REN_E, REN_R } from '../content/renCombat';
 import { SORA_E, SORA_R } from '../content/soraCombat';
 import { VEX1_E, VEX1_R, VEX2_E, VEX2_R } from '../content/vexCombat';

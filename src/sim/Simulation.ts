@@ -175,7 +175,9 @@ export class Simulation {
   stats() { const s = this.state; return gradeRun({ seed: s.seed, survivalSeconds: s.time, kills: s.kills, level: s.player.level, victory: s.phase === 'victory', bosses: s.bossesDefeated }); }
 
   /* ------------------------------------------------------------------ B22.6 party step */
-  private stepParty(dt: number, inputs: [InputState, InputState]) {
+  /** slot 0 is active again whenever the step returns, even when it throws, so readers outside the step (renderer, snapshots) always see slot 0 in the live fields */
+  private stepParty(dt: number, inputs: [InputState, InputState]) { try { this.stepPartyInner(dt, inputs); } finally { swapTo(this.state, 0); } }
+  private stepPartyInner(dt: number, inputs: [InputState, InputState]) {
     const s = this.state, P = s.party!; s.time += dt; P.shared.time = s.time;
     const evStart = s.abilityEvents.length;
     for (let i = 0; i < P.slots.length; i++) {

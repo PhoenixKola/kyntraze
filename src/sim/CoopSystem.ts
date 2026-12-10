@@ -49,7 +49,7 @@ export function inSlot<T>(s: GameState, i: number, fn: () => T): T { const p = s
 /** Calls `fn` once per standing fighter (that fighter active); stops early when `fn` returns true. Solo: just once. */
 export function eachTarget(s: GameState, fn: () => boolean | void) {
   const p = s.party; if (!p) { fn(); return; }
-  const prev = p.cur; for (let i = 0; i < p.slots.length; i++) { if (!standing(s, i)) continue; swapTo(s, i); if (fn() === true) break; } swapTo(s, prev);
+  const prev = p.cur; try { for (let i = 0; i < p.slots.length; i++) { if (!standing(s, i)) continue; swapTo(s, i); if (fn() === true) break; } } finally { swapTo(s, prev); }
 }
 /** The standing fighter nearest to a point; ties go to slot 0. */
 export function nearestSlot(s: GameState, x: number, y: number): number {
