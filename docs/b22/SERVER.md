@@ -16,7 +16,7 @@ In the game: Mode Select -> ONLINE CO-OP -> server `ws://127.0.0.1:2567` (plain 
 npx esbuild src/server/main.ts --bundle --platform=node --format=esm --outfile=dist-server/server.mjs
 node dist-server/server.mjs
 ```
-Env: `PORT` (2567), `KYNT_DATA` (path of the results JSON, e.g. `/data/results.json`), `KYNT_ORIGINS` (comma list of allowed browser origins), `KYNT_MAX_ROOMS` (100). Node >= 20.19 (22 tested). Health: `GET /health`. Boards: `GET /leaderboard?mode=classic&party=2&limit=20&offset=0`.
+Env: `PORT` (2567), `KYNT_DATA` (path of the results JSON, e.g. `/data/results.json`), `KYNT_ORIGINS` (comma list of allowed browser origins), `KYNT_MAX_ROOMS` (100), `KYNT_MAX_CONNS` (400), `KYNT_TRUST_PROXY=1` behind a proxy such as Render (the Rush endpoint, like every other mode, caps connections per address at 10, closes a socket that sends no hello within 10 s, locks an address out of joining for 2 minutes after 6 wrong codes in a minute, and closes a lobby nobody has spoken in for 15 minutes). Node >= 20.19 (22 tested). Health: `GET /health`. Boards: `GET /leaderboard?mode=classic&party=2&limit=20&offset=0`.
 
 ## TLS / wss (required in production)
 The server speaks plain WebSocket. Put it behind a TLS-terminating reverse proxy and publish `wss://`. Caddy example:
