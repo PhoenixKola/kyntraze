@@ -130,3 +130,28 @@ test('Legends: the fixture deck is chosen in the real deck list, its champion is
   expect(forms).toEqual(expect.arrayContaining([`${H}_f1`, `${H}_f2`, `${H}_od`])); expect(merged).toBe(true); expect(returned).toBe(true);
   await expect(champion).toHaveAttribute('data-form', `${H}_f2`); expect(e).toEqual([]); expect(miss).toEqual([]);
 });
+
+test('Convergence: the fixture hero and its companion are bought from the real shop, fielded, fight real rounds, transform, merge and reform', async ({ page }) => {
+  test.setTimeout(420_000); const e = errs(page), miss = missing(page);
+  const cv = (code: string) => page.evaluate(async (c) => { const h = (window as unknown as { __CV_MATCH__: { match: unknown; refresh: () => void } }).__CV_MATCH__; const r = new Function('m', `return (${c})(m)`)(h.match); h.refresh(); return r; }, code);
+  await page.goto('/harness/fixture.html?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor();
+  await page.getByTestId('cv-play').click(); await page.getByTestId('cv-start').click(); await page.getByTestId('cv-trial').waitFor(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 15000 });
+  await cv(`m => { const s = m.seats[0]; s.aether = 40; s.shop = ['${H}', 'fixture-sprite', 'lancer', 'cantor', 'scribe']; }`);   // labelled: the shop is forced to offer the test pair
+  await page.getByTestId('cv-offer-0').click(); await page.waitForTimeout(200); await page.getByTestId('cv-bench-0').locator('button').click(); await page.getByTestId('cv-cell-45').click();
+  await page.getByTestId('cv-offer-1').click(); await page.waitForTimeout(200); await page.getByTestId('cv-bench-0').locator('button').click(); await page.getByTestId('cv-cell-46').click();
+  await page.waitForTimeout(800); await shot(page, 'convergence-placed');
+  expect(await cv(`m => Object.values(m.seats[0].board).map(u => m.seats[0].pieces[u].def).sort()`)).toEqual(['fixture-sprite', H].sort());
+  await page.evaluate(() => { const w = window as unknown as { __CV_QA__: { scene: { play: (...a: unknown[]) => unknown } }; __cvEv: { kind: string; ability: string }[][] }; w.__cvEv = []; const sc = w.__CV_QA__.scene, p = sc.play.bind(sc); sc.play = (r: unknown, ...rest: unknown[]) => { w.__cvEv.push((r as { events: { kind: string; ability: string }[] }).events.map(v => ({ kind: v.kind, ability: v.ability }))); return p(r, ...rest); }; });
+  const kinds = new Set<string>(), formAbilities = new Set<string>(); let rounds = 0;
+  for (; rounds < 8 && !(kinds.has('form') && kinds.has('merge') && kinds.has('reform')); rounds++) {
+    await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'prep', { timeout: 30000 }); await cv(`m => { m.seats[0].integrity = Math.max(m.seats[0].integrity, 60); }`);   // labelled: the trial cannot end before the pair has fought
+    await page.getByTestId('cv-ready').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'combat', { timeout: 15000 });
+    if (rounds === 0) { await page.waitForTimeout(4000); await shot(page, 'convergence-combat'); }
+    await page.getByTestId('cv-ctl-skip').click().catch(() => undefined); await expect(page.getByTestId('cv-result')).toBeVisible({ timeout: 120000 });
+    for (const ev of await page.evaluate(() => (window as unknown as { __cvEv: { kind: string; ability: string }[][] }).__cvEv.at(-1) ?? [])) { kinds.add(ev.kind); if (ev.kind === 'form') formAbilities.add(ev.ability); }
+    await page.getByTestId('cv-next').click();
+  }
+  report('fixture-convergence.json', { rounds, kinds: [...kinds], formAbilities: [...formAbilities], errors: e, missing: miss });
+  expect([...formAbilities], 'the fixture itself transformed through both forms').toEqual(expect.arrayContaining(['fx_ascent', 'fx_zenith']));
+  expect([...kinds]).toEqual(expect.arrayContaining(['spawn', 'form', 'merge', 'reform'])); expect(e).toEqual([]); expect(miss).toEqual([]);
+});

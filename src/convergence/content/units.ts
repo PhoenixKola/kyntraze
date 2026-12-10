@@ -17,6 +17,7 @@ export interface AbilityParams {
 export interface Ability { id: string; name: string; family: Family; /** percent of attack (damage) or of max HP (heal/shield) */ power: number; windup: number; recover: number; p: AbilityParams }
 export interface UnitDef {
   id: string; name: string; tier: 1 | 2 | 3 | 4 | 5; origin: Origin; role: Role; hero?: string; familiar?: string; foe?: string; summon?: boolean;
+  /** the ability icon under art/convergence/abilities (default: the unit id) */ icon?: string;
   hp: number; atk: number; type: DmgType; armor: number; resist: number; range: number; target: Policy;
   /** ticks (20 per second): attack windup to impact, recovery after, ticks to cross one cell, starting energy */ windup: number; recover: number; move: number; energy: number;
   /** display height in cell widths, feet to crown */ h: number; ability: Ability; blurb: string; counter: string;
