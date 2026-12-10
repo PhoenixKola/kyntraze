@@ -164,6 +164,7 @@ function strike(state: GameState, h: Hazard) {
   state.lastHazardOwner = h.owner;
   if (p.invulnerable > 0 && p.dashRemaining > 0 && !h.dodged && h.owner > 0) { h.dodged = true; onDodgedHazard(state, h); }
   damagePlayer(state, h.damage, h.tag, { x: h.x, y: h.y }, h.owner);
+  state.lastHazardOwner = undefined;   // the owner belongs to this strike only: later ownerless damage (contact, bolts) must not inherit it
 }
 /** Singularity pull: bounded force and bounded total displacement per well, so an escape route always exists and control is never lost. */
 function pullPlayer(state: GameState, h: Hazard, dt: number) {
