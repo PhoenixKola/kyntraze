@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fixtureHero, quadHero } from '../characters/fixtures';
 import { installFixtureHeroes } from '../characters/fixtureRuntime';
 import { quiet } from '../b22util';
+import { spawnEvent } from '../../sim/LivingFractures';
+import { CLASSIC_PLAN, withLiving } from '../../b22/plan';
 import { LEGACY_RUSH_KITS, hasLegacyRushKit, progressConfig, UNLOCK_ALL_PROGRESS } from '../../sim/heroProgress';
 import { registerOverdrive, hasOverdrive } from '../../sim/HeroOverdrive';
 import { registerUltimateTimeline } from '../../sim/UltimateSystem';
@@ -52,4 +54,7 @@ describe('P01 closeout A26: synthetic heroes go through the generic paths withou
     const q = runWith('fixture-quad', { ...sv, earned: { 'fixture-quad': 3 } } as SaveV1); expect(q.earnedStage).toBe(3); expect(q.heroFormUnlocked).toBe(true); expect(q.renF2).toBe(false);
     expect(hasLegacyRushKit('fixture-quad')).toBe(false); expect(hasHeroCombat('fixture-hero')).toBe(true);
   });
+  const echo = (hero: string) => { const { s } = quiet({ hero: hero as HeroId, seed: 12, plan: withLiving(CLASSIC_PLAN) }); return { e: spawnEvent(s, 'echo', { x: 1100, y: 700 }), s }; };
+  it('Living Fractures: a shipped hero meets its own echo (control)', () => { expect(echo('ren').e?.hero).toBe('ren'); });
+  it('Living Fractures: a synthetic hero without an authored trial gets no echo instead of a crash', () => { const r = echo('fixture-hero'); expect(r.e).toBeNull(); expect(r.s.lf).toBeTruthy(); });
 });

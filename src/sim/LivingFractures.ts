@@ -187,7 +187,7 @@ const SPAWN: Record<LfKind, Spawner> = {
     }
     return ev;
   },
-  echo(s, lf, reach) { const p = findSite(s, lf, F.echo.clear, reach); if (!p) return null; const hs = heroesIn(s), hero = hs[lf.rng!.int(hs.length)]; return mk(s, 'echo', p.x, p.y, F.echo.zoneR, F.life.echo, { hero, tag: BLESSINGS[hero].name }); },
+  echo(s, lf, reach) { const hs = heroesIn(s).filter(h => Object.prototype.hasOwnProperty.call(BLESSINGS, h)); if (!hs.length) return null; const p = findSite(s, lf, F.echo.clear, reach); if (!p) return null; const hero = hs[lf.rng!.int(hs.length)]; return mk(s, 'echo', p.x, p.y, F.echo.zoneR, F.life.echo, { hero, tag: BLESSINGS[hero].name }); },
 };
 
 /** QA / tests: put one event of `kind` into the world now (optionally at a chosen point), exactly as the director would, without touching the schedule. */
