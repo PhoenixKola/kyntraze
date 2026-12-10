@@ -16,10 +16,16 @@ import { ARENA_PATH } from '../arena/net/protocol';
 import { createArena, type ArenaOpts } from './arena/server';
 
 /** `legends: false` turns the Fracture Legends friend-duel module (path /legends) off. */
-export interface ServerOpts { port?: number; dataFile?: string | null; origins?: string[]; maxRooms?: number; legends?: LegendsOpts | false; /** `convergence: false` keeps the path but answers every connection with a plain "switched off" error */ convergence?: ConvergenceOpts | false; /** `beasts: false` answers the /beasts path with a plain "switched off" error */ beasts?: BeastsOpts | false; /** `arena: false` answers the /arena path with a plain "switched off" error */ arena?: ArenaOpts | false }
+export interface ServerOpts { port?: number; dataFile?: string | null; origins?: string[]; maxRooms?: number; legends?: LegendsOpts | false; /** `convergence: false` keeps the path but answers every connection with a plain "switched off" error */ convergence?: ConvergenceOpts | false; /** `beasts: false` answers the /beasts path with a plain "switched off" error */ beasts?: BeastsOpts | false; /** `arena: false` answers the /arena path with a plain "switched off" error */ arena?: ArenaOpts | false;
+  /** Rush endpoint limits, matching the other modes */ maxConns?: number; maxPerIp?: number; helloMs?: number; guessFails?: number; guessWindowMs?: number; guessLockMs?: number; lobbyIdleMs?: number; reapMs?: number; /** read the client address from the last X-Forwarded-For entry (only behind a trusted proxy) */ trustProxy?: boolean }
 export function startServer(o: ServerOpts = {}) {
   const store = new Store(o.dataFile ?? null), rooms = new Map<string, Room>(), maxRooms = o.maxRooms ?? 100, started = Date.now();
   const tokens = new Map<string, { room: Room; player: Player }>();
+  const cfg = { maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, hello: o.helloMs ?? 10_000, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, lobbyIdle: o.lobbyIdleMs ?? 900_000, reap: o.reapMs ?? 30_000 };
+  const perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(); let conns = 0;
+  const drop = (r: Room) => { rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) tokens.delete(k); r.destroy(); };
+  const guessBlocked = (ip: string) => (guesses.get(ip)?.lockedUntil ?? 0) > Date.now();
+  const noteGuess = (ip: string) => { const t = Date.now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < cfg.guessWindow); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
   const lg = o.legends === false ? null : createLegends({ origins: o.origins, ...o.legends });
   const cv = createConvergence({ origins: o.origins, ...(o.convergence || {}), enabled: o.convergence !== false });
   const ar = createArena({ origins: o.origins, ...(o.arena || {}), enabled: o.arena !== false });
@@ -32,11 +38,16 @@ export function startServer(o: ServerOpts = {}) {
     res.writeHead(404); res.end();
   });
   const send = (c: WsConn, m: ServerMsg) => c.send(JSON.stringify(m));
-  attachWs(http, (c) => {
+  attachWs(http, (c, req) => {
+    const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : '') || c.remote || 'unknown';
+    if (conns >= cfg.maxConns || (perIp.get(ip) ?? 0) >= cfg.maxPerIp) { send(c, { t: 'error', code: 'server_full', msg: 'Too many connections' }); c.close(1013); return; }
+    conns++; perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
     let name = '', unlock = false, me: { room: Room; player: Player } | null = null, hello = false, bucket = 200, last = Date.now(), strikes = 0;
+    const helloTimer = setTimeout(() => { if (!hello) { send(c, { t: 'error', code: 'bad_state', msg: 'no hello' }); c.close(1008); } }, cfg.hello); helloTimer.unref?.();
     c.onMessage = text => {
       const now = Date.now(); bucket = Math.min(200, bucket + ((now - last) / 1000) * 140); last = now; if (--bucket < 0) { if (++strikes > 3) { send(c, { t: 'error', code: 'rate_limit', msg: 'slow down' }); c.close(1008); } return; }
       const m = parseClient(text); if (!m) { if (++strikes > 20) c.close(1003); send(c, { t: 'error', code: 'bad_message', msg: 'malformed message' }); return; }
+      if (me) me.room.idle = 0;
       if (m.t === 'ping') { send(c, { t: 'pong', n: m.n }); return; }
       if (!hello) {
         if (m.t !== 'hello') return; if (m.v !== PROTOCOL_VERSION) { send(c, { t: 'error', code: 'version', msg: `Update required: server protocol ${PROTOCOL_VERSION}` }); c.close(1002); return; }
@@ -47,20 +58,24 @@ export function startServer(o: ServerOpts = {}) {
       if (m.t === 'create') {
         if (me || rooms.size >= maxRooms) { send(c, { t: 'error', code: me ? 'bad_state' : 'room_full', msg: 'cannot create' }); return; }
         let code = newCode(); while (rooms.has(code)) code = newCode(); const arena = isArenaId(m.arena) ? m.arena : 'gloam';
-        const room = new Room(code, m.mode, arena, !!m.lf && m.mode !== 'boss_rush', store, r => { rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) tokens.delete(k); r.destroy(); }, !!m.ma && m.mode !== 'boss_rush');
+        const room = new Room(code, m.mode, arena, !!m.lf && m.mode !== 'boss_rush', store, drop, !!m.ma && m.mode !== 'boss_rush');
         rooms.set(code, room); const p = room.add(name, m.hero, c, unlock)!; me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
       }
       if (m.t === 'join') {
-        const room = rooms.get(m.code); if (!room) { send(c, { t: 'error', code: 'no_room', msg: 'no such room' }); return; } if (me) { send(c, { t: 'error', code: 'bad_state', msg: 'already in a room' }); return; }
+        if (guessBlocked(ip)) { send(c, { t: 'error', code: 'locked', msg: 'Too many wrong codes. Wait a little and try again.' }); return; }
+        const room = rooms.get(m.code); if (!room) { noteGuess(ip); send(c, { t: 'error', code: 'no_room', msg: 'no such room' }); return; } if (me) { send(c, { t: 'error', code: 'bad_state', msg: 'already in a room' }); return; }
         const p = room.add(name, m.hero, c, unlock); if (!p) { send(c, { t: 'error', code: 'room_full', msg: 'room is full or already started' }); return; } me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
       }
       if (m.t === 'leave') { if (me) { me.room.leave(me.player); me = null; } return; }
       if (me) me.room.handle(me.player, m); else send(c, { t: 'error', code: 'bad_state', msg: 'not in a room' });
     };
-    c.onClose = () => { if (me) me.room.detach(me.player); };
+    c.onClose = () => { clearTimeout(helloTimer); conns--; const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); if (me) me.room.detach(me.player); };
   }, { origins: o.origins, maxPayload: 4096, accept: p => p !== LEGENDS_PATH && p !== CV_PATH && p !== BEASTS_PATH && p !== ARENA_PATH });
   lg?.attach(http); cv.attach(http); bs.attach(http); ar.attach(http);
-  // room expiry: empty / idle lobbies and finished rooms are reaped
-  const reap = setInterval(() => { for (const r of rooms.values()) { if (r.state === 'lobby') { r.idle += 30; if (r.idle > 900) r.destroy(), rooms.delete(r.code); } } }, 30000); reap.unref?.();
+  // a lobby nobody has spoken in for lobbyIdleMs is closed: its sockets, tokens and code all go (running and ended rooms end themselves)
+  const reap = setInterval(() => {
+    for (const r of [...rooms.values()]) if (r.state === 'lobby') { r.idle += cfg.reap; if (r.idle > cfg.lobbyIdle) { for (const p of r.players) p.conn?.close(1000); drop(r); } }
+    const t = Date.now(); for (const [k, g] of guesses) if (g.lockedUntil < t && !g.fails.some(x => t - x < cfg.guessWindow)) guesses.delete(k);
+  }, cfg.reap); reap.unref?.();
   return new Promise<{ port: number; close: () => void; rooms: Map<string, Room>; store: Store; legends: ReturnType<typeof createLegends> | null; convergence: ReturnType<typeof createConvergence>; beasts: ReturnType<typeof createBeasts>; arena: ReturnType<typeof createArena> }>(resolve => http.listen(o.port ?? 2567, () => { const addr = http.address(); resolve({ port: typeof addr === 'object' && addr ? addr.port : 0, legends: lg, convergence: cv, beasts: bs, arena: ar, close: () => { clearInterval(reap); lg?.close(); cv.close(); bs.close(); ar.close(); for (const r of rooms.values()) r.destroy(); http.close(); http.closeAllConnections?.(); }, rooms, store }); }));
 }

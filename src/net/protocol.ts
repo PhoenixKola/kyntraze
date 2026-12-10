@@ -25,7 +25,7 @@ export type ServerMsg =
   | { t: 'room'; code: string; mode: RoomMode; arena: string; lf: boolean; ma: boolean; state: 'lobby' | 'running' | 'ended'; you: number; players: { name: string; hero: HeroId; ready: boolean; connected: boolean }[] }
   | { t: 'snap'; tick: number; ack: number; s: unknown }
   | { t: 'result'; won: boolean; seconds: number; kills: number; score: number; runId: string; verified: true; rank?: number }
-  | { t: 'error'; code: 'version' | 'bad_message' | 'rate_limit' | 'no_room' | 'room_full' | 'bad_state' | 'forbidden' | 'partner_left'; msg: string }
+  | { t: 'error'; code: 'version' | 'bad_message' | 'rate_limit' | 'no_room' | 'room_full' | 'bad_state' | 'forbidden' | 'partner_left' | 'server_full' | 'locked'; msg: string }
   | { t: 'pong'; n: number };
 
 const fin = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
