@@ -56,11 +56,11 @@ test('local co-op at normal speed (Kai + Sora), then the familiar merge and refo
   const f1 = await transform(page, 1);
   await page.evaluate(() => { const s = (window as unknown as { __KYNT_QA__: QA }).__KYNT_QA__.sim(); s.player.odMeter = 100; });   // labelled: Overdrive meter filled
   const modes: string[] = []; await page.keyboard.press('KeyG');
-  for (let i = 0; i < 60; i++) { const m = await read<string>(page, 'return s.fam ? s.fam.mode : "none";'); if (modes[modes.length - 1] !== m) modes.push(m); await page.waitForTimeout(250); }
+  for (let i = 0; i < 160 && !modes.includes('follow'); i++) { const m = await read<string>(page, 'return s.fam ? s.fam.mode : "none";'); if (modes[modes.length - 1] !== m) modes.push(m); await page.waitForTimeout(250); }
   const t = await read<{ slots: number; kills: number; phase: string; heroes: string[] }>(page, 'return { slots: s.party ? s.party.slots.length : 1, kills: s.kills, phase: s.phase, heroes: s.party ? s.party.slots.map((_, i) => i === s.party.cur ? s.hero : s.party.slots[i].bag.hero) : [s.hero] };');
   report('play-coop-merge.json', { form: f1, modes, ...t, errors: e });
   expect(e).toEqual([]); expect(t.slots).toBe(2); expect(t.heroes).toEqual(['kai', 'sora']); expect(t.kills).toBeGreaterThan(0);
-  expect(modes).toContain('merge'); expect(modes[modes.length - 1]).not.toBe('merge');
+  expect(modes.slice(0, 3)).toEqual(['merge', 'gone', 'reform']); expect(modes).toContain('follow');
 });
 
 test('Mastery run at normal speed (Ren)', async ({ page }) => {
