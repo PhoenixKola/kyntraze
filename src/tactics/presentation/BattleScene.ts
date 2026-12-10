@@ -2,6 +2,8 @@
 import Phaser from 'phaser';
 import { registerContourFilter } from '../../game/render/contourFilter';
 import { ASSET_BASE } from '../../app/assetBase';
+import { growthSheet, viewerLooks } from '../../bonds/cosmetic';
+import type { BondStage } from '../../bonds/model';
 import { ITEM_ABILITIES, ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STATUSES } from '../content';
 import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
@@ -30,6 +32,7 @@ const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 
 const extra = (h: HitEv) => !!(h.counter || h.dot || h.det || h.consume || h.echo || h.pulse || h.execute || h.assist || h.reflected);
 
 export class BattleScene extends Phaser.Scene {
+  /** P02: this device's chosen companion looks for the party, read once per battle */ private looks: Record<string, BondStage> = {};
   readonly heroes = new Map<string, HeroView>(); readonly foes = new Map<string, EnemyView>(); readonly familiars = new Map<string, FamiliarView>(); private readonly mantles = new Map<string, Mantle>(); private clips = new Map<string, ClipSet[]>();
   private busy = false; private dead = false; private sp = 1; private uiG!: Phaser.GameObjects.Graphics; private fb!: Feedback;
   /** transient effect sprites, oldest first: a hard ceiling so no sequence can pile up draw calls */
@@ -78,7 +81,8 @@ export class BattleScene extends Phaser.Scene {
       sets.forEach((set, form) => { for (const clip of CLIPS_USED) { const c = set[clip]; if (c) this.load.spritesheet(heroSheetKey(a.defId, form, clip), heroUrl(a.defId, form, clipSheet(c)), { frameWidth: c.fw, frameHeight: c.fh, endFrame: c.frames - 1 }); } });
     }
     const fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
-    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { const art = FAMILIARS[a.defId].art; this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh }); });
+    this.looks = viewerLooks(this.party().map(a => FAMILIARS[a.defId].art));   // P02: read once per battle; cosmetic only
+    for (const a of this.party()) HEROES[a.defId].forms.forEach((_, f) => { const art = FAMILIARS[a.defId].art, g = growthSheet(art, this.looks[art] ?? 1, f); if (g) this.load.spritesheet(famKey(art, f, g.stage), `${ASSET_BASE}${g.path}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 }); else this.load.spritesheet(famKey(art, f), famUrl(art, f), { frameWidth: fam[art].fw, frameHeight: fam[art].fh }); });
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.build()); this.load.start();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.dead = true; txStop(); txDuck(1); });
     this.events.once(Phaser.Scenes.Events.DESTROY, () => { this.dead = true; });
@@ -91,7 +95,7 @@ export class BattleScene extends Phaser.Scene {
     this.add.image(PX(SW / 2, 0.9), PY(SH / 2 + 4, 0.9), 'tx-bg').setDisplaySize(SW * 1.1, SH * 1.1).setScrollFactor(0.9).setDepth(0).setTint(arena.shade);
     const heroes = this.party(), foes = this.foeActors();
     const hs = heroes.length === 1 ? SLOTS.h1 : heroes.length === 2 ? SLOTS.h2 : SLOTS.h3, fam = this.cache.json.get('tx-fam-manifest') as Record<string, FamSheet>;
-    heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = FAMILIARS[a.defId].art; this.familiars.set(a.id, new FamiliarView(this, h, art, fam[art])); });
+    heroes.forEach((a, i) => { const p = hs[i], h = new HeroView(this, a.id, a.defId, this.clips.get(a.defId)!, p.x, p.y, 'tf/fx_barrier', () => this.sp, a.form); this.heroes.set(a.id, h); const art = FAMILIARS[a.defId].art, g = growthSheet(art, this.looks[art] ?? 1, 0); this.familiars.set(a.id, g ? new FamiliarView(this, h, art, g, g.stage) : new FamiliarView(this, h, art, fam[art])); });
     // a foe that has yet to arrive (its spawn is still to be shown) is created when it does
     const coming = new Set(this.ctl.unseen().flatMap(e => (e.t === 'spawn' ? [e.actor] : [])));
     for (const a of foes) if (!coming.has(a.id)) this.addFoe(a.id);

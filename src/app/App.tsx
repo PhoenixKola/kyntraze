@@ -111,8 +111,8 @@ function onlineResult(net: NetClient, onLobby: () => void): OnlineResultView | u
 }
 /** P02: the online connection's state during a run: a resume in progress (play is frozen, nothing is sent) or a terminal reason with a way out */
 function NetStatusOverlay({ net, onLeave, onLobby }: { net: NetClient; onLeave: () => void; onLobby: () => void }) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { if (net.status !== 'reconnecting') return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [net.status]);
+  const [, tick] = useState(0), now = Date.now();   /* read at render: a value kept from an earlier render would overstate the time left */
+  useEffect(() => { if (net.status !== 'reconnecting') return; const t = setInterval(() => tick(n => n + 1), 500); return () => clearInterval(t); }, [net.status]);
   const them = net.room?.players.find((_, i) => i !== net.room?.you);
   if (net.status === 'reconnecting') return <div className="overlay lv-overlay net-overlay" data-testid="net-reconnecting"><section className="lv-modal" role="status" aria-live="polite"><header className="lv-head"><div><p className="eyebrow">ONLINE</p><h2>CONNECTION LOST · RECONNECTING</h2></div></header>
     <p className="lv-sub">Your seat is held for a short time. Play is frozen on this screen until the connection returns ({Math.max(0, Math.ceil((net.resumeUntil - now) / 1000))} s).</p><div className="lv-actions"><button type="button" className="rx-btn ghost" onClick={onLeave} data-testid="net-leave"><b>LEAVE THE RUN</b></button></div></section></div>;

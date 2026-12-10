@@ -106,6 +106,11 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 @keyframes bs-chap { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .bs-dialogue { position: fixed; left: 0; right: 0; bottom: 0; z-index: 85; display: flex; align-items: flex-end; justify-content: center; gap: 1em; padding: 0 3vw 3vh; cursor: pointer; outline: none; font-size: clamp(11px, calc(0.9vh + 0.45vw + 3px), 19px); }
 .bs-dlg-portrait { width: 11em; height: 11em; border-radius: 1em; border: .16em solid var(--ink); object-fit: cover; box-shadow: 0 .8em 2em rgba(0,0,0,.6), 0 0 0 .22em rgba(199,154,59,.5); background: var(--parch2); flex: none; align-self: flex-end; }
+.bs-dlg-mentor { margin: 0; flex: none; align-self: flex-end; display: flex; flex-direction: column; align-items: center; gap: .3em; width: 8.5em; }
+.bs-dlg-mentor-art { display: block; width: 8.5em; height: auto; image-rendering: pixelated; filter: drop-shadow(0 .4em .8em rgba(0,0,0,.55)); }
+.bs-dlg-mentor figcaption { display: flex; flex-direction: column; align-items: center; text-align: center; background: var(--parch2); border: .12em solid var(--ink); border-radius: .6em; padding: .25em .55em; line-height: 1.15; max-width: 100%; }
+.bs-dlg-mentor b { font-size: .8em; overflow-wrap: anywhere; }
+.bs-dlg-mentor small { font-size: .66em; opacity: .8; }
 .bs-dlg-box { flex: 1; max-width: 52em; min-height: 6.8em; background: linear-gradient(180deg, var(--parch), var(--parch2)); color: var(--ink); border: .16em solid var(--ink); border-radius: .9em; padding: .9em 1.3em 1em; box-shadow: inset 0 0 0 .22em rgba(199,154,59,.3), 0 .8em 2.4em rgba(0,0,0,.6); position: relative; animation: bs-pop .18s; } .bs-dlg-who { display: block; font: 800 1.1em var(--serif); color: var(--seal); margin-bottom: .2em; } .bs-dlg-box p { margin: 0; font-size: 1.1em; line-height: 1.5; } .bs-dlg-more { position: absolute; right: 1em; bottom: .5em; color: var(--seal); animation: bs-blink 1s steps(2) infinite; }
 @keyframes bs-blink { 50% { opacity: .2; } }
 

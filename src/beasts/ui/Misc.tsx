@@ -8,8 +8,10 @@ import { MILESTONES } from '../content/campaign';
 import { Btn, Coin, CreatureImg, Modal, Panel, bArt, nameOf } from './kit';
 import { sfx } from '../presentation/audio';
 import { restoreTeam } from '../core/progress';
+import { frameStyle } from '../../bonds/cosmetic';
+import type { Mentor } from './mentor';
 
-export interface Line { who?: string; portrait?: string; text: string }
+export interface Line { who?: string; portrait?: string; text: string; /** P02: the hero's companion watching a legendary trial (viewer-local look) */ mentor?: Mentor }
 export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void }) {
   const [i, setI] = useState(0), ref = useRef<HTMLDivElement>(null), l = lines[i];
   useEffect(() => { ref.current?.focus(); const k = (e: KeyboardEvent) => { if (['Enter', ' ', 'e', 'E'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); next(); } if (e.key === 'Escape') { e.stopPropagation(); onDone(); } }; window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true); });
@@ -17,6 +19,7 @@ export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void 
   if (!l) return null;
   return <div className="bs-dialogue" ref={ref} tabIndex={-1} role="dialog" aria-label="Conversation" data-testid="bs-dialogue" onClick={next}>
     {l.portrait && <img className="bs-dlg-portrait" src={bArt(`npc/${l.portrait}.webp`)} alt="" draggable={false} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}/>}
+    {l.mentor && <figure className="bs-dlg-mentor" data-testid="bs-dlg-mentor" data-stage={l.mentor.stage}><span className="bs-dlg-mentor-art" role="img" aria-label={l.mentor.name} style={{ ...frameStyle(l.mentor.url, l.mentor), aspectRatio: `${l.mentor.fw} / ${l.mentor.fh}` }}/><figcaption><b>{l.mentor.name}</b><small>{l.mentor.note}</small></figcaption></figure>}
     <div className="bs-dlg-box">{l.who && <b className="bs-dlg-who">{l.who}</b>}<p>{l.text}</p><span className="bs-dlg-more" aria-hidden>{i + 1 < lines.length ? '▼' : '✦'}</span></div>
   </div>;
 }

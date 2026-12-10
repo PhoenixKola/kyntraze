@@ -442,3 +442,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .form-selector .fs-opt.f1 i { background: #ff8a3c; } .form-selector .fs-opt.f2 i { background: #ffd23a; } .form-selector .fs-opt.f3 i { background: #cfe6ff; }
 .form-selector .fs-opt.on { color: #fff; border-color: #e6f2ff; box-shadow: 0 0 calc(8 * var(--u)) rgba(190, 220, 255, .6); }
 .form-selector em { font-size: max(7px, calc(9 * var(--u))); font-style: normal; color: #8da3b3; letter-spacing: .08em; }
+
+/* P02 online connection status: above every in-run overlay (a level-up wait included), and the partner-away pill under the clock */
+.overlay.net-overlay { z-index: 40; background: radial-gradient(80% 80% at 50% 50%, rgba(5, 10, 18, .82), rgba(3, 6, 12, .95)); }
+.net-overlay .lv-modal { width: min(calc(620 * var(--u)), 100%); }
+.net-overlay .lv-sub { overflow-wrap: anywhere; }
+.net-partner-away { position: absolute; z-index: 13; top: calc(118 * var(--u)); left: 50%; transform: translateX(-50%); max-width: min(90%, calc(560 * var(--u))); padding: calc(6 * var(--u)) calc(14 * var(--u)); border: 1px solid rgba(255, 207, 134, .6); border-radius: 999px; background: rgba(12, 16, 24, .9); color: #ffe3b0; font-size: max(11px, calc(13 * var(--u))); letter-spacing: .04em; text-align: center; pointer-events: none; box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .5); }

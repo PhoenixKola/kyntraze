@@ -6,7 +6,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { REVEAL, isPainted } from '../../tactics/presentation/choreo';
 import { CARD } from '../content/cards';
 import type { Clash, GameEvent, Side, Snap, SnapUnit } from '../core/types';
-import { Actor, fxFrames, fxImages, mantleKeys, sheetsFor } from './Actor';
+import { Actor, fxFrames, fxImages, mantleKeys, resetFamLooks, sheetsFor } from './Actor';
 import { Cinema } from './cinema';
 import { lgCue, lgDuck, lgStop } from './audio';
 import type { DuelController, Stage } from './controller';
@@ -22,7 +22,7 @@ const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def
 export class LegendsScene extends Phaser.Scene implements Stage {
   readonly actors = new Map<number, Actor>(); private loading: Promise<void> = Promise.resolve(); private readonly pending = new Set<() => void>(); skipping = false; private dead = false; readonly cinema = new Cinema(this); private live = 0; private mote = 0; private fields!: Phaser.GameObjects.Graphics; private fieldSnap: Snap | null = null; private clock = 0; private wanted = 0;
   /** one-off staging pieces that must vanish if a sequence is skipped */ readonly props = new Set<Phaser.GameObjects.GameObject>();
-  constructor(private readonly ctl: DuelController, private readonly preloadCards: string[]) { super({ key: 'LegendsDuel' }); }
+  constructor(private readonly ctl: DuelController, private readonly preloadCards: string[]) { super({ key: 'LegendsDuel' }); resetFamLooks(); }
   create() {
     const g = this.make.graphics({}, false); for (let i = 0; i < 60; i++) { const k = i / 59; g.fillStyle(0xffffff, 0.75 * k * k).fillRect(24 * (1 - k), i * 2, 128 - 48 * (1 - k), 2); } g.generateTexture('lg-cone', 128, 120); g.destroy();
     const d = this.make.graphics({}, false); for (let r = 16; r > 0; r -= 2) d.fillStyle(0xffffff, 0.16).fillCircle(16, 16, r); d.fillStyle(0xffffff, 1).fillCircle(16, 16, 4); d.generateTexture('lg-orb', 32, 32); d.destroy();

@@ -8,6 +8,8 @@ import { ANIM_FRAMES, ANIM_RANGES, CREATURE_ANIMS } from '../content/creatureAni
 import type { Side } from '../core/types';
 import { KITS } from './kits';
 import { TEAM, feetAt } from './layout';
+import { growthSheet, viewerLooks } from '../../bonds/cosmetic';
+import type { BondStage } from '../../bonds/model';
 
 export const HERO_CLIPS = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death', 'Beam', 'Sphere', 'Transform', 'Victory'] as const;
 export interface Clip { key: string; frames: number; fps: number; ox: number; oy: number; impact: number }
@@ -26,7 +28,14 @@ const foeArtOf = (art: string) => FOE_ART[art] ?? OWN_ART;
 const CLIP_ALIAS: Record<string, string[]> = { BasicPunch: ['Strike'], Beam: ['CastE'], Sphere: ['CastR', 'CastQ'] };
 const clipSets = new Map<string, Record<string, Clip>>();
 const heroDir = (side: Side) => (side === 0 ? 'east' : 'west');
-const famKey = (art: string) => `lg-fam-${art}`;
+const famKey = (art: string, stage: BondStage = 1) => (stage > 1 ? `lg-fam-${art}-s${stage}` : `lg-fam-${art}`);
+/** P02: this device's chosen companion looks, read once per duel (resetFamLooks) and never per frame. Viewer-local: the card, its rules, id and stats are
+ *  unchanged and the opponent sees their own preference; the hologram keeps its Stage I drawn width so the board reads the same. */
+let looks: Record<string, BondStage> | null = null;
+export const resetFamLooks = () => { looks = null; };
+const famLook = (art: string) => { looks ??= viewerLooks(Object.keys(FAM)); return looks[art] ?? 1; };
+/** the familiar sheet a hologram draws: the chosen growth body, or the original Stage I sheet */
+const famSheet = (art: keyof typeof FAM) => { const g = growthSheet(art, famLook(art), 0), f = FAM[art]; return g ? { key: famKey(art, g.stage), url: `${ASSET_BASE}${g.path}`, fw: g.fw, fh: g.fh, px: g.px, py: g.py, w: f.w, hover: f.hover } : { key: famKey(art), url: `${ASSET_BASE}art/fam/${art}_f0.webp`, ...f }; };
 const animKey = (art: string) => `lg-anim-${art}`;
 /** how the new creature loops play: frames per second and whether they repeat */
 const LOOPS = { idle: [8, -1], cast: [16, 0], recoil: [14, 0] } as const;
@@ -46,7 +55,7 @@ export async function sheetsFor(def: string, side: Side): Promise<Sheet[]> {
     if (n) out.push([animKey(a.art), `${ASSET_BASE}art/legends/anim/${a.art}.webp`, n.fw, n.fh, ANIM_FRAMES - 1]);
     return out;
   }
-  if (a.kind === 'familiar') { const f = FAM[a.art]; return [[famKey(a.art), `${ASSET_BASE}art/fam/${a.art}_f0.webp`, f.fw, f.fh, 11]]; }
+  if (a.kind === 'familiar') { const f = famSheet(a.art); return [[f.key, f.url, f.fw, f.fh, 11]]; }
   const art = artOf(def), set = `${art}-${heroDir(side)}`, base = `${ASSET_BASE}art/${art}/${heroDir(side)}/`, m = (await (await fetch(`${base}manifest.json`)).json()) as Manifest, clips = clipSets.get(set) ?? {}, out: Sheet[] = [];
   for (const name of new Set<string>([...HERO_CLIPS, KITS[def]?.clip ?? 'BasicPunch'])) {
     const c = m.animations[name] ?? (CLIP_ALIAS[name] ?? []).map(n => m.animations[n]).find(Boolean); if (!c) continue; const w = c.frame_width ?? m.frame_width, h = c.frame_height ?? m.frame_height, o = c.origin_px ?? m.origin_px, key = `lg-${set}-${name}`;
@@ -63,6 +72,7 @@ export class Actor {
   /** playback tempo of the table (set by the scene): hero clips run at this fraction of their authored speed so they match the scene's waits */ static tempo = 1;
   readonly spr: Phaser.GameObjects.Sprite; private readonly rim: (Phaser.GameObjects.Sprite & { dx: number; dy: number })[]; private readonly scan: Phaser.GameObjects.Sprite; private readonly base: Phaser.GameObjects.Graphics; private readonly cone: Phaser.GameObjects.Image; private readonly shadow: Phaser.GameObjects.Ellipse; private readonly marks: Phaser.GameObjects.Graphics; private readonly mantle: Piece[] = [];
   home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private art: string; private flip: boolean; /** which way it faces now; it turns toward whatever it strikes and turns home again */ facing: 'east' | 'west'; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
+  /** the familiar's texture key (its chosen growth stage) */ private famTex = '';
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
   busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0; weight = 0;
   constructor(readonly scene: Phaser.Scene, readonly iid: number, readonly card: string, readonly side: Side, readonly slot: number) {
@@ -78,9 +88,9 @@ export class Actor {
       this.spr = scene.add.sprite(x, y, this.clips.Idle.key, 0).setOrigin(this.clips.Idle.ox, this.clips.Idle.oy);
       for (const c of Object.values(this.clips)) if (!scene.anims.exists(c.key) && scene.textures.exists(c.key)) scene.anims.create({ key: c.key, frames: scene.anims.generateFrameNumbers(c.key, { start: 0, end: c.frames - 1 }), frameRate: c.fps, repeat: 0 });
     } else if (a.kind === 'familiar') {
-      const f = FAM[a.art]; this.art = a.art; this.baseScale = (f.w * scale) / f.fw; this.lift = f.hover * scale;
-      this.spr = scene.add.sprite(x, y - this.lift, famKey(a.art), 0).setOrigin(this.flip ? 1 - f.px / f.fw : f.px / f.fw, f.py / f.fh).setFlipX(this.flip);
-      for (const [name, frames, rate] of [['idle', FAM_FRAMES.idle, 6], ['move', FAM_FRAMES.move, 11]] as const) { const key = `lg-fam-${a.art}-${name}`; if (!scene.anims.exists(key)) scene.anims.create({ key, frames: frames.map(frame => ({ key: famKey(a.art), frame })), frameRate: rate, repeat: -1 }); }
+      const f = famSheet(a.art); this.art = a.art; this.famTex = f.key; this.baseScale = (f.w * scale) / f.fw; this.lift = f.hover * scale;
+      this.spr = scene.add.sprite(x, y - this.lift, f.key, 0).setOrigin(this.flip ? 1 - f.px / f.fw : f.px / f.fw, f.py / f.fh).setFlipX(this.flip);
+      for (const [name, frames, rate] of [['idle', FAM_FRAMES.idle, 6], ['move', FAM_FRAMES.move, 11]] as const) { const key = `${f.key}-${name}`; if (!scene.anims.exists(key)) scene.anims.create({ key, frames: frames.map(frame => ({ key: f.key, frame })), frameRate: rate, repeat: -1 }); }
     } else {
       // tall enough to read, narrow enough that neighbours in a full row stay apart
       const f = foeArtOf(a.art), tall = Math.min(a.big ? 138 : 120, (72 * f.hpTop) / f.w); this.art = a.art; this.baseScale = (f.scale * tall * scale) / f.hpTop;
@@ -117,7 +127,7 @@ export class Actor {
   idle() {
     this.busy = false; if (this.dead) return;
     if (this.hero) { const c = this.clips.Idle; this.spr.setOrigin(c.ox, c.oy); this.spr.play({ key: c.key, repeat: -1 }, true); }
-    else if (this.familiar) this.spr.play(`lg-fam-${this.art}-idle`, true);
+    else if (this.familiar) this.spr.play(`${this.famTex}-idle`, true);
     else if (this.moving) { this.spr.setScale(this.baseScale); this.loop('idle', this.iid % 8); }
     else this.pose(this.foe().frames.idle);
   }
@@ -142,7 +152,7 @@ export class Actor {
   deathFrames() { return this.hero || this.familiar ? 0 : this.falling().length; }
   walk() {
     if (this.hero) { this.clip('Run', 1, true); return; } this.busy = true; this.spr.setScale(this.baseScale);
-    if (this.familiar) { this.spr.play(`lg-fam-${this.art}-move`, true); return; }
+    if (this.familiar) { this.spr.play(`${this.famTex}-move`, true); return; }
     const key = `lg-walk-${this.art}`; if (!this.scene.anims.exists(key)) this.scene.anims.create({ key, frames: this.foe().frames.walk.map(frame => ({ key: `lg-foe-${this.art}`, frame })), frameRate: 10, repeat: -1 }); this.anchor(false); this.spr.play(key, true);
   }
   /** Turns to face a point. Heroes swap to their sheet for that direction (loaded by the scene first); creatures and familiars mirror. */

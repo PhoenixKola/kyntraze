@@ -2,7 +2,8 @@
 import Phaser from 'phaser';
 import type { BEvent, BattleResult } from '../core/battle';
 import { UNIT, SUMMONS, defOf, type Family } from '../content/units';
-import { artBase, foeUrl, famSheetKey, famSheetUrl, type ArtTables } from './art';
+import { artBase, foeUrl, famSheetKey, withGrowth, type ArtTables } from './art';
+import { viewerLooks } from '../../bonds/cosmetic';
 import { ARRIVE_TICKS, FAM_OF, FORM_ABILITY, FORM_COUNT, HERO_FORMS, OVERDRIVE, type FamId, type HeroId } from '../content/forms';
 import { famPalette } from '../../content/familiars';
 import { lightKey } from '../../game/render/vexTint';
@@ -39,7 +40,8 @@ export class ConvScene extends Phaser.Scene {
   private onDone: ((r: BattleResult) => void) | null = null; private ready = false; private pending: (() => void)[] = [];
   /** QA/inspection: number of live effects, actors and the playback state */
   stats() { return { actors: this.actors.size, sprFx: this.sprFx.length, labels: this.labels.length, fx: this.fx?.count ?? 0, playing: !!this.pb && !this.pb.finished, t: this.pb?.t ?? 0, ready: this.ready }; }
-  constructor(private readonly art: ArtTables, private readonly defs: string[]) { super('conv'); }
+  private readonly art: ArtTables; private readonly famUrl: (foe: string, form: number) => string;
+  constructor(art: ArtTables, private readonly defs: string[]) { super('conv'); const g = withGrowth(art, viewerLooks(Object.values(FAM_OF))); this.art = g.art; this.famUrl = g.famUrl; }   // P02: viewer-local growth looks, read once per match
 
   preload() {
     this.load.image('cv-arena', BASE_URL('art/convergence/arena.webp'));
@@ -47,10 +49,10 @@ export class ConvScene extends Phaser.Scene {
     this.load.image('cv-shafts', BASE_URL('art/odyssey/shafts.webp')); this.load.image('cv-clouds', BASE_URL('art/odyssey/clouds.webp'));
     const heroes = new Set(this.defs.map(d => UNIT[d].hero).filter(Boolean) as string[]), foes = new Set([...this.defs.map(d => UNIT[d].foe).filter(Boolean) as string[], ...Object.values(SUMMONS).map(x => x.foe!)]);
     for (const h of heroes) for (const set of this.art.forms[h]) for (const c of Object.values(set)) this.load.spritesheet(c!.key, c!.url, { frameWidth: c!.fw, frameHeight: c!.fh, endFrame: c!.frames - 1 });
-    for (const f of foes) { const a = this.art.foes[f]; this.load.spritesheet(`cv-foe-${f}`, foeUrl(f), { frameWidth: a.fw, frameHeight: a.fh, endFrame: a.count - 1 }); }
+    for (const f of foes) { const a = this.art.foes[f]; this.load.spritesheet(`cv-foe-${f}`, f.startsWith('fam-') ? this.famUrl(f, 0) : foeUrl(f), { frameWidth: a.fw, frameHeight: a.fh, endFrame: a.count - 1 }); }
     for (const f of foes) if (f.startsWith('fam-')) {
       const fam = f.slice(4) as FamId, hero = (Object.keys(FAM_OF) as HeroId[]).find(h => FAM_OF[h] === fam)!, a = this.art.foes[f];
-      for (let st = 1; st < FORM_COUNT[hero]; st++) this.load.spritesheet(famSheetKey(f, st), famSheetUrl(f, st), { frameWidth: a.fw, frameHeight: a.fh, endFrame: a.count - 1 });
+      for (let st = 1; st < FORM_COUNT[hero]; st++) this.load.spritesheet(famSheetKey(f, st), this.famUrl(f, st), { frameWidth: a.fw, frameHeight: a.fh, endFrame: a.count - 1 });
       for (const kind of ['wrap', 'crest', 'flare']) this.load.image(`cv-fuse-${fam}-${kind}`, BASE_URL(`art/fam/fuse_${fam}_${kind}.webp`));
     }
   }
