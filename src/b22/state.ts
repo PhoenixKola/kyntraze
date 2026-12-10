@@ -31,7 +31,7 @@ export interface B22State {
   /** a non-boss step that ends the run was completed (the sim wins the run next tick) */ endStep: string | null; /** a boss step paid a relic: offer one once the reward pick is done */ relicWanted: boolean;
   /** co-op party block (null in solo) */ party: PartyState | null;
 }
-export interface PartyState { pair: string | null; resonance: number; resonanceT: number; resonanceCd: number; pairCd: number; pairMark: { enemy: number; by: number; t: number; kind: string } | null; syncT: number; syncBy: number; time: number }
+export interface PartyState { pair: string | null; resonance: number; resonanceT: number; resonanceCd: number; pairCd: number; pairMark: { enemy: number; by: number; t: number; kind: string } | null; syncT: number; syncBy: number; time: number; /** Vex parry/riposte count already turned into a pair-combo mark */ vexSeen?: number }
 export const makeB22 = (): B22State => ({
   relics: [], relicOffer: null, relicCd: {}, prismCount: 0, prismAt: -9, dawnT: 0, sigilCharge: 0, sigilAt: -9, featherArmed: 0, featherBoost: 0, hourT: 0, lastDashLen: 0, dashStart: null, bearings: [], heading: { a: 0, held: 0, dist: 0, set: false },
   branches: [], casts: { q: 0, e: 0, r: 0 }, branchOffer: null, branchDone: [], legendary: [], legendOffer: null, legendCd: {}, legendMisc: {},
