@@ -3,8 +3,8 @@ import { PRODUCTION } from '../../characters/catalog';
 import { createRegistry } from '../../characters/registry';
 import { provideRegistry, activeRegistry } from '../../characters/resolve';
 import { fixtureHero } from './fixtures';
-import { registerArenaHero, HEROES, type HeroDef } from '../../arena/content/kits';
-import { registerArenaAbility } from '../../arena/core/abilities';
+import { installArenaFixture } from './modeFixtures';
+import { HEROES, registerArenaHero } from '../../arena/content/kits';
 import { Match } from '../../arena/core/sim';
 import { DT, FIELD, NO_INPUT, PRESS, type Input, type MatchCfg } from '../../arena/core/types';
 
@@ -12,16 +12,7 @@ const published = { ...fixtureHero, status: 'published' as const };
 let undo: () => void;
 beforeAll(() => {
   undo = provideRegistry(createRegistry([...PRODUCTION, published]) as never);
-  const M = (speed: number, strike: number, cdRate: number) => ({ speed, strike, cdRate, boostDrain: 1, reach: 0, dur: 10 });
-  const ab = (id: string, slot: 0 | 1 | 2, cd: number, cost: number) => ({ id, name: id.toUpperCase(), slot, cd, cost, blurb: 'fixture', icon: 'burst', tags: ['fixture'] });
-  const def: HeroDef = { id: 'fixture-hero' as never, name: 'FIXTURE', title: 'Test', role: 'Striker', accent: '#33ccaa', style: 'test', familiar: 'Test Sprite', familiarKind: 'phoenix', stats: { power: 3, speed: 3, control: 3, defense: 3 }, blurb: 'fixture',
-    forms: [{ id: 'base', name: 'Base', art: 'sora', threshold: 0, mods: M(1, 1, 1), blurb: '' }, { id: 'ascent', name: 'Ascent', art: 'sora-f1', threshold: 30, mods: M(1.2, 1.1, 1.3), blurb: '' }, { id: 'zenith', name: 'Zenith', art: 'sora-f2', threshold: 60, mods: M(1.3, 1.2, 1.5), blurb: '' }],
-    abilities: [ab('fx_pull', 0, 6, 10), ab('fx_hold', 1, 9, 10), ab('fx_burst', 2, 20, 20)] };
-  registerArenaHero(def, activeRegistry() as never);
-  /** unlike every shipped ability: drags the core straight to the caster (no projectile, no zone) */
-  registerArenaAbility('fx_pull', (m, p) => { const dx = p.x - m.core.x, dy = p.y - m.core.y, l = Math.hypot(dx, dy) || 1; m.core.vx = (dx / l) * 700; m.core.vy = (dy / l) * 700; });
-  registerArenaAbility('fx_hold', () => 0.5);
-  registerArenaAbility('fx_burst', (m, p) => { for (const q of m.players) if (q.team !== p.team) { q.vx += 400; q.stagger = 20; } });
+  installArenaFixture();
 });
 afterAll(() => undo());
 const cfg = (): MatchCfg => ({ mode: '1v1', seats: [{ team: 0, hero: 'fixture-hero' as never, name: 'Fix', human: true }, { team: 1, hero: 'kai', name: 'Foe', human: false }], seed: 7, duration: 300, overtime: 120, goalLimit: 0, cup: false, practice: false, arena: 'aetherfall' });

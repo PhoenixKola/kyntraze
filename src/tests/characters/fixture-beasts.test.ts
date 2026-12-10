@@ -3,9 +3,10 @@ import { PRODUCTION } from '../../characters/catalog';
 import { createRegistry } from '../../characters/registry';
 import { provideRegistry, activeRegistry } from '../../characters/resolve';
 import { fixtureHero } from './fixtures';
-import { registerBeastsEcho, validateBeastsBundle, type BeastsBundle } from '../../beasts/content/register';
+import { beastsFixture } from './modeFixtures';
+import { registerBeastsEcho, validateBeastsBundle } from '../../beasts/content/register';
 import { ECHO_LINKS, echoOfHero, echoHeroes } from '../../beasts/content/echoes';
-import { ECHOES, SPECIES, SPECIES_BY_ID, learnset } from '../../beasts/content/species';
+import { ECHOES, SPECIES, learnset } from '../../beasts/content/species';
 import { MOVE, MOVES } from '../../beasts/content/moves';
 import { OPPONENTS, OPPONENT_BY_ID, wildTable, ZONE_INFO } from '../../beasts/content/campaign';
 import { applyBattle, availableOpponent, fixtureJournal, trainerBattle, setFlag } from '../../beasts/core/session';
@@ -17,23 +18,16 @@ import { contentHash } from '../../beasts/net/protocol';
 
 const H = 'fixture-hero';
 let undo: () => void, restoreReg: () => void, hashBefore = '';
-const bundle = (): BeastsBundle => {
-  const base = SPECIES_BY_ID.dawn_fledgling_echo;
-  return { hero: H,
-    species: { ...base, id: 'fixture_sprite_echo', name: 'Fixture Sprite Echo', family: 'fixture_sprite_echo', aff: 'umbral', learn: [[1, 'strike'], [1, 'pulse'], [1, 'breath'], [1, 'fixture_prism'], [20, 'clear']].map(([level, move]) => ({ level: level as number, move: move as string })), signature: 'fixture_prism', art: base.art },
-    moves: [{ id: 'fixture_prism', name: 'Prism Lance', aff: 'umbral', cat: 'spirit', power: 50, acc: 100, cost: 12, prio: 0, signature: true, effects: [{ k: 'drain', pct: 50 }, { k: 'inflict', status: 'silence', chance: 100, dur: 2, to: 'foe' }], text: 'Drains half the damage dealt and silences the foe (no shipped echo does both).' }],
-    trial: { id: 'trial_fixture', name: 'Fixture Trial', title: 'Echo of the test sprite', zone: 'heart', kind: 'trial', team: [{ species: 'fixture_sprite_echo', level: 26 }], skill: 3, coins: 300, sets: 'trial_fixture', portrait: 'fixture_sprite_echo', intro: 'Hold still.', win: 'The echo settles beside you.', lose: 'Try again.', requires: 'seal_spire' } };
-};
-beforeAll(() => { hashBefore = contentHash(); restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerBeastsEcho(bundle(), activeRegistry() as never); });
+beforeAll(() => { hashBefore = contentHash(); restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerBeastsEcho(beastsFixture(), activeRegistry() as never); });
 afterAll(() => { undo(); restoreReg(); });
 const play = (s: BattleState, seed: number): BattleState => { for (let i = 0; i < 300 && s.phase !== 'over'; i++) { if (s.phase === 'replace') { for (const sd of [0, 1] as const) if (s.need[sd]) s = replaceFainted(s, sd, chooseReplacement(s, sd)).state; continue; } s = resolveTurn(s, [chooseCommand(s, 0, seed + i), chooseCommand(s, 1, seed + i + 1)]).state; } return s; };
 
 describe('B64.2 fixture companion echo through the real Beasts engine', () => {
   it('registration is validated and all-or-nothing', () => {
-    const noSig = bundle(); noSig.species = { ...noSig.species, id: 'x_echo', signature: 'nope' }; noSig.trial = { ...noSig.trial, id: 'x_trial', team: [{ species: 'x_echo', level: 26 }] };
+    const noSig = beastsFixture(); noSig.species = { ...noSig.species, id: 'x_echo', signature: 'nope' }; noSig.trial = { ...noSig.trial, id: 'x_trial', team: [{ species: 'x_echo', level: 26 }] };
     expect(validateBeastsBundle({ ...noSig, hero: H }, activeRegistry() as never).join()).toMatch(/already has an echo/);
-    const b2 = bundle(); b2.hero = 'nobody'; expect(() => registerBeastsEcho(b2, activeRegistry() as never)).toThrow(/not a Beasts-linked/);
-    const n = [SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]; expect(() => registerBeastsEcho(bundle(), activeRegistry() as never)).toThrow(/already/); expect([SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]).toEqual(n);
+    const b2 = beastsFixture(); b2.hero = 'nobody'; expect(() => registerBeastsEcho(b2, activeRegistry() as never)).toThrow(/not a Beasts-linked/);
+    const n = [SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]; expect(() => registerBeastsEcho(beastsFixture(), activeRegistry() as never)).toThrow(/already/); expect([SPECIES.length, MOVES.length, OPPONENTS.length, ECHO_LINKS.length]).toEqual(n);
   });
   it('the echo link, species, move and trial are discoverable without editing generic tables; shipped inventory is intact', () => {
     expect(echoOfHero(H)?.species).toBe('fixture_sprite_echo'); expect(echoHeroes()).toContain(H); expect(SPECIES.filter(s => s.id !== 'fixture_sprite_echo').length).toBe(32); expect(ECHOES.length).toBe(6);
@@ -62,6 +56,6 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
   });
   it('undo restores the shipped tables and the content hash', () => {
     undo(); restoreReg(); expect(SPECIES.length).toBe(32); expect(MOVE.fixture_prism).toBeUndefined(); expect(OPPONENTS.length).toBe(OPPONENTS.filter(o => o.id !== 'trial_fixture').length); expect(ECHOES.length).toBe(5); expect(echoOfHero(H)).toBeUndefined(); expect(contentHash()).toBe(hashBefore);
-    restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerBeastsEcho(bundle(), activeRegistry() as never);
+    restoreReg = provideRegistry(createRegistry([...PRODUCTION, { ...fixtureHero, status: 'published' as const }]) as never); undo = registerBeastsEcho(beastsFixture(), activeRegistry() as never);
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MasteryCodex } from './MasteryUi';
 import { profileOf } from '../../sim/mastery/rules';
 import { heroesNow, type HeroId } from '../../content/heroes';
-import { activeRegistry, crestPath, portraitPath } from '../../characters/resolve';
+import { activeRegistry, companionBody, crestPath, portraitPath } from '../../characters/resolve';
 import { ARENAS, type ArenaId } from '../../content/arenas';
 import { arenaCardUrl } from './ArenaSelect';
 import type { SaveV1 } from '../../sim/SaveSystem';
@@ -28,11 +28,11 @@ const crestOf = (hero: HeroId, f: FormView) => heroViewOf(hero) ? `${ASSET_BASE}
 
 /** The hero's Celestial Familiar in the colour of the inspected form (its real idle frames); a silhouette while the form is locked. */
 function FamPreview({ hero, fi }: { hero: HeroId; fi: number }) {
-  const comp = activeRegistry().companion(hero), d = FAMILIARS[hero] ?? { title: comp.title, name: comp.name }, id = comp.id, f = famForm(hero, fi);
+  const comp = activeRegistry().companion(hero), d = FAMILIARS[hero] ?? { title: comp.title, name: comp.name }, f = famForm(hero, fi), body = companionBody(hero, f);
   // preview staging only: each awakening shows the familiar a little larger and brighter (the in-run familiar keeps its size)
   return <div className={`hs-fam lv${Math.min(3, fi)}`} key={`${hero}-${fi}`} data-testid="hs-familiar" data-stage={fi} style={{ '--fam-s': 1 + Math.min(3, fi) * 0.17 } as CSSProperties} title={`${d.title}: assists in combat and fuses into you during Overdrive.`}>
     <span className="hs-fam-aura" aria-hidden="true"/><span className="hs-fam-ring" aria-hidden="true"/>
-    <span className={`hs-fam-spr ${id}`} style={{ backgroundImage: `url(${ASSET_BASE}art/fam/${id}_f${f}.webp)` } as CSSProperties} role="img" aria-label={`${d.name}, idle`}/>
+    <span className={`hs-fam-spr ${body.manifest}`} style={{ backgroundImage: `url(${ASSET_BASE}${body.url})` } as CSSProperties} role="img" aria-label={`${d.name}, idle`}/>
     <span className="hs-fam-tag"><em>Familiar</em><b>{d.name}</b></span>
   </div>;
 }

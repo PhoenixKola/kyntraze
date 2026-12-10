@@ -1,0 +1,20 @@
+<!doctype html><!-- DEV-ONLY test harness: not a build input (vite builds index.html only). Installs the synthetic fixture hero through public extension points, then boots the production app. --><html lang="en"><head><base href="/"><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#0a111e"/><link rel="icon" href="/icons/favicon.ico" sizes="16x16 32x32 48x48"/><link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"/><link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png"/><link rel="apple-touch-icon" href="/icons/icon-180.png"/><meta name="description" content="KYNTRAZE: FRACTURE RUSH. An original sci-fi survival action game: fight a 15-minute run as Kai, Ren or Sora."/><title>KYNTRAZE · FRACTURE RUSH</title><style>
+html,body{margin:0;background:#070b14}
+#boot{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 38%,#12203a 0%,#0a111e 52%,#05080f 100%);color:#e9dfc4;font-family:Rajdhani,'Segoe UI',system-ui,sans-serif;transition:opacity .55s ease,visibility .55s}
+#boot.gone{opacity:0;visibility:hidden}
+#boot::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);pointer-events:none}
+#boot .bt{position:relative;display:grid;justify-items:center;gap:clamp(10px,2.4vh,20px)}
+#boot .bt-mark{position:relative;width:clamp(96px,16vmin,150px);aspect-ratio:1;display:grid;place-items:center}
+#boot .bt-mark img{width:56%;height:56%;object-fit:contain;filter:drop-shadow(0 0 14px rgba(232,190,100,.55));animation:bt-breathe 2.4s ease-in-out infinite}
+#boot .bt-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(233,223,196,.16)}
+#boot .bt-ring.a{border-color:transparent;border-top-color:#e8be64;border-right-color:rgba(232,190,100,.35);animation:bt-spin 1.6s linear infinite}
+#boot .bt-ring.b{inset:12%;border-color:transparent;border-bottom-color:#6fe0d6;border-left-color:rgba(111,224,214,.3);animation:bt-spin 2.4s linear infinite reverse}
+#boot h1{margin:0;font-weight:700;font-size:clamp(20px,3.6vmin,34px);letter-spacing:.62em;padding-left:.62em;text-shadow:0 0 22px rgba(232,190,100,.25)}
+#boot p{margin:0;font-size:clamp(10px,1.5vmin,13px);letter-spacing:.5em;padding-left:.5em;color:#8fa3b8;text-transform:uppercase}
+#boot .bt-bar{position:relative;width:clamp(160px,26vmin,260px);height:2px;background:rgba(233,223,196,.12);overflow:hidden;border-radius:2px}
+#boot .bt-bar i{position:absolute;top:0;bottom:0;width:38%;background:linear-gradient(90deg,transparent,#e8be64,#fff4d0,#e8be64,transparent);animation:bt-run 1.35s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes bt-spin{to{transform:rotate(360deg)}}
+@keyframes bt-run{from{transform:translateX(-120%)}to{transform:translateX(330%)}}
+@keyframes bt-breathe{0%,100%{transform:scale(.96);opacity:.85}50%{transform:scale(1.04);opacity:1}}
+@media (prefers-reduced-motion:reduce){#boot .bt-ring,#boot .bt-bar i,#boot .bt-mark img{animation:none}#boot .bt-bar i{width:100%;opacity:.5}}
+</style></head><body><div id="boot" role="status" aria-label="Loading KYNTRAZE"><div class="bt"><div class="bt-mark"><span class="bt-ring"></span><span class="bt-ring a"></span><span class="bt-ring b"></span><img src="./ui/kit/logo-mark.webp" alt="" draggable="false"/></div><h1>KYNTRAZE</h1><p>Fracture Rush</p><div class="bt-bar"><i></i></div></div></div><div id="root"></div><script type="module" src="/harness/fixture-main.ts"></script></body></html>

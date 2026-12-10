@@ -9,10 +9,16 @@ import { registerHeroCombat } from '../../sim/HeroSystem';
 import { registerFamStyle, hasFamStyle } from '../../sim/Familiar';
 import { registerFamiliar } from '../../content/familiars';
 import { damageEnemy } from '../../sim/CombatSystem';
+import { overdriveOf, registerOverdrive } from '../../sim/HeroOverdrive';
+import { registerRenderProfile, renderProfileOf } from '../../assets/heroProfile';
 import type { Enemy, GameState } from '../../sim/GameState';
 
 export const FIXTURE_BASE = { hp: 191, speed: 301, attackDamage: 29, attackPeriod: 0.4, attackRange: 260, targets: 1, qDamage: 77, qRadius: 150, radius: 15 } as const;
-const kit = (def: CharacterDef): HeroKitInfo => ({
+/* the ability bar names explicit icons (existing Sora art), so no icon path is ever built from the hero id */
+const tile = (name: string, icon: string) => ({ name, text: 'Fixture ability.', icon });
+const hud = (def: CharacterDef): NonNullable<HeroKitInfo['hud']> => ({ forms: def.forms.map(() => ({ auto: tile('Ping', 'sora_auto'), q: tile('Prism Burst', 'sora_q'), e: tile('Tether', 'sora_e'), r: tile('Collapse', 'sora_r'), v: tile('Fixture Signature', 'sora_cf_spear'), od: tile('Test Fusion', 'sora_cf_overdrive'), form: tile('Test transformation', 'sora_f') })),
+  cd: () => ({ q: 5, e: 7, r: 12, form: 12 }), stats: () => ({ q: [], e: [], r: [], f: [] }) });
+const kit = (def: CharacterDef): HeroKitInfo => ({ hud: hud(def),
   base: FIXTURE_BASE, act: { q: 'Prism Burst', e: 'Tether', r: 'Collapse' }, auto: 'Ping', form: def.forms[1]?.name ?? 'None', formShort: 'FX', quote: def.quote, roleLine: 'Synthetic test hero',
   blurbs: { auto: 'Hits the nearest foe.', q: 'Ring burst.', e: 'Single hit.', r: 'Big hit.', form: 'Test transformation.' }, catNames: {},
 });
@@ -31,6 +37,10 @@ export function installFixtureHeroes(defs: readonly CharacterDef[], drain: numbe
   for (const d of defs) {
     registerHeroKit(d.id, kit(d)); registerHeroCombat(d.id, combat);
     registerFormPolicy(d.id, ascensionPolicy({ hero: d.id, forms: d.forms.length - 1, unlocked: s => s.heroFormUnlocked, drain, cooldown: 12 }));
+    /* a complete test-only fusion through the public Overdrive hook: the companion merges into the hero for 6 s, then reforms */
+    /* drawn through the public render-profile hook on the art its forms declare (Sora's sheets), its hit spark from Sora's effect folder */
+    if (!renderProfileOf(d.id)) registerRenderProfile({ hero: d.id, clips: ['Idle', 'Run', 'BasicPunch', 'Dash', 'Hurt', 'Death', 'Transform', 'Victory', 'Beam', 'Sphere'], required: ['Idle', 'Run', 'Dash', 'Hurt', 'Death', 'Transform'], acts: {}, fx: ['sm_hit'], hitFx: 'sm_hit', fxRoot: 'sora' });
+    if (!overdriveOf(d.id)) registerOverdrive(d.id, { duration: 6, perHit: 4, perKill: 6, window: 1, windowHits: 6, dmgMul: 1.25, speedMul: 1.1, startEvent: 'fixture:od_start', endEvent: 'fixture:od_end' });
     registerFamiliar(d.id, { style: 'fixture-bolt', dist: 50, follow: 8, speed: 600, cd: 1.2, range: 500, mul: 0.5, windup: 0.1, recover: 0.2, hover: 20 }, hasFamStyle);
   }
   return restore;
