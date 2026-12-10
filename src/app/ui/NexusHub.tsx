@@ -8,7 +8,7 @@ import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { ASSET_BASE } from '../assetBase';
 import { HintBar } from './Chrome';
 import { nexusLine } from '../../b31/nexusChatter';
-import { FAMILIARS } from '../../content/familiars';
+import { activeRegistry } from '../../characters/resolve';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
 
 export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles' | 'rivals' | 'dojo';
@@ -127,7 +127,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
         <dl className="nx-f-facts">
           <div><dt>Weapon</dt><dd>{sel.weapon}</dd></div>
           <div><dt>Forms</dt><dd className="nx-f-pips" aria-label={`${fn} of ${fm} transformations unlocked`}>{Array.from({ length: fm }, (_, k) => <i key={k} className={k < fn ? 'on' : ''}/>)}<span>{fn}/{fm}</span></dd></div>
-          <div><dt>Familiar</dt><dd>{FAMILIARS[hero].name}</dd></div>
+          <div><dt>Familiar</dt><dd>{activeRegistry().companion(hero).name}</dd></div>
           <div><dt>Story</dt><dd>{tale}</dd></div>
         </dl>
         <blockquote className="nx-say" data-testid="nexus-say"><b>{say.who}</b><q>{say.text}</q></blockquote>
