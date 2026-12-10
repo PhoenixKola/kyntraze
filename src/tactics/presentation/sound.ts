@@ -85,6 +85,8 @@ export const FOE_SOUND: Record<string, FoeVoice> = {
   void_sweep: f(b('sweep_wind'), b('sweep_hit')), void_volley: SHOT, void_lanes: f(b('rupture_warn'), b('rupture_burst')), void_beams: BEAM, collapse_charge: CHARGE, collapse_pulse: f(b('rupture_warn'), b('seraph_ring_burst'), b('rupture_burst')), anchor_beam: BEAM, limb_slam: SLAM, head_beam: BEAM,
 };
 /** Overdrive: the merge, and the beast letting go */
+/** a recruit without its own Overdrive voice uses the shared one */
+export const odSound = (hero: string) => OD_SOUND[hero] ?? { charge: 'syn:od_1', burst: 'syn:od_1', end: 'syn:od_end' };
 export const OD_SOUND: Record<string, { charge: string; burst: string; end: string }> = {
   kai: { charge: 'syn:od_1', burst: `${K}finisher*0.8`, end: 'syn:od_end' }, ren: { charge: 'syn:rn_od_start', burst: 'syn:ash_reveal_break', end: 'syn:rn_od_end' },
   sora: { charge: 'syn:sr_od_start', burst: 'syn:sera_reveal_break', end: 'syn:sr_od_end' }, vex: { charge: 'syn:vx_od_start', burst: 'syn:vx_horizon*0.8', end: 'syn:vx_od_end' }, astra: { charge: 'astra/od_start', burst: 'astra/ult_slam*0.9', end: 'astra/od_end' },

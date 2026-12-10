@@ -10,18 +10,18 @@ import { registerArenaHero, type HeroDef as ArenaHeroDef } from '../../arena/con
 import { registerArenaAbility } from '../../arena/core/abilities';
 
 const F = 'fixture-hero';
-const T = (id: string, name: string, cost: number, hits: number[], o = {}) => tech(F, id, name, 'fx_chain', 'Fixture technique.', cost, 1.1, 'single', H(...hits), o);
+const T = (id: string, name: string, cost: number, hits: number[], o = {}) => tech(F, id, name, 'comet', 'Fixture technique.', cost, 1.1, 'single', H(...hits), o);
 export const tacticsFixture = (): TacticsBundle => {
   const abilities = [
-    basic(F, 'fixture-hero_attack0', 'Ping', 'fx_ping', 'One clean hit.', H(1.0)), T('fixture-hero_q0', 'Prism Chain', 20, [0.4, 0.4, 0.4, 0.4], { cooldown: 1 }), T('fixture-hero_e0', 'Tether', 24, [1.1]), T('fixture-hero_r0', 'Collapse', 32, [1.6]),
-    basic(F, 'fixture-hero_attack1', 'Ascent Ping', 'fx_ping', 'A stronger hit.', H(1.2)), T('fixture-hero_q1', 'Ascent Chain', 22, [0.5, 0.5, 0.5]), T('fixture-hero_e1', 'Ascent Tether', 26, [1.3]), T('fixture-hero_r1', 'Ascent Collapse', 34, [1.8]), sig(F, 'fixture-hero_v1', 'Ascent Signature', 'fx_sig', 'Signature.', 36, 1.3, 'adjacent', AH([2.0], [0.8])),
-    basic(F, 'fixture-hero_attack2', 'Zenith Ping', 'fx_ping', 'The strongest hit.', H(1.5)), T('fixture-hero_q2', 'Zenith Chain', 24, [0.6, 0.6, 0.6]), T('fixture-hero_e2', 'Zenith Tether', 28, [1.5]), T('fixture-hero_r2', 'Zenith Collapse', 36, [2.0]), sig(F, 'fixture-hero_v2', 'Zenith Signature', 'fx_sig', 'Signature.', 40, 1.4, 'adjacent', AH([2.4], [1.0])),
+    basic(F, 'fixture-hero_attack0', 'Ping', 'dash', 'One clean hit.', H(1.0)), T('fixture-hero_q0', 'Prism Chain', 20, [0.4, 0.4, 0.4, 0.4], { cooldown: 1 }), T('fixture-hero_e0', 'Tether', 24, [1.1]), T('fixture-hero_r0', 'Collapse', 32, [1.6]),
+    basic(F, 'fixture-hero_attack1', 'Ascent Ping', 'dash', 'A stronger hit.', H(1.2)), T('fixture-hero_q1', 'Ascent Chain', 22, [0.5, 0.5, 0.5]), T('fixture-hero_e1', 'Ascent Tether', 26, [1.3]), T('fixture-hero_r1', 'Ascent Collapse', 34, [1.8]), sig(F, 'fixture-hero_v1', 'Ascent Signature', 'form2', 'Signature.', 36, 1.3, 'adjacent', AH([2.0], [0.8])),
+    basic(F, 'fixture-hero_attack2', 'Zenith Ping', 'dash', 'The strongest hit.', H(1.5)), T('fixture-hero_q2', 'Zenith Chain', 24, [0.6, 0.6, 0.6]), T('fixture-hero_e2', 'Zenith Tether', 28, [1.5]), T('fixture-hero_r2', 'Zenith Collapse', 36, [2.0]), sig(F, 'fixture-hero_v2', 'Zenith Signature', 'form2', 'Signature.', 40, 1.4, 'adjacent', AH([2.4], [1.0])),
   ];
   const hero: HeroDef = { id: F, name: 'Fixture', title: 'Test Hero', role: 'Test', rank: 2, stats: S(50, 40, 40, 80, 0.05), maxHp: 480, forms: [
     baseForm(['fixture-hero_attack0', 'fixture-hero_q0', 'fixture-hero_e0', 'fixture-hero_r0']),
     form(1, 1, 'Ascent', ['fixture-hero_attack1', 'fixture-hero_q1', 'fixture-hero_e1', 'fixture-hero_r1', 'fixture-hero_v1'], { edge: 'test', limit: 'test', unlock: 'test' }),
     form(2, 2, 'Zenith', ['fixture-hero_attack2', 'fixture-hero_q2', 'fixture-hero_e2', 'fixture-hero_r2', 'fixture-hero_v2'], { edge: 'test', limit: 'test', unlock: 'test' })] };
-  const ultimate = ult(F, 'ult_fixture-hero', 'Fixture Nova', { text: 'Test ultimate.', target: 'all', hits: H(1.5, 1.5) });
+  const ultimate = ult(F, 'ult_fixture-hero', 'Fixture Nova', { icon: 'ult_sora', text: 'Test ultimate.', target: 'all', hits: H(1.5, 1.5) });
   return { hero, abilities, ultimate, milestones: [{ id: 'ms_fixture', name: 'Fixture Trial', require: { kind: 'clear', contract: 'patrol' }, forms: [[F, 1], [F, 2]], text: 'Test milestone.' }] };
 };
 

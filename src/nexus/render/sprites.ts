@@ -2,7 +2,7 @@
 import { lookOf } from '../../bonds/runtime';
 import type { Dir } from '../content';
 import type { AvatarId } from '../save/profile';
-import { activeRegistry as reg, animFolder } from '../../characters/resolve';
+import { activeRegistry as reg, animFolder, companionBody } from '../../characters/resolve';
 import { artUrl, loadImage, loadJson } from './assets';
 
 export interface Clip { img: HTMLImageElement; frames: number; fps: number; fw: number; fh: number; ox: number; oy: number }
@@ -37,8 +37,8 @@ export function drawClip(ctx: CanvasRenderingContext2D, c: Clip, t: number, x: n
 }
 
 export interface FamSheet { fw: number; fh: number; cols: number; rows: number; px: number; py: number }
-/** the companion key in public/art/fam/manifest.json is the canonical companion id */
-export const famArt = (h: AvatarId) => reg().companion(h).id;
+/** the companion's entry in public/art/fam/manifest.json: the sheet family its registry appearance names (the companion id for the shipped five) */
+export const famArt = (h: AvatarId) => companionBody(h, 0, 'nexus').manifest;
 /** Nexus-local presentation of each companion (drawn width of a 256 px frame, hover height); a companion without an entry gets the neutral default */
 const FAM_LOOK: Record<string, { size: number; hover: number }> = { dragon: { size: 128, hover: 56 }, fox: { size: 124, hover: 4 }, phoenix: { size: 156, hover: 66 }, guardian: { size: 128, hover: 44 }, orvath: { size: 142, hover: 54 } };
 const FAM_DEFAULT = { size: 128, hover: 50 };

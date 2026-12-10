@@ -35,18 +35,21 @@ describe('P02 B: the rival\'s full lifecycle reaches both online clients', () =>
       a.send({ t: 'create', hero: 'vex', mode: 'rival_hunt', arena, rival: rid, tier: 'standard' }); const r = await a.wait(m => m.t === 'room'); b.send({ t: 'join', code: r.code, hero: 'sora' }); await b.wait(m => m.t === 'room' && (m.players as unknown[]).length === 2);
       a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true }); await a.wait(m => m.t === 'room' && m.state === 'running');
       const room = srv.rooms.get(r.code as string)!, sim = room.sim!, s = sim.state; protect(room); s.time = RIVAL_WARMUP - 0.01;
-      const order: string[] = [];
+      const order: string[] = []; let seenId = -1;
+      /* the server's own tick loop steps the same sim, so every new event is read by id, whichever loop produced it */
+      const note = () => { for (const v of s.enemyEvents) if (v.id > seenId) { seenId = Math.max(seenId, v.id); if (v.kind === 'nemesis' && v.tag) { const k = v.tag.split(':')[0]; if (!order.includes(k)) order.push(k); } } };
       for (let chunk = 0; chunk < 1500 && !(s.nem && s.nem.defeatedAt >= 0); chunk++) {
         for (let i = 0; i < 10; i++) {
-          protect(room); const e = s.enemies.find(x => isRival(x.kind) && x.hp > 0), id0 = s.nextId;
+          note(); protect(room); const e = s.enemies.find(x => isRival(x.kind) && x.hp > 0);
           if (e && e.hp > e.maxHp * 0.3 && !e.ai?.invuln) damageEnemy(s, e, e.hp - e.maxHp * 0.3);
           if (e && order.includes('reform') && !e.ai?.invuln) damageEnemy(s, e, e.hp + 1);
           sim.step(1 / 60, idle, idle);
-          for (const v of s.enemyEvents) if (v.id >= id0 && v.kind === 'nemesis' && v.tag) { const k = v.tag.split(':')[0]; if (!order.includes(k)) order.push(k); }
+          note();
         }
         /* every chunk is seen by both clients before the next: a snapshot carries the last 40 events, so a slow (loaded) send rate can never skip one */
         if (room.state !== 'running' || s.phase !== 'running' || (s.nem && s.nem.defeatedAt >= 0)) break;   // the room ends with the duel and stops snapshotting
-        const na = a.msgs.length, nb = b.msgs.length; await a.wait(m => m.t === 'snap' && a.msgs.indexOf(m) >= na, 8000); await b.wait(m => m.t === 'snap' && b.msgs.indexOf(m) >= nb, 8000);
+        const na = a.msgs.length, nb = b.msgs.length, fresh = (c: { msgs: Msg[] }, n: number) => c.msgs.slice(n).some(m => m.t === 'snap'), t0 = Date.now();
+        while (!(fresh(a, na) && fresh(b, nb)) && room.state === 'running' && s.phase === 'running') { if (Date.now() - t0 > 8000) throw new Error(`no snapshot for 8s (a ${fresh(a, na)}, b ${fresh(b, nb)})`); await sleep(15); }
       }
       expect(s.nem!.defeatedAt).toBeGreaterThanOrEqual(0);
       expect(order.indexOf('phase')).toBeGreaterThanOrEqual(0); expect(order.indexOf('fusion')).toBeGreaterThan(order.indexOf('phase')); expect(order.indexOf('reform')).toBeGreaterThan(order.indexOf('fusion'));

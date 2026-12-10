@@ -1,6 +1,6 @@
 /** The codex: lessons, the keepers' forms, every foe faced, seen story scenes (replayable) and the controls. Each page is a short list beside one readable detail panel, so nothing turns into a wall of text. */
 import { useState } from 'react';
-import { ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES } from '../content';
+import { ABILITIES, ENCOUNTERS, ENEMIES, familiarName, HEROES } from '../content';
 import { LESSONS } from '../campaign/lessons';
 import { SCENES } from '../campaign/story';
 import { roster, seenScenes, type CampaignState } from '../campaign/state';
@@ -32,7 +32,7 @@ export function Codex({ campaign, profile, onReplay }: { campaign: CampaignState
         <article className="cx-detail lesson" key={L.id}><small>Lesson {lesson + 1} of {LESSONS.length}</small><h3>{L.title}</h3><p>{L.text}</p>
           <footer><button type="button" className="tx-btn quiet" disabled={lesson === 0} onClick={() => setLesson(lesson - 1)}>‹ Previous</button><button type="button" className="tx-btn quiet" disabled={lesson >= LESSONS.length - 1} onClick={() => setLesson(lesson + 1)}>Next ›</button></footer></article></div>}
       {page === 'keepers' && <div className="keepers"><div className="who">{joined.map(h => <button key={h} type="button" className={hero === h ? 'on' : ''} onClick={() => { setHero(h); setFormAt(0); }}><img src={portraitUrl(h, 0)} alt=""/>{HEROES[h].name}</button>)}</div>
-        <header className="kp-head"><img src={portraitUrl(hero, 0)} alt=""/><div><h3>{H.name}</h3><p><b>{H.title}</b> · {H.role}</p><small>Bonded familiar · {FAMILIARS[hero].name}</small></div></header>
+        <header className="kp-head"><img src={portraitUrl(hero, 0)} alt=""/><div><h3>{H.name}</h3><p><b>{H.title}</b> · {H.role}</p><small>Bonded familiar · {familiarName(hero)}</small></div></header>
         <div className="kp-forms" role="tablist" aria-label="Forms">{H.forms.map((f, i) => { const open = forms.includes(f.id); return <button key={f.id} type="button" role="tab" aria-selected={formAt === i} className={`${formAt === i ? 'on' : ''} ${open ? '' : 'sealed'}`} onClick={() => setFormAt(i)}>{open ? <img src={portraitUrl(hero, f.id)} alt=""/> : <span className="q">?</span>}<span>{open ? f.name : 'Sealed'}</span></button>; })}</div>
         {forms.includes(F.id) ? <article className="cx-detail form" key={`${hero}-${F.id}`}><h3>{F.name}</h3><p className="edge">{F.edge}</p>
           <ul className="abil">{F.abilities.map(a => ABILITIES[a]).filter(a => a.kind === 'attack' || a.kind === 'technique' || a.kind === 'signature').map(a => <li key={a.id}><img src={icon(a.icon)} alt=""/><span><b>{a.name}</b><span className="tags"><i className={a.kind}>{KIND[a.kind]}</i>{a.cost > 0 && <i className="cost">{a.cost} EN</i>}{!!a.cooldown && <i>CD {a.cooldown}</i>}</span><small>{a.text}</small></span></li>)}</ul></article>

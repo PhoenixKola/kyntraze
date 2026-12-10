@@ -16,7 +16,7 @@ import { STATUSES } from './statuses';
 import { VEX_ABILITIES, VEX_HERO } from './vex';
 
 export { ARENAS, ARENA_IDS, ENCOUNTERS, ENCOUNTER_IDS } from './encounters';
-export { FAMILIARS, OVERDRIVE } from './familiars';
+export { FAMILIARS, OVERDRIVE, familiarName } from './familiars';
 export { ENEMIES } from './foes';
 export { STATUSES } from './statuses';
 export { LINK_ABILITIES, ULTIMATES } from './arts';

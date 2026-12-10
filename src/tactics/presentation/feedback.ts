@@ -3,6 +3,7 @@ import { RULES } from '../core/rules';
 import type { BattleEvent } from '../core/types';
 import type { BattleController } from './BattleController';
 import type { BattleScene } from './BattleScene';
+import { hitKey } from './choreo';
 import { MOMENT } from './sound';
 import type { DodgeEv, HitEv, Pt } from './moves';
 import type { HeroView } from './views';
@@ -69,7 +70,7 @@ export class Feedback {
     if (foe && h.immune) { this.sc.say(MOMENT.shielded); void this.sc.pulse('bf/shield-block', tp.x - 20, tp.y, { w0: 50, w1: 150, ms: 340 }); return; }
     if (foe) {
       this.sc.say(h.crit ? MOMENT.crit : foe.boss ? MOMENT.hitBoss : heavy ? MOMENT.hitHeavy : MOMENT.hitLight, 1, 0.96 + ((h.seq % 5) * 0.02));
-      if (from && !h.dot) { const key = `tf/hit_${from.hero}`, w = h.crit ? 190 : heavy ? 150 : 96; void this.sc.pulse(key, tp.x + ((h.seq * 13) % 29) - 14, tp.y + ((h.seq * 7) % 31) - 15, { w0: w * 0.45, w1: w, ms: 240, rot: from.hero === 'vex' ? ((h.seq % 2) * 2 - 1) * 0.6 : ((h.seq % 7) - 3) * 0.25 }); if (from.hero === 'ren' && heavy) void this.sc.pulse('tf/fx_dust', foe.x, foe.y + 12, { w0: 90, w1: 210, ms: 380, a: 0.6, oy: 0.92, depth: 36 }); }
+      if (from && !h.dot) { const key = hitKey(from.hero), w = h.crit ? 190 : heavy ? 150 : 96; void this.sc.pulse(key, tp.x + ((h.seq * 13) % 29) - 14, tp.y + ((h.seq * 7) % 31) - 15, { w0: w * 0.45, w1: w, ms: 240, rot: from.hero === 'vex' ? ((h.seq % 2) * 2 - 1) * 0.6 : ((h.seq % 7) - 3) * 0.25 }); if (from.hero === 'ren' && heavy) void this.sc.pulse('tf/fx_dust', foe.x, foe.y + 12, { w0: 90, w1: 210, ms: 380, a: 0.6, oy: 0.92, depth: 36 }); }
       if (h.crit) { this.sc.blip('tf/fx_perfect', tp.x, tp.y, { w: 170 }, 260); this.sc.hitstop(70); }
       if (this.opening && from && !h.dot) { this.opening = false; void this.sc.pulse('tf/fx_perfect', tp.x, tp.y, { w0: 90, w1: 300, ms: 340, tint: GOLD }); this.sc.hitstop(130); this.sc.shake(180, 0.008); }
       if (!h.killed) foe.hurt(heavy ? 380 : 260);

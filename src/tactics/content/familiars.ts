@@ -1,5 +1,6 @@
 /** The Celestial Familiars in turns, and the Overdrive each transformed form unlocks. One assist after a damaging command, then one command of rest; Overdrive merges the beast for two commands. */
 import type { Element } from '../core/types';
+import { activeRegistry } from '../../characters/resolve';
 
 export interface FamiliarRule { /** the Rush familiar whose art it wears */ art: 'dragon' | 'fox' | 'phoenix' | 'guardian' | 'orvath'; name: string; hits: number; /** total, in basic-attack coefficient */ coef: number; element: Element; breakPower: number; pick: 'primary' | 'weakest' | 'threat'; text: string }
 export const FAMILIARS: Record<string, FamiliarRule> = {
@@ -9,6 +10,8 @@ export const FAMILIARS: Record<string, FamiliarRule> = {
   astra: { art: 'orvath', name: 'Leviathan Coil', hits: 2, coef: 0.32, element: 'void', breakPower: 8, pick: 'primary', text: 'Orvath coils over your target twice, leaving 1 Gravity Weight.' },
   vex: { art: 'guardian', name: 'Abyssal Warden', hits: 1, coef: 0.3, element: 'void', breakPower: 14, pick: 'threat', text: 'A void pulse that shakes the guard of a foe aiming at Vex.' },
 };
+/** the companion a recruit is bonded to: its Tactics familiar, else the companion the active registry declares */
+export const familiarName = (id: string) => FAMILIARS[id]?.name ?? activeRegistry().get(id)?.companion?.name ?? '';
 export interface OverdriveRule { name: string; text: string; /** status laid on each foe an action hurts */ onHit?: string; /** status the hero gains on activating */ onStart?: string; breakMul?: number; crit?: number; /** share of damage dealt returned as HP */ leech?: number }
 /** [hero][form id]; base (0) has none */
 export const OVERDRIVE: Record<string, (OverdriveRule | null)[]> = {

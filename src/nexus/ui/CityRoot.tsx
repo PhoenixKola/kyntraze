@@ -1,5 +1,6 @@
 /** The Living Nexus: the walkable city, its HUD and overlays. One canvas runtime per mount (destroyed on leave, StrictMode-safe); React only holds coarse state. Launching a game goes through onLaunch with a cancellable token; travel across the city never launches anything. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { activeRegistry } from '../../characters/resolve';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { hubAudio } from '../../game/audio/hubAudio';
 import { SPACE_IDS, SPACES, type SpaceDef } from '../content';
@@ -14,6 +15,9 @@ import { AvatarPicker, DialogueBox, HubPause, LaunchPanel, WorldMap, speakerFor 
 import { QuickPlay } from './QuickPlay';
 import { BondSanctuary } from '../../bonds/ui/BondSanctuary';
 import type { Speaker } from '../dialogue';
+
+/** the avatar's display name from the registry, in title case (KAI -> Kai) */
+const avatarName = (id: string) => { const n = activeRegistry().get(id)?.name ?? id; return n.charAt(0) + n.slice(1).toLowerCase(); };
 
 export interface LaunchToken { id: number; cancelled: () => boolean }
 export interface CityProps {
@@ -136,7 +140,7 @@ export function CityRoot(p: CityProps) {
     <nav className="nxc-hud" aria-label="City controls">
       <button type="button" className="nxh" onClick={() => openOverlay({ k: 'map' })} data-testid="hud-map" title="World map (M)"><Glyph n="map" size={18}/><span>Map</span><kbd>M</kbd></button>
       <button type="button" className="nxh" onClick={() => openOverlay({ k: 'quick' })} data-testid="hud-quick" title="Quick Play (Q)"><Glyph n="bolt" size={18}/><span>Quick Play</span><kbd>Q</kbd></button>
-      <button type="button" className="nxh" onClick={() => openOverlay({ k: 'avatar' })} data-testid="hud-avatar" title="Avatar (C)"><Glyph n="user" size={18}/><span>{profile.avatar[0].toUpperCase() + profile.avatar.slice(1)}</span></button>
+      <button type="button" className="nxh" onClick={() => openOverlay({ k: 'avatar' })} data-testid="hud-avatar" title="Avatar (C)"><Glyph n="user" size={18}/><span>{avatarName(profile.avatar)}</span></button>
       <button type="button" className="nxh icon" onClick={() => openOverlay({ k: 'pause' })} data-testid="hud-menu" aria-label="Menu" title="Menu (Esc)"><Glyph n="gear" size={18}/></button></nav>
     {hints && profile.prefs.showHints && !overlay && <div className="nxc-hints" aria-hidden="true"><span><kbd>WASD</kbd><kbd>←↑↓→</kbd>Walk</span><span><kbd>Shift</kbd>Run</span><span><kbd>E</kbd>Interact</span><span><kbd>F</kbd>Greet</span><span><kbd>Click</kbd>Walk there</span></div>}
     {caption && <p className="nxc-caption" role="status" data-testid="city-caption">{caption}</p>}

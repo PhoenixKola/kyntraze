@@ -1,5 +1,6 @@
 /** NexusProfileV1: the Living Nexus's own isolated namespace. It stores only the hub avatar, a safe return anchor, welcome flag and hub preferences; it never copies or writes any game's save. */
 import { characters, type ModeCharacterId } from '../../characters/catalog';
+import { activeRegistry } from '../../characters/resolve';
 import { browserKV as sharedKV, profileKey as keyFor } from '../../core/profileStore';
 import { GAME_IDS, isGameId, type GameId } from '../registry';
 
@@ -12,7 +13,8 @@ export interface NexusPrefs { hideFamiliar: boolean; textSpeed: TextSpeed; showH
 export interface NexusProfile { v: 1; avatar: AvatarId; appearance: number; /** where the avatar last stood: a named anchor, never raw coordinates */ anchor: { space: string; id: string }; welcomed: boolean; lastQuick: GameId; prefs: NexusPrefs }
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
 export const blankProfile = (): NexusProfile => ({ v: 1, avatar: 'kai', appearance: 0, anchor: { space: 'plaza', id: 'start' }, welcomed: false, lastQuick: 'rush', prefs: { hideFamiliar: false, textSpeed: 'normal', showHints: true } });
-export const isAvatar = (v: unknown): v is AvatarId => typeof v === 'string' && (AVATARS as readonly string[]).includes(v);
+/** an avatar of the ACTIVE registry (the catalog in production), so a hero registered through the public hooks survives a reload of the profile */
+export const isAvatar = (v: unknown): v is AvatarId => typeof v === 'string' && activeRegistry().forMode('nexus').some(c => c.id === v);
 export function profileKey(): string {
   return keyFor({ normal: PROFILE_KEY, unlockall: PROFILE_UNLOCK_KEY, qa: PROFILE_QA_KEY });
 }

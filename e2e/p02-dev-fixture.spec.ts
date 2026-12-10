@@ -6,7 +6,7 @@ import { p02RunDir, report } from './p02-run';
 test.use({ video: 'on', actionTimeout: 30_000, viewport: { width: 1280, height: 720 } });
 type QA = { sim: () => any };
 const H = 'fixture-hero';
-const errs = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x))); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) e.push(m.text()); }); return e; };
+const errs = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x.stack ?? x).split('\n').slice(0, 4).join(' | '))); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) e.push(m.text()); }); return e; };
 const missing = (page: Page) => { const m: string[] = []; page.on('console', x => { if (/__MISSING|texture .* not found|Failed to process file/i.test(x.text())) m.push(x.text()); }); page.on('response', r => { const ty = r.request().resourceType(), ct = r.headers()['content-type'] ?? ''; if (r.status() >= 400 || (ty === 'image' && !ct.startsWith('image/'))) m.push(`${r.status()} ${ct} ${r.url()}`); }); page.on('requestfailed', r => m.push(`failed ${r.url()}`)); return m; };   /* a dev server answers an unknown file with its HTML page: an image request that gets HTML is missing art */
 const shot = (page: Page, name: string) => page.screenshot({ path: `${p02RunDir()}/fixture-${name}.png` });
 const read = <T,>(page: Page, body: string) => page.evaluate(`(() => { const s = window.__KYNT_QA__.sim(); ${body} })()`) as Promise<T>;
@@ -45,4 +45,54 @@ test('Rush: the fixture hero is picked in the real hero select, plays its own ki
   const back = await read<string>(page, 'return s.fam.mode;'); await page.waitForTimeout(800); await shot(page, 'rush-reform');
   report(`fixture-rush.json`, { hero: H, kills: k1, forms, fused, back, errors: e, missing: miss });
   expect(e).toEqual([]); expect(miss).toEqual([]);
+});
+
+type NexusHook = { rt: { avatar: { pos: [number, number] }; current: { portal: { spot: [number, number] } } }; goto: (s: string, a: string) => Promise<void>; state: () => { space: string; pos: [number, number]; face: string } };
+const city = (page: Page) => page.waitForSelector('[data-testid=nexus-city][data-ready="1"]', { timeout: 30000 });
+const nx = <T,>(page: Page, body: string) => page.evaluate(`(() => { const n = window.__nexus; ${body} })()`) as Promise<T>;
+test('Nexus: the fixture is chosen in the real avatar picker, walks with its follower, interacts with a portal, enters a game and returns', async ({ page }) => {
+  const e = errs(page), miss = missing(page);
+  await page.goto('/harness/fixture.html?qa=1'); await page.getByTestId('nexus-city-button').click(); await city(page); await page.waitForTimeout(1300);
+  if (await page.getByTestId('dialogue').count()) await page.keyboard.press('Escape');
+  await page.keyboard.press('c'); await expect(page.getByTestId('avatar-picker')).toBeVisible(); await shot(page, 'nexus-picker');
+  const card = page.getByTestId(`avatar-${H}`); if (!(await card.isVisible().catch(() => false))) await page.getByTestId('avatar-next').click();
+  await card.click(); await expect(card).toHaveAttribute('aria-checked', 'true'); await page.getByTestId('avatar-done').click(); await page.waitForTimeout(1500);
+  await expect(page.getByTestId('hud-avatar')).toContainText('fixture', { ignoreCase: true });
+  const a = await nx<{ pos: [number, number] }>(page, 'return n.state();'); await page.keyboard.down('d'); await page.waitForTimeout(900); await page.keyboard.up('d');
+  const b = await nx<{ pos: [number, number]; face: string }>(page, 'return n.state();'); expect(b.pos[0] - a.pos[0]).toBeGreaterThan(60); expect(b.face).toBe('east'); await shot(page, 'nexus-walk');
+  await page.evaluate(() => (window as unknown as { __nexus: NexusHook }).__nexus.goto('tactics', 'from_plaza')); await city(page); await page.waitForTimeout(700);
+  await page.evaluate(() => { const r = (window as unknown as { __nexus: NexusHook }).__nexus.rt; r.avatar.pos = [r.current.portal.spot[0], r.current.portal.spot[1] + 6]; }); await page.waitForTimeout(400);
+  await page.keyboard.press('e'); await expect(page.getByTestId('launch-panel')).toBeVisible(); await shot(page, 'nexus-portal'); await page.getByTestId('launch-primary').click();
+  await expect(page.getByTestId('tx-menu')).toBeVisible({ timeout: 20000 }); await page.getByTestId('tx-back').click(); await city(page); await page.waitForTimeout(900);
+  const back = await nx<{ space: string }>(page, 'return n.state();'); expect(back.space).toBe('tactics'); await expect(page.getByTestId('hud-avatar')).toContainText('fixture', { ignoreCase: true }); await shot(page, 'nexus-return');
+  const prof = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-nexus-v1-qa') ?? 'null')); expect(prof.avatar).toBe(H);
+  report('fixture-nexus.json', { avatar: prof.avatar, walked: b.pos[0] - a.pos[0], back, errors: e, missing: miss });
+  expect(e).toEqual([]); expect(miss).toEqual([]);
+});
+
+type TxQ = { ctl: { mode: string; prompt: { elapsed: number; live: boolean; kind: string; kinds: string[] } | null; result: { outcome: string; turns: number } | null; state: { active: string | null; actors: { id: string; defId?: string; hp: number; ko: boolean; drive: number; energy: number; form: number; cooldowns: Record<string, number> }[] } } };
+const tx = (page: Page) => page.evaluate(() => { const c = (window as unknown as { __TX_QA__: TxQ }).__TX_QA__.ctl, a = c.state.active ? c.state.actors.find(x => x.id === c.state.active) : null; return { mode: c.mode, el: c.prompt?.elapsed ?? 0, live: !!c.prompt?.live, kinds: c.prompt?.kinds ?? [], drive: a?.drive ?? 0, energy: a?.energy ?? 0, form: a?.form ?? 0, active: a?.id ?? '', outcome: c.result?.outcome ?? null, forms: c.state.actors.filter(x => /fixture/.test(x.id)).map(x => x.form) }; });
+test('Tactics: the fixture joins the real party select, fights a practice battle by keys, transforms, and the battle settles', async ({ page }) => {
+  const e = errs(page), miss = missing(page);
+  await page.goto('/harness/fixture.html?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await expect(page.getByTestId('tx-menu')).toBeVisible();
+  await page.getByTestId('tx-opt-training').check(); await page.getByTestId('tx-card-patrol').click(); await page.waitForTimeout(800); await shot(page, 'tactics-card'); await expect(page.getByTestId('tx-partyselect')).toBeVisible();
+  await page.getByTestId(`tx-hero-${H}`).click(); if (await page.getByTestId('tx-hero-kai').getAttribute('aria-pressed') === 'true') await page.getByTestId('tx-hero-kai').click();
+  await shot(page, 'tactics-party'); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 }).catch(async x => { console.log('PAGE ERRORS', e.slice(0, 4), miss.slice(0, 6)); await shot(page, 'tactics-stuck'); throw x; });
+  await expect(page.getByTestId('tx-party-h0')).toBeVisible(); expect(await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { actors: { id: string; defId: string }[] } } } }).__TX_QA__.ctl.state.actors.filter(a => a.id.startsWith('h')).map(a => a.defId))).toEqual([H]); await shot(page, 'tactics-battle');
+  let transformed = false, last = '';
+  for (let i = 0; i < 3000; i++) {
+    const s = await tx(page); if (s.mode === 'over') break;
+    if (s.mode === 'reaction' && s.live && s.el >= 275) { await page.keyboard.press('Space'); await page.waitForTimeout(40); continue; }
+    if (s.mode === 'timing' && s.el >= 495) { await page.keyboard.press('Space'); await page.waitForTimeout(40); continue; }
+    if (s.mode === 'command') {
+      const key = `${s.active}:${s.form}:${Math.round(s.energy)}:${Math.round(s.drive)}:${i}`; if (key === last) { await page.waitForTimeout(20); continue; } last = key;
+      if (s.form === 0 && s.drive >= 65 && !transformed) { await page.keyboard.press('5'); const f = page.locator('[data-testid^="tx-form-"]').first(); if (await f.isVisible().catch(() => false)) { await f.click(); transformed = true; await page.waitForTimeout(1200); await shot(page, 'tactics-transform'); } continue; }
+      if (s.energy >= 26) { await page.keyboard.press('2'); await page.keyboard.press('Enter'); await page.waitForTimeout(60); if ((await tx(page)).mode === 'command') await page.keyboard.press('Enter'); continue; }
+      await page.keyboard.press('1'); await page.waitForTimeout(60); if ((await tx(page)).mode === 'command') await page.keyboard.press('Enter'); continue;
+    }
+    await page.waitForTimeout(12);
+  }
+  const end = await tx(page); await expect(page.getByTestId('tx-results')).toBeVisible({ timeout: 20000 }); await shot(page, 'tactics-result');
+  report('fixture-tactics.json', { end, transformed, errors: e, missing: miss });
+  expect(end.mode).toBe('over'); expect(['won', 'lost']).toContain(end.outcome); expect(e).toEqual([]); expect(miss).toEqual([]);
 });

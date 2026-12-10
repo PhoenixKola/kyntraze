@@ -14,9 +14,17 @@ import { usePad } from './usePad';
 const BLANK = blankProfile();
 const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
 const ROW = ['Front', 'Middle', 'Back'];
+type Idle = { sheet: string; w: number; h: number };
+const IDLE_MAN = new Map<string, Promise<Idle | null>>();
+/** a hero without an authored entry in IDLE_SIZE reads its east Idle strip from the manifest of the art folder its registry form declares (fetched once per folder) */
+const idleFromManifest = (folder: string) => { let p = IDLE_MAN.get(folder); if (!p) { p = fetch(`${ASSET_BASE}art/${folder}/east/manifest.json`).then(r => r.json()).then((m: { frame_width: number; frame_height: number; animations?: Record<string, { sheet: string; frame_width?: number; frame_height?: number }> }) => { const a = m.animations?.Idle; return a ? { sheet: a.sheet, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height } : null; }).catch(() => null); IDLE_MAN.set(folder, p); } return p; };
 export function IdleSprite({ hero, form }: { hero: string; form: number }) {
-  const [w, h] = IDLE_SIZE[hero][form], key = formKey(hero, form);
-  return <span className={`tx-idle ${key ? 'aura' : ''}`} style={key ? { '--aura': `#${RING_TINT[key].toString(16).padStart(6, '0')}` } as CSSProperties : undefined} aria-hidden="true"><i style={{ width: w, height: h, backgroundImage: `url(${ASSET_BASE}art/${HERO_ART[hero][form]}/east/sheets/${hero}_east_idle.png)`, '--end': `-${w * IDLE_FRAMES}px` } as CSSProperties}/></span>;
+  const folder = HERO_ART[hero][form], size = IDLE_SIZE[hero]?.[form], key = formKey(hero, form);
+  const [man, setMan] = useState<Idle | null>(null);
+  useEffect(() => { if (size) return; let live = true; void idleFromManifest(folder).then(m => { if (live) setMan(m); }); return () => { live = false; }; }, [folder, size]);
+  const idle: Idle | null = size ? { sheet: `sheets/${hero}_east_idle.png`, w: size[0], h: size[1] } : man;
+  if (!idle) return <span className="tx-idle" aria-hidden="true"/>;
+  return <span className={`tx-idle ${key ? 'aura' : ''}`} style={key ? { '--aura': `#${RING_TINT[key].toString(16).padStart(6, '0')}` } as CSSProperties : undefined} aria-hidden="true"><i style={{ width: idle.w, height: idle.h, backgroundImage: `url(${ASSET_BASE}art/${folder}/east/${idle.sheet})`, '--end': `-${idle.w * IDLE_FRAMES}px` } as CSSProperties}/></span>;
 }
 
 /** With a `profile` this is a contract: levels, wounds and awakened forms are the hero's own. Without one it is the practice sandbox. */

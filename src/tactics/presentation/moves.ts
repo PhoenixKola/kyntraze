@@ -3,7 +3,7 @@ import { BEAM_MUZZLE, SPHERE_RELEASE } from '../../content/handAnchors';
 import type { AbilityDef, BattleEvent } from '../core/types';
 import type { BattleScene } from './BattleScene';
 import { HAND_ANCHORS } from './anchors';
-import { REVEAL, SPEAR_FALL, type Choreo } from './choreo';
+import { revealOf, SPEAR_FALL, type Choreo } from './choreo';
 import { MOMENT, type Voice } from './sound';
 import type { EnemyView, HeroView } from './views';
 
@@ -38,7 +38,7 @@ export async function cast(h: HeroView, clip: string, fps = 22, at?: () => void)
   const k = h.contact(clip); let done = false; const fire = () => { if (!done) { done = true; at?.(); } };
   await h.play(clip, { fps, stopAt: Math.min(h.info(clip).frames - 1, k + 6), events: { [k]: fire } }); fire();
 }
-export const glow = (h: HeroView) => REVEAL[h.hero][h.form].tint;
+export const glow = (h: HeroView) => revealOf(h.hero, h.form).tint;
 export const ground = (sc: BattleScene, ids: string[]) => Math.max(...ids.map(id => sc.viewPos(id).y + 60)) ;
 export const feet = (sc: BattleScene, id: string): Pt => { const v = sc.foes.get(id) ?? sc.heroes.get(id)!; return { x: v.x, y: v.y + 4 }; };
 export const centroid = (sc: BattleScene, ids: string[]): Pt => { const p = ids.map(id => sc.viewPos(id)); return { x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length }; };
