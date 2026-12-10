@@ -1,5 +1,16 @@
 # Changelog
 
+## Perfection Phase 01 (engineering foundation)
+
+- Faster start: the Rush renderer, Fracture Tactics, Fracture Legends and Phaser now load when first opened. Startup JavaScript fell from 1,195 kB to 405 kB (gzip), and the title is usable in about 200 ms instead of 340 ms (software rendering, relative figures).
+- Cross-mode style leaks fixed: visiting Fracture Arena no longer restyles the Rush Archives, and Convergence no longer styles shell markup. A static ownership guard and a browser computed-style spec keep it that way.
+- Rush co-op: Kai's reveal counters, the Apex gate and the signature/flight hold latches are now per fighter. Every game-state field is classified as fighter-owned or run-shared at compile time.
+- Saves: one shared helper chooses the normal, `?unlock=all` or dev `?qa=1` store for every mode. Key strings are unchanged and pinned by test. A fuzz test covers all eleven save parsers.
+- Rush online server: the same connection caps, hello timeout, join-code lockout and lobby expiry as the other modes. `KYNT_TRUST_PROXY=1` (already required on Render) now applies to Rush too. The protocol version is unchanged, so no redeploy is required for compatibility, but the limits apply only after a redeploy.
+- Electron: the CSP no longer lists unused font hosts; the docs describe the real preload and network use.
+- Tooling: `typecheck:core` and `test:smoke` work again; Playwright no longer deletes `test-results/` on each run.
+- Docs: `docs/project/PERFECTION-P01-AUDIT.md`, `docs/project/PERFECTION-P01-STATUS.md`.
+
 ## B69 Fracture Mastery (optional advanced combat)
 
 - Opt-in "Mastery Rules" on Classic, Endless, Expedition, Odyssey and Rival Hunt (never Daily, Weekly, Boss Rush, story or practice); unranked with separate cosmetic records and feats (`kyntraze-mastery-v1`, `-qa`, `-unlockall`). Standard rules are byte-identical on the same seed (M01 fingerprints).
