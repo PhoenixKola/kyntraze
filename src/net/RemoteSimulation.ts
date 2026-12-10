@@ -17,6 +17,7 @@ export interface NetResult { won: boolean; seconds: number; kills: number; score
 export type NetStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'failed' | 'left';
 /** Resume attempts stay inside the server's 30 s seat reservation; the long cold-start timeout is for the first connection only. */
 export const RESUME_WINDOW_MS = 27_000, RESUME_ATTEMPT_MS = 5_000, STALL_MS = 8_000;
+const TIMED_OUT = 'The connection did not return while your seat was held, so the seat was released. Your partner can keep playing.';
 const REFUSAL_TEXT: Record<ResumeRefusal, string> = { unknown: 'The server no longer knows this session. It may have restarted.', expired: 'Your seat was released before the connection came back.', left: 'You left this room.', ended: 'That run has ended.' };
 class Refused extends Error { constructor(readonly reason: ResumeRefusal) { super(reason); } }
 export class NetClient {
@@ -67,7 +68,7 @@ export class NetClient {
   }
   private attempt(n: number) {
     if (this.status !== 'reconnecting') return;
-    if (Date.now() >= this.resumeUntil) { this.fail('The connection did not come back in time.'); return; }
+    if (Date.now() >= this.resumeUntil) { this.fail(TIMED_OUT); return; }
     const g0 = this.gen;
     this.open(this.token, Math.min(RESUME_ATTEMPT_MS, Math.max(500, this.resumeUntil - Date.now()))).then(kind => {
       if (this.status !== 'reconnecting') return;
@@ -78,7 +79,7 @@ export class NetClient {
       if (e instanceof Refused) { this.fail(REFUSAL_TEXT[e.reason]); return; }
       if (e instanceof Error && e.message === 'version') { this.fail(this.error ?? 'Update required.'); return; }
       if (this.gen !== g0 + 1) return;   // a newer attempt already owns the connection
-      const wait = Math.min(4000, 500 * 2 ** n); if (Date.now() + wait >= this.resumeUntil) { this.fail('The connection did not come back in time.'); return; }
+      const wait = Math.min(4000, 500 * 2 ** n); if (Date.now() + wait >= this.resumeUntil) { this.fail(TIMED_OUT); return; }
       this.retry = setTimeout(() => { this.retry = null; this.attempt(n + 1); }, wait);
     });
   }

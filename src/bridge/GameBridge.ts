@@ -281,12 +281,18 @@ function campaignObjective(s: GameState): string {
   if (st.kind === 'boss') return up ? `DEFEAT ${(st.warnText ?? 'THE BOSS').replace(/^(THE|AN ECHO OF THE|A SHADOW OF THE) /, '')}` : 'BRACE';
   return 'MISSION';
 }
+/** P02: a Rival Hunt has one duel and no Classic boss clock: the warm-up counts down to the rival, then the line names the fight. */
+function rivalObjective(s: GameState): string {
+  const st = s.plan.steps.find(x => x.kind === 'boss'), name = s.plan.rival ? RIVALS[s.plan.rival.id].name.toUpperCase() : 'THE RIVAL';
+  if (!st || s.encounter.doneAt[st.id] !== undefined) return 'DUEL WON';
+  return s.encounter.spawned[st.id] ? `DEFEAT ${name}` : `${name} IN ${clock(Math.max(0, st.at - s.time))}`;
+}
 function runHud(s: GameState): RunHud {
   const [w, f] = [BOSS_SCHEDULE[0].at, BOSS_SCHEDULE[1].at], wardenDone = !!s.encounter.spawned.warden && !s.enemies.some(e => e.kind === 'warden' && e.hp > 0);
   const finaleOut = !!s.encounter.spawned.seraph, bossUp = s.enemies.some(e => isBoss(e.kind) && e.hp > 0);
   const next = !s.encounter.spawned.warden ? { label: 'FRACTURE WARDEN', at: w } : !finaleOut ? { label: 'NULL SERAPH', at: f } : { label: bossUp ? 'DEFEAT THE SERAPH' : '', at: 0 };
   const a = s.announce && s.time - s.announce.at < 6 ? { text: s.announce.text, sub: s.announce.sub, age: s.time - s.announce.at } : null;
-  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.dojo ? 'MASTERY DOJO · PRACTICE' : s.plan?.mode === 'campaign' ? campaignObjective(s) : s.odyssey ? s.odyssey.node.name.toUpperCase() : undefined, hideTrack: !!s.odyssey || !!s.plan?.dojo };
+  return { t: s.time, wardenAt: w, finaleAt: f, wardenDone: wardenDone || s.bossesDefeated > 0, finaleOut, nextLabel: next.label, nextIn: Math.max(0, next.at - s.time), announce: a, objText: s.plan?.dojo ? 'MASTERY DOJO · PRACTICE' : s.plan?.mode === 'campaign' ? campaignObjective(s) : s.plan?.mode === 'rival_hunt' ? rivalObjective(s) : s.odyssey ? s.odyssey.node.name.toUpperCase() : undefined, hideTrack: !!s.odyssey || !!s.plan?.dojo || s.plan?.mode === 'rival_hunt' };
 }
 
 /** Online: the partner's fighter snapshot (player, hero, hx, cast, mods, ultimate) laid over the local state gives the same ability view as a local second fighter. */
