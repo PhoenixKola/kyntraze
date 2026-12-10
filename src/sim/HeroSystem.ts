@@ -1,6 +1,7 @@
 import { clearMasteryTransient } from './mastery/hooks';
 import { asAuto } from './mastery/hooks';
 import { strikeHand } from './Strike';
+import { hasLegacyRushKit } from './heroProgress';
 /** B19: the combat kits of Ren (crimson brawler) and Sora (azure controller). Kai's systems are untouched; Simulation / WeaponSystem / AbilitySystem hand over to this file only when `state.hero !== 'kai'`.
  *  Slot mapping: Q = qCooldown, E = beamCooldown (+ beam mods), R = sphereCooldown (+ sphere mods). The automatic attack is separate from Q and keeps running while moving. */
 import type { AbilityEventKind, Bolt, Enemy, Face, GameState, HeroCast, Orb } from './GameState';
@@ -88,11 +89,10 @@ export interface HeroCombat { auto(s: GameState): void; q(s: GameState): boolean
   /** hard reset (form reveal, retry, stage change): drop every object this hero keeps in `hx` */ clear?(s: GameState): void;
   /** the V signature key went down (press edge only); the hero decides whether it can fire */ sig?(s: GameState): void }
 const COMBAT = new Map<string, HeroCombat>();
-const SHIPPED = new Set(['ren', 'sora', 'vex']);
-export function registerHeroCombat(hero: string, c: HeroCombat) { if (SHIPPED.has(hero) || COMBAT.has(hero)) throw new Error(`hero combat for "${hero}" is already registered`); for (const k of ['auto', 'q', 'e', 'r'] as const) if (typeof c[k] !== 'function') throw new Error(`hero combat for "${hero}" is missing "${k}"`); COMBAT.set(hero, c); }
+export function registerHeroCombat(hero: string, c: HeroCombat) { if (hasLegacyRushKit(hero) || COMBAT.has(hero)) throw new Error(`hero combat for "${hero}" is already registered`); for (const k of ['auto', 'q', 'e', 'r'] as const) if (typeof c[k] !== 'function') throw new Error(`hero combat for "${hero}" is missing "${k}"`); COMBAT.set(hero, c); }
 export function heroSignature(s: GameState) { const c = COMBAT.get(s.hero); c?.sig?.(s); }
-export const hasHeroCombat = (hero: string) => SHIPPED.has(hero) || COMBAT.has(hero);
-const combatOf = (hero: string): HeroCombat | null => { if (SHIPPED.has(hero)) return null; const c = COMBAT.get(hero); if (!c) throw new Error(`Rush: no hero combat registered for "${hero}"`); return c; };
+export const hasHeroCombat = (hero: string) => hasLegacyRushKit(hero) || COMBAT.has(hero);
+const combatOf = (hero: string): HeroCombat | null => { if (hasLegacyRushKit(hero)) return null; const c = COMBAT.get(hero); if (!c) throw new Error(`Rush: no hero combat registered for "${hero}"`); return c; };
 
 /* ------------------------------------------------------------------ automatic attacks */
 export function updateHeroAuto(s: GameState, dt: number) {

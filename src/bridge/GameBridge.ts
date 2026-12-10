@@ -48,6 +48,7 @@ import { formChoices, selectedForm, activateForm, SELECTOR_MAX } from '../sim/Fo
 import { BOSS_SCHEDULE } from '../content/encounters';
 import { RULES } from '../core/Rules';
 import { storeSave, type SaveV1, type GameSettings } from '../sim/SaveSystem';
+import { hasLegacyRushKit, progressConfig } from '../sim/heroProgress';
 import { CHRONICLE_BY_ID, chronicleOfPlan, type ChronicleId } from '../b31/chronicles';
 import { MARKS_CAP, blankMeta, finalizeRun, contractAvailable, type RunReward, type RunResult } from '../sim/MetaSystem';
 import { NO_CONFIG, toolCharges, type RunConfig } from '../sim/RunConfig';
@@ -70,7 +71,7 @@ export class GameBridge {
     if (!save.meta) save.meta = blankMeta();   // hand-built saves (tests, very old callers) get an empty meta
     const m = save.meta, tools = toolCharges(m.owned.includes('tool_reroll'), m.owned.includes('tool_banish'));
     const hero = save.hero ?? 'kai';
-    this.config = { boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null, contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null, ...tools, hero, heroForm: hero !== 'kai' && !!save.unlocks?.[hero as 'ren' | 'sora'], vexForms: save.b22?.vexForms, renF2: hero === 'ren' && !!save.b22?.renF2, soraF2: hero === 'sora' && !!save.b22?.soraF2, heroStage: save.earned?.[hero] ?? 0 };
+    this.config = { boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null, contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null, ...tools, hero, ...progressConfig(save, hero) };
   }
   /** B22: deploy into a mode (Endless, Expedition, Boss Rush, Daily / Weekly, Vex Trial); frozen into the run config before the sim is built. */
   setMode(plan: RunPlan, opts: { startRelic?: RelicId | null; challengeId?: string; hero?: HeroId; odyssey?: { entry: 'gloam' | 'ashen' } } = {}) { this.config = { ...this.config, plan, startRelic: opts.startRelic ?? null, ...(opts.odyssey ? { odyssey: { entry: opts.odyssey.entry, runId: this.runId } } : {}), ...(opts.hero ? { hero: opts.hero } : {}) }; if (plan.bondArts) { const a = artFor(this.config.hero ?? 'kai'); if (a) this.config = { ...this.config, bondArt: a }; } this.challengeId = opts.challengeId; }
@@ -106,7 +107,7 @@ export class GameBridge {
     if (s.renF2Now) { s.renF2Now = false; this.save.b22 = { ...(this.save.b22 ?? migrateB22(null)), renF2: true }; storeSave(this.save); }   // B33: a Null Seraph victory as Ren earns Ashen Eclipse for the NEXT run
     if (s.earnedNow) { const h = s.hero; this.save.earned = { ...(this.save.earned ?? {}), [h]: Math.max(this.save.earned?.[h] ?? 0, s.earnedNow) }; s.earnedNow = 0; storeSave(this.save); }   // B65: a stage earned by a hero registered after B64
     if (s.apexUnlockedNow) { s.apexUnlockedNow = false; this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), stillfire: true }; storeSave(this.save); }
-    if (s.heroFormUnlockedNow && s.hero !== 'kai' && !['ren', 'sora', 'vex'].includes(s.hero)) { s.heroFormUnlockedNow = false; this.save.earned = { ...(this.save.earned ?? {}), [s.hero]: Math.max(this.save.earned?.[s.hero] ?? 0, 1) }; storeSave(this.save); }
+    if (s.heroFormUnlockedNow && !hasLegacyRushKit(s.hero)) { s.heroFormUnlockedNow = false; this.save.earned = { ...(this.save.earned ?? {}), [s.hero]: Math.max(this.save.earned?.[s.hero] ?? 0, 1) }; storeSave(this.save); }
     if (s.heroFormUnlockedNow && s.hero !== 'kai') { s.heroFormUnlockedNow = false; this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), [s.hero]: true }; storeSave(this.save); }   // B19: the Warden unlocked this runner's transformation for good
     if (s.cometUnlockedNow) { s.cometUnlockedNow = false; this.save.unlocks = { ...(this.save.unlocks ?? { cometheart: false }), cometheart: true }; storeSave(this.save); }
     if (s.phase !== 'dead') this.deathShown = false;

@@ -1,6 +1,7 @@
 /** Overdrive of a hero registered after B64 (the companion fuses into the hero for a short, bounded time). The four shipped heroes keep their own meters and ticks in KaiCombat / RenCombat / SoraCombat / VexCombat; any other hero declares a spec here and the shared lifecycle below runs it: the meter fills only while transformed from real hits and kills (windowed so a swarm cannot fill it at once), G starts it once, the timer ends it exactly once (expiry, base form, death or a reveal), and everything it adds is read from the spec. */
 import type { GameState, InputState } from './GameState';
 import { emit } from './HeroSystem';
+import { hasLegacyRushKit } from './heroProgress';
 
 export interface OverdriveSpec {
   /** seconds of fusion */ duration: number; /** meter points (of 100) per hit / per kill, and the per-window hit budget that bounds a swarm */ perHit: number; perKill: number; window: number; windowHits: number;
@@ -8,16 +9,15 @@ export interface OverdriveSpec {
   /** presentation events (namespaced) */ startEvent: `${string}:${string}`; endEvent: `${string}:${string}`;
 }
 const SPECS = new Map<string, OverdriveSpec>();
-const SHIPPED = new Set(['kai', 'ren', 'sora', 'vex']);
 export function registerOverdrive(hero: string, spec: OverdriveSpec) {
-  if (SHIPPED.has(hero) || SPECS.has(hero)) throw new Error(`overdrive for "${hero}" is already registered`);
+  if (hasLegacyRushKit(hero) || SPECS.has(hero)) throw new Error(`overdrive for "${hero}" is already registered`);
   for (const k of ['duration', 'perHit', 'perKill', 'window', 'windowHits', 'dmgMul', 'speedMul'] as const) if (!(spec[k] > 0) || !Number.isFinite(spec[k])) throw new Error(`overdrive "${hero}": ${k} must be a positive number`);
   if (spec.duration > 30 || spec.dmgMul > 2 || spec.speedMul > 1.5) throw new Error(`overdrive "${hero}": outside the bounded envelope`);
   SPECS.set(hero, spec);
 }
 export const overdriveOf = (hero: string): OverdriveSpec | undefined => SPECS.get(hero);
 /** damage / speed multipliers of an active Overdrive for any hero that has one (shipped heroes use the shared Primal constants) */
-export const hasOverdrive = (hero: string) => SHIPPED.has(hero) || SPECS.has(hero);
+export const hasOverdrive = (hero: string) => hasLegacyRushKit(hero) || SPECS.has(hero);
 
 export function registeredOdGain(s: GameState, kill = false) {
   const sp = SPECS.get(s.hero), p = s.player; if (!sp || p.form < 1 || p.odT > 0) return;

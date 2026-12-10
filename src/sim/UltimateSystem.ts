@@ -7,6 +7,7 @@ import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
 import { damageEnemy } from './CombatSystem';
+import { hasLegacyRushKit } from './heroProgress';
 import { emit, nearest } from './HeroSystem';
 import { freeAim } from './ApexSystem';
 
@@ -14,7 +15,7 @@ const alive = (e: Enemy) => e.hp > 0;
 /** The timeline of a registered hero's ultimate: duration by form, an optional start hook and one update per tick (the shipped four stay in the chain below). Everything it does must be bounded and deterministic. */
 export interface UltTimeline { dur(s: GameState): number; start?(s: GameState, a: NonNullable<GameState['b22']['ult']['act']>): void; update(s: GameState, a: NonNullable<GameState['b22']['ult']['act']>, dt: number, before: number): void; end?(s: GameState): void }
 const TIMELINES = new Map<string, UltTimeline>();
-export function registerUltimateTimeline(hero: string, t: UltTimeline) { if (['kai', 'ren', 'sora', 'vex'].includes(hero) || TIMELINES.has(hero)) throw new Error(`ultimate timeline for "${hero}" is already registered`); TIMELINES.set(hero, t); }
+export function registerUltimateTimeline(hero: string, t: UltTimeline) { if (hasLegacyRushKit(hero) || TIMELINES.has(hero)) throw new Error(`ultimate timeline for "${hero}" is already registered`); TIMELINES.set(hero, t); }
 const q = (s: GameState) => s.player.qDamage;
 export const ultReady = (s: GameState) => s.b22.ult.unlocked && s.b22.ult.charge >= ULTIMATE_RULES.max - 1e-6 && s.b22.ult.cd <= 0 && !s.b22.ult.act;
 export const ultActive = (s: GameState) => !!s.b22.ult.act;

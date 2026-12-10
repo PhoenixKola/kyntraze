@@ -10,6 +10,7 @@ import type { InputState } from '../sim/GameState';
 import { toSnapshot } from '../net/snapshot';
 import { toInputState, type ClientMsg, type RoomMode, type ServerMsg, type WireInput } from '../net/protocol';
 import { inSlot } from '../sim/CoopSystem';
+import { UNLOCK_ALL_PROGRESS } from '../sim/heroProgress';
 import type { WsConn } from './ws';
 import type { Store } from './store';
 
@@ -78,7 +79,7 @@ export class Room {
   }
   start() {
     const { plan: base, arena } = planOf(this.mode, this.arena), plan0 = this.mode === 'odyssey' ? odysseyPlan(this.lf) : this.lf ? withLiving(base) : base, plan = this.ma ? withMastery(plan0) : plan0; const [a, b] = this.players;
-    const cfg = (q: Player) => ({ ...NO_CONFIG, hero: q.hero, heroForm: q.unlock && q.hero !== 'kai', renF2: q.unlock && q.hero === 'ren', soraF2: q.unlock && q.hero === 'sora', heroStage: q.unlock ? 9 : 0, ...(q.unlock ? { vexForms: [true, true] as [boolean, boolean] } : {}) });
+    const cfg = (q: Player) => ({ ...NO_CONFIG, hero: q.hero, ...(q.unlock ? { ...UNLOCK_ALL_PROGRESS, vexForms: [true, true] as [boolean, boolean] } : {}) });
     this.sim = new Simulation(this.seed, arena, a.unlock, a.unlock, { ...cfg(a), plan, ...(this.mode === 'odyssey' ? { odyssey: { entry: arena === 'ashen' ? 'ashen' as const : 'gloam' as const, runId: this.runId } } : {}) }); this.sim.joinPartner(cfg(b), 'online', [a.name, b.name]);
     { const bag = this.sim.state.party!.slots[1].bag; bag.cometUnlocked = b.unlock; bag.apexUnlocked = b.unlock; }
     this.state = 'running'; this.last = performance.now(); this.broadcastRoom(); this.timer = setInterval(() => this.loop(), 8);
