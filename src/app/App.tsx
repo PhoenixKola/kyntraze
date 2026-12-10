@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { GameBridge } from '../bridge/GameBridge';
-import { createGame } from '../game/createGame';
 import { parseSeed } from '../core/SeededRng';
 import { loadSave, storeSave, type GameSettings, type SaveV1 } from '../sim/SaveSystem';
 import { HeroSelect } from './ui/HeroSelect';
@@ -35,8 +34,9 @@ import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { OdysseyOverlay } from './ui/OdysseyUi';
-import { TacticsRoot } from '../tactics/ui/TacticsRoot';
-import { LegendsRoot } from '../legends/ui/LegendsRoot';
+import './shared-empty.css';
+const TacticsRoot = lazy(() => import('../tactics/ui/TacticsRoot').then(m => ({ default: m.TacticsRoot })));
+const LegendsRoot = lazy(() => import('../legends/ui/LegendsRoot').then(m => ({ default: m.LegendsRoot })));
 const ConvergenceRoot = lazy(() => import('../convergence/ui/ConvergenceRoot'));
 const BeastsRoot = lazy(() => import('../beasts/ui/BeastsRoot'));
 const FractureArenaRoot = lazy(() => import('../arena/ui/ArenaRoot'));
@@ -83,8 +83,9 @@ function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, on
   useEffect(() => { const load = (e: Event) => setProgress(Math.max(0, Math.min(1, (e as CustomEvent<number>).detail))); const done = () => setReady(true); window.addEventListener('kyntraze-load', load); window.addEventListener('kyntraze-ready', done); return () => { window.removeEventListener('kyntraze-load', load); window.removeEventListener('kyntraze-ready', done); }; }, []);
   useEffect(() => {
     if (!host) return;
-    const game = createGame(host, bridge, seed, arena);
-    return () => { game.destroy(true); };
+    let game: { destroy(removeCanvas: boolean): void } | null = null, gone = false;
+    void import('../game/createGame').then(m => { if (!gone) game = m.createGame(host, bridge, seed, arena); });
+    return () => { gone = true; game?.destroy(true); };
     // Settings are updated as menu state; effect should NOT recreate active game.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host, bridge, seed, arena]);
@@ -208,10 +209,10 @@ export default function App() {
     {view === 'city' && <div className={`screen ${leaving ? 'leaving' : ''}`}><CityRoot key={cityKey} entry={cityEntry} openQuick={cityQuick} notes={cityNotes} reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
       readStatuses={allStatuses} readForms={() => readEarnedForms(nexusKV(), nexusOpts())} readBeasts={() => readBeastIds(nexusKV(), nexusOpts())} onQuickFocus={g => { quickFocus.current = g; }}
       onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)} onTitle={() => { setTitleQuick(null); go('title'); }} onSettings={() => setSettingsOpen(true)}/></div>}
-    {view === 'tactics' && <TacticsRoot entry={entry ?? undefined} onExit={() => exitGame('tactics')}/>}
-    {view === 'legends' && <LegendsRoot entry={entry ?? undefined} onExit={() => exitGame('legends')}/>}
+    {view === 'tactics' && <Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Tactics"><div/></div>}><TacticsRoot entry={entry ?? undefined} onExit={() => exitGame('tactics')}/></Suspense>}
+    {view === 'legends' && <Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Legends"><div/></div>}><LegendsRoot entry={entry ?? undefined} onExit={() => exitGame('legends')}/></Suspense>}
     {view === 'convergence' && <Suspense fallback={<div className="cv-boot" role="status">Loading Fracture Convergence…</div>}><ConvergenceRoot entry={entry ?? undefined} onExit={() => exitGame('convergence')}/></Suspense>}
-    {view === 'fracturearena' && <Suspense fallback={<div className="ar-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')}/></Suspense>}
+    {view === 'fracturearena' && <Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')}/></Suspense>}
     {view === 'beasts' && <Suspense fallback={<div className="bs-boot" role="status" aria-label="Loading Fracture Beasts"><div className="bs-boot-art"/><div className="bs-boot-card"><small>KYNTRAZE</small><h1>Fracture <em>Beasts</em></h1><div className="bs-boot-bar"><i/></div><p>Gathering the creatures…</p></div></div>}><BeastsRoot entry={entry ?? undefined} onExit={() => exitGame('beasts')}/></Suspense>}
     {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo} backLabel={origin?.kind === 'city' ? 'LIVING NEXUS' : 'TITLE'}/></div>}
     {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}

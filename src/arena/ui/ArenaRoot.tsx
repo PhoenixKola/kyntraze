@@ -78,7 +78,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
       {screen === 'end' && result && ctx && <EndScreen result={result} teams={ctx.teams} earned={earned} playerSeats={session?.localSeats ?? [0]} extra={ctx.extra} rematchLabel={ctx.rematchLabel} onRematch={() => { closeSession(); (ctx.again ?? (() => leave(ctx.back)))(); }} onSetup={ctx.setup ? () => leave('setup') : undefined} onMenu={() => leave(ctx.back === 'setup' ? 'home' : ctx.back)}/>}
       {screen === 'heroes' && <HeroesScreen onBack={() => setScreen('home')} onTry={h => { setup({ ...profile.setup, hero: h }); setScreen('train'); }}/>}
       {(screen === 'records' || screen === 'cosmetics') && <RecordsScreen profile={profile} initial={screen === 'cosmetics' ? 'cosmetics' : 'records'} onBack={() => setScreen('home')} onSettings={settings} onPlay={() => setScreen('setup')}/>}
-      <Suspense fallback={<div className="ar-boot" role="status" aria-label="Loading"><div/></div>}>
+      <Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading"><div/></div>}>
         {screen === 'cup' && <CupScreen api={api}/>}{screen === 'train' && <TrainScreen api={api}/>}{screen === 'online' && <OnlineScreen api={api}/>}
       </Suspense>
       {options && <OptionsPanel settings={s} onChange={settings} onClose={() => setOptions(false)} profile={profile} onImport={p => commit(p)} onReset={doReset} inMatch={screen === 'match'}/>}

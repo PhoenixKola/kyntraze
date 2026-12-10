@@ -65,13 +65,19 @@ test('lifecycle: five passes through all six games via Quick Play, resources aft
     for (const g of Object.keys(HOME)) {
       await page.getByTestId('quick-play-button').click(); const t0 = Date.now(); await page.getByTestId(`quick-${g}`).click(); await expect(page.getByTestId(HOME[g])).toBeVisible({ timeout: 60000 }); (loads[g] ??= []).push(Date.now() - t0);
       await page.waitForTimeout(400); if (BACK[g]) await page.getByTestId(BACK[g]!).first().click(); else await page.keyboard.press('Escape');
-      await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30000 }); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30000 }); await closeQuick(page);
     }
     rows.push({ at: `pass${pass}`, ...(await resources(page, cdp)) });
   }
   record('lifecycle', { rows, homeLoadMs: loads, errors: errs });
 });
 
+/** returning from a game re-opens Quick Play; close it once its key handler is live (an Escape sent in the same instant can be missed under load) */
+async function closeQuick(page: Page) {
+  const qp = page.locator('.nxq-scrim'); await expect(qp).toBeVisible({ timeout: 10000 });
+  for (let i = 0; i < 5 && (await qp.count()); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
+  await expect(qp).toHaveCount(0);
+}
 async function legacy(page: Page) { await page.goto('/?seed=11'); await expect(page.getByTestId('play-button')).toBeVisible({ timeout: 60000 }); }
 test('rush: Kai solo run 60 s at normal speed with real input, frames early and late', async ({ page }) => {
   const cdp = await setup(page); await legacy(page); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('hero-card-kai').click();

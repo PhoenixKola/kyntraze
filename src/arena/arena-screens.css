@@ -1,7 +1,6 @@
 /* Fracture Arena menu screens: home, setup, results, heroes, records, options, mode screens. */
 .ar-root { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 90% at 50% 0%, #121a3a, var(--ink) 70%); overflow: hidden; line-height: 1.35; }
 html[data-ar-text="large"] .ar-root, html[data-ar-text="large"] .ar-match, html[data-ar-text="large"] .ar-scrim { font-size: clamp(13px, calc(.6vw + .9vh + 4px), 22px); }
-.ar-boot { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: #060914; } .ar-boot > div { width: 3em; height: 3em; border-radius: 50%; border: .25em solid rgba(245, 199, 106, .25); border-top-color: #f5c76a; animation: ar-spin 1s linear infinite; font-size: 16px; }
 @keyframes ar-spin { to { transform: rotate(360deg); } }
 .ar-screen, .ar-home, .ar-setup, .ar-end { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 1.1em 1.6em 1.2em; gap: .9em; overflow: auto; animation: ar-rise .32s var(--ease); scrollbar-width: thin; scrollbar-color: rgba(245, 199, 106, .4) transparent; }
 @keyframes ar-rise { from { opacity: 0; transform: translateY(.6em); } to { opacity: 1; transform: none; } }

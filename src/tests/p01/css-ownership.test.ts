@@ -5,11 +5,7 @@ import { describe, expect, it } from 'vitest';
 // A mode's stylesheet must not open with a selector made only of classes another mode (or the shell) also renders.
 const SRC = join(process.cwd(), 'src');
 const MODES = ['tactics', 'legends', 'convergence', 'beasts', 'arena'];
-const ALLOW = new Set<string>([
-  'arena/arena-screens.css|.ar-boot',
-  'arena/arena-screens.css|.ar-boot > div',
-  'tactics/tactics.css|.empty',
-]);
+const ALLOW = new Set<string>([]);
 
 const files: string[] = [];
 (function walk(d: string) { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (n !== 'tests') walk(p); } else files.push(p); } })(SRC);
