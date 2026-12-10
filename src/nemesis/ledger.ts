@@ -43,7 +43,7 @@ export function loadNemesis(kv: KV = browserKV(), key = nemesisKey()): NemesisPr
   } catch { return blankNemesis(); }
 }
 export function saveNemesis(p: NemesisProfile, kv: KV = browserKV(), key = nemesisKey()): boolean {
-  try { const prev = kv.getItem(key); if (prev && parseNemesis(prev)) kv.setItem(`${key}-bak`, prev); kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; }
+  try { const prev = kv.getItem(key); if (prev && parseNemesis(prev)) { try { kv.setItem(`${key}-bak`, prev); } catch { /* a failed backup must not block the record itself */ } } kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; }
 }
 export const recordOf = (p: NemesisProfile, id: RivalId): RivalRecord => p.r[id] ?? blankRecord();
 export const featCount = (p: NemesisProfile, id: RivalId) => FEATS.filter(f => recordOf(p, id).feats[f]).length;

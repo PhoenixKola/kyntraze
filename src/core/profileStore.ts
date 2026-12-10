@@ -11,8 +11,16 @@ export const isUnlockAll = () => { const v = search().get('unlock'); return v ==
 export const profileVariant = (): ProfileVariant => (isQaRoute() ? 'qa' : isUnlockAll() ? 'unlockall' : 'normal');
 export const profileKey = (keys: ProfileKeys): string => keys[profileVariant()];
 
-/** localStorage when it works; a per-page memory store when storage is blocked, so a game still runs (its progress is then simply not kept) */
+/** Writes that storage refused (blocked, private mode, quota) live here for the rest of the page: one store per page, shared by every caller, never persisted. */
+const volatile = new Map<string, string>(), gone = new Set<string>();
+const storage = (): Storage | null => { try { const ls = globalThis.localStorage; ls?.getItem('__kyntraze_probe'); return ls ?? null; } catch { return null; } };
+/** localStorage, read even when it cannot be written. A refused write still throws (callers report "not saved"), but the value is kept in a page-wide volatile overlay so the same session reads it back; stored progress is never replaced by an empty fallback, and nothing in the overlay is ever claimed durable. */
 export function browserKV(): Required<KV> {
-  try { const t = '__kyntraze_probe'; localStorage.setItem(t, '1'); localStorage.removeItem(t); return localStorage; }
-  catch { const m = new Map<string, string>(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; }
+  return {
+    getItem: k => { if (volatile.has(k)) return volatile.get(k)!; if (gone.has(k)) return null; try { return storage()?.getItem(k) ?? null; } catch { return null; } },
+    setItem: (k, v) => { gone.delete(k); try { const ls = storage(); if (!ls) throw new Error('storage unavailable'); ls.setItem(k, v); volatile.delete(k); } catch (e) { volatile.set(k, v); throw e; } },
+    removeItem: k => { volatile.delete(k); try { storage()?.removeItem(k); gone.delete(k); } catch { gone.add(k); } },
+  };
 }
+/** true while some write of this page exists only in memory (for an honest "progress is not being kept" notice) */
+export const hasVolatileWrites = () => volatile.size > 0;
