@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { allTraces } from './traces';
 
-/** Phase 01 behaviour lock: digests captured on the pre-refactor build (27a5738). Re-capture only for a documented, intended correction: P01_TRACE_OUT=<file> npx vitest run src/tests/p01 */
+/** Phase 01 behaviour lock: digests captured on the pre-refactor build (27a5738); co-op kai-ren and kai-kai re-captured once when apexSeen, cometSeen, apexGate, sigHeld and flyHeld became per-fighter (every other field identical across all cases). Re-capture only for a documented, intended correction: P01_TRACE_OUT=<file> npx vitest run src/tests/p01 */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

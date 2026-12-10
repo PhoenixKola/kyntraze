@@ -44,7 +44,7 @@ export function resolveCoop(s: GameState, dt: number) {
     }
     case 'kai_sora': {   // both fire E inside 1.2 s: a lance runs through the crossing of their two aim lines
       const k = ofHero(s, 'kai'), so = ofHero(s, 'sora'), ak = P.slots[k].aimAtE, as = P.slots[so].aimAtE;
-      if (ak && as && Math.abs(ak.t - as.t) <= 1.2 && s.time - Math.max(ak.t, as.t) < 0.6 && ready && !(P.slots[k] as { used?: number }).used) {
+      if (ak && as && Math.abs(ak.t - as.t) <= 1.2 && s.time - Math.max(ak.t, as.t) < 0.6 && ready) {
         const pk = slotPlayer(s, k), ps = slotPlayer(s, so), det = ak.x * as.y - ak.y * as.x; let x = (pk.x + ps.x) / 2 + (ak.x + as.x) * 90, y = (pk.y + ps.y) / 2 + (ak.y + as.y) * 90, full = false;
         if (Math.abs(det) > 0.1) { const dx = ps.x - pk.x, dy = ps.y - pk.y, t1 = (dx * as.y - dy * as.x) / det, t2 = (dx * ak.y - dy * ak.x) / det; if (t1 > 40 && t1 < 700 && t2 > 40 && t2 < 700) { x = pk.x + ak.x * t1; y = pk.y + ak.y * t1; full = true; } }
         const f = full ? 1 : 0.6; areaFx(s, x, y, 160, PAIR_RULES.damage * 1.3 * f, 120, 0.5, 12, 'pair_convergence'); lineFx(s, pk.x, pk.y, x, y, 40, PAIR_RULES.damage * 0.6 * f, 8, 'pair_line'); lineFx(s, ps.x, ps.y, x, y, 40, PAIR_RULES.damage * 0.6 * f, 8, 'pair_line'); fire(x, y, pair); P.slots[k].aimAtE = null; P.slots[so].aimAtE = null;
@@ -56,13 +56,13 @@ export function resolveCoop(s: GameState, dt: number) {
       if (z && hit && ready) { for (const e of s.enemies) if (alive(e) && !isBoss(e.kind) && dist(e, z) < 240) slideMove(e, (z.x - e.x) * 5, (z.y - e.y) * 5, 0.2); areaFx(s, z.x, z.y, 150, PAIR_RULES.damage * 1.2, 0, 0.8, 12, 'pair_singularity'); fire(z.x, z.y, pair); } break;
     }
     case 'kai_vex': {   // Vex's earned parry exposes a foe; Kai's next hit on it is a precise burst
-      const vx = ofHero(s, 'vex'), kai = ofHero(s, 'kai'), vb = slotB22(s, vx), cnt = vb.m['parry.perfect'] ?? 0, seen = (sh as { vexSeen?: number }).vexSeen ?? 0;
-      if (cnt > seen && ready) { (sh as { vexSeen?: number }).vexSeen = cnt; const t = nearestFoe(s, slotPlayer(s, vx).x, slotPlayer(s, vx).y, 280); if (t) setMark(t.id, vx); } else (sh as { vexSeen?: number }).vexSeen = Math.max(seen, cnt);
+      const vx = ofHero(s, 'vex'), kai = ofHero(s, 'kai'), vb = slotB22(s, vx), cnt = vb.m['parry.perfect'] ?? 0, seen = sh.vexSeen ?? 0;
+      if (cnt > seen && ready) { sh.vexSeen = cnt; const t = nearestFoe(s, slotPlayer(s, vx).x, slotPlayer(s, vx).y, 280); if (t) setMark(t.id, vx); } else sh.vexSeen = Math.max(seen, cnt);
       const p = payoff(kai, any(kai)); if (p && ready) { areaFx(s, p.x, p.y, 95, PAIR_RULES.damage * 1.3, 90, 1.0, 6, 'pair_oath'); fire(p.x, p.y, pair); } break;
     }
     case 'ren_vex': {   // Vex's defensive reversal sets the foe up; Ren must actually strike it
-      const vx = ofHero(s, 'vex'), ren = ofHero(s, 'ren'), vb = slotB22(s, vx), cnt = (vb.m['parry.perfect'] ?? 0) + (vb.m.riposte ?? 0), seen = (sh as { vexSeen?: number }).vexSeen ?? 0;
-      if (cnt > seen && ready) { (sh as { vexSeen?: number }).vexSeen = cnt; const t = nearestFoe(s, slotPlayer(s, vx).x, slotPlayer(s, vx).y, 280); if (t) setMark(t.id, vx); } else (sh as { vexSeen?: number }).vexSeen = Math.max(seen, cnt);
+      const vx = ofHero(s, 'vex'), ren = ofHero(s, 'ren'), vb = slotB22(s, vx), cnt = (vb.m['parry.perfect'] ?? 0) + (vb.m.riposte ?? 0), seen = sh.vexSeen ?? 0;
+      if (cnt > seen && ready) { sh.vexSeen = cnt; const t = nearestFoe(s, slotPlayer(s, vx).x, slotPlayer(s, vx).y, 280); if (t) setMark(t.id, vx); } else sh.vexSeen = Math.max(seen, cnt);
       const p = payoff(ren, abil(ren)); if (p && ready) { areaFx(s, p.x, p.y, 125, PAIR_RULES.damage * 1.25, 200, 0.7, 8, 'pair_ruinbreaker'); fire(p.x, p.y, pair); } break;
     }
     case 'sora_vex': {   // Vex's Seal marks are anchors; Sora's heavy hit on one links up to 4 marked foes

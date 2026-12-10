@@ -10,7 +10,13 @@ import type { Enemy } from './GameState';
 import { xpThreshold } from './GameState';
 import { lfMul } from './lfHooks';
 
-export const SLOT_KEYS = ['mastery', 'player', 'hero', 'hx', 'cast', 'sphere', 'mods', 'upgradeStacks', 'aim', 'eHeld', 'b22', 'heroFormUnlocked', 'heroFormUnlockedNow', 'heroFormSeen', 'formSeen', 'earnedStage', 'earnedNow', 'renF2', 'renF2Now', 'renSeen2', 'soraF2', 'soraF2Now', 'soraSeen2', 'vexSeen', 'run', 'echoes', 'blasts', 'apexUnlocked', 'apexUnlockedNow', 'cometUnlocked', 'cometUnlockedNow', 'levelUpAt', 'fam'] as const;
+export const SLOT_KEYS = ['mastery', 'player', 'hero', 'hx', 'cast', 'sphere', 'mods', 'upgradeStacks', 'aim', 'eHeld', 'b22', 'heroFormUnlocked', 'heroFormUnlockedNow', 'heroFormSeen', 'formSeen', 'earnedStage', 'earnedNow', 'renF2', 'renF2Now', 'renSeen2', 'soraF2', 'soraF2Now', 'soraSeen2', 'vexSeen', 'run', 'echoes', 'blasts', 'apexUnlocked', 'apexUnlockedNow', 'cometUnlocked', 'cometUnlockedNow', 'levelUpAt', 'fam', 'apexSeen', 'cometSeen', 'apexGate', 'sigHeld', 'flyHeld'] as const;
+/** Everything else in GameState belongs to the run, not to one fighter. Every key is in exactly one of the two lists (checked below). */
+export const SHARED_KEYS = ['seed', 'time', 'phase', 'kills', 'enemies', 'pickups', 'impacts', 'reviveAt', 'lastBossDefeatAt', 'announce', 'bossReward', 'rewardAt', 'rewardPick', 'victoryAt', 'upgradeOffers', 'nextId', 'spawnTimer', 'nextFlanker', 'abilityEvents', 'enemyShots', 'enemyEvents', 'arenaId', 'arenaHazard', 'hazards', 'encounter', 'plan', 'party', 'bossesDefeated', 'lastHit', 'nem', 'odyssey', 'lf', 'lastHazardOwner', 'cinema', 'selector'] as const;
+type Classified = (typeof SLOT_KEYS)[number] | (typeof SHARED_KEYS)[number];
+type Unclassified = Exclude<keyof GameState, Classified>;
+type BothLists = Extract<(typeof SLOT_KEYS)[number], (typeof SHARED_KEYS)[number]>;
+export const STATE_KEYS_CLASSIFIED: [Unclassified, BothLists] extends [never, never] ? true : { unclassified: Unclassified; inBothLists: BothLists } = true;
 export type SlotBag = Pick<GameState, (typeof SLOT_KEYS)[number]>;
 export interface Down { downed: boolean; out: boolean; t: number; revives: number; hold: number }
 export interface Edge { sig?: boolean; od?: boolean; q: boolean; f: boolean; e: boolean; r: boolean; buf: { q: number; e: number; r: number; v: number } }
