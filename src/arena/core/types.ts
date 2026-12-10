@@ -11,6 +11,8 @@ export type Team = 0 | 1;
 /** the sport roster comes from the canonical catalog (characters that declare the athlete role); kits stay in content/kits.ts */
 export type HeroId = ModeCharacterId<'arena'>;
 export const HERO_IDS: HeroId[] = [...idsFor('arena')];
+/** Room seat policy: seat n is first offered the nth roster hero, wrapping over the whole roster (before the closeout this wrapped at a fixed 4, so a fifth seat was offered Kai instead of Astra); a taken hero falls through to the first free one, and players still pick freely. */
+export const defaultSeatHero = (slot: number, roster: readonly HeroId[] = HERO_IDS): HeroId => roster[slot % roster.length];
 export type Phase = 'countdown' | 'live' | 'goal' | 'replay' | 'ot_countdown' | 'so_intro' | 'so_live' | 'so_result' | 'ended';
 export type ModeId = '3v3' | '2v2' | '1v1' | 'practice';
 export const MODE_SIZE: Record<ModeId, number> = { '3v3': 3, '2v2': 2, '1v1': 1, practice: 3 };
