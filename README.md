@@ -94,7 +94,7 @@ Rush progress lives in the browser's `localStorage` (key `kyntraze-b00-v1`), Tac
 
 ### Windows desktop (Electron, B21)
 
-The same React + Phaser build runs in a locked-down Electron window (`electron/main.cjs`, no preload, no IPC, `nodeIntegration` off, `contextIsolation` and `sandbox` on, all permissions denied, navigation and window-open blocked, remote requests cancelled, CSP on every response). The packaged app serves `dist/` from a private `app://kyntraze` origin so the game's absolute `/art` and `/audio` URLs and `localStorage` behave exactly as on a web server, with one stable save profile (`%APPDATA%\KYNTRAZE FRACTURE RUSH`). The desktop save is **separate** from any browser save; there is no import/export, no updater and no network use.
+The same React + Phaser build runs in a locked-down Electron window (`electron/main.cjs`; its preload exposes only reading and setting the online server address over IPC, validated in the main process; `nodeIntegration` off, `contextIsolation` and `sandbox` on, all permissions denied, navigation and window-open blocked, every remote request cancelled except the chosen game server, CSP on every response). The packaged app serves `dist/` from a private `app://kyntraze` origin so the game's absolute `/art` and `/audio` URLs and `localStorage` behave exactly as on a web server, with one stable save profile (`%APPDATA%\KYNTRAZE FRACTURE RUSH`). The desktop save is **separate** from any browser save; there is no import/export and no updater, and the only network use is online play with the chosen game server.
 
 ```powershell
 npm run desktop:dev        # Vite on 127.0.0.1:5174 + Electron window, Vite stopped on exit
