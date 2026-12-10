@@ -30,16 +30,19 @@ export class Room {
     const p: Player = { id: randomBytes(8).toString('hex'), token: randomBytes(24).toString('hex'), name, hero, ready: false, conn, lastSeq: 0, input: null, pulse: { ...NO_PULSE }, absentFor: 0, slot: this.players.length, unlock };
     this.players.push(p); this.broadcastRoom(); return p;
   }
-  rebind(p: Player, conn: WsConn) { p.conn = conn; p.absentFor = 0; this.broadcastRoom(); }
-  detach(p: Player) { p.conn = null; if (this.state === 'lobby') { this.players = this.players.filter(q => q !== p); this.players.forEach((q, i) => (q.slot = i)); if (!this.players.length) this.onEmpty(this); else this.broadcastRoom(); } else this.broadcastRoom(); }
+  /** The new socket becomes the player's only command source at once; the old one is closed, and its late close/messages are ignored because it is no longer `p.conn`. */
+  rebind(p: Player, conn: WsConn) { if (!this.players.includes(p)) return; const old = p.conn; p.conn = conn; p.absentFor = 0; p.input = null; if (old && old !== conn) old.close(1000); this.broadcastRoom(); }
+  detach(p: Player) { if (!this.players.includes(p)) return; p.conn = null; if (this.state === 'lobby') { this.players = this.players.filter(q => q !== p); this.players.forEach((q, i) => (q.slot = i)); if (!this.players.length) this.onEmpty(this); else this.broadcastRoom(); } else this.broadcastRoom(); }
   /** An intentional leave. In the lobby the player just drops out; in a running game the shared run ends for both and the partner is sent back to the waiting room. */
   leave(p: Player) {
+    if (!this.players.includes(p)) return;
     if (this.state !== 'running') { this.detach(p); return; }
     this.state = 'ended'; if (this.timer) clearInterval(this.timer); p.conn = null;
     for (const q of this.players) if (q !== p) { this.send(q, { t: 'error', code: 'partner_left', msg: 'Your partner left the run.' }); setTimeout(() => q.conn?.close(), 1500); }
     setTimeout(() => this.onEmpty(this), 2000);
   }
   handle(p: Player, m: ClientMsg) {
+    if (!p.conn || !this.players.includes(p)) return;
     switch (m.t) {
       case 'ready': if (this.state !== 'lobby') return; p.ready = m.ready; if (m.hero) p.hero = m.hero; this.broadcastRoom(); if (this.players.length === 2 && this.players.every(q => q.ready)) this.start(); break;
       case 'input': if (this.state !== 'running' || m.seq <= p.lastSeq) return; p.lastSeq = m.seq; p.input = m.i; p.pulse.dash ||= m.i.dash; p.pulse.q ||= m.i.q; p.pulse.f ||= m.i.f; p.pulse.beam ||= m.i.beam; p.pulse.sphere ||= m.i.sphere; p.pulse.sig ||= !!m.i.sig; p.pulse.od ||= !!m.i.od; p.pulse.sigAbort ||= !!m.i.sigAbort; p.pulse.flyToggle ||= !!m.i.flyToggle; if (m.i.selPick) p.pulse.selPick = m.i.selPick; break;

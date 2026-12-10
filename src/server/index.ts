@@ -23,7 +23,9 @@ export function startServer(o: ServerOpts = {}) {
   const tokens = new Map<string, { room: Room; player: Player }>();
   const cfg = { maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, hello: o.helloMs ?? 10_000, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, lobbyIdle: o.lobbyIdleMs ?? 900_000, reap: o.reapMs ?? 30_000 };
   const perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(); let conns = 0;
-  const drop = (r: Room) => { rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) tokens.delete(k); r.destroy(); };
+  // idempotent: leave, finish and the reaper may all drop the same room, and its code may already belong to a newer room
+  const drop = (r: Room) => { if (rooms.get(r.code) === r) rooms.delete(r.code); for (const [k, v] of tokens) if (v.room === r) tokens.delete(k); r.destroy(); };
+  const live = (t: { room: Room; player: Player }) => rooms.get(t.room.code) === t.room && t.room.state !== 'ended' && t.room.players.includes(t.player);
   const guessBlocked = (ip: string) => (guesses.get(ip)?.lockedUntil ?? 0) > Date.now();
   const noteGuess = (ip: string) => { const t = Date.now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < cfg.guessWindow); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
   const lg = o.legends === false ? null : createLegends({ origins: o.origins, ...o.legends });
@@ -47,12 +49,15 @@ export function startServer(o: ServerOpts = {}) {
     c.onMessage = text => {
       const now = Date.now(); bucket = Math.min(200, bucket + ((now - last) / 1000) * 140); last = now; if (--bucket < 0) { if (++strikes > 3) { send(c, { t: 'error', code: 'rate_limit', msg: 'slow down' }); c.close(1008); } return; }
       const m = parseClient(text); if (!m) { if (++strikes > 20) c.close(1003); send(c, { t: 'error', code: 'bad_message', msg: 'malformed message' }); return; }
+      // a socket that was replaced by a reconnect, or whose player left or was removed, has no authority over the room any more
+      if (me && (me.player.conn !== c || !live(me))) me = null;
       if (me) me.room.idle = 0;
       if (m.t === 'ping') { send(c, { t: 'pong', n: m.n }); return; }
       if (!hello) {
         if (m.t !== 'hello') return; if (m.v !== PROTOCOL_VERSION) { send(c, { t: 'error', code: 'version', msg: `Update required: server protocol ${PROTOCOL_VERSION}` }); c.close(1002); return; }
         name = m.name; hello = true; unlock = !!m.unlock;
-        if (m.token && tokens.has(m.token)) { const t = tokens.get(m.token)!; if (t.room.state !== 'ended') { me = t; t.room.rebind(t.player, c); } }
+        const t = m.token ? tokens.get(m.token) : undefined;
+        if (t && t.player.token === m.token && live(t)) { me = t; t.room.rebind(t.player, c); } else if (t) tokens.delete(m.token!);
         send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: me?.player.id ?? randomBytes(8).toString('hex'), token: me?.player.token ?? '', serverTime: Date.now() }); return;
       }
       if (m.t === 'create') {
@@ -66,10 +71,10 @@ export function startServer(o: ServerOpts = {}) {
         const room = rooms.get(m.code); if (!room) { noteGuess(ip); send(c, { t: 'error', code: 'no_room', msg: 'no such room' }); return; } if (me) { send(c, { t: 'error', code: 'bad_state', msg: 'already in a room' }); return; }
         const p = room.add(name, m.hero, c, unlock); if (!p) { send(c, { t: 'error', code: 'room_full', msg: 'room is full or already started' }); return; } me = { room, player: p }; tokens.set(p.token, me); send(c, { t: 'welcome', v: PROTOCOL_VERSION, id: p.id, token: p.token, serverTime: Date.now() }); return;
       }
-      if (m.t === 'leave') { if (me) { me.room.leave(me.player); me = null; } return; }
+      if (m.t === 'leave') { if (me) { tokens.delete(me.player.token); me.room.leave(me.player); me = null; } return; }
       if (me) me.room.handle(me.player, m); else send(c, { t: 'error', code: 'bad_state', msg: 'not in a room' });
     };
-    c.onClose = () => { clearTimeout(helloTimer); conns--; const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); if (me) me.room.detach(me.player); };
+    c.onClose = () => { clearTimeout(helloTimer); conns--; const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); if (me && me.player.conn === c) { const { room, player } = me; room.detach(player); if (!room.players.includes(player)) tokens.delete(player.token); } me = null; };
   }, { origins: o.origins, maxPayload: 4096, accept: p => p !== LEGENDS_PATH && p !== CV_PATH && p !== BEASTS_PATH && p !== ARENA_PATH });
   lg?.attach(http); cv.attach(http); bs.attach(http); ar.attach(http);
   // a lobby nobody has spoken in for lobbyIdleMs is closed: its sockets, tokens and code all go (running and ended rooms end themselves)
@@ -77,5 +82,5 @@ export function startServer(o: ServerOpts = {}) {
     for (const r of [...rooms.values()]) if (r.state === 'lobby') { r.idle += cfg.reap; if (r.idle > cfg.lobbyIdle) { for (const p of r.players) p.conn?.close(1000); drop(r); } }
     const t = Date.now(); for (const [k, g] of guesses) if (g.lockedUntil < t && !g.fails.some(x => t - x < cfg.guessWindow)) guesses.delete(k);
   }, cfg.reap); reap.unref?.();
-  return new Promise<{ port: number; close: () => void; rooms: Map<string, Room>; store: Store; legends: ReturnType<typeof createLegends> | null; convergence: ReturnType<typeof createConvergence>; beasts: ReturnType<typeof createBeasts>; arena: ReturnType<typeof createArena> }>(resolve => http.listen(o.port ?? 2567, () => { const addr = http.address(); resolve({ port: typeof addr === 'object' && addr ? addr.port : 0, legends: lg, convergence: cv, beasts: bs, arena: ar, close: () => { clearInterval(reap); lg?.close(); cv.close(); bs.close(); ar.close(); for (const r of rooms.values()) r.destroy(); http.close(); http.closeAllConnections?.(); }, rooms, store }); }));
+  return new Promise<{ port: number; close: () => void; rooms: Map<string, Room>; tokens: Map<string, { room: Room; player: Player }>; store: Store; legends: ReturnType<typeof createLegends> | null; convergence: ReturnType<typeof createConvergence>; beasts: ReturnType<typeof createBeasts>; arena: ReturnType<typeof createArena> }>(resolve => http.listen(o.port ?? 2567, () => { const addr = http.address(); resolve({ port: typeof addr === 'object' && addr ? addr.port : 0, legends: lg, convergence: cv, beasts: bs, arena: ar, close: () => { clearInterval(reap); lg?.close(); cv.close(); bs.close(); ar.close(); for (const r of rooms.values()) r.destroy(); http.close(); http.closeAllConnections?.(); }, rooms, tokens, store }); }));
 }
