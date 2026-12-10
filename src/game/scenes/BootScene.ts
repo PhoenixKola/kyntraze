@@ -28,6 +28,7 @@ import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
+import { rushAssetPlan, type HeroFxGroup } from '../assetPlan';
 import { bodyKey, bodyManifest, bodyUrl } from '../../bonds/assets';
 import { lookOf } from '../../bonds/runtime';
 import { FAM_FORMS, FAM_HERO_ID, FAM_FUSE_KINDS, FAM_KINDS, FAM_MANIFEST_KEY, FAM_MANIFEST_URL, famBodyKey, famBodyUrl, famFuseKey, famFuseUrl, famFxKey, famFxUrl } from '../render/familiarFx';
@@ -39,8 +40,8 @@ import { F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL, f3fxKey, f3fxUrl } from '../ren
 import { KAI_F3_REGISTRY_KEY, KAI_F2_REGISTRY_KEY, KAI_ANCHORS_KEY, KAI_ANCHORS_URL, KAI_CLIPS, KAI_KIT_CLIPS, REN_F1_CLIPS, SORA_F1_CLIPS, VEX_F1_CLIPS, VEX_F2_CLIPS, KAI_DIRS, KAI_F1_CLIPS, KAI_F1_REGISTRY_KEY, KAI_REGISTRY_KEY, kaiManifestUrl, kaiSheetUrl, kaiTextureKey, parseKaiManifest, type KaiClipInfo, type KaiManifests } from '../../assets/kaiAnimation';
 export class BootScene extends Phaser.Scene {
   /** Every hero that fights this run (the runner plus co-op partners): each gets its own explicitly keyed sheet set. Kai's sheets are always loaded. */
-  private readonly arts: HeroArt[]; private readonly hero0: HeroId; private readonly fighters: HeroId[];
-  constructor(private readonly arena: ArenaId = 'gloam', hero: HeroId = 'kai', mates: readonly HeroId[] = []) { super({ key: 'BootScene' }); this.hero0 = hero; this.fighters = [...new Set<HeroId>([hero, ...mates])]; this.arts = [...new Set([hero, ...mates])].filter(isHeroArt); }
+  private readonly arts: HeroArt[]; private readonly hero0: HeroId; private readonly fighters: HeroId[]; private readonly plan: ReadonlySet<HeroFxGroup>;
+  constructor(private readonly arena: ArenaId = 'gloam', hero: HeroId = 'kai', mates: readonly HeroId[] = []) { super({ key: 'BootScene' }); this.hero0 = hero; this.fighters = [...new Set<HeroId>([hero, ...mates])]; this.arts = [...new Set([hero, ...mates])].filter(isHeroArt); this.plan = rushAssetPlan(this.fighters); }
   /** Two load phases (starter assets, then the ~100 Kai sheets whose frame sizes come from the manifests): report one combined 0..1 to the loading screen. */
   private report(phase: 0 | 1, v: number) { window.dispatchEvent(new CustomEvent('kyntraze-load', { detail: phase === 0 ? v * 0.2 : 0.2 + v * 0.8 })); }
   preload() {
@@ -75,16 +76,16 @@ export class BootScene extends Phaser.Scene {
     BOSS_FX_NAMES.forEach(n => this.load.image(bossFxKey(n), bossFxUrl(n)));
     this.load.json(KAI_ANCHORS_KEY, KAI_ANCHORS_URL);
     ABILITY_FX_NAMES.forEach(n => this.load.image(abilityFxKey(n), abilityFxUrl(n)));
-    KK_FX.forEach(n => this.load.image(kkKey(n), kkUrl(n)));
-    B32_FX.forEach(n => this.load.image(b32Key(n), b32Url(n)));
-    SERA_FX.forEach(n => this.load.image(seraKey(n), seraUrl(n)));   // B34 Eventide Seraph sprites (ImageGen)
-    ASH_FX.forEach(n => this.load.image(ashKey(n), ashUrl(n)));   // B33 Ashen Eclipse sprites (ImageGen)   // B32 ability identity sprites (ImageGen)
-    KP_NAMES.forEach(n => this.load.image(kpKey(n), kpUrl(n)));
-    VX_NAMES.forEach(n => this.load.image(vxKey(n), vxUrl(n)));   // B28 Abyssal Guardian (two looks) + Vex FX (ImageGen)
-    EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette
-    SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
-    RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
-    KO_NAMES.forEach(n => this.load.image(koKey(n), koUrl(n)));   // Primal Overdrive / signature / flight / form-shift art (ImageGen)   // Kai transformation presence (ImageGen); a missing file just leaves that layer off
+    if (this.plan.has('kaiKit')) KK_FX.forEach(n => this.load.image(kkKey(n), kkUrl(n)));
+    if (this.plan.has('kaiMeteor')) B32_FX.forEach(n => this.load.image(b32Key(n), b32Url(n)));
+    if (this.plan.has('soraSeraph')) SERA_FX.forEach(n => this.load.image(seraKey(n), seraUrl(n)));   // B34 Eventide Seraph sprites (ImageGen)
+    if (this.plan.has('renEclipse')) ASH_FX.forEach(n => this.load.image(ashKey(n), ashUrl(n)));   // B33 Ashen Eclipse sprites (ImageGen)   // B32 ability identity sprites (ImageGen)
+    if (this.plan.has('kaiPresence')) KP_NAMES.forEach(n => this.load.image(kpKey(n), kpUrl(n)));
+    if (this.plan.has('vexGuardian')) VX_NAMES.forEach(n => this.load.image(vxKey(n), vxUrl(n)));   // B28 Abyssal Guardian (two looks) + Vex FX (ImageGen)
+    if (this.plan.has('soraPhoenix')) EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette
+    if (this.plan.has('soraPhoenix')) SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
+    if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
+    if (this.plan.has('kaiCombat')) KO_NAMES.forEach(n => this.load.image(koKey(n), koUrl(n)));   // Primal Overdrive / signature / flight / form-shift art (ImageGen)   // Kai transformation presence (ImageGen); a missing file just leaves that layer off
     for (let i = 0; i < 4; i++) this.load.image(`xpgem${i}`, `/art/fx/xp/gem${i}.png`);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.error(`[boot] failed to load ${file.key} (${file.url})`));
   }
@@ -105,7 +106,7 @@ export class BootScene extends Phaser.Scene {
       const f3 = {} as KaiManifests;
       KAI_DIRS.forEach((dir, i) => { f3[dir] = parseKaiManifest(f3Raw[i], dir, 'f3'); });
       this.registry.set(KAI_F3_REGISTRY_KEY, f3);
-      for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, 'IdleSpecial'] as const) {
+      if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, 'IdleSpecial'] as const) {
         const m = f3[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
         this.load.spritesheet(kaiTextureKey(dir, clip, 'f3'), kaiSheetUrl(dir, a, 'f3'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
       }
@@ -130,7 +131,7 @@ export class BootScene extends Phaser.Scene {
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
     if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n)) this.load.image(f3fxKey(n), f3fxUrl(n));
-    for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS] as const) {
+    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS] as const) {
       const m = f2[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f2'), kaiSheetUrl(dir, a, 'f2'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
@@ -144,7 +145,7 @@ export class BootScene extends Phaser.Scene {
     for (const n of [...ARENA_FX, ...HAZARD_FX[this.arena]]) this.load.image(arenaFxKey(n), arenaAssetUrl(this.arena, `fx/${n}.png`));
     }
     for (const k of BOSS_KINDS) { const m = this.cache.json.get(bossManifestKey(k)) as BossManifest; this.load.spritesheet(bossSheetKey(k), bossSheetUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: m.frames - 1 }); }
-    for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS] as const) {
+    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS] as const) {
       const m = f1[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f1'), kaiSheetUrl(dir, a, 'f1'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
