@@ -20,7 +20,7 @@ export function UnitBrief({ def, rank = 1, mods, compact = false }: { def: strin
   return <div className={`cv-brief tier-${d.tier}`}>
     <header><Portrait def={def}/><div><strong>{d.name}{rank > 1 && <em>{' ' + '★'.repeat(rank - 1)}</em>}</strong><div className="cv-chips"><TraitChip id={d.origin}/><TraitChip id={d.role}/></div><small>{TIER[d.tier].name} tier · {d.tier} Aether</small></div></header>
     <dl className="cv-nums"><div><dt>HP</dt><dd>{hp}</dd></div><div><dt>ATK</dt><dd>{atk}</dd></div><div><dt>ARMOR</dt><dd>{arm}</dd></div><div><dt>RESIST</dt><dd>{res}</dd></div><div><dt>RANGE</dt><dd>{d.range}</dd></div></dl>
-    <div className="cv-abil"><img src={abilityIcon(d.id)} alt="" draggable={false}/><p><b>{d.ability.name}</b> {abilityText(d, rank)}</p></div>
+    <div className="cv-abil"><img src={abilityIcon(d)} alt="" draggable={false}/><p><b>{d.ability.name}</b> {abilityText(d, rank)}</p></div>
     {!compact && <><p className="cv-note"><b>Targets</b> {TARGET_TEXT[d.target]} {d.type === 'phys' ? 'Physical' : 'Arcane'} damage.</p><p className="cv-note counter"><b>Counterplay</b> {d.counter}</p><p className="cv-flavour">{d.blurb}</p></>}
   </div>;
 }
