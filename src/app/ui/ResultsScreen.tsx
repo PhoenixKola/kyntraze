@@ -12,12 +12,14 @@ import { HERO_BY_ID } from '../../content/heroes';
 import { LF_COPY } from '../../b31/fractures';
 /** B31A: a Fracture Chronicles mission result: chapter wording, first-clear reward, next chapter, map. */
 export interface ChronResult { kicker: string; name: string; reward: number; onNext?: () => void; nextLabel?: string; onMap: () => void }
-interface Props { s: UiSnapshot; onRetry: () => void; onHome: () => void; onProgress: () => void; onEndless?: () => void; chron?: ChronResult }
+/** P02: an online run's authoritative result and the rematch state of both seats */
+export interface OnlineResultView { label: string; ranked: boolean; rank?: number; partnerHere: boolean; mine: boolean; theirs: boolean; onRematch: () => void; onLobby: () => void }
+interface Props { s: UiSnapshot; onRetry: () => void; onHome: () => void; onProgress: () => void; onEndless?: () => void; chron?: ChronResult; online?: OnlineResultView }
 const base = ASSET_BASE;
 
 /** Victory and defeat share one structure (stats, build, actions) so the flow is the same; victory adds the key art, crest and a gold treatment. */
 import { JourneyTimeline } from './OdysseyUi';
-export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron }: Props) {
+export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron, online }: Props) {
   const won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
   const heroName = HERO_BY_ID[s.hero].name;
   const od = s.ody, stats: [string, string | number, string?][] = [['TIME', roundedTime(s.seconds)], ['LEVEL', s.level], ['ELIMS', s.kills], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length] : ['BOSSES', `${s.bosses}/2`], ['ARENA', s.arenaName.replace(/^THE /, ''), 'wide'], ['SEED', s.seed, 'wide']];
@@ -38,6 +40,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         <div className="rx-score"><span className="rx-score-label">SCORE</span><b className="rx-score-num">{s.score.toLocaleString()}</b><span className="rx-score-unit">POINTS</span></div>
       </header>
       <div className="rx-scroll">
+        {online && <p className="rx-chron" data-testid="online-result"><b>ONLINE · {online.label}</b>{online.ranked ? (online.rank ? ` · verified, board rank #${online.rank}` : ' · verified result') : ' · exhibition: unranked, no unlocks, crests or permanent rewards'}</p>}
         {chron && <p className="rx-chron" data-testid="chron-reward"><b>{chron.name}</b>{won ? (chron.reward > 0 ? ` · first clear: +${chron.reward} Marks` : ' · replay: no second reward') : ' · the mission was lost. Nothing is taken; try again or return to the map.'}</p>}
         <div className="rx-stats">{stats.map(([k, v, w]) => <div key={k} className={`rx-stat ${w ?? ''}`} title={k === 'ELIMS' ? 'ELIMINATIONS' : k}><span>{k}</span><strong className={k === 'ARENA' ? 'res-arena' : ''}>{v}</strong></div>)}</div>
         {od && <JourneyTimeline o={od}/>}
@@ -58,9 +61,11 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         <div className="rx-actions">
           {chronNext && <button className="rx-btn gold" onClick={chron!.onNext} data-testid="chron-next" data-pad-default><b>{chron!.nextLabel ?? 'NEXT CHAPTER'}</b><span>→</span></button>}
           {canEndless && <button className="rx-btn gold" onClick={onEndless} data-testid="continue-endless"><b>CONTINUE · ENDLESS</b><span>∞</span></button>}
-          <button className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`} onClick={onRetry} data-pad-default={chronNext ? undefined : ''} data-pad-start data-testid="results-retry"><b>{chron ? (won ? 'REPLAY MISSION' : 'RETRY MISSION') : won ? 'RUN IT AGAIN' : 'RETRY SAME SEED'}</b><span>↗</span></button>
+          {online && <button className="rx-btn gold" onClick={online.onRematch} disabled={!online.partnerHere || online.mine} data-pad-default data-testid="results-rematch"><b>{!online.partnerHere ? 'PARTNER LEFT' : online.mine ? (online.theirs ? 'STARTING…' : 'WAITING FOR PARTNER') : online.theirs ? 'ACCEPT REMATCH' : 'REMATCH'}</b><span>↻</span></button>}
+          {online && <button className="rx-btn ghost" onClick={online.onLobby} data-testid="results-lobby"><b>ONLINE LOBBY</b></button>}
+          {!online && <button className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`} onClick={onRetry} data-pad-default={chronNext ? undefined : ''} data-pad-start data-testid="results-retry"><b>{chron ? (won ? 'REPLAY MISSION' : 'RETRY MISSION') : won ? 'RUN IT AGAIN' : 'RETRY SAME SEED'}</b><span>↗</span></button>}
           {chron && <button className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map"><b>CHRONICLES</b></button>}
-          <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory"><b>ARMORY{rw && rw.balance > 0 ? ` · ${rw.balance}` : ''}</b></button>
+          {!online && <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory"><b>ARMORY{rw && rw.balance > 0 ? ` · ${rw.balance}` : ''}</b></button>}
           <button className="rx-btn ghost" onClick={onHome}><b>RETURN TO TITLE</b></button>
         </div>
         <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'ENTER', pad: 'START', label: 'RETRY' }]}/>

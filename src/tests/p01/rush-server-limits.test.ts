@@ -47,7 +47,7 @@ describe('P01 Rush co-op endpoint limits', () => {
       const ping = setInterval(() => busy.send({ t: 'ping', n: 1 }), 100);
       try { await quiet.until(quiet.isClosed, 3000); } finally { clearInterval(ping); }
       expect(srv.rooms.has(qCode)).toBe(false); expect(srv.rooms.has(bCode)).toBe(true); expect(busy.isClosed()).toBe(false);
-      const back = await client(srv.port); back.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'Quiet', token: qToken }); expect((await back.wait(m => m.t === 'welcome')).token).toBe('');
+      const back = await client(srv.port); back.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'Quiet', token: qToken }); const no = await back.wait(m => m.t === 'error'); expect(no.code).toBe('resume_refused'); expect(no.reason).toBe('ended'); expect(back.msgs.some(m => m.t === 'welcome')).toBe(false);   // P02: an explicit refusal, never a silent fresh identity
     } finally { srv.close(); }
   });
 });

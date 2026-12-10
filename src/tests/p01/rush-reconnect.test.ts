@@ -19,6 +19,8 @@ async function client(port: number) {
 }
 type C = Awaited<ReturnType<typeof client>>;
 const hello = async (c: C, name: string, token?: string) => { c.send({ t: 'hello', v: PROTOCOL_VERSION, name, ...(token ? { token } : {}) }); return (await c.wait(m => m.t === 'welcome')).token as string; };
+/** P02: a resume that cannot bind gets an explicit refusal with a reason, never a fresh welcome that looks like success. */
+const refused = async (c: C, name: string, token: string) => { c.send({ t: 'hello', v: PROTOCOL_VERSION, name, token }); const e = await c.wait(m => m.t === 'error' && m.code === 'resume_refused'); expect(c.msgs.some(m => m.t === 'welcome')).toBe(false); return e.reason as string; };
 const lastToken = (c: C) => c.msgs.filter(m => m.t === 'welcome' && m.token).pop()!.token as string;
 
 /** A raw RFC 6455 client that keeps writing after the server closed it: the only way to deliver "late" frames from a replaced socket. */
@@ -44,13 +46,13 @@ async function running(srv: Srv) {
 const opts = { port: 0, legends: false as const };
 
 describe('P01 closeout: Rush reconnect authority', () => {
-  it('an explicit lobby leave revokes the token; a replay gets a fresh identity and cannot touch the room or a later member', async () => {
+  it('an explicit lobby leave revokes the token; a replay is refused as left and cannot touch the room or a later member', async () => {
     const srv = await startServer(opts); try {
       const { a, b, code, room, tb } = await lobby(srv);
       b.send({ t: 'leave' }); await a.until(() => room.players.length === 1);
       expect(srv.tokens.has(tb)).toBe(false);
-      const ghost = await client(srv.port); expect(await hello(ghost, 'Ghost', tb)).toBe('');
-      ghost.send({ t: 'ready', ready: true }); expect((await ghost.wait(m => m.t === 'error')).code).toBe('bad_state');
+      const ghost = await client(srv.port); expect(await refused(ghost, 'Ghost', tb)).toBe('left');
+      ghost.send({ t: 'ready', ready: true }); expect((await ghost.wait(m => m.t === 'error' && m.code === 'bad_state')).code).toBe('bad_state');
       const c = await client(srv.port); await hello(c, 'Cid'); c.send({ t: 'join', code, hero: 'sora' }); await c.wait(m => m.t === 'room');
       expect(room.players.map(p => p.name)).toEqual(['Ana', 'Cid']); expect(room.players[1].slot).toBe(1);
       a.send({ t: 'ready', ready: true }); c.send({ t: 'ready', ready: true }); await c.wait(m => m.t === 'snap');
@@ -58,11 +60,12 @@ describe('P01 closeout: Rush reconnect authority', () => {
     } finally { srv.close(); }
   });
 
-  it('a lobby disconnect drops the player and revokes the token (existing lobby policy)', async () => {
-    const srv = await startServer(opts); try {
+  it('a lobby disconnect holds the seat (ready cleared) for the lobby grace; past it the seat goes and the token is refused as expired (P02 policy)', async () => {
+    const srv = await startServer({ ...opts, lobbyGraceMs: 400 }); try {
       const { a, b, room, tb } = await lobby(srv);
-      b.ws.close(); await a.until(() => room.players.length === 1); expect(srv.tokens.has(tb)).toBe(false);
-      const back = await client(srv.port); expect(await hello(back, 'Ben', tb)).toBe(''); expect(room.players.length).toBe(1);
+      b.ws.close(); await a.until(() => room.players[1]?.conn === null); expect(room.players.length).toBe(2); expect(srv.tokens.has(tb)).toBe(true);
+      await a.until(() => room.players.length === 1, 3000); expect(srv.tokens.has(tb)).toBe(false);
+      const back = await client(srv.port); expect(await refused(back, 'Ben', tb)).toBe('expired'); expect(room.players.length).toBe(1);
     } finally { srv.close(); }
   });
 
@@ -108,14 +111,17 @@ describe('P01 closeout: Rush reconnect authority', () => {
     } finally { srv.close(); }
   });
 
-  it('wrong, foreign and ended-room tokens never bind', async () => {
-    const srv = await startServer(opts); try {
+  it('wrong and foreign tokens never bind; an ended room only hands its stored result back inside the keep window, then refuses as ended', async () => {
+    const srv = await startServer({ ...opts, endedKeepMs: 500 }); try {
       const r1 = await running(srv);
-      const w = await client(srv.port); expect(await hello(w, 'W', randomBytes(24).toString('hex'))).toBe('');
-      w.send({ t: 'pause', on: true }); expect((await w.wait(m => m.t === 'error')).code).toBe('bad_state');
-      r1.room.finish(); await r1.a.wait(m => m.t === 'result');
-      const late = await client(srv.port); expect(await hello(late, 'Ana', r1.ta)).toBe('');
-      expect(r1.room.players[0].conn).not.toBe(null);
+      const w = await client(srv.port); expect(await refused(w, 'W', randomBytes(24).toString('hex'))).toBe('unknown');
+      w.send({ t: 'pause', on: true }); expect((await w.wait(m => m.t === 'error' && m.code === 'bad_state')).code).toBe('bad_state');
+      r1.room.finish(); const res = await r1.a.wait(m => m.t === 'result');
+      const late = await client(srv.port); expect(await hello(late, 'Ana', r1.ta)).toBe(r1.ta);
+      const again = await late.wait(m => m.t === 'result'); expect(again).toEqual(res); expect(srv.store.size()).toBe(1);   // the same immutable result, never settled twice
+      late.send({ t: 'input', seq: 1, i: { x: 1, y: 0, dash: false, q: false, f: false, beam: false, sphere: false } }); await sleep(50); expect(r1.room.state).toBe('ended');
+      await late.until(() => !srv.rooms.has(r1.code), 3000);
+      const later = await client(srv.port); expect(await refused(later, 'Ana', r1.ta)).toBe('ended');
     } finally { srv.close(); }
   });
 
@@ -124,7 +130,7 @@ describe('P01 closeout: Rush reconnect authority', () => {
       const { a, b, room, tb } = await running(srv);
       b.send({ t: 'leave' }); expect((await a.wait(m => m.t === 'error')).code).toBe('partner_left');
       expect(room.state).toBe('ended'); expect(srv.tokens.has(tb)).toBe(false);
-      const back = await client(srv.port); expect(await hello(back, 'Ben', tb)).toBe('');
+      const back = await client(srv.port); expect(await refused(back, 'Ben', tb)).toBe('left');
     } finally { srv.close(); }
   });
 

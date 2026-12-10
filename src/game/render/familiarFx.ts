@@ -56,15 +56,15 @@ class FamView {
   }
   destroy() { this.body.destroy(); this.glow.destroy(); this.sigil.destroy(); this.spirit.destroy(); this.g.destroy(); this.link.destroy(); for (const f of this.fx) f.img.destroy(); this.fx.length = 0; }
 }
-interface Who { key: string; /** growth stage drawn for this fighter (an online partner always shows Stage I: appearance is client-local) */ stage: BondStage; hero: HeroId; form: number; fam: Familiar | undefined; px: number; py: number; hp: number }
+interface Who { key: string; /** growth stage drawn for this fighter (an online fighter shows the look its seat chose, from the server view) */ stage: BondStage; hero: HeroId; form: number; fam: Familiar | undefined; px: number; py: number; hp: number }
 export class FamiliarLayer {
   private readonly views = new Map<string, FamView>(); private man: Record<string, Man> | null = null;
   constructor(private readonly scene: Phaser.Scene) { const m = scene.cache.json.get(FAM_MANIFEST_KEY); if (m && typeof m === 'object') this.man = m as Record<string, Man>; }
   /** every fighter whose beast should be drawn: the local one, the local co-op partner (second slot) or the online partner (their server view) */
   private fighters(s: GameState): Who[] {
-    const out: Who[] = [{ key: 'a', stage: lookOf(s.hero), hero: s.hero, form: famForm(s.hero, s.player.form), fam: s.fam, px: s.player.x, py: s.player.y, hp: s.player.hp }];
-    if (s.party) { const b = s.party.slots[1].bag; out.push({ key: 'b', stage: lookOf(b.hero), hero: b.hero, form: famForm(b.hero, b.player.form), fam: b.fam, px: b.player.x, py: b.player.y, hp: b.player.hp }); }
-    else { const n = (s as unknown as { partner?: { hero: HeroId; fam?: Familiar | null; player: { x: number; y: number; hp: number; form: number } } }).partner; if (n && n.player) out.push({ key: 'b', stage: 1, hero: n.hero, form: famForm(n.hero, n.player.form), fam: n.fam ?? undefined, px: n.player.x, py: n.player.y, hp: n.player.hp }); }
+    const out: Who[] = [{ key: 'a', stage: s.run.config.bondLook ?? lookOf(s.hero), hero: s.hero, form: famForm(s.hero, s.player.form), fam: s.fam, px: s.player.x, py: s.player.y, hp: s.player.hp }];
+    if (s.party) { const b = s.party.slots[1].bag; out.push({ key: 'b', stage: b.run.config.bondLook ?? lookOf(b.hero), hero: b.hero, form: famForm(b.hero, b.player.form), fam: b.fam, px: b.player.x, py: b.player.y, hp: b.player.hp }); }
+    else { const n = (s as unknown as { partner?: { hero: HeroId; look?: BondStage; fam?: Familiar | null; player: { x: number; y: number; hp: number; form: number } } }).partner; if (n && n.player) out.push({ key: 'b', stage: n.look ?? 1, hero: n.hero, form: famForm(n.hero, n.player.form), fam: n.fam ?? undefined, px: n.player.x, py: n.player.y, hp: n.player.hp }); }
     return out;
   }
   update(s: GameState, dt: number, reduced: boolean) {

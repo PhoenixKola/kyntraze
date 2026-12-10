@@ -28,12 +28,12 @@ async function room(port: number, extra: object, mode = 'classic') {
 const lastSnap = (c: { msgs: Msg[] }) => [...c.msgs].reverse().find(m => m.t === 'snap')!.s as { plan: { id: string; mastery?: boolean }; me: { ma?: { chain: unknown; stats: unknown; castOf: object; ids: unknown[] } }; partner: { ma?: unknown } };
 
 describe('B69 Mastery online: protocol, server authority, snapshots', () => {
-  it('protocol v5: the flag parses strictly, a v4 client is refused', async () => {
-    expect(PROTOCOL_VERSION).toBe(5);
+  it('protocol v6 (Mastery from v5): the flag parses strictly, a v5 client is refused', async () => {
+    expect(PROTOCOL_VERSION).toBe(6);
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: true }))).toMatchObject({ ma: true });
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: 'yes' }))).toBeNull();
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: false }))).not.toHaveProperty('ma');
-    const srv = await startServer({ port: 0 }); try { const c = await client(srv.port); c.send({ t: 'hello', v: 4, name: 'Old' }); expect((await c.wait(m => m.t === 'error')).code).toBe('version'); c.ws.close(); } finally { srv.close(); }
+    const srv = await startServer({ port: 0 }); try { const c = await client(srv.port); c.send({ t: 'hello', v: 5, name: 'Old' }); expect((await c.wait(m => m.t === 'error')).code).toBe('version'); c.ws.close(); } finally { srv.close(); }
   });
   it('a Mastery room is shown to both players before ready, runs the Mastery plan for both fighters, and stays unranked', async () => {
     const srv = await startServer({ port: 0 }); try {
@@ -45,10 +45,11 @@ describe('B69 Mastery online: protocol, server authority, snapshots', () => {
       a.ws.close(); b.ws.close();
     } finally { srv.close(); }
   }, 30000);
-  it('a Standard room carries no Mastery state and Boss Rush refuses the flag', async () => {
+  it('a Standard room carries no Mastery state and Boss Rush refuses the flag explicitly (P02: bad_options, no room is created)', async () => {
     const srv = await startServer({ port: 0 }); try {
       const s1 = await room(srv.port, {}); expect(s1.room.ma).toBe(false); const v = lastSnap(s1.a); expect(v.plan.mastery).toBeUndefined(); expect(v.me.ma).toBeUndefined(); s1.a.ws.close(); s1.b.ws.close();
-      const s2 = await room(srv.port, { ma: true }, 'boss_rush'); expect(s2.room.ma).toBe(false); expect(lastSnap(s2.a).me.ma).toBeUndefined(); s2.a.ws.close(); s2.b.ws.close();
+      const c = await client(srv.port); c.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'Gamma' }); await c.wait(m => m.t === 'welcome');
+      c.send({ t: 'create', hero: 'kai', mode: 'boss_rush', arena: 'gloam', ma: true }); expect((await c.wait(m => m.t === 'error')).code).toBe('bad_options'); expect(c.msgs.some(m => m.t === 'room')).toBe(false); c.ws.close();
     } finally { srv.close(); }
   }, 40000);
   it('the client view mirrors the server fighter and a Standard snapshot clears any leftover Mastery state', () => {

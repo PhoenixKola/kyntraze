@@ -246,7 +246,7 @@ describe('B31B co-op: one shared world, explicit participation and ownership', (
 
 describe('B31B online: protocol, validation and server authority', () => {
   it('protocol is versioned and carries only the room flag; clients can never submit outcomes', () => {
-    expect(PROTOCOL_VERSION).toBe(5);   // B55 bumped the shared protocol for Odyssey rooms (3); B65 for Astra (4); B69 for Mastery rooms (5)
+    expect(PROTOCOL_VERSION).toBe(6);   // B55 bumped the shared protocol for Odyssey rooms (3); B65 for Astra (4); B69 for Mastery rooms (5); P02 for resume, Rival Hunt and Bond rooms (6)
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', lf: true }))).toMatchObject({ t: 'create', lf: true });
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam' }))).not.toHaveProperty('lf');
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', lf: 'yes' }))).toBeNull();
@@ -255,10 +255,10 @@ describe('B31B online: protocol, validation and server authority', () => {
   });
   it('a Living Fractures room runs a real shared event world, is unranked and tears down with the run', () => {
     const sent: unknown[] = [], conn = { send: (m: string) => sent.push(JSON.parse(m)), close: () => undefined } as never, store = { add: () => 1 } as never;
-    const r = new Room('ABCDE', 'classic', 'gloam', true, store, () => undefined); r.add('A', 'kai', conn); r.add('B', 'ren', conn); r.players.forEach(p => { p.ready = true; }); r.start();
+    const r = new Room('ABCDE', { mode: 'classic', arena: 'gloam', lf: true }, store, () => undefined); r.add('A', 'kai', conn); r.add('B', 'ren', conn); r.players.forEach(p => { p.ready = true; }); r.start();
     const s = r.sim!.state; expect(s.plan.living).toBe(true); expect(s.lf).toBeTruthy(); expect(s.party).toBeTruthy(); expect(s.plan.ranked).toBe(false); spawnEvent(s, 'echo', { x: 1100, y: 700 });
     for (let i = 0; i < 10; i++) r.sim!.step(DT, idle, idle); const snap = toSnapshot(s, 1, 0) as unknown as { lf: { events: unknown[] }; plan: { living?: boolean } }; expect(snap.lf.events.length).toBe(1); expect(snap.plan.living).toBe(true);
-    r.finish(true); expect(s.lf!.ended).toBe(true); r.destroy(); const off = new Room('FGHJK', 'classic', 'gloam', false, store, () => undefined); off.add('A', 'kai', conn); off.add('B', 'ren', conn); off.start(); expect(off.sim!.state.lf).toBeUndefined(); expect(off.sim!.state.plan.id).toBe('classic'); off.destroy();
+    r.finish(true); expect(s.lf!.ended).toBe(true); r.destroy(); const off = new Room('FGHJK', { mode: 'classic', arena: 'gloam' }, store, () => undefined); off.add('A', 'kai', conn); off.add('B', 'ren', conn); off.start(); expect(off.sim!.state.lf).toBeUndefined(); expect(off.sim!.state.plan.id).toBe('classic'); off.destroy();
   });
 });
 
