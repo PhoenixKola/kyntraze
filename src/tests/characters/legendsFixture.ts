@@ -20,6 +20,7 @@ export const legendsFixture = (): LegendsBundle => ({
     T('ward', 'Fixture Ward', { cost: 1, timing: 'reactive', text: 'Give an ally Barrier this round.', targets: [{ side: 'ally', label: 'an ally' }], effects: [{ op: 'keyword', who: 'target', keyword: 'barrier', until: 'round' }] }),
   ],
   states: [state(`${H}_f1`, 'Ascent Fixture', 'form', 1, 1, 4, 6, goal(2)), state(`${H}_f2`, 'Zenith Fixture', 'form', 2, 3, 6, 8), state(`${H}_od`, 'Overdrive Fixture', 'overdrive', 2, 2, 8, 10)],
+  deck: { name: 'Fixture Prism', blurb: 'The test-only starter: summon, awaken and fuse.' },
   starter: [[`${H}_champion`, 1], [`${H}_beast`, 1], [`${H}_scout`, 2], [`${H}_guard`, 2], [`${H}_lancer`, 2], [`${H}_prism`, 2], [`${H}_bolt`, 2], [`${H}_ward`, 2],
     ['n_vial', 2], ['n_ember', 2], ['n_edge', 2], ['n_crest', 2], ['n_relay', 2], ['n_cache', 2], ['n_lens', 2], ['n_sanctuary', 2]],
 });

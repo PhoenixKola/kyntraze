@@ -2,16 +2,17 @@
 import { RULES, LEGENDS_HEROES, type CardDef, type Goal, type HeroId, type Trigger } from '../core/types';
 import { CARD, CARDS, UPGRADES, isStandard } from './cards';
 import { BASE, FORMS, TOP, formId, overdriveId } from './champions';
-import { deckProblem } from './decks';
+import { ALL_DECKS, DECKS, deckProblem, type Deck } from './decks';
 import { upgradeOf } from './passives';
 
 export interface LegendsBundle {
   hero: string; base: { triggers: Trigger[]; goals: Goal[] };
   /** deckable cards: allegiance = hero; exactly one champion and one familiar */ cards: CardDef[];
   /** linked states: one form per transformation stage (1..n, ids `<hero>_f<n>`) and one Overdrive (`<hero>_od`); never deck cards */ states: CardDef[];
-  /** a legal 30-card list (the hero's cards plus neutral cards) used to prove deck assembly */ starter: [card: string, copies: number][];
+  /** a legal 30-card list (the hero's cards plus neutral cards); it proves deck assembly and is offered as the hero's starter deck */ starter: [card: string, copies: number][];
+  /** the starter deck's title and one-line pitch in the deck list (default: the character's name) */ deck?: { name: string; blurb: string };
 }
-type Reg = { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly { stage: number }[] } | undefined };
+type Reg = { get(id: string): { name?: string; modes: Partial<Record<string, unknown>>; forms: readonly { stage: number }[] } | undefined };
 const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 
 export function validateLegendsBundle(b: LegendsBundle, reg: Reg): string[] {
@@ -36,9 +37,11 @@ export function validateLegendsBundle(b: LegendsBundle, reg: Reg): string[] {
 export function registerLegendsHero(b: LegendsBundle, reg: Reg): () => void {
   const pre = validateLegendsBundle(b, reg); if (pre.length) throw new Error(`Legends bundle "${b.hero}" is incomplete: ${pre.join('; ')}`);
   const hero = b.hero as HeroId, ups = b.cards.map(upgradeOf).filter((x): x is CardDef => !!x), added = [...b.cards, ...b.states, ...ups];
-  const undo = () => { for (const x of added) delete CARD[x.id]; for (const list of [CARDS, FORMS, UPGRADES]) for (let i = list.length - 1; i >= 0; i--) if (added.includes(list[i])) list.splice(i, 1); delete BASE[b.hero]; delete TOP[b.hero]; const i = LEGENDS_HEROES.indexOf(hero); if (i >= 0) LEGENDS_HEROES.splice(i, 1); };
+  const deck: Deck = { id: b.hero, heroes: [hero], name: b.deck?.name ?? reg.get(b.hero)?.name ?? b.hero, champion: `${b.hero}_champion`, blurb: b.deck?.blurb ?? '', list: b.starter };
+  const undo = () => { for (const x of added) delete CARD[x.id]; for (const list of [CARDS, FORMS, UPGRADES]) for (let i = list.length - 1; i >= 0; i--) if (added.includes(list[i])) list.splice(i, 1); for (const list of [DECKS, ALL_DECKS] as Deck[][]) { const i = list.indexOf(deck); if (i >= 0) list.splice(i, 1); } delete BASE[b.hero]; delete TOP[b.hero]; const i = LEGENDS_HEROES.indexOf(hero); if (i >= 0) LEGENDS_HEROES.splice(i, 1); };
   CARDS.push(...b.cards); FORMS.push(...b.states); UPGRADES.push(...ups); for (const x of added) CARD[x.id] = x; BASE[b.hero] = b.base; TOP[b.hero] = Math.max(0, ...b.states.filter(x => x.kind === 'form').map(x => x.stage ?? 0)); LEGENDS_HEROES.push(hero);
   const list = b.starter.flatMap(([id, n]) => Array<string>(n).fill(id)), why = [deckProblem(list), ...b.cards.filter(x => !isStandard(x.id)).map(x => `${x.id}: not a standard card`)].filter(Boolean);
   if (why.length) { undo(); throw new Error(`Legends bundle "${b.hero}" is incomplete: ${why.join('; ')}`); }
+  (DECKS as Deck[]).push(deck); (ALL_DECKS as Deck[]).splice(DECKS.length - 1, 0, deck);
   return undo;
 }
