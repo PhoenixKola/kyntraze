@@ -49,7 +49,7 @@ export const MASTERY_PROFILES: Record<string, MasteryProfile> = {
   kai: { hero: 'kai', title: 'Momentum', mechanic: 'Dash out of a landed move and the next strike carries the momentum.', blurb: 'Confirmed hits link into a dash; the dash links into a burst.', rip: 'momentum', ripBonus: MR.ripBonus, launch: ['q'], finisher: 'Comet line',
     combos: [
       { id: 'kai_link', name: 'Momentum Link', steps: ['E lands', 'Dash in the last 0.2 s', 'Q or E'], cond: 'The first move must really hit', payoff: '+15% on the next hit; the dash starts early' },
-      { id: 'kai_line', name: 'Comet Line', steps: ['Perfect evade', 'Q', 'E', 'R'], cond: 'Three different moves that each hit inside 2.2 s', payoff: 'The finishing hit gains +15% and a comet flare' } ] },
+      { id: 'kai_line', name: 'Comet Line', steps: ['Perfect evade', 'Q', 'E', 'R'], cond: 'Three different moves that each hit inside 2.2 s (in Stillfire Apex the Silver Echo fights on its own and is not a step)', payoff: 'The finishing hit gains +15% and a comet flare' } ] },
   ren: { hero: 'ren', title: 'Retaliation', mechanic: 'A perfect evade turns the attacker\'s opening into a heavier answer; Ash Brands deepen it.', blurb: 'Predatory counters that reward reading a real attack.', rip: 'retaliation', ripBonus: 0.18, launch: ['e'], finisher: 'Ash rend',
     combos: [
       { id: 'ren_retort', name: 'Hunter\'s Retort', steps: ['Perfect evade', 'Q pressure', 'E strike'], cond: 'Dash through a telegraphed attack, then hit within 1.2 s', payoff: '+18% on the answering hit, +10% more on a branded foe' },
