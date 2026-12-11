@@ -3,6 +3,7 @@ import { activeRegistry, animFolder, animManifest } from '../characters/resolve'
 import { facingFromInput, facingFromVector, KAI_DIRS, type Facing } from './kaiAnimation';
 import { skinRoot } from './skin';
 import type { HeroAnimInput } from './heroAnimation';
+import { flightClip } from './flightClips';
 
 export interface ProfileClip { sheet: string; frames: number; fps: number; loop: boolean; events: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number]; terminal?: 'once' | 'hold_last_frame' }
 export interface ProfileManifest { direction: Facing; frame_width: number; frame_height: number; origin_px: [number, number]; root_motion: { baked: boolean }; animations: Record<string, ProfileClip> }
@@ -66,7 +67,7 @@ export class ProfileAnimator {
   facing: Facing = 'south'; clip = 'Idle'; stage = 0;
   private time = 0; private runTime = 0; private sinceTurn = 1; private hurtT = -1; private deathT = -1; private dashRec = -1; private dashWas = false; private dashProg = 0;
   private strikeT = -1; private lastStrike = -9; private actId = 0; private formPrev = 0; private cinemaOn = false; private cinemaT = 0; private cinemaCommit = 1; private cinemaDur = 1; private cinemaTo = 0;
-  private fuseT = -1; private odPrev = false; private act: HeroActViewLike | null = null; private moveNow = false;
+  private fuseT = -1; private odPrev = false; private act: HeroActViewLike | null = null; private moveNow = false; private flyMode = false; private flyFrame = 0; private flyClock = 0;
   constructor(readonly profile: HeroRenderProfile, private readonly sets: readonly ProfileSet[]) {}
   get dead() { return this.deathT >= 0; }
   private info(clip: string, stage = this.stage): ProfileClip { return this.sets[Math.min(stage, this.sets.length - 1)][this.facing].animations[clip]; }
@@ -107,6 +108,13 @@ export class ProfileAnimator {
     if (a && i.moving && !(plan?.whileMoving ?? true)) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
     const runStep = i.dt * Math.min(18, Math.max(10, 14 * i.runSpeed / 250)) / 14;
     if (this.moveNow) this.runTime += runStep; else this.runTime = 0;
+    this.flyMode = false;
+    if (i.flight && i.flight.phase !== 'ground' && !busy && !a) {   // P03: authored flight (Fly clips) when this stage's set has them; the single Fly loop stays the fallback
+      const v = i.flight; this.flyClock += i.dt;
+      if (v.airborne && i.moving && this.strikeT < 0) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
+      const fc = flightClip(v, c => (this.has(c) ? this.info(c) : undefined), this.strikeT >= 0, this.flyClock);
+      if (fc) { this.clip = fc.clip; this.flyFrame = fc.frame; this.flyMode = true; return this.pose(events); }
+    }
     const next = this.hurtT >= 0 ? 'Hurt' : this.fuseT >= 0 ? this.profile.fuseClip! : (i.dashing || this.dashRec >= 0) ? 'Dash' : a && plan && this.has(plan.clip) ? plan.clip : this.strikeT >= 0 && !i.moving && this.has('Strike') ? 'Strike' : this.strikeT >= 0 && i.moving && this.has('RunStrike') ? 'RunStrike' : i.flying && this.has('Fly') ? 'Fly' : this.moveNow ? 'Run' : 'Idle';
     if (next !== this.clip) { const keep = (next === 'Run' && this.clip === 'RunStrike') || (next === 'RunStrike' && this.clip === 'Run'); this.clip = next; if (!keep) this.time = 0; }   // attacking on the move keeps the stride phase
     if (next === 'Run' || next === 'RunStrike') this.time += runStep; else if (next === 'Idle' || next === 'Fly') this.time += i.dt;
@@ -114,7 +122,8 @@ export class ProfileAnimator {
   }
   pose(events: ProfilePose['events'][number][] = []): ProfilePose {
     const a = this.info(this.clip), v = this.act, plan = v ? this.profile.acts[v.act] : undefined; let frame = 0;
-    if (this.clip === 'Dash') { const rec = a.events.recover_start ?? a.frames - 3; frame = this.dashRec >= 0 ? Math.min(a.frames - 1, rec + Math.floor(this.dashRec / DASH_REC * (a.frames - rec))) : Math.min(rec - 1, Math.floor(this.dashProg * rec)); }
+    if (this.flyMode) frame = this.flyFrame;
+    else if (this.clip === 'Dash') { const rec = a.events.recover_start ?? a.frames - 3; frame = this.dashRec >= 0 ? Math.min(a.frames - 1, rec + Math.floor(this.dashRec / DASH_REC * (a.frames - rec))) : Math.min(rec - 1, Math.floor(this.dashProg * rec)); }
     else if (this.clip === 'Transform') {
       const commit = a.events.form_commit ?? 5, u = Math.min(1, this.cinemaT / Math.max(0.01, this.cinemaCommit));
       frame = this.cinemaT < this.cinemaCommit ? Math.min(commit - 1, Math.floor(Math.pow(u, 0.75) * commit)) : Math.min(a.frames - 1, commit + Math.floor(Math.min(0.999, (this.cinemaT - this.cinemaCommit) / Math.max(0.01, this.cinemaDur - this.cinemaCommit)) * (a.frames - commit)));

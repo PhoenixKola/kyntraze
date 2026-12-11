@@ -210,7 +210,7 @@ function updateFlight(s: GameState, dt: number) {
   if (!held || p.flyT > F_.maxT || p.drive < 8 || busy) {
     const dive = !busy && p.flyT >= F_.slamMinT; p.flyT = 0; p.flyCd = F_.cooldown; p.flyHold = 0; p.flyOn = false; let n = 0;
     if (dive) { const R = F_.slamR[f], dmg = p.qDamage * F_.slamMul[f] * fm(s); for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (n >= 14) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * 0.5 : dmg, { area: true, fx: true }); if (!boss && e.hp > 0) { const d = normalize(e.x - p.x, e.y - p.y); slideMove(e, d.x * F_.slamPush * 0.3, d.y * F_.slamPush * 0.3, 1); } n++; } p.invulnerable = Math.max(p.invulnerable, 0.15); }
-    emitFx(s, EV.fly_land, p.x, p.y, (dive ? 1 : 0) | (Math.min(n, 63) << 4) | f);
+    emitFx(s, EV.fly_land, p.x, p.y, (dive ? 1 : 0) | (f << 1) | (Math.min(n, 63) << 4));   // P03: bit 0 = slam only (the form used to be OR-ed into bit 0, so every Dominion landing drew as a slam)
   }
 }
 function tick(s: GameState, dt: number) {

@@ -5,7 +5,9 @@ import { CANNON, DRAGON } from '../content/cometheart';
 import { RIFT } from '../content/stillfire';
 export type Facing = 'south' | 'north' | 'east' | 'west';
 /** RunLower + RunPunchUpper are the two LAYERS of the moving attack (legs+hips of the Run cycle, and an upper body whose frames are `step * 8 + leg phase`); the runtime draws the lower one first. */
-export type KaiBaseClip = 'Idle' | 'Run' | 'BasicPunch' | 'Dash' | 'Hurt' | 'Death' | 'Beam' | 'Sphere' | 'RunLower' | 'RunPunchUpper' | 'Lunge' | 'Uppercut' | 'Slam' | 'Kick' | 'Glide' | 'Dive' | 'Jab' | 'Hook' | 'Cyclone' | 'Rampage' | 'Pound' | 'NovaCharge' | 'Takeoff' | 'Strike1' | 'Strike2' | 'Strike3' | 'Strike4' | 'CastQ' | 'CastE' | 'CastR' | 'VCharge' | 'VRelease' | 'Hover' | 'Blink';
+import { flightClip, type FlyClip } from './flightClips';
+import type { FlightView } from '../game/render/flightPresentation';
+export type KaiBaseClip = 'Idle' | 'Run' | 'BasicPunch' | 'Dash' | 'Hurt' | 'Death' | 'Beam' | 'Sphere' | 'RunLower' | 'RunPunchUpper' | 'Lunge' | 'Uppercut' | 'Slam' | 'Kick' | 'Glide' | 'Dive' | 'Jab' | 'Hook' | 'Cyclone' | 'Rampage' | 'Pound' | 'NovaCharge' | 'Takeoff' | 'Strike1' | 'Strike2' | 'Strike3' | 'Strike4' | 'CastQ' | 'CastE' | 'CastR' | 'VCharge' | 'VRelease' | 'Hover' | 'Blink' | FlyClip;
 /** Transform exists only in the Form I sheets. */
 export type KaiClip = KaiBaseClip | 'Transform' | 'IdleSpecial' | 'Guard' | 'Riposte';
 /** B23: Vex's own clips (blade-ready counter stance, outward counter-cut). Optional per sheet set: a set without them plays the older mapping. */
@@ -139,6 +141,7 @@ export interface AnimFrameInput {
   lunge?: boolean;
   /** B25.1: kind of the auto-attack beat in flight / about to fire (selects the strike clip), Skybreaker flight seconds (0 = grounded) */
   beat?: string; flyT?: number;
+  /** P03: the shared flight presentation of this fighter (phases, lift, landing); with the authored Fly clips it drives the whole airborne body */ flight?: FlightView;
   cast?: { id: number; kind: CastKind; face: Facing; t: number; dur?: number; dirX: number; dirY: number; released?: boolean; rt?: number; form?: number } | null;
 }
 /** `legs` is the RunLower frame drawn under the hero sprite while the attack plays during movement (null = the whole body is the clip frame). */
@@ -234,7 +237,7 @@ export class KaiAnimator {
   private strikeClip: 'BasicPunch' | 'Lunge' | 'Uppercut' | 'Slam' | 'Kick' = 'BasicPunch';
   /** The clip exists in the manifest of the art set currently on screen (older / partial sets fall back). */
   private avail(c: KaiClip): boolean { return !!(this.set(this.visualForm)[this.facing].animations as Record<string, unknown>)[c]; }
-  private glideT = 0; private flyWas = false; private flyDur = 0; private landTime = -1; private landDive = false; private flightMode: 'cruise' | 'land' | null = null;
+  private glideT = 0; private flyWas = false; private flyDur = 0; private landTime = -1; private landDive = false; private flightMode: 'cruise' | 'land' | 'fly' | null = null; private flyFrame = 0; private flyClock = 0; private airStrike = 0;
   /** B22: a shot that goes in a different cardinal direction than the run (e.g. backing away from a pursuer) is shown as a short planted strike toward the target, so the visible hand and the shot agree; same-direction shots keep the RunPunchUpper + RunLower composite. */
   private plantedStrike(i: AnimFrameInput): boolean {
     if (this.planted) { if (this.punching || this.runPunchTime >= 0 || i.shot) return true; this.planted = false; return false; }
@@ -323,8 +326,16 @@ export class KaiAnimator {
     }
     this.casting = casting;
     // Skybreaker flight: a held airborne glide pose from the Dash art (never the ground run cycle), a Slam-release landing after a dive, a Dash-recovery touchdown otherwise; auto strikes still play as planted upper-body strikes
-    const flying = (i.flyT ?? 0) > 0 && !busy && !casting;
     this.flightMode = null;
+    if (i.flight && i.flight.phase !== 'ground' && !busy && !casting) {   // P03: authored flight (Fly clips) when this art set has them; the older mapping below stays for sets without
+      const v = i.flight;
+      if (v.airborne && i.moving) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
+      if (i.shot && v.airborne) { this.airStrike = 0.32; this.turn(facingFromVector(this.facing, i.shot.dx, i.shot.dy), true); }
+      this.airStrike = Math.max(0, this.airStrike - i.dt); this.flyClock += i.dt;
+      const fc = flightClip(v, c => (this.avail(c) ? this.info(c) : undefined), this.airStrike > 0, this.flyClock);
+      if (fc) { this.flyWas = v.airborne; this.flyDur = i.flyT ?? 0; this.landTime = -1; this.punchTime = -1; this.runPunchTime = -1; this.clip = fc.clip; this.flyFrame = fc.frame; this.flightMode = 'fly'; return this.pose(); }
+    }
+    const flying = (i.flyT ?? 0) > 0 && !busy && !casting;
     if (flying) {
       if (!this.flyWas) { this.flyWas = true; this.glideT = 0; this.punchTime = -1; this.runPunchTime = -1; this.planted = false; }
       this.flyDur = i.flyT ?? 0; this.landTime = -1; this.flightMode = 'cruise';
@@ -389,7 +400,8 @@ export class KaiAnimator {
     const form = this.formOf(this.clip);
     const a = this.info(this.clip, form);
     let frame: number;
-    if (this.flightMode === 'cruise' && this.clip === 'Glide') frame = Math.floor(this.glideT * a.fps + 1e-6) % a.frames;
+    if (this.flightMode === 'fly') frame = this.flyFrame;
+    else if (this.flightMode === 'cruise' && this.clip === 'Glide') frame = Math.floor(this.glideT * a.fps + 1e-6) % a.frames;
     else if (this.flightMode === 'cruise' && this.clip === 'Dash') frame = Math.min(a.frames - 1, a.events.burst_start ?? 2);
     else if (this.flightMode === 'land') frame = this.clip === 'Dive' ? Math.min(a.frames - 1, (a.events.release ?? 7) - 1 + Math.floor(Math.min(0.999, this.landTime / 0.4) * Math.max(1, (a.events.interruptible_from ?? 15) - (a.events.release ?? 7) + 2))) : Math.min(a.frames - 1, (a.events.recover_start ?? a.frames - 3) + Math.floor(this.landTime / 0.2 * 3));
     else if (this.clip === 'Dash') {

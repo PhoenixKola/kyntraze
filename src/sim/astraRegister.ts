@@ -1,4 +1,5 @@
 /** Registers Astra's Rush parts (kit text and stats, combat, form policy, Overdrive, companion, upgrades). Idempotent and import-order independent: the simulation entry (sim/Simulation.ts) calls it at load, so the browser, Electron and the authoritative server all see the same hero before any lookup. */
+import { FLY_CLIPS } from '../assets/flyClipNames';
 import { ACT, ASTRA, ASTRA_UNLOCK, EV } from '../content/astraKit';
 import { ASTRA_KIT, ASTRA_UPGRADES, registerAstraKit } from '../content/astraHud';
 import { registerFamiliar } from '../content/familiars';
@@ -39,7 +40,7 @@ export function registerAstra() {
     events: () => ({ start: 'ascend_start', break: 'ascend_break', commit: 'ascend_commit', end: 'ascend_end' }),
   }));
   registerRenderProfile({
-    hero: 'astra', hitFx: 'impact', clips: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse', 'RunStrike', 'Fly'], required: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], fuseClip: 'Fuse',
+    hero: 'astra', hitFx: 'impact', clips: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse', 'RunStrike', 'Fly', ...FLY_CLIPS], required: ['Idle', 'Run', 'Strike', 'CastQ', 'CastE', 'CastR', 'Ult', 'Dash', 'Hurt', 'Death', 'Victory', 'Transform', 'Fuse'], fuseClip: 'Fuse',
     acts: { [ACT.crush]: { clip: 'CastQ', releaseAt: f => K.q.pullFrom[f], holdTo: f => K.q.pulses[f][K.q.pulses[f].length - 1][0] }, [ACT.orbit]: { clip: 'CastE', releaseAt: () => 0.12 }, [ACT.horizon]: { clip: 'CastR', releaseAt: () => 0.4 }, [ACT.worldbreaker]: { clip: 'Ult', releaseAt: () => K.ult.liftAt, holdTo: f => K.ult.slamAt[f] }, [ACT.verdict]: { clip: 'Ult', releaseAt: f => K.v.windup[f], holdTo: f => K.v.snapAt[f] } },
     fx: ['aura', 'orbit_blade', 'shard', 'well_core', 'well_ring', 'lens', 'crush_ring', 'impact', 'halo', 'spark', 'odback_f00', 'odback_f01', 'odback_f02', 'odback_f03', 'odback_f10', 'odback_f11', 'odback_f12', 'odback_f13', 'odback_f20', 'odback_f21', 'odback_f22', 'odback_f23', 'odhead_f00', 'odhead_f01', 'odhead_f02', 'odhead_f03', 'odhead_f10', 'odhead_f11', 'odhead_f12', 'odhead_f13', 'odhead_f20', 'odhead_f21', 'odhead_f22', 'odhead_f23', 'odfront_f00', 'odfront_f01', 'odfront_f02', 'odfront_f03', 'odfront_f10', 'odfront_f11', 'odfront_f12', 'odfront_f13', 'odfront_f20', 'odfront_f21', 'odfront_f22', 'odfront_f23', 'shard_0', 'shard_1', 'shard_2', 'shard_3', 'x_pillar', 'x_shockwave', 'x_swirl', 'x_rays', 'x_halo_burst', 'x_shards'],
   });

@@ -5,6 +5,8 @@ import { animFolder } from '../characters/resolve';
 import { RUN_PHASES, SIM_DASH_SECONDS, facingFromInput, facingFromVector, type AnimPose, type Facing, type KaiClip, type KaiClipInfo, type KaiManifests } from './kaiAnimation';
 import type { HeroAct } from '../content/heroKits';
 import { REN, SORA, VEX } from '../content/heroKits';
+import { flightClip } from './flightClips';
+import type { FlightView } from '../game/render/flightPresentation';
 import { REN_E, REN_Q, REN_R } from '../content/renCombat';
 import { VEX1_E, VEX1_Q, VEX1_R, VEX2_E, VEX2_Q, VEX2_R } from '../content/vexCombat';
 /** B28 Vex casts: seconds until the act's release frame (and, for Mirror Guard, how long the guard holds) in the sim, so the authored poses land on the real timeline. */
@@ -40,6 +42,7 @@ export interface HeroAnimInput {
   form: number; cinema: { t: number; dur: number; commitAt: number } | null; /** airborne (Skybreaker-style flight): a registered hero may supply a Fly clip */ flying?: boolean;
   act: HeroActView | null;
   /** the sim's last automatic strike (time it happened, offset direction) */ strike: { t: number; x: number; y: number };
+  /** P03: the shared flight presentation (see KaiAnimator) */ flight?: FlightView;
   /** B26 Ren Crimson Fury: the last auto beat (0 jab, 1 kick, 2 hook, 3 uppercut) and seconds since it landed; null when none */ fury?: { beat: number; t: number } | null;
   /** B26 Ren Skybreaker: seconds airborne (0 on the ground) */ flyT?: number;
 }
@@ -58,7 +61,7 @@ export class HeroAnimator {
   private time = 0; private runTime = 0; private sinceTurn = 1; private hurtT = -1; private deathT = -1; private dashRec = -1; private dashWas = false; private dashProg = 0;
   private strikeT = -1; private lastStrike = -9; private actId = 0; private beatSeen = 0; private beatT = 99; private formPrev = 0; private moveNow = false; private cinemaOn = false; private cinemaT = 0; private cinemaCommit = 1; private cinemaDur = 1;
   private actView: HeroActView | null = null;
-  private furyView: { beat: number; t: number } | null = null; private flyWas = false; private flyDur = 0; private flying = false; private landT = -1; private landDive = false; private relT = -1;
+  private furyView: { beat: number; t: number } | null = null; private flyWas = false; private flyDur = 0; private flying = false; private landT = -1; private landDive = false; private relT = -1; private flyMode = false; private flyFrame = 0; private flyClock = 0;
   private formNow = 0;
   constructor(readonly hero: HeroArt, private readonly base: KaiManifests, private readonly f1?: KaiManifests, private readonly f2?: KaiManifests) {}
   get dead() { return this.deathT >= 0; }
@@ -98,6 +101,13 @@ export class HeroAnimator {
     } else this.strikeT = -1;
     const runStep = i.dt * Math.min(18, Math.max(10, 14 * i.runSpeed / 250)) / 14;
     if (this.moveNow) this.runTime += runStep; else this.runTime = 0;
+    this.flyMode = false;
+    if (i.flight && i.flight.phase !== 'ground' && !busy && !a) {   // P03: authored flight (Fly clips) when this art set has them
+      const v = i.flight; this.flyClock += i.dt;
+      if (v.airborne && i.moving && this.strikeT < 0) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
+      const fc = flightClip(v, c => (this.has(c) ? this.info(c) : undefined), this.strikeT >= 0, this.flyClock);
+      if (fc) { this.flyWas = v.airborne; this.flyDur = i.flyT ?? 0; this.landT = -1; this.flying = v.airborne; if (fc.clip !== this.clip) this.clip = fc.clip; this.flyFrame = fc.frame; this.flyMode = true; return this.pose(events); }
+    }
     this.flying = (this.renForm() || this.soraForm() || this.vexForm()) && (i.flyT ?? 0) > 0 && this.has('Glide');
     if (this.flying) { this.flyDur = i.flyT ?? 0; this.flyWas = true; this.landT = -1; } else if (this.flyWas) { this.flyWas = false; this.landT = 0; this.landDive = this.flyDur >= 0.5 && this.has('Dive'); }
     if (this.landT >= 0) { this.landT += i.dt; if (this.landT > (this.landDive ? 0.4 : 0.2) || (i.moving && this.landT > 0.1)) this.landT = -1; }
@@ -153,7 +163,8 @@ export class HeroAnimator {
   }
   pose(events: AnimPose['events'] = []): AnimPose {
     const form = this.clip === 'Transform' ? 'f1' : this.visualForm, a = this.info(this.clip, form), v = this.actView; let frame = 0;
-    if (this.clip === 'Dash' || this.clip === 'Blink') {
+    if (this.flyMode) frame = this.flyFrame;
+    else if (this.clip === 'Dash' || this.clip === 'Blink') {
       const rec = a.events.recover_start ?? a.frames - 3;
       if (v?.act === 'meteor_rush') frame = v.hop >= v.hops ? Math.min(a.frames - 1, rec + Math.floor(Math.min(0.999, Math.max(0, v.t - v.hops * (REN.e.hopTime + REN.e.strikeTime)) / REN.e.recover) * (a.frames - rec))) : frameAt(a, v.hopT / REN.e.hopTime, 0, rec - 1);
       else frame = this.dashRec >= 0 ? Math.min(a.frames - 1, rec + Math.floor(this.dashRec / DASH_REC * (a.frames - rec))) : Math.min(rec - 1, Math.floor(this.dashProg * rec));
