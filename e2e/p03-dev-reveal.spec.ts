@@ -16,7 +16,7 @@ for (const { hero, form } of LIST) test(`${hero} form ${form}: transformation an
   await page.addInitScript(() => localStorage.setItem('kyntraze-mastery-v1-qa', JSON.stringify({ v: 1, invite: 'dismissed' })));
   await page.goto(`/?seed=31&qa=1&hero=${hero}${hero === 'kai' ? '&form3=1' : '&ascend=1'}`); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId(`hero-card-${hero}`).click(); await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__), undefined, { timeout: 180_000 }); await page.waitForTimeout(1500);
-  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; s.spawnTimer = 1e9; s.enemies.length = 0; s.renF2 = true; s.soraF2 = true; s.player.drive = 100;');
+  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; s.spawnTimer = 1e9; s.enemies.length = 0; s.renF2 = true; s.soraF2 = true; s.player.drive = 100; if (s.hero === "astra") s.earnedStage = Math.max(s.earnedStage || 0, 2);');
   const timeline: { frame: number; cinema: boolean; form: number }[] = []; let f = 0;
   const n = await film(page, dir, 'r', async () => {
     await page.waitForTimeout(300); await page.keyboard.press('KeyF'); await page.waitForTimeout(250); await page.keyboard.press(`Digit${form}`);

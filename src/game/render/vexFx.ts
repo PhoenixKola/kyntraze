@@ -78,7 +78,7 @@ export class VexFx {
       case 'vex_v_block': this.pop(f === 1 ? 'r_impact' : 'v_reveal_flash', [0], e.x, e.y, 46, 96, 0.25, { a: 0.4, depth: 10.7 }); break;
       case 'vex_v_fizzle': case 'vex_v_miss': if (!red) this.pop(f === 1 ? 'r_fangcut' : 'v_reveal_flash', f === 1 ? [3] : [0], e.x, e.y, 60, 110, 0.28, { a: 0.35, depth: 10.7, rot: ang }); break;
       case 'vex_od_start': { const ff = n === 2 ? 2 : 1; this.pop(ff === 1 ? 'g1_activation' : 'g2_activation', R_ALL, e.x, e.y - 55 * sc, 250 * sc, 470 * sc, ff === 1 ? 0.85 : 1.1, { a: 0.9, depth: 9.05 }); this.pop(ff === 1 ? 'r_ground' : 'v_ground', R_ALL, e.x, e.y + 6, 120, 540, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 }); this.snap = 0.6; this.shake(o, ff === 1 ? 280 : 160, ff === 1 ? 0.005 : 0.003); break; }
-      case 'vex_shift': { this.shiftT = 0.4; this.pop('v_reveal_flash', R_ALL, e.x, e.y - 50 * sc, 90 * sc, 260 * sc, 0.4, { a: 0.8, depth: 10.9 }); break; }
+      case 'vex_shift': { this.shiftT = 0.4; this.pop('v_reveal_flash', R_ALL, e.x, e.y - 50 * sc, 90 * sc, 220 * sc, 0.35, { a: 0.6, depth: 9.6 }); break; }
       default: break;
     }
     void VEX2_Q; void VEX_OD;
@@ -99,7 +99,7 @@ export class VexFx {
       const t = cin.t; if (this.stage < 1 && t >= 0.15) { this.stage = 1; for (let i = 0; i < 3; i++) { const a = -0.6 + i * 0.6; this.pop('v_reveal_crack', [0, 1, 2], p.x + Math.sin(a) * 70, p.y - 50 * sc - Math.abs(i - 1) * 8, 120 * sc, 190 * sc, 1.6, { a: 0.7, depth: 9.2, rot: a * 0.3 }); } this.pop('v_frag', R_ALL, p.x, p.y - 60 * sc, 200 * sc, 240 * sc, 2.4, { a: 0.7, depth: 9.5 }); }
       if (this.stage < 2 && t >= 0.9) { this.stage = 2; this.pop('v_reveal_halo', [0, 1, 2], p.x, p.y + 4, 220, 360, 1.1, { a: 0.8, depth: 3.9, squash: 0.45 }); }
       if (this.stage < 3 && t >= cin.commitAt - 0.1) { this.stage = 3; this.pop('v_reveal_hair', R_ALL, p.x, p.y - 80 * sc, 120 * sc, 150 * sc, 1.4, { a: 0.8, depth: 9.0, oy: 0.9 }); this.pop('v_reveal_halo', [3], p.x, p.y + 4, 360, 260, 0.7, { a: 0.9, depth: 3.9, squash: 0.45 }); }
-      if (this.stage < 4 && t >= cin.commitAt) { this.stage = 4; this.pop('v_reveal_flash', R_ALL, p.x, p.y - 50 * sc, 120 * sc, 640 * sc, 0.9, { a: 0.9, depth: 10.9 }); this.shake(o, 220, 0.0032); }
+      if (this.stage < 4 && t >= cin.commitAt) { this.stage = 4; this.pop('v_reveal_flash', R_ALL, p.x, p.y - 50 * sc, 110 * sc, 300 * sc, 0.45, { a: 0.6, depth: 9.6 }); this.shake(o, 220, 0.0032); }
     } else if (!cin) this.stage = 0;
     if (!vex || o.dead) { this.hideLayers(); this.wasOd = false; this.amt = 0; this.fresh = true; return; }
     if (this.fresh) { this.lx = h.x; this.ly = h.y; this.px = h.x; this.py = h.y; this.fresh = false; this.lastForm = p.form; }

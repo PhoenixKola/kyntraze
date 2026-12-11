@@ -33,7 +33,6 @@ export function planEvo(s: GameState, cur: EvoCursor, reduced: boolean, evo: Evo
       case 'sphere_burst': case 'horizon_burst': { if (evo.r >= 2) { const b = s.blasts.find(q => Math.abs(q.x - e.x) < 2 && Math.abs(q.y - e.y) < 2); plans.push({ name: `${set}_echo_ring`, x: e.x, y: e.y + 4, width: 2 * (b?.radius ?? SPHERE.radius * s.mods.sphereRadius) * 1.05, rot: 0, life: 0.5, alpha: 0.75 }); } if (evo.echo >= 2) frame(e.x, e.y, 520, 0.8); break; }
       case 'bloodstar_slam': frame(e.x, e.y, 460, 0.75); break;
       case 'bloodstar_ring': if (evo.echo > 0 || evo.r >= 1) plans.push({ name: 'ren_echo_ring', x: e.x, y: e.y + 6, width: 2 * REN.r.radius * s.mods.sphereRadius * REN.r.ring, rot: 0, life: 0.55, alpha: 0.8 }); break;
-      case 'ascend_break': case 'form2_break': case 'form3_break': frame(p.x, p.y - 30, 560, 0.85); break;
       default: break;
     }
   }
