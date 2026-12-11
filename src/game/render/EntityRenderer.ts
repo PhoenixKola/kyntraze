@@ -29,6 +29,8 @@ import { BodyMotion, styleFor } from './bodyMotion';
 const STRIKE_CLIPS = new Set(['BasicPunch', 'RunPunchUpper', 'Lunge', 'Rampage']);
 import { HAIR_ANCHORS_KEY, HAIR_STYLE, HairDriver, type HairTable } from './hairRig';
 import { HairLayer } from './hairLayer';
+import { MotionSampler } from './motionSample';
+import { FlightPresenter, flightTick, type FlightView } from './flightPresentation';
 import { OutfitLayer } from './outfitLayer';
 import { AuraView, type AuraState } from './auraView';
 import { AuraTracker } from './auraState';
@@ -166,7 +168,7 @@ export class EntityRenderer {
     const p = state.player, frozen = !!state.cinema || clip === 'Transform' || state.phase !== 'running', cast = state.cast ?? state.hx.act;
     const fr = Number(this.hero.frame.name), striking = STRIKE_CLIPS.has(clip); if (striking && (!this.wasStrike || fr < this.lastStrikeFrame)) this.strikeBeat++; this.wasStrike = striking; this.lastStrikeFrame = striking ? fr : -1;
     const m = this.motion.update({ dt, strikeBeat: this.strikeBeat, flying: p.flyT > 0, facing: facing === 'east' ? 1 : facing === 'west' ? -1 : 0, style: styleFor(hero, p.form), vx: this.velX, vy: this.velY, maxSpeed: p.speed * 1.2, dashing, dashDx: p.dashDx, dashDy: p.dashDy, casting: !!cast, released: !!cast && cast.released, hurt, hurtDir: facing === 'east' ? -1 : 1, alive: p.hp > 0, frozen, reduced });
-    const bank = state.player.flyT > 0 ? Math.max(-0.4, Math.min(0.4, this.velX / 520)) : 0;
+    const bank = this.flightV.bank;   // P03: rolls into the measured turn (the old velX/520 rolled on any sideways travel, never on a turn)
     for (const s of [this.hero, this.legs]) { s.setRotation(m.rot + bank).setScale(this.baseScale * m.sx, this.baseScale * m.sy); }
     // B28: Voidheart Exile hovers a few px above his GROUND collision feet (the shadow and every gameplay position stay on the ground); flight uses its own lift
     this.hoverY = hero === 'vex' && p.form === 2 && clip !== 'Hover' && p.flyT <= 0 && p.hp > 0 && !frozen ? -Math.round((6 + (reduced ? 0 : Math.sin(state.time * 1.8) * 1.8)) * (this.baseScale / 0.5)) : 0;
@@ -179,15 +181,20 @@ export class EntityRenderer {
   fxOrigin() { return this.abilityFx.lastOrigin; }
   debugPose() { return { lift: this.liftNow, ...this.pose, visualForm: this.animator.visualForm, transforming: this.animator.transforming, texture: this.hairLayer.srcKey || this.hero.texture.key, frameIndex: Number(this.hairLayer.srcFrame || this.hero.frame.name), outfit: this.outfitLayer.shown, hair: { x: this.hairDrv.spring.x, y: this.hairDrv.spring.y, live: this.hairLayer.active }, x: this.hero.x, y: this.hero.y, scale: this.baseScale }; }
   /** The sim only keeps player.vx/vy for Stillfire's glide, so the renderer derives the real velocity from displacement (eased; a teleport resets it). */
-  private velX = 0; private velY = 0; private prevPX = NaN; private prevPY = NaN;
-  private trackVelocity(state: GameState, dt: number) {
-    const p = state.player; if (Number.isNaN(this.prevPX)) { this.prevPX = p.x; this.prevPY = p.y; }
-    if (dt > 0) { const ddx = p.x - this.prevPX, ddy = p.y - this.prevPY; if (Math.hypot(ddx, ddy) > 90) { this.velX = this.velY = 0; } else { const k = Math.min(1, dt * 14); this.velX += (ddx / dt - this.velX) * k; this.velY += (ddy / dt - this.velY) * k; } }
-    this.prevPX = p.x; this.prevPY = p.y;
+  private velX = 0; private velY = 0;
+  private trackVelocity(state: GameState, dt: number) { const v = this.motionS.update(state.player.x, state.player.y, dt, state.player.dashRemaining > 0); this.velX = v.vx; this.velY = v.vy; }
+  /** P03: one measured motion sample and one flight presentation per drawn fighter (both renderer paths and every animator read them) */
+  private readonly motionS = new MotionSampler(); private readonly flightP = new FlightPresenter(); private readonly landSeen = { id: 0 }; private flightV: FlightView = this.flightP.view; private shadowG: Phaser.GameObjects.Graphics | null = null;
+  /** world-space contact shadow under an airborne (or landing) fighter: it stays on the ground and shrinks with height, so the lift reads */
+  private flightShadow(state: GameState) {
+    const v = this.flightV, p = state.player; this.shadowG ??= this.scene.add.graphics().setDepth(4.6); this.shadowG.clear();
+    if (v.lift <= 0.01 || p.hp <= 0) return; const k = v.shadow, x = Math.round(p.x), y = Math.round(p.y + KAI_GROUND_DY) + 2, w = 34 * (this.baseScale / 0.5);
+    this.shadowG.fillStyle(0x000000, 0.34 * k).fillEllipse(x, y, w * k, w * 0.32 * k).fillStyle(0x000000, 0.16 * k).fillEllipse(x, y, w * 1.35 * k, w * 0.44 * k);
   }
   /** `state` is a read-only fighter view (see sim/fighterView): drawing never writes gameplay state */
   sync(state: FighterView, input: InputState, deltaMs = 0, reducedEffects = false) {
     this.trackVelocity(state, state.phase === 'running' ? Math.min(0.1, deltaMs / 1000) : 0);
+    this.flightV = flightTick(this.flightP, state, this.motionS.view, state.phase === 'running' ? Math.min(0.1, deltaMs / 1000) : 0, reducedEffects, this.landSeen); this.flightShadow(state);
     this.updateAura(state, Math.min(0.1, deltaMs / 1000), reducedEffects); this.updateStroke(state, Math.min(0.1, deltaMs / 1000), reducedEffects);
     if (state.hero !== 'kai') { this.syncHero(state, input, deltaMs, reducedEffects); this.syncWorld(state, deltaMs, reducedEffects); return; }
     const p = state.player;
@@ -209,7 +216,7 @@ export class EntityRenderer {
     this.pose = this.animator.update({
       dt, alive: state.phase !== 'dead' && p.hp > 0, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, inputX: input.x, inputY: input.y,
       runSpeed: p.speed * (p.form === 3 ? 1.2 : p.form ? 1.16 : 1), lunge, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt, form: p.form, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } : null,
-      cast: state.cast ? { id: state.cast.id, kind: state.cast.kind, face: state.cast.face, t: state.cast.t, dur: state.cast.dur, dirX: state.cast.dirX, dirY: state.cast.dirY, released: state.cast.released, rt: state.cast.rt, form: state.cast.form } : null, beat: this.beatKind(state, shot !== null), flyT: p.flyT, attackClock: p.attackClock, hasTarget: target !== null, targetDx: target?.dx ?? 0, targetDy: target?.dy ?? 0, shot,
+      cast: state.cast ? { id: state.cast.id, kind: state.cast.kind, face: state.cast.face, t: state.cast.t, dur: state.cast.dur, dirX: state.cast.dirX, dirY: state.cast.dirY, released: state.cast.released, rt: state.cast.rt, form: state.cast.form } : null, beat: this.beatKind(state, shot !== null), flyT: p.flyT, flight: this.flightV, attackClock: p.attackClock, hasTarget: target !== null, targetDx: target?.dx ?? 0, targetDy: target?.dy ?? 0, shot,
     }, period);
     const set = this.pose.form === 'f3' && this.f3 ? this.f3 : this.pose.form === 'f3' && this.f2 ? this.f2 : this.pose.form === 'f2' && this.f2 ? this.f2 : this.pose.form === 'f1' && this.f1 ? this.f1 : this.manifests;
     const m = set[this.pose.facing]; const fr = clipFrame(m, this.pose.clip);
@@ -218,7 +225,7 @@ export class EntityRenderer {
     if (this.hero.texture.key !== key && this.scene.textures.exists(key)) this.hero.setTexture(key);
     this.hero.setFrame(this.pose.frame);
     this.hero.setOrigin(fr.ox / fr.w, fr.oy / fr.h);
-    this.liftNow = Math.round(p.air * FLY.lift * (this.baseScale / 0.5)); this.hero.setPosition(Math.round(p.x), Math.round(p.y + KAI_GROUND_DY) - this.liftNow);
+    this.liftNow = Math.round(this.flightV.lift * FLY.lift * (this.baseScale / 0.5)); this.hero.setPosition(Math.round(p.x), Math.round(p.y + KAI_GROUND_DY) - this.liftNow);
     const dead = state.phase === 'dead' || p.hp <= 0;
     const alpha = !dead && this.pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;   // B08.1: i-frames never grey Kai out (was 0.56)
     const hitFlash = !dead && p.invulnerable > RULES.contactInvulnerability - 0.1;   // a clear white 0.1 s flash says "you were hit" without dimming him afterwards
@@ -275,7 +282,7 @@ export class EntityRenderer {
     const prof = renderProfileOf(state.hero);
     if (prof) {   // B65: a hero registered after B64 is drawn by its own view; there is no fall-through to Ren / Sora art
       this.reg ??= new RegisteredHeroView(this.scene, state.hero, prof, this.partner); this.heroBody ??= this.scene.add.graphics().setDepth(4.4); this.heroBody.clear();
-      const r = this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, { hurt, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, reduced, crowded: state.enemies.length > 45 });
+      const r = this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, { hurt, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, reduced, crowded: state.enemies.length > 45, flight: this.flightV, speed: this.motionS.view.speed });
       this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] }; void r;
       const sh = this.reg.fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
       return;
@@ -290,23 +297,24 @@ export class EntityRenderer {
     if (anim) {
       for (const ev of state.abilityEvents) if (ev.id > this.lastRipEv) { this.lastRipEv = ev.id; if (ev.kind === 'parry_perfect' || ev.kind === 'reversal_riposte') this.riposteAt = state.time; }
       const c = state.hx.act, view: HeroActView | null = c ? { riposte: state.time - this.riposteAt, id: c.id, act: c.act, t: c.t, dur: c.dur, face: c.face, released: c.released, moving: c.moving, beats: c.beats, hop: c.hop, hops: c.hops.length, hopT: c.hopT, charge: c.charge } : null;
-      const pose = anim.update({ dt, alive: !dead, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, inputX: input.x, inputY: input.y, runSpeed: p.speed * (p.form ? 1.1 : 1), dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt, form: p.form, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt } : null, act: view, strike: state.hx.strike, fury: this.furyView(state), flyT: p.flyT });
+      const pose = anim.update({ dt, alive: !dead, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, inputX: input.x, inputY: input.y, runSpeed: p.speed * (p.form ? 1.1 : 1), dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt, form: p.form, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt } : null, act: view, strike: state.hx.strike, fury: this.furyView(state), flyT: p.flyT, flight: this.flightV });
       this.pose = pose; const form: 'base' | 'f1' = pose.form === 'f1' ? 'f1' : 'base';
       // one appearance for BOTH body layers: Voidheart Exile (Vex f2) resolves its upper, legs and anchors from the same set
       const wantF2 = (hero === 'vex' && p.form === 2) || ((hero === 'ren' || hero === 'sora') && (p.form === 2 || (state.cinema?.to === 2 && pose.clip === 'Transform'))), look: HeroForm = wantF2 && form === 'f1' && !!this.scene.registry.get(HERO_REGISTRY_KEY(hero, 'f2')) ? 'f2' : form, set = this.scene.registry.get(HERO_REGISTRY_KEY(hero, look)) as KaiManifests, m = set[pose.facing], fr = clipFrame(m, pose.clip), key = heroTextureKey(hero, pose.facing, pose.clip, look);
       if (this.hero.texture.key !== key) this.hero.setTexture(key);
-      this.hero.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true);
+      this.liftNow = Math.round(this.flightV.lift * FLY.lift * (this.baseScale / 0.5));   // P03: Ren, Sora and Vex now leave the ground in flight (they used to fly at ground level)
+      this.hero.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y - this.liftNow).setVisible(true);
       const hitFlash = !dead && p.invulnerable > RULES.contactInvulnerability - 0.1 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
       this.hero.setAlpha(alpha); this.hero.tintMode = Phaser.TintModes.MULTIPLY; this.legs.tintMode = Phaser.TintModes.MULTIPLY;
       if (hitFlash) { this.hero.setTint(0xffeef2); this.hero.tintMode = Phaser.TintModes.FILL; } else this.hero.clearTint();   // Voidheart Exile is its own recoloured sheet set (vexf2-*), not a tint
       if (pose.legs !== null) {
         const lf = clipFrame(m, 'RunLower'), lkey = heroTextureKey(hero, pose.facing, 'RunLower', look); if (this.legs.texture.key !== lkey) this.legs.setTexture(lkey);
-        this.legs.setFrame(pose.legs).setOrigin(lf.ox / lf.w, lf.oy / lf.h).setPosition(x, y - (hero === 'ren' && pose.facing === 'north' ? Math.round(3 * this.baseScale) : 0)).setAlpha(alpha).setVisible(true); if (hitFlash) { this.legs.setTint(0xffeef2); this.legs.tintMode = Phaser.TintModes.FILL; } else this.legs.clearTint();
+        this.legs.setFrame(pose.legs).setOrigin(lf.ox / lf.w, lf.oy / lf.h).setPosition(x, y - this.liftNow - (hero === 'ren' && pose.facing === 'north' ? Math.round(3 * this.baseScale) : 0)).setAlpha(alpha).setVisible(true); if (hitFlash) { this.legs.setTint(0xffeef2); this.legs.tintMode = Phaser.TintModes.FILL; } else this.legs.clearTint();
       } else this.legs.setVisible(false);
       this.hairStep(state, dt, hero, key, pose.frame, pose.clip, hurt, reduced);
       this.applyMotion(state, dt, hero, reduced, hurt, p.dashRemaining > 0, pose.clip, pose.facing);
       this.ghostTrail(state, dt, x, y, rigOf(hero), reduced); this.blinkTrail(state, dt, reduced);
-      this.hand = this.heroAnchors ? handAnchorWorld(this.heroAnchors, look === 'f2' && (hero === 'vex' || hero === 'ren') ? 'f2' : form, pose.facing, pose.clip, pose.frame, x, y + this.hoverY, this.baseScale) : null;
+      this.hand = this.heroAnchors ? handAnchorWorld(this.heroAnchors, look === 'f2' && (hero === 'vex' || hero === 'ren') ? 'f2' : form, pose.facing, pose.clip, pose.frame, x, y - this.liftNow + this.hoverY, this.baseScale) : null;
 
     } else {
       this.hero.setVisible(false); this.legs.setVisible(false); this.heroDeadT = dead ? this.heroDeadT + dt : 0; const ren = hero === 'ren';

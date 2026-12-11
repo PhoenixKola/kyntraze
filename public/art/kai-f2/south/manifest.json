@@ -395,6 +395,164 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyRise": {
+   "sheet": "sheets/kai_south_flyrise.png",
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.5556,
+   "blender_action": "FlyRise",
+   "events": {
+    "coil": 0,
+    "release": 3,
+    "airborne": 5,
+    "settle": 8
+   },
+   "frame_width": 155,
+   "frame_height": 173,
+   "origin_px": [
+    77.0,
+    171.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyHover": {
+   "sheet": "sheets/kai_south_flyhover.png",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.0,
+   "blender_action": "FlyHover",
+   "events": {},
+   "frame_width": 101,
+   "frame_height": 168,
+   "origin_px": [
+    50.0,
+    166.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCruise": {
+   "sheet": "sheets/kai_south_flycruise.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCruise",
+   "events": {},
+   "frame_width": 125,
+   "frame_height": 141,
+   "origin_px": [
+    65.0,
+    139.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBank": {
+   "sheet": "sheets/kai_south_flybank.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.4,
+   "blender_action": "FlyBank",
+   "events": {},
+   "frame_width": 153,
+   "frame_height": 145,
+   "origin_px": [
+    66.0,
+    143.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrake": {
+   "sheet": "sheets/kai_south_flybrake.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyBrake",
+   "events": {},
+   "frame_width": 148,
+   "frame_height": 154,
+   "origin_px": [
+    66.0,
+    152.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDescend": {
+   "sheet": "sheets/kai_south_flydescend.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDescend",
+   "events": {},
+   "frame_width": 112,
+   "frame_height": 149,
+   "origin_px": [
+    52.0,
+    147.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlySlam": {
+   "sheet": "sheets/kai_south_flyslam.png",
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.55,
+   "blender_action": "FlySlam",
+   "events": {
+    "release": 2,
+    "impact": 2,
+    "recover_start": 7,
+    "interruptible_from": 9
+   },
+   "frame_width": 127,
+   "frame_height": 165,
+   "origin_px": [
+    65.0,
+    163.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyLand": {
+   "sheet": "sheets/kai_south_flyland.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "FlyLand",
+   "events": {
+    "touchdown": 1,
+    "recover_start": 5,
+    "interruptible_from": 6
+   },
+   "frame_width": 143,
+   "frame_height": 165,
+   "origin_px": [
+    71.0,
+    163.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCast": {
+   "sheet": "sheets/kai_south_flycast.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCast",
+   "events": {},
+   "frame_width": 83,
+   "frame_height": 168,
+   "origin_px": [
+    41.0,
+    166.0
+   ],
+   "source": "art/p03/poses/kai-f2/south (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

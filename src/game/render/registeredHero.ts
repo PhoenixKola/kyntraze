@@ -6,6 +6,7 @@ import type { HeroActView } from '../../assets/heroAnimation';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { AstraFxView } from './astraFx';
 import { ASTRA } from '../../content/astraKit';
+import type { FlightView } from './flightPresentation';
 
 export interface HeroFxLike { update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void; takeShake(): number; cameraZoom(): number; takeHitstop(): number; destroy(): void }
 const FX = new Map<string, (scene: Phaser.Scene, mine: boolean) => HeroFxLike>();
@@ -25,27 +26,27 @@ export class RegisteredHeroView {
   }
   deathPresented() { return this.anim.deathPresented(); }
   /** One frame: advance the animator, place the sprite, draw the shadow and effects. `ground` draws the contact shadow. */
-  update(state: GameState, input: InputState, dt: number, sprite: Phaser.GameObjects.Sprite, legs: Phaser.GameObjects.Sprite, ground: Phaser.GameObjects.Graphics, scale: number, o: { hurt: boolean; moving: boolean; reduced: boolean; crowded: boolean; riposte?: number }): { x: number; y: number } {
+  update(state: GameState, input: InputState, dt: number, sprite: Phaser.GameObjects.Sprite, legs: Phaser.GameObjects.Sprite, ground: Phaser.GameObjects.Graphics, scale: number, o: { hurt: boolean; moving: boolean; reduced: boolean; crowded: boolean; riposte?: number; /** P03: the shared flight presentation and measured travel speed of this fighter */ flight: FlightView; speed: number }): { x: number; y: number } {
     const p = state.player, c = state.hx.act, dead = state.phase === 'dead' || p.hp <= 0; this.t += dt;
     const view: HeroActView | null = c ? { id: c.id, act: c.act, t: c.t, dur: c.dur, face: c.face, released: c.released, moving: c.moving, beats: c.beats, hop: c.hop, hops: c.hops.length, hopT: c.hopT, charge: c.charge } : null;
-    const pose = this.anim.update({ dt, alive: !dead, moving: o.moving, inputX: input.x, inputY: input.y, runSpeed: p.speed, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt: o.hurt, form: p.form, flying: p.flyT > 0, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never : null, act: view, strike: state.hx.strike, od: p.odT > 0 });
+    const pose = this.anim.update({ dt, alive: !dead, moving: o.moving, inputX: input.x, inputY: input.y, runSpeed: p.speed, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt: o.hurt, form: p.form, flying: p.flyT > 0, flight: o.flight, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never : null, act: view, strike: state.hx.strike, od: p.odT > 0 });
     this.pose = pose;
     const set = this.scene.registry.get(PROFILE_REGISTRY_KEY(this.hero, pose.stage)) as ProfileSet, m = set[pose.facing], fr = profileClipFrame(m, pose.clip), key = profileTextureKey(this.hero, pose.stage, pose.facing, pose.clip);
     const stage = Math.min(2, pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage), lifted = !dead && !state.cinema ? HOVER[stage] + Math.sin(this.t * 2.2) * BOB[stage] : 0;
-    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : p.air * ASTRA.fly.lift)) * (scale / 0.5));
+    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : o.flight.lift * ASTRA.fly.lift)) * (scale / 0.5));
     if (sprite.texture.key !== key) sprite.setTexture(key);
-    const flying = p.flyT > 0 && !dead, bank = flying ? Math.max(-0.28, Math.min(0.28, p.vx / 900)) : 0; this.bank += (bank - this.bank) * Math.min(1, dt * 9);
+    this.bank = dead ? 0 : o.flight.bank;   // P03: the measured turn (p.vx is 0 on this movement path, so the old bank never moved)
     sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale).setRotation(this.bank); legs.setVisible(false);
     const hitFlash = !dead && p.invulnerable > 0.6 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
     sprite.setAlpha(alpha); sprite.tintMode = Phaser.TintModes.MULTIPLY; if (hitFlash) { sprite.setTint(0xffeef2); sprite.tintMode = Phaser.TintModes.FILL; } else sprite.clearTint();
     const sh = 1 - Math.min(1, (gy - y) / 40) * 0.35; ground.fillStyle(0x000000, 0.34 * sh).fillEllipse(x, gy + 2, 40 * sh, 12 * sh);
-    (this.fx as { scale?: number }).scale = scale; this.fx.update(state, dt, o.reduced, o.crowded, x, y); this.silhouettes(state, dt, sprite, x, y, scale, o.reduced, pose);
+    (this.fx as { scale?: number }).scale = scale; this.fx.update(state, dt, o.reduced, o.crowded, x, y); this.silhouettes(state, dt, sprite, x, y, scale, o.reduced, pose, o.speed);
     return { x, y };
   }
   /** Afterimage silhouettes in the colour of her hair for the form she is in: every dash, and every fast run once transformed (the same cadence the other heroes use). */
   private bank = 0; private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
-  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose) {
-    const p = state.player, f = Math.min(2, p.form), moving = Math.hypot(p.vx, p.vy) > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
+  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose, speed: number) {
+    const p = state.player, f = Math.min(2, p.form), moving = speed > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && sprite.visible && state.phase === 'running') {
       this.ghostClock = dashing ? 0.026 : 0.055; let g = this.ghosts.find(q => q.life <= 0);
