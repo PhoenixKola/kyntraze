@@ -30,7 +30,8 @@ export const beastsFixture = (): BeastsBundle => {
   return { hero: F,
     species: { ...base, id: 'fixture_sprite_echo', name: 'Fixture Sprite Echo', family: 'fixture_sprite_echo', aff: 'umbral', learn: [[1, 'strike'], [1, 'pulse'], [1, 'breath'], [1, 'fixture_prism'], [20, 'clear']].map(([level, move]) => ({ level: level as number, move: move as string })), signature: 'fixture_prism', art: base.art },
     moves: [{ id: 'fixture_prism', name: 'Prism Lance', aff: 'umbral', cat: 'spirit', power: 50, acc: 100, cost: 12, prio: 0, signature: true, effects: [{ k: 'drain', pct: 50 }, { k: 'inflict', status: 'silence', chance: 100, dur: 2, to: 'foe' }], text: 'Drains half the damage dealt and silences the foe (no shipped echo does both).' }],
-    trial: { id: 'trial_fixture', name: 'Fixture Trial', title: 'Echo of the test sprite', zone: 'heart', kind: 'trial', team: [{ species: 'fixture_sprite_echo', level: 26 }], skill: 3, coins: 300, sets: 'trial_fixture', portrait: 'fixture_sprite_echo', intro: 'Hold still.', win: 'The echo settles beside you.', lose: 'Try again.', requires: 'seal_spire' } };
+    trial: { id: 'trial_fixture', name: 'Fixture Trial', title: 'Echo of the test sprite', zone: 'heart', kind: 'trial', team: [{ species: 'fixture_sprite_echo', level: 26 }], skill: 3, coins: 300, sets: 'trial_fixture', portrait: 'mara', intro: 'Hold still.', win: 'The echo settles beside you.', lose: 'Try again.', requires: 'seal_spire' },
+    spot: { at: { x: 680, y: 760 }, label: 'Fixture Trial: the test echo', portrait: 'mara' } };
 };
 
 /** registers the fixture athlete and its three abilities (unlike every shipped ability: one drags the core straight to the caster) */

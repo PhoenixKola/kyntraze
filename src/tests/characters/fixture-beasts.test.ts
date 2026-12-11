@@ -15,6 +15,7 @@ import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
 import { makeCreature } from '../../beasts/core/progress';
 import { parseJournal } from '../../beasts/save/save';
 import { contentHash } from '../../beasts/net/protocol';
+import { AREAS } from '../../beasts/world/areaData';
 
 const H = 'fixture-hero';
 let undo: () => void, restoreReg: () => void, hashBefore = '';
@@ -53,6 +54,12 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
     s = resolveTurn(s, [{ t: 'move', slot }, { t: 'brace' }]).state;
     expect(s.sides[1].fighters[0].hp).toBeLessThan(foeBefore); expect(s.sides[0].fighters[0].hp).toBeGreaterThan(before); expect(JSON.stringify(s.sides[1].fighters[0].st)).toContain('silence');
     s = play(s, 5); expect(s.phase).toBe('over'); expect(s.result).toBeTruthy();
+  });
+  it('the trial stands on its zone\'s world screen as a reachable spot; a spot off the ground or crowding another is refused, and undo removes it', () => {
+    const spot = AREAS.heart!.spots.find(x => x.id === 'trial_fixture'); expect(spot).toMatchObject({ kind: 'trial', opponent: 'trial_fixture', at: { x: 680, y: 760 } });
+    const probe = (at: { x: number; y: number }) => { const b = beastsFixture(); b.hero = 'nobody'; return validateBeastsBundle({ ...b, hero: H, spot: { ...b.spot, at } }, activeRegistry() as never).join(); };
+    expect(probe({ x: 5, y: 5 })).toMatch(/off the walkable ground/); expect(probe({ x: 1300, y: 410 })).toMatch(/crowds another spot/);
+    const n = AREAS.heart!.spots.length; undo(); expect(AREAS.heart!.spots.length).toBe(n - 1); expect(AREAS.heart!.spots.some(x => x.id === 'trial_fixture')).toBe(false); undo = registerBeastsEcho(beastsFixture(), activeRegistry() as never);
   });
   it('undo restores the shipped tables and the content hash', () => {
     undo(); restoreReg(); expect(SPECIES.length).toBe(32); expect(MOVE.fixture_prism).toBeUndefined(); expect(OPPONENTS.length).toBe(OPPONENTS.filter(o => o.id !== 'trial_fixture').length); expect(ECHOES.length).toBe(5); expect(echoOfHero(H)).toBeUndefined(); expect(contentHash()).toBe(hashBefore);

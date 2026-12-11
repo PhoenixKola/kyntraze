@@ -7,7 +7,7 @@ test.use({ video: 'on', actionTimeout: 30_000, viewport: { width: 1280, height: 
 type QA = { sim: () => any };
 const H = 'fixture-hero';
 const errs = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x.stack ?? x).split('\n').slice(0, 4).join(' | '))); page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|favicon/.test(m.text())) e.push(m.text()); }); return e; };
-const missing = (page: Page) => { const m: string[] = []; page.on('console', x => { if (/__MISSING|texture .* not found|Failed to process file/i.test(x.text())) m.push(x.text()); }); page.on('response', r => { const ty = r.request().resourceType(), ct = r.headers()['content-type'] ?? ''; if (r.status() >= 400 || (ty === 'image' && !ct.startsWith('image/'))) m.push(`${r.status()} ${ct} ${r.url()}`); }); page.on('requestfailed', r => m.push(`failed ${r.url()}`)); return m; };   /* a dev server answers an unknown file with its HTML page: an image request that gets HTML is missing art */
+const missing = (page: Page) => { const m: string[] = []; page.on('console', x => { if (/__MISSING|texture .* not found|Failed to process file/i.test(x.text())) m.push(x.text()); }); page.on('response', r => { const ty = r.request().resourceType(), ct = r.headers()['content-type'] ?? ''; if (r.status() >= 400 || (ty === 'image' && r.status() !== 304 && !ct.startsWith('image/'))) m.push(`${r.status()} ${ct} ${r.url()}`); }); page.on('requestfailed', r => m.push(`failed ${r.url()}`)); return m; };   /* a dev server answers an unknown file with its HTML page: an image request that gets HTML is missing art */
 const shot = (page: Page, name: string) => page.screenshot({ path: `${p02RunDir()}/fixture-${name}.png` });
 const read = <T,>(page: Page, body: string) => page.evaluate(`(() => { const s = window.__KYNT_QA__.sim(); ${body} })()`) as Promise<T>;
 async function offers(page: Page) { for (let i = 0; i < 8; i++) { if (!(await page.getByTestId('level-up').isVisible().catch(() => false))) return; await page.locator('[data-testid^="upgrade-"]').first().click({ timeout: 5000 }).catch(() => undefined); await page.waitForTimeout(400); } }
@@ -154,4 +154,37 @@ test('Convergence: the fixture hero and its companion are bought from the real s
   report('fixture-convergence.json', { rounds, kinds: [...kinds], formAbilities: [...formAbilities], errors: e, missing: miss });
   expect([...formAbilities], 'the fixture itself transformed through both forms').toEqual(expect.arrayContaining(['fx_ascent', 'fx_zenith']));
   expect([...kinds]).toEqual(expect.arrayContaining(['spawn', 'form', 'merge', 'reform'])); expect(e).toEqual([]); expect(miss).toEqual([]);
+});
+
+test('Beasts: the fixture echo trial stands on the real world screen, its companion mentor greets the Keeper, the echo fights with its signature and joins the journal', async ({ page }) => {
+  test.setTimeout(300_000); const e = errs(page), miss = missing(page);
+  const talk = async () => { for (let i = 0; i < 30 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(250); } };
+  await page.goto('/harness/fixture.html?qa=1'); await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-home').waitFor({ timeout: 60000 });
+  await page.getByTestId('bs-new').click(); await page.getByTestId('bs-name').fill('Tester'); await page.getByTestId('bs-next').click(); await page.getByTestId('starter-cinderling').click(); await page.getByTestId('bs-start').click();
+  for (let i = 0; i < 40 && !(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)); i++) { await talk(); await page.waitForTimeout(300); }
+  await expect(page.getByTestId('bs-worldscreen')).toBeVisible();
+  /* labelled: the QA journal is moved to the gate of the trial (the seal it requires, the heart zone, one strong partner) through the real save, then reloaded */
+  await page.waitForTimeout(800);
+  await page.evaluate(async () => {
+    const { makeCreature } = await import('/src/beasts/core/progress.ts'); const { maxHp } = await import('/src/beasts/core/stats.ts');
+    const key = 'kyntraze-beasts-v1-qa', j = JSON.parse(localStorage.getItem(key)!); j.flags.seal_spire = 1; j.zone = 'heart'; j.at = { x: 700, y: 820 };
+    for (const sp of ['solcrest', 'tidemantle', 'canopy_king']) { const c = makeCreature(j, sp, 30, 'gift', 80); c.hp = maxHp(c); j.team.unshift(c); } localStorage.setItem(key, JSON.stringify(j));
+  });
+  await page.reload(); await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-continue').click();
+  await expect(page.getByTestId('bs-worldscreen')).toBeVisible({ timeout: 30000 }); await talk();
+  const spot = page.getByTestId('spot-trial_fixture'); await expect(spot).toBeVisible(); await shot(page, 'beasts-world');
+  for (let i = 0; i < 6 && !(await page.getByTestId('bs-dialogue').isVisible().catch(() => false)); i++) { await spot.click({ force: true }); await page.waitForTimeout(1500); }
+  await expect(page.getByTestId('bs-dlg-mentor')).toBeVisible(); await shot(page, 'beasts-mentor'); await talk();
+  await expect(page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(1500); await shot(page, 'beasts-battle');
+  let turns = 0;
+  for (; turns < 500 && await page.getByTestId('bs-battle').isVisible().catch(() => false); turns++) {
+    const pick = page.locator('[data-testid^="pick-"]:not([disabled])').first(); if (await pick.isVisible().catch(() => false)) { await pick.click(); continue; }
+    if (await page.getByTestId('act-brace').isEnabled({ timeout: 500 }).catch(() => false)) { const best = await page.locator('[data-testid^="move-"]:not([disabled])').evaluateAll(els => els.map(el => ({ id: el.getAttribute('data-testid')!, dmg: Number((el.textContent ?? '').match(/(\d+)\D+(\d+) dmg/)?.[2] ?? 0) * (/×3/.test(el.textContent ?? '') ? 3 : 1) })).filter(x => x.dmg > 0).sort((a, b) => b.dmg - a.dmg)[0]?.id);
+      await page.getByTestId(best ?? 'act-brace').click(); await page.waitForTimeout(400); continue; }
+    await talk(); await page.waitForTimeout(300);
+  }
+  await talk(); await page.waitForTimeout(800); await shot(page, 'beasts-after');
+  const j = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-beasts-v1-qa')!) as { beaten: string[]; team: { species: string }[]; storage: { species: string }[] });
+  report('fixture-beasts.json', { turns, beaten: j.beaten.includes('trial_fixture'), echoOwned: [...j.team, ...j.storage].some(c => c.species === 'fixture_sprite_echo'), errors: e, missing: miss });
+  expect(j.beaten).toContain('trial_fixture'); expect([...j.team, ...j.storage].some(c => c.species === 'fixture_sprite_echo')).toBe(true); expect(e).toEqual([]); expect(miss).toEqual([]);
 });

@@ -1,5 +1,5 @@
 /** B68 Celestial Bonds: the pure data of permanent companion growth. A bond is keyed by the companion's stable id (never by roster position). Growth is cosmetic (three stages of body) plus two optional, unranked Bond Arts; it never changes a stat by itself. Identity (names, palettes) stays in src/characters; policy lives here, saves in profile.ts. */
-import { characters } from '../characters/catalog';
+import { activeRegistry } from '../characters/resolve';
 
 export type BondStage = 1 | 2 | 3;
 export const BOND_STAGES: readonly BondStage[] = [1, 2, 3];
@@ -58,17 +58,17 @@ const DEFS: Record<string, Omit<BondDef, 'hero' | 'companion'>> = {
 const extra = new Map<string, BondDef>();
 /** a companion authored after B68 may opt into growth; one that does not stays Stage I with no Bond Arts (a safe, documented default) */
 export function registerBond(def: BondDef) {
-  const c = characters.published.find(h => h.companion.id === def.companion); if (!c || c.id !== def.hero) throw new Error(`Bond: companion "${def.companion}" does not belong to hero "${def.hero}"`);
+  const c = activeRegistry().published.find(h => h.companion.id === def.companion); if (!c || c.id !== def.hero) throw new Error(`Bond: companion "${def.companion}" does not belong to hero "${def.hero}"`);
   if (DEFS[def.companion] || extra.has(def.companion)) throw new Error(`Bond: "${def.companion}" is already registered`); extra.set(def.companion, def);
 }
 export const bondDefs = (): BondDef[] => {
   const out: BondDef[] = [];
-  for (const c of characters.published) { const d = DEFS[c.companion.id]; if (d) out.push({ ...d, companion: c.companion.id, hero: c.id }); else if (extra.has(c.companion.id)) out.push(extra.get(c.companion.id)!); }
+  for (const c of activeRegistry().published) { const d = DEFS[c.companion.id]; if (d) out.push({ ...d, companion: c.companion.id, hero: c.id }); else if (extra.has(c.companion.id)) out.push(extra.get(c.companion.id)!); }
   return out;
 };
 export const bondOfCompanion = (id: string): BondDef | undefined => bondDefs().find(d => d.companion === id);
 export const bondOfHero = (hero: string): BondDef | undefined => bondDefs().find(d => d.hero === hero);
 /** every companion of the published roster (a companion without growth content is Stage I only) */
-export const companionIds = (): string[] => characters.published.map(c => c.companion.id);
+export const companionIds = (): string[] => activeRegistry().published.map(c => c.companion.id);
 export const hasGrowth = (companion: string) => !!bondOfCompanion(companion);
 export const isCompanionId = (v: unknown): v is string => typeof v === 'string' && companionIds().includes(v);
