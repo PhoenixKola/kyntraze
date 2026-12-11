@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { makeGame } from './phaserGame';
 import { BootScene } from './scenes/BootScene';
 import { ArenaScene } from './scenes/ArenaScene';
 import type { GameBridge } from '../bridge/GameBridge';
@@ -30,7 +31,7 @@ function texlog() {
 }
 export function createGame(parent: HTMLElement, bridge: GameBridge, seed: number, arena: ArenaId = 'gloam') {
   texlog();
-  return new Phaser.Game({
+  return makeGame({
     type: Phaser.AUTO, parent, width: 960, height: 540, backgroundColor: '#101a29',
     pixelArt: true, roundPixels: true,
     // RESIZE: the canvas fills the window (no letterbox bars); ArenaScene zooms so at least 960x540 world px stay visible

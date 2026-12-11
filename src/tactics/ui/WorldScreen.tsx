@@ -1,5 +1,6 @@
 /** Exploration: the walkable map, its heads-up display, and everything that opens over it (story, chapter cards, the world map, the camp menu, encounter plates and finds). */
 import Phaser from 'phaser';
+import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
@@ -57,7 +58,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const host = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current; if (!el) return;
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: el.clientWidth || SW, height: el.clientHeight || SH, backgroundColor: '#05090e', pixelArt: false, antialias: true, roundPixels: false, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.NO_CENTER }, scene: [new WorldScene(ctl)], input: { keyboard: false, gamepad: false } });
+    const game = makeGame({ type: Phaser.AUTO, parent: el, width: el.clientWidth || SW, height: el.clientHeight || SH, backgroundColor: '#05090e', pixelArt: false, antialias: true, roundPixels: false, scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.NO_CENTER }, scene: [new WorldScene(ctl)], input: { keyboard: false, gamepad: false } });
     if (import.meta.env.DEV) (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__ = { ctl, game };
     return () => { delete (window as unknown as { __TXW_QA__?: unknown }).__TXW_QA__; game.destroy(true); txStop(); };
   }, [ctl]);

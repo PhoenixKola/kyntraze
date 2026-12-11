@@ -1,5 +1,6 @@
 /** Fracture Tactics entry point: its own screen tree (title, story map, practice, party select, battle) behind one title-screen button. One mounted Phaser canvas at a time, destroyed on every exit; its own recoverable save; never touches Rush progression. */
 import Phaser from 'phaser';
+import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { restore as restoreState, type BattleOptions } from '../core/engine';
 import type { BattleState } from '../core/types';
@@ -67,7 +68,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
   useEffect(() => {
     const el = host.current; if (!el) return;
     setRes(Math.min(2, Math.max(1, Math.round((el.clientWidth || SW) * (window.devicePixelRatio || 1) / SW * 4) / 4)));
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW * RES, height: SH * RES, backgroundColor: '#070d12', pixelArt: false, antialias: false, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new BattleScene(ctl)], input: { keyboard: false, gamepad: false } });
+    const game = makeGame({ type: Phaser.AUTO, parent: el, width: SW * RES, height: SH * RES, backgroundColor: '#070d12', pixelArt: false, antialias: false, scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, scene: [new BattleScene(ctl)], input: { keyboard: false, gamepad: false } });
     if (import.meta.env.DEV) (window as unknown as { __TX_QA__?: unknown }).__TX_QA__ = { ctl, game };
     const nearest = () => { for (const k of Object.keys(game.textures.list)) if (k.startsWith('tx-h-') || k.startsWith('tx-foe')) game.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST); };
     const t = window.setInterval(() => { if (ctl.mode !== 'loading') { nearest(); window.clearInterval(t); } }, 120);
