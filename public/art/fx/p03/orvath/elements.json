@@ -1,0 +1,30 @@
+{
+ "seg": {
+  "size": [
+   233,
+   84
+  ],
+  "blend": "normal"
+ },
+ "segthin": {
+  "size": [
+   229,
+   56
+  ],
+  "blend": "normal"
+ },
+ "tail": {
+  "size": [
+   231,
+   77
+  ],
+  "blend": "normal"
+ },
+ "segsmall": {
+  "size": [
+   171,
+   39
+  ],
+  "blend": "normal"
+ }
+}

@@ -65,7 +65,7 @@ export class KaiCombatFx {
       }
       case 'od_start': {
         this.pop(this.fr(f, 'sigil', 0, 3), e.x, e.y + 8, 80 * sc, 520 * sc, 1.0, { flat: true, depth: 3.8, a: 1 });
-        this.pop(this.fr(f, 'shift', 0, 3), e.x, e.y - 40 * sc, 90 * sc, 520 * sc, 0.8, { a: 1 });
+        this.pop(this.fr(f, 'shift', 0, 3), e.x, e.y - 40 * sc, 90 * sc, 260 * sc, 0.45, { a: 0.8, depth: 9.6 });   // P03: the merge climax frames Kai instead of covering the field
         this.ring(e.x, e.y, COL[f], 560 * sc, 0.7); this.shake(320, 0.006, red); this.dragonA = Math.max(this.dragonA, 0.05); this.dragon.strike(e.x + 40 * sc, e.y - 40 * sc, 1.2); break;
       }
       // P03: flight launch, wake and landing are drawn by the shared FlightFx layer (flightFx.ts)

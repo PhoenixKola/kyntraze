@@ -51,6 +51,7 @@ PROMPT_MAT = ("Game VFX GROUND ELEMENT SHEET for a top-down 2D action game (came
   "3 DEBRIS: a small cluster of broken floor fragments and pebbles flying outward; "
   "4 SCORCH: a soft scorch / pressure mark on the ground, darkened ring, seen from above.")
 
+BODY = ["seg", "segthin", "tail", "segsmall"]
 ULT = ["sigil", "beam", "impact", "pillar", "slash", "orb", "shard", "nova"]
 ULT_THEME = {
  "ult-kai": ("radiant gold and white-hot solar light with cobalt-blue lightning edges", "Celestial Dragonbreaker: three escalating golden dragon strikes then a directional finishing cannon", "a golden dragon-head shaped energy strike flare"),
@@ -83,7 +84,7 @@ def components(mask):
     lab, n = ndimage.label(mask); return [s for s in ndimage.find_objects(lab)], lab
 def extract(form, set_):
     src = os.path.join(fdir(form), f"{form}-{set_}.png"); im = np.array(Image.open(src).convert("RGB")).astype(np.float32); H, W = im.shape[:2]
-    names, cols, rows = (GLOW, 4, 2) if set_ == "glow" else (ULT, 4, 2) if set_ == "ult" else (MAT, 2, 2)
+    names, cols, rows = (GLOW, 4, 2) if set_ == "glow" else (ULT, 4, 2) if set_ == "ult" else (BODY, 2, 2) if set_ == "body" else (MAT, 2, 2)
     out = os.path.join(ROOT, "public", "art", "fx", "p03", form); os.makedirs(out, exist_ok=True); info = {}
     for k, name in enumerate(names):
         cx, cy = k % cols, k // cols; x0, x1, y0, y1 = int(cx * W / cols), int((cx + 1) * W / cols), int(cy * H / rows), int((cy + 1) * H / rows)
