@@ -17,3 +17,7 @@ Commits (local, unpushed): 274ba09 (M1 core), 9518cda (M2 sim), a2b596f (art, re
 
 ## Known gaps
 Mode art is a crest composite; audio synthesised and not heard by ear; `s.run.rematch` is a placeholder; long-run balance unverified; owner visual and play acceptance open. B68 follow-ups and B69 not started.
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+Online Rival Hunt (all rivals and tiers, unranked exhibition) shipped with protocol 6. The full rival lifecycle, the ultimate clash (won and lost through a real R press) and the Odyssey detour (solo browser, online real-socket clients) are verified. See P02-03, P02-04 and P02-05. The Nexus shortcut and results news link stay with the UI phase.

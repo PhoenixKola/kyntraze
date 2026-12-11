@@ -63,3 +63,20 @@ Storage keys and save shapes are unchanged. `compatibility.ts` is the only place
 ## Companion growth is optional (B68)
 
 `src/bonds/` is a shared, additive namespace keyed by the companion's stable id. A hero registered without `registerBond` keeps a Stage I companion, no Bond Arts and no sanctuary entry beyond its Stage I preview. See the optional-growth section of `NEW-CHARACTER-GUIDE.md`.
+
+## Phase 02: proven through the real UI (P02 E)
+
+A synthetic test-only hero (`src/tests/characters/fixtures.ts`, composed by the dev-only `harness/fixture.html`) now plays all seven contexts in real browsers through public hooks only: Rush, Nexus, Tactics, Legends, Convergence, Beasts and Arena (`e2e/p02-dev-fixture.spec.ts`). Running it exposed id-built paths and shipped-only tables that silently broke a registered hero; they now read the active registry or a registration hook:
+
+| Area | What changed |
+|---|---|
+| Selection, saves | `isHeroId`, Rush meta records, the Nexus avatar check read `activeRegistry()` (a registered hero or avatar used to revert to Kai) |
+| Rush | the shared Overdrive countdown runs for every hero; companion effect, fusion and body sheets, HUD portrait/crest and the selector familiar come from `companionFxPath` / `fusionArtPath` / `companionBody` / `portraitPath` / `crestPath`; a render profile may name its effect folder (`fxRoot`) and the base form needs no Transform clip |
+| Tactics | party card reads an unlisted recruit's Idle sheet from its manifest; the battle draws a recruit's companion from the registry; neutral reveal tint and Overdrive voice; new hook `registerTacticsView(hero, { choreo, hit })` for its staging and impact sheet |
+| Legends | a registered champion's starter list is offered as its starter deck (`bundle.deck` names it); hologram folders come from `animFolder`; new hook `registerLegendsView(hero, { kits, tint, family })` |
+| Convergence | a recruit without shipped colours wears its registry companion palette; a unit may name its ability icon (`UnitDef.icon`) |
+| Beasts | an echo trial must declare its world spot (`bundle.spot`, validated walkable and clear of other spots, removed on undo); creature art follows `SpeciesDef.art`; a companion without growth still watches its echo as a Stage I mentor |
+| Bonds | `registerBond`, `bondDefs` and `companionIds` read the active registry |
+| Arena | ability icons are numbered over the shipped catalog; an ability may name its icon (`AbilityDef.art`); a registered athlete's colour is its kit accent |
+
+Production separation is checked on built artifacts by `npx vite-node scripts/p02-separation.ts <dir>` after `npm run build`: no fixture or harness string in the client or a standalone server bundle, the built server refuses the fixture hero in Rush and a fixture-carrying roster hash in Legends, Convergence, Beasts and Arena, refuses a protocol 5 client, and still serves shipped heroes.

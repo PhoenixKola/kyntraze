@@ -1,5 +1,26 @@
 # Changelog
 
+## Perfection Phase 02 (functional completion)
+
+- Online Rush (protocol 6; older clients are asked to update):
+  - a dropped player keeps their seat for a short grace in the lobby and mid-run, and is told clearly when it was released;
+  - the client reconnects on its own;
+  - a crashed tab or a silent connection frees its seat;
+  - rematch is supported.
+- Online Rival Hunt (all three rivals, Standard or Veteran) and online Bond Arts rooms (Classic, Expedition, Odyssey), both labelled unranked exhibitions with no unlocks or permanent rewards.
+- Rival Hunt's HUD counts down to the named rival. The Odyssey rival duel is no longer labelled "Hidden Archive".
+- The companion body you chose in Celestial Bonds now appears in Tactics, Legends, Convergence, Beasts and Arena, on your own screen only. Rival kills count toward Bond trial F.
+- Kai's Comet Line card now says that the Silver Echo (Stillfire Apex Q) fights on its own and is not a combo step.
+- Future heroes:
+  - a hero added through the public hooks now works in every game's real screens;
+  - the hooks gained per-mode presentation options (Tactics staging, Legends kits and starter deck, Beasts trial spot, Convergence and Arena icons);
+  - a dev-only Nexus QA hook no longer leaks into production.
+- Checks:
+  - real-browser runs of every mode with a test hero, the five heroes' Boss Rush, Overdrive and unlock flows, every rival's fusion and clash, Mastery for every hero, and the Odyssey detour;
+  - a paired-seed balance sweep (Astra needs no tuning);
+  - before/after performance on the production build.
+- Docs: `docs/project/PERFECTION-P02-STATUS.md`, `PERFECTION-P02-INVENTORY.md`, framework guides and B64–B69 addenda.
+
 ## Perfection Phase 01 closeout (engineering)
 
 - Fixed a blank screen after a reload or relaunch when Astra was the saved runner.

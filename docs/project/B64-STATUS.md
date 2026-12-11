@@ -71,3 +71,7 @@ No storage key, save version or wire format changed. `compatibility.ts` maps Leg
 | UC16 | pass |
 | UC17 | pass for typecheck, build and the browser/unit runs above; two Endless tests need a longer timeout |
 | UC18 | not measured beyond the build; no new startup network requests |
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+See `B64.2-STATUS.md` addendum and `PERFECTION-P02-STATUS.md` (P02-10).

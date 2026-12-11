@@ -88,3 +88,15 @@ A new hero works under Mastery Rules with no extra code: `profileOf(hero)` falls
 - `STANCES`: `hero:form:slot` for casts that never strike (buffs, guards, summons); they count as a chain step in reach of a foe.
 - Tag the hero's auto strikes so they never feed Mastery: run them inside the auto dispatcher (already wrapped by `asAuto`) or pass `slot: 'none'`.
 - `src/tests/mastery/mastery-coverage.test.ts` must still report every Q / E / R in every form as able to feed a chain; add an optional Dojo lesson in `src/sim/mastery/dojo.ts` if the hero has a signature sequence.
+
+## Phase 02 additions to the checklist
+
+The P02 fixture run (see CHARACTER-FRAMEWORK.md, "Phase 02") added these per-mode items. Each is optional data with a safe default unless marked required.
+
+- **Rush:** register an Overdrive (`registerOverdrive`) if the hero fuses; the shared countdown now ends every hero's fusion. A render profile may set `fxRoot` to reuse an effect folder.
+- **Tactics:** `registerTacticsView(hero, { choreo, hit })` for battle staging (one entry per ability id) and the impact sheet. Without it, abilities fall back to no staging and log an error.
+- **Legends:** set `bundle.deck = { name, blurb }` for the starter deck's title. `registerLegendsView(hero, { kits, tint, family })` gives the champion's states their attack clips and colours.
+- **Convergence:** set `UnitDef.icon` to an existing icon under `art/convergence/abilities` when the unit has no icon of its own.
+- **Beasts (required):** `bundle.spot = { at, label, portrait? }`. Place it on the trial zone's walkable ground, at least 90 px from other spots and exits; registration refuses it otherwise. Point `SpeciesDef.art` at the echo's frame art.
+- **Arena:** set `AbilityDef.art` to the icon file; without it the slot's neutral base icon is used. The kit `accent` is the athlete's colour on the pitch.
+- **Before publishing:** run `e2e/p02-dev-fixture.spec.ts` with your hero composed the same way, then run `scripts/p02-separation.ts` against a production build.
