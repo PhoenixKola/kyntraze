@@ -1,5 +1,6 @@
 /** The duel: one Phaser canvas for the holograms between two layers of real HTML (the cards on the table below, every control and number above). */
 import Phaser from 'phaser';
+import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { LgClose as ModalX } from './Kit';
 import { ART } from '../content/artList';
@@ -40,7 +41,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
   useEffect(() => {
     const el = host.current; if (!el) return;
     const mine = deckCards(ctl.deck).filter(c => CARD[c].actor);
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: el, width: SW, height: SH, transparent: true, pixelArt: false, antialias: true, scale: { mode: Phaser.Scale.FIT }, scene: [new LegendsScene(ctl, [...new Set(mine)])], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false } });
+    const game = makeGame({ type: Phaser.AUTO, parent: el, width: SW, height: SH, transparent: true, pixelArt: false, antialias: true, scale: { mode: Phaser.Scale.FIT }, scene: [new LegendsScene(ctl, [...new Set(mine)])], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false } });
     if (import.meta.env.DEV) (window as unknown as { __LG_QA__?: unknown }).__LG_QA__ = { ctl, game, net: online?.session.net ?? null, think, legalActions };
     return () => { delete (window as unknown as { __LG_QA__?: unknown }).__LG_QA__; game.destroy(true); };
   }, [ctl]);

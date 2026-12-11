@@ -1,5 +1,6 @@
 /** Hosts the Phaser battlefield full-bleed behind the HUD. It measures the stage, derives the safe insets for the HUD, builds the single Projection used by both the canvas and the DOM cell overlay, and tears everything down on unmount. */
 import Phaser from 'phaser';
+import { makeGame } from '../../game/phaserGame';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ConvScene } from '../presentation/ConvScene';
 import { Projection, type Insets } from '../presentation/project';
@@ -30,7 +31,7 @@ export function Stage({ art, defs, settings, flip = false, children, onScene, cl
   }, []);
   useEffect(() => {
     const host = canvas.current!, sc = new ConvScene(art, defs), r = root.current!.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
-    const game = new Phaser.Game({ type: Phaser.AUTO, parent: host, width: Math.round(r.width * d), height: Math.round(r.height * d), backgroundColor: '#05060c', scale: { mode: Phaser.Scale.NONE }, scene: [sc], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, render: { pixelArt: false, antialias: true }, audio: { noAudio: true } });
+    const game = makeGame({ type: Phaser.AUTO, parent: host, width: Math.round(r.width * d), height: Math.round(r.height * d), backgroundColor: '#05060c', scale: { mode: Phaser.Scale.NONE }, scene: [sc], input: { keyboard: false, gamepad: false, mouse: false, touch: false }, render: { pixelArt: false, antialias: true }, audio: { noAudio: true } });
     gameRef.current = game; setScene(sc); onScene?.(sc);
     if (import.meta.env.DEV) (window as unknown as { __CV_QA__?: unknown }).__CV_QA__ = { game, scene: sc };
     return () => { onScene?.(null); setScene(null); sc.shutdown(); delete (window as unknown as { __CV_QA__?: unknown }).__CV_QA__; game.destroy(true); gameRef.current = null; };
