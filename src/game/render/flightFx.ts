@@ -20,6 +20,8 @@ export const P03_FX = ['wake', 'launch', 'shock', 'accent', 'spark', 'ring', 'fl
 export type P03Fx = (typeof P03_FX)[number];
 export const p03FxKey = (form: string, n: string) => `p03fx-${form}-${n}`;
 export const p03FxUrl = (form: string, n: string) => `/art/fx/p03/${form}/${n}.png`;
+/** Registry key of the P03 art BootScene leaves for the arena to load after the HUD is up: [texture key, url][] */
+export const P03_DEFERRED = 'p03-deferred-art';
 /** the form folders that ship a P03 element set (a form without one draws no flight effects rather than requesting missing files) */
 export const P03_FX_FORMS: ReadonlySet<string> = new Set(['kai', 'ren', 'sora', 'vex', 'astra', 'kai-f1', 'kai-f2', 'kai-f3', 'ren-f1', 'ren-f2', 'sora-f1', 'sora-f2', 'vex-f1', 'vex-f2', 'astra-f1', 'astra-f2']);
 

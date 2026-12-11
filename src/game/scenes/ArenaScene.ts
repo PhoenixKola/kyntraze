@@ -1,6 +1,7 @@
 import { artFor } from '../../bonds/runtime';
 import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
+import { P03_DEFERRED } from '../render/flightFx';
 import { CombatReadout } from '../render/combatReadout';
 import { loadSave } from '../../sim/SaveSystem';
 import { progressConfig } from '../../sim/heroProgress';
@@ -72,6 +73,7 @@ export class ArenaScene extends Phaser.Scene {
     const applyZoom = () => this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height));
     applyZoom(); this.scale.on(Phaser.Scale.Events.RESIZE, applyZoom);
     installShakePolicy(this.cameras.main, { reduced: () => this.reduced, shared: () => { const st = this.simulation.state as unknown as { party?: unknown; partner?: unknown }; return !!st.party || !!st.partner; } });
+    this.time.delayedCall(1500, () => { const later = (this.registry.get(P03_DEFERRED) ?? []) as [string, string][]; let queued = 0; for (const [k, u] of later) if (!this.textures.exists(k)) { this.load.image(k, u); queued++; } if (queued) this.load.start(); });   // after the first frames, so decoding never delays the HUD
     this.createArena();
     this.entityRenderer = new EntityRenderer(this);
     this.fx = new EffectsRenderer(this); this.readout = new CombatReadout(this); this.fams = new FamiliarLayer(this);
