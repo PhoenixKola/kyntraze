@@ -158,12 +158,12 @@ export class AstraFxView {
       this.put('x_pillar', wx, wy + 6, (H * 1.9 * g) / 320, 0.85 * g, 0, tt, 9.6, 1); this.put('x_swirl', wx, cy, (H * (1.9 - 1.0 * g) * 1.0) / 320 * long + 0.001, 0.8 * g, -t * 3.2, tt, 9.6);
       this.ground.lineStyle(3, tt, 0.5 * g).strokeEllipse(wx, wy + 2, H * (2.2 - 1.6 * g), H * (2.2 - 1.6 * g) * ELL);
     }
-    if (t >= c.breakAt && !this.xf.broke) { this.xf.broke = true; this.hitstop = Math.max(this.hitstop, 90); if (!reduced) { this.shake = Math.max(this.shake, 5); this.scene.cameras.main.flash(c.first ? 260 : 150, (tt >> 16) & 255, (tt >> 8) & 255, tt & 255, true); } }
+    if (t >= c.breakAt && !this.xf.broke) { this.xf.broke = true; this.hitstop = Math.max(this.hitstop, 90); if (!reduced) { this.shake = Math.max(this.shake, 5); void tt; } }   // P03: no full-screen flash at the break; the reveal layer and the light accent stay local
     if (t >= c.breakAt) {   // break and commit: rays, a shockwave on the ground, the broken halo opens, shards drift away
       const u = Math.min(1, (t - c.breakAt) / 0.7);
-      this.put('x_rays', wx, cy, ((H * (0.8 + 2.4 * u)) / 320) * long, 0.95 * (1 - u) ** 0.8 * (t < c.commitAt + 0.4 ? 1 : fade), t * 0.6, tt, 9.7);
+      this.put('x_rays', wx, cy, ((H * (0.8 + 2.4 * u)) / 320) * long, 0.7 * (1 - u) ** 0.8 * (t < c.commitAt + 0.4 ? 1 : fade), t * 0.6, tt, 9.7);
       this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * ease(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
-      if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.85 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.7 * fade, 0, tt, 9.4, 1); }
+      if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.55 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.35 * fade * Math.max(0, 1 - post * 1.5), 0, tt, 9.4, 1); }
     }
     this.reveal(c, wx, wy, reduced);
     this.xf.t = t;
@@ -178,7 +178,7 @@ export class AstraFxView {
     for (let i = 0; i < (calm ? 8 : 18); i++) { const an = (i / 18) * Math.PI * 2 + t * 0.8, r0 = (160 - 76 * commit) * (0.8 + 0.2 * hash(i)), r1 = r0 * 0.55; this.glow.lineStyle(1.8, i % 2 ? PAL.core : PAL.hot, (0.16 + 0.55 * commit) * (0.5 + 0.5 * pulse)).lineBetween(fx + Math.cos(an) * r0, fy - 36 + Math.sin(an) * r0 * 0.7, fx + Math.cos(an) * r1, fy - 36 + Math.sin(an) * r1 * 0.7); }
     if (t >= c.breakAt) {
       const b = (t - c.breakAt) / (c.dur - c.breakAt + 0.001), a = Math.max(0, 1 - b * 1.4);
-      this.glow.fillStyle(PAL.core, 0.6 * a).fillRect(fx - 24 * (1 - b * 0.4), fy - 360, 48 * (1 - b * 0.4), 380); this.glow.fillStyle(PAL.hot, 0.32 * a).fillRect(fx - 48, fy - 360, 96, 380);
+      const a2 = Math.max(0, 1 - b * 2.6); if (a2 > 0) { this.glow.fillStyle(PAL.hot, 0.2 * a2).fillTriangle(fx - 40, fy + 4, fx + 40, fy + 4, fx, fy - 300); this.glow.fillStyle(PAL.core, 0.28 * a2).fillTriangle(fx - 16, fy + 4, fx + 16, fy + 4, fx, fy - 240); }
       for (let k = 0; k < 2; k++) { const rr = 190 * ease(b - k * 0.12); if (rr > 0) this.ground.lineStyle(Math.max(2, 10 * a), PAL.mid, 0.85 * a).strokeEllipse(fx, fy + 6, rr * 2, rr * 1.1); }
     }
   }

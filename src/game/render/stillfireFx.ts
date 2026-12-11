@@ -53,8 +53,8 @@ export class ApexFx {
   constructor(private readonly scene: Phaser.Scene) {
     this.pool = new FxPool(scene, 130);
     this.g = scene.add.graphics().setDepth(10.45).setBlendMode(Phaser.BlendModes.ADD); this.under = scene.add.graphics().setDepth(3.55).setBlendMode(Phaser.BlendModes.ADD);
-    this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x070a12, 1).setScrollFactor(0).setDepth(40).setAlpha(0).setVisible(false).setOrigin(0.5);
-    this.cool = scene.add.rectangle(0, 0, 4000, 3000, 0x93a3b8, 1).setScrollFactor(0).setDepth(40.2).setAlpha(0).setVisible(false).setOrigin(0.5);
+    this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x070a12, 1).setScrollFactor(0).setDepth(8.9).setAlpha(0).setVisible(false).setOrigin(0.5);
+    this.cool = scene.add.rectangle(0, 0, 4000, 3000, 0x93a3b8, 1).setScrollFactor(0).setDepth(8.95).setAlpha(0).setVisible(false).setOrigin(0.5);
     this.flashRect = scene.add.rectangle(0, 0, 4000, 3000, 0xeaf4ff, 1).setScrollFactor(0).setDepth(41).setAlpha(0).setVisible(false).setOrigin(0.5);
     this.shadow = this.has('shadow_soft') ? scene.add.image(0, 0, f3fxKey('shadow_soft')).setDepth(3.8).setVisible(false) : null;
     // soft, outline-free glow (smooth radial gradient) in two layers that breathe out of phase: no hard capsule edge, nothing that looks like a static sprite
@@ -85,7 +85,7 @@ export class ApexFx {
   private b(key: string, x: number, y: number, o: { depth?: number; life: number; tint?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; delay?: number; ox?: number; oy?: number; flipX?: boolean; sy?: number; spin?: number }) {
     this.pool.spawn({ key: b14Key(key), x, y, depth: o.depth ?? 11.4, blend: 'add', tint: o.tint ?? WHITE, ...o });
   }
-  private pulse(a: number, rate: number) { this.flashA = Math.max(this.flashA, a); this.flashRate = rate; }
+  private pulse(a: number, rate: number) { this.flashA = Math.max(this.flashA, Math.min(0.08, a * 0.2)); this.flashRate = rate; }   // P03: a faint screen lift, never a white-out
   private ring(x: number, y: number, s: number, life = 0.6, tint = SILVER, a = 0.7) { this.spawn('ring_ripple', x, y, { depth: 3.7, life, tint, s0: 0.2, s1: s, a0: a, a1: 0, sy: 0.7 }); }
   private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, tint = SILVER, x = hero.x, y = hero.y) {
     if (this.ghosts.length >= 9) return;
@@ -162,7 +162,7 @@ export class ApexFx {
     let dimT = 0, coolT = 0, zoomT = 1;
     if (cin) {
       const t = cin.t, tailT = Math.max(0, cin.dur - t);
-      const peakDim = cin.first ? 0.42 : 0.22, peakCool = cin.first ? 0.16 : 0.07, peakZoom = cin.first ? 1.42 : 1.12;
+      const peakDim = cin.first ? 0.42 : 0.22, peakCool = cin.first ? 0.08 : 0.04, peakZoom = cin.first ? 1.42 : 1.12;
       const inK = smooth(t / (cin.first ? 0.7 : 0.3)), outK = smooth(tailT / (cin.first ? 0.8 : 0.35));
       const k2 = Math.min(inK, outK);
       dimT = reduced ? peakDim * 0.5 * k2 : peakDim * k2; coolT = reduced ? 0 : peakCool * k2; zoomT = reduced ? 1 : 1 + (peakZoom - 1) * smooth(t / (cin.first ? 1.6 : 0.5)) * outK;

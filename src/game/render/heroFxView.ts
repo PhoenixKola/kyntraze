@@ -123,7 +123,7 @@ export class HeroFxView {
       case 'horizon_burst': add({ kind: 'flare', dur: 0.4, r: 80, big: true }, 'r'); sparks('r', 40); if (!reduced) this.shake = Math.max(this.shake, 0.004); break;
       case 'volley_fire': add({ kind: 'muzzle', dur: 0.22, r: 46, ang: Math.atan2(s.hx.act?.dirY ?? 0, s.hx.act?.dirX ?? 1) }); break;
       case 'needle_fire': add({ kind: 'flare', dur: 0.1, r: 16 }); break;
-      case 'ascend_break': this.director.request('finisher', reduced); add({ kind: 'pillar', dur: 0.9, r: 200, big: true }); add({ kind: 'burst', dur: 0.6, r: 220, big: true }); add({ kind: 'dust', dur: 0.7, r: 160 }); if (!reduced) this.shake = Math.max(this.shake, 0.007); break;
+      case 'ascend_break': this.director.request('finisher', reduced); add({ kind: 'pillar', dur: 0.9, r: 200, big: true }); add({ kind: 'burst', dur: 0.45, r: 105, big: true }); add({ kind: 'dust', dur: 0.7, r: 160 }); if (!reduced) this.shake = Math.max(this.shake, 0.006); break;
       default: break;
     }
     void pal;
@@ -189,12 +189,12 @@ export class HeroFxView {
   private flash(f: Flash, pal: typeof PAL.ren) {
     const u = f.t / f.dur, a = 1 - u, ren = this.hero === 'ren', ang = f.ang;
     void pal;
-    if (f.kind === 'burst') this.put(ren ? 'rs_impact' : 'sm_hit', f.x, f.y, f.r * 2.4 / (ren ? 396 : 325) * (0.6 + 0.6 * ease(u * 1.5)), 0.95 * a, { rot: ren ? 0 : f.x });
+    if (f.kind === 'burst') this.put(ren ? 'rs_impact' : 'sm_hit', f.x, f.y, f.r * 2.4 / (ren ? 396 : 325) * (0.6 + 0.6 * ease(u * 1.5)), (ren || !f.big ? 0.95 : 0.55) * a, { rot: ren ? 0 : f.x, ...(f.big ? { depth: 9.5 } : {}) });
     else if (f.kind === 'flare') this.put(ren ? 'rs_fist' : 'sl_muzzle', f.x, f.y, f.r * (ren ? 2.2 / 309 : 2.6 / 404) * (0.7 + 0.5 * u), a, { rot: ren ? 0 : f.x });
     else if (f.kind === 'muzzle') this.put('sl_muzzle', f.x, f.y, f.r * 2.2 / 404 * (0.7 + 0.5 * u), a, { rot: ang, ox: 0.08, depth: 11.35 });   // the release flash blooms out of the hands along the beam, never around the body
     else if (f.kind === 'dust') this.put(ren ? 'dust_puff' : 'vfx_08', f.x, f.y + 8, f.r * 2.4 / 256 * (0.5 + 0.8 * ease(u)), 0.5 * a, { sy: 0.6, depth: 3.8 });
     else if (f.kind === 'crack') this.put(ren ? 'rs_fissure' : 'ground_crack', f.x, f.y + 6, f.r * 2.1 / (ren ? 353 : 256), Math.min(1, 1.6 * a), { sy: 0.55, depth: 3.7 });
-    else if (f.kind === 'pillar') this.put(ren ? 'ra_pillar' : 'vfx_16', f.x, f.y + 4, (ren ? 0.8 : 0.85) * (0.8 + 0.3 * ease(u)), 0.9 * a, { oy: 0.95, sy: 1.35, depth: 11.5 });
+    else if (f.kind === 'pillar') this.put(ren ? 'ra_pillar' : 'vfx_16', f.x, f.y + 4, (ren ? 0.8 : 0.85) * (0.8 + 0.3 * ease(u)), 0.5 * a, { oy: 0.95, sy: 1.35, depth: 5.95 });   // P03: the reveal pillar rises behind the body so the new figure stays visible
     else if (f.kind === 'slash') {   // ImageGen crescent thrown toward the target; the finisher is the heavy double crescent
       const key = ren ? (f.big ? 'rs_finisher' : hash(f.x + f.y) > 0.5 ? 'rs_slash1' : 'rs_slash2') : 'sm_dashslash', w = ren ? (f.big ? 398 : 300) : 275;
       this.put(key, f.x - Math.cos(ang) * f.r * 0.5, f.y - Math.sin(ang) * f.r * 0.5, f.r * 2.3 / w * (0.75 + 0.35 * ease(u * 1.6)), 0.95 * a, { rot: ren && !f.big ? ang + Math.PI : ang, ox: ren && !f.big ? 0.65 : 0.35 });   // the Ren crescent art has its bulge on the left, so it is turned to put the bulge toward the target
@@ -228,8 +228,8 @@ export class HeroFxView {
     const n = calm ? 10 : 24; for (let i = 0; i < n; i++) { const ph = (t * 1.1 + i / n) % 1, a = (i / n) * Math.PI * 2 + t * 4 * (1 + commit), r = (1 - ph) * (90 - 30 * commit); this.glow.fillStyle(i % 2 ? pal.hot : pal.mid, 0.85 * ph).fillCircle(foot.x + Math.cos(a) * r, foot.y - 30 + Math.sin(a) * r * 0.75, 1.8 + 2 * ph); }
     const pulse = 0.5 + 0.5 * Math.sin(t * (6 + 14 * commit)); this.ground.fillStyle(pal.deep, 0.2 + 0.25 * commit).fillEllipse(foot.x, foot.y + 4, 70 + 50 * commit, 26 + 18 * commit);
     this.glow.lineStyle(3, pal.mid, 0.4 + 0.4 * pulse).strokeEllipse(foot.x, foot.y + 4, 64 + 40 * commit * pulse, 24 + 14 * commit * pulse); for (let i = 0; i < (calm ? 8 : 16); i++) { const an = (i / 16) * Math.PI * 2 + t * 0.8, r0 = (150 - 70 * commit) * (0.8 + 0.2 * hash(i)), r1 = r0 * 0.55; this.glow.lineStyle(1.6, i % 2 ? pal.core : pal.hot, (0.15 + 0.5 * commit) * (0.5 + 0.5 * pulse)).lineBetween(foot.x + Math.cos(an) * r0, foot.y - 30 + Math.sin(an) * r0 * 0.7, foot.x + Math.cos(an) * r1, foot.y - 30 + Math.sin(an) * r1 * 0.7); }   // thin converging rays, no filled body halo
-    if (t >= cin.breakAt) { const b = (t - cin.breakAt) / (cin.dur - cin.breakAt + 0.001), a = Math.max(0, 1 - b * 1.4); this.glow.fillStyle(pal.core, 0.55 * a).fillRect(foot.x - 22 * (1 - b * 0.4), foot.y - 340, 44 * (1 - b * 0.4), 360);   // eruption column
-      this.glow.fillStyle(pal.hot, 0.3 * a).fillRect(foot.x - 44, foot.y - 340, 88, 360); for (let k = 0; k < 2; k++) { const rr = (ASCEND.knockRadius * 1.1) * ease(b - k * 0.12); if (rr > 0) this.ground.lineStyle(Math.max(2, 9 * a), pal.mid, 0.8 * a).strokeEllipse(foot.x, foot.y + 6, rr * 2, rr * 1.1); } }
+    if (t >= cin.breakAt) { const b = (t - cin.breakAt) / (cin.dur - cin.breakAt + 0.001), a = Math.max(0, 1 - b * 1.4); const w0 = 22 * (1 - b * 0.4), a2 = Math.max(0, 1 - b * 2.2);   // P03: a tapered eruption column (wide at the feet, a thread at the top) that clears off the body fast, not two flat rectangles
+      this.glow.fillStyle(pal.hot, 0.22 * a2).fillTriangle(foot.x - w0 * 2, foot.y + 4, foot.x + w0 * 2, foot.y + 4, foot.x, foot.y - 340); this.glow.fillStyle(pal.core, 0.32 * a2).fillTriangle(foot.x - w0 * 0.8, foot.y + 4, foot.x + w0 * 0.8, foot.y + 4, foot.x, foot.y - 300); for (let k = 0; k < 2; k++) { const rr = (ASCEND.knockRadius * 1.1) * ease(b - k * 0.12); if (rr > 0) this.ground.lineStyle(Math.max(2, 9 * a), pal.mid, 0.8 * a).strokeEllipse(foot.x, foot.y + 6, rr * 2, rr * 1.1); } }
     void u; void s;
   }
 }

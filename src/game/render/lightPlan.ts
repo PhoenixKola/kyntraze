@@ -20,7 +20,7 @@ export function planLights(s: GameState, afterAbility: number, afterEnemy: numbe
       case 'bloodstar_rebound': R(240, 0.35, 0.5, col, e.x, e.y); break;
       case 'rush_strike': R(100, 0.3, 0.3, col, e.x, e.y); break;
       case 'dragon_hit': case 'comet_pulse': case 'rift_pulse': case 'reversal_hit': R(80, 0.22, 0.25, col, e.x, e.y); break;
-      case 'ascend_break': case 'form2_break': case 'form3_break': R(320, 0.5, 0.9, col, s.player.x, s.player.y); break;
+      case 'ascend_break': case 'form2_break': case 'form3_break': R(230, 0.34, 0.6, col, s.player.x, s.player.y); break;
       default: break;
     }
   }

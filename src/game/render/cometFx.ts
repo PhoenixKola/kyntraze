@@ -54,7 +54,7 @@ export class CometFx {
   constructor(private readonly scene: Phaser.Scene) {
     this.pool = new FxPool(scene, 170);
     this.g = scene.add.graphics().setDepth(10.4).setBlendMode(Phaser.BlendModes.ADD); this.under = scene.add.graphics().setDepth(3.55).setBlendMode(Phaser.BlendModes.ADD);
-    this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x05060a, 1).setScrollFactor(0).setDepth(40).setAlpha(0).setVisible(false).setOrigin(0.5);
+    this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x05060a, 1).setScrollFactor(0).setDepth(8.9).setAlpha(0).setVisible(false).setOrigin(0.5);
     this.flashRect = scene.add.rectangle(0, 0, 4000, 3000, 0xfff0c0, 1).setScrollFactor(0).setDepth(41).setAlpha(0).setVisible(false).setOrigin(0.5);
     for (let i = 0; i < 4; i++) { const r = scene.add.sprite(0, 0, cometFxKey('halo')).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.7).setVisible(false).setTint(GOLD); r.setTintMode(Phaser.TintModes.FILL); this.rim.push(r); }
     const dtex = scene.textures.get(cometFxKey('dragon_a')).getSourceImage();
@@ -103,7 +103,7 @@ export class CometFx {
     const spr = this.scene.add.sprite(hero.x, hero.y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setAlpha(a);
     spr.setTintMode(Phaser.TintModes.FILL); this.ghosts.push({ spr, age: 0, life });
   }
-  private pulse(a: number, rate: number) { this.flashA = Math.max(this.flashA, a); this.flashRate = rate; }
+  private pulse(a: number, rate: number) { this.flashA = Math.max(this.flashA, Math.min(0.08, a * 0.2)); this.flashRate = rate; }   // P03: a faint screen lift, never a white-out
   private shake(ms: number, k: number, reduced: boolean) { if (!reduced) this.scene.cameras.main.shake(ms, k); }
 
   /** The reveal as a pure function of the sim's frozen cinematic clock: dim, camera punch-in, then recovery. */
@@ -136,14 +136,14 @@ export class CometFx {
         this.flashLeft = 0.1; this.level = 1.4;
         this.crack(x, y, 2.6, 2.4, reduced); this.crack(x + 40, y + 6, 1.4, 2.0, reduced); this.crack(x - 46, y + 4, 1.4, 2.0, reduced);
         this.ring(x, y, 3.2, 0.7, WHITE); this.ring(x, y, 4.4, 0.95, GOLD); this.spawn('halo', x, y, { depth: 3.4, life: 0.8, tint: GOLD, s0: 0.5, s1: 3.2, a0: 0.8, a1: 0, sy: 0.55 });
-        this.spawn('star', x, y - 34, { depth: 11.5, life: 0.35, tint: WHITE, s0: 0.5, s1: 2.0, a0: 1, a1: 0 });
+        this.spawn('star', x, y - 34, { depth: 11.5, life: 0.3, tint: WHITE, s0: 0.5, s1: 1.4, a0: 0.9, a1: 0 });
         if (!reduced) { this.shake(280, 0.006, false); this.pulse(0.3, 7); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + rnd() * 0.3; this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), x + Math.cos(a) * 34, y - 24 + Math.sin(a) * 26, { depth: 11.4, life: 0.2 + rnd() * 0.15, tint: HOT, s0: 1.2, s1: 1.8, a0: 1, a1: 0, rot: a, delay: rnd() * 0.18 }); } this.debris(x, y, 14, 1.6); }
         break;
       }
       case 'form2_commit': {
         this.flashLeft = 0.12;
-        this.spawn('flash', x, y - 36, { depth: 12, life: 0.5, tint: WHITE, s0: 0.4, s1: 3.4, a0: 1, a1: 0, rot: rnd() });
-        this.spawn('star', x, y - 36, { depth: 12.1, life: 0.6, tint: HOT, s0: 0.3, s1: 3.2, a0: 1, a1: 0, rot: 0.4, spin: 0.8 });
+        this.spawn('flash', x, y - 36, { depth: 12, life: 0.32, tint: WHITE, s0: 0.4, s1: 1.6, a0: 0.85, a1: 0, rot: rnd() });   // P03: the commit light frames Kai rather than replacing him
+        this.spawn('star', x, y - 36, { depth: 12.1, life: 0.45, tint: HOT, s0: 0.3, s1: 1.9, a0: 0.9, a1: 0, rot: 0.4, spin: 0.8 });
         this.ring(x, y, 4.6, 0.9, WHITE);
         if (!reduced) { this.pulse(0.62, 3.2); this.shake(200, 0.004, false); this.bolts(x, y - 34, 14, 70, WHITE, 0.2, 12); }
         break;
