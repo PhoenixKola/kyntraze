@@ -1,7 +1,7 @@
 /** B27 Sora, Azure Sovereign presentation. (1) The Astral Phoenix: a layered spectral bird that wraps Sora during Primal Overdrive (tail and breast behind him, two independently beating wings, a head above and ahead of his shoulders; every part is its own ImageGen layer driven by real sim events). (2) The ImageGen FX of the form's Q / E / R / V, the Astral Blades, flight and landing, read from sora_* events, the committed fields in `hx.sf` and the live cast. (3) A restrained form presence (ground rings, feather wisps). Reads sim state only; art is public/art/fx/sora-phoenix. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { SORA_E, SORA_FLY, SORA_OD, SORA_Q, SORA_R, SORA_V } from '../../content/soraCombat';
+import { SORA_E, SORA_OD, SORA_Q, SORA_R, SORA_V } from '../../content/soraCombat';
 import { hand } from '../../sim/HeroSystem';
 
 export const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisps', 'wisp_arc'] as const;
@@ -67,13 +67,6 @@ export class SoraPhoenix {
       case 'sora_v_pulse': { const i = n & 31, tier = (n >> 5) & 7, R = i === 1 ? SORA_V.ringR : i === 2 ? SORA_V.afterR : SORA_V.burstR + SORA_V.burstGrow * tier; this.pop('astral_ring', R_ALL, e.x, e.y, R * 0.6, R * 2.1, i === 0 ? 0.36 : 0.5, { a: 0.8, depth: 10.7, squash: 0.66 }); if (i >= 1) this.shake(o, 110, 0.0024); break; }
       case 'sora_v_block': this.pop('astral_ring', [0, 1], e.x, e.y, 46, 96, 0.25, { a: 0.4, depth: 10.7 }); break;
       case 'sora_v_fizzle': if (!red) this.pop('astral_ring', [0, 1], e.x, e.y, 30, 78, 0.28, { a: 0.35, depth: 10.7 }); break;
-      case 'sora_fly_start': this.pop('flight_ring', R_ALL, e.x, e.y + 6, 80, 220, 0.5, { depth: 3.8, a: 0.8, squash: 0.62 }); this.snap = 0.4; this.snapFrame = 0; this.shake(o, 70, 0.0013); break;
-      case 'sora_fly_land': {
-        const dive = (n & 1) !== 0, R = SORA_FLY.slamR;
-        if (dive) { this.pop('flight_ring', R_ALL, e.x, e.y + 6, R * 0.8, R * 2.3, 0.5, { depth: 3.8, a: 0.9, squash: 0.55 }); this.pop('prison_shatter', R_ALL, e.x, e.y - 4, R * 1.4, R * 2.0, 0.45, { a: 0.7, depth: 11 }); this.shake(o, 170, 0.0036); }
-        else this.pop('flight_ring', [2, 3], e.x, e.y + 6, 70, 140, 0.3, { depth: 3.8, a: 0.5, squash: 0.62 });
-        break;
-      }
       case 'sora_od_start': { this.pop('activation', R_ALL, e.x, e.y - 52 * sc, 250 * sc, 470 * sc, 0.85, { a: 0.9, depth: 9.05 }); this.pop('ground_ring', R_ALL, e.x, e.y + 6, 120, 540, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 }); this.snap = 0.6; this.snapFrame = 0; this.shake(o, 260, 0.0046); break; }
       default: break;
     }

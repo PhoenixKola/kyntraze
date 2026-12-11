@@ -50,7 +50,6 @@ export class AstraFxView {
         case EV.ult_cast: this.zoom = Math.max(this.zoom, 1.0); break;
         case EV.od_start: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.9, r: 150, kind: 'od', big: true }); this.hitstop = Math.max(this.hitstop, 60); if (!reduced) this.shake = Math.max(this.shake, 4); break;
         case EV.verdict_snap: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.75, r: ASTRA.v.radius[f], kind: 'ult', big: true }); this.hitstop = Math.max(this.hitstop, 70); if (!reduced) this.shake = Math.max(this.shake, 6); break;
-        case EV.fly_land: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.45, r: (ev.n ?? 0) & 1 ? 110 : 50, kind: 'hit', big: false }); break;
       }
     }
   }

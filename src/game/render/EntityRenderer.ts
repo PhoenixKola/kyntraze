@@ -31,6 +31,8 @@ import { HAIR_ANCHORS_KEY, HAIR_STYLE, HairDriver, type HairTable } from './hair
 import { HairLayer } from './hairLayer';
 import { MotionSampler } from './motionSample';
 import { FlightPresenter, flightTick, type FlightView } from './flightPresentation';
+import { FlightFx, P03_FX_FORMS } from './flightFx';
+import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
 import { AuraView, type AuraState } from './auraView';
 import { AuraTracker } from './auraState';
@@ -184,7 +186,14 @@ export class EntityRenderer {
   private velX = 0; private velY = 0;
   private trackVelocity(state: GameState, dt: number) { const v = this.motionS.update(state.player.x, state.player.y, dt, state.player.dashRemaining > 0); this.velX = v.vx; this.velY = v.vy; }
   /** P03: one measured motion sample and one flight presentation per drawn fighter (both renderer paths and every animator read them) */
-  private readonly motionS = new MotionSampler(); private readonly flightP = new FlightPresenter(); private readonly landSeen = { id: 0 }; private flightV: FlightView = this.flightP.view; private shadowG: Phaser.GameObjects.Graphics | null = null;
+  private readonly motionS = new MotionSampler(); private readonly flightP = new FlightPresenter(); private readonly landSeen = { id: 0 }; private flightV: FlightView = this.flightP.view; private shadowG: Phaser.GameObjects.Graphics | null = null; private flightFx: FlightFx | null = null;
+  /** P03: the shared flight effects of this fighter, placed from the drawn body (feet at the sprite origin) and the ground point */
+  private flightFxStep(state: GameState, dt: number, reduced: boolean) {
+    const p = state.player; this.flightFx ??= new FlightFx(this.scene, !this.partner);
+    let folder: string | null = null; try { folder = p.form >= 1 ? animFolder(state.hero, p.form, 'rush') : null; } catch { folder = null; }
+    this.flightFx.update({ dt, view: this.flightV, motion: this.motionS.view, form: folder && P03_FX_FORMS.has(folder) ? folder : null, hero: state.hero, formIndex: p.form, x: Math.round(p.x), gy: Math.round(p.y + KAI_GROUND_DY), bodyY: this.hero.y, scale: this.baseScale, reduced, crowded: state.enemies.length > 45, running: state.phase === 'running' });
+    const sh = this.flightFx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(120, sh);
+  }
   /** world-space contact shadow under an airborne (or landing) fighter: it stays on the ground and shrinks with height, so the lift reads */
   private flightShadow(state: GameState) {
     const v = this.flightV, p = state.player; this.shadowG ??= this.scene.add.graphics().setDepth(4.6); this.shadowG.clear();
@@ -264,6 +273,7 @@ export class EntityRenderer {
     this.presence.update({ dt, form: p.form as 0 | 1 | 2 | 3, on: state.hero === 'kai' && p.form > 0 && !dead2 && !state.cinema && this.hero.visible, hero: this.hero, srcKey: this.hairLayer.srcKey || this.hero.texture.key, srcFrame: this.hairLayer.srcKey ? this.hairLayer.srcFrame : this.pose.frame, scale: this.baseScale, dashing: p.dashRemaining > 0, casting: !!state.cast, reduced: reducedEffects, crowded: state.enemies.length > 45, hand: this.hand, running: state.phase === 'running' });
     this.combatFx.update({ facing: this.pose.facing, dt, state, hero: this.hero, hand: this.hand, scale: this.baseScale, reduced: reducedEffects, running: state.phase === 'running', dead: dead2, crowded: state.enemies.length > 45 });
     for (const ev of state.abilityEvents) if (ev.id > this.presenceEv) { this.presenceEv = ev.id; if (p.form > 0 && /^(beam_fire|comet_fire|rift_fire|dragon_launch|sphere_burst|form3_dash|flare_pillar|crucible_final|meteor_beat)$/.test(ev.kind)) this.presence.burst(this.hero.x, this.hero.y - 2, p.form, /^(beam_fire|comet_fire|rift_fire)$/.test(ev.kind) ? 1.1 : 0.8); }
+    this.flightFxStep(state, dt, reducedEffects);
     this.syncWorld(state, deltaMs, reducedEffects);
   }
   /** Kind of the auto beat that is about to fire (or just fired this frame), so the animator picks the matching strike clip. */
@@ -284,7 +294,7 @@ export class EntityRenderer {
       this.reg ??= new RegisteredHeroView(this.scene, state.hero, prof, this.partner); this.heroBody ??= this.scene.add.graphics().setDepth(4.4); this.heroBody.clear();
       const r = this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, { hurt, moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, reduced, crowded: state.enemies.length > 45, flight: this.flightV, speed: this.motionS.view.speed });
       this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] }; void r;
-      const sh = this.reg.fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
+      const sh = this.reg.fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh); this.flightFxStep(state, dt, reduced);
       return;
     }
     if (!this.heroFx) { this.heroFx = new HeroFxView(this.scene, rigOf(hero), hero); this.heroBody = this.scene.add.graphics().setDepth(10); }
@@ -313,7 +323,7 @@ export class EntityRenderer {
       } else this.legs.setVisible(false);
       this.hairStep(state, dt, hero, key, pose.frame, pose.clip, hurt, reduced);
       this.applyMotion(state, dt, hero, reduced, hurt, p.dashRemaining > 0, pose.clip, pose.facing);
-      this.ghostTrail(state, dt, x, y, rigOf(hero), reduced); this.blinkTrail(state, dt, reduced);
+      this.ghostTrail(state, dt, x, y, rigOf(hero), reduced); this.blinkTrail(state, dt, reduced); this.flightFxStep(state, dt, reduced);
       this.hand = this.heroAnchors ? handAnchorWorld(this.heroAnchors, look === 'f2' && (hero === 'vex' || hero === 'ren') ? 'f2' : form, pose.facing, pose.clip, pose.frame, x, y - this.liftNow + this.hoverY, this.baseScale) : null;
 
     } else {
@@ -342,7 +352,7 @@ export class EntityRenderer {
   }
   /** Afterimages behind a rushing / dashing hero: pooled copies of the current frame, additive and tinted (crimson for Ren, blue-white for Sora), fading in ~0.28 s. */
   private ghostTrail(state: GameState, dt: number, x: number, y: number, hero: 'ren' | 'sora' | 'kai', reduced: boolean) {
-    const p = state.player, surge = state.hero === 'kai' && (state.hx.kk?.surge ?? 0) > 0 && Math.hypot(p.vx, p.vy) > 20, fast = surge || (state.hero !== 'kai' && (state.hx.act?.act === 'meteor_rush' || ((state.hero === 'ren' || state.hero === 'sora') && p.form >= 1 && (state.hx.act?.act === 'scarlet_rampage' || p.flyT > 0)) || p.dashRemaining > 0)), cap = reduced ? 3 : 8;
+    const p = state.player, surge = state.hero === 'kai' && (state.hx.kk?.surge ?? 0) > 0 && Math.hypot(p.vx, p.vy) > 20, fast = surge || (state.hero !== 'kai' && (state.hx.act?.act === 'meteor_rush' || ((state.hero === 'ren' || state.hero === 'sora') && p.form >= 1 && (state.hx.act?.act === 'scarlet_rampage')) || p.dashRemaining > 0)), cap = reduced ? 3 : 8;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && this.hero.visible) {
       this.ghostClock = p.form ? 0.028 : 0.04;

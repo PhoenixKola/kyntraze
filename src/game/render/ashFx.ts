@@ -94,8 +94,8 @@ export class AshFx {
       this.g.lineStyle(1.5, EMBER, 0.3 + 0.12 * c.tier).strokeEllipse(p.x, p.y + GY + 2, 50 + 22 * c.tier, 18 + 6 * c.tier);
     } else this.gauntlet?.setVisible(false);
     // ---- flight: ember jets under the boots
-    if (p.flyT > 0 && !lite) { this.jet += dt; if (this.jet > 0.05) { this.jet = 0; this.pop('af_cinders', p.x + (R() - 0.5) * 12, p.y + GY - 4, 30, 0.35, { depth: 9, vy: 120 + R() * 60, vx: (R() - 0.5) * 30, a: 0.8, grow: 0.5 }); } }
-    if ((p.flyT > 0 || p.dashRemaining > 0) && !reduced) { const sp = Math.hypot(p.vx, p.vy); this.jet += dt * 0.5; if (sp > 40 && this.jet > 0.04) { this.jet = 0; const a = Math.atan2(p.vy, p.vx); this.pop('af_tail', p.x - Math.cos(a) * 10, p.y + MID - Math.sin(a) * 10, 150, 0.32, { rot: a + Math.PI, origin: [0.05, 0.5], a: 0.6, grow: 1.1, blend: NORMAL, depth: 9.2 }); } }   // an ash-tail streak follows the pounce and the flight
+    /* P03: the flight ember jet moved to the shared FlightFx (it was placed at the ground while the body flew) */
+    if (p.dashRemaining > 0 && !reduced) { const sp = Math.hypot(p.vx, p.vy); this.jet += dt * 0.5; if (sp > 40 && this.jet > 0.04) { this.jet = 0; const a = Math.atan2(p.vy, p.vx); this.pop('af_tail', p.x - Math.cos(a) * 10, p.y + MID - Math.sin(a) * 10, 150, 0.32, { rot: a + Math.PI, origin: [0.05, 0.5], a: 0.6, grow: 1.1, blend: NORMAL, depth: 9.2 }); } }   // an ash-tail streak follows the pounce and the flight
     // ---- Eclipse Nine-Tailed Fox (Overdrive): a layered beast behind Ren; paws and jaws strike with his real hits
     this.fox(dt, s, reduced);
   }
@@ -180,8 +180,6 @@ export class AshFx {
         else { this.flat('af_front', x, y + GY * 0.5, 190 + 40 * tier, 0.4, { grow: 1.6 }); this.pop('af_cinders', x, y + MID * 0.5, 170 + 40 * tier, 0.3, { grow: 1.4 }); if (hits > 0 && i === 0) { this.heavy('heavy', reduced); this.kick(0.0032, reduced); } }
         if (od && i === 0) foxStrike(x, y, 0); break;
       }
-      case 'ren_fly_start': if (p.form === 2) this.flat('af_front', p.x, p.y + GY, 200, 0.4, { grow: 1.6 }); break;
-      case 'ren_fly_land': if (p.form === 2 && (n & 1)) { this.flat('af_crater', x, y + 14, 300, 1.2, { a: 0.9 }); this.flat('af_front', x, y + 14, 360, 0.5, { grow: 1.6 }); this.pop('af_erupt', x, y + GY * 0.4, 200, 0.45, { origin: [0.5, 0.95], grow: 1.2 }); if (((n >> 8) & 63) > 0) { this.heavy('heavy', reduced); this.kick(0.0045, reduced); } } break;
       case 'ren_od_start': if (n === 2) { this.pop('ef_head', p.x + 20, p.y + MID - 40, 230, 0.6, { blend: NORMAL, a: 0.9, grow: 1.3, depth: 9.55 }); this.flat('af_front', p.x, p.y + GY, 300, 0.6, { grow: 1.8 }); } break;
       case 'ren_od_end': if (p.form === 2) for (let i = 0; i < 8; i++) this.pop('af_cinders', p.x + (R() - 0.5) * 60, p.y + MID + (R() - 0.5) * 60, 44, 0.9, { vy: -60 - R() * 40, vx: (R() - 0.5) * 50, a: 0.8, grow: 0.5 }); break;
       default: break;
