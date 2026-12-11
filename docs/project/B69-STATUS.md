@@ -52,3 +52,7 @@ No new ImageGen art or audio (existing cue sounds reused, not checked by ear); g
 4. Rival Hunt with Mastery on (rivals must never lift); Odyssey with Mastery on through one stage change.
 5. Local co-op with Mastery: each player's chain is their own. Online after the Render redeploy: host with Mastery, partner sees it before ready.
 6. Standard run: no cue, nothing changed.
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+All 16 ordinary hero states and all five fusions are covered by the sim matrix (`src/tests/p02/mastery-matrix.test.ts`). Every hero chains in a real browser, and Mastery combines with Bond Arts plus fusion and with Rival Hunt (`e2e/p02-dev-mastery.spec.ts`). Kai's Comet Line card now states the Silver Echo exclusion. See P02-09.

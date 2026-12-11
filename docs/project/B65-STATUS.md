@@ -56,3 +56,7 @@ Play base, unlock Dominion (Warden) and Empress (Seraph) normally and with `?unl
 
 ## B66 handoff
 Art bible: ivory / antique gold / graphite / thin teal, hair colour per stage (above), crescent blades, broken halo; reference images in `art/characters/astra/concept`. IDs: hero `astra`, forms `astra.base|dominion|empress`, companion `orvath` (`orvath_f0..2`), fusion `orvath-fusion`, abilities `astra.*`, events `astra:*`. Reuse: sprites `public/art/astra*`, portraits, icons `astra{,1,2}_*`, effects `public/art/fx/astra`, audio `public/audio/astra`. Remove each `staged` reason in `src/characters/packages/astra.ts` as its adapter lands (Tactics bundle, Legends champion + cards, Convergence units, Beasts echo, Arena kit); each bumps that mode's handler version. See `NEW-CHARACTER-GUIDE.md` for the extension notes.
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+A65-04 balance: paired-seed sweep (`scripts/p02-balance.ts`), no tuning needed. Astra in Boss Rush and Expedition, Overdrive merge and reform, and the Warden/Seraph unlocks are driven in real browsers (`e2e/p02-dev-heroes.spec.ts`). See P02-11 and P02-12.

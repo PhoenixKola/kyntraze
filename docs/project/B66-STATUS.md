@@ -7,3 +7,7 @@ Published: Rush and Nexus (B65), Convergence, Legends, Tactics, Beasts, Arena (B
 - Rush form mechanics: Base Q compression field, E orbit ring, R well. Dominion Q chains twice, E crowns the enemy cluster, R carries a Horizon with a safe core. Empress Q leaves a pulsing gravity zone, E arsenal fires at distant foes, R lifts and collapses.
 - Fixes after owner play: layered spectral Overdrive, smaller auto crescents, visible base dash silhouette, centred transformation FX, no black flash on Q, premium inline boot splash.
 - Unverified: audio by ear, gamepad, Electron, online play over the real internet.
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+Astra's production flows in the other five games are covered by the fixture and cosmetic runs (P02-08, P02-10). Audio, gamepad and real-internet checks remain owner items.

@@ -21,3 +21,7 @@ Verdicts are honest: PASS = built and verified here; PARTIAL = built, part unver
 - Audio, gamepad, Electron and real-internet play were not exercised.
 - Progress is local to the browser profile; export/import is the only transfer.
 - B69 not started.
+
+## Perfection Phase 02 addendum (2026-12-11)
+
+CB06: the chosen growth body is drawn in real Tactics, Legends, Convergence, Beasts and Arena scenes, and `MODE_CAPS` matches. CB07: online Bond Arts rooms on Classic, Expedition and Odyssey, unranked, with per-seat validated looks and arts labelled as temporary online loans. Trial F counts rival kills. See P02-06, P02-07 and P02-08.
