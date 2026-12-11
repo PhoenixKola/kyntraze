@@ -69,12 +69,12 @@ test('Mastery Rival Hunt with Astra: a real Q at the rival never lifts it; the h
   await run(page, 'astra', 'rival_hunt', ['mastery-toggle']);
   const plan = await qa<{ mode: string; ma: boolean; ranked: boolean }>(page, 'return { mode: s.plan.mode, ma: !!s.plan.mastery, ranked: !!s.plan.ranked };');
   await qa(page, 's.time = Math.max(s.time, 44.9);');   // labelled: skip the warm-up crowd so the rival arrives now
-  await page.waitForFunction(() => (window as unknown as { __KYNT_QA__: { sim: () => { nem?: { rival: string } ; enemies: { kind: string; hp: number }[] } } }).__KYNT_QA__.sim().enemies.some(x => ['vaelor', 'draeven', 'kyrel'].includes(x.kind) && x.hp > 0), undefined, { timeout: 60000 });
+  await page.waitForFunction(() => (window as unknown as { __KYNT_QA__: { sim: () => { nem?: { rival: string } ; enemies: { kind: string; hp: number }[] } } }).__KYNT_QA__.sim().enemies.some(x => ['vaelor', 'draeven', 'ilyra'].includes(x.kind) && x.hp > 0), undefined, { timeout: 60000 });
   let lifted = false;
   for (let i = 0; i < 8; i++) {
-    await qa(page, 'const r = s.enemies.find(x => ["vaelor","draeven","kyrel"].includes(x.kind) && x.hp > 0); if (r) { s.player.x = r.x - 120; s.player.y = r.y; s.player.aimX = 1; s.player.aimY = 0; }');
+    await qa(page, 'const r = s.enemies.find(x => ["vaelor","draeven","ilyra"].includes(x.kind) && x.hp > 0); if (r) { s.player.x = r.x - 120; s.player.y = r.y; s.player.aimX = 1; s.player.aimY = 0; }');
     const vp = page.viewportSize()!; await page.mouse.move(vp.width / 2 + 120, vp.height / 2); await page.keyboard.press('KeyQ'); await page.waitForTimeout(700);
-    lifted ||= await qa<boolean>(page, 'return s.enemies.some(x => ["vaelor","draeven","kyrel"].includes(x.kind) && !!x.lift);');
+    lifted ||= await qa<boolean>(page, 'return s.enemies.some(x => ["vaelor","draeven","ilyra"].includes(x.kind) && !!x.lift);');
   }
   await shot(page, 'rival-astra');
   report('mastery-rival.json', { plan, lifted, errors: e });
