@@ -1,5 +1,21 @@
 # Changelog
 
+## Perfection Phase 03 (Rush combat and presentation)
+
+- Flight: every transformed form now really takes off, hovers, cruises, banks, brakes and lands, with its own new flight poses (made with ImageGen) and form effects. A slam cracks and scorches the ground at its real radius; a safe exit touches down softly. Fixed Ren, Sora and Vex never leaving the ground, and Astra's bank and her every landing drawing as a slam.
+- Ground motion: push-off, skid on hard stops and reversals, a dash kick, smear and brake for all 16 states. The dash trail is three short ghosts instead of eight frozen copies, and Kai no longer turns into a silver afterimage on every dash outside Apex.
+- Transformations: tension gathers and the new form bursts out at the body, with no full-screen white flashes. The new form is no longer painted solid white (the hit flash now fires only on real damage).
+- Earned ultimates: each of the five has its own effect art (Dragonbreaker's sigil, strikes and cannon; Cataclysm's claw and crater; Event Horizon's converging orbs and beam; Judgment's rift tears; Worldbreaker's sigil).
+- Overdrive fusions: Orvath is a segmented serpent that no longer hides Astra; Kai's merge is smaller; Ren's fox seen from behind (facing north) is a new back view with nine tails fanned round his shoulders.
+- Mastery: evades, counters, finishers, launches and air hits leave marks in the form's own art instead of generic circles and camera flashes.
+- Rivals: Vaelor, Ilyra and Draeven each have their own phase, fusion, clash and reform effects. Danger zones from rivals, bosses and hazards are lit ground marks with a front that reaches the end exactly when the hit lands, instead of flat red blocks. Kai's Meteor Drive and Ren's Meteor Rush markers use the same style.
+- Enemy hit flash keeps the sprite's shading instead of a flat pale silhouette.
+- Camera: one shake policy for every effect; none with Reduced Effects or OS reduced motion, calmer in co-op and online.
+- Audio: each ultimate beat plays one cue instead of doubling with a generic one; rival clashes, counters, guards, fusion and reform have sounds.
+- HUD: the Overdrive crest sits on the ability row instead of across the play area; checked at 1920, 1280, 960 and 640.
+- Loading: transformed-form, ultimate and Orvath art loads in the arena shortly after the run starts, not before the HUD.
+- Docs: `docs/project/PERFECTION-P03-STATUS.md`, `PERFECTION-P03-COVERAGE.md`.
+
 ## Perfection Phase 02 (functional completion)
 
 - Online Rush (protocol 6; older clients are asked to update):
