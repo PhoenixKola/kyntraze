@@ -81,7 +81,8 @@ export function Bar({ value, max, kind, label }: { value: number; max: number; k
   return <div className={`bs-bar ${tone}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-label={label ?? kind}><u style={{ width: `${p * 100}%` }}/><i style={{ width: `${p * 100}%` }}/></div>;
 }
 const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);
-export const creatureUrl = (id: string) => bArt(`${GD.has(id) ? 'gd' : 'sp'}/${id}.webp`);
+/** a species draws the frame art it declares (a registered species may reuse an existing body) */
+export const creatureUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art ?? id; return bArt(`${GD.has(art) ? 'gd' : 'sp'}/${art}.webp`); };
 /** The creature illustration. `facing` flips the right-facing art; scale keeps small species smaller than evolved ones. */
 export function CreatureImg({ id, facing = 'right', className = '', scale, silhouette }: { id: string; facing?: 'left' | 'right'; className?: string; scale?: boolean; silhouette?: boolean }) {
   const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ scale: facing === 'left' ? '-1 1' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;

@@ -4,7 +4,7 @@ import type { Journal } from '../core/progress';
 import { ZONE_BY_ID } from '../content/campaign';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
 import type { Area, Spot } from '../world/areas';
-import { Bar, Icon, bArt, type IconId } from './kit';
+import { Bar, Icon, bArt, creatureUrl, type IconId } from './kit';
 import { maxHp } from '../core/stats';
 import { SPECIES_BY_ID } from '../content/species';
 import { sfx } from '../presentation/audio';
@@ -63,11 +63,11 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
       {area.exits.map(ex => <div key={ex.id} className="bs-exit" style={{ left: `${(ex.at.x / MAP_W) * 100}%`, top: `${(ex.at.y / MAP_H) * 100}%` }} aria-hidden><span>{ex.label}</span></div>)}
       <div className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'calm' : ''}`} style={{ left: `${(pos.x / MAP_W) * 100}%`, top: `${(pos.y / MAP_H) * 100}%`, ['--k' as string]: sc }} data-testid="bs-keeper" data-x={Math.round(pos.x)} data-y={Math.round(pos.y)}>
         <i className="bs-kshadow"/><img src={bArt(`npc/keeper${journal.keeper.look}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face})` }}/>
-        {journal.team[0] && <img className="bs-follow" src={bArt(`sp/${journal.team.find(c => c.hp > 0)?.species ?? journal.team[0].species}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face === 1 ? 1 : -1})` }}/>}
+        {journal.team[0] && <img className="bs-follow" src={creatureUrl(journal.team.find(c => c.hp > 0)?.species ?? journal.team[0].species)} alt="" draggable={false} style={{ transform: `scaleX(${face === 1 ? 1 : -1})` }}/>}
       </div>
     </div>
     {hint && !paused && <div className="bs-prompt" role="status" data-testid="bs-prompt"><kbd>E</kbd><span>{hint.label}</span></div>}
     {msg && <div className="bs-toast-mini" role="status">{msg}</div>}
-    <aside className="bs-team-strip" aria-label="Team"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={bArt(`sp/${c.species}.webp`)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
+    <aside className="bs-team-strip" aria-label="Team"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={creatureUrl(c.species)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
   </div>;
 }
