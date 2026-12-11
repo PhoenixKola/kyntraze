@@ -1,0 +1,58 @@
+{
+ "sigil": {
+  "size": [
+   437,
+   209
+  ],
+  "blend": "add"
+ },
+ "beam": {
+  "size": [
+   444,
+   156
+  ],
+  "blend": "add"
+ },
+ "impact": {
+  "size": [
+   402,
+   367
+  ],
+  "blend": "add"
+ },
+ "pillar": {
+  "size": [
+   328,
+   416
+  ],
+  "blend": "add"
+ },
+ "slash": {
+  "size": [
+   412,
+   328
+  ],
+  "blend": "add"
+ },
+ "orb": {
+  "size": [
+   327,
+   302
+  ],
+  "blend": "add"
+ },
+ "shard": {
+  "size": [
+   344,
+   325
+  ],
+  "blend": "add"
+ },
+ "nova": {
+  "size": [
+   444,
+   270
+  ],
+  "blend": "add"
+ }
+}

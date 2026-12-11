@@ -59,6 +59,9 @@ ULT_THEME = {
  "ult-sora": ("azure, sky blue and white with tiny star sparkles", "Azure Event Horizon: orbiting energy orbs converge into a targeted beam", "a small azure orbiting energy blade"),
  "ult-vex": ("violet, indigo and void black with a sharp white-lilac edge", "Judgment of the Exile: marked foes are cut by dimensional judgment", "a vertical violet rift tear in space"),
  "ult-astra": ("molten gold and ivory with deep violet-black gravity shadow and teal glints", "Worldbreaker: lift everything, then bring the full weight down", "a heavy golden gravity crescent"),
+ "rival-vaelor": ("burnt orange and amber with steel blue-grey and a pale gold edge", "Vaelor, a disciplined severing swordsman rival; clean precise sword cuts and severance", "a sharp amber sword-cut shard like a broken blade fragment"),
+ "rival-ilyra": ("pale mint, aqua and glassy white with prismatic rainbow glints", "Ilyra, a glass oracle rival; prisms, reflections and refracted light", "a faceted glass prism crystal shard with rainbow refraction"),
+ "rival-draeven": ("emerald green energy with brown stone, rubble and dark earth", "Draeven, a heavy ruin shepherd rival; hammer impacts, stone and earth", "a chunk of cracked stone rubble with green energy in the cracks"),
 }
 PROMPT_ULT = ("Game VFX ELEMENT SHEET for an earned ULTIMATE attack in a top-down 2D action game (camera looking down at about 35 degrees). Eight separate glowing energy effect elements in a clean 4 columns x 2 rows grid, "
   "each element centred in its own cell with generous empty space around it, nothing touching the cell edges or another element, on a PURE BLACK background (#000000). "
