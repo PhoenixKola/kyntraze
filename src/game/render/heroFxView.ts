@@ -11,6 +11,7 @@ import { ImpactDirector } from './impactDirector';
 import { AuraTracker, type AuraSample } from './auraState';
 import { AuraView } from './auraView';
 import { evolution, tierGain, tierSparks, type Evolution } from './buildEvolution';
+import { teleCircle, teleLane } from './teleDraw';
 
 /** ImageGen VFX sprites (public/art/fx/<hero>/): additive, used for the aura and the big moments; the Graphics layers keep the geometry (rings, beams, bolts). */
 export const HERO_FX_NAMES: Record<HeroArt, readonly string[]> = {
@@ -34,6 +35,7 @@ export class HeroFxView {
   private readonly ground: Phaser.GameObjects.Graphics;
   private readonly g: Phaser.GameObjects.Graphics;
   private readonly glow: Phaser.GameObjects.Graphics;
+  private readonly groundGlow: Phaser.GameObjects.Graphics;
   private flashes: Flash[] = [];
   private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
   /** Pooled additive image: the sprite layer of the aura and the big moments (hidden again every frame unless re-placed). */
@@ -46,17 +48,18 @@ export class HeroFxView {
   private zoom = 1; private shake = 0; private evo: Evolution | null = null;
   constructor(private readonly scene: Phaser.Scene, private readonly hero: 'ren' | 'sora', private readonly art: HeroArt = hero) {
     this.ground = scene.add.graphics().setDepth(3.6);
+    this.groundGlow = scene.add.graphics().setDepth(3.61).setBlendMode(Phaser.BlendModes.ADD);
     this.g = scene.add.graphics().setDepth(11);
     this.glow = scene.add.graphics().setDepth(11.2).setBlendMode(Phaser.BlendModes.ADD);
     this.auraView = new AuraView(scene, hero);
   }
   /** Camera punch-in of the reveal (the scene multiplies it into its fit zoom). */
   cameraZoom() { return this.zoom; }
-  destroy() { this.auraView.destroy(); for (const i of this.imgs) i.destroy(); this.ground.destroy(); this.g.destroy(); this.glow.destroy(); }
+  destroy() { this.auraView.destroy(); for (const i of this.imgs) i.destroy(); this.ground.destroy(); this.groundGlow.destroy(); this.g.destroy(); this.glow.destroy(); }
 
   update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number) {
     const pal = PAL[this.hero], p = s.player, h = s.hx; this.gray = s.hero === 'vex' && p.form === 2;
-    this.ground.clear(); this.g.clear(); this.glow.clear(); this.used = 0;
+    this.ground.clear(); this.groundGlow.clear(); this.g.clear(); this.glow.clear(); this.used = 0;
     this.evo = evolution(s, this.hero === 'ren' ? 2 : 1); this.director.tick(s.phase === 'running' ? dt : 0);
     for (const e of s.abilityEvents) if (e.id > this.lastEvent) { this.lastEvent = e.id; this.onEvent(e.kind, e.x, e.y, e.n ?? 0, s, reduced); }
     this.flashes = this.flashes.filter(f => (f.t += dt) < f.dur);
@@ -66,7 +69,11 @@ export class HeroFxView {
     // ---- telegraphs on the ground
     const c = h.act;
     if (c?.act === 'bloodstar') this.reticle(c, s);
-    if (c?.act === 'meteor_rush' && c.hop < c.hops.length) for (let i = c.hop; i < c.hops.length; i++) { const a = i === c.hop ? { x: p.x, y: p.y } : c.hops[i - 1], b = c.hops[i]; this.ground.lineStyle(2, pal.mid, 0.35).lineBetween(a.x, a.y + KAI_GROUND_DY * 0.4, b.x, b.y + KAI_GROUND_DY * 0.4); this.ground.lineStyle(1, pal.core, 0.5).strokeCircle(b.x, b.y + 8, 18 + 3 * Math.sin(s.time * 14)); }
+    if (c?.act === 'meteor_rush' && c.hop < c.hops.length) for (let i = c.hop; i < c.hops.length; i++) {   // each remaining hop: a lit lane flowing to the next landing and a landing ring, the next hop brightest
+      const a = i === c.hop ? { x: p.x, y: p.y } : c.hops[i - 1], b = c.hops[i], dy = KAI_GROUND_DY * 0.4, L = Math.hypot(b.x - a.x, b.y - a.y), near = i === c.hop ? 1 : 0.55;
+      if (L > 8) teleLane(this.ground, this.groundGlow, a.x, a.y + dy, Math.atan2(b.y - a.y, b.x - a.x), L, 22, { c: pal.mid, prog: near, fired: false, flash: 0, clock: s.time, reduced, alpha: 0.7 * near });
+      teleCircle(this.ground, this.groundGlow, b.x, b.y + 8, 20, { c: pal.hot, prog: near, fired: false, flash: 0, clock: s.time + i, reduced, alpha: near }, 0.55);
+    }
     if (c?.act === 'celestial_lance' && !c.released) { const hw = lanceHalfWidth(s, Math.min(2, SORA.e.tiers.reduce((t, v, i) => (c.charge >= v ? i : t), 0) + (p.form === 1 ? 1 : 0)), p.form === 1); this.aimLine(c, hw, s); }
 
     // ---- expanding rings (already resolved or scheduled by the sim)

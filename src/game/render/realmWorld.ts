@@ -12,6 +12,7 @@ import { finisherFor, formKey } from './edgePalette';
 import { bossDamageLevel } from './bodyReaction';
 import { slotPlayer } from '../../sim/CoopSystem';
 import { grayKey } from './vexTint';
+import { teleCircle, teleCone, teleLane } from './teleDraw';
 import { ODY_PROP_INDEX, odyTex } from '../../odyssey/assets';
 
 const hash = (x: number, y: number) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -80,35 +81,28 @@ interface Burst { x: number; y: number; t: number; dur: number; r: number; c: nu
 /** B31B Living Fractures hazard tints (telegraph colour per event hazard) */
 const LF_HAZ: Record<string, number> = { lf_ember: 0xff8a3a, lf_trap: 0xff6a6a, lf_lane: 0x8fd0ff, lf_oath: 0xb18cff, lf_pounce: 0x5fe8ff, lf_blast: 0xff7a3a, lf_ward: 0xc08cff, lf_ambush: 0xffd86a };
 export class B22Overlay {
-  private readonly haz: Phaser.GameObjects.Graphics; private readonly act: Phaser.GameObjects.Graphics; private readonly fxg: Phaser.GameObjects.Graphics;
+  private readonly haz: Phaser.GameObjects.Graphics; private readonly hazA: Phaser.GameObjects.Graphics; private readonly act: Phaser.GameObjects.Graphics; private readonly fxg: Phaser.GameObjects.Graphics;
   private finisherAt = -9; private bursts: Burst[] = []; private evCur = 0; private enemyCur = 0; private lastHp = new Map<number, number>(); private flashes = new Map<number, FlashTrack>(); private clock = 0;
   private readonly scene: Phaser.Scene; private readonly nul: Phaser.GameObjects.Graphics; private readonly imgs = new Map<number, Phaser.GameObjects.Image>(); private used = new Set<number>(); private shiftId = -1; private popCur = 0; private pops: { im: Phaser.GameObjects.Image; t: number; dur: number; size: number; rise: number; fixed?: boolean }[] = []; private phaseOf = new Map<number, number>(); private surge = new Map<number, number>(); private prevPos = new Map<number, { x: number; y: number }>(); private ghosts: { dk?: string; im: Phaser.GameObjects.Image; t: number; dur: number }[] = [];
-  constructor(scene: Phaser.Scene) { this.scene = scene; this.nul = scene.add.graphics().setVisible(false); this.haz = scene.add.graphics().setDepth(5.55); this.act = scene.add.graphics().setDepth(6.5); this.fxg = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); }
+  constructor(scene: Phaser.Scene) { this.scene = scene; this.nul = scene.add.graphics().setVisible(false); this.haz = scene.add.graphics().setDepth(5.55); this.hazA = scene.add.graphics().setDepth(5.56).setBlendMode(Phaser.BlendModes.ADD); this.act = scene.add.graphics().setDepth(6.5); this.fxg = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); }
   private hazardColor(h: Hazard) { return h.tag.startsWith('lf_') ? (LF_HAZ[h.tag] ?? 0xffd86a) : h.echo ? 0x7fe0e8 : h.tag.startsWith('well') ? 0xffcf6a : h.tag === 'shatter' ? 0xf4d78a : h.tag === 'fold' ? 0xb18cff : h.tag === 'lance' || h.tag === 'lance_land' ? 0xf2d27a : h.tag === 'arrival' ? 0xb18cff : h.tag.startsWith('husk') ? 0x6a5cff : h.tag === 'collapse' ? 0xe9c8ff : 0xff5a6a; }
   update(s: GameState, dt: number, reduced: boolean) {
-    this.clock += dt; const hg = this.haz, ag = this.act, fg = this.fxg; hg.clear(); ag.clear(); fg.clear();
+    this.clock += dt; const hg = this.haz, hag = this.hazA, ag = this.act, fg = this.fxg; hg.clear(); hag.clear(); ag.clear(); fg.clear();
     // ---- hazards (every shape the sim can resolve)
     for (const h of s.hazards) {
       if (drawnByClassic(s, h)) continue;
-      const prog = Math.max(0, Math.min(1, 1 - h.delay / Math.max(0.01, h.total))), c = this.hazardColor(h), live = h.fired && (h.activeLeft ?? 0) > 0, flash = h.fired ? Math.max(0, live ? 1 : h.ttl / 0.45) : 0, pulse = 0.5 + 0.5 * Math.sin(this.clock * (h.fired ? 30 : 8 + prog * 14));
+      const prog = Math.max(0, Math.min(1, 1 - h.delay / Math.max(0.01, h.total))), c = this.hazardColor(h), live = h.fired && (h.activeLeft ?? 0) > 0, flash = h.fired ? Math.max(0, live ? 1 : h.ttl / 0.45) : 0;
       const dmgless = h.damage <= 0 && !h.tag.startsWith('well') && !h.tag.startsWith('husk');
       if (h.fired && !live && flash <= 0) continue;
-      const a0 = h.fired ? 0.55 * flash : 0.16 + 0.12 * pulse, aF = h.fired ? 0.5 * flash : 0.18 + 0.4 * prog;
+            const look = { c, prog, fired: h.fired, flash, clock: this.clock, reduced };
       if (h.shape === 'circle' || h.shape === 'sigil') {
-        const r = h.r; hg.lineStyle(h.echo ? 2 : 3, c, h.fired ? flash : 0.85); if (h.echo) { for (let k = 0; k < 16; k += 2) hg.beginPath().arc(h.x, h.y, r, k * Math.PI / 8, (k + 1) * Math.PI / 8).strokePath(); } else hg.strokeCircle(h.x, h.y, r);
-        hg.fillStyle(c, a0); hg.fillCircle(h.x, h.y, r); hg.fillStyle(c, aF); hg.fillCircle(h.x, h.y, h.fired ? r : r * (0.12 + 0.88 * prog));
-        if (h.shape === 'sigil' || dmgless) { hg.lineStyle(2, c, 0.9); hg.strokeCircle(h.x, h.y, r * 0.6); hg.beginPath().moveTo(h.x - r * 0.6, h.y).lineTo(h.x + r * 0.6, h.y).moveTo(h.x, h.y - r * 0.6).lineTo(h.x, h.y + r * 0.6).strokePath(); }
-        if (h.tag.startsWith('well')) { hg.lineStyle(2, c, 0.7); for (let k = 0; k < 3; k++) hg.beginPath().arc(h.x, h.y, r * (0.35 + 0.2 * k), this.clock * (h.tag === 'well_fast' ? 4 : -1.5) + k, this.clock * (h.tag === 'well_fast' ? 4 : -1.5) + k + 2.2).strokePath(); }
-      } else if (h.shape === 'cone') {
-        const a1 = h.ang - h.arc / 2, a2 = h.ang + h.arc / 2, draw = (rr: number, al: number) => { hg.fillStyle(c, al); hg.beginPath().moveTo(h.x, h.y).arc(h.x, h.y, rr, a1, a2).closePath().fillPath(); };
-        draw(h.r, a0); draw(h.r * (h.fired ? 1 : 0.12 + 0.88 * prog), aF); hg.lineStyle(2, c, 0.85); hg.beginPath().moveTo(h.x, h.y).arc(h.x, h.y, h.r, a1, a2).closePath().strokePath();
-      } else if (h.shape === 'lane') {
-        const w = h.w ?? 40, cs = Math.cos(h.ang), sn = Math.sin(h.ang), pts = (len: number) => [new Phaser.Math.Vector2(h.x - sn * w / 2, h.y + cs * w / 2), new Phaser.Math.Vector2(h.x + cs * len - sn * w / 2, h.y + sn * len + cs * w / 2), new Phaser.Math.Vector2(h.x + cs * len + sn * w / 2, h.y + sn * len - cs * w / 2), new Phaser.Math.Vector2(h.x + sn * w / 2, h.y - cs * w / 2)];
-        hg.fillStyle(c, a0); hg.fillPoints(pts(h.r), true); hg.fillStyle(c, aF); hg.fillPoints(pts(h.fired ? h.r : h.r * (0.1 + 0.9 * prog)), true); hg.lineStyle(2, c, 0.9); hg.strokePoints(pts(h.r), true);
-      } else if (h.shape === 'rect') {
-        const x = h.x - (h.w ?? 0) / 2, y = h.y - (h.h ?? 0) / 2; hg.fillStyle(c, a0 + 0.06); hg.fillRect(x, y, h.w ?? 0, h.h ?? 0); hg.fillStyle(c, aF); hg.fillRect(x + 4, y + 4, (h.w ?? 0) - 8, (h.h ?? 0) - 8); hg.lineStyle(3, c, 0.9); hg.strokeRect(x, y, h.w ?? 0, h.h ?? 0);
-        if (!h.fired) { hg.lineStyle(2, c, 0.7); for (let k = 0; k < 5; k++) { const u = (k + 0.5) / 5; hg.beginPath().moveTo(x + (h.w ?? 0) * u, y + 8).lineTo(x + (h.w ?? 0) * (u + 0.05 * pulse), y + (h.h ?? 0) - 8).strokePath(); } }
-      }
+        const r = h.r; teleCircle(hg, hag, h.x, h.y, r, look);
+        if (h.echo && !h.fired) { hag.lineStyle(2, c, 0.85); for (let k = 0; k < 16; k += 2) hag.beginPath().arc(h.x, h.y, r + 5, k * Math.PI / 8, (k + 1) * Math.PI / 8).strokePath(); }
+        if (h.shape === 'sigil' || dmgless) { hag.lineStyle(2, c, 0.9); hag.strokeCircle(h.x, h.y, r * 0.6); hag.beginPath().moveTo(h.x - r * 0.6, h.y).lineTo(h.x + r * 0.6, h.y).moveTo(h.x, h.y - r * 0.6).lineTo(h.x, h.y + r * 0.6).strokePath(); }
+        if (h.tag.startsWith('well')) { hag.lineStyle(2, c, 0.7); for (let k = 0; k < 3; k++) hag.beginPath().arc(h.x, h.y, r * (0.35 + 0.2 * k), this.clock * (h.tag === 'well_fast' ? 4 : -1.5) + k, this.clock * (h.tag === 'well_fast' ? 4 : -1.5) + k + 2.2).strokePath(); }
+      } else if (h.shape === 'cone') teleCone(hg, hag, h.x, h.y, h.ang, h.arc, h.r, look);
+      else if (h.shape === 'lane') teleLane(hg, hag, h.x, h.y, h.ang, h.r, h.w ?? 40, look);
+      else if (h.shape === 'rect') teleLane(hg, hag, h.x - (h.w ?? 0) / 2, h.y, 0, h.w ?? 0, h.h ?? 0, look, false);
     }
     // ---- zones, scheduled effects, marks (authoritative state; drawn for every arena)
     const gz = s.hero === 'vex' && s.player.form === 2, gray = (c: number) => gz ? (c === 0xa070ff ? 0x9aa2ad : c === 0xc58bff ? 0xd5dae2 : c) : c;   // Voidheart Exile: every violet effect colour reads as the form's dark gray
@@ -257,5 +251,5 @@ export class B22Overlay {
     else { g.lineStyle(5, c(0xe6d8ff), 1); g.strokeCircle(x, y - r * 0.4, r); g.strokeCircle(x, y - r * 0.4, r * 0.55); }
     const w = r * 2.2; g.fillStyle(0x000000, 0.75); g.fillRect(x - w / 2, y - r * 2.1, w, 5); g.fillStyle(0xe9c8ff, 1); g.fillRect(x - w / 2, y - r * 2.1, w * f, 5); void s;
   }
-  destroy() { this.pops.forEach(p => p.im.destroy()); for (const im of this.imgs.values()) im.destroy(); for (const d of this.dmgImgs.values()) d.destroy(); this.ghosts.forEach(g => g.im.destroy()); this.nul.destroy(); this.haz.destroy(); this.act.destroy(); this.fxg.destroy(); }
+  destroy() { this.pops.forEach(p => p.im.destroy()); for (const im of this.imgs.values()) im.destroy(); for (const d of this.dmgImgs.values()) d.destroy(); this.ghosts.forEach(g => g.im.destroy()); this.nul.destroy(); this.haz.destroy(); this.hazA.destroy(); this.act.destroy(); this.fxg.destroy(); }
 }

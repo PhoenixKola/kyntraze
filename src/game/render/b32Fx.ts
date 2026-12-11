@@ -8,6 +8,7 @@ import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { blocked } from '../../sim/CollisionSystem';
 import { blueKey } from './vexTint';
 import { ImpactDirector } from './impactDirector';
+import { teleCircle, teleLane } from './teleDraw';
 
 export const B32_FX = ['kl_arc', 'kl_fork', 'kl_snap', 'kl_coil', 'kl_web', 'kl_strike', 'ki_star', 'ki_crack', 'ki_crescent', 'ki_ring', 'ki_claw', 'ki_comet', 'ks_cut', 'ks_shards', 'ks_sigil', 'ks_fall', 'ks_wisp', 'ks_reticle',
   'sc_s', 'sc_m', 'sc_l', 'sc_feather', 'sc_bar', 'sc_star', 'rf_claws', 'rf_fist', 'rf_front', 'rf_crater', 'rf_cross', 'rf_cinders', 'vv_tear', 'vv_seal', 'vv_crescent', 'vv_blade', 'vv_ripple', 'vv_flash'] as const;
@@ -20,10 +21,10 @@ interface PopOpt { depth?: number; blend?: Phaser.BlendModes; rot?: number; orig
 const MAX_POPS = 140;
 
 export class B32Fx {
-  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private readonly director = new ImpactDirector();
+  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private ga: Phaser.GameObjects.Graphics; private lastEvent = 0; private readonly director = new ImpactDirector();
   private shake = 0; private beat = 0; private surgeClock = 0; private reticle: Phaser.GameObjects.Image | null = null; private echoSigil: Phaser.GameObjects.Image | null = null;
   private bars: Phaser.GameObjects.Image[] = []; private seen = new Set<number>();
-  constructor(private readonly scene: Phaser.Scene) { this.g = scene.add.graphics().setDepth(3.65); }
+  constructor(private readonly scene: Phaser.Scene) { this.g = scene.add.graphics().setDepth(3.65); this.ga = scene.add.graphics().setDepth(3.66).setBlendMode(Phaser.BlendModes.ADD); }
   takeHitstop() { return this.director.take(); }
   takeShake() { const v = this.shake; this.shake = 0; return v; }
   private has(n: string) { return this.scene.textures.exists(b32Key(n)); }
@@ -40,7 +41,7 @@ export class B32Fx {
   private kick(v: number, reduced: boolean) { if (!reduced) this.shake = Math.max(this.shake, v); }
 
   update(dt: number, s: GameState, reduced: boolean, crowded: boolean) {
-    this.g.clear(); this.director.tick(s.phase === 'running' ? dt : 0);
+    this.g.clear(); this.ga.clear(); this.director.tick(s.phase === 'running' ? dt : 0);
     const p = s.player, k = s.hx.kk, gl = crowded ? 0.6 : 1, R = Math.random;
     for (const ev of s.abilityEvents) if (ev.id > this.lastEvent) { this.lastEvent = ev.id; this.onEvent(ev, s, reduced, gl); }
     // ---- pops
@@ -59,8 +60,8 @@ export class B32Fx {
       const pts: { x: number; y: number; last: boolean }[] = [];
       for (let j = 0; j < left; j++) { for (let sub = 0; sub < 4; sub++) { const nx = x + c.dirX * METEOR.step / 4, ny = y + c.dirY * METEOR.step / 4; if (blocked(nx, ny, p.radius)) break; x = nx; y = ny; } pts.push({ x: x + c.dirX * 30, y: y + c.dirY * 30, last: k.meteorBeat + j === METEOR.beats - 1 }); }
       const pulse = 0.5 + 0.5 * Math.sin(s.time * 24);
-      if (pts.length) this.g.lineStyle(2, 0xffc24a, 0.3 + 0.2 * windup).lineBetween(p.x, p.y + 18, pts[pts.length - 1].x, pts[pts.length - 1].y + 18);
-      for (const q of pts) { const r = q.last ? METEOR.finalReach : METEOR.reach; this.g.lineStyle(q.last ? 3 : 2, q.last ? 0xff6a2a : 0xffc24a, (0.4 + 0.35 * pulse) * (0.4 + 0.6 * windup)).strokeEllipse(q.x, q.y + 18, r * 2, r * 0.95); if (q.last) { this.g.fillStyle(0xff5a1a, 0.06 + 0.1 * windup).fillEllipse(q.x, q.y + 18, r * 2, r * 0.95); } }
+      if (pts.length) { const e = pts[pts.length - 1], L = Math.hypot(e.x - p.x, e.y - p.y); if (L > 8) teleLane(this.g, this.ga, p.x, p.y + 18, Math.atan2(e.y - p.y, e.x - p.x), L, 30, { c: 0xffb03a, prog: windup, fired: false, flash: 0, clock: s.time, reduced, alpha: 0.75 }); }   // the drive lane: the charge flows toward the committed end point
+      pts.forEach((q, j) => { const r = q.last ? METEOR.finalReach : METEOR.reach; teleCircle(this.g, this.ga, q.x, q.y + 18, r, { c: q.last ? 0xff6a2a : 0xffc24a, prog: q.last ? windup : Math.min(1, windup * (1 + 0.3 * (pts.length - j))), fired: false, flash: 0, clock: s.time + j, reduced, alpha: q.last ? 1 : 0.55 + 0.2 * pulse }, 0.475); });   // every beat point at its real reach; the last, heaviest one fully lit
       if (c.t < METEOR.windup && !reduced) { this.pop('kl_coil', p.x - c.dirX * 8, p.y + MID, 90 + 40 * windup, 0.1, { depth: 10.5, rot: ang(c.dirX, c.dirY), a: 0.4 + 0.6 * windup, fade: 'snap' }); if (Math.random() < 0.4) this.pop('kl_snap', p.x + (Math.random() - 0.5) * 40, p.y + MID + (Math.random() - 0.5) * 40, 46, 0.12, { depth: 10.6, rot: Math.random() * 6.28 }); }
     }
     // ---- Silver Echo: persistent sigil under the double and a reticle on the target it has chosen
@@ -166,5 +167,5 @@ export class B32Fx {
     }
     void gl; void od; void ECHO; void this.seen;
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; this.reticle?.destroy(); this.echoSigil?.destroy(); for (const b of this.bars) b.destroy(); this.g.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; this.reticle?.destroy(); this.echoSigil?.destroy(); for (const b of this.bars) b.destroy(); this.g.destroy(); this.ga.destroy(); }
 }
