@@ -9,3 +9,24 @@ export function kick(cam: Phaser.Cameras.Scene2D.Camera, ms: number, intensity: 
   active.set(cam, { until: now + ms, k: intensity });
   cam.shake(ms, intensity, true);
 }
+
+/** P03 camera policy: the one owner of every camera shake in a Rush scene. Every renderer keeps calling `camera.shake`, and this shim enforces the budget:
+ *  Reduced Effects / prefers-reduced-motion means no shake at all; co-op and online play are calmer (shared framing); intensity and length are capped;
+ *  a weaker shake never cuts a stronger one short; repeated light shakes are rate-limited so ordinary hits never buzz the screen. */
+export const SHAKE_POLICY = { cap: 0.0075, maxMs: 450, light: 0.0022, lightGapMs: 120, coopScale: 0.6 } as const;
+export interface ShakeGate { reduced(): boolean; shared(): boolean }
+export function shakeDecision(prev: { until: number; k: number; lightAt: number }, now: number, ms: number, intensity: number, gate: { reduced: boolean; shared: boolean }) {
+  if (gate.reduced) return null;
+  const k = Math.min(SHAKE_POLICY.cap, intensity * (gate.shared ? SHAKE_POLICY.coopScale : 1)), d = Math.min(SHAKE_POLICY.maxMs, ms);
+  if (now < prev.until && k < prev.k) return null;
+  if (k < SHAKE_POLICY.light) { if (now - prev.lightAt < SHAKE_POLICY.lightGapMs) return null; prev.lightAt = now; }
+  prev.until = now + d; prev.k = k; return { ms: d, k };
+}
+export function installShakePolicy(cam: Phaser.Cameras.Scene2D.Camera, gate: ShakeGate) {
+  const orig = cam.shake.bind(cam), st = { until: 0, k: 0, lightAt: -1e9 };
+  (cam as unknown as { shake: typeof cam.shake }).shake = ((duration?: number, intensity?: number | Phaser.Math.Vector2, _force?: boolean, cb?: Phaser.Types.Cameras.Scene2D.CameraShakeCallback, ctx?: unknown) => {
+    const i = typeof intensity === 'number' ? intensity : intensity ? Math.max(intensity.x, intensity.y) : 0.005;
+    const d = shakeDecision(st, performance.now(), duration ?? 100, i, { reduced: gate.reduced(), shared: gate.shared() });
+    return d ? orig(d.ms, d.k, true, cb, ctx) : cam;
+  }) as typeof cam.shake;
+}

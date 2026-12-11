@@ -23,6 +23,11 @@ PAL = {
  "vex-f2": ("desaturated charcoal and void black with a thin bright white rim, cold", "a dark void shard with a sharp white rim", "void exile"),
  "astra-f1": ("silver and cool teal with ivory highlights", "a small orbiting silver-teal blade fragment", "orbital gravity"),
  "astra-f2": ("molten gold and ivory with teal glints", "a curved molten-gold debris fragment", "imperial gravity"),
+ "kai": ("bright cobalt blue and cyan with a white core", "a small blue comet streak", "kinetic comet"),
+ "ren": ("hot orange and red with a yellow-white core", "a short orange fist-impact flare", "fiery brawler"),
+ "sora": ("cyan and aqua-white with a thin teal edge", "a slim glowing cyan needle of light", "azure precision"),
+ "vex": ("muted violet and steel grey with a pale lilac edge", "a thin pale violet blade-cut line", "quiet blade"),
+ "astra": ("warm gold with deep violet-black gravity shadow", "a small golden crescent shard", "gravity sovereign"),
 }
 GLOW = ["wake", "launch", "shock", "accent", "spark", "ring", "flare", "trail"]
 MAT = ["crack", "dust", "debris", "scorch"]

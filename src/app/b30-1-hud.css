@@ -41,14 +41,14 @@
 @keyframes s-exit { from { opacity: .45; } to { opacity: 1; } }
 
 /* Overdrive mantle: authored beast, tail / body / head on separate clocks, outside the row */
-.mantle { position: absolute; left: -5%; right: -5%; bottom: calc(100% - 22px); aspect-ratio: 3.3 / 1; pointer-events: none; z-index: 0; opacity: .94; filter: drop-shadow(0 0 calc(8 * var(--u)) color-mix(in srgb, var(--hf) 55%, transparent)); }
+.mantle { position: absolute; left: 50%; width: min(46%, calc(150 * var(--u))); margin-left: calc(min(46%, calc(150 * var(--u))) / -2); bottom: calc(100% - 4 * var(--u)); aspect-ratio: 3.3 / 1; pointer-events: none; z-index: 0; opacity: .82; filter: drop-shadow(0 0 calc(8 * var(--u)) color-mix(in srgb, var(--hf) 55%, transparent)); }
 .mantle.out { animation: m-out .5s ease-in forwards; }
 .mantle .seg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
 .mantle .seg.tail { clip-path: inset(0 64% 0 0); transform-origin: 36% 58%; animation: m-in .6s ease-out both, m-tail 2.4s ease-in-out .6s infinite alternate; }
 .mantle .seg.body { clip-path: inset(0 31% 0 30%); transform-origin: 50% 55%; animation: m-in .6s ease-out both, m-body 3.1s ease-in-out .6s infinite alternate; }
 .mantle .seg.head { clip-path: inset(0 0 0 66%); transform-origin: 66% 62%; animation: m-in .6s ease-out both, m-head 2.8s ease-in-out .6s infinite alternate; }
 .mantle .seg.whole { animation: m-in .6s ease-out both, m-body 3.4s ease-in-out .6s infinite alternate; }
-.mantle.compact { left: 0; right: 0; bottom: calc(100% - 4px); opacity: .85; }
+.mantle.compact { width: min(60%, calc(90 * var(--u))); margin-left: calc(min(60%, calc(90 * var(--u))) / -2); bottom: calc(100% - 2px); opacity: .78; }
 .b-fox .seg.tail { animation-duration: .6s, 1.5s; } .b-fox .seg.head { animation-name: m-in, m-claw; animation-duration: .6s, 2.2s; }
 .b-phoenix .seg.head { animation-name: m-in, m-wing; animation-duration: .6s, 2.1s; } .b-phoenix .seg.body { animation-name: m-in, m-wing; animation-duration: .6s, 2.6s; }
 .b-comet { animation: m-zap 2.3s steps(1) infinite; }
@@ -91,3 +91,5 @@
 .b-eventide .seg.head { animation-name: m-in, m-wing; animation-duration: .6s, 2.1s; } .b-eventide .seg.body { animation-name: m-in, m-wing; animation-duration: .6s, 2.6s; }
 .hud-slots[data-form='ren2'] { --hf: #ff9a3c; } .hud-slots[data-form='sora2'] { --hf: #f0b8d8; }
 .hud-health.solo[data-form='ren2'] { --hf: #ff9a3c; } .hud-health.solo[data-form='sora2'] { --hf: #f0b8d8; }
+/* P03: the form name stays legible over every Drive fill colour (gold Empress, white Apex) at 960x540 and below */
+.bar-form span { text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 0 calc(4 * var(--u)) rgba(0, 0, 0, .95); }

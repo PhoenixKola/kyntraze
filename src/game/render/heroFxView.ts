@@ -136,9 +136,13 @@ export class HeroFxView {
   private reticle(c: HeroCast, s: GameState) {
     const pal = PAL.ren, fl0 = REN.r.windup, fl1 = REN.r.windup + REN.r.flight, R = REN.r.radius * s.mods.sphereRadius;
     if (c.t >= fl1) return; const u = Math.min(1, c.t / fl1), pulse = 0.5 + 0.5 * Math.sin(s.time * 18);
-    this.ground.lineStyle(2, pal.hot, 0.55 + 0.3 * pulse).strokeEllipse(c.tx, c.ty + 6, R * 2, R * 1.1);
-    this.ground.fillStyle(pal.deep, 0.06 + 0.07 * u).fillEllipse(c.tx, c.ty + 6, R * 2, R * 1.1);
-    this.glow.lineStyle(3, pal.core, 0.5 + 0.4 * u).strokeEllipse(c.tx, c.ty + 6, R * 2 * (1 - 0.35 * u), R * 1.1 * (1 - 0.35 * u));
+    // P03: the landing zone is the real radius, drawn as crimson rotating arc segments (not a plain white outline) with an inner ring that tightens onto the
+    // impact moment and a dark core that deepens, so the coming crater reads as weight rather than a UI circle
+    const cx = c.tx, cy = c.ty + 6, ry = 0.55, rot = s.time * 1.6;
+    this.ground.fillStyle(pal.deep, 0.08 + 0.12 * u).fillEllipse(cx, cy, R * 2, R * 2 * ry);
+    this.ground.fillStyle(pal.dark, 0.1 + 0.25 * u * u).fillEllipse(cx, cy, R * 0.9 * (0.6 + 0.4 * u), R * 0.9 * ry * (0.6 + 0.4 * u));
+    for (let k = 0; k < 8; k++) { const a0 = rot + (k / 8) * Math.PI * 2, a1 = a0 + Math.PI / 8 * (0.7 + 0.25 * u); this.ground.lineStyle(2.5, pal.mid, 0.5 + 0.3 * pulse); this.ground.beginPath(); for (let t = 0; t <= 6; t++) { const a = a0 + (a1 - a0) * (t / 6); const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R * ry; if (t === 0) this.ground.moveTo(px, py); else this.ground.lineTo(px, py); } this.ground.strokePath(); }
+    const k2 = 1 - 0.55 * u; this.glow.lineStyle(2 + 2 * u, pal.hot, 0.35 + 0.5 * u).strokeEllipse(cx, cy, R * 2 * k2, R * 2 * ry * k2);
     if (c.t >= fl0) this.ground.fillStyle(0x000000, 0.25).fillEllipse(s.player.x, c.ty + 10, 36, 14);
   }
   private aimLine(c: HeroCast, hw: number, s: GameState) {
@@ -146,13 +150,15 @@ export class HeroFxView {
     this.put('sl_beam2', o.x, o.y, len / 1572, a, { rot: Math.atan2(c.dirY, c.dirX), ox: 0, sy: (hw * 1.5) / 40, depth: 3.9 });   // the damage lane, drawn as faint beam art on the floor
   }
   private bolt(x: number, y: number, vx: number, vy: number, k: number, form: boolean) {
-    const ang = Math.atan2(vy, vx), vol = k > 1; this.put(vol ? 'sm_volley' : 'sm_needle', x, y, (vol ? 118 : 54) / (vol ? 371 : 359) * (form ? 1.15 : 1), 1, { rot: ang, ox: 1, depth: 11.2 });
+    const ang = Math.atan2(vy, vx), vol = k > 1; this.put(vol ? 'sm_volley' : 'sm_needle', x, y, (vol ? 118 : 64) / (vol ? 371 : 359) * (form ? 1.15 : 1), 1, { rot: ang, ox: 1, depth: 11.2 });
+    if (!vol) { const sp = Math.hypot(vx, vy) || 1, ux = vx / sp, uy = vy / sp; this.glow.lineStyle(5, PAL.sora.mid, 0.3).lineBetween(x - ux * 52, y - uy * 52, x - ux * 8, y - uy * 8); this.glow.lineStyle(2, PAL.sora.core, 0.8).lineBetween(x - ux * 30, y - uy * 30, x - ux * 4, y - uy * 4); }   // P03: a tapered light tail so a needle reads in motion at gameplay zoom
     if (vol) { const sp = Math.hypot(vx, vy) || 1, tl = 95, tx = x - (vx / sp) * tl, ty = y - (vy / sp) * tl; this.glow.lineStyle(9, PAL.sora.mid, 0.28).lineBetween(tx, ty, x, y); this.glow.lineStyle(3.5, PAL.sora.core, 0.85).lineBetween(tx + (x - tx) * 0.3, ty + (y - ty) * 0.3, x, y); this.put('sl_orb1', x, y, 34 / 161, 0.9, { depth: 11.3 }); }
     if (form) this.put('sm_afterimage', x, y, 46 / 392, 0.45, { rot: ang, ox: 1, depth: 11.1 });
   }
   private orb(x: number, y: number, k: number, hot: boolean, s: GameState, tx: number, ty: number) {
     const pulse = 0.9 + 0.1 * Math.sin(s.time * 20 + x);
-    this.put('sl_orb2', x, y, (hot ? 38 : 30) * k * pulse / 335, 1, { rot: s.time * 3 + x, depth: 11.3 });
+    this.put('sl_orb1', x, y, (hot ? 74 : 58) * k * pulse / 161, 0.32, { depth: 11.25 });   // P03: soft halo, the orb reads as gathered energy rather than a dot
+    this.put('sl_orb2', x, y, (hot ? 42 : 36) * k * pulse / 335, 1, { rot: s.time * 3 + x, depth: 11.3 });
     if (hot) { this.glow.lineStyle(1.5, PAL.sora.hot, 0.35).lineBetween(x, y, tx, ty); this.ground.lineStyle(1, PAL.sora.core, 0.6).strokeEllipse(tx, ty + 6, 26, 14); }
   }
   private lance(c: HeroCast, s: GameState, calm: boolean) {
