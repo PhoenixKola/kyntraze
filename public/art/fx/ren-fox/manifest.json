@@ -757,5 +757,29 @@
    96,
    96
   ]
+ },
+ "tails_back": {
+  "frames": 4,
+  "sizes": [
+   [
+    460,
+    493
+   ],
+   [
+    460,
+    493
+   ],
+   [
+    460,
+    493
+   ],
+   [
+    460,
+    493
+   ]
+  ],
+  "blend": "add",
+  "anchor": "spine base = bottom centre; seen from behind, nine tails fanned symmetrically (north-facing mantle)",
+  "source": "art/p03/fx/ren-fox/tails-back.png"
  }
 }

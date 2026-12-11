@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { REN_E, REN_OD, REN_Q, REN_R, REN_V } from '../../content/renCombat';
 
-export const RF_SETS = ['head_side', 'head_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisps', 'wisp_arc', 'tails_only', 'paw_only'] as const;
+export const RF_SETS = ['head_side', 'head_back', 'tails_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisps', 'wisp_arc', 'tails_only', 'paw_only'] as const;
 export const RF_NAMES = RF_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const rfKey = (n: string) => `rf-${n}`; export const rfUrl = (n: string) => `/art/fx/ren-fox/${n}.png`;
 type RfSet = (typeof RF_SETS)[number];
@@ -131,11 +131,11 @@ export class RenFox {
     if (A * this.wS > 0.01 && this.tex(this.front, 'tails_flare', charging ? 0 : this.lunge > 0.1 ? 3 : 1 + (Math.floor(this.clock * 2.5) & 1))) {
       const k = (165 * sc * breath) / this.front.height; this.front.setVisible(true).setOrigin(0.5, 0.97).setPosition(Math.round(this.lx), Math.round(this.ly + 2 * sc)).setScale(k * (2 - this.squash), k * this.squash).setAlpha(A * this.wS);
     } else this.front.setVisible(false);
-    // north: ears and mane above Ren's head, tails rising in a fan behind him
-    if (A * this.wN > 0.01 && this.tex(this.back, 'head_back', Math.floor(this.clock * 4))) {
-      const k = (96 * sc * breath) / this.back.width; this.back.setVisible(true).setOrigin(0.5, 0.9).setPosition(Math.round(this.lx), Math.round(this.ly - 86 * sc)).setScale(k).setAlpha(A * this.wN * 1.1);
-      for (let i = 0; i < 2; i++) { const im = this.halo[i]; if (!this.tex(im, 'tails_only', fr + i * 2)) continue; const sway = Math.sin(this.clock * 2.2 + i * 2.1) * 0.22 + (i ? 0.42 : -0.42) + lean; im.setVisible(true).setOrigin(1, 0.5).setPosition(Math.round(this.lx), Math.round(this.ly - 40 * sc)).setScale((150 * sc * breath) / im.width * (i ? -1 : 1)).setRotation(Math.PI / 2 * (i ? -1 : 1) + sway * (i ? -1 : 1)).setAlpha(A * this.wN * 0.75); }
-    } else { this.back.setVisible(false); this.halo[0].setVisible(false); this.halo[1].setVisible(false); }
+    // north (Overdrive, facing away): the whole fox seen from behind, standing just beyond Ren with its nine tails fanned symmetrically round his shoulders (P03: replaces a mane over his head and two tails turned sideways)
+    if (A * this.wN > 0.01 && this.tex(this.back, 'tails_back', charging ? 0 : this.lunge > 0.1 ? 2 : (Math.floor(this.clock * 3) & 1) ? 1 : 3)) {
+      const k = (175 * sc * breath) / this.back.height; this.back.setVisible(true).setOrigin(0.5, 0.96).setPosition(Math.round(this.lx), Math.round(this.ly - 4 * sc)).setScale(k * (2 - this.squash), k * this.squash).setRotation(lean * 0.5).setAlpha(A * this.wN * 1.1);
+    } else this.back.setVisible(false);
+    this.halo[0].setVisible(false); this.halo[1].setVisible(false);
     // ground pressure under the beast
     if (this.amt > 0.05 && this.tex(this.ground, 'ground_ring', 1 + (Math.floor(this.clock * 3) & 1))) this.ground.setVisible(true).setPosition(Math.round(this.lx), Math.round(this.ly + 4)).setScale((170 * sc * (1 + 0.05 * Math.sin(this.clock * 3.4))) / this.ground.width).setAlpha(this.amt * 0.3 * calm); else this.ground.setVisible(false);
     this.fan.setVisible(false);   // flight keeps only the silhouette: no tail fan behind the lifted body

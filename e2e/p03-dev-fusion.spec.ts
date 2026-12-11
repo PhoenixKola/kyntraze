@@ -25,6 +25,7 @@ for (const { hero, form, look } of LIST) test(`${hero} form ${form} look ${look}
   await page.waitForTimeout(300); await page.keyboard.press('KeyG');
   for (let k = 0; k < 18; k++) { await sample(); await page.waitForTimeout(100); }   // merge
   for (let k = 0; k < 4; k++) { await page.keyboard.press('KeyQ'); await sample(); await hold(page, ['KeyD'], 250); await page.keyboard.press('KeyE'); await sample(); await hold(page, ['KeyA'], 250); }   // active combat
+  for (const k of ['KeyW', 'KeyW', 'KeyS', 'KeyA']) { await hold(page, [k], 400); await sample(); }   // facings: north, south, west
   await qa(page, 's.player.flyCd = 0; s.player.drive = 100;'); await page.keyboard.press('AltLeft'); for (let k = 0; k < 6; k++) { await sample(); await hold(page, [k < 3 ? 'KeyD' : 'KeyW'], 150); } await page.keyboard.press('AltLeft');   // fused flight
   for (let k = 0; k < 6; k++) { await sample(); await page.waitForTimeout(100); }
   await qa(page, 's.player.odT = Math.min(s.player.odT, 0.4);');   // labelled: expiry shortened
