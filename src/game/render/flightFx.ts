@@ -21,10 +21,11 @@ export type P03Fx = (typeof P03_FX)[number];
 export const p03FxKey = (form: string, n: string) => `p03fx-${form}-${n}`;
 export const p03FxUrl = (form: string, n: string) => `/art/fx/p03/${form}/${n}.png`;
 /** the form folders that ship a P03 element set (a form without one draws no flight effects rather than requesting missing files) */
-export const P03_FX_FORMS: ReadonlySet<string> = new Set(['kai-f1', 'kai-f2', 'kai-f3', 'ren-f1', 'ren-f2', 'sora-f1', 'sora-f2', 'vex-f1', 'vex-f2', 'astra-f1', 'astra-f2']);
+export const P03_FX_FORMS: ReadonlySet<string> = new Set(['kai', 'ren', 'sora', 'vex', 'astra', 'kai-f1', 'kai-f2', 'kai-f3', 'ren-f1', 'ren-f2', 'sora-f1', 'sora-f2', 'vex-f1', 'vex-f2', 'astra-f1', 'astra-f2']);
 
 /** the ribbon colours of a form (core and edge), matched to its element art */
 const RIBBON: Record<string, [number, number]> = {
+  kai: [0xe0f0ff, 0x2f7aff], ren: [0xffe0a0, 0xff5a1e], sora: [0xe8ffff, 0x2ad0d8], vex: [0xf0e8ff, 0x9a88c8], astra: [0xfff0c0, 0xd8a030],
   'kai-f1': [0xffe0a0, 0xff7a1e], 'kai-f2': [0xfff4b0, 0xffc21a], 'kai-f3': [0xffffff, 0xb8c8e0], 'ren-f1': [0xffb0a0, 0xd81e2a], 'ren-f2': [0xffc890, 0x5a4a48],
   'sora-f1': [0xe8f6ff, 0x3a9cff], 'sora-f2': [0xfff0ff, 0xc890e8], 'vex-f1': [0xf0d8ff, 0x8a4cf0], 'vex-f2': [0xffffff, 0x3a3e48], 'astra-f1': [0xf2fffc, 0x58c8bc], 'astra-f2': [0xfff2c8, 0xe8a82a],
 };
@@ -43,7 +44,8 @@ export interface FlightFxIn { dt: number; view: FlightView; motion: MotionView; 
 
 export class FlightFx {
   private readonly pool: FxPool; private readonly g: Phaser.GameObjects.Graphics;
-  private readonly wake = new Ribbon(16); private clock = 0;
+  private readonly wake = new Ribbon(16); private readonly smear = new Ribbon(10); private clock = 0;
+  private gPeak = 0; private gDx = 0; private gDy = 0; private wasDash = false; private skidT = 0; private stepT = 0;
   private trailT = 0; private accentT = 0; private sparkT = 0; private downT = 0; private shake = 0; private lastForm: string | null = null;
   constructor(private readonly scene: Phaser.Scene, private readonly mine: boolean) { this.pool = new FxPool(scene, 90); this.g = scene.add.graphics().setDepth(9.45).setBlendMode(Phaser.BlendModes.ADD); }
   /** camera kick requests of this frame (a partner's flight never shakes the shared camera) */
@@ -91,8 +93,33 @@ export class FlightFx {
         this.shake = Math.max(this.shake, 0.0042);
       }
     }
+    if (v.phase === 'ground') this.ground(i, f, dt, sc, core, edge, calm); else { this.smear.clear(); this.wasDash = false; this.gPeak = 0; }
     if (v.touchdown) { this.put(f, 'dust', { x: i.x, y: i.gy + 6, depth: 4.2, life: 0.45, s0: 0.16 * sc, s1: 0.38 * sc, a0: 0.75, a1: 0 }); this.put(f, 'ring', { x: i.x, y: i.gy + 4, depth: 4.3, life: 0.28, s0: 0.12 * sc, s1: 0.34 * sc, a0: 0.6, a1: 0 }); }
     this.pool.update(dt);
+  }
+  /** P03 ground motion beats, all read from the measured motion sample (never from input): a push-off puff when a run starts from rest, a skid when a run
+   *  stops hard or reverses, a dust kick and a tapered low smear through a dash, and a brake puff where the dash ends. Small and short so crowds stay readable. */
+  private ground(i: FlightFxIn, f: string, dt: number, sc: number, core: number, edge: number, calm: boolean) {
+    const m = i.motion, sp = m.speed, dash = m.kind === 'dash', fy = i.gy + 4;
+    if (dt <= 0) return;
+    this.skidT = Math.max(0, this.skidT - dt); this.stepT = Math.max(0, this.stepT - dt);
+    const ux = sp > 1 ? m.vx / sp : 0, uy = sp > 1 ? m.vy / sp : 0, puff = (x: number, y: number, s: number, a: number, vx = 0, vy = 0) => this.put(f, 'dust', { x, y, vx, vy, depth: 4.2, life: 0.42, s0: s * 0.5 * sc, s1: s * sc, sy: 0.7, a0: a, a1: 0 });
+    if (m.kind === 'teleport') { this.smear.clear(); this.wasDash = false; this.gPeak = 0; return; }
+    if (dash && !this.wasDash) {   // dash start: dust kicked back from the planted foot, a short ring
+      puff(i.x - ux * 10 * sc, fy, 0.3, 0.85, -ux * 70, -uy * 30); this.put(f, 'ring', { x: i.x, y: fy, depth: 4.3, life: 0.22, s0: 0.08 * sc, s1: 0.26 * sc, a0: calm ? 0.35 : 0.6, a1: 0 }); this.smear.clear();
+    }
+    if (dash) { this.smear.push(i.x, i.bodyY - 22 * sc, this.clock); this.smear.draw(this.g, this.clock, 0.12, 6 * sc, calm ? 0.25 : 0.5, core, edge); }
+    else if (this.wasDash) {   // dash end: the body catches itself, dust thrown forward along the travel
+      const bx = this.gDx, by = this.gDy; puff(i.x + bx * 8 * sc, fy, 0.26, 0.8, bx * 60, by * 25); if (!calm) this.put(f, 'spark', { x: i.x + bx * 12 * sc, y: fy - 2, life: 0.16, depth: 9.5, s0: 0.12 * sc, s1: 0.03 * sc, a0: 0.9, a1: 0 });
+      this.smear.draw(this.g, this.clock, 0.12, 6 * sc, calm ? 0.25 : 0.5, core, edge); this.skidT = 0.2;
+    } else this.smear.draw(this.g, this.clock, 0.12, 6 * sc, calm ? 0.25 : 0.5, core, edge);
+    if (!dash) {
+      if (this.gPeak < 30 && sp > 70 && this.stepT <= 0) { puff(i.x - ux * 8 * sc, fy, 0.18, 0.55, -ux * 40, -uy * 15); this.stepT = 0.3; }   // push-off from rest
+      const dot = ux * this.gDx + uy * this.gDy;
+      if (this.skidT <= 0 && this.gPeak > 110 && ((sp < 35) || (sp > 50 && dot < -0.35))) { puff(i.x + this.gDx * 10 * sc, fy, 0.22, 0.65, this.gDx * 45, this.gDy * 18); this.skidT = 0.35; }   // a hard stop or a reversal skids
+    }
+    if (sp > 60) { this.gDx = ux; this.gDy = uy; }
+    this.gPeak = Math.max(sp, this.gPeak - dt * 420); this.wasDash = dash;
   }
   destroy() { this.pool.clear(); this.g.destroy(); }
 }

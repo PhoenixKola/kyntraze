@@ -190,7 +190,7 @@ export class EntityRenderer {
   /** P03: the shared flight effects of this fighter, placed from the drawn body (feet at the sprite origin) and the ground point */
   private flightFxStep(state: GameState, dt: number, reduced: boolean) {
     const p = state.player; this.flightFx ??= new FlightFx(this.scene, !this.partner);
-    let folder: string | null = null; try { folder = p.form >= 1 ? animFolder(state.hero, p.form, 'rush') : null; } catch { folder = null; }
+    let folder: string | null = null; try { folder = animFolder(state.hero, p.form, 'rush'); } catch { folder = null; }
     this.flightFx.update({ dt, view: this.flightV, motion: this.motionS.view, form: folder && P03_FX_FORMS.has(folder) ? folder : null, hero: state.hero, formIndex: p.form, x: Math.round(p.x), gy: Math.round(p.y + KAI_GROUND_DY), bodyY: this.hero.y, scale: this.baseScale, reduced, crowded: state.enemies.length > 45, running: state.phase === 'running' });
     const sh = this.flightFx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(120, sh);
   }
@@ -352,14 +352,14 @@ export class EntityRenderer {
   }
   /** Afterimages behind a rushing / dashing hero: pooled copies of the current frame, additive and tinted (crimson for Ren, blue-white for Sora), fading in ~0.28 s. */
   private ghostTrail(state: GameState, dt: number, x: number, y: number, hero: 'ren' | 'sora' | 'kai', reduced: boolean) {
-    const p = state.player, surge = state.hero === 'kai' && (state.hx.kk?.surge ?? 0) > 0 && Math.hypot(p.vx, p.vy) > 20, fast = surge || (state.hero !== 'kai' && (state.hx.act?.act === 'meteor_rush' || ((state.hero === 'ren' || state.hero === 'sora') && p.form >= 1 && (state.hx.act?.act === 'scarlet_rampage')) || p.dashRemaining > 0)), cap = reduced ? 3 : 8;
+    const p = state.player, surge = state.hero === 'kai' && (state.hx.kk?.surge ?? 0) > 0 && Math.hypot(p.vx, p.vy) > 20, fast = surge || (state.hero !== 'kai' && (state.hx.act?.act === 'meteor_rush' || ((state.hero === 'ren' || state.hero === 'sora') && p.form >= 1 && (state.hx.act?.act === 'scarlet_rampage')) || p.dashRemaining > 0)), cap = reduced ? 2 : 3;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && this.hero.visible) {
-      this.ghostClock = p.form ? 0.028 : 0.04;
+      this.ghostClock = 0.06;
       let g = this.ghosts.find(q => q.life <= 0); if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, this.hairLayer.srcKey || this.hero.texture.key, 0).setScale(this.hero.scaleX).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
-      if (g) { g.life = 0.28; g.spr.setTexture(this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setPosition(x, y).setTint(surge ? 0x4fb8ff : state.hero === 'vex' ? vexTint(state.player.form).ghost : hero === 'ren' ? (state.player.form === 2 ? 0xc8793a : 0xff3a2e) : state.player.form === 2 ? 0xf0b8d8 : 0x6fc8ff); g.spr.tintMode = Phaser.TintModes.FILL; }
+      if (g) { g.life = 0.16; g.spr.setTexture(this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setPosition(x, y).setTint(surge ? 0x4fb8ff : state.hero === 'vex' ? vexTint(state.player.form).ghost : hero === 'ren' ? (state.player.form === 2 ? 0xc8793a : 0xff3a2e) : state.player.form === 2 ? 0xf0b8d8 : 0x6fc8ff); g.spr.tintMode = Phaser.TintModes.FILL; }
     }
-    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.28) * (p.form ? 0.55 : 0.4)); } else g.spr.setVisible(false); }
+    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.16) * (p.form ? 0.45 : 0.32)); } else g.spr.setVisible(false); }
   }
   private syncWorld(state: GameState, deltaMs: number, reducedEffects: boolean) {
     if (this.partner) return;

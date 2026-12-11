@@ -127,7 +127,7 @@ export class BootScene extends Phaser.Scene {
       }
       this.registry.set(HERO_ANCHORS_KEY(h), this.cache.json.get(HERO_ANCHORS_KEY(h)));
     }
-    for (const h of this.fighters) for (let st = 1; st < stageCount(h); st++) { let folder = ''; try { folder = animFolder(h, st, 'rush'); } catch { continue; } if (P03_FX_FORMS.has(folder)) for (const n of P03_FX) this.load.image(p03FxKey(folder, n), p03FxUrl(folder, n)); }   // P03: the flight element set of each transformed form in the run
+    for (const h of this.fighters) for (let st = 0; st < stageCount(h); st++) { let folder = ''; try { folder = animFolder(h, st, 'rush'); } catch { continue; } if (P03_FX_FORMS.has(folder)) for (const n of P03_FX) this.load.image(p03FxKey(folder, n), p03FxUrl(folder, n)); }   // P03: the flight element set of each transformed form in the run
     for (const h of this.fighters) {   // B65: a missing or malformed manifest of a registered hero stops the load with the hero, stage, direction and clip named (no silent substitute art)
       const prof = renderProfileOf(h); if (!prof) continue;
       for (let st = 0; st < stageCount(h); st++) {

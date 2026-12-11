@@ -1,4 +1,5 @@
 import { artFor } from '../../bonds/runtime';
+import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
 import { CombatReadout } from '../render/combatReadout';
 import { loadSave } from '../../sim/SaveSystem';
@@ -70,6 +71,7 @@ export class ArenaScene extends Phaser.Scene {
     this.simulation = net ? new RemoteSimulation(net, this.seed, this.arena) as unknown as Simulation : new Simulation(this.seed, this.arena, this.bridge.getUnlocks().cometheart, !!this.bridge.getUnlocks().stillfire, this.bridge.getRunConfig());
     const applyZoom = () => this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height));
     applyZoom(); this.scale.on(Phaser.Scale.Events.RESIZE, applyZoom);
+    installShakePolicy(this.cameras.main, { reduced: () => this.reduced, shared: () => { const st = this.simulation.state as unknown as { party?: unknown; partner?: unknown }; return !!st.party || !!st.partner; } });
     this.createArena();
     this.entityRenderer = new EntityRenderer(this);
     this.fx = new EffectsRenderer(this); this.readout = new CombatReadout(this); this.fams = new FamiliarLayer(this);
