@@ -98,7 +98,7 @@ export class SeraFx {
       this.g.lineStyle(1.5, ROSE, 0.3 + 0.12 * c.tier).strokeEllipse(p.x, p.y + GY + 2, 50 + 22 * c.tier, 18 + 6 * c.tier);
     } else { this.slots.orb?.setVisible(false); if (c?.act !== 'astral_rebirth') this.slots.front?.setVisible(false); }
     // ---- flight: drifting pearl feathers under the boots
-    if ((p.flyT > 0 || p.dashRemaining > 0) && !reduced) { const sp = Math.hypot(p.vx, p.vy); this.trailT += dt; if (sp > 40 && this.trailT > 0.045) { this.trailT = 0; const a = Math.atan2(p.vy, p.vx); this.pop('sf_lance', p.x - Math.cos(a) * 14, ly + MID - Math.sin(a) * 14, 120, 0.3, { rot: a, origin: [1, 0.5], a: 0.65, grow: 1.1, depth: 9.2 }); } }   // a pearl streak and shed feathers follow the glide and the dash
+    if (p.dashRemaining > 0 && !reduced) { const sp = Math.hypot(p.vx, p.vy); this.trailT += dt; if (sp > 40 && this.trailT > 0.045) { this.trailT = 0; const a = Math.atan2(p.vy, p.vx); this.pop('sf_lance', p.x - Math.cos(a) * 14, ly + MID - Math.sin(a) * 14, 120, 0.3, { rot: a, origin: [1, 0.5], a: 0.65, grow: 1.1, depth: 9.2 }); } }   // a pearl streak and shed feathers follow the glide and the dash
   }
   private bolt(s: GameState, reduced: boolean) {
     const list = s.hx.bolts.filter(b => b.kind === 'feather'), live = new Set<number>();
@@ -163,8 +163,6 @@ export class SeraFx {
         else { this.flat('sf_nova', x, y + GY * 0.5, 190 + 40 * tier, 0.4, { grow: 1.6 }); this.pop('sf_burst', x, y + MID * 0.5, 150 + 40 * tier, 0.3, { grow: 1.4 }); if (hits > 0 && i === 0) { this.heavy('heavy', reduced); this.kick(0.0032, reduced); } }
         if (od && i === 0) this.phoenixStrike(x, y, 0, true, reduced); break;
       }
-      case 'sora_fly_start': if (p.form === 2) this.flat('sf_nova', p.x, p.y + GY, 200, 0.4, { grow: 1.6 }); break;
-      case 'sora_fly_land': if (p.form === 2 && (n & 1)) { this.flat('sf_nova', x, y + 14, 300, 0.7, { a: 0.9, grow: 1.5 }); this.pop('sf_burst', x, y, 180, 0.4, { grow: 1.3 }); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; this.pop('sm_feather', x, y, 26, 0.7, { vx: Math.cos(a) * 140, vy: Math.sin(a) * 70, rot: a, grow: 0.8 }); } if (((n >> 8) & 63) > 0) { this.heavy('heavy', reduced); this.kick(0.004, reduced); } } break;
       case 'sora_od_start': if (n === 2) { this.flat('sf_nova', p.x, p.y + GY, 220, 0.6, { grow: 1.6 }); } break;
       case 'sora_od_end': if (p.form === 2) for (let i = 0; i < 8; i++) this.pop('sm_feather', p.x + (R() - 0.5) * 60, p.y + MID + (R() - 0.5) * 60, 22, 1.0, { vy: -50 - R() * 30, vx: (R() - 0.5) * 50, a: 0.8, grow: 0.6, rot: R() * 6, spin: 2 }); break;
       default: break;

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { applyFlash, armFlash, flashLevel, tickFlash } from './hitFlash';
 import { kick } from './cameraKick';
 import type { Enemy, GameState } from '../../sim/GameState';
 import { MR, tickOf } from '../../sim/mastery/rules';
@@ -32,12 +33,11 @@ const DEATH_LOOK: Record<Exclude<EnemyKind, 'sky_lancer' | 'halo_scribe' | 'cita
 const FRAME = { windup: 4, strike: 5, hurt: 6, death: 7 } as const;
 const DEATH_LIFE = 0.6;
 const HURT_POSE = 0.11;
-const FLASH = 0.05;
 const GHOST_CAP = 24;
 
 const BOLT_LOOK = { bolt: { key: 'bolt', w: 51 }, orb: { key: 'orb-bolt', w: 30 }, prism: { key: 'prism-bolt', w: 34 } } as const;
 const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt') : `boss-fx-${BOLT_LOOK[k].key}`);
-interface Track { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
+interface Track { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
 interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; baseY: number; strip?: boolean }
 
 export class EnemyRenderer {
@@ -134,17 +134,17 @@ export class EnemyRenderer {
       if (e.hp <= 0 || isBoss(e.kind) || isRealmKind(e.kind)) continue; live.add(e.id);
       const def = ENEMIES[e.kind as EnemyKind], m = this.manifests[e.kind as EnemyKind];
       let spr = this.sprites.get(e.id), tr = this.tracks.get(e.id);
-      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, tele: null, tele2: null, recoverT: 0, fan: [], aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
+      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, flashGap: 0, flashK: 0, tele: null, tele2: null, recoverT: 0, fan: [], aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
       tr.t += dt;
       const pm = this.prevMode.get(e.id); if (pm === undefined) this.arrive(e, def, reduced); else if (pm !== e.mode && def.shield) this.shieldState(e, tr.face, e.mode === 'recover', reduced); this.prevMode.set(e.id, e.mode);
       if (e.hp < tr.hp) {
-        tr.hurt = HURT_POSE; tr.flash = FLASH;
+        tr.hurt = HURT_POSE; armFlash(tr, (tr.hp - e.hp) / e.maxHp > 0.08);
         const away = Math.hypot(e.x - p.x, e.y - p.y) || 1, broke = !!def.shield && e.mode === 'recover' && tr.prevMode !== 'recover';
         tr.react = reactionFor(e.kind as ReactKind, (tr.hp - e.hp) / e.maxHp, { heavy: (tr.hp - e.hp) / e.maxHp > 0.18, broke }); tr.reactT = 0; tr.rx = (e.x - p.x) / away; tr.ry = (e.y - p.y) / away;
       }
       tr.hp = e.hp; tr.prevMode = e.mode; tr.reactT += dt;
       const pose = tr.react ? reactionPose(tr.react, tr.reactT) : { off: 0, tilt: 0, sq: 0 };
-      tr.hurt = Math.max(0, tr.hurt - dt); tr.flash = Math.max(0, tr.flash - dt);
+      tr.hurt = Math.max(0, tr.hurt - dt); tickFlash(tr, dt);
       // facing follows the target horizontally (aim while attacking), with a dead zone so a head-on enemy does not flicker
       const fx = def.shield && e.mode === 'move' ? e.aimX : e.mode === 'move' || e.mode === 'recover' ? p.x - e.x : e.aimX;
       if (Math.abs(fx) > (e.mode === 'move' ? 8 : 0.15)) tr.face = fx >= 0 ? 1 : -1;
@@ -164,7 +164,7 @@ export class EnemyRenderer {
       const feetY = e.y + groundDy(def.radius), act = attackPose(e.kind, e.mode, prog, e.mode === 'recover' ? e.modeT / Math.max(0.05, def.attack.recover) : 0);
       spr.setPosition(Math.round(e.x + shake - tr.face * lean + tr.face * act.fwd + tr.rx * pose.off), Math.round(feetY + hover + tr.ry * pose.off * 0.6)).setDepth(6 + (feetY / 1600) * 1.8);
       spr.setRotation(pose.tilt * (tr.rx >= 0 ? 1 : -1)).setScale(SCALE * (1 + pose.sq * 0.5) * act.sx, SCALE * (1 - pose.sq) * act.sy);
-      if (tr.flash > 0) { spr.setTint(0xffe6ee); spr.tintMode = Phaser.TintModes.FILL; } else { spr.clearTint(); spr.tintMode = Phaser.TintModes.MULTIPLY; }
+      applyFlash(spr, flashLevel(tr));
       this.telegraph(e, tr, prog, feetY);
       this.aura(e, tr, feetY, def);
     }
@@ -175,7 +175,7 @@ export class EnemyRenderer {
       if (u >= 1) { g.spr.setVisible(false); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
       if (g.strip) { g.spr.setFrame(Math.min(5, Math.floor(u * 6))).setAlpha(u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15).clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; continue; }
       g.spr.setAlpha(u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55).setY(Math.round(g.baseY + u * 4)).setScale(SCALE * (1 + u * 0.06), SCALE * (1 - u * 0.12));
-      if (u < 0.18) { g.spr.setTint(0xffe6ee); g.spr.tintMode = Phaser.TintModes.FILL; } else { g.spr.clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; }
+      applyFlash(g.spr, u < 0.18 ? 1 - u / 0.18 : 0);
     }
     // enemy bolts
     const liveBolts = new Set<number>();

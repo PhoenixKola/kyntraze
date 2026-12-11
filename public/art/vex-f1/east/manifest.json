@@ -642,6 +642,164 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyRise": {
+   "sheet": "sheets/vex_east_flyrise.png",
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.5556,
+   "blender_action": "FlyRise",
+   "events": {
+    "coil": 0,
+    "release": 3,
+    "airborne": 5,
+    "settle": 8
+   },
+   "frame_width": 121,
+   "frame_height": 179,
+   "origin_px": [
+    60.0,
+    177.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyHover": {
+   "sheet": "sheets/vex_east_flyhover.png",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.0,
+   "blender_action": "FlyHover",
+   "events": {},
+   "frame_width": 85,
+   "frame_height": 174,
+   "origin_px": [
+    42.0,
+    172.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCruise": {
+   "sheet": "sheets/vex_east_flycruise.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCruise",
+   "events": {},
+   "frame_width": 160,
+   "frame_height": 139,
+   "origin_px": [
+    88.0,
+    137.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBank": {
+   "sheet": "sheets/vex_east_flybank.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.4,
+   "blender_action": "FlyBank",
+   "events": {},
+   "frame_width": 150,
+   "frame_height": 156,
+   "origin_px": [
+    80.0,
+    154.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrake": {
+   "sheet": "sheets/vex_east_flybrake.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyBrake",
+   "events": {},
+   "frame_width": 140,
+   "frame_height": 145,
+   "origin_px": [
+    66.0,
+    143.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDescend": {
+   "sheet": "sheets/vex_east_flydescend.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDescend",
+   "events": {},
+   "frame_width": 86,
+   "frame_height": 156,
+   "origin_px": [
+    43.0,
+    154.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlySlam": {
+   "sheet": "sheets/vex_east_flyslam.png",
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.55,
+   "blender_action": "FlySlam",
+   "events": {
+    "release": 2,
+    "impact": 2,
+    "recover_start": 7,
+    "interruptible_from": 9
+   },
+   "frame_width": 132,
+   "frame_height": 160,
+   "origin_px": [
+    69.0,
+    158.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyLand": {
+   "sheet": "sheets/vex_east_flyland.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "FlyLand",
+   "events": {
+    "touchdown": 1,
+    "recover_start": 5,
+    "interruptible_from": 6
+   },
+   "frame_width": 121,
+   "frame_height": 159,
+   "origin_px": [
+    60.0,
+    157.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCast": {
+   "sheet": "sheets/vex_east_flycast.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCast",
+   "events": {},
+   "frame_width": 100,
+   "frame_height": 163,
+   "origin_px": [
+    52.0,
+    161.0
+   ],
+   "source": "art/p03/poses/vex-f1/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

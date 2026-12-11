@@ -1,5 +1,6 @@
 /** B22 INTERIM ART: the two realm arenas, the six realm enemies and the seven new bosses are drawn procedurally here (Phaser Graphics) until ImageGen / Blender sprite sets ship. Everything is a pure read of the authoritative sim state; nothing here decides damage. The hazard drawing follows the exact hit shapes (circle / cone / lane / rect) so what is drawn is what hurts. */
 import Phaser from 'phaser';
+import { applyFlash, armFlash, flashLevel, tickFlash, type FlashTrack } from './hitFlash';
 import { drawSignature, signatureOf, type Signature } from './advancedFx';
 import { ARENAS, PROP_FOOTPRINTS, type ArenaId } from '../../content/arenas';
 import { RULES } from '../../core/Rules';
@@ -79,7 +80,7 @@ interface Burst { x: number; y: number; t: number; dur: number; r: number; c: nu
 const LF_HAZ: Record<string, number> = { lf_ember: 0xff8a3a, lf_trap: 0xff6a6a, lf_lane: 0x8fd0ff, lf_oath: 0xb18cff, lf_pounce: 0x5fe8ff, lf_blast: 0xff7a3a, lf_ward: 0xc08cff, lf_ambush: 0xffd86a };
 export class B22Overlay {
   private readonly haz: Phaser.GameObjects.Graphics; private readonly act: Phaser.GameObjects.Graphics; private readonly fxg: Phaser.GameObjects.Graphics;
-  private finisherAt = -9; private bursts: Burst[] = []; private evCur = 0; private enemyCur = 0; private lastHp = new Map<number, number>(); private clock = 0;
+  private finisherAt = -9; private bursts: Burst[] = []; private evCur = 0; private enemyCur = 0; private lastHp = new Map<number, number>(); private flashes = new Map<number, FlashTrack>(); private clock = 0;
   private readonly scene: Phaser.Scene; private readonly nul: Phaser.GameObjects.Graphics; private readonly imgs = new Map<number, Phaser.GameObjects.Image>(); private used = new Set<number>(); private shiftId = -1; private popCur = 0; private pops: { im: Phaser.GameObjects.Image; t: number; dur: number; size: number; rise: number; fixed?: boolean }[] = []; private phaseOf = new Map<number, number>(); private surge = new Map<number, number>(); private prevPos = new Map<number, { x: number; y: number }>(); private ghosts: { dk?: string; im: Phaser.GameObjects.Image; t: number; dur: number }[] = [];
   constructor(scene: Phaser.Scene) { this.scene = scene; this.nul = scene.add.graphics().setVisible(false); this.haz = scene.add.graphics().setDepth(5.55); this.act = scene.add.graphics().setDepth(6.5); this.fxg = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); }
   private hazardColor(h: Hazard) { return h.tag.startsWith('lf_') ? (LF_HAZ[h.tag] ?? 0xffd86a) : h.echo ? 0x7fe0e8 : h.tag.startsWith('well') ? 0xffcf6a : h.tag === 'shatter' ? 0xf4d78a : h.tag === 'fold' ? 0xb18cff : h.tag === 'lance' || h.tag === 'lance_land' ? 0xf2d27a : h.tag === 'arrival' ? 0xb18cff : h.tag.startsWith('husk') ? 0x6a5cff : h.tag === 'collapse' ? 0xe9c8ff : 0xff5a6a; }
@@ -145,7 +146,7 @@ export class B22Overlay {
     // ---- actors
     const seen = new Set<number>(); this.used.clear();
     for (const e of s.enemies) { if (e.hp <= 0) continue; if (!isRealmKind(e.kind) && !(isBoss(e.kind) && e.kind !== 'warden' && e.kind !== 'seraph' && !isRival(e.kind))) continue; seen.add(e.id); this.actor(ag, e, s); }
-    for (const id of this.lastHp.keys()) if (!seen.has(id)) this.lastHp.delete(id);
+    for (const id of this.lastHp.keys()) if (!seen.has(id)) { this.lastHp.delete(id); this.flashes.delete(id); }
     for (const [id, d] of this.dmgImgs) if (!this.used.has(id)) { d.destroy(); this.dmgImgs.delete(id); }
     for (const [id, im] of this.imgs) if (!this.used.has(id)) { const dk = `b22-${im.getData('k')}_f7`; if (this.scene.textures.exists(dk)) im.setTexture(dk).clearTint(); else im.setTint(0xffffff); if (this.scene.textures.exists(dk)) im.tintMode = Phaser.TintModes.MULTIPLY; else im.tintMode = Phaser.TintModes.FILL; const base = im.getData('k') as string, strip = this.scene.textures.exists(`b22-${base}_d0`); if (strip) { im.setTexture(`b22-${base}_d0`).clearTint(); im.tintMode = Phaser.TintModes.MULTIPLY; }   // B23: authored six-frame death strip for the realm mobs
       this.ghosts.push({ im, t: 0, dur: strip ? 0.7 : im.displayHeight > 200 ? 1.1 : 0.4, dk: strip ? base : undefined }); this.imgs.delete(id); this.prevPos.delete(id); }
@@ -172,7 +173,7 @@ export class B22Overlay {
     if (boss && !e.part) { const ph = e.ai?.phase ?? 1, was = this.phaseOf.get(e.id); this.phaseOf.set(e.id, ph); if (was !== undefined && ph !== was) { this.surge.set(e.id, 0.9); this.bursts.push({ x: e.x, y: e.y, t: 0, dur: 0.9, r: e.radius * 3.2, c: 0xffe9a8 }); } const sg = this.surge.get(e.id) ?? 0; if (sg > 0) { this.surge.set(e.id, Math.max(0, sg - 1 / 60)); const k = Math.sin((1 - sg / 0.9) * Math.PI); sx += 0.16 * k; sy += 0.16 * k; oy -= 6 * k; } }
     const f = e.stagger > 0 ? Math.sin(this.clock * 60) * 2 : 0;
     im.setTexture(key).setPosition(e.x + f, e.y + oy).setDisplaySize(w * sx, h * sy).setRotation(rot).setFlipX(e.aimX < 0).setDepth(6.4 + e.y * 1e-5).setAlpha(e.mode === 'blink' ? 0.5 : e.part?.role === 'decoy' ? 0.7 : 1);
-    if (flash && !cyc) { im.setTint(0xffffff); im.tintMode = Phaser.TintModes.FILL; } else { im.clearTint(); im.tintMode = Phaser.TintModes.MULTIPLY; }
+    let ft = this.flashes.get(e.id); if (!ft) { ft = { flash: 0, flashGap: 0, flashK: 0 }; this.flashes.set(e.id, ft); } if (flash) armFlash(ft, e.stagger > 0); tickFlash(ft, 1 / 60); applyFlash(im, cyc ? 0 : flashLevel(ft));
     this.damage(e, im, boss && !e.part);
     return true;
   }

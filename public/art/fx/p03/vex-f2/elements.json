@@ -1,0 +1,86 @@
+{
+ "wake": {
+  "size": [
+   256,
+   72
+  ],
+  "blend": "add"
+ },
+ "launch": {
+  "size": [
+   200,
+   256
+  ],
+  "blend": "add"
+ },
+ "shock": {
+  "size": [
+   256,
+   179
+  ],
+  "blend": "add"
+ },
+ "accent": {
+  "size": [
+   256,
+   207
+  ],
+  "blend": "add"
+ },
+ "spark": {
+  "size": [
+   211,
+   191
+  ],
+  "blend": "add"
+ },
+ "ring": {
+  "size": [
+   256,
+   90
+  ],
+  "blend": "add"
+ },
+ "flare": {
+  "size": [
+   193,
+   256
+  ],
+  "blend": "add"
+ },
+ "trail": {
+  "size": [
+   232,
+   68
+  ],
+  "blend": "add"
+ },
+ "crack": {
+  "size": [
+   256,
+   159
+  ],
+  "blend": "normal"
+ },
+ "dust": {
+  "size": [
+   256,
+   148
+  ],
+  "blend": "normal"
+ },
+ "debris": {
+  "size": [
+   256,
+   152
+  ],
+  "blend": "normal"
+ },
+ "scorch": {
+  "size": [
+   256,
+   130
+  ],
+  "blend": "normal"
+ }
+}

@@ -1,7 +1,7 @@
 /** Kai combat identity, presentation: form-specific auto-attack contacts, the charge / lunge / contact / detonation visuals of the signature techniques, Primal Overdrive's spectral dragon (mantle, claws, jaws, ground sigil, trails) and Form Shift bursts. Reads sim state + events only; the art is the ImageGen set in public/art/fx/kai-o. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { FLY, SIG } from '../../content/kaiCombat';
+import { SIG } from '../../content/kaiCombat';
 import { OverdriveDragon } from './kaiDragon';
 
 export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
@@ -68,13 +68,7 @@ export class KaiCombatFx {
         this.pop(this.fr(f, 'shift', 0, 3), e.x, e.y - 40 * sc, 90 * sc, 520 * sc, 0.8, { a: 1 });
         this.ring(e.x, e.y, COL[f], 560 * sc, 0.7); this.shake(320, 0.006, red); this.dragonA = Math.max(this.dragonA, 0.05); this.dragon.strike(e.x + 40 * sc, e.y - 40 * sc, 1.2); break;
       }
-      case 'fly_start': { const ff = n || f; this.pop(this.fr(ff, 'sigil', 0, 3), e.x, e.y + 8, 30 * sc, 120 * sc, 0.4, { flat: true, depth: 3.8, a: 0.55 }); this.pop(this.fr(ff, 'jet', 0, 3), e.x, e.y + 4, 30 * sc, 46 * sc, 0.25, { ox: 0.5, oy: 0, a: 0.45 }); this.shake(80, 0.0016, red); break; }
-      case 'fly_land': {
-        const dive = (n & 1) !== 0, ff = (n >> 1) || f, R = FLY.slam.r;
-        if (dive) { this.pop(this.fr(ff, 'burst', 0, 3), e.x, e.y - 10 * sc, R * 0.8 * sc, R * 2.6 * sc, 0.55, { a: 1 }); this.pop(this.fr(ff, 'sigil', 0, 3), e.x, e.y + 8, R * 0.6 * sc, R * 2.4 * sc, 0.6, { flat: true, depth: 3.8, a: 1 }); if (ff === 2) for (let i = 0; i < 3 && !red; i++) { const a = Math.random() * 6.28; this.bolt(e.x, e.y, e.x + Math.cos(a) * R, e.y + Math.sin(a) * R * 0.5, COL[2]); } this.shake(200, 0.0045, red); }
-        else this.ring(e.x, e.y, COL[Math.max(1, ff)], 110 * sc, 0.3);
-        break;
-      }
+      // P03: flight launch, wake and landing are drawn by the shared FlightFx layer (flightFx.ts)
       case 'od_end': this.ring(e.x, e.y, COL[f], 220 * sc, 0.4); break;
       case 'form_shift': this.pop(this.fr(Math.max(1, n), 'shift', 0, 3), e.x, e.y - 36 * sc, 80 * sc, 340 * sc, 0.55, { a: 1 }); this.ring(e.x, e.y, COL[Math.max(1, n)], 280 * sc, 0.45); this.shake(160, 0.003, red); break;
       case 'beam_fire': case 'comet_fire': case 'rift_fire': case 'dragon_launch': {
@@ -93,7 +87,7 @@ export class KaiCombatFx {
     let px = x0, py = y0; const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny) || 1;
     for (let i = 1; i <= 5; i++) { const u = i / 5, off = i === 5 ? 0 : (Math.random() - 0.5) * 14, qx = x0 + (x1 - x0) * u + nx / nl * off, qy = y0 + (y1 - y0) * u + ny / nl * off; this.pend.push([px, py, qx, qy, col]); px = qx; py = qy; }
   }
-  private vort: { x: number; y: number; t: number; R: number } | null = null; private jetClock = 0; private rippleClock = 0; private pend: [number, number, number, number, number][] = []; private pendT = 0;
+  private vort: { x: number; y: number; t: number; R: number } | null = null; private pend: [number, number, number, number, number][] = []; private pendT = 0;
 
   update(o: CombatFxInput) {
     const dt = o.running ? o.dt : 0, s = o.state, p = s.player, f = Math.max(1, p.form), sc = o.scale / 0.5, h = o.hero; this.clock += dt;
@@ -122,11 +116,7 @@ export class KaiCombatFx {
     this.pendT -= dt; if (this.pend.length) { for (const l of this.pend) { this.g.lineStyle(7, l[4], 0.3).lineBetween(l[0], l[1], l[2], l[3]); this.g.lineStyle(2.5, 0xffffff, 0.95).lineBetween(l[0], l[1], l[2], l[3]); } if (this.pendT <= 0) { this.pend = []; this.pendT = 0.08; } }
     const active = !o.dead && p.form > 0 && s.hero === 'kai';
     // ---- Skybreaker: propulsion plume under the lifted body
-    if (active && p.flyT > 0) {
-      this.jetClock -= dt; const gy = h.y + p.air * FLY.lift * sc;
-      if (this.jetClock <= 0) { this.jetClock = 0.14; this.pop(this.fr(f, 'jet', 0, 3), h.x, h.y + 2 * sc, 26 * sc, 36 * sc, 0.22, { ox: 0.5, oy: 0, a: 0.4, depth: 9.0 }); }
-      this.rippleClock -= dt; if (this.rippleClock <= 0 && !o.reduced) { this.rippleClock = 0.6; this.ring(h.x, gy, COL[f], 44 * sc, 0.25); }
-    }
+    /* P03: the flight jet moved to FlightFx (it was placed from the old p.air lift and duplicated the shared wake) */
     // ---- signature charge / lunge orb attached to the real palm
     const c = s.cast; let orbOn = false;
     if (active && c && c.kind === 'signature') {

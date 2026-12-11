@@ -1,4 +1,5 @@
 import { drawnByClassic } from './realmWorld';
+import { applyFlash } from './hitFlash';
 import Phaser from 'phaser';
 import { bossDamageLevel } from './bodyReaction';
 import { b21Key } from './b21Assets';
@@ -239,7 +240,7 @@ export class BossRenderer {
         const frame = g.kind === 'seraph' ? n[u < 0.34 ? 0 : u < 0.55 ? 1 : 2] : n[Math.min(n.length - 1, Math.floor(u * n.length))];   // Seraph: figure shatters (implosion) -> burst star held (suspension) -> shards on the floor (dissolve)
         const fade = g.kind === 'seraph' ? (u < 0.55 ? 1 : 1 - (u - 0.55) / 0.4) : (u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);
         g.spr.setFrame(frame).setAlpha(Math.max(0, fade));
-        if (u < 0.1 && g.kind === 'warden') { g.spr.setTint(0xffe6ee); g.spr.tintMode = Phaser.TintModes.FILL; } else { g.spr.clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; }
+        applyFlash(g.spr, u < 0.1 && g.kind === 'warden' ? 1 - u / 0.1 : 0);
       }
     }
     for (let i = this.craters.length - 1; i >= 0; i--) { const c = this.craters[i]; c.age += dt; if (c.age > 3.2) { c.img.destroy(); this.craters.splice(i, 1); } else c.img.setAlpha(0.75 * Math.min(1, (3.2 - c.age) / 1.4)); }

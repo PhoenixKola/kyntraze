@@ -226,10 +226,10 @@ export class ApexFx {
       if (!reduced && !cin && this.rockClock <= 0 && !dashing) { this.rockClock = (moving ? 1.8 : 1.1) / thin; this.floatRocks(c.x, c.y + 2, 1, 38 * k, 1.5); }
     }
     // ---- dash: the body vanishes, a silver afterimage stays at the departure point
-    if (dashing && !this.dashWas) { this.ghost(hero, 0.55, 0.65, DASHSILVER, c.x, c.y); this.spawn('afterimage_streak', c.x, bodyY, { depth: 10.2, life: 0.25, tint: DASHSILVER, a0: 0.8, a1: 0, rot: Math.atan2(s.player.dashDy, s.player.dashDx) }); this.ring(c.x, c.y, 1.3, 0.4, DASHSILVER, 0.6); }
-    if (!dashing && this.dashWas) { this.ring(c.x, c.y, 1.7, 0.5, DASHSILVER, 0.55); this.floatRocks(c.x, c.y, reduced ? 1 : 3, 40 * k, 1.3); }
+    if (dashing && !this.dashWas && c.f3) { this.ghost(hero, 0.55, 0.65, DASHSILVER, c.x, c.y); this.spawn('afterimage_streak', c.x, bodyY, { depth: 10.2, life: 0.25, tint: DASHSILVER, a0: 0.8, a1: 0, rot: Math.atan2(s.player.dashDy, s.player.dashDx) }); this.ring(c.x, c.y, 1.3, 0.4, DASHSILVER, 0.6); }
+    if (!dashing && this.dashWas && c.f3) { this.ring(c.x, c.y, 1.7, 0.5, DASHSILVER, 0.55); this.floatRocks(c.x, c.y, reduced ? 1 : 3, 40 * k, 1.3); }
     this.dashWas = dashing;
-    this.heroAlphaMul = dashing ? 0.22 : 1;
+    this.heroAlphaMul = dashing && c.f3 ? 0.22 : 1;   // P03: Stillfire Apex only (every Kai form used to vanish and leave a silver afterimage on a dash)
 
     // ---- Silver Rift: aim reticle + gathering orb while E is held
     this.g.clear();

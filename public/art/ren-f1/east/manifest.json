@@ -606,6 +606,164 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyRise": {
+   "sheet": "sheets/ren_east_flyrise.png",
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.5556,
+   "blender_action": "FlyRise",
+   "events": {
+    "coil": 0,
+    "release": 3,
+    "airborne": 5,
+    "settle": 8
+   },
+   "frame_width": 119,
+   "frame_height": 166,
+   "origin_px": [
+    59.0,
+    164.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyHover": {
+   "sheet": "sheets/ren_east_flyhover.png",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.0,
+   "blender_action": "FlyHover",
+   "events": {},
+   "frame_width": 93,
+   "frame_height": 166,
+   "origin_px": [
+    46.0,
+    164.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCruise": {
+   "sheet": "sheets/ren_east_flycruise.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCruise",
+   "events": {},
+   "frame_width": 150,
+   "frame_height": 125,
+   "origin_px": [
+    76.0,
+    123.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBank": {
+   "sheet": "sheets/ren_east_flybank.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.4,
+   "blender_action": "FlyBank",
+   "events": {},
+   "frame_width": 139,
+   "frame_height": 124,
+   "origin_px": [
+    74.0,
+    122.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrake": {
+   "sheet": "sheets/ren_east_flybrake.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyBrake",
+   "events": {},
+   "frame_width": 124,
+   "frame_height": 135,
+   "origin_px": [
+    60.0,
+    133.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDescend": {
+   "sheet": "sheets/ren_east_flydescend.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDescend",
+   "events": {},
+   "frame_width": 83,
+   "frame_height": 131,
+   "origin_px": [
+    38.0,
+    129.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlySlam": {
+   "sheet": "sheets/ren_east_flyslam.png",
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.55,
+   "blender_action": "FlySlam",
+   "events": {
+    "release": 2,
+    "impact": 2,
+    "recover_start": 7,
+    "interruptible_from": 9
+   },
+   "frame_width": 110,
+   "frame_height": 145,
+   "origin_px": [
+    58.0,
+    143.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyLand": {
+   "sheet": "sheets/ren_east_flyland.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "FlyLand",
+   "events": {
+    "touchdown": 1,
+    "recover_start": 5,
+    "interruptible_from": 6
+   },
+   "frame_width": 117,
+   "frame_height": 145,
+   "origin_px": [
+    58.0,
+    143.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCast": {
+   "sheet": "sheets/ren_east_flycast.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCast",
+   "events": {},
+   "frame_width": 96,
+   "frame_height": 160,
+   "origin_px": [
+    49.0,
+    158.0
+   ],
+   "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

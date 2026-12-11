@@ -1,7 +1,7 @@
 /** B26 Ren, Crimson Ascendant presentation. (1) The Crimson Nine-Tailed Fox: a layered spectral beast that wraps Ren during Primal Overdrive (body behind him, head above / forward of the shoulders, nine tails that lag and stream, strike surges and forepaws driven by real sim events). (2) The ImageGen FX of the form's Q / E / R / V, flight and landing, read from ren_* events and the live cast. (3) A restrained form presence (ground pressure pulses, body-bound wisps, forearm ribbon). Reads sim state only; art is public/art/fx/ren-fox. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { REN_E, REN_FLY, REN_OD, REN_Q, REN_R, REN_V } from '../../content/renCombat';
+import { REN_E, REN_OD, REN_Q, REN_R, REN_V } from '../../content/renCombat';
 
 export const RF_SETS = ['head_side', 'head_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisps', 'wisp_arc', 'tails_only', 'paw_only'] as const;
 export const RF_NAMES = RF_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
@@ -86,13 +86,6 @@ export class RenFox {
       case 'ren_v_pulse': { const i = n & 31, tier = (n >> 5) & 7, R = i === 1 ? REN_V.ringR : REN_V.burstR + REN_V.burstGrow * tier; this.pop('nova_ring', R_ALL, e.x, e.y, R * 0.6, R * 2.1, i === 1 ? 0.55 : 0.36, { a: 0.8, depth: 10.7, squash: 0.62 }); if (i === 1) this.shake(o, 140, 0.0028); break; }
       case 'ren_v_block': this.pop('nova_ring', [0, 1], e.x, e.y, 50, 100, 0.25, { a: 0.4, depth: 10.7 }); break;
       case 'ren_v_miss': this.pop('nova_ring', [0], e.x, e.y, 30, 70, 0.22, { a: 0.3, depth: 10.7 }); break;
-      case 'ren_fly_start': this.pop('flight_ring', R_ALL, e.x, e.y + 6, 80, 230, 0.5, { depth: 3.8, a: 0.8, squash: 0.62 }); this.shake(o, 80, 0.0015); break;
-      case 'ren_fly_land': {
-        const dive = (n & 1) !== 0, R = REN_FLY.slamR;
-        if (dive) { this.pop('cat_shock', R_ALL, e.x, e.y + 6, R * 0.8, R * 2.4, 0.55, { depth: 3.8, a: 0.9, squash: 0.5 }); this.pop('cyclone_crack', R_ALL, e.x, e.y + 6, R * 0.9, R * 2, 0.6, { depth: 3.8, a: 0.85, squash: 0.55 }); if (!red) this.pop('cat_debris', R_ALL, e.x, e.y + 8, R * 0.9, R * 1.9, 0.45, { a: 0.65, depth: 3.9, squash: 0.6 }); this.shake(o, 200, 0.0042); }
-        else this.pop('flight_ring', [2, 3], e.x, e.y + 6, 80, 150, 0.3, { depth: 3.8, a: 0.55, squash: 0.62 });
-        break;
-      }
       case 'ren_od_start': {
         this.pop('activation', R_ALL, e.x, e.y - 50 * sc, 240 * sc, 440 * sc, 0.85, { a: 0.9, depth: 9.05 }); this.pop('ground_ring', R_ALL, e.x, e.y + 6, 120, 560, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 }); this.squash = 1.12; this.shake(o, 300, 0.0055); break;
       }
@@ -164,7 +157,7 @@ export class RenFox {
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 210, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
     const casting = !!act, wa = (o.reduced || o.crowded ? 0.12 : 0.28) + (casting ? 0.22 : 0) + (od ? 0.1 : 0);
-    for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (!this.tex(im, 'wisps', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
+    for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (!this.tex(im, 'wisps', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5 || flying) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
     const since = this.clock - this.strikeAt;
     if (since < 0.22 && !o.reduced && o.hand && this.tex(this.arc, 'wisp_arc', Math.floor(since * 20))) { const a = this.strikeA, left = Math.cos(a) < 0; this.arc.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(o.hand.m.x), Math.round(o.hand.m.y)).setScale((64 * sc) / this.arc.width * (left ? -1 : 1), (64 * sc) / this.arc.width).setRotation(left ? a - Math.PI : a).setAlpha(0.55 * (1 - since / 0.22)); } else this.arc.setVisible(false);
   }
