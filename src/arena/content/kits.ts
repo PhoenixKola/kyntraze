@@ -3,7 +3,7 @@ import { HERO_IDS, type HeroId } from '../core/types';
 
 export interface FormMods { speed: number; strike: number; cdRate: number; boostDrain: number; reach: number; dur: number }
 export interface FormDef { id: string; name: string; art: string; threshold: number; mods: FormMods; blurb: string }
-export interface AbilityDef { id: string; name: string; slot: 0 | 1 | 2; cd: number; cost: number; blurb: string; icon: string; tags: string[] }
+export interface AbilityDef { id: string; name: string; slot: 0 | 1 | 2; cd: number; cost: number; blurb: string; icon: string; tags: string[]; /** the icon file under art/arena/icons (default: the shipped kit order, or the neutral base icon of its slot) */ art?: string }
 export interface HeroDef {
   id: HeroId; name: string; title: string; role: string; accent: string; style: string; familiar: string; familiarKind: 'wyrm' | 'fox' | 'phoenix' | 'guardian' | 'serpent';
   stats: { power: number; speed: number; control: number; defense: number }; blurb: string;

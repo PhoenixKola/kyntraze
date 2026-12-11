@@ -3,12 +3,15 @@ import { activeRegistry, portraitPath } from '../../characters/resolve';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
-import { HERO_IDS, type HeroId } from '../core/types';
+import { type HeroId } from '../core/types';
+import { characters } from '../../characters/catalog';
 export type { Settings } from '../save/save';
 
 export const arArt = (p: string) => `${ASSET_BASE}art/arena/${p}`;
 export const portrait = (h: HeroId, form = 0) => `${ASSET_BASE}${portraitPath(h, Math.min(form, activeRegistry().forms(h).length - 1), 'arena')}`;
-export const abilityIcon = (h: HeroId, i: number) => arArt(`icons/ab${HERO_IDS.indexOf(h) * 3 + i}.webp`);
+/** the shipped athletes, in the order their painted ability icons are numbered */
+const SHIPPED = characters.forMode('arena').map(c => c.id);
+export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => { const n = SHIPPED.indexOf(h); return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`); };
 export const baseIcon = (i: number) => arArt(`icons/base${i}.webp`);
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
 export const fmtClock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };

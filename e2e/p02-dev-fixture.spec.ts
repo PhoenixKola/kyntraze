@@ -188,3 +188,23 @@ test('Beasts: the fixture echo trial stands on the real world screen, its compan
   report('fixture-beasts.json', { turns, beaten: j.beaten.includes('trial_fixture'), echoOwned: [...j.team, ...j.storage].some(c => c.species === 'fixture_sprite_echo'), errors: e, missing: miss });
   expect(j.beaten).toContain('trial_fixture'); expect([...j.team, ...j.storage].some(c => c.species === 'fixture_sprite_echo')).toBe(true); expect(e).toEqual([]); expect(miss).toEqual([]);
 });
+
+test('Arena: the fixture athlete is picked in the real quick-match setup, plays by keys, fires its own registered abilities and transforms in a live match', async ({ page }) => {
+  test.setTimeout(300_000); const e = errs(page), miss = missing(page);
+  await page.goto('/harness/fixture.html?qa=1'); await page.getByTestId('arena-sport-button').click(); await expect(page.getByTestId('ar-home')).toBeVisible();
+  await page.getByTestId('ar-quick').click(); await page.getByTestId(`ar-hero-${H}`).scrollIntoViewIfNeeded(); await page.getByTestId(`ar-hero-${H}`).click(); await shot(page, 'arena-setup');
+  await page.getByTestId('ar-start').click(); await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 });
+  await page.waitForFunction(() => Boolean((window as unknown as { __arena?: { session: { onEvents: unknown } } }).__arena?.session.onEvents));
+  await page.evaluate(() => { const w = window as unknown as { __arena: { session: { onEvents: ((evs: { t: string; p: number; kind?: string; form?: number; on?: boolean }[], rv: unknown) => void) | null; localSeats: number[] } }; __arEv: string[] }; w.__arEv = []; const s = w.__arena.session, f = s.onEvents!, me = s.localSeats[0];
+    s.onEvents = (evs, rv) => { for (const v of evs) if (v.p === me && (v.t === 'ability' || v.t === 'form')) w.__arEv.push(v.t === 'ability' ? `ability:${v.kind}` : `form:${v.form}:${v.on}`); f(evs, rv); }; });
+  await page.waitForTimeout(4500);
+  for (let i = 0; i < 90; i++) {
+    const k = ['KeyW', 'KeyD', 'KeyS', 'KeyA'][i % 4]; await page.keyboard.down(k); await page.keyboard.press(['KeyQ', 'KeyE', 'KeyR', 'KeyJ', 'KeyF', 'Space'][i % 6]); await page.keyboard.down('ShiftLeft'); await page.waitForTimeout(350); await page.keyboard.up('ShiftLeft'); await page.keyboard.up(k);
+    if (i === 30) await shot(page, 'arena-play');
+    const got = await page.evaluate(() => (window as unknown as { __arEv: string[] }).__arEv);
+    if (['fx_pull', 'fx_hold', 'fx_burst'].every(a => got.includes(`ability:${a}`)) && got.some(x => x.startsWith('form:'))) break;
+  }
+  await shot(page, 'arena-end'); const got = await page.evaluate(() => (window as unknown as { __arEv: string[] }).__arEv);
+  report('fixture-arena.json', { events: [...new Set(got)], errors: e, missing: miss });
+  expect(got).toEqual(expect.arrayContaining(['ability:fx_pull', 'ability:fx_hold'])); expect(got.some(x => x.startsWith('form:'))).toBe(true); expect(e).toEqual([]); expect(miss).toEqual([]);
+});

@@ -27,7 +27,7 @@ export function HeroesScreen({ onBack, onTry }: { onBack: () => void; onTry: (h:
           <p className="ar-hblurb">{d.blurb}</p>
           <div className="ar-hirow"><Bars stats={d.stats}/><div className="ar-hfam"><small>Familiar</small><b>{d.familiar}</b><span className="ar-dim">bound to the signature</span></div></div>
           <h3>Abilities</h3>
-          <ul className="ar-abil">{d.abilities.map((a, i) => <li key={a.id}><img src={abilityIcon(h, i)} alt="" width={52} height={52}/><span><b>{a.name}</b><small>{a.slot === 2 ? 'Signature' : `Ability ${i + 1}`} · {a.cd}s · {a.cost} energy</small><em>{a.blurb}</em></span></li>)}</ul>
+          <ul className="ar-abil">{d.abilities.map((a, i) => <li key={a.id}><img src={abilityIcon(h, i, a)} alt="" width={52} height={52}/><span><b>{a.name}</b><small>{a.slot === 2 ? 'Signature' : `Ability ${i + 1}`} · {a.cd}s · {a.cost} energy</small><em>{a.blurb}</em></span></li>)}</ul>
           <div className="ar-hform"><h3>{f.name}</h3><p>{f.blurb}{f.mods.dur ? ` About ${f.mods.dur}s: +${Math.round((f.mods.speed - 1) * 100)}% speed, +${Math.round((f.mods.strike - 1) * 100)}% strike.` : ''}</p></div>
           <Btn kind="primary" onClick={() => onTry(h)} data-testid="ar-try">Try {d.name} in practice</Btn>
         </section>
