@@ -53,12 +53,12 @@ export function CityRoot(p: CityProps) {
       onTravel: (to, anchor) => void travel(to, anchor), onStep: () => hubAudio.step(), onFamiliar: () => hubAudio.chirp(), onNearPortal: () => undefined,
       onReady: sp => { if (!mounted.current) return; setSpace(sp); setTitle(n => n + 1); setFade(false); transit.current = false; hubAudio.district(SPACE_IDS.indexOf(sp.id)); showHints(); } });
     rt.current = r; void r.loadCrests(); void r.start(start.space, start.anchor);
-    if (compat) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), openBonds: () => setOverlay({ k: 'bonds' }), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing }) };
+    if (compat && import.meta.env.DEV) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), openBonds: () => setOverlay({ k: 'bonds' }), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing }) };
     // ambience: shares the hub score; retries on the first gesture while audio is still locked
     sharedAbilityAudio()?.music?.setCue(null, 1.2); const go = () => { if (hubAudio.start()) { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); } }; go(); window.addEventListener('pointerdown', go); window.addEventListener('keydown', go);
     const focus = () => { setStatuses(p.readStatuses()); setForms(p.readForms()); }; window.addEventListener('focus', focus);
     return () => { mounted.current = false; window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); window.removeEventListener('focus', focus); window.clearTimeout(hintTimer.current); window.clearTimeout(capTimer.current);
-      const a = r.anchorHint; if (a) saveProfile({ ...profRef.current, anchor: { space: a.space, id: a.id } }); hubAudio.stop(0.9); r.destroy(); rt.current = null; if (compat) delete (window as unknown as { __nexus?: unknown }).__nexus; };
+      const a = r.anchorHint; if (a) saveProfile({ ...profRef.current, anchor: { space: a.space, id: a.id } }); hubAudio.stop(0.9); r.destroy(); rt.current = null; if (compat && import.meta.env.DEV) delete (window as unknown as { __nexus?: unknown }).__nexus; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { rt.current?.setReduced(reduced); }, [reduced]);
   useEffect(() => { rt.current?.setStatuses(statuses); }, [statuses]);
