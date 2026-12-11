@@ -1,5 +1,5 @@
 import type { CharacterId } from '../../characters/catalog';
-import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
+import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, RIVAL_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
 import { isBoss } from '../../content/enemies';
 import type { AbilityEvent, EnemyEvent, GameState, Impact } from '../../sim/GameState';
 const musicArena = (a: string): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => (a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : a as 'gloam');
@@ -399,6 +399,7 @@ export class AbilityAudio {
     else if (ev.kind === 'enemy_strike' && ev.tag && /open|fold_open|mirror_open|harmony_break|evade_open|_down/.test(ev.tag)) this.b22Play(ev.tag.includes('down') ? 'boss_break' : 'boss_open');
     else if (realm && ev.kind === 'enemy_strike') this.b22Play(ev.enemy === 'phase_harrier' ? 'phase_blink' : 'lance_strike', 0.7);
     else if (ev.kind === 'enemy_block' && ev.tag === 'mirror_break') this.b22Play('boss_break');
+    else if (ev.kind === 'nemesis' && ev.tag) { const r = RIVAL_SFX[ev.tag.split(':')[0]]; if (r) this.b22Play(r[0], r[1]); }   // phase is voiced by its enemy_phase twin
   }
   private autoKey = -1; private autoId = -9;
   private b22Sync(s: GameState) {
