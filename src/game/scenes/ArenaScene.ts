@@ -123,7 +123,7 @@ export class ArenaScene extends Phaser.Scene {
     this.entityRenderer.sync(this.views[0].of(s, 0, twoFighters), this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced);   // each fighter's renderer draws a read-only view holding only that fighter's effects
     this.hitstopLeft = Math.max(this.hitstopLeft, this.entityRenderer.takeHitstop());
     for (const ev of s.b22.ev) { if (ev.id <= this.revealCur) continue; this.revealCur = ev.id; const a = REVEAL_ACCENT[ev.kind]; if (a && !this.reduced) { if (a.shake > 0) this.cameras.main.shake(a.shakeMs, a.shake); if (a.flash) this.cameras.main.flash(a.flash.ms, ...a.flash.rgb, true); } }
-    (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio);
+    (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio, Math.min(0.05, delta / 1000), this.entityRenderer.heroSprite);
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
     const hp = this.entityRenderer.debugPose(), k0 = formKey(s.hero, s.player.form) ?? (s.hero === 'kai' && s.hx.kk?.surge ? 'surge' : null);
     this.presentation.update(s, hp.x, hp.y + (hp.lift ?? 0), hp.visualForm !== 'base', this.reduced, k0 ? RING_TINT[k0] : null);
@@ -186,7 +186,7 @@ export class ArenaScene extends Phaser.Scene {
   private dispose() {
     if (this.disposed) return; this.disposed = true; this.scale.off(Phaser.Scale.Events.RESIZE);
     this.events.off('b21-cue', this.onCue); window.removeEventListener('keydown', this.unlockAudio); window.removeEventListener('pointerdown', this.unlockAudio); this.audio?.dispose();
-    this.controller?.destroy(); this.entityRenderer?.destroy(); this.partnerRenderer?.destroy(); this.partnerRenderer = null; this.fx?.destroy(); this.fams?.destroy(); this.readout?.destroy(); this.presentation?.destroy(); this.debug?.destroy(); this.props?.destroy(); this.realmProps?.destroy(); this.oLayer?.destroy(); this.floorImg = null; this.b22?.destroy(); this.lfLayer?.destroy(); this.ambience?.destroy(); this.hazardView?.destroy(); this.marks?.destroy(); this.floorLights?.destroy(); this.evoFx?.destroy(); this.bridge.unbind();
+    this.controller?.destroy(); this.maFx?.destroy(); this.maFx = null; this.entityRenderer?.destroy(); this.partnerRenderer?.destroy(); this.partnerRenderer = null; this.fx?.destroy(); this.fams?.destroy(); this.readout?.destroy(); this.presentation?.destroy(); this.debug?.destroy(); this.props?.destroy(); this.realmProps?.destroy(); this.oLayer?.destroy(); this.floorImg = null; this.b22?.destroy(); this.lfLayer?.destroy(); this.ambience?.destroy(); this.hazardView?.destroy(); this.marks?.destroy(); this.floorLights?.destroy(); this.evoFx?.destroy(); this.bridge.unbind();
     delete (window as Window & { __KYNT_QA__?: unknown }).__KYNT_QA__;
   }
 }
