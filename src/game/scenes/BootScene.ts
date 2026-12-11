@@ -1,5 +1,6 @@
 import { P03_FX, P03_FX_FORMS, p03FxKey, p03FxUrl } from '../render/flightFx';
 import { ULT_FX, ULT_FX_HEROES, ultFxFolder } from '../render/ultFx';
+import { ORVATH_SEG } from '../render/orvathSpirit';
 import { animFolder } from '../../characters/resolve';
 import { FLY_CLIPS } from '../../assets/flightClips';
 import Phaser from 'phaser';
@@ -130,6 +131,7 @@ export class BootScene extends Phaser.Scene {
     }
     for (const h of this.fighters) for (let st = 0; st < stageCount(h); st++) { let folder = ''; try { folder = animFolder(h, st, 'rush'); } catch { continue; } if (P03_FX_FORMS.has(folder)) for (const n of P03_FX) this.load.image(p03FxKey(folder, n), p03FxUrl(folder, n)); }   // P03: the flight element set of each transformed form in the run
     for (const h of this.fighters) if ((ULT_FX_HEROES as readonly string[]).includes(h)) for (const n of ULT_FX) this.load.image(p03FxKey(ultFxFolder(h), n), p03FxUrl(ultFxFolder(h), n));   // P03-05: the earned ultimate's element set
+    if (this.fighters.includes('astra')) for (const n of ORVATH_SEG) this.load.image(p03FxKey('orvath', n), p03FxUrl('orvath', n));   // P03-07: Orvath's scale segments
     for (const h of this.fighters) {   // B65: a missing or malformed manifest of a registered hero stops the load with the hero, stage, direction and clip named (no silent substitute art)
       const prof = renderProfileOf(h); if (!prof) continue;
       for (let st = 0; st < stageCount(h); st++) {
