@@ -32,6 +32,7 @@ import { MotionSampler } from './motionSample';
 import { FlightPresenter, flightTick, type FlightView } from './flightPresentation';
 import { FlightFx, P03_FX_FORMS } from './flightFx';
 import { RevealFx } from './revealFx';
+import { UltFx } from './ultFx';
 import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
 import { AuraView, type AuraState } from './auraView';
@@ -186,7 +187,7 @@ export class EntityRenderer {
   private velX = 0; private velY = 0;
   private trackVelocity(state: GameState, dt: number) { const v = this.motionS.update(state.player.x, state.player.y, dt, state.player.dashRemaining > 0); this.velX = v.vx; this.velY = v.vy; }
   /** P03: one measured motion sample and one flight presentation per drawn fighter (both renderer paths and every animator read them) */
-  private readonly motionS = new MotionSampler(); private readonly flightP = new FlightPresenter(); private readonly landSeen = { id: 0 }; private flightV: FlightView = this.flightP.view; private shadowG: Phaser.GameObjects.Graphics | null = null; private flightFx: FlightFx | null = null; private hurtT = 0; private revealFx: RevealFx | null = null;
+  private readonly motionS = new MotionSampler(); private readonly flightP = new FlightPresenter(); private readonly landSeen = { id: 0 }; private flightV: FlightView = this.flightP.view; private shadowG: Phaser.GameObjects.Graphics | null = null; private flightFx: FlightFx | null = null; private hurtT = 0; private ultFx: UltFx | null = null; private revealFx: RevealFx | null = null;
   /** P03: the shared flight effects of this fighter, placed from the drawn body (feet at the sprite origin) and the ground point */
   private flightFxStep(state: GameState, dt: number, reduced: boolean) {
     const p = state.player; this.flightFx ??= new FlightFx(this.scene, !this.partner);
@@ -197,6 +198,8 @@ export class EntityRenderer {
     const folderOf = (f: number) => { try { const k = animFolder(state.hero, f, 'rush'); return P03_FX_FORMS.has(k) && f > 0 ? k : null; } catch { return null; } };
     this.revealFx.update({ dt, cinema: state.cinema, form: p.form, folderOf, x: Math.round(p.x), gy: Math.round(p.y + KAI_GROUND_DY), bodyY: this.hero.y, scale: this.baseScale, reduced, running: state.phase === 'running' });
     const rs = this.revealFx.takeShake(); if (rs > 0 && !reduced) this.scene.cameras.main.shake(160, rs);
+    this.ultFx ??= new UltFx(this.scene, !this.partner); this.ultFx.update(state, dt, reduced, this.hero.y - Math.round(36 * this.baseScale / 0.5));
+    const us = this.ultFx.takeShake(); if (us > 0 && !reduced) this.scene.cameras.main.shake(180, us);
   }
   /** world-space contact shadow under an airborne (or landing) fighter: it stays on the ground and shrinks with height, so the lift reads */
   private flightShadow(state: GameState) {
@@ -383,5 +386,5 @@ export class EntityRenderer {
     for (const [id, orb] of this.orbs) if (!activeOrbs.has(id)) { orb.gem.destroy(); orb.glow.destroy(); this.orbs.delete(id); }
   }
   enemyStats() { return { ...this.enemies!.stats(), boss: this.bosses!.stats() }; }
-  destroy() { this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
+  destroy() { this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
 }
