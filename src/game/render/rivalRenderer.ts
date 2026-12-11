@@ -1,3 +1,5 @@
+import { p03FxKey, p03FxUrl } from './flightFx';
+import { ULT_FX } from './ultFx';
 import Phaser from 'phaser';
 import type { Enemy, GameState } from '../../sim/GameState';
 import { isRival, groundDy } from '../../content/enemies';
@@ -53,6 +55,7 @@ export class RivalRenderer {
       if (!m) { this.pending.delete(id); return; }
       this.manifests.set(id, m);
       for (const n of RIVAL_SHEETS) { const si = m.sheets[n]; if (si && !sc.textures.exists(rivalSheetKey(id, n))) sc.load.spritesheet(rivalSheetKey(id, n), rivalSheetUrl(id, n), { frameWidth: si.frame_width, frameHeight: si.frame_height, endFrame: si.frames - 1 }); }
+      for (const n of ULT_FX) if (!sc.textures.exists(p03FxKey(`rival-${id}`, n))) sc.load.image(p03FxKey(`rival-${id}`, n), p03FxUrl(`rival-${id}`, n));   // P03-09: the rival's own element set
       sc.load.once(Phaser.Loader.Events.COMPLETE, () => { this.pending.delete(id); this.ready.add(id); });
       sc.load.start();
     };
@@ -66,19 +69,40 @@ export class RivalRenderer {
   private info(id: RivalId, n: string) { return this.manifests.get(id)!.sheets[n]; }
   private scaleOf(id: RivalId, n: string, h: number, def: RivalDef) { return (h * def.scale) / this.info(id, n).stand_px; }
 
+  /** one sprite of the rival's own P03 element set, sized in world px */
+  private fx(id: RivalId, n: string, o: { x: number; y: number; depth: number; life: number; w0: number; w1: number; a0: number; vx?: number; vy?: number; rot?: number; oy?: number }) {
+    const key = p03FxKey(`rival-${id}`, n); if (!this.scene.textures.exists(key)) return; const w = (this.scene.textures.get(key).getSourceImage() as { width: number }).width || 1;
+    this.pool.spawn({ key, blend: 'add', x: o.x, y: o.y, depth: o.depth, life: o.life, s0: o.w0 / w, s1: o.w1 / w, a0: o.a0, a1: 0, vx: o.vx, vy: o.vy, rot: o.rot, oy: o.oy });
+  }
   private events(state: GameState, reduced: boolean) {
     for (const ev of state.enemyEvents) {
       if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;
       if (!isRival(ev.enemy as never)) continue;
-      const def = RIVALS[ev.enemy as RivalId], glow = hex(def.palette.glow);
-      if (ev.kind === 'enemy_phase') {
-        this.pool.spawn({ key: b17('halo'), x: ev.x, y: ev.y - 20, depth: 10, life: 0.8, blend: 'add', tint: glow, s0: 0.6, s1: 4.2, a0: 0.9, a1: 0 });
-        this.pool.spawn({ key: b17('core_flash'), x: ev.x, y: ev.y - 40, depth: 10.6, life: 0.55, blend: 'add', tint: glow, s0: 0.5, s1: 2.0, a0: 1, a1: 0 });
+      const def = RIVALS[ev.enemy as RivalId];
+      const id = ev.enemy as RivalId, sz = def.scale * HERO_H, k = ev.kind === 'enemy_phase' ? 'phase' : ev.kind === 'nemesis' && ev.tag ? ev.tag.split(':')[0] : '';
+      if (k === 'phase') {   // P03: a stage change in the rival's own art, local to the rival (no field-wide halo)
+        this.fx(id, 'pillar', { x: ev.x, y: ev.y + 6, depth: 9.6, life: 0.7, w0: sz * 0.5, w1: sz * 0.8, a0: 0.95, oy: 0.95 });
+        this.fx(id, 'nova', { x: ev.x, y: ev.y + 8, depth: 4.3, life: 0.6, w0: sz * 0.6, w1: sz * 2.6, a0: 1 });
+        this.fx(id, 'impact', { x: ev.x, y: ev.y - sz * 0.35, depth: 10.6, life: 0.35, w0: sz * 0.4, w1: sz * 1.3, a0: 0.9 });
+        if (!reduced) for (let q = 0; q < 6; q++) { const an = (q / 6) * Math.PI * 2 + 0.4; this.fx(id, 'shard', { x: ev.x, y: ev.y - sz * 0.3, vx: Math.cos(an) * 200, vy: Math.sin(an) * 120, rot: an, depth: 10.55, life: 0.5, w0: sz * 0.28, w1: sz * 0.1, a0: 1 }); }
         kick(this.scene.cameras.main, 240, 0.0035, reduced);
-      } else if (ev.kind === 'nemesis' && ev.tag) {
-        const k = ev.tag.split(':')[0];
-        if (k === 'fusion' || k === 'reform') { this.pool.spawn({ key: b17('halo'), x: ev.x, y: ev.y - 50, depth: 10.4, life: 0.9, blend: 'add', tint: glow, s0: 0.5, s1: 3.0, a0: 0.9, a1: 0 }); kick(this.scene.cameras.main, 160, 0.003, reduced); }
-        else if (k === 'clash') { this.pool.spawn({ key: b17('halo'), x: ev.x, y: ev.y - 20, depth: 10.2, life: 0.7, blend: 'add', tint: 0xffffff, s0: 0.6, s1: 5, a0: 1, a1: 0 }); kick(this.scene.cameras.main, 220, 0.004, reduced); }
+      } else if (k === 'fusion' || k === 'intro_end') {   // the companion's fusion: a sigil under the rival, a column and an orb at the chest
+        this.fx(id, 'sigil', { x: ev.x, y: ev.y + 8, depth: 3.9, life: 1.2, w0: sz * 1.2, w1: sz * 2.2, a0: 0.9 });
+        this.fx(id, 'pillar', { x: ev.x, y: ev.y + 6, depth: 9.6, life: 0.8, w0: sz * 0.45, w1: sz * 0.7, a0: 0.9, oy: 0.95 });
+        this.fx(id, 'orb', { x: ev.x, y: ev.y - sz * 0.45, depth: 10.6, life: 0.5, w0: sz * 0.6, w1: sz * 0.2, a0: 0.9 });
+        kick(this.scene.cameras.main, 160, 0.003, reduced);
+      } else if (k === 'fusion_end' || k === 'reform') {
+        this.fx(id, 'nova', { x: ev.x, y: ev.y + 8, depth: 4.3, life: 0.5, w0: sz * 0.5, w1: sz * 1.8, a0: 0.9 });
+        if (!reduced) for (let q = 0; q < 4; q++) { const an = (q / 4) * Math.PI * 2; this.fx(id, 'shard', { x: ev.x, y: ev.y - sz * 0.4, vx: Math.cos(an) * 140, vy: Math.sin(an) * 90 - 40, rot: an, depth: 10.55, life: 0.45, w0: sz * 0.22, w1: sz * 0.08, a0: 0.9 }); }
+      } else if (k === 'clash') {   // the blade lock: a crossing cut and a ring where the two meet
+        const mx = (ev.x + state.player.x) / 2, my = (ev.y + state.player.y) / 2 - sz * 0.3;
+        this.fx(id, 'impact', { x: mx, y: my, depth: 10.7, life: 0.4, w0: sz * 0.5, w1: sz * 1.4, a0: 1 });
+        this.fx(id, 'slash', { x: mx, y: my, depth: 10.75, life: 0.3, w0: sz * 0.9, w1: sz * 1.2, a0: 1, rot: Math.atan2(ev.y - state.player.y, ev.x - state.player.x) + Math.PI / 2 });
+        this.fx(id, 'nova', { x: mx, y: my + sz * 0.35, depth: 4.3, life: 0.45, w0: sz * 0.4, w1: sz * 1.6, a0: 0.9 });
+        kick(this.scene.cameras.main, 220, 0.004, reduced);
+      } else if (k === 'counter' || k === 'guard' || k === 'interrupt') {
+        this.fx(id, 'slash', { x: ev.x, y: ev.y - sz * 0.35, depth: 10.7, life: 0.25, w0: sz * 0.7, w1: sz * 0.9, a0: 0.95, rot: Math.atan2(ev.dirY, ev.dirX) });
+        this.fx(id, 'impact', { x: ev.x, y: ev.y - sz * 0.35, depth: 10.65, life: 0.2, w0: sz * 0.2, w1: sz * 0.6, a0: 0.85 });
       } else if (ev.kind === 'enemy_death' && ev.tag === 'boss' && isRivalId(ev.enemy) && this.manifests.has(ev.enemy) && this.ready.has(ev.enemy)) this.startDeath(ev.enemy, ev.x, ev.y, def);
     }
   }
