@@ -1,0 +1,58 @@
+{
+ "sigil": {
+  "size": [
+   406,
+   225
+  ],
+  "blend": "add"
+ },
+ "shards": {
+  "size": [
+   381,
+   311
+  ],
+  "blend": "add"
+ },
+ "vortex": {
+  "size": [
+   428,
+   221
+  ],
+  "blend": "add"
+ },
+ "star": {
+  "size": [
+   386,
+   372
+  ],
+  "blend": "add"
+ },
+ "pillar": {
+  "size": [
+   283,
+   408
+  ],
+  "blend": "add"
+ },
+ "ring": {
+  "size": [
+   436,
+   236
+  ],
+  "blend": "add"
+ },
+ "feather": {
+  "size": [
+   372,
+   148
+  ],
+  "blend": "add"
+ },
+ "orb": {
+  "size": [
+   249,
+   232
+  ],
+  "blend": "add"
+ }
+}

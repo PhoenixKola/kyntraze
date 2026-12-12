@@ -1,0 +1,58 @@
+{
+ "jab": {
+  "size": [
+   371,
+   224
+  ],
+  "blend": "add"
+ },
+ "smash": {
+  "size": [
+   444,
+   424
+  ],
+  "blend": "add"
+ },
+ "claw": {
+  "size": [
+   422,
+   372
+  ],
+  "blend": "add"
+ },
+ "cyclone": {
+  "size": [
+   433,
+   245
+  ],
+  "blend": "add"
+ },
+ "twister": {
+  "size": [
+   408,
+   346
+  ],
+  "blend": "add"
+ },
+ "shock": {
+  "size": [
+   444,
+   283
+  ],
+  "blend": "add"
+ },
+ "embers": {
+  "size": [
+   387,
+   309
+  ],
+  "blend": "add"
+ },
+ "flare": {
+  "size": [
+   314,
+   374
+  ],
+  "blend": "add"
+ }
+}

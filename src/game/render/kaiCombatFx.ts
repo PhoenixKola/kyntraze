@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { SIG } from '../../content/kaiCombat';
 import { OverdriveDragon } from './kaiDragon';
+import { p03FxKey } from './flightFx';
+import { coreFxFolder } from './coreFx';
 
 export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
 export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['dragon', 'claw', 'orb', 'burst', 'head', 'sigil', 'jet', 'shift', 'limb', 'tail'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
@@ -30,11 +32,27 @@ export class KaiCombatFx {
   private fr = (f: number, kind: string, from = 0, to = 3) => { const out: string[] = []; for (let i = from; i <= to; i++) out.push(`${KO_FORM[f]}_${kind}${i}`); return out; };
   private shake(ms: number, k: number, reduced: boolean) { if (!reduced) this.scene.cameras.main.shake(ms, k); }
 
+  private readonly ci: Phaser.GameObjects.Image[] = []; private cu = 0;
+  private cfx: { f: string; n: string; t: number; dur: number; x: number; y: number; s0: number; s1: number; a: number; depth: number; ox: number; rot: number; spin: number }[] = [];
+  /** P03 core painting one-shot for the signature (core-kai-f1 gold for Forms I and II, core-kai-f3 silver for Form III) */
+  private one(ff: number, n: string, x: number, y: number, s0: number, s1: number, dur: number, a: number, depth: number, rot = 0, ox = 0.5, spin = 0) { if (this.cfx.length < 16) this.cfx.push({ f: coreFxFolder('kai', ff), n, t: 0, dur, x, y, s0, s1, a, depth, ox, rot, spin }); }
+  private coreDraw(dt: number) {
+    this.cu = 0;
+    for (let i = this.cfx.length - 1; i >= 0; i--) {
+      const q = this.cfx[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { this.cfx.splice(i, 1); continue; }
+      const key = p03FxKey(q.f, q.n); if (!this.scene.textures.exists(key)) continue;
+      let im = this.ci[this.cu]; if (!im) { if (this.ci.length >= 16) break; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.ci.push(im); }
+      this.cu++; const k = q.s0 + (q.s1 - q.s0) * (1 - (1 - u) ** 3); q.rot += q.spin * dt;
+      im.setTexture(key).setOrigin(q.ox, 0.5).setVisible(true).setDepth(q.depth).setPosition(Math.round(q.x), Math.round(q.y)).setScale(k).setAlpha(Math.min(1, q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.4))).setRotation(q.rot);
+    }
+    for (let i = this.cu; i < this.ci.length; i++) this.ci[i].setVisible(false);
+  }
   private onEvent(e: AbilityEvent, o: CombatFxInput) {
     const sc = o.scale / 0.5, red = o.reduced, p = o.state.player, f = Math.max(1, p.form), od = p.odT > 0;
     const n = e.n ?? 0;
     switch (e.kind) {
       case 'kai_auto': {
+        if (e.tx !== undefined && (n & 16) === 0) { const ff = p.form, tx = e.tx, ty = e.ty ?? e.y, a = Math.atan2(ty - e.y, tx - e.x), fin = (n & 32) !== 0; this.one(ff, 'head', tx, ty - 14 * sc, 0.07, fin ? 0.2 : 0.13, fin ? 0.26 : 0.18, 0.9, 10.95, a, 0.93); if (!red) this.one(ff, 'spark', tx, ty - 14 * sc, 0.08, 0.14, 0.14, 0.9, 11.0, a + (Math.random() - 0.5) * 1.2, 0.05); if (fin) this.one(ff, 'nova', tx, ty + 4, 0.06, 0.24, 0.32, 0.75, 3.85); }
         if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, (n & 32) !== 0 ? 1.4 : 0.8);
         const form = (n >> 2) & 3, tx = e.tx ?? e.x, ty = e.ty ?? e.y, fin = (n & 32) !== 0, ranged = (n & 16) !== 0, chain = (n & 128) !== 0, ff = form || 0;
         if (chain) { this.bolt(e.x, e.y, tx, ty, COL[2]); this.pop(this.fr(2, 'burst', 0, 1), tx, ty, 50 * sc, 80 * sc, 0.2); break; }
@@ -51,8 +69,8 @@ export class KaiCombatFx {
       }
       case 'sig_tier': { const ff = f; this.ring(e.x, e.y - 30 * sc, COL[ff], (60 + 22 * n) * sc, 0.3); this.shake(50, 0.0008 * n, red); break; }
       case 'sig_release': {
-        if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, 1.4); const ff = (n >> 3) & 3 || f, tier = n & 7; this.pop(this.fr(ff, 'burst', 0, 0), e.x, e.y - 30 * sc, 60 * sc, 130 * sc * (1 + tier * 0.2), 0.22); this.shake(90, 0.002 + 0.0008 * tier, red); break; }
-      case 'sig_hit': { const ff = (n >> 3) & 3 || f, tier = n & 7, s = (170 + 50 * tier) * sc; if (ff === 3) { this.vort = { x: e.x, y: e.y, t: 0, R: (SIG.still.pullR + SIG.still.pullGrow * tier) * sc }; this.pop(this.fr(3, 'sigil', 0, 3), e.x, e.y + 8, this.vort.R * 2.2, this.vort.R * 0.5, SIG.still.releaseAt, { flat: true, depth: 3.8, a: 1 }); } this.pop(this.fr(ff, 'burst', 0, 3), e.x, e.y - 10 * sc, s * 0.5, s, 0.5, { a: 1, rot: ff === 2 ? 0.4 : 0 }); this.ring(e.x, e.y, COL[ff], s * 1.1, 0.4); if (od && !red) this.pop(this.fr(ff, 'claw', 0, 3), e.x, e.y, s * 0.8, s * 1.2, 0.4, { rot: -0.6 }); this.shake(150, 0.0035, red); break; }
+        if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, 1.4); const ff = (n >> 3) & 3 || f, tier = n & 7; this.pop(this.fr(ff, 'burst', 0, 0), e.x, e.y - 30 * sc, 60 * sc, 130 * sc * (1 + tier * 0.2), 0.22); this.one(ff, 'muzzle', e.x, e.y - 30 * sc, 0.12, 0.3 + 0.06 * tier, 0.24, 1, 10.95, Math.atan2((e.ty ?? e.y) - e.y, (e.tx ?? e.x + 1) - e.x), 0.43); this.shake(90, 0.002 + 0.0008 * tier, red); break; }
+      case 'sig_hit': { const ff = (n >> 3) & 3 || f, tier = n & 7, s = (170 + 50 * tier) * sc; this.one(ff, 'nova', e.x, e.y + 4, (s * 0.35) / 444, (s * 1.1) / 444, 0.45, ff === 3 ? 0.6 : 0.85, 3.85); this.one(ff, 'sphere', e.x, e.y - 10 * sc, (s * 0.12) / 420, (s * 0.45) / 420, 0.2, ff === 3 ? 0.45 : 0.7, 11.0, 0, 0.5, 5); if (!red) for (let i = 0; i < 3; i++) this.one(ff, 'spark', e.x, e.y - 10 * sc, 0.12, 0.2, 0.16, 0.9, 11.05, Math.random() * 6.28, 0.05); if (ff === 3) this.one(3, 'gather', e.x, e.y - 6, (s * 0.9) / 402, (s * 0.15) / 402, SIG.still.releaseAt, 0.8, 10.9, 0, 0.5, -6); if (ff === 3) { this.vort = { x: e.x, y: e.y, t: 0, R: (SIG.still.pullR + SIG.still.pullGrow * tier) * sc }; this.pop(this.fr(3, 'sigil', 0, 3), e.x, e.y + 8, this.vort.R * 2.2, this.vort.R * 0.5, SIG.still.releaseAt, { flat: true, depth: 3.8, a: 1 }); } this.pop(this.fr(ff, 'burst', 0, 3), e.x, e.y - 10 * sc, s * 0.5, s, 0.5, { a: 1, rot: ff === 2 ? 0.4 : 0 }); this.ring(e.x, e.y, COL[ff], s * 1.1, 0.4); if (od && !red) this.pop(this.fr(ff, 'claw', 0, 3), e.x, e.y, s * 0.8, s * 1.2, 0.4, { rot: -0.6 }); this.shake(150, 0.0035, red); break; }
       case 'sig_block': this.ring(e.x, e.y, 0xaab4c0, 90 * sc, 0.3); this.shake(60, 0.0015, red); break;
       case 'sig_miss': this.ring(e.x, e.y + 6, 0x8a97a5, 70 * sc, 0.25, true); break;
       case 'sig_pulse': {
@@ -151,7 +169,7 @@ export class KaiCombatFx {
       this.trailClock -= dt; if (sp > 120 && this.trailClock <= 0 && !o.reduced) { this.trailClock = 0.11; const a = Math.atan2(vy, vx); this.pop(this.fr(f, 'claw', 0, 3), h.x - Math.cos(a) * 24, h.y - 30 * sc - Math.sin(a) * 24, 70 * sc, 120 * sc, 0.3, { rot: a + 0.15, a: 0.3, ox: 1, oy: 0.5, depth: 9.0 }); }
       if (p.dashRemaining > 0 && !this.dashWas && !o.reduced) this.pop(this.fr(f, 'head', 0, 3), h.x, h.y - 30 * sc, 120 * sc, 220 * sc, 0.35, { rot: Math.atan2(p.dashDy, p.dashDx), ox: 0.2, a: 0.8 });
     } else { this.sigil.setVisible(false); }
-    this.dashWas = p.dashRemaining > 0;
+    this.dashWas = p.dashRemaining > 0; this.coreDraw(dt);
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.orb.destroy(); this.sigil.destroy(); }
+  destroy() { for (const im of this.ci) im.destroy(); for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.orb.destroy(); this.sigil.destroy(); }
 }

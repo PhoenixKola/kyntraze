@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { SORA_E, SORA_OD, SORA_Q, SORA_R, SORA_V } from '../../content/soraCombat';
 import { hand } from '../../sim/HeroSystem';
+import { p03FxKey } from './flightFx';
+import { coreFxFolder } from './coreFx';
 
 export const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisps', 'wisp_arc'] as const;
 export const SP_NAMES = SP_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
@@ -73,8 +75,41 @@ export class SoraPhoenix {
     void tx; void ty; void od;
   }
 
+  private readonly ci: Phaser.GameObjects.Image[] = []; private cu = 0; private cLast = 0;
+  private cfx: { n: string; t: number; dur: number; x: number; y: number; s0: number; s1: number; a: number; depth: number; oy: number; rot: number }[] = [];
+  private core(f: string, name: string, x: number, y: number, sx: number, sy: number, a: number, depth: number, oy = 0.5, rot = 0): boolean {
+    const key = p03FxKey(f, name); if (!this.scene.textures.exists(key)) return false; if (a <= 0.01) return true;
+    let im = this.ci[this.cu]; if (!im) { if (this.ci.length >= 20) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.ci.push(im); }
+    this.cu++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(sx, sy).setAlpha(Math.min(1, a)).setRotation(rot); return true;
+  }
+  /** Azure Prison and Celestial Collapse in P03 paintings (core-sora, lilac core-sora-f2 for the Seraph): a crystal hexagram under every prison for its real lifetime, a falling light pillar as it forms and a shard burst as it shatters; a spinning sky vortex on the ground under every collapse that tightens as it pulls, then a starburst, a ground shock and shards */
+  private coreLayer(o: SoraFxInput, dt: number) {
+    const s = o.state, p = s.player, f = coreFxFolder('sora', p.form), red = o.reduced; this.cu = 0;
+    const one = (n: string, x: number, y: number, s0: number, s1: number, dur: number, a: number, depth: number, oy = 0.5, rot = 0) => { if (this.cfx.length < 24) this.cfx.push({ n, t: 0, dur, x, y, s0, s1, a, depth, oy, rot }); };
+    for (const e of s.abilityEvents) {
+      if (e.id <= this.cLast) continue; this.cLast = e.id; if (o.dead || s.hero !== 'sora' || (p.form === 2 && e.kind.startsWith('sora_v_'))) continue; const n = e.n ?? 0;
+      switch (e.kind) {
+        case 'sora_q_cast': { const r = (n & 1023) || SORA_Q.radius; one('pillar', e.x, e.y + 8, (r * 0.8) / 283, (r * 1.1) / 283, 0.4, 0.9, 11.1, 0.97); one('ring', e.x, e.y + 4, (r * 1.2) / 436, (r * 2.4) / 436, 0.35, 0.7, 3.82); break; }
+        case 'sora_q_shatter': { const R = SORA_Q.radius; if (!red) one('shards', e.x, e.y - 20, (R * 0.8) / 381, (R * 2.2) / 381, 0.45, 0.95, 11.05, 0.5, Math.random() * 6); one('ring', e.x, e.y + 4, (R * 1.4) / 436, (R * 2.8) / 436, 0.45, 0.85, 3.82); break; }
+        case 'sora_r_burst': { const R = SORA_R.burstR; one('star', e.x, e.y - 14, (R * 0.5) / 386, (R * 1.5) / 386, 0.4, 0.75, 11.05); one('ring', e.x, e.y + 4, (R * 0.8) / 436, (R * 2.7) / 436, 0.55, 0.9, 3.82); if (!red) one('shards', e.x, e.y - 14, (R * 0.6) / 381, (R * 2.3) / 381, 0.5, 0.85, 11.0, 0.5, Math.random() * 6); break; }
+        case 'sora_v_release': { const tx = e.tx ?? e.x + 1, ty = e.ty ?? e.y, a = Math.atan2(ty - e.y, tx - e.x); for (let i = 0; i < 3; i++) one('feather', e.x + Math.cos(a) * 20, e.y - 40 - 10 + i * 10, 0.12, 0.3, 0.26, 0.9 - 0.2 * i, 11.0, 0.5, a + (i - 1) * 0.18); one('star', e.x, e.y - 40, 0.06, 0.22, 0.2, 0.8, 11.05); break; }
+        case 'sora_v_hit': { const tier = n & 3, R = SORA_V.burstR * (1 + 0.15 * tier); one('star', e.x, e.y - 16, (R * 0.4) / 386, (R * 1.5) / 386, 0.42, 0.8, 11.05); one('ring', e.x, e.y + 4, (R * 0.8) / 436, (R * 2.6) / 436, 0.55, 0.9, 3.82); if (!red) one('shards', e.x, e.y - 16, (R * 0.5) / 381, (R * 2.1) / 381, 0.5, 0.85, 11.0, 0.5, Math.random() * 6); break; }
+        case 'sora_v_pulse': if ((n & 31) >= 1) { const R = (n & 31) === 1 ? SORA_V.ringR : SORA_V.afterR; one('ring', e.x, e.y + 4, (R * 0.7) / 436, (R * 2.3) / 436, 0.5, 0.75, 3.82); } break;
+        default: break;
+      }
+    }
+    if (!o.dead && s.hero === 'sora' && p.form >= 1) for (const q of s.hx.sf ?? []) {
+      if (q.k === 'prison') { const u = Math.min(1, q.t / SORA_Q.form), end = Math.max(0, Math.min(1, (SORA_Q.form + SORA_Q.hold - q.t) / 0.25)), k = (q.r * 2.3) / 406 * (0.85 + 0.15 * u) * (1 + 0.02 * Math.sin(this.clock * 7)); this.core(f, 'sigil', q.x, q.y + 4, k, k, 0.85 * u * end, 3.83); }
+      else if (q.k === 'collapse' && q.t < SORA_R.pull + 0.1) { const u = Math.min(1, q.t / SORA_R.pull), m = Math.floor(this.clock * 12) % 2 ? -1 : 1, k = (q.r * 2.3) / 428 * (1.1 - 0.35 * u); this.core(f, 'vortex', q.x, q.y + 4, k * m, k, (0.5 + 0.4 * u) * Math.min(1, q.t / 0.15), 3.84); const ko = (30 + 40 * u) / 249; this.core(f, 'orb', q.x, q.y - 14, ko, ko, 0.5 + 0.5 * u, 11.0, 0.5, this.clock * 4); }
+    }
+    for (let i = this.cfx.length - 1; i >= 0; i--) {
+      const q = this.cfx[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { this.cfx.splice(i, 1); continue; }
+      const k = q.s0 + (q.s1 - q.s0) * (1 - (1 - u) ** 3); this.core(f, q.n, q.x, q.y, k, k, q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.4), q.depth, q.oy, q.rot);
+    }
+    for (let i = this.cu; i < this.ci.length; i++) this.ci[i].setVisible(false);
+  }
   update(o: SoraFxInput) {
-    const dt = o.running ? o.dt : 0, s = o.state, p = s.player, h = o.hero, sc = o.scale / 0.5, sora = s.hero === 'sora' && p.form >= 1; this.pre = p.form === 2 ? 'ev_' : ''; this.clock += dt;
+    const dt = o.running ? o.dt : 0, s = o.state, p = s.player, h = o.hero, sc = o.scale / 0.5, sora = s.hero === 'sora' && p.form >= 1; this.pre = p.form === 2 ? 'ev_' : ''; this.clock += dt; this.coreLayer(o, dt);
     for (const e of s.abilityEvents) if (e.id > this.last) { this.last = e.id; if (!o.dead && p.form !== 2 && e.kind.startsWith('sora_')) this.onEvent(e, o); }
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const q = this.pops[i]; if (q.delay > 0) { q.delay -= dt; q.im.setAlpha(0); continue; }
@@ -156,5 +191,5 @@ export class SoraPhoenix {
     for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (p.form === 2 || !this.tex(im, 'wisps', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
   }
   private hideLayers() { for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp, this.orb, this.ring, ...this.blades, ...this.prisms, ...this.vortex, ...this.flyOrbs, ...this.flyTrails, ...this.fgrounds]) im.setVisible(false); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp, this.orb, this.ring, ...this.blades, ...this.prisms, ...this.vortex, ...this.flyOrbs, ...this.flyTrails, ...this.fgrounds]) im.destroy(); }
+  destroy() { for (const im of this.ci) im.destroy(); this.ci.length = 0; for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp, this.orb, this.ring, ...this.blades, ...this.prisms, ...this.vortex, ...this.flyOrbs, ...this.flyTrails, ...this.fgrounds]) im.destroy(); }
 }

@@ -4,30 +4,37 @@ import type { GameState } from '../../sim/GameState';
 import { ACT, ASTRA, EV } from '../../content/astraKit';
 import { bladePos } from '../../sim/AstraCombat';
 import { heroFxKey } from './heroFxView';
+import { p03FxKey } from './flightFx';
+import { CORE_SETS, coreFxFolder } from './coreFx';
 import { OrvathSpirit } from './orvathSpirit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 
 const GOLD = 0xe0b24a, IVORY = 0xfff2c8, TEAL = 0x27a3a3, DEEP = 0x061014, SILVER = 0xdff3f1;
 const FORM_TINT = [GOLD, SILVER, 0xffc94a] as const;
-interface Burst { x: number; y: number; t: number; dur: number; r: number; kind: 'snap' | 'slam' | 'collapse' | 'ult' | 'hit' | 'finish' | 'absorb' | 'release' | 'od'; x2?: number; y2?: number; big: boolean }
+interface Burst { x: number; y: number; t: number; dur: number; r: number; kind: 'snap' | 'slam' | 'collapse' | 'ult' | 'verdict' | 'hit' | 'finish' | 'absorb' | 'release' | 'od'; x2?: number; y2?: number; big: boolean }
 const ease = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const ELL = 0.56;   // the 3/4 ground squash used by every ground telegraph in the game
 
 export class AstraFxView {
   private flyK = 0; private fvx = NaN; private fvy = 0; private fpx = 0; private fpy = 0; private readonly spirit: OrvathSpirit; private readonly ground: Phaser.GameObjects.Graphics; private readonly glow: Phaser.GameObjects.Graphics; private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
-  scale = 0.5; private xf = { t: -1, broke: false, flashed: false }; private odK = 0; private bursts: Burst[] = []; private lastEvent = 0; private shake = 0; private zoom = 1; private hitstop = 0; private t = 0;
+  scale = 0.5; private cf = 'core-astra'; private coreWarm = ''; private readonly bladeAt = new Map<number, [number, number]>(); private xf = { t: -1, broke: false, flashed: false }; private odK = 0; private bursts: Burst[] = []; private lastEvent = 0; private shake = 0; private zoom = 1; private hitstop = 0; private t = 0;
   constructor(private readonly scene: Phaser.Scene, private readonly mine = true) {
     this.ground = scene.add.graphics().setDepth(4.2); this.glow = scene.add.graphics().setDepth(10.6).setBlendMode(Phaser.BlendModes.ADD); this.spirit = new OrvathSpirit(scene);
   }
   cameraZoom() { return this.zoom; } takeHitstop() { const v = this.hitstop; this.hitstop = 0; return v; } /** Phaser's camera shake takes a fraction of the view (about 0.002 to 0.012), never pixels: the old 3..9 threw the whole world off screen for a frame (the black flash on Q) */
   takeShake() { const v = this.shake; this.shake = 0; return Math.min(0.011, v * 0.0014); }
   /** pooled additive image; returns false when the authored texture is not loaded (the caller draws the procedural fallback) */
-  private put(name: string, x: number, y: number, scale: number, alpha: number, rot = 0, tint?: number, depth = 10.7, oy = 0.5): boolean {
-    const key = heroFxKey('astra', name); if (!this.scene.textures.exists(key) || alpha <= 0.01) return false;
-    let im = this.imgs[this.used]; if (!im) { if (this.imgs.length >= 80) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.7); this.imgs.push(im); }
-    this.used++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(scale).setAlpha(Math.min(1, alpha)).setRotation(rot); if (tint !== undefined) im.setTint(tint); else im.clearTint(); return true;
+  private put(name: string, x: number, y: number, scale: number, alpha: number, rot = 0, tint?: number, depth = 10.7, oy = 0.5): boolean { return this.img(heroFxKey('astra', name), x, y, scale, alpha, rot, tint, depth, 0.5, oy); }
+  /** P03 core-ability element (core-astra / core-astra-f1, chosen by form): the gold or silver painting itself, never tinted */
+  private core(name: string, x: number, y: number, scale: number, alpha: number, rot = 0, depth = 10.7, ox = 0.5): boolean { return this.img(p03FxKey(this.cf, name), x, y, scale, alpha, rot, undefined, depth, ox, 0.5); }
+  private img(key: string, x: number, y: number, scale: number, alpha: number, rot: number, tint: number | undefined, depth: number, ox: number, oy: number): boolean {
+    if (!this.scene.textures.exists(key) || alpha <= 0.01 || scale <= 0.001) return false;
+    let im = this.imgs[this.used]; if (!im) { if (this.imgs.length >= 96) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.7); this.imgs.push(im); }
+    this.used++; im.setTexture(key).setOrigin(ox, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(scale).setAlpha(Math.min(1, alpha)).setRotation(rot); if (tint !== undefined) im.setTint(tint); else im.clearTint(); return true;
   }
+  /** an inward gravity flow on the ground: staggered vortex copies shrinking toward the centre (a flattened painting cannot be rotated, so the pull is shown by scale) */
+  private flow(x: number, y: number, r: number, a: number, speed: number, n = 3) { for (let k = 0; k < n; k++) { const ph = (this.t * speed + k / n) % 1; this.core('vortex', x, y, (r * 2 * (1.05 - 0.75 * ph)) / 443, a * Math.sin(Math.PI * ph), 0, 4.3); } }
   private crescent(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, rot: number, col: number, a: number) {
     const pts: Phaser.Math.Vector2[] = [], n = 10; for (let i = 0; i <= n; i++) { const u = -1.15 + (2.3 * i) / n; pts.push(new Phaser.Math.Vector2(Math.cos(u) * r, Math.sin(u) * r)); }
     for (let i = n; i >= 0; i--) { const u = -1.15 + (2.3 * i) / n; pts.push(new Phaser.Math.Vector2(Math.cos(u) * r * 0.62 + r * 0.34, Math.sin(u) * r * 0.74)); }
@@ -49,7 +56,7 @@ export class AstraFxView {
         case EV.ult_slam: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 1.0, r: ASTRA.ult.radius[f], kind: 'ult', big: true }); this.hitstop = Math.max(this.hitstop, 90); if (!reduced) this.shake = Math.max(this.shake, 9); break;
         case EV.ult_cast: this.zoom = Math.max(this.zoom, 1.0); break;
         case EV.od_start: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.9, r: 150, kind: 'od', big: true }); this.hitstop = Math.max(this.hitstop, 60); if (!reduced) this.shake = Math.max(this.shake, 4); break;
-        case EV.verdict_snap: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.75, r: ASTRA.v.radius[f], kind: 'ult', big: true }); this.hitstop = Math.max(this.hitstop, 70); if (!reduced) this.shake = Math.max(this.shake, 6); break;
+        case EV.verdict_snap: this.bursts.push({ x: ev.x, y: ev.y, t: 0, dur: 0.85, r: ASTRA.v.radius[f], kind: 'verdict', big: true }); this.hitstop = Math.max(this.hitstop, 70); if (!reduced) this.shake = Math.max(this.shake, 6); break;
       }
     }
   }
@@ -66,14 +73,17 @@ export class AstraFxView {
     this.zoom += (1 - this.zoom) * Math.min(1, dt * 4);
     if (!this.mine) { this.events(s, reduced); } else this.events(s, reduced);
     if (this.warm < 4) { this.warm++; this.warmUp(wx, wy, FORM_TINT[Math.min(2, s.player.form)]); }
-    const a = s.hx.ax, p = s.player, f = Math.min(2, p.form), tint = FORM_TINT[f], live = s.phase === 'running' || s.phase === 'victory', hx = wx, hy = wy - 30;
+    { const cf = coreFxFolder('astra', Math.min(2, s.player.form)); if (cf !== this.coreWarm && this.scene.textures.exists(p03FxKey(cf, 'burst'))) { this.cf = cf; this.coreWarm = cf; for (const n of CORE_SETS.astra.names) this.core(n, wx, wy - 40, 0.2, 0.011); } }
+    const a = s.hx.ax, p = s.player, f = Math.min(2, p.form), tint = FORM_TINT[f]; this.cf = coreFxFolder('astra', f); const live = s.phase === 'running' || s.phase === 'victory', hx = wx, hy = wy - 30;
     // ---- Gravity Crush: boundary during windup, inward flow while it pulls, lift columns for the Empress
     const c = s.hx.act;
     if (c && c.act === ACT.crush && a && a.cr > 0) {
       const w = ASTRA.q.windup[c.form], cx = a.cx, cy = a.cy + KAI_GROUND_DY * 0 + 0, r = a.cr, tW = Math.min(1, c.t / w), pulling = c.t >= ASTRA.q.pullFrom[c.form];
       this.ring(this.ground, cx, cy, r, tint, 0.35 + 0.45 * tW, 3); this.ring(this.ground, cx, cy, r * (1 - 0.35 * ease(tW)), IVORY, 0.25 * tW, 1);
       this.ground.fillStyle(DEEP, 0.18 + 0.22 * ease(tW)).fillEllipse(cx, cy, r * 2, r * 2 * ELL);
-      if (pulling) for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2 + c.t * 1.4, u = ((c.t * 1.6 + i * 0.37) % 1), rr = r * (1 - u * 0.85); this.glow.fillStyle(tint, 0.55 * (1 - u)).fillCircle(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * ELL, 2.2 + (1 - u) * 2); }
+      this.core('sigil', cx, cy, (r * 2.1 * (1.12 - 0.12 * ease(tW))) / 435, 0.25 + 0.6 * ease(tW), 0, 4.3);
+      if (pulling) { if (!reduced) { this.flow(cx, cy, r, 0.75, 1.3); for (let i = 0; i < 8; i++) { const ang = (i / 8) * Math.PI * 2 + c.t * 1.1, u = ((c.t * 1.4 + i * 0.29) % 1), rr = r * (1 - u * 0.82), px = cx + Math.cos(ang) * rr, py = cy + Math.sin(ang) * rr * ELL - 6; this.core('inflow', px, py, (0.07 + 0.06 * (1 - u)) * (r / 120), 0.85 * Math.sin(Math.PI * Math.min(1, u * 1.15)), Math.atan2(cy - 6 - py, cx - px) + Math.PI, 10.65, 0.14); } }
+        else for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2 + c.t * 1.4, u = ((c.t * 1.6 + i * 0.37) % 1), rr = r * (1 - u * 0.85); this.glow.fillStyle(tint, 0.55 * (1 - u)).fillCircle(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * ELL, 2.2 + (1 - u) * 2); } }
       if (!reduced && !crowded) { this.put('crush_ring', cx, cy, (r / 128) * 0.9, 0.5 * tW, 0, tint); }
     }
     // ---- lift marks: a soft column and a lifted shadow under every lifted enemy
@@ -86,6 +96,8 @@ export class AstraFxView {
       this.ground.fillStyle(DEEP, 0.34 * life * fade).fillEllipse(w.x, w.y, r * 2, r * 2 * ELL); this.ring(this.ground, w.x, w.y, r, FORM_TINT[w.f], 0.65 * life * fade, 3);
       for (let i = 0; i < 3; i++) { const ph = ((this.t * 0.7 + i / 3) % 1); this.ring(this.glow as never, w.x, w.y, r * (1 - ph * 0.8), tint, 0.5 * (1 - ph) * life * fade, 2); }
       const coreR = (14 + 12 * Math.min(1, u)) * (w.collapsed ? Math.max(0, 1 - (w.t - cAt) / 0.4) : 1);
+      if (!reduced) this.flow(w.x, w.y, r, 0.6 * life * fade, w.f === 1 && w.t < ASTRA.r.swirlUntil ? 1.4 : 0.8, 2);
+      this.core('horizon', w.x, w.y - 10, (((coreR + 6) / 0.32) / 394) * (1 + 0.04 * Math.sin(this.t * 5)), 0.95 * fade * life, 0, 10.72);
       if (!this.put('well_core', w.x, w.y - 10, coreR / 22, 0.95 * fade, this.t * 0.6)) { this.ground.fillStyle(0x000000, 0.9 * fade).fillCircle(w.x, w.y - 10, coreR); this.glow.lineStyle(3, IVORY, 0.8 * fade).strokeCircle(w.x, w.y - 10, coreR + 4); }
       if (!reduced) for (let i = 0; i < 12; i++) { const ang = (i / 12) * Math.PI * 2 + this.t * (w.f === 1 && w.t < ASTRA.r.swirlUntil ? 2.2 : 1.1), rr = r * (0.35 + 0.6 * ((this.t * 0.5 + i * 0.173) % 1)); this.glow.fillStyle(IVORY, 0.4 * fade).fillCircle(w.x + Math.cos(ang) * rr, w.y + Math.sin(ang) * rr * ELL - 10, 1.6); }
     }
@@ -95,30 +107,50 @@ export class AstraFxView {
         const out = h.t < h.hitT, u = out ? ease(h.t / h.hitT) : ease((h.t - h.hitT) / Math.max(0.05, h.dur - h.hitT)), x = out ? h.x0 + (h.tx - h.x0) * u : h.tx + (hx - h.tx) * u, y = out ? h.y0 + (h.ty - 16 - h.y0) * u : h.ty - 16 + (hy - h.ty + 16) * u;
         const ang = Math.atan2(out ? h.ty - 16 - h.y0 : hy - h.ty, out ? h.tx - h.x0 : hx - h.tx) + (h.n % 2 ? 0.5 : -0.5) * (1 - u);
         if (!this.put(`shard_${Math.floor(this.t * 20 + h.n) % 4}`, x, y, 0.4 * (this.scale / 0.5), 1, ang + (this.t * 14 * (h.n % 2 ? 1 : -1)) * 0, f === 0 ? undefined : tint)) this.crescent(this.glow, x, y, 9, ang, tint, 0.95);
-        this.glow.lineStyle(2, tint, 0.35 * (1 - u)).beginPath().moveTo(x, y).lineTo(x - Math.cos(ang) * 18, y - Math.sin(ang) * 18).strokePath();
+        if (reduced || !this.core('streak', x, y, 0.13 * (this.scale / 0.5), 0.75, ang, 10.65, 0.97)) this.glow.lineStyle(2, tint, 0.35 * (1 - u)).beginPath().moveTo(x, y).lineTo(x - Math.cos(ang) * 18, y - Math.sin(ang) * 18).strokePath();
       }
       const o = a.orbit; if (o) {
         const k = Math.min(1, o.t / 0.2) * (o.t > o.dur - 0.25 ? Math.max(0, (o.dur - o.t) / 0.25) : 1);
         const ox = o.cx ?? p.x, oy = o.cy ?? p.y; this.ring(this.ground, ox, oy + KAI_GROUND_DY * 0.5, o.r, FORM_TINT[o.f], 0.18 * k, 1);
-        for (let i = 0; i < o.n + o.inner; i++) { const b = bladePos(o, ox, oy, i), ang = Math.atan2(b.y - (oy - 14), b.x - ox) + Math.PI / 2 + (o.f === 2 ? 0.4 : 0); if (!this.put('orbit_blade', b.x, b.y, 0.6, k, ang, FORM_TINT[o.f])) this.crescent(this.glow, b.x, b.y, 11, ang, FORM_TINT[o.f], 0.95 * k); }
-      }
+        for (let i = 0; i < o.n + o.inner; i++) { const b = bladePos(o, ox, oy, i), ang = Math.atan2(b.y - (oy - 14), b.x - ox) + Math.PI / 2 + (o.f === 2 ? 0.4 : 0), pv = this.bladeAt.get(i); this.bladeAt.set(i, [b.x, b.y]);
+          if (!reduced && pv && dt > 0) { const vx = b.x - pv[0], vy = b.y - pv[1], sp = Math.hypot(vx, vy); if (sp > 0.5 && sp < 60) this.core('streak', b.x, b.y, 0.11 + Math.min(0.08, sp * 0.004), 0.55 * k, Math.atan2(vy, vx), 10.65, 0.97); } if (!this.put('orbit_blade', b.x, b.y, 0.6, k, ang, FORM_TINT[o.f])) this.crescent(this.glow, b.x, b.y, 11, ang, FORM_TINT[o.f], 0.95 * k); }
+      } else this.bladeAt.clear();
     }
     // ---- bursts
     const keep: Burst[] = [];
     for (const b of this.bursts) {
       b.t += dt; const u = b.t / b.dur; if (u >= 1) continue; keep.push(b); const e = ease(u), fa = 1 - u;
-      if (!reduced && (b.kind === 'ult' || b.kind === 'od')) { this.put('x_shockwave', b.x, b.y, ((b.r * 2.4) / 320) * (0.25 + 0.85 * e), 0.9 * fa, 0, tint); if (b.kind === 'od') this.put('x_halo_burst', b.x, b.y - 40, ((b.r * 1.6) / 320) * (0.4 + 0.9 * e), 0.8 * fa, this.t * 0.8, tint); }
-      if (!reduced && (b.kind === 'hit' || b.kind === 'finish' || b.kind === 'absorb' || b.kind === 'collapse' || b.kind === 'ult')) this.put(b.kind === 'hit' || b.kind === 'absorb' ? 'spark' : 'impact', b.x, b.y - 8, ((b.kind === 'hit' || b.kind === 'absorb' ? 3.2 : 2) * b.r * (0.4 + 0.8 * e)) / (b.kind === 'hit' || b.kind === 'absorb' ? 64 : 256), 0.9 * fa, b.kind === 'hit' ? this.t * 3 : 0);
+      if (!reduced) this.coreBurst(b, e, fa);
+      if (!reduced && (b.kind === 'ult' || b.kind === 'verdict' || b.kind === 'od')) { this.put('x_shockwave', b.x, b.y, ((b.r * 2.4) / 320) * (0.25 + 0.85 * e), 0.9 * fa, 0, tint); if (b.kind === 'od') this.put('x_halo_burst', b.x, b.y - 40, ((b.r * 1.6) / 320) * (0.4 + 0.9 * e), 0.8 * fa, this.t * 0.8, tint); }
+      if (!reduced && (b.kind === 'hit' || b.kind === 'finish' || b.kind === 'absorb' || b.kind === 'collapse' || b.kind === 'ult' || b.kind === 'verdict')) this.put(b.kind === 'hit' || b.kind === 'absorb' ? 'spark' : 'impact', b.x, b.y - 8, ((b.kind === 'hit' || b.kind === 'absorb' ? 3.2 : 2) * b.r * (0.4 + 0.8 * e)) / (b.kind === 'hit' || b.kind === 'absorb' ? 64 : 256), 0.9 * fa, b.kind === 'hit' ? this.t * 3 : 0);
       if (b.kind === 'snap' || b.kind === 'slam') { this.ring(this.glow as never, b.x, b.y, b.r * (1.05 - 0.9 * e), IVORY, 0.9 * fa, 4); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.6 * fa, 3); if (b.kind === 'slam') for (let i = 0; i < 10; i++) { const ang = (i / 10) * Math.PI * 2; this.ground.lineStyle(3, 0x1a1a1a, 0.5 * fa).beginPath().moveTo(b.x + Math.cos(ang) * b.r * 0.2, b.y + Math.sin(ang) * b.r * 0.2 * ELL).lineTo(b.x + Math.cos(ang) * b.r * 0.9 * e, b.y + Math.sin(ang) * b.r * 0.9 * e * ELL).strokePath(); } }
       else if (b.kind === 'collapse') { this.ring(this.glow as never, b.x, b.y, b.r * (1 - 0.95 * e) + 6, IVORY, 0.95 * fa, 5); this.glow.fillStyle(IVORY, 0.7 * fa * (1 - e)).fillCircle(b.x, b.y - 10, 26 * (1 - e) + 6); this.ring(this.ground, b.x, b.y, b.r * (0.3 + 0.8 * e), tint, 0.55 * fa, 3); }
-      else if (b.kind === 'ult') { this.ring(this.glow as never, b.x, b.y, b.r * e, IVORY, 0.9 * fa, 6); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.7 * fa, 4); this.glow.fillStyle(IVORY, 0.35 * fa).fillEllipse(b.x, b.y, b.r * 2 * e, b.r * 2 * ELL * e); }
-      else if (b.kind === 'release' && b.x2 !== undefined) { this.glow.lineStyle(10 * fa + 2, IVORY, 0.8 * fa).beginPath().moveTo(b.x, b.y - 14).lineTo(b.x + (b.x2 - b.x) * Math.min(1, e * 1.6), b.y - 14 + ((b.y2 ?? b.y) - b.y) * Math.min(1, e * 1.6)).strokePath(); }
+      else if (b.kind === 'ult' || b.kind === 'verdict') { this.ring(this.glow as never, b.x, b.y, b.r * e, IVORY, 0.9 * fa, 6); this.ring(this.ground, b.x, b.y, b.r * (0.2 + 0.8 * e), tint, 0.7 * fa, 4); this.glow.fillStyle(IVORY, (b.kind === 'verdict' ? 0.12 : 0.35) * fa).fillEllipse(b.x, b.y, b.r * 2 * e, b.r * 2 * ELL * e); }
+      else if (b.kind === 'release' && b.x2 !== undefined) { const hx2 = b.x + (b.x2 - b.x) * Math.min(1, e * 1.6), hy2 = b.y - 14 + ((b.y2 ?? b.y) - b.y) * Math.min(1, e * 1.6); if (!reduced) this.core('streak', hx2, hy2, Math.min(420, Math.hypot(hx2 - b.x, hy2 - b.y + 14) + 60) / 420, 0.95 * fa, Math.atan2(hy2 - b.y + 14, hx2 - b.x), 10.7, 0.97); this.glow.lineStyle(10 * fa + 2, IVORY, 0.8 * fa).beginPath().moveTo(b.x, b.y - 14).lineTo(b.x + (b.x2 - b.x) * Math.min(1, e * 1.6), b.y - 14 + ((b.y2 ?? b.y) - b.y) * Math.min(1, e * 1.6)).strokePath(); }
       else if (b.kind === 'finish') { this.ring(this.glow as never, b.x, b.y, b.r * (0.3 + 0.9 * e), IVORY, 0.9 * fa, 3); }
       else if (b.kind === 'od') this.ring(this.glow as never, b.x, b.y, b.r * (0.3 + 0.9 * e), IVORY, 0.8 * fa, 4);
       else { this.glow.fillStyle(IVORY, 0.85 * fa).fillCircle(b.x, b.y - 8, b.r * (0.4 + 0.6 * e)); }
     }
     this.bursts = keep; this.extras(s, dt, reduced, wx, wy, tint, f); if (!live && !this.bursts.length) this.glow.clear();
     void crowded;
+  }
+  /** the painted layer of a burst: implosion first for gravity snaps, then the impact flower; the Verdict also stamps its sigil */
+  private coreBurst(b: Burst, e: number, fa: number) {
+    const u = b.t / b.dur;
+    switch (b.kind) {
+      case 'snap': case 'slam': case 'collapse': {
+        if (u < 0.35) this.core('implode', b.x, b.y - 10, ((b.r * 2.2) / 380) * (1 - 0.75 * (u / 0.35)), 0.95, 0, 10.75);
+        const v = Math.max(0, (u - 0.25) / 0.75); if (v > 0) this.core('burst', b.x, b.y - 10, ((b.r * (b.kind === 'slam' ? 1.6 : 1.2)) / 365) * (0.3 + 0.9 * ease(v)), 0.8 * (1 - v) ** 1.5, 0, 10.75); break;
+      }
+      case 'verdict': {
+        this.core('sigil', b.x, b.y, ((b.r * 2.1) / 435) * (0.6 + 0.45 * e), 0.9 * fa, 0, 4.3);
+        if (u < 0.3) this.core('implode', b.x, b.y - 30, ((b.r * 2) / 380) * (1 - 0.7 * (u / 0.3)), 0.55, 0, 10.75);
+        const v = Math.max(0, (u - 0.22) / 0.78); if (v > 0) this.core('burst', b.x, b.y - 30, ((b.r * 1.05) / 365) * (0.3 + 0.9 * ease(v)), 0.38 * (1 - v) ** 1.8, 0, 10.75); break;
+      }
+      case 'hit': case 'absorb': this.core('burst', b.x, b.y - 8, ((b.r * 2.6) / 365) * (0.5 + 0.7 * e), 0.85 * fa, 0, 10.75); break;
+      case 'finish': this.core('burst', b.x, b.y - 8, ((b.r * 1.4) / 365) * (0.4 + 0.8 * e), 0.9 * fa, 0, 10.75); this.core('sigil', b.x, b.y, ((b.r * 2) / 435) * (0.7 + 0.4 * e), 0.6 * fa, 0, 4.3); break;
+      default: break;
+    }
   }
   /** Overdrive spirit (Orvath coiled around her), the Verdict gather, and the whole transformation sequence. All read from sim state: nothing here decides an outcome. */
   private flightFx(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, H: number) {

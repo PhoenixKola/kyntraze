@@ -12,6 +12,8 @@ import { AuraTracker, type AuraSample } from './auraState';
 import { AuraView } from './auraView';
 import { evolution, tierGain, tierSparks, type Evolution } from './buildEvolution';
 import { teleCircle, teleLane } from './teleDraw';
+import { p03FxKey } from './flightFx';
+import { coreFxFolder } from './coreFx';
 
 /** ImageGen VFX sprites (public/art/fx/<hero>/): additive, used for the aura and the big moments; the Graphics layers keep the geometry (rings, beams, bolts). */
 export const HERO_FX_NAMES: Record<HeroArt, readonly string[]> = {
@@ -27,7 +29,7 @@ const PAL = {
   sera: { core: 0xfff6e8, hot: 0xf8d6e6, mid: 0xb089c8, deep: 0x4a2f78, dark: 0x1c1030, ember: 0xffd2a8 },
   ash: { core: 0xf4ead8, hot: 0xff9a3c, mid: 0x7a665a, deep: 0x1a1210, dark: 0x0c0808, ember: 0xffb36b },
 };
-interface Flash { x: number; y: number; t: number; dur: number; r: number; kind: 'slash' | 'burst' | 'flare' | 'dust' | 'crack' | 'pillar' | 'muzzle'; ang: number; big: boolean }
+interface Flash { x: number; y: number; t: number; dur: number; r: number; kind: 'slash' | 'burst' | 'flare' | 'dust' | 'crack' | 'pillar' | 'muzzle'; ang: number; big: boolean; /** a Crimson Break beat: drawn with the P03 core paintings */ q?: boolean; /** a Vex auto cut: a P03 core cut over the crescent */ vc?: boolean }
 const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const ease = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 
@@ -39,12 +41,12 @@ export class HeroFxView {
   private flashes: Flash[] = [];
   private readonly imgs: Phaser.GameObjects.Image[] = []; private used = 0;
   /** Pooled additive image: the sprite layer of the aura and the big moments (hidden again every frame unless re-placed). */
-  private put(name: string, x: number, y: number, scale: number, alpha: number, o: { rot?: number; sy?: number; ox?: number; oy?: number; depth?: number; flip?: boolean } = {}) {
-    let key = heroFxKey(this.art, name); if (!this.scene.textures.exists(key) || alpha <= 0.01) return; if (this.gray) key = grayKey(this.scene, key);
-    let im = this.imgs[this.used]; if (!im) { if (this.imgs.length >= 110) return; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.imgs.push(im); }
-    this.used++; im.setTexture(key).setVisible(true).setPosition(Math.round(x), Math.round(y)).setScale(scale * (o.flip ? -1 : 1), scale * (o.sy ?? 1)).setAlpha(Math.min(1, alpha)).setRotation(o.rot ?? 0).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setDepth(o.depth ?? 11.3);
+  private put(name: string, x: number, y: number, scale: number, alpha: number, o: { rot?: number; sy?: number; ox?: number; oy?: number; depth?: number; flip?: boolean; core?: boolean } = {}): boolean {
+    let key = o.core ? p03FxKey(this.cf, name) : heroFxKey(this.art, name); if (!this.scene.textures.exists(key)) return false; if (alpha <= 0.01) return true; if (this.gray && !o.core) key = grayKey(this.scene, key);
+    let im = this.imgs[this.used]; if (!im) { if (this.imgs.length >= 110) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.imgs.push(im); }
+    this.used++; im.setTexture(key).setVisible(true).setPosition(Math.round(x), Math.round(y)).setScale(scale * (o.flip ? -1 : 1), scale * (o.sy ?? 1)).setAlpha(Math.min(1, alpha)).setRotation(o.rot ?? 0).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setDepth(o.depth ?? 11.3); return true;
   }
-  private gray = false; private lastEvent = 0; private readonly auraTrack = new AuraTracker(); private readonly director = new ImpactDirector(); private readonly auraView: AuraView;
+  private gray = false; private cf = 'core-ren'; private lastEvent = 0; private readonly auraTrack = new AuraTracker(); private readonly director = new ImpactDirector(); private readonly auraView: AuraView;
   private zoom = 1; private shake = 0; private evo: Evolution | null = null;
   constructor(private readonly scene: Phaser.Scene, private readonly hero: 'ren' | 'sora', private readonly art: HeroArt = hero) {
     this.ground = scene.add.graphics().setDepth(3.6);
@@ -58,7 +60,7 @@ export class HeroFxView {
   destroy() { this.auraView.destroy(); for (const i of this.imgs) i.destroy(); this.ground.destroy(); this.groundGlow.destroy(); this.g.destroy(); this.glow.destroy(); }
 
   update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number) {
-    const pal = PAL[this.hero], p = s.player, h = s.hx; this.gray = s.hero === 'vex' && p.form === 2;
+    const pal = PAL[this.hero], p = s.player, h = s.hx; this.gray = s.hero === 'vex' && p.form === 2; this.cf = coreFxFolder(s.hero === 'vex' ? 'vex' : this.hero, p.form);
     this.ground.clear(); this.groundGlow.clear(); this.g.clear(); this.glow.clear(); this.used = 0;
     this.evo = evolution(s, this.hero === 'ren' ? 2 : 1); this.director.tick(s.phase === 'running' ? dt : 0);
     for (const e of s.abilityEvents) if (e.id > this.lastEvent) { this.lastEvent = e.id; this.onEvent(e.kind, e.x, e.y, e.n ?? 0, s, reduced); }
@@ -119,9 +121,9 @@ export class HeroFxView {
     const add = (f: Partial<Flash> & { kind: Flash['kind'] }, k: 'auto' | 'q' | 'e' | 'r' = 'auto') => { if (this.flashes.length < 40) this.flashes.push({ x, y, t: 0, dur: 0.22, r: 46, ang: 0, big: false, ...f, ...(f.r !== undefined ? { r: f.r * tg(k) } : {}) }); };
     const sparks = (k: 'auto' | 'q' | 'e' | 'r', r: number) => { if (!ev) return; for (let i = 0; i < tierSparks(ev[k], reduced); i++) add({ kind: 'flare', dur: 0.14 + 0.03 * i, r: r * (0.5 + 0.25 * i), ang: i * 2.1 }, k); };
     switch (kind) {
-      case 'auto_hit': add({ kind: 'slash', ang: Math.atan2(s.hx.strike.y, s.hx.strike.x), dur: 0.16, r: 40 }, 'auto'); sparks('auto', 20); break;
-      case 'auto_finisher': add({ kind: 'slash', ang: Math.atan2(s.hx.strike.y, s.hx.strike.x), dur: 0.22, r: 58, big: true }); add({ kind: 'dust', dur: 0.3, r: 30 }); break;
-      case 'hero_q_beat': { const last = (n & 128) !== 0; if (last) this.director.request('heavy', reduced); add({ kind: 'slash', ang: Math.atan2(s.hx.act?.dirY ?? 0, s.hx.act?.dirX ?? 1) + ((n >> 8) % 2 ? 0.5 : -0.5), dur: last ? 0.26 : 0.14, r: last ? 78 : 52, big: last }, 'q'); if (last) sparks('q', 30); if (last) add({ kind: 'burst', dur: 0.26, r: 70, big: true }); if (!reduced) this.shake = Math.max(this.shake, last ? 0.0032 : 0.0014); break; }
+      case 'auto_hit': add({ kind: 'slash', ang: Math.atan2(s.hx.strike.y, s.hx.strike.x), dur: s.hero === 'vex' ? 0.2 : 0.16, r: 40, vc: s.hero === 'vex' }, 'auto'); sparks('auto', 20); break;
+      case 'auto_finisher': add({ kind: 'slash', ang: Math.atan2(s.hx.strike.y, s.hx.strike.x), dur: 0.22, r: 58, big: true, vc: s.hero === 'vex' }); add({ kind: 'dust', dur: 0.3, r: 30 }); break;
+      case 'hero_q_beat': { const last = (n & 128) !== 0; if (last) this.director.request('heavy', reduced); add({ kind: 'slash', ang: Math.atan2(s.hx.act?.dirY ?? 0, s.hx.act?.dirX ?? 1) + ((n >> 8) % 2 ? 0.5 : -0.5), dur: last ? 0.34 : 0.17, r: last ? 78 : 52, big: last, q: s.hero === 'ren' }, 'q'); if (last) sparks('q', 30); if (last) add({ kind: 'burst', dur: 0.26, r: 70, big: true }); if (!reduced) this.shake = Math.max(this.shake, last ? 0.0032 : 0.0014); break; }
       case 'rush_strike': add({ kind: 'burst', dur: 0.3, r: 64, big: true }, 'e'); sparks('e', 34); add({ kind: 'dust', dur: 0.32, r: 40 }); if (!reduced) this.shake = Math.max(this.shake, 0.0024); break;
       case 'bloodstar_slam': this.director.request('finisher', reduced); add({ kind: 'crack', dur: 1.1, r: 150 }); add({ kind: 'burst', dur: 0.4, r: 120, big: true }); add({ kind: 'dust', dur: 0.5, r: 90 }); if (!reduced) this.shake = Math.max(this.shake, 0.0058); break;
       case 'bloodstar_rebound': this.director.request('heavy', reduced); add({ kind: 'burst', dur: 0.4, r: 150, big: true }); if (!reduced) this.shake = Math.max(this.shake, 0.0045); break;
@@ -202,10 +204,26 @@ export class HeroFxView {
     else if (f.kind === 'dust') this.put(ren ? 'dust_puff' : 'vfx_08', f.x, f.y + 8, f.r * 2.4 / 256 * (0.5 + 0.8 * ease(u)), 0.5 * a, { sy: 0.6, depth: 3.8 });
     else if (f.kind === 'crack') this.put(ren ? 'rs_fissure' : 'ground_crack', f.x, f.y + 6, f.r * 2.1 / (ren ? 353 : 256), Math.min(1, 1.6 * a), { sy: 0.55, depth: 3.7 });
     else if (f.kind === 'pillar') this.put(ren ? 'ra_pillar' : 'vfx_16', f.x, f.y + 4, (ren ? 0.8 : 0.85) * (0.8 + 0.3 * ease(u)), 0.5 * a, { oy: 0.95, sy: 1.35, depth: 5.95 });   // P03: the reveal pillar rises behind the body so the new figure stays visible
+    else if (f.kind === 'slash' && f.q && this.coreBeat(f, u, a, ang)) { /* painted */ }
+    else if (f.kind === 'slash' && f.vc && this.put('cut', f.x, f.y - 6, (f.r * 2.4 / 427) * (0.7 + 0.4 * ease(u * 1.6)), 0.95 * a, { rot: ang + (hash(f.x + f.y) - 0.5) * 0.8, depth: 11.35, core: true })) { if (f.big) this.put('flash', f.x, f.y - 6, (f.r * 1.6 / 426) * (0.5 + 0.6 * ease(u * 2)), 0.8 * a, { depth: 11.36, core: true }); }
     else if (f.kind === 'slash') {   // ImageGen crescent thrown toward the target; the finisher is the heavy double crescent
       const key = ren ? (f.big ? 'rs_finisher' : hash(f.x + f.y) > 0.5 ? 'rs_slash1' : 'rs_slash2') : 'sm_dashslash', w = ren ? (f.big ? 398 : 300) : 275;
       this.put(key, f.x - Math.cos(ang) * f.r * 0.5, f.y - Math.sin(ang) * f.r * 0.5, f.r * 2.3 / w * (0.75 + 0.35 * ease(u * 1.6)), 0.95 * a, { rot: ren && !f.big ? ang + Math.PI : ang, ox: ren && !f.big ? 0.65 : 0.35 });   // the Ren crescent art has its bulge on the left, so it is turned to put the bulge toward the target
     }
+  }
+  /** Crimson Break in P03 paintings: each jab is a flame cone blasting out of the fist toward the target with a hooked flame trail; the finisher is a starburst over a molten ground shock with a short flame geyser. False while the deferred set has not arrived. */
+  private coreBeat(f: Flash, u: number, a: number, ang: number): boolean {
+    const cx = Math.cos(ang), cy = Math.sin(ang), e = ease(u * 1.6);
+    if (!f.big) {
+      if (!this.put('jab', f.x - cx * f.r * 0.55, f.y - cy * f.r * 0.55, (f.r * 2.1 / 371) * (0.55 + 0.6 * e), 0.95 * a, { rot: ang, ox: 0.08, depth: 11.35, core: true })) return false;
+      this.put('claw', f.x - cx * f.r * 0.15, f.y - cy * f.r * 0.15, (f.r * 1.5 / 422) * (0.7 + 0.4 * e), 0.7 * a, { rot: ang + Math.PI, ox: 0.6, depth: 11.3, core: true, flip: hash(f.x * 3 + f.y) > 0.5 });
+      return true;
+    }
+    if (!this.put('smash', f.x, f.y - 6, (f.r * 1.75 / 444) * (0.45 + 0.75 * e), Math.min(0.9, 1.2 * a), { rot: hash(f.x) * 6, depth: 11.35, core: true })) return false;
+    this.put('shock', f.x, f.y + 8, (f.r * 3 / 444) * (0.5 + 0.7 * ease(u * 1.2)), 0.9 * a, { depth: 3.75, core: true });
+    this.put('flare', f.x, f.y + 6, (f.r * 1.5 / 374) * (0.6 + 0.6 * e), 0.85 * a * (u < 0.15 ? u / 0.15 : 1), { oy: 0.95, depth: 11.32, core: true });
+    this.put('claw', f.x - cx * f.r * 0.2, f.y - cy * f.r * 0.2, (f.r * 2 / 422) * (0.7 + 0.4 * e), 0.8 * a, { rot: ang + Math.PI, ox: 0.6, depth: 11.3, core: true });
+    return true;
   }
   /** B21.3: the aura is ImageGen art in layers (halo + flame/lightning wings BEHIND the body, a thin veil in front, a ground sigil, rising motes). It leans away from travel, tightens while charging, flares on release and settles afterwards. */
   private auraDraw(s: GameState, foot: { x: number; y: number }, calm: boolean, a: AuraSample) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## Perfection Phase 03 follow-up (core abilities and rigs)
+
+- Core abilities have new painted effects: Astra's Crush, Orbit, Horizon, Verdict and shards; Kai's beam, Nova Bloom, signature and auto hits; Ren's Crimson Break, Infernal Cyclone and Nova Fist; Vex's Parry Halo, Mirror Guard, Phantom Legion, V and autos; Sora's Azure Prison, Celestial Collapse and Astral V. Each transformed form uses its own colours.
+- Back view (walking up): Kai, Ren, Vex and Sora have slimmer, properly jointed legs, and Ren's and Vex's hips no longer flare.
+- Front view (walking down): fists no longer look reversed; the fingers always curl toward the body for all four rigged heroes.
+- No gameplay change: abilities, hit areas, anchors used by the simulation and replays are unchanged.
+
 ## Perfection Phase 03 (Rush combat and presentation)
 
 - Flight: every transformed form now really takes off, hovers, cruises, banks, brakes and lands, with its own new flight poses (made with ImageGen) and form effects. A slam cracks and scorches the ground at its real radius; a safe exit touches down softly. Fixed Ren, Sora and Vex never leaving the ground, and Astra's bank and her every landing drawing as a slam.

@@ -1,4 +1,5 @@
 import { P03_DEFERRED, P03_FX, P03_FX_FORMS, p03FxKey, p03FxUrl } from '../render/flightFx';
+import { coreFxFiles } from '../render/coreFx';
 import { ULT_FX, ULT_FX_HEROES, ultFxFolder } from '../render/ultFx';
 import { ORVATH_SEG } from '../render/orvathSpirit';
 import { animFolder } from '../../characters/resolve';
@@ -133,6 +134,7 @@ export class BootScene extends Phaser.Scene {
     for (const h of this.fighters) for (let st = 0; st < stageCount(h); st++) { let folder = ''; try { folder = animFolder(h, st, 'rush'); } catch { continue; } if (P03_FX_FORMS.has(folder)) for (const n of P03_FX) { const e: [string, string] = [p03FxKey(folder, n), p03FxUrl(folder, n)]; if (st === 0) this.load.image(...e); else later.push(e); } }
     for (const h of this.fighters) if ((ULT_FX_HEROES as readonly string[]).includes(h)) for (const n of ULT_FX) later.push([p03FxKey(ultFxFolder(h), n), p03FxUrl(ultFxFolder(h), n)]);
     if (this.fighters.includes('astra')) for (const n of ORVATH_SEG) later.push([p03FxKey('orvath', n), p03FxUrl('orvath', n)]);
+    for (const h of this.fighters) for (const [f, n] of coreFxFiles(h)) later.push([p03FxKey(f, n), p03FxUrl(f, n)]);
     this.registry.set(P03_DEFERRED, later);
     for (const h of this.fighters) {   // B65: a missing or malformed manifest of a registered hero stops the load with the hero, stage, direction and clip named (no silent substitute art)
       const prof = renderProfileOf(h); if (!prof) continue;
