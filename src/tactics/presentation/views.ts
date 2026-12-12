@@ -99,6 +99,8 @@ export class EnemyView {
   readonly spr: Phaser.GameObjects.Sprite; readonly shadow: Phaser.GameObjects.Ellipse; shownHp: number; shownBrk = 1; baseScale: number; ko = false; state: FoeState = 'idle'; readonly cfg: FoeArt;
   /** a broken foe slumps in its hurt frame until it recovers */ exposed = false; private hurtLeft = 0; private breath: number; private readonly ox: number;
   /** drawn faint (an illusion, or a foe that has phased out) */ ghostly = 1;
+  /** contact response: a spring knock-back carried by the origin (so travel and tilt tweens stay free), and an additive glow that keeps the body's detail. `tint` is the foe's own standing tint, restored after a glow. */
+  private jx = 0; private jv = 0; private glow = 0; private glowC = 0xffffff; private glowing = false; tint: number | null = null;
   constructor(scene: Phaser.Scene, readonly id: string, readonly art: string, readonly boss: boolean, public bx: number, public by: number, hp: number, readonly speed: () => number, scale = 1) {
     const base = FOE_ART[art]; this.cfg = { ...base, w: Math.min(260, Math.round(base.w * 1.2 * scale)), hpTop: Math.round(base.hpTop * scale) };
     this.shownHp = hp; this.baseScale = base.scale * scale; this.breath = (bx % 97) / 15; this.ox = 1 - base.ox;   // the art faces right: mirrored, the pivot mirrors with it
@@ -120,12 +122,30 @@ export class EnemyView {
   /** a flinch; an attack pose is only broken by `force` (a perfect parry) */
   hurt(ms = 300, force = false) { if (this.ko || (!force && (this.state === 'windup' || this.state === 'strike'))) return; this.show(this.cfg.frames.hurt, 'hurt'); this.hurtLeft = ms; }
   deathFrame(i: number) { const d = this.cfg.frames.death; this.show(d[Math.min(i, d.length - 1)], 'death'); }
+  /** A blow lands: `k` 0..1.6 is its weight (0 = absorbed), `dir` +1 pushes away from the party. Heavy bodies give less; an attack pose holds its frame but still rocks. */
+  react(k: number, dir = 1, glow = 0xffffff) {
+    if (this.ko && k <= 0) return; const give = this.boss ? 0.45 : this.cfg.w > 120 ? 0.7 : 1;
+    this.jv += dir * 1100 * k * give; this.glow = Math.min(1, Math.max(this.glow, 0.45 + 0.4 * Math.min(1, k))); this.glowC = glow;
+    if (k > 0.2) this.hurt(150 + 110 * Math.min(1.4, k));
+  }
+  restTint() { this.glow = 0; this.glowing = false; this.spr.tintMode = Phaser.TintModes.MULTIPLY; if (this.tint !== null) this.spr.setTint(this.tint); else this.spr.clearTint(); }
+  /** a glow without a knock (a death, a shield ping) */
+  shine(level: number, glow = 0xffffff) { this.glow = Math.max(this.glow, level); this.glowC = glow; }
+  private contact(dt: number) {
+    const s = dt / 1000; this.jv += (-260 * this.jx - 26 * this.jv) * s; this.jx += this.jv * s; if (Math.abs(this.jx) < 0.05 && Math.abs(this.jv) < 1) { this.jx = 0; this.jv = 0; }
+    this.glow = Math.max(0, this.glow - dt / 130);
+    if (this.glow > 0) { const k = this.glow * 0.4, c = this.glowC, ch = (v: number) => Math.round(v * k); this.spr.tintMode = Phaser.TintModes.ADD; this.spr.setTint((ch(c >> 16 & 255) << 16) | (ch(c >> 8 & 255) << 8) | ch(c & 255)); this.glowing = true; }
+    else if (this.glowing) { this.glowing = false; this.spr.tintMode = Phaser.TintModes.MULTIPLY; if (this.tint !== null) this.spr.setTint(this.tint); else this.spr.clearTint(); }
+  }
   update(dt: number, still: boolean) {
     this.spr.setAlpha(this.ko ? this.spr.alpha : this.ghostly);
+    if (!still) this.contact(dt);
+    const lift = this.cfg.hover && this.state === 'idle' && !this.ko ? (this.boss ? 0.016 : 0.03) * (1 + Math.sin(this.breath)) : 0;
+    this.spr.setOrigin(this.ox - this.jx / (this.cfg.fw * this.spr.scaleX), this.cfg.oy + lift);
     if (this.state === 'hurt') { this.hurtLeft -= dt; if (this.hurtLeft <= 0) this.rest(); return; }
     if (this.state !== 'idle' || this.ko || still) return;
     this.breath += dt / (this.cfg.hover ? 520 : this.boss ? 900 : 640); const w = Math.sin(this.breath);
-    if (this.cfg.hover) this.spr.setOrigin(this.ox, this.cfg.oy + (this.boss ? 0.016 : 0.03) * (1 + w)); else this.spr.setScale(this.baseScale * (1 - 0.006 * w), this.baseScale * (1 + (this.boss ? 0.012 : 0.022) * w));
+    if (!this.cfg.hover) this.spr.setScale(this.baseScale * (1 - 0.006 * w), this.baseScale * (1 + (this.boss ? 0.012 : 0.022) * w));
   }
   destroy() { this.spr.destroy(); this.shadow.destroy(); }
 }

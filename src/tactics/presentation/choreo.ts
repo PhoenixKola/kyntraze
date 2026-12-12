@@ -1,6 +1,6 @@
 /** Which choreography each hero ability plays, with which real effect textures. Presentation data only: the engine never reads it. A texture key names its file: `b32/x` `b33/x` `b34/x` (webp), `kk/x` `ab/x` `b14/x` `ren/x` `sora/x` `vex/x` (png), and `fox/x` `phx/x` `vg/x` `ko/x` which are four-frame sequences. */
 export type Style =
-  | 'combo' | 'volley' | 'beam' | 'orb' | 'field' | 'rain' | 'rush' | 'leap' | 'creature' | 'cut' | 'self' | 'mark' | 'ally'
+  | 'combo' | 'volley' | 'gravity' | 'beam' | 'orb' | 'field' | 'rain' | 'rush' | 'leap' | 'creature' | 'cut' | 'self' | 'mark' | 'ally'
   /* B38's bespoke Kai sequences */ | 'kai_lance' | 'kai_scatter' | 'kai_rise' | 'kai_crucible';
 export interface Choreo {
   style: Style; /** clips played in order (combo) or the single cast clip */ clips: string[];
@@ -59,16 +59,16 @@ export const CHOREO: Record<string, Choreo> = {
   sora_v2: c('orb', ['Sphere'], { fx: 'b34/sf_star', hit: 'b34/sf_burst', end: 'b34/ph_front', size: 340, call: true }),
   /* Astra */
   astra_attack0: c('combo', ['Strike'], { fx: 'ax/orbit_blade', hit: 'ax/impact', size: 110 }),
-  astra_q0: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/well_ring', size: 150, call: true }),
+  astra_q0: c('gravity', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/well_ring', size: 150, call: true }),
   astra_e0: c('self', ['CastE'], { fx: 'ax/orbit_blade', ground: 'ax/halo', size: 150, call: true }),
   astra_r0: c('field', ['CastR'], { fx: 'ax/well_core', hit: 'ax/impact', ground: 'ax/well_ring', size: 170, call: true }),
   astra_attack1: c('combo', ['Strike', 'Strike'], { fx: 'ax/orbit_blade', hit: 'ax/impact', end: 'ax/x_swirl', size: 130, tint: 0x9fe0d8 }),
-  astra_q1: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 190, call: true }),
+  astra_q1: c('gravity', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 190, call: true }),
   astra_e1: c('self', ['CastE'], { fx: 'ax/x_halo_burst', ground: 'ax/halo', size: 190, call: true }),
   astra_r1: c('field', ['CastR'], { fx: 'ax/x_swirl', hit: 'ax/x_shards', ground: 'ax/well_ring', size: 200, call: true }),
   astra_v1: c('orb', ['Ult'], { fx: 'ax/well_core', hit: 'ax/crush_ring', end: 'ax/x_rays', size: 260, call: true }),
   astra_attack2: c('combo', ['Strike', 'Strike', 'Strike'], { fx: 'ax/shard', hit: 'ax/impact', end: 'ax/x_shards', size: 140, tint: 0xffc94a }),
-  astra_q2: c('orb', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 220, call: true }),
+  astra_q2: c('gravity', ['CastQ'], { fx: 'ax/well_core', hit: 'ax/crush_ring', ground: 'ax/x_shockwave', size: 220, call: true }),
   astra_e2: c('self', ['CastE'], { fx: 'ax/x_pillar', ground: 'ax/halo', size: 220, call: true }),
   astra_r2: c('field', ['CastR'], { fx: 'ax/x_swirl', hit: 'ax/x_shards', ground: 'ax/x_shockwave', end: 'ax/x_halo_burst', size: 240, call: true }),
   astra_v2: c('orb', ['Ult'], { fx: 'ax/well_core', hit: 'ax/x_halo_burst', end: 'ax/x_rays', size: 300, call: true }),
@@ -146,6 +146,7 @@ export const STAGE_FX: Record<string, string[]> = {
 };
 /** [texture key, asset path] for every file behind one effect key. */
 export function fxFiles(key: string): [string, string][] {
+  if (key.startsWith('p3/')) { const [folder, name] = key.slice(3).split('.'); return [[key, `art/fx/p03/${folder}/${name}.png`]]; }
   const [dir, name] = key.split('/'), d = DIRS[dir]; if (!d) return [];
   return isSequence(key) ? [0, 1, 2, 3].map(i => [`${key}#${i}`, `${d[0]}/${name}${i}.${d[1]}`] as [string, string]) : [[key, `${d[0]}/${name}.${d[1]}`]];
 }
