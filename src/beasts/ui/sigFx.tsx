@@ -36,5 +36,5 @@ export const SIGNATURE_FX = Object.keys(PARTS);
 export function SigFx({ id, x, y, x2, y2, c, u }: { id: string; x: number; y: number; x2: number; y2: number; c: string; u: number }) {
   const parts = PARTS[id]; if (!parts) return null;
   const sx = x - x2, sy = y - y2, ang = (Math.atan2(-sy, -sx) * 180) / Math.PI, dist = Math.hypot(sx, sy);
-  return <div className={`fx-sig sig-${id}`} style={st({ left: x2, top: y2, '--sx': `${sx}px`, '--sy': `${sy}px`, '--ang': `${ang}deg`, '--dist': `${dist}px`, '--c': c, '--u': u })}>{parts(sx, sy)}</div>;
+  return <div className={`fx-sig sig-${id}`} style={st({ left: x2, top: y2, '--sx': `${sx}px`, '--sy': `${sy}px`, '--sa': `${ang}deg`, '--dist': `${dist}px`, '--c': c, '--u': u })}>{parts(sx, sy)}</div>;
 }

@@ -26,7 +26,7 @@ export class Mailbox<T> { private q: T[] = []; private w: ((v: T) => void)[] = [
 export class BeastsNet {
   link: Link = 'idle'; error: string | null = null; room: RoomInfo | null = null; rtt = 0; names: [string, string] = ['You', 'Rival']; deadline: number | null = null;
   duel: { onStart(m: Extract<ServerMsg, { t: 'start' }> | Extract<ServerMsg, { t: 'sync' }>): void; onUpdate(m: Extract<ServerMsg, { t: 'update' }>): void } | null = null;
-  private ws: WebSocket | null = null; private token = ''; private listeners = new Set<() => void>(); private beat: ReturnType<typeof setInterval> | null = null; private wantOpen = false; private pings = new Map<number, number>(); private n = 0;
+  private ws: WebSocket | null = null; private token = ''; private pending: ClientMsg[] = []; private listeners = new Set<() => void>(); private beat: ReturnType<typeof setInterval> | null = null; private wantOpen = false; private pings = new Map<number, number>(); private n = 0;
   constructor(private readonly url: string, private readonly name: string, private readonly Socket: typeof WebSocket = WebSocket) {}
   on(f: () => void) { this.listeners.add(f); return () => { this.listeners.delete(f); }; }
   private emit() { this.listeners.forEach(f => f()); }
@@ -40,7 +40,7 @@ export class BeastsNet {
       try { ws = new this.Socket(this.url); } catch { this.link = 'closed'; this.error = 'Could not open that address.'; this.emit(); reject(new Error('address')); return; }
       this.ws = ws; const timer = setTimeout(() => { if (!welcomed) ws.close(); }, /onrender\.com/.test(this.url) ? 120_000 : 12_000);
       ws.onopen = () => this.send({ t: 'hello', v: BEASTS_PROTOCOL, name: this.name, hash: contentHash(), ...(this.token ? { token: this.token } : {}) });
-      ws.onmessage = e => { let m: ServerMsg; try { m = JSON.parse(String(e.data)) as ServerMsg; } catch { return; } if (m.t === 'welcome') { welcomed = true; clearTimeout(timer); this.link = 'open'; this.emit(); this.beat = setInterval(() => { const n = ++this.n; this.pings.set(n, Date.now()); this.send({ t: 'ping', n }); }, 10_000); resolve(); } this.onMessage(m); };
+      ws.onmessage = e => { let m: ServerMsg; try { m = JSON.parse(String(e.data)) as ServerMsg; } catch { return; } if (m.t === 'welcome') { welcomed = true; clearTimeout(timer); this.link = 'open'; this.emit(); { const q = this.pending; this.pending = []; for (const p of q) this.send(p); } this.beat = setInterval(() => { const n = ++this.n; this.pings.set(n, Date.now()); this.send({ t: 'ping', n }); }, 10_000); resolve(); } this.onMessage(m); };
       ws.onerror = () => undefined;
       ws.onclose = () => {
         clearTimeout(timer); if (this.ws !== ws) return; this.ws = null; if (this.beat) clearInterval(this.beat); this.beat = null;
@@ -51,7 +51,7 @@ export class BeastsNet {
       };
     });
   }
-  send(m: ClientMsg) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
+  send(m: ClientMsg) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); else if (this.token && (m.t === 'cmd' || m.t === 'replace')) this.pending = [m]; }
   private onMessage(m: ServerMsg) {
     switch (m.t) {
       case 'pong': { const t = this.pings.get(m.n); if (t) { this.rtt = Date.now() - t; this.pings.delete(m.n); } return; }
@@ -64,6 +64,6 @@ export class BeastsNet {
   }
   create() { this.error = null; this.send({ t: 'create' }); }
   join(code: string) { this.error = null; this.send({ t: 'join', code }); }
-  leave() { this.send({ t: 'leave' }); this.room = null; this.token = ''; this.emit(); }
-  close() { this.wantOpen = false; this.token = ''; if (this.beat) clearInterval(this.beat); this.ws?.close(); this.ws = null; this.link = 'closed'; this.emit(); }
+  leave() { this.send({ t: 'leave' }); this.room = null; this.token = ''; this.pending = []; this.emit(); }
+  close() { this.wantOpen = false; this.token = ''; this.pending = []; if (this.beat) clearInterval(this.beat); this.ws?.close(); this.ws = null; this.link = 'closed'; this.emit(); }
 }
