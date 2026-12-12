@@ -18,7 +18,7 @@ async function start(page: Page, hero: string, form: number) {
 const foes = (page: Page) => qa(page, "s.enemies.length = 0; for (const [dx, dy] of [[130, 0], [170, -50], [170, 50], [230, -20], [240, 40], [300, 0]]) w.spawn(['bruiser', 'pursuer', 'pursuer', 'bruiser', 'flanker', 'bruiser'][Math.abs(dx + dy) % 6], dx, dy); for (const e of s.enemies) { e.maxHp = e.hp = 1e6; e.speed = 0; } s.player.aimX = 1; s.player.aimY = 0;");
 const reset = (page: Page) => qa(page, 's.player.qCooldown = 0; s.player.beamCooldown = 0; s.player.sphereCooldown = 0; s.player.sigCd = 0; s.player.drive = 100; for (const k of Object.keys(s.hx.cd ?? {})) s.hx.cd[k] = 0;');
 async function film(page: Page, dir: string, tag: string, act: () => Promise<void>) {
-  let i = 0, done = false; const loop = (async () => { while (!done) await page.screenshot({ path: `${dir}/${tag}-${String(i++).padStart(3, '0')}.png`, clip: { x: 260, y: 70, width: 480, height: 400 } }); })();
+  let i = 0, done = false; const loop = (async () => { while (!done) await page.screenshot({ path: `${dir}/${tag}-${String(i++).padStart(3, '0')}.png`, clip: process.env.P03_WIDE ? { x: 120, y: 40, width: 800, height: 460 } : { x: 260, y: 70, width: 480, height: 400 } }); })();
   await act(); done = true; await loop; return i;
 }
 for (const { hero, form } of LIST) test(`${hero} form ${form}: auto, Q, E, R, V with real keys, filmed`, async ({ page }) => {

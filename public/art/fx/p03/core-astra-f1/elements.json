@@ -1,0 +1,58 @@
+{
+ "vortex": {
+  "size": [
+   443,
+   249
+  ],
+  "blend": "add"
+ },
+ "horizon": {
+  "size": [
+   394,
+   348
+  ],
+  "blend": "add"
+ },
+ "implode": {
+  "size": [
+   384,
+   376
+  ],
+  "blend": "add"
+ },
+ "sigil": {
+  "size": [
+   435,
+   232
+  ],
+  "blend": "add"
+ },
+ "blade": {
+  "size": [
+   327,
+   343
+  ],
+  "blend": "add"
+ },
+ "streak": {
+  "size": [
+   420,
+   106
+  ],
+  "blend": "add"
+ },
+ "burst": {
+  "size": [
+   365,
+   358
+  ],
+  "blend": "add"
+ },
+ "inflow": {
+  "size": [
+   372,
+   249
+  ],
+  "blend": "add"
+ }
+}

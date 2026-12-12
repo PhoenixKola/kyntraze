@@ -1,0 +1,58 @@
+{
+ "lance": {
+  "size": [
+   443,
+   129
+  ],
+  "blend": "add"
+ },
+ "head": {
+  "size": [
+   382,
+   354
+  ],
+  "blend": "add"
+ },
+ "muzzle": {
+  "size": [
+   378,
+   332
+  ],
+  "blend": "add"
+ },
+ "orb": {
+  "size": [
+   247,
+   242
+  ],
+  "blend": "add"
+ },
+ "sphere": {
+  "size": [
+   420,
+   389
+  ],
+  "blend": "add"
+ },
+ "nova": {
+  "size": [
+   444,
+   268
+  ],
+  "blend": "add"
+ },
+ "gather": {
+  "size": [
+   402,
+   338
+  ],
+  "blend": "add"
+ },
+ "spark": {
+  "size": [
+   368,
+   163
+  ],
+  "blend": "add"
+ }
+}

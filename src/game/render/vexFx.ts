@@ -1,7 +1,10 @@
 /** B28 Vex presentation. (1) The Abyssal Guardian: ONE original spectral armored humanoid in two genuinely different looks (Riftbound: fractured violet armor, jagged shoulders, forward lean; Voidheart Exile: towering graphite and silver guardian with a long mantle and orbiting plates). Head, torso / mantle, plates and arms are separate ImageGen layers that wrap Vex during Primal Overdrive; arms move on real attack events. (2) The ImageGen FX of both forms' Q / E / R / V, flight and landing, read from vex_* events and the committed fields in `hx.vf`; the spectral copies are tinted copies of Vex's own current frame. (3) The Voidheart first-reveal choreography read from the live cinema, and a restrained form presence. Reads sim state only; art is public/art/fx/vex-guardian. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { VEX1_E, VEX1_R, VEX2_E, VEX2_Q, VEX2_R, VEX_OD } from '../../content/vexCombat';
+import { VEX1_E, VEX1_Q, VEX1_R, VEX2_E, VEX2_Q, VEX2_R, VEX_OD } from '../../content/vexCombat';
+import { p03FxKey } from './flightFx';
+import { coreFxFolder } from './coreFx';
+import { parryOpen } from '../../sim/VexSystem';
 import { hand } from '../../sim/HeroSystem';
 
 export const VX_SETS = ['g1_head', 'g2_head', 'g1_front', 'g2_front', 'g1_back', 'g2_back', 'g1_torso', 'g2_torso', 'g1_arm', 'g2_arm', 'g1_plates', 'g2_plates', 'g1_activation', 'g2_activation', 'g1_dissolve', 'g2_dissolve', 'r_slash', 'r_mirror', 'r_echo', 'r_portal', 'r_crack', 'r_seal', 'r_pillar', 'r_fang', 'r_fangcut', 'r_impact', 'v_cut', 'v_clone', 'v_seam', 'v_shard', 'v_ring', 'v_blade', 'v_core', 'v_implode', 'v_erupt', 'v_reveal_crack', 'v_reveal_halo', 'v_reveal_flash', 'v_reveal_hair', 'r_ground', 'v_ground', 'r_wisp', 'v_wisp', 'v_frag', 'r_fly', 'v_fly'] as const;
@@ -35,6 +38,44 @@ export class VexFx {
     if (this.pops.length >= 56 || !this.has(`${set}${frames[0]}`)) return;
     const im = this.scene.add.image(x, y, vxKey(`${set}${frames[0]}`)).setBlendMode(Phaser.BlendModes.ADD).setDepth(o.depth ?? 11.2).setRotation(o.rot ?? 0).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setAlpha(0);
     this.pops.push({ im, t: 0, delay: o.delay ?? 0, dur, set, frames, w, w1, a: o.a ?? 1, vx: o.vx ?? 0, vy: o.vy ?? 0, spin: o.spin ?? 0, sx: o.flipX ? -1 : 1, sy: o.squash ?? 1, byH: !!o.byH });
+  }
+  private readonly ci: Phaser.GameObjects.Image[] = []; private cu = 0; private cLast = 0;
+  private cfx: { n: string; t: number; dur: number; x: number; y: number; s0: number; s1: number; sy: number; a: number; rot: number; depth: number; oy: number }[] = [];
+  /** P03 core painting (core-vex / -f1 / -f2 by form), pooled per frame */
+  private core(f: string, name: string, x: number, y: number, sx: number, sy: number, a: number, rot: number, depth: number, oy = 0.5): boolean {
+    const key = p03FxKey(f, name); if (!this.scene.textures.exists(key)) return false; if (a <= 0.01) return true;
+    let im = this.ci[this.cu]; if (!im) { if (this.ci.length >= 20) return true; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.ci.push(im); }
+    this.cu++; im.setTexture(key).setOrigin(0.5, oy).setVisible(true).setDepth(depth).setPosition(Math.round(x), Math.round(y)).setScale(sx, sy).setAlpha(Math.min(1, a)).setRotation(rot); return true;
+  }
+  /** Vex's Q in P03 paintings, every form: the Parry Halo (a blade-notched ring at the feet and a glass aegis toward the guard, bright while the perfect window is open), Mirror Guard's wide aegis, the perfect-parry star and shards, echo and clone cuts, and the Phantom Legion's summoning sigil and rising wisps */
+  private coreLayer(o: VexFxInput, dt: number) {
+    const s = o.state, p = s.player, h = o.hero, sc = o.scale / 0.5, f = coreFxFolder('vex', p.form), c = s.hx.act, red = o.reduced; this.cu = 0;
+    const one = (n: string, x: number, y: number, s0: number, s1: number, dur: number, a: number, depth: number, rot = 0, sy = 1, oy = 0.5) => { if (this.cfx.length < 24) this.cfx.push({ n, t: 0, dur, x, y, s0, s1, sy, a, rot, depth, oy }); };
+    for (const e of s.abilityEvents) {
+      if (e.id <= this.cLast) continue; this.cLast = e.id; if (o.dead) continue; const n = e.n ?? 0;
+      switch (e.kind) {
+        case 'parry_perfect': one('flash', e.x, e.y - 26 * sc, 0.12, 0.42, 0.3, 1, 10.95); if (!red) one('shards', e.x, e.y - 26 * sc, 0.12, 0.55, 0.36, 0.9, 10.9, Math.random() * 6); one('ripple', p.x, p.y + 4, 0.25, 0.9, 0.45, 0.85, 3.8); break;
+        case 'parry_guard': one('ripple', p.x, p.y + 4, 0.15, 0.42, 0.26, 0.7, 3.8); break;
+        case 'vex_q_guard': { const k = n & 7; if (k === 1) { one('flash', e.x, e.y - 20 * sc, 0.12, 0.42, 0.3, 1, 10.95); if (!red) one('shards', e.x, e.y - 20 * sc, 0.12, 0.55, 0.36, 0.9, 10.9, Math.random() * 6); } one('ripple', p.x, p.y + 4, 0.2, k === 1 ? 0.9 : 0.5, 0.35, 0.75, 3.8); break; }
+        case 'vex_q_echo': one('cut', e.x, e.y - 14, 0.2, 0.3, 0.24, 0.95, 10.95, (n & 7) * 0.9 - 0.5); break;
+        case 'vex_q_clone_cut': { const tx = e.tx ?? e.x + 1, ty = e.ty ?? e.y; one('cut', e.x, e.y - 14, 0.16, 0.24, 0.2, 0.85, 10.9, Math.atan2(ty - e.y, tx - e.x)); break; }
+        case 'vex_q_legion': if ((n & 1023) > 0) { one('sigil', e.x, e.y + 4, 0.25, (VEX2_Q.spawnR * 3.2) / 419, 0.8, 0.95, 3.82); one('ripple', e.x, e.y + 4, 0.3, 1, 0.55, 0.6, 3.81); if (!red) for (let i = 0; i < VEX2_Q.copies; i++) { const a = (i / VEX2_Q.copies) * 6.283 + 0.5; one('wisp', e.x + Math.cos(a) * VEX2_Q.spawnR, e.y + Math.sin(a) * VEX2_Q.spawnR * 0.55 + 6, 0.12, 0.2, 0.6, 0.8, 9.05, 0, 1, 0.95); } } else one('wisp', e.x, e.y + 6, 0.16, 0.12, 0.45, 0.7, 9.05, 0, 1, 0.95); break;
+        case 'vex_auto': if (((n >> 8) & 63) > 0 || (n & 32)) { const tx = e.tx ?? e.x + 1, ty = e.ty ?? e.y, a = Math.atan2(ty - e.y, tx - e.x), fin = (n & 32) !== 0; one('cut', tx, ty - 16 * sc, 0.16, fin ? 0.3 : 0.22, fin ? 0.26 : 0.18, 0.9, 10.95, a + ((n & 3) % 2 ? 0.5 : -0.5)); if (fin) one('flash', tx, ty - 16 * sc, 0.05, 0.2, 0.22, 0.8, 10.96); } break;
+        case 'vex_v_release': { const tx = e.tx ?? e.x + 1, ty = e.ty ?? e.y, a = Math.atan2(ty - e.y, tx - e.x); one('cut', e.x + Math.cos(a) * 30, e.y - 30 * sc + Math.sin(a) * 20, 0.25, 0.55, 0.3, 1, 10.95, a); one('flash', e.x, e.y - 30 * sc, 0.06, 0.22, 0.2, 0.8, 10.95); break; }
+        case 'vex_v_hit': { const tier = n & 3, R = 150 + 25 * tier; one('flash', e.x, e.y - 14, (R * 0.4) / 426, (R * 1.4) / 426, 0.4, 0.9, 10.95); if (!red) one('shards', e.x, e.y - 14, (R * 0.5) / 359, (R * 2) / 359, 0.45, 0.9, 10.9, Math.random() * 6); one('ripple', e.x, e.y + 4, (R * 0.8) / 417, (R * 2.6) / 417, 0.55, 0.8, 3.8); break; }
+        default: break;
+      }
+    }
+    if (!o.dead && c && (c.act === 'parry_halo' || (c.act === 'mirror_guard' && c.t <= VEX1_Q.total))) {
+      const mirror = c.act === 'mirror_guard', open = mirror ? c.t <= VEX1_Q.perfect : parryOpen(s), v = mirror ? s.b22.vex.guardDir : { x: c.dirX, y: c.dirY }, a = Math.atan2(v.y, v.x), pulse = 1 + 0.04 * Math.sin(this.clock * 26), rise = Math.min(1, c.t / 0.08);
+      const kh = ((mirror ? 150 : 120) * sc / 430) * pulse; this.core(f, 'halo', h.x, h.y + 4, kh, kh, (open ? 0.95 : 0.45) * rise, 0, 3.85);
+      const ka = ((mirror ? 120 : 78) * sc) / 373; this.core(f, 'aegis', h.x + v.x * (mirror ? 40 : 30) * sc, h.y - 30 * sc + v.y * 18 * sc, ka * 0.55, ka * (0.7 + 0.3 * rise), (open ? 0.85 : 0.4) * rise, a, v.y < -0.3 ? 8.8 : 10.5);
+    }
+    for (let i = this.cfx.length - 1; i >= 0; i--) {
+      const q = this.cfx[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { this.cfx.splice(i, 1); continue; }
+      const k = q.s0 + (q.s1 - q.s0) * (1 - (1 - u) ** 3); this.core(f, q.n, q.x, q.y, k, k * q.sy, q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.4), q.rot, q.depth, q.oy);
+    }
+    for (let i = this.cu; i < this.ci.length; i++) this.ci[i].setVisible(false);
   }
   private shake(o: VexFxInput, ms: number, k: number) { if (o.shake && !o.reduced) this.scene.cameras.main.shake(ms, k); }
   private strikeArm(set: 1 | 2, a: number, p = 1) { this.arm = 0.28 * p; this.armA = a; this.armSet = set; }
@@ -85,7 +126,7 @@ export class VexFx {
   }
 
   update(o: VexFxInput) {
-    const dt = o.running ? o.dt : 0, s = o.state, p = s.player, h = o.hero, sc = o.scale / 0.5, vex = s.hero === 'vex' && p.form >= 1; this.clock += dt;
+    const dt = o.running ? o.dt : 0, s = o.state, p = s.player, h = o.hero, sc = o.scale / 0.5, vex = s.hero === 'vex' && p.form >= 1; this.clock += dt; this.coreLayer(o, dt);
     for (const e of s.abilityEvents) if (e.id > this.last) { this.last = e.id; if (!o.dead && e.kind.startsWith('vex_')) this.onEvent(e, o); }
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const q = this.pops[i]; if (q.delay > 0) { q.delay -= dt; q.im.setAlpha(0); continue; }
@@ -162,5 +203,6 @@ export class VexFx {
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop(form === 1 ? 'r_ground' : 'v_ground', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.2, squash: 0.5 }); } }
   }
   private hideLayers() { for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, ...this.wisp, ...this.frag, this.jet, this.held, this.heldRing, ...this.clones, ...this.rings, ...this.orbs, ...this.marks, ...this.ghosts]) im.setVisible(false); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, ...this.wisp, ...this.frag, this.jet, this.held, this.heldRing, ...this.clones, ...this.rings, ...this.orbs, ...this.marks, ...this.ghosts]) im.destroy(); }
+  destroyCore() { for (const im of this.ci) im.destroy(); this.ci.length = 0; }
+  destroy() { this.destroyCore(); for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, ...this.wisp, ...this.frag, this.jet, this.held, this.heldRing, ...this.clones, ...this.rings, ...this.orbs, ...this.marks, ...this.ghosts]) im.destroy(); }
 }

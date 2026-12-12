@@ -1,0 +1,58 @@
+{
+ "halo": {
+  "size": [
+   430,
+   203
+  ],
+  "blend": "add"
+ },
+ "aegis": {
+  "size": [
+   357,
+   373
+  ],
+  "blend": "add"
+ },
+ "flash": {
+  "size": [
+   426,
+   395
+  ],
+  "blend": "add"
+ },
+ "shards": {
+  "size": [
+   359,
+   342
+  ],
+  "blend": "add"
+ },
+ "sigil": {
+  "size": [
+   419,
+   194
+  ],
+  "blend": "add"
+ },
+ "wisp": {
+  "size": [
+   311,
+   403
+  ],
+  "blend": "add"
+ },
+ "cut": {
+  "size": [
+   427,
+   142
+  ],
+  "blend": "add"
+ },
+ "ripple": {
+  "size": [
+   417,
+   167
+  ],
+  "blend": "add"
+ }
+}
