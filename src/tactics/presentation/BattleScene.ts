@@ -10,8 +10,9 @@ import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
 import { PACE_SCALE, paceOf, type BattleController } from './BattleController';
 import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
-import { CHOREO, EXTRA_FX, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
+import { CHOREO, EXTRA_FX, hitKey, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
+import { accentKeys } from './accents';
 import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
 import { FOE_ART } from './foeArt';
 import { FamiliarView, famFuseKey, famFxKey, famKey, famUrl, type FamSheet } from './familiarView';
@@ -28,6 +29,8 @@ const SLOTS = { h1: [{ x: 330, y: 512 }], h2: [{ x: 372, y: 486 }, { x: 220, y: 
 /** the companion sheet family a recruit wears: its Tactics familiar rule, else the active registry's companion */
 const famArt = (id: string) => FAMILIARS[id]?.art ?? companionBody(id, 0, 'tactics').manifest;
 const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
+/** an echo strike wears its own hero's cut (each is in that hero's stage set, so it is loaded whoever else is in the party) */
+const ECHO_LOOK: Record<string, { tint: number; cut: string }> = { kai: { tint: 0xdfe8ff, cut: 'b32/ks_cut' }, vex: { tint: 0xa070ff, cut: 'vg/r_slash' }, astra: { tint: 0xf0d890, cut: 'ax/orbit_blade' } };
 const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Box = { x0: number; x1: number; y0: number; y1: number };
 const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 'battle_start', 'intent']);
@@ -58,7 +61,7 @@ export class BattleScene extends Phaser.Scene {
   }
   defOf(id: string): string { return this.ctl.state.actors.find(a => a.id === id)!.defId; }
   private kitIds() { return this.party().flatMap(a => HEROES[a.defId].forms.flatMap(f => f.abilities)); }
-  private fxKeys() { return fxKeysFor(this.party().map(a => a.defId), this.kitIds()); }
+  private fxKeys() { return [...fxKeysFor(this.party().map(a => a.defId), this.kitIds()), ...this.party().flatMap(a => accentKeys(a.defId, a.forms))]; }
   preload() {
     const L = this.load, B = ASSET_BASE; L.setPath('');
     L.image('tx-bg', `${B}art/tactics/${ENCOUNTERS[this.ctl.encounter].arena}_bg.webp`); L.image('tx-light', `${B}art/tactics/light_overlay.webp`);
@@ -92,6 +95,7 @@ export class BattleScene extends Phaser.Scene {
   }
   private build() {
     if (this.dead) return;
+    if (!this.textures.exists('tx-glow')) { const t = this.textures.createCanvas('tx-glow', 256, 256)!, cx = t.getContext(), gr = cx.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [o, a] of [[0, 1], [0.25, 0.7], [0.55, 0.25], [1, 0]]) gr.addColorStop(o, `rgba(255,255,255,${a})`); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); t.refresh(); }
     this.cam = this.cameras.main; this.cam.setBackgroundColor('#070d12'); this.cam.setZoom(RES); this.cam.centerOn(SW / 2, SH / 2); registerContourFilter(this.game);
     for (const k of this.fxKeys()) if (isSequence(k) && !this.anims.exists(`${k}-seq`)) this.anims.create({ key: `${k}-seq`, frames: fxFiles(k).filter(([key]) => this.textures.exists(key)).map(([key]) => ({ key })), frameRate: 12, repeat: -1 });
     const arena = ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena];
@@ -112,7 +116,7 @@ export class BattleScene extends Phaser.Scene {
   /** puts a foe on its mark; a late arrival fades and rises into place */
   addFoe(id: string, arrive = false) {
     if (this.foes.has(id)) return; const a = this.ctl.state.actors.find(q => q.id === id)!, def = ENEMIES[a.defId], at = foeLayout(this.ctl.state, id);
-    const v = new EnemyView(this, id, def.art, def.boss, at.x, at.y, a.hp, () => this.sp, at.scale); if (a.defId === 'regent_decoy') { v.ghostly = 0.62; v.spr.setTint(0x9fd8ff); }
+    const v = new EnemyView(this, id, def.art, def.boss, at.x, at.y, a.hp, () => this.sp, at.scale); if (a.defId === 'regent_decoy') { v.ghostly = 0.62; v.tint = 0x9fd8ff; v.spr.setTint(v.tint); }
     this.foes.set(id, v); if (!this.overhead.has(id)) this.makeOverhead(id, a.name);
     if (arrive) { v.spr.y -= 60; v.shadow.setAlpha(0); v.spr.setAlpha(0); void this.tw(v.spr, { y: at.y, alpha: v.ghostly }, 420, 'Back.easeOut'); void this.tw(v.shadow, { alpha: 1 }, 420); void this.pulse('tf/fx_column', at.x, at.y + 14, { w0: 90, w1: 180, ms: 560, a: 0.9, tint: 0xd0b0ff, oy: 0.96, depth: 36 }); void this.pulse('tf/fx_shock', at.x, at.y + 4, { w0: 60, w1: 300, ms: 520, a: 0.9, depth: 6, flat: 0.3 }); }
   }
@@ -172,12 +176,18 @@ export class BattleScene extends Phaser.Scene {
   /** a tinted copy of the hero's current frame (afterimages and summons) */
   copyOf(h: HeroView, x: number, y: number, tint: number, alpha: number): Phaser.GameObjects.Sprite { const f = h.frameNow(); return this.add.sprite(x, y, f.key, f.frame).setOrigin(f.ox, f.oy).setTint(tint).setAlpha(alpha).setDepth(9 + y / 1000); }
   ghost(h: HeroView, ms: number, tint: number) { if (this.ctl.settings.reduced) return; const g = this.copyOf(h, h.x, h.y, tint, 0.55); this.tweens.add({ targets: g, alpha: 0, duration: this.T(ms), onComplete: () => g.destroy() }); }
-  /** a one-frame colour flash (Phaser 4: FILL tint mode, then back to multiply) */
-  flash(spr: Phaser.GameObjects.Sprite, color: number, ms = 60) { spr.setTint(color); spr.tintMode = Phaser.TintModes.FILL; window.setTimeout(() => { if (spr.active) { spr.clearTint(); spr.tintMode = Phaser.TintModes.MULTIPLY; } }, ms); }
-  /** a tinted wash that peaks well short of white, so the blow it marks stays visible */
-  camFlash(ms: number, r: number, g: number, b: number) {
-    if (this.ctl.settings.reduced || ms <= 0) return; const v = this.add.rectangle(PX(SW / 2), PY(SH / 2), SW * 1.4, SH * 1.4, (r << 16) | (g << 8) | b, 0.42).setDepth(57).setScrollFactor(0).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: v, fillAlpha: 0, duration: this.T(ms), ease: 'Quad.easeOut', onComplete: () => v.destroy() });
+  /** A bloom on the moment, not the screen: a soft tinted glow centred where the camera is looking (or `at`), peaking well short of white so the blow it marks stays visible. Never a full-frame wash. */
+  camFlash(ms: number, r: number, g: number, b: number, at?: { x: number; y: number }) {
+    if (this.ctl.settings.reduced || ms <= 0) return; const p = at ?? { x: this.focusP.x, y: this.focusP.y + 40 };
+    const v = this.add.image(p.x, p.y, 'tx-glow').setTint((r << 16) | (g << 8) | b).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.42).setDepth(57).setScale(560 / 256, 380 / 256);
+    this.tweens.add({ targets: v, alpha: 0, scaleX: v.scaleX * 1.25, scaleY: v.scaleY * 1.25, duration: this.T(ms), ease: 'Quad.easeOut', onComplete: () => v.destroy() });
+  }
+  /** The commit of a transformation or a merge: the new body lit from inside in the form's colour, swelling out as two fading shells. The hero stays readable underneath. */
+  formShell(h: HeroView, tint: number) {
+    for (const [i, a] of [[0, 0.75], [1, 0.45]] as const) {
+      const g = this.copyOf(h, h.x, h.y, tint, a).setBlendMode(Phaser.BlendModes.ADD).setDepth(h.spr.depth + 0.5); const k = g.scaleX;
+      this.tweens.add({ targets: g, alpha: 0, scaleX: k * (1.18 + i * 0.22), scaleY: k * (1.12 + i * 0.18), delay: this.T(i * 90), duration: this.T(460 + i * 120), ease: 'Cubic.easeOut', onComplete: () => g.destroy() });
+    }
   }
   shake(ms: number, k: number) { if (!this.ctl.settings.reduced) this.cam.shake(this.T(ms), k); }
   /** the stage falls into shadow behind a spotlit hero; returns the release */
@@ -365,7 +375,12 @@ export class BattleScene extends Phaser.Scene {
     if (h.weak > 0) this.float(tp.x, tp.y - 62, 'WEAK', { color: '#8fe8ff', size: 15, ms: 800 }); else if (h.weak < 0) this.float(tp.x, tp.y - 62, 'RESIST', { color: '#9aa7b0', size: 15, ms: 800 });
     if (h.exposed) this.float(tp.x, tp.y - 78, 'EXPOSED ×1.25', { color: '#ffffff', size: 14, ms: 800 });
     this.fb.hit(h);
-    if (foe) { this.flash(foe.spr, 0xffffff); this.tweens.add({ targets: foe.spr, x: foe.spr.x + 9, duration: 55, yoyo: true }); }
+    if (foe) {
+      // the blow's weight decides the response: a shield refusal only pings, a guard rocks, a crit or a kill throws the body back
+      const heavy = Math.min(1, h.dmg / Math.max(1, h.maxHp * 0.08)), k = h.immune ? 0 : (h.guard ? 0.3 : 0.55 + 0.45 * heavy) * (h.crit ? 1.45 : 1) * (h.killed ? 1.3 : 1) * (h.dot ? 0.4 : 1);
+      if (k > 0) foe.react(k, 1, h.crit ? 0xffd070 : h.weak > 0 ? 0xc8f4ff : 0xffffff); else foe.shine(0.5, 0xa8e8ff);
+      if (!h.dot && !h.immune && k > 0.7) void this.pulse('tf/fx_dust', foe.x - 10, foe.y + 6, { w0: foe.cfg.w * 0.8, w1: foe.cfg.w * 1.8, ms: 380, a: 0.45 * Math.min(1, k), oy: 0.92, depth: 4 });
+    }
     if (hero) { if (!h.killed && !hero.ko && !this.fb.parrying) { hero.spr.setTint(0xff8070); this.time.delayedCall(170, () => hero.spr.clearTint()); void hero.play('Hurt', { stopAt: 5, fps: 24 }).then(() => { if (!hero.ko) hero.idle(); }); } this.shake(140, h.dmg > 50 ? 0.006 : 0.003); }
     else if (h.crit || h.dmg >= 60) this.shake(110, 0.0035);
   }
@@ -386,7 +401,7 @@ export class BattleScene extends Phaser.Scene {
       case 'expose_end': { const d = disp[e.actor]; if (d?.brk) { d.brk.exposed = false; d.brk.cur = d.brk.max; this.ctl.touch(); } const v = this.foes.get(e.actor); if (v) { v.exposed = false; v.rest(); } break; }
       case 'stagger': { const v = this.foes.get(e.actor); if (v && this.ctl.state.actors.find(a => a.id === e.actor)?.stagger === false) { this.float(v.x, v.center.y - 30, 'STAGGERED', { color: '#9fe8ff', size: 20 }); await this.tw(v.spr, { angle: 5 }, 110); await this.tw(v.spr, { angle: 0 }, 160); } break; }
       case 'form': { const d = disp[e.actor]; if (d) { d.form = e.form; this.ctl.touch(); } const h = this.heroes.get(e.actor); if (h && e.op === 'exit') { this.say(REVEAL_SOUND[h.hero]?.[h.form]?.end ?? MOMENT.guard); h.setForm(0); if (!h.ko) this.float(h.x, h.y - 170, e.reason === 'manual' ? 'REVERT' : 'FORM ENDS', { color: '#ffd98a', size: 22 }); void this.pulse('kk/halo', h.x, h.y, { w0: 90, w1: 260, ms: 380, a: 0.7 }); } else if (h && h.form !== e.form) h.setForm(e.form); break; }
-      case 'phase': { this.say('syn:boss_phase'); this.say(MOMENT.bossRoar); const v = this.foe(e.actor); this.ctl.display.actors[e.actor].intent = null; this.banner(e.text, '#ff8a6a', 'The second phase begins'); this.shake(500, 0.009); this.camFlash(260, 255, 120, 90); v.roar(); this.blip('ef-circle-slam', v.x, v.y + 6, { w: 140, a: 0.9, depth: 4 }, 500); void this.pulse('ef-circle-slam', v.x, v.y + 6, { w0: 150, w1: 700, ms: 700, a: 0.8, depth: 4 }); v.spr.setTint(0xffb0a0); await this.wait(900); v.spr.clearTint(); v.rest(); break; }
+      case 'phase': { this.say('syn:boss_phase'); this.say(MOMENT.bossRoar); const v = this.foe(e.actor); this.ctl.display.actors[e.actor].intent = null; this.banner(e.text, '#ff8a6a', 'The second phase begins'); this.shake(500, 0.009); this.camFlash(260, 255, 120, 90); v.roar(); this.blip('ef-circle-slam', v.x, v.y + 6, { w: 140, a: 0.9, depth: 4 }, 500); void this.pulse('ef-circle-slam', v.x, v.y + 6, { w0: 150, w1: 700, ms: 700, a: 0.8, depth: 4 }); v.spr.setTint(0xffb0a0); await this.wait(900); v.restTint(); v.rest(); break; }
       case 'ko': await this.applyKo(e.actor); break;
       case 'end': {
         this.say(e.outcome === 'won' ? MOMENT.win : MOMENT.lose); txMusic(e.outcome === 'won' ? 'victory' : 'defeat', 0.4);
@@ -423,8 +438,8 @@ export class BattleScene extends Phaser.Scene {
   }
   private async echo(e: HitEv) {
     const h = this.heroes.get(e.source), p = this.viewPos(e.target); if (!h) { this.land(e); return; }
-    const g = this.copyOf(h, p.x - 96, p.y + 76, h.hero === 'vex' ? 0xa070ff : 0xdfe8ff, 0.75); await this.tw(g, { x: p.x - 66, alpha: 0.4 }, 110);
-    this.say(MOMENT.swing); void this.pulse(h.hero === 'vex' ? 'vg/r_slash' : 'b32/ks_cut', p.x - 10, p.y, { w0: 70, w1: 150, ms: 220 }); this.land(e); await this.wait(110); g.destroy();
+    const look = ECHO_LOOK[h.hero] ?? { tint: 0xdfe8ff, cut: hitKey(h.hero) }, g = this.copyOf(h, p.x - 96, p.y + 76, look.tint, 0.75); await this.tw(g, { x: p.x - 66, alpha: 0.4 }, 110);
+    this.say(MOMENT.swing); void this.pulse(look.cut, p.x - 10, p.y, { w0: 70, w1: 150, ms: 220 }); this.land(e); await this.wait(110); g.destroy();
   }
   private async counter(e: HitEv) {
     const h = this.heroes.get(e.source), f = this.foes.get(e.target); if (!h || !f) { this.land(e); return; }
@@ -438,7 +453,7 @@ export class BattleScene extends Phaser.Scene {
     const h = this.heroes.get(id), f = this.foes.get(id), d = this.ctl.display.actors[id]; d.ko = true; d.statuses = []; this.ctl.touch(); this.syncProps(id);
     if (h) { h.ko = true; this.say(MOMENT.heroDown); this.float(h.x, h.y - 150, 'DOWN', { color: '#ff8f80', size: 26 }); await h.play('Death'); return; }
     if (!f) return; f.ko = true; const c = f.center, boss = f.boss;
-    this.say(boss ? MOMENT.bossDown : MOMENT.foeDown); this.flash(f.spr, 0xffffff, 120); this.hitstop(boss ? 220 : 60); f.deathFrame(0);
+    this.say(boss ? MOMENT.bossDown : MOMENT.foeDown); f.shine(1); this.hitstop(boss ? 220 : 60); f.deathFrame(0);
     for (let i = 0; i < f.cfg.frames.death.length; i++) { f.deathFrame(i); if (boss) { void this.pulse('ef-death-burst', c.x + (i - 1) * 60, c.y + 20, { w0: 80, w1: 260, ms: 420 }); this.shake(220, 0.008); } await this.wait(boss ? 280 : 90); }
     void this.pulse('ef-death-burst', c.x, c.y + (boss ? 60 : 20), { w0: 80, w1: f.cfg.w * 2.2, ms: 480 }); void this.pulse('tf/fx_dust', f.x, f.y + 12, { w0: f.cfg.w, w1: f.cfg.w * 2.6, ms: 520, a: 0.7, oy: 0.92, depth: 36 });
     await Promise.all([this.tw(f.spr, { alpha: 0, y: f.spr.y + 8 }, boss ? 620 : 400), this.tw(f.shadow, { alpha: 0 }, boss ? 620 : 400)]); f.spr.setVisible(false); this.shake(160, 0.004);

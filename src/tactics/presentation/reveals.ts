@@ -72,9 +72,8 @@ export async function reveal(sc: BattleScene, c: Ctx, h: HeroView) {
     if (!calm) { if (again) sc.motes(s.chest, s.tint, 16, 'in', 280); else { spec.gather(s); sc.motes(s.chest, s.tint, 22, 'in', spec.ms); } }
     const hold = again ? 320 : calm ? 500 : spec.ms;
     await sc.wait(hold * 0.45); sc.edgePreview(h, form); h.boost = 0.7; sc.shake(hold * 0.5, 0.0025); await sc.wait(hold * 0.55);
-    // commit: one white flash, the body changes on it
-    const white = sc.copyOf(h, h.x, h.y, 0xffffff, 0.95); sc.flash(white, 0xffffff, 900); white.setDepth(28); sc.tweens.add({ targets: white, alpha: 0, scale: 1.45, duration: sc.T(420), onComplete: () => white.destroy() });
-    sc.edgePreview(h, null); h.setForm(form); h.boost = 1.4; sc.say(snd.burst); sc.camFlash(calm ? 0 : 240, 255, 240, 220); sc.shake(520, 0.011); sc.hitstop(again ? 60 : 130);
+    // commit: the body changes, lit from inside in the form's colour
+    sc.edgePreview(h, null); h.setForm(form); sc.formShell(h, r.tint); h.boost = 1.4; sc.say(snd.burst); sc.camFlash(calm ? 0 : 240, (r.tint >> 16) & 255, (r.tint >> 8) & 255, r.tint & 255, s.chest); sc.shake(520, 0.011); sc.hitstop(again ? 60 : 130);
     if (!calm) spec.burst(s); else column(s, x, 150, 500, 24);
     for (let i = 0; i < (again ? 1 : 3); i++) later(s, i * 130, () => { void sc.pulse('tf/fx_shock', x, y + 4, { w0: 90, w1: 620 + i * 160, ms: 620, a: 0.85 - i * 0.2, tint: r.tint, depth: 22, flat: 0.3 }); });
     sc.motes(s.chest, s.tint, again ? 12 : 30, 'out', 800);

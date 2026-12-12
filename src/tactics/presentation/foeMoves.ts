@@ -75,7 +75,7 @@ export async function foeSupport(sc: BattleScene, c: Ctx) {
 
 export async function foeStrike(sc: BattleScene, c: Ctx) {
   const v = sc.foe(c.actor), mv = FOE_MOVE[c.ab.id] ?? m('claw', 'pink'), k = LOOK[mv.look], hero = aim(sc, c.targets), marks = c.targets.map(id => sc.viewPos(id)), hp = { x: hero.x + 10, y: hero.y - 78 }, dodged = c.hits.length > 0 && c.hits.every(x => x.t === 'dodged'), snd = FOE_SOUND[c.ab.id], pose = mv.pose;
-  v.spr.clearTint(); const go = () => { if (snd) sc.say(snd.strike); }, ding = () => { if (snd?.impact) sc.say(snd.impact); }, big = ENEMIES[sc.defOf(c.actor)].boss, beats = c.maxIdx + 1;
+  v.restTint(); const go = () => { if (snd) sc.say(snd.strike); }, ding = () => { if (snd?.impact) sc.say(snd.impact); }, big = ENEMIES[sc.defOf(c.actor)].boss, beats = c.maxIdx + 1;
   if (mv.style === 'claw') {
     v.walk(); await move(sc, v, hero.x + (dodged ? 70 : v.cfg.w * 0.5 + 110), hero.y + 4, 200, 'Quad.easeIn');
     for (let i = 0; i < beats; i++) { v.strike(pose); go(); await move(sc, v, hero.x + (dodged ? -60 : v.cfg.w * 0.35 + 70) - i * 6, hero.y + 4, 80, 'Cubic.easeIn'); void sc.pulse('b32/ki_claw', hp.x + 14, hp.y - i * 12, { w0: 60, w1: 160, ms: 220, rot: i % 2 ? 0.7 : -0.7, tint: k.color }); c.landIdx(i); await sc.wait(130); if (i < beats - 1) { v.windup(pose); await move(sc, v, hero.x + v.cfg.w * 0.5 + 130, hero.y + 4, 90); } }
@@ -128,7 +128,7 @@ export async function foeStrike(sc: BattleScene, c: Ctx) {
 }
 
 export async function enemyReset(sc: BattleScene, id: string) {
-  const v = sc.foe(id); if (v.ko) return; v.spr.clearTint();
+  const v = sc.foe(id); if (v.ko) return; v.restTint();
   if (v.cfg.frames.recover !== undefined) { v.recover(); await sc.wait(160); }
   const far = Math.abs(v.spr.x - v.bx) > 60 || Math.abs(v.spr.y - v.by) > 60; if (far) v.walk(); else v.rest();
   await Promise.all([move(sc, v, v.bx, v.by, far ? 340 : 200, 'Sine.easeInOut'), sc.focusHome()]); v.rest();
