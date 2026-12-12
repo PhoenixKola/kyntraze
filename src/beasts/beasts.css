@@ -191,7 +191,7 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 @keyframes bs-mote { 0% { transform: translate(0,0); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .6; } 100% { transform: translate(4em, -110vh); opacity: 0; } }
 
 /* ---------- battle: technique cards and command tiles */
-.bs-moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: .7em; min-width: 0; align-self: end; height: 100%; max-height: 10.2em; }
+.bs-moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr)); gap: .7em; min-width: 0; align-self: end; height: 100%; max-height: 10.2em; }
 .bs-move { --aff: #9a8660; position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: .7em; align-items: start; text-align: left; padding: .65em .9em .55em .65em; color: var(--ink); cursor: pointer; font: inherit; border-radius: .9em; border: .12em solid var(--ink);
   background: radial-gradient(ellipse at 0 0, color-mix(in srgb, var(--aff) 38%, #f6ebcc), transparent 70%), linear-gradient(180deg, #f6ebcc, #e6d4a8); box-shadow: inset 0 0 0 .13em rgba(255,255,255,.35), 0 .18em 0 #3a2a18, 0 .7em 1.2em rgba(0,0,0,.45); transition: transform .14s, box-shadow .14s, filter .14s; }
 .bs-move::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%); transform: translateX(-120%); transition: transform .6s; pointer-events: none; }
@@ -615,3 +615,9 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
   .bs-echo-banner { top: 35%; }
   .bs-plate { width: 14em; font-size: .86em; padding: .4em .7em .5em; gap: .2em; } .bs-plate-top b { font-size: 1em; }
 }
+/* a signature keeps its name: the badge is a gold star (the word stays for assistive tech) and the card carries a gold edge */
+.bs-move-h em { position: absolute; top: .3rem; left: .4rem; flex: none; font-size: 0 !important; letter-spacing: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; } .bs-move-h em::before { content: "\2726"; font: 800 .95rem/1 var(--serif); color: #b8862a; text-shadow: 0 0 .4em rgba(255,210,110,.8); }
+.bs-move.sig { box-shadow: inset 0 0 0 .14em rgba(214,170,84,.85), inset 0 0 1.2em rgba(255,214,120,.35), 0 .3em .8em rgba(0,0,0,.35); }
+/* narrow move cards (four moves beside the actions at 1280 wide and below): the name may wrap to two lines instead of collapsing to an ellipsis */
+.bs-move { container-type: inline-size; }
+@container (max-width: 15.5em) { .bs-move-h b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 1em; line-height: 1.1; } .bs-move kbd { display: none; } .bs-move-gem { width: 2.05em; height: 2.05em; } .bs-move-gem svg { width: 16px; height: 16px; } .bs-move-d { -webkit-line-clamp: 2; } .bs-move-h { padding-right: 0; } .bs-move-h b::before { content: ""; float: right; width: 2.5em; height: 1em; } }

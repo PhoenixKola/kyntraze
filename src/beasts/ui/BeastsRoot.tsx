@@ -75,6 +75,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
     if (!import.meta.env.DEV) return; const w = window as unknown as { __BS_QA__?: unknown };
     w.__BS_QA__ = { journal: () => jr.current, opponent: (id: string) => { const o = OPPONENT_BY_ID[id]; if (o) startOpponent(o); }, wild: async (species: string, level: number) => { const j = jr.current; if (!j) return; const { makeCreature } = await import('../core/progress'); const foe = makeCreature(j, species, level, j.zone); const seed = hash32(j.seed, j.records.battles, 7); setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed }); setScreen('battle'); },
       give: (k: string, n: number) => { const j = clone(jr.current!); addItem(j, k as Parameters<typeof addItem>[1], n); commit(j); },
+      lead: async (species: string, level: number) => { const { makeCreature } = await import('../core/progress'); const j = clone(jr.current!); j.team[0] = makeCreature(j, species, level, j.team[0].caught); commit(j); },
       evolveLead: () => { const j = clone(jr.current!); j.team[0].evoReady = true; j.team[0].deferred = false; commit(j); afterChange(j, () => undefined); } };
     return () => { delete w.__BS_QA__; };
   }, [startOpponent, commit, afterChange]);
