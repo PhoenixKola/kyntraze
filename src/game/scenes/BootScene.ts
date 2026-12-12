@@ -10,7 +10,7 @@ import { STARTER_TEXTURES } from '../../assets/atlasRegistry';
 import { ABILITY_FX_NAMES, abilityFxKey, abilityFxUrl } from '../render/abilityFx';
 import { KK_FX, kkKey, kkUrl } from '../render/kaiKitFx';
 import { B32_FX, b32Key, b32Url } from '../render/b32Fx';
-import { ASH_FX, ashKey, ashUrl } from '../render/ashFx';
+import { ASH_FX, ashKey, ashUrl, ECL_NAMES, eclKey, eclUrl } from '../render/ashFx';
 import { SERA_FX, seraKey, seraUrl } from '../render/seraFx';
 import { VFX_NAMES, vfxKey, vfxUrl } from '../render/fxPool';
 import { ARENA_FX, FLOOR_TILE_COUNT, HAZARD_FX, PROPS_KEY, arenaAssetUrl, arenaFxKey, arenaPropNames, floorTileKey, floorTileUrl, parsePropManifest, propKey } from '../render/arenaWorld';
@@ -90,6 +90,7 @@ export class BootScene extends Phaser.Scene {
     if (this.plan.has('kaiMeteor')) B32_FX.forEach(n => this.load.image(b32Key(n), b32Url(n)));
     if (this.plan.has('soraSeraph')) SERA_FX.forEach(n => this.load.image(seraKey(n), seraUrl(n)));   // B34 Eventide Seraph sprites (ImageGen)
     if (this.plan.has('renEclipse')) ASH_FX.forEach(n => this.load.image(ashKey(n), ashUrl(n)));   // B33 Ashen Eclipse sprites (ImageGen)   // B32 ability identity sprites (ImageGen)
+    if (this.plan.has('renEclipse')) ECL_NAMES.forEach(n => this.load.image(eclKey(n), eclUrl(n)));   // P04 Eclipse fox aura (Overdrive), Form I's construction in the Eclipse palette
     if (this.plan.has('kaiPresence')) KP_NAMES.forEach(n => this.load.image(kpKey(n), kpUrl(n)));
     if (this.plan.has('vexGuardian')) VX_NAMES.forEach(n => this.load.image(vxKey(n), vxUrl(n)));   // B28 Abyssal Guardian (two looks) + Vex FX (ImageGen)
     if (this.plan.has('soraPhoenix')) EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette

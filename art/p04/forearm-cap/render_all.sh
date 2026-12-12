@@ -2,7 +2,7 @@
 # P04: re-render every Ren/Vex form and direction from the COMMITTED poses (anim-data.json) with the capped forearm parts. bash art/p04/forearm-cap/render_all.sh
 set -u; R="$(cd "$(dirname "$0")/../../.." && pwd)"; C="$R/art/characters"; B='F:\Blender\blender-5.2.3-windows-x64\blender.exe'; W="${TEMP:-/tmp}/p04-keep"; mkdir -p "$W"
 KEEP="$R/art/p04/forearm-cap/render_keep.py"
-for h in ren vex; do for form in base f1 f2; do
+for h in ${HEROES:-ren vex}; do for form in ${FORMS:-base f1 f2}; do
   root="$C/$h"; [ "$form" != base ] && root="$C/$h/$form"
   envs="KAI_PAD_TOP=28"; [ "$form" != base ] && envs="$envs KAI_FORM=f1"
   [ "$h" = ren ] && [ "$form" = f2 ] && envs="$envs REN_ECLIPSE=1"; [ "$h" = vex ] && [ "$form" != base ] && envs="$envs VEX_STYLE=$form"

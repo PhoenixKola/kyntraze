@@ -147,18 +147,14 @@ Not measured comparably in P04. The new work reuses textures already loaded for 
 ## Owner-requested fixes (during Phase 04)
 
 ### 1. Ren Form II (Ashen Eclipse) Overdrive fox
-**Problem.** The beast was four loose paintings (`ef_body`, `ef_head`, `ef_tails`, `ef_stream`) that were only mirrored left and right:
-- There was no front or back view.
-- The body painting was cut off flat at the haunch.
-- The tail fan was pinned by the wrong edge, so the tails floated loose and overlapped the body.
+**Problem.** The B33 beast was four loose paintings that only mirrored left and right, with the tails floating in front. A first P04 fix (four opaque whole-fox paintings) was rejected by the owner: it read as a separate beast following Ren, not an aura.
 
-**Fix.** Four new whole-creature ImageGen paintings, referenced on the approved B33 sheet: side at rest, side running, front and back. In every view the nine tails are rooted at the rump.
-- **Sources:** `art/p04/eclipse-fox/` (prompts, PROVENANCE, `process.py`: magenta key, despill, colour correction).
-- **Runtime:** `public/art/b33/ef_{side,run,front,back}.webp` (about 313 KB in total).
-- **Rush (`src/game/render/ashFx.ts`):** the four views are cross-faded by Ren's facing, as the Crimson fox does. The fox stays behind Ren, the running view shows while he moves, and his strike paws and jaws still fire from it.
-- **Tactics (`choreo.ts` MANTLE):** Form II Overdrive wears the whole side-view fox.
+**Fix.** Form II now uses Form I's construction exactly (`renFox.ts`): a translucent pixel-art fox contour drawn with ADD blend that wraps Ren (chest behind him, head above his shoulders, nine tails fanned round him), cross-faded by facing (side at rest / moving, front, back), with Form I's placement, size, breathing and strike flare. It is unique to Form II through its Eclipse palette: ivory ash rim light, burnt-orange ember cracks, a charcoal core.
+- **Sources:** `art/p04/eclipse-aura/` (prompts with Form I's sheet as style reference, PROVENANCE, `cut.py`). The rejected paintings (`art/p04/eclipse-fox`, `public/art/b33/ef_{side,run,front,back}.webp`) are removed.
+- **Runtime:** `public/art/fx/ren-eclipse/{rest,stream,flare,back,head}{0..3}.png`, loaded only when Ren Form II is in the run (`renEclipse` plan group).
+- **Tactics:** the Form II Overdrive mantle is the front aura plus the face above Ren's head, like Form I's `tails_flare` + `head_front`.
 
-**Evidence.** `test-results/p04-renfox-v2/` (Rush, all four facings) and `test-results/p04-renfox-tx/` (Tactics Overdrive).
+**Evidence.** `test-results/p04-renfox-v4/` (Rush, all facings, strikes) and `test-results/p04-renaura-tx3/` (Tactics Overdrive).
 
 ### 2. Ren and Vex forearms
 **Problem.** Every Ren and Vex forearm part (48 parts: every form, every direction, near and far arm) was painted with an open, hollow cuff at the elbow end: a dark interior inside a light rim. From the side, the forearm read as a cut tube detached from the upper arm.
@@ -171,4 +167,4 @@ Not measured comparably in P04. The new work reuses textures already loaded for 
 
 **Publishing.** `publish.py` copies a rebuilt sheet only when the shipped public sheet is byte-identical to the committed art sheet. That covers 450 of 500 clips. The other 50 are form-ability clips facing north and south (Ren F1/F2 Jab, Hook, Cyclone, Rampage, Pound, Nova Fist, Takeoff; Vex F1/F2 Strike1-4, CastQ/E/R, VCharge, VRelease, Takeoff, Hover, Blink); they were shipped from a different source than the art sheets, so they keep their old cuffs rather than risk replacing approved art. No manifest changed.
 
-**Verification.** Every rebuilt sheet keeps its exact size and manifest entry, and the only changed pixels are at the forearm caps (checked per hero, form and direction, plus visual diffs). Base south is byte-identical, because there the upper arm already covers the elbow; the Form I and Form II south views do change at the cuff. `src/content/handAnchors.ts` is unchanged. Checks: typecheck, `characters:check` 83, vitest 2270, smoke. Evidence: `test-results/p04-forearm-tx/` (Tactics, Ren and Vex), `test-results/p04-ren/` (diff images).
+**Verification.** Every rebuilt sheet keeps its exact size and manifest entry, and the only changed pixels are at the forearm caps (checked per hero, form and direction, plus visual diffs). The base-form south parts were missed by the first pass (reverted during a cleanup) and were fixed in a follow-up after the owner spotted the gap on base-form idle facing south; all 48 parts are now capped. `src/content/handAnchors.ts` is unchanged. Checks: typecheck, `characters:check` 83, vitest 2270, smoke. Evidence: `test-results/p04-forearm-tx/` (Tactics, Ren and Vex), `test-results/p04-ren/` (diff images).

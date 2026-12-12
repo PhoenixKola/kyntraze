@@ -1,0 +1,104 @@
+{
+ "rest": {
+  "frames": 4,
+  "sizes": [
+   [
+    467,
+    386
+   ],
+   [
+    468,
+    399
+   ],
+   [
+    471,
+    386
+   ],
+   [
+    465,
+    386
+   ]
+  ],
+  "blend": "add",
+  "anchor": "side loop, root of the tails at the rump (left), faces right",
+  "source": "art/p04/eclipse-aura/eclipse_rest.png"
+ },
+ "stream": {
+  "frames": 4,
+  "sizes": [
+   [
+    469,
+    378
+   ],
+   [
+    467,
+    373
+   ],
+   [
+    469,
+    377
+   ],
+   [
+    466,
+    378
+   ]
+  ],
+  "blend": "add",
+  "anchor": "side moving loop, faces right",
+  "source": "art/p04/eclipse-aura/eclipse_stream.png"
+ },
+ "flare": {
+  "frames": 4,
+  "sizes": [
+   [
+    324,
+    411
+   ],
+   [
+    380,
+    390
+   ],
+   [
+    454,
+    410
+   ],
+   [
+    490,
+    417
+   ]
+  ],
+  "blend": "add",
+  "anchor": "front: gathered, snap, open, fanned; bottom centre = paws",
+  "source": "art/p04/eclipse-aura/eclipse_flare.png"
+ },
+ "back": {
+  "frames": 4,
+  "sizes": [
+   [
+    322,
+    444
+   ],
+   [
+    572,
+    434
+   ],
+   [
+    496,
+    452
+   ],
+   [
+    544,
+    434
+   ]
+  ],
+  "blend": "add",
+  "anchor": "back: gathered, sway, flared, sway; bottom centre = hind paws",
+  "source": "art/p04/eclipse-aura/eclipse_back.png"
+ },
+ "head": {
+  "frames": 4,
+  "blend": "add",
+  "anchor": "front face + mane cut from flare<i>; centre = face",
+  "source": "flare<i>"
+ }
+}

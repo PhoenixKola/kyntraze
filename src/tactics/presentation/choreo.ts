@@ -122,8 +122,8 @@ export const STATUS_FX: Record<string, { fx: string; size: number; at: 'head' | 
 
 /** Painted effects with their own dark tones: drawn opaque, as Rush draws them. Everything else glows (additive). */
 export const isPainted = (key: string) => key.startsWith('b33/') || key.startsWith('bf/') || key === 'b32/vv_tear' || key === 'b34/ph_front';
-export const isSequence = (key: string) => /^(fox|phx|vg|ko)\//.test(key);
-const DIRS: Record<string, [string, string]> = { ax: ['art/fx/astra', 'png'], b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'], tf: ['art/tactics/fx', 'webp'], bf: ['art/bosses/fx', 'png'] };
+export const isSequence = (key: string) => /^(fox|phx|vg|ko|ecl)\//.test(key);
+const DIRS: Record<string, [string, string]> = { ax: ['art/fx/astra', 'png'], b32: ['art/b32', 'webp'], b33: ['art/b33', 'webp'], b34: ['art/b34', 'webp'], kk: ['art/kaikit', 'png'], ab: ['art/fx/kai-abilities', 'png'], b14: ['art/fx/b14', 'png'], ren: ['art/fx/ren', 'png'], sora: ['art/fx/sora', 'png'], vex: ['art/fx/vex', 'png'], fox: ['art/fx/ren-fox', 'png'], ecl: ['art/fx/ren-eclipse', 'png'], phx: ['art/fx/sora-phoenix', 'png'], vg: ['art/fx/vex-guardian', 'png'], ko: ['art/fx/kai-o', 'png'], tf: ['art/tactics/fx', 'webp'], bf: ['art/bosses/fx', 'png'] };
 /** B40 generated effect art: cue rings, clashes, barriers, per-hero impacts. Loaded in every battle. */
 export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed'].map(n => `tf/fx_${n}`).concat(['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'], ['kai', 'ren', 'sora', 'vex', 'astra'].map(h => `tf/hit_${h}`));
 /** textures foe attacks draw, whoever is in the party */
@@ -131,7 +131,7 @@ export const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bol
 /** beast mantles worn during Overdrive, per hero and form: [texture, offset x, offset y, width] from the feet */
 export const MANTLE: Record<string, ([string, number, number, number, boolean?][] | null)[]> = {
   kai: [null, [['ko/flare_dragon', -34, -150, 330], ['ko/flare_head', 18, -228, 150]], [['ko/comet_dragon', -34, -150, 350], ['ko/comet_head', 18, -232, 160]], [['ko/still_dragon', -34, -150, 340], ['ko/still_head', 18, -228, 150]]],
-  ren: [null, [['fox/tails_flare', -52, -118, 330], ['fox/head_front', 8, -214, 150]], [['b33/ef_side', -84, -120, 420]]],
+  ren: [null, [['fox/tails_flare', -52, -118, 330], ['fox/head_front', 8, -214, 150]], [['ecl/flare', 8, -118, 330], ['ecl/head', 8, -214, 130]]],
   sora: [null, [['phx/wing_side', -46, -142, 320], ['phx/head_side', 22, -224, 130]], [['b34/ph_wingback', -50, -150, 320], ['b34/ph_head', 20, -226, 140]]],
   vex: [null, [['vg/g1_back', -30, -140, 290], ['vg/g1_head', 6, -222, 140], ['vg/g1_arm', -78, -104, 150]], [['vg/g2_back', -34, -150, 180], ['vg/g2_head', 6, -206, 100], ['vg/g2_arm', -80, -104, 150]]],
   astra: [null, null, [['ax/od_back_2', -34, -150, 330], ['ax/od_front_2', 14, -176, 210]]],
