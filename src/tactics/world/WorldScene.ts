@@ -31,6 +31,7 @@ export class WorldScene extends Phaser.Scene {
   private lead!: Walker; private mate: Walker | null = null; private trail: Point[] = []; private at: Point = [0, 0];
   private things = new Map<string, { thing: Thing; parts: Phaser.GameObjects.GameObject[] }>(); private seen = -1; private path: Point[] = []; private goUse: string | null = null; private still = 0; private moved = false;
   private arrow!: Phaser.GameObjects.Triangle; private padDown = false; private step = 0;
+  private focus!: Phaser.GameObjects.Image; private focusOn: string | null = null; private dustTint = 0xd8c8b0;
   constructor(private readonly ctl: WorldController) { super('tx-world'); }
   private get area() { return AREAS[this.ctl.view.area]; }
   manifest(hero: string, dir: Dir): Manifest { return this.cache.json.get(`wm-${hero}-${dir}`) as Manifest; }
@@ -63,6 +64,10 @@ export class WorldScene extends Phaser.Scene {
     this.glowTexture();
     const cam = this.cameras.main; const fit = () => cam.setZoom(Math.max(ZOOM * this.scale.height / 720, this.scale.width / MAP_W, this.scale.height / MAP_H)); fit(); this.scale.on(Phaser.Scale.Events.RESIZE, fit); cam.setBounds(0, 0, MAP_W, MAP_H).startFollow(this.lead.sprite, false, 0.12, 0.12, 0, 30); cam.centerOn(this.at[0], this.at[1]);
     if (!this.ctl.reduced) { cam.fadeIn(420, 4, 8, 12); this.motes(a.tint); }
+    if (this.renderer.type === Phaser.WEBGL) cam.filters.external.addVignette(0.5, 0.52, 0.78, 0.32);
+    { const t = Phaser.Display.Color.HexStringToColor(a.tint), mix = (v: number, base: number) => Math.round(v * 0.3 + base * 0.7); this.dustTint = (mix(t.red, 0xd8) << 16) | (mix(t.green, 0xc8) << 8) | mix(t.blue, 0xb0); }
+    this.focus = this.add.image(0, 0, 'w-glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xfff1c4).setAlpha(0).setVisible(false);
+    if (!this.ctl.reduced) this.tweens.add({ targets: this.focus, alpha: { from: 0.42, to: 0.18 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.arrow = this.add.triangle(0, 0, 0, 0, 26, 0, 13, 20, 0xffd36b).setStrokeStyle(2, 0x2a1a00).setDepth(5000).setVisible(false);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.click(p.worldX, p.worldY));
     this.seen = -1; this.ctl.setReady();
@@ -111,7 +116,21 @@ export class WorldScene extends Phaser.Scene {
   private click(x: number, y: number) {
     if (this.ctl.frozen) return;
     const hit = [...this.things.values()].map(e => e.thing).filter(t => Math.abs(t.x - x) < 55 && y > t.y - (t.height ?? 70) - 20 && y < t.y + 30).sort((a, b) => b.y - a.y)[0];
-    if (hit) this.walkTo(hit); else { this.goUse = null; this.path = route(this.area, this.at, [x, y], 16) ?? []; }
+    if (hit) this.walkTo(hit); else { this.goUse = null; this.path = route(this.area, this.at, [x, y], 16) ?? []; if (this.path.length) this.mark(...this.path[this.path.length - 1]); }
+  }
+  /** where a click-walk will end */
+  private mark(x: number, y: number) {
+    const s = depthScale(y), r = this.add.image(x, y, 'w-glow').setTint(0xffe7a8).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(64 * s, 26 * s).setAlpha(0.75).setDepth(y - 2);
+    if (this.ctl.reduced) { this.time.delayedCall(420, () => r.destroy()); return; }
+    this.tweens.add({ targets: r, displayWidth: 20 * s, displayHeight: 8 * s, alpha: 0, duration: 520, ease: 'Quad.in', onComplete: () => r.destroy() });
+  }
+  /** a puff of ground dust under a footfall */
+  private dust(x: number, y: number) {
+    if (this.ctl.reduced) return; const s = depthScale(y);
+    for (const [ox, size, a] of [[-5, 1, 0.8], [7, 0.7, 0.65]] as const) {
+      const p = this.add.image(x + ox * s, y + 1, 'w-glow').setTint(this.dustTint).setDisplaySize(18 * s * size, 8 * s * size).setAlpha(a).setDepth(y - 0.5);
+      this.tweens.add({ targets: p, displayWidth: 46 * s * size, displayHeight: 16 * s * size, x: p.x + ox * s, y: y - 6 * s, alpha: 0, duration: 520, ease: 'Quad.out', onComplete: () => p.destroy() });
+    }
   }
   private walkTo(t: Thing) {
     if (Math.hypot(t.x - this.at[0], t.y - this.at[1]) <= REACH) { this.ctl.use(t); return; }
@@ -143,7 +162,7 @@ export class WorldScene extends Phaser.Scene {
     this.lead.place(this.at[0], this.at[1], walking ? mx : 0, walking ? my : 0);
     if (walking) {
       this.moved = true; this.still = 0; this.trail.unshift(this.at); if (this.trail.length > 80) this.trail.pop(); this.ctl.pos = this.at;
-      this.step += Math.hypot(mx, my); if (this.step > 78) { this.step = 0; txCue('syn:tx_swing', 0.07, 0.55); }
+      this.step += Math.hypot(mx, my); if (this.step > 78) { this.step = 0; txCue('syn:tx_swing', 0.07, 0.55); this.dust(this.at[0], this.at[1]); if (this.mate) this.dust(this.mate.sprite.x, this.mate.sprite.y); }
     } else { this.still += dt; if (this.moved && this.still > 0.35) { this.moved = false; this.ctl.stopped(this.at[0], this.at[1]); } }
     if (this.mate) {
       let gone = 0, spot: Point | null = null;
@@ -154,6 +173,10 @@ export class WorldScene extends Phaser.Scene {
     let near: string | null = null, best = REACH;
     for (const { thing } of this.things.values()) { const d = Math.hypot(thing.x - this.at[0], thing.y - this.at[1]); if (d < best) { best = d; near = thing.id; } }
     this.ctl.setNear(near);
+    if (near !== this.focusOn) {
+      this.focusOn = near; const t = near ? this.things.get(near)?.thing : null;
+      if (t) { const s = depthScale(t.y), w = Math.max(90, (t.height ?? 80) * 0.9) * s; this.focus.setVisible(true).setPosition(t.x, t.y + 2).setDisplaySize(w, w * 0.4).setDepth(t.y - 1.5); if (this.ctl.reduced) this.focus.setAlpha(0.32); } else this.focus.setVisible(false);
+    }
     this.point();
   }
   /** an arrow at the edge of the view while the objective is off screen */

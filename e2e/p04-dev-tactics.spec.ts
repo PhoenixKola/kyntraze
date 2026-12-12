@@ -66,6 +66,20 @@ for (const set of SETS) test(`tactics film: ${set}`, async ({ browser }) => {
     } else if (ARTS[set]) {
       const [party, moves] = ARTS[set]; await open(page, 'patrol', party);
       for (const [h, a] of moves) await cast(page, h, { ability: a }, marks, frame);
+    } else if (set === 'world') {
+      type W = { ctl: { ready: boolean; near: string | null; request: string | null; pos: [number, number] } };
+      const ready = () => page.waitForFunction(() => (window as unknown as { __TXW_QA__?: W }).__TXW_QA__?.ctl.ready === true, null, { timeout: 60000 });
+      const skip = async () => { for (let i = 0; i < 30; i++) { await page.waitForTimeout(150); if (await page.getByTestId('tx-chapter').count()) { await page.waitForTimeout(1200); await page.getByTestId('tx-chapter-go').click(); continue; } if (await page.getByTestId('tx-story').count()) { await page.getByTestId('tx-story-skip').click(); continue; } return; } };
+      const hold = async (k: string, ms: number) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); await page.waitForTimeout(450); };
+      await page.goto('/?qa=1'); await page.evaluate(() => { localStorage.removeItem('kyntraze-tactics-v1-qa'); localStorage.removeItem('kyntraze-tactics-v1-qa.bak'); });
+      await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-newgame').click(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId('tx-opt-timing-auto').click(); await page.getByTestId('tx-new-confirm').click();
+      await page.getByTestId('tx-story').waitFor(); await skip(); await ready(); await page.waitForTimeout(900);
+      marks.sanctuaryWalk = frame(); for (const [k, ms] of [['w', 900], ['d', 700], ['s', 600], ['a', 900]] as const) await hold(k, ms);
+      marks.clickWalk = frame(); const box = (await page.locator('canvas').first().boundingBox())!; await page.mouse.click(box.x + box.width * 0.62, box.y + box.height * 0.58); await page.waitForTimeout(1600);
+      marks.keeper = frame(); await page.evaluate(() => { (window as unknown as { __TXW_QA__: W }).__TXW_QA__.ctl.request = 'npc:hesta'; }); await page.getByTestId('tx-story').waitFor({ timeout: 40000 }); await page.waitForTimeout(900); await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.keyboard.press('Escape');
+      marks.gate = frame(); await page.evaluate(() => { (window as unknown as { __TXW_QA__: W }).__TXW_QA__.ctl.request = 'gate'; }); await page.getByTestId('tx-worldmap').waitFor({ timeout: 40000 }); await page.waitForTimeout(900); await page.getByTestId('tx-area-gloam').click(); await page.waitForTimeout(1500); await skip(); await ready(); await page.waitForTimeout(600); await skip(); await page.waitForTimeout(600);
+      marks.gloamWalk = frame(); for (const [k, ms] of [['w', 800], ['a', 700], ['d', 1200]] as const) await hold(k, ms);
+      await skip(); await ready(); marks.toFight = frame(); await page.evaluate(() => { (window as unknown as { __TXW_QA__: W }).__TXW_QA__.ctl.request = 'fight:patrol'; }); await page.getByTestId('tx-plate').waitFor({ timeout: 40000 }); await page.waitForTimeout(1200);
     } else if (set === 'bosses') {
       for (const [realm, enc] of BOSSES.filter(([, e]) => !process.env.P04_BOSSES || process.env.P04_BOSSES.split(',').includes(e))) {
         await open(page, enc, ['kai', 'ren', 'sora'], realm);
