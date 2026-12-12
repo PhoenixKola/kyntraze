@@ -5,7 +5,9 @@ import { SPECIES_BY_ID } from '../content/species';
 import { addItem, type Journal, type Options } from '../core/progress';
 import type { Outcome } from '../core/session';
 import { MILESTONES } from '../content/campaign';
-import { Btn, Coin, CreatureImg, Modal, Panel, bArt, nameOf } from './kit';
+import { Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
+import { RigCreature } from '../rig/RigCreature';
+import { motionOf } from '../content/motion';
 import { sfx } from '../presentation/audio';
 import { restoreTeam } from '../core/progress';
 import { frameStyle } from '../../bonds/cosmetic';
@@ -43,11 +45,25 @@ let uidNames: Record<string, string> = {};
 export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); };
 const nameOfUid = (u: string) => uidNames[u] ?? 'A creature';
 
-export function EvolutionScene({ from, to, onDone }: { from: string; to: string; onDone: (go: boolean) => void }) {
-  const [stage, setStage] = useState<'ask' | 'anim' | 'done'>('ask');
-  const go = () => { setStage('anim'); sfx('evolve'); setTimeout(() => { setStage('done'); onDone(true); }, 2600); };
-  return <div className={`bs-evo stage-${stage}`} role="dialog" aria-label="Evolution" data-testid="bs-evo"><div className="bs-evo-rays"/><div className="bs-evo-stage"><CreatureImg id={from} className="evo-from big"/><CreatureImg id={to} className="evo-to big"/></div>
-    <div className="bs-evo-box">{stage === 'ask' ? <><h2>{SPECIES_BY_ID[from].name} is ready to evolve</h2><p>into {SPECIES_BY_ID[to].name}. You can also wait and evolve later from the Party screen.</p><div className="bs-row-end"><Btn onClick={() => onDone(false)} data-testid="evo-wait">Not yet</Btn><Btn v="primary" onClick={go} data-pad-default data-testid="evo-go">Evolve</Btn></div></> : <h2>{stage === 'anim' ? 'Something wonderful is happening…' : `It became ${SPECIES_BY_ID[to].name}!`}</h2>}</div></div>;
+export function EvolutionScene({ from, to, still, onDone }: { from: string; to: string; still?: boolean; onDone: (go: boolean) => void }) {
+  // ask, then a ceremony: the creature gathers light, its outline flickers between the two forms faster and faster, a burst, and the new form stands revealed
+  const [stage, setStage] = useState<'ask' | 'charge' | 'morph' | 'burst' | 'done'>('ask'), timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
+  const at = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)); };
+  const go = () => {
+    sfx('evolve');
+    if (still) { setStage('burst'); at(700, () => setStage('done')); at(2200, () => onDone(true)); return; }
+    setStage('charge'); at(1200, () => setStage('morph')); at(2800, () => { setStage('burst'); sfx('level'); }); at(3200, () => setStage('done')); at(5400, () => onDone(true));
+  };
+  const showTo = stage === 'burst' || stage === 'done';
+  return <div className={`bs-evo stage-${stage} ${still ? 'still' : ''}`} role="dialog" aria-label="Evolution" data-testid="bs-evo" data-stage={stage}><div className="bs-evo-rays"/>
+    <div className="bs-evo-stage">
+      {!showTo && <CreatureImg id={from} className="evo-from big"/>}
+      {stage === 'morph' && <CreatureImg id={to} className="evo-to big"/>}
+      {showTo && (still ? <CreatureImg id={to} className="evo-new big"/> : <RigCreature id={to} url={creatureUrl(to)} alt={SPECIES_BY_ID[to].name} facing="right" className="bs-creature evo-new big" action={stage === 'done' ? 'cast' : 'idle'} motion={motionOf(to, SPECIES_BY_ID[to].family)} still={false}/>)}
+      {stage === 'burst' && <div className="bs-evo-burst" aria-hidden><span/><span/></div>}
+    </div>
+    <div className="bs-evo-box">{stage === 'ask' ? <><h2>{SPECIES_BY_ID[from].name} is ready to evolve</h2><p>into {SPECIES_BY_ID[to].name}. You can also wait and evolve later from the Party screen.</p><div className="bs-row-end"><Btn onClick={() => onDone(false)} data-testid="evo-wait">Not yet</Btn><Btn v="primary" onClick={go} data-pad-default data-testid="evo-go">Evolve</Btn></div></> : <h2 role="status">{stage === 'done' ? `It became ${SPECIES_BY_ID[to].name}!` : `${SPECIES_BY_ID[from].name} is evolving…`}</h2>}</div></div>;
 }
 
 export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {

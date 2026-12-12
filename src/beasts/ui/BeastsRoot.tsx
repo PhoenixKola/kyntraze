@@ -73,9 +73,11 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   // dev-only QA (labelled fixtures): start a real wild battle against a chosen species and level, or a real campaign opponent; the engine plays it out
   useEffect(() => {
     if (!import.meta.env.DEV) return; const w = window as unknown as { __BS_QA__?: unknown };
-    w.__BS_QA__ = { journal: () => jr.current, opponent: (id: string) => { const o = OPPONENT_BY_ID[id]; if (o) startOpponent(o); }, wild: async (species: string, level: number) => { const j = jr.current; if (!j) return; const { makeCreature } = await import('../core/progress'); const foe = makeCreature(j, species, level, j.zone); const seed = hash32(j.seed, j.records.battles, 7); setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed }); setScreen('battle'); } };
+    w.__BS_QA__ = { journal: () => jr.current, opponent: (id: string) => { const o = OPPONENT_BY_ID[id]; if (o) startOpponent(o); }, wild: async (species: string, level: number) => { const j = jr.current; if (!j) return; const { makeCreature } = await import('../core/progress'); const foe = makeCreature(j, species, level, j.zone); const seed = hash32(j.seed, j.records.battles, 7); setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed }); setScreen('battle'); },
+      give: (k: string, n: number) => { const j = clone(jr.current!); addItem(j, k as Parameters<typeof addItem>[1], n); commit(j); },
+      evolveLead: () => { const j = clone(jr.current!); j.team[0].evoReady = true; j.team[0].deferred = false; commit(j); afterChange(j, () => undefined); } };
     return () => { delete w.__BS_QA__; };
-  }, [startOpponent]);
+  }, [startOpponent, commit, afterChange]);
   const winLines = useCallback((o: Opponent): Line[] => {
     const r: Line[] = [{ who: o.name, portrait: o.portrait, text: o.win }];
     if (o.seal) r.push(...(story.SEAL[o.seal] ?? []));
@@ -207,7 +209,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
     {area && <World journal={journal} area={area} start={start} spotVisible={spotVisible} spotDone={spotDone} onWild={startWild} onSpot={onSpot} onExit={onExitZone} onMove={onMove} paused={worldPaused}/>}
     {dlg && <Dialogue lines={dlg.lines} onDone={() => { const t = dlg.then; setDlg(null); t?.(); }}/>}
     {result && <BattleResult outcome={result.o} title={result.title} onClose={() => { const a = result.after; setResult(null); a(); }}/>}
-    {evo && (() => { const c = [...journal.team, ...journal.storage].find(x => x.uid === evo); return c ? <EvolutionScene from={c.species} to={SPECIES_BY_ID[c.species].to!} onDone={onEvoChoice}/> : null; })()}
+    {evo && (() => { const c = [...journal.team, ...journal.storage].find(x => x.uid === evo); return c ? <EvolutionScene from={c.species} to={SPECIES_BY_ID[c.species].to!} still={journal.options.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches} onDone={onEvoChoice}/> : null; })()}
     {shop && <Shop journal={journal} edit={edit} onClose={() => setShop(false)}/>}
     {sanct && <Sanctuary edit={edit} onClose={() => setSanct(false)}/>}
     {opts && <OptionsPanel options={journal.options} onChange={setOptions} onClose={() => setOpts(false)} onExport={exportNow} onImport={importNow} onReset={resetNow} unlockAll={unlockAll}/>}
