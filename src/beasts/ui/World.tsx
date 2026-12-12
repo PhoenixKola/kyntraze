@@ -1,5 +1,5 @@
 /** Exploration screen: the zone illustration with a keeper who walks the traced paths (WASD or arrows, or click to walk), interaction prompts, wild patches and zone exits. */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Journal } from '../core/progress';
 import { ZONE_BY_ID } from '../content/campaign';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
@@ -49,6 +49,9 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
   }, [area, near, onExit, onMove, onWild]);
   useEffect(() => { void hasPad; }, []);
+  // the roster panel steps aside while the keeper walks beneath it
+  const stripRef = useRef<HTMLElement | null>(null), keeperRef = useRef<HTMLDivElement | null>(null), [under, setUnder] = useState(false);
+  useLayoutEffect(() => { const s = stripRef.current?.getBoundingClientRect(), k = keeperRef.current?.getBoundingClientRect(); if (!s || !k) return; const hit = k.right > s.left - 8 && k.left < s.right + 8 && k.bottom > s.top - 8 && k.top < s.bottom + 8; setUnder(u => (u === hit ? u : hit)); }, [pos]);
   const click = (e: React.MouseEvent<HTMLDivElement>) => {
     if (pausedRef.current) return; const r = e.currentTarget.getBoundingClientRect(); const t = { x: ((e.clientX - r.left) / r.width) * MAP_W, y: ((e.clientY - r.top) / r.height) * MAP_H };
     const s = spots.find(x => dist(x.at, t) < 54 && !(spotDone(x) && x.kind !== 'sanctuary' && x.kind !== 'shop')); if (s) { if (dist(p.current, s.at) < REACH + 30) onSpot(s); else { path.current = findPath(grid, p.current, s.at); sfx('ui'); } return; }
@@ -61,13 +64,13 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
       <img src={bArt(`zone/${area.zone}.webp`)} alt="" draggable={false}/>
       {spots.map(s => { const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop'; return <button key={s.id} type="button" className={`bs-spot k-${s.kind} ${done ? 'done' : ''} ${hint?.id === s.id ? 'near' : ''}`} style={{ left: `${(s.at.x / MAP_W) * 100}%`, top: `${(s.at.y / MAP_H) * 100}%` }} aria-label={s.label} data-testid={`spot-${s.id}`} tabIndex={-1} onClick={e => { e.stopPropagation(); if (dist(p.current, s.at) < REACH + 30) onSpot(s); else { path.current = findPath(grid, p.current, s.at); } }}><Icon n={SPOT_ICON[s.kind] ?? 'pin'} size={20}/><span className="bs-tip" aria-hidden>{s.label}</span></button>; })}
       {area.exits.map(ex => <div key={ex.id} className="bs-exit" style={{ left: `${(ex.at.x / MAP_W) * 100}%`, top: `${(ex.at.y / MAP_H) * 100}%` }} aria-hidden><span>{ex.label}</span></div>)}
-      <div className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'calm' : ''}`} style={{ left: `${(pos.x / MAP_W) * 100}%`, top: `${(pos.y / MAP_H) * 100}%`, ['--k' as string]: sc }} data-testid="bs-keeper" data-x={Math.round(pos.x)} data-y={Math.round(pos.y)}>
+      <div ref={keeperRef} className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'calm' : ''}`} style={{ left: `${(pos.x / MAP_W) * 100}%`, top: `${(pos.y / MAP_H) * 100}%`, ['--k' as string]: sc }} data-testid="bs-keeper" data-x={Math.round(pos.x)} data-y={Math.round(pos.y)}>
         <i className="bs-kshadow"/><img src={bArt(`npc/keeper${journal.keeper.look}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face})` }}/>
         {journal.team[0] && <img className="bs-follow" src={creatureUrl(journal.team.find(c => c.hp > 0)?.species ?? journal.team[0].species)} alt="" draggable={false} style={{ transform: `scaleX(${face === 1 ? 1 : -1})` }}/>}
       </div>
     </div>
     {hint && !paused && <div className="bs-prompt" role="status" data-testid="bs-prompt"><kbd>E</kbd><span>{hint.label}</span></div>}
     {msg && <div className="bs-toast-mini" role="status">{msg}</div>}
-    <aside className="bs-team-strip" aria-label="Team"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={creatureUrl(c.species)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
+    <aside ref={stripRef} className={`bs-team-strip ${under ? 'yield' : ''}`} aria-label="Team" data-testid="bs-team-strip"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={creatureUrl(c.species)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
   </div>;
 }

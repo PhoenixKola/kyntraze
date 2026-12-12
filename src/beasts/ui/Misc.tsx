@@ -5,7 +5,8 @@ import { SPECIES_BY_ID } from '../content/species';
 import { addItem, type Journal, type Options } from '../core/progress';
 import type { Outcome } from '../core/session';
 import { MILESTONES } from '../content/campaign';
-import { AFF_COLOR, Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
+import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
+import { maxHp } from '../core/stats';
 import { RigCreature } from '../rig/RigCreature';
 import { motionOf } from '../content/motion';
 import { sfx } from '../presentation/audio';
@@ -45,13 +46,13 @@ let uidNames: Record<string, string> = {};
 export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); };
 const nameOfUid = (u: string) => uidNames[u] ?? 'A creature';
 
-export function EvolutionScene({ from, to, still, onDone }: { from: string; to: string; still?: boolean; onDone: (go: boolean) => void }) {
+export function EvolutionScene({ from, to, still, onCommit, onDone }: { from: string; to: string; still?: boolean; onCommit: () => void; onDone: (go: boolean) => void }) {
   // ask, then a ceremony: the creature gathers light, its outline flickers between the two forms faster and faster, a burst, and the new form stands revealed
   const [stage, setStage] = useState<'ask' | 'charge' | 'morph' | 'burst' | 'done'>('ask'), timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
   const at = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)); };
   const go = () => {
-    sfx('evolve');
+    if (stage !== 'ask') return; onCommit(); sfx('evolve');
     if (still) { setStage('burst'); at(700, () => setStage('done')); at(2200, () => onDone(true)); return; }
     setStage('charge'); at(1200, () => setStage('morph')); at(2800, () => { setStage('burst'); sfx('level'); }); at(3200, () => setStage('done')); at(5400, () => onDone(true));
   };
@@ -78,10 +79,13 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: 
   </Modal>;
 }
 
-export function Sanctuary({ edit, onClose }: { edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
+export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
+  const [rested, setRested] = useState(false); const hurt = [...journal.team, ...journal.storage].filter(c => c.hp < maxHp(c)).length;
   return <Modal title="Haven Sanctuary" onClose={onClose} actions={<Btn onClick={onClose} data-pad-cancel data-testid="sanct-close">Leave</Btn>}>
     <p>Healer Ysolde greets you. “Rest here. Everyone heals, and nobody is ever charged for it.”</p>
-    <div className="bs-sanct"><Btn v="primary" onClick={() => { edit(j => { restoreTeam(j); }); sfx('heal'); }} data-pad-default data-testid="sanct-rest">Rest your whole roster<small>Restores health and refreshes Bond treats</small></Btn></div>
+    <ul className="bs-sanct-team" aria-label="Team health">{journal.team.map(c => <li key={c.uid} className={c.hp <= 0 ? 'down' : ''}><CreatureImg id={c.species} className="mini"/><b>{nameOf(c)}</b><Bar value={c.hp} max={maxHp(c)} kind="hp" label={`${nameOf(c)} health`}/><small>{c.hp}/{maxHp(c)}</small></li>)}</ul>
+    <div className="bs-sanct"><Btn v="primary" onClick={() => { edit(j => { restoreTeam(j); }); sfx('heal'); setRested(true); }} data-pad-default data-testid="sanct-rest">Rest your whole roster<small>{hurt ? `${hurt} ${hurt === 1 ? 'creature needs' : 'creatures need'} healing · ` : ''}Restores health and refreshes Bond treats</small></Btn></div>
+    {rested && <p className="bs-sanct-ok" role="status" data-testid="sanct-done">Ysolde's light settles over your roster. Everyone is at full health, and Bond treats can be shared again.</p>}
   </Modal>;
 }
 
