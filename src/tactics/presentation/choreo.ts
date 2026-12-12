@@ -131,7 +131,7 @@ export const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bol
 /** beast mantles worn during Overdrive, per hero and form: [texture, offset x, offset y, width] from the feet */
 export const MANTLE: Record<string, ([string, number, number, number, boolean?][] | null)[]> = {
   kai: [null, [['ko/flare_dragon', -34, -150, 330], ['ko/flare_head', 18, -228, 150]], [['ko/comet_dragon', -34, -150, 350], ['ko/comet_head', 18, -232, 160]], [['ko/still_dragon', -34, -150, 340], ['ko/still_head', 18, -228, 150]]],
-  ren: [null, [['fox/tails_flare', -52, -118, 330], ['fox/head_front', 8, -214, 150]], [['b33/ef_tails', -112, -196, 340, true], ['b33/ef_head', 4, -216, 168]]],
+  ren: [null, [['fox/tails_flare', -52, -118, 330], ['fox/head_front', 8, -214, 150]], [['b33/ef_side', -84, -120, 420]]],
   sora: [null, [['phx/wing_side', -46, -142, 320], ['phx/head_side', 22, -224, 130]], [['b34/ph_wingback', -50, -150, 320], ['b34/ph_head', 20, -226, 140]]],
   vex: [null, [['vg/g1_back', -30, -140, 290], ['vg/g1_head', 6, -222, 140], ['vg/g1_arm', -78, -104, 150]], [['vg/g2_back', -34, -150, 180], ['vg/g2_head', 6, -206, 100], ['vg/g2_arm', -80, -104, 150]]],
   astra: [null, null, [['ax/od_back_2', -34, -150, 330], ['ax/od_front_2', 14, -176, 210]]],

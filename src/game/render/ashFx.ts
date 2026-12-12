@@ -7,7 +7,7 @@ import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { hand } from '../../sim/HeroSystem';
 import { ImpactDirector } from './impactDirector';
 
-export const ASH_FX = ['ef_head', 'ef_body', 'ef_tails', 'ef_stream', 'ef_paw', 'ef_jaw', 'af_claws', 'af_erupt', 'af_crater', 'af_tail', 'af_brand', 'af_front', 'af_cinders', 'af_core', 'af_bite'] as const;
+export const ASH_FX = ['ef_head', 'ef_side', 'ef_run', 'ef_front', 'ef_back', 'ef_stream', 'ef_paw', 'ef_jaw', 'af_claws', 'af_erupt', 'af_crater', 'af_tail', 'af_brand', 'af_front', 'af_cinders', 'af_core', 'af_bite'] as const;
 export const ashKey = (n: string) => `b33-${n}`;
 export const ashUrl = (n: string) => `/art/b33/${n}.webp`;
 const GY = KAI_GROUND_DY, MID = GY - 34, ADD = Phaser.BlendModes.ADD, NORMAL = Phaser.BlendModes.NORMAL;
@@ -16,11 +16,11 @@ const EMBER = 0xff9a3c, IVORY = 0xf0e2c8;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; w: number; grow: number; vx: number; vy: number; spin: number; fade: 'out' | 'inout' | 'snap'; a: number; sy: number }
 interface PopOpt { depth?: number; blend?: Phaser.BlendModes; rot?: number; origin?: [number, number]; sy?: number; vx?: number; vy?: number; spin?: number; grow?: number; fade?: 'out' | 'inout' | 'snap'; a?: number; flip?: boolean }
 const MAX_POPS = 130;
-type Slot = 'foxBody' | 'foxHead' | 'foxTails' | 'foxStream' | 'core' | 'gauntlet' | 'ghost' | 'tele';
+type Slot = 'foxSide' | 'foxRun' | 'foxFront' | 'foxBack' | 'core' | 'gauntlet' | 'ghost' | 'tele';
 
 export class AshFx {
   private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private readonly director = new ImpactDirector(); private shake = 0; private clock = 0;
-  private ghost: Phaser.GameObjects.Image | null = null; private suck = 0; private foxBody: Phaser.GameObjects.Image | null = null; private foxHead: Phaser.GameObjects.Image | null = null; private foxTails: Phaser.GameObjects.Image | null = null; private foxStream: Phaser.GameObjects.Image | null = null; private core: Phaser.GameObjects.Image | null = null; private gauntlet: Phaser.GameObjects.Image | null = null;
+  private ghost: Phaser.GameObjects.Image | null = null; private suck = 0; private foxSide: Phaser.GameObjects.Image | null = null; private foxRun: Phaser.GameObjects.Image | null = null; private foxFront: Phaser.GameObjects.Image | null = null; private foxBack: Phaser.GameObjects.Image | null = null; private facing = 'east'; private wE = 1; private wS = 0; private wN = 0; private mv = 0; private core: Phaser.GameObjects.Image | null = null; private gauntlet: Phaser.GameObjects.Image | null = null;
   private tele: Phaser.GameObjects.Image | null = null; private teleTails: Phaser.GameObjects.Image[] = []; private foxA = 0; private side = 1; private lx = 0; private ly = 0; private aura = 0; private jet = 0;
   constructor(private readonly scene: Phaser.Scene, private readonly events: boolean) { this.g = scene.add.graphics().setDepth(3.66); }
   takeHitstop() { return this.director.take(); }
@@ -36,7 +36,8 @@ export class AshFx {
   private kick(v: number, reduced: boolean) { if (!reduced) this.shake = Math.max(this.shake, v); }
   private img(slot: Slot, n: string, blend: Phaser.BlendModes = NORMAL) { let im = this[slot]; if (!im && this.has(n)) { im = this.scene.add.image(0, 0, ashKey(n)).setBlendMode(blend); this[slot] = im; } return im; }
 
-  update(dt: number, s: GameState, reduced: boolean, crowded: boolean) {
+  update(dt: number, s: GameState, reduced: boolean, crowded: boolean, facing = 'east') {
+    this.facing = facing;
     this.g.clear(); this.director.tick(s.phase === 'running' ? dt : 0); this.clock += s.phase === 'running' ? dt : 0;
     const p = s.player, ash = s.hero === 'ren' && p.form === 2, R = Math.random, lite = reduced || crowded;
     if (this.events) for (const ev of s.abilityEvents) if (ev.id > this.lastEvent) { this.lastEvent = ev.id; this.onEvent(ev, s, reduced); }
@@ -99,7 +100,7 @@ export class AshFx {
     // ---- Eclipse Nine-Tailed Fox (Overdrive): a layered beast behind Ren; paws and jaws strike with his real hits
     this.fox(dt, s, reduced);
   }
-  private hideFox() { this.foxBody?.setVisible(false); this.foxHead?.setVisible(false); this.foxTails?.setVisible(false); this.foxStream?.setVisible(false); }
+  private hideFox() { this.foxSide?.setVisible(false); this.foxRun?.setVisible(false); this.foxFront?.setVisible(false); this.foxBack?.setVisible(false); }
   private hideTele() { this.tele?.setVisible(false); for (const t of this.teleTails) t.setVisible(false); }
   /** A crater glow filling the committed circle, a rotating rim of ember dots, no stroked outline. */
   private circle(cx: number, cy: number, rx: number, u: number, pulse: number) {
@@ -107,18 +108,25 @@ export class AshFx {
     for (let i = 0; i < 30; i++) { const a = (i / 30) * Math.PI * 2 + this.clock * 0.7, big = i % 3 === 0; this.g.fillStyle(big ? IVORY : EMBER, (0.35 + 0.5 * u) * (big ? 0.9 : 0.7)).fillCircle(cx + Math.cos(a) * rx, cy + Math.sin(a) * rx * 0.525, (big ? 2.2 : 1.4) + pulse * 0.8); }
   }
   private hideLive() { this.hideTele(); this.hideFox(); this.core?.setVisible(false); this.gauntlet?.setVisible(false); this.ghost?.setVisible(false); }
+  /** P04: the whole Eclipse fox drawn behind Ren from one complete painting per view (side at rest, side running, front, back), cross-faded by his facing
+   *  like the Crimson fox; its nine tails are rooted at the rump in every view, so none can float in front of the body. */
   private fox(dt: number, s: GameState, reduced: boolean) {
     const p = s.player, on = p.odT > 0 && p.hp > 0; this.foxA += ((on ? 1 : 0) - this.foxA) * Math.min(1, dt * (on ? 6 : 4));
     if (this.foxA < 0.02) { this.hideFox(); return; }
-    const moving = Math.hypot(p.vx, p.vy) > 40 || s.hx.moving; if (Math.abs(p.aimX) > 0.2) this.side += ((p.aimX >= 0 ? 1 : -1) - this.side) * Math.min(1, dt * 8);
-    this.lx += (p.x - this.lx) * Math.min(1, dt * 7); this.ly += (p.y - this.ly) * Math.min(1, dt * 7); const A = this.foxA * (reduced ? 0.7 : 1), f = this.side >= 0 ? 1 : -1, sway = Math.sin(this.clock * 3.2);
-    const body = this.img('foxBody', 'ef_body'), head = this.img('foxHead', 'ef_head'), tails = this.img('foxTails', 'ef_tails'), stream = this.img('foxStream', 'ef_stream');
-    const set = (im: Phaser.GameObjects.Image | null, x: number, y: number, w: number, a: number, depth: number, flip: number, rot = 0, ox = 0.5, oy = 0.5) => { if (!im) return; im.setVisible(a > 0.01).setPosition(x, y).setDepth(depth).setOrigin(flip < 0 ? 1 - ox : ox, oy).setDisplaySize(w, w * (im.height / im.width)).setFlipX(flip < 0).setAlpha(a).setRotation(flip < 0 ? -rot : rot); };
-    const bx = this.lx, by = this.ly + MID;
-    set(tails, bx - f * 34, by - 10 + sway * 4, 190, 0.7 * A * (moving ? 0.2 : 1), 8.9, f, sway * 0.04, 0.82, 0.5);
-    set(stream, bx - f * 16, by - 4, 230, 0.75 * A * (moving ? 1 : 0), 8.95, f, 0, 0.92, 0.5);
-    set(body, bx - f * 8, by + 10, 200, 0.62 * A, 9.0, f, 0, 0.5, 0.55);
-    set(head, bx + f * 40, by - 46 + Math.sin(this.clock * 2.4) * 3, 118, 0.8 * A, 9.55, f, 0, 0.5, 0.5);
+    const f = this.facing, moving = Math.hypot(p.vx, p.vy) > 40 || s.hx.moving, ease = Math.min(1, dt * 9);
+    if (f === 'east') this.side = 1; else if (f === 'west') this.side = -1;
+    this.wE += ((f === 'east' || f === 'west' ? 1 : 0) - this.wE) * ease; this.wS += ((f === 'south' ? 1 : 0) - this.wS) * ease; this.wN += ((f === 'north' ? 1 : 0) - this.wN) * ease;
+    this.mv += ((moving ? 1 : 0) - this.mv) * Math.min(1, dt * 7);
+    this.lx += (p.x - this.lx) * Math.min(1, dt * 7); this.ly += (p.y - this.ly) * Math.min(1, dt * 7);
+    const A = this.foxA * (reduced ? 0.6 : 0.82), sd = this.side, breath = 1 + 0.02 * Math.sin(this.clock * 2.6), feet = this.ly + GY + 4, lean = Math.max(-0.1, Math.min(0.1, p.vx / 1400));
+    const set = (im: Phaser.GameObjects.Image | null, x: number, y: number, w: number, a: number, ox: number, oy: number, flip: boolean, rot = 0) => {
+      if (!im) return; if (a < 0.01) { im.setVisible(false); return; }
+      const k = w / im.width; im.setVisible(true).setOrigin(ox, oy).setPosition(Math.round(x), Math.round(y)).setScale(k * (flip ? -1 : 1), k * breath).setRotation(rot).setAlpha(a).setDepth(9.0);
+    };
+    set(this.img('foxSide', 'ef_side'), this.lx - sd * 10, feet, 300, A * this.wE * (1 - this.mv), 0.7, 0.97, sd < 0, lean);
+    set(this.img('foxRun', 'ef_run'), this.lx - sd * 30, feet - 18, 330, A * this.wE * this.mv, 0.82, 0.9, sd < 0, lean);
+    set(this.img('foxFront', 'ef_front'), this.lx, feet + 2, 250, A * this.wS, 0.5, 0.97, false);
+    set(this.img('foxBack', 'ef_back'), this.lx, feet - 6, 245, A * this.wN, 0.5, 0.97, false, lean * 0.5);
   }
   private onEvent(ev: AbilityEvent, s: GameState, reduced: boolean) {
     const { x, y } = ev, n = ev.n ?? 0, kind = ev.kind, hits = (n >> 8) & 63, p = s.player, od = (n & 16384) !== 0, R = Math.random, tx = ev.tx ?? x, ty = ev.ty ?? y;
@@ -185,6 +193,6 @@ export class AshFx {
       default: break;
     }
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.foxBody, this.foxHead, this.foxTails, this.foxStream, this.core, this.gauntlet, this.ghost, this.tele, ...this.teleTails]) im?.destroy(); this.g.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.foxSide, this.foxRun, this.foxFront, this.foxBack, this.core, this.gauntlet, this.ghost, this.tele, ...this.teleTails]) im?.destroy(); this.g.destroy(); }
 }
 void ASH;
