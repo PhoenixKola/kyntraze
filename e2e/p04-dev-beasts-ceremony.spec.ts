@@ -14,18 +14,18 @@ test('beasts binding and evolution ceremonies', async ({ browser }) => {
   await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-home').waitFor({ timeout: 60000 });
   await page.getByTestId('bs-new').click(); await page.getByTestId('bs-name').fill('Tester'); await page.getByTestId('bs-next').click(); await page.getByTestId('starter-cinderling').click(); await page.getByTestId('bs-start').click();
   for (let i = 0; i < 40 && (!(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)) || await page.getByTestId('bs-dialogue').isVisible().catch(() => false)); i++) { await talk(page); await page.waitForTimeout(300); }
-  await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.give('seal', 12));
-  let i = 0, done = false; const marks: Record<string, number> = {}; const binds: { at: number; bind?: string }[] = [];
+  await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.give('seal', 12)); await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.give('seal_great', 12));
+  let i = 0, done = false; const marks: Record<string, number> = {}; const binds: { at: number; bind: string }[] = [];
   const loop = (async () => { while (!done) await page.screenshot({ path: `${dir}/f-${String(i++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 74 }); })();
   marks.battle = i;
   await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.wild('reedling', 7));
   await expect(page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(1500);
-  const watch = setInterval(() => { void page.evaluate(() => (document.querySelector('[data-bind]') as HTMLElement | null)?.dataset.bind).then(b => { if (b && binds[binds.length - 1]?.bind !== b) binds.push({ at: i, bind: b }); }).catch(() => undefined); }, 120);
+  const watch = setInterval(() => { void page.evaluate(() => (document.querySelector('[data-testid="stage-foe"]') as HTMLElement | null)?.dataset.bind ?? 'none').then(b => { if (binds[binds.length - 1]?.bind !== b) binds.push({ at: i, bind: b }); }).catch(() => undefined); }, 120);
   for (let turn = 0; turn < 60 && await page.getByTestId('bs-battle').isVisible().catch(() => false); turn++) {
     if (await page.getByTestId('result-continue').isVisible().catch(() => false)) break;
     const hp = await page.getByTestId('foe-plate').innerText({ timeout: 300 }).then(t => { const m = /(\d+)\s*\/\s*(\d+)/.exec(t); return m ? +m[1] / +m[2] : 1; }).catch(() => 1);
     if (hp > 0.55 && await page.getByTestId('act-brace').isEnabled({ timeout: 400 }).catch(() => false)) { await page.locator('[data-testid^="move-"]:not([disabled])').first().click(); continue; }
-    if (await page.getByTestId('act-bind').isEnabled({ timeout: 400 }).catch(() => false)) { await page.getByTestId('act-bind').click(); await page.getByTestId('seal-seal').click(); await page.waitForTimeout(400); continue; }
+    if (await page.getByTestId('act-bind').isEnabled({ timeout: 400 }).catch(() => false)) { await page.getByTestId('act-bind').click(); await page.getByTestId('seal-seal_great').click(); await page.waitForTimeout(400); continue; }
     if (await page.getByTestId('bs-flee').isVisible().catch(() => false)) break;
     await page.getByTestId('bs-dialogue').click({ timeout: 600 }).catch(() => undefined); await page.waitForTimeout(150);
   }

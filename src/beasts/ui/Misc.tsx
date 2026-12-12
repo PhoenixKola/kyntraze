@@ -5,7 +5,7 @@ import { SPECIES_BY_ID } from '../content/species';
 import { addItem, type Journal, type Options } from '../core/progress';
 import type { Outcome } from '../core/session';
 import { MILESTONES } from '../content/campaign';
-import { Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
+import { AFF_COLOR, Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
 import { RigCreature } from '../rig/RigCreature';
 import { motionOf } from '../content/motion';
 import { sfx } from '../presentation/audio';
@@ -56,7 +56,7 @@ export function EvolutionScene({ from, to, still, onDone }: { from: string; to: 
     setStage('charge'); at(1200, () => setStage('morph')); at(2800, () => { setStage('burst'); sfx('level'); }); at(3200, () => setStage('done')); at(5400, () => onDone(true));
   };
   const showTo = stage === 'burst' || stage === 'done';
-  return <div className={`bs-evo stage-${stage} ${still ? 'still' : ''}`} role="dialog" aria-label="Evolution" data-testid="bs-evo" data-stage={stage}><div className="bs-evo-rays"/>
+  return <div className={`bs-evo stage-${stage} ${still ? 'still' : ''}`} role="dialog" aria-label="Evolution" data-testid="bs-evo" data-stage={stage} style={{ ['--evo' as string]: AFF_COLOR[SPECIES_BY_ID[to].aff] }}><div className="bs-evo-rays"/>
     <div className="bs-evo-stage">
       {!showTo && <CreatureImg id={from} className="evo-from big"/>}
       {stage === 'morph' && <CreatureImg id={to} className="evo-to big"/>}

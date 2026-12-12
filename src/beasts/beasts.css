@@ -558,13 +558,14 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 @keyframes bs-throw-x { from { translate: 0 0; } to { translate: var(--dx) 0; } }
 @keyframes bs-throw-y { 0% { translate: 0 0; scale: .6; } 50% { translate: 0 calc(var(--dy) * .5 - 5em); scale: 1; } 100% { translate: 0 var(--dy); scale: .8; } }
 .fx-bindhold { width: 0; height: 0; } .fx-bindhold span { position: absolute; left: -6em; top: -6em; width: 12em; height: 12em; border-radius: 50%; border: .2em solid #ffe27a; box-shadow: 0 0 1em #ffd05a, inset 0 0 1em rgba(255,208,90,.6); animation: bs-hold-in 1s cubic-bezier(.2,.8,.3,1) forwards, bs-hold-pulse .7s ease-in-out 1s infinite alternate; }
+.fx-bindhold span:nth-child(2), .fx-bindhold span:nth-child(3) { border-color: color-mix(in srgb, var(--c) 88%, #fff); box-shadow: 0 0 1.1em var(--c), 0 0 2.2em color-mix(in srgb, var(--c) 50%, transparent), inset 0 0 1em color-mix(in srgb, var(--c) 60%, transparent); }
 .fx-bindhold span:nth-child(2) { border-style: dashed; animation-name: bs-hold-in2, bs-hold-pulse; animation-duration: 1.1s, .7s; } .fx-bindhold span:nth-child(3) { border-width: .1em; animation-name: bs-hold-in3, bs-hold-pulse; animation-duration: 1.2s, .7s; }
-.fx-bindhold i { position: absolute; left: -.3em; top: -.3em; width: .6em; height: .6em; border-radius: 50%; background: #fff6cf; box-shadow: 0 0 .8em #ffd05a; transform: rotate(var(--a)) translateX(5.2em); animation: bs-hold-orbit 3s linear infinite; }
+.fx-bindhold i { position: absolute; left: -.3em; top: -.3em; width: .6em; height: .6em; border-radius: 50%; background: color-mix(in srgb, var(--c) 35%, #fff); box-shadow: 0 0 .8em var(--c); transform: rotate(var(--a)) translateX(5.2em); animation: bs-hold-orbit 3s linear infinite; }
 @keyframes bs-hold-in { from { transform: scale(2.4) rotate(0); opacity: 0; } to { transform: scale(1) rotate(160deg); opacity: 1; } } @keyframes bs-hold-in2 { from { transform: scale(2.8) rotate(0); opacity: 0; } to { transform: scale(.82) rotate(-200deg); opacity: .9; } } @keyframes bs-hold-in3 { from { transform: scale(3.2); opacity: 0; } to { transform: scale(1.18); opacity: .7; } }
 @keyframes bs-hold-pulse { from { filter: brightness(1); } to { filter: brightness(1.6); } } @keyframes bs-hold-orbit { to { transform: rotate(calc(var(--a) + 360deg)) translateX(5.2em); } }
 .fx-shatter { width: 0; height: 0; } .fx-shatter i { position: absolute; left: -.5em; top: -.7em; width: 1em; height: 1.4em; clip-path: polygon(50% 0, 100% 40%, 70% 100%, 0 70%); background: linear-gradient(135deg, #fff1b8, #e0a83a); box-shadow: 0 0 .6em #ffcf5a; animation: bs-shard .9s cubic-bezier(.2,.7,.4,1) forwards; }
 @keyframes bs-shard { from { transform: rotate(var(--a)) translateX(1em) rotate(0); opacity: 1; } to { transform: rotate(var(--a)) translateX(var(--r)) rotate(var(--s)); opacity: 0; } }
-.bs-stage[data-bind="held"] .bs-fighter { filter: drop-shadow(0 0 .7em rgba(255,215,100,.95)) brightness(1.12) !important; }
+.bs-stage[data-bind="held"] .bs-fighter { filter: drop-shadow(0 0 .5em rgba(255,215,100,.9)) drop-shadow(0 0 1.1em var(--bind, #ffd05a)) brightness(1.12) !important; }
 .bs-stage[data-bind="taken"] .bs-fighter { animation: bs-bound 1.1s cubic-bezier(.5,0,.8,.4) forwards !important; }
 @keyframes bs-bound { 0% { scale: 1; translate: 0 0; opacity: 1; filter: brightness(1.1); } 35% { scale: 1.05; filter: brightness(2.4) drop-shadow(0 0 1em #ffe27a); opacity: 1; } 100% { scale: .05; translate: 0 -18%; opacity: 0; filter: brightness(4) drop-shadow(0 0 2em #ffe27a); } }
 .bs-root.rm .bs-stage[data-bind="taken"] .bs-fighter { animation: none !important; opacity: .35; filter: grayscale(.2) brightness(1.4) !important; }
@@ -572,16 +573,16 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 /* P04 evolution ceremony: charge, a silhouette flickering between the two forms faster and faster, a burst, the new form revealed (rigged, with a flourish) */
 .bs-evo .evo-new.rig { scale: 1.12; transform-origin: 50% 100%; }
 .stage-charge .evo-from { animation: bs-evo-charge 1.2s ease-in forwards; }
-@keyframes bs-evo-charge { 0% { filter: brightness(1); scale: 1; } 60% { filter: brightness(1.9) drop-shadow(0 0 1em #fff3c4); } 100% { filter: brightness(0) invert(1) drop-shadow(0 0 1.4em #fff3c4); scale: 1.03; } }
-.stage-morph .evo-from, .stage-morph .evo-to { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 1.3em #fff3c4); animation-duration: 1.6s; animation-timing-function: steps(1, end); animation-fill-mode: forwards; }
+@keyframes bs-evo-charge { 0% { filter: brightness(1); scale: 1; } 60% { filter: brightness(1.9) drop-shadow(0 0 1.2em var(--evo, #fff3c4)); } 100% { filter: brightness(0) invert(1) drop-shadow(0 0 1.4em #fff3c4); scale: 1.03; } }
+.stage-morph .evo-from, .stage-morph .evo-to { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 .5em #fff3c4) drop-shadow(0 0 1.6em var(--evo, #fff3c4)); animation-duration: 1.6s; animation-timing-function: steps(1, end); animation-fill-mode: forwards; }
 .stage-morph .evo-from { animation-name: bs-evo-flick-a; } .stage-morph .evo-to { animation-name: bs-evo-flick-b; }
 @keyframes bs-evo-flick-a { 0% { opacity: 1; } 25% { opacity: 0; } 37% { opacity: 1; } 50% { opacity: 0; } 58% { opacity: 1; } 65% { opacity: 0; } 70% { opacity: 1; } 75% { opacity: 0; } 79% { opacity: 1; } 83% { opacity: 0; } 86% { opacity: 1; } 89% { opacity: 0; } 92% { opacity: 1; } 94% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes bs-evo-flick-b { 0% { opacity: 0; } 25% { opacity: 1; } 37% { opacity: 0; } 50% { opacity: 1; } 58% { opacity: 0; } 65% { opacity: 1; } 70% { opacity: 0; } 75% { opacity: 1; } 79% { opacity: 0; } 83% { opacity: 1; } 86% { opacity: 0; } 89% { opacity: 1; } 92% { opacity: 0; } 94% { opacity: 1; } 100% { opacity: 1; } }
 .stage-morph .bs-evo-rays { animation-duration: 2.5s; opacity: .95; }
 .stage-burst .evo-new { animation: bs-evo-reveal .5s ease-out forwards; }
-@keyframes bs-evo-reveal { from { filter: brightness(0) invert(1) drop-shadow(0 0 2em #fff3c4); scale: 1.2; } to { filter: none; } }
+@keyframes bs-evo-reveal { from { filter: brightness(0) invert(1) drop-shadow(0 0 2em var(--evo, #fff3c4)); scale: 1.2; } to { filter: none; } }
 .bs-evo-burst { position: absolute; inset: 0; pointer-events: none; } .bs-evo-burst span { position: absolute; left: 50%; top: 55%; width: 4em; height: 4em; margin: -2em; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(255,240,190,.8) 40%, transparent 70%); animation: bs-evo-flash .55s ease-out forwards; }
-.bs-evo-burst span + span { background: none; border: .3em solid #ffe9a8; box-shadow: 0 0 1.5em #ffd96a; animation: bs-evo-ring .7s ease-out forwards; }
+.bs-evo-burst span + span { background: none; border: .3em solid color-mix(in srgb, var(--evo, #ffe9a8) 55%, #fff); box-shadow: 0 0 1.5em var(--evo, #ffd96a), inset 0 0 1em var(--evo, #ffd96a); animation: bs-evo-ring .7s ease-out forwards; }
 @keyframes bs-evo-flash { from { transform: scale(.4); opacity: 1; } to { transform: scale(9); opacity: 0; } } @keyframes bs-evo-ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(7); opacity: 0; } }
 .bs-evo.still .bs-evo-rays, .bs-evo.still .bs-evo-burst { display: none; } .bs-evo.still .evo-new { animation: none; }
 /* P04 echo reveal: a pillar of light lands on the foe's spot, the echo forms out of a white silhouette into colour, a banner names it */

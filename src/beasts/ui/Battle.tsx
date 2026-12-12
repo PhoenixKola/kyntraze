@@ -7,7 +7,7 @@ import { ITEM } from '../content/items';
 import { ECHOES, SPECIES_BY_ID } from '../content/species';
 import { motionOf } from '../content/motion';
 import { type AnimKind, type StageAnim, stageAction } from './stageAction';
-import type { Options } from '../core/progress';
+import { TEAM_MAX, type Options } from '../core/progress';
 import { hash32 } from '../core/rng';
 import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt, creatureUrl } from './kit';
 import { RigCreature } from '../rig/RigCreature';
@@ -84,16 +84,16 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
         case 'switch': upd(x => { x.active[e.side] = e.to; }); say(`${before.sides[e.side].name} sent out ${after.sides[e.side].fighters[e.to].nick}.`); sfx('switch'); await delay(0.8); break;
         case 'send': upd(x => { x.active[e.side] = e.idx; }); say(`${before.sides[e.side].name} sent out ${after.sides[e.side].fighters[e.idx].nick}.`); sfx('switch'); await delay(0.8); break;
         case 'bind': {
-          const seal = ITEM[e.seal].name, at = spot(1);
-          if (options.reducedMotion) { addFx({ kind: 'seal', aff: 'neutral', ok: e.ok, ...at }, 1500); say(e.ok ? `The ${seal} resonates… Bound!` : `The ${seal} shatters. It broke free!`); sfx(e.ok ? 'bind' : 'miss'); if (e.ok) setBound('taken'); await delay(1.4); break; }
+          const seal = ITEM[e.seal].name, at = spot(1), fa = SPECIES_BY_ID[activeOf(before, 1).species].aff, nick = activeOf(before, 1).nick, dest = before.sides[0].fighters.length < TEAM_MAX ? 'joins your team' : 'is sent to your storage';
+          if (options.reducedMotion) { addFx({ kind: 'seal', aff: 'neutral', ok: e.ok, ...at }, 1500); say(e.ok ? `Bound! ${nick} ${dest}.` : `The ${seal} shatters. It broke free!`); sfx(e.ok ? 'bind' : 'miss'); if (e.ok) setBound('taken'); await delay(1.4); break; }
           // the ceremony: the seal arcs over, rings close, the creature strains against them (three times when it holds, fewer when it will not), then light or shards
           const from = spot(0); say(`You raise the ${seal}…`); addFx({ kind: 'throw', aff: 'neutral', x: from.x, y: from.y, x2: at.x, y2: at.y }, 800); sfx('cast'); await delay(0.75);
-          setBound('held'); addFx({ kind: 'bindhold', aff: 'neutral', ...at }, 4200); say(`The ${seal} resonates…`);
+          setBound('held'); addFx({ kind: 'bindhold', aff: fa, ...at }, 4200); say(`The ${seal} resonates…`);
           const beats = e.ok ? 3 : e.p >= 0.45 ? 2 : 1;
           for (let i = 0; i < beats; i++) { await delay(0.7); setAnim({ side: 1, kind: 'hurt' }); sfx('ui'); kick(1); }
           await delay(0.7);
-          if (e.ok) { setBound('taken'); addFx({ kind: 'seal', aff: 'neutral', ok: true, ...at }, 1500); addFx({ kind: 'bloom', aff: 'neutral', ...at }, 900); say(`Bound! ${foe.nick} answers the ${seal}.`); sfx('bind'); await delay(1.6); }
-          else { setBound(null); addFx({ kind: 'shatter', aff: 'neutral', ...at }, 1000); setAnim({ side: 1, kind: 'attack' }); say(`The ${seal} shatters. It broke free!`); sfx('miss'); kick(2); await delay(1.1); }
+          if (e.ok) { setBound('taken'); addFx({ kind: 'seal', aff: fa, ok: true, ...at }, 1500); addFx({ kind: 'bloom', aff: fa, ...at }, 900); say(`Bound! ${nick} answers the ${seal} and ${dest}.`); sfx('bind'); await delay(1.6); }
+          else { setBound(null); addFx({ kind: 'shatter', aff: fa, ...at }, 1000); setAnim({ side: 1, kind: 'attack' }); say(`The ${seal} shatters. It broke free!`); sfx('miss'); kick(2); await delay(1.1); }
           break;
         }
         case 'flee': say(e.ok ? 'You got away safely.' : 'You couldn’t get away!'); await delay(0.8); break;
@@ -159,7 +159,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
         {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" data-reveal={reveal || undefined} data-bind={bound ?? undefined} data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/>{reveal && <div className="bs-echo-pillar" aria-hidden><i/><i/><i/></div>}<RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" style={{ ['--bind' as string]: FX_COLOR(foeSp.aff) }} data-reveal={reveal || undefined} data-bind={bound ?? undefined} data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/>{reveal && <div className="bs-echo-pillar" aria-hidden><i/><i/><i/></div>}<RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
     </section>
     <section className="bs-field me" aria-label="Your creature">
       <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><RigCreature key={`${me.species}:${lastBeat.current[0]}`} id={me.species} url={creatureUrl(me.species)} alt={mySp.name} facing="right" className="bs-creature bs-fighter me" style={{ ['--sc' as string]: mySp.scale }} action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} motion={motionOf(me.species, mySp.family)} still={stillMotion}/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
