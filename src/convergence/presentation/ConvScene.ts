@@ -14,6 +14,7 @@ import { FxLayer, type FxCtx } from './fx';
 import { Playback } from './playback';
 import { Projection, type Insets } from './project';
 import { statsOf } from '../core/match';
+import { accentLook, coreKey, type Beat } from '../../tactics/presentation/accents';
 
 export interface Marks { selected: number; legal: readonly number[]; illegal: readonly number[]; hover: number; cursor: number }
 export interface SceneOpts { reducedEffects: boolean; reducedMotion: boolean; speed: 1 | 1.5 | 2 }
@@ -27,6 +28,7 @@ const FORM_COL: Record<string, number[]> = { kai: [0x6fd8ff, 0xffb347, 0xffd12a,
 /** a recruit without its own colours wears its companion's registry palette */
 const heroCol = (h: string) => HERO_COL[h] ?? famPalette(h, 0).accent, formCol = (h: string, f: number) => FORM_COL[h]?.[f] ?? HERO_COL[h] ?? famPalette(h, f).accent;
 const STATUS: Record<string, { c: number; label: string }> = { root: { c: 0x7fe6ff, label: 'ROOTED' }, slow: { c: 0x6fa8ff, label: 'SLOWED' }, stun: { c: 0xc9a5ff, label: 'STUNNED' }, expose: { c: 0xff6a8a, label: 'EXPOSED' }, mark: { c: 0xb56bff, label: 'MARKED' }, brand: { c: 0xff7a2e, label: 'BRANDED' } };
+const CV_BEATS: Beat[] = ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'];
 const BOLT = (id: string): number => TINT[defOf(id).ability.family === 'bolt' ? 'bolt' : 'volley'];
 
 type Pt = { x: number; y: number };
@@ -36,7 +38,7 @@ export class ConvScene extends Phaser.Scene {
   private board!: Phaser.GameObjects.Graphics; private fx!: FxLayer; private bg!: Phaser.GameObjects.Image; private shafts?: Phaser.GameObjects.Image; private clouds?: Phaser.GameObjects.Image;
   private fore: { img: Phaser.GameObjects.Image; glow?: Phaser.GameObjects.Arc; side: -1 | 1; kind: string }[] = [];
   private motes: Phaser.GameObjects.Graphics | null = null; private texts: Phaser.GameObjects.Text[] = []; private labels: { t: Phaser.GameObjects.Text; t0: number; dur: number; uid: number; rise: number; agg?: string; sum?: number }[] = [];
-  private sprFx: { img: Phaser.GameObjects.Image; t0: number; dur: number; uid: number; part: 'feet' | 'chest' | 'head'; w0: number; w1: number; dy0: number; dy1: number; a: number; spin: number; rot0: number }[] = [];
+  private sprFx: { img: Phaser.GameObjects.Image; t0: number; dur: number; uid: number; part: 'feet' | 'chest' | 'head'; w0: number; w1: number; dy0: number; dy1: number; a: number; spin: number; rot0: number; flat?: number }[] = [];
   private arena: ArenaId = 'aether'; private arenaWant: ArenaId = 'aether';
   private clock = 0; private pb: Playback | null = null; private base = 0; private opts: SceneOpts = { reducedEffects: false, reducedMotion: false, speed: 1 };
   private onDone: ((r: BattleResult) => void) | null = null; private ready = false; private pending: (() => void)[] = [];
@@ -69,6 +71,8 @@ export class ConvScene extends Phaser.Scene {
       const glow = kind === 'brazier' ? this.add.circle(0, 0, 40, 0xffb347, 0.2).setDepth(44).setBlendMode(Phaser.BlendModes.ADD) : undefined; this.fore.push({ img, glow, side, kind });
     }
     this.ready = true; this.layout(); for (const f of this.pending) f(); this.pending = [];
+    // each hero line's own Phase 03 elements, fetched after the board is up (a hit drawn before they arrive simply has none)
+    this.time.delayedCall(1200, () => { const want = this.accentFiles().filter(([k]) => !this.textures.exists(k)); if (!want.length) return; for (const [k, url] of want) this.load.image(k, url); if (!this.load.isLoading()) this.load.start(); });
   }
   /* ---------------------------------------------------------------------------- API (React side) */
   private whenReady(f: () => void) { if (this.ready) f(); else this.pending.push(f); }
@@ -158,6 +162,7 @@ export class ConvScene extends Phaser.Scene {
         faceTo(a, tg); const ab = FORM_ABILITY[e.ability] ?? a.def.ability; a.setPose({ kind: 'cast', t0: T, dur: e.dur }); a.energy = 0; this.text(ab.name.toUpperCase(), a.u.uid, '#ffe9b0', T, 30, 0.85, 1.6);
         const at = e.tick + e.dur, fam = ab.family, hits = ev.filter(x => x.tick === at && x.actor === e.actor && (x.kind === 'hit' || x.kind === 'heal' || x.kind === 'shield')), c = TINT[fam], t1 = this.base + at;
         const first = hits[0] ? hits[0].target : e.target;
+        if (a.def.hero && !reduced) { const h = a.def.hero; this.accent(h, a.stage, 'gather', e.actor, T, Math.max(6, e.dur), 'chest', 1.8, 0.5, 0.8); this.accent(h, a.stage, 'cast', e.actor, t1 - 1, 8, 'chest', 0.6, 1.1); if (first !== e.actor && fam !== 'heal' && fam !== 'shield' && fam !== 'energize') this.accent(h, a.stage, 'ground', first, t1, 14, 'feet', 0.8, 1.9, 0.85); }
         if (!reduced) switch (fam) {
           case 'strike': case 'knock': case 'burst': for (const h of hits) this.fx.shock(t1, 10, h.target, c, h.target === first ? 1.1 : 0.7); break;
           case 'spin': this.fx.cyclone(t1 - 2, 14, e.actor, c); break;
@@ -173,7 +178,9 @@ export class ConvScene extends Phaser.Scene {
         }
       } break;
       case 'hit': if (tg) {
-        tg.hp = e.hp; tg.energy = e.energy; tg.shield = Math.max(0, tg.shield - e.absorbed); tg.flash = 1;
+        tg.hp = e.hp; tg.energy = e.energy; tg.shield = Math.max(0, tg.shield - e.absorbed);
+        { const A = a && this.anchor(a.u.uid, 'chest'), B = this.anchor(tg.u.uid, 'chest'), dir: 1 | -1 = A && B && A.x > B.x ? -1 : 1, weight = e.amount / Math.max(1, tg.max) * 4; tg.struck(T, e.amount > 0 ? Math.min(1, 0.25 + weight) : 0.1, dir, e.absorbed > 0 && e.amount === 0 ? 0xffe08a : e.ability ? 0xffe0b0 : 0xffffff); }
+        if (a?.def.hero && !reduced) this.accent(a.def.hero, a.stage, e.ability ? 'heavy' : 'contact', tg.u.uid, T, e.ability ? 12 : 8, 'chest', e.ability ? 0.7 : 0.55, e.ability ? 1.5 : 1.0);
         const arc = a?.def.type === 'arcane'; if (e.ability) this.text(String(e.amount), tg.u.uid, '#ffd27a', T, 22, 1.25); else this.text(String(e.amount), tg.u.uid, arc ? '#d9b8ff' : '#fff4e0', T, 20, 1, 1, `b${a?.u.uid ?? 0}`, e.amount);
         if (e.absorbed > 0) this.text(`${e.absorbed}`, tg.u.uid, '#ffe08a', T, 22, 0.62, 1, `s${tg.u.uid}`, e.absorbed, ' blocked');
         if (!reduced) { this.fx.burst(T, 8, tg.u.uid, arc ? 0xb48cff : 0xffe2a0, e.ability ? 10 : 6, e.ability ? 1.3 : 0.9); }
@@ -206,7 +213,7 @@ export class ConvScene extends Phaser.Scene {
     if (instant) return;
     a.xform = { t0: T, dur: e.dur }; a.setPose({ kind: 'idle' }); const col = formCol(h, to);
     this.text(HERO_FORMS[h][to].name.toUpperCase(), a.u.uid, '#ffffff', T, 44, 1.25, 1.1); cvSfx('transform');
-    if (!reduced) { this.fx.halo(T, 18, a.u.uid, col); this.fx.ring(T + 2, 16, a.u.uid, col, 1.1, 4); this.fx.burst(T, 14, a.u.uid, col, 14, 1.4); this.fx.rise(T, 22, a.u.uid, col); }
+    if (!reduced) { this.fx.halo(T, 18, a.u.uid, col); this.fx.ring(T + 2, 16, a.u.uid, col, 1.1, 4); this.fx.burst(T, 14, a.u.uid, col, 14, 1.4); this.fx.rise(T, 22, a.u.uid, col); this.accent(h, to, 'ground', a.u.uid, T, 22, 'feet', 1.0, 2.4); this.accent(h, to, 'finish', a.u.uid, T + 3, 18, 'chest', 0.8, 1.9, 0.8); }
     a.flash = 1;
   }
   private sprite(kind: 'wrap' | 'crest' | 'flare', fam: FamId, hero: HeroId, stage: number, o: { uid: number; t0: number; dur: number; part?: 'feet' | 'chest' | 'head'; w0: number; w1: number; dy0?: number; dy1?: number; a?: number; spin?: number }) {
@@ -241,6 +248,17 @@ export class ConvScene extends Phaser.Scene {
     if (!reduced) { this.fx.halo(T, 16, f.u.uid, h ? heroCol(h.def.hero!) : 0xffffff); this.fx.ring(T, 14, f.u.uid, 0xffffff, 0.8, 3); }
     if (e.ability === 'eject') this.text('EJECTED', f.u.uid, '#ffc2b0', T, 28, 0.8);
   }
+  private accentFiles(): [string, string][] {
+    const out: [string, string][] = [], heroes = new Set(this.defs.map(d => UNIT[d].hero).filter(Boolean) as string[]);
+    for (const h of heroes) for (let f = 0; f < (FORM_COUNT[h as HeroId] ?? 1); f++) for (const b of CV_BEATS) { const l = accentLook(h, b); if (!l) continue; const key = coreKey(h, f, l.name), [folder, name] = key.slice(3).split('.'); out.push([`cv-${key}`, BASE_URL(`art/fx/p03/${folder}/${name}.png`)]); }
+    return [...new Map(out).entries()];
+  }
+  /** a hero line's own element on a beat, riding a unit (Kai sparks, Ren claws, Sora shards, Vex cuts, Astra blades) */
+  private accent(hero: string, stage: number, beat: Beat, uid: number, t0: number, dur: number, part: 'feet' | 'chest' | 'head', w0: number, w1: number, a = 0.9) {
+    if (this.opts.reducedEffects || this.sprFx.length > 40) return; const l = accentLook(hero, beat); if (!l) return; const key = `cv-${coreKey(hero, stage, l.name)}`; if (!this.textures.exists(key)) return;
+    const img = this.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(l.flat ? 9.6 : 41).setVisible(false);
+    this.sprFx.push({ img, t0, dur, uid, part: l.flat ? 'feet' : part, w0, w1, dy0: 0, dy1: 0, a, spin: 0, rot0: 0, flat: l.flat ? 0.5 : 1 });
+  }
   private faceCells(a: number, b: number): 1 | -1 | 0 { const cA = this.proj.cell(a), cB = this.proj.cell(b); return Math.abs(cA.x - cB.x) < 0.5 ? 0 : cB.x > cA.x ? 1 : -1; }
 
   /* ---------------------------------------------------------------------------- frame */
@@ -267,7 +285,7 @@ export class ConvScene extends Phaser.Scene {
       const f = this.sprFx[i], k = (T - f.t0) / f.dur; if (k >= 1) { f.img.destroy(); this.sprFx.splice(i, 1); continue; }
       const A = this.anchor(f.uid, f.part); if (!A || k < 0) { f.img.setVisible(false); continue; }
       const e = 1 - (1 - k) ** 3, w = (f.w0 + (f.w1 - f.w0) * e) * A.s, dy = (f.dy0 + (f.dy1 - f.dy0) * e) * A.s;
-      f.img.setVisible(true).setPosition(A.x, A.y + dy).setScale(w / f.img.width).setAlpha(f.a * Math.min(1, k * 8) * (1 - k) ** 1.2).setRotation(f.spin * k * (this.opts.reducedMotion ? 0 : 1)).setOrigin(0.5, f.part === 'feet' ? 0.96 : 0.5);
+      f.img.setVisible(true).setPosition(A.x, A.y + dy).setScale(w / f.img.width, (w / f.img.width) * (f.flat ?? 1)).setAlpha(f.a * Math.min(1, k * 8) * (1 - k) ** 1.2).setRotation(f.spin * k * (this.opts.reducedMotion ? 0 : 1)).setOrigin(0.5, f.part === 'feet' ? (f.flat && f.flat < 1 ? 0.5 : 0.96) : 0.5);
     }
   }
   private settle(a: Actor, T: number) { const p = a.pose; if (p.kind === 'move' && T >= p.t0 + p.dur) { a.cell = p.to; a.setPose({ kind: 'idle' }); } }
