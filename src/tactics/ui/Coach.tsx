@@ -33,7 +33,7 @@ export function Coach({ ctl, seen, onSeen, onOff }: { ctl: BattleController; see
   const mode = ctl.mode, [shownIn, setShownIn] = useState<string | null>(null);
   useEffect(() => { if (held && shownIn === null && (mode === 'command' || mode === 'reaction' || mode === 'timing')) setShownIn(`${mode}:${ctl.state.active}:${ctl.state.stats.turns}`); }, [held, mode, shownIn, ctl]);
   useEffect(() => { if (!held || shownIn === null) return; if (mode !== 'command') return; if (shownIn !== `${mode}:${ctl.state.active}:${ctl.state.stats.turns}`) { onSeen(held); setHeld(null); setShownIn(null); } });
-  if (!held || ctl.paused) return null;
+  if (!held || ctl.paused || mode === 'over') return null;
   const l = LESSON_BY_ID[held];
   return <aside className="tx-coach" data-testid="tx-coach" role="note"><small>LESSON</small><b>{l.title}</b><p>{l.text}</p>
     <div><button type="button" className="tx-btn primary" onClick={() => { onSeen(held); setHeld(null); setShownIn(null); }} data-testid="tx-coach-ok">GOT IT</button><button type="button" className="tx-link-btn" onClick={() => { onOff(); setHeld(null); }} data-testid="tx-coach-off">Turn lessons off</button></div></aside>;

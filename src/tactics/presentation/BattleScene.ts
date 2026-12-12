@@ -408,7 +408,7 @@ export class BattleScene extends Phaser.Scene {
       case 'ko': await this.applyKo(e.actor); break;
       case 'end': {
         this.say(e.outcome === 'won' ? MOMENT.win : MOMENT.lose); txMusic(e.outcome === 'won' ? 'victory' : 'defeat', 0.4);
-        if (e.outcome === 'won') { const up = [...this.heroes.values()].filter(h => !h.ko); this.banner('VICTORY', '#ffd98a'); for (const h of up) void this.pulse('kk/halo', h.x, h.y, { w0: 90, w1: 300, ms: 700, a: 0.8 }); await Promise.all(up.map(h => h.play(h.has('Victory') ? 'Victory' : h.has('Uppercut') ? 'Uppercut' : 'Idle', h.has('Victory') ? { fps: 12 } : { stopAt: 11, fps: 20 }))); } else this.banner('DEFEAT', '#ff8a7a');
+        if (e.outcome === 'won') { const up = [...this.heroes.values()].filter(h => !h.ko); this.banner('VICTORY', '#ffd98a'); for (const h of up) void this.pulse('kk/halo', h.x, h.y, { w0: 90, w1: 300, ms: 700, a: 0.8 }); await Promise.race([this.wait(2600), Promise.all(up.map(h => h.play(h.has('Victory') ? 'Victory' : h.has('Uppercut') ? 'Uppercut' : 'Idle', h.has('Victory') ? { fps: 12 } : { stopAt: 11, fps: 20 })))]); } else this.banner('DEFEAT', '#ff8a7a');
         await this.wait(350); break;
       }
       case 'spawn': { this.say(MOMENT.spawn); this.addFoe(e.actor, true); this.ctl.display.actors[e.actor] = { ...this.ctl.viewOf(e.actor), ko: false }; this.ctl.touch(); await this.wait(260); break; }

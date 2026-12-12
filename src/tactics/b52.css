@@ -298,7 +298,11 @@
 .tx-plate .pl-kick { display: inline-flex; align-items: center; gap: .7em; letter-spacing: .4em; text-transform: uppercase; font-size: .74em; color: #8fe8ff; } .tx-plate .pl-kick::before, .tx-plate .pl-kick::after { content: ''; width: 3em; height: 1px; background: currentColor; opacity: .6; }
 .tx-plate.boss .pl-kick { color: #ff9a8a; } .tx-plate.again .pl-kick { color: #9ff8ec; }
 .tx-plate h2 { font-size: 2.2em; animation: b52-rise .35s ease-out both; } .tx-plate.boss h2 { color: #ffd0c4; text-shadow: 0 3px 0 #4a0c08, 0 0 22px rgba(255, 80, 60, .5); }
-.tx-plate .foes { gap: .8em; }
+.tx-plate .foes { gap: .8em; flex-wrap: nowrap; width: 100%; }
+.tx-plate { max-height: calc(100dvh - 1.5em); }
+@media (max-height: 520px) { .tx-plate { gap: .35em; padding-block: .7em; } .tx-plate h2 { font-size: 1.6em; } .tx-plate .foes .art, .tx-plate.boss .foes .art { width: 3.2em; height: 3.2em; } .tx-plate .foes li { padding: .35em .5em .45em; gap: .15em; } .tx-plate .pl-kick { font-size: .64em; } }
+@media (max-height: 400px) { .tx-plate { font-size: .86em; } .tx-plate p.text { display: none; } .tx-plate .pl-compare { padding: .25em .6em; gap: .4em; } .tx-plate .pl-compare .pl-diff { display: none; } .tx-plate .pl-rewards { gap: .2em; } .tx-plate .pl-rewards li { padding: .25em .5em; flex-direction: row; } }
+.tx-plate .foes li { flex: 0 1 15em; min-width: 0; }
 .tx-plate .foes li { display: grid; justify-items: center; gap: .3em; text-align: center; padding: .6em .8em .7em; min-width: 9em; background: linear-gradient(180deg, rgba(16, 28, 42, .95), rgba(7, 12, 19, .95)); border: 1px solid #35506a; border-radius: 0; animation: b52-rise .35s calc(var(--i) * 70ms + 80ms) ease-out both; }
 .tx-plate .foes .art { position: relative; display: grid; place-items: center; width: 5em; height: 5em; background: radial-gradient(circle, rgba(255, 207, 134, .16), transparent 70%); }
 .tx-plate .foes .art img, .tx-plate.boss .foes .art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .7)); } .tx-plate.boss .foes .art { width: 7em; height: 7em; }

@@ -75,12 +75,14 @@ export class HeroView {
       const name = this.has(clip) && this.clips[this.form][clip] ? clip : 'Idle', ci = this.clips[this.form][name], key = heroSheetKey(this.hero, this.form, name), ak = `${key}-a`;
       if (!this.scene.textures.exists(key)) { res(); return; }
       const fired = new Set<number>(); let done = false; if (name === 'TxRecover') this.owesRecovery = false;
-      const finish = () => { if (done) return; done = true; this.spr.off('animationupdate', upd); this.spr.off('animationcomplete', fin); res(); };
-      const upd = (_a: unknown, f: { index: number }) => { const i = f.index - 1; const cb = o.events?.[i]; if (cb && !fired.has(i)) { fired.add(i); cb(); } if (o.stopAt !== undefined && i >= o.stopAt) finish(); };
+      // a stop frame past the clip's end (a fallback clip shorter than the asked one) stops on its last frame instead of never
+      const stopAt = o.stopAt === undefined ? undefined : Math.min(o.stopAt, Math.max(0, ci.frames - 1));
+      const finish = () => { if (done) return; done = true; this.spr.off('animationupdate', upd); this.spr.off('animationcomplete', fin); this.spr.off('animationrepeat', fin); res(); };
+      const upd = (_a: unknown, f: { index: number }) => { const i = f.index - 1; const cb = o.events?.[i]; if (cb && !fired.has(i)) { fired.add(i); cb(); } if (stopAt !== undefined && i >= stopAt) finish(); };
       const fin = () => finish();
-      this.spr.off('animationupdate').off('animationcomplete');
+      this.spr.off('animationupdate').off('animationcomplete').off('animationrepeat');
       this.spr.setTexture(key, 0).setOrigin(ci.ox, ci.oy);
-      if (o.loop || ci.loop) { this.spr.play({ key: ak, frameRate: (o.fps ?? ci.fps), repeat: -1 }, true); this.spr.on('animationupdate', upd); if (o.loop) { res(); } return; }
+      if (o.loop || ci.loop) { this.spr.play({ key: ak, frameRate: (o.fps ?? ci.fps), repeat: -1 }, true); this.spr.on('animationupdate', upd); if (o.loop) res(); else this.spr.once('animationrepeat', fin); return; }
       this.spr.on('animationupdate', upd); this.spr.once('animationcomplete', fin);
       this.spr.play({ key: ak, frameRate: (o.fps ?? ci.fps) * this.speed() }, true);
     });

@@ -35,6 +35,8 @@ export function PartySelect({ encounter, initial, profile, notice, joined = HERO
   const hero = HEROES[joined[focus] ?? joined[0]], form = hero.forms[Math.min(formView, hero.forms.length - 1)], order = picks.length ? normalizeParty(picks) : [];
   const toggle = (id: string) => setPicks(p => { if (id === required && p.includes(id)) { setNote(`This fight needs ${HEROES[id].name}.`); return p; } if (p.includes(id)) { setNote(''); return p.filter(x => x !== id); } if (p.length >= 3) { setNote('Three heroes at most: remove one first.'); return p; } setNote(''); return [...p, id]; });
   const allDown = !!profile && picks.length > 0 && picks.every(h => profile.heroes[h].ko);
+  const down = profile && !allDown ? normalizeParty(picks).filter(h => profile.heroes[h].ko).map(h => HEROES[h].name) : [];
+  const downNote = down.length ? `${down.join(' and ')} ${down.length > 1 ? 'are' : 'is'} down and will start the fight fallen: rest at a rest point first.` : '';
   const begin = () => { if (!picks.length) { setNote('Pick at least one hero.'); return; } if (allDown) { setNote('Everyone picked is down: rest at camp first.'); return; } onBegin(normalizeParty(picks)); };
   const open = profile ? unlockedForms(profile, hero.id) : null, locked = !!open && !open.includes(form.id);
   const look = (i: number) => { setFocus(i); setFormView(0); };
@@ -63,7 +65,7 @@ export function PartySelect({ encounter, initial, profile, notice, joined = HERO
         <p className={`tx-unlock ${locked ? 'locked' : ''}`} data-testid="tx-unlock">{!form.id ? <><b>Always available.</b> Transform during battle once Drive is high enough.</> : !profile ? <><b>Practice sandbox: open here.</b> Earned in contracts: {requirementText(milestoneFor(hero.id, form.id)!, BLANK)}</> : locked ? <><b>Locked.</b> {requirementText(milestoneFor(hero.id, form.id)!, profile)}</> : <><b>Awakened.</b> Transform during battle once Drive is high enough.</>}</p>
       </section>
     </div>
-    <footer className="tx-begin"><div><b>{order.length ? order.map((id, i) => `${ROW[i]}: ${HEROES[id].name}`).join('  ·  ') : 'No heroes picked'}</b><small>{order.length ? `Foes for ${order.length}: ${foes}` : 'Pick at least one hero to begin.'}</small>{(note || notice) && <em role="alert">{note || notice}</em>}</div>
+    <footer className="tx-begin"><div><b>{order.length ? order.map((id, i) => `${ROW[i]}: ${HEROES[id].name}`).join('  ·  ') : 'No heroes picked'}</b><small>{order.length ? `Foes for ${order.length}: ${foes}` : 'Pick at least one hero to begin.'}</small>{(note || downNote || notice) && <em role="alert" data-testid="tx-party-note">{note || downNote || notice}</em>}</div>
       <p className="tx-hint"><kbd>←→</kbd> hero · <kbd>↑↓</kbd> form · <kbd>Space</kbd> add or remove · <kbd>Enter</kbd> begin</p>
       <button type="button" className="tx-btn primary" onClick={begin} disabled={!picks.length || allDown} data-testid="tx-begin">BEGIN BATTLE</button></footer>
   </main>;
