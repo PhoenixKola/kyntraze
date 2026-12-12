@@ -1,0 +1,94 @@
+/** A battling creature drawn as a skinned mesh: its picture bends at authored joints (tail, legs, wings, head) for idle, attack, cast, hurt and down.
+ *  One shared WebGL2 context renders every creature and each one copies its frame into a plain 2D canvas, so remounting per beat costs nothing and
+ *  never runs into the browser's context limit. Falls back to the plain picture without a rig, WebGL2 or motion. */
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import RIGS from '../content/rigs.json';
+import { SPECIES_BY_ID } from '../content/species';
+import type { Motion } from '../content/motion';
+import type { StageAction } from '../ui/stageAction';
+import { buildMesh, buildRig, skin, solve, type Landmarks, type Mesh, type Rig } from './skin';
+import { pose } from './clips';
+
+const PAD_X = 0.1, PAD_TOP = 0.12, MAX_H = 640, GL_W = 1400, GL_H = 1024;
+const images = new Map<string, Promise<HTMLImageElement>>(), decoded = new Map<string, HTMLImageElement>();
+const load = (url: string) => { let p = images.get(url); if (!p) { p = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { decoded.set(url, im); ok(im); }; im.onerror = no; im.src = url; }); images.set(url, p); } return p; };
+export const hasRig = (species: string) => !!(RIGS as Record<string, unknown>)[SPECIES_BY_ID[species]?.art ?? species];
+
+interface Built { rig: Rig; mesh: Mesh; out: Float32Array; tex: WebGLTexture; vao: WebGLVertexArrayObject; pos: WebGLBuffer }
+interface Shared { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; prog: WebGLProgram; size: WebGLUniformLocation; off: WebGLUniformLocation; built: Map<string, Built>; lost: boolean }
+let shared: Shared | null | undefined;
+
+const VS = `#version 300 es
+in vec2 p; in vec2 t; uniform vec2 size; uniform vec2 off; out vec2 uv;
+void main() { vec2 q = (p + off) / size; gl_Position = vec4(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, 0.0, 1.0); uv = t; }`;
+const FS = `#version 300 es
+precision mediump float; uniform sampler2D img; in vec2 uv; out vec4 o; void main() { o = texture(img, uv); }`;
+
+function context(): Shared | null {
+  if (shared !== undefined) return shared && !shared.lost ? shared : null;
+  const canvas = document.createElement('canvas'); canvas.width = GL_W; canvas.height = GL_H;
+  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: true, preserveDrawingBuffer: false });
+  if (!gl) return (shared = null);
+  const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (shared = null);
+  gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const s: Shared = { canvas, gl, prog, size: gl.getUniformLocation(prog, 'size')!, off: gl.getUniformLocation(prog, 'off')!, built: new Map(), lost: false };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); s.lost = true; });
+  return (shared = s);
+}
+
+function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
+  let b = s.built.get(art); if (b) return b;
+  const gl = s.gl, rig = buildRig((RIGS as unknown as Record<string, Landmarks>)[art], im.naturalWidth, im.naturalHeight);
+  const cols = 30, rows = 30, c = document.createElement('canvas'); c.width = cols * 3; c.height = rows * 3;
+  const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(im, 0, 0, c.width, c.height); const a = g.getImageData(0, 0, c.width, c.height).data;
+  const filled = (u: number, v: number) => { const x = Math.min(c.width - 1, Math.floor(u * c.width)), y = Math.min(c.height - 1, Math.floor(v * c.height)); return a[(y * c.width + x) * 4 + 3] > 12; };
+  const mesh = buildMesh(rig, filled, cols, rows, 1), out = new Float32Array(mesh.rest);
+  const vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
+  const pos = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, pos); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW); const pl = gl.getAttribLocation(s.prog, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
+  const uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, uvb); gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STATIC_DRAW); const tl = gl.getAttribLocation(s.prog, 't'); gl.enableVertexAttribArray(tl); gl.vertexAttribPointer(tl, 2, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.tris, gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  const tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  b = { rig, mesh, out, tex, vao, pos }; s.built.set(art, b); return b;
+}
+
+/** draws one posed creature through the shared context into `ctx` (whose canvas is already sized); false when WebGL is gone */
+function draw(ctx: CanvasRenderingContext2D, art: string, im: HTMLImageElement, angles: (rig: Rig) => Float32Array): boolean {
+  const s = context(); if (!s) return false; const gl = s.gl, b = prepare(s, art, im), w = ctx.canvas.width, h = ctx.canvas.height;
+  skin(b.rig, b.mesh, solve(b.rig, angles(b.rig)), b.out);
+  gl.bindBuffer(gl.ARRAY_BUFFER, b.pos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.out);
+  gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(s.size, b.rig.w * (1 + 2 * PAD_X), b.rig.h * (1 + PAD_TOP)); gl.uniform2f(s.off, b.rig.w * PAD_X, b.rig.h * PAD_TOP);
+  gl.bindTexture(gl.TEXTURE_2D, b.tex); gl.bindVertexArray(b.vao); gl.drawElements(gl.TRIANGLES, b.mesh.tris.length, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null);
+  ctx.clearRect(0, 0, w, h); ctx.drawImage(s.canvas, 0, GL_H - h, w, h, 0, 0, w, h);
+  return !gl.isContextLost();
+}
+
+export function RigCreature({ id, url, alt, facing, className, action, motion, still, style }: { id: string; url: string; alt: string; facing: 'left' | 'right'; className: string; action: StageAction; motion: Motion; still: boolean; style?: React.CSSProperties }) {
+  const art = SPECIES_BY_ID[id]?.art ?? id, ref = useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = useState<HTMLImageElement | null>(() => decoded.get(url) ?? null), [failed, setFailed] = useState(false);
+  const act = useRef({ action, since: performance.now() });
+  if (act.current.action !== action) act.current = { action, since: performance.now() };
+  useEffect(() => { if (decoded.has(url)) { setReady(decoded.get(url)!); return; } let live = true; load(url).then(im => { if (live) setReady(im); }, () => { if (live) setFailed(true); }); return () => { live = false; }; }, [url]);
+  useLayoutEffect(() => {
+    const cv = ref.current; if (!cv || !ready || still) return;
+    const ctx = cv.getContext('2d'); if (!ctx || !context()) { setFailed(true); return; }
+    const k = Math.min(1, MAX_H / ready.naturalHeight, GL_W / (ready.naturalWidth * (1 + 2 * PAD_X)), GL_H / (ready.naturalHeight * (1 + PAD_TOP)));
+    cv.width = Math.round(ready.naturalWidth * (1 + 2 * PAD_X) * k); cv.height = Math.round(ready.naturalHeight * (1 + PAD_TOP) * k);
+    const t0 = performance.now(); let raf = 0;
+    const frame = (now: number) => {
+      const a = act.current;
+      if (!draw(ctx, art, ready, rig => pose(rig, a.action, (now - a.since) / 1000, (now - t0) / 1000, motion))) { setFailed(true); return; }
+      raf = requestAnimationFrame(frame);
+    };
+    frame(performance.now());
+    return () => cancelAnimationFrame(raf);
+  }, [art, ready, still, motion]);
+  const flip = facing === 'left' ? 'scaleX(-1)' : undefined;
+  if (failed || still || !hasRig(id)) return <img className={className} src={url} alt={alt} draggable={false} style={{ ...style, transform: flip }}/>;
+  return <canvas ref={ref} className={`${className} rig`} role="img" aria-label={alt} data-rig={art} style={{ ...style, transform: flip, ...(ready ? {} : { visibility: 'hidden' }) }}/>;
+}

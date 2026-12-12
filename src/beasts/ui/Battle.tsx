@@ -9,7 +9,8 @@ import { motionOf } from '../content/motion';
 import { type AnimKind, type StageAnim, stageAction } from './stageAction';
 import type { Options } from '../core/progress';
 import { hash32 } from '../core/rng';
-import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt } from './kit';
+import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt, creatureUrl } from './kit';
+import { RigCreature } from '../rig/RigCreature';
 import { sfx } from '../presentation/audio';
 import type { StatusId } from '../core/types';
 
@@ -35,6 +36,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
+  const stillMotion = options.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const me = activeOf(st, 0), foe = activeOf(st, 1), mySp = SPECIES_BY_ID[me.species], foeSp = SPECIES_BY_ID[foe.species];
   useEffect(() => { logRef.current?.scrollTo({ top: 1e5 }); }, [log, shown]);
   const say = useCallback((t: string) => { setLine(t); setLog(l => [...l.slice(-30), t]); }, []);
@@ -143,10 +145,10 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
         {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><CreatureImg key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} facing="left" className="bs-fighter foe" scale/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
     </section>
     <section className="bs-field me" aria-label="Your creature">
-      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><CreatureImg key={`${me.species}:${lastBeat.current[0]}`} id={me.species} facing="right" className="bs-fighter me" scale/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><RigCreature key={`${me.species}:${lastBeat.current[0]}`} id={me.species} url={creatureUrl(me.species)} alt={mySp.name} facing="right" className="bs-creature bs-fighter me" style={{ ['--sc' as string]: mySp.scale }} action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} motion={motionOf(me.species, mySp.family)} still={stillMotion}/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
       <div className="bs-plate me" data-testid="me-plate"><div className="bs-plate-top"><b>{mine.f.nick}</b><span>Lv {mine.f.level}</span><AffChip a={mySp.aff}/></div><Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, mine.hp)}/{mine.f.max.hp}</span><span className="bs-sts">{disp.st[0].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[0] && <i title="Ward">🛡</i>}</span></div>
         <div className="bs-energy"><AffIcon a="storm" size={13} title="Energy"/><Bar value={disp.energy[0]} max={100} kind="energy" label="Energy"/><b>{disp.energy[0]}</b></div>

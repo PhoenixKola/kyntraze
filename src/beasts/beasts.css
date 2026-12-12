@@ -550,3 +550,5 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 @keyframes bs-r-cast { 50% { filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.25); } }
 @keyframes bs-r-hurt { 20% { filter: brightness(1.45) drop-shadow(0 0 .6em rgba(255,240,220,.7)); } }
 @keyframes bs-r-down { to { opacity: .28; filter: grayscale(1); } }
+/* skinned creatures carry headroom above and beside the picture for wings, tails and heads to move into */
+.bs-fighter.rig { height: calc(var(--base, 30vh) * var(--sc, 1) * 1.12); }
