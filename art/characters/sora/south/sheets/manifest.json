@@ -87,7 +87,7 @@
     "impact": 24
    },
    "frame_width": 134,
-   "frame_height": 113,
+   "frame_height": 115,
    "origin_px": [
     47.0,
     153.0
@@ -108,10 +108,10 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 130,
+   "frame_width": 134,
    "frame_height": 164,
    "origin_px": [
-    51.0,
+    55.0,
     154.0
    ],
    "terminal": "once",

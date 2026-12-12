@@ -26,6 +26,12 @@ def knee(hip, ankle, L1, L2, want_dir):
     if want_dir == "up": return min(c, key=lambda k: k[1])     # lying poses: the knee that points up the screen
     return max(c, key=lambda k: want_dir * k[0])        # the knee that bends toward the wanted screen side
 
+BACK_BOW = 2.0
+def back_knee(hip, ankle, kn):
+    """Seen from behind a knee bends toward/away from the camera: keep the knee near the hip-ankle line (the limb foreshortens) instead of bowing sideways."""
+    u = (ankle - hip) / max(1e-6, float(np.linalg.norm(ankle - hip))); proj = hip + u * float(np.dot(kn - hip, u)); off = kn - proj; m = float(np.linalg.norm(off))
+    return proj + (off * (BACK_BOW / m) if m > BACK_BOW else off)
+
 # Stance targets read from the direction anchor (anchor native px -> canvas: X = RX + SX*(ax-40), Y = ay+5). EAST measurements; WEST is the same pose mirrored.
 PAD = float(__import__('os').environ.get('KAI_PAD_TOP', '0'))   # Form II headroom
 def canv(ax, ay): return (RX + SX * (ax - 40.0), ay + 5.0 + PAD)
@@ -68,6 +74,7 @@ def solve(pose):
             Dd = float(np.linalg.norm(ankle - hip)); k = (Dd + g.get("slack", 1.5)) / (L1 + L2); L1, L2 = L1 * k, L2 * k
         L1 = min(L1, ART_LEN[f"thigh_{s}"] * 1.02); L2 = min(L2, ART_LEN[f"shin_{s}"] * 1.02)
         kn = knee(hip, ankle, L1, L2, g.get("dir", S["knee_dir"][s]))
+        if D == "north" and g.get("dir") != "up": kn = back_knee(hip, ankle, kn)
         vt = kn - hip; set_dir(ch, W, f"thigh_{s}", math.degrees(math.atan2(vt[0], vt[1])), float(np.linalg.norm(vt)), cap=1.3); W = r.fk(ch)
         vs = ankle - kn; set_dir(ch, W, f"shin_{s}", math.degrees(math.atan2(vs[0], vs[1])), float(np.linalg.norm(vs)), cap=1.3); W = r.fk(ch)
         ch[f"boot_{s}"]["rot"] = g.get("foot", 0.0) - r.world_angle(W, f"shin_{s}"); W = r.fk(ch)

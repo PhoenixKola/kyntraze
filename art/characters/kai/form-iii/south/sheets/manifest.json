@@ -108,10 +108,10 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 126,
+   "frame_width": 130,
    "frame_height": 163,
    "origin_px": [
-    47.0,
+    52.0,
     172.0
    ],
    "terminal": "once",
@@ -178,7 +178,7 @@
    "frame_width": 138,
    "frame_height": 177,
    "origin_px": [
-    64.0,
+    65.0,
     168.0
    ],
    "terminal": "once",
@@ -197,7 +197,7 @@
    "frame_width": 138,
    "frame_height": 178,
    "origin_px": [
-    64.0,
+    65.0,
     169.0
    ],
    "terminal": "once",
@@ -335,10 +335,10 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "frame_width": 116,
+   "frame_width": 122,
    "frame_height": 168,
    "origin_px": [
-    42.0,
+    48.0,
     166.0
    ],
    "terminal": "once",
@@ -396,10 +396,10 @@
     "pulse": 14,
     "settle": 22
    },
-   "frame_width": 84,
+   "frame_width": 78,
    "frame_height": 168,
    "origin_px": [
-    32.0,
+    33.0,
     171.0
    ],
    "terminal": "once",

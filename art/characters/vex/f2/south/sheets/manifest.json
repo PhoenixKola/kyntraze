@@ -87,7 +87,7 @@
     "impact": 24
    },
    "frame_width": 149,
-   "frame_height": 113,
+   "frame_height": 108,
    "origin_px": [
     58.0,
     145.0
@@ -346,10 +346,10 @@
     "interruptible_from": 10
    },
    "frame_width": 124,
-   "frame_height": 155,
+   "frame_height": 160,
    "origin_px": [
     44.0,
-    146.0
+    151.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

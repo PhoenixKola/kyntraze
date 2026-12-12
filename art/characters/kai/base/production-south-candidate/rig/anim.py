@@ -28,7 +28,16 @@ def ik2(hip, ankle, L1, L2, bend):
     u = d / np.linalg.norm(d); n = np.array([u[1], -u[0]])          # n points right of travel when moving down
     return hip + u * a + bend * n * h
 
+def guard_variant(pose):
+    """A guard fist keeps its curled fingers toward the body: once its forearm points down the art is swapped for its mirror (slot guardx), never just rotated."""
+    for s in ("n", "f"):
+        a = pose.get(f"arm_{s}")
+        if not a or (a.get("slot") or r.DEFAULT_SLOTS[f"hand_{s}"]) != "guard": continue
+        a["slot"] = "guardx" if abs((a["f"][0] + 180.0) % 360.0 - 180.0) < 90.0 else "guard"
+    return pose
+
 def solve(pose):
+    guard_variant(pose)
     ch = {b: {} for b in r.BONES}
     if "root" in pose or "root_rot" in pose: ch["root"] = {"loc": tuple(pose.get("root", (0, 0))), "rot": pose.get("root_rot", 0.0)}
     ch["pelvis"] = {"loc": tuple(pose.get("pelvis", (0, 0))), "rot": pose.get("pelvis_rot", 0.0)}
@@ -49,6 +58,7 @@ def solve(pose):
         # the reference wrist bend) plus a small wrist offset. Front-on / angled punch fists stay upright (absolute).
         if a.get("slot") in ("front", "angle"): hw = a.get("hand", 0.0)
         elif a.get("slot") == "side": hw = a["f"][0] - 90.0 + a.get("hand", 0.0)       # side fist art points right (90 deg)
+        elif a.get("slot") in ("guard", "guardx"): hw = a["f"][0] - ARM_REST["f"]["f"][0] + a.get("hand", 0.0)   # guard fist art is upright on a raised forearm
         else: hw = a["f"][0] - ARM_REST[s]["f"][0] + a.get("hand", 0.0)
         ch[f"hand_{s}"]["rot"] = hw - r.world_angle(W, f"forearm_{s}")
         W = r.fk(ch)
@@ -149,7 +159,7 @@ def run():
         # forward phase = fist pumped up to chest/chin height, elbows out and down. (The old per-angle forearm sweep of ~200 deg dragged both fists across the torso.)
         import anim_b05 as _b
         CXr = 9.0; tn = (CXr - lerp(30, 24, fn_), lerp(-50, -78, fn_)); tf = (CXr + lerp(30, 24, ff_), lerp(-50, -78, ff_))   # pre-B12: wider path, beside the torso edges, so the fists no longer cross the sash / belly
-        p.update(_b.reach(p, {"n": tn, "f": tf}, {"n": None, "f": None}, "out"))
+        p.update(_b.reach(p, {"n": tn, "f": tf}, {"n": "guard", "f": None}, "out"))   # near fist: mirrored guard (the sideways waist fist read reversed when pumped)
         p["sash"] = 14.0 * math.sin(ph - 1.4)
         fr.append(p)
     return {"name": "Run", "fps": 14, "loop": True, "frames": fr, "events": {"foot_contact_near": 0, "foot_contact_far": 4}}

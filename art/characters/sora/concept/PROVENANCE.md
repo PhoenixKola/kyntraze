@@ -508,3 +508,29 @@ Pixel-art parts sheet for a 2D cutout game rig, east (right-facing profile) view
 Draw exactly TWO pieces for Sora's AWAKENED form Azure Sovereign, in this order left to right: (1) HEAD: the same head as piece C (same face shape, ear, jaw, skin tone, neck stub, outline weight, pixel-block size) but with brilliant electric-blue sharply spiked upward-swept hair (about 7 large clean tapering spikes, bright cyan-white highlight clusters on the leading edges, deep-blue shading, thin dark outline) and intense glowing blue-white eyes with a bright iris glint (calm and focused, not angry); size and proportions as piece A (within 10%). Original design, not any existing franchise's hairstyle. Every spike thick at the root and fully connected to the scalp mass (no floating islands, no thin strands, finest tips 2-3 art pixels wide). (2) REAR HAIR: the separate hair piece behind the head: a swept cluster of 5 long blue spikes growing from a dark-blue hair mass, size and proportions as piece B (within 10%). View: east (right-facing profile) - same orientation as the reference pieces. Big chunky pixel blocks like the reference, NO finer detail, no anti-aliasing, no gradients. Flat solid magenta #ff00ff background, the two pieces far apart, nothing overlapping or cropped, no labels, no text.
 ```
 
+## 2026-12-12T00:29:34.815Z - sora-north-legs-slim.png
+
+- File: sora-north-legs-slim.png (1672x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a267a7-0f46-7753-b2a2-173eef319d88
+- Reference images: sora-north-legs-old-10x.png, s6-legs-slim.png
+- Seconds: 43.7
+
+Prompt:
+
+```text
+Parts sheet for a 2D cutout (paper-doll) game rig. Attached images: (1) the current NORTH (seen from behind) hip, trouser and boot pieces of this character, magnified 10x on magenta, showing the exact pixel-block size, palette, soft shading and details to keep; (2) the target SHAPE for slim straight leg pieces (a different character, use only its silhouettes and proportions, not its colours or folds).
+
+Draw replacement TROUSER LEG pieces for the NORTH (back) view of the character in image (1). The old ones were far too wide and balloon-shaped; these must read as a fit, athletic young fighter's legs in loose (not puffy) deep navy trousers. KEEP the character's look exactly: the deep navy cloth with soft slightly lighter navy-violet fold shading, the thin bright white stripe running down the OUTER edge of each thigh (screen-left thigh: on its left edge; screen-right thigh: on its right edge), and on each lower leg a bright white band across the top just below the knee. Thin very dark navy outlines, same palette.
+
+CONSTRUCTION: every piece hangs STRAIGHT DOWN (perfectly vertical, no lean, no bend), is COMPLETE as if nothing were in front of it, flat/open top end. Each piece is a straight tube that tapers only slightly toward the bottom; the sides are nearly parallel. NO bulges, NO balloon shapes, NO knee pouch. Draw ONLY the pieces listed, each isolated on flat magenta (#ff00ff), far apart, in one row, nothing overlapping, nothing cropped. Sizes are in art pixels (one art pixel = one 10x10 block); keep these exact proportions.
+
+Draw ONLY these 4 pieces, left to right:
+1. LEFT THIGH (screen left): trouser leg from the hip to just below the knee, seen from behind. 24 wide at the top, 20 wide at the bottom, 46 tall.
+2. RIGHT THIGH (screen right): the same mirrored, 23 wide at the top, 19 wide at the bottom, 44 tall.
+3. LEFT SHIN (screen left): the lower trouser leg from the knee down to the ankle where it tucks into the boot, white band across its top. 19 wide at the top, 16 wide at the bottom, 26 tall.
+4. RIGHT SHIN (screen right): the same, 18 wide at the top, 15 wide at the bottom, 25 tall.
+
+Draw every piece with chunky 10x10 pixel blocks and NO finer detail than image (1) (no sub-pixel noise, no anti-aliasing, no gradients). Flat solid magenta background everywhere. Wide 16:9. No full character, no text, no labels, no watermark.
+```
+
