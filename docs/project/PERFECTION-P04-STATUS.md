@@ -143,3 +143,32 @@ Not measured comparably in P04. The new work reuses textures already loaded for 
 2. Judge Tactics transformation and Overdrive light, Legends awakening (no white flash), Convergence hit push and awaken rings, Beasts motion families, and the Arena awakening on the pale pitch.
 3. Decide whether the PARTIAL workflow gates (online, exploration, economy, viewports, performance) must be done inside Phase 04 or may be accepted as documented exclusions.
 4. Approve or withhold a push. Pushing `main` redeploys Render; no protocol or hash change.
+
+## Owner-requested fixes (during Phase 04)
+
+### 1. Ren Form II (Ashen Eclipse) Overdrive fox
+**Problem.** The beast was four loose paintings (`ef_body`, `ef_head`, `ef_tails`, `ef_stream`) that were only mirrored left and right:
+- There was no front or back view.
+- The body painting was cut off flat at the haunch.
+- The tail fan was pinned by the wrong edge, so the tails floated loose and overlapped the body.
+
+**Fix.** Four new whole-creature ImageGen paintings, referenced on the approved B33 sheet: side at rest, side running, front and back. In every view the nine tails are rooted at the rump.
+- **Sources:** `art/p04/eclipse-fox/` (prompts, PROVENANCE, `process.py`: magenta key, despill, colour correction).
+- **Runtime:** `public/art/b33/ef_{side,run,front,back}.webp` (about 313 KB in total).
+- **Rush (`src/game/render/ashFx.ts`):** the four views are cross-faded by Ren's facing, as the Crimson fox does. The fox stays behind Ren, the running view shows while he moves, and his strike paws and jaws still fire from it.
+- **Tactics (`choreo.ts` MANTLE):** Form II Overdrive wears the whole side-view fox.
+
+**Evidence.** `test-results/p04-renfox-v2/` (Rush, all four facings) and `test-results/p04-renfox-tx/` (Tactics Overdrive).
+
+### 2. Ren and Vex forearms
+**Problem.** Every Ren and Vex forearm part (48 parts: every form, every direction, near and far arm) was painted with an open, hollow cuff at the elbow end: a dark interior inside a light rim. From the side, the forearm read as a cut tube detached from the upper arm.
+
+**Fix.** `art/p04/forearm-cap/cap.py` fills that interior with the cuff colour below it and keeps the rim colour as a highlight, closing the cap into a rounded elbow.
+
+**How the sheets were rebuilt.** The pose generators no longer reproduce the shipped poses (B54 restyled them through `_shared/pose_style.py`), so the ordinary build scripts cannot be used as they are. Instead:
+- Every regular clip was re-rendered from its **committed** `anim-data.json` with the same Blender and post steps (`render_keep.py`, `render_all.sh`).
+- The Tactics `Tx*` clips (which predate B54) were rebuilt by `art/tactics/build_hero_clips.py` into a staging folder.
+
+**Publishing.** `publish.py` copies a rebuilt sheet only when the shipped public sheet is byte-identical to the committed art sheet. That covers 450 of 500 clips. The other 50 are form-ability clips facing north and south (Ren F1/F2 Jab, Hook, Cyclone, Rampage, Pound, Nova Fist, Takeoff; Vex F1/F2 Strike1-4, CastQ/E/R, VCharge, VRelease, Takeoff, Hover, Blink); they were shipped from a different source than the art sheets, so they keep their old cuffs rather than risk replacing approved art. No manifest changed.
+
+**Verification.** Every rebuilt sheet keeps its exact size and manifest entry, and the only changed pixels are at the forearm caps (checked per hero, form and direction, plus visual diffs). Base south is byte-identical, because there the upper arm already covers the elbow; the Form I and Form II south views do change at the cuff. `src/content/handAnchors.ts` is unchanged. Checks: typecheck, `characters:check` 83, vitest 2270, smoke. Evidence: `test-results/p04-forearm-tx/` (Tactics, Ren and Vex), `test-results/p04-ren/` (diff images).

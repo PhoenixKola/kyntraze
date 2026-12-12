@@ -341,7 +341,7 @@ export class EntityRenderer {
     if (hero === 'sora') { this.soraFx ??= new SoraPhoenix(this.scene); this.soraFx.update({ dt, state, hero: this.hero, hand: this.hand, scale: this.baseScale, reduced, running: state.phase === 'running', dead, crowded: state.enemies.length > 45, facing: this.pose.facing, shake: !this.partner }); }
     if (hero === 'ren') { this.renFox ??= new RenFox(this.scene); this.renFox.update({ dt, state, hero: this.hero, hand: this.hand, scale: this.baseScale, reduced, running: state.phase === 'running', dead, crowded: state.enemies.length > 45, facing: this.pose.facing, shake: !this.partner }); }
     if (hero === 'sora') { this.seraFx ??= new SeraFx(this.scene, !this.partner); this.seraFx.update(dt, state, reduced, state.enemies.length > 45, this.pose.facing, -this.liftNow); const sh = this.seraFx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(100, sh); }
-    if (hero === 'ren') { this.ashFx ??= new AshFx(this.scene, !this.partner); this.ashFx.update(dt, state, reduced, state.enemies.length > 45); const ash = this.ashFx.takeShake(); if (ash > 0 && !reduced) this.scene.cameras.main.shake(100, ash); }
+    if (hero === 'ren') { this.ashFx ??= new AshFx(this.scene, !this.partner); this.ashFx.update(dt, state, reduced, state.enemies.length > 45, this.pose.facing); const ash = this.ashFx.takeShake(); if (ash > 0 && !reduced) this.scene.cameras.main.shake(100, ash); }
     fx.update(state, dt, reduced, state.enemies.length > 45, x, y);
     const sh = fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
   }
