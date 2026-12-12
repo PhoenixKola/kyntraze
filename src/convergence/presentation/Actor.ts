@@ -15,7 +15,10 @@ type Pose = { kind: 'idle' } | { kind: 'move'; t0: number; dur: number; from: nu
 export class Actor {
   readonly def: UnitDef; readonly spr: Phaser.GameObjects.Sprite; readonly shadow: Phaser.GameObjects.Ellipse; readonly bars: Phaser.GameObjects.Graphics; readonly ring: Phaser.GameObjects.Ellipse;
   pose: Pose = { kind: 'idle' }; cell: number; hp: number; max: number; shield = 0; energy: number; alive = true; face: 1 | -1; stunUntil = -1; /** status kind -> sim tick it ends */ status: Record<string, number> = {}; raised = 0; selected = false; hover = false; dim = 1;
-  /** a brief shake/brightening after a hit, decays on its own */ flash = 0; hitUntil = 0; private seed = Math.random();
+  /** a brief inner light (form, merge), decays on its own */ flash = 0; hitUntil = 0; private seed = Math.random();
+  /** the last blow: sim tick, weight 0..1, direction it pushes (+1 right) and its light. Drawn as a function of time since the blow, so seek and replay show the same */
+  private hitAt = -1e9; private hitK = 0; private hitDir: 1 | -1 = 1; private hitCol = 0xffffff;
+  struck(t: number, k: number, dir: 1 | -1, col = 0xffffff) { this.hitAt = t; this.hitK = Math.max(0, Math.min(1, k)); this.hitDir = dir; this.hitCol = col; }
   /** B58: current form stage, the form's transform window, Resonance and Bond (0..100), Overdrive end tick, the familiar's form sheet, and merge/reform flight */
   stage = 0; xform: { t0: number; dur: number } | null = null; res = 0; bond = 0; odUntil = -1; famStage = 0; paired = false; fly: Fly | null = null; away = false;
   aura!: Phaser.GameObjects.Graphics;
@@ -81,9 +84,11 @@ export class Actor {
     if (this.spr.texture.key !== key) this.spr.setTexture(key);
     const fk = this.fly ? Math.min(1, Math.max(0, (t - this.fly.t0) / this.fly.dur)) : 0, fs = this.fly ? (this.fly.out ? 0.35 + 0.65 * fk : 1 - 0.6 * fk) : 1, fa2 = this.fly ? (this.fly.out ? fk : 1 - fk * fk) : 1;
     this.spr.setFrame(frame).setOrigin(ox, oy).setScale(k * s * fs, k * s * fs).setFlipX(this.face < 0);
-    const bob = !hero && this.art.foes[this.def.foe!].hover && !reduced && this.alive ? Math.sin(t * 0.17 + this.seed * 6) * 0.03 * cw * s : 0, lift = this.raised * 10 * s * dpr + bob, shake = this.flash > 0 && !reduced ? Math.sin(t * 2.7) * 2 * dpr : 0;
+    const bob = !hero && this.art.foes[this.def.foe!].hover && !reduced && this.alive ? Math.sin(t * 0.17 + this.seed * 6) * 0.03 * cw * s : 0, lift = this.raised * 10 * s * dpr + bob, ht = (t - this.hitAt) * DT, pushK = ht >= 0 && ht < 0.45 ? (ht < 0.05 ? ht / 0.05 : Math.exp(-(ht - 0.05) * 9)) : 0, shake = reduced ? 0 : this.hitDir * pushK * (0.04 + 0.08 * this.hitK) * cw * s;
     this.spr.setPosition(P.x + shake, P.y - lift).setDepth(10 + P.y / 1000).setAlpha(fa2 * (this.def.summon ? 0.82 : 1) * (this.alive ? this.dim : Math.max(0, Math.min(1, 1 - ((t - (this.pose.kind === 'dead' ? this.pose.t0 : t)) * DT - 0.9) / 0.6)) * this.dim));
-    if (this.flash > 0) this.spr.setTint(0xffd0c0); else this.spr.clearTint();
+    const lit = Math.max(this.flash * 0.8, ht >= 0 && ht < 0.2 ? (1 - ht / 0.2) * (0.5 + 0.45 * this.hitK) : 0);
+    if (lit > 0) { const c = this.flash * 0.8 >= lit ? 0xffffff : this.hitCol, q = lit * 0.4, ch = (v: number) => Math.round(v * q); this.spr.tintMode = Phaser.TintModes.ADD; this.spr.setTint((ch(c >> 16 & 255) << 16) | (ch(c >> 8 & 255) << 8) | ch(c & 255)); }
+    else { this.spr.tintMode = Phaser.TintModes.MULTIPLY; this.spr.clearTint(); }
     const w = cw * s * 0.78; this.shadow.setPosition(P.x, P.y + cw * 0.02).setSize(w * (1 - lift * 0.0004), cw * s * 0.28).setDepth(2).setAlpha(this.alive ? 0.5 : 0.25);
     this.ring.setPosition(P.x, P.y).setSize(w * 1.02, cw * s * 0.34).setVisible(this.alive).setAlpha(this.selected ? 1 : this.hover ? 0.9 : 0.55).setStrokeStyle(this.selected ? 3 : 2, this.u.side === 0 ? (this.selected ? 0xffe08a : 0x6fe7d6) : 0xff8a5c, 0.9);
     this.aura.clear(); const od = t < this.odUntil;
