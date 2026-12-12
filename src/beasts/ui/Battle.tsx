@@ -5,6 +5,7 @@ import { chooseCommand, chooseReplacement } from '../core/ai';
 import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { SPECIES_BY_ID } from '../content/species';
+import { motionOf } from '../content/motion';
 import type { Options } from '../core/progress';
 import { hash32 } from '../core/rng';
 import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt } from './kit';
@@ -16,7 +17,7 @@ export const MOOD_OF: Record<string, Mood> = { haven: 'meadow', canopy: 'meadow'
 interface Disp { active: [number, number]; hp: [number[], number[]]; fainted: [boolean[], boolean[]]; energy: [number, number]; st: [StatusId[], StatusId[]]; ward: [boolean, boolean]; turn: number }
 const snap = (s: BattleState): Disp => ({ active: [s.sides[0].active, s.sides[1].active], hp: [s.sides[0].fighters.map(f => f.hp), s.sides[1].fighters.map(f => f.hp)], fainted: [s.sides[0].fighters.map(f => f.fainted), s.sides[1].fighters.map(f => f.fainted)], energy: [activeOf(s, 0).energy, activeOf(s, 1).energy], st: [Object.keys(activeOf(s, 0).st).filter(k => activeOf(s, 0).st[k as StatusId]) as StatusId[], Object.keys(activeOf(s, 1).st).filter(k => activeOf(s, 1).st[k as StatusId]) as StatusId[]], ward: [activeOf(s, 0).wardAmt > 0, activeOf(s, 1).wardAmt > 0], turn: s.turn });
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-interface Fx { id: number; kind: 'proj' | 'impact' | 'slash' | 'aura' | 'heal' | 'seal'; aff: string; x: number; y: number; x2?: number; y2?: number; big?: boolean; ok?: boolean }
+interface Fx { id: number; kind: 'proj' | 'impact' | 'slash' | 'aura' | 'heal' | 'seal' | 'sign' | 'bloom' | 'gather'; aff: string; x: number; y: number; x2?: number; y2?: number; big?: boolean; ok?: boolean }
 const FX_COLOR = (a: string) => (a in AFF_COLOR ? AFF_COLOR[a as keyof typeof AFF_COLOR] : '#e9d9a0');
 interface Pop { id: number; side: 0 | 1; text: string; kind: 'dmg' | 'heal' | 'info' | 'crit' }
 
@@ -28,7 +29,7 @@ function Countdown({ deadline }: { deadline: number | null }) {
 export function Battle({ start, mood, options, title, seed, canBind, onDone, onItemsChange, net }: { start: BattleState; mood: Mood; options: Options; title: string; seed: number; canBind: boolean; onDone: (final: BattleState) => void; onItemsChange?: (items: Record<string, number>) => void; net?: BattleNet }) {
   const [st, setSt] = useState<BattleState>(start), [disp, setDisp] = useState<Disp>(() => snap(start)), [line, setLine] = useState<string>(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
   const [busy, setBusy] = useState(false), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnim] = useState<{ side: 0 | 1; kind: 'attack' | 'hurt' | 'faint' | 'cast' } | null>(null);
-  const [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), [flash, setFlash] = useState(0), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string } | null>(null);
+  const [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string; sig?: boolean } | null>(null);
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
@@ -40,7 +41,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
 
   const spot = (side: 0 | 1) => { const root = rootRef.current, el = stageRef.current[side]?.querySelector('.bs-fighter') as HTMLElement | null; if (!root || !el) return { x: 0, y: 0 }; const a = root.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height * 0.5 }; };
   const addFx = (f: Omit<Fx, 'id'>, ms = 1100) => { const id = fxId.current++; setFx(l => [...l, { ...f, id }]); setTimeout(() => setFx(l => l.filter(x => x.id !== id)), ms); };
-  const kick = (n: number) => { if (options.reducedMotion) return; setShake(s => ({ n, k: s.k + 1 })); if (n >= 3) { setFlash(f => f + 1); } };
+  const kick = (n: number) => { if (options.reducedMotion) return; setShake(s => ({ n, k: s.k + 1 })); };
 
   const play = useCallback(async (before: BattleState, after: BattleState, evs: Ev[]) => {
     let d = snap(before); const upd = (fn: (x: Disp) => void) => { d = JSON.parse(JSON.stringify(d)) as Disp; fn(d); setDisp(d); };
@@ -49,13 +50,13 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       if (!alive.current) return;
       switch (e.k) {
         case 'turn': upd(x => { x.turn = e.n; }); break;
-        case 'use': { const mv = MOVE[e.move]; lastUse.current = { aff: mv.aff, cat: mv.cat }; say(`${nameOf(after, e.side, d.active[e.side])} used ${mv.name}!`); setAnim({ side: e.side, kind: mv.cat === 'status' ? 'cast' : 'attack' });
+        case 'use': { const mv = MOVE[e.move]; lastUse.current = { aff: mv.aff, cat: mv.cat, sig: !!mv.signature }; if (mv.signature && mv.aff !== 'neutral' && !options.reducedMotion) addFx({ kind: 'gather', aff: mv.aff, ...spot(e.side) }, 900); say(`${nameOf(after, e.side, d.active[e.side])} used ${mv.name}!`); setAnim({ side: e.side, kind: mv.cat === 'status' ? 'cast' : 'attack' });
           if (mv.cat === 'status') addFx({ kind: 'aura', aff: mv.aff, ...spot(e.side) }); else if (mv.cat === 'spirit') { const a = spot(e.side), b = spot(e.side === 0 ? 1 : 0); addFx({ kind: 'proj', aff: mv.aff, x: a.x, y: a.y, x2: b.x, y2: b.y }, 900); } sfx(MOVE[e.move].cat === 'status' ? 'cast' : 'strike'); await delay(0.9); break; }
-        case 'charge': say(`${nameOf(after, e.side, d.active[e.side])} gathers power…`); setAnim({ side: e.side, kind: 'cast' }); await delay(); break;
+        case 'charge': say(`${nameOf(after, e.side, d.active[e.side])} gathers power…`); setAnim({ side: e.side, kind: 'cast' }); if (!options.reducedMotion) addFx({ kind: 'gather', aff: lastUse.current?.aff ?? 'neutral', ...spot(e.side) }, 1000); await delay(); break;
         case 'miss': say('It missed!'); pop(e.side === 0 ? 1 : 0, 'Miss', 'info'); await delay(0.8); break;
         case 'hit': {
           upd(x => { x.hp[e.side][x.active[e.side]] = e.hp; }); setAnim({ side: e.side, kind: 'hurt' }); sfx(e.mul === 'advantage' ? 'crit' : 'hit');
-          { const lu = lastUse.current, big = e.crit || e.mul === 'advantage'; if (lu && lu.cat === 'phys') addFx({ kind: 'slash', aff: lu.aff, big, ...spot(e.side) }, 700); addFx({ kind: 'impact', aff: lu?.aff ?? 'neutral', big, ...spot(e.side) }, 1000); kick(big ? 3 : e.mul === 'resisted' ? 1 : 2); }
+          { const lu = lastUse.current, big = e.crit || e.mul === 'advantage'; if (lu && lu.cat === 'phys') addFx({ kind: 'slash', aff: lu.aff, big, ...spot(e.side) }, 700); addFx({ kind: 'impact', aff: lu?.aff ?? 'neutral', big, ...spot(e.side) }, 1000); if (lu && lu.aff !== 'neutral' && e.amount > 0 && (big || lu.cat === 'spirit' || lu.sig || e.n === e.of)) addFx({ kind: 'sign', aff: lu.aff, big: big || lu.sig, ...spot(e.side) }, 1300); if (big && !options.reducedMotion) addFx({ kind: 'bloom', aff: lu?.aff ?? 'neutral', ...spot(e.side) }, 600); kick(big ? 3 : e.mul === 'resisted' ? 1 : 2); }
           pop(e.side, e.absorbed && !e.amount ? 'Warded' : `-${e.amount}`, e.crit ? 'crit' : 'dmg');
           const t = [e.crit ? 'A critical hit!' : '', e.mul === 'advantage' ? 'It’s super effective!' : e.mul === 'resisted' ? 'It’s not very effective…' : '', e.of > 1 && e.n === e.of ? `Hit ${e.of} times!` : ''].filter(Boolean).join(' '); if (t) say(t);
           await delay(0.85); break;
@@ -138,16 +139,16 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
         {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><CreatureImg id={foe.species} facing="left" className="bs-fighter foe" scale/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-motion={motionOf(foe.species, foeSp.family)} ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><CreatureImg id={foe.species} facing="left" className="bs-fighter foe" scale/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
     </section>
     <section className={`bs-field me ${anim?.side === 0 ? `anim-${anim.kind}` : ''} ${disp.fainted[0][disp.active[0]] ? 'down' : ''}`} aria-label="Your creature">
-      <div className="bs-stage" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><CreatureImg id={me.species} facing="right" className="bs-fighter me" scale/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><CreatureImg id={me.species} facing="right" className="bs-fighter me" scale/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
       <div className="bs-plate me" data-testid="me-plate"><div className="bs-plate-top"><b>{mine.f.nick}</b><span>Lv {mine.f.level}</span><AffChip a={mySp.aff}/></div><Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, mine.hp)}/{mine.f.max.hp}</span><span className="bs-sts">{disp.st[0].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[0] && <i title="Ward">🛡</i>}</span></div>
         <div className="bs-energy"><AffIcon a="storm" size={13} title="Energy"/><Bar value={disp.energy[0]} max={100} kind="energy" label="Energy"/><b>{disp.energy[0]}</b></div>
         <div className="bs-pips" aria-label="Your team">{reserve(0).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div></div>
     </section>
-    <div className="bs-fx" aria-hidden>{fx.map(f => <FxView key={f.id} f={f}/>)}{flash > 0 && <div key={flash} className="bs-flash"/>}</div>
+    <div className="bs-fx" aria-hidden>{fx.map(f => <FxView key={f.id} f={f}/>)}</div>
     <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">{line}</div>
     {shown && <aside className="bs-log" aria-label="Battle log"><header><b>Battle log</b><button type="button" onClick={() => setShown(false)} aria-label="Close log">✕</button></header><div className="bs-log-body" ref={logRef}>{log.length === 0 && <p className="empty">Nothing has happened yet.</p>}{log.slice(-30).map((l, i, a) => <p key={i} className={i === a.length - 1 ? 'new' : ''}>{l}</p>)}</div></aside>}
     <footer className="bs-dock" aria-label="Commands">
@@ -190,5 +191,8 @@ function FxView({ f }: { f: Fx }) {
   if (f.kind === 'impact') return <div className={`fx-impact a-${f.aff} ${f.big ? 'big' : ''}`} style={base}><span className="ring"/><span className="core"/>{dirs.map(i => <i key={i} style={{ ['--a' as string]: `${i * 30 + (i % 2) * 11}deg`, ['--r' as string]: `${5 + (i % 3) * 2}em` }}/>)}</div>;
   if (f.kind === 'aura') return <div className="fx-aura" style={base}><span/><span/><span/>{dirs.slice(0, 8).map(i => <i key={i} style={{ ['--x' as string]: `${(i - 4) * 0.9}em`, ['--d' as string]: `${i * 0.08}s` }}/>)}</div>;
   if (f.kind === 'heal') return <div className="fx-heal" style={base}>{dirs.slice(0, 10).map(i => <i key={i} style={{ ['--x' as string]: `${(i - 5) * 0.8}em`, ['--d' as string]: `${(i % 5) * 0.1}s` }}/>)}<span/></div>;
+  if (f.kind === 'sign') return <div className={`fx-sign a-${f.aff} ${f.big ? 'big' : ''}`} style={base}>{dirs.slice(0, 7).map(i => <i key={i} style={{ ['--i' as string]: i, ['--a' as string]: `${i * 51 - 150}deg`, ['--d' as string]: `${i * 0.045}s` }}/>)}<span/></div>;
+  if (f.kind === 'bloom') return <div className="fx-bloom" style={base}/>;
+  if (f.kind === 'gather') return <div className={`fx-gather a-${f.aff}`} style={base}>{dirs.slice(0, 8).map(i => <i key={i} style={{ ['--a' as string]: `${i * 45}deg`, ['--d' as string]: `${(i % 4) * 0.07}s` }}/>)}</div>;
   return <div className={`fx-seal ${f.ok ? 'ok' : 'no'}`} style={base}><span/><span/><i/></div>;
 }

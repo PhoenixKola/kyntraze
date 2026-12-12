@@ -70,6 +70,12 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
     const j = jr.current!; const seed = hash32(j.seed, j.records.battles, o.id.length * 31); const state = trainerBattle(j, o, seed);
     setBattle({ state, zone: j.zone, opponent: o, title: o.name, seed }); setScreen('battle'); sfx('switch');
   }, []);
+  // dev-only QA (labelled fixtures): start a real wild battle against a chosen species and level, or a real campaign opponent; the engine plays it out
+  useEffect(() => {
+    if (!import.meta.env.DEV) return; const w = window as unknown as { __BS_QA__?: unknown };
+    w.__BS_QA__ = { journal: () => jr.current, opponent: (id: string) => { const o = OPPONENT_BY_ID[id]; if (o) startOpponent(o); }, wild: async (species: string, level: number) => { const j = jr.current; if (!j) return; const { makeCreature } = await import('../core/progress'); const foe = makeCreature(j, species, level, j.zone); const seed = hash32(j.seed, j.records.battles, 7); setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed }); setScreen('battle'); } };
+    return () => { delete w.__BS_QA__; };
+  }, [startOpponent]);
   const winLines = useCallback((o: Opponent): Line[] => {
     const r: Line[] = [{ who: o.name, portrait: o.portrait, text: o.win }];
     if (o.seal) r.push(...(story.SEAL[o.seal] ?? []));
