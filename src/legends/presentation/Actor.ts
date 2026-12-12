@@ -75,6 +75,8 @@ export class Actor {
   home: { x: number; y: number; scale: number }; readonly hero: boolean; readonly familiar: boolean; readonly ranged: boolean; private art: string; private flip: boolean; /** which way it faces now; it turns toward whatever it strikes and turns home again */ facing: 'east' | 'west'; private clips: Record<string, Clip> = {}; private baseScale = 1; private clock: number; private readonly lift: number = 0;
   /** the familiar's texture key (its chosen growth stage) */ private famTex = '';
   /** 0..1 how much of the projection has risen */ rise = 1; /** 0..1 how far the Overdrive beast has unfolded */ presence = 1;
+  /** a struck body lights from inside for a moment, keeping its detail */ private glow = 0; private glowC = 0xffffff;
+  hit(level: number, colour = 0xffffff) { this.glow = Math.min(1, Math.max(this.glow, level)); this.glowC = colour; }
   busy = false; dead = false; private moving = false; exhausted = false; barrier = false; ward = false; guard = 0; brand = 0; trace = 0; oath = 0; weight = 0;
   constructor(readonly scene: Phaser.Scene, readonly iid: number, readonly card: string, readonly side: Side, readonly slot: number) {
     const a = CARD[card].actor!; this.hero = a.kind === 'hero'; this.familiar = a.kind === 'familiar'; this.ranged = a.kind === 'hero' ? !!KITS[card]?.ranged : !!a.ranged; this.home = feetAt(side, slot); this.clock = (iid % 17) * 300; this.flip = a.kind !== 'hero' && side === 1; this.facing = heroDir(side);
@@ -183,7 +185,9 @@ export class Actor {
     if (this.moving && !this.busy && !this.dead) { if (still && s.anims.isPlaying) { s.anims.stop(); s.setFrame(0); } else if (!still && !s.anims.isPlaying) this.loop('idle'); }
     else if (!this.moving && !this.busy && !this.dead && !still && !this.hero && !this.familiar) s.setScale(this.baseScale * (1 - 0.008 * Math.sin(this.clock / 620)), this.baseScale * (1 + 0.022 * Math.sin(this.clock / 620)));
     if (this.familiar && !this.busy && !this.dead && !still) s.y = this.home.y - this.lift + Math.sin(this.clock / 380) * 3;
-    const dim = this.exhausted && !this.busy; s.setTint(dim ? 0x8d93a8 : 0xffffff);
+    const dim = this.exhausted && !this.busy;
+    if (this.glow > 0) { this.glow = Math.max(0, this.glow - dt / 130); const k = this.glow * 0.4, c = this.glowC, ch = (v: number) => Math.round(v * k); s.tintMode = Phaser.TintModes.ADD; s.setTint((ch(c >> 16 & 255) << 16) | (ch(c >> 8 & 255) << 8) | ch(c & 255)); }
+    else { s.tintMode = Phaser.TintModes.MULTIPLY; s.setTint(dim ? 0x8d93a8 : 0xffffff); }
     const glow = (this.dead ? 0.2 : dim ? 0.18 : 0.42 + (still ? 0 : 0.08 * Math.sin(this.clock / 430))) * s.alpha;
     for (const o of this.rim) { o.setTexture(s.texture.key, frame.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setPosition(s.x + o.dx, s.y + o.dy).setScale(s.scaleX, s.scaleY).setAlpha(glow); if (r < 1) o.setCrop(0, frame.height * (1 - r), frame.width, frame.height * r + 1); else if (o.isCropped) o.setCrop(); }
     const t = still ? 0.55 : (this.clock % 2300) / 2300, band = Math.max(3, frame.height * 0.035);

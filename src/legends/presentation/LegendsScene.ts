@@ -4,6 +4,7 @@ import { grayKey } from '../../game/render/vexTint';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import { isPainted, revealOf } from '../../tactics/presentation/choreo';
+import { accentLook, coreKey, type Beat } from '../../tactics/presentation/accents';
 import { CARD } from '../content/cards';
 import type { Clash, GameEvent, Side, Snap, SnapUnit } from '../core/types';
 import { Actor, fxFrames, fxImages, mantleKeys, resetFamLooks, sheetsFor } from './Actor';
@@ -17,7 +18,10 @@ const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
 type Point = { x: number; y: number };
 const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
 /** the effect art a state draws: its blow, its arrival and its beast */
-const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...mantleKeys(def)]; };
+const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...mantleKeys(def), ...accentFx(def)]; };
+/** the hero's own Phase 03 elements for the beats a champion state plays (contact, heavy blow, cast, gathering, ground, finish) */
+const BEATS: Beat[] = ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'];
+const accentFx = (def: string): string[] => { const c = CARD[def]; if (!c?.hero) return []; return BEATS.flatMap(b => { const l = accentLook(c.hero!, b); return l ? [coreKey(c.hero!, c.stage ?? 0, l.name)] : []; }); };
 
 export class LegendsScene extends Phaser.Scene implements Stage {
   readonly actors = new Map<number, Actor>(); private loading: Promise<void> = Promise.resolve(); private readonly pending = new Set<() => void>(); skipping = false; private dead = false; readonly cinema = new Cinema(this); private live = 0; private mote = 0; private fields!: Phaser.GameObjects.Graphics; private fieldSnap: Snap | null = null; private clock = 0; private wanted = 0;
@@ -25,6 +29,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   constructor(private readonly ctl: DuelController, private readonly preloadCards: string[]) { super({ key: 'LegendsDuel' }); resetFamLooks(); }
   create() {
     const g = this.make.graphics({}, false); for (let i = 0; i < 60; i++) { const k = i / 59; g.fillStyle(0xffffff, 0.75 * k * k).fillRect(24 * (1 - k), i * 2, 128 - 48 * (1 - k), 2); } g.generateTexture('lg-cone', 128, 120); g.destroy();
+    if (!this.textures.exists('lg-glow')) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!, r = x.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.55)'); r.addColorStop(0.6, 'rgba(255,255,255,0.14)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('lg-glow', c); }
     const d = this.make.graphics({}, false); for (let r = 16; r > 0; r -= 2) d.fillStyle(0xffffff, 0.16).fillCircle(16, 16, r); d.fillStyle(0xffffff, 1).fillCircle(16, 16, 4); d.generateTexture('lg-orb', 32, 32); d.destroy();
     this.fields = this.add.graphics().setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
     const gone = () => { this.dead = true; this.flush(); lgStop(); this.ctl.detach(this); };
@@ -114,6 +119,23 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.tweens.add({ targets: im, scaleX: s, scaleY: s * flat, duration: ms * this.pace * 0.5, ease: 'Cubic.easeOut' }); this.fade(im, { alpha: { from: o.alpha ?? 1, to: 0, delay: ms * this.pace * 0.6 } }, ms * 0.4);
     return im;
   }
+  /** a champion state's own element on a beat (Kai sparks, Ren claws, Sora shards, Vex cuts, Astra blades): the five families read apart even where staging is shared */
+  accent(def: string, beat: Beat, at: Point, size: number, o: { flip?: boolean; ms?: number } = {}) {
+    const c = CARD[def]; if (!c?.hero || (beat === 'gather' && this.reduced)) return; const l = accentLook(c.hero, beat); if (!l) return;
+    const p = l.rise ? { x: at.x, y: at.y - size * 0.42 } : at, ms = o.ms ?? (beat === 'contact' ? 340 : beat === 'cast' ? 360 : 560);
+    this.art(coreKey(c.hero, c.stage ?? 0, l.name), p, size, ms, { flat: l.flat ? 0.5 : 1, from: beat === 'gather' ? 1.6 : beat === 'contact' ? 0.7 : 0.5, depth: l.flat ? 60 : 87, flip: o.flip });
+  }
+  /** a soft local light (no full-table flash): `size` across, fading as it swells */
+  bloom(at: Point, tint: number, size = 300, ms = 520, alpha = 0.5) {
+    if (this.skipping || this.reduced) return; const g = this.add.image(at.x, at.y, 'lg-glow').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(84).setAlpha(alpha); g.setDisplaySize(size, size * 0.8);
+    this.fade(g, { scaleX: g.scaleX * 1.3, scaleY: g.scaleY * 1.3, alpha: 0 }, ms);
+  }
+  /** the struck body: lit from inside and pushed back by the weight of the blow (0..1) */
+  react(who: Actor, weight: number, colour = 0xffffff) {
+    if (this.skipping) return; const k = Math.max(0, Math.min(1, weight)), away = who.side === 0 ? -1 : 1, d = (8 + 20 * k) * who.home.scale, x0 = who.spr.x;
+    who.hit(0.45 + 0.45 * k, colour); who.frame('hurt'); if (who.hero) who.clip('Hurt', 1.2);
+    void this.tw(who.spr, { x: x0 + away * d }, 60 + 30 * k, 'Quad.easeOut').then(() => this.tw(who.spr, { x: x0 }, 160 + 90 * k, 'Back.easeOut'));
+  }
   private async bolt(from: Point, to: Point, tint: number, ms = 300) {
     if (this.skipping) return;
     const head = this.add.image(from.x, from.y, 'lg-orb').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(88).setScale(1.5); this.props.add(head);
@@ -169,13 +191,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       this.art(reveal.ground, { x: home.x, y: home.y + 6 }, 250 * home.scale, 1500, { depth: 56, flat: 0.34, from: 0.2 });
       for (let i = 0; i < 5; i++) { this.ring({ x: home.x, y: home.y - 60 * home.scale }, tint, 300 - i * 50, 300 - i * 50); await this.wait(130); }
     }
-    const white = this.add.sprite(old.spr.x, old.spr.y, old.spr.texture.key, old.spr.frame.name).setOrigin(old.spr.originX, old.spr.originY).setFlipX(old.spr.flipX).setScale(old.spr.scaleX, old.spr.scaleY).setTint(0xffffff).setTintMode(Phaser.TintModes.FILL).setAlpha(0).setDepth(70); this.props.add(white);
-    await this.tw(white, { alpha: 1 }, big ? 240 : 140);
+    // the old body lights from inside in the new state's colour (its detail stays), then gives way
+    const shell = [0.42, 0.22].map(a0 => { const sh = this.add.sprite(old.spr.x, old.spr.y, old.spr.texture.key, old.spr.frame.name).setOrigin(old.spr.originX, old.spr.originY).setFlipX(old.spr.flipX).setScale(old.spr.scaleX, old.spr.scaleY).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setDepth(70); sh.tintMode = Phaser.TintModes.ADD; this.props.add(sh); return { sh, a0 }; });
+    old.hit(0.6, tint); this.bloom(old.chest, tint, 220 * home.scale, 420, 0.3);
+    await Promise.all(shell.map(({ sh, a0 }) => this.tw(sh, { alpha: a0 }, big ? 240 : 140)));
     const a = await this.actor(u); if (!a) return;
     this.dress(a, u); a.depth(true); a.busy = true; a.presence = kind === 'fuse' ? 0 : 1;
     this.rising({ x: a.x, y: a.y }, tint, big ? 64 : 14);
-    if (big) { const fl = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0xffffff, 0.9).setDepth(80); this.props.add(fl); void this.tw(fl, { fillAlpha: 0 }, 520, 'Quad.easeOut').then(() => { this.props.delete(fl); fl.destroy(); }); this.burst({ x: a.chest.x, y: a.chest.y }, tint, 44, 160); this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 }); this.shake(0.018, 560); lgCue('core'); this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint); }
-    void this.tw(white, { alpha: 0, scaleX: white.scaleX * 1.5, scaleY: white.scaleY * 1.5 }, 460).then(() => { this.props.delete(white); white.destroy(); });
+    if (big) { this.bloom(a.chest, tint, 460 * home.scale, 640, 0.32); a.hit(0.45, tint); this.accent(u.def, 'ground', { x: a.x, y: a.y + 4 }, 300 * home.scale, { ms: 900 }); this.accent(u.def, 'finish', a.chest, 260 * home.scale, { ms: 800 }); this.burst({ x: a.chest.x, y: a.chest.y }, tint, 44, 160); this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 }); this.shake(0.011, 420); lgCue('core'); this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint); }
+    for (const { sh } of shell) void this.tw(sh, { alpha: 0, scaleX: sh.scaleX * 1.25, scaleY: sh.scaleY * 1.25 }, 460).then(() => { this.props.delete(sh); sh.destroy(); });
     if (kind === 'fuse') void this.tw(a, { presence: 1 }, 700, 'Back.easeOut');
     if (kind === 'fuse') void this.fuseArt(def.hero!, { x: a.chest.x, y: a.chest.y }, home.scale, def.stage ?? 0);
     if (big && a.has('Transform')) { const t = a.clip('Transform', 1.2); await this.wait(Math.min(1300, t.total)); } else await this.wait(big ? 900 : 320);
@@ -215,10 +239,11 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const unit = (id: number) => before.players.flatMap(p => p.units).find(u => u?.iid === id) ?? null;
     const hit = () => {
       if (kit) this.art(kit.fx, target ? target.chest : coreHit(foeSide), kit.size * (target ? target.home.scale : 1), 460, { flip: a.side === 1 });
+      if (a.hero) { const at = target ? target.chest : coreHit(foeSide), big = def.kind === 'overdrive' || (def.stage ?? 0) >= 2; this.accent(a.card, 'contact', at, 150 * (target ? target.home.scale : 1), { flip: a.side === 1 }); if (big) this.accent(a.card, 'heavy', at, 210 * (target ? target.home.scale : 1)); if (target) this.accent(a.card, 'ground', { x: target.x, y: target.y + 4 }, 170 * target.home.scale); }
       const boss = BOSSES[a.card]; if (boss) { const at = target ? target.chest : coreHit(foeSide); this.art(boss.fx, at, boss.size, 520, { flip: a.side === 1 }); this.art(boss.ground, { x: at.x, y: at.y + 50 }, boss.size, 520, { flat: 0.4 }); lgCue('slam'); this.shake(0.012, 320); }
       if (target) {
         const t = unit(target.iid)!, back = unit(a.iid)!;
-        const land = (who: Actor, u: SnapUnit, amount: number) => { if (amount <= 0) return; if (u.keywords.barrier) { this.number(who.chest, 'BARRIER', '#ffe08a', 24); this.ring(who.chest, 0xffd76a); this.cinema.shards(who.chest, 0xffd76a); who.barrier = false; return; } const full = amount + (u.marks.brand ? 1 : 0), soaked = Math.min(u.guard, full); if (soaked) this.number({ x: who.chest.x, y: who.chest.y + 18 }, `GUARD ${soaked}`, '#e4ecff', 22); if (full - soaked <= 0) { lgCue('ward'); return; } this.number({ x: who.chest.x, y: who.chest.y - 16 }, `-${full - soaked}`, '#ff8a6a'); this.burst(who.chest, 0xff7a4a, 14); who.frame('hurt'); if (who.hero) who.clip('Hurt', 1.2); this.tw(who.spr, { x: who.spr.x + (who.side === 0 ? -12 : 12) }, 70).then(() => this.tw(who.spr, { x: who.spr.x + (who.side === 0 ? 12 : -12) }, 110)); };
+        const land = (who: Actor, u: SnapUnit, amount: number) => { if (amount <= 0) return; if (u.keywords.barrier) { this.number(who.chest, 'BARRIER', '#ffe08a', 24); this.ring(who.chest, 0xffd76a); this.cinema.shards(who.chest, 0xffd76a); who.barrier = false; return; } const full = amount + (u.marks.brand ? 1 : 0), soaked = Math.min(u.guard, full); if (soaked) this.number({ x: who.chest.x, y: who.chest.y + 18 }, `GUARD ${soaked}`, '#e4ecff', 22); if (full - soaked <= 0) { lgCue('ward'); return; } const dealt = full - soaked, weight = dealt / Math.max(1, u.health); this.number({ x: who.chest.x, y: who.chest.y - 16 }, `-${dealt}`, '#ff8a6a', weight >= 1 ? 42 : 34); this.burst(who.chest, 0xff7a4a, 10 + Math.round(10 * Math.min(1, weight))); this.react(who, weight, weight >= 1 ? 0xffd070 : 0xffffff); };
         land(target, t, lane.toBlocker); land(a, back, lane.toAttacker); lgCue('hit'); this.shake(0.005, 160);
       }
       if (lane.toCore > 0) { const core2 = coreHit(foeSide); if (target) void this.bolt(a.chest, core2, 0xff7a4a, 260).then(() => { this.number(core2, `-${lane.toCore}`, '#ff6a5a', 46); this.burst(core2, 0xff5a3a, 20, 90); }); else { this.number({ x: core2.x + 30, y: core2.y }, `-${lane.toCore}`, '#ff6a5a', 46); this.burst(core2, tint, 22, 96); this.ring(core2, tint, 150, 150); } lgCue('core'); this.shake(0.009, 280); }
@@ -232,7 +257,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     if (BOSSES[a.card]) { lgCue('charge', 0.7); a.frame('windup'); this.ring(a.chest, BOSSES[a.card].tint, 130, 130); await this.wait(280); }
     if (a.ranged) {
       lgCue('cast');
-      if (a.hero) { const t = a.clip(a.has(kit.clip) ? kit.clip : 'Beam', 1.25); await this.wait(t.impact); this.beam({ x: a.chest.x + dir * 30, y: a.chest.y }, aim, tint, CARD[a.card].kind === 'overdrive' ? 1.8 : 1); }
+      if (a.hero) { const t = a.clip(a.has(kit.clip) ? kit.clip : 'Beam', 1.25); this.accent(a.card, 'gather', a.chest, 150 * a.home.scale); await this.wait(t.impact); this.accent(a.card, 'cast', { x: a.chest.x + dir * 30, y: a.chest.y }, 120 * a.home.scale, { flip: a.side === 1 }); this.beam({ x: a.chest.x + dir * 30, y: a.chest.y }, aim, tint, CARD[a.card].kind === 'overdrive' ? 1.8 : 1); }
       else { a.frame('windup'); this.ring(a.chest, tint, 60, 60); await this.wait(280); a.frame('strike'); await this.bolt(a.chest, aim, tint, 300); }
       hit(); await this.wait(420);
     } else {
@@ -267,7 +292,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     if (boosted) this.number({ x: from.at.x, y: from.at.y - 70 }, def.boost?.with ? 'LINKED' : 'AWAKENED', '#ffe08a', 24);
     const partner = boosted && def.boost?.with ? [...this.actors.values()].find(a => a.side === side && a.hero && !a.dead && CARD[a.card].allegiance === def.boost!.with) ?? null : null;
     if (piece) { await this.cinema.cutin(partner && from.actor ? [from.actor.card, partner.card] : [card], def.name, tint); if (partner) { this.ring(partner.chest, TINT[CARD[partner.card].allegiance], 150, 150); partner.clip('Sphere', 1.5); this.beam(partner.chest, from.at, TINT[CARD[partner.card].allegiance], 0.8); } }
-    if (from.actor) { const t = from.actor.clip('Sphere', 1.5); lgCue('cast'); await this.wait(t.impact); } else { lgCue('cast'); this.ring(from.at, tint, 90, 90); await this.wait(220); }
+    if (from.actor) { const t = from.actor.clip('Sphere', 1.5); lgCue('cast'); this.accent(from.actor.card, 'gather', from.at, 170 * from.actor.home.scale); await this.wait(t.impact); this.accent(from.actor.card, 'cast', from.at, 130 * from.actor.home.scale, { flip: side === 1 }); } else { lgCue('cast'); this.ring(from.at, tint, 90, 90); await this.wait(220); }
     const harmful = def.effects?.some(e => e.op === 'damage' || e.op === 'defeat' || e.op === 'return' || e.op === 'consume');
     // area Techniques reach every unit on the side they strike
     const everyone = !list.length ? [...this.actors.values()].filter(a => def.effects?.some(e => 'who' in e && ((e.who === 'enemies' && a.side !== side) || (e.who === 'allies' && a.side === side)))) : list;
@@ -283,7 +308,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       else if (show?.mode !== 'sweep') { if (i) await this.wait(i * 60); await this.bolt(from.at, a.chest, tint, 300); }
       if (show && (show.mode === 'target' || show.mode === 'sweep')) this.art(show.fx, a.chest, show.size * a.home.scale, 620);
       else if (!show && family && harmful && a.side !== side) this.art(family, a.chest, 120 * a.home.scale, 420);
-      if (harmful && a.side !== side) { this.burst(a.chest, tint, 18, 70); this.shake(0.004, 140); } else { this.ring(a.chest, tint); this.rising({ x: a.x, y: a.y }, tint, 10); }
+      if (harmful && a.side !== side) { this.burst(a.chest, tint, 18, 70); this.shake(0.004, 140); if (from.actor) this.accent(from.actor.card, piece ? 'heavy' : 'contact', a.chest, (piece ? 190 : 150) * a.home.scale, { flip: side === 1 }); } else { this.ring(a.chest, tint); this.rising({ x: a.x, y: a.y }, tint, 10); }
     }));
     // Silver Echo says what it does: a silver afterimage steps out in front of the ally and holds there
     if (card === 'kai_echo' && list[0] && !this.skipping) {
@@ -327,7 +352,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         await Promise.all(ids.map(async id => { const a = find(id); if (!a) return; this.ring({ x: a.home.x, y: a.home.y }, TEAM[a.side], 120 * a.home.scale, 36 * a.home.scale); await this.moveTo(a, { x: a.rest.x, y: a.rest.y + (a.side === 0 ? -14 : 14) }, 220); })); await this.wait(220); break;
       }
       case 'clash': for (const lane of e.lanes) { const a = find(lane.attacker), t = lane.blocker === null ? null : find(lane.blocker); if (a && (t || lane.toCore > 0)) await this.strike(a, t, lane, before); else if (a) await this.moveTo(a, a.rest, 200); } for (const x of this.actors.values()) if (!x.dead) { x.place(x.rest.x, x.rest.y); x.depth(); } break;
-      case 'damage': { const a = find(e.unit); if (!a || e.combat) break; lgCue('hit'); this.number(a.chest, `-${e.amount}`, '#ff8a6a'); this.burst(a.chest, 0xff7a4a); a.frame('hurt'); if (a.hero) a.clip('Hurt', 1.2); await this.wait(340); a.idle(); break; }
+      case 'damage': { const a = find(e.unit); if (!a || e.combat) break; lgCue('hit'); const u = unitIn(e.unit) ?? before.players.flatMap(p => p.units).find(x => x?.iid === e.unit); this.number(a.chest, `-${e.amount}`, '#ff8a6a'); this.burst(a.chest, 0xff7a4a); this.react(a, e.amount / Math.max(1, (u?.health ?? 0) + e.amount)); await this.wait(340); a.idle(); break; }
       case 'core': { if (e.combat) break; const at = coreHit(e.side); lgCue('core'); await this.bolt({ x: coreAt((1 - e.side) as Side).x + 50, y: coreAt((1 - e.side) as Side).y }, at, 0xff6a3a, 320); this.number(at, `-${e.amount}`, '#ff6a5a', 46); this.burst(at, 0xff5a3a, 20, 90); this.shake(); await this.wait(300); break; }
       case 'barrier': { const a = find(e.unit); if (!a || e.combat) break; lgCue('ward'); a.barrier = false; this.cinema.shards(a.chest, 0xffd76a); this.ring(a.chest, 0xffd76a, 120, 150); this.number(a.chest, 'BARRIER', '#ffe08a', 24); await this.wait(340); break; }
       case 'prevent': { const a = find(e.unit); if (!a || e.combat) break; lgCue('ward'); this.ring(a.chest, 0xdfe8ff, 120, 140); this.number(a.chest, `GUARD ${e.amount}`, '#e4ecff', 24); await this.wait(340); break; }
