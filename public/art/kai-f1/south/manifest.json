@@ -105,7 +105,7 @@
     "impact": 24
    },
    "frame_width": 138,
-   "frame_height": 125,
+   "frame_height": 128,
    "origin_px": [
     49.0,
     161.0
@@ -126,10 +126,10 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 132,
+   "frame_width": 136,
    "frame_height": 168,
    "origin_px": [
-    53.0,
+    57.0,
     158.0
    ],
    "terminal": "once",
@@ -191,7 +191,7 @@
     "reveal_hold": 8,
     "interruptible_from": 10
    },
-   "frame_width": 133,
+   "frame_width": 131,
    "frame_height": 173,
    "origin_px": [
     58.0,
@@ -325,7 +325,7 @@
    "events": {
     "hold": 8
    },
-   "frame_width": 132,
+   "frame_width": 131,
    "frame_height": 173,
    "origin_px": [
     58.0,
@@ -347,10 +347,10 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "frame_width": 124,
+   "frame_width": 126,
    "frame_height": 167,
    "origin_px": [
-    46.0,
+    48.0,
     158.0
    ],
    "terminal": "once",

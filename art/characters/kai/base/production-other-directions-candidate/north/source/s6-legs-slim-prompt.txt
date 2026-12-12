@@ -1,0 +1,13 @@
+Parts sheet for a 2D cutout (paper-doll) game rig. Attached images: (1) the NORTH view of the character, a full-figure design reference seen from BEHIND; (2) the finished NORTH shins/boots parts sheet of the SAME character, showing the exact chunky pixel-block size, palette, outline weight and fold rendering to match.
+
+Draw replacement TROUSER LEG pieces for the NORTH (back) view. The old ones were far too wide and balloon-shaped; these must read as a fit, athletic martial artist's legs in loose (not puffy) training trousers. Copy the rendering of the attached images faithfully: thin dark controlled outlines (no thick halo), dark grey-purple trouser cloth with a few lighter purple-grey diagonal fold strokes, same palette.
+
+CONSTRUCTION: every piece hangs STRAIGHT DOWN (perfectly vertical, symmetric silhouette, no lean, no bend), is COMPLETE as if nothing were in front of it, flat/open top end. Each piece is roughly a straight tube that tapers only slightly toward the bottom; the sides are nearly parallel. NO bulges, NO balloon shapes, NO knee pouch, NO wide hems. Draw ONLY the pieces listed, each isolated on flat magenta (#ff00ff), far apart, in one row, nothing overlapping, nothing cropped. Sizes are in art pixels (one art pixel = one 10x10 block); keep these exact proportions.
+
+Draw ONLY these 4 pieces, left to right:
+1. LEFT THIGH (screen left): trouser leg from the hip to just below the knee, seen from behind. 24 wide at the top, 20 wide at the bottom, 46 tall. Two or three soft diagonal folds, the back of the knee hinted by a short horizontal crease near the bottom.
+2. RIGHT THIGH (screen right): the same, 23 wide at the top, 19 wide at the bottom, 44 tall.
+3. LEFT SHIN (screen left): the lower trouser leg from the knee down to the ankle where it tucks into the boot, seen from behind. 19 wide at the top, 16 wide at the bottom, 26 tall. Slightly gathered bottom edge (it tucks into the boot shaft).
+4. RIGHT SHIN (screen right): the same, 18 wide at the top, 15 wide at the bottom, 25 tall.
+
+Draw every piece with big chunky 10x10 pixel blocks and NO finer detail than the attached references (no sub-pixel noise, no anti-aliasing, no gradients). Flat solid magenta background everywhere. Wide 16:9. No full character, no text, no labels, no watermark.

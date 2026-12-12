@@ -108,10 +108,10 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 132,
+   "frame_width": 138,
    "frame_height": 178,
    "origin_px": [
-    53.0,
+    59.0,
     168.0
    ],
    "terminal": "once",
@@ -176,7 +176,7 @@
    "frame_width": 140,
    "frame_height": 190,
    "origin_px": [
-    65.0,
+    66.0,
     181.0
    ],
    "terminal": "once",
@@ -195,7 +195,7 @@
    "frame_width": 142,
    "frame_height": 191,
    "origin_px": [
-    66.0,
+    67.0,
     182.0
    ],
    "terminal": "once",

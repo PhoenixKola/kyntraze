@@ -45,7 +45,7 @@ def A(s, u, f, slot=None, k=1.0): return arm(u, UL[s] * k, f, FL[s] * k, hand=0.
 BN, BF = (57.0 + a.r.PAD_LEFT, 171.0 + a.r.PAD_TOP), (75.0 + a.r.PAD_LEFT, 165.0 + a.r.PAD_TOP)
 def foot(s, dx, dy, **k): b = BN if s == "n" else BF; return dict({"sole": (b[0] + dx, b[1] + dy), "bend": -1 if s == "n" else 1}, **k)
 def fair(s, dx, dy, **k): return foot(s, dx, dy, planted=False, straight=True, slack=3.0, **k)
-sw = lambda un, fn, uf, ff: {"arm_n": A("n", -un, -fn), "arm_f": A("f", uf, ff)}
+sw = lambda un, fn, uf, ff: {"arm_n": A("n", -un, -fn, "hang"), "arm_f": A("f", uf, ff)}   # swept-back near fist: guard art (the waist fist read reversed)
 
 # ------------------------------------------------------------------ Dash: coil, push-off, launch, peak speed, scissor, touchdown, skid, recover
 def dash():

@@ -83,6 +83,12 @@
    9.5
   ]
  },
+ "fist_guard_fx": {
+  "pivot": [
+   8.0,
+   25.0
+  ]
+ },
  "upper_arm_n": {
   "pivot": [
    12.5,
@@ -119,6 +125,18 @@
   "pivot": [
    10.5,
    28.0
+  ]
+ },
+ "fist_guard_n": {
+  "pivot": [
+   8.0,
+   25.0
+  ]
+ },
+ "fist_guard_nx": {
+  "pivot": [
+   14.0,
+   25.0
   ]
  }
 }

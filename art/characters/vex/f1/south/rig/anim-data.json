@@ -157,6 +157,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -317,6 +318,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -477,6 +479,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -635,6 +638,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -795,6 +799,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -955,6 +960,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1113,6 +1119,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1271,6 +1278,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1429,6 +1437,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1587,6 +1596,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1745,6 +1755,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -1903,6 +1914,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -2063,6 +2075,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -2223,6 +2236,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -2383,6 +2397,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -2543,6 +2558,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -2606,7 +2622,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 0.05785,
+       "rot": 6.8901,
        "loc": [
         0,
         0
@@ -2622,7 +2638,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -2714,6 +2730,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -2767,7 +2785,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -2.3197,
+       "rot": 7.23603,
        "loc": [
         0,
         0
@@ -2775,7 +2793,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -59.86021,
+       "rot": -62.99543,
        "loc": [
         0,
         0
@@ -2783,7 +2801,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -2875,6 +2893,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -2928,7 +2948,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -25.10785,
+       "rot": -12.93813,
        "loc": [
         0,
         0
@@ -2936,7 +2956,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -6.58016,
+       "rot": -21.24113,
        "loc": [
         0,
         0
@@ -2944,7 +2964,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3036,6 +3056,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -3087,7 +3109,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -31.12196,
+       "rot": -19.98395,
        "loc": [
         0,
         0
@@ -3095,7 +3117,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 4.9052,
+       "rot": -4.08123,
        "loc": [
         0,
         0
@@ -3103,7 +3125,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3195,6 +3217,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -3246,7 +3270,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -48.65878,
+       "rot": -40.57,
        "loc": [
         0,
         0
@@ -3254,7 +3278,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -3262,7 +3286,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3354,6 +3378,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -3405,7 +3431,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -48.95812,
+       "rot": -40.70998,
        "loc": [
         0,
         0
@@ -3413,7 +3439,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -3421,7 +3447,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3513,6 +3539,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -3564,7 +3592,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -25.10785,
+       "rot": -12.93813,
        "loc": [
         0,
         0
@@ -3572,7 +3600,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -6.58016,
+       "rot": -21.24113,
        "loc": [
         0,
         0
@@ -3580,7 +3608,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3672,6 +3700,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -3723,7 +3753,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 2.53891,
+       "rot": 9.18494,
        "loc": [
         0,
         0
@@ -3739,7 +3769,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -3831,10 +3861,10 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
-       "lining_f",
-       "lining_n",
-       "lining_w"
+       "lining_f"
       ]
      },
      "planted_err": {
@@ -4005,6 +4035,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -4163,6 +4194,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -4323,6 +4355,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -4485,6 +4518,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -5295,6 +5329,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -5455,6 +5490,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -5615,6 +5651,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -5775,6 +5812,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -5933,6 +5971,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -6091,6 +6130,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -6149,7 +6189,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 0.05785,
+       "rot": 6.8901,
        "loc": [
         0,
         0
@@ -6165,7 +6205,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -6257,6 +6297,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -6310,7 +6352,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -2.3197,
+       "rot": 7.23603,
        "loc": [
         0,
         0
@@ -6318,7 +6360,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -59.86021,
+       "rot": -62.99543,
        "loc": [
         0,
         0
@@ -6326,7 +6368,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -6418,6 +6460,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -6471,7 +6515,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -25.10785,
+       "rot": -12.93813,
        "loc": [
         0,
         0
@@ -6479,7 +6523,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -6.58016,
+       "rot": -21.24113,
        "loc": [
         0,
         0
@@ -6487,7 +6531,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -6579,6 +6623,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -6630,7 +6676,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -31.12196,
+       "rot": -19.98395,
        "loc": [
         0,
         0
@@ -6638,7 +6684,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 4.9052,
+       "rot": -4.08123,
        "loc": [
         0,
         0
@@ -6646,7 +6692,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -6738,6 +6784,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -6789,7 +6837,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -48.65878,
+       "rot": -40.57,
        "loc": [
         0,
         0
@@ -6797,7 +6845,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -6805,7 +6853,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -6897,6 +6945,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -6948,7 +6998,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -48.95812,
+       "rot": -40.70998,
        "loc": [
         0,
         0
@@ -6956,7 +7006,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -6964,7 +7014,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7056,6 +7106,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -7107,7 +7159,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -25.10785,
+       "rot": -12.93813,
        "loc": [
         0,
         0
@@ -7115,7 +7167,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -6.58016,
+       "rot": -21.24113,
        "loc": [
         0,
         0
@@ -7123,7 +7175,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7215,6 +7267,8 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -7266,7 +7320,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 2.53891,
+       "rot": 9.18494,
        "loc": [
         0,
         0
@@ -7282,7 +7336,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7374,10 +7428,10 @@
      "slots": {
       "layer": 1,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
-       "lining_f",
-       "lining_n",
-       "lining_w"
+       "lining_f"
       ]
      },
      "planted_err": {
@@ -7437,7 +7491,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -2.98715,
+       "rot": 3.8451,
        "loc": [
         0,
         0
@@ -7453,7 +7507,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7545,6 +7599,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -7598,7 +7654,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -5.0352,
+       "rot": 4.52053,
        "loc": [
         0,
         0
@@ -7606,7 +7662,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -7614,7 +7670,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7706,6 +7762,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -7759,7 +7817,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -27.02785,
+       "rot": -14.85813,
        "loc": [
         0,
         0
@@ -7767,7 +7825,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -7775,7 +7833,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -7867,6 +7925,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -7920,7 +7980,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -32.24647,
+       "rot": -21.10845,
        "loc": [
         0,
         0
@@ -7928,7 +7988,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -7936,7 +7996,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8028,6 +8088,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -8079,7 +8141,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -51.45378,
+       "rot": -43.365,
        "loc": [
         0,
         0
@@ -8087,7 +8149,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -8095,7 +8157,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8187,10 +8249,10 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
-       "lining_f",
-       "lining_n",
-       "lining_w"
+       "lining_f"
       ]
      },
      "planted_err": {
@@ -8240,7 +8302,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -52.08263,
+       "rot": -43.83448,
        "loc": [
         0,
         0
@@ -8248,7 +8310,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -8256,7 +8318,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8348,10 +8410,10 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
-       "lining_f",
-       "lining_n",
-       "lining_w"
+       "lining_f"
       ]
      },
      "planted_err": {
@@ -8401,7 +8463,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -27.02785,
+       "rot": -14.85813,
        "loc": [
         0,
         0
@@ -8409,7 +8471,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -8417,7 +8479,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8509,6 +8571,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -8562,7 +8626,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -0.17659,
+       "rot": 6.46944,
        "loc": [
         0,
         0
@@ -8578,7 +8642,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8670,6 +8734,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -8723,7 +8789,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -9.84715,
+       "rot": -3.0149,
        "loc": [
         0,
         0
@@ -8739,7 +8805,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8831,6 +8897,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -8884,7 +8952,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -11.8952,
+       "rot": -2.33947,
        "loc": [
         0,
         0
@@ -8892,7 +8960,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -8900,7 +8968,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -8992,6 +9060,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9045,7 +9115,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -33.88785,
+       "rot": -21.71813,
        "loc": [
         0,
         0
@@ -9053,7 +9123,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -9061,7 +9131,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9153,6 +9223,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9206,7 +9278,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -39.10647,
+       "rot": -27.96845,
        "loc": [
         0,
         0
@@ -9214,7 +9286,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -9222,7 +9294,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9314,6 +9386,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9367,7 +9441,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -58.31378,
+       "rot": -50.225,
        "loc": [
         0,
         0
@@ -9375,7 +9449,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -9383,7 +9457,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9475,6 +9549,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9528,7 +9604,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -58.94263,
+       "rot": -50.69448,
        "loc": [
         0,
         0
@@ -9536,7 +9612,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -9544,7 +9620,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9636,6 +9712,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9689,7 +9767,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -33.88785,
+       "rot": -21.71813,
        "loc": [
         0,
         0
@@ -9697,7 +9775,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -9705,7 +9783,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9797,6 +9875,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -9850,7 +9930,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -7.03659,
+       "rot": -0.39056,
        "loc": [
         0,
         0
@@ -9866,7 +9946,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -9958,6 +10038,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -10011,7 +10093,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 5.83285,
+       "rot": 12.6651,
        "loc": [
         0,
         0
@@ -10027,7 +10109,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10119,11 +10201,10 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
-       "lining_f",
-       "lining_n",
-       "lining_w"
+       "lining_f"
       ]
      },
      "planted_err": {
@@ -10173,7 +10254,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 3.7848,
+       "rot": 13.34053,
        "loc": [
         0,
         0
@@ -10181,7 +10262,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -10189,7 +10270,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10281,6 +10362,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f",
@@ -10335,7 +10417,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -18.20785,
+       "rot": -6.03813,
        "loc": [
         0,
         0
@@ -10343,7 +10425,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -10351,7 +10433,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10443,6 +10525,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -10495,7 +10578,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -23.42647,
+       "rot": -12.28845,
        "loc": [
         0,
         0
@@ -10503,7 +10586,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -10511,7 +10594,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10603,6 +10686,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -10655,7 +10739,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -42.63378,
+       "rot": -34.545,
        "loc": [
         0,
         0
@@ -10663,7 +10747,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -10671,7 +10755,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10763,6 +10847,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -10815,7 +10900,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -43.26263,
+       "rot": -35.01448,
        "loc": [
         0,
         0
@@ -10823,7 +10908,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -10831,7 +10916,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -10923,6 +11008,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -10975,7 +11061,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -18.20785,
+       "rot": -6.03813,
        "loc": [
         0,
         0
@@ -10983,7 +11069,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -10991,7 +11077,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11083,6 +11169,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -11135,7 +11222,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 8.64341,
+       "rot": 15.28944,
        "loc": [
         0,
         0
@@ -11151,7 +11238,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11243,6 +11330,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -11295,7 +11383,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 9.75285,
+       "rot": 16.5851,
        "loc": [
         0,
         0
@@ -11311,7 +11399,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11403,6 +11491,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -11455,7 +11544,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 7.7048,
+       "rot": 17.26053,
        "loc": [
         0,
         0
@@ -11463,7 +11552,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -11471,7 +11560,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11563,6 +11652,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f",
@@ -11617,7 +11707,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -14.28785,
+       "rot": -2.11813,
        "loc": [
         0,
         0
@@ -11625,7 +11715,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -11633,7 +11723,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11725,6 +11815,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -11777,7 +11868,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -19.50647,
+       "rot": -8.36845,
        "loc": [
         0,
         0
@@ -11785,7 +11876,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -11793,7 +11884,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -11885,6 +11976,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -11937,7 +12029,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -38.71378,
+       "rot": -30.625,
        "loc": [
         0,
         0
@@ -11945,7 +12037,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -11953,7 +12045,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12045,6 +12137,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -12097,7 +12190,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -39.34263,
+       "rot": -31.09448,
        "loc": [
         0,
         0
@@ -12105,7 +12198,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -12113,7 +12206,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12205,6 +12298,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -12257,7 +12351,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -14.28785,
+       "rot": -2.11813,
        "loc": [
         0,
         0
@@ -12265,7 +12359,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -12273,7 +12367,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12365,6 +12459,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -12417,7 +12512,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 12.56341,
+       "rot": 19.20944,
        "loc": [
         0,
         0
@@ -12433,7 +12528,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12525,6 +12620,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "side",
       "_hide": [
        "lining_f"
@@ -12577,7 +12673,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 6.81285,
+       "rot": 13.6451,
        "loc": [
         0,
         0
@@ -12593,7 +12689,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12685,6 +12781,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -12737,7 +12834,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 4.7648,
+       "rot": 14.32053,
        "loc": [
         0,
         0
@@ -12745,7 +12842,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -12753,7 +12850,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -12845,6 +12942,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f",
@@ -12899,7 +12997,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -17.22785,
+       "rot": -5.05813,
        "loc": [
         0,
         0
@@ -12907,7 +13005,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -12915,7 +13013,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13007,6 +13105,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13059,7 +13158,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -22.44647,
+       "rot": -11.30845,
        "loc": [
         0,
         0
@@ -13067,7 +13166,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -13075,7 +13174,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13167,6 +13266,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13219,7 +13319,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -41.65378,
+       "rot": -33.565,
        "loc": [
         0,
         0
@@ -13227,7 +13327,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -13235,7 +13335,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13327,6 +13427,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13379,7 +13480,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -42.28263,
+       "rot": -34.03448,
        "loc": [
         0,
         0
@@ -13387,7 +13488,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -13395,7 +13496,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13487,6 +13588,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13539,7 +13641,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -17.22785,
+       "rot": -5.05813,
        "loc": [
         0,
         0
@@ -13547,7 +13649,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -13555,7 +13657,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13647,6 +13749,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13699,7 +13802,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 9.62341,
+       "rot": 16.26944,
        "loc": [
         0,
         0
@@ -13715,7 +13818,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13807,6 +13910,7 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
       "hand_f": "angle",
       "_hide": [
        "lining_f"
@@ -13859,7 +13963,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 0.93285,
+       "rot": 7.7651,
        "loc": [
         0,
         0
@@ -13875,7 +13979,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -13967,6 +14071,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -14020,7 +14126,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -1.1152,
+       "rot": 8.44053,
        "loc": [
         0,
         0
@@ -14028,7 +14134,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -57.86021,
+       "rot": -60.99543,
        "loc": [
         0,
         0
@@ -14036,7 +14142,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14128,6 +14234,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -14181,7 +14289,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -23.10785,
+       "rot": -10.93813,
        "loc": [
         0,
         0
@@ -14189,7 +14297,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -14197,7 +14305,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14289,6 +14397,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -14340,7 +14450,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -28.32647,
+       "rot": -17.18845,
        "loc": [
         0,
         0
@@ -14348,7 +14458,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 6.9052,
+       "rot": -2.08123,
        "loc": [
         0,
         0
@@ -14356,7 +14466,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14448,6 +14558,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -14497,7 +14609,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -47.53378,
+       "rot": -39.445,
        "loc": [
         0,
         0
@@ -14505,7 +14617,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 23.30313,
+       "rot": 28.79319,
        "loc": [
         0,
         0
@@ -14513,7 +14625,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14605,6 +14717,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -14656,7 +14770,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -48.16263,
+       "rot": -39.91448,
        "loc": [
         0,
         0
@@ -14664,7 +14778,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": 21.6937,
+       "rot": 26.43717,
        "loc": [
         0,
         0
@@ -14672,7 +14786,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14764,6 +14878,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -14815,7 +14931,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": -23.10785,
+       "rot": -10.93813,
        "loc": [
         0,
         0
@@ -14823,7 +14939,7 @@
        "sy": 1.0
       },
       "forearm_n": {
-       "rot": -4.58016,
+       "rot": -19.24113,
        "loc": [
         0,
         0
@@ -14831,7 +14947,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -14923,6 +15039,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -14974,7 +15092,7 @@
        "sy": 1.0
       },
       "upper_arm_n": {
-       "rot": 3.74341,
+       "rot": 10.38944,
        "loc": [
         0,
         0
@@ -14990,7 +15108,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15082,6 +15200,8 @@
      "slots": {
       "layer": 2,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -15160,7 +15280,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15252,6 +15372,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -15322,7 +15444,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15414,6 +15536,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -15483,7 +15607,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15575,6 +15699,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -15642,7 +15768,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15734,6 +15860,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -15801,7 +15929,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -15893,6 +16021,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -15960,7 +16090,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -16052,6 +16182,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -16121,7 +16253,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": -0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -16213,6 +16345,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -16283,7 +16417,7 @@
        "sy": 1.0
       },
       "hand_n": {
-       "rot": 0.0,
+       "rot": -47.48955,
        "loc": [
         0,
         0
@@ -16375,6 +16509,8 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_n": "hang",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -16537,6 +16673,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -16697,6 +16834,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -16868,6 +17006,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -17030,6 +17169,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -17192,6 +17332,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -17352,6 +17493,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -17512,6 +17654,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -17674,6 +17817,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -17836,6 +17980,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -17996,6 +18141,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -18166,6 +18312,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -18328,6 +18475,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -18490,6 +18638,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -18652,6 +18801,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -18814,6 +18964,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -18976,6 +19127,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -19136,6 +19288,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -19296,6 +19449,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -19453,6 +19607,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -19610,6 +19765,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -19769,6 +19925,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -19928,6 +20085,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20087,6 +20245,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20246,6 +20405,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20405,6 +20565,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20564,6 +20725,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20723,6 +20885,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -20882,6 +21045,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -24483,7 +24647,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -24645,7 +24809,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -24807,7 +24971,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -25130,6 +25294,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -28546,7 +28711,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -28710,7 +28875,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -29033,6 +29198,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -29200,6 +29366,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -29363,6 +29530,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -29526,6 +29694,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -29689,6 +29858,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -29852,6 +30022,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30015,6 +30186,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30178,6 +30350,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30341,6 +30514,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30504,6 +30678,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30667,6 +30842,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30830,6 +31006,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -30993,6 +31170,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -31169,6 +31347,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -31332,6 +31511,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -31493,6 +31673,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -31654,6 +31835,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -31817,6 +31999,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -31980,6 +32163,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32143,6 +32327,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32306,6 +32491,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32469,6 +32655,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32632,6 +32819,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32795,6 +32983,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -32958,6 +33147,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33131,6 +33321,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33294,6 +33485,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33457,6 +33649,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33620,6 +33813,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33783,6 +33977,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -33946,6 +34141,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -34109,6 +34305,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -34272,6 +34469,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -34434,6 +34632,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -34596,6 +34795,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -34758,6 +34958,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -34920,6 +35121,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -35082,6 +35284,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -35244,6 +35447,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -35406,6 +35610,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -35568,6 +35773,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -35745,6 +35951,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -35904,6 +36111,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -36067,6 +36275,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -36228,6 +36437,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -36389,6 +36599,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -36550,6 +36761,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f"
       ]
@@ -36711,6 +36923,7 @@
       "layer": 0,
       "form": "base",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -37857,6 +38070,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -38019,6 +38233,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_n",
        "lining_w"
@@ -38181,6 +38396,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
+      "hand_f": "guard",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -39823,7 +40039,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "angle",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -50456,7 +50672,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -50618,7 +50834,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -50780,7 +50996,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -50942,7 +51158,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -51104,7 +51320,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -55373,6 +55589,7 @@
      "slots": {
       "layer": 0,
       "form": "f1",
+      "hand_f": "guard",
       "_hide": []
      },
      "planted_err": {
@@ -57510,7 +57727,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -57672,7 +57889,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -57836,7 +58053,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f",
        "lining_n",
@@ -58000,7 +58217,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
@@ -58162,7 +58379,7 @@
       "layer": 0,
       "form": "f1",
       "hand_n": "side",
-      "hand_f": "guard",
+      "hand_f": "guardx",
       "_hide": [
        "lining_f"
       ]
