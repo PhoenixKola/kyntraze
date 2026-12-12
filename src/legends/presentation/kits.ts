@@ -38,16 +38,20 @@ export const SHOWS: Record<string, Show> = {
   sora_collapse: { fx: 'phx/collapse_vortex', size: 190, mode: 'target' }, sora_judgment: { fx: 'b34/sf_nova', size: 220, mode: 'target' },
   vex_execution: { fx: 'vg/r_fang', size: 210, mode: 'fall' }, vex_fang: { fx: 'vg/r_fangcut', size: 200, mode: 'target' }, vex_horizon: { fx: 'vg/v_cut', size: 230, mode: 'target' },
   vex_domain: { fx: 'vg/v_ring', size: 300, mode: 'ground' }, vex_severance: { fx: 'vg/r_portal', size: 200, mode: 'target' },
+  astra_shards: { fx: 'ax/x_shards', size: 180, mode: 'target' }, astra_crush: { fx: 'ax/crush_ring', size: 210, mode: 'target' }, astra_blades: { fx: 'ax/orbit_blade', size: 170, mode: 'sweep' },
+  astra_collapse: { fx: 'ax/well_core', size: 190, mode: 'target' }, astra_horizon: { fx: 'ax/x_halo_burst', size: 230, mode: 'target' }, astra_crown: { fx: 'ax/x_pillar', size: 190, mode: 'fall' },
+  astra_imperial: { fx: 'ax/x_rays', size: 220, mode: 'beam' }, astra_worldbreaker: { fx: 'ax/x_shockwave', size: 150, mode: 'ground' },
 };
 
 /* ---------------- B47 showpieces (data only; presentation/cinema.ts stages them) */
-/** `charge` gathers at the caster; `pillars` drop on each target; `cut` slices the air; `converge` closes orbs on targets; `flare` bursts a star; `erupt` breaks the ground under targets. */
-export type Move = 'charge' | 'pillars' | 'cut' | 'converge' | 'flare' | 'erupt';
+/** `gravity` folds space onto each target (a closing well, then the crush); `pillars` drop on each target; `cut` slices the air; `converge` closes orbs on targets; `flare` bursts a star; `erupt` breaks the ground under targets. */
+export type Move = 'charge' | 'pillars' | 'cut' | 'converge' | 'flare' | 'erupt' | 'gravity';
 export interface Showpiece { moves: Move[]; cue: string }
 export const SHOWPIECES: Record<string, Showpiece> = {
   kai_fang: { moves: ['charge'], cue: 'slam' }, kai_cannon: { moves: ['charge', 'flare'], cue: 'beam' }, kai_rift: { moves: ['cut'], cue: 'cut' }, kai_echo: { moves: ['flare'], cue: 'guard' },
   ren_cataclysm: { moves: ['charge', 'erupt'], cue: 'slam' }, ren_maul: { moves: ['erupt'], cue: 'slam' }, ren_catastrophe: { moves: ['charge', 'erupt'], cue: 'slam' },
   sora_lance: { moves: ['charge', 'flare'], cue: 'beam' }, sora_judgment: { moves: ['pillars'], cue: 'beam' }, sora_horizon: { moves: ['converge'], cue: 'charge' },
+  astra_crush: { moves: ['gravity'], cue: 'slam' }, astra_collapse: { moves: ['gravity'], cue: 'slam' }, astra_imperial: { moves: ['charge', 'flare'], cue: 'beam' }, astra_worldbreaker: { moves: ['charge', 'gravity', 'erupt'], cue: 'slam' },
   vex_severance: { moves: ['cut'], cue: 'cut' }, vex_horizon: { moves: ['charge', 'cut'], cue: 'cut' }, vex_domain: { moves: ['converge'], cue: 'guard' },
   /* the six pair Techniques, staged when both champions stand */
   kai_dragonfall: { moves: ['pillars', 'erupt'], cue: 'slam' }, kai_fracture_oath: { moves: ['flare'], cue: 'guard' }, sora_convergence: { moves: ['converge', 'flare'], cue: 'beam' },
