@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE OATHKEEPER, the rival guardian knight of a broken order (dark indigo armour with violet trim, long pale-lilac blade, tattered order-banner cape, faceless helm with one violet slit).
+cell 1 = TRUE STANCE: low guard, knees bent, the blade held level beside the hip pointing forward, edge glowing violet, cape still.
+cell 2 = RIPOSTE: an explosive forward lunge, the whole body stretched in one line behind a straight thrust, a violet streak along the blade.
+cell 3 = OATH WIND-UP: the blade raised high above the helm in both hands, back arched, a violet crescent of light charging along the edge, cape flaring.
+cell 4 = OATH WAVE: a full downward two-handed cleave finishing low in front, releasing a tall violet crescent wave forward.
+cell 5 = RECOVER: leaning on the planted blade, one knee bent, helm lowered, breathing hard, cape hanging.
+cell 6 = ROAR: standing tall, blade raised vertically before the helm in a knight's salute, the visor slit blazing, banner cape spread wide.
+cell 7 = DEFEAT 1: staggering, one hand to the chest, the blade dropping from the other hand, armour cracked.
+cell 8 = DEFEAT 2: fallen to both knees, head bowed, the blade lying on the ground in front, the banner cape draped over the shoulders.
+Row 1 = cells 1-4, row 2 = cells 5-8.

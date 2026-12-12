@@ -70,7 +70,12 @@ for n, h, fly in [('sky_lancer', 175, True), ('halo_scribe', 180, True), ('citad
     fs, pv = align(b22(n, 6), fly); add(n, fs, pv, {**SMALL, 'death': [7, 8, 9, 10, 11, 12, 13]}, h, hover=fly)
 for n, tid, h, fly in [('castellan', 'castellan', 320, False), ('regent', 'regent', 290, True), ('oathkeeper', 'oathkeeper', 270, False), ('mirror_tyrant', 'mirror_tyrant', 290, True), ('chronophage', 'chronophage', 285, False), ('hollow_choir', 'hollow_choir', 250, True), ('sovereign', 'sovereign', 360, True),
                        ('choir_0', 'choir_line', 175, True), ('choir_1', 'choir_cone', 175, True), ('choir_2', 'choir_ring', 175, True), ('sovpart_0', 'sov_anchor', 145, False), ('sovpart_1', 'sov_arm', 135, True), ('sovpart_2', 'sov_head', 150, True)]:
-    fs, pv = align(b22(n, 0), fly); add(tid, fs, pv, SMALL, h, hover=fly)
+    if os.path.exists(f'art/p04/tx-bosses/cut/{n}_p0.png'):
+        # P04 closeout: the boss's own second and third attacks, recover, roar and a two-stage defeat (art/p04/tx-bosses)
+        extra = [Image.open(f'art/p04/tx-bosses/cut/{n}_p{i}.png').convert('RGBA') for i in range(8)]
+        fs, pv = align(b22(n, 0) + extra, fly)
+        add(tid, fs, pv, {'idle': 0, 'walk': [0, 1, 2, 3], 'windup': 4, 'strike': 5, 'windup2': 8, 'strike2': 9, 'windup3': 10, 'strike3': 11, 'recover': 12, 'hurt': 6, 'roar': 13, 'death': [14, 15]}, h, hover=fly)
+    else: fs, pv = align(b22(n, 0), fly); add(tid, fs, pv, SMALL, h, hover=fly)
 sig = keyed_strip('art/tactics/halo_sigil.png', 4); fs, pv = align(sig, True); fs = [f.resize((max(1, f.width // 3), max(1, f.height // 3)), Image.LANCZOS) for f in fs]
 add('halo_sigil', fs, (pv[0] / 3, pv[1] / 3), {'idle': 0, 'walk': [0], 'windup': 1, 'strike': 1, 'hurt': 2, 'death': [2, 3]}, 105, hover=True)
 

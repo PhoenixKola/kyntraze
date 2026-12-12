@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE CHRONOPHAGE, the predator of the time fracture (huge circular clock-face body of tarnished gold with roman numerals, two long clock-hand blades, hourglass jaws, trailing sand, amber glow).
+cell 1 = WELL WIND-UP: rearing up on its hind legs, the clock face tilted back and blazing amber, both clock-hand blades raised high.
+cell 2 = TIME WELLS: crashing down with both forelegs, clock-hand blades driven into the ground, amber rings of time rippling out from the impact.
+cell 3 = OVERLOAD WIND-UP: crouched and coiled tight, the clock hands spinning into a blur, gears glowing white-hot, sand pouring from the jaws.
+cell 4 = OVERLOAD BURST: the clock face blasting open in a ring of amber light, every limb thrown outward, gears and sand flying.
+cell 5 = RECOVER: slumped low, the clock face cracked and its hands drooping, sand trickling out, glow dimmed.
+cell 6 = ROAR: head and jaws thrown wide open roaring upward, the clock face spinning, sand spraying.
+cell 7 = DEFEAT 1: stumbling sideways, the clock face cracking across, hands snapping off.
+cell 8 = DEFEAT 2: collapsed in a heap, the clock face shattered and frozen, sand spilling everywhere.
+Row 1 = cells 1-4, row 2 = cells 5-8.

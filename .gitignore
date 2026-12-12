@@ -69,3 +69,4 @@ art/fx-b28/__pycache__/
 # B44+ Fracture Legends: large generated originals stay local (prompts, scripts and provenance are committed)
 art/legends/source/*.png
 art/legends/__pycache__/
+art/p04/tx-bosses/cut/

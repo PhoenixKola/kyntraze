@@ -23,13 +23,13 @@ export const FOE_MOVE: Record<string, FoeMove> = {
   husk_well: m('quake', 'violet'), husk_crush: m('smash', 'violet'),
   guard_smash: m('smash', 'pink'), shard_spear: m('spear', 'pink', 2), fracture_quake: m('quake', 'pink'), crushing_charge: m('charge', 'pink', 3),
   seraph_volley: m('volley', 'violet'), seraph_vanish: m('self', 'violet', 3), seraph_descend: m('dive', 'violet', 3), seraph_ring: m('nova', 'violet', 2), seraph_spiral: m('nova', 'violet', 2),
-  crystal_sweep: m('rain', 'gold'), pillar_fall: m('rain', 'gold'), crownless_slam: m('smash', 'gold'), fragment_throw: m('volley', 'gold'), core_burst: m('nova', 'gold'),
-  mirror_cone: m('beam', 'teal'), delayed_line: m('beam', 'teal'), regent_split: m('summon', 'violet'), fold_collapse: m('rain', 'violet'), echo_barrage: m('rain', 'teal'), decoy_shard: m('bolt', 'violet'),
-  oath_combo: m('claw', 'violet'), oath_wave: m('nova', 'violet'), oath_stance: m('self', 'violet'), oath_feint: m('self', 'violet'), oath_step: m('self', 'violet'), oath_answer: m('lunge', 'violet'),
-  mirror_aspect: m('self', 'ice'), prism_beam: m('beam', 'ice'), prism_volley: m('volley', 'ice'), mirror_nova: m('nova', 'ice'), shatter_slam: m('smash', 'ice'),
-  time_wells: m('quake', 'amber'), time_ring: m('nova', 'amber'), echo_slash: m('claw', 'amber'), overload_charge: m('self', 'amber'), overload_burst: m('nova', 'amber'),
-  silent_note: m('bolt', 'violet'), harmony: m('buff', 'violet'), dirge: m('rain', 'violet'), voice_line: m('beam', 'ice'), voice_cone: m('cone', 'ice'), voice_ring: m('nova', 'ice'),
-  void_sweep: m('rain', 'violet'), void_volley: m('volley', 'violet'), void_lanes: m('quake', 'violet'), void_beams: m('beam', 'violet'), collapse_charge: m('self', 'violet'), collapse_pulse: m('nova', 'violet'), anchor_beam: m('beam', 'ice'), limb_slam: m('smash', 'violet'), head_beam: m('beam', 'ice'),
+  crystal_sweep: m('rain', 'gold', 3), pillar_fall: m('rain', 'gold', 2), crownless_slam: m('smash', 'gold', 2), fragment_throw: m('volley', 'gold'), core_burst: m('nova', 'gold', 3),
+  mirror_cone: m('beam', 'teal'), delayed_line: m('beam', 'teal'), regent_split: m('summon', 'violet', 3), fold_collapse: m('rain', 'violet', 2), echo_barrage: m('rain', 'teal', 2), decoy_shard: m('bolt', 'violet'),
+  oath_combo: m('claw', 'violet'), oath_wave: m('nova', 'violet', 3), oath_stance: m('self', 'violet', 2), oath_feint: m('self', 'violet'), oath_step: m('self', 'violet'), oath_answer: m('lunge', 'violet', 2),
+  mirror_aspect: m('self', 'ice', 3), prism_beam: m('beam', 'ice'), prism_volley: m('volley', 'ice'), mirror_nova: m('nova', 'ice', 3), shatter_slam: m('smash', 'ice', 2),
+  time_wells: m('quake', 'amber', 2), time_ring: m('nova', 'amber'), echo_slash: m('claw', 'amber'), overload_charge: m('self', 'amber', 3), overload_burst: m('nova', 'amber', 3),
+  silent_note: m('bolt', 'violet'), harmony: m('buff', 'violet', 3), dirge: m('rain', 'violet', 2), voice_line: m('beam', 'ice'), voice_cone: m('cone', 'ice'), voice_ring: m('nova', 'ice'),
+  void_sweep: m('rain', 'violet', 2), void_volley: m('volley', 'violet'), void_lanes: m('quake', 'violet', 2), void_beams: m('beam', 'violet'), collapse_charge: m('self', 'violet', 3), collapse_pulse: m('nova', 'violet', 3), anchor_beam: m('beam', 'ice'), limb_slam: m('smash', 'violet'), head_beam: m('beam', 'ice'),
 };
 interface Skin { color: number; bolt: string; boltTint?: number; hit: string; hitTint?: number }
 const LOOK: Record<Look, Skin> = {
@@ -40,12 +40,28 @@ const LOOK: Record<Look, Skin> = {
   ice: { color: 0xa8e8ff, bolt: 'tf/fx_perfect', boltTint: 0xa8e8ff, hit: 'tf/hit_sora' },
   amber: { color: 0xffb040, bolt: 'tf/fx_perfect', boltTint: 0xffb040, hit: 'tf/hit_kai' },
 };
-const move = (sc: BattleScene, v: EnemyView, x: number, y: number, ms: number, ease = 'Sine.easeInOut') => Promise.all([sc.tw(v.spr, { x, y, angle: 0 }, ms, ease), sc.tw(v.shadow, { x }, ms, ease)]).then(() => undefined);
-/** where a foe action is aimed: its hero, or the middle of the party */
-function aim(sc: BattleScene, targets: string[]): Pt { const hs = targets.map(id => sc.heroes.get(id)).filter(h => !!h), list = hs.length ? hs : [...sc.heroes.values()]; return { x: list.reduce((s, h) => s + h!.bx, 0) / list.length, y: list.reduce((s, h) => s + h!.by, 0) / list.length }; }
 const shock = (sc: BattleScene, x: number, y: number, w: number, tint: number, ms = 480) => { void sc.pulse('tf/fx_shock', x, y + 4, { w0: w * 0.15, w1: w, ms, a: 0.95, tint, depth: 6, flat: 0.28, ease: 'Cubic.easeOut' }); };
 const dust = (sc: BattleScene, x: number, y: number, w: number) => { void sc.pulse('tf/fx_dust', x, y + 12, { w0: w * 0.45, w1: w, ms: 520, a: 0.75, oy: 0.92, depth: 36 }); };
 const burst = (sc: BattleScene, k: Skin, p: Pt, w: number) => { void sc.pulse(k.hit, p.x, p.y, { w0: w * 0.4, w1: w, ms: 280, tint: k.hitTint }); };
+/** How a body travels. Heavy bodies take longer and shake the floor at each footfall; agile ones snap across and leave an afterimage; floaters glide on a shallow arc. Presentation only: the engine has already settled the action. */
+export type Gait = 'heavy' | 'agile' | 'float' | 'stride';
+const GAIT: Record<string, Gait> = {
+  bruiser: 'heavy', aegis: 'heavy', citadel_bulwark: 'heavy', singularity_husk: 'heavy', warden: 'heavy', castellan: 'heavy', chronophage: 'heavy', sov_anchor: 'heavy',
+  pursuer: 'agile', flanker: 'agile', phase_harrier: 'agile', rift_mimic: 'agile', sky_lancer: 'agile', oathkeeper: 'agile',
+};
+export const gaitOf = (art: string, hover: boolean): Gait => GAIT[art] ?? (hover ? 'float' : 'stride');
+const PACE: Record<Gait, number> = { heavy: 1.3, agile: 0.72, float: 1.1, stride: 1 };
+const move = (sc: BattleScene, v: EnemyView, x: number, y: number, ms: number, ease = 'Sine.easeInOut') => {
+  const g = gaitOf(v.art, v.cfg.hover), far = Math.hypot(x - v.spr.x, y - v.spr.y) > 80, t = far ? ms * PACE[g] : ms, x0 = v.spr.x, y0 = v.spr.y;
+  if (far && !sc.reducedEffects) {
+    if (g === 'heavy') for (let k = 1; k * 230 < t; k++) sc.time.delayedCall(sc.T(k * 230), () => { if (v.ko) return; dust(sc, v.spr.x + 20, v.spr.y, v.cfg.w * 1.6); sc.shake(90, v.boss ? 0.004 : 0.0025); });
+    if (g === 'agile') for (const k of [0.25, 0.55]) sc.time.delayedCall(sc.T(t * k), () => { if (!v.ko) sc.foeGhost(v, 0x9fb0ff, 220); });
+    if (g === 'float') return Promise.all([sc.each({ t: 0 }, { t: 1 }, t, ease, f => { v.spr.setPosition(x0 + (x - x0) * f, y0 + (y - y0) * f - Math.sin(f * Math.PI) * 34); v.spr.angle = Math.sin(f * Math.PI) * (x < x0 ? -4 : 4); }), sc.tw(v.shadow, { x }, t, ease)]).then(() => { v.spr.angle = 0; });
+  }
+  return Promise.all([sc.tw(v.spr, { x, y, angle: 0 }, t, ease), sc.tw(v.shadow, { x }, t, ease)]).then(() => undefined);
+};
+/** where a foe action is aimed: its hero, or the middle of the party */
+function aim(sc: BattleScene, targets: string[]): Pt { const hs = targets.map(id => sc.heroes.get(id)).filter(h => !!h), list = hs.length ? hs : [...sc.heroes.values()]; return { x: list.reduce((s, h) => s + h!.bx, 0) / list.length, y: list.reduce((s, h) => s + h!.by, 0) / list.length }; }
 /** where a foe's shot leaves it */
 const mouth = (v: EnemyView): Pt => ({ x: v.center.x - v.cfg.w * 0.4, y: v.center.y - 6 });
 
@@ -126,6 +142,9 @@ export async function foeStrike(sc: BattleScene, c: Ctx) {
     await sc.wait(120);
   }
 }
+
+/** a foe's own colour: the look of its first staged move */
+export function foeTone(abilities: readonly string[]): number { const mv = abilities.map(a => FOE_MOVE[a]).find(Boolean); return LOOK[mv?.look ?? 'pink'].color; }
 
 export async function enemyReset(sc: BattleScene, id: string) {
   const v = sc.foe(id); if (v.ko) return; v.restTint();

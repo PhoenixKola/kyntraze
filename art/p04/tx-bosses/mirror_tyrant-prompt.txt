@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE MIRROR TYRANT, the reflective commander of the Void (upright diamond body of ice-blue and silver crystal, three floating curved mirror-shield panels, cold white core).
+cell 1 = SHATTER WIND-UP: the three mirror panels stacked together high overhead into one great blade of glass, body stretched tall.
+cell 2 = SHATTER SLAM: the stacked mirrors smashed down in front, glass splintering into a spray of ice-blue shards along the ground.
+cell 3 = NOVA WIND-UP: the mirror panels pulled in tight around the body in a closed ring, the white core glowing through them.
+cell 4 = MIRROR NOVA: the mirror panels flung outward in a wide ring, a burst of cold white refracted light radiating from the core.
+cell 5 = RECOVER: tilted and dim, the mirror panels hanging low and cracked, one panel resting on the ground.
+cell 6 = ROAR: body flared tall, mirrors spread like a crown behind it, beams of cold light reflecting between them.
+cell 7 = DEFEAT 1: the diamond body cracking down the middle, mirror panels falling and shattering.
+cell 8 = DEFEAT 2: collapsing into a heap of broken mirror glass, a faint dying core light inside.
+Row 1 = cells 1-4, row 2 = cells 5-8.

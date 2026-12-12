@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE SOVEREIGN OF THE VOID, the last sovereign (a vast hovering armoured torso of black-violet armour with pale-lilac trim, a crown of seven blades, three halo rings, a white-lilac chest core).
+cell 1 = LANES WIND-UP: rearing up, both giant hands raised high with claws spread, the crown blades flaring, halos tilting.
+cell 2 = VOID LANES: both hands slammed down in front, three straight lanes of violet void energy tearing forward along the ground.
+cell 3 = COLLAPSE WIND-UP: curled inward, arms crossed over the chest, the core drawing in a spiral of dark void light, halos contracting.
+cell 4 = COLLAPSE PULSE: arms flung wide, a vast ring of white-lilac void energy blasting out from the core.
+cell 5 = RECOVER: slumped forward, hands hanging low, the crown dimmed, the core flickering, halos sagging.
+cell 6 = ROAR: head thrown back, crown blades blazing white, halos spinning wide, hands raised in a sovereign gesture.
+cell 7 = DEFEAT 1: armour plates breaking away, the crown blades snapping, the core fracturing.
+cell 8 = DEFEAT 2: the torso collapsing into drifting black-violet armour fragments, the halos broken, the core gone dark.
+Row 1 = cells 1-4, row 2 = cells 5-8.

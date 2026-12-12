@@ -13,7 +13,7 @@ import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
 import { CHOREO, EXTRA_FX, hitKey, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
 import { accentKeys } from '../../presentation/accents';
-import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
+import { enemyReset, foeStrike, foeSupport, foeTone, foeWindup } from './foeMoves';
 import { FOE_ART } from './foeArt';
 import { FamiliarView, famFuseKey, famFxKey, famKey, famUrl, type FamSheet } from './familiarView';
 import { Mantle } from './overdrive';
@@ -175,6 +175,8 @@ export class BattleScene extends Phaser.Scene {
   focusHome() { return this.unfocus(); }
   /** a tinted copy of the hero's current frame (afterimages and summons) */
   copyOf(h: HeroView, x: number, y: number, tint: number, alpha: number): Phaser.GameObjects.Sprite { const f = h.frameNow(); return this.add.sprite(x, y, f.key, f.frame).setOrigin(f.ox, f.oy).setTint(tint).setAlpha(alpha).setDepth(9 + y / 1000); }
+  /** a fading tinted copy of a foe's current frame: the trail of an agile body */
+  foeGhost(v: EnemyView, tint: number, ms: number) { if (this.ctl.settings.reduced) return; const g = this.add.sprite(v.spr.x, v.spr.y, v.spr.texture.key, v.spr.frame.name).setOrigin(v.spr.originX, v.spr.originY).setScale(v.spr.scaleX, v.spr.scaleY).setFlipX(true).setTint(tint).setAlpha(0.45).setBlendMode(Phaser.BlendModes.ADD).setDepth(v.spr.depth - 0.01); this.tweens.add({ targets: g, alpha: 0, duration: this.T(ms), onComplete: () => g.destroy() }); }
   ghost(h: HeroView, ms: number, tint: number) { if (this.ctl.settings.reduced) return; const g = this.copyOf(h, h.x, h.y, tint, 0.55); this.tweens.add({ targets: g, alpha: 0, duration: this.T(ms), onComplete: () => g.destroy() }); }
   /** A bloom on the moment, not the screen: a soft tinted glow centred where the camera is looking (or `at`), peaking well short of white so the blow it marks stays visible. Never a full-frame wash. */
   camFlash(ms: number, r: number, g: number, b: number, at?: { x: number; y: number }) {
@@ -206,6 +208,7 @@ export class BattleScene extends Phaser.Scene {
   }
   banner(text: string, color = '#ffd98a', sub = '', size = 46) {
     const t = this.add.text(PX(SW / 2), PY(196), text, { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: `${size}px`, color, stroke: '#0a0f14', strokeThickness: 8 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0).setScale(1.25);
+    const room = this.scale.width * 0.92; if (t.width > room) t.setFontSize(Math.floor(size * room / t.width));
     const u = sub ? this.add.text(PX(SW / 2), PY(238), sub, { fontFamily: FONT, resolution: RES, fontSize: '20px', color: '#cfe7ee', stroke: '#0a0f14', strokeThickness: 5 }).setOrigin(0.5).setDepth(70).setScrollFactor(0).setAlpha(0) : null;
     this.tweens.add({ targets: [t, ...(u ? [u] : [])], alpha: 1, scale: 1, duration: this.T(260), ease: 'Back.easeOut' }); this.time.delayedCall(this.T(1300), () => this.tweens.add({ targets: [t, ...(u ? [u] : [])], alpha: 0, duration: 380, onComplete: () => { t.destroy(); u?.destroy(); } }));
   }
@@ -454,9 +457,26 @@ export class BattleScene extends Phaser.Scene {
     if (h) { h.ko = true; this.say(MOMENT.heroDown); this.float(h.x, h.y - 150, 'DOWN', { color: '#ff8f80', size: 26 }); await h.play('Death'); return; }
     if (!f) return; f.ko = true; const c = f.center, boss = f.boss;
     this.say(boss ? MOMENT.bossDown : MOMENT.foeDown); f.shine(1); this.hitstop(boss ? 220 : 60); f.deathFrame(0);
-    for (let i = 0; i < f.cfg.frames.death.length; i++) { f.deathFrame(i); if (boss) { void this.pulse('ef-death-burst', c.x + (i - 1) * 60, c.y + 20, { w0: 80, w1: 260, ms: 420 }); this.shake(220, 0.008); } await this.wait(boss ? 280 : 90); }
+    if (boss) await this.bossFall(f, id);
+    else for (let i = 0; i < f.cfg.frames.death.length; i++) { f.deathFrame(i); await this.wait(90); }
     void this.pulse('ef-death-burst', c.x, c.y + (boss ? 60 : 20), { w0: 80, w1: f.cfg.w * 2.2, ms: 480 }); void this.pulse('tf/fx_dust', f.x, f.y + 12, { w0: f.cfg.w, w1: f.cfg.w * 2.6, ms: 520, a: 0.7, oy: 0.92, depth: 36 });
     await Promise.all([this.tw(f.spr, { alpha: 0, y: f.spr.y + 8 }, boss ? 620 : 400), this.tw(f.shadow, { alpha: 0 }, boss ? 620 : 400)]); f.spr.setVisible(false); this.shake(160, 0.004);
+  }
+  /** A boss falls on its own authored frames: the camera closes in, it staggers with cracks of its own colour, collapses, and only then dissolves. */
+  private async bossFall(f: EnemyView, id: string) {
+    const tone = foeTone(ENEMIES[this.defOf(id)].abilities), c = f.center, d = f.cfg.frames.death, calm = this.ctl.settings.reduced;
+    await this.focus(f.x - 40, c.y, 1.12, 360);
+    for (let i = 0; i < d.length; i++) {
+      f.deathFrame(i); f.shine(0.8, tone);
+      if (i === 0) for (let k = 0; k < 4; k++) this.time.delayedCall(this.T(k * 110), () => void this.pulse('tf/fx_perfect', c.x + ((k * 53) % 120) - 60, c.y + ((k * 37) % 100) - 60, { w0: 30, w1: 110, ms: 300, tint: tone }));
+      void this.pulse('ef-death-burst', c.x + (i - 1) * 50, c.y + 20, { w0: 80, w1: 240, ms: 420 });
+      if (!calm) this.motes(c, tone, 10 + i * 6, 'out', 520);
+      this.shake(i === d.length - 1 ? 380 : 220, i === d.length - 1 ? 0.011 : 0.007);
+      await this.wait(i === 0 ? 560 : 460);
+    }
+    void this.pulse('tf/fx_shock', f.x, f.y + 4, { w0: 80, w1: f.cfg.w * 4, ms: 620, a: 0.8, tint: tone, depth: 6, flat: 0.28 });
+    this.camFlash(260, (tone >> 16) & 255, (tone >> 8) & 255, tone & 255, c);
+    void this.focusHome();
   }
   /** a mark arrives from above and settles on its owner's head */
   private attachMark(id: string, status: string) { const d = STATUS_FX[status], v = this.viewPos(id); if (!d?.fx) return; this.say(MOMENT.mark); const m = this.img(d.fx, v.x - 30, v.y - 190, { w: d.size * 2.6, a: 0 }), k = m.scaleX / 2.6; void this.tw(m, { x: v.x, y: v.y - 62, scaleX: k, scaleY: k, alpha: 1 }, 260, 'Cubic.easeIn').then(() => this.tw(m, { scaleX: k * 1.7, scaleY: k * 1.7, alpha: 0 }, 200)).then(() => m.destroy()); }

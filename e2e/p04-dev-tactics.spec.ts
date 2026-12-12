@@ -4,8 +4,8 @@ import { p04RunDir, report } from './p04-run';
 /* P04 Tactics review films. Labelled QA (?qa=1, Practice > training): survival and ready resources are arranged on the controller's state between commands; every action
    is a real command (ctl.choose) played by the real scene at Standard pace with auto timing. Stills every frame-ish into test-results/p04-<run>/tx-<set>/, plus a video.
    P04_TX=kai,ren,sora,vex,astra,arts,foes (default kai). */
-type Actor = { id: string; defId: string; side: string; hp: number; maxHp: number; energy: number; drive: number; form: number; formLeft: number; cooldowns: Record<string, number>; nextAct: number; ult: number; famCd: number; od: number; brk: { cur: number; max: number } | null };
-type Q = { ctl: { mode: string; prompt: { elapsed: number; live: boolean; kinds: string[] } | null; choose: (c: { ability: string; target?: string; form?: number }) => string | null; abilities: () => { id: string; target: string }[]; state: { active: string | null; link: number; actors: Actor[] } } };
+type Actor = { id: string; defId: string; side: string; hp: number; maxHp: number; energy: number; drive: number; form: number; formLeft: number; cooldowns: Record<string, number>; nextAct: number; ult: number; famCd: number; od: number; brk: { cur: number; max: number } | null; ko: boolean; partOf: string | null; intent: { ability: string; targets: string[] } | null; queued: string | null; spent: string[] };
+type Q = { ctl: { mode: string; prompt: { elapsed: number; live: boolean; kinds: string[] } | null; choose: (c: { ability: string; target?: string; form?: number }) => string | null; abilities: () => { id: string; target: string }[]; state: { tick: number; active: string | null; link: number; actors: Actor[] } } };
 const SETS = (process.env.P04_TX ?? 'kai').split(',').filter(Boolean);
 const FORMS: Record<string, number> = { kai: 4, ren: 3, sora: 3, vex: 3, astra: 3 };
 const ARTS: Record<string, [string[], [string, string][]]> = {
@@ -16,9 +16,23 @@ const ARTS: Record<string, [string[], [string, string][]]> = {
 };
 const NO_TARGET = new Set(['self', 'all', 'ally', 'fallen']);
 const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as unknown as { __TX_QA__?: Q }).__TX_QA__?.ctl.mode === mm, m, { timeout: 120000 });
-async function open(page: Page, encounter: string, party: string[]) {
+const BOSSES: [string, string][] = [['gloam', 'oathkeeper'], ['ashen', 'mirror_tyrant'], ['aetherfall', 'castellan'], ['aetherfall', 'hollow_choir'], ['paradox', 'paradox_regent'], ['paradox', 'chronophage'], ['paradox', 'void_sovereign']];
+const FRIENDLY = ['cantor_rally', 'bulwark_bastion', 'harmony'];
+const OWN = ['stalker_coil', 'breaker_raise', 'aegis_raise', 'lance_lock', 'scribe_inscribe', 'harrier_blink', 'seraph_vanish', 'regent_split', 'oath_stance', 'oath_feint', 'oath_step', 'mirror_aspect', 'overload_charge', 'collapse_charge'];
+const ALL = ['shard_volley', 'breaker_slam', 'sigil_pulse', 'husk_well', 'fracture_quake', 'seraph_ring', 'seraph_spiral', 'crystal_sweep', 'pillar_fall', 'core_burst', 'fold_collapse', 'echo_barrage', 'oath_wave', 'prism_volley', 'mirror_nova', 'time_wells', 'time_ring', 'overload_burst', 'dirge', 'voice_ring', 'void_sweep', 'void_lanes', 'void_beams', 'collapse_pulse'];
+/** the foe acts now with this move (same targeting as the B41 adversaries spec); everyone survives */
+async function forceFoe(page: Page, foe: string, ab: string) {
+  await wait(page, 'command');
+  await page.evaluate(({ id, ab, F, O, A }) => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl, s = c.state;
+    for (const a of s.actors) { if (a.ko) continue; a.hp = a.maxHp = 100000; if (a.side === 'hero') { a.energy = 100; a.cooldowns = {}; } else { a.nextAct = s.tick + 100000; if (a.brk) a.brk.cur = a.brk.max = 1e6; } }
+    const f = s.actors.find(a => a.id === id)!, heroes = s.actors.filter(a => a.side === 'hero' && !a.ko).map(a => a.id), foes = s.actors.filter(a => a.side === 'enemy' && !a.ko).map(a => a.id);
+    f.intent = { ability: ab, targets: F.includes(ab) ? foes : O.includes(ab) ? [f.id] : A.includes(ab) ? heroes : [heroes[0]] }; f.queued = null; f.spent = []; f.nextAct = s.tick; c.choose({ ability: 'guard' }); }, { id: foe, ab, F: FRIENDLY, O: OWN, A: ALL });
+  await page.waitForTimeout(500); await wait(page, 'command');
+}
+async function open(page: Page, encounter: string, party: string[], realm?: string) {
   await page.goto('/?qa=1'); await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-opt-training').check();
   await page.getByTestId('tx-opt-timing').click(); await page.getByTestId('tx-opt-timing-auto').click();
+  if (realm) await page.getByTestId(`tx-arena-${realm}`).click();
   await page.getByTestId(`tx-card-${encounter}`).click(); if (!party.includes('kai')) await page.getByTestId('tx-hero-kai').click(); for (const h of party) if (h !== 'kai') await page.getByTestId(`tx-hero-${h}`).click();
   await page.getByTestId('tx-begin').click(); await wait(page, 'command'); await page.waitForTimeout(1200);
 }
@@ -35,7 +49,7 @@ async function film(page: Page, dir: string, act: (frame: () => number) => Promi
   await act(() => i); done = true; await loop; return i;
 }
 for (const set of SETS) test(`tactics film: ${set}`, async ({ browser }) => {
-  test.setTimeout(900_000); const dir = `${p04RunDir()}/tx-${set}`; mkdirSync(dir, { recursive: true });
+  test.setTimeout(set === 'bosses' ? 2_400_000 : 900_000); const dir = `${p04RunDir()}/tx-${set}`; mkdirSync(dir, { recursive: true });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } }); const page = await ctx.newPage();
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const marks: Record<string, number> = {};
@@ -52,6 +66,21 @@ for (const set of SETS) test(`tactics film: ${set}`, async ({ browser }) => {
     } else if (ARTS[set]) {
       const [party, moves] = ARTS[set]; await open(page, 'patrol', party);
       for (const [h, a] of moves) await cast(page, h, { ability: a }, marks, frame);
+    } else if (set === 'bosses') {
+      for (const [realm, enc] of BOSSES.filter(([, e]) => !process.env.P04_BOSSES || process.env.P04_BOSSES.split(',').includes(e))) {
+        await open(page, enc, ['kai', 'ren', 'sora'], realm);
+        const core = await page.evaluate(() => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.state.actors.find(a => a.side === 'enemy' && !a.partOf)!);
+        const abilities = await page.evaluate(async id => { const m = await import(/* @vite-ignore */ '/src/tactics/content/foes.ts' as string); return (m as { ENEMIES: Record<string, { abilities: string[] }> }).ENEMIES[id].abilities; }, core.defId);
+        for (const ab of abilities) { marks[`${enc}:${ab}`] = frame(); await forceFoe(page, core.id, ab); }
+        marks[`${enc}:fall`] = frame();
+        for (let k = 0; k < 48; k++) {
+          await page.waitForFunction(() => ['command', 'over'].includes((window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.mode), undefined, { timeout: 120000 }); if (await page.evaluate(() => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.mode) === 'over') break;
+          await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl, s = c.state; for (const a of s.actors) { if (a.ko) continue; if (a.side === 'hero') { a.hp = a.maxHp = 100000; a.energy = 100; a.cooldowns = {}; } else { a.nextAct = 1e9; if (a.brk) a.brk.cur = a.brk.max = 1e6; } }
+            const t = s.actors.filter(a => a.side === 'enemy' && !a.ko).sort((a, b) => (a.partOf ? 0 : 1) - (b.partOf ? 0 : 1))[0]; if (!t) return; t.hp = 1; const me = s.actors.find(a => a.id === s.active)!; c.choose({ ability: `${me.defId}_attack${me.form}`, target: t.id }); });
+          await page.waitForTimeout(400);
+        }
+        await page.waitForTimeout(3200);
+      }
     } else if (set === 'foes') {
       for (const enc of ['patrol', 'warden']) {
         await open(page, enc, ['kai', 'ren']);

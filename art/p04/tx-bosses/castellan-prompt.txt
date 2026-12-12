@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE CROWNLESS CASTELLAN, the ruined celestial guardian of Aetherfall (sandstone and gold plate armour, two giant gauntlets, glowing amber chest core, floating halo fragments).
+cell 1 = SLAM WIND-UP: both giant gauntlets raised high above the broken head, fingers locked together, torso arched back, amber core blazing, halo fragments lifting.
+cell 2 = SLAM RELEASE: both gauntlets smashed into the ground in front, body bent forward over them, sandstone cracks and gold sparks bursting from the impact point.
+cell 3 = CORE WIND-UP: chest plates hinged open like doors, arms spread wide and low, the amber core swelling bright, fragments orbiting tight.
+cell 4 = CORE BURST: chest wide open venting a wave of amber light straight forward, arms thrown back, head tilted up.
+cell 5 = RECOVER: sagging on one knee, one gauntlet planted on the ground, chest plates hanging open and the core dim and exposed, steam venting from the cracks.
+cell 6 = ROAR: standing tall, arms spread wide, head thrown back, every halo fragment flared outward in a ring, core blazing.
+cell 7 = DEFEAT 1: staggering backward, armour plates splitting off and falling, the core flickering and cracking.
+cell 8 = DEFEAT 2: collapsed onto both knees, crumbling into sandstone rubble from the shoulders down, the dark core cracked and dead.
+Row 1 = cells 1-4, row 2 = cells 5-8.

@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE HOLLOW CHOIR silent core (a dark floating sphere of pale-lilac light inside several hollow ring-halos, a cracked mouthless mask-like face, soft violet glow).
+cell 1 = DIRGE WIND-UP: the halo rings lifted high and tilted upward like a bell, the mask turned up, violet light gathering above.
+cell 2 = DIRGE RELEASE: the rings slammed down level, dark violet sound waves raining downward and forward from them.
+cell 3 = HARMONY WIND-UP: the rings drawn tight around the sphere into a closed shell, the mask calm, eyes closed.
+cell 4 = HARMONY RELEASE: the rings spread wide and spinning, soft lilac light radiating outward in calm concentric waves.
+cell 5 = RECOVER: sagging lower, rings tilted and dim, the mask cracked further and dark.
+cell 6 = ROAR: the mask's cracks blazing with violet light, the rings flung into a huge spread halo, the sphere pulsing.
+cell 7 = DEFEAT 1: the rings splitting apart and drifting away, the mask cracking open.
+cell 8 = DEFEAT 2: the mask breaking into floating pieces, the sphere fading into a faint violet mist with ring fragments.
+Row 1 = cells 1-4, row 2 = cells 5-8.

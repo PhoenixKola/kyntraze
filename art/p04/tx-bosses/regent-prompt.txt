@@ -1,0 +1,14 @@
+Original 2D game art for the turn-based game KYNTRAZE: FRACTURE TACTICS. Chunky pixel-art style matching the reference images exactly: clean dark 3-4 px outline, cel-shaded two-tone shading, crisp hard edges, no soft gradients, no blur, readable at small size. The reference images show THIS EXACT boss in its rest pose and its existing attack: keep the identical design, palette, proportions, scale and identity in every cell; same facing (body FACING RIGHT, east), seen from the same slightly raised three-quarter angle. Grounded bosses keep their feet on one common ground line at the bottom of every cell; floating bosses keep the same hover height. SAME SCALE in every cell.
+
+Layout: EXACTLY 8 cells on flat pure magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, nothing cropped, generous margin. No text, no labels, no grid lines, no ground shadow, no watermark, NO magenta anywhere in the subject. Wide 16:9 canvas.
+
+CHARACTER: THE PARADOX REGENT, the monarch of folded space (split-diamond body of violet and teal crystal, floating crown of shards, long origami-folded cloak, teal core).
+cell 1 = FOLD WIND-UP: both arms raised high, a square teal mirror-rift folding open above the head, the cloak fanning upward.
+cell 2 = FOLD COLLAPSE: arms swept down in front, the cloak and the rift folding shut with teal shard fragments raining forward.
+cell 3 = SPLIT WIND-UP: body turned sideways, the cloak spreading into a wide fan of mirror panels, one hand on the core.
+cell 4 = SPLIT RELEASE: the body visibly splitting into two offset translucent mirror silhouettes of itself, one stepping forward.
+cell 5 = RECOVER: bent forward, one hand over the dimmed core, the crown fragments drooping low and the cloak hanging limp.
+cell 6 = ROAR: arms flung wide, the crown of shards flared into a large halo, the cloak billowing upward like unfolding wings.
+cell 7 = DEFEAT 1: reeling back, the cloak tearing into folded paper-like crystal strips, the core cracking.
+cell 8 = DEFEAT 2: folding in on itself, half the body already collapsed into a small cluster of falling violet and teal shards.
+Row 1 = cells 1-4, row 2 = cells 5-8.
