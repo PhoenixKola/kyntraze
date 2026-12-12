@@ -4,7 +4,7 @@ import { activeOf, bindChance, canUse, fleeChance, forecast, legalCommands, repl
 import { chooseCommand, chooseReplacement } from '../core/ai';
 import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
-import { SPECIES_BY_ID } from '../content/species';
+import { ECHOES, SPECIES_BY_ID } from '../content/species';
 import { motionOf } from '../content/motion';
 import { type AnimKind, type StageAnim, stageAction } from './stageAction';
 import type { Options } from '../core/progress';
@@ -30,11 +30,13 @@ function Countdown({ deadline }: { deadline: number | null }) {
 }
 export function Battle({ start, mood, options, title, seed, canBind, onDone, onItemsChange, net }: { start: BattleState; mood: Mood; options: Options; title: string; seed: number; canBind: boolean; onDone: (final: BattleState) => void; onItemsChange?: (items: Record<string, number>) => void; net?: BattleNet }) {
   const [st, setSt] = useState<BattleState>(start), [disp, setDisp] = useState<Disp>(() => snap(start)), [line, setLine] = useState<string>(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
-  const [busy, setBusy] = useState(false), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnimRaw] = useState<StageAnim | null>(null);
+  const [reveal, setReveal] = useState(() => !options.reducedMotion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) && ECHOES.includes(activeOf(start, 1).species));
+  const [busy, setBusy] = useState(reveal), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnimRaw] = useState<StageAnim | null>(null);
   const animSeq = useRef(0), lastBeat = useRef<[number, number]>([0, 0]), setAnim = (a: { side: 0 | 1; kind: AnimKind } | null) => { if (a) lastBeat.current[a.side] = ++animSeq.current; setAnimRaw(a && { ...a, n: animSeq.current }); };
   const [bound, setBound] = useState<null | 'held' | 'taken'>(null), [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string; sig?: boolean } | null>(null);
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => { if (!reveal) return; const f = activeOf(start, 1); setLine(`The sky splits. ${f.nick} descends!`); sfx('evolve'); const t = setTimeout(() => { setReveal(false); setBusy(false); setLine(start.rules.wild ? `A wild ${f.nick} appears!` : `${start.sides[1].name} wants to battle!`); }, 3600); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
   const stillMotion = options.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const me = activeOf(st, 0), foe = activeOf(st, 1), mySp = SPECIES_BY_ID[me.species], foeSp = SPECIES_BY_ID[foe.species];
@@ -157,7 +159,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
         {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" data-bind={bound ?? undefined} data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-reveal={reveal || undefined} data-bind={bound ?? undefined} data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/>{reveal && <div className="bs-echo-pillar" aria-hidden><i/><i/><i/></div>}<RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
     </section>
     <section className="bs-field me" aria-label="Your creature">
       <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><RigCreature key={`${me.species}:${lastBeat.current[0]}`} id={me.species} url={creatureUrl(me.species)} alt={mySp.name} facing="right" className="bs-creature bs-fighter me" style={{ ['--sc' as string]: mySp.scale }} action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} motion={motionOf(me.species, mySp.family)} still={stillMotion}/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
@@ -166,6 +168,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
         <div className="bs-energy"><AffIcon a="storm" size={13} title="Energy"/><Bar value={disp.energy[0]} max={100} kind="energy" label="Energy"/><b>{disp.energy[0]}</b></div>
         <div className="bs-pips" aria-label="Your team">{reserve(0).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div></div>
     </section>
+    {reveal && <div className="bs-echo-banner" data-testid="bs-echo-reveal" style={{ ['--aff' as string]: FX_COLOR(foeSp.aff), ['--len' as string]: foeSp.name.length }}><small>Legendary Echo</small><b>{foeSp.name}</b>{!st.rules.wild && <span>{title}</span>}</div>}
     <div className="bs-fx" aria-hidden>{fx.map(f => <FxView key={f.id} f={f}/>)}</div>
     <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">{line}</div>
     {shown && <aside className="bs-log" aria-label="Battle log"><header><b>Battle log</b><button type="button" onClick={() => setShown(false)} aria-label="Close log">✕</button></header><div className="bs-log-body" ref={logRef}>{log.length === 0 && <p className="empty">Nothing has happened yet.</p>}{log.slice(-30).map((l, i, a) => <p key={i} className={i === a.length - 1 ? 'new' : ''}>{l}</p>)}</div></aside>}

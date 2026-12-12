@@ -4,7 +4,7 @@ import { SPECIES } from '../../beasts/content/species';
 import { motionOf } from '../../beasts/content/motion';
 import { stageAction } from '../../beasts/ui/stageAction';
 
-const css = readFileSync('src/beasts/beasts.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = readFileSync('src/beasts/beasts.css', 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const FAMILIES = ['prowl', 'heavy', 'hover', 'serpent', 'skitter', 'graceful'] as const;
 const ACTIONS = ['attack', 'cast', 'hurt', 'down'] as const;
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), body: m[2] })).filter(r => !r.sel.startsWith('@') && !/^\d|^from|^to/.test(r.sel));
@@ -20,6 +20,7 @@ function resolve(family: string, action: string) {
       const m = /^\.bs-stage((?:\[data-[a-z]+(?:="[a-z]+")?\])+) \.bs-fighter$/.exec(sel);
       if (!m) continue;
       const attrs = [...m[1].matchAll(/\[data-([a-z]+)(?:="([a-z]+)")?\]/g)];
+      if (attrs.some(([, k]) => k !== 'motion' && k !== 'action')) continue; // gated on another stage state (bind, reveal) that a plain beat never carries
       const ok = attrs.every(([, k, v]) => v === undefined || (k === 'motion' ? v === family : k === 'action' ? v === action : false));
       const anim = /animation:\s*([^;]+)/.exec(r.body)?.[1].trim();
       if (!ok || !anim) continue;
