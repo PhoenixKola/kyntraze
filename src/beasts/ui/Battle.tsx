@@ -1,11 +1,12 @@
 /** Battle screen. The engine resolves a whole turn at once; this component replays its typed events one by one so health, energy and statuses move the way the player sees them. */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { activeOf, bindChance, canUse, fleeChance, forecast, legalCommands, replaceFainted, resolveTurn, type BattleState, type Command, type Ev } from '../core/battle';
 import { chooseCommand, chooseReplacement } from '../core/ai';
 import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { SPECIES_BY_ID } from '../content/species';
 import { motionOf } from '../content/motion';
+import { type AnimKind, type StageAnim, stageAction } from './stageAction';
 import type { Options } from '../core/progress';
 import { hash32 } from '../core/rng';
 import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt } from './kit';
@@ -28,7 +29,8 @@ function Countdown({ deadline }: { deadline: number | null }) {
 }
 export function Battle({ start, mood, options, title, seed, canBind, onDone, onItemsChange, net }: { start: BattleState; mood: Mood; options: Options; title: string; seed: number; canBind: boolean; onDone: (final: BattleState) => void; onItemsChange?: (items: Record<string, number>) => void; net?: BattleNet }) {
   const [st, setSt] = useState<BattleState>(start), [disp, setDisp] = useState<Disp>(() => snap(start)), [line, setLine] = useState<string>(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
-  const [busy, setBusy] = useState(false), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnim] = useState<{ side: 0 | 1; kind: 'attack' | 'hurt' | 'faint' | 'cast' } | null>(null);
+  const [busy, setBusy] = useState(false), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnimRaw] = useState<StageAnim | null>(null);
+  const animSeq = useRef(0), lastBeat = useRef<[number, number]>([0, 0]), setAnim = (a: { side: 0 | 1; kind: AnimKind } | null) => { if (a) lastBeat.current[a.side] = ++animSeq.current; setAnimRaw(a && { ...a, n: animSeq.current }); };
   const [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string; sig?: boolean } | null>(null);
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -118,6 +120,8 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   }, [st, play, settle, net]);
   useEffect(() => { if (st.phase === 'replace' && st.need[0] && !busy && menu !== 'switch') setMenu('switch'); }, [st, busy, menu]);
   useEffect(() => { if (!anim) return; const t = setTimeout(() => setAnim(null), 600); return () => clearTimeout(t); }, [anim]);
+  // a beat belongs to the creature it was played on: a replacement never inherits the previous fighter's faint or recoil
+  useLayoutEffect(() => { setAnimRaw(null); }, [disp.active[0], disp.active[1]]);
 
   const legal = useMemo(() => legalCommands(st, 0), [st]); const moveCards = me.moves.map((_, slot) => ({ slot, fc: forecast(st, 0, slot)!, use: canUse(me, slot) }));
   const canSwitch = legal.some(c => c.t === 'switch'), bagItems = Object.entries(st.sides[0].items).filter(([k, n]) => n > 0 && ITEM[k] && ITEM[k].kind !== 'seal' && ITEM[k].kind !== 'care' && ITEM[k].kind !== 'key' && legal.some(c => c.t === 'item' && c.item === k));
@@ -135,14 +139,14 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
     <header className="bs-btop"><div className="bs-bplate"><span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : 'Keeper battle'}</span><b>{canBind ? title.replace(/^an? wild /i, '') : title}</b></div><span className="bs-turn"><small>Turn</small><b>{disp.turn}</b></span>{net && <Countdown deadline={net.deadline}/>}<span className="bs-spacer"/>
       <button type="button" className="bs-mini" onClick={() => setShown(s => !s)} aria-pressed={shown}>Log</button>
       <button type="button" className="bs-mini" onClick={() => setSpeed(s => (s === 1 ? 2 : 1))} aria-label={`Battle speed ${speed}x`}>{speed}×</button></header>
-    <section className={`bs-field foe ${anim?.side === 1 ? `anim-${anim.kind}` : ''} ${disp.fainted[1][disp.active[1]] ? 'down' : ''}`} aria-label="Opponent">
+    <section className="bs-field foe" aria-label="Opponent">
       <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
         {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" data-motion={motionOf(foe.species, foeSp.family)} ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><CreatureImg id={foe.species} facing="left" className="bs-fighter foe" scale/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+      <div className="bs-stage" data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/><CreatureImg key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} facing="left" className="bs-fighter foe" scale/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
     </section>
-    <section className={`bs-field me ${anim?.side === 0 ? `anim-${anim.kind}` : ''} ${disp.fainted[0][disp.active[0]] ? 'down' : ''}`} aria-label="Your creature">
-      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><CreatureImg id={me.species} facing="right" className="bs-fighter me" scale/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
+    <section className="bs-field me" aria-label="Your creature">
+      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><CreatureImg key={`${me.species}:${lastBeat.current[0]}`} id={me.species} facing="right" className="bs-fighter me" scale/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
       <div className="bs-plate me" data-testid="me-plate"><div className="bs-plate-top"><b>{mine.f.nick}</b><span>Lv {mine.f.level}</span><AffChip a={mySp.aff}/></div><Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health"/>
         <div className="bs-plate-sub"><span>{Math.max(0, mine.hp)}/{mine.f.max.hp}</span><span className="bs-sts">{disp.st[0].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[0] && <i title="Ward">🛡</i>}</span></div>
         <div className="bs-energy"><AffIcon a="storm" size={13} title="Energy"/><Bar value={disp.energy[0]} max={100} kind="energy" label="Energy"/><b>{disp.energy[0]}</b></div>

@@ -11,5 +11,6 @@ export const astra = defineCharacter({
     { form: 'astra.base', sheet: 'orvath_f0', accent: 0xe0b24a, edge: 0xfff2c8 }, { form: 'astra.dominion', sheet: 'orvath_f1', accent: 0x6fd0c8, edge: 0xe8fff8 }, { form: 'astra.empress', sheet: 'orvath_f2', accent: 0xffc94a, edge: 0xfffbe8 }] },
   fusion: { id: 'orvath-fusion', name: 'Infinite Horizon', forms: [], art: 'fam/fuse_orvath' },
   abilities: ['astra.orbital-shards', 'astra.gravity-crush', 'astra.orbit-blades', 'astra.event-horizon', 'astra.worldbreaker'],
+  presentation: { accents: { folders: ['core-astra', 'core-astra-f1'], byForm: [0, 1, 0], names: ['vortex', 'horizon', 'implode', 'sigil', 'blade', 'streak', 'burst', 'inflow'], beats: { contact: 'blade', heavy: 'implode', finish: 'burst', cast: 'streak', gather: 'inflow', ground: 'vortex' }, flat: ['vortex', 'sigil'], rise: [] } },
   modes: { rush: { role: 'action-hero' }, nexus: { role: 'avatar' }, beasts: { role: 'echo-link' }, arena: { role: 'athlete' }, convergence: { role: 'recruit-unit' }, legends: { role: 'champion' }, tactics: { role: 'party-recruit' } },
 });

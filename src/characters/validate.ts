@@ -1,5 +1,5 @@
 /** Structural and cross-reference validation. Returns actionable issues (`hero / form / field: expected / observed`); never throws except via `assertValid`. */
-import { FORM_RE, ID_RE, MODE_IDS, RESERVED, ROLE_OF, type CharacterDef } from './model';
+import { ACCENT_BEATS, FORM_RE, ID_RE, MODE_IDS, RESERVED, ROLE_OF, type CharacterDef } from './model';
 export interface Issue { hero: string; where: string; message: string }
 const hex = /^#[0-9a-fA-F]{6}$/, safePath = (p: string) => typeof p === 'string' && p.length > 0 && p.length < 140 && !p.startsWith('/') && !p.includes('..') && !p.includes('\\') && /^[A-Za-z0-9_./-]+$/.test(p);
 export function validateDefs(defs: readonly CharacterDef[]): Issue[] {
@@ -45,6 +45,16 @@ export function validateDefs(defs: readonly CharacterDef[]): Issue[] {
       if (why !== undefined && !(typeof why === 'string' && why.trim().length >= 8)) push(h, `staged.${m}`, 'a staged mode needs a reason of at least eight characters');
     }
     for (const m of Object.keys(c.staged ?? {})) if (!(MODE_IDS as readonly string[]).includes(m)) push(h, 'staged', `unknown mode "${m}"`);
+    const ac = c.presentation?.accents;   // optional; when authored it must be complete, so a promised accent is never silently missing
+    if (ac) {
+      const name = /^[a-z][a-z0-9_]{0,23}$/, folder = /^[a-z][a-z0-9-]{1,40}$/;
+      if (!ac.folders.length || ac.folders.some(f => !folder.test(f))) push(h, 'presentation.accents.folders', `expected 1+ folder names matching ${folder}, observed ${JSON.stringify(ac.folders)}`);
+      if (ac.byForm.length !== c.forms.length) push(h, 'presentation.accents.byForm', `expected one entry per form (${c.forms.length}), observed ${ac.byForm.length}`);
+      if (ac.byForm.some(i => !Number.isInteger(i) || i < 0 || i >= ac.folders.length)) push(h, 'presentation.accents.byForm', `every entry must index folders (0..${ac.folders.length - 1}), observed ${JSON.stringify(ac.byForm)}`);
+      if (!ac.names.length || ac.names.some(n => !name.test(n)) || new Set(ac.names).size !== ac.names.length) push(h, 'presentation.accents.names', 'expected unique element names');
+      for (const b of ACCENT_BEATS) if (!ac.names.includes(ac.beats[b])) push(h, `presentation.accents.beats.${b}`, `expected one of the element names, observed "${ac.beats[b]}"`);
+      for (const k of ['flat', 'rise'] as const) for (const n of ac[k] ?? []) if (!ac.names.includes(n)) push(h, `presentation.accents.${k}`, `"${n}" is not one of the element names`);
+    }
   }
   return out;
 }

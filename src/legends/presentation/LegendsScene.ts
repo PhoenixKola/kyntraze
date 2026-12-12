@@ -4,7 +4,7 @@ import { grayKey } from '../../game/render/vexTint';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import { isPainted, revealOf } from '../../tactics/presentation/choreo';
-import { accentLook, coreKey, type Beat } from '../../tactics/presentation/accents';
+import { accentLook, beatKeys, coreKey, type Beat } from '../../presentation/accents';
 import { CARD } from '../content/cards';
 import type { Clash, GameEvent, Side, Snap, SnapUnit } from '../core/types';
 import { Actor, fxFrames, fxImages, mantleKeys, resetFamLooks, sheetsFor } from './Actor';
@@ -20,8 +20,7 @@ const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0x
 /** the effect art a state draws: its blow, its arrival and its beast */
 const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...mantleKeys(def), ...accentFx(def)]; };
 /** the hero's own Phase 03 elements for the beats a champion state plays (contact, heavy blow, cast, gathering, ground, finish) */
-const BEATS: Beat[] = ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'];
-const accentFx = (def: string): string[] => { const c = CARD[def]; if (!c?.hero) return []; return BEATS.flatMap(b => { const l = accentLook(c.hero!, b); return l ? [coreKey(c.hero!, c.stage ?? 0, l.name)] : []; }); };
+const accentFx = (def: string): string[] => { const c = CARD[def]; return c?.hero ? beatKeys(c.hero, [c.stage ?? 0]) : []; };
 
 export class LegendsScene extends Phaser.Scene implements Stage {
   readonly actors = new Map<number, Actor>(); private loading: Promise<void> = Promise.resolve(); private readonly pending = new Set<() => void>(); skipping = false; private dead = false; readonly cinema = new Cinema(this); private live = 0; private mote = 0; private fields!: Phaser.GameObjects.Graphics; private fieldSnap: Snap | null = null; private clock = 0; private wanted = 0;
@@ -121,9 +120,9 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   }
   /** a champion state's own element on a beat (Kai sparks, Ren claws, Sora shards, Vex cuts, Astra blades): the five families read apart even where staging is shared */
   accent(def: string, beat: Beat, at: Point, size: number, o: { flip?: boolean; ms?: number } = {}) {
-    const c = CARD[def]; if (!c?.hero || (beat === 'gather' && this.reduced)) return; const l = accentLook(c.hero, beat); if (!l) return;
+    const c = CARD[def]; if (!c?.hero || (beat === 'gather' && this.reduced)) return; const l = accentLook(c.hero, beat), key = l && coreKey(c.hero, c.stage ?? 0, l.name); if (!l || !key) return;
     const p = l.rise ? { x: at.x, y: at.y - size * 0.42 } : at, ms = o.ms ?? (beat === 'contact' ? 340 : beat === 'cast' ? 360 : 560);
-    this.art(coreKey(c.hero, c.stage ?? 0, l.name), p, size, ms, { flat: l.flat ? 0.5 : 1, from: beat === 'gather' ? 1.6 : beat === 'contact' ? 0.7 : 0.5, depth: l.flat ? 60 : 87, flip: o.flip });
+    this.art(key, p, size, ms, { flat: l.flat ? 0.5 : 1, from: beat === 'gather' ? 1.6 : beat === 'contact' ? 0.7 : 0.5, depth: l.flat ? 60 : 87, flip: o.flip });
   }
   /** a soft local light (no full-table flash): `size` across, fading as it swells */
   bloom(at: Point, tint: number, size = 300, ms = 520, alpha = 0.5) {

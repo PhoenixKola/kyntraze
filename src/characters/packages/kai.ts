@@ -12,5 +12,6 @@ export const kai = defineCharacter({
     { form: 'kai.cometheart', sheet: 'dragon_f2', accent: 0xffd12a, edge: 0xfff2a0 }, { form: 'kai.stillfire', sheet: 'dragon_f3', accent: 0xc9d6ee, edge: 0xffffff }] },
   fusion: { id: 'dragon-fusion', name: 'Wyrm Fusion', forms: [], art: 'fam/fuse_dragon' },
   abilities: ['kai.comet-fist', 'kai.lance', 'kai.guard', 'kai.dragon-bite'],
+  presentation: { accents: { folders: ['core-kai', 'core-kai-f1', 'core-kai-f3'], byForm: [0, 1, 1, 2], names: ['lance', 'head', 'muzzle', 'orb', 'sphere', 'nova', 'gather', 'spark'], beats: { contact: 'spark', heavy: 'nova', finish: 'head', cast: 'muzzle', gather: 'gather', ground: 'nova' }, flat: ['nova'], rise: [] } },
   modes: { rush: { role: 'action-hero' }, tactics: { role: 'party-recruit' }, legends: { role: 'champion' }, convergence: { role: 'recruit-unit' }, beasts: { role: 'echo-link' }, arena: { role: 'athlete' }, nexus: { role: 'avatar' } },
 });

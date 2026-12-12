@@ -14,7 +14,7 @@ import { FxLayer, type FxCtx } from './fx';
 import { Playback } from './playback';
 import { Projection, type Insets } from './project';
 import { statsOf } from '../core/match';
-import { accentLook, coreKey, type Beat } from '../../tactics/presentation/accents';
+import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../presentation/accents';
 
 export interface Marks { selected: number; legal: readonly number[]; illegal: readonly number[]; hover: number; cursor: number }
 export interface SceneOpts { reducedEffects: boolean; reducedMotion: boolean; speed: 1 | 1.5 | 2 }
@@ -28,7 +28,6 @@ const FORM_COL: Record<string, number[]> = { kai: [0x6fd8ff, 0xffb347, 0xffd12a,
 /** a recruit without its own colours wears its companion's registry palette */
 const heroCol = (h: string) => HERO_COL[h] ?? famPalette(h, 0).accent, formCol = (h: string, f: number) => FORM_COL[h]?.[f] ?? HERO_COL[h] ?? famPalette(h, f).accent;
 const STATUS: Record<string, { c: number; label: string }> = { root: { c: 0x7fe6ff, label: 'ROOTED' }, slow: { c: 0x6fa8ff, label: 'SLOWED' }, stun: { c: 0xc9a5ff, label: 'STUNNED' }, expose: { c: 0xff6a8a, label: 'EXPOSED' }, mark: { c: 0xb56bff, label: 'MARKED' }, brand: { c: 0xff7a2e, label: 'BRANDED' } };
-const CV_BEATS: Beat[] = ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'];
 const BOLT = (id: string): number => TINT[defOf(id).ability.family === 'bolt' ? 'bolt' : 'volley'];
 
 type Pt = { x: number; y: number };
@@ -71,8 +70,6 @@ export class ConvScene extends Phaser.Scene {
       const glow = kind === 'brazier' ? this.add.circle(0, 0, 40, 0xffb347, 0.2).setDepth(44).setBlendMode(Phaser.BlendModes.ADD) : undefined; this.fore.push({ img, glow, side, kind });
     }
     this.ready = true; this.layout(); for (const f of this.pending) f(); this.pending = [];
-    // each hero line's own Phase 03 elements, fetched after the board is up (a hit drawn before they arrive simply has none)
-    this.time.delayedCall(1200, () => { const want = this.accentFiles().filter(([k]) => !this.textures.exists(k)); if (!want.length) return; for (const [k, url] of want) this.load.image(k, url); if (!this.load.isLoading()) this.load.start(); });
   }
   /* ---------------------------------------------------------------------------- API (React side) */
   private whenReady(f: () => void) { if (this.ready) f(); else this.pending.push(f); }
@@ -100,7 +97,7 @@ export class ConvScene extends Phaser.Scene {
         let a = this.actors.get(u.uid); const st = statsOf(u.def, u.rank);
         if (!a || a.u.rank !== u.rank || a.u.def !== u.def) { a?.destroy(); a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy); this.actors.set(u.uid, a); }
         else { a.u.cell = u.cell; }
-        if (a.def.familiar) a.famStage = u.stage ?? 0; else a.stage = u.stage ?? 0; a.xform = null; a.odUntil = -1; a.fly = null; a.away = false; a.res = 0; a.bond = 0;
+        if (a.def.familiar) a.famStage = u.stage ?? 0; else { a.stage = u.stage ?? 0; if (a.def.hero) this.warmAccents(a.def.hero, [a.stage, a.stage + 1]); } a.xform = null; a.odUntil = -1; a.fly = null; a.away = false; a.res = 0; a.bond = 0;
         a.cell = u.cell; a.pose = { kind: 'idle' }; a.hp = a.max; a.alive = true; a.shield = 0; a.dim = opts.dim ?? 1; a.face = u.side === 0 ? 1 : -1; a.selected = opts.selected === u.uid; a.raised = a.selected ? 1 : 0;
       }
     });
@@ -113,6 +110,7 @@ export class ConvScene extends Phaser.Scene {
     this.whenReady(() => {
       this.clearUnits(); this.fx.clear(); this.actors.forEach(a => a.destroy()); this.actors.clear();
       for (const u of units) { const st = statsOf(u.def, u.rank), a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy); a.dim = u.side === 1 ? 0 : 1; this.actors.set(u.uid, a); }
+      this.warmForBattle(result, units);
       this.markPairs(); this.sprFx.forEach(f => f.img.destroy()); this.sprFx = [];
       this.pb = new Playback(result); this.pb.speed = this.opts.speed; this.base = this.clock; this.onDone = onDone;
     });
@@ -248,14 +246,20 @@ export class ConvScene extends Phaser.Scene {
     if (!reduced) { this.fx.halo(T, 16, f.u.uid, h ? heroCol(h.def.hero!) : 0xffffff); this.fx.ring(T, 14, f.u.uid, 0xffffff, 0.8, 3); }
     if (e.ability === 'eject') this.text('EJECTED', f.u.uid, '#ffc2b0', T, 28, 0.8);
   }
-  private accentFiles(): [string, string][] {
-    const out: [string, string][] = [], heroes = new Set(this.defs.map(d => UNIT[d].hero).filter(Boolean) as string[]);
-    for (const h of heroes) for (let f = 0; f < (FORM_COUNT[h as HeroId] ?? 1); f++) for (const b of CV_BEATS) { const l = accentLook(h, b); if (!l) continue; const key = coreKey(h, f, l.name), [folder, name] = key.slice(3).split('.'); out.push([`cv-${key}`, BASE_URL(`art/fx/p03/${folder}/${name}.png`)]); }
-    return [...new Map(out).entries()];
+  /** each hero line's own Phase 03 elements, fetched for exactly the heroes and forms on the board (and the next form each may reach);
+   *  a battle also warms every form its own log awakens to before playback reaches it. Small files; playback never waits on them. */
+  private readonly warmed = new Set<string>();
+  private warmAccents(hero: string, stages: number[]) {
+    const max = (FORM_COUNT[hero as HeroId] ?? 1) - 1, want = beatKeys(hero, stages.filter(s => s >= 0 && s <= max)).filter(k => !this.warmed.has(k));
+    if (!want.length) return; for (const k of want) { this.warmed.add(k); if (!this.textures.exists(`cv-${k}`)) this.load.image(`cv-${k}`, BASE_URL(coreUrl(k))); } if (!this.load.isLoading()) this.load.start();
+  }
+  private warmForBattle(result: BattleResult, units: ViewUnit[]) {
+    for (const u of units) { const h = UNIT[u.def].hero; if (h && !UNIT[u.def].familiar) this.warmAccents(h, [u.stage ?? 0]); }
+    for (const e of result.events) if (e.kind === 'form') { const u = units.find(x => x.uid === e.actor), h = u && UNIT[u.def].hero; if (h) this.warmAccents(h, [e.amount]); }
   }
   /** a hero line's own element on a beat, riding a unit (Kai sparks, Ren claws, Sora shards, Vex cuts, Astra blades) */
   private accent(hero: string, stage: number, beat: Beat, uid: number, t0: number, dur: number, part: 'feet' | 'chest' | 'head', w0: number, w1: number, a = 0.9) {
-    if (this.opts.reducedEffects || this.sprFx.length > 40) return; const l = accentLook(hero, beat); if (!l) return; const key = `cv-${coreKey(hero, stage, l.name)}`; if (!this.textures.exists(key)) return;
+    if (this.opts.reducedEffects || this.sprFx.length > 40) return; const l = accentLook(hero, beat), ck = l && coreKey(hero, stage, l.name); if (!l || !ck) return; const key = `cv-${ck}`; if (!this.textures.exists(key)) return;
     const img = this.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(l.flat ? 9.6 : 41).setVisible(false);
     this.sprFx.push({ img, t0, dur, uid, part: l.flat ? 'feet' : part, w0, w1, dy0: 0, dy1: 0, a, spin: 0, rot0: 0, flat: l.flat ? 0.5 : 1 });
   }

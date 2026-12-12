@@ -85,7 +85,7 @@ const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colo
 export const creatureUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art ?? id; return bArt(`${GD.has(art) ? 'gd' : 'sp'}/${art}.webp`); };
 /** The creature illustration. `facing` flips the right-facing art; scale keeps small species smaller than evolved ones. */
 export function CreatureImg({ id, facing = 'right', className = '', scale, silhouette }: { id: string; facing?: 'left' | 'right'; className?: string; scale?: boolean; silhouette?: boolean }) {
-  const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ scale: facing === 'left' ? '-1 1' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;
+  const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;
 }
 export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECIES_BY_ID[c.species]?.name || c.species;
 export const hpPct = (c: Creature) => Math.round((c.hp / maxHp(c)) * 100);

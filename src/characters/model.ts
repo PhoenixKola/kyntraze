@@ -19,6 +19,17 @@ export interface CompanionAppearance { readonly form: string; readonly sheet: st
 export interface CompanionDef { readonly id: string; readonly name: string; readonly title: string; /** one entry per hero form, in form order */ readonly appearances: readonly CompanionAppearance[] }
 export interface FusionDef { readonly id: string; readonly name: string; /** forms the fusion may start from; empty = every form */ readonly forms: readonly string[]; readonly art: string }
 export interface ModeBinding { readonly role: ModeRole }
+/** a presentation beat every mode can stage an accent on */
+export type AccentBeat = 'contact' | 'heavy' | 'finish' | 'cast' | 'gather' | 'ground';
+export const ACCENT_BEATS: readonly AccentBeat[] = ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'];
+/** Optional authored accent identity: the hero's core-element sets (public/art/fx/p03/<folder>/<name>.png, drawn additively) and which element
+ *  each beat uses. Folders may be shared by several forms (byForm maps a form's position to a folder). A hero without it gets no accent, never another hero's. */
+export interface AccentDef {
+  readonly folders: readonly string[]; /** folder index per form, in form order */ readonly byForm: readonly number[];
+  readonly names: readonly string[]; readonly beats: Readonly<Record<AccentBeat, string>>;
+  /** elements drawn flat on the floor */ readonly flat?: readonly string[]; /** elements that rise from the floor (bottom pivot) */ readonly rise?: readonly string[];
+}
+export interface PresentationDef { readonly accents?: AccentDef }
 
 export interface CharacterDef {
   readonly id: string; readonly name: string; readonly title: string; readonly role: string; readonly weapon: string; readonly quote: string;
@@ -28,6 +39,7 @@ export interface CharacterDef {
   readonly companion: CompanionDef; readonly fusion: FusionDef;
   /** semantic ability identities (a fantasy shared across games; the rules live in each mode) */ readonly abilities: readonly string[];
   readonly modes: Partial<Record<ModeId, ModeBinding>>;
+  /** optional, presentation only: never read by rules */ readonly presentation?: PresentationDef;
   /** staged release: a published character may omit a mode only by naming it here with a reason (e.g. `arrives in the next batch`); a staged mode is not playable, not in its roster and not in its content hash */ readonly staged?: Partial<Record<ModeId, string>>;
 }
 export const defineCharacter = <const T extends CharacterDef>(c: T): T => c;

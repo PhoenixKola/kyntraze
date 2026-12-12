@@ -10,5 +10,6 @@ export const vex = defineCharacter({
     { form: 'vex.base', sheet: 'guardian_f0', accent: 0x8a7be8, edge: 0xdcd6ff }, { form: 'vex.riftbound', sheet: 'guardian_f1', accent: 0xa06af0, edge: 0xe2ccff }, { form: 'vex.exile', sheet: 'guardian_f2', accent: 0x8a929e, edge: 0xd5dae2 }] },
   fusion: { id: 'guardian-fusion', name: 'Warden Fusion', forms: [], art: 'fam/fuse_guardian' },
   abilities: ['vex.riposte', 'vex.blink', 'vex.vortex', 'vex.pulse'],
+  presentation: { accents: { folders: ['core-vex', 'core-vex-f1', 'core-vex-f2'], byForm: [0, 1, 2], names: ['halo', 'aegis', 'flash', 'shards', 'sigil', 'wisp', 'cut', 'ripple'], beats: { contact: 'cut', heavy: 'flash', finish: 'shards', cast: 'wisp', gather: 'sigil', ground: 'ripple' }, flat: ['ripple', 'sigil', 'halo'], rise: [] } },
   modes: { rush: { role: 'action-hero' }, tactics: { role: 'party-recruit' }, legends: { role: 'champion' }, convergence: { role: 'recruit-unit' }, beasts: { role: 'echo-link' }, arena: { role: 'athlete' }, nexus: { role: 'avatar' } },
 });

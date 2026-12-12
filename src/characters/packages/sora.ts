@@ -10,5 +10,6 @@ export const sora = defineCharacter({
     { form: 'sora.base', sheet: 'phoenix_f0', accent: 0x35c2ff, edge: 0xd6f3ff }, { form: 'sora.sovereign', sheet: 'phoenix_f1', accent: 0x5a8cff, edge: 0xdbe6ff }, { form: 'sora.seraph', sheet: 'phoenix_f2', accent: 0xf6c8e2, edge: 0xfff4d8 }] },
   fusion: { id: 'phoenix-fusion', name: 'Phoenix Fusion', forms: [], art: 'fam/fuse_phoenix' },
   abilities: ['sora.lance', 'sora.charge', 'sora.bolt', 'sora.flare'],
+  presentation: { accents: { folders: ['core-sora'], byForm: [0, 0, 0], names: ['sigil', 'shards', 'vortex', 'star', 'pillar', 'ring', 'feather', 'orb'], beats: { contact: 'shards', heavy: 'star', finish: 'pillar', cast: 'feather', gather: 'sigil', ground: 'ring' }, flat: ['ring', 'vortex', 'sigil'], rise: ['pillar'] } },
   modes: { rush: { role: 'action-hero' }, tactics: { role: 'party-recruit' }, legends: { role: 'champion' }, convergence: { role: 'recruit-unit' }, beasts: { role: 'echo-link' }, arena: { role: 'athlete' }, nexus: { role: 'avatar' } },
 });

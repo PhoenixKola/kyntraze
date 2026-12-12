@@ -7,7 +7,7 @@ import { FxPool, vfxKey } from './fxPool';
 import { drawAimLane } from './aimLane';
 import { evolution, tierSparks } from './buildEvolution';
 import { p03FxKey } from './flightFx';
-import { CORE_SETS, coreFxFolder } from './coreFx';
+import { coreFxFolder, coreNames } from './coreFx';
 
 export const ABILITY_FX_NAMES = ['beam_seg', 'muzzle', 'impact', 'orb', 'streak', 'sphere', 'trail', 'ring', 'flash', 'dome'] as const;
 export const abilityFxKey = (n: string) => `abfx-${n}`;
@@ -121,7 +121,7 @@ export class AbilityFx {
     this.clock += dt; this.g.clear();
     const c = s.cast; const evo = evolution(s);
     this.cu = 0; this.cf = coreFxFolder('kai', formVisual ? 1 : 0);
-    if (this.cf !== this.coreWarm && this.scene.textures.exists(p03FxKey(this.cf, 'nova'))) { this.coreWarm = this.cf; for (const n of CORE_SETS.kai.names) this.core(n, p.x, p.y - 40, 0.05, 0.05, 0.011, 0, 1); }   // first upload off the critical frame
+    if (this.cf !== this.coreWarm && this.scene.textures.exists(p03FxKey(this.cf, 'nova'))) { this.coreWarm = this.cf; for (const n of coreNames('kai')) this.core(n, p.x, p.y - 40, 0.05, 0.05, 0.011, 0, 1); }   // first upload off the critical frame
 
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;

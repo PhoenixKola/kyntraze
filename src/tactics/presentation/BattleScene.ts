@@ -12,7 +12,7 @@ import { PACE_SCALE, paceOf, type BattleController } from './BattleController';
 import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
 import { CHOREO, EXTRA_FX, hitKey, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
-import { accentKeys } from './accents';
+import { accentKeys } from '../../presentation/accents';
 import { enemyReset, foeStrike, foeSupport, foeWindup } from './foeMoves';
 import { FOE_ART } from './foeArt';
 import { FamiliarView, famFuseKey, famFxKey, famKey, famUrl, type FamSheet } from './familiarView';

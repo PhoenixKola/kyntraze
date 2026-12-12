@@ -5,7 +5,7 @@ import { ACT, ASTRA, EV } from '../../content/astraKit';
 import { bladePos } from '../../sim/AstraCombat';
 import { heroFxKey } from './heroFxView';
 import { p03FxKey } from './flightFx';
-import { CORE_SETS, coreFxFolder } from './coreFx';
+import { coreFxFolder, coreNames } from './coreFx';
 import { OrvathSpirit } from './orvathSpirit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 
@@ -73,7 +73,7 @@ export class AstraFxView {
     this.zoom += (1 - this.zoom) * Math.min(1, dt * 4);
     if (!this.mine) { this.events(s, reduced); } else this.events(s, reduced);
     if (this.warm < 4) { this.warm++; this.warmUp(wx, wy, FORM_TINT[Math.min(2, s.player.form)]); }
-    { const cf = coreFxFolder('astra', Math.min(2, s.player.form)); if (cf !== this.coreWarm && this.scene.textures.exists(p03FxKey(cf, 'burst'))) { this.cf = cf; this.coreWarm = cf; for (const n of CORE_SETS.astra.names) this.core(n, wx, wy - 40, 0.2, 0.011); } }
+    { const cf = coreFxFolder('astra', Math.min(2, s.player.form)); if (cf !== this.coreWarm && this.scene.textures.exists(p03FxKey(cf, 'burst'))) { this.cf = cf; this.coreWarm = cf; for (const n of coreNames('astra')) this.core(n, wx, wy - 40, 0.2, 0.011); } }
     const a = s.hx.ax, p = s.player, f = Math.min(2, p.form), tint = FORM_TINT[f]; this.cf = coreFxFolder('astra', f); const live = s.phase === 'running' || s.phase === 'victory', hx = wx, hy = wy - 30;
     // ---- Gravity Crush: boundary during windup, inward flow while it pulls, lift columns for the Empress
     const c = s.hx.act;

@@ -127,11 +127,8 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .bs-fighter { position: relative; height: calc(var(--base, 30vh) * var(--sc, 1)); max-height: 100%; width: auto; max-width: 100%; margin-bottom: 1.5%; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); animation: bs-idle 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
 .bs-fighter.me { --base: 34vh; } .bs-fighter.foe { --base: 25vh; }
 @keyframes bs-idle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.4%; } }
-.anim-attack.me .bs-fighter { animation: bs-lunge-r .5s ease-out; } .anim-attack.foe .bs-fighter { animation: bs-lunge-l .5s ease-out; }
-@keyframes bs-lunge-r { 30% { translate: 22% -3%; } 100% { translate: 0 0; } } @keyframes bs-lunge-l { 30% { translate: -22% 3%; } 100% { translate: 0 0; } }
-.anim-hurt .bs-fighter { animation: bs-hurt .5s linear; } @keyframes bs-hurt { 0%, 100% { translate: 0 0; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 15% { translate: -4% 0; filter: brightness(2.2) saturate(.4); } 30% { translate: 4% 0; } 45% { translate: -3% 0; filter: brightness(1.6); } 60% { translate: 2% 0; } }
-.anim-cast .bs-fighter { animation: bs-cast .6s ease-out; } @keyframes bs-cast { 0%, 100% { filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 50% { scale: 1.06; filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.25); } }
-.bs-field.down .bs-fighter, .anim-faint .bs-fighter { animation: bs-faint 1s ease-in forwards; } @keyframes bs-faint { to { translate: 0 22%; opacity: 0; filter: grayscale(1); } }
+@keyframes bs-cast { 0%, 100% { filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 50% { scale: 1.06; filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.25); } }
+@keyframes bs-faint { to { translate: 0 22%; opacity: 0; filter: grayscale(1); } }
 .bs-plate { background: linear-gradient(180deg, rgba(242,230,200,.97), rgba(226,208,160,.97)); color: var(--ink); border: .14em solid var(--ink); border-radius: .8em; padding: .55em .85em .65em; width: min(21em, 30vw); box-shadow: inset 0 0 0 .18em rgba(199,154,59,.3), 0 .5em 1.4em rgba(0,0,0,.55); display: grid; gap: .3em; flex: none; z-index: 3; }
 .bs-plate-top { display: flex; align-items: center; gap: .5em; flex-wrap: wrap; } .bs-plate-top b { font: 800 1.1em var(--serif); } .bs-plate-top span:not(.bs-chip) { font-weight: 700; font-size: .85em; color: var(--ink2); margin-right: auto; }
 .bs-plate-sub { display: flex; justify-content: space-between; font-size: .78em; color: var(--ink2); font-weight: 600; } .bs-sts { display: inline-flex; gap: .25em; } .bs-sts i { font-style: normal; background: rgba(255,255,255,.65); border: .08em solid rgba(42,28,16,.5); border-radius: .4em; padding: 0 .3em; font-size: 1em; }
@@ -243,8 +240,7 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .fx-seal { width: 0; height: 0; } .fx-seal span { position: absolute; left: -3em; top: -3em; width: 6em; height: 6em; border-radius: 50%; border: .25em solid #ffe27a; box-shadow: 0 0 1.4em #ffd05a, inset 0 0 1em #ffd05a; animation: bs-seal 1.2s ease-in-out forwards; } .fx-seal span:nth-child(2) { border-style: dashed; animation-direction: reverse; animation-duration: 1.4s; } .fx-seal i { position: absolute; left: -3.5em; top: -3.5em; width: 7em; height: 7em; border-radius: 50%; background: radial-gradient(circle, #fff, var(--c) 50%, transparent 70%); opacity: 0; animation: bs-core .8s ease-out .9s forwards; }
 .fx-seal.no span { border-color: #ff6a4a; box-shadow: 0 0 1.4em #ff6a4a, inset 0 0 1em #ff6a4a; animation-name: bs-sealno; }
 @keyframes bs-seal { 0% { transform: scale(2.2) rotate(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(.4) rotate(220deg); opacity: 0; } } @keyframes bs-sealno { 0% { transform: scale(2.2); opacity: 0; } 40% { opacity: 1; } 70% { transform: scale(.7); } 100% { transform: scale(2.6); opacity: 0; } }
-.bs-fighter { transition: filter .2s; } .anim-hurt .bs-fighter { animation: bs-hurt .55s linear; }
-.bs-field.me.anim-attack .bs-fighter { animation: bs-lunge-r .5s ease-out; }
+.bs-fighter { transition: filter .2s; }
 .bs-root.rm .bs-motes, .bs-root.rm .bs-fx { display: none; }
 @media (max-width: 980px) { .bs-acts { gap: .35em; } .bs-act { width: 4.6em; } .bs-moves { grid-template-columns: repeat(2, 1fr); max-height: none; } .bs-dock { grid-template-columns: 1fr; height: auto; } .bs-acts { justify-content: center; } }
 .bs-bar i { position: relative; z-index: 1; }
@@ -454,42 +450,62 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 
 /* P04 creature motion families (content/motion.ts): each body plan breathes, strikes, recoils and falls its own way. --dir is the way the creature faces. */
 .bs-field.me { --dir: 1; } .bs-field.foe { --dir: -1; }
-.bs-stage[data-motion="prowl"] .bs-fighter { animation: bs-m-prowl 2.2s ease-in-out infinite; }
-.bs-stage[data-motion="heavy"] .bs-fighter { animation: bs-m-heavy 3.6s ease-in-out infinite; }
-.bs-stage[data-motion="hover"] .bs-fighter { animation: bs-m-hover 3s ease-in-out infinite; }
-.bs-stage[data-motion="serpent"] .bs-fighter { animation: bs-m-sway 3.2s ease-in-out infinite; }
-.bs-stage[data-motion="skitter"] .bs-fighter { animation: bs-m-skit 1.7s ease-in-out infinite; }
-.bs-stage[data-motion="hover"] .bs-shadow { animation: bs-m-shadow 3s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="prowl"] .bs-fighter { animation: bs-m-prowl 2.2s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="heavy"] .bs-fighter { animation: bs-m-heavy 3.6s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="hover"] .bs-fighter { animation: bs-m-hover 3s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="serpent"] .bs-fighter { animation: bs-m-sway 3.2s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="skitter"] .bs-fighter { animation: bs-m-skit 1.7s ease-in-out infinite; }
+.bs-stage[data-action="idle"][data-motion="hover"] .bs-shadow { animation: bs-m-shadow 3s ease-in-out infinite; }
 @keyframes bs-m-prowl { 0%, 100% { scale: 1 1; translate: 0 0; } 50% { scale: 1.012 .975; translate: 0 .4%; } }
 @keyframes bs-m-heavy { 0%, 100% { scale: 1 1; } 50% { scale: 1.015 1.03; } }
 @keyframes bs-m-hover { 0%, 100% { translate: 0 -3%; rotate: -1.5deg; } 50% { translate: 0 -7%; rotate: 1.5deg; } }
 @keyframes bs-m-shadow { 0%, 100% { scale: .9; opacity: .85; } 50% { scale: .75; opacity: .6; } }
 @keyframes bs-m-sway { 0%, 100% { rotate: -2.5deg; skew: 1.5deg 0deg; } 50% { rotate: 2.5deg; skew: -1.5deg 0deg; } }
 @keyframes bs-m-skit { 0%, 100% { translate: 0 0; } 20% { translate: 1.2% 0; } 25% { translate: 1.2% -.6%; } 60% { translate: -1% 0; } 65% { translate: -1% -.6%; } }
-/* the strike: anticipation, release toward the foe, recovery */
-.bs-field.anim-attack .bs-stage .bs-fighter { animation: bs-a-lunge .55s cubic-bezier(.3,.7,.4,1); }
-.bs-field.anim-attack .bs-stage[data-motion="prowl"] .bs-fighter { animation: bs-a-pounce .55s cubic-bezier(.3,.7,.4,1); }
-.bs-field.anim-attack .bs-stage[data-motion="heavy"] .bs-fighter { animation: bs-a-charge .6s cubic-bezier(.5,0,.3,1); }
-.bs-field.anim-attack .bs-stage[data-motion="hover"] .bs-fighter { animation: bs-a-swoop .58s cubic-bezier(.4,0,.3,1); }
-.bs-field.anim-attack .bs-stage[data-motion="serpent"] .bs-fighter { animation: bs-a-coil .55s cubic-bezier(.5,0,.2,1); }
-.bs-field.anim-attack .bs-stage[data-motion="skitter"] .bs-fighter { animation: bs-a-blink .5s steps(1, end); }
+/* One state per stage (ui/stageAction.ts): data-action is idle, attack, cast, hurt or down. Every body rule below has the same weight, [data-action][data-motion]: the family decides the shape and nothing else competes. */
+.bs-stage[data-action="attack"] .bs-fighter { animation: bs-a-lunge .55s cubic-bezier(.3,.7,.4,1); }
+.bs-stage[data-action="attack"][data-motion="prowl"] .bs-fighter { animation: bs-a-pounce .55s cubic-bezier(.3,.7,.4,1); }
+.bs-stage[data-action="attack"][data-motion="heavy"] .bs-fighter { animation: bs-a-charge .6s cubic-bezier(.5,0,.3,1); }
+.bs-stage[data-action="attack"][data-motion="hover"] .bs-fighter { animation: bs-a-swoop .58s cubic-bezier(.4,0,.3,1); }
+.bs-stage[data-action="attack"][data-motion="serpent"] .bs-fighter { animation: bs-a-coil .55s cubic-bezier(.5,0,.2,1); }
+.bs-stage[data-action="attack"][data-motion="skitter"] .bs-fighter { animation: bs-a-blink .5s steps(1, end); }
+.bs-stage[data-action="attack"][data-motion="graceful"] .bs-fighter { animation: bs-a-glide .6s cubic-bezier(.35,.6,.3,1); }
+.bs-stage[data-action="cast"] .bs-fighter { animation: bs-cast .6s ease-out; }
+.bs-stage[data-action="cast"][data-motion="hover"] .bs-fighter { animation: bs-c-rise .6s ease-out; }
+.bs-stage[data-action="cast"][data-motion="heavy"] .bs-fighter { animation: bs-c-root .6s ease-out; }
+.bs-stage[data-action="hurt"] .bs-fighter { animation: bs-h-recoil .5s cubic-bezier(.2,.8,.3,1); }
+.bs-stage[data-action="hurt"][data-motion="heavy"] .bs-fighter { animation: bs-h-brace .5s cubic-bezier(.2,.8,.3,1); }
+.bs-stage[data-action="hurt"][data-motion="hover"] .bs-fighter { animation: bs-h-tumble .55s cubic-bezier(.2,.8,.3,1); }
+.bs-stage[data-action="hurt"][data-motion="serpent"] .bs-fighter { animation: bs-h-whip .5s cubic-bezier(.2,.8,.3,1); }
+.bs-stage[data-action="hurt"][data-motion="skitter"] .bs-fighter { animation: bs-h-skid .5s cubic-bezier(.2,.8,.3,1); }
+/* down holds its last frame: a fainted creature never pops back up while a later beat plays */
+.bs-stage[data-action="down"] .bs-fighter { animation: bs-faint 1s ease-in forwards; }
+.bs-stage[data-action="down"][data-motion="prowl"] .bs-fighter { animation: bs-f-slump 1s ease-in forwards; }
+.bs-stage[data-action="down"][data-motion="heavy"] .bs-fighter { animation: bs-f-topple 1.1s cubic-bezier(.5,0,.8,.4) forwards; }
+.bs-stage[data-action="down"][data-motion="hover"] .bs-fighter { animation: bs-f-drop 1s ease-in forwards; }
+.bs-stage[data-action="down"][data-motion="serpent"] .bs-fighter { animation: bs-f-coil 1s ease-in forwards; }
+.bs-stage[data-action="down"][data-motion="skitter"] .bs-fighter { animation: bs-f-curl .9s ease-in forwards; }
+.bs-stage[data-action="down"] .bs-shadow { animation: bs-f-shadow 1s ease-in forwards; }
 @keyframes bs-a-lunge { 18% { translate: calc(var(--dir) * -4%) 0; } 38% { translate: calc(var(--dir) * 22%) -3%; } 100% { translate: 0 0; } }
 @keyframes bs-a-pounce { 20% { translate: calc(var(--dir) * -3%) 2%; scale: 1.04 .9; } 40% { translate: calc(var(--dir) * 26%) -6%; scale: .98 1.04; } 55% { translate: calc(var(--dir) * 22%) 0; scale: 1.03 .96; } 100% { translate: 0 0; scale: 1 1; } }
 @keyframes bs-a-charge { 25% { translate: calc(var(--dir) * -7%) 0; scale: .97 1.04; } 50% { translate: calc(var(--dir) * 18%) 1%; scale: 1.07 .93; } 62% { translate: calc(var(--dir) * 16%) 0; scale: 1 1; } 100% { translate: 0 0; } }
 @keyframes bs-a-swoop { 25% { translate: calc(var(--dir) * -3%) -12%; rotate: calc(var(--dir) * -6deg); } 50% { translate: calc(var(--dir) * 24%) 2%; rotate: calc(var(--dir) * 10deg); } 100% { translate: 0 -3%; rotate: 0deg; } }
 @keyframes bs-a-coil { 25% { scale: .9 1.05; translate: calc(var(--dir) * -4%) 0; } 45% { scale: 1.14 .92; translate: calc(var(--dir) * 20%) -2%; } 100% { scale: 1 1; translate: 0 0; } }
 @keyframes bs-a-blink { 0% { opacity: 1; } 22% { opacity: .25; translate: calc(var(--dir) * 4%) 0; } 34% { opacity: 1; translate: calc(var(--dir) * 22%) -2%; } 70% { opacity: .35; translate: calc(var(--dir) * 10%) 0; } 82%, 100% { opacity: 1; translate: 0 0; } }
-/* being struck: pushed back from the attacker and lit briefly (never a white silhouette) */
-.bs-field.anim-hurt .bs-stage .bs-fighter { animation: bs-h-recoil .5s cubic-bezier(.2,.8,.3,1); }
-.bs-field.anim-hurt .bs-stage[data-motion="heavy"] .bs-fighter { animation: bs-h-brace .5s cubic-bezier(.2,.8,.3,1); }
-.bs-field.anim-hurt .bs-stage[data-motion="hover"] .bs-fighter { animation: bs-h-tumble .55s cubic-bezier(.2,.8,.3,1); }
 @keyframes bs-h-recoil { 0%, 100% { translate: 0 0; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 14% { translate: calc(var(--dir) * -7%) 0; filter: brightness(1.45) drop-shadow(0 0 .6em rgba(255,240,220,.7)); } 40% { translate: calc(var(--dir) * -4%) 0; filter: brightness(1.15); } }
 @keyframes bs-h-brace { 0%, 100% { translate: 0 0; scale: 1 1; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 14% { translate: calc(var(--dir) * -3%) 0; scale: 1.04 .95; filter: brightness(1.4); } 45% { translate: calc(var(--dir) * -1.5%) 0; scale: 1 1; filter: brightness(1.1); } }
 @keyframes bs-h-tumble { 0%, 100% { translate: 0 -3%; rotate: 0deg; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 16% { translate: calc(var(--dir) * -8%) -1%; rotate: calc(var(--dir) * -12deg); filter: brightness(1.45); } 45% { translate: calc(var(--dir) * -4%) -3%; rotate: calc(var(--dir) * -5deg); filter: brightness(1.1); } }
-.bs-field.down .bs-stage[data-motion="hover"] .bs-fighter, .bs-field.anim-faint .bs-stage[data-motion="hover"] .bs-fighter { animation: bs-f-drop 1s ease-in forwards; }
-.bs-field.down .bs-stage[data-motion="serpent"] .bs-fighter, .bs-field.anim-faint .bs-stage[data-motion="serpent"] .bs-fighter { animation: bs-f-coil 1s ease-in forwards; }
 @keyframes bs-f-drop { 30% { translate: 0 -8%; rotate: calc(var(--dir) * -8deg); } 100% { translate: 0 26%; rotate: calc(var(--dir) * -24deg); opacity: 0; filter: grayscale(1); } }
 @keyframes bs-f-coil { 40% { scale: 1.05 .8; } 100% { scale: 1.2 .2; opacity: 0; filter: grayscale(1); } }
+@keyframes bs-a-glide { 22% { translate: calc(var(--dir) * -3%) -2%; rotate: calc(var(--dir) * -3deg); } 45% { translate: calc(var(--dir) * 20%) -4%; rotate: calc(var(--dir) * 4deg); } 100% { translate: 0 0; rotate: 0deg; } }
+@keyframes bs-c-rise { 0%, 100% { translate: 0 -3%; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 50% { translate: 0 -10%; scale: 1.05; filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.25); } }
+@keyframes bs-c-root { 0%, 100% { scale: 1 1; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 45% { scale: 1.06 .94; filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.2); } 70% { scale: .98 1.04; } }
+@keyframes bs-h-whip { 0%, 100% { rotate: 0deg; translate: 0 0; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 14% { rotate: calc(var(--dir) * -9deg); translate: calc(var(--dir) * -5%) 0; filter: brightness(1.45); } 38% { rotate: calc(var(--dir) * 4deg); translate: calc(var(--dir) * -2%) 0; filter: brightness(1.15); } }
+@keyframes bs-h-skid { 0%, 100% { translate: 0 0; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.45)); } 12% { translate: calc(var(--dir) * -9%) -3%; filter: brightness(1.45); } 30% { translate: calc(var(--dir) * -10%) 0; } 50% { translate: calc(var(--dir) * -5%) 0; filter: brightness(1.1); } }
+@keyframes bs-f-slump { 30% { scale: 1.06 .86; translate: 0 3%; } 100% { scale: 1.1 .5; translate: calc(var(--dir) * -4%) 18%; rotate: calc(var(--dir) * -6deg); opacity: 0; filter: grayscale(1); } }
+@keyframes bs-f-topple { 25% { rotate: calc(var(--dir) * 4deg); } 100% { rotate: calc(var(--dir) * -32deg); translate: calc(var(--dir) * -8%) 14%; opacity: 0; filter: grayscale(1); } }
+@keyframes bs-f-curl { 20% { translate: 2% 0; } 35% { translate: -2% 0; } 100% { scale: .7 .35; translate: 0 22%; opacity: 0; filter: grayscale(1); } }
+@keyframes bs-f-shadow { to { opacity: 0; scale: .5; } }
 /* affinity signatures over a decisive hit: heat, water, growth, rock, lightning, shadow — each its own shape, not only its own colour */
 .fx-sign { width: 0; height: 0; } .fx-sign i, .fx-sign span { position: absolute; opacity: 0; pointer-events: none; }
 .fx-sign span { left: -4.5em; top: -2em; width: 9em; height: 4em; border-radius: 50%; border: .2em solid var(--c); box-shadow: 0 0 1.2em var(--c); animation: bs-s-ring .7s ease-out forwards; }
@@ -517,4 +533,20 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 /* gathering: motes drawn into the creature before a charged or signature move */
 .fx-gather { width: 0; height: 0; } .fx-gather i { position: absolute; left: -.3em; top: -.3em; width: .6em; height: .6em; border-radius: 50%; background: var(--c); box-shadow: 0 0 .7em var(--c); opacity: 0; animation: bs-gather .8s ease-in var(--d) forwards; }
 @keyframes bs-gather { 0% { opacity: 0; transform: rotate(var(--a)) translateX(6em) scale(1.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(calc(var(--a) + 40deg)) translateX(.2em) scale(.4); } }
-@media (prefers-reduced-motion: reduce) { .bs-stage[data-motion] .bs-fighter, .bs-stage[data-motion] .bs-shadow { animation: none; } }
+/* reduced motion (OS setting or the game option): no travel, only light. A hit still reads, a cast still glows, a fainted creature still greys out. */
+@media (prefers-reduced-motion: reduce) {
+.bs-stage[data-action][data-motion] .bs-fighter, .bs-stage[data-action] .bs-shadow { animation: none; }
+.bs-stage[data-action="attack"][data-motion] .bs-fighter { animation: bs-r-act .5s ease-out; }
+.bs-stage[data-action="cast"][data-motion] .bs-fighter { animation: bs-r-cast .6s ease-out; }
+.bs-stage[data-action="hurt"][data-motion] .bs-fighter { animation: bs-r-hurt .5s ease-out; }
+.bs-stage[data-action="down"][data-motion] .bs-fighter { animation: bs-r-down .4s ease-out forwards; }
+}
+.bs-root.rm .bs-stage[data-action][data-motion] .bs-fighter, .bs-root.rm .bs-stage[data-action] .bs-shadow { animation: none; }
+.bs-root.rm .bs-stage[data-action="attack"][data-motion] .bs-fighter { animation: bs-r-act .5s ease-out; }
+.bs-root.rm .bs-stage[data-action="cast"][data-motion] .bs-fighter { animation: bs-r-cast .6s ease-out; }
+.bs-root.rm .bs-stage[data-action="hurt"][data-motion] .bs-fighter { animation: bs-r-hurt .5s ease-out; }
+.bs-root.rm .bs-stage[data-action="down"][data-motion] .bs-fighter { animation: bs-r-down .4s ease-out forwards; }
+@keyframes bs-r-act { 40% { filter: drop-shadow(0 0 .9em rgba(255,240,200,.85)) brightness(1.15); } }
+@keyframes bs-r-cast { 50% { filter: drop-shadow(0 0 1.2em rgba(255,235,160,.95)) brightness(1.25); } }
+@keyframes bs-r-hurt { 20% { filter: brightness(1.45) drop-shadow(0 0 .6em rgba(255,240,220,.7)); } }
+@keyframes bs-r-down { to { opacity: .28; filter: grayscale(1); } }

@@ -5,7 +5,7 @@ import { HEROES } from '../content/kits';
 import { FAM_KEYS, clipOf, hasClip, heroPack, loadFam, loadHeroPack, imgNow, arenaArt, loadImg, type ArenaImages, type Clip, type Dir, type FamSheet } from './assets';
 import type { PV, RView } from './snapshot';
 import { ASSET_BASE } from '../../app/assetBase';
-import { accentLook, coreKey, type Beat } from '../../tactics/presentation/accents';
+import { accentLook, beatKeys, coreKey, coreUrl, type Beat } from '../../presentation/accents';
 
 export interface ViewOpts { reducedMotion: boolean; reducedFx: boolean; shake: boolean; colorblind: boolean; coreSkin: number; trail: number; localSeats: number[]; showHints: boolean }
 export const TEAM_COL = (t: Team, cb: boolean) => (cb ? (t === 0 ? '#3b8dff' : '#ffa31a') : t === 0 ? '#2fe3d1' : '#ff4f9a');
@@ -85,12 +85,12 @@ export class ArenaView {
   private bloom(x: number, y: number, col: string, size: number, a: number) { this.parts.push({ x, y, vx: 0, vy: 0, life: 0.45, max: 0.45, size, col, add: true, kind: 'bloom', grow: this.opts.reducedMotion ? a * 0.5 : a }); }
   /** a hero's own Phase 03 element (Kai sparks and novas, Ren claws, Sora shards, Vex cuts, Astra blades and wells): loaded on first sight, skipped until it arrives */
   private accent(hero: string, form: number, beat: Beat, x: number, y: number, size: number, life: number, rot = 0) {
-    if (this.opts.reducedFx) return; const l = accentLook(hero, beat); if (!l) return; const [folder, name] = coreKey(hero, form, l.name).slice(3).split('.'), url = `${ASSET_BASE}art/fx/p03/${folder}/${name}.png`, img = imgNow(url);
+    if (this.opts.reducedFx) return; const l = accentLook(hero, beat), key = l && coreKey(hero, form, l.name); if (!l || !key) return; const url = `${ASSET_BASE}${coreUrl(key)}`, img = imgNow(url);
     if (!img) { void loadImg(url); return; } this.parts.push({ x, y, vx: 0, vy: 0, life, max: life, size, col: '', add: true, kind: 'img', img, rot, flat: l.flat ? 0.5 : 1, grow: beat === 'gather' ? -1 : 1 });
   }
-  /** warms a hero's elements so the first ability already has them */
+  /** warms a hero's elements (current and next form) so the first ability and the first awakening already have them */
   private warm = new Set<string>();
-  private warmHero(hero: string, form: number) { const k = `${hero}:${form}`; if (this.warm.has(k)) return; this.warm.add(k); for (const b of ['contact', 'heavy', 'finish', 'cast', 'gather', 'ground'] as Beat[]) { const l = accentLook(hero, b); if (!l) continue; const [folder, name] = coreKey(hero, form, l.name).slice(3).split('.'); void loadImg(`${ASSET_BASE}art/fx/p03/${folder}/${name}.png`); } }
+  private warmHero(hero: string, form: number) { const k = `${hero}:${form}`; if (this.warm.has(k)) return; this.warm.add(k); for (const key of beatKeys(hero, [form, form + 1])) void loadImg(`${ASSET_BASE}${coreUrl(key)}`); }   // the next form too, so an awakening's first accent is already decoded
   private drawAwakenBack() {
     if (!this.awk.length) return; const c = this.ctx, s = this.s;
     for (const w of this.awk) {
