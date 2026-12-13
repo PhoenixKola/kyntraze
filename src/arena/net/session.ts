@@ -24,7 +24,7 @@ export class NetSession implements Session {
     this.ghost = new Match(this.cfg); this.presenter = new Presenter(audio, i => this.roster[i] && { name: this.roster[i].name, team: this.roster[i].team }, opts.replays, false);
     net.handlers = { onStart: m => this.onStart(m), onSnap: (m, at) => this.onSnap(m, at), onEnd: r => { this.result = r; this.end?.(r); } };
   }
-  get feed() { return this.presenter.feed; } get goalBanner() { return this.presenter.goalBanner; } get replayLeft() { return this.presenter.replayLeft; }
+  get feed() { return this.presenter.feed; } get goalBanner() { return this.presenter.goalBanner; } get replayLeft() { return this.presenter.replayLeft; } get replayProgress() { return this.presenter.replayProgress; } get lastGoal() { return this.presenter.lastGoal; }
   get rtt() { return Math.round(this.net.rtt); }
   get lag() { return Math.max(0, performance.now() - this.lastSnapAt); }
   pause() { /* online matches never pause */ } resume() { /* nothing to resume */ } skip() { this.skipNext = true; }
@@ -66,7 +66,7 @@ export class NetSession implements Session {
     if (this.presenter.replaying) {
       const r = this.presenter.replayFrame(dt, this.skipNext)!; this.skipNext = false;
       if (r.done && !this.sentSkip) { this.sentSkip = true; this.pending.push({ s: ++this.seq, mx: 0, my: 0, ax: 0, ay: 0, h: 0, p: PRESS.SKIP }); this.flush(true); }
-      return { rv: { ...r.rv, phase: 'replay' }, replay: true, focus: { x: r.rv.core.x, y: r.rv.core.y }, aim: new Map() };
+      return { rv: { ...r.rv, phase: 'replay', ...(latest ? { score: latest.score, clock: latest.clock, ot: latest.ot } : {}) }, replay: true, focus: { x: r.rv.core.x, y: r.rv.core.y }, aim: new Map() };
     }
     this.acc += dt; let n = 0; while (this.acc >= DT && n < 6) { this.acc -= DT; n++; this.tickInput(latest); } if (n >= 6) this.acc = 0; this.flush();
     const rv = this.render(dt, latest);

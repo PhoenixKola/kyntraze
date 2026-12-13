@@ -27,7 +27,7 @@ for (const [w, h] of VIEWPORTS) {
   test(`arena selection: mouse, persistence and the chosen arena really loads (${w}x${h})`, async ({ page }) => {
     const problems = await prep(page, w, h);
     await page.goto('/?seed=9&qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
-    await expect(page.getByTestId('arena-open')).toContainText('THE GLOAM CIRCUIT');
+    await expect(page.getByTestId('arena-open')).toContainText(/the gloam circuit/i);
     await page.getByTestId('arena-open').click(); await expect(page.getByTestId('arena-select')).toBeVisible();
     const fit = await page.evaluate(() => { const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(); const a = r('[data-testid=arena-card-gloam]'), b = r('[data-testid=arena-card-ashen]'), c = r('[data-testid=arena-confirm]'), hint = r('[data-testid=hint-bar]');
       return { cardsInside: a.left >= 0 && b.right <= window.innerWidth && a.bottom <= window.innerHeight && b.bottom <= window.innerHeight, confirmInside: c.bottom <= window.innerHeight && c.right <= window.innerWidth, cardsHeight: a.height, hintInside: hint.bottom <= window.innerHeight, noOverlap: a.right <= b.left + 1, scrolls: document.documentElement.scrollHeight > window.innerHeight + 2 }; });
@@ -48,17 +48,18 @@ test('arena selection with the keyboard only', async ({ page }) => {
   await page.getByTestId('arena-open').focus(); await page.keyboard.press('Enter'); await expect(page.getByTestId('arena-select')).toBeVisible();
   await page.getByTestId('arena-card-gloam').focus(); await page.keyboard.press('Tab'); await expect(page.getByTestId('arena-card-ashen')).toBeFocused(); await page.keyboard.press('Enter');
   await expect(page.getByTestId('arena-card-ashen')).toHaveAttribute('aria-checked', 'true'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await expect(page.getByTestId('arena-confirm')).toBeFocused(); await page.keyboard.press('Enter');
-  await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText('ASHEN'); expect(problems).toEqual([]);
+  await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText(/ashen/i); expect(problems).toEqual([]);
 });
 
 test('arena selection with a MOCKED controller: d-pad, A selects, B goes back, then deploy', async ({ page }) => {
   const problems = await prep(page, 960, 540); await page.goto('/?seed=9&qa=1'); await page.evaluate(() => localStorage.clear()); await page.reload();
   await page.evaluate(() => { (window as unknown as W).__pad.on = true; }); await expect(page.getByTestId('pad-badge')).toBeVisible();
-  await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(300);
+  // since B63 the title opens the Nexus: reach hero select the way a player does, then the arena choice is pad-only
+  await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(300);
   for (let i = 0; i < 4 && (await focused(page)) !== 'arena-open'; i++) { await tap(page, 'LEFT'); }
   expect(await focused(page)).toBe('arena-open'); await tap(page, 'A'); await expect(page.getByTestId('arena-select')).toBeVisible(); await page.waitForTimeout(300);
   await tap(page, 'RIGHT'); expect(await focused(page)).toBe('arena-card-ashen'); await tap(page, 'A'); await expect(page.getByTestId('arena-card-ashen')).toHaveAttribute('aria-checked', 'true');
-  await tap(page, 'B'); await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText('ASHEN'); await page.waitForTimeout(300);
+  await tap(page, 'B'); await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText(/ashen/i); await page.waitForTimeout(300);
   for (let i = 0; i < 4 && (await focused(page)) !== 'start-run'; i++) { await tap(page, 'RIGHT'); }
   await tap(page, 'A'); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__), null, { timeout: 20000 }); expect((await sim(page)).arena).toBe('ashen'); expect(problems).toEqual([]);
 });

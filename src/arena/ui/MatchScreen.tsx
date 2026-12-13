@@ -21,7 +21,7 @@ interface Props {
 type ReactNodeLike = React.ReactNode;
 
 export function MatchScreen({ session, arena, settings, teams, audio, bindings, onSettings, onQuit, onFinish, practice, subtitle }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null), view = useRef<ArenaView | null>(null), [ready, setReady] = useState(false), [rv, setRv] = useState<RView | null>(null), [paused, setPaused] = useState(false), [confirm, setConfirm] = useState(false);
+  const canvas = useRef<HTMLCanvasElement>(null), feedRef = useRef<HTMLUListElement>(null), view = useRef<ArenaView | null>(null), [ready, setReady] = useState(false), [rv, setRv] = useState<RView | null>(null), [paused, setPaused] = useState(false), [confirm, setConfirm] = useState(false);
   const [rotate, setRotate] = useState(false), [flash, setFlash] = useState<{ k: number; text: string } | null>(null), [bump, setBump] = useState<[number, number]>([0, 0]), [, force] = useState(0), [awake, setAwake] = useState<{ k: number; hero: import('../core/types').HeroId; form: number; team: Team; mine: boolean } | null>(null);
   const lastPhase = useRef<Phase | ''>(''), lastScore = useRef<[number, number]>([0, 0]);
   const reduce = settings.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -47,17 +47,22 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000); last = now; const v = view.current; if (!v) return;
       const f = session.frame(dt); v.lastScorer = f.rv.score[0] !== lastScore.current[0] ? 0 : f.rv.score[1] !== lastScore.current[1] ? 1 : v.lastScorer;
       v.markers = session.markers ?? []; v.draw(f.rv, dt, { replay: f.replay, focus: f.focus, aimOf: p => session.localSeats.includes(p.idx) ? (f.aim.get(p.idx) ?? null) : null });
+      // P04: the event feed sits over the top of the pitch; when the core passes beneath it, the feed steps back so the core is never hidden
+      const fe = feedRef.current; if (fe) { const cr = canvas.current!.getBoundingClientRect(), at = v.toScreen(f.rv.core.x, f.rv.core.y), fr = fe.getBoundingClientRect(), x = cr.left + at.x, y = cr.top + at.y, under = fr.height > 0 && x > fr.left - 40 && x < fr.right + 40 && y > fr.top - 40 && y < fr.bottom + 40; if ((fe.dataset.dodge === '1') !== under) fe.dataset.dodge = under ? '1' : '0'; }
       if (now - hudAt > 50) { hudAt = now; setRv(f.rv); force(n => n + 1); }
     };
     raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); document.removeEventListener('visibilitychange', vis); };
   }, [ready, session]);
 
+  // the hand-off to the result screen: a timer owned by the screen, not by the announcement effect (which re-runs with every HUD refresh and used to clear it)
+  const finishRef = useRef(onFinish); finishRef.current = onFinish; const finishTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(finishTimer.current), []);
   // announcements
   useEffect(() => {
     if (!rv) return; if (rv.phase !== lastPhase.current) {
       if (rv.phase === 'ot_countdown') setFlash({ k: Date.now(), text: 'OVERTIME · SUDDEN DEATH' }); if (rv.phase === 'so_intro') setFlash({ k: Date.now(), text: `SKILL SHOT · ROUND ${(rv.so?.round ?? 0) + 1}` });
-      if (rv.phase === 'ended') { const t = setTimeout(onFinish, 1400); lastPhase.current = rv.phase; return () => clearTimeout(t); } lastPhase.current = rv.phase;
+      if (rv.phase === 'ended') { window.clearTimeout(finishTimer.current); finishTimer.current = window.setTimeout(() => finishRef.current(), 1400); } lastPhase.current = rv.phase;
     }
     if (rv.score[0] !== lastScore.current[0] || rv.score[1] !== lastScore.current[1]) { setBump([rv.score[0] !== lastScore.current[0] ? 1 : 0, rv.score[1] !== lastScore.current[1] ? 1 : 0]); lastScore.current = [rv.score[0], rv.score[1]]; setTimeout(() => setBump([0, 0]), 700); }
   }, [rv, onFinish]);
@@ -88,13 +93,13 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
           {!session.online && <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause"><Ic n="pause" size={18}/></button>}
           <button className="ar-icon-btn" onClick={() => { audio?.sfx('ui'); onSettings(); if (!session.online) doPause(); }} aria-label="Options" title="Options"><Ic n="gear" size={19}/></button>
         </div>
-        <ul className="ar-feed" aria-live="polite">{session.feed.map(f => <li key={f.id} data-kind={f.kind} style={{ '--tc': f.team >= 0 ? tc(f.team as Team) : '#fff' } as React.CSSProperties}>{f.text}</li>)}</ul>
+        <ul className="ar-feed" ref={feedRef} aria-live="polite">{session.feed.map(f => <li key={f.id} data-kind={f.kind} style={{ '--tc': f.team >= 0 ? tc(f.team as Team) : '#fff' } as React.CSSProperties}>{f.text}</li>)}</ul>
         {local.map((seat, i) => rv.players[seat] && <Dock key={seat} p={rv.players[seat]} bindings={bindings} slot={i} count={local.length} tc={tc(rv.players[seat].team)} practiceNote={!!session.cfg.practice}/>)}
         {cd > 0 && <div className="ar-count" key={`${rv.phase}${cd}`} data-testid="ar-countdown" aria-live="assertive">{cd}</div>}
         {flash && <div className="ar-flash" key={flash.k} onAnimationEnd={() => setFlash(null)}>{flash.text}</div>}
         {banner && (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && <>{cos && banner.ev.team === mine && !banner.ev.own && <img className="ar-celeb" src={arArt(`cosm/celeb${settings.celebration % 4}.webp`)} alt="" aria-hidden/>}<GoalBanner ev={banner.ev} players={rv.players} teams={teams} tc={tc}/></>}
         {awake && <Awakening key={awake.k} a={awake} tc={tc(awake.team)} onDone={() => setAwake(null)}/>}
-        {rv.phase === 'replay' && <div className="ar-replay" data-testid="ar-replay"><b>REPLAY</b><span>Press <kbd>{keyLabel(bindings.skip[0])}</kbd> to skip</span><button className="ar-btn quiet" onClick={() => { session.skip(); audio?.sfx('ui'); }}>Skip</button></div>}
+        {rv.phase === 'replay' && <div className="ar-replay" data-testid="ar-replay" style={{ '--rp': session.replayProgress } as React.CSSProperties}><b>REPLAY</b>{session.lastGoal && <em data-testid="ar-replay-who">{session.lastGoal.own ? 'Own goal' : 'Goal'} · {rv.players[session.lastGoal.scorer]?.name ?? ''} · {fmtClock(session.lastGoal.time)}</em>}<i className="ar-replay-bar" aria-hidden/><button className="ar-btn quiet" onClick={() => { session.skip(); audio?.sfx('ui'); }} aria-label={`Skip the replay (${keyLabel(bindings.skip[0])})`}>Skip <kbd>{keyLabel(bindings.skip[0])}</kbd></button></div>}
         {session.online && (session.lag > 0 || session.rtt > 0) && <div className="ar-net" data-bad={session.rtt > 180 ? 1 : 0}>{session.rtt} ms</div>}
         {practice}
       </>}
@@ -117,7 +122,8 @@ function GoalBanner({ ev, players, teams, tc }: { ev: Extract<import('../core/ty
       <div className="ar-goal-bar"/><div className="ar-goal-streaks" aria-hidden><i/><i/><i/></div>
       <div className="ar-goal-bits" aria-hidden>{bits.map((b, i) => <u key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, '--s': b.s, '--r': `${b.r}deg`, width: `${b.w}px`, height: `${b.w * 0.5}px` } as React.CSSProperties}/>)}</div>
       <b className="ar-goal-word" aria-label={word}>{[...word].map((ch, i) => <span key={i} style={{ animationDelay: `${i * 0.05}s` }}>{ch === ' ' ? ' ' : ch}</span>)}</b>
-      <div className="ar-goal-who"><small>{teams[ev.team].name}</small>{sc && <strong>{sc.name}</strong>}</div>
+      {/* an own goal says plainly who gets the point and whose player put it in */}
+      <div className="ar-goal-who"><small>{ev.own ? `Point to ${teams[ev.team].name}` : teams[ev.team].name}</small>{sc && <strong>{ev.own ? `${sc.name} · ${teams[sc.team].name}` : sc.name}</strong>}</div>
       <div className="ar-goal-meta">{as && <span>Assist · {as.name}</span>}<span>{Math.round(ev.speed)} u/s</span><span>{fmtClock(ev.time)}</span></div>
     </div>
   );

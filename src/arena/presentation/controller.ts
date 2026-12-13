@@ -13,7 +13,7 @@ export interface Frame { rv: RView; replay: boolean; focus: { x: number; y: numb
 export interface Session {
   readonly localSeats: number[]; readonly online: boolean; readonly cfg: MatchCfg;
   frame(dt: number): Frame; onEvents: ((evs: Ev[], rv: RView) => void) | null; feed: FeedItem[]; goalBanner: GoalBanner;
-  paused: boolean; pause(): void; resume(): void; skip(): void; dispose(): void; result: MatchResult | null; replayLeft: number; lag: number; rtt: number; end: ((r: MatchResult) => void) | null;
+  paused: boolean; pause(): void; resume(): void; skip(): void; dispose(): void; result: MatchResult | null; replayLeft: number; replayProgress: number; lastGoal: Extract<Ev, { t: 'goal' }> | null; lag: number; rtt: number; end: ((r: MatchResult) => void) | null;
   toWorld: ((cx: number, cy: number) => { x: number; y: number }) | null;
   /** Practice overlays (drill beacons and rings). */
   markers?: { x: number; y: number; r: number; col: string; label?: string; on?: boolean }[];
@@ -33,7 +33,7 @@ export class LocalSession implements Session {
   }
   get localSeats() { return this.humans.map(h => h.seat); }
   get feed() { return this.presenter.feed; } get goalBanner() { return this.presenter.goalBanner; }
-  get replayLeft() { return this.presenter.replayLeft; }
+  get replayLeft() { return this.presenter.replayLeft; } get replayProgress() { return this.presenter.replayProgress; } get lastGoal() { return this.presenter.lastGoal; }
   pause() { if (!this.cfg.fixture) this.paused = true; } resume() { this.paused = false; } skip() { this.skipNext = true; }
   dispose() { for (const h of this.humans) h.device.dispose(); }
 
@@ -55,9 +55,10 @@ export class LocalSession implements Session {
     return { rv: this.paused ? this.cur : blend(this.prev, this.cur, this.acc / DT), replay: false, focus: null, aim };
   }
   private replayFrame(dt: number): Frame {
+    // the replay shows the past; the scoreboard and clock keep the present (the goal it is replaying already counts)
     const skip = this.skipNext; this.skipNext = false; const r = this.presenter.replayFrame(dt, skip)!;
     if (r.done) { const hs = this.humans.map(h => h.seat); for (const s of hs) this.match.skip.add(s); const evs = this.match.step(this.match.players.map((_, k) => (hs.includes(k) ? { ...NO_INPUT, press: PRESS.SKIP } : NO_INPUT))); this.prev = this.cur; this.cur = viewOf(this.match); this.handle(evs); }
-    return { rv: { ...r.rv, phase: 'replay' }, replay: true, focus: { x: r.rv.core.x, y: r.rv.core.y }, aim: new Map() };
+    return { rv: { ...r.rv, phase: 'replay', score: this.cur.score, clock: this.cur.clock, ot: this.cur.ot }, replay: true, focus: { x: r.rv.core.x, y: r.rv.core.y }, aim: new Map() };
   }
   private handle(evs: Ev[]) {
     const r = this.presenter.events(evs); if (r.replay) this.presenter.startReplay(); if (r.end) this.finishMatch();

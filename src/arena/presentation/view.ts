@@ -24,6 +24,21 @@ export class ArenaView {
   private awk: { x: number; y: number; col: string; t: number; tier: number; boom: boolean; idx: number }[] = []; private motes: { x: number; y: number; z: number; sp: number; ph: number }[] = [];
   /** Practice markers in field units (drill beacons and target rings). */
   markers: { x: number; y: number; r: number; col: string; label?: string; on?: boolean }[] = [];
+  /** P04: a light stadium floor (measured from its plate) turns additive light into white-out, so big glows there are painted in the athlete's colour instead */
+  private light = false; private lightOf: unknown = null;
+  private measureLight() {
+    const im = this.imgs.plate; if (im === this.lightOf) return; this.lightOf = im; this.light = false; if (!im) return;
+    try { const cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d')!; const [x0, y0, x1, y1] = this.imgs.rect; g.drawImage(im, x0 * im.width, y0 * im.height, (x1 - x0) * im.width, (y1 - y0) * im.height, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; this.light = L / 256 / 255 > 0.55; } catch { /* tainted or not ready: treat as dark */ }
+  }
+  private glowOp(big = true): GlobalCompositeOperation { return this.light && big ? 'source-over' : 'lighter'; }
+  /** a black-backed glow sprite as colour on transparency (its brightness becomes its alpha), made once per image, for painting over a light floor */
+  private lumCache = new WeakMap<object, HTMLCanvasElement>();
+  private onLight(img: HTMLImageElement | HTMLCanvasElement | ImageBitmap): CanvasImageSource {
+    const hit = this.lumCache.get(img); if (hit) return hit;
+    const w = 'naturalWidth' in img ? img.naturalWidth : img.width, h = 'naturalHeight' in img ? img.naturalHeight : img.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    try { const g = cv.getContext('2d')!; g.drawImage(img, 0, 0); const id = g.getImageData(0, 0, w, h), d = id.data; for (let i = 0; i < d.length; i += 4) { const m = Math.max(d[i], d[i + 1], d[i + 2]); if (m <= 0) { d[i + 3] = 0; continue; } const k = 255 / m; d[i] = Math.min(255, d[i] * k); d[i + 1] = Math.min(255, d[i + 1] * k); d[i + 2] = Math.min(255, d[i + 2] * k); d[i + 3] = Math.min(d[i + 3], m); } g.putImageData(id, 0, 0); } catch { return img; }
+    this.lumCache.set(img, cv); return cv;
+  }
   constructor(readonly canvas: HTMLCanvasElement, public imgs: ArenaImages, public opts: ViewOpts) { this.ctx = canvas.getContext('2d')!; this.resize(); }
 
   /** Fit the field into the viewport with room for the scoreboard (top) and ability dock (bottom). */
@@ -71,7 +86,7 @@ export class ArenaView {
     const fx = !this.opts.reducedFx, pv = this.lastRv?.players.find(q => q.idx === w.idx); this.bloom(w.x, w.y - 30, w.col, 230, 0.3); this.shake(5 + w.tier, 0.35);
     if (pv) { this.accent(pv.hero, pv.form, 'ground', w.x, w.y + 4, 300, 0.8); this.accent(pv.hero, pv.form, 'finish', w.x, w.y - 40, 240, 0.7); }
     this.parts.push({ x: w.x, y: w.y, vx: 0, vy: 0, life: 0.9, max: 0.9, size: 300, col: w.col, add: true, kind: 'burst' });
-    this.ring(w.x, w.y, '#ffffff', 190, 0.55); this.ring(w.x, w.y, w.col, 330, 0.85); this.ring(w.x, w.y, w.col, 480, 1.2);
+    this.ring(w.x, w.y, this.light ? w.col : '#ffffff', 190, 0.55); this.ring(w.x, w.y, w.col, 330, 0.85); this.ring(w.x, w.y, w.col, 480, 1.2);
     if (fx) { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2 + Math.random() * 0.2, v = 260 + Math.random() * 520; this.parts.push({ x: w.x, y: w.y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 80, life: 0.5 + Math.random() * 0.7, max: 1.2, size: 3 + Math.random() * 5, col: i % 4 ? w.col : '#fff6d0', add: true, kind: 'spark' }); } }
   }
   private abilityFx(p: PV, slot: number, kind: string) {
@@ -96,7 +111,7 @@ export class ArenaView {
     for (const w of this.awk) {
       const u = w.t / 1.7, x = this.ox + w.x * s, y = this.oy + w.y * s, env = Math.sin(Math.min(1, u * 1.1) * Math.PI) ** 0.6; if (env <= 0.01) continue;
       c.save(); const dim = c.createRadialGradient(x, y, 60 * s, x, y, 520 * s); dim.addColorStop(0, 'rgba(0,0,0,0)'); dim.addColorStop(1, `rgba(2,4,16,${0.3 * env})`); c.fillStyle = dim; c.fillRect(-this.w, -this.h, this.w * 3, this.h * 3);
-      c.globalCompositeOperation = 'lighter'; c.translate(x, y + 6 * s); c.scale(1, 0.5); const R = (60 + Math.min(1, u * 2.2) * 80) * s; c.globalAlpha = env * 0.9; c.strokeStyle = w.col; c.lineWidth = Math.max(2, 3 * s);
+      c.globalCompositeOperation = this.glowOp(); c.translate(x, y + 6 * s); c.scale(1, 0.5); const R = (60 + Math.min(1, u * 2.2) * 80) * s; c.globalAlpha = env * 0.9; c.strokeStyle = w.col; c.lineWidth = Math.max(2, 3 * s);
       c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.stroke(); c.rotate(w.t * 1.6);
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.72, Math.sin(a) * R * 0.72); c.lineTo(Math.cos(a + Math.PI * 2 / 3) * R * 0.72, Math.sin(a + Math.PI * 2 / 3) * R * 0.72); c.stroke(); }
       c.restore();
@@ -107,10 +122,10 @@ export class ArenaView {
     for (const w of this.awk) {
       w.t += dt; if (!w.boom && w.t >= 0.34) { w.boom = true; this.awakenBoom(w); } if (w.t < 1.7) keep.push(w); if (!w.boom) continue;
       const u = (w.t - 0.34) / 1.36, x = this.ox + w.x * s, y = this.oy + w.y * s, grow = 1 - (1 - Math.min(1, u * 3)) ** 3, fade = Math.max(0, 1 - u) ** 1.4;
-      c.save(); c.globalCompositeOperation = 'lighter';
-      const H = 560 * s * grow, W = (34 + 22 * w.tier) * s * (1 - u * 0.4), g = c.createLinearGradient(0, y - H, 0, y); g.addColorStop(0, w.col + '00'); g.addColorStop(0.55, w.col + 'aa'); g.addColorStop(1, '#ffffffee'); c.globalAlpha = fade; c.fillStyle = g; c.fillRect(x - W / 2, y - H, W, H);
+      c.save(); c.globalCompositeOperation = this.glowOp(); const lt = this.light;
+      const H = (lt ? 360 : 560) * s * grow, W = (34 + 22 * w.tier) * s * (1 - u * 0.4), g = c.createLinearGradient(0, y - H, 0, y); g.addColorStop(0, w.col + '00'); g.addColorStop(0.55, w.col + (lt ? '77' : 'aa')); g.addColorStop(1, lt ? w.col + 'aa' : '#ffffffee'); c.globalAlpha = fade * (lt ? 0.75 : 1); c.fillStyle = g; c.fillRect(x - W / 2, y - H, W, H);
       c.fillStyle = w.col + '55'; c.fillRect(x - W * 1.4, y - H * 0.8, W * 2.8, H * 0.8);
-      if (!this.opts.reducedFx) { c.translate(x, y - 34 * s); c.rotate(w.t * 0.9); c.globalAlpha = fade * 0.8; for (let i = 0; i < 14; i++) { c.rotate((Math.PI * 2) / 14); const L = (150 + (i % 2) * 90) * s * grow; const rg = c.createLinearGradient(0, 0, L, 0); rg.addColorStop(0, '#ffffffcc'); rg.addColorStop(1, w.col + '00'); c.fillStyle = rg; c.beginPath(); c.moveTo(0, -3 * s); c.lineTo(L, 0); c.lineTo(0, 3 * s); c.fill(); } }
+      if (!this.opts.reducedFx) { c.translate(x, y - 34 * s); c.rotate(w.t * 0.9); c.globalAlpha = fade * 0.8; for (let i = 0; i < 14; i++) { c.rotate((Math.PI * 2) / 14); const L = (150 + (i % 2) * 90) * s * grow; const rg = c.createLinearGradient(0, 0, L, 0); rg.addColorStop(0, lt ? w.col + 'aa' : '#ffffffcc'); rg.addColorStop(1, w.col + '00'); c.fillStyle = rg; c.beginPath(); c.moveTo(0, -3 * s); c.lineTo(L, 0); c.lineTo(0, 3 * s); c.fill(); } }
       c.restore();
     }
     this.awk = keep;
@@ -128,7 +143,7 @@ export class ArenaView {
   // ------------------------------------------------------------------ frame
   private lastRv: RView | null = null;
   draw(rv: RView, dt: number, o: { replay?: boolean; focus?: { x: number; y: number } | null; hints?: PV | null; aimOf?: (p: PV) => { x: number; y: number } | null } = {}) {
-    this.lastRv = rv; for (const p of rv.players) this.warmHero(p.hero, p.form);
+    this.lastRv = rv; this.measureLight(); for (const p of rv.players) this.warmHero(p.hero, p.form);
     const c = this.ctx; this.frameClock += dt; const k = this.dpr; c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, this.w, this.h);
     let sx = 0, sy = 0; if (this.shakeT > 0) { this.shakeT -= dt; const m = this.shakeMag * Math.max(0, this.shakeT / 0.3); sx = (Math.random() - 0.5) * m; sy = (Math.random() - 0.5) * m; if (this.shakeT <= 0) this.shakeMag = 0; }
     const z = o.replay ? 1.14 : 1, fo = o.replay && o.focus ? o.focus : { x: FIELD.w / 2, y: FIELD.h / 2 };
@@ -281,23 +296,27 @@ export class ArenaView {
   private drawCore(rv: RView, dt: number) {
     const c = this.ctx, s = this.s, x = this.ox + rv.core.x * s, y = this.oy + rv.core.y * s, sp = Math.hypot(rv.core.vx, rv.core.vy);
     this.trail.push({ x: rv.core.x, y: rv.core.y }); if (this.trail.length > 14) this.trail.shift(); if (sp < 60 && this.trail.length > 2) this.trail.splice(0, 2);
-    if (this.trail.length > 2 && sp > 140) { c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; const col = TRAIL_STYLES[this.opts.trail % 4]; for (let i = 1; i < this.trail.length; i++) { const t = i / this.trail.length, a = this.trail[i - 1], b = this.trail[i]; c.strokeStyle = col; c.globalAlpha = t * 0.55 * Math.min(1, sp / 900); c.lineWidth = Math.max(2, CORE_R * 1.5 * s * t); c.beginPath(); c.moveTo(this.ox + a.x * s, this.oy + a.y * s); c.lineTo(this.ox + b.x * s, this.oy + b.y * s); c.stroke(); } c.restore(); }
+    if (this.trail.length > 2 && sp > 140) { c.save(); c.globalCompositeOperation = this.light ? 'source-over' : 'lighter'; c.lineCap = 'round'; const col = TRAIL_STYLES[this.opts.trail % 4]; for (let i = 1; i < this.trail.length; i++) { const t = i / this.trail.length, a = this.trail[i - 1], b = this.trail[i]; c.strokeStyle = col; c.globalAlpha = t * 0.55 * Math.min(1, sp / 900); c.lineWidth = Math.max(2, CORE_R * 1.5 * s * t); c.beginPath(); c.moveTo(this.ox + a.x * s, this.oy + a.y * s); c.lineTo(this.ox + b.x * s, this.oy + b.y * s); c.stroke(); } c.restore(); }
     // ground marker: always visible
-    c.save(); c.fillStyle = 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(x, y + 5 * s, CORE_R * s * 1.1, CORE_R * s * 0.6, 0, 0, Math.PI * 2); c.fill(); c.restore();
+    c.save(); c.fillStyle = this.light ? 'rgba(10,8,24,0.5)' : 'rgba(0,0,0,0.38)'; c.beginPath(); c.ellipse(x, y + 5 * s, CORE_R * s * 1.1, CORE_R * s * 0.6, 0, 0, Math.PI * 2); c.fill(); c.restore();
     const img = this.imgs.core, r = CORE_R * s * 1.28;
+    // P04: on a light floor the core sits on a dark halo, so it never melts into the stone
+    if (this.light) { c.save(); const hg = c.createRadialGradient(x, y, r * 0.6, x, y, r * 1.75); hg.addColorStop(0, 'rgba(14,10,32,0.62)'); hg.addColorStop(1, 'rgba(14,10,32,0)'); c.fillStyle = hg; c.beginPath(); c.arc(x, y, r * 1.75, 0, Math.PI * 2); c.fill(); c.restore(); }
     c.save(); c.translate(x, y); c.rotate(this.opts.reducedMotion ? 0 : rv.core.spin);
     if (img) c.drawImage(img, -r, -r, r * 2, r * 2); else { c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); } c.restore();
-    c.save(); c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, 2.6 * s); c.globalAlpha = 0.95; c.beginPath(); c.arc(x, y, CORE_R * s + 1, 0, Math.PI * 2); c.stroke(); c.strokeStyle = 'rgba(0,0,0,0.7)'; c.lineWidth = Math.max(1, 1.6 * s); c.beginPath(); c.arc(x, y, CORE_R * s + 3.2, 0, Math.PI * 2); c.stroke(); c.restore(); void dt;
+    c.save(); c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, 2.6 * s); c.globalAlpha = 0.95; c.beginPath(); c.arc(x, y, CORE_R * s + 1, 0, Math.PI * 2); c.stroke(); c.strokeStyle = this.light ? 'rgba(10,8,24,0.9)' : 'rgba(0,0,0,0.7)'; c.lineWidth = Math.max(1, (this.light ? 2.4 : 1.6) * s); c.beginPath(); c.arc(x, y, CORE_R * s + 3.2, 0, Math.PI * 2); c.stroke(); c.restore(); void dt;
   }
   private drawFx(dt: number) {
     const c = this.ctx, s = this.s; const keep: Particle[] = [];
     for (const p of this.parts) {
       p.life -= dt; if (p.life <= 0) continue; keep.push(p); const u = 1 - p.life / p.max, x = this.ox + p.x * s, y = this.oy + p.y * s;
-      c.save(); c.globalCompositeOperation = p.add ? 'lighter' : 'source-over';
+      // gradient blooms switch to the athlete's colour on a light floor; image glows (black-backed sprites) stay additive but at half strength there
+      const onLight = this.light && p.add && (p.kind === 'img' || p.kind === 'burst');
+      c.save(); c.globalCompositeOperation = p.add ? (onLight ? 'source-over' : this.glowOp(p.kind === 'bloom')) : 'source-over'; const dim = onLight ? 0.85 : 1; if (onLight) c.filter = 'saturate(1.5) brightness(0.9)';
       if (p.kind === 'ring') { c.globalAlpha = (1 - u) * 0.9; c.strokeStyle = p.col; c.lineWidth = Math.max(2, 5 * s * (1 - u)); c.beginPath(); c.arc(x, y, p.size * s * (0.25 + u * 0.75), 0, Math.PI * 2); c.stroke(); }
-      else if (p.kind === 'img' && p.img) { const g = p.grow ?? 1, w = p.size * s * (g < 0 ? 1.5 - u * 1.1 : 0.55 + 0.45 * (1 - (1 - u) ** 3)), h = w * (p.img.height / Math.max(1, p.img.width)) * (p.flat ?? 1); c.globalAlpha = Math.min(1, (1 - u) * 1.4) * 0.92; c.translate(x, y); if (p.rot && (p.flat ?? 1) === 1) c.rotate(p.rot); c.drawImage(p.img, -w / 2, -h / 2, w, h); }
-      else if (p.kind === 'bloom') { const r = p.size * s * (0.6 + u * 0.5), gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,250,235,0.5)'); gr.addColorStop(0.35, p.col + '88'); gr.addColorStop(1, p.col + '00'); c.globalAlpha = (1 - u) * (p.grow ?? 0.5); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
-      else if (p.kind === 'burst') { const im = this.imgs.burst; c.globalAlpha = (1 - u) * 0.7; if (im) { const r = p.size * s * (0.4 + u * 0.9); c.drawImage(im, x - r, y - r, r * 2, r * 2); } }
+      else if (p.kind === 'img' && p.img) { const g = p.grow ?? 1, w = p.size * s * (g < 0 ? 1.5 - u * 1.1 : 0.55 + 0.45 * (1 - (1 - u) ** 3)), h = w * (p.img.height / Math.max(1, p.img.width)) * (p.flat ?? 1); c.globalAlpha = Math.min(1, (1 - u) * 1.4) * 0.92 * dim; c.translate(x, y); if (p.rot && (p.flat ?? 1) === 1) c.rotate(p.rot); c.drawImage(onLight ? this.onLight(p.img) : p.img, -w / 2, -h / 2, w, h); }
+      else if (p.kind === 'bloom') { const r = p.size * s * (0.6 + u * 0.5), gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, this.light ? p.col + '66' : 'rgba(255,250,235,0.5)'); gr.addColorStop(0.35, p.col + (this.light ? '55' : '88')); gr.addColorStop(1, p.col + '00'); c.globalAlpha = (1 - u) * (p.grow ?? 0.5); c.fillStyle = gr; c.fillRect(x - r, y - r, r * 2, r * 2); }
+      else if (p.kind === 'burst') { const im = this.imgs.burst; c.globalAlpha = (1 - u) * 0.7 * dim; if (im) { const r = p.size * s * (0.4 + u * 0.9); c.drawImage(onLight ? this.onLight(im) : im, x - r, y - r, r * 2, r * 2); } }
       else { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.93; p.vy *= 0.93; if (p.kind === 'conf') { p.vy += 120 * dt; } c.globalAlpha = 1 - u; c.fillStyle = p.col; if (p.kind === 'conf') { c.translate(x, y); c.rotate((p.rot ?? 0) + u * 8); c.fillRect(-p.size * s * 0.5, -p.size * s * 0.25, p.size * s, p.size * s * 0.5); } else { c.beginPath(); c.arc(x, y, p.size * s * (1 - u * 0.5), 0, Math.PI * 2); c.fill(); } }
       c.restore();
     }

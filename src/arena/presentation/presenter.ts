@@ -11,6 +11,9 @@ export class Presenter {
   feed: FeedItem[] = []; goalBanner: GoalBanner = null; private feedId = 0; private ring: RView[] = []; private replay: { frames: RView[]; at: number } | null = null;
   constructor(private audio: ArenaAudio | null, private who: (i: number) => Who | undefined, private replaysOn: boolean, private practice: boolean) {}
   get replaying() { return this.replay !== null; }
+  /** the goal being replayed (true event data for the replay's caption) and how far through the replay we are, 0..1 */
+  lastGoal: Extract<Ev, { t: 'goal' }> | null = null;
+  get replayProgress() { return this.replay ? Math.min(1, this.replay.at / Math.max(1, this.replay.frames.length - 1)) : 0; }
   get replayLeft() { return this.replay ? Math.max(0, (this.replay.frames.length - this.replay.at) / 30) : 0; }
   timers(dt: number) { for (const f of this.feed) f.t -= dt; this.feed = this.feed.filter(f => f.t > 0); if (this.goalBanner && (this.goalBanner.t -= dt) <= 0) this.goalBanner = null; }
   record(rv: RView) { if (rv.tick % 2 === 0) { this.ring.push(rv); if (this.ring.length > 330) this.ring.shift(); } }
@@ -22,7 +25,7 @@ export class Presenter {
     for (const e of evs) {
       this.sound(e);
       switch (e.t) {
-        case 'goal': this.goalBanner = { ev: e, t: 3.2 }; this.feed.push({ id: ++this.feedId, text: 'GOAL', kind: 'goal', team: e.team, t: 3 }); break;
+        case 'goal': this.goalBanner = { ev: e, t: 3.2 }; this.lastGoal = e; this.feed.push({ id: ++this.feedId, text: 'GOAL', kind: 'goal', team: e.team, t: 3 }); break;
         case 'save': this.note(`Save · ${this.nm(e.p)}`, 'save', e.p); break;
         case 'pass': this.note(`Pass · ${this.nm(e.from)} → ${this.nm(e.to)}`, 'pass', e.from); break;
         case 'shot': if (e.on) this.note(`Shot on target · ${this.nm(e.p)}`, 'shot', e.p); break;
