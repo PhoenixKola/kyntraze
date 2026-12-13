@@ -72,7 +72,7 @@ test('title: cold load to interactive, startup requests', async ({ page }) => {
   record('env', { gl, ua: await page.evaluate(() => navigator.userAgent) });
 });
 for (const [name, m] of Object.entries(MODES)) test(`${name}: busy window, resources, three enter/exit cycles`, async ({ page }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(420_000); if (process.env.P04_PERF_RM) await page.emulateMedia({ reducedMotion: 'reduce' });   // diagnosis only: the same window with motion (and so creature rigs) off
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable'); const miss = watch(page);
   await page.goto(m.url ?? '/'); await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 60000 }); const base = await resources(page);
   const t0 = Date.now(); await open(page, m.button); await expect(page.getByTestId(m.home)).toBeVisible({ timeout: 60000 }); const homeMs = Date.now() - t0;

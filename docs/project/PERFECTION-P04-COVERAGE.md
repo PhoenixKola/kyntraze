@@ -16,6 +16,18 @@ Shared, justified families (not one art pack per item): all hero impacts use the
 | D. Fracture Beasts | 34 | 14 | 0 | 20 |
 | E. Fracture Arena | 6 | 5 | 0 | 1 |
 
+## Closeout update
+
+Every row that was `PARTIAL` above has been closed in the Phase 04 closeout ([PERFECTION-P04-CLOSEOUT.md](PERFECTION-P04-CLOSEOUT.md)). Evidence runs are under `test-results/p04-closeout/<run>/`; specs are `e2e/p04-dev-*.spec.ts`. The per-row tables below are the first delivery's record.
+
+| Game | Formerly partial | Closed by | Evidence |
+|---|---|---|---|
+| Tactics | 19 encounters / bosses not filmed; exploration, camp, party, reward, mature save, campaign parity | Seven bosses with authored poses and falls (29 foes / 81 moves pinned by test); world and camp presentation; fresh and mature campaign flows | `m3-*` runs; `foe-choreo`, `hero-play-settles`, `party-down-note` tests |
+| Legends | reactive Techniques; card frames, deck builder, academy, adventure, collection; online duel | Reactive Techniques in real answer windows; all 325 cards audited at four sizes; nine Astra units animated; legacy suite 54/54; two-browser duel with privacy | `m4-reactive*`, `m4-cards*`, `m4-actors*`, `m4-online*`, `m4-hud*` |
+| Convergence | 24 units seen only in a sample; planning/economy/tournament/online; replay parity by construction only | All 34 units in real fights with role motion; replay parity measured (seek, 2x, pause); legacy suite green incl. B60 online; two-browser privacy | `m5-roster*`, `m5-replay3`, `m5-online1` |
+| Beasts | 19 species, ceremonies, exploration, online | 45 articulated creatures, 17 signatures, 46 technique families, ceremonies, exploration and duel flows | M6 runs (`m6-*`) |
+| Arena | later forms, stadiums, goals, replay, Cup, shootout, co-op, online | All 16 form kits; four stadiums; goals and replays checked against the true score; drills, co-op, overtime, Cup shootout; online room with reconnect | `m7-forms6`, `m7-stadium*`, `m7-goals1`, `m7-flows4`, `m7-online3` |
+
 ## A. Fracture Tactics
 
 Registry: 5 heroes, 16 forms, 80 hero abilities by kind {"guard": 1, "charge": 1, "transform": 1, "revert": 1, "overdrive": 1, "attack": 16, "technique": 48, "signature": 11, "ultimate": 5, "link": 12, "item": 3}, 5 ultimates, 12 Links, 29 enemies/parts, 81 enemy abilities, 21 encounters, 36 statuses.

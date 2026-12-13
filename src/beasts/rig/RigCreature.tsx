@@ -27,7 +27,8 @@ precision mediump float; uniform sampler2D img; in vec2 uv; out vec4 o; void mai
 function context(): Shared | null {
   if (shared !== undefined) return shared && !shared.lost ? shared : null;
   const canvas = document.createElement('canvas'); canvas.width = GL_W; canvas.height = GL_H;
-  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: true, preserveDrawingBuffer: false });
+  // no MSAA: the mesh edges sit inside each picture's transparent padding, and a multisampled 1400x1024 buffer was a large share of the first battle's set-up
+  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
   if (!gl) return (shared = null);
   const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
@@ -54,6 +55,17 @@ function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   b = { rig, mesh, out, tex, vao, pos }; s.built.set(art, b); return b;
+}
+
+const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 30); };
+/** P04: the shared context, its shader and each creature's mesh and texture are built in idle time ahead of use (the context when Beasts opens,
+ *  every battling species when a battle starts), one item per idle slot, so a battle's first frames and each switch-in do not stall on set-up */
+export function prewarm(species: { id: string; url: string }[] = []) {
+  if (shared === undefined) idle(() => { context(); });
+  for (const sp of species) {
+    const art = SPECIES_BY_ID[sp.id]?.art ?? sp.id; if (!hasRig(sp.id)) continue;
+    load(sp.url).then(im => idle(() => { const s = context(); if (s && !s.built.has(art)) prepare(s, art, im); }), () => undefined);
+  }
 }
 
 /** draws one posed creature through the shared context into `ctx` (whose canvas is already sized); false when WebGL is gone */

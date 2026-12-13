@@ -16,7 +16,7 @@ async function archives(page: Page, tag: string) {
 }
 test('no lazily loaded game stylesheet restyles the Rush Archives', async ({ page }) => {
   test.setTimeout(240000); mkdirSync(DIR, { recursive: true });
-  await page.setViewportSize({ width: 1280, height: 720 }); await page.goto('/'); await expect(page.getByTestId('enter-nexus-button')).toBeVisible({ timeout: 60000 });
+  await page.setViewportSize({ width: 1280, height: 720 }); await page.emulateMedia({ reducedMotion: 'reduce' }); /* the Archives backdrop breathes (scale), which moves its box by 1-2 px between samples */ await page.goto('/'); await expect(page.getByTestId('enter-nexus-button')).toBeVisible({ timeout: 60000 });
   const before = await archives(page, 'before'); let prev = before; const report: Record<string, number> = {}, step: Record<string, number> = {};
   const same = (x?: string, y?: string) => { if (x === y) return true; if (!x || !y) return false; const p = x.split('|'), q = y.split('|'); if (p.length !== q.length || p.some((v, k) => k !== 1 && v !== q[k])) return false; const g = p[1].split(',').map(Number), h = q[1].split(',').map(Number); return g.every((v, k) => Math.abs(v - h[k]) <= 1); };
   const compare = (x: Record<string, string[]>, y: Record<string, string[]>, lines: string[]) => { let n = 0; for (const t of TABS) { const a = x[t], b = y[t]; for (let i = 0; i < Math.max(a.length, b.length); i++) if (!same(a[i], b[i])) { n++; lines.push(`${t}: ${a[i]}\n    -> ${b[i]}`); } } return n; };

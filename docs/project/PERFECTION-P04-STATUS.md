@@ -4,7 +4,13 @@ Baseline: `f980e9b` (Phase 03 follow-up, pushed). Phase 04 work is local on `mai
 
 Evidence is local and gitignored. Real-GPU films are in `test-results/p04-<run>/` (`playwright.p04.config.ts`, dev server on port 5191, `e2e/p04-dev-*.spec.ts`). Start with `test-results/p04/INDEX.md`: owner playlist, timestamps, before/after pairs and QA-setup labels.
 
-## Verdict
+## Closeout (current status)
+
+**PASS: 15 of 15 engineering gates** after the Phase 04 closeout, recorded in [PERFECTION-P04-CLOSEOUT.md](PERFECTION-P04-CLOSEOUT.md) (gate evidence, the eight known failures, the 50 cuff sheets, comparable performance, final checks). Push status: the original Phase 04 commits through `5552a1f` were pushed by the owner (the note above predates that); the owner fixes `bb6d921` and every closeout commit are local and **not pushed**. Owner visual acceptance, physical controllers/GPUs, audio by ear and real internet sessions remain owner checks.
+
+The sections below are the first delivery's record and are kept unchanged for comparison.
+
+## Verdict (first delivery)
 
 **PARTIAL.** 1 of 15 gates PASS and 14 are PARTIAL; none are BLOCKED.
 
@@ -25,7 +31,7 @@ Games actually played in P04 films:
 | Beasts | Seven wild battles with a six-creature team; 13 of 32 species, all six motion families |
 | Arena | A quick match per hero with real keys; first awakening reached for each |
 
-## Gates
+## Gates (first delivery)
 
 | Gate | Status | Evidence / what is missing |
 |---|---|---|

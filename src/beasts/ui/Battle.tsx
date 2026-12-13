@@ -10,7 +10,7 @@ import { type AnimKind, type StageAnim, stageAction } from './stageAction';
 import { TEAM_MAX, type Options } from '../core/progress';
 import { hash32 } from '../core/rng';
 import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt, creatureUrl } from './kit';
-import { RigCreature } from '../rig/RigCreature';
+import { RigCreature, prewarm } from '../rig/RigCreature';
 import { SIGNATURE_FX, SigFx } from './sigFx';
 import { FamFx, type Family } from './famFx';
 import { sfx } from '../presentation/audio';
@@ -40,6 +40,8 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const [bound, setBound] = useState<null | 'held' | 'taken'>(null), [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string; sig?: boolean; side?: 0 | 1; move?: string } | null>(null);
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // every creature that can appear in this battle is meshed and uploaded in idle time before it is needed
+  useEffect(() => { prewarm([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => ({ id: f.species, url: creatureUrl(f.species) }))); }, [start]);
   useEffect(() => { if (!reveal) return; const f = activeOf(start, 1); setLine(`The sky splits. ${f.nick} descends!`); sfx('evolve'); const t = setTimeout(() => { setReveal(false); setBusy(false); setLine(start.rules.wild ? `A wild ${f.nick} appears!` : `${start.sides[1].name} wants to battle!`); }, 3600); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
   const stillMotion = options.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
