@@ -1,0 +1,48 @@
+/* KYNTRAZE neutral design tokens: the Nexus / shell voice. Scoped to the app root (and the portal layers that render outside it), never :root, so a mode can override any token inside its own root without touching behaviour. */
+.app, .ts-list, .kb-fault {
+  /* surfaces */
+  --kz-ink: #080b18;
+  --kz-surface: rgba(12, 18, 34, .94);
+  --kz-surface-2: rgba(22, 30, 54, .96);
+  --kz-surface-glass: linear-gradient(180deg, rgba(26, 34, 70, .96), rgba(9, 12, 28, .97));
+  --kz-scrim: rgba(3, 5, 12, .72);
+  /* text */
+  --kz-text: #eef3ff;
+  --kz-text-dim: #a9b8d8;
+  --kz-text-mute: #8792a8;
+  --kz-text-on-accent: #1a1206;
+  /* accent and status (never colour alone: every status also carries a word or glyph) */
+  --kz-accent: #e9c46a;
+  --kz-accent-hi: #f6dc9c;
+  --kz-accent-lo: #c7953e;
+  --kz-accent-fill: linear-gradient(180deg, #f3d488, #d9a94a);
+  --kz-success: #7fdc9c;
+  --kz-warning: #f2b45a;
+  --kz-negative: #ff7f7f;
+  --kz-info: #7fc8ff;
+  /* edges and focus */
+  --kz-border: rgba(255, 255, 255, .14);
+  --kz-border-accent: rgba(233, 196, 106, .34);
+  --kz-focus: #6fe0d6;
+  --kz-focus-ring: 0 0 0 2px var(--kz-ink), 0 0 0 4px var(--kz-focus);
+  /* space (4 px grid) and shape */
+  --kz-s1: 4px; --kz-s2: 8px; --kz-s3: 12px; --kz-s4: 16px; --kz-s5: 24px; --kz-s6: 32px;
+  --kz-r-sm: 6px; --kz-r-md: 10px; --kz-r-lg: 14px; --kz-r-pill: 999px;
+  --kz-hit: 42px;
+  /* type: system stack only (no bundled fonts); body never below 14 px */
+  --kz-font: Bahnschrift, 'Segoe UI', Inter, system-ui, sans-serif;
+  --kz-font-display: Rajdhani, Bahnschrift, 'Segoe UI', system-ui, sans-serif;
+  --kz-fs-meta: 12px; --kz-fs-small: 14px; --kz-fs-body: 15px; --kz-fs-lead: 17px; --kz-fs-h2: 22px; --kz-fs-h1: clamp(22px, 3vw, 30px);
+  --kz-track-label: .18em;
+  /* depth */
+  --kz-shadow-1: 0 6px 18px rgba(0, 0, 0, .35);
+  --kz-shadow-2: 0 24px 60px rgba(0, 0, 0, .5);
+  /* timing (press / hover-focus / modal / route) */
+  --kz-t-press: 90ms; --kz-t-hover: 140ms; --kz-t-modal: 200ms; --kz-t-route: 260ms;
+  --kz-ease: cubic-bezier(.2, .9, .2, 1);
+  /* stacking */
+  --kz-z-overlay: 40; --kz-z-fault: 50; --kz-z-menu: 2000; --kz-z-toast: 2100;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app, .ts-list, .kb-fault { --kz-t-press: 0ms; --kz-t-hover: 0ms; --kz-t-modal: 0ms; --kz-t-route: 0ms; }
+}

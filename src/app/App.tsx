@@ -35,6 +35,7 @@ import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { ModeBoundary } from '../ui/ModeBoundary';
 import { OdysseyOverlay } from './ui/OdysseyUi';
+import '../ui/tokens.css';
 import './shared-empty.css';
 const TacticsRoot = lazy(() => import('../tactics/ui/TacticsRoot').then(m => ({ default: m.TacticsRoot })));
 const LegendsRoot = lazy(() => import('../legends/ui/LegendsRoot').then(m => ({ default: m.LegendsRoot })));

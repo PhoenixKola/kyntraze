@@ -1,11 +1,12 @@
-/* Neutral shell surface for a game root that stopped (ModeBoundary). Scoped to .kb-fault. */
-.kb-fault { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(110% 80% at 50% 35%, #142038, #0a111e 60%, #05080f); color: #e9e3d2; font-family: Rajdhani, 'Segoe UI', system-ui, sans-serif; z-index: 50; }
-.kb-fault section { max-width: 520px; display: grid; gap: 14px; padding: 28px 32px; background: rgba(12, 19, 34, .92); border: 1px solid rgba(232, 190, 100, .28); border-top: 3px solid #e8be64; border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
-.kb-fault small { font-size: 12px; letter-spacing: .24em; color: #e8be64; }
-.kb-fault h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
-.kb-fault p { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; line-height: 1.5; color: #c9d3e0; }
-.kb-fault div { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-.kb-fault button { min-height: 42px; padding: 0 18px; font: 600 15px 'Segoe UI', system-ui, sans-serif; color: #e9e3d2; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .18); border-radius: 8px; cursor: pointer; transition: background .14s, transform .09s; }
+/* Neutral shell surface for a game root that stopped (ModeBoundary). Scoped to .kb-fault; colours, type and timing come from src/ui/tokens.css. */
+.kb-fault { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--kz-s5); background: radial-gradient(110% 80% at 50% 35%, #142038, #0a111e 60%, var(--kz-ink)); color: var(--kz-text); font-family: var(--kz-font-display); z-index: var(--kz-z-fault); }
+.kb-fault section { max-width: 520px; display: grid; gap: var(--kz-s3); padding: 28px var(--kz-s6); background: var(--kz-surface); border: 1px solid var(--kz-border-accent); border-top: 3px solid var(--kz-accent); border-radius: var(--kz-r-md); box-shadow: var(--kz-shadow-2); animation: kb-fault-in var(--kz-t-modal) var(--kz-ease) both; }
+.kb-fault small { font-size: var(--kz-fs-meta); letter-spacing: .24em; color: var(--kz-accent); }
+.kb-fault h1 { margin: 0; font-size: var(--kz-fs-h1); line-height: 1.15; }
+.kb-fault p { margin: 0; font-family: var(--kz-font); font-size: var(--kz-fs-body); line-height: 1.5; color: var(--kz-text-dim); }
+.kb-fault div { display: flex; gap: var(--kz-s2); flex-wrap: wrap; margin-top: var(--kz-s1); }
+.kb-fault button { min-height: var(--kz-hit); padding: 0 18px; font: 600 var(--kz-fs-body) var(--kz-font); color: var(--kz-text); background: rgba(255, 255, 255, .06); border: 1px solid var(--kz-border); border-radius: var(--kz-r-sm); cursor: pointer; transition: background var(--kz-t-hover), transform var(--kz-t-press); }
 .kb-fault button:hover { background: rgba(255, 255, 255, .12); } .kb-fault button:active { transform: scale(.97); }
-.kb-fault button:focus-visible { outline: 2px solid #6fe0d6; outline-offset: 2px; }
-.kb-fault .kb-primary { color: #1a1206; background: linear-gradient(180deg, #f3d488, #d9a94a); border-color: #f3d488; }
+.kb-fault button:focus-visible { outline: none; box-shadow: var(--kz-focus-ring); }
+.kb-fault .kb-primary { color: var(--kz-text-on-accent); background: var(--kz-accent-fill); border-color: var(--kz-accent-hi); }
+@keyframes kb-fault-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
