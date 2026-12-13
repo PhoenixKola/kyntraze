@@ -16,10 +16,13 @@ const sim = (page: Page) => page.evaluate(() => { const s = (window as unknown a
 const focusedTestId = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? document.activeElement?.textContent?.slice(0, 24) ?? '');
 
 for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: the whole game at ${w}x${h} (mocked pad)`, async ({ page }) => {
+  test.setTimeout(60_000);   // P05: measured, a whole controller-only run (title, Quick Play, hero select, a run, pause, settings, level-up, unplug, death, retry and its reload) takes 28-30 s alone and more with a second worker loading a run in parallel
   await page.setViewportSize({ width: w, height: h }); await install(page); await page.goto('/?seed=61&qa=1');
   await connect(page); await expect(page.getByTestId('pad-badge')).toBeVisible();
   // title -> hero select -> deploy, with A only
-  await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
+  // since B63 A on the title enters the city; a pad player reaches Rush through Quick Play (RIGHT, A), whose focus starts on the last game (Rush on a fresh profile)
+  await page.waitForTimeout(300); await tap(page, 'RIGHT'); expect(await focusedTestId(page)).toBe('quick-play-button'); await tap(page, 'A'); await expect(page.getByTestId('quick-play')).toBeVisible(); await page.waitForTimeout(250);
+  expect(await focusedTestId(page)).toBe('quick-rush'); await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
   await page.screenshot({ path: `test-results/pad-heroselect-${w}x${h}.png` });
   await tap(page, 'A'); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(300);
   await page.evaluate(() => { const s = (window as unknown as W).__KYNT_QA__!.sim(); s.player.hp = 1e6; s.player.nextXp = 1e9; s.player.attackClock = 1e9; (s as unknown as { spawnTimer: number }).spawnTimer = 1e9; });

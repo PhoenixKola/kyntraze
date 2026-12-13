@@ -406,10 +406,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .hit-vignette { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 78% 74% at 50% 50%, transparent 58%, rgba(255, 40, 52, calc(.42 * var(--k, 1))) 88%, rgba(210, 10, 30, calc(.7 * var(--k, 1))) 100%); animation: hit-vig .55s ease-out both; }
 .hit-vignette.calm { animation-duration: .3s; background: radial-gradient(ellipse 90% 86% at 50% 50%, transparent 74%, rgba(255, 60, 70, calc(.4 * var(--k, 1))) 100%); }
 @keyframes hit-vig { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
-.screen { height: 100%; animation: screen-in .18s cubic-bezier(.2, .8, .25, 1) both; }
+/* route change: the incoming screen settles from a slight inset scale, so nothing on it ever passes the viewport edge while it eases in */
+.screen { height: 100%; animation: screen-in .22s cubic-bezier(.2, .8, .25, 1) both; }
 .screen.leaving { animation: screen-out .11s ease-in both; pointer-events: none; }
-@keyframes screen-in { from { opacity: 0; transform: translate3d(0, calc(8 * var(--u)), 0); } }
-@keyframes screen-out { to { opacity: 0; transform: translate3d(0, calc(-5 * var(--u)), 0); } }
+@keyframes screen-in { from { opacity: 0; transform: scale(.985); } }
+@keyframes screen-out { to { opacity: 0; transform: scale(.992); } }
 .overlay { animation: ov-in .16s ease-out both; }
 .modal:not(.result-win) { animation: modal-in .2s cubic-bezier(.2, .9, .25, 1) both; }
 @keyframes ov-in { from { opacity: 0; } } @keyframes modal-in { from { opacity: 0; transform: translateY(calc(10 * var(--u))) scale(.985); } }

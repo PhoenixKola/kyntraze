@@ -1,31 +1,44 @@
 import { useEffect, useState } from 'react';
 import { PadTracker, browserPads, type NavDir, type PadLike } from '../../game/input/gamepadMap';
 
-const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]';
-const visible = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-const centre = (el: Element) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
-
-/** The screen the controller currently drives: the topmost overlay (settings > pause / upgrade / results), else the title / hero-select page. In-game (no overlay) the Phaser InputController owns the pad. */
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]';
+/** Reachable by the pad: laid out, not hidden or inert, and on screen (or inside a scrolling region of the root, which scrolls it into view). */
+export const visible = (el: Element) => {
+  const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return false;
+  if (el.closest('[inert], [aria-hidden="true"], [hidden]')) return false;
+  const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.pointerEvents === 'none' && el.tagName !== 'INPUT') return false;
+  const W = window.innerWidth, H = window.innerHeight; if (r.right > 0 && r.bottom > 0 && r.left < W && r.top < H) return true;
+  for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p); if (/(auto|scroll)/.test(o.overflowY + o.overflowX) && (p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth)) return true; }
+  return false;
+};
+/** The screen the controller currently drives: the topmost visible overlay (settings > pause / upgrade / results), else the title / menu page. In-game (no overlay) the Phaser InputController owns the pad. Topmost = the one hit at its own centre, so a later but covered or hidden root never wins. */
 export function findPadRoot(doc: Document = document): HTMLElement | null {
-  const overlays = doc.querySelectorAll<HTMLElement>('.overlay, [data-pad-root]'); if (overlays.length) return overlays[overlays.length - 1];
-  return doc.querySelector<HTMLElement>('main[data-testid]:not([data-pad-self])');   // a screen marked data-pad-self reads the controller itself   // every menu screen is a <main data-testid> (title, Nexus hub, hero / mode / arena select, archives, progression, online lobby)
+  const roots = [...doc.querySelectorAll<HTMLElement>('.overlay, [data-pad-root]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[inert], [hidden]') && getComputedStyle(el).visibility !== 'hidden'; });
+  for (let i = roots.length - 1; i >= 0; i--) { const el = roots[i], r = el.getBoundingClientRect(), hit = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || el.contains(hit) || roots.slice(i + 1).every(o => !o.contains(hit))) return el; }
+  if (roots.length) return roots[roots.length - 1];
+  return doc.querySelector<HTMLElement>('main[data-testid]:not([data-pad-self])');   // a screen marked data-pad-self reads the controller itself; every menu screen is a <main data-testid>
 }
 export const padFocusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+const focusPad = (el: HTMLElement) => { el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); };
 
-/** Spatial focus move: nearest focusable in the pushed direction (primary distance + penalised sideways offset). Returns the element now focused. */
+/** Spatial focus move by real layout: the nearest control whose near edge lies beyond the current one's far edge in the pushed direction, preferring controls that line up with it (projection overlap). Nothing beyond = focus stays. Returns the element now focused. */
 export function moveFocus(root: HTMLElement, dir: NavDir): HTMLElement | null {
   const cur = document.activeElement as HTMLElement | null;
   // focus never leaves an open drop-down list
   const els = padFocusables(cur?.closest<HTMLElement>('[data-select-pop]') ?? root); if (!els.length) return null;
-  if (!cur || !els.includes(cur)) { const d = root.querySelector<HTMLElement>('[data-pad-default]'); const t = d && els.includes(d) ? d : els[0]; t.focus(); return t; }
-  const c = centre(cur); let best: HTMLElement | null = null, bestScore = Infinity;
+  if (!cur || !els.includes(cur)) { const d = root.querySelector<HTMLElement>('[data-pad-default]'); const t = d && els.includes(d) ? d : els[0]; focusPad(t); return t; }
+  const a = cur.getBoundingClientRect(), vert = dir === 'UP' || dir === 'DOWN', TOL = 2;
+  let best: HTMLElement | null = null, bestScore = Infinity;
   for (const e of els) {
-    if (e === cur) continue; const p = centre(e); const vx = p.x - c.x, vy = p.y - c.y;
-    const primary = dir === 'UP' ? -vy : dir === 'DOWN' ? vy : dir === 'LEFT' ? -vx : vx; if (primary <= 4) continue;
-    const ortho = dir === 'UP' || dir === 'DOWN' ? Math.abs(vx) : Math.abs(vy); const score = primary + 2.5 * ortho;
+    if (e === cur || e.contains(cur) || cur.contains(e)) continue; const b = e.getBoundingClientRect();
+    const gap = dir === 'DOWN' ? b.top - a.bottom : dir === 'UP' ? a.top - b.bottom : dir === 'RIGHT' ? b.left - a.right : a.left - b.right; if (gap < -TOL) continue;
+    const lo = vert ? Math.max(a.left, b.left) : Math.max(a.top, b.top), hi = vert ? Math.min(a.right, b.right) : Math.min(a.bottom, b.bottom), side = Math.max(0, lo - hi);
+    // ties go to the control lined up with the current one's start edge: moving down from a wide button enters the row below at its first item (never at a wider destructive one)
+    const align = vert ? Math.abs(a.left - b.left) : Math.abs(a.top - b.top);
+    const score = Math.max(0, gap) + 3 * side + 0.05 * align;
     if (score < bestScore) { bestScore = score; best = e; }
   }
-  if (best) best.focus(); return best ?? cur;
+  if (best) focusPad(best); return best ?? cur;
 }
 /** D-pad left/right on a focused slider or drop-down nudges it (and fires React's event) instead of moving focus; returns true when it handled the press. */
 export function stepRange(el: Element | null, dir: NavDir): boolean {

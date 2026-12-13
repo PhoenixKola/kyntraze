@@ -35,8 +35,8 @@ for (const [w, h] of VIEWPORTS) {
     await expect(page.getByTestId('arena-card-gloam')).toHaveAttribute('aria-checked', 'true');
     await page.getByTestId('arena-card-ashen').click(); await expect(page.getByTestId('arena-card-ashen')).toHaveAttribute('aria-checked', 'true'); await expect(page.getByTestId('arena-card-gloam')).toHaveAttribute('aria-checked', 'false');
     await page.screenshot({ path: `test-results/arena-select-${w}x${h}.png` });
-    await page.keyboard.press('Escape'); await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText('THE ASHEN RELIQUARY');
-    await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('arena-open')).toContainText('THE ASHEN RELIQUARY');   // persisted choice
+    await page.keyboard.press('Escape'); await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText(/the ashen reliquary/i);
+    await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('arena-open')).toContainText(/the ashen reliquary/i);   // persisted choice
     await page.getByTestId('start-run').click(); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__));
     expect((await sim(page)).arena).toBe('ashen'); await expect(page.locator('.clock-label')).toHaveText('THE ASHEN RELIQUARY');
     expect(problems).toEqual([]);
@@ -56,7 +56,8 @@ test('arena selection with a MOCKED controller: d-pad, A selects, B goes back, t
   await page.evaluate(() => { (window as unknown as W).__pad.on = true; }); await expect(page.getByTestId('pad-badge')).toBeVisible();
   // since B63 the title opens the Nexus: reach hero select the way a player does, then the arena choice is pad-only
   await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(300);
-  for (let i = 0; i < 4 && (await focused(page)) !== 'arena-open'; i++) { await tap(page, 'LEFT'); }
+  // P05: the pad starts on DEPLOY (bottom of the run-setup column); the arena tile sits above it in the same column (the B29 layout moved it from the left)
+  expect(await focused(page)).toBe('start-run'); for (let i = 0; i < 4 && (await focused(page)) !== 'arena-open'; i++) { await tap(page, 'UP'); }
   expect(await focused(page)).toBe('arena-open'); await tap(page, 'A'); await expect(page.getByTestId('arena-select')).toBeVisible(); await page.waitForTimeout(300);
   await tap(page, 'RIGHT'); expect(await focused(page)).toBe('arena-card-ashen'); await tap(page, 'A'); await expect(page.getByTestId('arena-card-ashen')).toHaveAttribute('aria-checked', 'true');
   await tap(page, 'B'); await expect(page.getByTestId('hero-select')).toBeVisible(); await expect(page.getByTestId('arena-open')).toContainText(/ashen/i); await page.waitForTimeout(300);
