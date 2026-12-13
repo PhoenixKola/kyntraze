@@ -7,11 +7,11 @@ const hub = async (page: Page) => { await page.goto('/?seed=31'); await page.get
 test('collection to deck to duel to reward', async ({ page }) => {
   test.setTimeout(150000); const errors = watch(page); await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/?legacy=1'); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('kyntraze-b00-v1', 'rush-bytes'); localStorage.setItem('kyntraze-tactics-v1', 'tactics-bytes'); });
-  await hub(page); await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-collected')).toHaveText('80');
+  await hub(page); await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-collected')).toHaveText('104'); // five starters since B66 (Astra's 24 joined the 80)
   await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/cards-1920.png` });
   // find an unowned card, inspect and craft it
   await page.getByTestId('lg-search').fill('Breaker Edge'); await page.getByTestId('lg-card-n_edge').click(); await expect(page.getByTestId('lg-owned')).toContainText('0 of 2'); await page.getByTestId('lg-craft').click(); await expect(page.getByTestId('lg-owned')).toContainText('1 of 2'); await expect(page.getByTestId('lg-shards')).toContainText('80');
-  await page.getByTestId('lg-inspector-x').click(); await page.getByTestId('lg-f-reset').click(); await expect(page.getByTestId('lg-page')).toContainText('120 cards');
+  await page.getByTestId('lg-inspector-x').click(); await page.getByTestId('lg-f-reset').click(); await expect(page.getByTestId('lg-page')).toContainText('144 cards'); // 6 allegiances x 24 deckable cards
   await page.getByTestId('lg-search').fill('Kai, Kinetic'); await page.getByTestId('lg-card-kai_champion').click(); await expect(page.getByTestId('lg-chain-kai_od')).toBeAttached(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/inspector-1920.png` }); await page.keyboard.press('Tab'); await page.getByTestId('lg-inspector-x').click();
   // copy a starter, edit it, save it
   await page.getByTestId('lg-tab-decks').click(); await page.getByTestId('lg-copy-kai').click(); await page.getByTestId('lg-preset-edit').click();
@@ -29,7 +29,7 @@ test('collection to deck to duel to reward', async ({ page }) => {
     s.players[0].units = [{ iid: 801, card: 'n_walker', owner: 0, slot: 0, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: {}, exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {} }, null, null, null, null]; s.players[1].units = [null, null, null, null, null]; s.players[1].core = 1; s.players[1].hand = [];
     Object.assign(s, { revision: 900, round: 5, phase: 'main', priority: 0, token: 0, tokenUsed: false, initiator: 0, stack: [], attack: null }); c.load(s); c.act({ type: 'attack', side: 0, attackers: [801] }); });
   await expect(page.getByTestId('lg-result')).toHaveAttribute('data-outcome', 'won', { timeout: 60000 }); await expect(page.getByTestId('lg-rewards')).toContainText('+30 Echo Shards'); await expect(page.getByTestId('lg-rewards')).toContainText('First victory'); await page.screenshot({ path: `${SHOTS}/reward.png` });
-  await page.getByTestId('lg-to-title').click(); await page.reload(); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-shards')).toContainText('110'); await expect(page.getByTestId('lg-collected')).toHaveText('85');
+  await page.getByTestId('lg-to-title').click(); await page.reload(); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-shards')).toContainText('110'); await expect(page.getByTestId('lg-collected')).toHaveText('109'); // 104 starter + the crafted card + the First victory cards
   expect(await page.evaluate(() => [localStorage.getItem('kyntraze-b00-v1'), localStorage.getItem('kyntraze-tactics-v1')])).toEqual(['rush-bytes', 'tactics-bytes']);
   expect(errors).toEqual([]);
 });

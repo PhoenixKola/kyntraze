@@ -108,7 +108,7 @@ test('practice lab: choose deck, foe, tier, position and speed; no rewards, no r
   await expect(page.getByTestId('lg-result')).toBeVisible({ timeout: 30000 }); await expect(page.getByTestId('lg-rewards')).toHaveCount(0);
   const s = await save(page); expect(s.record).toEqual({ wins: 0, losses: 0, draws: 0 }); expect(s.shards).toBe(100); expect(s.settings.speed).toBe('instant');
   // previewing every card works from the lab
-  await page.getByTestId('lg-to-title').click(); await expect(page.getByTestId('lg-lab')).toBeVisible(); await page.getByTestId('lg-lab-preview').click(); await expect(page.getByTestId('lg-library')).toBeVisible(); await expect(page.getByTestId('lg-collected')).toHaveText('120');
+  await page.getByTestId('lg-to-title').click(); await expect(page.getByTestId('lg-lab')).toBeVisible(); await page.getByTestId('lg-lab-preview').click(); await expect(page.getByTestId('lg-library')).toBeVisible(); await expect(page.getByTestId('lg-collected')).toHaveText('144'); // the preview owns every deckable card: 6 allegiances x 24
   expect(errors).toEqual([]);
 });
 

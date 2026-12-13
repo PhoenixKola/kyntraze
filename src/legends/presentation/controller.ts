@@ -90,7 +90,7 @@ export class DuelController {
   attach(stage: Stage) { if (this.dead) return; this.stage = stage; stage.reset(this.shown); void this.pump(); }
   detach(stage: Stage) { if (this.stage === stage) this.stage = null; }
   /** Only for tests and the board preview: replaces the position outright. */
-  load(state: State) { window.clearTimeout(this.timer); this.state = state; this.queue = []; this.view = viewFor(state, YOU); this.shown = snapshot(state); this.busy = false; this.stage?.reset(this.shown); this.touch(); }
+  load(state: State) { window.clearTimeout(this.timer); this.state = state; this.queue = []; this.view = viewFor(state, YOU); this.shown = snapshot(state); this.busy = false; this.playing = false; this.skipping = false; this.stage?.reset(this.shown); this.touch(); void this.pump(); }
   /** waiting on the opponent's choice, with nothing left to show */
   get thinking() { return !this.options.remote && this.busy && !this.playing && !this.over && this.state.priority === THEM; }
   /** Online, control never waits for pictures: you may act the moment the server says it is your decision. */

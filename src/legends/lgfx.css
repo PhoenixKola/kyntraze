@@ -252,7 +252,7 @@ button:hover > .lgf-medal img, label:hover > .lgf-medal img, [role=tab][aria-sel
 .lg-duel.calm .lg-held.dealt::after { animation: none; opacity: 0; }
 
 /* ambience over the arena: mist, light shafts, a slow rune ring and drifting motes */
-.lg-ambient { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.lg-ambient { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }  /* P04: the layer is its own stacking context, so it must screen as a whole: its motes' dark squares showed over the table */
 .lg-ambient .mist { position: absolute; left: -20%; right: -20%; height: 34%; background: radial-gradient(ellipse at 50% 50%, rgba(170, 150, 255, .2), transparent 68%); filter: blur(calc(14 * var(--u))); animation: lgf-mist 26s ease-in-out infinite alternate; } .lg-ambient .mist.a { top: 4%; } .lg-ambient .mist.b { bottom: 8%; animation-duration: 34s; animation-direction: alternate-reverse; background: radial-gradient(ellipse at 50% 50%, rgba(255, 180, 110, .14), transparent 68%); }
 @keyframes lgf-mist { from { translate: -6% 0; opacity: .55; } to { translate: 6% 2%; opacity: 1; } }
 .lg-ambient .shaft { position: absolute; top: -10%; width: 22%; height: 130%; background: linear-gradient(180deg, rgba(255, 224, 160, .2), transparent 78%); mix-blend-mode: screen; filter: blur(calc(6 * var(--u))); transform-origin: top; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); animation: lgf-shaft 12s ease-in-out infinite alternate; } .lg-ambient .shaft.a { left: 18%; rotate: 12deg; } .lg-ambient .shaft.b { left: 64%; rotate: -14deg; animation-duration: 16s; animation-delay: -6s; background: linear-gradient(180deg, rgba(170, 150, 255, .22), transparent 78%); }

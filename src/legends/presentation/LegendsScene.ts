@@ -31,12 +31,18 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     if (!this.textures.exists('lg-glow')) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!, r = x.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.55)'); r.addColorStop(0.6, 'rgba(255,255,255,0.14)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 256, 256); this.textures.addCanvas('lg-glow', c); }
     const d = this.make.graphics({}, false); for (let r = 16; r > 0; r -= 2) d.fillStyle(0xffffff, 0.16).fillCircle(16, 16, r); d.fillStyle(0xffffff, 1).fillCircle(16, 16, 4); d.generateTexture('lg-orb', 32, 32); d.destroy();
     this.fields = this.add.graphics().setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
+    // P04: the table breathes: a soft light over its centre sigil between the rows (beneath every actor)
+    const a0 = feetAt(0, 2), a1 = feetAt(1, 2);
+    this.heart = this.add.image((a0.x + a1.x) / 2, (a0.y + a1.y) / 2 - 6, 'lg-glow').setTint(0xffc46a).setBlendMode(Phaser.BlendModes.ADD).setDepth(0.5).setAlpha(0.1);
+    this.heart.setDisplaySize(420 * a0.scale, 150 * a0.scale);
     const gone = () => { this.dead = true; this.flush(); lgStop(); this.ctl.detach(this); };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, gone); this.events.once(Phaser.Scenes.Events.DESTROY, gone);
     void Promise.all(this.preloadCards.map(c => this.need(c, 0))).then(() => { if (!this.dead) this.ctl.attach(this); });
   }
+  private heart?: Phaser.GameObjects.Image;
   update(_t: number, dt: number) {
     this.clock += dt; const still = this.ctl.settings.reduced;
+    this.heart?.setAlpha(still ? 0.09 : 0.08 + 0.035 * Math.sin(this.clock / 1400));
     for (const a of this.actors.values()) a.update(dt, still);
     if (!still && (this.mote += dt) > 420) { this.mote = 0; this.fieldSnap?.players.forEach((p, i) => { if (!p.field || this.live > 60) return; const row = feetAt(i as Side, Math.floor(this.clock / 97) % 5), m = this.add.image(row.x + ((this.clock * 7) % 90) - 45, row.y + 40, 'lg-orb').setTint(TINT[CARD[p.field.card].allegiance]).setBlendMode(Phaser.BlendModes.ADD).setDepth(2).setScale(0.22).setAlpha(0.7); this.fade(m, { y: m.y - 90, alpha: 0 }, 1800); }); }
     const f = this.fields.clear(); this.fieldSnap?.players.forEach((p, i) => {
@@ -81,8 +87,10 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   /* ------------------------------------------------------------------ timing */
   /** Normal is deliberately unhurried (wind-up, travel, contact hold, recovery all readable); Fast is about twice as quick; Instant never reaches the scene's timers. */
   private get pace() { return this.ctl.settings.speed === 'fast' ? 0.7 : 1.3; }
+  /** bumped by every reset: a picture caught mid-flight by a rebuilt table (reload, reconnect) is dropped, never resumed onto actors that are gone */
+  private gen = 0;
   private hold(start: (done: () => void) => void): Promise<void> {
-    return new Promise(res => { if (this.skipping || this.dead) { res(); return; } const done = () => { if (this.pending.delete(done)) res(); }; this.pending.add(done); start(done); });
+    return new Promise(res => { if (this.skipping || this.dead) { res(); return; } const g = this.gen, done = () => { if (this.pending.delete(done) && g === this.gen) res(); }; this.pending.add(done); start(done); });
   }
   wait(ms: number) { return this.hold(done => { this.time.delayedCall(ms * this.pace, done); }); }
   tw(targets: object, props: Record<string, unknown>, ms: number, ease = 'Sine.easeInOut'): Promise<void> {
@@ -378,5 +386,5 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     for (const [id, a] of this.actors) { const u = want.get(id); if (!u || u.def !== a.card || u.slot !== a.slot || u.owner !== a.side) { this.actors.delete(id); a.destroy(); } }
     for (const u of want.values()) void this.actor(u).then(a => { if (!a || this.dead) return; const now = this.fieldSnap?.players[u.owner].units[u.slot]; if (!now || now.iid !== u.iid || now.def !== a.card) { if (this.actors.get(a.iid) === a) this.actors.delete(a.iid); a.destroy(); return; } this.dress(a, now); a.rise = 1; a.presence = 1; a.dead = false; a.spr.setAlpha(0.95); a.place(a.rest.x, a.rest.y); a.depth(); if (a.busy) a.idle(); });
   }
-  reset(snap: Snap) { this.skipping = false; this.tweens.killAll(); this.time.removeAllEvents(); this.flush(); this.sweepProps(); for (const a of this.actors.values()) a.destroy(); this.actors.clear(); this.sync(snap); }
+  reset(snap: Snap) { this.gen++; this.skipping = false; this.tweens.killAll(); this.time.removeAllEvents(); this.flush(); this.sweepProps(); for (const a of this.actors.values()) a.destroy(); this.actors.clear(); this.sync(snap); }
 }

@@ -63,8 +63,10 @@ for (const id of BOSS_IDS) {
     await expect(page.getByTestId('lg-cue')).toHaveAttribute('data-kind', 'arrive'); await page.waitForTimeout(900); await page.screenshot({ path: `${SHOTS}/boss-${id}-2-arrive.png` });
     await page.waitForTimeout(2600); await expect(page.getByTestId('lg-cue')).toHaveCount(0);
     const before = await panel.getAttribute('data-phase'); await setCore(page, 2);
-    for (let i = 0; i < 80 && (await panel.getAttribute('data-phase')) === before; i++) { await advance(page); await page.waitForTimeout(250); }
-    await expect(panel).not.toHaveAttribute('data-phase', before!); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/boss-${id}-3-phase.png` });
+    // the next phase begins when the rules next settle (at the latest the round's end, after the boss's own turn at Normal pace): wait on time, not a try count
+    for (const t0 = Date.now(); Date.now() - t0 < 90000 && (await panel.getAttribute('data-phase')) === before;) { await advance(page); await page.waitForTimeout(250); }
+    const table = await page.evaluate(() => { const c = (window as unknown as { __LG_QA__?: { ctl: { state: Record<string, any>; busy: boolean; queue: unknown[] } } }).__LG_QA__?.ctl; if (!c) return 'no duel'; const s = c.state; return JSON.stringify({ phase: s.phase, priority: s.priority, round: s.round, pve: s.pve?.phase, cores: s.players.map((p: { core: number }) => p.core), outcome: s.outcome, busy: c.busy, queued: c.queue.length }); }); // eslint-disable-line
+    await expect(panel, `${table} ${errors.join(" | ").slice(0, 900)}`).not.toHaveAttribute('data-phase', before!); await page.waitForTimeout(700); await page.screenshot({ path: `${SHOTS}/boss-${id}-3-phase.png` });
     expect(errors).toEqual([]);
   });
   test(`guardian ${id}: its own finisher`, async ({ page }) => {
