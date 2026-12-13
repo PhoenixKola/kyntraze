@@ -17,7 +17,8 @@
 .bd-view { container-type: size; position: relative; min-height: 14em; border-radius: 1em; border: .08em solid var(--ln); background-size: cover; background-position: center 70%; display: grid; place-items: center; overflow: hidden; }
 .bd-view::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 14, 26, .62), rgba(8, 14, 26, .25) 40%, rgba(8, 14, 26, .7)); }
 .bd-glow { position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ac) 45%, transparent), transparent 66%); animation: bdBreath 4.2s ease-in-out infinite; }
-.bd-ground { position: absolute; bottom: 11%; width: 56%; height: 1.1em; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .5), transparent 70%); }
+.bd-figure { position: relative; z-index: 2; display: grid; place-items: center; max-width: 82%; } .bd-figure > .bd-spr { grid-area: 1 / 1; max-width: 100%; }
+.bd-ground { position: absolute; left: 20%; right: 20%; height: 9%; transform: translateY(50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .55), rgba(0, 0, 0, .25) 45%, transparent 70%); animation: bdShadow 3.6s ease-in-out infinite; } @keyframes bdShadow { 50% { transform: translateY(50%) scale(.88); opacity: .8; } }
 .bd-spr { display: inline-block; background-repeat: no-repeat; image-rendering: auto; flex: none; }
 .bd-main { position: relative; z-index: 2; filter: drop-shadow(0 .6em .8em rgba(0, 0, 0, .55)); animation: bdFloat 3.6s ease-in-out infinite; max-width: 82%; background-origin: border-box; }
 .bd-main.fused { opacity: .35; filter: saturate(.6); }
@@ -60,7 +61,7 @@
 .bd-cer > .bd-btn { position: absolute; right: 1.2em; bottom: 1.2em; }
 .bd-cer.calm .bd-cer-old, .bd-cer.calm .bd-cer-new, .bd-cer.calm * { animation: none !important; transition-duration: .3s !important; }
 @keyframes bdFloat { 50% { transform: translateY(-.35em); } } @keyframes bdBreath { 50% { opacity: .65; transform: scale(1.05); } } @keyframes bdPulse { 50% { box-shadow: 0 0 1.4em #ffd36a; } } @keyframes bdIn { from { opacity: 0; } } @keyframes bdShake { 0% { transform: scale(1); } 100% { transform: scale(1.18); filter: brightness(2.2) drop-shadow(0 0 2em var(--ac)); } }
-@media (prefers-reduced-motion: reduce) { .bd-main, .bd-glow, .bd-armor, .bd-btn.glow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bd-ground, .bd-main, .bd-glow, .bd-armor, .bd-btn.glow { animation: none; } }
 /* small and narrow windows: one scrolling surface */
 @media (max-width: 860px), (max-height: 600px) {
   .bd { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; } .bd-body { grid-template-columns: 1fr; overflow-y: auto; padding-bottom: 1em; } .bd-body { grid-auto-rows: max-content; align-content: start; } .bd-stagebox, .bd-info { min-height: auto; } .bd-info { overflow: visible; padding-right: 0; } .bd-stagebox { grid-template-rows: auto auto auto; } .bd-view { min-height: 0; height: min(44vh, 20em); }
@@ -131,3 +132,5 @@
 .bd-modes li b { font-size: .88em; } .bd-modes li small { font-size: .7em; color: var(--dim); }
 .bd-data { padding-bottom: .4em; }
 @media (prefers-reduced-motion: reduce) { .bd-art:hover, .bd-modes li:hover, .bd-art:hover img.bd-ic { transform: none !important; } }
+/* P05: the details column scrolls on purpose; a fade and a visible thumb say so only while more is below */
+.bd-info { scrollbar-color: color-mix(in srgb, var(--ac) 55%, rgba(255, 255, 255, .35)) rgba(255, 255, 255, .06); } .bd-info[data-more="1"], .bd-body[data-more="1"] { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 3.2em), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 3.2em), transparent); }

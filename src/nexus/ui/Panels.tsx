@@ -50,6 +50,9 @@ const MAP_POS: Record<SpaceId, [number, number]> = { plaza: [0.5, 0.36], rush: [
 const MAP_ORDER: SpaceId[] = ['plaza', 'rush', 'tactics', 'legends', 'convergence', 'arena', 'beasts'];
 export function WorldMap({ here, statuses, avatar, onTravel, onLaunch, onClose, busy }: { here: SpaceId; statuses: Record<GameId, DistrictStatus>; avatar: AvatarId; onTravel: (s: SpaceId) => void; onLaunch: (g: GameId) => void; onClose: () => void; busy: boolean }) {
   const [sel, setSel] = useState<SpaceId>(here), isGame = sel !== 'plaza', g = isGame ? GAMES[sel as GameId] : null, sp = SPACES[sel];
+  // every district road meets at the Plaza, so a trip between two districts passes through it
+  const route: SpaceId[] = here === sel ? [here] : here === 'plaza' || sel === 'plaza' ? [here, sel] : [here, 'plaza', sel];
+  const inside: string[] = g ? [`Portal to ${g.title}`, ...(sp.host ? [`${sp.host.name}, ${sp.host.role.toLowerCase()}`] : []), ...sp.spots.map(s => s.label)] : ['The compass fountain', 'Six gates, one to each realm', ...sp.spots.map(s => s.label)];
   const key = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowDown' ? [0, 1] : e.key === 'ArrowUp' ? [0, -1] : null; if (!d) return; e.preventDefault();
     const [cx, cy] = MAP_POS[sel]; let best: SpaceId | null = null, bs = Infinity; for (const id of MAP_ORDER) { if (id === sel) continue; const [x, y] = MAP_POS[id], vx = x - cx, vy = y - cy, p = vx * d[0] + vy * d[1]; if (p <= 0.02) continue; const s = p + 2.2 * Math.abs(vx * d[1] + vy * d[0]); if (s < bs) { bs = s; best = id; } }
@@ -59,12 +62,15 @@ export function WorldMap({ here, statuses, avatar, onTravel, onLaunch, onClose, 
     <header className="nxm-head"><div><small>The Living Nexus</small><h2>World map</h2></div><CloseX onClose={onClose} id="map-close"/></header>
     <div className="nxm-body" onKeyDown={key}>
       <div className="nxm-stage" style={{ backgroundImage: `url(${art('map.webp')})` }}>
-        <svg className="nxm-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{MAP_ORDER.slice(1).map(id => <line key={id} x1={MAP_POS.plaza[0] * 100} y1={MAP_POS.plaza[1] * 100} x2={MAP_POS[id][0] * 100} y2={MAP_POS[id][1] * 100}/>)}</svg>
+        <svg className="nxm-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{MAP_ORDER.slice(1).map(id => <line key={id} className={route.length > 1 && route.includes(id) ? 'on' : undefined} x1={MAP_POS.plaza[0] * 100} y1={MAP_POS.plaza[1] * 100} x2={MAP_POS[id][0] * 100} y2={MAP_POS[id][1] * 100}/>)}</svg>
         {MAP_ORDER.map(id => { const gm = id === 'plaza' ? null : GAMES[id as GameId], [x, y] = MAP_POS[id]; return <button key={id} type="button" data-map={id} className={`nxm-pin ${sel === id ? 'on' : ''} ${here === id ? 'here' : ''}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, '--ac': gm?.accent ?? SPACES.plaza.accent } as CSSProperties} onClick={() => setSel(id)} onFocus={() => setSel(id)} onDoubleClick={() => !busy && onTravel(id)} aria-pressed={sel === id} aria-label={`${SPACES[id].name}${here === id ? ' (you are here)' : ''}`} data-testid={`map-${id}`} data-autofocus={id === here ? true : undefined}>
-          <span className="nxm-ring">{gm ? <img src={art(`crest-${id}.webp`)} alt="" draggable={false}/> : <CompassMark size={28}/>}</span><span className="nxm-tag">{SPACES[id].name}</span>{here === id && <span className="nxm-here"><img src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`} alt="" draggable={false} onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}/>You are here</span>}</button>; })}
+          <span className="nxm-ring">{gm ? <img src={art(`crest-${id}.webp`)} alt="" draggable={false}/> : <CompassMark size={28}/>}</span><span className="nxm-tag">{SPACES[id].name}</span>{here === id && <span className="nxm-here"><img src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`} alt="" draggable={false} onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}/><b>You are here</b></span>}</button>; })}
+        <div className="nxm-cartouche" aria-hidden="true" data-testid="map-cartouche"><b>{sp.name}</b><span>{g ? `${g.title} · ${g.genre}` : 'Heart of the city · six gates'}</span></div>
       </div>
       <aside className="nxm-info" style={{ '--ac': g?.accent ?? SPACES.plaza.accent } as CSSProperties} aria-live="polite">
         <small>{sp.kicker}</small><h3>{sp.name}</h3><p>{g ? g.line : 'The great fountain court at the heart of the city. Every road begins here.'}</p>{g && <div className="nxl-status"><StatusChip s={statuses[g.id]}/></div>}
+        <div className="nxm-route" data-testid="map-route"><em>Route</em>{route.length === 1 ? <span>You are here</span> : <span>{route.map(id => SPACES[id].name).join(' → ')}</span>}</div>
+        <ul className="nxm-inside" aria-label={`In ${sp.name}`} data-testid="map-inside">{inside.map(t => <li key={t}>{t}</li>)}</ul>
         <div className="nxm-acts"><button type="button" className="nx-btn primary" disabled={busy || here === sel} onClick={() => onTravel(sel)} data-testid="map-travel"><Glyph n="pin" size={16}/>{here === sel ? 'You are here' : 'Travel here'}</button>
           {g && <button type="button" className="nx-btn" disabled={busy} onClick={() => onLaunch(g.id)} data-testid="map-play"><Glyph n="play" size={16}/>Play {g.short}</button>}</div>
         <p className="nxm-note">Travel only moves you across the city. It never starts a game.</p>

@@ -9,6 +9,8 @@ import { FamSprite, U, type Pose } from './FamSprite';
 import { Ceremony } from './Ceremony';
 import { useBond } from './useBond';
 import './bonds.css';
+import { properName } from '../../ui/text';
+import { useScrollMore } from '../../ui/useScrollMore';
 
 const ROMAN = ['I', 'II', 'III'];
 const MODE_LABEL: Record<string, string> = { nexus: 'Nexus', rush: 'Rush', tactics: 'Tactics', legends: 'Legends', convergence: 'Convergence', beasts: 'Beasts', arena: 'Arena' };
@@ -18,6 +20,7 @@ const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = false, onClose }: { mode?: 'sanctuary' | 'readonly'; hero?: string; reduced?: boolean; onClose: () => void }) {
   const defs = useMemo(() => bondDefs(), []), [p, upd] = useBond(), start = Math.max(0, defs.findIndex(d => d.hero === focusHero)), [sel, setSel] = useState(start);
   const def = defs[sel], hdef = activeRegistry().require(def.hero), id = def.companion, cb = bondOf(p, id), owned = effectiveStage(p, id), look = effectiveLook(p, id), art = effectiveArt(p, id);
+  const info = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null); useScrollMore(info, [sel]); useScrollMore(body, [sel]);
   const [pv, setPv] = useState<BondStage>(look), [form, setForm] = useState(0), [pose, setPose] = useState<Pose>('idle'), [fuse, setFuse] = useState(false), [ceremony, setCeremony] = useState<2 | 3 | null>(null), [note, setNote] = useState(''), [data, setData] = useState(false), [txt, setTxt] = useState('');
   const poseT = useRef(0), forms = FAM_FORMS[def.hero] ?? 1, pal = famPalette(def.hero, form), ac = hex(pal.accent), arts = artsOfCompanion(id), unlockAll = bondKey() === BOND_UNLOCK_KEY, earns = bondEarnsHere(), ro = mode === 'readonly';
   useEffect(() => { setPv(effectiveLook(p, id)); setForm(0); setPose('idle'); setFuse(false); setNote(''); }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,24 +47,23 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
         {unlockAll && <span className="bd-tag">Preview store · nothing here is earned</span>}
         <button type="button" className="bd-x" onClick={onClose} aria-label="Close" title="Close (Esc)" data-pad-cancel data-testid="bond-close" data-autofocus>✕</button></header>
       <nav className="bd-pick" role="radiogroup" aria-label="Companion">
-        {defs.map((d, i) => { const h = activeRegistry().require(d.hero), st = effectiveLook(p, d.companion), on = i === sel; return <button key={d.companion} type="button" role="radio" aria-label={`${d.stages[effectiveStage(p, d.companion) - 1].title}, ${h.name}'s companion`} aria-checked={on} tabIndex={on ? 0 : -1} className={on ? 'on' : ''} onClick={() => setSel(i)} data-testid={`bond-pick-${d.companion}`} style={{ '--ac': hex(famPalette(d.hero, 0).accent) } as CSSProperties}>
-          <FamSprite companion={d.companion} hero={d.hero} stage={st} form={0} width={74} reduced/><b>{d.stages[effectiveStage(p, d.companion) - 1].title}</b><em>{h.name}'s companion · Stage {ROMAN[effectiveStage(p, d.companion) - 1]}</em></button>; })}
+        {defs.map((d, i) => { const h = activeRegistry().require(d.hero), st = effectiveLook(p, d.companion), on = i === sel; return <button key={d.companion} type="button" role="radio" aria-label={`${d.stages[effectiveStage(p, d.companion) - 1].title}, ${properName(h.name)}'s companion`} aria-checked={on} tabIndex={on ? 0 : -1} className={on ? 'on' : ''} onClick={() => setSel(i)} data-testid={`bond-pick-${d.companion}`} style={{ '--ac': hex(famPalette(d.hero, 0).accent) } as CSSProperties}>
+          <FamSprite companion={d.companion} hero={d.hero} stage={st} form={0} width={74} reduced/><b>{d.stages[effectiveStage(p, d.companion) - 1].title}</b><em>{properName(h.name)}'s companion · Stage{'\u00a0'}{ROMAN[effectiveStage(p, d.companion) - 1]}</em></button>; })}
       </nav>
-      <div className="bd-body">
+      <div className="bd-body" ref={body} data-testid="bond-body">
         <div className="bd-stagebox">
           <div className="bd-view" style={{ backgroundImage: `url(${U('art/nexus/beasts.webp')})` }}>
             <div className="bd-glow" aria-hidden="true"/>
             {fuse && pv >= 2 && <img className="bd-armor" src={U(`art/fam/spirit_${id}_s${pv}_armor.webp`)} alt="" draggable={false}/>}
-            <FamSprite companion={id} hero={def.hero} stage={pv} form={form} pose={fuse ? 'idle' : pose} width={pv === 3 ? 360 : pv === 2 ? 330 : 270} fit={0.8} reduced={reduced} className={`bd-main ${fuse ? 'fused' : ''}`}/>
+            <FamSprite companion={id} hero={def.hero} stage={pv} form={form} pose={fuse ? 'idle' : pose} width={pv === 3 ? 360 : pv === 2 ? 330 : 270} fit={0.8} reduced={reduced} ground className={`bd-main ${fuse ? 'fused' : ''}`}/>
             {pv > owned && <span className="bd-preview">Preview · not yet earned</span>}
-            <span className="bd-ground" aria-hidden="true"/>
           </div>
           <p className="bd-line" role="status" aria-live="polite">{note || def.voice.greet}</p>
           <div className="bd-acts" role="group" aria-label="Interact"><button type="button" className="bd-btn" onClick={() => act('greet', def.voice.greet)} data-testid="bond-greet"><i className="bd-ic" aria-hidden="true">&#128075;</i>Greet</button><button type="button" className="bd-btn" onClick={() => act('happy', def.voice.happy)}><i className="bd-ic" aria-hidden="true">&#10024;</i>Cheer</button><button type="button" className="bd-btn" onClick={() => act('rest', def.voice.rest)}><i className="bd-ic" aria-hidden="true">&#9790;</i>Rest</button>
             <button type="button" className={`bd-btn ${fuse ? 'on' : ''}`} aria-pressed={fuse} disabled={pv < 2} onClick={() => setFuse(f => !f)} data-testid="bond-fuse" title={pv < 2 ? 'Stage II and III have their own spirit armour' : 'Preview the Overdrive fusion look'}><i className="bd-ic" aria-hidden="true">&#9670;</i>Fusion look</button></div>
         </div>
-        <div className="bd-info">
-          <div className="bd-title"><small>{hdef.name}'s companion · {hdef.companion.name}</small><h3>{def.stages[pv - 1].title}</h3><p>{def.stages[pv - 1].blurb}</p></div>
+        <div className="bd-info" ref={info} data-testid="bond-info">
+          <div className="bd-title"><small>{properName(hdef.name)}'s companion · {hdef.companion.name}</small><h3>{def.stages[pv - 1].title}</h3><p>{def.stages[pv - 1].blurb}</p></div>
           <div className="bd-tabs" role="tablist" aria-label="Growth stage">{([1, 2, 3] as BondStage[]).map(s => <button key={s} type="button" role="tab" aria-selected={pv === s} className={`${pv === s ? 'on' : ''} ${s > owned ? 'lock' : ''}`} onClick={() => setPv(s)} data-testid={`bond-stage-${s}`}><b>{ROMAN[s - 1]}</b><small>{s <= owned ? (look === s ? 'In use' : 'Owned') : 'Locked'}</small></button>)}</div>
           <div className="bd-tabs forms" role="tablist" aria-label="Hero form colours"><span>Hero form <em>(colours only, not growth)</em></span>{Array.from({ length: forms }, (_, i) => <button key={i} type="button" role="tab" aria-selected={form === i} className={form === i ? 'on' : ''} onClick={() => setForm(i)}>{formName(hdef, i)}</button>)}</div>
           {!ro && <div className="bd-choose">{pv <= owned ? <button type="button" className="bd-btn primary" disabled={look === pv && !pending} onClick={() => wear(pv)} data-testid="bond-wear">{look === pv ? 'Currently worn' : `Wear ${def.stages[pv - 1].title}`}</button> : <span className="bd-lockmsg">Earn it first: finish {BOND_RULES.need} trials below.</span>}
