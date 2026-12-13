@@ -42,7 +42,7 @@
     "vite": "7.3.8",
     "vitest": "3.2.7"
   },
-  "description": "KYNTRAZE: FRACTURE RUSH - original sci-fi survival action game (web + Windows desktop)",
+  "description": "KYNTRAZE - six original games in one living world (web + Windows desktop)",
   "author": "KYNTRAZE",
   "main": "electron/main.cjs",
   "build": {

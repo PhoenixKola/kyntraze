@@ -57,6 +57,9 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 .nxt-util { display: flex; gap: .6em; justify-content: flex-end; flex-wrap: wrap; } .nxt-util button { display: inline-flex; align-items: center; gap: .5em; padding: .55em 1em; border-radius: .7em; background: rgba(8, 11, 24, .66); border: .08em solid rgba(255, 255, 255, .22); font-weight: 700; font-size: .92em; transition: background .12s, border-color .12s; } .nxt-util button:hover { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .5); }
 .nxt-realms { position: absolute; left: 50%; bottom: 1.2vh; transform: translateX(-50%); display: flex; gap: .7em; opacity: .9; } .nxt-realms img { width: 1.6em; height: 1.6em; object-fit: contain; filter: drop-shadow(0 0 .5em var(--ac)); }
 .nxt-compat { position: absolute; top: 1.2em; left: 1.2em; display: flex; gap: .4em; align-items: center; padding: .3em .5em; border-radius: .6em; background: rgba(5, 7, 16, .7); border: .08em dashed rgba(255, 255, 255, .3); font-size: .78em; z-index: 4; } .nxt-compat span { opacity: .6; font-weight: 800; letter-spacing: .1em; } .nxt-compat button { padding: .25em .6em; border-radius: .4em; background: rgba(255, 255, 255, .1); border: .06em solid rgba(255, 255, 255, .25); }
+/* P05: the utility row never wraps into a ragged second line: one line beside the CTAs when there is room, a centred line under them when there is not */
+@media (min-width: 1200px) and (min-height: 461px) { .nxt-dock { grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); } .nxt-util { flex-wrap: nowrap; } }
+@media (min-width: 881px) and (max-width: 1199px) and (min-height: 461px) { .nxt-util { grid-column: 1 / -1; justify-content: center; flex-wrap: nowrap; } }
 @media (max-width: 880px) { .nxt-dock { grid-template-columns: 1fr; justify-items: center; gap: 1.1em; padding-bottom: 5vh; } .nxt-brand { justify-content: center; } .nxt-util { justify-content: center; } .nxt-realms { display: none; } .nxt-brand h1 { font-size: 2em; } }
 @media (max-height: 460px) { .nxt-dock { grid-template-columns: auto 1fr; padding-bottom: 2vh; } .nxt-util { grid-column: 1 / -1; justify-content: center; } .nxt-brand h1 { font-size: 1.6em; } .nxt-brand img, .nxt-realms { display: none; } .nxt-main, .nxt-quick { padding: .5em 1em; } .nxt-main small, .nxt-quick small { display: none; } }
 
@@ -247,26 +250,26 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 .nxt-art { position: absolute; inset: 0; overflow: hidden; background: #05070f; animation: none; }
 .nxt-art > i { position: absolute; inset: -4%; background-size: cover; background-position: center 30%; transform: translate3d(calc(var(--mx) * -22px), calc(var(--my) * -14px), 0) scale(1.06); animation: nxIntroZoom 3.2s cubic-bezier(.16, .8, .2, 1) both, nxDrift 40s 3.2s ease-in-out infinite alternate; filter: saturate(1.12) contrast(1.05); will-change: transform; }
 @keyframes nxIntroZoom { from { transform: scale(1.38); filter: brightness(.2) saturate(.4) blur(6px); } 60% { filter: brightness(1.05) saturate(1.15) blur(0); } to { transform: scale(1.06); } }
-.nxt-curtain { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 55%, rgba(255, 233, 170, .9), #05070f 55%); animation: nxCurtain 1.6s .1s ease-out both; }
+.nxt-curtain { position: absolute; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 55%, rgba(255, 233, 170, .9), #05070f 55%); animation: nxCurtain 1.1s 0s ease-out both; }
 @keyframes nxCurtain { 0% { opacity: 1; } 35% { opacity: .85; } 100% { opacity: 0; visibility: hidden; } }
 .nxt-flare { position: absolute; left: 0; right: 0; top: 18%; height: 34%; z-index: 2; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse 30% 50% at 50% 50%, rgba(255, 240, 200, .5), transparent 70%), linear-gradient(90deg, transparent, rgba(255, 230, 170, .35) 50%, transparent); transform: translateX(-120%) skewX(-20deg); animation: nxFlareSweep 2.4s 1.4s cubic-bezier(.3, .6, .2, 1) 1 both, nxFlareLoop 9s 6s ease-in-out infinite; }
 @keyframes nxFlareSweep { to { transform: translateX(120%) skewX(-20deg); } } @keyframes nxFlareLoop { 0%, 70% { transform: translateX(-120%) skewX(-20deg); } 100% { transform: translateX(120%) skewX(-20deg); } }
-.nxt-bars i { position: absolute; left: 0; right: 0; height: 9vh; background: #020308; z-index: 20; pointer-events: none; } .nxt-bars i:first-child { top: 0; animation: nxBarTop 1.4s .6s cubic-bezier(.7, 0, .2, 1) both; } .nxt-bars i:last-child { bottom: 0; animation: nxBarBot 1.4s .6s cubic-bezier(.7, 0, .2, 1) both; }
+.nxt-bars i { position: absolute; left: 0; right: 0; height: 9vh; background: #020308; z-index: 20; pointer-events: none; } .nxt-bars i:first-child { top: 0; animation: nxBarTop 1s .2s cubic-bezier(.7, 0, .2, 1) both; } .nxt-bars i:last-child { bottom: 0; animation: nxBarBot 1s .2s cubic-bezier(.7, 0, .2, 1) both; }
 @keyframes nxBarTop { from { transform: none; } to { transform: translateY(-100%); } } @keyframes nxBarBot { from { transform: none; } to { transform: translateY(100%); } }
-.nxt-rays { animation: nxPulse 7s ease-in-out infinite, nxRayIn 2.4s .3s both; } @keyframes nxRayIn { from { opacity: 0; } }
+.nxt-rays { animation: nxPulse 7s ease-in-out infinite, nxRayIn 1.8s .1s both; } @keyframes nxRayIn { from { opacity: 0; } }
 .nxt-motes i { width: .3em; height: .3em; animation-duration: calc(8s + var(--i) * .55s); }
-.nxt-shade { animation: nxShadeIn 1.6s .4s both; } @keyframes nxShadeIn { from { opacity: 0; } }
-.nxt-dock { animation: nxDockIn 1.1s 1.5s cubic-bezier(.2, .9, .2, 1) both; } @keyframes nxDockIn { from { opacity: 0; transform: translateY(2.2em); } }
+.nxt-shade { animation: nxShadeIn 1.1s .15s both; } @keyframes nxShadeIn { from { opacity: 0; } }
+.nxt-dock { animation: nxDockIn .7s .35s cubic-bezier(.2, .9, .2, 1) both; } @keyframes nxDockIn { from { opacity: 0; transform: translateY(2.2em); } }
 .nxt-brand h1 { display: flex; gap: .02em; filter: none; background: none; -webkit-background-clip: border-box; color: inherit; }
-.nxt-brand h1 span { display: inline-block; background: linear-gradient(180deg, #fff 10%, #ffd58a 60%, #e0a24a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .08em .35em rgba(0, 0, 0, .7)); animation: nxLetter .9s calc(1.7s + var(--i) * .07s) cubic-bezier(.2, .9, .2, 1) both, nxLetterGlow 5s calc(3.5s + var(--i) * .12s) ease-in-out infinite; }
+.nxt-brand h1 span { display: inline-block; background: linear-gradient(180deg, #fff 10%, #ffd58a 60%, #e0a24a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .08em .35em rgba(0, 0, 0, .7)); animation: nxLetter .7s calc(.45s + var(--i) * .05s) cubic-bezier(.2, .9, .2, 1) both, nxLetterGlow 5s calc(2.2s + var(--i) * .12s) ease-in-out infinite; }
 @keyframes nxLetter { from { opacity: 0; transform: translateY(.5em) scale(1.4); filter: blur(.4em) drop-shadow(0 0 1em #ffd58a); } }
 @keyframes nxLetterGlow { 0%, 88%, 100% { filter: drop-shadow(0 .08em .35em rgba(0, 0, 0, .7)); } 94% { filter: drop-shadow(0 0 .45em #fff3c8) brightness(1.5); } }
-.nxt-brand p { animation: nxFade 1s 2.6s both; } .nxt-brand img { animation: nxLogoPulse 4s ease-in-out infinite; } @keyframes nxLogoPulse { 50% { filter: drop-shadow(0 0 1.3em rgba(255, 210, 120, .95)); } }
-.nxt-util { animation: nxFade 1s 2.8s both; }
+.nxt-brand p { animation: nxFade .6s 1s both; } .nxt-brand img { animation: nxLogoPulse 4s ease-in-out infinite; } @keyframes nxLogoPulse { 50% { filter: drop-shadow(0 0 1.3em rgba(255, 210, 120, .95)); } }
+.nxt-util { animation: nxFade .6s 1s both; }
 
 /* the two calls to action */
-.nxt-cta { --bx: 50%; --by: 50%; isolation: isolate; border: 0 !important; padding: .95em 1.9em .95em 1.2em; border-radius: 1em; transition: transform .22s cubic-bezier(.2, .9, .2, 1), box-shadow .22s; animation: nxCtaIn .9s cubic-bezier(.2, .9, .2, 1) both; }
-.nxt-main.nxt-cta { animation-delay: 2.1s; } .nxt-quick.nxt-cta { animation-delay: 2.3s; }
+.nxt-cta { --bx: 50%; --by: 50%; isolation: isolate; border: 0 !important; padding: .95em 1.9em .95em 1.2em; border-radius: 1em; transition: transform .22s cubic-bezier(.2, .9, .2, 1), box-shadow .22s; animation: nxCtaIn .55s cubic-bezier(.2, .9, .2, 1) both; }
+.nxt-main.nxt-cta { animation-delay: .6s; } .nxt-quick.nxt-cta { animation-delay: .7s; }
 @keyframes nxCtaIn { from { opacity: 0; transform: translateY(1.2em) scale(.92); } }
 .nxt-cta::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: radial-gradient(circle 9em at var(--bx) var(--by), rgba(255, 255, 255, .38), transparent 60%), var(--fill); }
 .nxt-edge { position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: .12em; background: conic-gradient(from var(--nxa), var(--e1), var(--e2) 18%, var(--e1) 36%, var(--e2) 60%, var(--e1) 80%, var(--e2)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: nxEdge 3.2s linear infinite; }
@@ -296,3 +299,19 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 /* the confirm button stays on screen even when a short viewport makes the dialog scroll */
 .nx-avatar .nxa-foot { position: sticky; bottom: 0; z-index: 2; padding-top: .5em; background: linear-gradient(to top, rgba(12, 16, 30, .98) 70%, rgba(12, 16, 30, 0)); }
 @media (max-height: 420px) { .nx-avatar .nxa-note { display: none; } .nx-avatar .nxa-detail { padding: .4em .7em; } }
+/* P05 franchise Archives (title): one row per game, its progress, where its records live */
+.nx-archives { width: min(44em, 94vw); max-height: 92vh; display: flex; flex-direction: column; gap: .8em; padding: 1.4em 1.6em 1.5em; background: linear-gradient(180deg, rgba(26, 34, 70, .96), rgba(9, 12, 28, .97)); }
+.nx-archives header { padding-right: 3em; } .nx-archives header small { letter-spacing: .3em; text-transform: uppercase; font-weight: 800; color: var(--rail); font-size: .74em; }
+.nx-archives h2 { margin: .15em 0 0; font-size: 1.7em; letter-spacing: .04em; } .nx-archives header p { margin: .35em 0 0; color: var(--tx-dim); line-height: 1.4; }
+.nxa-list { list-style: none; margin: 0; padding: 0 .2em 0 0; display: grid; gap: .45em; overflow: auto; min-height: 0; scrollbar-width: thin; }
+.nxa-list li { display: grid; grid-template-columns: 2.8em minmax(0, 1fr) auto; align-items: center; gap: .9em; padding: .55em .7em; border-radius: .8em; background: rgba(255, 255, 255, .04); border: .08em solid color-mix(in srgb, var(--ac) 28%, transparent); border-left: .22em solid var(--ac); transition: background-color .14s, border-color .14s; }
+.nxa-list li:hover, .nxa-list li:focus-within, .nxa-list li.opening { background: color-mix(in srgb, var(--ac) 12%, rgba(255, 255, 255, .03)); border-color: color-mix(in srgb, var(--ac) 60%, transparent); }
+.nxa-list img { width: 2.8em; height: 2.8em; object-fit: contain; filter: drop-shadow(0 0 .5em color-mix(in srgb, var(--ac) 60%, transparent)); }
+.nxa-text { display: grid; gap: .15em; min-width: 0; justify-items: start; } .nxa-text b { font-size: 1.04em; } .nxa-text small { color: var(--tx-dim); line-height: 1.3; overflow-wrap: anywhere; }
+.nxa-acts { display: flex; gap: .45em; flex-wrap: wrap; justify-content: flex-end; } .nxa-acts .nx-btn { min-height: 2.4em; padding: .35em .9em; white-space: nowrap; }
+.nxa-acts .nx-btn.primary { color: #fff; text-shadow: 0 .06em .2em rgba(0, 0, 0, .6); border-color: color-mix(in srgb, var(--ac) 70%, #fff); background: color-mix(in srgb, var(--ac) 30%, rgba(0, 0, 0, .25)); box-shadow: none; } .nxa-acts .nx-btn.primary:hover, .nxa-acts .nx-btn.primary:focus-visible { background: color-mix(in srgb, var(--ac) 48%, rgba(0, 0, 0, .2)); }
+.nxa-acts .nx-btn:focus-visible { outline: .14em solid #fff; outline-offset: .12em; }
+.nxa-list[aria-busy="true"] li:not(.opening) { opacity: .55; } .nxa-acts .nx-btn[aria-disabled="true"] { cursor: progress; }
+.nxa-acts .nxq-spin { border-color: rgba(255, 255, 255, .25); border-top-color: #fff; }
+@media (max-width: 520px) { .nxa-list li { grid-template-columns: 2.2em minmax(0, 1fr); } .nxa-list img { width: 2.2em; height: 2.2em; } .nxa-acts { grid-column: 1 / -1; justify-content: stretch; } .nxa-acts .nx-btn { flex: 1; } }
+@media (max-height: 560px) { .nx-archives { padding: .9em 1.1em 1em; gap: .5em; } .nx-archives header p { display: none; } .nxa-list li { padding: .35em .6em; } }

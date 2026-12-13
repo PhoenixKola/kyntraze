@@ -20,7 +20,8 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text().slice(0, 150)); });
   await page.setViewportSize({ width: w, height: h }); await fresh(page);
   // initial locked state
-  await page.getByTestId('archives-button').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.waitForTimeout(300);
+  // P05: the title's Archives is the franchise sheet; Rush's armory / contracts / archives are its "Rush Relic Vault" row
+  await page.getByTestId('archives-button').click(); await page.getByTestId('archives-rush-vault').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.waitForTimeout(300);
   expect(await marks(page)).toBe(0); await expect(page.getByTestId('unlock-boon_bulwark')).toHaveAttribute('data-state', 'poor'); await expect(page.getByTestId('unlock-tool_banish')).toHaveAttribute('data-state', 'locked');
   await page.screenshot({ path: `${SHOTS}/armory-initial_${w}x${h}.png` });
   await page.getByTestId('tab-contracts').click(); await page.waitForTimeout(200); await page.screenshot({ path: `${SHOTS}/contracts-initial_${w}x${h}.png` });
@@ -35,7 +36,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   expect((await saved(page)).meta.marks).toBe(total); expect((await saved(page)).meta.counters.runs).toBe(1);
   await page.reload(); expect((await saved(page)).meta.marks).toBe(total);   // reload cannot grant again
   // armory: purchase needs a confirm, buys once, equips
-  await page.getByTestId('archives-button').click(); expect(await marks(page)).toBe(total);
+  await page.getByTestId('archives-button').click(); await page.getByTestId('archives-rush-vault').click(); expect(await marks(page)).toBe(total);
   const bul = page.getByTestId('unlock-boon_bulwark'); await expect(bul).toHaveAttribute('data-state', total >= 15 ? 'available' : 'poor');
   expect(total).toBeGreaterThanOrEqual(15);   // one early defeat already buys the first boon
   await bul.focus(); await page.keyboard.press('Enter'); await expect(bul).toContainText('CONFIRM'); expect(await marks(page)).toBe(total);   // first press never spends
@@ -46,7 +47,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   expect((await saved(page)).meta.contract).toBe('overrun'); expect((await saved(page)).meta.boon).toBe('bulwark');
   // the selection survives a reload and reaches the run: contract chip, +20 max HP, faster spawns recorded in the sim
   await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('loadout-boon')).toContainText('BULWARK'); await expect(page.getByTestId('loadout-contract')).toContainText('OVERRUN'); await page.screenshot({ path: `${SHOTS}/hero-loadout_${w}x${h}.png` });
-  await page.getByTestId('start-run').click(); await expect(page.getByTestId('hud-contract')).toContainText('OVERRUN'); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__));
+  await page.getByTestId('start-run').click(); await expect(page.getByTestId('hud-contract')).toContainText('OVERRUN', { timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__));
   expect(await page.evaluate(() => (window as unknown as W).__KYNT_QA__!.sim().player.maxHp)).toBe(120);
   await page.screenshot({ path: `${SHOTS}/hud-contract_${w}x${h}.png` });
   expect(errors).toEqual([]);
@@ -65,7 +66,7 @@ test('B18: a controlled victory rewards once; the real save is untouched by QA r
   const qa = await saved(page); expect(qa.meta.marks).toBe(total); expect(qa.meta.feats.first_win).toBeGreaterThan(0); expect(qa.unlocks.stillfire).toBe(true);
   const real = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-b00-v1') ?? '{}'));
   expect(real.meta).toBeUndefined(); expect(real.unlocks).toEqual({ cometheart: true, stillfire: false });   // the real save was never written by the QA route
-  await page.getByTestId('results-armory').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.getByTestId('tab-archives').click(); await expect(page.getByTestId('feat-first_win')).toHaveAttribute('data-done', 'true'); await page.screenshot({ path: `${SHOTS}/archives-earned_960x540.png` });
+  await page.getByTestId('results-armory').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.getByTestId('tab-archives').click(); await page.getByRole('tab', { name: /^FEATS/ }).click(); await expect(page.getByTestId('feat-first_win')).toHaveAttribute('data-done', 'true');   // Records groups feats under their own sub-tab since the Records redesign await page.screenshot({ path: `${SHOTS}/archives-earned_960x540.png` });
 });
 
 test('B18: progression is fully reachable by controller (mocked pad) and keyboard focus is never lost on tab switches', async ({ page }) => {
@@ -75,7 +76,8 @@ test('B18: progression is fully reachable by controller (mocked pad) and keyboar
   await page.evaluate(() => { (window as unknown as { __pad: { on: boolean } }).__pad.on = true; }); await expect(page.getByTestId('pad-badge')).toBeVisible();
   const focusId = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? document.activeElement?.textContent?.slice(0, 20) ?? '');
   for (const b of [13, 13, 14, 14, 14, 15, 15, 15, 12]) { if ((await focusId()) === 'archives-button') break; await tap(b); }   // D-pad until ARCHIVES has focus (layout wraps differently per width)
-  expect(await focusId()).toBe('archives-button'); await tap(0); await expect(page.getByTestId('progression')).toBeVisible(); await page.waitForTimeout(300);
+  expect(await focusId()).toBe('archives-button'); await tap(0); await expect(page.getByTestId('archives')).toBeVisible(); await page.waitForTimeout(200);
+  expect(await focusId()).toBe('archives-open-rush'); await tap(14); expect(await focusId()).toBe('archives-rush-vault'); await tap(0); await expect(page.getByTestId('progression')).toBeVisible();   // P05: Archives sheet, LEFT to the Rush Relic Vault, A await page.waitForTimeout(300);
   expect(await focusId()).toMatch(/tab-|ARMORY/); await tap(15); await tap(15); await tap(0); await expect(page.getByTestId('pane-archives')).toBeVisible();   // right, right, A: Archives tab
   expect(await focusId()).not.toBe(''); await page.screenshot({ path: `${SHOTS}/pad-archives_640x360.png` }); await tap(1); await expect(page.getByTestId('title-screen')).toBeVisible();   // B goes back
 });

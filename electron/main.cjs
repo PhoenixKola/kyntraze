@@ -63,7 +63,7 @@ const isLocal = url => (DEV_URL ? url.startsWith(new URL(DEV_URL).origin + '/') 
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 720, minWidth: 640, minHeight: 360, show: false, backgroundColor: '#0a111e', title: 'KYNTRAZE: FRACTURE RUSH',
+    width: 1280, height: 720, minWidth: 640, minHeight: 360, show: false, backgroundColor: '#0a111e', title: 'KYNTRAZE',
     icon: path.join(__dirname, '..', 'build', 'icons', 'icon.ico'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), nodeIntegration: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, spellcheck: false, devTools: !app.isPackaged || process.env.KYNT_DEVTOOLS === '1', backgroundThrottling: false },
   });

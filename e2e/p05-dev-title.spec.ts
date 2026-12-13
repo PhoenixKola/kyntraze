@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test';
+import { shotDir } from './p05-run';
+/** P05 M3 title: franchise branding on the splash and tab, Quick Play usable quickly, and the franchise Archives sheet (one row per game, Rush's vault named as Rush's). */
+
+test('branding: the boot splash and the page title name KYNTRAZE, not one game', async ({ page }) => {
+  await page.goto('/'); await expect(page).toHaveTitle('KYNTRAZE');
+  expect(await page.evaluate(() => document.querySelector('meta[name=description]')?.getAttribute('content') ?? '')).toContain('six original games');
+  const html = await (await page.request.get('/')).text(); expect(html).toContain('<p>Six games. One living world.</p>'); expect(html).not.toMatch(/Fracture Rush<\/p>/);
+});
+
+test('reveal: Quick Play and the utilities are opaque and usable within 1.6 s of the title appearing', async ({ page }) => {
+  await page.goto('/'); await expect(page.getByTestId('title-screen')).toBeVisible(); const t0 = Date.now();
+  const opaque = (id: string) => page.getByTestId(id).evaluate(el => { let o = 1; for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; });
+  await expect.poll(async () => Math.min(await opaque('quick-play-button'), await opaque('settings-button'), await opaque('archives-button')), { timeout: 1600, intervals: [100] }).toBeGreaterThan(0.95);
+  expect(Date.now() - t0).toBeLessThan(1600);
+  await page.getByTestId('quick-play-button').click(); await expect(page.getByTestId('quick-play')).toBeVisible();
+});
+
+for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`archives at ${w}x${h}: one row per game, Open goes home and returns to the same row, Rush vault is labelled`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('archives-button').click();
+  const sheet = page.getByTestId('archives'); await expect(sheet).toBeVisible(); await expect(sheet.getByRole('listitem')).toHaveCount(6);
+  await expect(page.getByTestId('archives-open-rush')).toBeFocused(); await expect(page.getByTestId('archives-rush-vault')).toHaveText('Rush Relic Vault');
+  const box = (await sheet.boundingBox())!; expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(h); expect(box.x + box.width).toBeLessThanOrEqual(w);
+  await page.waitForTimeout(1800); await page.evaluate(() => Promise.all([...document.querySelectorAll<HTMLImageElement>('[data-testid=archives] img')].map(i => i.decode().catch(() => undefined))));
+  await page.screenshot({ path: `${shotDir('title')}/archives_${w}x${h}.png` });
+  await page.getByTestId('archives-open-tactics').click(); await expect(page.getByTestId('tx-menu')).toBeVisible({ timeout: 20000 });
+  await page.getByTestId('tx-back').click(); await expect(sheet).toBeVisible(); await expect(page.getByTestId('archives-open-tactics')).toBeFocused();
+  await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0); await expect(page.getByTestId('archives-button')).toBeFocused();
+  await page.getByTestId('archives-button').click(); await page.getByTestId('archives-rush-vault').click(); await expect(page.getByTestId('progression')).toBeVisible();
+});

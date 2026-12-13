@@ -13,6 +13,8 @@ const hold = (page: Page, b: string, down: boolean) => page.evaluate(([n, d, i])
 const tap = async (page: Page, b: string, ms = 90) => { await hold(page, b, true); await page.waitForTimeout(ms); await hold(page, b, false); await page.waitForTimeout(60); };
 const stick = (page: Page, x: number, y: number) => page.evaluate(([a, b]) => { (window as unknown as W).__pad.axes = [a, b, 0, 0]; }, [x, y]);
 const sim = (page: Page) => page.evaluate(() => { const s = (window as unknown as W).__KYNT_QA__!.sim(); return { x: s.player.x, y: s.player.y, phase: s.phase, dashCd: s.player.dashCooldown, qCd: s.player.qCooldown, beamCd: s.player.beamCooldown, sphereCd: s.player.sphereCooldown, form: s.player.form, cast: s.cast?.kind ?? null, hp: s.player.hp }; });
+// a mocked 90 ms tap is only seen if a frame is sampled while it is held: the first paint of the Rush hub costs a one-off ~300 ms GPU stall (P05 measured), so wait for 6 steady frames
+const settled = (page: Page) => page.evaluate(() => new Promise<void>(done => { let ok = 0, last = performance.now(); const f = (t: number) => { ok = t - last < 50 ? ok + 1 : 0; last = t; if (ok >= 6) done(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
 const focusedTestId = (page: Page) => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? document.activeElement?.textContent?.slice(0, 24) ?? '');
 
 for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: the whole game at ${w}x${h} (mocked pad)`, async ({ page }) => {
@@ -22,7 +24,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: t
   // title -> hero select -> deploy, with A only
   // since B63 A on the title enters the city; a pad player reaches Rush through Quick Play (RIGHT, A), whose focus starts on the last game (Rush on a fresh profile)
   await page.waitForTimeout(300); await tap(page, 'RIGHT'); expect(await focusedTestId(page)).toBe('quick-play-button'); await tap(page, 'A'); await expect(page.getByTestId('quick-play')).toBeVisible(); await page.waitForTimeout(250);
-  expect(await focusedTestId(page)).toBe('quick-rush'); await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
+  expect(await focusedTestId(page)).toBe('quick-rush'); await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await settled(page); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
   await page.screenshot({ path: `test-results/pad-heroselect-${w}x${h}.png` });
   await tap(page, 'A'); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(300);
   await page.evaluate(() => { const s = (window as unknown as W).__KYNT_QA__!.sim(); s.player.hp = 1e6; s.player.nextXp = 1e9; s.player.attackClock = 1e9; (s as unknown as { spawnTimer: number }).spawnTimer = 1e9; });

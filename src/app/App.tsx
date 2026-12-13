@@ -46,6 +46,7 @@ import { keyHint } from './keyHint';
 import { NexusHub, type NexusDest } from './ui/NexusHub';
 import { UniversalTitle } from '../nexus/ui/Title';
 import { CityRoot, type LaunchToken } from '../nexus/ui/CityRoot';
+import { Archives } from '../nexus/ui/Archives';
 import { QuickPlay } from '../nexus/ui/QuickPlay';
 import { safeShortcut, type GameId, type SpaceId } from '../nexus/registry';
 import { friendlyLaunchError, relaunchAfterReload, takeRelaunch, type Relaunch } from '../nexus/relaunch';
@@ -130,7 +131,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState(''); const [lobbyNet, setLobbyNet] = useState<NetClient | null>(null);
   type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
-  type Origin = { kind: 'title'; via: 'quick' | 'compat' } | { kind: 'city'; via: 'portal' | 'quick' | 'map' };
+  type Origin = { kind: 'title'; via: 'quick' | 'compat' | 'archives' } | { kind: 'city'; via: 'portal' | 'quick' | 'map' };
   /** the screen the player opened from the Fracture Nexus: its BACK returns to the hub instead of its usual parent */
   const [hubEntry, setHubEntry] = useState<View | null>(null);
   /** Menu route change: the current screen eases out (~110 ms) and the next eases in. Input is never blocked after the swap; a second press during the exit is ignored. */
@@ -204,7 +205,7 @@ export default function App() {
   const [titleLaunch, setTitleLaunch] = useState<{ game: GameId; state: 'loading' | 'failed'; error: string; flag: { v: boolean } } | null>(null);
   const snapshot = useRef<Record<GameId, DistrictStatus> | null>(null), live = useRef<LaunchToken | null>(null), departing = useRef(false), tokenSeq = useRef(0), quickFocus = useRef<GameId>(loadNexus().lastQuick);
   useEffect(() => { departing.current = false; }, [view]);
-  const [cityAuto, setCityAuto] = useState<Relaunch | null>(null);
+  const [cityAuto, setCityAuto] = useState<Relaunch | null>(null), [titleArchives, setTitleArchives] = useState<GameId | 'open' | null>(null);
   const VIEW_OF: Record<Exclude<GameId, 'rush'>, View> = { tactics: 'tactics', legends: 'legends', convergence: 'convergence', beasts: 'beasts', arena: 'fracturearena' };
   const LAZY: Partial<Record<GameId, () => Promise<unknown>>> = { tactics: () => import('../tactics/ui/TacticsRoot'), legends: () => import('../legends/ui/LegendsRoot'), convergence: () => import('../convergence/ui/ConvergenceRoot'), beasts: () => import('../beasts/ui/BeastsRoot'), arena: () => import('../arena/ui/ArenaRoot') };
   const newToken = (flag = { v: false }): LaunchToken => ({ id: ++tokenSeq.current, cancelled: () => flag.v });
@@ -233,7 +234,7 @@ export default function App() {
   /** Native top-level exit of any game: back to where the player came from (title, quick-play tile, or the city). */
   const exitGame = (g: GameId) => {
     setEntry(null); const o = origin, fresh = allStatuses(), notes = newReactions(snapshot.current, fresh); snapshot.current = null;
-    if (!o || o.kind === 'title') { setTitleQuick(o?.via === 'quick' ? g : null); go('title'); return; }
+    if (!o || o.kind === 'title') { setTitleQuick(o?.via === 'quick' ? g : null); setTitleArchives(o?.via === 'archives' ? g : null); go('title'); return; }
     setCityAuto(null); setCityNotes(notes); setCityQuick(o.via === 'quick' ? g : null); setCityEntry(o.via === 'quick' ? null : { space: g, anchor: 'from_game' }); setCityKey(k => k + 1); setSave(loadSave()); go('city');
   };
   /** where a game's top-level exit returns, in words (the same origin exitGame uses) */
@@ -242,12 +243,14 @@ export default function App() {
   return <PadContext.Provider value={pad.connected}><div className="app">
     {pad.connected && <ControllerBadge/>}
     {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><UniversalTitle best={save.best ? `${save.best.score.toLocaleString()} pts` : 'No recorded runs yet'} resume={false}
-      onEnter={() => { setCityAuto(null); setHubEntry(null); setCityEntry(null); setCityQuick(null); setCityNotes([]); setSave(loadSave()); setCityKey(k => k + 1); go('city'); }} onQuick={() => { setTitleLaunch(null); setTitleQuick(quickFocus.current); }} onSettings={() => setSettingsOpen(true)} onArchives={() => openProgress('title')} onHorizons={() => go('archives')}
+      onEnter={() => { setCityAuto(null); setHubEntry(null); setCityEntry(null); setCityQuick(null); setCityNotes([]); setSave(loadSave()); setCityKey(k => k + 1); go('city'); }} onQuick={() => { setTitleLaunch(null); setTitleQuick(quickFocus.current); }} onSettings={() => setSettingsOpen(true)} onArchives={() => setTitleArchives('open')} onHorizons={() => go('archives')}
       onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(() => undefined)}/>
       {titleQuick && <QuickPlay statuses={allStatuses()} focus={titleQuick} mode="title" busy={titleLaunch?.state === 'loading' ? titleLaunch.game : null} error={titleLaunch?.state === 'failed' ? titleLaunch.error : ''} failed={titleLaunch?.state === 'failed' ? titleLaunch.game : null}
         onRetry={titleLaunch ? () => relaunchAfterReload({ game: titleLaunch.game, from: 'title', shortcut: null, via: 'quick' }) : undefined}
         onClose={() => { if (titleLaunch) titleLaunch.flag.v = true; setTitleLaunch(null); quickFocus.current = titleQuick; setTitleQuick(null); }} onFocus={g => { quickFocus.current = g; setTitleQuick(g); }}
-        onLaunch={titleQuickLaunch}/>}</div>}
+        onLaunch={titleQuickLaunch}/>}
+      {titleArchives && <Archives statuses={allStatuses()} focus={titleArchives === 'open' ? null : titleArchives} onClose={() => setTitleArchives(null)}
+        onRushVault={() => { setTitleArchives(null); openProgress('title'); }} onOpen={g => launchGame(g, null, { kind: 'title', via: 'archives' })}/>}</div>}
     {view === 'city' && <div className={`screen ${leaving ? 'leaving' : ''}`}><CityRoot key={cityKey} entry={cityEntry} openQuick={cityQuick} autoLaunch={cityAuto} notes={cityNotes} reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
       readStatuses={allStatuses} readForms={() => readEarnedForms(nexusKV(), nexusOpts())} readBeasts={() => readBeastIds(nexusKV(), nexusOpts())} onQuickFocus={g => { quickFocus.current = g; }}
       onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)} onTitle={() => { setCityAuto(null); setTitleQuick(null); go('title'); }} onSettings={() => setSettingsOpen(true)}/></div>}

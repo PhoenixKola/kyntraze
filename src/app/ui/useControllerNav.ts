@@ -33,6 +33,8 @@ export function moveFocus(root: HTMLElement, dir: NavDir): HTMLElement | null {
     if (e === cur || e.contains(cur) || cur.contains(e)) continue; const b = e.getBoundingClientRect();
     const gap = dir === 'DOWN' ? b.top - a.bottom : dir === 'UP' ? a.top - b.bottom : dir === 'RIGHT' ? b.left - a.right : a.left - b.right; if (gap < -TOL) continue;
     const lo = vert ? Math.max(a.left, b.left) : Math.max(a.top, b.top), hi = vert ? Math.min(a.right, b.right) : Math.min(a.bottom, b.bottom), side = Math.max(0, lo - hi);
+    // a press only reaches controls inside a cone in its direction: one that shares no row / column and lies far to the side is not "left" or "down" of this control
+    if (side > Math.max(0, gap) + 48) continue;
     // ties go to the control lined up with the current one's start edge: moving down from a wide button enters the row below at its first item (never at a wider destructive one)
     const align = vert ? Math.abs(a.left - b.left) : Math.abs(a.top - b.top);
     const score = Math.max(0, gap) + 3 * side + 0.05 * align;
