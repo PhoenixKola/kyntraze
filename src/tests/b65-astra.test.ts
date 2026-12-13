@@ -44,7 +44,7 @@ describe('B65 Astra: registration and identity', () => {
 
 describe('B65 Astra: the transformation contour follows the hair colour', () => {
   it('base has none, Dominion is teal-silver, Empress is gold; no borrowed Ren/Sora/Vex palette', async () => {
-    const { formKey, edgePalette, RING_TINT } = await import('../game/render/edgePalette');
+    const { formKey, edgePalette, RING_TINT } = await import('../presentation/rush/edgePalette');
     expect(formKey('astra', 0)).toBeNull(); expect(formKey('astra', 1)).toBe('astra1'); expect(formKey('astra', 2)).toBe('astra2');
     const hue = (c: number[]) => { const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn || 1e-9; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return ((h * 60) + 360) % 360; };
     expect(hue(edgePalette('astra1').c2)).toBeGreaterThan(160); expect(hue(edgePalette('astra1').c2)).toBeLessThan(200);   // teal

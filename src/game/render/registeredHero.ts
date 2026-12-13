@@ -6,7 +6,7 @@ import type { HeroActView } from '../../assets/heroAnimation';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { AstraFxView } from './astraFx';
 import { ASTRA } from '../../content/astraKit';
-import type { FlightView } from './flightPresentation';
+import type { FlightView } from '../../presentation/rush/flightPresentation';
 
 export interface HeroFxLike { update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void; takeShake(): number; cameraZoom(): number; takeHitstop(): number; destroy(): void }
 const FX = new Map<string, (scene: Phaser.Scene, mine: boolean) => HeroFxLike>();

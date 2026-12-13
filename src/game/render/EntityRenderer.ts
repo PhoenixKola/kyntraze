@@ -29,7 +29,7 @@ const STRIKE_CLIPS = new Set(['BasicPunch', 'RunPunchUpper', 'Lunge', 'Rampage']
 import { HAIR_ANCHORS_KEY, HAIR_STYLE, HairDriver, type HairTable } from './hairRig';
 import { HairLayer } from './hairLayer';
 import { MotionSampler } from './motionSample';
-import { FlightPresenter, flightTick, type FlightView } from './flightPresentation';
+import { FlightPresenter, flightTick, type FlightView } from '../../presentation/rush/flightPresentation';
 import { FlightFx, P03_FX_FORMS } from './flightFx';
 import { RevealFx } from './revealFx';
 import { UltFx } from './ultFx';

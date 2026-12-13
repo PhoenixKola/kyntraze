@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { planLights } from './lightPlan';
-import { REVEAL_ACCENT, signatureOf } from './advancedFx';
+import { REVEAL_ACCENT, signatureOf } from '../../presentation/rush/advancedFx';
 
 const KEY = 'b21-soft-light', SIZE = 128, CAP = 12;
 function ensureTexture(scene: Phaser.Scene) {

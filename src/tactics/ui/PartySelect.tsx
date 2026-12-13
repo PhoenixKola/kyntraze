@@ -1,7 +1,7 @@
 /** Choose one to three heroes and read every form before a practice battle. Formation follows each hero's role. Forms are all open here (practice sandbox); the planned progression unlock is stated next to each. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { RING_TINT, formKey } from '../../game/render/edgePalette';
+import { RING_TINT, formKey } from '../../presentation/rush/edgePalette';
 import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, HERO_IDS } from '../content';
 import { normalizeParty } from '../core/engine';
 import { CONTRACT_BY_ID, DIFFICULTY } from '../content/contracts';

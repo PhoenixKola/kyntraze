@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MotionSampler } from '../../game/render/motionSample';
-import { FLIGHT, FlightPresenter, flightTick, landEvent, type FlightSource } from '../../game/render/flightPresentation';
+import { FLIGHT, FlightPresenter, flightTick, landEvent, type FlightSource } from '../../presentation/rush/flightPresentation';
 import { flightClip, type FlyClipInfo } from '../../assets/flightClips';
 import { Simulation } from '../../sim/Simulation';
 import { NO_CONFIG } from '../../sim/RunConfig';

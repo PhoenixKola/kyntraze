@@ -2,13 +2,13 @@
 import { ULT_FX_HEROES } from './ultFx';
 import Phaser from 'phaser';
 import { applyFlash, armFlash, flashLevel, tickFlash, type FlashTrack } from './hitFlash';
-import { drawSignature, signatureOf, type Signature } from './advancedFx';
+import { drawSignature, signatureOf, type Signature } from '../../presentation/rush/advancedFx';
 import { ARENAS, PROP_FOOTPRINTS, type ArenaId } from '../../content/arenas';
 import { RULES } from '../../core/Rules';
 import type { Enemy, GameState, Hazard } from '../../sim/GameState';
 import { BOSSES } from '../../content/bosses';
 import { ENEMIES, isBoss, isRealmKind, isRival, type BossKind, type MobKind } from '../../content/enemies';
-import { finisherFor, formKey } from './edgePalette';
+import { finisherFor, formKey } from '../../presentation/rush/edgePalette';
 import { bossDamageLevel } from './bodyReaction';
 import { slotPlayer } from '../../sim/CoopSystem';
 import { grayKey } from './vexTint';

@@ -6,7 +6,7 @@
 import Phaser from 'phaser';
 import { FxPool } from './fxPool';
 import { Ribbon } from './ribbon';
-import type { FlightView } from './flightPresentation';
+import type { FlightView } from '../../presentation/rush/flightPresentation';
 import type { MotionView } from './motionSample';
 import { FLY } from '../../content/kaiCombat';
 import { REN_FLY } from '../../content/renCombat';

@@ -24,6 +24,9 @@ test('title: Quick Play opens each game on its home screen and returns to the sa
 });
 
 test('city: walking, gate travel, all six portals and native returns', async ({ page }) => {
+  // P04: measured, not padded: each portal launches its game and returns in 3.5-6.8 s (Beasts slowest, Arena 4.3 s), so the six-game tour plus the walk is ~31 s
+  // even with a real GPU, against the 30 s default
+  test.setTimeout(90_000);
   const errs = errors(page); await enter(page);
   const a = await state(page); await page.keyboard.down('d'); await page.waitForTimeout(800); await page.keyboard.up('d'); const b = await state(page); expect(b.pos[0] - a.pos[0]).toBeGreaterThan(60); expect(b.face).toBe('east');
   await page.evaluate(() => { window.__nexus!.rt.avatar.pos = [260, 690]; }); await page.keyboard.down('a'); await page.waitForTimeout(1500); await page.keyboard.up('a'); await city(page); await page.waitForTimeout(900); expect((await state(page)).space).toBe('rush');

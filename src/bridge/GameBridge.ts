@@ -7,7 +7,7 @@ import { SIG } from '../content/kaiCombat';
 import { dashMax } from '../sim/MovementSystem';
 import { kitSnap } from '../sim/KaiKit';
 import { setOutfitSkin } from '../assets/skin';
-import { setEdgeDetails, setFinisherRewards } from '../game/render/edgePalette';
+import { setEdgeDetails, setFinisherRewards } from '../presentation/rush/edgePalette';
 import type { NetClient } from '../net/RemoteSimulation';
 import { slotPlayer } from '../sim/CoopSystem';
 import { slotHero } from '../sim/CoopCombos';

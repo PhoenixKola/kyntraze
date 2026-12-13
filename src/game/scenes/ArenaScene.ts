@@ -16,7 +16,7 @@ import { EntityRenderer } from '../render/EntityRenderer';
 import { EffectsRenderer } from '../render/EffectsRenderer';
 import { followPlayer, fitZoom } from '../render/CameraController';
 import { planCoopCamera, splitViewports } from '../render/coopCamera';
-import { REVEAL_ACCENT } from '../render/advancedFx';
+import { REVEAL_ACCENT } from '../../presentation/rush/advancedFx';
 import { Presentation } from '../render/arenaArt';
 import { Ambience, ArenaHazardView, ArenaProps, createArenaFloor } from '../render/arenaWorld';
 import { NO_CONFIG } from '../../sim/RunConfig';

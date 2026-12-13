@@ -6,7 +6,7 @@ import { RIFT } from '../content/stillfire';
 export type Facing = 'south' | 'north' | 'east' | 'west';
 /** RunLower + RunPunchUpper are the two LAYERS of the moving attack (legs+hips of the Run cycle, and an upper body whose frames are `step * 8 + leg phase`); the runtime draws the lower one first. */
 import { flightClip, type FlyClip } from './flightClips';
-import type { FlightView } from '../game/render/flightPresentation';
+import type { FlightView } from '../presentation/rush/flightPresentation';
 export type KaiBaseClip = 'Idle' | 'Run' | 'BasicPunch' | 'Dash' | 'Hurt' | 'Death' | 'Beam' | 'Sphere' | 'RunLower' | 'RunPunchUpper' | 'Lunge' | 'Uppercut' | 'Slam' | 'Kick' | 'Glide' | 'Dive' | 'Jab' | 'Hook' | 'Cyclone' | 'Rampage' | 'Pound' | 'NovaCharge' | 'Takeoff' | 'Strike1' | 'Strike2' | 'Strike3' | 'Strike4' | 'CastQ' | 'CastE' | 'CastR' | 'VCharge' | 'VRelease' | 'Hover' | 'Blink' | FlyClip;
 /** Transform exists only in the Form I sheets. */
 export type KaiClip = KaiBaseClip | 'Transform' | 'IdleSpecial' | 'Guard' | 'Riposte';

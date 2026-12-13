@@ -11,7 +11,7 @@ import { BOSS_KINDS } from '../../content/enemies';
 import { HERO_IDS } from '../../content/heroes';
 import { UPGRADE_BY_ID } from '../../content/upgrades';
 import { blankB22, equipAura, equipB22Crest, equipOutfit, outfitUnlocked, type B22Save } from '../../b22/save';
-import { AURA_DETAIL, CONTOUR_FORM } from '../../game/render/edgePalette';
+import { AURA_DETAIL, CONTOUR_FORM } from '../../presentation/rush/edgePalette';
 import { ASSET_BASE } from '../assetBase';
 import { branchArt, legendArt, outfitArt, relicArt, ultArt } from '../../b22/artIcons';
 import { Card, Chip, Frame, Panel, Tabs } from './b29/Kit';

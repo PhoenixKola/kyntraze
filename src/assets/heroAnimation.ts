@@ -6,7 +6,7 @@ import { RUN_PHASES, SIM_DASH_SECONDS, facingFromInput, facingFromVector, type A
 import type { HeroAct } from '../content/heroKits';
 import { REN, SORA, VEX } from '../content/heroKits';
 import { flightClip } from './flightClips';
-import type { FlightView } from '../game/render/flightPresentation';
+import type { FlightView } from '../presentation/rush/flightPresentation';
 import { REN_E, REN_Q, REN_R } from '../content/renCombat';
 import { VEX1_E, VEX1_Q, VEX1_R, VEX2_E, VEX2_Q, VEX2_R } from '../content/vexCombat';
 /** B28 Vex casts: seconds until the act's release frame (and, for Mirror Guard, how long the guard holds) in the sim, so the authored poses land on the real timeline. */

@@ -33,8 +33,8 @@ const FRAG = [
   '}',
 ].join('\n');
 
-import { CONTOUR, type Palette } from './edgePalette';
-export * from './edgePalette';
+import { CONTOUR, type Palette } from '../../presentation/rush/edgePalette';
+export * from '../../presentation/rush/edgePalette';
 
 export class ContourController extends (Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }).Filters.Controller {
   power = 0; time = 0; pal: Palette = CONTOUR.flare;

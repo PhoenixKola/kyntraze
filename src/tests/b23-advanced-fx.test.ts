@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIGNATURES, drawSignature, signatureOf, type Pen } from '../game/render/advancedFx';
+import { SIGNATURES, drawSignature, signatureOf, type Pen } from '../presentation/rush/advancedFx';
 import { SFX, signatureSfx } from '../game/audio/b22Sfx';
 import { BRANCHES } from '../b22/branches';
 import { LEGENDARIES } from '../b22/legendary';
@@ -51,7 +51,7 @@ describe('B23 each transformation announces its own reveal at the commit', () =>
   });
 });
 
-import { REVEAL_ACCENT } from '../game/render/advancedFx';
+import { REVEAL_ACCENT } from '../presentation/rush/advancedFx';
 describe('B23 reveal accents', () => {
   it('every reveal has a light; Stillfire and Voidheart stay quiet (no shake, no flash); loud forms are bounded', () => {
     for (const id of ['flare', 'comet', 'still', 'ren', 'sora', 'vex1', 'vex2']) { const a = REVEAL_ACCENT[`reveal_${id}`]; expect(a, id).toBeDefined(); expect(a.light.a).toBeLessThanOrEqual(0.6); expect(a.shake).toBeLessThanOrEqual(0.005); expect(a.shakeMs).toBeLessThanOrEqual(200); expect(a.flash?.ms ?? 0).toBeLessThanOrEqual(120); }
