@@ -16,7 +16,7 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`from the title at
     expect((await back.getAttribute('aria-label')) ?? (await back.innerText())).toMatch(/back to the title/i);
     expect(await inside(page, BACK[g])).toBe(true); expect(await fits(page, BACK[g])).toBe(true);
     await page.screenshot({ path: `${shotDir('back')}/title-${g}_${w}x${h}.png` });
-    await back.click(); await expect(page.getByTestId('title-screen')).toBeVisible(); await page.keyboard.press('Escape');
+    await back.click(); await expect(page.getByTestId('title-screen')).toBeVisible(); await expect(page.getByTestId(`quick-${g}`)).toBeFocused({ timeout: 10000 }); await page.keyboard.press('Escape'); await expect(page.getByTestId('quick-play')).toHaveCount(0);
   }
 });
 

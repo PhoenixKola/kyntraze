@@ -50,3 +50,21 @@ test('city: enter, walk, districts, overlays, portal and return', async ({ brows
     await page.getByTestId('ar-back').click(); await city(page); await page.waitForTimeout(2500);
   });
 });
+
+test('games: every home, one deep screen each, and the way back', async ({ browser }) => {
+  test.skip(!want('games')); test.setTimeout(300_000);
+  const HOME: Record<string, string> = { rush: 'nexus-hub', tactics: 'tx-menu', legends: 'lg-title', convergence: 'cv-menu', beasts: 'bs-home', arena: 'ar-home' };
+  const DEEP: Record<string, string> = { rush: 'nexus-archives', tactics: 'tx-tab-practice', legends: 'lg-champions-open', convergence: 'cv-compendium-btn', beasts: 'bs-atlas-home', arena: 'ar-tile-heroes' };
+  await film(browser, 'games-tour', async page => {
+    await page.goto('/'); await expect(page.getByTestId('quick-play-button')).toBeVisible(); await page.waitForTimeout(1500);
+    for (const g of Object.keys(HOME)) {
+      await page.getByTestId('quick-play-button').click(); await page.waitForTimeout(700); await page.getByTestId(`quick-${g}`).hover(); await page.waitForTimeout(400); await page.getByTestId(`quick-${g}`).click();
+      await expect(page.getByTestId(HOME[g])).toBeVisible({ timeout: 60000 }); await page.waitForTimeout(2200);
+      await page.getByTestId(DEEP[g]).click(); await page.waitForTimeout(2600);
+      const atTitle = async () => (await page.getByTestId('quick-play').isVisible()) || (await page.getByTestId('title-screen').isVisible());
+      for (let k = 0; k < 4 && !(await atTitle()); k++) { await page.keyboard.press('Escape'); await page.waitForTimeout(1300); }
+      if (await page.getByTestId('quick-play').isVisible()) { await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+      await expect(page.getByTestId('quick-play-button'), `back from ${g}`).toBeVisible({ timeout: 30000 });
+    }
+  });
+});

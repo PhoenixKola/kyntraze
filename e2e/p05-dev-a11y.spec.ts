@@ -112,3 +112,12 @@ test('Escape on every game home goes back to the title, like its back button', a
   test.setTimeout(240000); await page.setViewportSize({ width: 1280, height: 720 });
   for (const g of GAMES) { await title(page); await launch(page, g); await page.keyboard.press('Escape'); await expect(page.getByTestId('quick-play-button'), `${g}: Escape returns`).toBeVisible({ timeout: 15000 }); }
 });
+
+test('Escape on an inner menu screen of every game returns to that game\'s home', async ({ page }) => {
+  test.setTimeout(240000); await page.setViewportSize({ width: 1280, height: 720 });
+  const DEEP: Record<string, string> = { rush: 'nexus-archives', tactics: 'tx-tab-practice', legends: 'lg-champions-open', convergence: 'cv-compendium-btn', beasts: 'bs-atlas-home', arena: 'ar-tile-heroes' };
+  for (const g of GAMES) {
+    await title(page); await launch(page, g); await page.getByTestId(DEEP[g]).click(); await page.waitForTimeout(1200);
+    await page.keyboard.press('Escape'); await expect(page.getByTestId(HOME[g]), `${g}: Escape returns home`).toBeVisible({ timeout: 10000 });
+  }
+});
