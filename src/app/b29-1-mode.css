@@ -30,7 +30,7 @@
 .ms-segb:hover:not(:disabled) { border-color: rgba(150, 230, 230, .6); } .ms-segb:focus-visible { outline: calc(2 * var(--u)) solid #bff9f4; outline-offset: 1px; }
 .ms-segb.on { border-color: #ffcf86; background: linear-gradient(180deg, rgba(70, 48, 16, .85), rgba(30, 20, 8, .85)); box-shadow: inset 0 calc(-3 * var(--u)) 0 #ffcf86; } .ms-segb:disabled { opacity: .4; cursor: not-allowed; }
 .ms-partner { display: flex; flex-direction: column; gap: calc(4 * var(--u)); margin-top: calc(4 * var(--u)); } .ms-plabel { font-size: max(10px, calc(11 * var(--u))); letter-spacing: .1em; color: #7fe6e0; text-transform: uppercase; }
-.ms-pheroes { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(6 * var(--u)); }
+.ms-pheroes { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .ms-ph.b29-card { flex-direction: row; align-items: center; gap: calc(7 * var(--u)); padding: calc(3 * var(--u)) calc(7 * var(--u)); } .ms-ph img { width: calc(30 * var(--u)); height: calc(30 * var(--u)); image-rendering: pixelated; object-fit: cover; }
 .ms-note { font-size: max(10px, calc(11 * var(--u))); color: #9ab8c1; line-height: 1.4; }
 .ms-confirm { flex: none; display: flex; justify-content: flex-end; }
@@ -53,3 +53,5 @@
 .ms-living-copy b { color: #f4e2be; font-weight: 700; margin-right: .3em; }
 @keyframes ms-copy-in { from { opacity: 0; transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { .ms-living-copy { animation: none; } .ms-sw-track i { transition: none; } }
+/* P05 M5: the decorative index never sits on top of a long mode name; on short screens it steps aside */
+.ms-mode b { padding-right: calc(16 * var(--u)); } @media (max-height: 420px) { .ms-no { display: none; } .ms-mode b { padding-right: 0; } }

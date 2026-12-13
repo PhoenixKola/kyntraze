@@ -27,7 +27,7 @@ export const PERSONALITY_INFO: Record<Personality, { name: string; blurb: string
   tempo: { name: 'Tempo', blurb: 'Spends early to win the first rounds.' },
   vertical: { name: 'Purist', blurb: 'Stacks one origin for a deep trait.' },
   flex: { name: 'Adaptive', blurb: 'Takes whatever the shop gives and covers many traits.' },
-  bond: { name: 'Bondkeeper', blurb: 'Hunts the four heroes and their matched familiars.' },
+  bond: { name: 'Bondkeeper', blurb: 'Hunts the heroes and their matched familiars.' },
   ranged: { name: 'Sharpshooter', blurb: 'Shields a backline of marksmen and casters.' },
 };
 const DIFF = {

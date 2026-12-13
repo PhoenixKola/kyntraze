@@ -36,7 +36,7 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
   };
   const room = net?.room, leave = () => { net?.close(); onBack(); }, me = room?.players[room.you], official = url === DEFAULT_SERVER_URL && !adv;
   const allow = (r: 'lf' | 'ma' | 'ba') => roomAllows(mode, r);
-  const heroPick = (cur: HeroId, pick: (x: HeroId) => void, label: string, testPrefix?: string) => <div className="lb-heroes" role="group" aria-label={label}>{HERO_IDS.map(x => <Card key={x} on={cur === x} accent={HERO_BY_ID[x].accent} onClick={() => pick(x)} testId={testPrefix ? `${testPrefix}-${x}` : undefined}><b>{x.toUpperCase()}</b></Card>)}</div>;
+  const heroPick = (cur: HeroId, pick: (x: HeroId) => void, label: string, testPrefix?: string) => <div className="lb-heroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties} role="group" aria-label={label}>{HERO_IDS.map(x => <Card key={x} on={cur === x} accent={HERO_BY_ID[x].accent} onClick={() => pick(x)} testId={testPrefix ? `${testPrefix}-${x}` : undefined}><b>{x.toUpperCase()}</b></Card>)}</div>;
   const stage = !net ? 'CONNECT' : !room ? 'CHOOSE' : 'ROOM';
   const them = room ? room.players.find((_, i) => i !== room.you) : undefined;
   const bondLine = (who: { hero: HeroId; bond?: WireBond }) => { const d = bondOfHero(who.hero), b = who.bond; if (!d || !b) return ''; const a = artOf(b.art); return ` · ${d.stages[b.look - 1].title}${a ? ` · ${a.name}` : ''}`; };
@@ -96,7 +96,7 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
       {status}
       <div className="lb-roomcode"><small>Room code</small><b>{room.code}</b><button type="button" className="text-button" onClick={() => void navigator.clipboard?.writeText(room.code)} data-testid="copy-code">Copy</button></div>
       <p className="lb-note" data-testid="room-rules"><b>{room.label ?? roomLabel(room)}</b> · {room.ranked ? 'ranked' : 'unranked exhibition: no unlocks, crests or permanent rewards'} · {room.players.length < 2 ? 'Waiting for your partner to join with the code.' : them?.connected === false ? 'Your partner is reconnecting.' : them?.ready ? 'Your partner is ready.' : 'Your partner is getting ready.'}</p>
-      {!me?.ready && <div className="lb-heroes" role="group" aria-label="Your hero">{HERO_IDS.map(x => <Card key={x} on={me?.hero === x} accent={HERO_BY_ID[x].accent} onClick={() => { setH(x); setBond(localBond(x), x); }} testId={`room-hero-${x}`}><b>{HERO_BY_ID[x].name}</b></Card>)}</div>}
+      {!me?.ready && <div className="lb-heroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties} role="group" aria-label="Your hero">{HERO_IDS.map(x => <Card key={x} on={me?.hero === x} accent={HERO_BY_ID[x].accent} onClick={() => { setH(x); setBond(localBond(x), x); }} testId={`room-hero-${x}`}><b>{HERO_BY_ID[x].name}</b></Card>)}</div>}
       {bondPick()}
       <Cta onClick={() => net.send({ t: 'ready', ready: !me?.ready })} testId="ready" disabled={net.status !== 'connected'} sub={me?.ready ? 'Press to cancel' : room.players.length < 2 ? 'You can ready up while you wait' : 'Lock in your runner'}>{me?.ready ? 'NOT READY' : 'READY'}</Cta>
     </Panel>}

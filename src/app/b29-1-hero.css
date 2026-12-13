@@ -99,3 +99,12 @@
 .hs-pager button { min-width: max(28px, calc(34 * var(--u))); min-height: max(28px, calc(30 * var(--u))); border-radius: 6px; border: 1px solid rgba(160, 200, 210, .35); background: rgba(6, 12, 20, .8); color: #e6f6f7; font-size: 1.15em; cursor: pointer; }
 .hs-pager button:disabled { opacity: .35; cursor: default; } .hs-pager button:not(:disabled):hover, .hs-pager button:focus-visible { border-color: #8fe0e8; outline: none; background: rgba(40, 80, 90, .7); }
 .hs-hero-t b, .hs-hero-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* P05 M5: the loadout tiles never cut their value or hint (they wrap), hints stay legible, and the form tiles sit on one row sized by how many forms the hero has */
+.hs-row.hs-tile b, .hs-row.hs-tile small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15; }
+.hs-row.hs-tile small { font-size: max(9.5px, calc(9.5 * var(--u))); color: #93b2bc; } .hs-row.hs-tile em { font-size: max(8.5px, calc(8 * var(--u))); }
+.hs-forms { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
+.hs-forms .hs-form { min-width: 0; width: 100%; height: 100%; gap: calc(5 * var(--u)); padding-right: calc(5 * var(--u)); } .hs-forms .hs-form img { width: calc(26 * var(--u)); height: calc(26 * var(--u)); } .hs-forms .hs-form span { min-width: 0; }
+.hs-forms .hs-form b { white-space: normal; line-height: 1.05; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; } .hs-forms .hs-form small { white-space: nowrap; }
+.hs-forms .hs-count { grid-column: 1 / -1; justify-self: end; }
+@media (max-height: 420px) { .hs-row.hs-tile small { display: none; } .hs-row.hs-tile { padding: calc(5 * var(--u)) calc(6 * var(--u)); column-gap: calc(5 * var(--u)); } .hs-row.hs-tile i { width: calc(20 * var(--u)); height: calc(20 * var(--u)); } .hs-row.hs-tile b, .hs-row.hs-tile em { overflow-wrap: normal; } .hs-row.hs-tile em { letter-spacing: .08em; font-size: 8px; } .hs-row.hs-tile b { font-size: 10px; }
+  .hs-forms .hs-form img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); } .hs-forms .hs-form b { font-size: 10px; } .hs-seed span small { display: none; } }

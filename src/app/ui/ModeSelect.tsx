@@ -98,7 +98,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
           {onOnline && <button type="button" role="radio" aria-checked={false} className="ms-segb" data-testid="coop-online" onClick={onOnline}><b>Online co-op</b><small>Play with a friend over the internet ›</small></button>}
         </div>
         {party === 'local' && !coopLocked ? <div className="ms-partner"><span className="ms-plabel">Player 2 plays as</span>
-          <div className="ms-pheroes">{HERO_IDS.map(h => <Card key={h} on={choice.coop === h} onClick={() => onChoose({ ...choice, coop: h })} testId={`coop-${h}`} className="ms-ph" label={`Partner ${h}`}><img src={face(h)} alt="" draggable={false}/><b>{h.charAt(0).toUpperCase() + h.slice(1)}</b></Card>)}</div>
+          <div className="ms-pheroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties}>{HERO_IDS.map(h => <Card key={h} on={choice.coop === h} onClick={() => onChoose({ ...choice, coop: h })} testId={`coop-${h}`} className="ms-ph" label={`Partner ${h}`}><img src={face(h)} alt="" draggable={false}/><b>{h.charAt(0).toUpperCase() + h.slice(1)}</b></Card>)}</div>
           <small className="ms-note">P1: WASD + mouse or pad 1. P2: arrows, Enter (dash), , . / ; for Q E R F, or pad 2. Fly: Ctrl / Right Ctrl.</small></div>
           : <small className="ms-note">{coopLocked ? (choice.dojo ? 'The Mastery Dojo is solo practice.' : `${cur.title} is a solo mode.`) : party === 'solo' ? 'Fighting alone. Choose Local co-op to bring a second player onto this screen.' : ''}</small>}
       </Panel>

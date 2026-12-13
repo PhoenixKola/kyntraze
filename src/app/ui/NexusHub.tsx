@@ -16,7 +16,7 @@ type Nav = { id: NexusDest; label: string; sub: string; glyph: string };
 /** Destinations grouped by intent: play now, prepare the next run, look back. Settings sits apart as a utility. */
 const GROUPS: { name: string; items: Nav[] }[] = [
   { name: 'Play', items: [
-    { id: 'chronicles', label: 'CHRONICLES', sub: 'The story of the four runners', glyph: '✧' },
+    { id: 'chronicles', label: 'CHRONICLES', sub: 'The first four runners, chapter by chapter', glyph: '✧' },
     { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', glyph: '◈' },
     { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', glyph: '⬡' },
     { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', glyph: '◎' }] },

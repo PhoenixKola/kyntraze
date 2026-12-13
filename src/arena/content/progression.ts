@@ -20,7 +20,7 @@ export const MILESTONES: Milestone[] = [
   { id: 'comeback', name: 'Comeback', text: 'Win after trailing by two goals.', reward: 'celebration1' },
   { id: 'hat_trick', name: 'Hat Trick', text: 'Score three goals in one match.', reward: 'core2' },
   { id: 'clean_sheet', name: 'Clean Sheet', text: 'Win without conceding.', reward: 'emblem2' },
-  { id: 'all_heroes', name: 'Full Roster', text: 'Play a real match as each of the four heroes.', reward: 'banner2', target: 4 },
+  { id: 'all_heroes', name: 'Full Roster', text: 'Play a real match as every hero on the roster.', reward: 'banner2', target: 4 },
   { id: 'awakened', name: 'Awakened', text: 'Awaken a form in a real match.', reward: 'trail2' },
   { id: 'final_form', name: 'Overdrive', text: 'Reach a hero’s final form.', reward: 'celebration2' },
   { id: 'cup_finish', name: 'Cup Run', text: 'Complete the Fracture Cup.', reward: 'banner3' },
