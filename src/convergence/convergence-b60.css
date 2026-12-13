@@ -82,3 +82,11 @@
 .cv-stand li .row, .cv-stand.compact li .row { position: relative; grid-template-columns: 1.1em 30px minmax(0, 1fr) 2.4em 2.2em; }
 .cv-stand.compact li .row { grid-template-columns: 1em 26px minmax(0, 1fr) 2.4em 2.2em; }
 .cv-stand li .row .bar { position: absolute; left: 4px; right: 6px; bottom: 0; height: 2px; min-width: 0; }
+/* P05 M6 (D17): on short screens the home keeps every tile's text inside its tile: one-line title, the three tables side by side, online beneath, descriptions trimmed */
+@media (max-height: 520px) {
+  .cv-home-title h1 strong { display: inline; font-size: 1.1em; margin-left: .25em; } .cv-home-title h1 { font-size: max(20px, calc(36 * var(--cu))); } .cv-home-title .cv-tag { display: none; }
+  .cv-home-tiles { min-height: 0; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) max(54px, 13vh); }
+  .cv-tile.play { grid-row: 1; grid-column: 1; } .cv-tile.practice { grid-row: 1; grid-column: 2; } .cv-tile.academy { grid-row: 1; grid-column: 3; } .cv-tile.online { grid-row: 2; grid-column: 1 / -1; }
+  .cv-tile .t { padding: 10px 12px; } .cv-tile.online .t { padding-block: 6px; gap: 0; } .cv-tile .t > span:not(:first-child), .cv-tile em { display: none; } .cv-tile b { font-size: max(16px, calc(30 * var(--cu))); } .cv-tile.play b { font-size: max(20px, calc(44 * var(--cu))); }
+}
+@media (max-height: 420px) { .cv-home > .cv-record { display: none; } .cv-tile.play b { white-space: nowrap; font-size: max(18px, calc(40 * var(--cu))); } }
