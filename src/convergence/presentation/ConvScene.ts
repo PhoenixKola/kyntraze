@@ -98,7 +98,7 @@ export class ConvScene extends Phaser.Scene {
         if (!a || a.u.rank !== u.rank || a.u.def !== u.def) { a?.destroy(); a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy); this.actors.set(u.uid, a); }
         else { a.u.cell = u.cell; }
         if (a.def.familiar) a.famStage = u.stage ?? 0; else { a.stage = u.stage ?? 0; if (a.def.hero) this.warmAccents(a.def.hero, [a.stage, a.stage + 1]); } a.xform = null; a.odUntil = -1; a.fly = null; a.away = false; a.res = 0; a.bond = 0;
-        a.cell = u.cell; a.pose = { kind: 'idle' }; a.hp = a.max; a.alive = true; a.shield = 0; a.dim = opts.dim ?? 1; a.face = u.side === 0 ? 1 : -1; a.selected = opts.selected === u.uid; a.raised = a.selected ? 1 : 0;
+        a.cell = u.cell; a.pose = { kind: 'idle' }; a.travel = null; a.swing = null; a.flashAt = -1e9; a.hp = a.max; a.alive = true; a.shield = 0; a.dim = opts.dim ?? 1; a.face = u.side === 0 ? 1 : -1; a.selected = opts.selected === u.uid; a.raised = a.selected ? 1 : 0;
       }
     });
   }
@@ -112,7 +112,7 @@ export class ConvScene extends Phaser.Scene {
       for (const u of units) { const st = statsOf(u.def, u.rank), a = new Actor(this, u, this.art, st.hp, st.hp, UNIT[u.def].energy); a.dim = u.side === 1 ? 0 : 1; this.actors.set(u.uid, a); }
       this.warmForBattle(result, units);
       this.markPairs(); this.sprFx.forEach(f => f.img.destroy()); this.sprFx = [];
-      this.pb = new Playback(result); this.pb.speed = this.opts.speed; this.base = this.clock; this.onDone = onDone;
+      this.pb = new Playback(result); this.pb.speed = this.opts.speed; this.base = this.clock; for (const a of this.actors.values()) a.epoch = this.base; this.onDone = onDone;
     });
   }
   private markPairs() { for (const f of this.actors.values()) { if (!f.def.familiar) continue; f.paired = [...this.actors.values()].some(h => h.def.hero && h.u.side === f.u.side && `fam-${FAM_OF[h.def.hero as HeroId]}` === f.def.foe); } }
@@ -155,9 +155,9 @@ export class ConvScene extends Phaser.Scene {
     switch (e.kind) {
       case 'spawn': if (a) { a.hp = e.hp; a.energy = e.energy; } break;
       case 'move': if (a) { a.cell = e.from; a.setPose({ kind: 'move', t0: T, dur: e.dur, from: e.from, to: e.to }); const f = this.faceCells(e.from, e.to); if (f) a.face = f; } break;
-      case 'attack': if (a) { faceTo(a, tg); a.setPose({ kind: 'attack', t0: T, dur: e.dur }); if (tg && a.range() > 1 && !reduced) { this.fx.bolt(T + e.dur * 0.5, e.dur * 0.5, a.u.uid, tg.u.uid, BOLT(a.def.id), 0.9); } } break;
+      case 'attack': if (a) { faceTo(a, tg); a.setPose({ kind: 'attack', t0: T, dur: e.dur }); a.swing = { t0: T, dur: e.dur, at: tg ? tg.logical(T) : null, cast: false }; if (tg && a.range() > 1 && !reduced) { this.fx.bolt(T + e.dur * 0.5, e.dur * 0.5, a.u.uid, tg.u.uid, BOLT(a.def.id), 0.9); } } break;
       case 'cast': if (a) {
-        faceTo(a, tg); const ab = FORM_ABILITY[e.ability] ?? a.def.ability; a.setPose({ kind: 'cast', t0: T, dur: e.dur }); a.energy = 0; this.text(ab.name.toUpperCase(), a.u.uid, '#ffe9b0', T, 30, 0.85, 1.6);
+        faceTo(a, tg); const ab = FORM_ABILITY[e.ability] ?? a.def.ability; a.setPose({ kind: 'cast', t0: T, dur: e.dur }); a.swing = { t0: T, dur: e.dur, at: tg ? tg.logical(T) : null, cast: true }; a.energy = 0; this.text(ab.name.toUpperCase(), a.u.uid, '#ffe9b0', T, 30, 0.85, 1.6);
         const at = e.tick + e.dur, fam = ab.family, hits = ev.filter(x => x.tick === at && x.actor === e.actor && (x.kind === 'hit' || x.kind === 'heal' || x.kind === 'shield')), c = TINT[fam], t1 = this.base + at;
         const first = hits[0] ? hits[0].target : e.target;
         if (a.def.hero && !reduced) { const h = a.def.hero; this.accent(h, a.stage, 'gather', e.actor, T, Math.max(6, e.dur), 'chest', 1.8, 0.5, 0.8); this.accent(h, a.stage, 'cast', e.actor, t1 - 1, 8, 'chest', 0.6, 1.1); if (first !== e.actor && fam !== 'heal' && fam !== 'shield' && fam !== 'energize') this.accent(h, a.stage, 'ground', first, t1, 14, 'feet', 0.8, 1.9, 0.85); }
@@ -182,7 +182,7 @@ export class ConvScene extends Phaser.Scene {
         const arc = a?.def.type === 'arcane'; if (e.ability) this.text(String(e.amount), tg.u.uid, '#ffd27a', T, 22, 1.25); else this.text(String(e.amount), tg.u.uid, arc ? '#d9b8ff' : '#fff4e0', T, 20, 1, 1, `b${a?.u.uid ?? 0}`, e.amount);
         if (e.absorbed > 0) this.text(`${e.absorbed}`, tg.u.uid, '#ffe08a', T, 22, 0.62, 1, `s${tg.u.uid}`, e.absorbed, ' blocked');
         if (!reduced) { this.fx.burst(T, 8, tg.u.uid, arc ? 0xb48cff : 0xffe2a0, e.ability ? 10 : 6, e.ability ? 1.3 : 0.9); }
-        if (tg.alive && tg.pose.kind !== 'attack' && tg.pose.kind !== 'cast' && e.hp > 0) tg.setPose({ kind: 'hurt', t0: T });
+        if (tg.alive && !tg.acting(T) && e.hp > 0) tg.setPose({ kind: 'hurt', t0: T });
       } break;
       case 'miss': if (a) this.text('MISS', e.actor, '#9fb0c4', T, 14, 0.8); break;
       case 'heal': if (tg) { tg.hp = e.hp; this.text(`+${e.amount}`, tg.u.uid, '#9dffb4', T, 22, 1); } break;
@@ -193,9 +193,9 @@ export class ConvScene extends Phaser.Scene {
       case 'dash': if (a) { faceTo(a, tg); a.cell = e.from; a.setPose({ kind: 'move', t0: T, dur: 3, from: e.from, to: e.to }); if (!reduced) this.fx.burst(T, 8, a.u.uid, TINT.dash, 6, 1.1); } break;
       case 'knock': if (tg) { tg.cell = e.from; tg.setPose({ kind: 'move', t0: T, dur: 4, from: e.from, to: e.to }); if (!reduced) this.fx.ring(T, 10, tg.u.uid, TINT.knock, 0.6, 3); } break;
       case 'zone': if (!reduced || true) this.fx.zone(T, e.dur, e.cell, e.amount, a ? TINT.zone : TINT.zone); break;
-      case 'summon': { const own = this.actors.get(e.target), d = defOf(e.ability); if (own && !this.actors.has(e.actor)) { const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell }, n = new Actor(this, u, this.art, e.hp, e.amount, d.energy); n.dim = 1; n.face = own.face; this.actors.set(e.actor, n); this.fx.halo(T, 14, e.actor, TINT.summon); } } break;
+      case 'summon': { const own = this.actors.get(e.target), d = defOf(e.ability); if (own && !this.actors.has(e.actor)) { const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell }, n = new Actor(this, u, this.art, e.hp, e.amount, d.energy); n.dim = 1; n.face = own.face; n.born = T; n.epoch = this.base; this.actors.set(e.actor, n); this.fx.halo(T, 14, e.actor, TINT.summon); } } break;
       case 'expire': if (a) { a.alive = false; a.hp = 0; a.setPose({ kind: 'dead', t0: T }); if (!reduced) this.fx.burst(T, 10, a.u.uid, TINT.summon, 6, 1); } break;
-      case 'interrupt': if (a && a.alive) a.setPose({ kind: 'idle' }); break;
+      case 'interrupt': if (a && a.alive) { a.setPose({ kind: 'idle' }); a.swing = null; } break;
       case 'form': if (a) this.onForm(a, e, T); break;
       case 'charge': if (a) { a.res = e.amount; const f = this.actors.get(e.target); if (f) { const was = f.bond; f.bond = e.dur; a.bond = e.dur; f.paired = true; if (f.bond >= 100 && was < 100 && !reduced) { this.fx.ring(T, 14, f.u.uid, heroCol(a.def.hero!), 0.8, 3, 'chest'); this.text('BOND FULL', a.u.uid, '#bff6ff', T, 30, 0.8, 1.2); } } } break;
       case 'merge': if (a && tg) this.onMerge(a, tg, e, T); break;
@@ -210,9 +210,9 @@ export class ConvScene extends Phaser.Scene {
     a.stage = to; a.max = e.to; a.hp = e.hp; a.famStage = Math.min(to, FORM_COUNT[h] - 1); const f = this.famOf(a); if (f) f.famStage = a.famStage;
     if (instant) return;
     a.xform = { t0: T, dur: e.dur }; a.setPose({ kind: 'idle' }); const col = formCol(h, to);
-    this.text(HERO_FORMS[h][to].name.toUpperCase(), a.u.uid, '#ffffff', T, 44, 1.25, 1.1); cvSfx('transform');
+    this.text(HERO_FORMS[h][to].name.toUpperCase(), a.u.uid, '#ffffff', T, 44, 1.25, 1.1); if (this.live(T)) cvSfx('transform');
     if (!reduced) { this.fx.halo(T, 18, a.u.uid, col); this.fx.ring(T + 2, 16, a.u.uid, col, 1.1, 4); this.fx.burst(T, 14, a.u.uid, col, 14, 1.4); this.fx.rise(T, 22, a.u.uid, col); this.accent(h, to, 'ground', a.u.uid, T, 22, 'feet', 1.0, 2.4); this.accent(h, to, 'finish', a.u.uid, T + 3, 18, 'chest', 0.8, 1.9, 0.8); }
-    a.flash = 1;
+    a.flashAt = T;
   }
   private sprite(kind: 'wrap' | 'crest' | 'flare', fam: FamId, hero: HeroId, stage: number, o: { uid: number; t0: number; dur: number; part?: 'feet' | 'chest' | 'head'; w0: number; w1: number; dy0?: number; dy1?: number; a?: number; spin?: number }) {
     const base = `cv-fuse-${fam}-${kind}`; if (!this.textures.exists(base) || this.sprFx.length > 24) return; const pal = famPalette(hero, stage);
@@ -222,7 +222,7 @@ export class ConvScene extends Phaser.Scene {
   /** the familiar flies into its hero and the Overdrive begins; each species has its own cinematic, and the rest of the board keeps fighting */
   private onMerge(f: Actor, h: Actor, e: BEvent, T: number) {
     const hero = h.def.hero as HeroId, fam = FAM_OF[hero], reduced = this.opts.reducedEffects, stage = h.stage, col = heroCol(hero), pal = famPalette(hero, stage);
-    f.fly = { t0: T, dur: ARRIVE_TICKS, from: f.cell, to: h.cell, out: false }; f.bond = 0; h.bond = 0; h.odUntil = T + e.dur; h.flash = 1; cvSfx('overdrive');
+    f.fly = { t0: T, dur: ARRIVE_TICKS, from: f.cell, to: h.cell, out: false }; f.bond = 0; h.bond = 0; h.odUntil = T + e.dur; h.flashAt = T; if (this.live(T)) cvSfx('overdrive');
     const at = T + ARRIVE_TICKS; this.text(OVERDRIVE[hero].name.toUpperCase(), h.u.uid, '#ffe9b0', at, 56, 1.35, 1.1);
     if (reduced) return;
     this.fx.tether(T, ARRIVE_TICKS + 4, f.u.uid, h.u.uid, pal.accent, 1.4);
@@ -242,7 +242,7 @@ export class ConvScene extends Phaser.Scene {
     const h = this.actors.get(e.target), reduced = this.opts.reducedEffects;
     if (e.ability === 'absent') { f.away = true; f.fly = null; this.text('STAYS OUT', h?.u.uid ?? f.u.uid, '#c9d6ee', T, 36, 0.8); return; }
     const from = h?.cell ?? e.cell; f.away = false; f.cell = e.cell; f.fly = { t0: T, dur: ARRIVE_TICKS, from, to: e.cell, out: true };
-    if (h && h.alive) h.odUntil = Math.min(h.odUntil, T); cvSfx('call');
+    if (h && h.alive) h.odUntil = Math.min(h.odUntil, T); if (this.live(T)) cvSfx('call');
     if (!reduced) { this.fx.halo(T, 16, f.u.uid, h ? heroCol(h.def.hero!) : 0xffffff); this.fx.ring(T, 14, f.u.uid, 0xffffff, 0.8, 3); }
     if (e.ability === 'eject') this.text('EJECTED', f.u.uid, '#ffc2b0', T, 28, 0.8);
   }
@@ -275,8 +275,9 @@ export class ConvScene extends Phaser.Scene {
     }
     const T = this.now(), reduced = this.opts.reducedMotion;
     for (const a of this.actors.values()) {
-      this.settle(a, T); a.flash = Math.max(0, a.flash - dt / 160);
-      if (this.pb && a.u.side === 1 && a.dim < 1) { a.dim = Math.min(1, a.dim + dt / 450); a.raised = (1 - a.dim) * 5; }
+      this.settle(a, T);
+      // the far side drops in over the battle's first 450 ms of sim time (9 ticks), so a seek or replay draws it the same
+      if (this.pb && a.u.side === 1 && a.dim < 1) { a.dim = Math.min(1, (T - this.base) / 9); a.raised = (1 - a.dim) * 5; }
       else if (!this.pb) a.raised = a.selected ? 1.0 + (reduced ? 0 : 0.35 * Math.sin(T * 0.3)) : a.hover ? 0.5 : 0;
       if (this.cheer && a.alive && a.u.side === this.cheer.side) a.raised = reduced ? 0 : Math.abs(Math.sin((T - this.cheer.t0) * 0.32)) * 0.9;
       a.draw(T, this.proj, this.dpr, this.opts.reducedEffects || reduced);
@@ -292,7 +293,9 @@ export class ConvScene extends Phaser.Scene {
       f.img.setVisible(true).setPosition(A.x, A.y + dy).setScale(w / f.img.width, (w / f.img.width) * (f.flat ?? 1)).setAlpha(f.a * Math.min(1, k * 8) * (1 - k) ** 1.2).setRotation(f.spin * k * (this.opts.reducedMotion ? 0 : 1)).setOrigin(0.5, f.part === 'feet' ? (f.flat && f.flat < 1 ? 0.5 : 0.96) : 0.5);
     }
   }
-  private settle(a: Actor, T: number) { const p = a.pose; if (p.kind === 'move' && T >= p.t0 + p.dur) { a.cell = p.to; a.setPose({ kind: 'idle' }); } }
+  /** an event the clock reached just now, not one a seek or reconnect is catching up on: only these make a sound */
+  private live(T: number) { return !this.pb || this.base + this.pb.t - T < 8; }
+  private settle(a: Actor, T: number) { const tr = a.travel; if (tr && T >= tr.t0 + tr.dur) { a.cell = tr.to; a.travel = null; if (a.pose.kind === 'move') a.setPose({ kind: 'idle' }); } }
   private drawLabels(T: number) {
     const slot = new Map<number, number>(), order = new Map<unknown, number>();
     for (const l of this.labels) { const k = (T - l.t0) / l.dur; if (k < 0 || k >= 1) continue; const n = slot.get(l.uid) ?? 0; order.set(l, n); slot.set(l.uid, n + 1); }
@@ -300,6 +303,14 @@ export class ConvScene extends Phaser.Scene {
       const l = this.labels[i], k = (T - l.t0) / l.dur; if (k >= 1) { l.t.setVisible(false); this.texts.push(l.t); this.labels.splice(i, 1); continue; }
       const A = this.anchor(l.uid, 'head'); if (!A) { l.t.setVisible(false); continue; } if (k < 0) { l.t.setVisible(false); continue; }
       const rise = this.opts.reducedMotion ? 0 : k * 34 * this.dpr * l.rise; l.t.setVisible(true).setPosition(A.x + ((order.get(l) ?? 0) % 2 ? 14 : -14) * this.dpr, A.y - 20 * this.dpr - rise - (order.get(l) ?? 0) * 24 * this.dpr).setAlpha(k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3);
+    }
+    // P04: names and status words from neighbouring units no longer print on top of each other: in the order they appeared, a later word steps up
+    // until it clears the earlier ones (damage numbers keep their place). Positions follow sim time, so replay and seek lay them out the same.
+    const words = this.labels.filter(l => !l.agg && l.t.visible).sort((p, q) => p.t0 - q.t0 || p.uid - q.uid), placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
+    for (const l of words) {
+      const w = l.t.width, h = l.t.height, x0 = l.t.x - w / 2, x1 = l.t.x + w / 2; let y = l.t.y;
+      for (let n = 0; n < 8; n++) { const hit = placed.find(b => x0 < b.x1 && b.x0 < x1 && y - h / 2 < b.y1 && b.y0 < y + h / 2); if (!hit) break; y = hit.y0 - h / 2 - 2 * this.dpr; }
+      l.t.setY(y); placed.push({ x0, x1, y0: y - h / 2, y1: y + h / 2 });
     }
   }
   private drawAmbient(T: number) {

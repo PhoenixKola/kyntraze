@@ -13,8 +13,12 @@ async function setup(page: Page, hero: string, fam: string, fixture: 'BASE' | 'F
 }
 for (const [hero, fam] of PAIRS) test(`fusion fixture: ${hero} + ${fam}`, async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  // P04: measured, not padded: on Chromium's default software GL (~80 ms a frame) the seven placements take ~16 s and the 1x fight with its frame
+  // captures (each capture reads back a fresh frame, ~1.3 s) another ~17 s, so the whole fixture is ~33 s against the 30 s default; with a real GPU it is ~21 s.
+  test.setTimeout(90_000);
   await setup(page, hero, fam, 'FINAL', true); await page.getByTestId('cv-pr-run').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'run');
-  const t0 = Date.now(); for (let i = 0; i < 24; i++) { await page.waitForTimeout(i < 14 ? 50 : 700); await page.screenshot({ path: `${dir}/${hero}/f${String(i).padStart(2, '0')}.png`, clip: { x: 300, y: 80, width: 1000, height: 720 } }); if ((await page.getByTestId('cv-phase').getAttribute('data-phase')) === 'done') break; }
+  for (let i = 0; i < 24; i++) { await page.waitForTimeout(i < 14 ? 50 : 700); await page.screenshot({ path: `${dir}/${hero}/f${String(i).padStart(2, '0')}.png`, clip: { x: 300, y: 80, width: 1000, height: 720 } }); if ((await page.getByTestId('cv-phase').getAttribute('data-phase')) === 'done') break; }
+  await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done');
   expect(errors).toEqual([]);
 });
 

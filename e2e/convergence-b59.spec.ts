@@ -61,7 +61,7 @@ test('compendium reference tabs and practice picker', async ({ page }) => {
   const e = errs(page); await open(page);
   await page.getByTestId('cv-compendium-btn').click(); await page.getByTestId('cv-compendium').waitFor();
   for (const t of ['TRAITS', 'RELICS', 'DOCTRINES', 'MECHANICS', 'NEUTRALS']) { await page.getByRole('tab', { name: t }).click(); await page.waitForTimeout(500); await page.screenshot({ path: `${dir}/comp-${t.toLowerCase()}.png` }); }
-  await page.getByRole('tab', { name: 'RELICS' }).click(); await page.getByTestId('cv-lore-next').click(); await expect(page.getByTestId('cv-lore-page')).toContainText('PAGE 2'); await page.getByRole('button', { name: /Enlarge/ }).first().click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/comp-viewer.png` }); await page.getByTestId('cv-lore-close').click();
+  await page.getByRole('tab', { name: 'RELICS' }).click(); await expect(page.getByRole('button', { name: /Enlarge/ })).toHaveCount(16); /* the reference lists every relic on one scroll since ff029d1 removed pagination */ await page.getByRole('button', { name: /Enlarge/ }).first().click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/comp-viewer.png` }); await page.getByTestId('cv-lore-close').click();
   await page.getByTestId('cv-comp-back').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor();
   await page.getByTestId('cv-pal-search').fill('zzzz'); await expect(page.getByText('No unit matches that search.')).toBeVisible(); await page.getByTestId('cv-pal-search').fill('');
   await page.getByTestId('cv-pr-preset').selectOption('heroes'); await page.waitForTimeout(3000); await page.screenshot({ path: `${dir}/practice.png` });

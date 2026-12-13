@@ -20,8 +20,8 @@ test('compendium', async ({ page }) => {
   test.setTimeout(120000); const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await open(page); await page.getByTestId('cv-compendium-btn').click(); await page.getByTestId('cv-compendium').waitFor(); await page.waitForTimeout(800);
   await page.screenshot({ path: `${dir}/compendium.png` });
-  await expect(page.getByTestId('cv-comp-count')).toContainText('32 of 32');
-  await page.getByTestId('cv-comp-search').fill('choir'); await expect(page.getByTestId('cv-comp-count')).not.toContainText('32 of 32'); await page.screenshot({ path: `${dir}/compendium-search.png` });
+  await expect(page.getByTestId('cv-comp-count')).toContainText('34 of 34'); // B66 added Astra and the Leviathan
+  await page.getByTestId('cv-comp-search').fill('choir'); await expect(page.getByTestId('cv-comp-count')).not.toContainText('34 of 34'); await page.screenshot({ path: `${dir}/compendium-search.png` });
   expect(errors).toEqual([]);
 });
 
