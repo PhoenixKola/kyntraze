@@ -47,3 +47,12 @@ for (const [w, h] of [[1280, 720], [960, 540], [640, 360]] as const) test(`bond 
   // every companion: the shadow follows its own sheet
   for (let i = 1; i < await tabs.count(); i++) { await tabs.nth(i).click(); const f2 = (await fig.boundingBox())!, g2 = (await fig.locator('.bd-ground').boundingBox())!; expect(g2.y + g2.height / 2).toBeLessThanOrEqual(f2.y + f2.height + 1); }
 });
+
+test('travel: the veil carries the destination (its accent, plate and name), then the district title arrives', async ({ page }) => {
+  await city(page, 1280, 720); await page.keyboard.press('m'); await page.getByTestId('map-legends').focus(); await page.getByTestId('map-travel').click();
+  const veil = page.getByTestId('city-veil'); await expect(veil).toHaveClass(/\bon\b/); await expect(veil).toContainText('Travelling to Dueling Observatory');
+  expect(await veil.evaluate(el => (el as HTMLElement).style.getPropertyValue('--plate'))).toContain('art/nexus/legends.webp');
+  await page.waitForTimeout(220); await page.screenshot({ path: `${shotDir('city')}/travel-veil.png` });
+  await expect(veil).not.toHaveClass(/\bon\b/, { timeout: 8000 }); await expect(page.getByTestId('district-title')).toContainText('Dueling Observatory');
+  await page.waitForTimeout(500); await page.screenshot({ path: `${shotDir('city')}/travel-arrived.png` });
+});

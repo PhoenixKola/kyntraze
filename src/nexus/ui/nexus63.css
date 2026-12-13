@@ -339,3 +339,9 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 /* P05 avatar cards: long names and titles wrap to two lines instead of being cut; the detail panel below always shows them in full */
 .nxa-dense .nxa-card b, .nxa-dense .nxa-card em { white-space: normal; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; text-overflow: clip; overflow-wrap: anywhere; }
 .nxa-dense .nxa-card b { line-height: 1.08; font-size: 1em; } .nxa-dense .nxa-card em { line-height: 1.2; }
+/* P05 travel veil: carries the destination's identity (its accent and its own plate, darkened) so the new district resolves out of the same picture */
+.nxc-fade.to { background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--ac) 26%, #10163a) 0%, #0a0e24 58%, #04060f 100%); }
+.nxc-fade.to::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 6, 15, .62), rgba(4, 6, 15, .78) 60%, rgba(4, 6, 15, .9)), var(--plate) center 60% / cover no-repeat; opacity: 0; transform: scale(1.06); transition: opacity .45s ease, transform 1.2s cubic-bezier(.2, .8, .2, 1); }
+.nxc-fade.to.on::before { opacity: 1; transform: scale(1.015); } .nxc-fade > .nxc-loader { position: relative; }
+.nxc-fade.to .nxc-loader strong { color: #fff; text-shadow: 0 .1em .6em rgba(0, 0, 0, .8); } .nxc-fade.to .nxc-loader em i { background: linear-gradient(90deg, transparent, var(--ac), transparent); }
+.calm .nxc-fade.to::before { display: none; } @media (prefers-reduced-motion: reduce) { .nxc-fade.to::before { transition: none; transform: none; } }
