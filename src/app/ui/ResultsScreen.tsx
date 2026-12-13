@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { victoryFrames, victoryPoseFor } from './victoryPose';
 import type { UiSnapshot } from '../../bridge/UiSnapshot';
 import { roundedTime } from '../../core/Math';
-import { HintBar, ModalX } from './Chrome';
+import { HintBar, ModalX, usePad } from './Chrome';
 import { BuildStrip } from './BuildStrip';
 import { ASSET_BASE } from '../assetBase';
 import { CURRENCY, FEAT_BY_ID, UNLOCK_BY_ID, CONTRACT_BY_ID } from '../../content/meta';
@@ -10,6 +10,8 @@ import { MarksBadge } from './ProgressionScreen';
 import { COSMETICS } from '../../b22/cosmetics';
 import { HERO_BY_ID } from '../../content/heroes';
 import { LF_COPY } from '../../b31/fractures';
+import { JourneyTimeline } from './OdysseyUi';
+import { useScrollMore } from '../../ui/useScrollMore';
 /** B31A: a Fracture Chronicles mission result: chapter wording, first-clear reward, next chapter, map. */
 export interface ChronResult { kicker: string; name: string; reward: number; onNext?: () => void; nextLabel?: string; onMap: () => void }
 /** P02: an online run's authoritative result and the rematch state of both seats */
@@ -18,16 +20,16 @@ interface Props { s: UiSnapshot; onRetry: () => void; onHome: () => void; onProg
 const base = ASSET_BASE;
 
 /** Victory and defeat share one structure (stats, build, actions) so the flow is the same; victory adds the key art, crest and a gold treatment. */
-import { JourneyTimeline } from './OdysseyUi';
 export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron, online }: Props) {
-  const won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
+  const pad = usePad(), scroll = useRef<HTMLDivElement>(null), won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
+  useScrollMore(scroll, [s.phase]);
   const heroName = HERO_BY_ID[s.hero].name;
   const od = s.ody, stats: [string, string | number, string?][] = [['TIME', roundedTime(s.seconds)], ['LEVEL', s.level], ['ELIMS', s.kills], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length] : ['BOSSES', `${s.bosses}/2`], ['ARENA', s.arenaName.replace(/^THE /, ''), 'wide'], ['SEED', s.seed, 'wide']];
   return <div className={`overlay results-overlay rx ${won ? 'won' : 'lost'}`} data-testid="results-screen" data-outcome={won ? 'victory' : 'defeat'}>
     <div className="rx-bg" style={{ backgroundImage: `url(${base}ui/${won ? 'victory-key' : 'defeat-key'}.webp)` }} aria-hidden="true"/><div className="rx-shade" aria-hidden="true"/><div className="rx-motes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
     {won && <VictoryPoseView hero={s.hero} form={s.bestForm}/>}
     <section className="rx-panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
-      <ModalX onClose={onHome} label="Back to title"/>
+      <ModalX onClose={onHome} label="Back to the Fracture Nexus"/>
       <i className="rx-corner a" aria-hidden="true"/><i className="rx-corner b" aria-hidden="true"/><i className="rx-corner c" aria-hidden="true"/><i className="rx-corner d" aria-hidden="true"/>
       <header className="rx-head">
         <img className="rx-crest" src={`${base}ui/${won ? 'victory-crest' : 'defeat-crest'}.png`} alt="" draggable={false}/>
@@ -39,7 +41,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         </div>
         <div className="rx-score"><span className="rx-score-label">SCORE</span><b className="rx-score-num">{s.score.toLocaleString()}</b><span className="rx-score-unit">POINTS</span></div>
       </header>
-      <div className="rx-scroll">
+      <div className="rx-scroll" ref={scroll} data-testid="results-scroll">
         {online && <p className="rx-chron" data-testid="online-result"><b>ONLINE · {online.label}</b>{online.ranked ? (online.rank ? ` · verified, board rank #${online.rank}` : ' · verified result') : ' · exhibition: unranked, no unlocks, crests or permanent rewards'}</p>}
         {chron && <p className="rx-chron" data-testid="chron-reward"><b>{chron.name}</b>{won ? (chron.reward > 0 ? ` · first clear: +${chron.reward} Marks` : ' · replay: no second reward') : ' · the mission was lost. Nothing is taken; try again or return to the map.'}</p>}
         <div className="rx-stats">{stats.map(([k, v, w]) => <div key={k} className={`rx-stat ${w ?? ''}`} title={k === 'ELIMS' ? 'ELIMINATIONS' : k}><span>{k}</span><strong className={k === 'ARENA' ? 'res-arena' : ''}>{v}</strong></div>)}</div>
@@ -66,9 +68,9 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
           {!online && <button className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`} onClick={onRetry} data-pad-default={chronNext ? undefined : ''} data-pad-start data-testid="results-retry"><b>{chron ? (won ? 'REPLAY MISSION' : 'RETRY MISSION') : won ? 'RUN IT AGAIN' : 'RETRY SAME SEED'}</b><span>↗</span></button>}
           {chron && <button className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map"><b>CHRONICLES</b></button>}
           {!online && <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory"><b>ARMORY{rw && rw.balance > 0 ? ` · ${rw.balance}` : ''}</b></button>}
-          <button className="rx-btn ghost" onClick={onHome}><b>RETURN TO TITLE</b></button>
+          <button className="rx-btn ghost" onClick={onHome}><b>RETURN TO HUB</b></button>
         </div>
-        <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'ENTER', pad: 'START', label: 'RETRY' }]}/>
+        <HintBar hints={pad && !online ? [{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'ENTER', pad: 'START', label: 'RETRY' }] : [{ key: 'ENTER', pad: 'A', label: 'SELECT' }]}/>
       </footer>
     </section>
   </div>;

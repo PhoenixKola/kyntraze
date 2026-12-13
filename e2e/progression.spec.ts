@@ -30,7 +30,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   // a natural defeat earns marks, exactly once, shown on Results
   await startRun(page); await dieNaturally(page);
   const total = Number((await page.getByTestId('reward-total').innerText()).replace('+', '')); expect(total).toBeGreaterThan(8); await page.waitForTimeout(700);
-  await expect(page.getByTestId('results-armory')).toBeVisible(); await expect(page.getByRole('button', { name: /RETURN TO TITLE/ })).toBeVisible(); await expect(page.getByTestId('hint-bar')).toBeVisible();
+  await expect(page.getByTestId('results-armory')).toBeVisible(); await expect(page.getByRole('button', { name: /RETURN TO HUB/ })).toBeVisible(); await expect(page.getByTestId('hint-bar')).toBeVisible();
   const box = await page.getByTestId('hint-bar').boundingBox(); expect(box!.y + box!.height).toBeLessThanOrEqual(h);   // nothing pinned below the viewport
   await page.screenshot({ path: `${SHOTS}/results-defeat_${w}x${h}.png` });
   expect((await saved(page)).meta.marks).toBe(total); expect((await saved(page)).meta.counters.runs).toBe(1);

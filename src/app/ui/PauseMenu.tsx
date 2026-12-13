@@ -20,7 +20,7 @@ export function PauseMenu({ s, online = false, onResume, onHome, onSettings }: P
       <div className="run-stats pz-stats"><div>TIME <strong>{roundedTime(s.seconds)}</strong></div><div>LEVEL <strong>{s.level}</strong></div><div>KILLS <strong>{s.kills}</strong></div><div>SEED <strong>{s.seed}</strong></div></div>
       <BuildStrip owned={s.owned} title="BUILD"/>
       <div className="pz-actions"><button className="primary-button pz-resume" onClick={onResume} data-pad-default data-pad-cancel>RESUME RUN <span>↗</span></button>
-        <div className="pz-row"><button className="outlined-button pz-set" onClick={onSettings}>SETTINGS</button><button className="danger-button pz-abandon" onClick={onHome}>ABANDON RUN / RETURN HOME</button></div></div>
+        <div className="pz-row"><button className="outlined-button pz-set" onClick={onSettings}>SETTINGS</button><button className="danger-button pz-abandon" onClick={onHome}>ABANDON RUN / RETURN TO HUB</button></div></div>
       <HintBar hints={[{ key: 'ESC', pad: 'START', label: 'RESUME' }, { key: 'ENTER', pad: 'A', label: 'SELECT' }]}/>
     </div>
   </section></div>;
