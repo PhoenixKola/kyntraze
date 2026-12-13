@@ -7,8 +7,10 @@ import { ZONE_BY_ID } from '../content/campaign';
 import { AffChip, Btn, CreatureImg, Icon, MenuBtn, bArt } from './kit';
 import { Bar } from './kit';
 import { statsFor } from '../core/stats';
+import { useExitLabel } from '../../ui/exitLabel';
 
 export function Home({ journal, unlockAll, onContinue, onNew, onDuel, onRecords, onOptions, onExit, onAtlas }: { journal: Journal | null; unlockAll: boolean; onContinue: () => void; onNew: () => void; onDuel: () => void; onRecords: () => void; onOptions: () => void; onExit: () => void; onAtlas: () => void }) {
+  const exitLabel = useExitLabel();
   return <main className="bs-home" data-testid="bs-home">
     <img className="bs-home-key" src={bArt('key/title.webp')} alt="" draggable={false}/><div className="bs-home-shade"/>
     <div className="bs-motes" aria-hidden>{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ ['--x' as string]: `${(i * 47) % 100}%`, ['--d' as string]: `${9 + ((i * 7) % 9)}s`, ['--s' as string]: `${(i * 1.3) % 9}s`, ['--z' as string]: `${0.3 + ((i * 13) % 10) / 10}em` }}/>)}</div>
@@ -21,7 +23,7 @@ export function Home({ journal, unlockAll, onContinue, onNew, onDuel, onRecords,
         <MenuBtn icon="swords" label="Friend Duel" hint="Private normalised duels, online or practice" onClick={onDuel} data-testid="bs-duel"/>
         <div className="bs-tiles"><button type="button" className="bs-tile" onClick={onAtlas} data-testid="bs-atlas-home"><Icon n="map" size={24}/><b>Field Atlas</b></button><button type="button" className="bs-tile" onClick={onRecords} data-testid="bs-records"><Icon n="scroll" size={24}/><b>Records</b></button><button type="button" className="bs-tile" onClick={onOptions} data-testid="bs-options"><Icon n="cog" size={24}/><b>Options</b></button></div>
       </nav>
-      <button type="button" className="bs-back-link" onClick={onExit} data-pad-cancel data-testid="bs-exit"><Icon n="back" size={16}/> Back to KYNTRAZE</button>
+      <button type="button" className="bs-back-link" onClick={onExit} data-pad-cancel data-testid="bs-exit"><Icon n="back" size={16}/> {exitLabel}</button>
     </div>
     <footer className="bs-home-foot">A creature-collection adventure · single-player · no online required · no purchases</footer>
   </main>;

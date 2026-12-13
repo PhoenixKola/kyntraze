@@ -11,9 +11,11 @@ import { portraitUrl } from '../presentation/views';
 import type { TacticsSettings } from '../presentation/BattleController';
 import { Options } from './Options';
 import { ModalX } from '../../app/ui/Chrome';
+import { useExitLabel } from '../../ui/exitLabel';
 
 interface Props { campaign: CampaignState | null; profile: Profile; settings: TacticsSettings; note: string; onNote: () => void; onContinue: () => void; onNew: (difficulty: Difficulty) => void; onPractice: () => void; onSettings: (s: TacticsSettings) => void; onExit: () => void; /** `?unlock=all` */ unlocked: boolean; onOpenAll: () => void }
 export function TacticsTitle({ campaign, profile, settings, note, onNote, onContinue, onNew, onPractice, onSettings, onExit, unlocked, onOpenAll }: Props) {
+  const exitLabel = useExitLabel();
   const [panel, setPanel] = useState<'new' | 'options' | null>(null), [difficulty, setDifficulty] = useState<Difficulty>(profile.difficulty), root = useRef<HTMLElement>(null);
   const record = !campaign && Object.keys(profile.cleared).length > 0, canContinue = !!campaign || record;
   const at = useRef({ panel }); at.current = { panel };
@@ -41,7 +43,7 @@ export function TacticsTitle({ campaign, profile, settings, note, onNote, onCont
       {unlocked && campaign && !completed(campaign) && <button type="button" className="tx-title-btn" onClick={onOpenAll} data-testid="tx-open-all"><img src={`${ASSET_BASE}ui/icons/menu_map.png`} alt=""/><span><b>ALL ADVENTURES</b><small>Every realm open, every fight ready to replay</small></span></button>}
       <button type="button" className="tx-title-btn" onClick={onPractice} data-testid="tx-tab-practice"><img src={`${ASSET_BASE}ui/icons/menu_quest.png`} alt=""/><span><b>PRACTICE</b><small>Any encounter, every form, no rewards</small></span></button>
       <button type="button" className="tx-title-btn" onClick={() => setPanel('options')} data-testid="tx-title-options"><img src={`${ASSET_BASE}ui/icons/menu_settings.png`} alt=""/><span><b>OPTIONS</b><small>Timing, speed and effects</small></span></button>
-      <button type="button" className="tx-btn quiet back" onClick={onExit} data-testid="tx-back" data-pad-cancel>← BACK TO KYNTRAZE</button>
+      <button type="button" className="tx-btn quiet back" onClick={onExit} data-testid="tx-back" data-pad-cancel>← {exitLabel.toUpperCase()}</button>
     </nav>
     {campaign && <aside className="tx-title-party" aria-label="Your party">{party.map(h => <figure key={h}><img src={portraitUrl(h, 0)} alt={h}/><figcaption>Lv {levelOf(profile, h)}</figcaption></figure>)}</aside>}
     {note && <p className="tx-note" role="alert">{note}<button type="button" onClick={onNote} aria-label="Dismiss">×</button></p>}

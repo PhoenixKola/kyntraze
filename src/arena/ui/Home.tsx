@@ -7,6 +7,7 @@ import { DIFFICULTY } from '../core/bot';
 import type { MatchResult } from '../core/results';
 import type { Profile, Setup } from '../save/save';
 import { Back, Bars, Btn, Chip, Segmented, Toggle, arArt, crestArt, fmtClock, portrait } from './kit';
+import { useExitLabel } from '../../ui/exitLabel';
 
 export type Dest = 'quick' | 'cup' | 'online' | 'train' | 'heroes' | 'records' | 'options' | 'cosmetics';
 const TILES: { id: Dest; title: string; text: string; art: string }[] = [
@@ -14,12 +15,13 @@ const TILES: { id: Dest; title: string; text: string; art: string }[] = [
   { id: 'train', title: 'Training', text: 'Academy drills and freeplay', art: 'train' }, { id: 'heroes', title: 'Heroes', text: 'Kits, forms and familiars', art: 'heroes' }, { id: 'records', title: 'Records & Cosmetics', text: 'Milestones and rewards', art: 'records' },
 ];
 export function Home({ profile, go, onBack, onQuick, cupLabel }: { profile: Profile; go: (d: Dest) => void; onBack: () => void; onQuick: () => void; cupLabel: string }) {
+  const exitLabel = useExitLabel();
   const s = profile.setup, t = profile.totals;
   return (
     <main className="ar-home" data-testid="ar-home">
       <div className="ar-home-art" style={{ backgroundImage: `url(${arArt('home/key.webp')})` }} aria-hidden/>
       <div className="ar-home-shade" aria-hidden/>
-      <header className="ar-top"><Back onClick={onBack} label="Main menu"/><div className="ar-top-r"><div className="ar-club"><img src={crestArt(s.crest)} alt="" width={30} height={30}/><span><b>{s.clubName}</b><small>{t.matches} matches · {t.wins} wins</small></span></div><button className="ar-icon-btn" onClick={() => go('options')} aria-label="Options" data-testid="ar-options-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.3-1.9-.3a6.9 6.9 0 0 0-.7-1.6l1.1-1.6-1.4-1.4-1.6 1.1a6.9 6.9 0 0 0-1.6-.7l-.3-1.9h-2l-.3 1.9c-.6.1-1.1.4-1.6.7L8.6 7.9 7.2 9.3l1.1 1.6c-.3.5-.6 1-.7 1.6l-1.9.3v2l1.9.3c.1.6.4 1.1.7 1.6l-1.1 1.6 1.4 1.4 1.6-1.1c.5.3 1 .6 1.6.7l.3 1.9h2l.3-1.9c.6-.1 1.1-.4 1.6-.7l1.6 1.1 1.4-1.4-1.1-1.6c.3-.5.6-1 .7-1.6l1.9-.3z" fill="currentColor"/></svg></button></div></header>
+      <header className="ar-top"><Back onClick={onBack} label={exitLabel}/><div className="ar-top-r"><div className="ar-club"><img src={crestArt(s.crest)} alt="" width={30} height={30}/><span><b>{s.clubName}</b><small>{t.matches} matches · {t.wins} wins</small></span></div><button className="ar-icon-btn" onClick={() => go('options')} aria-label="Options" data-testid="ar-options-btn"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.3-1.9-.3a6.9 6.9 0 0 0-.7-1.6l1.1-1.6-1.4-1.4-1.6 1.1a6.9 6.9 0 0 0-1.6-.7l-.3-1.9h-2l-.3 1.9c-.6.1-1.1.4-1.6.7L8.6 7.9 7.2 9.3l1.1 1.6c-.3.5-.6 1-.7 1.6l-1.9.3v2l1.9.3c.1.6.4 1.1.7 1.6l-1.1 1.6 1.4 1.4 1.6-1.1c.5.3 1 .6 1.6.7l.3 1.9h2l.3-1.9c.6-.1 1.1-.4 1.6-.7l1.6 1.1 1.4-1.4-1.1-1.6c.3-.5.6-1 .7-1.6l1.9-.3z" fill="currentColor"/></svg></button></div></header>
       <section className="ar-hero">
         <small className="ar-kicker">KYNTRAZE PRESENTS</small>
         <h1 className="ar-logo"><span>FRACTURE</span><span>ARENA</span></h1>

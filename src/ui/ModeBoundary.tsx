@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { ExitLabel } from './exitLabel';
 import './modeBoundary.css';
 
 interface Props { title: string; backLabel: string; onExit: () => void; children: ReactNode }
@@ -8,7 +9,7 @@ export class ModeBoundary extends Component<Props, { failed: boolean }> {
   static getDerivedStateFromError() { return { failed: true }; }
   componentDidCatch(error: Error, info: ErrorInfo) { console.error(`[${this.props.title}] stopped`, error, info.componentStack); }
   render() {
-    if (!this.state.failed) return this.props.children;
+    if (!this.state.failed) return <ExitLabel.Provider value={this.props.backLabel}>{this.props.children}</ExitLabel.Provider>;
     return <main className="kb-fault" role="alert" data-testid="mode-fault" data-pad-root onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); this.props.onExit(); } }}>
       <section>
         <small>KYNTRAZE</small><h1>{this.props.title} stopped unexpectedly</h1>

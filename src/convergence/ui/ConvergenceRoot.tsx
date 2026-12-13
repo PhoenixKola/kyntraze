@@ -26,11 +26,13 @@ import '../convergence-b59.css';
 import '../convergence-b60.css';
 import '../convergence-b61.css';
 import '../convergence-b66.css';
+import { useExitLabel } from '../../ui/exitLabel';
 
 type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';
 const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };
 
 export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
+  const exitLabel = useExitLabel();
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [profile, setProfile] = useState<ConvergenceProfile>(() => loadProfile(kv, key)), pRef = useRef(profile); pRef.current = profile;
   const [screen, setScreen] = useState<Screen>(entry === 'academy' || entry === 'practice' || entry === 'compendium' ? entry : 'menu'), [run, setRun] = useState(0), [art, setArt] = useState<ArtTables | null>(null), [failed, setFailed] = useState(false), [options, setOptions] = useState(false), [note, setNote] = useState('');
@@ -68,7 +70,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   const loading = !art && !failed, why = failed ? 'The battle art could not be loaded. Go back and try again.' : loading ? 'Loading the battlefield…' : undefined;
   return <main className="cv-home" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={unlockAll ? '1' : '0'}>
     <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('key.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
-    <Btn v="quiet" className="cv-home-back" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ BACK TO KYNTRAZE</Btn>
+    <Btn v="quiet" className="cv-home-back" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ {exitLabel.toUpperCase()}</Btn>
     <header className="cv-home-title"><p className="cv-eyebrow"><i/>KYNTRAZE</p><h1>FRACTURE <strong>CONVERGENCE</strong></h1><p className="cv-tag">Draft your team. Place it on the board. Then watch the fight you built.</p></header>
     <div className="cv-home-tiles">
       <button type="button" className="cv-tile play" onClick={() => setScreen('setup')} aria-disabled={why ? true : undefined} data-why={why} data-testid="cv-play" data-pad-default style={{ backgroundImage: `url(${cvArt('home/play.webp')})` }}><span className="shade"/><span className="t"><small>8 CONDUCTORS · ONE POOL</small><b>PLAY TOURNAMENT</b><span>Outlast seven rival conductors. Draft, scout, adapt and converge.</span><em>{pr.played ? `${pr.played} played · best ${pr.best ? ordinal(pr.best) : '–'}` : 'Your first tournament'}</em></span></button>

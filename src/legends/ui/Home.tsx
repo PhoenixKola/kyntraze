@@ -5,10 +5,12 @@ import type { LegendsSave } from '../save/save';
 import { CardArt, artUrl } from './Card';
 import { ART } from '../content/artList';
 import { Ic, lgArt } from './Kit';
+import { useExitLabel } from '../../ui/exitLabel';
 
 export type Door = 'duel' | 'adventure' | 'online' | 'academy' | 'library' | 'lab' | 'champions' | 'rules' | 'options';
 
 export function Home({ save, everything, note, onNote, onOpen, onExit, rootRef }: { save: LegendsSave; everything: boolean; note: string; onNote: (s: string) => void; onOpen: (d: Door) => void; onExit: () => void; rootRef: React.RefObject<HTMLElement | null> }) {
+  const exitLabel = useExitLabel();
   const r = save.record, run = save.adventure.run, done = LESSONS.filter(l => save.academy.done.includes(l.id)).length;
   const tile = (id: Door, art: string, title: string, line: string, test: string, extra: Record<string, boolean> = {}) =>
     <button type="button" className={`lgh-tile ${id}`} onClick={() => onOpen(id)} data-testid={test} {...extra}><span className="lgh-art" style={{ backgroundImage: `url(${lgArt(art)})` }} aria-hidden="true"/><span className="lgh-txt"><b>{title}</b><small>{line}</small></span></button>;
@@ -32,7 +34,7 @@ export function Home({ save, everything, note, onNote, onOpen, onExit, rootRef }
         {chip('rules', 'st_oath', 'Rules', 'How a duel is played', 'lg-rules-open')}
       </div>
     </nav>
-    <footer className="lgh-foot"><button type="button" className="lg-btn quiet" onClick={onExit} data-testid="lg-back" data-pad-cancel>← Back to Kyntraze</button>
+    <footer className="lgh-foot"><button type="button" className="lg-btn quiet" onClick={onExit} data-testid="lg-back" data-pad-cancel>← {exitLabel}</button>
       <button type="button" className="lg-btn" onClick={() => onOpen('options')} data-testid="lg-options-open">Options</button></footer>
     {note && <p className="lg-note" role="alert">{note}<button type="button" onClick={() => onNote('')} aria-label="Dismiss">×</button></p>}
   </main>;
