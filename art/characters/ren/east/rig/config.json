@@ -209,6 +209,16 @@
  ],
  "parts": [
   {
+   "id": "waist_fill",
+   "img": "waist_fill.png",
+   "bone": "spine",
+   "pivot": [
+    9.0,
+    -3.0
+   ],
+   "angle": 0.0
+  },
+  {
    "id": "boot_f",
    "img": "boot_f.png",
    "bone": "boot_f",

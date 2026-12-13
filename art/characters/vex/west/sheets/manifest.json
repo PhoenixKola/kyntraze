@@ -148,10 +148,10 @@
     "ground_contact": 10,
     "settled": 14
    },
-   "frame_width": 168,
-   "frame_height": 170,
+   "frame_width": 170,
+   "frame_height": 171,
    "origin_px": [
-    98.0,
+    100.0,
     161.0
    ],
    "terminal": "hold_last_frame",

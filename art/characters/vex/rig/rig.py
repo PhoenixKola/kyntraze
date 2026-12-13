@@ -110,6 +110,10 @@ if F3:
 _fit = json.load(open(os.path.join(PARTS_DIR, "fit.json")))      # written by vex_fit.py: Kai's pivots re-derived for Ren's part sizes
 for _p in PARTS:
     if _p["id"] in _fit: _p.update({k: tuple(v) for k, v in _fit[_p["id"]].items()})
+_wf = os.path.join(PARTS_DIR, "waist_fill.json")   # P04: the torso hem carried down under every part, so a torso lifting off the hips shows jacket, not a gap (art/p04/waist-fill/waist_fill_south.py)
+if os.path.exists(_wf):
+    _o = json.load(open(_wf))["origin"]; _t = next(p for p in PARTS if p["id"] == "torso")
+    PARTS.insert(0, dict(id="waist_fill", img="waist_fill.png", bone="spine", pivot=(_t["pivot"][0] - _o[0], _t["pivot"][1] - _o[1]), angle=_t.get("angle", 0.0)))
 
 def rot(deg):
     a = math.radians(deg); c, s = math.cos(a), math.sin(a); return np.array([[c, s], [-s, c]])

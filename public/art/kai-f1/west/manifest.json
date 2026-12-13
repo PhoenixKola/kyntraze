@@ -166,10 +166,10 @@
     "ground_contact": 10,
     "settled": 14
    },
-   "frame_width": 168,
+   "frame_width": 174,
    "frame_height": 176,
    "origin_px": [
-    98.0,
+    104.0,
     164.0
    ],
    "terminal": "hold_last_frame",
