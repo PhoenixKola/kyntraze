@@ -6,6 +6,7 @@ import { MANTLE, fxFiles, isPainted } from '../../tactics/presentation/choreo';
 import { FOE_ART } from '../../tactics/presentation/foeArt';
 import { CARD } from '../content/cards';
 import { ANIM_FRAMES, ANIM_RANGES, CREATURE_ANIMS } from '../content/creatureAnims';
+import { OWN_ART_TABLE } from '../content/ownArt';
 import type { Side } from '../core/types';
 import { KITS } from './kits';
 import { TEAM, feetAt } from './layout';
@@ -24,7 +25,7 @@ const FAM = {
 const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, hurt: 11 } as const;
 /** a unit authored after B64 ships one painted render (its own file, one frame): the shared single-frame description */
 const OWN_ART = { fw: 512, fh: 512, count: 1, ox: 0.5, oy: 0.93, scale: 1, hpTop: 400, w: 300, hover: false, frames: { idle: 0, walk: [0], windup: 0, strike: 0, hurt: 0, death: [0] } } as unknown as (typeof FOE_ART)[string];
-const foeArtOf = (art: string) => FOE_ART[art] ?? OWN_ART;
+const foeArtOf = (art: string) => FOE_ART[art] ?? (OWN_ART_TABLE[art] as (typeof FOE_ART)[string] | undefined) ?? OWN_ART;
 /** a hero authored after the Kai-family rigs names her clips for Rush: the table asks for the Kai names and falls back to these */
 const CLIP_ALIAS: Record<string, string[]> = { BasicPunch: ['Strike'], Beam: ['CastE'], Sphere: ['CastR', 'CastQ'] };
 const clipSets = new Map<string, Record<string, Clip>>();
@@ -149,7 +150,7 @@ export class Actor {
     return this.moving && own.length < 3 ? [...own, ...Array.from({ length: z - a + 1 }, (_, i) => ({ frame: a + i, fresh: true }))] : own;
   }
   deathFrame(i: number) {
-    if (this.hero || this.familiar) return; const list = this.falling(), d = list[Math.min(i, list.length - 1)];
+    if (this.hero || this.familiar || !this.spr.active) return; const list = this.falling(), d = list[Math.min(i, list.length - 1)];
     if (!d.fresh) { this.pose(d.frame); return; } this.spr.anims.stop(); this.anchor(true); this.spr.setTexture(animKey(this.art), d.frame);
   }
   deathFrames() { return this.hero || this.familiar ? 0 : this.falling().length; }

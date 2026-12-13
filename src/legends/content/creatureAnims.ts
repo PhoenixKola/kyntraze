@@ -3,6 +3,15 @@ export const ANIM_RANGES = { idle: [0, 7], cast: [8, 13], recoil: [14, 16], fall
 export const ANIM_FRAMES = 24;
 export const CREATURE_ANIMS: Readonly<Record<string, { fw: number; fh: number; ox: number; oy: number }>> = {
   aegis: { fw: 284, fh: 200, ox: 0.5, oy: 0.90996 },
+  astra_adept: { fw: 610, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_colossus: { fw: 678, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_duelist: { fw: 682, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_harbinger: { fw: 820, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_keeper: { fw: 600, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_knight: { fw: 676, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_sentinel: { fw: 700, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_squire: { fw: 574, fh: 540, ox: 0.5, oy: 0.9077 },
+  astra_surveyor: { fw: 636, fh: 540, ox: 0.5, oy: 0.9077 },
   bruiser: { fw: 352, fh: 291, ox: 0.5, oy: 0.93815 },
   cantor: { fw: 228, fh: 181, ox: 0.5, oy: 0.90059 },
   castellan: { fw: 388, fh: 313, ox: 0.4961, oy: 0.9489 },

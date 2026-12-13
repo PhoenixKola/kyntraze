@@ -189,3 +189,9 @@
 .lg-ad .node.now { border: 0; box-shadow: none; filter: drop-shadow(0 0 .45em #fff); } .lg-ad .node.cleared { border: 0; } .lg-ad .node.boss, .lg-ad .node.elite { border: 0; }
 .lg-ad .asc { margin: 0; display: flex; align-items: baseline; gap: .6em; } .lg-ad .asc small { color: var(--lg-dim, #aaa6c8); }
 .lg-grid > button.unowned .lg-card { filter: saturate(.75) brightness(.88); }
+/* P04: the printed card fits itself (Card.tsx fitCard): one-line type, rules that end in an ellipsis only when a card is too small to hold them */
+.lg-card .lg-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .03em; } .lg-card .lg-type.short .al { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lg-card .lg-text.clamp { display: -webkit-box; -webkit-box-orient: vertical; }
+.lg-card .lg-frame .lg-text.lg-text { padding-bottom: var(--tpb, 12cqw); } .lg-card .lg-frame .lg-type { padding: 0 3cqw; }
+.lg-card .lg-type.tight { font-size: max(6px, 4.9cqw); letter-spacing: .01em; }
+.lg-card .lg-frame .lg-text.lg-text { padding-left: var(--tpx, 3.6cqw); padding-right: var(--tpx, 3.6cqw); } .lg-card .lg-frame .lg-name { padding-left: 2.6cqw; padding-right: 2.6cqw; }
