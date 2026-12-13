@@ -7,9 +7,12 @@ import { Glyph } from './glyphs';
 const art = (p: string) => `${ASSET_BASE}art/nexus/${p}`;
 export const isCompatRoute = () => { try { const q = new URLSearchParams(location.search); return q.get('qa') === '1' || q.has('seed') || q.has('arena') || q.has('hero') || q.has('ascend') || q.has('unlock') || q.get('legacy') === '1'; } catch { return false; } };
 interface Props { onEnter: () => void; onQuick: () => void; onSettings: () => void; onArchives: () => void; onLaunch: (g: GameId) => void; onHorizons: () => void; best: string; resume?: boolean }
+let introSeen = false;
 const CREDITS: [string, string][] = [
-  ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'], ['Artwork', 'Original, generated with ImageGen and finished by hand'],
-  ['Music & sound', 'Synthesised in the browser, no recordings'], ['Engine & libraries', 'React, Phaser, Vite, TypeScript (MIT)'], ['Licences', 'See LICENSE-NOTICES.md'],
+  ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'],
+  ['Artwork', 'Original, generated with ImageGen from original prompts, then cleaned and fitted by the project\'s own scripts'],
+  ['Music & sound', 'Original, synthesised in code and by the project\'s own scripts; no samples or third-party recordings'],
+  ['Software', 'Phaser, React, Vite (MIT) · TypeScript (Apache 2.0)'], ['Fonts', 'Your system\'s own; none are bundled'],
 ];
 function Credits({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,13 +21,14 @@ function Credits({ onClose }: { onClose: () => void }) {
     <button type="button" className="nxq-x" onClick={onClose} aria-label="Close credits" data-pad-cancel data-testid="credits-close"><Glyph n="close" size={18}/></button>
     <header><img src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false}/><h2>KYNTRAZE</h2><p>Credits</p></header>
     <dl>{CREDITS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <footer>Six games. One living world.</footer></section></div>;
+    <footer><b>Working title, not cleared for commercial release.</b><br/>Sources and licences: <code>LICENSE-NOTICES.md</code></footer></section></div>;
 }
 export function UniversalTitle({ onEnter, onQuick, onSettings, onArchives, onLaunch, onHorizons, best, resume }: Props) {
-  const [credits, setCredits] = useState(false), compat = isCompatRoute(), root = useRef<HTMLElement>(null);
+  const [credits, setCredits] = useState(false), compat = isCompatRoute(), root = useRef<HTMLElement>(null), [returning] = useState(() => introSeen);
+  useEffect(() => { introSeen = true; }, []);
   const move = (e: React.PointerEvent) => { const el = root.current; if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
   const spot = (e: React.PointerEvent<HTMLButtonElement>) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--bx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--by', `${e.clientY - r.top}px`); };
-  return <main ref={root} className="nx63 nxt" data-testid="title-screen" aria-label="KYNTRAZE" onPointerMove={move}>
+  return <main ref={root} className={`nx63 nxt${returning ? ' nxt-return' : ''}`} data-testid="title-screen" aria-label="KYNTRAZE" onPointerMove={move}>
     <div className="nxt-art" aria-hidden="true"><i style={{ backgroundImage: `url(${art('title.webp')})` }}/></div><div className="nxt-flare" aria-hidden="true"/><div className="nxt-bars" aria-hidden="true"><i/><i/></div><div className="nxt-curtain" aria-hidden="true"/>
     <div className="nxt-rays" aria-hidden="true"/><div className="nxt-motes" aria-hidden="true">{Array.from({ length: 34 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties}/>)}</div>
     <div className="nxt-shade" aria-hidden="true"/>

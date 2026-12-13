@@ -210,7 +210,8 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 .nx-credits h2 { margin: .2em 0 0; font-size: 1.7em; letter-spacing: .26em; font-weight: 800; background: linear-gradient(180deg, #fff, #ffd58a 70%, #e0a24a); -webkit-background-clip: text; background-clip: text; color: transparent; } .nx-credits header p { margin: 0; color: var(--tx-dim); letter-spacing: .3em; text-transform: uppercase; font-size: .76em; }
 .nx-credits dl { margin: 1.2em 0 .6em; display: grid; gap: 0; text-align: left; } .nx-credits dl > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 1em; padding: .65em 0; border-top: .08em solid rgba(255, 255, 255, .1); } .nx-credits dl > div:first-child { border-top: 0; }
 .nx-credits dt { color: var(--tx-dim); font-size: .86em; text-transform: none; letter-spacing: 0; font-weight: 600; } .nx-credits dd { margin: 0; line-height: 1.4; }
-.nx-credits footer { color: var(--rail); font-size: .78em; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+.nx-credits { max-height: calc(100dvh - 1.5em); overflow-y: auto; overscroll-behavior: contain; }
+.nx-credits footer { color: var(--tx-dim); font-size: .8em; line-height: 1.55; letter-spacing: .02em; } .nx-credits footer b { color: var(--rail); font-weight: 700; } .nx-credits footer code { font: inherit; color: var(--tx); white-space: nowrap; }
 @media (max-width: 460px) { .nx-credits dl > div { grid-template-columns: 1fr; gap: .1em; } }
 
 /* launch modal */
@@ -315,3 +316,12 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 .nxa-acts .nxq-spin { border-color: rgba(255, 255, 255, .25); border-top-color: #fff; }
 @media (max-width: 520px) { .nxa-list li { grid-template-columns: 2.2em minmax(0, 1fr); } .nxa-list img { width: 2.2em; height: 2.2em; } .nxa-acts { grid-column: 1 / -1; justify-content: stretch; } .nxa-acts .nx-btn { flex: 1; } }
 @media (max-height: 560px) { .nx-archives { padding: .9em 1.1em 1em; gap: .5em; } .nx-archives header p { display: none; } .nxa-list li { padding: .35em .6em; } }
+/* coming back to the title (from the city, a game or Settings) skips the cinematic: the scene is simply there, a short fade at most */
+.nxt-return .nxt-curtain, .nxt-return .nxt-bars { display: none; }
+.nxt-return .nxt-art > i { animation: nxFade .35s both, nxDrift 40s .35s ease-in-out infinite alternate; }
+.nxt-return .nxt-rays { animation: nxPulse 7s ease-in-out infinite; }
+.nxt-return .nxt-shade, .nxt-return .nxt-brand p, .nxt-return .nxt-util { animation: none; }
+.nxt-return .nxt-dock { animation: nxFade .3s both; }
+.nxt-return .nxt-brand h1 span { animation: nxLetterGlow 5s calc(var(--i) * .12s) ease-in-out infinite; }
+.nxt-return .nxt-cta { animation: none; }
+.nxt-return .nxt-main.nxt-cta { animation: nxBreathe 3.4s 1s infinite; }

@@ -42,3 +42,25 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`settings at ${w}x
   await page.keyboard.press('Escape'); await page.getByTestId('quick-play-button').click(); await page.getByTestId('quick-rush').click(); await page.getByTestId('nexus-settings').click();
   await expect(page.getByTestId('settings-menu')).toHaveAttribute('data-context', 'rush'); await expect(page.getByTestId('settings-scope-note')).toBeVisible();
 });
+
+for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`credits at ${w}x${h} say only what LICENSE-NOTICES.md records: generated art, synthesised sound, real licences, no bundled fonts`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('credits-button').click(); const c = page.getByTestId('credits'); await expect(c).toBeVisible();
+  await expect(c).toContainText('generated with ImageGen from original prompts'); await expect(c).toContainText('no samples or third-party recordings');
+  await expect(c).toContainText('TypeScript (Apache 2.0)'); await expect(c).toContainText('none are bundled'); await expect(c).toContainText('not cleared for commercial release');
+  await expect(c).not.toContainText('finished by hand'); await expect(c).not.toContainText('TypeScript (MIT)');
+  const box = (await c.boundingBox())!; expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(h);
+  await c.locator('footer').scrollIntoViewIfNeeded(); await expect(c.locator('footer code')).toBeInViewport();
+  expect(await c.locator('footer code').evaluate(el => el.getClientRects().length)).toBe(1);
+  await page.screenshot({ path: `${shotDir('title')}/credits_${w}x${h}.png` });
+  await page.keyboard.press('Escape'); await expect(c).toHaveCount(0); await expect(page.getByTestId('credits-button')).toBeFocused();
+});
+
+test('returning to the title skips the cinematic: no curtain or bars, Quick Play usable within 0.5 s', async ({ page }) => {
+  await page.goto('/'); const title = page.getByTestId('title-screen'); await expect(title).not.toHaveClass(/nxt-return/);
+  await page.getByTestId('quick-play-button').click(); await page.getByTestId('quick-tactics').click(); await expect(page.getByTestId('tx-menu')).toBeVisible({ timeout: 20000 });
+  await page.getByTestId('tx-back').click(); await expect(title).toBeVisible(); const t0 = Date.now(); await expect(title).toHaveClass(/nxt-return/);
+  for (const sel of ['.nxt-curtain', '.nxt-bars']) expect(await page.locator(sel).evaluate(el => getComputedStyle(el).display)).toBe('none');
+  const opaque = (id: string) => page.getByTestId(id).evaluate(el => { let o = 1; for (let n: Element | null = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; });
+  await expect.poll(async () => Math.min(await opaque('quick-play-button'), await opaque('enter-nexus-button'), await opaque('credits-button')), { timeout: 500, intervals: [50] }).toBeGreaterThan(0.95);
+  expect(Date.now() - t0).toBeLessThan(800);
+});
