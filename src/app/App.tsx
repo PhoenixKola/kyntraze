@@ -271,6 +271,6 @@ export default function App() {
     {veil && <div className="nx-veil" aria-hidden="true"/>}
     {scene && <StoryPanel beat={scene.beat} doneLabel={scene.after ? 'BEGIN' : 'CLOSE'} onDone={() => { if (scene.after) scene.after(); else setScene(null); }}/>}
     {story && <StoryPanel beat={story} doneLabel="BEGIN" onDone={() => { setStory(null); start(false, true); }}/>}
-    {settingsOpen && <SettingsPanel settings={save.settings} onChange={updateSettings} onClose={() => setSettingsOpen(false)}/>}
+    {settingsOpen && <SettingsPanel settings={save.settings} onChange={updateSettings} onClose={() => setSettingsOpen(false)} context={view === 'title' || view === 'city' ? 'global' : 'rush'}/>}
   </div></PadContext.Provider>;
 }

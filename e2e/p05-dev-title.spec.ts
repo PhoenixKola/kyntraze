@@ -28,3 +28,17 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`archives at ${w}x
   await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0); await expect(page.getByTestId('archives-button')).toBeFocused();
   await page.getByTestId('archives-button').click(); await page.getByTestId('archives-rush-vault').click(); await expect(page.getByTestId('progression')).toBeVisible();
 });
+
+for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`settings at ${w}x${h}: franchise skin from the title, every option names the games it reaches, nothing hides under the button`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('settings-button').click();
+  const menu = page.getByTestId('settings-menu'); await expect(menu).toHaveAttribute('data-context', 'global'); await expect(menu).toContainText('KYNTRAZE · SHARED SETTINGS');
+  await expect(page.getByTestId('settings-scope-note')).toContainText('Title · Nexus · Rush · Tactics · Legends'); await expect(page.getByTestId('settings-scope-note')).toContainText('Convergence, Beasts and Arena');
+  // the last option is reachable: focusing it scrolls the pane so it sits above the button
+  const last = menu.getByRole('slider', { name: 'Interface volume' }); await last.focus();
+  const btn = (await menu.getByRole('button', { name: /SAVE/ }).boundingBox())!, row = (await last.boundingBox())!; expect(row.y + row.height).toBeLessThanOrEqual(btn.y);
+  await page.getByTestId('settings-tab-play').click();
+  for (const [name, where] of [['Reduced visual effects', 'Living Nexus · Rush'], ['Pause on focus loss', 'Fracture Rush'], ['Co-op split screen', 'Fracture Rush']]) await expect(menu.locator('label', { hasText: name })).toContainText(where);
+  await page.screenshot({ path: `${shotDir('title')}/settings-play_${w}x${h}.png` });
+  await page.keyboard.press('Escape'); await page.getByTestId('quick-play-button').click(); await page.getByTestId('quick-rush').click(); await page.getByTestId('nexus-settings').click();
+  await expect(page.getByTestId('settings-menu')).toHaveAttribute('data-context', 'rush'); await expect(page.getByTestId('settings-scope-note')).toBeVisible();
+});
