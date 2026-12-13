@@ -1,27 +1,62 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { markSelectClosed, typeAhead } from './selectState';
 import './themedSelect.css';
 
 export interface SelectOption { value: string; label: string }
-/** A styled, keyboard-driven listbox in place of the browser's own drop-down. A visually hidden native select stays in step so forms, tests and assistive tools still work. */
+/** A styled listbox in place of the browser's own drop-down. The open list floats in a portal (so it is never clipped by a scrolling panel) and becomes the controller's pad root; left / right on the closed trigger nudges the value; letters jump within the open list. A visually hidden native select stays in step so forms, tests and assistive tools still work. */
 export function ThemedSelect({ value, onChange, options, label, testId, className = '' }: { value: string; onChange: (v: string) => void; options: SelectOption[]; label: string; testId?: string; className?: string }) {
-  const [open, setOpen] = useState(false), [hot, setHot] = useState(0), root = useRef<HTMLDivElement>(null), id = useId();
+  const [open, setOpen] = useState(false), [place, setPlace] = useState<CSSProperties | null>(null), id = useId();
+  const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), list = useRef<HTMLDivElement>(null);
   const at = Math.max(0, options.findIndex(o => o.value === value)), cur = options[at];
+  const close = (focus = true) => { markSelectClosed(); setOpen(false); if (focus) trigger.current?.focus(); };
+  const pick = (v: string) => { if (v !== value) onChange(v); close(); };
   useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    window.addEventListener('pointerdown', away); return () => window.removeEventListener('pointerdown', away);
-  }, [open]);
-  useEffect(() => { if (open) root.current?.querySelector<HTMLElement>('[data-hot="true"]')?.scrollIntoView({ block: 'nearest' }); }, [open, hot]);
-  const pick = (v: string) => { onChange(v); setOpen(false); root.current?.querySelector<HTMLElement>('button.ts-btn')?.focus(); };
-  const key = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); setOpen(false); return; }
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!open) { setHot(at); setOpen(true); } else setHot(h => Math.max(0, Math.min(options.length - 1, h + (e.key === 'ArrowDown' ? 1 : -1)))); }
-    else if ((e.key === 'Enter' || e.key === ' ') && open) { e.preventDefault(); pick(options[hot].value); }
-    else if (e.key === 'Home' && open) { e.preventDefault(); setHot(0); } else if (e.key === 'End' && open) { e.preventDefault(); setHot(options.length - 1); }
+    const el = trigger.current; if (!el) return;
+    const step = (e: Event) => { const next = options[at + (e as CustomEvent<number>).detail]; if (next) onChange(next.value); };
+    el.addEventListener('kt-step', step); return () => el.removeEventListener('kt-step', step);
+  });
+  useLayoutEffect(() => {
+    if (!open) { setPlace(null); return; }
+    const put = () => {
+      const t = trigger.current?.getBoundingClientRect(); if (!t) return;
+      const fs = parseFloat(getComputedStyle(trigger.current!).fontSize) || 16, want = Math.min(options.length * fs * 2.3 + fs, fs * 16);
+      const below = window.innerHeight - t.bottom - 8, up = below < want && t.top > below;
+      const left = Math.max(8, Math.min(t.left, window.innerWidth - 8 - Math.max(t.width, fs * 9)));
+      setPlace({ position: 'fixed', left, minWidth: t.width, maxWidth: Math.min(fs * 30, window.innerWidth - left - 8), fontSize: fs, maxHeight: Math.max(fs * 6, Math.min(fs * 16, (up ? t.top : below) - 8)), ...(up ? { bottom: window.innerHeight - t.top + 5 } : { top: t.bottom + 5 }) });
+    };
+    put(); window.addEventListener('resize', put); window.addEventListener('scroll', put, true);
+    return () => { window.removeEventListener('resize', put); window.removeEventListener('scroll', put, true); };
+  }, [open, options.length]);
+  useEffect(() => {
+    if (!open || !place) return;
+    list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: false });
+    const away = (e: PointerEvent) => { const n = e.target as Node; if (!root.current?.contains(n) && !list.current?.contains(n)) close(false); };
+    window.addEventListener('pointerdown', away, true); return () => window.removeEventListener('pointerdown', away, true);
+  }, [open, !!place]); // eslint-disable-line react-hooks/exhaustive-deps
+  const key = (e: KeyboardEvent) => {
+    if (!open) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (e.target !== trigger.current) return; e.preventDefault(); e.stopPropagation(); setOpen(true); }
+      return;
+    }
+    if (e.key === 'Tab') { close(false); return; }
+    // an open list owns every key, so the screen behind it never moves
+    e.stopPropagation(); e.preventDefault();
+    const items = [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])], i = items.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape' || e.key === 'Backspace') close();
+    else if (e.key === 'ArrowDown') items[Math.min(items.length - 1, i + 1)]?.focus();
+    else if (e.key === 'ArrowUp') items[Math.max(0, i - 1)]?.focus();
+    else if (e.key === 'Home') items[0]?.focus();
+    else if (e.key === 'End') items[items.length - 1]?.focus();
+    else if (e.key === 'Enter' || e.key === ' ') items[i]?.click();
+    else typeAhead(items, i, e.key);
   };
   return <div ref={root} className={`ts ${open ? 'open' : ''} ${className}`} onKeyDown={key}>
-    <button type="button" className="ts-btn" aria-haspopup="listbox" aria-expanded={open} aria-label={`${label}: ${cur?.label ?? ''}`} onClick={() => { setHot(at); setOpen(o => !o); }}><span>{cur?.label}</span><i aria-hidden="true"/></button>
-    {open && <ul className="ts-list" role="listbox" aria-label={label} id={id}>{options.map((o, i) => <li key={o.value} role="option" aria-selected={o.value === value} data-hot={i === hot} className={o.value === value ? 'sel' : ''} onPointerEnter={() => setHot(i)} onClick={() => pick(o.value)}>{o.label}</li>)}</ul>}
+    <button type="button" ref={trigger} className="ts-btn" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={`${label}: ${cur?.label ?? ''}`} onClick={() => setOpen(o => !o)} data-select="" data-value={value}><span>{cur?.label}</span><i aria-hidden="true"/></button>
+    {open && place && createPortal(<div className="ts-list" role="listbox" aria-label={label} id={id} ref={list} style={place} onKeyDown={key} data-select-pop="" data-pad-root="">
+      {options.map(o => <button key={o.value} type="button" role="option" aria-selected={o.value === value} className={o.value === value ? 'sel' : ''} data-label={o.label} onClick={() => pick(o.value)} {...(o.value === value ? { 'data-pad-default': true } : {})}>{o.label}</button>)}
+      <button type="button" hidden data-pad-cancel onClick={() => close()}/>
+    </div>, document.body)}
     <select className="ts-native" value={value} onChange={e => onChange(e.target.value)} tabIndex={-1} aria-hidden="true" data-testid={testId}>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
   </div>;
 }

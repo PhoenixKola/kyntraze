@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameSettings, VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
 import { ModalX } from './Chrome';
@@ -6,6 +6,9 @@ type Tab = 'audio' | 'play' | 'controls';
 const TABS: [Tab, string, string][] = [['audio', 'Audio', '♪'], ['play', 'Gameplay', '◈'], ['controls', 'Controls', '⌘']];
 interface Props { settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; }
 export function SettingsPanel({ settings, onChange, onClose }: Props) {
+  const box = useRef<HTMLElement>(null);
+  // focus moves into Settings and returns to whatever opened it (a title button, the hub pause, a game's pause menu) when it closes
+  useEffect(() => { const prev = document.activeElement as HTMLElement | null; if (!box.current?.contains(document.activeElement)) box.current?.querySelector<HTMLElement>('[aria-selected="true"], button')?.focus({ preventScroll: true }); return () => { if (prev?.isConnected) prev.focus({ preventScroll: true }); }; }, []);
   const [tab, setTab] = useState<Tab>(() => document.documentElement.classList.contains('using-pad') ? 'controls' : 'audio');
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key !== 'q' && e.key !== 'e' && e.key !== 'PageUp' && e.key !== 'PageDown') return; const i = TABS.findIndex(t => t[0] === tab), d = e.key === 'q' || e.key === 'PageUp' ? -1 : 1; setTab(TABS[(i + d + TABS.length) % TABS.length][0]); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [tab]);
   // capture phase + stopPropagation: Esc closes Settings only; it must not also reach the game's pause toggle underneath
@@ -14,7 +17,7 @@ export function SettingsPanel({ settings, onChange, onClose }: Props) {
   const slider = (id: VolumeKey, name: string, note: string) => <label className="vol-row"><span>{name}<small>{note}</small></span><em className="sw-state vol-num" aria-hidden="true">{Math.round(settings[id] * 100)}</em>
     <input type="range" className="vol-slider" min={0} max={100} step={5} value={Math.round(settings[id] * 100)} aria-label={`${name} volume`} style={{ '--p': `${Math.round(settings[id] * 100)}%` } as CSSProperties} onChange={e => onChange({ ...settings, [id]: Number(e.target.value) / 100 })}/></label>;
   const row = (id: 'mute' | 'reducedEffects' | 'pauseOnBlur' | 'coopSplit', name: string, note: string) => <label><span>{name}<small>{note}</small></span><em className={`sw-state ${settings[id] ? 'sw-on' : ''}`} aria-hidden="true">{settings[id] ? 'ON' : 'OFF'}</em><input type="checkbox" role="switch" checked={settings[id]} onChange={() => toggle(id)}/></label>;
-  return <div className="overlay settings-overlay" data-testid="settings-menu"><section className="modal compact-modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  return <div className="overlay settings-overlay" data-testid="settings-menu"><section ref={box} className="modal compact-modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <ModalX onClose={onClose}/>
     <p className="eyebrow">LOCAL PLAYER CONFIGURATION</p><h2 id="settings-title">SETTINGS</h2>
     <div className="st-tabs" role="tablist" aria-label="Settings sections">

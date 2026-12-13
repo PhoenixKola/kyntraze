@@ -4,7 +4,7 @@ import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
-import { selectJustClosed } from '../../app/ui/Select';
+import { selectJustClosed } from '../../ui/selectState';
 import { ModalX } from '../../app/ui/Chrome';
 import { AREAS } from '../campaign/areas';
 import type { AreaId } from '../campaign/steps';

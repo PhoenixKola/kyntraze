@@ -120,7 +120,7 @@ export function CityRoot(p: CityProps) {
   useEffect(() => {
     let raf = 0; const dz = (v: number) => (Math.abs(v) < 0.24 ? 0 : v);
     const loop = () => {
-      raf = requestAnimationFrame(loop); const pads = navigator.getGamepads?.() ?? [], gp = [...pads].find(x => x && x.connected); if (!gp) { padPrev.current = []; return; }
+      raf = requestAnimationFrame(loop); const pads = navigator.getGamepads?.() ?? [], gp = [...pads].find(x => x && x.connected); if (!gp) { if (padPrev.current.length) rt.current?.setPad(0, 0, false); padPrev.current = []; return; }
       const b = gp.buttons.map(x => x.pressed), edge = (i: number) => b[i] && !padPrev.current[i], open = !!ovRef.current;
       if (!open && !transit.current) {
         let x = dz(gp.axes[0] ?? 0), y = dz(gp.axes[1] ?? 0); if (b[14]) x = -1; if (b[15]) x = 1; if (b[12]) y = -1; if (b[13]) y = 1; rt.current?.setPad(x, y, !!(b[5] || b[7]));

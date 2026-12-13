@@ -5,7 +5,7 @@ import type { AvatarId } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { NavGrid, dist, type Pt } from '../world/nav';
 import { Avatar, Follower, Patroller, type Intent } from '../world/sim';
-import { artUrl, loadImage, nexusArt, prune } from './assets';
+import { artUrl, imageCount, loadImage, nexusArt, prune } from './assets';
 import { FAM_FRAMES, famArt, famHover, drawClip, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
 
 export type TargetKind = 'portal' | 'host' | 'hero' | 'spot' | 'creature';
@@ -297,7 +297,7 @@ export class CityRuntime {
   }
   private drawSparks(g: CanvasRenderingContext2D, ax: string) { if (!this.sparks.length) return; g.save(); g.globalCompositeOperation = 'lighter'; for (const p of this.sparks) { g.fillStyle = rgba(p.kind ? ax : '#ffd69a', 1 - p.life / p.max); g.beginPath(); g.arc(p.x, p.y, p.s, 0, Math.PI * 2); g.fill(); } g.restore(); }
 
-  stats() { return { space: this.space?.id, images: 0, sparks: this.sparks.length, fx: this.fx.length, time: this.time }; }
+  stats() { return { space: this.space?.id, images: imageCount(), sparks: this.sparks.length, fx: this.fx.length, time: this.time }; }
   destroy() {
     this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); document.removeEventListener('visibilitychange', this.vis);
     const c = this.o.canvas; c.removeEventListener('pointerdown', this.pd);  this.heroes.clear(); this.creatures = []; this.decor = []; this.energy = null; this.fx = []; this.sparks = []; prune(new Set());
