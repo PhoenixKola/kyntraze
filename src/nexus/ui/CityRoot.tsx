@@ -6,6 +6,7 @@ import { hubAudio } from '../../game/audio/hubAudio';
 import { SPACE_IDS, SPACES, type SpaceDef } from '../content';
 import { GUIDE_LINES, HERO_SPEAKERS, linesFor } from '../dialogue';
 import { GAMES, type GameId, type SpaceId } from '../registry';
+import { friendlyLaunchError, relaunchAfterReload, type Relaunch } from '../relaunch';
 import { CityRuntime, type Target } from '../render/runtime';
 import { AVATARS, loadProfile, resetProfile, saveProfile, type AvatarId, type NexusPrefs, type NexusProfile } from '../save/profile';
 import type { DistrictStatus } from '../status';
@@ -22,7 +23,7 @@ const avatarName = (id: string) => { const n = activeRegistry().get(id)?.name ??
 export interface LaunchToken { id: number; cancelled: () => boolean }
 export interface CityProps {
   entry: { space: SpaceId; anchor: string } | null; reduced: boolean; readStatuses: () => Record<GameId, DistrictStatus>; readForms: () => Record<string, number>; readBeasts: () => string[];
-  openQuick: GameId | null; notes: string[]; onLaunch: (g: GameId, shortcut: string | null, token: LaunchToken, via: 'portal' | 'quick' | 'map') => Promise<void>; onTitle: () => void; onSettings: () => void; onQuickFocus: (g: GameId) => void;
+  openQuick: GameId | null; autoLaunch?: Relaunch | null; notes: string[]; onLaunch: (g: GameId, shortcut: string | null, token: LaunchToken, via: 'portal' | 'quick' | 'map') => Promise<void>; onTitle: () => void; onSettings: () => void; onQuickFocus: (g: GameId) => void;
 }
 type Overlay = null | { k: 'bonds' } | { k: 'quick' } | { k: 'map' } | { k: 'avatar' } | { k: 'pause' } | { k: 'launch'; game: GameId; via: 'portal' | 'map' } | { k: 'talk'; speaker: Speaker; lines: string[]; host?: string };
 const validEntry = (e: { space: SpaceId; anchor: string } | null) => (e && SPACES[e.space] ? e : null);
@@ -75,15 +76,19 @@ export function CityRoot(p: CityProps) {
   const fastTravel = (s: SpaceId) => void travel(s, s === 'plaza' ? 'start' : 'from_plaza');
 
   // ---- launching -----------------------------------------------------------------------------------------------------------------------------
+  const [attempt, setAttempt] = useState<{ game: GameId; shortcut: string | null; via: 'portal' | 'quick' | 'map' } | null>(null);
   const launch = useCallback(async (g: GameId, shortcut: string | null, via: 'portal' | 'quick' | 'map') => {
     if (liveFlag.current) return; const flag = { v: false }; liveFlag.current = flag; const token: LaunchToken = { id: ++tokenSeq.current, cancelled: () => flag.v };
-    setPhase('loading'); setErr(''); patch({ lastQuick: g });
+    setPhase('loading'); setErr(''); setAttempt({ game: g, shortcut, via }); patch({ lastQuick: g });
     try { await p.onLaunch(g, shortcut, token, via); }
-    catch (e) { if (!flag.v && mounted.current) { setPhase('failed'); setErr(e instanceof Error ? e.message.slice(0, 120) : ''); } }
+    catch (e) { if (!flag.v && mounted.current) { setPhase('failed'); setErr(friendlyLaunchError(e)); } }
     finally { if (liveFlag.current === flag) liveFlag.current = null; }
   }, [p, patch]);
-  const cancelLaunch = () => { if (liveFlag.current) liveFlag.current.v = true; liveFlag.current = null; setPhase('ready'); setErr(''); };
-  const closeOverlay = () => { if (overlay?.k === 'launch') cancelLaunch(); setOverlay(null); };
+  const retryLaunch = (game: GameId, shortcut: string | null, via: 'portal' | 'quick' | 'map') => relaunchAfterReload({ game, from: 'city', shortcut, via });
+  useEffect(() => { const a = p.autoLaunch; if (!a) return; if (a.via !== 'quick') setOverlay({ k: 'launch', game: a.game, via: a.via }); void launch(a.game, a.shortcut, a.via); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const cancelLaunch = () => { if (liveFlag.current) liveFlag.current.v = true; liveFlag.current = null; setPhase('ready'); setErr(''); setAttempt(null); };
+  /** closing the panel or Quick Play that started a launch cancels it: a late import is ignored and the city stays where it was */
+  const closeOverlay = () => { if (overlay?.k === 'launch' || overlay?.k === 'quick') cancelLaunch(); setOverlay(null); };
 
   // ---- interaction ---------------------------------------------------------------------------------------------------------------------------
   const interact = useCallback(() => {
@@ -147,10 +152,11 @@ export function CityRoot(p: CityProps) {
     {toasts.length > 0 && <div className="nxc-toasts" role="status">{toasts.map((t, i) => <button key={t + i} type="button" onClick={() => dismissToast(i)}><Glyph n="star" size={14}/>{t}</button>)}</div>}
     <div className={`nxc-fade ${fade ? 'on' : ''}`} aria-hidden={!fade} role={fade ? 'status' : undefined}>{fade && <div className="nxc-loader"><span className="nxc-spin"><i/><b>{fadeTo && fadeTo !== 'plaza' ? <img src={`${import.meta.env.BASE_URL}art/nexus/crest-${fadeTo}.webp`} alt="" draggable={false}/> : <CompassMark size={44}/>}</b></span><strong>{fadeTo ? `Travelling to ${SPACES[fadeTo].name}` : 'Entering the Nexus'}</strong><em><i/></em></div>}</div>
     {overlay?.k === 'bonds' && <BondSanctuary mode="sanctuary" hero={profile.avatar} reduced={reduced} onClose={closeOverlay}/>}
-    {overlay?.k === 'quick' && <QuickPlay statuses={statuses} focus={qFocus} mode="city" busy={phase === 'loading'} onClose={closeOverlay} onFocus={g => { setQFocus(g); p.onQuickFocus(g); }} onLaunch={g => { setPhase('ready'); void launch(g, null, 'quick'); }} onTravel={g => fastTravel(g)}/>}
+    {overlay?.k === 'quick' && <QuickPlay statuses={statuses} focus={qFocus} mode="city" busy={phase === 'loading' ? attempt?.game ?? null : null} error={phase === 'failed' ? err || 'The game files did not load.' : ''} failed={phase === 'failed' ? attempt?.game ?? null : null} onRetry={attempt ? () => retryLaunch(attempt.game, attempt.shortcut, attempt.via) : undefined}
+      onClose={closeOverlay} onFocus={g => { setQFocus(g); p.onQuickFocus(g); }} onLaunch={g => void launch(g, null, 'quick')} onTravel={g => fastTravel(g)}/>}
     {overlay?.k === 'map' && <WorldMap here={here} statuses={statuses} avatar={profile.avatar} busy={false} onClose={closeOverlay} onTravel={fastTravel} onLaunch={g => { setPhase('ready'); setOverlay({ k: 'launch', game: g, via: 'map' }); }}/>}
     {overlay?.k === 'avatar' && <AvatarPicker avatar={profile.avatar} appearance={profile.appearance} earned={forms} hideFamiliar={profile.prefs.hideFamiliar} onPick={pickAvatar} onAppearance={pickLook} onFamiliar={h => prefs({ hideFamiliar: h })} onClose={closeOverlay}/>}
-    {overlay?.k === 'launch' && <LaunchPanel game={GAMES[overlay.game]} status={statuses[overlay.game]} phase={phase} error={err} fromCity onClose={closeOverlay} onRetry={() => void launch(overlay.game, null, overlay.via)} onPrimary={() => void launch(overlay.game, null, overlay.via)} onShortcut={s => void launch(overlay.game, s, overlay.via)}/>}
+    {overlay?.k === 'launch' && <LaunchPanel game={GAMES[overlay.game]} status={statuses[overlay.game]} phase={phase} error={err} fromCity onClose={closeOverlay} onRetry={() => retryLaunch(overlay.game, attempt?.game === overlay.game ? attempt.shortcut : null, overlay.via)} onPrimary={() => void launch(overlay.game, null, overlay.via)} onShortcut={s => void launch(overlay.game, s, overlay.via)}/>}
     {overlay?.k === 'talk' && <DialogueBox speaker={overlay.speaker} lines={overlay.lines} host={overlay.host} speed={profile.prefs.textSpeed} onClose={closeOverlay}/>}
     {overlay?.k === 'pause' && <HubPause prefs={profile.prefs} onPrefs={prefs} onClose={closeOverlay} onMap={() => setOverlay({ k: 'map' })} onQuick={() => setOverlay({ k: 'quick' })} onAvatar={() => setOverlay({ k: 'avatar' })} onSettings={p.onSettings} onTitle={p.onTitle} onReset={() => { const b = resetProfile(); setProfile(b); profRef.current = b; rt.current?.recenter(b.avatar, 0); rt.current?.setFamiliarHidden(false); setOverlay(null); void travel('plaza', 'start'); }}/>}
   </main>;
