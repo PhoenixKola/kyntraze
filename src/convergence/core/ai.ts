@@ -19,7 +19,7 @@ export interface BotReport { ops: number; actions: number; invalid: number; exha
 
 export const DIFFICULTY_INFO: Record<Difficulty, { name: string; blurb: string }> = {
   initiate: { name: 'Initiate', blurb: 'Plays simply and sometimes spends badly. Reads only the board in front of it. A gentle first tournament.' },
-  adept: { name: 'Adept', blurb: 'Balances training and rerolls, builds around traits and adapts its gear and formation. The recommended challenge.' },
+  adept: { name: 'Adept', blurb: 'Balances training and rerolls, builds around traits and adapts its gear and formation. The standard challenge once you know the rules.' },
   ascendant: { name: 'Ascendant', blurb: 'Weighs more options, banks interest, times its levels and shapes its formation against the opponent it is about to face. It never sees hidden information.' },
 };
 export const PERSONALITY_INFO: Record<Personality, { name: string; blurb: string }> = {

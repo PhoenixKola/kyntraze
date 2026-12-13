@@ -30,7 +30,7 @@ export function Home({ save, everything, note, onNote, onOpen, onExit, rootRef }
         {chip('academy', 'ac_confirm', 'Academy', `${save.academy.graduated ? 'Graduated' : `${done} of ${LESSONS.length} lessons`} · learn by playing`, 'lg-academy-open')}
         {chip('library', 'rs_shard', 'Collection & Decks', everything ? 'Every card · build your own decks' : `${save.shards} Echo Shards · build your own decks`, 'lg-library-open')}
         {chip('lab', 'ac_react', 'Practice Lab', 'Pick a position, a deck and a difficulty', 'lg-lab-open')}
-        {chip('champions', 'ra_champion', 'Champions', 'Four chains: forms, fusion and familiars', 'lg-champions-open')}
+        {chip('champions', 'ra_champion', 'Champions', 'Five champions: forms, fusion and familiars', 'lg-champions-open')}
         {chip('rules', 'st_oath', 'Rules', 'How a duel is played', 'lg-rules-open')}
       </div>
     </nav>

@@ -90,3 +90,16 @@
   .cv-tile .t { padding: 10px 12px; } .cv-tile.online .t { padding-block: 6px; gap: 0; } .cv-tile .t > span:not(:first-child), .cv-tile em { display: none; } .cv-tile b { font-size: max(16px, calc(30 * var(--cu))); } .cv-tile.play b { font-size: max(20px, calc(44 * var(--cu))); }
 }
 @media (max-height: 420px) { .cv-home > .cv-record { display: none; } .cv-tile.play b { white-space: nowrap; font-size: max(18px, calc(40 * var(--cu))); } }
+/* P05 M6: the compendium lists the whole roster, so rows keep a real height and the column scrolls instead of squashing 34 names into one track */
+.cv-comp-main { grid-template-rows: none; grid-auto-rows: max-content; align-content: start; }
+.cv-ugrid { grid-auto-rows: clamp(104px, 17vh, 150px); }
+.cv-ucell .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-comp-card .faces { gap: 2px; } .cv-comp-card .faces button { flex: 1 1 0; min-width: 0; width: auto; max-width: 32px; height: auto; aspect-ratio: 1; }
+.cv-comp-top { min-width: 0; } .cv-comp-top h1 { white-space: nowrap; } .cv-search { flex: 1 1 10em; min-width: 0; display: flex; justify-content: flex-end; } .cv-search input { min-width: 0; width: 100%; max-width: 320px; } .cv-count { white-space: nowrap; }
+.cv-comp > .cv-tabs { overflow-x: auto; scrollbar-width: none; } .cv-comp > .cv-tabs button { flex: none; }
+@media (max-width: 1000px), (max-height: 640px) {
+  .cv-comp-body { grid-template-rows: none; grid-auto-rows: max-content; align-content: start; }
+  .cv-comp-main { overflow: visible; } .cv-comp-side { grid-template-columns: minmax(96px, 30%) minmax(0, 1fr); align-items: start; } .cv-comp-side .cv-zoom { grid-row: span 2; }
+  .cv-ugrid { grid-auto-rows: 104px; }
+}
+@media (max-width: 720px) { .cv-comp-top { gap: .6em; padding-block: .5em; } .cv-comp-top h1 { font-size: 15px; letter-spacing: .12em; } .cv-comp > .cv-tabs button { padding: .6em .8em; font-size: .75em; } }

@@ -186,3 +186,5 @@
 /* P04: the replay says which goal it is replaying (true event data) and shows its real progress */
 .ar-replay { overflow: hidden; } .ar-replay em { font-style: normal; font-weight: 700; letter-spacing: .04em; color: #fff; white-space: nowrap; } .ar-replay-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--rp, 0) * 100%); background: var(--mg); box-shadow: 0 0 6px var(--mg); }
 .ar-feed { transition: opacity .15s; } .ar-feed[data-dodge="1"] { opacity: .15; }
+/* P05 M6: stacked records keep each panel at its real height and the screen scrolls, instead of the club card being squashed under the history */
+@media (max-width: 900px) { .ar-rec { flex: none; grid-template-rows: none; grid-auto-rows: max-content; } .ar-rec-left { overflow: visible; } .ar-rec-hist .ar-empty { flex: none; } }

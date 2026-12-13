@@ -18,3 +18,21 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) for (const [g, btn, nam
   await page.screenshot({ path: `${shotDir('screens')}/${g}-${name}_${w}x${h}.png` });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+for (const [w, h] of [[1280, 720], [854, 480], [640, 360]] as const) test(`convergence compendium keeps names, header and details whole at ${w}x${h}`, async ({ page }) => {
+  await open(page, 'convergence', w, h); await page.getByTestId('cv-compendium-btn').click(); await expect(page.getByTestId('cv-compendium')).toBeVisible();
+  const m = await page.evaluate(() => {
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(), cell = document.querySelector('.cv-ucell')!, nm = cell.querySelector('.nm')!;
+    const comp = document.querySelector('[data-testid="cv-compendium"]')!.getBoundingClientRect();
+    const faces = [...document.querySelectorAll('.cv-comp-card')].map(c => { const cr = c.getBoundingClientRect(); return Math.max(...[...c.querySelectorAll('.faces button')].map(b => b.getBoundingClientRect().right)) - cr.right; });
+    return { cellH: cell.getBoundingClientRect().height, nmBottom: nm.getBoundingClientRect().bottom - cell.getBoundingClientRect().bottom, search: r('[data-testid="cv-comp-search"]').right - comp.right, count: r('[data-testid="cv-comp-count"]').right - comp.right, side: r('[data-testid="cv-comp-detail"]').height, faces: faces.length ? Math.max(...faces) : -1 };
+  });
+  expect(m.cellH).toBeGreaterThanOrEqual(90); expect(m.nmBottom).toBeLessThanOrEqual(0);
+  expect(m.search).toBeLessThanOrEqual(0); expect(m.count).toBeLessThanOrEqual(0);
+  expect(m.side).toBeGreaterThanOrEqual(150); expect(m.faces).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: `${shotDir('screens')}/convergence-compendium-check_${w}x${h}.png` });
+});
+for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`arena records club card is not covered at ${w}x${h}`, async ({ page }) => {
+  await open(page, 'arena', w, h); await page.getByTestId('ar-tile-records').click(); await expect(page.getByTestId('ar-records')).toBeVisible();
+  const o = await page.evaluate(() => { const a = document.querySelector('.ar-rec-hero')!.getBoundingClientRect(), b = document.querySelector('.ar-rec-hist')!.getBoundingClientRect(); const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); return { overlap: ox > 0 && oy > 0, heroH: a.height }; });
+  expect(o.overlap).toBe(false); expect(o.heroH).toBeGreaterThanOrEqual(60);
+});
