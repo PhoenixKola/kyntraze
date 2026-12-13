@@ -35,7 +35,7 @@ export function FamFx({ kind, aff, status, x, y, x2, y2, c, u }: { kind: Family;
   if (kind === 'rush') body = <div className="lane">{(RUSH[aff] ?? RUSH.neutral)(dist)}</div>;
   else if (kind === 'hex') body = <><div className="lane"><svg className="thread" width="1" height="1" overflow="visible" aria-hidden><polyline pathLength={100} points={wave(dist, 14, 4)}/><polyline pathLength={100} className="t2" points={wave(dist, -10, 3)}/></svg></div><b className="sigil"/>{n(6, i => <i key={i} className="glyph" style={st({ '--a': `${i * 60}deg` })}/>)}</>;
   else if (kind === 'mark') body = (MARK[status ?? ''] ?? MARK.ward)();
-  else if (kind === 'ward') body = <><b className="dome"/>{n(7, i => <i key={i} className="plate" style={st({ '--a': `${i * 51.4}deg`, '--d': `${i * 0.04}s` })}/>)}<b className="shine"/></>;
+  else if (kind === 'ward') body = <><b className="dome"/>{n(7, i => <i key={i} className="fam-plate" style={st({ '--a': `${i * 51.4}deg`, '--d': `${i * 0.04}s` })}/>)}<b className="shine"/></>;
   else if (kind === 'guard') body = <><b className="shield"/><b className="shield s2"/>{n(5, i => <i key={i} className="spark" style={st({ '--y': `${(i - 2) * 1.4}em`, '--d': `${0.2 + i * 0.03}s` })}/>)}</>;
   else if (kind === 'drain' || kind === 'sap') body = <>{n(9, i => <i key={i} className="mote" style={st({ '--o': `${((i * 7) % 9 - 4) * 0.5}em`, '--d': `${i * 0.06}s` })}/>)}<b className="pull"/></>;
   else if (kind === 'surge') body = <><b className="spiral"/>{n(10, i => <i key={i} className="spark" style={st({ '--a': `${i * 36}deg`, '--d': `${(i % 5) * 0.05}s` })}/>)}<b className="core"/></>;
