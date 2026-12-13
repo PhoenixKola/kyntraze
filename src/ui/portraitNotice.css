@@ -1,0 +1,9 @@
+.kz-portrait { position: fixed; inset: 0; z-index: var(--kz-z-toast, 90); display: grid; place-items: center; padding: var(--kz-s4); background: var(--kz-scrim); backdrop-filter: blur(4px); animation: kz-portrait-in var(--kz-t-modal) var(--kz-ease) both; }
+.kz-portrait-card { max-width: 22em; display: grid; justify-items: center; gap: var(--kz-s3); padding: var(--kz-s5) var(--kz-s4); text-align: center; color: var(--kz-text); font-family: var(--kz-font); background: var(--kz-surface); border: 1px solid var(--kz-border); border-top: 2px solid var(--kz-accent); border-radius: var(--kz-r-lg); box-shadow: var(--kz-shadow-2); }
+.kz-portrait-card svg { fill: none; stroke: var(--kz-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.kz-portrait-card h2 { margin: 0; font-size: var(--kz-fs-h2); line-height: 1.2; }
+.kz-portrait-card p { margin: 0; color: var(--kz-text-dim); font-size: var(--kz-fs-body); line-height: 1.45; }
+.kz-portrait-card button { min-height: var(--kz-hit); padding: 0 var(--kz-s4); border: 0; border-radius: var(--kz-r-pill); background: var(--kz-accent); color: var(--kz-text-on-accent); font: 700 var(--kz-fs-body) var(--kz-font); cursor: pointer; }
+.kz-portrait-card button:focus-visible { outline: none; box-shadow: var(--kz-focus-ring); }
+@keyframes kz-portrait-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kz-portrait { animation: none; } }

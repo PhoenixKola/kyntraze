@@ -8,9 +8,10 @@ import { AffChip, Btn, CreatureImg, Icon, MenuBtn, bArt } from './kit';
 import { Bar } from './kit';
 import { statsFor } from '../core/stats';
 import { useExitLabel } from '../../ui/exitLabel';
+import { useEscapeBack } from '../../ui/useEscapeBack';
 
 export function Home({ journal, unlockAll, onContinue, onNew, onDuel, onRecords, onOptions, onExit, onAtlas }: { journal: Journal | null; unlockAll: boolean; onContinue: () => void; onNew: () => void; onDuel: () => void; onRecords: () => void; onOptions: () => void; onExit: () => void; onAtlas: () => void }) {
-  const exitLabel = useExitLabel();
+  const exitLabel = useExitLabel(); useEscapeBack(true, onExit);
   return <main className="bs-home" data-testid="bs-home">
     <img className="bs-home-key" src={bArt('key/title.webp')} alt="" draggable={false}/><div className="bs-home-shade"/>
     <div className="bs-motes" aria-hidden>{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ ['--x' as string]: `${(i * 47) % 100}%`, ['--d' as string]: `${9 + ((i * 7) % 9)}s`, ['--s' as string]: `${(i * 1.3) % 9}s`, ['--z' as string]: `${0.3 + ((i * 13) % 10) / 10}em` }}/>)}</div>

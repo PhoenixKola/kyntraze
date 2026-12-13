@@ -27,6 +27,7 @@ import '../convergence-b60.css';
 import '../convergence-b61.css';
 import '../convergence-b66.css';
 import { useExitLabel } from '../../ui/exitLabel';
+import { useEscapeBack } from '../../ui/useEscapeBack';
 
 type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';
 const freshSeed = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0 || 1; };
@@ -43,6 +44,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   useEffect(() => { let live = true; loadArtTables().then(a => { if (live) setArt(a); }).catch(() => { if (live) setFailed(true); }); return () => { live = false; }; }, []);
   const pr = profile.progress, s = profile.settings, st = lessonStatus(pr), arenaOk = unlockedArenas(pr.badges, unlockAll).includes(s.arena) ? s.arena : unlockedArenas(pr.badges, unlockAll)[0];
   const queue = useCallback((ids: string[]) => { if (ids.length) setToasts(t => [...t, ...ids]); }, []);
+  useEscapeBack(screen === 'menu', onExit);
   useEffect(() => { if (screen === 'tournament' || !toasts.length) return; const t = setTimeout(() => setToasts(x => x.slice(1)), 4200); return () => clearTimeout(t); }, [toasts, screen]);
 
   const begin = (d: Difficulty, a: ArenaId, seed: number | null) => { cfg.current = { d, a, seed }; setAfter(null); const ns = { ...pRef.current.settings, arena: a }; persist({ ...pRef.current, settings: ns, progress: { ...pRef.current.progress, difficulty: d } }); setTour(newTournament(seed ?? freshSeed(), d, a)); setRun(r => r + 1); setScreen('tournament'); };

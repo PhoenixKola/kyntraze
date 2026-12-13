@@ -8,6 +8,7 @@ import type { MatchResult } from '../core/results';
 import type { Profile, Setup } from '../save/save';
 import { Back, Bars, Btn, Chip, Segmented, Toggle, arArt, crestArt, fmtClock, portrait } from './kit';
 import { useExitLabel } from '../../ui/exitLabel';
+import { useEscapeBack } from '../../ui/useEscapeBack';
 
 export type Dest = 'quick' | 'cup' | 'online' | 'train' | 'heroes' | 'records' | 'options' | 'cosmetics';
 const TILES: { id: Dest; title: string; text: string; art: string }[] = [
@@ -15,7 +16,7 @@ const TILES: { id: Dest; title: string; text: string; art: string }[] = [
   { id: 'train', title: 'Training', text: 'Academy drills and freeplay', art: 'train' }, { id: 'heroes', title: 'Heroes', text: 'Kits, forms and familiars', art: 'heroes' }, { id: 'records', title: 'Records & Cosmetics', text: 'Milestones and rewards', art: 'records' },
 ];
 export function Home({ profile, go, onBack, onQuick, cupLabel }: { profile: Profile; go: (d: Dest) => void; onBack: () => void; onQuick: () => void; cupLabel: string }) {
-  const exitLabel = useExitLabel();
+  const exitLabel = useExitLabel(); useEscapeBack(true, onBack);
   const s = profile.setup, t = profile.totals;
   return (
     <main className="ar-home" data-testid="ar-home">

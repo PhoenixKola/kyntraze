@@ -34,6 +34,7 @@ import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { ModeBoundary } from '../ui/ModeBoundary';
+import { PortraitNotice } from '../ui/PortraitNotice';
 import { OdysseyOverlay } from './ui/OdysseyUi';
 import '../ui/tokens.css';
 import './shared-empty.css';
@@ -76,6 +77,7 @@ import './b31.css';
 import './b35.css';
 import './b31b.css';
 const initialSave = loadSave();
+const PORTRAIT_TITLE: Record<string, string> = { game: 'Fracture Rush', city: 'The Living Nexus', tactics: 'Fracture Tactics', legends: 'Fracture Legends', convergence: 'Fracture Convergence', beasts: 'Fracture Beasts', fracturearena: 'Fracture Arena' };
 interface RunSetup { odyssey?: { entry: 'gloam' | 'ashen' }; net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
 function GameStage({ bridge, seed, arena, pad, onHome: leaveToTitle, onLobby, onRematchLobby, onProgress, onSettings, outro, chronId, onChronNext, onChronMap, onOutroSeen }: { chronId?: ChronicleId | null; onChronNext?: (id: ChronicleId) => void; onChronMap?: () => void; onOutroSeen?: () => void; onLobby: (note?: string) => void; onRematchLobby: (net: NetClient) => void; outro?: StoryBeat; bridge: GameBridge; seed: number; arena: ArenaId; pad: boolean; onHome: () => void; onProgress: () => void; onSettings: () => void }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
@@ -269,6 +271,7 @@ export default function App() {
     {view === 'progress' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ProgressionScreen earned={save.earned} vexForms={save.b22?.vexForms ?? [false, false]} renF2={!!save.b22?.renF2} soraF2={!!save.b22?.soraF2} meta={save.meta} unlocks={{ cometheart: !!save.unlocks?.cometheart, stillfire: !!save.unlocks?.stillfire, ren: !!save.unlocks?.ren, sora: !!save.unlocks?.sora }} tab={progTab} onTab={setProgTab} onMeta={updateMeta} onBack={() => { if (progFrom === 'nexus') setHubEntry(null); go(progFrom); }} onDeploy={progFrom === 'select' ? () => start() : undefined}/></div>}
     {view === 'arena' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArenaSelect selected={arena} onSelect={chooseArena} onBack={() => go('select')} allowed={allowedArenas} onSwitchMode={(m, a) => { setMode({ id: m }); chooseArena(a); }}/></div>}
     {view === 'game' && <GameStage chronId={chronId} onChronNext={id => startChronicle(id)} onChronMap={() => { setHubEntry('chronicles'); setSave(loadSave()); setView('chronicles'); }} onOutroSeen={() => chronId && markSeen(chronId, 'outro')} outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined} key={run.serial} bridge={bridge} seed={run.seed} arena={run.arena} pad={pad.connected} onHome={home} onLobby={note => { setLobbyNote(note ?? ''); setLobbyNet(null); setView('online'); }} onRematchLobby={n => { setLobbyNote(''); setLobbyNet(n); setView('online'); }} onProgress={() => { setSave(loadSave()); setProgFrom('select'); setProgTab('armory'); setView('progress'); }} onSettings={() => setSettingsOpen(true)}/>}
+    {view in PORTRAIT_TITLE && <PortraitNotice key={view} scope={view} title={PORTRAIT_TITLE[view]}/>}
     {veil && <div className="nx-veil" aria-hidden="true"/>}
     {scene && <StoryPanel beat={scene.beat} doneLabel={scene.after ? 'BEGIN' : 'CLOSE'} onDone={() => { if (scene.after) scene.after(); else setScene(null); }}/>}
     {story && <StoryPanel beat={story} doneLabel="BEGIN" onDone={() => { setStory(null); start(false, true); }}/>}

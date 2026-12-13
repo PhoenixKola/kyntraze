@@ -32,7 +32,9 @@ test('title tile fits and the shell has no overflow across the viewport matrix',
 
 test('portrait shows the rotate prompt and nothing overflows', async ({ page }) => {
   await page.setViewportSize({ width: 600, height: 900 }); await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor();
-  const msg = await page.evaluate(() => getComputedStyle(document.querySelector('.cv-home')!, '::after').content); expect(msg).toContain('Rotate'); expect(await overflow(page)).toEqual({ x: 0, y: 0 });
+  /* P05 M7: the prompt was a ::after that covered the whole home, back button included; it is now the shared portrait notice, which explains landscape and then hands the menus back */
+  await expect(page.getByTestId('portrait-notice')).toContainText('landscape'); await page.getByTestId('portrait-continue').click(); await expect(page.getByTestId('portrait-notice')).toHaveCount(0);
+  await expect(page.getByTestId('cv-back')).toBeVisible(); expect(await overflow(page)).toEqual({ x: 0, y: 0 });
   await page.screenshot({ path: `${dir}/portrait.png` });
 });
 

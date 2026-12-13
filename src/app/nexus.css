@@ -171,3 +171,5 @@
 @keyframes nx-att-fill { from { transform: scaleX(0); } }
 @keyframes nx-att-shine { 60%, 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .nx-focus, .nx-att-bar > i, .nx-att-bar > i::after { animation: none; } .nx-item::before { display: none; } }
+/* P05 M7: the hub's settings control reaches the 24 px target size at every scale */
+.nx-settings { min-height: 24px; box-sizing: border-box; }

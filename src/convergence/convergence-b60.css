@@ -28,7 +28,6 @@
 @media (prefers-reduced-motion: reduce) { .cv-spin { animation-duration: 3s; } }
 @media (max-width: 1000px) { .cv-ol-grid { grid-template-columns: 1fr 1fr; } .cv-ol-side { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .cv-ol-grid { grid-template-columns: 1fr; } }
-@media (max-width: 760px) and (orientation: portrait) { .cv-online::after { content: 'Rotate your device to landscape to play.'; position: fixed; inset: 0; display: grid; place-items: center; background: #0b0813f2; color: var(--gold); font: 700 1.1em var(--sans); letter-spacing: .1em; text-align: center; padding: 2em; z-index: 99; } }
 
 /* ---- lobby: eight chairs placed on the eight podiums of the chamber art */
 .cv-ol-lobby { --iw: max(100vw, calc(100vh * 1.5)); --ih: max(100vh, calc(100vw / 1.5)); overflow: hidden; }

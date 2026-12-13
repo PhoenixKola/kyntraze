@@ -813,3 +813,6 @@ main[data-testid="hero-select"] .arena-strip-go { position: static; white-space:
 @media (max-height: 560px) { .rv-card small { display: none; } .rv-port { height: clamp(48px, 15vh, 80px); } .rv-record { display: none; } }
 .rv-tiernote { margin: 0; font-size: max(9px, calc(11 * var(--u))); color: #9fb0c0; line-height: 1.4; } .rv-tiernote b { color: #fff; }
 @media (max-height: 560px) { .rv-tiernote { display: none; } }
+/* P05 M7: every pointer target reaches 24 px (WCAG 2.2 target size); the slider gains hit area through padding, so its drawn track is unchanged */
+.vol-slider { box-sizing: content-box; padding-block: 6px; background-origin: content-box; background-clip: content-box; }
+.hintbar .hint-btn { min-height: 24px; box-sizing: border-box; }

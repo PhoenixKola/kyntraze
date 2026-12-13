@@ -164,4 +164,3 @@ main:where(.cv-play)[data-coach="cells"] .cv-cellbtn:not(.has) { animation: cv-h
 .cv-pr-row { display: flex; align-items: flex-end; gap: .7em; flex-wrap: wrap; } .cv-pr-row .cv-field { display: grid; gap: .2em; } .cv-pr-row .cv-field > span { color: var(--mute); font-size: .72em; letter-spacing: .12em; text-transform: uppercase; }
 
 /* ---- portrait rotate prompt for the B59 screens */
-@media (max-width: 760px) and (orientation: portrait) { .cv-home::after, .cv-setup::after, .cv-academy::after, .cv-records::after { content: 'Rotate your device to landscape to play.'; position: fixed; inset: 0; display: grid; place-items: center; background: #05030cf5; color: var(--text); font: 700 20px var(--serif); text-align: center; padding: 24px; z-index: 99; } }
