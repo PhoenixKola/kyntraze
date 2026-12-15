@@ -1,0 +1,4 @@
+Original game prop art for a 2D painted fantasy-sci-fi game, matching the attached reference plate's painterly style, lighting and palette (dark forge sanctum, ember orange and warm gold highlights, deep blue shadows).
+Subject: ONE single floating crescent blade (a curved, moon-shaped blade of dark obsidian metal with a thin glowing gold inner edge and small engraved gravity runes), shown at a three-quarter angle, as an isolated prop.
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object, no gradient, no shadow on the background, no floor, no text, no border.
+The object fills about 70% of the image, fully inside the frame with clean silhouette edges. No glow halo bleeding into the background.
