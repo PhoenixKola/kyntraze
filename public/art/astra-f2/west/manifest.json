@@ -165,10 +165,10 @@
     "recover_start": 7
    },
    "frame_width": 149,
-   "frame_height": 135,
+   "frame_height": 138,
    "origin_px": [
-    81.0,
-    132.0
+    81,
+    134
    ]
   },
   "Hurt": {
@@ -183,10 +183,10 @@
     "interruptible_from": 8
    },
    "frame_width": 112,
-   "frame_height": 151,
+   "frame_height": 152,
    "origin_px": [
-    55.0,
-    145.0
+    55,
+    145
    ]
   },
   "Death": {

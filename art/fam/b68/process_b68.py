@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 src = open('art/fam/process.py', encoding='utf-8').read().split('manifest = {}')[0]; ns = {}; exec(compile(src, 'process_helpers', 'exec'), ns); flood, tidy = ns['flood'], ns['tidy']
 rs = open('art/fam/recolor.py', encoding='utf-8').read().split('for fid, (centre')[0]; rn = {}; exec(compile(rs, 'recolor_helpers', 'exec'), rn); recolor, SPEC = rn['recolor'], rn['SPEC']
-SRC = 'art/fam/b68'; NAT = 'art/fam/native'; PUB = 'public/art/fam'; FW = 256; THR = {'fox': 5, 'guardian': 5}
+SRC = 'art/fam/b68'; OUT = os.environ.get('FAM_OUT', '.'); NAT = os.path.join(OUT, 'art/fam/native'); PUB = os.path.join(OUT, 'public/art/fam'); FW = 256; THR = {'fox': 5, 'guardian': 5}
 def tone(im, hue, floor, vmul, smul=1.0):
     """gold / graphite for Orvath: set the hue and lift a saturation floor on the mid and bright pixels (a silver body cannot be hue-shifted)"""
     a = np.array(im.convert('RGBA')); alpha = a[..., 3].copy(); hsv = np.array(Image.fromarray(a[..., :3]).convert('HSV')).astype(np.float32); s, v = hsv[..., 1] / 255, hsv[..., 2] / 255
@@ -44,7 +44,7 @@ def keymag(c):
 DF = {'fox': 70, 'guardian': 60}
 BLOB = {'fox': 5, 'guardian': 9, 'orvath': 26}
 ORV = {0: (None, 0, 0.8, 0.3), 2: (44, 0.62, 1.04, 1.0)}   # form: hue, sat floor, value mul, sat mul (native form 1 is the silver-teal sheet)
-man = json.load(open(f'{PUB}/manifest.json'))
+os.makedirs(PUB, exist_ok=True); man = json.load(open(f'{PUB}/manifest.json' if os.path.exists(f'{PUB}/manifest.json') else 'public/art/fam/manifest.json'))
 ids = sys.argv[1:] or ['dragon', 'fox', 'phoenix', 'guardian', 'orvath']
 for cid in ids:
     for st in (2, 3):
@@ -60,7 +60,11 @@ for cid in ids:
             al = np.asarray(s)[..., 3].astype(float); ys, xs = np.mgrid[0:fh, 0:fw]; t = al.sum() or 1; cents.append(((al * xs).sum() / t, (al * ys).sum() / t))
         cx = float(np.median([c[0] for c in cents[:12]])); cy = float(np.median([c[1] for c in cents[:12]])); sheet = Image.new('RGBA', (fw * 4, fh * 4), (0, 0, 0, 0))
         for i, s in enumerate(cells):
-            dx, dy = round(cx - cents[i][0]), round(cy - cents[i][1]); fr = Image.new('RGBA', (fw, fh), (0, 0, 0, 0)); fr.paste(s, (dx, dy), s); sheet.paste(fr, ((i % 4) * fw, (i // 4) * fh))
+            dx, dy = round(cx - cents[i][0]), round(cy - cents[i][1])
+            box = s.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+            if box and box[0] > 0 and box[1] > 0 and box[2] < fw and box[3] < fh:   # a pose already cut in the source keeps its shift
+                dx, dy = max(-box[0], min(fw - box[2], dx)), max(-box[1], min(fh - box[3], dy))   # P06: centre the pose, but never push its art past the cell
+            fr = Image.new('RGBA', (fw, fh), (0, 0, 0, 0)); fr.paste(s, (dx, dy), s); sheet.paste(fr, ((i % 4) * fw, (i // 4) * fh))
         os.makedirs(NAT, exist_ok=True); sheet.save(f'{NAT}/{cid}_s{st}.webp', 'WEBP', quality=88, method=6, exact=True)
         man[f'{cid}_s{st}'] = {'fw': fw, 'fh': fh, 'cols': 4, 'rows': 4, 'px': round(cx), 'py': round(cy)}
         if cid == 'orvath':

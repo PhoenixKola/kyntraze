@@ -57,7 +57,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)"
+   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)",
+   "frame_width": 172,
+   "frame_height": 169,
+   "origin_px": [
+    70,
+    157
+   ]
   },
   "RunLower": {
    "sheet": "sheets/ren_south_runlower.png",
@@ -86,11 +92,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 150,
+   "frame_width": 154,
    "frame_height": 133,
    "origin_px": [
-    58.0,
-    160.0
+    62,
+    160
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -149,11 +155,11 @@
     "ground_contact": 10,
     "settled": 14
    },
-   "frame_width": 160,
+   "frame_width": 184,
    "frame_height": 182,
    "origin_px": [
-    58.0,
-    170.0
+    82,
+    170
    ],
    "terminal": "hold_last_frame",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -173,11 +179,11 @@
     "reveal_hold": 8,
     "interruptible_from": 10
    },
-   "frame_width": 134,
+   "frame_width": 146,
    "frame_height": 188,
    "origin_px": [
-    58.0,
-    179.0
+    70,
+    179
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -192,11 +198,11 @@
    "events": {
     "hold": 8
    },
-   "frame_width": 133,
+   "frame_width": 146,
    "frame_height": 178,
    "origin_px": [
-    58.0,
-    169.0
+    71,
+    169
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

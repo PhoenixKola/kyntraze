@@ -6,6 +6,7 @@ import { deflateSync } from 'node:zlib';
 import { PRODUCTION } from '../../characters/catalog';
 import { formatIssue, verifyCompanions, verifyVisualAssets, type VisualIssue } from '../../characters/visualAssets.node';
 import { decodePng } from '../../characters/png.node';
+import { clipGeometry } from '../../presentation/clipContract';
 import { OUTFITS } from '../../b22/cosmetics';
 import { outfitCovers } from '../../assets/skin';
 import type { CharacterDef } from '../../characters/model';
@@ -51,6 +52,18 @@ describe('visual asset validator (P06 M1)', () => {
     has(run(fixture((d, _a, m) => { if (d === 'east') m.direction = 'west'; })), /fx-hero \/ fx-hero \/ east \/ \*: .*manifest.json - expected direction east, observed west/);
     has(run(fixture((_, a) => { (a.Hurt.events as Record<string, number>).interruptible_from = 4; })), /\/ Hurt: .* event interruptible_from expected an integer frame in 0\.\.3, observed 4/);
     has(run(fixture((_, a) => { a.Dash.frame_width = 20; })), /\/ Dash: .* expected a complete per-clip frame/);
+  });
+  it('accepts variable clip geometry (a widened clip keeps its ground point) and still rejects a widened sheet that lost its cells', () => {
+    // a selective re-render widens only the clips that were cut: own frame and origin per clip, the shared frame and the other clips untouched
+    const widen = (a: Record<string, Clip>, d: string) => { a.Run.frame_width = 30; a.Run.frame_height = 34; a.Run.origin_px = [20, 33]; a.Run.sheet = `sheets/run-wide.png`; void d; };
+    const make = (cells: number) => { const r = fixture((d, a) => widen(a, d)); for (const d of ['south', 'north', 'east', 'west']) writeFileSync(join(r, `art/fx-hero/${d}/sheets/run-wide.png`), png(30 * cells, 34, (x, y) => (x % 30 > 8 && x % 30 < 24 && y > 6 ? 255 : 0))); return r; };
+    expect(run(make(4))).toEqual([]);
+    const m = { frame_width: 20, frame_height: 30, origin_px: [10, 29] as [number, number] }, wide = { frame_width: 30, frame_height: 34, origin_px: [20, 33] as [number, number] };
+    expect([clipGeometry(m, {}), clipGeometry(m, wide)]).toEqual([{ w: 20, h: 30, ox: 10, oy: 29 }, { w: 30, h: 34, ox: 20, oy: 33 }]);
+    // a sprite placed at its ground point draws frame pixel p at x - ox + p: the widened frame adds 10 px left and 4 px top, so the same body pixel lands on the same world point
+    const world = (g: { ox: number; oy: number }, px: number, py: number) => [100 - g.ox + px, 200 - g.oy + py];
+    expect(world(clipGeometry(m, wide), 15 + 10, 12 + 4)).toEqual(world(clipGeometry(m, {}), 15, 12));
+    has(run(make(3)), /\/ Run: .*run-wide\.png - expected 4 cells of 30x34/);
   });
   it('rejects a sheet too small for its cells, a missing or wrong-case sheet and an unsafe path', () => {
     has(run(fixture((_, a) => { a.Run.frames = 9; })), /\/ Run: .*run\.png - expected 9 cells of 20x30/);

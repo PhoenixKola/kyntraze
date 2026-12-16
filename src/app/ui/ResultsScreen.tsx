@@ -85,13 +85,20 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
 function HeroPose({ hero, form, won, partner }: { hero: string; form: number; won: boolean; partner?: boolean }) {
   return won ? <VictoryPoseView hero={hero} form={form} partner={partner}/> : <DefeatPoseView hero={hero} form={form} partner={partner}/>;
 }
+/** a pose sheet frame in a box centred on the clip's ground origin, so a clip with a widened frame (its own origin) stands where a tight one would */
+function PoseFrame({ cls, testid, form, st, i }: { cls: string; testid: string; form?: number; st: { url: string; w: number; h: number; ox: number; n: number }; i: number }) {
+  const half = Math.max(st.ox, st.w - st.ox), w = Math.ceil(half * 2);
+  return <div className={cls} data-testid={testid} data-form={form} aria-hidden="true" style={{ width: w, height: st.h, ['--w' as string]: `${w}px` }}>
+    <span style={{ position: 'absolute', display: 'block', left: Math.round(half - st.ox), top: 0, width: st.w, height: st.h, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>
+  </div>;
+}
 function DefeatPoseView({ hero, form, partner }: { hero: string; form: number; partner?: boolean }) {
-  const [st, setSt] = useState<{ url: string; w: number; h: number; n: number; fps: number } | null>(null), [i, setI] = useState(0);
+  const [st, setSt] = useState<{ url: string; w: number; h: number; ox: number; n: number; fps: number } | null>(null), [i, setI] = useState(0);
   useEffect(() => {
     let dead = false; const root = victoryPoseFor(hero, form).root;
     fetch(`${base}art/${root}/south/manifest.json`).then(r => r.json()).then(m => {
       const a = m.animations?.Idle; if (dead || !a) return;
-      setSt({ url: `${base}art/${root}/south/${a.sheet}`, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, n: a.frames, fps: Math.min(10, a.fps ?? 8) });
+      setSt({ url: `${base}art/${root}/south/${a.sheet}`, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, ox: (a.origin_px ?? m.origin_px)[0], n: a.frames, fps: Math.min(10, a.fps ?? 8) });
     }).catch(() => undefined);
     return () => { dead = true; };
   }, [hero, form]);
@@ -100,19 +107,19 @@ function DefeatPoseView({ hero, form, partner }: { hero: string; form: number; p
     let k = 0; const t = window.setInterval(() => { k = (k + 1) % st.n; setI(k); }, 1000 / st.fps); return () => window.clearInterval(t);
   }, [st]);
   if (!st) return null;
-  return <div className={`res-pose defeat ${partner ? 'partner' : ''}`} data-testid={partner ? 'defeat-pose-partner' : 'defeat-pose'} style={{ width: st.w, height: st.h, ['--w' as string]: `${st.w}px`, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>;
+  return <PoseFrame cls={`res-pose defeat ${partner ? 'partner' : ''}`} testid={partner ? 'defeat-pose-partner' : 'defeat-pose'} st={st} i={i}/>;
 }
 function VictoryPoseView({ hero, form, partner }: { hero: string; form: number; partner?: boolean }) {
-  const [st, setSt] = useState<{ url: string; w: number; h: number; n: number; from: number; to: number; fps: number; intro: number } | null>(null), [i, setI] = useState(0);
+  const [st, setSt] = useState<{ url: string; w: number; h: number; ox: number; n: number; from: number; to: number; fps: number; intro: number } | null>(null), [i, setI] = useState(0);
   useEffect(() => {
     let dead = false; const p = victoryPoseFor(hero, form);
     fetch(`${base}art/${p.root}/south/manifest.json`).then(r => r.json()).then(m => {
       const own = m.animations?.Victory, a = own ?? m.animations?.[p.clip]; if (dead || !a) return; const f = victoryFrames(own ? 'Victory' : p.clip, a.frames, a.events);
-      setSt({ url: `${base}art/${p.root}/south/${a.sheet}`, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, n: a.frames, from: f.from, to: f.to, fps: Math.min(own ? 10 : 8, a.fps ?? 8), intro: own ? 0 : f.from }); setI(own ? 0 : f.from);
+      setSt({ url: `${base}art/${p.root}/south/${a.sheet}`, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, ox: (a.origin_px ?? m.origin_px)[0], n: a.frames, from: f.from, to: f.to, fps: Math.min(own ? 10 : 8, a.fps ?? 8), intro: own ? 0 : f.from }); setI(own ? 0 : f.from);
     }).catch(() => undefined);
     return () => { dead = true; };
   }, [hero, form]);
   useEffect(() => { if (!st || st.to <= st.from) return; let dir = 1, k = st.intro, entered = st.intro >= st.from; const t = window.setInterval(() => { k += dir; if (!entered) { if (k >= st.from) { k = st.from; entered = true; } } else if (k >= st.to) { k = st.to; dir = -1; } else if (k <= st.from) { k = st.from; dir = 1; } setI(k); }, 1000 / st.fps); return () => window.clearInterval(t); }, [st]);
   if (!st) return null;
-  return <div className={`res-pose ${partner ? 'partner' : ''}`} data-testid={partner ? 'victory-pose-partner' : 'victory-pose'} data-form={form} aria-hidden="true" style={{ width: st.w, height: st.h, ['--w' as string]: `${st.w}px`, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>;
+  return <PoseFrame cls={`res-pose ${partner ? 'partner' : ''}`} testid={partner ? 'victory-pose-partner' : 'victory-pose'} form={form} st={st} i={i}/>;
 }
