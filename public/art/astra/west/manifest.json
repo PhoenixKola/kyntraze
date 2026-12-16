@@ -297,6 +297,24 @@
     46.0,
     148.0
    ]
+  },
+  "Walk": {
+   "sheet": "sheets/astra_west_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 90,
+   "frame_height": 155,
+   "origin_px": [
+    44.0,
+    150.0
+   ]
   }
  }
 }

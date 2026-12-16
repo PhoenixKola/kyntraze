@@ -297,6 +297,24 @@
     61.0,
     160.0
    ]
+  },
+  "Walk": {
+   "sheet": "sheets/astra_south_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 76,
+   "frame_height": 154,
+   "origin_px": [
+    38.0,
+    150.0
+   ]
   }
  }
 }

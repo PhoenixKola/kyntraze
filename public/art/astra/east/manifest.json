@@ -368,6 +368,24 @@
     149.0
    ],
    "terminal": "once"
+  },
+  "Walk": {
+   "sheet": "sheets/astra_east_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 90,
+   "frame_height": 155,
+   "origin_px": [
+    46.0,
+    150.0
+   ]
   }
  }
 }

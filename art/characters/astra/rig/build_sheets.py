@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from clips import CLIPS, TRANSFORM
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.environ.get("ASTRA_OUT_ROOT") or os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FORMS = [("base", "astra"), ("dom", "astra-f1"), ("emp", "astra-f2")]; VIEWS = ("south", "east", "north")
 def load(form, view):
     d = os.path.join(HERE, "poses", form, view, "frames"); info = json.load(open(os.path.join(d, "frames.json"))); return {k: (Image.open(os.path.join(d, k + ".png")).convert("RGBA"), tuple(v["anchor"])) for k, v in info.items()}

@@ -1,5 +1,5 @@
 """ASTRA clip library: every clip is a list of (key pose, hold frames[, dx, dy]) plus events. Key poses come from poses/<form>/<view>/frames (p<sheet>_<n>).
-Sheet content: p1 idle,inhale,hurt,hurt2,dash1,dash2,guard,victory | p2 run x8 | p3 strike x4, castQ x4 | p4 castE x4, castR x4 | p5 ult x4, death x4 | p6 transform x4, fuse x4."""
+Sheet content: p1 idle,inhale,hurt,hurt2,dash1,dash2,guard,victory | p2 run x8 | p3 strike x4, castQ x4 | p4 castE x4, castR x4 | p5 ult x4, death x4 | p6 transform x4, fuse x4 | p7 run-and-attack x8 | p8 walk x8 (city stroll)."""
 def seq(*items):
     out = []
     for it in items:
@@ -22,6 +22,7 @@ CLIPS = {
  "Hurt": dict(fps=20, loop=False, frames=seq(("p1_3", 3), ("p1_4", 3), ("p1_4", 2, 0, 1), (I, 4)), events={"impact": 0, "interruptible_from": 8}),
  "Death": dict(fps=14, loop=False, frames=seq(("p5_5", 3), ("p5_6", 4), ("p5_7", 4), ("p5_8", 7)), events={"hit": 0, "ground_contact": 7, "settled": 11}, terminal="hold_last_frame"),
  "Victory": dict(fps=10, loop=True, frames=bob(seq(("p1_8", 8), (I2, 4), ("p1_8", 4)), 1, 16), events={}),
+ "Walk": dict(fps=9, loop=True, frames=seq(*[(f"p8_{i}", 1) for i in range(1, 9)]), events={"foot_contact_near": 0, "foot_contact_far": 4}),
  "RunStrike": dict(fps=14, loop=True, frames=seq(*[(f"p7_{i}", 1) for i in range(1, 9)]), events={"foot_contact_near": 0, "foot_contact_far": 4}),
  "Fly": dict(fps=10, loop=True, frames=seq(("p5_2", 3, 0, -2), ("p5_2", 3, 0, -4), ("p5_3", 3, 0, -3), ("p5_2", 3, 0, -1)), events={}),
  "Fuse": dict(fps=16, loop=False, frames=seq(("p6_5", 5), ("p6_6", 6, 0, -1), ("p6_7", 6, 0, -6), ("p6_8", 5, 0, -3), (I, 2)), events={"gather_start": 0, "fuse_commit": 11, "interruptible_from": 22}),

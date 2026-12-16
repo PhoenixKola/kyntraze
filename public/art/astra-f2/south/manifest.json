@@ -455,6 +455,24 @@
     155.0
    ],
    "source": "art/p03/poses/astra-f2/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "Walk": {
+   "sheet": "sheets/astra_south_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 109,
+   "frame_height": 153,
+   "origin_px": [
+    54.0,
+    149.0
+   ]
   }
  }
 }

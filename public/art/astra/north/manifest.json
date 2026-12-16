@@ -297,6 +297,24 @@
     58.0,
     150.0
    ]
+  },
+  "Walk": {
+   "sheet": "sheets/astra_north_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 77,
+   "frame_height": 148,
+   "origin_px": [
+    38.0,
+    142.0
+   ]
   }
  }
 }
