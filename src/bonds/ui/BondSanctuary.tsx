@@ -57,6 +57,7 @@ export function BondSanctuary({ mode = 'sanctuary', hero: focusHero, reduced = f
             {fuse && pv >= 2 && <img className="bd-armor" src={U(`art/fam/spirit_${id}_s${pv}_armor.webp`)} alt="" draggable={false}/>}
             <FamSprite companion={id} hero={def.hero} stage={pv} form={form} pose={fuse ? 'idle' : pose} width={pv === 3 ? 360 : pv === 2 ? 330 : 270} fit={0.8} reduced={reduced} ground className={`bd-main ${fuse ? 'fused' : ''}`}/>
             {pv > owned && <span className="bd-preview">Preview · not yet earned</span>}
+            {fuse && pv >= 2 && <span className="bd-fusenote" data-testid="bond-fuse-note">Fusion look · a temporary battle look while fused, not a growth stage</span>}
           </div>
           <p className="bd-line" role="status" aria-live="polite">{note || def.voice.greet}</p>
           <div className="bd-acts" role="group" aria-label="Interact"><button type="button" className="bd-btn" onClick={() => act('greet', def.voice.greet)} data-testid="bond-greet"><i className="bd-ic" aria-hidden="true">&#128075;</i>Greet</button><button type="button" className="bd-btn" onClick={() => act('happy', def.voice.happy)}><i className="bd-ic" aria-hidden="true">&#10024;</i>Cheer</button><button type="button" className="bd-btn" onClick={() => act('rest', def.voice.rest)}><i className="bd-ic" aria-hidden="true">&#9790;</i>Rest</button>

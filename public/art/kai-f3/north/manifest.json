@@ -579,6 +579,26 @@
     182.0
    ],
    "source": "art/p03/poses/kai-f3/north (P03 ImageGen key poses, posekit.py)"
+  },
+  "Walk": {
+   "sheet": "sheets/kai_north_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 66,
+   "frame_height": 171,
+   "origin_px": [
+    30.0,
+    168.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
   }
  }
 }

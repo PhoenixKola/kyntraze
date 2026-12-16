@@ -23,6 +23,7 @@
 .bd-main { position: relative; z-index: 2; filter: drop-shadow(0 .6em .8em rgba(0, 0, 0, .55)); animation: bdFloat 3.6s ease-in-out infinite; max-width: 82%; background-origin: border-box; }
 .bd-main.fused { opacity: .35; filter: saturate(.6); }
 .bd-armor { position: absolute; z-index: 1; width: 92%; max-height: 90%; object-fit: contain; mix-blend-mode: screen; opacity: .9; animation: bdBreath 3s ease-in-out infinite; }
+.bd-fusenote { position: absolute; bottom: .7em; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 1.4em); padding: .3em .8em; border-radius: 2em; font-size: .72em; font-weight: 700; text-align: center; background: rgba(8, 14, 26, .84); border: .08em solid color-mix(in srgb, var(--ac) 60%, #fff); color: #eaf2ff; }
 .bd-preview { position: absolute; top: .7em; left: .7em; z-index: 3; padding: .25em .7em; border-radius: 2em; font-size: .72em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(8, 14, 26, .82); border: .08em dashed #e9c46a; color: #e9c46a; }
 .bd-line { margin: 0; padding: .55em .8em; min-height: 2.9em; border-radius: .7em; background: rgba(255, 255, 255, .05); border: .06em solid var(--ln); color: #dfe7fb; font-size: .95em; }
 .bd-acts { display: flex; flex-wrap: wrap; gap: .5em; }

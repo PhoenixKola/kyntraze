@@ -54,7 +54,7 @@ export function CityRoot(p: CityProps) {
       onTravel: (to, anchor) => void travel(to, anchor), onStep: () => hubAudio.step(), onFamiliar: () => hubAudio.chirp(), onNearPortal: () => undefined,
       onReady: sp => { if (!mounted.current) return; setSpace(sp); setTitle(n => n + 1); setFade(false); transit.current = false; hubAudio.district(SPACE_IDS.indexOf(sp.id)); showHints(); } });
     rt.current = r; void r.loadCrests(); void r.start(start.space, start.anchor);
-    if (compat && import.meta.env.DEV) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), openBonds: () => setOverlay({ k: 'bonds' }), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing }) };
+    if (compat && import.meta.env.DEV) (window as unknown as { __nexus?: unknown }).__nexus = { rt: r, goto: (s: SpaceId, a: string) => travel(s, a), openBonds: () => setOverlay({ k: 'bonds' }), state: () => ({ space: r.current?.id, pos: r.position, face: r.facing, motion: r.motion }) };
     // ambience: shares the hub score; retries on the first gesture while audio is still locked
     sharedAbilityAudio()?.music?.setCue(null, 1.2); const go = () => { if (hubAudio.start()) { window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); } }; go(); window.addEventListener('pointerdown', go); window.addEventListener('keydown', go);
     const focus = () => { setStatuses(p.readStatuses()); setForms(p.readForms()); }; window.addEventListener('focus', focus);
@@ -94,10 +94,10 @@ export function CityRoot(p: CityProps) {
   const interact = useCallback(() => {
     const t = rt.current?.interactTarget(); if (!t || ovRef.current || transit.current) return; const r = rt.current!, sp = r.current, visits = profRef.current.welcomed ? 1 : 0, st = statuses;
     if (t.kind === 'portal') { setPhase('ready'); setErr(''); setOverlay({ k: 'launch', game: t.id as GameId, via: 'portal' }); return; }
-    if (t.kind === 'host' && sp.host) { const game = sp.id as GameId, n = (pageVisits.get(sp.host.id) ?? visits); pageVisits.set(sp.host.id, 1); setOverlay({ k: 'talk', speaker: speakerFor(sp.host.id, sp.host.name, sp.host.role, GAMES[game]?.accent ?? '#9be'), lines: linesFor(sp.host.id, { visits: n, status: st[game] }), host: sp.host.id }); return; }
-    if (t.kind === 'hero') { const h = t.id as AvatarId, home = HERO_HOME[h] ?? 'rush', n = pageVisits.get(h) ?? visits; pageVisits.set(h, 1); setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) }); return; }
+    if (t.kind === 'host' && sp.host) { const game = sp.id as GameId, n = (pageVisits.get(sp.host.id) ?? visits); pageVisits.set(sp.host.id, 1); r.beginTalk(sp.host.id); r.greetGesture(); setOverlay({ k: 'talk', speaker: speakerFor(sp.host.id, sp.host.name, sp.host.role, GAMES[game]?.accent ?? '#9be'), lines: linesFor(sp.host.id, { visits: n, status: st[game] }), host: sp.host.id }); return; }
+    if (t.kind === 'hero') { const h = t.id as AvatarId, home = HERO_HOME[h] ?? 'rush', n = pageVisits.get(h) ?? visits; pageVisits.set(h, 1); r.beginTalk(h); r.greetGesture(); setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) }); return; }
     if (t.kind === 'spot') { const s = sp.spots.find(x => x.id === t.id); if (s) { if (s.moment === 'bonds') { say(s.lines[0]); hubAudio.select(); setOverlay({ k: 'bonds' }); return; } r.playMoment(s.moment, s.at); say(s.lines[0]); hubAudio.select(); } return; }
-    if (t.kind === 'creature') { r.playMoment('creature', t.at); say('It hops closer, curious, and settles beside you.'); hubAudio.select(); }
+    if (t.kind === 'creature') { r.greetGesture(); r.playMoment('creature', t.at); say('It hops closer, curious, and settles beside you.'); hubAudio.select(); }
   }, [statuses]);
   const openOverlay = (o: Overlay) => { if (transit.current || liveFlag.current) return; setOverlay(o); };
 

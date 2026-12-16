@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import RIGS from '../content/rigs.json';
 import { SPECIES_BY_ID } from '../content/species';
-import type { Motion } from '../content/motion';
+import { motionOf, type Motion } from '../content/motion';
 import type { StageAction } from '../ui/stageAction';
 import { buildMesh, buildRig, skin, solve, type Landmarks, type Mesh, type Rig } from './skin';
 import { pose } from './clips';
@@ -104,3 +104,14 @@ export function RigCreature({ id, url, alt, facing, className, action, motion, s
   if (failed || still || !hasRig(id)) return <img className={className} src={url} alt={alt} draggable={false} style={{ ...style, transform: flip }}/>;
   return <canvas ref={ref} className={`${className} rig`} role="img" aria-label={alt} data-rig={art} style={{ ...style, transform: flip, ...(ready ? {} : { visibility: 'hidden' }) }}/>;
 }
+
+/** The same posed creature for a host outside the battle stage (the Nexus Sanctuary's visitors): poses `id` through the shared context into
+ *  `cv`, sizing it on first use to at most `maxH` px tall plus the rig padding (the ground line stays the canvas bottom). False without a rig or
+ *  WebGL2, so the caller keeps its still picture. Body motion follows the species' battle motion family. */
+export function posedInto(cv: HTMLCanvasElement, id: string, im: HTMLImageElement, action: StageAction, since: number, clock: number, maxH = 260): boolean {
+  if (!hasRig(id)) return false; const sp = SPECIES_BY_ID[id], art = sp?.art ?? id, ctx = cv.getContext('2d'); if (!ctx || !context()) return false;
+  const k = Math.min(1, maxH / im.naturalHeight), w = Math.round(im.naturalWidth * (1 + 2 * PAD_X) * k), h = Math.round(im.naturalHeight * (1 + PAD_TOP) * k);
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return draw(ctx, art, im, rig => pose(rig, action, since, clock, motionOf(id, sp?.family ?? id)));
+}
+export const RIG_PAD = { x: PAD_X, top: PAD_TOP } as const;

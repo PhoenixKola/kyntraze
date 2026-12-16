@@ -124,16 +124,17 @@ export function DialogueBox({ speaker, lines, speed, onClose, host }: { speaker:
   const [i, setI] = useState(0), [shown, setShown] = useState(0), text = lines[i] ?? '', done = shown >= text.length;
   useEffect(() => { setShown(0); if (speed === 'fast' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setShown(text.length); return; } const id = window.setInterval(() => setShown(s => { if (s >= text.length) { window.clearInterval(id); return s; } return s + 1; }), 24); return () => window.clearInterval(id); }, [i, text, speed]);
   const advance = () => { if (!done) { setShown(text.length); return; } if (i + 1 < lines.length) setI(i + 1); else onClose(); };
-  const box = useRef<HTMLElement>(null), adv = useRef(advance); adv.current = advance;
+  const back = () => { if (i > 0) setI(i - 1); };
+  const box = useRef<HTMLElement>(null), adv = useRef(advance), bk = useRef(back); adv.current = advance; bk.current = back;
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus({ preventScroll: true });
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } else if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && !(e.target as HTMLElement | null)?.matches?.('button')) { e.preventDefault(); adv.current(); } };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } else if ((e.key === ' ' || e.key === 'e' || e.key === 'E') && !(e.target as HTMLElement | null)?.matches?.('button')) { e.preventDefault(); adv.current(); } else if ((e.key === 'ArrowLeft' || e.key === 'Backspace') && !(e.target as HTMLElement | null)?.matches?.('input, textarea')) { e.preventDefault(); bk.current(); } };
     window.addEventListener('keydown', key, true); return () => window.removeEventListener('keydown', key, true);
   }, [onClose]);
   const img = speaker.hero ? portraitOf(speaker.hero) : art(`host-${host ?? speaker.id}-portrait.webp`);
   return <div className="nx-free nx-speak" data-pad-root><section ref={box} className="nx-dialogue" role="dialog" aria-modal="false" aria-label={`${speaker.name} says`} style={{ '--ac': speaker.accent } as CSSProperties} data-testid="dialogue">
-    <img src={img} alt="" draggable={false}/><div className="nxd-text"><header><b>{speaker.name}</b><small>{speaker.role}</small></header><p aria-live="polite">{text.slice(0, shown)}<span className="nxd-ghost">{text.slice(shown)}</span></p></div>
-    <div className="nxd-act"><button type="button" className="nx-btn primary" onClick={advance} data-autofocus data-testid="dialogue-next">{done && i + 1 >= lines.length ? 'Close' : 'Next'}</button><button type="button" className="nx-btn quiet" onClick={onClose} data-pad-cancel data-testid="dialogue-close">Skip</button></div></section></div>;
+    <img src={img} alt="" draggable={false}/><div className="nxd-text"><header><b>{speaker.name}</b><small>{speaker.role}</small></header><p aria-hidden="true">{text.slice(0, shown)}<span className="nxd-ghost">{text.slice(shown)}</span></p><p className="nx-sr" aria-live="polite">{text}</p></div>
+    <div className="nxd-act">{lines.length > 1 && <span className="nxd-count" aria-label={`Line ${i + 1} of ${lines.length}`} data-testid="dialogue-count">{lines.map((_, k) => <i key={k} className={k === i ? 'on' : k < i ? 'seen' : ''}/>)}</span>}<button type="button" className="nx-btn primary" onClick={advance} data-autofocus data-testid="dialogue-next">{done && i + 1 >= lines.length ? 'Close' : 'Next'}</button>{i > 0 && <button type="button" className="nx-btn quiet" onClick={back} data-testid="dialogue-back">Back</button>}{i + 1 < lines.length && <button type="button" className="nx-btn quiet" onClick={onClose} data-pad-cancel data-testid="dialogue-close">Skip</button>}</div></section></div>;
 }
 export const speakerFor = (id: string, name: string, role: string, accent: string): Speaker => (id in HERO_SPEAKERS ? HERO_SPEAKERS[id as AvatarId] : { id, name, role, accent });
 

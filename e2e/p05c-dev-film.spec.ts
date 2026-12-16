@@ -19,8 +19,8 @@ const ONLY = process.env.P05C_SPACES?.split(',');
 async function city(page: Page) {
   await page.goto('/?qa=1'); await page.getByTestId('nexus-city-button').click();
   await page.waitForSelector('[data-testid=nexus-city][data-ready="1"]');
-  // the one-time welcome is closed the way a player would (Skip); Escape would open the pause menu when no dialogue is up
-  const skip = page.getByRole('button', { name: 'Skip' }); await skip.waitFor({ timeout: 4000 }).then(() => skip.click()).catch(() => {}); await page.waitForTimeout(400);
+  // the one-time welcome is closed the way a player would (Skip, or Close on a one-line welcome); Escape would open the pause menu when no dialogue is up
+  const dlg = page.getByTestId('dialogue'); if (await dlg.waitFor({ timeout: 4000 }).then(() => true, () => false)) { const skip = page.getByTestId('dialogue-close'); await ((await skip.count()) ? skip : page.getByTestId('dialogue-next')).click(); await dlg.waitFor({ state: 'detached', timeout: 3000 }).catch(() => page.getByTestId('dialogue-next').click()); } await page.waitForTimeout(400);
 }
 async function go(page: Page, space: string, anchor: string) {
   await page.evaluate(([s, a]) => window.__nexus!.goto(s, a), [space, anchor]);

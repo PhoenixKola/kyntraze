@@ -219,6 +219,9 @@ def run_punch_upper():
             fr.append(p)
     return {"name": "RunPunchUpper", "fps": 16, "loop": False, "frames": fr, "events": {"impact": 3 * 8}}
 CLIPS = [idle, run, punch, run_lower, run_punch_upper]
+import os as _wo, sys as _ws  # P05C: city Walk from this hero's own Run and stance (art/characters/_shared/walk.py)
+_wp = _wo.path.abspath(__file__); _ws.path.insert(0, _wp[:_wp.index(_wo.sep + 'characters' + _wo.sep)] + _wo.sep + 'characters' + _wo.sep + '_shared'); import walk as _walk  # noqa: E402
+CLIPS.insert(2, lambda: _walk.walk_from(run(), stance()))
 import anim_b03g  # noqa: E402  (B03G clips)
 CLIPS += anim_b03g.CLIPS
 import anim_form  # noqa: E402  (Form I: hair follow-through + Transform clip; no-ops for the base build)

@@ -8,7 +8,8 @@ import { Avatar, Follower, Patroller, type Intent } from '../world/sim';
 import { artUrl, imageCount, loadImage, nexusArt, prune } from './assets';
 import { LAYERS, MOMENT_ART, layerUrl, type LayerDef } from '../layers';
 import { drawLayer, orbitAt } from './layers';
-import { FAM_FRAMES, famArt, famHover, drawClip, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
+import { FAM_FRAMES, famArt, famHover, famMotion, drawFrame, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
+import { Locomotion, type ClipSet, type Pose } from '../world/locomotion';
 
 export type TargetKind = 'portal' | 'host' | 'hero' | 'spot' | 'creature';
 export interface Target { kind: TargetKind; id: string; label: string; at: Pt }
@@ -19,25 +20,32 @@ export interface RuntimeOpts {
 interface Fx { kind: MomentId; at: Pt; t: number; dur: number; seed: number }
 interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; s: number; c: string }
 const MAX_SPARKS = 160;
+type RigMod = typeof import('../../beasts/rig/RigCreature');
+/** an earned Beasts visitor in the Sanctuary: its still picture, and an articulated pose canvas when the shared creature rig can draw it */
+interface Visitor { img: HTMLImageElement; at: Pt; phase: number; id: string; hop: number; near?: boolean; lean?: number; cv?: HTMLCanvasElement | null; greetAt?: number }
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const depth = (y: number) => 0.82 + 0.3 * clamp((y - 430) / 456, 0, 1);
 const HERO_SCALE = 1.0;
+/** where every painted host's neck sits, as a fraction of the image height (the puppet split line) */
+const HOST_NECK = 0.185;
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
 export class CityRuntime {
   private ctx: CanvasRenderingContext2D; private raf = 0; private last = 0; private time = 0; private dead = false; private loading = false;
   private space!: SpaceDef; private nav!: NavGrid; private avatar!: Avatar; private fam!: Follower; private patrol: Patroller | null = null; private patrolHero: AvatarId | null = null;
   private plate: HTMLImageElement | null = null; private portal: HTMLImageElement | null = null; private hole: HTMLImageElement | null = null; private decor: (HTMLImageElement | null)[] = []; private host: HTMLImageElement | null = null; private swirl: HTMLImageElement | null = null;
-  private heroes = new Map<string, HeroSet>(); private famSheet: Awaited<ReturnType<typeof loadFamiliar>> = null; private creatures: { img: HTMLImageElement; at: Pt; phase: number; id: string; hop: number }[] = [];
+  private heroes = new Map<string, HeroSet>(); private famSheet: Awaited<ReturnType<typeof loadFamiliar>> = null; private creatures: Visitor[] = []; private rig: RigMod | null = null; private rigTick = 0;
   private keys = new Set<string>(); private pad: Pt = [0, 0]; private padSprint = false; frozen = false; private cam: Pt = [W / 2, H / 2]; private scale = 1; private vw = 1; private vh = 1; private dpr = 1;
   private fx: Fx[] = []; private sparks: Spark[] = []; private near: Target | null = null; private nearPortal: GameId | null = null; private cooldown = 0; private zoomBoost = 1;
   private energy: HTMLCanvasElement | null = null; private portalGlow = 0; private ro: ResizeObserver | null = null; private seeds: number[] = [];
   /** request ownership for enter(): only the newest request may publish state, prune or report ready */ private gen = 0;
-  private layers: (HTMLImageElement | null)[] = []; private momentArt = new Map<string, HTMLImageElement>(); private frontFade = new Map<string, number>(); private vignette: CanvasGradient | null = null; private promptW = 0; private promptH = 0;
+  private layers: (HTMLImageElement | null)[] = []; private momentArt = new Map<string, HTMLImageElement>(); private loco = new Locomotion(); private patrolLoco = new Locomotion(); private pose: Pose = { clip: 'Idle', frame: 0, state: 'idle' }; private patrolPose: Pose = { clip: 'Idle', frame: 0, state: 'idle' }; private talking: string | null = null; private talkT = 0; private famVel: Pt = [0, 0]; private famDist = 0; private hostAttn = 0; private hostNear = false; private hostGreet = 9; private frontFade = new Map<string, number>(); private vignette: CanvasGradient | null = null; private promptW = 0; private promptH = 0;
   constructor(private o: RuntimeOpts) { this.ctx = o.canvas.getContext('2d', { alpha: false })!; for (let i = 0; i < 64; i++) this.seeds.push(Math.sin(i * 91.7) * 0.5 + 0.5); }
   get current(): SpaceDef { return this.space; }
   get position(): Pt { return this.avatar.pos; }
   get facing(): Dir { return this.avatar.face; }
+  /** what the actors are doing right now (read by the dev QA hook only) */
+  get motion() { return { pose: { ...this.pose }, fam: this.fam?.state, hostAttn: +this.hostAttn.toFixed(2), talking: this.talking, visitors: this.creatures.map(c => ({ id: c.id, rig: !!c.cv, near: !!c.near })), patrol: this.patrol ? { ...this.patrolPose } : null }; }
   get anchorHint(): { space: SpaceId; id: string } | null { return this.space && this.avatar ? { space: this.space.id, id: this.nearestAnchor() } : null; }
   private nearestAnchor(): string { let best = this.space.anchors[0], bd = Infinity; for (const a of this.space.anchors) { const d = dist(a.at, this.avatar.pos); if (d < bd) { bd = d; best = a; } } return best.id; }
 
@@ -60,12 +68,13 @@ export class CityRuntime {
     const [mine, theirs] = await Promise.all([loadHero(hero, appearance), res ? loadHero(res, 0) : null]); if (!live()) return;
     const heroes = new Map<string, HeroSet>(); heroes.set(hero, mine); if (res && theirs) heroes.set(res, theirs);
     // sheets are not manifest URLs: keep every sheet image of the loaded heroes
-    for (const hs of heroes.values()) for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run]) if (c) keep.add(c.img.src);
+    for (const hs of heroes.values()) for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run, d.Walk, d.Greet]) if (c) keep.add(c.img.src);
     const creatures: typeof this.creatures = []; if (sp.id === 'beasts') await this.loadCreatures(keep, creatures); if (!live()) return;
     this.heroes = heroes; this.layers = layerImgs; this.frontFade.clear(); this.momentArt = new Map(momentNames.flatMap((n, i) => (momentImgs[i] ? [[n, momentImgs[i]!] as const] : [])));
     keep.add(artUrl('fam/manifest.json')); if (fam) keep.add(fam.img.src);
     this.space = sp; this.nav = new NavGrid({ w: W, h: H, walk: sp.walk, block: sp.block }); this.plate = plate; this.portal = portal; this.hole = hole; this.host = host; this.swirl = swirl; this.decor = decor; this.famSheet = fam;
     const a = anchorOf(sp, anchorId); this.avatar ? this.avatar.setNav(this.nav, a.at, a.face) : (this.avatar = new Avatar(this.nav, a.at, a.face)); this.fam ? this.fam.setNav(this.nav, [a.at[0] - 40, a.at[1] + 24]) : (this.fam = new Follower(this.nav, [a.at[0] - 40, a.at[1] + 24]));
+    this.loco.reset(this.avatar.pos); this.patrolLoco.reset(); this.talking = null; this.hostAttn = 0; this.hostNear = false; this.hostGreet = 9; this.famVel = [0, 0];
     this.patrol = res && sp.heroPost ? new Patroller(this.nav, sp.heroPost.path, sp.heroPost.dwell, 1) : null; this.patrolHero = res;
     this.creatures = creatures;
     this.fx = []; this.sparks = []; this.near = null; this.nearPortal = null; this.cooldown = 1.1; this.energy = null; prune(keep);
@@ -73,10 +82,12 @@ export class CityRuntime {
   }
   private residentHero(id: SpaceId): AvatarId | null { const post = SPACES[id].heroPost; return post && post.hero !== this.o.avatar ? post.hero : null; }
   private async loadCreatures(keep: Set<string>, into: typeof this.creatures) {
-    const slots: Pt[] = [[520, 700], [1040, 770], [700, 820], [1250, 690]];
+    const slots: Pt[] = [[520, 700], [340, 790], [700, 820], [1250, 690]];   // all four stand clear of the Bond shrine
     const ids = this.o.beastIds.filter(i => /^[a-z_]{2,24}$/.test(i)).slice(0, 4);
-    const imgs = await Promise.all(ids.map(i => loadImage(artUrl(`beasts/sp/${i}.webp`))));
-    imgs.forEach((img, i) => { if (img) { keep.add(img.src); into.push({ img, at: slots[i], phase: i * 1.7, id: ids[i], hop: 0 }); } });
+    // the articulated presentation is loaded only when there is a visitor to pose, as its own chunk, and never in reduced effects
+    const [imgs, rig] = await Promise.all([Promise.all(ids.map(i => loadImage(artUrl(`beasts/sp/${i}.webp`)))), ids.length && !this.o.reduced ? import('../../beasts/rig/RigCreature').catch(() => null) : null]);
+    if (rig) this.rig = rig;
+    imgs.forEach((img, i) => { if (img) { keep.add(img.src); into.push({ img, at: slots[i], phase: i * 1.7, id: ids[i], hop: 0, cv: rig?.hasRig(ids[i]) ? document.createElement('canvas') : null }); } });
   }
 
   // ---- input -------------------------------------------------------------------------------------------------------------------------------------
@@ -94,7 +105,7 @@ export class CityRuntime {
   private vis = () => { if (document.hidden) { this.blur(); this.avatar?.stop(); } else this.last = performance.now(); };
   private pd = (e: PointerEvent) => { if (this.frozen || this.loading || e.button !== 0) return; const p = this.toWorld(e.clientX, e.clientY); const hit = this.targets().find(t => dist(t.at, p) < 80); if (hit && this.near?.id === hit.id) { this.o.onTarget(this.near); return; } this.avatar.walkTo(p); };
     setPad(x: number, y: number, sprint: boolean) { this.pad = [x, y]; this.padSprint = sprint; }
-  setFrozen(f: boolean) { this.frozen = f; this.avatar && (this.avatar.frozen = f); if (f) this.keys.clear(); }
+  setFrozen(f: boolean) { this.frozen = f; this.avatar && (this.avatar.frozen = f); if (f) this.keys.clear(); else this.talking = null; }
   setFamiliarHidden(h: boolean) { this.o.hideFamiliar = h; }
   setReduced(r: boolean) { this.o.reduced = r; }
   setStatuses(s: Record<GameId, DistrictStatus>) { this.o.statuses = s; }
@@ -105,8 +116,8 @@ export class CityRuntime {
   }
   /** The thing the E / A button would use right now. */
   interactTarget(): Target | null { return this.near; }
-  greetFamiliar() { if (this.o.hideFamiliar || dist(this.fam.pos, this.avatar.pos) > 190) return false; this.fam.react(); this.o.onFamiliar(); this.burst(this.fam.pos[0], this.fam.pos[1] - 40, '#ffe9a8', 10); return true; }
-  playMoment(id: MomentId, at: Pt) { this.fx.push({ kind: id, at, t: 0, dur: id === 'routemap' ? 3.2 : id === 'compass' ? 2.6 : 2.2, seed: this.fx.length + 1 }); if (id === 'creature') for (const c of this.creatures) c.hop = 1; if (id === 'altar') this.burst(at[0], at[1] - 60, '#ff8a4a', 26); if (id === 'gravity') this.burst(at[0], at[1] - 70, '#ffd36a', 22); }
+  greetFamiliar() { if (this.o.hideFamiliar || dist(this.fam.pos, this.avatar.pos) > 190) return false; this.fam.react(); this.greetGesture(); this.greetGesture(); this.o.onFamiliar(); this.burst(this.fam.pos[0], this.fam.pos[1] - 40, '#ffe9a8', 10); return true; }
+  playMoment(id: MomentId, at: Pt) { this.fx.push({ kind: id, at, t: 0, dur: id === 'routemap' ? 3.2 : id === 'compass' ? 2.6 : 2.2, seed: this.fx.length + 1 }); if (id === 'creature') for (const c of this.creatures) { c.hop = 1; c.greetAt = this.time; } if (id === 'altar') this.burst(at[0], at[1] - 60, '#ff8a4a', 26); if (id === 'gravity') this.burst(at[0], at[1] - 70, '#ffd36a', 22); }
   /** Teleport within the city to a named anchor (fast travel); never launches a game. */
   teleport(space: SpaceId, anchor: string) { void this.enter(space, anchor); }
   recenter(avatar?: AvatarId, appearance?: number) { if (avatar) this.o.avatar = avatar; if (appearance !== undefined) this.o.appearance = appearance; void this.enter(this.space.id, this.nearestAnchor()); }
@@ -139,10 +150,17 @@ export class CityRuntime {
     if (!this.frozen) {
       if (this.avatar.update(dt, this.intent())) this.o.onStep(); else if (this.frozen) this.avatar.update(dt, { x: 0, y: 0, sprint: false });
     } else this.avatar.update(dt, { x: 0, y: 0, sprint: false });
-    if (this.fam.update(dt, this.avatar.pos, this.avatar.face) && !this.o.hideFamiliar) this.o.onFamiliar();
+    const fp: Pt = [this.fam.pos[0], this.fam.pos[1]];
+    if (this.fam.update(dt, this.avatar.pos, this.avatar.face) && !this.o.hideFamiliar) { this.o.onFamiliar(); this.famWarp(fp); }
+    else { const vx = (this.fam.pos[0] - fp[0]) / Math.max(dt, 1e-3), vy = (this.fam.pos[1] - fp[1]) / Math.max(dt, 1e-3), k = 1 - Math.exp(-8 * dt); this.famVel = [this.famVel[0] + (vx - this.famVel[0]) * k, this.famVel[1] + (vy - this.famVel[1]) * k]; this.famDist += Math.hypot(this.fam.pos[0] - fp[0], this.fam.pos[1] - fp[1]); }
     this.cooldown = Math.max(0, this.cooldown - dt);
     const heroTarget = this.patrol && dist(this.patrol.pos, this.avatar.pos) < 150 ? this.avatar.pos : null; this.patrol?.update(dt, heroTarget);
-    for (const c of this.creatures) c.hop = Math.max(0, c.hop - dt * 0.6);
+    // a creature notices the avatar arriving (one greeting hop) and leans toward it while it stays close
+    this.rigTick++;
+    for (const c of this.creatures) { const close = dist(c.at, this.avatar.pos) < 170; if (close && !c.near) { c.hop = Math.max(c.hop, 0.55); c.greetAt = this.time; } c.near = close; c.lean = (c.lean ?? 0) + ((close ? 1 : 0) - (c.lean ?? 0)) * (1 - Math.exp(-3 * dt)); c.hop = Math.max(0, c.hop - dt * 0.6); }
+    this.pose = this.loco.update(dt, this.avatar.pos, this.avatar.face, Math.hypot(this.avatar.vel[0], this.avatar.vel[1]), this.avatar.sprinting, this.clips(this.o.avatar, this.avatar.face));
+    if (this.patrol && this.patrolHero) this.patrolPose = this.patrolLoco.update(dt, this.patrol.pos, this.patrol.face, this.patrol.moving ? 92 : 0, false, this.clips(this.patrolHero, this.patrol.face));
+    this.talkT = this.talking ? this.talkT + dt : 0;
     // nearest interactable within its radius
     let best: Target | null = null, bd = Infinity; for (const t of this.targets()) { const d = dist(t.at, this.avatar.pos); if (d < this.radius(t) && d < bd) { bd = d; best = t; } }
     if ((best?.id ?? null) !== (this.near?.id ?? null)) { this.near = best; this.o.onTarget(best); const g = best?.kind === 'portal' ? (best.id as GameId) : null; if (g !== this.nearPortal) { this.nearPortal = g; this.o.onNearPortal(g); } if (best && best.kind !== 'portal') this.fam.react(); }
@@ -153,7 +171,7 @@ export class CityRuntime {
   }
   private placePrompt() {
     const el = this.o.prompt; if (!el) return; const t = this.near;
-    if (!t) { el.style.opacity = '0'; return; }
+    if (!t || this.frozen) { el.style.opacity = '0'; return; }
     const [sx, sy] = this.toScreen(t.kind === 'portal' ? [this.space.portal!.at[0], this.space.portal!.at[1] - this.space.portal!.h - 8] : [t.at[0], t.at[1] - (t.kind === 'host' ? 200 : t.kind === 'hero' ? 160 : 110)]);
     if (this.promptW === 0 || el.dataset.for !== t.id) { el.dataset.for = t.id; this.promptW = el.offsetWidth; this.promptH = el.offsetHeight; }
     const hw = this.promptW / 2 + 8, cx = Math.min(Math.max(sx, hw), Math.max(hw, this.vw - hw)), cy = Math.min(Math.max(sy, this.promptH + 64), this.vh - 56);
@@ -164,7 +182,7 @@ export class CityRuntime {
 
   // ---- drawing -----------------------------------------------------------------------------------------------------------------------------------
   private draw(dt: number) {
-    void dt; const g = this.ctx, sp = this.space, t = this.time, S = this.scale * this.dpr, ax = this.accent();
+    const g = this.ctx, sp = this.space, t = this.time, S = this.scale * this.dpr, ax = this.accent();
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#070912'; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
     g.setTransform(S, 0, 0, S, (this.vw / 2 - this.cam[0] * this.scale) * this.dpr, (this.vh / 2 - this.cam[1] * this.scale) * this.dpr);
     g.imageSmoothingQuality = 'high';
@@ -177,10 +195,10 @@ export class CityRuntime {
     const items: { y: number; draw: () => void }[] = [];
     if (sp.portal) items.push({ y: sp.portal.at[1], draw: () => this.drawPortal(g, t, ax) });
     sp.decor.forEach(d => { if (!d.sky) items.push({ y: d.at[1], draw: () => this.drawDecor(g, d, t) }); });
-    if (sp.host && this.host) items.push({ y: sp.host.at[1], draw: () => this.drawHost(g, t) });
+    if (sp.host && this.host) items.push({ y: sp.host.at[1], draw: () => this.drawHost(g, t, dt) });
     for (const c of this.creatures) items.push({ y: c.at[1], draw: () => this.drawCreature(g, c, t) });
-    if (this.patrol && this.patrolHero) items.push({ y: this.patrol.pos[1], draw: () => this.drawHeroAt(g, this.patrolHero!, this.patrol!.pos, this.patrol!.face, this.patrol!.moving, false, t) });
-    items.push({ y: this.avatar.pos[1], draw: () => this.drawHeroAt(g, this.o.avatar, this.avatar.pos, this.avatar.face, this.avatar.moving, this.avatar.sprinting, t, true) });
+    if (this.patrol && this.patrolHero) items.push({ y: this.patrol.pos[1], draw: () => this.drawHeroAt(g, this.patrolHero!, this.patrol!.pos, this.patrol!.face, this.patrolPose) });
+    items.push({ y: this.avatar.pos[1], draw: () => this.drawHeroAt(g, this.o.avatar, this.avatar.pos, this.avatar.face, this.pose) });
     if (!this.o.hideFamiliar && this.famSheet) items.push({ y: this.fam.pos[1] + 1, draw: () => this.drawFam(g, t) });
     LAYERS[sp.id].forEach((L, i) => { const im = this.layers[i]; if (L.cls !== 'sort' || !im || (L.calm === 'hide' && this.o.reduced)) return; let y = L.sortY ?? L.at[1]; if (L.motion?.kind === 'orbit') y += orbitAt(L.motion, L.at[0], L.at[1], t, this.o.reduced).depth > 0 ? 1 : -1; items.push({ y, draw: () => drawLayer(g, L, im, t, this.actOf(L), this.o.reduced) }); });
     items.sort((a, b) => a.y - b.y); for (const i of items) i.draw();
@@ -227,28 +245,65 @@ export class CityRuntime {
     if (!d.sky) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(0, 2, w * 0.42, 9, 0, 0, Math.PI * 2); g.fill(); }
     g.drawImage(img, -w / 2, -d.h, w, d.h); g.restore();
   }
-  private drawHost(g: CanvasRenderingContext2D, t: number) {
-    const h = this.space.host!, im = this.host!, k = h.h / im.height, w = im.width * k, breathe = this.o.reduced ? 0 : Math.sin(t * 1.6 + h.at[0]) * 0.012, near = !!this.near && this.near.id === h.id;
-    g.save(); g.translate(h.at[0], h.at[1]); g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(0, 3, w * 0.34, 10, 0, 0, Math.PI * 2); g.fill();
+  /** A host is one painted still, posed as a two-piece puppet split at the neck: it breathes and shifts its weight at rest, bows its head when the
+   *  player steps up, leans and looks toward them while they are near, and nods in speech rhythm while a conversation with it is open. */
+  private drawHost(g: CanvasRenderingContext2D, t: number, dt: number) {
+    const h = this.space.host!, im = this.host!, k = h.h / im.height, w = im.width * k, calm = this.o.reduced, near = !!this.near && this.near.id === h.id, talk = this.talking === h.id;
+    if (near && !this.hostNear) this.hostGreet = 0; this.hostNear = near; this.hostGreet += dt;
+    this.hostAttn += ((near || talk ? 1 : 0) - this.hostAttn) * (1 - Math.exp(-4 * dt));
+    const side = Math.sign(this.avatar.pos[0] - h.at[0]) || -1, a = this.hostAttn, breathe = calm ? 0 : Math.sin(t * 1.6 + h.at[0]) * 0.012;
+    const bow = calm ? 0 : Math.sin(Math.min(1, this.hostGreet / 0.75) * Math.PI), speech = talk && !calm ? Math.max(0, Math.sin(this.talkT * 1.9)) : 0;
+    const lean = calm ? 0 : side * a * 0.022 + Math.sin(t * 0.5 + h.at[0]) * 0.006;
+    const headRot = calm ? 0 : (side * a * 2.2 + Math.sin(t * 0.37 + h.at[1]) * 0.7 + speech * Math.sin(this.talkT * 7.5) * 1.6) * (Math.PI / 180), headDip = calm ? 0 : bow * 3.2 + speech * Math.abs(Math.sin(this.talkT * 7.5)) * 1.2;
+    g.save(); g.translate(h.at[0], h.at[1]); g.fillStyle = 'rgba(0,0,0,.34)'; g.beginPath(); g.ellipse(lean * 60, 3, w * 0.34, 10, 0, 0, Math.PI * 2); g.fill();
     if (near) { g.shadowColor = rgba(this.accent(), 0.8); g.shadowBlur = 24; }
-    g.scale(1 + breathe * 0.3, 1 + breathe); g.drawImage(im, -w / 2, -h.h, w, h.h); g.restore();
-  }
-  private drawCreature(g: CanvasRenderingContext2D, c: { img: HTMLImageElement; at: Pt; phase: number; hop: number }, t: number) {
-    const h = 112, k = h / c.img.height, w = c.img.width * k, calm = this.o.reduced, hop = calm ? 0 : Math.abs(Math.sin(t * 1.5 + c.phase)) * 10 * (0.4 + c.hop * 2.2), toward = this.avatar.pos[0] < c.at[0] ? 1 : -1;
-    g.save(); g.translate(c.at[0], c.at[1]); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 2, w * 0.4, 8, 0, 0, Math.PI * 2); g.fill();
-    g.scale(-toward, 1); g.translate(0, -hop); const sq = calm ? 1 : 1 + Math.sin(t * 3 + c.phase) * 0.015; g.scale(1 / sq, sq); g.drawImage(c.img, -w / 2, -h, w, h); g.restore();
-  }
-  private drawHeroAt(g: CanvasRenderingContext2D, hero: AvatarId, p: Pt, face: Dir, moving: boolean, sprint: boolean, t: number, me = false) {
-    const set = this.heroes.get(hero); const s = HERO_SCALE * depth(p[1]); g.save();
-    g.fillStyle = 'rgba(0,0,0,.36)'; g.beginPath(); g.ellipse(p[0], p[1] + 1, 36 * s, 10 * s, 0, 0, Math.PI * 2); g.fill();
-    const c = set?.[face]?.[moving ? 'Run' : 'Idle']; if (c) drawClip(g, c, t + (me ? 0 : hero.length), p[0], p[1], s, moving ? (sprint ? 1.18 : 0.82) : 1); else { g.fillStyle = '#ccd'; g.fillRect(p[0] - 18, p[1] - 90, 36, 90); }
+    g.transform(1, 0, -lean, 1, 0, 0); g.scale(1 + breathe * 0.3, 1 + breathe);
+    const neck = HOST_NECK * im.height, top = h.h * HOST_NECK;
+    g.drawImage(im, 0, neck - 2, im.width, im.height - neck + 2, -w / 2, -h.h + top - 2 * k, w, h.h - top + 2 * k);
+    g.translate(0, -h.h + top + headDip); g.rotate(headRot); g.drawImage(im, 0, 0, im.width, neck + 3, -w / 2, -top, w, top + 3 * k);
     g.restore();
   }
+  /** a creature still: breathes, sniffs the air in two quick dips every few seconds, hops when greeted, and leans toward a close avatar */
+  private drawCreature(g: CanvasRenderingContext2D, c: Visitor, t: number) {
+    const h = 112, k = h / c.img.height, w = c.img.width * k, calm = this.o.reduced, toward = this.avatar.pos[0] < c.at[0] ? 1 : -1;
+    // articulated: tail, wings, head and limbs bend on the shared rig (idle, and a flourish when greeted); the still picture is the fallback
+    let src: CanvasImageSource = c.img, sw = w, sh = h;
+    if (c.cv && this.rig && !calm) {
+      const since = c.greetAt !== undefined ? t - c.greetAt : 99, act = since < 1.1 ? 'cast' : 'idle';
+      if ((this.rigTick & 1) === 0 || act !== 'idle') { if (!this.rig.posedInto(c.cv, c.id, c.img, act, since, t + c.phase, 260)) c.cv = null; }
+      if (c.cv && c.cv.width) { src = c.cv; sh = h * (1 + this.rig.RIG_PAD.top); sw = (c.cv.width / c.cv.height) * sh; }
+    }
+    const hop = calm ? 0 : Math.abs(Math.sin(t * 5.2 + c.phase)) * 16 * c.hop, cyc = (t * 0.27 + c.phase * 0.13) % 1, sniff = calm || cyc < 0.86 ? 0 : Math.abs(Math.sin((cyc - 0.86) / 0.14 * Math.PI * 2)) * 0.035;
+    const land = calm ? 0 : Math.max(0, 1 - Math.abs(Math.sin(t * 5.2 + c.phase)) * 6) * c.hop * 0.08, lean = calm ? 0 : (c.lean ?? 0) * 0.07;
+    g.save(); g.translate(c.at[0], c.at[1]); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 2, w * 0.4 * (1 - hop / 80), 8 * (1 - hop / 80), 0, 0, Math.PI * 2); g.fill();
+    g.scale(-toward, 1); g.translate(0, -hop); g.transform(1, 0, lean, 1, 0, 0); const sq = calm ? 1 : 1 + Math.sin(t * 3 + c.phase) * 0.015 - sniff - land; g.scale(1 / sq, sq); g.drawImage(src, -sw / 2, -sh, sw, sh); g.restore();
+  }
+  /** the clips one hero has in one facing, for Locomotion (null while its sheets are missing) */
+  private clips(hero: AvatarId, face: Dir): ClipSet | null { const d = this.heroes.get(hero)?.[face]; return d?.Idle && d.Run ? { Idle: d.Idle, Run: d.Run, Walk: d.Walk, Greet: d.Greet } : null; }
+  /** the avatar acknowledges what it just interacted with (Victory where the form has one, otherwise a settle from rest) */
+  greetGesture() { const c = this.clips(this.o.avatar, this.avatar.face); if (c) this.loco.greet(c); }
+  /** a host or hero the player is talking to: it turns to the avatar and talks until the conversation closes */
+  beginTalk(id: string) { this.talking = id; this.talkT = 0; }
+  private drawHeroAt(g: CanvasRenderingContext2D, hero: AvatarId, p: Pt, face: Dir, pose: Pose) {
+    const d = this.heroes.get(hero)?.[face]; const s = HERO_SCALE * depth(p[1]); g.save();
+    // contact shadow: tighter while a foot is planted under the body, wider in the passing frames of the gait
+    const swing = pose.clip === 'Walk' || pose.clip === 'Run' ? Math.abs(Math.sin((pose.frame / 8) * Math.PI * 2)) : 0;
+    g.fillStyle = 'rgba(0,0,0,.36)'; g.beginPath(); g.ellipse(p[0], p[1] + 1, (34 + swing * 4) * s, (10 - swing * 1.5) * s, 0, 0, Math.PI * 2); g.fill();
+    const c = (d && d[pose.clip]) ?? d?.Idle; if (c) drawFrame(g, c, Math.min(pose.frame, c.frames - 1), p[0], p[1], s); else { g.fillStyle = '#ccd'; g.fillRect(p[0] - 18, p[1] - 90, 36, 90); }
+    g.restore();
+  }
+  /** the companion was left far behind and rejoins: a fading wisp where it was, a bloom where it lands (the ring is drawn with it) */
+  private famWarp(from: Pt) { if (this.o.hideFamiliar || this.o.reduced) return; const c = this.accent(); this.burst(from[0], from[1] - 40, c, 14); this.burst(this.fam.pos[0], this.fam.pos[1] - 40, c, 22); this.famVel = [0, 0]; }
   private drawFam(g: CanvasRenderingContext2D, t: number) {
-    const f = this.famSheet!, art = famArt(this.o.avatar), fr = this.fam.state === 'react' ? FAM_FRAMES.react[Math.floor(t * 8) % 3] : this.fam.state === 'move' ? FAM_FRAMES.move[Math.floor(t * 12) % 4] : FAM_FRAMES.idle[Math.floor(t * 6) % 4];
-    const s = depth(this.fam.pos[1]), hover = famHover(art) * s + (this.o.reduced ? 0 : this.fam.hover);
-    g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(this.fam.pos[0], this.fam.pos[1] + 2, 30 * s, 8 * s, 0, 0, Math.PI * 2); g.fill();
+    const f = this.famSheet!, art = famArt(this.o.avatar), M = famMotion(art), calm = this.o.reduced, sp = Math.hypot(this.famVel[0], this.famVel[1]), go = Math.min(1, sp / 260);
+    const fr = this.fam.state === 'react' ? FAM_FRAMES.react[Math.floor(t * 8) % 3] : this.fam.state === 'move' ? FAM_FRAMES.move[Math.floor(t * M.flap * (0.7 + go * 0.5)) % 4] : FAM_FRAMES.idle[Math.floor(t * 6) % 4];
+    // a trotting companion bounces with distance covered (two hops per 90 px); fliers bob on their own wingbeat and dip as they speed up
+    const trot = M.trot ? Math.abs(Math.sin((this.famDist / 90) * Math.PI)) * 7 * go : 0, bob = M.trot ? 0 : Math.sin(t * M.rate) * M.bob * (1 - go * 0.5) - go * 6;
+    const s = depth(this.fam.pos[1]) * (this.fam.catchUp > 0 && !calm ? 1 - this.fam.catchUp * 0.45 : 1), hover = famHover(art) * s + (calm ? 0 : bob + trot), bank = calm ? 0 : clamp(this.famVel[0] / 300, -1, 1) * M.bank;
+    g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; const sh = 1 - Math.min(0.45, hover / 260); g.beginPath(); g.ellipse(this.fam.pos[0], this.fam.pos[1] + 2, 30 * s * sh, 8 * s * sh, 0, 0, Math.PI * 2); g.fill();
+    if (M.ember && !calm && go > 0.3 && this.sparks.length < MAX_SPARKS - 4 && Math.random() < go * 0.5) this.sparks.push({ x: this.fam.pos[0] - this.famVel[0] * 0.05, y: this.fam.pos[1] - hover - 20, vx: -this.famVel[0] * 0.15, vy: -20, life: 0, max: 0.6, s: 2.2, c: '#ffb45a' });
     if (this.fam.catchUp > 0) { g.globalCompositeOperation = 'lighter'; const r = (0.6 - this.fam.catchUp) * 160 + 20; g.strokeStyle = rgba(this.accent(), this.fam.catchUp / 0.6); g.lineWidth = 3; g.beginPath(); g.arc(this.fam.pos[0], this.fam.pos[1] - hover, r, 0, Math.PI * 2); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+    if (bank) { g.translate(this.fam.pos[0], this.fam.pos[1] - hover); g.rotate(bank); g.translate(-this.fam.pos[0], -(this.fam.pos[1] - hover)); }
     drawFamiliar(g, f, art, fr, this.fam.pos[0], this.fam.pos[1] - hover, s * 0.92, this.fam.flip); g.restore();
   }
   private drawPortal(g: CanvasRenderingContext2D, t: number, ax: string) {

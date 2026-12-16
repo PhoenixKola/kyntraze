@@ -2,7 +2,8 @@
 import type { Dir } from '../content';
 import { dist, type NavGrid, type Pt } from './nav';
 
-export const WALK = 280, SPRINT = 430, ACCEL = 1500, DECEL = 2100, MAX_DT = 0.05;
+/** a city walk and a run (Run cycle); the stepping cycle is stride-matched to these in locomotion.ts */
+export const WALK = 190, SPRINT = 400, ACCEL = 1500, DECEL = 2100, MAX_DT = 0.05;
 export interface Intent { x: number; y: number; sprint: boolean }
 export const clampDt = (dt: number) => Math.min(MAX_DT, Math.max(0, dt));
 /** Nearest cardinal facing with hysteresis, so a slight stick wobble never flips the sprite. */
@@ -30,7 +31,7 @@ export class Avatar {
       const [tx, ty] = this.path[0], dx = tx - this.pos[0], dy = ty - this.pos[1], d = Math.hypot(dx, dy);
       if (d < 8) { this.path.shift(); } else { ix = dx / d; iy = dy / d; }
     }
-    const top = (input.sprint && !this.frozen ? SPRINT : WALK) * (this.path.length && mag <= 0.02 ? 1 : 1), tx = ix * top, ty = iy * top;
+    const top = input.sprint && !this.frozen ? SPRINT : WALK, tx = ix * top, ty = iy * top;
     const rate = (tx || ty ? ACCEL : DECEL) * dt, ddx = tx - this.vel[0], ddy = ty - this.vel[1], dd = Math.hypot(ddx, ddy);
     this.vel = dd <= rate ? [tx, ty] : [this.vel[0] + (ddx / dd) * rate, this.vel[1] + (ddy / dd) * rate];
     this.sprinting = input.sprint && mag > 0.02;

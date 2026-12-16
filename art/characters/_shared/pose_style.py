@@ -19,7 +19,7 @@ STYLES = {
     "vex_f2":    dict(low=-1, lean=1, drop=0, spine=(0.9, 1.0), twist=0, wide=-1, arm_u=-4, arm_f=-6, sash=1.5, commit=0, headrot=0, hunch=0),
 }
 NAME = os.environ.get("POSE_STYLE") or ("ren_ecl" if os.environ.get("REN_ECLIPSE") else "")
-SCALE = {"Idle": 1.0, "Run": 0.85, "RunLower": 0.85, "RunPunchUpper": 0.85, "BasicPunch": 1.0,
+SCALE = {"Idle": 1.0, "Run": 0.85, "Walk": 0.7, "RunLower": 0.85, "RunPunchUpper": 0.85, "BasicPunch": 1.0,
          "Beam": 0.8, "Sphere": 0.8, "Lunge": 0.8, "Uppercut": 0.8, "Slam": 0.8, "Kick": 0.8, "Riposte": 0.8,
          "Dash": 0.6, "Hurt": 0.6, "Victory": 0.6, "Guard": 0.6}
 STRIKES = ("BasicPunch", "RunPunchUpper", "Beam", "Sphere", "Lunge", "Uppercut", "Slam", "Kick", "Riposte")
