@@ -369,3 +369,17 @@
 .tx-menu.tx-hub > .tx-side { gap: .65em; padding-block: .95em 1em; } .tx-menu.tx-hub > .tx-side .tx-options { gap: .75em; }
 .tx-menu.tx-hub > .tx-side .tx-opt-group { padding: .7em 1em .8em; gap: .6em; } .tx-menu.tx-hub > .tx-side .tx-toggle { padding: .4em .2em; }
 .tx-menu.tx-hub > .tx-side .tx-hint { font-size: .8em; line-height: 1.7; margin: 0; }
+/* P05C: supplies as an apothecary shelf: three tall cards across the counter, the flask lit in its own colour, the price as a full-width tab */
+.tx-camp.b52 ul.cards.supplies { grid-template-columns: repeat(auto-fit, minmax(min(14em, 100%), 1fr)); gap: 1em; padding: .4em .2em .2em; }
+.tx-camp.b52 ul.cards.supplies li { --glow: 96, 220, 120; position: relative; flex-direction: column; align-items: center; text-align: center; gap: .55em; padding: 1.3em 1.1em 1em; border-left-width: 1px; border-color: rgba(var(--glow), .28); background: radial-gradient(70% 46% at 50% 22%, rgba(var(--glow), .2), transparent 72%), linear-gradient(180deg, #102030, #0a131d 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 22px rgba(0, 0, 0, .35); overflow: hidden; }
+.tx-camp.b52 ul.cards.supplies li:nth-child(2) { --glow: 90, 190, 255; } .tx-camp.b52 ul.cards.supplies li:nth-child(3) { --glow: 255, 140, 60; }
+.tx-camp.b52 ul.cards.supplies li::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, transparent, rgba(var(--glow), .8), transparent); }
+.tx-camp.b52 ul.cards.supplies li > img { width: 5.6em; height: 5.6em; border-radius: 50%; filter: drop-shadow(0 0 .9em rgba(var(--glow), .55)) drop-shadow(0 .4em .5em rgba(0, 0, 0, .6)); animation: tx-flask 4s ease-in-out infinite; }
+.tx-camp.b52 ul.cards.supplies li:nth-child(2) > img { animation-delay: -1.3s; } .tx-camp.b52 ul.cards.supplies li:nth-child(3) > img { animation-delay: -2.6s; }
+.tx-camp.b52 ul.cards.supplies li > div { display: grid; justify-items: center; gap: .35em; width: 100%; }
+.tx-camp.b52 ul.cards.supplies li b { font-size: 1.12em; letter-spacing: .04em; } .tx-camp.b52 ul.cards.supplies li small { max-width: 18em; line-height: 1.4; }
+.tx-camp.b52 ul.cards.supplies .stock { width: min(12em, 100%); margin-top: .2em; }
+.tx-camp.b52 ul.cards.supplies li > button { align-self: stretch; justify-content: center; margin-top: auto; padding: .5em; font-size: .95em; }
+@keyframes tx-flask { 50% { transform: translateY(-.25em); } }
+@media (max-height: 520px) { .tx-camp.b52 ul.cards.supplies li { padding: .7em .7em .6em; gap: .35em; } .tx-camp.b52 ul.cards.supplies li > img { width: 3.4em; height: 3.4em; } }
+@media (prefers-reduced-motion: reduce) { .tx-camp.b52 ul.cards.supplies li > img { animation: none; } }
