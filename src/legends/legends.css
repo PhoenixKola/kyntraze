@@ -234,3 +234,22 @@
 .lg-btn:not(:disabled):active, .lg-menu button:active { translate: 0 1px; filter: brightness(.92); }
 .lg-btn:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .lg-title, .lg-library, .lg-academy, .lg-lab, .lg-online, .lg-ad { animation: none; } }
+/* P05 closeout C5: the duel result is a face-off. Both champions' real cards flank the verdict: the winner lifted in gold light, the loser tilted,
+   cracked and dimmed; a draw leaves both level. */
+.lg-result .lg-modal { width: min(40em, 100%); grid-template-columns: minmax(0, 1fr); overflow: visible; }
+.lg-faceoff { display: grid; grid-template-columns: 7.6em max-content 7.6em; justify-content: center; justify-self: center; align-items: center; gap: 2em; margin: .2em 0 .4em; position: relative; }
+.lg-faceoff > h2 { margin: 0; padding-inline: .2em; white-space: nowrap; }
+.lg-fo { position: relative; width: 7.6em; display: grid; justify-items: center; gap: .35em; animation: lg-fo-in .55s cubic-bezier(.2, .9, .3, 1.15) both; }
+.lg-fo.empty { visibility: hidden; }
+.lg-fo .lg-card { width: 7.6em; }
+.lg-fo small { font-size: .62em; letter-spacing: .26em; font-weight: 800; color: #c9c2ec; }
+.lg-fo.you { --tilt: -7deg; } .lg-fo.them { --tilt: 7deg; animation-delay: .08s; }
+.lg-fo.win { transform: translateY(-.5em) rotate(calc(var(--tilt) * .4)); filter: drop-shadow(0 0 1.1em rgba(255, 212, 120, .7)); }
+.lg-fo.win small { color: #ffd77e; }
+.lg-fo.lose { transform: translateY(.6em) rotate(var(--tilt)) scale(.92); filter: grayscale(.75) brightness(.6) drop-shadow(0 .4em .6em rgba(0, 0, 0, .6)); }
+.lg-fo.lose::after { content: ''; position: absolute; inset: 8% 10% 22%; background: linear-gradient(118deg, transparent 47%, rgba(255, 240, 230, .85) 48%, transparent 50%), linear-gradient(62deg, transparent 55%, rgba(255, 240, 230, .6) 56%, transparent 57.5%); pointer-events: none; }
+.lg-fo.even { transform: rotate(calc(var(--tilt) * .5)); filter: brightness(.9); }
+@media (max-width: 620px) { .lg-faceoff { grid-template-columns: 5.4em max-content 5.4em; gap: .8em; } .lg-fo, .lg-fo .lg-card { width: 5.4em; } .lg-faceoff > h2 { font-size: 2em; } }
+@keyframes lg-fo-in { from { opacity: 0; transform: translateY(1.4em) scale(.9); } }
+@media (max-height: 560px) { .lg-faceoff { grid-template-columns: auto; } .lg-fo { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lg-fo { animation: none; } }

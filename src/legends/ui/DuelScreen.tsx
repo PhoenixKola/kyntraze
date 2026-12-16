@@ -134,6 +134,8 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
 
   /* ------------------------------------------------------------------ board pieces */
   const units = shown.players.flatMap(p => p.units).filter((x): x is SnapUnit => !!x);
+  // each side's champion card as it first reached the board, for the result face-off (a destroyed champion is no longer on the final board)
+  const seenChamp = useRef<[string | null, string | null]>([null, null]); for (const u of units) if (CARD[u.card].kind === 'champion' && !seenChamp.current[u.owner]) seenChamp.current[u.owner] = u.card;
   const lanes = sel?.kind === 'attack' ? sel.ids.map(attacker => ({ attacker, blocker: null as number | null })) : sel?.kind === 'block' && view.attack ? view.attack.lanes.map(l => ({ attacker: l.attacker, blocker: sel.pairs.find(p => p[0] === l.attacker)?.[1] ?? null })) : shown.attack?.lanes ?? [];
   const spot = (iid: number) => { const x = units.find(y => y.iid === iid); return x ? cardAt(x.owner, x.slot) : null; };
   const marksOf = (x: SnapUnit) => (['brand', 'trace', 'oath', 'weight'] as const).filter(m => x.marks[m]);
@@ -269,7 +271,7 @@ export function DuelScreen({ ctl, onSettings, onRematch, onLeave, onChangeDeck, 
         {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure}/>}
         {ctl.over && online && <OnlineResult ctl={ctl} session={online.session} onTable={online.onTable} onLeave={onLeave}/>}
         {ctl.over && !ctl.run && !adventure && !online && view.outcome && <div className="lg-overlay lg-result" data-pad-root="" data-testid="lg-result" data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}><section className="lg-modal" role="dialog" aria-label="Duel result">
-          <h2>{view.outcome.winner === null ? 'DRAW' : view.outcome.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>
+          <div className="lg-faceoff">{([YOU, THEM] as Side[]).map(s => { const c = seenChamp.current[s], w = view.outcome!.winner; return c ? <div key={s} aria-hidden="true" className={`lg-fo ${s === YOU ? 'you' : 'them'} ${w === null ? 'even' : w === s ? 'win' : 'lose'}`}><CardFace card={c}/><small>{s === YOU ? 'YOU' : 'OPPONENT'}</small></div> : <div key={s} aria-hidden="true" className="lg-fo empty"/>; }).flatMap((el, i) => i === 0 ? [el, <h2 key="v">{view.outcome!.winner === null ? 'DRAW' : view.outcome!.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>] : [el])}</div>
           <p>{{ core: view.outcome.winner === null ? 'Both Cores broke at once.' : view.outcome.winner === YOU ? 'The enemy Core is broken.' : 'Your Core is broken.', deckout: view.outcome.winner === null ? 'Both decks ran out.' : view.outcome.winner === YOU ? 'The opponent had no card left to draw.' : 'You had no card left to draw.', concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.', rounds: `Round ${RULES.rounds} ended with both Cores standing.` }[view.outcome.reason]}</p>
           <dl><div><dt>Rounds</dt><dd>{view.round}</dd></div><div><dt>Your Core</dt><dd>{Math.max(0, view.players[YOU].core)}</dd></div><div><dt>Enemy Core</dt><dd>{Math.max(0, view.players[THEM].core)}</dd></div></dl>
           {ctl.rewards.length > 0 && <ul className="lg-rewards" data-testid="lg-rewards">{ctl.rewards.map(r => <li key={r}>{r}</li>)}</ul>}
