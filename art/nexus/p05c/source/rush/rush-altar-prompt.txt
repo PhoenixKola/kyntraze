@@ -1,0 +1,4 @@
+Original painted prop art for a 2D fantasy game, matching the attached reference plate exactly in painterly style, lighting direction (warm light from the left), and palette (dark forged stone, ember orange glow cracks, burnished gold trim, deep red rift energy).
+Subject: ONE "rift altar" seen from a slight high three-quarter front view, as an isolated object: a low, wide, ancient forged altar block of dark cracked stone with gold-capped corners and two short spiked gold horns, a jagged vertical fissure in its face, and a shallow bowl on top. The fissure and bowl are DARK and EMPTY (no glowing energy inside; the energy is added separately).
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object; no floor, no cast shadow on the background, no text, no border.
+The object is centred, fully inside the frame, filling about 70% of the image width, with clean silhouette edges.

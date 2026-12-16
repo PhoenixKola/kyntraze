@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPACES, SPACE_IDS, W, H, PLAZA_GATES, anchorOf } from '../../nexus/content';
+import { LAYERS, MOMENT_ART, layerUrl } from '../../nexus/layers';
 import { ALL_SPEAKER_IDS, GUIDE_LINES, linesFor, lineCount } from '../../nexus/dialogue';
 import { GAMES, GAME_IDS, safeShortcut } from '../../nexus/registry';
 import { PROFILE_KEY, PROFILE_QA_KEY, PROFILE_UNLOCK_KEY, blankProfile, parseProfile, loadProfile, saveProfile, resetProfile } from '../../nexus/save/profile';
@@ -54,6 +55,18 @@ describe('city content', () => {
     const base = 'public/art/nexus/', files = ['title.webp', 'map.webp', 'swirl.webp', ...SPACE_IDS.map(s => `${s}.webp`), ...GAME_IDS.flatMap(g => [`portal-${g}.webp`, `portal-${g}-hole.webp`, `crest-${g}.webp`, `launch/${g}.webp`]),
       ...SPACE_IDS.flatMap(s => SPACES[s].decor.map(d => `decor-${s}-${d.cell}.webp`)), ...SPACE_IDS.flatMap(s => (SPACES[s].host ? [`host-${SPACES[s].host!.id}.webp`, `host-${SPACES[s].host!.id}-portrait.webp`] : []))];
     expect(files.filter(f => !existsSync(base + f))).toEqual([]);
+  });
+  it('ships every authored layer and moment image, with unique ids, sane placement and paired ring halves', () => {
+    const files = [...SPACE_IDS.flatMap(s => LAYERS[s].map(layerUrl)), ...SPACE_IDS.flatMap(s => (MOMENT_ART[s] ?? []).map(n => `p05c/${n}.webp`))];
+    expect(files.filter(f => !existsSync('public/art/nexus/' + f))).toEqual([]);
+    for (const s of SPACE_IDS) {
+      const ids = LAYERS[s].map(L => L.id); expect(new Set(ids).size).toBe(ids.length); expect(LAYERS[s].length).toBeGreaterThan(3);
+      for (const L of LAYERS[s]) {
+        expect(L.at[0]).toBeGreaterThanOrEqual(-100); expect(L.at[0]).toBeLessThanOrEqual(W + 100); expect(L.h).toBeGreaterThan(0);
+        if (L.sync) expect(ids.includes(L.sync) || LAYERS[s].filter(o => o.sync === L.sync).length > 1).toBe(true);
+        if (L.half) expect(LAYERS[s].some(o => o !== L && o.sync === L.sync && o.half && o.half !== L.half)).toBe(true);
+      }
+    }
   });
 });
 
@@ -126,6 +139,10 @@ describe('district status adapters', () => {
     const s = readStatuses(kv); expect(s.rush.state).toBe('earned'); expect(s.rush.level).toBe(4); expect(s.arena.level).toBe(2); expect(s.convergence.level).toBe(2); expect(s.beasts.level).toBe(2); expect(s.legends.level).toBe(2);
     expect(readEarnedForms(kv)).toEqual({ kai: 2, ren: 1, sora: 0, vex: 1, astra: 0 });
     const kv2 = mem({ [RUSH]: JSON.stringify({ earned: { astra: 2 } }) }); expect(readEarnedForms(kv2).astra).toBe(2); expect(readEarnedForms(mem({ [RUSH]: JSON.stringify({ earned: { astra: 1 } }) })).astra).toBe(1); expect(readEarnedForms(mem({ [RUSH]: JSON.stringify({ earned: { astra: 'x' } }) })).astra).toBe(0); expect(readBeastIds(kv).sort()).toEqual(['cinderling', 'mossprig']);
+  });
+  it('counts a Rush form only when the save says true, like the Rush loader', () => {
+    const s = readStatuses(mem({ [RUSH]: JSON.stringify({ unlocks: { cometheart: 'yes', stillfire: 1, ren: true }, b22: { renF2: 'true', soraF2: {} } }) }));
+    expect(s.rush.level).toBe(2); expect(s.rush.label).toBe('2 forms attuned');
   });
   it('preview never reads ordinary progress', () => { const kv = mem({ [RUSH]: '{}' }); const s = readStatuses(kv, { preview: true }); expect(kv.calls).toEqual([]); for (const g of GAME_IDS) { expect(s[g].state).toBe('preview'); expect(s[g].level).toBe(s[g].max); } expect(Object.keys(previewStatus())).toHaveLength(6); });
   it('announces only genuinely new reactions, once', () => {

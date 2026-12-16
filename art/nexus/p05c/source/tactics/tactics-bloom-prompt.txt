@@ -1,0 +1,2 @@
+Painted game VFX element: ONE soft round warm light bloom, like the glow around a lantern at dusk: a small bright warm-white core, a soft amber-orange halo fading smoothly to nothing, two or three tiny floating sparkles. No hard edges, no rays.
+Background: perfectly flat pure black (#000000), no lantern, no text. The bloom is centred and its faint outer halo reaches about 90% of the image width.

@@ -1,0 +1,3 @@
+Original painted prop art for a 2D fantasy game, matching the attached reference prop exactly in painterly style, palette and lighting (pale sandstone, dark wood, gold fittings, green cloth accents, warm sunlight from the upper left).
+Subject: the SAME lamp post as the reference (a square stone base, a wooden post with a gold-banded green inset, and a wooden arm reaching out to the right at the top) but WITHOUT any lantern: the arm ends in a small empty iron hook. Front view, upright, isolated.
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object; no floor, no cast shadow, no text, no border. The post fills about 85% of the image height.

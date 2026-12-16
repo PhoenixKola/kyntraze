@@ -1,0 +1,3 @@
+Original painted prop art for a 2D fantasy game, matching the attached reference prop exactly in painterly style, palette and lighting (polished gold, deep violet enamel, cosmic purple glass globe with stars).
+Subject: ONLY the pedestal and the central globe of the reference armillary sphere: the round gold-and-violet base, the slender stem, and the glowing violet star-filled glass globe sitting on top of the stem, with a small gold finial on top of the globe. NO rings, NO bands, NO arcs around the globe at all. Front view, upright, isolated.
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object; no floor, no cast shadow, no text, no border. The object fills about 85% of the image height.

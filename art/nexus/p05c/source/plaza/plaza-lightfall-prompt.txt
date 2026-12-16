@@ -1,0 +1,2 @@
+Painted game VFX element: a tall vertical column of falling luminous water and light, like a magical waterfall made of pale cyan and white light, with streaks, glints and small droplets, soft edges, brightest along the centre line. Painterly anime fantasy style, seamless vertical texture (the top edge and bottom edge should be able to tile).
+Background: perfectly flat pure black (#000000), no rocks, no basin, no text. The column fills the full image height and about 35% of the width, centred.

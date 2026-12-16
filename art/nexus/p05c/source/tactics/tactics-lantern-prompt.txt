@@ -1,0 +1,3 @@
+Original painted prop art for a 2D fantasy game, matching the attached reference prop exactly in painterly style and palette (dark wood, gold fittings, warm amber glass).
+Subject: ONE hanging lantern exactly like the lantern in the reference image, with its short iron hanging ring at the top, glowing warm amber inside, seen from the front, isolated, hanging straight down.
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object; no post, no hook arm, no floor, no text, no border. The lantern fills about 80% of the image height.

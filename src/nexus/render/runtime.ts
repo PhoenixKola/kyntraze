@@ -6,6 +6,8 @@ import type { DistrictStatus } from '../status';
 import { NavGrid, dist, type Pt } from '../world/nav';
 import { Avatar, Follower, Patroller, type Intent } from '../world/sim';
 import { artUrl, imageCount, loadImage, nexusArt, prune } from './assets';
+import { LAYERS, MOMENT_ART, layerUrl, type LayerDef } from '../layers';
+import { drawLayer, orbitAt } from './layers';
 import { FAM_FRAMES, famArt, famHover, drawClip, drawFamiliar, heroUrls, loadFamiliar, loadHero, type HeroSet } from './sprites';
 
 export type TargetKind = 'portal' | 'host' | 'hero' | 'spot' | 'creature';
@@ -15,7 +17,8 @@ export interface RuntimeOpts {
   onTarget: (t: Target | null) => void; onTravel: (to: SpaceId, anchor: string) => void; onStep: () => void; onFamiliar: () => void; onReady: (space: SpaceDef) => void; onNearPortal: (g: GameId | null) => void;
 }
 interface Fx { kind: MomentId; at: Pt; t: number; dur: number; seed: number }
-interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; s: number; kind: number }
+interface Spark { x: number; y: number; vx: number; vy: number; life: number; max: number; s: number; c: string }
+const MAX_SPARKS = 160;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const depth = (y: number) => 0.82 + 0.3 * clamp((y - 430) / 456, 0, 1);
 const HERO_SCALE = 1.0;
@@ -29,6 +32,8 @@ export class CityRuntime {
   private keys = new Set<string>(); private pad: Pt = [0, 0]; private padSprint = false; frozen = false; private cam: Pt = [W / 2, H / 2]; private scale = 1; private vw = 1; private vh = 1; private dpr = 1;
   private fx: Fx[] = []; private sparks: Spark[] = []; private near: Target | null = null; private nearPortal: GameId | null = null; private cooldown = 0; private zoomBoost = 1;
   private energy: HTMLCanvasElement | null = null; private portalGlow = 0; private ro: ResizeObserver | null = null; private seeds: number[] = [];
+  /** request ownership for enter(): only the newest request may publish state, prune or report ready */ private gen = 0;
+  private layers: (HTMLImageElement | null)[] = []; private momentArt = new Map<string, HTMLImageElement>(); private frontFade = new Map<string, number>(); private vignette: CanvasGradient | null = null; private promptW = 0; private promptH = 0;
   constructor(private o: RuntimeOpts) { this.ctx = o.canvas.getContext('2d', { alpha: false })!; for (let i = 0; i < 64; i++) this.seeds.push(Math.sin(i * 91.7) * 0.5 + 0.5); }
   get current(): SpaceDef { return this.space; }
   get position(): Pt { return this.avatar.pos; }
@@ -41,34 +46,37 @@ export class CityRuntime {
   }
   /** Load a space and place the avatar on one of its named anchors (an unknown or unreachable anchor falls back to the nearest walkable point). */
   async enter(id: SpaceId, anchorId: string) {
-    this.loading = true; const sp = SPACES[id], hero = this.o.avatar, keep = new Set<string>();
+    const gen = ++this.gen; this.loading = true; const sp = SPACES[id], hero = this.o.avatar, appearance = this.o.appearance, keep = new Set<string>(), live = () => !this.dead && gen === this.gen;
     const U = (u: string) => { keep.add(u); return u; };
     const [plate, portal, hole, host, swirl, fam, ...decor] = await Promise.all([
       loadImage(U(nexusArt(`${sp.id}.webp`))), sp.portal ? loadImage(U(nexusArt(`portal-${sp.id}.webp`))) : null, sp.portal ? loadImage(U(nexusArt(`portal-${sp.id}-hole.webp`))) : null, sp.host ? loadImage(U(nexusArt(`host-${sp.host.id}.webp`))) : null,
-      loadImage(U(nexusArt('swirl.webp'))), loadFamiliar(hero, this.o.appearance), ...sp.decor.map(d => loadImage(U(nexusArt(`decor-${sp.id}-${d.cell}.webp`)))),
+      loadImage(U(nexusArt('swirl.webp'))), loadFamiliar(hero, appearance), ...sp.decor.map(d => loadImage(U(nexusArt(`decor-${sp.id}-${d.cell}.webp`)))),
     ]);
-    if (this.dead) return;
+    const layerImgs = await Promise.all(LAYERS[sp.id].map(L => loadImage(U(nexusArt(layerUrl(L))))));
+    const momentNames = MOMENT_ART[sp.id] ?? [], momentImgs = await Promise.all(momentNames.map(n => loadImage(U(nexusArt(`p05c/${n}.webp`)))));
+    if (!live()) return;
     const set = (h: AvatarId, form: number) => { for (const u of heroUrls(h, form)) keep.add(u); keep.add(artUrl(`${h}/south/manifest.json`)); };
-    set(hero, this.o.appearance); const res = this.residentHero(sp.id); if (res) set(res, 0);
-    this.heroes.clear();
-    const [mine, theirs] = await Promise.all([loadHero(hero, this.o.appearance), res ? loadHero(res, 0) : null]); if (this.dead) return;
-    this.heroes.set(hero, mine); if (res && theirs) this.heroes.set(res, theirs);
+    set(hero, appearance); const res = this.residentHero(sp.id); if (res) set(res, 0);
+    const [mine, theirs] = await Promise.all([loadHero(hero, appearance), res ? loadHero(res, 0) : null]); if (!live()) return;
+    const heroes = new Map<string, HeroSet>(); heroes.set(hero, mine); if (res && theirs) heroes.set(res, theirs);
     // sheets are not manifest URLs: keep every sheet image of the loaded heroes
-    for (const hs of this.heroes.values()) for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run]) if (c) keep.add(c.img.src);
+    for (const hs of heroes.values()) for (const d of Object.values(hs)) for (const c of [d.Idle, d.Run]) if (c) keep.add(c.img.src);
+    const creatures: typeof this.creatures = []; if (sp.id === 'beasts') await this.loadCreatures(keep, creatures); if (!live()) return;
+    this.heroes = heroes; this.layers = layerImgs; this.frontFade.clear(); this.momentArt = new Map(momentNames.flatMap((n, i) => (momentImgs[i] ? [[n, momentImgs[i]!] as const] : [])));
     keep.add(artUrl('fam/manifest.json')); if (fam) keep.add(fam.img.src);
     this.space = sp; this.nav = new NavGrid({ w: W, h: H, walk: sp.walk, block: sp.block }); this.plate = plate; this.portal = portal; this.hole = hole; this.host = host; this.swirl = swirl; this.decor = decor; this.famSheet = fam;
     const a = anchorOf(sp, anchorId); this.avatar ? this.avatar.setNav(this.nav, a.at, a.face) : (this.avatar = new Avatar(this.nav, a.at, a.face)); this.fam ? this.fam.setNav(this.nav, [a.at[0] - 40, a.at[1] + 24]) : (this.fam = new Follower(this.nav, [a.at[0] - 40, a.at[1] + 24]));
     this.patrol = res && sp.heroPost ? new Patroller(this.nav, sp.heroPost.path, sp.heroPost.dwell, 1) : null; this.patrolHero = res;
-    this.creatures = []; if (sp.id === 'beasts') await this.loadCreatures(keep);
+    this.creatures = creatures;
     this.fx = []; this.sparks = []; this.near = null; this.nearPortal = null; this.cooldown = 1.1; this.energy = null; prune(keep);
     this.snapCamera(); this.loading = false; this.o.onReady(sp);
   }
   private residentHero(id: SpaceId): AvatarId | null { const post = SPACES[id].heroPost; return post && post.hero !== this.o.avatar ? post.hero : null; }
-  private async loadCreatures(keep: Set<string>) {
+  private async loadCreatures(keep: Set<string>, into: typeof this.creatures) {
     const slots: Pt[] = [[520, 700], [1040, 770], [700, 820], [1250, 690]];
     const ids = this.o.beastIds.filter(i => /^[a-z_]{2,24}$/.test(i)).slice(0, 4);
     const imgs = await Promise.all(ids.map(i => loadImage(artUrl(`beasts/sp/${i}.webp`))));
-    imgs.forEach((img, i) => { if (img) { keep.add(img.src); this.creatures.push({ img, at: slots[i], phase: i * 1.7, id: ids[i], hop: 0 }); } });
+    imgs.forEach((img, i) => { if (img) { keep.add(img.src); into.push({ img, at: slots[i], phase: i * 1.7, id: ids[i], hop: 0 }); } });
   }
 
   // ---- input -------------------------------------------------------------------------------------------------------------------------------------
@@ -147,9 +155,11 @@ export class CityRuntime {
     const el = this.o.prompt; if (!el) return; const t = this.near;
     if (!t) { el.style.opacity = '0'; return; }
     const [sx, sy] = this.toScreen(t.kind === 'portal' ? [this.space.portal!.at[0], this.space.portal!.at[1] - this.space.portal!.h - 8] : [t.at[0], t.at[1] - (t.kind === 'host' ? 200 : t.kind === 'hero' ? 160 : 110)]);
-    el.style.opacity = '1'; el.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, -100%)`;
+    if (this.promptW === 0 || el.dataset.for !== t.id) { el.dataset.for = t.id; this.promptW = el.offsetWidth; this.promptH = el.offsetHeight; }
+    const hw = this.promptW / 2 + 8, cx = Math.min(Math.max(sx, hw), Math.max(hw, this.vw - hw)), cy = Math.min(Math.max(sy, this.promptH + 64), this.vh - 56);
+    el.style.opacity = '1'; el.style.transform = `translate(${Math.round(cx)}px, ${Math.round(cy)}px) translate(-50%, -100%)`;
   }
-  private burst(x: number, y: number, color: string, n: number) { void color; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + this.seeds[i % 64], s = 40 + this.seeds[(i * 7) % 64] * 120; this.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0, max: 0.8 + this.seeds[(i * 3) % 64] * 0.7, s: 2 + this.seeds[(i * 5) % 64] * 3, kind: 0 }); } }
+  private burst(x: number, y: number, color: string, n: number) { n = Math.min(n, MAX_SPARKS - this.sparks.length); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + this.seeds[i % 64], s = 40 + this.seeds[(i * 7) % 64] * 120; this.sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0, max: 0.8 + this.seeds[(i * 3) % 64] * 0.7, s: 2 + this.seeds[(i * 5) % 64] * 3, c: i % 4 ? color : '#fff4d8' }); } }
   private stepSparks(dt: number) { this.sparks = this.sparks.filter(p => (p.life += dt) < p.max); for (const p of this.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; } }
 
   // ---- drawing -----------------------------------------------------------------------------------------------------------------------------------
@@ -159,7 +169,8 @@ export class CityRuntime {
     g.setTransform(S, 0, 0, S, (this.vw / 2 - this.cam[0] * this.scale) * this.dpr, (this.vh / 2 - this.cam[1] * this.scale) * this.dpr);
     g.imageSmoothingQuality = 'high';
     if (this.plate) g.drawImage(this.plate, 0, 0, W, H); else { g.fillStyle = '#10142a'; g.fillRect(0, 0, W, H); }
-    this.groundFx(g, t, ax);
+    this.drawLayers(g, 'back', t);
+    this.groundFx(g, t, ax); this.drawLayers(g, 'ground', t);
     for (const d of sp.decor) if (d.sky) this.drawDecor(g, d, t);
     this.skyFx(g, t, ax);
     // depth-sorted scene
@@ -171,13 +182,42 @@ export class CityRuntime {
     if (this.patrol && this.patrolHero) items.push({ y: this.patrol.pos[1], draw: () => this.drawHeroAt(g, this.patrolHero!, this.patrol!.pos, this.patrol!.face, this.patrol!.moving, false, t) });
     items.push({ y: this.avatar.pos[1], draw: () => this.drawHeroAt(g, this.o.avatar, this.avatar.pos, this.avatar.face, this.avatar.moving, this.avatar.sprinting, t, true) });
     if (!this.o.hideFamiliar && this.famSheet) items.push({ y: this.fam.pos[1] + 1, draw: () => this.drawFam(g, t) });
+    LAYERS[sp.id].forEach((L, i) => { const im = this.layers[i]; if (L.cls !== 'sort' || !im || (L.calm === 'hide' && this.o.reduced)) return; let y = L.sortY ?? L.at[1]; if (L.motion?.kind === 'orbit') y += orbitAt(L.motion, L.at[0], L.at[1], t, this.o.reduced).depth > 0 ? 1 : -1; items.push({ y, draw: () => drawLayer(g, L, im, t, this.actOf(L), this.o.reduced) }); });
     items.sort((a, b) => a.y - b.y); for (const i of items) i.draw();
-    this.exitMarkers(g, t); this.momentFx(g); this.topFx(g, t, ax); this.drawSparks(g, ax);
-    if (!this.o.reduced) { const v = g.createRadialGradient(W / 2, H / 2, H * 0.55, W / 2, H / 2, H * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(4,6,16,.38)'); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+    this.drawLayers(g, 'glow', t); this.drawFront(g, t);
+    this.exitMarkers(g, t); this.momentFx(g); this.topFx(g, t, ax); this.drawSparks(g);
+    if (!this.o.reduced) { if (!this.vignette) { this.vignette = g.createRadialGradient(W / 2, H / 2, H * 0.55, W / 2, H / 2, H * 1.05); this.vignette.addColorStop(0, 'rgba(0,0,0,0)'); this.vignette.addColorStop(1, 'rgba(4,6,16,.38)'); } g.fillStyle = this.vignette; g.fillRect(0, 0, W, H); }
+  }
+  /** how strongly a layer's moment is playing right now (0..1, a rise-and-fall envelope) */
+  private actOf(L: LayerDef): number { if (!L.moment) return 0; let a = 0; for (const f of this.fx) if (f.kind === L.moment) a = Math.max(a, Math.sin(Math.min(1, f.t / f.dur) * Math.PI)); return a; }
+  private drawLayers(g: CanvasRenderingContext2D, cls: LayerDef['cls'], t: number) {
+    LAYERS[this.space.id].forEach((L, i) => { const im = this.layers[i]; if (L.cls === cls && im && !(L.calm === 'hide' && this.o.reduced)) { drawLayer(g, L, im, t, this.actOf(L), this.o.reduced); if (L.screen) this.drawScreen(g, L, im, t); } });
+  }
+  /** a layer's screen shows the district's real status (the same label and detail as its launch panel), never an invented score */
+  private drawScreen(g: CanvasRenderingContext2D, L: LayerDef, im: HTMLImageElement, t: number) {
+    const game = this.space.portal?.game, s = game ? this.o.statuses[game] : null; if (!s || !L.screen) return;
+    const w = im.width * (L.h / im.height), x = L.at[0] - w / 2, y = L.at[1] - L.h, [a, b, c, d] = L.screen, sx = x + a * w, sy = y + b * L.h, sw = (c - a) * w, sh = (d - b) * L.h, cx = sx + sw / 2;
+    g.save(); g.beginPath(); g.rect(sx, sy, sw, sh); g.clip(); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const fit = (text: string, size: number, weight: number) => { let px = size; g.font = `${weight} ${px}px system-ui, sans-serif`; while (px > 7 && g.measureText(text).width > sw - 14) { px -= 1; g.font = `${weight} ${px}px system-ui, sans-serif`; } };
+    const flick = this.o.reduced ? 1 : 0.92 + 0.08 * Math.sin(t * 2.3);
+    g.shadowColor = 'rgba(120,190,255,0.9)'; g.shadowBlur = 8; g.fillStyle = `rgba(236,246,255,${flick})`; fit(s.label, 16, 700); g.fillText(s.label, cx, sy + sh * 0.38);
+    g.shadowBlur = 4; g.fillStyle = 'rgba(170,205,255,0.92)'; fit(s.detail, 11, 500); g.fillText(s.detail, cx, sy + sh * 0.72);
+    g.restore();
+  }
+  /** foreground occluders: fade toward 35 % while the avatar (or a target the player is near) is behind them, so the actor and prompts stay readable */
+  private drawFront(g: CanvasRenderingContext2D, t: number) {
+    const [ax, ay] = this.avatar.pos, nt = this.near?.at;
+    LAYERS[this.space.id].forEach((L, i) => {
+      const im = this.layers[i]; if (L.cls !== 'front' || !im) return; const w = (im.width * L.h) / im.height, [px, py] = L.pivot ?? [0.5, 1], x0 = L.at[0] - w * px, y0 = L.at[1] - L.h * py;
+      const inside = (x: number, y: number) => x > x0 - 30 && x < x0 + w + 30 && y - 150 < y0 + L.h && y > y0 - 10;
+      const want = inside(ax, ay) || (nt && inside(nt[0], nt[1])) ? 0.35 : 1, cur = this.frontFade.get(L.id) ?? want, next = cur + (want - cur) * 0.12; this.frontFade.set(L.id, next);
+      drawLayer(g, L, im, t, this.actOf(L), this.o.reduced, next);
+    });
   }
   private accent() { return this.space.accent; }
   private drawDecor(g: CanvasRenderingContext2D, d: DecorDef, t: number) {
     const img = this.decor[this.space.decor.indexOf(d)]; if (!img) return; const calm = this.o.reduced, k = d.h / img.height, w = img.width * k, ph = d.phase ?? 0;
+    if (d.motion) { if (!d.sky) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(d.at[0], d.at[1] + 2, w * 0.42, 9, 0, 0, Math.PI * 2); g.fill(); } drawLayer(g, { id: `${this.space.id}-decor-${d.cell}`, img: '', at: d.at, h: d.h, cls: 'sort', motion: d.motion, flip: d.flip, pivot: d.pivot }, img, t, 0, calm); return; }
     g.save(); g.translate(d.at[0], d.at[1]);
     if (d.anim === 'bob') g.translate(0, calm ? 0 : Math.sin(t * 1.2 + ph + d.at[0]) * 7); if (d.anim === 'orbit' && !calm) { const a = t * 0.35 + ph; g.translate(Math.cos(a) * 150, Math.sin(a) * 26); }
     if (d.sky) { g.globalAlpha = 0.95; }
@@ -263,10 +303,10 @@ export class CityRuntime {
   }
   private skyFx(g: CanvasRenderingContext2D, t: number, ax: string) {
     const A = this.space.ambient, calm = this.o.reduced; g.save(); g.globalCompositeOperation = 'lighter';
-    if (A.includes('beams') && !calm) for (let i = 0; i < 3; i++) { const a = Math.sin(t * 0.3 + i * 2.1) * 0.5, x = 300 + i * 500; g.save(); g.translate(x, 0); g.rotate(a * 0.4); const gr = g.createLinearGradient(0, 0, 0, 560); gr.addColorStop(0, rgba(ax, 0.16)); gr.addColorStop(1, rgba(ax, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(-18, 0); g.lineTo(18, 0); g.lineTo(90, 560); g.lineTo(-90, 560); g.fill(); g.restore(); }
+    if (A.includes('beams') && !calm) for (let i = 0; i < 3; i++) { const a = Math.sin(t * 0.3 + i * 2.1) * 0.5, [x, y0] = this.space.id === 'arena' ? ([[522, 104], [1365, 46], [1477, 318]] as const)[i] : [300 + i * 500, 0]; g.save(); g.translate(x, y0); g.rotate(a * 0.4); const gr = g.createLinearGradient(0, 0, 0, 560); gr.addColorStop(0, rgba(ax, 0.16)); gr.addColorStop(1, rgba(ax, 0)); g.fillStyle = gr; g.beginPath(); g.moveTo(-18, 0); g.lineTo(18, 0); g.lineTo(90, 560); g.lineTo(-90, 560); g.fill(); g.restore(); }
     if (A.includes('constellation')) { const n = 11, pts: Pt[] = []; for (let i = 0; i < n; i++) { const sx = 160 + ((i * 137) % 1280), sy = 90 + ((i * 53) % 250); pts.push([sx + (calm ? 0 : Math.sin(t * 0.4 + i) * 14), sy + (calm ? 0 : Math.cos(t * 0.35 + i * 1.3) * 10)]); } g.strokeStyle = rgba(ax, 0.22); g.lineWidth = 1.6; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (dist(pts[i], pts[j]) < 300) { g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]); g.stroke(); } for (const p of pts) { g.fillStyle = rgba('#ffffff', 0.7); g.beginPath(); g.arc(p[0], p[1], 3, 0, Math.PI * 2); g.fill(); } }
     if (A.includes('mist')) for (let i = 0; i < 3; i++) { const x = ((calm ? 0 : t * (8 + i * 4)) + i * 620) % (W + 700) - 350, y = 300 + i * 120; const gr = g.createRadialGradient(x, y, 20, x, y, 360); gr.addColorStop(0, 'rgba(255,255,255,.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.save(); g.translate(0, y); g.scale(1, 0.32); g.translate(0, -y); g.fillRect(x - 380, y - 380, 760, 760); g.restore(); }
-    if (A.includes('crowd')) for (let i = 0; i < 46; i++) { const x = 330 + i * 21 + (this.seeds[i % 64] * 8), y = 300 + (i % 5) * 8, f = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * (2 + this.seeds[i % 64] * 3) + i); g.fillStyle = rgba(i % 3 ? '#ffe7a6' : '#9fc4ff', 0.1 + f * 0.35); g.fillRect(x, y, 3, 3); }
+    if (A.includes('crowd')) for (let i = 0; i < 46; i++) { const k = this.seeds[i % 64], left = i < 20, x = left ? 545 + i * 20 + k * 8 : 1070 + (i - 20) * 16 + k * 8, y = (left ? 186 : 166) + (i % 5) * 9 + k * 6, f = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * (2 + this.seeds[i % 64] * 3) + i); g.fillStyle = rgba(i % 3 ? '#ffe7a6' : '#9fc4ff', 0.1 + f * 0.35); g.fillRect(x, y, 3, 3); }
     if (A.includes('orbit') && !calm) { g.strokeStyle = rgba('#ffe7a6', 0.25); g.lineWidth = 3; g.save(); g.translate(806, 250); g.scale(1, 0.18); g.rotate(t * 0.1); g.beginPath(); g.arc(0, 0, 220, 0, Math.PI * 2); g.stroke(); g.restore(); }
     g.restore();
   }
@@ -278,24 +318,47 @@ export class CityRuntime {
     if (A.includes('fireflies')) field(20, (i, k) => { const x = (k * 1400 + 100 + Math.sin(t * 0.3 + i) * 90) % W, y = 460 + (k * 380 + Math.cos(t * 0.4 + i * 2) * 50) % 380, p = 0.5 + 0.5 * Math.sin(t * 1.6 + i * 1.9); g.fillStyle = rgba('#e8ffb0', 0.15 + p * 0.7); g.shadowColor = '#d6ff8a'; g.shadowBlur = 12; g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill(); });
     if (A.includes('glints')) field(26, (i, k) => { const x = 80 + (k * 1440 + i * 211) % 1440, y = 300 + ((k * 7.7 + i * 0.37) % 1) * 560, p = Math.max(0, Math.sin(t * 1.3 + i * 2.4)); if (p < 0.2) return; g.strokeStyle = rgba('#ffffff', p * 0.8); g.lineWidth = 1.6; const r = 5 + p * 7; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke(); });
     g.restore();
-    if (A.includes('leaves')) { g.save(); field(16, (i, k) => { const life = (t * (0.05 + k * 0.04) + k * 7) % 1, x = (k * 1500 + Math.sin(t * 0.7 + i) * 60) % W, y = life * H * 0.9; g.save(); g.translate(x, y); g.rotate(t * 0.8 + i); g.fillStyle = i % 3 ? 'rgba(130,210,120,.75)' : 'rgba(250,190,210,.8)'; g.beginPath(); g.ellipse(0, 0, 7, 3.4, 0, 0, Math.PI * 2); g.fill(); g.restore(); }); g.restore(); }
-    if (A.includes('flags') && !calm) { /* arena flags animate as sway decor */ }
+    if (A.includes('leaves')) {
+      // petals fall from the two painted blossom canopies (top-left tree, right cherry tree) and fade on the way down, never across the whole screen
+      const TREES = [[0, 560, 40, 420], [1030, 1300, 230, 330]] as const; g.save();
+      field(18, (i, k) => { const [x0, x1, cy, fall] = TREES[i % 2], life = (t * (0.06 + k * 0.05) + k * 7) % 1, x = x0 + k * (x1 - x0) + Math.sin(t * 0.7 + i) * 26 + life * 40, y = cy + life * fall;
+        g.save(); g.globalAlpha = Math.min(1, life * 6, (1 - life) * 3); g.translate(x, y); g.rotate(t * 0.8 + i); g.fillStyle = i % 5 === 4 ? 'rgba(150,210,120,.75)' : 'rgba(255,196,214,.88)'; g.beginPath(); g.ellipse(0, 0, 6, 3, 0, 0, Math.PI * 2); g.fill(); g.restore(); });
+      g.restore(); }
   }
   private momentFx(g: CanvasRenderingContext2D) {
     for (const f of this.fx) {
-      const k = f.t / f.dur, a = Math.sin(Math.min(1, k) * Math.PI), [x, y] = f.at, ax = this.accent(); g.save(); g.globalCompositeOperation = 'lighter';
+      const k = f.t / f.dur, a = Math.sin(Math.min(1, k) * Math.PI), [x, y] = f.at; g.save(); g.globalCompositeOperation = 'lighter';
       if (f.kind === 'compass') { for (let i = 0; i < 6; i++) { const gate = SPACES.plaza.exits[i]; g.strokeStyle = rgba(GAMES[gate.to as GameId].accent, a * 0.9); g.lineWidth = 6; g.setLineDash([18, 12]); g.lineDashOffset = -f.t * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (gate.at[0] - x) * Math.min(1, k * 2.2), y + (gate.at[1] - y) * Math.min(1, k * 2.2)); g.stroke(); } }
       else if (f.kind === 'altar') { g.strokeStyle = rgba('#ff6a3a', (1 - k) * 0.8); g.lineWidth = 6; g.beginPath(); g.ellipse(x, y, 30 + k * 220, (30 + k * 220) * 0.3, 0, 0, Math.PI * 2); g.stroke(); }
-      else if (f.kind === 'gravity') { g.strokeStyle = rgba('#ffd36a', (1 - k) * 0.85); g.lineWidth = 4; g.beginPath(); g.ellipse(x, y - 60, 220 * (1 - k * 0.7), 220 * (1 - k * 0.7) * 0.3, 0, 0, Math.PI * 2); g.stroke(); g.fillStyle = rgba('#fff2c0', a); for (let i = 0; i < 5; i++) { const an = f.t * 2.4 + (i / 5) * Math.PI * 2, r = 150 * (1 - k * 0.6), bx = x + Math.cos(an) * r, by = y - 60 + Math.sin(an) * r * 0.3; g.beginPath(); g.arc(bx, by, 14, an + 1.2, an + 5.1); g.arc(bx + Math.cos(an) * 5, by + Math.sin(an) * 2, 11, an + 5.1, an + 1.2, true); g.fill(); } }
-      else if (f.kind === 'routemap') { g.strokeStyle = rgba('#ffe7a6', a * 0.95); g.lineWidth = 5; g.setLineDash([16, 10]); g.lineDashOffset = -f.t * 50; g.beginPath(); g.moveTo(x - 90, y + 50); g.bezierCurveTo(x - 150, y - 20, x - 260, y + 60, x - 360, y - 10); g.stroke(); g.fillStyle = rgba('#ffe7a6', a); for (const [dx, dy] of [[-90, 50], [-360, -10]]) { g.beginPath(); g.arc(x + dx, y + dy, 8, 0, Math.PI * 2); g.fill(); } }
-      else if (f.kind === 'cards') { const img = this.decor[0]; if (img) for (let i = 0; i < 3; i++) { const p = Math.min(1, k * 1.4 - i * 0.12); if (p <= 0) continue; const cx = x + (i - 1) * 70, cy = y - 130 - Math.sin(p * Math.PI) * 120, w = 56 * Math.abs(Math.cos(p * Math.PI * 3)) + 8; g.globalAlpha = a; g.drawImage(img, cx - w / 2, cy - 40, w, 80); } }
-      else if (f.kind === 'holotable') { g.strokeStyle = rgba(ax, a * 0.9); g.lineWidth = 3; for (let i = 0; i < 3; i++) { const r = 28 + i * 26 + a * 20; g.beginPath(); for (let j = 0; j < 6; j++) { const an = (j / 6) * Math.PI * 2 + f.t * 0.6; const px = x + Math.cos(an) * r, py = y - 120 - i * 14 + Math.sin(an) * r * 0.35; j ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.stroke(); } }
+      else if (f.kind === 'gravity') { g.strokeStyle = rgba('#ffd36a', (1 - k) * 0.85); g.lineWidth = 4; g.beginPath(); g.ellipse(x, y - 60, 220 * (1 - k * 0.7), 220 * (1 - k * 0.7) * 0.3, 0, 0, Math.PI * 2); g.stroke(); }
+      else if (f.kind === 'routemap') {
+        // routes light up on the board's own parchment (decor-tactics-2 at 1300,586 h210), island to island
+        g.save(); g.globalCompositeOperation = 'source-over'; g.beginPath(); g.rect(1232, 434, 142, 101); g.clip();
+        const R: Pt[] = [[1252, 455], [1258, 506], [1306, 482], [1352, 456], [1346, 509]], seg = R.length - 1, reach = Math.min(1, k * 1.5) * seg;
+        const route = () => { g.beginPath(); g.moveTo(...R[0]); for (let i = 0; i < seg && i < reach; i++) { const u = Math.min(1, reach - i), [x0, y0] = R[i], [x1, y1] = R[i + 1]; g.lineTo(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u); } g.stroke(); };
+        g.lineCap = 'round'; g.strokeStyle = rgba('#5a300c', a * 0.55); g.lineWidth = 5; route();
+        g.shadowColor = rgba('#ffb030', a); g.shadowBlur = 10; g.strokeStyle = rgba('#ffe6a0', a); g.lineWidth = 3; g.setLineDash([8, 5]); g.lineDashOffset = -f.t * 30; route(); g.setLineDash([]);
+        for (let i = 0; i <= seg && i <= reach; i++) { const p = Math.min(1, reach - i + 1), r = 3 + 9 * (1 - p) + 2 * Math.sin(f.t * 6 + i); g.fillStyle = rgba('#fff1c4', a * (0.5 + 0.5 * p)); g.beginPath(); g.arc(R[i][0], R[i][1], Math.max(2, r * 0.5 + 2), 0, Math.PI * 2); g.fill(); g.strokeStyle = rgba('#ffd98a', a * (1 - p * 0.6)); g.lineWidth = 1.5; g.beginPath(); g.arc(R[i][0], R[i][1], r + 3, 0, Math.PI * 2); g.stroke(); }
+        g.restore(); }
+      else if (f.kind === 'cards') {
+        // three real Legends champion cards rise out of the orrery globe, fan out and turn face up
+        const back = this.momentArt.get('legends-card-back'), faces = ['kai', 'sora', 'vex'].map(n => this.momentArt.get(`legends-card-${n}`)), gx = 330, gy = 487;
+        if (back) { g.globalCompositeOperation = 'source-over'; for (let i = 0; i < 3; i++) {
+          const p = Math.min(1, Math.max(0, k * 1.7 - i * 0.14)); if (p <= 0) continue; const e = 1 - (1 - p) ** 3, cx = gx + (i - 1) * 96 * e, cy = gy - 52 - 132 * e + (i === 1 ? -16 * e : 0);
+          const turn = Math.min(1, Math.max(0, (p - 0.3) / 0.5)), sx = Math.cos(turn * Math.PI), img = sx > 0 ? back : faces[i] ?? back, cw = 60 * Math.max(0.05, Math.abs(sx)), chh = 90, fade = Math.min(1, (1 - k) * 4);
+          g.save(); g.globalAlpha = fade * Math.min(1, p * 3) * 0.35; g.globalCompositeOperation = 'lighter'; const beam = g.createLinearGradient(gx, gy, cx, cy); beam.addColorStop(0, 'rgba(190,150,255,0.9)'); beam.addColorStop(1, 'rgba(190,150,255,0)'); g.strokeStyle = beam; g.lineWidth = 14; g.beginPath(); g.moveTo(gx, gy); g.lineTo(cx, cy + chh / 2); g.stroke(); g.restore();
+          g.save(); g.translate(cx, cy); g.rotate((i - 1) * 0.14 * e); g.globalAlpha = fade * Math.min(1, p * 3); g.shadowColor = 'rgba(170,120,255,0.95)'; g.shadowBlur = 18; g.drawImage(img, -cw / 2, -chh / 2, cw, chh); g.restore();
+        } } }
+      else if (f.kind === 'holotable') {
+        // a scan sweeps the table's board (decor-convergence-3 at 1280,590) and a light column lifts the projection
+        const tx = 1280, ty = 486; for (let i = 0; i < 3; i++) { const p = (k * 1.4 - i * 0.18); if (p <= 0 || p >= 1) continue; g.strokeStyle = rgba('#8ff0ff', (1 - p) * a); g.lineWidth = 3; g.beginPath(); g.ellipse(tx, ty, 30 + p * 140, (30 + p * 140) * 0.3, 0, 0, Math.PI * 2); g.stroke(); }
+        const col = g.createLinearGradient(tx, ty, tx, ty - 150); col.addColorStop(0, rgba('#8ff0ff', a * 0.45)); col.addColorStop(1, rgba('#8ff0ff', 0)); g.fillStyle = col; g.beginPath(); g.moveTo(tx - 70, ty); g.lineTo(tx - 40, ty - 150); g.lineTo(tx + 40, ty - 150); g.lineTo(tx + 70, ty); g.closePath(); g.fill(); }
       else if (f.kind === 'creature') { g.fillStyle = rgba('#ffb4c8', a * 0.9); for (let i = 0; i < 5; i++) { const hx = x + (i - 2) * 26 + Math.sin(f.t * 3 + i) * 6, hy = y - 100 - k * 70 - i * 5; g.beginPath(); g.moveTo(hx, hy + 6); g.bezierCurveTo(hx - 12, hy - 6, hx - 4, hy - 12, hx, hy - 4); g.bezierCurveTo(hx + 4, hy - 12, hx + 12, hy - 6, hx, hy + 6); g.fill(); } }
       else if (f.kind === 'rally') { const bx = x + Math.sin(k * Math.PI * 3) * 180, by = y - 40 - Math.abs(Math.sin(k * Math.PI * 3)) * 130; for (let i = 0; i < 8; i++) { const pk = Math.max(0, k - i * 0.012), tx = x + Math.sin(pk * Math.PI * 3) * 180, ty = y - 40 - Math.abs(Math.sin(pk * Math.PI * 3)) * 130; g.fillStyle = rgba('#fff2c0', (1 - i / 8) * a); g.beginPath(); g.arc(tx, ty, 11 - i, 0, Math.PI * 2); g.fill(); } g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(bx, by, 11, 0, Math.PI * 2); g.fill(); }
       g.restore();
     }
   }
-  private drawSparks(g: CanvasRenderingContext2D, ax: string) { if (!this.sparks.length) return; g.save(); g.globalCompositeOperation = 'lighter'; for (const p of this.sparks) { g.fillStyle = rgba(p.kind ? ax : '#ffd69a', 1 - p.life / p.max); g.beginPath(); g.arc(p.x, p.y, p.s, 0, Math.PI * 2); g.fill(); } g.restore(); }
+  private drawSparks(g: CanvasRenderingContext2D) { if (!this.sparks.length) return; g.save(); g.globalCompositeOperation = 'lighter'; for (const p of this.sparks) { g.globalAlpha = 1 - p.life / p.max; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, Math.PI * 2); g.fill(); } g.restore(); }
 
   stats() { return { space: this.space?.id, images: imageCount(), sparks: this.sparks.length, fx: this.fx.length, time: this.time }; }
   destroy() {

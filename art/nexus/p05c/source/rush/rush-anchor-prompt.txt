@@ -1,0 +1,4 @@
+Original painted prop art for a 2D fantasy game, matching the attached reference plate exactly in painterly style, lighting direction (warm light from the left), and palette (dark forged stone, ember orange glow cracks, burnished gold trim).
+Subject: ONE "gravity anchor" pedestal seen from a slight high three-quarter front view, as an isolated object: a heavy waist-high octagonal plinth of dark obsidian stone bound with gold bands and engraved orbit rings, on its top a small gold cradle holding a floating sphere of compressed amber-gold light with a faint dark core. Nothing orbits it (no blades, no rings in the air).
+Background: perfectly flat solid pure magenta (#FF00FF) everywhere around the object; no floor, no cast shadow on the background, no glow halo bleeding into the magenta, no text, no border.
+The object stands upright, centred, fully inside the frame, filling about 75% of the image height, with clean silhouette edges.

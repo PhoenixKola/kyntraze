@@ -29,7 +29,7 @@ function read(kv: ReadKV, key: string): Read {
 const DERIVE: Record<GameId, (d: Record<string, unknown>) => DistrictStatus> = {
   rush: d => {
     const un = rec(d.unlocks), b = rec(d.b22), vf = Array.isArray(b.vexForms) ? b.vexForms : [];
-    const forms = 1 + Number(!!un.cometheart) + Number(!!un.stillfire) + Number(vf[0] === true) + Number(vf[1] === true) + Number(!!un.ren) + Number(!!b.renF2) + Number(!!un.sora) + Number(!!b.soraF2), ch = len(rec(b.chronicles).done);
+    const forms = 1 + Number(un.cometheart === true) + Number(un.stillfire === true) + Number(vf[0] === true) + Number(vf[1] === true) + Number(un.ren === true) + Number(b.renF2 === true) + Number(un.sora === true) + Number(b.soraF2 === true), ch = len(rec(b.chronicles).done);
     return lit('rush', forms > 1 ? forms : 0, forms > 1 ? `${forms} forms attuned` : 'Shrines dormant', ch ? `${ch} chronicle${ch === 1 ? '' : 's'} complete` : 'No chronicles complete yet');
   },
   tactics: d => {

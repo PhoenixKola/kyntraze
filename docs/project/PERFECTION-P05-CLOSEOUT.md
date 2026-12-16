@@ -241,3 +241,30 @@ Logs: `test-results/p05-closeout/c0/tourney/`. Same machine, real GPU (ANGLE D3D
 | `6d3f3d2` (current) | **fails**, 8.6 min | Identical: both stop at round 5, `cv-over` not visible on either client within 400 s |
 
 **Finding:** reproduced identically on both builds, so the failure predates Phase 05; it is not caused by P05's Convergence CSS/copy changes. The last recorded green run is B60 (`8db9140`); between B60 and `ba9e6d1`, B64/B64.2 registered the full hero roster into Convergence. Server rule read from `src/server/convergence/game.ts` and `net/protocol.ts`: an idle human gets a strike per unready prep, a bot takes the seat after `afkStrikes: 2`, and with no live human left prep shortens to 4 s and results to 0.6 s, so the table should end well inside 400 s. The online client switches to the end screen from the server's `over` message regardless of the eliminated overlay (`MatchScreen.finishOnline`). Root cause is C6 work: instrument phase/round/seat control/deadlines on the server and both clients, and bisect `8db9140..ba9e6d1` with the baseline worktree.
+
+## C1 — seven Nexus spaces (2026-12-16)
+
+Every space keeps its plate and gets authored layers (`src/nexus/layers.ts`, data only) that the city renderer sorts and draws (`src/nexus/render/layers.ts`). Layer classes: `back` (after the plate), `ground` (floor decals), `sort` (depth-sorted with actors), `front` (foreground occluders that fade to 35 % while the avatar or its target is behind them) and `glow` (additive light). Motions are deterministic functions of time with a per-layer seed (three incommensurate sines), so nothing in a scene moves in sync. Reduced effects freeze every motion at its rest pose (`calm: 'still'`) or drop purely decorative light (`calm: 'hide'`). Moments boost only the layers tied to them (`moment`, `boost`).
+
+New art: 19 ImageGen originals (flat magenta key for props, black for light, a new `luma` key for light elements that must read on bright floors), prompts and PROVENANCE beside them in `art/nexus/p05c/source/<space>/`. Runtime files are cut by `art/nexus/p05c/process.py`. Derived layers (lava cracks, plaza inlay, fountain and waterfall highlights, Legends card faces, Convergence holograms) come from existing art via `art/nexus/p05c/derive.py`. Both scripts write `public/art/nexus/p05c/manifest.json` (size, key, crop or world box, source). One rejected original is kept (`beasts-fern-try1.png`: magenta bled into the upper fronds).
+
+| Space | Signature mechanism | Secondary motion and layers |
+|---|---|---|
+| Plaza | Two rune rings turning in opposite directions on the compass (luma key, clipped off the raised dais); the compass moment speeds them up and lights the six gate paths | Floor-inlay glow, fountain water streaks and pool glints taken from the plate, lightfall column, planter occluders, hanging banners |
+| Combat Sanctum | Gravity anchor: five crescent blades orbiting on a tilted ellipse, depth-sorted so they pass behind and in front of the pedestal; the gravity moment spins them faster | Three lava-crack bands pulsing on their own rhythms, brazier flames, rift-altar energy, weapon-rack occluder |
+| Expedition Gate | Route map: the routes trace island to island across the board's parchment in gold when studied (clipped to the map) | Lamp post with the lantern on a pivot (its light swings with it), eight lantern blooms, campfire flame, glow and smoke, valley mist, crates occluder |
+| Dueling Observatory | Orrery: two rings around the globe, each split so its far half passes behind the globe | Card projection uses the real Legends card back and Kai, Sora and Vex champion art, rising, fanning and turning face up (fixes N12); lamp blooms, sky-orrery sun pulse, book-stack occluder |
+| Council Chamber | Holotable cycles three holograms built from real Convergence badges; the moment sweeps the board and lifts a light column | Two rim rings turning in opposite directions, sky-table ring, crystal blooms, pylon occluder |
+| Celestial Sanctuary | (C2: earned visitors alive on their perches) | Waterfall streaks scrolling down the painted falls, pond glints, lantern blooms, petals falling only from the two blossom canopies, fern occluders swaying |
+| Grand Stadium | Practice-rally ring with a glowing core; the rally moment boosts it | Hanging scoreboard that shows only the district's real save status (the launch panel's label and detail, e.g. "Not started / Fresh save"), floodlight blooms and beams from the real floodlights, crowd glints in the stands, barrier occluders, flag and banner cloth |
+
+Kept painted (by judgement): tactics awnings (a diagonal awning animated by strips reads as cloth sliding sideways), plaza sky isles (no clean cut-outs).
+
+Defects: N01 (burst colour), N02 (enter ownership), N08 (no-op flags ambient removed; arena gets glints), N09 (vignette cached), N10 (prompt clamped; checked at 640x360 and 2560x1080), N12 (card art) fixed. N03 to N07 and N11 (motion, patrol, creatures, hosts, companions) are C2. Rush district status now counts a form only when the save says `true`, like the Rush loader (a malformed string no longer lights a shrine).
+
+Collision: the lamp post, campfire, orrery, battle table and rally ring now block like the anchor and altar. The Legends card spot moved to (330, 640) and the rally spot to (436, 700) so both stay outside the props; the unit test still proves every anchor, spot, host and portal walkable and reachable.
+
+Checks: `src/tests/nexus` 30 tests, including every layer and moment image shipped, unique ids, paired ring halves and the strict Rush status; full unit suite 2359 passed, 12 skipped; typecheck clean. Browser evidence:
+- `p05c-dev-districts`: entry, moment and reduced effects for all seven spaces;
+- `p05c-dev-film`: seven normal-speed walk-throughs driven by keyboard (walk to the signature piece, press E, walk to the portal, walk out; every leg reached its goal, with no page errors);
+- nearest-target prompt on screen in every space at 640x360 and 2560x1080.

@@ -1,0 +1,470 @@
+{
+ "generator": "ImageGen via scripts/gen-image.py (Codex bridge); originals and prompts in art/nexus/p05c/source/<space>/",
+ "items": {
+  "arena-barrier.webp": {
+   "bytes": 46162,
+   "crop": [
+    68,
+    54,
+    2107,
+    670
+   ],
+   "h": 240,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/arena/arena-barrier.png",
+   "w": 789,
+   "worldHeight": 120
+  },
+  "arena-scoreboard.webp": {
+   "bytes": 21436,
+   "crop": [
+    24,
+    0,
+    1997,
+    747
+   ],
+   "h": 200,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/arena/arena-scoreboard.png",
+   "w": 528,
+   "worldHeight": 100
+  },
+  "beasts-falls-0.webp": {
+   "bytes": 2200,
+   "h": 164,
+   "key": "black",
+   "source": "derived from public/art/nexus/beasts.webp (bright water pixels)",
+   "w": 70,
+   "worldBox": [
+    796,
+    166,
+    866,
+    330
+   ]
+  },
+  "beasts-falls-1.webp": {
+   "bytes": 974,
+   "h": 52,
+   "key": "black",
+   "source": "derived from public/art/nexus/beasts.webp (bright water pixels)",
+   "w": 60,
+   "worldBox": [
+    362,
+    372,
+    422,
+    424
+   ]
+  },
+  "beasts-falls-2.webp": {
+   "bytes": 598,
+   "h": 58,
+   "key": "black",
+   "source": "derived from public/art/nexus/beasts.webp (bright water pixels)",
+   "w": 52,
+   "worldBox": [
+    1274,
+    368,
+    1326,
+    426
+   ]
+  },
+  "beasts-fern.webp": {
+   "bytes": 137280,
+   "crop": [
+    20,
+    20,
+    1756,
+    867
+   ],
+   "h": 440,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/beasts/beasts-fern.png",
+   "w": 899,
+   "worldHeight": 220
+  },
+  "beasts-ponds.webp": {
+   "bytes": 3056,
+   "h": 74,
+   "key": "black",
+   "source": "derived from public/art/nexus/beasts.webp (bright water pixels)",
+   "w": 1010,
+   "worldBox": [
+    330,
+    372,
+    1340,
+    446
+   ]
+  },
+  "conv-bloom.webp": {
+   "bytes": 1758,
+   "h": 240,
+   "key": "black",
+   "source": "tactics-bloom.webp re-tinted cool",
+   "w": 251
+  },
+  "conv-holo-0.webp": {
+   "bytes": 8956,
+   "h": 160,
+   "key": "black",
+   "source": "hologram of public/art/convergence/badges/b1.webp",
+   "w": 160
+  },
+  "conv-holo-1.webp": {
+   "bytes": 8312,
+   "h": 160,
+   "key": "black",
+   "source": "hologram of public/art/convergence/badges/b2.webp",
+   "w": 160
+  },
+  "conv-holo-2.webp": {
+   "bytes": 8610,
+   "h": 160,
+   "key": "black",
+   "source": "hologram of public/art/convergence/badges/b3.webp",
+   "w": 160
+  },
+  "conv-holoring.webp": {
+   "bytes": 13490,
+   "crop": [
+    13,
+    14,
+    1237,
+    1227
+   ],
+   "h": 340,
+   "key": "black",
+   "source": "art/nexus/p05c/source/convergence/conv-holoring.png",
+   "w": 343,
+   "worldHeight": 170
+  },
+  "legends-card-back.webp": {
+   "bytes": 20668,
+   "h": 288,
+   "key": "none",
+   "source": "public/art/legends/card_back.webp",
+   "w": 192
+  },
+  "legends-card-kai.webp": {
+   "bytes": 25356,
+   "h": 288,
+   "key": "none",
+   "source": "public/art/legends/card_back.webp framing public/art/legends/cards/kai_champion.webp",
+   "w": 192
+  },
+  "legends-card-sora.webp": {
+   "bytes": 23308,
+   "h": 288,
+   "key": "none",
+   "source": "public/art/legends/card_back.webp framing public/art/legends/cards/sora_champion.webp",
+   "w": 192
+  },
+  "legends-card-vex.webp": {
+   "bytes": 23476,
+   "h": 288,
+   "key": "none",
+   "source": "public/art/legends/card_back.webp framing public/art/legends/cards/vex_champion.webp",
+   "w": 192
+  },
+  "legends-orrery-base.webp": {
+   "bytes": 24628,
+   "crop": [
+    177,
+    73,
+    929,
+    1323
+   ],
+   "h": 350,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/legends/legends-orrery-base.png",
+   "w": 211,
+   "worldHeight": 175
+  },
+  "legends-orrery-ring.webp": {
+   "bytes": 20788,
+   "crop": [
+    7,
+    46,
+    1235,
+    1177
+   ],
+   "h": 280,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/legends/legends-orrery-ring.png",
+   "w": 304,
+   "worldHeight": 140
+  },
+  "plaza-falls-0.webp": {
+   "bytes": 3684,
+   "h": 100,
+   "key": "black",
+   "source": "derived from public/art/nexus/plaza.webp (bright water pixels)",
+   "w": 220,
+   "worldBox": [
+    700,
+    150,
+    920,
+    250
+   ]
+  },
+  "plaza-falls-1.webp": {
+   "bytes": 5088,
+   "h": 76,
+   "key": "black",
+   "source": "derived from public/art/nexus/plaza.webp (bright water pixels)",
+   "w": 400,
+   "worldBox": [
+    610,
+    250,
+    1010,
+    326
+   ]
+  },
+  "plaza-glyphring.webp": {
+   "bytes": 309772,
+   "crop": [
+    46,
+    15,
+    1202,
+    1218
+   ],
+   "h": 1209,
+   "key": "luma",
+   "source": "art/nexus/p05c/source/plaza/plaza-glyphring.png",
+   "w": 1162,
+   "worldHeight": 640
+  },
+  "plaza-inlay-0.webp": {
+   "bytes": 4534,
+   "h": 265,
+   "key": "black",
+   "source": "derived from public/art/nexus/plaza.webp (bright crack pixels)",
+   "w": 800,
+   "worldBox": [
+    0,
+    370,
+    1600,
+    900
+   ]
+  },
+  "plaza-lightfall.webp": {
+   "bytes": 13336,
+   "crop": [
+    145,
+    0,
+    569,
+    2172
+   ],
+   "h": 670,
+   "key": "black",
+   "source": "art/nexus/p05c/source/plaza/plaza-lightfall.png",
+   "w": 133,
+   "worldHeight": 335
+  },
+  "plaza-planter.webp": {
+   "bytes": 99342,
+   "crop": [
+    89,
+    38,
+    1097,
+    1258
+   ],
+   "h": 600,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/plaza/plaza-planter.png",
+   "w": 496,
+   "worldHeight": 300
+  },
+  "plaza-ponds.webp": {
+   "bytes": 3768,
+   "h": 46,
+   "key": "black",
+   "source": "derived from public/art/nexus/plaza.webp (bright water pixels)",
+   "w": 565,
+   "worldBox": [
+    530,
+    290,
+    1095,
+    336
+   ]
+  },
+  "rush-altar.webp": {
+   "bytes": 30214,
+   "crop": [
+    122,
+    110,
+    1416,
+    876
+   ],
+   "h": 240,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/rush/rush-altar.png",
+   "w": 404,
+   "worldHeight": 120
+  },
+  "rush-anchor.webp": {
+   "bytes": 33098,
+   "crop": [
+    291,
+    60,
+    1015,
+    1121
+   ],
+   "h": 380,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/rush/rush-anchor.png",
+   "w": 260,
+   "worldHeight": 190
+  },
+  "rush-blade.webp": {
+   "bytes": 5098,
+   "crop": [
+    232,
+    21,
+    1209,
+    1031
+   ],
+   "h": 108,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/rush/c0-check-blade.png",
+   "w": 104,
+   "worldHeight": 54
+  },
+  "rush-cracks-0.webp": {
+   "bytes": 5876,
+   "h": 260,
+   "key": "black",
+   "source": "derived from public/art/nexus/rush.webp (bright crack pixels)",
+   "w": 280,
+   "worldBox": [
+    0,
+    380,
+    560,
+    900
+   ]
+  },
+  "rush-cracks-1.webp": {
+   "bytes": 1392,
+   "h": 260,
+   "key": "black",
+   "source": "derived from public/art/nexus/rush.webp (bright crack pixels)",
+   "w": 280,
+   "worldBox": [
+    520,
+    380,
+    1080,
+    900
+   ]
+  },
+  "rush-cracks-2.webp": {
+   "bytes": 2886,
+   "h": 260,
+   "key": "black",
+   "source": "derived from public/art/nexus/rush.webp (bright crack pixels)",
+   "w": 280,
+   "worldBox": [
+    1040,
+    380,
+    1600,
+    900
+   ]
+  },
+  "rush-flame.webp": {
+   "bytes": 5480,
+   "crop": [
+    261,
+    24,
+    902,
+    1298
+   ],
+   "h": 240,
+   "key": "black",
+   "source": "art/nexus/p05c/source/rush/rush-flame.png",
+   "w": 121,
+   "worldHeight": 120
+  },
+  "rush-riftglow.webp": {
+   "bytes": 3816,
+   "crop": [
+    226,
+    30,
+    747,
+    1495
+   ],
+   "h": 240,
+   "key": "black",
+   "source": "art/nexus/p05c/source/rush/rush-riftglow.png",
+   "w": 86,
+   "worldHeight": 120
+  },
+  "tactics-bloom.webp": {
+   "bytes": 1638,
+   "crop": [
+    317,
+    67,
+    1204,
+    914
+   ],
+   "h": 240,
+   "key": "black",
+   "source": "art/nexus/p05c/source/tactics/tactics-bloom.png",
+   "w": 251,
+   "worldHeight": 120
+  },
+  "tactics-lantern.webp": {
+   "bytes": 4088,
+   "crop": [
+    239,
+    61,
+    784,
+    1410
+   ],
+   "h": 120,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/tactics/tactics-lantern.png",
+   "w": 49,
+   "worldHeight": 60
+  },
+  "tactics-mist.webp": {
+   "bytes": 47146,
+   "crop": [
+    72,
+    166,
+    2095,
+    538
+   ],
+   "h": 160,
+   "key": "luma",
+   "source": "art/nexus/p05c/source/tactics/tactics-mist.png",
+   "w": 859,
+   "worldHeight": 80
+  },
+  "tactics-post.webp": {
+   "bytes": 16440,
+   "crop": [
+    56,
+    24,
+    823,
+    1612
+   ],
+   "h": 400,
+   "key": "magenta",
+   "source": "art/nexus/p05c/source/tactics/tactics-post.png",
+   "w": 194,
+   "worldHeight": 200
+  },
+  "tactics-smoke.webp": {
+   "bytes": 11188,
+   "crop": [
+    287,
+    0,
+    746,
+    1497
+   ],
+   "h": 300,
+   "key": "luma",
+   "source": "art/nexus/p05c/source/tactics/tactics-smoke.png",
+   "w": 93,
+   "worldHeight": 150
+  }
+ }
+}
