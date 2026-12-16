@@ -66,6 +66,7 @@ function Inspector({ id, save, everything, onSave, onClose }: { id: string; save
     <h2>{c.name}</h2>
     {!zoom && <div className="lg-inspect-row"><CardFace card={id} className="big"/><div>
         <p><Ic n={`ra_${c.rarity}`}/> <b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
+        <p className="lg-rules-full" data-testid="lg-rules-full">{c.text}</p>
         <ul>{c.boost && <li><b>{c.boost.with ? 'Linked' : 'Awakened'}</b> {c.boost.text}</li>}{keywordsIn(c).map(k => <li key={k.name}><b>{k.name}</b> {k.text}</li>)}</ul>
         <p data-testid="lg-owned">Owned {have} of {cap(id)}</p>
         {!everything && <><button type="button" className="lg-btn primary" disabled={!tried.ok} onClick={() => { if (tried.ok) onSave(tried.save); }} data-testid="lg-craft">CRAFT A COPY · {price(id)}</button>{!tried.ok && <small data-testid="lg-craft-why">{tried.why}</small>}</>}
