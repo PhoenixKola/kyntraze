@@ -49,3 +49,31 @@
 @media (prefers-reduced-motion: reduce) { .rx-bg, .rx-motes i, .rx-panel, .rx-stat, .rx-crest { animation: none !important; } .rx-btn::after { display: none; } }
 /* P05 M5: the results body scrolls on purpose; a bottom fade says so while more is below */
 .rx-scroll[data-more="1"] { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.6em), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 2.6em), transparent); }
+/* P05 closeout C3: the results become a ledger on the right and the left becomes a lit stage with the hero's real sprite (victory pose, or the Death
+   clip held on the fallen frame; the co-op partner beside them). Only where there is room: below 900x520 the stage hides and the ledger is full width. */
+.rx-stage { display: none; }
+@media (min-width: 900px) and (min-height: 520px) {
+  .rx { justify-content: flex-end; --ledger: min(900px, 67vw); }
+  .rx-title { white-space: nowrap; font-size: max(22px, calc(30 * var(--u))); } .rx-btn.gold { min-width: 0; }
+  .rx-panel { width: var(--ledger); margin-right: clamp(0px, 1.5vw, 28px); }
+  .rx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rx-stage { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: calc(100% - var(--ledger) - clamp(0px, 1.5vw, 28px)); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 13vh; pointer-events: none; }
+  .rx-shaft { position: absolute; left: 50%; top: -10%; width: 46%; height: 92%; transform: translateX(-50%); background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ac) 16%, transparent) 55%, color-mix(in srgb, var(--ac) 26%, transparent)); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); filter: blur(6px); opacity: .9; animation: rx-shaft 7s ease-in-out infinite alternate; }
+  .rx.lost .rx-shaft { background: linear-gradient(180deg, transparent, rgba(120, 190, 200, .08) 55%, rgba(217, 130, 74, .16)); }
+  .rx-plinth { position: absolute; left: 50%; bottom: -30px; width: min(360px, 110%); height: 60px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--ac) 42%, transparent), color-mix(in srgb, var(--ac) 12%, transparent) 62%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac) 40%, transparent) inset; }
+  .rx-plinth::after { content: ''; position: absolute; inset: 10px 14%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ac) 55%, transparent); animation: rx-ring 4.5s ease-in-out infinite; }
+  .rx-cast { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 0; }
+  .rx .rx-cast .res-pose { position: relative; left: auto; bottom: auto; display: block; transform: scale(var(--pose-s, 2)); transform-origin: 50% 100%; margin: 0 calc((var(--pose-s, 2) - 1) * var(--w, 60px) / 2); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ac) 45%, transparent)) drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
+  .rx-stage.duo .rx-cast .res-pose { --pose-s: 1.5; }
+  .rx-stage.duo .rx-cast .res-pose.partner { position: absolute; left: 50%; bottom: 16px; margin: 0; z-index: -1; transform: translateX(-98%) scale(calc(var(--pose-s, 1.5) * .88)); }
+  .rx-stage.duo .rx-cast .res-pose:not(.partner) { transform: translateX(24%) scale(var(--pose-s, 1.5)); } .rx-stage.duo .rx-cast .res-pose.partner { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--cool) 40%, transparent)) brightness(.92); }
+  .rx.lost .rx-cast .res-pose { filter: drop-shadow(0 0 10px rgba(120, 200, 210, .35)) saturate(.7) brightness(.82); }
+  .rx-stage-name { position: relative; margin: 44px 0 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .rx-stage-name b { font-size: calc(26 * var(--u)); letter-spacing: .18em; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .6), 0 0 18px color-mix(in srgb, var(--ac) 50%, transparent); }
+  .rx-stage-name span { font-size: max(10px, calc(11 * var(--u))); letter-spacing: .3em; color: var(--ac); }
+  @media (max-width: 1100px) { .rx-stage.duo .rx-cast .res-pose.partner { transform: translateX(-74%) scale(calc(var(--pose-s, 1.5) * .88)); } .rx-stage.duo .rx-cast .res-pose:not(.partner) { transform: translateX(16%) scale(var(--pose-s, 1.5)); } }
+  @media (max-height: 760px) { .rx .rx-cast .res-pose { --pose-s: 1.6; } .rx-stage.duo .rx-cast .res-pose { --pose-s: 1.4; } }
+}
+@keyframes rx-shaft { from { opacity: .7; } to { opacity: 1; } }
+@keyframes rx-ring { 0%, 100% { transform: scale(.92); opacity: .5; } 50% { transform: scale(1.04); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rx-shaft, .rx-plinth::after { animation: none !important; } }

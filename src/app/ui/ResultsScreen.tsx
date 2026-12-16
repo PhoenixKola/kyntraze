@@ -27,7 +27,11 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
   const od = s.ody, stats: [string, string | number, string?][] = [['TIME', roundedTime(s.seconds)], ['LEVEL', s.level], ['ELIMS', s.kills], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length] : ['BOSSES', `${s.bosses}/2`], ['ARENA', s.arenaName.replace(/^THE /, ''), 'wide'], ['SEED', s.seed, 'wide']];
   return <div className={`overlay results-overlay rx ${won ? 'won' : 'lost'}`} data-testid="results-screen" data-outcome={won ? 'victory' : 'defeat'}>
     <div className="rx-bg" style={{ backgroundImage: `url(${base}ui/${won ? 'victory-key' : 'defeat-key'}.webp)` }} aria-hidden="true"/><div className="rx-shade" aria-hidden="true"/><div className="rx-motes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
-    {won && <VictoryPoseView hero={s.hero} form={s.bestForm}/>}
+    <aside className={`rx-stage ${s.partner ? 'duo' : ''}`} aria-hidden="true">
+      <i className="rx-shaft"/>
+      <div className="rx-cast"><i className="rx-plinth"/>{s.partner && <HeroPose hero={s.partner.hero} form={s.partner.form} won={won} partner/>}<HeroPose hero={s.hero} form={s.bestForm} won={won}/></div>
+      <p className="rx-stage-name"><b>{s.partner ? `${heroName} & ${HERO_BY_ID[s.partner.hero].name}` : heroName}</b><span>{won ? 'STANDING AT THE SEAM' : 'THE ZONE WAS LOST'} · LV {s.level}</span></p>
+    </aside>
     <section className="rx-panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <ModalX onClose={onHome} label="Back to the Fracture Nexus"/>
       <i className="rx-corner a" aria-hidden="true"/><i className="rx-corner b" aria-hidden="true"/><i className="rx-corner c" aria-hidden="true"/><i className="rx-corner d" aria-hidden="true"/>
@@ -76,8 +80,29 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
   </div>;
 }
 
-/** The hero's real in-game pose for the form reached (authored sheet frames, looped ping-pong). Hidden on short screens by CSS so the action footer always fits. */
-function VictoryPoseView({ hero, form }: { hero: string; form: number }) {
+/** The hero's real sprite on the results stage: on a win the pose for the form reached (authored Victory clip, or held Transform/Sphere frames, looped
+ *  ping-pong); on a loss the Idle loop under the stage's cold light. Hidden on short or narrow screens by CSS so the action footer always fits. */
+function HeroPose({ hero, form, won, partner }: { hero: string; form: number; won: boolean; partner?: boolean }) {
+  return won ? <VictoryPoseView hero={hero} form={form} partner={partner}/> : <DefeatPoseView hero={hero} form={form} partner={partner}/>;
+}
+function DefeatPoseView({ hero, form, partner }: { hero: string; form: number; partner?: boolean }) {
+  const [st, setSt] = useState<{ url: string; w: number; h: number; n: number; fps: number } | null>(null), [i, setI] = useState(0);
+  useEffect(() => {
+    let dead = false; const root = victoryPoseFor(hero, form).root;
+    fetch(`${base}art/${root}/south/manifest.json`).then(r => r.json()).then(m => {
+      const a = m.animations?.Idle; if (dead || !a) return;
+      setSt({ url: `${base}art/${root}/south/${a.sheet}`, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, n: a.frames, fps: Math.min(10, a.fps ?? 8) });
+    }).catch(() => undefined);
+    return () => { dead = true; };
+  }, [hero, form]);
+  useEffect(() => {
+    if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let k = 0; const t = window.setInterval(() => { k = (k + 1) % st.n; setI(k); }, 1000 / st.fps); return () => window.clearInterval(t);
+  }, [st]);
+  if (!st) return null;
+  return <div className={`res-pose defeat ${partner ? 'partner' : ''}`} data-testid={partner ? 'defeat-pose-partner' : 'defeat-pose'} style={{ width: st.w, height: st.h, ['--w' as string]: `${st.w}px`, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>;
+}
+function VictoryPoseView({ hero, form, partner }: { hero: string; form: number; partner?: boolean }) {
   const [st, setSt] = useState<{ url: string; w: number; h: number; n: number; from: number; to: number; fps: number; intro: number } | null>(null), [i, setI] = useState(0);
   useEffect(() => {
     let dead = false; const p = victoryPoseFor(hero, form);
@@ -89,5 +114,5 @@ function VictoryPoseView({ hero, form }: { hero: string; form: number }) {
   }, [hero, form]);
   useEffect(() => { if (!st || st.to <= st.from) return; let dir = 1, k = st.intro, entered = st.intro >= st.from; const t = window.setInterval(() => { k += dir; if (!entered) { if (k >= st.from) { k = st.from; entered = true; } } else if (k >= st.to) { k = st.to; dir = -1; } else if (k <= st.from) { k = st.from; dir = 1; } setI(k); }, 1000 / st.fps); return () => window.clearInterval(t); }, [st]);
   if (!st) return null;
-  return <div className="res-pose" data-testid="victory-pose" data-form={form} aria-hidden="true" style={{ width: st.w, height: st.h, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>;
+  return <div className={`res-pose ${partner ? 'partner' : ''}`} data-testid={partner ? 'victory-pose-partner' : 'victory-pose'} data-form={form} aria-hidden="true" style={{ width: st.w, height: st.h, ['--w' as string]: `${st.w}px`, backgroundImage: `url(${st.url})`, backgroundSize: `${st.n * st.w}px ${st.h}px`, backgroundPosition: `-${i * st.w}px 0` }}/>;
 }
