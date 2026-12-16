@@ -20,11 +20,11 @@ CLIPS = {
  "Ult": dict(fps=18, loop=False, frames=seq(("p5_1", 4, 0, -2), ("p5_2", 4, 0, -5), ("p5_3", 1, 0, -8), ("p5_3", 6, 0, -9), ("p5_4", 3, 0, 1), ("p5_4", 4, 0, 0), (I2, 3), (I, 3)), events={"gather_start": 0, "release": 8, "hold": 9, "hold_end": 14, "recover_start": 22, "interruptible_from": 25}),
  "Dash": dict(fps=22, loop=False, frames=seq(("p1_5", 1), ("p1_5", 1, 0, 1), ("p1_6", 1, 0, -1), ("p1_6", 1, 0, -3), ("p1_6", 1, 0, -4), ("p1_6", 1, 0, -3), ("p1_6", 1, 0, -2), ("p1_5", 1, 0, 1), ("p1_5", 2)), events={"anticipation_start": 0, "burst_start": 2, "travel_end": 6, "recover_start": 7}),
  "Hurt": dict(fps=20, loop=False, frames=seq(("p1_3", 1), ("p1_3", 1, 0, -1), ("p1_3", 1), ("p1_4", 1), ("p1_4", 2, 0, 1), ("p1_4", 2, 0, 2), (I2, 1, 0, 1), (I2, 1), (I, 2)), events={"impact": 0, "interruptible_from": 8}),
- "Death": dict(fps=14, loop=False, frames=seq(("p5_5", 3), ("p5_6", 4), ("p5_7", 4), ("p5_8", 7)), events={"hit": 0, "ground_contact": 7, "settled": 11}, terminal="hold_last_frame"),
- "Victory": dict(fps=10, loop=True, frames=bob(seq(("p1_8", 8), (I2, 4), ("p1_8", 4)), 1, 16), events={}),
+ "Death": dict(fps=14, loop=False, frames=seq(("p5_5", 2), ("p9_1", 2), ("p9_2", 2), ("p5_6", 1), ("p5_7", 1), ("p9_3", 2), ("p9_4", 1), ("p5_8", 7)), events={"hit": 0, "ground_contact": 7, "settled": 11}, terminal="hold_last_frame"),
+ "Victory": dict(fps=10, loop=True, frames=bob(seq(("p1_8", 5), ("p9_7", 2), ("p9_8", 4), ("p9_7", 2), ("p1_8", 3)), 1, 16), events={}),
  "Walk": dict(fps=9, loop=True, frames=seq(*[(f"p8_{i}", 1) for i in range(1, 9)]), events={"foot_contact_near": 0, "foot_contact_far": 4}),
  "RunStrike": dict(fps=14, loop=True, frames=seq(*[(f"p7_{i}", 1) for i in range(1, 9)]), events={"foot_contact_near": 0, "foot_contact_far": 4}),
- "Fly": dict(fps=10, loop=True, frames=seq(("p5_2", 3, 0, -2), ("p5_2", 3, 0, -4), ("p5_3", 3, 0, -3), ("p5_2", 3, 0, -1)), events={}),
+ "Fly": dict(fps=10, loop=True, frames=seq(("p9_5", 3, 0, -2), ("p9_6", 3, 0, -4), ("p9_6", 3, 0, -3), ("p9_5", 3, 0, -1)), events={}),
  "Fuse": dict(fps=16, loop=False, frames=seq(("p6_5", 5), ("p6_6", 6, 0, -1), ("p6_7", 6, 0, -6), ("p6_8", 5, 0, -3), (I, 2)), events={"gather_start": 0, "fuse_commit": 11, "interruptible_from": 22}),
 }
 # Transform: frames before form_commit use the PREVIOUS form's costume (prev poses), the commit frame and after use this form's

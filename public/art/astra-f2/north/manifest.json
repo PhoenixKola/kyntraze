@@ -202,10 +202,10 @@
     "settled": 11
    },
    "frame_width": 161,
-   "frame_height": 133,
+   "frame_height": 145,
    "origin_px": [
-    80.0,
-    131.0
+    80,
+    139
    ],
    "terminal": "hold_last_frame"
   },
@@ -218,10 +218,10 @@
    "blender_action": "Victory",
    "events": {},
    "frame_width": 111,
-   "frame_height": 153,
+   "frame_height": 155,
    "origin_px": [
-    53.0,
-    148.0
+    53,
+    148
    ]
   },
   "RunStrike": {
@@ -251,10 +251,10 @@
    "blender_action": "Fly",
    "events": {},
    "frame_width": 130,
-   "frame_height": 155,
+   "frame_height": 157,
    "origin_px": [
-    63.0,
-    148.0
+    63,
+    150
    ]
   },
   "Fuse": {

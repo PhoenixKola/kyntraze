@@ -51,20 +51,34 @@ for cid in ids:
         p = f'{SRC}/{cid}_s{st}.png'
         if not os.path.exists(p): print('missing', p); continue
         im = Image.open(p); W, H = im.size; cw, ch = W // 4, H // 4; k = FW / cw; fw, fh = FW, round(ch * k); cells = []
+        M = cw // 8 if cid in MAGENTA else 0; MK = round(M * k)   # P06: magenta sheets are cut with a margin so a pose that crosses its source cell line stays whole
+        padded = Image.new('RGB', (W + 2 * M, H + 2 * M), (255, 0, 255)); padded.paste(im.convert('RGB'), (M, M))
         for i in range(16):
-            c, r = i % 4, i // 4; cr = im.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)); s = keymag(cr) if cid in MAGENTA else tidy(flood(cr, thr=THR.get(cid, 26), enclosed=900)); cells.append(s.resize((fw, fh), Image.LANCZOS))
+            c, r = i % 4, i // 4
+            if M:
+                cr = keymag(padded.crop((c * cw, r * ch, (c + 1) * cw + 2 * M, (r + 1) * ch + 2 * M))); a = np.array(cr); lab, n = ndimage.label(a[..., 3] > 20)
+                for j, (yy, xx) in enumerate(ndimage.center_of_mass(a[..., 3] > 20, lab, range(1, n + 1)) if n else []):
+                    if not (M <= xx < M + cw and M <= yy < M + ch): a[..., 3][lab == j + 1] = 0   # a neighbour's art reaching into the margin
+                s = Image.fromarray(a, 'RGBA')
+            else: s = tidy(flood(im.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)), thr=THR.get(cid, 26), enclosed=900))
+            cells.append(s.resize((fw + 2 * MK, fh + 2 * MK), Image.LANCZOS))
         cells = cells if cid in MAGENTA else [defringe(c, DF.get(cid, 80), blob=BLOB.get(cid)) for c in cells]
         cells = [c.filter(ImageFilter.UnsharpMask(radius=1.2, percent=110, threshold=2)) for c in cells]
         cents = []
         for s in cells:
-            al = np.asarray(s)[..., 3].astype(float); ys, xs = np.mgrid[0:fh, 0:fw]; t = al.sum() or 1; cents.append(((al * xs).sum() / t, (al * ys).sum() / t))
-        cx = float(np.median([c[0] for c in cents[:12]])); cy = float(np.median([c[1] for c in cents[:12]])); sheet = Image.new('RGBA', (fw * 4, fh * 4), (0, 0, 0, 0))
+            al = np.asarray(s)[..., 3].astype(float); ys, xs = np.mgrid[0:s.height, 0:s.width]; t = al.sum() or 1; cents.append(((al * xs).sum() / t - MK, (al * ys).sum() / t - MK))
+        cx = float(np.median([c[0] for c in cents[:12]])); cy = float(np.median([c[1] for c in cents[:12]]))
+        old = man.get(f'{cid}_s{st}')
+        if old and (old['fw'], old['fh']) == (fw, fh): cx, cy = float(old['px']), float(old['py'])   # P06: a re-cut keeps the shipped pivot, so placement in every mode is unchanged
+        sheet = Image.new('RGBA', (fw * 4, fh * 4), (0, 0, 0, 0))
         for i, s in enumerate(cells):
             dx, dy = round(cx - cents[i][0]), round(cy - cents[i][1])
             box = s.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
-            if box and box[0] > 0 and box[1] > 0 and box[2] < fw and box[3] < fh:   # a pose already cut in the source keeps its shift
-                dx, dy = max(-box[0], min(fw - box[2], dx)), max(-box[1], min(fh - box[3], dy))   # P06: centre the pose, but never push its art past the cell
-            fr = Image.new('RGBA', (fw, fh), (0, 0, 0, 0)); fr.paste(s, (dx, dy), s); sheet.paste(fr, ((i % 4) * fw, (i // 4) * fh))
+            if box and box[0] > 0 and box[1] > 0 and box[2] < s.width and box[3] < s.height:   # a pose already cut in the source keeps its shift
+                b = (box[0] - MK, box[1] - MK, box[2] - MK, box[3] - MK)
+                if b[2] - b[0] <= fw: dx = max(-b[0], min(fw - b[2], dx))   # P06: centre the pose, but never push its art past the cell
+                if b[3] - b[1] <= fh: dy = max(-b[1], min(fh - b[3], dy))
+            fr = Image.new('RGBA', (fw, fh), (0, 0, 0, 0)); fr.paste(s, (dx - MK, dy - MK), s); sheet.paste(fr, ((i % 4) * fw, (i // 4) * fh))
         os.makedirs(NAT, exist_ok=True); sheet.save(f'{NAT}/{cid}_s{st}.webp', 'WEBP', quality=88, method=6, exact=True)
         man[f'{cid}_s{st}'] = {'fw': fw, 'fh': fh, 'cols': 4, 'rows': 4, 'px': round(cx), 'py': round(cy)}
         if cid == 'orvath':

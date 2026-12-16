@@ -148,11 +148,11 @@
     "ground_contact": 10,
     "settled": 14
    },
-   "frame_width": 173,
-   "frame_height": 172,
+   "frame_width": 174,
+   "frame_height": 176,
    "origin_px": [
-    88.0,
-    164.0
+    89,
+    168
    ],
    "terminal": "hold_last_frame",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -173,10 +173,10 @@
     "interruptible_from": 10
    },
    "frame_width": 122,
-   "frame_height": 166,
+   "frame_height": 192,
    "origin_px": [
-    63.0,
-    164.0
+    63,
+    190
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -192,10 +192,10 @@
     "hold": 8
    },
    "frame_width": 122,
-   "frame_height": 166,
+   "frame_height": 185,
    "origin_px": [
-    64.0,
-    164.0
+    64,
+    183
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

@@ -202,10 +202,10 @@
     "settled": 11
    },
    "frame_width": 167,
-   "frame_height": 137,
+   "frame_height": 143,
    "origin_px": [
-    83.0,
-    138.0
+    83,
+    138
    ],
    "terminal": "hold_last_frame"
   },
@@ -218,10 +218,10 @@
    "blender_action": "Victory",
    "events": {},
    "frame_width": 94,
-   "frame_height": 152,
+   "frame_height": 155,
    "origin_px": [
-    43.0,
-    147.0
+    43,
+    147
    ]
   },
   "RunStrike": {
@@ -253,8 +253,8 @@
    "frame_width": 131,
    "frame_height": 159,
    "origin_px": [
-    65.0,
-    150.0
+    65,
+    150
    ]
   },
   "Fuse": {

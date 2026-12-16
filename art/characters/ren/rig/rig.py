@@ -12,7 +12,8 @@ FORM = os.environ.get("KAI_FORM", "")
 PARTS_DIR = os.path.join(V5, "parts")
 PAD_TOP = int(os.environ.get("KAI_PAD_TOP", "0"))   # Form II: extra canvas headroom for the taller hair (0 = unchanged)
 PAD_LEFT = int(os.environ.get("KAI_PAD_LEFT", "0"))
-CANVAS = (160 + PAD_LEFT, 176 + PAD_TOP)
+PAD_RIGHT = int(os.environ.get("KAI_PAD_RIGHT", "0"))   # P06: room on the right for sideways falls (content keeps its left-based coordinates)
+CANVAS = (160 + PAD_LEFT + PAD_RIGHT, 176 + PAD_TOP)
 REF_OFFSET = (20 + PAD_LEFT, 12 + PAD_TOP)                     # reference px (0,0) -> canvas px
 ROOT_REF = (38.0, 152.0)                  # ground point midway between the two soles (near sole y159, far sole y146)
 
