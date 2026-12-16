@@ -10,11 +10,14 @@ import { buildMesh, buildRig, skin, solve, type Landmarks, type Mesh, type Rig }
 import { pose } from './clips';
 
 const PAD_X = 0.1, PAD_TOP = 0.12, MAX_H = 640, GL_W = 1400, GL_H = 1024;
+/** P06: live meshes kept on the GPU at once (a battle shows at most 6 species; the Sanctuary 4); the least recently drawn beyond this is freed */
+export const MAX_BUILT = 12;
 const images = new Map<string, Promise<HTMLImageElement>>(), decoded = new Map<string, HTMLImageElement>();
-const load = (url: string) => { let p = images.get(url); if (!p) { p = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { decoded.set(url, im); ok(im); }; im.onerror = no; im.src = url; }); images.set(url, p); } return p; };
+// a failed load is forgotten, so the next mount retries instead of inheriting the rejection
+const load = (url: string) => { let p = images.get(url); if (!p) { p = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { decoded.set(url, im); ok(im); }; im.onerror = () => { if (images.get(url) === p) images.delete(url); no(new Error(`creature art failed: ${url}`)); }; im.src = url; }); images.set(url, p); } return p; };
 export const hasRig = (species: string) => !!(RIGS as Record<string, unknown>)[SPECIES_BY_ID[species]?.art ?? species];
 
-interface Built { rig: Rig; mesh: Mesh; out: Float32Array; tex: WebGLTexture; vao: WebGLVertexArrayObject; pos: WebGLBuffer }
+interface Built { rig: Rig; mesh: Mesh; out: Float32Array; tex: WebGLTexture; vao: WebGLVertexArrayObject; pos: WebGLBuffer; uv: WebGLBuffer; idx: WebGLBuffer }
 interface Shared { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; prog: WebGLProgram; size: WebGLUniformLocation; off: WebGLUniformLocation; built: Map<string, Built>; lost: boolean }
 let shared: Shared | null | undefined;
 
@@ -24,14 +27,37 @@ void main() { vec2 q = (p + off) / size; gl_Position = vec4(q.x * 2.0 - 1.0, 1.0
 const FS = `#version 300 es
 precision mediump float; uniform sampler2D img; in vec2 uv; out vec4 o; void main() { o = texture(img, uv); }`;
 
+function free(gl: WebGL2RenderingContext, b: Built) { gl.deleteTexture(b.tex); gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.pos); gl.deleteBuffer(b.uv); gl.deleteBuffer(b.idx); }
+/** P06 ownership: every host that draws creatures (the Beasts screens, the Nexus Sanctuary) holds a lease; when the last lease is returned the
+ *  meshes, textures, program and context are released and the decoded pictures dropped, so leaving those places frees their GPU and image memory */
+let leases = 0, gen = 0;
+export function acquireRigs(): () => void {
+  leases++; let held = true;
+  return () => { if (!held) return; held = false; leases = Math.max(0, leases - 1); if (!leases) releaseRigs(); };
+}
+function releaseRigs() {
+  gen++;   // pending prewarm work belongs to the released generation and is dropped
+  const s = shared; shared = undefined;
+  if (s) {
+    if (!s.lost) { for (const b of s.built.values()) free(s.gl, b); s.gl.deleteProgram(s.prog); s.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+    s.built.clear(); s.canvas.width = s.canvas.height = 0;
+  }
+  images.clear(); decoded.clear();
+}
+/** live counts for tests and the performance harness */
+export const rigStats = () => ({ leases, context: !!shared && !shared.lost, built: shared ? shared.built.size : 0, images: images.size, decoded: decoded.size });
+if (import.meta.env.DEV) (globalThis as { __KYNT_RIG__?: typeof rigStats }).__KYNT_RIG__ = rigStats;   // dev QA: lifecycle tests read the shared rig state after Beasts unmounts
+
 function context(): Shared | null {
-  if (shared !== undefined) return shared && !shared.lost ? shared : null;
+  // a lost context is not reused: its GL objects are gone, so the next use starts a fresh context (and rebuilds meshes on demand)
+  if (shared && shared.lost) { shared.built.clear(); shared = undefined; }
+  if (shared !== undefined) return shared;
   const canvas = document.createElement('canvas'); canvas.width = GL_W; canvas.height = GL_H;
   // no MSAA: the mesh edges sit inside each picture's transparent padding, and a multisampled 1400x1024 buffer was a large share of the first battle's set-up
   const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
   if (!gl) return (shared = null);
   const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-  const prog = gl.createProgram()!; gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+  const prog = gl.createProgram()!, vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.deleteShader(vs); gl.deleteShader(fs);   // the linked program keeps what it needs
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (shared = null);
   gl.useProgram(prog); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const s: Shared = { canvas, gl, prog, size: gl.getUniformLocation(prog, 'size')!, off: gl.getUniformLocation(prog, 'off')!, built: new Map(), lost: false };
@@ -40,7 +66,8 @@ function context(): Shared | null {
 }
 
 function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
-  let b = s.built.get(art); if (b) return b;
+  let b = s.built.get(art); if (b) { s.built.delete(art); s.built.set(art, b); return b; }   // most recently drawn last
+  while (s.built.size >= MAX_BUILT) { const [k, old] = s.built.entries().next().value as [string, Built]; free(s.gl, old); s.built.delete(k); }
   const gl = s.gl, rig = buildRig((RIGS as unknown as Record<string, Landmarks>)[art], im.naturalWidth, im.naturalHeight);
   const cols = 30, rows = 30, c = document.createElement('canvas'); c.width = cols * 3; c.height = rows * 3;
   const g = c.getContext('2d', { willReadFrequently: true })!; g.drawImage(im, 0, 0, c.width, c.height); const a = g.getImageData(0, 0, c.width, c.height).data;
@@ -48,24 +75,26 @@ function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
   const mesh = buildMesh(rig, filled, cols, rows, 1), out = new Float32Array(mesh.rest);
   const vao = gl.createVertexArray()!; gl.bindVertexArray(vao);
   const pos = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, pos); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW); const pl = gl.getAttribLocation(s.prog, 'p'); gl.enableVertexAttribArray(pl); gl.vertexAttribPointer(pl, 2, gl.FLOAT, false, 0, 0);
-  const uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, uvb); gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STATIC_DRAW); const tl = gl.getAttribLocation(s.prog, 't'); gl.enableVertexAttribArray(tl); gl.vertexAttribPointer(tl, 2, gl.FLOAT, false, 0, 0);
-  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.tris, gl.STATIC_DRAW);
+  const uvb = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, uvb); gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STATIC_DRAW); const tl = gl.getAttribLocation(s.prog, 't'); gl.enableVertexAttribArray(tl); gl.vertexAttribPointer(tl, 2, gl.FLOAT, false, 0, 0);
+  const ib = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.tris, gl.STATIC_DRAW);
   gl.bindVertexArray(null);
   const tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  b = { rig, mesh, out, tex, vao, pos }; s.built.set(art, b); return b;
+  b = { rig, mesh, out, tex, vao, pos, uv: uvb, idx: ib }; s.built.set(art, b); return b;
 }
 
 const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 30); };
 /** P04: the shared context, its shader and each creature's mesh and texture are built in idle time ahead of use (the context when Beasts opens,
  *  every battling species when a battle starts), one item per idle slot, so a battle's first frames and each switch-in do not stall on set-up */
-export function prewarm(species: { id: string; url: string }[] = []) {
-  if (shared === undefined) idle(() => { context(); });
+export function prewarm(species: { id: string; url: string }[] = []): () => void {
+  const g = gen; let live = true; const ok = () => live && g === gen && leases > 0;   // work queued for a host that has left (or a released generation) never runs
+  if (shared === undefined) idle(() => { if (ok()) context(); });
   for (const sp of species) {
     const art = SPECIES_BY_ID[sp.id]?.art ?? sp.id; if (!hasRig(sp.id)) continue;
-    load(sp.url).then(im => idle(() => { const s = context(); if (s && !s.built.has(art)) prepare(s, art, im); }), () => undefined);
+    load(sp.url).then(im => idle(() => { if (!ok()) return; const s = context(); if (s && !s.built.has(art)) prepare(s, art, im); }), () => undefined);
   }
+  return () => { live = false; };
 }
 
 /** draws one posed creature through the shared context into `ctx` (whose canvas is already sized); false when WebGL is gone */
@@ -82,10 +111,12 @@ function draw(ctx: CanvasRenderingContext2D, art: string, im: HTMLImageElement, 
 
 export function RigCreature({ id, url, alt, facing, className, action, motion, still, style }: { id: string; url: string; alt: string; facing: 'left' | 'right'; className: string; action: StageAction; motion: Motion; still: boolean; style?: React.CSSProperties }) {
   const art = SPECIES_BY_ID[id]?.art ?? id, ref = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState<HTMLImageElement | null>(() => decoded.get(url) ?? null), [failed, setFailed] = useState(false);
+  const [got, setGot] = useState<{ url: string; im: HTMLImageElement } | null>(() => (decoded.has(url) ? { url, im: decoded.get(url)! } : null)), [failed, setFailed] = useState(false);
+  const ready = got && got.url === url ? got.im : null;   // a picture loaded for a previous url is never posed as this creature
   const act = useRef({ action, since: performance.now() });
   if (act.current.action !== action) act.current = { action, since: performance.now() };
-  useEffect(() => { if (decoded.has(url)) { setReady(decoded.get(url)!); return; } let live = true; load(url).then(im => { if (live) setReady(im); }, () => { if (live) setFailed(true); }); return () => { live = false; }; }, [url]);
+  useEffect(() => acquireRigs(), []);
+  useEffect(() => { setFailed(false); if (decoded.has(url)) { setGot({ url, im: decoded.get(url)! }); return; } let live = true; load(url).then(im => { if (live) setGot({ url, im }); }, () => { if (live) setFailed(true); }); return () => { live = false; }; }, [url]);
   useLayoutEffect(() => {
     const cv = ref.current; if (!cv || !ready || still) return;
     const ctx = cv.getContext('2d'); if (!ctx || !context()) { setFailed(true); return; }

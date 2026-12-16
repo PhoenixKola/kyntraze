@@ -1,6 +1,6 @@
 /** Fracture Beasts entry: home, new journey, the explorable realms, battles, party, journal and the story beats between them. Lazy-loaded; its own versioned journal; unmounting stops audio and listeners and leaves every other mode untouched. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { hasRig, prewarm } from '../rig/RigCreature';
+import { acquireRigs, hasRig, prewarm } from '../rig/RigCreature';
 import { isUnlockAll } from '../../core/profileStore';
 import { OPPONENT_BY_ID, QUESTS, SECRETS, STORY, ZONE_BY_ID, type Opponent } from '../content/campaign';
 import { QUEST_RULES, progressKey, questProgress } from '../content/questRules';
@@ -46,7 +46,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const flash = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600); }, []);
   useEffect(() => { if (journal) { setVolumes(journal.options.music, journal.options.sfx); document.documentElement.dataset.bsText = journal.options.textSize; document.documentElement.dataset.bsRm = journal.options.reducedMotion ? "1" : ""; } }, [journal?.options]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (journal) setUidNames(journal); }, [journal]);
-  useEffect(() => { const team = jr.current?.team.map(c => c.species) ?? [], first = SPECIES.find(sp => hasRig(sp.id))?.id; prewarm([...new Set([...team, ...(first ? [first] : [])])].slice(0, 6).map(id => ({ id, url: creatureUrl(id) }))); return () => { stopAll(); delete document.documentElement.dataset.bsRm; }; }, []);   // the creature renderer's context warms while the player looks at the home screen
+  useEffect(() => { const team = jr.current?.team.map(c => c.species) ?? [], first = SPECIES.find(sp => hasRig(sp.id))?.id; const release = acquireRigs(), cancel = prewarm([...new Set([...team, ...(first ? [first] : [])])].slice(0, 6).map(id => ({ id, url: creatureUrl(id) }))); return () => { cancel(); release(); stopAll(); delete document.documentElement.dataset.bsRm; }; }, []);   // the creature renderer's context warms while the player looks at the home screen
   useEffect(() => { if (screen === 'world' || screen === 'battle') { playMusic(MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow'); setMood(screen === 'battle' ? MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow' : jr.current?.zone === 'heart' ? 'dawn' : MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow'); } }, [screen, journal?.zone]);
   useEffect(() => { const t = setInterval(() => { if (jr.current && (screen === 'world' || screen === 'battle')) { const now = Date.now(); const j = clone(jr.current); j.records.playMs += now - lastTick.current; lastTick.current = now; commit(j); } else lastTick.current = Date.now(); }, 30000); return () => clearInterval(t); }, [screen, commit]);
 

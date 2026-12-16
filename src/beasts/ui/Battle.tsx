@@ -41,7 +41,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const [speed, setSpeed] = useState<1 | 2>(options.battleSpeed), [log, setLog] = useState<string[]>([]), [shown, setShown] = useState(false), alive = useRef(true), popId = useRef(1), doneRef = useRef(false), logRef = useRef<HTMLDivElement>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   // every creature that can appear in this battle is meshed and uploaded in idle time before it is needed
-  useEffect(() => { prewarm([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => ({ id: f.species, url: creatureUrl(f.species) }))); }, [start]);
+  useEffect(() => prewarm([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => ({ id: f.species, url: creatureUrl(f.species) }))), [start]);
   useEffect(() => { if (!reveal) return; const f = activeOf(start, 1); setLine(`The sky splits. ${f.nick} descends!`); sfx('evolve'); const t = setTimeout(() => { setReveal(false); setBusy(false); setLine(start.rules.wild ? `A wild ${f.nick} appears!` : `${start.sides[1].name} wants to battle!`); }, 3600); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
   const stillMotion = options.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);

@@ -34,7 +34,7 @@ export class CityRuntime {
   private ctx: CanvasRenderingContext2D; private raf = 0; private last = 0; private time = 0; private dead = false; private loading = false;
   private space!: SpaceDef; private nav!: NavGrid; private avatar!: Avatar; private fam!: Follower; private patrol: Patroller | null = null; private patrolHero: AvatarId | null = null;
   private plate: HTMLImageElement | null = null; private portal: HTMLImageElement | null = null; private hole: HTMLImageElement | null = null; private decor: (HTMLImageElement | null)[] = []; private host: HTMLImageElement | null = null; private swirl: HTMLImageElement | null = null;
-  private heroes = new Map<string, HeroSet>(); private famSheet: Awaited<ReturnType<typeof loadFamiliar>> = null; private creatures: Visitor[] = []; private rig: RigMod | null = null; private rigTick = 0;
+  private heroes = new Map<string, HeroSet>(); private famSheet: Awaited<ReturnType<typeof loadFamiliar>> = null; private creatures: Visitor[] = []; private rig: RigMod | null = null; private rigTick = 0; private rigLease: (() => void) | null = null;
   private keys = new Set<string>(); private pad: Pt = [0, 0]; private padSprint = false; frozen = false; private cam: Pt = [W / 2, H / 2]; private scale = 1; private vw = 1; private vh = 1; private dpr = 1;
   private fx: Fx[] = []; private sparks: Spark[] = []; private near: Target | null = null; private nearPortal: GameId | null = null; private cooldown = 0; private zoomBoost = 1;
   private energy: HTMLCanvasElement | null = null; private portalGlow = 0; private ro: ResizeObserver | null = null; private seeds: number[] = [];
@@ -77,6 +77,8 @@ export class CityRuntime {
     this.loco.reset(this.avatar.pos); this.patrolLoco.reset(); this.talking = null; this.hostAttn = 0; this.hostNear = false; this.hostGreet = 9; this.famVel = [0, 0];
     this.patrol = res && sp.heroPost ? new Patroller(this.nav, sp.heroPost.path, sp.heroPost.dwell, 1) : null; this.patrolHero = res;
     this.creatures = creatures;
+    // the shared creature renderer is held only while posed visitors stand here; leaving the Sanctuary releases its GPU and image memory
+    if (creatures.some(c => c.cv) && this.rig) this.rigLease ??= this.rig.acquireRigs(); else { this.rigLease?.(); this.rigLease = null; }
     this.fx = []; this.sparks = []; this.near = null; this.nearPortal = null; this.cooldown = 1.1; this.energy = null; prune(keep);
     this.snapCamera(); this.loading = false; this.o.onReady(sp);
   }
@@ -417,7 +419,7 @@ export class CityRuntime {
 
   stats() { return { space: this.space?.id, images: imageCount(), sparks: this.sparks.length, fx: this.fx.length, time: this.time }; }
   destroy() {
-    this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); document.removeEventListener('visibilitychange', this.vis);
+    this.dead = true; cancelAnimationFrame(this.raf); this.rigLease?.(); this.rigLease = null; this.ro?.disconnect(); window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); document.removeEventListener('visibilitychange', this.vis);
     const c = this.o.canvas; c.removeEventListener('pointerdown', this.pd);  this.heroes.clear(); this.creatures = []; this.decor = []; this.energy = null; this.fx = []; this.sparks = []; prune(new Set());
   }
 }
