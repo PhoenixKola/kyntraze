@@ -1,11 +1,12 @@
 /** Render profile of a hero registered after B64: which clips its sheet sets carry, how each sim act (HeroCast.act) maps onto a clip and its release frame, and how many transformation stages exist (read from the canonical registry, never a fixed pair). The animator below is pure and unit-testable (no Phaser); the Phaser side loads one manifest set per stage through the shared resolver. The four shipped heroes keep their own animators (HeroAnimator, KaiAnimator). */
 import { activeRegistry, animFolder, animManifest } from '../characters/resolve';
 import { facingFromInput, facingFromVector, KAI_DIRS, type Facing } from './kaiAnimation';
-import { skinRoot } from './skin';
+import { outfitCovers, skinRoot } from './skin';
 import type { HeroAnimInput } from './heroAnimation';
 import { flightClip } from './flightClips';
+import { assertClip, assertClipHeader, clipGeometry, type ClipInfo } from '../presentation/clipContract';
 
-export interface ProfileClip { sheet: string; frames: number; fps: number; loop: boolean; events: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number]; terminal?: 'once' | 'hold_last_frame' }
+export interface ProfileClip extends ClipInfo { events: Record<string, number> }
 export interface ProfileManifest { direction: Facing; frame_width: number; frame_height: number; origin_px: [number, number]; root_motion: { baked: boolean }; animations: Record<string, ProfileClip> }
 export type ProfileSet = Record<Facing, ProfileManifest>;
 /** how one act plays: the clip, the time (s into the act) of its release frame for a form, and an optional looping hold between `hold` and `hold_end` that lasts until `holdTo` */
@@ -18,7 +19,12 @@ export interface HeroRenderProfile {
   /** the hero's own hit spark (one of `fx`), drawn on every enemy hit; a registered hero never borrows another hero's hit art */ hitFx: string;
   /** a one-shot clip played when Overdrive starts (optional) */ fuseClip?: string;
   /** the folder under art/fx/ holding `fx` (default: the hero id) */ fxRoot?: string;
+  /** body presentation per stage (index = stage, the last entry covers higher stages): resting hover and idle bob in px at the base scale, and the
+   *  afterimage colour; `flyLift` scales the shared flight lift. All optional: a hero without them stands on the ground with white afterimages. */
+  stages?: { hover?: readonly number[]; bob?: readonly number[]; silhouette?: readonly number[] }; flyLift?: number;
 }
+/** per-stage presentation value with the last entry standing for every higher stage */
+export const stageValue = (xs: readonly number[] | undefined, stage: number, fallback: number) => (xs && xs.length ? xs[Math.min(Math.max(0, stage), xs.length - 1)] : fallback);
 const PROFILES = new Map<string, HeroRenderProfile>();
 export function registerRenderProfile(p: HeroRenderProfile) {
   if (PROFILES.has(p.hero)) throw new Error(`render profile for "${p.hero}" is already registered`);
@@ -31,33 +37,24 @@ export const profileFxUrl = (p: HeroRenderProfile, n: string) => `/art/fx/${p.fx
 export const renderProfileOf = (hero: string): HeroRenderProfile | undefined => PROFILES.get(hero);
 /** stages of a registered hero straight from the registry: 0 base, 1..n transformations */
 export const stageCount = (hero: string) => activeRegistry().forms(hero).length;
-export const profileRoot = (hero: string, stage: number) => skinRoot(`/art/${animFolder(hero, stage, 'rush')}`);
+export const profileRoot = (hero: string, stage: number) => { const root = `/art/${animFolder(hero, stage, 'rush')}`; return outfitCovers(hero, stage) ? skinRoot(root) : root; };
 export const profileManifestUrl = (hero: string, dir: Facing, stage: number) => `/${animManifest(hero, stage, dir, 'rush')}`;
 export const profileSheetUrl = (hero: string, dir: Facing, clip: ProfileClip, stage: number) => `${profileRoot(hero, stage)}/${dir}/${clip.sheet}`;
 export const profileTextureKey = (hero: string, stage: number, dir: Facing, clip: string) => `rh-${hero}-s${stage}-${dir}-${clip}`;
 export const PROFILE_REGISTRY_KEY = (hero: string, stage: number) => `rh-${hero}-s${stage}-manifests`;
 export const PROFILE_ANCHORS_KEY = (hero: string) => `rh-${hero}-anchors`;
 
-const num = (v: unknown, w: string) => { if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`hero manifest: bad ${w}`); return v; };
 export function parseProfileManifest(raw: unknown, dir: Facing, p: HeroRenderProfile, stage: number): ProfileManifest {
-  const m = raw as Partial<ProfileManifest> | null; const who = `${p.hero} stage ${stage} ${dir}`;
-  if (!m || typeof m !== 'object') throw new Error(`hero manifest ${who}: not an object`);
-  if (m.direction !== dir) throw new Error(`hero manifest ${who}: direction is ${String(m.direction)}`);
-  num(m.frame_width, `${who} frame_width`); num(m.frame_height, `${who} frame_height`);
-  if (!Array.isArray(m.origin_px) || m.origin_px.length !== 2) throw new Error(`hero manifest ${who}: origin_px`); num(m.origin_px[0], `${who} origin x`); num(m.origin_px[1], `${who} origin y`);
-  if (!m.root_motion || m.root_motion.baked !== false) throw new Error(`hero manifest ${who}: root_motion.baked must be false`);
+  const who = `${p.hero} stage ${stage} ${dir}`; assertClipHeader(raw, dir, 'hero', who); const m = raw as unknown as Partial<ProfileManifest>;
   for (const c of p.required) {
     if (c === 'Transform' && stage === 0) continue;   /* the reveal plays on the sheet of the form being entered, never the base */
-    const a = m.animations?.[c]; if (!a || typeof a.sheet !== 'string') throw new Error(`hero manifest ${who}: missing required clip ${c}`);
-    num(a.frames, `${who} ${c} frames`); num(a.fps, `${who} ${c} fps`); if (typeof a.loop !== 'boolean') throw new Error(`hero manifest ${who}: ${c} loop`);
-    if (a.frame_width !== undefined) { num(a.frame_width, `${who} ${c} frame_width`); num(a.frame_height, `${who} ${c} frame_height`); if (!Array.isArray(a.origin_px) || a.origin_px.length !== 2) throw new Error(`hero manifest ${who}: ${c} origin_px`); }
-    if (c === 'Death' && (a.loop || a.terminal !== 'hold_last_frame')) throw new Error(`hero manifest ${who}: Death must hold its last frame`);
+    assertClip(raw, c, 'hero', who, 'missing required clip');
   }
   if (stage > 0 && typeof m.animations!.Transform.events?.form_commit !== 'number') throw new Error(`hero manifest ${who}: Transform needs a form_commit event`);
   for (const [act, plan] of Object.entries(p.acts)) { const a = m.animations![plan.clip]; if (!a) throw new Error(`hero manifest ${who}: act ${act} needs clip ${plan.clip}`); if (typeof a.events?.release !== 'number' || a.events.release < 1 || a.events.release >= a.frames) throw new Error(`hero manifest ${who}: ${plan.clip} needs a release event inside the clip`); }
   return m as ProfileManifest;
 }
-export const profileClipFrame = (m: ProfileManifest, clip: string) => { const a = m.animations[clip]; return { w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, ox: (a.origin_px ?? m.origin_px)[0], oy: (a.origin_px ?? m.origin_px)[1] }; };
+export const profileClipFrame = (m: ProfileManifest, clip: string) => clipGeometry(m, m.animations[clip]);
 
 export interface ProfilePose { facing: Facing; clip: string; frame: number; /** which stage's sheet set the frame belongs to */ stage: number; events: readonly ('form_start' | 'form_commit' | 'form_end' | 'fuse')[] }
 const FACING_DWELL = 0.12, DASH_REC = 0.12, DEATH_HOLD = 0.35;

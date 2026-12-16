@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 2.0,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 130,
+   "frame_height": 182,
+   "origin_px": [
+    76.0,
+    186.0
+   ]
   },
   "Run": {
    "sheet": "sheets/kai_west_run.png",
@@ -41,7 +47,13 @@
    "events": {
     "foot_contact_near": 0,
     "foot_contact_far": 4
-   }
+   },
+   "frame_width": 130,
+   "frame_height": 182,
+   "origin_px": [
+    76.0,
+    186.0
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/kai_west_basicpunch.png",
@@ -56,7 +68,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself"
+   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself",
+   "frame_width": 130,
+   "frame_height": 182,
+   "origin_px": [
+    76.0,
+    186.0
+   ]
   },
   "RunLower": {
    "sheet": "sheets/kai_west_runlower.png",
@@ -67,10 +85,10 @@
    "blender_action": "RunLower",
    "events": {},
    "frame_width": 54,
-   "frame_height": 96,
+   "frame_height": 97,
    "origin_px": [
     26.0,
-    101.0
+    102.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -85,11 +103,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 108,
+   "frame_width": 106,
    "frame_height": 117,
    "origin_px": [
-    64.0,
-    183.0
+    63.0,
+    184.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -107,10 +125,10 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 150,
+   "frame_width": 146,
    "frame_height": 172,
    "origin_px": [
-    100.0,
+    98.0,
     179.0
    ],
    "terminal": "once",
@@ -201,10 +219,10 @@
     "hold_end": 9
    },
    "frame_width": 104,
-   "frame_height": 176,
+   "frame_height": 177,
    "origin_px": [
     69.0,
-    180.0
+    181.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -227,10 +245,10 @@
     "interruptible_from": 17
    },
    "frame_width": 130,
-   "frame_height": 178,
+   "frame_height": 179,
    "origin_px": [
-    75.0,
-    182.0
+    76.0,
+    183.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -270,10 +288,10 @@
     "interruptible_from": 10
    },
    "frame_width": 102,
-   "frame_height": 176,
+   "frame_height": 177,
    "origin_px": [
     67.0,
-    180.0
+    181.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -315,10 +333,10 @@
     "interruptible_from": 20
    },
    "frame_width": 90,
-   "frame_height": 176,
+   "frame_height": 177,
    "origin_px": [
     55.0,
-    180.0
+    181.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -333,11 +351,11 @@
    "events": {
     "hold": 8
    },
-   "frame_width": 112,
-   "frame_height": 179,
+   "frame_width": 110,
+   "frame_height": 180,
    "origin_px": [
     60.0,
-    179.0
+    180.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -355,11 +373,11 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "frame_width": 130,
-   "frame_height": 173,
+   "frame_width": 128,
+   "frame_height": 174,
    "origin_px": [
-    79.0,
-    180.0
+    78.0,
+    181.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -400,6 +418,184 @@
    "origin_px": [
     62.0,
     180.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyRise": {
+   "sheet": "sheets/kai_west_flyrise.png",
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.5556,
+   "blender_action": "FlyRise",
+   "events": {
+    "coil": 0,
+    "release": 3,
+    "airborne": 5,
+    "settle": 8
+   },
+   "frame_width": 109,
+   "frame_height": 186,
+   "origin_px": [
+    55.0,
+    184.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyHover": {
+   "sheet": "sheets/kai_west_flyhover.png",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.0,
+   "blender_action": "FlyHover",
+   "events": {},
+   "frame_width": 91,
+   "frame_height": 183,
+   "origin_px": [
+    46.0,
+    181.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCruise": {
+   "sheet": "sheets/kai_west_flycruise.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCruise",
+   "events": {},
+   "frame_width": 176,
+   "frame_height": 154,
+   "origin_px": [
+    77.0,
+    152.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBank": {
+   "sheet": "sheets/kai_west_flybank.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.4,
+   "blender_action": "FlyBank",
+   "events": {},
+   "frame_width": 139,
+   "frame_height": 162,
+   "origin_px": [
+    70.0,
+    160.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrake": {
+   "sheet": "sheets/kai_west_flybrake.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyBrake",
+   "events": {},
+   "frame_width": 150,
+   "frame_height": 151,
+   "origin_px": [
+    89.0,
+    149.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDescend": {
+   "sheet": "sheets/kai_west_flydescend.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDescend",
+   "events": {},
+   "frame_width": 91,
+   "frame_height": 151,
+   "origin_px": [
+    45.0,
+    149.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlySlam": {
+   "sheet": "sheets/kai_west_flyslam.png",
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.55,
+   "blender_action": "FlySlam",
+   "events": {
+    "release": 2,
+    "impact": 2,
+    "recover_start": 7,
+    "interruptible_from": 9
+   },
+   "frame_width": 123,
+   "frame_height": 165,
+   "origin_px": [
+    64.0,
+    163.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyLand": {
+   "sheet": "sheets/kai_west_flyland.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "FlyLand",
+   "events": {
+    "touchdown": 1,
+    "recover_start": 5,
+    "interruptible_from": 6
+   },
+   "frame_width": 109,
+   "frame_height": 165,
+   "origin_px": [
+    55.0,
+    163.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCast": {
+   "sheet": "sheets/kai_west_flycast.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCast",
+   "events": {},
+   "frame_width": 107,
+   "frame_height": 175,
+   "origin_px": [
+    52.0,
+    173.0
+   ],
+   "source": "art/p03/poses/kai-f3/east (P03 ImageGen key poses, posekit.py)"
+  },
+  "Walk": {
+   "sheet": "sheets/kai_west_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 76,
+   "frame_height": 167,
+   "origin_px": [
+    41.0,
+    163.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 1.6,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 152,
+   "frame_height": 177,
+   "origin_px": [
+    53.0,
+    165.0
+   ]
   },
   "Run": {
    "sheet": "sheets/sora_south_run.png",
@@ -42,7 +48,13 @@
     "foot_contact_near": 0,
     "foot_contact_far": 4
    },
-   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s."
+   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s.",
+   "frame_width": 152,
+   "frame_height": 177,
+   "origin_px": [
+    53.0,
+    165.0
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/sora_south_basicpunch.png",
@@ -57,7 +69,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)"
+   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)",
+   "frame_width": 152,
+   "frame_height": 177,
+   "origin_px": [
+    53.0,
+    165.0
+   ]
   },
   "RunLower": {
    "sheet": "sheets/sora_south_runlower.png",
@@ -87,7 +105,7 @@
     "impact": 24
    },
    "frame_width": 132,
-   "frame_height": 120,
+   "frame_height": 121,
    "origin_px": [
     45.0,
     164.0
@@ -108,11 +126,11 @@
     "travel_end": 6,
     "recover_start": 7
    },
-   "frame_width": 128,
-   "frame_height": 176,
+   "frame_width": 136,
+   "frame_height": 175,
    "origin_px": [
-    49.0,
-    166.0
+    57.0,
+    165.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -128,10 +146,10 @@
     "impact": 0,
     "interruptible_from": 5
    },
-   "frame_width": 136,
+   "frame_width": 138,
    "frame_height": 181,
    "origin_px": [
-    49.0,
+    53.0,
     172.0
    ],
    "terminal": "once",
@@ -173,7 +191,7 @@
     "reveal_hold": 8,
     "interruptible_from": 10
    },
-   "frame_width": 140,
+   "frame_width": 138,
    "frame_height": 186,
    "origin_px": [
     65.0,
@@ -243,10 +261,10 @@
     "hold": 8
    },
    "frame_width": 140,
-   "frame_height": 186,
+   "frame_height": 185,
    "origin_px": [
-    65.0,
-    177.0
+    66.0,
+    176.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -307,8 +325,186 @@
    "frame_width": 120,
    "frame_height": 197,
    "origin_px": [
-    43.0,
+    42.0,
     188.0
+   ],
+   "terminal": "once",
+   "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyRise": {
+   "sheet": "sheets/sora_south_flyrise.png",
+   "frames": 10,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.5556,
+   "blender_action": "FlyRise",
+   "events": {
+    "coil": 0,
+    "release": 3,
+    "airborne": 5,
+    "settle": 8
+   },
+   "frame_width": 147,
+   "frame_height": 183,
+   "origin_px": [
+    73.0,
+    181.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyHover": {
+   "sheet": "sheets/sora_south_flyhover.png",
+   "frames": 8,
+   "fps": 8,
+   "loop": true,
+   "duration_s": 1.0,
+   "blender_action": "FlyHover",
+   "events": {},
+   "frame_width": 119,
+   "frame_height": 179,
+   "origin_px": [
+    59.0,
+    177.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCruise": {
+   "sheet": "sheets/sora_south_flycruise.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCruise",
+   "events": {},
+   "frame_width": 127,
+   "frame_height": 142,
+   "origin_px": [
+    63.0,
+    140.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBank": {
+   "sheet": "sheets/sora_south_flybank.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.4,
+   "blender_action": "FlyBank",
+   "events": {},
+   "frame_width": 156,
+   "frame_height": 156,
+   "origin_px": [
+    69.0,
+    154.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrake": {
+   "sheet": "sheets/sora_south_flybrake.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyBrake",
+   "events": {},
+   "frame_width": 158,
+   "frame_height": 157,
+   "origin_px": [
+    68.0,
+    155.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDescend": {
+   "sheet": "sheets/sora_south_flydescend.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDescend",
+   "events": {},
+   "frame_width": 123,
+   "frame_height": 164,
+   "origin_px": [
+    60.0,
+    162.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlySlam": {
+   "sheet": "sheets/sora_south_flyslam.png",
+   "frames": 11,
+   "fps": 20,
+   "loop": false,
+   "duration_s": 0.55,
+   "blender_action": "FlySlam",
+   "events": {
+    "release": 2,
+    "impact": 2,
+    "recover_start": 7,
+    "interruptible_from": 9
+   },
+   "frame_width": 143,
+   "frame_height": 167,
+   "origin_px": [
+    76.0,
+    165.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyLand": {
+   "sheet": "sheets/sora_south_flyland.png",
+   "frames": 8,
+   "fps": 18,
+   "loop": false,
+   "duration_s": 0.4444,
+   "blender_action": "FlyLand",
+   "events": {
+    "touchdown": 1,
+    "recover_start": 5,
+    "interruptible_from": 6
+   },
+   "frame_width": 139,
+   "frame_height": 167,
+   "origin_px": [
+    69.0,
+    165.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyCast": {
+   "sheet": "sheets/sora_south_flycast.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyCast",
+   "events": {},
+   "frame_width": 99,
+   "frame_height": 179,
+   "origin_px": [
+    49.0,
+    177.0
+   ],
+   "source": "art/p03/poses/sora-f1/south (P03 ImageGen key poses, posekit.py)"
+  },
+  "Walk": {
+   "sheet": "sheets/sora_south_walk.png",
+   "frames": 8,
+   "fps": 9,
+   "loop": true,
+   "duration_s": 0.8889,
+   "blender_action": "Walk",
+   "events": {
+    "foot_contact_near": 0,
+    "foot_contact_far": 4
+   },
+   "frame_width": 86,
+   "frame_height": 174,
+   "origin_px": [
+    38.0,
+    162.0
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

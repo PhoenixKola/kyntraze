@@ -169,7 +169,7 @@ describe('dependency and release rules (UC02, UC14)', () => {
   it('production sources never mention a fixture and never import test code', () => {
     const hits = all('src').filter(f => /fixture-hero|fixture-solo|fixture-quad|tests\/characters/.test(readFileSync(f, 'utf8'))); expect(hits).toEqual([]);
   });
-  it('the shared package stays pure: only relative imports inside src/characters (the node verifier is the one exception)', () => {
-    for (const f of all('src/characters').filter(x => !x.includes('verify.node'))) for (const m of readFileSync(f, 'utf8').matchAll(/from '([^']+)'/g)) expect(/^\.\/[a-z]/.test(m[1]) || /^\.\.\/model$/.test(m[1]), `${f} imports ${m[1]}`).toBe(true);
+  it('the shared package stays pure: only relative imports inside src/characters (the Node-only *.node.ts verifiers are the one exception)', () => {
+    for (const f of all('src/characters').filter(x => !x.endsWith('.node.ts'))) for (const m of readFileSync(f, 'utf8').matchAll(/from '([^']+)'/g)) expect(/^\.\/[a-z]/.test(m[1]) || /^\.\.\/model$/.test(m[1]), `${f} imports ${m[1]}`).toBe(true);
   });
 });

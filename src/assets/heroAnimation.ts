@@ -1,6 +1,6 @@
 /** B19: Ren / Sora clip selection. Same sheet contract as Kai (parseKaiManifest, KaiClip names, RunPunchUpper layering) so the renderer draws a pose the same way; only the state machine differs, because the hero's moves are driven by the sim's HeroCast timeline (never by a render-side guess).
  *  Clip meaning per hero is documented in art/characters/<hero>/ART-NOTES.md: BasicPunch = auto strike / Q beat (Ren) or needle / volley cast (Sora), Beam = Meteor Rush strike (Ren) or Celestial Lance (Sora), Sphere = Bloodstar Impact (Ren) or Zero Horizon (Sora). */
-import { skinRoot } from './skin';
+import { outfitCovers, skinRoot } from './skin';
 import { animFolder } from '../characters/resolve';
 import { RUN_PHASES, SIM_DASH_SECONDS, facingFromInput, facingFromVector, type AnimPose, type Facing, type KaiClip, type KaiClipInfo, type KaiManifests } from './kaiAnimation';
 import type { HeroAct } from '../content/heroKits';
@@ -29,7 +29,7 @@ export const HERO_REGISTRY_KEY = (hero: string, form: HeroForm) => `hero-${hero}
 export const HERO_ANCHORS_KEY = (hero: string) => `hero-${hero}-anchors`;
 const FORM_STAGE: Record<HeroForm, number> = { base: 0, f1: 1, f2: 2 };
 /** Outfits are Kai/Ren/Sora/Vex-specific (skinRoot checks the owner), and Vex's f2 set has no outfit variants. */
-export const heroRoot = (hero: string, form: HeroForm) => { const root = `/art/${animFolder(hero, FORM_STAGE[form], 'rush')}`; return form === 'f2' ? root : skinRoot(root); };
+export const heroRoot = (hero: string, form: HeroForm) => { const root = `/art/${animFolder(hero, FORM_STAGE[form], 'rush')}`; return outfitCovers(hero, FORM_STAGE[form]) ? skinRoot(root) : root; };
 export const heroManifestUrl = (hero: string, dir: Facing, form: HeroForm) => `${heroRoot(hero, form)}/${dir}/manifest.json`;
 export const heroSheetUrl = (hero: string, dir: Facing, clip: KaiClipInfo, form: HeroForm) => `${heroRoot(hero, form)}/${dir}/${clip.sheet}`;
 export const heroAnchorsUrl = (hero: string) => `/art/${hero}-anchors.json`;

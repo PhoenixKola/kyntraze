@@ -1,21 +1,16 @@
 /** Draws a hero registered after B64 (Astra): the character sprite from the stage set the ProfileAnimator picks, a contact shadow, hit flash and invulnerability flicker, and the hero's own effect layer. Everything is read from the authoritative state; no per-hero branch lives in EntityRenderer except the one that hands over to this class. A hero whose manifests failed to load never gets a substitute body: BootScene stops with the hero, stage and clip named. */
 import Phaser from 'phaser';
 import type { GameState, InputState } from '../../sim/GameState';
-import { PROFILE_REGISTRY_KEY, ProfileAnimator, profileClipFrame, profileTextureKey, stageCount, type HeroRenderProfile, type ProfilePose, type ProfileSet } from '../../assets/heroProfile';
+import { PROFILE_REGISTRY_KEY, ProfileAnimator, profileClipFrame, profileTextureKey, stageCount, stageValue, type HeroRenderProfile, type ProfilePose, type ProfileSet } from '../../assets/heroProfile';
 import type { HeroActView } from '../../assets/heroAnimation';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { AstraFxView } from './astraFx';
-import { ASTRA } from '../../content/astraKit';
 import type { FlightView } from '../../presentation/rush/flightPresentation';
 
 export interface HeroFxLike { update(s: GameState, dt: number, reduced: boolean, crowded: boolean, wx: number, wy: number): void; takeShake(): number; cameraZoom(): number; takeHitstop(): number; destroy(): void }
 const FX = new Map<string, (scene: Phaser.Scene, mine: boolean) => HeroFxLike>();
 export function registerHeroFx(hero: string, make: (scene: Phaser.Scene, mine: boolean) => HeroFxLike) { if (FX.has(hero)) throw new Error(`hero fx for "${hero}" is already registered`); FX.set(hero, make); }
 registerHeroFx('astra', (scene, mine) => new AstraFxView(scene, mine));
-/** body bob and lift per stage: grounded, barely lifted, weightless (px at the base scale) */
-/** silhouette colour per stage: the colour of her hair (obsidian with an ivory edge, silver-teal, molten gold) */
-const SILHOUETTE = [0x9a8cc4, 0xcdf7f1, 0xffc94a] as const;
-const HOVER = [0, 5, 13] as const, BOB = [0, 1.2, 2.6] as const;
 
 export class RegisteredHeroView {
   readonly anim: ProfileAnimator; readonly fx: HeroFxLike; pose: ProfilePose; private t = 0;
@@ -33,8 +28,8 @@ export class RegisteredHeroView {
     const pose = this.anim.update({ dt, alive: !dead, moving: o.moving, inputX: input.x, inputY: input.y, runSpeed: p.speed, dashing: p.dashRemaining > 0, dashX: p.dashDx, dashY: p.dashDy, dashRemaining: p.dashRemaining, hurt: o.hurt, form: p.form, flying: p.flyT > 0, flight: o.flight, cinema: state.cinema ? { t: state.cinema.t, dur: state.cinema.dur, commitAt: state.cinema.commitAt, to: state.cinema.to } as never : null, act: view, strike: state.hx.strike, od: p.odT > 0 });
     this.pose = pose;
     const set = this.scene.registry.get(PROFILE_REGISTRY_KEY(this.hero, pose.stage)) as ProfileSet, m = set[pose.facing], fr = profileClipFrame(m, pose.clip), key = profileTextureKey(this.hero, pose.stage, pose.facing, pose.clip);
-    const stage = Math.min(2, pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage), lifted = !dead && !state.cinema ? HOVER[stage] + Math.sin(this.t * 2.2) * BOB[stage] : 0;
-    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : o.flight.lift * ASTRA.fly.lift)) * (scale / 0.5));
+    const st = this.profile.stages, stage = pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage, lifted = !dead && !state.cinema ? stageValue(st?.hover, stage, 0) + Math.sin(this.t * 2.2) * stageValue(st?.bob, stage, 0) : 0;
+    const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : o.flight.lift * (this.profile.flyLift ?? 0))) * (scale / 0.5));
     if (sprite.texture.key !== key) sprite.setTexture(key);
     this.bank = dead ? 0 : o.flight.bank;   // P03: the measured turn (p.vx is 0 on this movement path, so the old bank never moved)
     sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale).setRotation(this.bank); legs.setVisible(false);
@@ -47,12 +42,12 @@ export class RegisteredHeroView {
   /** Afterimage silhouettes in the colour of her hair for the form she is in: every dash, and every fast run once transformed (the same cadence the other heroes use). */
   private bank = 0; private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
   private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose, speed: number) {
-    const p = state.player, f = Math.min(2, p.form), moving = speed > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
+    const p = state.player, f = p.form, moving = speed > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && sprite.visible && state.phase === 'running') {
       this.ghostClock = dashing ? 0.026 : 0.055; let g = this.ghosts.find(q => q.life <= 0);
       if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, sprite.texture.key, 0).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
-      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(Phaser.BlendModes.ADD).setTint(SILHOUETTE[f]); g.spr.tintMode = Phaser.TintModes.FILL; }
+      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(Phaser.BlendModes.ADD).setTint(stageValue(this.profile.stages?.silhouette, f, 0xffffff)); g.spr.tintMode = Phaser.TintModes.FILL; }
     }
     for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.85 : 0.7)); } else g.spr.setVisible(false); }
   }

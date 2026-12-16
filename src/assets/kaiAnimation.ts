@@ -1,5 +1,6 @@
 /** Kai base-form directional animation: manifest contract + pure animation state (no Phaser, unit-testable). */
 import { skinRoot } from './skin';
+import { assertClip, assertClipHeader, clipGeometry } from '../presentation/clipContract';
 import { BEAM, SPHERE } from '../content/abilities';
 import { CANNON, DRAGON } from '../content/cometheart';
 import { RIFT } from '../content/stillfire';
@@ -67,34 +68,17 @@ export interface KaiManifest {
 export type KaiManifests = Record<Facing, KaiManifest>;
 
 /** Frame size and ground origin of one clip (per-clip override, else the direction's shared frame). */
-export function clipFrame(m: KaiManifest, clip: KaiClip) {
-  const a = m.animations[clip] as KaiClipInfo;
-  return { w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height, ox: (a.origin_px ?? m.origin_px)[0], oy: (a.origin_px ?? m.origin_px)[1] };
-}
+export function clipFrame(m: KaiManifest, clip: KaiClip) { return clipGeometry(m, m.animations[clip] as KaiClipInfo); }
 
 const formRoot = (form: KaiForm) => skinRoot(form === 'f3' ? '/art/kai-f3' : form === 'f2' ? '/art/kai-f2' : form === 'f1' ? '/art/kai-f1' : '/art/kai');
 export const kaiManifestUrl = (dir: Facing, form: KaiForm = 'base') => `${formRoot(form)}/${dir}/manifest.json`;
 export const kaiSheetUrl = (dir: Facing, clip: KaiClipInfo, form: KaiForm = 'base') => `${formRoot(form)}/${dir}/${clip.sheet}`;
 export const kaiTextureKey = (dir: Facing, clip: KaiClip, form: KaiForm = 'base') => `${form === 'f3' ? 'kaif3' : form === 'f2' ? 'kaif2' : form === 'f1' ? 'kaif1' : 'kai'}-${dir}-${clip}`;
 
-const num = (v: unknown, what: string) => { if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) throw new Error(`Kai manifest: bad ${what}`); return v; };
 
 export function parseKaiManifest(raw: unknown, dir: Facing, form: KaiForm = 'base'): KaiManifest {
-  const m = raw as Partial<KaiManifest> | null;
-  if (!m || typeof m !== 'object') throw new Error(`Kai manifest ${dir}: not an object`);
-  if (m.direction !== dir) throw new Error(`Kai manifest ${dir}: direction is ${String(m.direction)}`);
-  num(m.frame_width, `${dir} frame_width`); num(m.frame_height, `${dir} frame_height`);
-  if (!Array.isArray(m.origin_px) || m.origin_px.length !== 2) throw new Error(`Kai manifest ${dir}: origin_px`);
-  num(m.origin_px[0], `${dir} origin x`); num(m.origin_px[1], `${dir} origin y`);
-  if (!m.root_motion || m.root_motion.baked !== false) throw new Error(`Kai manifest ${dir}: root_motion.baked must be false`);
-  for (const clip of form !== 'base' ? KAI_F1_CLIPS : KAI_CLIPS) {
-    const a = (m.animations as Record<string, KaiClipInfo> | undefined)?.[clip];
-    if (!a || typeof a.sheet !== 'string') throw new Error(`Kai manifest ${dir}: missing ${clip}`);
-    num(a.frames, `${dir} ${clip} frames`); num(a.fps, `${dir} ${clip} fps`);
-    if (typeof a.loop !== 'boolean') throw new Error(`Kai manifest ${dir}: ${clip} loop`);
-    if (a.frame_width !== undefined) { num(a.frame_width, `${dir} ${clip} frame_width`); num(a.frame_height, `${dir} ${clip} frame_height`); if (!Array.isArray(a.origin_px) || a.origin_px.length !== 2) throw new Error(`Kai manifest ${dir}: ${clip} origin_px`); }
-    if (clip === 'Death' && (a.loop || a.terminal !== 'hold_last_frame')) throw new Error(`Kai manifest ${dir}: Death must hold its last frame`);
-  }
+  assertClipHeader(raw, dir, 'Kai', dir); const m = raw as unknown as Partial<KaiManifest>;
+  for (const clip of form !== 'base' ? KAI_F1_CLIPS : KAI_CLIPS) assertClip(raw, clip, 'Kai', dir);
   if (form !== 'base' && typeof m.animations!.Transform?.events?.form_commit !== 'number') throw new Error(`Kai manifest ${dir}: Transform needs a form_commit event`);
   for (const c of ['Beam', 'Sphere'] as const) { const r = m.animations![c].events?.release ?? (form === 'f3' && c === 'Sphere' ? m.animations![c].events?.strike_a : undefined); if (typeof r !== 'number' || r < 1 || r >= m.animations![c].frames - 1) throw new Error(`Kai manifest ${dir}: ${c} release event`); }
   const punch = m.animations!.BasicPunch;

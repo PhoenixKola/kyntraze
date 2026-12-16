@@ -70,3 +70,6 @@ art/fx-b28/__pycache__/
 art/legends/source/*.png
 art/legends/__pycache__/
 art/p04/tx-bosses/cut/
+
+# P06 art pipeline staging (generated, compared, then published or discarded)
+/.art-stage/
