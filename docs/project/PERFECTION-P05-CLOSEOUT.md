@@ -268,3 +268,96 @@ Checks: `src/tests/nexus` 30 tests, including every layer and moment image shipp
 - `p05c-dev-districts`: entry, moment and reduced effects for all seven spaces;
 - `p05c-dev-film`: seven normal-speed walk-throughs driven by keyboard (walk to the signature piece, press E, walk to the portal, walk out; every leg reached its goal, with no page errors);
 - nearest-target prompt on screen in every space at 640x360 and 2560x1080.
+
+
+## C2 — avatar, companions, residents, dialogue, Bond Sanctuary (2026-12-16)
+
+**Walk clips (new art from the existing rigs).** No hero had a walk. `art/characters/_shared/walk.py` derives a city Walk from each pose table's own Run in the same Blender pipeline, so costume, hair, sash, direction and form style carry over. The walk:
+- damps toward the run cycle's mean pose, not the combat stance;
+- keeps 90 % of the stride and 30 % of the foot lift, with feet planted most of the cycle;
+- uses 8 frames at 9 fps, with the same contact events as Run.
+
+Profile views (feet travel more across the screen than up it) also swing the arms loose from the shoulder (forearm bend at 20 % of the run's). Front and back views keep the run's carried fists, because relaxing them there splayed the hands sideways (rejected after review, rebuilt).
+
+The hook is three lines in each of the 8 pose-table files. `art/characters/_shared/run_walk.sh <hero>` rebuilds a hero's forms and directions and merges **only** Walk into `public/art/<hero>[-fN]/<dir>/` (`merge_clips.py` now accepts `+Walk` to append a clip the public set lacks). No other shipped sheet, manifest entry or anchor file is replaced. Strips: `test-results/p05-closeout/c2/*-walk.png`. Astra uses a separate pose-sheet pipeline and has no rig Walk; the city steps her Run at the walking stride (documented gap).
+
+**Locomotion** (`src/nexus/world/locomotion.ts`, 11 unit tests). States are idle, start, walk, run (Shift), settle, turn and greet, each on its own clock.
+- The step cycle advances with distance walked (Walk stride 200, Run 236 world units), so feet do not slide at any speed.
+- Stopping settles on a contact frame.
+- Greet plays the form's Victory clip once from rest and never interrupts walking.
+- A hero set without Walk steps with Run at the walking stride.
+- Speeds: walk 190, sprint 400.
+- The contact shadow narrows when a foot is planted.
+
+The resident patrol hero uses the same machine (it stops, settles and turns at waypoints and when greeted).
+
+**Hosts** are single painted stills, posed as a two-piece puppet split at the neck (`HOST_NECK`; the seam does not show at game scale). Each host:
+- breathes and shifts weight at rest;
+- bows its head when the player steps up;
+- leans and looks toward the avatar while near;
+- nods in speech rhythm while its conversation is open;
+- returns to rest when the conversation closes.
+
+The prompt hides while any overlay holds the avatar (it used to stay over the dialogue).
+
+**Companion** motion is per species (`famMotion`):
+- the dragon bobs on a wingbeat and banks into turns;
+- the fox trots, two hops per 90 units walked, with no hover bob;
+- the phoenix glides slowly and trails embers while moving;
+- the guardian floats heavily with little tilt.
+
+The hover shadow shrinks with height. Long-distance catch-up now shows a fading wisp where the companion was and a bloom where it lands, instead of a bare jump.
+
+**Sanctuary visitors** are posed by the P04 creature rig. `posedInto` is exported from `src/beasts/rig/RigCreature.tsx` and shares the battle's WebGL2 context. It loads as its own chunk, only when there is a visitor to pose and effects are not reduced. This is a neutral renderer, not the Beasts engine. Each visitor:
+- idles with tail, wing and head motion and sniffs the air every few seconds;
+- notices the avatar arriving (one hop) and leans toward it;
+- plays a flourish when greeted.
+
+The still picture remains the fallback. One slot sat behind the Bond shrine and moved.
+
+**Dialogue:** Back (button, Left arrow or Backspace), a line-progress indicator, Skip until the last line, typed text hidden from assistive technology with the full line in a polite live region.
+
+**Bond Sanctuary:** the fusion preview now says it is a temporary battle look, not a growth stage. A fresh profile shows Stage II and III as Locked (asserted), and `?unlock=all` previews are labelled "Preview · not yet earned".
+
+**Lifecycle:** travel requests while one is under way are ignored. Overlapping runtime loads resolve to the newest only. A missing district layer and a missing visitor picture degrade cleanly. Leaving the city during a load leaves no hook, callback or error, and re-entry is clean (`p05c-dev-residents`, lifecycle test).
+
+## C5 — Legends: exhaustive card fit (2026-12-16)
+
+`e2e/p05c-dev-legends-fit.spec.ts` measures every `.lg-card` with the P04 rules (rules clipped, name overflow or more than two visible lines, type line wrapping, text outside the frame window, text under an attack/health gem, text over the frame art's opaque alpha, missing art/frame) plus three new ones: rules below 10 px at inspector size, a card off screen in the hand or inspector, and the full-rule views (library inspector, duel inspector) never allowed to end in an ellipsis.
+
+- **Catalog:** all 325 definitions (collectible, champion forms, Overdrive, familiars, encounter and adventure cards) as the real `CardFace` at 96, 110, 128, 150, 180, 208, 260 and 320 px. Allowed and counted: 120 sigil-only type lines and 6 ellipses, all at thumbnail sizes below 208 px.
+- **Live screens at 1280x720 and 640x360:** every library page (144 cards), the library inspector on the eight longest library cards, all five champions pages (26 cards), the mulligan, a duel hand dealt the eight longest cards, and every one of those through the duel inspector.
+
+Found and fixed:
+- **12 long cards printed their rules at 9.7 px at inspector size.** The fitter shrank type to 85 % before trying a shorter art window. `fitCard` now walks one ordered list: the rules stay at 92 % or more while the art window can make room, and 85 % comes only as a last resort. All 325 cards are now at 10.5 px or more at 208 px.
+- **At 640 the library inspector showed no rules at all.** Its card is 93 px wide, so the rules were hidden, and the panel printed only the keyword notes. Below 760 px the inspector now prints the full rules beside the card (`lg-rules-full`), and the audit asserts that one of the two always carries every word.
+- **Astra's champion type line touched the frame base on the Champions page.** The art window there is 64 % (was 68 %).
+- **"Astral Dominion Astra" took three lines on a 58 px hand thumbnail.** Hand names keep two lines; the inspector shows the whole name.
+
+The fanned hand is measured flat (transforms off while measuring, then restored), because rotated glyph boxes otherwise read as extra lines. Final run `c5-f`: three tests green, no page errors.
+
+## C3 — Rush: couch and online co-op HUD (2026-12-16)
+
+`e2e/p05c-dev-rush-coop.spec.ts` plays couch co-op (Kai + Sora) at 1280x720, 960x540, 854x480 and 640x360 through mode pick, setup, live HUD after both players move, a level-up, pause and the run's end. It also runs online co-op on the local server (`ws://127.0.0.1:2567`) with two browsers at different sizes (A 1280 Kai, B 640 Vex), from room creation to both HUDs. It measures every HUD element inside the viewport, the partner panel against the minimap, and the results header's score and title against the close button. The run ends by the game's own rule: both slots are marked downed, so `CoopSystem` sets the defeat phase. Earlier passes set health only, which leaves heroes lying at 0 HP with the run still going.
+
+Found and fixed:
+- **At 854x480 the results close button covered the score.** The close button keeps a 28 px floor while the score's reserved room scaled down with `--u` (23 px at 854). `.rx-head` now reserves `--rx-xroom`, which is the button's real width minus the panel padding plus a 14 px gap, for the score.
+- **At 640 and below, the title column ran under the close button.** Short titles cleared it by luck, but "THE SEAM IS WHOLE" or "CHAPTER COMPLETE" would not. `.rx-titles` reserves the same room below 760 px.
+
+Checked, no change: both partner panels are on screen and clear of the minimap at all four couch sizes and both online sizes; no HUD element is off screen; level-up and pause are whole at 640; no page errors. At 1280x720 the results Build row sits below the scroll fold with the existing "more" fade, as in solo runs. Final run `c3-f`: 5/5 green.
+
+## C6 — Convergence SHORT TOURNAMENT: root cause and fix (2026-12-16)
+
+**Instrumentation.** A server-only reproduction drove `OnlineGame` with an injected clock: two humans stop after round 5, as in the spec. Seeds 1–5 reached `over` at 187–219 simulated seconds with both seats handed to bots, so the server lifecycle is correct. A two-browser probe (`e2e/p05c-dev-cv-probe.spec.ts`) logs every WebSocket message on both clients plus phase and round every 10 s. Its first run (`c6-probe1`) gave this sequence:
+- both humans stop at round 5;
+- bots take over by round 8;
+- A is eliminated around round 16 and B around round 21;
+- the server sends `result` and then `over` (rev 167, round 23) about 190 s after the stop, and both clients receive both.
+
+Both clients then threw `TypeError: Cannot read properties of undefined (reading 'id')` in `EndScreen`. The mode's error boundary replaced the screen, so `cv-over` never appeared and the spec waited out its 400 s.
+
+**Root cause (client).** The server sends `result` and `over` back to back. `result` already carries a view whose phase is `over` but has no placements. React renders that frame, and before its effect runs, the client processes `over`. `ConvergenceNet` is a live object, so the effect saw `net.over` set and called `finishOnline`. But its `t` was still the replica built from the `result` frame, with phase `over` and `placements: []`. `standings(t)` therefore returned no rows, and `EndScreen` read `me.id` from an undefined seat-0 row. A diagnostic run (`c6-probe2`) logged `rows: []` with the correct placements already on the live tournament, which confirms it.
+
+**Fix.** `MatchScreen` finishes an online match only on a frame whose placements cover every seat. The stale frame is skipped without marking the `over` revision as handled, and the next render, which carries the placements, finishes it (`src/convergence/ui/MatchScreen.tsx`). Nothing changed on the server, in the clocks, the protocol, the receipt or the assertions.
+
+**Proof.** The original `e2e/convergence-b60.spec.ts -g "SHORT TOURNAMENT"` passes unchanged, in 5.7 min (`test-results/p05-closeout/c6-b60/`), with end screen, receipt, unranked note and rematch. Convergence and Legends unit suites: 542 passed, 9 skipped. Bisecting `8db9140..ba9e6d1` was not needed once the probe pinned it. The race depends on message timing, which explains why B60's original green run did not hit it. B60's earlier evidence was copied to `test-results/convergence/b60-before-p05c-c6/` before the rerun.

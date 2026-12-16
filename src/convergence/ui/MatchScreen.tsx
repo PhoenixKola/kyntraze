@@ -142,7 +142,8 @@ export function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: 
       setBanner(n ? `ROUND ${view.round} · ${n.name.toUpperCase()}` : foe !== null ? `ROUND ${view.round} · VS ${nameOf(foe).toUpperCase()}` : `ROUND ${view.round}`);
     }
     if (net.fight && net.fight.rev !== h.fight) { h.fight = net.fight.rev; playOnline(net.fight); }
-    if (net.over && net.over.rev !== h.over) { h.over = net.over.rev; finishOnline(); }
+    // net is live: `over` can land after this render drew the `result` frame (already phase over, no placements yet); finish on the frame that carries them
+    if (net.over && net.over.rev !== h.over && m.placements.length === m.seats.length) { h.over = net.over.rev; finishOnline(); }
   });
   useEffect(() => { if (on && net?.result && played === net.result.round && H.current.fightRound === net.result.round && (phase === 'combat' || phase === 'locked')) setPhase('result'); }, [on, net?.seq, played, phase]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (fightTimer.current) clearTimeout(fightTimer.current); }, []);
