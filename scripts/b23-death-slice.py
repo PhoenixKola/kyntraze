@@ -15,13 +15,22 @@ def key(img):
         for dx in (-1, 0, 1): near |= np.roll(np.roll(k, dy, 0), dx, 1)
     soft = near & ~k & (np.abs(r - b) < 45) & (g < 110) & (r > 190); a[..., 3][soft] = 0
     return Image.fromarray(a.astype(np.uint8), "RGBA")
+def drop_cut(im, small=600):
+    # flying shards the canvas edge would slice in half are dropped whole; the body and ground debris stay
+    from scipy import ndimage
+    a = np.array(im); m = a[..., 3] > 16; lab, n = ndimage.label(m, np.ones((3, 3)))
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    for l in edge:
+        ys = np.where(lab == l)[0]
+        if len(ys) < small and ys.max() < a.shape[0] - 3: a[..., 3][lab == l] = 0
+    return Image.fromarray(a, "RGBA")
 def box(im): return im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox()
 def frames(kind, size, ob):
     strip = key(Image.open(os.path.join(SRC, f"death_{kind}.png"))); W, H = strip.size; cw = W // 6; cells = [strip.crop((i * cw, 0, (i + 1) * cw, H)) for i in range(6)]
     b0 = box(cells[0]); s = (ob[3] - ob[1]) / (b0[3] - b0[1]); cx0, base0 = (b0[0] + b0[2]) / 2, b0[3]; ocx, obase = (ob[0] + ob[2]) / 2, ob[3]; out = []
     for c in cells:
         sc = c.resize((max(1, round(c.width * s)), max(1, round(c.height * s))), Image.LANCZOS); canvas = Image.new("RGBA", size, (0, 0, 0, 0))
-        canvas.alpha_composite(sc, (round(ocx - cx0 * s), round(obase - base0 * s))) if True else None; out.append(canvas)
+        canvas.alpha_composite(sc, (round(ocx - cx0 * s), round(obase - base0 * s))); out.append(drop_cut(canvas))
     return out
 for k in CLASSIC:
     if not os.path.exists(os.path.join(SRC, f"death_{k}.png")): print("missing", k); continue
