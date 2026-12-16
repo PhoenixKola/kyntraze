@@ -121,7 +121,7 @@ function GoalBanner({ ev, players, teams, tc }: { ev: Extract<import('../core/ty
     <div className="ar-goal" style={{ '--tc': tc(ev.team), '--dir': dir } as React.CSSProperties} data-testid="ar-goal" data-own={ev.own ? 1 : 0}>
       <div className="ar-goal-bar"/><div className="ar-goal-streaks" aria-hidden><i/><i/><i/></div>
       <div className="ar-goal-bits" aria-hidden>{bits.map((b, i) => <u key={i} style={{ left: `${b.x}%`, animationDelay: `${b.d}s`, '--s': b.s, '--r': `${b.r}deg`, width: `${b.w}px`, height: `${b.w * 0.5}px` } as React.CSSProperties}/>)}</div>
-      <b className="ar-goal-word" aria-label={word}>{[...word].map((ch, i) => <span key={i} style={{ animationDelay: `${i * 0.05}s` }}>{ch === ' ' ? ' ' : ch}</span>)}</b>
+      <b className="ar-goal-word" aria-label={word}>{[...word].map((ch, i) => <span key={i} className={ch === ' ' ? 'sp' : undefined} style={{ animationDelay: `${i * 0.05}s` }}>{ch}</span>)}</b>
       {/* an own goal says plainly who gets the point and whose player put it in */}
       <div className="ar-goal-who"><small>{ev.own ? `Point to ${teams[ev.team].name}` : teams[ev.team].name}</small>{sc && <strong>{ev.own ? `${sc.name} · ${teams[sc.team].name}` : sc.name}</strong>}</div>
       <div className="ar-goal-meta">{as && <span>Assist · {as.name}</span>}<span>{Math.round(ev.speed)} u/s</span><span>{fmtClock(ev.time)}</span></div>

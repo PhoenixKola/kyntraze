@@ -188,3 +188,12 @@
 .ar-feed { transition: opacity .15s; } .ar-feed[data-dodge="1"] { opacity: .15; }
 /* P05 M6: stacked records keep each panel at its real height and the screen scrolls, instead of the club card being squashed under the history */
 @media (max-width: 900px) { .ar-rec { flex: none; grid-template-rows: none; grid-auto-rows: max-content; } .ar-rec-left { overflow: visible; } .ar-rec-hist .ar-empty { flex: none; } }
+
+/* P05C: during the replay the GOAL banner docks as a compact lower third above the replay strip, so the replayed play in the pitch centre stays visible */
+.ar-match[data-phase="replay"] .ar-goal { top: auto; bottom: calc(7vh + 4.4rem + 10px); height: auto; font-size: .36em; gap: .1em; animation: ar-goal-dock .4s var(--ease, ease-out) both; }
+.ar-match[data-phase="replay"] .ar-goal-bar { left: 50%; right: auto; width: 46em; translate: -50% 0; top: -8%; bottom: -8%; opacity: .92; }
+.ar-match[data-phase="replay"] .ar-goal-streaks, .ar-match[data-phase="replay"] .ar-goal-bits, .ar-match[data-phase="replay"] .ar-goal-meta, .ar-match[data-phase="replay"] .ar-celeb { display: none; }
+.ar-match[data-phase="replay"] .ar-goal-word span { animation: none; }
+@keyframes ar-goal-dock { from { opacity: 0; transform: translateY(1.5em); } }
+@media (prefers-reduced-motion: reduce) { .ar-match[data-phase="replay"] .ar-goal { animation: none; } }
+.ar-goal-word span.sp { white-space: pre; }
