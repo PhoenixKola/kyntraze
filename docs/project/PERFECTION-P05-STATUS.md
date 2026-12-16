@@ -82,3 +82,7 @@ Owner's subjective art acceptance is still required for every gate.
 | (b) Phase 06 | D16 cold first-paint decode of the Rush hub art (283 ms once); asset compression/atlases; Beasts texture/cache lifetime; general art loading cost (Tactics/Legends entry pulls 30-44 MB of images) |
 | (c) Phase 07 / owner hardware | Physical controllers, audio devices, other GPUs, installer/desktop smoke, real-internet online play against Render (protocol 6), Phase 03 hardware items still open |
 | (d) Owner decisions | Visual approval of all P05 changes; Rush has four selectable arenas, not six (Seam's Heart and Silent Archive are Odyssey-only by design); whether portrait play should stay "continue anyway" or be blocked per game |
+
+## Closeout (2026-12-16)
+
+The (a) items above were done in the local closeout `0e66e3b`..HEAD; see `PERFECTION-P05-CLOSEOUT.md` (C0-C9 and the final gate matrix: 15/15 implementation gates PASS, owner hardware/approval items still pending). The SHORT TOURNAMENT root cause and fix are in its C6 section. The table above is kept as the state at `6d3f3d2`.

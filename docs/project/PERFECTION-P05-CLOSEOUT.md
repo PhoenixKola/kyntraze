@@ -279,7 +279,11 @@ Checks: `src/tests/nexus` 30 tests, including every layer and moment image shipp
 
 Profile views (feet travel more across the screen than up it) also swing the arms loose from the shoulder (forearm bend at 20 % of the run's). Front and back views keep the run's carried fists, because relaxing them there splayed the hands sideways (rejected after review, rebuilt).
 
-The hook is three lines in each of the 8 pose-table files. `art/characters/_shared/run_walk.sh <hero>` rebuilds a hero's forms and directions and merges **only** Walk into `public/art/<hero>[-fN]/<dir>/` (`merge_clips.py` now accepts `+Walk` to append a clip the public set lacks). No other shipped sheet, manifest entry or anchor file is replaced. Strips: `test-results/p05-closeout/c2/*-walk.png`. Astra uses a separate pose-sheet pipeline and has no rig Walk; the city steps her Run at the walking stride (documented gap).
+The hook is three lines in each of the 8 pose-table files. `art/characters/_shared/run_walk.sh <hero>` rebuilds a hero's forms and directions and merges **only** Walk into `public/art/<hero>[-fN]/<dir>/` (`merge_clips.py` now accepts `+Walk` to append a clip the public set lacks). No other shipped sheet, manifest entry or anchor file is replaced. Strips: `test-results/p05-closeout/c2/*-walk.png`. **Astra** has no Blender rig; her clips are composed from ImageGen key-pose sheets. Her pipeline gains an eighth sheet, a calm upright stroll (`make_poses.py <form> <view> 8`), generated for all three forms in south, east and north. The sheets are cut by `extract_poses.py` and composed by `build_sheets.py` into a temp root (`ASTRA_OUT_ROOT`), and only Walk is merged into the twelve public sets (8 frames, 9 fps, same contact events as Run). A script check confirms that every other manifest entry and every existing frame anchor is unchanged. All 16 hero appearances (Kai 4, Ren 3, Sora 3, Vex 3, Astra 3) now walk with authored Walk art in all four facings.
+
+**Rebuild regression caught and fixed.** The owner spotted elbow gaps on Ren south after the first Walk frame. Running each hero's full `build_all.sh` re-cut the south forearm parts with `ren_fit.py` / `vex_fit.py`, which silently reverts the P04 forearm caps (`bb6d921`). Separately, `rig_dirs/build_dir.py` regenerates `config.json` without the P04 `waist_fill` part. The fix rendered Walk only from the committed parts and config, without the fit and config steps: Ren and Vex south were re-rendered with HEAD's forearm parts, and all 18 Ren/Vex directional sets (base, Form I, Form II × east, north, west) were re-rendered with HEAD's `config.json`. Every Walk strip was then re-inspected at zoom: solid gauntlets, continuous waist, head and boots matching Idle. The 484 incidental rebuild outputs under `art/characters` (other sheets, manifests, rig data, `.blend` files) were stashed, not committed (`git stash list`: "p05c-c2 rebuild side effects…"). Only the 52 new `*_walk.png` sheets, the hook scripts and the public Walk files are committed, and each of the 52 public manifests differs from HEAD only by the added Walk clip (checked by script).
+
+**Known issue (pre-existing):** on Vex south the dagger tip is clipped at the left frame edge on a few Walk frames, exactly as on the shipped Run sheet; the frame box is P04's, unchanged here.
 
 **Locomotion** (`src/nexus/world/locomotion.ts`, 11 unit tests). States are idle, start, walk, run (Shift), settle, turn and greet, each on its own clock.
 - The step cycle advances with distance walked (Walk stride 200, Run 236 world units), so feet do not slide at any speed.
@@ -334,6 +338,8 @@ Found and fixed:
 - **Astra's champion type line touched the frame base on the Champions page.** The art window there is 64 % (was 68 %).
 - **"Astral Dominion Astra" took three lines on a 58 px hand thumbnail.** Hand names keep two lines; the inspector shows the whole name.
 
+**Visual pass — the duel result face-off** (`DuelScreen.tsx`, `legends.css`). The result card used to be a title, three numbers and buttons. It now shows the two champions that actually reached the board, flanking the verdict: the winner's card lifts in gold light, the loser's tilts grey with crack lines, and a draw leaves both level. A side whose champion never came out keeps an empty column so the verdict stays centred. On screens 560 px tall or less the cards step aside and the card is as before. Captured by a real duel driven through the shipped AI and the QA hook until both champions were on board, then conceded (`e2e/p05c-dev-legends-result.spec.ts`, run `c5-result5`, 1280 and 960). Legends unit tests: 385 passed, 8 skipped.
+
 The fanned hand is measured flat (transforms off while measuring, then restored), because rotated glyph boxes otherwise read as extra lines. Final run `c5-f`: three tests green, no page errors.
 
 ## C3 — Rush: couch and online co-op HUD (2026-12-16)
@@ -343,6 +349,10 @@ The fanned hand is measured flat (transforms off while measuring, then restored)
 Found and fixed:
 - **At 854x480 the results close button covered the score.** The close button keeps a 28 px floor while the score's reserved room scaled down with `--u` (23 px at 854). `.rx-head` now reserves `--rx-xroom`, which is the button's real width minus the panel padding plus a 14 px gap, for the score.
 - **At 640 and below, the title column ran under the close button.** Short titles cleared it by luck, but "THE SEAM IS WHOLE" or "CHAPTER COMPLETE" would not. `.rx-titles` reserves the same room below 760 px.
+
+**Visual pass.**
+- **Results stage** (`ResultsScreen.tsx`, `b35.css`). Where there is room (900x520 and up), the results become a ledger on the right and a lit stage on the left. The stage shows the hero's real sprite on a plinth: the victory pose for the form reached, in gold light, or the idle stance in cold light after a loss. A co-op partner stands beside them. The title stays on one line, all three actions share one row, and below 900x520 the ledger is full width as before (`c3-stage5`, 5/5; `b23-victory` passes).
+- **P2 card** (`b35.css`). The second player's card is a slim twin of the first's. Keys are corner badges inside each slot (they used to be a row that overlapped the icons and the ENTER label spilled over), cooldown digits fit the small slot, per-slot tags stay with P1's full bar, and the frame is lighter over the arena (`c3-p2a`, couch at four sizes, 4/4).
 
 Checked, no change: both partner panels are on screen and clear of the minimap at all four couch sizes and both online sizes; no HUD element is off screen; level-up and pause are whole at 640; no page errors. At 1280x720 the results Build row sits below the scroll fold with the existing "more" fade, as in solo runs. Final run `c3-f`: 5/5 green.
 
@@ -361,3 +371,121 @@ Both clients then threw `TypeError: Cannot read properties of undefined (reading
 **Fix.** `MatchScreen` finishes an online match only on a frame whose placements cover every seat. The stale frame is skipped without marking the `over` revision as handled, and the next render, which carries the placements, finishes it (`src/convergence/ui/MatchScreen.tsx`). Nothing changed on the server, in the clocks, the protocol, the receipt or the assertions.
 
 **Proof.** The original `e2e/convergence-b60.spec.ts -g "SHORT TOURNAMENT"` passes unchanged, in 5.7 min (`test-results/p05-closeout/c6-b60/`), with end screen, receipt, unranked note and rematch. Convergence and Legends unit suites: 542 passed, 9 skipped. Bisecting `8db9140..ba9e6d1` was not needed once the probe pinned it. The race depends on message timing, which explains why B60's original green run did not hit it. B60's earlier evidence was copied to `test-results/convergence/b60-before-p05c-c6/` before the rerun.
+
+**Visual pass — records empty states** (`Records.tsx`, `convergence-b66.css`). A fresh Hall of Conductors showed one small box above an empty panel. Overview now shows an unlit trophy dais: the first three milestones (Into the Final Four, Convergence Reached, First Conduction) on stepped plinths as dark badges, the winner's breathing faintly, and zeroed stat plates below. History shows a fading ghost ledger above "No matches recorded". Both fill the panel. On short screens the dais drops its captions and the ledger keeps two rows so the message stays in view. Checked at 1280, 854 and 640 with no spill and no sideways scroll (`e2e/p05c-dev-cv-records.spec.ts`, `c6-rec4`, 3/3); `convergence-b59` records test passes. The tournament end screen (B59 design) was reviewed and kept: it already carries placements, the build, fights and records. Note: rerunning the legacy B59 test rewrote seven of its own stills in `test-results/convergence/b59/` (home, setup, academy, records tabs); those files were already reruns from 2026-12-13, not the original B59 captures.
+
+## C4 — Tactics: journey (2026-12-16)
+
+The P04 Tactics flows were rerun unchanged on the current build (`test-results/p04-p05c-c4/`, 3/3 green, 14.1 min). The fresh profile goes through camp, shop (buy, gear, sell), rest, quests, party, a battle won and one lost, retry and continue. The mature save goes through two campaign fights (`aether_mixed`, `castellan`) won with links, transforms and Overdrive, Astra joining, and the Aetherfall Citadel world. Inspected at 1280: objective, party rail, prompt and banner placement on the world; tab bar, currency strip, rest bars and supply cards in camp; victory and defeat panels. No overflow, clipping or overlap was found.
+
+**Visual pass — camp supplies** (`Camp.tsx`, `b52.css`). Supplies were three small cards filling three quarters of one row above an empty floor. They are now an apothecary shelf across the whole counter: each flask large and lit in its own colour (green draught, blue vial, ember), with its stock meter and a full-width price tab, and a gentle float that stops under reduced motion. The fresh flow was rerun with it and passed (`p04-p05c-c4-shelf`, 2.1 min, buy/gear/sell asserted). The Rush results-header fix (C3) does not touch Tactics, which has its own result panel.
+
+## C7 — Beasts (2026-12-16)
+
+The P04 Beasts flows and online spec were rerun unchanged (`test-results/p04-p05c-c7/`). Five of six passed in the first run. The sixth, the fresh journey, failed once while Blender renders and a second browser run were loading the machine: during repeated bind attempts the starter fainted ("You blacked out") before a bind resolved. Alone it passed in 58.8 s (`p04-p05c-c7b`). The only Beasts change this phase is an added export (`posedInto`) in `src/beasts/rig/RigCreature.tsx` for the Nexus visitors, and battle code is untouched, so this is a timing-sensitive branch of the test flow, not a regression. Inspected: the wild battle at 1280, 854 and 640 (reduced motion), the binding menu, the evolution prompt and result, and the world and sanctuary. Layouts match the approved P04 design; the 854 battle frame was captured mid-iris, which is a capture-timing artefact.
+
+**Visual pass — binding and evolution** (`Battle.tsx`, `Misc.tsx`, `beasts.css`). The binding sheet docks over your own side instead of blurring the whole battle, so the wild creature, its health and state stay in view, and each seal's real chance reads as a ring gauge. The evolution question becomes a ceremony card in the new form's affinity colour, with your creature beside the unlit silhouette of what it becomes; on short screens the pair is hidden so the creature stays whole (`c7-vis`, `c7-vis2`).
+
+## C8 — Arena (2026-12-16)
+
+The P04 Arena flows (drill, couch co-op, pause, overtime, draw, rematch, Cup shootout) and the two-browser private room were rerun (`test-results/p04-p05c-c8/`, `p04-p05c-c8b/`). Under the same load the Cup step timed out waiting for overtime, because the match clock runs in real time. Rerun with the machine idle, the flows passed in 2.0 min (3.9 min under load), and the online room passed in the first run. Captures were inspected at 1280; no overflow or overlap was found.
+
+**Visual pass.**
+- **Broadcast end screen** (`Home.tsx` EndScreen, `arena-screens.css`). The stadium painting now shows behind the verdict; a later rule had collapsed its backdrop to zero height, a pre-existing bug. The score sits on a lit plate between cyan and pink team slabs, with your side edged in gold. The real top performer gets a player-of-the-match bar in the stats card's empty corner, and the empty goals line no longer wraps word by word (`p04-p05c-c8-vis`, `-vis2`).
+- **Replay lower third** (`arena-polish.css`). During a goal replay, the full-width GOAL banner covered the pitch centre, exactly where the replayed play happens. While the match phase is `replay`, the banner now docks as a compact team-coloured lower third above the replay strip; the live GOAL moment keeps the full banner (`p04-p05c-c8-goal3`, `goals.webm`, 4 goals).
+- **Own-goal text** (`MatchScreen.tsx`). The banner spells its word letter by letter and rendered the space as a no-break space, so an own goal read `OWN\u00a0GOAL`. Screen readers and the P04 goals spec's `/OWN GOAL/` check therefore missed it; the failure appeared only in a run that happened to include an own goal (`p04-p05c-c8-goal2`). The gap is now a real space held open with `white-space: pre`.
+
+## C9 — cohesion, accessibility, performance and gates (2026-12-16)
+
+### Executable checks (final tree)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `typecheck:core` | clean |
+| `npm run test:smoke` | 8 groups PASSED |
+| `npm run characters:check` | 91 passed (reference 91) |
+| Full `npx vitest run` | **2369 passed, 0 failed, 12 skipped** (197 files; P05 2357 + locomotion and token additions) |
+| `npm run build` | built (chunk-size warning only, as before) |
+| `scripts/p02-separation.ts` | 256 client files, no leaks, harness not in dist, fixture rooms refused, stale Rush refused, forged content hashes refused for Legends/Convergence/Beasts/Arena (`p05-closeout/c9-separation`) |
+| P05 browser suite (`playwright.p05.config.ts`, dev, 15 files) | **117/117** in 24.0 min (`test-results/p05/p05c-c9-suite`) |
+| Production lifecycle (`p05-prod-lifecycle`) | title requests only `index-*.js`; three same-document cycles through six games + city: 0 canvases, 0 sockets, listeners 190 flat, nodes 192-195, heap 10.2-10.5 MB flat (`test-results/p05/p05c-c9-prod`) |
+| CSS isolation (`p01-css-leak`, `p01c-dev-css`, `css-ownership` unit) | pass (`test-results/p01/p05c-c9`) |
+| Legacy specs guarding P05 gates | `nexus-b63` + `arenas` (all three Rush arena-picker tests) 22/22; `controller` (mocked pad) 5/5; `convergence-b60` SHORT TOURNAMENT pass; `b23-victory` pass; `convergence-b59` records pass |
+| Closeout specs (`playwright.p05c.config.ts`, 9 files) | all green on their final runs: districts, film, residents (incl. every-hero Walk), rush-coop (couch 4 sizes + online), legends-fit, legends-result, cv-records, cv-probe |
+| P04 deep flows rerun | Tactics fresh + mature 3/3; Legends online + reactive 2/2; Beasts flows + online (fresh journey passes alone; once timed out under Blender load); Arena flows + online 2/2 idle, goals 1/1 |
+
+Server, network protocol 6, save IDs/formats, content hashes and `src/content/handAnchors.ts` are unchanged since `6d3f3d2` (`git diff 6d3f3d2 -- src/server src/*/net src/content/handAnchors.ts` empty apart from client-side handling in `MatchScreen.tsx`).
+
+### Performance (production, RTX 3070 Ti, ANGLE D3D11, vsync off, medians of 3)
+
+The first comparison against the archived P05 numbers (`p05/m8-perf`) looked slower across the board (title 237 → 305 ms, homes +30-220 ms). The P05 build `6d3f3d2` was therefore rebuilt in a scratch worktree and measured under the same conditions as the closeout build (`p04-closeout/perf/p05-base-now` vs `p05c-c9`, `compare-same-conditions.txt`). It measured 271 ms title and homes within ±100 ms of the closeout, so most of the gap was machine state, not code. Two modes still differed (Legends frame p95 3.1 → 4.3 ms; Arena long frames 6.5 → 12.2 per 1000). Each was then A/B tested with runs interleaved and only that mode's source reverted to P05:
+
+| Interleaved A/B (3 + 3 runs) | P05 code | Closeout |
+|---|---|---|
+| Legends frame p95 | 3.0-3.5 ms | 3.1-3.3 ms |
+| Legends frames in window | 18988-21387 | 20629-21650 |
+| Arena frame p99 | 49-50 ms | 49.6-49.7 ms |
+| Arena long frames | 96-140 | 95-128 |
+
+There is no regression; the earlier differences were run-order drift. The title transfers 964 kB vs 954 kB (+10 kB in `index-*.js`, the city code) and still loads only the entry script. Heap and nodes after three cycles are unchanged in every mode (4.2-4.6 MB, 170/189 nodes). New art cost: 64 runtime Walk sheets (16 appearances x 4 facings: 52 Blender rig + 12 Astra) load only when the city needs that appearance; district layers load per space (C1). GPU memory is not certified from JS heap; other GPUs remain owner checks.
+
+### Accessibility and responsive
+
+The P05 a11y spec (inside the 117) re-ran the layout scan at 1280, 640, 125 % and 150 % zoom (no overflow, no cut text, 24 px targets), keyboard focus rings, reduced motion, touch and portrait notice. The closeout screens follow the same rules:
+- Decorative art is `aria-hidden`: the Legends face-off cards, the Convergence dais badges and ghost ledger, the Rush stage sprites, and the Beasts silhouette.
+- Every one of these keeps its text and actions in the DOM order.
+- Reduced motion stops the new motions: face-off entrance, dais breath, ghost sheen, flask float, replay dock and ceremony.
+- Compact layouts were measured at 640x360 (Rush, Convergence records, Legends fit) and 854x480 (Beasts, Rush).
+- The city's nearest-target prompt stays on screen at 640x360 and 2560x1080 ultrawide (`c9-tours`).
+
+### Films (normal speed, real input)
+
+`test-results/p05-closeout/final/INDEX.md` is the curated playlist. The films include:
+- seven district tours re-recorded on the final build, with the avatar walking on its new Walk art;
+- avatar gait in every facing;
+- every-hero Walk: Astra base and Form II, Vex Form I, Sora Form II, picked in the avatar picker;
+- host dialogue;
+- Rush couch co-op at 1280 and 640;
+- the Tactics fresh journey with camp;
+- a Legends duel through the opening hand into combat;
+- Convergence records at 1280 and 640;
+- Beasts bind and evolution at 1280 and 854;
+- Arena goals and replay lower third, and Arena flows from end screen to Cup.
+
+Frames were sampled from each film and inspected (`c9-films/samples/`).
+
+## Gate matrix (original P05 wording; closeout evidence added)
+
+| Gate | Before (`6d3f3d2`) | Closeout | Evidence |
+|---|---|---|---|
+| P05-01 census & direction | PARTIAL | **PASS** | C0 census (116 rows) and per-mode direction; every weak screen named in C0.4 got a visual pass or a reviewed preservation (Convergence end screen kept); before/after in C1-C8 runs |
+| P05-02 primitives, tokens, isolation | PASS | **PASS** | CSS leak/scope suites, token and ownership unit tests |
+| P05-03 input ownership & arena picker | PASS (pad hardware pending) | **PASS** (pad hardware: OWNER_VERIFICATION_PENDING) | `arenas` (three picker tests), `controller` 5/5, P05 select/overlay/a11y specs; dialogue Back/Next/Skip and closeout modals keep focus order |
+| P05-04 title & utilities | PASS | **PASS** | `p05-dev-title`, `-launch`, `-backlabels` within 117/117; fast start untouched |
+| P05-05 seven spaces | PARTIAL | **PASS** (subjective art approval pending) | C1: authored layers, 19 ImageGen originals, a moment per space, reduced effects; seven normal-speed tours (`c9-tours`) |
+| P05-06 avatars, companions, residents | PARTIAL | **PASS** (subjective approval pending) | 16 appearances × 4 facings with authored Walk (C2, every-hero film), velocity-driven locomotion (11 unit tests), five companion families with species motion and grown sheets, hosts, resident patrol, Sanctuary visitors on the P04 rig, dialogue controls, Bond truthfulness, roster 5/8/12 (`p05-dev-roster`) |
+| P05-07 travel & lifecycle | PASS | **PASS** | `nexus-b63` 22/22 incl. recovery, residents lifecycle test, production lifecycle flat |
+| P05-08 Rush UI | PARTIAL | **PASS** | couch co-op at 4 sizes and online co-op in two browsers; results stage; P2 card; header fixes |
+| P05-09 Tactics | PARTIAL | **PASS** | fresh + mature campaign journeys (camp, shop, rest, party, quests, battles won/lost, retry, world); camp supplies shelf |
+| P05-10 Legends | PARTIAL | **PASS** | 325-card fit audit at 8 sizes + live screens; online and reactive-window specs; duel result face-off |
+| P05-11 Convergence | PARTIAL | **PASS** | SHORT TOURNAMENT fixed at cause, original spec passes with end, receipt, rematch; records empty states; P04 replay/roster/online deep stills reused (screens unchanged) |
+| P05-12 Beasts | PARTIAL | **PASS** | flows (world, binding, destination, evolution, echo, storage, journal), online duel; docked binding sheet and evolution ceremony |
+| P05-13 Arena | PARTIAL | **PASS** | flows (drill, couch, pause, overtime, draw, rematch, Cup shootout), private room online, goals/replay truth; broadcast end screen, replay lower third, own-goal text |
+| P05-14 responsive, a11y, perf, lifecycle | PASS (other GPUs pending) | **PASS** (other GPUs: OWNER_VERIFICATION_PENDING) | a11y spec, compact captures, same-conditions perf A/B with no regression, lifecycle |
+| P05-15 tests, compatibility, evidence | PARTIAL | **PASS** | all required suites green, hashes/protocol/saves unchanged, old failure resolved, curated films; local commits only |
+
+**15/15 implementation gates PASS.** Owner-only and still pending, not certified here:
+- physical controllers on real hardware;
+- other GPUs and drivers;
+- audio perception;
+- a real internet test (Render redeploy is Phase 07);
+- installer and release;
+- subjective artistic approval of every screen.
+
+### Known issues and later work
+
+- **Vex south Walk.** The dagger tip touches the left frame edge on a few frames, the same as the shipped Run (P04 frame box).
+- **Beasts fresh-journey spec.** Its bind-retry branch can black out under heavy machine load (Blender). It passes on an idle machine.
+- **Arena Cup overtime step.** Real-time, so it can time out under heavy load. It passes idle.
+- **Phase 06.** D16 cold first-raster of the Rush hub art, atlases and compression, the broader animation asset pipeline, and Beasts cache/GPU lifetime.
+- **Unwanted rebuild outputs.** The 484 incidental rebuild outputs from C2 are in `git stash` ("p05c-c2 rebuild side effects…"). They are not part of the closeout and can be dropped after review.

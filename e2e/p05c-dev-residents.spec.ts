@@ -60,6 +60,26 @@ test('C2 avatar gait from real input, every facing', async ({ page }) => {
   expect(errs).toEqual([]);
 });
 
+test('C2 every hero set walks with its own Walk: Astra and transformed forms, picked in the avatar picker', async ({ page }) => {
+  const dir = shotDir('c2', 'heroes'), errs: string[] = [], out: Record<string, string[]> = {}; page.on('pageerror', e => errs.push(String(e)));
+  await city(page, '/?qa=1&unlock=all'); await go(page, 'tactics', 'from_plaza');
+  for (const [hero, look] of [['astra', 0], ['astra', 2], ['vex', 1], ['sora', 2]] as const) {
+    await page.getByTestId('hud-avatar').click(); await expect(page.getByTestId('avatar-picker')).toBeVisible();
+    for (let i = 0; i < 4 && !(await page.getByTestId(`avatar-${hero}`).isVisible()); i++) await page.getByTestId('avatar-next').click();
+    await page.getByTestId(`avatar-${hero}`).click(); await page.getByTestId(`appearance-${look}`).click(); await page.getByTestId('avatar-done').click();
+    await expect(page.getByTestId('avatar-picker')).toBeHidden(); await page.waitForTimeout(900);
+    for (const [key, face] of [['d', 'east'], ['s', 'south'], ['a', 'west'], ['w', 'north']] as const) {
+      await page.evaluate(y => { const a = (window.__nexus!.rt as unknown as { avatar: { pos: [number, number]; nav: { nearest: (x: number, y: number) => [number, number] } } }).avatar; a.pos = a.nav.nearest(800, y); }, face === 'north' ? 800 : 560); await page.waitForTimeout(200);
+      await page.keyboard.down(key); await page.waitForTimeout(450); const seen = new Set<string>();
+      for (let i = 0; i < 8; i++) { const s = await st(page); seen.add(`${s.motion.pose.clip}:${s.motion.pose.state}`); if (i === 3) await crop(page, dir, `${hero}${look}-${face}`); await page.waitForTimeout(40); }
+      await page.keyboard.up(key); await page.waitForTimeout(500); out[`${hero}${look}-${face}`] = [...seen];
+    }
+  }
+  report('c2-heroes.json', { out, errs });
+  for (const [k, v] of Object.entries(out)) expect(v.some(s => s.startsWith('Walk:walk')), `${k} walks with Walk`).toBe(true);
+  expect(errs).toEqual([]);
+});
+
 test('C2 host greets, looks and talks; dialogue back/next/skip', async ({ page }) => {
   const dir = shotDir('c2', 'host'), errs: string[] = []; page.on('pageerror', e => errs.push(String(e)));
   await city(page); await go(page, 'tactics', 'from_plaza');
