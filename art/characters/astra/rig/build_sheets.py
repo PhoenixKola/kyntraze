@@ -6,8 +6,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 from clips import CLIPS, TRANSFORM
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.environ.get("ASTRA_OUT_ROOT") or os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FORMS = [("base", "astra"), ("dom", "astra-f1"), ("emp", "astra-f2")]; VIEWS = ("south", "east", "north")
+def breathe(im):
+    # P07 breath pose: the neutral pose with everything above the waist raised 1 px; head angle and feet untouched
+    a = np.array(im); ys = np.nonzero(a[:, :, 3].max(axis=1))[0]; cut = int(ys[0] + (ys[-1] - ys[0]) * 0.45)
+    b = a.copy(); b[:cut - 1] = a[1:cut]; return Image.fromarray(b)
 def load(form, view):
-    d = os.path.join(HERE, "poses", form, view, "frames"); info = json.load(open(os.path.join(d, "frames.json"))); return {k: (Image.open(os.path.join(d, k + ".png")).convert("RGBA"), tuple(v["anchor"])) for k, v in info.items()}
+    d = os.path.join(HERE, "poses", form, view, "frames"); info = json.load(open(os.path.join(d, "frames.json"))); lib = {k: (Image.open(os.path.join(d, k + ".png")).convert("RGBA"), tuple(v["anchor"])) for k, v in info.items()}
+    lib["p1_1b"] = (breathe(lib["p1_1"][0]), lib["p1_1"][1]); return lib
 def extents(lib):
     l = r = u = dn = 0
     for im, (ax, ay) in lib.values(): l = max(l, ax); r = max(r, im.width - ax); u = max(u, ay); dn = max(dn, im.height - ay)

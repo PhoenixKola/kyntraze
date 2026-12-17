@@ -34,3 +34,11 @@ Rules that bite:
 - Tactics `Tx*` clips are built by `art/tactics/build_hero_clips.py`, not clipstage; it verifies Idle re-renders identically.
 - New effects: add the image to an existing group in `src/presentation/vfxCatalog.ts` (or a new group with its families, blend, pivot, end, variants, owner and consumers). Painted glows must not touch the image edge; the test tells you which file and side.
 - Packs are additive: loose files stay the source of truth and the fallback, and other modes still read them.
+
+## Phase 07 notes
+
+- Base Kai east: the near boot is drawn 7 px forward so it sits under the trouser cuff. The committed `east/rig/config.json` carries the shift (clipstage `render-rig` never regenerates it). Anything that rebuilds the config through `make_config.py` must set `KAI_BOOT_DX="east:boot_n:7"`, as `art/tactics/build_hero_clips.py` does for Kai. After a `Tx*` rebuild, re-derive the outfits (`python scripts/art/outfits.py --form kai --publish`).
+- A fresh base Kai east `Walk` export differs from the authored P05 Walk. Publish named clips (`--clips A,B`), not `Walk`.
+- Ren's Eclipse tails (`public/art/b33/ef_tails.webp`, `af_tail.webp`) are authored in `art/p07/tails/`. `process_tails.py` keys the ImageGen image, fits it to the shipped canvas box and matches the palette; the previous files are kept as `*.shipped.webp`.
+- Astra's Idle is frame-composed in `art/characters/astra/rig/clips.py` from her neutral pose and a breath pose (`p1_1b`, derived in `build_sheets.py`: the neutral pose with everything above the waist raised 1 px). There is no body bob, so her feet stay on the ground, and no chin-up inhale pose, so she doesn't look upward. Tactics falls back to the same Idle sheet. `src/tests/p07/astraIdle.test.ts` checks the ground line and head of every frame.
+- `.art-stage/` (clipstage staging) and `test-results/` are kept on disk but ignored by the Vite watcher. Staging folders can be cleared after a publish; evidence is never deleted.
