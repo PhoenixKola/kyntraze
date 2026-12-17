@@ -9,8 +9,9 @@ import { addEnemy } from '../../sim/EntityRegistry';
 import { blocked } from '../../sim/CollisionSystem';
 import { cannonHalfWidth, startAbility } from '../../sim/AbilitySystem';
 import type { Cast, GameState, InputState } from '../../sim/GameState';
-import { cannonLane, crucibleCircle, dragonLane, lanceLane, laneContains, laneCorners, meteorBeats, novaCircle, reversalSense, riftLane, RIFT_TIER } from '../../game/render/kai/projection';
+import { DRAGONBREAKER, cannonLane, crucibleCircle, dragonLane, lanceLane, laneContains, laneCorners, meteorBeats, novaCircle, reversalSense, riftLane, RIFT_TIER } from '../../game/render/kai/projection';
 import { kaiQ } from '../../sim/KaiKit';
+import { startUltimate } from '../../sim/UltimateSystem';
 
 /* Target Pass B1: Kai's target projections are the real hit footprints. Each lane / circle is compared with what the sim actually damages. */
 const DT = 1 / 60;
@@ -108,5 +109,19 @@ describe('Pass B1 · Kai target projections follow the sim footprint', () => {
     const got: { x: number; y: number }[] = [];
     for (let i = 0; i < 120 && s.cast; i++) { const n0 = s.abilityEvents.length ? s.abilityEvents[s.abilityEvents.length - 1].id : 0; sim.step(DT, idle); for (const e of s.abilityEvents) if (e.id > n0 && e.kind === 'meteor_beat') got.push({ x: e.x, y: e.y }); }
     expect(got.length).toBe(3); got.forEach((g, i) => { expect(g.x).toBeCloseTo(pred[i].x, 6); expect(g.y).toBeCloseTo(pred[i].y, 6); });
+  });
+  it('Celestial Dragonbreaker: every strike lands at the presenter\'s time and radius on the locked point, then the cannon is the 720 x 120 line from Kai', () => {
+    for (const form of [0, 3] as const) {
+      const { sim, s } = world(form); dummy(s, 1400 + 200, 1400); aim(s, 1, 0);
+      s.b22.branches.push('seismic_impact' as never); s.b22.ult.unlocked = true; s.b22.ult.charge = 1e9; s.b22.ult.cd = 0;
+      expect(startUltimate(s)).toBe(true); const a = s.b22.ult.act!; const n0 = s.b22.ev.length ? s.b22.ev[s.b22.ev.length - 1].id : 0;
+      const strikes: { t: number; r: number; x: number; y: number }[] = []; let cannon: { t: number; x: number; y: number; x2: number; y2: number; w: number } | null = null;
+      for (let i = 0; i < 200 && s.b22.ult.act; i++) { const last = s.b22.ev.length ? s.b22.ev[s.b22.ev.length - 1].id : 0; sim.step(DT, idle);
+        for (const e of s.b22.ev) if (e.id > Math.max(n0, last)) { if (e.kind === 'ult_strike' && (e.n ?? 0) >= 30) strikes.push({ t: a.t, r: e.n!, x: e.x, y: e.y }); if (e.kind === 'ult_cannon' && e.x2 !== undefined) cannon = { t: a.t, x: e.x, y: e.y, x2: e.x2, y2: e.y2 ?? e.y, w: e.n! }; } }
+      expect(strikes.map(q => q.r)).toEqual([...DRAGONBREAKER.strikeR]);
+      strikes.forEach((q, i) => { expect(q.t).toBeGreaterThanOrEqual(DRAGONBREAKER.strikeT[i]); expect(q.t).toBeLessThan(DRAGONBREAKER.strikeT[i] + DT * 1.5); expect(q.x).toBe(a.tx); expect(q.y).toBe(a.ty); });
+      expect(cannon).not.toBeNull(); const c = cannon!; expect(c.t).toBeGreaterThanOrEqual(DRAGONBREAKER.cannonT); expect(c.w).toBe(DRAGONBREAKER.hw * 2);
+      expect(Math.hypot(c.x2 - c.x, c.y2 - c.y)).toBeCloseTo(DRAGONBREAKER.len, 6); expect((c.x2 - c.x) / DRAGONBREAKER.len).toBeCloseTo(a.dirX, 6);
+    }
   });
 });

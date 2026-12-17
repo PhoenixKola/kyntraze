@@ -12,6 +12,8 @@ import { reversalReach } from '../../../sim/ApexSystem';
 /** A straight footprint from (ox, oy) along the unit (dx, dy): `len` long, `hw` half wide. `maxLen` is the unobstructed range, so `len < maxLen` means a wall cut it short. */
 export interface LaneShape { ox: number; oy: number; dx: number; dy: number; len: number; maxLen: number; hw: number }
 export interface CircleShape { x: number; y: number; r: number }
+/** Celestial Dragonbreaker (earned R, UltimateSystem): strikes on the locked point at these times / radii, then a cannon from Kai's position along the locked direction (not wall-clipped). Pinned to the sim by a test. */
+export const DRAGONBREAKER = { strikeT: [0.5, 0.9, 1.3], strikeR: [110, 150, 190], cannonT: 1.7, len: 720, hw: 60 } as const;
 
 export const RIFT_TIER = (charge: number) => (charge >= RIFT.tier2At ? 2 : charge >= RIFT.tier1At ? 1 : 0);
 const lane = (o: { x: number; y: number }, dx: number, dy: number, max: number, hw: number): LaneShape => ({ ox: o.x, oy: o.y, dx, dy, len: beamLength(o.x, o.y, dx, dy, max), maxLen: max, hw });

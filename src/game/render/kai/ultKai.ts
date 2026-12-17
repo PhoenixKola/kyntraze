@@ -8,9 +8,10 @@ import { Ink } from './ink';
 import { KX, ensureKaiTextures, rimFor, RIM_R } from './kaiTex';
 import { kaiStyle, type KaiStyle } from './kaiStyle';
 import { drawArea, drawLane, drawRim } from './projView';
+import { DRAGONBREAKER } from './projection';
 import { energyBeam, filaments } from './kaiDraw';
 
-const STRIKE_T = [0.5, 0.9, 1.3], STRIKE_R = [110, 150, 190], CANNON_T = 1.7, CANNON_LEN = 720, CANNON_HW = 60, FIRE = 0.42, RETRACT = 0.22;
+const { strikeT: STRIKE_T, strikeR: STRIKE_R, cannonT: CANNON_T, len: CANNON_LEN, hw: CANNON_HW } = DRAGONBREAKER, FIRE = 0.42, RETRACT = 0.22;
 const rnd = Math.random;
 
 export class KaiUlt {
@@ -26,7 +27,7 @@ export class KaiUlt {
   onEvent(kind: string, ev: { x: number; y: number; n?: number; x2?: number; y2?: number }, s: GameState, chestY: number, reduced: boolean) {
     if (kind === 'ult_start') { this.form = s.player.form; this.shot = null; const st = kaiStyle(this.form); this.fx(KX.rimM, ev.x, ev.y + 4, { depth: 3.6, life: 0.45, tint: st.hot, s0: 0.2, s1: 0.75, a0: 0.55, a1: 0 }); this.fx(KX.glow, ev.x, chestY, { depth: 10.7, life: 0.35, tint: st.hot, s0: 0.3, s1: 0.9, a0: 0.8, a1: 0 }); return; }
     const st = kaiStyle(this.form);
-    if (kind === 'ult_strike' && (ev.n ?? 0) >= 30) this.strike(ev.x, ev.y, ev.n!, STRIKE_R.indexOf(ev.n!), st, reduced);
+    if (kind === 'ult_strike' && (ev.n ?? 0) >= 30) this.strike(ev.x, ev.y, ev.n!, (STRIKE_R as readonly number[]).indexOf(ev.n!), st, reduced);
     if (kind === 'ult_cannon' && ev.x2 !== undefined) {
       const L = Math.hypot(ev.x2 - ev.x, (ev.y2 ?? ev.y) - ev.y) || 1, dx = (ev.x2 - ev.x) / L, dy = ((ev.y2 ?? ev.y) - ev.y) / L, off = chestY - s.player.y;
       this.shot = { x: ev.x, y: ev.y, hx: ev.x + dx * 22, hy: ev.y + off + dy * 22, dx, dy, age: 0 };
