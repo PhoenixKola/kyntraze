@@ -5,7 +5,7 @@ import { packPath, parsePackIndex, type PackSlice } from '../assets/packIndex';
 type Slice = { key: string; url: string; s: PackSlice; sheet?: Phaser.Types.Textures.SpriteSheetConfig };
 type Loose = { image: (key: string, url: string) => void; sheet: (key: string, url: string, cfg: Phaser.Types.Textures.SpriteSheetConfig) => void };
 
-/** One pack page: fetched once, decoded once, every requested rectangle cut out as its own ImageBitmap and registered
+/** One pack page: fetched once, decoded once, every requested rectangle cut onto its own canvas and registered
  *  under the loose file's texture key (same size, same frames), so readers cannot tell it apart from the loose file.
  *  If the page cannot be fetched or decoded, the loose files are queued instead. */
 class PackPageFile extends Phaser.Loader.File {
@@ -30,13 +30,16 @@ class PackPageFile extends Phaser.Loader.File {
     this.state = Phaser.Loader.FILE_PROCESSING;
     const tm = this.loader.textureManager, blob = this.xhrLoader?.response as Blob | undefined;
     if (!blob) { this.fallback(); this.onProcessComplete(); return; }
-    createImageBitmap(blob).then(async page => {
+    createImageBitmap(blob).then(page => {
       try {
-        const cut = await Promise.all(this.slices.map(sl => createImageBitmap(page, sl.s.x, sl.s.y, sl.s.w, sl.s.h, { premultiplyAlpha: 'premultiply' })));
-        this.slices.forEach((sl, i) => {
-          if (tm.exists(sl.key)) { cut[i].close(); return; }
-          if (sl.sheet) tm.addSpriteSheet(sl.key, cut[i] as unknown as HTMLImageElement, sl.sheet); else tm.addImage(sl.key, cut[i] as unknown as HTMLImageElement);
-        });
+        // Canvas, not ImageBitmap: WebGL ignores UNPACK_FLIP_Y for ImageBitmap on some GPUs/drivers, which Phaser relies on.
+        for (const sl of this.slices) {
+          if (tm.exists(sl.key)) continue;
+          const c = document.createElement('canvas');
+          c.width = sl.s.w; c.height = sl.s.h;
+          c.getContext('2d')!.drawImage(page, sl.s.x, sl.s.y, sl.s.w, sl.s.h, 0, 0, sl.s.w, sl.s.h);
+          if (sl.sheet) tm.addSpriteSheet(sl.key, c as unknown as HTMLImageElement, sl.sheet); else tm.addImage(sl.key, c as unknown as HTMLImageElement);
+        }
       } finally { page.close(); }
     }).then(() => this.onProcessComplete(), err => { console.error(`[packs] ${this.key}: ${String(err)}`); this.fallback(); this.onProcessComplete(); });
   }

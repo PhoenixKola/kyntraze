@@ -1,22 +1,23 @@
 import { test, expect, type Page } from '@playwright/test';
 import { report } from './p06-run';
 /* P06 M6 load packs on the dev server (`?packs` turns them on in dev).
-   1. GPU upload: a rectangle cut from a pack page as a premultiplied ImageBitmap uploads to the same texels as the loose PNG
-      uploaded the way Phaser uploads images (UNPACK_PREMULTIPLY_ALPHA on).
+   1. GPU upload: a rectangle cut from a pack page onto a canvas (as the loader does) uploads to the same texels as the loose
+      PNG, both uploaded the way Phaser uploads images (UNPACK_PREMULTIPLY_ALPHA and UNPACK_FLIP_Y on), so orientation is checked.
    2. Same run with and without packs: the texture keys the game looks up and fails to find are identical, no errors, and the
       packed run fetches fewer images. */
 async function upload(page: Page, loose: string, page2: string, rect: number[]) {
   return page.evaluate(async ({ loose, page2, rect }) => {
     const gl = document.createElement('canvas').getContext('webgl2')!;
     const read = (src: TexImageSource, w: number, h: number) => {
-      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
       const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px;
     };
     const img = new Image(); img.src = loose; await img.decode();
     const pg = await createImageBitmap(await (await fetch(page2)).blob());
-    const cut = await createImageBitmap(pg, rect[0], rect[1], rect[2], rect[3], { premultiplyAlpha: 'premultiply' });
+    const cut = document.createElement('canvas'); cut.width = rect[2]; cut.height = rect[3];
+    cut.getContext('2d')!.drawImage(pg, rect[0], rect[1], rect[2], rect[3], 0, 0, rect[2], rect[3]);
     const a = read(img, img.width, img.height), b = read(cut, cut.width, cut.height);
     let max = 0, semi = 0; for (let i = 0; i < a.length; i++) { max = Math.max(max, Math.abs(a[i] - b[i])); if (i % 4 === 3 && a[i] > 0 && a[i] < 255) semi++; }
     return { w: img.width, h: img.height, cw: cut.width, ch: cut.height, max, semi };
