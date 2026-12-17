@@ -256,7 +256,7 @@ export default function App() {
         onClose={() => { if (titleLaunch) titleLaunch.flag.v = true; setTitleLaunch(null); quickFocus.current = titleQuick; setTitleQuick(null); }} onFocus={g => { quickFocus.current = g; setTitleQuick(g); }}
         onLaunch={titleQuickLaunch}/>}
       {titleArchives && <Archives statuses={allStatuses()} focus={titleArchives === 'open' ? null : titleArchives} onClose={() => setTitleArchives(null)}
-        onRushVault={() => { setTitleArchives(null); openProgress('title'); }} onOpen={g => launchGame(g, null, { kind: 'title', via: 'archives' })}/>}</div>}
+        onRushVault={() => { setTitleArchives(null); openProgress('title'); }} onRushLibrary={() => { setTitleArchives(null); go('archives'); }} onOpen={g => launchGame(g, null, { kind: 'title', via: 'archives' })}/>}</div>}
     {view === 'city' && <div className={`screen ${leaving ? 'leaving' : ''}`}><CityRoot key={cityKey} entry={cityEntry} openQuick={cityQuick} autoLaunch={cityAuto} notes={cityNotes} reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
       readStatuses={allStatuses} readForms={() => readEarnedForms(nexusKV(), nexusOpts())} readBeasts={() => readBeastIds(nexusKV(), nexusOpts())} onQuickFocus={g => { quickFocus.current = g; }}
       onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)} onTitle={() => { setCityAuto(null); setTitleQuick(null); go('title'); }} onSettings={() => setSettingsOpen(true)}/></div>}

@@ -1,4 +1,4 @@
-/* B30 in-run polish: encounter header, objective (recipe) tracker, pause backdrop, loading, level-up, title Kai, settings. */
+/* B30 in-run polish: encounter header, objective (recipe) tracker, pause backdrop, loading, level-up, title Kai. */
 /* ---- encounter header ---- */
 .b30-strip { min-width: calc(214 * var(--u)); padding: calc(4 * var(--u)) calc(22 * var(--u)) calc(6 * var(--u)); gap: calc(1 * var(--u)); }
 .b30-strip .clock-label { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); font-size: max(9px, calc(11 * var(--u))); letter-spacing: .2em; color: #e8c987; text-transform: uppercase; }
@@ -51,13 +51,6 @@
 .tk-ember { position: absolute; bottom: 8%; left: calc(14% + var(--i) * 9%); width: 3px; height: 3px; border-radius: 50%; background: #ffd9a0; box-shadow: 0 0 6px #ffb86a; animation: tk-ember 5s ease-in infinite; animation-delay: calc(var(--i) * -.65s); opacity: 0; }
 @keyframes tk-ember { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(calc(-210 * var(--u))) translateX(calc(var(--i) * 3px - 12px)); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tk-spot, .tk-rays, .tk-ring, .tk-flare, .tk-shard, .tk-ember { animation: none; } .tk-ring, .tk-flare, .tk-ember { display: none; } .tk-shard { transform: rotate(calc(var(--i) * 60deg)) translateX(calc(150 * var(--u))) scaleY(.38); } }
-/* ---- settings ---- */
-.settings-overlay .modal { background: linear-gradient(180deg, rgba(12, 22, 32, .97), rgba(7, 12, 19, .97)); }
-.settings-overlay .modal h2 { letter-spacing: .14em; text-shadow: none; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .8)); background: linear-gradient(180deg, #fff 10%, #8ff0ea 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.settings-overlay .group-title { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: max(11px, calc(13 * var(--u))); letter-spacing: .2em; color: #ffd98a; } .settings-overlay .group-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255, 207, 134, .6), transparent); }
-.settings-overlay .setting-options > label { padding: calc(6 * var(--u)) calc(10 * var(--u)); background: rgba(95, 200, 205, .05); border: 1px solid rgba(95, 200, 205, .14); border-left: calc(3 * var(--u)) solid rgba(95, 200, 205, .35); transition: background .14s, border-color .14s; } .settings-overlay .setting-options > label:hover, .settings-overlay .setting-options > label:focus-within { background: rgba(95, 230, 224, .1); border-left-color: #ffcf86; }
-.settings-overlay .setting-options small { color: #8fb0b9; }
-.settings-overlay .sw-state.sw-on { color: #0b0f14; background: #ffcf86; box-shadow: 0 0 10px rgba(255, 190, 110, .5); }
 /* ---- level-up polish ---- */
 .lv-card { transition: transform .16s, box-shadow .16s, filter .16s; } .lv-card:hover:not(.picked), .lv-card:focus-visible { transform: translateY(calc(-5 * var(--u))); filter: brightness(1.12); }
 .lv-card.rarity-rare { box-shadow: 0 0 calc(14 * var(--u)) rgba(95, 170, 255, .28); } .lv-card.rarity-epic { box-shadow: 0 0 calc(18 * var(--u)) rgba(255, 200, 100, .4), inset 0 0 calc(14 * var(--u)) rgba(255, 200, 100, .12); }
@@ -65,33 +58,3 @@
 @media (prefers-reduced-motion: reduce) { .lv-card { transition: none; } .lv-card:hover { transform: none; } }
 .loading-scenic { filter: brightness(.68) saturate(1.1); }
 @media (max-height: 420px) { .b30-strip { min-width: calc(176 * var(--u)); padding: calc(3 * var(--u)) calc(12 * var(--u)) calc(5 * var(--u)); } .b30-strip .clock-label { letter-spacing: .1em; } .b30-strip .clock-kills small { display: none; } }
-
-/* B52 A7: tabbed settings, no internal scrolling */
-.settings-overlay .modal.modal-wide { width: min(92vw, calc(820 * var(--u))); }
-.settings-overlay .st-tabs { display: flex; gap: calc(6 * var(--u)); margin: calc(12 * var(--u)) 0 0; border-bottom: 1px solid rgba(255, 207, 134, .28); }
-.settings-overlay .st-tabs button { position: relative; display: inline-flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(9 * var(--u)) calc(18 * var(--u)) calc(10 * var(--u)); font: 800 max(11px, calc(13 * var(--u))) / 1 Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #8fb0b9; background: linear-gradient(180deg, rgba(95, 200, 205, .06), transparent); border: 1px solid rgba(95, 200, 205, .16); border-bottom: 0; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); cursor: pointer; transition: color .14s, background .14s, transform .14s; }
-.settings-overlay .st-tabs button i { font-style: normal; font-size: 1.15em; color: #5fc8cd; }
-.settings-overlay .st-tabs button:hover, .settings-overlay .st-tabs button:focus-visible { color: #e8f6f7; background: linear-gradient(180deg, rgba(95, 230, 224, .14), transparent); transform: translateY(-1px); }
-.settings-overlay .st-tabs button.on { color: #ffe3ad; background: linear-gradient(180deg, rgba(255, 207, 134, .18), rgba(255, 207, 134, .03)); border-color: rgba(255, 207, 134, .5); }
-.settings-overlay .st-tabs button.on i { color: #ffcf86; }
-.settings-overlay .st-tabs button.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, #ffcf86, transparent); box-shadow: 0 0 10px rgba(255, 190, 110, .7); }
-.settings-overlay .settings-cols.st-pane { display: block; overflow: visible; padding: calc(14 * var(--u)) 0 0; margin: 0 0 calc(12 * var(--u)); min-height: calc(300 * var(--u)); animation: st-in .22s ease-out both; }
-.settings-overlay .st-grid { display: grid; gap: calc(8 * var(--u)); }
-.settings-overlay .st-play .st-grid { grid-template-columns: 1fr; }
-.settings-overlay .st-grid > label { border-bottom: 0; padding: calc(10 * var(--u)) calc(14 * var(--u)); }
-.settings-overlay .st-audio .vol-row { display: grid; grid-template-columns: minmax(0, 1fr) calc(220 * var(--u)) calc(44 * var(--u)); align-items: center; gap: calc(14 * var(--u)); }
-.settings-overlay .st-audio .vol-row > span small { display: block; }
-.settings-overlay .st-audio .vol-row .vol-num { order: 3; margin: 0; text-align: center; }
-.settings-overlay .st-audio input.vol-slider { width: 100%; min-width: 0; }
-.settings-overlay .st-controls .pad-map { font-size: max(10px, calc(12 * var(--u))); }
-@keyframes st-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .settings-overlay .settings-cols.st-pane { animation: none; } }
-
-/* B53 fix: the key hints sit inside the settings frame, clear of its bottom border */
-.settings-overlay .modal .hintbar { justify-content: flex-start; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(18 * var(--u)); margin: calc(4 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); padding: 0; }
-.settings-overlay .modal { padding-bottom: calc(20 * var(--u)); }
-
-/* B58: the Settings hint bar sits fully inside the frame, centred under the button, clear of the corner brackets */
-.settings-overlay .modal { padding-bottom: calc(46 * var(--u)) !important; }
-.settings-overlay .modal .hintbar { justify-content: center; flex-wrap: wrap; margin: calc(10 * var(--u)) calc(40 * var(--u)) 0 !important; padding: 0 0 calc(4 * var(--u)); max-width: calc(100% - 80 * var(--u)); box-sizing: border-box; }
-.settings-overlay .modal .hintbar .hint-btn, .settings-overlay .modal .hintbar span { min-width: 0; }

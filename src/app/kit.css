@@ -144,15 +144,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 .result-modal { padding: calc(14 * var(--u)) calc(24 * var(--u)) calc(10 * var(--u)); }
 .compact-modal { width: min(calc(440 * var(--u)), 100%); } .modal-wide, .level-modal { width: min(calc(720 * var(--u)), 100%); }
 
-/* settings */
-.group-title { border-bottom: 0; background: linear-gradient(90deg, rgba(224, 162, 74, .22), transparent); padding: 3px calc(8 * var(--u)); color: var(--k-brass-hi); border-left: 2px solid var(--k-brass); }
-.setting-options label { border-bottom: 1px solid #1d2b35; }
-.setting-options input { border-radius: 0; width: calc(42 * var(--u)); min-width: 34px; height: calc(20 * var(--u)); min-height: 17px; background: #0a1016; border: 0; box-shadow: inset 0 0 0 1px var(--k-steel); clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px); }
-.setting-options input::after { border-radius: 0; background: #7d8f99; width: var(--knob); height: calc(var(--knob) - 2px); clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px); }
-.setting-options input:checked { background: #17555a; box-shadow: inset 0 0 0 1px var(--k-teal); } .setting-options input:checked::after { background: var(--k-teal-hi); }
-.sw-state { font-style: normal; font-size: max(8px, calc(9 * var(--u))); letter-spacing: .12em; font-weight: 900; color: var(--k-mute); margin-left: auto; min-width: 2.6em; text-align: right; } .sw-on { color: var(--k-teal-hi); }
-.setting-options label:focus-within { background: linear-gradient(90deg, rgba(79, 216, 210, .12), transparent); }
-.pad-map p { border-bottom-color: #1d2b35; } .pad-map b { color: var(--k-teal-hi); }
 
 /* ---------- level-up cards: rarity frames carry shape (plain / gilt corners / crystals), text names the rarity ---------- */
 .lv-modal { background: url(/ui/kit/tex-panel.webp) 0 0 / calc(128 * var(--u)) rgba(11, 17, 24, .97); border: calc(14 * var(--u)) solid transparent; border-image: url(/ui/kit/panel-frame.webp) 66 fill / calc(33 * var(--u)) stretch; box-shadow: none; filter: drop-shadow(0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, .7)); padding: calc(16 * var(--u)) calc(24 * var(--u)) calc(10 * var(--u)); }
@@ -211,15 +202,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 
 .locked-glyph { font-size: calc(78 * var(--u)); } .hero-card-index { position: relative; z-index: 2; }
 .result-win h2 { text-shadow: none; filter: drop-shadow(0 2px 0 #000); }
-.settings-overlay .modal { padding: calc(10 * var(--u)) calc(20 * var(--u)) calc(6 * var(--u)); }
-.settings-overlay .modal h2 { font-size: calc(26 * var(--u)); margin-bottom: 0; } .settings-overlay .eyebrow { margin-bottom: 2px; }
-.settings-cols { margin: calc(6 * var(--u)) 0 calc(8 * var(--u)); gap: calc(18 * var(--u)); }
-.setting-options label { padding: calc(7 * var(--u)) 0; } .modal .pad-map { font-size: max(9px, calc(10 * var(--u))); } .pad-map p { padding: calc(2.5 * var(--u)) 0; }
-.settings-overlay .hintbar { margin-top: calc(6 * var(--u)); }
 
-.settings-overlay .modal { display: flex; flex-direction: column; overflow: hidden; max-height: 100%; }
-.settings-overlay .settings-cols { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
-.settings-overlay .primary-button, .settings-overlay .hintbar { flex: none; }
 @media (max-height: 430px) { .form-row { gap: 3px; margin-top: 3px; } .form-row li { width: auto; } .form-row li span { display: none; } .form-row img { width: 18px; } .locked-glyph { font-size: 52px; } .hero-copy h3 { font-size: 20px; } }
 
 /* ---------- owner pass 1: icon centring, HP readout, form tones, results, keycaps, hover ---------- */
@@ -253,11 +236,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 @media (max-height: 430px) { .result-modal .stacked-actions { grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 8px; } .result-modal h2 { font-size: 22px; } .result-modal h2::after { margin-top: 3px; } }
 
 /* hover / focus transitions everywhere something is interactive */
-.hud-pause, .hud-slots .slot, .arena-strip, .arena-strip-go, .text-button, .setting-options label, .setting-options input, .setting-options input::after, .seed-field input, .keycap { transition: filter var(--m-fast) var(--ease), color var(--m-fast), background var(--m-base) var(--ease), box-shadow var(--m-fast), left var(--m-base) var(--ease), gap var(--m-fast); }
+.hud-pause, .hud-slots .slot, .arena-strip, .arena-strip-go, .text-button, .seed-field input, .keycap { transition: filter var(--m-fast) var(--ease), color var(--m-fast), background var(--m-base) var(--ease), box-shadow var(--m-fast), left var(--m-base) var(--ease), gap var(--m-fast); }
 .primary-button:hover, .outlined-button:hover, .danger-button:hover { transform: translateY(-1px); } .primary-button:active, .outlined-button:active, .danger-button:active { transform: translateY(1px); }
 .text-button:hover { transform: translateX(-2px); }
 .hero-card.active-hero { transition: filter var(--m-base), transform var(--m-base) var(--ease); } .hero-card.active-hero:hover { transform: translateY(calc(-2 * var(--u))); filter: drop-shadow(0 0 calc(8 * var(--u)) rgba(224, 162, 74, .5)); }
-.setting-options label:hover { background: linear-gradient(90deg, rgba(224, 162, 74, .1), transparent); } .setting-options label:hover input { box-shadow: inset 0 0 0 1px var(--k-brass); }
 .hud-slots .slot:hover { filter: brightness(1.2); }
 .arena-card:hover:not(:disabled) { transform: translateY(calc(-2 * var(--u))); } .lv-card:active { transform: translateY(calc(-1 * var(--u))) scale(.99); }
 @media (prefers-reduced-motion: reduce) { .hero-card.active-hero:hover, .arena-card:hover:not(:disabled), .text-button:hover, .primary-button:hover, .outlined-button:hover, .danger-button:hover { transform: none; } * { transition-duration: .01s !important; } }
@@ -369,22 +351,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 .lv-card { transition: transform .34s var(--ease), filter .34s ease-out; } .lv-card:hover, .lv-card:focus-visible { transition-duration: .18s; }
 .lv-art::before { transition: transform .5s var(--ease), filter .4s ease-out; }
 .bar-form span { justify-content: center; padding: 0 calc(4 * var(--u)); text-align: center; }
-/* B16 volume sliders in the Relic Plate language: brass thumb on a gunmetal rail with a teal fill */
-.vol-row { flex-wrap: wrap; row-gap: calc(5 * var(--u)); } .vol-row > span { flex: 1 1 auto; } .vol-num { min-width: 2.2em; text-align: right; color: var(--k-brass-hi); }
-.vol-slider { -webkit-appearance: none; appearance: none; flex: 1 0 100%; height: calc(12 * var(--u)); min-height: 10px; margin: 0; padding: 0; background: linear-gradient(90deg, #4fd8d2 var(--p), #1a2630 var(--p)) center / 100% calc(5 * var(--u)) no-repeat; border: 0; border-radius: 0; cursor: pointer; box-shadow: none; }
-.vol-slider::-webkit-slider-runnable-track { height: calc(12 * var(--u)); background: transparent; }
-.vol-slider::-webkit-slider-thumb { -webkit-appearance: none; width: calc(12 * var(--u)); min-width: 9px; height: calc(12 * var(--u)); min-height: 9px; background: linear-gradient(#ffd493, #c98428); border: 1px solid #5a3b14; transform: rotate(45deg) scale(.8); box-shadow: 0 0 0 1px #0a1017; }
-.vol-slider::-moz-range-thumb { width: calc(10 * var(--u)); height: calc(10 * var(--u)); background: linear-gradient(#ffd493, #c98428); border: 1px solid #5a3b14; border-radius: 0; transform: rotate(45deg); }
-.vol-slider:focus-visible, .using-pad .vol-slider:focus { outline: 1px solid var(--k-brass-hi); outline-offset: calc(3 * var(--u)); }
-.vol-row:hover .vol-slider { filter: brightness(1.15); }
-.setting-options input.vol-slider { appearance: none; -webkit-appearance: none; flex: 1 0 100%; width: 100%; min-width: 0; height: calc(14 * var(--u)); min-height: 12px; border-radius: 0; clip-path: none; box-shadow: none; border: 0; background: linear-gradient(90deg, #4fd8d2 var(--p), #1a2630 var(--p)) center / 100% max(4px, calc(5 * var(--u))) no-repeat; }
-.setting-options input.vol-slider::after { content: none; display: none; }
-.setting-options input.vol-slider:checked { background: linear-gradient(90deg, #4fd8d2 var(--p), #1a2630 var(--p)) center / 100% max(4px, calc(5 * var(--u))) no-repeat; }
-.setting-options .vol-row { padding-bottom: calc(9 * var(--u)); }
-.vol-slider::-webkit-slider-thumb { width: max(10px, calc(12 * var(--u))); height: max(10px, calc(12 * var(--u))); }
-.setting-options .vol-row { flex-wrap: nowrap; padding: calc(5 * var(--u)) 0; } .setting-options .vol-row > span small { display: none; }
-.setting-options input.vol-slider { flex: none; width: calc(150 * var(--u)); min-width: 96px; }
-.setting-options .vol-row .vol-num { margin-left: auto; }
 /* owner pass 5: no rectangular rim at all (it was the rectangle drawn over the frame art); only the chamfered fills sit in the frame window */
 .bar-hp::before, .bar-xp::before, .bar-form::before, .loading-bar::before { box-shadow: none; clip-path: polygon(calc(4 * var(--u)) 0, calc(100% - calc(4 * var(--u))) 0, 100% calc(4 * var(--u)), 100% calc(100% - calc(4 * var(--u))), calc(100% - calc(4 * var(--u))) 100%, calc(4 * var(--u)) 100%, 0 calc(100% - calc(4 * var(--u))), 0 calc(4 * var(--u))); }
 .bar-xp::before, .bar-form::before, .loading-bar::before { display: none; }
@@ -467,8 +433,6 @@ button.hero-card:focus-visible { outline: 2px solid var(--accent, #e0a24a); outl
 /* B19 fixes: title logo keeps its proportions in the flex column; Settings group headings get breathing room under the divider */
 .title-content { align-items: flex-start; }
 .title-content .logo-mark { align-self: flex-start; width: auto; height: calc(58 * var(--u)); flex: 0 0 auto; }
-.settings-overlay .settings-cols { padding-top: calc(14 * var(--u)); margin-top: calc(10 * var(--u)); }
-.settings-cols .group-title { margin-top: 0; padding-top: calc(4 * var(--u)); }
 /* B20: title actions stack (primary over the two secondaries) so the block stays left of Kai at 16:9 and wider */
 .title-content .title-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: calc(10 * var(--u)); padding-left: 0; width: calc(300 * var(--u)); max-width: 100%; }
 .title-content .title-buttons .primary-button { grid-column: 1 / -1; min-width: 0; }
@@ -813,6 +777,5 @@ main[data-testid="hero-select"] .arena-strip-go { position: static; white-space:
 @media (max-height: 560px) { .rv-card small { display: none; } .rv-port { height: clamp(48px, 15vh, 80px); } .rv-record { display: none; } }
 .rv-tiernote { margin: 0; font-size: max(9px, calc(11 * var(--u))); color: #9fb0c0; line-height: 1.4; } .rv-tiernote b { color: #fff; }
 @media (max-height: 560px) { .rv-tiernote { display: none; } }
-/* P05 M7: every pointer target reaches 24 px (WCAG 2.2 target size); the slider gains hit area through padding, so its drawn track is unchanged */
-.vol-slider { box-sizing: content-box; padding-block: 6px; background-origin: content-box; background-clip: content-box; }
+/* P05 M7: every pointer target reaches 24 px (WCAG 2.2 target size) */
 .hintbar .hint-btn { min-height: 24px; box-sizing: border-box; }

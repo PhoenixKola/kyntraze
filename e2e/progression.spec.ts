@@ -77,7 +77,7 @@ test('B18: progression is fully reachable by controller (mocked pad) and keyboar
   const focusId = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid ?? document.activeElement?.textContent?.slice(0, 20) ?? '');
   for (const b of [13, 13, 14, 14, 14, 15, 15, 15, 12]) { if ((await focusId()) === 'archives-button') break; await tap(b); }   // D-pad until ARCHIVES has focus (layout wraps differently per width)
   expect(await focusId()).toBe('archives-button'); await tap(0); await expect(page.getByTestId('archives')).toBeVisible(); await page.waitForTimeout(200);
-  expect(await focusId()).toBe('archives-open-rush'); await tap(14); expect(await focusId()).toBe('archives-rush-vault'); await tap(0); await expect(page.getByTestId('progression')).toBeVisible();   // P05: Archives sheet, LEFT to the Rush Relic Vault, A await page.waitForTimeout(300);
+  expect(await focusId()).toBe('archives-open-rush'); for (const b of [13, 13, 13, 14, 14]) { if ((await focusId()) === 'archives-rush-vault') break; await tap(b); } expect(await focusId()).toBe('archives-rush-vault'); await tap(0); await expect(page.getByTestId('progression')).toBeVisible();   // Pass A: Archives sheet, D-pad down to the footer's Rush Relic Vault, A await page.waitForTimeout(300);
   expect(await focusId()).toMatch(/tab-|ARMORY/); await tap(15); await tap(15); await tap(0); await expect(page.getByTestId('pane-archives')).toBeVisible();   // right, right, A: Archives tab
   expect(await focusId()).not.toBe(''); await page.screenshot({ path: `${SHOTS}/pad-archives_640x360.png` }); await tap(1); await expect(page.getByTestId('title-screen')).toBeVisible();   // B goes back
 });

@@ -30,4 +30,5 @@ test('Rush hub, menus, pause and HUD 1280x720', async ({ page }) => {
   if (await page.getByTestId('form-selector').isVisible()) { await page.keyboard.down('1'); await page.waitForTimeout(120); await page.keyboard.up('1'); }
   await page.waitForFunction(() => !(window as unknown as { __KYNT_QA__: { sim: () => { cinema: unknown } } }).__KYNT_QA__.sim().cinema, null, { timeout: 20000 }); await page.waitForTimeout(1200); await shot(page, 'hud-form');
   await page.getByRole('button', { name: 'Pause game' }).click(); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.waitForTimeout(500); await shot(page, 'pause');
+  await page.locator('[data-testid="pause-menu"] button', { hasText: /settings/i }).first().click(); await expect(page.getByTestId('settings-menu')).toHaveAttribute('data-context', 'rush'); await page.waitForTimeout(400); await shot(page, 'pause-settings');
 });

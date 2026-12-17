@@ -1,0 +1,73 @@
+/* Franchise Archives (Pass A): an emblem strip of the six games over a single display of the selected game's records, and Rush's
+   standing shortcuts in the footer. Scoped to .ka. */
+.ka-scrim { font-size: 15px; }
+.ka { --ac: var(--kz-gold); position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; width: min(900px, 94vw); max-height: 92vh; padding: 22px 24px 0;
+  font: 15px/1.4 Bahnschrift, 'Segoe UI', sans-serif; color: #dfe6ee; overflow: hidden; }
+:where(.ka) button { font: inherit; color: inherit; cursor: pointer; }
+.ka-head { display: flex; align-items: center; gap: 14px; padding-right: 52px; }
+.ka-mark { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--kz-gold-hi); --em2: rgba(201, 163, 108, .45);
+  background: radial-gradient(circle at 50% 35%, rgba(201, 163, 108, .22), transparent 70%); box-shadow: inset 0 0 0 1px rgba(201, 163, 108, .45); }
+.ka-head .kx-eyebrow { margin: 0; } .ka-head h2 { margin: 2px 0 0; font-size: 1.75em; font-weight: 700; color: var(--kz-parchment); }
+.ka-hint { margin: 0 0 0 auto; max-width: 24em; text-align: right; font-size: .9em; color: #a3b4c4; }
+.ka-err { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+
+.ka-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.ka-strip li { position: relative; min-width: 0; }
+.ka-pick { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 10px 4px 9px; border: 0; border-radius: 12px; background: transparent; color: #a9b8c7;
+  transition: background-color .16s, color .16s; }
+.ka-medal { position: relative; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--ac) 16%, #101b28), #0a121c 72%);
+  box-shadow: inset 0 0 0 1px rgba(243, 232, 207, .14); transition: box-shadow .2s, transform .2s var(--kz-ease-out); }
+.ka-medal img { width: 82%; height: 82%; object-fit: contain; filter: saturate(.75) brightness(.85); transition: filter .2s; }
+.ka-medal .nxq-spin { position: absolute; inset: -4px; width: auto; height: auto; border-width: 2px; }
+.ka-pick b { font-size: .95em; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ka-pips { display: flex; gap: 3px; height: 5px; } .ka-pips i { width: 5px; height: 5px; border-radius: 50%; background: rgba(243, 232, 207, .16); } .ka-pips i.lit { background: var(--ac); box-shadow: 0 0 4px var(--ac); }
+.ka-pick:hover { background: rgba(243, 232, 207, .04); color: #e4eaf0; } .ka-pick:hover .ka-medal img { filter: none; }
+.ka-strip li.on .ka-pick { color: var(--kz-parchment); background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 16%, transparent), transparent); }
+.ka-strip li.on .ka-medal { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--ac), 0 0 18px color-mix(in srgb, var(--ac) 45%, transparent); }
+.ka-strip li.on .ka-medal img { filter: none; }
+.ka-strip li.on::after { content: ''; position: absolute; left: 50%; bottom: -12px; width: 12px; height: 12px; transform: translateX(-50%) rotate(45deg); background: #13202e;
+  box-shadow: -1px -1px 0 0 color-mix(in srgb, var(--ac) 55%, transparent); z-index: 1; }
+.ka-pick:focus-visible { outline: 2px solid var(--kz-cyan); outline-offset: 2px; }
+.ka-strip[aria-busy="true"] li:not(.opening) { opacity: .55; } .ka-pick[aria-disabled="true"] { cursor: progress; }
+
+.ka-show { position: relative; display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); min-height: 0; border-radius: 14px; overflow: hidden; background: #13202e;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ac) 45%, transparent); animation: ka-in .24s var(--kz-ease-out) both; }
+@keyframes ka-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ka-art { position: relative; min-height: 13em; background: center / cover no-repeat; }
+.ka-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, #13202e), linear-gradient(0deg, rgba(10, 16, 25, .7), transparent 45%); }
+.ka-art img { position: absolute; left: 14px; bottom: 12px; z-index: 1; width: 68px; height: 68px; object-fit: contain; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ac) 60%, transparent)); }
+.ka-show.empty .ka-art { filter: saturate(.45) brightness(.8); }
+.ka-info { display: flex; flex-direction: column; gap: 8px; padding: 18px 22px 18px 8px; min-width: 0; }
+.ka-info .kx-eyebrow { margin: 0; color: color-mix(in srgb, var(--ac) 70%, var(--kz-gold-hi)); }
+.ka-info h3 { margin: 0; font-size: 1.6em; color: var(--kz-parchment); }
+.ka-state { display: grid; gap: 2px; margin: 0; } .ka-state b { font-size: 1.12em; color: #f0f3f6; } .ka-state span { color: #b5c3d0; line-height: 1.45; }
+.ka-state code { font: .9em Consolas, monospace; color: var(--kz-cyan); }
+.ka-show.preview { box-shadow: inset 0 0 0 1px rgba(112, 216, 232, .6); }
+.ka-show.preview .ka-state b { color: var(--kz-cyan); }
+.ka-show.preview::before { content: 'Preview'; position: absolute; top: 14px; left: -34px; z-index: 2; width: 130px; padding: 3px 0; transform: rotate(-35deg); text-align: center;
+  font-size: .72em; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--kz-navy); background: var(--kz-cyan); }
+.ka-show.empty .ka-state b { color: #c7d2dc; }
+.ka-where { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .88em; color: #93a6b8; } .ka-where .kx-emblem { flex: none; color: var(--kz-gold); }
+.ka-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 6px; }
+.ka-acts .kx-btn { min-width: 10em; }
+
+.ka-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0 -24px; padding: 12px 24px 14px; border-top: 1px solid rgba(243, 232, 207, .1); background: rgba(8, 14, 23, .45); }
+.ka-foot > .kx-eyebrow { margin: 0 4px 0 0; color: #8193a5; }
+.ka-sc { display: inline-flex; align-items: center; gap: 2px; }
+.ka-sc .kx-btn { min-height: 40px; color: var(--kz-parchment); --em2: rgba(201, 163, 108, .4); } .ka-sc .kx-btn .kx-emblem { color: var(--kz-gold); }
+.ka-sc small { font-size: .8em; color: #7f93a6; }
+
+@media (max-width: 760px) {
+  .ka { padding: 16px 16px 0; gap: 12px; font-size: 14px; } .ka-hint { display: none; }
+  .ka-medal { width: 48px; height: 48px; } .ka-pick { padding: 6px 2px; gap: 4px; } .ka-pick b { font-size: .85em; }
+  .ka-show { grid-template-columns: 1fr; } .ka-art { display: none; } .ka-info { padding: 14px 16px; }
+  .ka-foot { margin: 0 -16px; padding: 8px 16px 10px; } .ka-sc small { display: none; }
+}
+@media (max-height: 520px) {
+  .ka { padding-top: 12px; gap: 8px; font-size: 13px; } .ka-mark, .ka-hint, .ka-head .kx-eyebrow { display: none; } .ka-show { flex: none; } .ka-head h2 { font-size: 1.35em; }
+  .ka-medal { width: 40px; height: 40px; } .ka-pick { padding: 4px 2px; } .ka-pips { display: none; } .ka-strip li.on::after { display: none; }
+  .ka-show { grid-template-columns: 1fr; } .ka-art { display: none; } .ka-info { padding: 10px 14px; gap: 4px; } .ka-info h3 { font-size: 1.25em; } .ka-where, .ka-info .kx-eyebrow { display: none; } .ka-acts { padding-top: 0; }
+  .ka-foot { padding-block: 4px 6px; } .ka-sc small, .ka-foot > .kx-eyebrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ka-show { animation: none; } .ka-medal, .ka-pick, .ka-medal img { transition: none; } .ka-strip li.on .ka-medal { transform: none; } }
+@media (forced-colors: active) { .ka-strip li.on .ka-pick { outline: 2px solid Highlight; } .ka-show { border: 1px solid CanvasText; } }

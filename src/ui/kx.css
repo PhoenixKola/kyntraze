@@ -21,7 +21,7 @@
 
 /* buttons */
 .kx-btn { --cut: 12px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 44px; padding: .55em 1.3em;
-  font: inherit; font-weight: 700; letter-spacing: .02em; color: var(--kz-parchment); cursor: pointer; border: 0; isolation: isolate;
+  font: inherit; font-weight: 700; letter-spacing: .02em; color: var(--kz-parchment); cursor: pointer; border: 0; background: none; isolation: isolate;
   transition: transform .16s var(--kz-ease-out), filter .16s, color .16s, background-color .16s; }
 .kx-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }

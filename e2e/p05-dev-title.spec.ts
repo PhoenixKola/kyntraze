@@ -35,7 +35,7 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`settings at ${w}x
   await expect(page.getByTestId('settings-scope-note')).toContainText('Title · Nexus · Rush · Tactics · Legends'); await expect(page.getByTestId('settings-scope-note')).toContainText('Convergence, Beasts and Arena');
   // the last option is reachable: focusing it scrolls the pane so it sits above the button
   const last = menu.getByRole('slider', { name: 'Interface volume' }); await last.focus();
-  const btn = (await menu.getByRole('button', { name: /SAVE/ }).boundingBox())!, row = (await last.boundingBox())!; expect(row.y + row.height).toBeLessThanOrEqual(btn.y);
+  const btn = (await menu.getByRole('button', { name: /save/i }).boundingBox())!, row = (await last.boundingBox())!; expect(row.y + row.height).toBeLessThanOrEqual(btn.y);
   await page.getByTestId('settings-tab-play').click();
   for (const [name, where] of [['Reduced visual effects', 'Living Nexus · Rush'], ['Pause on focus loss', 'Fracture Rush'], ['Co-op split screen', 'Fracture Rush']]) await expect(menu.locator('label', { hasText: name })).toContainText(where);
   await page.screenshot({ path: `${shotDir('title')}/settings-play_${w}x${h}.png` });
