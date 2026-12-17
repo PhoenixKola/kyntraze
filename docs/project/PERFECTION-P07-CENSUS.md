@@ -46,14 +46,14 @@ Severity follows the brief: Critical, Important, Polish or Deliberate. "Owner" m
 | Broken outfits (P06) | Fixed in P06; the Kai outfits were re-derived after D11 and the validator is green |
 | Split-screen co-op HUD overlap (P03) | Fixed in P05 closeout; checked again in M3 |
 | Short Convergence tournament result arriving before final placings (P05) | Fixed in P05 closeout; its regression is in the M4 suite |
-| Bond Arts coverage (P03 filmed 1 of 10) | To verify in M3 with a compact scripted run |
-| Earned ultimate while fused (P03) | To verify in M3 through the real scene path |
+| Bond Arts coverage (P03 filmed 1 of 10) | Verified in M3: all ten arts in the real Rush scene (`e2e/p07-dev-bondarts.spec.ts`, 10/10) |
+| Earned ultimate while fused (P03) | Verified in M3 for every hero through the legal path (`e2e/p07-dev-fusedult.spec.ts`, 5/5) |
 | Astra looping victory freeze in Tactics (P04) | Fixed in P04; regression kept in the Tactics suite |
 
 ## Test infrastructure, not product defects
 
 - The pack staleness unit test once timed out on a cold disk cache (10.5 s); it passes warm.
-- The Beasts fresh-journey and Arena Cup overtime browser specs have timed out under machine load. Examined in M6 for blind waits.
+- The Beasts fresh-journey and Arena Cup overtime browser specs have timed out under machine load. In M4 the P04 suite passed 44/44 once the online specs could start their servers again (D17).
 
 ## Baseline scenarios
 

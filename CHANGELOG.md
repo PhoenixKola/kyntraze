@@ -1,5 +1,18 @@
 # Changelog
 
+## Perfection Phase 07 (immersion, integration and final quality)
+
+- Rush no longer keeps a finished run's game in memory: going back to the title and starting other games no longer piles up memory run after run.
+- Beasts creature pictures that finish loading after you leave can no longer reappear in, or remove pictures from, your next visit; Rush art pages that arrive late or don't fit fall back cleanly to their single images.
+- A setting deleted while storage is unavailable stays deleted, and a failed game download from the title's shortcuts shows an error with Retry.
+- Legends: in the full duel log, your lines sit on your side again.
+- Tactics: Silver Echo and other ally pickers sit on the heroes; status chips such as Echo Guard wrap instead of being cut off.
+- Kai's near boot sits under his trouser cuff in the side view (Rush, Tactics, outfits); Ren's Eclipse tails are redrawn crisp.
+- Astra keeps her feet down and her head level while idle, and her V (Gravity Verdict) gathers an aura, halo and reach ring before the snap.
+- The music system's debug log no longer grows without limit; an unused audio stub is removed.
+- New checks: all ten Bond Arts and the fused ultimate for every hero in real Rush play, a six-game memory test on the production build, a pixel test for Astra's idle, and a test that rejects stray control characters in source files.
+- Docs: `docs/project/PERFECTION-P07-STATUS.md`, `PERFECTION-P07-CENSUS.md`, `PERFECTION-ROADMAP-COMPLETE.md`.
+
 ## Perfection Phase 03 follow-up (core abilities and rigs)
 
 - Core abilities have new painted effects: Astra's Crush, Orbit, Horizon, Verdict and shards; Kai's beam, Nova Bloom, signature and auto hits; Ren's Crimson Break, Infernal Cyclone and Nova Fist; Vex's Parry Halo, Mirror Guard, Phantom Legion, V and autos; Sora's Azure Prison, Celestial Collapse and Astral V. Each transformed form uses its own colours.
