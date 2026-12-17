@@ -51,15 +51,10 @@ export class FormFx {
       }
       if (e === 'form_commit') {
         this.pulse = 0.5;
-        this.spawn('ring', 3.6, this.look.core, { x, y: y - 2, life: 0.45, s0: 0.5 * k, s1: 2.5 * k, a0: 1, a1: 0 });
-        this.spawn('ring', 3.6, this.look.aura, { x, y: y - 2, life: 0.6, s0: 0.4 * k, s1: 3.3 * k, a0: 0.8, a1: 0, delay: 0.1 });
         if (!reduced) {
-          for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + rnd(), r = (34 + rnd() * 24) * k; const v = i % 2 === 0;
-            this.spawn(v ? 'arc_v' : 'arc_h', 11, this.look.core, { x: x + Math.cos(a) * r, y: y - 26 * k + Math.sin(a) * r * 0.5, life: 0.16 + rnd() * 0.08, s0: 1.3 * k, s1: 1.7 * k, a0: 1, a1: 0, sx: rnd() < 0.5 ? -1 : 1, delay: rnd() * 0.12 }); }
           for (let i = 0; i < 9; i++) { const a = rnd() * Math.PI * 2; this.spawn('spark', 11, this.look.core, { x, y: y - 30 * k, vx: Math.cos(a) * (70 + rnd() * 60) * k, vy: Math.sin(a) * (50 + rnd() * 40) * k, life: 0.35 + rnd() * 0.2, s0: 0.8 * k, s1: 0.3, a0: 1, a1: 0 }); }
         }
       }
-      if (e === 'form_end') { this.spawn('ring', 3.6, this.look.aura, { x, y: y - 2, life: 0.3, s0: 2.6 * k, s1: 0.5 * k, a0: 0.0, a1: 0.9 }); }
     }
     this.persistent = visualForm && alive && PASSIVE_AURA;
     this.glowLevel += ((this.persistent ? 1 : 0) - this.glowLevel) * Math.min(1, dt * (this.persistent ? 6 : 9));

@@ -20,7 +20,7 @@ const MAX_POPS = 140;
 
 export class B32Fx {
   private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private ga: Phaser.GameObjects.Graphics; private lastEvent = 0; private readonly director = new ImpactDirector();
-  private shake = 0; private beat = 0; private surgeClock = 0; private reticle: Phaser.GameObjects.Image | null = null; private echoSigil: Phaser.GameObjects.Image | null = null;
+  private shake = 0; private beat = 0; private surgeClock = 0;
   private bars: Phaser.GameObjects.Image[] = []; private seen = new Set<number>();
   constructor(private readonly scene: Phaser.Scene) { this.g = scene.add.graphics().setDepth(3.65); this.ga = scene.add.graphics().setDepth(3.66).setBlendMode(Phaser.BlendModes.ADD); }
   takeHitstop() { return this.director.take(); }
@@ -51,16 +51,7 @@ export class B32Fx {
     if (s.phase !== 'running') return;
     const hero = s.hero;
     // Meteor Drive's wind-up, projection and strikes are drawn by KaiKitFx
-    // ---- Silver Echo: persistent sigil under the double and a reticle on the target it has chosen
-    const cl = k?.clone;
-    if (cl && hero === 'kai') {
-      if (!this.echoSigil && this.has('ks_sigil')) this.echoSigil = this.scene.add.image(0, 0, b32Key('ks_sigil')).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.72);
-      if (this.echoSigil) { const lifeU = Math.max(0, cl.life / cl.maxLife); this.echoSigil.setVisible(true).setPosition(cl.x, cl.y + GY + 4).setDisplaySize(96, 96 * (143 / 384)).setAlpha((0.55 + 0.25 * Math.sin(s.time * 6)) * Math.min(1, cl.life * 3) * (0.5 + 0.5 * Math.min(1, lifeU * 3))); }
-      const tg = cl.tid ? s.enemies.find(e => e.id === cl.tid && e.hp > 0) : undefined;
-      if (tg && this.has('ks_reticle')) { if (!this.reticle) this.reticle = this.scene.add.image(0, 0, b32Key('ks_reticle')).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.8); this.reticle.setVisible(true).setPosition(tg.x, tg.y + 12).setDisplaySize(tg.radius * 3.2 + 14, (tg.radius * 3.2 + 14) * 0.62).setRotation(0).setAlpha(0.8 + 0.2 * Math.sin(s.time * 14)); this.g.lineStyle(1, 0xcfd8ff, 0.22).lineBetween(cl.x, cl.y + MID, tg.x, tg.y + MID * 0.6); } else this.reticle?.setVisible(false);
-      // life ring around the double's feet (true remaining lifetime) beside the existing bar
-      const lu = Math.max(0, cl.life / cl.maxLife); this.g.lineStyle(2, lu > 0.25 ? 0xcfd8ff : 0xff8a9a, 0.8); this.g.beginPath(); this.g.arc(cl.x, cl.y + GY + 2, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lu, false); this.g.strokePath();
-    } else { this.echoSigil?.setVisible(false); this.reticle?.setVisible(false); }
+    // Silver Echo's floor mark, target cue and life read are drawn by KaiKitFx
     // ---- Surge Step: speed streaks and crackle while the buff is live and Kai is actually moving
     if (hero === 'kai' && k && k.surge > 0 && p.form === 0 && !reduced) {
       const sp = Math.hypot(p.vx, p.vy); this.surgeClock += dt;
@@ -97,7 +88,7 @@ export class B32Fx {
       case 'clone_spawn': {
         const a = ang(x - p.x, y - p.y), d = Math.hypot(x - p.x, y - p.y);
         this.pop('ks_cut', p.x, p.y + MID, 190, 0.28, { rot: Math.PI / 2, grow: 1.1 }); this.pop('ks_wisp', p.x, p.y + MID, Math.max(60, d + 56), 0.34, { rot: a, origin: [0, 0.5], grow: 1.05, sy: 1.3 });
-        this.flat('ks_sigil', x, y + GY + 4, 150, 0.7, { grow: 1.5 }); this.pop('ks_shards', x, y + MID, 130, 0.36, { grow: 1.5 }); this.pop('ks_cut', x, y + MID, 150, 0.24, { rot: Math.PI / 2, grow: 1.1 }); break;
+        this.pop('ks_shards', x, y + MID, 130, 0.36, { grow: 1.5 }); this.pop('ks_cut', x, y + MID, 150, 0.24, { rot: Math.PI / 2, grow: 1.1 }); break;
       }
       case 'clone_target': this.pop('ks_cut', x, y + MID, Math.hypot((ev.tx ?? x) - x, (ev.ty ?? y) - y) + 20, 0.16, { rot: ang((ev.tx ?? x) - x, (ev.ty ?? y) - y), origin: [0, 0.5], a: 0.55, grow: 1.02 }); break;
       case 'clone_strike': { const tx = ev.tx ?? x, ty = ev.ty ?? y, a = ang(tx - x, ty - y); this.pop('ks_cut', x, y + MID, Math.hypot(tx - x, ty - y) + 30, 0.16, { rot: a, origin: [0, 0.5], sy: 1.4, grow: 1.03 }); this.pop('ks_shards', tx, ty + MID * 0.6, 62, 0.22, { grow: 1.5 }); this.pop('ks_cut', tx, ty + MID * 0.6, 84, 0.16, { rot: a + 1.1 }); break; }
@@ -140,5 +131,5 @@ export class B32Fx {
     }
     void gl; void od; void ECHO; void this.seen;
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; this.reticle?.destroy(); this.echoSigil?.destroy(); for (const b of this.bars) b.destroy(); this.g.destroy(); this.ga.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const b of this.bars) b.destroy(); this.g.destroy(); this.ga.destroy(); }
 }

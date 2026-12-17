@@ -32,6 +32,7 @@ import { MotionSampler } from './motionSample';
 import { FlightPresenter, flightTick, type FlightView } from '../../presentation/rush/flightPresentation';
 import { FlightFx, P03_FX_FORMS } from './flightFx';
 import { RevealFx } from './revealFx';
+import { kaiStyle } from './kai/kaiStyle';
 import { UltFx } from './ultFx';
 import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
@@ -111,9 +112,9 @@ export class EntityRenderer {
   private updateAura(state: GameState, dt: number, reduced: boolean) {
     const p = state.player, f = p.form, st: AuraState | null = state.hero === 'kai' ? (f === 1 ? 'flare' : f === 2 ? 'comet' : f === 3 ? 'still' : null) : f >= 1 && (state.hero === 'ren' || state.hero === 'sora') ? state.hero : null;   // a registered hero's edge is its contour palette (edgePalette), never a borrowed aura
     const smp = this.auraTrack.update(state, state.phase === 'running' ? dt : 0, Math.hypot(p.vx, p.vy) / Math.max(1, p.speed)), t = state.time;
-    const COL: Record<AuraState, number> = { ren: 0xff3a1a, sora: 0x2a9dff, flare: 0xff7a10, comet: 0xffb21a, still: 0x9fc4ff };   // deep hues: a pale glow colour saturates to white on the bright forms
+    const COL: Record<AuraState, number> = { ren: 0xff3a1a, sora: 0x2a9dff, flare: 0xff7a10, comet: 0xffb21a, still: 0x6f8cff };   // deep hues: a pale glow colour saturates to white on the bright forms
     const on = !!st && state.phase === 'running' && p.hp > 0 && !state.cinema, crowd = state.enemies.length > 45 ? 0.8 : 1;
-    let k = 0; if (on) { const flick = st === 'comet' ? 0.65 + 0.5 * Math.abs(Math.sin(Math.floor(t * 26) * 12.9898)) : st === 'still' ? 0.92 + 0.08 * Math.sin(t * 2.2) : 0.88 + 0.12 * Math.sin(t * 7.3); const WEIGHT: Record<AuraState, number> = { ren: 1, sora: 1, flare: 0.9, comet: 0.55, still: 0.5 }; k = Math.min(5, (2.4 + 3.6 * (smp.k - 0.5)) * WEIGHT[st!] * (state.hero === 'sora' && f === 2 ? 0.7 : 1)) * flick * (reduced ? 0.55 : crowd); }   // per-form weight: bright gold forms need far less glow or the character washes out
+    let k = 0; if (on) { const flick = st === 'comet' ? 0.65 + 0.5 * Math.abs(Math.sin(Math.floor(t * 26) * 12.9898)) : st === 'still' ? 0.92 + 0.08 * Math.sin(t * 2.2) : 0.88 + 0.12 * Math.sin(t * 7.3); const WEIGHT: Record<AuraState, number> = { ren: 1, sora: 1, flare: 0.9, comet: 0.55, still: 0.3 }; k = Math.min(5, (2.4 + 3.6 * (smp.k - 0.5)) * WEIGHT[st!] * (state.hero === 'sora' && f === 2 ? 0.7 : 1)) * flick * (reduced ? 0.55 : crowd); }   // per-form weight: bright gold forms need far less glow or the character washes out
     if (!PASSIVE_AURA) k = 0;
     for (const c of this.auraGlow) { c.outerStrength = Math.max(0, k); c.active = k > 0.02; if (st) c.color = (state.hero === 'vex' ? 0x8f5cff : state.hero === 'astra' ? (f === 2 ? 0xffd36a : f === 1 ? 0x7fe0d6 : 0xe0b24a) : state.hero === 'sora' && f === 2 ? 0xe9b4dc : COL[st]); }
     this.auraBody.setVisible(k > 0.02);   // inactive = the shader pass is skipped entirely, so untransformed heroes pay nothing
@@ -141,7 +142,7 @@ export class EntityRenderer {
     const target = on ? (surge ? 0.7 : 1) * st.power * calm : 0;
     this.edgePower += (target - this.edgePower) * Math.min(1, run * 9 + (on ? 0 : 1)); this.edgeFlow += ((reduced ? 0.7 : st.flowMul) - this.edgeFlow) * Math.min(1, run * 6);
     this.contourT += run * this.edgeFlow; const split = this.legs.visible;
-    for (const c of this.contour) { c.time = this.contourT; c.power = this.edgePower; if (pal) c.pal = pal; const kf = h === 'kai' ? (f === 2 ? [1.6, 1.7] : f === 3 ? [0.4, 0.3] : [1, 1]) : [1, 1]; c.jagAdd = reduced ? 0 : st.jagAdd * kf[0]; c.sparkAdd = reduced ? 0 : st.sparkAdd * kf[1]; c.active = on || this.edgePower > 0.02; }
+    for (const c of this.contour) { c.time = this.contourT; c.power = this.edgePower; if (pal) c.pal = pal; const kf = h === 'kai' ? (f === 2 ? [1.6, 1.7] : f === 3 ? [0.6, 1.0] : [1, 1]) : [1, 1]; c.jagAdd = reduced ? 0 : st.jagAdd * kf[0]; c.sparkAdd = reduced ? 0 : st.sparkAdd * kf[1]; c.active = on || this.edgePower > 0.02; }
     for (const c of this.rim) c.outerStrength = on || split ? 0 : 1.6;   // the thin pale readability rim is for untransformed runners only
   }
   private edgePower = 0; private edgeFlow = 1;
@@ -197,7 +198,7 @@ export class EntityRenderer {
     const sh = this.flightFx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(120, sh);
     this.revealFx ??= new RevealFx(this.scene, !this.partner);
     const folderOf = (f: number) => { try { const k = animFolder(state.hero, f, 'rush'); return P03_FX_FORMS.has(k) && f > 0 ? k : null; } catch { return null; } };
-    this.revealFx.update({ dt, cinema: state.cinema, form: p.form, folderOf, x: Math.round(p.x), gy: Math.round(p.y + KAI_GROUND_DY), bodyY: this.hero.y, scale: this.baseScale, reduced, running: state.phase === 'running' });
+    this.revealFx.update({ dt, cinema: state.cinema, form: p.form, folderOf, x: Math.round(p.x), gy: Math.round(p.y + KAI_GROUND_DY), bodyY: this.hero.y, scale: this.baseScale, reduced, running: state.phase === 'running', rimTint: state.hero === 'kai' ? kaiStyle(state.cinema?.to ?? p.form).mid : undefined });
     const rs = this.revealFx.takeShake(); if (rs > 0 && !reduced) this.scene.cameras.main.shake(160, rs);
     this.ultFx ??= new UltFx(this.scene, !this.partner); this.ultFx.update(state, dt, reduced, this.hero.y - Math.round(36 * this.baseScale / 0.5));
     const us = this.ultFx.takeShake(); if (us > 0 && !reduced) this.scene.cameras.main.shake(180, us);

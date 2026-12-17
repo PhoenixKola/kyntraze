@@ -10,15 +10,19 @@
 import Phaser from 'phaser';
 import { FxPool } from './fxPool';
 import { p03FxKey } from './flightFx';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
 
-export interface RevealIn { dt: number; cinema: { t: number; dur: number; commitAt: number; to: number; broke: boolean } | null; form: number; folderOf: (form: number) => string | null; x: number; gy: number; bodyY: number; scale: number; reduced: boolean; running: boolean }
+export interface RevealIn { dt: number; cinema: { t: number; dur: number; commitAt: number; to: number; broke: boolean } | null; form: number; folderOf: (form: number) => string | null; x: number; gy: number; bodyY: number; scale: number; reduced: boolean; running: boolean; /** Kai: the hard shock/ring art is replaced by a thin smooth rim in this tint (his form layers draw the commit) */ rimTint?: number }
 
 export class RevealFx {
   private readonly pool: FxPool; private readonly g: Phaser.GameObjects.Graphics;
   private lastT = -1; private committed = false; private lastForm = -1; private sparkT = 0; private ringT = 0; private riseT = 0; private settle = 0; private settleForm: string | null = null; private shake = 0;
   constructor(private readonly scene: Phaser.Scene, private readonly mine: boolean) { this.pool = new FxPool(scene, 70); this.g = scene.add.graphics().setDepth(3.75); }
   takeShake() { const s = this.mine ? this.shake : 0; this.shake = 0; return s; }
-  private put(f: string, n: string, o: Omit<Parameters<FxPool['spawn']>[0], 'key'>) { const key = p03FxKey(f, n); if (this.scene.textures.exists(key)) this.pool.spawn({ key, blend: n === 'dust' || n === 'debris' || n === 'crack' || n === 'scorch' ? 'normal' : 'add', ...o }); }
+  private tint: number | undefined; private kx = false;
+  private put(f: string, n: string, o: Omit<Parameters<FxPool['spawn']>[0], 'key'>) {
+    if (this.tint !== undefined && (n === 'shock' || n === 'ring')) { if (n === 'ring') this.pool.spawn({ key: KX.rimM, blend: 'add', ...o, tint: this.tint, s0: (o.s0 ?? 1) * 1.6, s1: (o.s1 ?? 1) * 1.6, a0: (o.a0 ?? 1) * 0.3, a1: (o.a1 ?? 0) * 0.3 }); return; }
+    const key = p03FxKey(f, n); if (this.scene.textures.exists(key)) this.pool.spawn({ key, blend: n === 'dust' || n === 'debris' || n === 'crack' || n === 'scorch' ? 'normal' : 'add', ...o }); }
   private burst(f: string, i: RevealIn, sc: number, calm: boolean) {
     const chest = i.bodyY - 36 * sc;
     this.put(f, 'flare', { x: i.x, y: chest, depth: 9.7, life: 0.36, s0: 0.3 * sc, s1: 0.7 * sc, a0: 0.75, a1: 0, oy: 0.75 });
@@ -30,7 +34,7 @@ export class RevealFx {
     this.shake = Math.max(this.shake, calm ? 0 : 0.004);
   }
   update(i: RevealIn) {
-    const dt = i.running ? i.dt : 0, sc = i.scale / 0.5, calm = i.reduced, c = i.cinema; this.g.clear();
+    const dt = i.running ? i.dt : 0, sc = i.scale / 0.5, calm = i.reduced, c = i.cinema; this.g.clear(); this.tint = i.rimTint; if (this.tint !== undefined && !this.kx) { ensureKaiTextures(this.scene); this.kx = true; }
     if (c && c.t < this.lastT) this.committed = false;   // a new cinema
     if (c) {
       const f = i.folderOf(c.to), chest = i.bodyY - 36 * sc;

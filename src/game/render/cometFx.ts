@@ -105,8 +105,8 @@ export class CometFx {
   private shake(ms: number, k: number, reduced: boolean) { if (!reduced) this.scene.cameras.main.shake(ms, k); }
 
   /** The reveal as a pure function of the sim's frozen cinematic clock: dim, camera punch-in, then recovery. */
-  private cinema(s: GameState, ctx: CometCtx) {
-    const c = s.cinema, x = ctx.x, y = ctx.y, red = ctx.reduced;
+  private cinema(c: GameState['cinema'], ctx: CometCtx) {
+    const x = ctx.x, y = ctx.y, red = ctx.reduced;
     if (!c) { this.zoomMul += (1 - this.zoomMul) * Math.min(1, ctx.dt * 8); this.dim.setVisible(this.dim.alpha > 0.01); this.dim.setAlpha(Math.max(0, this.dim.alpha - ctx.dt * 1.2)); return; }
     const u = c.t / c.breakAt, peak = c.first ? 1.6 : 1.18, rec = clamp01((c.t - c.commitAt) / Math.max(0.1, c.dur - c.commitAt));
     const zoom = c.t < c.commitAt ? 1 + (peak - 1) * smooth(u * 1.1) : 1 + (peak - 1) * (1 - smooth(rec));
@@ -191,14 +191,15 @@ export class CometFx {
     const { dt, state: s, hero, x, y } = ctx; this.clock += dt; this.g.clear(); this.under.clear(); this.floor.begin(); this.front.begin();
     this.flashLeft = Math.max(0, this.flashLeft - dt); this.crackTimers = this.crackTimers.map(v => v - dt).filter(v => v > 0);
     for (const ev of s.abilityEvents) { if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id; if (s.phase === 'running' || s.phase === 'victory') this.event(ev, ctx); }
-    this.cinema(s, ctx);
-    const c = s.cast, active = ctx.f2 && s.phase !== 'dead' && !s.cinema;
+    const cin = s.cinema && s.cinema.to !== 3 ? s.cinema : null;   // Pass B: the Apex reveal is Stillfire's alone (no gold aura, comet bolts or a second camera push-in)
+    this.cinema(cin, ctx);
+    const c = s.cast, active = ctx.f2 && s.phase !== 'dead' && !cin;
     // ---- aura intensity state machine: idle < run < dash < charge < release flare, attack fast, decay slow (graceful stop)
     const charging = !!c && !c.released && (c.kind === 'dragon' || c.kind === 'comet');
     let target = 0.55; if (ctx.moving) target = 0.8 + 0.2 * Math.min(1, ctx.speed / 300); if (ctx.dashing) target = 1.05; if (charging) target = 1.0 + (c!.kind === 'comet' ? 0.3 * Math.min(1, c!.t / CANNON.gather) : 0.1);
-    if (!ctx.f2) target = s.cinema ? this.level : 0;
+    if (!ctx.f2) target = cin ? this.level : 0;
     this.level += (target - this.level) * Math.min(1, dt * (target > this.level ? 9 : 1.8));
-    const L = this.level, show = PASSIVE_AURA && (L > 0.03 && ctx.f2 && !s.cinema || (!!s.cinema && L > 0.03));
+    const L = this.level, show = PASSIVE_AURA && (L > 0.03 && ctx.f2 && !cin || (!!cin && L > 0.03));
     const t = this.clock;
     // body-hugging golden rim (4 offset copies of the hero frame behind him), breathing at rest, flaring with intensity
     for (let i = 0; i < 4; i++) {
@@ -209,7 +210,7 @@ export class CometFx {
     // floor light under Kai + warm back-light
     this.ground.update(dt, x, y, show, 98 + 18 * L, charging ? 0.5 + 0.5 * Math.min(1, (c?.t ?? 0) / CANNON.gather) : ctx.dashing ? 0.6 : 0, ctx.reduced);
     if (dt > 0 && active) this.ambient(ctx, L, charging);
-    if (dt > 0 && !active && !s.cinema) { this.ghostClock = 0; }
+    if (dt > 0 && !active && !cin) { this.ghostClock = 0; }
     // ---- reveal flash: Kai goes white-hot for a few frames
     // ---- Dragonfang
     this.drawDragon(ctx); this.drawCannon(ctx, charging);

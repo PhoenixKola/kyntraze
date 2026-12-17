@@ -1,21 +1,25 @@
 import { PASSIVE_AURA } from './fxPolicy';
 import Phaser from 'phaser';
-import type { GameState } from '../../sim/GameState';
-import { RIFT } from '../../content/stillfire';
+import type { Cast, GameState } from '../../sim/GameState';
+import { CHAIN, STRIKES } from '../../content/kaiKit';
 import { beamOrigin } from '../../sim/AbilitySystem';
+import { riftFireTime } from '../../sim/ApexSystem';
 import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
-import { drawAimLane } from './aimLane';
-import { GroundDecal, b14Key } from './b14fx';
+import { Ink } from './kai/ink';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
+import { kaiStyle } from './kai/kaiStyle';
+import { reversalSense, riftLane } from './kai/projection';
+import { drawLane, drawNode, drawRim } from './kai/projView';
+import { energyBeam, filaments, hash } from './kai/kaiDraw';
 
-/** B13 Stillfire Apex effects: silver / ice-white, thin and quiet. Sprites are ImageGen art cut by art/characters/kai/form-iii/fx-scripts (manifest.json lists what exists; anything missing is skipped, never an error). */
+/** B13 Stillfire Apex art (ImageGen, art/characters/kai/form-iii/fx-scripts); the manifest lists what exists and anything missing is skipped. Pass B keeps only the hover shadow and the reveal rocks from it. */
 export const F3_FX_MANIFEST_KEY = 'f3fx-manifest';
 export const F3_FX_MANIFEST_URL = '/art/fx/kai-form3/manifest.json';
 export const f3fxKey = (n: string) => `f3fx-${n}`;
 export const f3fxUrl = (n: string) => `/art/fx/kai-form3/${n}.png`;
 
-/** the dash is a true neutral silver, painted flat over the cyan art */
-const DASHSILVER = 0xe2e5ea, SILVER = 0xdcecff, ICE = 0xa9d4ff, WHITE = 0xffffff, ROCK = 0xc4ccd8;
+const ST = kaiStyle(3), ROCK = 0xc4ccd8;
 const rnd = Math.random;
 const pick = <T,>(a: readonly T[]) => a[(rnd() * a.length) | 0];
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -26,238 +30,262 @@ export interface ApexCtx {
   /** Form III art is on screen (visual form f3, alive), the Kai sprite moved this frame, the dash is running, and the on-screen fist anchor of the current frame (Beam / Sphere clips). */
   f3: boolean; moving: boolean; speed: number; dashing: boolean; hand: HandAnchor | null; events: readonly string[];
 }
-interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; life: number; a0: number; tint: number }
-interface Beam { ox: number; oy: number; dx: number; dy: number; len: number; age: number; fire: number; tier: number }
+interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; life: number; a0: number }
+/** One Silver Rift beam (main release or a chain follow-up): sim origin, direction, the real ray length and half width, how long the sim keeps it firing. */
+interface Beam { id: number; cast: number; chain: boolean; ox: number; oy: number; dx: number; dy: number; len: number; hw: number; age: number; fire: number; close: number; hop: number }
 
-/** Everything Stillfire Apex adds on screen: hover shadow, the breathing silver aura (idle / glide / dash / charge / release), the quiet reveal, Silver Rift (reticle, blink, beam), Instinct Reversal strikes, Perfect Evasion ghosts and the silent finisher.
- *  Pure render state driven by dt; it reads the sim (cast, cinema, events) and never writes it. */
+/** Stillfire Apex, "absolute precision": a dark void veil behind Kai and a thin front corona instead of a pale cloud, Silver Rift as a sliced seam of space with truthful hops, Instinct Reversal as asymmetric crescent cuts on the real strikes.
+ *  One owner per Apex event (KaiKitFx no longer draws rift / reversal pops). Pure render state driven by dt; it reads the sim and never writes it. No full-screen flash. */
 export class ApexFx {
   private readonly pool: FxPool;
-  private readonly g: Phaser.GameObjects.Graphics;
-  private readonly under: Phaser.GameObjects.Graphics;
+  private readonly back: Ink; private readonly front: Ink; private readonly floor: Ink;
   private readonly dim: Phaser.GameObjects.Rectangle;
   private readonly cool: Phaser.GameObjects.Rectangle;
-  private readonly flashRect: Phaser.GameObjects.Rectangle;
   private readonly shadow: Phaser.GameObjects.Image | null;
-  private readonly halo: Phaser.GameObjects.Image | null;
-  private readonly halo2: Phaser.GameObjects.Image | null;
-  private readonly ground: GroundDecal;   // B14: ImageGen silver ring on the floor under the hover
-  private auraClock = 0;
-  private readonly beamTex: Phaser.GameObjects.TileSprite | null;
-  private readonly core: Phaser.GameObjects.Image | null;
   private ghosts: Ghost[] = [];
-  private beam: Beam | null = null;
-  private clock = 0; private level = 0; private lastEvent = 0; private flashA = 0; private flashRate = 5; private zoomMul = 1; private hitstop = 0; private dimA = 0; private coolA = 0;
-  private dirX = 0; private dirY = 0; private wispClock = 0; private moteClock = 0; private rockClock = 1; private distortClock = 2; private dashWas = false; private tierSeen = 0; private reticleClock = 0;
-  private flowClock = 0; private prevX = NaN; private prevY = NaN;
+  private beams: Beam[] = [];
+  private clock = 0; private level = 0; private lastEvent = 0; private zoomMul = 1; private hitstop = 0; private dimA = 0; private coolA = 0;
+  private dirX = 0; private dirY = 0; private wispClock = 0; private moteClock = 0; private rockClock = 1; private sparkClock = 0; private dashWas = false; private tierSeen = 0; private snap = 0;
+  private prevX = NaN; private prevY = NaN; private sense = 0;
   constructor(private readonly scene: Phaser.Scene) {
-    this.pool = new FxPool(scene, 130);
-    this.g = scene.add.graphics().setDepth(10.45).setBlendMode(Phaser.BlendModes.ADD); this.under = scene.add.graphics().setDepth(3.55).setBlendMode(Phaser.BlendModes.ADD);
+    ensureKaiTextures(scene);
+    this.pool = new FxPool(scene, 150);
+    this.back = new Ink(scene, 9.55, 24); this.front = new Ink(scene, 10.95, 90); this.floor = new Ink(scene, 3.45, 60);
     this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x070a12, 1).setScrollFactor(0).setDepth(8.9).setAlpha(0).setVisible(false).setOrigin(0.5);
     this.cool = scene.add.rectangle(0, 0, 4000, 3000, 0x93a3b8, 1).setScrollFactor(0).setDepth(8.95).setAlpha(0).setVisible(false).setOrigin(0.5);
-    this.flashRect = scene.add.rectangle(0, 0, 4000, 3000, 0xeaf4ff, 1).setScrollFactor(0).setDepth(41).setAlpha(0).setVisible(false).setOrigin(0.5);
     this.shadow = this.has('shadow_soft') ? scene.add.image(0, 0, f3fxKey('shadow_soft')).setDepth(3.8).setVisible(false) : null;
-    // soft, outline-free glow (smooth radial gradient) in two layers that breathe out of phase: no hard capsule edge, nothing that looks like a static sprite
-    const gk = f3fxKey('glow');
-    if (!scene.textures.exists(gk)) {
-      const cv = scene.textures.createCanvas(gk, 128, 192); const cx = cv?.getContext();
-      if (cv && cx) { const g = cx.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,0.6)'); g.addColorStop(0.35, 'rgba(225,238,255,0.3)'); g.addColorStop(0.7, 'rgba(200,225,255,0.09)'); g.addColorStop(1, 'rgba(200,225,255,0)'); cx.setTransform(1, 0, 0, 1.5, 0, 0); cx.fillStyle = g; cx.fillRect(0, 0, 128, 128); cv.refresh(); }
-    }
-    this.ground = new GroundDecal(scene, 'ring_f3', 0xdcecff, 0.16, 3.45);
-    this.halo = scene.textures.exists(gk) ? scene.add.image(0, 0, gk).setDepth(9.6).setBlendMode(Phaser.BlendModes.ADD).setTint(SILVER).setVisible(false) : null;
-    this.halo2 = scene.textures.exists(gk) ? scene.add.image(0, 0, gk).setDepth(9.55).setBlendMode(Phaser.BlendModes.ADD).setTint(ICE).setVisible(false) : null;
-    this.beamTex = this.has('rift_beam_seg') ? scene.add.tileSprite(0, 0, 10, scene.textures.get(f3fxKey('rift_beam_seg')).getSourceImage().height, f3fxKey('rift_beam_seg')).setOrigin(0, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.5).setVisible(false) : null;
-    this.core = this.has('rift_core') ? scene.add.image(0, 0, f3fxKey('rift_core')).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.9).setVisible(false) : null;
   }
   private has(n: string) { return this.scene.textures.exists(f3fxKey(n)); }
   /** Camera factor of the reveal and a pending visual hit-stop (ms, skipped sim ticks). */
   cameraZoom() { return this.zoomMul; }
   takeHitstop() { const h = this.hitstop; this.hitstop = 0; return h; }
-  get flashing() { return this.flashA > 0.05; }
+  get flashing() { return false; }
   /** 1 normally; the dash briefly vanishes Kai (the afterimage stays behind). */
   heroAlphaMul = 1;
 
-  private spawn(key: string, x: number, y: number, o: { depth?: number; life: number; blend?: 'add' | 'normal'; tint?: number; vx?: number; vy?: number; ay?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; spin?: number; delay?: number; ox?: number; oy?: number; sy?: number; fadeIn?: number }) {
-    if (!this.has(key)) return;
-    this.pool.spawn({ key: f3fxKey(key), x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', tint: o.tint ?? SILVER, ...o, fill: o.tint === DASHSILVER });
+  private fx(key: string, x: number, y: number, o: { depth?: number; life: number; blend?: 'add' | 'normal'; tint?: number; vx?: number; vy?: number; ay?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; spin?: number; delay?: number; ox?: number; oy?: number; sy?: number; fadeIn?: number }) {
+    this.pool.spawn({ key, x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', tint: o.tint ?? ST.hot, ...o });
   }
-  /** B14 ImageGen sprites (silver slash, glass shards, target reticle, bloom): additive, tinted, pooled with the rest. */
-  private b(key: string, x: number, y: number, o: { depth?: number; life: number; tint?: number; s0?: number; s1?: number; a0?: number; a1?: number; rot?: number; delay?: number; ox?: number; oy?: number; flipX?: boolean; sy?: number; spin?: number }) {
-    this.pool.spawn({ key: b14Key(key), x, y, depth: o.depth ?? 11.4, blend: 'add', tint: o.tint ?? WHITE, ...o });
+  /** a thin floor rim at a true radius (rimM is 124 px) */
+  private rim(x: number, y: number, r0: number, r1: number, life: number, tint = ST.hot, a = 0.8, depth = 3.7, delay = 0) { this.fx(KX.rimM, x, y, { depth, life, tint, s0: r0 / 124, s1: r1 / 124, a0: a, a1: 0, delay }); }
+  /** a sprite copy of Kai's current frame left behind: silver (add) or a negative silhouette (ink, normal blend) */
+  private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, x: number, y: number, negative = false) {
+    if (this.ghosts.length >= 6) return;
+    const spr = this.scene.add.sprite(x, y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4)
+      .setBlendMode(negative ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD).setTint(negative ? ST.shadow : ST.deep).setAlpha(negative ? a : a * 0.7);   // silver afterimages stay a cool translucent blue, never a solid white figure
+    spr.setTintMode(Phaser.TintModes.FILL); this.ghosts.push({ spr, age: 0, life, a0: a });
   }
-  private pulse(a: number, rate: number) { this.flashA = Math.max(this.flashA, Math.min(0.08, a * 0.2)); this.flashRate = rate; }   // P03: a faint screen lift, never a white-out
-  private ring(x: number, y: number, s: number, life = 0.6, tint = SILVER, a = 0.7) { this.spawn('ring_ripple', x, y, { depth: 3.7, life, tint, s0: 0.2, s1: s, a0: a, a1: 0, sy: 0.7 }); }
-  private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, tint = SILVER, x = hero.x, y = hero.y) {
-    if (this.ghosts.length >= 9) return;
-    const spr = this.scene.add.sprite(x, y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setDepth(9.4).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setAlpha(a);
-    spr.setTintMode(Phaser.TintModes.FILL); this.ghosts.push({ spr, age: 0, life, a0: a, tint });
-  }
-  private strikeFlash(x: number, y: number, s = 1, delay = 0) {
-    this.spawn(pick(['strike_flash_a', 'strike_flash_b']), x, y, { depth: 11.4, life: 0.22, tint: WHITE, s0: 0.5 * s, s1: 1.1 * s, a0: 1, a1: 0, delay, rot: (rnd() - 0.5) * 0.8 });
-    this.spawn('ring_ripple', x, y, { depth: 11.3, life: 0.3, tint: ICE, s0: 0.15 * s, s1: 0.6 * s, a0: 0.8, a1: 0, delay });
+  /** a cut across a point: dark leading edge, bright silver tip, mirrored by beat parity (never a random rotation, never an X) */
+  private cut(x: number, y: number, ang: number, size: number, beat: number, life = 0.26) {
+    const flip = beat % 2 ? 1 : -1, rot = ang + flip * 0.42, s = size / 128;
+    this.fx(KX.crescent, x - Math.cos(ang) * 4, y - Math.sin(ang) * 4, { depth: 11.25, life: life * 1.2, blend: 'normal', tint: ST.shadow, rot, s0: s * 0.9, s1: s * 1.12, sy: flip * 1.15, a0: 0.75, a1: 0 });
+    this.fx(KX.crescent, x, y, { depth: 11.3, life, tint: ST.hot, rot, s0: s * 0.8, s1: s * 1.1, sy: flip, a0: 1, a1: 0 });
+    this.fx(KX.crescent, x, y, { depth: 11.32, life: life * 0.6, tint: ST.core, rot, s0: s * 0.7, s1: s * 0.95, sy: flip * 0.55, a0: 1, a1: 0 });
   }
   private floatRocks(x: number, y: number, n: number, spread: number, life = 1.6) {
-    for (let i = 0; i < n; i++) this.spawn(pick(['rock_a', 'rock_b', 'rock_c']), x + (rnd() - 0.5) * spread, y + (rnd() - 0.5) * 8, { depth: pick([4.3, 11.5]), life: life * (0.7 + rnd() * 0.6), blend: 'normal', tint: ROCK, vy: -(14 + rnd() * 26), vx: (rnd() - 0.5) * 14, s0: 0.55, s1: 0.5, a0: 1, a1: 0, spin: (rnd() - 0.5) * 2.2, rot: rnd() * 6, fadeIn: 0.15 });
+    for (let i = 0; i < n; i++) { const k = pick(['rock_a', 'rock_b', 'rock_c']); if (!this.has(k)) return; this.pool.spawn({ key: f3fxKey(k), x: x + (rnd() - 0.5) * spread, y: y + (rnd() - 0.5) * 8, depth: pick([4.3, 11.5]), life: life * (0.7 + rnd() * 0.6), blend: 'normal', tint: ROCK, vy: -(14 + rnd() * 26), vx: (rnd() - 0.5) * 14, s0: 0.55, s1: 0.5, a0: 1, a1: 0, spin: (rnd() - 0.5) * 2.2, rot: rnd() * 6, fadeIn: 0.15 }); }
+  }
+
+  private onEvent(ev: GameState['abilityEvents'][number], c: ApexCtx, k: number, bodyY: number, offY: number) {
+    const s = c.state, reduced = c.reduced, hero = c.hero, n = ev.n ?? 0;
+    switch (ev.kind) {
+      case 'form3_start': this.tierSeen = 0; break;
+      case 'form3_commit': {   // a cold pulse passes around the body and a traveling edge runs up the silhouette; the sprite is never painted white
+        this.rim(ev.x, c.y, 20, 110, 0.8, ST.mid, 0.32);   // the camera is pushed in here: a faint pulse, not a hard white hoop
+        {   // the Apex signature: a void slit tears open behind Kai (ink edge, silver seam), mirrored cuts flank him, a short lens at the chest
+          const H = 210 * k, v = -Math.PI / 2;
+          this.fx(KX.seam, ev.x, c.y + 4, { depth: 9.5, life: 0.75, blend: 'normal', tint: ST.shadow, rot: v, ox: 0, s0: (H * 0.3) / 128, s1: H / 128, sy: 3.2, a0: 0.85, a1: 0 });
+          this.fx(KX.seam, ev.x, c.y + 4, { depth: 9.52, life: 0.6, tint: ST.mid, rot: v, ox: 0, s0: (H * 0.3) / 128, s1: H / 128, sy: 1.4, a0: 0.9, a1: 0 });
+          this.fx(KX.seam, ev.x, c.y + 4, { depth: 9.54, life: 0.45, tint: ST.core, rot: v, ox: 0, s0: (H * 0.3) / 128, s1: (H * 0.95) / 128, sy: 0.45, a0: 1, a1: 0 });
+          this.cut(ev.x - 34 * k, bodyY, -Math.PI / 2 - 0.25, 120 * k, 0, 0.42); this.cut(ev.x + 34 * k, bodyY, -Math.PI / 2 + 0.25, 120 * k, 1, 0.42);
+          this.fx(KX.lens, ev.x, bodyY - 6 * k, { depth: 11.4, life: 0.22, tint: ST.core, s0: 0.05, s1: 0.32 * k, sy: 0.5, a0: 0.9, a1: 0 });
+          this.fx(KX.glow, ev.x, bodyY, { depth: 9.45, life: 0.9, blend: 'normal', tint: ST.shadow, s0: 1.6 * k, s1: 2.4 * k, sy: 1.4, a0: 0.45, a1: 0 });
+          if (!reduced) this.floatRocks(ev.x, c.y, 5, 90 * k, 2);
+        }
+        this.fx(KX.seam, ev.x, c.y, { depth: 10.9, life: 0.5, tint: ST.core, rot: -Math.PI / 2, ox: 0, s0: 0.1, s1: (90 * k) / 128, sy: 0.5, a0: 1, a1: 0 });
+        for (let i = 0; i < (reduced ? 4 : 10); i++) this.fx(KX.spark, ev.x + (rnd() - 0.5) * 40 * k, bodyY + (rnd() - 0.5) * 60 * k, { life: 0.9, tint: ST.core, vx: (rnd() - 0.5) * 70, vy: -20 - rnd() * 50, s0: 0.5, s1: 0.1, a0: 1, a1: 0 });
+        break;
+      }
+      case 'form3_break': this.rim(ev.x, c.y, 30, 220, 1.0, ST.deep, 0.3); this.fx(KX.fracture, ev.x, c.y, { depth: 3.3, life: 1.6, blend: 'normal', tint: ST.shadow, s0: 1.2, s1: 1.3, a0: 0.5, a1: 0 }); this.floatRocks(ev.x, c.y, reduced ? 3 : 8, 120, 2.4); if (!reduced) this.scene.cameras.main.shake(90, 0.0012); break;
+      case 'rift_fire': {
+        const cast = s.cast; if (!cast || cast.kind !== 'rift') break;
+        const chain = n >= 3, tier = chain ? n - 3 : n, l = riftLane(s, cast), o = beamOrigin(s, cast);
+        const fire = chain ? CHAIN.pulses * CHAIN.pulseEvery + 0.06 : riftFireTime(s, tier);
+        for (const b of this.beams) b.close = Math.min(b.close, b.age);   // the previous beam decays as the new one fires
+        this.beams.push({ id: ev.id, cast: cast.id, chain, ox: o.x, oy: o.y, dx: cast.dirX, dy: cast.dirY, len: cast.len, hw: l.hw * (chain ? 0.9 : 1), age: 0, fire, close: fire, hop: cast.chain?.hop ?? 0 });
+        if (this.beams.length > 3) this.beams.shift();
+        const h = c.hand?.m ?? { x: o.x, y: o.y + offY }, ang = Math.atan2(cast.dirY, cast.dirX);
+        this.fx(KX.lens, h.x, h.y, { depth: 11.4, life: 0.14, tint: ST.core, rot: ang, s0: 0.04, s1: 0.14, sy: 2.6, a0: 0.9, a1: 0 });   // the rift opens edge-on from the palm
+        this.fx(KX.glow, h.x, h.y, { depth: 11.35, life: 0.16, tint: ST.hot, s0: 0.2, s1: 0.5 + 0.1 * tier, a0: 0.9, a1: 0 });
+        break;
+      }
+      case 'rift_pulse': {   // only a real hit gets a split at the end point; the first pulse of a beam is the strongest
+        if (n <= 0) break; const b = this.beams[this.beams.length - 1]; const ang = b ? Math.atan2(b.dy, b.dx) : 0, nx = -Math.sin(ang), ny = Math.cos(ang), first = !!b && b.age < 0.07;
+        if (!first && rnd() < 0.5) break;
+        this.fx(KX.glow, ev.x, ev.y - 16, { depth: 11.3, life: 0.14, tint: ST.core, s0: 0.15, s1: first ? 0.6 : 0.35, a0: 0.9, a1: 0 });
+        if (!reduced) for (const sg of [1, -1]) this.fx(KX.shard, ev.x, ev.y - 16, { depth: 11.3, life: 0.22, tint: ST.hot, rot: Math.atan2(ny * sg, nx * sg) + 0.3 * sg, ox: 0, s0: 0.6, s1: first ? 1.4 : 0.9, a0: 1, a1: 0 });
+        break;
+      }
+      case 'rift_hop': {   // source: a negative silhouette collapses along the direction; a thin incision toward the real destination (chain.dests[hop]); arrival: a split-ring folds inward
+        const cast = s.cast, d = cast?.kind === 'rift' ? cast.chain?.dests[n] : undefined; if (!d) break;
+        const sx = ev.x, sy = ev.y + offY, dx = d.x, dy = d.y + offY, L = Math.hypot(dx - sx, dy - sy), a = Math.atan2(dy - sy, dx - sx);
+        this.ghost(hero, 0.32, 0.55, sx, sy, true);
+        this.fx(KX.seam, sx, sy - 30 * k, { depth: 10.1, life: 0.3, blend: 'normal', tint: ST.shadow, rot: a, ox: 0, s0: L / 128, s1: L / 128, sy: 0.45, a0: 0.7, a1: 0 });
+        this.fx(KX.seam, sx, sy - 30 * k, { depth: 10.15, life: 0.18, tint: ST.hot, rot: a, ox: 0, s0: L / 128, s1: L / 128, sy: 0.14, a0: 0.9, a1: 0 });
+        for (const sg of [1, -1]) this.fx(KX.crescent, dx, dy - 2, { depth: 3.8, life: 0.3, tint: ST.hot, rot: a + (sg > 0 ? 0 : Math.PI), s0: 0.55, s1: 0.22, sy: 0.5, a0: 0.9, a1: 0 });
+        this.fx(KX.glow, dx, dy - 34 * k, { depth: 11.2, life: 0.2, tint: ST.mid, s0: 0.4, s1: 0.9, a0: 0.7, a1: 0 });
+        break;
+      }
+      case 'rift_end': { const b = this.beams[this.beams.length - 1]; if (b && b.chain && b.cast === s.cast?.id) this.rim(s.player.x, c.y, 10, 46, 0.4, ST.core, 0.8); break; }   // the chain is over: a crisp local cap
+      case 'reversal_start': {   // the read: a thin sense pulse traces the real reach (or a quiet fizzle when nothing is in reach)
+        const R = reversalSense(s).r;
+        if (n > 0) { this.rim(ev.x, ev.y, R * 0.6, R, 0.45, ST.hot, 0.7, 3.75); this.sense = 1; if (!reduced) this.dimA = Math.max(this.dimA, 0.14); }
+        else this.fx(KX.glow, ev.x, bodyY, { life: 0.3, tint: ST.deep, s0: 0.3, s1: 0.7, a0: 0.6, a1: 0 });
+        break;
+      }
+      case 'reversal_hit': {   // contact: an asymmetric cut on the real hit point, oriented by the approach and mirrored by the beat; two short ghosts at most
+        const tx = ev.x, ty = ev.y - 22 * k, has = Number.isFinite(this.prevX), sx = has ? this.prevX : tx - 40, sy = has ? this.prevY - 30 * k : ty, a = Math.atan2(ty - sy, tx - sx);
+        this.cut(tx, ty, a, 110 + 10 * Math.min(4, n), n);
+        this.fx(KX.glow, tx, ty, { depth: 11.2, life: 0.14, tint: ST.core, s0: 0.15, s1: 0.5, a0: 0.9, a1: 0 });
+        if (!reduced) for (let i = 0; i < 3; i++) { const ra = a + (hash(ev.id * 5 + i) - 0.5) * 1.4; this.fx(KX.shard, tx, ty, { depth: 11.25, life: 0.24, tint: ST.hot, rot: ra, ox: 0, s0: 0.4, s1: 1.1, a0: 1, a1: 0 }); }
+        if (has) { this.ghost(hero, 0.3, 0.4, this.prevX, this.prevY); const L = Math.hypot(tx - sx, ty - sy); this.fx(KX.streak, sx, sy, { depth: 10.2, life: 0.16, tint: ST.mid, rot: a, ox: 0, s0: L / 64, s1: L / 64, sy: 0.6, a0: 0.7, a1: 0 }); }
+        if (!reduced) this.hitstop = Math.max(this.hitstop, 35);
+        break;
+      }
+      case 'reversal_flash': {   // the finishing flash on the true finish radius: three converging cuts, a lens closing then a clean ring
+        const R = STRIKES.finishRadius * s.mods.sphereRadius, fx = ev.x, fy = ev.y - 22 * k, base = hash(ev.id) * 6.28;
+        for (let i = 0; i < 3; i++) this.cut(fx + Math.cos(base + i * 2.2) * 10, fy + Math.sin(base + i * 2.2) * 10, base + i * 2.2 + Math.PI, 120, i, 0.3);
+        this.fx(KX.lens, fx, fy, { depth: 11.3, life: 0.2, tint: ST.core, s0: 0.5, s1: 0.1, a0: 0.3, a1: 1 });
+        this.rim(ev.x, ev.y, 8, R, 0.4, ST.core, 0.9, 3.8, 0.12);
+        this.fx(KX.fracture, ev.x, ev.y, { depth: 3.3, life: 1.0, blend: 'normal', tint: ST.shadow, s0: R / 128, s1: R / 128, a0: 0.5, a1: 0, rot: ev.id, delay: 0.12 });
+        if (!reduced) this.hitstop = Math.max(this.hitstop, 70);
+        break;
+      }
+      case 'reversal_end': this.sense = 0; if (n > 0) this.rim(ev.x, c.y, 50, 22, 0.35, ST.hot, 0.6); break;   // the outline settles (empty casts already fizzled at the start)
+      case 'evasion': { const ox = ev.x, oy = ev.y + offY, L = Math.hypot(c.x - ox, c.y - oy); this.ghost(hero, 0.4, 0.45, ox, oy); this.rim(ox, oy, 12, 40, 0.35, ST.mid, 0.7); if (L > 4) this.fx(KX.streak, ox, oy - 30 * k, { depth: 10.2, life: 0.2, tint: ST.hot, rot: Math.atan2(c.y - oy, c.x - ox), ox: 0, s0: L / 64, s1: L / 64, sy: 0.8, a0: 0.8, a1: 0 }); break; }
+      case 'finisher3': {   // the silent boss finisher: a staggered constellation of cuts, then one clean ring; no screen flash
+        this.hitstop = Math.max(this.hitstop, reduced ? 0 : 150); const fy = ev.y + offY - 30 * k;
+        for (let i = 0; i < (reduced ? 3 : 7); i++) { const a = hash(ev.id + i) * 6.28; this.fx(KX.crescent, ev.x + Math.cos(a) * 30, fy + Math.sin(a) * 22, { depth: 11.4, life: 0.26, tint: ST.hot, rot: a + 1.4, s0: 0.6, s1: 1, sy: i % 2 ? 1 : -1, a0: 1, a1: 0, delay: 0.18 + i * 0.04 }); }
+        this.rim(ev.x, ev.y + offY, 20, 230, 1.1, ST.core, 0.8, 3.8, 0.5); this.fx(KX.lens, ev.x, fy, { depth: 11.5, life: 0.8, tint: ST.hot, s0: 0.2, s1: 2.2, a0: 0.8, a1: 0, delay: 0.5 });
+        for (let i = 0; i < (reduced ? 6 : 14); i++) { const a = rnd() * 6.283; this.fx(KX.spark, ev.x, fy, { depth: 11.6, life: 1.1, tint: ST.core, vx: Math.cos(a) * (40 + rnd() * 90), vy: Math.sin(a) * (30 + rnd() * 60) - 30, s0: 0.6, s1: 0.1, a0: 1, a1: 0, delay: 0.5 + rnd() * 0.1 }); }
+        this.ghost(hero, 0.55, 0.5, ev.x + 26, fy + 40 * k); this.dimA = Math.max(this.dimA, reduced ? 0 : 0.25); break;
+      }
+      default: break;
+    }
   }
 
   update(c: ApexCtx) {
     const { dt, state: s, hero } = c; const cin = s.cinema && s.cinema.to === 3 ? s.cinema : null;
-    if (c.dt > 0) this.clock += dt;
-    const k = hero.scaleX / 0.5, bodyY = c.y - 40 * k;
+    if (dt > 0) this.clock += dt;
+    const k = hero.scaleX / 0.5, bodyY = c.y - 40 * k, offY = c.y - s.player.y;
     const reduced = c.reduced, thin = reduced ? 0.4 : c.crowded ? 0.55 : 1;
-    this.ground.update(dt, c.x, c.y, PASSIVE_AURA && c.f3 && s.phase !== 'dead' && !cin, 100 * k, c.dashing ? 0.6 : 0, reduced);
-    // ---- events raised by the sim since the last frame
-    for (const ev of s.abilityEvents) {
-      if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;
-      switch (ev.kind) {
-        case 'form3_start': this.tierSeen = 0; break;
-        case 'form3_commit': this.ring(ev.x, c.y, 2.4, 0.9, WHITE, 0.8); this.pulse(reduced ? 0.12 : 0.28, 4); for (let i = 0; i < 10; i++) this.spawn('mote_a', ev.x + (rnd() - 0.5) * 40 * k, bodyY + (rnd() - 0.5) * 60 * k, { life: 0.9, tint: WHITE, vx: (rnd() - 0.5) * 70, vy: -20 - rnd() * 50, s0: 0.7, s1: 0.2, a0: 1, a1: 0 }); break;
-        case 'form3_break': this.ring(ev.x, c.y, 5, 1.1, SILVER, 0.55); this.spawn('distort_ring', ev.x, c.y, { depth: 3.6, life: 1.2, tint: ICE, s0: 0.3, s1: 3.6, a0: 0.28, a1: 0, sy: 0.7 }); this.floatRocks(ev.x, c.y, reduced ? 3 : 9, 120, 2.4); this.pulse(reduced ? 0.1 : 0.2, 3); if (!reduced) this.scene.cameras.main.shake(90, 0.0012); break;
-        case 'rift_blink': { const nx = s.player.x; this.spawn('blink_streak', (ev.x + nx) / 2, ev.y + (c.y - s.player.y) - 38 * k, { depth: 10.2, life: 0.2, tint: WHITE, s0: Math.max(0.4, Math.hypot(nx - ev.x, s.player.y - ev.y) / 120), s1: Math.max(0.4, Math.hypot(nx - ev.x, s.player.y - ev.y) / 120), a0: 0.9, a1: 0, rot: Math.atan2(s.player.y - ev.y, nx - ev.x) }); this.ghost(hero, 0.35, 0.5, SILVER, ev.x, ev.y + (c.y - s.player.y)); this.ring(nx, c.y, 1.4, 0.45, SILVER, 0.7); break; }
-        case 'rift_fire': { const cast = s.cast; this.pulse(reduced ? 0 : 0.12, 9); if (cast && cast.kind === 'rift') { const o = c.hand?.m ?? beamOrigin(s, cast); this.beam = { ox: o.x, oy: o.y, dx: cast.dirX, dy: cast.dirY, len: cast.len, age: 0, fire: RIFT.fire[cast.tier ?? 0], tier: cast.tier ?? 0 }; this.spawn('rift_flash', o.x, o.y, { depth: 11.5, life: 0.28, tint: WHITE, s0: 0.5 + 0.3 * (cast.tier ?? 0), s1: 1.3 + 0.4 * (cast.tier ?? 0), a0: 1, a1: 0 }); this.ring(o.x, o.y, 1.6 + 0.4 * (cast.tier ?? 0), 0.5, SILVER, 0.7); } break; }
-        case 'reversal_start': {   // the world goes still: a cold hush, a refraction ring and a soft bloom at Kai
-          this.ring(ev.x, c.y, 3.2, 0.7, ICE, 0.5); this.spawn('distort_ring', ev.x, c.y, { depth: 3.6, life: 0.7, tint: ICE, s0: 0.3, s1: 3.2, a0: 0.4, a1: 0, sy: 0.7 });
-          this.b('bloom', ev.x, bodyY, { life: 0.35, s0: 0.3, s1: 1.2, a0: 0.7, a1: 0, tint: ICE });
-          if (!reduced) { this.dimA = Math.max(this.dimA, 0.2); this.pulse(0.1, 6); }
-          break;
-        }
-        case 'reversal_hit': {
-          const tx = ev.x, ty = ev.y - 22 * k, ang0 = Number.isFinite(this.prevX) ? Math.atan2(ty - (this.prevY - 30 * k), tx - this.prevX) : (ev.n ?? 0) * 1.1;
-          this.strikeFlash(tx, ty, 1);
-          if (Number.isFinite(this.prevX)) {
-            const sx = this.prevX, sy = this.prevY - 30 * k, d = Math.hypot(tx - sx, ty - sy);
-            const sl = Math.max(0.5, d / 140); this.b('slash', (sx + tx) / 2, (sy + ty) / 2, { depth: 10.9, life: 0.26, tint: WHITE, rot: ang0, s0: sl, s1: sl * 1.05, sy: 0.9 / sl, a0: 1, a1: 0 });   // the path Kai just cut
-            if (!reduced) this.b('slash', (sx + tx) / 2, (sy + ty) / 2 + 3, { depth: 10.8, life: 0.4, tint: ICE, rot: ang0, s0: sl, s1: sl * 1.1, a0: 0.55, a1: 0, sy: 1.6 / sl });
-            this.ghost(hero, 0.42, 0.45, SILVER, this.prevX, this.prevY);
-          }
-          this.b('target', tx, ty, { depth: 11.5, life: 0.34, tint: WHITE, s0: 1.7, s1: 0.85, a0: 1, a1: 0, rot: 0 });   // the mark snaps onto the target
-          this.b('shatter', tx, ty, { depth: 11.2, life: 0.32, tint: ICE, s0: 0.3, s1: 0.95, a0: 1, a1: 0, rot: rnd() * 6 });
-          this.spawn('strike_slash', tx, ty, { depth: 11.3, life: 0.2, tint: WHITE, s0: 0.9, s1: 1.2, a0: 1, a1: 0, rot: ang0 + 1.2 });
-          if (!reduced) { this.b('shards', tx, ty, { depth: 11.4, life: 0.34, tint: WHITE, s0: 0.4, s1: 1.25, a0: 1, a1: 0, rot: rnd() * 6, spin: 1.2 }); this.hitstop = Math.max(this.hitstop, 35); }
-          break;
-        }
-        case 'reversal_flash': {   // every struck point lights at once: bloom, converging slashes, a shatter ring
-          const fx = ev.x, fy = ev.y - 22 * k;
-          this.strikeFlash(fx, fy, 1.5);
-          this.b('bloom', fx, fy, { depth: 11.6, life: 0.5, tint: WHITE, s0: 0.3, s1: reduced ? 1.2 : 2.0, a0: 1, a1: 0 });
-          this.b('xslash', fx, fy, { depth: 11.5, life: 0.3, tint: WHITE, s0: 1.5, s1: 0.8, a0: 1, a1: 0, rot: 0.15 });
-          this.b('shatter', fx, fy, { depth: 11.3, life: 0.5, tint: ICE, s0: 0.5, s1: 1.7, a0: 0.9, a1: 0, rot: rnd() * 6 });
-          if (!reduced) { this.pulse(0.1, 5); this.hitstop = Math.max(this.hitstop, 70); for (let i = 0; i < 3; i++) this.b('slash', fx, fy, { depth: 11.4, life: 0.24, tint: ICE, rot: (i / 3) * Math.PI + 0.3, s0: 0.2, s1: 0.8, a0: 0.9, a1: 0 }); }
-          break;
-        }
-        case 'reversal_end': this.ring(ev.x, c.y, 2.6, 0.55, WHITE, 0.6); this.b('bloom', ev.x, bodyY, { life: 0.3, s0: 0.4, s1: 1.1, a0: 0.6, a1: 0, tint: ICE }); break;
-        case 'evasion': { this.ghost(hero, 0.6, 0.7, 0xf2f8ff, ev.x, ev.y + (c.y - s.player.y)); this.ring(ev.x, ev.y + (c.y - s.player.y), 1.8, 0.5, WHITE, 0.8); this.spawn('afterimage_streak', (ev.x + s.player.x) / 2, bodyY, { depth: 10.2, life: 0.22, tint: WHITE, a0: 0.8, a1: 0, rot: Math.atan2(s.player.y - ev.y, s.player.x - ev.x) }); break; }
-        case 'finisher3': {
-          this.hitstop = Math.max(this.hitstop, reduced ? 0 : 150); const fy = ev.y + (c.y - s.player.y) - 30 * k;
-          for (let i = 0; i < (reduced ? 3 : 8); i++) this.strikeFlash(ev.x + (rnd() - 0.5) * 70, fy + (rnd() - 0.5) * 50, 1.2, 0.18 + i * 0.035);
-          this.spawn('finisher_pulse', ev.x, fy, { depth: 11.6, life: 1.0, tint: WHITE, s0: 0.2, s1: reduced ? 2.2 : 3.6, a0: 0.9, a1: 0, delay: 0.5 }); this.ring(ev.x, ev.y + (c.y - s.player.y), 6, 1.2, SILVER, 0.6);
-          for (let i = 0; i < (reduced ? 6 : 16); i++) { const a = rnd() * 6.283; this.spawn(pick(['finisher_mote_a', 'finisher_mote_b', 'finisher_mote_c']), ev.x, fy, { depth: 11.6, life: 1.1, tint: WHITE, vx: Math.cos(a) * (40 + rnd() * 90), vy: Math.sin(a) * (30 + rnd() * 60) - 30, s0: 0.8, s1: 0.2, a0: 1, a1: 0, delay: 0.5 + rnd() * 0.1, rot: rnd() * 6 }); }
-          this.ghost(hero, 0.55, 0.55, 0xf2f8ff, ev.x + 26, fy + 40 * k); this.dimA = Math.max(this.dimA, reduced ? 0 : 0.25); this.flashA = Math.max(this.flashA, reduced ? 0 : 0.18); this.flashRate = 2.5; break;
-        }
-        default: break;
-      }
-    }
+    this.back.begin(); this.front.begin(); this.floor.begin();
+    for (const ev of s.abilityEvents) { if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id; this.onEvent(ev, c, k, bodyY, offY); }
     this.prevX = c.x; this.prevY = c.y;
-    // ---- cinematic (the run is frozen; this is purely presentation)
+    // ---- cinematic (the run is frozen; this is purely presentation): a local dim, a cool cast and a slow push-in; the omen draws light inward
     let dimT = 0, coolT = 0, zoomT = 1;
     if (cin) {
       const t = cin.t, tailT = Math.max(0, cin.dur - t);
       const peakDim = cin.first ? 0.42 : 0.22, peakCool = cin.first ? 0.08 : 0.04, peakZoom = cin.first ? 1.42 : 1.12;
-      const inK = smooth(t / (cin.first ? 0.7 : 0.3)), outK = smooth(tailT / (cin.first ? 0.8 : 0.35));
-      const k2 = Math.min(inK, outK);
-      dimT = reduced ? peakDim * 0.5 * k2 : peakDim * k2; coolT = reduced ? 0 : peakCool * k2; zoomT = reduced ? 1 : 1 + (peakZoom - 1) * smooth(t / (cin.first ? 1.6 : 0.5)) * outK;
-      if (cin.first && !cin.committed && t > 0.5 && this.moteClock <= 0) {   // quiet omen: the last power pulls inward, nearly silent
+      const k2 = Math.min(smooth(t / (cin.first ? 0.7 : 0.3)), smooth(tailT / (cin.first ? 0.8 : 0.35)));
+      dimT = reduced ? peakDim * 0.5 * k2 : peakDim * k2; coolT = reduced ? 0 : peakCool * k2; zoomT = reduced ? 1 : 1 + (peakZoom - 1) * smooth(t / (cin.first ? 1.6 : 0.5)) * smooth(tailT / (cin.first ? 0.8 : 0.35));
+      if (cin.first && !cin.committed && t > 0.5 && this.moteClock <= 0) {
         this.moteClock = 0.05 * (reduced ? 2 : 1);
-        for (let i = 0; i < 2; i++) { const a = rnd() * 6.283, r = 70 + rnd() * 50; this.spawn('mote_a', c.x + Math.cos(a) * r * k, bodyY + Math.sin(a) * r * k * 0.7, { life: 0.55, tint: 0xfff2c0, vx: -Math.cos(a) * r * 1.8, vy: -Math.sin(a) * r * 1.3, s0: 0.6, s1: 0.15, a0: 0.9, a1: 0 }); }
+        for (let i = 0; i < 2; i++) { const a = rnd() * 6.283, r = 70 + rnd() * 50; this.fx(KX.spark, c.x + Math.cos(a) * r * k, bodyY + Math.sin(a) * r * k * 0.7, { life: 0.55, tint: ST.hot, vx: -Math.cos(a) * r * 1.8, vy: -Math.sin(a) * r * 1.3, s0: 0.5, s1: 0.12, a0: 0.9, a1: 0 }); }
       }
-      if (cin.t > 1.1 && !cin.committed && this.rockClock <= 0) { this.rockClock = 0.16; this.floatRocks(c.x, c.y, 1, 46 * k, 1.8); this.spawn('dust_a', c.x + (rnd() - 0.5) * 40 * k, c.y, { depth: 4.2, life: 0.9, tint: ROCK, blend: 'normal', vy: -18, s0: 0.3, s1: 0.7, a0: 0.35, a1: 0 }); }
+      if (cin.t > 1.1 && !cin.committed && this.rockClock <= 0) { this.rockClock = 0.16; this.floatRocks(c.x, c.y, 1, 46 * k, 1.8); }
+      if (!cin.committed) { const u = clamp01(cin.t / Math.max(0.2, cin.commitAt)); this.back.size(KX.glow, c.x, bodyY, 90 * k, 140 * k, { tint: ST.shadow, a: 0.5 * u, blend: 'normal' }); filaments(this.front, c.x, bodyY, 90 * k, reduced ? 3 : 8, this.clock, ST.mid, 0.7 * u, 10.95, 1.2, 1.2); }
     }
     this.moteClock -= dt; this.rockClock -= dt;
-    if (!cin && !reduced && s.cast?.kind === 'reversal') coolT = Math.max(coolT, 0.09);
+    if (!cin && !reduced && s.cast?.kind === 'reversal') coolT = Math.max(coolT, 0.07);
     this.dimA += ((dimT || (this.dimA > 0.26 ? this.dimA : 0)) - this.dimA) * Math.min(1, dt * 7);
     if (!cin && this.dimA < 0.26) this.dimA += (0 - this.dimA) * Math.min(1, dt * 7);
     this.coolA += (coolT - this.coolA) * Math.min(1, dt * 6); this.zoomMul += (zoomT - this.zoomMul) * Math.min(1, dt * (cin ? 9 : 5)); if (Math.abs(this.zoomMul - 1) < 0.0005 && !cin) this.zoomMul = 1;
     this.dim.setVisible(this.dimA > 0.01).setAlpha(this.dimA); this.cool.setVisible(this.coolA > 0.01).setAlpha(this.coolA);
-    this.flashA = Math.max(0, this.flashA - dt * this.flashRate); this.flashRect.setVisible(this.flashA > 0.01).setAlpha(this.flashA);
 
-    // ---- hover shadow + floor light (Kai's collision stays on the ground; the sprite art is lifted)
+    // ---- hover shadow (collision stays on the ground; the sprite art is lifted)
     const show = c.f3 || !!cin;
     if (this.shadow) {
       const lift = cin ? smooth((cin.t - cin.commitAt * 0.35) / Math.max(0.2, cin.commitAt * 0.65)) : 1;
       this.shadow.setVisible(show).setPosition(Math.round(c.x), Math.round(c.y + 2)).setScale((0.62 - 0.12 * lift + 0.015 * Math.sin(this.clock * 1.6)) * k, (0.3 - 0.05 * lift) * k).setAlpha(0.42 + 0.18 * (1 - lift) + 0.04 * this.level);
     }
-    // ---- aura state machine
-    const cast = s.cast, charging = cast?.kind === 'rift' && !cast.released, releasing = (cast?.kind === 'rift' && !!cast.released) || (cast?.kind === 'reversal');
-    const dashing = c.dashing, moving = c.moving;
-    const target = !show ? 0 : dashing ? 1 : charging ? 0.55 + 0.45 * clamp01((cast?.t ?? 0) / RIFT.maxCharge) : releasing ? 0.85 : moving ? 0.42 + 0.22 * clamp01(c.speed / 300) : 0.26;
+    // ---- aura level: idle < glide < charge < release < dash; fast attack, slow decay
+    const cast = s.cast, charging = cast?.kind === 'rift' && !cast.released, releasing = (cast?.kind === 'rift' && !!cast.released) || cast?.kind === 'reversal';
+    const target = !show ? 0 : c.dashing ? 1 : charging ? 0.55 + 0.45 * clamp01((cast?.t ?? 0) / 1.5) : releasing ? 0.85 : c.moving ? 0.42 + 0.22 * clamp01(c.speed / 300) : 0.26;
     this.level += (target - this.level) * Math.min(1, dt * (target > this.level ? 8 : 2.2));
     const L = this.level;
-    if (PASSIVE_AURA && this.halo && this.halo2) {
-      this.auraClock += dt * (1 + 1.6 * L);   // the flow speeds up with the action level
-      const a = this.auraClock, hs = (150 * k) / this.halo.height;
-      const b1 = 0.9 + 0.1 * Math.sin(a * 1.7) + 0.04 * Math.sin(a * 4.3), b2 = 0.9 + 0.1 * Math.sin(a * 1.1 + 1.9) + 0.05 * Math.sin(a * 3.1 + 0.7);
-      // lean the glow opposite the glide so it trails instead of staying a centred blob
-      const lx = -(this.dirX) * 5 * k * L, ly = -(this.dirY) * 3 * k * L;
-      this.halo.setVisible(show).setPosition(Math.round(c.x + lx), Math.round(bodyY + ly - 2)).setScale(hs * (0.8 + 0.16 * L) * b1, hs * (0.9 + 0.1 * L) * (2 - b1)).setAlpha((reduced ? 0.22 : 0.3 + 0.35 * L) * b1).setRotation(0.05 * Math.sin(a * 0.8) - this.dirX * 0.12 * L);
-      this.halo2.setVisible(show).setPosition(Math.round(c.x + lx * 1.8), Math.round(bodyY + ly * 1.5 - 4)).setScale(hs * (0.56 + 0.12 * L) * b2, hs * (0.74 + 0.1 * L) * (2 - b2)).setAlpha((reduced ? 0.16 : 0.22 + 0.3 * L) * b2).setRotation(-0.06 * Math.sin(a * 0.9 + 1) - this.dirX * 0.18 * L);
-      // continuous rising wisps that sway: the aura reads as flowing energy rather than a shape
-      this.flowClock -= dt;
-      if (show && dt > 0 && this.flowClock <= 0 && !cin) {
-        this.flowClock = (0.11 - 0.05 * L) / thin;
-        const side = rnd() < 0.5 ? -1 : 1, off = (10 + rnd() * 12) * k, ph = rnd() * 6.283;
-        this.spawn(pick(['aura_wisp_a', 'aura_wisp_b', 'aura_wisp_c']), c.x + side * off, c.y - (4 + rnd() * 18) * k, { depth: 9.5, life: 0.95 + rnd() * 0.5, tint: SILVER, vy: -(34 + 30 * L + rnd() * 18), vx: side * (4 + rnd() * 8) + Math.sin(ph) * 6, s0: (0.55 + rnd() * 0.3) * k, s1: (0.9 + rnd() * 0.4) * k, a0: 0.5 + 0.2 * L, a1: 0, rot: -Math.PI / 2 + side * 0.18 * Math.sin(ph), spin: side * (0.4 + rnd() * 0.5) * (rnd() < 0.5 ? 1 : -1), fadeIn: 0.3 });
-      }
-    }
-    this.under.clear();
-    if (show) { this.under.fillStyle(SILVER, (0.05 + 0.1 * L) * (reduced ? 0.6 : 1)); this.under.fillEllipse(c.x, c.y + 3, (56 + 44 * L) * k, (20 + 12 * L) * k); }
-    // movement direction (smoothed): trails flow opposite
     const dxi = s.player.vx, dyi = s.player.vy, sp = Math.hypot(dxi, dyi);
     if (sp > 20) { const tx = dxi / sp, ty = dyi / sp; this.dirX += (tx - this.dirX) * Math.min(1, dt * 9); this.dirY += (ty - this.dirY) * Math.min(1, dt * 9); } else { this.dirX *= 1 - Math.min(1, dt * 6); this.dirY *= 1 - Math.min(1, dt * 6); }
-    const dm = Math.hypot(this.dirX, this.dirY);
-    if (PASSIVE_AURA && show && dt > 0) {
-      this.wispClock -= dt;
-      if ((moving || dashing) && dm > 0.2 && this.wispClock <= 0) {
-        this.wispClock = (dashing ? 0.018 : 0.06) / thin; const nx = this.dirX / dm, ny = this.dirY / dm;
-        this.spawn(pick(['aura_wisp_a', 'aura_wisp_b', 'aura_wisp_c']), c.x - nx * 10 * k + (rnd() - 0.5) * 14 * k, bodyY + (rnd() - 0.5) * 40 * k, { depth: 9.5, life: dashing ? 0.3 : 0.5, tint: dashing ? DASHSILVER : SILVER, vx: -nx * (dashing ? 160 : 70), vy: -ny * (dashing ? 160 : 70) - 8, s0: 0.7 * k, s1: 1.1 * k, a0: 0.55, a1: 0, rot: Math.atan2(-ny, -nx), fadeIn: 0.15 });
-      }
-      if (!moving && !dashing && this.moteClock <= 0 && !cin) { this.moteClock = 0.5 / thin; this.spawn(pick(['mote_a', 'mote_b']), c.x + (rnd() - 0.5) * 36 * k, bodyY + (rnd() - 0.5) * 50 * k, { life: 1.3, tint: WHITE, vy: -16 - rnd() * 14, vx: (rnd() - 0.5) * 8, s0: 0.5, s1: 0.2, a0: 0.9, a1: 0, fadeIn: 0.2 }); }
-      this.distortClock -= dt;
-      if (!reduced && !moving && !dashing && this.distortClock <= 0 && !cin) { this.distortClock = 2.6 + rnd() * 1.2; this.spawn('distort_ring', c.x, bodyY, { depth: 9.3, life: 1.6, tint: ICE, s0: 0.25 * k, s1: 0.9 * k, a0: 0.16, a1: 0, sy: 1.15 }); }
-      if (!reduced && !cin && this.rockClock <= 0 && !dashing) { this.rockClock = (moving ? 1.8 : 1.1) / thin; this.floatRocks(c.x, c.y + 2, 1, 38 * k, 1.5); }
-    }
-    // ---- dash: the body vanishes, a silver afterimage stays at the departure point
-    if (dashing && !this.dashWas && c.f3) { this.ghost(hero, 0.55, 0.65, DASHSILVER, c.x, c.y); this.spawn('afterimage_streak', c.x, bodyY, { depth: 10.2, life: 0.25, tint: DASHSILVER, a0: 0.8, a1: 0, rot: Math.atan2(s.player.dashDy, s.player.dashDx) }); this.ring(c.x, c.y, 1.3, 0.4, DASHSILVER, 0.6); }
-    if (!dashing && this.dashWas && c.f3) { this.ring(c.x, c.y, 1.7, 0.5, DASHSILVER, 0.55); this.floatRocks(c.x, c.y, reduced ? 1 : 3, 40 * k, 1.3); }
-    this.dashWas = dashing;
-    this.heroAlphaMul = dashing && c.f3 ? 0.22 : 1;   // P03: Stillfire Apex only (every Kai form used to vanish and leave a silver afterimage on a dash)
+    if (PASSIVE_AURA && show && !cin) this.aura(c, k, bodyY, L, thin, reduced);
+    // ---- dash: the body vanishes for a beat, a faint silver afterimage stays at the departure point
+    if (c.dashing && !this.dashWas && c.f3) { this.ghost(hero, 0.45, 0.5, c.x, c.y); this.rim(c.x, c.y, 14, 44, 0.35, ST.mid, 0.6); }
+    if (!c.dashing && this.dashWas && c.f3) this.rim(c.x, c.y, 46, 18, 0.4, ST.hot, 0.55);
+    this.dashWas = c.dashing;
+    this.heroAlphaMul = c.dashing && c.f3 ? 0.22 : 1;
 
-    // ---- Silver Rift: aim reticle + gathering orb while E is held
-    this.g.clear();
-    if (charging && cast) {
-      const o = c.hand?.m ?? beamOrigin(s, cast), ch = clamp01(cast.t / RIFT.maxCharge), dx = cast.dirX, dy = cast.dirY, len = 120 + 300 * ch;
-      drawAimLane(this.g, o.x, o.y, dx, dy, len, 18 + 10 * ch, { color: SILVER, core: WHITE, charge: ch, clock: this.clock, reduced });
-      this.reticleClock -= dt;
-      if (this.core) { const pulse = 0.9 + 0.1 * Math.sin(this.clock * 18); this.core.setVisible(true).setPosition(Math.round(o.x), Math.round(o.y)).setScale((0.28 + 0.62 * ch) * pulse * k).setAlpha(0.55 + 0.4 * ch).setRotation(this.clock * 2); }
-      if (this.moteClock <= 0 || ch > 0) { if (rnd() < 0.55 * thin) { const a = rnd() * 6.283, r = 36 + rnd() * 34; this.spawn('mote_b', o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.8, { life: 0.22, tint: WHITE, vx: -Math.cos(a) * r * 4, vy: -Math.sin(a) * r * 3.2, s0: 0.55, s1: 0.15, a0: 0.9, a1: 0 }); } }
-      const tier = ch * RIFT.maxCharge >= RIFT.tier2At ? 2 : ch * RIFT.maxCharge >= RIFT.tier1At ? 1 : 0;
-      if (tier > this.tierSeen) { this.tierSeen = tier; this.ring(o.x, o.y, 1.2 + 0.4 * tier, 0.4, WHITE, 0.8); }
-    } else { this.core?.setVisible(false); if (!charging) this.tierSeen = 0; }
-    // ---- Silver Rift beam (thin bright core, soft falloff, opens quickly and thins out)
-    const b = this.beam;
-    if (b) {
-      b.age += dt; const u = b.age / b.fire;
-      if (u >= 1.25) { this.beam = null; this.beamTex?.setVisible(false); }
-      else {
-        const hw = RIFT.halfWidth[b.tier], open = smooth(b.age / 0.07), fade = 1 - smooth((u - 0.7) / 0.55), th = hw * (0.55 + 0.45 * open) * (0.6 + 0.4 * fade), ang = Math.atan2(b.dy, b.dx);
-        if (this.beamTex) { this.beamTex.setVisible(true).setPosition(b.ox, b.oy).setRotation(ang); this.beamTex.width = b.len; this.beamTex.setScale(1, (th * 2) / this.beamTex.height * 1.6).setAlpha(fade * (0.75 + 0.25 * Math.sin(this.clock * 40))); this.beamTex.tilePositionX -= dt * 380; }
-        this.g.lineStyle(Math.max(1.5, th * 0.35), WHITE, 0.85 * fade).beginPath().moveTo(b.ox, b.oy).lineTo(b.ox + b.dx * b.len, b.oy + b.dy * b.len).strokePath();
-        this.g.lineStyle(th * 1.4, ICE, 0.16 * fade).beginPath().moveTo(b.ox, b.oy).lineTo(b.ox + b.dx * b.len, b.oy + b.dy * b.len).strokePath();
-      }
+    // ---- Silver Rift charge: a black-silver slit in the palm, two platinum crescents circling it, threads converging; the exact tiered lane on the floor
+    this.snap = Math.max(0, this.snap - dt * 5);
+    if (charging && cast) this.riftCharge(s, cast, c, k, offY, reduced);
+    else if (!charging) this.tierSeen = 0;
+    // ---- Instinct Reversal: while the chain runs, the real reach as a restrained rim and a small cue on each foe it can still strike
+    if (cast?.kind === 'reversal' && !cast.released && this.sense > 0) {
+      const v = reversalSense(s); drawRim(this.floor, v, ST, 0.32, this.clock, 3.45, false);
+      for (const t of v.targets.slice(0, 6)) this.floor.size(KX.rimS, t.x, t.y, (t.r + 8) * 2, (t.r + 8) * 2, { tint: ST.hot, a: 0.45 });
     }
+    // ---- Silver Rift beams
+    for (let i = this.beams.length - 1; i >= 0; i--) if (!this.drawBeam(this.beams[i], c, dt, offY, reduced)) this.beams.splice(i, 1);
     // ---- ghosts
     for (let i = this.ghosts.length - 1; i >= 0; i--) { const g = this.ghosts[i]; g.age += dt; if (g.age >= g.life) { g.spr.destroy(); this.ghosts.splice(i, 1); continue; } g.spr.setAlpha(g.a0 * (1 - g.age / g.life) ** 1.4); }
-    this.pool.update(dt);
+    this.pool.update(dt); this.back.end(); this.front.end(); this.floor.end();
   }
-  clear() { this.pool.clear(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts = []; this.beam = null; this.beamTex?.setVisible(false); this.core?.setVisible(false); this.dim.setVisible(false); this.cool.setVisible(false); this.flashRect.setVisible(false); this.zoomMul = 1; this.dimA = 0; this.coolA = 0; this.flashA = 0; this.g.clear(); this.under.clear(); this.shadow?.setVisible(false); this.halo?.setVisible(false); this.halo2?.setVisible(false); }
-  destroy() { this.clear(); this.pool.destroy(); this.g.destroy(); this.under.destroy(); this.dim.destroy(); this.cool.destroy(); this.flashRect.destroy(); this.ground.destroy(); this.shadow?.destroy(); this.halo?.destroy(); this.halo2?.destroy(); this.beamTex?.destroy(); this.core?.destroy(); }
+  /** The Stillfire body: a darker translucent void veil behind Kai (negative space) and a thin front corona of short rising strands and points that ignite and go out. No pale cloud, no floor reticle. */
+  private aura(c: ApexCtx, k: number, bodyY: number, L: number, thin: number, reduced: boolean) {
+    const br = 0.92 + 0.08 * Math.sin(this.clock * 1.7), lx = -this.dirX * 6 * k * L, ly = -this.dirY * 3 * k * L;
+    this.back.size(KX.glow, c.x + lx, bodyY + ly, 74 * k * br, 118 * k * br, { tint: ST.shadow, a: (reduced ? 0.3 : 0.45) + 0.1 * L, blend: 'normal' });
+    this.back.size(KX.glow, c.x + lx * 1.6, bodyY + ly - 6 * k, 58 * k * br, 104 * k * (2 - br), { tint: ST.deep, a: 0.16 + 0.22 * L });
+    this.floor.size(KX.glow, c.x, c.y + 2, (64 + 30 * L) * k, (18 + 6 * L) * k, { tint: ST.mid, a: 0.18 + 0.14 * L });
+    if (c.dt <= 0) return;
+    this.wispClock -= c.dt; this.sparkClock -= c.dt;
+    const dm = Math.hypot(this.dirX, this.dirY);
+    if (this.wispClock <= 0) {   // short strands rising off the head and shoulders; on the move they stream back
+      this.wispClock = ((c.moving || c.dashing) ? 0.05 : 0.12 - 0.04 * L) / thin;
+      const side = rnd() < 0.5 ? -1 : 1, top = rnd() < 0.6, px = c.x + side * (top ? 6 + rnd() * 10 : 14 + rnd() * 8) * k, py = c.y - (top ? 62 + rnd() * 14 : 30 + rnd() * 20) * k;
+      const mv = dm > 0.2 ? 1 : 0, vx = -this.dirX * 90 * mv + side * 6, vy = -this.dirY * 90 * mv - (26 + 30 * L);
+      this.fx(KX.wisp, px, py, { depth: top ? 10.96 : 9.6, life: 0.5 + rnd() * 0.3, tint: rnd() < 0.3 ? ST.core : ST.hot, vx, vy, s0: 0.22 * k, s1: 0.36 * k, sy: 1.4, rot: Math.atan2(vy, vx) + Math.PI / 2, a0: 0.55 + 0.25 * L, a1: 0, fadeIn: 0.25 });
+    }
+    if (this.sparkClock <= 0) {   // small bright points on the silhouette edge that ignite and extinguish
+      this.sparkClock = (0.22 - 0.1 * L) / thin;
+      const side = rnd() < 0.5 ? -1 : 1, px = c.x + side * (10 + rnd() * 10) * k, py = c.y - (16 + rnd() * 56) * k;
+      this.fx(KX.spark, px, py, { depth: 10.97, life: 0.4, tint: ST.core, s0: 0.15, s1: 0.45, a0: 1, a1: 0, fadeIn: 0.45, vy: -10 });
+    }
+  }
+  private riftCharge(s: GameState, cast: Cast, c: ApexCtx, k: number, offY: number, reduced: boolean) {
+    const l = riftLane(s, cast), o = c.hand?.m ?? { x: l.ox, y: l.oy + offY }, ch = clamp01(cast.t / 1.5), tier = l.tier, ang = Math.atan2(cast.dirY, cast.dirX), ready = tier >= 2;
+    if (tier > this.tierSeen) { this.tierSeen = tier; this.snap = 1; }
+    drawLane(this.floor, l, { style: ST, clock: this.clock, reduced, charge: ch, ready, depth: 3.45, alpha: 0.85 });
+    drawNode(this.front, o.x, o.y, { style: ST, clock: this.clock, reduced, charge: ch, ready, tier, tiers: 2, depth: cast.face === 'north' ? 9.5 : 11.1, nodeScale: 0.55 });
+    filaments(this.front, o.x, o.y, 46 * k, reduced ? 2 : 5, this.clock, ST.mid, 0.8, 11.05, 2.0);
+    const slit = (10 + 8 * ch + 3 * tier) * k;
+    this.front.size(KX.seam, o.x, o.y, slit, 5, { rot: ang + Math.PI / 2, tint: ST.shadow, a: 0.95, blend: 'normal', depth: 11.12 });
+    this.front.size(KX.seam, o.x, o.y, slit * 0.8, 1.6, { rot: ang + Math.PI / 2, tint: ST.core, a: 1, depth: 11.13 });
+    const R = (13 - 2 * tier) * k; for (let i = 0; i < 2; i++) { const a = this.clock * (6 + 2 * tier) + i * Math.PI; this.front.size(KX.crescent, o.x + Math.cos(a) * R, o.y + Math.sin(a) * R * 0.8, 16 * k, 7 * k, { rot: a + Math.PI / 2, tint: ST.hot, a: 0.9, depth: 11.12 }); }
+    if (this.snap > 0) { const r = (10 + 26 * this.snap) * k; this.front.size(KX.rimS, o.x, o.y, r * 2, r * 2, { tint: ST.core, a: 0.8 * this.snap, depth: 11.14 }); }
+  }
+  /** A rift beam: a narrow near-white core with an ink-violet seam (visible in the first instants), thin moving strands, exactly the sim's half width and ray; it retracts when it closes. Returns false once it has faded. */
+  private drawBeam(b: Beam, c: ApexCtx, dt: number, offY: number, reduced: boolean) {
+    b.age += dt; const tail = 0.18;
+    if (b.age > b.close + tail) return false;
+    const open = smooth(b.age / 0.06), shut = b.age > b.close ? 1 - (b.age - b.close) / tail : 1, env = Math.min(open, shut), ang = Math.atan2(b.dy, b.dx), front = 10.6;
+    const cur = c.state.cast, live = cur?.kind === 'rift' && cur.id === b.cast && b === this.beams[this.beams.length - 1];
+    const h = live && c.hand ? c.hand.m : { x: b.ox, y: b.oy + offY }, ex = b.ox + b.dx * b.len, ey = b.oy + offY + b.dy * b.len, len = Math.max(6, (ex - h.x) * b.dx + (ey - h.y) * b.dy);
+    const hw = b.hw * (0.6 + 0.4 * open);
+    energyBeam(this.front, h.x, h.y, ang, len, hw, { style: ST, clock: this.clock, env, reduced, depth: front, core: 0.22, flow: 1300, arcs: 2 + Math.min(3, b.hop), arcAmp: 0.5, seed: b.id, lobe: 0.3, tintBody: ST.mid, tintCore: ST.core, startCut: b.age > b.close ? 1 - shut : 0 });
+    const seamA = clamp01(1 - b.age / 0.2) * env; if (seamA > 0.02) this.front.tile(KX.film, h.x, h.y, len, Math.max(2, hw * 0.35), 0, { rot: ang, tint: ST.shadow, a: 0.85 * seamA, blend: 'normal', depth: front + 0.01 });   // the ink-violet seam: space sliced open
+    this.floor.size(KX.glow, h.x + b.dx * len / 2, h.y + b.dy * len / 2 + 26, len * 1.05, hw * 3, { rot: ang, tint: ST.deep, a: 0.35 * env });
+    this.front.size(KX.glow, h.x, h.y, hw * 2, hw * 2, { tint: ST.hot, a: 0.6 * env, depth: front + 0.05 });
+    this.front.size(KX.glow, ex, ey, hw * 2.2, hw * 2.2, { tint: ST.core, a: 0.5 * env, depth: front + 0.05 });
+    return true;
+  }
+  clear() { this.pool.clear(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts = []; this.beams = []; this.back.clear(); this.front.clear(); this.floor.clear(); this.dim.setVisible(false); this.cool.setVisible(false); this.zoomMul = 1; this.dimA = 0; this.coolA = 0; this.shadow?.setVisible(false); }
+  destroy() { this.clear(); this.pool.destroy(); this.back.destroy(); this.front.destroy(); this.floor.destroy(); this.dim.destroy(); this.cool.destroy(); this.shadow?.destroy(); }
 }

@@ -2,8 +2,6 @@
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { OverdriveDragon } from './kaiDragon';
-import { p03FxKey } from './flightFx';
-import { coreFxFolder } from './coreFx';
 import { SignatureFx } from './kai/signatureFx';
 
 export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
@@ -32,41 +30,11 @@ export class KaiCombatFx {
   private fr = (f: number, kind: string, from = 0, to = 3) => { const out: string[] = []; for (let i = from; i <= to; i++) out.push(`${KO_FORM[f]}_${kind}${i}`); return out; };
   private shake(ms: number, k: number, reduced: boolean) { if (!reduced) this.scene.cameras.main.shake(ms, k); }
 
-  private readonly ci: Phaser.GameObjects.Image[] = []; private cu = 0;
-  private cfx: { f: string; n: string; t: number; dur: number; x: number; y: number; s0: number; s1: number; a: number; depth: number; ox: number; rot: number; spin: number }[] = [];
-  /** P03 core painting one-shot for the signature (core-kai-f1 gold for Forms I and II, core-kai-f3 silver for Form III) */
-  private one(ff: number, n: string, x: number, y: number, s0: number, s1: number, dur: number, a: number, depth: number, rot = 0, ox = 0.5, spin = 0) { if (this.cfx.length < 16) this.cfx.push({ f: coreFxFolder('kai', ff), n, t: 0, dur, x, y, s0, s1, a, depth, ox, rot, spin }); }
-  private coreDraw(dt: number) {
-    this.cu = 0;
-    for (let i = this.cfx.length - 1; i >= 0; i--) {
-      const q = this.cfx[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { this.cfx.splice(i, 1); continue; }
-      const key = p03FxKey(q.f, q.n); if (!this.scene.textures.exists(key)) continue;
-      let im = this.ci[this.cu]; if (!im) { if (this.ci.length >= 16) break; im = this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD); this.ci.push(im); }
-      this.cu++; const k = q.s0 + (q.s1 - q.s0) * (1 - (1 - u) ** 3); q.rot += q.spin * dt;
-      im.setTexture(key).setOrigin(q.ox, 0.5).setVisible(true).setDepth(q.depth).setPosition(Math.round(q.x), Math.round(q.y)).setScale(k).setAlpha(Math.min(1, q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.4))).setRotation(q.rot);
-    }
-    for (let i = this.cu; i < this.ci.length; i++) this.ci[i].setVisible(false);
-  }
   private onEvent(e: AbilityEvent, o: CombatFxInput) {
     const sc = o.scale / 0.5, red = o.reduced, p = o.state.player, f = Math.max(1, p.form), od = p.odT > 0;
     const n = e.n ?? 0;
     switch (e.kind) {
-      case 'kai_auto': {
-        if (e.tx !== undefined && (n & 16) === 0) { const ff = p.form, tx = e.tx, ty = e.ty ?? e.y, a = Math.atan2(ty - e.y, tx - e.x), fin = (n & 32) !== 0; this.one(ff, 'head', tx, ty - 14 * sc, 0.07, fin ? 0.2 : 0.13, fin ? 0.26 : 0.18, 0.9, 10.95, a, 0.93); if (!red) this.one(ff, 'spark', tx, ty - 14 * sc, 0.08, 0.14, 0.14, 0.9, 11.0, a + (Math.random() - 0.5) * 1.2, 0.05); if (fin) this.one(ff, 'nova', tx, ty + 4, 0.06, 0.24, 0.32, 0.75, 3.85); }
-        if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, (n & 32) !== 0 ? 1.4 : 0.8);
-        const form = (n >> 2) & 3, tx = e.tx ?? e.x, ty = e.ty ?? e.y, fin = (n & 32) !== 0, ranged = (n & 16) !== 0, chain = (n & 128) !== 0, ff = form || 0;
-        if (chain) { this.bolt(e.x, e.y, tx, ty, COL[2]); this.pop(this.fr(2, 'burst', 0, 1), tx, ty, 50 * sc, 80 * sc, 0.2); break; }
-        if (ff === 0) { if (!ranged) this.ring(tx, ty, 0xbfeaff, (fin ? 90 : 50) * sc, 0.25); break; }   // base keeps the bare-knuckle read: a clean contact ring
-        const big = fin ? 1.9 : 1;
-        if (ranged) { if (ff === 3) this.ring(tx, ty, COL[3], 80 * sc, 0.35, true); else this.pop(this.fr(ff, 'burst', 0, 1), tx, ty, 40 * sc, 70 * sc, 0.22, { a: 0.8 }); break; }
-        this.pop(this.fr(ff, 'burst', 0, 2), tx, ty - 6 * sc, 46 * sc * big, 92 * sc * big, fin ? 0.34 : 0.24, { rot: Math.random() * 6.28, a: 0.9 });
-        if (fin && !red) { const a = Math.atan2(ty - e.y, tx - e.x); this.pop(this.fr(ff, 'claw', 0, 3), tx, ty, 80 * sc * (od ? 1.5 : 1), 130 * sc * (od ? 1.5 : 1), 0.3, { rot: a + 0.2, a: od ? 0.5 : 0.7 }); }
-        if (ff === 2 && !red) this.ring(tx, ty, COL[2], 95 * sc, 0.28);
-        if (ff === 3) this.pop(this.fr(3, 'shift', 1, 2), tx, ty, 50 * sc, 100 * sc, 0.28, { a: 0.7 });
-        if (fin) this.shake(60, 0.0014, red);
-        if (od && !red) { const a = Math.atan2(ty - e.y, tx - e.x); this.pop(this.fr(ff, 'claw', 0, 3), tx, ty, 80 * sc, 130 * sc, 0.3, { rot: a, a: 0.4 }); }
-        break;
-      }
+      case 'kai_auto': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, (n & 32) !== 0 ? 1.4 : 0.8); this.sig.auto(e, sc, red); break;   // Pass B: contacts are small directional form accents (kai/signatureFx.ts)
       case 'sig_release': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, 1.4); break;
       case 'sig_hit': if (od && !red) { const ff = (n >> 3) & 3 || f; this.pop(this.fr(ff, 'claw', 0, 3), e.x, e.y, 136 * sc, 204 * sc, 0.4, { rot: -0.6, a: 0.8 }); } break;
       case 'od_start': {
@@ -76,7 +44,7 @@ export class KaiCombatFx {
       }
       // P03: flight launch, wake and landing are drawn by the shared FlightFx layer (flightFx.ts)
       case 'od_end': this.ring(e.x, e.y, COL[f], 220 * sc, 0.4); break;
-      case 'form_shift': this.pop(this.fr(Math.max(1, n), 'shift', 0, 3), e.x, e.y - 36 * sc, 80 * sc, 340 * sc, 0.55, { a: 1 }); this.ring(e.x, e.y, COL[Math.max(1, n)], 280 * sc, 0.45); this.shake(160, 0.003, red); break;
+      case 'form_shift': this.shake(160, 0.003, red); break;   // Pass B: the burst is the shared reveal layer's (revealFx), one layer per beat
       case 'beam_fire': case 'comet_fire': case 'rift_fire': case 'dragon_launch': {
         if (!od) break; const c = o.state.cast, a = c ? Math.atan2(c.dirY, c.dirX) : 0, h = o.hand?.m ?? e;
         this.pop(this.fr(f, 'head', 0, 3), h.x, h.y, 150 * sc, 260 * sc, 0.5, { rot: a, ox: 0.15, a: 0.95 }); break;
@@ -89,11 +57,6 @@ export class KaiCombatFx {
     const f = tint === COL[3] ? 3 : tint === COL[2] ? 2 : 1; const fr = this.fr(f, 'sigil', 0, 3);
     if (!this.has(fr[0])) return; this.pop([fr[Math.floor(Math.random() * 4)]], x, y + 8, size * 0.35, size, dur, { flat, depth: 3.8, a: 0.75 });
   }
-  private bolt(x0: number, y0: number, x1: number, y1: number, col: number) {
-    let px = x0, py = y0; const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny) || 1;
-    for (let i = 1; i <= 5; i++) { const u = i / 5, off = i === 5 ? 0 : (Math.random() - 0.5) * 14, qx = x0 + (x1 - x0) * u + nx / nl * off, qy = y0 + (y1 - y0) * u + ny / nl * off; this.pend.push([px, py, qx, qy, col]); px = qx; py = qy; }
-  }
-  private pend: [number, number, number, number, number][] = []; private pendT = 0;
 
   update(o: CombatFxInput) {
     const dt = o.running ? o.dt : 0, s = o.state, p = s.player, f = Math.max(1, p.form), sc = o.scale / 0.5, h = o.hero; this.clock += dt;
@@ -105,7 +68,6 @@ export class KaiCombatFx {
       const key = koKey(q.frames[Math.min(q.frames.length - 1, Math.floor(u * q.frames.length))]); if (q.im.texture.key !== key && this.scene.textures.exists(key)) q.im.setTexture(key);
       const w = q.w + (q.w1 - q.w) * (1 - (1 - u) ** 2), k = w / q.im.width; q.im.setScale(k, q.flat ? k : k).setAlpha(q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.5)); if (q.spin) q.im.rotation += q.spin * dt; q.im.x += q.vx * dt; q.im.y += q.vy * dt;
     }
-    this.pendT -= dt; if (this.pend.length) { for (const l of this.pend) { this.g.lineStyle(7, l[4], 0.3).lineBetween(l[0], l[1], l[2], l[3]); this.g.lineStyle(2.5, 0xffffff, 0.95).lineBetween(l[0], l[1], l[2], l[3]); } if (this.pendT <= 0) { this.pend = []; this.pendT = 0.08; } }
     const active = !o.dead && p.form > 0 && s.hero === 'kai';
     // ---- Skybreaker: propulsion plume under the lifted body
     /* P03: the flight jet moved to FlightFx (it was placed from the old p.air lift and duplicated the shared wake) */
@@ -126,7 +88,7 @@ export class KaiCombatFx {
       this.trailClock -= dt; if (sp > 120 && this.trailClock <= 0 && !o.reduced) { this.trailClock = 0.11; const a = Math.atan2(vy, vx); this.pop(this.fr(f, 'claw', 0, 3), h.x - Math.cos(a) * 24, h.y - 30 * sc - Math.sin(a) * 24, 70 * sc, 120 * sc, 0.3, { rot: a + 0.15, a: 0.3, ox: 1, oy: 0.5, depth: 9.0 }); }
       if (p.dashRemaining > 0 && !this.dashWas && !o.reduced) this.pop(this.fr(f, 'head', 0, 3), h.x, h.y - 30 * sc, 120 * sc, 220 * sc, 0.35, { rot: Math.atan2(p.dashDy, p.dashDx), ox: 0.2, a: 0.8 });
     } else { this.sigil.setVisible(false); }
-    this.dashWas = p.dashRemaining > 0; this.coreDraw(dt);
+    this.dashWas = p.dashRemaining > 0;
   }
-  destroy() { for (const im of this.ci) im.destroy(); for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.sigil.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.sigil.destroy(); }
 }

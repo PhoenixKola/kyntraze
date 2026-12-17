@@ -1,8 +1,6 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
-import { CHAIN, CRUCIBLE, ECHO, METEOR, RISE, SCATTER, STRIKES } from '../../content/kaiKit';
-import { blueKey } from './vexTint';
-import { beamOrigin } from '../../sim/AbilitySystem';
+import { CRUCIBLE, ECHO, METEOR, RISE, SCATTER, STRIKES } from '../../content/kaiKit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { kaiTextureKey, clipFrame, type KaiManifests } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
@@ -18,11 +16,10 @@ export const KK_FX = ['orb', 'burst', 'pillar', 'tele', 'sigil', 'halo', 'erupt'
 export const kkKey = (n: string) => `kk-${n}`;
 export const kkUrl = (n: string) => `/art/kaikit/${n}.png`;
 const SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
-interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; w: number; grow: number; rise: number; fade: 'out' | 'inout'; rot: number; spin: number }
 
 /** Presentation of the reworked Kai kit. Reads only sim state (hx.kk, abilityEvents, cast, the chain); never changes it. Sprites are the ImageGen sheets under art/kaikit; Graphics is used only for cheap telegraph strokes and bars. */
 export class KaiKitFx {
-  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private orbs = new Map<number, Phaser.GameObjects.Image>();
+  private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private orbs = new Map<number, Phaser.GameObjects.Image>();
   private clone: Phaser.GameObjects.Sprite | null = null; private cloneGlow: Phaser.GameObjects.Sprite | null = null; private cloneGlyph: Phaser.GameObjects.Image | null = null; private cloneT = 0;
   private sigil: Phaser.GameObjects.Image | null = null; private tele: Phaser.GameObjects.Image[] = []; private beam: Phaser.GameObjects.Image | null = null;
   private readonly floor: Ink; private readonly front: Ink; private readonly vfx: FxPool; private clock = 0; private zone: { x: number; y: number; r: number; finalR: number; life: number } | null = null; private lastPulse = -9;
@@ -63,11 +60,6 @@ export class KaiKitFx {
     if (hits && !reduced) this.fx(KX.fracture, x, y, { depth: 3.34, life: 1.6, tint: 0x2a1a14, blend: 'normal', s0: (r * 0.8) / 128, s1: (r * 0.8) / 128, a0: 0.35, a1: 0, delay: 0.3, fadeIn: 0.2, rot: n });   // ash falloff behind the wave
   }
   private has(n: string) { return this.scene.textures.exists(kkKey(n)); }
-  private pop(n: string, x: number, y: number, w: number, dur: number, o: Partial<Pop> & { depth?: number; tint?: number; blend?: Phaser.BlendModes; origin?: [number, number]; flipY?: boolean; blue?: boolean } = {}) {
-    if (!this.has(n)) return null;
-    const im = this.scene.add.image(x, y, o.blue ? blueKey(this.scene, kkKey(n)) : kkKey(n)).setDepth(o.depth ?? 11).setBlendMode(o.blend ?? Phaser.BlendModes.ADD).setAlpha(0); if (o.tint !== undefined) im.setTint(o.tint); if (o.origin) im.setOrigin(...o.origin); im.setRotation(o.rot ?? 0);
-    this.pops.push({ im, t: 0, dur, w: w_(w), grow: o.grow ?? 1.25, rise: o.rise ?? 0, fade: o.fade ?? 'out', rot: o.rot ?? 0, spin: o.spin ?? 0 }); return im;
-  }
   update(dt: number, s: GameState, reduced: boolean, scale = 1) {
     this.g.clear(); const k = s.hx.kk, p = s.player, gy = KAI_GROUND_DY;
     for (const ev of s.abilityEvents) {
@@ -90,17 +82,15 @@ export class KaiKitFx {
           if (!reduced) this.scene.cameras.main.shake(180, 0.0034); this.zone = null; break; }
         case 'meteor_beat': this.meteorBeat(ev, reduced); break;   // the hit-stop and camera kick stay with b32Fx's impact director
         case 'surge_start': break;   // Surge Step: compression and pressure wake live in b32Fx; the boots ring is drawn below
-        case 'clone_spawn': this.pop('tpring', ev.x, ev.y + gy - 20, 130, 0.4, { tint: LAV, grow: 1.5 }); break;
-        case 'clone_end': this.pop('tpring', ev.x, ev.y + gy - 20, 110, 0.35, { tint: LAV, grow: 1.3 }); break;
-        case 'rift_hop': this.pop('tpring', ev.x, ev.y + gy - 18, 150, 0.32, { tint: SILVER, grow: 1.6 }); break;
-        case 'rift_fire': if ((ev.n ?? 0) >= 3) this.pop('tpring', p.x, p.y + gy - 18, 130, 0.3, { tint: SILVER, grow: 1.5 }); break;
-        case 'reversal_strike': this.pop('slash', ev.x, ev.y - 6, 96, 0.22, { tint: SILVER, rot: (Math.random() - 0.5) * 1.2, grow: 1.3 }); this.pop('tpring', p.x, p.y + gy - 18, 90, 0.2, { tint: SILVER, grow: 1.4 }); break;
+        case 'clone_spawn': case 'clone_end': {   // a spatial seam folds open into the copy (and closes over it at the end)
+          const st = kaiStyle(3), open = ev.kind === 'clone_spawn', fy = ev.y + gy;
+          this.fx(KX.seam, ev.x, fy - 40, { depth: 10.95, life: 0.32, blend: 'normal', tint: st.shadow, rot: Math.PI / 2, s0: open ? 0.15 : 0.9, s1: open ? 0.9 : 0.1, sy: 1.6, a0: 0.8, a1: 0 });
+          this.fx(KX.seam, ev.x, fy - 40, { depth: 10.96, life: 0.26, tint: LAV, rot: Math.PI / 2, s0: open ? 0.15 : 0.9, s1: open ? 0.85 : 0.1, sy: 0.5, a0: 1, a1: 0 });
+          this.fx(KX.rimM, ev.x, ev.y, { depth: 3.7, life: 0.4, tint: LAV, s0: open ? 0.1 : 0.45, s1: open ? 0.45 : 0.1, a0: 0.8, a1: 0 }); break;
+        }
         default: break;
       }
     }
-    // pops
-    for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { q.im.destroy(); this.pops.splice(i, 1); continue; }
-      const sc = (q.w / q.im.width) * (1 + (q.grow - 1) * (1 - (1 - u) ** 2)); q.im.setScale(sc).setAlpha(q.fade === 'inout' ? Math.sin(u * Math.PI) : u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88); q.im.y -= q.rise * dt; if (q.spin) q.im.rotation += q.spin * dt; }
     if (!k) { this.hideAll(); this.floor.clear(); this.front.clear(); this.vfx.update(dt); return; }
     this.clock += dt; this.floor.begin(); this.front.begin();
     // scatter shots: compact plasma core, dark shell, a warm streaking tail (follows the real KShot)
@@ -154,18 +144,11 @@ export class KaiKitFx {
     }
     // Surge Step: a smooth pressure rim at the boots while the buff is live (it breathes faster in the last 1.2 s)
     if (k.surge > 0 && p.form === 0) { const st = kaiStyle(0), soon = k.surge < 1.2, br = 0.5 + 0.5 * Math.sin(s.time * (soon ? 18 : 6)); this.floor.size(KX.rimS, p.x, p.y + gy + 2, 60, 22, { tint: st.hot, a: 0.45 + 0.35 * br }); this.floor.size(KX.glow, p.x, p.y + gy + 2, 70, 24, { tint: st.mid, a: 0.3 }); }
-    this.vfx.update(dt); this.floor.end(); this.front.end();
     // silver echo
     this.updateClone(dt, s, reduced, scale);
+    this.vfx.update(dt); this.floor.end(); this.front.end();
     // silver rift follow-up beams
-    const c = s.cast, ch = c?.chain;
-    if (c && ch && ch.state === 'fire' && this.has('sbeam')) {
-      const o = beamOrigin(s, c); if (!this.beam) this.beam = this.scene.add.image(o.x, o.y, kkKey('sbeam')).setBlendMode(Phaser.BlendModes.ADD).setOrigin(0, 0.5).setDepth(10.9);
-      const u = Math.max(0, Math.min(1, ((c.rt ?? 0) - ch.fireAt) / (CHAIN.pulses * CHAIN.pulseEvery + 0.03)));
-      this.beam.setPosition(o.x, o.y).setRotation(Math.atan2(c.dirY, c.dirX)).setDisplaySize(c.len, 34 * (1 - 0.5 * u)).setAlpha(1 - u * 0.5).setVisible(true);
-    } else this.beam?.setVisible(false);
-    // reversal radius cue: a thin silver ring, only while the chain runs
-    if (c && c.kind === 'reversal' && !c.released) { const R = 280 * s.mods.sphereRadius; this.g.lineStyle(1.5, SILVER, 0.28 + 0.1 * Math.sin(s.time * 8)); this.g.strokeEllipse(p.x, p.y + gy - 2, R * 2, R * 1.05); }
+    // Silver Rift chain beams and the Reversal reach are drawn by ApexFx (one owner per Apex event)
     void METEOR; void STRIKES;
   }
   private frameOf(face: string, clip: string, t: number): { key: string; frame: number; ox: number; oy: number; w: number; h: number } | null {
@@ -177,12 +160,15 @@ export class KaiKitFx {
   private updateClone(dt: number, s: GameState, reduced: boolean, scale: number) {
     const c = s.hx.kk?.clone; if (!c) { this.clone?.setVisible(false); this.cloneGlow?.setVisible(false); this.cloneGlyph?.setVisible(false); return; }
     this.cloneT += dt; const clip = c.swing > 0 ? 'BasicPunch' : c.moving ? 'Run' : 'Idle', f = this.frameOf(c.face, clip, this.cloneT);
-    const fy = c.y + KAI_GROUND_DY;
+    const fy = c.y + KAI_GROUND_DY, lifeU = Math.max(0, c.life / c.maxLife), fadeIn = Math.min(1, c.life * 3);
+    this.floor.size(KX.rimS, c.x, c.y, 52, 52, { tint: lifeU > 0.25 ? LAV : 0xff8a9a, a: (0.35 + 0.3 * lifeU) * fadeIn });   // the echo's own floor mark: dims as its real lifetime runs out
+    const tg = c.tid ? s.enemies.find(e => e.id === c.tid && e.hp > 0) : undefined;
+    if (tg) { const d = Math.hypot(tg.x - c.x, tg.y - c.y), a = Math.atan2(tg.y - c.y, tg.x - c.x); this.floor.size(KX.rimS, tg.x, tg.y, (tg.radius + 10) * 2, (tg.radius + 10) * 2, { tint: LAV, a: 0.55 * fadeIn }); if (d > 30) this.floor.tile(KX.film, c.x, c.y, d, 3, 0, { rot: a, tint: LAV, a: 0.25 * fadeIn }); }   // the foe it has chosen
     if (f) {
       if (!this.clone) this.clone = this.scene.add.sprite(c.x, fy, f.key, f.frame);
       if (this.clone.texture.key !== f.key) this.clone.setTexture(f.key); this.clone.setFrame(f.frame).setOrigin(f.ox / f.w, f.oy / f.h).setPosition(Math.round(c.x), Math.round(fy)).setScale(scale).setDepth(9.8 + fy / 16000).setVisible(true);
       const fade = Math.min(1, c.life * 3) * (c.life < 1.5 ? 0.55 + 0.45 * Math.abs(Math.sin(c.life * 9)) : 1);   // the last 1.5 s the double flickers: it is about to dissolve
-      this.clone.setTint(c.flash > 0 ? 0xffffff : 0xcfd8ff); this.clone.tintMode = Phaser.TintModes.FILL; this.clone.setAlpha(fade * (c.flash > 0 ? 0.95 : 0.7));   // a pale silver silhouette, clearly not Kai and not a second player
+      this.clone.setTint(c.flash > 0 ? 0xffffff : 0xb9b0ff); this.clone.tintMode = Phaser.TintModes.MULTIPLY; this.clone.setAlpha(fade * (c.flash > 0 ? 0.95 : 0.72));   // a translucent lavender copy that keeps its line art: clearly an echo, not Kai and not a second player
       if (!this.cloneGlow) this.cloneGlow = this.scene.add.sprite(c.x, fy, f.key, f.frame).setBlendMode(Phaser.BlendModes.ADD);
       if (this.cloneGlow.texture.key !== f.key) this.cloneGlow.setTexture(f.key); this.cloneGlow.setFrame(f.frame).setOrigin(f.ox / f.w, f.oy / f.h).setPosition(Math.round(c.x), Math.round(fy) - 1).setScale(scale * 1.08).setDepth(9.79 + fy / 16000).setVisible(!reduced).setTint(0x8f9bff).setAlpha(fade * (0.28 + 0.1 * Math.sin(this.cloneT * 7))); this.cloneGlow.tintMode = Phaser.TintModes.FILL;
     }
@@ -193,6 +179,5 @@ export class KaiKitFx {
     void ECHO;
   }
   private hideAll() { this.sigil?.setVisible(false); this.clone?.setVisible(false); this.cloneGlow?.setVisible(false); this.cloneGlyph?.setVisible(false); this.beam?.setVisible(false); for (const im of this.orbs.values()) im.destroy(); this.orbs.clear(); }
-  destroy() { this.floor.destroy(); this.front.destroy(); this.vfx.destroy(); for (const q of this.pops) q.im.destroy(); this.pops = []; this.hideAll(); this.sigil?.destroy(); this.clone?.destroy(); this.cloneGlow?.destroy(); this.cloneGlyph?.destroy(); this.beam?.destroy(); this.g.destroy(); for (const t of this.tele) t.destroy(); }
+  destroy() { this.floor.destroy(); this.front.destroy(); this.vfx.destroy(); this.hideAll(); this.sigil?.destroy(); this.clone?.destroy(); this.cloneGlow?.destroy(); this.cloneGlyph?.destroy(); this.beam?.destroy(); this.g.destroy(); for (const t of this.tele) t.destroy(); }
 }
-const w_ = (n: number) => n;

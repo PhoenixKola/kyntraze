@@ -10,7 +10,7 @@ export const EDGE_STATES: Record<'idle' | 'moving' | 'dash' | 'charge' | 'releas
 export const CONTOUR: Record<string, Palette> = {
   flare: { c1: rgb(0xc43d05), c2: rgb(0xffa21c), c3: rgb(0xfff1a0), flow: 3.2, jag: 0.2, sparks: 0.8 },
   comet: { c1: rgb(0xd97a00), c2: rgb(0xffd12a), c3: rgb(0xfffbd0), flow: 5.2, jag: 1.0, sparks: 1.0 },
-  still: { c1: rgb(0x6f86b8), c2: rgb(0xc9d6ee), c3: rgb(0xffffff), flow: 1.7, jag: 0.0, sparks: 0.4 },
+  still: { c1: rgb(0x2a2458), c2: rgb(0xa8ccff), c3: rgb(0xffffff), flow: 1.7, jag: 0.12, sparks: 0.7 },   // Pass B: an ink-violet outer line separates the silhouette, ice body edge, white travelling highlights
   ren: { c1: rgb(0x9a0a18), c2: rgb(0xff3a2a), c3: rgb(0xffc060), flow: 3.6, jag: 0.5, sparks: 0.8 },
   ash: { c1: rgb(0x1a1210), c2: rgb(0xc8793a), c3: rgb(0xf0e2c8), flow: 2.2, jag: 0.6, sparks: 0.6 },
   sera: { c1: rgb(0x6a3f95), c2: rgb(0xf0b8d8), c3: rgb(0xfff4e4), flow: 1.6, jag: 0.1, sparks: 0.5 },
@@ -26,7 +26,7 @@ export const CONTOUR: Record<string, Palette> = {
 export const AURA_DETAIL: Record<string, Palette> = {
   flare: { c1: rgb(0xb83a04), c2: rgb(0xff8a1c), c3: rgb(0xffe27a), flow: 2.4, jag: 0.5, sparks: 1.3 },
   comet: { c1: rgb(0xc86f00), c2: rgb(0xffe04a), c3: rgb(0xffffff), flow: 7.2, jag: 1.3, sparks: 0.6 },
-  still: { c1: rgb(0x5f86b8), c2: rgb(0xb8e8ff), c3: rgb(0xffffff), flow: 0.9, jag: 0.0, sparks: 0.0 },
+  still: { c1: rgb(0x243a66), c2: rgb(0xb8e8ff), c3: rgb(0xffffff), flow: 0.9, jag: 0.0, sparks: 0.0 },
   ren: { c1: rgb(0x8a0a18), c2: rgb(0xff4a2a), c3: rgb(0xffe08a), flow: 5.2, jag: 1.0, sparks: 1.0 },
   sora: { c1: rgb(0x0a4fc0), c2: rgb(0x7fe3ff), c3: rgb(0xffffff), flow: 1.8, jag: 0.0, sparks: 0.2 },
   vex1: { c1: rgb(0x3b0f8a), c2: rgb(0xb98aff), c3: rgb(0xffffff), flow: 3.4, jag: 1.3, sparks: 1.3 },

@@ -49,6 +49,19 @@ export class SignatureFx {
       default: break;
     }
   }
+  /** One auto-attack contact (all four forms): brief, directional and small; the finisher beat is a notch stronger. Base: a pressure ring; Flarebound: a short flame tongue; Cometheart: a fang rake with a spark of lightning; Apex: a mirrored crescent cut. */
+  auto(e: AbilityEvent, sc: number, reduced: boolean) {
+    if (e.tx === undefined) return;
+    const n = e.n ?? 0, f = (n >> 2) & 3, st = kaiStyle(f), fin = (n & 32) !== 0, ranged = (n & 16) !== 0, chain = (n & 128) !== 0, step = n & 3;
+    const tx = e.tx, ty = (e.ty ?? e.y) - 14 * sc, fx = e.x, fy = e.y, a = Math.atan2(ty - fy, tx - fx), k = fin ? 1.6 : 1;
+    if (chain) { this.boltFx(fx, fy - 14 * sc, tx, ty, st, 0.16); this.fx(KX.glow, tx, ty, { life: 0.12, tint: st.core, s0: 0.2, s1: 0.45, a0: 0.9, a1: 0 }); return; }
+    this.fx(KX.glow, tx, ty, { life: 0.1 * k, tint: st.core, s0: 0.15, s1: 0.32 * k, a0: 0.9, a1: 0, depth: 11.6 });
+    if (f === 0) this.fx(KX.rimS, tx, ty, { life: 0.18 * k, tint: st.hot, s0: 0.15, s1: 0.4 * k, a0: 0.9, a1: 0 });
+    else if (f === 1) { this.fx(KX.flame, tx - Math.cos(a) * 6, ty - Math.sin(a) * 6, { life: 0.16 * k, tint: st.mid, rot: a + Math.PI / 2, oy: 0.9, s0: 0.2 * k, s1: 0.3 * k, sy: 0.6, a0: 0.95, a1: 0 }); if (!reduced) for (let i = 0; i < (fin ? 5 : 2); i++) this.fx(KX.spark, tx, ty, { life: 0.3, tint: st.hot, vx: Math.cos(a + (rnd() - 0.5) * 1.4) * 160, vy: Math.sin(a + (rnd() - 0.5) * 1.4) * 160 - 40, ay: 200, s0: 0.35, s1: 0.1, a0: 1, a1: 0 }); }
+    else if (f === 2) { this.fx(KX.claw, tx, ty, { life: 0.16 * k, tint: st.hot, rot: a + (step % 2 ? 0.4 : -0.4), s0: 0.35 * k, s1: 0.5 * k, a0: 1, a1: 0 }); if (!reduced && (fin || step % 2)) this.boltFx(tx, ty, tx + Math.cos(a) * 30 * k, ty + Math.sin(a) * 30 * k, st, 0.1); }
+    else { const flip = step % 2 ? 1 : -1; this.fx(KX.crescent, tx, ty, { life: 0.16 * k, tint: st.hot, rot: a + flip * 0.4, s0: 0.3 * k, s1: 0.42 * k, sy: flip, a0: 1, a1: 0 }); this.fx(KX.crescent, tx - Math.cos(a) * 3, ty - Math.sin(a) * 3, { life: 0.2 * k, tint: st.shadow, blend: 'normal', rot: a + flip * 0.4, s0: 0.32 * k, s1: 0.45 * k, sy: flip * 1.1, a0: 0.6, a1: 0 }); }
+    if (fin && !ranged) this.fx(KX.rimM, tx, ty + 14 * sc, { life: 0.3, tint: st.hot, s0: 0.1, s1: 0.4, a0: 0.8, a1: 0, depth: 3.8 });
+  }
   private boltFx(x0: number, y0: number, x1: number, y1: number, st: KaiStyle, life: number) {
     let px = x0, py = y0; const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
     for (let i = 1; i <= 5; i++) { const u = i / 5, j = i === 5 ? 0 : (rnd() - 0.5) * L * 0.28, qx = x0 + dx * u + nx * j, qy = y0 + dy * u + ny * j, d = Math.hypot(qx - px, qy - py), a = Math.atan2(qy - py, qx - px);
