@@ -80,9 +80,7 @@ export class B32Fx {
       if (sp > 30 && this.surgeClock > 0.075) { this.surgeClock = 0; const a = ang(p.vx, p.vy); this.pop('kl_arc', p.x - Math.cos(a) * 14, p.y + MID + 8, 96, 0.2, { depth: 9, rot: a + Math.PI, origin: [0, 0.5], blue: true, grow: 1.1, a: 0.55 * gl }); if (Math.random() < 0.3) this.pop('kl_snap', p.x, p.y + GY - 6, 50, 0.14, { depth: 9.1, rot: Math.random() * 6.28, blue: true, a: 0.7 }); }
       if (sp <= 30 && this.surgeClock > 0.45) { this.surgeClock = 0; this.pop('kl_snap', p.x + (R() - 0.5) * 16, p.y + GY - 8, 46, 0.18, { depth: 9.1, rot: R() * 6.28, blue: true, a: 0.6 }); }
     }
-    if (hero === 'kai' && k && k.surge > 0 && p.form === 0) {   // steady ring at the boots while the buff is live; it blinks when under 1.2 s remain
-      const soon = k.surge < 1.2, blink = soon ? 0.5 + 0.5 * Math.sin(s.time * 22) : 1; this.g.lineStyle(2, 0x4fb8ff, (0.3 + (soon ? 0.4 : 0.1) * Math.sin(s.time * 6)) * blink).strokeEllipse(p.x, p.y + GY + 2, 56, 19);
-    }
+    // Surge Step's boots ring is drawn smoothly by KaiKitFx
     // ---- Azure Prison bars (Sora): the crystal prison stands for its real lifetime, then shatters with the sim
     let bi = 0;
     for (const f of s.hx.sf ?? []) {

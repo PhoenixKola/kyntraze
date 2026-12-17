@@ -5,19 +5,44 @@ import { blueKey } from './vexTint';
 import { beamOrigin } from '../../sim/AbilitySystem';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { kaiTextureKey, clipFrame, type KaiManifests } from '../../assets/kaiAnimation';
+import { FxPool } from './fxPool';
+import { Ink } from './kai/ink';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
+import { kaiStyle } from './kai/kaiStyle';
+import { crucibleCircle } from './kai/projection';
+import { hash } from './kai/kaiDraw';
+import { punchOrigin } from '../../sim/AbilitySystem';
 
 export const KK_FX = ['orb', 'burst', 'pillar', 'tele', 'sigil', 'halo', 'erupt', 'comet', 'tpring', 'sbeam', 'slash', 'glyph'] as const;
 export const kkKey = (n: string) => `kk-${n}`;
 export const kkUrl = (n: string) => `/art/kaikit/${n}.png`;
-const GOLD = 0xffb23a, HOT = 0xfff0b0, SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
+const HOT = 0xfff0b0, SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; w: number; grow: number; rise: number; fade: 'out' | 'inout'; rot: number; spin: number }
 
 /** Presentation of the reworked Kai kit. Reads only sim state (hx.kk, abilityEvents, cast, the chain); never changes it. Sprites are the ImageGen sheets under art/kaikit; Graphics is used only for cheap telegraph strokes and bars. */
 export class KaiKitFx {
   private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private orbs = new Map<number, Phaser.GameObjects.Image>();
-  private clone: Phaser.GameObjects.Sprite | null = null; private cloneGlow: Phaser.GameObjects.Sprite | null = null; private cloneGlyph: Phaser.GameObjects.Image | null = null; private cloneT = 0; private surgeClock = 0;
+  private clone: Phaser.GameObjects.Sprite | null = null; private cloneGlow: Phaser.GameObjects.Sprite | null = null; private cloneGlyph: Phaser.GameObjects.Image | null = null; private cloneT = 0;
   private sigil: Phaser.GameObjects.Image | null = null; private tele: Phaser.GameObjects.Image[] = []; private beam: Phaser.GameObjects.Image | null = null;
-  constructor(private readonly scene: Phaser.Scene, private readonly f3?: KaiManifests) { this.g = scene.add.graphics().setDepth(3.6); }
+  private readonly floor: Ink; private readonly front: Ink; private readonly vfx: FxPool; private clock = 0; private zone: { x: number; y: number; r: number; finalR: number; life: number } | null = null; private lastPulse = -9;
+  constructor(private readonly scene: Phaser.Scene, private readonly f3?: KaiManifests) { this.g = scene.add.graphics().setDepth(3.6); ensureKaiTextures(scene); this.floor = new Ink(scene, 3.45, 90); this.front = new Ink(scene, 10.9, 90); this.vfx = new FxPool(scene, 160); }
+  private fx(key: string, x: number, y: number, o: { depth?: number; life: number; tint: number; s0?: number; s1?: number; sy?: number; a0?: number; a1?: number; rot?: number; spin?: number; vx?: number; vy?: number; ay?: number; delay?: number; ox?: number; oy?: number; blend?: 'add' | 'normal'; fadeIn?: number }) { this.vfx.spawn({ key, x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', ...o }); }
+  /** One Rising Flare eruption on a real pillar: a dark cracked root, an orange core column, a cream inner flame, twisting tongues, rising embers and a pressure ring on the true radius. Later pillars in the wave stand a little taller. */
+  private erupt(x: number, y: number, r: number, n: number, hits: number, reduced: boolean) {
+    const st = kaiStyle(1), h = 1 + 0.12 * Math.min(4, n), f = r / 56;
+    this.fx(KX.fracture, x, y, { depth: 3.3, life: 1.3, tint: st.shadow, blend: 'normal', s0: (r * 1.2) / 128, s1: (r * 1.25) / 128, a0: 0.65, a1: 0, rot: n * 1.7 });
+    this.fx(KX.fracture, x, y, { depth: 3.32, life: 0.8, tint: st.mid, s0: (r * 1.2) / 128, s1: (r * 1.25) / 128, a0: 0.8, a1: 0, rot: n * 1.7 });
+    this.fx(KX.shock, x, y, { depth: 3.5, life: 0.3, tint: st.hot, s0: 0.2, s1: r / 124, a0: 0.9, a1: 0 });
+    this.fx(KX.glow, x, y - 10, { depth: 10.7, life: 0.3, tint: st.core, s0: 0.6 * f, s1: 1.4 * f, a0: 0.9, a1: 0 });
+    // the column: three nested flames (dark-red body, orange core, cream heart), wide at the root
+    this.fx(KX.flame, x, y + 8, { depth: 10.75, life: 0.55, tint: st.deep, oy: 0.97, s0: 1.5 * f, s1: 1.9 * f, sy: 1.05 * h, a0: 0.9, a1: 0 });
+    this.fx(KX.flame, x, y + 6, { depth: 10.8, life: 0.45, tint: st.mid, oy: 0.97, s0: 1.15 * f, s1: 1.45 * f, sy: 1.15 * h, a0: 1, a1: 0 });
+    this.fx(KX.flame, x, y + 4, { depth: 10.85, life: 0.34, tint: st.core, oy: 0.97, s0: 0.55 * f, s1: 0.7 * f, sy: 1.35 * h, a0: 1, a1: 0 });
+    // tongues that peel off and rise, twisting, instead of a static fan
+    for (let i = 0; i < (reduced ? 3 : 9); i++) { const side = i % 2 ? 1 : -1, off = (hash(n * 7 + i) - 0.5) * r * 1.1; this.fx(KX.flame, x + off, y + 2 - hash(i + n) * 14, { depth: 10.82, life: 0.3 + hash(n + i) * 0.25, tint: i % 3 ? st.mid : st.hot, oy: 0.9, rot: side * 0.12, spin: side * 1.4, vy: -(170 + 140 * hash(i * 5 + n)), vx: side * 20, s0: (0.35 + 0.25 * hash(i + 9)) * f, s1: 0.12 * f, sy: 1.1, a0: 0.95, a1: 0, delay: 0.025 * i }); }
+    if (!reduced) for (let i = 0; i < 8; i++) this.fx(KX.spark, x + (Math.random() - 0.5) * r, y - Math.random() * 30, { depth: 10.9, life: 0.6 + Math.random() * 0.5, tint: i % 2 ? st.hot : st.accent, vy: -(120 + Math.random() * 160), vx: (Math.random() - 0.5) * 40, s0: 0.5, s1: 0.1, a0: 1, a1: 0, delay: 0.05 });
+    if (hits && !reduced) this.fx(KX.fracture, x, y, { depth: 3.34, life: 1.6, tint: 0x2a1a14, blend: 'normal', s0: (r * 0.8) / 128, s1: (r * 0.8) / 128, a0: 0.35, a1: 0, delay: 0.3, fadeIn: 0.2, rot: n });   // ash falloff behind the wave
+  }
   private has(n: string) { return this.scene.textures.exists(kkKey(n)); }
   private pop(n: string, x: number, y: number, w: number, dur: number, o: Partial<Pop> & { depth?: number; tint?: number; blend?: Phaser.BlendModes; origin?: [number, number]; flipY?: boolean; blue?: boolean } = {}) {
     if (!this.has(n)) return null;
@@ -29,14 +54,23 @@ export class KaiKitFx {
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;
       switch (ev.kind) {
-        case 'scatter_fire': this.pop('burst', ev.x, ev.y, 34, 0.12, { grow: 1.6, tint: HOT }); break;
-        case 'scatter_blast': this.pop('burst', ev.x, ev.y, SCATTER.blast * 2.4, 0.26, { grow: 1.5, rot: Math.random() * 6.28 }); break;
-        case 'flare_pillar': if (!reduced) for (let i = 0; i < 8; i++) this.pop('burst', ev.x + (Math.random() - 0.5) * 60, ev.y + 20, 10 + Math.random() * 14, 0.7 + Math.random() * 0.4, { depth: 10.9, grow: 0.4, tint: i % 2 ? GOLD : HOT, rise: 90 + Math.random() * 160 }); this.pop('pillar', ev.x, ev.y + 26, 150, 0.55, { origin: [0.5, 0.94], grow: 1.12, depth: 10.6 }); this.pop('burst', ev.x, ev.y + 20, RISE.radius * 2.4, 0.3, { depth: 3.8, grow: 1.4 }); if (!reduced) this.scene.cameras.main.shake(70, 0.0016); break;
-        case 'crucible_cast': this.pop('halo', p.x, p.y + gy - 96, 120, CRUCIBLE.windup + 0.2, { fade: 'inout', grow: 1.1, depth: 12 }); break;
-        case 'crucible_pulse': this.pop('burst', ev.x, ev.y + 18, (CRUCIBLE.radius) * 2, 0.35, { depth: 3.8, grow: 1.25, tint: GOLD }); if (!reduced) this.scene.cameras.main.shake(60, 0.0014); break;
-        case 'crucible_final': this.pop('erupt', ev.x, ev.y + 30, 210, 0.9, { origin: [0.5, 0.92], grow: 1.15, depth: 10.8 }); this.pop('burst', ev.x, ev.y + 18, CRUCIBLE.radius * 2.3, 0.5, { depth: 3.9, grow: 1.6 }); if (!reduced) this.scene.cameras.main.shake(180, 0.0034); break;
+        case 'scatter_fire': { const st = kaiStyle(1), c = s.cast, ang = c ? Math.atan2(c.dirY, c.dirX) : 0; this.fx(KX.glow, ev.x, ev.y, { depth: 11.3, life: 0.1, tint: st.hot, s0: 0.15, s1: 0.32, a0: 1, a1: 0 }); this.fx(KX.petal, ev.x, ev.y, { depth: 11.3, life: 0.1, tint: st.core, rot: ang, ox: 0.1, s0: 0.25, s1: 0.5, sy: 0.7, a0: 1, a1: 0 }); break; }   // alternating hand blasts
+        case 'scatter_blast': { const st = kaiStyle(1), R = SCATTER.blast * (s.player.qRadius / 132); this.fx(KX.glow, ev.x, ev.y, { depth: 11.2, life: 0.16, tint: st.core, s0: 0.2, s1: (R * 1.1) / 64, a0: 0.9, a1: 0 }); this.fx(KX.shock, ev.x, ev.y, { depth: 11.1, life: 0.22, tint: st.mid, s0: 0.1, s1: R / 124, a0: 0.9, a1: 0 }); if (!reduced) for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28; this.fx(KX.spark, ev.x, ev.y, { depth: 11.2, life: 0.25, tint: st.hot, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150 - 40, s0: 0.4, s1: 0.1, a0: 1, a1: 0 }); } break; }
+        case 'flare_pillar': { const pl = k?.pillars.find(q => Math.abs(q.x - ev.x) < 1 && Math.abs(q.y - ev.y) < 1); this.erupt(ev.x, ev.y, pl?.r ?? RISE.radius * s.mods.beamWidth, pl ? k!.pillars.indexOf(pl) : 0, ev.n ?? 0, reduced); if (!reduced) this.scene.cameras.main.shake(60, 0.0012); break; }
+        case 'crucible_cast': break;
+        case 'crucible_pulse': { const z = this.zone; if (z) { const st = kaiStyle(1); this.fx(KX.shock, z.x, z.y, { depth: 3.6, life: 0.42, tint: st.hot, s0: 0.15, s1: z.r / 124, a0: 0.95, a1: 0.1 }); this.fx(KX.glow, z.x, z.y, { depth: 3.55, life: 0.4, tint: st.mid, s0: (z.r * 0.4) / 64, s1: (z.r * 1.1) / 64, a0: 0.5, a1: 0 }); this.lastPulse = this.clock; } if (!reduced) this.scene.cameras.main.shake(50, 0.0011); break; }
+        case 'crucible_final': { const z = this.zone ?? { x: ev.x, y: ev.y, r: CRUCIBLE.radius, finalR: CRUCIBLE.radius * CRUCIBLE.finalRadiusMul, life: CRUCIBLE.life }, st = kaiStyle(1), F = z.finalR, f = F / 155;
+          this.fx(KX.glow, z.x, z.y - 20, { depth: 10.9, life: 0.25, tint: st.core, s0: 1.0 * f, s1: 2.6 * f, a0: 1, a1: 0 });
+          this.fx(KX.flame, z.x, z.y + 10, { depth: 10.8, life: 0.9, tint: st.deep, oy: 0.97, s0: 2.0 * f, s1: 2.6 * f, sy: 1.5, a0: 0.9, a1: 0 });
+          this.fx(KX.flame, z.x, z.y + 8, { depth: 10.85, life: 0.75, tint: st.mid, oy: 0.97, s0: 1.5 * f, s1: 2.0 * f, sy: 1.75, a0: 1, a1: 0 });
+          this.fx(KX.flame, z.x, z.y + 6, { depth: 10.9, life: 0.55, tint: st.core, oy: 0.97, s0: 0.6 * f, s1: 0.8 * f, sy: 2.1, a0: 1, a1: 0 });
+          for (let i = 0; i < (reduced ? 4 : 10); i++) { const a = (i / 10) * 6.283, px = z.x + Math.cos(a) * F * 0.62, py = z.y + Math.sin(a) * F * 0.62; this.fx(KX.flame, px, py + 4, { depth: py > z.y ? 10.95 : 10.7, life: 0.55 + 0.2 * hash(i), tint: i % 2 ? st.hot : st.mid, oy: 0.97, rot: Math.cos(a) * 0.5, spin: -Math.cos(a) * 0.8, s0: 0.5 * f, s1: 0.8 * f, sy: 1.8, a0: 0.9, a1: 0, delay: 0.04 + 0.015 * i }); }   // curving flame walls
+          this.fx(KX.shock, z.x, z.y, { depth: 3.65, life: 0.5, tint: st.hot, s0: 0.2, s1: F / 124, a0: 1, a1: 0.1 }); this.fx(KX.shock, z.x, z.y, { depth: 3.6, life: 0.7, tint: st.deep, s0: 0.2, s1: (F * 0.9) / 124, a0: 0.6, a1: 0, delay: 0.1 });
+          this.fx(KX.fracture, z.x, z.y, { depth: 3.3, life: 2.2, tint: st.shadow, blend: 'normal', s0: (F * 1.0) / 128, s1: (F * 1.05) / 128, a0: 0.7, a1: 0 }); this.fx(KX.fracture, z.x, z.y, { depth: 3.32, life: 1.4, tint: st.mid, s0: F / 128, s1: (F * 1.05) / 128, a0: 0.8, a1: 0 });   // cooling fractures
+          if (!reduced) for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * F * 0.8; this.fx(KX.spark, z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, { depth: 10.95, life: 0.8 + Math.random() * 0.6, tint: i % 3 ? st.hot : st.accent, vy: -(140 + Math.random() * 200), vx: (Math.random() - 0.5) * 60, s0: 0.6, s1: 0.1, a0: 1, a1: 0, delay: 0.05 }); }
+          if (!reduced) this.scene.cameras.main.shake(180, 0.0034); this.zone = null; break; }
         case 'meteor_beat': { const last = (ev.n ?? 0) >= 100, hit = (last ? (ev.n ?? 0) - 100 : (ev.n ?? 0)) > 0; if (hit && !reduced) this.pop('comet', ev.x + 30, ev.y - 260, last ? 150 : 100, 0.16, { depth: 11.6, grow: 0.8, rise: -1500, rot: Math.PI / 2 + 0.25, tint: HOT }); if (hit) this.pop('comet', ev.x, ev.y - 8, last ? 190 : 120, last ? 0.4 : 0.26, { grow: 1.5, rot: Math.random() * 6.28 }); break; }   // B32: contact frames, sparks, shake and hit-stop live in b32Fx (only on a real hit)
-        case 'surge_start': this.pop('tele', p.x, p.y + gy + 2, 150, 0.45, { depth: 3.8, grow: 1.5, blue: true }); break;
+        case 'surge_start': break;   // Surge Step: compression and pressure wake live in b32Fx; the boots ring is drawn below
         case 'clone_spawn': this.pop('tpring', ev.x, ev.y + gy - 20, 130, 0.4, { tint: LAV, grow: 1.5 }); break;
         case 'clone_end': this.pop('tpring', ev.x, ev.y + gy - 20, 110, 0.35, { tint: LAV, grow: 1.3 }); break;
         case 'rift_hop': this.pop('tpring', ev.x, ev.y + gy - 18, 150, 0.32, { tint: SILVER, grow: 1.6 }); break;
@@ -48,28 +82,54 @@ export class KaiKitFx {
     // pops
     for (let i = this.pops.length - 1; i >= 0; i--) { const q = this.pops[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { q.im.destroy(); this.pops.splice(i, 1); continue; }
       const sc = (q.w / q.im.width) * (1 + (q.grow - 1) * (1 - (1 - u) ** 2)); q.im.setScale(sc).setAlpha(q.fade === 'inout' ? Math.sin(u * Math.PI) : u < 0.12 ? u / 0.12 : 1 - (u - 0.12) / 0.88); q.im.y -= q.rise * dt; if (q.spin) q.im.rotation += q.spin * dt; }
-    if (!k) { this.hideAll(); return; }
-    // scatter orbs
-    const live = new Set<number>(); for (const sh of k.shots) { live.add(sh.id); let im = this.orbs.get(sh.id); if (!im && this.has('orb')) { im = this.scene.add.image(sh.x, sh.y, kkKey('orb')).setBlendMode(Phaser.BlendModes.ADD).setDepth(11.4).setOrigin(0.82, 0.5); im.setScale(84 / im.width); this.orbs.set(sh.id, im); } if (im) { im.setPosition(sh.x, sh.y).setRotation(sh.ang); if (!reduced && Math.random() < 0.7) this.pop('burst', sh.x - Math.cos(sh.ang) * 18 + (Math.random() - 0.5) * 8, sh.y - Math.sin(sh.ang) * 18 + (Math.random() - 0.5) * 8, 14 + Math.random() * 14, 0.28, { depth: 11.2, grow: 0.4, tint: Math.random() < 0.5 ? GOLD : 0xff6a1a, rise: 14 }); } }
-    for (const [id, im] of this.orbs) if (!live.has(id)) { im.destroy(); this.orbs.delete(id); }
-    // rising flare telegraph
-    const rd = k.riseDir;
-    for (const pl of k.pillars) {
-      if (pl.fired) continue; const lead = Math.max(0, Math.min(1, 1 - (pl.at - s.time) / (RISE.windup + 0.4)));
-      this.g.lineStyle(2, GOLD, 0.35 + 0.5 * lead); this.g.strokeEllipse(pl.x, pl.y + 20, pl.r * 2, pl.r * 0.9); this.g.fillStyle(GOLD, 0.08 + 0.12 * lead); this.g.fillEllipse(pl.x, pl.y + 20, pl.r * 2, pl.r * 0.9);
+    if (!k) { this.hideAll(); this.floor.clear(); this.front.clear(); this.vfx.update(dt); return; }
+    this.clock += dt; this.floor.begin(); this.front.begin();
+    // scatter shots: compact plasma core, dark shell, a warm streaking tail (follows the real KShot)
+    const sst = kaiStyle(1);
+    for (const sh of k.shots) { const ang = sh.ang; this.front.size(KX.wedge, sh.x, sh.y, 46, 12, { rot: ang + Math.PI, ox: 0, oy: 0.5, tint: sst.mid, a: 0.85, depth: 11.35 }); this.front.size(KX.orb, sh.x, sh.y, 17, 15, { rot: ang, tint: sst.deep, a: 0.95, blend: 'normal', depth: 11.38 }); this.front.size(KX.glow, sh.x, sh.y, 20, 17, { rot: ang, tint: sst.hot, a: 1, depth: 11.4 }); this.front.size(KX.glow, sh.x, sh.y, 8, 8, { tint: sst.core, a: 1, depth: 11.41 }); }
+    for (const [id, im] of this.orbs) { im.destroy(); this.orbs.delete(id); }
+    // Rising Flare: a narrow molten channel to the last legal pillar, a solar seal on each pending pillar (true radius); each seal cracks bright just before its real eruption
+    const rd = k.riseDir, pend = k.pillars.filter(pl => !pl.fired);
+    if (pend.length && rd) {
+      const st = kaiStyle(1), last = pend[pend.length - 1], fst = s.cast?.kind === 'flare' ? s.cast : null, ox = rd.ox, oy = rd.oy, L = Math.hypot(last.x - ox, last.y - oy), ang = Math.atan2(last.y - oy, last.x - ox);
+      if (L > 4) { this.floor.tile(KX.film, ox, oy, L, 22, 0, { rot: ang, tint: st.shadow, a: 0.35, blend: 'normal' }); this.floor.tile(KX.flow, ox, oy, L, 14, -this.clock * 260, { rot: ang, tint: st.mid, a: 0.7 }); this.floor.tile(KX.bolt, ox, oy, L, 3, 0, { rot: ang, tint: st.hot, a: 0.6 }); }
+      for (const pl of pend) {
+        const lead = Math.max(0, Math.min(1, 1 - (pl.at - s.time) / (RISE.windup + 0.4))), crack = Math.max(0, 1 - (pl.at - s.time) / 0.12), sc = pl.r / 120;
+        this.floor.img(KX.disc, pl.x, pl.y, { sx: pl.r / 128, tint: st.shadow, a: 0.4, blend: 'normal' });
+        this.floor.img(KX.seal, pl.x, pl.y, { sx: sc, rot: hash(pl.id) * 6.28 + this.clock * 0.4, tint: crack > 0 ? st.core : st.mid, a: 0.35 + 0.45 * lead + 0.2 * crack });
+        if (crack > 0) this.floor.img(KX.fracture, pl.x, pl.y, { sx: (pl.r * crack) / 128, rot: pl.id, tint: st.hot, a: 0.9 * crack });
+      }
+      void fst;
     }
-    void rd;
-    // crucible zone (persists independently of the cast)
+    // Sunfall Crucible: the wind-up marks the real zone (segmented boundary, dark etch, radial seams) while an ember travels from the hand to it
+    const cc = s.cast?.kind === 'crucible' && !s.cast.released ? s.cast : null;
+    if (cc) {
+      const st = kaiStyle(1), C = crucibleCircle(s, cc), u = Math.min(1, cc.t / CRUCIBLE.windup), sc = C.r / 248, h = punchOrigin(s, cc);
+      this.floor.img(KX.disc, C.x, C.y, { sx: C.r / 128, tint: st.shadow, a: 0.3 + 0.2 * u, blend: 'normal' });
+      this.floor.img(KX.furnace, C.x, C.y, { sx: sc, rot: this.clock * 0.25, tint: st.mid, a: 0.35 + 0.45 * u });
+      this.floor.img(KX.rimL, C.x, C.y, { sx: C.r / 250, tint: st.hot, a: 0.5 + 0.4 * u });
+      const e = u * u, ex = h.x + (C.x - h.x) * e, ey = h.y + (C.y - h.y) * e - Math.sin(Math.PI * e) * 70;
+      this.front.size(KX.glow, h.x, h.y, 26 + 20 * u, 26 + 20 * u, { tint: st.hot, a: 0.8 * (1 - e) });
+      this.front.size(KX.glow, ex, ey, 22, 22, { tint: st.core, a: 0.9 }); this.front.size(KX.glow, ex, ey, 50, 50, { tint: st.mid, a: 0.6 });
+    }
+    // active furnace: dark etch, a rotating collar, low convection, small rising flame arcs; seams flare after each real pulse and suck inward just before the final
     const z = k.crucible;
     if (z) {
-      if (!this.sigil && this.has('sigil')) this.sigil = this.scene.add.image(z.x, z.y + 18, kkKey('sigil')).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.5);
-      const u = z.t / z.life; if (this.sigil) { this.sigil.setPosition(z.x, z.y + 18).setDisplaySize(z.r * 2.3, z.r * 1.15).setAlpha(Math.min(1, z.t * 5) * (0.75 + 0.25 * Math.sin(z.t * 9))).setRotation(0).setVisible(true); }
-      this.g.lineStyle(2, GOLD, 0.7); this.g.strokeEllipse(z.x, z.y + 18, z.r * 2, z.r); this.g.lineStyle(2, HOT, 0.5 * u); this.g.strokeEllipse(z.x, z.y + 18, z.r * 2 * (1 - u * 0.6), z.r * (1 - u * 0.6));
-    } else if (this.sigil) this.sigil.setVisible(false);
+      this.zone = { x: z.x, y: z.y, r: z.r, finalR: z.finalR, life: z.life };
+      const st = kaiStyle(1), sinceP = this.clock - this.lastPulse, hot = Math.max(0, 1 - sinceP / 0.45), tail = Math.max(0, 1 - (z.life - z.t) / 0.35), suck = 1 - 0.18 * tail * tail, sc = (z.r * suck) / 248;
+      this.floor.img(KX.disc, z.x, z.y, { sx: z.r / 128, tint: st.shadow, a: 0.45, blend: 'normal' });
+      this.floor.img(KX.disc, z.x, z.y, { sx: z.r / 128, tint: st.deep, a: 0.35 + 0.3 * hot + 0.3 * tail });
+      this.floor.img(KX.furnace, z.x, z.y, { sx: sc, rot: this.clock * 0.6, tint: hot > 0.3 || tail > 0.5 ? st.hot : st.mid, a: 0.55 + 0.4 * Math.max(hot, tail) });
+      this.floor.img(KX.arcs, z.x, z.y, { sx: (z.r * 0.36) / 120, rot: -this.clock * 2.2, tint: st.hot, a: 0.7 });
+      this.floor.img(KX.rimL, z.x, z.y, { sx: z.r / 250, tint: st.hot, a: 0.8 });
+      if (!reduced) for (let i = 0; i < 6; i++) { const ph = (this.clock * 0.9 + i / 6) % 1, a = hash(i * 13 + Math.floor(this.clock * 0.9 + i / 6)) * 6.28, rr = (0.25 + 0.6 * hash(i * 7 + Math.floor(this.clock * 0.9 + i / 6))) * z.r, px = z.x + Math.cos(a) * rr, py = z.y + Math.sin(a) * rr; this.front.size(KX.flame, px, py + 4, 14, 30 + 20 * hot, { oy: 0.97, tint: i % 2 ? st.mid : st.hot, a: 0.75 * Math.sin(Math.PI * ph), depth: py > z.y ? 10.95 : 10.65 }); }
+      if (tail > 0) this.floor.img(KX.shock, z.x, z.y, { sx: (z.r * (1 - 0.7 * tail)) / 124, tint: st.core, a: 0.8 * tail });   // compression ring before the eruption
+    }
+    // Surge Step: a smooth pressure rim at the boots while the buff is live (it breathes faster in the last 1.2 s)
+    if (k.surge > 0 && p.form === 0) { const st = kaiStyle(0), soon = k.surge < 1.2, br = 0.5 + 0.5 * Math.sin(s.time * (soon ? 18 : 6)); this.floor.size(KX.rimS, p.x, p.y + gy + 2, 60, 22, { tint: st.hot, a: 0.45 + 0.35 * br }); this.floor.size(KX.glow, p.x, p.y + gy + 2, 70, 24, { tint: st.mid, a: 0.3 }); }
+    this.vfx.update(dt); this.floor.end(); this.front.end();
     // silver echo
     this.updateClone(dt, s, reduced, scale);
-    // surge: a quick blue flicker around the boots while active
-    if (k.surge > 0 && p.form === 0 && !reduced) { this.surgeClock += dt; if (this.surgeClock > 0.22 && (p.vx !== 0 || p.vy !== 0 || s.hx.moving)) { this.surgeClock = 0; this.pop('burst', p.x, p.y + gy, 46, 0.2, { depth: 9, blue: true, grow: 1.5 }); } }
     // silver rift follow-up beams
     const c = s.cast, ch = c?.chain;
     if (c && ch && ch.state === 'fire' && this.has('sbeam')) {
@@ -106,6 +166,6 @@ export class KaiKitFx {
     void ECHO;
   }
   private hideAll() { this.sigil?.setVisible(false); this.clone?.setVisible(false); this.cloneGlow?.setVisible(false); this.cloneGlyph?.setVisible(false); this.beam?.setVisible(false); for (const im of this.orbs.values()) im.destroy(); this.orbs.clear(); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; this.hideAll(); this.sigil?.destroy(); this.clone?.destroy(); this.cloneGlow?.destroy(); this.cloneGlyph?.destroy(); this.beam?.destroy(); this.g.destroy(); for (const t of this.tele) t.destroy(); }
+  destroy() { this.floor.destroy(); this.front.destroy(); this.vfx.destroy(); for (const q of this.pops) q.im.destroy(); this.pops = []; this.hideAll(); this.sigil?.destroy(); this.clone?.destroy(); this.cloneGlow?.destroy(); this.cloneGlyph?.destroy(); this.beam?.destroy(); this.g.destroy(); for (const t of this.tele) t.destroy(); }
 }
 const w_ = (n: number) => n;

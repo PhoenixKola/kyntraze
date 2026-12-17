@@ -3,7 +3,6 @@ import type { CharacterId } from '../../characters/catalog';
 import type { ArenaId } from '../../content/arenas';
 import type { GameState } from '../../sim/GameState';
 import { REN, SORA } from '../../content/heroKits';
-import { CRUCIBLE, RISE } from '../../content/kaiKit';
 import type { FxSpawn } from './fxPool';
 const vfxKey = (n: string, solar: boolean) => `vfx-${n}-${solar ? 's' : 'b'}`;   // same key contract as fxPool (kept here so this file stays Phaser-free and unit-testable)
 
@@ -35,10 +34,9 @@ export function planMarks(s: GameState, afterAbility: number, afterEnemy: number
       case 'horizon_burst': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: SORA.r.radius * s.mods.sphereRadius * 0.9, rot: (e.id * 0.9) % 6.28, hero, life: 8, strong: false }); break;
       case 'lance_fire': { const c = s.hx.act; if (c && c.act === 'celestial_lance') plans.push({ kind: 'lane', x: c.sx, y: c.sy + 10, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3.5, strong: true }); break; }
       case 'beam_fire': { const c = s.cast; if (c && c.kind === 'beam') plans.push({ kind: 'lane', x: s.player.x + c.dirX * 30, y: s.player.y + 12 + c.dirY * 30, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3, strong: false }); break; }
-      case 'scatter_blast': plans.push({ kind: 'scorch', x: e.x, y: e.y + 4, radius: 34, rot: e.id, hero, life: 4, strong: false }); break;
       case 'meteor_beat': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: (e.n ?? 0) >= 100 ? 78 : 58, rot: (e.id * 0.8) % 6.28, hero, life: (e.n ?? 0) >= 100 ? 9 : 5, strong: (e.n ?? 0) >= 100 }); break;
-      case 'flare_pillar': plans.push({ kind: 'scorch', x: e.x, y: e.y + 6, radius: RISE.radius, rot: e.id, hero, life: 6, strong: false }); break;
-      case 'crucible_final': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: CRUCIBLE.radius * CRUCIBLE.finalRadiusMul, rot: (e.id * 0.6) % 6.28, hero, life: 12, strong: true }); break;
+      // scatter_blast / flare_pillar: KaiKitFx leaves short ash fractures of its own
+      // crucible_final: the furnace leaves its own cooling fractures (KaiKitFx)
       case 'reversal_riposte': plans.push({ kind: 'scorch', x: e.x, y: e.y + 6, radius: 42, rot: e.id, hero, life: 5, strong: false, glow }); break;
       case 'seal_detonate': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: 72, rot: (e.id * 0.7) % 6.28, hero, life: 8, strong: false, glow }); break;
       default: break;

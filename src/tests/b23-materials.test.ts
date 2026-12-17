@@ -20,8 +20,8 @@ describe('B23 arena materials: every arena has its own, nothing falls back to an
     const p = planMarks(s, 0, 0).plans[0]; expect(p.glow).toBeDefined(); const r = (p.glow! >> 16) & 255, b = p.glow! & 255; expect(Math.abs(r - b)).toBeLessThan(40);
     const spawns = markSpawns(p, 'paradox', false); expect(spawns.some(q => q.tint === p.glow)).toBe(true);
   });
-  it('the new Kai kit leaves scars sized from real kit constants', () => {
-    const sim = new Simulation(3, 'gloam', true, true), s = sim.state; s.abilityEvents.push({ id: 5, kind: 'crucible_final', x: 0, y: 0 } as never, { id: 6, kind: 'scatter_blast', x: 0, y: 0 } as never, { id: 7, kind: 'meteor_beat', x: 0, y: 0, n: 100 } as never);
-    const pl = planMarks(s, 0, 0).plans; expect(pl.length).toBe(3); expect(pl[0].radius).toBeCloseTo(138 * 1.12);
+  it('the Kai kit: Meteor Drive leaves an arena scar; Crucible / Scatter / Rising Flare / Nova draw their own short fractures (Pass B), so no second long scorch', () => {
+    const sim = new Simulation(3, 'gloam', true, true), s = sim.state; s.abilityEvents.push({ id: 5, kind: 'crucible_final', x: 0, y: 0 } as never, { id: 6, kind: 'scatter_blast', x: 0, y: 0 } as never, { id: 7, kind: 'meteor_beat', x: 0, y: 0, n: 100 } as never, { id: 8, kind: 'flare_pillar', x: 0, y: 0 } as never, { id: 9, kind: 'sphere_burst', x: 0, y: 0 } as never);
+    const pl = planMarks(s, 0, 0).plans; expect(pl.length).toBe(1); expect(pl[0].kind).toBe('crack'); expect(pl[0].radius).toBe(78);
   });
 });
