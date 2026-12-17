@@ -9,14 +9,15 @@ import { FxPool } from './fxPool';
 import { Ink } from './kai/ink';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
 import { kaiStyle } from './kai/kaiStyle';
-import { crucibleCircle } from './kai/projection';
+import { crucibleCircle, meteorBeats } from './kai/projection';
+import { drawArea } from './kai/projView';
 import { hash } from './kai/kaiDraw';
 import { punchOrigin } from '../../sim/AbilitySystem';
 
 export const KK_FX = ['orb', 'burst', 'pillar', 'tele', 'sigil', 'halo', 'erupt', 'comet', 'tpring', 'sbeam', 'slash', 'glyph'] as const;
 export const kkKey = (n: string) => `kk-${n}`;
 export const kkUrl = (n: string) => `/art/kaikit/${n}.png`;
-const HOT = 0xfff0b0, SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
+const SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; w: number; grow: number; rise: number; fade: 'out' | 'inout'; rot: number; spin: number }
 
 /** Presentation of the reworked Kai kit. Reads only sim state (hx.kk, abilityEvents, cast, the chain); never changes it. Sprites are the ImageGen sheets under art/kaikit; Graphics is used only for cheap telegraph strokes and bars. */
@@ -27,6 +28,24 @@ export class KaiKitFx {
   private readonly floor: Ink; private readonly front: Ink; private readonly vfx: FxPool; private clock = 0; private zone: { x: number; y: number; r: number; finalR: number; life: number } | null = null; private lastPulse = -9;
   constructor(private readonly scene: Phaser.Scene, private readonly f3?: KaiManifests) { this.g = scene.add.graphics().setDepth(3.6); ensureKaiTextures(scene); this.floor = new Ink(scene, 3.45, 90); this.front = new Ink(scene, 10.9, 90); this.vfx = new FxPool(scene, 160); }
   private fx(key: string, x: number, y: number, o: { depth?: number; life: number; tint: number; s0?: number; s1?: number; sy?: number; a0?: number; a1?: number; rot?: number; spin?: number; vx?: number; vy?: number; ay?: number; delay?: number; ox?: number; oy?: number; blend?: 'add' | 'normal'; fadeIn?: number }) { this.vfx.spawn({ key, x, y, depth: o.depth ?? 11, blend: o.blend ?? 'add', ...o }); }
+  /** One Meteor Drive beat: a comet streak along the body's real advance, then (only on a real hit) a contact flare, a raking claw and thrown sparks; the heavy last beat drops a falling star and opens a shock on the true final reach. */
+  private meteorBeat(ev: GameState['abilityEvents'][number], reduced: boolean) {
+    const st = kaiStyle(2), n = ev.n ?? 0, last = n >= 100, hit = (last ? n - 100 : n) > 0, sx = ev.tx ?? ev.x, sy = ev.ty ?? ev.y, a = Math.atan2(ev.y - sy, ev.x - sx), L = Math.hypot(ev.x - sx, ev.y - sy) + 24, mid = -30, b = ev.b ?? 0;
+    this.fx(KX.streak, sx, sy + mid, { life: 0.22, tint: st.mid, rot: a, ox: 0, s0: L / 64, s1: L / 64, sy: last ? 4 : 2.6, a0: 0.9, a1: 0 });
+    this.fx(KX.streak, sx, sy + mid, { life: 0.16, tint: st.core, rot: a, ox: 0, s0: L / 64, s1: L / 64, sy: 1, a0: 1, a1: 0 });
+    if (hit) {
+      this.fx(KX.glow, ev.x, ev.y + mid, { life: 0.16, tint: st.core, s0: 0.4, s1: last ? 1.5 : 0.95, a0: 1, a1: 0, depth: 11.6 });
+      this.fx(KX.claw, ev.x, ev.y + mid, { life: 0.22, tint: st.hot, rot: a + Math.PI / 2 + (b % 2 ? 0.35 : -0.35), s0: last ? 1.1 : 0.75, s1: last ? 1.5 : 1.0, a0: 1, a1: 0, depth: 11.6 });
+      if (!reduced) for (let i = 0; i < (last ? 9 : 4); i++) { const t = a + (hash(ev.id * 7 + i) - 0.5) * 1.8, v = 220 + hash(ev.id + i * 3) * 160; this.fx(KX.spark, ev.x, ev.y + mid, { life: 0.3, tint: i % 2 ? st.hot : st.core, vx: Math.cos(t) * v, vy: Math.sin(t) * v - 40, ay: 300, s0: 0.5, s1: 0.1, a0: 1, a1: 0 }); }
+    } else this.fx(KX.crescent, ev.x, ev.y + mid, { life: 0.18, tint: st.mid, rot: a, s0: 0.5, s1: 0.7, a0: 0.5, a1: 0 });   // whiff: a swipe of air, no impact
+    if (last) {
+      const R = METEOR.finalReach;
+      this.fx(KX.shock, ev.x, ev.y, { life: 0.45, tint: st.hot, s0: 0.2, s1: R / 124, a0: 1, a1: 0.1, depth: 3.8, delay: 0.05 });
+      this.fx(KX.fracture, ev.x, ev.y, { life: 1.3, tint: st.shadow, blend: 'normal', s0: R / 128, s1: R / 128, a0: 0.55, a1: 0, depth: 3.3, rot: ev.id });
+      this.fx(KX.fracture, ev.x, ev.y, { life: 0.6, tint: st.mid, s0: R / 128, s1: R / 128, a0: 0.8, a1: 0, depth: 3.32, rot: ev.id });
+      this.fx(KX.glow, ev.x, ev.y - 10, { life: 0.3, tint: st.hot, s0: 0.6, s1: 1.8, a0: 0.8, a1: 0, delay: 0.05 });
+    }
+  }
   /** One Rising Flare eruption on a real pillar: a dark cracked root, an orange core column, a cream inner flame, twisting tongues, rising embers and a pressure ring on the true radius. Later pillars in the wave stand a little taller. */
   private erupt(x: number, y: number, r: number, n: number, hits: number, reduced: boolean) {
     const st = kaiStyle(1), h = 1 + 0.12 * Math.min(4, n), f = r / 56;
@@ -69,7 +88,7 @@ export class KaiKitFx {
           this.fx(KX.fracture, z.x, z.y, { depth: 3.3, life: 2.2, tint: st.shadow, blend: 'normal', s0: (F * 1.0) / 128, s1: (F * 1.05) / 128, a0: 0.7, a1: 0 }); this.fx(KX.fracture, z.x, z.y, { depth: 3.32, life: 1.4, tint: st.mid, s0: F / 128, s1: (F * 1.05) / 128, a0: 0.8, a1: 0 });   // cooling fractures
           if (!reduced) for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * F * 0.8; this.fx(KX.spark, z.x + Math.cos(a) * r, z.y + Math.sin(a) * r, { depth: 10.95, life: 0.8 + Math.random() * 0.6, tint: i % 3 ? st.hot : st.accent, vy: -(140 + Math.random() * 200), vx: (Math.random() - 0.5) * 60, s0: 0.6, s1: 0.1, a0: 1, a1: 0, delay: 0.05 }); }
           if (!reduced) this.scene.cameras.main.shake(180, 0.0034); this.zone = null; break; }
-        case 'meteor_beat': { const last = (ev.n ?? 0) >= 100, hit = (last ? (ev.n ?? 0) - 100 : (ev.n ?? 0)) > 0; if (hit && !reduced) this.pop('comet', ev.x + 30, ev.y - 260, last ? 150 : 100, 0.16, { depth: 11.6, grow: 0.8, rise: -1500, rot: Math.PI / 2 + 0.25, tint: HOT }); if (hit) this.pop('comet', ev.x, ev.y - 8, last ? 190 : 120, last ? 0.4 : 0.26, { grow: 1.5, rot: Math.random() * 6.28 }); break; }   // B32: contact frames, sparks, shake and hit-stop live in b32Fx (only on a real hit)
+        case 'meteor_beat': this.meteorBeat(ev, reduced); break;   // the hit-stop and camera kick stay with b32Fx's impact director
         case 'surge_start': break;   // Surge Step: compression and pressure wake live in b32Fx; the boots ring is drawn below
         case 'clone_spawn': this.pop('tpring', ev.x, ev.y + gy - 20, 130, 0.4, { tint: LAV, grow: 1.5 }); break;
         case 'clone_end': this.pop('tpring', ev.x, ev.y + gy - 20, 110, 0.35, { tint: LAV, grow: 1.3 }); break;
@@ -88,6 +107,14 @@ export class KaiKitFx {
     const sst = kaiStyle(1);
     for (const sh of k.shots) { const ang = sh.ang; this.front.size(KX.wedge, sh.x, sh.y, 46, 12, { rot: ang + Math.PI, ox: 0, oy: 0.5, tint: sst.mid, a: 0.85, depth: 11.35 }); this.front.size(KX.orb, sh.x, sh.y, 17, 15, { rot: ang, tint: sst.deep, a: 0.95, blend: 'normal', depth: 11.38 }); this.front.size(KX.glow, sh.x, sh.y, 20, 17, { rot: ang, tint: sst.hot, a: 1, depth: 11.4 }); this.front.size(KX.glow, sh.x, sh.y, 8, 8, { tint: sst.core, a: 1, depth: 11.41 }); }
     for (const [id, im] of this.orbs) { im.destroy(); this.orbs.delete(id); }
+    // Meteor Drive: the beats still to come as their true strike circles (the heavy last one fully lit, each closing in as it is about to land) on the drive path from Kai's feet
+    const mc = s.cast?.kind === 'meteor' ? s.cast : null;
+    if (mc) {
+      const st = kaiStyle(2), beats = meteorBeats(s, mc, k.meteorBeat), wu = Math.min(1, mc.t / METEOR.windup);
+      if (beats.length) { const e = beats[beats.length - 1], L = Math.hypot(e.x - p.x, e.y - p.y), ang = Math.atan2(e.y - p.y, e.x - p.x); if (L > 8) { this.floor.tile(KX.film, p.x, p.y, L, 26, 0, { rot: ang, tint: st.shadow, a: 0.3, blend: 'normal' }); if (!reduced) this.floor.tile(KX.flow, p.x, p.y, L, 18, -this.clock * 420, { rot: ang, tint: st.mid, a: 0.35 + 0.35 * wu }); this.floor.size(KX.wedge, p.x, p.y, L, 16, { rot: ang, ox: 0, oy: 0.5, tint: st.hot, a: 0.4 * wu }); } }
+      if (mc.t < METEOR.windup) { const u = mc.t / METEOR.windup, hx = p.x - mc.dirX * 6, hy = p.y - 30; this.front.size(KX.glow, hx, hy, 30 + 40 * u, 30 + 40 * u, { tint: st.mid, a: 0.5 + 0.4 * u }); this.front.size(KX.spiral, hx, hy, 34 + 30 * u, 34 + 30 * u, { rot: -this.clock * 9, tint: st.hot, a: 0.5 + 0.4 * u }); }   // wind-up: the body coils, light drawn into the core
+      beats.forEach((b, j) => { const at = METEOR.windup + b.beat * METEOR.beatEvery + (b.last ? METEOR.finalPause : 0), close = Math.max(0, Math.min(1, 1 - (at - mc.t) / 0.3)); drawArea(this.floor, b, { style: st, clock: this.clock + j, reduced, prog: b.last ? wu : Math.min(1, wu * (1.3 + 0.3 * j)), alpha: b.last ? 1 : j === 0 ? 0.85 : 0.6, accents: b.last, center: b.last, closing: close, depth: 3.45 }); });
+    }
     // Rising Flare: a narrow molten channel to the last legal pillar, a solar seal on each pending pillar (true radius); each seal cracks bright just before its real eruption
     const rd = k.riseDir, pend = k.pillars.filter(pl => !pl.fired);
     if (pend.length && rd) {

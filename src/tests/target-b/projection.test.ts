@@ -9,7 +9,8 @@ import { addEnemy } from '../../sim/EntityRegistry';
 import { blocked } from '../../sim/CollisionSystem';
 import { cannonHalfWidth, startAbility } from '../../sim/AbilitySystem';
 import type { Cast, GameState, InputState } from '../../sim/GameState';
-import { cannonLane, crucibleCircle, dragonLane, lanceLane, laneContains, laneCorners, novaCircle, reversalSense, riftLane, RIFT_TIER } from '../../game/render/kai/projection';
+import { cannonLane, crucibleCircle, dragonLane, lanceLane, laneContains, laneCorners, meteorBeats, novaCircle, reversalSense, riftLane, RIFT_TIER } from '../../game/render/kai/projection';
+import { kaiQ } from '../../sim/KaiKit';
 
 /* Target Pass B1: Kai's target projections are the real hit footprints. Each lane / circle is compared with what the sim actually damages. */
 const DT = 1 / 60;
@@ -20,6 +21,7 @@ function world(form: 0 | 1 | 2 | 3, arena: 'gloam' | 'ashen' = 'gloam') {
   s.player.x = 1400; s.player.y = 1400; return { sim, s };
 }
 const dummy = (s: GameState, x: number, y: number, hp = 1e7) => addEnemy(s, { kind: 'pursuer', x, y, hp, maxHp: hp, radius: ENEMIES.pursuer.radius, speed: 0, damage: 0, touchCooldown: 0, attackCd: 1e9, aimX: 1, aimY: 0 });
+const cur = (s: GameState) => s.cast as Cast;
 const aim = (s: GameState, x: number, y: number) => { s.aim.x = x; s.aim.y = y; s.aim.at = s.time; s.aim.src = 'pointer'; };
 
 describe('Pass B1 · Kai target projections follow the sim footprint', () => {
@@ -49,7 +51,7 @@ describe('Pass B1 · Kai target projections follow the sim footprint', () => {
     for (let y = 200; y < 2400 && !found; y += 40) for (let x = 200; x < 2400 && !found; x += 40) {
       if (blocked(x, y, 30) || !blocked(x + 160, y, 0)) continue;
       s.player.x = x; s.player.y = y; aim(s, 1, 0); s.cast = null; s.player.beamCooldown = 0;
-      if (!startAbility(s, 'beam')) continue; const l = lanceLane(s, s.cast as Cast);
+      if (!startAbility(s, 'beam')) continue; const l = lanceLane(s, cur(s));
       expect(l.len).toBeLessThan(l.maxLen); expect(l.len).toBeLessThan(170);
       expect(blocked(l.ox + l.dx * (l.len + 8), l.oy + l.dy * (l.len + 8), 0)).toBe(true); found = true;
     }
@@ -59,10 +61,10 @@ describe('Pass B1 · Kai target projections follow the sim footprint', () => {
     const { s } = world(0);
     for (const a of [0, 0.9, 2.2, -1.4, Math.PI]) {
       aim(s, Math.cos(a), Math.sin(a)); s.cast = null; s.player.beamCooldown = 0; expect(startAbility(s, 'beam')).toBe(true);
-      const l = lanceLane(s, s.cast as Cast), k = laneCorners(l);
+      const l = lanceLane(s, cur(s)), k = laneCorners(l);
       expect(Math.hypot(k[0][0] - k[1][0], k[0][1] - k[1][1])).toBeCloseTo(2 * l.hw, 6);
       expect(Math.hypot(k[1][0] - k[2][0], k[1][1] - k[2][1])).toBeCloseTo(l.len, 6);
-      expect(Math.atan2(l.dy, l.dx)).toBeCloseTo(Math.atan2((s.cast as Cast).dirY, (s.cast as Cast).dirX), 9);
+      expect(Math.atan2(l.dy, l.dx)).toBeCloseTo(Math.atan2((cur(s)).dirY, (cur(s)).dirX), 9);
     }
   });
   it('Silver Rift: tier widths 13 / 20 / 30 (x Wide Lance) appear exactly at the 0.5 s / 1.15 s charge thresholds; the old 18 + 10x charge width is gone', () => {
@@ -80,7 +82,7 @@ describe('Pass B1 · Kai target projections follow the sim footprint', () => {
     for (let i = 0; i < 20; i++) { sim.step(DT, idle); l = cannonLane(s, c); expect(l.hw).toBeCloseTo(cannonHalfWidth(s, c.t - CANNON.gather), 6); expect(l.len).toBe(c.len); }
   });
   it('Dragonfang: the lane runs from where Kai started and reaches as far as the dragon head can bite (Afterburn stacks add reach)', () => {
-    const { s } = world(2); s.mods.beamLinger = 2; aim(s, 1, 0); expect(startAbility(s, 'beam')).toBe(true); const l = dragonLane(s, s.cast as Cast);
+    const { s } = world(2); s.mods.beamLinger = 2; aim(s, 1, 0); expect(startAbility(s, 'beam')).toBe(true); const l = dragonLane(s, cur(s));
     expect(l.ox).toBe(1400); expect(l.len).toBe(150 + 40 * 2 + 120 + 28);
   });
   it('Nova Bloom: the zone radius includes Bloom Bulk (the old marker ignored it) and matches the detonation exactly', () => {
@@ -99,5 +101,12 @@ describe('Pass B1 · Kai target projections follow the sim footprint', () => {
     const a = dummy(s, 1400 + 100, 1400), b = dummy(s, 1400 + R + 5, 1400), far = dummy(s, 1400 + R + 40, 1400), shy = dummy(s, 1400, 1400 + 80); shy.ai = { ...(shy.ai ?? {}), invuln: true } as never;
     const v = reversalSense(s); expect(v.r).toBeCloseTo(R, 6); expect(v.targets.map(t => t.id)).toEqual([a.id, b.id]); void far;
     s.enemies.length = 0; expect(reversalSense(s).targets).toEqual([]);
+  });
+  it('Meteor Drive: every beat circle predicted at the windup is where that beat lands, with its true reach (70, final 104)', () => {
+    const { sim, s } = world(2); aim(s, 1, 0); expect(kaiQ(s)).toBe(true); const pred = meteorBeats(s, cur(s), 0);
+    expect(pred.map(b => b.r)).toEqual([70, 70, 104]);
+    const got: { x: number; y: number }[] = [];
+    for (let i = 0; i < 120 && s.cast; i++) { const n0 = s.abilityEvents.length ? s.abilityEvents[s.abilityEvents.length - 1].id : 0; sim.step(DT, idle); for (const e of s.abilityEvents) if (e.id > n0 && e.kind === 'meteor_beat') got.push({ x: e.x, y: e.y }); }
+    expect(got.length).toBe(3); got.forEach((g, i) => { expect(g.x).toBeCloseTo(pred[i].x, 6); expect(g.y).toBeCloseTo(pred[i].y, 6); });
   });
 });

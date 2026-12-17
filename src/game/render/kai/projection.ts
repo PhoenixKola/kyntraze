@@ -3,7 +3,8 @@
 import type { Cast, GameState } from '../../../sim/GameState';
 import { BEAM, SPHERE } from '../../../content/abilities';
 import { CANNON, CARRY, DRAGON } from '../../../content/cometheart';
-import { CRUCIBLE } from '../../../content/kaiKit';
+import { CRUCIBLE, METEOR } from '../../../content/kaiKit';
+import { blocked } from '../../../sim/CollisionSystem';
 import { RIFT } from '../../../content/stillfire';
 import { beamLength, beamOrigin, cannonHalfWidth } from '../../../sim/AbilitySystem';
 import { reversalReach } from '../../../sim/ApexSystem';
@@ -35,6 +36,15 @@ export function cannonLane(s: GameState, c: Cast): LaneShape & { hwOpen: number;
 export function dragonLane(s: GameState, c: Cast): LaneShape {
   const reach = DRAGON.reach + CARRY.afterburnReach * s.mods.beamLinger + DRAGON.lungeDist + 28;
   return { ox: c.sx, oy: c.sy, dx: c.dirX, dy: c.dirY, len: reach, maxLen: reach, hw: DRAGON.halfWidth * s.mods.beamWidth };
+}
+/** Meteor Drive: the strike circle of every beat not yet thrown, walking the body forward in four wall-checked sub-steps exactly as `castMeteor` does (the last beat is the heavy one). */
+export function meteorBeats(s: GameState, c: Cast, done: number): (CircleShape & { beat: number; last: boolean })[] {
+  const p = s.player, out: (CircleShape & { beat: number; last: boolean })[] = []; let x = p.x, y = p.y;
+  for (let b = done; b < METEOR.beats; b++) {
+    for (let sub = 0; sub < 4; sub++) { const nx = x + c.dirX * METEOR.step / 4, ny = y + c.dirY * METEOR.step / 4; if (blocked(nx, ny, p.radius)) break; x = nx; y = ny; }
+    const last = b === METEOR.beats - 1; out.push({ x: x + c.dirX * 30, y: y + c.dirY * 30, r: last ? METEOR.finalReach : METEOR.reach, beat: b, last });
+  }
+  return out;
 }
 /** Nova Bloom landing zone (as `detonate`). */
 export const novaCircle = (s: GameState, x: number, y: number, form: number): CircleShape => ({ x, y, r: SPHERE.radius * s.mods.sphereRadius * (form ? SPHERE.formRadius : 1) });

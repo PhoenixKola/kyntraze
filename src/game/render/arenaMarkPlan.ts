@@ -34,7 +34,7 @@ export function planMarks(s: GameState, afterAbility: number, afterEnemy: number
       case 'horizon_burst': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: SORA.r.radius * s.mods.sphereRadius * 0.9, rot: (e.id * 0.9) % 6.28, hero, life: 8, strong: false }); break;
       case 'lance_fire': { const c = s.hx.act; if (c && c.act === 'celestial_lance') plans.push({ kind: 'lane', x: c.sx, y: c.sy + 10, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3.5, strong: true }); break; }
       case 'beam_fire': { const c = s.cast; if (c && c.kind === 'beam') plans.push({ kind: 'lane', x: s.player.x + c.dirX * 30, y: s.player.y + 12 + c.dirY * 30, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3, strong: false }); break; }
-      case 'meteor_beat': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: (e.n ?? 0) >= 100 ? 78 : 58, rot: (e.id * 0.8) % 6.28, hero, life: (e.n ?? 0) >= 100 ? 9 : 5, strong: (e.n ?? 0) >= 100 }); break;
+      // meteor_beat: the heavy last beat leaves its own fracture (KaiKitFx)
       // scatter_blast / flare_pillar: KaiKitFx leaves short ash fractures of its own
       // crucible_final: the furnace leaves its own cooling fractures (KaiKitFx)
       case 'reversal_riposte': plans.push({ kind: 'scorch', x: e.x, y: e.y + 6, radius: 42, rot: e.id, hero, life: 5, strong: false, glow }); break;

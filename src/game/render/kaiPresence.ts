@@ -33,7 +33,6 @@ export class KaiPresence {
     const im = this.scene.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.9).setAlpha(0); if (!has) im.setTint(tint);
     this.rings.push({ im, t: 0, dur, s0: size * 0.25 * (has ? 1.5 : 1), s1: size * (has ? 1.5 : 1), a: has ? Math.min(1, a * 1.4) : a, flat: has });
   }
-  burst(x: number, y: number, form: number, big = 1) { const L = LOOK[form as 1 | 2 | 3]; if (L) this.ring(x, y, L.hot, 170 * L.ring * big, L.ringAlpha, 0.55); }
   private hide() { for (const s of this.wraps) s.setVisible(false); for (const s of this.licks) s.setVisible(false); for (const s of this.sil) s.setVisible(false); for (const g of this.glows) g.setVisible(false); this.fresh = true; }
   update(o: PresenceInput) {
     const dt = o.running ? o.dt : 0;

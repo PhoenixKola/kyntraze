@@ -3,12 +3,10 @@
  *  Art: ImageGen sheets cut by art/b32/process.py. Every effect is gated on what the simulation reports (hits, perfect, miss), so a miss never plays an impact. */
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
-import { METEOR, ECHO } from '../../content/kaiKit';
+import { ECHO } from '../../content/kaiKit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
-import { blocked } from '../../sim/CollisionSystem';
 import { blueKey } from './vexTint';
 import { ImpactDirector } from './impactDirector';
-import { teleCircle, teleLane } from './teleDraw';
 
 export const B32_FX = ['kl_arc', 'kl_fork', 'kl_snap', 'kl_coil', 'kl_web', 'kl_strike', 'ki_star', 'ki_crack', 'ki_crescent', 'ki_ring', 'ki_claw', 'ki_comet', 'ks_cut', 'ks_shards', 'ks_sigil', 'ks_fall', 'ks_wisp', 'ks_reticle',
   'sc_s', 'sc_m', 'sc_l', 'sc_feather', 'sc_bar', 'sc_star', 'rf_claws', 'rf_fist', 'rf_front', 'rf_crater', 'rf_cross', 'rf_cinders', 'vv_tear', 'vv_seal', 'vv_crescent', 'vv_blade', 'vv_ripple', 'vv_flash'] as const;
@@ -52,18 +50,7 @@ export class B32Fx {
     }
     if (s.phase !== 'running') return;
     const hero = s.hero;
-    // ---- Meteor Drive telegraph: the real beat points (same step / reach / wall rule as the sim), then the committed end point
-    const c = s.cast;
-    if (hero === 'kai' && c?.kind === 'meteor' && k) {
-      const left = METEOR.beats - k.meteorBeat, windup = Math.min(1, c.t / METEOR.windup);
-      let x = p.x, y = p.y;
-      const pts: { x: number; y: number; last: boolean }[] = [];
-      for (let j = 0; j < left; j++) { for (let sub = 0; sub < 4; sub++) { const nx = x + c.dirX * METEOR.step / 4, ny = y + c.dirY * METEOR.step / 4; if (blocked(nx, ny, p.radius)) break; x = nx; y = ny; } pts.push({ x: x + c.dirX * 30, y: y + c.dirY * 30, last: k.meteorBeat + j === METEOR.beats - 1 }); }
-      const pulse = 0.5 + 0.5 * Math.sin(s.time * 24);
-      if (pts.length) { const e = pts[pts.length - 1], L = Math.hypot(e.x - p.x, e.y - p.y); if (L > 8) teleLane(this.g, this.ga, p.x, p.y + 18, Math.atan2(e.y - p.y, e.x - p.x), L, 30, { c: 0xffb03a, prog: windup, fired: false, flash: 0, clock: s.time, reduced, alpha: 0.75 }); }   // the drive lane: the charge flows toward the committed end point
-      pts.forEach((q, j) => { const r = q.last ? METEOR.finalReach : METEOR.reach; teleCircle(this.g, this.ga, q.x, q.y + 18, r, { c: q.last ? 0xff6a2a : 0xffc24a, prog: q.last ? windup : Math.min(1, windup * (1 + 0.3 * (pts.length - j))), fired: false, flash: 0, clock: s.time + j, reduced, alpha: q.last ? 1 : 0.55 + 0.2 * pulse }, 0.475); });   // every beat point at its real reach; the last, heaviest one fully lit
-      if (c.t < METEOR.windup && !reduced) { this.pop('kl_coil', p.x - c.dirX * 8, p.y + MID, 90 + 40 * windup, 0.1, { depth: 10.5, rot: ang(c.dirX, c.dirY), a: 0.4 + 0.6 * windup, fade: 'snap' }); if (Math.random() < 0.4) this.pop('kl_snap', p.x + (Math.random() - 0.5) * 40, p.y + MID + (Math.random() - 0.5) * 40, 46, 0.12, { depth: 10.6, rot: Math.random() * 6.28 }); }
-    }
+    // Meteor Drive's wind-up, projection and strikes are drawn by KaiKitFx
     // ---- Silver Echo: persistent sigil under the double and a reticle on the target it has chosen
     const cl = k?.clone;
     if (cl && hero === 'kai') {
@@ -97,21 +84,9 @@ export class B32Fx {
     switch (kind) {
       /* ---------------------------------------------------------------- Kai: Meteor Drive */
       case 'meteor_start': this.beat = 0; break;
-      case 'meteor_beat': {
-        const last = n >= 100, h = last ? n - 100 : n, sx = ev.tx ?? x, sy = ev.ty ?? y, a = ang(x - sx, y - sy), len = Math.hypot(x - sx, y - sy) + 24;
-        this.pop('kl_arc', sx, sy + MID, len, 0.22, { depth: 10.4, rot: a, origin: [0, 0.5], grow: 1.05, sy: last ? 2.1 : 1.5 });
-        if (last) this.pop('kl_fork', sx + Math.cos(a) * len * 0.2, sy + MID + Math.sin(a) * len * 0.2, len * 1.2, 0.3, { depth: 10.45, rot: a, origin: [0, 0.5], grow: 1.1 });
-        this.pop('kl_snap', sx, sy + MID, 70, 0.14, { depth: 10.5, rot: R() * 6.28 });
-        if (h > 0) {   // real contact only: star frame + directional claw + sparks, with weight
-          this.pop('ki_star', x, y + MID, last ? 230 : 120, last ? 0.26 : 0.17, { grow: 1.5, rot: R() * 6.28 });
-          this.pop('ki_claw', x, y + MID, last ? 180 : 110, 0.22, { rot: a + Math.PI / 2 + (this.beat % 2 ? 0.35 : -0.35), grow: 1.35, depth: 11.6 });
-          if (!reduced) for (let i = 0; i < (last ? 9 : 4); i++) { const t = a + (R() - 0.5) * 1.8; this.pop('kl_snap', x, y + MID, 26 + R() * 18, 0.26, { vx: Math.cos(t) * (220 + R() * 160), vy: Math.sin(t) * (220 + R() * 160) - 40, rot: t, spin: 0, fade: 'out' }); }
-          this.heavy(last ? 'finisher' : 'heavy', reduced); this.kick(last ? 0.0042 : 0.0018, reduced);
-        } else { this.pop('ki_crescent', x, y + MID + 4, 96, 0.18, { rot: a + Math.PI, a: 0.5, grow: 1.2 }); this.kick(0.0006, reduced); }   // whiff: a swipe of air, no impact, no hit-stop
-        if (last) {
-          this.flat('ki_crack', x, y + 12, 250, 1.2, { grow: 1.1, fade: 'out' }); this.flat('ki_ring', x, y + 14, 220, 0.5, { grow: 2.1, a: 0.9 }); this.pop('kl_strike', x, y - 70, 110, 0.22, { depth: 11.7, grow: 1.1, rot: 0, origin: [0.5, 0.9], sy: 1.2 });
-          this.flat('ki_ring', x, y + 14, 70, 1.0, { grow: 1.4, a: 0.7, fade: 'inout' });   // the committed end point
-        }
+      case 'meteor_beat': {   // the strike visuals are KaiKitFx's; the hit-stop and camera kick stay with the impact director
+        const last = n >= 100, h = last ? n - 100 : n;
+        if (h > 0) { this.heavy(last ? 'finisher' : 'heavy', reduced); this.kick(last ? 0.0042 : 0.0018, reduced); } else this.kick(0.0006, reduced);
         this.beat++; break;
       }
       /* ---------------------------------------------------------------- Kai: Surge Step */
