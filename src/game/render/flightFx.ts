@@ -15,6 +15,7 @@ import { SORA_FLY } from '../../content/soraCombat';
 import { SERA_FLY } from '../../content/soraSeraph';
 import { VEX_FLY } from '../../content/vexCombat';
 import { ASTRA } from '../../content/astraKit';
+import { kaiStyle } from './kai/kaiStyle';
 
 export const P03_FX = ['wake', 'launch', 'shock', 'accent', 'spark', 'ring', 'flare', 'trail', 'crack', 'dust', 'debris', 'scorch'] as const;
 export type P03Fx = (typeof P03_FX)[number];
@@ -31,6 +32,8 @@ const RIBBON: Record<string, [number, number]> = {
   'kai-f1': [0xffe0a0, 0xff7a1e], 'kai-f2': [0xfff4b0, 0xffc21a], 'kai-f3': [0xffffff, 0xb8c8e0], 'ren-f1': [0xffb0a0, 0xd81e2a], 'ren-f2': [0xffc890, 0x5a4a48],
   'sora-f1': [0xe8f6ff, 0x3a9cff], 'sora-f2': [0xfff0ff, 0xc890e8], 'vex-f1': [0xf0d8ff, 0x8a4cf0], 'vex-f2': [0xffffff, 0x3a3e48], 'astra-f1': [0xf2fffc, 0x58c8bc], 'astra-f2': [0xfff2c8, 0xe8a82a],
 };
+/** Stillfire Apex lifts and lands without the pale cloud: no dust puffs, the white ground hoops become faint silver-violet ripples and the slam plate is softer */
+const QUIET: Record<string, { tint: number }> = { 'kai-f3': { tint: kaiStyle(3).mid } };
 /** the sim's slam radius for a hero's form (world px): the contact rupture never claims more reach than the damage */
 export function slamRadius(hero: string, form: number): number {
   switch (hero) {
@@ -53,7 +56,10 @@ export class FlightFx {
   /** camera kick requests of this frame (a partner's flight never shakes the shared camera) */
   takeShake() { const s = this.mine ? this.shake : 0; this.shake = 0; return s; }
   private has(form: string, n: P03Fx) { return this.scene.textures.exists(p03FxKey(form, n)); }
-  private put(form: string, n: P03Fx, o: Omit<Parameters<FxPool['spawn']>[0], 'key'>) { if (this.has(form, n)) this.pool.spawn({ key: p03FxKey(form, n), blend: n === 'crack' || n === 'dust' || n === 'debris' || n === 'scorch' ? 'normal' : 'add', ...o }); }
+  private put(form: string, n: P03Fx, o: Omit<Parameters<FxPool['spawn']>[0], 'key'>) {
+    const q = QUIET[form];
+    if (q) { if (n === 'dust') return; if (n === 'ring' || n === 'shock') o = { ...o, tint: q.tint, a0: (o.a0 ?? 1) * 0.4 }; else if (n === 'scorch' || n === 'crack') o = { ...o, a0: (o.a0 ?? 1) * (n === 'crack' ? 0.7 : 0.5) }; }
+    if (this.has(form, n)) this.pool.spawn({ key: p03FxKey(form, n), blend: n === 'crack' || n === 'dust' || n === 'debris' || n === 'scorch' ? 'normal' : 'add', ...o }); }
   update(i: FlightFxIn) {
     const dt = i.running ? i.dt : 0, v = i.view, f = i.form, sc = i.scale / 0.5; this.clock += dt; this.g.clear();
     if (!f) { this.pool.update(dt); return; }

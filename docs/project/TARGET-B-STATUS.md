@@ -1,7 +1,7 @@
 # Targeted Pass B: status
 
 Brief: `prompts/kyntraze-targeted-pass-b-kai-complete-spectacle.md`. Baseline: `5098527` (Pass A complete).
-Every commit is local and unpushed. This pass changes rendering only. Kai's Arena E and the effects of Astra, Ren, Sora and Vex are untouched.
+Pushed to `main` through c802e28 (Render auto-deploys); the B-14 / B-15 commit is local. This pass changes rendering only. Kai's Arena E and the effects of Astra, Ren, Sora and Vex are untouched.
 
 ## Commits
 
@@ -14,7 +14,8 @@ Every commit is local and unpushed. This pass changes rendering only. Kai's Aren
 | 61e17d4, f8d77f0 | B5: Stillfire Apex, autos and reveal de-duplication; quieter Form II reveal rings |
 | 81ac4d4 | B6: Celestial Dragonbreaker and Overdrive |
 | a57fbf2 | B7: asset discipline, pooling, Reduced Effects and performance |
-| (this file) | B8: Dragonbreaker geometry test, co-op capture, recordings and status |
+| c802e28 | B8: Dragonbreaker geometry test, co-op capture, recordings and status |
+| (this commit) | B-14 / B-15: Overdrive fusion and dragon body, flight, dash and afterimages |
 
 ## The toolkit (B1, B7)
 
@@ -68,7 +69,8 @@ Effects that this pass replaced are deleted, not hidden: `aimLane.ts` (the arrow
 | V: Thunderstar Breaker | Multiple thunder beats at the real strike points; a miss draws no impact. |
 | V: Singularity Palm | Controlled compression toward the palm, then the release at the real radius. This is the most restrained and refined of the three. |
 | Ultimate: Celestial Dragonbreaker | `kai/ultKai.ts` (`UltFx` delegates for Kai). Three strikes at 0.5, 0.9 and 1.3 s with radii 110, 150 and 190 on the locked point, then a 720 × 120 cannon from Kai at 1.7 s. The next strike is projected and closing. The cannon lane is shown from 1.2 s, and the beam retracts after firing. The palette follows the form at cast. The old code drew the 190 blast on every strike; that bug is fixed. Geometry is pinned by a test. |
-| Overdrive (G) / fusion | The entry is a large and a medium rim in the form palette, a body glow and a dragon strike. The exit is a contracting rim. The feet sigil and the sigil image are removed. |
+| Overdrive (G) / fusion | The companion corkscrews from where it really is into Kai's chest. For Kai, the landing is a dragon-shaped wrap in the form colour that contracts onto him, with no flare or burst blob (`familiarFx.ts`, Kai only). Entry adds a large and a medium rim and a dragon strike. The Overdrive dragon body (`kaiDragon.ts`) was aliased Graphics triangles and hairlines; it is now smooth pooled `Ink` segments: a film tube, engraved edges, soft spines, smooth whiskers and Cometheart bolts. The near half of the coil stays faint so Kai's face and hands remain visible. The smeared claw stamps behind Kai while moving are removed. The exit is a faint contracting rim while the dragon unwinds, then one companion reforms over a faint sigil. |
+| Flight, dash and evasion | The shared Phase 03 flight layer (`flightFx.ts`) keeps its authored launch, wake, slam at the true radius, and touchdown for Base to Form II. Stillfire Apex no longer lifts off or lands on a pale dust cloud: the white ring and shock hoops are faint silver-violet ripples, and the scorch and crack are softer. `kaiPresence.ts` no longer stamps up to 9 white copies of Kai while Forms II and III move. Form II keeps a short afterimage on a dash or sharp turn (at most 4). Form III's single dash ghost and its evasion sidestep (ghost, rim, streak) belong to `stillfireFx.ts`. The run ripples and dash rings that doubled the flight layer's ground beats are removed, and their ring and wisp art (24 images) is no longer loaded. |
 | Transformations (F) | Each reveal has one owner. Form I and II use the shared reveal with Kai's `rimTint`: a faint ring and no shock. Form II's rings are faint gold pulses. Form III has its own void-slit climax in `stillfireFx.ts`. Removed from Kai's reveals: the comet cinema camera push-in on Form III, the FormFx pixel rings and arcs, the B23 stroked implode circles and the form-shift sigil pop. |
 
 ## Assets (B7)
@@ -130,8 +132,8 @@ Frame time is pinned to vsync in both builds. The isolated 33–67 ms frames app
 | B-11 Instinct Reversal | PASS | Read, departure, arrival and crescent cuts; no white cross or flash. |
 | B-12 Singularity Palm | PASS | Compression to the palm, then the release at the real radius. |
 | B-13 Dragonbreaker 3+1 | PASS | `kai/ultKai.ts`, pinned by a test. The palette follows the form at cast. |
-| B-14 fusion/companion | PARTIAL | Overdrive entry and exit are rebuilt with no duplicates. The companion familiar and the Bond Arts presentation were not reworked or re-reviewed in this pass. |
-| B-15 autos/Q/flight/transitions | PARTIAL | The autos, all four Q and the transitions are done. Flight and dash keep their existing presentation (`flightFx`), which was not reworked. |
+| B-14 fusion/companion | PASS | Filmed in Forms I, II and III (`b9/after2/f*-od-full`), covering entry, sustained movement, a fused Q and exit: companion convergence, form-coloured wrap, the smooth coil, unwinding, and one companion reforming. Bond Arts mechanics and other heroes' companions are unchanged; Kai-specific fusion art is limited to the wrap. |
+| B-15 autos/Q/flight/transitions | PASS | Autos, all four Q and the transitions as above. Flight was filmed in Forms I–III (Base cannot fly), dash in Base and Apex, and a real Apex evasion (`b9/after2`). Phase 03 flight control, poses and collision are unchanged. |
 | B-16 no regressions/parity | PASS | Checks above. The only full-suite issue is the pre-existing Pass A worker timeout. |
 | B-17 assets/frame time | PASS | Trimmed loads, pooling and measured frame time. GPU memory not measured. |
 | B-18 normal-speed recordings | PASS | Every move filmed and inspected at normal speed. Before frames come from the same harness (`b0/before`). Not filmed: boss fights, a second Kai in online co-op, and the Rift landing beside an obstacle. |
@@ -140,4 +142,3 @@ Frame time is pinned to vsync in both builds. The isolated 33–67 ms frames app
 
 - Review on real hardware, including how the Stillfire Apex feels in play.
 - Online co-op against a real server was not tested; the protocol is unchanged.
-- The companion, Bond Arts and flight presentation are untouched by this pass.

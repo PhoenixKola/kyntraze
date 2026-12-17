@@ -1,5 +1,6 @@
 /** Celestial Familiars (view): draws every fighter's companion from the simulation's `fam` state alone (solo, local co-op slot 2, and the online partner's snapshot view), so each player sees every beast. Body = ImageGen pose sheet (idle 0-3, move 4-7, windup 8, strike 9, recover 10, hit 11); the Overdrive fusion, the re-forming, strike streaks, impacts and the hero-beast link are layered on top with the effect sprites. */
 import { grayKey } from './vexTint';
+import { kaiStyle } from './kai/kaiStyle';
 import Phaser from 'phaser';
 import type { Familiar, GameState } from '../../sim/GameState';
 import { FAMILIARS, FAM_FORMS, FAM_MERGE, FAM_REFORM, FAM_SPAWN, famForm, famPalette, type FamiliarDef } from '../../content/familiars';
@@ -78,6 +79,7 @@ export class FamiliarLayer {
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
     const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id;
+    if (w.hero === 'kai') { v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.45, kaiStyle(w.form).mid, 10.6); return; }   // Pass B: Kai's Overdrive dragon takes over from here (kaiDragon.ts); the flare and burst blobs hid him
     v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.9, pal.edge, 10.6); v.spawn(famFuseKey(id, 'crest'), x, y - 6, 'ring', 1.0, 0.25, 0.62, 0.8, pal.accent, 3.7); v.spawn(famFuseKey(id, 'flare'), x, w.py + 8, 'burst', 0.75, 0.35, 0.6, 0.85, pal.edge, 10.5, 0, 0.5, 0.96);
     v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);
     v.spawn(famFxKey(id, w.form, 'sigil'), x, y + 26, 'ring', 0.55, 0.2, 0.75, 0.8, pal.accent, 3.8);
@@ -107,7 +109,8 @@ export class FamiliarLayer {
       if (f.mode === 'merge' && v.prevMode !== 'merge') { v.m0x = v.x; v.m0y = v.y; v.trail.length = 0; v.ringT = 0; }
       if (f.mode === 'merge' && v.prevMode !== 'merge') v.spawn(famFuseKey(def.id, 'wrap'), v.x, v.y, 'ring', FAM_MERGE, 0.28, 0.06, 0.7, pal.accent, 10.6);
       if (f.mode === 'merge' && v.prevMode !== 'merge') v.spawn(fk('sigil'), v.x, v.y + 14, 'ring', 0.5, 0.45, 0.2, 0.85, pal.accent, 3.8);
-      if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(famFuseKey(def.id, 'flare'), v.x, v.y + 14, 'burst', 0.6, 0.3, 0.45, 0.8, pal.edge, 10.5, 0, 0.5, 0.96); v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
+      if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '') && w.hero === 'kai') v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.45, pal.accent, 3.8);
+      else if (f.mode === 'reform' && (v.prevMode === 'gone' || v.prevMode === 'merge' || v.prevMode === '')) { v.spawn(famFuseKey(def.id, 'flare'), v.x, v.y + 14, 'burst', 0.6, 0.3, 0.45, 0.8, pal.edge, 10.5, 0, 0.5, 0.96); v.spawn(fk('burst'), f.k ? chestX : v.x, f.k ? chestY : v.y - def.hover * 0.5, 'burst', 0.5, 0.14, 0.7, 0.9, pal.edge, 10.8); v.spawn(fk('sigil'), v.x, v.y + 12, 'ring', 0.9, 0.25, 0.8, 0.9, pal.accent, 3.8); }
       v.prevMode = f.mode;
     }
     v.spirit.setVisible(false); v.goneT = 0;

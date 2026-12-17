@@ -1,5 +1,7 @@
 /** Primal Overdrive dragon, drawn as a living CONTOUR around Kai (not a pasted sprite): a tapered, translucent serpent body built every frame from a follow-the-leader chain, coiled round the hero in a perspective ellipse, with bright edge lines, dorsal spines and scale ticks. Only the head is ImageGen art (the approved per-form heads); it leads the chain, opens its jaws on strikes and lunges at real targets. Rear and front halves of the coil are drawn on two layers, so the body passes behind and in front of Kai. */
 import Phaser from 'phaser';
+import { Ink } from './kai/ink';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
 
 const N = 28, TURNS = 1.55;
 const STYLE = {
@@ -14,14 +16,14 @@ const sstep = (a: number) => { const t = Math.max(0, Math.min(1, a)); return t *
 export interface DragonInput { dt: number; clock: number; x: number; y: number; sc: number; form: 1 | 2 | 3; amount: number; vx: number; vy: number; aimX: number; aimY: number; fly: boolean; dash: boolean; reduced: boolean; crowded: boolean }
 
 export class OverdriveDragon {
-  private readonly rear: Phaser.GameObjects.Graphics; private readonly front: Phaser.GameObjects.Graphics; private readonly head: Phaser.GameObjects.Image; private readonly limb: Phaser.GameObjects.Image; private readonly tail: Phaser.GameObjects.Image; private limbT = 0; private lastRight = true;
+  private readonly rear: Ink; private readonly front: Ink; private readonly head: Phaser.GameObjects.Image; private readonly limb: Phaser.GameObjects.Image; private readonly tail: Phaser.GameObjects.Image; private limbT = 0; private lastRight = true;
   private readonly cx = new Float32Array(N); private readonly cy = new Float32Array(N); private readonly px = new Float32Array(N); private readonly py = new Float32Array(N);
   private readonly wh: number[][] = [[], []]; private col = { fill: [255, 104, 18], edge: [255, 214, 120] }; private fresh = true;
   private spin = 0; private flyMix = 0; private lunge = 0; private lx = 0; private ly = 0; private jaw = 0; private bolts: number[][] = []; private boltT = 0; private lastForm = 0; private aim = 0;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
-    this.rear = scene.add.graphics().setDepth(9.0).setBlendMode(Phaser.BlendModes.ADD);
-    this.front = scene.add.graphics().setDepth(11.3).setBlendMode(Phaser.BlendModes.ADD);
+    ensureKaiTextures(scene); this.rear = new Ink(scene, 9.0, 110);
+    this.front = new Ink(scene, 11.3, 110);
     this.limb = scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setVisible(false).setOrigin(0.04, 0.5).setDepth(9.04);
     this.tail = scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setVisible(false).setOrigin(0.97, 0.5).setDepth(9.0);
     this.head = scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setVisible(false).setOrigin(0.3, 0.55);
@@ -34,7 +36,7 @@ export class OverdriveDragon {
   update(i: DragonInput) {
     const { dt, clock, sc } = i;
     if (i.amount < 0.02) { if (this.head.visible) this.hide(); return; }
-    this.rear.clear(); this.front.clear();
+    this.rear.begin(); this.front.begin();
     const st = STYLE[i.form], key = KEYS[i.form], cy0 = i.y - 34 * sc, A = i.amount;
     if (this.lastForm !== i.form) { if (this.lastForm === 0) this.col = { fill: [...st.fill], edge: [...st.edge] }; this.lastForm = i.form; }
     for (let k = 0; k < 3; k++) { this.col.fill[k] += (st.fill[k] - this.col.fill[k]) * Math.min(1, dt * 6); this.col.edge[k] += (st.edge[k] - this.col.edge[k]) * Math.min(1, dt * 6); }
@@ -69,25 +71,26 @@ export class OverdriveDragon {
       let qx = -ty, qy = tx; if (qy < 0) { qx = -qx; qy = -qy; } const bl = 0.5 * (1 - this.flyMix * 0.6); qx *= 1 - bl; qy = qy * (1 - bl) + bl; const ql = Math.hypot(qx, qy) || 1; nx[n] = qx / ql; ny[n] = qy / ql; wd[n] = w; L.push(this.px[n] + nx[n] * w / 2, this.py[n] + ny[n] * w / 2); Rr.push(this.px[n] - nx[n] * w / 2, this.py[n] - ny[n] * w / 2);
     }
     const alpha = A * (i.crowded ? 0.75 : 1), a0 = st.alpha * alpha;
-    for (let n = 1; n < vis; n++) {
-      const g = Math.sin(this.aim + (n / (N - 1)) * TURNS * 6.2832 + this.spin) > 0 && this.flyMix < 0.5 ? this.front : this.rear, n2 = n * 2, p2 = (n - 1) * 2;
-      if (g === this.rear) { g.fillStyle(fillC, a0); g.fillTriangle(L[p2], L[p2 + 1], L[n2], L[n2 + 1], Rr[n2], Rr[n2 + 1]); g.fillTriangle(L[p2], L[p2 + 1], Rr[n2], Rr[n2 + 1], Rr[p2], Rr[p2 + 1]); }   // only the far half of the coil is tinted; the near half is a bare stroke so Kai stays fully visible
-      const ea = (g === this.front ? 0.42 : 0.6) * alpha, fade = 1 - n / (N * 1.2);
-      g.lineStyle(1.5, edgeC, ea * fade); g.lineBetween(L[p2], L[p2 + 1], L[n2], L[n2 + 1]); g.lineBetween(Rr[p2], Rr[p2 + 1], Rr[n2], Rr[n2 + 1]);
-      if (n % 2 === 0) { g.lineStyle(1, edgeC, 0.16 * alpha * fade); g.lineBetween(L[p2], L[p2 + 1], Rr[n2], Rr[n2 + 1]); }   // scale tick
-      if (n % 2 === 1 && n > 2) { const sw = wd[n] * 0.3 + 3 * sc; g.fillStyle(edgeC, (g === this.front ? 0.18 : 0.38) * alpha * fade); g.fillTriangle(L[p2], L[p2 + 1], L[n2], L[n2 + 1], (L[p2] + L[n2]) / 2 + nx[n] * sw * 0.9, (L[p2 + 1] + L[n2 + 1]) / 2 + ny[n] * sw * 0.9); }   // dorsal spine
+    for (let n = 1; n < vis; n++) {   // smooth tube segments (film), engraved contours (edge) and soft dorsal spines; the near half of the coil is barely tinted so Kai stays fully visible
+      const near = Math.sin(this.aim + (n / (N - 1)) * TURNS * 6.2832 + this.spin) > 0 && this.flyMix < 0.5, g = near ? this.front : this.rear, n2 = n * 2, p2 = (n - 1) * 2, fade = 1 - n / (N * 1.2);
+      const w = (wd[n] + wd[n - 1]) * 0.5, ux = this.px[n] - this.px[n - 1], uy = this.py[n] - this.py[n - 1], ul = Math.hypot(ux, uy) || 1, ex = (ux / ul) * 1.5, ey = (uy / ul) * 1.5;
+      g.line(KX.film, this.px[n - 1] - ex, this.py[n - 1] - ey, this.px[n] + ex, this.py[n] + ey, w, { tint: fillC, a: a0 * (near ? 1.3 : 4.4) * fade });
+      const ea = (near ? 0.42 : 0.62) * alpha * fade;
+      g.line(KX.edge, L[p2], L[p2 + 1], L[n2], L[n2 + 1], 7 * sc, { tint: edgeC, a: ea });
+      g.line(KX.edge, Rr[p2], Rr[p2 + 1], Rr[n2], Rr[n2 + 1], 6 * sc, { tint: edgeC, a: ea * 0.7 });
+      if (n % 2 === 1 && n > 2) { const sw = wd[n] * 0.3 + 3 * sc, mx = (L[p2] + L[n2]) / 2, my = (L[p2 + 1] + L[n2 + 1]) / 2; g.line(KX.streak, mx - nx[n] * 1.5, my - ny[n] * 1.5, mx + nx[n] * sw, my + ny[n] * sw, 4 * sc, { tint: edgeC, a: (near ? 0.3 : 0.5) * alpha * fade }); }
     }
     // spine of light along the centre line
     
     // ---- whiskers (lagging, spring-driven) and Cometheart arcs
     if (st.whisk && !i.reduced) for (let k = 0; k < 2; k++) {
       const arr = this.wh[k], dir = k === 0 ? -1 : 1, hxw = hx - Math.cos(this.aim) * 6 * sc, hyw = hy + 2 * sc; if (arr.length === 0) for (let q = 0; q < 12; q++) arr.push(hxw, hyw);
-      let ax = hxw, ay = hyw; this.front.lineStyle(1.2, edgeC, 0.55 * alpha);
-      for (let q = 0; q < 6; q++) { const tgx2 = ax - Math.cos(this.aim + dir * 0.9) * 10 * sc + Math.sin(clock * 2 + q + k) * 1.5, tgy2 = ay + 4 * sc + dir * 3 * sc; const kk = Math.min(1, dt * (16 - q * 1.5)); arr[q * 2] += (tgx2 - arr[q * 2]) * kk; arr[q * 2 + 1] += (tgy2 - arr[q * 2 + 1]) * kk; this.front.lineBetween(ax, ay, arr[q * 2], arr[q * 2 + 1]); ax = arr[q * 2]; ay = arr[q * 2 + 1]; }
+      let ax = hxw, ay = hyw;
+      for (let q = 0; q < 6; q++) { const tgx2 = ax - Math.cos(this.aim + dir * 0.9) * 10 * sc + Math.sin(clock * 2 + q + k) * 1.5, tgy2 = ay + 4 * sc + dir * 3 * sc; const kk = Math.min(1, dt * (16 - q * 1.5)); arr[q * 2] += (tgx2 - arr[q * 2]) * kk; arr[q * 2 + 1] += (tgy2 - arr[q * 2 + 1]) * kk; this.front.line(KX.edge, ax, ay, arr[q * 2], arr[q * 2 + 1], 6 * sc, { tint: edgeC, a: 0.6 * alpha * (1 - q / 7) }); ax = arr[q * 2]; ay = arr[q * 2 + 1]; }
     }
     if (st.bolts && !i.reduced) {
       this.boltT -= dt; if (this.boltT <= 0) { this.boltT = 0.11; this.bolts = []; for (let q = 0; q < 2; q++) { const n = 2 + Math.floor(Math.random() * Math.max(1, vis - 4)), a = Math.random() * 6.28, pts = [this.px[n], this.py[n]]; for (let z = 1; z <= 3; z++) pts.push(pts[0] + Math.cos(a) * z * 11 * sc + (Math.random() - 0.5) * 8 * sc, pts[1] + Math.sin(a) * z * 8 * sc + (Math.random() - 0.5) * 8 * sc); this.bolts.push(pts); } }
-      this.front.lineStyle(1.4, 0xffffff, 0.7 * alpha); for (const b of this.bolts) for (let z = 0; z < 3; z++) this.front.lineBetween(b[z * 2], b[z * 2 + 1], b[z * 2 + 2], b[z * 2 + 3]);
+      for (const b of this.bolts) for (let z = 0; z < 3; z++) this.front.line(KX.bolt, b[z * 2], b[z * 2 + 1], b[z * 2 + 2], b[z * 2 + 3], 7 * sc, { tint: edgeC, a: 0.75 * alpha });
     }
     // ---- head (ImageGen art): leads the chain, mirrors to face its travel, opens the jaws on strikes
     const fwx = hx - this.px[3], fwy = hy - this.py[3], right = this.lunge > 0.3 ? tgx >= 0 : Math.abs(Math.cos(this.aim)) > 0.3 ? Math.cos(this.aim) > 0 : this.lastRight, ang = Math.atan2(fwy, Math.abs(fwx) + 4) * 0.55 * (right ? 1 : -1);
@@ -109,6 +112,7 @@ export class OverdriveDragon {
       const th = Math.atan2(-ay * 0.5 + 0.45 + Math.sin(clock * 2.1) * 0.12, -ax * 0.9 + (Math.abs(ax) < 0.3 ? (this.lastRight ? -0.6 : 0.6) : 0)), left = Math.cos(th) < 0, tw = 105 * sc * (0.55 + 0.45 * A) * (this.flyMix > 0.5 ? 1.2 : 1);
       this.tail.setTexture(tk(Math.floor(clock * 5) % 4)).setVisible(true).setPosition(Math.round(bx), Math.round(by)).setScale((tw / this.tail.width) * (left ? 1 : -1), tw / this.tail.width).setRotation(left ? th - Math.PI : th).setAlpha(0.85 * alpha).setDepth(ay < -0.5 && this.flyMix < 0.5 ? 11.3 : 9.0);
     } else this.tail.setVisible(false);
+    this.rear.end(); this.front.end();
     this.lastRight = right; this.fresh = false;
   }
   destroy() { this.rear.destroy(); this.front.destroy(); this.head.destroy(); this.limb.destroy(); this.tail.destroy(); }

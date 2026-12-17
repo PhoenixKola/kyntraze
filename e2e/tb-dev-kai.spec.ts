@@ -9,7 +9,9 @@ const ONLY = process.env.TB_ONLY ? new RegExp(process.env.TB_ONLY) : null;
 const sim = (page: Page, f: string) => page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
 const CLIP = { x: 200, y: 80, width: 1000, height: 560 };
 
-interface Move { id: string; form: 0 | 1 | 2 | 3; foes?: [string, number, number][]; key?: string; hold?: number; shots: number[]; pre?: string; aim?: [number, number]; reveal?: boolean }
+interface Move { id: string; form: 0 | 1 | 2 | 3; foes?: [string, number, number][]; key?: string; hold?: number; shots: number[]; pre?: string; aim?: [number, number]; reveal?: boolean; seq?: Step[] }
+/** a timed input or sim poke during the strip (ms from the move start): a key press held for `hold` ms, or sim code */
+interface Step { at: number; key?: string; hold?: number; js?: string }
 const EAST: [string, number, number][] = [['pursuer', 170, 0], ['bruiser', 260, -30], ['pursuer', 330, 40], ['pursuer', 230, 70]];
 const RING: [string, number, number][] = [['pursuer', 120, -40], ['bruiser', -130, 30], ['pursuer', 60, 140], ['pursuer', -40, -150], ['bruiser', 200, 90]];
 const MOVES: Move[] = [
@@ -44,11 +46,17 @@ const MOVES: Move[] = [
   { id: 'f3-ult', form: 3, foes: RING, pre: 'ult', key: 'KeyR', shots: [200, 450, 600, 950, 1350, 1600, 1750, 1950, 2300, 2700] },
   { id: 'f0-ult', form: 0, foes: RING, pre: 'ult', key: 'KeyR', shots: [450, 950, 1350, 1750, 2000] },
   { id: 'f2-od', form: 2, foes: EAST, pre: 'od', key: 'KeyG', shots: [150, 500, 1000, 2000] },
+  ...([1, 2, 3] as const).map(f => ({ id: `f${f}-od-full`, form: f, foes: EAST, pre: 'od', key: 'KeyG', seq: [{ at: 1500, key: 'KeyD', hold: 600 }, { at: 2400, key: 'KeyA', hold: 500 }, { at: 3200, key: 'KeyQ', hold: 60 }, { at: 4300, js: 's.player.odT = 0.25;' }],
+    shots: [120, 350, 700, 1200, 1700, 2000, 2600, 3000, 3500, 4100, 4500, 4800, 5300, 6000] })),
+  ...([0, 1, 2, 3] as const).map(f => ({ id: `f${f}-fly`, form: f, seq: [{ at: 0, key: 'AltLeft', hold: 60 }, { at: 800, key: 'KeyD', hold: 900 }, { at: 1800, key: 'KeyW', hold: 500 }, { at: 2500, key: 'KeyA', hold: 400 }, { at: 3200, key: 'AltLeft', hold: 60 }],
+    shots: [150, 400, 700, 1000, 1300, 1600, 2000, 2300, 2700, 3000, 3350, 3600, 4000] })),
+  ...([0, 3] as const).map(f => ({ id: `f${f}-dash`, form: f, seq: [{ at: 0, key: 'KeyD', hold: 700 }, { at: 200, key: 'ShiftLeft', hold: 60 }], shots: [150, 250, 320, 400, 500, 650, 900] })),
+  { id: 'f3-evade', form: 3, foes: [['pursuer', 50, 0]], pre: 's.player.invulnerable = 0; s.player.evadeCooldown = 0; for (const e of s.enemies) { e.attackCd = 0; e.damage = 5; }', shots: [100, 250, 400, 600, 900, 1300] },
 ];
 
 async function reset(page: Page, m: Move) {
   await sim(page, `s.enemies.length = 0; s.enemyShots.length = 0; s.spawnTimer = 1e9; s.nextFlanker = 1e9; s.cast = null; s.cinema = null; const p = s.player;
-    p.hp = p.maxHp = 9000; p.invulnerable = 1e9; p.attackClock = 1e9; p.x = 900; p.y = 760; p.vx = 0; p.vy = 0; p.form = ${m.form}; p.drive = 100; p.sigCd = 0; p.beamCooldown = 0; p.sphereCooldown = 0; p.qCooldown = 0; p.riftCooldown = 0; p.odT = 0;
+    p.hp = p.maxHp = 9000; p.invulnerable = 1e9; p.attackClock = 1e9; p.x = 900; p.y = 760; p.vx = 0; p.vy = 0; p.form = ${m.form}; p.drive = 100; p.sigCd = 0; p.beamCooldown = 0; p.sphereCooldown = 0; p.qCooldown = 0; p.riftCooldown = 0; p.odT = 0; p.flyT = 0;
     s.cometUnlocked = true; s.apexUnlocked = true; s.apexGate = 0;`);
 }
 test('Kai: every move, timed frames', async ({ page }) => {
@@ -70,12 +78,14 @@ test('Kai: every move, timed frames', async ({ page }) => {
     const dir = shotDir(TAG, m.id), t0 = Date.now(); let held = false;
     if (m.reveal) { const to = +m.pre!.slice(2); await page.evaluate(async to => { const F = await import('/src/sim/FormSystem.ts' as string); const s = (window as unknown as { __KYNT_QA__: { sim: () => unknown } }).__KYNT_QA__.sim(); const t = s as { apexSeen: number; cometSeen: number }; t.apexSeen = 0; t.cometSeen = 0; F.activateForm(s, to); }, to); }
     else if (m.key) { await page.keyboard.down(m.key); held = true; if (!m.hold) { await page.waitForTimeout(60); await page.keyboard.up(m.key); held = false; } }
+    const seqDone = (async () => { for (const q of m.seq ?? []) { const w = q.at - (Date.now() - t0); if (w > 0) await page.waitForTimeout(w); if (q.js) await sim(page, q.js); if (q.key) { await page.keyboard.down(q.key); const k = q.key; void page.waitForTimeout(q.hold ?? 60).then(() => page.keyboard.up(k)); } } await page.waitForTimeout(800); })();
     for (const at of m.shots) {
       const wait = at - (Date.now() - t0); if (wait > 0) await page.waitForTimeout(wait);
       if (held && m.hold && Date.now() - t0 >= m.hold) { await page.keyboard.up(m.key!); held = false; }
       await page.screenshot({ path: join(dir, `t${String(at).padStart(4, '0')}.png`), clip: CLIP });
     }
     if (held) await page.keyboard.up(m.key!);
+    await seqDone;
     log[m.id] = await sim(page, 'return { form: s.player.form, cast: s.cast && s.cast.kind, events: s.abilityEvents.slice(-14).map(e => e.kind + (e.n !== undefined ? ":" + e.n : "")) };');
     await page.waitForTimeout(1200);
   }

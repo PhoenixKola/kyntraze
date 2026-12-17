@@ -16,7 +16,7 @@ export interface CombatFxInput { dt: number; state: GameState; hero: Phaser.Game
 
 export class KaiCombatFx {
   private pops: Pop[] = []; private free: Phaser.GameObjects.Image[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private readonly pool: FxPool;
-  private last = 0; private clock = 0; private dragonA = 0; private lx = 0; private ly = 0; private side = 1; private trailClock = 0; private fresh = true; private dashWas = false; private px = 0; private py = 0;
+  private last = 0; private clock = 0; private dragonA = 0; private lx = 0; private ly = 0; private side = 1; private fresh = true; private dashWas = false; private px = 0; private py = 0;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     this.g = scene.add.graphics().setDepth(11.6).setBlendMode(Phaser.BlendModes.ADD);
@@ -48,7 +48,7 @@ export class KaiCombatFx {
         this.shake(320, 0.006, red); this.dragonA = Math.max(this.dragonA, 0.05); this.dragon.strike(e.x + 40 * sc, e.y - 40 * sc, 1.2); break;
       }
       // P03: flight launch, wake and landing are drawn by the shared FlightFx layer (flightFx.ts)
-      case 'od_end': this.pool.spawn({ key: KX.rimM, x: e.x, y: e.y + 6, depth: 3.7, blend: 'add', tint: kaiStyle(f).mid, life: 0.45, s0: (120 * sc) / 124, s1: 0.2, a0: 0.5, a1: 0 }); break;
+      case 'od_end': this.pool.spawn({ key: KX.rimM, x: e.x, y: e.y + 6, depth: 3.7, blend: 'add', tint: kaiStyle(f).mid, life: 0.45, s0: (120 * sc) / 124, s1: 0.2, a0: 0.3, a1: 0 }); break;
       case 'form_shift': this.shake(160, 0.003, red); break;   // Pass B: the burst is the shared reveal layer's (revealFx), one layer per beat
       case 'beam_fire': case 'comet_fire': case 'rift_fire': case 'dragon_launch': {
         if (!od) break; const c = o.state.cast, a = c ? Math.atan2(c.dirY, c.dirX) : 0, h = o.hand?.m ?? e;
@@ -76,14 +76,12 @@ export class KaiCombatFx {
     // ---- Primal Overdrive: the spectral dragon coils around Kai, follows with lag, leans into movement
     const od = active && p.odT > 0, want = od ? (p.odT < 1.2 ? 0.9 * (p.odT / 1.2) : 0.9) : 0; this.dragonA += (want - this.dragonA) * Math.min(1, dt * 5);
     if (this.fresh) { this.lx = h.x; this.ly = h.y; this.px = h.x; this.py = h.y; this.fresh = false; }
-    const vx = dt > 0 ? (h.x - this.px) / dt : 0, vy = dt > 0 ? (h.y - this.py) / dt : 0, sp = Math.hypot(vx, vy); this.px = h.x; this.py = h.y;
+    const vx = dt > 0 ? (h.x - this.px) / dt : 0, vy = dt > 0 ? (h.y - this.py) / dt : 0; this.px = h.x; this.py = h.y;
     this.lx += (h.x - this.lx) * Math.min(1, dt * 11); this.ly += (h.y - this.ly) * Math.min(1, dt * 11);
     if (Math.abs(vx) > 40) this.side += ((vx > 0 ? 1 : -1) - this.side) * Math.min(1, dt * 7); else if (c?.kind === 'signature' || s.hx.strike) this.side += ((s.aim.x >= 0 ? 1 : -1) - this.side) * Math.min(1, dt * 3);
     const dm = o.facing === 'east' ? { x: 1, y: 0 } : o.facing === 'west' ? { x: -1, y: 0 } : o.facing === 'north' ? { x: 0, y: -1 } : o.facing === 'south' ? { x: 0, y: 1 } : (s.aim.x || s.aim.y) ? s.aim : { x: 1, y: 0 };
     this.dragon.update({ dt, clock: this.clock, x: h.x, y: h.y, sc, form: f as 1 | 2 | 3, amount: this.dragonA / 0.9, vx, vy, aimX: dm.x, aimY: dm.y, fly: p.flyT > 0, dash: p.dashRemaining > 0, reduced: o.reduced, crowded: o.crowded });
     if (this.dragonA > 0.02) {
-      // movement: claw-mark streaks behind Kai
-      this.trailClock -= dt; if (sp > 120 && this.trailClock <= 0 && !o.reduced) { this.trailClock = 0.11; const a = Math.atan2(vy, vx); this.pop(this.fr(f, 'claw', 0, 3), h.x - Math.cos(a) * 24, h.y - 30 * sc - Math.sin(a) * 24, 70 * sc, 120 * sc, 0.3, { rot: a + 0.15, a: 0.3, ox: 1, oy: 0.5, depth: 9.0 }); }
       if (p.dashRemaining > 0 && !this.dashWas && !o.reduced) this.pop(this.fr(f, 'head', 0, 3), h.x, h.y - 30 * sc, 120 * sc, 220 * sc, 0.35, { rot: Math.atan2(p.dashDy, p.dashDx), ox: 0.2, a: 0.8 });
     }
     this.dashWas = p.dashRemaining > 0; this.pool.update(dt);
