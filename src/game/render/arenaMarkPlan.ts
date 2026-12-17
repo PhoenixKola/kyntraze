@@ -3,7 +3,6 @@ import type { CharacterId } from '../../characters/catalog';
 import type { ArenaId } from '../../content/arenas';
 import type { GameState } from '../../sim/GameState';
 import { REN, SORA } from '../../content/heroKits';
-import { SPHERE } from '../../content/abilities';
 import { CRUCIBLE, RISE } from '../../content/kaiKit';
 import type { FxSpawn } from './fxPool';
 const vfxKey = (n: string, solar: boolean) => `vfx-${n}-${solar ? 's' : 'b'}`;   // same key contract as fxPool (kept here so this file stays Phaser-free and unit-testable)
@@ -32,7 +31,7 @@ export function planMarks(s: GameState, afterAbility: number, afterEnemy: number
     switch (e.kind) {
       case 'bloodstar_slam': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: REN.r.radius * s.mods.sphereRadius, rot: (e.id * 0.7) % 6.28, hero, life: 12, strong: true }); break;
       case 'rush_strike': plans.push({ kind: 'scorch', x: e.x, y: e.y + 8, radius: 36 * s.mods.beamWidth, rot: e.id, hero, life: 6, strong: false }); break;
-      case 'sphere_burst': { const b = s.blasts.find(q => Math.abs(q.x - e.x) < 2 && Math.abs(q.y - e.y) < 2); plans.push({ kind: 'scorch', x: e.x, y: e.y + 4, radius: (b?.radius ?? SPHERE.radius * s.mods.sphereRadius) * 0.8, rot: 0, hero, life: 9, strong: true }); break; }
+      // sphere_burst: Kai's Nova Bloom leaves its own short fracture marks (AbilityFx); no long pixel scorch on top
       case 'horizon_burst': plans.push({ kind: 'crack', x: e.x, y: e.y + 6, radius: SORA.r.radius * s.mods.sphereRadius * 0.9, rot: (e.id * 0.9) % 6.28, hero, life: 8, strong: false }); break;
       case 'lance_fire': { const c = s.hx.act; if (c && c.act === 'celestial_lance') plans.push({ kind: 'lane', x: c.sx, y: c.sy + 10, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3.5, strong: true }); break; }
       case 'beam_fire': { const c = s.cast; if (c && c.kind === 'beam') plans.push({ kind: 'lane', x: s.player.x + c.dirX * 30, y: s.player.y + 12 + c.dirY * 30, radius: c.len, rot: Math.atan2(c.dirY, c.dirX), hero, life: 3, strong: false }); break; }
