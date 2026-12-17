@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { MusicDirector, MUSIC_CUES, STINGERS, musicUrl } from '../game/audio/music';
+import { LOG_CAP, MusicDirector, MUSIC_CUES, STINGERS, musicUrl } from '../game/audio/music';
 import { AbilityAudio, UI_SOUNDS, uiSoundUrl, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
 import { migrateSave, DEFAULT_SETTINGS } from '../sim/SaveSystem';
 import { makeState } from '../sim/GameState';
@@ -34,6 +34,10 @@ describe('B16 music director', () => {
   it('stinger plays on top without touching the current cue; duck sets a level', async () => {
     const { ctx, m } = mk(); m.setCue('gloam'); await m.preload(['stinger_boss']); await tick(); m.stinger('stinger_boss'); expect(m.cue).toBe('gloam'); expect(ctx.sources.filter(s => s.started)).toHaveLength(2);
     m.setDuck(0.1); expect(ctx.gains.some(g => g.gain.targets.includes(0.1))).toBe(true);
+  });
+  it('P07: the QA log keeps only the latest entries over a long session', async () => {
+    const { m } = mk(); await m.preload(['stinger_levelup']); for (let i = 0; i < LOG_CAP * 3; i++) m.stinger('stinger_levelup');
+    m.setCue('gloam'); await tick(); expect(m.log).toHaveLength(LOG_CAP); expect(m.log.at(-1)).toBe('gloam');
   });
 });
 
