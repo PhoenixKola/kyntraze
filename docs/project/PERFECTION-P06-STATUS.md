@@ -69,3 +69,95 @@ One CLI, `scripts/art/clipstage.py` (`list`, `render-rig`, `render-astra`, `rend
 | Results screen victory/defeat pose now centres on the clip's ground origin, so a widened clip no longer shifts the hero. Every other reader already resolves per-clip frame and origin (audited: Rush, Nexus, Tactics, Legends, Convergence, Arena, loading, party select; every published clip carries its own frame and origin). | `src/app/ui/ResultsScreen.tsx` |
 
 In use (`test-results/p06/m2-inuse`, `e2e/p06-dev-m2.spec.ts` 3/3): Rush Vex runs south on the 170 px Run (dagger whole), Rush Astra dashes on the re-timed Dash, Nexus Vex avatar walks on the widened Walk; no errors or failed requests. `npm run characters:check` 99 passed, typecheck clean.
+
+## M3 — hero art (`c805803`)
+
+| Edit | Where |
+|---|---|
+| Every hero clip re-rendered or grown so nothing touches a frame edge: Kai all forms and facings, Ren/Sora/Vex east, west and north, the south Deaths of Kai F1, Ren F1/F2 and Vex F1 (new `--pad-right`, `KAI_PAD_RIGHT` in the four south rigs). Eight clips whose new render did not contain the shipped frame (Kai F2 east Dash, Ren west Death, Ren F1/F2 and Sora F1/F2 north Takeoff, Ren F2 west Hurt, Vex west Death) are published on the union of both frames, shipped pixels kept. | `public/art/{kai,ren,sora,vex}*`, art-tree twins, `clipstage.py` (`union`, `--pad-right`) |
+| Astra: a new in-between pose sheet (sheet 9, ImageGen, three looks x three facings, west mirrored) adds a stagger, knee, tip and settle to Death, a rise and wave to Victory, and two float poses to the hover Fly (was one pose held). Published with `--pixels replace` to all 12 sets; frame counts, fps and events unchanged. | `art/characters/astra/poses/*/*/astra-*-p9.png`, `frames.json` (additions only), `rig/clips.py` |
+| Outfits re-derived after each publish; the two Kai Form I outfits' Tactics sheets were stale (164 px vs 173) and are now current. | `public/art/outfits/*` |
+
+Triage (`test-results/p06/triage-final`): `edge-touch` 839 (M0) → 506 (M2) → **0** in every base and outfit folder. The remaining flags (`identical-run>=3` 2,080, `few-unique-frames` 434) are deliberate holds: anticipation and impact holds, Death terminal holds, single-frame Idle/Guard stances. Reviewed as shipped-vs-staged strips at 3x for every published clip (`test-results/p06/m3-review`) and in real scenes at 1x (`final-dev/m2-*`). `parts/` untouched (ren/vex rebuild hazard checked), `handAnchors.ts` and `public/art/*-anchors.json` byte-identical to `p06-baseline`.
+
+## M4 — companions, creatures, rivals, bosses (`c805803`, `c6d4012`)
+
+| Asset | Finding | Remedy |
+|---|---|---|
+| Companion growth sheets (dragon, fox, phoenix, guardian, Orvath; 32 sheets) | Corners cut where the cutter read outside the magenta source; pivots drifted after re-centring. | `process_b68.py` pads each source with magenta, cuts with a margin, drops components whose centre lies in a neighbouring cell, and pins the pivot to the shipped manifest. |
+| Enemy death strips (Aegis, Flanker) and six realm-mob death frames | Flying shards sliced by the canvas top edge. | `b23-death-slice.py` drops detached pieces under 600 px that touch an edge (bodies and floor debris kept); regenerated. |
+| Warden, Seraph, six enemy sheets, 32 Beasts species, 26 NPCs, 13 guardians, rival bodies, transformations, fusions | Scanned per frame: no empty frames, no edge cuts. Rival bust portraits touch their sides by design (masked). | none |
+| Beasts rigs | `p04-dev-beasts-rig` (skinned creatures in real battles) passes on the final build; lifecycle in M7. | none |
+
+## M5 — cross-mode integration and VFX (`75f689f`)
+
+**VFX contract.** `src/presentation/vfxCatalog.ts` (pure data): 26 groups covering all 1,425 effect images (`art/fx`, enemy and boss effects, companion fusion art). Each group states families (anticipation, aura, projectile, contact, aftermath, travel, transformation, fusion, companion, UI), blend, pivot, end behaviour, variants, owner and actual consumers; per-hero choices stay in the registered character data. `vfxCatalog.test.ts` fails on an uncatalogued image, an empty group, a consumer that does not exist or no longer references its art, an additive group no consumer draws additively, and any soft effect whose border carries a lit run of 6+ px. Exceptions are measured (pixel art: under 12 % partial alpha or under 60 px) or named (beam tiles, layered spectral parts, boss telegraph geometry). Fixture covers the rule both ways.
+
+**Effect corrections (88 files).** Additive art on black whose glow ran into the image edge now fades to black at the border (20, Kai Overdrive, Kai presence, Ren eclipse heads). Painted glows with alpha fade to transparent, and pieces of neighbouring grid paintings are dropped (68: five fusion crest/wrap/flare sets and the Orvath burst, Ren/Vex dust, ground ring, pillar, supernova and impact bursts, core accents, ultimate and rival pillars, meteors, streaks, Astra swirl and shards). The four source slicers apply the same step so a rebuild keeps it. Before/after: `test-results/p06/m5-*.png`.
+
+**Cross-mode matrix (final art, dev server, real consumers).**
+| Context | Spec | Result |
+|---|---|---|
+| Rush | `p05-dev-rushrun` (1280, 640), `p05c-dev-rush-coop` (4 sizes + online two-browser), `p06-dev-m2`, `p06-dev-outfits` (8), `p06-dev-packs` (4) | pass |
+| Tactics | `p04-dev-tactics` (Kai film), Tactics district | pass |
+| Legends | `p04-dev-legends-actors` (Astra units), Legends district | pass |
+| Convergence | `p04-dev-convergence-replay` (same log, same ticks, same picture) | pass |
+| Beasts | `p04-dev-beasts-rig`, `p06-dev-lifecycle` | pass |
+| Arena | `p04-dev-arena-forms` (all five heroes) | pass |
+| Nexus | `p05c-dev-districts` (7), `p05c-dev-residents` (every hero Walk, hosts, Sanctuary, lifecycle) | pass |
+
+31 P04/P05/P05c tests plus 17 P06 tests, all passing; Ren's Form II fox in all facings (`p04-dev-renfox`) included.
+
+## M6 — packaging and load (`fc7ebee`)
+
+`scripts/art/packs.py` packs the folders the production traces show Rush fetching one file at a time (hero sheets per form and facing, outfits, companion sheets, effect families, `b22`, enemy deaths) into lossless WebP pages: 96 packs, 2,764 files, 204.5 MB of PNG → 149 pages, 131.7 MB, max 4096 px, pixel round-trip verified, lock file of source hashes (`packs.test.ts` fails on a stale pack; clipstage rebuilds after a publish). `BootScene` (production builds, or `?packs` in dev) fetches the index, then each page once, cuts every rectangle with `createImageBitmap(..., premultiply)` and registers it under its original key: consumers, frame geometry and anchors are unchanged. A failed or undecodable page falls back to the loose files (test: 42 pages aborted or corrupted, zero texture misses). Kai base sheets load only when a fighter needs them (D06). Grid-uploaded texels equal the loose files (max diff ≤ 1).
+
+Production trace, same machine and seed as M0 (`test-results/p06/m6-final`):
+| Case | session visual req M0 → final | visual MB | HUD cold s | HUD warm s |
+|---|---|---|---|---|
+| astra | 1145 → 224 (−80 %) | 77.0 → 49.9 (−35 %) | 16.6 → 4.3 | 7.8 → 2.2 |
+| kai | 1329 → 288 (−78 %) | 96.3 → 70.3 (−27 %) | 14.6 → 3.3 | 7.8 → 3.1 |
+| ren | 1295 → 267 (−79 %) | 82.9 → 61.2 (−26 %) | 11.7 → 3.9 | 7.8 → 4.1 |
+| vex | 1367 → 255 (−81 %) | 83.2 → 60.9 (−27 %) | 12.3 → 3.1 | 7.7 → 3.0 |
+| astra + kai | 1732 → 398 (−77 %) | 126.9 → 87.0 (−31 %) | 10.7 → 3.9 | 11.3 → 3.8 |
+| ren + sora | 1778 → 395 (−78 %) | 112.2 → 83.0 (−26 %) | 14.1 → 4.0 | 10.9 → 4.2 |
+
+No page or console errors in any case. Title still loads only its entry script. Cost: the pages ship next to the loose files (other modes and the fallback read those), so the repository and the installer grow by ≈ 132 MB.
+
+## M7 — resource lifecycle (`04fe629`)
+
+Beasts rig ownership (D05) as committed: leases, LRU of 12 built meshes with full GL disposal, retryable failed loads, cancellable prewarm, context-loss replacement, no stale creature on URL change; fake-WebGL2 unit test counts every live object. Same document, four Beasts enter/battle/exit cycles: in battle `{leases 3, context, built 2, decoded 2}`, after every exit all 0, heap 30.8 → 31.3 MB. Production, three same-document cycles through all six games and the Nexus (`p05-prod-lifecycle`, final build): heap after the city 10.3 / 10.5 / 10.5 MB, 0 canvases, 0 sockets, 187 listeners each cycle. Nexus switches, leaving mid-load and missing art: `p05c-dev-residents` lifecycle passes.
+
+## M8 — final checks
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `typecheck:core` | clean |
+| `npm run test:smoke` | 8 groups passed |
+| `npm test` | 2,387 passed, 12 skipped, 0 failed |
+| `npm run characters:check` | passed (visual validator 0 issues; vfxCatalog, packs) |
+| P06 browser specs (dev) | 17/17 |
+| Cross-mode P04/P05/P05c | 31/31 |
+| Production trace / lifecycle | 6/6, 1/1 |
+
+## Gate matrix
+
+| Gate | Status | Evidence |
+|---|---|---|
+| P06-01 Baseline and census | PASS | M0: census, triage, traces, defect matrix D01–D09 |
+| P06-02 Metadata and validation | PASS | M1 contract and validator, fixture failures; vfxCatalog test |
+| P06-03 Reusable authoring | PASS | clipstage on legacy rigs (Vex, Ren, Kai, Sora) and Astra's frame-composed sets; familiar grid edit; documented in ART-PIPELINE.md |
+| P06-04 Hero body quality | PASS | D01–D03 fixed; every frame of every clip, outfit and facing triaged (edge-touch 0); every published change reviewed at 3x and in scene at 1x |
+| P06-05 Motion quality | PASS | D04 (Astra): Dash, Hurt re-timed; Death, Victory, Fly given in-between poses; other clips' holds reviewed as deliberate, not regenerated |
+| P06-06 Flight and fusion preservation | PASS | flight clips kept (Takeoff north grown, not redrawn); fusion art cleaned; Ren fox all facings, Arena forms, co-op and Nexus walks pass |
+| P06-07 Non-player art | PASS | Bond Art icons checked clean; companion growth re-cut, enemy death shards fixed, bosses, creatures, guardians, NPCs, rivals scanned; Beasts rigs in battle pass |
+| P06-08 Cross-mode integration | PASS | seven-context matrix above; anchors byte-identical |
+| P06-09 VFX asset quality | PASS | catalogue + test; 88 effects corrected |
+| P06-10 Packaging efficiency | PASS | −77 to −81 % visual requests, −26 to −35 % visual bytes, HUD 3–4 s |
+| P06-11 Readiness | PASS | identical texture-miss sets with and without packs, page failure fallback, no prod errors |
+| P06-12 Resource lifecycle | PASS | M7 |
+| P06-13 Compatibility | PASS | `handAnchors.ts` and anchor JSON unchanged; no sim, save or registry change; release-rule test (no fixture in production source) passes |
+| P06-14 Final quality and performance | PASS | final build traces, captures reviewed, full regression green |
+| P06-15 Delivery | PASS | local commits per milestone, guides updated, `stash@{0}` kept, no review folders committed, no push |
+
+Remaining in scope: none known. The ten Bond Art icons were scanned and viewed (framed medallions, no edge or alpha defect) and left unchanged; the ≈ 132 MB of pack pages is the accepted cost of keeping loose files as the source of truth.

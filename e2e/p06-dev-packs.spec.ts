@@ -58,3 +58,15 @@ for (const [hero, partner] of [['vex'], ['astra', 'kai'], ['ren', 'sora']] as [s
   expect(res.packed.miss).toEqual(res.loose.miss);
   expect(res.packed.images).toBeLessThan(res.loose.images * 0.6);
 });
+
+test('a failed or corrupt pack page falls back to its loose files (vex)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage();
+  let aborted = 0, corrupt = 0;
+  await page.route(/\/art\/packs\/vex[^/]*\.webp$/, route => { if ((aborted + corrupt) % 2) { corrupt++; return route.fulfill({ status: 200, contentType: 'image/webp', body: Buffer.from('not a webp') }); } aborted++; return route.abort(); });
+  const r = await run(page, true, 'vex'); await ctx.close();
+  const loose = await (async () => { const c = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const x = await run(await c.newPage(), false, 'vex'); await c.close(); return x; })();
+  report('packs-fallback-vex.json', { aborted, corrupt, packed: r, loose });
+  expect(aborted).toBeGreaterThan(0); expect(corrupt).toBeGreaterThan(0);
+  expect(r.errors.filter(e => !/Failed to load resource|ERR_FAILED|^\[packs\] art\/packs\/vex|^\[boot\] failed to load art\/packs\/vex/.test(e))).toEqual([]);   // the loader's own report of each failed page
+  expect(r.miss).toEqual(loose.miss);
+});

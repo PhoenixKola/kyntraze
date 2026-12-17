@@ -1,7 +1,7 @@
 /** P06 VFX production contract: every shipped effect image belongs to exactly one logical group, and each group states its families, how it is
  *  drawn and who draws it. Pure data (no Phaser, React, DOM or mode import) so tools, tests and any mode can read it; drawing, timing and disposal
  *  stay in the listed renderers, and per-hero choices stay in the registered character data (presentation.accents, render profiles).
- *  Checked by src/tests/characters/vfxCatalog.test.ts against the files on disk and the consumers' source. */
+ *  The vfxCatalog unit test checks it against the files on disk and the consumers' source. */
 
 /** what an effect does on screen */
 export type VfxFamily = 'anticipation' | 'aura' | 'projectile' | 'contact' | 'aftermath' | 'travel' | 'transformation' | 'fusion' | 'companion' | 'ui';

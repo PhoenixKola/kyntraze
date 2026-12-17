@@ -100,3 +100,14 @@ The P02 fixture run (see CHARACTER-FRAMEWORK.md, "Phase 02") added these per-mod
 - **Beasts (required):** `bundle.spot = { at, label, portrait? }`. Place it on the trial zone's walkable ground, at least 90 px from other spots and exits; registration refuses it otherwise. Point `SpeciesDef.art` at the echo's frame art.
 - **Arena:** set `AbilityDef.art` to the icon file; without it the slot's neutral base icon is used. The kit `accent` is the athlete's colour on the pitch.
 - **Before publishing:** run `e2e/p02-dev-fixture.spec.ts` with your hero composed the same way, then run `scripts/p02-separation.ts` against a production build.
+
+## Phase 06 additions to the checklist
+
+Tools and commands: ART-PIPELINE.md, "Production workflow (Phase 06)".
+
+- **Clips:** author and re-render through `scripts/art/clipstage.py` (stage, `diff`, dry-run `publish`, `--apply`). Never hand-copy sheets into several `public/art` folders; publishing re-derives outfits and rebuilds the Rush packs.
+- **Contract:** every clip resolves its own frame and ground origin through `src/presentation/clipContract.ts`; the visual validator (`npm run characters:check`) must report 0 issues for every form, facing, clip, outfit and companion stage.
+- **Headroom:** no body part may touch a frame edge (`python scripts/anim-triage.py OUT` reports `edge-touch`); widen the render with `--pad-*` rather than cropping.
+- **Effects:** register each new effect image in a `src/presentation/vfxCatalog.ts` group (families, blend, pivot, end, variants, owner, consumers). Painted glows fade before the image edge (`scripts/art/fx_edge_fade.py`); `vfxCatalog.test.ts` must pass.
+- **Load:** if the hero is Rush-critical, add its folders with `python scripts/art/packs.py plan` from a production trace, then `build`; `packs.test.ts` fails on a stale pack.
+- **Lifecycle:** a renderer that allocates GPU or decoded resources takes a lease and frees them on the last release (pattern: `src/beasts/rig/RigCreature.tsx`).

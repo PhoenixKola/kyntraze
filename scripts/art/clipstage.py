@@ -1,8 +1,9 @@
 """Stage, review and selectively publish hero animation clips (Phase 06 authoring tool). Nothing outside .art-stage/ changes without --apply.
 
   python scripts/art/clipstage.py list                                   recipes (hero form -> source tree -> public set)
-  python scripts/art/clipstage.py render-rig HERO FORM [--pad-left N] [--pad-top N] [--add CLIP ...]
-        layered legacy rigs (Ren, Vex; base, f1, f2; south facing): Blender render into .art-stage/rig-HERO-FORM-<stamp>
+  python scripts/art/clipstage.py render-rig HERO FORM [--dir south|east|west|north] [--pad-left N] [--pad-right N] [--pad-top N] [--add CLIP ...]
+        Blender rigs of Kai, Ren, Sora and Vex (every form; south plus the directional rigs): render into .art-stage/rig-HERO-FORM-<stamp>.
+        Pads widen the render canvas (renders are trimmed to content afterwards, so a pad never widens a frame by itself).
   python scripts/art/clipstage.py render-astra [--form base dom emp]    Astra's frame-composed sets (art/characters/astra/rig/clips.py)
   python scripts/art/clipstage.py diff STAGE                             per set and clip: geometry, pixel, seam and edge report + review strips
   python scripts/art/clipstage.py publish STAGE --clips edges|changed|A,B [--pixels keep|replace] [--max-seam N] [--apply]
