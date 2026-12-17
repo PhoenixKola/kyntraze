@@ -3,6 +3,7 @@ orvath_f0..f2.png (4x3 poses) -> public/art/fam/orvath_f<N>.webp (+ the orvath e
 orvath_fx.png (3x3) -> public/art/fam/fx_orvath_f<N>_<shot|burst|sigil>.webp ; orvath_fuse.png (3x3) -> public/art/fam/fuse_orvath_<wrap|crest|flare>.webp (middle row)"""
 import sys, os, json
 import numpy as np
+import importlib.util as _iu; _sp = _iu.spec_from_file_location('fx_edge_fade', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'scripts', 'art', 'fx_edge_fade.py')); fxfade = _iu.module_from_spec(_sp); _sp.loader.exec_module(fxfade)   # P06: border fade + spill drop
 from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 import importlib.util
@@ -32,11 +33,11 @@ if os.path.exists(p):
     for r in range(3):
         for c, kind in enumerate(['shot', 'burst', 'sigil']):
             s = tidy(flood(im.crop((c * W // 3, r * H // 3, (c + 1) * W // 3, (r + 1) * H // 3))), keep_streaks=False); s = s.crop(s.getbbox()); k = 320 / s.width
-            s = s.resize((320, max(1, round(s.height * k))), Image.LANCZOS); s.save(f'{PUB}/fx_orvath_f{r}_{kind}.webp', 'WEBP', quality=90, method=6, exact=True); print('fx', r, kind, s.size)
+            s = s.resize((320, max(1, round(s.height * k))), Image.LANCZOS); s = fxfade.fade_alpha_image(s) if (r, kind) == (2, 'burst') else s; s.save(f'{PUB}/fx_orvath_f{r}_{kind}.webp', 'WEBP', quality=90, method=6, exact=True); print('fx', r, kind, s.size)
 p = f'{SRC}/orvath_fuse.png'
 if os.path.exists(p):
     im = Image.open(p).convert('RGB'); W, H = im.size
     for c, kind in enumerate(['wrap', 'crest', 'flare']):
         a = np.asarray(im.crop((c * W // 3, H // 3, (c + 1) * W // 3, 2 * H // 3))).astype(np.float32)   # the Astral row is the shipped fusion look (one fusion art per companion; silver-teal sits between all three forms)
         al = np.clip(a.max(2) * 1.35 - 12, 0, 255); s = Image.fromarray(np.dstack([a, al]).astype(np.uint8), 'RGBA'); s = s.crop(s.getbbox()); k = 360 / s.width
-        s = s.resize((360, max(1, round(s.height * k))), Image.LANCZOS); s.save(f'{PUB}/fuse_orvath_{kind}.webp', 'WEBP', quality=88, method=6, exact=True); print('fuse', kind, s.size)
+        s = fxfade.fade_alpha_image(s.resize((360, max(1, round(s.height * k))), Image.LANCZOS)); s.save(f'{PUB}/fuse_orvath_{kind}.webp', 'WEBP', quality=88, method=6, exact=True); print('fuse', kind, s.size)

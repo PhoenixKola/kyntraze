@@ -2,6 +2,7 @@
 import os
 import numpy as np
 from PIL import Image
+import importlib.util as _iu; _sp = _iu.spec_from_file_location('fx_edge_fade', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'scripts', 'art', 'fx_edge_fade.py')); fxfade = _iu.module_from_spec(_sp); _sp.loader.exec_module(fxfade)   # P06: border fade + spill drop
 from scipy import ndimage as ndi
 
 VEX = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -111,6 +112,7 @@ def main():
         s = 256 / max(im.size)
         if s < 1:
             im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        if name in ("dust_puff", "ground_ring", "light_pillar", "supernova_ring"): im = fxfade.fade_alpha_image(im)
         im.save(os.path.join(PUB, "art", "fx", "ren", name + ".png"))
     print("sliced ok")
 
