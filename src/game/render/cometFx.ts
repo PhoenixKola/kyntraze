@@ -96,7 +96,7 @@ export class CometFx {
     }
     for (let i = 0; i < 3; i++) this.spawn('halo', x + (rnd() - 0.5) * 20, y, { depth: 4.2, life: 0.8, blend: 'normal', tint: DUST, vx: (rnd() - 0.5) * 60, vy: -18 - rnd() * 14, s0: 0.12, s1: 0.28 * s, a0: 0.22, a1: 0 });
   }
-  private ring(x: number, y: number, s: number, life = 0.5, tint = HOT) { this.pool.spawn({ key: KX.rimM, x, y, depth: 3.6, blend: 'add', tint, life, s0: 0.1, s1: s * 0.55, a0: 0.85, a1: 0 }); }   // smooth shock (ring_arc was the aliased pixel ring)
+  private ring(x: number, y: number, s: number, life = 0.5, tint = HOT, a = 0.85) { this.pool.spawn({ key: KX.rimM, x, y, depth: 3.6, blend: 'add', tint, life, s0: 0.1, s1: s * 0.55, a0: a, a1: 0 }); }   // smooth shock (ring_arc was the aliased pixel ring)
   private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, tint = GOLD) {
     if (this.ghosts.length >= 8) return;
     const spr = this.scene.add.sprite(hero.x, hero.y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setAlpha(a);
@@ -133,7 +133,7 @@ export class CometFx {
       case 'form2_break': {
         this.flashLeft = 0.1; this.level = 1.4;
         this.crack(x, y, 2.6, 2.4, reduced); this.crack(x + 40, y + 6, 1.4, 2.0, reduced); this.crack(x - 46, y + 4, 1.4, 2.0, reduced);
-        this.ring(x, y, 3.2, 0.7, WHITE); this.ring(x, y, 4.4, 0.95, GOLD); this.spawn('halo', x, y, { depth: 3.4, life: 0.8, tint: GOLD, s0: 0.5, s1: 3.2, a0: 0.8, a1: 0, sy: 0.55 });
+        this.ring(x, y, 3.2, 0.7, GOLD, 0.35); this.ring(x, y, 4.4, 0.95, GOLD, 0.22);   // the camera is pushed in 1.6x: faint pulses, not hard hoops this.spawn('halo', x, y, { depth: 3.4, life: 0.8, tint: GOLD, s0: 0.5, s1: 3.2, a0: 0.8, a1: 0, sy: 0.55 });
         this.spawn('star', x, y - 34, { depth: 11.5, life: 0.3, tint: WHITE, s0: 0.5, s1: 1.4, a0: 0.9, a1: 0 });
         if (!reduced) { this.shake(280, 0.006, false); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + rnd() * 0.3; this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), x + Math.cos(a) * 34, y - 24 + Math.sin(a) * 26, { depth: 11.4, life: 0.2 + rnd() * 0.15, tint: HOT, s0: 1.2, s1: 1.8, a0: 1, a1: 0, rot: a, delay: rnd() * 0.18 }); } this.debris(x, y, 6, 1.2); }
         break;
@@ -142,7 +142,7 @@ export class CometFx {
         this.flashLeft = 0.12;
         this.spawn('flash', x, y - 36, { depth: 12, life: 0.32, tint: WHITE, s0: 0.4, s1: 1.6, a0: 0.85, a1: 0, rot: rnd() });   // P03: the commit light frames Kai rather than replacing him
         this.spawn('star', x, y - 36, { depth: 12.1, life: 0.4, tint: HOT, s0: 0.3, s1: 1.2, a0: 0.8, a1: 0, rot: 0.4, spin: 0.8 });
-        this.ring(x, y, 4.6, 0.9, WHITE);
+        this.ring(x, y, 4.6, 0.9, GOLD, 0.3);
         if (!reduced) { this.shake(200, 0.004, false); this.bolts(x, y - 34, 14, 70, WHITE, 0.2, 12); }
         break;
       }
