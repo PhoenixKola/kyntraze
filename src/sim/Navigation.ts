@@ -25,6 +25,7 @@ function gridFor(id: ArenaId, radius: number): Grid {
 }
 const cellAt = (x: number, y: number) => Math.min(ROWS - 1, Math.max(0, Math.floor(y / CELL))) * COLS + Math.min(COLS - 1, Math.max(0, Math.floor(x / CELL)));
 const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
+const bucket = new Int32Array(N * 4), bLen = new Int32Array(4);
 
 /** The goal cells: the target's own cell, or when the target stands where this body cannot (over or against a prop), the nearest ring of open cells around it. */
 function seeds(g: Grid, target: number): number[] {
@@ -45,33 +46,43 @@ function fieldFor(g: Grid, target: number): Uint16Array {
   let f = g.fields.get(target);
   if (f) { g.fields.delete(target); g.fields.set(target, f); return f; }
   f = new Uint16Array(N).fill(UNSET);
-  const heads: number[][] = [seeds(g, target)]; for (const c of heads[0]) f[c] = 0;
-  // bucketed Dijkstra over small integer costs: buckets are cost values, processed in order, so the result is exact and deterministic
-  for (let c = 0; c < heads.length; c++) {
-    const list = heads[c]; if (!list) continue;
-    for (let k = 0; k < list.length; k++) {
-      const cur = list[k]; if (f[cur] !== c) continue;
+  // Dial's algorithm: edge costs are 2 or 3, so four rotating buckets hold every pending cell; the result is exact and deterministic
+  let size = 0;
+  for (const c of seeds(g, target)) { f[c] = 0; bucket[bLen[0]++] = c; size++; }
+  for (let cost = 0; size > 0; cost++) {
+    const b = cost & 3, base = b * N;
+    for (let k = 0; k < bLen[b]; k++) {
+      const cur = bucket[base + k]; size--; if (f[cur] !== cost) continue;
       const ci = cur % COLS, cj = (cur - ci) / COLS;
       for (let d = 0; d < 8; d++) {
         const ni = ci + DI[d], nj = cj + DJ[d]; if (ni < 0 || nj < 0 || ni >= COLS || nj >= ROWS) continue;
         const n = nj * COLS + ni; if (!g.free[n]) continue;
         if (d >= 4 && (!g.free[cj * COLS + ni] || !g.free[nj * COLS + ci])) continue;
-        const nc = c + (d >= 4 ? DIAG : ORTHO); if (nc >= f[n]) continue;
-        f[n] = nc; (heads[nc] ??= []).push(n);
+        const nc = cost + (d >= 4 ? DIAG : ORTHO); if (nc >= f[n]) continue;
+        f[n] = nc; const nb = nc & 3; bucket[nb * N + bLen[nb]++] = n; size++;
       }
     }
+    bLen[b] = 0;
   }
   g.fields.set(target, f);
   if (g.fields.size > FIELD_CACHE) g.fields.delete(g.fields.keys().next().value!);
   return f;
 }
 
-/** Whether a body of `radius` can travel the straight segment (x,y)->(ax,ay) in the active arena (sampled every 6 px). */
-function sweepOpen(x: number, y: number, ax: number, ay: number, radius: number) {
-  const len = Math.hypot(ax - x, ay - y), n = Math.max(1, Math.ceil(len / 6));
-  for (let k = 1; k <= n; k++) if (blocked(x + (ax - x) * k / n, y + (ay - y) * k / n, radius)) return false;
+/** Whether the segment (x0,y0)->(x1,y1) stays clear of every prop footprint grown by `pad` (slab test; the grown rectangle is a slightly
+ *  conservative stand-in for the body's rounded clearance, so a "clear" answer is always truly clear). */
+function segmentClear(x0: number, y0: number, x1: number, y1: number, pad: number) {
+  const dx = x1 - x0, dy = y1 - y0;
+  for (const o of arenaCollision(activeArena()).obstacles) {
+    let t0 = 0, t1 = 1;
+    const lx = o.x - pad, hx = o.x + o.w + pad, ly = o.y - pad, hy = o.y + o.h + pad;
+    if (Math.abs(dx) < 1e-9) { if (x0 <= lx || x0 >= hx) continue; } else { let a = (lx - x0) / dx, b = (hx - x0) / dx; if (a > b) { const t = a; a = b; b = t; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 >= t1) continue; }
+    if (Math.abs(dy) < 1e-9) { if (y0 <= ly || y0 >= hy) continue; } else { let a = (ly - y0) / dy, b = (hy - y0) / dy; if (a > b) { const t = a; a = b; b = t; } t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 >= t1) continue; }
+    return false;
+  }
   return true;
 }
+const sweepOpen = (x: number, y: number, ax: number, ay: number, radius: number) => !blocked(ax, ay, radius) && segmentClear(x, y, ax, ay, radius);
 const LOOK = 6, CX = [1, 0.7071, 0, -0.7071, -1, -0.7071, 0, 0.7071], CY = [0, 0.7071, 1, 0.7071, 0, -0.7071, -1, -0.7071];
 const path = new Int32Array(LOOK);
 
@@ -106,7 +117,7 @@ export function routeToward(x: number, y: number, radius: number, tx: number, ty
 
 const stepOpen = (x: number, y: number, radius: number, dx: number, dy: number, len: number) => !blocked(x + dx * len, y + dy * len, radius);
 /** A bolt-sized line from (x,y) to (tx,ty) clears every prop (enemy bolts end on props). */
-const lineOfFire = (x: number, y: number, tx: number, ty: number) => { const n = Math.max(1, Math.ceil(Math.hypot(tx - x, ty - y) / 12)); for (let k = 1; k < n; k++) if (blocked(x + (tx - x) * k / n, y + (ty - y) * k / n, 3)) return false; return true; };
+const lineOfFire = (x: number, y: number, tx: number, ty: number) => segmentClear(x, y, tx, ty, 3);
 
 /** Static props, not crowds, decide routing. While an ordinary foe's own heading (mx,my) is walled off it follows the arena route toward its target when it is
  *  pursuing, or turns along the wall to its fixed side when it is spacing (backing off, strafing), and keeps the routed heading for ROUTE_HOLD after the wall clears
