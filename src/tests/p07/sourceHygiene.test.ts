@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -6,13 +6,14 @@ import { describe, expect, it } from 'vitest';
    (every "You …" line drew as a centred system line) and a card keyword rule. No source file may carry a C0 control character other
    than tab, line feed and carriage return. */
 const ROOTS = ['src', 'e2e', 'scripts', 'server'], EXT = /\.(ts|tsx|js|mjs|css|py|json|html|sh)$/;
-const walk = (d: string): string[] => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? (n === 'node_modules' ? [] : walk(p)) : EXT.test(n) ? [p] : []; });
+const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap(e => { const p = join(d, e.name); return e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(p)) : EXT.test(e.name) ? [p] : []; });
+const stray = (b: Buffer) => { for (let i = 0; i < b.length; i++) { const c = b[i]; if (c < 0x20 && c !== 9 && c !== 10 && c !== 13) return i; } return -1; };   // raw bytes: UTF-8 continuation bytes are never below 0x80
 
 describe('source hygiene (P07)', () => {
   it('no source file contains a stray control character', () => {
     const bad: string[] = [];
     for (const r of ROOTS) { let files: string[] = []; try { files = walk(r); } catch { continue; }
-      for (const f of files) { const s = readFileSync(f, 'utf8'); const m = /[\x00-\x08\x0b\x0c\x0e-\x1f]/.exec(s); if (m) bad.push(`${f}:${s.slice(0, m.index).split('\n').length} U+${m[0].charCodeAt(0).toString(16).padStart(4, '0')}`); } }
+      for (const f of files) { const b = readFileSync(f), i = stray(b); if (i >= 0) bad.push(`${f}:${b.subarray(0, i).toString('utf8').split('\n').length} U+${b[i].toString(16).padStart(4, '0')}`); } }
     expect(bad).toEqual([]);
   });
 });
