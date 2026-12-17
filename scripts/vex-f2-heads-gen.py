@@ -10,7 +10,7 @@ def build(d):
     t = open(os.path.join(REN, "f1", "source", f"{d}-heads-prompt.txt"), encoding="utf8").read()
     t = re.sub(r"\(2\) REN's approved CRIMSON ASCENDANT pixel-art turnaround \(identity of the new look:[^)]*\)", "(2) REN's Ascendant parts sheet (use ONLY for the sheet layout, piece sizes and chunky pixel-block scale; do NOT copy its red spiky hair)", t)
     t = t.replace("CRIMSON ASCENDANT", "VOIDHEART EXILE").replace("Crimson Ascendant", "Voidheart Exile")
-    t = re.sub(r"REN", "VEX", t).replace("REN's", "VEX's").replace("(REN)", "(VEX)")
+    t = re.sub(r"\bREN\b", "VEX", t).replace("REN's", "VEX's").replace("(REN)", "(VEX)")
     t = re.sub(r"but as the ASCENDANT form:.*?ORIGINAL design, not any existing franchise's hairstyle\.", DESIGN, t, flags=re.S)
     t = re.sub(r"HAIR RULES:.*?(?=\n\n1\.)", RULES, t, flags=re.S)
     t = re.sub(r"crimson|maroon", "ash-silver", t, flags=re.I)
