@@ -25,9 +25,9 @@ export function StoryPanel({ beat, onDone, doneLabel = 'CONTINUE' }: Props) {
     <div className="sc-head"><h2>{beat.title}</h2><small>{beat.place}</small></div>
     {cast.map((w, n) => <div key={w} className={`sc-who ${n % 2 ? 'r' : 'l'} ${w === line.who ? '' : 'dim'}`} aria-hidden="true"><img src={portraitUrl(beat.portraits![w])} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }}/></div>)}
     <div className="sc-box" aria-live="polite" key={i}><b>{line.who}</b><p>{line.text}</p></div>
-    <div className="sc-bar"><button className="outlined-button" data-testid="story-back" disabled={i === 0} onClick={e => { e.stopPropagation(); back(); }}>BACK</button><span>{i + 1} / {beat.lines.length}</span>
-      <button className="outlined-button" data-testid="story-skip" data-pad-cancel onClick={e => { e.stopPropagation(); onDone(); }}>SKIP</button>
-      <button className="primary-button" data-testid="story-next" data-pad-default onClick={e => { e.stopPropagation(); next(); }}>{last ? doneLabel : 'NEXT'}</button></div>
+    <div className="sc-bar"><button type="button" className="kx-btn kx-btn--quiet" data-testid="story-back" disabled={i === 0} onClick={e => { e.stopPropagation(); back(); }}>BACK</button><span>{i + 1} / {beat.lines.length}</span>
+      <button type="button" className="kx-btn kx-btn--secondary" data-testid="story-skip" data-pad-cancel onClick={e => { e.stopPropagation(); onDone(); }}>SKIP</button>
+      <button type="button" className="kx-btn kx-btn--primary" data-testid="story-next" data-pad-default onClick={e => { e.stopPropagation(); next(); }}>{last ? doneLabel : 'NEXT'}</button></div>
     <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'NEXT' }, { key: 'LEFT', pad: 'D-PAD', label: 'BACK' }, { key: 'ESC', pad: 'B', label: 'SKIP' }]}/>
   </main>;
 }

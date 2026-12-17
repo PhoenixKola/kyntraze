@@ -28,7 +28,7 @@ export function AscensionPicker({ branchKey, asc, onBranch, onRelic, onExtract, 
   if (asc.extract) return <div className="overlay ap" data-testid="extract-screen"><section className="ap-modal ap-extract" role="dialog" aria-modal="true" aria-labelledby="ex-title">
     <header className="ap-head"><div><p className="eyebrow">ENDLESS · CYCLE {asc.extract.cycle} SURVIVED</p><h2 id="ex-title">EXTRACT OR PUSH ON?</h2></div></header>
     <p className="ap-note">Extracting ends the run safely and banks it as a success. Pushing on brings a harder cycle: new enemy mixes, faster hazards, a boss from the rotation.</p>
-    <div className="stacked-actions"><button className="primary-button" onClick={onExtract} data-testid="extract-now" data-pad-default>EXTRACT NOW</button><button className="outlined-button" onClick={onPushOn} data-testid="push-on">PUSH ON</button></div>
+    <div className="stacked-actions"><button type="button" className="kx-btn kx-btn--primary" onClick={onExtract} data-testid="extract-now" data-pad-default>EXTRACT NOW</button><button type="button" className="kx-btn kx-btn--secondary" onClick={onPushOn} data-testid="push-on">PUSH ON</button></div>
   </section></div>;
   return null;
 }

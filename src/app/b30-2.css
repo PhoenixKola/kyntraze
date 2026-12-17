@@ -1,14 +1,7 @@
 /* B30.2: smaller HUD, draining cooldown fill, simple loading rail, premium transform picker and ascension picker. */
 
-/* 1 + 4: smaller status panel, ability row, recipes (the fighter in the middle gets room) */
-.hud-clock.b30-strip { transform: translateX(-50%) scale(.8); transform-origin: 50% 0; }
-.hud-slots:not(.compact) { transform: translateX(-50%) scale(.82); transform-origin: 50% 100%; }
 .hud-quest { transform: scale(.82); transform-origin: 0 100%; }
-.hud-slots .slot-sweep { inset: auto 9% 9% 9%; height: calc(82% * var(--r, 0)); background: linear-gradient(180deg, rgba(10, 18, 28, .86), rgba(3, 7, 13, .9)); border-top: 2px solid rgba(150, 225, 230, .85); box-shadow: 0 -1px 6px rgba(95, 216, 220, .35); }
 
-/* 3: numbers dead centre */
-.hud-slots .slot-num { inset: 9%; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1; padding: 0; text-shadow: 0 1px 3px #000, 0 0 4px #000; z-index: 3; }
-.hud-health.solo .lvl { display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0 0 1px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* 2: loading rail, plain chamfered bar with a clean fill (the notches made it read as two shapes) */
 .lz-rail { clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%); background: rgba(5, 10, 17, .9); box-shadow: none; border: 1px solid rgba(95, 200, 205, .45); }
@@ -90,6 +83,3 @@
 .build-strip .chip.rarity-rare { border-color: #e0a24a; } .build-strip .chip.rarity-epic { border-color: #d9a6ff; box-shadow: 0 0 calc(12 * var(--u)) rgba(197, 139, 255, .65), inset 0 0 calc(6 * var(--u)) rgba(0, 0, 0, .55); }
 .build-strip.empty { border-left-color: #3a5560; }
 
-/* co-op P2 panel carries the same hero material accent as the solo vitals */
-.hud-partner { --hf: #e0a050; border-top: calc(2 * var(--u)) solid var(--hf); box-shadow: 0 0 calc(10 * var(--u)) color-mix(in srgb, var(--hf) 30%, transparent); }
-.hud-partner[data-hero='ren'] { --hf: #e0485a; } .hud-partner[data-hero='sora'] { --hf: #5eb6ff; } .hud-partner[data-hero='vex'] { --hf: #a982ff; }

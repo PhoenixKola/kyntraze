@@ -32,3 +32,14 @@ test('Rush hub, menus, pause and HUD 1280x720', async ({ page }) => {
   await page.getByRole('button', { name: 'Pause game' }).click(); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.waitForTimeout(500); await shot(page, 'pause');
   await page.locator('[data-testid="pause-menu"] button', { hasText: /settings/i }).first().click(); await expect(page.getByTestId('settings-menu')).toHaveAttribute('data-context', 'rush'); await page.waitForTimeout(400); await shot(page, 'pause-settings');
 });
+
+for (const [w, h] of [[1920, 1080], [960, 540], [640, 360]] as const) test(`Rush hub, HUD and pause ${w}x${h}`, async ({ page }) => {
+  test.setTimeout(180000); await page.setViewportSize({ width: w, height: h });
+  await page.goto('/?qa=1&unlock=all&seed=22'); await page.getByTestId('play-button').click(); await expect(page.getByTestId('nexus-hub')).toBeVisible(); await page.waitForTimeout(1500); await shot(page, 'rush-hub', w);
+  await page.getByTestId('nexus-heroes').click(); await page.getByTestId('hero-card-kai').click(); await page.getByTestId('start-run').click();
+  await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(2500);
+  await patch(page, 's.player.hp = Math.round(s.player.maxHp * 0.62);'); await page.waitForTimeout(600); await shot(page, 'hud-base', w);
+  await page.evaluate(() => { const Q = (window as unknown as { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void } }).__KYNT_QA__; const kinds = ['pursuer', 'flanker', 'bruiser', 'ranged']; for (let i = 0; i < 60; i++) { const a = i * 2.4, r = 140 + (i % 6) * 70; Q.spawn(kinds[i % 4], Math.cos(a) * r * 1.6, Math.sin(a) * r * .9); } });
+  await page.keyboard.press('q'); await page.waitForTimeout(1400); await shot(page, 'hud-combat', w);
+  await page.getByRole('button', { name: 'Pause game' }).click(); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.waitForTimeout(500); await shot(page, 'pause', w);
+});

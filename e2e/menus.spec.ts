@@ -15,7 +15,7 @@ test('pause + settings: no scrollbars, Esc closes Settings only, switches centre
   await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('/?seed=9&qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(400);
   await page.keyboard.press('Escape'); await expect(page.getByTestId('pause-menu')).toBeVisible();
-  const pm = await noScroll(page, '[data-testid="pause-menu"] .modal'); expect(pm!.x).toBeLessThanOrEqual(0); expect(pm!.y).toBeLessThanOrEqual(1);
+  const pm = await noScroll(page, '[data-testid="pause-menu"] [role="dialog"]'); expect(pm!.x).toBeLessThanOrEqual(0); expect(pm!.y).toBeLessThanOrEqual(1);
   const aband = page.getByRole('button', { name: /ABANDON RUN/ }); const ab = await aband.boundingBox(); const rb = await page.getByRole('button', { name: /RESUME RUN/ }).boundingBox();
   expect(ab!.width).toBeLessThanOrEqual(rb!.width + 1);
   await page.getByRole('button', { name: 'SETTINGS' }).click(); await expect(page.getByTestId('settings-menu')).toBeVisible();

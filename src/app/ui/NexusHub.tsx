@@ -10,23 +10,27 @@ import { HintBar } from './Chrome';
 import { nexusLine } from '../../b31/nexusChatter';
 import { activeRegistry } from '../../characters/resolve';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
+import { Emblem } from '../../ui/emblems';
 
 export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles' | 'rivals' | 'dojo';
-type Nav = { id: NexusDest; label: string; sub: string; glyph: string };
+type Nav = { id: NexusDest; label: string; sub: string; em: string };
 /** Destinations grouped by intent: play now, prepare the next run, look back. Settings sits apart as a utility. */
-const GROUPS: { name: string; items: Nav[] }[] = [
-  { name: 'Play', items: [
-    { id: 'chronicles', label: 'CHRONICLES', sub: 'The first four runners, chapter by chapter', glyph: '✧' },
-    { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', glyph: '◈' },
-    { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', glyph: '⬡' },
-    { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', glyph: '◎' }] },
-  { name: 'Prepare', items: [
-    { id: 'armory', label: 'ARMORY', sub: 'Unlocks and outfits', glyph: '⚔' },
-    { id: 'contracts', label: 'CONTRACTS', sub: 'Boons and risks', glyph: '❖' }] },
-  { name: 'Legacy', items: [
-    { id: 'archives', label: 'ARCHIVES', sub: 'Mastery and horizons', glyph: '▤' },
-    { id: 'records', label: 'RECORDS', sub: 'Marks and best runs', glyph: '✦' }] },
+const GROUPS: { name: string; kind: 'rows' | 'tiles'; items: Nav[] }[] = [
+  { name: 'Play', kind: 'rows', items: [
+    { id: 'chronicles', label: 'CHRONICLES', sub: 'The first four runners, chapter by chapter', em: 'folio' },
+    { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', em: 'crest' },
+    { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', em: 'linked' },
+    { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', em: 'constellation' },
+    { id: 'rivals', label: 'RIVAL HUNT', sub: 'Duel Vaelor, Ilyra or Draeven', em: 'rival' }] },
+  { name: 'Prepare', kind: 'tiles', items: [
+    { id: 'armory', label: 'ARMORY', sub: 'Unlocks and outfits', em: 'blade' },
+    { id: 'contracts', label: 'CONTRACTS', sub: 'Boons and risks', em: 'seal' },
+    { id: 'dojo', label: 'DOJO', sub: 'Mastery Dojo: evades, links and chains', em: 'dojo' }] },
+  { name: 'Legacy', kind: 'tiles', items: [
+    { id: 'archives', label: 'ARCHIVES', sub: 'Mastery and horizons', em: 'tome' },
+    { id: 'records', label: 'RECORDS', sub: 'Marks and best runs', em: 'trophy' }] },
 ];
+const NAV = GROUPS.flatMap(g => g.items);
 const ACCENT: Record<HeroId, string> = { kai: '#ffab4a', ren: '#ff4a5c', sora: '#5eb6ff', vex: '#a982ff', astra: '#e0b24a' };
 const BLURB: Record<HeroId, string> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Mass, orbit and pressure.' };
 /** Real game sprites (transparent south-facing sheets): frame size, Idle (16 f, 10 fps) and BasicPunch (14 f, 16 fps) strips. */
@@ -58,7 +62,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
   const root = useRef<HTMLElement | null>(null);
   const reduced = save.settings.reducedEffects || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const att = useMemo(() => attunement(save), [save]);
-  const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null), [diving, setDiving] = useState(false);
+  const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null), [diving, setDiving] = useState(false), [near, setNear] = useState<NexusDest>('heroes');
   const motes = useMemo(() => Array.from({ length: reduced ? 10 : 22 + att.tier * 6 }, (_, i) => ({ l: (i * 37) % 100, d: (i * 13) % 17, t: 11 + (i * 7) % 12, s: 2 + (i % 4), o: 0.25 + ((i * 11) % 6) / 10 })), [reduced, att.tier]);
   const move = (e: React.PointerEvent) => { if (reduced || !root.current) return; const r = root.current.getBoundingClientRect(); root.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); root.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
   // ambience: starts with the hub, ends when it is left (retries on the first gesture while audio is still locked)
@@ -102,9 +106,10 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
       <div className="nx-layer nx-motes" aria-hidden="true">{motes.map((m, i) => <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }}/>)}</div>
       <header className="nx-title"><div className="nx-util"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">← {backLabel}</button><button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings"><i aria-hidden="true">⚙</i>SETTINGS</button></div>
         <p className="eyebrow"><span className="orange-tick"/>DIMENSIONAL SANCTUARY</p><h1>FRACTURE NEXUS</h1><p className="nx-tag">Between runs, the broken world holds still.</p></header>
-      <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi}`} aria-label={g.name}><h2><span>{g.name}</span></h2>
-        {g.items.map((n, i) => <button key={n.id} type="button" className="nx-item" style={{ '--i': gi * 3 + i } as CSSProperties} onClick={() => onGo(n.id)} data-testid={`nexus-${n.id}`}>
-          <i aria-hidden="true">{n.glyph}</i><span><b>{n.label}</b><small>{n.sub}</small></span><em aria-hidden="true">›</em></button>)}</section>)}</nav>
+      <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi} rx-${g.kind}`} aria-label={g.name}><h2>{g.name}</h2>
+        <div className="rx-set" style={{ '--n': g.items.length } as CSSProperties}>{g.items.map(n => <button key={n.id} type="button" className={`nx-item ${near === n.id ? 'near' : ''}`} onClick={() => onGo(n.id)} onFocus={() => setNear(n.id)} onPointerEnter={() => setNear(n.id)} data-testid={`nexus-${n.id}`}>
+          <span className="rx-medal" aria-hidden="true"><Emblem n={n.em} size={20}/></span><span className="rx-plate"><b>{n.label}</b><small className="rx-sr">{n.sub}</small></span></button>)}</div></section>)}
+        <p className="rx-detail" aria-hidden="true"><b>{NAV.find(n => n.id === near)?.label}</b><span>{NAV.find(n => n.id === near)?.sub}</span></p></nav>
       <section className="nx-gate-wrap" aria-label="Deploy">
         <button type="button" className="nx-gate" onClick={deploy} onPointerEnter={() => hubAudio.gate(true)} onPointerLeave={() => hubAudio.gate(false)} onFocus={() => hubAudio.gate(true)} onBlur={() => hubAudio.gate(false)} data-testid="nexus-deploy" data-pad-default data-pad-start aria-label={`Deploy ${sel.name} into ${arenaName}`}>
           <span className="nx-halo" aria-hidden="true"/>

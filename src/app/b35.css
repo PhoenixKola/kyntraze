@@ -77,10 +77,3 @@
 @keyframes rx-shaft { from { opacity: .7; } to { opacity: 1; } }
 @keyframes rx-ring { 0%, 100% { transform: scale(.92); opacity: .5; } 50% { transform: scale(1.04); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .rx-shaft, .rx-plinth::after { animation: none !important; } }
-/* P05C: the co-op P2 card reads as a slim twin of P1's: keys sit as small corner badges inside each slot instead of a second row that overlapped the icons, cooldown digits fit the small slot, the per-slot tags (SEALED, 0%) stay with P1's full bar, and the frame is lighter over the arena */
-.hud-partner { gap: calc(4 * var(--u)); padding: calc(6 * var(--u)) calc(9 * var(--u)) calc(7 * var(--u)); background: linear-gradient(180deg, rgba(14, 20, 28, .78), rgba(8, 12, 18, .66)); backdrop-filter: blur(2px); }
-.hud-partner .hud-slots.compact { padding-top: calc(3 * var(--u)); gap: calc(4 * var(--u)); }
-.hud-partner .hud-slots.compact .slot { overflow: visible; }
-.hud-partner .hud-slots.compact .slot kbd { position: absolute; top: auto; left: auto; right: -2px; bottom: -3px; transform: none; min-width: 0; max-width: calc(100% + 2px); height: auto; padding: 0 2px; margin: 0; font-size: max(7px, calc(8 * var(--u))); line-height: 1.25; letter-spacing: 0; border-radius: 2px; background: rgba(6, 10, 14, .92); border: 1px solid rgba(233, 194, 122, .55); color: #f4e2b8; box-shadow: none; white-space: nowrap; overflow: hidden; }
-.hud-partner .hud-slots.compact .slot-num { font-size: max(9px, calc(11 * var(--u))); letter-spacing: 0; }
-.hud-partner .hud-slots.compact .slot-tag, .hud-partner .hud-slots.compact .mantle { display: none; }

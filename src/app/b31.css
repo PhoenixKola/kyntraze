@@ -43,8 +43,6 @@
 /* Nexus chatter */
 .nx-say { margin: calc(4 * var(--u)) 0 0; padding: calc(5 * var(--u)) calc(8 * var(--u)); border-left: calc(2 * var(--u)) solid var(--acc, #ffab4a); background: rgba(255, 255, 255, .05); display: flex; flex-direction: column; gap: 1px; } .nx-say b { font-size: max(8px, calc(10 * var(--u))) !important; letter-spacing: .2em !important; } .nx-say q { quotes: none; font-size: max(8.5px, calc(10.5 * var(--u))); line-height: 1.35; color: #e4f0f3; font-style: italic; }
 
-/* HUD objective cue (campaign) */
-.clock-next.obj { color: #ffd98a; letter-spacing: .08em; }
 .results-chron { display: flex; flex-direction: column; gap: calc(6 * var(--u)); margin-top: calc(8 * var(--u)); }
 .lz-obj { margin: calc(2 * var(--u)) 0 0; font-size: max(11px, calc(14 * var(--u))); color: #fff3d6; } .lz-obj em { font-style: normal; display: block; font-size: max(8.5px, calc(10 * var(--u))); letter-spacing: .24em; color: #ffd98a; }
 .ar-lore { margin: 0; font-size: max(10px, calc(12 * var(--u))); line-height: 1.4; color: #cfe6ea; } .ar-lore b { color: #ffd98a; }
