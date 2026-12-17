@@ -3,6 +3,7 @@ import { rivalDodged } from './Nemesis';
 import type { Enemy, EnemyShot, GameState, Hazard } from './GameState';
 import { ENEMIES, groundDy, isRival, type MobKind } from '../content/enemies';
 import { blocked, slideMove } from './CollisionSystem';
+import { steerAround } from './Navigation';
 import { addEnemy, pushEnemyEvent } from './EntityRegistry';
 import { circle, cone, lane, sigil } from './bosses/kit';
 import { behaviorOf } from './bosses/runner';
@@ -63,7 +64,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
     case 'sky_lancer': {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.55; if (dist < 220) { mx = -v.x; my = -v.y; k = 0.9; } else if (dist > 380) { mx = v.x; my = v.y; k = 1; }
-        slideMove(e, mx * e.speed * k * slow, my * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
+        const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
         if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) { e.mode = 'windup'; e.modeT = a.windup; X.locked = 0; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;
@@ -81,7 +82,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
     case 'halo_scribe': {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.55; if (dist < 230) { mx = -v.x; my = -v.y; k = 0.9; } else if (dist > 340) { mx = v.x; my = v.y; k = 1; }
-        slideMove(e, mx * e.speed * k * slow, my * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
+        const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
         if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') { e.modeT -= dt; if (e.modeT <= 0) { placeSigils(state, e); e.mode = 'strike'; e.modeT = a.strike; pushEnemyEvent(state, 'enemy_strike', e, e.aimX, e.aimY); } }
       else if (e.mode === 'strike') { e.modeT -= dt; if (e.modeT <= 0) { e.mode = 'recover'; e.modeT = a.recover; } }
@@ -93,7 +94,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
       if (e.mode === 'move') {
         const side = dx >= 0 ? 1 : -1, face = e.aimX >= 0 ? 1 : -1;   // the shield turns only after you have stayed behind it for turnDelay
         if (side !== face && Math.abs(dx) > 12) { e.modeT += dt; if (e.modeT >= sh.turnDelay) { e.aimX = side; e.modeT = 0; } } else e.modeT = 0;
-        slideMove(e, v.x * e.speed * slow, v.y * e.speed * slow, dt);
+        const h = steerAround(e, p, v.x, v.y, v, e.speed * slow * dt, dt); slideMove(e, (h ? h.x : v.x) * e.speed * slow, (h ? h.y : v.y) * e.speed * slow, dt);
         if (e.attackCd <= 0 && dist <= a.range) { e.mode = 'windup'; e.modeT = a.windup; e.aimX = v.x; e.aimY = v.y; cone(state, g.x, g.y, 130, Math.atan2(v.y, v.x), (90 * Math.PI) / 180, a.windup, 0, e.id, 'bulwark_shove'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') { e.modeT -= dt; if (e.modeT <= 0) { e.mode = 'strike'; e.modeT = a.strike; pushEnemyEvent(state, 'enemy_strike', e, e.aimX, e.aimY); } }
       else if (e.mode === 'strike') { e.modeT -= dt; slideMove(e, e.aimX * a.speed, e.aimY * a.speed, dt); if (e.modeT <= 0) { e.mode = 'recover'; e.modeT = a.recover; } }
@@ -118,7 +119,8 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
         X.has = 1; X.kind = ev.kind === 'enemy_slam' ? 1 : ev.kind === 'enemy_shot' ? 2 : 0; X.sx = ev.x; X.sy = ev.y; X.sdx = ev.dirX; X.sdy = ev.dirY;
       }
       if (e.mode === 'move') {
-        const k = dist > 220 ? 1 : dist < 150 ? -0.7 : 0.35; slideMove(e, (k >= 0 && dist <= 220 ? -v.y * sideOf(e) : v.x * k) * e.speed * slow, (k >= 0 && dist <= 220 ? v.x * sideOf(e) : v.y * k) * e.speed * slow, dt); e.aimX = v.x; e.aimY = v.y;
+        const k = dist > 220 ? 1 : dist < 150 ? -0.7 : 0.35, orbit = k >= 0 && dist <= 220, m = orbit ? 1 : Math.abs(k), mx = orbit ? -v.y * sideOf(e) : v.x * k, my = orbit ? v.x * sideOf(e) : v.y * k;
+        const h = steerAround(e, p, mx / m, my / m, v, e.speed * slow * m * dt, dt); slideMove(e, (h ? h.x * m : mx) * e.speed * slow, (h ? h.y * m : my) * e.speed * slow, dt); e.aimX = v.x; e.aimY = v.y;
         if (e.attackCd <= 0 && X.has && dist <= a.range && state.hazards.filter(h => h.tag === 'mimic_echo').length < 3) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;
@@ -134,7 +136,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
     }
     case 'phase_harrier': {
       if (e.mode === 'move') {
-        const k = dist > 240 ? 1 : 0.3; slideMove(e, v.x * e.speed * k * slow, v.y * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
+        const k = dist > 240 ? 1 : 0.3, h = steerAround(e, p, v.x, v.y, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : v.x) * e.speed * k * slow, (h ? h.y : v.y) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
         if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) {
           let dest: { x: number; y: number } | null = null;
           for (let i = 0; i < 8 && !dest; i++) { const ang = e.id * 1.7 + i * 0.785 + Math.floor(state.time) * 0.3, x = p.x + Math.cos(ang) * 105, y = p.y + Math.sin(ang) * 105; if (!blocked(x, y, e.radius + 2) && x > 80 && y > 80 && x < RULES.worldWidth - 80 && y < RULES.worldHeight - 80) dest = { x, y }; }
@@ -159,7 +161,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
     case 'singularity_husk': {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.5; if (dist < 200) { mx = -v.x; my = -v.y; k = 0.8; } else if (dist > 330) { mx = v.x; my = v.y; k = 1; }
-        slideMove(e, mx * e.speed * k * slow, my * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
+        const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
         if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && !state.hazards.some(h => h.tag === 'husk_well' && h.owner === e.id)) { e.mode = 'windup'; e.modeT = a.windup; X.wx = p.x; X.wy = p.y + 24; circle(state, X.wx, X.wy, a.radius, a.windup, 0, e.id, 'husk_preview'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;

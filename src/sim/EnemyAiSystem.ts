@@ -2,6 +2,7 @@ import { decoyFor } from './KaiKit';
 import type { Enemy, GameState, Hazard } from './GameState';
 import { normalize } from '../core/Math';
 import { slideMove, blocked } from './CollisionSystem';
+import { steerAround } from './Navigation';
 import { AIM_LOCK_FRACTION, ENEMIES, RANGED_BAND, groundDy, isBoss, isRealmKind, type MobKind } from '../content/enemies';
 import { cleanupRealm, onDodgedHazard, updateDecoy, updateRealmEnemy, wellFactor } from './RealmEnemies';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
@@ -73,7 +74,8 @@ export function moveEnemies(state: GameState, dt: number) {
         const side = dx >= 0 ? 1 : -1, face = e.aimX >= 0 ? 1 : -1;
         if (side !== face && Math.abs(dx) > 12) { e.modeT += dt; if (e.modeT >= def.shield.turnDelay) { e.aimX = side; e.modeT = 0; } } else e.modeT = 0;
       }
-      slideMove(e, mx * e.speed * k * slow, my * e.speed * k * slow, dt);
+      const h = steerAround(e, tp, mx, my, v, e.speed * k * slow * dt, dt, a.kind === 'shot');
+      slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt);
       const inView = dist <= 470;
       if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && inView) { if (def.shield) e.modeT = 0; beginWindup(state, e, v.x, v.y); }
     } else if (e.mode === 'windup') {

@@ -13,9 +13,10 @@ import type { HeroId } from '../../content/heroes';
 import { Simulation } from '../../sim/Simulation';
 import { NO_CONFIG } from '../../sim/RunConfig';
 
+/** Standard-run fingerprints. Rush digests re-captured once at Target Pass A6, whose terrain routing intentionally changes ordinary foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). */
 const BASE: Record<string, string> = {
-  kai: 'kai|t2400|k22|hp90|x863|y1532|e4|eh59|id305|lv2', ren: 'ren|t2400|k18|hp130|x1495|y886|e7|eh127|id302|lv2', sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id441|lv3',
-  vex: 'vex|t2400|k12|hp106|x675|y798|e6|eh100|id176|lv2', astra: 'astra|t2400|k24|hp113|x1242|y1316|e6|eh115|id464|lv3',
+  kai: 'kai|t2400|k19|hp65|x1307|y1293|e6|eh102|id295|lv2', ren: 'ren|t2400|k21|hp130|x1183|y1330|e6|eh129|id309|lv3', sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id443|lv3',
+  vex: 'vex|t2400|k13|hp106|x675|y798|e6|eh100|id181|lv2', astra: 'astra|t2400|k28|hp113|x1242|y1316|e5|eh89|id503|lv3',
 };
 const MA = withMastery(CLASSIC_PLAN);
 const mob = (s: GameState, dx = 60, dy = 0, kind: keyof typeof ENEMIES = 'pursuer', hp = 500): Enemy => addEnemy(s, { kind, x: s.player.x + dx, y: s.player.y + dy, hp, maxHp: hp, radius: ENEMIES[kind].radius, speed: 1, damage: 0, touchCooldown: 9, attackCd: 1e9, aimX: -1, aimY: 0 });
