@@ -37,6 +37,7 @@ import { ModeBoundary } from '../ui/ModeBoundary';
 import { PortraitNotice } from '../ui/PortraitNotice';
 import { OdysseyOverlay } from './ui/OdysseyUi';
 import '../ui/tokens.css';
+import '../ui/kx.css';
 import './shared-empty.css';
 const TacticsRoot = lazy(() => import('../tactics/ui/TacticsRoot').then(m => ({ default: m.TacticsRoot })));
 const LegendsRoot = lazy(() => import('../legends/ui/LegendsRoot').then(m => ({ default: m.LegendsRoot })));

@@ -1,0 +1,46 @@
+/* Pass A shared components (shell only: title, global dialogs, Rush menus). One family, four roles:
+   primary = parchment-gold plate with a cut corner and a lit seam; secondary = slate plate with a gold hairline; quiet = icon + label, no slab;
+   danger = dark plate, vermilion rule and text, never the most attractive action. Dialogs are kx-sheet: title zone, body, footer, one close. */
+.kx-emblem { display: block; flex: none; }
+.kx-eyebrow { margin: 0; font-size: .72em; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--kz-gold); }
+
+/* dialog sheet */
+.kx-sheet { position: relative; color: var(--kz-text); background:
+    radial-gradient(120% 70% at 0% 0%, rgba(201, 163, 108, .10), transparent 55%),
+    linear-gradient(180deg, rgba(24, 40, 56, .97), rgba(11, 20, 33, .985));
+  border: 1px solid rgba(201, 163, 108, .28); border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(243, 232, 207, .10); }
+.kx-sheet::before { content: ''; position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--kz-gold-hi) 22%, var(--kz-gold) 78%, transparent); opacity: .85; }
+.kx-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px;
+  border: 1px solid rgba(243, 232, 207, .18); background: rgba(11, 20, 33, .6); color: var(--kz-parchment); cursor: pointer;
+  transition: background-color .16s, border-color .16s, transform .16s var(--kz-ease-out); }
+.kx-close:hover { background: rgba(243, 232, 207, .12); border-color: var(--kz-gold); }
+.kx-close:active { transform: scale(.94); }
+.kx-close:focus-visible { outline: none; box-shadow: var(--kz-focus-ring); }
+
+/* buttons */
+.kx-btn { --cut: 12px; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 44px; padding: .55em 1.3em;
+  font: inherit; font-weight: 700; letter-spacing: .02em; color: var(--kz-parchment); cursor: pointer; border: 0; isolation: isolate;
+  transition: transform .16s var(--kz-ease-out), filter .16s, color .16s, background-color .16s; }
+.kx-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.kx-btn:focus-visible { outline: 2px solid var(--kz-cyan); outline-offset: 3px; }
+.kx-btn:active:not(:disabled) { transform: translateY(1px) scale(.985); transition-duration: .09s; }
+.kx-btn:disabled, .kx-btn[aria-disabled="true"] { cursor: not-allowed; filter: saturate(.25) brightness(.75); }
+.kx-btn[aria-busy="true"] { cursor: progress; }
+.kx-btn--primary { color: #1a1206; }
+.kx-btn--primary::before { background: linear-gradient(180deg, #f6ecd5 0%, var(--kz-gold-hi) 46%, var(--kz-gold) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+.kx-btn--primary::after { content: ''; position: absolute; left: 14%; right: 14%; bottom: 5px; height: 1px; background: rgba(26, 18, 6, .35); pointer-events: none; }
+.kx-btn--primary:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+.kx-btn--secondary::before { background: linear-gradient(180deg, rgba(34, 56, 76, .96), rgba(19, 32, 46, .96)); box-shadow: inset 0 0 0 1px rgba(201, 163, 108, .45); }
+.kx-btn--secondary:hover:not(:disabled)::before { background: linear-gradient(180deg, rgba(44, 70, 94, .98), rgba(24, 40, 56, .98)); box-shadow: inset 0 0 0 1px var(--kz-gold-hi); }
+.kx-btn--quiet { background: transparent; color: #cdd8e6; padding-inline: .8em; }
+.kx-btn--quiet::before { background: rgba(243, 232, 207, 0); transition: background-color .16s; }
+.kx-btn--quiet:hover:not(:disabled) { color: var(--kz-parchment); } .kx-btn--quiet:hover:not(:disabled)::before { background: rgba(243, 232, 207, .07); }
+.kx-btn--danger { color: #ffb4ac; }
+.kx-btn--danger::before { background: linear-gradient(180deg, rgba(48, 20, 22, .9), rgba(30, 12, 15, .92)); box-shadow: inset 0 0 0 1px rgba(228, 109, 98, .45), inset 3px 0 0 var(--kz-danger); }
+.kx-btn--danger:hover:not(:disabled) { color: #ffd2cd; } .kx-btn--danger:hover:not(:disabled)::before { box-shadow: inset 0 0 0 1px var(--kz-danger), inset 3px 0 0 var(--kz-danger); }
+
+@media (prefers-reduced-motion: reduce) { .kx-btn, .kx-close { transition: none; } }
+@media (forced-colors: active) { .kx-btn::before, .kx-sheet { border: 2px solid ButtonText; } .kx-btn--primary::before { background: Highlight; } }

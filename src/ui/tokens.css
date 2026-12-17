@@ -20,6 +20,16 @@
   --kz-warning: #f2b45a;
   --kz-negative: #ff7f7f;
   --kz-info: #7fc8ff;
+  /* Pass A franchise palette: ink navy depth, antique gold for the gate and primary, cyan for quick navigation, vermilion for danger */
+  --kz-navy: #0b1421;
+  --kz-slate: #182838;
+  --kz-slate-hi: #22384c;
+  --kz-parchment: #f3e8cf;
+  --kz-gold: #c9a36c;
+  --kz-gold-hi: #e7cf9c;
+  --kz-cyan: #70d8e8;
+  --kz-danger: #e46d62;
+  --kz-ease-out: cubic-bezier(.2, .8, .2, 1);
   /* edges and focus */
   --kz-border: rgba(255, 255, 255, .14);
   --kz-border-accent: rgba(233, 196, 106, .34);
