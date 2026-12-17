@@ -14,7 +14,7 @@ export const HERO_FX_GROUPS: Readonly<Record<HeroFxGroup, { owner: string; consu
 };
 /** Loaded for every run, with the consumers that need them whatever the heroes are. */
 export const SHARED_RUSH_ASSETS: Readonly<Record<string, string>> = {
-  'Kai base sheets and manifests': 'EntityRenderer creates every fighter body on kai-south-Idle/Run and requires the Kai manifests (also the dev placeholder body)',
+  'Kai manifests': 'EntityRenderer requires the Kai manifests for every fighter; the Kai base sheets load only when Kai or a hero without its own body art (the dev placeholder) fights',
   'kai-form2 / kai-form / kai-abilities / stillfire / b14 effect sets': 'CometFx, FormFx, AbilityFx, StillfireFx and the presence layer are built for every fighter and drive part of these sets for all heroes (beam, core, halo, glow, rings); b14 is also used by EnemyRenderer and EffectsRenderer',
   'vfx pool, xp gems, b21 groups, b22 realm art, Living Fractures atlas': 'EffectsRenderer, pickups, aura/damage/evolution layers and realm/world art, used in every run',
   'enemy and boss sheets': 'any run can meet any enemy or boss (director, encounters, rivals, Odyssey)',

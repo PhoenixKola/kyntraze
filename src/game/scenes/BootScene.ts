@@ -17,6 +17,8 @@ import { ARENA_FX, FLOOR_TILE_COUNT, HAZARD_FX, PROPS_KEY, arenaAssetUrl, arenaF
 import { B22_ART } from '../render/realmArt';
 import { LF_ATLAS, LF_MARKS, lfMarkKey } from '../render/livingFractures';
 import { ASSET_BASE } from '../../app/assetBase';
+import { PACK_INDEX_KEY, PACK_INDEX_URL } from '../../assets/packIndex';
+import { usePacks } from '../packLoader';
 const DEATH_STRIP_CLASSIC = ['pursuer', 'flanker', 'bruiser', 'ranged', 'aegis', 'cantor'];
 import { ARENAS, type ArenaId } from '../../content/arenas';
 import { enemyDeathKey, enemyDeathUrl, ENEMY_FX_NAMES, enemyFxKey, enemyFxUrl, enemyManifestKey, enemyManifestUrl, enemySheetKey, enemySheetUrl, type EnemyManifest } from '../render/enemyRenderer';
@@ -54,7 +56,15 @@ export class BootScene extends Phaser.Scene {
   private stagesOf(h: HeroId): BondStage[] { const st = this.looks.filter(l => l.hero === h).map(l => l.look); return [...new Set(st.length ? st : [lookOf(h)])]; }
   /** Two load phases (starter assets, then the ~100 Kai sheets whose frame sizes come from the manifests): report one combined 0..1 to the loading screen. */
   private report(phase: 0 | 1, v: number) { window.dispatchEvent(new CustomEvent('kyntraze-load', { detail: phase === 0 ? v * 0.2 : 0.2 + v * 0.8 })); }
-  preload() {
+  /** P06: the load-pack index first (production builds, or `?packs` in dev; dev otherwise reads the loose files so an art edit shows at once), then the starter assets and manifests, then the sheets they size. */
+  preload() { if (import.meta.env.PROD || new URLSearchParams(location.search).has('packs')) this.load.json(PACK_INDEX_KEY, `${ASSET_BASE}${PACK_INDEX_URL}`); }
+  create() {
+    usePacks(this, this.cache.json.get(PACK_INDEX_KEY));
+    this.starterAssets();
+    this.load.once(Phaser.Loader.Events.COMPLETE, () => this.sheets());
+    this.load.start();
+  }
+  private starterAssets() {
     this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => this.report(0, v));
     STARTER_TEXTURES.forEach(tex => this.load.image(tex.key, tex.path));
     this.load.atlas(LF_ATLAS, `${ASSET_BASE}art/fractures/lf.webp`, `${ASSET_BASE}art/fractures/lf.json`);   // B31B Living Fractures world art (one atlas)
@@ -100,7 +110,7 @@ export class BootScene extends Phaser.Scene {
     for (let i = 0; i < 4; i++) this.load.image(`xpgem${i}`, `/art/fx/xp/gem${i}.png`);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.error(`[boot] failed to load ${file.key} (${file.url})`));
   }
-  create() {
+  private sheets() {
     // Frame sizes, origins, fps and loop flags come from each direction's own manifest: the canvases differ per direction.
     const manifests = {} as KaiManifests;
     for (const dir of KAI_DIRS) manifests[dir] = parseKaiManifest(this.cache.json.get(`kai-manifest-${dir}`), dir);
@@ -166,7 +176,7 @@ export class BootScene extends Phaser.Scene {
       const m = f1[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f1'), kaiSheetUrl(dir, a, 'f1'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
-    for (const dir of KAI_DIRS) for (const clip of [...KAI_CLIPS, ...KAI_KIT_CLIPS] as const) {
+    if (this.fighters.some(h => h === 'kai' || !((isHeroArt(h) && HERO_SHEETS[h].base) || renderProfileOf(h)))) for (const dir of KAI_DIRS) for (const clip of [...KAI_CLIPS, ...KAI_KIT_CLIPS] as const) {   // P06 (D06): Kai's base body only for Kai or a placeholder body
       const m = manifests[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip), kaiSheetUrl(dir, a), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }

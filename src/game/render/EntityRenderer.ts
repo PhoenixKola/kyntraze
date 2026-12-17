@@ -86,13 +86,14 @@ export class EntityRenderer {
     this.hairLayer = new HairLayer(scene); this.outfitLayer = new OutfitLayer(scene, scene.registry.get(HAIR_ANCHORS_KEY) as HairTable | undefined); this.hairTable = scene.registry.get(HAIR_ANCHORS_KEY) as HairTable | undefined;
     this.manifests = manifests; this.animator = new KaiAnimator(manifests, this.f1, this.f2, this.f3); this.cometFx = new CometFx(scene); this.kitFx = new KaiKitFx(scene, this.f3); this.b32 = partner || (import.meta.env.DEV && (window as unknown as { __KYNT_NO_B32__?: boolean }).__KYNT_NO_B32__) ? null : new B32Fx(scene); this.apexFx = new ApexFx(scene); this.formFx = new FormFx(scene); this.abilityFx = new AbilityFx(scene); this.enemies = partner ? null : new EnemyRenderer(scene); this.bosses = partner ? null : new BossRenderer(scene); this.rivals = partner ? null : new RivalRenderer(scene); this.anchors = scene.registry.get(KAI_ANCHORS_KEY) as AnchorTable | undefined;
     this.presence = new KaiPresence(scene); this.combatFx = new KaiCombatFx(scene);
-    this.hero = scene.add.sprite(1100, 800, kaiTextureKey('south', 'Idle'), 0).setScale(KAI_SCALE).setDepth(10);
-    this.legs = scene.add.sprite(1100, 800, kaiTextureKey('south', 'Run'), 0).setScale(KAI_SCALE).setDepth(9.9).setVisible(false);
+    const k0 = kaiTextureKey('south', 'Idle'), k1 = kaiTextureKey('south', 'Run'), kai = scene.textures.exists(k0);   // P06: Kai's base sheets load only when a Kai (or a placeholder) body fights; other bodies start on the blank texture and take their own sheets on the first sync
+    this.hero = scene.add.sprite(1100, 800, kai ? k0 : '__DEFAULT', kai ? 0 : undefined).setScale(KAI_SCALE).setDepth(10);
+    this.legs = scene.add.sprite(1100, 800, kai ? k1 : '__DEFAULT', kai ? 0 : undefined).setScale(KAI_SCALE).setDepth(9.9).setVisible(false);
     // Rim + stroke run per sprite (as in B20). While the two layers are split (moving cast) they are switched off, because each layer's open waist edge would get its own glow; the aura layer below carries the glow of the UNION silhouette instead.
     registerContourFilter(scene.game);
     for (const spr of [this.hero, this.legs]) { spr.enableFilters(); const ctl = new ContourController((spr.filters!.internal as unknown as { camera: unknown }).camera); (spr.filters!.internal as unknown as { add: (c: unknown) => void }).add(ctl); this.contour.push(ctl); this.rim.push(spr.filters!.internal.addGlow(0xd8f6ff, 1.6, 0, 1, false, 4, 2) as unknown as StrokeCtl); }
     // B21 aura: a mirrored copy of the body on its OWN layer BEHIND the character, filtered with a knockout glow (only the halo is drawn, never the body), so the aura can never tint or wash out the character's own colours.
-    this.auraCopyHero = scene.add.sprite(0, 0, kaiTextureKey('south', 'Idle'), 0); this.auraCopyLegs = scene.add.sprite(0, 0, kaiTextureKey('south', 'Run'), 0).setVisible(false);
+    this.auraCopyHero = scene.add.sprite(0, 0, kai ? k0 : '__DEFAULT', kai ? 0 : undefined); this.auraCopyLegs = scene.add.sprite(0, 0, kai ? k1 : '__DEFAULT', kai ? 0 : undefined).setVisible(false);
     this.auraBody = scene.add.container(0, 0, [this.auraCopyLegs, this.auraCopyHero]).setDepth(9.7).setVisible(false); this.auraBody.enableFilters();
     this.auraGlow.push(this.auraBody.filters!.internal.addGlow(0xffffff, 0, 0, 1, true, 4, 10) as unknown as StrokeCtl);
   }
