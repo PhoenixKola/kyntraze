@@ -11,7 +11,7 @@ def bob(frames, amp, period):
     return [(p, dx, dy + round(amp * math.sin(2 * math.pi * i / period))) for i, (p, dx, dy) in enumerate(frames)]
 I, I2 = "p1_1", "p1_2"
 CLIPS = {
- "Idle": dict(fps=10, loop=True, frames=bob(seq((I, 5), (I2, 6), (I, 5)), 1, 16), events={}),
+ "Idle": dict(fps=10, loop=True, frames=seq((I, 5), (I2, 6), (I, 5)), events={}),   # P07: no whole-body bob (it lifted her feet off the ground); the inhale key pose carries the breath
  "Run": dict(fps=14, loop=True, frames=seq(*[(f"p2_{i}", 1) for i in range(1, 9)]), events={"foot_contact_near": 0, "foot_contact_far": 4}),
  "Strike": dict(fps=16, loop=False, frames=seq((I, 1), ("p3_1", 2), ("p3_2", 2, 0, -1), ("p3_3", 1, 2, 0), ("p3_3", 2, 3, 0), ("p3_4", 3), (I, 3)), events={"anticipation_start": 1, "impact": 5, "recover_start": 8, "interruptible_from": 11}),
  "CastQ": dict(fps=20, loop=False, frames=seq((I, 1), ("p3_5", 3), ("p3_6", 3), ("p3_6", 1, 0, -2), ("p3_7", 1, 0, 1), ("p3_7", 4, 0, 0), ("p3_7", 1, 1, 0), ("p3_8", 4), ("p3_8", 2, 0, -1), (I, 4)), events={"gather_start": 0, "raise": 5, "hold": 9, "hold_end": 12, "release": 8, "recover_start": 18, "interruptible_from": 21}),

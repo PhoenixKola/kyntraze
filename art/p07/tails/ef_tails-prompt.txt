@@ -1,0 +1,9 @@
+Redraw the reference image as a clean, high-quality game effect sprite: a fan of NINE separate fox tails sweeping up and to the right from one root at the lower left, the Eclipse Nine-Tailed Fox of a dark-fantasy pixel-art fighting game.
+
+Keep the same palette and identity as the reference: deep plum, charcoal and smoky mauve fur, with thin glowing molten-orange ember veins running along each tail, and slightly lighter dusty-rose tips.
+
+Fix what is wrong with the reference: every tail must be ONE solid, fully opaque, clearly separated shape with a crisp readable silhouette and a sharp curved tip. No ghost copies, no afterimage or motion-blur duplicates, no smeared or semi-transparent layered strokes, no washed-out pale tips, no feathered blur. Tails may overlap slightly but each one stays distinct and fully painted.
+
+Style: crisp 2D pixel-art with clean dark outlines, readable at small size, consistent lighting from the upper left.
+
+Background: perfectly flat solid pure magenta #FF00FF filling the whole canvas, with no gradient, no shadow, no glow on the background, and no magenta inside the tails. Leave a margin of magenta on every side; nothing touches the canvas edge.

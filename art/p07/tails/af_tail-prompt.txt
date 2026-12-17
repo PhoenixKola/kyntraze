@@ -1,0 +1,9 @@
+Redraw the reference image as a clean, high-quality game effect sprite: ONE single fox tail swept into a wide crescent arc (a tail-swipe slash), curving from the lower left up over the top and down to the right, wide in the middle and tapering to sharp points at both ends, from a dark-fantasy pixel-art fighting game.
+
+Keep the reference identity and palette: deep plum and charcoal fur with dusty-rose highlights, thin glowing molten-orange ember veins along the tail, a few small orange ember sparks near the inner edge.
+
+Fix what is wrong with the reference: the tail is one solid, fully opaque shape with a crisp readable silhouette and jagged fur edge. No ghost copies, no stacked afterimages or motion-blur duplicates, no smeared semi-transparent layers, no washed-out pale tips.
+
+Style: crisp 2D pixel-art with clean dark outlines, readable at small size.
+
+Background: perfectly flat solid pure magenta #FF00FF filling the whole canvas, no gradient, no shadow, no glow on the background, and no magenta inside the tail. Leave a margin of magenta on every side; nothing touches the canvas edge.

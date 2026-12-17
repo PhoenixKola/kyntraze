@@ -22,8 +22,8 @@
    "frame_width": 100,
    "frame_height": 152,
    "origin_px": [
-    50.0,
-    146.0
+    50,
+    146
    ]
   },
   "Run": {

@@ -86,6 +86,20 @@ export class AstraFxView {
         else for (let i = 0; i < 14; i++) { const ang = (i / 14) * Math.PI * 2 + c.t * 1.4, u = ((c.t * 1.6 + i * 0.37) % 1), rr = r * (1 - u * 0.85); this.glow.fillStyle(tint, 0.55 * (1 - u)).fillCircle(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * ELL, 2.2 + (1 - u) * 2); } }
       if (!reduced && !crowded) { this.put('crush_ring', cx, cy, (r / 128) * 0.9, 0.5 * tW, 0, tint); }
     }
+    // ---- Verdict (V) build-up: an aura gathers on her and her reach is marked through the windup; the reach ring closes in as it pulls, until the snap
+    if (c && c.act === ACT.verdict && c.t < ASTRA.v.snapAt[c.form]) {
+      const V = ASTRA.v, f2 = c.form, w = V.windup[f2], t = c.t, R = c.len || V.radius[f2], g = ease(Math.min(1, t / w)), pull = t >= w ? Math.min(1, (t - w) / Math.max(0.05, V.snapAt[f2] - w)) : 0;
+      const ft = FORM_TINT[f2], Hb = 154 * this.scale, bx = wx, by = wy - Hb * 0.48, beat = 0.5 + 0.5 * Math.sin(this.t * (9 + 16 * pull)), reach = R * (1 - 0.7 * ease(pull));
+      this.ground.fillStyle(DEEP, (0.12 + 0.2 * g) * (1 - 0.4 * pull)).fillEllipse(wx, wy, reach * 2, reach * 2 * ELL);
+      this.ring(this.ground, wx, wy, reach, ft, 0.3 + 0.5 * g, 3); this.ring(this.glow as never, wx, wy, reach * (0.94 - 0.1 * beat), IVORY, 0.2 + 0.35 * pull, 2);
+      this.core('sigil', wx, wy, ((R * 1.3 * (1 - 0.35 * pull)) / 435), 0.2 + 0.55 * g, -t * (0.8 + 2.4 * pull), 4.3);
+      this.put('aura', bx, by, ((Hb * (1.5 - 0.35 * pull)) / 256) * (0.55 + 0.45 * g), (0.45 + 0.4 * g) * (0.75 + 0.25 * beat), this.t * (1.2 + 3 * pull), ft, 10.75);
+      this.put('halo', bx, by - Hb * 0.42 - 8 * g, ((Hb * 0.75) / 256) * (0.6 + 0.4 * g), 0.75 * g, -this.t * (0.6 + 2 * pull), ft, 10.76);
+      if (pull > 0) this.put('lens', bx, by, ((Hb * (1.6 - 0.8 * pull)) / 256), 0.35 + 0.35 * pull, 0, ft, 10.74);
+      const n = reduced ? 8 : 18;
+      for (let i = 0; i < n; i++) { const u = (this.t * (0.9 + 1.6 * pull) + i / n) % 1, ang = (i / n) * Math.PI * 2 + t * 1.3, rr = reach * (1 - u) + 10, px = wx + Math.cos(ang) * rr, py = wy + Math.sin(ang) * rr * ELL - 14 * u; this.glow.fillStyle(i % 3 ? ft : IVORY, (0.25 + 0.6 * g) * Math.sin(Math.PI * u)).fillCircle(px, py, 1.6 + 2 * u); }
+      if (!reduced && pull > 0) this.flow(wx, wy, reach, 0.6 * pull, 1.6, 2);
+    }
     // ---- lift marks: a soft column and a lifted shadow under every lifted enemy
     if (a) for (const id of Object.keys(a.lift)) { const e = s.enemies.find(o => o.id === +id); if (!e || e.hp <= 0) continue; const k = a.lift[+id]; this.ground.fillStyle(0x000000, 0.28 * k).fillEllipse(e.x, e.y + e.radius * 0.7, e.radius * 1.4, e.radius * 0.6); this.glow.lineStyle(2, tint, 0.45 * k).beginPath().moveTo(e.x - e.radius * 0.6, e.y + e.radius * 0.6).lineTo(e.x - e.radius * 0.5, e.y - 40 * k).moveTo(e.x + e.radius * 0.6, e.y + e.radius * 0.6).lineTo(e.x + e.radius * 0.5, e.y - 40 * k).strokePath(); }
     if (a?.lens) { const l = a.lens, k = 1 - l.t / l.dur; if (!reduced) this.put('lens', l.x, l.y - 6, (l.r * 2 * (0.7 + 0.3 * k)) / 256, 0.55 * k); this.ring(this.ground, l.x, l.y, l.r * (0.7 + 0.3 * k), TEAL, 0.55 * k, 2); this.ground.fillStyle(TEAL, 0.07 * k).fillEllipse(l.x, l.y, l.r * 2, l.r * 2 * ELL); }

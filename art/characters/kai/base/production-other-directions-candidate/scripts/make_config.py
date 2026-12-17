@@ -10,6 +10,8 @@ import specs
 
 ROOT_DIR = os.environ.get("KAI_ROOT") or os.path.dirname(HERE)
 ROOT_SIDE = "right"   # set per direction in build() for the Form I hair piece
+# KAI_BOOT_DX="east:boot_n:7": base Kai east (P07) — the near boot hung behind its baggy cuff; the committed config.json carries the same shift
+BOOT_DX = {(d_, p_): float(v_) for d_, p_, v_ in (x.split(":") for x in os.environ.get("KAI_BOOT_DX", "").split(",") if x)}
 
 def mask(path):
     a = np.array(Image.open(path).convert("RGBA"))[..., 3] > 0; ys, xs = np.nonzero(a)
@@ -53,6 +55,8 @@ def build(d):
         q = dict(id=p["id"], img=p["img"], bone=p["bone"]); q.update(anchors(p["kind"], a, t, B, x0, x1, p.get("point")))
         if "slot" in p: q["slot"] = p["slot"]
         if "point" in p: q["point"] = p["point"]
+        bdx = BOOT_DX.get((d, p["id"]))
+        if bdx: q["pivot"] = (q["pivot"][0] - bdx, q["pivot"][1])   # seat the boot shaft under the trouser cuff (+ = drawn further toward the toe)
         parts.append(q); info[p["id"]] = (q, B - t)
     L = lambda pid: float(np.linalg.norm(np.array(info[pid][0]["child"]) - np.array(info[pid][0]["pivot"])))
     cx = rx
