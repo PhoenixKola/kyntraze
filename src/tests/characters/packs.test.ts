@@ -22,6 +22,20 @@ describe('P06 load packs: index contract', () => {
     expect(parsePackIndex({ version: 2, packs: {} })('art/b22/a.png')).toBeNull();
     expect(parsePackIndex(null)('x')).toBeNull();
   });
+  it('skips unsafe paths, bad rectangles and files listed twice, so those files load loose (P07 M1)', () => {
+    const ok = [0, 0, 0, 4, 4];
+    const look = parsePackIndex({ version: 1, packs: {
+      good: { dir: 'art/b22/', pages: ['art/packs/b22-0.webp', '../evil.webp', 'https://x.test/art/packs/a.webp', 'art/packs/../../a.webp', 'art/packs/a.png'], entries: {
+        'a.png': ok, 'p1.png': [1, 0, 0, 4, 4], 'p2.png': [2, 0, 0, 4, 4], 'p3.png': [3, 0, 0, 4, 4], 'p4.png': [4, 0, 0, 4, 4],
+        'big.png': [0, 16380, 0, 10, 4], 'six.png': [0, 0, 0, 4, 4, 9], 'frac.png': [0, 0.5, 0, 4, 4], '..png': ok, 'dup.png': ok } },
+      twin: { dir: 'art/b22/', pages: ['art/packs/b22-1.webp'], entries: { 'dup.png': ok } },
+      up: { dir: 'art/../secret/', pages: ['art/packs/s-0.webp'], entries: { 'a.png': ok } },
+      abs: { dir: '/etc/', pages: ['art/packs/s-0.webp'], entries: { 'a.png': ok } },
+      slash: { dir: 'art/fx', pages: ['art/packs/s-0.webp'], entries: { 'a.png': ok } },
+    } });
+    expect(look('art/b22/a.png')).toEqual({ page: 'art/packs/b22-0.webp', x: 0, y: 0, w: 4, h: 4 });
+    for (const u of ['p1', 'p2', 'p3', 'p4', 'big', 'six', 'frac', 'dup'].map(n => `art/b22/${n}.png`).concat(['art/b22/..png', 'art/../secret/a.png', '/etc/a.png', 'etc/a.png', 'art/fxa.png'])) expect(look(u), u).toBeNull();
+  });
 });
 
 describe.runIf(existsSync(INDEX))('P06 load packs: shipped packs agree with the loose files', () => {
@@ -34,6 +48,11 @@ describe.runIf(existsSync(INDEX))('P06 load packs: shipped packs agree with the 
       if (!existsSync(src) || createHash('sha1').update(readFileSync(src)).digest('hex').slice(0, 16) !== lock[name]?.[u]) stale.push(u);
     }
     expect(stale).toEqual([]);
+  });
+  it('the shipped index passes the runtime validation for every file (P07 M1)', () => {
+    const look = parsePackIndex(index), missing: string[] = [];
+    for (const p of Object.values(index.packs)) for (const f of Object.keys(p.entries)) if (!look(p.dir + f)) missing.push(p.dir + f);
+    expect(missing).toEqual([]);
   });
   it('every rectangle lies on its page and has the loose file size', () => {
     const bad: string[] = [];

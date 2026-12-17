@@ -16,6 +16,15 @@ test('title Quick Play: a failed download shows a plain inline error, keeps the 
   await expect(page.getByTestId('tx-menu')).toBeVisible({ timeout: 20000 });
 });
 
+test('title QA shortcut: a failed download is not silent; it opens that game\'s Quick Play tile with the same error and Retry (P07 M1)', async ({ page }) => {
+  await page.route(/legends\/ui\/LegendsRoot/, r => r.abort());
+  await page.goto('/?qa=1'); await page.getByTestId('legends-button').click();
+  const alert = page.getByTestId('quick-play').getByRole('alert'); await expect(alert).toContainText('Could not open Fracture Legends'); await expect(alert).toContainText('files could not be downloaded');
+  await expect(page.getByTestId('title-screen')).toBeVisible();
+  await page.unroute(/legends\/ui\/LegendsRoot/); await page.getByTestId('quick-retry').click();
+  await expect(page).toHaveURL(/qa=1/); await expect(page.locator('[data-testid^="lg-"]').first()).toBeVisible({ timeout: 30000 });
+});
+
 test('title Quick Play: while one game opens the tile says so, the others refuse, and only that game launches', async ({ page }) => {
   await page.route(/arena\/ui\/ArenaRoot/, hold(1500));
   await openTitleQuick(page); await page.getByTestId('quick-arena').click();

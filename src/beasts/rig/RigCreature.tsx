@@ -13,8 +13,22 @@ const PAD_X = 0.1, PAD_TOP = 0.12, MAX_H = 640, GL_W = 1400, GL_H = 1024;
 /** P06: live meshes kept on the GPU at once (a battle shows at most 6 species; the Sanctuary 4); the least recently drawn beyond this is freed */
 export const MAX_BUILT = 12;
 const images = new Map<string, Promise<HTMLImageElement>>(), decoded = new Map<string, HTMLImageElement>();
-// a failed load is forgotten, so the next mount retries instead of inheriting the rejection
-const load = (url: string) => { let p = images.get(url); if (!p) { p = new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { decoded.set(url, im); ok(im); }; im.onerror = () => { if (images.get(url) === p) images.delete(url); no(new Error(`creature art failed: ${url}`)); }; im.src = url; }); images.set(url, p); } return p; };
+/** in-flight picture loads (each cancels itself) and queued idle jobs; both are stopped when the last lease is returned */
+const pending = new Set<() => void>(), queued = new Set<{ stop: () => void }>();
+// a load publishes only into the cache generation that started it; a failed load is forgotten so the next mount retries
+const load = (url: string): Promise<HTMLImageElement> => {
+  let p = images.get(url); if (p) return p;
+  const g = gen;
+  p = new Promise<HTMLImageElement>((ok, no) => {
+    const im = new Image(); im.decoding = 'async';
+    const settle = () => { pending.delete(cancel); im.onload = im.onerror = null; };
+    const cancel = () => { settle(); im.src = ''; no(new Error(`creature art released: ${url}`)); };
+    im.onload = () => { settle(); if (g === gen && images.get(url) === p) decoded.set(url, im); ok(im); };
+    im.onerror = () => { settle(); if (images.get(url) === p) images.delete(url); no(new Error(`creature art failed: ${url}`)); };
+    pending.add(cancel); im.src = url;
+  });
+  images.set(url, p); return p;
+};
 export const hasRig = (species: string) => !!(RIGS as Record<string, unknown>)[SPECIES_BY_ID[species]?.art ?? species];
 
 interface Built { rig: Rig; mesh: Mesh; out: Float32Array; tex: WebGLTexture; vao: WebGLVertexArrayObject; pos: WebGLBuffer; uv: WebGLBuffer; idx: WebGLBuffer }
@@ -36,7 +50,9 @@ export function acquireRigs(): () => void {
   return () => { if (!held) return; held = false; leases = Math.max(0, leases - 1); if (!leases) releaseRigs(); };
 }
 function releaseRigs() {
-  gen++;   // pending prewarm work belongs to the released generation and is dropped
+  gen++;   // anything still in flight belongs to the released generation: stop it, and ignore whatever settles anyway
+  for (const cancel of [...pending]) cancel();
+  for (const j of queued) j.stop(); queued.clear();
   const s = shared; shared = undefined;
   if (s) {
     if (!s.lost) { for (const b of s.built.values()) free(s.gl, b); s.gl.deleteProgram(s.prog); s.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
@@ -45,7 +61,7 @@ function releaseRigs() {
   images.clear(); decoded.clear();
 }
 /** live counts for tests and the performance harness */
-export const rigStats = () => ({ leases, context: !!shared && !shared.lost, built: shared ? shared.built.size : 0, images: images.size, decoded: decoded.size });
+export const rigStats = () => ({ leases, context: !!shared && !shared.lost, built: shared ? shared.built.size : 0, images: images.size, decoded: decoded.size, pending: pending.size, queued: queued.size });
 if (import.meta.env.DEV) (globalThis as { __KYNT_RIG__?: typeof rigStats }).__KYNT_RIG__ = rigStats;   // dev QA: lifecycle tests read the shared rig state after Beasts unmounts
 
 function context(): Shared | null {
@@ -84,17 +100,26 @@ function prepare(s: Shared, art: string, im: HTMLImageElement): Built {
   b = { rig, mesh, out, tex, vao, pos, uv: uvb, idx: ib }; s.built.set(art, b); return b;
 }
 
-const idle = (f: () => void) => { const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(f, { timeout: 1500 }); else setTimeout(f, 30); };
+const idle = (f: () => void) => {
+  const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+  const job = { stop: () => {} }; queued.add(job);
+  const run = () => { if (queued.delete(job)) f(); };
+  if (w.requestIdleCallback) { const h = w.requestIdleCallback(run, { timeout: 1500 }); job.stop = () => w.cancelIdleCallback?.(h); }
+  else { const h = setTimeout(run, 30); job.stop = () => clearTimeout(h); }
+  return job;
+};
 /** P04: the shared context, its shader and each creature's mesh and texture are built in idle time ahead of use (the context when Beasts opens,
  *  every battling species when a battle starts), one item per idle slot, so a battle's first frames and each switch-in do not stall on set-up */
 export function prewarm(species: { id: string; url: string }[] = []): () => void {
-  const g = gen; let live = true; const ok = () => live && g === gen && leases > 0;   // work queued for a host that has left (or a released generation) never runs
-  if (shared === undefined) idle(() => { if (ok()) context(); });
+  if (!leases) return () => {};   // no host owns the cache: nothing is loaded or built
+  const g = gen, mine = new Set<{ stop: () => void }>(); let live = true; const ok = () => live && g === gen && leases > 0;   // work for a host that has left (or a released generation) never runs
+  const later = (f: () => void) => { let j: { stop: () => void } | undefined; j = idle(() => { if (j) mine.delete(j); if (ok()) f(); }); if (queued.has(j)) mine.add(j); };
+  if (shared === undefined) later(() => context());
   for (const sp of species) {
     const art = SPECIES_BY_ID[sp.id]?.art ?? sp.id; if (!hasRig(sp.id)) continue;
-    load(sp.url).then(im => idle(() => { if (!ok()) return; const s = context(); if (s && !s.built.has(art)) prepare(s, art, im); }), () => undefined);
+    load(sp.url).then(im => { if (ok()) later(() => { const s = context(); if (s && !s.built.has(art)) prepare(s, art, im); }); }, () => undefined);
   }
-  return () => { live = false; };
+  return () => { live = false; for (const j of mine) { j.stop(); queued.delete(j); } mine.clear(); };
 }
 
 /** draws one posed creature through the shared context into `ctx` (whose canvas is already sized); false when WebGL is gone */

@@ -19,8 +19,8 @@ export function browserKV(): Required<KV> {
   return {
     getItem: k => { if (volatile.has(k)) return volatile.get(k)!; if (gone.has(k)) return null; try { return storage()?.getItem(k) ?? null; } catch { return null; } },
     setItem: (k, v) => { gone.delete(k); try { const ls = storage(); if (!ls) throw new Error('storage unavailable'); ls.setItem(k, v); volatile.delete(k); } catch (e) { volatile.set(k, v); throw e; } },
-    removeItem: k => { volatile.delete(k); try { storage()?.removeItem(k); gone.delete(k); } catch { gone.add(k); } },
+    removeItem: k => { volatile.delete(k); try { const ls = storage(); if (!ls) throw new Error('storage unavailable'); ls.removeItem(k); gone.delete(k); } catch { gone.add(k); } },
   };
 }
-/** true while some write of this page exists only in memory (for an honest "progress is not being kept" notice) */
-export const hasVolatileWrites = () => volatile.size > 0;
+/** true while some write or deletion of this page exists only in memory (for an honest "progress is not being kept" notice) */
+export const hasVolatileWrites = () => volatile.size > 0 || gone.size > 0;

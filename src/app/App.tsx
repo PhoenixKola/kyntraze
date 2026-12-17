@@ -228,6 +228,8 @@ export default function App() {
     setTitleLaunch({ game: g, state: 'loading', error: '', flag });
     launchGame(g, null, { kind: 'title', via: 'quick' }, newToken(flag)).catch(e => { if (!flag.v) setTitleLaunch({ game: g, state: 'failed', error: friendlyLaunchError(e), flag }); });
   };
+  /** a title launch that did not start from Quick Play (the QA row) and failed to download: show it on that game's Quick Play tile with the same message and Retry */
+  const titleLaunchFailed = (g: GameId) => (e: unknown) => { setTitleArchives(null); setTitleQuick(g); quickFocus.current = g; setTitleLaunch({ game: g, state: 'failed', error: friendlyLaunchError(e), flag: { v: false } }); };
   /** "Try again" after a failed Quick Play or portal launch reloads the page (the browser keeps a failed download cached until then) and reopens the same game from the same place */
   useEffect(() => {
     const r = takeRelaunch(); if (!r) return;
@@ -247,7 +249,7 @@ export default function App() {
     {pad.connected && <ControllerBadge/>}
     {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><UniversalTitle best={save.best ? `${save.best.score.toLocaleString()} pts` : 'No recorded runs yet'} resume={false}
       onEnter={() => { setCityAuto(null); setHubEntry(null); setCityEntry(null); setCityQuick(null); setCityNotes([]); setSave(loadSave()); setCityKey(k => k + 1); go('city'); }} onQuick={() => { setTitleLaunch(null); setTitleQuick(quickFocus.current); }} onSettings={() => setSettingsOpen(true)} onArchives={() => setTitleArchives('open')} onHorizons={() => go('archives')}
-      onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(() => undefined)}/>
+      onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(titleLaunchFailed(g))}/>
       {titleQuick && <QuickPlay statuses={allStatuses()} focus={titleQuick} mode="title" busy={titleLaunch?.state === 'loading' ? titleLaunch.game : null} error={titleLaunch?.state === 'failed' ? titleLaunch.error : ''} failed={titleLaunch?.state === 'failed' ? titleLaunch.game : null}
         onRetry={titleLaunch ? () => relaunchAfterReload({ game: titleLaunch.game, from: 'title', shortcut: null, via: 'quick' }) : undefined}
         onClose={() => { if (titleLaunch) titleLaunch.flag.v = true; setTitleLaunch(null); quickFocus.current = titleQuick; setTitleQuick(null); }} onFocus={g => { quickFocus.current = g; setTitleQuick(g); }}

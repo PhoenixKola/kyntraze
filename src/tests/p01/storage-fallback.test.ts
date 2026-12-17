@@ -37,6 +37,13 @@ describe('P01 closeout F: storage fallback keeps one honest, page-wide volatile 
     install(fakeStorage(data)); kv.setItem('k', '2'); expect(data.get('k')).toBe('2'); expect(core.browserKV().getItem('k')).toBe('2'); expect(core.hasVolatileWrites()).toBe(false);
     kv.removeItem('k'); expect(kv.getItem('k')).toBeNull();
   });
+  it('a deletion made while storage is unreachable keeps the stored value hidden for the session, also once storage returns (P07 M1)', async () => {
+    const data: Store = new Map([['k', 'old']]); blocked(); const { core } = await fresh();
+    const kv = core.browserKV(); kv.removeItem('k');
+    expect(kv.getItem('k')).toBeNull(); expect(core.hasVolatileWrites()).toBe(true);   // not durable: the notice stays honest
+    install(fakeStorage(data)); expect(kv.getItem('k')).toBeNull();                  // storage is back: the deleted value does not resurface
+    kv.removeItem('k'); expect(data.has('k')).toBe(false); expect(core.hasVolatileWrites()).toBe(false);   // a later delete persists and clears the marker
+  });
   it('normal, unlock-all and QA keys never share a value in the overlay', async () => {
     blocked(); const { core } = await fresh(); const kv = core.browserKV();
     const keys = { normal: 'kyntraze-x', unlockall: 'kyntraze-x-unlockall', qa: 'kyntraze-x-qa' };

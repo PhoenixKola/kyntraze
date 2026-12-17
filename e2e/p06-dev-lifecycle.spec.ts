@@ -3,7 +3,7 @@ import { report } from './p06-run';
 /* P06 M7: Beasts rig ownership across same-document cycles. Each cycle enters Beasts, fights a rigged wild battle, saves and
    leaves to the Nexus; after leaving, the shared WebGL rig must hold no lease, no context, no built meshes and no decoded
    pictures, and the counts must not creep from cycle to cycle. */
-type Rig = { leases: number; context: boolean; built: number; images: number; decoded: number };
+type Rig = { leases: number; context: boolean; built: number; images: number; decoded: number; pending?: number; queued?: number };
 const rig = (page: Page) => page.evaluate(() => (window as unknown as { __KYNT_RIG__?: () => Rig }).__KYNT_RIG__?.() ?? null);
 const talk = async (page: Page) => { for (let i = 0; i < 30 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { if (!(await page.getByTestId('bs-dialogue').click({ timeout: 600 }).then(() => true, () => false))) return; await page.waitForTimeout(150); } };
 
@@ -39,7 +39,33 @@ test('beasts rig releases everything on exit, cycle after cycle', async ({ page 
   for (const l of log) {
     expect(l.inBattle?.leases ?? 0).toBeGreaterThan(0);
     expect(l.inBattle?.built ?? 0).toBeGreaterThan(0);
-    expect(l.afterExit).toMatchObject({ leases: 0, context: false, built: 0, decoded: 0 });
+    expect(l.afterExit).toMatchObject({ leases: 0, context: false, built: 0, images: 0, decoded: 0, pending: 0, queued: 0 });
   }
+  expect(errors).toEqual([]);
+});
+
+/* P07 M1: creature pictures that arrive after the host left. Creature art is held back by the network; Beasts is opened (its home
+   screen prewarms the team), left, re-entered and left again before the pictures arrive. Once every held response has been
+   delivered and settled the rig must still be empty: a late picture never refills a released cache. */
+test('beasts rig ignores creature pictures that arrive after exit and re-entry', async ({ page }) => {
+  test.setTimeout(300_000);
+  const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const held: (() => Promise<void>)[] = [];
+  await page.route(/\/beasts\/(sp|gd)\/[^/]+\.webp$/, route => { held.push(() => route.continue().catch(() => undefined)); });
+  await page.goto('/?qa=1'); await page.evaluate(() => localStorage.removeItem('kyntraze-beasts-v1-qa'));
+  const enterLeave = async () => {
+    await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-home').waitFor({ timeout: 60_000 });
+    await expect.poll(async () => (await rig(page))?.leases ?? 0).toBe(1);
+    await page.getByTestId('bs-exit').click(); await expect(page.getByTestId('beasts-button')).toBeVisible({ timeout: 30_000 });
+  };
+  await enterLeave(); await enterLeave();
+  expect(held.length).toBeGreaterThan(0);
+  const before = await rig(page);
+  await page.unroute(/\/beasts\/(sp|gd)\/[^/]+\.webp$/); for (const go of held.splice(0)) await go();
+  await page.waitForTimeout(2500);
+  const after = await rig(page);
+  report('lifecycle-beasts-late.json', { before, after, errors });
+  expect(before).toMatchObject({ leases: 0, context: false, built: 0, images: 0, decoded: 0, pending: 0, queued: 0 });
+  expect(after).toMatchObject({ leases: 0, context: false, built: 0, images: 0, decoded: 0, pending: 0, queued: 0 });
   expect(errors).toEqual([]);
 });
