@@ -1,7 +1,7 @@
 /** Journal storage: its own versioned key (normal, ?qa=1 in dev, ?unlock=all fixture), a backup copy and a quarantine copy for damaged data. Never reads or writes another mode's key. */
 import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { defaultOptions, emptyRecords, type Journal, type Options } from '../core/progress';
-import { fixtureJournal } from '../core/session';
+import { fixtureJournal, refreshFixture } from '../core/session';
 import { SPECIES_BY_ID } from '../content/species';
 import { MOVE } from '../content/moves';
 import { ZONES } from '../core/types';
@@ -43,7 +43,7 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
 }
 /** Loads the journal for `key`. The ?unlock=all key always yields a fresh full fixture and is never persisted over a real save. */
 export function loadJournal(kv: KV, key = activeKey()): Journal | null {
-  if (key === UNLOCK_ALL_KEY) { try { const t = kv.getItem(key); if (t) { const p = parseJournal(t); if (p.ok) return p.journal; } } catch { /* fall through */ } return fixtureJournal(); }
+  if (key === UNLOCK_ALL_KEY) { try { const t = kv.getItem(key); if (t) { const p = parseJournal(t); if (p.ok) return refreshFixture(p.journal); } } catch { /* fall through */ } return fixtureJournal(); }
   const read = (k: string) => { try { const t = kv.getItem(k); if (!t) return null; const p = parseJournal(t); if (p.ok) return p.journal; kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT)); return null; } catch { return null; } };
   return read(key) ?? read(`${key}.bak`);
 }

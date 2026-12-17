@@ -105,6 +105,13 @@ export const completionPct = (j: Journal): number => {
   const dex = Object.keys(j.owned).length / SPECIES.length, ms = j.milestones.length / MILESTONES.length, q = Object.values(j.quests).filter(v => v === 'done').length / QUESTS.length, sec = j.secrets.length / 12, op = j.beaten.length / OPPONENTS.length;
   return Math.round((dex + ms + q + sec + op) / 5 * 100);
 };
+/** An older ?unlock=all journal kept in its isolated store gains every species and opponent added to the registries since it was made (choices and teams it holds are kept). */
+export function refreshFixture(j: Journal): Journal {
+  if (!j.fixture) return j;
+  for (const s of SPECIES) if (!j.owned[s.id]) { const legend = s.rarity === 'legend', c = makeCreature(j, s.id, legend ? 26 : 18, legend ? 'trial' : 'gift', legend ? 50 : 30); c.hp = maxHp(c); addToRoster(j, c); }
+  for (const o of OPPONENTS) if (o.kind !== 'rematch' && !j.beaten.includes(o.id)) j.beaten.push(o.id);
+  refreshFlags(j); return j;
+}
 /** The ?unlock=all fixture: a fully populated, isolated journal to inspect every screen. Never written to the real save key. */
 export function fixtureJournal(): Journal {
   const j = startJourney('Tester', 1, 'cinderling', 424242); j.fixture = true; j.team = []; j.storage = [];

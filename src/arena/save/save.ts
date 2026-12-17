@@ -3,6 +3,7 @@ import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { COSMETICS, FREE_COSMETICS, MILESTONES, isArena, type ArenaId } from '../content/progression';
 import { DEFAULT_BINDINGS, type Action, type Bindings } from '../presentation/input';
 import { DEFAULT_LEVELS } from '../presentation/audio';
+import { DRILLS } from '../core/drills';
 import { HERO_IDS, type Difficulty, type HeroId, type ModeId } from '../core/types';
 
 export const SAVE_VERSION = 1, SAVE_KEY = 'kyntraze-arena-v1', QA_KEY = 'kyntraze-arena-v1-qa', UNLOCK_ALL_KEY = 'kyntraze-arena-v1-unlockall', SIZE_LIMIT = 300_000;
@@ -26,7 +27,7 @@ export const defaultSettings = (): Settings => ({ ...DEFAULT_LEVELS, shake: true
 export const defaultSetup = (): Setup => ({ mode: '3v3', hero: 'kai', arena: 'aetherfall', difficulty: 'adept', duration: 300, goalLimit: 0, mate: null, mate2: null, p2: false, clubName: 'Your Club', crest: 0 });
 export const emptyTotals = (): Totals => ({ matches: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, saves: 0, shots: 0, passes: 0, forms: 0, finalForms: 0, cupsFinished: 0, cupsWon: 0, byHero: {}, byMode: {}, maxDeficitWin: 0, practiceMinutes: 0, drillRuns: 0 });
 export const blankProfile = (): Profile => ({ v: 1, settings: defaultSettings(), setup: defaultSetup(), totals: emptyTotals(), records: [], milestones: {}, owned: [...FREE_COSMETICS], drills: {}, cup: null, cupHistory: [], online: [], seen: [], created: Date.now() });
-export const fixtureProfile = (): Profile => ({ ...blankProfile(), owned: COSMETICS.map(c => c.id), milestones: Object.fromEntries(MILESTONES.map(m => [m.id, 1])), drills: Object.fromEntries(['move_aim', 'strikes', 'banks', 'pass_receive', 'boost_intercept', 'saves', 'abilities_forms', 'scrimmage'].map(id => [id, { medal: 3 as const, best: 20, runs: 1 }])), fixture: true });
+export const fixtureProfile = (): Profile => ({ ...blankProfile(), owned: COSMETICS.map(c => c.id), milestones: Object.fromEntries(MILESTONES.map(m => [m.id, 1])), drills: Object.fromEntries(DRILLS.map(d => [d.id, { medal: 3 as const, best: 20, runs: 1 }])), fixture: true });
 
 const num = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d);
 const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);

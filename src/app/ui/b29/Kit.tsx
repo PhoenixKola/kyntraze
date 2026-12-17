@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../assetBase';
 import { HintBar, type Hint } from '../Chrome';
+import { isUnlockAll } from '../../../core/profileStore';
 
 /** B29 menu kit: one frame, one panel language, one card, one primary action, one tab strip. Every menu screen is built from these so they read as the same game. Visual anchor: Fracture Nexus + Settings. All sizes use --u so 640x360 simply scales. */
 export const DEFAULT_HINTS: Hint[] = [{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }];
@@ -12,7 +13,7 @@ export function Frame({ testId, eyebrow, title, sub, onBack, backLabel = '← BA
   return <main className={`b29 ${lit ? 'lit' : ''} ${className}`} data-testid={testId} style={accent ? ({ '--acc': accent } as CSSProperties) : undefined}>
     <div className="b29-clip" aria-hidden="true"><div className="b29-bg" style={{ backgroundImage: `url(${ASSET_BASE}${bg ?? 'art/nexus/bg.webp'})` }}/></div><div className="b29-veil" aria-hidden="true"/>
     <header className="b29-head"><button type="button" className="text-button b29-back" onClick={onBack} data-pad-cancel>{backLabel}</button>
-      <div className="b29-titles"><p className="eyebrow"><span className="orange-tick"/>{eyebrow}</p><h2>{title}</h2>{sub && <p className="b29-sub">{sub}</p>}</div>{right && <div className="b29-right">{right}</div>}</header>
+      <div className="b29-titles"><p className="eyebrow"><span className="orange-tick"/>{eyebrow}{isUnlockAll() && <span className="b29-preview" data-testid="preview-badge" title="?unlock=all: everything is open in a separate profile; nothing shown here was earned">Preview profile · nothing earned</span>}</p><h2>{title}</h2>{sub && <p className="b29-sub">{sub}</p>}</div>{right && <div className="b29-right">{right}</div>}</header>
     <div className="b29-body">{children}</div>
     <HintBar hints={hints}/>
   </main>;

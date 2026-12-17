@@ -1,6 +1,7 @@
 /** DistrictStatus: display-only reactions derived from each game's existing save. Read-only: it only ever calls getItem, never a game's loader (some loaders migrate or write), and it never touches a key it does not own. Unknown or damaged data degrades to neutral. */
 import { characters } from '../characters/catalog';
 import { STEPS } from '../tactics/campaign/steps';
+import { SPECIES, STARTERS } from '../beasts/content/species';
 import { GAME_IDS, type GameId } from './registry';
 
 export type Earned = 'earned' | 'unearned' | 'unavailable' | 'unreadable' | 'preview';
@@ -86,7 +87,7 @@ export function readEarnedForms(kv: ReadKV, opts: { qa?: boolean; preview?: bool
 }
 /** Species ids the player has actually met (never undiscovered ones), for the sanctuary's visitors. */
 export function readBeastIds(kv: ReadKV, opts: { qa?: boolean; preview?: boolean } = {}): string[] {
-  if (opts.preview) return ['cinderling', 'mossprig', 'dewfin', 'solcrest'];
+  if (opts.preview) return [...STARTERS, ...SPECIES.filter(s => s.stage === 3).map(s => s.id)].slice(0, 4);   // the sanctuary seats four: the starters and the first final form, from the species registry
   const r = read(kv, opts.qa ? STATUS_KEYS.beasts.qa : STATUS_KEYS.beasts.normal); if (r.kind !== 'ok') return [];
   return [...new Set([...Object.keys(rec(r.data.owned)), ...Object.keys(rec(r.data.seen))])].filter(s => /^[a-z_]{2,24}$/.test(s)).slice(0, 4);
 }
