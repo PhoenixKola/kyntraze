@@ -12,14 +12,15 @@ import { drawArea } from './kai/projView';
 import { hash } from './kai/kaiDraw';
 import { punchOrigin } from '../../sim/AbilitySystem';
 
-export const KK_FX = ['orb', 'burst', 'pillar', 'tele', 'sigil', 'halo', 'erupt', 'comet', 'tpring', 'sbeam', 'slash', 'glyph'] as const;
+/** Pass B: only the Echo glyph is still drawn from the kaikit set (the rest stays on disk, no longer loaded) */
+export const KK_FX = ['glyph'] as const;
 export const kkKey = (n: string) => `kk-${n}`;
 export const kkUrl = (n: string) => `/art/kaikit/${n}.png`;
 const SILVER = 0xcfd8ff, LAV = 0xb9a8ff;
 
 /** Presentation of the reworked Kai kit. Reads only sim state (hx.kk, abilityEvents, cast, the chain); never changes it. Sprites are the ImageGen sheets under art/kaikit; Graphics is used only for cheap telegraph strokes and bars. */
 export class KaiKitFx {
-  private g: Phaser.GameObjects.Graphics; private lastEvent = 0; private orbs = new Map<number, Phaser.GameObjects.Image>();
+  private g: Phaser.GameObjects.Graphics; private lastEvent = 0;
   private clone: Phaser.GameObjects.Sprite | null = null; private cloneGlow: Phaser.GameObjects.Sprite | null = null; private cloneGlyph: Phaser.GameObjects.Image | null = null; private cloneT = 0;
   private sigil: Phaser.GameObjects.Image | null = null; private tele: Phaser.GameObjects.Image[] = []; private beam: Phaser.GameObjects.Image | null = null;
   private readonly floor: Ink; private readonly front: Ink; private readonly vfx: FxPool; private clock = 0; private zone: { x: number; y: number; r: number; finalR: number; life: number } | null = null; private lastPulse = -9;
@@ -96,7 +97,6 @@ export class KaiKitFx {
     // scatter shots: compact plasma core, dark shell, a warm streaking tail (follows the real KShot)
     const sst = kaiStyle(1);
     for (const sh of k.shots) { const ang = sh.ang; this.front.size(KX.wedge, sh.x, sh.y, 46, 12, { rot: ang + Math.PI, ox: 0, oy: 0.5, tint: sst.mid, a: 0.85, depth: 11.35 }); this.front.size(KX.orb, sh.x, sh.y, 17, 15, { rot: ang, tint: sst.deep, a: 0.95, blend: 'normal', depth: 11.38 }); this.front.size(KX.glow, sh.x, sh.y, 20, 17, { rot: ang, tint: sst.hot, a: 1, depth: 11.4 }); this.front.size(KX.glow, sh.x, sh.y, 8, 8, { tint: sst.core, a: 1, depth: 11.41 }); }
-    for (const [id, im] of this.orbs) { im.destroy(); this.orbs.delete(id); }
     // Meteor Drive: the beats still to come as their true strike circles (the heavy last one fully lit, each closing in as it is about to land) on the drive path from Kai's feet
     const mc = s.cast?.kind === 'meteor' ? s.cast : null;
     if (mc) {
@@ -175,9 +175,8 @@ export class KaiKitFx {
     if (this.has('glyph')) { if (!this.cloneGlyph) this.cloneGlyph = this.scene.add.image(0, 0, kkKey('glyph')).setBlendMode(Phaser.BlendModes.ADD).setDepth(12); this.cloneGlyph.setPosition(c.x, fy - 92).setDisplaySize(22, 22).setTint(LAV).setAlpha(0.9).setVisible(true).rotation += dt * 1.2; }
     const w = 34, hp = Math.max(0, c.hp / c.maxHp), life = Math.max(0, c.life / c.maxLife);
     this.g.fillStyle(0x050912, 0.8).fillRect(c.x - w / 2, fy - 82, w, 5); this.g.fillStyle(hp > 0.35 ? LAV : 0xff6a7a, 1).fillRect(c.x - w / 2 + 1, fy - 81, (w - 2) * hp, 3); this.g.fillStyle(SILVER, 0.7).fillRect(c.x - w / 2, fy - 76, w * life, 1.5);
-    if (!reduced) { this.g.lineStyle(1.5, LAV, 0.55); this.g.strokeEllipse(c.x, fy - 2, 40, 13); }
     void ECHO;
   }
-  private hideAll() { this.sigil?.setVisible(false); this.clone?.setVisible(false); this.cloneGlow?.setVisible(false); this.cloneGlyph?.setVisible(false); this.beam?.setVisible(false); for (const im of this.orbs.values()) im.destroy(); this.orbs.clear(); }
+  private hideAll() { this.sigil?.setVisible(false); this.clone?.setVisible(false); this.cloneGlow?.setVisible(false); this.cloneGlyph?.setVisible(false); this.beam?.setVisible(false); }
   destroy() { this.floor.destroy(); this.front.destroy(); this.vfx.destroy(); this.hideAll(); this.sigil?.destroy(); this.clone?.destroy(); this.cloneGlow?.destroy(); this.cloneGlyph?.destroy(); this.beam?.destroy(); this.g.destroy(); for (const t of this.tele) t.destroy(); }
 }

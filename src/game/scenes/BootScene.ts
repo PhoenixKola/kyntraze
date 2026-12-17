@@ -46,7 +46,7 @@ import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
 import { COMET_FX_NAMES, cometFxKey, cometFxUrl } from '../render/cometFx';
 import { B14_FX_NAMES, b14Key, b14Url } from '../render/b14fx';
 import { B21_GROUPS, b21Key, b21ManifestKey, b21ManifestUrl, b21Names, b21Url } from '../render/b21Assets';
-import { F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL, f3fxKey, f3fxUrl } from '../render/stillfireFx';
+import { F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL, F3_FX_USED, f3fxKey, f3fxUrl } from '../render/stillfireFx';
 import { KAI_F3_REGISTRY_KEY, KAI_F2_REGISTRY_KEY, KAI_ANCHORS_KEY, KAI_ANCHORS_URL, KAI_CLIPS, KAI_KIT_CLIPS, REN_F1_CLIPS, SORA_F1_CLIPS, VEX_F1_CLIPS, VEX_F2_CLIPS, KAI_DIRS, KAI_F1_CLIPS, KAI_F1_REGISTRY_KEY, KAI_REGISTRY_KEY, kaiManifestUrl, kaiSheetUrl, kaiTextureKey, parseKaiManifest, type KaiClipInfo, type KaiManifests } from '../../assets/kaiAnimation';
 export class BootScene extends Phaser.Scene {
   /** Every hero that fights this run (the runner plus co-op partners): each gets its own explicitly keyed sheet set. Kai's sheets are always loaded. */
@@ -157,7 +157,7 @@ export class BootScene extends Phaser.Scene {
     { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; for (let f = 0; f < FAM_FORMS[h]; f++) { const b = companionBody(h, f), g = fm[b.manifest]; if (g) this.load.spritesheet(famBodyKey(id, f), `/${b.url}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 }); } for (const st of this.stagesOf(h)) { const g = fm[bodyManifest(id, st)]; if (st >= 2 && g) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 }); } } }
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
-    if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n)) this.load.image(f3fxKey(n), f3fxUrl(n));
+    if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n) && F3_FX_USED.has(n)) this.load.image(f3fxKey(n), f3fxUrl(n));
     if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS] as const) {
       const m = f2[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f2'), kaiSheetUrl(dir, a, 'f2'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });

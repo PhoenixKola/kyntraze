@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { shotDir, report } from './tb-run';
 
 /* Pass B evidence: every Kai move in a real Rush run (Gloam, seed 22), driven by real key input with the pointer aiming east.
-   Each move gets a strip of timed frames around Kai; TA_VIDEO=1 also films the run. TB_ONLY=<regex> limits the moves, TB_TAG names the folder. */
+   Each move gets a strip of timed frames around Kai; TA_VIDEO=1 also films the run. TB_ONLY=<regex> limits the moves, TB_TAG names the folder, TB_REDUCED=1 captures with Reduced Effects. */
 const TAG = process.env.TB_TAG ?? 'wip';
 const ONLY = process.env.TB_ONLY ? new RegExp(process.env.TB_ONLY) : null;
 const sim = (page: Page, f: string) => page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
@@ -53,6 +53,7 @@ async function reset(page: Page, m: Move) {
 }
 test('Kai: every move, timed frames', async ({ page }) => {
   test.setTimeout(900_000);
+  if (process.env.TB_REDUCED) await page.emulateMedia({ reducedMotion: 'reduce' });   // Reduced Effects through prefers-reduced-motion
   await page.goto('/?qa=1&unlock=all&seed=22&arena=gloam'); await page.getByTestId('play-button').click();
   await page.getByTestId('nexus-heroes').click(); await page.getByTestId('hero-card-kai').click(); await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(2500);

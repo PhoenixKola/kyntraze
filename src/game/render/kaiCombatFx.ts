@@ -8,13 +8,14 @@ import { KX, ensureKaiTextures } from './kai/kaiTex';
 import { kaiStyle } from './kai/kaiStyle';
 
 export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
-export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['dragon', 'claw', 'orb', 'burst', 'head', 'sigil', 'jet', 'shift', 'limb', 'tail'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
+/** Pass B: only the Overdrive claw / head flipbooks are still drawn; the rest of the kai-o set stays on disk but is no longer loaded */
+export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['claw', 'head'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
 export const koKey = (n: string) => `ko-${n}`; export const koUrl = (n: string) => `/art/fx/kai-o/${n}.png`;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; frames: string[]; w: number; w1: number; a: number; vx: number; vy: number; flat: boolean; spin: number }
 export interface CombatFxInput { dt: number; state: GameState; hero: Phaser.GameObjects.Sprite; hand: { m: { x: number; y: number } } | null; scale: number; reduced: boolean; running: boolean; dead: boolean; crowded: boolean; /** the hero sprite's facing, so the dragon looks the same way Kai does */ facing?: string }
 
 export class KaiCombatFx {
-  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private readonly pool: FxPool;
+  private pops: Pop[] = []; private free: Phaser.GameObjects.Image[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private readonly pool: FxPool;
   private last = 0; private clock = 0; private dragonA = 0; private lx = 0; private ly = 0; private side = 1; private trailClock = 0; private fresh = true; private dashWas = false; private px = 0; private py = 0;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
@@ -26,7 +27,7 @@ export class KaiCombatFx {
   private has(n: string) { return this.scene.textures.exists(koKey(n)); }
   private pop(frames: string[], x: number, y: number, w: number, w1: number, dur: number, o: { a?: number; rot?: number; depth?: number; flat?: boolean; vx?: number; vy?: number; ox?: number; oy?: number; spin?: number } = {}) {
     if (this.pops.length >= 36 || !frames.length || !this.has(frames[0])) return;
-    const im = this.scene.add.image(x, y, koKey(frames[0])).setBlendMode(Phaser.BlendModes.ADD).setDepth(o.depth ?? 11.5).setRotation(o.rot ?? 0).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setAlpha(0);
+    const im = (this.free.pop()?.setTexture(koKey(frames[0])).setPosition(x, y).setScale(1).setVisible(true) ?? this.scene.add.image(x, y, koKey(frames[0]))).setBlendMode(Phaser.BlendModes.ADD).setDepth(o.depth ?? 11.5).setRotation(o.rot ?? 0).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5).setAlpha(0);
     this.pops.push({ im, t: 0, dur, frames, w, w1, a: o.a ?? 1, vx: o.vx ?? 0, vy: o.vy ?? 0, flat: !!o.flat, spin: o.spin ?? 0 });
   }
   private fr = (f: number, kind: string, from = 0, to = 3) => { const out: string[] = []; for (let i = from; i <= to; i++) out.push(`${KO_FORM[f]}_${kind}${i}`); return out; };
@@ -63,7 +64,7 @@ export class KaiCombatFx {
     for (const e of s.abilityEvents) if (e.id > this.last) { this.last = e.id; if (!o.dead) { this.onEvent(e, o); if (e.kind.startsWith('sig_')) this.sig.onEvent(e, s, sc, o.reduced); } }
     // transient pops (flipbooks)
     for (let i = this.pops.length - 1; i >= 0; i--) {
-      const q = this.pops[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { q.im.destroy(); this.pops.splice(i, 1); continue; }
+      const q = this.pops[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { q.im.setVisible(false); this.free.push(q.im); this.pops.splice(i, 1); continue; }
       const key = koKey(q.frames[Math.min(q.frames.length - 1, Math.floor(u * q.frames.length))]); if (q.im.texture.key !== key && this.scene.textures.exists(key)) q.im.setTexture(key);
       const w = q.w + (q.w1 - q.w) * (1 - (1 - u) ** 2), k = w / q.im.width; q.im.setScale(k, q.flat ? k : k).setAlpha(q.a * (u < 0.1 ? u / 0.1 : 1 - ((u - 0.1) / 0.9) ** 1.5)); if (q.spin) q.im.rotation += q.spin * dt; q.im.x += q.vx * dt; q.im.y += q.vy * dt;
     }
@@ -87,5 +88,5 @@ export class KaiCombatFx {
     }
     this.dashWas = p.dashRemaining > 0; this.pool.update(dt);
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.pool.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); for (const im of this.free) im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.pool.destroy(); }
 }

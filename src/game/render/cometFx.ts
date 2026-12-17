@@ -47,7 +47,7 @@ export class CometFx {
   private readonly floor: Ink; private readonly front: Ink;
   private readonly ground: GroundDecal;                   // B14: ImageGen comet sigil under Kai (replaces the drawn gold ellipses)
   private readonly handGlow: Phaser.GameObjects.Image[];  // soft light at the fists (mid, near, far)
-  private ghosts: Ghost[] = [];
+  private ghosts: Ghost[] = []; private ghostFree: Phaser.GameObjects.Sprite[] = [];
   private lastEvent = 0; private clock = 0;
   private level = 0; private idleArc = 4; private bolt = 0.4; private foot = 0; private ghostClock = 0; private dustClock = 0; private glint = 0;
   private crackTimers: number[] = [];
@@ -99,7 +99,7 @@ export class CometFx {
   private ring(x: number, y: number, s: number, life = 0.5, tint = HOT, a = 0.85) { this.pool.spawn({ key: KX.rimM, x, y, depth: 3.6, blend: 'add', tint, life, s0: 0.1, s1: s * 0.55, a0: a, a1: 0 }); }   // smooth shock (ring_arc was the aliased pixel ring)
   private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, tint = GOLD) {
     if (this.ghosts.length >= 8) return;
-    const spr = this.scene.add.sprite(hero.x, hero.y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setAlpha(a);
+    const spr = (this.ghostFree.pop()?.setTexture(hero.texture.key, hero.frame.name).setPosition(hero.x, hero.y).setVisible(true) ?? this.scene.add.sprite(hero.x, hero.y, hero.texture.key, hero.frame.name)).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4).setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setAlpha(a);
     spr.setTintMode(Phaser.TintModes.FILL); this.ghosts.push({ spr, age: 0, life });
   }
   private shake(ms: number, k: number, reduced: boolean) { if (!reduced) this.scene.cameras.main.shake(ms, k); }
@@ -215,7 +215,7 @@ export class CometFx {
     // ---- Dragonfang
     this.drawDragon(ctx); this.drawCannon(ctx, charging);
     // ---- ghosts (afterimages) decay
-    for (let i = this.ghosts.length - 1; i >= 0; i--) { const gh = this.ghosts[i]; gh.age += dt; if (gh.age >= gh.life) { gh.spr.destroy(); this.ghosts.splice(i, 1); } else gh.spr.setAlpha(0.45 * (1 - gh.age / gh.life) ** 1.4); }
+    for (let i = this.ghosts.length - 1; i >= 0; i--) { const gh = this.ghosts[i]; gh.age += dt; if (gh.age >= gh.life) { gh.spr.setVisible(false); this.ghostFree.push(gh.spr); this.ghosts.splice(i, 1); } else gh.spr.setAlpha(0.45 * (1 - gh.age / gh.life) ** 1.4); }
     this.pool.update(dt); this.floor.end(); this.front.end();
   }
   /** Is Kai flashing white-hot (reveal frames)? */
@@ -301,7 +301,7 @@ export class CometFx {
   /** Reveal / finisher flash for the hero sprite tint (white-hot for a few frames). */
   destroy() {
     this.ground.destroy(); this.handGlow.forEach(g => g.destroy()); this.g.destroy(); this.under.destroy(); this.dim.destroy(); this.floor.destroy(); this.front.destroy(); this.rim.forEach(r => r.destroy()); [...this.slices, ...this.glowSlices].forEach(i => i.destroy());
-    this.ghosts.forEach(g => g.spr.destroy()); this.ghosts = []; this.pool.destroy();
+    this.ghosts.forEach(g => g.spr.destroy()); this.ghosts = []; this.ghostFree.forEach(s => s.destroy()); this.ghostFree = []; this.pool.destroy();
   }
 }
 void COMET; void DRAGON;

@@ -17,6 +17,8 @@ import { energyBeam, filaments, hash } from './kai/kaiDraw';
 export const F3_FX_MANIFEST_KEY = 'f3fx-manifest';
 export const F3_FX_MANIFEST_URL = '/art/fx/kai-form3/manifest.json';
 export const f3fxKey = (n: string) => `f3fx-${n}`;
+/** Pass B: the only kai-form3 sprites ApexFx still draws (the rest of the set stays on disk, no longer loaded) */
+export const F3_FX_USED: ReadonlySet<string> = new Set(['shadow_soft', 'rock_a', 'rock_b', 'rock_c']);
 export const f3fxUrl = (n: string) => `/art/fx/kai-form3/${n}.png`;
 
 const ST = kaiStyle(3), ROCK = 0xc4ccd8;
@@ -42,7 +44,7 @@ export class ApexFx {
   private readonly dim: Phaser.GameObjects.Rectangle;
   private readonly cool: Phaser.GameObjects.Rectangle;
   private readonly shadow: Phaser.GameObjects.Image | null;
-  private ghosts: Ghost[] = [];
+  private ghosts: Ghost[] = []; private ghostFree: Phaser.GameObjects.Sprite[] = [];
   private beams: Beam[] = [];
   private clock = 0; private level = 0; private lastEvent = 0; private zoomMul = 1; private hitstop = 0; private dimA = 0; private coolA = 0;
   private dirX = 0; private dirY = 0; private wispClock = 0; private moteClock = 0; private rockClock = 1; private sparkClock = 0; private dashWas = false; private tierSeen = 0; private snap = 0;
@@ -71,7 +73,7 @@ export class ApexFx {
   /** a sprite copy of Kai's current frame left behind: silver (add) or a negative silhouette (ink, normal blend) */
   private ghost(hero: Phaser.GameObjects.Sprite, life: number, a: number, x: number, y: number, negative = false) {
     if (this.ghosts.length >= 6) return;
-    const spr = this.scene.add.sprite(x, y, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4)
+    const spr = (this.ghostFree.pop()?.setTexture(hero.texture.key, hero.frame.name).setPosition(x, y).setVisible(true) ?? this.scene.add.sprite(x, y, hero.texture.key, hero.frame.name)).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.4)
       .setBlendMode(negative ? Phaser.BlendModes.NORMAL : Phaser.BlendModes.ADD).setTint(negative ? ST.shadow : ST.deep).setAlpha(negative ? a : a * 0.7);   // silver afterimages stay a cool translucent blue, never a solid white figure
     spr.setTintMode(Phaser.TintModes.FILL); this.ghosts.push({ spr, age: 0, life, a0: a });
   }
@@ -235,7 +237,7 @@ export class ApexFx {
     // ---- Silver Rift beams
     for (let i = this.beams.length - 1; i >= 0; i--) if (!this.drawBeam(this.beams[i], c, dt, offY, reduced)) this.beams.splice(i, 1);
     // ---- ghosts
-    for (let i = this.ghosts.length - 1; i >= 0; i--) { const g = this.ghosts[i]; g.age += dt; if (g.age >= g.life) { g.spr.destroy(); this.ghosts.splice(i, 1); continue; } g.spr.setAlpha(g.a0 * (1 - g.age / g.life) ** 1.4); }
+    for (let i = this.ghosts.length - 1; i >= 0; i--) { const g = this.ghosts[i]; g.age += dt; if (g.age >= g.life) { g.spr.setVisible(false); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; } g.spr.setAlpha(g.a0 * (1 - g.age / g.life) ** 1.4); }
     this.pool.update(dt); this.back.end(); this.front.end(); this.floor.end();
   }
   /** The Stillfire body: a darker translucent void veil behind Kai (negative space) and a thin front corona of short rising strands and points that ignite and go out. No pale cloud, no floor reticle. */
@@ -286,6 +288,6 @@ export class ApexFx {
     this.front.size(KX.glow, ex, ey, hw * 2.2, hw * 2.2, { tint: ST.core, a: 0.5 * env, depth: front + 0.05 });
     return true;
   }
-  clear() { this.pool.clear(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts = []; this.beams = []; this.back.clear(); this.front.clear(); this.floor.clear(); this.dim.setVisible(false); this.cool.setVisible(false); this.zoomMul = 1; this.dimA = 0; this.coolA = 0; this.shadow?.setVisible(false); }
-  destroy() { this.clear(); this.pool.destroy(); this.back.destroy(); this.front.destroy(); this.floor.destroy(); this.dim.destroy(); this.cool.destroy(); this.shadow?.destroy(); }
+  clear() { this.pool.clear(); for (const g of this.ghosts) { g.spr.setVisible(false); this.ghostFree.push(g.spr); } this.ghosts = []; this.beams = []; this.back.clear(); this.front.clear(); this.floor.clear(); this.dim.setVisible(false); this.cool.setVisible(false); this.zoomMul = 1; this.dimA = 0; this.coolA = 0; this.shadow?.setVisible(false); }
+  destroy() { this.clear(); this.pool.destroy(); this.back.destroy(); this.front.destroy(); this.floor.destroy(); this.dim.destroy(); this.cool.destroy(); this.shadow?.destroy(); this.ghostFree.forEach(g => g.destroy()); this.ghostFree = []; }
 }
