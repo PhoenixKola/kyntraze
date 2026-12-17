@@ -33,6 +33,7 @@ Severity follows the brief: Critical, Important, Polish or Deliberate. "Owner" m
 | D13 | Polish (owner) | `src/game/render/astraFx.ts` | Astra's V (Gravity Verdict) has no build-up: only her frames change until the snap | Readable onset | Aura, halo, reach ring and sigil through the windup; closing ring, inflow and lens through the pull (`c30c413`) |
 | D14 | Polish | `src/game/audio/music.ts` | The page-lifetime music director's QA log grows with every cue and stinger | Bounded | Last 64 entries kept, with a test |
 | D15 | Polish | `src/game/audio/AudioBus.ts` | Silent B00 stub with no importer anywhere in the repo | Removed | Deleted |
+| D16 | Lifecycle (M6) | `src/game/scenes/ArenaScene.ts` | Found by the M6 production lifecycle run: each Rush visit kept its scene and Phaser game alive (about +380 nodes, +21 listeners and +1.4 MB per visit), because the run's GameBridge, which App keeps until the next run, still held the scene's injector closure | Same-document lifecycle stable | `dispose()` clears the injector; `e2e/p07-prod-lifecycle.spec.ts` plays all six games for 5 cycles on the production build, with the same tolerances as P05 |
 | X01 | Deliberate (owner) | Arena, Kai's E (Comet Feint) | E steps sideways first, then strikes toward the mouse | As designed | Owner: leave as is |
 
 ## Earlier in-scope items reconciled
