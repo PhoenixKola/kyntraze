@@ -3,23 +3,25 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { OverdriveDragon } from './kaiDragon';
 import { SignatureFx } from './kai/signatureFx';
+import { FxPool } from './fxPool';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
+import { kaiStyle } from './kai/kaiStyle';
 
 export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
 export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['dragon', 'claw', 'orb', 'burst', 'head', 'sigil', 'jet', 'shift', 'limb', 'tail'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
 export const koKey = (n: string) => `ko-${n}`; export const koUrl = (n: string) => `/art/fx/kai-o/${n}.png`;
-const COL = [0, 0xffa83a, 0xffd93a, 0xdfeaff] as const;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; frames: string[]; w: number; w1: number; a: number; vx: number; vy: number; flat: boolean; spin: number }
 export interface CombatFxInput { dt: number; state: GameState; hero: Phaser.GameObjects.Sprite; hand: { m: { x: number; y: number } } | null; scale: number; reduced: boolean; running: boolean; dead: boolean; crowded: boolean; /** the hero sprite's facing, so the dragon looks the same way Kai does */ facing?: string }
 
 export class KaiCombatFx {
-  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private sigil: Phaser.GameObjects.Image;
+  private pops: Pop[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private readonly pool: FxPool;
   private last = 0; private clock = 0; private dragonA = 0; private lx = 0; private ly = 0; private side = 1; private trailClock = 0; private fresh = true; private dashWas = false; private px = 0; private py = 0;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     this.g = scene.add.graphics().setDepth(11.6).setBlendMode(Phaser.BlendModes.ADD);
     this.dragon = new OverdriveDragon(scene);
     this.sig = new SignatureFx(scene);
-    this.sigil = scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.7).setVisible(false);
+    ensureKaiTextures(scene); this.pool = new FxPool(scene, 40);
   }
   private has(n: string) { return this.scene.textures.exists(koKey(n)); }
   private pop(frames: string[], x: number, y: number, w: number, w1: number, dur: number, o: { a?: number; rot?: number; depth?: number; flat?: boolean; vx?: number; vy?: number; ox?: number; oy?: number; spin?: number } = {}) {
@@ -37,13 +39,15 @@ export class KaiCombatFx {
       case 'kai_auto': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, (n & 32) !== 0 ? 1.4 : 0.8); this.sig.auto(e, sc, red); break;   // Pass B: contacts are small directional form accents (kai/signatureFx.ts)
       case 'sig_release': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, 1.4); break;
       case 'sig_hit': if (od && !red) { const ff = (n >> 3) & 3 || f; this.pop(this.fr(ff, 'claw', 0, 3), e.x, e.y, 136 * sc, 204 * sc, 0.4, { rot: -0.6, a: 0.8 }); } break;
-      case 'od_start': {
-        this.pop(this.fr(f, 'sigil', 0, 3), e.x, e.y + 8, 80 * sc, 520 * sc, 1.0, { flat: true, depth: 3.8, a: 1 });
-        this.pop(this.fr(f, 'shift', 0, 3), e.x, e.y - 40 * sc, 90 * sc, 260 * sc, 0.45, { a: 0.8, depth: 9.6 });   // P03: the merge climax frames Kai instead of covering the field
-        this.ring(e.x, e.y, COL[f], 560 * sc, 0.7); this.shake(320, 0.006, red); this.dragonA = Math.max(this.dragonA, 0.05); this.dragon.strike(e.x + 40 * sc, e.y - 40 * sc, 1.2); break;
+      case 'od_start': {   // Pass B: the dragon wakes around Kai: a smooth rim burst and a body glow in the form's palette (the flat pixel sigil and starburst ring are gone)
+        const st = kaiStyle(f);
+        this.pool.spawn({ key: KX.rimL, x: e.x, y: e.y + 6, depth: 3.7, blend: 'add', tint: st.hot, life: 0.6, s0: 0.15, s1: (230 * sc) / 250, a0: 0.7, a1: 0 });
+        this.pool.spawn({ key: KX.rimM, x: e.x, y: e.y + 6, depth: 3.7, blend: 'add', tint: st.mid, life: 0.8, s0: 0.2, s1: (150 * sc) / 124, a0: 0.5, a1: 0, delay: 0.08 });
+        this.pool.spawn({ key: KX.glow, x: e.x, y: e.y - 36 * sc, depth: 9.6, blend: 'add', tint: st.hot, life: 0.5, s0: 0.5, s1: 1.6 * sc, sy: 1.3, a0: 0.75, a1: 0 });
+        this.shake(320, 0.006, red); this.dragonA = Math.max(this.dragonA, 0.05); this.dragon.strike(e.x + 40 * sc, e.y - 40 * sc, 1.2); break;
       }
       // P03: flight launch, wake and landing are drawn by the shared FlightFx layer (flightFx.ts)
-      case 'od_end': this.ring(e.x, e.y, COL[f], 220 * sc, 0.4); break;
+      case 'od_end': this.pool.spawn({ key: KX.rimM, x: e.x, y: e.y + 6, depth: 3.7, blend: 'add', tint: kaiStyle(f).mid, life: 0.45, s0: (120 * sc) / 124, s1: 0.2, a0: 0.5, a1: 0 }); break;
       case 'form_shift': this.shake(160, 0.003, red); break;   // Pass B: the burst is the shared reveal layer's (revealFx), one layer per beat
       case 'beam_fire': case 'comet_fire': case 'rift_fire': case 'dragon_launch': {
         if (!od) break; const c = o.state.cast, a = c ? Math.atan2(c.dirY, c.dirX) : 0, h = o.hand?.m ?? e;
@@ -53,11 +57,6 @@ export class KaiCombatFx {
       default: break;
     }
   }
-  private ring(x: number, y: number, tint: number, size: number, dur: number, flat = true) {
-    const f = tint === COL[3] ? 3 : tint === COL[2] ? 2 : 1; const fr = this.fr(f, 'sigil', 0, 3);
-    if (!this.has(fr[0])) return; this.pop([fr[Math.floor(Math.random() * 4)]], x, y + 8, size * 0.35, size, dur, { flat, depth: 3.8, a: 0.75 });
-  }
-
   update(o: CombatFxInput) {
     const dt = o.running ? o.dt : 0, s = o.state, p = s.player, f = Math.max(1, p.form), sc = o.scale / 0.5, h = o.hero; this.clock += dt;
     this.g.clear();
@@ -82,13 +81,11 @@ export class KaiCombatFx {
     const dm = o.facing === 'east' ? { x: 1, y: 0 } : o.facing === 'west' ? { x: -1, y: 0 } : o.facing === 'north' ? { x: 0, y: -1 } : o.facing === 'south' ? { x: 0, y: 1 } : (s.aim.x || s.aim.y) ? s.aim : { x: 1, y: 0 };
     this.dragon.update({ dt, clock: this.clock, x: h.x, y: h.y, sc, form: f as 1 | 2 | 3, amount: this.dragonA / 0.9, vx, vy, aimX: dm.x, aimY: dm.y, fly: p.flyT > 0, dash: p.dashRemaining > 0, reduced: o.reduced, crowded: o.crowded });
     if (this.dragonA > 0.02) {
-      // sigil under the feet, pulsing
-      const sk = `${KO_FORM[f]}_sigil${Math.floor(this.clock * 5) % 4}`; if (this.has(sk)) this.sigil.setTexture(koKey(sk)).setVisible(true).setPosition(Math.round(h.x), Math.round(h.y + 2)).setScale((120 * sc * (1 + 0.06 * Math.sin(this.clock * 4))) / this.sigil.width).setAlpha(this.dragonA * 0.32);
       // movement: claw-mark streaks behind Kai
       this.trailClock -= dt; if (sp > 120 && this.trailClock <= 0 && !o.reduced) { this.trailClock = 0.11; const a = Math.atan2(vy, vx); this.pop(this.fr(f, 'claw', 0, 3), h.x - Math.cos(a) * 24, h.y - 30 * sc - Math.sin(a) * 24, 70 * sc, 120 * sc, 0.3, { rot: a + 0.15, a: 0.3, ox: 1, oy: 0.5, depth: 9.0 }); }
       if (p.dashRemaining > 0 && !this.dashWas && !o.reduced) this.pop(this.fr(f, 'head', 0, 3), h.x, h.y - 30 * sc, 120 * sc, 220 * sc, 0.35, { rot: Math.atan2(p.dashDy, p.dashDx), ox: 0.2, a: 0.8 });
-    } else { this.sigil.setVisible(false); }
-    this.dashWas = p.dashRemaining > 0;
+    }
+    this.dashWas = p.dashRemaining > 0; this.pool.update(dt);
   }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.sigil.destroy(); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.g.destroy(); this.dragon.destroy(); this.sig.destroy(); this.pool.destroy(); }
 }
