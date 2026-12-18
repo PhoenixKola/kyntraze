@@ -39,7 +39,7 @@
 @media (prefers-reduced-motion: reduce) { .hud-slots .slot-ring, .hud-slots .slot::after, .hud-slots .slot, .hud-slots::before, .hud .vitals { animation: none !important; } }
 
 /* Pass D3: Stillfire Transcendence badge, under the ultimate gauge. Feat pips while Apex lasts; the ready emblem's life is its frame (a silver light running round the border), never its text. */
-.hud-trans { position: absolute; bottom: calc(66 * var(--u)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(9 * var(--u)); font-size: max(7px, calc(8 * var(--u))); letter-spacing: .14em; color: #aebfca; white-space: nowrap; background: linear-gradient(180deg, rgba(14, 20, 30, .86), rgba(6, 9, 14, .9)); border: 1px solid #3c4a58; border-radius: 3px; pointer-events: none; z-index: 3; }
+.hud-trans { position: absolute; bottom: calc(69 * var(--u)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: calc(5 * var(--u)); padding: calc(3 * var(--u)) calc(9 * var(--u)); font-size: max(7px, calc(8 * var(--u))); letter-spacing: .14em; color: #aebfca; white-space: nowrap; background: linear-gradient(180deg, rgba(14, 20, 30, .86), rgba(6, 9, 14, .9)); border: 1px solid #3c4a58; border-radius: 3px; pointer-events: none; z-index: 3; }
 .hud-trans i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); min-width: 6px; min-height: 6px; transform: rotate(45deg); border: 1px solid #6d7f8e; background: #0b1218; }
 .hud-trans i.on { background: #e8f4ff; border-color: #fff; box-shadow: 0 0 6px #bfe2ff; }
 .hud-trans i + span { margin-right: calc(4 * var(--u)); }
@@ -52,4 +52,4 @@
 @keyframes trans-deny { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hud-trans.ready { animation: none; } }
 .reduced .hud-trans.ready { animation: none; }
-.hud-trans-emblem { width: calc(18 * var(--u)); height: calc(18 * var(--u)); min-width: 14px; min-height: 14px; object-fit: contain; margin: -4px 0; }
+.hud-trans-emblem { width: calc(16 * var(--u)); height: calc(16 * var(--u)); min-width: 11px; min-height: 11px; object-fit: contain; margin: calc(-5 * var(--u)) 0; }
