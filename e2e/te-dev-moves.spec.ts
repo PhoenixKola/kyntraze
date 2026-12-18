@@ -13,7 +13,8 @@ type Ev = { id: number; kind: string; n?: number };
 type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; heroScreen: () => { x: number; y: number }; sim: () => { abilityEvents: Ev[]; b22: { ev: Ev[] }; hx: { traces?: unknown[] } } } };
 const sim = (page: Page, f: string) => page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
 async function boot(page: Page) {
-  await page.addInitScript(h => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: h, settings: {}, unlocks: { cometheart: true, stillfire: true, ren: true, sora: true, vex: true, astra: true }, b22: { v: 1, renF2: true, soraF2: true } })), HERO);
+  if (process.env.TE_REDUCED) await page.emulateMedia({ reducedMotion: 'reduce' });   // TE_REDUCED=1: the browser preference and the game's own Reduced Effects setting
+  await page.addInitScript(([h, red]) => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: h, settings: red ? { reducedEffects: true } : {}, unlocks: { cometheart: true, stillfire: true, ren: true, sora: true, vex: true, astra: true }, b22: { v: 1, renF2: true, soraF2: true } })), [HERO, !!process.env.TE_REDUCED] as const);
   await page.goto('/?qa=1&ascend=1&seed=22'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
   const card = page.getByTestId(`hero-card-${HERO}`); if (await card.count()) await card.click();
   await page.getByTestId('start-run').click(); await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(2000);

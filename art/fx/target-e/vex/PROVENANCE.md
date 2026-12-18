@@ -294,3 +294,8 @@ Prompt:
 A near-monochrome JUDGMENT SEAL: a thin silver circle of fine black-glass seal plates aligned around a dark centre. TOP-DOWN VIEW, the shape lies flat on the ground and is drawn as a single centred circular shape filling most of the square frame. Material and palette: black glass and graphite void: glossy black glass, graphite grey interior, bright silver edges, only subdued violet accents, near monochrome. Perfectly flat solid pure GREEN (#00FF00) background everywhere else, no green inside the art, no ground plane, no cast shadow, no characters, no people, no text, letters, numbers, logo or watermark. Premium hand-painted 2D action game VFX element, original design, sculpted readable silhouette, dark body with narrow bright edging, rich midtones, carefully shaped highlights, crisp edges, clean isolated shape with generous empty margin on every side, readable when scaled down to 64 pixels.
 ```
 
+
+## Edge fix (2026-12-18, Pass E closing check)
+
+- Runtime: public/art/fx/te-vex/f1_pillar.webp
+- The top cell edge held a hard cut of the painted tip (peak border brightness >24). The top 10 rows now fade to transparent; size and pivot are unchanged. Re-saved as WebP q88 with lossless alpha. Master PNG untouched.

@@ -448,3 +448,8 @@ Prompt:
 A small cluster of flying CINDERS and ash flakes with copper glowing edges, loose upward fan. Seen from the side at a slightly high 3/4 game camera. Material and palette: charcoal ash and black smoke with glowing copper and molten-orange fissures, thin ivory-hot contour lines, soot-dark body, restrained palette. Perfectly flat solid MAGENTA (#FF00FF) background everywhere else, no magenta or pink inside the art, no ground plane, no cast shadow, no characters, no people, no text, letters, numbers, logo or watermark. Premium hand-painted 2D action game VFX element, original design, sculpted readable silhouette, dark body with narrow bright edging, rich midtones, carefully shaped highlights, crisp edges, clean isolated shape with generous empty margin on every side, readable when scaled down to 64 pixels.
 ```
 
+
+## Edge fix (2026-12-18, Pass E closing check)
+
+- Runtime: public/art/fx/te-ren/f1_fist.webp
+- The top cell edge held a hard cut of the painted tip (peak border brightness >24). The top 10 rows now fade to transparent; size and pivot are unchanged. Re-saved as WebP q88 with lossless alpha. Master PNG untouched.
