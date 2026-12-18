@@ -6,6 +6,7 @@ import { KaiPresence } from './kaiPresence';
 import { KaiCombatFx } from './kaiCombatFx';
 import { RenFox } from './renFox';
 import { RenVfx } from './te/renVfx';
+import { SoraVfx } from './te/soraVfx';
 import { SoraPhoenix } from './soraPhoenix';
 import { VexFx } from './vexFx';
 import { AUTO, FLY } from '../../content/kaiCombat';
@@ -153,7 +154,7 @@ export class EntityRenderer {
   private edgePower = 0; private edgeFlow = 1;
   /** B12: camera punch-in factor of the Form II reveal, and a pending visual hit-stop (ms) the scene turns into skipped sim ticks. */
   cameraZoom() { return this.cometFx.cameraZoom() * this.apexFx.cameraZoom() * (this.heroFx?.cameraZoom() ?? 1) * (this.reg?.fx.cameraZoom() ?? 1); }
-  takeHitstop() { return Math.max(this.cometFx.takeHitstop(), this.apexFx.takeHitstop(), this.heroFx?.takeHitstop() ?? 0, this.reg?.fx.takeHitstop() ?? 0, this.b32?.takeHitstop() ?? 0, this.ashFx?.takeHitstop() ?? 0, this.renVfx?.takeHitstop() ?? 0, this.seraFx?.takeHitstop() ?? 0); }
+  takeHitstop() { return Math.max(this.cometFx.takeHitstop(), this.apexFx.takeHitstop(), this.heroFx?.takeHitstop() ?? 0, this.reg?.fx.takeHitstop() ?? 0, this.b32?.takeHitstop() ?? 0, this.ashFx?.takeHitstop() ?? 0, this.renVfx?.takeHitstop() ?? 0, this.soraVfx?.takeHitstop() ?? 0, this.seraFx?.takeHitstop() ?? 0); }
   /** Hero animation state, for the dev-only QA hook. */
   deathPresented() { if (this.reg) return this.reg.deathPresented(); return this.heroFx ? (this.heroAnim ? this.heroAnim.deathPresented() : this.heroDeadT > 1) : this.animator.deathPresented(); }
   /** QA-only size comparison; the shipped default stays KAI_SCALE. */
@@ -294,7 +295,7 @@ export class EntityRenderer {
     if (state.hero !== 'kai') return undefined; const prof = AUTO[state.player.form as 0 | 1 | 2 | 3], n = prof.beats.length, st = state.hx.autoStep;
     return prof.beats[(fired ? st - 1 + n : st) % n].kind;
   }
-  private renFox: RenFox | null = null; private renVfx: RenVfx | null = null; private soraFx: SoraPhoenix | null = null; private vexFx: VexFx | null = null; private liftNow = 0; private readonly presence: KaiPresence; private readonly combatFx: KaiCombatFx;
+  private renFox: RenFox | null = null; private renVfx: RenVfx | null = null; private soraVfx: SoraVfx | null = null; private soraFx: SoraPhoenix | null = null; private vexFx: VexFx | null = null; private liftNow = 0; private readonly presence: KaiPresence; private readonly combatFx: KaiCombatFx;
   /** B19: Ren / Sora. The character sprite is drawn from the hero sheets when they exist (HeroAnimator over the same sheet contract as Kai); a flat dev body stands in only while a hero has no sheets. The effects layer is always the sim projection in heroFxView. */
   private syncHero(state: GameState, input: InputState, deltaMs: number, reduced: boolean) {
     const p = state.player, dt = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory' ? Math.min(0.1, deltaMs / 1000) : 0, hero = state.hero as HeroArt;
@@ -350,6 +351,7 @@ export class EntityRenderer {
     if (hero === 'sora') { this.seraFx ??= new SeraFx(this.scene, !this.partner); this.seraFx.update(dt, state, reduced, state.enemies.length > 45, this.pose.facing, -this.liftNow); const sh = this.seraFx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(100, sh); }
     if (hero === 'ren') { this.ashFx ??= new AshFx(this.scene, !this.partner); this.ashFx.update(dt, state, reduced, state.enemies.length > 45, this.pose.facing, this.hero, this.baseScale); const ash = this.ashFx.takeShake(); if (ash > 0 && !reduced) this.scene.cameras.main.shake(100, ash); }
     if (hero === 'ren') { this.renVfx ??= new RenVfx(this.scene, !this.partner); this.renVfx.update(state, { dt, reduced, crowded: state.enemies.length > 45, hand: this.hand?.m ?? null, feetX: x, feetY: y, lift: this.liftNow }); const rv = this.renVfx.takeShake(); if (rv > 0 && !reduced) this.scene.cameras.main.shake(110, rv); }   // Target Pass E: Ren's ability presenter (every form, every move)
+    if (hero === 'sora') { this.soraVfx ??= new SoraVfx(this.scene, !this.partner); this.soraVfx.update(state, { dt, reduced, crowded: state.enemies.length > 45, hand: this.hand?.m ?? null, feetX: x, feetY: y, lift: this.liftNow }); const sv = this.soraVfx.takeShake(); if (sv > 0 && !reduced) this.scene.cameras.main.shake(110, sv); } else if (this.soraVfx) this.soraVfx.clear();
     fx.update(state, dt, reduced, state.enemies.length > 45, x, y);
     const sh = fx.takeShake(); if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
   }
@@ -400,5 +402,5 @@ export class EntityRenderer {
   }
   enemyStats() { return { ...this.enemies!.stats(), boss: this.bosses!.stats() }; }
   get heroSprite() { return this.hero; }
-  destroy() { this.renVfx?.destroy(); this.renVfx = null; this.finisher?.destroy(); this.finisher = null; this.ignition?.destroy(); this.ignition = null; this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
+  destroy() { this.renVfx?.destroy(); this.renVfx = null; this.soraVfx?.destroy(); this.soraVfx = null; this.finisher?.destroy(); this.finisher = null; this.ignition?.destroy(); this.ignition = null; this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
 }

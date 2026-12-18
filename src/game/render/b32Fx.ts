@@ -7,6 +7,7 @@ import { ECHO } from '../../content/kaiKit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { blueKey } from './vexTint';
 import { ImpactDirector } from './impactDirector';
+import { TE_HEROES } from './te/stage';
 
 export const B32_FX = ['kl_arc', 'kl_fork', 'kl_snap', 'kl_coil', 'kl_web', 'kl_strike', 'ki_star', 'ki_crack', 'ki_crescent', 'ki_ring', 'ki_claw', 'ki_comet', 'ks_cut', 'ks_shards', 'ks_sigil', 'ks_fall', 'ks_wisp', 'ks_reticle',
   'sc_s', 'sc_m', 'sc_l', 'sc_feather', 'sc_bar', 'sc_star', 'rf_claws', 'rf_fist', 'rf_front', 'rf_crater', 'rf_cross', 'rf_cinders', 'vv_tear', 'vv_seal', 'vv_crescent', 'vv_blade', 'vv_ripple', 'vv_flash'] as const;
@@ -41,7 +42,7 @@ export class B32Fx {
   update(dt: number, s: GameState, reduced: boolean, crowded: boolean) {
     this.g.clear(); this.ga.clear(); this.director.tick(s.phase === 'running' ? dt : 0);
     const p = s.player, k = s.hx.kk, gl = crowded ? 0.6 : 1, R = Math.random;
-    for (const ev of s.abilityEvents) if (ev.id > this.lastEvent) { this.lastEvent = ev.id; this.onEvent(ev, s, reduced, gl); }
+    for (const ev of s.abilityEvents) if (ev.id > this.lastEvent) { this.lastEvent = ev.id; if (!TE_HEROES.has(s.hero)) this.onEvent(ev, s, reduced, gl); }   // Pass E heroes: their own presenter owns every move
     // ---- pops
     for (let i = this.pops.length - 1; i >= 0; i--) {
       const q = this.pops[i]; q.t += dt; const u = q.t / q.dur; if (u >= 1) { q.im.destroy(); this.pops.splice(i, 1); continue; }
@@ -61,7 +62,7 @@ export class B32Fx {
     // Surge Step's boots ring is drawn smoothly by KaiKitFx
     // ---- Azure Prison bars (Sora): the crystal prison stands for its real lifetime, then shatters with the sim
     let bi = 0;
-    for (const f of s.hx.sf ?? []) {
+    for (const f of TE_HEROES.has(hero) ? [] : s.hx.sf ?? []) {
       if (f.k !== 'prison' || !this.has('sc_bar')) continue; const grow = Math.min(1, f.t / 0.3), n = 8;
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + 0.2; let im = this.bars[bi]; if (!im) { im = this.scene.add.image(0, 0, b32Key('sc_bar')).setBlendMode(Phaser.BlendModes.ADD).setOrigin(0.5, 0.92); this.bars.push(im); } bi++; const bx = f.x + Math.cos(a) * f.r, by = f.y + 14 + Math.sin(a) * f.r * 0.5; im.setVisible(true).setPosition(bx, by).setDepth(3.8 + by / 16000 + (Math.sin(a) > 0 ? 6 : 0)).setDisplaySize(15, 58 * grow).setAlpha((0.55 + 0.35 * Math.sin(s.time * 5 + i)) * Math.min(1, grow * 2)); }
       this.g.lineStyle(2, 0x6fc8ff, 0.5).strokeEllipse(f.x, f.y + 14, f.r * 2, f.r);

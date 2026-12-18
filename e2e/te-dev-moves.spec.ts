@@ -10,7 +10,7 @@ const TAG = process.env.TE_TAG ?? 'wip';
 const FORMS = (process.env.TE_FORMS ?? '0,1,2').split(',').map(Number);
 const MOVES = (process.env.TE_MOVES ?? 'auto,q,e,r,v,ult').split(',');
 type Ev = { id: number; kind: string; n?: number };
-type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; heroScreen: () => { x: number; y: number }; sim: () => { abilityEvents: Ev[]; b22: { ev: Ev[] } } } };
+type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; heroScreen: () => { x: number; y: number }; sim: () => { abilityEvents: Ev[]; b22: { ev: Ev[] }; hx: { traces?: unknown[] } } } };
 const sim = (page: Page, f: string) => page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
 async function boot(page: Page) {
   await page.addInitScript(h => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: h, settings: {}, unlocks: { cometheart: true, stillfire: true, ren: true, sora: true, vex: true, astra: true }, b22: { v: 1, renF2: true, soraF2: true } })), HERO);
@@ -43,8 +43,9 @@ for (const form of FORMS) test(`${HERO} form ${form}: every move with real input
     await ready(page, form, mv === 'ult'); await crowd(page); await page.waitForTimeout(350);
     const c = await page.evaluate(() => (window as unknown as Q).__KYNT_QA__.heroScreen()); await page.mouse.move(c.x + 170, c.y + 10); await page.waitForTimeout(120);
     const id0 = await lastId(page);
-    if (mv === 'auto') { await sim(page, 's.player.attackClock = 0;'); await frames(page, dir, 'auto', [60, 160, 300, 460, 650, 900, 1200, 1500]); await sim(page, 's.player.attackClock = 1e9;'); }
+    if (mv === 'auto') { await sim(page, 's.player.attackClock = 0;'); await frames(page, dir, 'auto', [60, 160, 300, 460, 650, 900, 1200, 1500]); await sim(page, 's.player.attackClock = 1e9;'); log.marks = [String(await page.evaluate(() => (window as unknown as Q).__KYNT_QA__.sim().hx.traces?.length ?? 0))]; }))]; }
     else if (mv === 'v') { await page.keyboard.down('KeyV'); await frames(page, dir, 'v-hold', [150, 500, 900, 1300, 1800]); await page.keyboard.up('KeyV'); await frames(page, dir, 'v-rel', [40, 140, 280, 450, 700, 1000, 1400]); }
+    else if (mv === 'e' && HERO === 'sora' && form === 0) { await page.keyboard.down('KeyE'); await frames(page, dir, 'e-hold', [150, 450, 900, 1300]); await page.keyboard.up('KeyE'); await frames(page, dir, 'e-rel', [40, 140, 280, 450, 700, 1000]); }
     else if (mv === 'ult') { await sim(page, 's.b22.ult.charge = 100; s.b22.ult.cd = 0;'); await page.keyboard.press('KeyR'); await frames(page, dir, 'ult', [80, 250, 450, 700, 900, 1050, 1200, 1450, 1800, 2300]); }
     else { await page.keyboard.press(`Key${mv.toUpperCase()}`); await frames(page, dir, mv, [50, 150, 280, 430, 620, 850, 1150, 1500, 1900]); }
     await page.waitForTimeout(500); log[mv] = await kinds(page, id0);

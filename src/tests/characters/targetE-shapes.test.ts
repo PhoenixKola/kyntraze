@@ -3,7 +3,10 @@ import { Simulation } from '../../sim/Simulation';
 import type { AbilityEvent, Enemy, InputState } from '../../sim/GameState';
 import { NO_CONFIG } from '../../sim/RunConfig';
 import { ULTIMATE_RULES } from '../../b22/mastery';
-import { REN } from '../../content/heroKits';
+import { REN, SORA } from '../../content/heroKits';
+import { SORA_V } from '../../content/soraCombat';
+import { SERA_Q, SERA_R } from '../../content/soraSeraph';
+import { soraShapes as S2 } from '../../game/render/te/soraShapes';
 import { ASH_E, ASH_R, ASH_V } from '../../content/renEclipse';
 import { REN_V } from '../../content/renCombat';
 import { renShapes as S } from '../../game/render/te/renShapes';
@@ -77,5 +80,96 @@ describe('Pass E Ren: drawn footprints equal the resolved ones', () => {
     const col = b22.filter(e => e.kind === 'ult_collapse'); expect(col.length).toBe(2);
     const area = col.find(e => (e.n ?? 0) > 1)!, rel = col.find(e => (e.n ?? 0) <= 1)!;
     expect(area.n).toBe(S.ultCollapseR(contact)); expect(rel.n).toBe(contact ? 1 : 0); expect(near(area, rel)).toBe(true);
+  });
+});
+
+function sora(form: 0 | 1 | 2, foes: Array<[number, number]>) {
+  const sim = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'sora', heroForm: true, soraF2: true }), s = sim.state; s.spawnTimer = 1e9; s.nextFlanker = 1e9;
+  const p = s.player; p.x = 1100; p.y = 800; p.attackClock = 1e9; p.hp = p.maxHp = 1e6; p.form = form; p.drive = 100; p.aimX = 1; p.aimY = 0;
+  s.enemies = foes.map(([x, y], i) => mob(100 + i, x, y)); return { sim, s };
+}
+/** like record, plus the first sight of each Sora field and the sim time of every ability event */
+function recordSora(sim: Simulation, sec: number, input: (k: number) => InputState) {
+  const seenE = new Set<number>(), seenR = new Set<number>(), seenB = new Set<number>(), ev: Array<AbilityEvent & { at: number }> = [], rings: Ring[] = [], b22: Array<{ kind: string; x: number; y: number; n?: number; x2?: number; y2?: number; at: number }> = [], fields = new Map<string, { r: number; d: number[]; tier: number }>();
+  for (let k = 0; k < Math.round(sec / DT); k++) {
+    sim.step(DT, input(k)); const s = sim.state; s.player.hp = s.player.maxHp;
+    for (const e of s.abilityEvents) if (!seenE.has(e.id)) { seenE.add(e.id); ev.push({ ...e, at: s.time }); }
+    for (const r of s.hx.rings) if (!seenR.has(r.id)) { seenR.add(r.id); rings.push({ x: r.x, y: r.y, r: r.r, kind: r.kind }); }
+    for (const e of s.b22.ev) if (!seenB.has(e.id)) { seenB.add(e.id); b22.push({ ...e, at: s.time }); }
+    for (const f of s.hx.sf ?? []) if (!fields.has(f.k)) fields.set(f.k, { r: f.r, d: [...f.d], tier: f.tier });
+  }
+  return { ev, rings, b22, fields };
+}
+const SORA_CROWD: Array<[number, number]> = [[1260, 800], [1290, 770], [1290, 830], [1330, 800], [1360, 760], [1360, 840]];
+
+describe('Pass E Sora: drawn footprints equal the resolved ones', () => {
+  for (const sr of [1, 1.3]) it(`Zero Horizon orb detonations at sphereRadius ${sr}`, () => {
+    const { sim, s } = sora(0, SORA_CROWD); s.mods.sphereRadius = sr;
+    const { ev, rings } = recordSora(sim, 3, press({ sphere: true }));
+    expect(ev.some(e => e.kind === 'horizon_burst')).toBe(true);
+    const hz = rings.filter(r => r.kind === 'horizon'); expect(hz.length).toBeGreaterThan(0);
+    for (const r of hz) expect([S2.orbR(sr), S2.convergenceR(sr)].some(x => Math.abs(x - r.r) < 1e-6)).toBe(true);
+  });
+
+  for (const bw of [1, 1.3]) it(`Celestial Lance tiers: drawn half-width and reach at beamWidth ${bw}`, () => {
+    for (const tier of [0, 1, 2]) expect(S2.lanceHalfWidth(tier, bw, false)).toBeCloseTo(SORA.e.halfWidth[tier] * bw, 9);
+    const { sim, s } = sora(0, SORA_CROWD); s.mods.beamWidth = bw; const holdF = Math.round(1.2 / DT); let seen: { tier: number; len: number } | null = null;
+    for (let k = 0; k < Math.round(2.4 / DT); k++) { sim.step(DT, idle(k === 0 ? { beam: true, beamHeld: true } : k < holdF ? { beamHeld: true } : {})); const a = s.hx.act; if (a?.act === 'celestial_lance' && a.released && !seen) seen = { tier: a.tier ?? 0, len: a.len ?? 0 }; }
+    expect(seen).toBeTruthy(); expect(seen!.len).toBeLessThanOrEqual(S2.lanceReach(seen!.tier) + 1e-6);
+  });
+
+  it('Azure Prison: drawn hold radius is the field radius, the shatter is 5 % wider', () => {
+    const { sim, s } = sora(1, SORA_CROWD); const { fields, ev } = recordSora(sim, 2.2, press({ q: true }));
+    expect(fields.get('prison')!.r).toBeCloseTo(S2.prisonR(s.player.qRadius), 6); expect(ev.some(e => e.kind === 'sora_q_shatter')).toBe(true);
+  });
+
+  for (const bw of [1, 1.25]) it(`Heaven's Spear: landing radius and landing clock at beamWidth ${bw}`, () => {
+    const { sim, s } = sora(1, SORA_CROWD); s.mods.beamWidth = bw; const { fields, ev } = recordSora(sim, 2, press({ beam: true }));
+    expect(fields.get('spears')!.r).toBeCloseTo(S2.spearR(bw), 6);
+    const start = ev.find(e => e.kind === 'sora_e_start')!, lands = ev.filter(e => e.kind === 'sora_e_land'); expect(lands.length).toBeGreaterThan(0);
+    lands.forEach((e, i) => expect(Math.abs(e.at - start.at - S2.spearAt(i))).toBeLessThan(DT * 1.5));
+  });
+
+  for (const sr of [1, 1.3]) it(`Celestial Collapse pull and burst radii at sphereRadius ${sr}`, () => {
+    const { sim, s } = sora(1, SORA_CROWD); s.mods.sphereRadius = sr; const { fields } = recordSora(sim, 2.6, press({ sphere: true }));
+    const f = fields.get('collapse')!, c = S2.collapse(sr, false); expect(f.r).toBeCloseTo(c.pull, 6); expect(f.d[2]).toBeCloseTo(c.burst, 6);
+  });
+
+  for (const [form, kind, shape] of [[1, 'sora_v_pulse', S2.devPulseR], [2, 'sera_v_pulse', S2.rebirthPulseR]] as const) it(`${kind}: every tier and pulse radius matches the published ring`, () => {
+    for (const hold of [0.2, SORA_V.stages[0] + 0.1, SORA_V.stages[1] + 0.1, SORA_V.stages[2] + 0.1]) {
+      const { sim } = sora(form, SORA_CROWD); const holdF = Math.round(hold / DT);
+      const { ev, rings } = recordSora(sim, hold + 2, k => idle(k === 0 ? { sig: true, sigHeld: true } : k < holdF ? { sigHeld: true } : {}));
+      const pulses = ev.filter(e => e.kind === kind); expect(pulses.length).toBeGreaterThan(0);
+      for (const e of pulses) { const n = e.n ?? 0, i = n & 31, tier = (n >> 5) & 7, pub = rings.filter(r => near(r, e)).map(r => r.r); expect(pub.some(r => Math.abs(r - shape(tier, i)) < 1e-6)).toBe(true); }
+    }
+  });
+
+  it('Constellation Pierce: five lances, each on its own clock', () => {
+    const { sim } = sora(2, SORA_CROWD); const { ev } = recordSora(sim, 1.5, press({ q: true }));
+    const cast = ev.find(e => e.kind === 'sera_q_cast')!, l = ev.filter(e => e.kind === 'sera_q_lance'); expect(l.length).toBe(SERA_Q.lanes);
+    l.forEach(e => expect(Math.abs(e.at - cast.at - S2.pierceAt(e.n! & 15))).toBeLessThan(DT * 1.5));
+  });
+
+  for (const bw of [1, 1.25]) it(`Seraph's Descent node radius and convergence at beamWidth ${bw}`, () => {
+    const { sim, s } = sora(2, SORA_CROWD); s.mods.beamWidth = bw; const { fields, ev } = recordSora(sim, 2.2, press({ beam: true }));
+    expect(fields.get('nodes')!.r).toBeCloseTo(S2.nodeR(bw), 6);
+    const conv = ev.find(e => e.kind === 'sera_e_conv')!; expect(conv).toBeTruthy(); expect(conv.n! & 4095).toBeLessThanOrEqual(220);
+  });
+
+  for (const sr of [1, 1.3]) it(`Eventide Judgment hold radius, sweep and nova clocks at sphereRadius ${sr}`, () => {
+    const { sim, s } = sora(2, SORA_CROWD); s.mods.sphereRadius = sr; const { fields, ev } = recordSora(sim, 3, press({ sphere: true }));
+    const J = S2.judg(sr); expect(fields.get('judg')!.r).toBeCloseTo(J.hold, 6);
+    const cast = ev.find(e => e.kind === 'sera_r_cast')!, sweep = ev.find(e => e.kind === 'sera_r_sweep')!, nova = ev.find(e => e.kind === 'sera_r_nova')!;
+    expect(Math.abs(sweep.at - cast.at - J.sweepAt)).toBeLessThan(DT * 1.5); expect(Math.abs(nova.at - cast.at - J.novaAt)).toBeLessThan(DT * 1.5);
+    expect(ev.filter(e => e.kind === 'sera_r_node').length).toBe(SERA_R.stars);
+  });
+
+  for (const form of [0, 1, 2] as const) it(`Azure Event Horizon (form ${form}): the drawn beam is the lineFx line (820 long, half-width 48), fired 1.4 s after the start`, () => {
+    const { sim, s } = sora(form, SORA_CROWD); s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max;
+    const { b22 } = recordSora(sim, 2.4, press({ sphere: true }));
+    const start = b22.find(e => e.kind === 'ult_start')!, line = b22.find(e => e.kind === 'ult_beam' && (e.n ?? 0) > 1)!, lock = b22.find(e => e.kind === 'ult_lock')!;
+    expect(line.n! / 2).toBe(S2.ultBeam.halfWidth); expect(Math.hypot(line.x2! - line.x, line.y2! - line.y)).toBeCloseTo(S2.ultBeam.length, 6);
+    expect(Math.abs(line.at - start.at - S2.ultBeam.fireAt)).toBeLessThan(DT * 1.5); expect(Math.abs(lock.at - start.at - S2.ultBeam.lockAt)).toBeLessThan(DT * 1.5);
+    expect(b22.filter(e => e.kind === 'ult_beam' && (e.n ?? 0) > 1).length).toBe(1);
   });
 });

@@ -11,7 +11,7 @@ export const ELL = 0.56;
 export const DEPTH = { ground: 3.78, groundHi: 3.9, under: 9.3, over: 10.7, top: 11.3 } as const;
 export type TeHero = 'ren' | 'sora' | 'vex' | 'astra';
 /** heroes whose ability visuals Pass E presenters own (the older shared views skip their moves) */
-export const TE_HEROES: ReadonlySet<string> = new Set<string>(['ren']);
+export const TE_HEROES: ReadonlySet<string> = new Set<string>(['ren', 'sora']);
 export const TE_FOLDER = (hero: TeHero) => `te-${hero}`;
 export const teKey = (hero: TeHero, n: string) => `te-${hero}-${n}`;
 export const teUrl = (hero: TeHero, n: string) => `/art/fx/te-${hero}/${n}.webp`;

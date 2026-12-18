@@ -2,13 +2,15 @@
 import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
 import { RenUlt } from './renVfx';
+import { SoraUlt } from './soraVfx';
 
 export interface TeUlt {
-  onEvent(kind: string, ev: { x: number; y: number; n?: number }, s: GameState, chestY: number, calm: boolean): void;
+  onEvent(kind: string, ev: { x: number; y: number; n?: number; x2?: number; y2?: number }, s: GameState, chestY: number, calm: boolean): void;
   update(s: GameState, dt: number, chestY: number, calm: boolean): void;
   takeShake(): number; clear(): void; destroy(): void;
 }
 export function makeTeUlt(scene: Phaser.Scene, hero: string, mine: boolean): TeUlt | null {
   if (hero === 'ren') return new RenUlt(scene, mine) as TeUlt;
+  if (hero === 'sora') return new SoraUlt(scene, mine) as TeUlt;
   return null;
 }
