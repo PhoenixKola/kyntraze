@@ -29,7 +29,7 @@
 .bar-hp .fill { background: linear-gradient(180deg, #ff9a8f, #e0414f 55%, #a52634); transition: width .12s; }
 .hp-num { position: absolute; left: max(5px, calc(6 * var(--hu))); top: 50%; transform: translateY(-50%); z-index: 3; display: flex; align-items: baseline; gap: max(3px, calc(4 * var(--hu)));
   font-size: clamp(12px, calc(11 * var(--hu)), 16px); font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 1px 0 #000, 0 0 3px rgba(0, 0, 0, .9); }
-.hp-num em { font-style: normal; font-weight: 700; font-size: .72em; color: #f6d9d5; }
+.hp-num em { font-style: normal; font-weight: 700; font-size: .8em; color: #f6d9d5; }
 .hp-ico { align-self: center; width: .85em; height: .85em; background: #fff; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; image-rendering: pixelated; }
 .bar-hp.low .fill { animation: hud-low 1s ease-in-out infinite; }
 .bar-hp.low::after { content: 'LOW'; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); z-index: 3; font-size: max(9px, calc(8 * var(--hu))); font-weight: 900; letter-spacing: .14em; color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000; }
@@ -39,7 +39,7 @@
 .bar-xp { position: relative; height: auto; padding-bottom: max(4px, calc(4 * var(--hu))); background: none; border: 0; overflow: visible; }
 .bar-xp::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: max(3px, calc(3 * var(--hu))); background: #0c2430; }
 .bar-xp i { position: absolute; left: 0; bottom: 0; height: max(3px, calc(3 * var(--hu))); background: linear-gradient(90deg, #2a9e9a, #8ff7ef); transition: width .18s ease-out; }
-.bar-xp span { display: flex; align-items: baseline; justify-content: space-between; font-size: clamp(10px, calc(9.5 * var(--hu)), 13px); line-height: 1.1; }
+.bar-xp span { display: flex; align-items: baseline; justify-content: space-between; font-size: clamp(11px, calc(10.5 * var(--hu)), 14px); line-height: 1.1; }
 .bar-xp span b { color: #fff; font-weight: 800; letter-spacing: .08em; }
 .bar-xp span em { font-style: normal; font-weight: 700; color: #a6dcd6; font-variant-numeric: tabular-nums; font-size: .9em; }
 .bar-xp.near i { background: linear-gradient(90deg, #5fe3d6, #e6fffb); box-shadow: 0 0 6px rgba(95, 227, 214, .7); }
@@ -50,7 +50,7 @@
 .bar-form u { position: absolute; top: 2px; bottom: 2px; z-index: 2; width: 1px; background: rgba(255, 236, 196, .72); }
 .bar-form .cap { position: absolute; top: 0; bottom: 0; right: 0; z-index: 2; width: 18px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fa) 40%, transparent)); opacity: .35; transition: opacity .25s; }
 .bar-form .cap.lit { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fa) 60%, #fff3d6)); opacity: .9; }
-.bar-form span { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 0 6px; font-size: clamp(9px, calc(8.5 * var(--hu)), 12px); font-weight: 800; letter-spacing: .12em; color: #fff6e2; white-space: nowrap;
+.bar-form span { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 0 6px; font-size: clamp(10px, calc(9.5 * var(--hu)), 13px); font-weight: 800; letter-spacing: .12em; color: #fff6e2; white-space: nowrap;
   text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 0 4px rgba(0, 0, 0, .95); }
 .bar-form.ready i, .bar-form.comet-ready i, .bar-form.apex-ready i { filter: brightness(1.12) saturate(1.1); }
 .bar-form.ready, .bar-form.comet-ready, .bar-form.apex-ready { animation: hud-ready .5s ease-out 2; }
@@ -174,3 +174,7 @@
 @keyframes atlas-arrive { from { opacity: .35; filter: brightness(1.8); } }
 .hud.fx-off .hud-map .map-foot b, .hud.fx-off .hud-map .map-led { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hud-map .map-foot b, .hud-map .map-led { animation: none; } }
+/* Legendary recipes stay a one-line chip until the first ingredient lands, then open into the list. */
+.hud-quest.folded { min-width: 0; padding: calc(4 * var(--hu)) calc(9 * var(--hu)); }
+.hud-quest.folded h4 { margin: 0; }
+.hud-quest.folded h4 b { margin-left: calc(4 * var(--hu)); min-width: 0; padding: 0 calc(5 * var(--hu)); border: 1px solid rgba(255, 207, 134, .45); color: #ffe2a8; font-size: max(9px, calc(10 * var(--hu))); letter-spacing: 0; line-height: 1.4; }

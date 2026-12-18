@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { ARENAS, PROP_FOOTPRINTS, type ArenaId, type SolidProp } from '../../content/arenas';
 import { RULES } from '../../core/Rules';
 import type { GameState } from '../../sim/GameState';
+import { SOFT_LIGHT_KEY, ensureTexture as ensureSoftLight } from './lightLayer';
 
 /** B09 arena world: every arena is ImageGen art assembled here (floor tiles, rim, decals baked once; solid props as sprites; ambience; hazard visuals). Code only places, masks and times; the pictures are generated assets. Contract: B09-DESIGN.md. */
 export const arenaAssetUrl = (id: ArenaId, rel: string) => `${ARENAS[id].artDir}/${rel}`;
@@ -115,11 +116,18 @@ export class ArenaProps {
   destroy() { for (const p of this.sprites) { p.spr.destroy(); p.glow?.destroy(); } this.sprites.length = 0; }
 }
 
-/** Drifting motes (3 parallax layers, tiny and faint) + one slow fog layer. Screen-space wrapped around the camera view; render-only (Math.random is fine here). Reduced Effects removes both. */
+/** Floor light that is not an event: soft pools in the arena's own colour on the centre platform, the lane ends and the landmark glyphs, each breathing on its own slow clock, so the floor reads lit rather than flat. */
+const POOLS: Partial<Record<ArenaId, { col: number; warm: number; a: number; at: [number, number, number][] }>> = {
+  gloam: { col: 0x2fc8c8, warm: 0x5a9cff, a: 0.24, at: [[1088, 832, 300], [320, 832, 170], [1856, 832, 170], [1088, 320, 170], [1088, 1344, 170], [1480, 330, 120], [900, 1010, 120], [1020, 1330, 110]] },
+  ashen: { col: 0xff7a2a, warm: 0xffb45a, a: 0.3, at: [[1100, 832, 290], [640, 620, 150], [1560, 920, 150], [760, 1010, 120], [1420, 640, 120], [420, 420, 130], [1900, 1180, 130], [1000, 280, 110]] },
+};
+/** Drifting motes (3 parallax layers, tiny and faint) + one slow fog layer + the floor light pools. Screen-space wrapped around the camera view; render-only (Math.random is fine here). Reduced Effects removes motes and fog and holds the pools still. */
 export class Ambience {
   private readonly motes: { img: Phaser.GameObjects.Image; bx: number; by: number; vx: number; vy: number; f: number; ph: number }[] = [];
   private readonly fog: Phaser.GameObjects.TileSprite | null;
-  constructor(private readonly scene: Phaser.Scene, private readonly id: ArenaId) {
+  private readonly pools: { img: Phaser.GameObjects.Image; a: number; ph: number; sp: number }[] = [];
+  constructor(private readonly scene: Phaser.Scene, id: ArenaId) {
+    const pl = POOLS[id]; if (pl) { ensureSoftLight(scene); pl.at.forEach(([x, y, r], i) => this.pools.push({ img: scene.add.image(x, y + 6, SOFT_LIGHT_KEY).setBlendMode(Phaser.BlendModes.ADD).setDepth(2.9).setTint(i % 3 === 2 ? pl.warm : pl.col).setScale((r * 2) / 128, (r * 1.25) / 128), a: pl.a * (i === 0 ? 1.15 : 1), ph: i * 1.7, sp: 0.35 + (i % 4) * 0.09 })); }
     const mk = arenaFxKey('mote'), has = scene.textures.exists(mk);
     for (let i = 0; has && i < 24; i++) { const f = i % 3 === 0 ? 0.8 : i % 3 === 1 ? 1 : 1.25; this.motes.push({ img: scene.add.image(0, 0, mk).setDepth(f > 1 ? 14 : 3.2).setScale(f > 1 ? 0.45 : 0.3).setAlpha(0), bx: Math.random() * 1200, by: Math.random() * 700, vx: (Math.random() - 0.3) * 9, vy: -3 - Math.random() * 8, f, ph: Math.random() * 6 }); }
     this.fog = scene.textures.exists(arenaFxKey('fog')) ? scene.add.tileSprite(0, 0, 100, 100, arenaFxKey('fog')).setOrigin(0, 0).setDepth(3).setAlpha(0.2).setTileScale(0.5) : null;
@@ -127,14 +135,14 @@ export class Ambience {
   update(timeS: number, reduced: boolean) {
     const cam = this.scene.cameras.main, wv = cam.worldView, vw = wv.width + 80, vh = wv.height + 80;
     if (this.fog) { this.fog.setVisible(!reduced).setPosition(wv.x, wv.y).setSize(wv.width + 8, wv.height + 8); this.fog.tilePositionX = wv.x * 0.9 / 0.5 * 0.5 + timeS * 5; this.fog.tilePositionY = wv.y * 0.9 / 0.5 * 0.5 + timeS * 2; }
+    for (const p of this.pools) p.img.setAlpha(p.a * (reduced ? 0.85 : 0.72 + 0.28 * Math.sin(timeS * p.sp + p.ph)));
     for (const m of this.motes) {
       if (reduced) { m.img.setAlpha(0); continue; }
       const x = (((m.bx + m.vx * timeS - wv.x * m.f) % vw) + vw) % vw, y = (((m.by + m.vy * timeS - wv.y * m.f) % vh) + vh) % vh;
       m.img.setPosition(Math.round(wv.x + x - 40), Math.round(wv.y + y - 40)).setAlpha((m.f > 1 ? 0.3 : 0.38) * (0.6 + 0.4 * Math.sin(timeS * 0.8 + m.ph)));
     }
-    void this.id;
   }
-  destroy() { for (const m of this.motes) m.img.destroy(); this.motes.length = 0; this.fog?.destroy(); }
+  destroy() { for (const m of this.motes) m.img.destroy(); this.motes.length = 0; for (const p of this.pools) p.img.destroy(); this.pools.length = 0; this.fog?.destroy(); }
 }
 
 /** Arena hazard visuals from the sim's own hazards (owner 0): a rect lane marches stripes while warning and flashes while active; a pylon ring fills to its edge at the instant it fires. The drawn edge is the hit edge. */

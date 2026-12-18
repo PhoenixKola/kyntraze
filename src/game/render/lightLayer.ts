@@ -4,8 +4,9 @@ import type { GameState } from '../../sim/GameState';
 import { planLights } from './lightPlan';
 import { REVEAL_ACCENT, signatureOf } from '../../presentation/rush/advancedFx';
 
-const KEY = 'b21-soft-light', SIZE = 128, CAP = 12;
-function ensureTexture(scene: Phaser.Scene) {
+export const SOFT_LIGHT_KEY = 'b21-soft-light';
+const KEY = SOFT_LIGHT_KEY, SIZE = 128, CAP = 12;
+export function ensureTexture(scene: Phaser.Scene) {
   if (scene.textures.exists(KEY)) return;
   const tex = scene.textures.createCanvas(KEY, SIZE, SIZE); if (!tex) return;
   const ctx = tex.getContext(), g = ctx.createRadialGradient(SIZE / 2, SIZE / 2, 0, SIZE / 2, SIZE / 2, SIZE / 2);

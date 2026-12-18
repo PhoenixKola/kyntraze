@@ -49,12 +49,15 @@ export class EnemyRenderer {
   private readonly ghostFree: Phaser.GameObjects.Sprite[] = [];
   private readonly teleFree: Phaser.GameObjects.Image[] = [];
   private readonly pool: FxPool;
+  /** Soft contact shadows under every mob (and a quiet ring under elites), so a dense swarm reads as separate bodies standing on the floor. */
+  private readonly floor: Phaser.GameObjects.Graphics;
   private lastEventId = 0;
   private lastFace = new Map<number, 1 | -1>();
 
   constructor(private readonly scene: Phaser.Scene) {
     for (const k of ENEMY_KINDS) this.manifests[k] = scene.cache.json.get(enemyManifestKey(k)) as EnemyManifest;
     this.pool = new FxPool(scene, 70);
+    this.floor = scene.add.graphics().setDepth(5.5);
   }
   /** QA: live sprite count, ghost count and pooled fx count. */
   stats() { return { sprites: this.sprites.size, bolts: this.bolts.size, ghosts: this.ghosts.length, fx: this.pool.count, tele: [...this.tracks.values()].filter(t => t.tele).length }; }
@@ -129,7 +132,7 @@ export class EnemyRenderer {
     const running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
     const dt = running ? Math.min(0.1, dtIn) : 0;
     this.events(state, reduced);
-    const p = state.player, live = new Set<number>();
+    const p = state.player, live = new Set<number>(); this.floor.clear();
     for (const e of state.enemies) {
       if (e.hp <= 0 || isBoss(e.kind) || isRealmKind(e.kind)) continue; live.add(e.id);
       const def = ENEMIES[e.kind as EnemyKind], m = this.manifests[e.kind as EnemyKind];
@@ -165,6 +168,7 @@ export class EnemyRenderer {
       spr.setPosition(Math.round(e.x + shake - tr.face * lean + tr.face * act.fwd + tr.rx * pose.off), Math.round(feetY + hover + tr.ry * pose.off * 0.6)).setDepth(6 + (feetY / 1600) * 1.8);
       spr.setRotation(pose.tilt * (tr.rx >= 0 ? 1 : -1)).setScale(SCALE * (1 + pose.sq * 0.5) * act.sx, SCALE * (1 - pose.sq) * act.sy);
       applyFlash(spr, flashLevel(tr));
+      this.shadow(e, def, tr, feetY, -hover, reduced);
       this.telegraph(e, tr, prog, feetY);
       this.aura(e, tr, feetY, def);
     }
@@ -214,6 +218,12 @@ export class EnemyRenderer {
     }
   }
 
+  private shadow(e: Enemy, def: (typeof ENEMIES)[EnemyKind], tr: Track, feetY: number, up: number, reduced: boolean) {
+    const w = def.radius * 2.1, k = 1 / (1 + Math.max(0, up) / 30), x = Math.round(e.x), y = Math.round(feetY + 1);
+    this.floor.fillStyle(0x000000, 0.16 * k).fillEllipse(x, y, w * 1.35 * k, w * 0.42 * k).fillStyle(0x000000, 0.26 * k).fillEllipse(x, y, w * 0.85 * k, w * 0.26 * k);
+    if (def.elite) { const br = reduced ? 1 : 0.8 + 0.2 * Math.sin(tr.t * 3 + e.id); this.floor.lineStyle(1.5, 0xff7aa8, 0.42 * br).strokeEllipse(x, y, w * 1.5, w * 0.5).lineStyle(1, 0xffd0e4, 0.22 * br).strokeEllipse(x, y, w * 1.62, w * 0.56); }
+  }
+
   /** Rift Cantor rally aura: a quiet floor ring at the exact radius the sim buffs, drawn under the caster only. */
   private aura(e: Enemy, tr: Track, feetY: number, def: (typeof ENEMIES)[EnemyKind]) {
     if (!def.aura) return;
@@ -227,6 +237,6 @@ export class EnemyRenderer {
   destroy() {
     for (const s of this.sprites.values()) s.destroy(); for (const t of this.tracks.values()) this.freeTele(t);
     for (const i of this.teleFree) i.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const s of this.ghostFree) s.destroy(); for (const b of this.bolts.values()) b.destroy();
-    this.sprites.clear(); this.tracks.clear(); this.ghosts.length = 0; this.ghostFree.length = 0; this.teleFree.length = 0; this.bolts.clear(); this.pool.destroy();
+    this.sprites.clear(); this.tracks.clear(); this.ghosts.length = 0; this.ghostFree.length = 0; this.teleFree.length = 0; this.bolts.clear(); this.pool.destroy(); this.floor.destroy();
   }
 }
