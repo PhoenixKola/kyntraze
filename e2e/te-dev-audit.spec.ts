@@ -15,6 +15,7 @@ test(`${HERO}: HUD and crowd readability`, async ({ page }) => {
   await page.getByTestId('start-run').click(); await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(2500);
   const dir = shotDir(process.env.TE_TAG ?? 'audit', `${HERO}${process.env.TE_ARENA ? '-' + process.env.TE_ARENA : ''}`);
   await page.screenshot({ path: join(dir, 'hud-start.png') });
+  for (const n of ['idle-a', 'idle-b']) { const c = await page.evaluate(() => (window as unknown as Q).__KYNT_QA__.heroScreen()); await page.screenshot({ path: join(dir, `${n}.png`), clip: { x: c.x - 60, y: c.y - 30, width: 120, height: 140 } }); await page.waitForTimeout(1150); }
   await sim(page, 's.enemies.length = 0; s.enemyShots.length = 0; s.spawnTimer = 1e9; s.nextFlanker = 1e9; s.arenaHazard.nextAt = 1e9; const p = s.player; p.hp = p.maxHp = 1e6;');
   const ring: [string, number, number][] = [];
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; ring.push(['pursuer', Math.cos(a) * (110 + (i % 3) * 30), Math.sin(a) * (80 + (i % 3) * 24)]); }

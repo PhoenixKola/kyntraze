@@ -19,7 +19,7 @@ export class RegisteredHeroView {
     this.anim = new ProfileAnimator(profile, sets); this.pose = this.anim.pose();
     const make = FX.get(hero); if (!make) throw new Error(`${hero}: no effect layer registered (registerHeroFx)`); this.fx = make(scene, !partner);
   }
-  private hurtT = 0;
+  private hurtT = 0; private breathW = 0;
   deathPresented() { return this.anim.deathPresented(); }
   /** One frame: advance the animator, place the sprite, draw the shadow and effects. `ground` draws the contact shadow. */
   update(state: GameState, input: InputState, dt: number, sprite: Phaser.GameObjects.Sprite, legs: Phaser.GameObjects.Sprite, ground: Phaser.GameObjects.Graphics, scale: number, o: { hurt: boolean; moving: boolean; reduced: boolean; crowded: boolean; riposte?: number; /** P03: the shared flight presentation and measured travel speed of this fighter */ flight: FlightView; speed: number }): { x: number; y: number } {
@@ -31,8 +31,10 @@ export class RegisteredHeroView {
     const st = this.profile.stages, stage = pose.clip === 'Transform' || pose.clip === 'Death' ? 0 : pose.stage, lifted = !dead && !state.cinema ? stageValue(st?.hover, stage, 0) + Math.sin(this.t * 2.2) * stageValue(st?.bob, stage, 0) : 0;
     const x = Math.round(p.x), gy = Math.round(p.y + KAI_GROUND_DY), y = gy - Math.round((lifted + (dead ? 0 : o.flight.lift * (this.profile.flyLift ?? 0))) * (scale / 0.5));
     if (sprite.texture.key !== key) sprite.setTexture(key);
+    this.breathW += ((pose.clip === 'Idle' && !dead && !state.cinema ? 1 : 0) - this.breathW) * Math.min(1, dt * 6);   // pose-sheet idles hold few keys: a slow breath from the feet keeps the figure alive between them
+    const br = o.reduced ? 0 : this.breathW * Math.sin(this.t * 2.6);
     this.bank = dead ? 0 : o.flight.bank;   // P03: the measured turn (p.vx is 0 on this movement path, so the old bank never moved)
-    sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale).setRotation(this.bank); legs.setVisible(false);
+    sprite.setFrame(pose.frame).setOrigin(fr.ox / fr.w, fr.oy / fr.h).setPosition(x, y).setVisible(true).setScale(scale * (1 - 0.006 * br), scale * (1 + 0.016 * br)).setRotation(this.bank); legs.setVisible(false);
     const hitFlash = !dead && this.hurtT > 0 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
     sprite.setAlpha(alpha); sprite.tintMode = Phaser.TintModes.MULTIPLY; if (hitFlash) { sprite.setTint(0xffeef2); sprite.tintMode = Phaser.TintModes.FILL; } else sprite.clearTint();
     const sh = 1 - Math.min(1, (gy - y) / 40) * 0.35; ground.fillStyle(0x000000, 0.34 * sh).fillEllipse(x, gy + 2, 40 * sh, 12 * sh);
