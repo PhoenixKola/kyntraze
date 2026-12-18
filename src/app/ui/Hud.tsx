@@ -54,6 +54,16 @@ export const runnerArt = (hero: string, form: number) => hero === 'kai'
   ? { portrait: `ui/kai-portrait-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.png`, crest: `ui/kit/crest-${form >= 3 ? 'f3' : form === 2 ? 'f2' : form ? 'f1' : 'base'}.webp` }
   : { portrait: heroPortrait(hero, form), crest: heroCrest(hero, form > 0) };
 
+/** Pass D3: Stillfire Transcendence. Two feat pips while Apex lasts, the ready emblem (life on its frame only), the run's single use and the last refusal. */
+function TransBadge({ t, pad }: { t: import('../../bridge/ascView').TransView; pad: boolean }) {
+  const key = pad ? 'B' : 'G';
+  if (t.active) return <div className="hud-trans active" data-testid="hud-trans" role="status"><img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false}/><b>TRANSCENDENCE</b></div>;
+  if (t.spent) return <div className="hud-trans spent" data-testid="hud-trans" aria-label="Transcendence spent this run"><b>TRANSCENDED</b>{t.deny ? <em data-testid="trans-deny" role="alert">{t.deny}</em> : <small>once per run</small>}</div>;
+  return <div className={`hud-trans ${t.ready ? 'ready' : ''}`} data-testid="hud-trans" title={t.hint} aria-label={t.ready ? `Transcendence ready, press ${key}` : `Transcendence: ${(t.evade ? 1 : 0) + (t.contact ? 1 : 0)} of 2 feats`}>
+    {t.ready ? <><img className="hud-trans-emblem" src={`${ASSET_BASE}art/fx/kai-trans/emblem.webp`} alt="" draggable={false}/><b>TRANSCENDENCE · PRESS {key}</b></> : <><i className={t.evade ? 'on' : ''} data-testid="trans-evade" aria-hidden="true"/><span>PERFECT EVASION</span><i className={t.contact ? 'on' : ''} data-testid="trans-contact" aria-hidden="true"/><span>CHARGED STRIKE</span></>}
+    {t.deny && <em data-testid="trans-deny" role="alert">{t.deny}</em>}
+  </div>;
+}
 export function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = false }: { s: BarView; pad: boolean; onKey?: (code: string) => void; prefix?: string; compact?: boolean; reduced?: boolean }) {
   const [xf, setXf] = useState<0 | 1 | 2>(0), prevForm = useRef<number | null>(null);
   useEffect(() => { const p = prevForm.current; prevForm.current = s.form; if (p === null || p === s.form) return; setXf(s.form === 0 ? 2 : 1); const t = window.setTimeout(() => setXf(0), 850); return () => window.clearTimeout(t); }, [s.form]);
@@ -216,6 +226,7 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
     {s.phase === 'victory' && !s.victoryShown && <div className="victory-banner" data-testid="victory-banner" role="status"><b>THE FRACTURE HOLDS</b><span>NULL SERAPH DEFEATED</span></div>}
     <button className="hud-panel hud-pause" onClick={onPause} aria-label="Pause game"><span className="pause-bars"/><kbd className={pad ? 'pad-key' : ''}>{pad ? 'START' : 'ESC'}</kbd></button>
     {s.asc?.ult && <div className={`hud-ult ${s.asc.ult.ready ? 'ready' : ''}`} data-testid="hud-ult" aria-label={`Ultimate ${s.asc.ult.name}`}><img className="hud-ult-icon" src={`${ASSET_BASE}art/b22/${ultArt(s.hero)}.png`} alt="" draggable={false} onError={e => { e.currentTarget.style.display = 'none'; }}/><b>{s.asc.ult.name.toUpperCase()}</b><span><i style={{ width: pct(s.asc.ult.charge) }}/></span><em>{s.asc.ult.active ? 'ACTIVE' : s.asc.ult.cd > 0 ? `${Math.ceil(s.asc.ult.cd)}s` : s.asc.ult.ready ? (pad ? 'PRESS LB' : 'PRESS R') : `${Math.floor(s.asc.ult.charge)}%`}</em></div>}
+    {s.asc?.ult?.trans && <TransBadge t={s.asc.ult.trans} pad={pad}/>}
     {s.asc && s.asc.recipes.length > 0 && <aside className="hud-quest" data-testid="hud-recipes" aria-label="Legendary recipes"><h4><i aria-hidden="true"/>Legendary recipes</h4><ul>{s.asc.recipes.slice(0, 3).map(r => <li key={r.id} title={r.needs} className={r.met === r.total ? 'met' : ''}><span className="q-name">{r.name}</span><span className="q-pips" aria-hidden="true">{Array.from({ length: r.total }, (_, k) => <u key={k} className={k < r.met ? 'on' : ''}/>)}</span><b>{r.met}/{r.total}</b></li>)}</ul></aside>}
     <AbilityBar s={s} pad={pad} onKey={onKey} reduced={reduced}/>
   </div>;

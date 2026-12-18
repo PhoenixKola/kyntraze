@@ -10,6 +10,7 @@ import { kaiStyle, type KaiStyle } from './kaiStyle';
 import { drawArea, drawLane, drawRim } from './projView';
 import { DRAGONBREAKER } from './projection';
 import { energyBeam, filaments } from './kaiDraw';
+import { KaiTranscend } from './transcendKai';
 
 const { strikeT: STRIKE_T, strikeR: STRIKE_R, cannonT: CANNON_T, len: CANNON_LEN, hw: CANNON_HW } = DRAGONBREAKER, FIRE = 0.42, RETRACT = 0.22;
 const rnd = Math.random;
@@ -18,13 +19,15 @@ export class KaiUlt {
   private readonly floor: Ink; private readonly front: Ink; private readonly pool: FxPool;
   private form = 0; private clock = 0; private shake = 0;
   private shot: { x: number; y: number; hx: number; hy: number; dx: number; dy: number; age: number } | null = null;
-  constructor(scene: Phaser.Scene) { ensureKaiTextures(scene); this.floor = new Ink(scene, 3.45, 40); this.front = new Ink(scene, 10.8, 60); this.pool = new FxPool(scene, 90); }
-  takeShake() { const s = this.shake; this.shake = 0; return s; }
+  private readonly trans: KaiTranscend;
+  constructor(scene: Phaser.Scene) { ensureKaiTextures(scene); this.trans = new KaiTranscend(scene); this.floor = new Ink(scene, 3.45, 40); this.front = new Ink(scene, 10.8, 60); this.pool = new FxPool(scene, 90); }
+  takeShake() { const s = Math.max(this.shake, this.trans.takeShake()); this.shake = 0; return s; }
 
   private fx(key: string, x: number, y: number, o: Omit<Parameters<FxPool['spawn']>[0], 'key' | 'x' | 'y'>) { this.pool.spawn({ key, x, y, blend: 'add', ...o }); }
 
   /** b22 events: the area event of each strike carries its radius (n), the line event of the cannon its endpoints; the release events (n = index) are ignored. */
   onEvent(kind: string, ev: { x: number; y: number; n?: number; x2?: number; y2?: number }, s: GameState, chestY: number, reduced: boolean) {
+    if (kind.startsWith('trans_')) { this.trans.onEvent(kind, ev, s, chestY, reduced); return; }   // Pass D3: Stillfire Transcendence has its own presenter
     if (kind === 'ult_start') { this.form = s.player.form; this.shot = null; const st = kaiStyle(this.form); this.fx(KX.rimM, ev.x, ev.y + 4, { depth: 3.6, life: 0.45, tint: st.hot, s0: 0.2, s1: 0.75, a0: 0.55, a1: 0 }); this.fx(KX.glow, ev.x, chestY, { depth: 10.7, life: 0.35, tint: st.hot, s0: 0.3, s1: 0.9, a0: 0.8, a1: 0 }); return; }
     const st = kaiStyle(this.form);
     if (kind === 'ult_strike' && (ev.n ?? 0) >= 30) this.strike(ev.x, ev.y, ev.n!, (STRIKE_R as readonly number[]).indexOf(ev.n!), st, reduced);
@@ -56,6 +59,7 @@ export class KaiUlt {
 
   /** a = the live ultimate (null once it ends); the shot outlives it while it retracts */
   update(s: GameState, a: NonNullable<GameState['b22']['ult']['act']> | null, step: number, chestY: number, reduced: boolean) {
+    this.trans.update(s, a, step, chestY, reduced); if (a?.variant === 'transcendence') a = null;
     this.clock += step; this.floor.begin(); this.front.begin();
     const st = kaiStyle(this.form), p = s.player;
     if (a) {
@@ -89,6 +93,6 @@ export class KaiUlt {
     }
     this.pool.update(step); this.floor.end(); this.front.end();
   }
-  clear() { this.shot = null; this.floor.begin(); this.front.begin(); this.floor.end(); this.front.end(); this.pool.clear(); }
-  destroy() { this.floor.destroy(); this.front.destroy(); this.pool.destroy(); }
+  clear() { this.trans.clear(); this.shot = null; this.floor.begin(); this.front.begin(); this.floor.end(); this.front.end(); this.pool.clear(); }
+  destroy() { this.trans.destroy(); this.floor.destroy(); this.front.destroy(); this.pool.destroy(); }
 }

@@ -61,6 +61,25 @@ SETS = {
   "8 HOVER (calibration figure, exactly the same size as the other figures): floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides.",
  ],
 }
+# Pass D2: airborne combat, one sheet per form and view. The strikes are the form's own auto beats; {a1}..{a4} come from AIR_STRIKES.
+SETS["air"] = [
+  "1 AIR STRIKE A: airborne, {a1}, the legs hanging bent below the body (never planted), hair and clothes lifted; "
+  "2 AIR STRIKE B: airborne, {a2}, legs hanging bent below; "
+  "3 AIR STRIKE C: airborne, {a3}, legs hanging bent below; "
+  "4 AIR FINISHER: airborne, {a4}; "
+  "5 AIR BRACED CAST: floating, both palms thrust forward {fwd} side by side at chest height bracing a powerful blast, elbows locked, shoulders set, legs drawn up and braced; "
+  "6 AIR THROW CAST: floating, one arm flung forward {fwd} from the shoulder releasing a projectile, the other arm pulled back, torso twisted into the throw, legs hanging; "
+  "7 DIVE: plunging diagonally down toward the ground {fwd}, body compact and angled head-forward, knees tucked, one fist leading, hair and clothes streaming back and up; "
+  "8 HOVER (calibration figure, exactly the same size as the other figures): floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides.",
+]
+AIR_STRIKES = {
+ "kai-f1": ("a straight right punch driven forward {fwd} with the whole shoulder, the left fist pulled back to the hip", "a left open-palm strike thrust forward {fwd}, fingers up, the right fist chambered at the hip",
+            "a right hook punch with the torso twisted hard into it", "a rising right uppercut, the fist driven high above the head, the body stretched upward, one knee lifted, the left arm swept down"),
+ "kai-f2": ("a right clawed-hand fang strike slashing diagonally forward {fwd}, fingers curled like fangs", "a left clawed-hand fang slash crossing the other way, the right hand pulled back",
+            "a low right clawed fang strike under the guard, shoulder driven forward", "a dragonfist: both fists locked together and hammered forward {fwd} with a heavy shoulder drive, the body leaning hard into it"),
+ "kai-f3": ("an economical right palm strike straight forward {fwd}, the body upright and calm, the left hand relaxed at the chest", "a precise left two-finger strike forward {fwd}, the right hand resting behind the back",
+            "a right palm push at chest height, minimal motion, perfectly balanced", "a calm final palm strike fully extended forward {fwd}, the other hand behind the back, perfectly still and composed"),
+}
 FLAVOUR = {
  "kai-f1": "Movement character: explosive solar power, heroic and forceful.", "kai-f2": "Movement character: aggressive spearhead, forceful shoulders, crackling speed.", "kai-f3": "Movement character: calm, effortless, minimal wasted motion, precise.",
  "ren-f1": "Movement character: athletic predatory leaps, crouched and aggressive.", "ren-f2": "Movement character: lower, wider, feral pounces.", "sora-f1": "Movement character: graceful, arms opening like a celestial dancer.",
@@ -90,6 +109,7 @@ def ref(folder, view):
 def prompts(folder, view, set_):
     d = pdir(folder, view)
     for i, s in enumerate(SETS[set_], 1):
+        if set_ == "air": s = s.format(a1=AIR_STRIKES[folder][0], a2=AIR_STRIKES[folder][1], a3=AIR_STRIKES[folder][2], a4=AIR_STRIKES[folder][3], fwd="{fwd}")
         txt = PRE.format(ident=IDENT[folder], view=VIEW_DESC[view]) + s.replace("{fwd}", FWD[view]) + " " + FLAVOUR.get(folder, "")
         open(os.path.join(d, f"{folder}-{view}-{set_}{i}-prompt.txt"), "w", encoding="utf8").write(txt)
     print("prompts", d, len(SETS[set_]))
@@ -122,7 +142,7 @@ def cells(path):
         out[k] = b if k not in out else (min(out[k][0], b[0]), min(out[k][1], b[1]), max(out[k][2], b[2]), max(out[k][3], b[3]))
     return rgb, mask, out
 
-REF_POSE = {"fly": {1: 3, 2: 7}}   # per sheet: the cell (0-based) of the calm hover every sheet carries, so each sheet is scaled on its own (ImageGen drifts by up to ~15% between sheets)
+REF_POSE = {"fly": {1: 3, 2: 7}, "air": {1: 7}}   # per sheet: the cell (0-based) of the calm hover every sheet carries, so each sheet is scaled on its own (ImageGen drifts by up to ~15% between sheets)
 def extract(folder, view, set_):
     d = pdir(folder, view); od = os.path.join(d, "frames"); os.makedirs(od, exist_ok=True); jp = os.path.join(od, "frames.json")
     info = json.load(open(jp)) if os.path.exists(jp) else {}; pal = palette(folder, view)
@@ -159,6 +179,12 @@ CLIPS = {"fly": {
  "FlySlam": dict(fps=20, loop=False, frames=seq(("fly2_3", 2, 0, -6), ("fly2_4", 5), ("fly2_6", 4)), events={"release": 2, "impact": 2, "recover_start": 7, "interruptible_from": 9}),
  "FlyLand": dict(fps=18, loop=False, frames=seq(("fly2_2", 1, 0, -3), ("fly2_5", 4), ("fly2_6", 3)), events={"touchdown": 1, "recover_start": 5, "interruptible_from": 6}),
  "FlyCast": dict(fps=10, loop=True, frames=seq(("fly2_7", 3), ("fly2_7", 3, 0, -1)), events={}),
+}, "air": {
+ # Pass D2: one frame per auto beat (the animator shows the frame of the beat that fired), a braced and a thrown air cast, the dive into a ground move
+ "FlyStrike": dict(fps=10, loop=False, frames=seq(("air1_1", 1), ("air1_2", 1), ("air1_3", 1), ("air1_4", 1)), events={"b0": 0, "b1": 1, "b2": 2, "b3": 3}),
+ "FlyBrace": dict(fps=10, loop=True, frames=seq(("air1_5", 3), ("air1_5", 3, 0, -1)), events={}),
+ "FlyThrow": dict(fps=10, loop=True, frames=seq(("air1_6", 3), ("air1_6", 3, 0, -1)), events={}),
+ "FlyDive": dict(fps=12, loop=False, frames=seq(("air1_7", 3)), events={}),
 }}
 def load(folder, view):
     d = os.path.join(HERE, "poses", folder, view, "frames"); info = json.load(open(os.path.join(d, "frames.json")))

@@ -16,7 +16,6 @@ function setup(foes: Enemy[] = [foe(100, 1180, 800)]) {
   s.enemies = foes; s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max; return { sim, s };
 }
 const run = (sim: Simulation, sec: number, i: InputState = idle()) => { for (let k = 0; k < Math.round(sec / DT); k++) { sim.state.player.drive = 100; sim.step(DT, i); } };
-const aim = { aimX: 1, aimY: 0, aimSrc: 'pointer' as const };
 /** a real Perfect Evasion (a real hit refused) and a real tier-1 Silver Rift that damages the foe */
 function earnFeats(sim: Simulation) {
   const s = sim.state; expect(damagePlayer(s, 10, 'contact', { x: s.player.x + 40, y: s.player.y })).toBe(false); expect(s.b22.ult.tx.evade).toBe(true);

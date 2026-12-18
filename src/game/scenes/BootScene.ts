@@ -4,6 +4,7 @@ import { ULT_FX, ULT_FX_HEROES, ultFxFolder } from '../render/ultFx';
 import { ORVATH_SEG } from '../render/orvathSpirit';
 import { animFolder } from '../../characters/resolve';
 import { FLY_CLIPS } from '../../assets/flightClips';
+import { KAI_AIR_CLIPS } from '../../assets/flyClipNames';
 import Phaser from 'phaser';
 import { PROFILE_REGISTRY_KEY, parseProfileManifest, profileFxUrl, profileManifestUrl, profileSheetUrl, profileTextureKey, renderProfileOf, stageCount, type ProfileSet } from '../../assets/heroProfile';
 import { STARTER_TEXTURES } from '../../assets/atlasRegistry';
@@ -35,6 +36,7 @@ import { KP_NAMES, kpKey, kpUrl } from '../render/kaiPresence';
 import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { APEX_SOCKETS_KEY, APEX_SOCKETS_URL, INC_META_KEY, INC_META_URL, INC_NAMES, incKey, incUrl } from '../render/kai/apexIncarnation';
 import { DRAGON_NAMES, dragonKey, dragonUrl } from '../render/kai/incDragon';
+import { TRANS_NAMES, transKey, transUrl } from '../render/kai/transcendKai';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
@@ -109,7 +111,8 @@ export class BootScene extends Phaser.Scene {
     if (this.plan.has('soraPhoenix')) SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
     if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
     if (this.plan.has('kaiCombat')) INC_NAMES.forEach(n => this.load.image(incKey(n), incUrl(n)));   // Target C6 Stillfire Dragon Incarnation parts + their measured roots, and the Apex body sockets
-    if (this.plan.has('kaiCombat')) DRAGON_NAMES.forEach(n => this.load.image(dragonKey(n), dragonUrl(n)));   // Stillfire incarnation, dragon look: painted wing and hood
+    if (this.plan.has('kaiCombat')) DRAGON_NAMES.forEach(n => this.load.image(dragonKey(n), dragonUrl(n)));
+    if (this.plan.has('kaiCombat')) TRANS_NAMES.forEach(n => this.load.image(transKey(n), transUrl(n)));   // Pass D3: Transcendence material plates   // Stillfire incarnation, dragon look: painted wing and hood
     if (this.plan.has('kaiCombat')) { this.load.json(INC_META_KEY, INC_META_URL); this.load.json(APEX_SOCKETS_KEY, APEX_SOCKETS_URL); }
     if (this.plan.has('kaiCombat')) KO_NAMES.forEach(n => this.load.image(koKey(n), koUrl(n)));   // Primal Overdrive / signature / flight / form-shift art (ImageGen)   // Kai transformation presence (ImageGen); a missing file just leaves that layer off
     for (let i = 0; i < 4; i++) this.load.image(`xpgem${i}`, `/art/fx/xp/gem${i}.png`);
@@ -132,7 +135,7 @@ export class BootScene extends Phaser.Scene {
       const f3 = {} as KaiManifests;
       KAI_DIRS.forEach((dir, i) => { f3[dir] = parseKaiManifest(f3Raw[i], dir, 'f3'); });
       this.registry.set(KAI_F3_REGISTRY_KEY, f3);
-      if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS, 'IdleSpecial'] as const) {
+      if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS, ...KAI_AIR_CLIPS, 'IdleSpecial'] as const) {
         const m = f3[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
         this.load.spritesheet(kaiTextureKey(dir, clip, 'f3'), kaiSheetUrl(dir, a, 'f3'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
       }
@@ -163,7 +166,7 @@ export class BootScene extends Phaser.Scene {
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
     if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n) && F3_FX_USED.has(n)) this.load.image(f3fxKey(n), f3fxUrl(n));
-    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS] as const) {
+    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS, ...KAI_AIR_CLIPS] as const) {
       const m = f2[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f2'), kaiSheetUrl(dir, a, 'f2'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
@@ -177,7 +180,7 @@ export class BootScene extends Phaser.Scene {
     for (const n of [...ARENA_FX, ...HAZARD_FX[this.arena]]) this.load.image(arenaFxKey(n), arenaAssetUrl(this.arena, `fx/${n}.png`));
     }
     for (const k of BOSS_KINDS) { const m = this.cache.json.get(bossManifestKey(k)) as BossManifest; this.load.spritesheet(bossSheetKey(k), bossSheetUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: m.frames - 1 }); }
-    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS] as const) {
+    if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS, ...KAI_AIR_CLIPS] as const) {
       const m = f1[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f1'), kaiSheetUrl(dir, a, 'f1'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
