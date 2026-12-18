@@ -24,7 +24,7 @@ import { B32Fx } from './b32Fx';
 import { AshFx } from './ashFx';
 import { SeraFx } from './seraFx';
 import { PASSIVE_AURA } from './fxPolicy';
-import { CONTOUR, ContourController, EDGE_STATES, edgePalette, formKey, registerContourFilter } from './contourFilter';
+import { CONTOUR, ContourController, EDGE_STATES, SKIN, edgePalette, formKey, registerContourFilter, type SkinMaterial } from './contourFilter';
 import { HeroFxView } from './heroFxView';
 import { RegisteredHeroView } from './registeredHero';
 import { renderProfileOf } from '../../assets/heroProfile';
@@ -148,11 +148,23 @@ export class EntityRenderer {
     this.edgePower += (target - this.edgePower) * Math.min(1, run * 9 + (on ? 0 : 1)); this.edgeFlow += ((reduced ? 0.7 : st.flowMul) - this.edgeFlow) * Math.min(1, run * 6);
     this.contourT += run * this.edgeFlow; const split = this.legs.visible;
     const inc = this.combatFx.inc, skin = h === 'kai' && f === 3 ? inc.skin : 0;   // C6: the Apex edge becomes the incarnation's one material while it owns the look
-    for (const c of this.contour) { c.skin = skin; c.reveal = inc.reveal; }
+    // the other heroes' forms wear their own second skin: when a form takes hold (after its reveal) the material spreads from the chest with a short swell, and fades when the form ends
+    const mat = h !== 'kai' && key ? SKIN[key] : undefined;
+    if (key !== this.skinKey) { this.skinKey = key; this.skinT = 0; }
+    if (mat) this.skinMat = mat;
+    if (mat && on) this.skinT += run;
+    const grow = Math.min(1, this.skinT / 0.85), swell = reduced ? 0 : Math.sin(Math.PI * Math.min(1, this.skinT / 1.2));
+    const want = mat && on ? mat.k * (reduced ? 0.6 : 1) * (1 + 0.45 * swell) : 0;
+    this.heroSkin += (want - this.heroSkin) * Math.min(1, run * (want > this.heroSkin ? 12 : 3) + (mat || this.heroSkin > 0.01 ? 0 : 1));
+    const m = this.skinMat, rev = mat ? grow * grow * (3 - 2 * grow) : 1;
+    for (const c of this.contour) {
+      if (skin > 0 || !m) { c.skin = skin; c.reveal = inc.reveal; c.veil2 = c.veil = [0.16, 0.22, 0.52]; c.seam = [0.86, 0.9, 1]; c.pat = [0.55 / 7, 1 / 7, 0.12, 0.045]; c.pfx = [0, 0, 0, 12.5]; c.body = 0.08; c.lineK = 0.35; continue; }
+      c.skin = this.heroSkin; c.reveal = rev; c.veil = m.veil; c.veil2 = m.veil2; c.seam = m.seam; c.pat = m.pat; c.pfx = reduced ? [m.pfx[0], 0, m.pfx[2], m.pfx[3]] : m.pfx; c.body = m.body; c.lineK = m.lk;
+    }
     for (const c of this.contour) { c.time = this.contourT; c.power = this.edgePower; if (pal) c.pal = skin > 0.3 ? CONTOUR.stillInc : pal; const kf = h === 'kai' ? (f === 2 ? [1.6, 1.7] : f === 3 ? [0.6, 1.0] : [1, 1]) : [1, 1]; c.jagAdd = reduced ? 0 : st.jagAdd * kf[0]; c.sparkAdd = reduced ? 0 : st.sparkAdd * kf[1]; c.active = on || this.edgePower > 0.02; }
     for (const c of this.rim) c.outerStrength = on || split ? 0 : 1.6;   // the thin pale readability rim is for untransformed runners only
   }
-  private edgePower = 0; private edgeFlow = 1;
+  private edgePower = 0; private edgeFlow = 1; private skinKey: string | null = null; private skinT = 0; private heroSkin = 0; private skinMat: SkinMaterial | null = null;
   /** B12: camera punch-in factor of the Form II reveal, and a pending visual hit-stop (ms) the scene turns into skipped sim ticks. */
   cameraZoom() { return this.cometFx.cameraZoom() * this.apexFx.cameraZoom() * (this.heroFx?.cameraZoom() ?? 1) * (this.reg?.fx.cameraZoom() ?? 1); }
   takeHitstop() { return Math.max(this.cometFx.takeHitstop(), this.apexFx.takeHitstop(), this.heroFx?.takeHitstop() ?? 0, this.reg?.fx.takeHitstop() ?? 0, this.b32?.takeHitstop() ?? 0, this.ashFx?.takeHitstop() ?? 0, this.renVfx?.takeHitstop() ?? 0, this.soraVfx?.takeHitstop() ?? 0, this.vexVfx?.takeHitstop() ?? 0, this.seraFx?.takeHitstop() ?? 0); }

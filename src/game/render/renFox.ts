@@ -110,8 +110,7 @@ export class RenFox {
     // ---- form presence: restrained ground pressure while moving, a dash pulse, body-bound wisps at the shoulders, a ribbon along the striking forearm
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 210, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
-    const casting = !!act, wa = (o.reduced || o.crowded ? 0.12 : 0.28) + (casting ? 0.22 : 0) + (od ? 0.1 : 0);
-    for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (!this.tex(im, 'wisps', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5 || flying) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
+    for (const im of this.wisp) im.setVisible(false);   // the floating shoulder wisps read as a cheap detached flame; the transformation's look is the contour skin
     const since = this.clock - this.strikeAt;
     if (since < 0.22 && !o.reduced && o.hand && this.tex(this.arc, 'wisp_arc', Math.floor(since * 20))) { const a = this.strikeA, left = Math.cos(a) < 0; this.arc.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(o.hand.m.x), Math.round(o.hand.m.y)).setScale((64 * sc) / this.arc.width * (left ? -1 : 1), (64 * sc) / this.arc.width).setRotation(left ? a - Math.PI : a).setAlpha(0.55 * (1 - since / 0.22)); } else this.arc.setVisible(false);
   }

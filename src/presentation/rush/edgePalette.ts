@@ -48,3 +48,19 @@ export const edgePalette = (key: string): Palette => { const f = CONTOUR_FORM[ke
 export const formKey = (hero: string, form: number): string | null => hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : null) : hero === 'vex' ? (form === 1 ? 'vex1' : form === 2 ? 'vex2' : null) : hero === 'astra' ? (form === 1 ? 'astra1' : form >= 2 ? 'astra2' : null) : form >= 1 ? (hero === 'ren' ? (form === 2 ? 'ash' : 'ren') : (form === 2 ? 'sera' : 'sora')) : null;
 /** Ground ring / halo colour for each palette key (the mid colour of the form's contour). */
 export const RING_TINT: Record<string, number> = { flare: 0xff9a2e, comet: 0xffd12a, still: 0xc9d6ee, ren: 0xff3a2a, ash: 0xc8793a, sera: 0xf0c4de, sora: 0x35c2ff, vex1: 0xa06af0, vex2: 0x8a929e, astra1: 0x7fe0d6, astra2: 0xffc94a, surge: 0x3ab4ff };
+
+/** Transformation second skin for Ren, Sora, Vex and Astra (Kai's Form III keeps its incarnation veil): a translucent material hugging the live silhouette, revealed from the chest when the form takes hold.
+ *  pfx = (wobble, twinkle density, mode, veil reach px) with mode 1 spiral arms, 2 rising noise wisps, 3 directional glints; pat = (x scale, y scale, speed, sharpness).
+ *  k = strength; lk = pattern strength; body = tint inside the silhouette. */
+export interface SkinMaterial { veil: number[]; veil2: number[]; seam: number[]; pat: number[]; pfx: number[]; k: number; lk: number; body: number }
+const skinOf = (veil: number, veil2: number, seam: number, pat: number[], pfx: number[], k: number, lk: number, body = 0.08): SkinMaterial => ({ veil: rgb(veil), veil2: rgb(veil2), seam: rgb(seam), pat, pfx, k, lk, body });
+export const SKIN: Record<string, SkinMaterial> = {
+  ren: skinOf(0xa8180a, 0xe0400c, 0xffb050, [0.14, 0.06, 1.8, 4], [0, 0.6, 2, 19], 0.85, 0.75),   // Crimson Ascendant: heat haze with flame tongues licking upward
+  ash: skinOf(0x2e2018, 0x5a2a10, 0xf09848, [0.09, 0.045, 0.8, 3], [0, 1.0, 2, 18], 0.85, 0.65, 0.1),   // Ashen Eclipse: charred smoke mantle rising, a few ember flecks
+  sora: skinOf(0x1450c0, 0x1a8ae0, 0xd8f6ff, [-0.05, 0.07, 0.3, 14], [1.5, 0.8, 3, 15], 0.8, 0.8),   // Azure Sovereign: sapphire glass with crisp diagonal glints and star points
+  sera: skinOf(0x8a5ac0, 0xe08ab8, 0xfff4fa, [0.03, 0.07, 0.22, 5], [2.0, 0.6, 3, 18], 0.8, 0.6),   // Eventide Seraph: opal veil shifting lilac to rose, soft silk light
+  vex1: skinOf(0x5a20b0, 0x2a0a60, 0xe0c4ff, [0.1, 0.04, 0.7, 16], [3.0, 0.4, 3, 15], 0.8, 0.8),   // Riftbound: violet rift glass, jagged fracture glints
+  vex2: skinOf(0x16181e, 0x34384a, 0xe8eef8, [0.11, 0.05, 1.0, 3], [0, 0.25, 2, 19], 0.95, 0.7, 0.12),   // Voidheart Exile: dark smoke wisps rising off the body, rare silver glints
+  astra1: skinOf(0x0e6a70, 0x148a88, 0xe0fff8, [0.9, 0.477, 0.35, 6], [0, 0.3, 1, 17], 0.8, 0.7),   // Astral Dominion: teal gravity field, three slow spiral arms
+  astra2: skinOf(0x5a3406, 0x7a4a0a, 0xffd878, [1.1, 0.636, 0.55, 6], [0, 0.4, 1, 19], 0.6, 0.6, 0.04),   // Singularity Empress: dark-gold field, four spiral arms; restrained so her gilded sprite keeps its detail
+};

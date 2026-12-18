@@ -116,9 +116,8 @@ export class VexFx {
       } else { im.setVisible(false); rim.setVisible(false); }
     }
     // body-bound presence: shard wisps (Riftbound) / drifting fragments (Voidheart), restrained, never on the south belly
-    const wa = (o.reduced || o.crowded ? 0.12 : 0.26) + (act ? 0.18 : 0) + (od ? 0.1 : 0);
-    for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (!this.tex(im, form === 1 ? 'r_wisp' : 'v_wisp', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
-    for (let i = 0; i < 3; i++) { const im = this.frag[i]; if (form !== 2 || o.reduced || !this.tex(im, 'v_frag', i + Math.floor(this.clock * 0.6))) { im.setVisible(false); continue; } const a = this.clock * 0.5 + i * 2.1; im.setVisible(true).setPosition(Math.round(h.x + Math.cos(a) * (30 + 8 * i) * sc), Math.round(h.y - (50 + 14 * Math.sin(a * 1.3 + i)) * sc)).setScale((46 * sc) / im.width).setAlpha(0.45 * calm); }
+    for (const im of this.wisp) im.setVisible(false);   // the floating shoulder wisps read as a cheap detached flame; the transformation's look is the contour skin
+    for (const im of this.frag) im.setVisible(false);   // Voidheart's orbiting shard sprites read as pasted-on; the contour skin carries the form
     this.ghostClock += dt; const gd = p.dashRemaining > 0 && !o.reduced;
     if (gd && h.texture && this.ghostClock >= this.ghostNext) { this.ghostNext = this.ghostClock + (form === 2 ? 0.028 : 0.04); const gi = this.ghostT.indexOf(Math.min(...this.ghostT)); this.ghostT[gi] = form === 2 ? 0.32 : 0.26; this.ghosts[gi].setTexture(h.texture.key, h.frame.name).setOrigin(h.originX, h.originY).setScale(h.scaleX, h.scaleY).setFlipX(h.flipX).setPosition(h.x, h.y).setTint(form === 2 ? 0xc9d2ee : 0x9a63ff).setVisible(true); }
     for (let i = 0; i < this.ghosts.length; i++) { const g = this.ghosts[i]; if (this.ghostT[i] > 0) { this.ghostT[i] = Math.max(0, this.ghostT[i] - dt); g.setAlpha(Math.min(0.5, this.ghostT[i] * 1.6) * calm).setVisible(this.ghostT[i] > 0); } else g.setVisible(false); }

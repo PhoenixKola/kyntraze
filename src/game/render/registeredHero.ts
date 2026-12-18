@@ -36,20 +36,20 @@ export class RegisteredHeroView {
     const hitFlash = !dead && this.hurtT > 0 && !state.hx.act, alpha = !dead && pose.clip !== 'Transform' && p.invulnerable > 0 && Math.floor(state.time * 18) % 2 === 0 ? 0.86 : 1;
     sprite.setAlpha(alpha); sprite.tintMode = Phaser.TintModes.MULTIPLY; if (hitFlash) { sprite.setTint(0xffeef2); sprite.tintMode = Phaser.TintModes.FILL; } else sprite.clearTint();
     const sh = 1 - Math.min(1, (gy - y) / 40) * 0.35; ground.fillStyle(0x000000, 0.34 * sh).fillEllipse(x, gy + 2, 40 * sh, 12 * sh);
-    (this.fx as { scale?: number }).scale = scale; this.fx.update(state, dt, o.reduced, o.crowded, x, y); this.silhouettes(state, dt, sprite, x, y, scale, o.reduced, pose, o.speed);
+    (this.fx as { scale?: number }).scale = scale; this.fx.update(state, dt, o.reduced, o.crowded, x, y); this.silhouettes(state, dt, sprite, x, y, scale, o.reduced, o.speed);
     return { x, y };
   }
-  /** Afterimage silhouettes in the colour of her hair for the form she is in: every dash, and every fast run once transformed (the same cadence the other heroes use). */
+  /** Afterimage silhouettes in the colour of her hair for the form she is in, on dashes and fast flight only (running transformed left a smeared flat-colour trail). */
   private bank = 0; private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
-  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, pose: ProfilePose, speed: number) {
-    const p = state.player, f = p.form, moving = speed > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (f >= 1 && moving && pose.clip !== 'Death') || (flying && moving), cap = reduced ? 3 : 9;
+  private silhouettes(state: GameState, dt: number, sprite: Phaser.GameObjects.Sprite, x: number, y: number, scale: number, reduced: boolean, speed: number) {
+    const p = state.player, f = p.form, moving = speed > 60, dashing = p.dashRemaining > 0, flying = p.flyT > 0, fast = dashing || (flying && moving), cap = reduced ? 3 : 9;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && sprite.visible && state.phase === 'running') {
       this.ghostClock = dashing ? 0.026 : 0.055; let g = this.ghosts.find(q => q.life <= 0);
       if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, sprite.texture.key, 0).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
-      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(Phaser.BlendModes.ADD).setTint(stageValue(this.profile.stages?.silhouette, f, 0xffffff)); g.spr.tintMode = Phaser.TintModes.FILL; }
+      if (g) { g.life = dashing ? 0.3 : 0.2; g.spr.setTexture(sprite.texture.key, sprite.frame.name).setOrigin(sprite.originX, sprite.originY).setPosition(x, y).setScale(scale).setBlendMode(Phaser.BlendModes.ADD).setTint(stageValue(this.profile.stages?.silhouette, f, 0xffffff)); g.spr.tintMode = Phaser.TintModes.MULTIPLY; }
     }
-    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.85 : 0.7)); } else g.spr.setVisible(false); }
+    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.3) * (f === 0 ? 0.6 : 0.45)); } else g.spr.setVisible(false); }
   }
   destroy() { this.fx.destroy(); for (const g of this.ghosts) g.spr.destroy(); this.ghosts.length = 0; }
 }

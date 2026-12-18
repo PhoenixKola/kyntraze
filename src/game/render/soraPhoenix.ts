@@ -99,8 +99,7 @@ export class SoraPhoenix {
     // ---- form presence: restrained ground rings, a dash pulse, body-bound feather wisps at the shoulders
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced && p.form !== 2) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 200, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (p.form !== 2 && sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
-    const wa = (o.reduced || o.crowded ? 0.12 : 0.28) + (act ? 0.2 : 0) + (od ? 0.1 : 0);
-    for (let i = 0; i < 2; i++) { const im = this.wisp[i]; if (p.form === 2 || !this.tex(im, 'wisps', Math.floor(this.clock * 7) + i * 2) || this.wS > 0.5) { im.setVisible(false); continue; } const sd = i ? 1 : -1; im.setVisible(true).setOrigin(0.5, 1).setPosition(Math.round(h.x + sd * 13 * sc), Math.round(h.y - 58 * sc)).setScale((26 * sc) / im.width * (i ? -1 : 1)).setRotation(sd * 0.18 - lean).setAlpha(wa); }
+    for (const im of this.wisp) im.setVisible(false);   // the floating shoulder wisps read as a cheap detached flame; the transformation's look is the contour skin
   }
   private hideLayers() { for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp]) im.setVisible(false); }
   destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp]) im.destroy(); }
