@@ -13,12 +13,14 @@ import { UPGRADE_BY_ID } from '../../content/upgrades';
 import { blankB22, equipAura, equipB22Crest, equipOutfit, outfitUnlocked, type B22Save } from '../../b22/save';
 import { AURA_DETAIL, CONTOUR_FORM } from '../../presentation/rush/edgePalette';
 import { ASSET_BASE } from '../assetBase';
+import { ARENAS } from '../../content/arenas';
 import { branchArt, legendArt, outfitArt, relicArt, ultArt } from '../../b22/artIcons';
 import { Card, Chip, Frame, Panel, Tabs } from './b29/Kit';
 import { StoryPanel } from './StoryPanel';
 import { STORY, type StoryBeat } from '../../b22/story';
 import { CHRONICLES, CHRONICLE_BY_ID, chronicleDone, chronicleLock, sceneUnlocked, type ChronicleId } from '../../b31/chronicles';
 const FORM_PIC: Partial<Record<string, string>> = { flarebound: 'ui/kit/crest-f1.webp', cometheart: 'ui/kit/crest-f2.webp', stillfire: 'ui/kit/crest-f3.webp', riftbound: 'art/b22/vex_riftbound.png', voidheart_exile: 'art/b22/vex_voidheart.png', crimson_ascendant: 'ui/heroes/ren-portrait-f1.webp', azure_sovereign: 'ui/heroes/sora-portrait-f1.webp' };
+const MODE_TITLE: Record<string, string> = { classic: 'Classic', endless: 'Endless', fracture_expedition: 'Fracture Expedition', odyssey: 'Fracture Odyssey', rival_hunt: 'Rival Hunt', boss_rush: 'Boss Rush', daily_challenge: 'Daily Challenge', weekly_challenge: 'Weekly Challenge', vex_trial: 'Trial of the Oathbroken', campaign: 'Campaign' };
 const hide = (e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; };
 const Ic = ({ n, big }: { n: string; big?: boolean }) => <img className={big ? 'ar-pic' : 'arv-ico'} src={`${ASSET_BASE}art/b22/${n}.png`} alt="" draggable={false} onError={hide}/>;
 
@@ -37,9 +39,9 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
   const formDone = (f: string) => MILESTONES.filter(m => m.form === f && b22.mastery[m.id]).length;
   const equipBtn = (id: string, ok: boolean, on: boolean, run: () => void, locked = 'LOCKED') => <button type="button" className={`ar-equip ${on ? 'on' : ''}`} disabled={!ok} data-testid={`equip-${id}`} onClick={run}>{ok ? (on ? 'EQUIPPED · REMOVE' : 'EQUIP') : locked}</button>;
   return <Frame testId="archives" className="ar" eyebrow="THE ARCHIVE LIBRARY" title={TITLE[tab].charAt(0) + TITLE[tab].slice(1).toLowerCase()} bg="art/menu/library.webp" lit onBack={onBack} hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }]}
-    right={<span className="ar-total" aria-label={`${earned} of ${total} mastery milestones`}><b>{earned}</b>/{total}<small>MILESTONES</small></span>}>
+    right={<span className={`ar-total ${earned >= total ? 'full' : ''}`} role="img" aria-label={`${earned} of ${total} mastery milestones`} style={{ '--p': `${Math.round((earned / Math.max(1, total)) * 100)}%` } as React.CSSProperties}><span className="arv-ring" aria-hidden="true"><b>{earned}</b><small>/{total}</small></span><span className="arv-tl" aria-hidden="true"><em>Mastery</em><small>Milestones</small></span></span>}>
     <div className="ar-col">
-      <div className="b29-tabs arv-tabs" role="tablist">{TABS.map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`b29-tab ${tab === k ? 'on' : ''}`} data-testid={`arc-${k}`} onClick={() => setTab(k)}><img className="tab-ico" src={`${ASSET_BASE}ui/icons/tab_${k === 'chronicles' ? 'story' : k}.png`} alt="" draggable={false}/>{n}</button>)}</div>
+      <div className="b29-tabs arv-tabs" role="tablist">{TABS.map(([k, n]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`b29-tab ${tab === k ? 'on' : ''}`} data-testid={`arc-${k}`} onClick={() => setTab(k)}><img className="tab-ico" src={`${ASSET_BASE}ui/icons/tab_${k}.png`} alt="" draggable={false}/>{n}</button>)}</div>
       <section className="ar-body">
         {tab === 'story' && <div className="b29-scroll ar-scroll"><div className="ar-story">{STORY.map(c => { const open = c.n === 1 || (b22.story.done as number[]).includes(c.n - 1), done = (b22.story.done as number[]).includes(c.n);
           return <Panel key={c.n} className={`ar-chapter ${done ? 'done' : open ? '' : 'locked'}`}><div className="ar-chead"><span className="ar-num">{done ? '✓' : open ? c.n : '🔒'}</span><div><b>{c.name}</b><Chip tone={done ? 'gold' : open ? 'teal' : 'mute'}>{done ? 'COMPLETE' : open ? 'AVAILABLE' : 'LOCKED'}</Chip></div></div>
@@ -80,10 +82,24 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
             {cx === 'ults' && <>{Object.values(ULTIMATES).map(u => <div key={u.id} className="ar-entry"><Ic n={ultArt(u.hero)}/><span><b>{u.name} <Chip tone="gold">{u.hero.toUpperCase()}</Chip></b><small>{u.blurb}</small></span></div>)}{PAIRS.map(p => <div key={p.id} className="ar-entry"><span className="arv-ico ar-duo" aria-hidden="true" style={{ '--c1': p.colors[0], '--c2': p.colors[1] } as React.CSSProperties}><i>{p.heroes[0][0].toUpperCase()}</i><i>{p.heroes[1][0].toUpperCase()}</i></span><span><b>{p.name} <Chip tone="teal">{p.heroes.join(' + ').toUpperCase()}</Chip></b><small>{p.setup} {p.payoff}</small></span></div>)}</>}
           </div></div></div>}
 
-        {tab === 'records' && <div className="b29-scroll ar-scroll"><Panel className="ar-wide">{Object.keys(b22.records).length === 0 && <p className="arv-empty">No B22 runs recorded yet. Finish a run and it will be filed here.</p>}
-          {Object.entries(b22.records).sort((a, b) => b[1].bestScore - a[1].bestScore).map(([k, r]) => { const [mode, hero, arena, party] = k.split('|');
-            return <div key={k} className="arv-rec"><span><b>{mode.replace(/_/g, ' ').toUpperCase()}</b><small>{hero.toUpperCase()} · {arena} · {party === '2' ? 'CO-OP' : 'SOLO'}</small></span><span className="arv-stats"><i><em>{r.runs}</em>RUNS</i><i><em>{r.wins}</em>WINS</i><i><em>{r.bestScore.toLocaleString()}</em>BEST PTS</i><i><em>{Math.floor(r.bestSeconds / 60)}:{String(r.bestSeconds % 60).padStart(2, '0')}</em>TIME</i>{r.bestCycle ? <i><em>{r.bestCycle}</em>CYCLE</i> : null}</span></div>; })}
-          <small>Records are kept per mode, hero, arena and party size so different rules never mix.</small></Panel></div>}
+        {tab === 'records' && <div className="b29-scroll ar-scroll"><Panel className="ar-wide arv-records">{(() => {
+          const rows = Object.entries(b22.records).sort((x, y) => y[1].bestScore - x[1].bestScore), runs = rows.reduce((n, [, r]) => n + r.runs, 0), wins = rows.reduce((n, [, r]) => n + r.wins, 0);
+          if (!rows.length) return <div className="arv-none"><img src={`${ASSET_BASE}ui/icons/tab_records.png`} alt="" draggable={false}/><b>No runs filed yet</b><span>Finish a run in any mode and its best score, time and wins are kept here.</span></div>;
+          return <>
+            <div className="arv-sum">{([[runs, 'Runs filed'], [wins, 'Victories'], [rows[0][1].bestScore.toLocaleString(), 'Top score'], [rows.length, 'Record lines']] as const).map(([v, l]) => <div key={l}><em>{v}</em><small>{l}</small></div>)}</div>
+            <div className="arv-head" aria-hidden="true"><span/><span>Run</span><span>Best score</span><span>Best time</span><span>Wins</span><span>Kills</span><span>Cycle</span></div>
+            <ol className="arv-board">{rows.map(([k, r], i) => { const [mode, hero, arena, party] = k.split('|'), wr = r.runs ? r.wins / r.runs : 0;
+              return <li key={k} className={`arv-row ${i === 0 ? 'top' : ''}`}>
+                <span className="arv-rank">{i + 1}</span>
+                <span className="arv-run"><span className="arv-medal"><img src={`${ASSET_BASE}art/menu/mode-${mode}.webp`} alt="" draggable={false} onError={hide}/><img className="arv-face" src={hero === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${hero}-portrait-base.webp`} alt="" draggable={false} onError={hide}/></span>
+                  <span className="arv-name"><b>{MODE_TITLE[mode] ?? mode.replace(/_/g, ' ')}</b><small>{hero.charAt(0).toUpperCase() + hero.slice(1)} · {(ARENAS as Record<string, { name: string }>)[arena]?.name ?? arena}<i className={`arv-party ${party === '2' ? 'duo' : ''}`}>{party === '2' ? 'Co-op' : 'Solo'}</i></small></span></span>
+                <span className="arv-cell best"><em>{r.bestScore.toLocaleString()}</em></span>
+                <span className="arv-cell"><em>{Math.floor(r.bestSeconds / 60)}:{String(r.bestSeconds % 60).padStart(2, '0')}</em></span>
+                <span className="arv-cell"><em>{r.wins}<u>/{r.runs}</u></em><i className="arv-wr"><b style={{ width: `${Math.round(wr * 100)}%` }}/></i></span>
+                <span className="arv-cell"><em>{r.bestKills ? r.bestKills.toLocaleString() : '—'}</em></span>
+                <span className="arv-cell"><em>{r.bestCycle || '—'}</em></span></li>; })}</ol>
+          </>; })()}
+          <small className="arv-foot">Kept per mode, hero, arena and party size, so different rules never mix.</small></Panel></div>}
 
         {tab === 'boards' && <div className="b29-scroll ar-scroll"><Panel className="ar-wide">
           {Object.entries(b22.challenges).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 20).map(([id, c]) => <div key={id} className="arv-rec"><span><b>{id}</b><small>{c.attempts} attempts</small></span><span className="arv-stats"><i><em>{c.best.toLocaleString()}</em>BEST</i><Chip tone={c.done ? 'gold' : 'mute'}>{c.done ? 'COMPLETED' : 'NOT COMPLETED'}</Chip><Chip>LOCAL</Chip></span></div>)}

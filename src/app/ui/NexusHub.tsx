@@ -63,6 +63,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
   const reduced = save.settings.reducedEffects || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const att = useMemo(() => attunement(save), [save]);
   const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null), [diving, setDiving] = useState(false), [near, setNear] = useState<NexusDest>('heroes');
+  const nearNav = NAV.find(n => n.id === near);
   const motes = useMemo(() => Array.from({ length: reduced ? 10 : 22 + att.tier * 6 }, (_, i) => ({ l: (i * 37) % 100, d: (i * 13) % 17, t: 11 + (i * 7) % 12, s: 2 + (i % 4), o: 0.25 + ((i * 11) % 6) / 10 })), [reduced, att.tier]);
   const move = (e: React.PointerEvent) => { if (reduced || !root.current) return; const r = root.current.getBoundingClientRect(); root.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); root.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
   // ambience: starts with the hub, ends when it is left (retries on the first gesture while audio is still locked)
@@ -109,12 +110,12 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
       <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi} rx-${g.kind}`} aria-label={g.name}><h2>{g.name}</h2>
         <div className="rx-set" style={{ '--n': g.items.length } as CSSProperties}>{g.items.map(n => <button key={n.id} type="button" className={`nx-item ${near === n.id ? 'near' : ''}`} onClick={() => onGo(n.id)} onFocus={() => setNear(n.id)} onPointerEnter={() => setNear(n.id)} data-testid={`nexus-${n.id}`}>
           <span className="rx-medal" aria-hidden="true"><Emblem n={n.em} size={20}/></span><span className="rx-plate"><b>{n.label}</b><small className="rx-sr">{n.sub}</small></span></button>)}</div></section>)}
-        <p className="rx-detail" aria-hidden="true"><b>{NAV.find(n => n.id === near)?.label}</b><span>{NAV.find(n => n.id === near)?.sub}</span></p></nav>
+        {nearNav && <p className="rx-detail" aria-hidden="true" key={nearNav.id}><span className="rx-d-em"><Emblem n={nearNav.em} size={16}/></span><span className="rx-d-t"><b>{nearNav.label}</b><span>{nearNav.sub}</span></span><i className="rx-d-go">›</i></p>}</nav>
       <section className="nx-gate-wrap" aria-label="Deploy">
         <button type="button" className="nx-gate" onClick={deploy} onPointerEnter={() => hubAudio.gate(true)} onPointerLeave={() => hubAudio.gate(false)} onFocus={() => hubAudio.gate(true)} onBlur={() => hubAudio.gate(false)} data-testid="nexus-deploy" data-pad-default data-pad-start aria-label={`Deploy ${sel.name} into ${arenaName}`}>
           <span className="nx-halo" aria-hidden="true"/>
           <span className="nx-orbit back" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="arm" style={{ '--i': i, '--r': `calc(${92 + i * 14} * var(--u))` } as CSSProperties}><img src={`${ASSET_BASE}art/nexus/shard-${i}.webp`} alt="" draggable={false}/></span>)}</span>
-          <span className="nx-swirl s1" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-swirl s2" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-core" aria-hidden="true"/>
+          <span className="nx-swirl s1" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-swirl s2" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-swirl s3" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-core" aria-hidden="true"/>
           <span className="nx-gate-art" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/gate.webp)` }} aria-hidden="true"/><span className="nx-gate-ring" aria-hidden="true"/><span className="nx-gate-ring r2" aria-hidden="true"/>
           <span className="nx-orbit front" aria-hidden="true">{[3, 4, 5].map((s, i) => <span key={s} className="arm" style={{ '--i': i + 1.5, '--r': `calc(${100 + i * 12} * var(--u))` } as CSSProperties}><img src={`${ASSET_BASE}art/nexus/shard-${s}.webp`} alt="" draggable={false}/></span>)}</span>
           <span className="nx-gate-label"><span className="nx-gl-top"><i className="nx-dot" aria-hidden="true"/><b>DEPLOY</b></span><small><em>{sel.name}</em> · {modeName} · {arenaName}</small></span></button>
@@ -127,16 +128,16 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
         {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true"/>}
         <span className="nx-hero-cap"><b>{on ? '✓ ' : ''}{h.name}</b><small>{n}/{m} FORMS</small></span></button>; })}</section>
       <aside className="nx-focus" aria-live="polite" key={hero}>
-        <header className="nx-f-head"><span className="nx-f-eye">Selected runner</span><h2>{sel.name}</h2><em>{sel.title}</em></header>
+        <header className="nx-f-head"><span className="nx-f-eye">Selected runner</span><h2>{sel.name}</h2><em>{sel.title}</em>
+          <span className="nx-f-pips" role="img" aria-label={`${fn} of ${fm} transformations unlocked`}>{Array.from({ length: fm }, (_, k) => <i key={k} className={k < fn ? 'on' : ''}/>)}<span>{fn}/{fm} forms</span></span></header>
         <p className="nx-f-blurb">{BLURB[hero]}</p>
         <dl className="nx-f-facts">
           <div><dt>Weapon</dt><dd>{sel.weapon}</dd></div>
-          <div><dt>Forms</dt><dd className="nx-f-pips" aria-label={`${fn} of ${fm} transformations unlocked`}>{Array.from({ length: fm }, (_, k) => <i key={k} className={k < fn ? 'on' : ''}/>)}<span>{fn}/{fm}</span></dd></div>
           <div><dt>Familiar</dt><dd>{activeRegistry().companion(hero).name}</dd></div>
           <div><dt>Story</dt><dd>{tale}</dd></div>
         </dl>
         <blockquote className="nx-say" data-testid="nexus-say"><b>{say.who}</b><q>{say.text}</q></blockquote>
-        <div className="nx-att" title="Grows with unlocked forms, mastery and story progress"><div className="nx-att-top"><span>Sanctuary attunement</span><b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b></div>
+        <div className="nx-att" title="Grows with unlocked forms, mastery and story progress"><div className="nx-att-top"><span>Attunement</span><b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b></div>
           <div className="nx-att-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(att.score * 100)} aria-label="Attunement"><i style={{ width: `${Math.max(3, att.score * 100).toFixed(1)}%` }}/>{[22, 45, 75].map(m => <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }}/>)}</div>
           <small>Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery</small></div></aside>
       <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: backLabel }]}/>

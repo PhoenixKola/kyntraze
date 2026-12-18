@@ -44,6 +44,7 @@ function RivalPick({ choice, onChoose, nem, all }: { choice: ModeChoice; onChoos
   </div>;
 }
 const LIVE: RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
+const OPT_LABEL: Partial<Record<RunModeId, string>> = { classic: 'Run rules', endless: 'Run rules', fracture_expedition: 'Run rules', odyssey: 'Run rules', rival_hunt: 'Choose your rival', boss_rush: 'Gauntlet', daily_challenge: 'Today’s rules', weekly_challenge: 'This week’s rules', vex_trial: 'Chapter' };
 export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Props) {
   const [t] = useState(() => now ?? Date.now());
   const b22 = save.b22, daily = dailyChallenge(t), weekly = weeklyChallenge(t), done = b22?.story.done ?? [];
@@ -53,10 +54,8 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
   const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, bond: LIVE.includes(id) ? choice.bond : undefined, mastery: MASTERY_MODES.includes(id) ? choice.mastery : undefined, dojo: id === 'classic' ? choice.dojo : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, rival: id === 'rival_hunt' ? (choice.rival ?? 'vaelor') : undefined, tier: id === 'rival_hunt' ? (choice.tier ?? 'standard') : undefined, practice: id === 'rival_hunt' || id === 'boss_rush' ? choice.practice : undefined, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
   const face = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id) || !!choice.dojo;
-  const support = (id: RunModeId) => id === 'rival_hunt' ? ['SOLO', 'LOCAL CO-OP'] : id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? ['SOLO'] : id === 'classic' || id === 'boss_rush' || id === 'fracture_expedition' || id === 'odyssey' ? ['SOLO', 'LOCAL CO-OP', 'ONLINE'] : ['SOLO', 'LOCAL CO-OP'];
   const [codex, setCodex] = useState(false);
   const party = choice.coop ? 'local' : 'solo', nem = useMemo(() => loadNemesis(), []), qaAll = qa || isUnlockAllRoute();
-  const facts: [string, string][] = [['Length', cur.length], ['Players', support(cur.id).map(s => s.charAt(0) + s.slice(1).toLowerCase()).join(' · ')], ['Rewards', cur.ranked]];
   return <Frame testId="mode-select" eyebrow="00 / MISSION OBSERVATORY" title="How does the fracture end?" sub="Pick the run, then who fights beside you." onBack={onBack} className="ms" accent="#ffcf86" bg="art/menu/observatory.webp" lit
     hints={[{ key: 'CLICK', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }]}>
     <nav className="ms-list" role="radiogroup" aria-label="Mode">
@@ -64,11 +63,14 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
         <img src={`${ASSET_BASE}art/menu/mode-${m.id}.webp`} alt="" draggable={false}/><span className="ms-mode-t"><b>{m.title}</b><small>{m.length}{best(m.id) > 0 ? ` · Best ${best(m.id).toLocaleString()}` : ''}</small></span><i className="ms-no" aria-hidden="true">0{i + 1}</i>{on && <em className="ms-on" aria-hidden="true">✓</em>}</button>; })}
     </nav>
     <div className={`ms-right ${cur.id === 'rival_hunt' ? 'rvm' : ''}`}>
-      <section className={`ms-poster ${cur.id === 'rival_hunt' ? 'rvmode' : ''}`} aria-live="polite" key={cur.id}>
-        <div className="ms-emblem"><span className="ms-halo" aria-hidden="true"/><img src={`${ASSET_BASE}art/menu/mode-${cur.id}.webp`} alt="" draggable={false}/></div>
-        <div className="ms-copy"><p className="eyebrow">Selected mode</p><h3>{cur.title}</h3><p className="ms-blurb">{cur.blurb}</p>
-          <dl className="ms-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
-        <section className="mode-detail ms-opts" data-testid="mode-detail">
+      <div className="ms-main">
+        <section className={`ms-poster ${cur.id === 'rival_hunt' ? 'rvmode' : ''}`} aria-live="polite" key={cur.id}>
+          <div className="ms-emblem"><span className="ms-halo" aria-hidden="true"/><img src={`${ASSET_BASE}art/menu/mode-${cur.id}.webp`} alt="" draggable={false}/></div>
+          <div className="ms-copy"><p className="eyebrow">Selected mode</p><h3>{cur.title}</h3><p className="ms-blurb">{cur.blurb}</p>
+            <p className="ms-reward"><span>Rewards</span>{cur.ranked}</p></div>
+        </section>
+        <section className="mode-detail ms-opts" data-testid="mode-detail" aria-label={OPT_LABEL[cur.id]}>
+          <p className="ms-h">{OPT_LABEL[cur.id]}</p>
           {LIVE.includes(choice.id) && <div className={`ms-living ${choice.living ? 'on' : ''}`}>
             <button type="button" className="ms-switch" data-testid="living-toggle" aria-pressed={!!choice.living} onClick={() => onChoose({ ...choice, living: !choice.living })}>
               <span className="ms-sw-track" aria-hidden="true"><i/></span><span className="ms-sw-copy"><b>Living Fractures</b><small>{choice.living ? 'On · unranked' : 'Off · ranked'}</small></span></button>
@@ -83,26 +85,28 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
           {MASTERY_MODES.includes(choice.id) && <MasteryRules on={!!choice.mastery && !choice.dojo} dojo={!!choice.dojo} onToggle={() => onChoose({ ...choice, mastery: !choice.mastery })} onCodex={() => setCodex(true)}
             onDojo={() => onChoose(choice.dojo ? { ...choice, dojo: undefined } : { id: 'classic', dojo: true, mastery: choice.mastery })}/>}
           {codex && <MasteryCodex onClose={() => setCodex(false)}/>}
-          {choice.id === 'odyssey' &&<div className="ms-optrow" role="group" aria-label="Starting realm">{(['gloam', 'ashen'] as const).map(e => <button key={e} type="button" className={`ms-opt ${(choice.entry ?? 'gloam') === e ? 'on' : ''}`} data-testid={`odyssey-entry-${e}`} onClick={() => onChoose({ ...choice, entry: e })}>{e === 'gloam' ? 'Begin: Gloam Circuit' : 'Begin: Ashen Reliquary'}</button>)}</div>}
-          {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}
+            {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}
           {choice.id === 'vex_trial' && <div className="ms-optrow">{([1, 2, 3] as const).map(c => { const open = qa || c === 1 || done.includes((c - 1) as 1 | 2); return <button key={c} type="button" disabled={!open} className={`ms-opt ${choice.chapter === c ? 'on' : ''}`} data-testid={`chapter-${c}`} onClick={() => onChoose({ ...choice, chapter: c })}>{['I · The Broken Oath', 'II · The Fractured Accord', 'III · Judgment of the Exile'][c - 1]} {done.includes(c) ? '✓' : open ? '' : '🔒'}</button>; })}{qa && <small className="dim">QA route: all chapters open.</small>}</div>}
           {chal && <div className="mode-chal ms-chal" data-testid="challenge-preview"><b>{chal.id}</b> · {ARENAS[chal.arena].name} · {chal.hero ? `hero: ${chal.hero.toUpperCase()}` : 'any hero'} · resets in {fmt(untilReset(chal, t))} (UTC)
             <ul>{chal.modifiers.map(m => <li key={m}><b>{MODIFIER_BY_ID[m].name}</b>: {MODIFIER_BY_ID[m].rule} <em>{MODIFIER_BY_ID[m].upside}</em></li>)}</ul>
             <p>{b22?.challenges[chal.id] ? `Your local best: ${b22.challenges[chal.id].best.toLocaleString()} (${b22.challenges[chal.id].attempts} attempts)` : 'No attempt yet.'} Local ranking only: scores are not verified without a server.</p></div>}
         </section>
-      </section>
-      <Panel title="Who is playing?" className="ms-party" data-testid="coop-options" aria-label="Fracture Alliance">
-        <div className="ms-seg" role="radiogroup" aria-label="Players">
-          <button type="button" role="radio" aria-checked={party === 'solo'} className={`ms-segb ${party === 'solo' ? 'on' : ''}`} data-testid="coop-off" onClick={() => onChoose({ ...choice, coop: undefined })}><b>Solo</b><small>Just you</small></button>
-          <button type="button" role="radio" aria-checked={party === 'local'} className={`ms-segb ${party === 'local' ? 'on' : ''}`} data-testid="coop-local" disabled={coopLocked} onClick={() => onChoose({ ...choice, coop: choice.coop ?? 'ren' })}><b>Local co-op</b><small>Two players, one screen</small></button>
-          {onOnline && <button type="button" role="radio" aria-checked={false} className="ms-segb" data-testid="coop-online" onClick={onOnline}><b>Online co-op</b><small>Play with a friend over the internet ›</small></button>}
-        </div>
-        {party === 'local' && !coopLocked ? <div className="ms-partner"><span className="ms-plabel">Player 2 plays as</span>
-          <div className="ms-pheroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties}>{HERO_IDS.map(h => <Card key={h} on={choice.coop === h} onClick={() => onChoose({ ...choice, coop: h })} testId={`coop-${h}`} className="ms-ph" label={`Partner ${h}`}><img src={face(h)} alt="" draggable={false}/><b>{h.charAt(0).toUpperCase() + h.slice(1)}</b></Card>)}</div>
-          <small className="ms-note">P1: WASD + mouse or pad 1. P2: arrows, Enter (dash), , . / ; for Q E R F, or pad 2. Fly: Ctrl / Right Ctrl.</small></div>
-          : <small className="ms-note">{coopLocked ? (choice.dojo ? 'The Mastery Dojo is solo practice.' : `${cur.title} is a solo mode.`) : party === 'solo' ? 'Fighting alone. Choose Local co-op to bring a second player onto this screen.' : ''}</small>}
-      </Panel>
-      <div className="ms-confirm"><Cta onClick={onBack} testId="mode-confirm" sub={choice.dojo ? 'Mastery Dojo · practice' : `${cur.title}${choice.mastery ? ' · Mastery' : ''}${choice.coop ? ` · with ${choice.coop.charAt(0).toUpperCase() + choice.coop.slice(1)}` : ' · solo'}`}>CONFIRM</Cta></div>
+      </div>
+      <aside className="ms-side">
+        {choice.id === 'odyssey' && <Panel title="Begin in" className="ms-party ms-start"><div className="ms-optrow ms-realm" role="group" aria-label="Starting realm">{(['gloam', 'ashen'] as const).map(e => <button key={e} type="button" className={`ms-opt ${(choice.entry ?? 'gloam') === e ? 'on' : ''}`} data-testid={`odyssey-entry-${e}`} onClick={() => onChoose({ ...choice, entry: e })}>{e === 'gloam' ? 'Gloam Circuit' : 'Ashen Reliquary'}</button>)}</div></Panel>}
+        <Panel title="Who is playing?" className="ms-party" data-testid="coop-options" aria-label="Fracture Alliance">
+          <div className="ms-seg" role="radiogroup" aria-label="Players">
+            <button type="button" role="radio" aria-checked={party === 'solo'} className={`ms-segb ${party === 'solo' ? 'on' : ''}`} data-testid="coop-off" onClick={() => onChoose({ ...choice, coop: undefined })}><b>Solo</b><small>Just you</small></button>
+            <button type="button" role="radio" aria-checked={party === 'local'} className={`ms-segb ${party === 'local' ? 'on' : ''}`} data-testid="coop-local" disabled={coopLocked} onClick={() => onChoose({ ...choice, coop: choice.coop ?? 'ren' })}><b>Local co-op</b><small>Two players, one screen</small></button>
+            {onOnline && <button type="button" role="radio" aria-checked={false} className="ms-segb" data-testid="coop-online" onClick={onOnline}><b>Online co-op</b><small>Play with a friend online ›</small></button>}
+          </div>
+          {party === 'local' && !coopLocked ? <div className="ms-partner"><span className="ms-plabel">Player 2 plays as</span>
+            <div className="ms-pheroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties}>{HERO_IDS.map(h => <Card key={h} on={choice.coop === h} onClick={() => onChoose({ ...choice, coop: h })} testId={`coop-${h}`} className="ms-ph" label={`Partner ${h}`}><img src={face(h)} alt="" draggable={false}/><b>{h.charAt(0).toUpperCase() + h.slice(1)}</b></Card>)}</div>
+            <small className="ms-note">P1: WASD + mouse or pad 1. P2: arrows, Enter (dash), , . / ; for Q E R F, or pad 2. Fly: Ctrl / Right Ctrl.</small></div>
+            : <small className="ms-note">{coopLocked ? (choice.dojo ? 'The Mastery Dojo is solo practice.' : `${cur.title} is a solo mode.`) : party === 'solo' ? 'Fighting alone. Choose Local co-op to bring a second player onto this screen.' : ''}</small>}
+        </Panel>
+        <div className="ms-confirm"><Cta onClick={onBack} testId="mode-confirm" sub={choice.dojo ? 'Mastery Dojo · practice' : `${cur.title}${choice.mastery ? ' · Mastery' : ''}${choice.coop ? ` · with ${choice.coop.charAt(0).toUpperCase() + choice.coop.slice(1)}` : ' · solo'}`}>CONFIRM</Cta></div>
+      </aside>
     </div>
   </Frame>;
 }

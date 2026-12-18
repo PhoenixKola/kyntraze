@@ -88,7 +88,11 @@
 .nx-gate-label small { display: block; margin-top: calc(2 * var(--u)); font-size: max(7px, calc(9 * var(--u))); letter-spacing: .08em; color: #c9d8c8; } .nx-gate-label small em { font-style: normal; color: var(--acc); font-weight: 800; }
 .nx-gate:hover .nx-gate-label, .nx-gate:focus-visible .nx-gate-label, .using-pad .nx-gate:focus .nx-gate-label { filter: brightness(1.18) drop-shadow(0 0 calc(16 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent)); } .nx-gate:focus-visible, .nx-gate:focus { outline: none; }
 .nx-gate:focus-visible .nx-gate-label::before, .using-pad .nx-gate:focus .nx-gate-label::before { box-shadow: inset 0 calc(2 * var(--u)) 0 var(--acc), inset 0 0 0 2px #fff, 0 calc(6 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, .55); }
-.nx-gate:hover .nx-gate-art, .nx-gate:focus-visible .nx-gate-art { filter: brightness(1.4); } .nx-gate:hover .nx-swirl.s1 { animation-duration: 6s; } .nx-gate:hover .nx-swirl.s2 { animation-duration: 3.5s; }
+/* hover never retimes a running animation (that jumps the rotation on the way out): a faster third vortex fades in and out instead, and every brightness change is a transition */
+.nx-gate-art { transition: filter .6s ease; } .nx-swirl { transition: opacity .6s ease; }
+.nx-swirl.s3 { width: 48%; margin: -24% 0 0 -24%; opacity: 0; animation: nx-spin 4s linear infinite; filter: brightness(1.45) saturate(1.2); }
+.nx-gate:hover .nx-gate-art, .nx-gate:focus-visible .nx-gate-art, .using-pad .nx-gate:focus .nx-gate-art { filter: brightness(1.4); }
+.nx-gate:hover .nx-swirl.s3, .nx-gate:focus-visible .nx-swirl.s3, .using-pad .nx-gate:focus .nx-swirl.s3 { opacity: .7; }
 /* the runner row starts where the destination column ends, so neither covers the other; slots narrow with the viewport and keep the plinth's proportions */
 .nx-heroes { --slot: min(calc(138 * var(--u)), calc((100vw - 250 * var(--u)) / 5)); left: calc(220 * var(--u)); right: calc(8 * var(--u)); bottom: calc(34 * var(--u)); display: flex; justify-content: center; gap: calc(5 * var(--u)); }
 .nx-hero { position: relative; flex: none; width: var(--slot); height: calc(var(--slot) * 1.307); padding: 0; cursor: pointer; background: none; border: 0; animation: nx-rise-in .55s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.3s + var(--i) * .07s); }
@@ -202,3 +206,40 @@
   .rx-rows .nx-item { min-height: 21px; } .rx-rows .rx-medal { min-width: 22px; min-height: 22px; }
   .rx-tiles .rx-set { grid-template-columns: repeat(var(--n, 3), auto); justify-content: start; } .rx-tiles .rx-plate { padding-inline: 4px; } .rx-tiles .rx-plate b { letter-spacing: .02em; }
 }
+/* Owner pass: the destination caption is a small plate (its emblem, name and line) that slides in whenever the hovered destination changes */
+.nexus .rx-detail { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(8 * var(--u)); margin: calc(2 * var(--u)) 0 0; padding: calc(6 * var(--u)) calc(10 * var(--u)) calc(6 * var(--u)) calc(7 * var(--u)); border: 1px solid rgba(95, 214, 208, .22); border-left: 0; border-radius: calc(5 * var(--u)); background: linear-gradient(90deg, rgba(14, 30, 36, .9), rgba(8, 15, 20, .55)); box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .35); overflow: hidden; animation: rx-d-in .28s cubic-bezier(.2, .8, .2, 1) both; }
+.nexus .rx-detail::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(2 * var(--u)); min-width: 2px; background: linear-gradient(180deg, transparent, var(--acc, var(--rx-teal)), transparent); box-shadow: 0 0 calc(10 * var(--u)) var(--acc, var(--rx-teal)); }
+.nexus .rx-detail::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(160, 255, 248, .1) 50%, transparent 70%); transform: translateX(-100%); animation: rx-d-sheen .9s ease-out .05s both; pointer-events: none; }
+.rx-d-em { display: grid; place-items: center; width: calc(24 * var(--u)); height: calc(24 * var(--u)); min-width: 20px; min-height: 20px; border-radius: 50%; color: #e9fbfa; background: radial-gradient(circle, rgba(95, 214, 208, .22), rgba(8, 16, 22, .9) 70%); box-shadow: inset 0 0 0 1px rgba(95, 214, 208, .55), 0 0 calc(8 * var(--u)) rgba(95, 214, 208, .25); }
+.rx-d-t { display: grid; gap: 1px; min-width: 0; } .nexus .rx-d-t b { font-size: max(8px, calc(8.5 * var(--u))); letter-spacing: .22em; color: #fff; }
+.nexus .rx-d-t span { font-size: max(8px, calc(8.5 * var(--u))); color: #a9c8ca; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rx-d-go { font-style: normal; font-size: max(11px, calc(13 * var(--u))); color: var(--acc, var(--rx-teal)); opacity: .8; animation: rx-d-go 1.6s ease-in-out infinite; }
+@keyframes rx-d-in { from { opacity: 0; transform: translateX(calc(-8 * var(--u))); } } @keyframes rx-d-sheen { to { transform: translateX(100%); } } @keyframes rx-d-go { 50% { transform: translateX(calc(2 * var(--u))); opacity: 1; } }
+
+/* Owner pass: the selected-runner panel, calmer — name and form pips up top, a short line, three clean fact rows, the quote, attunement */
+.nexus .nx-focus { padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u)); gap: calc(9 * var(--u)); background: radial-gradient(130% 70% at 100% 0%, color-mix(in srgb, var(--acc) 13%, transparent), transparent 62%), linear-gradient(172deg, rgba(12, 22, 32, .94), rgba(5, 10, 17, .9)); border: 1px solid color-mix(in srgb, var(--acc) 24%, rgba(95, 200, 205, .16)); border-radius: calc(8 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(34 * var(--u)) rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.nexus .nx-focus::before { content: ''; position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); top: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--acc), transparent); box-shadow: 0 0 calc(10 * var(--u)) var(--acc); }
+.nexus .nx-f-head { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(8 * var(--u)); row-gap: calc(2 * var(--u)); align-items: end; }
+.nexus .nx-f-head > * { grid-column: 1; } .nexus .nx-f-eye { letter-spacing: .32em; color: #7f9ea8; }
+.nexus .nx-f-head h2 { font-size: max(16px, calc(26 * var(--u))); }
+.nexus .nx-f-head em { color: color-mix(in srgb, var(--acc) 45%, #e8dcc4); }
+.nexus .nx-f-head .nx-f-pips { grid-column: 2; grid-row: 2 / 4; align-self: center; display: grid; grid-auto-flow: column; justify-items: center; gap: calc(3 * var(--u)) calc(2 * var(--u)); }
+.nexus .nx-f-head .nx-f-pips span { grid-row: 2; grid-column: 1 / -1; margin: 0; font-size: max(7px, calc(7.5 * var(--u))); letter-spacing: .18em; text-transform: uppercase; color: #8fb0b9; white-space: nowrap; }
+.nexus .nx-f-blurb { color: #c9dfe3; }
+.nexus .nx-f-facts { grid-template-columns: 1fr; gap: 0; padding: 0; border: 0; }
+.nexus .nx-f-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: calc(12 * var(--u)); padding: calc(5 * var(--u)) 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.nexus .nx-f-facts div:last-child { border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.nexus .nx-f-facts dt { flex: none; letter-spacing: .24em; } .nexus .nx-f-facts dd { min-width: 0; text-align: right; font-size: max(8.5px, calc(10.5 * var(--u))); }
+.nexus .nx-say { position: relative; display: flex; flex-direction: column-reverse; gap: calc(3 * var(--u)); padding: 0 0 0 calc(18 * var(--u)); background: none; border: 0; border-radius: 0; }
+.nexus .nx-say::before { content: '\201C'; position: absolute; left: 0; top: calc(-6 * var(--u)); font: 700 max(20px, calc(30 * var(--u)))/1 Georgia, 'Times New Roman', serif; color: var(--acc); opacity: .75; }
+.nexus .nx-say q { quotes: none; color: #e3eef0; } .nexus .nx-say q::before, .nexus .nx-say q::after { content: none; }
+.nexus .nx-say b { align-self: flex-end; letter-spacing: .24em; } .nexus .nx-say b::before { content: '— '; }
+.nexus .nx-att { padding-top: calc(8 * var(--u)); border-top: 1px solid rgba(255, 255, 255, .07); }
+@media (max-height: 420px) { .nexus .rx-detail, .nexus .nx-say { display: none; } .nexus .nx-focus { gap: 5px; padding: 8px 10px; } .nexus .nx-f-facts div { padding: 2px 0; } .nexus .nx-att { padding-top: 4px; } }
+@media (prefers-reduced-motion: reduce) { .nexus .rx-detail, .nexus .rx-detail::after, .rx-d-go { animation: none; } }
+.nexus .nx-focus { gap: calc(7 * var(--u)); padding-top: calc(12 * var(--u)); padding-bottom: calc(11 * var(--u)); }
+.nexus .nx-f-head .nx-f-eye { grid-column: 1 / -1; }
+.nexus .nx-f-head .nx-f-pips { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; width: calc(62 * var(--u)); gap: calc(3 * var(--u)); }
+.nexus .nx-f-head .nx-f-pips span { flex: 1 0 100%; text-align: right; }
+.nexus .nx-f-facts div { padding: calc(4 * var(--u)) 0; }
+.nexus .nx-att-top { letter-spacing: .2em; } .nexus .nx-att { padding-top: calc(6 * var(--u)); justify-content: stretch; }
