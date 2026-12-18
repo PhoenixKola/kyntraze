@@ -1,4 +1,3 @@
-import { PASSIVE_AURA } from './fxPolicy';
 import Phaser from 'phaser';
 import type { Cast, GameState } from '../../sim/GameState';
 import { CHAIN, STRIKES } from '../../content/kaiKit';
@@ -48,7 +47,7 @@ export class ApexFx {
   private ghosts: Ghost[] = []; private ghostFree: Phaser.GameObjects.Sprite[] = [];
   private beams: Beam[] = [];
   private clock = 0; private level = 0; private lastEvent = 0; private zoomMul = 1; private hitstop = 0; private dimA = 0; private coolA = 0;
-  private dirX = 0; private dirY = 0; private wispClock = 0; private moteClock = 0; private rockClock = 1; private sparkClock = 0; private dashWas = false; private tierSeen = 0; private snap = 0;
+  private dirX = 0; private dirY = 0; private moteClock = 0; private rockClock = 1; private dashWas = false; private tierSeen = 0; private snap = 0;
   private prevX = NaN; private prevY = NaN; private sense = 0;
   constructor(private readonly scene: Phaser.Scene) {
     ensureKaiTextures(scene);
@@ -182,7 +181,7 @@ export class ApexFx {
     const { dt, state: s, hero } = c; const cin = s.cinema && s.cinema.to === 3 ? s.cinema : null;
     if (dt > 0) this.clock += dt;
     const k = hero.scaleX / 0.5, bodyY = c.y - 40 * k, offY = c.y - s.player.y;
-    const reduced = c.reduced, thin = reduced ? 0.4 : c.crowded ? 0.55 : 1;
+    const reduced = c.reduced;
     this.back.begin(); this.front.begin(); this.floor.begin();
     for (const ev of s.abilityEvents) { if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id; this.onEvent(ev, c, k, bodyY, offY); }
     this.prevX = c.x; this.prevY = c.y;
@@ -222,10 +221,8 @@ export class ApexFx {
     const cast = s.cast, charging = cast?.kind === 'rift' && !cast.released, releasing = (cast?.kind === 'rift' && !!cast.released) || cast?.kind === 'reversal';
     const target = !show ? 0 : c.dashing ? 1 : charging ? 0.55 + 0.45 * clamp01((cast?.t ?? 0) / 1.5) : releasing ? 0.85 : c.moving ? 0.42 + 0.22 * clamp01(c.speed / 300) : 0.26;
     this.level += (target - this.level) * Math.min(1, dt * (target > this.level ? 8 : 2.2));
-    const L = this.level;
     const dxi = s.player.vx, dyi = s.player.vy, sp = Math.hypot(dxi, dyi);
     if (sp > 20) { const tx = dxi / sp, ty = dyi / sp; this.dirX += (tx - this.dirX) * Math.min(1, dt * 9); this.dirY += (ty - this.dirY) * Math.min(1, dt * 9); } else { this.dirX *= 1 - Math.min(1, dt * 6); this.dirY *= 1 - Math.min(1, dt * 6); }
-    if (PASSIVE_AURA && show && !cin) this.aura(c, k, bodyY, L, thin, reduced);
     // ---- dash: the body vanishes for a beat, a faint silver afterimage stays at the departure point
     if (c.dashing && !this.dashWas && c.f3) { this.ghost(hero, 0.45, 0.5, c.x, c.y); this.rim(c.x, c.y, 14, 44, 0.35, ST.mid, 0.6); }
     if (!c.dashing && this.dashWas && c.f3) this.rim(c.x, c.y, 46, 18, 0.4, ST.hot, 0.55);
@@ -248,26 +245,6 @@ export class ApexFx {
     this.pool.update(dt); this.back.end(); this.front.end(); this.floor.end();
   }
   /** The Stillfire body: a darker translucent void veil behind Kai (negative space) and a thin front corona of short rising strands and points that ignite and go out. No pale cloud, no floor reticle. */
-  private aura(c: ApexCtx, k: number, bodyY: number, L: number, thin: number, reduced: boolean) {
-    const br = 0.92 + 0.08 * Math.sin(this.clock * 1.7), lx = -this.dirX * 6 * k * L, ly = -this.dirY * 3 * k * L;
-    this.back.size(KX.glow, c.x + lx, bodyY + ly, 74 * k * br, 118 * k * br, { tint: ST.shadow, a: (reduced ? 0.3 : 0.45) + 0.1 * L, blend: 'normal' });
-    this.back.size(KX.glow, c.x + lx * 1.6, bodyY + ly - 6 * k, 58 * k * br, 104 * k * (2 - br), { tint: ST.deep, a: 0.16 + 0.22 * L });
-    this.floor.size(KX.glow, c.x, c.y + 2, (64 + 30 * L) * k, (18 + 6 * L) * k, { tint: ST.mid, a: 0.18 + 0.14 * L });
-    if (c.dt <= 0) return;
-    this.wispClock -= c.dt; this.sparkClock -= c.dt;
-    const dm = Math.hypot(this.dirX, this.dirY);
-    if (this.wispClock <= 0) {   // short strands rising off the head and shoulders; on the move they stream back
-      this.wispClock = ((c.moving || c.dashing) ? 0.05 : 0.12 - 0.04 * L) / thin;
-      const side = rnd() < 0.5 ? -1 : 1, top = rnd() < 0.6, px = c.x + side * (top ? 6 + rnd() * 10 : 14 + rnd() * 8) * k, py = c.y - (top ? 62 + rnd() * 14 : 30 + rnd() * 20) * k;
-      const mv = dm > 0.2 ? 1 : 0, vx = -this.dirX * 90 * mv + side * 6, vy = -this.dirY * 90 * mv - (26 + 30 * L);
-      this.fx(KX.wisp, px, py, { depth: top ? 10.96 : 9.6, life: 0.5 + rnd() * 0.3, tint: rnd() < 0.3 ? ST.core : ST.hot, vx, vy, s0: 0.22 * k, s1: 0.36 * k, sy: 1.4, rot: Math.atan2(vy, vx) + Math.PI / 2, a0: 0.55 + 0.25 * L, a1: 0, fadeIn: 0.25 });
-    }
-    if (this.sparkClock <= 0) {   // small bright points on the silhouette edge that ignite and extinguish
-      this.sparkClock = (0.22 - 0.1 * L) / thin;
-      const side = rnd() < 0.5 ? -1 : 1, px = c.x + side * (10 + rnd() * 10) * k, py = c.y - (16 + rnd() * 56) * k;
-      this.fx(KX.spark, px, py, { depth: 10.97, life: 0.4, tint: ST.core, s0: 0.15, s1: 0.45, a0: 1, a1: 0, fadeIn: 0.45, vy: -10 });
-    }
-  }
   private riftCharge(s: GameState, cast: Cast, c: ApexCtx, k: number, offY: number, reduced: boolean) {
     const l = riftLane(s, cast), o = c.hand?.m ?? { x: l.ox, y: l.oy + offY }, ch = clamp01(cast.t / 1.5), tier = l.tier, ang = Math.atan2(cast.dirY, cast.dirX), ready = tier >= 2;
     if (tier > this.tierSeen) { this.tierSeen = tier; this.snap = 1; }

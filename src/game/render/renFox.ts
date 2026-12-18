@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { REN_E, REN_OD } from '../../content/renCombat';
 
-export const RF_SETS = ['head_side', 'head_back', 'tails_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisps', 'wisp_arc', 'tails_only', 'paw_only'] as const;
+export const RF_SETS = ['head_side', 'head_back', 'tails_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisp_arc', 'tails_only', 'paw_only'] as const;
 export const RF_NAMES = RF_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const rfKey = (n: string) => `rf-${n}`; export const rfUrl = (n: string) => `/art/fx/ren-fox/${n}.png`;
 type RfSet = (typeof RF_SETS)[number];
@@ -18,12 +18,12 @@ export class RenFox {
   private amt = 0; private wasOd = false; private mv = 0; private squash = 1; private lunge = 0; private strikeAt = -9; private strikeA = 0; private lastDash = false;
   private wE = 1; private wS = 0; private wN = 0;
   private readonly rest: Phaser.GameObjects.Image; private readonly stream: Phaser.GameObjects.Image; private readonly front: Phaser.GameObjects.Image; private readonly back: Phaser.GameObjects.Image; private readonly halo: Phaser.GameObjects.Image[] = [];
-  private readonly ground: Phaser.GameObjects.Image; private readonly fan: Phaser.GameObjects.Image; private readonly wisp: Phaser.GameObjects.Image[] = []; private readonly arc: Phaser.GameObjects.Image;
+  private readonly ground: Phaser.GameObjects.Image; private readonly fan: Phaser.GameObjects.Image; private readonly arc: Phaser.GameObjects.Image;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     const mk = (depth: number) => scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setVisible(false);
     this.rest = mk(9.0); this.stream = mk(9.0); this.front = mk(9.0); this.back = mk(9.05); this.halo = [mk(8.95), mk(8.95)];
-    this.ground = mk(3.7); this.fan = mk(9.1); this.wisp = [mk(9.6), mk(9.6)]; this.arc = mk(10.5);
+    this.ground = mk(3.7); this.fan = mk(9.1); this.arc = mk(10.5);
   }
   private has(n: string) { return this.scene.textures.exists(rfKey(n)); }
   private tex(im: Phaser.GameObjects.Image, set: RfSet, i: number) { const k = rfKey(`${set}${i & 3}`); if (!this.scene.textures.exists(k)) { im.setVisible(false); return false; } if (im.texture.key !== k) im.setTexture(k); return true; }
@@ -107,14 +107,13 @@ export class RenFox {
     // ground pressure under the beast
     if (this.amt > 0.05 && this.tex(this.ground, 'ground_ring', 1 + (Math.floor(this.clock * 3) & 1))) this.ground.setVisible(true).setPosition(Math.round(this.lx), Math.round(this.ly + 4)).setScale((170 * sc * (1 + 0.05 * Math.sin(this.clock * 3.4))) / this.ground.width).setAlpha(this.amt * 0.3 * calm); else this.ground.setVisible(false);
     this.fan.setVisible(false);   // flight keeps only the silhouette: no tail fan behind the lifted body
-    // ---- form presence: restrained ground pressure while moving, a dash pulse, body-bound wisps at the shoulders, a ribbon along the striking forearm
+    // ---- form presence: restrained ground pressure while moving, a dash pulse, a ribbon along the striking forearm
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 210, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
-    for (const im of this.wisp) im.setVisible(false);   // the floating shoulder wisps read as a cheap detached flame; the transformation's look is the contour skin
     const since = this.clock - this.strikeAt;
     if (since < 0.22 && !o.reduced && o.hand && this.tex(this.arc, 'wisp_arc', Math.floor(since * 20))) { const a = this.strikeA, left = Math.cos(a) < 0; this.arc.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(o.hand.m.x), Math.round(o.hand.m.y)).setScale((64 * sc) / this.arc.width * (left ? -1 : 1), (64 * sc) / this.arc.width).setRotation(left ? a - Math.PI : a).setAlpha(0.55 * (1 - since / 0.22)); } else this.arc.setVisible(false);
   }
   private pulseT = 0;
-  private hideLayers() { for (const im of [this.rest, this.stream, this.front, this.back, ...this.halo, this.ground, this.fan, ...this.wisp, this.arc]) im.setVisible(false); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.rest, this.stream, this.front, this.back, ...this.halo, this.ground, this.fan, ...this.wisp, this.arc]) im.destroy(); }
+  private hideLayers() { for (const im of [this.rest, this.stream, this.front, this.back, ...this.halo, this.ground, this.fan, this.arc]) im.setVisible(false); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.rest, this.stream, this.front, this.back, ...this.halo, this.ground, this.fan, this.arc]) im.destroy(); }
 }

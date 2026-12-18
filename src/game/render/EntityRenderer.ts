@@ -12,7 +12,7 @@ import { SoraPhoenix } from './soraPhoenix';
 import { VexFx } from './vexFx';
 import { AUTO, FLY } from '../../content/kaiCombat';
 import Phaser from 'phaser';
-import { FxPool, vfxKey } from './fxPool';
+import { vfxKey } from './fxPool';
 import type { GameState, InputState } from '../../sim/GameState';
 import type { FighterView } from '../../sim/fighterView';
 import { FormFx } from './formFx';
@@ -23,7 +23,6 @@ import { KaiKitFx } from './kaiKitFx';
 import { B32Fx } from './b32Fx';
 import { AshFx } from './ashFx';
 import { SeraFx } from './seraFx';
-import { PASSIVE_AURA } from './fxPolicy';
 import { CONTOUR, ContourController, EDGE_STATES, SKIN, edgePalette, formKey, registerContourFilter, type SkinMaterial } from './contourFilter';
 import { HeroFxView } from './heroFxView';
 import { RegisteredHeroView } from './registeredHero';
@@ -41,7 +40,6 @@ import { kaiStyle } from './kai/kaiStyle';
 import { UltFx } from './ultFx';
 import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
-import { AuraView, type AuraState } from './auraView';
 import { AuraTracker } from './auraState';
 import { HERO_ANCHORS_KEY, HERO_REGISTRY_KEY, HeroAnimator, heroTextureKey, rigOf, type HeroActView, type HeroArt, type HeroForm } from '../../assets/heroAnimation';
 import { EnemyRenderer } from './enemyRenderer';
@@ -51,7 +49,7 @@ import { KAI_ANCHORS_KEY, handAnchorWorld, type AnchorTable, type HandAnchor } f
 import { KAI_F1_REGISTRY_KEY, KAI_F2_REGISTRY_KEY, KAI_F3_REGISTRY_KEY, KAI_GROUND_DY, KAI_REGISTRY_KEY, clipFrame, KAI_SCALE, KaiAnimator, kaiTextureKey, type AnimPose, type KaiManifests } from '../../assets/kaiAnimation';
 interface StrokeCtl { outerStrength: number; color: number; active?: boolean }
 export class EntityRenderer {
-  private hero: Phaser.GameObjects.Sprite; private auraBody!: Phaser.GameObjects.Container; private auraCopyHero!: Phaser.GameObjects.Sprite; private auraCopyLegs!: Phaser.GameObjects.Sprite;
+  private hero: Phaser.GameObjects.Sprite;
   private legs: Phaser.GameObjects.Sprite; private hoverY = 0; private blinkId = 0; private blinkFlicker = 0; private blinkGhosts: { spr: Phaser.GameObjects.Sprite; life: number; max: number }[] = [];
   private readonly manifests: KaiManifests;
   private readonly f1: KaiManifests | undefined;
@@ -73,7 +71,6 @@ export class EntityRenderer {
   private lastX = NaN;
   private lastY = NaN;
   private moveHold = 0;
-  private kaiAura: AuraView | null = null; private kaiAuraState: AuraState | null = null;
   private flash = 0; private readonly motion = new BodyMotion(); private strikeBeat = 0; private wasStrike = false; private lastStrikeFrame = -1; private baseScale = KAI_SCALE;
   private ghosts: { spr: Phaser.GameObjects.Sprite; life: number }[] = []; private ghostClock = 0;
   private furyId = 0; private furyBeat = -1; private furyTime = -9;
@@ -98,10 +95,6 @@ export class EntityRenderer {
     // Rim + stroke run per sprite (as in B20). While the two layers are split (moving cast) they are switched off, because each layer's open waist edge would get its own glow; the aura layer below carries the glow of the UNION silhouette instead.
     registerContourFilter(scene.game);
     for (const spr of [this.hero, this.legs]) { spr.enableFilters(); const ctl = new ContourController((spr.filters!.internal as unknown as { camera: unknown }).camera); (spr.filters!.internal as unknown as { add: (c: unknown) => void }).add(ctl); this.contour.push(ctl); this.rim.push(spr.filters!.internal.addGlow(0xd8f6ff, 1.6, 0, 1, false, 4, 2) as unknown as StrokeCtl); }
-    // B21 aura: a mirrored copy of the body on its OWN layer BEHIND the character, filtered with a knockout glow (only the halo is drawn, never the body), so the aura can never tint or wash out the character's own colours.
-    this.auraCopyHero = scene.add.sprite(0, 0, kai ? k0 : '__DEFAULT', kai ? 0 : undefined); this.auraCopyLegs = scene.add.sprite(0, 0, kai ? k1 : '__DEFAULT', kai ? 0 : undefined).setVisible(false);
-    this.auraBody = scene.add.container(0, 0, [this.auraCopyLegs, this.auraCopyHero]).setDepth(9.7).setVisible(false); this.auraBody.enableFilters();
-    this.auraGlow.push(this.auraBody.filters!.internal.addGlow(0xffffff, 0, 0, 1, true, 4, 10) as unknown as StrokeCtl);
   }
   private lastRipEv = 0; private riposteAt = -99;
   private readonly hairDrv = new HairDriver(); private readonly hairLayer: HairLayer; private readonly outfitLayer: OutfitLayer; private readonly hairTable: HairTable | undefined;
@@ -112,30 +105,13 @@ export class EntityRenderer {
     this.hairLayer.apply(this.hero, this.hairTable, key, frame, o.x, o.y, st.low, st.ramp);
     this.outfitLayer.update(this.hero, key, frame, this.pose.facing, hero, dead, dt);
   }
-  private readonly contour: ContourController[] = []; private contourT = 0; private readonly rim: StrokeCtl[] = []; private readonly auraGlow: StrokeCtl[] = []; private readonly auraTrack = new AuraTracker(); private auraMotes: FxPool | null = null; private moteClock = 0;
-  /** B21.3 (revised): the transformation aura now FITS the body like the stroke: a soft, form-coloured glow filter on the sprite's own silhouette that breathes with activity (idle < moving < dash < charge < release), instead of art wings that extend past the character. */
-  private updateAura(state: GameState, dt: number, reduced: boolean) {
-    const p = state.player, f = p.form, st: AuraState | null = state.hero === 'kai' ? (f === 1 ? 'flare' : f === 2 ? 'comet' : f === 3 ? 'still' : null) : f >= 1 && (state.hero === 'ren' || state.hero === 'sora') ? state.hero : null;   // a registered hero's edge is its contour palette (edgePalette), never a borrowed aura
-    const smp = this.auraTrack.update(state, state.phase === 'running' ? dt : 0, Math.hypot(p.vx, p.vy) / Math.max(1, p.speed)), t = state.time;
-    const COL: Record<AuraState, number> = { ren: 0xff3a1a, sora: 0x2a9dff, flare: 0xff7a10, comet: 0xffb21a, still: 0x6f8cff };   // deep hues: a pale glow colour saturates to white on the bright forms
-    const on = !!st && state.phase === 'running' && p.hp > 0 && !state.cinema, crowd = state.enemies.length > 45 ? 0.8 : 1;
-    let k = 0; if (on) { const flick = st === 'comet' ? 0.65 + 0.5 * Math.abs(Math.sin(Math.floor(t * 26) * 12.9898)) : st === 'still' ? 0.92 + 0.08 * Math.sin(t * 2.2) : 0.88 + 0.12 * Math.sin(t * 7.3); const WEIGHT: Record<AuraState, number> = { ren: 1, sora: 1, flare: 0.9, comet: 0.55, still: 0.3 }; k = Math.min(5, (2.4 + 3.6 * (smp.k - 0.5)) * WEIGHT[st!] * (state.hero === 'sora' && f === 2 ? 0.7 : 1)) * flick * (reduced ? 0.55 : crowd); }   // per-form weight: bright gold forms need far less glow or the character washes out
-    if (!PASSIVE_AURA) k = 0;
-    for (const c of this.auraGlow) { c.outerStrength = Math.max(0, k); c.active = k > 0.02; if (st) c.color = (state.hero === 'vex' ? 0x8f5cff : state.hero === 'astra' ? (f === 2 ? 0xffd36a : f === 1 ? 0x7fe0d6 : 0xe0b24a) : state.hero === 'sora' && f === 2 ? 0xe9b4dc : COL[st]); }
-    this.auraBody.setVisible(k > 0.02);   // inactive = the shader pass is skipped entirely, so untransformed heroes pay nothing
-    // embers/motes that rise off the silhouette itself (never wider than the body), rate follows the activity state
-    this.auraMotes ??= new FxPool(this.scene, 60);
-    if (PASSIVE_AURA && on && !reduced && dt > 0) {
-      this.moteClock += dt; const rate = (st === 'still' ? 7 : st === 'comet' ? 16 : 12) * (0.6 + smp.k), step = 1 / rate, solar = st === 'flare' || st === 'comet' || st === 'ren';
-      while (this.moteClock > step) {
-        this.moteClock -= step; const rnd = Math.random, side = rnd() < 0.5 ? -1 : 1, h = rnd() * 74, edge = (7 + 9 * (1 - h / 80)) * side;   // x hugs the torso edge, wider near the shoulders than the feet
-        this.auraMotes.spawn({ key: vfxKey('mote' + ((rnd() * 3) | 0), solar), x: this.hero.x + edge * (0.8 + rnd() * 0.5) - smp.leanX * 6, y: this.hero.y - 6 - h, depth: 9.6, life: 0.55 + rnd() * 0.35, blend: 'add', tint: COL[st!], vx: side * 6 + (rnd() - 0.5) * 10 - smp.leanX * 30 * smp.lean, vy: -(26 + rnd() * 40), s0: 0.9, s1: 0.2, a0: 0.95, a1: 0, rot: rnd() * 6 });
-      }
-    }
-    this.auraMotes.update(state.phase === 'running' ? dt : 0);
-    this.auraSample = { st, smp, on };
+  private readonly contour: ContourController[] = []; private contourT = 0; private readonly rim: StrokeCtl[] = []; private readonly auraTrack = new AuraTracker();
+  /** Activity sample (idle, run, dash, charge, release, settle) over sim state; it drives the contour's edge breathing. */
+  private updateAura(state: GameState, dt: number) {
+    const p = state.player;
+    this.auraSample = { smp: this.auraTrack.update(state, state.phase === 'running' ? dt : 0, Math.hypot(p.vx, p.vy) / Math.max(1, p.speed)) };
   }
-  private auraSample: { st: AuraState | null; smp: ReturnType<AuraTracker['update']>; on: boolean } = { st: null, smp: { phase: 'idle', k: 0.55, leanX: 0, leanY: 0, lean: 0, gather: 0, pulse: 0 }, on: false };
+  private auraSample: { smp: ReturnType<AuraTracker['update']> } = { smp: { phase: 'idle', k: 0.55, leanX: 0, leanY: 0, lean: 0, gather: 0, pulse: 0 } };
   /** B20: the transformation "stroke": a coloured outline hugging the body (Photoshop-style), part of the sprite instead of a floating aura. */
   private updateStroke(state: GameState, dt: number, reduced: boolean) {
     const f = state.player.form, h = state.hero;
@@ -172,21 +148,6 @@ export class EntityRenderer {
   deathPresented() { if (this.reg) return this.reg.deathPresented(); return this.heroFx ? (this.heroAnim ? this.heroAnim.deathPresented() : this.heroDeadT > 1) : this.animator.deathPresented(); }
   /** QA-only size comparison; the shipped default stays KAI_SCALE. */
   setHeroScale(scale: number) { this.baseScale = scale; this.hero.setScale(scale); this.legs.setScale(scale); }
-  /** B21.3: Kai's three forms get the same living aura (gold flame, gold lightning, silver mist) layered behind the existing form effects. */
-  private kaiForm(state: GameState, dt: number, dead: boolean, reduced: boolean) {
-    const p = state.player, want = this.auraSample.st && state.hero === 'kai' ? this.auraSample.st : null;
-    if (want !== this.kaiAuraState) { this.kaiAura?.destroy(); this.kaiAura = want ? new AuraView(this.scene, want) : null; this.kaiAuraState = want; }
-    if (PASSIVE_AURA && this.kaiAura && state.phase === 'running' && !dead && !state.cinema) this.kaiAura.update(this.auraSample.smp, dt, { x: this.hero.x, y: Math.round(p.y + KAI_GROUND_DY) }, p.vx, p.vy, reduced ? 0.5 : 1, true); else this.kaiAura?.hide();
-  }
-  /** Copies the exact frame, origin, transform and visibility of both body layers onto the aura layer (called once the pose for this frame is final). */
-  private mirrorAura() {
-    if (!this.auraBody.visible) return;
-    for (const [src, dst] of [[this.hero, this.auraCopyHero], [this.legs, this.auraCopyLegs]] as const) {
-      if (dst.texture.key !== src.texture.key) dst.setTexture(src.texture.key);
-      dst.setFrame(src.frame.name).setOrigin(src.originX, src.originY).setPosition(src.x, src.y).setScale(src.scaleX, src.scaleY).setRotation(src.rotation).setFlipX(src.flipX).setVisible(src.visible).setAlpha(src.alpha);
-    }
-  }
-  /** Voidheart Exile: the runner levitates over a dark void disc, a broken crimson halo turns behind the head and shards orbit the body. */
   /** B21.1: spring lean / squash / bob around the feet for the current hero state (identity while dead, in a reveal or frozen). */
   private applyMotion(state: GameState, dt: number, hero: CharacterId, reduced: boolean, hurt: boolean, dashing: boolean, clip: string, facing: string) {
     const p = state.player, frozen = !!state.cinema || clip === 'Transform' || state.phase !== 'running', cast = state.cast ?? state.hx.act;
@@ -197,7 +158,6 @@ export class EntityRenderer {
     // B28: Voidheart Exile hovers a few px above his GROUND collision feet (the shadow and every gameplay position stay on the ground); flight uses its own lift
     this.hoverY = hero === 'vex' && p.form === 2 && clip !== 'Hover' && p.flyT <= 0 && p.hp > 0 && !frozen ? -Math.round((6 + (reduced ? 0 : Math.sin(state.time * 1.8) * 1.8)) * (this.baseScale / 0.5)) : 0;
     this.hero.y += m.dy + this.hoverY; this.legs.y = this.hero.y;
-    this.mirrorAura();
   }
   /** World position of Kai's fists for the frame on screen (Beam / Sphere clips only). */
   handAnchor() { return this.hand; }
@@ -233,7 +193,7 @@ export class EntityRenderer {
   sync(state: FighterView, input: InputState, deltaMs = 0, reducedEffects = false) {
     this.trackVelocity(state, state.phase === 'running' ? Math.min(0.1, deltaMs / 1000) : 0);
     this.flightV = flightTick(this.flightP, state, this.motionS.view, state.phase === 'running' ? Math.min(0.1, deltaMs / 1000) : 0, reducedEffects, this.landSeen); this.flightShadow(state);
-    this.updateAura(state, Math.min(0.1, deltaMs / 1000), reducedEffects); this.updateStroke(state, Math.min(0.1, deltaMs / 1000), reducedEffects);
+    this.updateAura(state, Math.min(0.1, deltaMs / 1000)); this.updateStroke(state, Math.min(0.1, deltaMs / 1000), reducedEffects);
     if (state.hero !== 'kai') { this.syncHero(state, input, deltaMs, reducedEffects); this.syncWorld(state, deltaMs, reducedEffects); return; }
     const p = state.player;
     const dt = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory' ? Math.min(0.1, deltaMs / 1000) : 0;
@@ -281,7 +241,6 @@ export class EntityRenderer {
     this.hairStep(state, dt, 'kai', key, this.pose.frame, this.pose.clip, hurt, reducedEffects);
     this.applyMotion(state, dt, 'kai', reducedEffects, hurt, p.dashRemaining > 0, this.pose.clip, this.pose.facing);
     this.ghostTrail(state, dt, this.hero.x, this.hero.y, 'kai', reducedEffects);
-    this.kaiForm(state, dt, dead, reducedEffects);
     for (const e of this.pose.events) {
       this.scene.events.emit('kai-form', e);
       if (e === 'form_commit' && this.pose.form === 'f2') this.flash = 0.06;
@@ -289,7 +248,7 @@ export class EntityRenderer {
     }
     if (this.flash > 0) { this.flash = Math.max(0, this.flash - dt); for (const spr of [this.hero, this.legs]) { spr.setTint(0xfff2cc); spr.tintMode = Phaser.TintModes.FILL; } }   // sound hook: no licensed/original audio ships yet, an audio layer can subscribe to scene.events 'kai-form' ('form_start' | 'form_commit' | 'form_end')
     const emphasis = state.cast ? (state.cast.released ? 1 : 0.7) : p.dashRemaining > 0 ? 0.7 : 0;   // heavier presence while charging, firing, throwing and dashing
-    this.formFx.update(dt, this.hero.x, this.hero.y, this.baseScale / KAI_SCALE, this.animator.visualForm === 'f1', !dead, this.pose.events, reducedEffects, emphasis, state.enemies.length > 45, this.hero);
+    this.formFx.update(dt, this.hero.x, this.hero.y, this.baseScale / KAI_SCALE, this.pose.events, reducedEffects, emphasis);
     const dead2 = dead;
     this.hand = this.anchors ? handAnchorWorld(this.anchors, this.pose.form, this.pose.facing, this.pose.clip, this.pose.frame, this.hero.x, this.hero.y, this.baseScale) : null;
     if (!this.partner || this.ownKaiFx) { this.abilityFx.update(dt, state, reducedEffects, this.animator.visualForm !== 'base', this.hand); this.kitFx.update(dt, state, reducedEffects, this.baseScale); }
@@ -374,22 +333,22 @@ export class EntityRenderer {
     const c = state.hero === 'vex' ? state.hx.act : null;
     if (c && c.act === 'rift_reversal' && c.sx !== undefined && c.id !== this.blinkId && this.hero.visible) {
       this.blinkId = c.id; const sx = c.sx, sy = (c.sy ?? 0) + KAI_GROUND_DY, tx = c.tx ?? sx, ty = (c.ty ?? c.sy ?? 0) + KAI_GROUND_DY, n = reduced ? 3 : 7;
-      for (let k = 0; k < n; k++) { const u = k / n; this.blinkGhosts.push({ spr: this.scene.add.sprite(sx + (tx - sx) * u, sy + (ty - sy) * u + this.hoverY, this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setScale(this.hero.scaleX, this.hero.scaleY).setFlipX(this.hero.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.2).setTint(k % 2 ? vexTint(state.player.form).hot : vexTint(state.player.form).main), life: 0.42 + u * 0.12, max: 0.42 + u * 0.12 }); this.blinkGhosts[this.blinkGhosts.length - 1].spr.tintMode = Phaser.TintModes.FILL; }
+      for (let k = 0; k < n; k++) { const u = k / n; this.blinkGhosts.push({ spr: this.scene.add.sprite(sx + (tx - sx) * u, sy + (ty - sy) * u + this.hoverY, this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setScale(this.hero.scaleX, this.hero.scaleY).setFlipX(this.hero.flipX).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.2).setTint(k % 2 ? vexTint(state.player.form).hot : vexTint(state.player.form).main), life: 0.42 + u * 0.12, max: 0.42 + u * 0.12 }); this.blinkGhosts[this.blinkGhosts.length - 1].spr.tintMode = Phaser.TintModes.MULTIPLY; }
       this.blinkFlicker = 0.3;
     }
     for (let k = this.blinkGhosts.length - 1; k >= 0; k--) { const g = this.blinkGhosts[k]; g.life -= dt; if (g.life <= 0) { g.spr.destroy(); this.blinkGhosts.splice(k, 1); continue; } g.spr.setAlpha((g.life / g.max) * 0.85).setScale(g.spr.scaleX * (1 + dt * 0.4)); }
     if (this.blinkFlicker > 0) { this.blinkFlicker -= dt; this.hero.setAlpha(Math.floor(this.blinkFlicker * 40) % 2 ? 0.45 : 1); this.legs.setAlpha(this.hero.alpha); }
   }
-  /** Afterimages behind a rushing / dashing hero: pooled copies of the current frame, additive and tinted (crimson for Ren, blue-white for Sora), fading in ~0.28 s. */
+  /** Afterimages behind a rushing / dashing hero: pooled additive copies of the current frame that keep its detail, tinted by form (Kai's surge stays a flat blue silhouette), fading in ~0.16 s. */
   private ghostTrail(state: GameState, dt: number, x: number, y: number, hero: 'ren' | 'sora' | 'kai', reduced: boolean) {
     const p = state.player, surge = state.hero === 'kai' && (state.hx.kk?.surge ?? 0) > 0 && Math.hypot(p.vx, p.vy) > 20, fast = surge || (state.hero !== 'kai' && (state.hx.act?.act === 'meteor_rush' || ((state.hero === 'ren' || state.hero === 'sora') && p.form >= 1 && (state.hx.act?.act === 'scarlet_rampage')) || p.dashRemaining > 0)), cap = reduced ? 2 : 3;
     this.ghostClock -= dt;
     if (fast && this.ghostClock <= 0 && this.hero.visible) {
       this.ghostClock = 0.06;
       let g = this.ghosts.find(q => q.life <= 0); if (!g && this.ghosts.length < cap) { g = { spr: this.scene.add.sprite(0, 0, this.hairLayer.srcKey || this.hero.texture.key, 0).setScale(this.hero.scaleX).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.2), life: 0 }; this.ghosts.push(g); }
-      if (g) { g.life = 0.16; g.spr.setTexture(this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setPosition(x, y).setTint(surge ? 0x4fb8ff : state.hero === 'vex' ? vexTint(state.player.form).ghost : hero === 'ren' ? (state.player.form === 2 ? 0xc8793a : 0xff3a2e) : state.player.form === 2 ? 0xf0b8d8 : 0x6fc8ff); g.spr.tintMode = Phaser.TintModes.FILL; }
+      if (g) { g.life = 0.16; g.spr.setTexture(this.hairLayer.srcKey || this.hero.texture.key, this.hairLayer.srcFrame).setOrigin(this.hero.originX, this.hero.originY).setPosition(x, y).setTint(surge ? 0x4fb8ff : state.hero === 'vex' ? vexTint(state.player.form).ghost : hero === 'ren' ? (state.player.form === 2 ? 0xc8793a : 0xff3a2e) : state.player.form === 2 ? 0xf0b8d8 : 0x6fc8ff); g.spr.tintMode = surge ? Phaser.TintModes.FILL : Phaser.TintModes.MULTIPLY; }
     }
-    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.16) * (p.form ? 0.45 : 0.32)); } else g.spr.setVisible(false); }
+    for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.16) * (state.hero === 'kai' ? (p.form ? 0.45 : 0.32) : p.form ? 0.62 : 0.46)); } else g.spr.setVisible(false); }
   }
   private finisher: KaiFinisher | null = null; private ignition: KaiIgnition | null = null;
   get kaiIgnition() { return this.ignition; }
@@ -416,5 +375,5 @@ export class EntityRenderer {
   }
   enemyStats() { return { ...this.enemies!.stats(), boss: this.bosses!.stats() }; }
   get heroSprite() { return this.hero; }
-  destroy() { this.renVfx?.destroy(); this.renVfx = null; this.soraVfx?.destroy(); this.soraVfx = null; this.vexVfx?.destroy(); this.vexVfx = null; this.finisher?.destroy(); this.finisher = null; this.ignition?.destroy(); this.ignition = null; this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
+  destroy() { this.renVfx?.destroy(); this.renVfx = null; this.soraVfx?.destroy(); this.soraVfx = null; this.vexVfx?.destroy(); this.vexVfx = null; this.finisher?.destroy(); this.finisher = null; this.ignition?.destroy(); this.ignition = null; this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
 }

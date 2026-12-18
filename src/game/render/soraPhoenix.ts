@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { SORA_OD } from '../../content/soraCombat';
 
-export const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisps', 'wisp_arc'] as const;
+export const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisp_arc'] as const;
 export const SP_NAMES = SP_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const EV_SETS: readonly string[] = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail'];
 export const EV_NAMES = EV_SETS.flatMap(s => [0, 1, 2, 3].map(i => `ev_${s}${i}`)); export const evUrl = (n: string) => `/art/b36/ev/${n}.png`;
@@ -19,12 +19,12 @@ export class SoraPhoenix {
   private pops: Pop[] = []; private last = 0; private clock = 0; private lx = 0; private ly = 0; private px = 0; private py = 0; private fresh = true; private side = 1;
   private amt = 0; private wasOd = false; private mv = 0; private snap = 0; private snapFrame = 2; private cry = 0; private lunge = 0; private cup = 0; private pulseT = 0; private lastDash = false; private wE = 1; private wS = 0; private wN = 0;
   private readonly body: Phaser.GameObjects.Image; private readonly tail: Phaser.GameObjects.Image; private readonly head: Phaser.GameObjects.Image; private readonly wingFar: Phaser.GameObjects.Image; private readonly wingNear: Phaser.GameObjects.Image; private readonly wingL: Phaser.GameObjects.Image; private readonly wingR: Phaser.GameObjects.Image;
-  private readonly ground: Phaser.GameObjects.Image; private readonly jet: Phaser.GameObjects.Image[] = []; private readonly wisp: Phaser.GameObjects.Image[] = [];
+  private readonly ground: Phaser.GameObjects.Image; private readonly jet: Phaser.GameObjects.Image[] = [];
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     const mk = (depth: number) => scene.add.image(0, 0, blank).setBlendMode(Phaser.BlendModes.ADD).setDepth(depth).setVisible(false);
     this.tail = mk(8.9); this.wingFar = mk(8.92); this.body = mk(8.96); this.wingNear = mk(9.0); this.wingL = mk(8.92); this.wingR = mk(8.92); this.head = mk(9.06);
-    this.ground = mk(3.7); this.jet = [mk(8.8), mk(8.8)]; this.wisp = [mk(9.6), mk(9.6)];
+    this.ground = mk(3.7); this.jet = [mk(8.8), mk(8.8)];
   }
   private has(n: string) { return this.scene.textures.exists(spKey(n)); }
   /** Form 2 (Eventide Seraph) uses the same rig with its own palette: keys carry an `ev_` prefix for the six phoenix layers. */
@@ -96,11 +96,10 @@ export class SoraPhoenix {
     // ground pressure under the beast
     if (p.form !== 2 && this.amt > 0.05 && this.tex(this.ground, 'ground_ring', 1 + (Math.floor(this.clock * 3) & 1))) this.ground.setVisible(true).setPosition(Math.round(this.lx), Math.round(this.ly + 4)).setScale((170 * sc * (1 + 0.05 * Math.sin(this.clock * 3.4))) / this.ground.width).setAlpha(this.amt * 0.3 * calm); else this.ground.setVisible(false);
     for (const im of this.jet) im.setVisible(false);   // flight keeps only the silhouette: no wing bursts
-    // ---- form presence: restrained ground rings, a dash pulse, body-bound feather wisps at the shoulders
+    // ---- form presence: restrained ground rings, a dash pulse
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced && p.form !== 2) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 200, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (p.form !== 2 && sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
-    for (const im of this.wisp) im.setVisible(false);   // the floating shoulder wisps read as a cheap detached flame; the transformation's look is the contour skin
   }
-  private hideLayers() { for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp]) im.setVisible(false); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet, ...this.wisp]) im.destroy(); }
+  private hideLayers() { for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet]) im.setVisible(false); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.tail, this.body, this.head, this.wingFar, this.wingNear, this.wingL, this.wingR, this.ground, ...this.jet]) im.destroy(); }
 }

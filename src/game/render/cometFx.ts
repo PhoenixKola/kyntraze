@@ -1,4 +1,3 @@
-import { PASSIVE_AURA } from './fxPolicy';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { CANNON, COMET, DRAGON } from '../../content/cometheart';
@@ -41,7 +40,6 @@ export class CometFx {
   private readonly g: Phaser.GameObjects.Graphics;       // beam / lane / floor light
   private readonly under: Phaser.GameObjects.Graphics;   // ground light below Kai
   private readonly dim: Phaser.GameObjects.Rectangle;
-  private readonly rim: Phaser.GameObjects.Sprite[] = [];
   private readonly slices: Phaser.GameObjects.Image[] = [];
   private readonly glowSlices: Phaser.GameObjects.Image[] = [];
   private readonly floor: Ink; private readonly front: Ink;
@@ -57,7 +55,6 @@ export class CometFx {
     this.pool = new FxPool(scene, 170);
     this.g = scene.add.graphics().setDepth(10.4).setBlendMode(Phaser.BlendModes.ADD); this.under = scene.add.graphics().setDepth(3.55).setBlendMode(Phaser.BlendModes.ADD);
     this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x05060a, 1).setScrollFactor(0).setDepth(8.9).setAlpha(0).setVisible(false).setOrigin(0.5);
-    for (let i = 0; i < 4; i++) { const r = scene.add.sprite(0, 0, cometFxKey('halo')).setBlendMode(Phaser.BlendModes.ADD).setDepth(9.7).setVisible(false).setTint(GOLD); r.setTintMode(Phaser.TintModes.FILL); this.rim.push(r); }
     const dtex = scene.textures.get(cometFxKey('dragon_a')).getSourceImage();
     for (let i = 0; i < 22; i++) {
       this.glowSlices.push(scene.add.image(0, 0, cometFxKey('dragon_a')).setOrigin(0, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.8).setVisible(false).setTint(0xff9a1a));
@@ -199,7 +196,7 @@ export class CometFx {
   private lead(h: HandAnchor, face: Facing) { return face === 'east' ? (h.n.x > h.f.x ? h.n : h.f) : face === 'west' ? (h.n.x < h.f.x ? h.n : h.f) : face === 'south' ? (h.n.y > h.f.y ? h.n : h.f) : (h.n.y < h.f.y ? h.n : h.f); }
 
   update(ctx: CometCtx) {
-    const { dt, state: s, hero, x, y } = ctx; this.clock += dt; this.g.clear(); this.under.clear(); this.floor.begin(); this.front.begin();
+    const { dt, state: s, x, y } = ctx; this.clock += dt; this.g.clear(); this.under.clear(); this.floor.begin(); this.front.begin();
     this.flashLeft = Math.max(0, this.flashLeft - dt); this.crackTimers = this.crackTimers.map(v => v - dt).filter(v => v > 0);
     for (const ev of s.abilityEvents) { if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id; if (s.phase === 'running' || s.phase === 'victory') this.event(ev, ctx); }
     const cin = s.cinema && s.cinema.to !== 3 ? s.cinema : null;   // Pass B: the Apex reveal is Stillfire's alone (no gold aura, comet bolts or a second camera push-in)
@@ -210,16 +207,9 @@ export class CometFx {
     let target = 0.55; if (ctx.moving) target = 0.8 + 0.2 * Math.min(1, ctx.speed / 300); if (ctx.dashing) target = 1.05; if (charging) target = 1.0 + (c!.kind === 'comet' ? 0.3 * Math.min(1, c!.t / CANNON.gather) : 0.1);
     if (!ctx.f2) target = cin ? this.level : 0;
     this.level += (target - this.level) * Math.min(1, dt * (target > this.level ? 9 : 1.8));
-    const L = this.level, show = PASSIVE_AURA && (L > 0.03 && ctx.f2 && !cin || (!!cin && L > 0.03));
-    const t = this.clock;
-    // body-hugging golden rim (4 offset copies of the hero frame behind him), breathing at rest, flaring with intensity
-    for (let i = 0; i < 4; i++) {
-      const r = this.rim[i]; r.setVisible(show); if (!show) continue;
-      const rad = (2.2 + 0.7 * Math.sin(t * 5 + i * 1.7) + 2.6 * L) * (hero.scaleX / 0.5), dx = [rad, -rad, 0, 0][i], dy = [0, 0, -rad * 1.7, rad * 0.6][i];
-      r.setTexture(hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setPosition(hero.x + dx, hero.y + dy).setFlipX(hero.flipX).setAlpha(Math.min(0.75, L * (i === 2 ? 0.34 : 0.27) * (1 + 0.25 * Math.sin(t * 8 + i))));
-    }
+    const L = this.level;
     // floor light under Kai + warm back-light
-    this.ground.update(dt, x, y, show, 98 + 18 * L, charging ? 0.5 + 0.5 * Math.min(1, (c?.t ?? 0) / CANNON.gather) : ctx.dashing ? 0.6 : 0, ctx.reduced);
+    this.ground.update(dt, x, y, false, 98 + 18 * L, charging ? 0.5 + 0.5 * Math.min(1, (c?.t ?? 0) / CANNON.gather) : ctx.dashing ? 0.6 : 0, ctx.reduced);
     if (dt > 0 && active) this.ambient(ctx, L, charging);
     if (dt > 0 && !active && !cin) { this.ghostClock = 0; }
     // ---- reveal flash: Kai goes white-hot for a few frames
@@ -311,7 +301,7 @@ export class CometFx {
   }
   /** Reveal / finisher flash for the hero sprite tint (white-hot for a few frames). */
   destroy() {
-    this.ground.destroy(); this.handGlow.forEach(g => g.destroy()); this.g.destroy(); this.under.destroy(); this.dim.destroy(); this.floor.destroy(); this.front.destroy(); this.rim.forEach(r => r.destroy()); [...this.slices, ...this.glowSlices].forEach(i => i.destroy());
+    this.ground.destroy(); this.handGlow.forEach(g => g.destroy()); this.g.destroy(); this.under.destroy(); this.dim.destroy(); this.floor.destroy(); this.front.destroy(); [...this.slices, ...this.glowSlices].forEach(i => i.destroy());
     this.ghosts.forEach(g => g.spr.destroy()); this.ghosts = []; this.ghostFree.forEach(s => s.destroy()); this.ghostFree = []; this.pool.destroy();
   }
 }
