@@ -658,3 +658,31 @@ Prompt:
 Repaint the attached sprite sheet of a young solar dragon companion creature. Keep EXACTLY the same 16 poses in the same 4 columns by 4 rows grid, every pose in the same cell, at the same size and position, with the same silhouette, anatomy, line work, feathers, fins and details. Change ONLY the colour scheme to: cold platinum-silver and pearl-white scales like polished silver, pale ice-blue rim light, cool blue-grey steel shading (NOT purple, NOT lavender, NOT violet), silver-blue eyes. Hand-painted premium 2D game art with natural shading: soft gradients, highlights, mid tones and shadows that follow the forms, crisp rim light. The darkest tones are deep saturated colours, never black or near-black, and there is NO dark outline or halo around the creature. Perfectly flat solid MAGENTA (#FF00FF) background filling every cell, no ground, no shadow, no grid lines, absolutely no text, letters, numbers, logo or watermark.
 ```
 
+## 2026-12-18T08:01:25.593Z - orvath_f2.png
+
+- File: orvath_f2.png (1448x1086)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2882a-84c5-7443-90a7-5c37f4af651f
+- Reference images: _tmp/orvath_f2.png
+- Seconds: 68.5
+
+Prompt:
+
+```text
+Repaint the attached sprite sheet of a celestial leviathan serpent companion creature. Keep EXACTLY the same 12 poses in the same 4 columns by 3 rows grid, every pose in the same cell, at the same size and position, with the same silhouette, anatomy, line work, feathers, fins and details. Change ONLY the colour scheme to: radiant gold body with white-gold highlights, warm amber and honey shading, gold crescent ornaments. IMPORTANT: in EVERY pose the serpent's NECK is clearly drawn as a thick, continuous scaled segment joining the head to the body coil (no gap, the head never floats apart from the body). Hand-painted premium 2D game art with natural shading: soft gradients, highlights, mid tones and shadows that follow the forms, crisp rim light. The darkest tones are deep saturated colours, never black or near-black, and there is NO dark outline or halo around the creature. Perfectly flat solid MAGENTA (#FF00FF) background filling every cell, no ground, no shadow, no grid lines, absolutely no text, letters, numbers, logo or watermark.
+```
+
+## 2026-12-18T08:01:28.347Z - orvath_f1.png
+
+- File: orvath_f1.png (1448x1086)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2882a-850d-7132-a408-e1ea3a437103
+- Reference images: _tmp/orvath_f1.png
+- Seconds: 71.3
+
+Prompt:
+
+```text
+Repaint the attached sprite sheet of a celestial leviathan serpent companion creature. Keep EXACTLY the same 12 poses in the same 4 columns by 3 rows grid, every pose in the same cell, at the same size and position, with the same silhouette, anatomy, line work, feathers, fins and details. Keep the colours, but repaint cleanly: silver-white body with teal and aqua fins, gold crescent ornaments, cool slate shading. IMPORTANT: in EVERY pose the serpent's NECK is clearly drawn as a thick, continuous scaled segment joining the head to the body coil (no gap, the head never floats apart from the body). Hand-painted premium 2D game art with natural shading: soft gradients, highlights, mid tones and shadows that follow the forms, crisp rim light. The darkest tones are deep saturated colours, never black or near-black, and there is NO dark outline or halo around the creature. Perfectly flat solid MAGENTA (#FF00FF) background filling every cell, no ground, no shadow, no grid lines, absolutely no text, letters, numbers, logo or watermark.
+```
+

@@ -33,8 +33,8 @@ def targets():
     out = []
     for cid, nat in NATIVE.items():
         n = len(PAL[cid])
-        for f in range(n):   # stage I: every form, natives too (their black-background edges); Orvath's stage I sheets are clean, its native form stays
-            if not (cid == 'orvath' and f == nat): out.append((f'{cid}_f{f}', cid, 1, f, f'{cid}_f{nat}' if cid != 'orvath' else f'{cid}_f{f}'))
+        for f in range(n):   # stage I: every form, natives too (their black-background edges; Orvath's thin stage I necks)
+            out.append((f'{cid}_f{f}', cid, 1, f, f'{cid}_f{nat}' if cid != 'orvath' else f'{cid}_f{f}'))
         for st in (2, 3):
             for f in range(n):
                 if f != nat: out.append((f'{cid}_s{st}_f{f}', cid, st, f, f'{cid}_s{st}_f{nat}'))
@@ -58,6 +58,7 @@ def prompt(name, cid, st, f, src):
     return (f'Repaint the attached sprite sheet of a {SPECIES[cid]} companion creature. Keep EXACTLY the same {n} poses in the same {4} columns by {rows} rows grid, '
             'every pose in the same cell, at the same size and position, with the same silhouette, anatomy, line work, feathers, fins and details. '
             + ('Keep the colours, but repaint cleanly: ' if same else 'Change ONLY the colour scheme to: ') + PAL[cid][f].replace(' (the attached colours)', '') + '. '
+            + ("IMPORTANT: in EVERY pose the serpent's NECK is clearly drawn as a thick, continuous scaled segment joining the head to the body coil (no gap, the head never floats apart from the body). " if cid == 'orvath' and st == 1 else '') +
             'Hand-painted premium 2D game art with natural shading: soft gradients, highlights, mid tones and shadows that follow the forms, crisp rim light. '
             'The darkest tones are deep saturated colours, never black or near-black, and there is NO dark outline or halo around the creature. '
             'Perfectly flat solid MAGENTA (#FF00FF) background filling every cell, no ground, no shadow, no grid lines, absolutely no text, letters, numbers, logo or watermark.')
