@@ -55,3 +55,29 @@ test('drive gauge: fills, forms, widths', async ({ page }) => {
   }
   report(`drive-${TAG}.json`, log);
 });
+
+test('ability tiles: icon art per hero and form, motion, deny keeps the keycap', async ({ page }) => {
+  test.skip(PART !== '' && PART !== 'slots'); test.setTimeout(600_000);
+  const dir = shotDir(TAG, 'slots'), log: Record<string, unknown> = {}, bad: string[] = [];
+  for (const hero of ['kai', 'ren', 'sora', 'vex', 'astra']) {
+    await boot(page, 'gloam', hero); await calm(page);
+    for (const form of hero === 'kai' ? [0, 1, 2, 3] : [0, 1, 2]) {
+      await sim(page, `const p = s.player; p.form = ${form}; p.drive = 100; p.qCooldown = 0; p.beamCooldown = 0; p.sphereCooldown = 0; p.sigCd = 0; p.odMeter = 100; s.cometUnlocked = true; s.apexUnlocked = true;`);
+      await page.waitForTimeout(1200);
+      const bar = page.getByTestId('slots-p1');
+      await bar.screenshot({ path: join(dir, `${hero}-f${form}-a.png`) }); await page.waitForTimeout(1700); await bar.screenshot({ path: join(dir, `${hero}-f${form}-b.png`) });
+      const icons = await bar.evaluate(el => [...el.querySelectorAll('.slot')].map(s => ({ slot: s.getAttribute('data-slot'), ico: s.getAttribute('data-ico'), art: s.classList.contains('art'), cls: s.className })));
+      for (const i of icons) { const r = await page.request.get(`/ui/icons/${i.ico}.png`); if (!r.ok() || !(r.headers()['content-type'] ?? '').includes('image')) bad.push(`${hero}${form}:${i.ico}`); }
+      log[`${hero}${form}`] = icons.map(i => `${i.slot}:${i.ico}${i.art ? '*' : ''}`);
+    }
+  }
+  // deny on a cooling tile: the slot and its keycap stay put
+  await boot(page, 'gloam', 'kai'); await calm(page); await sim(page, 'const p = s.player; p.form = 3; p.drive = 100; p.qCooldown = 6;'); await page.waitForTimeout(500);
+  const q = page.getByTestId('cd-q'), k0 = await q.locator('> kbd').boundingBox(); await q.click(); await page.waitForTimeout(80);
+  const k1 = await q.locator('> kbd').boundingBox(), fx = await q.getAttribute('class');
+  log.deny = { k0, k1, fx, moved: Math.abs((k0?.x ?? 0) - (k1?.x ?? 0)) + Math.abs((k0?.y ?? 0) - (k1?.y ?? 0)) };
+  await q.screenshot({ path: join(dir, 'deny.png') });
+  report(`slots-${TAG}.json`, { bad, ...log });
+  if (bad.length) throw new Error('missing icons: ' + bad.join(', '));
+  if ((log.deny as { moved: number }).moved > 0.5) throw new Error('deny moved the keycap');
+});

@@ -26,6 +26,7 @@ export const KX = {
   glow: 'kx-glow', disc: 'kx-disc', rimS: 'kx-rim-s', rimM: 'kx-rim-m', rimL: 'kx-rim-l', arcs: 'kx-arcs', ticks: 'kx-ticks', edge: 'kx-edge', film: 'kx-film', flow: 'kx-flow', sweep: 'kx-sweep',
   gate: 'kx-gate', node: 'kx-node', streak: 'kx-streak', spark: 'kx-spark', petal: 'kx-petal', crescent: 'kx-crescent', seam: 'kx-seam', spiral: 'kx-spiral', lens: 'kx-lens', shock: 'kx-shock',
   flame: 'kx-flame', bolt: 'kx-bolt', orb: 'kx-orb', band: 'kx-band', seal: 'kx-seal', furnace: 'kx-furnace', shard: 'kx-shard', claw: 'kx-claw', wisp: 'kx-wisp', fracture: 'kx-fracture', wedge: 'kx-wedge', dash: 'kx-dash', beam: 'kx-beam',
+  riftShell: 'kx-rift-shell', riftBody: 'kx-rift-body', riftCore: 'kx-rift-core', riftSplit: 'kx-rift-split',
 } as const;
 export const RIM_R: Record<string, number> = { [KX.rimS]: 60, [KX.rimM]: 124, [KX.rimL]: 250, [KX.arcs]: 120, [KX.ticks]: 120, [KX.lens]: 120, [KX.shock]: 124, [KX.seal]: 120, [KX.furnace]: 248, [KX.disc]: 128 };
 /** the rim texture whose native line width reads ~2.5 px at this on-screen radius */
@@ -102,4 +103,31 @@ export function ensureKaiTextures(scene: Phaser.Scene) {
   make(scene, KX.dash, 32, 8, (c) => { for (let y = 0; y < 8; y++) { const d = Math.abs(y + 0.5 - 4); const a = d < 0.9 ? 1 : 0.3 * Math.exp(-((d - 0.9) ** 2) / 1.5); const g = c.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, rgba(0)); g.addColorStop(0.15, rgba(a)); g.addColorStop(0.5, rgba(a)); g.addColorStop(0.65, rgba(0)); g.addColorStop(1, rgba(0)); c.fillStyle = g; c.fillRect(0, y, 32, 1); } });
   // beam cross-section (tiles horizontally): a narrow hot core inside a soft envelope
   make(scene, KX.beam, 32, 64, (c) => { for (let y = 0; y < 64; y++) { const v = (y + 0.5) / 32 - 1; c.fillStyle = rgba(0.85 * Math.exp(-((v / 0.16) ** 2)) + 0.4 * Math.exp(-((v / 0.55) ** 2)) * (1 - v * v)); c.fillRect(0, y, 32, 1); } });
+  // Silver Rift only (Target C3). Cross-sections tile along the ray; v = -1..1 maps exactly onto the sim's full width, so nothing bright lies outside it.
+  // shell: the dark volume behind the light (normal blend), solid to 0.93 of the width and gone at the true edge
+  make(scene, KX.riftShell, 32, 64, (c) => { for (let y = 0; y < 64; y++) { const v = Math.abs((y + 0.5) / 32 - 1); c.fillStyle = rgba(v < 0.86 ? 0.9 : 0.9 * Math.max(0, (1 - v) / 0.14)); c.fillRect(0, y, 32, 1); } });
+  // body: a lit tube. Filled interior, brighter physical shoulders at ~0.72-0.9 of the width, a crisp falloff at the edge
+  make(scene, KX.riftBody, 32, 64, (c) => { for (let y = 0; y < 64; y++) { const v = Math.abs((y + 0.5) / 32 - 1), sh = Math.exp(-(((v - 0.8) / 0.09) ** 2)), fill = 0.42 + 0.16 * (1 - v * v); c.fillStyle = rgba(v > 0.985 ? 0 : Math.min(1, fill + 0.62 * sh) * Math.min(1, (1 - v) / 0.06)); c.fillRect(0, y, 32, 1); } });
+  // core: two rolling plasma filaments with a dark irregular split between them; the split wanders along x and wraps, so a scrolling tile reads as rolling strands
+  make(scene, KX.riftCore, 128, 64, (c) => {
+    const img = c.createImageData(128, 64);
+    for (let x = 0; x < 128; x++) {
+      const t = x / 128 * TAU, gap = 0.1 + 0.05 * Math.sin(t * 2 + 1.3) + 0.03 * Math.sin(t * 5), mid = 0.06 * Math.sin(t * 3 + 0.4), wa = 0.2 + 0.05 * Math.sin(t * 4 + 2.1), wb = 0.2 + 0.05 * Math.sin(t * 3 + 0.7);
+      for (let y = 0; y < 64; y++) {
+        const v = (y + 0.5) / 32 - 1, da = (v - (mid - gap - wa * 0.5)) / (wa * 0.55), db = (v - (mid + gap + wb * 0.5)) / (wb * 0.55);
+        const a = Math.min(1, Math.exp(-da * da) + Math.exp(-db * db) + 0.25 * Math.exp(-((v / 0.7) ** 2))) * (Math.abs(v - mid) < gap * 0.6 ? 0.18 : 1);
+        const i = (y * 128 + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * a);
+      }
+    }
+    c.putImageData(img, 0, 0);
+  });
+  // the core's dark split as its own normal-blend layer (same wander as riftCore), so the additive light can never wash it out
+  make(scene, KX.riftSplit, 128, 64, (c) => {
+    const img = c.createImageData(128, 64);
+    for (let x = 0; x < 128; x++) {
+      const t = x / 128 * TAU, gap = 0.1 + 0.05 * Math.sin(t * 2 + 1.3) + 0.03 * Math.sin(t * 5), mid = 0.06 * Math.sin(t * 3 + 0.4);
+      for (let y = 0; y < 64; y++) { const v = (y + 0.5) / 32 - 1, d = (v - mid) / (gap * 0.75), i = (y * 128 + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * 0.92 * Math.exp(-(d ** 4))); }
+    }
+    c.putImageData(img, 0, 0);
+  });
 }
