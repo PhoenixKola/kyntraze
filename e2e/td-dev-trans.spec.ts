@@ -26,6 +26,7 @@ const hud = (page: Page, dir: string, name: string) => page.screenshot({ path: j
 test('Stillfire Transcendence: eligibility, second G, the full timeline, spend and reform', async ({ page }) => {
   test.skip(!!process.env.TD_PART && process.env.TD_PART !== 'trans'); test.setTimeout(300_000);
   if (process.env.TD_REDUCED) await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (process.env.TD_REDUCED) await page.addInitScript(() => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: 'kai', settings: { reducedEffects: true } })));   // the game's own Reduced Effects setting
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await boot(page); const dir = shotDir(TAG, process.env.TD_REDUCED ? 'trans-reduced' : 'trans'), log: Record<string, unknown> = {};
   await sim(page, 's.player.odMeter = 100;'); await page.keyboard.press('KeyG'); await page.waitForTimeout(400); await hud(page, dir, '00-hud-feats-0');

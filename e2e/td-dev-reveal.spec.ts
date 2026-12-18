@@ -24,6 +24,7 @@ async function back(page: Page) { await sim(page, 's.player.drive = 0;'); await 
 test('Kai reveals: Solar Ignition, Storm Descent and Absolute Stillness, first and repeat', async ({ page }) => {
   test.skip(!!process.env.TD_PART && process.env.TD_PART !== 'reveal'); test.setTimeout(400_000);
   if (process.env.TD_REDUCED) await page.emulateMedia({ reducedMotion: 'reduce' });
+  if (process.env.TD_REDUCED) await page.addInitScript(() => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: 'kai', settings: { reducedEffects: true } })));   // the game's own Reduced Effects setting
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await boot(page); const log: Record<string, unknown> = {};
   for (const [name, setup, times] of [
