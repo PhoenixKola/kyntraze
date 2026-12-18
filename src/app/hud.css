@@ -178,3 +178,6 @@
 .hud-quest.folded { min-width: 0; padding: calc(4 * var(--hu)) calc(9 * var(--hu)); }
 .hud-quest.folded h4 { margin: 0; }
 .hud-quest.folded h4 b { margin-left: calc(4 * var(--hu)); min-width: 0; padding: 0 calc(5 * var(--hu)); border: 1px solid rgba(255, 207, 134, .45); color: #ffe2a8; font-size: max(9px, calc(10 * var(--hu))); letter-spacing: 0; line-height: 1.4; }
+/* The ability row sits on the chronometer's plate turned upside down (same glass, same slant), so the top and bottom of the HUD read as one set. */
+.hud-slots:not(.compact)::after { content: ''; position: absolute; z-index: -1; pointer-events: none; left: calc(-24 * var(--hu)); right: calc(-24 * var(--hu)); top: calc(-9 * var(--hu)); bottom: calc(-1 * (var(--pad) + max(7px, calc(7 * var(--hu))))); background: linear-gradient(0deg, rgba(5, 9, 14, .84), rgba(5, 9, 14, .52)); clip-path: polygon(max(12px, calc(14 * var(--hu))) 0, calc(100% - max(12px, calc(14 * var(--hu)))) 0, 100% 100%, 0 100%); }
+.hud-slots:not(.compact)::after { box-shadow: inset 0 1px 0 rgba(236, 216, 180, .14); }
