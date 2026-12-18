@@ -281,39 +281,6 @@
    ]
   },
   {
-   "id": "hips",
-   "img": "hips.png",
-   "bone": "pelvis",
-   "pivot": [
-    23.5,
-    11.0
-   ],
-   "angle": 0.0
-  },
-  {
-   "id": "sash_band",
-   "img": "sash_band.png",
-   "bone": "pelvis",
-   "pivot": [
-    17.0,
-    6.0
-   ],
-   "angle": 0.0
-  },
-  {
-   "id": "upper_arm_f",
-   "img": "upper_arm_f.png",
-   "bone": "upper_arm_f",
-   "pivot": [
-    11.75,
-    7.4
-   ],
-   "child": [
-    10.430232558139535,
-    26.3
-   ]
-  },
-  {
    "id": "forearm_f",
    "img": "forearm_f.png",
    "bone": "forearm_f",
@@ -351,19 +318,6 @@
    "point": -90.0
   },
   {
-   "id": "upper_arm_n",
-   "img": "upper_arm_n.png",
-   "bone": "upper_arm_n",
-   "pivot": [
-    10.848837209302326,
-    7.4
-   ],
-   "child": [
-    10.73913043478261,
-    26.3
-   ]
-  },
-  {
    "id": "forearm_n",
    "img": "forearm_n.png",
    "bone": "forearm_n",
@@ -399,6 +353,52 @@
    "angle": 0.0,
    "slot": "hand_n:side",
    "point": -90.0
+  },
+  {
+   "id": "hips",
+   "img": "hips.png",
+   "bone": "pelvis",
+   "pivot": [
+    23.5,
+    11.0
+   ],
+   "angle": 0.0
+  },
+  {
+   "id": "sash_band",
+   "img": "sash_band.png",
+   "bone": "pelvis",
+   "pivot": [
+    17.0,
+    6.0
+   ],
+   "angle": 0.0
+  },
+  {
+   "id": "upper_arm_f",
+   "img": "upper_arm_f.png",
+   "bone": "upper_arm_f",
+   "pivot": [
+    11.75,
+    7.4
+   ],
+   "child": [
+    10.430232558139535,
+    26.3
+   ]
+  },
+  {
+   "id": "upper_arm_n",
+   "img": "upper_arm_n.png",
+   "bone": "upper_arm_n",
+   "pivot": [
+    10.848837209302326,
+    7.4
+   ],
+   "child": [
+    10.73913043478261,
+    26.3
+   ]
   },
   {
    "id": "head",

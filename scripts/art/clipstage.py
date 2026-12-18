@@ -9,7 +9,7 @@
   python scripts/art/clipstage.py publish STAGE --clips edges|changed|A,B [--pixels keep|replace] [--max-seam N] [--apply]
   python scripts/art/clipstage.py render-fam [ID ...]                   companion growth sheets (art/fam/b68/process_b68.py) into a stage
   python scripts/art/clipstage.py publish-fam STAGE [--apply]            publish only the grid cells that moved; every other cell keeps its shipped pixels
-  python scripts/art/clipstage.py check                                  run the character and visual validators
+  python scripts/art/clipstage.py check                                  run the character and visual validators, then the joint-gap census
 
 Rules:
   * Legacy rigs render from the COMMITTED rig/anim-data.json (the authored B54 pose pass and the P04 Death); `anim.export` would regenerate
@@ -29,6 +29,7 @@ Deterministic: the same committed sources give byte-identical stages."""
 import argparse, glob, hashlib, json, os, shutil, subprocess, sys, time
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import joint_gaps  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ART = os.path.join(ROOT, "public", "art"); CH = os.path.join(ROOT, "art", "characters"); STAGE = os.path.join(ROOT, ".art-stage")
@@ -253,6 +254,9 @@ def publish(a):
         out = os.path.join(stage, "publish", s["public"]); man = json.loads(json.dumps(pm))
         for clip in clips:
             im, (fw, fh, ox, oy) = compose(pub, pm, sd, sm, clip, keep); sheet = pm["animations"][clip]["sheet"]; dst = os.path.join(out, sheet)
+            if not clip.startswith(joint_gaps.SKIP):   # Target C1: see-through joint slits (boot/cuff/knee) are closed before anything ships
+                arr = np.array(im.convert("RGBA")); sealed = joint_gaps.seal_sheet(arr, fw, fh, sm["animations"][clip]["frames"])
+                if sealed: im = Image.fromarray(arr); print(f"  {s['public']:16} {clip:14} sealed {sealed} joint px")
             os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, optimize=True)
             man["animations"][clip].update(frame_width=fw, frame_height=fh, origin_px=[ox, oy]); writes.append((dst, os.path.join(pub, sheet)))
             print(f"  {s['public']:16} {clip:14} -> {fw}x{fh} @ {ox},{oy}")
@@ -347,7 +351,7 @@ def main():
     if a.cmd == "list":
         for (h, f), rec in RIGS.items(): print(f"rig   {h:4} {f:5} art/characters/{rec['south']:40} + {rec['dirs']}/<dir> -> public/art/{rec['public']}/<dir>")
         for f, folder in ASTRA.items(): print(f"astra {f:10} art/characters/astra/poses/{f:4} -> public/art/{folder}/<dir>")
-    elif a.cmd == "check": sys.exit(subprocess.call("npm run characters:check", cwd=ROOT, shell=True))
+    elif a.cmd == "check": sys.exit(subprocess.call("npm run characters:check", cwd=ROOT, shell=True) or subprocess.call([sys.executable, os.path.join(ROOT, "scripts", "art", "joint_gaps.py")], cwd=ROOT))
     elif a.cmd == "render-rig": (render_rig if a.dir == "south" else render_dir)(a)
     elif a.cmd == "render-astra": render_astra(a)
     elif a.cmd == "render-fam": render_fam(a)

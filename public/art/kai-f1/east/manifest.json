@@ -346,10 +346,10 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "frame_width": 116,
+   "frame_width": 118,
    "frame_height": 167,
    "origin_px": [
-    39,
+    40,
     167
    ],
    "terminal": "once",
