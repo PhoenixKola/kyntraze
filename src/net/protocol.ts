@@ -10,7 +10,7 @@ export { ROOM_MODES, type RoomMode };
 // P02: 6 - resumable seats (`welcome.resumed` / `resume_refused`, a short lobby reservation), Rival Hunt rooms (`rival`, `tier`), the Bond Arts room rule (`ba`) and per-seat companion choices (`bond`), and `rematch`; snapshots carry each fighter's companion look. Room semantics differ, so an older client or server is refused.
 // B69: 5 - `create` may carry the Mastery Rules flag (`ma`), `room` reports it and snapshots carry each fighter's Mastery view and lifted foes; rules differ per room, so an older client or server is refused.
 // B65: 4 - Astra joined the Rush roster and snapshots carry her extension state and the earned stage; a client without her is refused with "Update required" instead of drawing a hero it does not know.
-export const PROTOCOL_VERSION = 6, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
+export const PROTOCOL_VERSION = 7, MAX_MSG_BYTES = 2048, INPUT_HZ = 60;
 /** a seat's companion choice: growth look 1-3 and an optional Bond Art id (the server re-validates both against the seat's hero and the room) */
 export interface WireBond { look: 1 | 2 | 3; art: string | null }
 export type ResumeRefusal = 'unknown' | 'expired' | 'left' | 'ended';

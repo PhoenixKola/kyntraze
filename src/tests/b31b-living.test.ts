@@ -246,7 +246,7 @@ describe('B31B co-op: one shared world, explicit participation and ownership', (
 
 describe('B31B online: protocol, validation and server authority', () => {
   it('protocol is versioned and carries only the room flag; clients can never submit outcomes', () => {
-    expect(PROTOCOL_VERSION).toBe(6);   // B55 bumped the shared protocol for Odyssey rooms (3); B65 for Astra (4); B69 for Mastery rooms (5); P02 for resume, Rival Hunt and Bond rooms (6)
+    expect(PROTOCOL_VERSION).toBe(7);   // B55 bumped the shared protocol for Odyssey rooms (3); B65 for Astra (4); B69 for Mastery rooms (5); P02 for resume, Rival Hunt and Bond rooms (6); Target D for Kai flight casts, Transcendence and finishers (7)
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', lf: true }))).toMatchObject({ t: 'create', lf: true });
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam' }))).not.toHaveProperty('lf');
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', lf: 'yes' }))).toBeNull();

@@ -11,9 +11,11 @@ import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
 import { beamLength } from './AbilitySystem';
 import { freeAim } from './ApexSystem';
-import { emit, nearest } from './HeroSystem';
+import { emit as heroEmit, nearest } from './HeroSystem';
 import { OD } from '../content/kaiCombat';
 import { FAM_MERGE } from '../content/familiars';
+/** the variant runs inside the per-slot B22 step, after the party loop tags its events: each event carries its fighter's slot here, as kai_finish does */
+const emit = (s: GameState, kind: Parameters<typeof heroEmit>[1], x: number, y: number, n?: number) => { heroEmit(s, kind, x, y, n); const e = s.abilityEvents.at(-1); if (e && s.party) e.slot = s.party.cur; };
 
 const live = (e: Enemy) => e.hp > 0 && !e.part?.role.includes('decoy');
 /** the companion has finished merging into Kai (or there is no companion and the merge time has passed) */
