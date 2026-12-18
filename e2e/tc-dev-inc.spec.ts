@@ -21,7 +21,7 @@ async function shot(page: Page, dir: string, name: string, lift = 0) {
     // baseline builds have no heroScreen: hero feet from heroPose through the camera, lifted to the body middle
     const q = window as unknown as { __KYNT_QA__: { heroPose: () => { x: number; y: number }; scene: () => { cameras: { main: { worldView: { x: number; y: number }; zoom: number } } } } }, h = q.__KYNT_QA__.heroPose(), cam = q.__KYNT_QA__.scene().cameras.main;
     return { x: (h.x - cam.worldView.x) * cam.zoom, y: (h.y - 45 - cam.worldView.y) * cam.zoom }; });
-  const cx = c?.x ?? 640, cy = c?.y ?? 360, clip = { x: Math.max(0, cx - 130), y: Math.max(0, cy - 40 - lift), width: 220, height: 230 + lift };
+  const cx = c?.x ?? 640, cy = c?.y ?? 360, clip = { x: Math.max(0, cx - 170), y: Math.max(0, cy - 120 - lift), width: 340, height: 320 + lift };
   await page.screenshot({ path: join(dir, `${name}.png`), clip });
 }
 test('Stillfire Dragon Incarnation: entry, idle, facings, motion, attacks, expiry', async ({ page }) => {

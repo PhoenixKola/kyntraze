@@ -9,7 +9,8 @@ import type { GameState } from '../../../sim/GameState';
 import type { Facing, HandAnchor } from '../../../assets/kaiAnimation';
 import { FAM_MERGE } from '../../../content/familiars';
 import { Ink } from './ink';
-import { KX } from './kaiTex';
+import { KX, ensureKaiTextures } from './kaiTex';
+import { IncTails } from './incTails';
 import { kaiStyle } from './kaiStyle';
 
 export const INC_NAMES = ['crest', 'ridge', 'ridge2', 'backpair', 'stream', 'talon'] as const;
@@ -38,9 +39,13 @@ export class ApexIncarnation {
   private on = false; private t = 0; private act = -1; private clock = 0; private last = 0; private fresh = true;
   private chain: Pt[] = Array.from({ length: N }, () => ({ x: 0, y: 0 })); private vel: Pt[] = Array.from({ length: N }, () => ({ x: 0, y: 0 }));
   private px = 0; private py = 0; private vx = 0; private vy = 0; private talons: Talon[] = []; private fil = { t: 9, x0: 0, y0: 0, x1: 0, y1: 0 }; private recoil = 0; private fold = 0; private hide = 0;
+  readonly style: 'tails' | 'plates'; private tails: IncTails | null = null;
   private meta: Record<string, PartMeta> = {}; private table: SocketTable | undefined;
   constructor(private readonly scene: Phaser.Scene) {
     this.back = new Ink(scene, 9.85, 40); this.front = new Ink(scene, 10.05, 40);
+    // look: long flowing energy tails (default) or the glass plate set (?inc=plates), so both can be compared in game
+    this.style = typeof location !== 'undefined' && new URLSearchParams(location.search).get('inc') === 'plates' ? 'plates' : 'tails';
+    if (this.style === 'tails') { ensureKaiTextures(scene); this.tails = new IncTails(scene); }
     const m = scene.cache.json.get(INC_META_KEY); if (m && typeof m === 'object') this.meta = m as Record<string, PartMeta>;
     const t = scene.cache.json.get(APEX_SOCKETS_KEY); if (t && typeof t === 'object') this.table = t as SocketTable;
   }
@@ -73,7 +78,7 @@ export class ApexIncarnation {
     this.on = want;
     for (const e of s.abilityEvents) if (e.id > this.last) { this.last = e.id; if (this.on) this.onEvent(e.kind, e.x, e.y, e.tx, e.ty, e.n ?? 0, o); }
     this.drawFilament(dt, s);
-    if (!this.on) { this.skin += (0 - this.skin) * Math.min(1, dt * 10 + (o.dead || p.form !== 3 ? 1 : 0)); this.reveal = 1; this.endInks(); return; }
+    if (!this.on) { this.tails?.hide(); this.skin += (0 - this.skin) * Math.min(1, dt * 10 + (o.dead || p.form !== 3 ? 1 : 0)); this.reveal = 1; this.endInks(); return; }
     this.t += dt;
     // fusion progress from the companion's real state (merge -> gone); with no companion, the same 0.7 s from Overdrive start
     const f = s.fam, merging = f?.mode === 'merge', gone = !f || f.mode === 'gone';
@@ -84,7 +89,7 @@ export class ApexIncarnation {
     const jump = Math.hypot(hero.x - this.px, hero.y - this.py) > 36 * sk.k;
     if (dt > 0) { const nvx = (hero.x - this.px) / dt, nvy = (hero.y - this.py) / dt; this.vx += ((jump ? 0 : nvx) - this.vx) * Math.min(1, dt * 8); this.vy += ((jump ? 0 : nvy) - this.vy) * Math.min(1, dt * 8); }
     this.dbgHero = { x: hero.x, y: hero.y, key: o.srcKey + ':' + o.srcFrame, fw: hero.frame?.cutWidth ?? 0, fh: hero.frame?.cutHeight ?? 0, ox: hero.displayOriginX, oy: hero.displayOriginY, sx: hero.scaleX };
-    this.px = hero.x; this.py = hero.y; if (jump || this.fresh) this.snapChain(sk); this.fresh = false;
+    const snap = jump || this.fresh; this.px = hero.x; this.py = hero.y; if (snap) this.snapChain(sk); this.fresh = false;
     // skin: a point at the sternum that spreads during the merge, a short contraction at the activation, then the full fitted veil
     const a = this.act, contract = a >= 0 && a < 0.14 ? Math.sin((a / 0.14) * Math.PI) : 0, wd = p.odT < 0.9 ? smooth(p.odT / 0.9) : 1;
     this.skin = (a < 0 ? 0.35 + 0.4 * mu : 1 - 0.45 * contract) * (0.45 + 0.55 * wd) * (o.reduced ? 0.85 : 1) * (1 - 0.35 * this.hide);
@@ -95,7 +100,9 @@ export class ApexIncarnation {
     this.recoil = Math.max(0, this.recoil - dt * 4); this.fold += ((s.cast?.kind === 'rift' && !s.cast.released ? 1 : s.cast?.kind === 'signature' ? 0.7 : 0) - this.fold) * Math.min(1, dt * 8);
     this.hide += ((s.cast?.kind === 'reversal' && !s.cast.released ? 1 : 0) - this.hide) * Math.min(1, dt * 14);
     const grow = unfold * wd * (1 - 0.25 * this.fold) * (1 + 0.12 * this.recoil) * (1 - 0.8 * this.hide), A = (o.reduced ? 0.8 : 0.86) * Math.min(1, unfold * 1.5) * (1 - 0.7 * this.hide) * hero.alpha;
-    this.dbgGA = [grow, A, hero.alpha, this.fold, this.hide]; this.drawParts(sk, o, grow, A, dt);
+    this.dbgGA = [grow, A, hero.alpha, this.fold, this.hide];
+    if (this.tails) this.tails.draw({ sk, root: this.root(sk, o.facing), facing: o.facing, dt, clock: this.clock, vx: this.vx, vy: this.vy, grow, a: A / 0.86, reduced: !!o.reduced, snap, fold: this.fold });
+    else this.drawParts(sk, o, grow, A, dt);
     this.drawTalons(dt, sk, hero.alpha);
     this.endInks();
   }
@@ -183,7 +190,8 @@ export class ApexIncarnation {
     for (let i = this.talons.length - 1; i >= 0; i--) {
       const q = this.talons[i]; q.t += dt; const u = q.t / 0.26; if (u >= 1) { this.talons.splice(i, 1); continue; }
       const g = u < 0.3 ? backOut(u / 0.3) : 1 - 0.35 * smooth((u - 0.3) / 0.7), a = (u < 0.15 ? u / 0.15 : 1 - smooth((u - 0.4) / 0.6)) * 0.9;
-      this.aim(this.front, 'talon', q.x, q.y, sk.u * 1.6 * g, q.rot, a * ha, false, { sy: q.side });
+      if (this.tails) this.aim(this.front, 'talon', q.x, q.y, sk.u * 1.8 * g, q.rot, a * ha * 0.9, false, { sy: q.side, blend: 'add', tint: ST.hot });   // tails look: the edge is light, not glass
+      else this.aim(this.front, 'talon', q.x, q.y, sk.u * 1.6 * g, q.rot, a * ha, false, { sy: q.side });
     }
   }
   private ripple(sk: Sock) {   // one controlled pressure ripple at the body, nothing wider than the incarnation's own space
@@ -200,6 +208,6 @@ export class ApexIncarnation {
   debug() { return { on: this.on, act: this.act, skin: this.skin, reveal: this.reveal, sockets: !!this.lastSock, parts: Object.keys(this.meta).length, table: !!this.table, used: this.back.used + this.front.used, sock: this.lastSock && { head: this.lastSock.head, hr: this.lastSock.hr, u: this.lastSock.u, neck: this.lastSock.neck, pelvis: this.lastSock.pelvis, up: this.lastSock.up }, chain0: this.chain[0], hero: this.dbgHero, ga: this.dbgGA }; }
   private dbgGA = [0, 0, 0, 0, 0];
   private dbgHero = { x: 0, y: 0, key: '', fw: 0, fh: 0, ox: 0, oy: 0, sx: 0 };
-  clear() { this.reset(); this.on = false; this.skin = 0; this.reveal = 1; this.fil.t = 9; this.lastSock = null; this.back.begin(); this.front.begin(); this.endInks(); }
-  destroy() { this.back.destroy(); this.front.destroy(); }
+  clear() { this.reset(); this.on = false; this.skin = 0; this.reveal = 1; this.fil.t = 9; this.lastSock = null; this.tails?.hide(); this.back.begin(); this.front.begin(); this.endInks(); }
+  destroy() { this.back.destroy(); this.front.destroy(); this.tails?.destroy(); }
 }

@@ -27,12 +27,29 @@ export const KX = {
   gate: 'kx-gate', node: 'kx-node', streak: 'kx-streak', spark: 'kx-spark', petal: 'kx-petal', crescent: 'kx-crescent', seam: 'kx-seam', spiral: 'kx-spiral', lens: 'kx-lens', shock: 'kx-shock',
   flame: 'kx-flame', bolt: 'kx-bolt', orb: 'kx-orb', band: 'kx-band', seal: 'kx-seal', furnace: 'kx-furnace', shard: 'kx-shard', claw: 'kx-claw', wisp: 'kx-wisp', fracture: 'kx-fracture', wedge: 'kx-wedge', dash: 'kx-dash', beam: 'kx-beam',
   riftShell: 'kx-rift-shell', riftBody: 'kx-rift-body', riftCore: 'kx-rift-core', riftSplit: 'kx-rift-split',
+  tailBody: 'kx-tail-body', tailGlow: 'kx-tail-glow',
 } as const;
 export const RIM_R: Record<string, number> = { [KX.rimS]: 60, [KX.rimM]: 124, [KX.rimL]: 250, [KX.arcs]: 120, [KX.ticks]: 120, [KX.lens]: 120, [KX.shock]: 124, [KX.seal]: 120, [KX.furnace]: 248, [KX.disc]: 128 };
 /** the rim texture whose native line width reads ~2.5 px at this on-screen radius */
 export const rimFor = (r: number) => (r < 90 ? KX.rimS : r < 180 ? KX.rimM : KX.rimL);
 
 export function ensureKaiTextures(scene: Phaser.Scene) {
+  // Stillfire incarnation tails (drawn on a Rope, root at x = 0, tip at x = w; the width taper is geometry). Glow: a soft cross-section only.
+  make(scene, KX.tailGlow, 64, 64, (c) => { for (let y = 0; y < 64; y++) { const v = (y + 0.5) / 32 - 1; c.fillStyle = rgba(Math.exp(-((v / 0.5) ** 2)) * (1 - v * v)); c.fillRect(0, y, 64, 1); } });
+  // body: translucent energy fill, brighter rims (the cloak outline) and long wavering streaks that run root to tip
+  make(scene, KX.tailBody, 256, 64, (c) => {
+    const img = c.createImageData(256, 64);
+    for (let x = 0; x < 256; x++) {
+      const t = x / 256;
+      for (let y = 0; y < 64; y++) {
+        const v = (y + 0.5) / 32 - 1, av = Math.abs(v), edge = av > 0.97 ? 0 : Math.min(1, (1 - av) / 0.08);
+        let a = 0.2 + 0.12 * (1 - av * av) + 0.8 * Math.exp(-(((av - 0.84) / 0.07) ** 2));
+        for (let k = 0; k < 5; k++) { const c0 = -0.6 + k * 0.3 + 0.12 * Math.sin(t * TAU * (1 + k * 0.5) + k * 1.7), w = 0.035 + 0.02 * hash(k); a += 0.22 * Math.exp(-(((v - c0) / w) ** 2)) * (0.5 + 0.5 * Math.sin(t * TAU * (2 + k) + k)); }
+        const i = (y * 256 + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * Math.min(1, a) * edge);
+      }
+    }
+    c.putImageData(img, 0, 0);
+  });
   make(scene, KX.glow, 128, 128, (c) => radial(c, 64, 64, 64, [[0, 1], [0.18, 0.7], [0.45, 0.24], [0.75, 0.06], [1, 0]]));
   // interior falloff of an area marker: nearly empty centre, rising toward the rim, gone at the rim line (the rim is a separate sprite)
   make(scene, KX.disc, 256, 256, (c) => radial(c, 128, 128, 128, [[0, 0.05], [0.55, 0.1], [0.85, 0.32], [0.97, 0.55], [1, 0]]));
