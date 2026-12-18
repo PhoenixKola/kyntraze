@@ -572,6 +572,75 @@
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
+  },
+  "FlyStrike": {
+   "sheet": "sheets/kai_north_flystrike.png",
+   "frames": 4,
+   "fps": 10,
+   "loop": false,
+   "duration_s": 0.4,
+   "blender_action": "FlyStrike",
+   "events": {
+    "b0": 0,
+    "b1": 1,
+    "b2": 2,
+    "b3": 3
+   },
+   "frame_width": 93,
+   "frame_height": 174,
+   "origin_px": [
+    47.0,
+    172.0
+   ],
+   "source": "art/p03/poses/kai-f1/north (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyBrace": {
+   "sheet": "sheets/kai_north_flybrace.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyBrace",
+   "events": {},
+   "frame_width": 87,
+   "frame_height": 149,
+   "origin_px": [
+    43.0,
+    147.0
+   ],
+   "source": "art/p03/poses/kai-f1/north (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyThrow": {
+   "sheet": "sheets/kai_north_flythrow.png",
+   "frames": 6,
+   "fps": 10,
+   "loop": true,
+   "duration_s": 0.6,
+   "blender_action": "FlyThrow",
+   "events": {},
+   "frame_width": 92,
+   "frame_height": 153,
+   "origin_px": [
+    39.0,
+    151.0
+   ],
+   "source": "art/p03/poses/kai-f1/north (P03 ImageGen key poses, posekit.py)"
+  },
+  "FlyDive": {
+   "sheet": "sheets/kai_north_flydive.png",
+   "frames": 3,
+   "fps": 12,
+   "loop": false,
+   "duration_s": 0.25,
+   "blender_action": "FlyDive",
+   "events": {},
+   "frame_width": 98,
+   "frame_height": 124,
+   "origin_px": [
+    44.0,
+    122.0
+   ],
+   "source": "art/p03/poses/kai-f1/north (P03 ImageGen key poses, posekit.py)"
   }
  }
 }

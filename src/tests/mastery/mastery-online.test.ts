@@ -29,7 +29,7 @@ const lastSnap = (c: { msgs: Msg[] }) => [...c.msgs].reverse().find(m => m.t ===
 
 describe('B69 Mastery online: protocol, server authority, snapshots', () => {
   it('protocol v6 (Mastery from v5): the flag parses strictly, a v5 client is refused', async () => {
-    expect(PROTOCOL_VERSION).toBe(6);
+    expect(PROTOCOL_VERSION).toBe(7);
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: true }))).toMatchObject({ ma: true });
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: 'yes' }))).toBeNull();
     expect(parseClient(JSON.stringify({ t: 'create', hero: 'kai', mode: 'classic', arena: 'gloam', ma: false }))).not.toHaveProperty('ma');
