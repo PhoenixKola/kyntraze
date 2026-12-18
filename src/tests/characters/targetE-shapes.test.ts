@@ -10,6 +10,8 @@ import { soraShapes as S2 } from '../../game/render/te/soraShapes';
 import { ASH_E, ASH_R, ASH_V } from '../../content/renEclipse';
 import { REN_V } from '../../content/renCombat';
 import { renShapes as S } from '../../game/render/te/renShapes';
+import { vexShapes as S3 } from '../../game/render/te/vexShapes';
+import { VEX1_V, VEX2_E } from '../../content/vexCombat';
 
 /* Target Pass E, read-only: every footprint the presenters draw comes from the same numbers the sim resolves with. Real casts through Simulation.step;
    the sim publishes each resolved area (hx.rings / b22 area events) and the presentation shape at that event must equal it. Nothing here changes a rule. */
@@ -171,5 +173,85 @@ describe('Pass E Sora: drawn footprints equal the resolved ones', () => {
     expect(line.n! / 2).toBe(S2.ultBeam.halfWidth); expect(Math.hypot(line.x2! - line.x, line.y2! - line.y)).toBeCloseTo(S2.ultBeam.length, 6);
     expect(Math.abs(line.at - start.at - S2.ultBeam.fireAt)).toBeLessThan(DT * 1.5); expect(Math.abs(lock.at - start.at - S2.ultBeam.lockAt)).toBeLessThan(DT * 1.5);
     expect(b22.filter(e => e.kind === 'ult_beam' && (e.n ?? 0) > 1).length).toBe(1);
+  });
+});
+
+function vex(form: 0 | 1 | 2, foes: Array<[number, number]>) {
+  const sim = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'vex', heroForm: true, vexForms: [true, true] }), s = sim.state; s.spawnTimer = 1e9; s.nextFlanker = 1e9;
+  const p = s.player; p.x = 1100; p.y = 800; p.attackClock = 1e9; p.hp = p.maxHp = 1e6; p.form = form; p.drive = 100; p.aimX = 1; p.aimY = 0;
+  s.enemies = foes.map(([x, y], i) => mob(100 + i, x, y)); return { sim, s };
+}
+/** like recordSora, over Vex's live fields */
+function recordVex(sim: Simulation, sec: number, input: (k: number) => InputState) {
+  const seenE = new Set<number>(), seenR = new Set<number>(), seenB = new Set<number>(), ev: Array<AbilityEvent & { at: number }> = [], rings: Ring[] = [], b22: Array<{ kind: string; x: number; y: number; n?: number; x2?: number; y2?: number; at: number }> = [], fields = new Map<string, { r: number; d: number[]; tier: number }>();
+  for (let k = 0; k < Math.round(sec / DT); k++) {
+    sim.step(DT, input(k)); const s = sim.state; s.player.hp = s.player.maxHp;
+    for (const e of s.abilityEvents) if (!seenE.has(e.id)) { seenE.add(e.id); ev.push({ ...e, at: s.time }); }
+    for (const r of s.hx.rings) if (!seenR.has(r.id)) { seenR.add(r.id); rings.push({ x: r.x, y: r.y, r: r.r, kind: r.kind }); }
+    for (const e of s.b22.ev) if (!seenB.has(e.id)) { seenB.add(e.id); b22.push({ ...e, at: s.time }); }
+    for (const f of s.hx.vf ?? []) if (!fields.has(f.k)) fields.set(f.k, { r: f.r, d: [...f.d], tier: f.tier });
+  }
+  return { ev, rings, b22, fields };
+}
+const VEX_CROWD: Array<[number, number]> = [[1200, 800], [1230, 770], [1230, 830], [1270, 800], [1300, 760], [1300, 840]];
+
+describe('Pass E Vex: drawn footprints equal the resolved ones', () => {
+  for (const sr of [1, 1.3]) it(`Oathbreaker Seal: each drawn burst is the resolved wave at sphereRadius ${sr}`, () => {
+    const { sim, s } = vex(0, VEX_CROWD); s.mods.sphereRadius = sr; const { b22 } = recordVex(sim, 3.6, press({ sphere: true }));
+    const blasts = b22.filter(e => e.kind === 'seal_blast'); expect(blasts.length).toBeGreaterThan(0);
+    for (const e of blasts) expect(e.n).toBeCloseTo(S3.sealWave(sr, s.b22.branches), 9);
+  });
+
+  for (const sr of [1, 1.3]) it(`Oath of Ruin: every seal's radius and rupture clock at sphereRadius ${sr}`, () => {
+    const { sim, s } = vex(1, VEX_CROWD); s.mods.sphereRadius = sr; const { fields, ev, rings } = recordVex(sim, 3, press({ sphere: true }));
+    const f = fields.get('seal')!, n = f.tier, cast = ev.find(e => e.kind === 'vex_r_cast')!; expect(f.r).toBeCloseTo(S3.sealR(0, n, sr), 9);
+    const er = ev.filter(e => e.kind === 'vex_r_erupt'); expect(er.length).toBe(n);
+    for (const e of er) { const i = e.n! & 31; expect(Math.abs(e.at - cast.at - S3.sealAt(i))).toBeLessThan(DT * 1.5); expect(rings.filter(r => near(r, e)).some(r => Math.abs(r.r - S3.sealR(i, n, sr)) < 1e-6)).toBe(true); }
+  });
+
+  for (const bw of [1, 1.25]) it(`Dimensional Severance: the drawn tear uses the field's own endpoints and width at beamWidth ${bw}`, () => {
+    const { sim, s } = vex(2, VEX_CROWD); s.mods.beamWidth = bw; const { fields, ev, b22 } = recordVex(sim, 2.4, press({ beam: true }));
+    const f = fields.get('sever')!, warn = ev.find(e => e.kind === 'vex_e_warn')!, cut = ev.find(e => e.kind === 'vex_e_cut' && (e.n! & 4))!;
+    expect((warn.n! & 0xff) === (Math.round(f.r) & 0xff)).toBe(true); expect(S3.severHalf(f.r, -1)).toBeCloseTo(f.r / 2, 9);
+    expect(Math.hypot(warn.tx! - f.d[0], warn.ty! - f.d[1])).toBeLessThan(1e-6);
+    expect(Math.abs(cut.at - warn.at - S3.severCutAt)).toBeLessThan(DT * 1.5); expect(S3.severCutAt).toBe(VEX2_E.warn);
+    const sv = b22.find(e => e.kind === 'sever')!; expect(Math.hypot(sv.x2! - f.d[0], sv.y2! - f.d[1])).toBeLessThan(1e-6);
+  });
+
+  for (const sr of [1, 1.3]) it(`Domain of the Exile radius at sphereRadius ${sr}`, () => {
+    const { sim, s } = vex(2, VEX_CROWD); s.mods.sphereRadius = sr; const { fields } = recordVex(sim, 1, press({ sphere: true }));
+    expect(fields.get('domain')!.r).toBeCloseTo(S3.domainR(sr), 9);
+  });
+
+  it('Event Horizon: every tier eruption and shock radius matches the published ring', () => {
+    for (const hold of [0.2, VEX1_V.stages[0] + 0.1, VEX1_V.stages[1] + 0.1, VEX1_V.stages[2] + 0.1]) {
+      const { sim } = vex(2, VEX_CROWD); const holdF = Math.round(hold / DT);
+      const { ev, rings } = recordVex(sim, hold + 2.5, k => idle(k === 0 ? { sig: true, sigHeld: true } : k < holdF ? { sigHeld: true } : {}));
+      const pulses = ev.filter(e => e.kind === 'vex_v_pulse' && ((e.n! >> 20) & 3) === 2); expect(pulses.length).toBeGreaterThan(0);
+      for (const e of pulses) { const n = e.n!, pub = rings.filter(r => near(r, e)).map(r => r.r); expect(pub.some(r => Math.abs(r - S3.horizonPulseR((n >> 5) & 7, n & 31)) < 1e-6)).toBe(true); }
+    }
+  });
+
+  it('Abyssal Fang: the committed lane never reaches past its tier reach', () => {
+    for (const hold of [0.2, VEX1_V.stages[1] + 0.1, VEX1_V.stages[2] + 0.1]) {
+      const { sim, s } = vex(1, [[1500, 800]]); const holdF = Math.round(hold / DT); let seen: { tier: number; len: number } | null = null;
+      for (let k = 0; k < Math.round((hold + 1) / DT); k++) { sim.step(DT, idle(k === 0 ? { sig: true, sigHeld: true } : k < holdF ? { sigHeld: true } : {})); const a = s.hx.act; if (a?.act === 'abyssal_fang' && a.released && !seen) seen = { tier: a.tier ?? 0, len: Math.hypot(a.tx - a.sx, a.ty - a.sy) }; }
+      expect(seen).toBeTruthy(); expect(seen!.len).toBeLessThanOrEqual(S3.fangReach(seen!.tier) + 1e-6);
+    }
+  });
+
+  for (const form of [0, 1, 2] as const) it(`Judgment of the Exile (form ${form}): marks at 0.3 s, one cut per mark from 0.9 s every 0.12 s, capped at 6`, () => {
+    const crowd: Array<[number, number]> = [...VEX_CROWD, [1180, 700], [1180, 900], [1340, 700]];
+    const { sim, s } = vex(form, crowd); s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max;
+    const { b22 } = recordVex(sim, 2.4, press({ sphere: true }));
+    const start = b22.find(e => e.kind === 'ult_start')!, marks = b22.find(e => e.kind === 'ult_mark')!, cuts = b22.filter(e => e.kind === 'ult_judge');
+    expect(Math.abs(marks.at - start.at - S3.ultMarkAt)).toBeLessThan(DT * 1.5); expect(marks.n).toBe(S3.ultCap); expect(cuts.length).toBe(S3.ultCap);
+    cuts.forEach((e, i) => expect(Math.abs(e.at - start.at - S3.ultCutAt(i))).toBeLessThan(DT * 1.5));
+  });
+
+  it('Judgment of the Exile with nobody in range: no marks, no cuts', () => {
+    const { sim, s } = vex(0, [[2000, 800]]); s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max;
+    const { b22 } = recordVex(sim, 2, press({ sphere: true }));
+    expect(b22.some(e => e.kind === 'ult_start')).toBe(true); expect(b22.find(e => e.kind === 'ult_mark')!.n ?? 0).toBe(0); expect(b22.filter(e => e.kind === 'ult_judge').length).toBe(0);
   });
 });
