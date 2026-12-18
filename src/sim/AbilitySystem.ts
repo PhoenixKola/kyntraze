@@ -14,6 +14,7 @@ import { crucibleR, flareE, isKitKind, kaiMoveScale, updateKaiKit } from './KaiK
 import { STRIKES } from '../content/kaiKit';
 import { SIG } from '../content/kaiCombat';
 import { updateKaiCombat } from './KaiCombat';
+import { airCastAllowed } from './flightPolicy';
 
 const EVENT_CAP = 24;
 function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number) {
@@ -115,7 +116,7 @@ export function startAbility(s: GameState, key: 'beam' | 'sphere'): boolean {
   if (s.hero !== 'kai') return key === 'beam' ? heroStartE(s) : heroStartR(s);
   const p = s.player;
   if (key === 'sphere' && s.cast?.kind === 'reversal' && !s.cast.released && s.cast.t > STRIKES.escapeAfter + 0.3) { s.cast.nextAt = -1; return false; }   // R again ends the chain
-  if (s.phase !== 'running' || s.cinema || s.cast || p.dashRemaining > 0 || p.hp <= 0) return false;
+  if (s.phase !== 'running' || s.cinema || s.cast || p.dashRemaining > 0 || p.hp <= 0 || !airCastAllowed(s, key === 'beam' ? 'e' : 'r')) return false;
   if (p.form === 1) return key === 'beam' ? flareE(s) : crucibleR(s);   // B22: Rising Flare / Sunfall Crucible own E / R in Flarebound
   if (p.form === 3) return key === 'beam' ? startRift(s) : startReversal(s);   // B13: Silver Rift / Instinct Reversal own E / R in Stillfire Apex
   // B12: in Cometheart the E / R keys fire Dragonfang Rush / Cometbreaker Cannon (own cooldowns); Base / Flarebound keep Fracture Lance / Nova Bloom untouched

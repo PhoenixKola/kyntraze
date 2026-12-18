@@ -3,10 +3,13 @@ import { overdriveOf, registeredCombatInput, registeredOdGain } from './HeroOver
 import { heroSignature } from './HeroSystem';
 import type { AbilityEventKind, Cast, Enemy, GameState, InputState } from './GameState';
 import { AUTO, FLY, MELEE, OD, SHIFT, SIG, type Beat, type SigForm } from '../content/kaiCombat';
+import { TRANSCEND } from '../content/kaiTranscendence';
 import { formChoices } from './FormSystem';
 import { cancelCast } from './AbilitySystem';
 import { isBoss } from '../content/enemies';
-import { blocked, slideMove } from './CollisionSystem';
+import { blocked, ejectFromSolids, slideMove } from './CollisionSystem';
+import { airCastAllowed, flightBusy } from './flightPolicy';
+import { featContact, tryTranscend, updateTranscendFeats } from './kaiTranscendence';
 import { damageEnemy } from './CombatSystem';
 import { normalize } from '../core/Math';
 import { faceOf, fistWorld } from './AbilitySystem';
@@ -58,7 +61,7 @@ function aimDir(s: GameState) { const fa = freeAim(s); return fa ? { x: fa.x, y:
 
 export function startSignature(s: GameState): boolean {
   const p = s.player;
-  if (s.hero !== 'kai' || !sigReady(s) || s.phase !== 'running' || s.cinema || s.cast || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0) return false;
+  if (s.hero !== 'kai' || !sigReady(s) || s.phase !== 'running' || s.cinema || s.cast || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0 || !airCastAllowed(s, 'v')) return false;
   const d = aimDir(s);
   s.cast = { id: s.nextId++, kind: 'signature', face: faceOf(d.x, d.y), t: 0, dirX: d.x, dirY: d.y, form: p.form, released: false, pulses: 0, len: 0, tx: p.x, ty: p.y, sx: p.x, sy: p.y, hits: [], dur: SIG.maxHold + 2, charge: 0, tier: 0, rt: 0 };
   emit(s, 'sig_charge', p.x, p.y, p.form); return true;
@@ -96,6 +99,7 @@ function contact(s: GameState, c: Cast, f: SigForm): boolean {
   if (!prim) { emit(s, 'sig_miss', palm.x, palm.y, f); p.sigCd = Math.min(p.sigCd, 8); return false; }   // a miss only costs a short lockout, not the full cooldown
   const hit = (f === 1 ? SIG.flare.hit : f === 2 ? SIG.comet.hit : SIG.still.hit) * q, hp0 = prim.hp;
   damageEnemy(s, prim, hit, { slot: 'none' });
+  if (f === 3 && tier >= TRANSCEND.palmTier) featContact(s, prim, hp0);
   c.tx = prim.x; c.ty = prim.y;   // the effects centre on what was actually struck
   if (prim.hp < hp0 || prim.hp <= 0) emit(s, 'sig_hit', prim.x, prim.y, tier | (f << 3));
   else emit(s, 'sig_block', prim.x, prim.y, f);
@@ -169,6 +173,7 @@ export function updateKaiCombat(s: GameState, dt: number) {
   p.sigCd = Math.max(0, p.sigCd - dt);   // ticks in live sim time, in every form
   if (p.odT > 0) { p.odT -= dt; if (p.odT <= 0 || p.form < 1) { p.odT = 0; emit(s, 'od_end', p.x, p.y, p.form); } }
   const c = s.cast; if (c && c.kind === 'signature') updateSignatureCast(s, c, dt);
+  updateTranscendFeats(s);
   updateFlight(s, dt);
 }
 
@@ -177,16 +182,16 @@ function updateFlight(s: GameState, dt: number) {
   const p = s.player, f = p.form as 1 | 2 | 3, held = s.flyHeld;
   p.flyCd = Math.max(0, p.flyCd - dt); p.flyHold = held ? p.flyHold + dt : 0;
   if (p.flyT === 0) { p.air = Math.max(0, p.air - dt * 8); }
-  const busy = !!s.cast || !!s.cinema || p.hp <= 0 || p.form < 1 || !!s.b22.ult.act;
+  const busy = flightBusy(s);   // Pass D2: an air-mode cast keeps the flight (see flightPolicy.ts)
   if (p.flyT === 0) {
-    if (!busy && held && p.flyHold >= FLY.holdToLift && p.flyCd <= 0 && p.drive >= FLY.minDrive && p.dashRemaining <= 0) { p.flyT = 0.001; emit(s, 'fly_start', p.x, p.y, f); }
+    if (!busy && !s.cast && held && p.flyHold >= FLY.holdToLift && p.flyCd <= 0 && p.drive >= FLY.minDrive && p.dashRemaining <= 0) { p.flyT = 0.001; emit(s, 'fly_start', p.x, p.y, f); }
     return;
   }
   const spec = FLY.form[f] ?? FLY.form[1];
   p.flyT += dt; p.air += (1 - p.air) * Math.min(1, dt * spec.rise); p.drive = Math.max(0, p.drive - spec.drain * dt);
   if (!held || p.flyT > FLY.maxT || p.drive < 8 || busy) {
-    const dive = !busy && p.flyT >= FLY.slamMinT;
-    p.flyT = 0; p.flyCd = FLY.cooldown; p.flyHold = 0; p.flyOn = false;
+    const dive = !busy && !s.cast && p.flyT >= FLY.slamMinT;   // a cast still running in the air lands quietly: one action, never a slam on top of it
+    p.flyT = 0; p.flyCd = FLY.cooldown; p.flyHold = 0; p.flyOn = false; ejectFromSolids(p);
     if (dive) { area(s, p.x, p.y, FLY.slam.r, p.qDamage * s.mods.formPower * FLY.slam.dmg, FLY.slam.push); p.invulnerable = Math.max(p.invulnerable, 0.15); }
     emit(s, 'fly_land', p.x, p.y, (dive ? 1 : 0) | (f << 1));
   }
@@ -229,6 +234,6 @@ export function kaiCombatInput(s: GameState, input: InputState, prev: { sig: boo
   s.sigHeld = !!input.sigHeld; s.flyHeld = flyIntent(s, input);
   if (input.sigAbort) cancelSignature(s);
   else if (sigDown && !prev.sig) startSignature(s);
-  if (odDown && !prev.od) startOverdrive(s);
+  if (odDown && !prev.od) { if (s.player.odT > 0) tryTranscend(s); else startOverdrive(s); }   // Pass D3: a fresh G during a running Overdrive asks for Transcendence (refusals spend nothing)
   return { sig: sigDown, od: odDown };
 }

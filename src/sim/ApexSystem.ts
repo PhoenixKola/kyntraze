@@ -7,6 +7,8 @@ import { blocked, slideMove } from './CollisionSystem';
 import { damageEnemy } from './CombatSystem';
 import { beamOrigin, faceOf } from './AbilitySystem';
 import { normalize } from '../core/Math';
+import { featContact, featEvade } from './kaiTranscendence';
+import { TRANSCEND } from '../content/kaiTranscendence';
 
 function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number) {
   s.abilityEvents.push({ id: s.nextId++, kind, x, y, n });
@@ -95,6 +97,7 @@ function riftPulse(s: GameState, c: Cast) {
     if (along < -e.radius || along > c.len + e.radius) continue;
     if (Math.abs(ex * -c.dirY + ey * c.dirX) > hw + e.radius) continue;
     const hp0 = e.hp; damageEnemy(s, e, dmg); hits++; if (c.chain && (e.hp < hp0 || e.hp <= 0)) c.chain.hit = true;
+    if (t >= TRANSCEND.riftTier) featContact(s, e, hp0);
     if (s.mods.beamDrive > 0) s.player.drive = Math.min(100, s.player.drive + s.mods.beamDrive * s.mods.driveGain);
     if (e.hp > 0 && !isBoss(e.kind)) slideMove(e, c.dirX * 220, c.dirY * 220, 1 / 60);
   }
@@ -227,5 +230,5 @@ export function tryPerfectEvasion(s: GameState, from?: { x: number; y: number })
     if (safeSpot(s, x, y, p)) { p.x = x; p.y = y; break; }
   }
   p.evadeCooldown = EVASION.cooldown; p.invulnerable = Math.max(p.invulnerable, EVASION.iframes);
-  emit(s, 'evasion', ox, oy); return true;
+  featEvade(s); emit(s, 'evasion', ox, oy); return true;
 }

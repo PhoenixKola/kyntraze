@@ -7,6 +7,7 @@ import { damageEnemy } from './CombatSystem';
 import { normalize } from '../core/Math';
 import { faceOf, punchOrigin } from './AbilitySystem';
 import { freeAim } from './ApexSystem';
+import { airCastAllowed } from './flightPolicy';
 
 export interface KShot { id: number; x: number; y: number; vx: number; vy: number; ttl: number; dmg: number; hand: 0 | 1; ang: number }
 export interface Clone { tid?: number; id: number; x: number; y: number; hp: number; maxHp: number; life: number; maxLife: number; atk: number; dmg: number; face: Face; moving: boolean; hitCd: Record<number, number>; flash: number; swing: number; radius: number }
@@ -39,7 +40,7 @@ export function kaiCastReady(s: GameState): boolean { const p = s.player; return
 
 /* ------------------------------------------------------------------ Q (form-keyed) */
 export function kaiQ(s: GameState): boolean {
-  const p = s.player; if (p.qCooldown > 0 || !kaiCastReady(s)) return false;
+  const p = s.player; if (p.qCooldown > 0 || !kaiCastReady(s) || !airCastAllowed(s, 'q')) return false;
   const k = kitOf(s);
   if (p.form === 0) { p.qCooldown = SURGE.cooldown; k.surge = SURGE.duration; k.surgeForm = 0; emit(s, 'surge_start', p.x, p.y); return true; }
   if (p.form === 1) {

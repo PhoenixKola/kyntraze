@@ -10,6 +10,8 @@ import { damageEnemy } from './CombatSystem';
 import { hasLegacyRushKit } from './heroProgress';
 import { emit, nearest } from './HeroSystem';
 import { freeAim } from './ApexSystem';
+import { airCastAllowed } from './flightPolicy';
+import { updateTranscendence } from './kaiTranscendence';
 
 const alive = (e: Enemy) => e.hp > 0;
 /** The timeline of a registered hero's ultimate: duration by form, an optional start hook and one update per tick (the shipped four stay in the chain below). Everything it does must be bounded and deterministic. */
@@ -31,7 +33,7 @@ const aimOf = (s: GameState, range: number) => {
   return normalize(p.aimX, p.aimY);
 };
 export function startUltimate(s: GameState): boolean {
-  if (!ultReady(s) || s.phase !== 'running' || s.cinema || s.player.hp <= 0 || s.player.dashRemaining > 0 || s.hx.act || s.cast) return false;
+  if (!ultReady(s) || s.phase !== 'running' || s.cinema || s.player.hp <= 0 || s.player.dashRemaining > 0 || s.hx.act || s.cast || !airCastAllowed(s, 'ult')) return false;
   const p = s.player, d = aimOf(s, 600), def = ULTIMATES[s.hero];
   const tl = TIMELINES.get(s.hero), dur = tl ? tl.dur(s) : s.hero === 'kai' ? 2.5 : s.hero === 'ren' ? 2.4 : s.hero === 'sora' ? 2.6 : 2.2;
   const t = nearest(s, 380); const tx = t?.x ?? p.x + d.x * 180, ty = t?.y ?? p.y + d.y * 180;
@@ -43,6 +45,7 @@ const ultHit = (s: GameState, e: Enemy, dmg: number) => damageEnemy(s, e, isBoss
 export function updateUltimate(s: GameState, dt: number) {
   const u = s.b22.ult; u.cd = Math.max(0, u.cd - dt); const a = u.act; if (!a) return;
   const p = s.player, before = a.t; a.t += dt; const at = (x: number) => before < x && a.t >= x, rel = (kind: string, n: number) => { emit(s, 'ult_release', p.x, p.y, n); b22Emit(s.b22, kind, a.tx, a.ty, { n }); };
+  if (a.variant === 'transcendence') { updateTranscendence(s, a, before); return; }   // Pass D3: Kai's hidden variant owns its own fixed timeline and its end
   const tl = TIMELINES.get(s.hero);
   if (tl) tl.update(s, a, dt, before);
   else if (s.hero === 'kai') {
