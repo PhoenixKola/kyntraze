@@ -12,6 +12,7 @@ const start = async (page: Page, rival: string, tier = 'standard') => {
 };
 for (const rival of ['vaelor', 'ilyra', 'draeven']) {
   test(`${rival}: warm-up, intro, duel, phases`, async ({ page }) => {
+    test.setTimeout(150_000);   // the phase sweep alone may watch the duel for 40 s
     const errs: string[] = []; page.on('pageerror', e => errs.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/favicon|404/i.test(m.text())) errs.push(m.text()); });
     await start(page, rival); await page.waitForTimeout(1200);
     await patch(page, 's.player.hp = s.player.maxHp = 1e6;');

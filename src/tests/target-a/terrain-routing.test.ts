@@ -54,9 +54,10 @@ describe('Target A6: ordinary foes route around solid props', () => {
     expect(reached).toBeGreaterThan(0); expect(reached).toBeLessThan(360);
   });
 
-  it('every melee/shield foe reaches its target around every prop of every shipped arena, from every side', () => {
-    let cases = 0;
-    for (const arena of ARENAS_ALL) for (const kind of ['pursuer', 'bruiser', 'flanker', 'aegis', 'citadel_bulwark', 'phase_harrier'] as MobKind[]) obstaclesOf(ARENAS[arena].solids).forEach(o => {
+  // one case per arena: a single 40 s synchronous test starved the worker's progress RPC under a loaded parallel run
+  let cases = 0;
+  it.each(ARENAS_ALL)('every melee/shield foe reaches its target around every prop of %s, from every side', arena => {
+    for (const kind of ['pursuer', 'bruiser', 'flanker', 'aegis', 'citadel_bulwark', 'phase_harrier'] as MobKind[]) obstaclesOf(ARENAS[arena].solids).forEach(o => {
       for (const [sx, sy] of SIDES) {
         const { sim, s } = world(arena), r = ENEMIES[kind].radius, { ex, ey, px, py } = across(o, sx, sy, r);
         if (blocked(ex, ey, r) || blocked(px, py, 20)) continue;
@@ -65,11 +66,11 @@ describe('Target A6: ordinary foes route around solid props', () => {
         expect(best, `${arena} ${kind} around ${o.x},${o.y} from ${sx},${sy}`).toBeLessThan(kind === 'phase_harrier' ? 250 : 120);   // the harrier slows to a creep inside 240 px by design
       }
     });
-    expect(cases).toBeGreaterThan(800);
-  }, 120000);
+  }, 60000);
+  it('the melee routing sweep covered every shipped placement', () => expect(cases).toBeGreaterThan(800));
 
-  it('bolt casters walk to a clear line of fire inside their range; ranged realm foes reach their range', () => {
-    for (const arena of ARENAS_ALL) for (const kind of ['ranged', 'cantor', 'sky_lancer', 'halo_scribe', 'singularity_husk', 'rift_mimic'] as MobKind[]) obstaclesOf(ARENAS[arena].solids).forEach(o => {
+  it.each(ARENAS_ALL)('bolt casters walk to a clear line of fire inside their range on %s; ranged realm foes reach their range', arena => {
+    for (const kind of ['ranged', 'cantor', 'sky_lancer', 'halo_scribe', 'singularity_husk', 'rift_mimic'] as MobKind[]) obstaclesOf(ARENAS[arena].solids).forEach(o => {
       for (const [sx, sy] of SIDES) {
         const { sim, s } = world(arena), d = ENEMIES[kind], { ex, ey, px, py } = across(o, sx, sy, d.radius);
         if (blocked(ex, ey, d.radius) || blocked(px, py, 20)) continue;
@@ -78,7 +79,7 @@ describe('Target A6: ordinary foes route around solid props', () => {
         expect(ok, `${arena} ${kind} around ${o.x},${o.y} from ${sx},${sy}`).toBe(true);
       }
     });
-  }, 120000);
+  }, 60000);
 
   it('a long wall (the Gloam freight pod, 180 px) is walked around by the shorter end', () => {
     const { sim, s } = world('gloam'), pod = obstaclesOf(ARENAS.gloam.solids)[1], cy = pod.y + pod.h / 2;

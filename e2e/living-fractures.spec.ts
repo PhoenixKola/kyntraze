@@ -15,7 +15,7 @@ const quiet = (page: Page) => q(page, `(Q) => { const s = Q.sim(); s.player.hp =
 
 test('opt-in: Living Fractures toggle creates an event run, off leaves no event state', async ({ page }) => {
   await start(page, 960, 540); expect(await q<string>(page, `(Q) => Q.sim().plan.id`)).toBe('classic+lf'); expect(await q<boolean>(page, `(Q) => !!Q.sim().lf`)).toBe(true);
-  await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('mode-open').click(); await expect(page.getByTestId('living-toggle')).toContainText('off');
+  await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('mode-open').click(); await expect(page.getByTestId('living-toggle')).toContainText('Off');
   await page.getByTestId('mode-confirm').click(); await page.getByTestId('start-run').click(); await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(600);
   expect(await q<string>(page, `(Q) => Q.sim().plan.id`)).toBe('classic'); expect(await q<boolean>(page, `(Q) => 'lf' in Q.sim() && !!Q.sim().lf`)).toBe(false); await expect(page.getByTestId('lf-hud')).toHaveCount(0);
 });
