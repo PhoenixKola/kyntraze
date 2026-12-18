@@ -33,7 +33,7 @@ Range 93b8772..HEAD on main, one commit per item. This pass works through the tw
 ### 3. HUD
 - The level, experience and form labels are one size larger.
 - Legendary Recipes folds to a one-line chip ("LEGENDARY RECIPES 3") until the first ingredient lands, then opens into the list.
-- **Not done:** I did not restyle the ability bar and the top banner to share one frame. At 720p they read cleanly, and this is a taste call I would rather make with you.
+- **Follow-up:** the ability row now sits on the chronometer's plate turned upside down (same glass, same slant, flush with the bottom edge), so the top and bottom of the HUD read as one set.
 
 ### 4. Floors
 - Gloam and Ashen get slow-breathing light pools in each arena's own colour (teal, ember) on the centre platform, the lane ends and the landmarks.
@@ -82,7 +82,7 @@ Kills no longer kick the shared camera in a party; heavy hits and bosses still d
 
 ### 12. Repo size
 - Removed 55 art files that nothing loads (2.9 MB) and rebuilt the five Rush packs that held them. Those packs went from 31.8 MB to 29.3 MB.
-- **Not done:** the git history is 3.4 GB. Shrinking it means rewriting history and force-pushing main, which this project does not allow. It stays a decision for release time.
+- **Follow-up (with the owner's go):** every `review/` folder and every file already deleted from main was stripped from history with git-filter-repo, then main was force-pushed. The pack went from 3.12 GiB to 2.48 GiB. Commit hashes changed. The pre-rewrite repo is in `kyntraze-backup-2026-12-18.bundle`, and the 1,689 review files are archived in `kyntraze-review-archive/`, both next to the project folder. Review folders are now gitignored. Most of what is left is current source art.
 
 ### Afterimages
 - Ren, Sora and Vex dash ghosts, Vex's blink trail and the mastery evade echo now use a multiply tint. They keep the sprite's detail instead of a flat colour fill.
