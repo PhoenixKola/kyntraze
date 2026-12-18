@@ -15,5 +15,14 @@ describe('source hygiene (P07)', () => {
     for (const r of ROOTS) { let files: string[] = []; try { files = walk(r); } catch { continue; }
       for (const f of files) { const b = readFileSync(f), i = stray(b); if (i >= 0) bad.push(`${f}:${b.subarray(0, i).toString('utf8').split('\n').length} U+${b[i].toString(16).padStart(4, '0')}`); } }
     expect(bad).toEqual([]);
-  });
+  }, 30_000);   // reads every source file: generous under a loaded parallel run
+
+  /* Long-line ratchet: no TypeScript line over 1000 characters, and the count of lines over 400 may only go down (lower LONG_400 when it does). */
+  const LONG_400 = 1097;
+  it('source lines stay readable', () => {
+    const huge: string[] = []; let long = 0;
+    for (const f of walk('src')) { if (!/\.tsx?$/.test(f)) continue; readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const n = l.replace(/\r$/, '').length; if (n > 400) long++; if (n > 1000) huge.push(`${f}:${i + 1} (${n})`); }); }
+    expect(huge).toEqual([]);
+    expect(long).toBeLessThanOrEqual(LONG_400);
+  }, 30_000);
 });
