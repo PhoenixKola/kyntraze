@@ -12,6 +12,7 @@ import { kaiStyle } from './kai/kaiStyle';
 import { reversalSense, riftLane } from './kai/projection';
 import { drawLane, drawNode, drawRim } from './kai/projView';
 import { bolt, filaments, hash } from './kai/kaiDraw';
+import { transKey } from './kai/transcendKai';
 
 /** B13 Stillfire Apex art (ImageGen, art/characters/kai/form-iii/fx-scripts); the manifest lists what exists and anything missing is skipped. Pass B keeps only the hover shadow and the reveal rocks from it. */
 export const F3_FX_MANIFEST_KEY = 'f3fx-manifest';
@@ -108,7 +109,8 @@ export class ApexFx {
         for (let i = 0; i < (reduced ? 4 : 10); i++) this.fx(KX.spark, ev.x + (rnd() - 0.5) * 40 * k, bodyY + (rnd() - 0.5) * 60 * k, { life: 0.9, tint: ST.core, vx: (rnd() - 0.5) * 70, vy: -20 - rnd() * 50, s0: 0.5, s1: 0.1, a0: 1, a1: 0 });
         break;
       }
-      case 'form3_break': this.rim(ev.x, c.y, 30, 220, 1.0, ST.deep, 0.3); this.fx(KX.fracture, ev.x, c.y, { depth: 3.3, life: 1.6, blend: 'normal', tint: ST.shadow, s0: 1.2, s1: 1.3, a0: 0.5, a1: 0 }); this.floatRocks(ev.x, c.y, reduced ? 3 : 8, 120, 2.4); if (!reduced) this.scene.cameras.main.shake(90, 0.0012); break;
+      case 'form3_break': { const seam = this.scene.textures.exists(transKey('seam')) ? transKey('seam') : KX.seam; for (const sg of [-1, 1]) { this.fx(seam, ev.x, bodyY - 6 * k, { depth: 9.4, life: 0.7, blend: 'normal', rot: -Math.PI / 2, vx: sg * 70 * k, s0: (200 * k) / 512, s1: (230 * k) / 512, sy: 0.9, a0: 0.9, a1: 0 }); this.fx(KX.edge, ev.x, bodyY - 6 * k, { depth: 9.42, life: 0.45, tint: ST.core, rot: -Math.PI / 2, vx: sg * 110 * k, s0: (180 * k) / 128, s1: (220 * k) / 128, sy: 0.5, a0: 0.9, a1: 0 }); } }   // Pass D5: the space split parts and displaces the light
+      this.rim(ev.x, c.y, 30, 220, 1.0, ST.deep, 0.3); this.fx(KX.fracture, ev.x, c.y, { depth: 3.3, life: 1.6, blend: 'normal', tint: ST.shadow, s0: 1.2, s1: 1.3, a0: 0.5, a1: 0 }); this.floatRocks(ev.x, c.y, reduced ? 3 : 8, 120, 2.4); if (!reduced) this.scene.cameras.main.shake(90, 0.0012); break;
       case 'rift_fire': {
         const cast = s.cast; if (!cast || cast.kind !== 'rift') break;
         const chain = n >= 3, tier = chain ? n - 3 : n, l = riftLane(s, cast), o = beamOrigin(s, cast);
@@ -197,6 +199,11 @@ export class ApexFx {
       }
       if (cin.t > 1.1 && !cin.committed && this.rockClock <= 0) { this.rockClock = 0.16; this.floatRocks(c.x, c.y, 1, 46 * k, 1.8); }
       if (!cin.committed) { const u = clamp01(cin.t / Math.max(0.2, cin.commitAt)); this.back.size(KX.glow, c.x, bodyY, 90 * k, 140 * k, { tint: ST.shadow, a: 0.5 * u, blend: 'normal' }); filaments(this.front, c.x, bodyY, 90 * k, reduced ? 3 : 8, this.clock, ST.mid, 0.7 * u, 10.95, 1.2, 1.2); }
+      if (!cin.committed) {   // Pass D5, The Absolute Stillness: thin light converges into a dark vertical fracture seam through the body; silver fragments hang still around him (first reveal)
+        const u = clamp01(cin.t / Math.max(0.2, cin.commitAt)), su = cin.first ? smooth(u) : clamp01(1 - (cin.commitAt - cin.t) / 0.3), H = 200 * k, seam = this.scene.textures.exists(transKey('seam')) ? transKey('seam') : KX.seam;
+        if (su > 0.01) { this.back.size(seam, c.x, bodyY - 6 * k, H * (0.35 + 0.65 * su), (10 + 12 * su) * k, { rot: -Math.PI / 2, blend: 'normal', a: 0.9 * su }); this.back.size(KX.edge, c.x, bodyY - 6 * k, H * (0.3 + 0.6 * su), 2.5 * k, { rot: -Math.PI / 2, tint: ST.core, a: 0.55 * su }); }
+        if (cin.first && !reduced) for (let j = 0; j < 9; j++) { const a = (j / 9) * 6.283 + 0.25 * Math.sin(this.clock * 0.35 + j), r = (58 + 14 * hash(j + 3)) * k, fx = c.x + Math.cos(a) * r, fy = bodyY + Math.sin(a) * r * 0.55 - 4 * Math.sin(this.clock * 0.8 + j) * k; (Math.sin(a) > 0 ? this.front : this.back).img(KX.shard, fx, fy, { blend: 'normal', tint: 0xdfe8ff, sx: (0.22 + 0.08 * hash(j)) * k, rot: a + this.clock * 0.15, a: 0.85 * smooth(u * 1.4) }); }
+      }
     }
     this.moteClock -= dt; this.rockClock -= dt;
     if (!cin && !reduced && s.cast?.kind === 'reversal') coolT = Math.max(coolT, 0.07);

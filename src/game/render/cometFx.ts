@@ -49,7 +49,7 @@ export class CometFx {
   private readonly handGlow: Phaser.GameObjects.Image[];  // soft light at the fists (mid, near, far)
   private ghosts: Ghost[] = []; private ghostFree: Phaser.GameObjects.Sprite[] = [];
   private lastEvent = 0; private clock = 0;
-  private level = 0; private idleArc = 4; private bolt = 0.4; private foot = 0; private ghostClock = 0; private dustClock = 0; private glint = 0;
+  private level = 0; private idleArc = 4; private bolt = 0.4; private strand = 0; private lift = 0; private foot = 0; private ghostClock = 0; private dustClock = 0; private glint = 0;
   private crackTimers: number[] = [];
   private dragon: DragonLive | null = null; private beam: BeamLive | null = null;
   private flashLeft = 0; private zoomMul = 1; private hitstop = 0; private sparkClock = 0;
@@ -124,6 +124,15 @@ export class CometFx {
       }
       this.bolt -= dt * (1 + 5 * u); if (this.bolt <= 0) { this.bolt = 0.3; this.bolts(x, y - 34, 1, 30 + 20 * (1 - u), HOT, 0.12); }
     }
+    // Pass D5, The Storm Descent: narrow lightning strands crawl in from the ground toward the body (the repeat keeps only the last moments), debris lifts on the first reveal
+    if (c.t < c.breakAt && (c.first || c.breakAt - c.t < 0.3)) {
+      this.strand -= dt; if (this.strand <= 0) {
+        this.strand = red ? 0.2 : c.first ? 0.07 + 0.06 * (1 - u) : 0.06; const a = rnd() * 6.283, r = 150 - 90 * u;
+        const sx = x + Math.cos(a) * r, sy = y + 6 + Math.sin(a) * r * 0.45, ang = Math.atan2(y - 30 - sy, x - sx);
+        this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), sx, sy, { depth: Math.sin(a) > 0 ? 11.2 : 4.3, life: 0.12, tint: rnd() < 0.3 ? WHITE : HOT, s0: 0.7 + 0.5 * u, s1: 0.9 + 0.5 * u, sy: 0.6, a0: 1, a1: 0, rot: ang, ox: 0 });
+      }
+      if (c.first && !red) { this.lift -= dt; if (this.lift <= 0) { this.lift = 0.1; const a = rnd() * 6.283, r = 30 + rnd() * 70; this.pool.spawn({ key: KX.shard, x: x + Math.cos(a) * r, y: y + 8 + Math.sin(a) * r * 0.4, depth: 4.5, blend: 'normal', tint: 0x2a1c0c, life: 1.1, vy: -22 - 30 * u, rot: a, spin: (rnd() - 0.5) * 1.5, s0: 0.22, s1: 0.18, a0: 0.9, a1: 0 }); } }
+    }
     if (c.t < c.breakAt) this.level = Math.max(this.level, 0.5 + 0.5 * u);
   }
 
@@ -143,7 +152,9 @@ export class CometFx {
         this.spawn('flash', x, y - 36, { depth: 12, life: 0.32, tint: WHITE, s0: 0.4, s1: 1.6, a0: 0.85, a1: 0, rot: rnd() });   // P03: the commit light frames Kai rather than replacing him
         this.spawn('star', x, y - 36, { depth: 12.1, life: 0.4, tint: HOT, s0: 0.3, s1: 1.2, a0: 0.8, a1: 0, rot: 0.4, spin: 0.8 });
         this.ring(x, y, 4.6, 0.9, GOLD, 0.3);
-        if (!reduced) { this.shake(200, 0.004, false); this.bolts(x, y - 34, 14, 70, WHITE, 0.2, 12); }
+        // Pass D5: a brief electric crown over the new golden hair, and lightning branching down and outward from the body to the floor
+        for (let i = 0; i < (reduced ? 3 : 5); i++) { const a = -Math.PI / 2 + (i - 2) * 0.42; this.spawn(pick(['bolt_v0', 'bolt_v1', 'bolt_v2', 'bolt_v3']), x + Math.cos(a) * 22, y - 74 + Math.sin(a) * 10, { depth: 12, life: 0.42, tint: i === 2 ? WHITE : HOT, s0: 0.5, s1: 0.75, sy: 0.8, a0: 1, a1: 0, rot: a + Math.PI / 2, delay: i * 0.025 }); }
+        if (!reduced) { this.shake(200, 0.004, false); for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, a = Math.PI / 2 - side * (0.5 + 0.18 * (i >> 1)); this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), x + side * 8, y - 30, { depth: 11.6, life: 0.2 + 0.04 * (i >> 1), tint: i < 2 ? WHITE : HOT, s0: 1.1 + 0.25 * (i >> 1), s1: 1.4 + 0.3 * (i >> 1), sy: 0.7, a0: 1, a1: 0, rot: a, ox: 0, delay: 0.03 * (i >> 1) }); } }
         break;
       }
       case 'form2_end': this.ring(x, y, 2.4, 0.35, GOLD); break;

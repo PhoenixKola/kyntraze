@@ -45,16 +45,9 @@ export class FormFx {
   update(dt: number, x: number, y: number, k: number, visualForm: boolean, alive: boolean, events: readonly KaiAnimEvent[], reduced: boolean, emphasis = 0, crowded = false, hero?: Phaser.GameObjects.Sprite) {
     const rnd = Math.random;
     for (const e of events) {
-      if (e === 'form_start' && !reduced) {
-        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + rnd() * 0.5, r = (60 + rnd() * 26) * k; this.spawn('spark', 11, this.look.core, { x: x + Math.cos(a) * r, y: y - 34 * k + Math.sin(a) * r * 0.7, vx: -Math.cos(a) * r * 0.72 / 0.34, vy: -Math.sin(a) * r * 0.7 * 0.72 / 0.34, life: 0.34, delay: i * 0.02, s0: 1.0 * k, s1: 0.35 * k, a0: 0.9, a1: 0 }); }
-        this.glowLevel = Math.max(this.glowLevel, 0.25);
-      }
-      if (e === 'form_commit') {
-        this.pulse = 0.5;
-        if (!reduced) {
-          for (let i = 0; i < 9; i++) { const a = rnd() * Math.PI * 2; this.spawn('spark', 11, this.look.core, { x, y: y - 30 * k, vx: Math.cos(a) * (70 + rnd() * 60) * k, vy: Math.sin(a) * (50 + rnd() * 40) * k, life: 0.35 + rnd() * 0.2, s0: 0.8 * k, s1: 0.3, a0: 1, a1: 0 }); }
-        }
-      }
+      // Pass D5: the reveal material (sparks, surge, rings) belongs to The Solar Ignition (kai/revealKai.ts); the aura only brightens here
+      if (e === 'form_start') this.glowLevel = Math.max(this.glowLevel, 0.25);
+      if (e === 'form_commit') this.pulse = 0.5;
     }
     this.persistent = visualForm && alive && PASSIVE_AURA;
     this.glowLevel += ((this.persistent ? 1 : 0) - this.glowLevel) * Math.min(1, dt * (this.persistent ? 6 : 9));
