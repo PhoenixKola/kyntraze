@@ -12,6 +12,8 @@ import { REN_V } from '../../content/renCombat';
 import { renShapes as S } from '../../game/render/te/renShapes';
 import { vexShapes as S3 } from '../../game/render/te/vexShapes';
 import { VEX1_V, VEX2_E } from '../../content/vexCombat';
+import { astraShapes as S4 } from '../../game/render/te/astraShapes';
+import { ASTRA, EV as AEV } from '../../content/astraKit';
 
 /* Target Pass E, read-only: every footprint the presenters draw comes from the same numbers the sim resolves with. Real casts through Simulation.step;
    the sim publishes each resolved area (hx.rings / b22 area events) and the presentation shape at that event must equal it. Nothing here changes a rule. */
@@ -253,5 +255,73 @@ describe('Pass E Vex: drawn footprints equal the resolved ones', () => {
     const { sim, s } = vex(0, [[2000, 800]]); s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max;
     const { b22 } = recordVex(sim, 2, press({ sphere: true }));
     expect(b22.some(e => e.kind === 'ult_start')).toBe(true); expect(b22.find(e => e.kind === 'ult_mark')!.n ?? 0).toBe(0); expect(b22.filter(e => e.kind === 'ult_judge').length).toBe(0);
+  });
+});
+
+function astra(form: 0 | 1 | 2, foes: Array<[number, number]>) {
+  const sim = new Simulation(7, 'gloam', false, false, { ...NO_CONFIG, hero: 'astra', heroForm: true, heroStage: 2 }), s = sim.state; s.spawnTimer = 1e9; s.nextFlanker = 1e9;
+  const p = s.player; p.x = 1100; p.y = 800; p.attackClock = 1e9; p.hp = p.maxHp = 1e6; p.form = form; p.drive = 100; p.aimX = 1; p.aimY = 0;
+  s.enemies = foes.map(([x, y], i) => mob(100 + i, x, y)); return { sim, s };
+}
+/** like recordSora, plus the first sight of Astra's crush field, orbit and wells */
+function recordAstra(sim: Simulation, sec: number, input: (k: number) => InputState) {
+  const seenE = new Set<number>(), ev: Array<AbilityEvent & { at: number }> = [], seen = { cr: 0, orbit: null as null | { r: number; cx?: number; cy?: number; f: number }, wells: [] as Array<{ r: number; dur: number; f: number }>, verdict: 0 };
+  for (let k = 0; k < Math.round(sec / DT); k++) {
+    sim.step(DT, input(k)); const s = sim.state; s.player.hp = s.player.maxHp;
+    for (const e of s.abilityEvents) if (!seenE.has(e.id)) { seenE.add(e.id); ev.push({ ...e, at: s.time }); }
+    const a = s.hx.ax; if (a) { if (a.cr && !seen.cr) seen.cr = a.cr; if (a.orbit && !seen.orbit) seen.orbit = { r: a.orbit.r, cx: a.orbit.cx, cy: a.orbit.cy, f: a.orbit.f }; for (const w of a.wells) if (!seen.wells.some(q => q.r === w.r && q.dur === w.dur)) seen.wells.push({ r: w.r, dur: w.dur, f: w.f }); }
+    const c = s.hx.act; if (c?.act === 'astra:verdict' && !seen.verdict) seen.verdict = c.len;
+  }
+  return { ev, seen };
+}
+const ASTRA_CROWD: Array<[number, number]> = [[1260, 800], [1290, 770], [1290, 830], [1320, 800], [1340, 760], [1340, 840]];
+
+describe('Pass E Astra: drawn footprints equal the resolved ones', () => {
+  for (const form of [0, 1, 2] as const) it(`Crush (form ${form}): drawn radius is the cast radius and every pulse lands on its own clock`, () => {
+    const { sim, s } = astra(form, ASTRA_CROWD); const { ev, seen } = recordAstra(sim, 2.2, press({ q: true }));
+    expect(seen.cr).toBeCloseTo(S4.crushR(form, s.player.qRadius, false, s.b22.branches), 9);
+    const cast = ev.find(e => e.kind === AEV.crush_cast)!, snaps = ev.filter(e => (e.kind === AEV.crush_snap || e.kind === AEV.crush_slam) && Math.abs(e.at - cast.at) < 1.4);
+    const P = S4.crushPulses(form); expect(snaps.length).toBeGreaterThanOrEqual(P.length);
+    P.forEach((at, i) => expect(Math.abs(snaps[i].at - cast.at - at)).toBeLessThan(DT * 1.5));
+    if (form === 2) expect(snaps[P.length - 1].kind).toBe(AEV.crush_slam); else expect(snaps.every(e => e.kind === AEV.crush_snap)).toBe(true);
+  });
+
+  for (const bw of [1, 1.3]) it(`Orbit radius at beamWidth ${bw}; the Crown keeps its committed centre and bursts there`, () => {
+    for (const form of [0, 1, 2] as const) {
+      const { sim, s } = astra(form, ASTRA_CROWD); s.mods.beamWidth = bw; const { seen, ev } = recordAstra(sim, 5, press({ beam: true }));
+      expect(seen.orbit!.r).toBeCloseTo(S4.orbitR(form, bw), 9);
+      if (form === 1) { const end = ev.find(e => e.kind === AEV.orbit_end)!; expect(end.x).toBeCloseTo(seen.orbit!.cx!, 6); expect(end.y).toBeCloseTo(seen.orbit!.cy!, 6); }
+      if (form === 2) { const fin = ev.filter(e => e.kind === AEV.orbit_release && e.tx !== undefined).find(e => Math.abs(Math.hypot(e.tx! - e.x, e.ty! - e.y) - S4.lineLen) < 1e-6); expect(fin).toBeTruthy(); expect(S4.lineWidth).toBe(ASTRA.e.release.width); }
+    }
+  });
+
+  for (const sr of [1, 1.3]) it(`Event Horizon wells: radius and collapse clock at sphereRadius ${sr}`, () => {
+    for (const form of [0, 1, 2] as const) {
+      const { sim, s } = astra(form, ASTRA_CROWD); s.mods.sphereRadius = sr; const { seen, ev } = recordAstra(sim, 4.6, press({ sphere: true }));
+      const w = seen.wells[0]; expect(w.r).toBeCloseTo(S4.wellR(form, sr, s.b22.branches), 9);
+      const cast = ev.find(e => e.kind === AEV.horizon_cast)!, col = ev.filter(e => e.kind === AEV.horizon_collapse);
+      expect(Math.abs(col[0].at - cast.at - S4.wellCollapseAt(form, w.dur))).toBeLessThan(DT * 1.5);
+      if (form === 2) expect(col.some(e => (e.n! & 8) !== 0)).toBe(true); else expect(col.every(e => (e.n! & 8) === 0)).toBe(true);   // only an earned aftershock is drawn
+    }
+  });
+
+  for (const form of [1, 2] as const) it(`Verdict (form ${form}): radius and the single snap on its clock`, () => {
+    const { sim } = astra(form, ASTRA_CROWD); const { seen, ev } = recordAstra(sim, 1.8, press({ sig: true, sigHeld: true }));
+    expect(seen.verdict).toBe(S4.verdictR(form));
+    const cast = ev.find(e => e.kind === AEV.verdict_cast)!, snaps = ev.filter(e => e.kind === AEV.verdict_snap); expect(snaps.length).toBe(1);
+    expect(Math.abs(snaps[0].at - cast.at - S4.verdictSnapAt(form))).toBeLessThan(DT * 1.5);
+  });
+
+  it('Base Orbital Verdict stays locked: no cast at form 0', () => {
+    const { sim } = astra(0, ASTRA_CROWD); const { ev } = recordAstra(sim, 1.5, press({ sig: true, sigHeld: true }));
+    expect(ev.some(e => e.kind === AEV.verdict_cast)).toBe(false);
+  });
+
+  for (const form of [0, 1, 2] as const) it(`Worldbreaker (form ${form}): lift and slam on the registered timeline`, () => {
+    const { sim, s } = astra(form, ASTRA_CROWD); s.b22.ult.unlocked = true; s.b22.ult.charge = ULTIMATE_RULES.max;
+    const { ev } = recordAstra(sim, 3, press({ sphere: true }));
+    const cast = ev.find(e => e.kind === AEV.ult_cast)!, lift = ev.find(e => e.kind === AEV.ult_lift)!, slam = ev.filter(e => e.kind === AEV.ult_slam);
+    expect(cast.n! & 3).toBe(form); expect(slam.length).toBe(1); expect(slam[0].n! & 3).toBe(form);
+    expect(Math.abs(lift.at - cast.at - S4.ultLiftAt)).toBeLessThan(DT * 1.5); expect(Math.abs(slam[0].at - cast.at - S4.ultSlamAt(form))).toBeLessThan(DT * 1.5);
   });
 });

@@ -112,6 +112,7 @@ export class BootScene extends Phaser.Scene {
     if (this.plan.has('soraPhoenix')) EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette
     if (this.plan.has('soraPhoenix')) SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
     if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));
+    if (this.plan.has('astraVfx')) TE_NAMES.astra.forEach(n => this.load.image(teKey('astra', n), teUrl('astra', n)));   // Target Pass E: Astra's ability plates (te-astra)
     if (this.plan.has('vexVfx')) TE_NAMES.vex.forEach(n => this.load.image(teKey('vex', n), teUrl('vex', n)));   // Target Pass E: Vex's ability plates (te-vex)
     if (this.plan.has('soraVfx')) TE_NAMES.sora.forEach(n => this.load.image(teKey('sora', n), teUrl('sora', n)));   // Target Pass E: Sora's ability plates (te-sora)
     if (this.plan.has('renVfx')) TE_NAMES.ren.forEach(n => this.load.image(teKey('ren', n), teUrl('ren', n)));   // Target Pass E: Ren's ability plates (te-ren)   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off

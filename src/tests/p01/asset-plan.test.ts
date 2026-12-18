@@ -13,14 +13,14 @@ describe('P01 C: Rush asset plan', () => {
   it.each(HERO_IDS)('a %s solo run loads exactly that hero\'s exclusive groups', h => {
     expect([...rushAssetPlan([h])].sort()).toEqual(owned(h));
   });
-  it('an Astra-only run loads no legacy exclusive effects', () => {
-    expect(rushAssetPlan(['astra']).size).toBe(0);
+  it('an Astra-only run loads no legacy exclusive effects, only her own Pass E plates', () => {
+    expect([...rushAssetPlan(['astra'])]).toEqual(['astraVfx']);
   });
   it.each(HERO_IDS.flatMap(a => HERO_IDS.map(b => [a, b] as const)))('co-op %s + %s loads the union of both owners', (a, b) => {
     expect([...rushAssetPlan([a, b])].sort()).toEqual([...new Set([...owned(a), ...owned(b)])].sort());
   });
   it('a four-player online room loads every group its players own and no other', () => {
-    expect([...rushAssetPlan(['ren', 'astra', 'vex', 'ren'])].sort()).toEqual([...owned('ren'), ...owned('vex')].sort());
+    expect([...rushAssetPlan(['ren', 'astra', 'vex', 'ren'])].sort()).toEqual([...owned('ren'), ...owned('astra'), ...owned('vex')].sort());
   });
   it('BootScene gates every exclusive group on the plan', () => {
     const src = readFileSync(new URL('../../game/scenes/BootScene.ts', import.meta.url), 'utf8');

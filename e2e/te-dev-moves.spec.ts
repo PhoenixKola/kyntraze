@@ -48,6 +48,12 @@ for (const form of FORMS) test(`${HERO} form ${form}: every move with real input
     else if (mv === 'e' && HERO === 'sora' && form === 0) { await page.keyboard.down('KeyE'); await frames(page, dir, 'e-hold', [150, 450, 900, 1300]); await page.keyboard.up('KeyE'); await frames(page, dir, 'e-rel', [40, 140, 280, 450, 700, 1000]); }
     else if (mv === 'q' && HERO === 'vex' && form < 2) { await page.keyboard.press('KeyQ'); await page.waitForTimeout(40); await sim(page, 'const p = s.player; p.invulnerable = 0; const o = s.enemies[0]; s.enemyShots.push({ id: s.nextId++, x: p.x + 90, y: p.y - 4, vx: -720, vy: 0, ttl: 1, damage: 5, radius: 8, kind: "bolt", owner: o ? o.id : 1 });'); await frames(page, dir, 'q', [40, 110, 200, 320, 480, 700, 1000]); await sim(page, 's.player.invulnerable = 1e9;'); }   // a real incoming shot inside the perfect window
     else if (mv === 'ult') { await sim(page, 's.b22.ult.charge = 100; s.b22.ult.cd = 0;'); await page.keyboard.press('KeyR'); await frames(page, dir, 'ult', [80, 250, 450, 700, 900, 1050, 1200, 1450, 1800, 2300]); }
+    else if (HERO === 'astra' && (mv === 'q' || mv === 'e' || mv === 'r')) {   // her fields run longer than the default frame window: wells collapse ~3 s in, orbits end at 3.4-4.2 s, the Imperial zone holds 3.2 s
+      await page.keyboard.press(`Key${mv.toUpperCase()}`);
+      if (mv === 'r') { await page.waitForTimeout(500); await sim(page, 'const p = s.player; p.invulnerable = 0; for (let k = 0; k < 3; k++) { const o = s.enemies[k]; s.enemyShots.push({ id: s.nextId++, x: p.x + 230, y: p.y - 30 + 30 * k, vx: -260, vy: 0, ttl: 2, damage: 5, radius: 8, kind: "bolt", owner: o ? o.id : 1 }); }'); }   // real ordinary shots crossing the well
+      await frames(page, dir, mv, mv === 'q' ? [60, 300, 650, 900, 1150, 1400, 1800, 2300, 3000] : mv === 'e' ? [60, 250, 600, 1100, 1800, 2600, 3100, 3300, 3700, 4300] : [60, 400, 900, 1500, 2100, 2700, 2950, 3150, 3450, 3900]);
+      await sim(page, 's.player.invulnerable = 1e9;');
+    }
     else { await page.keyboard.press(`Key${mv.toUpperCase()}`); await frames(page, dir, mv, HERO === 'vex' && mv === 'r' && form === 0 ? [50, 300, 800, 1500, 2300, 2550, 2700, 2900, 3200] : [50, 150, 280, 430, 620, 850, 1150, 1500, 1900]); }   // base Oathbreaker detonates ~2.6 s after the cast
     await page.waitForTimeout(500); log[mv] = await kinds(page, id0);
   }
