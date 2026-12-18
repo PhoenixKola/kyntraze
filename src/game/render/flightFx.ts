@@ -16,6 +16,9 @@ import { SERA_FLY } from '../../content/soraSeraph';
 import { VEX_FLY } from '../../content/vexCombat';
 import { ASTRA } from '../../content/astraKit';
 import { kaiStyle } from './kai/kaiStyle';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
+
+const STORM = kaiStyle(2);
 
 export const P03_FX = ['wake', 'launch', 'shock', 'accent', 'spark', 'ring', 'flare', 'trail', 'crack', 'dust', 'debris', 'scorch'] as const;
 export type P03Fx = (typeof P03_FX)[number];
@@ -51,8 +54,8 @@ export class FlightFx {
   private readonly pool: FxPool; private readonly g: Phaser.GameObjects.Graphics;
   private readonly wake = new Ribbon(16); private readonly smear = new Ribbon(10); private clock = 0;
   private gPeak = 0; private gDx = 0; private gDy = 0; private wasDash = false; private skidT = 0; private stepT = 0;
-  private trailT = 0; private accentT = 0; private sparkT = 0; private downT = 0; private shake = 0; private lastForm: string | null = null;
-  constructor(private readonly scene: Phaser.Scene, private readonly mine: boolean) { this.pool = new FxPool(scene, 90); this.g = scene.add.graphics().setDepth(9.45).setBlendMode(Phaser.BlendModes.ADD); }
+  private trailT = 0; private accentT = 0; private sparkT = 0; private downT = 0; private shake = 0; private lastForm: string | null = null; private zapT = 0; private burstT = 0;
+  constructor(private readonly scene: Phaser.Scene, private readonly mine: boolean) { ensureKaiTextures(scene); this.pool = new FxPool(scene, 110); this.g = scene.add.graphics().setDepth(9.45).setBlendMode(Phaser.BlendModes.ADD); }
   /** camera kick requests of this frame (a partner's flight never shakes the shared camera) */
   takeShake() { const s = this.mine ? this.shake : 0; this.shake = 0; return s; }
   private has(form: string, n: P03Fx) { return this.scene.textures.exists(p03FxKey(form, n)); }
@@ -84,6 +87,7 @@ export class FlightFx {
         this.trailT -= dt * (0.6 + v.wake * 1.8); if (this.trailT <= 0) { this.trailT = 0.06; this.put(f, 'trail', { x: i.x - Math.cos(dir) * 18 * sc + (Math.random() - 0.5) * 10 * sc, y: chestY - Math.sin(dir) * 10 * sc + (Math.random() - 0.5) * 12 * sc, vx: -Math.cos(dir) * 90, vy: -Math.sin(dir) * 90, rot: dir, life: 0.3, depth: 9.5, s0: 0.24 * sc, s1: 0.1 * sc, a0: 0.8, a1: 0 }); }
         this.accentT -= dt; if (this.accentT <= 0 && sp > 220) { this.accentT = 0.28 + Math.random() * 0.2; this.put(f, 'accent', { x: i.x - Math.cos(dir) * 40 * sc, y: chestY - Math.sin(dir) * 22 * sc, rot: dir + (Math.random() - 0.5) * 0.8, life: 0.2, depth: 9.5, s0: 0.26 * sc, s1: 0.3 * sc, a0: 0.85, a1: 0 }); }
       }
+      if (i.hero === 'kai' && i.formIndex === 2 && dt > 0) this.storm(i, sp, dir, chestY, sc, calm, dt);
       if (sp > 160) this.put(f, 'wake', { x: i.x - Math.cos(dir) * 6 * sc, y: chestY - Math.sin(dir) * 4 * sc, rot: dir, ox: 0.92, life: dt > 0 ? Math.max(dt, 1 / 60) * 1.05 : 0.02, depth: 9.48, s0: (0.42 + 0.3 * v.wake) * sc, sy: 0.75, a0: calm ? 0.3 : 0.22 + 0.4 * v.wake, a1: calm ? 0.3 : 0.22 + 0.4 * v.wake });
       else if (dt > 0) { this.downT -= dt; if (this.downT <= 0) { this.downT = 0.42; this.put(f, 'ring', { x: i.x, y: i.gy + 3, depth: 4.3, life: 0.5, s0: 0.12 * sc, s1: 0.3 * sc, a0: calm ? 0.25 : 0.45, a1: 0 }); } }   // hover downwash on the ground
     } else if (v.phase !== 'slam' && v.phase !== 'land') this.wake.clear();
@@ -122,12 +126,30 @@ export class FlightFx {
       this.smear.draw(this.g, this.clock, 0.12, 6 * sc, calm ? 0.25 : 0.5, core, edge); this.skidT = 0.2;
     } else this.smear.draw(this.g, this.clock, 0.12, 6 * sc, calm ? 0.25 : 0.5, core, edge);
     if (!dash) {
-      if (this.gPeak < 30 && sp > 70 && this.stepT <= 0) { puff(i.x - ux * 8 * sc, fy, 0.18, 0.55, -ux * 40, -uy * 15); this.stepT = 0.3; }   // push-off from rest
+      const storm = i.hero === 'kai' && i.formIndex === 2 && !calm;
+      if (this.gPeak < 30 && sp > 70 && this.stepT <= 0) { puff(i.x - ux * 8 * sc, fy, 0.18, 0.55, -ux * 40, -uy * 15); this.stepT = 0.3; if (storm) for (const s of [-1, 1]) this.zap(i.x, fy - 2, Math.atan2(-uy * 0.4, -ux || -1) + s * 0.5, 22 * sc, 0.14); }   // push-off from rest
       const dot = ux * this.gDx + uy * this.gDy;
-      if (this.skidT <= 0 && this.gPeak > 110 && ((sp < 35) || (sp > 50 && dot < -0.35))) { puff(i.x + this.gDx * 10 * sc, fy, 0.22, 0.65, this.gDx * 45, this.gDy * 18); this.skidT = 0.35; }   // a hard stop or a reversal skids
+      if (this.skidT <= 0 && this.gPeak > 110 && ((sp < 35) || (sp > 50 && dot < -0.35))) { puff(i.x + this.gDx * 10 * sc, fy, 0.22, 0.65, this.gDx * 45, this.gDy * 18); this.skidT = 0.35; if (storm) for (const s of [-1, 0, 1]) this.zap(i.x + this.gDx * 8 * sc, fy - 2, Math.atan2(this.gDy * 0.4, this.gDx) + s * 0.6, 26 * sc, 0.16); }   // a hard stop or a reversal skids
     }
     if (sp > 60) { this.gDx = ux; this.gDy = uy; }
     this.gPeak = Math.max(sp, this.gPeak - dt * 420); this.wasDash = dash;
+  }
+  /** Pass D1, Cometheart in flight: short jagged lightning cut behind the real path (never a long ghost), and a directional air burst when he banks hard or brakes */
+  private storm(i: FlightFxIn, sp: number, dir: number, chestY: number, sc: number, calm: boolean, dt: number) {
+    const back = dir + Math.PI;
+    this.zapT -= dt; if (sp > 140 && this.zapT <= 0) { this.zapT = calm ? 0.2 : 0.07; this.zap(i.x + Math.cos(back) * 10 * sc, chestY + 6 * sc + (Math.random() - 0.5) * 14 * sc, back + (Math.random() - 0.5) * 0.5, (26 + Math.random() * 18) * sc, 0.12); }
+    this.burstT = Math.max(0, this.burstT - dt);
+    if (!calm && this.burstT <= 0 && sp > 90 && (Math.abs(i.motion.turn) > 6 || i.motion.accel < -900)) {
+      this.burstT = 0.35;
+      for (let k = -2; k <= 2; k++) this.zap(i.x, chestY + 8 * sc, back + k * 0.32, (30 + 8 * (2 - Math.abs(k))) * sc, 0.16);
+      this.pool.spawn({ key: KX.rimS, x: i.x, y: chestY + 8 * sc, depth: 9.5, blend: 'add', tint: STORM.hot, life: 0.2, s0: 0.15 * sc, s1: 0.45 * sc, a0: 0.8, a1: 0 });
+    }
+  }
+  private zap(x0: number, y0: number, a: number, L: number, life: number) {
+    let px = x0, py = y0; const nx = -Math.sin(a), ny = Math.cos(a);
+    for (let k = 1; k <= 3; k++) { const u = k / 3, j = k === 3 ? 0 : (Math.random() - 0.5) * L * 0.45, qx = x0 + Math.cos(a) * L * u + nx * j, qy = y0 + Math.sin(a) * L * u + ny * j, d = Math.hypot(qx - px, qy - py), r = Math.atan2(qy - py, qx - px);
+      this.pool.spawn({ key: KX.bolt, x: px, y: py, depth: 9.52, blend: 'add', tint: STORM.hot, rot: r, ox: 0, life, s0: d / 64, s1: d / 64, sy: 2.2, a0: 0.5, a1: 0 });
+      this.pool.spawn({ key: KX.bolt, x: px, y: py, depth: 9.53, blend: 'add', tint: STORM.core, rot: r, ox: 0, life, s0: d / 64, s1: d / 64, sy: 0.7, a0: 1, a1: 0 }); px = qx; py = qy; }
   }
   destroy() { this.pool.clear(); this.g.destroy(); }
 }
