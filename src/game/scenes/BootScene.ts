@@ -33,6 +33,7 @@ import { VEX_CLIPS } from '../../assets/kaiAnimation';
 import { HERO_SHEETS, HERO_ANCHORS_KEY, HERO_REGISTRY_KEY, heroAnchorsUrl, heroForms, heroManifestUrl, heroSheetUrl, heroTextureKey, isHeroArt, type HeroArt } from '../../assets/heroAnimation';
 import { KP_NAMES, kpKey, kpUrl } from '../render/kaiPresence';
 import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
+import { APEX_SOCKETS_KEY, APEX_SOCKETS_URL, INC_META_KEY, INC_META_URL, INC_NAMES, incKey, incUrl } from '../render/kai/apexIncarnation';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
@@ -106,6 +107,8 @@ export class BootScene extends Phaser.Scene {
     if (this.plan.has('soraPhoenix')) EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette
     if (this.plan.has('soraPhoenix')) SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
     if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
+    if (this.plan.has('kaiCombat')) INC_NAMES.forEach(n => this.load.image(incKey(n), incUrl(n)));   // Target C6 Stillfire Dragon Incarnation parts + their measured roots, and the Apex body sockets
+    if (this.plan.has('kaiCombat')) { this.load.json(INC_META_KEY, INC_META_URL); this.load.json(APEX_SOCKETS_KEY, APEX_SOCKETS_URL); }
     if (this.plan.has('kaiCombat')) KO_NAMES.forEach(n => this.load.image(koKey(n), koUrl(n)));   // Primal Overdrive / signature / flight / form-shift art (ImageGen)   // Kai transformation presence (ImageGen); a missing file just leaves that layer off
     for (let i = 0; i < 4; i++) this.load.image(`xpgem${i}`, `/art/fx/xp/gem${i}.png`);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => console.error(`[boot] failed to load ${file.key} (${file.url})`));

@@ -79,6 +79,7 @@ export class FamiliarLayer {
   /** the fusion lands: a flash and ring on the hero's chest where the beast sank in */
   private fuse(v: FamView, def: FamiliarDef, w: Who) {
     const x = w.px, y = w.py - 30, pal = famPalette(w.hero, w.form), id = def.id;
+    if (w.hero === 'kai' && w.form === 3) return;   // Target C6: the beast sinks into the sternum and the incarnation's skin spreads from there (kai/apexIncarnation.ts); no wrap ring
     if (w.hero === 'kai') { v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.45, kaiStyle(w.form).mid, 10.6); return; }   // Pass B: Kai's Overdrive dragon takes over from here (kaiDragon.ts); the flare and burst blobs hid him
     v.spawn(famFuseKey(id, 'wrap'), x, y, 'ring', 0.7, 0.55, 0.12, 0.9, pal.edge, 10.6); v.spawn(famFuseKey(id, 'crest'), x, y - 6, 'ring', 1.0, 0.25, 0.62, 0.8, pal.accent, 3.7); v.spawn(famFuseKey(id, 'flare'), x, w.py + 8, 'burst', 0.75, 0.35, 0.6, 0.85, pal.edge, 10.5, 0, 0.5, 0.96);
     v.spawn(famFxKey(id, w.form, 'burst'), x, y, 'burst', 0.42, 0.18, 0.62, 0.95, pal.edge, 10.8);

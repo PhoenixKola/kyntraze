@@ -10,6 +10,7 @@ export const EDGE_STATES: Record<'idle' | 'moving' | 'dash' | 'charge' | 'releas
 export const CONTOUR: Record<string, Palette> = {
   flare: { c1: rgb(0xc43d05), c2: rgb(0xffa21c), c3: rgb(0xfff1a0), flow: 3.2, jag: 0.2, sparks: 0.8 },
   comet: { c1: rgb(0xd97a00), c2: rgb(0xffd12a), c3: rgb(0xfffbd0), flow: 5.2, jag: 1.0, sparks: 1.0 },
+  stillInc: { c1: rgb(0x141a3a), c2: rgb(0x9fb4e8), c3: rgb(0xf4f8ff), flow: 1.2, jag: 0.05, sparks: 0.2 },   // C6 Dragon Incarnation: ink outer line, steel-lavender skin edge, few sparks (the veil carries the energy)
   still: { c1: rgb(0x2a2458), c2: rgb(0xa8ccff), c3: rgb(0xffffff), flow: 1.7, jag: 0.12, sparks: 0.7 },   // Pass B: an ink-violet outer line separates the silhouette, ice body edge, white travelling highlights
   ren: { c1: rgb(0x9a0a18), c2: rgb(0xff3a2a), c3: rgb(0xffc060), flow: 3.6, jag: 0.5, sparks: 0.8 },
   ash: { c1: rgb(0x1a1210), c2: rgb(0xc8793a), c3: rgb(0xf0e2c8), flow: 2.2, jag: 0.6, sparks: 0.6 },

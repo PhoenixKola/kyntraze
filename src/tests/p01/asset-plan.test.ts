@@ -25,7 +25,7 @@ describe('P01 C: Rush asset plan', () => {
   it('BootScene gates every exclusive group on the plan', () => {
     const src = readFileSync(new URL('../../game/scenes/BootScene.ts', import.meta.url), 'utf8');
     for (const g of GROUPS) expect(src, g).toContain(`this.plan.has('${g}')`);
-    for (const loader of ['KK_FX', 'B32_FX', 'SERA_FX', 'ASH_FX', 'ECL_NAMES', 'KP_NAMES', 'VX_NAMES', 'EV_NAMES', 'SP_NAMES', 'RF_NAMES', 'KO_NAMES']) {
+    for (const loader of ['KK_FX', 'B32_FX', 'SERA_FX', 'ASH_FX', 'ECL_NAMES', 'KP_NAMES', 'VX_NAMES', 'EV_NAMES', 'SP_NAMES', 'RF_NAMES', 'KO_NAMES', 'INC_NAMES']) {
       const line = src.split('\n').find(l => l.includes(`${loader}.forEach`));
       expect(line, loader).toMatch(/if \(this\.plan\.has\('/);
     }

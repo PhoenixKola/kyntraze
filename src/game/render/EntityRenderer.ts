@@ -142,7 +142,9 @@ export class EntityRenderer {
     const target = on ? (surge ? 0.7 : 1) * st.power * calm : 0;
     this.edgePower += (target - this.edgePower) * Math.min(1, run * 9 + (on ? 0 : 1)); this.edgeFlow += ((reduced ? 0.7 : st.flowMul) - this.edgeFlow) * Math.min(1, run * 6);
     this.contourT += run * this.edgeFlow; const split = this.legs.visible;
-    for (const c of this.contour) { c.time = this.contourT; c.power = this.edgePower; if (pal) c.pal = pal; const kf = h === 'kai' ? (f === 2 ? [1.6, 1.7] : f === 3 ? [0.6, 1.0] : [1, 1]) : [1, 1]; c.jagAdd = reduced ? 0 : st.jagAdd * kf[0]; c.sparkAdd = reduced ? 0 : st.sparkAdd * kf[1]; c.active = on || this.edgePower > 0.02; }
+    const inc = this.combatFx.inc, skin = h === 'kai' && f === 3 ? inc.skin : 0;   // C6: the Apex edge becomes the incarnation's one material while it owns the look
+    for (const c of this.contour) { c.skin = skin; c.reveal = inc.reveal; }
+    for (const c of this.contour) { c.time = this.contourT; c.power = this.edgePower; if (pal) c.pal = skin > 0.3 ? CONTOUR.stillInc : pal; const kf = h === 'kai' ? (f === 2 ? [1.6, 1.7] : f === 3 ? [0.6, 1.0] : [1, 1]) : [1, 1]; c.jagAdd = reduced ? 0 : st.jagAdd * kf[0]; c.sparkAdd = reduced ? 0 : st.sparkAdd * kf[1]; c.active = on || this.edgePower > 0.02; }
     for (const c of this.rim) c.outerStrength = on || split ? 0 : 1.6;   // the thin pale readability rim is for untransformed runners only
   }
   private edgePower = 0; private edgeFlow = 1;
@@ -184,7 +186,7 @@ export class EntityRenderer {
   handAnchor() { return this.hand; }
   /** QA: the world point the beam/orb was last anchored to and whether it came from the sprite anchors or the sim fallback. */
   fxOrigin() { return this.abilityFx.lastOrigin; }
-  debugPose() { return { lift: this.liftNow, ...this.pose, visualForm: this.animator.visualForm, transforming: this.animator.transforming, texture: this.hairLayer.srcKey || this.hero.texture.key, frameIndex: Number(this.hairLayer.srcFrame || this.hero.frame.name), outfit: this.outfitLayer.shown, hair: { x: this.hairDrv.spring.x, y: this.hairDrv.spring.y, live: this.hairLayer.active }, x: this.hero.x, y: this.hero.y, scale: this.baseScale }; }
+  debugPose() { return { inc: this.combatFx.inc.debug(), lift: this.liftNow, ...this.pose, visualForm: this.animator.visualForm, transforming: this.animator.transforming, texture: this.hairLayer.srcKey || this.hero.texture.key, frameIndex: Number(this.hairLayer.srcFrame || this.hero.frame.name), outfit: this.outfitLayer.shown, hair: { x: this.hairDrv.spring.x, y: this.hairDrv.spring.y, live: this.hairLayer.active }, x: this.hero.x, y: this.hero.y, scale: this.baseScale }; }
   /** The sim only keeps player.vx/vy for Stillfire's glide, so the renderer derives the real velocity from displacement (eased; a teleport resets it). */
   private velX = 0; private velY = 0;
   private trackVelocity(state: GameState, dt: number) { const v = this.motionS.update(state.player.x, state.player.y, dt, state.player.dashRemaining > 0); this.velX = v.vx; this.velY = v.vy; }
@@ -278,8 +280,8 @@ export class EntityRenderer {
       moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, speed: Math.hypot(p.vx, p.vy), dashing: p.dashRemaining > 0, hand: this.hand, events: this.pose.events });
     this.cometFx.update({ dt, state, hero: this.hero, x: this.hero.x, y: this.hero.y, facing: this.pose.facing, reduced: reducedEffects, crowded: state.enemies.length > 45, f2: this.animator.visualForm === 'f2' && !dead2 && p.form !== 3 && state.cinema?.to !== 3,
       moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0, speed: p.speed * (p.form ? 1.16 : 1), dashing: p.dashRemaining > 0, hand: this.hand, events: this.pose.events });
-    this.presence.update({ dt, form: p.form as 0 | 1 | 2 | 3, on: state.hero === 'kai' && p.form > 0 && !dead2 && !state.cinema && this.hero.visible, hero: this.hero, srcKey: this.hairLayer.srcKey || this.hero.texture.key, srcFrame: this.hairLayer.srcKey ? this.hairLayer.srcFrame : this.pose.frame, scale: this.baseScale, dashing: p.dashRemaining > 0, casting: !!state.cast, reduced: reducedEffects, crowded: state.enemies.length > 45, hand: this.hand, running: state.phase === 'running' });
-    this.combatFx.update({ facing: this.pose.facing, dt, state, hero: this.hero, hand: this.hand, scale: this.baseScale, reduced: reducedEffects, running: state.phase === 'running', dead: dead2, crowded: state.enemies.length > 45 });
+    this.presence.update({ dt, form: p.form as 0 | 1 | 2 | 3, on: state.hero === 'kai' && p.form > 0 && !dead2 && !state.cinema && this.hero.visible && !this.combatFx.inc.owns, hero: this.hero, srcKey: this.hairLayer.srcKey || this.hero.texture.key, srcFrame: this.hairLayer.srcKey ? this.hairLayer.srcFrame : this.pose.frame, scale: this.baseScale, dashing: p.dashRemaining > 0, casting: !!state.cast, reduced: reducedEffects, crowded: state.enemies.length > 45, hand: this.hand, running: state.phase === 'running' });
+    this.combatFx.update({ facing: this.pose.facing, srcKey: this.hairLayer.srcKey || this.hero.texture.key, srcFrame: this.hairLayer.srcKey ? this.hairLayer.srcFrame : this.pose.frame, dt, state, hero: this.hero, hand: this.hand, scale: this.baseScale, reduced: reducedEffects, running: state.phase === 'running', dead: dead2, crowded: state.enemies.length > 45 });
     this.flightFxStep(state, dt, reducedEffects);
     this.syncWorld(state, deltaMs, reducedEffects);
   }
