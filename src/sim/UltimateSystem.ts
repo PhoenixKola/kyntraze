@@ -41,7 +41,7 @@ export function startUltimate(s: GameState): boolean {
   p.invulnerable = Math.max(p.invulnerable, 0.3); bump(s.b22, 'ult.cast'); tl?.start?.(s, s.b22.ult.act);
   emit(s, 'ult_start', p.x, p.y); b22Emit(s.b22, 'ult_start', p.x, p.y, { tag: def.id }); return true;
 }
-const ultHit = (s: GameState, e: Enemy, dmg: number) => damageEnemy(s, e, isBoss(e.kind) ? Math.min(dmg, e.maxHp * 0.08) : dmg, { area: true, fx: true });
+const ultHit = (s: GameState, e: Enemy, dmg: number) => damageEnemy(s, e, isBoss(e.kind) ? Math.min(dmg, e.maxHp * 0.08) : dmg, { area: true, fx: true, kill: 'ult' });
 export function updateUltimate(s: GameState, dt: number) {
   const u = s.b22.ult; u.cd = Math.max(0, u.cd - dt); const a = u.act; if (!a) return;
   const p = s.player, before = a.t; a.t += dt; const at = (x: number) => before < x && a.t >= x, rel = (kind: string, n: number) => { emit(s, 'ult_release', p.x, p.y, n); b22Emit(s.b22, kind, a.tx, a.ty, { n }); };

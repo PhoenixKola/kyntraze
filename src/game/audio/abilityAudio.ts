@@ -181,6 +181,7 @@ export class AbilityAudio {
       case 'comet_fire': this.stopSlot('charge', 0.03); this.play('comet_fire', 'fire'); break;
       case 'comet_end': this.stopSlot('fire', 0.14); this.play('comet_end', 'misc', 0.8); break;
       case 'finisher': this.play('finisher', 'burst'); break;
+      case 'kai_finish': if ((ev.n ?? 0) >= 3) { this.stopSlot('aura', 0.05); this.play('finisher3', 'burst'); } else this.play('finisher', 'burst'); break;   // Pass D4: one cue per real Kai boss kill
       // B13 Form III: quiet and precise; the same slots, so charge / hover / beam voices can never outlive their sim state
       case 'form3_start': this.stopSlot('aura', 0.05); this.play('form3_silence', 'charge', ev.n ? 1 : 0.7, ev.n ? 1 : 1.4); break;
       case 'form3_omen': this.play('form3_omen', 'misc', 0.8); break;
@@ -378,7 +379,7 @@ export class AbilityAudio {
     }
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;
-      if (s.phase === 'running' || (s.phase === 'victory' && ev.kind === 'finisher')) this.handle(ev, s.hero === 'kai' ? (s.cast?.form ?? s.sphere?.form ?? s.player.form) : (s.player.form === 1 ? 1 : 0), s.hero);
+      if (s.phase === 'running' || (s.phase === 'victory' && (ev.kind === 'finisher' || ev.kind === 'kai_finish'))) this.handle(ev, s.hero === 'kai' ? (s.cast?.form ?? s.sphere?.form ?? s.player.form) : (s.player.form === 1 ? 1 : 0), s.hero);
     }
     for (const ev of s.enemyEvents) {
       if (ev.id <= this.lastEnemyEvent) continue; this.lastEnemyEvent = ev.id;

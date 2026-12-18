@@ -10,6 +10,8 @@ import { HERO_KIT, REN, SORA, VEX } from '../content/heroKits';
 import { ULTIMATES } from '../b22/mastery';
 import { CHAIN, CRUCIBLE, ECHO, METEOR, RISE, SCATTER, STRIKES, SURGE } from '../content/kaiKit';
 import { REVERSAL, RIFT } from '../content/stillfire';
+import { airMode } from '../sim/flightPolicy';
+import { FLY } from '../content/kaiCombat';
 
 export interface AbilityTip { name: string; key: string; pad: string; blurb: string; stats: [string, string][] }
 export type TipSlot = 'dash' | 'q' | 'e' | 'r' | 'f';
@@ -83,5 +85,8 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
   const formName = s.hero === 'kai' ? (f === 3 ? 'Stillfire Apex' : f === 2 ? 'Cometheart' : 'Flarebound') : f === 2 && hk?.form2 ? hk.form2 : hk?.form ?? 'Flarebound';
   ft = { name: s.hero === 'kai' ? 'Transform' : `${hk!.form}${hk!.form2 ? ' / ' + hk!.form2 : ''}`, key: 'F', pad: 'Y', blurb: hk ? hk.blurbs.form : 'Spend Drive to transform. Flarebound at 65% Drive; Cometheart and Stillfire Apex need a full gauge once unlocked. F opens a pick when several are ready.', stats: [['Drive', `${Math.floor(p.drive)}%`], ['Now', f ? formName : 'Base'], ...(s.hero === 'vex' ? [['Riftbound', s.b22.vex.forms[0] ? 'unlocked' : 'beat the Warden or Trial ch. 2'], ['Voidheart', s.b22.vex.forms[1] ? 'unlocked' : 'beat the Oathkeeper (Trial ch. 3)']] as [string, string][] : [])] };
   if (s.b22.ult.unlocked) rt.stats.push(['Ultimate', s.b22.ult.cd > 0 ? `cooling ${n(s.b22.ult.cd)}s` : `${Math.floor(s.b22.ult.charge)}% charged`]);
+  if (s.hero === 'kai' && f >= 1) for (const [slot, t] of [['q', qt], ['e', et], ['r', rt]] as const) {   // Pass D2: the real flight policy for this form and action
+    const air = airMode('kai', f, slot) === 'air'; t.stats.push(['In flight', air ? (p.flyT > 0 ? `casts aloft · ${n(Math.max(0, FLY.maxT - p.flyT), 1)}s left` : 'casts aloft') : 'lands to cast']);
+  }
   return { dash, q: qt, e: et, r: rt, f: ft };
 }

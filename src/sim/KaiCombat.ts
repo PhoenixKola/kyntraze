@@ -1,4 +1,5 @@
 /** Kai combat identity (authoritative sim): form-specific automatic fighting styles, the charged signature technique of each transformation (hold, aim, release, lunge, contact, detonate) and Primal Overdrive. The renderer only reads the state and events produced here. */
+import type { KillSrc } from './B22Hooks';
 import { overdriveOf, registeredCombatInput, registeredOdGain } from './HeroOverdrive';
 import { heroSignature } from './HeroSystem';
 import type { AbilityEventKind, Cast, Enemy, GameState, InputState } from './GameState';
@@ -45,12 +46,12 @@ export function kaiAuto(s: GameState, dt: number) {
   for (let i = 0; i < amount; i++) {
     const { e, d } = cands[i], melee = d - e.radius <= MELEE, ranged = !melee;
     if (ranged || i === 0) s.impacts.push({ id: s.nextId++, kind: 'shot', x: fist.x, y: fist.y, targetX: e.x, targetY: e.y, ttl: 0.2, life: 0.2, skip: melee });   // drives the punch pose; only ranged shots draw a bolt
-    damageEnemy(s, e, base); done.add(e.id);
+    damageEnemy(s, e, base, { kill: 'auto' }); done.add(e.id);
     if (form === 0) p.drive = Math.min(100, p.drive + 1.7 * s.mods.driveGain);
     emit(s, 'kai_auto', fist.x, fist.y, step | (form << 2) | (ranged ? 16 : 0) | (fin ? 32 : 0) | (hand === 'right' ? 64 : 0), e.x, e.y);
   }
-  if (beat.sweep) for (const e of s.enemies) { if (!alive(e) || done.has(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > beat.sweep + e.radius) continue; done.add(e.id); damageEnemy(s, e, base * 0.6, { area: true }); }
-  if (beat.chain) { const t0 = cands[0].e, f = s.enemies.filter(e => alive(e) && !done.has(e.id) && Math.hypot(e.x - t0.x, e.y - t0.y) <= 140).sort((a, b) => Math.hypot(a.x - t0.x, a.y - t0.y) - Math.hypot(b.x - t0.x, b.y - t0.y))[0]; if (f) { damageEnemy(s, f, base * beat.chain, { area: true }); emit(s, 'kai_auto', t0.x, t0.y, 3 | (form << 2) | 128, f.x, f.y); } }
+  if (beat.sweep) for (const e of s.enemies) { if (!alive(e) || done.has(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > beat.sweep + e.radius) continue; done.add(e.id); damageEnemy(s, e, base * 0.6, { area: true, kill: 'auto' }); }
+  if (beat.chain) { const t0 = cands[0].e, f = s.enemies.filter(e => alive(e) && !done.has(e.id) && Math.hypot(e.x - t0.x, e.y - t0.y) <= 140).sort((a, b) => Math.hypot(a.x - t0.x, a.y - t0.y) - Math.hypot(b.x - t0.x, b.y - t0.y))[0]; if (f) { damageEnemy(s, f, base * beat.chain, { area: true, kill: 'auto' }); emit(s, 'kai_auto', t0.x, t0.y, 3 | (form << 2) | 128, f.x, f.y); } }
 }
 
 /* ------------------------------------------------------------------ signature technique */
@@ -98,18 +99,18 @@ function contact(s: GameState, c: Cast, f: SigForm): boolean {
   const prim = near.find(e => e.id === c.hop) ?? near[0];
   if (!prim) { emit(s, 'sig_miss', palm.x, palm.y, f); p.sigCd = Math.min(p.sigCd, 8); return false; }   // a miss only costs a short lockout, not the full cooldown
   const hit = (f === 1 ? SIG.flare.hit : f === 2 ? SIG.comet.hit : SIG.still.hit) * q, hp0 = prim.hp;
-  damageEnemy(s, prim, hit, { slot: 'none' });
+  damageEnemy(s, prim, hit, { slot: 'none', kill: 'sig' });
   if (f === 3 && tier >= TRANSCEND.palmTier) featContact(s, prim, hp0);
   c.tx = prim.x; c.ty = prim.y;   // the effects centre on what was actually struck
   if (prim.hp < hp0 || prim.hp <= 0) emit(s, 'sig_hit', prim.x, prim.y, tier | (f << 3));
   else emit(s, 'sig_block', prim.x, prim.y, f);
   return prim.hp < hp0 || prim.hp <= 0;
 }
-function area(s: GameState, x: number, y: number, r: number, dmg: number, push: number, skip?: number) {
+function area(s: GameState, x: number, y: number, r: number, dmg: number, push: number, skip?: number, kill: KillSrc = 'sig') {
   for (const e of s.enemies) {
     if (!alive(e) || e.id === skip) continue; const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d > r + e.radius) continue;
     const fall = 1 - 0.4 * Math.min(1, d / r), hp0 = e.hp;
-    damageEnemy(s, e, dmg * fall, { area: true, slot: 'none' });
+    damageEnemy(s, e, dmg * fall, { area: true, slot: 'none', kill });
     if (e.hp > 0 && !isBoss(e.kind) && push > 0) for (let i = 0; i < 3; i++) slideMove(e, (dx / (d || 1)) * push * fall, (dy / (d || 1)) * push * fall, 0.12);
     void hp0;
   }
@@ -192,7 +193,7 @@ function updateFlight(s: GameState, dt: number) {
   if (!held || p.flyT > FLY.maxT || p.drive < 8 || busy) {
     const dive = !busy && !s.cast && p.flyT >= FLY.slamMinT;   // a cast still running in the air lands quietly: one action, never a slam on top of it
     p.flyT = 0; p.flyCd = FLY.cooldown; p.flyHold = 0; p.flyOn = false; ejectFromSolids(p);
-    if (dive) { area(s, p.x, p.y, FLY.slam.r, p.qDamage * s.mods.formPower * FLY.slam.dmg, FLY.slam.push); p.invulnerable = Math.max(p.invulnerable, 0.15); }
+    if (dive) { area(s, p.x, p.y, FLY.slam.r, p.qDamage * s.mods.formPower * FLY.slam.dmg, FLY.slam.push, undefined, 'auto'); p.invulnerable = Math.max(p.invulnerable, 0.15); }
     emit(s, 'fly_land', p.x, p.y, (dive ? 1 : 0) | (f << 1));
   }
 }

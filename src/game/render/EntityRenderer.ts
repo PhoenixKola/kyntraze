@@ -1,3 +1,4 @@
+import { KaiFinisher } from './kai/finisherKai';
 import type { CharacterId } from '../../characters/catalog';
 import { vexTint } from './vexTint';
 import { KaiPresence } from './kaiPresence';
@@ -370,8 +371,12 @@ export class EntityRenderer {
     }
     for (const g of this.ghosts) { if (g.life > 0) { g.life -= dt; g.spr.setVisible(g.life > 0).setAlpha(Math.max(0, g.life / 0.16) * (p.form ? 0.45 : 0.32)); } else g.spr.setVisible(false); }
   }
+  private finisher: KaiFinisher | null = null;
+  /** Pass D4: the one director for Kai's boss finishers (shared events, so only the first renderer draws them) */
+  get kaiFinisher() { return this.finisher; }
   private syncWorld(state: GameState, deltaMs: number, reducedEffects: boolean) {
     if (this.partner) return;
+    { const fdt = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory' ? Math.min(0.1, deltaMs / 1000) : 0; this.finisher ??= new KaiFinisher(this.scene); this.finisher.update(state, fdt, reducedEffects); const fs = this.finisher.takeShake(); if (fs > 0 && !reducedEffects) this.scene.cameras.main.shake(160, fs); }
     this.enemies!.sync(state, deltaMs / 1000, reducedEffects);
     this.bosses!.sync(state, deltaMs / 1000, reducedEffects);
     this.rivals!.sync(state, deltaMs / 1000, reducedEffects);
@@ -390,5 +395,5 @@ export class EntityRenderer {
   }
   enemyStats() { return { ...this.enemies!.stats(), boss: this.bosses!.stats() }; }
   get heroSprite() { return this.hero; }
-  destroy() { this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
+  destroy() { this.finisher?.destroy(); this.finisher = null; this.flightFx?.destroy(); this.flightFx = null; this.revealFx?.destroy(); this.revealFx = null; this.ultFx?.destroy(); this.ultFx = null; this.combatFx.destroy(); this.presence.destroy(); this.outfitLayer.destroy(); this.kitFx.destroy(); this.b32?.destroy(); this.ashFx?.destroy(); this.seraFx?.destroy(); this.auraBody.destroy(); this.auraMotes?.destroy(); this.kaiAura?.destroy(); this.cometFx.destroy(); this.apexFx.destroy(); this.formFx.destroy(); this.abilityFx.destroy(); this.enemies?.destroy(); this.bosses?.destroy(); this.rivals?.destroy(); this.hero.destroy(); this.legs.destroy(); for (const g of this.blinkGhosts) g.spr.destroy(); this.heroFx?.destroy(); this.renFox?.destroy(); this.soraFx?.destroy(); this.vexFx?.destroy(); this.heroBody?.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const orb of this.orbs.values()) { orb.gem.destroy(); orb.glow.destroy(); } this.orbs.clear(); this.hairLayer.destroy(); }
 }

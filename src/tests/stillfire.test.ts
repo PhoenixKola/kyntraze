@@ -207,9 +207,10 @@ describe('Perfect Evasion', () => {
 });
 
 describe('finisher and regressions', () => {
-  it('a Form III boss kill raises the silver finisher (not the gold one) and still reaches victory', () => {
+  it('a Form III boss kill raises one Form III kai_finish (Pass D4: provenance replaces the form-only finisher events) and still reaches victory', () => {
     const { s } = apexForm(); s.enemies = [enemy(900, 1300, 800, 100, 'seraph')]; damageEnemy(s, s.enemies[0], 1e9);
-    expect(s.abilityEvents.some(e => e.kind === 'finisher3')).toBe(true); expect(s.abilityEvents.some(e => e.kind === 'finisher')).toBe(false); expect(s.phase).toBe('victory');
+    const f = s.abilityEvents.filter(e => e.kind === 'kai_finish'); expect(f.length).toBe(1); expect(f[0].n).toBe(3); expect(f[0].tx).toBe(1);
+    expect(s.abilityEvents.some(e => e.kind === 'finisher3' || e.kind === 'finisher')).toBe(false); expect(s.phase).toBe('victory');
   });
   it('Form I / II keep their own E / R (Fracture Lance / Dragonfang) and an unrelated cast is untouched', () => {
     const a = setup([], { apex: false }); a.s.player.form = 2; a.sim.step(DT, idle({ beam: true })); expect(a.s.cast?.kind).toBe('dragon');

@@ -70,11 +70,12 @@ export function tryTranscend(s: GameState): boolean {
 }
 
 /** One boss (parts count toward their core) never loses more than bossHitFrac per pulse or bossTotalFrac over the whole technique. */
-function strike(s: GameState, a: UltAct, e: Enemy, dmg: number) {
-  if (!isBoss(e.kind)) { const hp0 = e.hp; damageEnemy(s, e, dmg, { area: true, fx: true }); a.hits.push(e.id); return hp0 - e.hp; }
+function strike(s: GameState, a: UltAct, e: Enemy, dmg: number, fin = false) {
+  const kill = fin ? 'trans_final' as const : 'trans' as const;
+  if (!isBoss(e.kind)) { const hp0 = e.hp; damageEnemy(s, e, dmg, { area: true, fx: true, kill }); a.hits.push(e.id); return hp0 - e.hp; }
   const core = e.part?.of ?? e.id, dealt = a.dealt ?? (a.dealt = {}), used = dealt[core] ?? 0, room = e.maxHp * TRANSCEND.bossTotalFrac - used;
   if (room <= 0) return 0;
-  const hp0 = e.hp; damageEnemy(s, e, Math.min(dmg, e.maxHp * TRANSCEND.bossHitFrac, room), { area: true, fx: true });
+  const hp0 = e.hp; damageEnemy(s, e, Math.min(dmg, e.maxHp * TRANSCEND.bossHitFrac, room), { area: true, fx: true, kill });
   const got = Math.max(0, hp0 - Math.max(0, e.hp)); dealt[core] = used + got; a.hits.push(e.id); return got;
 }
 function inCircle(s: GameState, x: number, y: number, r: number, cap: number) {
@@ -98,7 +99,7 @@ export function updateTranscendence(s: GameState, a: UltAct, before: number) {
   });
   const inc = TRANSCEND.incision;
   if (at(inc.at)) {
-    let n = 0; for (const e of inLane(s, a, inc.cap)) { strike(s, a, e, q * inc.mul); n++; }
+    let n = 0; for (const e of inLane(s, a, inc.cap)) { strike(s, a, e, q * inc.mul, true); n++; }
     const ex = (a.ox ?? 0) + a.dirX * (a.len ?? 0), ey = (a.oy ?? 0) + a.dirY * (a.len ?? 0);
     emit(s, 'trans_incision', a.ox ?? p.x, a.oy ?? p.y, n); b22Emit(s.b22, 'trans_incision', a.ox ?? p.x, a.oy ?? p.y, { x2: ex, y2: ey, n });
   }

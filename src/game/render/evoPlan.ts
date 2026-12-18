@@ -27,7 +27,7 @@ export function planEvo(s: GameState, cur: EvoCursor, reduced: boolean, evo: Evo
       case 'beam_pulse': case 'lance_pulse': case 'comet_pulse': case 'rift_pulse': if (evo.e >= 1 && (e.n ?? 1) > 0) plans.push({ name: `${set}_pierce_spark`, x: e.x, y: e.y, width: 46 + 14 * evo.e, rot: (e.id * 1.7) % 6.28, life: 0.2, alpha: 0.95 }); break;
       case 'lance_fire': if (h && h.act === 'celestial_lance' && h.tier >= 2) frame(h.sx + h.dirX * 80, h.sy + h.dirY * 80, 420, 0.8); break;
       case 'comet_fire': frame(p.x, p.y, 440, 0.8); break;
-      case 'finisher': case 'finisher3': frame(e.x, e.y, 400, 0.8); break;
+      case 'finisher': case 'finisher3': case 'kai_finish': frame(e.x, e.y, 400, 0.8); break;
       case 'rush_strike': if (evo.e >= 2) plans.push({ name: tierName(set, evo.e), x: e.x, y: e.y, width: 150, rot: ang, life: 0.24, alpha: 0.9 }); if (evo.e >= 1) plans.push({ name: `${set}_pierce_spark`, x: e.x, y: e.y, width: 60, rot: e.id, life: 0.2, alpha: 0.9 }); break;
       case 'rift_blink': { const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy); if (d > 20 && set === 'still') plans.push({ name: 'still_blink_slash', x: (e.x + p.x) / 2, y: (e.y + p.y) / 2 - 20, width: Math.min(560, d * 1.2), rot: Math.atan2(dy, dx), life: 0.28, alpha: 0.9 }); break; }
       case 'sphere_burst': case 'horizon_burst': { if (evo.r >= 2) { const b = s.blasts.find(q => Math.abs(q.x - e.x) < 2 && Math.abs(q.y - e.y) < 2); plans.push({ name: `${set}_echo_ring`, x: e.x, y: e.y + 4, width: 2 * (b?.radius ?? SPHERE.radius * s.mods.sphereRadius) * 1.05, rot: 0, life: 0.5, alpha: 0.75 }); } if (evo.echo >= 2) frame(e.x, e.y, 520, 0.8); break; }

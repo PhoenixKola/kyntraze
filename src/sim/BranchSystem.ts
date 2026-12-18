@@ -1,4 +1,5 @@
 /** B22 Ascension Protocol: the authoritative effects of the 24 ability branches and the 12 legendary recipes. Everything is built from five bounded primitives (area, cone, line, chain, zone) so caps, boss limits and anti-recursion are enforced in ONE place. Effects fire from real events: a cast starting, or a real hit logged by CombatSystem. Nothing here is a renderer effect. */
+import type { KillSrc } from './B22Hooks';
 import type { Enemy, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { masteryCast } from './mastery/hooks';
@@ -22,30 +23,32 @@ const q = (s: GameState) => s.player.qDamage;
 
 /* ---------------------------------------------------------------- primitives */
 /** Damage that can never re-trigger anything: flagged `fx`, boss damage capped to a fraction of its max hp per event. */
-function hit(s: GameState, e: Enemy, dmg: number, area = true): boolean {
+function hit(s: GameState, e: Enemy, dmg: number, area = true, kill?: KillSrc): boolean {
   const d = isBoss(e.kind) ? Math.min(dmg, e.maxHp * BOSS_FX_FRAC) : dmg;
-  return damageEnemy(s, e, d, { area, fx: true });
+  return damageEnemy(s, e, d, { area, fx: true, kill });
 }
 function shove(e: Enemy, dx: number, dy: number, dist: number, stagger: number) {
   if (isBoss(e.kind) || e.hp <= 0) return; const d = Math.hypot(dx, dy) || 1;
   for (let i = 0; i < 4; i++) slideMove(e, dx / d * dist * 4, dy / d * dist * 4, 0.0625);
   if (stagger > 0) e.stagger = Math.max(e.stagger, stagger);
 }
+/** Pass D4: the earned ultimate's hits carry their provenance (its events are tagged ult_*) */
+const ultKill = (tag: string): KillSrc | undefined => (tag.startsWith('ult_') ? 'ult' : undefined);
 export function areaFx(s: GameState, x: number, y: number, r: number, dmg: number, push: number, stagger: number, cap: number, tag = 'area'): number {
   const c = s.enemies.filter(e => alive(e) && !e.part?.role.includes('decoy') && (e.x - x) ** 2 + (e.y - y) ** 2 <= (r + e.radius) ** 2).sort((a, b) => (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2)).slice(0, cap);
-  for (const e of c) { hit(s, e, dmg); if (push) shove(e, e.x - x, e.y - y, push / 4, stagger); else if (stagger) e.stagger = Math.max(e.stagger, stagger); }
+  const kill = ultKill(tag); for (const e of c) { hit(s, e, dmg, true, kill); if (push) shove(e, e.x - x, e.y - y, push / 4, stagger); else if (stagger) e.stagger = Math.max(e.stagger, stagger); }
   b22Emit(s.b22, tag, x, y, { n: r }); return c.length;
 }
 export function lineFx(s: GameState, x0: number, y0: number, x1: number, y1: number, w: number, dmg: number, cap: number, tag = 'line', exclude?: Set<number>): number {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L; const hits: Enemy[] = [];
   for (const e of s.enemies) { if (!alive(e) || exclude?.has(e.id)) continue; const ex = e.x - x0, ey = e.y - y0, along = ex * ux + ey * uy, across = Math.abs(-ex * uy + ey * ux); if (along >= -e.radius && along <= L + e.radius && across <= w / 2 + e.radius) hits.push(e); }
   hits.sort((a, b) => ((a.x - x0) ** 2 + (a.y - y0) ** 2) - ((b.x - x0) ** 2 + (b.y - y0) ** 2));
-  for (const e of hits.slice(0, cap)) { hit(s, e, dmg); exclude?.add(e.id); }
+  const kill = ultKill(tag); for (const e of hits.slice(0, cap)) { hit(s, e, dmg, true, kill); exclude?.add(e.id); }
   b22Emit(s.b22, tag, x0, y0, { x2: x1, y2: y1, n: w }); return Math.min(cap, hits.length);
 }
 export function coneFx(s: GameState, x: number, y: number, ang: number, arcRad: number, r: number, dmg: number, push: number, stagger: number, cap: number, tag = 'cone'): number {
   const c = s.enemies.filter(e => { if (!alive(e)) return false; const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d > r + e.radius) return false; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < 30 || Math.abs(da) <= arcRad / 2; }).slice(0, cap);
-  for (const e of c) { hit(s, e, dmg); if (push) shove(e, e.x - x, e.y - y, push / 4, stagger); }
+  const kill = ultKill(tag); for (const e of c) { hit(s, e, dmg, true, kill); if (push) shove(e, e.x - x, e.y - y, push / 4, stagger); }
   b22Emit(s.b22, tag, x, y, { x2: x + Math.cos(ang) * r, y2: y + Math.sin(ang) * r, n: arcRad }); return c.length;
 }
 /** Chains from `from` to up to `n` other living foes within `range`, each at most once (the `used` set), never back to the source. */
