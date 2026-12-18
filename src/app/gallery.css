@@ -1,0 +1,73 @@
+/* Target C2: the Ascendant Gallery (transform picker). Angled full-height form panels over a graded obsidian veil; the frozen arena stays faintly visible. */
+.fg { --sk: -7deg; position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: clamp(6px, calc(10 * var(--u)), 16px);
+  padding: clamp(10px, calc(22 * var(--u)), 40px) clamp(12px, 3vw, 48px) clamp(8px, calc(16 * var(--u)), 28px); pointer-events: none; color: #eef1f6; font-family: inherit; }
+.fg-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 4, 8, .94) 0, rgba(3, 4, 8, .9) clamp(60px, 15%, 170px), transparent 26%, transparent 80%, rgba(3, 4, 8, .92) 92%), radial-gradient(120% 90% at 50% 52%, rgba(5, 6, 12, .66), rgba(3, 4, 8, .9) 78%); animation: fg-fade 130ms ease-out both; }
+
+.fg-head { position: relative; display: grid; grid-template-columns: auto; justify-items: center; row-gap: 2px; animation: fg-fade 150ms ease-out both; }
+.fg-eyebrow { margin: 0; font-size: clamp(9px, calc(10 * var(--u)), 13px); letter-spacing: .42em; text-transform: uppercase; font-weight: 700; color: #b9c2d6; opacity: .8; }
+.fg-title { margin: 0; font-size: clamp(16px, calc(26 * var(--u)), 38px); line-height: 1.05; font-weight: 800; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+.fg-drive { font-size: clamp(9px, calc(10.5 * var(--u)), 13px); letter-spacing: .14em; text-transform: uppercase; color: #9aa6ba; } .fg-drive b { color: #f3d79a; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fg-rail { display: block; width: clamp(140px, 28vw, 440px); height: 2px; margin-top: clamp(3px, calc(5 * var(--u)), 8px); background: rgba(255, 255, 255, .1); overflow: hidden; }
+.fg-rail u { display: block; height: 100%; background: linear-gradient(90deg, #c7a25a, #f6e6bf); transform-origin: 0 50%; transition: transform 120ms linear; }
+
+.fg-stage { position: relative; display: flex; justify-content: center; align-items: stretch; width: 100%; min-height: 0; transform: translateX(calc(-0.0614 * (100vh - 150px))); }
+.fg-form { position: relative; flex: 0 1 auto; width: min(28vw, calc((100vh - 150px) * .62), 560px); min-width: 0; height: 100%; margin: 0 max(2px, .25vw); padding: 0; border: 1px solid rgba(255, 255, 255, .08);
+  background: var(--e0); color: inherit; font: inherit; text-align: left; cursor: pointer; pointer-events: auto; overflow: hidden; transform: skewX(var(--sk)); transform-origin: 50% 100%;
+  filter: brightness(.6) saturate(.72); transition: filter 160ms ease, transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; animation: fg-in 190ms cubic-bezier(.2, .8, .25, 1) both; animation-delay: calc(var(--i) * 40ms); }
+.fg.n2 .fg-form { width: min(40vw, calc((100vh - 150px) * .72), 640px); }
+.fg-form.on { z-index: 2; filter: none; border-color: color-mix(in srgb, var(--e2) 70%, transparent); transform: skewX(var(--sk)) translateY(-4px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--e2) 40%, transparent), 0 10px 40px rgba(0, 0, 0, .6), 0 0 28px color-mix(in srgb, var(--e2) 28%, transparent); }
+.fg-form:hover:not(.on) { filter: brightness(.78) saturate(.85); }
+.fg-form:focus-visible { outline: 2px solid #9cf3ee; outline-offset: 3px; }
+/* content is counter-skewed so the figure and text stand upright inside the angled panel */
+.fg-env, .fg-art, .fg-info, .fg-seam { position: absolute; transform: skewX(calc(-1 * var(--sk))); }
+.fg-env { inset: 0 -14%; background: radial-gradient(70% 55% at 50% 34%, color-mix(in srgb, var(--e1) 85%, transparent), transparent 72%), linear-gradient(180deg, var(--e0), color-mix(in srgb, var(--e0) 70%, #000) 100%); }
+.fg-env::before, .fg-env::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.fg-env::after { background: linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--e0) 92%, #000) 74%); }
+/* environments: rising embers (forge family), diagonal charged filaments (storm family), calm bands and still points (still family) */
+.m-forge .fg-env::before, .m-blood .fg-env::before, .m-ash .fg-env::before, .m-sun .fg-env::before { background: radial-gradient(2px 2px at 20% 80%, var(--e2), transparent 60%), radial-gradient(1.5px 1.5px at 70% 60%, var(--e2), transparent 60%), radial-gradient(2px 2px at 45% 92%, var(--e2), transparent 60%), radial-gradient(1.5px 1.5px at 85% 85%, var(--e2), transparent 60%), radial-gradient(60% 40% at 50% 100%, color-mix(in srgb, var(--e2) 22%, transparent), transparent 70%);
+  background-size: 100% 60%, 100% 60%, 100% 60%, 100% 60%, 100% 100%; opacity: .55; animation: fg-rise 7s linear infinite; }
+.m-storm .fg-env::before, .m-azure .fg-env::before, .m-rift .fg-env::before { background: repeating-linear-gradient(118deg, transparent 0 34px, color-mix(in srgb, var(--e2) 16%, transparent) 34px 35px, transparent 35px 71px), radial-gradient(50% 30% at 70% 22%, color-mix(in srgb, var(--e2) 20%, transparent), transparent 70%);
+  background-size: 200% 100%, 100% 100%; opacity: .7; animation: fg-drift 9s linear infinite; }
+.m-still .fg-env::before, .m-void .fg-env::before, .m-star .fg-env::before, .m-astral .fg-env::before { background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--e2) 9%, transparent) 21%, transparent 23%, transparent 40%, color-mix(in srgb, var(--e2) 7%, transparent) 41%, transparent 43%), radial-gradient(1px 1px at 30% 24%, var(--e2), transparent 70%), radial-gradient(1px 1px at 72% 14%, var(--e2), transparent 70%), radial-gradient(1.5px 1.5px at 58% 40%, var(--e2), transparent 70%);
+  background-size: 100% 200%, 100% 100%, 100% 100%, 100% 100%; opacity: .6; animation: fg-bands 14s linear infinite; }
+.fg-form.on .fg-env::before { opacity: .9; }
+.fg-art { inset: 1% -14% 0; display: flex; justify-content: center; align-items: flex-start; pointer-events: none; }
+.fg-art img { height: 104%; width: auto; max-width: none; object-fit: contain; transform-origin: 50% 20%; transform: scale(.97); filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .55)); transition: transform 170ms ease; }
+.fg-form.on .fg-art img { transform: scale(1); }
+.fg-art .fg-port { height: 52%; margin-top: 8%; image-rendering: pixelated; border-radius: 50%; }
+.fg-seam { inset: 0 -14%; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--e2) 0%, transparent) 50%, color-mix(in srgb, var(--e2) 30%, transparent) 100%); opacity: 0; mix-blend-mode: screen; transition: opacity 160ms; }
+.fg-form.on .fg-seam { opacity: .45; }
+.fg-info { left: -6%; right: -6%; bottom: 0; display: grid; gap: clamp(3px, calc(5 * var(--u)), 8px); padding: clamp(8px, calc(12 * var(--u)), 18px) calc(6% + clamp(10px, calc(16 * var(--u)), 24px)) clamp(10px, calc(14 * var(--u)), 22px);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--e0) 86%, #000) 26%); }
+.fg-top { display: flex; align-items: center; gap: clamp(6px, calc(8 * var(--u)), 12px); min-width: 0; }
+.fg-num { flex: none; display: grid; place-items: center; width: clamp(18px, calc(22 * var(--u)), 28px); height: clamp(18px, calc(22 * var(--u)), 28px); font-size: clamp(10px, calc(12 * var(--u)), 15px); font-weight: 800; color: #d9deea; border: 1px solid rgba(255, 255, 255, .28); border-radius: 3px; }
+.fg-form.on .fg-num { color: #111; background: var(--e2); border-color: var(--e2); }
+.fg-name { min-width: 0; font-size: clamp(13px, calc(19 * var(--u)), 28px); line-height: 1.1; font-weight: 800; letter-spacing: .03em; color: #fff; text-transform: uppercase; }
+.fg-sel { margin-left: auto; flex: none; font-style: normal; font-size: clamp(8px, calc(9 * var(--u)), 11px); letter-spacing: .2em; text-transform: uppercase; color: var(--e2); }
+.fg-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
+.fg-cost { font-size: clamp(9px, calc(10 * var(--u)), 13px); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--e2); }
+.fg-line { font-size: clamp(10px, calc(11 * var(--u)), 14px); color: #b8c0cf; }
+.fg-moves { display: grid; gap: clamp(1px, calc(3 * var(--u)), 5px); padding-top: clamp(4px, calc(6 * var(--u)), 9px); border-top: 1px solid rgba(255, 255, 255, .1); }
+.fg-move { display: flex; align-items: center; gap: 8px; font-size: clamp(10px, calc(11.5 * var(--u)), 15px); line-height: 1.2; color: #e4e8f0; }
+.fg-move kbd { flex: none; min-width: clamp(16px, calc(19 * var(--u)), 24px); padding: 1px 4px; font: inherit; font-size: .78em; font-weight: 800; text-align: center; color: #cfd5e2; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); border-radius: 3px; }
+.fg-move.k-V kbd { color: var(--e2); border-color: color-mix(in srgb, var(--e2) 50%, transparent); }
+.fg-move.k-P { color: #b8c0cf; } .fg-move.k-P kbd { text-transform: uppercase; letter-spacing: .08em; }
+.fg-hint { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, calc(18 * var(--u)), 28px); font-size: clamp(9px, calc(10 * var(--u)), 13px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #aeb7c8; animation: fg-fade 150ms ease-out both; }
+.fg-hint span { display: inline-flex; align-items: center; gap: 6px; } .fg-hint kbd { white-space: nowrap; }
+
+@keyframes fg-fade { from { opacity: 0; } }
+@keyframes fg-in { from { opacity: 0; transform: skewX(var(--sk)) translateY(14px); } }
+@keyframes fg-rise { to { background-position: 0 -60%, 0 -60%, 0 -60%, 0 -60%, 0 0; } }
+@keyframes fg-drift { to { background-position: -100% 0, 0 0; } }
+@keyframes fg-bands { to { background-position: 0 -100%, 0 0, 0 0, 0 0; } }
+
+@media (max-height: 460px) {
+  .fg-eyebrow { display: none; } .fg-title { font-size: clamp(14px, calc(20 * var(--u)), 22px); }
+  .fg-form { width: min(30vw, calc((100vh - 90px) * .9), 330px); } .fg.n2 .fg-form { width: min(40vw, calc((100vh - 90px) * 1.05), 400px); }
+  .fg-line { display: none; } .fg-move { font-size: 10px; } .fg-art img { height: 92%; }
+}
+@media (max-width: 720px) { .fg-form { width: calc((100vw - 72px) / 3); } .fg.n2 .fg-form { width: calc((100vw - 72px) / 2); } }
+.fg.calm .fg-form, .fg.calm .fg-head, .fg.calm .fg-hint, .fg.calm .fg-env::before { animation: none; }
+.fg.calm .fg-form, .fg.calm .fg-art img { transition: none; }
+@media (prefers-reduced-motion: reduce) { .fg-form, .fg-head, .fg-hint, .fg-env::before { animation: none; } .fg-form, .fg-art img { transition: none; } }

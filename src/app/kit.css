@@ -27,23 +27,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 
 
 /* minimap: same plate as the rest of the HUD; the state strip is a real strip with a text status, so the alert never relies on colour alone */
-.hud-map { padding: calc(1 * var(--u)); width: max(calc(168 * var(--hu)), 118px); transition: filter var(--m-base); }
-.hud-map::before { display: none; }
-.map-canvas { border: 1px solid #1c3140; }
-.map-foot { margin: calc(2 * var(--u)) 0 0; padding: calc(2 * var(--u)) calc(5 * var(--u)); background: #0b1219; border: 1px solid #26353f; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%); }
-.hud-map.tone-warn, .hud-map.tone-danger, .hud-map.tone-boss, .hud-map.tone-hazard { border-color: transparent; box-shadow: none; animation: none; }
-.hud-map.tone-warn { filter: drop-shadow(0 0 calc(3 * var(--u)) rgba(224, 162, 74, .8)); }
-.hud-map.tone-danger, .hud-map.tone-boss { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 90, 100, .95)); animation: k-map 1.1s ease-in-out infinite; }
-.hud-map.tone-hazard { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 200, 90, .95)); animation: k-map 1.1s ease-in-out infinite; }
-@keyframes k-map { 50% { filter: drop-shadow(0 0 calc(1 * var(--u)) rgba(255, 90, 100, .35)); } }
 
 
 /* form selector: a small plate above the bar */
-.form-selector { background: rgba(8, 13, 19, .9) padding-box; border: calc(9 * var(--u)) solid transparent; border-image: url(/ui/kit/hud-frame.webp) 40 fill / calc(10 * var(--u)) stretch; padding: 0 calc(6 * var(--u)); gap: calc(5 * var(--u)); bottom: calc(98 * var(--u)); }
-.form-selector .fs-opt { border: 0; padding: calc(3 * var(--u)) calc(8 * var(--u)); color: var(--k-dim); box-shadow: none; position: relative; }
-.form-selector .fs-opt.on { color: #fff; box-shadow: none; background: rgba(255, 255, 255, .07); }
-.form-selector .fs-opt.on::before, .form-selector .fs-opt.on::after { content: ''; position: absolute; top: 50%; width: calc(6 * var(--u)); height: calc(10 * var(--u)); transform: translateY(-50%); background: url(/ui/kit/chev-r.webp) center / contain no-repeat; }
-.form-selector .fs-opt.on::before { left: calc(-4 * var(--u)); } .form-selector .fs-opt.on::after { right: calc(-4 * var(--u)); background-image: url(/ui/kit/chev-l.webp); }
 
 /* ---------- boss: one plate family, Warden (ember) and Seraph (violet) ---------- */
 .boss-bar { --bi: url(/ui/kit/boss-warden.webp); --sl: 151; --sr: 122; --wl: calc(75.5 * var(--u)); --wr: calc(61 * var(--u)); --ph: calc(43 * var(--u)); --cl: calc(48 * var(--u)); --cr: calc(17.5 * var(--u)); --ct: calc(14.5 * var(--u)); --ch: calc(14 * var(--u)); --el: calc(14 * var(--u)); --et: calc(8 * var(--u)); --es: calc(26.5 * var(--u));
@@ -127,7 +113,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--k-teal-hi);
 .pad-badge { border-color: var(--k-steel); border-radius: 0; color: var(--k-teal-hi); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-map, .boss-bar { animation: none !important; }
+  .boss-bar { animation: none !important; }
   .lv-card { transition: none; }
 }
 

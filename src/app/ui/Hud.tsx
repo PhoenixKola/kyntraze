@@ -14,6 +14,7 @@ import { Minimap } from './Minimap';
 import { LivingHud } from './LivingHud';
 import { OdysseyHud } from './OdysseyUi';
 import { FormSelector } from './FormSelector';
+import { prefetchGallery } from './formGallery';
 import type { RunHud } from '../../bridge/UiSnapshot';
 import { ASSET_BASE } from '../assetBase';
 import { CONTRACT_BY_ID } from '../../content/meta';
@@ -171,6 +172,7 @@ function useHitVignette(s: UiSnapshot) {
 
 export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
   const hit = useHitVignette(s);
+  useEffect(() => { prefetchGallery(s.hero, ASSET_BASE); }, [s.hero]);
   const hpFrac = s.hp / s.maxHp, low = hpFrac <= 0.3;
   const hk = s.hero !== 'kai' ? HERO_KIT[s.hero] : null, U = s.hero;   // U = whose UI art to show
   const canForm = hk ? s.heroReady : !s.form && s.drive >= RULES.formCharge && s.formCooldown <= 0;
@@ -187,7 +189,7 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
         </div>
         <div className={`bar-xp ${s.xp / s.nextXp > 0.85 ? 'near' : ''}`} role="progressbar" aria-label="Experience" aria-valuenow={Math.floor(s.xp)} aria-valuemax={s.nextXp}><i style={{ width: pct(s.xp / s.nextXp * 100) }}/><span><b>LV {s.level}</b><em>{Math.floor(s.xp)}/{s.nextXp}</em></span></div>
         <div className={`bar-form ${s.form ? 'on' : canForm ? 'ready' : ''} ${f2 ? 'form2' : ''} ${f3 ? 'form3' : ''} ${comet ? 'comet-ready' : ''} ${apex ? 'apex-ready' : ''}`} role="progressbar" aria-label="Transformation drive" aria-valuenow={Math.floor(s.drive)} aria-valuemax={100} title={s.apexUnlocked ? 'Drive 65%: F = Flarebound. Full Drive: F = Cometheart or Stillfire Apex; F opens the form picker (1-2-3 / A-D, F confirms; F F = last form).' : s.cometUnlocked ? 'Drive 65%: F = Flarebound. Full Drive: F = Cometheart (Form II).' : 'Drive 65%: F = Flarebound.'}>
-          <i style={{ width: pct(s.drive) }}/>{!hk && <u style={{ left: `${RULES.formCharge}%` }}/>}{(s.cometUnlocked || s.apexUnlocked) && <u className="tick2" style={{ left: '99%' }}/>}
+          <i style={{ width: pct(s.drive) }}/>{!hk && !s.form && s.drive < RULES.formCharge && <u style={{ left: `${RULES.formCharge}%` }}/>}{!s.form && (s.cometUnlocked || s.apexUnlocked) && <b className={`cap ${s.drive >= 99.5 ? 'lit' : ''}`} aria-hidden="true"/>}
           <span>{fullName}</span>
         </div>
       </div>
@@ -202,11 +204,11 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
       </div>
       {s.partner.bar && <AbilityBar s={s.partner.bar} pad={pad} prefix="p2-" compact/>}
       {s.party && <u className={`res-bar ${s.party.resonanceT > 0 ? 'live' : ''}`} title="Resonance: earned by fighting together"><i style={{ width: pct(s.party.resonance) }}/></u>}</div>}
-    <FormSelector hero={s.hero} open={s.selector.open} pick={s.selector.pick} choices={s.selector.choices} left={s.selector.left} pad={pad} onHover={f => onForm?.(f, false)} onChoose={f => onForm?.(f, true)}/>
+    <FormSelector hero={s.hero} open={s.selector.open} pick={s.selector.pick} choices={s.selector.choices} left={s.selector.left} drive={s.drive} reduced={reduced} fallback={f => ({ name: activeRegistry().forms(s.hero)[f]?.name ?? `Form ${f}`, portrait: runnerArt(s.hero, f).portrait, accent: formAccent(s.hero, f) })} pad={pad} onHover={f => onForm?.(f, false)} onChoose={f => onForm?.(f, true)}/>
     {s.boss && <BossBar b={s.boss}/>}
     {s.lf && <LivingHud lf={s.lf}/>}
     {s.ody && <OdysseyHud o={s.ody}/>}
-    <Minimap map={s.map} boss={!!s.boss}/>
+    <Minimap map={s.map} boss={!!s.boss} reduced={reduced}/>
     <div className="hud-panel hud-clock b30-strip"><span className="clock-label"><i aria-hidden="true"/>{s.arenaName}<i aria-hidden="true"/></span><b>{roundedTime(s.seconds)}</b>
       <div className="clock-row"><span className="clock-kills" aria-label={`${s.kills} defeated`}><i/> {s.kills}<small>defeated</small></span>{(s.run.objText || s.run.nextLabel) && <><span className="clock-sep" aria-hidden="true"/>{s.run.objText ? <em className="clock-next obj" data-testid="hud-objective">{s.run.objText}</em> : <em className={`clock-next ${s.run.nextIn < 30 && s.run.nextIn > 0 ? 'soon' : ''}`}>{s.run.nextIn > 0 ? `${s.run.nextLabel} in ${mmss(s.run.nextIn)}` : s.run.nextLabel}</em>}</>}</div>
       {!s.run.hideTrack && <RunTrack r={s.run}/>}{s.contract && <span className="clock-contract" data-testid="hud-contract">CONTRACT · {CONTRACT_BY_ID[s.contract].name}</span>}</div>
