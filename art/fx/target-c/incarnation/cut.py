@@ -5,6 +5,7 @@ from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(D, '../../../..')); OUT = os.path.join(R, 'public/art/fx/kai-inc'); os.makedirs(OUT, exist_ok=True)
 # name, root side (where the thick root sits), longest side in px
 P = [('crest', 'bl', 160), ('ridge', 'l', 200), ('ridge2', 'l', 170), ('backpair', 'b', 200), ('stream', 'l', 256), ('talon', 'l', 140), ('dorsal', 'b', 150), ('scale', 'c', 48)]
+PAD = 6
 SHIP = {'crest', 'ridge', 'ridge2', 'backpair', 'stream', 'talon'}
 def key(im):
     a = np.asarray(im.convert('RGB')).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -29,6 +30,8 @@ for i, (n, side, L) in enumerate(P):
     else: m = np.ones_like(xx, bool)
     ox, oy = float(np.mean(xx[m])) / w, float(np.mean(yy[m])) / h
     if n not in SHIP: continue   # cut but not drawn by the runtime: kept only in the master sheet
-    k = L / max(w, h); im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS); im.save(os.path.join(OUT, f'{n}.webp'), 'WEBP', quality=90, method=6)
-    meta[n] = {'w': im.width, 'h': im.height, 'ox': round(ox, 3), 'oy': round(oy, 3)}; print(n, meta[n])
+    k = L / max(w, h); im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS); cw, ch = im.width, im.height; pd = 0 if n == 'stream' else PAD   # soft art keeps a clear border; the streamer is a seamless tile
+    if pd: pad = Image.new('RGBA', (cw + 2 * pd, ch + 2 * pd), (0, 0, 0, 0)); pad.paste(im, (pd, pd)); im = pad
+    im.save(os.path.join(OUT, f'{n}.webp'), 'WEBP', quality=90, method=6)
+    meta[n] = {'w': cw, 'h': ch, 'ox': round((ox * cw + pd) / im.width, 4), 'oy': round((oy * ch + pd) / im.height, 4)}   # w, h = drawn content (the runtime sizes by it); print(n, meta[n])
 json.dump(meta, open(os.path.join(OUT, 'parts.json'), 'w'), indent=1)

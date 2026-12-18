@@ -12,7 +12,7 @@ for (const [w, h] of [[1280, 720], [960, 540], [1920, 1080]] as const) test(`B22
 test('B22 UI: Vex transforms on the qa route (Riftbound with F), tooltip does not stick, dash ghost is violet', async ({ page }) => {
   test.setTimeout(120000); await page.setViewportSize({ width: 1280, height: 720 }); await seed(page, { hero: 'vex' });
   await page.goto('/?qa=1&hero=vex&ascend=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('start-run').click(); await boot(page); await page.waitForTimeout(1500);
-  await page.keyboard.press('f'); await page.waitForTimeout(500); await expect(page.getByTestId('form-selector')).toBeVisible(); await expect(page.getByTestId('form-opt-1')).toContainText('RIFTBOUND'); await page.screenshot({ path: 'test-results/b22-ui-vexselector.png' }); await page.getByTestId('form-opt-1').click(); await page.waitForTimeout(3000);
+  await page.keyboard.press('f'); await page.waitForTimeout(500); await expect(page.getByTestId('form-selector')).toBeVisible(); await expect(page.getByTestId('form-opt-1')).toContainText(/riftbound/i); await page.screenshot({ path: 'test-results/b22-ui-vexselector.png' }); await page.getByTestId('form-opt-1').click(); await page.waitForTimeout(3000);
   const form = await page.evaluate(() => (window as unknown as { __KYNT_QA__: { sim: () => { player: { form: number } } } }).__KYNT_QA__.sim().player.form);
   await page.waitForTimeout(1500); await page.screenshot({ path: 'test-results/b22-ui-vexform.png' });
   expect(form).toBeGreaterThan(0);

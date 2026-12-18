@@ -17,7 +17,10 @@ async function boot(page: Page) {
 }
 /** a crop centred on Kai (screen space from the camera), at 1x and 3x */
 async function shot(page: Page, dir: string, name: string, lift = 0) {
-  const c = await page.evaluate(() => { const w = window as unknown as { __KYNT_QA__: { heroScreen?: () => { x: number; y: number } } }; return w.__KYNT_QA__.heroScreen?.() ?? null; });
+  const c = await page.evaluate(() => { const w = window as unknown as { __KYNT_QA__: { heroScreen?: () => { x: number; y: number } } }; if (w.__KYNT_QA__.heroScreen) return w.__KYNT_QA__.heroScreen();
+    // baseline builds have no heroScreen: hero feet from heroPose through the camera, lifted to the body middle
+    const q = window as unknown as { __KYNT_QA__: { heroPose: () => { x: number; y: number }; scene: () => { cameras: { main: { worldView: { x: number; y: number }; zoom: number } } } } }, h = q.__KYNT_QA__.heroPose(), cam = q.__KYNT_QA__.scene().cameras.main;
+    return { x: (h.x - cam.worldView.x) * cam.zoom, y: (h.y - 45 - cam.worldView.y) * cam.zoom }; });
   const cx = c?.x ?? 640, cy = c?.y ?? 360, clip = { x: Math.max(0, cx - 130), y: Math.max(0, cy - 40 - lift), width: 220, height: 230 + lift };
   await page.screenshot({ path: join(dir, `${name}.png`), clip });
 }

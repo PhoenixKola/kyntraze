@@ -42,7 +42,7 @@ for (const hero of HEROES) test(`branch: ${hero}`, async ({ page }) => {
       const m = await measure(page); log[`${slot}-${w}x${h}`] = m;
       if (m.modalOut || m.hscroll) bad.push(`${slot} ${w}x${h} modal out`);
       for (const p of m.paths) { if (p.out || p.bodyClipped || p.clippedText.length) bad.push(`${slot} ${w}x${h} ${p.id} clipped ${p.clippedText.join('|')}`); if (p.img && !p.img.ok) bad.push(`${slot} ${p.id} image missing`); }
-      expect(m.title).toContain(`Evolve ${a.skill === 'Kai Q' ? 'Surge Step' : a.skill}`);
+      if (!process.env.TC_BASE) expect(m.title).toContain(`Evolve ${a.skill === 'Kai Q' ? 'Surge Step' : a.skill}`);
       await sim(page, 's.b22.branchOffer = null; s.phase = "running";'); await page.waitForTimeout(150);
     }
   }

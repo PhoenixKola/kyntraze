@@ -38,6 +38,7 @@ const MOVES: Move[] = [
   { id: 'f3-q-echo', form: 3, foes: EAST, key: 'KeyQ', shots: [100, 400, 1200] },
   { id: 'f3-e-rift', form: 3, foes: RING, key: 'KeyE', hold: 1300, shots: [200, 600, 1250, 1400, 1550, 1800, 2100, 2400, 2800] },
   { id: 'f3-e-rift-tap', form: 3, foes: EAST, key: 'KeyE', hold: 200, shots: [150, 300, 450, 700] },
+  { id: 'f3-e-rift-mid', form: 3, foes: EAST, key: 'KeyE', hold: 650, shots: [300, 600, 750, 900, 1100, 1400] },
   { id: 'f3-r-reversal', form: 3, foes: RING, key: 'KeyR', shots: [60, 200, 400, 600, 800, 1000, 1300] },
   { id: 'f3-v-palm', form: 3, foes: [['bruiser', 150, 0], ['pursuer', 200, 60], ['pursuer', 210, -60], ['pursuer', 90, -120]], key: 'KeyV', hold: 1800, shots: [300, 900, 1700, 1900, 2100, 2300, 2500, 2900] },
   { id: 'f1-reveal', form: 0, reveal: true, pre: 'f=1', shots: [200, 500, 900, 1300, 1700] },
