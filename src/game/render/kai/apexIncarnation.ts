@@ -11,6 +11,7 @@ import { FAM_MERGE } from '../../../content/familiars';
 import { Ink } from './ink';
 import { KX, ensureKaiTextures } from './kaiTex';
 import { IncTails } from './incTails';
+import { IncDragon } from './incDragon';
 import { kaiStyle } from './kaiStyle';
 
 export const INC_NAMES = ['crest', 'ridge', 'ridge2', 'backpair', 'stream', 'talon'] as const;
@@ -39,13 +40,14 @@ export class ApexIncarnation {
   private on = false; private t = 0; private act = -1; private clock = 0; private last = 0; private fresh = true;
   private chain: Pt[] = Array.from({ length: N }, () => ({ x: 0, y: 0 })); private vel: Pt[] = Array.from({ length: N }, () => ({ x: 0, y: 0 }));
   private px = 0; private py = 0; private vx = 0; private vy = 0; private talons: Talon[] = []; private fil = { t: 9, x0: 0, y0: 0, x1: 0, y1: 0 }; private recoil = 0; private fold = 0; private hide = 0;
-  readonly style: 'tails' | 'plates'; private tails: IncTails | null = null;
+  readonly style: 'dragon' | 'tails' | 'plates'; private tails: IncTails | IncDragon | null = null;
   private meta: Record<string, PartMeta> = {}; private table: SocketTable | undefined;
   constructor(private readonly scene: Phaser.Scene) {
     this.back = new Ink(scene, 9.85, 40); this.front = new Ink(scene, 10.05, 40);
-    // look: long flowing energy tails (default) or the glass plate set (?inc=plates), so both can be compared in game
-    this.style = typeof location !== 'undefined' && new URLSearchParams(location.search).get('inc') === 'plates' ? 'plates' : 'tails';
-    if (this.style === 'tails') { ensureKaiTextures(scene); this.tails = new IncTails(scene); }
+    // look: the energy dragon (default), the flowing tails (?inc=tails) or the glass plate set (?inc=plates), so all can be compared in game
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('inc') : null;
+    this.style = q === 'plates' ? 'plates' : q === 'tails' ? 'tails' : 'dragon';
+    if (this.style !== 'plates') { ensureKaiTextures(scene); this.tails = this.style === 'tails' ? new IncTails(scene) : new IncDragon(scene); }
     const m = scene.cache.json.get(INC_META_KEY); if (m && typeof m === 'object') this.meta = m as Record<string, PartMeta>;
     const t = scene.cache.json.get(APEX_SOCKETS_KEY); if (t && typeof t === 'object') this.table = t as SocketTable;
   }
@@ -101,7 +103,7 @@ export class ApexIncarnation {
     this.hide += ((s.cast?.kind === 'reversal' && !s.cast.released ? 1 : 0) - this.hide) * Math.min(1, dt * 14);
     const grow = unfold * wd * (1 - 0.25 * this.fold) * (1 + 0.12 * this.recoil) * (1 - 0.8 * this.hide), A = (o.reduced ? 0.8 : 0.86) * Math.min(1, unfold * 1.5) * (1 - 0.7 * this.hide) * hero.alpha;
     this.dbgGA = [grow, A, hero.alpha, this.fold, this.hide];
-    if (this.tails) this.tails.draw({ sk, root: this.root(sk, o.facing), facing: o.facing, dt, clock: this.clock, vx: this.vx, vy: this.vy, grow, a: A / 0.86, reduced: !!o.reduced, snap, fold: this.fold });
+    if (this.tails) this.tails.draw({ sk, root: this.root(sk, o.facing), facing: o.facing, dt, clock: this.clock, vx: this.vx, vy: this.vy, grow, a: A / 0.86, reduced: !!o.reduced, snap, fold: this.fold, act: a, mu });
     else this.drawParts(sk, o, grow, A, dt);
     this.drawTalons(dt, sk, hero.alpha);
     this.endInks();
