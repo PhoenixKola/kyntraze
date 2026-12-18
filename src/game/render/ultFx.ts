@@ -6,6 +6,7 @@ import type { GameState } from '../../sim/GameState';
 import { FxPool } from './fxPool';
 import { p03FxKey } from './flightFx';
 import { KaiUlt } from './kai/ultKai';
+import { makeTeUlt, type TeUlt } from './te/ults';
 
 export const ULT_FX = ['sigil', 'beam', 'impact', 'pillar', 'slash', 'orb', 'shard', 'nova'] as const;
 export const ULT_FX_HEROES = ['kai', 'ren', 'sora', 'vex', 'astra'] as const;
@@ -13,7 +14,7 @@ export const ultFxFolder = (hero: string) => `ult-${hero}`;
 
 export class UltFx {
   private readonly pool: FxPool; private readonly sigil: Phaser.GameObjects.Image; private readonly aim: Phaser.GameObjects.Image;
-  private evCur = -1; private orbs: Phaser.GameObjects.Image[] = []; private marks = new Map<number, Phaser.GameObjects.Image>(); private shake = 0; private clock = 0; private lastId = ''; private kai: KaiUlt | null = null;
+  private evCur = -1; private orbs: Phaser.GameObjects.Image[] = []; private marks = new Map<number, Phaser.GameObjects.Image>(); private shake = 0; private clock = 0; private lastId = ''; private kai: KaiUlt | null = null; private te: TeUlt | null = null; private teHero = '';
   constructor(private readonly scene: Phaser.Scene, private readonly mine: boolean) {
     this.pool = new FxPool(scene, 90);
     this.sigil = scene.add.image(0, 0, '__WHITE').setVisible(false).setBlendMode(Phaser.BlendModes.ADD).setDepth(3.9);
@@ -29,7 +30,7 @@ export class UltFx {
     const k = this.key(h, 'beam'); if (!this.scene.textures.exists(k)) return; const { w, h: hh } = this.size(k), sc = len / w;
     this.pool.spawn({ key: k, blend: 'add', x, y, depth, life, s0: sc, s1: sc, sy: (th / hh) / sc, a0: a, a1: 0, rot: ang, ox: 0.02 });
   }
-  takeShake() { const k = this.kai?.takeShake() ?? 0, s = this.mine ? Math.max(this.shake, k) : 0; this.shake = 0; return s; }
+  takeShake() { const k = Math.max(this.kai?.takeShake() ?? 0, this.te?.takeShake() ?? 0), s = this.mine ? Math.max(this.shake, k) : 0; this.shake = 0; return s; }
   update(s: GameState, dt: number, reduced: boolean, chestY: number) {
     const run = s.phase === 'running', step = run ? dt : 0; this.clock += step;
     const h = s.hero, p = s.player, a = s.b22.ult.act, calm = reduced;
@@ -41,6 +42,11 @@ export class UltFx {
       this.endAct(); this.kai.update(s, a, step, chestY, calm); this.pool.update(step); return;
     }
     this.kai?.clear();
+    if (this.teHero !== h) { this.te?.destroy(); this.te = makeTeUlt(this.scene, h, this.mine); this.teHero = h; }
+    if (this.te) {   // Target Pass E: Scarlet Cataclysm / Azure Event Horizon / Judgment of the Exile have their own presenters (te/); nothing below draws for them
+      for (const ev of s.b22.ev) { if (ev.id <= this.evCur) continue; this.evCur = ev.id; this.te.onEvent(ev.kind, ev, s, chestY, calm); }
+      this.endAct(); this.te.update(s, step, chestY, calm); this.pool.update(step); return;
+    }
     for (const ev of s.b22.ev) {
       if (ev.id <= this.evCur) continue; this.evCur = ev.id;
       switch (ev.kind) {
@@ -110,5 +116,5 @@ export class UltFx {
   }
   private endAct() { this.sigil.setVisible(false); this.aim.setVisible(false); for (const o of this.orbs) o.setVisible(false); for (const m of this.marks.values()) m.destroy(); this.marks.clear(); }
   private hide() { this.endAct(); }
-  destroy() { this.kai?.destroy(); this.endAct(); for (const o of this.orbs) o.destroy(); this.orbs = []; this.sigil.destroy(); this.aim.destroy(); this.pool.destroy(); }
+  destroy() { this.te?.destroy(); this.te = null; this.kai?.destroy(); this.endAct(); for (const o of this.orbs) o.destroy(); this.orbs = []; this.sigil.destroy(); this.aim.destroy(); this.pool.destroy(); }
 }

@@ -37,6 +37,8 @@ import { KO_NAMES, koKey, koUrl } from '../render/kaiCombatFx';
 import { APEX_SOCKETS_KEY, APEX_SOCKETS_URL, INC_META_KEY, INC_META_URL, INC_NAMES, incKey, incUrl } from '../render/kai/apexIncarnation';
 import { DRAGON_NAMES, dragonKey, dragonUrl } from '../render/kai/incDragon';
 import { TRANS_NAMES, transKey, transUrl } from '../render/kai/transcendKai';
+import { TE_NAMES } from '../render/te/teAssets';
+import { teKey, teUrl } from '../render/te/stage';
 import { RF_NAMES, rfKey, rfUrl } from '../render/renFox';
 import { EV_NAMES, evUrl, SP_NAMES, spKey, spUrl } from '../render/soraPhoenix';
 import { VX_NAMES, vxKey, vxUrl } from '../render/vexFx';
@@ -109,7 +111,8 @@ export class BootScene extends Phaser.Scene {
     if (this.plan.has('vexGuardian')) VX_NAMES.forEach(n => this.load.image(vxKey(n), vxUrl(n)));   // B28 Abyssal Guardian (two looks) + Vex FX (ImageGen)
     if (this.plan.has('soraPhoenix')) EV_NAMES.forEach(n => this.load.image(spKey(n), evUrl(n)));   // B36 Eventide Phoenix: the Sovereign rig in the Seraph palette
     if (this.plan.has('soraPhoenix')) SP_NAMES.forEach(n => this.load.image(spKey(n), spUrl(n)));   // B27 Astral Phoenix + Sora form FX (ImageGen)
-    if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
+    if (this.plan.has('renFox')) RF_NAMES.forEach(n => this.load.image(rfKey(n), rfUrl(n)));
+    if (this.plan.has('renVfx')) TE_NAMES.ren.forEach(n => this.load.image(teKey('ren', n), teUrl('ren', n)));   // Target Pass E: Ren's ability plates (te-ren)   // B26 Crimson Nine-Tailed Fox + Ren form FX (ImageGen); a missing file leaves that layer off
     if (this.plan.has('kaiCombat')) INC_NAMES.forEach(n => this.load.image(incKey(n), incUrl(n)));   // Target C6 Stillfire Dragon Incarnation parts + their measured roots, and the Apex body sockets
     if (this.plan.has('kaiCombat')) DRAGON_NAMES.forEach(n => this.load.image(dragonKey(n), dragonUrl(n)));
     if (this.plan.has('kaiCombat')) TRANS_NAMES.forEach(n => this.load.image(transKey(n), transUrl(n)));   // Pass D3: Transcendence material plates   // Stillfire incarnation, dragon look: painted wing and hood

@@ -1,0 +1,8 @@
+/** Target Pass E runtime plates per hero (public/art/fx/te-<hero>/<name>.webp: fx/te-ren/, fx/te-sora/, fx/te-vex/, fx/te-astra/; cut by art/fx/target-e/cut.py from the gen.py masters). Loaded only for a hero in the run (assetPlan). */
+import type { TeHero } from './stage';
+export const TE_NAMES: Readonly<Record<TeHero, readonly string[]>> = {
+  ren: ['b_impact', 'b_cone', 'b_arc', 'b_streak', 'b_crack', 'b_ring', 'b_comet', 'b_debris', 'b_dust', 'f1_impact', 'f1_cone', 'f1_arc', 'f1_crack', 'f1_ring', 'f1_vortex', 'f1_fist', 'f1_core', 'f1_plume', 'f1_comet', 'f1_debris', 'f2_impact', 'f2_arc', 'f2_claw', 'f2_jawU', 'f2_jawL', 'f2_tail', 'f2_fox', 'f2_core', 'f2_crack', 'f2_ring', 'f2_brand', 'f2_debris'],
+  sora: ['b_needle', 'b_shard', 'b_lance', 'b_cap', 'b_orb', 'b_burst', 'b_lens', 'f1_blade', 'f1_prism', 'f1_shards', 'f1_spear', 'f1_seal', 'f1_sing', 'f1_orb', 'f1_burst', 'f1_beam', 'f1_lens', 'f2_feather', 'f2_star', 'f2_lance', 'f2_node', 'f2_flance', 'f2_phoenix', 'f2_nova', 'f2_wing', 'f2_burst', 'f2_lens'],
+  vex: ['b_cut', 'b_halo', 'b_mirror', 'b_seam', 'b_sigil', 'b_burst', 'f1_cut', 'f1_mirror', 'f1_shards', 'f1_portal', 'f1_seal', 'f1_blade', 'f1_pillar', 'f2_cut', 'f2_distort', 'f2_tear', 'f2_aperture', 'f2_domain', 'f2_core', 'f2_erupt', 'f2_sigil'],
+  astra: ['b_crescent', 'b_field', 'b_front', 'b_well', 'b_burst', 'b_ring', 'b_fracture', 'b_column', 'f1_crescent', 'f1_field', 'f1_crown', 'f1_annulus', 'f1_tear', 'f1_halo', 'f1_burst', 'f1_ring', 'f1_fracture', 'f1_column', 'f2_crescent', 'f2_field', 'f2_crown', 'f2_throne', 'f2_line', 'f2_shell', 'f2_burst', 'f2_ring', 'f2_fracture', 'f2_column'],
+};

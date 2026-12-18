@@ -14,6 +14,7 @@ import { evolution, tierGain, tierSparks, type Evolution } from './buildEvolutio
 import { teleCircle, teleLane } from './teleDraw';
 import { p03FxKey } from './flightFx';
 import { coreFxFolder } from './coreFx';
+import { TE_HEROES } from './te/stage';
 
 /** ImageGen VFX sprites (public/art/fx/<hero>/): additive, used for the aura and the big moments; the Graphics layers keep the geometry (rings, beams, bolts). */
 export const HERO_FX_NAMES: Record<HeroArt, readonly string[]> = {
@@ -63,13 +64,14 @@ export class HeroFxView {
     const pal = PAL[this.hero], p = s.player, h = s.hx; this.gray = s.hero === 'vex' && p.form === 2; this.cf = coreFxFolder(s.hero === 'vex' ? 'vex' : this.hero, p.form);
     this.ground.clear(); this.groundGlow.clear(); this.g.clear(); this.glow.clear(); this.used = 0;
     this.evo = evolution(s, this.hero === 'ren' ? 2 : 1); this.director.tick(s.phase === 'running' ? dt : 0);
-    for (const e of s.abilityEvents) if (e.id > this.lastEvent) { this.lastEvent = e.id; this.onEvent(e.kind, e.x, e.y, e.n ?? 0, s, reduced); }
+    const te = TE_HEROES.has(s.hero);   // Target Pass E: that hero's moves are drawn by its own presenter (te/); this view keeps only the aura and the reveal
+    for (const e of s.abilityEvents) if (e.id > this.lastEvent) { this.lastEvent = e.id; if (!te || e.kind === 'ascend_break') this.onEvent(e.kind, e.x, e.y, e.n ?? 0, s, reduced); }
     this.flashes = this.flashes.filter(f => (f.t += dt) < f.dur);
     const foot = { x: wx, y: wy };   // ground point between the soles
     const aura = p.form === 1 && !s.cinema, calmFx = reduced || crowded;
 
     // ---- telegraphs on the ground
-    const c = h.act;
+    const c = te ? null : h.act;
     if (c?.act === 'bloodstar') this.reticle(c, s);
     if (c?.act === 'meteor_rush' && c.hop < c.hops.length) for (let i = c.hop; i < c.hops.length; i++) {   // each remaining hop: a lit lane flowing to the next landing and a landing ring, the next hop brightest
       const a = i === c.hop ? { x: p.x, y: p.y } : c.hops[i - 1], b = c.hops[i], dy = KAI_GROUND_DY * 0.4, L = Math.hypot(b.x - a.x, b.y - a.y), near = i === c.hop ? 1 : 0.55;
@@ -79,24 +81,24 @@ export class HeroFxView {
     if (c?.act === 'celestial_lance' && !c.released) { const hw = lanceHalfWidth(s, Math.min(2, SORA.e.tiers.reduce((t, v, i) => (c.charge >= v ? i : t), 0) + (p.form === 1 ? 1 : 0)), p.form === 1); this.aimLine(c, hw, s); }
 
     // ---- expanding rings (already resolved or scheduled by the sim)
-    for (const r of h.rings) {
+    if (!te) for (const r of h.rings) {
       const u = r.t / r.dur, rad = r.r * ease(u), a = 1 - u;
       const col = r.kind === 'rebound' ? pal.hot : r.kind === 'horizon' ? pal.mid : pal.mid;
       if (rad > 4) this.put(this.hero === 'ren' ? (r.kind === 'rebound' ? 'ra_nova' : 'rs_ring') : 'sm_ring', r.x, r.y + 6, (rad * 2) / (this.hero === 'ren' && r.kind === 'rebound' ? 424 : this.hero === 'ren' ? 394 : 365), 0.95 * a, { sy: this.hero === 'ren' && r.kind === 'rebound' ? 0.5 : 1.15, depth: 3.7 });
       void col;
       if (r.kind === 'slam' && u < 0.5) { this.ground.fillStyle(pal.dark, 0.35 * (1 - u * 2)).fillEllipse(r.x, r.y + 6, rad * 1.5, rad * 0.8); }
     }
-    for (const q of h.pending) { const u = Math.max(0, 1 - (q.at - h.t) / 0.5); if (q.radius > 0) this.ground.lineStyle(2, pal.mid, 0.25 + 0.4 * u).strokeEllipse(q.x, q.y + 6, q.radius * 2, q.radius * 1.1); }
+    if (!te) for (const q of h.pending) { const u = Math.max(0, 1 - (q.at - h.t) / 0.5); if (q.radius > 0) this.ground.lineStyle(2, pal.mid, 0.25 + 0.4 * u).strokeEllipse(q.x, q.y + 6, q.radius * 2, q.radius * 1.1); }
 
     // ---- Sora's orbs and bolts
-    for (const o of h.orbs) this.orb(o.x, o.y, h.orbPhase === 'converge' ? 1 : 0.8, h.orbPhase === 'converge', s, o.tx, o.ty);
-    for (const b of h.bolts) if (b.kind !== 'feather' && !(b.kind === 'blade' && this.scene.textures.exists('sp-feather_blade0'))) this.bolt(b.x, b.y, b.vx, b.vy, b.kind === 'needle' ? 1 : 1.25, b.form === 1);
+    if (!te) for (const o of h.orbs) this.orb(o.x, o.y, h.orbPhase === 'converge' ? 1 : 0.8, h.orbPhase === 'converge', s, o.tx, o.ty);
+    if (!te) for (const b of h.bolts) if (b.kind !== 'feather' && !(b.kind === 'blade' && this.scene.textures.exists('sp-feather_blade0'))) this.bolt(b.x, b.y, b.vx, b.vy, b.kind === 'needle' ? 1 : 1.25, b.form === 1);
 
     // ---- the Lance
     if (c?.act === 'celestial_lance') this.lance(c, s, calmFx);
 
     // ---- chain links / arcs
-    for (const a of h.arcs) { const u = a.t / a.dur; this.jag(a.x0, a.y0, a.x1, a.y1, 6, pal.core, pal.mid, 1 - u, s.time + a.id); }
+    if (!te) for (const a of h.arcs) { const u = a.t / a.dur; this.jag(a.x0, a.y0, a.x1, a.y1, 6, pal.core, pal.mid, 1 - u, s.time + a.id); }
 
     // ---- transient flashes (strikes, impacts, dust)
     for (const f of this.flashes) this.flash(f, pal);
