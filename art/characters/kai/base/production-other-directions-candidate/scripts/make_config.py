@@ -10,7 +10,7 @@ import specs
 
 ROOT_DIR = os.environ.get("KAI_ROOT") or os.path.dirname(HERE)
 ROOT_SIDE = "right"   # set per direction in build() for the Form I hair piece
-# KAI_BOOT_DX="east:boot_n:7": base Kai east (P07) — the near boot hung behind its baggy cuff; the committed config.json carries the same shift
+# KAI_BOOT_DX="east:boot_n:7,east:boot_f:-5": base Kai east — the near boot hung behind its baggy cuff and the far boot ahead of its cuff; the committed config.json carries the same shift
 BOOT_DX = {(d_, p_): float(v_) for d_, p_, v_ in (x.split(":") for x in os.environ.get("KAI_BOOT_DX", "").split(",") if x)}
 
 def mask(path):

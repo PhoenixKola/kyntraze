@@ -109,7 +109,11 @@ export class AbilityFx {
         const ex = simO.x + c.dirX * c.len, ey = simO.y + c.dirY * c.len, len = Math.max(6, (ex - o.x) * c.dirX + (ey - o.y) * c.dirY);
         const pop = 1 + 0.35 * Math.max(0, 1 - tf / 0.12), hw = l.hw * pop * (0.55 + 0.45 * env);
         if (env > 0.01) {
-          energyBeam(this.front, o.x, o.y, ang, len, hw, { style: st, clock: this.clock, env, reduced, depth: front, core: 0.3, flow: 1000, arcs: 2, arcAmp: 0.6, seed: c.id, lobe: 0.3, startCut: 1 - smooth(close / 1) });
+          const cut = (1 - smooth(close / 1)) * len, sx0 = o.x + c.dirX * cut, sy0 = o.y + c.dirY * cut, L = len - cut, nx = -c.dirY, ny = c.dirX;   // the ray fills the footprint its projection showed
+          this.front.tile(KX.film, sx0, sy0, L, hw * 2, 0, { rot: ang, tint: st.mid, a: 0.55 * env, depth: front - 0.01 });
+          if (!reduced) this.front.tile(KX.flow, sx0, sy0, L, hw * 1.9, -this.clock * 700, { rot: ang, tint: st.hot, a: 0.45 * env, depth: front - 0.01 });
+          for (const sg of [1, -1]) this.front.tile(KX.edge, sx0 + nx * hw * sg, sy0 + ny * hw * sg, L, 12, -this.clock * 120, { rot: ang, tint: st.core, a: 0.8 * env, depth: front - 0.005 });
+          energyBeam(this.front, o.x, o.y, ang, len, hw * 1.15, { style: st, clock: this.clock, env, reduced, depth: front, core: 0.42, flow: 1000, arcs: 3, arcAmp: 0.75, seed: c.id, startCut: 1 - smooth(close / 1) });
           this.floor.size(KX.glow, o.x + c.dirX * len / 2, o.y + c.dirY * len / 2, len * 1.1, hw * 5, { rot: ang, tint: st.deep, a: 0.3 * env, depth: 3.36 });   // ground light, bounded to the beam
           this.front.size(KX.glow, o.x, o.y, hw * 2, hw * 2, { tint: st.hot, a: 0.6 * env, depth: front + 0.1 });   // muzzle (small: the hands stay readable)
           this.front.size(KX.lens, o.x + c.dirX * 6, o.y + c.dirY * 6, hw * 0.5, hw * 2.6, { rot: ang, tint: st.core, a: 0.85 * env, depth: front + 0.11 });   // collar seen edge-on

@@ -12,7 +12,7 @@ KAI = os.path.join(C, 'kai', 'base', 'production-other-directions-candidate')
 F3 = os.path.join(C, 'kai', 'form-iii', 'scripts')
 # form -> (rig scripts, rig tree holding east/, environment)
 FORMS = {
-    'kai': (f'{KAI}/scripts', KAI, {'KAI_MOTION': 'base', 'KAI_BOOT_DX': 'east:boot_n:7'}),
+    'kai': (f'{KAI}/scripts', KAI, {'KAI_MOTION': 'base', 'KAI_BOOT_DX': 'east:boot_n:7,east:boot_f:-5'}),
     'kai-f1': (f'{KAI}/scripts', f'{C}/kai/form-i', {'KAI_FORM': 'f1', 'KAI_MOTION': 'flare'}),
     'kai-f2': (f'{KAI}/scripts', f'{C}/kai/form-ii', {'KAI_FORM': 'f1', 'KAI_MOTION': 'comet', 'KAI_PAD_TOP': '24'}),
     'kai-f3': (f'{KAI}/scripts', f'{C}/kai/form-iii', {'KAI_FORM': 'f1', 'KAI_MOTION': 'still', 'KAI_F3': '1', 'KAI_F3_SCRIPTS': F3, 'KAI_PAD_TOP': '24'}),

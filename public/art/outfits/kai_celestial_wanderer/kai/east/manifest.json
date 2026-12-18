@@ -84,10 +84,10 @@
    "duration_s": 0.5714,
    "blender_action": "RunLower",
    "events": {},
-   "frame_width": 82,
+   "frame_width": 86,
    "frame_height": 88,
    "origin_px": [
-    33,
+    37,
     84
    ],
    "terminal": "once",

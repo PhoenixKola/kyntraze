@@ -1,38 +1,15 @@
-/* Target C5: a living combat HUD. Decoration over the AbilityBar state only: compositor properties (opacity, scale, filter, translate), no layout,
-   never on the keycap, number or tag. Transformed art tiles breathe with a per-form material rhythm; base tiles stay calm; locked tiles stay still. */
+/* Target C5: a living combat HUD. The life is in the tile frames, never in the icons: compositor properties (opacity, filter) only, no layout,
+   never on the icon, keycap, number or tag. Ready and active tiles carry a light running round the whole border; cooling and locked tiles stay still. */
 
-/* interior life: a slow breath of the painted icon and a masked specular band. Phases are staggered per tile. */
-.hud-slots.tf .slot.art:not(.locked):not(.cooling) .slot-ico { animation: lv-breath var(--lv-t, 3.6s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
-.hud-slots.tf .slot.art .slot-ico::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat;
-  background: linear-gradient(var(--lv-ang, 115deg), transparent 38%, color-mix(in srgb, var(--hf) 40%, #fff) 50%, transparent 62%) 0 0 / 300% 300% no-repeat; mix-blend-mode: screen; }
-.hud-slots.tf .slot.art.ready .slot-ico::after, .hud-slots.tf .slot.art.active .slot-ico::after { animation: lv-gleam var(--lv-g, 4.2s) ease-in-out infinite; animation-delay: var(--lv-d, 0s); }
+/* stagger the frames so the bar never pulses in unison; each form and hero keeps its own tempo */
 .hud-slots .slot:nth-child(1) { --lv-d: -0.3s; } .hud-slots .slot:nth-child(2) { --lv-d: -1.1s; } .hud-slots .slot:nth-child(3) { --lv-d: -1.9s; } .hud-slots .slot:nth-child(4) { --lv-d: -2.6s; }
 .hud-slots .slot:nth-child(5) { --lv-d: -0.7s; } .hud-slots .slot:nth-child(6) { --lv-d: -1.5s; } .hud-slots .slot:nth-child(7) { --lv-d: -3.1s; } .hud-slots .slot:nth-child(8) { --lv-d: -2.2s; }
-@keyframes lv-breath { from { scale: 1; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) brightness(1); } to { scale: 1.035; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .7)) brightness(1.12); } }
-@keyframes lv-gleam { 0%, 55% { opacity: 0; background-position: 100% 100%; } 62% { opacity: .55; } 85% { opacity: .4; } 100% { opacity: 0; background-position: 0 0; } }
+.hud-slots[data-form='kai1'] { --lv-e: 4s; } .hud-slots[data-form='kai2'] { --lv-e: 3s; } .hud-slots[data-form='kai3'] { --lv-e: 4.4s; }
+.hud-slots[data-hero='ren'] { --lv-e: 3.4s; } .hud-slots[data-hero='sora'] { --lv-e: 4.2s; } .hud-slots[data-hero='vex'] { --lv-e: 3.8s; } .hud-slots[data-hero='astra'] { --lv-e: 4.5s; }
 
-/* Stillfire Apex: quiet dark/silver gleam, a controlled filament travelling across the tile */
-.hud-slots[data-form='kai3'] { --lv-t: 4.4s; --lv-g: 4.6s; --lv-ang: 100deg; }
-.hud-slots[data-form='kai3'] .slot.art .slot-ico::after { background: linear-gradient(var(--lv-ang), transparent 46%, rgba(236, 242, 255, .9) 50%, transparent 54%) 0 0 / 300% 300% no-repeat; }
-/* Cometheart: an intermittent warm electric edge */
-.hud-slots[data-form='kai2'] { --lv-t: 3s; --lv-g: 3.4s; --lv-ang: 135deg; }
-.hud-slots[data-form='kai2'] .slot.art.ready .slot-ico, .hud-slots[data-form='kai2'] .slot.art.active .slot-ico { animation: lv-breath 3s ease-in-out infinite alternate, lv-zap 3.4s steps(1) infinite; animation-delay: var(--lv-d, 0s), var(--lv-d, 0s); }
-@keyframes lv-zap { 0%, 90%, 94%, 100% { translate: 0 0; } 91% { translate: .5px 0; } 93% { translate: -.5px 0; } }
-.hud-slots[data-form='kai2'] .slot.art.ready .slot-ring, .hud-slots[data-form='kai2'] .slot.art.active .slot-ring { animation: lv-arc 3.4s linear infinite; animation-delay: var(--lv-d, 0s); }
-@keyframes lv-arc { 0%, 88%, 96%, 100% { opacity: 0; } 90% { opacity: .55; } 92% { opacity: .2; } 94% { opacity: .45; } }
-/* Flarebound: warm slow convection, the band rises */
-.hud-slots[data-form='kai1'] { --lv-t: 4s; --lv-g: 4s; --lv-ang: 0deg; }
-.hud-slots[data-form='kai1'] .slot.art .slot-ico::after { background: linear-gradient(0deg, transparent 30%, rgba(255, 214, 150, .7) 50%, transparent 70%) 0 0 / 100% 300% no-repeat; }
-/* the other heroes keep their own accent through --hf, with their own tempo */
-.hud-slots[data-hero='ren'] { --lv-t: 3.4s; --lv-g: 3.8s; --lv-ang: 20deg; } .hud-slots[data-hero='sora'] { --lv-t: 4.2s; --lv-g: 4.4s; --lv-ang: 150deg; }
-.hud-slots[data-hero='vex'] { --lv-t: 3.8s; --lv-g: 4.5s; --lv-ang: 70deg; } .hud-slots[data-hero='astra'] { --lv-t: 4.5s; --lv-g: 4.2s; --lv-ang: 120deg; }
-
-/* readiness: one 300 ms edge bloom. Cast: a local recoil and settle. Deny: a restrained dim pulse in place (the keycap never moves). */
+/* readiness: one 300 ms edge bloom. Deny: a restrained dim pulse in place (the keycap never moves). */
 .slot.fx-ready .slot-ring { animation: lv-ready .3s ease-out !important; }
 @keyframes lv-ready { 0% { opacity: .9; scale: .94; } 100% { opacity: 0; scale: 1.18; } }
-.slot.fx-cast .slot-ico { animation: lv-cast .22s ease-out !important; }
-@keyframes lv-cast { 0% { scale: 1; } 40% { scale: .88; filter: brightness(1.6); } 75% { scale: 1.03; } 100% { scale: 1; } }
 .slot.fx-cast { animation: none; }
 .slot.fx-deny { animation: none; } .slot.fx-deny::after { animation: lv-deny .2s ease-out; }
 @keyframes lv-deny { 0% { background-color: #8a3a44; } 100% { background-color: var(--edge); } }
@@ -41,12 +18,22 @@
 .hud-slots.xform::before { content: ''; position: absolute; inset: -4px -6px; z-index: 5; pointer-events: none;
   background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--hf) 55%, transparent) 50%, transparent 60%) 0 0 / 300% 100% no-repeat; animation: lv-sweep .45s ease-out both; }
 @keyframes lv-sweep { from { background-position: 100% 0; opacity: 1; } to { background-position: 0 0; opacity: 0; } }
-.hud-slots.tf .slot.ready::after, .hud-slots.tf .slot.active::after { animation: lv-edge var(--lv-e, 4s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
+/* the whole tile border is alive: a light runs around the full perimeter (two counter-placed comets on transformed bars) and the frame breathes */
+@property --lv-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.hud-slots .slot.ready::after, .hud-slots .slot.active::after {
+  background: conic-gradient(from var(--lv-a), var(--edge) 0 62%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 76%, #fff 80%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 84%, var(--edge) 96%);
+  animation: lv-orbit var(--lv-o, 5.5s) linear infinite, lv-edge var(--lv-e, 4s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
+.hud-slots.tf .slot.ready::after, .hud-slots.tf .slot.active::after { --lv-o: 3.2s;
+  background: conic-gradient(from var(--lv-a), var(--edge) 0 30%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 40%, #fff 44%, var(--edge) 56% 80%, color-mix(in srgb, var(--sa, var(--hf)) 70%, #fff) 90%, #fff 94%, var(--edge) 100%); }
+.hud-slots .slot.ready, .hud-slots .slot.active { filter: drop-shadow(0 0 0 transparent); animation: lv-halo var(--lv-e, 4s) ease-in-out infinite alternate; animation-delay: var(--lv-d, 0s); }
+.hud-slots .slot.fx-deny::after { background: var(--edge); animation: lv-deny .2s ease-out; }
+.hud-slots .slot.ready::before, .hud-slots .slot.active::before { inset: max(2.5px, calc(2.5 * var(--hu))); }
+@keyframes lv-orbit { to { --lv-a: 360deg; } }
 @keyframes lv-edge { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+@keyframes lv-halo { from { filter: drop-shadow(0 0 1px color-mix(in srgb, var(--sa, var(--hf)) 25%, transparent)); } to { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sa, var(--hf)) 65%, transparent)); } }
 .hud-health[data-form$='1'] .vitals, .hud-health[data-form$='2'] .vitals, .hud-health[data-form$='3'] .vitals { animation: lv-rail 4.2s ease-in-out infinite alternate; }
 @keyframes lv-rail { from { filter: brightness(1); } to { filter: brightness(1.12); } }
 .hud-health[data-form$='0'] .vitals { animation: none; }
 
-.hud-slots.fx-off .slot-ico, .hud-slots.fx-off .slot-ico::after, .hud-slots.fx-off .slot-ring, .hud-slots.fx-off .slot::after, .hud-slots.fx-off::before, .hud.fx-off .vitals { animation: none !important; }
-.hud-slots.fx-off .slot-ico::after { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .hud-slots .slot-ico, .hud-slots .slot-ico::after, .hud-slots .slot-ring, .hud-slots .slot::after, .hud-slots::before, .hud .vitals { animation: none !important; } }
+.hud-slots.fx-off .slot-ring, .hud-slots.fx-off .slot::after, .hud-slots.fx-off .slot, .hud-slots.fx-off::before, .hud.fx-off .vitals { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .hud-slots .slot-ring, .hud-slots .slot::after, .hud-slots .slot, .hud-slots::before, .hud .vitals { animation: none !important; } }

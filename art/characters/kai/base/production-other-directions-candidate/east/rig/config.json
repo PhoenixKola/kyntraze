@@ -213,7 +213,7 @@
    "img": "boot_f.png",
    "bone": "boot_f",
    "pivot": [
-    10.0,
+    15.0,
     11.0
    ],
    "angle": 0.0
