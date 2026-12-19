@@ -2,7 +2,7 @@
 export const SERA = {
   /** Unlock: the Null Seraph defeated once with Sora after Azure Sovereign was earned. Persisted; usable from the NEXT run, never in the run that earns it. */
   unlockBoss: 'seraph' as const,
-  charge: 100, cooldown: 24, drain: 3.8, speedMul: 1.1, autoMul: 1.32,
+  charge: 100, cooldown: 8, drain: 3.8, speedMul: 1.1, autoMul: 1.32,
   cinemaFirst: { dur: 3.6, breakAt: 2.3, commitAt: 2.0 },
   cinemaRepeat: { dur: 1.1, breakAt: 0.52, commitAt: 0.62 },
   knockRadius: 210, knockPush: 100, stagger: 0.8,

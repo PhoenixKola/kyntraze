@@ -10,7 +10,7 @@ async function start(page: Page, hero: string, form: number) {
   await page.addInitScript(() => localStorage.setItem('kyntraze-mastery-v1-qa', JSON.stringify({ v: 1, invite: 'dismissed' })));
   await page.goto(`/?seed=31&qa=1&hero=${hero}${hero === 'kai' ? '&form3=1' : '&ascend=1'}`); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId(`hero-card-${hero}`).click(); await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__), undefined, { timeout: 180_000 }); await page.waitForTimeout(1200);
-  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; s.spawnTimer = 1e9; s.enemies.length = 0; s.renF2 = true; s.soraF2 = true;');
+  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; s.spawnTimer = 1e9; s.enemies.length = 0; s.renF2 = true; s.soraF2 = true; s.b22.vex.forms = [true, true];');
   for (let a = 0; a < 3 && (await qa<number>(page, 'return s.player.form;')) !== form; a++) { await qa(page, 's.player.drive = 100;'); await page.keyboard.press('KeyF'); await page.waitForTimeout(350); await page.keyboard.press(`Digit${form}`); await page.waitForTimeout(3500); }
   await page.waitForFunction(() => !(window as unknown as { __KYNT_QA__: { sim(): { cinema: unknown } } }).__KYNT_QA__.sim().cinema, undefined, { timeout: 20_000 });
 }

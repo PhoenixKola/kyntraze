@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { VEX2_Q } from '../../content/vexCombat';
 
-const VX_SETS = ['g1_head', 'g2_head', 'g1_front', 'g2_front', 'g1_back', 'g2_back', 'g1_torso', 'g2_torso', 'g1_arm', 'g2_arm', 'g1_plates', 'g2_plates', 'g1_activation', 'g2_activation', 'g1_dissolve', 'g2_dissolve', 'v_reveal_crack', 'v_reveal_halo', 'v_reveal_flash', 'v_reveal_hair', 'r_ground', 'v_ground', 'v_frag', 'r_fly', 'v_fly'] as const;
+const VX_SETS = ['g1_head', 'g2_head', 'g1_front', 'g2_front', 'g1_back', 'g2_back', 'g1_torso', 'g2_torso', 'g1_arm', 'g2_arm', 'g1_plates', 'g2_plates', 'g1_activation', 'g2_activation', 'g1_dissolve', 'g2_dissolve', 'v_reveal_crack', 'v_reveal_halo', 'v_reveal_flash', 'v_reveal_hair', 'r_ground', 'v_ground', 'v_frag'] as const;
 export const VX_NAMES = VX_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const vxKey = (n: string) => `vx-${n}`; export const vxUrl = (n: string) => `/art/fx/vex-guardian/${n}.png`;
 type VxSet = (typeof VX_SETS)[number];
@@ -20,15 +20,14 @@ const R_ALL = [0, 1, 2, 3];
 
 export class VexFx {
   private pops: Pop[] = []; private last = 0; private clock = 0; private lx = 0; private ly = 0; private px = 0; private py = 0; private fresh = true; private side = 1;
-  private amt = 0; private wasOd = false; private mv = 0; private arm = 0; private armA = 0; private armSet: 1 | 2 = 1; private snap = 0; private cry = 0; private pulseT = 0; private ringClock = 0; private lastDash = false; private wE = 1; private wS = 0; private wN = 0; private lastForm = 0; private shiftT = 0; private stage = 0;
+  private amt = 0; private wasOd = false; private mv = 0; private arm = 0; private armA = 0; private armSet: 1 | 2 = 1; private snap = 0; private cry = 0; private pulseT = 0; private lastDash = false; private wE = 1; private wS = 0; private wN = 0; private lastForm = 0; private shiftT = 0; private stage = 0;
   private readonly torso: Phaser.GameObjects.Image; private readonly head: Phaser.GameObjects.Image; private readonly plates: Phaser.GameObjects.Image[] = []; private readonly armIm: Phaser.GameObjects.Image; private readonly ground: Phaser.GameObjects.Image;
-  private readonly jet: Phaser.GameObjects.Image; private readonly clones: Phaser.GameObjects.Image[] = []; private readonly rims: Phaser.GameObjects.Image[] = []; private cloneCut = [0, 0, 0];
+  private readonly clones: Phaser.GameObjects.Image[] = []; private readonly rims: Phaser.GameObjects.Image[] = []; private cloneCut = [0, 0, 0];
   private readonly ghosts: Phaser.GameObjects.Image[] = []; private ghostT: number[] = []; private ghostClock = 0; private ghostNext = 0;
   constructor(private readonly scene: Phaser.Scene) {
     const blank = 'kp-blank'; if (!scene.textures.exists(blank)) scene.textures.createCanvas(blank, 2, 2)!.refresh();
     const mk = (depth: number, add = true) => { const im = scene.add.image(0, 0, blank).setDepth(depth).setVisible(false); if (add) im.setBlendMode(Phaser.BlendModes.ADD); return im; };
     this.torso = mk(8.96); this.head = mk(9.06); this.plates = [mk(8.9), mk(9.02)]; this.armIm = mk(10.4); this.ground = mk(3.7);
-    this.jet = mk(8.8);
     for (let i = 0; i < 3; i++) { const c = mk(9.1, false); c.setTint(0x1c1a26); c.tintMode = Phaser.TintModes.FILL; this.clones.push(c); const r = mk(9.11); r.setTint(0xc8d0ff); r.tintMode = Phaser.TintModes.FILL; this.rims.push(r); }
     for (let i = 0; i < 6; i++) { this.ghosts.push(mk(8.7, false)); this.ghostT.push(0); }
   }
@@ -194,24 +193,6 @@ export class VexFx {
     } else this.armIm.setVisible(false);
     // ground presence (always while transformed, calmer than the Guardian)
     const gset: VxSet = form === 1 ? 'r_ground' : 'v_ground'; if (this.tex(this.ground, gset, 1 + (Math.floor(this.clock * 3) & 1))) this.ground.setVisible(true).setPosition(Math.round(this.lx), Math.round(this.ly + 4)).setScale((150 * sc * (1 + 0.05 * Math.sin(this.clock * 3.2))) / this.ground.width).setAlpha((0.14 + this.amt * 0.25) * calm); else this.ground.setVisible(false);
-    // Skybreaker: forceful violet plume (Riftbound) or a restrained silver trail (Voidheart); never shown on the ground
-    if (flying && this.tex(this.jet, form === 1 ? 'r_fly' : 'v_fly', Math.floor(this.clock * 12))) {
-      const mvx = sp > 40 ? vx : 40,
-        mvy = sp > 40 ? vy : 0,
-        a = Math.atan2(mvy, mvx);
-      this.jet
-        .setVisible(true)
-        .setOrigin(1, 0.5)
-        .setPosition(Math.round(h.x), Math.round(h.y - 36 * sc))
-        .setScale(((form === 1 ? 150 : 170) * sc) / this.jet.width)
-        .setRotation(a)
-        .setAlpha((form === 1 ? 0.5 : 0.38) * calm);
-      this.ringClock -= dt;
-      if (this.ringClock <= 0 && !o.reduced) {
-        this.ringClock = form === 1 ? 0.5 : 0.8;
-        this.pop(form === 1 ? 'r_ground' : 'v_ground', [1, 2], h.x, h.y + 6, 56, 110, 0.3, { depth: 3.8, a: 0.35, squash: 0.62 });
-      }
-    } else this.jet.setVisible(false);
     // Phantom Legion copies: Vex's own current frame as a dark mirrored silhouette under a thin refractive rim, lunging on their real cuts, gone when the field ends
     const cl = (s.hx.vf ?? []).filter(q => q.k === 'clone');
     for (let i = 0; i < 3; i++) {
@@ -241,6 +222,6 @@ export class VexFx {
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop(form === 1 ? 'r_ground' : 'v_ground', [1, 2, 3], h.x, h.y + 6, 80, 200, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop(form === 1 ? 'r_ground' : 'v_ground', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.2, squash: 0.5 }); } }
   }
-  private hideLayers() { for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, this.jet, ...this.clones, ...this.rims, ...this.ghosts]) im.setVisible(false); }
-  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, this.jet, ...this.clones, ...this.rims, ...this.ghosts]) im.destroy(); }
+  private hideLayers() { for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, ...this.clones, ...this.rims, ...this.ghosts]) im.setVisible(false); }
+  destroy() { for (const q of this.pops) q.im.destroy(); this.pops = []; for (const im of [this.torso, this.head, ...this.plates, this.armIm, this.ground, ...this.clones, ...this.rims, ...this.ghosts]) im.destroy(); }
 }

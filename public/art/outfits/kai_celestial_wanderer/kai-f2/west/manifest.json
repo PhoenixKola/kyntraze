@@ -51,8 +51,8 @@
    "frame_width": 130,
    "frame_height": 170,
    "origin_px": [
-    89.0,
-    166.0
+    89,
+    166
    ]
   },
   "BasicPunch": {
@@ -84,11 +84,11 @@
    "duration_s": 0.5714,
    "blender_action": "RunLower",
    "events": {},
-   "frame_width": 76,
+   "frame_width": 78,
    "frame_height": 83,
    "origin_px": [
-    43.0,
-    79.0
+    45,
+    79
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

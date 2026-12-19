@@ -47,7 +47,7 @@ export const isRegisteredAct = (v: unknown): v is RegisteredAct => typeof v === 
 /** Both new heroes have exactly one transformation (form id 1). The unlock is the same milestone for each, earned by playing that hero. */
 export const ASCEND = {
   unlockBoss: 'warden' as const,
-  charge: 100, cooldown: 22,
+  charge: 100, cooldown: 6,
   cinemaFirst: { dur: 2.7, breakAt: 1.55, commitAt: 1.75 },
   cinemaRepeat: { dur: 1.15, breakAt: 0.52, commitAt: 0.64 },
   knockRadius: 260, knockPush: 150, stagger: 0.9,

@@ -3,7 +3,7 @@ import { ENEMIES, type MobKind } from '../content/enemies';
 import { addEnemy } from '../sim/EntityRegistry';
 import { damageEnemy, damagePlayer } from '../sim/CombatSystem';
 import type { Enemy, GameState } from '../sim/GameState';
-import { VEX } from '../content/heroKits';
+import { ASCEND, VEX } from '../content/heroKits';
 import { formChoices, activateForm } from '../sim/FormSystem';
 import { quiet, run, DT, idle } from './b22util';
 import { bossRushPlan, vexChapterPlan, expeditionPlan, ENDLESS_CYCLE } from '../b22/plan';
@@ -123,7 +123,7 @@ describe('B22 Vex forms: Riftbound and Voidheart Exile', () => {
   it('transforming into each form commits it, drains Drive at the form rate, and ends back in base with a cooldown', () => {
     for (const f of [1, 2] as const) {
       const { sim, s } = quiet({ hero: 'vex', hp: 1e6, config: { vexForms: [true, true] } }); s.player.drive = 100; expect(activateForm(s, f)).toBe(true); run(sim, 3.6, idle); expect(s.player.form).toBe(f); const d0 = s.player.drive; run(sim, 5); expect(d0 - s.player.drive).toBeCloseTo(5 * (f === 1 ? 3.4 : 3.0), 0);
-      s.player.drive = 0.2; run(sim, 0.3); expect(s.player.form).toBe(0); expect(s.player.formCooldown).toBeGreaterThan(10);
+      s.player.drive = 0.2; run(sim, 0.3); expect(s.player.form).toBe(0); expect(s.player.formCooldown).toBeCloseTo(ASCEND.cooldown, 0);
     }
   });
   it('every Vex card reads the number HIS kit uses (no Kai-worded stale text)', async () => {

@@ -2,7 +2,7 @@
 export const ASH = {
   /** Unlock: the Null Seraph defeated once with Ren after Crimson Ascendant was earned. Persisted; usable from the NEXT run, never in the run that earns it. */
   unlockBoss: 'seraph' as const,
-  charge: 100, cooldown: 24, drain: 4.1, speedMul: 1.14, autoMul: 1.38,
+  charge: 100, cooldown: 8, drain: 4.1, speedMul: 1.14, autoMul: 1.38,
   cinemaFirst: { dur: 3.5, breakAt: 2.25, commitAt: 1.95 },
   cinemaRepeat: { dur: 1.1, breakAt: 0.52, commitAt: 0.62 },
   knockRadius: 220, knockPush: 120, stagger: 0.9,

@@ -41,7 +41,13 @@
    "events": {
     "foot_contact_near": 0,
     "foot_contact_far": 4
-   }
+   },
+   "frame_width": 128,
+   "frame_height": 167,
+   "origin_px": [
+    41,
+    163
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/kai_east_basicpunch.png",
@@ -69,8 +75,8 @@
    "frame_width": 76,
    "frame_height": 83,
    "origin_px": [
-    33.0,
-    79.0
+    33,
+    79
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

@@ -1055,54 +1055,6 @@
   "anchor": "",
   "source": "v_frag.png"
  },
- "r_fly": {
-  "frames": 4,
-  "sizes": [
-   [
-    397,
-    386
-   ],
-   [
-    397,
-    386
-   ],
-   [
-    397,
-    386
-   ],
-   [
-    397,
-    386
-   ]
-  ],
-  "blend": "add",
-  "anchor": "",
-  "source": "r_fly.png"
- },
- "v_fly": {
-  "frames": 4,
-  "sizes": [
-   [
-    394,
-    201
-   ],
-   [
-    394,
-    201
-   ],
-   [
-    394,
-    201
-   ],
-   [
-    394,
-    201
-   ]
-  ],
-  "blend": "add",
-  "anchor": "",
-  "source": "v_fly.png"
- },
  "_icons": {
   "dir": "public/ui/icons",
   "files": [

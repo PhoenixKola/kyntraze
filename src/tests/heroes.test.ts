@@ -88,7 +88,7 @@ describe('transformation: unlock, activation, single form', () => {
     const { sim, s } = setup('sora', [[1600, 800, 100]], true); s.player.drive = 100; expect(formChoices(s)).toEqual([1]);
     tap(sim, { f: true }); expect(s.cinema?.to).toBe(1); const t0 = s.time; const hp = s.player.hp; run(sim, 1); expect(s.time).toBe(t0); expect(s.player.hp).toBe(hp);   // the run clock is frozen
     run(sim, ASCEND.cinemaFirst.dur); expect(s.cinema).toBeNull(); expect(s.player.form).toBe(1); expect(s.heroFormSeen).toBe(1);
-    s.player.drive = 0.01; run(sim, 0.5); expect(s.player.form).toBe(0); expect(s.player.formCooldown).toBeGreaterThan(10);
+    s.player.drive = 0.01; run(sim, 0.5); expect(s.player.form).toBe(0); expect(s.player.formCooldown).toBeCloseTo(ASCEND.cooldown, 0);
   });
   it('the transformed state changes the actual abilities (not only stats)', () => {
     const base = setup('sora', [[1500, 800, 900]]); tap(base.sim, { q: true }); run(base.sim, 0.45);

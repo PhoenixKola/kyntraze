@@ -1,23 +1,33 @@
-# KYNTRAZE · Fracture Rush and Fracture Tactics (release candidate, owner review pending)
+# KYNTRAZE: Fracture Rush and the Living Nexus
 
-> **Working title.** Standalone, original horde-survival game. This is a **release candidate pending owner sign-off**, not a final release. Artistic, audio-by-ear, real-GPU and human-playtest sign-off are listed in [B20-STATUS.md](docs/project/B20-STATUS.md) and [B20-RELEASE-CANDIDATE-CHECKLIST.md](docs/project/B20-RELEASE-CANDIDATE-CHECKLIST.md). The title is not trademark-cleared; see [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
+> **Working title.** Six original games in one living world, for the browser and Windows desktop. This is a **release candidate pending owner sign-off**, not a final release. The title is not trademark-cleared; see [LICENSE-NOTICES.md](LICENSE-NOTICES.md).
 
-## Two modes, one title screen
+## The games
 
-| Mode | What it is | Where to start | Its save |
-|---|---|---|---|
-| **Fracture Rush** | The real-time horde-survival game | ENTER THE FRACTURE | `kyntraze-b00-v1` |
-| **Fracture Tactics** | A turn-based party RPG with its own story, *The Far Side* | FRACTURE TACTICS | `kyntraze-tactics-v1` (plus `.bak`) |
+**Enter the Nexus** from the title to walk the city and travel to each game through its district, or use **Quick Play** to open one directly.
 
-The two never read or write each other's progress: clearing, resetting or corrupting one leaves the other untouched. Both run from the same commands below (browser and Windows desktop).
+| Game | What it is | Its save |
+|---|---|---|
+| **Fracture Rush** | Real-time horde survival, solo, local co-op or online co-op | `kyntraze-b00-v1` |
+| **Fracture Tactics** | Turn-based party RPG with its own story, *The Far Side* | `kyntraze-tactics-v1` |
+| **Fracture Legends** | Card duels with living projections, against the computer or a friend online | `kyntraze-legends-v1` |
+| **Fracture Convergence** | Eight-seat auto-battler tournament, against bots or on a private online table | `kyntraze-convergence-v1` |
+| **Fracture Beasts** | Creature RPG | `kyntraze-beasts-v1` |
+| **Fracture Arena** | Arena ball matches (1v1 to 3v3), with bots, a cup and practice drills | `kyntraze-arena-v1` |
+
+Each game keeps its own progress: clearing or resetting one leaves the others untouched.
 
 **Everything unlocked:** add `?unlock=all` to the address for a play-for-fun mode in every game mode. It uses separate saves, so normal progress is never touched. In Tactics the story opens finished with every fight ready for a rematch, all four heroes at level 20, every form, Ultimate and item; New Game replays the story with all of it, and All Adventures reopens everything. Every future mode must support the same switch.
 
-## Fracture Legends (in development)
+## Fracture Legends
 
 A card duel where each unit rises from its card as a living projection. It has 120 cards, four starter decks (Kai, Ren, Sora, Vex), four mixed decks and one-against-the-computer duels at three difficulties, an Academy of eight interactive lessons with a graduation duel, and a Practice Lab. From round 10 the Fracture Surge damages both Cores each round, so duels end in about a dozen rounds. Each champion awakens through its forms during a duel by meeting visible conditions, and at its highest form can fuse with its familiar for a two-round Overdrive. Collection and decks, the Fractured Paths adventure and online friend duels (a shared 6-character table code against a server, unranked, with a server-owned clock and reconnect) are built; see [B51-STATUS.md](docs/project/B51-STATUS.md) and the Legends section of [SERVER.md](docs/b22/SERVER.md) for hosting. Its save is `kyntraze-legends-v1`. Click a card, then its slot or target, then confirm; `1`–`8` pick a hand card, `A` attacks, `W` awakens, `F` fuses, `P` passes, `S` skips, `Esc` cancels or opens the menu. With `?unlock=all` the deck screen offers a showcase duel (full energy, champion and familiar in hand, no awakening conditions) for trying every transformation quickly. Starter decks are owned from the start; other cards are earned or crafted under **Collection & Decks**, and Practice duels use any card. Status: [B48-STATUS.md](docs/project/B48-STATUS.md).
 
-**Fracture Convergence online (B60):** host or join a private six-letter table for up to eight players from Convergence -> PLAY WITH FRIENDS. Run `npm run server` locally (see `docs/b22/SERVER.md`); the official server path is `/convergence`. Friend results are private, unranked notes.
+## Fracture Convergence
+
+Draft from 32 units, combine origins and roles, equip relics and outlast seven rivals. An Academy of six lessons teaches the rules.
+
+**Online:** host or join a private six-letter table for up to eight players from Convergence -> PLAY WITH FRIENDS. Run `npm run server` locally (see `docs/b22/SERVER.md`); the official server path is `/convergence`. Friend results are private, unranked notes.
 
 ## Fracture Tactics: The Far Side
 
@@ -43,17 +53,41 @@ Status and what is still unverified: [B43-STATUS.md](docs/project/B43-STATUS.md)
 
 ## Fracture Rush
 
-A fast top-down survival run of about **15-18 minutes**. Move, auto-attack, spend Q / E / R abilities, level up with 3-card choices (25 upgrades, Common / Rare / Epic), survive escalating waves in one of **two arenas** (The Gloam Circuit, The Ashen Reliquary), beat the **Fracture Warden at ~8:00** and the **Null Seraph at ~15:00** (final warning at ~14:30). Defeating the Seraph wins the run after a staged death sequence.
+A fast top-down survival game. Move, auto-attack, spend Q / E / R abilities, level up with 3-card choices and survive escalating waves.
+
+| Mode | What it is |
+|---|---|
+| **Classic** | A 15-18 minute run in the Gloam Circuit or the Ashen Reliquary: the **Fracture Warden at ~8:00**, the **Null Seraph at ~15:00**. Defeating the Seraph wins. |
+| **Endless** | Escalating five-minute cycles; extract at a milestone or push on. |
+| **Fracture Odyssey** | One continuous journey through three realms to the Seam's Heart. |
+| **Fracture Expedition** | Three acts through Aetherfall Citadel or the Paradox Expanse, about 20 minutes. |
+| **Boss Rush** | Back-to-back bosses with a heal and a pick between fights. |
+| **Daily Challenge** | The same seed, arena and rules for everyone on the same UTC day; records stay local. |
+| **Rival Hunt** | Duels against three named rivals: Vaelor, Ilyra and Draeven. |
+
+Chronicles (hero stories) and the Mastery Dojo (evades, links and chains) are in the Rush hub.
 
 ### Heroes and transformations
 
 | Hero | Style | Transformations | How each is earned |
 |---|---|---|---|
-| **Kai** | Versatile fighter | Flarebound (Drive 65+), Cometheart, Stillfire Apex | Cometheart: defeat the Warden as Kai. Stillfire Apex: defeat the Seraph as Kai; in later runs it can be chosen whenever Drive is full. |
-| **Ren** | Aggressive melee | Crimson Ascendant | Defeat the Fracture Warden as Ren. |
-| **Sora** | Ranged precision | Azure Sovereign | Defeat the Fracture Warden as Sora. |
+| **Kai** | Versatile fighter | Flarebound, Cometheart, Stillfire Apex | Flarebound: always (65% Drive). Cometheart: defeat the Warden. Stillfire Apex: defeat the Seraph. |
+| **Ren** | Aggressive melee | Crimson Ascendant, Ashen Eclipse | Defeat the Warden; defeat the Seraph. |
+| **Sora** | Ranged precision | Azure Sovereign, Eventide Seraph | Defeat the Warden; defeat the Seraph. |
+| **Vex** | Blade, parry and marks | Riftbound, Voidheart Exile | Defeat the Warden or clear chapter 2 of the Trial of the Oathbroken; clear chapter 3. |
+| **Astra** | Gravity control | Astral Dominion, Singularity Empress | Defeat the Warden; defeat the Seraph. |
 
-Unlocks are per hero: a Ren or Sora milestone never unlocks Kai's forms, and Ren and Sora never unlock each other.
+Unlocks are per hero: play that hero to earn them. Every form except Flarebound needs full Drive.
+
+After a transformation ends, the next one is ready quickly for every hero, before any upgrades:
+
+| Form that ended | Cooldown |
+|---|---|
+| Flarebound, Crimson Ascendant, Azure Sovereign, both Vex forms, both Astra forms | 6 s |
+| Cometheart, Ashen Eclipse, Eventide Seraph | 8 s |
+| Stillfire Apex | 10 s |
+
+In solo runs every hero has a **perfect dodge**: dash through an attack at the last moment to answer with that hero's own counter.
 
 ### Progression (local only)
 
@@ -67,9 +101,12 @@ Fracture Marks are earned at the end of every run (once per run, never duplicate
 | Aim | Mouse | Right stick |
 | Dash | Shift / Space | A |
 | Q ability | Q | X |
-| E ability (Sora: hold to charge, release to fire) | E | RB / RT |
+| E ability (Sora: hold to charge, release to fire) | E | RB |
 | R ability | R | LB / LT |
-| Transformation / Kai form selector (tap or hold) | F, then 1 / 2 / 3 or click | Y |
+| Transformation / form selector (tap or hold) | F, then 1 / 2 / 3 or click | Y |
+| Signature move (transformed) | V | RT |
+| Overdrive (transformed) | G | B |
+| Fly (transformed) | Left Alt (Ctrl in local co-op) | Back |
 | Level-up: pick / reroll / banish | click or 1-3; R rerolls; Shift+1-3 banishes (modules from the Armory) | D-pad + A |
 | Pause | Esc | Start |
 
@@ -77,20 +114,21 @@ Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Pa
 
 ## Requirements and running
 
-- Node.js **20.19+** (22 LTS recommended), npm 10+. Developed and automatically tested on Windows with **Chromium**; other browsers are not verified.
-- The built game has no backend, no account, no analytics and no hotlinked assets; it works offline when served (opening `dist/index.html` over `file://` is unsupported).
+- Node.js **22.12+**, npm 10+. Developed and automatically tested on Windows with **Chromium**; other browsers are not verified.
+- No account, no analytics and no hotlinked assets. Everything except online play works offline when served (opening `dist/index.html` over `file://` is unsupported).
 
 ```powershell
 npm ci
 npm run dev          # http://127.0.0.1:5173
 npm run typecheck
 npm test             # Vitest
-npm run test:e2e     # Playwright (starts the dev server)
+npm run test:e2e     # Playwright (starts its own dev and game servers)
+npm run server       # local game server for online play, ws://127.0.0.1:2567
 npm run build
 npm run preview      # production build, http://127.0.0.1:4173
 ```
 
-Rush progress lives in the browser's `localStorage` (key `kyntraze-b00-v1`), Tactics progress under `kyntraze-tactics-v1`. The `?qa=1` developer route only works on the dev server and writes a **separate** save (`kyntraze-b00-v1-qa`); production builds contain no QA hooks. Production smoke check: `PROD_URL=http://127.0.0.1:4173 npx playwright test e2e/prod-smoke.spec.ts`. Balance probe (relative evidence, not a player): `BALANCE=1 npx vitest run src/tests/balance.bot.test.ts`.
+Progress lives in the browser's `localStorage` under the keys listed above. To host online play, see [SERVER.md](docs/b22/SERVER.md). The `?qa=1` developer route only works on the dev server and writes a **separate** save (`kyntraze-b00-v1-qa`); production builds contain no QA hooks. Production smoke check: `PROD_URL=http://127.0.0.1:4173 npx playwright test e2e/prod-smoke.spec.ts`. Balance probe (relative evidence, not a player): `BALANCE=1 npx vitest run src/tests/balance.bot.test.ts`.
 
 ### Windows desktop (Electron, B21)
 
@@ -109,9 +147,11 @@ npm run desktop:dist:win   # NSIS installer: release\KYNTRAZE-FRACTURE-RUSH-Setu
 ## Folder map
 
 - `src/tactics/`: Fracture Tactics (pure `core/`, `content/`, `campaign/`, `progression/`; `presentation/`, `world/` and `ui/`), art pipeline in `art/tactics/`.
-- `src/sim/`: authoritative seeded simulation, independent of React/Phaser.
+- `src/nexus/`, `src/legends/`, `src/convergence/`, `src/beasts/`, `src/arena/`: the Living Nexus city and the other games. `src/characters/`: the hero registry.
+- `src/server/`, `src/net/`: the game server and its protocol.
+- `src/sim/`: the authoritative seeded Rush simulation, independent of React/Phaser.
 - `src/game/`: Phaser scenes, rendering, input, audio. `src/bridge/`: UI snapshot bridge. `src/app/`: React shell and screens.
 - `src/content/`: heroes, kits, upgrades, enemies, arenas, meta economy.
 - `src/tests/`, `e2e/`: Vitest and Playwright suites.
 - `art/`, `art-source/`, `prompts/`: source art, rigs, reviews and generation records (not part of the shipped `dist/`). `public/`: runtime assets.
-- Batch history: `docs/project/B06-STATUS.md` ... `docs/project/B20-STATUS.md`; older `docs/` pages describe earlier batches and are labelled where stale.
+- Status and history: `docs/project/` (latest: [PERFECTION-ROADMAP-COMPLETE.md](docs/project/PERFECTION-ROADMAP-COMPLETE.md), [AUDIT-2-STATUS.md](docs/project/AUDIT-2-STATUS.md), [FEEL-PASS-STATUS.md](docs/project/FEEL-PASS-STATUS.md)); older pages describe earlier batches.
