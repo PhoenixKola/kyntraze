@@ -40,11 +40,17 @@ describe('B15 combat audio routing', () => {
     const a = new AbilityAudio(ctx, async () => new ArrayBuffer(8)); await a.unlock(); return { a, ctx };
   };
   const imp = (kind: string, extra = {}) => ({ id: 1, kind, x: 0, y: 0, ttl: 1, life: 1, ...extra }) as never;
-  it('registers every combat sound', () => expect(COMBAT_SOUNDS.length).toBe(7));
+  it('registers every combat sound', () => expect(COMBAT_SOUNDS.length).toBe(16));
   it('hit / block / hurt each pick their own sound', async () => {
     const { a, ctx } = await mkAudio(); const go = (i: never) => { ctx.currentTime += 1; a['voices'].clear(); a.handleImpact(i, 0, 0); };
     go(imp('hit')); go(imp('hit', { heavy: true })); go(imp('hit', { boss: true })); go(imp('block')); go(imp('hurt')); go(imp('revive'));
     expect(a.started).toEqual(['hit_light', 'hit_heavy', 'hit_boss', 'block_deflect', 'player_hurt', 'revive']);
+  });
+  it('feel pass: hits rotate through their variants with a pitch spread, and a kill adds a crunch', async () => {
+    const { a, ctx } = await mkAudio(); const go = (i: never) => { ctx.currentTime += 1; a['voices'].clear(); a.handleImpact(i, 0, 0); };
+    for (let i = 0; i < 4; i++) go(imp('hit')); expect(a.started).toEqual(['hit_light', 'hit_light_b', 'hit_light_c', 'hit_light']);
+    a.started.length = 0; go(imp('hit', { kill: true })); go(imp('hit', { kill: true, heavy: true })); expect(a.started).toEqual(['hit_light_b', 'kill_crunch_a', 'hit_heavy', 'kill_heavy']);
+    a.started.length = 0; go(imp('hit', { kill: true, boss: true })); expect(a.started).toEqual(['hit_boss']);
   });
   it('light hits are rate limited so a swarm cannot buzz', async () => {
     const { a } = await mkAudio(); for (let i = 0; i < 40; i++) a.handleImpact(imp('hit'), 0, 0); expect(a.started.length).toBe(1);

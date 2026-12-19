@@ -63,7 +63,7 @@ export interface SphereEcho { id: number; x: number; y: number; radius: number; 
 export interface Blast { id: number; x: number; y: number; radius: number; form: FormId; ttl: number; life: number }
 /** presentation events of a registered hero are namespaced `<hero>:<event>` */
 export type RegisteredEventKind = `${string}:${string}`;
-export type AbilityEventKind = RegisteredEventKind | 'kai_auto' | 'kai_finish' | 'trans_start' | 'trans_strike' | 'trans_incision' | 'trans_end' | 'trans_deny' | 'trans_feat' | 'sig_charge' | 'sig_tier' | 'sig_release' | 'sig_hit' |
+export type AbilityEventKind = RegisteredEventKind | 'kai_auto' | 'kai_finish' | 'kai_dodge' | 'kai_counter' | 'trans_start' | 'trans_strike' | 'trans_incision' | 'trans_end' | 'trans_deny' | 'trans_feat' | 'sig_charge' | 'sig_tier' | 'sig_release' | 'sig_hit' |
   'sig_miss' | 'sig_block' | 'sig_pulse' | 'sig_end' | 'sig_cancel' | 'od_start' | 'od_end' | 'form_shift' | 'fly_start' | 'fly_land' | 'beam_charge' | 'beam_fire' | 'beam_pulse' | 'beam_end' | 'sphere_gather' | 'sphere_launch' |
   'sphere_burst' | 'cast_cancel' | 'dragon_windup' | 'dragon_launch' | 'dragon_hit' | 'dragon_end' | 'comet_gather' | 'comet_fire' | 'comet_pulse' | 'comet_end' | 'form2_start' | 'form2_break' | 'form2_commit' | 'form2_end' | 'finisher' |
   'form3_start' | 'form3_omen' | 'form3_commit' | 'form3_break' | 'form3_end' | 'rift_charge' | 'rift_blink' | 'rift_fire' | 'rift_pulse' | 'rift_end' | 'reversal_start' | 'reversal_hit' | 'reversal_flash' | 'reversal_end' | 'evasion' |
@@ -95,7 +95,7 @@ export interface SoraField { id: number; k: 'prison' | 'spears' | 'collapse' | '
 /** B28: a committed Vex field (guard echoes, delayed cuts, legion copies, seals, severance lane, domain, fang follow-through, Event Horizon). Same plain-number shape as a SoraField so it survives the snapshot. */
 export type VexFieldKind = 'echo' | 'judg' | 'clone' | 'seal' | 'sever' | 'domain' | 'fang' | 'horizon';
 export interface VexField extends Omit<SoraField, 'k'> { k: VexFieldKind }
-export interface HeroFx { /** B65: Astra's live gravity objects (shards, orbit blades, wells); created on first use, dropped by clear */ ax?: import('./AstraCombat').AstraFx;
+export interface HeroFx { /** Kai's perfect dodge: its cooldown, the armed counter window, and a running count (kaiDodge.ts) */ pd?: { cd: number; counter: number; n: number; stun?: { ids: number[]; until: number } }; /** B65: Astra's live gravity objects (shards, orbit blades, wells); created on first use, dropped by clear */ ax?: import('./AstraCombat').AstraFx;
   /** B34: Star Traces on foes (target id, expiry sim time) */ traces?: { id: number; t: number }[]; /** B33: Ash Brands on foes (target id, stacks, expiry sim time) */ brands?: { id: number; n: number; t: number }[];
   /** B28: Vex's live fields */ vf?: VexField[]; /** B27: Sora's live fields */ sf?: SoraField[]; /** B26: Overdrive meter hit-rate window (sim time of the window start, gains counted) */ odWin?: { t: number; n: number };
   /** B22 Kai kit state (surge buff, scatter shots, clone, pillars, crucible); created on first use */ kk?: import('./KaiKit').KaiKit; act: HeroCast | null; bolts: Bolt[]; orbs: Orb[]; orbT: number;
@@ -110,6 +110,7 @@ export type FamMode = 'reform' | 'follow' | 'windup' | 'strike' | 'recover' | 'm
 export interface FamPend { at: number; t0: number; id: number; dmg: number; sx: number; sy: number; tx: number; ty: number }
 export interface Familiar { /** B68 Rift Guard: the ward is up until this run time */ bw?: number; x: number; y: number; face: 1 | -1; side: 1 | -1; lx: number; mode: FamMode; t: number; k: 0 | 1; cd: number; tid: number; tx: number; ty: number; hop: number; hp: number; hurt: number; act: number; assist: number; born: number; fx: { x: number; y: number; at: number; k: number }[]; pend: FamPend[] }
 export interface GameState {
+  /** Classic Rush rhythm director state (runRhythm.ts): created on first use */ rhythm?: import('./runRhythm').RhythmState;
   /** B69: Mastery Rules state for this fighter (absent in every Standard run) */ mastery?: import('./mastery/state').MasteryState;
   /** B67: the live rival encounter bookkeeping (absent unless a rival was spawned) */ nem?: import('./Nemesis').NemRun;
   /** B55 Fracture Odyssey: the journey (absent in every other mode) */ odyssey?: OdyState;

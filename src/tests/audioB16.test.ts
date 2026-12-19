@@ -35,6 +35,12 @@ describe('B16 music director', () => {
     const { ctx, m } = mk(); m.setCue('gloam'); await m.preload(['stinger_boss']); await tick(); m.stinger('stinger_boss'); expect(m.cue).toBe('gloam'); expect(ctx.sources.filter(s => s.started)).toHaveLength(2);
     m.setDuck(0.1); expect(ctx.gains.some(g => g.gain.targets.includes(0.1))).toBe(true);
   });
+  it('feel pass: the intensity stem starts only once the fight heats up, loops under the same cue and eases with setIntensity', async () => {
+    const { ctx, m } = mk(); m.setCue('gloam'); await tick(); expect(ctx.sources.filter(s => s.started)).toHaveLength(1);
+    m.setIntensity(0.8); await tick(); await tick(); const live = ctx.sources.filter(s => s.started); expect(live).toHaveLength(2); expect(live[1].loop).toBe(true); expect(m.log).toContain('layer:gloam');
+    m.setIntensity(0.2); expect(ctx.gains.some(g => g.gain.targets.includes(0.2 * 0.5))).toBe(true);
+    m.setCue('warden'); await tick(); expect(live.every(s => s.stopped)).toBe(true);
+  });
   it('P07: the QA log keeps only the latest entries over a long session', async () => {
     const { m } = mk(); await m.preload(['stinger_levelup']); for (let i = 0; i < LOG_CAP * 3; i++) m.stinger('stinger_levelup');
     m.setCue('gloam'); await tick(); expect(m.log).toHaveLength(LOG_CAP); expect(m.log.at(-1)).toBe('gloam');

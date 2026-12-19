@@ -32,3 +32,5 @@ export const AUTO: Record<0 | 1 | 2 | 3, { name: string; period: number; beats: 
   2: { name: 'Thunder Fangs', period: 0.62, beats: [{ kind: 'fang', mul: 0.7, hand: 'right' }, { kind: 'fang', mul: 0.7, hand: 'left' }, { kind: 'fang', mul: 0.75, hand: 'right' }, { kind: 'dragonfist', mul: 1.6, chain: 0.5, sweep: 60 }] },
   3: { name: 'Phantom Strikes', period: 0.7, beats: [{ kind: 'palm', mul: 0.85, hand: 'right' }, { kind: 'phantom', mul: 0.85, hand: 'left' }, { kind: 'palm', mul: 0.9, hand: 'right' }, { kind: 'finisher', mul: 1.5, sweep: 70 }] },
 };
+/** What each form's basic string adds on top of its beats: Thunder's chain leaps on, Solar's finisher throws a flame wave, Phantom's echo beat cuts the farthest foe in reach. */
+export const FORM_BASICS = { chainJumps: 3, chainReach: 150, chainDecay: 0.8, waveLen: 190, waveHalf: 30, waveMul: 0.7, phantomReach: 1.5, phantomMul: 0.8 } as const;

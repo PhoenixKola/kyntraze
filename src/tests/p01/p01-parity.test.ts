@@ -8,7 +8,8 @@ import { allTraces } from './traces';
  *  the five other engines are unchanged; the two Odyssey transit cases were added then. Re-capture only for a documented, intended correction: P01_TRACE_OUT=<file> npx vitest run src/tests/p01 Rush digests re-captured once at Target Pass A6,
  *  whose terrain routing intentionally changes ordinary foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). Every Rush case re-captured at Target Pass D: each fighter
  *  now carries b22.ult.tx (Kai's Transcendence feats and once-per-run flag, idle for every other hero), and a boss killed by Kai raises one kai_finish event where forms 0/1 raised none, which moves nextId (solo-odyssey-transit-kai, whose
- *  guardian dies). With tx left out of the digest and the Kai finish path switched off, all 30 cases matched the previous digests exactly. */
+ *  guardian dies). With tx left out of the digest and the Kai finish path switched off, all 30 cases matched the previous digests exactly.
+ *  Re-captured at the feel pass (Classic Rush run rhythm; Kai perfect dodge, counter and form basics): with the rhythm switched off only the six cases with Kai in them differed. */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

@@ -1,14 +1,15 @@
 import type { CharacterId } from '../../characters/catalog';
 import { B22Sfx, B22_EVENT_SFX, EVENT_SFX, RIVAL_SFX, famSfx, ashSfx, b32Sfx, seraSfx, kaiCombatSfx, renCombatSfx, signatureSfx, soraCombatSfx, vexCombatSfx } from './b22Sfx';
 import { isBoss } from '../../content/enemies';
-import type { AbilityEvent, EnemyEvent, GameState, Impact } from '../../sim/GameState';
+import type { AbilityEvent, Enemy, EnemyEvent, GameState, Impact } from '../../sim/GameState';
+import { rhythmPhase } from '../../sim/runRhythm';
 const musicArena = (a: string): 'gloam' | 'ashen' | 'aetherfall' | 'paradox' => (a === 'seam' ? 'ashen' : a === 'archive' ? 'paradox' : a as 'gloam');
-import { MusicDirector, STINGERS, type MusicCue } from './music';
+import { LAYERED, MusicDirector, STINGERS, type MusicCue } from './music';
 import { UPGRADES } from '../../content/upgrades';
 
 /** Minimal slice of the Web Audio API the ability sounds need; real code passes a browser AudioContext, tests pass a fake. */
 export interface GainLike { gain: { value: number; setTargetAtTime(v: number, t: number, tc: number): void }; connect(n: unknown): void; disconnect(): void }
-export interface SourceLike { buffer: unknown; playbackRate: { value: number }; onended: (() => void) | null; connect(n: unknown): void; start(when?: number): void; stop(when?: number): void; disconnect(): void }
+export interface SourceLike { buffer: unknown; playbackRate: { value: number }; onended: (() => void) | null; connect(n: unknown): void; start(when?: number, offset?: number): void; stop(when?: number): void; disconnect(): void }
 export interface CtxLike { state: string; currentTime: number; destination: unknown; createGain(): GainLike; createBufferSource(): SourceLike; resume(): Promise<void>; suspend(): Promise<void>; decodeAudioData(b: ArrayBuffer): Promise<unknown> }
 
 export const ABILITY_SOUNDS = ['beam_charge', 'beam_charge_f1', 'beam_fire', 'beam_fire_f1', 'beam_pulse_0', 'beam_pulse_1', 'beam_pulse_2', 'beam_end', 'cast_cancel',
@@ -46,10 +47,14 @@ export const B21_SOUNDS = ['impact_frame', 'evo_spark', 'evo_echo', 'shield_shat
 export type B21Sound = (typeof B21_SOUNDS)[number];
 export const b21SoundUrl = (n: string) => `/audio/b21/${n}.wav`;
 export const B21_MIX = { maxVoices: 3, minGap: 0.09 } as const;
-export const COMBAT_SOUNDS = ['hit_light', 'hit_heavy', 'hit_boss', 'block_deflect', 'player_hurt', 'revive', 'form1_ignite'] as const;
+export const COMBAT_SOUNDS = ['hit_light', 'hit_heavy', 'hit_boss', 'block_deflect', 'player_hurt', 'revive', 'form1_ignite',
+  'hit_light_b', 'hit_light_c', 'hit_heavy_b', 'kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c', 'kill_heavy', 'perfect_dodge', 'counter_hit'] as const;   // feel pass: art/combat/audio/synth_feel.py
 export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 export const combatSoundUrl = (n: string) => `/audio/combat/${n}.wav`;
 export const COMBAT_MIX = { light: 0.34, heavy: 0.7, boss: 0.65, block: 0.6, hurt: 0.85, maxHitVoices: 3, minGapLight: 0.07, minGapHeavy: 0.09, hearRange: 700 } as const;
+/** Feel pass: hit variants rotate with a pitch spread, kills add a crunch on their own capped slot, and the music's intensity stem follows the fight. */
+export const FEEL_MIX = { rateLo: 0.9, rateHi: 1.12, crunch: 0.5, crunchHeavy: 0.75, maxKillVoices: 2, minGapKill: 0.05, dodge: 0.85, counter: 0.9, near: 420, crowd: 14, eps: 0.03 } as const;
+const LIGHT_VARIANTS = ['hit_light', 'hit_light_b', 'hit_light_c'] as const, HEAVY_VARIANTS = ['hit_heavy', 'hit_heavy_b'] as const, CRUNCHES = ['kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c'] as const;
 /** B16 UI / progression sounds (art/audio/ui/synth_b16_ui.py). They play on their own bus so the Settings UI slider governs them. */
 export const UI_SOUNDS = ['ui_hover', 'ui_click', 'ui_confirm', 'ui_back', 'ui_pause', 'ui_resume', 'ui_toggle_on', 'ui_toggle_off', 'ui_slider', 'lv_pick', 'lv_epic', 'xp_pickup', 'drive_ready'] as const;
 export type UiSound = (typeof UI_SOUNDS)[number];
@@ -72,7 +77,7 @@ export interface HeroAudio { sounds: readonly string[]; url(name: string): strin
 const HERO_AUDIO = new Map<string, HeroAudio>();
 export function registerHeroAudio(hero: string, a: HeroAudio) { if (HERO_AUDIO.has(hero)) throw new Error(`hero audio for "${hero}" is already registered`); HERO_AUDIO.set(hero, a); }
 registerHeroAudio('astra', ASTRA_AUDIO);
-type Slot = 'cue' | 'zap' | 'ui' | 'hit' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
+type Slot = 'cue' | 'zap' | 'ui' | 'hit' | 'kill' | 'hurt' | 'charge' | 'fire' | 'flight' | 'burst' | 'pulse' | 'misc' | 'enemy' | 'boss' | 'aura';
 const MAX_PULSE_VOICES = 2;
 /** B19: the very frequent tiny sounds (Ren's auto punches, Sora's needles) share two voices and a minimum gap, so a fast fire rate can never become a buzz. */
 export const HERO_ZAP = { maxVoices: 2, minGap: 0.1 } as const;
@@ -146,6 +151,7 @@ export class AbilityAudio {
     else if (slot === 'enemy') { if ([...this.voices].filter(v => v.slot === 'enemy').length >= ENEMY_MIX.maxVoices) return; }
     else if (slot === 'boss') { if ([...this.voices].filter(v => v.slot === 'boss').length >= BOSS_MIX.maxVoices) return; }
     else if (slot === 'hit') { if ([...this.voices].filter(v => v.slot === 'hit').length >= COMBAT_MIX.maxHitVoices) return; }
+    else if (slot === 'kill') { if ([...this.voices].filter(v => v.slot === 'kill').length >= FEEL_MIX.maxKillVoices) return; }
     else if (slot === 'cue') { if ([...this.voices].filter(v => v.slot === 'cue').length >= B21_MIX.maxVoices) return; }
     else if (slot === 'zap') { if ([...this.voices].filter(v => v.slot === 'zap').length >= HERO_ZAP.maxVoices) return; }
     else if (slot === 'pulse') { if ([...this.voices].filter(v => v.slot === 'pulse').length >= MAX_PULSE_VOICES) return; }
@@ -250,13 +256,13 @@ export class AbilityAudio {
     }
   }
 
-  private lastImpact = 0; private lastXp = -1; private xpRate = 1; private lastHitAt = new Map<string, number>();
+  private variant = new Map<string, number>(); private lastImpact = 0; private lastXp = -1; private xpRate = 1; private lastHitAt = new Map<string, number>();
   /** One sim impact -> sound. Light hits are quiet, short and rate-limited; heavy / boss / block / hurt are distinct and each get their own gap so none can mask another. A kill is covered by its enemy_death sound, so a killing blow plays the heavy hit only when it was heavy. */
   handleImpact(e: Impact, px: number, py: number) {
     const d = Math.hypot(e.x - px, e.y - py); if (d > COMBAT_MIX.hearRange && e.kind !== 'hurt' && e.kind !== 'revive') return;
     const fall = Math.max(0.35, 1 - d / COMBAT_MIX.hearRange), now = this.ctx.currentTime;
     const gate = (k: string, gap: number) => { if (now - (this.lastHitAt.get(k) ?? -1) < gap) return false; this.lastHitAt.set(k, now); return true; };
-    const rate = 0.95 + Math.random() * 0.1;
+    const rate = FEEL_MIX.rateLo + Math.random() * (FEEL_MIX.rateHi - FEEL_MIX.rateLo), pick = <T extends string>(xs: readonly T[]) => { const n = this.variant.get(xs[0]) ?? 0; this.variant.set(xs[0], n + 1); return xs[n % xs.length]; };
     if (e.kind === 'xp') { const streak = now - this.lastXp < 0.4 ? Math.min(1.7, this.xpRate * 1.05) : 1; this.lastXp = now; this.xpRate = streak; if (gate('xp', 0.045)) this.play('xp_pickup', 'ui', 0.8, streak); }
     else if (e.kind === 'hurt') { if (gate('hurt', 0.12)) this.play('player_hurt', 'hurt', COMBAT_MIX.hurt * (e.heavy ? 1 : 0.8), rate); }
     else if (e.kind === 'revive') this.play('revive', 'misc', 0.9);
@@ -264,8 +270,9 @@ export class AbilityAudio {
     else if (e.kind === 'block') { if (gate('block', 0.1)) this.play('block_deflect', 'hit', COMBAT_MIX.block * fall, rate); }
     else if (e.kind === 'hit') {
       if (e.boss) { if (gate('boss', COMBAT_MIX.minGapHeavy)) this.play('hit_boss', 'hit', COMBAT_MIX.boss * fall, rate); }
-      else if (e.heavy) { if (gate('heavy', COMBAT_MIX.minGapHeavy)) this.play('hit_heavy', 'hit', COMBAT_MIX.heavy * fall, rate); }
-      else if (gate('light', COMBAT_MIX.minGapLight)) this.play('hit_light', 'hit', COMBAT_MIX.light * fall, rate);
+      else if (e.heavy) { if (gate('heavy', COMBAT_MIX.minGapHeavy)) this.play(pick(HEAVY_VARIANTS), 'hit', COMBAT_MIX.heavy * fall, rate); }
+      else if (gate('light', COMBAT_MIX.minGapLight)) this.play(pick(LIGHT_VARIANTS), 'hit', COMBAT_MIX.light * fall, rate);
+      if (e.kill && !e.boss && gate('kill', FEEL_MIX.minGapKill)) this.play(e.heavy ? 'kill_heavy' : pick(CRUNCHES), 'kill', (e.heavy ? FEEL_MIX.crunchHeavy : FEEL_MIX.crunch) * fall, rate);
     }
   }
 
@@ -327,9 +334,22 @@ export class AbilityAudio {
 
   private lastNemStage = 0; private lastNemFuse = 0; private victorySeen = -1; private lastDrive = 0; private lastBosses = 0; private finalWarned = false; private eventDuck = { until: 0, level: 1 }; private lastDuck = -1; private preloaded = '';
   /** The score follows the simulation: arena theme, boss themes while a boss is alive, victory / defeat, ducking for pause, level-up, boss warnings and transformation reveals. */
+  private lastForm = 0; private lastAnnounceAt = -1; private lastIntensity = -1; private sentIntensity = -1;
+  /** 0..1 heat of the fight for the music's intensity stem: a crowd near the hero, a boss (hotter as it weakens), the rhythm's swarm, low health, a high form. Quantised so the stem is only re-targeted on a real change. */
+  private intensity(s: GameState, boss: Enemy | undefined) {
+    if (s.phase !== 'running') return this.lastIntensity = 0;
+    const p = s.player, near = s.enemies.reduce((n, e) => n + (e.hp > 0 && Math.abs(e.x - p.x) < FEEL_MIX.near && Math.abs(e.y - p.y) < FEEL_MIX.near ? 1 : 0), 0);
+    let x = Math.min(1, near / FEEL_MIX.crowd);
+    if (boss) x = Math.max(x, 0.55 + 0.45 * (1 - boss.hp / Math.max(1, boss.maxHp)));
+    if (rhythmPhase(s) === 'swarm') x = Math.max(x, 0.85);
+    if (p.hp < p.maxHp * 0.3) x = Math.max(x, 0.7);
+    if (p.form >= 2) x = Math.max(x, 0.6);
+    if (Math.abs(x - this.lastIntensity) >= FEEL_MIX.eps || (x === 0) !== (this.lastIntensity === 0)) this.lastIntensity = x;
+    return this.lastIntensity;
+  }
   private driveMusic(s: GameState) {
     const m = this.music; if (!m) return;
-    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; void m.preload([musicArena(s.arenaId), 'warden', 'seraph', 'victory', 'defeat', ...(s.plan?.rival ? [s.plan.rival.id, 'stinger_boss', 'stinger_final_warning'] : [])]); }
+    if (this.preloaded !== s.arenaId) { this.preloaded = s.arenaId; const base = [musicArena(s.arenaId), 'warden', 'seraph']; void m.preload([...base, ...base.filter(c => LAYERED.has(c)).map(c => `${c}_hi`), 'victory', 'defeat', 'stinger_transform', 'stinger_ult', 'stinger_surge', ...(s.plan?.rival ? [s.plan.rival.id, 'stinger_boss', 'stinger_final_warning'] : [])]); }
     const boss = s.enemies.find(e => e.hp > 0 && isBoss(e.kind) && !e.part);
     if (s.phase === 'victory') {   // B17: the Seraph's death is staged for ~2 s; the score drops to a near-silent beat, then the victory theme enters on the shimmer
       if (this.victorySeen < 0) this.victorySeen = this.ctx.currentTime;
@@ -348,7 +368,11 @@ export class AbilityAudio {
       if (s.bossesDefeated > this.lastBosses && s.phase === 'running') { m.stinger('stinger_reward'); this.eventDuck = { until: this.ctx.currentTime + 2.5, level: 0.55 }; }
       this.lastBosses = s.bossesDefeated;
       if (!this.finalWarned && s.time >= 870 && s.time < 900 && !boss) { this.finalWarned = true; m.stinger('stinger_final_warning'); this.eventDuck = { until: this.ctx.currentTime + 4, level: 0.45 }; }
+      if (s.player.form > this.lastForm) { m.stinger('stinger_transform', 0.8); this.eventDuck = { until: this.ctx.currentTime + 1.4, level: Math.min(this.eventDuck.level, 0.55) }; }
+      const an = s.announce; if (an && an.at !== this.lastAnnounceAt) { this.lastAnnounceAt = an.at; if (an.id.startsWith('rhythm_champ_down')) m.stinger('stinger_reward', 0.7); else if (an.id.startsWith('rhythm_')) m.stinger('stinger_surge', 0.75); }
     }
+    this.lastForm = s.phase === 'running' || s.phase === 'upgrade' || s.phase === 'paused' ? s.player.form : 0;
+    const heat = this.intensity(s, boss); if (heat !== this.sentIntensity) { this.sentIntensity = heat; m.setIntensity(heat); }
     // duck level = the strictest of: phase, transformation reveal, recent event
     let level = s.phase === 'paused' ? 0.3 : s.phase === 'upgrade' ? 0.5 : 1;
     if (s.cinema) level = Math.min(level, s.cinema.to === 3 ? (s.cinema.first ? 0.04 : 0.15) : s.cinema.first ? 0.3 : 0.5);
@@ -379,6 +403,8 @@ export class AbilityAudio {
     }
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue; this.lastEvent = ev.id;
+      if (s.phase === 'running' && ev.kind === 'kai_dodge') { this.play('perfect_dodge', 'misc', FEEL_MIX.dodge); this.eventDuck = { until: this.ctx.currentTime + 0.5, level: 0.6 }; }
+      else if (s.phase === 'running' && ev.kind === 'kai_counter') this.play('counter_hit', 'hit', FEEL_MIX.counter);
       if (s.phase === 'running' || (s.phase === 'victory' && (ev.kind === 'finisher' || ev.kind === 'kai_finish'))) this.handle(ev, s.hero === 'kai' ? (s.cast?.form ?? s.sphere?.form ?? s.player.form) : (s.player.form === 1 ? 1 : 0), s.hero);
     }
     for (const ev of s.enemyEvents) {
@@ -405,12 +431,12 @@ export class AbilityAudio {
   private autoKey = -1; private autoId = -9;
   private b22Sync(s: GameState) {
     if (!s.b22 || s.phase !== 'running') return;
-    for (const ev of s.b22.ev) { if (ev.id <= this.b22Cur) continue; this.b22Cur = ev.id; const r = B22_EVENT_SFX[ev.kind] ?? signatureSfx(ev.kind); if (r) this.b22Play(r); }
+    for (const ev of s.b22.ev) { if (ev.id <= this.b22Cur) continue; this.b22Cur = ev.id; if (ev.kind === 'ult_start') { this.music?.stinger('stinger_ult', 0.85); this.eventDuck = { until: this.ctx.currentTime + 1.2, level: 0.5 }; } const r = B22_EVENT_SFX[ev.kind] ?? signatureSfx(ev.kind); if (r) this.b22Play(r); }
     for (const ev of s.abilityEvents) { if (ev.id <= this.b22Ab) continue; this.b22Ab = ev.id; if (ev.kind === 'kai_auto') { const key = (ev.n ?? 0) & 255; if (key === this.autoKey && ev.id - this.autoId <= 1) { this.autoId = ev.id; continue; } this.autoKey = key; this.autoId = ev.id; }
       const r = famSfx(ev.kind) ?? seraSfx(ev.kind, ev.n ?? 0) ?? ashSfx(ev.kind, ev.n ?? 0) ?? b32Sfx(ev.kind, ev.n ?? 0, ev.b) ?? EVENT_SFX[ev.kind] ?? kaiCombatSfx(ev.kind, ev.n ?? 0) ?? renCombatSfx(ev.kind, ev.n ?? 0) ?? soraCombatSfx(ev.kind, ev.n ?? 0) ?? vexCombatSfx(ev.kind, ev.n ?? 0); if (r) this.b22Play(r); }
   }
   /** Scene teardown (retry / home): reset per-run counters and cut effect voices. The context, buses and score survive so the next scene (or the menu) continues the music. */
-  dispose() { this.nextHover = 0; this.nextAmbient = 0; this.nextCrackle = 0; this.lastEvent = 0; this.lastImpact = 0; this.lastHitAt.clear(); this.lastEnemyEvent = 0; this.b22Cur = 0; this.b22Ab = 0; this.lastEnemy.clear(); this.lastPhase = ''; this.lastBosses = 0; this.victorySeen = -1; this.lastDrive = 0; this.finalWarned = false; this.eventDuck = { until: 0, level: 1 }; this.lastDuck = -1; this.preloaded = ''; this.music?.setDuck(1, 0.3); this.stopAll(0.01, true); }
+  dispose() { this.nextHover = 0; this.nextAmbient = 0; this.nextCrackle = 0; this.lastEvent = 0; this.lastImpact = 0; this.lastHitAt.clear(); this.lastEnemyEvent = 0; this.b22Cur = 0; this.b22Ab = 0; this.lastEnemy.clear(); this.lastPhase = ''; this.lastBosses = 0; this.victorySeen = -1; this.lastDrive = 0; this.lastForm = 0; this.lastAnnounceAt = -1; this.lastIntensity = -1; this.sentIntensity = -1; this.music?.setIntensity(0); this.finalWarned = false; this.eventDuck = { until: 0, level: 1 }; this.lastDuck = -1; this.preloaded = ''; this.music?.setDuck(1, 0.3); this.stopAll(0.01, true); }
 }
 
 let shared: AbilityAudio | null = null;

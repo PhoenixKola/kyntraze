@@ -13,6 +13,8 @@ import { MODIFIER_RULES } from '../b22/challenges';
 import { spawnWave } from './B22Encounters';
 import { lfMul } from './lfHooks';
 import { chapterBudget, planTime, pressureTime } from './stageClock';
+import { rhythmBudget, rhythmOn, updateRhythm } from './runRhythm';
+import type { Enemy } from './GameState';
 
 export const liveThreat = (state: GameState) => { let t = 0; for (const e of state.enemies) if (e.hp > 0 && e.kind in THREAT_COST && !e.part) t += THREAT_COST[e.kind as MobKind]; return t; };
 const bossSteps = (state: GameState) => state.plan.steps.filter(s => s.kind === 'boss');
@@ -37,6 +39,7 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
       if (st.warnAt !== undefined && planTime(state) >= st.warnAt && !state.encounter.spawned[st.id] && !state.b22.announced[st.id]) { state.b22.announced[st.id] = true; state.announce = { id: st.kind === 'boss' && plan.mode === 'classic' ? 'finale' : 'step', text: st.warnText ?? '', sub: st.warnSub ?? '', at: state.time }; break; }
     }
     if (plan.cycle > 0 && state.b22.endless) endlessBosses(state);
+    updateRhythm(state, rng, (k, th) => placeEnemy(state, rng, k, th));
   }
   if (plan.mobs === 'none' || (plan.mobs === 'adds' && !boss) || rivalAlive(state)) return;   // B67: nothing else spawns during a duel
   const cap = boss ? BOSS_MOB_CAP : Math.round(RULES.maxEnemies * (state.b22.party ? 1.1 : 1));
@@ -44,10 +47,11 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
   state.spawnTimer -= dt;
   if (state.spawnTimer > 0) return;
   const t = pressureTime(state), e = state.b22.endless, cyc = e ? Math.floor((t - e.fromT) / ENDLESS_CYCLE) : 0;
-  const lfSpawn = lfMul(state, 'spawn');   // B31B: a world curse (Hungry Flame) means more enemies, sooner
-  state.spawnTimer = (1.1 - 0.7 * Math.min(1, t / 300)) * rng.between(0.8, 1.2) * state.run.spawnMult / lfSpawn;
+  const lfSpawn = lfMul(state, 'spawn'), rh = rhythmBudget(state);   // B31B: a world curse (Hungry Flame) means more enemies, sooner
+  state.spawnTimer = (1.1 - 0.7 * Math.min(1, t / 300)) * rng.between(0.8, 1.2) * state.run.spawnMult / lfSpawn * rh.rate;
   const rel = e ? t - e.fromT : t;
-  let budget = (e ? Math.min(110, 66 * (1 + 0.1 * cyc)) * (rel % ENDLESS_CYCLE < 12 ? 0.55 : 1) : planBudget(plan, planTime(state)) * chapterBudget(state)) * budgetScale(planTime(state), state.lastBossDefeatAt < 0 ? -1 : state.lastBossDefeatAt - (state.odyssey?.stageStart ?? 0), e ? { breathers: false, quietFrom: null } : { breathers: plan.breathers, quietFrom: plan.finaleQuietFrom });
+  let budget = (e ? Math.min(110, 66 * (1 + 0.1 * cyc)) * (rel % ENDLESS_CYCLE < 12 ? 0.55 : 1) : planBudget(plan, planTime(state)) * chapterBudget(state)) * budgetScale(planTime(state), state.lastBossDefeatAt < 0 ? -1 : state.lastBossDefeatAt - (state.odyssey?.stageStart ?? 0), e ? { breathers: false, quietFrom: null } : { breathers: plan.breathers && !rhythmOn(state), quietFrom: plan.finaleQuietFrom });
+  budget *= rh.budget;
   if (boss) budget = Math.min(budget * 0.5, BOSS_THREAT_CAP);
   budget *= (state.b22.party ? 1.55 : 1) * lfSpawn;
   let threat = liveThreat(state);
@@ -94,20 +98,20 @@ function pickKind(state: GameState, rng: SeededRng): MobKind {
   return pressureTime(state) > state.nextFlanker && rng.next() < 0.32 ? 'flanker' : 'pursuer';
 }
 void REALM_BASE;
-export function spawnEnemy(state: GameState, rng: SeededRng): MobKind | null {
+export function spawnEnemy(state: GameState, rng: SeededRng): MobKind | null { return placeEnemy(state, rng, pickKind(state, rng))?.kind as MobKind ?? null; }
+/** One foe of a given kind outside the camera view; `theta` fixes the bearing (a pack arrives from one side), otherwise each attempt rolls a fresh one. */
+function placeEnemy(state: GameState, rng: SeededRng, kind: MobKind, theta0?: number): Enemy | null {
   const p = state.player;
-  const kind = pickKind(state, rng);
   const def = ENEMIES[kind];
   const e = state.b22.endless, cyc = e ? Math.max(0, Math.floor((pressureTime(state) - e.fromT) / ENDLESS_CYCLE)) : 0;
   const hp = (def.hp + Math.floor(pressureTime(state) / 60) * def.hpPerMinute) * (1 + 0.12 * cyc) * state.run.enemyHpMult * lfMul(state, 'foeHp') * (state.odyssey ? state.odyssey.node.foeHpMul * state.odyssey.pact : 1);
   // Place outside the 960x540 camera view where possible, without clipping the world.
   for (let attempt = 0; attempt < 25; attempt++) {
-    const theta = rng.between(0, Math.PI * 2), range = rng.between(570, 700);
+    const theta = theta0 !== undefined ? theta0 + (attempt ? rng.between(-0.6, 0.6) : 0) : rng.between(0, Math.PI * 2), range = rng.between(570, 700);
     const x = p.x + Math.cos(theta) * range, y = p.y + Math.sin(theta) * range;
     if (blocked(x, y, def.radius) || x < 60 || y < 60 || x > RULES.worldWidth - 60 || y > RULES.worldHeight - 60) continue;
-    addEnemy(state, { kind, x, y, hp, maxHp: hp, radius: def.radius,
+    return addEnemy(state, { kind, x, y, hp, maxHp: hp, radius: def.radius,
       speed: def.moveSpeed + Math.min(32, pressureTime(state) / 18) * Math.min(1, def.moveSpeed / 74), damage: def.damage, touchCooldown: 0, attackCd: def.attack.cooldown * 0.6, aimX: -Math.cos(theta), aimY: -Math.sin(theta) });
-    return kind;
   }
   return null;   // no unsafe fallback spawn next to the player
 }

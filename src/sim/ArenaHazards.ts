@@ -2,6 +2,7 @@ import { ARENAS, PROP_FOOTPRINTS } from '../content/arenas';
 import { isBoss } from '../content/enemies';
 import type { GameState } from './GameState';
 import { pressureTime } from './stageClock';
+import { rhythmHazardMul } from './runRhythm';
 
 const BOSS_QUIET = 2.5;
 const bossLive = (s: GameState) => s.enemies.some(e => isBoss(e.kind) && !e.part && e.hp > 0);
@@ -16,7 +17,7 @@ export function updateArenaHazards(state: GameState) {
   const u = Math.min(1, Math.max(0, (T - def.startAt) / Math.max(1, def.intervalEndAt - def.startAt)));
   const mods = state.plan.modifiers;
   const modScale = (mods.includes('fractured_momentum') ? 0.77 : 1) * (mods.includes('skyfall_circuit') ? 0.6 : 1);
-  ah.nextAt = state.time + (def.intervalStart + (def.intervalEnd - def.intervalStart) * u) * (bossAlive ? 1.6 : 1) * state.run.hazardMult * modScale;
+  ah.nextAt = state.time + (def.intervalStart + (def.intervalEnd - def.intervalStart) * u) * (bossAlive ? 1.6 : 1) * state.run.hazardMult * modScale * rhythmHazardMul(state);
   const i = ah.count++;
   const warnEvent = (x: number, y: number, tag: string) => state.enemyEvents.push({ id: state.nextId++, kind: 'hazard_warn', enemy: 'warden', enemyId: 0, x, y, dirX: 1, dirY: 0, tag });
   if (def.id === 'lane-surge') {

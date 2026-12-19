@@ -41,6 +41,20 @@ export class KaiCombatFx {
     switch (e.kind) {
       case 'kai_auto': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, (n & 32) !== 0 ? 1.4 : 0.8); this.sig.auto(e, sc, red); break;   // Pass B: contacts are small directional form accents (kai/signatureFx.ts)
       case 'sig_release': if (od) this.dragon.strike(e.tx ?? e.x, e.ty ?? e.y, 1.4); break;
+      case 'kai_dodge': {   // perfect dodge: a sharp time ripple from his feet and a bright catch-light on the body; the world slows (ArenaScene)
+        const st = kaiStyle(p.form);
+        this.pool.spawn({ key: KX.rimM, x: e.x, y: e.y + 4, depth: 3.75, blend: 'add', tint: st.hot, life: 0.5, s0: 0.12, s1: (170 * sc) / 124, a0: 0.95, a1: 0 });
+        this.pool.spawn({ key: KX.rimS, x: e.x, y: e.y + 4, depth: 3.75, blend: 'add', tint: st.core, life: 0.35, s0: 0.2, s1: (90 * sc) / 60, a0: 0.9, a1: 0, delay: 0.05 });
+        this.pool.spawn({ key: KX.glow, x: e.x, y: e.y - 34 * sc, depth: 11.7, blend: 'add', tint: st.core, life: 0.3, s0: 0.6, s1: 1.4 * sc, sy: 1.4, a0: 0.85, a1: 0 });
+        break;
+      }
+      case 'kai_counter': {   // the counter lands: a heavy pressure crest and burst at the target
+        const st = kaiStyle(n & 3), tx = e.tx ?? e.x, ty = (e.ty ?? e.y) - 16 * sc, a = Math.atan2(ty - e.y, tx - e.x);
+        this.pool.spawn({ key: KX.glow, x: tx, y: ty, depth: 11.7, blend: 'add', tint: st.core, life: 0.18, s0: 0.5, s1: 1.5 * sc, a0: 1, a1: 0 });
+        this.pool.spawn({ key: KX.shock, x: tx, y: ty, depth: 11.7, blend: 'add', tint: st.hot, rot: a, life: 0.26, s0: 0.1, s1: 0.5 * sc, sy: 2.4, a0: 1, a1: 0 });
+        this.pool.spawn({ key: KX.rimM, x: tx, y: ty + 16 * sc, depth: 3.8, blend: 'add', tint: st.mid, life: 0.4, s0: 0.15, s1: (120 * sc) / 124, a0: 0.9, a1: 0 });
+        this.shake(140, 0.004, red); break;
+      }
       case 'sig_hit': if (od && !red) { const ff = (n >> 3) & 3 || f; this.pop(this.fr(ff, 'claw', 0, 3), e.x, e.y, 136 * sc, 204 * sc, 0.4, { rot: -0.6, a: 0.8 }); } break;
       case 'od_start': {
         if (f === 3) { this.shake(320, 0.006, red); break; }   // C6: the incarnation's own contraction, unfold and ripple

@@ -46,6 +46,9 @@ import { damageEnemy } from '../../sim/CombatSystem';
 import { sharedAbilityAudio, type AbilityAudio, type B21Sound } from '../audio/abilityAudio';
 /** presentation hold after the finale boss falls (render time only; the sim is already in the victory phase) */
 const VICTORY_CELEBRATE_MS = 1800, VICTORY_RESULTS_MS = 4300;
+export const SLOWMO = { dodgeMs: 460, dodgeK: 0.28 } as const;
+/** Kai's ultimate cinematic: push-in over the first beat, a slow creep while the strikes land, a short freeze on every strike, freeze + slow-motion + flash on the cannon, and a snap out past neutral. */
+export const ULT_CINEMA = { pushT: 0.45, push: 1.14, creep: 0.04, cannonT: 1.7, release: 0.96, dim: 0.34, strikeStopMs: 55, cannonStopMs: 130, cannonSlowMs: 380, cannonSlowK: 0.4 } as const;
 export class ArenaScene extends Phaser.Scene {
   private simulation!: Simulation;
   private controller!: InputController;
@@ -61,7 +64,7 @@ export class ArenaScene extends Phaser.Scene {
   private audio: AbilityAudio | null = null; private marks: ArenaMarks | null = null; private floorLights: LightLayer | null = null; private evoFx: EvoFx | null = null;
   private readonly onCue = (name: B21Sound, vol?: number, rate?: number) => { this.audio?.cue(name, vol ?? 1, rate ?? 1); };
   private readonly unlockAudio = () => { void this.audio?.unlock(); };
-  private hitstopLeft = 0;
+  private hitstopLeft = 0; /** a short presentation slow-motion (Kai's perfect dodge, the ultimate's release): solo local runs only, the sim just receives scaled ticks */ private slowLeft = 0; private slowK = 1; private slowCur = 0; private ultCur = 0;
   /** Reduced Effects setting OR the OS-level prefers-reduced-motion request: both calm the presentation (never the simulation). */
   private get reduced() { return this.bridge.getSettings().reducedEffects || (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   private lastPtrX = NaN; private lastPtrY = NaN;
@@ -120,15 +123,16 @@ export class ArenaScene extends Phaser.Scene {
     // Sample action key presses per authoritative simulation tick so 120Hz displays
     // cannot swallow a dash/Q/F press on a frame without a fixed step.
     { const ptr = this.input.activePointer, w = this.cameras.main.getWorldPoint(ptr.x, ptr.y), pl = this.simulation.state.player, dx = w.x - pl.x, dy = w.y - (pl.y + 6), d = Math.hypot(dx, dy), moved = ptr.x !== this.lastPtrX || ptr.y !== this.lastPtrY || ptr.isDown; this.lastPtrX = ptr.x; this.lastPtrY = ptr.y; this.controller.setPointerAim(d > 14 ? { x: dx / d, y: dy / d, d } : null, moved); this.controller.selectorOpen = pl && this.simulation.state.selector.open; }   // B13: Silver Rift aim
-    let simDelta = delta; if (this.hitstopLeft > 0) { this.hitstopLeft -= delta; simDelta = 0; }   // B12: a visual hit-stop is just skipped sim ticks (the sim itself is never slowed or edited)
+    let simDelta = delta; if (this.hitstopLeft > 0) { this.hitstopLeft -= delta; simDelta = 0; } else if (this.slowLeft > 0) { this.slowLeft -= delta; simDelta = delta * this.slowK; }   // B12: a visual hit-stop is just skipped sim ticks (the sim itself is never slowed or edited)
     { const od = this.simulation.state.odyssey; if (od) { if (!this.oLayer) { this.oLayer = new OdysseyLayer(this); void loadOdysseyShared(this); } if (od.ix !== this.worldIx && !this.swapping) void this.swapWorld(od.ix, od.node.arena as ArenaId); } }
     this.fixed.tick(simDelta, dt => { this.lastInput = this.controller.read(); if (this.simulation.state.party) this.simulation.step(dt, this.lastInput, this.controller.readP2()); else this.simulation.step(dt, this.lastInput); });
     const s = this.simulation.state;
-    this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height) * this.entityRenderer.cameraZoom());
+    this.cameras.main.setZoom(fitZoom(this.scale.width, this.scale.height) * this.entityRenderer.cameraZoom() * this.ultCinema(s, delta));
     { const P = s.party; if (P) this.coopCamera(s); else { this.setSplit(false); followPlayer(this.cameras.main, s.player.x, s.player.y); } }
     const twoFighters = !!s.party || !!(s as unknown as { partner?: unknown }).partner;
-    this.entityRenderer.sync(this.views[0].of(s, 0, twoFighters), this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : delta, this.reduced);   // each fighter's renderer draws a read-only view holding only that fighter's effects
+    this.entityRenderer.sync(this.views[0].of(s, 0, twoFighters), this.lastInput, simDelta === 0 && s.phase === 'running' ? 0 : this.slowLeft > 0 ? simDelta : delta, this.reduced);   // each fighter's renderer draws a read-only view holding only that fighter's effects
     this.hitstopLeft = Math.max(this.hitstopLeft, this.entityRenderer.takeHitstop());
+    this.watchSlowmo(s);
     for (const ev of s.b22.ev) { if (ev.id <= this.revealCur) continue; this.revealCur = ev.id; const a = REVEAL_ACCENT[ev.kind]; if (a && !this.reduced) { if (a.shake > 0) this.cameras.main.shake(a.shakeMs, a.shake); if (a.flash) this.cameras.main.flash(a.flash.ms, ...a.flash.rgb, true); } }
     (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio, Math.min(0.05, delta / 1000), this.entityRenderer.heroSprite);
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
@@ -167,6 +171,35 @@ export class ArenaScene extends Phaser.Scene {
     if (((s.phase === 'running' || s.phase === 'odyssey') && this.publishClock >= 100) || this.bridge.snapshot().phase !== s.phase || (s.phase === 'upgrade' && sig !== this.offerSig)) { this.publishClock = 0; this.offerSig = sig; this.bridge.publish(); }
   }
   private maFx: MasteryFx | null = null;
+  /** Kai's perfect dodge drops the world to a crawl for a beat; the ultimate's release holds a heavier freeze. Never online or in co-op (one shared clock). */
+  private watchSlowmo(s: Simulation['state']) {
+    for (const ev of s.abilityEvents) {
+      if (ev.id <= this.slowCur) continue; this.slowCur = ev.id;
+      if (s.party || this.simulation instanceof RemoteSimulation || s.phase !== 'running') continue;
+      if (ev.kind === 'kai_dodge') { this.slowLeft = Math.max(this.slowLeft, SLOWMO.dodgeMs); this.slowK = SLOWMO.dodgeK; }
+    }
+    for (const ev of s.b22.ev) {
+      if (ev.id <= this.ultCur) continue; this.ultCur = ev.id;
+      if (s.hero !== 'kai' || s.party || this.simulation instanceof RemoteSimulation || s.phase !== 'running' || s.b22.ult.act?.variant) continue;
+      if (ev.kind === 'ult_strike') this.hitstopLeft = Math.max(this.hitstopLeft, ULT_CINEMA.strikeStopMs);
+      else if (ev.kind === 'ult_cannon') { this.hitstopLeft = Math.max(this.hitstopLeft, ULT_CINEMA.cannonStopMs); this.slowLeft = ULT_CINEMA.cannonSlowMs; this.slowK = ULT_CINEMA.cannonSlowK; if (!this.reduced) this.cameras.main.flash(160, 255, 244, 228, true); }
+    }
+  }
+  private ultZ = 1; private ultDim: Phaser.GameObjects.Graphics | null = null; private ultDimA = 0;
+  /** Celestial Dragonbreaker as a cinematic (Kai's standard ultimate, solo): the camera pushes in while the strikes land, the arena floor dims around him, and the cannon snaps the frame back out. Returns the zoom factor. */
+  private ultCinema(s: Simulation['state'], delta: number): number {
+    const a = s.b22.ult.act, on = s.hero === 'kai' && !!a && !a.variant && !s.party && !this.reduced, dt = Math.min(0.05, delta / 1000);
+    let z = 1, dim = 0;
+    if (on && a) { const t = a.t, e = (u: number) => u * u * (3 - 2 * u), C = ULT_CINEMA;
+      if (t < C.pushT) { z = 1 + (C.push - 1) * e(t / C.pushT); dim = C.dim * e(t / C.pushT); }
+      else if (t < C.cannonT) { z = C.push + C.creep * (t - C.pushT) / (C.cannonT - C.pushT); dim = C.dim; }
+      else { z = C.release; dim = 0; } }
+    const k = z < this.ultZ && on && a && a.t >= ULT_CINEMA.cannonT ? 1 : 1 - Math.exp(-dt * 7); this.ultZ += (z - this.ultZ) * k;
+    this.ultDimA += (dim - this.ultDimA) * (1 - Math.exp(-dt * (dim > this.ultDimA ? 5 : 9)));
+    if (this.ultDimA > 0.005) { const g = (this.ultDim ??= this.add.graphics().setScrollFactor(0).setDepth(3.35)); g.clear(); g.fillStyle(0x02040a, this.ultDimA); g.fillRect(-4000, -4000, 8000, 8000); g.setVisible(true); }
+    else this.ultDim?.setVisible(false);
+    return this.ultZ;
+  }
   private revealCur = 0; private cam2: Phaser.Cameras.Scene2D.Camera | null = null; private splitOn = false;
   /** Shared view while close; automatic left/right split (one camera per fighter) when far apart, with hysteresis. */
   private coopCamera(s: Simulation['state']) {

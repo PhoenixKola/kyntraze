@@ -38,7 +38,13 @@ const GHOST_CAP = 24;
 const BOLT_LOOK = { bolt: { key: 'bolt', w: 51 }, orb: { key: 'orb-bolt', w: 30 }, prism: { key: 'prism-bolt', w: 34 } } as const;
 const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt') : `boss-fx-${BOLT_LOOK[k].key}`);
 interface Track { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
-interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; baseY: number; strip?: boolean }
+interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; baseY: number; strip?: boolean; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
+/** Rush feel pass: how a body leaves. Heavy killing blows launch it (arc, spin, one bounce); a share of ordinary kills dissolve upward instead of playing the authored strip, so a crowd never dies the same way twice. */
+export const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
+/** Elites read their wind-up: a pulsing glow on the body and a glint over the head at the moment it starts. */
+export const ELITE_WINDUP = { glow: 0.42, pulseHz: 9 } as const;
+/** A Rush champion (runRhythm.ts) is drawn larger, on a gold ring. */
+export const CHAMPION_SCALE = 1.45;
 
 export class EnemyRenderer {
   private readonly manifests = {} as Record<EnemyKind, EnemyManifest>;
@@ -75,7 +81,9 @@ export class EnemyRenderer {
   private events(state: GameState, reduced: boolean) {
     for (const ev of state.enemyEvents) {
       if (ev.id <= this.lastEventId) continue; this.lastEventId = ev.id;
-      if (ev.kind === 'enemy_death') { if (ev.tag !== 'boss' && ev.tag !== 'part' && ENEMY_KINDS.includes(ev.enemy as EnemyKind)) this.spawnGhost(ev.enemy as EnemyKind, ev.x, ev.y, ev.id, ev.enemyId, reduced); }
+      if (ev.kind === 'enemy_death') { if (ev.tag !== 'boss' && ev.tag !== 'part' && ENEMY_KINDS.includes(ev.enemy as EnemyKind)) {
+        const blow = state.impacts.find(i => i.kill && i.eid === ev.enemyId), d = Math.hypot(ev.x - state.player.x, ev.y - state.player.y) || 1;
+        this.spawnGhost(ev.enemy as EnemyKind, ev.x, ev.y, ev.id, ev.enemyId, reduced, blow?.heavy ? 'launch' : Math.random() < DEATH_VARIANT.dissolveShare ? 'dissolve' : undefined, (ev.x - state.player.x) / d); } }
       else if (ev.kind === 'enemy_block') { const tr = this.tracks.get(ev.enemyId); if (tr) { tr.react = reactionFor('aegis', 0, { blocked: true }); tr.reactT = 0; tr.rx = ev.dirX; tr.ry = ev.dirY; } this.pool.spawn({ key: 'boss-fx-shield-block', x: ev.x + ev.dirX * 30, y: ev.y - 14, depth: 10.4, life: 0.18, s0: 0.5, s1: 0.8, a0: 1, a1: 0, flipX: ev.dirX < 0 }); }
       else if (ev.kind === 'enemy_shot_hit') this.pool.spawn({ key: ev.tag === 'prism' ? 'boss-fx-prism-hit' : enemyFxKey('bolt-hit'), x: ev.x, y: ev.y, depth: 10.4, life: 0.22, s0: ev.tag === 'prism' ? 0.4 : 0.35, s1: ev.tag === 'prism' ? 0.9 : 0.8, a0: 1, a1: 0, rot: Math.atan2(ev.dirY, ev.dirX) });
       else if (ev.kind === 'enemy_slam') {
@@ -106,18 +114,31 @@ export class EnemyRenderer {
     if (open && !reduced) { for (let i = 1; i <= 6; i++) { const sk = b21Key('evo', 'shield_shard' + i); if (!this.scene.textures.exists(sk)) break; const a = -0.8 * face + (i - 3.5) * 0.55; this.pool.spawn({ key: sk, x, y, depth: 10.6, life: 0.5, blend: 'add', vx: Math.cos(a) * 150 * face + face * 30, vy: Math.sin(a) * 120 - 60, ay: 380, s0: 0.1, s1: 0.06, a0: 1, a1: 0, rot: i, spin: (i % 2 ? 9 : -9) }); } const rk = b21Key('evo', 'shield_ring'); if (this.scene.textures.exists(rk)) this.pool.spawn({ key: rk, x, y, depth: 10.4, life: 0.35, blend: 'add', s0: 0.08, s1: 0.28, a0: 0.9, a1: 0 }); this.pool.spawn({ key: b14Key('shatter'), x, y, depth: 10.3, life: 0.4, blend: 'add', tint: 0xcfe0ff, s0: 0.25, s1: 0.8, a0: 0.8, a1: 0, rot: e.id }); }
   }
 
-  private spawnGhost(kind: EnemyKind, x: number, y: number, _evId: number, enemyId: number, reduced: boolean) {
+  private spawnGhost(kind: EnemyKind, x: number, y: number, _evId: number, enemyId: number, reduced: boolean, mode?: 'launch' | 'dissolve', dirX = 0) {
     const def = ENEMIES[kind], feetY = y + def.radius * 0.6;
     const spr = this.ghostFree.pop() ?? this.newSprite(kind);
     if (this.ghosts.length >= GHOST_CAP) { const old = this.ghosts.shift()!; old.spr.setVisible(false); this.ghostFree.push(old.spr); }
     const m = this.manifests[kind];
     const strip = this.scene.textures.exists(enemyDeathKey(kind));
-    spr.setTexture(strip ? enemyDeathKey(kind) : enemySheetKey(kind), strip ? 0 : FRAME.death).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE).setVisible(true).setAlpha(1).clearTint()
+    if (mode && !reduced) {
+      spr.setTexture(enemySheetKey(kind), mode === 'launch' ? FRAME.hurt : FRAME.death).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE).setVisible(true).setAlpha(1).clearTint().setFlipX((this.lastFace.get(enemyId) ?? 1) < 0).setDepth(6.05).setPosition(Math.round(x), Math.round(feetY)).setRotation(0); spr.tintMode = Phaser.TintModes.MULTIPLY;
+      const heavy = kind === 'bruiser' || kind === 'aegis' ? 0.6 : 1, sx = dirX >= 0 ? 1 : -1;
+      this.ghosts.push({ spr, age: 0, baseY: feetY, mode, x, vx: mode === 'launch' ? sx * DEATH_VARIANT.launchV * heavy * (0.85 + Math.random() * 0.3) : 0, h: 0, vh: mode === 'launch' ? DEATH_VARIANT.launchUp * heavy : 0, spin: mode === 'launch' ? sx * DEATH_VARIANT.spin * heavy : 0 });
+      this.lastFace.delete(enemyId); this.deathBurst(kind, x, y, enemyId, reduced, mode === 'dissolve'); return;
+    }
+    spr.setRotation(0).setTexture(strip ? enemyDeathKey(kind) : enemySheetKey(kind), strip ? 0 : FRAME.death).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE).setVisible(true).setAlpha(1).clearTint()
       .setFlipX((this.lastFace.get(enemyId) ?? 1) < 0).setDepth(6.05).setPosition(Math.round(x), Math.round(feetY));
     spr.tintMode = Phaser.TintModes.MULTIPLY;
-    this.ghosts.push({ spr, age: 0, baseY: feetY, strip });
-    this.lastFace.delete(enemyId);
+    this.ghosts.push({ spr, age: 0, baseY: feetY, strip, x, vx: 0, h: 0, vh: 0, spin: 0 });
+    this.lastFace.delete(enemyId); this.deathBurst(kind, x, y, enemyId, reduced, false);
+  }
+  private deathBurst(kind: EnemyKind, x: number, y: number, enemyId: number, reduced: boolean, soft: boolean) {
     const big = kind === 'bruiser' || kind === 'aegis' ? 1.5 : 1, look = DEATH_LOOK[kind as keyof typeof DEATH_LOOK], rnd = Math.random;
+    if (soft) {   // dissolve: light rising off the body instead of a fragment burst
+      this.pool.spawn({ key: b14Key('glint'), x, y: y - 14, depth: 10.5, life: 0.34, blend: 'add', tint: look.tint, s0: 0.3 * big, s1: 0.9 * big, a0: 0.8, a1: 0, vy: -40 });
+      if (!reduced) for (let i = 0; i < 4; i++) this.pool.spawn({ key: enemyFxKey('hit-spark'), x: x + (rnd() - 0.5) * 18 * big, y: y - 6 - rnd() * 20, depth: 10.5, life: 0.4, blend: 'add', tint: look.tint, vy: -90 - rnd() * 60, s0: 0.25, s1: 0.05, a0: 0.9, a1: 0, rot: rnd() * 6 });
+      return;
+    }
     this.pool.spawn({ key: enemyFxKey('death-burst'), x, y: y - 10, depth: 10.3, life: 0.3, blend: 'normal', s0: 0.22 * big, s1: 0.5 * big, a0: 0.85, a1: 0, rot: (enemyId % 7) * 0.9 });
     if (!reduced) {
       this.pool.spawn({ key: enemyFxKey('hit-spark'), x, y: y - 10, depth: 10.5, life: 0.12, blend: 'add', s0: 0.4 * big, s1: 1.4 * big, a0: 0.9, a1: 0, rot: 0.3 });
@@ -166,8 +187,11 @@ export class EnemyRenderer {
       const lean = e.mode === 'windup' && e.kind !== 'bruiser' ? prog * 2 : 0;
       const feetY = e.y + groundDy(def.radius), act = attackPose(e.kind, e.mode, prog, e.mode === 'recover' ? e.modeT / Math.max(0.05, def.attack.recover) : 0);
       spr.setPosition(Math.round(e.x + shake - tr.face * lean + tr.face * act.fwd + tr.rx * pose.off), Math.round(feetY + hover + tr.ry * pose.off * 0.6)).setDepth(6 + (feetY / 1600) * 1.8);
-      spr.setRotation(pose.tilt * (tr.rx >= 0 ? 1 : -1)).setScale(SCALE * (1 + pose.sq * 0.5) * act.sx, SCALE * (1 - pose.sq) * act.sy);
-      applyFlash(spr, flashLevel(tr));
+      const cs = (e.ex?.champ ?? 0) > 0 ? CHAMPION_SCALE : 1;
+      spr.setRotation(pose.tilt * (tr.rx >= 0 ? 1 : -1)).setScale(SCALE * cs * (1 + pose.sq * 0.5) * act.sx, SCALE * cs * (1 - pose.sq) * act.sy);
+      const ew = def.elite && e.mode === 'windup' && !reduced ? ELITE_WINDUP.glow * prog * (0.55 + 0.45 * Math.sin(tr.t * ELITE_WINDUP.pulseHz * 6.283)) : 0;
+      applyFlash(spr, Math.max(flashLevel(tr), ew));
+      if (def.elite && e.mode === 'windup' && pm !== 'windup' && !reduced) this.pool.spawn({ key: b14Key('glint'), x: e.x, y: feetY - 58, depth: 10.6, life: 0.32, blend: 'add', tint: 0xffd0e4, s0: 0.25, s1: 0.9, a0: 1, a1: 0 });
       this.shadow(e, def, tr, feetY, -hover, reduced);
       this.telegraph(e, tr, prog, feetY);
       this.aura(e, tr, feetY, def);
@@ -176,7 +200,19 @@ export class EnemyRenderer {
     // lingering death frame, separate from the sim: it cannot collide or damage
     for (let i = this.ghosts.length - 1; i >= 0; i--) {
       const g = this.ghosts[i]; g.age += dt; const u = g.age / DEATH_LIFE;
-      if (u >= 1) { g.spr.setVisible(false); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
+      if (u >= 1 && g.mode !== 'launch') { g.spr.setVisible(false); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
+      if (g.mode === 'launch') {   // thrown back: an arc with spin, one low bounce, then it settles on the death frame and fades
+        const v = g.age / DEATH_VARIANT.launchLife; if (v >= 1) { g.spr.setVisible(false).setRotation(0); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
+        g.x += g.vx * dt; g.vh -= DEATH_VARIANT.gravity * dt; g.h += g.vh * dt;
+        if (g.h <= 0) { g.h = 0; if (!g.bounced && g.vh < -60) { g.bounced = true; g.vh = -g.vh * DEATH_VARIANT.bounce; g.vx *= 0.5; g.spin *= 0.4; g.spr.setFrame(FRAME.death); } else { g.vh = 0; g.vx *= Math.max(0, 1 - dt * 10); g.spin = 0; } }
+        g.spr.setPosition(Math.round(g.x), Math.round(g.baseY - g.h)).setRotation(g.spin ? g.spr.rotation + g.spin * dt : g.spr.rotation * Math.max(0, 1 - dt * 12)).setAlpha(v < 0.7 ? 1 : 1 - (v - 0.7) / 0.3);
+        applyFlash(g.spr, g.age < 0.08 ? 1 - g.age / 0.08 : 0); continue;
+      }
+      if (g.mode === 'dissolve') {   // thinned into light: narrows, stretches upward and fades from a white flash
+        const v = g.age / DEATH_VARIANT.dissolveLife; if (v >= 1) { g.spr.setVisible(false); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
+        g.spr.setScale(SCALE * (1 - 0.75 * v * v), SCALE * (1 + 0.35 * v)).setY(Math.round(g.baseY - 10 * v)).setAlpha(1 - v * v);
+        applyFlash(g.spr, Math.max(0, 0.9 - v * 1.2)); continue;
+      }
       if (g.strip) { g.spr.setFrame(Math.min(5, Math.floor(u * 6))).setAlpha(u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15).clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; continue; }
       g.spr.setAlpha(u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55).setY(Math.round(g.baseY + u * 4)).setScale(SCALE * (1 + u * 0.06), SCALE * (1 - u * 0.12));
       applyFlash(g.spr, u < 0.18 ? 1 - u / 0.18 : 0);
@@ -221,6 +257,7 @@ export class EnemyRenderer {
   private shadow(e: Enemy, def: (typeof ENEMIES)[EnemyKind], tr: Track, feetY: number, up: number, reduced: boolean) {
     const w = def.radius * 2.1, k = 1 / (1 + Math.max(0, up) / 30), x = Math.round(e.x), y = Math.round(feetY + 1);
     this.floor.fillStyle(0x000000, 0.16 * k).fillEllipse(x, y, w * 1.35 * k, w * 0.42 * k).fillStyle(0x000000, 0.26 * k).fillEllipse(x, y, w * 0.85 * k, w * 0.26 * k);
+    if ((e.ex?.champ ?? 0) > 0) { const br = reduced ? 1 : 0.75 + 0.25 * Math.sin(tr.t * 4 + e.id), R = e.radius * 2.3; this.floor.lineStyle(2.5, 0xffc861, 0.6 * br).strokeEllipse(x, y, R * 1.5, R * 0.5).lineStyle(1.5, 0xfff0c8, 0.35 * br).strokeEllipse(x, y, R * 1.68, R * 0.58).fillStyle(0xffb040, 0.08 * br).fillEllipse(x, y, R * 1.5, R * 0.5); return; }
     if (def.elite) { const br = reduced ? 1 : 0.8 + 0.2 * Math.sin(tr.t * 3 + e.id); this.floor.lineStyle(1.5, 0xff7aa8, 0.42 * br).strokeEllipse(x, y, w * 1.5, w * 0.5).lineStyle(1, 0xffd0e4, 0.22 * br).strokeEllipse(x, y, w * 1.62, w * 0.56); }
   }
 

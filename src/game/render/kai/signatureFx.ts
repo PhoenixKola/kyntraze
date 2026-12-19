@@ -54,6 +54,20 @@ export class SignatureFx {
     if (e.tx === undefined) return;
     const n = e.n ?? 0, f = (n >> 2) & 3, st = kaiStyle(f), fin = (n & 32) !== 0, ranged = (n & 16) !== 0, chain = (n & 128) !== 0, step = n & 3;
     const tx = e.tx, ty = (e.ty ?? e.y) - 14 * sc, fx = e.x, fy = e.y, a = Math.atan2(ty - fy, tx - fx), k = fin ? 1.6 : 1;
+    if (n & 256) {   // Solar Barrage finisher: a flame wave rolls out along the strike line, flames rising one after another
+      const ex = e.tx, ey = e.ty ?? e.y, L = Math.hypot(ex - fx, ey - fy) || 1, ang = Math.atan2(ey - fy, ex - fx), steps = reduced ? 4 : 8;
+      this.fx(KX.streak, fx, fy, { life: 0.34, tint: st.mid, rot: ang, ox: 0, s0: L / 64, s1: L / 64, sy: 2.4, a0: 0.75, a1: 0, depth: 3.8 });
+      for (let i = 1; i <= steps; i++) { const u = i / steps, px = fx + (ex - fx) * u, py = fy + (ey - fy) * u; this.fx(KX.flame, px, py, { life: 0.32, tint: i % 2 ? st.hot : st.mid, oy: 0.92, s0: 0.18, s1: 0.34 + 0.04 * i / steps, sy: 0.9, a0: 0.95, a1: 0, delay: 0.028 * i }); }
+      this.fx(KX.glow, ex, ey - 10 * sc, { life: 0.26, tint: st.core, s0: 0.3, s1: 0.8, a0: 0.9, a1: 0, delay: 0.028 * steps });
+      return;
+    }
+    if (n & 512) {   // Phantom Strikes echo: a dark double's crescent cuts the far target from nowhere
+      const x = e.x, y = (e.ty ?? e.y) - 14 * sc, flip = step % 2 ? 1 : -1;
+      this.fx(KX.glow, x, y, { life: 0.2, tint: st.shadow, blend: 'normal', s0: 0.3, s1: 0.55, a0: 0.55, a1: 0 });
+      this.fx(KX.crescent, x, y, { life: 0.22, tint: st.shadow, blend: 'normal', rot: flip * 0.9, s0: 0.45, s1: 0.62, sy: flip, a0: 0.75, a1: 0 });
+      this.fx(KX.crescent, x, y, { life: 0.18, tint: st.hot, rot: flip * 0.9, s0: 0.42, s1: 0.58, sy: flip, a0: 1, a1: 0, delay: 0.03 });
+      return;
+    }
     if (chain) { this.boltFx(fx, fy - 14 * sc, tx, ty, st, 0.16); this.fx(KX.glow, tx, ty, { life: 0.12, tint: st.core, s0: 0.2, s1: 0.45, a0: 0.9, a1: 0 }); return; }
     this.fx(KX.glow, tx, ty, { life: 0.1 * k, tint: st.core, s0: 0.15, s1: 0.32 * k, a0: 0.9, a1: 0, depth: 11.6 });
     if (f === 0) this.fx(KX.rimS, tx, ty, { life: 0.18 * k, tint: st.hot, s0: 0.15, s1: 0.4 * k, a0: 0.9, a1: 0 });

@@ -40,5 +40,59 @@
   "peak_dBFS": -3.0,
   "rms_dBFS": -19.87,
   "clipped_samples": 0
+ },
+ "hit_light_b": {
+  "seconds": 0.08,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -19.23,
+  "clipped_samples": 0
+ },
+ "hit_light_c": {
+  "seconds": 0.1,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -21.15,
+  "clipped_samples": 0
+ },
+ "hit_heavy_b": {
+  "seconds": 0.26,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -18.67,
+  "clipped_samples": 0
+ },
+ "kill_crunch_a": {
+  "seconds": 0.18,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -20.31,
+  "clipped_samples": 0
+ },
+ "kill_crunch_b": {
+  "seconds": 0.16,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -18.79,
+  "clipped_samples": 0
+ },
+ "kill_crunch_c": {
+  "seconds": 0.2,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -22.72,
+  "clipped_samples": 0
+ },
+ "kill_heavy": {
+  "seconds": 0.45,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -19.02,
+  "clipped_samples": 0
+ },
+ "perfect_dodge": {
+  "seconds": 0.6,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -19.87,
+  "clipped_samples": 0
+ },
+ "counter_hit": {
+  "seconds": 0.36,
+  "peak_dBFS": -3.0,
+  "rms_dBFS": -23.73,
+  "clipped_samples": 0
  }
 }

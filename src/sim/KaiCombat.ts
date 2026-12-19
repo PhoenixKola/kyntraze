@@ -3,7 +3,7 @@ import type { KillSrc } from './B22Hooks';
 import { overdriveOf, registeredCombatInput, registeredOdGain } from './HeroOverdrive';
 import { heroSignature } from './HeroSystem';
 import type { AbilityEventKind, Cast, Enemy, GameState, InputState } from './GameState';
-import { AUTO, FLY, MELEE, OD, SHIFT, SIG, type Beat, type SigForm } from '../content/kaiCombat';
+import { AUTO, FLY, FORM_BASICS, MELEE, OD, SHIFT, SIG, type Beat, type SigForm } from '../content/kaiCombat';
 import { TRANSCEND } from '../content/kaiTranscendence';
 import { formChoices } from './FormSystem';
 import { cancelCast } from './AbilitySystem';
@@ -17,6 +17,7 @@ import { faceOf, fistWorld } from './AbilitySystem';
 import { freeAim } from './ApexSystem';
 import { handOffset, strikeHand } from './Strike';
 import { surgeAutoMul } from './KaiKit';
+import { takeCounter } from './kaiDodge';
 import { fangCharge, ashShiftInput } from './RenEclipse';
 import { seraShiftInput } from './SoraSeraph';
 import { novaCharge, renCombatInput, renOdGain } from './RenCombat';
@@ -42,7 +43,8 @@ export function kaiAuto(s: GameState, dt: number) {
   const pd = normalize(cands[0].e.x - p.x, cands[0].e.y - p.y), hand = strikeHand(faceOf(pd.x, pd.y), pd.x, pd.y, step);
   s.hx.strike = { x: pd.x, y: pd.y, t: s.time, step, hand };
   const sf = faceOf(pd.x, pd.y), fa = fistWorld(s, form, sf), ho = handOffset(sf, hand), fist = { x: fa.x + ho.x, y: fa.y + ho.y };
-  const base = p.attackDamage * surgeAutoMul(s) * (form ? 1.4 * s.mods.formPower : 1) * beat.mul, done = new Set<number>();
+  const ctr = takeCounter(s), base = p.attackDamage * surgeAutoMul(s) * (form ? 1.4 * s.mods.formPower : 1) * beat.mul * ctr, done = new Set<number>();
+  if (ctr > 1) emit(s, 'kai_counter', fist.x, fist.y, form, cands[0].e.x, cands[0].e.y);
   for (let i = 0; i < amount; i++) {
     const { e, d } = cands[i], melee = d - e.radius <= MELEE, ranged = !melee;
     if (ranged || i === 0) s.impacts.push({ id: s.nextId++, kind: 'shot', x: fist.x, y: fist.y, targetX: e.x, targetY: e.y, ttl: 0.2, life: 0.2, skip: melee });   // drives the punch pose; only ranged shots draw a bolt
@@ -51,7 +53,22 @@ export function kaiAuto(s: GameState, dt: number) {
     emit(s, 'kai_auto', fist.x, fist.y, step | (form << 2) | (ranged ? 16 : 0) | (fin ? 32 : 0) | (hand === 'right' ? 64 : 0), e.x, e.y);
   }
   if (beat.sweep) for (const e of s.enemies) { if (!alive(e) || done.has(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > beat.sweep + e.radius) continue; done.add(e.id); damageEnemy(s, e, base * 0.6, { area: true, kill: 'auto' }); }
-  if (beat.chain) { const t0 = cands[0].e, f = s.enemies.filter(e => alive(e) && !done.has(e.id) && Math.hypot(e.x - t0.x, e.y - t0.y) <= 140).sort((a, b) => Math.hypot(a.x - t0.x, a.y - t0.y) - Math.hypot(b.x - t0.x, b.y - t0.y))[0]; if (f) { damageEnemy(s, f, base * beat.chain, { area: true, kill: 'auto' }); emit(s, 'kai_auto', t0.x, t0.y, 3 | (form << 2) | 128, f.x, f.y); } }
+  if (beat.chain) {   // Thunder Fangs: the dragon fist's lightning leaps on through up to three more foes, weaker at each jump
+    let from = cands[0].e, mul = beat.chain;
+    for (let j = 0; j < FORM_BASICS.chainJumps; j++) {
+      const f = s.enemies.filter(e => alive(e) && !done.has(e.id) && Math.hypot(e.x - from.x, e.y - from.y) <= FORM_BASICS.chainReach).sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0]; if (!f) break;
+      done.add(f.id); damageEnemy(s, f, base * mul, { area: true, kill: 'auto' }); emit(s, 'kai_auto', from.x, from.y, 3 | (form << 2) | 128, f.x, f.y); from = f; mul *= FORM_BASICS.chainDecay;
+    }
+  }
+  if (form === 1 && fin) {   // Solar Barrage: the uppercut throws a flame wave along the strike line
+    const L = FORM_BASICS.waveLen, ex = p.x + pd.x * L, ey = p.y + pd.y * L;
+    for (const e of s.enemies) { if (!alive(e) || done.has(e.id)) continue; const rx = e.x - p.x, ry = e.y - p.y, along = rx * pd.x + ry * pd.y, side = Math.abs(rx * pd.y - ry * pd.x); if (along < 0 || along > L + e.radius || side > FORM_BASICS.waveHalf + e.radius) continue; done.add(e.id); damageEnemy(s, e, base * FORM_BASICS.waveMul, { area: true, kill: 'auto' }); }
+    emit(s, 'kai_auto', fist.x, fist.y, step | (form << 2) | 256, ex, ey);
+  }
+  if (form === 3 && beat.kind === 'phantom') {   // Phantom Strikes: a phantom double cuts the farthest foe in reach
+    const far = s.enemies.filter(e => alive(e) && !done.has(e.id) && Math.hypot(e.x - p.x, e.y - p.y) <= p.attackRange * FORM_BASICS.phantomReach).sort((a, b) => Math.hypot(b.x - p.x, b.y - p.y) - Math.hypot(a.x - p.x, a.y - p.y))[0];
+    if (far) { done.add(far.id); damageEnemy(s, far, base * FORM_BASICS.phantomMul, { kill: 'auto' }); emit(s, 'kai_auto', far.x, far.y, step | (form << 2) | 512, far.x, far.y); }
+  }
 }
 
 /* ------------------------------------------------------------------ signature technique */

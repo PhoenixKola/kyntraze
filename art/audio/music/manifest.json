@@ -83,5 +83,69 @@
   "peak_dBFS": -1.2,
   "rms_dBFS": -14.29,
   "bytes": 84580
+ },
+ "gloam_hi": {
+  "bpm": 126,
+  "bars": 32,
+  "layer_of": "gloam",
+  "seconds": 60.95,
+  "samples": 2688000,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -16.37,
+  "bytes": 1055122
+ },
+ "ashen_hi": {
+  "bpm": 96,
+  "bars": 32,
+  "layer_of": "ashen",
+  "seconds": 80.0,
+  "samples": 3528000,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -16.53,
+  "bytes": 953260
+ },
+ "warden_hi": {
+  "bpm": 88,
+  "bars": 24,
+  "layer_of": "warden",
+  "seconds": 65.45,
+  "samples": 2886545,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -18.65,
+  "bytes": 836652
+ },
+ "seraph_hi": {
+  "bpm": 112,
+  "bars": 32,
+  "layer_of": "seraph",
+  "seconds": 68.57,
+  "samples": 3024000,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -14.02,
+  "bytes": 1187410
+ },
+ "stinger_transform": {
+  "loop": false,
+  "seconds": 4.6,
+  "samples": 202860,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -15.94,
+  "bytes": 71051
+ },
+ "stinger_ult": {
+  "loop": false,
+  "seconds": 5.2,
+  "samples": 229320,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -15.14,
+  "bytes": 78316
+ },
+ "stinger_surge": {
+  "loop": false,
+  "seconds": 3.8,
+  "samples": 167580,
+  "peak_dBFS": -1.2,
+  "rms_dBFS": -15.3,
+  "bytes": 51211
  }
 }

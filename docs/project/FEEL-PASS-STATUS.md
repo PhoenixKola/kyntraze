@@ -1,0 +1,62 @@
+# Feel pass: Rush sound, enemies and run shape; Kai dodge, basics and ultimate; Astra in-betweens
+
+One pass over how Rush and Kai feel moment to moment, plus the cheap middle option for Astra's animation (more drawings and procedural hair sway, no rig). Evidence is in `test-results/target-e/feel*/`, which stays local and is not committed.
+
+| Item | Status | Checks |
+|------|--------|--------|
+| Rush 1: sound | Done | `combatFeedback.test.ts`, `audioB16.test.ts`, browser `te-dev-feel` (audio log) |
+| Rush 2: enemies that react | Done | browser `te-dev-feel` kills-*.png, rhythm-champion.png |
+| Rush 3: run shape | Done | `feel-pass.test.ts`, `enemies.test.ts`, `run.test.ts`, `b31b-living.test.ts` |
+| Kai 2: perfect dodge | Done | `feel-pass.test.ts`, browser dodge-slowmo.png, counter.png |
+| Kai 3: form-specific basics | Done | parity digests re-recorded, browser |
+| Kai 4: ultimate cinematic | Done | browser ult-*.png |
+| Astra: in-betweens and sway | Done | Astra tests, packs check, sheet review |
+
+## Rush 1: sound
+- Light hits rotate through three synthesised variants and heavy hits through two, each with a pitch spread of 0.90 to 1.12. A swarm no longer repeats one waveform.
+- A kill adds a crunch (three variants) on its own slot, capped at two voices. A heavy kill adds a deeper crunch with a glassy shatter. Boss hits are unchanged.
+- The perfect dodge and the counter each have their own cue.
+- New music stings play for a transformation (every hero), for an ultimate starting, and for the run-rhythm banners (surge, elite pack, champion, storm). A felled champion plays the reward sting.
+- The four combat themes (Gloam, Ashen, Warden, Seraph) gain an intensity stem: same length, tempo and harmony, started in phase with the base track. Its level follows the fight: enemies near Kai, a boss (louder as it weakens), the swarm beat, low health and higher forms. The stem starts only once the fight heats up.
+- Sources: `art/combat/audio/synth_feel.py`, `art/audio/music/compose_layers.py`.
+
+## Rush 2: enemies that react
+- Death variants: a heavy killing blow launches the body in an arc with spin and one bounce. About a third of the other deaths dissolve upward with a white flash and glints. The rest keep the authored death strip.
+- Elites flash a pulsing glow through their whole wind-up, with a glint as it starts.
+- Champions are drawn 1.45 times larger, with a gold floor ring.
+
+## Rush 3: run shape (Classic campaign only)
+- Every 75 s cycle from 0:45 goes calm, build, swarm and then after. The calm beat runs at half budget. The swarm beat runs at 1.7 times budget with spawns 0.45 times as far apart and is announced.
+- Each cycle's after beat brings an elite pack from one bearing: a lead elite (respecting live caps) and three escorts.
+- There are two champions (oversized elites at 4:00 and 11:30). Felling one heals 20% and drops a shower of experience.
+- There are two rift storms (6:00 and 12:30). The arena's own hazard fires on a fast cadence for 22 s.
+- The rhythm pauses around bosses and stays quiet from the finale warning on. A clock jump skips beats that are stale by more than 20 s instead of firing them late.
+- Modifier runs of Classic (Living, Bond Arts, Mastery) keep the rhythm. Endless, expeditions, challenges, practice and Odyssey keep their own pacing.
+
+## Kai 2: perfect dodge
+- When a dash carries Kai through a real attack (a shot, a hazard or a melee hit, not body contact), time slows to 0.28 for 460 ms with time-ripple rims.
+- Nearby foes are staggered for 0.8 s, their wind-ups are cancelled and they are shoved away.
+- The next auto fires at once as a counter at triple damage, with its own hit burst and shake.
+- The perfect dodge has a 1.4 s cooldown. It applies to solo Kai only: Mastery keeps its own evade, and co-op and online have no slow-mo.
+
+## Kai 3: form-specific basics
+- Form 1 (Flarebound): the finisher sends a flame wave along the strike line.
+- Form 2 (Thunder): the chain jumps up to three times with damage decay.
+- Form 3 (Stillfire): a phantom beat strikes the farthest foe in 1.5 times the attack range.
+
+## Kai 4: ultimate cinematic
+- The camera pushes in to 1.14 times over 0.45 s and creeps closer while the floor dims.
+- Each strike gets a short hit-stop. The cannon release freezes for 130 ms, slows to 0.4 for 380 ms and flashes.
+- The camera then settles back.
+- Off with reduced motion, and local solo only.
+
+## Astra: in-betweens and procedural sway
+- Five new pose sheets for every form and view: idle and dash, strike and Q cast, E/R casts and hurt recovery, victory/transform/fuse, and a hover loop. That is 45 sheets in total. Three sheets turned to the wrong view or lost hair volume, so they were regenerated.
+- Unique drawings per clip: Strike 5 to 9, CastQ 5 to 9, CastE 6 to 10, CastR 5 to 8, Dash 2 to 6, Hurt 4 to 6, Victory 3 to 6, Fly 2 to 8, Fuse 5 to 8, Transform 5 to 7. Run, Walk, RunStrike and Death already had 8.
+- Every clip keeps its frame count, fps and event indices, so gameplay timing, the clipstage publish contract and the 16-frame Tactics previews are unchanged. The sheets were published with `clipstage.py publish --pixels replace`, joint-sealed, the Tactics Tx clips were re-derived and the packs rebuilt.
+- Idle keeps the drawings approved in P07: `astraIdle.test.ts` locks its head and ground line to the neutral frame after the "looking up" and levitation reports. The new idle in-betweens redraw the head, so they are not used in Idle. Its life comes from the procedural sway instead. The level-headed breath pose replaces the old upward-looking inhale pose in Hurt, CastE and Ult.
+- `rig/sway.py`: on the Idle, Victory and Fly loops, the outermost hair run and the coat hem stretch by 1 to 2 px along a travelling wave. Arms, face and outline never move. On Idle, the head region is left untouched.
+- Generation: `art/characters/astra/scripts/gen_inbetweens.sh`.
+
+## Re-recorded baselines
+- `p01-baseline.json` and `pre-b64-rush-parity.json`: with the rhythm switched off, only the cases with Kai in them differed (the new basics). Every other engine and hero matched exactly.

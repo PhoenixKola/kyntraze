@@ -3,13 +3,16 @@ import type { GainLike, SourceLike, CtxLike } from './abilityAudio';
 /** B16 score: seamless loops cross-fade, stingers sit on top, `duck` dips the whole score for transformations / boss warnings / pause. One director per audio context. */
 export const MUSIC_CUES = ['title', 'gloam', 'ashen', 'warden', 'seraph', 'victory', 'defeat', 'aetherfall', 'paradox', 'castellan', 'regent', 'oathkeeper', 'mirror_tyrant', 'chronophage', 'hollow_choir', 'sovereign', 'coop_stinger', 'vaelor', 'ilyra', 'draeven'] as const;
 export type MusicCue = (typeof MUSIC_CUES)[number];
-export const STINGERS = ['stinger_boss', 'stinger_final_warning', 'stinger_reward', 'stinger_levelup'] as const;
+export const STINGERS = ['stinger_boss', 'stinger_final_warning', 'stinger_reward', 'stinger_levelup', 'stinger_transform', 'stinger_ult', 'stinger_surge'] as const;
+/** Rush feel pass: looping cues with an intensity stem `<cue>_hi` (same length, tempo and harmony; art/audio/music/compose_layers.py). The stem starts at the base track's offset and its level follows setIntensity. */
+export const LAYERED: ReadonlySet<string> = new Set(['gloam', 'ashen', 'warden', 'seraph']);
+export const LAYER_GAIN = 0.5;
 export type Stinger = (typeof STINGERS)[number];
 export const musicUrl = (n: string) => `/audio/music/${n}.ogg`;
 const ONE_SHOT: ReadonlySet<string> = new Set(['victory', 'defeat']);
 export const LOG_CAP = 64;
 
-interface Playing { cue: MusicCue; src: SourceLike & { loop?: boolean }; gain: GainLike }
+interface Playing { cue: MusicCue; src: SourceLike & { loop?: boolean }; gain: GainLike; t0: number; layer?: { src: SourceLike & { loop?: boolean }; gain: GainLike } }
 
 export class MusicDirector {
   private buffers = new Map<string, unknown>();
@@ -46,16 +49,38 @@ export class MusicDirector {
       const src = this.ctx.createBufferSource() as SourceLike & { loop?: boolean }, gain = this.ctx.createGain(), now = this.ctx.currentTime;
       src.buffer = buf; src.loop = !ONE_SHOT.has(cue); gain.gain.value = 0; gain.gain.setTargetAtTime(1, now, Math.max(0.03, fadeS / 4));
       src.connect(gain); gain.connect(this.duckGain);
-      const me: Playing = { cue, src, gain }; this.current = me; this.note(cue);
+      const me: Playing = { cue, src, gain, t0: now }; this.current = me; this.note(cue);
       src.onended = () => { try { src.disconnect(); gain.disconnect(); } catch { /* gone */ } if (this.current === me) this.current = null; };
       src.start();
+      if (this.intensity > 0) this.ensureLayer(me);
     };
     if (this.buffers.has(cue)) start(); else void this.load(cue).then(start);
   }
   private fadeOutCurrent(fadeS: number) {
     const c = this.current; if (!c) return; this.current = null;
-    const t = this.ctx.currentTime; try { c.gain.gain.setTargetAtTime(0, t, Math.max(0.02, fadeS / 4)); c.src.stop(t + fadeS + 0.15); } catch { /* already stopped */ }
+    const t = this.ctx.currentTime; try { c.gain.gain.setTargetAtTime(0, t, Math.max(0.02, fadeS / 4)); c.src.stop(t + fadeS + 0.15); c.layer?.src.stop(t + fadeS + 0.15); } catch { /* already stopped */ }
   }
+  private intensity = 0;
+  /** The intensity stem joins the playing cue in step: it starts at the base track's current offset and sits under the cue's own gain (fades, ducks and crossfades apply to both). */
+  private ensureLayer(me: Playing) {
+    if (!LAYERED.has(me.cue) || me.layer) return; const ln = `${me.cue}_hi`;
+    if (this.buffers.has(ln)) this.startLayer(me); else void this.load(ln).then(() => this.startLayer(me));
+  }
+  private startLayer(me: Playing) {
+    const buf = this.buffers.get(`${me.cue}_hi`); if (!buf || this.current !== me || me.layer) return;
+    const dur = (buf as { duration?: number }).duration ?? 0, now = this.ctx.currentTime, off = dur > 0 ? (now - me.t0) % dur : 0;
+    const src = this.ctx.createBufferSource() as SourceLike & { loop?: boolean }, gain = this.ctx.createGain(); src.buffer = buf; src.loop = true; gain.gain.value = 0; gain.gain.setTargetAtTime(this.intensity * LAYER_GAIN, now, 0.35);
+    src.connect(gain); gain.connect(me.gain); me.layer = { src, gain }; this.note(`layer:${me.cue}`);
+    src.onended = () => { try { src.disconnect(); gain.disconnect(); } catch { /* gone */ } };
+    src.start(now, off);
+  }
+  /** 0..1: how hot the fight is. The stem's level eases toward it (quick rise, slow fall). */
+  setIntensity(x: number) {
+    const v = Math.min(1, Math.max(0, x)), up = v > this.intensity; this.intensity = v;
+    const cur = this.current; if (!cur) return; if (!cur.layer && v > 0) { this.ensureLayer(cur); return; }
+    const l = cur.layer; if (l) l.gain.gain.setTargetAtTime(v * LAYER_GAIN, this.ctx.currentTime, up ? 0.35 : 1.6);
+  }
+  get layerLevel() { return this.intensity; }
 
   /** A short musical sting on top of the score (boss arrival, reward, level-up). Never loops, never queues. */
   stinger(name: Stinger, vol = 1) {

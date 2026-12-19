@@ -7,10 +7,12 @@ import { kaiQ, surgeAutoMul } from './KaiKit';
 import { faceOf, fistWorld } from './AbilitySystem';
 import { normalize } from '../core/Math';
 import { kaiAuto } from './KaiCombat';
+import { tickKaiDodge } from './kaiDodge';
 import { handOffset, strikeHand } from './Strike';
 export function updateAutoWeapon(state: GameState, dt: number) {
   const p = state.player;
   if (state.hero !== 'kai') { asAuto(state, () => updateHeroAuto(state, dt)); return; }
+  tickKaiDodge(state, dt);
   if (state.cast) return;   // signature abilities own Kai's hands; the basic attack resumes afterwards
   asAuto(state, () => kaiAuto(state, dt)); return;
   p.attackClock -= dt;

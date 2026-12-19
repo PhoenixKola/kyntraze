@@ -25,13 +25,14 @@ import { noteBossKill } from './B22Mastery';
 import { wardFactor, bondBossDown } from './BondRun';
 import { vexIntercept } from './VexSystem';
 import { vexFormIntercept } from './VexCombat';
+import { kaiPerfectDodge } from './kaiDodge';
 import { downFighter } from './CoopSystem';
 import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
 
 /** `src` names what hurt Kai (contact, lunge, dash, ram, slam, bolt, orb, rupture, sweep, rush, prism, ...) so feedback and tests can tell a telegraphed ability from body contact. */
 export function damagePlayer(state: GameState, damage: number, src = 'contact', from?: { x: number; y: number }, owner?: number): boolean {
   const p = state.player;
-  if (p.invulnerable > 0 || state.phase !== 'running' || (state.party && p.hp <= 0)) { if (p.invulnerable > 0) masteryRefused(state, src, owner ?? state.lastHazardOwner); return false; }
+  if (p.invulnerable > 0 || state.phase !== 'running' || (state.party && p.hp <= 0)) { if (p.invulnerable > 0) { masteryRefused(state, src, owner ?? state.lastHazardOwner); kaiPerfectDodge(state, src); } return false; }
   if (state.hero === 'vex') {   // B22: Parry Halo. A hit in the perfect window is refused and answered; a late hit is only softened. Arena hazards (owner 0) are never parryable.
     const g = vexIntercept(state, damage, from, owner ?? state.lastHazardOwner) ?? vexFormIntercept(state, damage, from, owner ?? state.lastHazardOwner); if (g) { if (g.parried) { p.invulnerable = Math.max(p.invulnerable, 0.25); masteryParry(state); return false; } damage = g.dmg; }
   }

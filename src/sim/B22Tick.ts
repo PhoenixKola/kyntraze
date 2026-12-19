@@ -13,10 +13,11 @@ import { gambleRelics, updateEncounters } from './B22Encounters';
 import { winRun } from './CombatSystem';
 import { activeForm } from './B22Mastery';
 import { normalize } from '../core/Math';
+import { kaiPerfectDodge } from './kaiDodge';
 
 const alive = (e: { hp: number }) => e.hp > 0;
 export function onPerfectDodge(s: GameState) {
-  const b = s.b22; bump(b, 'dodge.perfect');
+  const b = s.b22; bump(b, 'dodge.perfect'); kaiPerfectDodge(s, 'shot');
   if (b.relics.includes('void_hourglass') && (b.relicCd.void_hourglass ?? 0) <= 0) { b.relicCd.void_hourglass = RELIC_RULES.hourglass.cooldown; b.hourT = RELIC_RULES.hourglass.duration; b22Emit(b, 'hourglass', s.player.x, s.player.y, { n: RELIC_RULES.hourglass.radius }); }
 }
 export function updateB22(s: GameState, dt: number, input: InputState, rng: SeededRng) {
