@@ -860,7 +860,7 @@ export default function App() {
             )}
           </ModeBoundary>
         )}
-        {view in PORTRAIT_TITLE && <PortraitNotice key={view} scope={view} title={PORTRAIT_TITLE[view]} />}
+        {view in PORTRAIT_TITLE && <PortraitNotice key={`portrait-${view}`} scope={view} title={PORTRAIT_TITLE[view]} />}
         {veil && <div className="nx-veil" aria-hidden="true" />}
         {scene && (
           <StoryPanel

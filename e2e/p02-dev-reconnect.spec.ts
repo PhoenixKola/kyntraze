@@ -53,7 +53,7 @@ test.describe('P02 online reconnect over a real transport drop', () => {
     // a server left over from an earlier run would silently test old code: refuse to start on a busy port
     const busy = await new Promise<boolean>(res => { const t = connect(PORT, '127.0.0.1'); t.once('connect', () => { t.destroy(); res(true); }); t.once('error', () => res(false)); });
     if (busy) throw new Error(`port ${PORT} is already in use: stop the stale server first`);
-    srv = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'src/server/main.ts'], { env: { ...process.env, PORT: String(PORT) } });   // node itself, so the pid we stop is the server
+    srv = spawn(process.execPath, ['node_modules/vite-node/dist/cli.mjs', 'src/server/main.ts'], { env: { ...process.env, PORT: String(PORT) } });   // node itself, so the pid we stop is the server
     await new Promise<void>(res => { srv.stdout?.on('data', d => { if (String(d).includes('listening')) res(); }); setTimeout(res, 25_000); });
     ra = await relay(2595); rb = await relay(2596);
   });

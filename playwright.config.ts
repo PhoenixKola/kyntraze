@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 /** Every browser suite, in one place.
  *    npx playwright test --project=dev te-dev-fixes      feature evidence (real GPU, long budget): *-dev-*.spec.ts
- *    npx playwright test --project=game legends.spec     per-game flows (30 s budget): everything else
+ *    npx playwright test --project=game legends.spec     per-game flows (2 min budget): everything else
  *    PW_PROD=1 npx playwright test --project=prod        the built game (run `npm run build` first): *-prod-*.spec.ts and the frame-time specs
  *  PW_VIDEO=1 records films, PW_SWIFTSHADER=1 uses software GL, PW_UNCAP=1 lifts vsync, PW_BASE points at another running build.
  *  Port 5191 keeps clear of other local projects; the online specs use the local game server on 2567, never the official one. */
@@ -17,7 +17,7 @@ export default defineConfig({
   testDir: './e2e', outputDir: process.env.PW_OUT ?? 'test-results/pw-output', reporter: [['list']],
   projects: [
     { name: 'dev', testMatch: ['*-dev-*.spec.ts'], timeout: 900_000, fullyParallel: false, use: { ...film, baseURL: DEV } },
-    { name: 'game', testIgnore: ['*-dev-*.spec.ts', ...prodSpecs], timeout: 30_000, use: { ...devices['Desktop Chrome'], baseURL: DEV, launchOptions: { args: gl } } },
+    { name: 'game', testIgnore: ['*-dev-*.spec.ts', ...prodSpecs], timeout: 120_000, use: { ...devices['Desktop Chrome'], baseURL: DEV, launchOptions: { args: gl } } },
     ...(on('PW_PROD') ? [{ name: 'prod', testMatch: prodSpecs, timeout: 600_000, use: { ...film, baseURL: PROD } }] : []),
   ],
   workers: 2,

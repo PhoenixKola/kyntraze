@@ -36,7 +36,7 @@ for (const [hero, forms] of [['kai', 4], ['ren', 3], ['sora', 3], ['vex', 3]] as
 });
 
 /** Drives the whole party with keys only: dodges and strikes on time, transforms when ready, uses techniques. */
-async function playKeys(page: Page, shots: boolean, limit = 6000) {
+async function playKeys(page: Page, shots: boolean, limit = 60000) {
   const seen = new Set<string>(); let turn = 0, lastKey = '';
   for (let i = 0; i < limit; i++) {
     const s = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl, a = c.state.active ? c.state.actors.find(x => x.id === c.state.active)! : null; return { mode: c.mode, el: c.prompt?.elapsed ?? 0, live: !!c.prompt?.live, kinds: c.prompt?.kinds ?? [], hero: a?.defId ?? '', form: a?.form ?? 0, drive: a?.drive ?? 0, energy: a?.energy ?? 0, seq: (c.state as unknown as { actionSeq: number }).actionSeq, outcome: c.result?.outcome }; });

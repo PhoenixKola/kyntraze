@@ -17,7 +17,7 @@ jobs:
       matrix:
         shard: [1, 2]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # art/ holds 2 GB of source drawings; the tests only look for these few files in it
           sparse-checkout-cone-mode: false
@@ -29,7 +29,7 @@ jobs:
             /art/bosses/source/
             /art/**/audio/*.py
           filter: blob:none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm

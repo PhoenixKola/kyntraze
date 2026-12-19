@@ -17,7 +17,7 @@ test.describe('P02 lobby layout', () => {
   test.beforeAll(async () => {
     const busy = await new Promise<boolean>(res => { const t = connect(PORT, '127.0.0.1'); t.once('connect', () => { t.destroy(); res(true); }); t.once('error', () => res(false)); });
     if (busy) throw new Error(`port ${PORT} is already in use`);
-    srv = spawn(process.execPath, ['node_modules/vite-node/vite-node.mjs', 'src/server/main.ts'], { env: { ...process.env, PORT: String(PORT) } });
+    srv = spawn(process.execPath, ['node_modules/vite-node/dist/cli.mjs', 'src/server/main.ts'], { env: { ...process.env, PORT: String(PORT) } });
     await new Promise<void>(res => { srv.stdout?.on('data', d => { if (String(d).includes('listening')) res(); }); setTimeout(res, 25_000); });
   });
   test.afterAll(() => { srv?.kill(); });

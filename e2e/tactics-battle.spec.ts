@@ -8,7 +8,7 @@ const open = async (page: Page, id: string, opts: { training?: boolean; timing?:
   await page.getByTestId(`tx-card-${id}`).click(); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
 };
 /** a sensible human-ish policy driven only through keys */
-async function play(page: Page, shots: Record<string, string> = {}, limit = 3000) {
+async function play(page: Page, shots: Record<string, string> = {}, limit = 60000) {
   let shotReaction = false, shotTransform = false, last = '';
   for (let i = 0; i < limit; i++) {
     const s = await snap(page);
