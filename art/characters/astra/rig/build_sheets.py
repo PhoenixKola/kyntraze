@@ -3,7 +3,8 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-from clips import CLIPS, TRANSFORM
+from clips import CLIPS, TRANSFORM, SWAY_CYCLES, SWAY_HAIR_FROM
+from sway import hair_colours, sway
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.environ.get("ASTRA_OUT_ROOT") or os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FORMS = [("base", "astra"), ("dom", "astra-f1"), ("emp", "astra-f2")]; VIEWS = ("south", "east", "north")
 def breathe(im):
@@ -34,7 +35,8 @@ def build(only=None):
         for view in VIEWS:
             lib, plib = libs[(form, view)], libs[(prev, view)]; out = os.path.join(ROOT, "public", "art", folder, view); os.makedirs(os.path.join(out, "sheets"), exist_ok=True)
             man = {"direction": view, "frame_width": FW, "frame_height": FH, "origin_px": [float(origin[0]), float(origin[1])], "root_motion": {"baked": False, "contract": "frames are in place; Phaser owns movement, collision, hitboxes and damage; events are frame indices only"}, "animations": {}}
-            def sheet(name, frames, fps, loop, events, extra=None, flashes=None, srclib=None):
+            hair = hair_colours(lib["p1_1"][0])
+            def sheet(name, frames, fps, loop, events, extra=None, flashes=None, srclib=None, cycles=0, hair_from=None):
                 ext = []
                 for i, (p, dx, dy) in enumerate(frames):
                     im, an = (srclib[i] if srclib else lib)[p]; ext.append((an[0] - dx, im.width - an[0] + dx, an[1] - dy, im.height - an[1] + dy))   # left, right, above, below the ground point
@@ -44,12 +46,13 @@ def build(only=None):
                 for i, (p, dx, dy) in enumerate(frames):
                     im, an = (srclib[i] if srclib else lib)[p]
                     if flashes and flashes.get(i): im = flash(im, flashes[i])
+                    if cycles: im = sway(im, an, 2 * math.pi * cycles * i / len(frames), view, hair, hair_from=hair_from)
                     c = Image.new("RGBA", (cfw, cfh), (0, 0, 0, 0)); place(c, im, an, co, dx, dy); strip.alpha_composite(c, (i * cfw, 0))
                 fn = f"sheets/astra_{view}_{name.lower()}.png"; strip.save(os.path.join(out, fn), optimize=True)
                 a = {"sheet": fn, "frames": len(frames), "fps": fps, "loop": loop, "duration_s": round(len(frames) / fps, 4), "blender_action": name, "events": events, "frame_width": cfw, "frame_height": cfh, "origin_px": [float(co[0]), float(co[1])]}
                 a.update(extra or {}); man["animations"][name] = a
             for name, c in CLIPS.items():
-                sheet(name, c["frames"], c["fps"], c["loop"], c["events"], {"terminal": c["terminal"]} if "terminal" in c else None)
+                sheet(name, c["frames"], c["fps"], c["loop"], c["events"], {"terminal": c["terminal"]} if "terminal" in c else None, cycles=SWAY_CYCLES.get(name, 0), hair_from=SWAY_HAIR_FROM.get(name))
             T = TRANSFORM; pre, post = T["pre"], T["post"]; frames = pre + post; srcs = [plib] * len(pre) + [lib] * len(post)
             fl = {len(pre): 0.85, len(pre) + 1: 0.55, len(pre) + 2: 0.25, len(pre) - 1: 0.35}
             sheet("Transform", frames, T["fps"], False, T["events"](len(pre)), flashes=fl, srclib=srcs)

@@ -19,10 +19,10 @@
    "duration_s": 1.6,
    "blender_action": "Idle",
    "events": {},
-   "frame_width": 92,
+   "frame_width": 94,
    "frame_height": 171,
    "origin_px": [
-    50,
+    52,
     161
    ]
   },
@@ -60,8 +60,8 @@
    "frame_width": 142,
    "frame_height": 168,
    "origin_px": [
-    73.0,
-    159.0
+    73,
+    159
    ]
   },
   "CastQ": {
@@ -83,8 +83,8 @@
    "frame_width": 110,
    "frame_height": 168,
    "origin_px": [
-    56.0,
-    159.0
+    56,
+    159
    ]
   },
   "CastE": {
@@ -101,10 +101,10 @@
     "interruptible_from": 22
    },
    "frame_width": 125,
-   "frame_height": 169,
+   "frame_height": 170,
    "origin_px": [
-    62.0,
-    160.0
+    62,
+    160
    ]
   },
   "CastR": {
@@ -122,11 +122,11 @@
     "recover_start": 20,
     "interruptible_from": 24
    },
-   "frame_width": 130,
+   "frame_width": 138,
    "frame_height": 168,
    "origin_px": [
-    74.0,
-    159.0
+    79,
+    159
    ]
   },
   "Ult": {
@@ -147,8 +147,8 @@
    "frame_width": 113,
    "frame_height": 175,
    "origin_px": [
-    56.0,
-    160.0
+    56,
+    160
    ]
   },
   "Dash": {
@@ -183,7 +183,7 @@
     "interruptible_from": 8
    },
    "frame_width": 121,
-   "frame_height": 170,
+   "frame_height": 171,
    "origin_px": [
     71,
     160
@@ -217,10 +217,10 @@
    "duration_s": 1.6,
    "blender_action": "Victory",
    "events": {},
-   "frame_width": 99,
+   "frame_width": 105,
    "frame_height": 183,
    "origin_px": [
-    51,
+    53,
     161
    ]
   },
@@ -251,10 +251,10 @@
    "blender_action": "Fly",
    "events": {},
    "frame_width": 112,
-   "frame_height": 163,
+   "frame_height": 165,
    "origin_px": [
     56,
-    151
+    153
    ]
   },
   "Fuse": {
@@ -272,8 +272,8 @@
    "frame_width": 101,
    "frame_height": 168,
    "origin_px": [
-    55.0,
-    159.0
+    55,
+    159
    ]
   },
   "Transform": {
@@ -294,8 +294,8 @@
    "frame_width": 99,
    "frame_height": 168,
    "origin_px": [
-    49.0,
-    159.0
+    49,
+    159
    ]
   },
   "TxGuard": {
@@ -312,8 +312,8 @@
    "frame_width": 110,
    "frame_height": 168,
    "origin_px": [
-    56.0,
-    159.0
+    56,
+    159
    ],
    "terminal": "once"
   },
@@ -328,10 +328,10 @@
     "hold": 5
    },
    "frame_width": 125,
-   "frame_height": 169,
+   "frame_height": 170,
    "origin_px": [
-    62.0,
-    160.0
+    62,
+    160
    ],
    "terminal": "once"
   },
@@ -348,8 +348,8 @@
    "frame_width": 142,
    "frame_height": 168,
    "origin_px": [
-    73.0,
-    159.0
+    73,
+    159
    ],
    "terminal": "once"
   },
@@ -361,11 +361,11 @@
    "duration_s": 1.6,
    "blender_action": "TxIdle",
    "events": {},
-   "frame_width": 92,
+   "frame_width": 94,
    "frame_height": 171,
    "origin_px": [
-    50.0,
-    161.0
+    52,
+    161
    ],
    "terminal": "once"
   },

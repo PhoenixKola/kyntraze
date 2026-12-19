@@ -19,10 +19,10 @@
    "duration_s": 1.6,
    "blender_action": "Idle",
    "events": {},
-   "frame_width": 100,
+   "frame_width": 102,
    "frame_height": 152,
    "origin_px": [
-    50,
+    51,
     146
    ]
   },
@@ -57,11 +57,11 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "frame_width": 143,
+   "frame_width": 144,
    "frame_height": 150,
    "origin_px": [
-    69.0,
-    145.0
+    70,
+    145
    ]
   },
   "CastQ": {
@@ -83,8 +83,8 @@
    "frame_width": 129,
    "frame_height": 168,
    "origin_px": [
-    64.0,
-    157.0
+    64,
+    157
    ]
   },
   "CastE": {
@@ -101,10 +101,10 @@
     "interruptible_from": 22
    },
    "frame_width": 137,
-   "frame_height": 152,
+   "frame_height": 153,
    "origin_px": [
-    68.0,
-    147.0
+    68,
+    147
    ]
   },
   "CastR": {
@@ -125,8 +125,8 @@
    "frame_width": 125,
    "frame_height": 155,
    "origin_px": [
-    62.0,
-    150.0
+    62,
+    150
    ]
   },
   "Ult": {
@@ -147,8 +147,8 @@
    "frame_width": 128,
    "frame_height": 169,
    "origin_px": [
-    58.0,
-    155.0
+    58,
+    155
    ]
   },
   "Dash": {
@@ -165,10 +165,10 @@
     "recover_start": 7
    },
    "frame_width": 149,
-   "frame_height": 138,
+   "frame_height": 150,
    "origin_px": [
     68,
-    134
+    146
    ]
   },
   "Hurt": {
@@ -183,10 +183,10 @@
     "interruptible_from": 8
    },
    "frame_width": 112,
-   "frame_height": 152,
+   "frame_height": 154,
    "origin_px": [
     57,
-    145
+    147
    ]
   },
   "Death": {
@@ -217,7 +217,7 @@
    "duration_s": 1.6,
    "blender_action": "Victory",
    "events": {},
-   "frame_width": 110,
+   "frame_width": 114,
    "frame_height": 159,
    "origin_px": [
     51,
@@ -272,8 +272,8 @@
    "frame_width": 137,
    "frame_height": 192,
    "origin_px": [
-    60.0,
-    185.0
+    60,
+    185
    ]
   },
   "Transform": {
@@ -294,8 +294,8 @@
    "frame_width": 122,
    "frame_height": 171,
    "origin_px": [
-    62.0,
-    166.0
+    62,
+    166
    ]
   },
   "TxGuard": {
@@ -312,8 +312,8 @@
    "frame_width": 129,
    "frame_height": 168,
    "origin_px": [
-    64.0,
-    157.0
+    64,
+    157
    ],
    "terminal": "once"
   },
@@ -328,10 +328,10 @@
     "hold": 5
    },
    "frame_width": 137,
-   "frame_height": 152,
+   "frame_height": 153,
    "origin_px": [
-    68.0,
-    147.0
+    68,
+    147
    ],
    "terminal": "once"
   },
@@ -345,11 +345,11 @@
    "events": {
     "recover_start": 2
    },
-   "frame_width": 143,
+   "frame_width": 144,
    "frame_height": 150,
    "origin_px": [
-    69.0,
-    145.0
+    70,
+    145
    ],
    "terminal": "once"
   },
@@ -361,11 +361,11 @@
    "duration_s": 1.6,
    "blender_action": "TxIdle",
    "events": {},
-   "frame_width": 100,
+   "frame_width": 102,
    "frame_height": 152,
    "origin_px": [
-    50.0,
-    146.0
+    51,
+    146
    ],
    "terminal": "once"
   },

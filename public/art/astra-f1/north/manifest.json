@@ -60,8 +60,8 @@
    "frame_width": 144,
    "frame_height": 149,
    "origin_px": [
-    73.0,
-    145.0
+    73,
+    145
    ]
   },
   "CastQ": {
@@ -80,11 +80,11 @@
     "recover_start": 18,
     "interruptible_from": 21
    },
-   "frame_width": 116,
+   "frame_width": 118,
    "frame_height": 159,
    "origin_px": [
-    58.0,
-    154.0
+    58,
+    154
    ]
   },
   "CastE": {
@@ -100,11 +100,11 @@
     "recover_start": 18,
     "interruptible_from": 22
    },
-   "frame_width": 123,
-   "frame_height": 155,
+   "frame_width": 127,
+   "frame_height": 156,
    "origin_px": [
-    53.0,
-    150.0
+    57,
+    150
    ]
   },
   "CastR": {
@@ -122,11 +122,11 @@
     "recover_start": 20,
     "interruptible_from": 24
    },
-   "frame_width": 110,
+   "frame_width": 118,
    "frame_height": 157,
    "origin_px": [
-    58.0,
-    152.0
+    64,
+    152
    ]
   },
   "Ult": {
@@ -147,8 +147,8 @@
    "frame_width": 131,
    "frame_height": 165,
    "origin_px": [
-    65.0,
-    155.0
+    65,
+    155
    ]
   },
   "Dash": {
@@ -165,10 +165,10 @@
     "recover_start": 7
    },
    "frame_width": 132,
-   "frame_height": 130,
+   "frame_height": 133,
    "origin_px": [
     58,
-    128
+    131
    ]
   },
   "Hurt": {
@@ -183,10 +183,10 @@
     "interruptible_from": 8
    },
    "frame_width": 107,
-   "frame_height": 151,
+   "frame_height": 154,
    "origin_px": [
     51,
-    145
+    147
    ]
   },
   "Death": {
@@ -272,8 +272,8 @@
    "frame_width": 113,
    "frame_height": 162,
    "origin_px": [
-    56.0,
-    155.0
+    56,
+    155
    ]
   },
   "Transform": {
@@ -294,8 +294,8 @@
    "frame_width": 123,
    "frame_height": 155,
    "origin_px": [
-    59.0,
-    151.0
+    59,
+    151
    ]
   },
   "FlyRise": {
