@@ -19,12 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # art/ holds 2 GB of source drawings that neither the game nor the tests read
+          # art/ holds 2 GB of source drawings; the tests only look for these few files in it
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/art/
             !/art-source/
+            /art/enemies/source/
+            /art/bosses/source/
+            /art/**/audio/*.py
           filter: blob:none
       - uses: actions/setup-node@v4
         with:

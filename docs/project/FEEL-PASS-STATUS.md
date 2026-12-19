@@ -69,3 +69,12 @@ One pass over how Rush and Kai feel moment to moment, plus the cheap middle opti
 - World particles (`worldFeel.ts` with `worldParticles.ts`): impact sparks aimed along the hit direction, debris tinted by enemy kind (heavier for bruiser, aegis and champions), dash dust and slam dust. Capped at 70 particles per frame; reduced motion uses fewer.
 - Astra: own body-motion profiles and hair styles per form (no hover, so the idle ground line stays put). New visuals for every Astra event that had none: volley, orbit start, horizon and verdict casts, verdict pull, fly start/land, ult lift, coil pulse, overdrive end.
 - Checks: `world-feel.test.ts` (16), `e2e/te-dev-world.spec.ts` (Kai world feel + Astra events), full vitest 2563 passed, tsc, build, packs check.
+
+## Rush fixes
+- Every Rush view and the app root sit behind a crash screen (`ModeBoundary`) with a way back to the hub, or a reload.
+- The save keeps its last readable copy (`.bak`). A damaged save is set aside (`.corrupt`) and the copy is loaded. Settings has a Save data tab with export and import.
+- Ordinary enemies share attack slots (`attackSlots.ts`): 4 at the start, one more every 180 s, up to 8 (12 in Endless, 4 in a boss fight, 1.5 times that in a party). The rest circle just outside reach. With all five heroes on one seed, peak attackers fell from 15 to 27 down to 8 at most, with similar average pressure.
+- Enemies die in the view they fought in. The sheets come from `art/enemies/motion/gen_death.sh` and `scripts/build-enemy-death.py`. The old side-only strips are kept in `art/enemies/death/b23-strips/` and no longer ship.
+- Lines over 400 characters went from about 1,600 to 13. `sourceHygiene.test.ts` fails if the number grows.
+- `.github/workflows/check.yml` runs the type check and all unit tests on every push to main. It skips `art/` except the few files that tests look for; a test that reads a new file there needs a line in that list.
+- Checks: `crash-save-slots.test.ts`, `world-feel.test.ts`, `e2e/te-dev-fixes.spec.ts`, full vitest on Windows and Linux, tsc, build, packs check.
