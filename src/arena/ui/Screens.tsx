@@ -467,6 +467,7 @@ export function OptionsPanel({ settings, onChange, onClose, profile, onImport, o
                   hint="Calmer camera, no banner sweeps. Follows your system setting."
                 />
                 <Toggle on={settings.hints} onChange={v => onChange({ hints: v })} label="Aim and pass hints" hint="Show the aim arrow and best pass target." />
+                <Toggle on={settings.follow} onChange={v => onChange({ follow: v })} label="Follow camera" hint="Move in on you and the core. Off shows the whole pitch." />
                 <Toggle
                   on={settings.textLarge}
                   onChange={v => onChange({ textLarge: v })}

@@ -31,13 +31,13 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     let live = true; const cv = canvas.current!; session.toWorld = (cx, cy) => view.current?.toWorld(cx, cy) ?? { x: 0, y: 0 };
     (async () => {
       const imgs = await loadArenaImages(arena); await preloadHeroes(session.cfg.seats.map(s => ({ hero: s.hero, form: 0 })));
-      if (!live) return; const v = new ArenaView(cv, imgs, { reducedMotion: !!reduce, reducedFx: settings.reducedFx, shake: settings.shake, colorblind: settings.colorblind, coreSkin: settings.coreSkin, trail: settings.trail, localSeats: session.localSeats, showHints: settings.hints });
+      if (!live) return; const v = new ArenaView(cv, imgs, { reducedMotion: !!reduce, reducedFx: settings.reducedFx, shake: settings.shake, colorblind: settings.colorblind, coreSkin: settings.coreSkin, trail: settings.trail, localSeats: session.localSeats, showHints: settings.hints, follow: settings.follow }, arena);
       view.current = v; session.onEvents = (evs, r) => { for (const e of evs) { v.event(e, r); if (e.t === 'form' && e.on) { const p = r.players[e.p]; if (p) setAwake({ k: Date.now() + e.p, hero: p.hero, form: e.form, team: p.team, mine: session.localSeats.includes(e.p) }); } } }; setReady(true);
     })();
     return () => { live = false; session.onEvents = null; };
   }, [arena]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { const v = view.current; if (v) v.opts = { ...v.opts, reducedMotion: !!reduce, reducedFx: settings.reducedFx, shake: settings.shake, colorblind: settings.colorblind, coreSkin: settings.coreSkin, trail: settings.trail, showHints: settings.hints, localSeats: session.localSeats }; }, [settings, reduce, ready, session]);
+  useEffect(() => { const v = view.current; if (v) v.opts = { ...v.opts, reducedMotion: !!reduce, reducedFx: settings.reducedFx, shake: settings.shake, colorblind: settings.colorblind, coreSkin: settings.coreSkin, trail: settings.trail, showHints: settings.hints, follow: settings.follow, localSeats: session.localSeats }; }, [settings, reduce, ready, session]);
 
   useEffect(() => {
     if (!ready) return; let raf = 0, last = performance.now(), hudAt = 0;
@@ -47,8 +47,8 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       raf = requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000); last = now; const v = view.current; if (!v) return;
       const f = session.frame(dt); v.lastScorer = f.rv.score[0] !== lastScore.current[0] ? 0 : f.rv.score[1] !== lastScore.current[1] ? 1 : v.lastScorer;
       v.markers = session.markers ?? []; v.draw(f.rv, dt, { replay: f.replay, focus: f.focus, aimOf: p => session.localSeats.includes(p.idx) ? (f.aim.get(p.idx) ?? null) : null });
-      // P04: the event feed sits over the top of the pitch; when the core passes beneath it, the feed steps back so the core is never hidden
-      const fe = feedRef.current; if (fe) { const cr = canvas.current!.getBoundingClientRect(), at = v.toScreen(f.rv.core.x, f.rv.core.y), fr = fe.getBoundingClientRect(), x = cr.left + at.x, y = cr.top + at.y, under = fr.height > 0 && x > fr.left - 40 && x < fr.right + 40 && y > fr.top - 40 && y < fr.bottom + 40; if ((fe.dataset.dodge === '1') !== under) fe.dataset.dodge = under ? '1' : '0'; }
+      // P04: the event feed sits over the top of the pitch; when the core or your own athlete passes beneath it, the feed steps back so neither is hidden
+      const fe = feedRef.current; if (fe) { const cr = canvas.current!.getBoundingClientRect(), fr = fe.getBoundingClientRect(), over = (p: { x: number; y: number }, up: number) => { const at = v.toScreen(p.x, p.y), x = cr.left + at.x, y = cr.top + at.y; return x > fr.left - 40 && x < fr.right + 40 && y > fr.top - 40 && y - up < fr.bottom + 40; }, under = fr.height > 0 && (over(f.rv.core, 0) || session.localSeats.some(i => f.rv.players[i]?.active && over(f.rv.players[i], 60))); if ((fe.dataset.dodge === '1') !== under) fe.dataset.dodge = under ? '1' : '0'; }
       if (now - hudAt > 50) { hudAt = now; setRv(f.rv); force(n => n + 1); }
     };
     raf = requestAnimationFrame(loop);
