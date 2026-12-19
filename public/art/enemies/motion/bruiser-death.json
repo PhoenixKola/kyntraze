@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "bruiser",
+ "frame_width": 326,
+ "frame_height": 265,
+ "origin_px": [
+  163,
+  261
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/bruiser-east-death.png",
+  "art/enemies/motion/bruiser-south-death.png",
+  "art/enemies/motion/bruiser-north-death.png"
+ ]
+}

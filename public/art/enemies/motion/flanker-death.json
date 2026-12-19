@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "flanker",
+ "frame_width": 210,
+ "frame_height": 174,
+ "origin_px": [
+  105,
+  170
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/flanker-east-death.png",
+  "art/enemies/motion/flanker-south-death.png",
+  "art/enemies/motion/flanker-north-death.png"
+ ]
+}

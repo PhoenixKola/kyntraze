@@ -1,9 +1,17 @@
-/** Enemy motion sheets (scripts/build-enemy-motion.py): 16 poses per view (east, south, north) in an 8-column grid; the B07 sheet stays for the death frames. */
+/** Enemy motion sheets (scripts/build-enemy-motion.py): 16 poses per view (east, south, north) in an 8-column grid, plus an 8-frame death sheet per view (scripts/build-enemy-death.py). */
 export const MOTION_KINDS = ['pursuer', 'flanker', 'bruiser', 'ranged', 'aegis', 'cantor'] as const;
 export type MotionKind = (typeof MOTION_KINDS)[number];
 export const enemyMotionKey = (k: string) => `enemy-motion-${k}`; export const enemyMotionUrl = (k: string) => `/art/enemies/motion/${k}.webp`;
 export const enemyMotionManifestKey = (k: string) => `enemy-motion-manifest-${k}`; export const enemyMotionManifestUrl = (k: string) => `/art/enemies/motion/${k}.json`;
 export interface EnemyMotionManifest { frame_width: number; frame_height: number; origin_px: [number, number]; frames_per_view: number; views: string[]; fps: number; clips: Record<'move' | 'windup' | 'strike' | 'recover' | 'hurt' | 'idle', number[]> }
+/** Death sheet: one row per view, 8 frames (struck, three of giving way, burst, pieces, rubble, embers). */
+export interface EnemyDeathManifest { frame_width: number; frame_height: number; origin_px: [number, number]; columns: number; frames_per_view: number; views: string[] }
+export const enemyDeathKey = (k: string) => `enemy-death-${k}`; export const enemyDeathUrl = (k: string) => `/art/enemies/motion/${k}-death.webp`;
+export const enemyDeathManifestKey = (k: string) => `enemy-death-manifest-${k}`; export const enemyDeathManifestUrl = (k: string) => `/art/enemies/motion/${k}-death.json`;
+/** When each death frame starts, as a share of the death: the body gives way quickly, the burst snaps, the rubble lingers. */
+export const DEATH_AT = [0, 0.07, 0.15, 0.24, 0.34, 0.46, 0.6, 0.78] as const;
+export const DEATH_FRAME = { pieces: 5, rubble: 7 } as const;
+export function pickDeathFrame(u: number): number { let i = 0; while (i + 1 < DEATH_AT.length && u >= DEATH_AT[i + 1]) i++; return i; }
 export type EnemyView = 'east' | 'south' | 'north';
 /** Which view a mob shows: its smoothed travel (or aim) direction, with hysteresis so a diagonal walker does not flicker between side and front. */
 export function pickView(cur: EnemyView, dx: number, dy: number): EnemyView {

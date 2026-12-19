@@ -1,5 +1,5 @@
 """Slices the ImageGen death strips (art/enemies/death/source/death_<kind>.png: six equal cells on magenta) onto each enemy's own canvas:
-  classic six  -> public/art/enemies/death/<kind>.png   one 6-frame sheet, frame size = the enemy sheet's (so origin / scale / flip stay identical)
+  classic six  -> art/enemies/death/b23-strips/<kind>.png (no longer shipped: build-enemy-death.py replaced them)   one 6-frame sheet, frame size = the enemy sheet's (so origin / scale / flip stay identical)
   realm mobs   -> public/art/b22/<kind>_d0..d5.png        six images, canvas = the sprite's own
 Each strip is scaled so its first-frame body matches the live sprite's body height and anchored on the first frame's baseline / centre, so the ghost starts exactly where the living enemy stood."""
 import json, os
@@ -35,7 +35,7 @@ def frames(kind, size, ob):
 for k in CLASSIC:
     if not os.path.exists(os.path.join(SRC, f"death_{k}.png")): print("missing", k); continue
     m = json.load(open(os.path.join(PUB, "enemies", f"{k}.json"))); fw, fh = m["frame_width"], m["frame_height"]; f0 = Image.open(os.path.join(PUB, "enemies", f"{k}.png")).convert("RGBA").crop((0, 0, fw, fh)); fr = frames(k, (fw, fh), box(f0))
-    sheet = Image.new("RGBA", (fw * 6, fh), (0, 0, 0, 0)); [sheet.alpha_composite(f, (i * fw, 0)) for i, f in enumerate(fr)]; os.makedirs(os.path.join(PUB, "enemies", "death"), exist_ok=True); sheet.save(os.path.join(PUB, "enemies", "death", f"{k}.png")); print(k, (fw, fh))
+    sheet = Image.new("RGBA", (fw * 6, fh), (0, 0, 0, 0)); [sheet.alpha_composite(f, (i * fw, 0)) for i, f in enumerate(fr)]; os.makedirs(os.path.join(ROOT, "art", "enemies", "death", "b23-strips"), exist_ok=True); sheet.save(os.path.join(ROOT, "art", "enemies", "death", "b23-strips", f"{k}.png")); print(k, (fw, fh))
 for k in REALM:
     if not os.path.exists(os.path.join(SRC, f"death_{k}.png")): print("missing", k); continue
     spr = Image.open(os.path.join(PUB, "b22", f"{k}.png")).convert("RGBA"); fr = frames(k, spr.size, box(spr))

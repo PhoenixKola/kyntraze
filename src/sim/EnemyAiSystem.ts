@@ -3,6 +3,7 @@ import type { Enemy, GameState, Hazard } from './GameState';
 import { normalize } from '../core/Math';
 import { slideMove, blocked } from './CollisionSystem';
 import { steerAround } from './Navigation';
+import { attackSlotFree } from './attackSlots';
 import { AIM_LOCK_FRACTION, ENEMIES, RANGED_BAND, groundDy, isBoss, isRealmKind, type MobKind } from '../content/enemies';
 import { cleanupRealm, onDodgedHazard, updateDecoy, updateRealmEnemy, wellFactor } from './RealmEnemies';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
@@ -14,6 +15,8 @@ import { eachTarget, pickTarget, swapTo } from './CoopSystem';
 
 const STAGGER_SLOW = 0.45;
 const SHOT_TTL = 2.6;
+/** A melee enemy that is ready but has no attack slot circles at this share of its reach instead of walking into the player. */
+const WAIT_RING = 0.85;
 const sideOf = (e: Enemy) => (e.id % 2 === 0 ? 1 : -1);
 
 function beginWindup(state: GameState, e: Enemy, nx: number, ny: number) {
@@ -60,7 +63,11 @@ export function moveEnemies(state: GameState, dt: number) {
     const slow = (e.stagger > 0 ? STAGGER_SLOW : 1) * (rally ? ENEMIES.cantor.aura!.speed : 1);
     if (e.mode === 'move') {
       let mx = v.x, my = v.y, k = 1;
-      if (e.kind === 'flanker') {
+      const ready = e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && dist <= 470, free = ready && attackSlotFree(state);
+      if (ready && !free && !def.caster) {
+        const out = dist < a.range * WAIT_RING ? 0.6 : 0, n = Math.hypot(1, out); k = 0.6;
+        mx = (-v.y * sideOf(e) - v.x * out) / n; my = (v.x * sideOf(e) - v.y * out) / n;
+      } else if (e.kind === 'flanker') {
         // weaves around the line of pursuit; inside ~300 px it commits to an arc around the player
         const wave = Math.sin(state.time * 2.7 + e.id) * 0.45 + (dist < 300 ? sideOf(e) * 0.35 : 0);
         mx = v.x - v.y * wave; my = v.y + v.x * wave;
@@ -76,8 +83,7 @@ export function moveEnemies(state: GameState, dt: number) {
       }
       const h = steerAround(e, tp, mx, my, v, e.speed * k * slow * dt, dt, a.kind === 'shot');
       slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt);
-      const inView = dist <= 470;
-      if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && inView) { if (def.shield) e.modeT = 0; beginWindup(state, e, v.x, v.y); }
+      if (free) { if (def.shield) e.modeT = 0; beginWindup(state, e, v.x, v.y); }
     } else if (e.mode === 'windup') {
       e.modeT -= dt;
       // casters and flankers keep tracking the player until the aim freezes for the last part of the telegraph; the others commit at once

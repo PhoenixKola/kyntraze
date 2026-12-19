@@ -20,9 +20,8 @@ import { LF_ATLAS, LF_MARKS, lfMarkKey } from '../render/livingFractures';
 import { ASSET_BASE } from '../../app/assetBase';
 import { PACK_INDEX_KEY, PACK_INDEX_URL } from '../../assets/packIndex';
 import { usePacks } from '../packLoader';
-const DEATH_STRIP_CLASSIC = ['pursuer', 'flanker', 'bruiser', 'ranged', 'aegis', 'cantor'];
 import { ARENAS, type ArenaId } from '../../content/arenas';
-import { enemyDeathKey, enemyDeathUrl, ENEMY_FX_NAMES, enemyFxKey, enemyFxUrl, enemyManifestKey, enemyManifestUrl, enemySheetKey, enemySheetUrl, type EnemyManifest, MOTION_KINDS, enemyMotionKey, enemyMotionUrl, enemyMotionManifestKey, enemyMotionManifestUrl, type EnemyMotionManifest } from '../render/enemyRenderer';
+import { enemyDeathKey, enemyDeathUrl, ENEMY_FX_NAMES, enemyFxKey, enemyFxUrl, enemyManifestKey, enemyManifestUrl, enemySheetKey, enemySheetUrl, type EnemyManifest, MOTION_KINDS, enemyMotionKey, enemyMotionUrl, enemyMotionManifestKey, enemyMotionManifestUrl, type EnemyMotionManifest, enemyDeathManifestKey, enemyDeathManifestUrl, type EnemyDeathManifest } from '../render/enemyRenderer';
 import { BOSS_FX_NAMES, BOSS_KINDS, bossFxKey, bossFxUrl, bossManifestKey, bossManifestUrl, bossSheetKey, bossSheetUrl, type BossManifest } from '../render/bossRenderer';
 import { ENEMY_KINDS } from '../../content/enemies';
 import type { HeroId } from '../../content/heroes';
@@ -96,7 +95,7 @@ export class BootScene extends Phaser.Scene {
     FORM_FX_NAMES.forEach(n => this.load.image(formFxKey(n), formFxUrl(n)));
     VFX_NAMES.forEach(n => { this.load.image(vfxKey(n, false), vfxUrl(n, false)); this.load.image(vfxKey(n, true), vfxUrl(n, true)); });
     if (!ARENAS[this.arena].procedural) { for (let i = 0; i < FLOOR_TILE_COUNT; i++) this.load.image(floorTileKey(i), floorTileUrl(this.arena, i)); this.load.json(PROPS_KEY(this.arena), arenaAssetUrl(this.arena, 'props.json')); }   // B22 realms are drawn procedurally
-    ENEMY_KINDS.forEach(k => this.load.json(enemyManifestKey(k), enemyManifestUrl(k))); MOTION_KINDS.forEach(k => this.load.json(enemyMotionManifestKey(k), enemyMotionManifestUrl(k)));
+    ENEMY_KINDS.forEach(k => this.load.json(enemyManifestKey(k), enemyManifestUrl(k))); MOTION_KINDS.forEach(k => { this.load.json(enemyMotionManifestKey(k), enemyMotionManifestUrl(k)); this.load.json(enemyDeathManifestKey(k), enemyDeathManifestUrl(k)); });
     ENEMY_FX_NAMES.forEach(n => this.load.image(enemyFxKey(n), enemyFxUrl(n)));
     BOSS_KINDS.forEach(k => this.load.json(bossManifestKey(k), bossManifestUrl(k)));
     BOSS_FX_NAMES.forEach(n => this.load.image(bossFxKey(n), bossFxUrl(n)));
@@ -177,7 +176,8 @@ export class BootScene extends Phaser.Scene {
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f2'), kaiSheetUrl(dir, a, 'f2'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });
     }
     for (const k of MOTION_KINDS) { const mm = this.cache.json.get(enemyMotionManifestKey(k)) as EnemyMotionManifest | undefined; if (mm?.frame_width) this.load.spritesheet(enemyMotionKey(k), enemyMotionUrl(k), { frameWidth: mm.frame_width, frameHeight: mm.frame_height, endFrame: mm.views.length * mm.frames_per_view - 1 }); }
-    for (const k of ENEMY_KINDS) { const m = this.cache.json.get(enemyManifestKey(k)) as EnemyManifest; this.load.spritesheet(enemySheetKey(k), enemySheetUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: m.frames - 1 }); if (DEATH_STRIP_CLASSIC.includes(k as never)) this.load.spritesheet(enemyDeathKey(k), enemyDeathUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: 5 }); }   // B23: authored six-frame death strips
+    for (const k of MOTION_KINDS) { const dm = this.cache.json.get(enemyDeathManifestKey(k)) as EnemyDeathManifest | undefined; if (dm?.frame_width) this.load.spritesheet(enemyDeathKey(k), enemyDeathUrl(k), { frameWidth: dm.frame_width, frameHeight: dm.frame_height, endFrame: dm.views.length * dm.frames_per_view - 1 }); }
+    for (const k of ENEMY_KINDS) { const m = this.cache.json.get(enemyManifestKey(k)) as EnemyManifest; this.load.spritesheet(enemySheetKey(k), enemySheetUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: m.frames - 1 }); }
     if (!ARENAS[this.arena].procedural) {
     // arena art (selected arena only): props/decor named by the arena data, rim, corner, ambience and hazard fx
     const man = parsePropManifest(this.cache.json.get(PROPS_KEY(this.arena)));

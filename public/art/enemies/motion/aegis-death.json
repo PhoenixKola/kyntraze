@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "aegis",
+ "frame_width": 298,
+ "frame_height": 198,
+ "origin_px": [
+  149,
+  194
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/aegis-east-death.png",
+  "art/enemies/motion/aegis-south-death.png",
+  "art/enemies/motion/aegis-north-death.png"
+ ]
+}

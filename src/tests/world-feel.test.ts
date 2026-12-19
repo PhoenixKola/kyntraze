@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GRADE, NEUTRAL, RIPPLE, RIPPLE_CAP, addRipple, easeGrade, planGrade, rippleAt, tickRipples, type GradeIn, type Ripple } from '../presentation/rush/screenGrade';
 import { PARTICLES, burstCount, debrisTint } from '../presentation/rush/worldParticles';
-import { MOTION_KINDS, pickMotionFrame, pickView, type EnemyMotionManifest } from '../presentation/rush/enemyMotion';
+import { MOTION_KINDS, pickMotionFrame, pickView, type EnemyMotionManifest, pickDeathFrame, type EnemyDeathManifest } from '../presentation/rush/enemyMotion';
 import { SIGNATURE, styleFor } from '../game/render/bodyMotion';
 import { HAIR_STYLE } from '../game/render/hairRig';
 import { EV } from '../content/astraKit';
@@ -75,6 +75,16 @@ describe('enemy motion sheets', () => {
     expect(pickView('east', 10, 1)).toBe('east'); expect(pickView('east', 1, 10)).toBe('south'); expect(pickView('east', 1, -10)).toBe('north');
     expect(pickView('east', 10, 12)).toBe('east'); expect(pickView('south', 10, 9)).toBe('south'); expect(pickView('south', 10, 4)).toBe('east');
     expect(pickView('north', 0, 0)).toBe('north');
+  });
+  it('the death sheet plays every frame once, in order', () => {
+    const seen = [...new Set(Array.from({ length: 200 }, (_, i) => pickDeathFrame(i / 200)))]; expect(seen).toEqual([0, 1, 2, 3, 4, 5, 6, 7]); expect(pickDeathFrame(1)).toBe(7);
+  });
+  it('every classic enemy has a death sheet in the same three views, at the size of the living body', () => {
+    for (const k of MOTION_KINDS) {
+      const dir = join(ROOT, 'public', 'art', 'enemies', 'motion'), d = JSON.parse(readFileSync(join(dir, `${k}-death.json`), 'utf8')) as EnemyDeathManifest, live = JSON.parse(readFileSync(join(dir, `${k}.json`), 'utf8')) as EnemyMotionManifest;
+      expect(d.views).toEqual(live.views); expect(d.frames_per_view).toBe(8); expect(existsSync(join(dir, `${k}-death.webp`))).toBe(true);
+      expect(d.frame_width * d.columns).toBeLessThanOrEqual(4096); expect(d.origin_px[1] / live.origin_px[1]).toBeGreaterThan(0.6); expect(d.origin_px[1] / live.origin_px[1]).toBeLessThan(1.4);
+    }
   });
   it('ship for every classic enemy: three views x 16 poses, a grid that fits one texture', () => {
     for (const k of MOTION_KINDS) {

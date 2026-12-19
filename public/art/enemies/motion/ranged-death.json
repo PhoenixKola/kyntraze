@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "ranged",
+ "frame_width": 216,
+ "frame_height": 199,
+ "origin_px": [
+  108,
+  195
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/ranged-east-death.png",
+  "art/enemies/motion/ranged-south-death.png",
+  "art/enemies/motion/ranged-north-death.png"
+ ]
+}

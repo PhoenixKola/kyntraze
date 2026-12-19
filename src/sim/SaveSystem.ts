@@ -56,9 +56,37 @@ export function migrateSave(raw: unknown): SaveV1 {
   const meta = migrateMeta(obj.meta, { cometheart: unlocks.cometheart, stillfire: unlocks.stillfire, victory: best?.victory === true, hadRun: best !== null });
   return { version: 1, b22: migrateB22(obj.b22), meta, settings, best, ...(Object.keys(earned).length ? { earned } : {}), hero: isHeroId(obj.hero) ? obj.hero : 'kai', arena: isArenaId(obj.arena) ? obj.arena : DEFAULT_ARENA, unlocks: { cometheart: un.cometheart === true, stillfire: un.stillfire === true || kaiWin, ...(un.ren === true ? { ren: true } : {}), ...(un.sora === true ? { sora: true } : {}) } };   // B13: a save that already holds a Seraph victory has earned Stillfire Apex; a fresh one has not
 }
-export function loadSave(): SaveV1 {
-  let text: string | null = null;
-  try { text = globalThis.localStorage?.getItem(activeSaveKey()) ?? null; const v = migrateSave(text ? JSON.parse(text) : null); return isUnlockAll() ? withEverythingUnlocked(v) : v; }
-  catch { if (text) { try { globalThis.localStorage?.setItem(activeSaveKey() + '.corrupt', text); } catch { /* storage full or blocked */ } } return isUnlockAll() ? withEverythingUnlocked(migrateSave(null)) : migrateSave(null); }   // unreadable data is kept aside before defaults can overwrite it
+/** A stored save as raw data, or null when it is missing, cut off or not a save at all. */
+function parseStored(text: string | null): Record<string, unknown> | null {
+  if (!text) return null;
+  try { const v: unknown = JSON.parse(text); return typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Record<string, unknown> : null; } catch { return null; }
 }
-export function storeSave(save: SaveV1) { try { globalThis.localStorage?.setItem(activeSaveKey(), JSON.stringify(save)); return true; } catch { return false; } }
+const readKey = (key: string): string | null => { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } };
+export function loadSave(): SaveV1 {
+  const key = activeSaveKey(), text = readKey(key); let raw = parseStored(text);
+  if (text && !raw) {   // unreadable data is kept aside before anything can overwrite it, then the previous good save is used
+    try { globalThis.localStorage?.setItem(`${key}.corrupt`, text); } catch { /* storage full or blocked */ }
+  }
+  raw ??= parseStored(readKey(`${key}.bak`));
+  const v = migrateSave(raw); return isUnlockAll() ? withEverythingUnlocked(v) : v;
+}
+/** Writes the save; the one it replaces becomes the backup, but only while that one is still readable. */
+export function storeSave(save: SaveV1) {
+  const key = activeSaveKey();
+  try {
+    const text = JSON.stringify(save), prev = readKey(key);
+    if (prev && prev !== text && parseStored(prev)) { try { globalThis.localStorage?.setItem(`${key}.bak`, prev); } catch { /* a failed backup must not block the save itself */ } }
+    globalThis.localStorage?.setItem(key, text); return true;
+  } catch { return false; }
+}
+const FILE_APP = 'kyntraze-rush', FILE_MAX = 1_000_000;
+/** The save as a file the player can keep. */
+export const exportSaveFile = (save: SaveV1): string => JSON.stringify({ app: FILE_APP, profile: isUnlockAll() ? 'preview' : 'normal', save });
+/** Reads an exported file. Everything goes through the same migration as a stored save, and a preview (?unlock=all) file is refused in the normal profile so it can never grant unlocks. */
+export function readSaveFile(text: string): { save: SaveV1 } | { error: string } {
+  if (text.length > FILE_MAX) return { error: 'That file is too large to be a Fracture Rush save.' };
+  const f = parseStored(text);
+  if (f?.app !== FILE_APP || typeof f.save !== 'object' || f.save === null || (f.save as { version?: unknown }).version !== 1) return { error: 'That is not a Fracture Rush save file.' };
+  if (f.profile === 'preview' && !isUnlockAll()) return { error: 'That file comes from the unlock-all preview, so it cannot replace your real progress.' };
+  return { save: migrateSave(f.save) };
+}

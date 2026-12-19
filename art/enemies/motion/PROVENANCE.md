@@ -504,3 +504,440 @@ ROW 3: cell 9 = ATTACK ANTICIPATION: lowering behind the plate, shoulder turning
 ROW 4: cell 13 = RECOVER: returning from the attack toward its normal stance. cell 14 = HURT (hit): recoiling hard, head snapped back, bright white-pink flash edge on the shell. cell 15 = STAGGER: still off balance from the hit, twisted, about to recover (no flash). cell 16 = READY IDLE: standing in its neutral ready stance, breathing, glow steady.
 ```
 
+## 2026-12-19T09:22:43.417Z - pursuer-east-death.png
+
+- File: pursuer-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9b-7332-73d2-abb7-4c40a72fa206
+- Reference images: pursuer-east.png
+- Seconds: 58.9
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: PURSUER ("Shardwalker") - a corrupted transit patrol drone-humanoid: hunched forward-leaning torso, long dangling arms ending in claw-blades, small angular helmet-head with a single crimson visor slit, cracked chest plate with a glowing crimson core, a torn tabard. Medium-small (about 64 px tall at final size), aggressive predatory lope. Silhouette: hunched triangular shape, wide shoulders, low head.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: crimson cracks race across the shell, knees buckling, claws dropping; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core bursts with a crisp pink star flash and the shell splits into large crystal plates flying outward and down; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: the plates lie in a low rubble pile; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:23:53.400Z - pursuer-south-death.png
+
+- File: pursuer-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9c-5a30-7e50-995b-38dfc82dca7d
+- Reference images: pursuer-south.png
+- Seconds: 69.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: PURSUER ("Shardwalker") - a corrupted transit patrol drone-humanoid: hunched forward-leaning torso, long dangling arms ending in claw-blades, small angular helmet-head with a single crimson visor slit, cracked chest plate with a glowing crimson core, a torn tabard. Medium-small (about 64 px tall at final size), aggressive predatory lope. Silhouette: hunched triangular shape, wide shoulders, low head.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: crimson cracks race across the shell, knees buckling, claws dropping; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core bursts with a crisp pink star flash and the shell splits into large crystal plates flying outward and down; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: the plates lie in a low rubble pile; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:24:44.761Z - pursuer-north-death.png
+
+- File: pursuer-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9d-6dbb-7f82-b3e4-90a7cb34c8a3
+- Reference images: pursuer-north.png
+- Seconds: 50.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: PURSUER ("Shardwalker") - a corrupted transit patrol drone-humanoid: hunched forward-leaning torso, long dangling arms ending in claw-blades, small angular helmet-head with a single crimson visor slit, cracked chest plate with a glowing crimson core, a torn tabard. Medium-small (about 64 px tall at final size), aggressive predatory lope. Silhouette: hunched triangular shape, wide shoulders, low head.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: crimson cracks race across the shell, knees buckling, claws dropping; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core bursts with a crisp pink star flash and the shell splits into large crystal plates flying outward and down; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: the plates lie in a low rubble pile; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:25:44.311Z - flanker-east-death.png
+
+- File: flanker-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9e-3425-72e0-944f-cf11c6e0a0cb
+- Reference images: flanker-east.png
+- Seconds: 59.3
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: FLANKER ("Rift Stalker") - a slim, fast, digitigrade raider: lean body, backward-bent bird-like legs, long thin blade-arms, a narrow wedge head with a swept-back crest of angular fins, a thin crimson scarf-like energy ribbon trailing behind. Small and light (about 58 px tall at final size). Violet-tinted dark armour (#2b2347) with crimson seams, pale-cyan-white blade edges. Silhouette: thin diagonal, long legs, swept-back crest and ribbon.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: both blades fall from its hands, the body folds at the waist, crimson seams tearing open; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the slim body is cut into long sharp shards that spin apart, the ribbon torn loose; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: thin shards and the ribbon lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:26:07.088Z - cantor-east-death.png
+
+- File: cantor-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9e-8019-7bb2-881a-9d0bb24e48a2
+- Reference images: cantor-east.png
+- Seconds: 62.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE RIFT CANTOR - a thin hovering ritual caster: long draped dark robe tapering to a hovering point (no legs), narrow shoulders, long sleeves with thin hands, a faceless pointed hood with two crimson eyes, a bright thin floating HALO RING (full circle, crimson-white) vertically behind its head, and THREE long thin prong-shaped shards orbiting its torso. Dark gunmetal / obsidian robe plates with crimson-magenta and violet (#c13bff) seams and bone-white trim. More ritual and robed than a mechanical caster; clearly a different silhouette from a tall spindle with a crown: it has a big round halo and drapery. About 72 px tall at final size. Hovering about 12 px above the ground.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the halo snaps in two, prongs fall, the robe sags as the glow goes out; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the robe empties and tears into angular strips while the crystal head breaks apart; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: torn robe strips and halo pieces lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:26:14.187Z - ranged-east-death.png
+
+- File: ranged-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9e-7fb8-7132-b4ee-dc6ba66de522
+- Reference images: ranged-east.png
+- Seconds: 69.9
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: RANGED ("Shard Channeler") - a slender angular energy caster that hovers just above the ground: tall narrow robed body made of floating obsidian plates with an empty gap between hood and torso, long thin arms with three-fingered hands, a faceless angular crown-hood with one crimson eye, a ring of three floating crimson crystal shards orbiting its chest, the lower body fading into a tapered hovering spike (no legs). Medium (about 78 px tall at final size). Magenta-violet accent (#c13bff) mixed with crimson. Silhouette: tall thin spindle with a pointed crown and orbiting shards.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: its floating shards lose their orbit and drop, the eye flickers, the body sags and tilts; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the body implodes toward the core and breaks into curved crystal petals; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: crystal petals and dull shards lie scattered flat; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:26:14.881Z - aegis-east-death.png
+
+- File: aegis-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9e-801a-7a73-a3a9-52027ff9a8e9
+- Reference images: aegis-east.png
+- Seconds: 70.6
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE AEGIS SHARDBEARER - a heavy wedge-shaped armoured warrior: broad wide shoulders, short stout legs, a small helmeted head with one crimson visor slit, carrying a LARGE upright crystalline kite-shield plate (shard-glass, crimson-edged, bone-white rim) held forward in front of its body that covers nearly half of its silhouette. Dark gunmetal / obsidian armour with crimson-magenta seams. Wider than tall, about 82 px tall at final size. Silhouette: a wedge with a big angular plate in front.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the crystal shield shatters first, pieces falling, then cracks run over the body as it drops to a knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the armour bursts outward into thick plates and shield fragments; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a heap of broken shield crystal and armour plates; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:26:17.415Z - bruiser-east-death.png
+
+- File: bruiser-east-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9e-7fb8-7d63-b77d-2d74e7589c90
+- Reference images: bruiser-east.png
+- Seconds: 73.1
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: BRUISER ("Breaker Sentinel") - a heavy armoured fractured enforcer: very wide barrel torso, huge slab pauldrons, small head sunk between the shoulders with one crimson visor line, two massive piston-fists, thick short legs, a cracked chest plate with a large glowing crimson reactor core, hazard-chevron bone-white stripes on the shoulders. LARGE (about 100 px tall at final size). Silhouette: a wide near-square block with tiny head and huge fists.
+
+VIEW: body FACING RIGHT (east), seen from the side at a slightly raised three-quarter top-down angle. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the reactor core overloads, light leaking through every seam, the heavy body sinks to one knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core ruptures, the chest blows open and massive armour slabs, fists and shoulders break away; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a wide heap of heavy armour slabs with a dead dark core; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:27:01.178Z - flanker-south-death.png
+
+- File: flanker-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9f-1c96-7270-96b0-5942a25ae53f
+- Reference images: flanker-south.png
+- Seconds: 76.6
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: FLANKER ("Rift Stalker") - a slim, fast, digitigrade raider: lean body, backward-bent bird-like legs, long thin blade-arms, a narrow wedge head with a swept-back crest of angular fins, a thin crimson scarf-like energy ribbon trailing behind. Small and light (about 58 px tall at final size). Violet-tinted dark armour (#2b2347) with crimson seams, pale-cyan-white blade edges. Silhouette: thin diagonal, long legs, swept-back crest and ribbon.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: both blades fall from its hands, the body folds at the waist, crimson seams tearing open; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the slim body is cut into long sharp shards that spin apart, the ribbon torn loose; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: thin shards and the ribbon lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:27:20.432Z - cantor-south-death.png
+
+- File: cantor-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9f-7592-7060-863e-cad92d15eb7b
+- Reference images: cantor-south.png
+- Seconds: 73.1
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE RIFT CANTOR - a thin hovering ritual caster: long draped dark robe tapering to a hovering point (no legs), narrow shoulders, long sleeves with thin hands, a faceless pointed hood with two crimson eyes, a bright thin floating HALO RING (full circle, crimson-white) vertically behind its head, and THREE long thin prong-shaped shards orbiting its torso. Dark gunmetal / obsidian robe plates with crimson-magenta and violet (#c13bff) seams and bone-white trim. More ritual and robed than a mechanical caster; clearly a different silhouette from a tall spindle with a crown: it has a big round halo and drapery. About 72 px tall at final size. Hovering about 12 px above the ground.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the halo snaps in two, prongs fall, the robe sags as the glow goes out; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the robe empties and tears into angular strips while the crystal head breaks apart; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: torn robe strips and halo pieces lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:27:20.738Z - ranged-south-death.png
+
+- File: ranged-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9f-9176-7fe2-b3bf-fea874748f3e
+- Reference images: ranged-south.png
+- Seconds: 66.3
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: RANGED ("Shard Channeler") - a slender angular energy caster that hovers just above the ground: tall narrow robed body made of floating obsidian plates with an empty gap between hood and torso, long thin arms with three-fingered hands, a faceless angular crown-hood with one crimson eye, a ring of three floating crimson crystal shards orbiting its chest, the lower body fading into a tapered hovering spike (no legs). Medium (about 78 px tall at final size). Magenta-violet accent (#c13bff) mixed with crimson. Silhouette: tall thin spindle with a pointed crown and orbiting shards.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: its floating shards lose their orbit and drop, the eye flickers, the body sags and tilts; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the body implodes toward the core and breaks into curved crystal petals; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: crystal petals and dull shards lie scattered flat; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:27:26.196Z - aegis-south-death.png
+
+- File: aegis-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9f-9415-7b50-8eab-555a36febc4d
+- Reference images: aegis-south.png
+- Seconds: 71.1
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE AEGIS SHARDBEARER - a heavy wedge-shaped armoured warrior: broad wide shoulders, short stout legs, a small helmeted head with one crimson visor slit, carrying a LARGE upright crystalline kite-shield plate (shard-glass, crimson-edged, bone-white rim) held forward in front of its body that covers nearly half of its silhouette. Dark gunmetal / obsidian armour with crimson-magenta seams. Wider than tall, about 82 px tall at final size. Silhouette: a wedge with a big angular plate in front.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the crystal shield shatters first, pieces falling, then cracks run over the body as it drops to a knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the armour bursts outward into thick plates and shield fragments; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a heap of broken shield crystal and armour plates; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:27:32.519Z - bruiser-south-death.png
+
+- File: bruiser-south-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28d9f-9e0d-78a2-a316-69d3ba7ff5bb
+- Reference images: bruiser-south.png
+- Seconds: 74.9
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: BRUISER ("Breaker Sentinel") - a heavy armoured fractured enforcer: very wide barrel torso, huge slab pauldrons, small head sunk between the shoulders with one crimson visor line, two massive piston-fists, thick short legs, a cracked chest plate with a large glowing crimson reactor core, hazard-chevron bone-white stripes on the shoulders. LARGE (about 100 px tall at final size). Silhouette: a wide near-square block with tiny head and huge fists.
+
+VIEW: FRONT VIEW: body FACING STRAIGHT TOWARD THE VIEWER, walking directly at the camera (down the screen), seen from the front and slightly above. Both shoulders equally visible and the body roughly symmetrical left-to-right; we see its face/visor and chest head-on, NOT turned to the side and NOT a three-quarter side view. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the reactor core overloads, light leaking through every seam, the heavy body sinks to one knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core ruptures, the chest blows open and massive armour slabs, fists and shoulders break away; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a wide heap of heavy armour slabs with a dead dark core; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:28:09.009Z - flanker-north-death.png
+
+- File: flanker-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da0-490b-7f02-a253-e00f5a4ad45f
+- Reference images: flanker-north.png
+- Seconds: 67.6
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: FLANKER ("Rift Stalker") - a slim, fast, digitigrade raider: lean body, backward-bent bird-like legs, long thin blade-arms, a narrow wedge head with a swept-back crest of angular fins, a thin crimson scarf-like energy ribbon trailing behind. Small and light (about 58 px tall at final size). Violet-tinted dark armour (#2b2347) with crimson seams, pale-cyan-white blade edges. Silhouette: thin diagonal, long legs, swept-back crest and ribbon.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: both blades fall from its hands, the body folds at the waist, crimson seams tearing open; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the slim body is cut into long sharp shards that spin apart, the ribbon torn loose; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: thin shards and the ribbon lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:28:28.757Z - ranged-north-death.png
+
+- File: ranged-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da0-957e-74b2-813e-63c8bbdd5940
+- Reference images: ranged-north.png
+- Seconds: 67.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: RANGED ("Shard Channeler") - a slender angular energy caster that hovers just above the ground: tall narrow robed body made of floating obsidian plates with an empty gap between hood and torso, long thin arms with three-fingered hands, a faceless angular crown-hood with one crimson eye, a ring of three floating crimson crystal shards orbiting its chest, the lower body fading into a tapered hovering spike (no legs). Medium (about 78 px tall at final size). Magenta-violet accent (#c13bff) mixed with crimson. Silhouette: tall thin spindle with a pointed crown and orbiting shards.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: its floating shards lose their orbit and drop, the eye flickers, the body sags and tilts; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the body implodes toward the core and breaks into curved crystal petals; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: crystal petals and dull shards lie scattered flat; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:28:31.144Z - aegis-north-death.png
+
+- File: aegis-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da0-aa8f-7e40-935b-108543fd86e2
+- Reference images: aegis-north.png
+- Seconds: 64.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE AEGIS SHARDBEARER - a heavy wedge-shaped armoured warrior: broad wide shoulders, short stout legs, a small helmeted head with one crimson visor slit, carrying a LARGE upright crystalline kite-shield plate (shard-glass, crimson-edged, bone-white rim) held forward in front of its body that covers nearly half of its silhouette. Dark gunmetal / obsidian armour with crimson-magenta seams. Wider than tall, about 82 px tall at final size. Silhouette: a wedge with a big angular plate in front.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the crystal shield shatters first, pieces falling, then cracks run over the body as it drops to a knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the armour bursts outward into thick plates and shield fragments; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a heap of broken shield crystal and armour plates; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:28:38.595Z - cantor-north-death.png
+
+- File: cantor-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da0-9457-7c12-966a-0c0ff0f26834
+- Reference images: cantor-north.png
+- Seconds: 77.9
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: ELITE RIFT CANTOR - a thin hovering ritual caster: long draped dark robe tapering to a hovering point (no legs), narrow shoulders, long sleeves with thin hands, a faceless pointed hood with two crimson eyes, a bright thin floating HALO RING (full circle, crimson-white) vertically behind its head, and THREE long thin prong-shaped shards orbiting its torso. Dark gunmetal / obsidian robe plates with crimson-magenta and violet (#c13bff) seams and bone-white trim. More ritual and robed than a mechanical caster; clearly a different silhouette from a tall spindle with a crown: it has a big round halo and drapery. About 72 px tall at final size. Hovering about 12 px above the ground.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the halo snaps in two, prongs fall, the robe sags as the glow goes out; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the robe empties and tears into angular strips while the crystal head breaks apart; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: torn robe strips and halo pieces lie flat on the ground; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:28:46.406Z - bruiser-north-death.png
+
+- File: bruiser-north-death.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da0-c340-7af2-8862-e7d47d181b93
+- Reference images: bruiser-north.png
+- Seconds: 73.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: BRUISER ("Breaker Sentinel") - a heavy armoured fractured enforcer: very wide barrel torso, huge slab pauldrons, small head sunk between the shoulders with one crimson visor line, two massive piston-fists, thick short legs, a cracked chest plate with a large glowing crimson reactor core, hazard-chevron bone-white stripes on the shoulders. LARGE (about 100 px tall at final size). Silhouette: a wide near-square block with tiny head and huge fists.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the reactor core overloads, light leaking through every seam, the heavy body sinks to one knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core ruptures, the chest blows open and massive armour slabs, fists and shoulders break away; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a wide heap of heavy armour slabs with a dead dark core; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+
+## 2026-12-19T09:29:21.949Z - bruiser-north-death-2.png
+
+- File: bruiser-north-death-2.png (1774x887)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28da1-5217-7db0-bf8b-f40faef72186
+- Reference images: bruiser-north.png
+- Seconds: 72.7
+
+Prompt:
+
+```text
+Original 2D game character DEATH animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH. The reference image is THIS SAME CHARACTER's motion sheet in the same facing: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke clouds, no painterly noise. NO orange or gold anywhere.
+
+CHARACTER: BRUISER ("Breaker Sentinel") - a heavy armoured fractured enforcer: very wide barrel torso, huge slab pauldrons, small head sunk between the shoulders with one crimson visor line, two massive piston-fists, thick short legs, a cracked chest plate with a large glowing crimson reactor core, hazard-chevron bone-white stripes on the shoulders. LARGE (about 100 px tall at final size). Silhouette: a wide near-square block with tiny head and huge fists.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer, walking straight away from the camera (up the screen), seen from behind and slightly above. We see ONLY its BACK: the back armour plates, the spine ridge, the back of the shoulders and the back of the helmet/hood. The face, visor/eyes and the glowing chest core are on the FAR side and must NOT be visible at all (at most a faint crimson glow leaking around the edges). Like a third-person game camera following behind the creature. Every cell keeps this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, the same scale in every cell, everything standing or lying on one common ground line near the bottom of its row, nothing cropped, every piece fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells are one continuous death, played once:
+cell 1 = STRUCK: the whole body intact, recoiling off balance. cells 2, 3, 4: the reactor core overloads, light leaking through every seam, the heavy body sinks to one knee; each cell clearly further gone than the last, the body still recognisable. cells 5, 6: the core ruptures, the chest blows open and massive armour slabs, fists and shoulders break away; cell 6 has the pieces lower and farther apart than cell 5. cells 7, 8: a wide heap of heavy armour slabs with a dead dark core; cell 8 is lower, smaller and darker than cell 7, with only two or three tiny crimson embers left. All debris is solid, outlined pieces of THIS character, not generic rocks.
+```
+

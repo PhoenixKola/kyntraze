@@ -583,14 +583,6 @@
   "art/enemies/pursuer.png",
   "art/enemies/ranged.png"
  ],
- "enemies-death": [
-  "art/enemies/death/aegis.png",
-  "art/enemies/death/bruiser.png",
-  "art/enemies/death/cantor.png",
-  "art/enemies/death/flanker.png",
-  "art/enemies/death/pursuer.png",
-  "art/enemies/death/ranged.png"
- ],
  "enemies-fx": [
   "art/enemies/fx/aimline.png",
   "art/enemies/fx/bolt-hit.png",

@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "pursuer",
+ "frame_width": 210,
+ "frame_height": 165,
+ "origin_px": [
+  105,
+  161
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/pursuer-east-death.png",
+  "art/enemies/motion/pursuer-south-death.png",
+  "art/enemies/motion/pursuer-north-death.png"
+ ]
+}

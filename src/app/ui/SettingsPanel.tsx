@@ -1,14 +1,40 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
-import type { GameSettings, VolumeKey } from '../../sim/SaveSystem';
+import { exportSaveFile, readSaveFile, storeSave, type GameSettings, type SaveV1, type VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
 import { Emblem } from '../../ui/emblems';
 import '../../ui/settingsGlobal.css';
-type Tab = 'audio' | 'play' | 'controls';
-const TABS: [Tab, string, string, string][] = [['audio', 'Audio', 'sound', 'Volume and mute'], ['play', 'Gameplay', 'play', 'Effects, pausing, co-op'], ['controls', 'Controls', 'pad', 'Keyboard and controller']];
+type Tab = 'audio' | 'play' | 'controls' | 'data';
+const TABS: [Tab, string, string, string][] = [['audio', 'Audio', 'sound', 'Volume and mute'], ['play', 'Gameplay', 'play', 'Effects, pausing, co-op'], ['controls', 'Controls', 'pad', 'Keyboard and controller'], ['data', 'Save data', 'archive', 'Back up or restore Rush']];
 /** Which games each option really reaches (verified against the code): the shared sound engine is used by the title, the Living Nexus, Rush, Tactics and Legends; Convergence, Beasts and Arena keep their own options. */
 const SCOPE = { sound: 'Title · Nexus · Rush · Tactics · Legends', nexusRush: 'Living Nexus · Rush', rush: 'Fracture Rush' } as const;
-interface Props { settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; /** global = opened from the title or the Living Nexus (franchise skin); rush = from Rush's own screens */ context?: 'global' | 'rush' }
-export function SettingsPanel({ settings, onChange, onClose, context = 'rush' }: Props) {
+interface Props { save: SaveV1; /** a run is being played: replacing the save would throw it away */ inRun?: boolean; settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; /** global = opened from the title or the Living Nexus (franchise skin); rush = from Rush's own screens */ context?: 'global' | 'rush' }
+/** Download the Rush save, or replace it with a file after showing what the file holds. */
+function SaveData({ save, inRun }: { save: SaveV1; inRun: boolean }) {
+  const file = useRef<HTMLInputElement>(null), [found, setFound] = useState<SaveV1 | null>(null), [note, setNote] = useState('');
+  const ask = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (found) ask.current?.scrollIntoView({ block: 'center' }); }, [found]);
+  const sum = (s: SaveV1) => `${s.best ? `Best ${s.best.score.toLocaleString()}` : 'No recorded runs'} · ${(s.meta?.marks ?? 0).toLocaleString()} marks · ${s.meta?.owned.length ?? 0} unlocks`;
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([exportSaveFile(save)], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = `kyntraze-rush-${new Date().toISOString().slice(0, 10)}.json`; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setNote('Saved to your downloads.');
+  };
+  const read = async (f: File | undefined) => {
+    setFound(null); setNote(''); if (!f) return;
+    const r = readSaveFile(await f.text().catch(() => '')); if ('error' in r) setNote(r.error); else setFound(r.save);
+  };
+  const replace = () => { if (!found) return; if (storeSave(found)) window.location.reload(); else setNote('The browser refused to write the save, so nothing changed.'); };
+  return <>
+    <p className="ks-note"><b className="ks-scope">{SCOPE.rush}</b> Progress, records, unlocks and these settings. The other games keep their own saves.</p>
+    <div className="ks-list">
+      <button type="button" className="ks-row ks-act" onClick={download} data-testid="save-export"><span className="ks-text"><b>Export save</b><small>{sum(save)}</small></span><em className="ks-state on">Download</em></button>
+      <button type="button" className="ks-row ks-act" onClick={() => file.current?.click()} disabled={inRun} data-testid="save-import"><span className="ks-text"><b>Import save</b><small>{inRun ? 'Finish or leave the current run first' : 'Replace your Rush progress with an exported file'}</small></span><em className="ks-state on">Choose file</em></button>
+      <input ref={file} type="file" accept="application/json,.json" hidden data-testid="save-file" onChange={e => { void read(e.target.files?.[0]); e.target.value = ''; }}/>
+      {found && <div ref={ask} className="ks-confirm" role="alertdialog" aria-label="Replace your save?"><span className="ks-text"><b>Replace your save with this one?</b><small>{sum(found)}</small><small>Now: {sum(save)}</small></span>
+        <div><button type="button" className="kx-btn" onClick={() => setFound(null)}>Keep mine</button><button type="button" className="kx-btn kx-btn--primary" onClick={replace} data-testid="save-replace">Replace</button></div></div>}
+      <p className="ks-note" role="status" data-testid="save-note">{note}</p>
+    </div></>;
+}
+export function SettingsPanel({ save, inRun = false, settings, onChange, onClose, context = 'rush' }: Props) {
   const box = useRef<HTMLElement>(null);
   // focus moves into Settings and returns to whatever opened it (a title button, the hub pause, a game's pause menu) when it closes
   useEffect(() => { const prev = document.activeElement as HTMLElement | null; if (!box.current?.contains(document.activeElement)) box.current?.querySelector<HTMLElement>('[aria-selected="true"], button')?.focus({ preventScroll: true }); return () => { if (prev?.isConnected) prev.focus({ preventScroll: true }); }; }, []);
@@ -45,6 +71,7 @@ export function SettingsPanel({ settings, onChange, onClose, context = 'rush' }:
           {row('coopSplit', 'Co-op split screen', 'Local co-op: splits the view when the partners are far apart', SCOPE.rush)}
         </div>}
         {tab === 'controls' && <><p className="ks-note">{scope(SCOPE.rush)} Rush's keyboard and controller layout. Every other game shows its own in its help or options.</p><ControllerMap className="ks-map"/></>}
+        {tab === 'data' && <SaveData save={save} inRun={inRun}/>}
       </div>
     </div>
     <footer className="ks-foot"><span>Changes apply as you make them.</span><button type="button" className="kx-btn kx-btn--primary ks-save" onClick={onClose} data-pad-cancel data-pad-default>Save &amp; close</button></footer>

@@ -1,0 +1,22 @@
+{
+ "schema": "kyntraze.enemy-death/1",
+ "enemy": "cantor",
+ "frame_width": 188,
+ "frame_height": 179,
+ "origin_px": [
+  94,
+  175
+ ],
+ "columns": 8,
+ "frames_per_view": 8,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "source": [
+  "art/enemies/motion/cantor-east-death.png",
+  "art/enemies/motion/cantor-south-death.png",
+  "art/enemies/motion/cantor-north-death.png"
+ ]
+}

@@ -11,6 +11,7 @@ import { RULES } from '../core/Rules';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { RELIC_RULES } from '../b22/relics';
 import { onPerfectDodge } from './B22Tick';
+import { attackSlotFree } from './attackSlots';
 
 const REALM_TAGS = new Set(['lance', 'lance_land', 'arrival', 'blink_strike', 'husk_well', 'husk_preview', 'mimic_echo', 'sigil_pulse', 'bulwark_shove']);
 const sideOf = (e: Enemy) => (e.id % 2 === 0 ? 1 : -1);
@@ -65,7 +66,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.55; if (dist < 220) { mx = -v.x; my = -v.y; k = 0.9; } else if (dist > 380) { mx = v.x; my = v.y; k = 1; }
         const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
-        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) { e.mode = 'windup'; e.modeT = a.windup; X.locked = 0; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
+        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && attackSlotFree(state)) { e.mode = 'windup'; e.modeT = a.windup; X.locked = 0; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;
         if (e.modeT > a.windup * 0.45) { e.aimX = v.x; e.aimY = v.y; }
@@ -83,7 +84,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.55; if (dist < 230) { mx = -v.x; my = -v.y; k = 0.9; } else if (dist > 340) { mx = v.x; my = v.y; k = 1; }
         const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
-        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
+        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && attackSlotFree(state)) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') { e.modeT -= dt; if (e.modeT <= 0) { placeSigils(state, e); e.mode = 'strike'; e.modeT = a.strike; pushEnemyEvent(state, 'enemy_strike', e, e.aimX, e.aimY); } }
       else if (e.mode === 'strike') { e.modeT -= dt; if (e.modeT <= 0) { e.mode = 'recover'; e.modeT = a.recover; } }
       else { e.modeT -= dt; slideMove(e, -v.x * e.speed * 0.3, -v.y * e.speed * 0.3, dt); if (e.modeT <= 0) { e.mode = 'move'; e.attackCd = a.cooldown * (0.85 + (e.id % 5) * 0.075); } }
@@ -95,7 +96,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
         const side = dx >= 0 ? 1 : -1, face = e.aimX >= 0 ? 1 : -1;   // the shield turns only after you have stayed behind it for turnDelay
         if (side !== face && Math.abs(dx) > 12) { e.modeT += dt; if (e.modeT >= sh.turnDelay) { e.aimX = side; e.modeT = 0; } } else e.modeT = 0;
         const h = steerAround(e, p, v.x, v.y, v, e.speed * slow * dt, dt); slideMove(e, (h ? h.x : v.x) * e.speed * slow, (h ? h.y : v.y) * e.speed * slow, dt);
-        if (e.attackCd <= 0 && dist <= a.range) { e.mode = 'windup'; e.modeT = a.windup; e.aimX = v.x; e.aimY = v.y; cone(state, g.x, g.y, 130, Math.atan2(v.y, v.x), (90 * Math.PI) / 180, a.windup, 0, e.id, 'bulwark_shove'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
+        if (e.attackCd <= 0 && dist <= a.range && attackSlotFree(state)) { e.mode = 'windup'; e.modeT = a.windup; e.aimX = v.x; e.aimY = v.y; cone(state, g.x, g.y, 130, Math.atan2(v.y, v.x), (90 * Math.PI) / 180, a.windup, 0, e.id, 'bulwark_shove'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') { e.modeT -= dt; if (e.modeT <= 0) { e.mode = 'strike'; e.modeT = a.strike; pushEnemyEvent(state, 'enemy_strike', e, e.aimX, e.aimY); } }
       else if (e.mode === 'strike') { e.modeT -= dt; slideMove(e, e.aimX * a.speed, e.aimY * a.speed, dt); if (e.modeT <= 0) { e.mode = 'recover'; e.modeT = a.recover; } }
       else { e.modeT -= dt; if (e.modeT <= 0) { e.mode = 'move'; e.modeT = 0; e.attackCd = a.cooldown; } }
@@ -121,7 +122,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
       if (e.mode === 'move') {
         const k = dist > 220 ? 1 : dist < 150 ? -0.7 : 0.35, orbit = k >= 0 && dist <= 220, m = orbit ? 1 : Math.abs(k), mx = orbit ? -v.y * sideOf(e) : v.x * k, my = orbit ? v.x * sideOf(e) : v.y * k;
         const h = steerAround(e, p, mx / m, my / m, v, e.speed * slow * m * dt, dt); slideMove(e, (h ? h.x * m : mx) * e.speed * slow, (h ? h.y * m : my) * e.speed * slow, dt); e.aimX = v.x; e.aimY = v.y;
-        if (e.attackCd <= 0 && X.has && dist <= a.range && state.hazards.filter(h => h.tag === 'mimic_echo').length < 3) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
+        if (e.attackCd <= 0 && X.has && dist <= a.range && state.hazards.filter(h => h.tag === 'mimic_echo').length < 3 && attackSlotFree(state)) { e.mode = 'windup'; e.modeT = a.windup; pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;
         if (e.modeT <= 0) {   // the echo: a simplified replay of the remembered attack at the remembered place, after a visible countdown
@@ -137,7 +138,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
     case 'phase_harrier': {
       if (e.mode === 'move') {
         const k = dist > 240 ? 1 : 0.3, h = steerAround(e, p, v.x, v.y, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : v.x) * e.speed * k * slow, (h ? h.y : v.y) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
-        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange) {
+        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && attackSlotFree(state)) {
           let dest: { x: number; y: number } | null = null;
           for (let i = 0; i < 8 && !dest; i++) { const ang = e.id * 1.7 + i * 0.785 + Math.floor(state.time) * 0.3, x = p.x + Math.cos(ang) * 105, y = p.y + Math.sin(ang) * 105; if (!blocked(x, y, e.radius + 2) && x > 80 && y > 80 && x < RULES.worldWidth - 80 && y < RULES.worldHeight - 80) dest = { x, y }; }
           if (dest) { X.dx = dest.x; X.dy = dest.y; X.stage = 0; e.mode = 'windup'; e.modeT = a.windup; sigil(state, dest.x, dest.y + groundDy(e.radius), 32, a.windup, e.id, 'arrival'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y, 'blink_mark'); } else e.attackCd = 1;
@@ -162,7 +163,7 @@ export function updateRealmEnemy(state: GameState, e: Enemy, dt: number) {
       if (e.mode === 'move') {
         let mx = -v.y * sideOf(e), my = v.x * sideOf(e), k = 0.5; if (dist < 200) { mx = -v.x; my = -v.y; k = 0.8; } else if (dist > 330) { mx = v.x; my = v.y; k = 1; }
         const h = steerAround(e, p, mx, my, v, e.speed * k * slow * dt, dt); slideMove(e, (h ? h.x : mx) * e.speed * k * slow, (h ? h.y : my) * e.speed * k * slow, dt); e.aimX = v.x; e.aimY = v.y;
-        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && !state.hazards.some(h => h.tag === 'husk_well' && h.owner === e.id)) { e.mode = 'windup'; e.modeT = a.windup; X.wx = p.x; X.wy = p.y + 24; circle(state, X.wx, X.wy, a.radius, a.windup, 0, e.id, 'husk_preview'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
+        if (e.attackCd <= 0 && dist <= a.range && dist >= a.minRange && !state.hazards.some(h => h.tag === 'husk_well' && h.owner === e.id) && attackSlotFree(state)) { e.mode = 'windup'; e.modeT = a.windup; X.wx = p.x; X.wy = p.y + 24; circle(state, X.wx, X.wy, a.radius, a.windup, 0, e.id, 'husk_preview'); pushEnemyEvent(state, 'enemy_telegraph', e, v.x, v.y); }
       } else if (e.mode === 'windup') {
         e.modeT -= dt;
         if (e.stagger > 0.05) { e.mode = 'recover'; e.modeT = a.recover; state.hazards = state.hazards.filter(h => !(h.owner === e.id && h.tag === 'husk_preview')); e.attackCd = a.cooldown; break; }   // an interrupt breaks the well before it forms

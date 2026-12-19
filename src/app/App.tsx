@@ -79,6 +79,9 @@ import './b35.css';
 import './b31b.css';
 import './hud.css';
 import './hud-live.css';
+type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
+/** Rush's own screens: one crash screen covers them all, so a failure never blanks the whole app */
+const RUSH_VIEWS: ReadonlySet<View> = new Set<View>(['nexus', 'chronicles', 'mode', 'archives', 'online', 'select', 'progress', 'arena', 'game']);
 const initialSave = loadSave();
 const PORTRAIT_TITLE: Record<string, string> = { game: 'Fracture Rush', city: 'The Living Nexus', tactics: 'Fracture Tactics', legends: 'Fracture Legends', convergence: 'Fracture Convergence', beasts: 'Fracture Beasts', fracturearena: 'Fracture Arena' };
 interface RunSetup { odyssey?: { entry: 'gloam' | 'ashen' }; net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
@@ -136,7 +139,6 @@ export default function App() {
   const [mode, setMode] = useState<ModeChoice>({ id: 'classic' });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState(''); const [lobbyNet, setLobbyNet] = useState<NetClient | null>(null);
-  type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
   type Origin = { kind: 'title'; via: 'quick' | 'compat' | 'archives' } | { kind: 'city'; via: 'portal' | 'quick' | 'map' };
   /** the screen the player opened from the Fracture Nexus: its BACK returns to the hub instead of its usual parent */
   const [hubEntry, setHubEntry] = useState<View | null>(null);
@@ -267,6 +269,7 @@ export default function App() {
     {view === 'convergence' && <ModeBoundary title="Fracture Convergence" backLabel={backToOrigin} onExit={() => exitGame('convergence')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Convergence"><div/></div>}><ConvergenceRoot entry={entry ?? undefined} onExit={() => exitGame('convergence')}/></Suspense></ModeBoundary>}
     {view === 'fracturearena' && <ModeBoundary title="Fracture Arena" backLabel={backToOrigin} onExit={() => exitGame('arena')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')}/></Suspense></ModeBoundary>}
     {view === 'beasts' && <ModeBoundary title="Fracture Beasts" backLabel={backToOrigin} onExit={() => exitGame('beasts')}><Suspense fallback={<div className="bs-boot" role="status" aria-label="Loading Fracture Beasts"><div className="bs-boot-art"/><div className="bs-boot-card"><small>KYNTRAZE</small><h1>Fracture <em>Beasts</em></h1><div className="bs-boot-bar"><i/></div><p>Gathering the creatures…</p></div></div>}><BeastsRoot entry={entry ?? undefined} onExit={() => exitGame('beasts')}/></Suspense></ModeBoundary>}
+    {RUSH_VIEWS.has(view) && <ModeBoundary key={view} title="Fracture Rush" backLabel={view === 'nexus' ? backToOrigin : 'Back to the Rush hub'} onExit={() => { if (view === 'nexus') exitGame('rush'); else home(); }}>
     {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo} backLabel={backToOrigin.toUpperCase()}/></div>}
     {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}
     {view === 'mode' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ModeSelect choice={mode} onChoose={c => { setMode(c); if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]); if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]); }} onBack={back('mode', 'select')} onOnline={() => go('online')} save={save}/></div>}
@@ -276,10 +279,11 @@ export default function App() {
     {view === 'progress' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ProgressionScreen earned={save.earned} vexForms={save.b22?.vexForms ?? [false, false]} renF2={!!save.b22?.renF2} soraF2={!!save.b22?.soraF2} meta={save.meta} unlocks={{ cometheart: !!save.unlocks?.cometheart, stillfire: !!save.unlocks?.stillfire, ren: !!save.unlocks?.ren, sora: !!save.unlocks?.sora }} tab={progTab} onTab={setProgTab} onMeta={updateMeta} onBack={() => { if (progFrom === 'nexus') setHubEntry(null); go(progFrom); }} onDeploy={progFrom === 'select' ? () => start() : undefined}/></div>}
     {view === 'arena' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArenaSelect selected={arena} onSelect={chooseArena} onBack={() => go('select')} allowed={allowedArenas} onSwitchMode={(m, a) => { setMode({ id: m }); chooseArena(a); }}/></div>}
     {view === 'game' && <GameStage chronId={chronId} onChronNext={id => startChronicle(id)} onChronMap={() => { setHubEntry('chronicles'); setSave(loadSave()); setView('chronicles'); }} onOutroSeen={() => chronId && markSeen(chronId, 'outro')} outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined} key={run.serial} bridge={bridge} seed={run.seed} arena={run.arena} pad={pad.connected} modeLabel={chronId ? `CHRONICLE · ${CHRONICLE_BY_ID[chronId].name}`.toUpperCase() : modeName} onHome={home} onLobby={note => { setLobbyNote(note ?? ''); setLobbyNet(null); setView('online'); }} onRematchLobby={n => { setLobbyNote(''); setLobbyNet(n); setView('online'); }} onProgress={() => { setSave(loadSave()); setProgFrom('select'); setProgTab('armory'); setView('progress'); }} onSettings={() => setSettingsOpen(true)}/>}
+    </ModeBoundary>}
     {view in PORTRAIT_TITLE && <PortraitNotice key={view} scope={view} title={PORTRAIT_TITLE[view]}/>}
     {veil && <div className="nx-veil" aria-hidden="true"/>}
     {scene && <StoryPanel beat={scene.beat} doneLabel={scene.after ? 'BEGIN' : 'CLOSE'} onDone={() => { if (scene.after) scene.after(); else setScene(null); }}/>}
     {story && <StoryPanel beat={story} doneLabel="BEGIN" onDone={() => { setStory(null); start(false, true); }}/>}
-    {settingsOpen && <SettingsPanel settings={save.settings} onChange={updateSettings} onClose={() => setSettingsOpen(false)} context={view === 'title' || view === 'city' ? 'global' : 'rush'}/>}
+    {settingsOpen && <SettingsPanel save={save} inRun={view === 'game'} settings={save.settings} onChange={updateSettings} onClose={() => setSettingsOpen(false)} context={view === 'title' || view === 'city' ? 'global' : 'rush'}/>}
   </div></PadContext.Provider>;
 }

@@ -583,14 +583,6 @@
   "art/enemies/pursuer.png": "516d8086ede7dfd5",
   "art/enemies/ranged.png": "0d08018f19bde007"
  },
- "enemies-death": {
-  "art/enemies/death/aegis.png": "c7f01c00850bc037",
-  "art/enemies/death/bruiser.png": "3b3af4523b663d8a",
-  "art/enemies/death/cantor.png": "5ef324ae0ad9506f",
-  "art/enemies/death/flanker.png": "26baebf7707e9e47",
-  "art/enemies/death/pursuer.png": "b01312ea87abc16b",
-  "art/enemies/death/ranged.png": "f14612ac747cec10"
- },
  "enemies-fx": {
   "art/enemies/fx/aimline.png": "c7302a9a878adf79",
   "art/enemies/fx/bolt-hit.png": "bd688eda32ca93c5",

@@ -1,9 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './app/App';
+import { ModeBoundary } from './ui/ModeBoundary';
 import { validateContent } from './content/validateContent';
 const issues = validateContent(); if (issues.length) throw new Error(`Content validation failed: ${issues.join('; ')}`);
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ModeBoundary title="KYNTRAZE" backLabel="Reload the game" reloadOnly onExit={() => window.location.reload()}><App/></ModeBoundary></React.StrictMode>);
 /** the title art is decoded before the splash lifts, so the first thing seen is the finished screen and never a half-drawn glow */
 const boot = document.getElementById('boot'), art = new Image(); art.src = `${import.meta.env.BASE_URL}ui/title-bg.webp`;
 const lift = () => { if (!boot) return; boot.classList.add('gone'); window.setTimeout(() => boot.remove(), 700); };

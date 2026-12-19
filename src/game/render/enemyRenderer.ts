@@ -8,14 +8,12 @@ import { FxPool, vfxKey } from './fxPool';
 import { b14Key } from './b14fx';
 import { b21Key } from './b21Assets';
 import { attackPose, reactionFor, reactionPose, type ReactKind, type Reaction } from './bodyReaction';
-import { MOTION_KINDS, enemyMotionKey, enemyMotionManifestKey, pickMotionFrame, pickView, type EnemyMotionManifest, type EnemyView } from '../../presentation/rush/enemyMotion';
+import { DEATH_FRAME, MOTION_KINDS, enemyDeathKey, enemyDeathManifestKey, enemyMotionKey, enemyMotionManifestKey, pickDeathFrame, pickMotionFrame, pickView, type EnemyDeathManifest, type EnemyMotionManifest, type EnemyView } from '../../presentation/rush/enemyMotion';
 export * from '../../presentation/rush/enemyMotion';
 
 /** B07 enemy art: ImageGen sheets (8 frames: move x4, windup, release, hurt, death; east-facing, mirrored for west) cut by scripts/build-enemy-art.py. */
 export const ENEMY_FX_NAMES = ['aimline', 'chevron', 'bolt', 'bolt-hit', 'death-burst', 'hit-spark', 'circle-warn', 'circle-slam'] as const;
 export const enemySheetKey = (k: EnemyKind) => `enemy-sheet-${k}`;
-/** B23: six-frame authored death strip of a classic enemy (same frame size / origin as its sheet), public/art/enemies/death/<kind>.png */
-export const enemyDeathKey = (k: EnemyKind) => `enemy-death-${k}`; export const enemyDeathUrl = (k: EnemyKind) => `/art/enemies/death/${k}.png`;
 export const enemySheetUrl = (k: EnemyKind) => `/art/enemies/${k}.png`;
 export const enemyManifestKey = (k: EnemyKind) => `enemy-manifest-${k}`;
 export const enemyManifestUrl = (k: EnemyKind) => `/art/enemies/${k}.json`;
@@ -33,7 +31,7 @@ const DEATH_LOOK: Record<Exclude<EnemyKind, 'sky_lancer' | 'halo_scribe' | 'cita
   cantor: { key: 'pop', tint: 0xd890ff, n: 6, v: 130, lift: 40, g: -40, size: 0.45, life: 0.45, grow: 1.4, ring: true },
 };
 const FRAME = { windup: 4, strike: 5, hurt: 6, death: 7 } as const;
-const DEATH_LIFE = 0.6;
+const DEATH_LIFE = 0.72;
 const HURT_POSE = 0.11;
 const GHOST_CAP = 24;
 
@@ -43,7 +41,7 @@ const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt'
 interface Motion { view: EnemyView; vx: number; vy: number; lx: number; ly: number; modeAge: number }
 const motion0 = (e: Enemy): Motion => ({ view: 'east', vx: 0, vy: 0, lx: e.x, ly: e.y, modeAge: 0 });
 interface Track extends Motion { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
-interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; baseY: number; strip?: boolean; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
+interface Ghost { spr: Phaser.GameObjects.Sprite; kind: EnemyKind; age: number; baseY: number; strip?: boolean; /** first death-sheet frame of the view it died in */ row: number; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
 /** Rush feel pass: how a body leaves. Heavy killing blows launch it (arc, spin, one bounce); a share of ordinary kills dissolve upward instead of playing the authored strip, so a crowd never dies the same way twice. */
 export const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
 /** Elites read their wind-up: a pulsing glow on the body and a glint over the head at the moment it starts. */
@@ -54,6 +52,7 @@ export const CHAMPION_SCALE = 1.45;
 export class EnemyRenderer {
   private readonly manifests = {} as Record<EnemyKind, EnemyManifest>;
   private readonly motion = new Map<string, EnemyMotionManifest>();
+  private readonly deaths = new Map<string, EnemyDeathManifest>();
   private readonly sprites = new Map<number, Phaser.GameObjects.Sprite>();
   private readonly tracks = new Map<number, Track>();
   private readonly bolts = new Map<number, Phaser.GameObjects.Image>();
@@ -65,10 +64,12 @@ export class EnemyRenderer {
   private readonly floor: Phaser.GameObjects.Graphics;
   private lastEventId = 0;
   private lastFace = new Map<number, 1 | -1>();
+  private lastView = new Map<number, EnemyView>();
 
   constructor(private readonly scene: Phaser.Scene) {
     for (const k of ENEMY_KINDS) this.manifests[k] = scene.cache.json.get(enemyManifestKey(k)) as EnemyManifest;
     for (const k of MOTION_KINDS) { const mm = scene.cache.json.get(enemyMotionManifestKey(k)) as EnemyMotionManifest | undefined; if (mm?.frame_width && scene.textures.exists(enemyMotionKey(k))) this.motion.set(k, mm); }
+    for (const k of MOTION_KINDS) { const dm = scene.cache.json.get(enemyDeathManifestKey(k)) as EnemyDeathManifest | undefined; if (dm?.frame_width && scene.textures.exists(enemyDeathKey(k))) this.deaths.set(k, dm); }
     this.pool = new FxPool(scene, 70);
     this.floor = scene.add.graphics().setDepth(5.5);
   }
@@ -126,20 +127,28 @@ export class EnemyRenderer {
     const def = ENEMIES[kind], feetY = y + def.radius * 0.6;
     const spr = this.ghostFree.pop() ?? this.newSprite(kind);
     if (this.ghosts.length >= GHOST_CAP) { const old = this.ghosts.shift()!; old.spr.setVisible(false); this.ghostFree.push(old.spr); }
-    const m = this.manifests[kind];
-    const strip = this.scene.textures.exists(enemyDeathKey(kind));
-    if (mode && !reduced) {
-      spr.setTexture(enemySheetKey(kind), mode === 'launch' ? FRAME.hurt : FRAME.death).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE).setVisible(true).setAlpha(1).clearTint().setFlipX((this.lastFace.get(enemyId) ?? 1) < 0).setDepth(6.05).setPosition(Math.round(x), Math.round(feetY)).setRotation(0); spr.tintMode = Phaser.TintModes.MULTIPLY;
+    const m = this.manifests[kind], mm = this.motion.get(kind), dm = this.deaths.get(kind), view = this.lastView.get(enemyId) ?? 'east', launched = mode === 'launch';
+    spr.setRotation(0).setScale(SCALE).setVisible(true).setAlpha(1).clearTint().setFlipX((this.lastFace.get(enemyId) ?? 1) < 0).setDepth(6.05).setPosition(Math.round(x), Math.round(feetY));
+    spr.tintMode = Phaser.TintModes.MULTIPLY; this.lastFace.delete(enemyId); this.lastView.delete(enemyId);
+    const row = dm ? Math.max(0, dm.views.indexOf(view)) * dm.frames_per_view : 0, special = !!mode && !reduced;
+    // the body leaves in the view it was fighting in: thrown and dissolving bodies hold a hurt pose, the rest play the death sheet
+    if (special && mm) this.pose(spr, enemyMotionKey(kind), mm, Math.max(0, mm.views.indexOf(view)) * mm.frames_per_view + mm.clips.hurt[launched ? 0 : 1]);
+    else if (!special && dm) this.pose(spr, enemyDeathKey(kind), dm, row);
+    else this.pose(spr, enemySheetKey(kind), m, launched ? FRAME.hurt : FRAME.death);
+    if (special) {
       const heavy = kind === 'bruiser' || kind === 'aegis' ? 0.6 : 1, sx = dirX >= 0 ? 1 : -1;
-      this.ghosts.push({ spr, age: 0, baseY: feetY, mode, x, vx: mode === 'launch' ? sx * DEATH_VARIANT.launchV * heavy * (0.85 + Math.random() * 0.3) : 0, h: 0, vh: mode === 'launch' ? DEATH_VARIANT.launchUp * heavy : 0, spin: mode === 'launch' ? sx * DEATH_VARIANT.spin * heavy : 0 });
-      this.lastFace.delete(enemyId); this.deathBurst(kind, x, y, enemyId, reduced, mode === 'dissolve'); return;
-    }
-    spr.setRotation(0).setTexture(strip ? enemyDeathKey(kind) : enemySheetKey(kind), strip ? 0 : FRAME.death).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE).setVisible(true).setAlpha(1).clearTint()
-      .setFlipX((this.lastFace.get(enemyId) ?? 1) < 0).setDepth(6.05).setPosition(Math.round(x), Math.round(feetY));
-    spr.tintMode = Phaser.TintModes.MULTIPLY;
-    this.ghosts.push({ spr, age: 0, baseY: feetY, strip, x, vx: 0, h: 0, vh: 0, spin: 0 });
-    this.lastFace.delete(enemyId); this.deathBurst(kind, x, y, enemyId, reduced, false);
+      this.ghosts.push({
+        spr, kind, row, age: 0, baseY: feetY, mode, x, h: 0, vx: launched ? sx * DEATH_VARIANT.launchV * heavy * (0.85 + Math.random() * 0.3) : 0,
+        vh: launched ? DEATH_VARIANT.launchUp * heavy : 0, spin: launched ? sx * DEATH_VARIANT.spin * heavy : 0,
+      });
+    } else this.ghosts.push({ spr, kind, row, age: 0, baseY: feetY, strip: !!dm, x, vx: 0, h: 0, vh: 0, spin: 0 });
+    this.deathBurst(kind, x, y, enemyId, reduced, special && !launched);
   }
+  private pose(spr: Phaser.GameObjects.Sprite, key: string, m: { frame_width: number; frame_height: number; origin_px: [number, number] }, frame: number) {
+    spr.setTexture(key, frame).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height);
+  }
+  /** a thrown body breaks where it lands */
+  private shatter(g: Ghost) { const dm = this.deaths.get(g.kind); if (dm) { this.pose(g.spr, enemyDeathKey(g.kind), dm, g.row + DEATH_FRAME.pieces); g.spr.setRotation(0); } else g.spr.setFrame(FRAME.death); }
   private deathBurst(kind: EnemyKind, x: number, y: number, enemyId: number, reduced: boolean, soft: boolean) {
     const big = kind === 'bruiser' || kind === 'aegis' ? 1.5 : 1, look = DEATH_LOOK[kind as keyof typeof DEATH_LOOK], rnd = Math.random;
     if (soft) {   // dissolve: light rising off the body instead of a fragment burst
@@ -190,6 +199,7 @@ export class EnemyRenderer {
         const aim = e.mode !== 'move' && e.mode !== 'recover';
         tr.view = pickView(tr.view, aim ? e.aimX : moving ? tr.vx : 0, aim ? e.aimY : moving ? tr.vy : 0);
         frame = mm.views.indexOf(tr.view) * mm.frames_per_view + pickMotionFrame(mm, { mode: e.mode, windupProg: prog, modeAge: tr.modeAge, recoverU: e.mode === 'recover' ? 1 - e.modeT / Math.max(0.05, def.attack.recover) : 0, hurt: e.mode === 'recover' ? 0 : tr.hurt, hurtPose: HURT_POSE, walkT: tr.t, speedK: Math.min(1.7, Math.max(0.6, e.speed / def.moveSpeed)), moving });
+        this.lastView.set(e.id, tr.view);
         if (spr.texture.key !== enemyMotionKey(e.kind)) spr.setTexture(enemyMotionKey(e.kind)).setOrigin(mm.origin_px[0] / mm.frame_width, mm.origin_px[1] / mm.frame_height);
       }
       else if (e.mode === 'windup') frame = FRAME.windup;
@@ -221,8 +231,9 @@ export class EnemyRenderer {
       if (g.mode === 'launch') {   // thrown back: an arc with spin, one low bounce, then it settles on the death frame and fades
         const v = g.age / DEATH_VARIANT.launchLife; if (v >= 1) { g.spr.setVisible(false).setRotation(0); this.ghostFree.push(g.spr); this.ghosts.splice(i, 1); continue; }
         g.x += g.vx * dt; g.vh -= DEATH_VARIANT.gravity * dt; g.h += g.vh * dt;
-        if (g.h <= 0) { g.h = 0; if (!g.bounced && g.vh < -60) { g.bounced = true; g.vh = -g.vh * DEATH_VARIANT.bounce; g.vx *= 0.5; g.spin *= 0.4; g.spr.setFrame(FRAME.death); } else { g.vh = 0; g.vx *= Math.max(0, 1 - dt * 10); g.spin = 0; } }
+        if (g.h <= 0) { g.h = 0; if (!g.bounced && g.vh < -60) { g.bounced = true; g.vh = -g.vh * DEATH_VARIANT.bounce; g.vx *= 0.5; g.spin = 0; this.shatter(g); } else { g.vh = 0; g.vx *= Math.max(0, 1 - dt * 10); g.spin = 0; } }
         g.spr.setPosition(Math.round(g.x), Math.round(g.baseY - g.h)).setRotation(g.spin ? g.spr.rotation + g.spin * dt : g.spr.rotation * Math.max(0, 1 - dt * 12)).setAlpha(v < 0.7 ? 1 : 1 - (v - 0.7) / 0.3);
+        if (g.bounced && g.h === 0 && v > 0.6 && this.deaths.has(g.kind)) g.spr.setFrame(g.row + DEATH_FRAME.rubble);
         applyFlash(g.spr, g.age < 0.08 ? 1 - g.age / 0.08 : 0); continue;
       }
       if (g.mode === 'dissolve') {   // thinned into light: narrows, stretches upward and fades from a white flash
@@ -230,7 +241,7 @@ export class EnemyRenderer {
         g.spr.setScale(SCALE * (1 - 0.75 * v * v), SCALE * (1 + 0.35 * v)).setY(Math.round(g.baseY - 10 * v)).setAlpha(1 - v * v);
         applyFlash(g.spr, Math.max(0, 0.9 - v * 1.2)); continue;
       }
-      if (g.strip) { g.spr.setFrame(Math.min(5, Math.floor(u * 6))).setAlpha(u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15).clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; continue; }
+      if (g.strip) { g.spr.setFrame(g.row + pickDeathFrame(u)).setAlpha(u < 0.85 ? 1 : 1 - (u - 0.85) / 0.15).clearTint(); g.spr.tintMode = Phaser.TintModes.MULTIPLY; continue; }
       g.spr.setAlpha(u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55).setY(Math.round(g.baseY + u * 4)).setScale(SCALE * (1 + u * 0.06), SCALE * (1 - u * 0.12));
       applyFlash(g.spr, u < 0.18 ? 1 - u / 0.18 : 0);
     }
