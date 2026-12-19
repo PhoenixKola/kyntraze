@@ -14,13 +14,74 @@ export const LORE_TABS: { v: LoreTab; label: string }[] = [{ v: 'traits', label:
 interface Card { id: string; name: string; tag: string; text: string[]; img?: string; units?: string[] }
 const PAGE = 999;
 const MECH: Card[] = [
-  { id: 'econ', name: 'Aether and interest', tag: 'ECONOMY', text: [`Each round you earn ${RULES.baseIncome} Aether, plus a win or loss streak bonus.`, `Every 10 Aether you hold earns 1 more at the start of the round, up to ${RULES.interestCap}. Saving is a real choice.`, `Shop rerolls cost ${RULES.reroll} Aether. Training costs ${RULES.xpCost} Aether for ${RULES.xpBuy} XP.`], img: 'ico/aether.webp' },
-  { id: 'level', name: 'Level and the shop', tag: 'GROWTH', text: [`You start at level ${RULES.level} and can reach ${RULES.maxLevel}. Level raises the number of units you may field and the odds of higher tiers in your shop.`, 'Three copies of a unit combine into the next rank. Combining keeps your relics.'], img: 'ico/level.webp' },
-  { id: 'pool', name: 'The shared pool', tag: 'FIELD', text: ['All eight conductors draw from one finite pool. When a rival buys a unit it is gone from your shop; sold units return to the pool.', 'Scouting what rivals field tells you which units you can still find.'], img: 'ico/hero.webp' },
-  { id: 'integ', name: 'Integrity and damage', tag: 'SURVIVAL', text: [`Every conductor starts with ${RULES.integrity} Integrity. Losing a fight costs ${RULES.dmgBase} plus one for every ${RULES.dmgRamp} rounds played plus your opponent's surviving units, capped at ${RULES.dmgCap}.`, 'At 0 Integrity you are out. Placements are fixed by elimination order, then by Integrity.'], img: 'ico/integrity.webp' },
-  { id: 'echo', name: 'Pairings and the echo', tag: 'ROUNDS', text: ['Each round pairs the surviving conductors. With an odd number, one conductor fights an echo of another board.', 'The echo gives no extra reward and costs the echoed conductor nothing.'], img: 'ico/combat.webp' },
-  { id: 'prep', name: 'The planning clock', tag: 'ROUNDS', text: [`You have ${RULES.prepSeconds} seconds to plan each round. The clock stops while the game is paused or the tab is hidden, and a background tab never skips a round.`, 'You can lock early with Ready. Locked boards cannot change.'], img: 'ico/timer.webp' },
-  { id: 'cap', name: 'The round cap', tag: 'ROUNDS', text: [`A tournament lasts at most ${RULES.maxRounds} rounds. If more than one conductor is left, placements follow Integrity.`], img: 'ico/lock.webp' },
+  {
+    id: 'econ',
+    name: 'Aether and interest',
+    tag: 'ECONOMY',
+    text: [
+      `Each round you earn ${RULES.baseIncome} Aether, plus a win or loss streak bonus.`,
+      `Every 10 Aether you hold earns 1 more at the start of the round, up to ${RULES.interestCap}. Saving is a real choice.`,
+      `Shop rerolls cost ${RULES.reroll} Aether. Training costs ${RULES.xpCost} Aether for ${RULES.xpBuy} XP.`,
+    ],
+    img: 'ico/aether.webp',
+  },
+  {
+    id: 'level',
+    name: 'Level and the shop',
+    tag: 'GROWTH',
+    text: [
+      `You start at level ${RULES.level} and can reach ${RULES.maxLevel}. Level raises the number of units you may field and the odds of higher tiers in your shop.`,
+      'Three copies of a unit combine into the next rank. Combining keeps your relics.',
+    ],
+    img: 'ico/level.webp',
+  },
+  {
+    id: 'pool',
+    name: 'The shared pool',
+    tag: 'FIELD',
+    text: [
+      'All eight conductors draw from one finite pool. When a rival buys a unit it is gone from your shop; sold units return to the pool.',
+      'Scouting what rivals field tells you which units you can still find.',
+    ],
+    img: 'ico/hero.webp',
+  },
+  {
+    id: 'integ',
+    name: 'Integrity and damage',
+    tag: 'SURVIVAL',
+    text: [
+      `Every conductor starts with ${RULES.integrity} Integrity. Losing a fight costs ${RULES.dmgBase} plus one for every ${RULES.dmgRamp} rounds played plus your opponent's surviving units, capped at ${RULES.dmgCap}.`,
+      'At 0 Integrity you are out. Placements are fixed by elimination order, then by Integrity.',
+    ],
+    img: 'ico/integrity.webp',
+  },
+  {
+    id: 'echo',
+    name: 'Pairings and the echo',
+    tag: 'ROUNDS',
+    text: [
+      'Each round pairs the surviving conductors. With an odd number, one conductor fights an echo of another board.',
+      'The echo gives no extra reward and costs the echoed conductor nothing.',
+    ],
+    img: 'ico/combat.webp',
+  },
+  {
+    id: 'prep',
+    name: 'The planning clock',
+    tag: 'ROUNDS',
+    text: [
+      `You have ${RULES.prepSeconds} seconds to plan each round. The clock stops while the game is paused or the tab is hidden, and a background tab never skips a round.`,
+      'You can lock early with Ready. Locked boards cannot change.',
+    ],
+    img: 'ico/timer.webp',
+  },
+  {
+    id: 'cap',
+    name: 'The round cap',
+    tag: 'ROUNDS',
+    text: [`A tournament lasts at most ${RULES.maxRounds} rounds. If more than one conductor is left, placements follow Integrity.`],
+    img: 'ico/lock.webp',
+  },
 ];
 function cards(tab: LoreTab): Card[] {
   if (tab === 'traits') return TRAITS.map(t => ({ id: t.id, name: t.id, tag: t.kind === 'origin' ? 'ORIGIN' : 'ROLE', text: [t.blurb, ...t.tiers.map(x => `${x.at} units: ${x.text}`)], img: `traits/${t.id}.webp` }));

@@ -18,7 +18,34 @@ export function position(a: Side0 = {}, b: Side0 = {}, patch: Partial<State> = {
     const p = s.players[i]; p.energy = cfg.energy ?? 10; p.maxEnergy = 10; p.reserve = cfg.reserve ?? 0; p.core = cfg.core ?? 25;
     p.hand = (cfg.hand ?? []).map(card => ({ iid: ++serial, card }));
     p.field = cfg.field ? { iid: ++serial, card: cfg.field } : null;
-    p.units = [0, 1, 2, 3, 4].map(slot => { const u = cfg.units?.[slot]; if (!u) return null; const [card, o] = typeof u === 'string' ? [u, {}] : u; expect(CARD[card]).toBeTruthy(); return { iid: ++serial, card, owner: i as Side, slot, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: Object.fromEntries((CARD[card].keywords ?? []).map(k => [k, 'permanent'])), exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {}, ...o } as Unit; });
+    p.units = [0, 1, 2, 3, 4].map(slot => {
+      const u = cfg.units?.[slot];
+      if (!u) return null;
+      const [card, o] = typeof u === 'string' ? [u, {}] : u;
+      expect(CARD[card]).toBeTruthy();
+      return {
+        iid: ++serial,
+        card,
+        owner: i as Side,
+        slot,
+        damage: 0,
+        atk: 0,
+        hp: 0,
+        roundAtk: 0,
+        roundHp: 0,
+        keywords: Object.fromEntries((CARD[card].keywords ?? []).map(k => [k, 'permanent'])),
+        exhausted: false,
+        relic: null,
+        marks: {},
+        guard: 0,
+        form: 0,
+        overdrive: false,
+        progress: {},
+        hurtBy: [],
+        uses: {},
+        ...o,
+      } as Unit;
+    });
   });
   return Object.assign(s, { round: 3, phase: 'main', priority: 0, token: 0, tokenUsed: false, initiator: 0, mainPasses: 0, windowPasses: 0, attack: null, stack: [] }, patch);
 }

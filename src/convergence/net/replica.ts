@@ -19,7 +19,25 @@ export function buildReplica(view: View, keep?: Replica | null): Replica {
     if (i !== 0) for (const [cell, def, rank] of p.board) { const uid = 1_000_000 + cell; s.pieces[uid] = { uid, def, rank: rank as 1 | 2 | 3, gear: [] }; s.board[cell] = uid; }
   }
   const mine = view.me, s0 = seats[0];
-  Object.assign(s0, { integrity: mine.integrity, aether: mine.aether, level: mine.level, xp: mine.xp, board: { ...mine.board }, bench: [...mine.bench], shop: [...mine.shop], locked: mine.locked, wins: mine.wins, losses: mine.losses, streak: { ...mine.streak }, inventory: [...mine.inventory], doctrines: [...mine.doctrines], pending: mine.pending.map(x => structuredClone(x)), eliminated: mine.eliminated, freeUsed: mine.freeUsed, out: mine.out });
+  Object.assign(s0, {
+    integrity: mine.integrity,
+    aether: mine.aether,
+    level: mine.level,
+    xp: mine.xp,
+    board: { ...mine.board },
+    bench: [...mine.bench],
+    shop: [...mine.shop],
+    locked: mine.locked,
+    wins: mine.wins,
+    losses: mine.losses,
+    streak: { ...mine.streak },
+    inventory: [...mine.inventory],
+    doctrines: [...mine.doctrines],
+    pending: mine.pending.map(x => structuredClone(x)),
+    eliminated: mine.eliminated,
+    freeUsed: mine.freeUsed,
+    out: mine.out,
+  });
   s0.pieces = Object.fromEntries(Object.entries(mine.pieces).map(([k, p]) => [k, { uid: p.uid, def: p.def, rank: p.rank, gear: [...p.gear] }]));
   const m: Match = { v: 2, rules: RULES.version, seed: 0, round: view.round, roundCap: view.roundCap, phase: view.phase === 'prep' ? 'prep' : view.phase === 'over' ? 'over' : 'combat', seats, pool, nextUid: 1 << 30, relics: { ...view.relics }, nextRelic: 1 << 30,
     last: keep?.m.last ?? null, history: keep?.m.history ?? [], outcome: null, winner: null, placements: keep?.m.placements ?? [], botSeq: 0, eliminations: seats.filter(x => x.eliminated).length, fights: keep?.m.fights ?? [] };

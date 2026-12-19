@@ -49,7 +49,22 @@ describe('balance simulation', () => {
       while (m.phase !== 'over' && guard++ < 20) { prepareBot(m, 0); prepareBot(m, 1); fight(m); const L = m.last!; resolve(m); if (L.kind === 'neutral' && L.neutral) { const e = nWin[L.neutral] ??= { n: 0, w: 0 }; e.n++; if (L.winner === 0) e.w++; } }
       matchLen.push(m.history.length);
     }
-    const report = { battles: total, capRate: +(caps / total).toFixed(3), drawRate: +(draws / total).toFixed(3), stalls, avgSeconds: +(ticks / total / 20).toFixed(1), maxSeconds: +(maxTick / 20).toFixed(1), side0WinRate: +(s0 / total).toFixed(3), sideSwapDisagree: +(swapSplit / N).toFixed(2), unitWinShare: rates, rank2Beats1: +(rankWins / rankN).toFixed(2), neutralBotWinRate: Object.fromEntries(Object.entries(nWin).map(([k, v]) => [k, `${v.w}/${v.n}`])), avgRounds: +(matchLen.reduce((a, b) => a + b, 0) / matchLen.length).toFixed(1), neutrals: NEUTRALS.map(n => ({ id: n.id, units: neutralSpecs(n).length })), roster: UNITS.length };
+    const report = {
+      battles: total,
+      capRate: +(caps / total).toFixed(3),
+      drawRate: +(draws / total).toFixed(3),
+      stalls,
+      avgSeconds: +(ticks / total / 20).toFixed(1),
+      maxSeconds: +(maxTick / 20).toFixed(1),
+      side0WinRate: +(s0 / total).toFixed(3),
+      sideSwapDisagree: +(swapSplit / N).toFixed(2),
+      unitWinShare: rates,
+      rank2Beats1: +(rankWins / rankN).toFixed(2),
+      neutralBotWinRate: Object.fromEntries(Object.entries(nWin).map(([k, v]) => [k, `${v.w}/${v.n}`])),
+      avgRounds: +(matchLen.reduce((a, b) => a + b, 0) / matchLen.length).toFixed(1),
+      neutrals: NEUTRALS.map(n => ({ id: n.id, units: neutralSpecs(n).length })),
+      roster: UNITS.length,
+    };
     mkdirSync('test-results/convergence/b57', { recursive: true }); writeFileSync('test-results/convergence/b57/balance.json', JSON.stringify(report, null, 1));
     console.log(JSON.stringify(report));
     expect(report.stalls / report.battles).toBeLessThan(6); expect(report.capRate).toBeLessThan(0.08); expect(report.side0WinRate).toBeGreaterThan(0.4); expect(report.side0WinRate).toBeLessThan(0.6); expect(report.rank2Beats1).toBeGreaterThan(0.85);

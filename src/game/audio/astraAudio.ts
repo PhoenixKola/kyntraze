@@ -1,7 +1,35 @@
 /** Astra's sound map (B65): which authored sample answers which sim event. Pure data and one handler; the loader, mute / volume buses and voice slots are the shared AbilityAudio's. Files: public/audio/astra (scripts/astra-synth.py). */
 import { ASTRA, EV } from '../../content/astraKit';
 import type { HeroAudio } from './abilityAudio';
-export const ASTRA_SOUNDS = ['shard_launch', 'shard_hit', 'shard_finisher', 'crush_charge', 'crush_snap', 'crush_slam', 'crush_lift', 'orbit_start', 'orbit_hit', 'orbit_release', 'orbit_end', 'horizon_cast', 'horizon_absorb', 'horizon_collapse', 'horizon_well', 'ult_cast', 'ult_lift', 'ult_slam', 'od_start', 'od_end', 'coil_strike', 'coil_pulse', 'ascend_charge', 'ascend_break', 'ascend_commit', 'ascend_end', 'hub_chime'] as const;
+export const ASTRA_SOUNDS = [
+  'shard_launch',
+  'shard_hit',
+  'shard_finisher',
+  'crush_charge',
+  'crush_snap',
+  'crush_slam',
+  'crush_lift',
+  'orbit_start',
+  'orbit_hit',
+  'orbit_release',
+  'orbit_end',
+  'horizon_cast',
+  'horizon_absorb',
+  'horizon_collapse',
+  'horizon_well',
+  'ult_cast',
+  'ult_lift',
+  'ult_slam',
+  'od_start',
+  'od_end',
+  'coil_strike',
+  'coil_pulse',
+  'ascend_charge',
+  'ascend_break',
+  'ascend_commit',
+  'ascend_end',
+  'hub_chime',
+] as const;
 const N = (n: string) => `astra_${n}`;
 export const ASTRA_AUDIO: HeroAudio = {
   sounds: ASTRA_SOUNDS.map(N), url: n => `${import.meta.env.BASE_URL}audio/astra/${n.replace(/^astra_/, '')}.wav`,

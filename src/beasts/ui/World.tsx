@@ -62,7 +62,29 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
   return <div className="bs-world-wrap" data-testid="bs-world" data-zone={area.zone}>
     <div className="bs-map" ref={mapRef} onClick={click} style={{ ['--mw' as string]: MAP_W, ['--mh' as string]: MAP_H }} role="application" aria-label={`${z.name} map. Walk with WASD or the arrow keys, or click a place to walk there.`}>
       <img src={bArt(`zone/${area.zone}.webp`)} alt="" draggable={false}/>
-      {spots.map(s => { const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop'; return <button key={s.id} type="button" className={`bs-spot k-${s.kind} ${done ? 'done' : ''} ${hint?.id === s.id ? 'near' : ''}`} style={{ left: `${(s.at.x / MAP_W) * 100}%`, top: `${(s.at.y / MAP_H) * 100}%` }} aria-label={s.label} data-testid={`spot-${s.id}`} tabIndex={-1} onClick={e => { e.stopPropagation(); if (dist(p.current, s.at) < REACH + 30) onSpot(s); else { path.current = findPath(grid, p.current, s.at); } }}><Icon n={SPOT_ICON[s.kind] ?? 'pin'} size={20}/><span className="bs-tip" aria-hidden>{s.label}</span></button>; })}
+      {spots.map(s => { const done = spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop'; return (
+        <button
+          key={s.id}
+          type="button"
+          className={`bs-spot k-${s.kind} ${done ? 'done' : ''} ${hint?.id === s.id ? 'near' : ''}`}
+          style={{ left: `${(s.at.x / MAP_W) * 100}%`, top: `${(s.at.y / MAP_H) * 100}%` }}
+          aria-label={s.label}
+          data-testid={`spot-${s.id}`}
+          tabIndex={-1}
+          onClick={e => {
+            e.stopPropagation();
+            if (dist(p.current, s.at) < REACH + 30) onSpot(s);
+            else {
+              path.current = findPath(grid, p.current, s.at);
+            }
+          }}
+        >
+          <Icon n={SPOT_ICON[s.kind] ?? 'pin'} size={20} />
+          <span className="bs-tip" aria-hidden>
+            {s.label}
+          </span>
+        </button>
+      ); })}
       {area.exits.map(ex => <div key={ex.id} className="bs-exit" style={{ left: `${(ex.at.x / MAP_W) * 100}%`, top: `${(ex.at.y / MAP_H) * 100}%` }} aria-hidden><span>{ex.label}</span></div>)}
       <div ref={keeperRef} className={`bs-keeper look-${journal.keeper.look} ${walking ? 'walk' : ''} ${reduced ? 'calm' : ''}`} style={{ left: `${(pos.x / MAP_W) * 100}%`, top: `${(pos.y / MAP_H) * 100}%`, ['--k' as string]: sc }} data-testid="bs-keeper" data-x={Math.round(pos.x)} data-y={Math.round(pos.y)}>
         <i className="bs-kshadow"/><img src={bArt(`npc/keeper${journal.keeper.look}.webp`)} alt="" draggable={false} style={{ transform: `scaleX(${face})` }}/>
@@ -71,6 +93,20 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     </div>
     {hint && !paused && <div className="bs-prompt" role="status" data-testid="bs-prompt"><kbd>E</kbd><span>{hint.label}</span></div>}
     {msg && <div className="bs-toast-mini" role="status">{msg}</div>}
-    <aside ref={stripRef} className={`bs-team-strip ${under ? 'yield' : ''}`} aria-label="Team" data-testid="bs-team-strip"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}><span className="bs-ts-img"><img src={creatureUrl(c.species)} alt="" draggable={false}/></span><span className="bs-ts-t"><span className="bs-ts-n"><b>{c.nick || SPECIES_BY_ID[c.species].name}</b><em>Lv {c.level}</em></span><Bar value={c.hp} max={mh} kind="hp"/><small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small></span></div>; })}</aside>
+    <aside ref={stripRef} className={`bs-team-strip ${under ? 'yield' : ''}`} aria-label="Team" data-testid="bs-team-strip"><header><Icon n="party" size={14}/><b>Roster</b><span>{journal.team.length}</span></header>{journal.team.map((c, i) => { const mh = maxHp(c); return (
+      <div key={c.uid} className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`} data-aff={SPECIES_BY_ID[c.species].aff}>
+        <span className="bs-ts-img">
+          <img src={creatureUrl(c.species)} alt="" draggable={false} />
+        </span>
+        <span className="bs-ts-t">
+          <span className="bs-ts-n">
+            <b>{c.nick || SPECIES_BY_ID[c.species].name}</b>
+            <em>Lv {c.level}</em>
+          </span>
+          <Bar value={c.hp} max={mh} kind="hp" />
+          <small>{c.hp <= 0 ? 'Fainted' : `${c.hp}/${mh} HP`}</small>
+        </span>
+      </div>
+    ); })}</aside>
   </div>;
 }

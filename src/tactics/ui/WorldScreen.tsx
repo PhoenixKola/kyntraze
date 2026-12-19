@@ -143,32 +143,211 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
 
   const o = objective(campaign, profile), chapter = CHAPTERS[chapterOf(campaign) - 1], party = roster(campaign), ordered = [view.leader, ...party.filter(h => h !== view.leader)];
   const hide = !!now || showCredits || over?.type === 'menu' || over?.type === 'replay' || over?.type === 'trial';
-  return <div className={`tx-wrap tx-world ${settings.reduced ? 'calm' : ''}`} data-testid="tx-world" data-area={view.area} ref={root}>
-    <div className="tx-world-canvas" ref={host} aria-label={`${AREAS[view.area].name}, exploration map`}/>
-    <div className="tx-world-veil" aria-hidden="true"/>
-    {!hide && <div className="tx-whud">
-      <div className="where" key={view.area}><small>{completed(campaign) ? 'THE WATCH' : `CHAPTER ${chapter.n} · ${chapter.name.toUpperCase()}`}</small><b data-testid="tx-area-name">{AREAS[view.area].name}</b><i className="rule" aria-hidden="true"/></div>
-      <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective"><i className="gem" aria-hidden="true"/><span><small>OBJECTIVE{o.area !== view.area ? ` · ${AREAS[o.area].name}` : ''}</small><b>{o.text}</b></span><em className="open" aria-hidden="true">Quests ›</em></button>
-      <nav aria-label="Menu"><button type="button" onClick={() => setOver({ type: 'menu', tab: 'party', rest: false })} data-testid="tx-open-menu"><img src={icon('menu_camp')} alt=""/><span>Camp <kbd>M</kbd></span></button></nav>
-      <ul className="party" aria-label="Party">{ordered.map(h => { const s = profile.heroes[h], share = s.ko ? 0 : Math.max(1, Math.round(s.hp * 100)); return <li key={h} className={s.ko ? 'ko' : ''}><img src={portraitUrl(h, 0)} alt={HEROES[h].name}/><div><b>{HEROES[h].name} <small>Lv {levelOf(profile, h)}</small></b><span className="hp"><i style={{ width: `${share}%` }}/></span></div></li>; })}</ul>
-      {near && !over && <button type="button" className="prompt" onClick={() => ctl.act()} data-testid="tx-prompt"><kbd>E</kbd><b>{near.verb}</b><span>{near.label || 'the remnant'}</span></button>}
-      <p className="keys" key={`keys-${view.area}`}><kbd>WASD</kbd> or click to walk · <kbd>E</kbd> use · <kbd>M</kbd> menu</p>
-    </div>}
-    {toast && <p className="tx-world-toast" role="status" data-testid="tx-toast">{toast}</p>}
-    {notice && <p className="tx-note" role="alert">{notice}<button type="button" onClick={onNotice} aria-label="Dismiss">×</button></p>}
-    <div data-nav="">
-      {over?.type === 'map' && <WorldMap campaign={campaign} profile={profile} onTravel={goTo} onClose={close}/>}
-      {over?.type === 'menu' && <CampMenu tab={over.tab} onTab={tab => { setSaid(''); setOver({ ...over, tab }); }} campaign={campaign} profile={profile} settings={settings} canRest={over.rest} said={said} onApply={apply} onCampaign={c => commit(c)} onSettings={onSettings} onDifficulty={d => persist({ ...saveRef.current, profile: { ...saveRef.current.profile, difficulty: d } })} onRematch={id => setOver({ type: 'plate', encounter: id, state: 'cleared' })} onReplay={scene => setOver({ type: 'replay', scene })} onExport={exportNow} onImport={text => { const next = importSave(text); if (!next?.campaign) { setSaid('That file is not a Fracture Tactics story save.'); return; } persist(next); setOver(null); setToast('Save imported'); }} onClose={close} onTitle={onTitle}/>}
-      {over?.type === 'plate' && <Plate encounter={over.encounter} title={over.title} needs={over.needs} state={over.state} profile={profile} joined={party} onClose={close} onFight={() => { const e = over; setOver(null); commit({ ...saveRef.current.campaign!, x: Math.round(ctl.pos[0]), y: Math.round(ctl.pos[1]) }); onBattle(e.encounter, e.state === 'cleared' ? 'archive' : 'story', e.needs); }}/>}
-      {over?.type === 'rest' && <div className="tx-overlay tx-dim"><section className="tx-modal" role="dialog" aria-label="Rested" data-testid="tx-rested"><ModalX onClose={close} testId="tx-rested-x"/><img className="crest" src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt=""/><h2>RESTED</h2><p>Everyone is whole again. If the party falls, you wake here.</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-rest-done">WALK ON</button><button type="button" className="tx-btn" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">OPEN CAMP</button></div></section></div>}
-      {over?.type === 'talk' && !now && <><Dialogue field title={over.title} lines={over.lines} reduced={settings.reduced} onDone={() => setOver(over.reward ? { type: 'found', reward: over.reward, title: over.title } : over.then ?? null)}/></>}
-      {over?.type === 'found' && <div className="tx-overlay tx-dim"><section className="tx-modal tx-found" role="dialog" aria-label="Reward" data-testid="tx-found"><ModalX onClose={close} testId="tx-found-x"/><small>{over.title}</small><img src={icon(ITEMS[over.reward.item].icon)} alt=""/><h2>{ITEMS[over.reward.item].name}</h2><p>{ITEMS[over.reward.item].text}</p><p className="fx">{itemEffects(ITEMS[over.reward.item])}</p><p className="shards"><img src={icon('cur_shard')} alt="Shards"/>+{over.reward.shards}</p><div className="tx-actions"><button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-found-ok">KEEP IT</button></div></section></div>}
-      {over?.type === 'trial' && <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => { commit(mark(saveRef.current.campaign!, `scene:${over.scene}`)); setOver(over.plate); }}/>}
-      {over?.type === 'replay' && <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => setOver({ type: 'menu', tab: 'codex', rest: false })}/>}
+  return (
+    <div className={`tx-wrap tx-world ${settings.reduced ? 'calm' : ''}`} data-testid="tx-world" data-area={view.area} ref={root}>
+      <div className="tx-world-canvas" ref={host} aria-label={`${AREAS[view.area].name}, exploration map`} />
+      <div className="tx-world-veil" aria-hidden="true" />
+      {!hide && (
+        <div className="tx-whud">
+          <div className="where" key={view.area}>
+            <small>{completed(campaign) ? 'THE WATCH' : `CHAPTER ${chapter.n} · ${chapter.name.toUpperCase()}`}</small>
+            <b data-testid="tx-area-name">{AREAS[view.area].name}</b>
+            <i className="rule" aria-hidden="true" />
+          </div>
+          <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective">
+            <i className="gem" aria-hidden="true" />
+            <span>
+              <small>OBJECTIVE{o.area !== view.area ? ` · ${AREAS[o.area].name}` : ''}</small>
+              <b>{o.text}</b>
+            </span>
+            <em className="open" aria-hidden="true">
+              Quests ›
+            </em>
+          </button>
+          <nav aria-label="Menu">
+            <button type="button" onClick={() => setOver({ type: 'menu', tab: 'party', rest: false })} data-testid="tx-open-menu">
+              <img src={icon('menu_camp')} alt="" />
+              <span>
+                Camp <kbd>M</kbd>
+              </span>
+            </button>
+          </nav>
+          <ul className="party" aria-label="Party">
+            {ordered.map(h => {
+              const s = profile.heroes[h],
+                share = s.ko ? 0 : Math.max(1, Math.round(s.hp * 100));
+              return (
+                <li key={h} className={s.ko ? 'ko' : ''}>
+                  <img src={portraitUrl(h, 0)} alt={HEROES[h].name} />
+                  <div>
+                    <b>
+                      {HEROES[h].name} <small>Lv {levelOf(profile, h)}</small>
+                    </b>
+                    <span className="hp">
+                      <i style={{ width: `${share}%` }} />
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {near && !over && (
+            <button type="button" className="prompt" onClick={() => ctl.act()} data-testid="tx-prompt">
+              <kbd>E</kbd>
+              <b>{near.verb}</b>
+              <span>{near.label || 'the remnant'}</span>
+            </button>
+          )}
+          <p className="keys" key={`keys-${view.area}`}>
+            <kbd>WASD</kbd> or click to walk · <kbd>E</kbd> use · <kbd>M</kbd> menu
+          </p>
+        </div>
+      )}
+      {toast && (
+        <p className="tx-world-toast" role="status" data-testid="tx-toast">
+          {toast}
+        </p>
+      )}
+      {notice && (
+        <p className="tx-note" role="alert">
+          {notice}
+          <button type="button" onClick={onNotice} aria-label="Dismiss">
+            ×
+          </button>
+        </p>
+      )}
+      <div data-nav="">
+        {over?.type === 'map' && <WorldMap campaign={campaign} profile={profile} onTravel={goTo} onClose={close} />}
+        {over?.type === 'menu' && (
+          <CampMenu
+            tab={over.tab}
+            onTab={tab => {
+              setSaid('');
+              setOver({ ...over, tab });
+            }}
+            campaign={campaign}
+            profile={profile}
+            settings={settings}
+            canRest={over.rest}
+            said={said}
+            onApply={apply}
+            onCampaign={c => commit(c)}
+            onSettings={onSettings}
+            onDifficulty={d => persist({ ...saveRef.current, profile: { ...saveRef.current.profile, difficulty: d } })}
+            onRematch={id => setOver({ type: 'plate', encounter: id, state: 'cleared' })}
+            onReplay={scene => setOver({ type: 'replay', scene })}
+            onExport={exportNow}
+            onImport={text => {
+              const next = importSave(text);
+              if (!next?.campaign) {
+                setSaid('That file is not a Fracture Tactics story save.');
+                return;
+              }
+              persist(next);
+              setOver(null);
+              setToast('Save imported');
+            }}
+            onClose={close}
+            onTitle={onTitle}
+          />
+        )}
+        {over?.type === 'plate' && (
+          <Plate
+            encounter={over.encounter}
+            title={over.title}
+            needs={over.needs}
+            state={over.state}
+            profile={profile}
+            joined={party}
+            onClose={close}
+            onFight={() => {
+              const e = over;
+              setOver(null);
+              commit({ ...saveRef.current.campaign!, x: Math.round(ctl.pos[0]), y: Math.round(ctl.pos[1]) });
+              onBattle(e.encounter, e.state === 'cleared' ? 'archive' : 'story', e.needs);
+            }}
+          />
+        )}
+        {over?.type === 'rest' && (
+          <div className="tx-overlay tx-dim">
+            <section className="tx-modal" role="dialog" aria-label="Rested" data-testid="tx-rested">
+              <ModalX onClose={close} testId="tx-rested-x" />
+              <img className="crest" src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt="" />
+              <h2>RESTED</h2>
+              <p>Everyone is whole again. If the party falls, you wake here.</p>
+              <div className="tx-actions">
+                <button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-rest-done">
+                  WALK ON
+                </button>
+                <button type="button" className="tx-btn" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">
+                  OPEN CAMP
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+        {over?.type === 'talk' && !now && (
+          <>
+            <Dialogue
+              field
+              title={over.title}
+              lines={over.lines}
+              reduced={settings.reduced}
+              onDone={() => setOver(over.reward ? { type: 'found', reward: over.reward, title: over.title } : (over.then ?? null))}
+            />
+          </>
+        )}
+        {over?.type === 'found' && (
+          <div className="tx-overlay tx-dim">
+            <section className="tx-modal tx-found" role="dialog" aria-label="Reward" data-testid="tx-found">
+              <ModalX onClose={close} testId="tx-found-x" />
+              <small>{over.title}</small>
+              <img src={icon(ITEMS[over.reward.item].icon)} alt="" />
+              <h2>{ITEMS[over.reward.item].name}</h2>
+              <p>{ITEMS[over.reward.item].text}</p>
+              <p className="fx">{itemEffects(ITEMS[over.reward.item])}</p>
+              <p className="shards">
+                <img src={icon('cur_shard')} alt="Shards" />+{over.reward.shards}
+              </p>
+              <div className="tx-actions">
+                <button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-found-ok">
+                  KEEP IT
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
+        {over?.type === 'trial' && (
+          <SceneView
+            scene={SCENES[over.scene]}
+            reduced={settings.reduced}
+            onDone={() => {
+              commit(mark(saveRef.current.campaign!, `scene:${over.scene}`));
+              setOver(over.plate);
+            }}
+          />
+        )}
+        {over?.type === 'replay' && (
+          <SceneView scene={SCENES[over.scene]} reduced={settings.reduced} onDone={() => setOver({ type: 'menu', tab: 'codex', rest: false })} />
+        )}
+      </div>
+      {now?.kind === 'scene' && <SceneView key={now.scene} scene={SCENES[now.scene]} reduced={settings.reduced} onDone={done} />}
+      {now?.kind === 'chapter' && <ChapterCard key={now.step} n={now.n} onDone={done} />}
+      {!now && showCredits && (
+        <Credits
+          reduced={settings.reduced}
+          onDone={() => {
+            setCredits(false);
+            const c = saveRef.current.campaign!;
+            commit({ ...mark(c, 'credits'), area: 'nexus', checkpoint: 'nexus', x: -1, y: -1 });
+          }}
+        />
+      )}
+      {travelling && (
+        <div className="tx-travel" aria-hidden="true">
+          <img src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" />
+        </div>
+      )}
     </div>
-    {now?.kind === 'scene' && <SceneView key={now.scene} scene={SCENES[now.scene]} reduced={settings.reduced} onDone={done}/>}
-    {now?.kind === 'chapter' && <ChapterCard key={now.step} n={now.n} onDone={done}/>}
-    {!now && showCredits && <Credits reduced={settings.reduced} onDone={() => { setCredits(false); const c = saveRef.current.campaign!; commit({ ...mark(c, 'credits'), area: 'nexus', checkpoint: 'nexus', x: -1, y: -1 }); }}/>}
-    {travelling && <div className="tx-travel" aria-hidden="true"><img src={`${ASSET_BASE}art/tactics/crest.webp`} alt=""/></div>}
-  </div>;
+  );
 }

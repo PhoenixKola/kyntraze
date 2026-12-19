@@ -16,8 +16,29 @@ import { ARENA_PATH } from '../arena/net/protocol';
 import { createArena, type ArenaOpts } from './arena/server';
 
 /** `legends: false` turns the Fracture Legends friend-duel module (path /legends) off. */
-export interface ServerOpts { port?: number; dataFile?: string | null; origins?: string[]; maxRooms?: number; legends?: LegendsOpts | false; /** `convergence: false` keeps the path but answers every connection with a plain "switched off" error */ convergence?: ConvergenceOpts | false; /** `beasts: false` answers the /beasts path with a plain "switched off" error */ beasts?: BeastsOpts | false; /** `arena: false` answers the /arena path with a plain "switched off" error */ arena?: ArenaOpts | false;
-  /** Rush endpoint limits, matching the other modes */ maxConns?: number; maxPerIp?: number; helloMs?: number; guessFails?: number; guessWindowMs?: number; guessLockMs?: number; lobbyIdleMs?: number; /** P02: a socket that sends nothing (not even the client's 3 s ping) for this long is a dead peer and is closed */ silenceMs?: number; reapMs?: number; /** P02 seat reservations: simulation seconds in a run, wall ms in the lobby, wall ms a finished room keeps its result (tests shorten them) */ runGraceS?: number; lobbyGraceMs?: number; endedKeepMs?: number; /** read the client address from the last X-Forwarded-For entry (only behind a trusted proxy) */ trustProxy?: boolean }
+export interface ServerOpts {
+  port?: number;
+  dataFile?: string | null;
+  origins?: string[];
+  maxRooms?: number;
+  legends?: LegendsOpts | false;
+  /** `convergence: false` keeps the path but answers every connection with a plain "switched off" error */ convergence?: ConvergenceOpts | false;
+  /** `beasts: false` answers the /beasts path with a plain "switched off" error */ beasts?: BeastsOpts | false;
+  /** `arena: false` answers the /arena path with a plain "switched off" error */ arena?: ArenaOpts | false;
+  /** Rush endpoint limits, matching the other modes */ maxConns?: number;
+  maxPerIp?: number;
+  helloMs?: number;
+  guessFails?: number;
+  guessWindowMs?: number;
+  guessLockMs?: number;
+  lobbyIdleMs?: number;
+  /** P02: a socket that sends nothing (not even the client's 3 s ping) for this long is a dead peer and is closed */ silenceMs?: number;
+  reapMs?: number;
+  /** P02 seat reservations: simulation seconds in a run, wall ms in the lobby, wall ms a finished room keeps its result (tests shorten them) */ runGraceS?: number;
+  lobbyGraceMs?: number;
+  endedKeepMs?: number;
+  /** read the client address from the last X-Forwarded-For entry (only behind a trusted proxy) */ trustProxy?: boolean;
+}
 export function startServer(o: ServerOpts = {}) {
   const store = new Store(o.dataFile ?? null), rooms = new Map<string, Room>(), maxRooms = o.maxRooms ?? 100, started = Date.now();
   const tokens = new Map<string, { room: Room; player: Player }>();
@@ -40,7 +61,20 @@ export function startServer(o: ServerOpts = {}) {
     if (lg?.http(req, res) || cv.http(req, res) || bs.http(req, res) || ar.http(req, res)) return;
     const u = new URL(req.url ?? '/', 'http://x'); const cors = { 'Access-Control-Allow-Origin': o.origins?.length ? o.origins[0] : '*', 'Cache-Control': 'no-store' };
     if (u.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json', ...cors }); res.end(JSON.stringify({ ok: true, v: PROTOCOL_VERSION, rooms: rooms.size, uptime: Math.floor((Date.now() - started) / 1000), results: store.size() })); return; }
-    if (u.pathname === '/leaderboard') { const mode = u.searchParams.get('mode') ?? 'classic', party = u.searchParams.get('party') === '1' ? 1 : 2; const rows = store.list(mode.slice(0, 24), party, Number(u.searchParams.get('limit')) || 20, Number(u.searchParams.get('offset')) || 0); res.writeHead(200, { 'Content-Type': 'application/json', ...cors }); res.end(JSON.stringify({ verified: true, rules: 1, rows: rows.map(r => ({ names: r.names, heroes: r.heroes, won: r.won, seconds: r.seconds, kills: r.kills, score: r.score, at: r.at })) })); return; }
+    if (u.pathname === '/leaderboard') {
+      const mode = u.searchParams.get('mode') ?? 'classic',
+        party = u.searchParams.get('party') === '1' ? 1 : 2;
+      const rows = store.list(mode.slice(0, 24), party, Number(u.searchParams.get('limit')) || 20, Number(u.searchParams.get('offset')) || 0);
+      res.writeHead(200, { 'Content-Type': 'application/json', ...cors });
+      res.end(
+        JSON.stringify({
+          verified: true,
+          rules: 1,
+          rows: rows.map(r => ({ names: r.names, heroes: r.heroes, won: r.won, seconds: r.seconds, kills: r.kills, score: r.score, at: r.at })),
+        }),
+      );
+      return;
+    }
     res.writeHead(404); res.end();
   });
   const send = (c: WsConn, m: ServerMsg) => c.send(JSON.stringify(m));
@@ -94,5 +128,39 @@ export function startServer(o: ServerOpts = {}) {
     for (const r of [...rooms.values()]) if (r.state === 'lobby') { r.idle += cfg.reap; if (r.idle > cfg.lobbyIdle) { for (const p of r.players) p.conn?.close(1000); drop(r); } }
     const t = Date.now(); for (const [k, g] of guesses) if (g.lockedUntil < t && !g.fails.some(x => t - x < cfg.guessWindow)) guesses.delete(k);
   }, cfg.reap); reap.unref?.();
-  return new Promise<{ port: number; close: () => void; rooms: Map<string, Room>; tokens: Map<string, { room: Room; player: Player }>; store: Store; legends: ReturnType<typeof createLegends> | null; convergence: ReturnType<typeof createConvergence>; beasts: ReturnType<typeof createBeasts>; arena: ReturnType<typeof createArena> }>(resolve => http.listen(o.port ?? 2567, () => { const addr = http.address(); resolve({ port: typeof addr === 'object' && addr ? addr.port : 0, legends: lg, convergence: cv, beasts: bs, arena: ar, close: () => { clearInterval(reap); lg?.close(); cv.close(); bs.close(); ar.close(); for (const r of rooms.values()) r.destroy(); http.close(); http.closeAllConnections?.(); }, rooms, tokens, store }); }));
+  return new Promise<{
+    port: number;
+    close: () => void;
+    rooms: Map<string, Room>;
+    tokens: Map<string, { room: Room; player: Player }>;
+    store: Store;
+    legends: ReturnType<typeof createLegends> | null;
+    convergence: ReturnType<typeof createConvergence>;
+    beasts: ReturnType<typeof createBeasts>;
+    arena: ReturnType<typeof createArena>;
+  }>(resolve =>
+    http.listen(o.port ?? 2567, () => {
+      const addr = http.address();
+      resolve({
+        port: typeof addr === 'object' && addr ? addr.port : 0,
+        legends: lg,
+        convergence: cv,
+        beasts: bs,
+        arena: ar,
+        close: () => {
+          clearInterval(reap);
+          lg?.close();
+          cv.close();
+          bs.close();
+          ar.close();
+          for (const r of rooms.values()) r.destroy();
+          http.close();
+          http.closeAllConnections?.();
+        },
+        rooms,
+        tokens,
+        store,
+      });
+    }),
+  );
 }

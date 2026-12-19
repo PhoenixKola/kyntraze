@@ -104,7 +104,27 @@ export class Drill {
   private saves(m: Match, me: { x: number; y: number }, evs: Ev[]) {
     if (this.wait > 0) { this.wait -= 1 / 60; if (this.wait <= 0) { const sx = 520 + this.rng.range(0, 700), sy = 120 + this.rng.range(0, 660); this.fire(m, sx, sy, 30, CY + this.rng.range(-70, 70), 720 + this.rng.range(0, 160)); this.fired = true; } return; }
     if (!this.fired) { this.wait = 1.2; return; }
-    for (const e of evs) { if (e.t === 'touch' && m.players[e.p]?.human) { this.progress++; this.flash = 1; this.fired = false; this.wait = 1.2; this.hint = `Blocked ${this.progress} of ${this.def.target}.`; return; } if (e.t === 'goal') { this.misses++; this.fired = false; this.wait = 2.8; this.hint = `Conceded ${this.misses} of 4.`; if (this.misses >= 4) { this.state = 'failed'; this.hint = 'Four conceded. Try again.'; } return; } }
+    for (const e of evs) {
+      if (e.t === 'touch' && m.players[e.p]?.human) {
+        this.progress++;
+        this.flash = 1;
+        this.fired = false;
+        this.wait = 1.2;
+        this.hint = `Blocked ${this.progress} of ${this.def.target}.`;
+        return;
+      }
+      if (e.t === 'goal') {
+        this.misses++;
+        this.fired = false;
+        this.wait = 2.8;
+        this.hint = `Conceded ${this.misses} of 4.`;
+        if (this.misses >= 4) {
+          this.state = 'failed';
+          this.hint = 'Four conceded. Try again.';
+        }
+        return;
+      }
+    }
     if (Math.hypot(m.core.vx, m.core.vy) < 30) { this.fired = false; this.wait = 0.6; }
     void me;
   }

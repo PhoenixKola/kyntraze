@@ -70,22 +70,149 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   if (screen === 'setup') return <Setup progress={pr} unlockAll={unlockAll} arena={arenaOk} onStart={begin} onBack={() => setScreen('menu')}/>;
   if (screen === 'records') return <>{<Records progress={pr} unlockAll={unlockAll} arena={arenaOk} onArena={a => setSettings({ ...s, arena: a })} onCosmetic={(k, id) => persist({ ...pRef.current, progress: { ...pRef.current.progress, [k]: id } })} onReset={resetNow} onExport={exportNow} onImport={importNow} onBack={() => setScreen('menu')}/>}{toast}</>;
   const loading = !art && !failed, why = failed ? 'The battle art could not be loaded. Go back and try again.' : loading ? 'Loading the battlefield…' : undefined;
-  return <main className="cv-home" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={unlockAll ? '1' : '0'}>
-    <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('key.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
-    <Btn v="quiet" className="cv-home-back" onClick={onExit} data-pad-cancel data-testid="cv-back">‹ {exitLabel.toUpperCase()}</Btn>
-    <header className="cv-home-title"><p className="cv-eyebrow"><i/>KYNTRAZE</p><h1>FRACTURE <strong>CONVERGENCE</strong></h1><p className="cv-tag">Draft your team. Place it on the board. Then watch the fight you built.</p></header>
-    <div className="cv-home-tiles">
-      <button type="button" className="cv-tile play" onClick={() => setScreen('setup')} aria-disabled={why ? true : undefined} data-why={why} data-testid="cv-play" data-pad-default style={{ backgroundImage: `url(${cvArt('home/play.webp')})` }}><span className="shade"/><span className="t"><small>8 CONDUCTORS · ONE POOL</small><b>PLAY TOURNAMENT</b><span>Outlast seven rival conductors. Draft, scout, adapt and converge.</span><em>{pr.played ? `${pr.played} played · best ${pr.best ? ordinal(pr.best) : '–'}` : 'Your first tournament'}</em></span></button>
-      <button type="button" className="cv-tile practice" onClick={() => setScreen('practice')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-practice-btn" style={{ backgroundImage: `url(${cvArt('home/practice.webp')})` }}><span className="shade"/><span className="t"><small>SANDBOX</small><b>PRACTICE LAB</b><span>Build both teams and test a fight. Not a record.</span></span></button>
-      <button type="button" className={`cv-tile academy ${st.done === 0 ? 'new' : ''}`} onClick={() => setScreen('academy')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-academy-btn" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }}><span className="shade"/><span className="t"><small>{st.done === 0 ? 'NEW? START HERE' : `${st.done}/6 COMPLETE`}</small><b>ACADEMY</b><span>Six short lessons on the real board.</span></span></button>
-      <button type="button" className="cv-tile online" onClick={() => setScreen('online')} aria-disabled={!art ? true : undefined} data-why={!art ? why : undefined} data-testid="cv-online-btn" style={{ backgroundImage: `url(${cvArt('home/online.webp')})` }}><span className="shade"/><span className="t"><small>PRIVATE TABLES · UP TO 8 PLAYERS</small><b>PLAY WITH FRIENDS</b><span>Host or join a six-letter table. AI conductors fill the empty chairs.</span>{pr.played > 0 || profile.online.length > 0 ? <em>{profile.online.length ? `${profile.online.length} online table${profile.online.length > 1 ? 's' : ''} played` : 'Online tables are separate from your records'}</em> : null}</span></button>
-    </div>
-    <nav className="cv-home-row" aria-label="More"><Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">COMPENDIUM</Btn><Btn onClick={() => setScreen('records')} data-testid="cv-records-btn">RECORDS</Btn><Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">OPTIONS</Btn></nav>
-    <dl className="cv-record" aria-label="Your record"><div><dt>TOURNAMENTS</dt><dd data-testid="cv-rec-played">{pr.played}</dd></div><div><dt>WINS</dt><dd>{pr.firstPlaces}</dd></div><div><dt>BEST FINISH</dt><dd>{pr.best ? ordinal(pr.best) : '–'}</dd></div><div><dt>BADGES</dt><dd>{pr.badges.length}/12</dd></div></dl>
-    {failed && <p className="cv-warn" role="alert">The battle art could not be loaded. Check your connection and re-enter this mode.</p>}
-    {note && <p className="cv-warn" role="status">{note}</p>}
-    {unlockAll && <p className="cv-chip warn cv-home-unlock">UNLOCK-ALL TEST SAVE · cosmetics only · isolated</p>}
-    {toast}
-    {options && <Modal title="OPTIONS" wide onClose={() => setOptions(false)}><OptionsPanel settings={s} onChange={setSettings}/><div className="cv-modal-actions"><Btn v="primary" onClick={() => setOptions(false)} data-pad-default data-testid="cv-options-done">DONE</Btn></div></Modal>}
-  </main>;
+  return (
+    <main className="cv-home" data-testid="cv-menu" aria-label="Fracture Convergence" data-unlock={unlockAll ? '1' : '0'}>
+      <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('key.webp')})` }} aria-hidden="true" />
+      <div className="cv-menu-shade" aria-hidden="true" />
+      <Btn v="quiet" className="cv-home-back" onClick={onExit} data-pad-cancel data-testid="cv-back">
+        ‹ {exitLabel.toUpperCase()}
+      </Btn>
+      <header className="cv-home-title">
+        <p className="cv-eyebrow">
+          <i />
+          KYNTRAZE
+        </p>
+        <h1>
+          FRACTURE <strong>CONVERGENCE</strong>
+        </h1>
+        <p className="cv-tag">Draft your team. Place it on the board. Then watch the fight you built.</p>
+      </header>
+      <div className="cv-home-tiles">
+        <button
+          type="button"
+          className="cv-tile play"
+          onClick={() => setScreen('setup')}
+          aria-disabled={why ? true : undefined}
+          data-why={why}
+          data-testid="cv-play"
+          data-pad-default
+          style={{ backgroundImage: `url(${cvArt('home/play.webp')})` }}
+        >
+          <span className="shade" />
+          <span className="t">
+            <small>8 CONDUCTORS · ONE POOL</small>
+            <b>PLAY TOURNAMENT</b>
+            <span>Outlast seven rival conductors. Draft, scout, adapt and converge.</span>
+            <em>{pr.played ? `${pr.played} played · best ${pr.best ? ordinal(pr.best) : '–'}` : 'Your first tournament'}</em>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="cv-tile practice"
+          onClick={() => setScreen('practice')}
+          aria-disabled={!art ? true : undefined}
+          data-why={!art ? why : undefined}
+          data-testid="cv-practice-btn"
+          style={{ backgroundImage: `url(${cvArt('home/practice.webp')})` }}
+        >
+          <span className="shade" />
+          <span className="t">
+            <small>SANDBOX</small>
+            <b>PRACTICE LAB</b>
+            <span>Build both teams and test a fight. Not a record.</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className={`cv-tile academy ${st.done === 0 ? 'new' : ''}`}
+          onClick={() => setScreen('academy')}
+          aria-disabled={!art ? true : undefined}
+          data-why={!art ? why : undefined}
+          data-testid="cv-academy-btn"
+          style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }}
+        >
+          <span className="shade" />
+          <span className="t">
+            <small>{st.done === 0 ? 'NEW? START HERE' : `${st.done}/6 COMPLETE`}</small>
+            <b>ACADEMY</b>
+            <span>Six short lessons on the real board.</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="cv-tile online"
+          onClick={() => setScreen('online')}
+          aria-disabled={!art ? true : undefined}
+          data-why={!art ? why : undefined}
+          data-testid="cv-online-btn"
+          style={{ backgroundImage: `url(${cvArt('home/online.webp')})` }}
+        >
+          <span className="shade" />
+          <span className="t">
+            <small>PRIVATE TABLES · UP TO 8 PLAYERS</small>
+            <b>PLAY WITH FRIENDS</b>
+            <span>Host or join a six-letter table. AI conductors fill the empty chairs.</span>
+            {pr.played > 0 || profile.online.length > 0 ? (
+              <em>
+                {profile.online.length
+                  ? `${profile.online.length} online table${profile.online.length > 1 ? 's' : ''} played`
+                  : 'Online tables are separate from your records'}
+              </em>
+            ) : null}
+          </span>
+        </button>
+      </div>
+      <nav className="cv-home-row" aria-label="More">
+        <Btn onClick={() => setScreen('compendium')} data-testid="cv-compendium-btn">
+          COMPENDIUM
+        </Btn>
+        <Btn onClick={() => setScreen('records')} data-testid="cv-records-btn">
+          RECORDS
+        </Btn>
+        <Btn onClick={() => setOptions(true)} data-testid="cv-options-btn">
+          OPTIONS
+        </Btn>
+      </nav>
+      <dl className="cv-record" aria-label="Your record">
+        <div>
+          <dt>TOURNAMENTS</dt>
+          <dd data-testid="cv-rec-played">{pr.played}</dd>
+        </div>
+        <div>
+          <dt>WINS</dt>
+          <dd>{pr.firstPlaces}</dd>
+        </div>
+        <div>
+          <dt>BEST FINISH</dt>
+          <dd>{pr.best ? ordinal(pr.best) : '–'}</dd>
+        </div>
+        <div>
+          <dt>BADGES</dt>
+          <dd>{pr.badges.length}/12</dd>
+        </div>
+      </dl>
+      {failed && (
+        <p className="cv-warn" role="alert">
+          The battle art could not be loaded. Check your connection and re-enter this mode.
+        </p>
+      )}
+      {note && (
+        <p className="cv-warn" role="status">
+          {note}
+        </p>
+      )}
+      {unlockAll && <p className="cv-chip warn cv-home-unlock">UNLOCK-ALL TEST SAVE · cosmetics only · isolated</p>}
+      {toast}
+      {options && (
+        <Modal title="OPTIONS" wide onClose={() => setOptions(false)}>
+          <OptionsPanel settings={s} onChange={setSettings} />
+          <div className="cv-modal-actions">
+            <Btn v="primary" onClick={() => setOptions(false)} data-pad-default data-testid="cv-options-done">
+              DONE
+            </Btn>
+          </div>
+        </Modal>
+      )}
+    </main>
+  );
 }

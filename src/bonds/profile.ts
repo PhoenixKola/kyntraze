@@ -1,4 +1,6 @@
-/** BondProfileV1: the shared, additive bond namespace (its own storage keys, separate from every game's save). Normal, ?unlock=all and dev-QA runs use three isolated stores; a corrupt store is stashed and the last good backup restored; export/import is an explicit action that merges by maximum and never resets anything. Progress is LOCAL: it cannot be trusted across computers and online play never writes it. */
+/** BondProfileV1: the shared, additive bond namespace (its own storage keys, separate from every game's save). Normal, ?unlock=all and dev-QA runs use
+ * three isolated stores; a corrupt store is stashed and the last good backup restored; export/import is an explicit action that merges by maximum and
+ * never resets anything. Progress is LOCAL: it cannot be trusted across computers and online play never writes it. */
 import { profileKey } from '../core/profileStore';
 import { browserKV, type KV } from '../nexus/save/profile';
 import { BOND_RULES, TRIAL_IDS, type BondStage, type TrialId, companionIds, isCompanionId } from './model';
@@ -6,7 +8,15 @@ import { artOf } from './arts';
 
 export const BOND_KEY = 'kyntraze-bonds-v1', BOND_QA_KEY = 'kyntraze-bonds-v1-qa', BOND_UNLOCK_KEY = 'kyntraze-bonds-v1-unlockall', BOND_LIMIT = 12000;
 export interface BondCounters { merges: number; best: number }
-export interface CompanionBond { /** distinct bosses defeated together, newest last (bounded) */ foes: string[]; stage: BondStage; trials: Partial<Record<TrialId, true>>; counters: BondCounters; /** the body the owner chose to show (never above the owned stage) */ look: BondStage; /** the chosen Bond Art, or null for the original behaviour */ art: string | null; /** growth ceremonies already played */ ceremony: { 2?: true; 3?: true } }
+export interface CompanionBond {
+  /** distinct bosses defeated together, newest last (bounded) */ foes: string[];
+  stage: BondStage;
+  trials: Partial<Record<TrialId, true>>;
+  counters: BondCounters;
+  /** the body the owner chose to show (never above the owned stage) */ look: BondStage;
+  /** the chosen Bond Art, or null for the original behaviour */ art: string | null;
+  /** growth ceremonies already played */ ceremony: { 2?: true; 3?: true };
+}
 export interface BondProfile { v: 1; c: Record<string, CompanionBond>; /** deduplication ledger of finalised events, newest last, bounded */ ledger: string[]; /** which milestones came from the existing save when first imported */ imported: string[]; /** a Bond Art banner / tutorial flag */ seen: { intro?: true } }
 export const blankBond = (): CompanionBond => ({ foes: [], stage: 1, trials: {}, counters: { merges: 0, best: 0 }, look: 1, art: null, ceremony: {} });
 export const blankProfile = (): BondProfile => ({ v: 1, c: {}, ledger: [], imported: [], seen: {} });

@@ -38,7 +38,24 @@ export class KaiIgnition {
     // one outward pressure accent at the commit
     this.fx(KX.shock, x, g + 3, { depth: 4.38, life: first ? 0.42 : 0.3, tint: ST.mid, s0: 0.15, s1: (170 * k * s) / 124, sy: 0.5, a0: 0.9, a1: 0, delay: first ? 0.14 : 0.08 });
     // embers lift and settle quickly
-    if (!calm) for (let j = 0; j < (first ? 18 : 6); j++) { const a = rnd() * Math.PI * 2, r = (10 + rnd() * 26) * k; this.fx(KX.spark, x + Math.cos(a) * r, g + Math.sin(a) * r * 0.4, { depth: rnd() < 0.5 ? 9.66 : 5.8, life: 0.55 + rnd() * 0.3, tint: j % 3 ? ST.hot : ST.accent, vx: Math.cos(a) * 30, vy: -(150 + rnd() * 120) * s, ay: 420, s0: 0.42, s1: 0.08, a0: 1, a1: 0, delay: 0.12 + rnd() * 0.18 }); }
+    if (!calm)
+      for (let j = 0; j < (first ? 18 : 6); j++) {
+        const a = rnd() * Math.PI * 2,
+          r = (10 + rnd() * 26) * k;
+        this.fx(KX.spark, x + Math.cos(a) * r, g + Math.sin(a) * r * 0.4, {
+          depth: rnd() < 0.5 ? 9.66 : 5.8,
+          life: 0.55 + rnd() * 0.3,
+          tint: j % 3 ? ST.hot : ST.accent,
+          vx: Math.cos(a) * 30,
+          vy: -(150 + rnd() * 120) * s,
+          ay: 420,
+          s0: 0.42,
+          s1: 0.08,
+          a0: 1,
+          a1: 0,
+          delay: 0.12 + rnd() * 0.18,
+        });
+      }
     this.shake = Math.max(this.shake, calm ? 0 : first ? 0.0035 : 0.002);
   }
   clear() { this.pool.clear(); }

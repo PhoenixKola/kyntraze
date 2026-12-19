@@ -83,7 +83,24 @@ export function ensureKaiTextures(scene: Phaser.Scene) {
   // space slit: a very thin lens with tapered ends
   make(scene, KX.seam, 128, 16, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, rgba(0)); g.addColorStop(0.2, rgba(1)); g.addColorStop(0.8, rgba(1)); g.addColorStop(1, rgba(0)); c.fillStyle = g; c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(64, 2.5, 128, 8); c.quadraticCurveTo(64, 13.5, 0, 8); c.fill(); });
   // three tapered spiral arms around an empty centre
-  make(scene, KX.spiral, 256, 256, (c) => { c.lineCap = 'round'; for (let arm = 0; arm < 3; arm++) for (let i = 0; i < 60; i++) { const u = i / 60, a = arm * TAU / 3 + u * 4.2, r = 26 + u * 96, a2 = a + 4.2 / 60, r2 = 26 + (u + 1 / 60) * 96, k = Math.sin(Math.PI * u); c.strokeStyle = rgba(0.95 * k); c.lineWidth = 1 + 7 * k * (1 - u * 0.5); c.beginPath(); c.moveTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); c.lineTo(128 + Math.cos(a2) * r2, 128 + Math.sin(a2) * r2); c.stroke(); } });
+  make(scene, KX.spiral, 256, 256, c => {
+    c.lineCap = 'round';
+    for (let arm = 0; arm < 3; arm++)
+      for (let i = 0; i < 60; i++) {
+        const u = i / 60,
+          a = (arm * TAU) / 3 + u * 4.2,
+          r = 26 + u * 96,
+          a2 = a + 4.2 / 60,
+          r2 = 26 + (u + 1 / 60) * 96,
+          k = Math.sin(Math.PI * u);
+        c.strokeStyle = rgba(0.95 * k);
+        c.lineWidth = 1 + 7 * k * (1 - u * 0.5);
+        c.beginPath();
+        c.moveTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r);
+        c.lineTo(128 + Math.cos(a2) * r2, 128 + Math.sin(a2) * r2);
+        c.stroke();
+      }
+  });
   // lens: two fine concentric rings and a faint inner veil
   make(scene, KX.lens, 256, 256, (c) => { radial(c, 128, 128, 120, [[0, 0], [0.7, 0.04], [0.98, 0.16], [1, 0]]); ringStroke(c, 128, 128, 120, 2.2, 1); ringStroke(c, 128, 128, 108, 1.2, 0.6); ringStroke(c, 128, 128, 120, 7, 0.14); });
   // shock ring: a crisp outer front with a soft wake inside it
@@ -99,12 +116,47 @@ export function ensureKaiTextures(scene: Phaser.Scene) {
   // a curved band across a sphere (half ellipse, fading ends): rotated / squashed it reads as an internal energy band following curvature
   make(scene, KX.band, 128, 128, (c) => { c.save(); c.translate(64, 64); c.scale(1, 0.38); taperArc(c, 0, 0, 58, 0.15, Math.PI - 0.15, 5, 0.9, 30); c.restore(); });
   // solar seal: rim, eight molten seams, an inner ring
-  make(scene, KX.seal, 256, 256, (c) => { ringStroke(c, 128, 128, 120, 2.6, 1); ringStroke(c, 128, 128, 120, 9, 0.16); ringStroke(c, 128, 128, 46, 1.6, 0.7); c.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.2; for (let k = 0; k < 10; k++) { const u0 = k / 10, u1 = (k + 1) / 10, r0 = 52 + u0 * 62, r1 = 52 + u1 * 62, w = Math.sin(Math.PI * (u0 + u1) / 2); c.strokeStyle = rgba(0.85 * w); c.lineWidth = 0.8 + 3.2 * w; c.beginPath(); c.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0); c.lineTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1); c.stroke(); } } });
+  make(scene, KX.seal, 256, 256, c => {
+    ringStroke(c, 128, 128, 120, 2.6, 1);
+    ringStroke(c, 128, 128, 120, 9, 0.16);
+    ringStroke(c, 128, 128, 46, 1.6, 0.7);
+    c.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8 + 0.2;
+      for (let k = 0; k < 10; k++) {
+        const u0 = k / 10,
+          u1 = (k + 1) / 10,
+          r0 = 52 + u0 * 62,
+          r1 = 52 + u1 * 62,
+          w = Math.sin((Math.PI * (u0 + u1)) / 2);
+        c.strokeStyle = rgba(0.85 * w);
+        c.lineWidth = 0.8 + 3.2 * w;
+        c.beginPath();
+        c.moveTo(128 + Math.cos(a) * r0, 128 + Math.sin(a) * r0);
+        c.lineTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1);
+        c.stroke();
+      }
+    }
+  });
   // furnace etch: a segmented boundary (24 plates), twelve tapered radial seams, an inner collar
   make(scene, KX.furnace, 512, 512, (c) => {
     for (let i = 0; i < 24; i++) { const a = i * TAU / 24; ringStroke(c, 256, 256, 248, 3.2, 1, a + 0.025, a + TAU / 24 - 0.025); ringStroke(c, 256, 256, 248, 10, 0.14, a + 0.025, a + TAU / 24 - 0.025); }
     ringStroke(c, 256, 256, 226, 1.2, 0.45); ringStroke(c, 256, 256, 82, 2, 0.8); ringStroke(c, 256, 256, 82, 8, 0.15);
-    c.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + (hash(i) - 0.5) * 0.12; for (let k = 0; k < 14; k++) { const u0 = k / 14, u1 = (k + 1) / 14, w = Math.sin(Math.PI * (u0 + u1) / 2), j = (hash(i * 31 + k) - 0.5) * 0.05; c.strokeStyle = rgba(0.9 * w); c.lineWidth = 0.8 + 4 * w; c.beginPath(); c.moveTo(256 + Math.cos(a + j) * (92 + u0 * 140), 256 + Math.sin(a + j) * (92 + u0 * 140)); c.lineTo(256 + Math.cos(a) * (92 + u1 * 140), 256 + Math.sin(a) * (92 + u1 * 140)); c.stroke(); } }
+    c.lineCap = 'round'; for (let i = 0; i < 12; i++) {
+      const a = (i * TAU) / 12 + (hash(i) - 0.5) * 0.12;
+      for (let k = 0; k < 14; k++) {
+        const u0 = k / 14,
+          u1 = (k + 1) / 14,
+          w = Math.sin((Math.PI * (u0 + u1)) / 2),
+          j = (hash(i * 31 + k) - 0.5) * 0.05;
+        c.strokeStyle = rgba(0.9 * w);
+        c.lineWidth = 0.8 + 4 * w;
+        c.beginPath();
+        c.moveTo(256 + Math.cos(a + j) * (92 + u0 * 140), 256 + Math.sin(a + j) * (92 + u0 * 140));
+        c.lineTo(256 + Math.cos(a) * (92 + u1 * 140), 256 + Math.sin(a) * (92 + u1 * 140));
+        c.stroke();
+      }
+    }
   });
   // a clean glass shard (long thin triangle)
   make(scene, KX.shard, 32, 16, (c) => { const g = c.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, rgba(0.2)); g.addColorStop(1, rgba(1)); c.fillStyle = g; c.beginPath(); c.moveTo(0, 6); c.lineTo(31, 8); c.lineTo(0, 10); c.closePath(); c.fill(); });
@@ -113,11 +165,46 @@ export function ensureKaiTextures(scene: Phaser.Scene) {
   // a short soft wisp (aura flow), pointing up
   make(scene, KX.wisp, 32, 96, (c) => { c.beginPath(); c.moveTo(16, 94); c.bezierCurveTo(4, 70, 22, 46, 12, 22); c.bezierCurveTo(10, 12, 16, 6, 18, 0); c.bezierCurveTo(26, 22, 30, 50, 24, 74); c.bezierCurveTo(22, 86, 20, 92, 16, 94); const g = c.createLinearGradient(0, 96, 0, 0); g.addColorStop(0, rgba(0)); g.addColorStop(0.3, rgba(0.75)); g.addColorStop(1, rgba(0)); c.fillStyle = g; c.fill(); });
   // ground fracture: a few branching cracks from the centre
-  make(scene, KX.fracture, 256, 256, (c) => { c.lineCap = 'round'; for (let i = 0; i < 7; i++) { let a = i * TAU / 7 + hash(i) * 0.5, x = 128, y = 128; for (let k = 0; k < 9; k++) { const L = 8 + hash(i * 13 + k) * 10, w = 2.6 * (1 - k / 9) + 0.5; a += (hash(i * 7 + k * 3) - 0.5) * 0.7; const nx = x + Math.cos(a) * L, ny = y + Math.sin(a) * L; c.strokeStyle = rgba(0.9 - k * 0.07); c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(nx, ny); c.stroke(); x = nx; y = ny; } } });
+  make(scene, KX.fracture, 256, 256, c => {
+    c.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      let a = (i * TAU) / 7 + hash(i) * 0.5,
+        x = 128,
+        y = 128;
+      for (let k = 0; k < 9; k++) {
+        const L = 8 + hash(i * 13 + k) * 10,
+          w = 2.6 * (1 - k / 9) + 0.5;
+        a += (hash(i * 7 + k * 3) - 0.5) * 0.7;
+        const nx = x + Math.cos(a) * L,
+          ny = y + Math.sin(a) * L;
+        c.strokeStyle = rgba(0.9 - k * 0.07);
+        c.lineWidth = w;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(nx, ny);
+        c.stroke();
+        x = nx;
+        y = ny;
+      }
+    }
+  });
   // taper: wide and bright at the origin, narrowing to a point at +x
   make(scene, KX.wedge, 128, 32, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, rgba(0)); g.addColorStop(0.08, rgba(0.9)); g.addColorStop(0.6, rgba(0.35)); g.addColorStop(1, rgba(0)); c.fillStyle = g; c.beginPath(); c.moveTo(0, 2); c.quadraticCurveTo(70, 10, 128, 16); c.quadraticCurveTo(70, 22, 0, 30); c.closePath(); c.fill(); });
   // dashed fine line (tiles horizontally): a secondary envelope, never a hit edge
-  make(scene, KX.dash, 32, 8, (c) => { for (let y = 0; y < 8; y++) { const d = Math.abs(y + 0.5 - 4); const a = d < 0.9 ? 1 : 0.3 * Math.exp(-((d - 0.9) ** 2) / 1.5); const g = c.createLinearGradient(0, 0, 32, 0); g.addColorStop(0, rgba(0)); g.addColorStop(0.15, rgba(a)); g.addColorStop(0.5, rgba(a)); g.addColorStop(0.65, rgba(0)); g.addColorStop(1, rgba(0)); c.fillStyle = g; c.fillRect(0, y, 32, 1); } });
+  make(scene, KX.dash, 32, 8, c => {
+    for (let y = 0; y < 8; y++) {
+      const d = Math.abs(y + 0.5 - 4);
+      const a = d < 0.9 ? 1 : 0.3 * Math.exp(-((d - 0.9) ** 2) / 1.5);
+      const g = c.createLinearGradient(0, 0, 32, 0);
+      g.addColorStop(0, rgba(0));
+      g.addColorStop(0.15, rgba(a));
+      g.addColorStop(0.5, rgba(a));
+      g.addColorStop(0.65, rgba(0));
+      g.addColorStop(1, rgba(0));
+      c.fillStyle = g;
+      c.fillRect(0, y, 32, 1);
+    }
+  });
   // beam cross-section (tiles horizontally): a narrow hot core inside a soft envelope
   make(scene, KX.beam, 32, 64, (c) => { for (let y = 0; y < 64; y++) { const v = (y + 0.5) / 32 - 1; c.fillStyle = rgba(0.85 * Math.exp(-((v / 0.16) ** 2)) + 0.4 * Math.exp(-((v / 0.55) ** 2)) * (1 - v * v)); c.fillRect(0, y, 32, 1); } });
   // Silver Rift only (Target C3). Cross-sections tile along the ray; v = -1..1 maps exactly onto the sim's full width, so nothing bright lies outside it.

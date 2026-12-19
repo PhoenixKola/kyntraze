@@ -4,7 +4,32 @@ import { COSMETICS } from '../b22/cosmetics';
 import { odysseyFacts } from '../odyssey/facts';
 import { finish, leave, mk } from './b55util';
 
-const base = (id: string, over: Partial<B22RunResult> = {}): B22RunResult => ({ runId: id, mode: 'odyssey', hero: 'kai', arena: 'seam', party: 1, won: true, seconds: 2400, kills: 300, level: 20, score: 12345, cycle: 0, counters: {}, relics: [], branches: [], legends: [], bosses: [], odyssey: { route: 'gloam>aetherfall>paradox>relay_pulses', mod: 'relay_pulses', archive: false, guardians: ['warden', 'castellan', 'regent', 'sovereign'], lore: ['fragment:gloam'] }, ...over });
+const base = (id: string, over: Partial<B22RunResult> = {}): B22RunResult => ({
+  runId: id,
+  mode: 'odyssey',
+  hero: 'kai',
+  arena: 'seam',
+  party: 1,
+  won: true,
+  seconds: 2400,
+  kills: 300,
+  level: 20,
+  score: 12345,
+  cycle: 0,
+  counters: {},
+  relics: [],
+  branches: [],
+  legends: [],
+  bosses: [],
+  odyssey: {
+    route: 'gloam>aetherfall>paradox>relay_pulses',
+    mod: 'relay_pulses',
+    archive: false,
+    guardians: ['warden', 'castellan', 'regent', 'sovereign'],
+    lore: ['fragment:gloam'],
+  },
+  ...over,
+});
 
 describe('B55 Odyssey save block', () => {
   it('is additive: an old save without it migrates to a blank block, and migrating twice changes nothing', () => {

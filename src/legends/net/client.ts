@@ -25,7 +25,16 @@ export function checkServer(raw: string): { ok: true; url: string } | { ok: fals
   if (u.pathname === '/' || u.pathname === '') u.pathname = LEGENDS_PATH; u.hash = '';
   return { ok: true, url: u.toString() };
 }
-const WORDS: Record<string, string> = { version: 'This server runs a different Legends protocol. Update the game (or the server) so they match.', content: 'This server has a different card pool or rules. Update the game (or the server) so they match.', no_room: 'No table has that code. Check it and try again.', room_full: 'That table is already full.', locked: 'Too many wrong codes. Wait a couple of minutes.', server_full: 'The server has no free tables right now.', origin: 'The server does not allow this page to connect.', rate_limit: 'You are sending too fast.' };
+const WORDS: Record<string, string> = {
+  version: 'This server runs a different Legends protocol. Update the game (or the server) so they match.',
+  content: 'This server has a different card pool or rules. Update the game (or the server) so they match.',
+  no_room: 'No table has that code. Check it and try again.',
+  room_full: 'That table is already full.',
+  locked: 'Too many wrong codes. Wait a couple of minutes.',
+  server_full: 'The server has no free tables right now.',
+  origin: 'The server does not allow this page to connect.',
+  rate_limit: 'You are sending too fast.',
+};
 
 export interface DuelFeed { start(m: Extract<ServerMsg, { t: 'start' }>): void; update(m: Extract<ServerMsg, { t: 'update' }>): void; sync(m: Extract<ServerMsg, { t: 'sync' }>): void; over(m: Extract<ServerMsg, { t: 'over' }>): void; link(l: Link, foe: boolean): void }
 export class LegendsNet {

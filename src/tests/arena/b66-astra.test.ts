@@ -5,7 +5,30 @@ import { Match } from '../../arena/core/sim';
 import { Bot } from '../../arena/core/bot';
 import { DT, FIELD, NO_INPUT, PRESS, type Input, type MatchCfg } from '../../arena/core/types';
 
-const cfg = (seed = 7, mode: '1v1' | '3v3' = '1v1'): MatchCfg => ({ mode, seats: mode === '1v1' ? [{ team: 0, hero: 'astra', name: 'Astra', human: true }, { team: 1, hero: 'kai', name: 'Foe', human: false }] : [{ team: 0, hero: 'astra', name: 'A', human: true }, { team: 0, hero: 'ren', name: 'B', human: false }, { team: 0, hero: 'sora', name: 'C', human: false }, { team: 1, hero: 'astra', name: 'D', human: false }, { team: 1, hero: 'kai', name: 'E', human: false }, { team: 1, hero: 'vex', name: 'F', human: false }], seed, duration: 300, overtime: 120, goalLimit: 0, cup: false, practice: false } as unknown as MatchCfg);
+const cfg = (seed = 7, mode: '1v1' | '3v3' = '1v1'): MatchCfg =>
+  ({
+    mode,
+    seats:
+      mode === '1v1'
+        ? [
+            { team: 0, hero: 'astra', name: 'Astra', human: true },
+            { team: 1, hero: 'kai', name: 'Foe', human: false },
+          ]
+        : [
+            { team: 0, hero: 'astra', name: 'A', human: true },
+            { team: 0, hero: 'ren', name: 'B', human: false },
+            { team: 0, hero: 'sora', name: 'C', human: false },
+            { team: 1, hero: 'astra', name: 'D', human: false },
+            { team: 1, hero: 'kai', name: 'E', human: false },
+            { team: 1, hero: 'vex', name: 'F', human: false },
+          ],
+    seed,
+    duration: 300,
+    overtime: 120,
+    goalLimit: 0,
+    cup: false,
+    practice: false,
+  }) as unknown as MatchCfg;
 const idle = (m: Match): Input[] => m.players.map(() => NO_INPUT);
 const live = (seed = 7) => { const m = new Match(cfg(seed)); while (m.phase !== 'live') m.step(idle(m)); return m; };
 const press = (m: Match, p: number, k: number, aim: [number, number] = [1, 0]) => { const i = idle(m); i[p] = { ...NO_INPUT, press: k, ax: aim[0], ay: aim[1] }; m.step(i); };

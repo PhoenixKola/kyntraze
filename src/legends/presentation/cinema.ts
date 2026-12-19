@@ -30,7 +30,22 @@ export class Cinema {
     const quad = (y: number, h: number, colour: number, a: number) => { band.fillStyle(colour, a).fillPoints([new Phaser.Math.Vector2(0, y + 34), new Phaser.Math.Vector2(SW, y - 34), new Phaser.Math.Vector2(SW, y - 34 + h), new Phaser.Math.Vector2(0, y + 34 + h)], true); };
     quad(224, 232, 0x07040f, 0.97); quad(220, 5, tint, 1); quad(456, 5, tint, 1); band.setAlpha(0);
     const art = cards.filter(c => this.sc.textures.exists(`lg-card-${c}`)).map((c, i) => keep(this.sc.add.image(i ? SW + 200 : -200, 340, `lg-card-${c}`).setDepth(92).setDisplaySize(250, 250).setAngle(i ? 3 : -3)));
-    const name = keep(this.sc.add.text(SW / 2, 342, title.toUpperCase(), { fontFamily: 'Bahnschrift, Segoe UI, Arial, sans-serif', fontSize: cards.length > 1 ? '38px' : '48px', fontStyle: 'bold italic', color: '#ffffff', stroke: `#${tint.toString(16).padStart(6, '0')}`, strokeThickness: 8, align: 'center', wordWrap: { width: cards.length > 1 ? 520 : 760 } }).setOrigin(0.5).setDepth(93).setAlpha(0));
+    const name = keep(
+      this.sc.add
+        .text(SW / 2, 342, title.toUpperCase(), {
+          fontFamily: 'Bahnschrift, Segoe UI, Arial, sans-serif',
+          fontSize: cards.length > 1 ? '38px' : '48px',
+          fontStyle: 'bold italic',
+          color: '#ffffff',
+          stroke: `#${tint.toString(16).padStart(6, '0')}`,
+          strokeThickness: 8,
+          align: 'center',
+          wordWrap: { width: cards.length > 1 ? 520 : 760 },
+        })
+        .setOrigin(0.5)
+        .setDepth(93)
+        .setAlpha(0),
+    );
     const places = art.length > 1 ? [250, SW - 250] : [330];
     if (art.length === 1) name.setX(800);
     void this.sc.tw(band, { alpha: 1 }, 140);
@@ -46,11 +61,59 @@ export class Cinema {
     const spots: Point[] = targets.length ? targets.map(a => a.chest) : [{ x: SW / 2, y: feetAt((side === 0 ? 1 : 0) as Side, 2).y - 40 }];
     for (const move of show.moves) {
       if (this.sc.skipping) return;
-      if (move === 'charge') { lgCue('charge'); for (let i = 0; i < (this.calm ? 6 : 22); i++) { const a = i * 2.4, p = this.sc.add.image(from.x + Math.cos(a) * 150, from.y + Math.sin(a) * 110, 'lg-orb').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(86).setScale(0.7); this.sc.fade(p, { x: from.x, y: from.y, scale: 0.15, alpha: { from: 1, to: 0.4 } }, 420 + (i % 4) * 50); } this.sc.ring(from, tint, 190, 190); await this.sc.wait(440); }
-      else if (move === 'flare') { lgCue(show.cue); for (const at of spots) { const g = this.sc.add.graphics().setPosition(at.x, at.y).setDepth(89).setBlendMode(Phaser.BlendModes.ADD); g.fillStyle(0xffffff, 1).fillCircle(0, 0, 14); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, len = k % 2 ? 60 : 130; g.lineStyle(k % 2 ? 3 : 6, tint, 0.95).lineBetween(0, 0, Math.cos(a) * len, Math.sin(a) * len); } g.setScale(0.3); this.sc.fade(g, { scale: 1.25, alpha: 0, angle: 35 }, 520); } this.sc.shake(0.012, 300); await this.sc.wait(280); }
-      else if (move === 'pillars') { for (const [i, at] of spots.entries()) { lgCue(show.cue, 0.8); const g = this.sc.add.graphics().setDepth(88).setBlendMode(Phaser.BlendModes.ADD); g.fillStyle(tint, 0.35).fillRect(at.x - 34, 0, 68, at.y + 40).fillStyle(tint, 0.8).fillRect(at.x - 15, 0, 30, at.y + 40).fillStyle(0xffffff, 1).fillRect(at.x - 5, 0, 10, at.y + 40); this.sc.fade(g, { alpha: 0 }, 460); this.sc.burst({ x: at.x, y: at.y + 40 }, tint, 12, 70); if (i < spots.length - 1) await this.sc.wait(110); } this.sc.shake(0.01, 260); await this.sc.wait(260); }
-      else if (move === 'cut') { lgCue('cut'); const wide = card === 'vex_horizon' || card === 'sora_horizon_link'; for (const at of wide ? [{ x: SW / 2, y: spots[0].y }] : spots) { const half = wide ? SW : 110, tilt = wide ? 0 : 70, g = this.sc.add.graphics().setPosition(at.x, at.y).setDepth(89).setBlendMode(Phaser.BlendModes.ADD); g.lineStyle(18, tint, 0.45).lineBetween(-half, tilt, half, -tilt).lineStyle(6, 0xffffff, 1).lineBetween(-half, tilt, half, -tilt); g.setScale(0.05, 1); void this.sc.tw(g, { scaleX: 1 }, 150, 'Cubic.easeOut').then(() => this.sc.fade(g, { alpha: 0, scaleY: 2.6 }, 380)); } await this.sc.wait(230); this.sc.shake(0.012, 260); await this.sc.wait(240); }
-      else if (move === 'converge') { lgCue('charge', 0.8); for (const at of spots) for (let i = 0; i < (this.calm ? 4 : 9); i++) { const a = (i / 9) * Math.PI * 2, p = this.sc.add.image(at.x + Math.cos(a) * 170, at.y + Math.sin(a) * 130, 'lg-orb').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(87).setScale(1.3); this.sc.fade(p, { x: at.x, y: at.y, scale: 0.3, alpha: { from: 1, to: 0.5 } }, 460); } await this.sc.wait(450); for (const at of spots) { this.sc.ring(at, tint, 170, 170); this.sc.burst(at, tint, 16, 80); } lgCue(show.cue); await this.sc.wait(200); }
+      if (move === 'charge') { lgCue('charge'); for (let i = 0; i < (this.calm ? 6 : 22); i++) {
+        const a = i * 2.4,
+          p = this.sc.add
+            .image(from.x + Math.cos(a) * 150, from.y + Math.sin(a) * 110, 'lg-orb')
+            .setTint(tint)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setDepth(86)
+            .setScale(0.7);
+        this.sc.fade(p, { x: from.x, y: from.y, scale: 0.15, alpha: { from: 1, to: 0.4 } }, 420 + (i % 4) * 50);
+      } this.sc.ring(from, tint, 190, 190); await this.sc.wait(440); }
+      else if (move === 'flare') { lgCue(show.cue); for (const at of spots) {
+        const g = this.sc.add.graphics().setPosition(at.x, at.y).setDepth(89).setBlendMode(Phaser.BlendModes.ADD);
+        g.fillStyle(0xffffff, 1).fillCircle(0, 0, 14);
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2,
+            len = k % 2 ? 60 : 130;
+          g.lineStyle(k % 2 ? 3 : 6, tint, 0.95).lineBetween(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+        }
+        g.setScale(0.3);
+        this.sc.fade(g, { scale: 1.25, alpha: 0, angle: 35 }, 520);
+      } this.sc.shake(0.012, 300); await this.sc.wait(280); }
+      else if (move === 'pillars') { for (const [i, at] of spots.entries()) {
+        lgCue(show.cue, 0.8);
+        const g = this.sc.add.graphics().setDepth(88).setBlendMode(Phaser.BlendModes.ADD);
+        g.fillStyle(tint, 0.35)
+          .fillRect(at.x - 34, 0, 68, at.y + 40)
+          .fillStyle(tint, 0.8)
+          .fillRect(at.x - 15, 0, 30, at.y + 40)
+          .fillStyle(0xffffff, 1)
+          .fillRect(at.x - 5, 0, 10, at.y + 40);
+        this.sc.fade(g, { alpha: 0 }, 460);
+        this.sc.burst({ x: at.x, y: at.y + 40 }, tint, 12, 70);
+        if (i < spots.length - 1) await this.sc.wait(110);
+      } this.sc.shake(0.01, 260); await this.sc.wait(260); }
+      else if (move === 'cut') { lgCue('cut'); const wide = card === 'vex_horizon' || card === 'sora_horizon_link'; for (const at of wide ? [{ x: SW / 2, y: spots[0].y }] : spots) {
+        const half = wide ? SW : 110,
+          tilt = wide ? 0 : 70,
+          g = this.sc.add.graphics().setPosition(at.x, at.y).setDepth(89).setBlendMode(Phaser.BlendModes.ADD);
+        g.lineStyle(18, tint, 0.45).lineBetween(-half, tilt, half, -tilt).lineStyle(6, 0xffffff, 1).lineBetween(-half, tilt, half, -tilt);
+        g.setScale(0.05, 1);
+        void this.sc.tw(g, { scaleX: 1 }, 150, 'Cubic.easeOut').then(() => this.sc.fade(g, { alpha: 0, scaleY: 2.6 }, 380));
+      } await this.sc.wait(230); this.sc.shake(0.012, 260); await this.sc.wait(240); }
+      else if (move === 'converge') { lgCue('charge', 0.8); for (const at of spots)
+        for (let i = 0; i < (this.calm ? 4 : 9); i++) {
+          const a = (i / 9) * Math.PI * 2,
+            p = this.sc.add
+              .image(at.x + Math.cos(a) * 170, at.y + Math.sin(a) * 130, 'lg-orb')
+              .setTint(tint)
+              .setBlendMode(Phaser.BlendModes.ADD)
+              .setDepth(87)
+              .setScale(1.3);
+          this.sc.fade(p, { x: at.x, y: at.y, scale: 0.3, alpha: { from: 1, to: 0.5 } }, 460);
+        } await this.sc.wait(450); for (const at of spots) { this.sc.ring(at, tint, 170, 170); this.sc.burst(at, tint, 16, 80); } lgCue(show.cue); await this.sc.wait(200); }
       else if (move === 'gravity') {
         lgCue('charge', 0.8);
         for (const at of spots) {
@@ -62,7 +125,18 @@ export class Cinema {
         for (const at of spots) { this.sc.bloom(at, tint, 260, 420, 0.45); this.sc.ring(at, 0xfff2c8, 90, 90); const crush = this.sc.add.ellipse(at.x, at.y + 50, 40, 16).setStrokeStyle(6, tint, 1).setDepth(60).setBlendMode(Phaser.BlendModes.ADD); this.sc.fade(crush, { scaleX: 6, scaleY: 6, alpha: 0 }, 520); this.sc.burst({ x: at.x, y: at.y + 30 }, tint, 14, 90); }
         this.sc.shake(0.009, 260); await this.sc.wait(260);
       }
-      else { lgCue('slam'); for (const [i, at] of spots.entries()) { for (let k = 0; k < (this.calm ? 3 : 9); k++) { const x = at.x + ((k * 41) % 100) - 50, g = this.sc.add.triangle(x, at.y + 62, 0, 60, 9, 0, 18, 60, k % 2 ? 0xffffff : tint, 0.9).setDepth(86).setBlendMode(Phaser.BlendModes.ADD).setScale(1, 0.1); this.sc.fade(g, { y: at.y - 30 - (k % 3) * 26, scaleY: 1.7, alpha: 0 }, 420 + k * 22); } if (i < spots.length - 1) await this.sc.wait(80); } this.sc.shake(0.013, 340); await this.sc.wait(320); }
+      else { lgCue('slam'); for (const [i, at] of spots.entries()) {
+        for (let k = 0; k < (this.calm ? 3 : 9); k++) {
+          const x = at.x + ((k * 41) % 100) - 50,
+            g = this.sc.add
+              .triangle(x, at.y + 62, 0, 60, 9, 0, 18, 60, k % 2 ? 0xffffff : tint, 0.9)
+              .setDepth(86)
+              .setBlendMode(Phaser.BlendModes.ADD)
+              .setScale(1, 0.1);
+          this.sc.fade(g, { y: at.y - 30 - (k % 3) * 26, scaleY: 1.7, alpha: 0 }, 420 + k * 22);
+        }
+        if (i < spots.length - 1) await this.sc.wait(80);
+      } this.sc.shake(0.013, 340); await this.sc.wait(320); }
     }
   }
   /** flat shards thrown out when something breaks */

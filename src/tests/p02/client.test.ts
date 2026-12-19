@@ -82,7 +82,29 @@ describe('P02 A: the browser NetClient state machine against a real server', () 
 describe('P02 B: the client draws the room\'s real plan', () => {
   it('a snapshot whose plan id matches the room plan uses that plan (rival step, warnings); a mismatch keeps the wire header over Classic', () => {
     const plan = rivalHuntPlan('ilyra', 'veteran'), s = blankClientState(1, 'gloam');
-    const snap = { tick: 1, time: 1, phase: 'running', arena: 'gloam', kills: 0, plan: { id: plan.id, mode: plan.mode, name: plan.name, rival: { id: 'ilyra', tier: 'veteran' } }, announce: null, me: { player: {}, hero: 'kai', hx: {}, mods: {}, aim: {}, b22: {} }, partner: null, enemies: [], shots: [], hazards: [], pickups: [], impacts: [], abil: [], enemyEv: [], b22: {}, offers: [], stacks: {}, chooser: null, party: null } as unknown as Snap;
+    const snap = {
+      tick: 1,
+      time: 1,
+      phase: 'running',
+      arena: 'gloam',
+      kills: 0,
+      plan: { id: plan.id, mode: plan.mode, name: plan.name, rival: { id: 'ilyra', tier: 'veteran' } },
+      announce: null,
+      me: { player: {}, hero: 'kai', hx: {}, mods: {}, aim: {}, b22: {} },
+      partner: null,
+      enemies: [],
+      shots: [],
+      hazards: [],
+      pickups: [],
+      impacts: [],
+      abil: [],
+      enemyEv: [],
+      b22: {},
+      offers: [],
+      stacks: {},
+      chooser: null,
+      party: null,
+    } as unknown as Snap;
     applySnapshot(s, snap, plan); expect(s.plan).toBe(plan); expect(s.plan.steps.map(x => x.id)).toEqual(['rival']); expect(s.nem).toBeUndefined();
     applySnapshot(s, { ...snap, plan: { ...snap.plan, id: 'other' } } as Snap, plan); expect(s.plan.id).toBe('other'); expect(s.plan.steps.some(x => x.boss === 'warden')).toBe(true);
     applySnapshot(s, { ...snap, nem: { rival: 'ilyra', tier: 'veteran', training: false, caption: null } } as unknown as Snap, plan); expect(s.nem!.rival).toBe('ilyra'); expect(s.nem!.win.list).toEqual([]);

@@ -37,7 +37,20 @@ const accentHero: CharacterDef = {
   fusion: { ...fixtureHero.fusion, id: 'fixture-accent-fusion' }, abilities: ['fixture-accent.zap'],
   presentation: { accents: { folders: ['core-vex-f1', 'core-vex'], byForm: [1, 1, 0, 1, 0], names: ['halo', 'aegis', 'flash', 'shards', 'sigil', 'wisp', 'cut', 'ripple'], beats: { contact: 'cut', heavy: 'flash', finish: 'shards', cast: 'wisp', gather: 'sigil', ground: 'ripple' }, flat: ['ripple', 'sigil'], rise: ['shards'] } },
 };
-const bare: CharacterDef = { ...accentHero, id: 'fixture-plain', order: 98, companion: { ...accentHero.companion, id: 'fixture-plain-pet', appearances: accentHero.companion.appearances.map(a => ({ ...a, form: a.form.replace('fixture-accent', 'fixture-plain') })) }, forms: accentHero.forms.map(f => ({ ...f, id: f.id.replace('fixture-accent', 'fixture-plain') })), fusion: { ...fixtureHero.fusion, id: 'fixture-plain-fusion' }, abilities: ['fixture-plain.zap'], presentation: undefined };
+const bare: CharacterDef = {
+  ...accentHero,
+  id: 'fixture-plain',
+  order: 98,
+  companion: {
+    ...accentHero.companion,
+    id: 'fixture-plain-pet',
+    appearances: accentHero.companion.appearances.map(a => ({ ...a, form: a.form.replace('fixture-accent', 'fixture-plain') })),
+  },
+  forms: accentHero.forms.map(f => ({ ...f, id: f.id.replace('fixture-accent', 'fixture-plain') })),
+  fusion: { ...fixtureHero.fusion, id: 'fixture-plain-fusion' },
+  abilities: ['fixture-plain.zap'],
+  presentation: undefined,
+};
 
 let undo: (() => void) | null = null;
 afterEach(() => { undo?.(); undo = null; });

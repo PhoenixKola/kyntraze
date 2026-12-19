@@ -17,7 +17,42 @@ describe('online hotfix', () => {
     expect(c.error).toBeNull(); expect(c.rtt).toBeGreaterThanOrEqual(0); c.close(); srv.close();
   }, 10000);
   it('applySnapshot clears a cast, a sphere and an expired kit, and applies mods and aim', () => {
-    const s = blankClientState(1, 'gloam'), f = (o: object) => ({ tick: 1, time: 1, phase: 'running', arena: 'gloam', kills: 0, plan: { id: 'classic', mode: 'classic', name: 'Classic' }, announce: null, me: { player: s.player, hero: 'kai', hx: { ...s.hx, kk: undefined }, cast: null, sphere: null, mods: { ...s.mods }, aim: { ...s.aim }, heroFormUnlocked: false, b22: {}, ...o }, partner: null, enemies: [], shots: [], hazards: [], pickups: [], impacts: [], abil: [], enemyEv: [], b22: {}, offers: [], stacks: {}, chooser: null, party: null }) as unknown as Snap;
+    const s = blankClientState(1, 'gloam'),
+      f = (o: object) =>
+        ({
+          tick: 1,
+          time: 1,
+          phase: 'running',
+          arena: 'gloam',
+          kills: 0,
+          plan: { id: 'classic', mode: 'classic', name: 'Classic' },
+          announce: null,
+          me: {
+            player: s.player,
+            hero: 'kai',
+            hx: { ...s.hx, kk: undefined },
+            cast: null,
+            sphere: null,
+            mods: { ...s.mods },
+            aim: { ...s.aim },
+            heroFormUnlocked: false,
+            b22: {},
+            ...o,
+          },
+          partner: null,
+          enemies: [],
+          shots: [],
+          hazards: [],
+          pickups: [],
+          impacts: [],
+          abil: [],
+          enemyEv: [],
+          b22: {},
+          offers: [],
+          stacks: {},
+          chooser: null,
+          party: null,
+        }) as unknown as Snap;
     applySnapshot(s, f({ cast: { kind: 'beam', t: 0.1 }, sphere: { id: 1 }, mods: { ...s.mods, beamDamage: 3 }, aim: { ...s.aim, x: 0, y: -1 }, heroFormUnlocked: true }));
     expect(s.cast).not.toBeNull(); expect(s.sphere).not.toBeNull(); expect(s.mods.beamDamage).toBe(3); expect(s.aim.y).toBe(-1); expect(s.heroFormUnlocked).toBe(true);
     applySnapshot(s, f({}));

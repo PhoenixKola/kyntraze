@@ -1,4 +1,6 @@
-/** B68 Bond Arts: the ten optional companion techniques, registered as companion styles. Each REPLACES the ordinary assist cycle (never adds a concurrent attack), uses the same `fx` / `noOd` damage (no Overdrive, Ultimate, mastery or relic credit), has hard caps on targets, reach and displacement, and keeps its pending hits on the familiar so a merge, death or stage change cancels them. Tuning lives in src/bonds/arts.ts. */
+/** B68 Bond Arts: the ten optional companion techniques, registered as companion styles. Each REPLACES the ordinary assist cycle (never adds a concurrent
+ * attack), uses the same `fx` / `noOd` damage (no Overdrive, Ultimate, mastery or relic credit), has hard caps on targets, reach and displacement, and
+ * keeps its pending hits on the familiar so a merge, death or stage change cancels them. Tuning lives in src/bonds/arts.ts. */
 import type { Enemy, Familiar, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { emit, push } from './HeroSystem';

@@ -30,7 +30,27 @@ export function Switch({ label, note, checked, onChange, testId, icon }: { label
 }
 
 export function Tabs<T extends string>({ value, tabs, onChange, label, testPrefix }: { value: T; tabs: readonly { id: T; label: string; count?: number | string; icon?: string; medal?: string }[]; onChange: (v: T) => void; label: string; testPrefix: string }) {
-  return <div className="lg-tabs" role="tablist" aria-label={label}>{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={value === t.id ? 'on' : ''} onClick={() => onChange(t.id)} data-testid={`${testPrefix}-${t.id}`} {...(value === t.id ? { 'data-pad-default': true } : {})}>{t.medal && <Medal n={t.medal} size="sm"/>}{t.icon && <Ic n={t.icon}/>}<span>{t.label}</span>{t.count !== undefined && <em>{t.count}</em>}</button>)}</div>;
+  return (
+    <div className="lg-tabs" role="tablist" aria-label={label}>
+      {tabs.map(t => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={value === t.id}
+          className={value === t.id ? 'on' : ''}
+          onClick={() => onChange(t.id)}
+          data-testid={`${testPrefix}-${t.id}`}
+          {...(value === t.id ? { 'data-pad-default': true } : {})}
+        >
+          {t.medal && <Medal n={t.medal} size="sm" />}
+          {t.icon && <Ic n={t.icon} />}
+          <span>{t.label}</span>
+          {t.count !== undefined && <em>{t.count}</em>}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export function Pager({ page, pages, onPage, testId = 'lg-pager' }: { page: number; pages: number; onPage: (p: number) => void; testId?: string }) {
@@ -42,19 +62,64 @@ export function Pager({ page, pages, onPage, testId = 'lg-pager' }: { page: numb
 }
 
 /** A full Legends screen: back button and title always visible, a body that fits the window, an optional footer. */
-export function Page({ testId, kicker, title, sub, onBack, backTestId = 'lg-page-back', backLabel = 'Back', right, foot, art, className = '', children, escape = true }: { testId: string; kicker?: string; title: string; sub?: string; onBack: () => void; backTestId?: string; backLabel?: string; right?: ReactNode; foot?: ReactNode; art?: string; className?: string; children: ReactNode; escape?: boolean }) {
+export function Page({
+  testId,
+  kicker,
+  title,
+  sub,
+  onBack,
+  backTestId = 'lg-page-back',
+  backLabel = 'Back',
+  right,
+  foot,
+  art,
+  className = '',
+  children,
+  escape = true,
+}: {
+  testId: string;
+  kicker?: string;
+  title: string;
+  sub?: string;
+  onBack: () => void;
+  backTestId?: string;
+  backLabel?: string;
+  right?: ReactNode;
+  foot?: ReactNode;
+  art?: string;
+  className?: string;
+  children: ReactNode;
+  escape?: boolean;
+}) {
   useEffect(() => {
     if (!escape) return;
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[data-lg-layer]')) { e.preventDefault(); onBack(); } };
-    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
+    const h = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[data-lg-layer]')) {
+        e.preventDefault();
+        onBack();
+      }
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
   }, [escape, onBack]);
-  return <main className={`lgp ${className}`} data-testid={testId}>
-    <div className="lgp-bg" aria-hidden="true" style={art ? { backgroundImage: `url(${art.includes('/') ? art : artUrl(art)})` } : undefined}/>
-    <header className="lgp-head"><button type="button" className="lg-btn quiet lgp-back" onClick={onBack} data-testid={backTestId} data-pad-cancel><span aria-hidden="true">←</span> {backLabel}</button>
-      <div className="lgp-titles">{kicker && <p>{kicker}</p>}<h1>{title}</h1>{sub && <small>{sub}</small>}</div>{right && <div className="lgp-right">{right}</div>}</header>
-    <div className="lgp-body">{children}</div>
-    {foot && <footer className="lgp-foot">{foot}</footer>}
-  </main>;
+  return (
+    <main className={`lgp ${className}`} data-testid={testId}>
+      <div className="lgp-bg" aria-hidden="true" style={art ? { backgroundImage: `url(${art.includes('/') ? art : artUrl(art)})` } : undefined} />
+      <header className="lgp-head">
+        <button type="button" className="lg-btn quiet lgp-back" onClick={onBack} data-testid={backTestId} data-pad-cancel>
+          <span aria-hidden="true">←</span> {backLabel}
+        </button>
+        <div className="lgp-titles">
+          {kicker && <p>{kicker}</p>}
+          <h1>{title}</h1>
+          {sub && <small>{sub}</small>}
+        </div>
+        {right && <div className="lgp-right">{right}</div>}
+      </header>
+      <div className="lgp-body">{children}</div>
+      {foot && <footer className="lgp-foot">{foot}</footer>}
+    </main>
+  );
 }
 
 /** A modal layer: Escape and an outside press close only this layer, focus returns to what opened it, the page behind is untouched. */
@@ -73,6 +138,28 @@ export function Dialog({ title, onClose, children, className = '', testId, close
 
 /** A group of always-visible chips (never a drop-down, never a scrollbar): one value out of a few. */
 export function Chips<T extends string>({ label, value, options, onChange, testId, className = '' }: { label: string; value: T; options: readonly { value: T; label: string; icon?: ReactNode; count?: number }[]; onChange: (v: T) => void; testId: string; className?: string }) {
-  return <div className={`lgf-chipgroup ${className}`}><span className="lgf-cl" id={`${testId}-l`}>{label}</span>
-    <div className="lgf-chips" role="radiogroup" aria-labelledby={`${testId}-l`} data-testid={testId} data-value={value}>{options.map(o => <button key={o.value} type="button" role="radio" aria-checked={value === o.value} className={value === o.value ? 'on' : ''} onClick={() => onChange(o.value)} data-testid={`${testId}-${o.value}`}>{o.icon}<span>{o.label}</span>{o.count !== undefined && <em>{o.count}</em>}</button>)}</div></div>;
+  return (
+    <div className={`lgf-chipgroup ${className}`}>
+      <span className="lgf-cl" id={`${testId}-l`}>
+        {label}
+      </span>
+      <div className="lgf-chips" role="radiogroup" aria-labelledby={`${testId}-l`} data-testid={testId} data-value={value}>
+        {options.map(o => (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            className={value === o.value ? 'on' : ''}
+            onClick={() => onChange(o.value)}
+            data-testid={`${testId}-${o.value}`}
+          >
+            {o.icon}
+            <span>{o.label}</span>
+            {o.count !== undefined && <em>{o.count}</em>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

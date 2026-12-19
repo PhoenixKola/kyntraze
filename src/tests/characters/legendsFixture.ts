@@ -7,7 +7,23 @@ const H = 'fixture-hero';
 const T = (id: string, name: string, extra: Partial<CardDef>): CardDef => ({ id: `${H}_${id}`, name, allegiance: H as never, rarity: 'common', kind: 'technique', timing: 'deliberate', cost: 2, text: 'Fixture.', ...extra } as CardDef);
 const U = (id: string, name: string, atk: number, hp: number, cost: number): CardDef => ({ id: `${H}_${id}`, name, allegiance: H as never, rarity: 'common', kind: 'unit', cost, atk, hp, actor: CARD.kai_lancer.actor, text: 'Fixture unit.' } as CardDef);
 const goal = (need: number) => [{ on: 'impact' as const, need, label: `Fixture goal ${need}` }];
-const state = (id: string, name: string, kind: 'form' | 'overdrive', stage: number, cost: number, atk: number, hp: number, goals?: CardDef['goals']): CardDef => ({ id, name, allegiance: H as never, kind, hero: H as never, rarity: 'champion', stage, cost, atk, hp, actor: { kind: 'hero', hero: H as never }, text: 'Fixture state.', triggers: [{ when: 'strike', effects: [{ op: 'heal', who: 'self', amount: 1 }] }], ...(goals ? { goals } : {}) } as CardDef);
+const state = (id: string, name: string, kind: 'form' | 'overdrive', stage: number, cost: number, atk: number, hp: number, goals?: CardDef['goals']): CardDef =>
+  ({
+    id,
+    name,
+    allegiance: H as never,
+    kind,
+    hero: H as never,
+    rarity: 'champion',
+    stage,
+    cost,
+    atk,
+    hp,
+    actor: { kind: 'hero', hero: H as never },
+    text: 'Fixture state.',
+    triggers: [{ when: 'strike', effects: [{ op: 'heal', who: 'self', amount: 1 }] }],
+    ...(goals ? { goals } : {}),
+  }) as CardDef;
 
 export const legendsFixture = (): LegendsBundle => ({
   hero: H, base: { triggers: [{ when: 'technique', perRound: 1, effects: [{ op: 'draw', amount: 1 }] }], goals: goal(2) },

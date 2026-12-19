@@ -12,7 +12,9 @@ import { SERA } from '../content/soraSeraph';
 import { clearHero } from './HeroSystem';
 import { b22Emit } from '../b22/state';
 import { activeRegistry } from '../characters/resolve';
-/** Rush form policy per hero: which forms may start now, the reveal timing / event ids / knock-back of each form, how Drive drains, how a form ends and how many reveals the player has seen. A hero registers one policy (this module and `registerFormPolicy` are the local extension point); an unregistered hero fails loudly instead of inheriting Kai's or Vex's rules. Forms are ordered authored stages 1..n; there is no fixed ceiling. */
+/** Rush form policy per hero: which forms may start now, the reveal timing / event ids / knock-back of each form, how Drive drains, how a form ends and
+ * how many reveals the player has seen. A hero registers one policy (this module and `registerFormPolicy` are the local extension point); an
+ * unregistered hero fails loudly instead of inheriting Kai's or Vex's rules. Forms are ordered authored stages 1..n; there is no fixed ceiling. */
 export interface FormTiming { dur: number; breakAt: number; commitAt: number }
 export interface FormEvents { start: AbilityEventKind; break: AbilityEventKind; commit: AbilityEventKind; end: AbilityEventKind }
 export interface FormKnock { knockRadius: number; knockPush: number; stagger: number }

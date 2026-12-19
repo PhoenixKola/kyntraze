@@ -12,7 +12,22 @@ describe('Arena physics', () => {
     const m = new Match(cfg()); expect(m.phase).toBe('countdown'); for (let i = 0; i < 180; i++) m.step(idle(m)); expect(m.phase).toBe('live');
   });
   it('is deterministic for identical inputs', () => {
-    const run = () => { const m = new Match(cfg(3)); toLive(m); for (let t = 0; t < 900; t++) { const ins: Input[] = m.players.map((_p, i) => ({ mx: Math.cos(t / 40 + i), my: Math.sin(t / 55 + i), ax: 1, ay: 0, held: HELD.BOOST | (t % 90 < 30 ? HELD.STRIKE : 0), press: (t % 90 === 0 ? PRESS.STRIKE : 0) | (t % 90 === 30 ? PRESS.STRIKE_UP : 0) | (t % 140 === 0 ? PRESS.A : 0) | (t % 300 === 5 ? PRESS.SIG : 0) })); m.step(ins); } return m.hash(); };
+    const run = () => {
+      const m = new Match(cfg(3));
+      toLive(m);
+      for (let t = 0; t < 900; t++) {
+        const ins: Input[] = m.players.map((_p, i) => ({
+          mx: Math.cos(t / 40 + i),
+          my: Math.sin(t / 55 + i),
+          ax: 1,
+          ay: 0,
+          held: HELD.BOOST | (t % 90 < 30 ? HELD.STRIKE : 0),
+          press: (t % 90 === 0 ? PRESS.STRIKE : 0) | (t % 90 === 30 ? PRESS.STRIKE_UP : 0) | (t % 140 === 0 ? PRESS.A : 0) | (t % 300 === 5 ? PRESS.SIG : 0),
+        }));
+        m.step(ins);
+      }
+      return m.hash();
+    };
     expect(run()).toBe(run());
   });
   it('never produces NaN or runaway speed under noisy input', () => {

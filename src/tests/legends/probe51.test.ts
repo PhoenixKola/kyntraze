@@ -17,7 +17,19 @@ it.runIf(process.env.LG_PROBE)('why heroes do not awaken', () => {
         const side: Side = s.phase === 'mulligan' ? (s.players[0].mulliganed ? 1 : 0) : s.priority, v = viewFor(s, side), deck = decks[side];
         const act = think(v, { tier: 'adept', seed: seed * 7 + side, deck }).action; if (side === 0 && legalActions(s, 0).some(a => a.type === 'awaken')) offered = true;
         const r = applyAction(s, act); if (!r.ok) break;
-        for (const e of r.events) { if (e.type === 'play' && side === 0 && CARD[e.inst.card].kind === 'champion' && !champIn) { champIn = true; playedRound += s.round; } if (e.type === 'attack' && e.side === 0) { const u = r.state.players[0].units.filter(Boolean).find(x => CARD[x!.card].kind === 'champion'); if (u && e.attackers.includes(u.iid)) atk = true; } if (e.type === 'progress' && e.side === 0) maxProg = Math.max(maxProg, e.count); if (e.type === 'awaken' && e.side === 0) awoke = true; if (e.type === 'death' && e.side === 0 && CARD[e.card].kind === 'champion') died = true; }
+        for (const e of r.events) {
+          if (e.type === 'play' && side === 0 && CARD[e.inst.card].kind === 'champion' && !champIn) {
+            champIn = true;
+            playedRound += s.round;
+          }
+          if (e.type === 'attack' && e.side === 0) {
+            const u = r.state.players[0].units.filter(Boolean).find(x => CARD[x!.card].kind === 'champion');
+            if (u && e.attackers.includes(u.iid)) atk = true;
+          }
+          if (e.type === 'progress' && e.side === 0) maxProg = Math.max(maxProg, e.count);
+          if (e.type === 'awaken' && e.side === 0) awoke = true;
+          if (e.type === 'death' && e.side === 0 && CARD[e.card].kind === 'champion') died = true;
+        }
         s = r.state;
       }
       if (champIn) played++; if (atk) attacked++; if (maxProg >= 1) prog1++; if (maxProg >= 2) prog2++; if (offered) awokOffered++; if (awoke) awok++; if (died) dies++; goalCounts.push(maxProg); goalDone += maxProg >= 2 ? 1 : 0;

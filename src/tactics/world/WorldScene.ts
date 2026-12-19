@@ -103,7 +103,18 @@ export class WorldScene extends Phaser.Scene {
     else if (t.kind === 'gate') ring(170, 0x70e8ff, 0.7);
     if (t.art) {
       const settled = t.kind === 'marker' && t.state === 'cleared'; { const sh = this.add.ellipse(t.x, t.y + (settled ? 2 : 0), (t.height ?? 80) * (settled ? 1.25 : 0.55) * s, (settled ? 12 : 15) * s, 0x000000, settled ? 0.42 : 0.34).setDepth(t.y - 1); parts.push(sh); }
-      const img = this.add.image(t.x, t.y + 4, t.art, t.frame ? 0 : undefined).setOrigin(t.frame?.ox ?? 0.5, t.frame?.oy ?? 1).setDepth(t.y); const k = ((t.height ?? 80) / img.height) * s; if (t.frame) this.textures.get(t.art).setFilter(Phaser.Textures.FilterMode.NEAREST); img.setScale(k).setAlpha(1); if (t.kind === 'marker' && t.state === 'cleared') { img.setTint(0xb8d4e4); const shine = this.add.image(t.x, t.y - (t.height ?? 80) * s * 0.45, 'w-glow').setTint(0x9fe8ff).setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(46 * s, 58 * s).setAlpha(0.16).setDepth(t.y + 0.5); parts.push(shine); if (!this.ctl.reduced) this.tweens.add({ targets: shine, alpha: 0.32, duration: 1700 + (t.x % 500), yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
+      const img = this.add.image(t.x, t.y + 4, t.art, t.frame ? 0 : undefined).setOrigin(t.frame?.ox ?? 0.5, t.frame?.oy ?? 1).setDepth(t.y); const k = ((t.height ?? 80) / img.height) * s; if (t.frame) this.textures.get(t.art).setFilter(Phaser.Textures.FilterMode.NEAREST); img.setScale(k).setAlpha(1); if (t.kind === 'marker' && t.state === 'cleared') {
+        img.setTint(0xb8d4e4);
+        const shine = this.add
+          .image(t.x, t.y - (t.height ?? 80) * s * 0.45, 'w-glow')
+          .setTint(0x9fe8ff)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDisplaySize(46 * s, 58 * s)
+          .setAlpha(0.16)
+          .setDepth(t.y + 0.5);
+        parts.push(shine);
+        if (!this.ctl.reduced) this.tweens.add({ targets: shine, alpha: 0.32, duration: 1700 + (t.x % 500), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+      }
       parts.push(img);
       if (!this.ctl.reduced && (t.kind === 'marker' || t.kind === 'npc' || t.kind === 'part')) this.tweens.add({ targets: img, scaleY: k * (t.kind === 'part' ? 1.05 : 1.025), duration: 1100 + (t.x % 400), yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }

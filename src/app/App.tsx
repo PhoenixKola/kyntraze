@@ -85,36 +85,250 @@ const RUSH_VIEWS: ReadonlySet<View> = new Set<View>(['nexus', 'chronicles', 'mod
 const initialSave = loadSave();
 const PORTRAIT_TITLE: Record<string, string> = { game: 'Fracture Rush', city: 'The Living Nexus', tactics: 'Fracture Tactics', legends: 'Fracture Legends', convergence: 'Fracture Convergence', beasts: 'Fracture Beasts', fracturearena: 'Fracture Arena' };
 interface RunSetup { odyssey?: { entry: 'gloam' | 'ashen' }; net?: NetClient; coop?: HeroId; plan: RunPlan | null; challengeId?: string; startRelic?: RelicId | null; hero?: HeroId }
-function GameStage({ bridge, seed, arena, pad, modeLabel, onHome: leaveToTitle, onLobby, onRematchLobby, onProgress, onSettings, outro, chronId, onChronNext, onChronMap, onOutroSeen }: { chronId?: ChronicleId | null; onChronNext?: (id: ChronicleId) => void; onChronMap?: () => void; onOutroSeen?: () => void; onLobby: (note?: string) => void; onRematchLobby: (net: NetClient) => void; outro?: StoryBeat; bridge: GameBridge; seed: number; arena: ArenaId; pad: boolean; modeLabel?: string; onHome: () => void; onProgress: () => void; onSettings: () => void }) {
+function GameStage({
+  bridge,
+  seed,
+  arena,
+  pad,
+  modeLabel,
+  onHome: leaveToTitle,
+  onLobby,
+  onRematchLobby,
+  onProgress,
+  onSettings,
+  outro,
+  chronId,
+  onChronNext,
+  onChronMap,
+  onOutroSeen,
+}: {
+  chronId?: ChronicleId | null;
+  onChronNext?: (id: ChronicleId) => void;
+  onChronMap?: () => void;
+  onOutroSeen?: () => void;
+  onLobby: (note?: string) => void;
+  onRematchLobby: (net: NetClient) => void;
+  outro?: StoryBeat;
+  bridge: GameBridge;
+  seed: number;
+  arena: ArenaId;
+  pad: boolean;
+  modeLabel?: string;
+  onHome: () => void;
+  onProgress: () => void;
+  onSettings: () => void;
+}) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const snapshot = useSyncExternalStore(listener => bridge.subscribe(listener), () => bridge.snapshot());
+  const snapshot = useSyncExternalStore(
+    listener => bridge.subscribe(listener),
+    () => bridge.snapshot(),
+  );
   const [outroSeen, setOutroSeen] = useState(false);
-  const onHome = () => { bridge.getNet()?.close(); leaveToTitle(); };
-  const net = bridge.getNet(), [, netTick] = useState(0);
-  useEffect(() => { if (!net) return; return net.on(() => { netTick(n => n + 1); if (net.partnerLeft) { net.close(); onLobby('Your partner left the run. Create or join a room to play again.'); } else if (net.status === 'connected' && net.room?.state === 'lobby' && net.result) { net.result = null; onRematchLobby(net); } }); });   // a rematch: the same connection and room go back to the lobby
-  const [progress, setProgress] = useState(0); const [ready, setReady] = useState(false);
-  useEffect(() => { const load = (e: Event) => setProgress(Math.max(0, Math.min(1, (e as CustomEvent<number>).detail))); const done = () => setReady(true); window.addEventListener('kyntraze-load', load); window.addEventListener('kyntraze-ready', done); return () => { window.removeEventListener('kyntraze-load', load); window.removeEventListener('kyntraze-ready', done); }; }, []);
+  const onHome = () => {
+    bridge.getNet()?.close();
+    leaveToTitle();
+  };
+  const net = bridge.getNet(),
+    [, netTick] = useState(0);
+  useEffect(() => {
+    if (!net) return;
+    return net.on(() => {
+      netTick(n => n + 1);
+      if (net.partnerLeft) {
+        net.close();
+        onLobby('Your partner left the run. Create or join a room to play again.');
+      } else if (net.status === 'connected' && net.room?.state === 'lobby' && net.result) {
+        net.result = null;
+        onRematchLobby(net);
+      }
+    });
+  }); // a rematch: the same connection and room go back to the lobby
+  const [progress, setProgress] = useState(0);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const load = (e: Event) => setProgress(Math.max(0, Math.min(1, (e as CustomEvent<number>).detail)));
+    const done = () => setReady(true);
+    window.addEventListener('kyntraze-load', load);
+    window.addEventListener('kyntraze-ready', done);
+    return () => {
+      window.removeEventListener('kyntraze-load', load);
+      window.removeEventListener('kyntraze-ready', done);
+    };
+  }, []);
   useEffect(() => {
     if (!host) return;
-    let game: { destroy(removeCanvas: boolean): void } | null = null, gone = false;
-    void import('../game/createGame').then(m => { if (!gone) game = m.createGame(host, bridge, seed, arena); });
-    return () => { gone = true; game?.destroy(true); };
+    let game: { destroy(removeCanvas: boolean): void } | null = null,
+      gone = false;
+    void import('../game/createGame').then(m => {
+      if (!gone) game = m.createGame(host, bridge, seed, arena);
+    });
+    return () => {
+      gone = true;
+      game?.destroy(true);
+    };
     // Settings are updated as menu state; effect should NOT recreate active game.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host, bridge, seed, arena]);
-  const chron: ChronResult | undefined = chronId && (snapshot.phase === 'victory' || snapshot.phase === 'dead') ? (() => { const c = CHRONICLE_BY_ID[chronId], sv = loadSave(), nx = snapshot.phase === 'victory' ? nextChronicle({ chronicles: sv.b22?.chronicles, story: { done: sv.b22?.story?.done ?? [] } }, chronId) : null; return { kicker: c.kicker, name: c.name, reward: bridge.firstClearMarks(), onNext: nx && onChronNext ? () => onChronNext(nx) : undefined, nextLabel: nx === 'finale' ? 'THE FINALE' : 'NEXT CHAPTER', onMap: () => onChronMap?.() }; })() : undefined;
-  const hint = (slot: Parameters<typeof keyHint>[0]) => keyHint(slot, { pad, chooser: snapshot.party?.chooser ?? 0, coop: !!snapshot.party && !bridge.getNet() });
-  return <div className={`game-shell ${snapshot.dojo ? 'in-dojo' : ''}`} data-testid="game-shell"><div className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena"/>{ready && <Hud s={snapshot} pad={pad} onPause={() => bridge.togglePause()} reduced={bridge.getSettings().reducedEffects} onForm={(f, go) => bridge.pickForm(f, go)} onKey={code => bridge.pressKey(code)}/>}{ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.getSettings().reducedEffects}/>}{ready && snapshot.dojo && snapshot.phase === 'running' && <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome}/>}{!ready && <LoadingScreen objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined} progress={progress} arena={ARENAS[arena].name.toUpperCase()} arenaId={arena} hero={bridge.loadingHeroes().hero} boon={snapshot.boon} contract={snapshot.contract} seed={snapshot.seed} partner={bridge.loadingHeroes().partner}/>}
-    {(snapshot.phase === 'upgrade' || snapshot.phase === 'extract') && snapshot.asc && (snapshot.asc.branch || snapshot.asc.relics || snapshot.asc.extract) && <AscensionPicker branchKey={snapshot.asc.branch ? hint(snapshot.asc.branch.slot) : null} asc={snapshot.asc} onBranch={id => bridge.chooseBranch(id)} onRelic={id => bridge.chooseRelic(id)} onExtract={() => bridge.extract()} onPushOn={() => bridge.pushOn()}/>}
-    {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && snapshot.cards.length === 0 && !snapshot.asc?.legend && <div className="overlay lv-overlay" data-testid="waiting-pick"><section className="lv-modal" role="status"><header className="lv-head"><div><p className="eyebrow">CO-OP</p><h2>YOUR PARTNER IS CHOOSING</h2></div></header></section></div>}
-    {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && (snapshot.cards.length > 0 || !!snapshot.asc?.legend) && <LevelUpScreen key={`${snapshot.party?.chooser ?? 'solo'}|${snapshot.level}|${snapshot.cards.map(c => c.id).join(',')}`} hint={hint} legend={snapshot.asc?.legend ?? null} onLegend={id => bridge.chooseLegendary(id)} level={snapshot.level} reward={snapshot.rewardPick} cards={snapshot.cards} owned={snapshot.owned} onChoose={id => bridge.choose(id)} rerolls={snapshot.rerolls} banishes={snapshot.banishes} onReroll={() => bridge.reroll()} onBanish={id => bridge.banish(id)} />}
-    {snapshot.ody && snapshot.phase === 'odyssey' && (() => { const net = bridge.getNet(), room = net?.room, n = snapshot.party || snapshot.partner ? 2 : 1, slots = net ? [room?.you ?? 0] : Array.from({ length: n }, (_, i) => i), epoch = snapshot.ody!.ix;
-      return <OdysseyOverlay o={snapshot.ody!} slots={slots} epoch={epoch} online={!!net} names={net && room ? room.players.map(p => p.name) : ['P1', 'P2']} onDepart={() => bridge.odyDepart()} onStay={() => bridge.odyStay()} onPick={(sl, id) => bridge.odyPick(sl, id, epoch)} onVote={(sl, id) => bridge.odyVote(sl, id, epoch)} onAbstain={sl => bridge.odyVote(sl, 'abstain', epoch)}/>; })()}
-    {snapshot.phase === 'paused' && <PauseMenu s={snapshot} online={!!bridge.getNet()} modeLabel={bridge.getNet() ? undefined : snapshot.dojo ? 'MASTERY DOJO' : modeLabel} onResume={() => bridge.togglePause()} onHome={onHome} onSettings={onSettings}/>}
-    {outro && !outroSeen && snapshot.phase === 'victory' && snapshot.victoryShown && <StoryPanel beat={outro} onDone={() => { setOutroSeen(true); onOutroSeen?.(); }}/>}
-    {(!outro || outroSeen || snapshot.phase !== 'victory') && ((snapshot.phase === 'dead' && snapshot.deathShown) || (snapshot.phase === 'victory' && snapshot.victoryShown)) && <ResultsScreen s={snapshot} onRetry={() => window.dispatchEvent(new CustomEvent('kyntraze-retry'))} onHome={onHome} onProgress={onProgress} onEndless={() => bridge.continueEndless()} chron={chron} online={net ? onlineResult(net, () => { net.close(); onLobby(); }) : undefined}/>}
-    {net && <NetStatusOverlay net={net} onLeave={onHome} onLobby={() => { net.close(); onLobby(); }}/>}
-  </div>;
+  const chron: ChronResult | undefined =
+    chronId && (snapshot.phase === 'victory' || snapshot.phase === 'dead')
+      ? (() => {
+          const c = CHRONICLE_BY_ID[chronId],
+            sv = loadSave(),
+            nx = snapshot.phase === 'victory' ? nextChronicle({ chronicles: sv.b22?.chronicles, story: { done: sv.b22?.story?.done ?? [] } }, chronId) : null;
+          return {
+            kicker: c.kicker,
+            name: c.name,
+            reward: bridge.firstClearMarks(),
+            onNext: nx && onChronNext ? () => onChronNext(nx) : undefined,
+            nextLabel: nx === 'finale' ? 'THE FINALE' : 'NEXT CHAPTER',
+            onMap: () => onChronMap?.(),
+          };
+        })()
+      : undefined;
+  const hint = (slot: Parameters<typeof keyHint>[0]) =>
+    keyHint(slot, { pad, chooser: snapshot.party?.chooser ?? 0, coop: !!snapshot.party && !bridge.getNet() });
+  return (
+    <div className={`game-shell ${snapshot.dojo ? 'in-dojo' : ''}`} data-testid="game-shell">
+      <div className="arena-viewport" ref={setHost} aria-label="Playable Kyntraze arena" />
+      {ready && (
+        <Hud
+          s={snapshot}
+          pad={pad}
+          onPause={() => bridge.togglePause()}
+          reduced={bridge.getSettings().reducedEffects}
+          onForm={(f, go) => bridge.pickForm(f, go)}
+          onKey={code => bridge.pressKey(code)}
+        />
+      )}
+      {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.getSettings().reducedEffects} />}
+      {ready && snapshot.dojo && snapshot.phase === 'running' && <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome} />}
+      {!ready && (
+        <LoadingScreen
+          objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined}
+          progress={progress}
+          arena={ARENAS[arena].name.toUpperCase()}
+          arenaId={arena}
+          hero={bridge.loadingHeroes().hero}
+          boon={snapshot.boon}
+          contract={snapshot.contract}
+          seed={snapshot.seed}
+          partner={bridge.loadingHeroes().partner}
+        />
+      )}
+      {(snapshot.phase === 'upgrade' || snapshot.phase === 'extract') &&
+        snapshot.asc &&
+        (snapshot.asc.branch || snapshot.asc.relics || snapshot.asc.extract) && (
+          <AscensionPicker
+            branchKey={snapshot.asc.branch ? hint(snapshot.asc.branch.slot) : null}
+            asc={snapshot.asc}
+            onBranch={id => bridge.chooseBranch(id)}
+            onRelic={id => bridge.chooseRelic(id)}
+            onExtract={() => bridge.extract()}
+            onPushOn={() => bridge.pushOn()}
+          />
+        )}
+      {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && snapshot.cards.length === 0 && !snapshot.asc?.legend && (
+        <div className="overlay lv-overlay" data-testid="waiting-pick">
+          <section className="lv-modal" role="status">
+            <header className="lv-head">
+              <div>
+                <p className="eyebrow">CO-OP</p>
+                <h2>YOUR PARTNER IS CHOOSING</h2>
+              </div>
+            </header>
+          </section>
+        </div>
+      )}
+      {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && (snapshot.cards.length > 0 || !!snapshot.asc?.legend) && (
+        <LevelUpScreen
+          key={`${snapshot.party?.chooser ?? 'solo'}|${snapshot.level}|${snapshot.cards.map(c => c.id).join(',')}`}
+          hint={hint}
+          legend={snapshot.asc?.legend ?? null}
+          onLegend={id => bridge.chooseLegendary(id)}
+          level={snapshot.level}
+          reward={snapshot.rewardPick}
+          cards={snapshot.cards}
+          owned={snapshot.owned}
+          onChoose={id => bridge.choose(id)}
+          rerolls={snapshot.rerolls}
+          banishes={snapshot.banishes}
+          onReroll={() => bridge.reroll()}
+          onBanish={id => bridge.banish(id)}
+        />
+      )}
+      {snapshot.ody &&
+        snapshot.phase === 'odyssey' &&
+        (() => {
+          const net = bridge.getNet(),
+            room = net?.room,
+            n = snapshot.party || snapshot.partner ? 2 : 1,
+            slots = net ? [room?.you ?? 0] : Array.from({ length: n }, (_, i) => i),
+            epoch = snapshot.ody!.ix;
+          return (
+            <OdysseyOverlay
+              o={snapshot.ody!}
+              slots={slots}
+              epoch={epoch}
+              online={!!net}
+              names={net && room ? room.players.map(p => p.name) : ['P1', 'P2']}
+              onDepart={() => bridge.odyDepart()}
+              onStay={() => bridge.odyStay()}
+              onPick={(sl, id) => bridge.odyPick(sl, id, epoch)}
+              onVote={(sl, id) => bridge.odyVote(sl, id, epoch)}
+              onAbstain={sl => bridge.odyVote(sl, 'abstain', epoch)}
+            />
+          );
+        })()}
+      {snapshot.phase === 'paused' && (
+        <PauseMenu
+          s={snapshot}
+          online={!!bridge.getNet()}
+          modeLabel={bridge.getNet() ? undefined : snapshot.dojo ? 'MASTERY DOJO' : modeLabel}
+          onResume={() => bridge.togglePause()}
+          onHome={onHome}
+          onSettings={onSettings}
+        />
+      )}
+      {outro && !outroSeen && snapshot.phase === 'victory' && snapshot.victoryShown && (
+        <StoryPanel
+          beat={outro}
+          onDone={() => {
+            setOutroSeen(true);
+            onOutroSeen?.();
+          }}
+        />
+      )}
+      {(!outro || outroSeen || snapshot.phase !== 'victory') &&
+        ((snapshot.phase === 'dead' && snapshot.deathShown) || (snapshot.phase === 'victory' && snapshot.victoryShown)) && (
+          <ResultsScreen
+            s={snapshot}
+            onRetry={() => window.dispatchEvent(new CustomEvent('kyntraze-retry'))}
+            onHome={onHome}
+            onProgress={onProgress}
+            onEndless={() => bridge.continueEndless()}
+            chron={chron}
+            online={
+              net
+                ? onlineResult(net, () => {
+                    net.close();
+                    onLobby();
+                  })
+                : undefined
+            }
+          />
+        )}
+      {net && (
+        <NetStatusOverlay
+          net={net}
+          onLeave={onHome}
+          onLobby={() => {
+            net.close();
+            onLobby();
+          }}
+        />
+      )}
+    </div>
+  );
 }
 /** P02: the authoritative online result plus both seats' rematch state; null until the server's result arrives */
 function onlineResult(net: NetClient, onLobby: () => void): OnlineResultView | undefined {
@@ -149,7 +363,15 @@ export default function App() {
   const urlArena = new URLSearchParams(window.location.search).get('arena');
   const [arena, setArena] = useState<ArenaId>(isArenaId(urlArena) ? urlArena : initialSave.arena ?? DEFAULT_ARENA);
   const [run, setRun] = useState<{ seed: number; serial: number; arena: ArenaId; setup: RunSetup }>({ seed: 0, serial: 0, arena, setup: { plan: null } });
-  const bridge = useMemo(() => { const base = run.serial === 0 ? save : loadSave(); const b = new GameBridge(run.setup.hero ? { ...base, hero: run.setup.hero } : base); if (run.setup.coop) b.setCoop(run.setup.coop); if (run.setup.net) b.setNet(run.setup.net); if (run.setup.plan) b.setMode(run.setup.plan, { odyssey: run.setup.odyssey, startRelic: run.setup.startRelic, challengeId: run.setup.challengeId, hero: run.setup.hero }); return b; }, [run.serial]); // intentionally new per run
+  const bridge = useMemo(() => {
+    const base = run.serial === 0 ? save : loadSave();
+    const b = new GameBridge(run.setup.hero ? { ...base, hero: run.setup.hero } : base);
+    if (run.setup.coop) b.setCoop(run.setup.coop);
+    if (run.setup.net) b.setNet(run.setup.net);
+    if (run.setup.plan)
+      b.setMode(run.setup.plan, { odyssey: run.setup.odyssey, startRelic: run.setup.startRelic, challengeId: run.setup.challengeId, hero: run.setup.hero });
+    return b;
+  }, [run.serial]); // intentionally new per run
   const allowedArenas = mode.id === 'classic' ? CLASSIC_ARENAS : mode.id === 'fracture_expedition' ? REALM_ARENAS : undefined;
   const modeName = mode.id === 'boss_rush' ? `BOSS RUSH · ${mode.track ?? 'initiation'}${mode.practice ? ' (PRACTICE)' : ''}`.toUpperCase().replace(/_/g, ' ') : mode.id === 'vex_trial' ? `VEX TRIAL · CH ${mode.chapter ?? 1}` : mode.id.replace(/_/g, ' ').toUpperCase();
   const lockedHero = mode.id === 'vex_trial' ? 'vex' as HeroId : null;
@@ -170,11 +392,27 @@ export default function App() {
     if (same) { setRun(s => ({ ...s, serial: s.serial + 1 })); setView('game'); return; }
     setChronId(null);
     const now = Date.now(); let setup: RunSetup = { plan: null }, nextArena = arena, nextSeed = parseSeed(seedInput.trim());
-    if (mode.id === 'daily_challenge' || mode.id === 'weekly_challenge') { const ch = mode.id === 'daily_challenge' ? dailyChallenge(now) : weeklyChallenge(now); setup = { plan: ch.plan, challengeId: ch.id, startRelic: ch.startRelic, hero: ch.hero ?? undefined }; nextArena = ch.arena; nextSeed = ch.seed; }
-    else if (mode.id === 'rival_hunt') { const r = mode.rival ?? 'vaelor'; setup = { plan: rivalHuntPlan(r, mode.tier ?? 'standard', !!mode.practice), hero: lockedHero ?? undefined }; nextArena = setup.plan?.arena ?? arena; }
-    else if (mode.id === 'odyssey') { const entry = mode.entry ?? 'gloam'; nextArena = entry; setup = { plan: planFor('odyssey', {}), odyssey: { entry } }; }
-    else if (mode.id !== 'classic') { const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena; nextArena = mode.id === 'vex_trial' ? planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena : a; setup = { plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }), hero: lockedHero ?? undefined }; }
-    else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];
+    if (mode.id === 'daily_challenge' || mode.id === 'weekly_challenge') {
+      const ch = mode.id === 'daily_challenge' ? dailyChallenge(now) : weeklyChallenge(now);
+      setup = { plan: ch.plan, challengeId: ch.id, startRelic: ch.startRelic, hero: ch.hero ?? undefined };
+      nextArena = ch.arena;
+      nextSeed = ch.seed;
+    } else if (mode.id === 'rival_hunt') {
+      const r = mode.rival ?? 'vaelor';
+      setup = { plan: rivalHuntPlan(r, mode.tier ?? 'standard', !!mode.practice), hero: lockedHero ?? undefined };
+      nextArena = setup.plan?.arena ?? arena;
+    } else if (mode.id === 'odyssey') {
+      const entry = mode.entry ?? 'gloam';
+      nextArena = entry;
+      setup = { plan: planFor('odyssey', {}), odyssey: { entry } };
+    } else if (mode.id !== 'classic') {
+      const a = mode.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena) ? REALM_ARENAS[0] : arena;
+      nextArena = mode.id === 'vex_trial' ? (planFor('vex_trial', { chapter: mode.chapter ?? 1 }).arena ?? arena) : a;
+      setup = {
+        plan: planFor(mode.id, { arena: nextArena, track: mode.track, chapter: mode.chapter, practice: mode.practice }),
+        hero: lockedHero ?? undefined,
+      };
+    } else if (!CLASSIC_ARENAS.includes(arena)) nextArena = CLASSIC_ARENAS[0];
     if (mode.dojo && mode.id === 'classic') { setRun(s => ({ seed: nextSeed, serial: s.serial + 1, arena: nextArena, setup: { plan: dojoPlan() } })); setView('game'); return; }   // B69: solo practice, no spawns or rewards
     if (mode.living) { const base = setup.plan ?? CLASSIC_PLAN; if (canLive(base)) setup = { ...setup, plan: withLiving(base) }; }   // B31B: opt-in world events; a distinct seed contract, unranked
     if (mode.bond) { const base = setup.plan ?? CLASSIC_PLAN; if (canBond(base)) setup = { ...setup, plan: withBondArts(base) }; }   // B68: opt-in companion techniques; a distinct seed contract, unranked
@@ -208,7 +446,13 @@ export default function App() {
   // ---- B63 Living Nexus: origin matrix, launching and returning ------------------------------------------------------------------------
   const nexusOpts = () => ({ qa: isQaRoute(), preview: isUnlockAll() });
   const allStatuses = () => readStatuses(nexusKV(), nexusOpts());
-  const [origin, setOrigin] = useState<Origin | null>(null), [entry, setEntry] = useState<string | null>(null), [titleQuick, setTitleQuick] = useState<GameId | null>(null), [cityEntry, setCityEntry] = useState<{ space: SpaceId; anchor: string } | null>(null), [cityQuick, setCityQuick] = useState<GameId | null>(null), [cityNotes, setCityNotes] = useState<string[]>([]), [cityKey, setCityKey] = useState(0);
+  const [origin, setOrigin] = useState<Origin | null>(null),
+    [entry, setEntry] = useState<string | null>(null),
+    [titleQuick, setTitleQuick] = useState<GameId | null>(null),
+    [cityEntry, setCityEntry] = useState<{ space: SpaceId; anchor: string } | null>(null),
+    [cityQuick, setCityQuick] = useState<GameId | null>(null),
+    [cityNotes, setCityNotes] = useState<string[]>([]),
+    [cityKey, setCityKey] = useState(0);
   /** the title's pending or failed Quick Play launch: the tile it names shows the state, Retry reopens exactly that game */
   const [titleLaunch, setTitleLaunch] = useState<{ game: GameId; state: 'loading' | 'failed'; error: string; flag: { v: boolean } } | null>(null);
   const snapshot = useRef<Record<GameId, DistrictStatus> | null>(null), live = useRef<LaunchToken | null>(null), departing = useRef(false), tokenSeq = useRef(0), quickFocus = useRef<GameId>(loadNexus().lastQuick);
@@ -250,40 +494,405 @@ export default function App() {
   /** where a game's top-level exit returns, in words (the same origin exitGame uses) */
   const backToOrigin = origin?.kind === 'city' ? 'Back to the Living Nexus' : 'Back to the title';
   const back = (view: View, fallback: View) => () => { if (hubEntry === view) { setHubEntry(null); go('nexus'); } else go(fallback); };
-  return <PadContext.Provider value={pad.connected}><div className="app">
-    {pad.connected && <ControllerBadge/>}
-    {view === 'title' && <div className={`screen ${leaving ? 'leaving' : ''}`}><UniversalTitle best={save.best ? `${save.best.score.toLocaleString()} pts` : 'No recorded runs yet'} resume={false}
-      onEnter={() => { setCityAuto(null); setHubEntry(null); setCityEntry(null); setCityQuick(null); setCityNotes([]); setSave(loadSave()); setCityKey(k => k + 1); go('city'); }} onQuick={() => { setTitleLaunch(null); setTitleQuick(quickFocus.current); }} onSettings={() => setSettingsOpen(true)} onArchives={() => setTitleArchives('open')} onHorizons={() => go('archives')}
-      onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(titleLaunchFailed(g))}/>
-      {titleQuick && <QuickPlay statuses={allStatuses()} focus={titleQuick} mode="title" busy={titleLaunch?.state === 'loading' ? titleLaunch.game : null} error={titleLaunch?.state === 'failed' ? titleLaunch.error : ''} failed={titleLaunch?.state === 'failed' ? titleLaunch.game : null}
-        onRetry={titleLaunch ? () => relaunchAfterReload({ game: titleLaunch.game, from: 'title', shortcut: null, via: 'quick' }) : undefined}
-        onClose={() => { if (titleLaunch) titleLaunch.flag.v = true; setTitleLaunch(null); quickFocus.current = titleQuick; setTitleQuick(null); }} onFocus={g => { quickFocus.current = g; setTitleQuick(g); }}
-        onLaunch={titleQuickLaunch}/>}
-      {titleArchives && <Archives statuses={allStatuses()} focus={titleArchives === 'open' ? null : titleArchives} onClose={() => setTitleArchives(null)}
-        onRushVault={() => { setTitleArchives(null); openProgress('title'); }} onRushLibrary={() => { setTitleArchives(null); go('archives'); }} onOpen={g => launchGame(g, null, { kind: 'title', via: 'archives' })}/>}</div>}
-    {view === 'city' && <div className={`screen ${leaving ? 'leaving' : ''}`}><CityRoot key={cityKey} entry={cityEntry} openQuick={cityQuick} autoLaunch={cityAuto} notes={cityNotes} reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
-      readStatuses={allStatuses} readForms={() => readEarnedForms(nexusKV(), nexusOpts())} readBeasts={() => readBeastIds(nexusKV(), nexusOpts())} onQuickFocus={g => { quickFocus.current = g; }}
-      onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)} onTitle={() => { setCityAuto(null); setTitleQuick(null); go('title'); }} onSettings={() => setSettingsOpen(true)}/></div>}
-    {view === 'tactics' && <ModeBoundary title="Fracture Tactics" backLabel={backToOrigin} onExit={() => exitGame('tactics')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Tactics"><div/></div>}><TacticsRoot entry={entry ?? undefined} onExit={() => exitGame('tactics')}/></Suspense></ModeBoundary>}
-    {view === 'legends' && <ModeBoundary title="Fracture Legends" backLabel={backToOrigin} onExit={() => exitGame('legends')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Legends"><div/></div>}><LegendsRoot entry={entry ?? undefined} onExit={() => exitGame('legends')}/></Suspense></ModeBoundary>}
-    {view === 'convergence' && <ModeBoundary title="Fracture Convergence" backLabel={backToOrigin} onExit={() => exitGame('convergence')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Convergence"><div/></div>}><ConvergenceRoot entry={entry ?? undefined} onExit={() => exitGame('convergence')}/></Suspense></ModeBoundary>}
-    {view === 'fracturearena' && <ModeBoundary title="Fracture Arena" backLabel={backToOrigin} onExit={() => exitGame('arena')}><Suspense fallback={<div className="mode-boot" role="status" aria-label="Loading Fracture Arena"><div/></div>}><FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')}/></Suspense></ModeBoundary>}
-    {view === 'beasts' && <ModeBoundary title="Fracture Beasts" backLabel={backToOrigin} onExit={() => exitGame('beasts')}><Suspense fallback={<div className="bs-boot" role="status" aria-label="Loading Fracture Beasts"><div className="bs-boot-art"/><div className="bs-boot-card"><small>KYNTRAZE</small><h1>Fracture <em>Beasts</em></h1><div className="bs-boot-bar"><i/></div><p>Gathering the creatures…</p></div></div>}><BeastsRoot entry={entry ?? undefined} onExit={() => exitGame('beasts')}/></Suspense></ModeBoundary>}
-    {RUSH_VIEWS.has(view) && <ModeBoundary key={view} title="Fracture Rush" backLabel={view === 'nexus' ? backToOrigin : 'Back to the Rush hub'} onExit={() => { if (view === 'nexus') exitGame('rush'); else home(); }}>
-    {view === 'nexus' && <div className={`screen ${leaving ? 'leaving' : ''}`}><NexusHub save={save} hero={save.hero ?? 'kai'} arenaName={ARENAS[arena].name.toUpperCase()} modeName={modeName} onHero={chooseHero} onGo={nexusGo} backLabel={backToOrigin.toUpperCase()}/></div>}
-    {view === 'chronicles' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ChroniclesScreen save={save} onBack={() => { if (scene) return; setHubEntry(null); go('nexus'); }} onBegin={id => startChronicle(id)} onScene={(beat, id, part) => { markSeen(id, part); setScene({ beat }); }}/></div>}
-    {view === 'mode' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ModeSelect choice={mode} onChoose={c => { setMode(c); if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]); if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]); }} onBack={back('mode', 'select')} onOnline={() => go('online')} save={save}/></div>}
-    {view === 'archives' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArchivesScreen save={save} onBack={back('archives', 'title')} onSave={b => { const u = { ...save, b22: b }; setSave(u); storeSave(u); }}/></div>}
-    {view === 'online' && <div className={`screen ${leaving ? 'leaving' : ''}`}><OnlineLobby key={lobbyNet ? `net-${run.serial}` : 'fresh'} initialNet={lobbyNet} notice={lobbyNote} savedUrl={save.b22?.server.url ?? ''} savedName={save.b22?.server.name ?? ''} hero={save.hero ?? 'kai'} onSaveServer={(url, name) => { const b = migrateB22(save.b22); const u = { ...save, b22: { ...b, server: { url, name } } }; setSave(u); storeSave(u); }} onBack={() => { setLobbyNet(null); back('online', 'mode')(); }} onStart={net => { setLobbyNet(null); setRun(r => ({ seed: 1, serial: r.serial + 1, arena: (net.room?.arena as ArenaId) ?? 'gloam', setup: { plan: null, net } })); setView('game'); }}/></div>}
-    {view === 'select' && <div className={`screen ${leaving ? 'leaving' : ''}`}><HeroSelect modeName={modeName} onMode={() => go('mode')} locked={lockedHero ? 'HERO LOCKED: VEX' : mode.id === 'daily_challenge' || mode.id === 'weekly_challenge' ? 'ARENA / SEED SET BY THE CHALLENGE' : null} hero={lockedHero ?? save.hero ?? 'kai'} onHero={chooseHero} onBack={back('select', 'nexus')} onStart={() => start()} seed={seedInput} onSeed={setSeedInput} arena={arena} onArena={() => go('arena')} onProgress={tab => openProgress('select', tab)} save={save}/></div>}
-    {view === 'progress' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ProgressionScreen earned={save.earned} vexForms={save.b22?.vexForms ?? [false, false]} renF2={!!save.b22?.renF2} soraF2={!!save.b22?.soraF2} meta={save.meta} unlocks={{ cometheart: !!save.unlocks?.cometheart, stillfire: !!save.unlocks?.stillfire, ren: !!save.unlocks?.ren, sora: !!save.unlocks?.sora }} tab={progTab} onTab={setProgTab} onMeta={updateMeta} onBack={() => { if (progFrom === 'nexus') setHubEntry(null); go(progFrom); }} onDeploy={progFrom === 'select' ? () => start() : undefined}/></div>}
-    {view === 'arena' && <div className={`screen ${leaving ? 'leaving' : ''}`}><ArenaSelect selected={arena} onSelect={chooseArena} onBack={() => go('select')} allowed={allowedArenas} onSwitchMode={(m, a) => { setMode({ id: m }); chooseArena(a); }}/></div>}
-    {view === 'game' && <GameStage chronId={chronId} onChronNext={id => startChronicle(id)} onChronMap={() => { setHubEntry('chronicles'); setSave(loadSave()); setView('chronicles'); }} onOutroSeen={() => chronId && markSeen(chronId, 'outro')} outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined} key={run.serial} bridge={bridge} seed={run.seed} arena={run.arena} pad={pad.connected} modeLabel={chronId ? `CHRONICLE · ${CHRONICLE_BY_ID[chronId].name}`.toUpperCase() : modeName} onHome={home} onLobby={note => { setLobbyNote(note ?? ''); setLobbyNet(null); setView('online'); }} onRematchLobby={n => { setLobbyNote(''); setLobbyNet(n); setView('online'); }} onProgress={() => { setSave(loadSave()); setProgFrom('select'); setProgTab('armory'); setView('progress'); }} onSettings={() => setSettingsOpen(true)}/>}
-    </ModeBoundary>}
-    {view in PORTRAIT_TITLE && <PortraitNotice key={view} scope={view} title={PORTRAIT_TITLE[view]}/>}
-    {veil && <div className="nx-veil" aria-hidden="true"/>}
-    {scene && <StoryPanel beat={scene.beat} doneLabel={scene.after ? 'BEGIN' : 'CLOSE'} onDone={() => { if (scene.after) scene.after(); else setScene(null); }}/>}
-    {story && <StoryPanel beat={story} doneLabel="BEGIN" onDone={() => { setStory(null); start(false, true); }}/>}
-    {settingsOpen && <SettingsPanel save={save} inRun={view === 'game'} settings={save.settings} onChange={updateSettings} onClose={() => setSettingsOpen(false)} context={view === 'title' || view === 'city' ? 'global' : 'rush'}/>}
-  </div></PadContext.Provider>;
+  return (
+    <PadContext.Provider value={pad.connected}>
+      <div className="app">
+        {pad.connected && <ControllerBadge />}
+        {view === 'title' && (
+          <div className={`screen ${leaving ? 'leaving' : ''}`}>
+            <UniversalTitle
+              best={save.best ? `${save.best.score.toLocaleString()} pts` : 'No recorded runs yet'}
+              resume={false}
+              onEnter={() => {
+                setCityAuto(null);
+                setHubEntry(null);
+                setCityEntry(null);
+                setCityQuick(null);
+                setCityNotes([]);
+                setSave(loadSave());
+                setCityKey(k => k + 1);
+                go('city');
+              }}
+              onQuick={() => {
+                setTitleLaunch(null);
+                setTitleQuick(quickFocus.current);
+              }}
+              onSettings={() => setSettingsOpen(true)}
+              onArchives={() => setTitleArchives('open')}
+              onHorizons={() => go('archives')}
+              onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(titleLaunchFailed(g))}
+            />
+            {titleQuick && (
+              <QuickPlay
+                statuses={allStatuses()}
+                focus={titleQuick}
+                mode="title"
+                busy={titleLaunch?.state === 'loading' ? titleLaunch.game : null}
+                error={titleLaunch?.state === 'failed' ? titleLaunch.error : ''}
+                failed={titleLaunch?.state === 'failed' ? titleLaunch.game : null}
+                onRetry={titleLaunch ? () => relaunchAfterReload({ game: titleLaunch.game, from: 'title', shortcut: null, via: 'quick' }) : undefined}
+                onClose={() => {
+                  if (titleLaunch) titleLaunch.flag.v = true;
+                  setTitleLaunch(null);
+                  quickFocus.current = titleQuick;
+                  setTitleQuick(null);
+                }}
+                onFocus={g => {
+                  quickFocus.current = g;
+                  setTitleQuick(g);
+                }}
+                onLaunch={titleQuickLaunch}
+              />
+            )}
+            {titleArchives && (
+              <Archives
+                statuses={allStatuses()}
+                focus={titleArchives === 'open' ? null : titleArchives}
+                onClose={() => setTitleArchives(null)}
+                onRushVault={() => {
+                  setTitleArchives(null);
+                  openProgress('title');
+                }}
+                onRushLibrary={() => {
+                  setTitleArchives(null);
+                  go('archives');
+                }}
+                onOpen={g => launchGame(g, null, { kind: 'title', via: 'archives' })}
+              />
+            )}
+          </div>
+        )}
+        {view === 'city' && (
+          <div className={`screen ${leaving ? 'leaving' : ''}`}>
+            <CityRoot
+              key={cityKey}
+              entry={cityEntry}
+              openQuick={cityQuick}
+              autoLaunch={cityAuto}
+              notes={cityNotes}
+              reduced={save.settings.reducedEffects || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches}
+              readStatuses={allStatuses}
+              readForms={() => readEarnedForms(nexusKV(), nexusOpts())}
+              readBeasts={() => readBeastIds(nexusKV(), nexusOpts())}
+              onQuickFocus={g => {
+                quickFocus.current = g;
+              }}
+              onLaunch={(g, sc, token, via) => launchGame(g, sc, { kind: 'city', via }, token)}
+              onTitle={() => {
+                setCityAuto(null);
+                setTitleQuick(null);
+                go('title');
+              }}
+              onSettings={() => setSettingsOpen(true)}
+            />
+          </div>
+        )}
+        {view === 'tactics' && (
+          <ModeBoundary title="Fracture Tactics" backLabel={backToOrigin} onExit={() => exitGame('tactics')}>
+            <Suspense
+              fallback={
+                <div className="mode-boot" role="status" aria-label="Loading Fracture Tactics">
+                  <div />
+                </div>
+              }
+            >
+              <TacticsRoot entry={entry ?? undefined} onExit={() => exitGame('tactics')} />
+            </Suspense>
+          </ModeBoundary>
+        )}
+        {view === 'legends' && (
+          <ModeBoundary title="Fracture Legends" backLabel={backToOrigin} onExit={() => exitGame('legends')}>
+            <Suspense
+              fallback={
+                <div className="mode-boot" role="status" aria-label="Loading Fracture Legends">
+                  <div />
+                </div>
+              }
+            >
+              <LegendsRoot entry={entry ?? undefined} onExit={() => exitGame('legends')} />
+            </Suspense>
+          </ModeBoundary>
+        )}
+        {view === 'convergence' && (
+          <ModeBoundary title="Fracture Convergence" backLabel={backToOrigin} onExit={() => exitGame('convergence')}>
+            <Suspense
+              fallback={
+                <div className="mode-boot" role="status" aria-label="Loading Fracture Convergence">
+                  <div />
+                </div>
+              }
+            >
+              <ConvergenceRoot entry={entry ?? undefined} onExit={() => exitGame('convergence')} />
+            </Suspense>
+          </ModeBoundary>
+        )}
+        {view === 'fracturearena' && (
+          <ModeBoundary title="Fracture Arena" backLabel={backToOrigin} onExit={() => exitGame('arena')}>
+            <Suspense
+              fallback={
+                <div className="mode-boot" role="status" aria-label="Loading Fracture Arena">
+                  <div />
+                </div>
+              }
+            >
+              <FractureArenaRoot entry={entry ?? undefined} onExit={() => exitGame('arena')} />
+            </Suspense>
+          </ModeBoundary>
+        )}
+        {view === 'beasts' && (
+          <ModeBoundary title="Fracture Beasts" backLabel={backToOrigin} onExit={() => exitGame('beasts')}>
+            <Suspense
+              fallback={
+                <div className="bs-boot" role="status" aria-label="Loading Fracture Beasts">
+                  <div className="bs-boot-art" />
+                  <div className="bs-boot-card">
+                    <small>KYNTRAZE</small>
+                    <h1>
+                      Fracture <em>Beasts</em>
+                    </h1>
+                    <div className="bs-boot-bar">
+                      <i />
+                    </div>
+                    <p>Gathering the creatures…</p>
+                  </div>
+                </div>
+              }
+            >
+              <BeastsRoot entry={entry ?? undefined} onExit={() => exitGame('beasts')} />
+            </Suspense>
+          </ModeBoundary>
+        )}
+        {RUSH_VIEWS.has(view) && (
+          <ModeBoundary
+            key={view}
+            title="Fracture Rush"
+            backLabel={view === 'nexus' ? backToOrigin : 'Back to the Rush hub'}
+            onExit={() => {
+              if (view === 'nexus') exitGame('rush');
+              else home();
+            }}
+          >
+            {view === 'nexus' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <NexusHub
+                  save={save}
+                  hero={save.hero ?? 'kai'}
+                  arenaName={ARENAS[arena].name.toUpperCase()}
+                  modeName={modeName}
+                  onHero={chooseHero}
+                  onGo={nexusGo}
+                  backLabel={backToOrigin.toUpperCase()}
+                />
+              </div>
+            )}
+            {view === 'chronicles' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <ChroniclesScreen
+                  save={save}
+                  onBack={() => {
+                    if (scene) return;
+                    setHubEntry(null);
+                    go('nexus');
+                  }}
+                  onBegin={id => startChronicle(id)}
+                  onScene={(beat, id, part) => {
+                    markSeen(id, part);
+                    setScene({ beat });
+                  }}
+                />
+              </div>
+            )}
+            {view === 'mode' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <ModeSelect
+                  choice={mode}
+                  onChoose={c => {
+                    setMode(c);
+                    if (c.id === 'fracture_expedition' && !REALM_ARENAS.includes(arena)) chooseArena(REALM_ARENAS[0]);
+                    if (c.id === 'classic' && !CLASSIC_ARENAS.includes(arena)) chooseArena(CLASSIC_ARENAS[0]);
+                  }}
+                  onBack={back('mode', 'select')}
+                  onOnline={() => go('online')}
+                  save={save}
+                />
+              </div>
+            )}
+            {view === 'archives' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <ArchivesScreen
+                  save={save}
+                  onBack={back('archives', 'title')}
+                  onSave={b => {
+                    const u = { ...save, b22: b };
+                    setSave(u);
+                    storeSave(u);
+                  }}
+                />
+              </div>
+            )}
+            {view === 'online' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <OnlineLobby
+                  key={lobbyNet ? `net-${run.serial}` : 'fresh'}
+                  initialNet={lobbyNet}
+                  notice={lobbyNote}
+                  savedUrl={save.b22?.server.url ?? ''}
+                  savedName={save.b22?.server.name ?? ''}
+                  hero={save.hero ?? 'kai'}
+                  onSaveServer={(url, name) => {
+                    const b = migrateB22(save.b22);
+                    const u = { ...save, b22: { ...b, server: { url, name } } };
+                    setSave(u);
+                    storeSave(u);
+                  }}
+                  onBack={() => {
+                    setLobbyNet(null);
+                    back('online', 'mode')();
+                  }}
+                  onStart={net => {
+                    setLobbyNet(null);
+                    setRun(r => ({ seed: 1, serial: r.serial + 1, arena: (net.room?.arena as ArenaId) ?? 'gloam', setup: { plan: null, net } }));
+                    setView('game');
+                  }}
+                />
+              </div>
+            )}
+            {view === 'select' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <HeroSelect
+                  modeName={modeName}
+                  onMode={() => go('mode')}
+                  locked={
+                    lockedHero
+                      ? 'HERO LOCKED: VEX'
+                      : mode.id === 'daily_challenge' || mode.id === 'weekly_challenge'
+                        ? 'ARENA / SEED SET BY THE CHALLENGE'
+                        : null
+                  }
+                  hero={lockedHero ?? save.hero ?? 'kai'}
+                  onHero={chooseHero}
+                  onBack={back('select', 'nexus')}
+                  onStart={() => start()}
+                  seed={seedInput}
+                  onSeed={setSeedInput}
+                  arena={arena}
+                  onArena={() => go('arena')}
+                  onProgress={tab => openProgress('select', tab)}
+                  save={save}
+                />
+              </div>
+            )}
+            {view === 'progress' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <ProgressionScreen
+                  earned={save.earned}
+                  vexForms={save.b22?.vexForms ?? [false, false]}
+                  renF2={!!save.b22?.renF2}
+                  soraF2={!!save.b22?.soraF2}
+                  meta={save.meta}
+                  unlocks={{
+                    cometheart: !!save.unlocks?.cometheart,
+                    stillfire: !!save.unlocks?.stillfire,
+                    ren: !!save.unlocks?.ren,
+                    sora: !!save.unlocks?.sora,
+                  }}
+                  tab={progTab}
+                  onTab={setProgTab}
+                  onMeta={updateMeta}
+                  onBack={() => {
+                    if (progFrom === 'nexus') setHubEntry(null);
+                    go(progFrom);
+                  }}
+                  onDeploy={progFrom === 'select' ? () => start() : undefined}
+                />
+              </div>
+            )}
+            {view === 'arena' && (
+              <div className={`screen ${leaving ? 'leaving' : ''}`}>
+                <ArenaSelect
+                  selected={arena}
+                  onSelect={chooseArena}
+                  onBack={() => go('select')}
+                  allowed={allowedArenas}
+                  onSwitchMode={(m, a) => {
+                    setMode({ id: m });
+                    chooseArena(a);
+                  }}
+                />
+              </div>
+            )}
+            {view === 'game' && (
+              <GameStage
+                chronId={chronId}
+                onChronNext={id => startChronicle(id)}
+                onChronMap={() => {
+                  setHubEntry('chronicles');
+                  setSave(loadSave());
+                  setView('chronicles');
+                }}
+                onOutroSeen={() => chronId && markSeen(chronId, 'outro')}
+                outro={chronId ? CHRONICLE_BY_ID[chronId].outro : run.setup.plan?.mode === 'vex_trial' ? outro : undefined}
+                key={run.serial}
+                bridge={bridge}
+                seed={run.seed}
+                arena={run.arena}
+                pad={pad.connected}
+                modeLabel={chronId ? `CHRONICLE · ${CHRONICLE_BY_ID[chronId].name}`.toUpperCase() : modeName}
+                onHome={home}
+                onLobby={note => {
+                  setLobbyNote(note ?? '');
+                  setLobbyNet(null);
+                  setView('online');
+                }}
+                onRematchLobby={n => {
+                  setLobbyNote('');
+                  setLobbyNet(n);
+                  setView('online');
+                }}
+                onProgress={() => {
+                  setSave(loadSave());
+                  setProgFrom('select');
+                  setProgTab('armory');
+                  setView('progress');
+                }}
+                onSettings={() => setSettingsOpen(true)}
+              />
+            )}
+          </ModeBoundary>
+        )}
+        {view in PORTRAIT_TITLE && <PortraitNotice key={view} scope={view} title={PORTRAIT_TITLE[view]} />}
+        {veil && <div className="nx-veil" aria-hidden="true" />}
+        {scene && (
+          <StoryPanel
+            beat={scene.beat}
+            doneLabel={scene.after ? 'BEGIN' : 'CLOSE'}
+            onDone={() => {
+              if (scene.after) scene.after();
+              else setScene(null);
+            }}
+          />
+        )}
+        {story && (
+          <StoryPanel
+            beat={story}
+            doneLabel="BEGIN"
+            onDone={() => {
+              setStory(null);
+              start(false, true);
+            }}
+          />
+        )}
+        {settingsOpen && (
+          <SettingsPanel
+            save={save}
+            inRun={view === 'game'}
+            settings={save.settings}
+            onChange={updateSettings}
+            onClose={() => setSettingsOpen(false)}
+            context={view === 'title' || view === 'city' ? 'global' : 'rush'}
+          />
+        )}
+      </div>
+    </PadContext.Provider>
+  );
 }

@@ -1,4 +1,7 @@
-/** Local registration of a Legends champion authored after B64. A bundle is the hero's champion card, companion card, deckable cards, linked form and Overdrive states, opening passive and goals, plus one legal starter list that proves a 30-card deck can be built. Registration is validated first and is all-or-nothing: any error rolls the shared catalogs back and throws. `register` returns an `undo` so an isolated test can leave the module as it found it. The shipped 120 cards and 13 linked states are untouched. */
+/** Local registration of a Legends champion authored after B64. A bundle is the hero's champion card, companion card, deckable cards, linked form and
+ * Overdrive states, opening passive and goals, plus one legal starter list that proves a 30-card deck can be built. Registration is validated first and
+ * is all-or-nothing: any error rolls the shared catalogs back and throws. `register` returns an `undo` so an isolated test can leave the module as it
+ * found it. The shipped 120 cards and 13 linked states are untouched. */
 import { RULES, LEGENDS_HEROES, type CardDef, type Goal, type HeroId, type Trigger } from '../core/types';
 import { CARD, CARDS, UPGRADES, isStandard } from './cards';
 import { BASE, FORMS, TOP, formId, overdriveId } from './champions';
@@ -29,7 +32,12 @@ export function validateLegendsBundle(b: LegendsBundle, reg: Reg): string[] {
   for (const x of forms) if (!stages.includes(x.stage ?? -1)) e.push(`${x.id}: stage ${x.stage} is not a form of the character`);
   if (ods.length !== 1 || ods[0].id !== overdriveId(b.hero as HeroId) || ods[0].cost !== RULES.fusion) e.push(`${b.hero}: exactly one Overdrive state ${overdriveId(b.hero as HeroId)} costing ${RULES.fusion}`);
   for (const x of b.states) if (x.allegiance !== b.hero) e.push(`${x.id}: allegiance must be ${b.hero}`);
-  for (const s of stages) { const prev = s === 1 ? b.base.goals : forms.find(x => x.stage === s - 1)?.goals; if (!prev?.length) e.push(`${b.hero}: stage ${s - 1} needs awakening goals`); if (!forms.find(x => x.stage === s)?.triggers?.length) e.push(`${formId(b.hero as HeroId, s)}: a form needs a passive trigger`); if (!b.cards.some(x => x.boost?.at === s)) e.push(`${b.hero}: a Technique that grows at stage ${s} is required`); }
+  for (const s of stages) {
+    const prev = s === 1 ? b.base.goals : forms.find(x => x.stage === s - 1)?.goals;
+    if (!prev?.length) e.push(`${b.hero}: stage ${s - 1} needs awakening goals`);
+    if (!forms.find(x => x.stage === s)?.triggers?.length) e.push(`${formId(b.hero as HeroId, s)}: a form needs a passive trigger`);
+    if (!b.cards.some(x => x.boost?.at === s)) e.push(`${b.hero}: a Technique that grows at stage ${s} is required`);
+  }
   if (!b.base.triggers.length || !b.base.goals.length) e.push(`${b.hero}: the opening passive and goals are required`);
   return e;
 }
@@ -38,7 +46,18 @@ export function registerLegendsHero(b: LegendsBundle, reg: Reg): () => void {
   const pre = validateLegendsBundle(b, reg); if (pre.length) throw new Error(`Legends bundle "${b.hero}" is incomplete: ${pre.join('; ')}`);
   const hero = b.hero as HeroId, ups = b.cards.map(upgradeOf).filter((x): x is CardDef => !!x), added = [...b.cards, ...b.states, ...ups];
   const deck: Deck = { id: b.hero, heroes: [hero], name: b.deck?.name ?? reg.get(b.hero)?.name ?? b.hero, champion: `${b.hero}_champion`, blurb: b.deck?.blurb ?? '', list: b.starter };
-  const undo = () => { for (const x of added) delete CARD[x.id]; for (const list of [CARDS, FORMS, UPGRADES]) for (let i = list.length - 1; i >= 0; i--) if (added.includes(list[i])) list.splice(i, 1); for (const list of [DECKS, ALL_DECKS] as Deck[][]) { const i = list.indexOf(deck); if (i >= 0) list.splice(i, 1); } delete BASE[b.hero]; delete TOP[b.hero]; const i = LEGENDS_HEROES.indexOf(hero); if (i >= 0) LEGENDS_HEROES.splice(i, 1); };
+  const undo = () => {
+    for (const x of added) delete CARD[x.id];
+    for (const list of [CARDS, FORMS, UPGRADES]) for (let i = list.length - 1; i >= 0; i--) if (added.includes(list[i])) list.splice(i, 1);
+    for (const list of [DECKS, ALL_DECKS] as Deck[][]) {
+      const i = list.indexOf(deck);
+      if (i >= 0) list.splice(i, 1);
+    }
+    delete BASE[b.hero];
+    delete TOP[b.hero];
+    const i = LEGENDS_HEROES.indexOf(hero);
+    if (i >= 0) LEGENDS_HEROES.splice(i, 1);
+  };
   CARDS.push(...b.cards); FORMS.push(...b.states); UPGRADES.push(...ups); for (const x of added) CARD[x.id] = x; BASE[b.hero] = b.base; TOP[b.hero] = Math.max(0, ...b.states.filter(x => x.kind === 'form').map(x => x.stage ?? 0)); LEGENDS_HEROES.push(hero);
   const list = b.starter.flatMap(([id, n]) => Array<string>(n).fill(id)), why = [deckProblem(list), ...b.cards.filter(x => !isStandard(x.id)).map(x => `${x.id}: not a standard card`)].filter(Boolean);
   if (why.length) { undo(); throw new Error(`Legends bundle "${b.hero}" is incomplete: ${why.join('; ')}`); }

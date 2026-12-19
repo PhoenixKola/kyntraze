@@ -51,15 +51,65 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
   };
   return (
     <main className="ar-screen ar-train" data-testid="ar-train">
-      <div className="ar-cup-art" style={{ backgroundImage: `url(${arArt('home/train.webp')})` }} aria-hidden/>
-      <header className="ar-top"><Back onClick={api.onBack}/><h2>Practice Academy</h2><Chip tone="gold">{Object.values(profile.drills).filter(m => m.medal > 0).length} / {DRILLS.length} passed</Chip></header>
-      <section className="ar-card"><h3>Practice hero</h3><div className="ar-hrow">{HERO_IDS.map(h => <HeroCard key={h} h={h} on={hero === h} onPick={() => setHero(h)} small/>)}</div><p className="ar-dim ar-small">{HEROES[hero].style}</p></section>
+      <div className="ar-cup-art" style={{ backgroundImage: `url(${arArt('home/train.webp')})` }} aria-hidden />
+      <header className="ar-top">
+        <Back onClick={api.onBack} />
+        <h2>Practice Academy</h2>
+        <Chip tone="gold">
+          {Object.values(profile.drills).filter(m => m.medal > 0).length} / {DRILLS.length} passed
+        </Chip>
+      </header>
+      <section className="ar-card">
+        <h3>Practice hero</h3>
+        <div className="ar-hrow">
+          {HERO_IDS.map(h => (
+            <HeroCard key={h} h={h} on={hero === h} onPick={() => setHero(h)} small />
+          ))}
+        </div>
+        <p className="ar-dim ar-small">{HEROES[hero].style}</p>
+      </section>
       <section className="ar-drills" aria-label="Drills">
-        {DRILLS.map((d, i) => { const m = profile.drills[d.id], md = m?.medal ?? 0; return <button key={d.id} className="ar-drillcard" onClick={() => run(d)} data-testid={`ar-drill-${d.id}`} data-medal={md}>
-          <span className="ar-drillno">{i + 1}</span>
-          <span className="ar-dc-body"><b>{d.name}</b><small>{d.blurb}</small><span className="ar-dc-meta"><em>{d.target} {d.unit}</em><em>{fmt(d.limit)} limit</em>{m?.best ? <em className="best">Best {fmt(m.best)}</em> : null}</span></span>
-          <i className="ar-medal" aria-label={md ? `${MEDAL[md]} medal` : 'No medal yet'}><Ic n={md ? 'medal' : 'lock'} size={15}/><span>{md ? MEDAL[md] : 'Open'}</span></i></button>; })}
-        <button className="ar-drillcard free" onClick={() => run(null)} data-testid="ar-drill-free"><span className="ar-drillno"><Ic n="target" size={20}/></span><span className="ar-dc-body"><b>Freeplay</b><small>An empty arena for testing your kit.</small><span className="ar-dc-meta"><em>No limits</em><em>Nothing recorded</em></span></span><i className="ar-medal free"><Ic n="play" size={14}/><span>Play</span></i></button>
+        {DRILLS.map((d, i) => {
+          const m = profile.drills[d.id],
+            md = m?.medal ?? 0;
+          return (
+            <button key={d.id} className="ar-drillcard" onClick={() => run(d)} data-testid={`ar-drill-${d.id}`} data-medal={md}>
+              <span className="ar-drillno">{i + 1}</span>
+              <span className="ar-dc-body">
+                <b>{d.name}</b>
+                <small>{d.blurb}</small>
+                <span className="ar-dc-meta">
+                  <em>
+                    {d.target} {d.unit}
+                  </em>
+                  <em>{fmt(d.limit)} limit</em>
+                  {m?.best ? <em className="best">Best {fmt(m.best)}</em> : null}
+                </span>
+              </span>
+              <i className="ar-medal" aria-label={md ? `${MEDAL[md]} medal` : 'No medal yet'}>
+                <Ic n={md ? 'medal' : 'lock'} size={15} />
+                <span>{md ? MEDAL[md] : 'Open'}</span>
+              </i>
+            </button>
+          );
+        })}
+        <button className="ar-drillcard free" onClick={() => run(null)} data-testid="ar-drill-free">
+          <span className="ar-drillno">
+            <Ic n="target" size={20} />
+          </span>
+          <span className="ar-dc-body">
+            <b>Freeplay</b>
+            <small>An empty arena for testing your kit.</small>
+            <span className="ar-dc-meta">
+              <em>No limits</em>
+              <em>Nothing recorded</em>
+            </span>
+          </span>
+          <i className="ar-medal free">
+            <Ic n="play" size={14} />
+            <span>Play</span>
+          </i>
+        </button>
       </section>
     </main>
   );

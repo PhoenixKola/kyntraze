@@ -15,15 +15,62 @@ const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).
 export function OdysseyHud({ o }: { o: OdyHud }) {
   if (o.stage !== 'combat' && o.stage !== 'clear_pending' && o.stage !== 'exit_open') return null;
   const ob = o.objective, icon = ob ? ICO[ob.family] ?? 'hunt' : 'hunt';
-  return <aside className={`ody-hud ${o.kind} ${ob?.interrupted ? 'warn' : ''}`} data-testid="ody-hud" aria-label="Fracture Odyssey journey">
-    <header><span className="ody-chap">{o.kind === 'secret' ? 'HIDDEN' : o.kind === 'finale' ? 'FINALE' : `CHAPTER ${ROMAN[o.chapter + 1] ?? o.chapter + 1}`}</span><b>{o.name}</b><span className={`ody-risk ${o.risk}`} title={o.riskNote}>{o.riskName}</span></header>
-    {ob && <div className="ody-obj" data-testid="ody-objective"><img src={img(odyArt.icon(icon))} alt="" draggable={false}/><div><p>{ob.text}</p><span className="ody-bar" role="progressbar" aria-label="Objective progress" aria-valuenow={Math.round(ob.progress * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: pct(ob.progress) }}/></span></div></div>}
-    <footer>
-      <span className="ody-pips" aria-label="Journey progress">{o.journey.map((j, i) => <u key={i} className={`${j.guardianDown ? 'done' : ''} ${j.live ? 'live' : ''} ${j.arena === 'archive' ? 'secret' : ''}`} title={`${j.name}${j.guardianDown ? ' (cleared)' : ''}`}/>)}</span>
-      <span className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>{o.resonance.map(t => <img key={t} src={img(odyArt.icon(TOKEN_ICON[t] ?? 'res_star'))} alt="" title={t.replace('res_', '') + ' resonance'} draggable={false}/>)}{o.fragments > 0 && <span className="ody-frag" title="Resonance fragments attuned"><img src={img(odyArt.icon('fragment'))} alt="" draggable={false}/>{o.fragments}</span>}</span>
-      {o.mod && <em className="ody-mod" title="Finale modifier">{o.modName}</em>}
-    </footer>
-  </aside>;
+  return (
+    <aside className={`ody-hud ${o.kind} ${ob?.interrupted ? 'warn' : ''}`} data-testid="ody-hud" aria-label="Fracture Odyssey journey">
+      <header>
+        <span className="ody-chap">{o.kind === 'secret' ? 'HIDDEN' : o.kind === 'finale' ? 'FINALE' : `CHAPTER ${ROMAN[o.chapter + 1] ?? o.chapter + 1}`}</span>
+        <b>{o.name}</b>
+        <span className={`ody-risk ${o.risk}`} title={o.riskNote}>
+          {o.riskName}
+        </span>
+      </header>
+      {ob && (
+        <div className="ody-obj" data-testid="ody-objective">
+          <img src={img(odyArt.icon(icon))} alt="" draggable={false} />
+          <div>
+            <p>{ob.text}</p>
+            <span
+              className="ody-bar"
+              role="progressbar"
+              aria-label="Objective progress"
+              aria-valuenow={Math.round(ob.progress * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i style={{ width: pct(ob.progress) }} />
+            </span>
+          </div>
+        </div>
+      )}
+      <footer>
+        <span className="ody-pips" aria-label="Journey progress">
+          {o.journey.map((j, i) => (
+            <u
+              key={i}
+              className={`${j.guardianDown ? 'done' : ''} ${j.live ? 'live' : ''} ${j.arena === 'archive' ? 'secret' : ''}`}
+              title={`${j.name}${j.guardianDown ? ' (cleared)' : ''}`}
+            />
+          ))}
+        </span>
+        <span className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>
+          {o.resonance.map(t => (
+            <img key={t} src={img(odyArt.icon(TOKEN_ICON[t] ?? 'res_star'))} alt="" title={t.replace('res_', '') + ' resonance'} draggable={false} />
+          ))}
+          {o.fragments > 0 && (
+            <span className="ody-frag" title="Resonance fragments attuned">
+              <img src={img(odyArt.icon('fragment'))} alt="" draggable={false} />
+              {o.fragments}
+            </span>
+          )}
+        </span>
+        {o.mod && (
+          <em className="ody-mod" title="Finale modifier">
+            {o.modName}
+          </em>
+        )}
+      </footer>
+    </aside>
+  );
 }
 
 interface Acts { slots: number[]; epoch: number; onDepart: () => void; onStay: () => void; onPick: (slot: number, id: string) => void; onVote: (slot: number, id: string) => void; onAbstain: (slot: number) => void; online: boolean; names: string[] }
@@ -46,10 +93,41 @@ function Sanctuary({ o, a }: { o: OdyHud; a: Acts }) {
     <header><p className="eyebrow">A quiet moment between realms</p><h2>SANCTUARY</h2>{left !== null && <span className="ody-timer" data-testid="ody-timer">{left}s</span>}</header>
     <p className="ody-lede">Each fighter takes one gift, once. Nothing here can be repeated.</p>
     <div className="ody-slots">{sd.slots.map(s => { const you = a.slots.includes(s.slot), who = a.names[s.slot] ?? `P${s.slot + 1}`;
-      return <section key={s.slot} className={`ody-slot ${s.pick ? 'taken' : ''}`} aria-label={`${who}'s gift`}><h3>{who}{!you && <small> · partner</small>}</h3>
-        {s.pick ? <p className="ody-picked" data-testid={`ody-picked-${s.slot}`}>Chosen: {s.choices.find(c => c.id === s.pick)?.label ?? s.pick}</p>
-          : you ? <div className="ody-choices">{s.choices.map((c, i) => <button key={c.id} type="button" className={`ody-choice ${c.tag}`} data-testid={`ody-choice-${s.slot}-${c.tag}`} data-pad-default={i === 0 && s.slot === mine[0]?.slot ? '' : undefined} onClick={() => a.onPick(s.slot, c.id)}><img src={img(odyArt.icon(choiceIcon(c)))} alt="" draggable={false}/><span><b>{c.label}</b><small>{c.sub}</small></span><kbd>{i + 1}</kbd></button>)}</div>
-          : <p className="ody-wait">Choosing…</p>}</section>; })}</div></section></div>;
+      return (
+        <section key={s.slot} className={`ody-slot ${s.pick ? 'taken' : ''}`} aria-label={`${who}'s gift`}>
+          <h3>
+            {who}
+            {!you && <small> · partner</small>}
+          </h3>
+          {s.pick ? (
+            <p className="ody-picked" data-testid={`ody-picked-${s.slot}`}>
+              Chosen: {s.choices.find(c => c.id === s.pick)?.label ?? s.pick}
+            </p>
+          ) : you ? (
+            <div className="ody-choices">
+              {s.choices.map((c, i) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`ody-choice ${c.tag}`}
+                  data-testid={`ody-choice-${s.slot}-${c.tag}`}
+                  data-pad-default={i === 0 && s.slot === mine[0]?.slot ? '' : undefined}
+                  onClick={() => a.onPick(s.slot, c.id)}
+                >
+                  <img src={img(odyArt.icon(choiceIcon(c)))} alt="" draggable={false} />
+                  <span>
+                    <b>{c.label}</b>
+                    <small>{c.sub}</small>
+                  </span>
+                  <kbd>{i + 1}</kbd>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="ody-wait">Choosing…</p>
+          )}
+        </section>
+      ); })}</div></section></div>;
 }
 
 function RouteSelect({ o, a }: { o: OdyHud; a: Acts }) {
@@ -73,9 +151,27 @@ function RouteSelect({ o, a }: { o: OdyHud; a: Acts }) {
 
 function Transfer({ o }: { o: OdyHud }) {
   const t = o.transfer!;
-  return <div className="overlay ody-overlay travel" data-testid="ody-travel" role="status" aria-live="polite" aria-label={`Travelling to ${t.to}`}>
-    <figure className="ody-arrive"><img src={img(odyArt.dest(t.toArena === 'aetherfall' ? 'aetherfall' : t.toArena))} alt="" draggable={false}/><figcaption><p className="eyebrow">{o.kind === 'finale' ? 'THE FINAL ROAD' : o.kind === 'secret' ? 'A HIDDEN PATH' : `CHAPTER ${ROMAN[o.chapter + 1] ?? o.chapter + 1}`}</p><h2>{t.to}</h2><p>{o.guardian ? `Guardian: ${o.guardian}` : ''}{o.riskNote ? ` · ${o.riskNote}` : ''}</p>
-      <span className="ody-load" aria-hidden="true"><i/></span><small>{t.ready.every(Boolean) ? 'Ready' : 'Shaping the realm…'}</small></figcaption></figure></div>;
+  return (
+    <div className="overlay ody-overlay travel" data-testid="ody-travel" role="status" aria-live="polite" aria-label={`Travelling to ${t.to}`}>
+      <figure className="ody-arrive">
+        <img src={img(odyArt.dest(t.toArena === 'aetherfall' ? 'aetherfall' : t.toArena))} alt="" draggable={false} />
+        <figcaption>
+          <p className="eyebrow">
+            {o.kind === 'finale' ? 'THE FINAL ROAD' : o.kind === 'secret' ? 'A HIDDEN PATH' : `CHAPTER ${ROMAN[o.chapter + 1] ?? o.chapter + 1}`}
+          </p>
+          <h2>{t.to}</h2>
+          <p>
+            {o.guardian ? `Guardian: ${o.guardian}` : ''}
+            {o.riskNote ? ` · ${o.riskNote}` : ''}
+          </p>
+          <span className="ody-load" aria-hidden="true">
+            <i />
+          </span>
+          <small>{t.ready.every(Boolean) ? 'Ready' : 'Shaping the realm…'}</small>
+        </figcaption>
+      </figure>
+    </div>
+  );
 }
 
 export function OdysseyOverlay(p: { o: OdyHud } & Acts) {

@@ -70,7 +70,11 @@ export class B32Fx {
         this.beat++; break;
       }
       /* ---------------------------------------------------------------- Kai: Surge Step */
-      case 'surge_start': this.flat('ki_ring', p.x, p.y + GY + 3, 210, 0.45, { blue: true, grow: 1.7 }); this.pop('kl_snap', p.x, p.y + MID, 150, 0.22, { blue: true, grow: 1.5, rot: R() * 6.28 }); this.pop('kl_coil', p.x, p.y + MID + 6, 130, 0.35, { blue: true, grow: 1.3, rot: -Math.PI / 2 }); if (!reduced) for (let i = 0; i < 6; i++) { const t = (i / 6) * 6.28; this.pop('kl_arc', p.x, p.y + GY - 4, 74, 0.28, { blue: true, rot: t, origin: [0, 0.5], grow: 1.3, depth: 9, a: 0.8 }); } break;
+      case 'surge_start': this.flat('ki_ring', p.x, p.y + GY + 3, 210, 0.45, { blue: true, grow: 1.7 }); this.pop('kl_snap', p.x, p.y + MID, 150, 0.22, { blue: true, grow: 1.5, rot: R() * 6.28 }); this.pop('kl_coil', p.x, p.y + MID + 6, 130, 0.35, { blue: true, grow: 1.3, rot: -Math.PI / 2 }); if (!reduced)
+        for (let i = 0; i < 6; i++) {
+          const t = (i / 6) * 6.28;
+          this.pop('kl_arc', p.x, p.y + GY - 4, 74, 0.28, { blue: true, rot: t, origin: [0, 0.5], grow: 1.3, depth: 9, a: 0.8 });
+        } break;
       case 'surge_end': this.flat('ki_ring', p.x, p.y + GY + 3, 150, 0.35, { blue: true, grow: 0.3, a: 0.7 }); break;
       case 'kai_auto': if (p.form === 0 && (s.hx.kk?.surge ?? 0) > 0 && ev.tx !== undefined) this.pop('ki_star', ev.tx, (ev.ty ?? y) + MID * 0.6, 54, 0.14, { blue: true, grow: 1.4, rot: R() * 6.28 }); break;
       /* ---------------------------------------------------------------- Kai: Silver Echo */
@@ -82,7 +86,15 @@ export class B32Fx {
       case 'clone_target': this.pop('ks_cut', x, y + MID, Math.hypot((ev.tx ?? x) - x, (ev.ty ?? y) - y) + 20, 0.16, { rot: ang((ev.tx ?? x) - x, (ev.ty ?? y) - y), origin: [0, 0.5], a: 0.55, grow: 1.02 }); break;
       case 'clone_strike': { const tx = ev.tx ?? x, ty = ev.ty ?? y, a = ang(tx - x, ty - y); this.pop('ks_cut', x, y + MID, Math.hypot(tx - x, ty - y) + 30, 0.16, { rot: a, origin: [0, 0.5], sy: 1.4, grow: 1.03 }); this.pop('ks_shards', tx, ty + MID * 0.6, 62, 0.22, { grow: 1.5 }); this.pop('ks_cut', tx, ty + MID * 0.6, 84, 0.16, { rot: a + 1.1 }); break; }
       case 'clone_hit': this.pop('ks_shards', x, y + MID, 70, 0.2, { grow: 1.4 }); break;
-      case 'clone_end': if (n === 1) { this.pop('ks_shards', x, y + MID, 190, 0.45, { grow: 1.6 }); for (let i = 0; i < 4; i++) this.pop('ks_fall', x + (R() - 0.5) * 36, y + MID - 20, 36, 0.8, { vy: 80 + R() * 80, vx: (R() - 0.5) * 60, fade: 'out', a: 0.8 }); this.pop('ks_cut', x, y + MID, 160, 0.3, { rot: R() * 3 }); } else { this.pop('ks_wisp', x, y + MID, 120, 0.7, { rot: -Math.PI / 2, vy: -50, grow: 1.5, a: 0.85 }); this.flat('ks_sigil', x, y + GY + 4, 110, 0.5, { grow: 0.2, a: 0.7 }); } break;
+      case 'clone_end': if (n === 1) {
+        this.pop('ks_shards', x, y + MID, 190, 0.45, { grow: 1.6 });
+        for (let i = 0; i < 4; i++)
+          this.pop('ks_fall', x + (R() - 0.5) * 36, y + MID - 20, 36, 0.8, { vy: 80 + R() * 80, vx: (R() - 0.5) * 60, fade: 'out', a: 0.8 });
+        this.pop('ks_cut', x, y + MID, 160, 0.3, { rot: R() * 3 });
+      } else {
+        this.pop('ks_wisp', x, y + MID, 120, 0.7, { rot: -Math.PI / 2, vy: -50, grow: 1.5, a: 0.85 });
+        this.flat('ks_sigil', x, y + GY + 4, 110, 0.5, { grow: 0.2, a: 0.7 });
+      } break;
       default: break;
     }
   }

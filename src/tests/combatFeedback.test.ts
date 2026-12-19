@@ -36,7 +36,16 @@ describe('B15 impact semantics', () => {
 
 describe('B15 combat audio routing', () => {
   const mkAudio = async () => {
-    const ctx = { state: 'running', currentTime: 0, destination: {}, createGain: () => ({ gain: { value: 1, setTargetAtTime() {} }, connect() {}, disconnect() {} }), createBufferSource: () => ({ buffer: null, playbackRate: { value: 1 }, onended: null, connect() {}, start() {}, stop() {}, disconnect() {} }), resume: async () => {}, suspend: async () => {}, decodeAudioData: async () => ({}) } as unknown as CtxLike;
+    const ctx = {
+      state: 'running',
+      currentTime: 0,
+      destination: {},
+      createGain: () => ({ gain: { value: 1, setTargetAtTime() {} }, connect() {}, disconnect() {} }),
+      createBufferSource: () => ({ buffer: null, playbackRate: { value: 1 }, onended: null, connect() {}, start() {}, stop() {}, disconnect() {} }),
+      resume: async () => {},
+      suspend: async () => {},
+      decodeAudioData: async () => ({}),
+    } as unknown as CtxLike;
     const a = new AbilityAudio(ctx, async () => new ArrayBuffer(8)); await a.unlock(); return { a, ctx };
   };
   const imp = (kind: string, extra = {}) => ({ id: 1, kind, x: 0, y: 0, ttl: 1, life: 1, ...extra }) as never;

@@ -1,4 +1,7 @@
-/** B59 strategic bots. A bot is an ordinary seat: it sees its own shop, bench, board, gear, funds and doctrines plus what every player can see (opponent boards, integrity, levels, the public pairing). It acts only through the public match functions, with an operation budget and stable tie-breaks. No future shops, no hidden choices, no free Aether, no stat boosts. Difficulty changes how well it decides; personality changes what it wants. AI_VERSION is bumped whenever a rule here changes so balance data stays comparable. */
+/** B59 strategic bots. A bot is an ordinary seat: it sees its own shop, bench, board, gear, funds and doctrines plus what every player can see (opponent
+ * boards, integrity, levels, the public pairing). It acts only through the public match functions, with an operation budget and stable tie-breaks. No
+ * future shops, no hidden choices, no free Aether, no stat boosts. Difficulty changes how well it decides; personality changes what it wants. AI_VERSION
+ * is bumped whenever a rule here changes so balance data stays comparable. */
 import { UNIT, type Origin } from '../content/units';
 import { RELIC } from '../content/relics';
 import { DOCTRINE } from '../content/doctrines';
@@ -151,7 +154,20 @@ function equipAll(c: Ctx) {
   const { m, s, seat } = c;
   for (const inst of [...s.inventory]) {
     if (!tick(c, 2)) return; const r = RELIC[m.relics[inst]], fielded = Object.values(s.board).map(u => s.pieces[u]);
-    const sc = fielded.filter(p => canEquip(m, seat, inst, p.uid).ok).map(p => { const role = UNIT[p.def].role; let v = -p.gear.length * 6 + UNIT[p.def].tier * 2 + p.rank * 3; if (c.d.plan) { if (r.family === 'guard' || r.family === 'sustain') v += role === 'Warden' || role === 'Vanguard' ? 8 : 0; else if (r.family === 'support') v += role === 'Weaver' || role === 'Warden' ? 8 : -2; else if (r.family === 'casting') v += role === 'Arcanist' || role === 'Weaver' ? 8 : 0; else v += role === 'Duelist' || role === 'Marksman' ? 6 : 0; } return { p, v }; }).sort((a, b) => b.v - a.v || a.p.uid - b.p.uid);
+    const sc = fielded
+      .filter(p => canEquip(m, seat, inst, p.uid).ok)
+      .map(p => {
+        const role = UNIT[p.def].role;
+        let v = -p.gear.length * 6 + UNIT[p.def].tier * 2 + p.rank * 3;
+        if (c.d.plan) {
+          if (r.family === 'guard' || r.family === 'sustain') v += role === 'Warden' || role === 'Vanguard' ? 8 : 0;
+          else if (r.family === 'support') v += role === 'Weaver' || role === 'Warden' ? 8 : -2;
+          else if (r.family === 'casting') v += role === 'Arcanist' || role === 'Weaver' ? 8 : 0;
+          else v += role === 'Duelist' || role === 'Marksman' ? 6 : 0;
+        }
+        return { p, v };
+      })
+      .sort((a, b) => b.v - a.v || a.p.uid - b.p.uid);
     if (sc.length) tryDone(c, equip(m, seat, inst, sc[0].p.uid));
   }
 }

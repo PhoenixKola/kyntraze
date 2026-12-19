@@ -87,7 +87,18 @@ export const BOSS_RUSH_TRACKS: Record<BossRushTrack, { name: string; blurb: stri
 };
 export function bossRushPlan(track: BossRushTrack, practice = false): RunPlan {
   const t = BOSS_RUSH_TRACKS[track];
-  const steps: EncounterStep[] = t.bosses.map((b, i) => ({ id: `${b}_${i}`, kind: 'boss' as const, boss: b, trigger: i === 0 ? 'time' as const : 'after_prev' as const, at: i === 0 ? 4 : 8, reward: i === t.bosses.length - 1 ? 'victory' as const : 'heal_pick' as const, ends: i === t.bosses.length - 1, hpMul: t.hpMul, warnText: `${t.name.toUpperCase()} · ${i + 1} / ${t.bosses.length}`, warnSub: b.replace(/_/g, ' ').toUpperCase() }));
+  const steps: EncounterStep[] = t.bosses.map((b, i) => ({
+    id: `${b}_${i}`,
+    kind: 'boss' as const,
+    boss: b,
+    trigger: i === 0 ? ('time' as const) : ('after_prev' as const),
+    at: i === 0 ? 4 : 8,
+    reward: i === t.bosses.length - 1 ? ('victory' as const) : ('heal_pick' as const),
+    ends: i === t.bosses.length - 1,
+    hpMul: t.hpMul,
+    warnText: `${t.name.toUpperCase()} · ${i + 1} / ${t.bosses.length}`,
+    warnSub: b.replace(/_/g, ' ').toUpperCase(),
+  }));
   return mk({ mode: 'boss_rush', id: `boss_rush_${track}${practice ? '_practice' : ''}`, name: t.name, blurb: t.blurb, steps, mobs: 'adds', breathers: false, ranked: !practice, practice, interHeal: t.heal, threat: [[0, 0], [30, 6], [600, 10]] });
 }
 
@@ -131,8 +142,36 @@ export const withMastery = (plan: RunPlan): RunPlan => (plan.mastery || !canMast
 export const dojoPlan = (): RunPlan => mk({ mode: 'classic', id: 'classic_dojo', name: 'Mastery Dojo', blurb: 'Ten short lessons and free practice on the real combat rules.', steps: [], mobs: 'none', breathers: false, practice: true, ranked: false, unlocks: false, mastery: true, dojo: true });
 /** B67 Rival Hunt: a short deterministic warm-up, then one duel. Unranked, its own seed contract (`rules` 1 + the plan id), no Classic unlocks. Training (`practice`) writes no rewards. */
 export const RIVAL_WARMUP = 45;
-export const rivalHuntPlan = (id: RivalId, tier: Tier, training = false): RunPlan => { const r = RIVALS[id]; return mk({ mode: 'rival_hunt', id: `rival_${id}_${tier}${training ? '_t' : ''}`, name: `Rival Hunt: ${r.name}${training ? ' (training)' : ''}`, blurb: `${r.title}. ${r.fantasy}`, rival: { id, tier }, practice: training, ranked: false, unlocks: false, mobs: 'full', breathers: false, threat: [[0, 5], [RIVAL_WARMUP, 9]],
-  steps: [{ id: 'rival', kind: 'boss', boss: id, trigger: 'time', at: RIVAL_WARMUP, reward: 'victory', ends: true, warnAt: RIVAL_WARMUP - 8, warnText: `${r.name.toUpperCase()} APPROACHES`, warnSub: r.title }] }); };
+export const rivalHuntPlan = (id: RivalId, tier: Tier, training = false): RunPlan => { const r = RIVALS[id]; return mk({
+  mode: 'rival_hunt',
+  id: `rival_${id}_${tier}${training ? '_t' : ''}`,
+  name: `Rival Hunt: ${r.name}${training ? ' (training)' : ''}`,
+  blurb: `${r.title}. ${r.fantasy}`,
+  rival: { id, tier },
+  practice: training,
+  ranked: false,
+  unlocks: false,
+  mobs: 'full',
+  breathers: false,
+  threat: [
+    [0, 5],
+    [RIVAL_WARMUP, 9],
+  ],
+  steps: [
+    {
+      id: 'rival',
+      kind: 'boss',
+      boss: id,
+      trigger: 'time',
+      at: RIVAL_WARMUP,
+      reward: 'victory',
+      ends: true,
+      warnAt: RIVAL_WARMUP - 8,
+      warnText: `${r.name.toUpperCase()} APPROACHES`,
+      warnSub: r.title,
+    },
+  ],
+}); };
 export const stepById = (plan: RunPlan, id: string) => plan.steps.find(s => s.id === id);
 export const planEndsOn = (plan: RunPlan): EncounterStep | undefined => plan.steps.find(s => s.ends);
 /** Threat budget on a plan's own curve (linear interpolation, same contract as encounters.threatBudget). */

@@ -48,7 +48,19 @@ describe('Tactics controller flow', () => {
   });
   it('automatic defence answers at once with the x0.7 standard defence and never opens an attack ring', () => {
     const c = mk({ timing: 'auto' }); settle(c); c.choose({ ability: 'kai_attack0', target: 'e0' }); expect(c.mode).toBe('presenting'); let seen = false;
-    for (let i = 0; i < 60 && c.mode !== 'over'; i++) { const ev = settle(c); if (ev.some(e => e.t === 'reaction_prompt')) { /* answered inside */ } if (ev.some(e => e.t === 'reaction')) { seen = true; expect(ev.find(e => e.t === 'reaction')).toMatchObject({ kind: 'standard', mul: 0.7 }); break; } if (c.mode === 'reaction') c.cueStarted(); if (c.mode === 'command') c.choose({ ability: 'kai_attack0', target: c.state.actors.find(a => a.side === 'enemy' && !a.ko)!.id }); }
+    for (let i = 0; i < 60 && c.mode !== 'over'; i++) {
+      const ev = settle(c);
+      if (ev.some(e => e.t === 'reaction_prompt')) {
+        /* answered inside */
+      }
+      if (ev.some(e => e.t === 'reaction')) {
+        seen = true;
+        expect(ev.find(e => e.t === 'reaction')).toMatchObject({ kind: 'standard', mul: 0.7 });
+        break;
+      }
+      if (c.mode === 'reaction') c.cueStarted();
+      if (c.mode === 'command') c.choose({ ability: 'kai_attack0', target: c.state.actors.find(a => a.side === 'enemy' && !a.ko)!.id });
+    }
     expect(seen).toBe(true);
   });
   it('extended mode widens every window', () => { const c = mk({ timing: 'extended' }); toReaction(c); expect(c.prompt!.total).toBeCloseTo(960); c.cueStarted(); ticks(c, 480); c.pressReaction('dodge'); expect(settle(c).find(e => e.t === 'reaction')).toMatchObject({ grade: 'perfect' }); });

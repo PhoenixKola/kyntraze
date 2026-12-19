@@ -1,4 +1,8 @@
-/** B34 Sora, Eventide Seraph (form 2, authoritative sim): Prism Feathers auto, Constellation Pierce (Q), Seraph's Descent (E), Eventide Judgment (R), the charged Astral Rebirth (V), the Eventide Phoenix Overdrive (shared Sora meter and timer) and Celestial Glide flight (in SoraCombat, parameterised by form). Explicit hero + form dispatch: Azure Sovereign (form 1) is untouched. Every damage call goes through damageEnemy once; committed plans live in plain SoraFields so a later change of world, form or aim cannot reroute them. Star Traces (cap 8, 5 s) come only from direct Prism Feather hits and are consumed once each. Renderers only read the sera_* events, the fields and hx.traces. */
+/** B34 Sora, Eventide Seraph (form 2, authoritative sim): Prism Feathers auto, Constellation Pierce (Q), Seraph's Descent (E), Eventide Judgment (R), the
+ * charged Astral Rebirth (V), the Eventide Phoenix Overdrive (shared Sora meter and timer) and Celestial Glide flight (in SoraCombat, parameterised by
+ * form). Explicit hero + form dispatch: Azure Sovereign (form 1) is untouched. Every damage call goes through damageEnemy once; committed plans live in
+ * plain SoraFields so a later change of world, form or aim cannot reroute them. Star Traces (cap 8, 5 s) come only from direct Prism Feather hits and
+ * are consumed once each. Renderers only read the sera_* events, the fields and hx.traces. */
 import type { AbilityEventKind, Bolt, Enemy, GameState, HeroCast, SoraField } from './GameState';
 import { SERA, SERA_AUTO, SERA_E, SERA_Q, SERA_R, SERA_SHIFT, SERA_V, TRACE } from '../content/soraSeraph';
 import { SORA_OD } from '../content/soraCombat';

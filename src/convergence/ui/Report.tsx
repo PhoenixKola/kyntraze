@@ -21,17 +21,73 @@ export function ReportButton({ r, units, you = 0 }: { r: BattleResult; units: re
 function ReportModal({ r, units, you, onClose }: { r: BattleResult; units: readonly ReportUnit[]; you: 0 | 1; onClose: () => void }) {
   const rep = useMemo(() => buildReport(r, units, you), [r, units, you]), [page, setPage] = useState<Page>('damage');
   const hl = (l: UnitLine | null, v: (l: UnitLine) => number, what: string) => l ? <div className="cv-rep-top"><Portrait def={l.def}/><div><small>{what}</small><b>{l.name}</b></div><strong>{v(l)}</strong></div> : <div className="cv-rep-top none"><small>{what}</small><b>None</b></div>;
-  return <Modal title="COMBAT REPORT" wide onClose={onClose}>
-    <div className="cv-rep" data-testid="cv-report">
-      <div className="cv-rep-tops">{hl(rep.topDamage, l => l.dealt, 'TOP DAMAGE')}{hl(rep.topShield, l => l.shielded, 'TOP SHIELDING')}{hl(rep.topHeal, l => l.healed, 'TOP HEALING')}</div>
-      <Tabs<Page> label="Report pages" value={page} onChange={setPage} tabs={[{ v: 'damage', label: 'DAMAGE' }, { v: 'support', label: 'SUPPORT' }, { v: 'awaken', label: `AWAKENINGS ${rep.timeline.filter(t => t.kind !== 'death').length}` }, { v: 'why', label: 'WHY' }]}/>
-      <div className="cv-rep-page" role="tabpanel">
-        {page === 'damage' && <><Bars lines={rep.lines} pick={l => l.dealt} empty="No damage was dealt."/><p className="cv-note">Damage dealt by each unit over {rep.seconds.toFixed(1)} s.</p></>}
-        {page === 'support' && <><h4>SHIELDING</h4><Bars lines={rep.lines} pick={l => l.shielded} empty="Nothing was shielded."/><h4>HEALING</h4><Bars lines={rep.lines} pick={l => l.healed} empty="Nothing was healed."/></>}
-        {page === 'awaken' && (rep.timeline.length ? <ol className="cv-rep-time" data-testid="cv-report-timeline">{rep.timeline.map((t, i) => <li key={i} className={`${t.kind} ${t.side === 0 ? 'near' : 'far'}`}><time>{(t.tick / 20).toFixed(1)} s</time><i aria-hidden="true">{GLYPH[t.kind]}</i><span>{t.text}</span></li>)}</ol> : <p className="cv-note">No awakening or fusion happened, and nobody fell.</p>)}
-        {page === 'why' && (rep.why.length ? <ul className="cv-rep-why">{rep.why.map((w, i) => <li key={i}>{w}</li>)}</ul> : <p className="cv-note">{r.winner === you ? 'You won this fight, so there is nothing to explain.' : 'There is no loser to explain: the fight was a draw.'}</p>)}
+  return (
+    <Modal title="COMBAT REPORT" wide onClose={onClose}>
+      <div className="cv-rep" data-testid="cv-report">
+        <div className="cv-rep-tops">
+          {hl(rep.topDamage, l => l.dealt, 'TOP DAMAGE')}
+          {hl(rep.topShield, l => l.shielded, 'TOP SHIELDING')}
+          {hl(rep.topHeal, l => l.healed, 'TOP HEALING')}
+        </div>
+        <Tabs<Page>
+          label="Report pages"
+          value={page}
+          onChange={setPage}
+          tabs={[
+            { v: 'damage', label: 'DAMAGE' },
+            { v: 'support', label: 'SUPPORT' },
+            { v: 'awaken', label: `AWAKENINGS ${rep.timeline.filter(t => t.kind !== 'death').length}` },
+            { v: 'why', label: 'WHY' },
+          ]}
+        />
+        <div className="cv-rep-page" role="tabpanel">
+          {page === 'damage' && (
+            <>
+              <Bars lines={rep.lines} pick={l => l.dealt} empty="No damage was dealt." />
+              <p className="cv-note">Damage dealt by each unit over {rep.seconds.toFixed(1)} s.</p>
+            </>
+          )}
+          {page === 'support' && (
+            <>
+              <h4>SHIELDING</h4>
+              <Bars lines={rep.lines} pick={l => l.shielded} empty="Nothing was shielded." />
+              <h4>HEALING</h4>
+              <Bars lines={rep.lines} pick={l => l.healed} empty="Nothing was healed." />
+            </>
+          )}
+          {page === 'awaken' &&
+            (rep.timeline.length ? (
+              <ol className="cv-rep-time" data-testid="cv-report-timeline">
+                {rep.timeline.map((t, i) => (
+                  <li key={i} className={`${t.kind} ${t.side === 0 ? 'near' : 'far'}`}>
+                    <time>{(t.tick / 20).toFixed(1)} s</time>
+                    <i aria-hidden="true">{GLYPH[t.kind]}</i>
+                    <span>{t.text}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="cv-note">No awakening or fusion happened, and nobody fell.</p>
+            ))}
+          {page === 'why' &&
+            (rep.why.length ? (
+              <ul className="cv-rep-why">
+                {rep.why.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cv-note">
+                {r.winner === you ? 'You won this fight, so there is nothing to explain.' : 'There is no loser to explain: the fight was a draw.'}
+              </p>
+            ))}
+        </div>
       </div>
-    </div>
-    <div className="cv-modal-actions"><Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-report-close">CLOSE</Btn></div>
-  </Modal>;
+      <div className="cv-modal-actions">
+        <Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-report-close">
+          CLOSE
+        </Btn>
+      </div>
+    </Modal>
+  );
 }

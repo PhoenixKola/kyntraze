@@ -30,7 +30,10 @@ const BUNDLES: Record<string, HeroDef> = { kai: KAI, ren: REN_HERO, sora: SORA_H
 export const HERO_IDS: string[] = characters.forMode('tactics').map(c => { if (!BUNDLES[c.id]) throw new Error(`Tactics: no hero bundle registered for published character "${c.id}"`); return c.id; });
 export const HEROES: Record<string, HeroDef> = Object.fromEntries(HERO_IDS.map(id => [id, BUNDLES[id]]));
 
-/** Register the Tactics bundle of a hero authored after B64: the HeroDef, its own abilities, its ultimate and the milestones that open its forms. The hero must take the party-recruit role in the registry and have one FormDef per registry form in order. The bundle is then run through the same content self-check as the shipped heroes (three techniques per kit, one signature per form, an ultimate, a milestone per form...); any error about this hero rolls everything back and throws, so an incomplete bundle can never be half-registered. */
+/** Register the Tactics bundle of a hero authored after B64: the HeroDef, its own abilities, its ultimate and the milestones that open its forms. The
+ * hero must take the party-recruit role in the registry and have one FormDef per registry form in order. The bundle is then run through the same content
+ * self-check as the shipped heroes (three techniques per kit, one signature per form, an ultimate, a milestone per form...); any error about this hero
+ * rolls everything back and throws, so an incomplete bundle can never be half-registered. */
 export interface TacticsBundle { hero: HeroDef; abilities: AbilityDef[]; ultimate: AbilityDef; milestones: MilestoneDef[] }
 export function registerTacticsHero(b: TacticsBundle, reg: { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly unknown[] } | undefined }) {
   const { hero, ultimate } = b, c = reg.get(hero.id); if (!c || !c.modes.tactics) throw new Error(`Tactics: "${hero.id}" is not a party recruit in the active registry`);

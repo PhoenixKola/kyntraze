@@ -1,4 +1,7 @@
-/** Fracture Legends profile: its own versioned key (never the Rush or Tactics saves), validated on load and import, with a verified write, a backup generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the reward ledger; version 3 (B49) adds the opponent tier, the coach, the academy's progress and the practice lab's own settings. Older profiles are carried over. */
+/** Fracture Legends profile: its own versioned key (never the Rush or Tactics saves), validated on load and import, with a verified write, a backup
+ * generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the
+ * reward ledger; version 3 (B49) adds the opponent tier, the coach, the academy's progress and the practice lab's own settings. Older profiles are
+ * carried over. */
 import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
 import { TIERS, type Tier } from '../ai/brain';
 import { PAY, cap, starterOwned } from '../collection/economy';
@@ -26,7 +29,24 @@ export interface LegendsSave {
 }
 const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({ kai: f('kai'), ren: f('ren'), sora: f('sora'), vex: f('vex'), astra: f('astra') });
-export const blankSave = (): LegendsSave => ({ v: SAVE_VERSION, settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true }, deck: 'kai', opponent: 'random', record: { wins: 0, losses: 0, draws: 0 }, owned: starterOwned(), shards: PAY.start, wins: heroes(() => 0), tops: heroes(() => 0), beaten: {}, claimed: [], ledger: [], decks: [], academy: { done: [], mistakes: {}, graduated: false }, lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' }, adventure: blankAdventure() });
+export const blankSave = (): LegendsSave => ({
+  v: SAVE_VERSION,
+  settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true },
+  deck: 'kai',
+  opponent: 'random',
+  record: { wins: 0, losses: 0, draws: 0 },
+  owned: starterOwned(),
+  shards: PAY.start,
+  wins: heroes(() => 0),
+  tops: heroes(() => 0),
+  beaten: {},
+  claimed: [],
+  ledger: [],
+  decks: [],
+  academy: { done: [], mistakes: {}, graduated: false },
+  lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' },
+  adventure: blankAdventure(),
+});
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e7, Math.max(0, Math.floor(v))) : 0);

@@ -52,7 +52,18 @@ const combo: Move = async (sc, c, h, sp, foes) => {
   for (let i = 0; i < bs.length; i++) {
     const at = touched(c, bs[i]); if (c.ab.target === 'chain' && at[0] && at[0] !== cur.id) { cur = sc.foe(at[0]); sc.ghost(h, 260, glow(h)); sc.say(MOMENT.dash); await approach(sc, h, cur, 110); }
     const list = sp.clips, last = i === bs.length - 1, clip = list.length === 1 ? list[0] : last ? list[list.length - 1] : list[i % (list.length - 1)], k = h.contact(clip);
-    let done = false; const fire = () => { if (done) return; done = true; landBeat(c, bs[i]); for (const id of at) { const p = sc.viewPos(id); if (sp.fx) void sc.pulse(sp.fx, p.x - 18, p.y + (i % 2 ? -14 : 8), { w0: size * 0.5, w1: size, ms: 260, rot: i % 2 ? -0.5 : 0.15, tint: sp.tint }); impact(sc, sp.hit, p, size * 0.9); accent(sc, h, 'contact', { x: p.x - 10, y: p.y + (i % 2 ? -10 : 6) }, size * (basic ? 0.85 : 1.1), { rot: i % 2 ? -0.45 : 0.25 }); if (last && !basic) accent(sc, h, 'heavy', p, size * 1.7); } };
+    let done = false; const fire = () => {
+      if (done) return;
+      done = true;
+      landBeat(c, bs[i]);
+      for (const id of at) {
+        const p = sc.viewPos(id);
+        if (sp.fx) void sc.pulse(sp.fx, p.x - 18, p.y + (i % 2 ? -14 : 8), { w0: size * 0.5, w1: size, ms: 260, rot: i % 2 ? -0.5 : 0.15, tint: sp.tint });
+        impact(sc, sp.hit, p, size * 0.9);
+        accent(sc, h, 'contact', { x: p.x - 10, y: p.y + (i % 2 ? -10 : 6) }, size * (basic ? 0.85 : 1.1), { rot: i % 2 ? -0.45 : 0.25 });
+        if (last && !basic) accent(sc, h, 'heavy', p, size * 1.7);
+      }
+    };
     sc.say(c.snd.swing); await h.play(clip, { stopAt: Math.min(h.info(clip).frames - 1, k + 2), fps: 28, events: { [k]: fire } }); fire(); await sc.wait(45);
   }
   if (sp.end) { const p = sc.viewPos(cur.id); impact(sc, sp.end, p, size * 1.8); sc.shake(200, 0.006); sc.say(MOMENT.hitHeavy); await sc.wait(150); }
@@ -64,7 +75,25 @@ const volley: Move = async (sc, c, h, sp) => {
   await cast(h, sp.clips[0], 24, () => accent(sc, h, 'cast', muzzle(h, sp.clips[0]), 150));
   for (let i = 0; i < bs.length; i++) {
     const from = muzzle(h, sp.clips[0]), at = touched(c, bs[i]); sc.say(c.snd.swing);
-    jobs.push(Promise.all(at.map((id, k) => { const p = sc.viewPos(id); return sp.fx ? sc.fly(sp.fx, { x: from.x, y: from.y + ((i + k) % 3 - 1) * 16 }, { x: p.x, y: p.y + ((i % 3) - 1) * 10 }, 230, { w: size, arc: ((i % 2) * 2 - 1) * 26 }) : Promise.resolve(); })).then(() => { landBeat(c, bs[i]); for (const id of at) { impact(sc, sp.hit, sc.viewPos(id), size * 1.5); accent(sc, h, 'contact', sc.viewPos(id), size * 1.4, { rot: (i % 3 - 1) * 0.4 }); } }));
+    jobs.push(
+      Promise.all(
+        at.map((id, k) => {
+          const p = sc.viewPos(id);
+          return sp.fx
+            ? sc.fly(sp.fx, { x: from.x, y: from.y + (((i + k) % 3) - 1) * 16 }, { x: p.x, y: p.y + ((i % 3) - 1) * 10 }, 230, {
+                w: size,
+                arc: ((i % 2) * 2 - 1) * 26,
+              })
+            : Promise.resolve();
+        }),
+      ).then(() => {
+        landBeat(c, bs[i]);
+        for (const id of at) {
+          impact(sc, sp.hit, sc.viewPos(id), size * 1.5);
+          accent(sc, h, 'contact', sc.viewPos(id), size * 1.4, { rot: ((i % 3) - 1) * 0.4 });
+        }
+      }),
+    );
     await sc.wait(Math.max(60, 150 - bs.length * 10));
   }
   await Promise.all(jobs); await sc.wait(140);
@@ -75,7 +104,17 @@ const beam: Move = async (sc, c, h, sp, foes) => {
   await cast(h, sp.clips[0], 22, () => { sc.blip('ab/flash', muzzle(h).x, muzzle(h).y, { w: 90, a: 0.9 }, 300); accent(sc, h, 'cast', muzzle(h, sp.clips[0]), 170); });
   for (let i = 0; i < bs.length; i++) {
     const m = muzzle(h, sp.clips[0]), at = touched(c, bs[i]), list = at.length ? at : foes.slice(0, 1); sc.say(c.snd.release);
-    for (const id of list) { const p = sc.viewPos(id), d = Math.hypot(p.x - m.x, p.y - m.y), rot = Math.atan2(p.y - m.y, p.x - m.x); if (sp.fx) { const im = sc.img(sp.fx, m.x, m.y, { ox: 0, rot, a: 0.95 }); im.setDisplaySize(d + 40, size * 0.55); sc.tweens.add({ targets: im, alpha: 0, scaleY: im.scaleY * 0.4, duration: sc.T(240), onComplete: () => im.destroy() }); } sc.streak(m, p, { w: 54, tint: glow(h), ms: 220 }); }
+    for (const id of list) {
+      const p = sc.viewPos(id),
+        d = Math.hypot(p.x - m.x, p.y - m.y),
+        rot = Math.atan2(p.y - m.y, p.x - m.x);
+      if (sp.fx) {
+        const im = sc.img(sp.fx, m.x, m.y, { ox: 0, rot, a: 0.95 });
+        im.setDisplaySize(d + 40, size * 0.55);
+        sc.tweens.add({ targets: im, alpha: 0, scaleY: im.scaleY * 0.4, duration: sc.T(240), onComplete: () => im.destroy() });
+      }
+      sc.streak(m, p, { w: 54, tint: glow(h), ms: 220 });
+    }
     landBeat(c, bs[i]); for (const id of at) { impact(sc, sp.hit, sc.viewPos(id), size * 1.3); accent(sc, h, 'contact', sc.viewPos(id), size * 1.2, { rot: (i % 2 ? 0.3 : -0.3) }); } sc.shake(100, 0.004); await sc.wait(130);
   }
   if (sp.end) { impact(sc, sp.end, centroid(sc, foes), size * 2.2); sc.shake(260, 0.008); }
@@ -140,7 +179,16 @@ const leap: Move = async (sc, c, h, sp, foes) => {
   h.airY = gy; sc.say(MOMENT.dash); void h.play(h.has('Dive') ? 'Dive' : sp.clips[0], { fps: 18, stopAt: 5 }); sc.ghost(h, 300, glow(h));
   await sc.tw(h.spr, { x: (h.bx + tx) / 2, y: gy - 210 }, 260, 'Sine.easeOut'); if (sp.fx) void sc.pulse(sp.fx, h.x + 30, h.y - 40, { w0: size * 0.35, w1: size * 0.6, ms: 260 });
   void h.play(sp.clips[0], { fps: 30 }); await sc.tw(h.spr, { x: tx, y: gy }, 180, 'Cubic.easeIn'); h.airY = null;
-  for (let i = 0; i < bs.length; i++) { sc.say(c.snd.impact); const at = touched(c, bs[i]); void sc.pulse(sp.ground ?? sp.end!, ctr.x, gy, { w0: size * 0.5, w1: size * (1.5 + i * 0.5), ms: 380, depth: 5 }); for (const id of at) impact(sc, sp.hit, sc.viewPos(id), size * 0.7); accent(sc, h, 'ground', { x: ctr.x, y: gy }, size * (1.1 + i * 0.3)); landBeat(c, bs[i]); sc.shake(260, 0.01); await sc.wait(220); }
+  for (let i = 0; i < bs.length; i++) {
+    sc.say(c.snd.impact);
+    const at = touched(c, bs[i]);
+    void sc.pulse(sp.ground ?? sp.end!, ctr.x, gy, { w0: size * 0.5, w1: size * (1.5 + i * 0.5), ms: 380, depth: 5 });
+    for (const id of at) impact(sc, sp.hit, sc.viewPos(id), size * 0.7);
+    accent(sc, h, 'ground', { x: ctr.x, y: gy }, size * (1.1 + i * 0.3));
+    landBeat(c, bs[i]);
+    sc.shake(260, 0.01);
+    await sc.wait(220);
+  }
   if (sp.end) { impact(sc, sp.end, { x: ctr.x, y: ctr.y }, size * 1.4); await sc.wait(200); }
   await retreat(sc, h, 280);
 };
@@ -197,16 +245,70 @@ const ally: Move = async (sc, c, h, sp) => {
 /* ------------------------------------------------------------------ B38's Kai sequences */
 const kai_lance: Move = async (sc, c, h) => {
  
-  const fire = async () => { const m = muzzle(h), foes = c.targets, p = sc.viewPos(foes[0]); for (let k = 0; k <= c.maxIdx; k += 2) { sc.say(c.snd.release); sc.streak(m, p, { w: 74, tint: 0xfff1b0, ms: 280 }); sc.blip('kk/sbeam', p.x, p.y, { w: 120, a: 0.9, rot: Math.atan2(p.y - m.y, p.x - m.x) }, 240); void sc.pulse('ab/impact', p.x, p.y, { w0: 60, w1: 160, ms: 240 }); c.landIdx(k); for (const nb of foes.slice(1)) { sc.streak(p, sc.viewPos(nb), { w: 40, tint: 0xffe29a, ms: 230 }); void sc.pulse('ab/impact', sc.viewPos(nb).x, sc.viewPos(nb).y, { w0: 40, w1: 110, ms: 220 }); } c.landIdx(k + 1); await sc.wait(150); } };
+  const fire = async () => {
+    const m = muzzle(h),
+      foes = c.targets,
+      p = sc.viewPos(foes[0]);
+    for (let k = 0; k <= c.maxIdx; k += 2) {
+      sc.say(c.snd.release);
+      sc.streak(m, p, { w: 74, tint: 0xfff1b0, ms: 280 });
+      sc.blip('kk/sbeam', p.x, p.y, { w: 120, a: 0.9, rot: Math.atan2(p.y - m.y, p.x - m.x) }, 240);
+      void sc.pulse('ab/impact', p.x, p.y, { w0: 60, w1: 160, ms: 240 });
+      c.landIdx(k);
+      for (const nb of foes.slice(1)) {
+        sc.streak(p, sc.viewPos(nb), { w: 40, tint: 0xffe29a, ms: 230 });
+        void sc.pulse('ab/impact', sc.viewPos(nb).x, sc.viewPos(nb).y, { w0: 40, w1: 110, ms: 220 });
+      }
+      c.landIdx(k + 1);
+      await sc.wait(150);
+    }
+  };
   let run: Promise<void> | null = null; await h.play('Beam', { stopAt: 18, fps: 22, events: { 4: () => sc.blip('ab/flash', muzzle(h).x, muzzle(h).y, { w: 70, a: 0.9 }, 300), 10: () => { run = fire(); } } }); await (run ?? fire()); await sc.wait(160);
 };
 const kai_scatter: Move = async (sc, c, h, _sp, foes) => {
-  const run = async () => { const m = muzzle(h); for (let w = 0; w <= c.maxIdx; w++) { const arr: Promise<void>[] = []; sc.say(c.snd.swing); for (let k = 0; k < 3; k++) { const t = sc.viewPos(foes[(w * 3 + k) % foes.length]), to = { x: t.x + ((k * 17 + w * 11) % 48) - 24, y: t.y + ((k * 23 + w * 7) % 52) - 26 }; arr.push(new Promise(res => { sc.time.delayedCall(sc.T(k * 55), () => { void sc.fly('ab/orb', m, to, 210, { w: 34, tint: 0xffc060, arc: 24 }).then(() => { void sc.pulse('ab/impact', to.x, to.y, { w0: 36, w1: 100, ms: 200 }); res(); }); }); })); } await Promise.all(arr); c.landIdx(w); await sc.wait(60); } };
+  const run = async () => {
+    const m = muzzle(h);
+    for (let w = 0; w <= c.maxIdx; w++) {
+      const arr: Promise<void>[] = [];
+      sc.say(c.snd.swing);
+      for (let k = 0; k < 3; k++) {
+        const t = sc.viewPos(foes[(w * 3 + k) % foes.length]),
+          to = { x: t.x + ((k * 17 + w * 11) % 48) - 24, y: t.y + ((k * 23 + w * 7) % 52) - 26 };
+        arr.push(
+          new Promise(res => {
+            sc.time.delayedCall(sc.T(k * 55), () => {
+              void sc.fly('ab/orb', m, to, 210, { w: 34, tint: 0xffc060, arc: 24 }).then(() => {
+                void sc.pulse('ab/impact', to.x, to.y, { w0: 36, w1: 100, ms: 200 });
+                res();
+              });
+            });
+          }),
+        );
+      }
+      await Promise.all(arr);
+      c.landIdx(w);
+      await sc.wait(60);
+    }
+  };
   let job: Promise<void> | null = null; await h.play('Beam', { stopAt: 18, fps: 22, events: { 10: () => { job = run(); } } }); await (job ?? run()); await sc.wait(120);
 };
 const kai_rise: Move = async (sc, c, h, _sp, foes) => {
   await cast(h, 'Slam', 22);
-  const mk = (x: number, y: number) => { void sc.pulse('kk/sigil', x, y + 6, { w0: 60, w1: 150, ms: 360, a: 0.8, depth: 5 }); const im = sc.img('kk/pillar', x, y + 8, { w: 100, oy: 0.95, a: 0.95 }); const full = im.scaleX * 1.25; im.setScale(im.scaleX, full * 0.1); sc.tweens.add({ targets: im, scaleY: full, duration: sc.T(150), ease: 'Cubic.easeOut', onComplete: () => { sc.tweens.add({ targets: im, alpha: 0, duration: sc.T(260), onComplete: () => im.destroy() }); } }); };
+  const mk = (x: number, y: number) => {
+    void sc.pulse('kk/sigil', x, y + 6, { w0: 60, w1: 150, ms: 360, a: 0.8, depth: 5 });
+    const im = sc.img('kk/pillar', x, y + 8, { w: 100, oy: 0.95, a: 0.95 });
+    const full = im.scaleX * 1.25;
+    im.setScale(im.scaleX, full * 0.1);
+    sc.tweens.add({
+      targets: im,
+      scaleY: full,
+      duration: sc.T(150),
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        sc.tweens.add({ targets: im, alpha: 0, duration: sc.T(260), onComplete: () => im.destroy() });
+      },
+    });
+  };
   const prime = sc.foe(foes[0]);
   for (const b of beats(c.ab, c.maxIdx)) { sc.say(c.snd.swing); mk(prime.x + (b[0] % 3 - 1) * 16, prime.y); if (b.length > 1) for (const nb of foes.slice(1)) mk(sc.foe(nb).x, sc.foe(nb).y); sc.shake(90, 0.003); await sc.wait(90); landBeat(c, b); await sc.wait(80); }
   await sc.wait(200);
@@ -247,10 +349,37 @@ export async function command(sc: BattleScene, c: Ctx, h: HeroView): Promise<boo
   const tint = glow(h), chest = { x: h.x + 6, y: h.y - 78 };
   if (c.ab.kind === 'item') {
     const to = sc.viewPos(c.targets[0] ?? c.actor); void h.play('Sphere', { fps: 26, stopAt: h.contact('Sphere') }); sc.say(MOMENT.charge); await sc.wait(200);
-    const icon = sc.add.image(chest.x + 30, chest.y - 30, `ic-${c.ab.icon}`).setDisplaySize(54, 54).setDepth(45); await sc.tw(icon, { x: to.x, y: to.y - 96 }, 320, 'Sine.easeInOut'); sc.say(MOMENT.mend); void sc.pulse('tf/fx_perfect', to.x, to.y - 60, { w0: 80, w1: 220, ms: 360, tint: c.ab.restore?.energy ? 0x7ae8ff : c.ab.restore?.revive ? 0xffb050 : 0x8cf2a0 }); await sc.tw(icon, { alpha: 0, y: to.y - 130 }, 220); icon.destroy(); await sc.wait(120); h.idle(); return true;
+    const icon = sc.add.image(chest.x + 30, chest.y - 30, `ic-${c.ab.icon}`).setDisplaySize(54, 54).setDepth(45); await sc.tw(icon, { x: to.x, y: to.y - 96 }, 320, 'Sine.easeInOut'); sc.say(MOMENT.mend); void sc.pulse('tf/fx_perfect', to.x, to.y - 60, {
+      w0: 80,
+      w1: 220,
+      ms: 360,
+      tint: c.ab.restore?.energy ? 0x7ae8ff : c.ab.restore?.revive ? 0xffb050 : 0x8cf2a0,
+    }); await sc.tw(icon, { alpha: 0, y: to.y - 130 }, 220); icon.destroy(); await sc.wait(120); h.idle(); return true;
   }
-  if (c.ab.kind === 'guard') { sc.say(MOMENT.guard); if (h.has('TxGuard')) void h.play('TxGuard', { fps: 20 }).then(() => h.idle()); await sc.tw(h.spr, { scaleY: 0.96 }, 90); void sc.pulse('tf/fx_barrier', h.x + 48, h.y - 76, { w0: 74, w1: 100, ms: 520, ease: 'Sine.easeIn' }); void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 60, w1: 220, ms: 380, a: 0.6, tint: 0x9fe8ff, depth: 5, flat: 0.28 }); await sc.tw(h.spr, { scaleY: 1 }, 140); await sc.wait(120); return true; }
-  if (c.ab.kind === 'charge') { sc.say(MOMENT.charge); void sc.pulse('tf/fx_column', chest.x, h.y + 8, { w0: 90, w1: 150, ms: 760, a: 0.85, tint, oy: 0.96, depth: 9 }); sc.motes(chest, tint, 14, 'in', 420); for (let i = 0; i < 3; i++) sc.time.delayedCall(sc.T(i * 120), () => { void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 220, w1: 60, ms: 460, a: 0.7, tint, depth: 5, flat: 0.28 }); }); await sc.tw(h.spr, { scaleY: 0.95 }, 220); sc.blip('tf/fx_perfect', chest.x, chest.y, { w: 130, tint }, 300); await sc.tw(h.spr, { scaleY: 1 }, 130); await sc.wait(180); return true; }
+  if (c.ab.kind === 'guard') {
+    sc.say(MOMENT.guard);
+    if (h.has('TxGuard')) void h.play('TxGuard', { fps: 20 }).then(() => h.idle());
+    await sc.tw(h.spr, { scaleY: 0.96 }, 90);
+    void sc.pulse('tf/fx_barrier', h.x + 48, h.y - 76, { w0: 74, w1: 100, ms: 520, ease: 'Sine.easeIn' });
+    void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 60, w1: 220, ms: 380, a: 0.6, tint: 0x9fe8ff, depth: 5, flat: 0.28 });
+    await sc.tw(h.spr, { scaleY: 1 }, 140);
+    await sc.wait(120);
+    return true;
+  }
+  if (c.ab.kind === 'charge') {
+    sc.say(MOMENT.charge);
+    void sc.pulse('tf/fx_column', chest.x, h.y + 8, { w0: 90, w1: 150, ms: 760, a: 0.85, tint, oy: 0.96, depth: 9 });
+    sc.motes(chest, tint, 14, 'in', 420);
+    for (let i = 0; i < 3; i++)
+      sc.time.delayedCall(sc.T(i * 120), () => {
+        void sc.pulse('tf/fx_shock', h.x, h.y + 2, { w0: 220, w1: 60, ms: 460, a: 0.7, tint, depth: 5, flat: 0.28 });
+      });
+    await sc.tw(h.spr, { scaleY: 0.95 }, 220);
+    sc.blip('tf/fx_perfect', chest.x, chest.y, { w: 130, tint }, 300);
+    await sc.tw(h.spr, { scaleY: 1 }, 130);
+    await sc.wait(180);
+    return true;
+  }
   if (c.ab.kind === 'revert') { sc.say(c.snd.tail); void sc.pulse('tf/fx_shock', chest.x, chest.y, { w0: 260, w1: 60, ms: 380, a: 0.75 }); await sc.wait(220); return true; }
   return false;
 }

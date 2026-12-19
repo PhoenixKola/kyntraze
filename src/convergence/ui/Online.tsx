@@ -78,25 +78,145 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
   const humans = room.slots.filter(s => s.kind === 'human'), on = humans.filter(s => s.connected), waiting = on.filter(s => !s.host && !s.ready).length;
   const why = !host ? undefined : on.length < 2 ? 'Waiting for at least one more player to join.' : waiting ? `Waiting for ${waiting} player${waiting > 1 ? 's' : ''} to be ready.` : net.link !== 'open' ? 'Reconnecting to the server…' : undefined;
   const link = net.link === 'open' ? `CONNECTED${net.rtt ? ` · ${net.rtt} ms` : ''}` : net.link === 'reconnecting' ? 'RECONNECTING…' : net.link.toUpperCase();
-  return <main className="cv-online cv-ol-lobby" data-testid="cv-ol-lobby" aria-label="Online table lobby">
-    <div className="cv-ol-chamber" style={{ backgroundImage: `url(${cvArt('online/lobby.webp')})` }} aria-hidden="true"/><div className="cv-ol-shade" aria-hidden="true"/>
-    <header className="cv-ol-top"><Btn v="quiet" onClick={() => (humans.length > 1 || host ? setConfirm(true) : onLeave())} data-pad-cancel data-testid="cv-ol-leave">‹ LEAVE TABLE</Btn>
-      <div className="cv-ol-title"><p className="cv-eyebrow"><i/>{host ? 'YOU ARE THE HOST' : 'JOINED A TABLE'}</p><h1>THE CONVERGENCE TABLE</h1></div>
-      <span className={`cv-ol-link ${net.link}`} data-testid="cv-ol-link" role="status">{link}</span></header>
-    <section className="cv-ol-seats" aria-label="Eight chairs">
-      <ol>{room.slots.map((s, i) => <li key={i} className={`${s.kind} ${s.connected ? '' : 'off'} ${i === room.you ? 'me' : ''} ${s.host ? 'host' : ''} ${s.kind === 'human' && (s.ready || s.host) ? 'ready' : ''}`} data-testid={`cv-ol-slot-${i}`} data-kind={s.kind} style={{ ['--i' as string]: i }}>
-        <span className="sigil" style={{ backgroundImage: `url(${slotArt(i)})` }} aria-hidden="true"/>
-        <span className="nm"><b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'AI Conductor'}</b>
-          <small>{s.kind === 'bot' ? `AI · ${DIFFICULTY_INFO[room.difficulty].name}` : !s.connected ? 'Reconnecting…' : s.host ? 'HOST' : s.ready ? 'READY' : 'NOT READY'}</small></span></li>)}</ol>
-    </section>
-    <aside className="cv-ol-panel" aria-label="Table settings"><div className="cv-ol-code"><small>TABLE CODE</small><b data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>{room.code}</b><Btn v="secondary" onClick={copy} data-testid="cv-ol-copy">{copied ? 'COPIED' : 'COPY CODE'}</Btn></div>
-      <dl className="cv-ol-facts"><div><dt>PLAYERS</dt><dd>{humans.length} of 8 · {8 - humans.length} AI</dd></div><div><dt>ARENA</dt><dd>{ARENA_INFO[room.arena].name}</dd></div><div><dt>AI STRENGTH</dt><dd>{DIFFICULTY_INFO[room.difficulty].name}</dd></div></dl>
-      {host && <div className="cv-ol-cfg"><Seg label="Arena" value={room.arena} onChange={a => net.config(a, room.difficulty)} options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}/><Seg label="AI strength" value={room.difficulty} onChange={d => net.config(room.arena, d)} options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}/></div>}
-      {host ? <Btn v="primary" className="cv-ol-go" onClick={() => net.start()} why={why} data-testid="cv-ol-start" data-pad-default>START TOURNAMENT<small>{room.canStart ? `${on.length} players · ${8 - on.length} AI` : 'not ready yet'}</small></Btn>
-        : <Btn v={you.ready ? 'secondary' : 'primary'} className="cv-ol-go" onClick={() => net.ready(!you.ready)} data-testid="cv-ol-ready" data-pad-default aria-pressed={you.ready}>{you.ready ? 'READY · tap to cancel' : "I'M READY"}<small>{you.ready ? 'waiting for the host to start' : 'tell the host when you are set'}</small></Btn>}
-      <p className="cv-sub">{host ? 'Share the code. Anyone who joins before you start gets a chair; nobody can join once it begins.' : 'The host starts the tournament. If the host leaves, the next player takes over.'}</p>
-      {net.error && <p className="cv-ol-inline" role="alert" data-testid="cv-ol-lobby-error">{net.error}</p>}</aside>
-    {confirm && <div className="cv-scrim" data-pad-root=""><section className="cv-modal" role="dialog" aria-modal="true" aria-label="Leave this table"><h2>LEAVE THIS TABLE?</h2><p className="cv-lede">{host ? 'You are the host. Leaving passes the table to the next player.' : 'You will leave the table. Use the code to join again before it starts.'}</p><div className="cv-modal-actions"><Btn v="danger" onClick={onLeave} data-testid="cv-ol-leave-yes">LEAVE</Btn><Btn v="primary" onClick={() => setConfirm(false)} data-pad-default data-pad-cancel>STAY</Btn></div></section></div>}
-  </main>;
+  return (
+    <main className="cv-online cv-ol-lobby" data-testid="cv-ol-lobby" aria-label="Online table lobby">
+      <div className="cv-ol-chamber" style={{ backgroundImage: `url(${cvArt('online/lobby.webp')})` }} aria-hidden="true" />
+      <div className="cv-ol-shade" aria-hidden="true" />
+      <header className="cv-ol-top">
+        <Btn v="quiet" onClick={() => (humans.length > 1 || host ? setConfirm(true) : onLeave())} data-pad-cancel data-testid="cv-ol-leave">
+          ‹ LEAVE TABLE
+        </Btn>
+        <div className="cv-ol-title">
+          <p className="cv-eyebrow">
+            <i />
+            {host ? 'YOU ARE THE HOST' : 'JOINED A TABLE'}
+          </p>
+          <h1>THE CONVERGENCE TABLE</h1>
+        </div>
+        <span className={`cv-ol-link ${net.link}`} data-testid="cv-ol-link" role="status">
+          {link}
+        </span>
+      </header>
+      <section className="cv-ol-seats" aria-label="Eight chairs">
+        <ol>
+          {room.slots.map((s, i) => (
+            <li
+              key={i}
+              className={`${s.kind} ${s.connected ? '' : 'off'} ${i === room.you ? 'me' : ''} ${s.host ? 'host' : ''} ${s.kind === 'human' && (s.ready || s.host) ? 'ready' : ''}`}
+              data-testid={`cv-ol-slot-${i}`}
+              data-kind={s.kind}
+              style={{ ['--i' as string]: i }}
+            >
+              <span className="sigil" style={{ backgroundImage: `url(${slotArt(i)})` }} aria-hidden="true" />
+              <span className="nm">
+                <b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'AI Conductor'}</b>
+                <small>
+                  {s.kind === 'bot'
+                    ? `AI · ${DIFFICULTY_INFO[room.difficulty].name}`
+                    : !s.connected
+                      ? 'Reconnecting…'
+                      : s.host
+                        ? 'HOST'
+                        : s.ready
+                          ? 'READY'
+                          : 'NOT READY'}
+                </small>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <aside className="cv-ol-panel" aria-label="Table settings">
+        <div className="cv-ol-code">
+          <small>TABLE CODE</small>
+          <b data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
+            {room.code}
+          </b>
+          <Btn v="secondary" onClick={copy} data-testid="cv-ol-copy">
+            {copied ? 'COPIED' : 'COPY CODE'}
+          </Btn>
+        </div>
+        <dl className="cv-ol-facts">
+          <div>
+            <dt>PLAYERS</dt>
+            <dd>
+              {humans.length} of 8 · {8 - humans.length} AI
+            </dd>
+          </div>
+          <div>
+            <dt>ARENA</dt>
+            <dd>{ARENA_INFO[room.arena].name}</dd>
+          </div>
+          <div>
+            <dt>AI STRENGTH</dt>
+            <dd>{DIFFICULTY_INFO[room.difficulty].name}</dd>
+          </div>
+        </dl>
+        {host && (
+          <div className="cv-ol-cfg">
+            <Seg
+              label="Arena"
+              value={room.arena}
+              onChange={a => net.config(a, room.difficulty)}
+              options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}
+            />
+            <Seg
+              label="AI strength"
+              value={room.difficulty}
+              onChange={d => net.config(room.arena, d)}
+              options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}
+            />
+          </div>
+        )}
+        {host ? (
+          <Btn v="primary" className="cv-ol-go" onClick={() => net.start()} why={why} data-testid="cv-ol-start" data-pad-default>
+            START TOURNAMENT<small>{room.canStart ? `${on.length} players · ${8 - on.length} AI` : 'not ready yet'}</small>
+          </Btn>
+        ) : (
+          <Btn
+            v={you.ready ? 'secondary' : 'primary'}
+            className="cv-ol-go"
+            onClick={() => net.ready(!you.ready)}
+            data-testid="cv-ol-ready"
+            data-pad-default
+            aria-pressed={you.ready}
+          >
+            {you.ready ? 'READY · tap to cancel' : "I'M READY"}
+            <small>{you.ready ? 'waiting for the host to start' : 'tell the host when you are set'}</small>
+          </Btn>
+        )}
+        <p className="cv-sub">
+          {host
+            ? 'Share the code. Anyone who joins before you start gets a chair; nobody can join once it begins.'
+            : 'The host starts the tournament. If the host leaves, the next player takes over.'}
+        </p>
+        {net.error && (
+          <p className="cv-ol-inline" role="alert" data-testid="cv-ol-lobby-error">
+            {net.error}
+          </p>
+        )}
+      </aside>
+      {confirm && (
+        <div className="cv-scrim" data-pad-root="">
+          <section className="cv-modal" role="dialog" aria-modal="true" aria-label="Leave this table">
+            <h2>LEAVE THIS TABLE?</h2>
+            <p className="cv-lede">
+              {host
+                ? 'You are the host. Leaving passes the table to the next player.'
+                : 'You will leave the table. Use the code to join again before it starts.'}
+            </p>
+            <div className="cv-modal-actions">
+              <Btn v="danger" onClick={onLeave} data-testid="cv-ol-leave-yes">
+                LEAVE
+              </Btn>
+              <Btn v="primary" onClick={() => setConfirm(false)} data-pad-default data-pad-cancel>
+                STAY
+              </Btn>
+            </div>
+          </section>
+        </div>
+      )}
+    </main>
+  );
 }
 

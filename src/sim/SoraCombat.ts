@@ -1,4 +1,8 @@
-/** B27 Sora, Azure Sovereign (authoritative sim): Astral Blades auto, Azure Prison (Q), Heaven's Spear (E), Celestial Collapse (R), the charged Astral Devastation (V), Primal Overdrive (the Astral Phoenix) and Skybreaker flight. Used only when `hero === 'sora'` and the form is Sovereign; the base kit stays in HeroSystem. Every damage call goes through damageEnemy once. The committed plan of each move (ground points, ids, tier, damage, Overdrive bit) lives in a plain SoraField so a later change of the world, the form or the aim cannot reroute it; renderers only read the sora_* events and the fields. */
+/** B27 Sora, Azure Sovereign (authoritative sim): Astral Blades auto, Azure Prison (Q), Heaven's Spear (E), Celestial Collapse (R), the charged Astral
+ * Devastation (V), Primal Overdrive (the Astral Phoenix) and Skybreaker flight. Used only when `hero === 'sora'` and the form is Sovereign; the base kit
+ * stays in HeroSystem. Every damage call goes through damageEnemy once. The committed plan of each move (ground points, ids, tier, damage, Overdrive
+ * bit) lives in a plain SoraField so a later change of the world, the form or the aim cannot reroute it; renderers only read the sora_* events and the
+ * fields. */
 import { flyIntent } from './KaiCombat';
 import type { AbilityEventKind, Bolt, Enemy, GameState, HeroCast, InputState, SoraField } from './GameState';
 import { SORA_AUTO, SORA_E, SORA_FLY as SORA_FLY_1, SORA_OD, SORA_Q, SORA_R, SORA_V } from '../content/soraCombat';

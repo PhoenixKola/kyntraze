@@ -29,7 +29,21 @@ export function simMatch(seed: number, diffs: Difficulty[], pers: Personality[],
     for (const s of t.match.seats) if (s.eliminated && !before.has(s.id)) outRound[s.id] = round;
     const bad = conservation(t.match); if (bad) throw new Error(`seed ${seed} round ${round}: ${bad}`);
   }
-  const m = t.match, seats: SeatRow[] = m.placements.map((id, i) => ({ seat: id, place: i + 1, difficulty: prof[id].difficulty, personality: prof[id].personality, integrity: m.seats[id].integrity, wins: m.seats[id].wins, level: snap[id]?.level ?? m.seats[id].level, rank3: snap[id]?.rank3 ?? 0, heroes: snap[id]?.heroes ?? [], topTrait: snap[id]?.trait ?? 'none', eliminatedRound: outRound[id] ?? null, gold: m.seats[id].aether }));
+  const m = t.match,
+    seats: SeatRow[] = m.placements.map((id, i) => ({
+      seat: id,
+      place: i + 1,
+      difficulty: prof[id].difficulty,
+      personality: prof[id].personality,
+      integrity: m.seats[id].integrity,
+      wins: m.seats[id].wins,
+      level: snap[id]?.level ?? m.seats[id].level,
+      rank3: snap[id]?.rank3 ?? 0,
+      heroes: snap[id]?.heroes ?? [],
+      topTrait: snap[id]?.trait ?? 'none',
+      eliminatedRound: outRound[id] ?? null,
+      gold: m.seats[id].aether,
+    }));
   const ms = t.reports.reduce((a, r) => a + r.ms, 0), max = t.reports.reduce((a, r) => Math.max(a, r.ms), 0);
   // estimated wall time: 45 s planning per round plus the player's own fight at ~half the sim length plus 8 s of results
   const own = m.history.reduce((a, h) => a + h.ticks / 20, 0), est = m.history.length * (RULES.prepSeconds + 8) + own;
@@ -39,18 +53,82 @@ export const pickPers = (seed: number): Personality[] => { const o = seed % PERS
 void UNIT; void copies;
 
 export function summarize(rows: MatchRow[]) {
-  const by = <K extends string>(key: (s: SeatRow) => K) => { const o: Record<string, { n: number; place: number; wins: number; top4: number }> = {}; for (const r of rows) for (const s of r.seats) { const k = key(s), v = (o[k] ??= { n: 0, place: 0, wins: 0, top4: 0 }); v.n++; v.place += s.place; if (s.place === 1) v.wins++; if (s.place <= 4) v.top4++; } return Object.fromEntries(Object.entries(o).sort().map(([k, v]) => [k, { n: v.n, avgPlace: +(v.place / v.n).toFixed(2), winPct: +(v.wins / v.n * 100).toFixed(1), top4Pct: +(v.top4 / v.n * 100).toFixed(1) }])); };
+  const by = <K extends string>(key: (s: SeatRow) => K) => {
+    const o: Record<string, { n: number; place: number; wins: number; top4: number }> = {};
+    for (const r of rows)
+      for (const s of r.seats) {
+        const k = key(s),
+          v = (o[k] ??= { n: 0, place: 0, wins: 0, top4: 0 });
+        v.n++;
+        v.place += s.place;
+        if (s.place === 1) v.wins++;
+        if (s.place <= 4) v.top4++;
+      }
+    return Object.fromEntries(
+      Object.entries(o)
+        .sort()
+        .map(([k, v]) => [
+          k,
+          { n: v.n, avgPlace: +(v.place / v.n).toFixed(2), winPct: +((v.wins / v.n) * 100).toFixed(1), top4Pct: +((v.top4 / v.n) * 100).toFixed(1) },
+        ]),
+    );
+  };
   const all = rows.flatMap(r => r.seats), n = rows.length, sum = (f: (r: MatchRow) => number) => rows.reduce((a, r) => a + f(r), 0), rounds = rows.map(r => r.rounds).sort((a, b) => a - b), ests = rows.map(r => r.est).sort((a, b) => a - b);
   const heroWin: Record<string, { n: number; wins: number; place: number }> = {}; for (const s of all) for (const h of s.heroes) { const v = (heroWin[h] ??= { n: 0, wins: 0, place: 0 }); v.n++; v.place += s.place; if (s.place === 1) v.wins++; }
   const noHero = all.filter(s => !s.heroes.length), trait: Record<string, { n: number; wins: number; place: number }> = {}; for (const s of all) { const v = (trait[s.topTrait] ??= { n: 0, wins: 0, place: 0 }); v.n++; v.place += s.place; if (s.place === 1) v.wins++; }
   const q = (a: number[], p: number) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
   return {
-    matches: n, rounds: { min: rounds[0], median: q(rounds, 0.5), p90: q(rounds, 0.9), max: rounds[n - 1], atCap: rows.filter(r => r.rounds >= RULES.maxRounds).length }, minutesEstimate: { median: +(q(ests, 0.5) / 60).toFixed(1), p10: +(q(ests, 0.1) / 60).toFixed(1), p90: +(q(ests, 0.9) / 60).toFixed(1) },
-    byDifficulty: by(s => s.difficulty), byPersonality: by(s => s.personality), bySeat: by(s => `seat${s.seat}` as string), byLevel: by(s => `lvl${s.level}` as string),
-    heroes: Object.fromEntries(Object.entries(heroWin).map(([h, v]) => [h, { held: v.n, winPct: +(v.wins / v.n * 100).toFixed(1), avgPlace: +(v.place / v.n).toFixed(2) }])), noHero: { n: noHero.length, winPct: +(noHero.filter(s => s.place === 1).length / Math.max(1, noHero.length) * 100).toFixed(1) },
-    traits: Object.fromEntries(Object.entries(trait).filter(([, v]) => v.n >= 8).sort().map(([k, v]) => [k, { n: v.n, winPct: +(v.wins / v.n * 100).toFixed(1), avgPlace: +(v.place / v.n).toFixed(2) }])),
-    rank3PerSeat: +(all.reduce((a, s) => a + s.rank3, 0) / all.length).toFixed(2), winnerRank3: +(rows.reduce((a, r) => a + (r.seats[0].rank3), 0) / n).toFixed(2),
-    formsPerMatch: +(sum(r => r.forms) / n).toFixed(1), fusionsPerMatch: +(sum(r => r.fusions) / n).toFixed(2), fightsPerMatch: +(sum(r => r.fights) / n).toFixed(0), timeoutPct: +(sum(r => r.caps) / Math.max(1, sum(r => r.fights)) * 100).toFixed(2),
-    neutralLossPct: +(sum(r => r.neutralLoss) / Math.max(1, sum(r => r.neutralFights)) * 100).toFixed(1), invalidActions: sum(r => r.invalid), budgetExhausted: sum(r => r.exhausted), botMsPerMatch: +(sum(r => r.botMs) / n).toFixed(0), worstBotMs: Math.max(...rows.map(r => r.maxBotMs)), worstFightMs: Math.max(...rows.map(r => r.maxFightMs)), worstFightEvents: Math.max(...rows.map(r => r.maxEvents)), avgFightSeconds: +(sum(r => r.fightTicks) / Math.max(1, sum(r => r.fights)) / 20).toFixed(1),
+    matches: n,
+    rounds: { min: rounds[0], median: q(rounds, 0.5), p90: q(rounds, 0.9), max: rounds[n - 1], atCap: rows.filter(r => r.rounds >= RULES.maxRounds).length },
+    minutesEstimate: { median: +(q(ests, 0.5) / 60).toFixed(1), p10: +(q(ests, 0.1) / 60).toFixed(1), p90: +(q(ests, 0.9) / 60).toFixed(1) },
+    byDifficulty: by(s => s.difficulty),
+    byPersonality: by(s => s.personality),
+    bySeat: by(s => `seat${s.seat}` as string),
+    byLevel: by(s => `lvl${s.level}` as string),
+    heroes: Object.fromEntries(
+      Object.entries(heroWin).map(([h, v]) => [h, { held: v.n, winPct: +((v.wins / v.n) * 100).toFixed(1), avgPlace: +(v.place / v.n).toFixed(2) }]),
+    ),
+    noHero: { n: noHero.length, winPct: +((noHero.filter(s => s.place === 1).length / Math.max(1, noHero.length)) * 100).toFixed(1) },
+    traits: Object.fromEntries(
+      Object.entries(trait)
+        .filter(([, v]) => v.n >= 8)
+        .sort()
+        .map(([k, v]) => [k, { n: v.n, winPct: +((v.wins / v.n) * 100).toFixed(1), avgPlace: +(v.place / v.n).toFixed(2) }]),
+    ),
+    rank3PerSeat: +(all.reduce((a, s) => a + s.rank3, 0) / all.length).toFixed(2),
+    winnerRank3: +(rows.reduce((a, r) => a + r.seats[0].rank3, 0) / n).toFixed(2),
+    formsPerMatch: +(sum(r => r.forms) / n).toFixed(1),
+    fusionsPerMatch: +(sum(r => r.fusions) / n).toFixed(2),
+    fightsPerMatch: +(sum(r => r.fights) / n).toFixed(0),
+    timeoutPct: +(
+      (sum(r => r.caps) /
+        Math.max(
+          1,
+          sum(r => r.fights),
+        )) *
+      100
+    ).toFixed(2),
+    neutralLossPct: +(
+      (sum(r => r.neutralLoss) /
+        Math.max(
+          1,
+          sum(r => r.neutralFights),
+        )) *
+      100
+    ).toFixed(1),
+    invalidActions: sum(r => r.invalid),
+    budgetExhausted: sum(r => r.exhausted),
+    botMsPerMatch: +(sum(r => r.botMs) / n).toFixed(0),
+    worstBotMs: Math.max(...rows.map(r => r.maxBotMs)),
+    worstFightMs: Math.max(...rows.map(r => r.maxFightMs)),
+    worstFightEvents: Math.max(...rows.map(r => r.maxEvents)),
+    avgFightSeconds: +(
+      sum(r => r.fightTicks) /
+      Math.max(
+        1,
+        sum(r => r.fights),
+      ) /
+      20
+    ).toFixed(1),
   };
 }

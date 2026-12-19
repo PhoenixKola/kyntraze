@@ -23,7 +23,21 @@ const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CO
 
 export function createLegends(o: LegendsOpts = {}) {
   const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: Side }>(), conns = new Set<Client>(), perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(), started = now();
-  const cfg = { maxRooms: o.maxRooms ?? 50, maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, tokenTtl: o.tokenTtlMs ?? 15 * 60_000, lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000, overIdle: o.overIdleMs ?? 10 * 60_000, burst: o.burst ?? 40, perSec: o.perSec ?? 20, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, hello: o.helloMs ?? 10_000, tick: o.tickMs ?? 1000 };
+  const cfg = {
+    maxRooms: o.maxRooms ?? 50,
+    maxConns: o.maxConns ?? 400,
+    maxPerIp: o.maxPerIp ?? 10,
+    tokenTtl: o.tokenTtlMs ?? 15 * 60_000,
+    lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000,
+    overIdle: o.overIdleMs ?? 10 * 60_000,
+    burst: o.burst ?? 40,
+    perSec: o.perSec ?? 20,
+    guessFails: o.guessFails ?? 6,
+    guessWindow: o.guessWindowMs ?? 60_000,
+    guessLock: o.guessLockMs ?? 120_000,
+    hello: o.helloMs ?? 10_000,
+    tick: o.tickMs ?? 1000,
+  };
   const explicit = (o.origins ?? []).filter(Boolean);
   const originOk = (origin: string | undefined) => origin === undefined || origin === 'app://kyntraze' || (explicit.length ? explicit.includes(origin) : origin !== 'null');
 

@@ -10,7 +10,22 @@ export interface ScheduledFx { id: number; at: number; kind: 'area' | 'cone' | '
 export interface Zone { id: number; kind: 'line' | 'circle' | 'ring'; x: number; y: number; x2: number; y2: number; r: number; t: number; dur: number; tick: number; next: number; dmg: number; push: number; src: string }
 export interface Mark { id: number; enemy: number; t: number; power: number; src: string }
 export interface B22Event { id: number; kind: string; x: number; y: number; x2?: number; y2?: number; n?: number; tag?: string }
-export interface UltAct { id: string; t: number; dur: number; dirX: number; dirY: number; tx: number; ty: number; step: number; hits: number[]; /** Pass D3: Kai's Stillfire Transcendence (absent = the ordinary ultimate); its locked origin, incision length and boss damage dealt so far (by boss core id) */ variant?: 'transcendence'; ox?: number; oy?: number; len?: number; dealt?: Record<number, number> }
+export interface UltAct {
+  id: string;
+  t: number;
+  dur: number;
+  dirX: number;
+  dirY: number;
+  tx: number;
+  ty: number;
+  step: number;
+  hits: number[];
+  /** Pass D3: Kai's Stillfire Transcendence (absent = the ordinary ultimate); its locked origin, incision length and boss damage dealt so far (by boss core id) */ variant?: 'transcendence';
+  ox?: number;
+  oy?: number;
+  len?: number;
+  dealt?: Record<number, number>;
+}
 /** Pass D3: this fighter's Transcendence feats for the current Apex session, the once-per-run spent flag and the last refused G press */
 export interface TranscendState { evade: boolean; contact: boolean; spent: boolean; deny: { at: number; why: string } | null }
 export interface B22State {

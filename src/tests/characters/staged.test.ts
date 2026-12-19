@@ -11,7 +11,18 @@ import { activeRegistry } from '../../characters/resolve';
 
 /** B65 may publish a hero in Rush and the Nexus first: a hero that declares only those modes needs no content in the others, and cannot be registered there. */
 const ren = (id: string) => id.replace('fixture-hero', 'staged-hero');
-const staged = { ...fixtureHero, id: 'staged-hero', order: 95, status: 'published' as const, forms: fixtureHero.forms.map(f => ({ ...f, id: ren(f.id) })), companion: { ...fixtureHero.companion, id: 'staged-pet', appearances: fixtureHero.companion.appearances.map(a => ({ ...a, form: ren(a.form) })) }, fusion: { ...fixtureHero.fusion, id: 'staged-fusion', forms: [] }, abilities: fixtureHero.abilities.map(ren), modes: { rush: { role: 'action-hero' as const }, nexus: { role: 'avatar' as const } }, staged: Object.fromEntries(['tactics', 'legends', 'convergence', 'beasts', 'arena'].map(m => [m, 'authored bundle arrives in the follow-up batch'])) };
+const staged = {
+  ...fixtureHero,
+  id: 'staged-hero',
+  order: 95,
+  status: 'published' as const,
+  forms: fixtureHero.forms.map(f => ({ ...f, id: ren(f.id) })),
+  companion: { ...fixtureHero.companion, id: 'staged-pet', appearances: fixtureHero.companion.appearances.map(a => ({ ...a, form: ren(a.form) })) },
+  fusion: { ...fixtureHero.fusion, id: 'staged-fusion', forms: [] },
+  abilities: fixtureHero.abilities.map(ren),
+  modes: { rush: { role: 'action-hero' as const }, nexus: { role: 'avatar' as const } },
+  staged: Object.fromEntries(['tactics', 'legends', 'convergence', 'beasts', 'arena'].map(m => [m, 'authored bundle arrives in the follow-up batch'])),
+};
 describe('B64.2 staged mode participation', () => {
   const reg = createRegistry([...PRODUCTION, staged as never]);
   it('a Rush + Nexus hero appears in those two modes only and in no other roster, hash or picker source', () => {

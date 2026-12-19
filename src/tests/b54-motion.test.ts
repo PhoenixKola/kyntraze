@@ -28,7 +28,18 @@ describe('B54 form motion profiles', () => {
   });
   it('takeoff stretches and landing squashes without gameplay input, and everything stays bounded and finite', () => {
     run('sora_sov', (_, s) => { s(); let up = 1; for (let i = 0; i < 8; i++) up = Math.max(up, s({ flying: true }).sy); expect(up).toBeGreaterThan(1.001); for (let i = 0; i < 120; i++) s({ flying: true }); let down = 1; for (let i = 0; i < 8; i++) down = Math.min(down, s({ flying: false }).sy); expect(down).toBeLessThan(0.999); });
-    for (const style of Object.keys(SIGNATURE) as MotionStyle[]) run(style, (_, s) => { for (let i = 0; i < 400; i++) { const o = s({ vx: (i % 80) * 5 - 200, dashing: i % 97 < 8, hurt: i % 131 === 0, strikeBeat: Math.floor(i / 11), facing: 1, flying: i % 160 > 80 }); for (const v of [o.rot, o.sx, o.sy, o.dy]) expect(Number.isFinite(v)).toBe(true); expect(Math.abs(o.rot)).toBeLessThan(0.5); expect(o.sx).toBeGreaterThan(0.7); expect(o.sx).toBeLessThan(1.3); expect(o.sy).toBeGreaterThan(0.7); expect(o.sy).toBeLessThan(1.3); } });
+    for (const style of Object.keys(SIGNATURE) as MotionStyle[])
+      run(style, (_, s) => {
+        for (let i = 0; i < 400; i++) {
+          const o = s({ vx: (i % 80) * 5 - 200, dashing: i % 97 < 8, hurt: i % 131 === 0, strikeBeat: Math.floor(i / 11), facing: 1, flying: i % 160 > 80 });
+          for (const v of [o.rot, o.sx, o.sy, o.dy]) expect(Number.isFinite(v)).toBe(true);
+          expect(Math.abs(o.rot)).toBeLessThan(0.5);
+          expect(o.sx).toBeGreaterThan(0.7);
+          expect(o.sx).toBeLessThan(1.3);
+          expect(o.sy).toBeGreaterThan(0.7);
+          expect(o.sy).toBeLessThan(1.3);
+        }
+      });
   });
   it('reduced effects halve the new posture and a frozen or dead hero is identity (cinematics, transforms, results)', () => {
     let full = 0, calm = 0; run('ren_ecl', (_, s) => { for (let i = 0; i < 60; i++) full = s().sy; }); run('ren_ecl', (_, s) => { for (let i = 0; i < 60; i++) calm = s({ reduced: true }).sy; });

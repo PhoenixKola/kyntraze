@@ -1,4 +1,7 @@
-/** B26 Ren, Crimson Ascendant (authoritative sim): Crimson Fury auto, Infernal Cyclone (Q), Scarlet Rampage (E), Crimson Catastrophe (R), the charged Crimson Nova Fist (V), Primal Overdrive (the Crimson Nine-Tailed Fox) and Skybreaker flight. Used only when `hero === 'ren'` and the form is Ascendant; the base kit stays in HeroSystem. Every damage call goes through damageEnemy once; committed data (form, aim, target ids, ground points) lives on the HeroCast so a later change cannot reroute a move. Renderers only read the ren_* events and the cast. */
+/** B26 Ren, Crimson Ascendant (authoritative sim): Crimson Fury auto, Infernal Cyclone (Q), Scarlet Rampage (E), Crimson Catastrophe (R), the charged
+ * Crimson Nova Fist (V), Primal Overdrive (the Crimson Nine-Tailed Fox) and Skybreaker flight. Used only when `hero === 'ren'` and the form is
+ * Ascendant; the base kit stays in HeroSystem. Every damage call goes through damageEnemy once; committed data (form, aim, target ids, ground points)
+ * lives on the HeroCast so a later change cannot reroute a move. Renderers only read the ren_* events and the cast. */
 import { flyIntent } from './KaiCombat';
 import type { AbilityEventKind, Enemy, GameState, HeroCast, InputState } from './GameState';
 import { REN_AUTO, REN_E, REN_FLY, REN_OD, REN_Q, REN_R, REN_V } from '../content/renCombat';

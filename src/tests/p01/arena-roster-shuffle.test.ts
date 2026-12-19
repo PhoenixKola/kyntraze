@@ -37,7 +37,17 @@ describe('P01 closeout A15: default seat hero follows the whole roster', () => {
   });
   it('a live 3v3 room gives six players unique heroes per team; the fifth seat is offered the fifth roster hero', async () => {
     const srv = await startServer({ port: 0, legends: false }); try {
-      const open = async (name: string) => { const ws = new WebSocket(`ws://127.0.0.1:${srv.port}${ARENA_PATH}`), msgs: any[] = []; ws.onmessage = e => msgs.push(JSON.parse(String(e.data))); await new Promise<void>(r => { ws.onopen = () => r(); }); ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name, hash: contentHash() })); for (let i = 0; i < 200 && !msgs.some(m => m.t === 'welcome'); i++) await new Promise(r => setTimeout(r, 10)); return { ws, msgs }; };
+      const open = async (name: string) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${srv.port}${ARENA_PATH}`),
+          msgs: any[] = [];
+        ws.onmessage = e => msgs.push(JSON.parse(String(e.data)));
+        await new Promise<void>(r => {
+          ws.onopen = () => r();
+        });
+        ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name, hash: contentHash() }));
+        for (let i = 0; i < 200 && !msgs.some(m => m.t === 'welcome'); i++) await new Promise(r => setTimeout(r, 10));
+        return { ws, msgs };
+      };
       const host = await open('P0'); host.ws.send(JSON.stringify({ t: 'create' })); for (let i = 0; i < 200 && !host.msgs.some(m => m.t === 'room'); i++) await new Promise(r => setTimeout(r, 10));
       const code = host.msgs.find(m => m.t === 'room').room.code as string;
       for (let i = 1; i < 6; i++) { const c = await open(`P${i}`); c.ws.send(JSON.stringify({ t: 'join', code })); for (let k = 0; k < 200 && !c.msgs.some(m => m.t === 'room'); k++) await new Promise(r => setTimeout(r, 10)); }

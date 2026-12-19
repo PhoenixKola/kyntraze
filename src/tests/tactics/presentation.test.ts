@@ -18,7 +18,17 @@ const source = (n: string) => readFileSync(`src/tactics/presentation/${n}.ts`, '
 
 describe('Tactics choreography coverage', () => {
   it('every hero command has a timeline, an act and an effect; every kit has a bespoke finisher', () => {
-    for (const { ab } of hero) { const tl = timelineFor(ab); expect(CHOREO[ab.id], ab.id).toBeTruthy(); expect(tl.act, ab.id).not.toBe('none'); expect(tl.prepare.some(s => s.do === 'camera'), ab.id).toBe(true); expect(tl.settle.at(-1), ab.id).toMatchObject({ do: 'camera', at: 'home' }); expect(tl.tier, ab.id).toBe(isFinisher(ab.id) || ab.kind === 'signature' ? 'finisher' : ab.kind === 'attack' ? 'basic' : 'technique'); }
+    for (const { ab } of hero) {
+      const tl = timelineFor(ab);
+      expect(CHOREO[ab.id], ab.id).toBeTruthy();
+      expect(tl.act, ab.id).not.toBe('none');
+      expect(
+        tl.prepare.some(s => s.do === 'camera'),
+        ab.id,
+      ).toBe(true);
+      expect(tl.settle.at(-1), ab.id).toMatchObject({ do: 'camera', at: 'home' });
+      expect(tl.tier, ab.id).toBe(isFinisher(ab.id) || ab.kind === 'signature' ? 'finisher' : ab.kind === 'attack' ? 'basic' : 'technique');
+    }
     for (const h of HERO_IDS) for (const f of HEROES[h].forms) expect(f.abilities.some(id => isFinisher(id)), `${h} ${f.name}`).toBe(true);
     const finishers = source('finishers') + source('signatures') + source('allies').replace(/const (link_|trio_)(\w+) = linked/g, 'const $1$2: Move = linked'); for (const id of FINISHERS) { expect(ABILITIES[id], id).toBeTruthy(); expect(finishers, id).toMatch(new RegExp(`const ${id}: Move`)); }
   });
@@ -40,7 +50,26 @@ describe('Tactics choreography coverage', () => {
     for (const n of ['finishers', 'signatures', 'allies', 'reveals', 'moves', 'foeMoves', 'feedback', 'stage', 'BattleScene']) for (const m of source(n).matchAll(/'((?:b14|b32|b33|b34|kk|ab|ren|sora|vex|fox|phx|vg|ko|tf)\/[a-z0-9_]+)'/gi)) expect(all.has(m[1]), `${n}: ${m[1]}`).toBe(true);
     // what the foes and the shared feedback draw must load for any party at all
     const shared = new Set(fxKeysFor([], [])); for (const n of ['foeMoves', 'feedback', 'stage']) for (const m of source(n).matchAll(/'((?:b14|b32|b33|b34|kk|ab|ren|sora|vex|fox|phx|vg|ko|tf)\/[a-z0-9_]+)'/gi)) expect(shared.has(m[1]), `${n} (any party): ${m[1]}`).toBe(true);
-    for (const h of ['finishers', 'reveals'] as const) { const src = h === 'finishers' ? source('finishers') + source('signatures') : source(h); for (const who of HERO_IDS) { const part = new Set(fxKeysFor([who], HEROES[who].forms.flatMap(f => f.abilities))); const blocks = h === 'finishers' ? FINISHERS.filter(id => id.startsWith(who)).map(id => src.slice(src.indexOf(`const ${id}: Move`), src.indexOf('\n};', src.indexOf(`const ${id}: Move`)))) : [src.slice(src.indexOf(`\n  ${who}: [null`), src.indexOf('} }],', src.indexOf(`\n  ${who}: [null`)))]; for (const b of blocks) for (const m of b.matchAll(/'((?:b14|b32|b33|b34|kk|ab|ren|sora|vex|fox|phx|vg|ko|tf)\/[a-z0-9_]+)'/gi)) expect(part.has(m[1]), `${who} ${h}: ${m[1]}`).toBe(true); } }
+    for (const h of ['finishers', 'reveals'] as const) {
+      const src = h === 'finishers' ? source('finishers') + source('signatures') : source(h);
+      for (const who of HERO_IDS) {
+        const part = new Set(
+          fxKeysFor(
+            [who],
+            HEROES[who].forms.flatMap(f => f.abilities),
+          ),
+        );
+        const blocks =
+          h === 'finishers'
+            ? FINISHERS.filter(id => id.startsWith(who)).map(id =>
+                src.slice(src.indexOf(`const ${id}: Move`), src.indexOf('\n};', src.indexOf(`const ${id}: Move`))),
+              )
+            : [src.slice(src.indexOf(`\n  ${who}: [null`), src.indexOf('} }],', src.indexOf(`\n  ${who}: [null`)))];
+        for (const b of blocks)
+          for (const m of b.matchAll(/'((?:b14|b32|b33|b34|kk|ab|ren|sora|vex|fox|phx|vg|ko|tf)\/[a-z0-9_]+)'/gi))
+            expect(part.has(m[1]), `${who} ${h}: ${m[1]}`).toBe(true);
+      }
+    }
   });
   it('every hero form has the Tactics idle, guard, wind-up and recovery clips on disk', () => {
     for (const h of HERO_IDS) for (const folder of HERO_ART[h]) {

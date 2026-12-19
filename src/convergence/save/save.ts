@@ -34,7 +34,27 @@ const strs = (x: unknown, max: number, ok: (s: string) => boolean = () => true):
 const BANNER_IDS = ['none', 'dawn', 'gilded', 'ashen_wolf', 'ascendant'], CREST_IDS = ['none', 'scholar', 'ember', 'verdant', 'bastion', 'veteran'];
 function parseRecord(x: unknown): MatchRecord | null {
   if (!x || typeof x !== 'object') return null; const r = x as Record<string, unknown>; if (typeof r.id !== 'string' || r.id.length > 60) return null;
-  return { id: r.id, seed: num(r.seed, 0, 4294967295, 0) | 0, difficulty: DIFFICULTIES.includes(r.difficulty as Difficulty) ? r.difficulty as Difficulty : 'initiate', arena: ARENAS.includes(r.arena as ArenaId) ? r.arena as ArenaId : 'aether', place: num(r.place, 1, 8, 8) | 0, rounds: num(r.rounds, 0, 40, 0) | 0, integrity: num(r.integrity, 0, 80, 0) | 0, wins: num(r.wins, 0, 40, 0) | 0, losses: num(r.losses, 0, 40, 0) | 0, heroes: strs(r.heroes, 4), bestUnit: typeof r.bestUnit === 'string' && r.bestUnit.length < 40 ? r.bestUnit : null, topTrait: typeof r.topTrait === 'string' && r.topTrait.length < 40 ? r.topTrait : 'none', traitTiers: num(r.traitTiers, 0, 20, 0) | 0, damage: num(r.damage, 0, 1e7, 0) | 0, rank3: num(r.rank3, 0, 32, 0) | 0, forms: num(r.forms, 0, 999, 0) | 0, fusions: num(r.fusions, 0, 999, 0) | 0, ts: num(r.ts, 0, 8.64e15, 0), field: strs(r.field, 8) };
+  return {
+    id: r.id,
+    seed: num(r.seed, 0, 4294967295, 0) | 0,
+    difficulty: DIFFICULTIES.includes(r.difficulty as Difficulty) ? (r.difficulty as Difficulty) : 'initiate',
+    arena: ARENAS.includes(r.arena as ArenaId) ? (r.arena as ArenaId) : 'aether',
+    place: num(r.place, 1, 8, 8) | 0,
+    rounds: num(r.rounds, 0, 40, 0) | 0,
+    integrity: num(r.integrity, 0, 80, 0) | 0,
+    wins: num(r.wins, 0, 40, 0) | 0,
+    losses: num(r.losses, 0, 40, 0) | 0,
+    heroes: strs(r.heroes, 4),
+    bestUnit: typeof r.bestUnit === 'string' && r.bestUnit.length < 40 ? r.bestUnit : null,
+    topTrait: typeof r.topTrait === 'string' && r.topTrait.length < 40 ? r.topTrait : 'none',
+    traitTiers: num(r.traitTiers, 0, 20, 0) | 0,
+    damage: num(r.damage, 0, 1e7, 0) | 0,
+    rank3: num(r.rank3, 0, 32, 0) | 0,
+    forms: num(r.forms, 0, 999, 0) | 0,
+    fusions: num(r.fusions, 0, 999, 0) | 0,
+    ts: num(r.ts, 0, 8.64e15, 0),
+    field: strs(r.field, 8),
+  };
 }
 function parseOnline(x: unknown): OnlineNote[] {
   const seen = new Set<string>(), out: OnlineNote[] = [];

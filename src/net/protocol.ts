@@ -16,16 +16,56 @@ export interface WireBond { look: 1 | 2 | 3; art: string | null }
 export type ResumeRefusal = 'unknown' | 'expired' | 'left' | 'ended';
 export type OdyCmd = { a: 'depart' } | { a: 'stay' } | { a: 'abstain'; epoch: number } | { a: 'ready'; epoch: number } | { a: 'pick'; epoch: number; id: string } | { a: 'vote'; epoch: number; id: string };
 export type ClientMsg =
-  | { t: 'hello'; v: number; name: string; token?: string; /** QA / owner switch (?unlock=all): everything unlocked for this player; such runs are never ranked */ unlock?: boolean }
-  | { t: 'create'; hero: HeroId; mode: RoomMode; arena: string; /** B31B: opt the room into Living Fractures (Classic / Expedition only; the server decides and echoes it back) */ lf?: boolean; /** B69: opt the room into Mastery Rules (not Boss Rush; the server decides and echoes it back) */ ma?: boolean; /** P02: Bond Arts (Classic / Expedition / Odyssey only) */ ba?: boolean; /** P02: Rival Hunt rival and tier */ rival?: RivalId; tier?: Tier; bond?: WireBond }
+  | {
+      t: 'hello';
+      v: number;
+      name: string;
+      token?: string;
+      /** QA / owner switch (?unlock=all): everything unlocked for this player; such runs are never ranked */ unlock?: boolean;
+    }
+  | {
+      t: 'create';
+      hero: HeroId;
+      mode: RoomMode;
+      arena: string;
+      /** B31B: opt the room into Living Fractures (Classic / Expedition only; the server decides and echoes it back) */ lf?: boolean;
+      /** B69: opt the room into Mastery Rules (not Boss Rush; the server decides and echoes it back) */ ma?: boolean;
+      /** P02: Bond Arts (Classic / Expedition / Odyssey only) */ ba?: boolean;
+      /** P02: Rival Hunt rival and tier */ rival?: RivalId;
+      tier?: Tier;
+      bond?: WireBond;
+    }
   | { t: 'join'; code: string; hero: HeroId; bond?: WireBond }
   | { t: 'ready'; ready: boolean; hero?: HeroId; bond?: WireBond }
   | { t: 'rematch' }
   | { t: 'input'; seq: number; i: WireInput }
   | { t: 'pick'; kind: 'upgrade' | 'branch' | 'relic' | 'legend'; id: string }
   | { t: 'ody'; c: OdyCmd }
-  | { t: 'pause'; on?: boolean } | { t: 'leave' } | { t: 'ping'; n: number };
-export interface WireInput { x: number; y: number; dash: boolean; q: boolean; f: boolean; beam: boolean; sphere: boolean; beamHeld: boolean; fHeld: boolean; sig?: boolean; sigHeld?: boolean; od?: boolean; sigAbort?: boolean; flyHeld?: boolean; flyToggle?: boolean; /** Form Shift pick 1-3, one-shot */ selPick?: 1 | 2 | 3; aimX?: number; aimY?: number; aimSrc?: 'pointer' | 'stick'; aimDist?: number }
+  | { t: 'pause'; on?: boolean }
+  | { t: 'leave' }
+  | { t: 'ping'; n: number };
+export interface WireInput {
+  x: number;
+  y: number;
+  dash: boolean;
+  q: boolean;
+  f: boolean;
+  beam: boolean;
+  sphere: boolean;
+  beamHeld: boolean;
+  fHeld: boolean;
+  sig?: boolean;
+  sigHeld?: boolean;
+  od?: boolean;
+  sigAbort?: boolean;
+  flyHeld?: boolean;
+  flyToggle?: boolean;
+  /** Form Shift pick 1-3, one-shot */ selPick?: 1 | 2 | 3;
+  aimX?: number;
+  aimY?: number;
+  aimSrc?: 'pointer' | 'stick';
+  aimDist?: number;
+}
 export type ServerMsg =
   | { t: 'welcome'; v: number; id: string; token: string; serverTime: number; /** P02: true when the token resumed a held seat; `ack` is the last input the server applied */ resumed?: boolean; ack?: number }
   | { t: 'room'; code: string; mode: RoomMode; arena: string; lf: boolean; ma: boolean; ba: boolean; rival?: RivalId; tier?: Tier; label: string; ranked: boolean; state: 'lobby' | 'running' | 'ended'; you: number; players: { name: string; hero: HeroId; ready: boolean; connected: boolean; bond: WireBond; rematch: boolean; /** seconds left on a disconnected seat's reservation */ grace?: number }[] }
@@ -38,7 +78,14 @@ const fin = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Num
 export const isHero = (v: unknown): v is HeroId => typeof v === 'string' && (HERO_IDS as readonly string[]).includes(v);
 const NAME = /^[\w .-]{1,24}$/, CODE = /^[A-Z2-9]{5}$/;
 /** a bond field is optional; when present it must be exactly { look: 1|2|3, art: id or null } */
-const bondOk = (b: unknown): boolean => b === undefined || (typeof b === 'object' && b !== null && !Array.isArray(b) && Object.keys(b).every(k => k === 'look' || k === 'art') && ((b as WireBond).look === 1 || (b as WireBond).look === 2 || (b as WireBond).look === 3) && ((b as WireBond).art === null || (typeof (b as WireBond).art === 'string' && /^[a-z_]{2,32}$/.test((b as WireBond).art as string))));
+const bondOk = (b: unknown): boolean =>
+  b === undefined ||
+  (typeof b === 'object' &&
+    b !== null &&
+    !Array.isArray(b) &&
+    Object.keys(b).every(k => k === 'look' || k === 'art') &&
+    ((b as WireBond).look === 1 || (b as WireBond).look === 2 || (b as WireBond).look === 3) &&
+    ((b as WireBond).art === null || (typeof (b as WireBond).art === 'string' && /^[a-z_]{2,32}$/.test((b as WireBond).art as string))));
 const bond = (b: unknown) => (b === undefined ? {} : { bond: { look: (b as WireBond).look, art: (b as WireBond).art } });
 /** Strict parse of one client message. Returns null for anything malformed, oversized, or out of range: the server never trusts a field it did not validate. */
 export function parseClient(raw: string): ClientMsg | null {
@@ -46,8 +93,28 @@ export function parseClient(raw: string): ClientMsg | null {
   let m: unknown; try { m = JSON.parse(raw); } catch { return null; } if (typeof m !== 'object' || m === null) return null; const o = m as Record<string, unknown>;
   switch (o.t) {
     case 'hello': return fin(o.v, 0, 1e6) && typeof o.name === 'string' && NAME.test(o.name) && (o.token === undefined || (typeof o.token === 'string' && /^[0-9a-f]{48}$/.test(o.token))) && (o.unlock === undefined || typeof o.unlock === 'boolean') ? { t: 'hello', v: o.v as number, name: o.name, token: o.token as string | undefined, ...(o.unlock === true ? { unlock: true } : {}) } : null;
-    case 'create': return isHero(o.hero) && typeof o.mode === 'string' && (ROOM_MODES as readonly string[]).includes(o.mode) && typeof o.arena === 'string' && /^[a-z]{3,12}$/.test(o.arena) && ['lf', 'ma', 'ba'].every(k => o[k] === undefined || typeof o[k] === 'boolean') && (o.rival === undefined || (RIVAL_IDS as readonly unknown[]).includes(o.rival)) && (o.tier === undefined || (TIERS as readonly unknown[]).includes(o.tier)) && bondOk(o.bond)
-      ? { t: 'create', hero: o.hero, mode: o.mode as RoomMode, arena: o.arena, ...(o.lf === true ? { lf: true } : {}), ...(o.ma === true ? { ma: true } : {}), ...(o.ba === true ? { ba: true } : {}), ...(o.rival !== undefined ? { rival: o.rival as RivalId } : {}), ...(o.tier !== undefined ? { tier: o.tier as Tier } : {}), ...bond(o.bond) } : null;
+    case 'create': return isHero(o.hero) &&
+      typeof o.mode === 'string' &&
+      (ROOM_MODES as readonly string[]).includes(o.mode) &&
+      typeof o.arena === 'string' &&
+      /^[a-z]{3,12}$/.test(o.arena) &&
+      ['lf', 'ma', 'ba'].every(k => o[k] === undefined || typeof o[k] === 'boolean') &&
+      (o.rival === undefined || (RIVAL_IDS as readonly unknown[]).includes(o.rival)) &&
+      (o.tier === undefined || (TIERS as readonly unknown[]).includes(o.tier)) &&
+      bondOk(o.bond)
+      ? {
+          t: 'create',
+          hero: o.hero,
+          mode: o.mode as RoomMode,
+          arena: o.arena,
+          ...(o.lf === true ? { lf: true } : {}),
+          ...(o.ma === true ? { ma: true } : {}),
+          ...(o.ba === true ? { ba: true } : {}),
+          ...(o.rival !== undefined ? { rival: o.rival as RivalId } : {}),
+          ...(o.tier !== undefined ? { tier: o.tier as Tier } : {}),
+          ...bond(o.bond),
+        }
+      : null;
     case 'join': return typeof o.code === 'string' && CODE.test(o.code) && isHero(o.hero) && bondOk(o.bond) ? { t: 'join', code: o.code, hero: o.hero, ...bond(o.bond) } : null;
     case 'ready': return typeof o.ready === 'boolean' && (o.hero === undefined || isHero(o.hero)) && bondOk(o.bond) ? { t: 'ready', ready: o.ready, hero: o.hero as HeroId | undefined, ...bond(o.bond) } : null;
     case 'rematch': return { t: 'rematch' };
@@ -74,5 +141,41 @@ export function parseClient(raw: string): ClientMsg | null {
     default: return null;
   }
 }
-export const toInputState = (w: WireInput): InputState => ({ x: w.x, y: w.y, dash: w.dash, q: w.q, f: w.f, beam: w.beam, sphere: w.sphere, beamHeld: w.beamHeld, fHeld: w.fHeld, ...(w.sig ? { sig: true } : {}), ...(w.sigHeld ? { sigHeld: true } : {}), ...(w.od ? { od: true } : {}), ...(w.sigAbort ? { sigAbort: true } : {}), ...(w.flyHeld ? { flyHeld: true } : {}), ...(w.flyToggle ? { flyToggle: true } : {}), ...(w.selPick ? { selPick: w.selPick } : {}), ...(w.aimX !== undefined ? { aimX: w.aimX, aimY: w.aimY, aimSrc: w.aimSrc, ...(w.aimDist !== undefined ? { aimDist: w.aimDist } : {}) } : {}) });
-export const fromInputState = (i: InputState): WireInput => ({ x: i.x, y: i.y, dash: i.dash, q: i.q, f: i.f, beam: !!i.beam, sphere: !!i.sphere, beamHeld: !!i.beamHeld, fHeld: !!i.fHeld, ...(i.sig ? { sig: true } : {}), ...(i.sigHeld ? { sigHeld: true } : {}), ...(i.od ? { od: true } : {}), ...(i.sigAbort ? { sigAbort: true } : {}), ...(i.flyHeld ? { flyHeld: true } : {}), ...(i.flyToggle ? { flyToggle: true } : {}), ...(i.selPick === 1 || i.selPick === 2 || i.selPick === 3 ? { selPick: i.selPick } : {}), ...(i.aimX !== undefined ? { aimX: i.aimX, aimY: i.aimY, aimSrc: i.aimSrc, ...(i.aimDist !== undefined ? { aimDist: i.aimDist } : {}) } : {}) });
+export const toInputState = (w: WireInput): InputState => ({
+  x: w.x,
+  y: w.y,
+  dash: w.dash,
+  q: w.q,
+  f: w.f,
+  beam: w.beam,
+  sphere: w.sphere,
+  beamHeld: w.beamHeld,
+  fHeld: w.fHeld,
+  ...(w.sig ? { sig: true } : {}),
+  ...(w.sigHeld ? { sigHeld: true } : {}),
+  ...(w.od ? { od: true } : {}),
+  ...(w.sigAbort ? { sigAbort: true } : {}),
+  ...(w.flyHeld ? { flyHeld: true } : {}),
+  ...(w.flyToggle ? { flyToggle: true } : {}),
+  ...(w.selPick ? { selPick: w.selPick } : {}),
+  ...(w.aimX !== undefined ? { aimX: w.aimX, aimY: w.aimY, aimSrc: w.aimSrc, ...(w.aimDist !== undefined ? { aimDist: w.aimDist } : {}) } : {}),
+});
+export const fromInputState = (i: InputState): WireInput => ({
+  x: i.x,
+  y: i.y,
+  dash: i.dash,
+  q: i.q,
+  f: i.f,
+  beam: !!i.beam,
+  sphere: !!i.sphere,
+  beamHeld: !!i.beamHeld,
+  fHeld: !!i.fHeld,
+  ...(i.sig ? { sig: true } : {}),
+  ...(i.sigHeld ? { sigHeld: true } : {}),
+  ...(i.od ? { od: true } : {}),
+  ...(i.sigAbort ? { sigAbort: true } : {}),
+  ...(i.flyHeld ? { flyHeld: true } : {}),
+  ...(i.flyToggle ? { flyToggle: true } : {}),
+  ...(i.selPick === 1 || i.selPick === 2 || i.selPick === 3 ? { selPick: i.selPick } : {}),
+  ...(i.aimX !== undefined ? { aimX: i.aimX, aimY: i.aimY, aimSrc: i.aimSrc, ...(i.aimDist !== undefined ? { aimDist: i.aimDist } : {}) } : {}),
+});

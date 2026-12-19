@@ -124,8 +124,18 @@ export class HeroFxView {
     // gathering: spiralling motes pulled into the body, an escalating pulse, then the eruption column and shockwave at the break
     const n = calm ? 10 : 24; for (let i = 0; i < n; i++) { const ph = (t * 1.1 + i / n) % 1, a = (i / n) * Math.PI * 2 + t * 4 * (1 + commit), r = (1 - ph) * (90 - 30 * commit); this.glow.fillStyle(i % 2 ? pal.hot : pal.mid, 0.85 * ph).fillCircle(foot.x + Math.cos(a) * r, foot.y - 30 + Math.sin(a) * r * 0.75, 1.8 + 2 * ph); }
     const pulse = 0.5 + 0.5 * Math.sin(t * (6 + 14 * commit)); this.ground.fillStyle(pal.deep, 0.2 + 0.25 * commit).fillEllipse(foot.x, foot.y + 4, 70 + 50 * commit, 26 + 18 * commit);
-    this.glow.lineStyle(3, pal.mid, 0.4 + 0.4 * pulse).strokeEllipse(foot.x, foot.y + 4, 64 + 40 * commit * pulse, 24 + 14 * commit * pulse); for (let i = 0; i < (calm ? 8 : 16); i++) { const an = (i / 16) * Math.PI * 2 + t * 0.8, r0 = (150 - 70 * commit) * (0.8 + 0.2 * hash(i)), r1 = r0 * 0.55; this.glow.lineStyle(1.6, i % 2 ? pal.core : pal.hot, (0.15 + 0.5 * commit) * (0.5 + 0.5 * pulse)).lineBetween(foot.x + Math.cos(an) * r0, foot.y - 30 + Math.sin(an) * r0 * 0.7, foot.x + Math.cos(an) * r1, foot.y - 30 + Math.sin(an) * r1 * 0.7); }   // thin converging rays, no filled body halo
+    this.glow.lineStyle(3, pal.mid, 0.4 + 0.4 * pulse).strokeEllipse(foot.x, foot.y + 4, 64 + 40 * commit * pulse, 24 + 14 * commit * pulse); for (let i = 0; i < (calm ? 8 : 16); i++) {
+      const an = (i / 16) * Math.PI * 2 + t * 0.8,
+        r0 = (150 - 70 * commit) * (0.8 + 0.2 * hash(i)),
+        r1 = r0 * 0.55;
+      this.glow
+        .lineStyle(1.6, i % 2 ? pal.core : pal.hot, (0.15 + 0.5 * commit) * (0.5 + 0.5 * pulse))
+        .lineBetween(foot.x + Math.cos(an) * r0, foot.y - 30 + Math.sin(an) * r0 * 0.7, foot.x + Math.cos(an) * r1, foot.y - 30 + Math.sin(an) * r1 * 0.7);
+    }   // thin converging rays, no filled body halo
     if (t >= cin.breakAt) { const b = (t - cin.breakAt) / (cin.dur - cin.breakAt + 0.001), a = Math.max(0, 1 - b * 1.4); const w0 = 22 * (1 - b * 0.4), a2 = Math.max(0, 1 - b * 2.2);   // P03: a tapered eruption column (wide at the feet, a thread at the top) that clears off the body fast, not two flat rectangles
-      this.glow.fillStyle(pal.hot, 0.22 * a2).fillTriangle(foot.x - w0 * 2, foot.y + 4, foot.x + w0 * 2, foot.y + 4, foot.x, foot.y - 340); this.glow.fillStyle(pal.core, 0.32 * a2).fillTriangle(foot.x - w0 * 0.8, foot.y + 4, foot.x + w0 * 0.8, foot.y + 4, foot.x, foot.y - 300); for (let k = 0; k < 2; k++) { const rr = (ASCEND.knockRadius * 1.1) * ease(b - k * 0.12); if (rr > 0) this.ground.lineStyle(Math.max(2, 9 * a), pal.mid, 0.8 * a).strokeEllipse(foot.x, foot.y + 6, rr * 2, rr * 1.1); } }
+      this.glow.fillStyle(pal.hot, 0.22 * a2).fillTriangle(foot.x - w0 * 2, foot.y + 4, foot.x + w0 * 2, foot.y + 4, foot.x, foot.y - 340); this.glow.fillStyle(pal.core, 0.32 * a2).fillTriangle(foot.x - w0 * 0.8, foot.y + 4, foot.x + w0 * 0.8, foot.y + 4, foot.x, foot.y - 300); for (let k = 0; k < 2; k++) {
+        const rr = ASCEND.knockRadius * 1.1 * ease(b - k * 0.12);
+        if (rr > 0) this.ground.lineStyle(Math.max(2, 9 * a), pal.mid, 0.8 * a).strokeEllipse(foot.x, foot.y + 6, rr * 2, rr * 1.1);
+      } }
   }
 }

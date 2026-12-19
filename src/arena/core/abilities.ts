@@ -41,15 +41,94 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
     case 'gravity_drive': start(p, 'gravity_drive', ax, ay, T(AB.gravity_drive.dur), AB.gravity_drive.power, AB.gravity_drive.arc, AB.gravity_drive.reach); p.feintT = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1; break;
     case 'orbital_field': m.zones.push({ id: m.nextObj++, kind: 'orbit', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.orbital_field.dist, 280), y: p.y + ay * aimDist(p, AB.orbital_field.dist, 280), r: AB.orbital_field.r * (finalForm(p) ? 1.15 : 1), t: T(AB.orbital_field.t) }); break;
     case 'leviathan_relay': { const v = finalForm(p), side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1, len = v ? AB.leviathan_relay.lenV : AB.leviathan_relay.len;
-      m.fams.push({ id: m.nextObj++, kind: 'serpent', owner: p.idx, team: p.team, t: 0, wind: T(AB.leviathan_relay.wind), dur: T(AB.leviathan_relay.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: p.x + ax * len * 0.5 + -ay * AB.leviathan_relay.bend * side, cy: p.y + ay * len * 0.5 + ax * AB.leviathan_relay.bend * side, dx: ax, dy: ay, speed: v ? AB.leviathan_relay.speedV : AB.leviathan_relay.speed, width: v ? AB.leviathan_relay.widthV : AB.leviathan_relay.width, used: false, variant: v ? 1 : 0 }); break; }
+      m.fams.push({
+        id: m.nextObj++,
+        kind: 'serpent',
+        owner: p.idx,
+        team: p.team,
+        t: 0,
+        wind: T(AB.leviathan_relay.wind),
+        dur: T(AB.leviathan_relay.dur),
+        x: p.x,
+        y: p.y,
+        px: p.x,
+        py: p.y,
+        ex: p.x + ax * len,
+        ey: p.y + ay * len,
+        cx: p.x + ax * len * 0.5 + -ay * AB.leviathan_relay.bend * side,
+        cy: p.y + ay * len * 0.5 + ax * AB.leviathan_relay.bend * side,
+        dx: ax,
+        dy: ay,
+        speed: v ? AB.leviathan_relay.speedV : AB.leviathan_relay.speed,
+        width: v ? AB.leviathan_relay.widthV : AB.leviathan_relay.width,
+        used: false,
+        variant: v ? 1 : 0,
+      }); break; }
     case 'rift_step': { if (!riftStep(m, p, ax, ay)) refund = 0.7; else p.recover = AB.rift_step.recover; break; }
     case 'fox_trail': m.zones.push({ id: m.nextObj++, kind: 'slow', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.fox_trail.dist, 260), y: p.y + ay * aimDist(p, AB.fox_trail.dist, 260), r: AB.fox_trail.r, t: T(AB.fox_trail.t) }); break;
     case 'void_anchor': m.zones.push({ id: m.nextObj++, kind: 'anchor', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.void_anchor.dist, 300), y: p.y + ay * aimDist(p, AB.void_anchor.dist, 300), r: AB.void_anchor.r, t: T(AB.void_anchor.t) }); break;
     case 'sky_guard': m.fields.push({ id: m.nextObj++, kind: 'guard', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.sky_guard.dist, 220), y: p.y + ay * aimDist(p, AB.sky_guard.dist, 220), nx: ax, ny: ay, half: AB.sky_guard.half, t: T(AB.sky_guard.t), wind: 0, used: false }); break;
-    case 'guardian_reversal': { const v = finalForm(p), half = v ? AB.guardian_reversal.halfV : AB.guardian_reversal.half; m.fields.push({ id: m.nextObj++, kind: 'barrier', owner: p.idx, team: p.team, x: p.x + ax * aimDist(p, AB.guardian_reversal.dist, 240), y: p.y + ay * aimDist(p, AB.guardian_reversal.dist, 240), nx: ax, ny: ay, half, t: T(AB.guardian_reversal.t + AB.guardian_reversal.wind), wind: T(AB.guardian_reversal.wind), used: false }); p.abilT = 0; break; }
-    case 'dragon_relay': { const v = finalForm(p), len = v ? AB.dragon_relay.lenV : AB.dragon_relay.len; m.fams.push({ id: m.nextObj++, kind: 'wyrm', owner: p.idx, team: p.team, t: 0, wind: T(AB.dragon_relay.wind), dur: T(AB.dragon_relay.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: 0, cy: 0, dx: ax, dy: ay, speed: v ? AB.dragon_relay.speedV : AB.dragon_relay.speed, width: AB.dragon_relay.width, used: false, variant: v ? 1 : 0 }); break; }
+    case 'guardian_reversal': { const v = finalForm(p), half = v ? AB.guardian_reversal.halfV : AB.guardian_reversal.half; m.fields.push({
+      id: m.nextObj++,
+      kind: 'barrier',
+      owner: p.idx,
+      team: p.team,
+      x: p.x + ax * aimDist(p, AB.guardian_reversal.dist, 240),
+      y: p.y + ay * aimDist(p, AB.guardian_reversal.dist, 240),
+      nx: ax,
+      ny: ay,
+      half,
+      t: T(AB.guardian_reversal.t + AB.guardian_reversal.wind),
+      wind: T(AB.guardian_reversal.wind),
+      used: false,
+    }); p.abilT = 0; break; }
+    case 'dragon_relay': { const v = finalForm(p), len = v ? AB.dragon_relay.lenV : AB.dragon_relay.len; m.fams.push({
+      id: m.nextObj++,
+      kind: 'wyrm',
+      owner: p.idx,
+      team: p.team,
+      t: 0,
+      wind: T(AB.dragon_relay.wind),
+      dur: T(AB.dragon_relay.dur),
+      x: p.x,
+      y: p.y,
+      px: p.x,
+      py: p.y,
+      ex: p.x + ax * len,
+      ey: p.y + ay * len,
+      cx: 0,
+      cy: 0,
+      dx: ax,
+      dy: ay,
+      speed: v ? AB.dragon_relay.speedV : AB.dragon_relay.speed,
+      width: AB.dragon_relay.width,
+      used: false,
+      variant: v ? 1 : 0,
+    }); break; }
     case 'nine_tail': { const v = finalForm(p), side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1, len = AB.nine_tail.len;
-      const mk = (sd: number): FamS => ({ id: m.nextObj++, kind: 'fox', owner: p.idx, team: p.team, t: 0, wind: T(AB.nine_tail.wind), dur: T(AB.nine_tail.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * len, ey: p.y + ay * len, cx: p.x + ax * len * 0.5 + -ay * AB.nine_tail.bend * sd, cy: p.y + ay * len * 0 + ax * AB.nine_tail.bend * sd + ay * len * 0.5, dx: ax, dy: ay, speed: AB.nine_tail.speed, width: AB.nine_tail.width, used: false, variant: v ? 1 : 0 });
+      const mk = (sd: number): FamS => ({
+        id: m.nextObj++,
+        kind: 'fox',
+        owner: p.idx,
+        team: p.team,
+        t: 0,
+        wind: T(AB.nine_tail.wind),
+        dur: T(AB.nine_tail.dur),
+        x: p.x,
+        y: p.y,
+        px: p.x,
+        py: p.y,
+        ex: p.x + ax * len,
+        ey: p.y + ay * len,
+        cx: p.x + ax * len * 0.5 + -ay * AB.nine_tail.bend * sd,
+        cy: p.y + ay * len * 0 + ax * AB.nine_tail.bend * sd + ay * len * 0.5,
+        dx: ax,
+        dy: ay,
+        speed: AB.nine_tail.speed,
+        width: AB.nine_tail.width,
+        used: false,
+        variant: v ? 1 : 0,
+      });
       m.fams.push(mk(side)); if (v) m.fams.push(mk(-side)); break; }
     case 'phoenix_lift': { const v = finalForm(p), half = v ? AB.phoenix_lift.halfV : AB.phoenix_lift.half, pulse = v ? AB.phoenix_lift.pulseV : AB.phoenix_lift.pulse;
       m.fams.push({ id: m.nextObj++, kind: 'phoenix', owner: p.idx, team: p.team, t: 0, wind: T(AB.phoenix_lift.wind), dur: T(AB.phoenix_lift.dur), x: p.x, y: p.y, px: p.x, py: p.y, ex: p.x + ax * AB.phoenix_lift.len, ey: p.y + ay * AB.phoenix_lift.len, cx: 0, cy: 0, dx: ax, dy: ay, speed: AB.phoenix_lift.speed, width: half, used: false, variant: v ? 1 : 0 });
@@ -136,7 +215,16 @@ export function fieldCollide(m: Match, f: FieldS): boolean {
 export function zoneCore(m: Match) {
   const c = m.core;
   for (const z of m.zones) { const dx = z.x - c.x, dy = z.y - c.y, d = hyp(dx, dy); if (d >= z.r + CORE_R) continue;
-    if (z.kind === 'orbit') { const sp = hyp(c.vx, c.vy); if (sp > 60) { const sg = z.team === 0 ? 1 : -1, turn = Math.min(AB.orbital_field.maxTurn, (520 * DT) / sp) * sg * Math.min(1, 1.2 - d / (z.r + CORE_R)), cs = Math.cos(turn), sn = Math.sin(turn); const nvx = c.vx * cs - c.vy * sn, nvy = c.vx * sn + c.vy * cs; c.vx = nvx; c.vy = nvy; } }   // a pure rotation: it bends the path and never adds speed
+    if (z.kind === 'orbit') { const sp = hyp(c.vx, c.vy); if (sp > 60) {
+      const sg = z.team === 0 ? 1 : -1,
+        turn = Math.min(AB.orbital_field.maxTurn, (520 * DT) / sp) * sg * Math.min(1, 1.2 - d / (z.r + CORE_R)),
+        cs = Math.cos(turn),
+        sn = Math.sin(turn);
+      const nvx = c.vx * cs - c.vy * sn,
+        nvy = c.vx * sn + c.vy * cs;
+      c.vx = nvx;
+      c.vy = nvy;
+    } }   // a pure rotation: it bends the path and never adds speed
     else if (z.kind === 'anchor') { const [nx, ny] = unit(dx, dy); const s = AB.void_anchor.pull * DT * Math.min(1, d / z.r + 0.2); c.vx = c.vx * AB.void_anchor.drag + nx * s; c.vy = c.vy * AB.void_anchor.drag + ny * s; }
     else { c.vx *= 0.975; c.vy *= 0.975; } }
 }

@@ -1,4 +1,6 @@
-/** Fracture Convergence online module. It claims only the `/convergence` path of the shared HTTP server (Rush keeps `/`, Legends keeps `/legends`) and has its own protocol, rooms, tokens, caps and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be wss://. Rooms live in memory only: a server restart ends every table. No accounts, no ranked ladder, no rewards. */
+/** Fracture Convergence online module. It claims only the `/convergence` path of the shared HTTP server (Rush keeps `/`, Legends keeps `/legends`) and
+ * has its own protocol, rooms, tokens, caps and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be
+ * wss://. Rooms live in memory only: a server restart ends every table. No accounts, no ranked ladder, no rewards. */
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { RULES } from '../../convergence/core/match';
@@ -26,7 +28,23 @@ const MIN_HUMANS = 2;
 export function createConvergence(o: ConvergenceOpts = {}) {
   const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: number }>(), conns = new Set<Client>(), perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(), started = now();
   const secret = o.secret ?? randomBytes(32).toString('hex'), enabled = o.enabled !== false;
-  const cfg = { maxRooms: o.maxRooms ?? 40, maxConns: o.maxConns ?? 400, maxPerIp: o.maxPerIp ?? 10, tokenTtl: o.tokenTtlMs ?? CLOCK_DEFAULT.token, lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000, overIdle: o.overIdleMs ?? 10 * 60_000, lobbyGone: o.lobbyGoneMs ?? 60_000, burst: o.burst ?? 60, perSec: o.perSec ?? 25, guessFails: o.guessFails ?? 6, guessWindow: o.guessWindowMs ?? 60_000, guessLock: o.guessLockMs ?? 120_000, hello: o.helloMs ?? 10_000, tick: o.tickMs ?? 500, buffered: o.maxBuffered ?? 1_000_000 };
+  const cfg = {
+    maxRooms: o.maxRooms ?? 40,
+    maxConns: o.maxConns ?? 400,
+    maxPerIp: o.maxPerIp ?? 10,
+    tokenTtl: o.tokenTtlMs ?? CLOCK_DEFAULT.token,
+    lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000,
+    overIdle: o.overIdleMs ?? 10 * 60_000,
+    lobbyGone: o.lobbyGoneMs ?? 60_000,
+    burst: o.burst ?? 60,
+    perSec: o.perSec ?? 25,
+    guessFails: o.guessFails ?? 6,
+    guessWindow: o.guessWindowMs ?? 60_000,
+    guessLock: o.guessLockMs ?? 120_000,
+    hello: o.helloMs ?? 10_000,
+    tick: o.tickMs ?? 500,
+    buffered: o.maxBuffered ?? 1_000_000,
+  };
   const explicit = (o.origins ?? []).filter(Boolean);
   const originOk = (origin: string | undefined) => origin === undefined || origin === 'app://kyntraze' || (explicit.length ? explicit.includes(origin) : origin !== 'null');
 
@@ -138,7 +156,15 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     const t = now();
     for (const room of [...rooms.values()]) {
       if (room.game && room.state === 'playing') { room.game.tick(); if (room.game.end) { room.state = 'over'; room.touched = t; } }
-      room.humans.forEach((h, i) => { if (h && !h.conn && h.gone !== null && room.state !== 'playing' && t - h.gone >= (room.state === 'lobby' ? cfg.lobbyGone : cfg.tokenTtl)) { removeHuman(room, i); for (const x of room.humans) if (x && room.state === 'lobby') x.ready = false; pushRoom(room); } else if (h && !h.conn && h.gone !== null && room.state === 'playing' && t - h.gone >= cfg.tokenTtl) { tokens.delete(h.token); } });
+      room.humans.forEach((h, i) => {
+        if (h && !h.conn && h.gone !== null && room.state !== 'playing' && t - h.gone >= (room.state === 'lobby' ? cfg.lobbyGone : cfg.tokenTtl)) {
+          removeHuman(room, i);
+          for (const x of room.humans) if (x && room.state === 'lobby') x.ready = false;
+          pushRoom(room);
+        } else if (h && !h.conn && h.gone !== null && room.state === 'playing' && t - h.gone >= cfg.tokenTtl) {
+          tokens.delete(h.token);
+        }
+      });
       if (!count(room) && room.state !== 'playing') { rooms.delete(room.code); continue; }
       if (room.state === 'over' && !connected(room).length && t - room.touched > 30_000) { drop(room); continue; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) drop(room);
@@ -153,7 +179,26 @@ export function createConvergence(o: ConvergenceOpts = {}) {
       const u = new URL(req.url ?? '/', 'http://x'); if (u.pathname !== `${CV_PATH}/health`) return false;
       const origin = req.headers.origin, headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }; if (origin && originOk(origin)) headers['Access-Control-Allow-Origin'] = origin;
       const all = [...rooms.values()];
-      res.writeHead(200, headers); res.end(JSON.stringify({ ok: true, enabled, game: 'fracture-convergence', protocol: CV_PROTOCOL, rules: RULES.version, tournament: TOURNAMENT_VERSION, ai: AI_VERSION, hash: contentHash(), rooms: rooms.size, lobbies: all.filter(r => r.state === 'lobby').length, playing: all.filter(r => r.state === 'playing').length, connections: conns.size, caps: { rooms: cfg.maxRooms, connections: cfg.maxConns, perIp: cfg.maxPerIp }, clock: { ...CLOCK_DEFAULT, ...o.clock }, uptime: Math.floor((now() - started) / 1000), build: digest(contentHash()) })); return true;
+      res.writeHead(200, headers); res.end(
+        JSON.stringify({
+          ok: true,
+          enabled,
+          game: 'fracture-convergence',
+          protocol: CV_PROTOCOL,
+          rules: RULES.version,
+          tournament: TOURNAMENT_VERSION,
+          ai: AI_VERSION,
+          hash: contentHash(),
+          rooms: rooms.size,
+          lobbies: all.filter(r => r.state === 'lobby').length,
+          playing: all.filter(r => r.state === 'playing').length,
+          connections: conns.size,
+          caps: { rooms: cfg.maxRooms, connections: cfg.maxConns, perIp: cfg.maxPerIp },
+          clock: { ...CLOCK_DEFAULT, ...o.clock },
+          uptime: Math.floor((now() - started) / 1000),
+          build: digest(contentHash()),
+        }),
+      ); return true;
     },
     attach(server: Server) { attachWs(server, onConn, { maxPayload: MAX_FRAME, accept: p => p === CV_PATH, originOk }); },
     close() { clearInterval(reap); for (const room of [...rooms.values()]) drop(room); },

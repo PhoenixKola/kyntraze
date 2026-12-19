@@ -1,4 +1,6 @@
-/** Sovereign of the Void: the colossal final boss. Parts are REAL authoritative enemies with their own health and damage routing: four outer anchors shield the core (phase 1), then two arms and a head (phase 2), then the exposed core (phase 3). The core cannot be hurt while its shield part lives. Nobody can stand inside any part (push-out), and the once-per-fight Collapse Pulse leaves guaranteed safe wedges. */
+/** Sovereign of the Void: the colossal final boss. Parts are REAL authoritative enemies with their own health and damage routing: four outer anchors
+ * shield the core (phase 1), then two arms and a head (phase 2), then the exposed core (phase 3). The core cannot be hurt while its shield part lives.
+ * Nobody can stand inside any part (push-out), and the once-per-fight Collapse Pulse leaves guaranteed safe wedges. */
 import { addEnemy } from '../EntityRegistry';
 import type { Enemy, GameState } from '../GameState';
 import { Behavior, circle, clearOwn, ev, ex, lane, pushOut, ring, shot, sigil, cone } from './kit';

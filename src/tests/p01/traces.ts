@@ -42,7 +42,22 @@ export function rushDigest(s: GameState): string {
 }
 function script(i: number, k = 0): InputState {
   const a = i / 70 + k * 1.7;
-  return { x: Math.round(Math.cos(a) * 100) / 100, y: Math.round(Math.sin(a * 0.8) * 100) / 100, dash: (i + k * 37) % 131 === 0, q: (i + k * 11) % 97 < 2, f: false, beam: (i + k * 23) % 157 < 2, sphere: (i + k * 5) % 311 < 2, beamHeld: (i + k * 23) % 157 < 20, sig: (i + k * 3) % 401 === 0, sigHeld: (i + k * 3) % 401 < 30, od: (i + k * 7) % 997 === 0, aimX: Math.cos(a * 1.3), aimY: Math.sin(a * 1.3), aimSrc: 'stick' };
+  return {
+    x: Math.round(Math.cos(a) * 100) / 100,
+    y: Math.round(Math.sin(a * 0.8) * 100) / 100,
+    dash: (i + k * 37) % 131 === 0,
+    q: (i + k * 11) % 97 < 2,
+    f: false,
+    beam: (i + k * 23) % 157 < 2,
+    sphere: (i + k * 5) % 311 < 2,
+    beamHeld: (i + k * 23) % 157 < 20,
+    sig: (i + k * 3) % 401 === 0,
+    sigHeld: (i + k * 3) % 401 < 30,
+    od: (i + k * 7) % 997 === 0,
+    aimX: Math.cos(a * 1.3),
+    aimY: Math.sin(a * 1.3),
+    aimSrc: 'stick',
+  };
 }
 function pick(sim: Simulation) {
   const s = sim.state;

@@ -42,7 +42,16 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
   const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key)); const saveRef = useRef(save); saveRef.current = save;
   const [optTab, setOptTab] = useState<'settings' | 'profile'>('settings'), [note, setNote] = useState(''), [panel, setPanel] = useState<Panel>(null), [duel, setDuel] = useState<DuelController | null>(null), live = useRef<DuelController | null>(null);
-  const [session, setSession] = useState<OnlineSession | null>(null), sessionRef = useRef<OnlineSession | null>(null), [, bump] = useState(0), [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>(entry === 'academy' || entry === 'adventure' || entry === 'online' ? entry : 'title'), [advNotes, setAdvNotes] = useState<string[]>([]), [advBack, setAdvBack] = useState(false), [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null), ended = useRef(new WeakSet<object>());
+  const [session, setSession] = useState<OnlineSession | null>(null),
+    sessionRef = useRef<OnlineSession | null>(null),
+    [, bump] = useState(0),
+    [screen, setScreen] = useState<'title' | 'academy' | 'lab' | 'preview' | 'library' | 'adventure' | 'online'>(
+      entry === 'academy' || entry === 'adventure' || entry === 'online' ? entry : 'title',
+    ),
+    [advNotes, setAdvNotes] = useState<string[]>([]),
+    [advBack, setAdvBack] = useState(false),
+    [lessonEnd, setLessonEnd] = useState<{ rewards: string[] } | null>(null),
+    ended = useRef(new WeakSet<object>());
   const persist = (s: LegendsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Legends save (storage blocked or full). You can keep playing.'); };
   const setSettings = (settings: Settings) => {
     const o = live.current?.options, kept = saveRef.current.settings;
@@ -117,9 +126,50 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   if (session && onlineCtl) return <DuelScreen key={onlineCtl.matchId} ctl={onlineCtl} onSettings={setSettings} onRematch={() => session.askRematch()} onChangeDeck={() => session.toTable()} onLeave={() => { session.leave(); setScreen('online'); }} online={{ session, onTable: () => session.toTable() }}/>;
   if (duel) {
     const run = duel.run, index = run ? LESSONS.findIndex(l => l.id === run.lesson.id) : -1, comeBack = () => { end(); setPanel(null); setScreen(run ? 'academy' : duel.options.lab ? 'lab' : duel.options.adventure ? 'adventure' : 'title'); if (duel.options.adventure) setAdvBack(true); };
-    return <DuelScreen key={duel.seed} ctl={duel} onSettings={setSettings} onRematch={() => begin(duel.deck, { showcase: duel.options.showcase, practice: duel.options.practice, tier: duel.options.tier, setup: duel.options.setup, opponent: duel.options.opponent, graduation: duel.options.graduation, lab: duel.options.lab, speed: duel.options.lab ? duel.settings.speed : undefined })} onLeave={comeBack} onChangeDeck={() => { end(); setPanel('duel'); }}
-      adventure={duel.options.adventure ? { onContinue: comeBack, onRetry: null, label: duel.options.practice ? 'BACK TO THE PATHS' : duel.view.outcome?.winner === YOU ? 'CONTINUE' : 'SEE THE END OF THE RUN' } : undefined}
-      lesson={run ? { rewards: lessonEnd?.rewards ?? [], next: LESSONS[index + 1] ?? null, onNext: () => beginLesson(LESSONS[index + 1].id), onReplay: () => beginLesson(run.lesson.id), onAcademy: comeBack } : undefined}/>;
+    return (
+      <DuelScreen
+        key={duel.seed}
+        ctl={duel}
+        onSettings={setSettings}
+        onRematch={() =>
+          begin(duel.deck, {
+            showcase: duel.options.showcase,
+            practice: duel.options.practice,
+            tier: duel.options.tier,
+            setup: duel.options.setup,
+            opponent: duel.options.opponent,
+            graduation: duel.options.graduation,
+            lab: duel.options.lab,
+            speed: duel.options.lab ? duel.settings.speed : undefined,
+          })
+        }
+        onLeave={comeBack}
+        onChangeDeck={() => {
+          end();
+          setPanel('duel');
+        }}
+        adventure={
+          duel.options.adventure
+            ? {
+                onContinue: comeBack,
+                onRetry: null,
+                label: duel.options.practice ? 'BACK TO THE PATHS' : duel.view.outcome?.winner === YOU ? 'CONTINUE' : 'SEE THE END OF THE RUN',
+              }
+            : undefined
+        }
+        lesson={
+          run
+            ? {
+                rewards: lessonEnd?.rewards ?? [],
+                next: LESSONS[index + 1] ?? null,
+                onNext: () => beginLesson(LESSONS[index + 1].id),
+                onReplay: () => beginLesson(run.lesson.id),
+                onAcademy: comeBack,
+              }
+            : undefined
+        }
+      />
+    );
   }
   if (screen === 'adventure') return <Adventure key={advBack ? 'back' : 'open'} fromDuel={advBack} save={save} onSave={persist} onFight={beginFight} onBack={() => setScreen('title')} makeSeed={seedFrom} notes={advNotes} onNotes={setAdvNotes} everything={everything}/>;
   if (screen === 'online') return <Online save={save} everything={everything} session={session} onSession={setSession} settings={() => saveRef.current.settings} onBack={() => { setSession(null); setScreen('title'); }}/>;

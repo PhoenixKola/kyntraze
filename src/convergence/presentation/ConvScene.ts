@@ -188,12 +188,33 @@ export class ConvScene extends Phaser.Scene {
       case 'heal': if (tg) { tg.hp = e.hp; this.text(`+${e.amount}`, tg.u.uid, '#9dffb4', T, 22, 1); } break;
       case 'shield': if (tg) { if (e.amount >= 0) { tg.shield += e.amount; this.fx.dome(T, 22, tg.u.uid, 0xffe08a); } else tg.shield = Math.max(0, tg.shield + e.amount); } break;
       case 'stun': if (tg) { tg.stunUntil = T + e.dur; tg.status.stun = T + e.dur; this.text('STUNNED', tg.u.uid, '#c9a5ff', T, 26, 0.8); } break;
-      case 'status': if (tg) { const st = STATUS[e.ability]; if (e.ability === 'brand' && !reduced) { this.fx.shock(T + e.dur, 12, tg.u.uid, TINT.brand, 1.5); this.fx.burst(T + e.dur, 10, tg.u.uid, 0xffd2a0, 12, 1.5); } if (st) { tg.status[e.ability] = T + e.dur; if (e.ability === 'stun') tg.stunUntil = T + e.dur; this.text(st.label, tg.u.uid, '#' + st.c.toString(16).padStart(6, '0'), T, 26, 0.75); if (!reduced) this.fx.ring(T, 12, tg.u.uid, st.c, 0.6, 3, 'chest'); } } break;
+      case 'status': if (tg) {
+        const st = STATUS[e.ability];
+        if (e.ability === 'brand' && !reduced) {
+          this.fx.shock(T + e.dur, 12, tg.u.uid, TINT.brand, 1.5);
+          this.fx.burst(T + e.dur, 10, tg.u.uid, 0xffd2a0, 12, 1.5);
+        }
+        if (st) {
+          tg.status[e.ability] = T + e.dur;
+          if (e.ability === 'stun') tg.stunUntil = T + e.dur;
+          this.text(st.label, tg.u.uid, '#' + st.c.toString(16).padStart(6, '0'), T, 26, 0.75);
+          if (!reduced) this.fx.ring(T, 12, tg.u.uid, st.c, 0.6, 3, 'chest');
+        }
+      } break;
       case 'energy': if (tg) tg.energy = e.energy; break;
       case 'dash': if (a) { faceTo(a, tg); a.cell = e.from; a.setPose({ kind: 'move', t0: T, dur: 3, from: e.from, to: e.to }); if (!reduced) this.fx.burst(T, 8, a.u.uid, TINT.dash, 6, 1.1); } break;
       case 'knock': if (tg) { tg.cell = e.from; tg.setPose({ kind: 'move', t0: T, dur: 4, from: e.from, to: e.to }); if (!reduced) this.fx.ring(T, 10, tg.u.uid, TINT.knock, 0.6, 3); } break;
       case 'zone': if (!reduced || true) this.fx.zone(T, e.dur, e.cell, e.amount, a ? TINT.zone : TINT.zone); break;
-      case 'summon': { const own = this.actors.get(e.target), d = defOf(e.ability); if (own && !this.actors.has(e.actor)) { const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell }, n = new Actor(this, u, this.art, e.hp, e.amount, d.energy); n.dim = 1; n.face = own.face; n.born = T; n.epoch = this.base; this.actors.set(e.actor, n); this.fx.halo(T, 14, e.actor, TINT.summon); } } break;
+      case 'summon': { const own = this.actors.get(e.target), d = defOf(e.ability); if (own && !this.actors.has(e.actor)) {
+        const u: ViewUnit = { uid: e.actor, def: d.id, rank: 1, side: own.u.side, cell: e.cell },
+          n = new Actor(this, u, this.art, e.hp, e.amount, d.energy);
+        n.dim = 1;
+        n.face = own.face;
+        n.born = T;
+        n.epoch = this.base;
+        this.actors.set(e.actor, n);
+        this.fx.halo(T, 14, e.actor, TINT.summon);
+      } } break;
       case 'expire': if (a) { a.alive = false; a.hp = 0; a.setPose({ kind: 'dead', t0: T }); if (!reduced) this.fx.burst(T, 10, a.u.uid, TINT.summon, 6, 1); } break;
       case 'interrupt': if (a && a.alive) { a.setPose({ kind: 'idle' }); a.swing = null; } break;
       case 'form': if (a) this.onForm(a, e, T); break;

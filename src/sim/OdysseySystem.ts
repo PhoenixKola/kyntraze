@@ -1,4 +1,7 @@
-/** B55 Fracture Odyssey: the headless journey director. A validated state machine (combat -> clear_pending -> exit_open -> exit_prompt -> sanctuary -> route_select -> transferring -> combat, with the finale ending in the run's one victory), five objective families, side encounters, resonance fragments, the Silent Archive detour and every command that advances any of it. No browser, image, sound or wall-clock dependency: the same seed, choices and inputs always produce the same journey. */
+/** B55 Fracture Odyssey: the headless journey director. A validated state machine (combat -> clear_pending -> exit_open -> exit_prompt -> sanctuary ->
+ * route_select -> transferring -> combat, with the finale ending in the run's one victory), five objective families, side encounters, resonance
+ * fragments, the Silent Archive detour and every command that advances any of it. No browser, image, sound or wall-clock dependency: the same seed,
+ * choices and inputs always produce the same journey. */
 import { clearMasteryTransient } from './mastery/hooks';
 import { RULES } from '../core/Rules';
 import { SeededRng } from '../core/SeededRng';
@@ -137,7 +140,26 @@ export const lfAllowed = (s: GameState) => { const od = s.odyssey; return !od ||
 const hpFor = (s: GameState, kind: MobKind) => { const d = ENEMIES[kind], od = od$(s), pt = s.time - od.stageStart + od.bias; return (d.hp + Math.floor(pt / 60) * d.hpPerMinute) * s.run.enemyHpMult * od.node.foeHpMul * od.pact; };
 function spawnNamed(s: GameState, rng: SeededRng, kind: string, stepId: string, hpMul = 1): Enemy | null {
   const def = ENEMIES[kind as MobKind]; if (!def) return null; const fs = fighters(s), c = fs[0]?.p ?? s.player;
-  const tryAt = (x: number, y: number) => { if (!open(x, y, def.radius + 8)) return null; const th = Math.atan2(c.y - y, c.x - x), hp = hpFor(s, kind as MobKind) * hpMul; return addEnemy(s, { kind: kind as MobKind, x, y, hp, maxHp: hp, radius: def.radius, speed: def.moveSpeed, damage: def.damage, touchCooldown: 0, attackCd: def.attack.cooldown * 0.6, aimX: Math.cos(th), aimY: Math.sin(th), stepId }); };
+  const tryAt = (x: number, y: number) => {
+    if (!open(x, y, def.radius + 8)) return null;
+    const th = Math.atan2(c.y - y, c.x - x),
+      hp = hpFor(s, kind as MobKind) * hpMul;
+    return addEnemy(s, {
+      kind: kind as MobKind,
+      x,
+      y,
+      hp,
+      maxHp: hp,
+      radius: def.radius,
+      speed: def.moveSpeed,
+      damage: def.damage,
+      touchCooldown: 0,
+      attackCd: def.attack.cooldown * 0.6,
+      aimX: Math.cos(th),
+      aimY: Math.sin(th),
+      stepId,
+    });
+  };
   for (let a = 0; a < 30; a++) { const th = rng.between(0, Math.PI * 2), r = rng.between(470, 640), e = tryAt(c.x + Math.cos(th) * r, c.y + Math.sin(th) * r); if (e) return e; }
   const alt = pickPoints(rng, 1, { sep: 100, clear: def.radius + 8, avoid: [{ x: c.x, y: c.y, r: 360 }], margin: 140 })[0]; return alt ? tryAt(alt.x, alt.y) : null;
 }

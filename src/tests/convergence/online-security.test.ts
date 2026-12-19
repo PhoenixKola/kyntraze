@@ -57,7 +57,17 @@ describe('Convergence online: lobby rules', () => {
 describe('Convergence online: forged and malformed input', () => {
   it('seat, shop, price and damage are never taken from the client; bad frames change nothing', async () => {
     const { srv, a } = await twoPlayers(); try {
-      const before = JSON.stringify(a.view!.me); const forged = ['{"t":"intent","rid":"f1","rev":1,"body":{"type":"buy","slot":0,"seat":3}}', '{"t":"intent","rid":"f2","rev":1,"body":{"type":"buy","slot":0,"price":0}}', '{"t":"intent","rid":"f3","rev":1,"seat":3,"body":{"type":"reroll"}}', '{"t":"intent","rid":"f4","rev":1,"body":{"type":"sell","uid":1,"value":99}}', '{"t":"intent","rid":"f5","rev":1,"body":{"type":"damage","amount":999}}', '{"t":"phase","phase":"combat"}', '{"__proto__":{"admin":true},"t":"ping","n":1}', '{"t":"intent","rid":"f6","rev":1,"body":{"type":"__proto__"}}', '{"t":"intent","rid":"f7","rev":1,"body":{"constructor":{"prototype":{}},"type":"reroll"}}'];
+      const before = JSON.stringify(a.view!.me); const forged = [
+        '{"t":"intent","rid":"f1","rev":1,"body":{"type":"buy","slot":0,"seat":3}}',
+        '{"t":"intent","rid":"f2","rev":1,"body":{"type":"buy","slot":0,"price":0}}',
+        '{"t":"intent","rid":"f3","rev":1,"seat":3,"body":{"type":"reroll"}}',
+        '{"t":"intent","rid":"f4","rev":1,"body":{"type":"sell","uid":1,"value":99}}',
+        '{"t":"intent","rid":"f5","rev":1,"body":{"type":"damage","amount":999}}',
+        '{"t":"phase","phase":"combat"}',
+        '{"__proto__":{"admin":true},"t":"ping","n":1}',
+        '{"t":"intent","rid":"f6","rev":1,"body":{"type":"__proto__"}}',
+        '{"t":"intent","rid":"f7","rev":1,"body":{"constructor":{"prototype":{}},"type":"reroll"}}',
+      ];
       for (const f of forged) a.sendRaw(f); a.sendRaw('{'); a.sendRaw('x'.repeat(900)); await until(() => a.msgs.filter(m => m.t === 'error' && m.code === 'bad_message').length >= forged.length + 2, 3000, 'bad_message replies');
       expect(JSON.stringify(a.view!.me)).toBe(before); expect(a.msgs.some(m => m.t === 'state' && m.rid?.startsWith('f'))).toBe(false);
       // another seat's unit or relic ids are simply unknown to this seat
@@ -83,7 +93,23 @@ describe('Convergence online: forged and malformed input', () => {
     } finally { srv.close(); }
   });
   it('browser origins: an unknown origin is refused, the allow-list is exact, app://kyntraze and non-browsers pass, "null" is refused without a list', async () => {
-    const probe = (port: number, origin?: string) => new Promise<string>(res => { const s = connect(port, '127.0.0.1', () => { s.write(`GET /convergence HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n${origin ? `Origin: ${origin}\r\n` : ''}\r\n`); }); s.on('data', d => { res(String(d).split('\r\n')[0]); s.destroy(); }); s.on('error', () => res('error')); setTimeout(() => { res('timeout'); s.destroy(); }, 2000); });
+    const probe = (port: number, origin?: string) =>
+      new Promise<string>(res => {
+        const s = connect(port, '127.0.0.1', () => {
+          s.write(
+            `GET /convergence HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n${origin ? `Origin: ${origin}\r\n` : ''}\r\n`,
+          );
+        });
+        s.on('data', d => {
+          res(String(d).split('\r\n')[0]);
+          s.destroy();
+        });
+        s.on('error', () => res('error'));
+        setTimeout(() => {
+          res('timeout');
+          s.destroy();
+        }, 2000);
+      });
     const listed = await boot({}, {}, ['https://kyntraze.example']); try {
       expect(await probe(listed.port, 'https://evil.example')).toMatch(/403|400|401/); expect(await probe(listed.port, 'https://kyntraze.example')).toMatch(/101/); expect(await probe(listed.port, 'app://kyntraze')).toMatch(/101/); expect(await probe(listed.port)).toMatch(/101/);
       expect(listed.srv.convergence.originOk('https://kyntraze.example.evil')).toBe(false);

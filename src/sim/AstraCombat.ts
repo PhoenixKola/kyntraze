@@ -1,4 +1,7 @@
-/** Astra's combat (B65): Orbital Shards, Gravity Crush, Orbit Blades, Event Horizon and their Dominion / Empress forms, registered through registerHeroCombat. Everything is fixed-tick and bounded: hits are timed (never per-frame overlap), targets are ordered by distance then id, pull is collision-safe and capped per enemy, bosses and parts are never displaced, projectile absorption has an explicit allowlist and a cap. State lives in `hx.ax` (plain numbers, snapshot-safe) and is dropped by `clear` on a reveal / retry / stage change. */
+/** Astra's combat (B65): Orbital Shards, Gravity Crush, Orbit Blades, Event Horizon and their Dominion / Empress forms, registered through
+ * registerHeroCombat. Everything is fixed-tick and bounded: hits are timed (never per-frame overlap), targets are ordered by distance then id, pull is
+ * collision-safe and capped per enemy, bosses and parts are never displaced, projectile absorption has an explicit allowlist and a cap. State lives in
+ * `hx.ax` (plain numbers, snapshot-safe) and is dropped by `clear` on a reveal / retry / stage change. */
 import type { Enemy, GameState, HeroCast } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { slideMove } from './CollisionSystem';
@@ -117,17 +120,62 @@ function e(s: GameState): boolean {
   a.orbit = { cx: crown?.x, cy: crown?.y, fire: 0, inner, t: 0, dur: E.duration[f] * (has(s, 'binary_orbit') ? 0.85 : 1) + 0.6 * Math.max(0, s.mods.beamLinger), n, r: E.radius[f] * s.mods.beamWidth, f, ang0: (s.time * 1.7) % (Math.PI * 2), omega: E.omega[f], hitCd: {}, released: false, dirX: d.x, dirY: d.y };
   emitFx(s, EV.orbit_start, crown?.x ?? p.x, crown?.y ?? p.y, n); return true;
 }
-export const bladePos = (o: AstraOrbit, px: number, py: number, i: number) => { if (i >= o.n) { const k = i - o.n, ang = o.ang0 - o.omega * 1.3 * o.t + (k / Math.max(1, o.inner)) * Math.PI * 2, rr = o.r * 0.7; return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 }; } const ang = o.ang0 + o.omega * o.t + (i / o.n) * Math.PI * 2 + (o.f === 2 ? 0.45 * Math.sin(i * 2.1) : 0), rr = o.r * (o.f === 2 ? 1 + 0.12 * Math.sin(i * 1.7 + o.t * 2) : 1); return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 }; };
+export const bladePos = (o: AstraOrbit, px: number, py: number, i: number) => {
+  if (i >= o.n) {
+    const k = i - o.n,
+      ang = o.ang0 - o.omega * 1.3 * o.t + (k / Math.max(1, o.inner)) * Math.PI * 2,
+      rr = o.r * 0.7;
+    return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 };
+  }
+  const ang = o.ang0 + o.omega * o.t + (i / o.n) * Math.PI * 2 + (o.f === 2 ? 0.45 * Math.sin(i * 2.1) : 0),
+    rr = o.r * (o.f === 2 ? 1 + 0.12 * Math.sin(i * 1.7 + o.t * 2) : 1);
+  return { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr * 0.78 - 14 };
+};
 function updateOrbit(s: GameState, dt: number) {
   const a = ax(s), o = a.orbit; if (!o) return; const p = s.player, E = ASTRA.e;
   o.t += dt; for (const k of Object.keys(o.hitCd)) { o.hitCd[+k] -= dt; if (o.hitCd[+k] <= 0) delete o.hitCd[+k]; }
   const dmg = p.attackDamage * E.mul[o.f] * s.mods.beamDamage * fm(s), ox = o.cx ?? p.x, oy = o.cy ?? p.y; let hits = 0;
   if (o.f === 2) {   // Celestial Arsenal: blades are loosed one at a time instead of cutting by contact
-    o.fire += dt; while (o.fire >= E.arsenal.every && o.t < o.dur - 0.35) { o.fire -= E.arsenal.every; let tg: Enemy | null = null, bd = E.arsenal.range ** 2; for (const en of s.enemies) { if (!alive(en)) continue; const d = (en.x - p.x) ** 2 + (en.y - p.y) ** 2; if (d < bd || (d === bd && tg && en.id < tg.id)) { bd = d; tg = en; } } if (!tg) break; const bp = bladePos(o, p.x, p.y, Math.floor(o.t / E.arsenal.every) % o.n); damageEnemy(s, tg, dmg * E.arsenal.mul, { proj: true, slot: 'e' }); emitFx(s, EV.orbit_release, bp.x, bp.y, 1, tg.x, tg.y); emitFx(s, EV.orbit_hit, tg.x, tg.y, 0); }
+    o.fire += dt; while (o.fire >= E.arsenal.every && o.t < o.dur - 0.35) {
+      o.fire -= E.arsenal.every;
+      let tg: Enemy | null = null,
+        bd = E.arsenal.range ** 2;
+      for (const en of s.enemies) {
+        if (!alive(en)) continue;
+        const d = (en.x - p.x) ** 2 + (en.y - p.y) ** 2;
+        if (d < bd || (d === bd && tg && en.id < tg.id)) {
+          bd = d;
+          tg = en;
+        }
+      }
+      if (!tg) break;
+      const bp = bladePos(o, p.x, p.y, Math.floor(o.t / E.arsenal.every) % o.n);
+      damageEnemy(s, tg, dmg * E.arsenal.mul, { proj: true, slot: 'e' });
+      emitFx(s, EV.orbit_release, bp.x, bp.y, 1, tg.x, tg.y);
+      emitFx(s, EV.orbit_hit, tg.x, tg.y, 0);
+    }
   }
   else for (let i = 0; i < o.n + o.inner && hits < E.perTick; i++) {
     const b = bladePos(o, ox, oy, i);
-    for (const en of s.enemies) { if (hits >= E.perTick) break; if (!alive(en) || o.hitCd[en.id]) continue; if (Math.hypot(en.x - b.x, en.y - b.y) > E.bladeR + en.radius) continue; o.hitCd[en.id] = E.contactCd; damageEnemy(s, en, dmg, { area: true, slot: 'e' }); hits++; emitFx(s, EV.orbit_hit, en.x, en.y, i); if (s.mods.beamDrive > 0) driveGain(s, s.mods.beamDrive); if (has(s, 'tidal_flare')) { let k = 0; for (const o2 of s.enemies.filter(alive).sort(byDistId(en.x, en.y))) { if (k >= 2) break; if (o2 === en || Math.hypot(o2.x - en.x, o2.y - en.y) > 70) continue; damageEnemy(s, o2, dmg * 0.4, { area: true, slot: 'e' }); k++; } } }
+    for (const en of s.enemies) {
+      if (hits >= E.perTick) break;
+      if (!alive(en) || o.hitCd[en.id]) continue;
+      if (Math.hypot(en.x - b.x, en.y - b.y) > E.bladeR + en.radius) continue;
+      o.hitCd[en.id] = E.contactCd;
+      damageEnemy(s, en, dmg, { area: true, slot: 'e' });
+      hits++;
+      emitFx(s, EV.orbit_hit, en.x, en.y, i);
+      if (s.mods.beamDrive > 0) driveGain(s, s.mods.beamDrive);
+      if (has(s, 'tidal_flare')) {
+        let k = 0;
+        for (const o2 of s.enemies.filter(alive).sort(byDistId(en.x, en.y))) {
+          if (k >= 2) break;
+          if (o2 === en || Math.hypot(o2.x - en.x, o2.y - en.y) > 70) continue;
+          damageEnemy(s, o2, dmg * 0.4, { area: true, slot: 'e' });
+          k++;
+        }
+      }
+    }
   }
   if (o.f === 2 && !o.released && o.t >= o.dur - 0.35) {   // Celestial Arsenal: the orbit converges and is released along the aimed line
     o.released = true; const R = E.release, d = normalize(o.dirX, o.dirY); let n = 0;
@@ -172,7 +220,18 @@ function updateWells(s: GameState, dt: number) {
     }
     // aftershocks (bounded: one per well): Empress always, Shattering Collapse always, Afterpull / Twin Collapse echo (half / full strength)
     const echo = s.mods.sphereEcho, shock = f === 2 || has(s, 'shattering_collapse') || echo > 0, shockMul = (f === 2 ? R.aftershock.mul : 0) + (has(s, 'shattering_collapse') ? 0.5 : 0) + (echo === 2 ? 1 : echo === 1 ? 0.5 : 0);
-    if (shock && w.collapsed && !w.after && w.t >= cAt + (f === 2 ? 0.6 : 0.5)) { w.after = true; let n = 0; const dmg = p.qDamage * R.mul[f] * Math.min(1.2, shockMul) * s.mods.sphereDamage * fm(s); for (const en of s.enemies.filter(alive).sort(byDistId(w.x, w.y))) { if (n >= R.cap) break; if (Math.hypot(en.x - w.x, en.y - w.y) > w.r * 1.15 + en.radius) continue; damageEnemy(s, en, dmg, { area: true, slot: 'r' }); n++; } emitFx(s, EV.horizon_collapse, w.x, w.y, 8 | (Math.min(n, 63) << 4)); }
+    if (shock && w.collapsed && !w.after && w.t >= cAt + (f === 2 ? 0.6 : 0.5)) {
+      w.after = true;
+      let n = 0;
+      const dmg = p.qDamage * R.mul[f] * Math.min(1.2, shockMul) * s.mods.sphereDamage * fm(s);
+      for (const en of s.enemies.filter(alive).sort(byDistId(w.x, w.y))) {
+        if (n >= R.cap) break;
+        if (Math.hypot(en.x - w.x, en.y - w.y) > w.r * 1.15 + en.radius) continue;
+        damageEnemy(s, en, dmg, { area: true, slot: 'r' });
+        n++;
+      }
+      emitFx(s, EV.horizon_collapse, w.x, w.y, 8 | (Math.min(n, 63) << 4));
+    }
     void before; if (w.t < cAt + 0.9) keep.push(w);
   }
   a.wells = keep;
@@ -209,7 +268,22 @@ function updateFlight(s: GameState, dt: number) {
   p.flyT += dt; p.air += (1 - p.air) * Math.min(1, dt * F_.rise); p.drive = Math.max(0, p.drive - F_.drain[f] * dt);
   if (!held || p.flyT > F_.maxT || p.drive < 8 || busy) {
     const dive = !busy && p.flyT >= F_.slamMinT; p.flyT = 0; p.flyCd = F_.cooldown; p.flyHold = 0; p.flyOn = false; let n = 0;
-    if (dive) { const R = F_.slamR[f], dmg = p.qDamage * F_.slamMul[f] * fm(s); for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) { if (n >= 14) break; if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * 0.5 : dmg, { area: true, fx: true }); if (!boss && e.hp > 0) { const d = normalize(e.x - p.x, e.y - p.y); slideMove(e, d.x * F_.slamPush * 0.3, d.y * F_.slamPush * 0.3, 1); } n++; } p.invulnerable = Math.max(p.invulnerable, 0.15); }
+    if (dive) {
+      const R = F_.slamR[f],
+        dmg = p.qDamage * F_.slamMul[f] * fm(s);
+      for (const e of s.enemies.filter(alive).sort(byDistId(p.x, p.y))) {
+        if (n >= 14) break;
+        if (Math.hypot(e.x - p.x, e.y - p.y) > R + e.radius) continue;
+        const boss = isBoss(e.kind) || !!e.part;
+        damageEnemy(s, e, boss ? dmg * 0.5 : dmg, { area: true, fx: true });
+        if (!boss && e.hp > 0) {
+          const d = normalize(e.x - p.x, e.y - p.y);
+          slideMove(e, d.x * F_.slamPush * 0.3, d.y * F_.slamPush * 0.3, 1);
+        }
+        n++;
+      }
+      p.invulnerable = Math.max(p.invulnerable, 0.15);
+    }
     emitFx(s, EV.fly_land, p.x, p.y, (dive ? 1 : 0) | (f << 1) | (Math.min(n, 63) << 4));   // P03: bit 0 = slam only (the form used to be OR-ed into bit 0, so every Dominion landing drew as a slam)
   }
 }
@@ -227,7 +301,18 @@ function tick(s: GameState, dt: number) {
 }
 /** Gravity Lens: for 1.5 s foes inside the snapped field stay staggered (the engine's slow); bosses and parts never */
 function updateLens(s: GameState, dt: number) { const l = s.hx.ax?.lens; if (!l) return; const before = l.t; l.t += dt;
-  if (l.tick && Math.floor(l.t / l.tick) > Math.floor(before / l.tick)) { let n = 0; const dmg = s.player.qDamage * ASTRA.q.zone.mul * fm(s); for (const e of s.enemies.filter(alive).sort(byDistId(l.x, l.y))) { if (n >= ASTRA.q.cap) break; if (Math.hypot(e.x - l.x, e.y - l.y) > l.r + e.radius) continue; const boss = isBoss(e.kind) || !!e.part; damageEnemy(s, e, boss ? dmg * ASTRA.q.bossMul : dmg, { area: true, slot: 'q' }); n++; } if (n) emitFx(s, EV.orbit_hit, l.x, l.y, 0); } if (l.t >= l.dur) { s.hx.ax!.lens = undefined; return; } for (const e of s.enemies) if (alive(e) && !fixed(e) && Math.hypot(e.x - l.x, e.y - l.y) <= l.r + e.radius) e.stagger = Math.max(e.stagger, 0.12); }
+  if (l.tick && Math.floor(l.t / l.tick) > Math.floor(before / l.tick)) {
+    let n = 0;
+    const dmg = s.player.qDamage * ASTRA.q.zone.mul * fm(s);
+    for (const e of s.enemies.filter(alive).sort(byDistId(l.x, l.y))) {
+      if (n >= ASTRA.q.cap) break;
+      if (Math.hypot(e.x - l.x, e.y - l.y) > l.r + e.radius) continue;
+      const boss = isBoss(e.kind) || !!e.part;
+      damageEnemy(s, e, boss ? dmg * ASTRA.q.bossMul : dmg, { area: true, slot: 'q' });
+      n++;
+    }
+    if (n) emitFx(s, EV.orbit_hit, l.x, l.y, 0);
+  } if (l.t >= l.dur) { s.hx.ax!.lens = undefined; return; } for (const e of s.enemies) if (alive(e) && !fixed(e) && Math.hypot(e.x - l.x, e.y - l.y) <= l.r + e.radius) e.stagger = Math.max(e.stagger, 0.12); }
 function clear(s: GameState) { s.hx.ax = undefined; }
 function moveScale(_s: GameState, c: HeroCast): number { const f = c.form; return c.act === ACT.crush ? ASTRA.q.moveScale[f] : c.act === ACT.orbit ? ASTRA.e.moveScale : c.act === ACT.horizon ? ASTRA.r.moveScale : c.act === ACT.worldbreaker ? 0.2 : c.act === ACT.verdict ? ASTRA.v.moveScale : 1; }
 function cancel(s: GameState, c: HeroCast) {

@@ -58,9 +58,26 @@ export class FamiliarView {
   /** spirals into the owner's chest and is gone */
   async merge(ms: number) {
     this.mode = 'busy'; this.skin(); this.sc.say(MOMENT.merge); const from = { x: this.spr.x, y: this.spr.y }, s0 = this.spr.scaleX; this.spr.setFrame(FAM_FRAMES.move[2]);
-    await this.sc.each({ t: 0 }, { t: 1 }, ms, 'Cubic.easeIn', t => { const c = this.owner.chest, a = t * Math.PI * 3.4, r = (1 - t) * 120; this.spr.setPosition(from.x + (c.x - from.x) * t + Math.cos(a) * r, from.y + (c.y - from.y) * t + Math.sin(a) * r * 0.55).setScale(s0 * (1 - 0.75 * t)).setAlpha(1 - t * t * 0.8); if (Math.floor(t * 40) % 3 === 0) this.sc.blip(famFxKey(this.art, this.form, 'burst'), this.spr.x, this.spr.y, { w: 40, a: 0.7 }, 180); });
+    await this.sc.each({ t: 0 }, { t: 1 }, ms, 'Cubic.easeIn', t => {
+      const c = this.owner.chest,
+        a = t * Math.PI * 3.4,
+        r = (1 - t) * 120;
+      this.spr
+        .setPosition(from.x + (c.x - from.x) * t + Math.cos(a) * r, from.y + (c.y - from.y) * t + Math.sin(a) * r * 0.55)
+        .setScale(s0 * (1 - 0.75 * t))
+        .setAlpha(1 - t * t * 0.8);
+      if (Math.floor(t * 40) % 3 === 0) this.sc.blip(famFxKey(this.art, this.form, 'burst'), this.spr.x, this.spr.y, { w: 40, a: 0.7 }, 180);
+    });
     this.mode = 'merged'; this.spr.setScale(s0).setAlpha(1);
-    const c = this.owner.chest; void this.sc.pulse(this.fuseTex('wrap'), c.x, c.y, { w0: 260, w1: 60, ms: 420, a: 0.9, tint: this.fuseTint('wrap'), depth: 10 }); void this.sc.pulse(this.fuseTex('crest'), c.x, c.y - 6, { w0: 150, w1: 330, ms: 800, a: 0.8, tint: this.fuseTint('crest'), depth: 5 }); void this.sc.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, { w0: 130, w1: 230, ms: 650, a: 0.85, oy: 0.96, tint: this.fuseTint('flare'), depth: 10 });
+    const c = this.owner.chest; void this.sc.pulse(this.fuseTex('wrap'), c.x, c.y, { w0: 260, w1: 60, ms: 420, a: 0.9, tint: this.fuseTint('wrap'), depth: 10 }); void this.sc.pulse(this.fuseTex('crest'), c.x, c.y - 6, { w0: 150, w1: 330, ms: 800, a: 0.8, tint: this.fuseTint('crest'), depth: 5 }); void this.sc.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, {
+      w0: 130,
+      w1: 230,
+      ms: 650,
+      a: 0.85,
+      oy: 0.96,
+      tint: this.fuseTint('flare'),
+      depth: 10,
+    });
   }
   /** re-forms out of the owner and returns to its place */
   async reform() {

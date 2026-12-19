@@ -57,11 +57,28 @@ export class SeraFx {
     if (!run) { this.hidePresence(); return; }
     // ---- presence: mantle panels, a floating halo fragment, two or three orbiting feathers, a faint dusk ring on the ground
     const bx = p.x, by = ly + MID;
-        if (p.flyT <= 0) { const hx = bx + 1, hy = by - 56 + Math.sin(this.clock * 2.1) * 2, tw = 0.8 + 0.2 * Math.sin(this.clock * 3); this.g.lineStyle(2.4, VIOLET, 0.55).strokeEllipse(hx, hy, 30, 9); this.g.lineStyle(1.3, PEARL, 0.95).strokeEllipse(hx, hy, 30, 9); this.star(hx, hy - 4.5, 3.2 * tw, 0.95); this.star(hx - 15, hy, 2 * tw, 0.8); this.star(hx + 15, hy, 2 * tw, 0.8); }   // a clean closed halo above the crest
+        if (p.flyT <= 0) {
+          const hx = bx + 1,
+            hy = by - 56 + Math.sin(this.clock * 2.1) * 2,
+            tw = 0.8 + 0.2 * Math.sin(this.clock * 3);
+          this.g.lineStyle(2.4, VIOLET, 0.55).strokeEllipse(hx, hy, 30, 9);
+          this.g.lineStyle(1.3, PEARL, 0.95).strokeEllipse(hx, hy, 30, 9);
+          this.star(hx, hy - 4.5, 3.2 * tw, 0.95);
+          this.star(hx - 15, hy, 2 * tw, 0.8);
+          this.star(hx + 15, hy, 2 * tw, 0.8);
+        }   // a clean closed halo above the crest
     this.g.lineStyle(1.5, VIOLET, 0.25 + 0.08 * Math.sin(this.clock * 3)).strokeEllipse(p.x, p.y + GY + 2, 62, 20);
     if (!lite && p.odT > 0 && p.hp > 0) { this.starT += dt; if (this.starT > 0.1) { this.starT = 0; this.pop('sf_star', p.x + (R() - 0.5) * 150, ly + MID - 20 + (R() - 0.5) * 110, 16 + R() * 14, 0.7, { a: 0.9, grow: 0.4, vy: -12, depth: 11.6 }); } }   // the Phoenix is dusted with constellation sparks
     // ---- flight: drifting pearl feathers under the boots
-    if (p.dashRemaining > 0 && !reduced) { const sp = Math.hypot(p.vx, p.vy); this.trailT += dt; if (sp > 40 && this.trailT > 0.045) { this.trailT = 0; const a = Math.atan2(p.vy, p.vx); this.pop('sf_lance', p.x - Math.cos(a) * 14, ly + MID - Math.sin(a) * 14, 120, 0.3, { rot: a, origin: [1, 0.5], a: 0.65, grow: 1.1, depth: 9.2 }); } }   // a pearl streak and shed feathers follow the glide and the dash
+    if (p.dashRemaining > 0 && !reduced) {
+      const sp = Math.hypot(p.vx, p.vy);
+      this.trailT += dt;
+      if (sp > 40 && this.trailT > 0.045) {
+        this.trailT = 0;
+        const a = Math.atan2(p.vy, p.vx);
+        this.pop('sf_lance', p.x - Math.cos(a) * 14, ly + MID - Math.sin(a) * 14, 120, 0.3, { rot: a, origin: [1, 0.5], a: 0.65, grow: 1.1, depth: 9.2 });
+      }
+    }   // a pearl streak and shed feathers follow the glide and the dash
   }
   private hidePresence() { for (const k of ['halo', 'orbit0', 'orbit1', 'orbit2', 'orb', 'proj', 'diagram'] as Slot[]) this.slots[k]?.setVisible(false); for (const b of this.bolts) b.setVisible(false); this.hidePhoenix(); }
   private hidePhoenix() { for (const k of ['phTail', 'phChest', 'phHead', 'phWingA', 'phWingB', 'phWing2A', 'phWing2B'] as Slot[]) this.slots[k]?.setVisible(false); }
@@ -70,7 +87,10 @@ export class SeraFx {
   private onEvent(ev: AbilityEvent, s: GameState, reduced: boolean) {
     const { x, y } = ev, n = ev.n ?? 0, kind = ev.kind, p = s.player, od = (n & 16384) !== 0, R = Math.random, tx = ev.tx ?? x, ty = ev.ty ?? y;
     switch (kind) {
-      case 'sera_break': { this.flat('sf_nova', p.x, p.y + GY, 380, 0.6, { grow: 1.6, a: 0.6 }); this.flat('sf_nova', p.x, p.y + GY, 240, 0.45, { grow: 1.4, a: 0.55 }); this.pop('ph_front', p.x, p.y + MID - 40, 360, 0.9, { blend: NORMAL, grow: 1.4, a: 0.7, depth: 5.9 }); this.pop('sf_burst', p.x, p.y + MID, 150, 0.35, { grow: 1.3, a: 0.6, depth: 9.5 }); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; this.pop('sm_feather', p.x, p.y + MID, 40, 0.8, { rot: a, vx: Math.cos(a) * 170, vy: Math.sin(a) * 120, grow: 0.8, a: 0.9, depth: 10.8 }); } break; }
+      case 'sera_break': { this.flat('sf_nova', p.x, p.y + GY, 380, 0.6, { grow: 1.6, a: 0.6 }); this.flat('sf_nova', p.x, p.y + GY, 240, 0.45, { grow: 1.4, a: 0.55 }); this.pop('ph_front', p.x, p.y + MID - 40, 360, 0.9, { blend: NORMAL, grow: 1.4, a: 0.7, depth: 5.9 }); this.pop('sf_burst', p.x, p.y + MID, 150, 0.35, { grow: 1.3, a: 0.6, depth: 9.5 }); for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        this.pop('sm_feather', p.x, p.y + MID, 40, 0.8, { rot: a, vx: Math.cos(a) * 170, vy: Math.sin(a) * 120, grow: 0.8, a: 0.9, depth: 10.8 });
+      } break; }
       case 'sera_commit': this.pop('sf_star', p.x, p.y + MID, 140, 0.4, { grow: 1.3, a: 0.65, depth: 9.5 }); break;   // P03: the phoenix spreads behind Sora and the light stays smaller than the body, so the Seraph is seen as it arrives
       case 'sera_end': for (let i = 0; i < 8; i++) this.pop('sm_feather', p.x + (R() - 0.5) * 34, p.y + MID + (R() - 0.5) * 50, 20, 1.0, { vy: -40 - R() * 30, vx: (R() - 0.5) * 40, a: 0.8, grow: 0.6, rot: R() * 6, spin: 2 }); break;
       case 'sera_shift': this.flat('sf_nova', p.x, p.y + GY, 260, 0.45, { grow: 1.6 }); this.pop('sf_star', p.x, p.y + MID, 90, 0.3, { grow: 1.6, a: 0.9 }); break;

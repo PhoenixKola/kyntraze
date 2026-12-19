@@ -10,7 +10,22 @@ import { Tutor } from './Coach';
 /** what the duel screen needs to close a lesson */
 export interface LessonEnd { rewards: string[]; next: Lesson | null; onNext: () => void; onReplay: () => void; onAcademy: () => void }
 
-const ring = (done: number, total: number) => { const r = 44, c = 2 * Math.PI * r; return <svg viewBox="0 0 100 100" className="lg-ring" role="img" aria-label={`${done} of ${total} lessons complete`}><circle cx="50" cy="50" r={r} className="track"/><circle cx="50" cy="50" r={r} className="fill" strokeDasharray={`${(c * done) / total} ${c}`} transform="rotate(-90 50 50)"/><text x="50" y="47" textAnchor="middle" className="n">{done}/{total}</text><text x="50" y="64" textAnchor="middle" className="l">LESSONS</text></svg>; };
+const ring = (done: number, total: number) => {
+  const r = 44,
+    c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 100 100" className="lg-ring" role="img" aria-label={`${done} of ${total} lessons complete`}>
+      <circle cx="50" cy="50" r={r} className="track" />
+      <circle cx="50" cy="50" r={r} className="fill" strokeDasharray={`${(c * done) / total} ${c}`} transform="rotate(-90 50 50)" />
+      <text x="50" y="47" textAnchor="middle" className="n">
+        {done}/{total}
+      </text>
+      <text x="50" y="64" textAnchor="middle" className="l">
+        LESSONS
+      </text>
+    </svg>
+  );
+};
 
 export function LessonComplete({ run, end }: { run: LessonRun; end: LessonEnd }) {
   const lesson = run.lesson, mistakes = run.mistakes;

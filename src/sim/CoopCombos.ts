@@ -1,4 +1,6 @@
-/** B22.6: Resonance (a shared meter earned by fighting together), the six hero-pair combination attacks and synchronised transformations. Every pair attack needs real events from BOTH fighters (a setup by one, the payoff by the other), costs Resonance, has a cooldown and a bounded target count; nothing fires from a scripted timer. Runs once per tick after both fighters have been stepped (slot 0 is active). */
+/** B22.6: Resonance (a shared meter earned by fighting together), the six hero-pair combination attacks and synchronised transformations. Every pair
+ * attack needs real events from BOTH fighters (a setup by one, the payoff by the other), costs Resonance, has a cooldown and a bounded target count;
+ * nothing fires from a scripted timer. Runs once per tick after both fighters have been stepped (slot 0 is active). */
 import type { GameState } from './GameState';
 import { PAIR_RULES, RESONANCE, PAIR_BY_ID } from '../b22/pairs';
 import { b22Emit, bump } from '../b22/state';
@@ -68,7 +70,15 @@ export function resolveCoop(s: GameState, dt: number) {
     case 'sora_vex': {   // Vex's Seal marks are anchors; Sora's heavy hit on one links up to 4 marked foes
       const vx = ofHero(s, 'vex'), so = ofHero(s, 'sora'), marks = slotB22(s, vx).marks.filter(m => m.src === 'seal');
       const hit = abil(so).find(h => marks.some(m => m.enemy === h.id));
-      if (hit && marks.length >= 2 && ready) { const foes = marks.map(m => s.enemies.find(e => e.id === m.enemy && alive(e))).filter((e): e is NonNullable<typeof e> => !!e).slice(0, PAIR_RULES.maxTargets); for (let k = 0; k + 1 < foes.length; k++) lineFx(s, foes[k].x, foes[k].y, foes[k + 1].x, foes[k + 1].y, 30, PAIR_RULES.damage * 0.8, 4, 'pair_link'); for (const e of foes) areaFx(s, e.x, e.y, 60, PAIR_RULES.damage, 30, 0.3, 2, 'pair_eclipse'); fire(foes[0]?.x ?? hit.x, foes[0]?.y ?? hit.y, pair); } break;
+      if (hit && marks.length >= 2 && ready) {
+        const foes = marks
+          .map(m => s.enemies.find(e => e.id === m.enemy && alive(e)))
+          .filter((e): e is NonNullable<typeof e> => !!e)
+          .slice(0, PAIR_RULES.maxTargets);
+        for (let k = 0; k + 1 < foes.length; k++) lineFx(s, foes[k].x, foes[k].y, foes[k + 1].x, foes[k + 1].y, 30, PAIR_RULES.damage * 0.8, 4, 'pair_link');
+        for (const e of foes) areaFx(s, e.x, e.y, 60, PAIR_RULES.damage, 30, 0.3, 2, 'pair_eclipse');
+        fire(foes[0]?.x ?? hit.x, foes[0]?.y ?? hit.y, pair);
+      } break;
     }
   }
 }

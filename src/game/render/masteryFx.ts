@@ -33,7 +33,19 @@ export class MasteryFx {
         switch (ev.k) {
           case 'evade': {   // the afterimage stays where the hit would have landed; the streak points along the slip
             const mvx = p.x - this.lastX, mvy = p.y - this.lastY, ang = Math.hypot(mvx, mvy) > 0.5 ? Math.atan2(mvy, mvx) : Math.atan2(p.aimY, p.aimX);
-            if (hero && hero.visible) { const g = this.scene.add.sprite(hero.x - mvx * 2, hero.y - mvy * 2, hero.texture.key, hero.frame.name).setOrigin(hero.originX, hero.originY).setScale(hero.scaleX, hero.scaleY).setFlipX(hero.flipX).setDepth(9.3).setBlendMode(Phaser.BlendModes.ADD).setTint(0x9fe8ff).setAlpha(0.7); g.tintMode = Phaser.TintModes.MULTIPLY; this.ghosts.push({ spr: g, life: 0.32 }); }
+            if (hero && hero.visible) {
+              const g = this.scene.add
+                .sprite(hero.x - mvx * 2, hero.y - mvy * 2, hero.texture.key, hero.frame.name)
+                .setOrigin(hero.originX, hero.originY)
+                .setScale(hero.scaleX, hero.scaleY)
+                .setFlipX(hero.flipX)
+                .setDepth(9.3)
+                .setBlendMode(Phaser.BlendModes.ADD)
+                .setTint(0x9fe8ff)
+                .setAlpha(0.7);
+              g.tintMode = Phaser.TintModes.MULTIPLY;
+              this.ghosts.push({ spr: g, life: 0.32 });
+            }
             this.put(f, 'wake', { x: p.x, y: p.y - 24, depth: 9.62, life: 0.26, rot: ang, ox: 0.85, s0: 0.5, s1: 0.65, sy: 0.6, a0: 0.9, a1: 0 });
             if (!reduced) this.put(f, 'spark', { x: p.x, y: p.y - 30, depth: 10.7, life: 0.22, s0: 0.35, s1: 0.1, a0: 1, a1: 0 });
             break;

@@ -42,7 +42,7 @@ describe('hero clips settle', () => {
     const b = fakeHero({ Idle: { loop: true } }); expect(await settled(b.h.play('Idle', { loop: true }))).toBe(true);
   });
   it('the victory pose cannot hold the result screen', () => {
-    const src = readFileSync('src/tactics/presentation/BattleScene.ts', 'utf8');
-    expect(src).toMatch(/banner\('VICTORY'[^\n]*Promise\.race\(\[this\.wait\(\d+\), Promise\.all\(up\.map\(h => h\.play\(/);
+    const src = readFileSync('src/tactics/presentation/BattleScene.ts', 'utf8').replace(/\s+/g, '');
+    expect(src).toMatch(/banner\('VICTORY'.{0,400}Promise\.race\(\[this\.wait\(\d+\),Promise\.all\(up\.map\(h=>h\.play\(/);
   });
 });

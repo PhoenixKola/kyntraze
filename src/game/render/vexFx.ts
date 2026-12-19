@@ -1,4 +1,9 @@
-/** B28 Vex presentation. (1) The Abyssal Guardian: ONE original spectral armored humanoid in two genuinely different looks (Riftbound: fractured violet armor, jagged shoulders, forward lean; Voidheart Exile: towering graphite and silver guardian with a long mantle and orbiting plates). Head, torso / mantle, plates and arms are separate ImageGen layers that wrap Vex during Primal Overdrive; arms move on real attack events. (2) Guardian reactions to real vex_* events, flight, dash ghosts and the Phantom Legion copies (dark mirrored silhouettes of Vex's own current frame with a refractive rim); every move's effect is drawn by te/vexVfx (Target Pass E). (3) The Voidheart first-reveal choreography read from the live cinema, and a restrained form presence. Reads sim state only; art is public/art/fx/vex-guardian. */
+/** B28 Vex presentation. (1) The Abyssal Guardian: ONE original spectral armored humanoid in two genuinely different looks (Riftbound: fractured violet
+ * armor, jagged shoulders, forward lean; Voidheart Exile: towering graphite and silver guardian with a long mantle and orbiting plates). Head, torso /
+ * mantle, plates and arms are separate ImageGen layers that wrap Vex during Primal Overdrive; arms move on real attack events. (2) Guardian reactions to
+ * real vex_* events, flight, dash ghosts and the Phantom Legion copies (dark mirrored silhouettes of Vex's own current frame with a refractive rim);
+ * every move's effect is drawn by te/vexVfx (Target Pass E). (3) The Voidheart first-reveal choreography read from the live cinema, and a restrained
+ * form presence. Reads sim state only; art is public/art/fx/vex-guardian. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { VEX2_Q } from '../../content/vexCombat';
@@ -41,19 +46,65 @@ export class VexFx {
   private onEvent(e: AbilityEvent, o: VexFxInput) {
     const sc = o.scale / 0.5, n = e.n ?? 0, tx = e.tx ?? e.x, ty = e.ty ?? e.y, s = o.state, p = s.player, f = p.form === 2 ? 2 : 1, ang = Math.atan2(ty - e.y, tx - e.x);
     switch (e.kind) {
-      case 'vex_auto': this.snap = 0.2; this.strikeArm(f, ang, (n & 32) ? 1.3 : 1); break;
-      case 'vex_q_guard': if ((n & 3) === 0) { const v = s.b22.vex.guardDir; this.strikeArm(1, Math.atan2(v.y, v.x), 0.8); } else if ((n & 3) === 1) this.shake(o, 80, 0.002); break;
-      case 'vex_q_legion': if ((n & 1023) > 0) this.snap = 0.3; break;
-      case 'vex_q_clone_cut': { const i = (n & 3) % 3; this.cloneCut[i] = 0.16; break; }
-      case 'vex_e_open': this.strikeArm(1, ang, 0.8); break;
-      case 'vex_e_cut': if (n & 4) { this.snap = 0.3; this.strikeArm(2, ang, 1.3); } else this.strikeArm(1, ang, 1.3); break;
-      case 'vex_e_warn': this.snap = 0.45; this.cry = 0.3; break;
-      case 'vex_r_cast': this.snap = 0.4; if (f === 2) this.cry = 0.4; else this.strikeArm(1, Math.PI / 2, 1.1); break;
-      case 'vex_r_erupt': this.strikeArm(1, Math.atan2(e.y - p.y, e.x - p.x), 1); break;
-      case 'vex_v_release': this.snap = 0.3; this.cry = 0.3; this.strikeArm(((n >> 3) & 3) === 1 ? 1 : 2, ang, ((n >> 3) & 3) === 1 ? 1.5 : 1.2); break;
-      case 'vex_od_start': { const ff = n === 2 ? 2 : 1; this.pop(ff === 1 ? 'g1_activation' : 'g2_activation', R_ALL, e.x, e.y - 55 * sc, 250 * sc, 470 * sc, ff === 1 ? 0.85 : 1.1, { a: 0.9, depth: 9.05 }); this.pop(ff === 1 ? 'r_ground' : 'v_ground', R_ALL, e.x, e.y + 6, 120, 540, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 }); this.snap = 0.6; this.shake(o, ff === 1 ? 280 : 160, ff === 1 ? 0.005 : 0.003); break; }
-      case 'vex_shift': { this.shiftT = 0.4; this.pop('v_reveal_flash', R_ALL, e.x, e.y - 50 * sc, 90 * sc, 220 * sc, 0.35, { a: 0.6, depth: 9.6 }); break; }
-      default: break;
+      case 'vex_auto':
+        this.snap = 0.2;
+        this.strikeArm(f, ang, n & 32 ? 1.3 : 1);
+        break;
+      case 'vex_q_guard':
+        if ((n & 3) === 0) {
+          const v = s.b22.vex.guardDir;
+          this.strikeArm(1, Math.atan2(v.y, v.x), 0.8);
+        } else if ((n & 3) === 1) this.shake(o, 80, 0.002);
+        break;
+      case 'vex_q_legion':
+        if ((n & 1023) > 0) this.snap = 0.3;
+        break;
+      case 'vex_q_clone_cut': {
+        const i = (n & 3) % 3;
+        this.cloneCut[i] = 0.16;
+        break;
+      }
+      case 'vex_e_open':
+        this.strikeArm(1, ang, 0.8);
+        break;
+      case 'vex_e_cut':
+        if (n & 4) {
+          this.snap = 0.3;
+          this.strikeArm(2, ang, 1.3);
+        } else this.strikeArm(1, ang, 1.3);
+        break;
+      case 'vex_e_warn':
+        this.snap = 0.45;
+        this.cry = 0.3;
+        break;
+      case 'vex_r_cast':
+        this.snap = 0.4;
+        if (f === 2) this.cry = 0.4;
+        else this.strikeArm(1, Math.PI / 2, 1.1);
+        break;
+      case 'vex_r_erupt':
+        this.strikeArm(1, Math.atan2(e.y - p.y, e.x - p.x), 1);
+        break;
+      case 'vex_v_release':
+        this.snap = 0.3;
+        this.cry = 0.3;
+        this.strikeArm(((n >> 3) & 3) === 1 ? 1 : 2, ang, ((n >> 3) & 3) === 1 ? 1.5 : 1.2);
+        break;
+      case 'vex_od_start': {
+        const ff = n === 2 ? 2 : 1;
+        this.pop(ff === 1 ? 'g1_activation' : 'g2_activation', R_ALL, e.x, e.y - 55 * sc, 250 * sc, 470 * sc, ff === 1 ? 0.85 : 1.1, { a: 0.9, depth: 9.05 });
+        this.pop(ff === 1 ? 'r_ground' : 'v_ground', R_ALL, e.x, e.y + 6, 120, 540, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 });
+        this.snap = 0.6;
+        this.shake(o, ff === 1 ? 280 : 160, ff === 1 ? 0.005 : 0.003);
+        break;
+      }
+      case 'vex_shift': {
+        this.shiftT = 0.4;
+        this.pop('v_reveal_flash', R_ALL, e.x, e.y - 50 * sc, 90 * sc, 220 * sc, 0.35, { a: 0.6, depth: 9.6 });
+        break;
+      }
+      default:
+        break;
     }
   }
 
@@ -92,18 +143,75 @@ export class VexFx {
     // side guardian: torso / mantle behind, head above and ahead of the shoulders, plates drifting or orbiting
     const hv = A * this.wE > 0.01;
     if (hv && this.tex(this.torso, set('torso'), fr)) { const k = ((form === 2 ? 200 : 165) * sc * breath) / this.torso.width; this.torso.setVisible(true).setOrigin(0.55, 0.92).setPosition(Math.round(bx), Math.round(by + bob)).setScale(k * this.side, k).setRotation(lean * 0.6 + (form === 1 ? 0.06 * this.side : 0)).setAlpha(A * this.wE * 0.8); } else this.torso.setVisible(false);
-    if (hv && this.tex(this.head, set('head'), this.cry > 0 || charging ? 2 : this.snap > 0 ? 1 : fr & 1)) { const k = ((form === 2 ? 74 : 82) * sc * breath) / this.head.width; this.head.setVisible(true).setOrigin(0.3, 0.7).setPosition(Math.round(this.lx + this.side * (22 + (form === 1 ? 6 : 0)) * sc), Math.round(this.ly - (96 - (form === 1 ? 6 : 0)) * sc + bob)).setScale(k * this.side, k).setRotation(this.side * (form === 1 ? 0.12 : -0.04)).setAlpha(A * this.wE * 1.1); }
+    if (hv && this.tex(this.head, set('head'), this.cry > 0 || charging ? 2 : this.snap > 0 ? 1 : fr & 1)) {
+      const k = ((form === 2 ? 74 : 82) * sc * breath) / this.head.width;
+      this.head
+        .setVisible(true)
+        .setOrigin(0.3, 0.7)
+        .setPosition(Math.round(this.lx + this.side * (22 + (form === 1 ? 6 : 0)) * sc), Math.round(this.ly - (96 - (form === 1 ? 6 : 0)) * sc + bob))
+        .setScale(k * this.side, k)
+        .setRotation(this.side * (form === 1 ? 0.12 : -0.04))
+        .setAlpha(A * this.wE * 1.1);
+    }
     // south / north: front or back head and shoulders behind Vex
     const fb = A * (this.wS + this.wN) > 0.01;
     if (fb && this.tex(this.head, this.wS >= this.wN ? set('front') : set('back'), fr)) { const k = ((form === 2 ? 170 : 150) * sc * breath) / this.head.width; this.head.setVisible(true).setOrigin(0.5, 0.82).setPosition(Math.round(this.lx), Math.round(this.ly - 54 * sc + bob)).setScale(k).setRotation(0).setAlpha(A * (this.wS + this.wN) * 0.9); this.torso.setVisible(false); }
     else if (!hv) this.head.setVisible(false);
-    for (let i = 0; i < 2; i++) { const im = this.plates[i]; if (A < 0.01 || !this.tex(im, set('plates'), fr + i * 2)) { im.setVisible(false); continue; } if (form === 2) { const a = this.clock * 0.7 + i * Math.PI; im.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(this.lx + Math.cos(a) * 70 * sc), Math.round(this.ly - 66 * sc + Math.sin(a) * 18 * sc)).setScale((110 * sc) / im.width * (i ? -1 : 1)).setRotation(Math.sin(a) * 0.2).setAlpha(A * 0.55); } else im.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(bx - this.side * (30 + 14 * i) * sc), Math.round(this.ly - (60 + 20 * i) * sc)).setScale((150 * sc) / im.width * this.side).setRotation(lean + 0.1 * i).setAlpha(A * 0.5); }
+    for (let i = 0; i < 2; i++) {
+      const im = this.plates[i];
+      if (A < 0.01 || !this.tex(im, set('plates'), fr + i * 2)) {
+        im.setVisible(false);
+        continue;
+      }
+      if (form === 2) {
+        const a = this.clock * 0.7 + i * Math.PI;
+        im.setVisible(true)
+          .setOrigin(0.5, 0.5)
+          .setPosition(Math.round(this.lx + Math.cos(a) * 70 * sc), Math.round(this.ly - 66 * sc + Math.sin(a) * 18 * sc))
+          .setScale(((110 * sc) / im.width) * (i ? -1 : 1))
+          .setRotation(Math.sin(a) * 0.2)
+          .setAlpha(A * 0.55);
+      } else
+        im.setVisible(true)
+          .setOrigin(0.5, 0.5)
+          .setPosition(Math.round(bx - this.side * (30 + 14 * i) * sc), Math.round(this.ly - (60 + 20 * i) * sc))
+          .setScale(((150 * sc) / im.width) * this.side)
+          .setRotation(lean + 0.1 * i)
+          .setAlpha(A * 0.5);
+    }
     // arms: strike on real attack events
-    if (this.arm > 0 && A > 0.02 && this.tex(this.armIm, this.armSet === 1 ? 'g1_arm' : 'g2_arm', Math.floor((1 - this.arm / 0.28) * 4))) { const a = this.armA, left = Math.cos(a) < 0, k = (130 * sc) / this.armIm.width; this.armIm.setVisible(true).setOrigin(0.1, 0.5).setPosition(Math.round(h.x), Math.round(h.y - 54 * sc)).setScale(k * (left ? -1 : 1), k).setRotation(left ? a - Math.PI : a).setAlpha(Math.min(1, A * 1.4)); } else this.armIm.setVisible(false);
+    if (this.arm > 0 && A > 0.02 && this.tex(this.armIm, this.armSet === 1 ? 'g1_arm' : 'g2_arm', Math.floor((1 - this.arm / 0.28) * 4))) {
+      const a = this.armA,
+        left = Math.cos(a) < 0,
+        k = (130 * sc) / this.armIm.width;
+      this.armIm
+        .setVisible(true)
+        .setOrigin(0.1, 0.5)
+        .setPosition(Math.round(h.x), Math.round(h.y - 54 * sc))
+        .setScale(k * (left ? -1 : 1), k)
+        .setRotation(left ? a - Math.PI : a)
+        .setAlpha(Math.min(1, A * 1.4));
+    } else this.armIm.setVisible(false);
     // ground presence (always while transformed, calmer than the Guardian)
     const gset: VxSet = form === 1 ? 'r_ground' : 'v_ground'; if (this.tex(this.ground, gset, 1 + (Math.floor(this.clock * 3) & 1))) this.ground.setVisible(true).setPosition(Math.round(this.lx), Math.round(this.ly + 4)).setScale((150 * sc * (1 + 0.05 * Math.sin(this.clock * 3.2))) / this.ground.width).setAlpha((0.14 + this.amt * 0.25) * calm); else this.ground.setVisible(false);
     // Skybreaker: forceful violet plume (Riftbound) or a restrained silver trail (Voidheart); never shown on the ground
-    if (flying && this.tex(this.jet, form === 1 ? 'r_fly' : 'v_fly', Math.floor(this.clock * 12))) { const mvx = sp > 40 ? vx : 40, mvy = sp > 40 ? vy : 0, a = Math.atan2(mvy, mvx); this.jet.setVisible(true).setOrigin(1, 0.5).setPosition(Math.round(h.x), Math.round(h.y - 36 * sc)).setScale((form === 1 ? 150 : 170) * sc / this.jet.width).setRotation(a).setAlpha((form === 1 ? 0.5 : 0.38) * calm); this.ringClock -= dt; if (this.ringClock <= 0 && !o.reduced) { this.ringClock = form === 1 ? 0.5 : 0.8; this.pop(form === 1 ? 'r_ground' : 'v_ground', [1, 2], h.x, h.y + 6, 56, 110, 0.3, { depth: 3.8, a: 0.35, squash: 0.62 }); } } else this.jet.setVisible(false);
+    if (flying && this.tex(this.jet, form === 1 ? 'r_fly' : 'v_fly', Math.floor(this.clock * 12))) {
+      const mvx = sp > 40 ? vx : 40,
+        mvy = sp > 40 ? vy : 0,
+        a = Math.atan2(mvy, mvx);
+      this.jet
+        .setVisible(true)
+        .setOrigin(1, 0.5)
+        .setPosition(Math.round(h.x), Math.round(h.y - 36 * sc))
+        .setScale(((form === 1 ? 150 : 170) * sc) / this.jet.width)
+        .setRotation(a)
+        .setAlpha((form === 1 ? 0.5 : 0.38) * calm);
+      this.ringClock -= dt;
+      if (this.ringClock <= 0 && !o.reduced) {
+        this.ringClock = form === 1 ? 0.5 : 0.8;
+        this.pop(form === 1 ? 'r_ground' : 'v_ground', [1, 2], h.x, h.y + 6, 56, 110, 0.3, { depth: 3.8, a: 0.35, squash: 0.62 });
+      }
+    } else this.jet.setVisible(false);
     // Phantom Legion copies: Vex's own current frame as a dark mirrored silhouette under a thin refractive rim, lunging on their real cuts, gone when the field ends
     const cl = (s.hx.vf ?? []).filter(q => q.k === 'clone');
     for (let i = 0; i < 3; i++) {
@@ -116,7 +224,19 @@ export class VexFx {
       } else { im.setVisible(false); rim.setVisible(false); }
     }
     this.ghostClock += dt; const gd = p.dashRemaining > 0 && !o.reduced;
-    if (gd && h.texture && this.ghostClock >= this.ghostNext) { this.ghostNext = this.ghostClock + (form === 2 ? 0.028 : 0.04); const gi = this.ghostT.indexOf(Math.min(...this.ghostT)); this.ghostT[gi] = form === 2 ? 0.32 : 0.26; this.ghosts[gi].setTexture(h.texture.key, h.frame.name).setOrigin(h.originX, h.originY).setScale(h.scaleX, h.scaleY).setFlipX(h.flipX).setPosition(h.x, h.y).setTint(form === 2 ? 0xc9d2ee : 0x9a63ff).setVisible(true); }
+    if (gd && h.texture && this.ghostClock >= this.ghostNext) {
+      this.ghostNext = this.ghostClock + (form === 2 ? 0.028 : 0.04);
+      const gi = this.ghostT.indexOf(Math.min(...this.ghostT));
+      this.ghostT[gi] = form === 2 ? 0.32 : 0.26;
+      this.ghosts[gi]
+        .setTexture(h.texture.key, h.frame.name)
+        .setOrigin(h.originX, h.originY)
+        .setScale(h.scaleX, h.scaleY)
+        .setFlipX(h.flipX)
+        .setPosition(h.x, h.y)
+        .setTint(form === 2 ? 0xc9d2ee : 0x9a63ff)
+        .setVisible(true);
+    }
     for (let i = 0; i < this.ghosts.length; i++) { const g = this.ghosts[i]; if (this.ghostT[i] > 0) { this.ghostT[i] = Math.max(0, this.ghostT[i] - dt); g.setAlpha(Math.min(0.5, this.ghostT[i] * 1.6) * calm).setVisible(this.ghostT[i] > 0); } else g.setVisible(false); }
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop(form === 1 ? 'r_ground' : 'v_ground', [1, 2, 3], h.x, h.y + 6, 80, 200, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop(form === 1 ? 'r_ground' : 'v_ground', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.2, squash: 0.5 }); } }

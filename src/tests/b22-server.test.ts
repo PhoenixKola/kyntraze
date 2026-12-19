@@ -44,7 +44,28 @@ describe('B22.6 online co-op server (real sockets, real two-fighter simulation)'
       const old = await client(srv.port); old.send({ t: 'hello', v: 999, name: 'Old' }); const e = await old.wait(m => m.t === 'error'); expect(e.code).toBe('version');
       const c = await client(srv.port); c.send({ t: 'hello', v: PROTOCOL_VERSION, name: 'Fuzz' }); await c.wait(m => m.t === 'welcome'); c.ws.send('{{{'); c.send({ t: 'result', won: true, score: 9e9 }); c.send({ t: 'pick', kind: 'upgrade', id: 'impact' });
       await c.wait(m => m.t === 'error'); c.send({ t: 'join', code: 'ZZZZZ', hero: 'kai' }); expect((await c.wait(m => m.t === 'error' && m.code === 'no_room')).code).toBe('no_room'); expect(srv.store.size()).toBe(0);
-      await new Promise<void>((res) => { const s = connect(srv.port, '127.0.0.1', () => { s.write('GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n'); setTimeout(() => { s.write(Buffer.from([0x81, 0x02, 0x68, 0x69])); }, 50); }); let got = ''; s.on('data', d => { got += d.toString('latin1'); }); s.on('close', () => { expect(got).toContain('101'); res(); }); setTimeout(() => { s.destroy(); res(); }, 600); });
+      await new Promise<void>(res => {
+        const s = connect(srv.port, '127.0.0.1', () => {
+          s.write(
+            'GET / HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n',
+          );
+          setTimeout(() => {
+            s.write(Buffer.from([0x81, 0x02, 0x68, 0x69]));
+          }, 50);
+        });
+        let got = '';
+        s.on('data', d => {
+          got += d.toString('latin1');
+        });
+        s.on('close', () => {
+          expect(got).toContain('101');
+          res();
+        });
+        setTimeout(() => {
+          s.destroy();
+          res();
+        }, 600);
+      });
       const h = await fetch(`http://127.0.0.1:${srv.port}/health`).then(r => r.json()) as { ok: boolean; v: number }; expect(h.ok).toBe(true); expect(h.v).toBe(PROTOCOL_VERSION);
     } finally { srv.close(); }
   }, 20000);

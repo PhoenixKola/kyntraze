@@ -1,4 +1,7 @@
-/** Shared runtime asset resolution: every mode asks this module for a character's art paths instead of building `art/<hero>-f1` strings itself. It resolves by canonical id, form stage and role against the ACTIVE registry (the production catalog unless an isolated composition provides its own), and fails with an actionable error instead of falling back to another hero. Pure: no loading, DOM or engine imports; each renderer keeps its own loader and caches. */
+/** Shared runtime asset resolution: every mode asks this module for a character's art paths instead of building `art/<hero>-f1` strings itself. It
+ * resolves by canonical id, form stage and role against the ACTIVE registry (the production catalog unless an isolated composition provides its own),
+ * and fails with an actionable error instead of falling back to another hero. Pure: no loading, DOM or engine imports; each renderer keeps its own
+ * loader and caches. */
 import { characters } from './catalog';
 import type { Registry } from './registry';
 import type { CharacterDef, ModeId } from './model';

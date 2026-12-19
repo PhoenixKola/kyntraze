@@ -238,7 +238,15 @@ export class VexVfx {
         break;
       }
       case 'vex_e_arrive': {   // the streak runs the real departure-to-arrival path only when he actually crossed it
-        if (n & 1) { const sx = e.tx ?? e.x, sy = e.ty ?? e.y, L = Math.hypot(e.x - sx, e.y - sy), al = ang(e.x - sx, e.y - sy); if (L > 8) this.beam('f1_blade', sx, sy + BODY - 16, al, L, 22, 0.22, 0.85); st.fx('f1_portal', e.x, e.y + BODY - 20, { w: 70, w1: 30, sy: 1.5, life: 0.25, add: false, a: 0.85 }); st.fx('f1_portal', sx, sy + BODY - 20, { w: 70, w1: 10, sy: 1.5, life: 0.22, add: false, a: 0.8 }); }
+        if (n & 1) {
+          const sx = e.tx ?? e.x,
+            sy = e.ty ?? e.y,
+            L = Math.hypot(e.x - sx, e.y - sy),
+            al = ang(e.x - sx, e.y - sy);
+          if (L > 8) this.beam('f1_blade', sx, sy + BODY - 16, al, L, 22, 0.22, 0.85);
+          st.fx('f1_portal', e.x, e.y + BODY - 20, { w: 70, w1: 30, sy: 1.5, life: 0.25, add: false, a: 0.85 });
+          st.fx('f1_portal', sx, sy + BODY - 20, { w: 70, w1: 10, sy: 1.5, life: 0.22, add: false, a: 0.8 });
+        }
         break;
       }
       case 'vex_e_cut': {

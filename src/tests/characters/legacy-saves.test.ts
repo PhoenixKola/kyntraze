@@ -20,7 +20,18 @@ describe('B64.1 pre-B64 profiles load unchanged on the current build', () => {
     expect(JSON.stringify(migrateSave(JSON.parse(JSON.stringify(migrateSave(a)))))).toBe(JSON.stringify(a));
   });
   it('Rush: a save naming an unknown, draft or fixture hero never selects it and never grants forms', () => {
-    for (const hero of ['fixture-hero', '__proto__', 'KAI', 'astra-ii', 7, null]) { const s = migrateSave({ ...json('rush'), hero, best: { ...json('rush').best, hero }, unlocks: { cometheart: false, stillfire: false, ren: false, sora: false, 'fixture-hero': true } }); expect(s.hero).toBe('kai'); expect(s.best?.hero).toBeUndefined(); expect(s.unlocks?.ren).toBeUndefined(); expect(JSON.stringify(s)).not.toContain('fixture-hero'); }
+    for (const hero of ['fixture-hero', '__proto__', 'KAI', 'astra-ii', 7, null]) {
+      const s = migrateSave({
+        ...json('rush'),
+        hero,
+        best: { ...json('rush').best, hero },
+        unlocks: { cometheart: false, stillfire: false, ren: false, sora: false, 'fixture-hero': true },
+      });
+      expect(s.hero).toBe('kai');
+      expect(s.best?.hero).toBeUndefined();
+      expect(s.unlocks?.ren).toBeUndefined();
+      expect(JSON.stringify(s)).not.toContain('fixture-hero');
+    }
     expect(migrateSave({ b22: { v: 1, vexForms: ['yes', 1], renF2: 'true', soraF2: 1 } }).b22?.renF2).toBeFalsy();
   });
   it('Rush: Astra (B65) is a valid hero; her earned stage is clamped to her form count and never granted by another hero or by garbage', () => {

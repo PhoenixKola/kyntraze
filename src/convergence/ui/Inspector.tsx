@@ -24,7 +24,27 @@ export function Inspector({ m, s, uid, canAct, confirm, onSell, onCancel, onUneq
     {tab === 'stats' && <dl className="cv-nums big">{row('hp', 'HP')}{row('atk', 'ATK')}{row('armor', 'ARMOR')}{row('resist', 'RESIST')}<div><dt>RANGE</dt><dd>{d.range}</dd></div><div><dt>ENERGY</dt><dd>{d.energy}</dd></div></dl>}
     {tab === 'ability' && <div className="cv-abil"><img src={abilityIcon(d)} alt="" draggable={false}/><p><b>{d.ability.name}</b> {abilityText(d, p.rank)}</p><p className="cv-note">{TARGET_TEXT[d.target]}</p><p className="cv-note counter"><b>Counterplay</b> {d.counter}</p></div>}
     {tab === 'forms' && <FormsPanel def={p.def} partnerOnBoard={partnerOn(s, p.def)}/>}
-    {tab === 'gear' && <ul className="cv-gear">{Array.from({ length: SLOTS_PER_UNIT }, (_, i) => { const g = p.gear[i], r = g !== undefined ? RELIC[m.relics[g]] : null; return <li key={i}>{r ? <><RelicIcon id={r.id}/><span><b>{r.name}</b><small>{r.text}</small></span><button type="button" className="cv-link" disabled={!canAct} onClick={() => onUnequip(p.uid, g)} data-testid={`cv-unequip-${i}`}>REMOVE</button></> : <><span className="cv-isl"/><span className="cv-sub">Empty slot</span></>}</li>; })}</ul>}
+    {tab === 'gear' && <ul className="cv-gear">{Array.from({ length: SLOTS_PER_UNIT }, (_, i) => { const g = p.gear[i], r = g !== undefined ? RELIC[m.relics[g]] : null; return (
+      <li key={i}>
+        {r ? (
+          <>
+            <RelicIcon id={r.id} />
+            <span>
+              <b>{r.name}</b>
+              <small>{r.text}</small>
+            </span>
+            <button type="button" className="cv-link" disabled={!canAct} onClick={() => onUnequip(p.uid, g)} data-testid={`cv-unequip-${i}`}>
+              REMOVE
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="cv-isl" />
+            <span className="cv-sub">Empty slot</span>
+          </>
+        )}
+      </li>
+    ); })}</ul>}
     {canAct && <div className="cv-row">{confirm ? <><Btn v="danger" className="cv-sellbtn" onClick={onSell} data-testid="cv-sell-confirm"><span>CONFIRM SELL</span><b><Ico n="aether"/>+{val}</b></Btn><Btn v="quiet" onClick={onCancel}>CANCEL</Btn></> : <Btn v="quiet" className="cv-sellbtn" onClick={onSell} data-testid="cv-sell"><span>SELL</span><b><Ico n="aether"/>+{val}</b></Btn>}</div>}
   </section>;
 }

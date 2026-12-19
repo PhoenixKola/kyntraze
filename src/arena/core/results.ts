@@ -16,5 +16,23 @@ export function summarize(m: Match, cfg: MatchCfg): MatchResult {
   const goals: GoalRecord[] = m.goalLog.map(g => ({ team: g.team, scorer: g.scorer, assist: g.assist, own: g.own, speed: g.speed, time: g.time, ot: g.ot }));
   const pool = m.winner >= 0 ? players.filter(p => p.team === m.winner) : players; const best = [...pool].sort((a, b) => b.contribution - a.contribution || b.stats.goals - a.stats.goals)[0];
   const fast = [...goals].sort((a, b) => b.speed - a.speed)[0]; const hs = fast ? `${players[fast.scorer]?.name ?? 'A player'} · ${Math.round(fast.speed)} u/s ${fast.own ? 'own goal' : 'goal'}` : 'No goals this match';
-  return { mode: cfg.mode, cup: cfg.cup, score: [m.score[0], m.score[1]], winner: m.winner, reason: m.endReason, overtime: m.ot, ticks: m.tick, liveSeconds: Math.round(m.liveTicks / 6) / 10, players, goals, shootout: m.so ? [[...m.so.attempts[0]], [...m.so.attempts[1]]] : null, mvp: best?.idx ?? -1, highlight: hs, arena: cfg.arena, fixture: !!cfg.fixture, practice: cfg.practice, teamStats: { shots: sum('shotsOn'), saves: sum('saves'), passes: sum('passes'), touches: sum('touches') } };
+  return {
+    mode: cfg.mode,
+    cup: cfg.cup,
+    score: [m.score[0], m.score[1]],
+    winner: m.winner,
+    reason: m.endReason,
+    overtime: m.ot,
+    ticks: m.tick,
+    liveSeconds: Math.round(m.liveTicks / 6) / 10,
+    players,
+    goals,
+    shootout: m.so ? [[...m.so.attempts[0]], [...m.so.attempts[1]]] : null,
+    mvp: best?.idx ?? -1,
+    highlight: hs,
+    arena: cfg.arena,
+    fixture: !!cfg.fixture,
+    practice: cfg.practice,
+    teamStats: { shots: sum('shotsOn'), saves: sum('saves'), passes: sum('passes'), touches: sum('touches') },
+  };
 }

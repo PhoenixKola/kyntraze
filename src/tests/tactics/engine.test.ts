@@ -229,7 +229,17 @@ describe('Tactics seeded simulations', () => {
     if (h.energy < 22 && !h.form) return { ability: 'charge' };
     return { ability: h.form ? 'kai_attack1' : 'kai_attack0', target: weakest.id };
   };
-  const rate = (enc: string, pick: (s: BattleState) => Command, n = 60, rx: (s: BattleState) => ReactionInput = () => STD) => { let wins = 0, turns = 0; for (let seed = 1; seed <= n; seed++) { const s = play(createBattle(enc, seed), pick, rx, 600); expect(s.outcome, `${enc}:${seed}`).not.toBeNull(); if (s.outcome === 'won') wins++; turns += s.stats.turns; } return { wins: wins / n, turns: turns / n }; };
+  const rate = (enc: string, pick: (s: BattleState) => Command, n = 60, rx: (s: BattleState) => ReactionInput = () => STD) => {
+    let wins = 0,
+      turns = 0;
+    for (let seed = 1; seed <= n; seed++) {
+      const s = play(createBattle(enc, seed), pick, rx, 600);
+      expect(s.outcome, `${enc}:${seed}`).not.toBeNull();
+      if (s.outcome === 'won') wins++;
+      turns += s.stats.turns;
+    }
+    return { wins: wins / n, turns: turns / n };
+  };
   it('every seeded battle settles (no deadlock, no endless loop) for a basic-only and a balanced policy', () => {
     for (const enc of ENCOUNTER_IDS) for (const p of [basic, balanced]) { const r = rate(enc, p, 30); expect(r.turns).toBeLessThan(400); }
   });

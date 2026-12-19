@@ -1,4 +1,7 @@
-/** B27 Sora, Azure Sovereign presentation. (1) The Astral Phoenix: a layered spectral bird that wraps Sora during Primal Overdrive (tail and breast behind him, two independently beating wings, a head above and ahead of his shoulders; every part is its own ImageGen layer driven by real sim events). (2) Wing and head reactions to the real casts (the moves themselves are Target Pass E's SoraVfx in te/). (3) A restrained form presence (ground rings, feather wisps). Reads sim state only; art is public/art/fx/sora-phoenix. */
+/** B27 Sora, Azure Sovereign presentation. (1) The Astral Phoenix: a layered spectral bird that wraps Sora during Primal Overdrive (tail and breast
+ * behind him, two independently beating wings, a head above and ahead of his shoulders; every part is its own ImageGen layer driven by real sim events).
+ * (2) Wing and head reactions to the real casts (the moves themselves are Target Pass E's SoraVfx in te/). (3) A restrained form presence (ground rings,
+ * feather wisps). Reads sim state only; art is public/art/fx/sora-phoenix. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { SORA_OD } from '../../content/soraCombat';
@@ -83,12 +86,52 @@ export class SoraPhoenix {
     // side beast (east / west): tail and breast behind Sora, far and near wing beating out of phase, head above and ahead of his shoulders
     if (hv && this.tex(this.tail, 'tail', Math.floor(this.clock * 3))) { const k = (150 * sc * breath) / this.tail.width, sway = Math.sin(this.clock * 2.2) * 0.1; this.tail.setVisible(true).setOrigin(0.98, 0.5).setPosition(Math.round(bx), Math.round(by - 28 * sc)).setScale(k * this.side, k).setRotation(lean + sway * this.side).setAlpha(A * this.wE * 0.8); } else this.tail.setVisible(false);
     if (hv && this.tex(this.body, 'body', Math.floor(this.clock * 2.2))) { const k = (118 * sc * breath) / this.body.width; this.body.setVisible(true).setOrigin(0.5, 0.6).setPosition(Math.round(bx), Math.round(by - 50 * sc)).setScale(k * this.side, k).setAlpha(A * this.wE * 0.55); } else this.body.setVisible(false);
-    const wing = (im: Phaser.GameObjects.Image, fr: number, wpx: number, a: number, dy: number, rot: number) => { if (a < 0.01 || !this.tex(im, 'wing_side', fr)) { im.setVisible(false); return; } const k = (wpx * sc * breath) / im.width; im.setVisible(true).setOrigin(0.97, 0.5).setPosition(Math.round(bx), Math.round(by - dy * sc)).setScale(k * this.side, k).setRotation((rot + lean) * this.side).setAlpha(a); };
+    const wing = (im: Phaser.GameObjects.Image, fr: number, wpx: number, a: number, dy: number, rot: number) => {
+      if (a < 0.01 || !this.tex(im, 'wing_side', fr)) {
+        im.setVisible(false);
+        return;
+      }
+      const k = (wpx * sc * breath) / im.width;
+      im.setVisible(true)
+        .setOrigin(0.97, 0.5)
+        .setPosition(Math.round(bx), Math.round(by - dy * sc))
+        .setScale(k * this.side, k)
+        .setRotation((rot + lean) * this.side)
+        .setAlpha(a);
+    };
     wing(this.wingFar, wf2, 150, A * this.wE * 0.55, 72, 0.22); wing(this.wingNear, wf, 175, A * this.wE * 0.75, 64, 0);
     // south / north: the same wing mirrored to either side of Sora, raised and beating together
     const sn = A * (this.wS + this.wN) * 0.7;
-    if (sn > 0.01) { const pair = (im: Phaser.GameObjects.Image, sd: number) => { if (!this.tex(im, 'wing_side', wf)) { im.setVisible(false); return; } const k = (165 * sc * breath) / im.width; im.setVisible(true).setOrigin(0.97, 0.5).setPosition(Math.round(this.lx + sd * 6 * sc), Math.round(this.ly - 66 * sc)).setScale(k * -sd, k).setRotation(sd * (-0.45 - 0.12 * Math.sin(this.clock * 3))).setAlpha(sn); }; pair(this.wingL, -1); pair(this.wingR, 1); } else { this.wingL.setVisible(false); this.wingR.setVisible(false); }
-    if (hv && this.tex(this.head, 'head_side', this.cry > 0 || charging ? 2 : this.lunge > 0.2 ? 3 : Math.floor(this.clock * 1.2) & 1)) { const k = (84 * sc * breath * (1 + this.lunge * 0.3)) / this.head.width; this.head.setVisible(true).setOrigin(0.18, 0.6).setPosition(Math.round(this.lx + this.side * (30 + 26 * this.lunge) * sc), Math.round(this.ly - (92 - 6 * Math.sin(this.clock * 2.4)) * sc)).setScale(k * this.side, k).setRotation(this.side * (-0.12 + this.lunge * 0.1)).setAlpha(A * this.wE * 1.15); }
+    if (sn > 0.01) {
+      const pair = (im: Phaser.GameObjects.Image, sd: number) => {
+        if (!this.tex(im, 'wing_side', wf)) {
+          im.setVisible(false);
+          return;
+        }
+        const k = (165 * sc * breath) / im.width;
+        im.setVisible(true)
+          .setOrigin(0.97, 0.5)
+          .setPosition(Math.round(this.lx + sd * 6 * sc), Math.round(this.ly - 66 * sc))
+          .setScale(k * -sd, k)
+          .setRotation(sd * (-0.45 - 0.12 * Math.sin(this.clock * 3)))
+          .setAlpha(sn);
+      };
+      pair(this.wingL, -1);
+      pair(this.wingR, 1);
+    } else {
+      this.wingL.setVisible(false);
+      this.wingR.setVisible(false);
+    }
+    if (hv && this.tex(this.head, 'head_side', this.cry > 0 || charging ? 2 : this.lunge > 0.2 ? 3 : Math.floor(this.clock * 1.2) & 1)) {
+      const k = (84 * sc * breath * (1 + this.lunge * 0.3)) / this.head.width;
+      this.head
+        .setVisible(true)
+        .setOrigin(0.18, 0.6)
+        .setPosition(Math.round(this.lx + this.side * (30 + 26 * this.lunge) * sc), Math.round(this.ly - (92 - 6 * Math.sin(this.clock * 2.4)) * sc))
+        .setScale(k * this.side, k)
+        .setRotation(this.side * (-0.12 + this.lunge * 0.1))
+        .setAlpha(A * this.wE * 1.15);
+    }
     // south / north: head above (front or back view)
     if (A * this.wS > 0.01 && this.tex(this.head, 'head_front', this.cry > 0 || charging ? 1 : 0)) { const k = (72 * sc * breath) / this.head.width; this.head.setVisible(true).setOrigin(0.5, 0.85).setPosition(Math.round(this.lx), Math.round(this.ly - 88 * sc)).setScale(k).setRotation(0).setAlpha(A * this.wS * 1.15); }
     else if (A * this.wN > 0.01 && this.tex(this.head, 'head_back', Math.floor(this.clock * 3))) { const k = (72 * sc * breath) / this.head.width; this.head.setVisible(true).setOrigin(0.5, 0.85).setPosition(Math.round(this.lx), Math.round(this.ly - 88 * sc)).setScale(k).setRotation(0).setAlpha(A * this.wN * 1.15); }

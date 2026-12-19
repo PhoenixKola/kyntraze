@@ -27,7 +27,19 @@ const duel = (id: string, boss: EncounterStep['boss'], trigger: 'time' | 'after_
 const plan = (id: string, name: string, hero: HeroId | null, arena: ArenaId, blurb: string, steps: EncounterStep[], o: { mobs?: 'full' | 'adds' | 'none'; threat?: [number, number][]; cap?: number; mods?: ModifierId[] } = {}): RunPlan =>
   mk({ mode: 'campaign', id: `chronicle_${id}`, name, blurb, heroLock: hero, arena, steps, mobs: o.mobs ?? 'full', breathers: false, ranked: false, duration: o.cap ?? 0, threat: o.threat ?? [[0, 3], [90, 7], [240, 12]], modifiers: o.mods ?? [] });
 
-const P = { kai: 'ui/kai-portrait-base.png', kaiF1: 'ui/kai-portrait-f1.png', kaiF2: 'ui/kai-portrait-f2.png', kaiF3: 'ui/kai-portrait-f3.png', ren: 'ui/heroes/ren-portrait-base.webp', renF: 'ui/heroes/ren-portrait-f1.webp', sora: 'ui/heroes/sora-portrait-base.webp', soraF: 'ui/heroes/sora-portrait-f1.webp', vex: 'ui/heroes/vex-portrait-base.webp', vexF1: 'ui/heroes/vex-portrait-f1.webp', vexF2: 'ui/heroes/vex-portrait-f2.webp' };
+const P = {
+  kai: 'ui/kai-portrait-base.png',
+  kaiF1: 'ui/kai-portrait-f1.png',
+  kaiF2: 'ui/kai-portrait-f2.png',
+  kaiF3: 'ui/kai-portrait-f3.png',
+  ren: 'ui/heroes/ren-portrait-base.webp',
+  renF: 'ui/heroes/ren-portrait-f1.webp',
+  sora: 'ui/heroes/sora-portrait-base.webp',
+  soraF: 'ui/heroes/sora-portrait-f1.webp',
+  vex: 'ui/heroes/vex-portrait-base.webp',
+  vexF1: 'ui/heroes/vex-portrait-f1.webp',
+  vexF2: 'ui/heroes/vex-portrait-f2.webp',
+};
 const L = (who: string, text: string) => ({ who, text });
 const beat = (title: string, place: string, art: string, portraits: Record<string, string>, lines: { who: string; text: string }[]): StoryBeat => ({ title, place, art: `art/chronicles/${art}.webp`, portraits, lines });
 

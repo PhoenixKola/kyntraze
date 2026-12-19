@@ -1,9 +1,41 @@
-/** B26 Ren, Crimson Ascendant presentation. (1) The Crimson Nine-Tailed Fox: a layered spectral beast that wraps Ren during Primal Overdrive (body behind him, head above / forward of the shoulders, nine tails that lag and stream, strike surges and forepaws driven by real sim events). (2) The ImageGen FX of the form's Q / E / R / V, flight and landing, read from ren_* events and the live cast. (3) A restrained form presence (ground pressure pulses, body-bound wisps, forearm ribbon). Reads sim state only; art is public/art/fx/ren-fox. */
+/** B26 Ren, Crimson Ascendant presentation. (1) The Crimson Nine-Tailed Fox: a layered spectral beast that wraps Ren during Primal Overdrive (body behind
+ * him, head above / forward of the shoulders, nine tails that lag and stream, strike surges and forepaws driven by real sim events). (2) The ImageGen FX
+ * of the form's Q / E / R / V, flight and landing, read from ren_* events and the live cast. (3) A restrained form presence (ground pressure pulses,
+ * body-bound wisps, forearm ribbon). Reads sim state only; art is public/art/fx/ren-fox. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { REN_E, REN_OD } from '../../content/renCombat';
 
-export const RF_SETS = ['head_side', 'head_back', 'tails_back', 'paw_b', 'tails_rest', 'tails_stream', 'tails_flare', 'activation', 'dissolve', 'ground_ring', 'cyclone_arc', 'cyclone_crack', 'rampage_dust', 'rampage_trail', 'fist_l', 'fist_r', 'cat_debris', 'cat_shock', 'nova_orb', 'nova_spiral', 'nova_core', 'nova_ring', 'fist_trail', 'flight_ring', 'flight_fan', 'wisp_arc', 'tails_only', 'paw_only'] as const;
+export const RF_SETS = [
+  'head_side',
+  'head_back',
+  'tails_back',
+  'paw_b',
+  'tails_rest',
+  'tails_stream',
+  'tails_flare',
+  'activation',
+  'dissolve',
+  'ground_ring',
+  'cyclone_arc',
+  'cyclone_crack',
+  'rampage_dust',
+  'rampage_trail',
+  'fist_l',
+  'fist_r',
+  'cat_debris',
+  'cat_shock',
+  'nova_orb',
+  'nova_spiral',
+  'nova_core',
+  'nova_ring',
+  'fist_trail',
+  'flight_ring',
+  'flight_fan',
+  'wisp_arc',
+  'tails_only',
+  'paw_only',
+] as const;
 export const RF_NAMES = RF_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const rfKey = (n: string) => `rf-${n}`; export const rfUrl = (n: string) => `/art/fx/ren-fox/${n}.png`;
 type RfSet = (typeof RF_SETS)[number];
@@ -111,7 +143,17 @@ export class RenFox {
     const dashing = p.dashRemaining > 0; if (dashing && !this.lastDash && !o.reduced) this.pop('ground_ring', [1, 2, 3], h.x, h.y + 6, 80, 210, 0.4, { depth: 3.8, a: 0.4, squash: 0.5 }); this.lastDash = dashing;
     if (sp > 110 && !flying && !o.reduced && !o.crowded) { this.pulseT -= dt; if (this.pulseT <= 0) { this.pulseT = 0.9; this.pop('ground_ring', [0, 1], h.x, h.y + 6, 60, 120, 0.35, { depth: 3.7, a: 0.22, squash: 0.5 }); } }
     const since = this.clock - this.strikeAt;
-    if (since < 0.22 && !o.reduced && o.hand && this.tex(this.arc, 'wisp_arc', Math.floor(since * 20))) { const a = this.strikeA, left = Math.cos(a) < 0; this.arc.setVisible(true).setOrigin(0.5, 0.5).setPosition(Math.round(o.hand.m.x), Math.round(o.hand.m.y)).setScale((64 * sc) / this.arc.width * (left ? -1 : 1), (64 * sc) / this.arc.width).setRotation(left ? a - Math.PI : a).setAlpha(0.55 * (1 - since / 0.22)); } else this.arc.setVisible(false);
+    if (since < 0.22 && !o.reduced && o.hand && this.tex(this.arc, 'wisp_arc', Math.floor(since * 20))) {
+      const a = this.strikeA,
+        left = Math.cos(a) < 0;
+      this.arc
+        .setVisible(true)
+        .setOrigin(0.5, 0.5)
+        .setPosition(Math.round(o.hand.m.x), Math.round(o.hand.m.y))
+        .setScale(((64 * sc) / this.arc.width) * (left ? -1 : 1), (64 * sc) / this.arc.width)
+        .setRotation(left ? a - Math.PI : a)
+        .setAlpha(0.55 * (1 - since / 0.22));
+    } else this.arc.setVisible(false);
   }
   private pulseT = 0;
   private hideLayers() { for (const im of [this.rest, this.stream, this.front, this.back, ...this.halo, this.ground, this.fan, this.arc]) im.setVisible(false); }

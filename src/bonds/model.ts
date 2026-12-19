@@ -44,16 +44,71 @@ export const MODE_CAPS: Record<BondModeId, ModeCaps> = {
 export interface BondStageDef { title: string; blurb: string; scale: number }
 export interface BondDef { companion: string; hero: string; stages: [BondStageDef, BondStageDef, BondStageDef]; /** the two Bond Arts: Stage II, Stage III */ arts: [string, string]; voice: { greet: string; happy: string; rest: string } }
 const DEFS: Record<string, Omit<BondDef, 'hero' | 'companion'>> = {
-  dragon: { stages: [{ title: 'Solar Wyrmling', blurb: 'Loyal and brave. It curls around Kai the moment the fight starts.', scale: 1 }, { title: 'Radiant Wyrm', blurb: 'A long luminous body with swept horns and solar fins. Bites turn into sweeping spirals.', scale: 1.08 }, { title: 'Crowned Solar Dragon', blurb: 'A regal serpent under a segmented crown of light, gliding with calm authority.', scale: 1.16 }],
-    arts: ['dragon_intercept', 'dragon_ring'], voice: { greet: 'It lifts its head and warms the air around you.', happy: 'It spirals once and puffs a ring of sparks.', rest: 'It coils into a drowsy knot, tail-flame glowing low.' } },
-  fox: { stages: [{ title: 'Ember Kit', blurb: 'Playful and quick. It pounces first and thinks second.', scale: 1 }, { title: 'Cinder Vulpine', blurb: 'Longer limbs, a sharper face and three tails that each flare on their own beat.', scale: 1.08 }, { title: 'Nine-Tail Sovereign', blurb: 'Feral and noble. Nine readable tails fan out behind an ember mane.', scale: 1.16 }],
-    arts: ['fox_pounce', 'fox_relay'], voice: { greet: 'It trots up and bumps your hand, tails swishing.', happy: 'It hops, all tails flaring at once.', rest: 'It tucks its nose under its tails and watches you with one eye.' } },
-  phoenix: { stages: [{ title: 'Dawn Fledgling', blurb: 'Observant and graceful. It watches before it acts.', scale: 1 }, { title: 'Aurora Phoenix', blurb: 'Broad articulated wings and a long feather train that catches the light.', scale: 1.08 }, { title: 'Celestial Dawn', blurb: 'A crowned phoenix with star-feather arcs. It hovers like a held breath.', scale: 1.16 }],
-    arts: ['phoenix_lance', 'phoenix_wing'], voice: { greet: 'It banks closer, wings folding in a slow bow.', happy: 'It fans its train and the stars in it flicker.', rest: 'It folds into a soft glow and breathes in time with you.' } },
-  guardian: { stages: [{ title: 'Abyssal Warden', blurb: 'A quiet protector. It never leaves Vex\'s shadow.', scale: 1 }, { title: 'Rift Sentinel', blurb: 'Articulated armour limbs inside an expanded spectral shell.', scale: 1.08 }, { title: 'Abyssal Colossus', blurb: 'An ancient mask and a layered, lopsided armour of the old void.', scale: 1.16 }],
-    arts: ['guardian_guard', 'guardian_pulse'], voice: { greet: 'It turns its mask toward you and the cracks glow softly.', happy: 'Its shards chime once, a sound like a small bell.', rest: 'It settles its weight and the glow dims to a heartbeat.' } },
-  orvath: { stages: [{ title: 'Orvath', blurb: 'Curious and composed. A small gravity serpent that orbits Astra.', scale: 1 }, { title: 'Orbit Leviathan', blurb: 'Fins, crescent armour and a long coil that loops through the air.', scale: 1.08 }, { title: 'Horizon Leviathan', blurb: 'A ringed serpent under a fractured halo, coiled in a grand slow curve.', scale: 1.16 }],
-    arts: ['orvath_coil', 'orvath_sweep'], voice: { greet: 'It drifts around you once, shards ringing softly.', happy: 'It loops a gravity ring and lets it fall apart.', rest: 'It coils in a loose figure-eight and the shards slow to a stop.' } },
+  dragon: {
+    stages: [
+      { title: 'Solar Wyrmling', blurb: 'Loyal and brave. It curls around Kai the moment the fight starts.', scale: 1 },
+      { title: 'Radiant Wyrm', blurb: 'A long luminous body with swept horns and solar fins. Bites turn into sweeping spirals.', scale: 1.08 },
+      { title: 'Crowned Solar Dragon', blurb: 'A regal serpent under a segmented crown of light, gliding with calm authority.', scale: 1.16 },
+    ],
+    arts: ['dragon_intercept', 'dragon_ring'],
+    voice: {
+      greet: 'It lifts its head and warms the air around you.',
+      happy: 'It spirals once and puffs a ring of sparks.',
+      rest: 'It coils into a drowsy knot, tail-flame glowing low.',
+    },
+  },
+  fox: {
+    stages: [
+      { title: 'Ember Kit', blurb: 'Playful and quick. It pounces first and thinks second.', scale: 1 },
+      { title: 'Cinder Vulpine', blurb: 'Longer limbs, a sharper face and three tails that each flare on their own beat.', scale: 1.08 },
+      { title: 'Nine-Tail Sovereign', blurb: 'Feral and noble. Nine readable tails fan out behind an ember mane.', scale: 1.16 },
+    ],
+    arts: ['fox_pounce', 'fox_relay'],
+    voice: {
+      greet: 'It trots up and bumps your hand, tails swishing.',
+      happy: 'It hops, all tails flaring at once.',
+      rest: 'It tucks its nose under its tails and watches you with one eye.',
+    },
+  },
+  phoenix: {
+    stages: [
+      { title: 'Dawn Fledgling', blurb: 'Observant and graceful. It watches before it acts.', scale: 1 },
+      { title: 'Aurora Phoenix', blurb: 'Broad articulated wings and a long feather train that catches the light.', scale: 1.08 },
+      { title: 'Celestial Dawn', blurb: 'A crowned phoenix with star-feather arcs. It hovers like a held breath.', scale: 1.16 },
+    ],
+    arts: ['phoenix_lance', 'phoenix_wing'],
+    voice: {
+      greet: 'It banks closer, wings folding in a slow bow.',
+      happy: 'It fans its train and the stars in it flicker.',
+      rest: 'It folds into a soft glow and breathes in time with you.',
+    },
+  },
+  guardian: {
+    stages: [
+      { title: 'Abyssal Warden', blurb: "A quiet protector. It never leaves Vex's shadow.", scale: 1 },
+      { title: 'Rift Sentinel', blurb: 'Articulated armour limbs inside an expanded spectral shell.', scale: 1.08 },
+      { title: 'Abyssal Colossus', blurb: 'An ancient mask and a layered, lopsided armour of the old void.', scale: 1.16 },
+    ],
+    arts: ['guardian_guard', 'guardian_pulse'],
+    voice: {
+      greet: 'It turns its mask toward you and the cracks glow softly.',
+      happy: 'Its shards chime once, a sound like a small bell.',
+      rest: 'It settles its weight and the glow dims to a heartbeat.',
+    },
+  },
+  orvath: {
+    stages: [
+      { title: 'Orvath', blurb: 'Curious and composed. A small gravity serpent that orbits Astra.', scale: 1 },
+      { title: 'Orbit Leviathan', blurb: 'Fins, crescent armour and a long coil that loops through the air.', scale: 1.08 },
+      { title: 'Horizon Leviathan', blurb: 'A ringed serpent under a fractured halo, coiled in a grand slow curve.', scale: 1.16 },
+    ],
+    arts: ['orvath_coil', 'orvath_sweep'],
+    voice: {
+      greet: 'It drifts around you once, shards ringing softly.',
+      happy: 'It loops a gravity ring and lets it fall apart.',
+      rest: 'It coils in a loose figure-eight and the shards slow to a stop.',
+    },
+  },
 };
 const extra = new Map<string, BondDef>();
 /** a companion authored after B68 may opt into growth; one that does not stays Stage I with no Bond Arts (a safe, documented default) */

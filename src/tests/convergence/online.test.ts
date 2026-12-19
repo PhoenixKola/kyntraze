@@ -78,7 +78,31 @@ describe('Convergence online: a full tournament over real sockets', () => {
 describe('Convergence online: protocol parser', () => {
   it('accepts exactly the known messages and refuses everything else', () => {
     expect(parseClient(JSON.stringify({ t: 'ping', n: 1 }))).toEqual({ t: 'ping', n: 1 });
-    for (const bad of ['', '{', '[]', 'null', '"x"', '{"t":"constructor"}', '{"t":"__proto__"}', '{"t":"ping","n":1,"x":1}', '{"t":"ping","n":-1}', '{"t":"ping","n":1.5}', '{"t":"join","code":"abc"}', '{"t":"join","code":"ABCDE0"}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":9}}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":1,"price":0}}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":1,"seat":3}}', '{"t":"intent","rid":"x","rev":1,"seat":2,"body":{"type":"reroll"}}', '{"t":"intent","rid":"bad rid","rev":1,"body":{"type":"reroll"}}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"__proto__"}}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"place","uid":1}}', '{"t":"intent","rid":"x","rev":1,"body":{"type":"place","uid":1,"bench":1,"cell":2}}', '{"t":"hello","v":1,"name":"a","hash":"zzzzzzzz"}', '{"t":"create","arena":"nope","difficulty":"adept"}', '{"t":"hello","v":1,"name":"a","hash":"deadbeef","token":"short"}'])
+    for (const bad of [
+      '',
+      '{',
+      '[]',
+      'null',
+      '"x"',
+      '{"t":"constructor"}',
+      '{"t":"__proto__"}',
+      '{"t":"ping","n":1,"x":1}',
+      '{"t":"ping","n":-1}',
+      '{"t":"ping","n":1.5}',
+      '{"t":"join","code":"abc"}',
+      '{"t":"join","code":"ABCDE0"}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":9}}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":1,"price":0}}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"buy","slot":1,"seat":3}}',
+      '{"t":"intent","rid":"x","rev":1,"seat":2,"body":{"type":"reroll"}}',
+      '{"t":"intent","rid":"bad rid","rev":1,"body":{"type":"reroll"}}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"__proto__"}}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"place","uid":1}}',
+      '{"t":"intent","rid":"x","rev":1,"body":{"type":"place","uid":1,"bench":1,"cell":2}}',
+      '{"t":"hello","v":1,"name":"a","hash":"zzzzzzzz"}',
+      '{"t":"create","arena":"nope","difficulty":"adept"}',
+      '{"t":"hello","v":1,"name":"a","hash":"deadbeef","token":"short"}',
+    ])
       expect(parseClient(bad), bad).toBeNull();
     expect(parseClient('{"t":"x","pad":"' + 'a'.repeat(2000) + '"}')).toBeNull();
     expect(parseClient('{"__proto__":{"t":"ping"},"t":"ping","n":1}')).toBeNull();

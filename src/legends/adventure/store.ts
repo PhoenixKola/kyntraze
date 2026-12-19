@@ -38,7 +38,20 @@ const encId = (id: string) => ENCOUNTERS.some(e => e.id === id), bossId = (id: s
 
 export function validateProfile(raw: unknown): AdvProfile {
   const o = obj(raw), s = obj(o.seen), hw = obj(o.heroWins), bk = obj(o.bossKills), last = obj(o.last);
-  const summary: Summary | null = HEROES.includes(last.hero as HeroId) && (last.result === 'victory' || last.result === 'defeat') ? { hero: last.hero as HeroId, result: last.result, chapter: Math.min(RUN.chapters, Math.max(1, num(last.chapter))), bosses: ids(last.bosses, () => true, 12), deck: num(last.deck, 99), relics: ids(last.relics, () => true, 8), upgrades: num(last.upgrades, 99), stats: sanitizeStats(last.stats), cause: typeof last.cause === 'string' ? last.cause.slice(0, 60) : null } : null;
+  const summary: Summary | null =
+    HEROES.includes(last.hero as HeroId) && (last.result === 'victory' || last.result === 'defeat')
+      ? {
+          hero: last.hero as HeroId,
+          result: last.result,
+          chapter: Math.min(RUN.chapters, Math.max(1, num(last.chapter))),
+          bosses: ids(last.bosses, () => true, 12),
+          deck: num(last.deck, 99),
+          relics: ids(last.relics, () => true, 8),
+          upgrades: num(last.upgrades, 99),
+          stats: sanitizeStats(last.stats),
+          cause: typeof last.cause === 'string' ? last.cause.slice(0, 60) : null,
+        }
+      : null;
   return {
     runs: num(o.runs), victories: num(o.victories), defeats: num(o.defeats), heroWins: { kai: num(hw.kai), ren: num(hw.ren), sora: num(hw.sora), vex: num(hw.vex), astra: num(hw.astra) },
     bossKills: Object.fromEntries(BOSSES.filter(b => num(bk[b.id]) > 0).map(b => [b.id, num(bk[b.id])])), unlocked: Math.min(RUN.maxAscension, num(o.unlocked)),
@@ -61,7 +74,27 @@ export function validateRun(raw: unknown): Run | null {
     stage, deck, core: Math.min(RUN.core, Math.max(result === 'defeat' ? 0 : 1, num(o.core))), glints: num(o.glints, 99999), relics: ids(o.relics, relicId, 4), offer: null, defeated: ids(o.defeated, bossId), stats: sanitizeStats(o.stats), removals: num(o.removals, 99), settled: ids(o.settled, () => true, 60),
     fight: null, last: null, result, story: ids(o.story, scene, 60), endedAt: typeof o.endedAt === 'string' ? o.endedAt.slice(0, 20) : null, cause: typeof o.cause === 'string' ? o.cause.slice(0, 60) : null,
   };
-  const fight = (v: unknown) => { const f = obj(v); if (typeof f.id !== 'string' || typeof f.node !== 'string' || typeof f.enc !== 'string' || !encId(f.enc) || !map.some(n => n.id === f.node && n.enc === f.enc)) return null; const d = Array.isArray(f.deck) ? f.deck.filter((x): x is string => typeof x === 'string' && real(x)) : []; return { id: f.id.slice(0, 60), node: f.node, enc: f.enc, seed: (num(f.seed, 2 ** 32) >>> 0) || 1, deck: d, core: Math.min(RUN.core, Math.max(1, num(f.core))), reserve: Math.min(3, num(f.reserve)) }; };
+  const fight = (v: unknown) => {
+    const f = obj(v);
+    if (
+      typeof f.id !== 'string' ||
+      typeof f.node !== 'string' ||
+      typeof f.enc !== 'string' ||
+      !encId(f.enc) ||
+      !map.some(n => n.id === f.node && n.enc === f.enc)
+    )
+      return null;
+    const d = Array.isArray(f.deck) ? f.deck.filter((x): x is string => typeof x === 'string' && real(x)) : [];
+    return {
+      id: f.id.slice(0, 60),
+      node: f.node,
+      enc: f.enc,
+      seed: num(f.seed, 2 ** 32) >>> 0 || 1,
+      deck: d,
+      core: Math.min(RUN.core, Math.max(1, num(f.core))),
+      reserve: Math.min(3, num(f.reserve)),
+    };
+  };
   run.fight = fight(o.fight); run.last = fight(o.last); if (stage === 'fight' && !run.fight) return null;
   if (stage === 'fight' || stage === 'reward' || stage === 'merchant' || stage === 'shrine' || stage === 'rest') { if (!node) return null; }
   run.offer = validateOffer(o.offer, stage); if ((stage === 'reward' || stage === 'merchant' || stage === 'shrine' || stage === 'rest') && !run.offer) return null;
@@ -70,7 +103,18 @@ export function validateRun(raw: unknown): Run | null {
 function validateOffer(raw: unknown, stage: Stage): Offer | null {
   const o = obj(raw), card = (x: unknown): x is string => typeof x === 'string' && real(x);
   if (stage === 'reward' && o.t === 'cards') return { t: 'cards', cards: (Array.isArray(o.cards) ? o.cards.filter(card) : []).slice(0, 5), from: (['duel', 'elite', 'boss', 'reward', 'shrine', 'merchant', 'rest'] as const).find(k => k === o.from) ?? 'duel', relics: ids(o.relics, relicId, 3), glints: num(o.glints, 999), took: o.took === true };
-  if (stage === 'merchant' && o.t === 'merchant') { const r = obj(o.relic); return { t: 'merchant', cards: (Array.isArray(o.cards) ? o.cards : []).slice(0, 4).flatMap(c => { const x = obj(c); return card(x.id) ? [{ id: x.id, price: num(x.price, 999), sold: x.sold === true }] : []; }), relic: typeof r.id === 'string' && relicId(r.id) ? { id: r.id, price: num(r.price, 999), sold: r.sold === true } : null, healed: o.healed === true }; }
+  if (stage === 'merchant' && o.t === 'merchant') {
+    const r = obj(o.relic);
+    return {
+      t: 'merchant',
+      cards: (Array.isArray(o.cards) ? o.cards : []).slice(0, 4).flatMap(c => {
+        const x = obj(c);
+        return card(x.id) ? [{ id: x.id, price: num(x.price, 999), sold: x.sold === true }] : [];
+      }),
+      relic: typeof r.id === 'string' && relicId(r.id) ? { id: r.id, price: num(r.price, 999), sold: r.sold === true } : null,
+      healed: o.healed === true,
+    };
+  }
   if (stage === 'shrine' && o.t === 'shrine') return { t: 'shrine', options: ids(o.options, id => ['lantern', 'pawn', 'idol', 'gambler', 'pool'].includes(id), 3), pick: null, used: o.used === true };
   if (stage === 'rest' && o.t === 'rest') return { t: 'rest', picked: o.picked === 'heal' || o.picked === 'upgrade' ? o.picked : null, choices: [] };
   return null;

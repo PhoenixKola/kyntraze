@@ -38,7 +38,12 @@ export function Trial({ art, settings, onSettings, onExit, onEnd, onAgain }: { a
 function TrialBody({ api, settings, onSettings, onExit, onEnd, onAgain }: { api: StageApi; settings: Settings; onSettings: (s: Settings) => void; onExit: () => void; onEnd: (e: TrialEnd) => void; onAgain: () => void }) {
   const { scene, proj, layout } = api, [, bump] = useReducer((n: number) => n + 1, 0);
   const seed = useMemo(seedOf, []), mRef = useRef<Match>(null as unknown as Match); if (!mRef.current) mRef.current = newMatch(seed); const m = mRef.current, me = m.seats[0], foe = m.seats[1];
-  const [phase, setPhase] = useState<UiPhase>('prep'), [sel, setSel] = useState<number | null>(null), [toast, setToast] = useState<{ text: string; bad: boolean; n: number } | null>(null), [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels'>(null), [relicSel, setRelicSel] = useState<number | null>(null), [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number }>(null);
+  const [phase, setPhase] = useState<UiPhase>('prep'),
+    [sel, setSel] = useState<number | null>(null),
+    [toast, setToast] = useState<{ text: string; bad: boolean; n: number } | null>(null),
+    [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels'>(null),
+    [relicSel, setRelicSel] = useState<number | null>(null),
+    [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number }>(null);
   const [time, setTime] = useState(prepSeconds(settings)), [hover, setHover] = useState<number>(-1), [cursor, setCursor] = useState<number>(NEAR_CELLS[17]), [drag, setDrag] = useState<null | { uid: number; x: number; y: number }>(null);
   const [banner, setBanner] = useState<string | null>(`ROUND 1 · ${neutralFor(1)?.name.toUpperCase() ?? ''}`), [result, setResult] = useState<BattleResult | null>(null), [confirmSell, setConfirmSell] = useState(false), [paused, setPaused] = useState(false), [speed, setSpeed] = useState<1 | 1.5 | 2>(settings.speed);
   const [flyers, setFlyers] = useState<{ id: number; from: DOMRect; to: DOMRect; def: string }[]>([]), flyId = useRef(0), suppress = useRef(false), shopRefs = useRef<(HTMLButtonElement | null)[]>([]), benchRefs = useRef<(HTMLElement | null)[]>([]), stageEl = api.host;
@@ -165,88 +170,475 @@ function TrialBody({ api, settings, onSettings, onExit, onEnd, onAgain }: { api:
   const costFail = (def: string | null) => (def && me.aether < costOf(def) ? `Need ${costOf(def) - me.aether} more Aether` : null);
   const inc = incomeBreakdown(me), pend = phase === 'prep' ? me.pending[0] : undefined, rc = rerollCost(me), xc = xpCostOf(me), blocked = phase !== 'prep' || !!pend;
   useEffect(() => { if (!banner) return; }, [banner]);
-  const incomeTip = <ul className="cv-income tip"><li><span>Base</span><b>+{inc.base}</b></li><li><span>Interest ({me.aether} Aether)</span><b>+{inc.interest}</b></li>{inc.doctrine > 0 && <li><span>Doctrines</span><b>+{inc.doctrine}</b></li>}<li><span>Win bonus</span><b>+{inc.winBonus} if you win</b></li><li><span>{inc.streakKind ? `${inc.streakLen} ${inc.streakKind} streak` : 'Streak'}</span><b>{inc.streakIfContinued ? `+${inc.streakIfContinued} if it continues` : 'none yet'}</b></li><li className="sum"><span>Guaranteed</span><b>+{inc.sure}</b></li></ul>;
+  const incomeTip = (
+    <ul className="cv-income tip">
+      <li>
+        <span>Base</span>
+        <b>+{inc.base}</b>
+      </li>
+      <li>
+        <span>Interest ({me.aether} Aether)</span>
+        <b>+{inc.interest}</b>
+      </li>
+      {inc.doctrine > 0 && (
+        <li>
+          <span>Doctrines</span>
+          <b>+{inc.doctrine}</b>
+        </li>
+      )}
+      <li>
+        <span>Win bonus</span>
+        <b>+{inc.winBonus} if you win</b>
+      </li>
+      <li>
+        <span>{inc.streakKind ? `${inc.streakLen} ${inc.streakKind} streak` : 'Streak'}</span>
+        <b>{inc.streakIfContinued ? `+${inc.streakIfContinued} if it continues` : 'none yet'}</b>
+      </li>
+      <li className="sum">
+        <span>Guaranteed</span>
+        <b>+{inc.sure}</b>
+      </li>
+    </ul>
+  );
   const sidebars = <>
     <section className="cv-card cv-form"><h3>FORMATION</h3><div className="cv-strip"><Stat k="FIELD" v={<span data-testid="cv-field">{fielded(me)}/{cap(me)}</span>} icon="combat"/><Stat k="LEVEL" v={me.level} icon="level"/></div>
       <div className="cv-xp" aria-label={`Experience ${me.xp}`}><i style={{ width: me.level >= RULES.maxLevel ? '100%' : `${me.xp / (me.xp + xpToNext(me)) * 100}%` }}/><small>{me.level >= RULES.maxLevel ? 'MAX LEVEL' : `${xpToNext(me)} XP TO LEVEL ${me.level + 1}`}</small></div></section>
     <TraitPanel states={traitStates(me)}/>
     <Inspector m={m} s={me} uid={inspUid} canAct={phase === 'prep' && sel !== null} confirm={confirmSell} onSell={() => (confirmSell ? doSell(sel!) : setConfirmSell(true))} onCancel={() => setConfirmSell(false)} onUnequip={doUnequip}/>
   </>;
-  const rival = <>
-    {encounter || (phase !== 'prep' && m.last?.kind === 'neutral' && phase !== 'locked') ? (() => { const n = encounter ?? neutralFor(m.last!.round)!; return <section className="cv-card rival neutral" data-testid="cv-neutral"><h3>NEUTRAL ENCOUNTER</h3><div className="cv-nrow"><img src={neutralIcon(n.id)} alt=""/><div><strong>{n.name}</strong><p className="cv-sub">{n.lesson}</p></div></div><p className="cv-sub">Win for a reward. Lose and you pay {RULES.neutralFail} Integrity.</p></section>; })()
-      : <section className="cv-card rival"><h3>RIVAL CONDUCTOR</h3><div className="cv-strip"><Stat k="LEVEL" v={foe.level}/><Stat k="WINS" v={foe.wins}/></div><p className="cv-sub" data-testid="cv-rival-state">{phase === 'prep' ? 'Preparing a formation…' : `Formation locked · ${Object.keys(foe.board).length}/${foe.level} fielded`}</p></section>}
-    <section className="cv-card"><h3>NEXT INCOME</h3><Tip text={incomeTip}><button type="button" className="cv-incbtn" data-testid="cv-income-btn" aria-label={`Next income: ${inc.sure} guaranteed. Hover for the breakdown.`}><b>+{inc.sure}</b><small>+{inc.winBonus} on a win</small><em>DETAILS</em></button></Tip></section>
-    {me.doctrines.length > 0 && <section className="cv-card cv-docs" data-testid="cv-doctrines"><h3>DOCTRINES</h3><ul>{me.doctrines.map(id => <li key={id}><Tip text={<div className="cv-brief"><strong>{DOCTRINE[id].name}</strong><p className="cv-note">{DOCTRINE[id].text}</p></div>}><button type="button" className="cv-doc" aria-label={`${DOCTRINE[id].name}: ${DOCTRINE[id].text}`}><img src={doctrineIcon(id)} alt=""/></button></Tip></li>)}</ul></section>}
-    <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag}/>
-  </>;
+  const rival = (
+    <>
+      {encounter || (phase !== 'prep' && m.last?.kind === 'neutral' && phase !== 'locked') ? (
+        (() => {
+          const n = encounter ?? neutralFor(m.last!.round)!;
+          return (
+            <section className="cv-card rival neutral" data-testid="cv-neutral">
+              <h3>NEUTRAL ENCOUNTER</h3>
+              <div className="cv-nrow">
+                <img src={neutralIcon(n.id)} alt="" />
+                <div>
+                  <strong>{n.name}</strong>
+                  <p className="cv-sub">{n.lesson}</p>
+                </div>
+              </div>
+              <p className="cv-sub">Win for a reward. Lose and you pay {RULES.neutralFail} Integrity.</p>
+            </section>
+          );
+        })()
+      ) : (
+        <section className="cv-card rival">
+          <h3>RIVAL CONDUCTOR</h3>
+          <div className="cv-strip">
+            <Stat k="LEVEL" v={foe.level} />
+            <Stat k="WINS" v={foe.wins} />
+          </div>
+          <p className="cv-sub" data-testid="cv-rival-state">
+            {phase === 'prep' ? 'Preparing a formation…' : `Formation locked · ${Object.keys(foe.board).length}/${foe.level} fielded`}
+          </p>
+        </section>
+      )}
+      <section className="cv-card">
+        <h3>NEXT INCOME</h3>
+        <Tip text={incomeTip}>
+          <button type="button" className="cv-incbtn" data-testid="cv-income-btn" aria-label={`Next income: ${inc.sure} guaranteed. Hover for the breakdown.`}>
+            <b>+{inc.sure}</b>
+            <small>+{inc.winBonus} on a win</small>
+            <em>DETAILS</em>
+          </button>
+        </Tip>
+      </section>
+      {me.doctrines.length > 0 && (
+        <section className="cv-card cv-docs" data-testid="cv-doctrines">
+          <h3>DOCTRINES</h3>
+          <ul>
+            {me.doctrines.map(id => (
+              <li key={id}>
+                <Tip
+                  text={
+                    <div className="cv-brief">
+                      <strong>{DOCTRINE[id].name}</strong>
+                      <p className="cv-note">{DOCTRINE[id].text}</p>
+                    </div>
+                  }
+                >
+                  <button type="button" className="cv-doc" aria-label={`${DOCTRINE[id].name}: ${DOCTRINE[id].text}`}>
+                    <img src={doctrineIcon(id)} alt="" />
+                  </button>
+                </Tip>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag} />
+    </>
+  );
 
-  return <main className="cv-play" data-testid="cv-trial" data-result={phase === 'result' || phase === 'over' ? '1' : '0'} style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }} aria-label="Fracture Convergence trial">
-    <div className="cv-sr" role="status" aria-live="polite" data-testid="cv-live">{toast?.text ?? ''}</div>
-    <header className="cv-top" style={{ height: layout.insets.top }}>
-      <Btn v="quiet" className="cv-back" onClick={() => setMenu('leave')} data-pad-cancel data-testid="cv-leave" aria-label="Back to the Convergence menu">‹ MENU</Btn>
-      <div className="cv-seat you"><Ico n="integrity"/><span className="who">YOU</span><i className="cv-bar"><u style={{ width: `${me.integrity / RULES.integrity * 100}%` }}/></i><b data-testid="cv-integrity">{me.integrity}</b></div>
-      <div className={`cv-phase p-${phase}`} data-testid="cv-phase" data-phase={phase}><small>ROUND <b data-testid="cv-round">{Math.min(m.round, m.roundCap)}</b> / {m.roundCap}</small><strong>{phaseLabel}</strong><span className="cv-clock" data-testid="cv-clock" data-low={phase === 'prep' && prepSeconds(settings) && time <= 10 ? '1' : '0'}>{timeText}</span></div>
-      <div className="cv-seat foe"><b data-testid="cv-foe-integrity">{foe.integrity}</b><i className="cv-bar"><u style={{ width: `${foe.integrity / RULES.integrity * 100}%` }}/></i><span className="who">RIVAL</span><Ico n="integrity"/></div>
-      {layout.compact && <Btn v="quiet" onClick={() => setMenu('panels')} data-testid="cv-panels-btn" aria-label="Traits, relics and unit details">TRAITS ▾</Btn>}
-      <Btn v="quiet" className="cv-pause" onClick={() => setMenu('pause')} data-testid="cv-pause" aria-label="Pause menu">❚❚</Btn>
-    </header>
-
-    {!layout.compact && <aside className="cv-side left" style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }} aria-label="Formation, traits and unit details">{sidebars}</aside>}
-    {!layout.compact && <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }} aria-label="Rival, income, doctrines and relics">{rival}</aside>}
-
-    <div className="cv-cells" role="group" aria-label="Your half of the board" data-testid="cv-cells">
-      {phase === 'prep' && NEAR_CELLS.map(id => {
-        const rc2 = proj.rect(id), uid = me.board[id], pc = uid !== undefined ? me.pieces[uid] : null, isSel = uid !== undefined && uid === sel;
-        return <button key={id} type="button" data-cell={id} data-testid={`cv-cell-${id}`} className={`cv-cellbtn ${isSel ? 'sel' : ''} ${pc ? 'has' : ''}`} style={{ left: rc2.left, top: rc2.top, width: rc2.width, height: rc2.height, clipPath: rc2.clip }} tabIndex={id === cursor ? 0 : -1}
-          aria-label={`Row ${rowOf(id) - 3}, column ${colOf(id) + 1}: ${pc ? `${UNIT[pc.def].name}, rank ${pc.rank}${isSel ? ', selected' : ''}${relicSel !== null ? ', press to equip the selected relic' : ''}` : 'empty'}`} aria-pressed={pc ? isSel : undefined}
-          onClick={() => clickCell(id)} onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(h0 => (h0 === id ? -1 : h0))} onFocus={() => setCursor(id)} onKeyDown={e => moveCursor(e, id)} onPointerDown={e => { if (uid !== undefined) startDrag(e, uid); }}/>;
-      })}
-    </div>
-
-    {drag && me.pieces[drag.uid] && <div className="cv-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true"><Portrait def={me.pieces[drag.uid].def}/></div>}
-    {rdrag && <div className="cv-ghost relic" style={{ left: rdrag.x, top: rdrag.y }} aria-hidden="true"><RelicIcon id={RELIC[m.relics[rdrag.inst]].id}/></div>}
-    {flyers.map(f => <div key={f.id} className="cv-fly" aria-hidden="true" style={{ left: f.from.left, top: f.from.top, width: f.from.width, height: f.from.height, ['--dx' as string]: `${f.to.left + f.to.width / 2 - f.from.left - f.from.width / 2}px`, ['--dy' as string]: `${f.to.top + f.to.height / 2 - f.from.top - f.from.height / 2}px` }}><Portrait def={f.def}/></div>)}
-
-    {toast && <div className={`cv-toast ${toast.bad ? 'bad' : ''}`} style={{ bottom: layout.insets.bottom + 10 }} data-testid="cv-toast" key={toast.n} aria-hidden="true">{toast.text}</div>}
-    {banner && <div className={`cv-banner ${reduced ? 'calm' : ''}`} data-testid="cv-banner" aria-hidden="true"><span>{banner}</span></div>}
-    {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={prepSeconds(settings) ? Math.max(0, time) : null}/>}
-
-    <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
-      <div className="cv-econ" aria-label="Economy">
-        <div className="cv-aether" data-testid="cv-aether" data-value={me.aether}><Ico n="aether"/><b>{aether}</b><small>AETHER</small></div>
-        <div className="cv-acts">
-          <Btn onClick={doXp} why={blocked ? (pend ? 'Make your choice first.' : 'Combat has started.') : me.level >= RULES.maxLevel ? 'Top level.' : me.aether < xc ? `Need ${xc - me.aether} more Aether` : undefined} data-testid="cv-xp" title={`Buy ${RULES.xpBuy} XP for ${xc} Aether (E)`}>TRAIN <em>{xc}</em></Btn>
-          <Btn onClick={doReroll} why={blocked ? (pend ? 'Make your choice first.' : 'Combat has started.') : me.aether < rc ? `Need ${rc - me.aether} more Aether` : undefined} data-testid="cv-reroll" title="Reroll the shop (R)" icon={<Ico n="reroll"/>}>REROLL <em>{rc === 0 ? 'FREE' : rc}</em></Btn>
-          <Btn v={me.locked ? 'primary' : 'secondary'} onClick={doLock} why={blocked ? (pend ? 'Make your choice first.' : 'Combat has started.') : undefined} data-testid="cv-lock" aria-pressed={me.locked} title="Keep these offers next round (L)" icon={<Ico n="lock"/>}>{me.locked ? 'LOCKED' : 'LOCK'}</Btn>
-        </div>
+  return (
+    <main
+      className="cv-play"
+      data-testid="cv-trial"
+      data-result={phase === 'result' || phase === 'over' ? '1' : '0'}
+      style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }}
+      aria-label="Fracture Convergence trial"
+    >
+      <div className="cv-sr" role="status" aria-live="polite" data-testid="cv-live">
+        {toast?.text ?? ''}
       </div>
-      <div className="cv-mid">
-        <div className="cv-bench" role="group" aria-label="Bench">
-          {me.bench.map((uid, i) => { const pc = uid !== null ? me.pieces[uid] : null; return <div key={i} ref={el => { benchRefs.current[i] = el; }} className={`cv-slot ${pc ? 'has' : ''} ${uid === sel ? 'sel' : ''} ${pc && pc.gear.length ? 'geared' : ''}`} data-bench={i} data-testid={`cv-bench-${i}`}>
-            <button type="button" aria-label={pc ? `Bench ${i + 1}: ${UNIT[pc.def].name}, rank ${pc.rank}${pc.gear.length ? `, ${pc.gear.length} relics` : ''}${uid === sel ? ', selected' : ''}` : `Bench slot ${i + 1}, empty`} aria-pressed={pc ? uid === sel : undefined} onClick={() => clickBench(i)} onPointerDown={e => { if (uid !== null) startDrag(e, uid); }}>
-              {pc ? <><Portrait def={pc.def}/><span className="rk" data-rank={pc.rank}>{'★'.repeat(pc.rank - 1)}</span>{pc.gear.length > 0 && <span className="gear" aria-hidden="true">{pc.gear.length}</span>}</> : <i>{i + 1}</i>}</button></div>; })}
+      <header className="cv-top" style={{ height: layout.insets.top }}>
+        <Btn v="quiet" className="cv-back" onClick={() => setMenu('leave')} data-pad-cancel data-testid="cv-leave" aria-label="Back to the Convergence menu">
+          ‹ MENU
+        </Btn>
+        <div className="cv-seat you">
+          <Ico n="integrity" />
+          <span className="who">YOU</span>
+          <i className="cv-bar">
+            <u style={{ width: `${(me.integrity / RULES.integrity) * 100}%` }} />
+          </i>
+          <b data-testid="cv-integrity">{me.integrity}</b>
         </div>
-        <div className="cv-shopwrap" data-sell="" data-sellable={drag ? '1' : '0'}>
-          {drag ? <div className="cv-selldrop" data-testid="cv-selldrop">DROP HERE TO SELL <b>+{sellValueFor(me, me.pieces[drag.uid])}</b></div> : <ShopGallery s={me} phase={phase} pending={!!pend} onBuy={doBuy} refs={shopRefs} compact={layout.compact} afford={costFail}/>}
+        <div className={`cv-phase p-${phase}`} data-testid="cv-phase" data-phase={phase}>
+          <small>
+            ROUND <b data-testid="cv-round">{Math.min(m.round, m.roundCap)}</b> / {m.roundCap}
+          </small>
+          <strong>{phaseLabel}</strong>
+          <span className="cv-clock" data-testid="cv-clock" data-low={phase === 'prep' && prepSeconds(settings) && time <= 10 ? '1' : '0'}>
+            {timeText}
+          </span>
         </div>
-      </div>
-      <div className="cv-go">
-        {phase === 'prep' && <Btn v="primary" className="cv-ready" onClick={ready} data-testid="cv-ready" data-pad-default title="Lock your formation and fight (G)">READY<small>{Object.keys(me.board).length === 0 ? 'NO UNITS FIELDED' : `${fielded(me)}/${cap(me)} FIELDED`}</small></Btn>}
-        {phase === 'locked' && <div className="cv-wait" data-testid="cv-locked">FORMATIONS LOCKED</div>}
-        {phase === 'combat' && <div className="cv-ctl"><Btn onClick={() => { const p = !paused; scene?.pause(p); setPaused(p); }} data-testid="cv-ctl-pause">{paused ? 'RESUME' : 'PAUSE'}</Btn><Btn onClick={() => { const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1; setSpeed(n); scene?.setSpeed(n); onSettings({ ...settings, speed: n }); }} data-testid="cv-ctl-speed">SPEED {speed}×</Btn><Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">SKIP</Btn></div>}
-        {phase === 'result' && <div className="cv-wait">ROUND OVER</div>}
-      </div>
-    </footer>
+        <div className="cv-seat foe">
+          <b data-testid="cv-foe-integrity">{foe.integrity}</b>
+          <i className="cv-bar">
+            <u style={{ width: `${(foe.integrity / RULES.integrity) * 100}%` }} />
+          </i>
+          <span className="who">RIVAL</span>
+          <Ico n="integrity" />
+        </div>
+        {layout.compact && (
+          <Btn v="quiet" onClick={() => setMenu('panels')} data-testid="cv-panels-btn" aria-label="Traits, relics and unit details">
+            TRAITS ▾
+          </Btn>
+        )}
+        <Btn v="quiet" className="cv-pause" onClick={() => setMenu('pause')} data-testid="cv-pause" aria-label="Pause menu">
+          ❚❚
+        </Btn>
+      </header>
 
-    {(phase === 'result' || phase === 'over') && result && <ResultCard m={m} r={result} seats={fightLog.seats} phase={phase} onNext={next}/>}
-    {phase === 'over' && <EndCard m={m} seed={seed} onExit={onExit} onAgain={onAgain}/>}
-    {menu === 'panels' && <Modal title="TRAITS, RELICS AND UNITS" wide onClose={() => setMenu(null)}><div className="cv-panels">{sidebars}{rival}</div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu(null)} data-pad-default>DONE</Btn></div></Modal>}
-    {menu === 'pause' && <Modal title="PAUSED" onClose={() => setMenu(null)}><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-testid="cv-resume">RESUME</Btn><Btn onClick={() => setMenu('options')} data-testid="cv-open-options">OPTIONS</Btn><Btn v="danger" onClick={() => setMenu('leave')} data-testid="cv-pause-leave">LEAVE TRIAL</Btn></div></Modal>}
-    {menu === 'options' && <Modal title="OPTIONS" wide onClose={() => setMenu('pause')}><OptionsPanel settings={settings} onChange={s => { onSettings(s); setSpeed(s.speed); }}/><div className="cv-modal-actions"><Btn v="primary" onClick={() => setMenu('pause')} data-pad-default data-testid="cv-options-back">DONE</Btn></div></Modal>}
-    {menu === 'leave' && <Modal title="LEAVE THE TRIAL?" onClose={() => setMenu(null)}><p className="cv-lede">This trial will not be saved. Your other modes are not affected.</p><div className="cv-modal-actions"><Btn v="danger" onClick={onExit} data-testid="cv-leave-yes">LEAVE</Btn><Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-pad-cancel data-testid="cv-leave-no">KEEP PLAYING</Btn></div></Modal>}
-    {phase === 'prep' && onBoard.length === 0 && !pend && <p className="cv-coach" role="status">{me.bench.some(b => b !== null) ? 'Select a unit on your bench, then a cell on your half of the board.' : 'Buy a unit from the shop below to begin.'}</p>}
-    {settings.hints && !layout.tiny && phase === 'prep' && <div className="cv-hints" aria-hidden="true"><kbd>1–5</kbd> buy <kbd>R</kbd> reroll <kbd>E</kbd> train <kbd>L</kbd> lock <kbd>G</kbd> ready <kbd>Esc</kbd> pause</div>}
-  </main>;
+      {!layout.compact && (
+        <aside
+          className="cv-side left"
+          style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }}
+          aria-label="Formation, traits and unit details"
+        >
+          {sidebars}
+        </aside>
+      )}
+      {!layout.compact && (
+        <aside
+          className="cv-side right"
+          style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }}
+          aria-label="Rival, income, doctrines and relics"
+        >
+          {rival}
+        </aside>
+      )}
+
+      <div className="cv-cells" role="group" aria-label="Your half of the board" data-testid="cv-cells">
+        {phase === 'prep' &&
+          NEAR_CELLS.map(id => {
+            const rc2 = proj.rect(id),
+              uid = me.board[id],
+              pc = uid !== undefined ? me.pieces[uid] : null,
+              isSel = uid !== undefined && uid === sel;
+            return (
+              <button
+                key={id}
+                type="button"
+                data-cell={id}
+                data-testid={`cv-cell-${id}`}
+                className={`cv-cellbtn ${isSel ? 'sel' : ''} ${pc ? 'has' : ''}`}
+                style={{ left: rc2.left, top: rc2.top, width: rc2.width, height: rc2.height, clipPath: rc2.clip }}
+                tabIndex={id === cursor ? 0 : -1}
+                aria-label={`Row ${rowOf(id) - 3}, column ${colOf(id) + 1}: ${pc ? `${UNIT[pc.def].name}, rank ${pc.rank}${isSel ? ', selected' : ''}${relicSel !== null ? ', press to equip the selected relic' : ''}` : 'empty'}`}
+                aria-pressed={pc ? isSel : undefined}
+                onClick={() => clickCell(id)}
+                onPointerEnter={() => setHover(id)}
+                onPointerLeave={() => setHover(h0 => (h0 === id ? -1 : h0))}
+                onFocus={() => setCursor(id)}
+                onKeyDown={e => moveCursor(e, id)}
+                onPointerDown={e => {
+                  if (uid !== undefined) startDrag(e, uid);
+                }}
+              />
+            );
+          })}
+      </div>
+
+      {drag && me.pieces[drag.uid] && (
+        <div className="cv-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+          <Portrait def={me.pieces[drag.uid].def} />
+        </div>
+      )}
+      {rdrag && (
+        <div className="cv-ghost relic" style={{ left: rdrag.x, top: rdrag.y }} aria-hidden="true">
+          <RelicIcon id={RELIC[m.relics[rdrag.inst]].id} />
+        </div>
+      )}
+      {flyers.map(f => (
+        <div
+          key={f.id}
+          className="cv-fly"
+          aria-hidden="true"
+          style={{
+            left: f.from.left,
+            top: f.from.top,
+            width: f.from.width,
+            height: f.from.height,
+            ['--dx' as string]: `${f.to.left + f.to.width / 2 - f.from.left - f.from.width / 2}px`,
+            ['--dy' as string]: `${f.to.top + f.to.height / 2 - f.from.top - f.from.height / 2}px`,
+          }}
+        >
+          <Portrait def={f.def} />
+        </div>
+      ))}
+
+      {toast && (
+        <div
+          className={`cv-toast ${toast.bad ? 'bad' : ''}`}
+          style={{ bottom: layout.insets.bottom + 10 }}
+          data-testid="cv-toast"
+          key={toast.n}
+          aria-hidden="true"
+        >
+          {toast.text}
+        </div>
+      )}
+      {banner && (
+        <div className={`cv-banner ${reduced ? 'calm' : ''}`} data-testid="cv-banner" aria-hidden="true">
+          <span>{banner}</span>
+        </div>
+      )}
+      {pend && <ChoiceOverlay pending={pend} onPick={doPick} seconds={prepSeconds(settings) ? Math.max(0, time) : null} />}
+
+      <footer className={`cv-dock ${phase !== 'prep' ? 'folded' : ''}`} style={{ height: layout.insets.bottom }}>
+        <div className="cv-econ" aria-label="Economy">
+          <div className="cv-aether" data-testid="cv-aether" data-value={me.aether}>
+            <Ico n="aether" />
+            <b>{aether}</b>
+            <small>AETHER</small>
+          </div>
+          <div className="cv-acts">
+            <Btn
+              onClick={doXp}
+              why={
+                blocked
+                  ? pend
+                    ? 'Make your choice first.'
+                    : 'Combat has started.'
+                  : me.level >= RULES.maxLevel
+                    ? 'Top level.'
+                    : me.aether < xc
+                      ? `Need ${xc - me.aether} more Aether`
+                      : undefined
+              }
+              data-testid="cv-xp"
+              title={`Buy ${RULES.xpBuy} XP for ${xc} Aether (E)`}
+            >
+              TRAIN <em>{xc}</em>
+            </Btn>
+            <Btn
+              onClick={doReroll}
+              why={blocked ? (pend ? 'Make your choice first.' : 'Combat has started.') : me.aether < rc ? `Need ${rc - me.aether} more Aether` : undefined}
+              data-testid="cv-reroll"
+              title="Reroll the shop (R)"
+              icon={<Ico n="reroll" />}
+            >
+              REROLL <em>{rc === 0 ? 'FREE' : rc}</em>
+            </Btn>
+            <Btn
+              v={me.locked ? 'primary' : 'secondary'}
+              onClick={doLock}
+              why={blocked ? (pend ? 'Make your choice first.' : 'Combat has started.') : undefined}
+              data-testid="cv-lock"
+              aria-pressed={me.locked}
+              title="Keep these offers next round (L)"
+              icon={<Ico n="lock" />}
+            >
+              {me.locked ? 'LOCKED' : 'LOCK'}
+            </Btn>
+          </div>
+        </div>
+        <div className="cv-mid">
+          <div className="cv-bench" role="group" aria-label="Bench">
+            {me.bench.map((uid, i) => {
+              const pc = uid !== null ? me.pieces[uid] : null;
+              return (
+                <div
+                  key={i}
+                  ref={el => {
+                    benchRefs.current[i] = el;
+                  }}
+                  className={`cv-slot ${pc ? 'has' : ''} ${uid === sel ? 'sel' : ''} ${pc && pc.gear.length ? 'geared' : ''}`}
+                  data-bench={i}
+                  data-testid={`cv-bench-${i}`}
+                >
+                  <button
+                    type="button"
+                    aria-label={
+                      pc
+                        ? `Bench ${i + 1}: ${UNIT[pc.def].name}, rank ${pc.rank}${pc.gear.length ? `, ${pc.gear.length} relics` : ''}${uid === sel ? ', selected' : ''}`
+                        : `Bench slot ${i + 1}, empty`
+                    }
+                    aria-pressed={pc ? uid === sel : undefined}
+                    onClick={() => clickBench(i)}
+                    onPointerDown={e => {
+                      if (uid !== null) startDrag(e, uid);
+                    }}
+                  >
+                    {pc ? (
+                      <>
+                        <Portrait def={pc.def} />
+                        <span className="rk" data-rank={pc.rank}>
+                          {'★'.repeat(pc.rank - 1)}
+                        </span>
+                        {pc.gear.length > 0 && (
+                          <span className="gear" aria-hidden="true">
+                            {pc.gear.length}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <i>{i + 1}</i>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <div className="cv-shopwrap" data-sell="" data-sellable={drag ? '1' : '0'}>
+            {drag ? (
+              <div className="cv-selldrop" data-testid="cv-selldrop">
+                DROP HERE TO SELL <b>+{sellValueFor(me, me.pieces[drag.uid])}</b>
+              </div>
+            ) : (
+              <ShopGallery s={me} phase={phase} pending={!!pend} onBuy={doBuy} refs={shopRefs} compact={layout.compact} afford={costFail} />
+            )}
+          </div>
+        </div>
+        <div className="cv-go">
+          {phase === 'prep' && (
+            <Btn v="primary" className="cv-ready" onClick={ready} data-testid="cv-ready" data-pad-default title="Lock your formation and fight (G)">
+              READY<small>{Object.keys(me.board).length === 0 ? 'NO UNITS FIELDED' : `${fielded(me)}/${cap(me)} FIELDED`}</small>
+            </Btn>
+          )}
+          {phase === 'locked' && (
+            <div className="cv-wait" data-testid="cv-locked">
+              FORMATIONS LOCKED
+            </div>
+          )}
+          {phase === 'combat' && (
+            <div className="cv-ctl">
+              <Btn
+                onClick={() => {
+                  const p = !paused;
+                  scene?.pause(p);
+                  setPaused(p);
+                }}
+                data-testid="cv-ctl-pause"
+              >
+                {paused ? 'RESUME' : 'PAUSE'}
+              </Btn>
+              <Btn
+                onClick={() => {
+                  const n = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
+                  setSpeed(n);
+                  scene?.setSpeed(n);
+                  onSettings({ ...settings, speed: n });
+                }}
+                data-testid="cv-ctl-speed"
+              >
+                SPEED {speed}×
+              </Btn>
+              <Btn v="quiet" onClick={() => scene?.skip()} data-testid="cv-ctl-skip">
+                SKIP
+              </Btn>
+            </div>
+          )}
+          {phase === 'result' && <div className="cv-wait">ROUND OVER</div>}
+        </div>
+      </footer>
+
+      {(phase === 'result' || phase === 'over') && result && <ResultCard m={m} r={result} seats={fightLog.seats} phase={phase} onNext={next} />}
+      {phase === 'over' && <EndCard m={m} seed={seed} onExit={onExit} onAgain={onAgain} />}
+      {menu === 'panels' && (
+        <Modal title="TRAITS, RELICS AND UNITS" wide onClose={() => setMenu(null)}>
+          <div className="cv-panels">
+            {sidebars}
+            {rival}
+          </div>
+          <div className="cv-modal-actions">
+            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default>
+              DONE
+            </Btn>
+          </div>
+        </Modal>
+      )}
+      {menu === 'pause' && (
+        <Modal title="PAUSED" onClose={() => setMenu(null)}>
+          <div className="cv-modal-actions">
+            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-testid="cv-resume">
+              RESUME
+            </Btn>
+            <Btn onClick={() => setMenu('options')} data-testid="cv-open-options">
+              OPTIONS
+            </Btn>
+            <Btn v="danger" onClick={() => setMenu('leave')} data-testid="cv-pause-leave">
+              LEAVE TRIAL
+            </Btn>
+          </div>
+        </Modal>
+      )}
+      {menu === 'options' && (
+        <Modal title="OPTIONS" wide onClose={() => setMenu('pause')}>
+          <OptionsPanel
+            settings={settings}
+            onChange={s => {
+              onSettings(s);
+              setSpeed(s.speed);
+            }}
+          />
+          <div className="cv-modal-actions">
+            <Btn v="primary" onClick={() => setMenu('pause')} data-pad-default data-testid="cv-options-back">
+              DONE
+            </Btn>
+          </div>
+        </Modal>
+      )}
+      {menu === 'leave' && (
+        <Modal title="LEAVE THE TRIAL?" onClose={() => setMenu(null)}>
+          <p className="cv-lede">This trial will not be saved. Your other modes are not affected.</p>
+          <div className="cv-modal-actions">
+            <Btn v="danger" onClick={onExit} data-testid="cv-leave-yes">
+              LEAVE
+            </Btn>
+            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-pad-cancel data-testid="cv-leave-no">
+              KEEP PLAYING
+            </Btn>
+          </div>
+        </Modal>
+      )}
+      {phase === 'prep' && onBoard.length === 0 && !pend && (
+        <p className="cv-coach" role="status">
+          {me.bench.some(b => b !== null) ? 'Select a unit on your bench, then a cell on your half of the board.' : 'Buy a unit from the shop below to begin.'}
+        </p>
+      )}
+      {settings.hints && !layout.tiny && phase === 'prep' && (
+        <div className="cv-hints" aria-hidden="true">
+          <kbd>1–5</kbd> buy <kbd>R</kbd> reroll <kbd>E</kbd> train <kbd>L</kbd> lock <kbd>G</kbd> ready <kbd>Esc</kbd> pause
+        </div>
+      )}
+    </main>
+  );
 }
 
 export function Modal({ title, onClose, children, wide = false, badge }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean; badge?: 'pause' | 'leave' }) {
@@ -255,16 +647,76 @@ export function Modal({ title, onClose, children, wide = false, badge }: { title
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
-      if (e.key === 'Tab') { const f = [...ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"], input')].filter(x => x.offsetParent); if (!f.length) return; const i = f.indexOf(document.activeElement as HTMLElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+      if (e.key === 'Tab') {
+        const f = [...ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"], input')].filter(x => x.offsetParent);
+        if (!f.length) return;
+        const i = f.indexOf(document.activeElement as HTMLElement);
+        if (e.shiftKey && i <= 0) {
+          e.preventDefault();
+          f[f.length - 1].focus();
+        } else if (!e.shiftKey && i === f.length - 1) {
+          e.preventDefault();
+          f[0].focus();
+        }
+      }
     };
     window.addEventListener('keydown', k, true); return () => window.removeEventListener('keydown', k, true);
   }, [onClose]);
-  return <div className="cv-scrim" data-pad-root="" onPointerDown={e => { if (e.target === e.currentTarget) onClose(); }}><section className={`cv-modal ${wide ? 'wide' : ''} ${badge ? `badged ${badge}` : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>{badge && <span className="cv-mbadge" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{badge === 'pause' ? <><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></> : <><path d="M10 4.500H6.500A1.500 1.500 0 0 0 5 6v12a1.500 1.500 0 0 0 1.500 1.500H10"/><path d="M14.500 8l4 4-4 4M18.500 12H9.500"/></>}</svg></span>}<h2>{title}</h2>{children}</section></div>;
+  return (
+    <div
+      className="cv-scrim"
+      data-pad-root=""
+      onPointerDown={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <section className={`cv-modal ${wide ? 'wide' : ''} ${badge ? `badged ${badge}` : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+        {badge && (
+          <span className="cv-mbadge" aria-hidden>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              {badge === 'pause' ? (
+                <>
+                  <rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" />
+                  <rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor" />
+                </>
+              ) : (
+                <>
+                  <path d="M10 4.500H6.500A1.500 1.500 0 0 0 5 6v12a1.500 1.500 0 0 0 1.500 1.500H10" />
+                  <path d="M14.500 8l4 4-4 4M18.500 12H9.500" />
+                </>
+              )}
+            </svg>
+          </span>
+        )}
+        <h2>{title}</h2>
+        {children}
+      </section>
+    </div>
+  );
 }
 
 function ResultCard({ m, r, seats, phase, onNext }: { m: Match; r: BattleResult; seats: ViewUnit[]; phase: UiPhase; onNext: () => void }) {
   const L = m.last!, you = L.winner === 0 ? 'win' : L.winner === 1 ? 'loss' : 'draw', mine = seats.filter(s => s.side === 0), foes = seats.filter(s => s.side === 1), maxDealt = Math.max(1, ...seats.map(s => r.tally[s.uid]?.dealt ?? 0));
-  const n = L.kind === 'neutral' ? neutralFor(L.round) : null, row = (s: ViewUnit) => { const t = r.tally[s.uid], alive = r.survivors.includes(s.uid), d = defOf(s.def); return <li key={s.uid} className={alive ? '' : 'ko'}><Portrait def={s.def}/><span className="n">{d.name}{!alive && <em> fell</em>}</span><i className="bar"><u style={{ width: `${(t?.dealt ?? 0) / maxDealt * 100}%` }}/></i><b>{t?.dealt ?? 0}</b>{(t?.healed ?? 0) > 0 && <small>+{t.healed} healed</small>}</li>; };
+  const n = L.kind === 'neutral' ? neutralFor(L.round) : null,
+    row = (s: ViewUnit) => {
+      const t = r.tally[s.uid],
+        alive = r.survivors.includes(s.uid),
+        d = defOf(s.def);
+      return (
+        <li key={s.uid} className={alive ? '' : 'ko'}>
+          <Portrait def={s.def} />
+          <span className="n">
+            {d.name}
+            {!alive && <em> fell</em>}
+          </span>
+          <i className="bar">
+            <u style={{ width: `${((t?.dealt ?? 0) / maxDealt) * 100}%` }} />
+          </i>
+          <b>{t?.dealt ?? 0}</b>
+          {(t?.healed ?? 0) > 0 && <small>+{t.healed} healed</small>}
+        </li>
+      );
+    };
   const last = m.round >= m.roundCap || m.seats[0].integrity - L.damage[0] <= 0 || m.seats[1].integrity - L.damage[1] <= 0, gain = L.income[0] ?? 0;
   return <section className={`cv-result ${you}`} role="region" aria-label="Round result" data-testid="cv-result" data-outcome={you} data-kind={L.kind}>
     <header><strong>{you === 'win' ? 'VICTORY' : you === 'loss' ? 'DEFEAT' : 'DRAW'}</strong><small>{n ? `${n.name} · ` : ''}{r.reason === 'cap' ? 'Time ran out: decided by remaining health' : r.reason === 'draw' ? 'Nothing left standing on either side' : `Round ${L.round} · ${(r.ticks / 20).toFixed(1)} s`}</small></header>

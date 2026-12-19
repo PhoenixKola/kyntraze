@@ -4,7 +4,8 @@ import { RIVAL_IDS, type RivalId } from '../nemesis/types';
 export interface BossDef {
   id: BossKind; name: string; title: string; hp: number; radius: number; speed: number; contact: number; contactRange: number;
   intro: number; phaseAt: number; phaseT: number; cooldown: [number, number]; windupScale: [number, number]; exposedBonus: number; rewardOrbs: number; rewardXp: number; deathT: number;
-  /** B22: damage multiplier while the boss is NOT exposed (armour); 1 = classic bosses, unchanged */ armor?: number; /** B22: extra phase thresholds (fraction of hp) after phaseAt, e.g. the Sovereign's third phase */ phaseAt2?: number; /** B22: arena the boss belongs to / is staged in (undefined = any) */ home?: string; /** B22: music/arena colour accent for HUD + procedural body */ accent?: string; /** B22: marks a boss that is built from several authoritative parts */ parts?: number;
+  /** B22: damage multiplier while the boss is NOT exposed (armour); 1 = classic bosses, unchanged */
+  armor?: number; /** B22: extra phase thresholds (fraction of hp) after phaseAt, e.g. the Sovereign's third phase */ phaseAt2?: number; /** B22: arena the boss belongs to / is staged in (undefined = any) */ home?: string; /** B22: music/arena colour accent for HUD + procedural body */ accent?: string; /** B22: marks a boss that is built from several authoritative parts */ parts?: number;
 }
 const rivalDef = (id: RivalId): BossDef => { const r = RIVALS[id]; return { id, name: r.name, title: r.title, hp: r.hp, radius: r.radius, speed: r.ai.speed, contact: 0, contactRange: 0, intro: 2.2, phaseAt: r.phaseAt[0], phaseAt2: r.phaseAt[1], phaseT: 1.2, cooldown: [1, 1], windupScale: [1, 1], exposedBonus: 0.35, rewardOrbs: 10, rewardXp: 8, deathT: 2.2 }; };
 export const BOSSES: Record<BossKind, BossDef> = {

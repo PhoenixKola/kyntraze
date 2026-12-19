@@ -63,7 +63,19 @@ describe('Tactics roster content', () => {
 describe('Tactics presentation coverage', () => {
   const manifest = (hero: string, f: number) => JSON.parse(readFileSync(`public/art/${f ? `${hero}-f${f}` : hero}/east/manifest.json`, 'utf8')) as { frame_width: number; frame_height: number; animations: Record<string, { sheet: string; frames: number; frame_width?: number; frame_height?: number }> };
   it('every hero ability has choreography whose clips exist on that form’s sheets', () => {
-    for (const { hero, form } of KITS) { const m = manifest(hero, form.id); for (const id of form.abilities.filter(strikes)) { const c = CHOREO[id]; expect(c, id).toBeDefined(); for (const clip of c.clips) { expect(m.animations[clip], `${id}: ${hero} f${form.id} lacks ${clip}`).toBeDefined(); expect(existsSync(`public/art/${form.id ? `${hero}-f${form.id}` : hero}/east/${m.animations[clip].sheet}`)).toBe(true); } } for (const clip of ['Idle', 'Run', 'Hurt', 'Death', 'Dash']) expect(m.animations[clip], `${hero} f${form.id} ${clip}`).toBeDefined(); if (form.id) expect(m.animations.Transform, `${hero} f${form.id} Transform`).toBeDefined(); }
+    for (const { hero, form } of KITS) {
+      const m = manifest(hero, form.id);
+      for (const id of form.abilities.filter(strikes)) {
+        const c = CHOREO[id];
+        expect(c, id).toBeDefined();
+        for (const clip of c.clips) {
+          expect(m.animations[clip], `${id}: ${hero} f${form.id} lacks ${clip}`).toBeDefined();
+          expect(existsSync(`public/art/${form.id ? `${hero}-f${form.id}` : hero}/east/${m.animations[clip].sheet}`)).toBe(true);
+        }
+      }
+      for (const clip of ['Idle', 'Run', 'Hurt', 'Death', 'Dash']) expect(m.animations[clip], `${hero} f${form.id} ${clip}`).toBeDefined();
+      if (form.id) expect(m.animations.Transform, `${hero} f${form.id} Transform`).toBeDefined();
+    }
   });
   it('every effect texture, status prop, reveal and icon exists on disk', () => {
     const keys = fxKeysFor(HERO_IDS, KITS.flatMap(k => k.form.abilities));
@@ -146,7 +158,21 @@ describe('signature mechanics', () => {
     for (let i = 0; i < 2; i++) { again(s, a); foeStrikes(s, t, a, STD); } expect(ev(s, 'hit').filter(h => h.det === 'prison' && h.target === t.id)).toHaveLength(1); expect(effSpd(t)).toBeCloseTo(spd);
   });
   it('an Oath Mark detonates after its fuse and grows with the damage taken meanwhile', () => {
-    const run = (extra: boolean) => { const { s, a, foes } = stage('vex'); const t = foes[0]; submit(s, { ability: 'vex_r0' }); expect(t.statuses.find(x => x.id === 'oath')?.stacks).toBe(2); if (extra) { again(s, a); submit(s, { ability: 'vex_attack0', target: t.id }); } for (let i = 0; i < 2; i++) { again(s, a); foeStrikes(s, t, a, STD); } return ev(s, 'hit').filter(h => h.det === 'oath' && h.target === t.id); };
+    const run = (extra: boolean) => {
+      const { s, a, foes } = stage('vex');
+      const t = foes[0];
+      submit(s, { ability: 'vex_r0' });
+      expect(t.statuses.find(x => x.id === 'oath')?.stacks).toBe(2);
+      if (extra) {
+        again(s, a);
+        submit(s, { ability: 'vex_attack0', target: t.id });
+      }
+      for (let i = 0; i < 2; i++) {
+        again(s, a);
+        foeStrikes(s, t, a, STD);
+      }
+      return ev(s, 'hit').filter(h => h.det === 'oath' && h.target === t.id);
+    };
     const plain = run(false), fed = run(true); expect(plain).toHaveLength(1); expect(fed).toHaveLength(1); expect(fed[0].dmg).toBeGreaterThan(plain[0].dmg);
   });
   it('Parry Halo softens the next attack and ripostes once, harder on a perfect parry', () => {
@@ -201,7 +227,13 @@ describe('parties', () => {
     const s = createBattle('patrol', 1, { party: ['sora', 'vex', 'ren'] }); expect(s.actors.filter(a => a.side === 'hero').map(a => [a.id, a.defId])).toEqual([['h0', 'ren'], ['h1', 'vex'], ['h2', 'sora']]);
   });
   it('scales every encounter with party size, within four foes', () => {
-    for (const enc of Object.values(ENCOUNTERS)) { const hp = [1, 2, 3].map(n => createBattle(enc.id, 1, { party: HERO_IDS.slice(0, n) }).actors.filter(a => a.side === 'enemy')); expect(hp.every(f => f.filter(a => !a.partOf).length <= 4 && f.length <= RULES.foeCap)).toBe(true); const total = hp.map(f => f.reduce((t, a) => t + a.maxHp, 0)); expect(total[1]).toBeGreaterThan(total[0]); expect(total[2]).toBeGreaterThan(total[1]); }
+    for (const enc of Object.values(ENCOUNTERS)) {
+      const hp = [1, 2, 3].map(n => createBattle(enc.id, 1, { party: HERO_IDS.slice(0, n) }).actors.filter(a => a.side === 'enemy'));
+      expect(hp.every(f => f.filter(a => !a.partOf).length <= 4 && f.length <= RULES.foeCap)).toBe(true);
+      const total = hp.map(f => f.reduce((t, a) => t + a.maxHp, 0));
+      expect(total[1]).toBeGreaterThan(total[0]);
+      expect(total[2]).toBeGreaterThan(total[1]);
+    }
   });
   it('foes aim at the front more often than the back', () => {
     const count: Record<string, number> = {}; for (let seed = 1; seed < 400; seed++) { const s = createBattle('patrol', seed, { party: ['kai', 'vex', 'sora'] }); for (const e of s.actors) if (e.side === 'enemy' && e.intent && e.intent.targets.length === 1 && ABILITIES[e.intent.ability].pick === 'random') count[e.intent.targets[0]] = (count[e.intent.targets[0]] ?? 0) + 1; }

@@ -112,7 +112,16 @@ describe('B65 Astra: shipped art honours the manifest contract', () => {
   const roots = ['astra', 'astra-f1', 'astra-f2'], dirs = ['south', 'east', 'north', 'west'] as const;
   it('every form folder and direction has a complete, valid manifest and every sheet exists', () => {
     const p = renderProfileOf('astra'); expect(p).toBeTruthy();
-    roots.forEach((r, stage) => { for (const d of dirs) { const m = JSON.parse(readFileSync(`public/art/${r}/${d}/manifest.json`, 'utf8')); parseProfileManifest(m, d, p!, stage); for (const [n, a] of Object.entries(m.animations) as [string, { sheet: string; frames: number; frame_width: number }][]) { expect(existsSync(`public/art/${r}/${d}/${a.sheet}`), `${r}/${d}/${n}`).toBe(true); expect(a.frames * a.frame_width, `${r}/${d}/${n} sheet width`).toBeLessThanOrEqual(4096); } } });
+    roots.forEach((r, stage) => {
+      for (const d of dirs) {
+        const m = JSON.parse(readFileSync(`public/art/${r}/${d}/manifest.json`, 'utf8'));
+        parseProfileManifest(m, d, p!, stage);
+        for (const [n, a] of Object.entries(m.animations) as [string, { sheet: string; frames: number; frame_width: number }][]) {
+          expect(existsSync(`public/art/${r}/${d}/${a.sheet}`), `${r}/${d}/${n}`).toBe(true);
+          expect(a.frames * a.frame_width, `${r}/${d}/${n} sheet width`).toBeLessThanOrEqual(4096);
+        }
+      }
+    });
   });
   it('ships no stray files: every sheet in the folders is named by its manifest (no fixtures, aliases or leftovers)', () => {
     for (const r of roots) for (const d of dirs) { const m = JSON.parse(readFileSync(`public/art/${r}/${d}/manifest.json`, 'utf8')); const named = new Set(Object.values(m.animations as Record<string, { sheet: string }>).map(a => a.sheet.replace('sheets/', ''))); expect(readdirSync(`public/art/${r}/${d}/sheets`).sort()).toEqual([...named].sort()); }

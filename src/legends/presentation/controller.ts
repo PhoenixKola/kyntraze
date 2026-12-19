@@ -62,121 +62,364 @@ export function describe(e: GameEvent, snap: Snap): string {
 
 /** An online friend duel. The view and events are already seen from seat 0; `submit` sends a typed intent and returns an error text if it cannot be sent. */
 export interface Remote { start: { view: View; events: GameEvent[] }; submit(a: Action): string | null; foe: string }
-export interface Options { /** how hard the opponent thinks */ tier?: Tier; /** an authored lesson: its position, its opponent and its steps */ lesson?: Lesson; /** a practice scenario's starting position */ setup?: () => Fixture; autoplayDelay?: number; onOver?: (state: State) => void; /** the other side's deck; chosen from the seed when left out */ opponent?: string; /** the unlock-all demonstration duel */ showcase?: boolean; /** all cards, no rewards */ practice?: boolean; /** the unassisted graduation duel: hints stay off */ graduation?: boolean; /** a practice-lab duel: it keeps its own speed */ lab?: boolean; /** a Fractured Paths encounter (B50) */ adventure?: Adventure; /** an online friend duel (B51): the server is the table, this controller only shows it and sends intents */ remote?: Remote }
+export interface Options {
+  /** how hard the opponent thinks */ tier?: Tier;
+  /** an authored lesson: its position, its opponent and its steps */ lesson?: Lesson;
+  /** a practice scenario's starting position */ setup?: () => Fixture;
+  autoplayDelay?: number;
+  onOver?: (state: State) => void;
+  /** the other side's deck; chosen from the seed when left out */ opponent?: string;
+  /** the unlock-all demonstration duel */ showcase?: boolean;
+  /** all cards, no rewards */ practice?: boolean;
+  /** the unassisted graduation duel: hints stay off */ graduation?: boolean;
+  /** a practice-lab duel: it keeps its own speed */ lab?: boolean;
+  /** a Fractured Paths encounter (B50) */ adventure?: Adventure;
+  /** an online friend duel (B51): the server is the table, this controller only shows it and sends intents */ remote?: Remote;
+}
 export class DuelController {
-  state: State; readonly record: Record1; shown: Snap; view: View; version = 0; busy = true; over = false; readonly log: string[] = []; reveal: Reveal | null = null; lastPass: Side | null = null; notice = ''; cue: Cue | null = null;
-  private stage: Stage | null = null; private queue: GameEvent[] = []; private listeners = new Set<() => void>(); private timer = 0; private dead = false; private playing = false; private skipping = false; private keys = 0; private reported = false;
-  readonly opponent: string; readonly tier: Tier; /** the lesson being taught, if any */ readonly run: LessonRun | null; /** what the opponent is doing, for the thinking status */ thought = ''; /** identifies this duel so it can only ever be rewarded once */ readonly matchId: string; /** your heroes that reached their highest form */ readonly topped = new Set<HeroId>(); /** what the finished duel paid, for the result panel */ rewards: string[] = [];
-  /** online only: how the server ended the duel, the last clock it published, and whether the link to the server is up */ endInfo: EndInfo | null = null; clock: ClockInfo | null = null; clockAt = 0; link: 'ok' | 'reconnecting' | 'lost' = 'ok'; foeLink = true; streak = 0;
-  constructor(readonly deck: Deck, readonly seed: number, public settings: Settings, readonly options: Options = {}) {
-    const rest = DECKS.filter(d => d.id !== deck.id); this.opponent = options.adventure?.id ?? options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
-    this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`; this.tier = options.tier ?? settings.tier ?? 'adept'; this.run = options.lesson ? new LessonRun(options.lesson) : null;
+  state: State;
+  readonly record: Record1;
+  shown: Snap;
+  view: View;
+  version = 0;
+  busy = true;
+  over = false;
+  readonly log: string[] = [];
+  reveal: Reveal | null = null;
+  lastPass: Side | null = null;
+  notice = '';
+  cue: Cue | null = null;
+  private stage: Stage | null = null;
+  private queue: GameEvent[] = [];
+  private listeners = new Set<() => void>();
+  private timer = 0;
+  private dead = false;
+  private playing = false;
+  private skipping = false;
+  private keys = 0;
+  private reported = false;
+  readonly opponent: string;
+  readonly tier: Tier;
+  /** the lesson being taught, if any */ readonly run: LessonRun | null;
+  /** what the opponent is doing, for the thinking status */ thought = '';
+  /** identifies this duel so it can only ever be rewarded once */ readonly matchId: string;
+  /** your heroes that reached their highest form */ readonly topped = new Set<HeroId>();
+  /** what the finished duel paid, for the result panel */ rewards: string[] = [];
+  /** online only: how the server ended the duel, the last clock it published, and whether the link to the server is up */ endInfo: EndInfo | null = null;
+  clock: ClockInfo | null = null;
+  clockAt = 0;
+  link: 'ok' | 'reconnecting' | 'lost' = 'ok';
+  foeLink = true;
+  streak = 0;
+  constructor(
+    readonly deck: Deck,
+    readonly seed: number,
+    public settings: Settings,
+    readonly options: Options = {},
+  ) {
+    const rest = DECKS.filter(d => d.id !== deck.id);
+    this.opponent = options.adventure?.id ?? options.opponent ?? rest[seed % rest.length].id; // a random opponent is always a starter deck
+    this.matchId = `m${Date.now().toString(36)}-${seed.toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`;
+    this.tier = options.tier ?? settings.tier ?? 'adept';
+    this.run = options.lesson ? new LessonRun(options.lesson) : null;
     const fixed = options.lesson?.stage() ?? options.setup?.();
     if (options.remote) {
-      const st = options.remote.start; this.state = null as unknown as State; this.record = { seed: 0, decks: [[], []], rules: RULES.version, content: CONTENT_VERSION, actions: [] }; this.view = st.view; this.shown = st.events[st.events.length - 1].snap; this.queue.push(...st.events);
+      const st = options.remote.start;
+      this.state = null as unknown as State;
+      this.record = { seed: 0, decks: [[], []], rules: RULES.version, content: CONTENT_VERSION, actions: [] };
+      this.view = st.view;
+      this.shown = st.events[st.events.length - 1].snap;
+      this.queue.push(...st.events);
     } else if (fixed) {
       // an authored position: shown as it stands, with no opening to play out
-      this.state = fixed.state; this.record = { seed, decks: fixed.decks, rules: RULES.version, content: CONTENT_VERSION, actions: [] }; this.shown = snapshot(fixed.state); this.view = viewFor(fixed.state, YOU); this.busy = false;
+      this.state = fixed.state;
+      this.record = { seed, decks: fixed.decks, rules: RULES.version, content: CONTENT_VERSION, actions: [] };
+      this.shown = snapshot(fixed.state);
+      this.view = viewFor(fixed.state, YOU);
+      this.busy = false;
     } else {
-      const adv = options.adventure, decks: [string[], string[]] = [deckCards(deck), adv ? adv.foe : deckCards(deckById(this.opponent))], showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
-      const m = createMatch({ seed, decks, showcase, pve: adv?.pve }); this.state = m.state; this.record = { seed, decks, showcase, ...(adv ? { pve: adv.pve } : {}), rules: RULES.version, content: CONTENT_VERSION, actions: [] };
-      this.shown = m.events[m.events.length - 1].snap; this.view = viewFor(m.state, YOU); this.queue.push(...m.events);
+      const adv = options.adventure,
+        decks: [string[], string[]] = [deckCards(deck), adv ? adv.foe : deckCards(deckById(this.opponent))],
+        showcase: [boolean, boolean] | undefined = options.showcase ? [true, false] : undefined;
+      const m = createMatch({ seed, decks, showcase, pve: adv?.pve });
+      this.state = m.state;
+      this.record = { seed, decks, showcase, ...(adv ? { pve: adv.pve } : {}), rules: RULES.version, content: CONTENT_VERSION, actions: [] };
+      this.shown = m.events[m.events.length - 1].snap;
+      this.view = viewFor(m.state, YOU);
+      this.queue.push(...m.events);
     }
     this.run?.settle(this.view);
   }
-  subscribe = (f: () => void) => { this.listeners.add(f); return () => { this.listeners.delete(f); }; };
-  touch() { this.version++; this.listeners.forEach(f => f()); }
+  subscribe = (f: () => void) => {
+    this.listeners.add(f);
+    return () => {
+      this.listeners.delete(f);
+    };
+  };
+  touch() {
+    this.version++;
+    this.listeners.forEach(f => f());
+  }
   /** The stage is ready: show where things stand and carry on. */
-  attach(stage: Stage) { if (this.dead) return; this.stage = stage; stage.reset(this.shown); void this.pump(); }
-  detach(stage: Stage) { if (this.stage === stage) this.stage = null; }
+  attach(stage: Stage) {
+    if (this.dead) return;
+    this.stage = stage;
+    stage.reset(this.shown);
+    void this.pump();
+  }
+  detach(stage: Stage) {
+    if (this.stage === stage) this.stage = null;
+  }
   /** Only for tests and the board preview: replaces the position outright. */
-  load(state: State) { window.clearTimeout(this.timer); this.state = state; this.queue = []; this.view = viewFor(state, YOU); this.shown = snapshot(state); this.busy = false; this.playing = false; this.skipping = false; this.stage?.reset(this.shown); this.touch(); void this.pump(); }
+  load(state: State) {
+    window.clearTimeout(this.timer);
+    this.state = state;
+    this.queue = [];
+    this.view = viewFor(state, YOU);
+    this.shown = snapshot(state);
+    this.busy = false;
+    this.playing = false;
+    this.skipping = false;
+    this.stage?.reset(this.shown);
+    this.touch();
+    void this.pump();
+  }
   /** waiting on the opponent's choice, with nothing left to show */
-  get thinking() { return !this.options.remote && this.busy && !this.playing && !this.over && this.state.priority === THEM; }
+  get thinking() {
+    return !this.options.remote && this.busy && !this.playing && !this.over && this.state.priority === THEM;
+  }
   /** Online, control never waits for pictures: you may act the moment the server says it is your decision. */
-  get canAct() { if (this.options.remote) return !this.over && !this.endInfo && this.view.phase !== 'over' && (this.view.phase === 'mulligan' ? !this.view.players[YOU].mulliganed : this.view.priority === YOU); return !this.busy && !this.over && (this.state.phase === 'mulligan' ? !this.state.players[YOU].mulliganed : this.state.priority === YOU); }
+  get canAct() {
+    if (this.options.remote)
+      return (
+        !this.over &&
+        !this.endInfo &&
+        this.view.phase !== 'over' &&
+        (this.view.phase === 'mulligan' ? !this.view.players[YOU].mulliganed : this.view.priority === YOU)
+      );
+    return !this.busy && !this.over && (this.state.phase === 'mulligan' ? !this.state.players[YOU].mulliganed : this.state.priority === YOU);
+  }
   act(a: Action): string | null {
     const remote = this.options.remote;
     if (remote) {
-      if (!this.canAct && a.type !== 'concede') return 'Wait for your turn'; const why = a.type === 'concede' ? null : problem(this.view, a); if (why) { this.notice = why; this.touch(); return why; }
-      this.skip(); this.notice = ''; const err = remote.submit(a); if (err) { this.notice = err; this.touch(); } return err;
+      if (!this.canAct && a.type !== 'concede') return 'Wait for your turn';
+      const why = a.type === 'concede' ? null : problem(this.view, a);
+      if (why) {
+        this.notice = why;
+        this.touch();
+        return why;
+      }
+      this.skip();
+      this.notice = '';
+      const err = remote.submit(a);
+      if (err) {
+        this.notice = err;
+        this.touch();
+      }
+      return err;
     }
     if (!this.canAct && a.type !== 'concede') return 'Wait for the table';
     if (this.run && !this.run.finished) {
       const why = problem(this.view, a) ?? this.run.check(a, this.view);
-      if (why) { if (problem(this.view, a)) this.run.tried(why); this.notice = why; this.touch(); return why; }
+      if (why) {
+        if (problem(this.view, a)) this.run.tried(why);
+        this.notice = why;
+        this.touch();
+        return why;
+      }
     }
     return this.apply(a);
   }
   /** The rules refused a hand card the player tried to play: a lesson may be waiting for exactly that. */
-  refuse(reason: string, card?: string) { this.notice = reason; if (this.run && !this.run.finished) { this.run.tried(reason, card); this.run.settle(this.view); } this.touch(); }
+  refuse(reason: string, card?: string) {
+    this.notice = reason;
+    if (this.run && !this.run.finished) {
+      this.run.tried(reason, card);
+      this.run.settle(this.view);
+    }
+    this.touch();
+  }
   /** "Show me": play the current lesson step for the player. */
   demo(): string | null {
-    const run = this.run; if (!run || run.finished || this.busy || this.over) return 'Wait for the table';
-    const s = run.step; run.assisted++;
-    if (s.kind === 'try') { this.refuse('That card costs more energy than you have.', s.card); return null; }
-    if (s.kind === 'read') { run.next(); run.settle(this.view); this.touch(); return null; }
-    if (s.kind === 'ask') { const q = s.quiz!(this.view); run.choose(q.correct, this.view); this.touch(); return null; }
+    const run = this.run;
+    if (!run || run.finished || this.busy || this.over) return 'Wait for the table';
+    const s = run.step;
+    run.assisted++;
+    if (s.kind === 'try') {
+      this.refuse('That card costs more energy than you have.', s.card);
+      return null;
+    }
+    if (s.kind === 'read') {
+      run.next();
+      run.settle(this.view);
+      this.touch();
+      return null;
+    }
+    if (s.kind === 'ask') {
+      const q = s.quiz!(this.view);
+      run.choose(q.correct, this.view);
+      this.touch();
+      return null;
+    }
     if (s.kind === 'do' && s.demo) return this.apply(s.demo(this.view));
     return null;
   }
   /** lesson controls */
-  choose(i: number) { this.run?.choose(i, this.view); this.touch(); }
-  proceed() { const r = this.run; if (!r) return; if (r.step.kind === 'read') r.next(); else r.continueAsked(); r.settle(this.view); this.touch(); }
+  choose(i: number) {
+    this.run?.choose(i, this.view);
+    this.touch();
+  }
+  proceed() {
+    const r = this.run;
+    if (!r) return;
+    if (r.step.kind === 'read') r.next();
+    else r.continueAsked();
+    r.settle(this.view);
+    this.touch();
+  }
   /** Online: the server accepted something. The view is true at once; the events are shown in order, and a backlog is skipped rather than made to wait. */
   receive(view: View, events: GameEvent[], clock?: ClockInfo) {
-    if (this.dead) return; this.view = view; this.notice = ''; if (clock) this.setClock(clock); this.queue.push(...events); this.busy = true; this.touch();
-    if (this.playing && this.queue.length > 14) this.skip(); void this.pump();
+    if (this.dead) return;
+    this.view = view;
+    this.notice = '';
+    if (clock) this.setClock(clock);
+    this.queue.push(...events);
+    this.busy = true;
+    this.touch();
+    if (this.playing && this.queue.length > 14) this.skip();
+    void this.pump();
   }
   /** Online: the server restated the table (reconnect or a clock change). A different revision means pictures can no longer be trusted, so the stage is reset to the truth. */
   resync(view: View, snap: Snap, clock?: ClockInfo) {
-    if (this.dead) return; if (clock) this.setClock(clock); if (/^Reconnecting/.test(this.notice)) this.notice = '';
-    if (view.revision !== this.view.revision || view.phase !== this.view.phase) { window.clearTimeout(this.timer); this.queue = []; this.view = view; this.shown = snap; this.reveal = null; this.stage?.reset(snap); this.busy = false; this.playing = false; }
-    this.touch(); void this.pump();
+    if (this.dead) return;
+    if (clock) this.setClock(clock);
+    if (/^Reconnecting/.test(this.notice)) this.notice = '';
+    if (view.revision !== this.view.revision || view.phase !== this.view.phase) {
+      window.clearTimeout(this.timer);
+      this.queue = [];
+      this.view = view;
+      this.shown = snap;
+      this.reveal = null;
+      this.stage?.reset(snap);
+      this.busy = false;
+      this.playing = false;
+    }
+    this.touch();
+    void this.pump();
   }
-  setClock(c: ClockInfo) { this.clock = c; this.clockAt = Date.now(); this.touch(); }
+  setClock(c: ClockInfo) {
+    this.clock = c;
+    this.clockAt = Date.now();
+    this.touch();
+  }
   /** Online: the server has ended the duel (including endings the rules alone never produce). */
-  finish(view: View, end: EndInfo) { if (this.dead) return; this.view = view; this.endInfo = end; this.touch(); void this.pump(); this.next(); }
+  finish(view: View, end: EndInfo) {
+    if (this.dead) return;
+    this.view = view;
+    this.endInfo = end;
+    this.touch();
+    void this.pump();
+    this.next();
+  }
   private apply(a: Action): string | null {
-    const r = applyAction(this.state, a); if (!r.ok) { this.notice = r.error; this.touch(); return r.error; }
-    for (const e of r.events) if (e.type === 'awaken' && e.side === YOU) { const c = CARD[e.card]; if (c.stage === TOP[c.hero!]) this.topped.add(c.hero!); }
+    const r = applyAction(this.state, a);
+    if (!r.ok) {
+      this.notice = r.error;
+      this.touch();
+      return r.error;
+    }
+    for (const e of r.events)
+      if (e.type === 'awaken' && e.side === YOU) {
+        const c = CARD[e.card];
+        if (c.stage === TOP[c.hero!]) this.topped.add(c.hero!);
+      }
     this.run?.record(a, r.events, a.side === YOU);
-    window.clearTimeout(this.timer); this.notice = ''; this.state = r.state; this.record.actions.push(a); this.view = viewFor(r.state, YOU); this.busy = true; this.queue.push(...eventsFor(r.events, YOU)); this.touch(); void this.pump(); return null;
+    window.clearTimeout(this.timer);
+    this.notice = '';
+    this.state = r.state;
+    this.record.actions.push(a);
+    this.view = viewFor(r.state, YOU);
+    this.busy = true;
+    this.queue.push(...eventsFor(r.events, YOU));
+    this.touch();
+    void this.pump();
+    return null;
   }
   /** Skip the pictures of everything already decided. */
-  skip() { if (this.playing) { this.skipping = true; this.stage?.skip(); } }
+  skip() {
+    if (this.playing) {
+      this.skipping = true;
+      this.stage?.skip();
+    }
+  }
   private async pump() {
     if (this.playing || this.dead || !this.stage) return;
-    this.playing = true; this.busy = true;
+    this.playing = true;
+    this.busy = true;
     while (this.queue.length && !this.dead) {
-      const e = this.queue.shift()!, before = this.shown, line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap);
-      if (line) { this.log.push(line); if (this.log.length > 60) this.log.shift(); }
-      if (e.type === 'pass') this.lastPass = e.side; else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse') this.lastPass = null;
+      const e = this.queue.shift()!,
+        before = this.shown,
+        line = describe(e, e.type === 'death' || e.type === 'return' ? before : e.snap);
+      if (line) {
+        this.log.push(line);
+        if (this.log.length > 60) this.log.shift();
+      }
+      if (e.type === 'pass') this.lastPass = e.side;
+      else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse') this.lastPass = null;
       const live = !this.skipping && this.settings.speed !== 'instant';
       if (e.type === 'play' && live) this.reveal = { card: e.inst.card, side: e.side, key: ++this.keys, label: e.side === THEM ? 'OPPONENT PLAYS' : '' };
-      if ((e.type === 'awaken' || e.type === 'fuse') && live) this.reveal = { card: e.card, side: e.side, key: ++this.keys, label: `${e.side === YOU ? 'YOUR' : 'ENEMY'} ${e.type === 'fuse' ? 'OVERDRIVE' : 'AWAKENING'}` };
+      if ((e.type === 'awaken' || e.type === 'fuse') && live)
+        this.reveal = {
+          card: e.card,
+          side: e.side,
+          key: ++this.keys,
+          label: `${e.side === YOU ? 'YOUR' : 'ENEMY'} ${e.type === 'fuse' ? 'OVERDRIVE' : 'AWAKENING'}`,
+        };
       if (live && this.options.adventure) {
-        if (e.type === 'arrive') this.cue = { key: ++this.keys, kind: 'arrive', title: e.name.toUpperCase(), text: `${CARD[e.card].name} enters`, boss: this.options.adventure.pve.boss };
+        if (e.type === 'arrive')
+          this.cue = {
+            key: ++this.keys,
+            kind: 'arrive',
+            title: e.name.toUpperCase(),
+            text: `${CARD[e.card].name} enters`,
+            boss: this.options.adventure.pve.boss,
+          };
         else if (e.type === 'phase') this.cue = { key: ++this.keys, kind: 'phase', title: e.name, text: e.text, boss: this.options.adventure.pve.boss };
-        else if (e.type === 'outcome' && e.outcome.winner === YOU) this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name.toUpperCase(), text: '', boss: this.options.adventure.pve.boss };
+        else if (e.type === 'outcome' && e.outcome.winner === YOU)
+          this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name.toUpperCase(), text: '', boss: this.options.adventure.pve.boss };
       }
-      if (e.type === 'resolve' || e.type === 'summon' || e.type === 'equip' || e.type === 'field' || e.type === 'round' || e.type === 'pass') this.reveal = null;
+      if (e.type === 'resolve' || e.type === 'summon' || e.type === 'equip' || e.type === 'field' || e.type === 'round' || e.type === 'pass')
+        this.reveal = null;
       // the new numbers appear once the picture has landed; things that must exist first appear at once
       if (e.type === 'summon' || e.type === 'attack' || e.type === 'block' || e.type === 'cast' || e.type === 'round' || e.type === 'play') this.shown = e.snap;
       this.touch();
-      const shownStage = this.stage; if (shownStage && !this.skipping) await shownStage.show(e, before); else shownStage?.sync(e.snap);
-      this.shown = e.snap; this.touch();
+      const shownStage = this.stage;
+      if (shownStage && !this.skipping) await shownStage.show(e, before);
+      else shownStage?.sync(e.snap);
+      this.shown = e.snap;
+      this.touch();
     }
-    this.playing = false; this.skipping = false; this.reveal = null;
+    this.playing = false;
+    this.skipping = false;
+    this.reveal = null;
     if (this.dead) return;
-    this.stage?.sync(this.shown); this.run?.settle(this.view); this.next();
+    this.stage?.sync(this.shown);
+    this.run?.settle(this.view);
+    this.next();
   }
   /** The opponent's choice, made from its own view alone (or by the lesson's script). */
   private foeChoice(): { action: Action; note: string; nodes: number } {
-    const v = viewFor(this.state, THEM), lesson = this.options.lesson;
+    const v = viewFor(this.state, THEM),
+      lesson = this.options.lesson;
     if (lesson) {
-      const scripted = lesson.foe?.(v); if (scripted) return { action: scripted, note: '', nodes: 0 };
-      const action: Action = v.phase === 'mulligan' ? { type: 'mulligan', side: THEM, cards: [] } : v.phase === 'block' ? { type: 'block', side: THEM, blocks: [] } : { type: 'pass', side: THEM };
+      const scripted = lesson.foe?.(v);
+      if (scripted) return { action: scripted, note: '', nodes: 0 };
+      const action: Action =
+        v.phase === 'mulligan'
+          ? { type: 'mulligan', side: THEM, cards: [] }
+          : v.phase === 'block'
+            ? { type: 'block', side: THEM, blocks: [] }
+            : { type: 'pass', side: THEM };
       return { action, note: '', nodes: 0 };
     }
     return think(v, { tier: this.tier, seed: this.seed * 7 + 1, deck: this.options.adventure?.foe ?? deckCards(deckById(this.opponent)) });
@@ -184,24 +427,76 @@ export class DuelController {
   private next() {
     if (this.options.remote) {
       if (this.queue.length || this.playing) return;
-      if (this.endInfo || this.view.phase === 'over') { this.busy = false; this.over = true; this.touch(); return; }
-      this.busy = false; this.touch();
-      const v = this.view, wait = this.settings.speed === 'instant' ? 120 : 350;
-      if ((v.phase === 'window' || v.phase === 'block') && v.priority === YOU && this.settings.autoPass) { const only = legalActions(v, YOU); if (only.length === 1) { window.clearTimeout(this.timer); const at = v.revision; this.timer = window.setTimeout(() => { if (!this.dead && this.view.revision === at) this.act(only[0]); }, wait); } }
+      if (this.endInfo || this.view.phase === 'over') {
+        this.busy = false;
+        this.over = true;
+        this.touch();
+        return;
+      }
+      this.busy = false;
+      this.touch();
+      const v = this.view,
+        wait = this.settings.speed === 'instant' ? 120 : 350;
+      if ((v.phase === 'window' || v.phase === 'block') && v.priority === YOU && this.settings.autoPass) {
+        const only = legalActions(v, YOU);
+        if (only.length === 1) {
+          window.clearTimeout(this.timer);
+          const at = v.revision;
+          this.timer = window.setTimeout(() => {
+            if (!this.dead && this.view.revision === at) this.act(only[0]);
+          }, wait);
+        }
+      }
       return;
     }
-    const s = this.state, wait = this.settings.speed === 'instant' ? 120 : this.settings.speed === 'fast' ? 300 : this.options.autoplayDelay ?? 650;
-    const later = (f: () => void, extra = 0) => { window.clearTimeout(this.timer); this.timer = window.setTimeout(() => { if (!this.dead) f(); }, wait + extra); };
-    if (s.phase === 'over') { this.busy = false; this.over = true; if (!this.reported) { this.reported = true; this.options.onOver?.(s); } this.touch(); return; }
-    if (this.run?.finished) { this.busy = false; this.touch(); return; }
+    const s = this.state,
+      wait = this.settings.speed === 'instant' ? 120 : this.settings.speed === 'fast' ? 300 : (this.options.autoplayDelay ?? 650);
+    const later = (f: () => void, extra = 0) => {
+      window.clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => {
+        if (!this.dead) f();
+      }, wait + extra);
+    };
+    if (s.phase === 'over') {
+      this.busy = false;
+      this.over = true;
+      if (!this.reported) {
+        this.reported = true;
+        this.options.onOver?.(s);
+      }
+      this.touch();
+      return;
+    }
+    if (this.run?.finished) {
+      this.busy = false;
+      this.touch();
+      return;
+    }
     const theirs = s.phase === 'mulligan' ? !s.players[THEM].mulliganed : s.priority === THEM;
     if (theirs && (s.phase !== 'mulligan' || s.players[YOU].mulliganed)) {
-      const choice = this.foeChoice(); this.thought = choice.note; this.busy = true; this.touch();
-      later(() => this.apply(choice.action), this.settings.speed === 'normal' ? Math.min(450, choice.nodes * 0.12) : 0); return;
+      const choice = this.foeChoice();
+      this.thought = choice.note;
+      this.busy = true;
+      this.touch();
+      later(() => this.apply(choice.action), this.settings.speed === 'normal' ? Math.min(450, choice.nodes * 0.12) : 0);
+      return;
     }
-    this.busy = false; this.touch();
+    this.busy = false;
+    this.touch();
     // with auto-pass on, a window or block where one answer is the only possible one answers itself
-    if ((s.phase === 'window' || s.phase === 'block') && s.priority === YOU && this.settings.autoPass && !this.run) { const only = legalActions(this.view, YOU); if (only.length === 1) { this.busy = true; this.touch(); later(() => this.apply(only[0])); } }
+    if ((s.phase === 'window' || s.phase === 'block') && s.priority === YOU && this.settings.autoPass && !this.run) {
+      const only = legalActions(this.view, YOU);
+      if (only.length === 1) {
+        this.busy = true;
+        this.touch();
+        later(() => this.apply(only[0]));
+      }
+    }
   }
-  dispose() { this.dead = true; window.clearTimeout(this.timer); this.stage = null; this.listeners.clear(); }
+  dispose() {
+    this.dead = true;
+    window.clearTimeout(this.timer);
+    this.stage = null;
+    this.listeners.clear();
+  }
 }

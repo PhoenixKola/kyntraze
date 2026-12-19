@@ -14,7 +14,20 @@ import { RivalCodex } from '../../nemesis/ui/Codex';
 import { FEATS, FEAT_INFO, crestsOf, loadNemesis, recordOf, veteranOpen } from '../../nemesis/ledger';
 
 import { HERO_IDS, type HeroId } from '../../content/heroes';
-export interface ModeChoice { id: RunModeId; track?: BossRushTrack; chapter?: 1 | 2 | 3; practice?: boolean; /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId; /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean; /** B68: the opt-in Bond Arts rule (same modes as Living Fractures) */ bond?: boolean; /** B69: the opt-in Mastery Rules (Classic, Endless, Expedition, Odyssey, Rival Hunt) and the Mastery Dojo */ mastery?: boolean; dojo?: boolean; /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen'; /** B67: the rival and difficulty of a Rival Hunt (practice = the training preview) */ rival?: RivalId; tier?: Tier }
+export interface ModeChoice {
+  id: RunModeId;
+  track?: BossRushTrack;
+  chapter?: 1 | 2 | 3;
+  practice?: boolean;
+  /** B22.6 local couch co-op: the partner's hero (undefined = solo) */ coop?: HeroId;
+  /** B31B: the opt-in Living Fractures rule (Classic, Endless, Expedition, Odyssey) */ living?: boolean;
+  /** B68: the opt-in Bond Arts rule (same modes as Living Fractures) */ bond?: boolean;
+  /** B69: the opt-in Mastery Rules (Classic, Endless, Expedition, Odyssey, Rival Hunt) and the Mastery Dojo */ mastery?: boolean;
+  dojo?: boolean;
+  /** B55: the realm an Odyssey begins in */ entry?: 'gloam' | 'ashen';
+  /** B67: the rival and difficulty of a Rival Hunt (practice = the training preview) */ rival?: RivalId;
+  tier?: Tier;
+}
 interface Props { onOnline?: () => void; choice: ModeChoice; onChoose: (c: ModeChoice) => void; onBack: () => void; save: SaveV1; now?: number }
 const fmt = (s: number) => `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`;
 const MODES: { id: RunModeId; title: string; name: string; blurb: string; length: string; ranked: string }[] = [
@@ -31,10 +44,51 @@ const MODES: { id: RunModeId; title: string; name: string; blurb: string; length
 function RivalPick({ choice, onChoose, nem, all }: { choice: ModeChoice; onChoose: (c: ModeChoice) => void; nem: ReturnType<typeof loadNemesis>; all: boolean }) {
   const [codex, setCodex] = useState(false), id = choice.rival ?? 'vaelor', tier = choice.tier ?? 'standard', r = RIVALS[id], rec = recordOf(nem, id), vet = veteranOpen(nem, id) || all, cr = crestsOf(nem, id);
   return <div className="rv-pick" data-testid="rival-pick">
-    <div className="rv-cards" role="radiogroup" aria-label="Rival">{RIVAL_IDS.map(i => { const x = RIVALS[i], on = i === id, c = crestsOf(nem, i); return <button key={i} type="button" role="radio" aria-checked={on} className={`rv-card ${on ? 'on' : ''}`} data-testid={`rival-${i}`} style={{ '--rv-p': x.palette.primary, '--rv-s': x.palette.secondary, '--rv-a': x.palette.accent, '--rv-g': x.palette.glow } as React.CSSProperties} onClick={() => onChoose({ ...choice, rival: i, tier: choice.tier === 'veteran' && !(veteranOpen(nem, i) || all) ? 'standard' : choice.tier })}>
-      <span className="rv-port"><img src={`${ASSET_BASE}art/rivals/${i}/portrait.webp`} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/></span><b>{x.name}</b><small>{x.title}</small>{c.crest && <i className="rv-medal" title="Veteran crest earned" aria-label="Veteran crest earned">★</i>}</button>; })}</div>
+    <div className="rv-cards" role="radiogroup" aria-label="Rival">{RIVAL_IDS.map(i => { const x = RIVALS[i], on = i === id, c = crestsOf(nem, i); return (
+      <button
+        key={i}
+        type="button"
+        role="radio"
+        aria-checked={on}
+        className={`rv-card ${on ? 'on' : ''}`}
+        data-testid={`rival-${i}`}
+        style={{ '--rv-p': x.palette.primary, '--rv-s': x.palette.secondary, '--rv-a': x.palette.accent, '--rv-g': x.palette.glow } as React.CSSProperties}
+        onClick={() => onChoose({ ...choice, rival: i, tier: choice.tier === 'veteran' && !(veteranOpen(nem, i) || all) ? 'standard' : choice.tier })}
+      >
+        <span className="rv-port">
+          <img
+            src={`${ASSET_BASE}art/rivals/${i}/portrait.webp`}
+            alt=""
+            draggable={false}
+            onError={e => {
+              e.currentTarget.style.visibility = 'hidden';
+            }}
+          />
+        </span>
+        <b>{x.name}</b>
+        <small>{x.title}</small>
+        {c.crest && (
+          <i className="rv-medal" title="Veteran crest earned" aria-label="Veteran crest earned">
+            ★
+          </i>
+        )}
+      </button>
+    ); })}</div>
     <p className="rv-fantasy"><b>{r.name}, {r.title}.</b> {r.blurb} Companion: {r.companion.name}. Forms: {r.forms.join(' · ')}.</p>
-    <div className="ms-optrow" role="radiogroup" aria-label="Difficulty">{(['standard', 'veteran'] as Tier[]).map(t => { const open = t === 'standard' || vet; return <button key={t} type="button" role="radio" aria-checked={tier === t} disabled={!open} className={`ms-opt ${tier === t ? 'on' : ''}`} data-testid={`tier-${t}`} onClick={() => onChoose({ ...choice, tier: t })}><b>{TIER_RULES[t].label}</b> {open ? '' : '🔒 defeat on Standard'}</button>; })}
+    <div className="ms-optrow" role="radiogroup" aria-label="Difficulty">{(['standard', 'veteran'] as Tier[]).map(t => { const open = t === 'standard' || vet; return (
+      <button
+        key={t}
+        type="button"
+        role="radio"
+        aria-checked={tier === t}
+        disabled={!open}
+        className={`ms-opt ${tier === t ? 'on' : ''}`}
+        data-testid={`tier-${t}`}
+        onClick={() => onChoose({ ...choice, tier: t })}
+      >
+        <b>{TIER_RULES[t].label}</b> {open ? '' : '🔒 defeat on Standard'}
+      </button>
+    ); })}
       <button type="button" className="ms-opt" data-testid="rival-codex-open" onClick={() => setCodex(true)}>Codex</button>
       <button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="rival-training" aria-pressed={!!choice.practice} onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Training preview: {choice.practice ? 'on · unranked, no record' : 'off'}</button></div>
     <p className="rv-tiernote" data-testid="tier-note"><b>{TIER_RULES[tier].label}:</b> {TIER_RULES[tier].blurb} Same health, damage and warnings on both difficulties.</p>
@@ -51,7 +105,23 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
   const best = (id: RunModeId) => { let x = 0; for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore); return x; };
   void recordKey;
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
-  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0], qa = isQaRoute(), pick = (id: RunModeId) => onChoose({ living: LIVE.includes(id) ? choice.living : undefined, bond: LIVE.includes(id) ? choice.bond : undefined, mastery: MASTERY_MODES.includes(id) ? choice.mastery : undefined, dojo: id === 'classic' ? choice.dojo : undefined, entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined, coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop, id, rival: id === 'rival_hunt' ? (choice.rival ?? 'vaelor') : undefined, tier: id === 'rival_hunt' ? (choice.tier ?? 'standard') : undefined, practice: id === 'rival_hunt' || id === 'boss_rush' ? choice.practice : undefined, track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined, chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined });
+  const cur = MODES.find(m => m.id === choice.id) ?? MODES[0],
+    qa = isQaRoute(),
+    pick = (id: RunModeId) =>
+      onChoose({
+        living: LIVE.includes(id) ? choice.living : undefined,
+        bond: LIVE.includes(id) ? choice.bond : undefined,
+        mastery: MASTERY_MODES.includes(id) ? choice.mastery : undefined,
+        dojo: id === 'classic' ? choice.dojo : undefined,
+        entry: id === 'odyssey' ? (choice.entry ?? 'gloam') : undefined,
+        coop: id === 'vex_trial' || id === 'daily_challenge' || id === 'weekly_challenge' ? undefined : choice.coop,
+        id,
+        rival: id === 'rival_hunt' ? (choice.rival ?? 'vaelor') : undefined,
+        tier: id === 'rival_hunt' ? (choice.tier ?? 'standard') : undefined,
+        practice: id === 'rival_hunt' || id === 'boss_rush' ? choice.practice : undefined,
+        track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined,
+        chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined,
+      });
   const face = (h: HeroId) => h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`;
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id) || !!choice.dojo;
   const [codex, setCodex] = useState(false);
@@ -86,7 +156,18 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
             onDojo={() => onChoose(choice.dojo ? { ...choice, dojo: undefined } : { id: 'classic', dojo: true, mastery: choice.mastery })}/>}
           {codex && <MasteryCodex onClose={() => setCodex(false)}/>}
             {choice.id === 'boss_rush' && <div className="ms-optrow">{(Object.keys(BOSS_RUSH_TRACKS) as BossRushTrack[]).map(k => <button key={k} type="button" className={`ms-opt ${choice.track === k ? 'on' : ''}`} data-testid={`track-${k}`} onClick={() => onChoose({ ...choice, track: k })}>{BOSS_RUSH_TRACKS[k].name} · {BOSS_RUSH_TRACKS[k].bosses.length} bosses</button>)}<button type="button" className={`ms-opt ${choice.practice ? 'on' : ''}`} data-testid="practice-toggle" onClick={() => onChoose({ ...choice, practice: !choice.practice })}>Practice (unranked): {choice.practice ? 'on' : 'off'}</button></div>}
-          {choice.id === 'vex_trial' && <div className="ms-optrow">{([1, 2, 3] as const).map(c => { const open = qa || c === 1 || done.includes((c - 1) as 1 | 2); return <button key={c} type="button" disabled={!open} className={`ms-opt ${choice.chapter === c ? 'on' : ''}`} data-testid={`chapter-${c}`} onClick={() => onChoose({ ...choice, chapter: c })}>{['I · The Broken Oath', 'II · The Fractured Accord', 'III · Judgment of the Exile'][c - 1]} {done.includes(c) ? '✓' : open ? '' : '🔒'}</button>; })}{qa && <small className="dim">QA route: all chapters open.</small>}</div>}
+          {choice.id === 'vex_trial' && <div className="ms-optrow">{([1, 2, 3] as const).map(c => { const open = qa || c === 1 || done.includes((c - 1) as 1 | 2); return (
+            <button
+              key={c}
+              type="button"
+              disabled={!open}
+              className={`ms-opt ${choice.chapter === c ? 'on' : ''}`}
+              data-testid={`chapter-${c}`}
+              onClick={() => onChoose({ ...choice, chapter: c })}
+            >
+              {['I · The Broken Oath', 'II · The Fractured Accord', 'III · Judgment of the Exile'][c - 1]} {done.includes(c) ? '✓' : open ? '' : '🔒'}
+            </button>
+          ); })}{qa && <small className="dim">QA route: all chapters open.</small>}</div>}
           {chal && <div className="mode-chal ms-chal" data-testid="challenge-preview"><b>{chal.id}</b> · {ARENAS[chal.arena].name} · {chal.hero ? `hero: ${chal.hero.toUpperCase()}` : 'any hero'} · resets in {fmt(untilReset(chal, t))} (UTC)
             <ul>{chal.modifiers.map(m => <li key={m}><b>{MODIFIER_BY_ID[m].name}</b>: {MODIFIER_BY_ID[m].rule} <em>{MODIFIER_BY_ID[m].upside}</em></li>)}</ul>
             <p>{b22?.challenges[chal.id] ? `Your local best: ${b22.challenges[chal.id].best.toLocaleString()} (${b22.challenges[chal.id].attempts} attempts)` : 'No attempt yet.'} Local ranking only: scores are not verified without a server.</p></div>}

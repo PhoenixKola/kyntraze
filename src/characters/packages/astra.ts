@@ -1,5 +1,8 @@
 import { defineCharacter } from '../model';
-/** Astra, Gravity Sovereign (B65). A former keeper of a collapsing celestial observatory who learned to anchor unstable realms, and found Orvath in a fallen gravitational seam. Base = obsidian-black hair, Astral Dominion = silver-white hair with deep-teal tips, Singularity Empress = molten-gold hair. Published in Rush and the Nexus first; the other five modes are staged for B66 (no cards, units, species, sports kit or tactics bundle exist for her yet). */
+/** Astra, Gravity Sovereign (B65). A former keeper of a collapsing celestial observatory who learned to anchor unstable realms, and found Orvath in a
+ * fallen gravitational seam. Base = obsidian-black hair, Astral Dominion = silver-white hair with deep-teal tips, Singularity Empress = molten-gold
+ * hair. Published in Rush and the Nexus first; the other five modes are staged for B66 (no cards, units, species, sports kit or tactics bundle exist for
+ * her yet). */
 export const astra = defineCharacter({
   id: 'astra', name: 'ASTRA', title: 'GRAVITY SOVEREIGN', role: 'Gravity controller · mass, orbit and pressure', weapon: 'Crescent Blades', quote: 'Even the stars must answer to their weight.', accent: '#e0b24a', crest: 'ui/heroes/astra-crest-base.webp', portrait: 'ui/heroes/astra-portrait-base.webp', status: 'published', order: 50,
   forms: [

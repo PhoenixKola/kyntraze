@@ -158,6 +158,18 @@ export const masteryOn = (s: GameState) => !!s.mastery;
 export interface MasteryHud { step: number; last: Slot | null; armed: boolean; ripLeft: number; ripKind: RipKind | ''; ripTotal: number; link: boolean; cue: string; evadeCd: number; ev: { id: number; k: string; n: number; tag?: string }[]; stats: MasteryState['stats'] }
 export function masteryHud(s: GameState): MasteryHud | undefined {
   const m = s.mastery; if (!m) return undefined; const tk = tickOf(s.time);
-  return { step: m.chain.step, last: m.chain.last, armed: m.chain.step === MR.chainMax - 1, ripLeft: m.rip ? Math.max(0, m.rip.until - tk) / 60 : 0, ripKind: m.rip?.kind ?? '', ripTotal: m.rip ? m.rip.bonus : 0, link: masteryLinkable(s), cue: m.cueKind, evadeCd: Math.max(0, m.evadeReady - tk) / 60, ev: m.ev.slice(-8).map(({ id, k, n, tag }) => ({ id, k, n, ...(tag ? { tag } : {}) })), stats: { ...m.stats } };
+  return {
+    step: m.chain.step,
+    last: m.chain.last,
+    armed: m.chain.step === MR.chainMax - 1,
+    ripLeft: m.rip ? Math.max(0, m.rip.until - tk) / 60 : 0,
+    ripKind: m.rip?.kind ?? '',
+    ripTotal: m.rip ? m.rip.bonus : 0,
+    link: masteryLinkable(s),
+    cue: m.cueKind,
+    evadeCd: Math.max(0, m.evadeReady - tk) / 60,
+    ev: m.ev.slice(-8).map(({ id, k, n, tag }) => ({ id, k, n, ...(tag ? { tag } : {}) })),
+    stats: { ...m.stats },
+  };
 }
 void isBoss;

@@ -1,4 +1,7 @@
-/** B23 bounded movement-only prediction for the online client. The server stays authoritative for collision, damage, abilities, progress and results; the client only replays its own UNACKNOWLEDGED movement inputs on top of the latest authoritative position, so the local fighter responds at once. Never predicted: teleports, hits, XP, kills, casts' effects. Disabled while the fighter is casting, dashing, in a reveal or down (the server position is used as is). Corrections are blended; a large discrepancy is a hard snap. */
+/** B23 bounded movement-only prediction for the online client. The server stays authoritative for collision, damage, abilities, progress and results; the
+ * client only replays its own UNACKNOWLEDGED movement inputs on top of the latest authoritative position, so the local fighter responds at once. Never
+ * predicted: teleports, hits, XP, kills, casts' effects. Disabled while the fighter is casting, dashing, in a reveal or down (the server position is
+ * used as is). Corrections are blended; a large discrepancy is a hard snap. */
 export interface PendingMove { seq: number; dx: number; dy: number; dt: number }
 export const PRED = { maxReplay: 0.3, blend: 0.4, snapDist: 140, deadzone: 0.5 } as const;
 export class MovePredictor {

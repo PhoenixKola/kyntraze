@@ -22,9 +22,31 @@ type Mem = { getItem(k: string): string | null; setItem(k: string, v: string): v
 const mem = (init: Record<string, string> = {}): Mem => { const m = new Map(Object.entries(init)); const g = (k: string) => m.get(k) ?? null, s = (k: string, v: string) => { m.set(k, v); }; return { getItem: g, setItem: s, removeItem: k => { m.delete(k); }, get: g, set: s, m }; };
 interface Store { name: string; load(kv: Mem): any; write(kv: Mem, v: unknown): void; mature(): unknown; bak?: string }
 const rushMature = () => ({ ...legacy('rush'), earned: { astra: 2 }, b22: { ...legacy('rush').b22, renF2: true, vexForms: [true, true] } });
-const bondMature = () => { let p = importFromSave(bonds.blankProfile(), migrateSave(rushMature()) as never).profile; for (const [i, hero] of ['kai', 'ren', 'sora', 'vex'].entries()) p = ingestRun(p, { runId: `r${i}`, eligible: true, won: true, seconds: 300, odyssey: i === 3, slots: [{ slot: 0, hero, stats: { ...blankStats(), bosses: ['warden'], assist: 40 }, standing: true }] } as never).profile; return p; };
+const bondMature = () => {
+  let p = importFromSave(bonds.blankProfile(), migrateSave(rushMature()) as never).profile;
+  for (const [i, hero] of ['kai', 'ren', 'sora', 'vex'].entries())
+    p = ingestRun(p, {
+      runId: `r${i}`,
+      eligible: true,
+      won: true,
+      seconds: 300,
+      odyssey: i === 3,
+      slots: [{ slot: 0, hero, stats: { ...blankStats(), bosses: ['warden'], assist: 40 }, standing: true }],
+    } as never).profile;
+  return p;
+};
 const nemMature = () => { let p = nemesis.blankNemesis(); for (const [i, o] of [{ seconds: 300 }, { seconds: 120, hurt: 0, clashWins: 1, tier: 'veteran' }, { won: false }].entries()) p = nemesis.ingestDuel(p, { runId: `n${i}`, rival: 'vaelor', tier: 'standard', training: false, won: true, seconds: 200, hurt: 3, clashWins: 0, interrupts: 0, eligible: true, ...o } as never).profile; return p; };
-const masteryMature = () => ({ v: 1, dojo: { [Object.keys(mastery.FEATS)[0]]: true }, invite: true, heroes: { kai: { runs: 9, wins: 4, evades: 31, chains: 12, finishers: 8, counters: 5, launches: 3, bestEvades: 6, bestFinishers: 3 }, astra: { runs: 2, wins: 1, evades: 4, chains: 1, finishers: 1, counters: 0, launches: 0, bestEvades: 3, bestFinishers: 1 } }, feats: { evader: true, chainer: true }, ledger: ['m1', 'm2'] });
+const masteryMature = () => ({
+  v: 1,
+  dojo: { [Object.keys(mastery.FEATS)[0]]: true },
+  invite: true,
+  heroes: {
+    kai: { runs: 9, wins: 4, evades: 31, chains: 12, finishers: 8, counters: 5, launches: 3, bestEvades: 6, bestFinishers: 3 },
+    astra: { runs: 2, wins: 1, evades: 4, chains: 1, finishers: 1, counters: 0, launches: 0, bestEvades: 3, bestFinishers: 1 },
+  },
+  feats: { evader: true, chainer: true },
+  ledger: ['m1', 'm2'],
+});
 const STORES: Store[] = [
   { name: 'rush', load: kv => migrateSave(JSON.parse(kv.getItem('k') ?? 'null')), write: (kv, v) => kv.setItem('k', JSON.stringify(v)), mature: rushMature },
   { name: 'rush-b22', load: kv => migrateB22(JSON.parse(kv.getItem('k') ?? 'null')), write: (kv, v) => kv.setItem('k', JSON.stringify(v)), mature: () => rushMature().b22 },

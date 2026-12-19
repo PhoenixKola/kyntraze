@@ -95,53 +95,245 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
   const progress = useMemo(() => ({ chronicles: save.b22?.chronicles, story: { done: save.b22?.story?.done ?? [] } }), [save.b22]);
   const say = useMemo(() => nexusLine(progress, hero, { done: fn, total: fm }, save.b22?.chronicles?.visits ?? 0), [progress, hero, fn, fm, save.b22?.chronicles?.visits]);
   const arcN = arcDone(progress, hero), tale = allArcsDone(progress) ? (chronicleDone(progress, 'finale') ? 'Line knotted' : 'Finale open') : `${arcN}/3 chronicles`;
-  return <main ref={root} className={`nexus t${att.tier} ${reduced ? 'calm' : ''} ${diving ? 'diving' : ''}`} style={{ '--energy': att.energy.toFixed(2), '--acc': c } as CSSProperties} onPointerMove={move} data-testid="nexus-hub">
-    <div className="nx-stage">
-      <div className="nx-layer nx-bg" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/bg.webp)` }} aria-hidden="true"/>
-      <div className="nx-layer nx-aurora" aria-hidden="true"/>
-      <div className="nx-layer nx-rays" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/rays.webp)` }} aria-hidden="true"/>
-      <div className="nx-layer nx-sweep" aria-hidden="true"/>
-      <div className="nx-layer nx-mid" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/mid.webp)` }} aria-hidden="true"/>
-      <div className="nx-floor" aria-hidden="true"><div className="nx-runes">{'ᚠᚢᚦᚨᚱᚲᚷᚹ'.split('').map((r, i) => <i key={i} style={{ '--i': i } as CSSProperties}>{r}</i>)}</div></div>
-      <div className="nx-beacons" aria-hidden="true"><i/><i/></div>
-      <div className="nx-layer nx-motes" aria-hidden="true">{motes.map((m, i) => <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }}/>)}</div>
-      <header className="nx-title"><div className="nx-util"><button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">← {backLabel}</button><button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings"><i aria-hidden="true">⚙</i>SETTINGS</button></div>
-        <p className="eyebrow"><span className="orange-tick"/>DIMENSIONAL SANCTUARY</p><h1>FRACTURE NEXUS</h1><p className="nx-tag">Between runs, the broken world holds still.</p></header>
-      <nav className="nx-nav" aria-label="Fracture Nexus destinations">{GROUPS.map((g, gi) => <section key={g.name} className={`nx-group g${gi} rx-${g.kind}`} aria-label={g.name}><h2>{g.name}</h2>
-        <div className="rx-set" style={{ '--n': g.items.length } as CSSProperties}>{g.items.map(n => <button key={n.id} type="button" className={`nx-item ${near === n.id ? 'near' : ''}`} onClick={() => onGo(n.id)} onFocus={() => setNear(n.id)} onPointerEnter={() => setNear(n.id)} data-testid={`nexus-${n.id}`}>
-          <span className="rx-medal" aria-hidden="true"><Emblem n={n.em} size={20}/></span><span className="rx-plate"><b>{n.label}</b><small className="rx-sr">{n.sub}</small></span></button>)}</div></section>)}
-        {nearNav && <p className="rx-detail" aria-hidden="true" key={nearNav.id}><span className="rx-d-em"><Emblem n={nearNav.em} size={16}/></span><span className="rx-d-t"><b>{nearNav.label}</b><span>{nearNav.sub}</span></span><i className="rx-d-go">›</i></p>}</nav>
-      <section className="nx-gate-wrap" aria-label="Deploy">
-        <button type="button" className="nx-gate" onClick={deploy} onPointerEnter={() => hubAudio.gate(true)} onPointerLeave={() => hubAudio.gate(false)} onFocus={() => hubAudio.gate(true)} onBlur={() => hubAudio.gate(false)} data-testid="nexus-deploy" data-pad-default data-pad-start aria-label={`Deploy ${sel.name} into ${arenaName}`}>
-          <span className="nx-halo" aria-hidden="true"/>
-          <span className="nx-orbit back" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="arm" style={{ '--i': i, '--r': `calc(${92 + i * 14} * var(--u))` } as CSSProperties}><img src={`${ASSET_BASE}art/nexus/shard-${i}.webp`} alt="" draggable={false}/></span>)}</span>
-          <span className="nx-swirl s1" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-swirl s2" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-swirl s3" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true"/><span className="nx-core" aria-hidden="true"/>
-          <span className="nx-gate-art" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/gate.webp)` }} aria-hidden="true"/><span className="nx-gate-ring" aria-hidden="true"/><span className="nx-gate-ring r2" aria-hidden="true"/>
-          <span className="nx-orbit front" aria-hidden="true">{[3, 4, 5].map((s, i) => <span key={s} className="arm" style={{ '--i': i + 1.5, '--r': `calc(${100 + i * 12} * var(--u))` } as CSSProperties}><img src={`${ASSET_BASE}art/nexus/shard-${s}.webp`} alt="" draggable={false}/></span>)}</span>
-          <span className="nx-gate-label"><span className="nx-gl-top"><i className="nx-dot" aria-hidden="true"/><b>DEPLOY</b></span><small><em>{sel.name}</em> · {modeName} · {arenaName}</small></span></button>
-      </section>
-      <section className="nx-heroes" aria-label="Runners">{HEROES.map((h, i) => { const on = h.id === hero, [n, m] = forms(save, h.id), pn = punch?.id === h.id; return <button key={h.id} type="button" className={`nx-hero ${on ? 'on' : ''}`} style={{ '--c': ACCENT[h.id], '--i': i } as CSSProperties} onClick={() => pick(h.id)} aria-pressed={on} data-testid={`nexus-hero-${h.id}`}>
-        <span className="nx-plinth" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/plinth-${i}.webp)` }} aria-hidden="true"/>
-        <span className="nx-beam" aria-hidden="true"/>
-        <span className={`nx-fx fx-${h.id}`} aria-hidden="true">{Array.from({ length: FX_COUNT }, (_, k) => <i key={k} style={{ '--k': k } as CSSProperties}/>)}</span>
-        <span className="nx-lift"><Sprite id={h.id} punch={pn && h.id !== 'astra'}/></span>
-        {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true"/>}
-        <span className="nx-hero-cap"><b>{on ? '✓ ' : ''}{h.name}</b><small>{n}/{m} FORMS</small></span></button>; })}</section>
-      <aside className="nx-focus" aria-live="polite" key={hero}>
-        <header className="nx-f-head"><span className="nx-f-eye">Selected runner</span><h2>{sel.name}</h2><em>{sel.title}</em>
-          <span className="nx-f-pips" role="img" aria-label={`${fn} of ${fm} transformations unlocked`}>{Array.from({ length: fm }, (_, k) => <i key={k} className={k < fn ? 'on' : ''}/>)}<span>{fn}/{fm} forms</span></span></header>
-        <p className="nx-f-blurb">{BLURB[hero]}</p>
-        <dl className="nx-f-facts">
-          <div><dt>Weapon</dt><dd>{sel.weapon}</dd></div>
-          <div><dt>Familiar</dt><dd>{activeRegistry().companion(hero).name}</dd></div>
-          <div><dt>Story</dt><dd>{tale}</dd></div>
-        </dl>
-        <blockquote className="nx-say" data-testid="nexus-say"><b>{say.who}</b><q>{say.text}</q></blockquote>
-        <div className="nx-att" title="Grows with unlocked forms, mastery and story progress"><div className="nx-att-top"><span>Attunement</span><b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b></div>
-          <div className="nx-att-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(att.score * 100)} aria-label="Attunement"><i style={{ width: `${Math.max(3, att.score * 100).toFixed(1)}%` }}/>{[22, 45, 75].map(m => <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }}/>)}</div>
-          <small>Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery</small></div></aside>
-      <HintBar hints={[{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: backLabel }]}/>
-    </div>
-    <div className="nx-flash" aria-hidden="true"/>
-  </main>;
+  return (
+    <main
+      ref={root}
+      className={`nexus t${att.tier} ${reduced ? 'calm' : ''} ${diving ? 'diving' : ''}`}
+      style={{ '--energy': att.energy.toFixed(2), '--acc': c } as CSSProperties}
+      onPointerMove={move}
+      data-testid="nexus-hub"
+    >
+      <div className="nx-stage">
+        <div className="nx-layer nx-bg" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/bg.webp)` }} aria-hidden="true" />
+        <div className="nx-layer nx-aurora" aria-hidden="true" />
+        <div className="nx-layer nx-rays" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/rays.webp)` }} aria-hidden="true" />
+        <div className="nx-layer nx-sweep" aria-hidden="true" />
+        <div className="nx-layer nx-mid" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/mid.webp)` }} aria-hidden="true" />
+        <div className="nx-floor" aria-hidden="true">
+          <div className="nx-runes">
+            {'ᚠᚢᚦᚨᚱᚲᚷᚹ'.split('').map((r, i) => (
+              <i key={i} style={{ '--i': i } as CSSProperties}>
+                {r}
+              </i>
+            ))}
+          </div>
+        </div>
+        <div className="nx-beacons" aria-hidden="true">
+          <i />
+          <i />
+        </div>
+        <div className="nx-layer nx-motes" aria-hidden="true">
+          {motes.map((m, i) => (
+            <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }} />
+          ))}
+        </div>
+        <header className="nx-title">
+          <div className="nx-util">
+            <button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">
+              ← {backLabel}
+            </button>
+            <button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings">
+              <i aria-hidden="true">⚙</i>SETTINGS
+            </button>
+          </div>
+          <p className="eyebrow">
+            <span className="orange-tick" />
+            DIMENSIONAL SANCTUARY
+          </p>
+          <h1>FRACTURE NEXUS</h1>
+          <p className="nx-tag">Between runs, the broken world holds still.</p>
+        </header>
+        <nav className="nx-nav" aria-label="Fracture Nexus destinations">
+          {GROUPS.map((g, gi) => (
+            <section key={g.name} className={`nx-group g${gi} rx-${g.kind}`} aria-label={g.name}>
+              <h2>{g.name}</h2>
+              <div className="rx-set" style={{ '--n': g.items.length } as CSSProperties}>
+                {g.items.map(n => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    className={`nx-item ${near === n.id ? 'near' : ''}`}
+                    onClick={() => onGo(n.id)}
+                    onFocus={() => setNear(n.id)}
+                    onPointerEnter={() => setNear(n.id)}
+                    data-testid={`nexus-${n.id}`}
+                  >
+                    <span className="rx-medal" aria-hidden="true">
+                      <Emblem n={n.em} size={20} />
+                    </span>
+                    <span className="rx-plate">
+                      <b>{n.label}</b>
+                      <small className="rx-sr">{n.sub}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+          {nearNav && (
+            <p className="rx-detail" aria-hidden="true" key={nearNav.id}>
+              <span className="rx-d-em">
+                <Emblem n={nearNav.em} size={16} />
+              </span>
+              <span className="rx-d-t">
+                <b>{nearNav.label}</b>
+                <span>{nearNav.sub}</span>
+              </span>
+              <i className="rx-d-go">›</i>
+            </p>
+          )}
+        </nav>
+        <section className="nx-gate-wrap" aria-label="Deploy">
+          <button
+            type="button"
+            className="nx-gate"
+            onClick={deploy}
+            onPointerEnter={() => hubAudio.gate(true)}
+            onPointerLeave={() => hubAudio.gate(false)}
+            onFocus={() => hubAudio.gate(true)}
+            onBlur={() => hubAudio.gate(false)}
+            data-testid="nexus-deploy"
+            data-pad-default
+            data-pad-start
+            aria-label={`Deploy ${sel.name} into ${arenaName}`}
+          >
+            <span className="nx-halo" aria-hidden="true" />
+            <span className="nx-orbit back" aria-hidden="true">
+              {[0, 1, 2].map(i => (
+                <span key={i} className="arm" style={{ '--i': i, '--r': `calc(${92 + i * 14} * var(--u))` } as CSSProperties}>
+                  <img src={`${ASSET_BASE}art/nexus/shard-${i}.webp`} alt="" draggable={false} />
+                </span>
+              ))}
+            </span>
+            <span className="nx-swirl s1" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true" />
+            <span className="nx-swirl s2" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true" />
+            <span className="nx-swirl s3" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/swirl.webp)` }} aria-hidden="true" />
+            <span className="nx-core" aria-hidden="true" />
+            <span className="nx-gate-art" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/gate.webp)` }} aria-hidden="true" />
+            <span className="nx-gate-ring" aria-hidden="true" />
+            <span className="nx-gate-ring r2" aria-hidden="true" />
+            <span className="nx-orbit front" aria-hidden="true">
+              {[3, 4, 5].map((s, i) => (
+                <span key={s} className="arm" style={{ '--i': i + 1.5, '--r': `calc(${100 + i * 12} * var(--u))` } as CSSProperties}>
+                  <img src={`${ASSET_BASE}art/nexus/shard-${s}.webp`} alt="" draggable={false} />
+                </span>
+              ))}
+            </span>
+            <span className="nx-gate-label">
+              <span className="nx-gl-top">
+                <i className="nx-dot" aria-hidden="true" />
+                <b>DEPLOY</b>
+              </span>
+              <small>
+                <em>{sel.name}</em> · {modeName} · {arenaName}
+              </small>
+            </span>
+          </button>
+        </section>
+        <section className="nx-heroes" aria-label="Runners">
+          {HEROES.map((h, i) => {
+            const on = h.id === hero,
+              [n, m] = forms(save, h.id),
+              pn = punch?.id === h.id;
+            return (
+              <button
+                key={h.id}
+                type="button"
+                className={`nx-hero ${on ? 'on' : ''}`}
+                style={{ '--c': ACCENT[h.id], '--i': i } as CSSProperties}
+                onClick={() => pick(h.id)}
+                aria-pressed={on}
+                data-testid={`nexus-hero-${h.id}`}
+              >
+                <span className="nx-plinth" style={{ backgroundImage: `url(${ASSET_BASE}art/nexus/plinth-${i}.webp)` }} aria-hidden="true" />
+                <span className="nx-beam" aria-hidden="true" />
+                <span className={`nx-fx fx-${h.id}`} aria-hidden="true">
+                  {Array.from({ length: FX_COUNT }, (_, k) => (
+                    <i key={k} style={{ '--k': k } as CSSProperties} />
+                  ))}
+                </span>
+                <span className="nx-lift">
+                  <Sprite id={h.id} punch={pn && h.id !== 'astra'} />
+                </span>
+                {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true" />}
+                <span className="nx-hero-cap">
+                  <b>
+                    {on ? '✓ ' : ''}
+                    {h.name}
+                  </b>
+                  <small>
+                    {n}/{m} FORMS
+                  </small>
+                </span>
+              </button>
+            );
+          })}
+        </section>
+        <aside className="nx-focus" aria-live="polite" key={hero}>
+          <header className="nx-f-head">
+            <span className="nx-f-eye">Selected runner</span>
+            <h2>{sel.name}</h2>
+            <em>{sel.title}</em>
+            <span className="nx-f-pips" role="img" aria-label={`${fn} of ${fm} transformations unlocked`}>
+              {Array.from({ length: fm }, (_, k) => (
+                <i key={k} className={k < fn ? 'on' : ''} />
+              ))}
+              <span>
+                {fn}/{fm} forms
+              </span>
+            </span>
+          </header>
+          <p className="nx-f-blurb">{BLURB[hero]}</p>
+          <dl className="nx-f-facts">
+            <div>
+              <dt>Weapon</dt>
+              <dd>{sel.weapon}</dd>
+            </div>
+            <div>
+              <dt>Familiar</dt>
+              <dd>{activeRegistry().companion(hero).name}</dd>
+            </div>
+            <div>
+              <dt>Story</dt>
+              <dd>{tale}</dd>
+            </div>
+          </dl>
+          <blockquote className="nx-say" data-testid="nexus-say">
+            <b>{say.who}</b>
+            <q>{say.text}</q>
+          </blockquote>
+          <div className="nx-att" title="Grows with unlocked forms, mastery and story progress">
+            <div className="nx-att-top">
+              <span>Attunement</span>
+              <b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b>
+            </div>
+            <div
+              className="nx-att-bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(att.score * 100)}
+              aria-label="Attunement"
+            >
+              <i style={{ width: `${Math.max(3, att.score * 100).toFixed(1)}%` }} />
+              {[22, 45, 75].map(m => (
+                <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }} />
+              ))}
+            </div>
+            <small>
+              Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery
+            </small>
+          </div>
+        </aside>
+        <HintBar
+          hints={[
+            { key: 'ENTER', pad: 'A', label: 'SELECT' },
+            { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' },
+            { key: 'ESC', pad: 'B', label: backLabel },
+          ]}
+        />
+      </div>
+      <div className="nx-flash" aria-hidden="true" />
+    </main>
+  );
 }

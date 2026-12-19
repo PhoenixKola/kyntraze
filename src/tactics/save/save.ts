@@ -21,7 +21,20 @@ export function validate(raw: unknown): TacticsSave | null {
   const st = (o.settings ?? {}) as Partial<TacticsSettings>, settings: TacticsSettings = { timing: st.timing === 'extended' || st.timing === 'auto' ? st.timing : 'standard', quick: !!st.quick, reduced: !!st.reduced, ...(st.pace === 'cinematic' || st.pace === 'standard' || st.pace === 'quick' ? { pace: st.pace } : {}) };
   const records: Record<string, Record1> = {}; for (const [k, v] of Object.entries(o.records ?? {})) { const r = v as Partial<Record1>; records[k] = { wins: Math.max(0, Math.floor(num(r.wins))), losses: Math.max(0, Math.floor(num(r.losses))), bestTurns: r.bestTurns == null ? null : num(r.bestTurns) }; }
   const se = o.session as Partial<Session> | null | undefined;
-  const session: Session | null = se && typeof se.snapshot === 'string' && typeof se.encounter === 'string' ? { encounter: se.encounter, seed: num(se.seed, 1), training: !!se.training, party: normalizeParty(Array.isArray(se.party) ? se.party : undefined), snapshot: se.snapshot, at: num(se.at), mode: hasProfile && se.mode === 'contract' ? 'contract' : 'practice', from: se.from === 'story' ? 'story' : 'archive', bag: Object.fromEntries(Object.entries(se.bag ?? {}).map(([k, v]) => [k, Math.max(0, Math.floor(num(v)))])) } : null;
+  const session: Session | null =
+    se && typeof se.snapshot === 'string' && typeof se.encounter === 'string'
+      ? {
+          encounter: se.encounter,
+          seed: num(se.seed, 1),
+          training: !!se.training,
+          party: normalizeParty(Array.isArray(se.party) ? se.party : undefined),
+          snapshot: se.snapshot,
+          at: num(se.at),
+          mode: hasProfile && se.mode === 'contract' ? 'contract' : 'practice',
+          from: se.from === 'story' ? 'story' : 'archive',
+          bag: Object.fromEntries(Object.entries(se.bag ?? {}).map(([k, v]) => [k, Math.max(0, Math.floor(num(v)))])),
+        }
+      : null;
   const profile = hasProfile ? sanitiseProfile(o.profile) : blankProfile();
   // before version 3 Stillfire came with the Seraph: a save that earned it then keeps it
   if (o.v === 2 && profile.milestones.includes('ms_seraph') && !profile.milestones.includes('ms_kai_still')) profile.milestones.push('ms_kai_still');

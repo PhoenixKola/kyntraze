@@ -38,27 +38,152 @@ export function Compendium({ onExit }: { onExit: () => void }) {
     setSel(shown[n].id); requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-unit="${shown[n].id}"]`)?.focus());
   };
   const u = defOf(sel) as UnitDef;
-  return <main className="cv-menu cv-comp" data-testid="cv-compendium" aria-label="Unit Compendium">
-    <div className="cv-menu-shade solid" aria-hidden="true"/>
-    <header className="cv-comp-top"><Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-comp-back">‹ MENU</Btn><h1>UNIT COMPENDIUM</h1><label className="cv-search"><span className="cv-sr">Search units</span><input ref={search} type="search" placeholder="Search name, trait or ability  ( / )" value={q} onChange={e => setQ(e.target.value)} data-testid="cv-comp-search"/></label><span className="cv-count" data-testid="cv-comp-count">{list.length} of {UNITS.length}</span></header>
-    <Tabs<'units' | LoreTab> label="Compendium section" value={tab} onChange={setTab} tabs={[{ v: 'units', label: 'UNITS' }, ...LORE_TABS]}/>
-    {tab !== 'units' ? <div className="cv-comp-body lore"><Lore tab={tab}/></div> : <div className="cv-comp-body">
-      <section className="cv-comp-main">
-        <div className="cv-filters"><Seg label="Origin" value={origin} onChange={setOrigin} options={[{ v: 'all', label: 'ALL' }, ...ORIGINS.map(o => ({ v: o, label: o.toUpperCase() }))]}/><Seg label="Role" value={role} onChange={setRole} options={[{ v: 'all', label: 'ALL' }, ...ROLES.map(o => ({ v: o, label: o.toUpperCase() }))]}/><Seg<number> label="Tier" value={tier} onChange={v => setTier(v as 0 | 1 | 2 | 3 | 4 | 5)} options={[{ v: 0, label: 'ALL' }, ...[1, 2, 3, 4, 5].map(t => ({ v: t, label: `${t}` }))]}/></div>
-        <div className="cv-ugrid" role="grid" aria-label="Units" ref={grid} data-page={pg}>
-          {shown.map((x, i) => <button key={x.id} type="button" role="gridcell" className={`cv-ucell tier-${x.tier} ${x.id === sel ? 'sel' : ''}`} data-unit={x.id} data-testid={`cv-unit-${x.id}`} aria-selected={x.id === sel} tabIndex={x.id === sel ? 0 : -1} style={{ ['--tier' as string]: TIER[x.tier].c }}
-            onClick={() => setSel(x.id)} onFocus={() => setSel(x.id)} onKeyDown={e => move(e, i)} aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}`}><span className="art"><Portrait def={x.id}/></span><span className="nm">{x.name}</span><span className="mt"><TierGem tier={x.tier}/><TraitChip id={x.origin}/></span></button>)}
-          {!shown.length && <p className="cv-empty" role="status">No unit matches these filters.</p>}
+  return (
+    <main className="cv-menu cv-comp" data-testid="cv-compendium" aria-label="Unit Compendium">
+      <div className="cv-menu-shade solid" aria-hidden="true" />
+      <header className="cv-comp-top">
+        <Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-comp-back">
+          ‹ MENU
+        </Btn>
+        <h1>UNIT COMPENDIUM</h1>
+        <label className="cv-search">
+          <span className="cv-sr">Search units</span>
+          <input
+            ref={search}
+            type="search"
+            placeholder="Search name, trait or ability  ( / )"
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            data-testid="cv-comp-search"
+          />
+        </label>
+        <span className="cv-count" data-testid="cv-comp-count">
+          {list.length} of {UNITS.length}
+        </span>
+      </header>
+      <Tabs<'units' | LoreTab> label="Compendium section" value={tab} onChange={setTab} tabs={[{ v: 'units', label: 'UNITS' }, ...LORE_TABS]} />
+      {tab !== 'units' ? (
+        <div className="cv-comp-body lore">
+          <Lore tab={tab} />
         </div>
-        <section className="cv-comps" aria-label="Suggested compositions"><h2>SUGGESTED COMPOSITIONS</h2><div className="row">{COMPS.map(c => { const st = activeTraits(c.units).filter(t => t.tier >= 0).slice(0, 2);
-          return <article key={c.name} className="cv-comp-card"><h3>{c.name}</h3><div className="faces">{c.units.map(id => <button key={id} type="button" onClick={() => { setSel(id); setOrigin('all'); setRole('all'); setTier(0); setQ(''); }} aria-label={`Show ${defOf(id).name}`}><Portrait def={id}/></button>)}</div><p>{c.plan}</p><div className="cv-chips">{st.map(t => <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier}/>)}</div></article>; })}</div></section>
-      </section>
-      <aside className="cv-comp-side" aria-label={`${u.name} details`} data-testid="cv-comp-detail" data-unit={u.id}>
-        <button type="button" className="cv-zoom" onClick={() => setZoom(true)} aria-label={`Enlarge the art of ${u.name}`} data-testid="cv-comp-zoom"><Portrait def={u.id}/><span>ZOOM</span></button>
-        <UnitBrief def={u.id}/>
-        {hasFormsTab(u.id) && <details className="cv-comp-forms" data-testid="cv-comp-forms"><summary>{u.hero ? 'AWAKENINGS & FUSION' : 'BOND & FUSION'}</summary><FormsPanel def={u.id} partnerOnBoard={false}/></details>}
-      </aside>
-    </div>}
-    {zoom && <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}><div className="cv-zoomed"><Portrait def={u.id}/></div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">CLOSE</Btn></div></Modal>}
-  </main>;
+      ) : (
+        <div className="cv-comp-body">
+          <section className="cv-comp-main">
+            <div className="cv-filters">
+              <Seg
+                label="Origin"
+                value={origin}
+                onChange={setOrigin}
+                options={[{ v: 'all', label: 'ALL' }, ...ORIGINS.map(o => ({ v: o, label: o.toUpperCase() }))]}
+              />
+              <Seg label="Role" value={role} onChange={setRole} options={[{ v: 'all', label: 'ALL' }, ...ROLES.map(o => ({ v: o, label: o.toUpperCase() }))]} />
+              <Seg<number>
+                label="Tier"
+                value={tier}
+                onChange={v => setTier(v as 0 | 1 | 2 | 3 | 4 | 5)}
+                options={[{ v: 0, label: 'ALL' }, ...[1, 2, 3, 4, 5].map(t => ({ v: t, label: `${t}` }))]}
+              />
+            </div>
+            <div className="cv-ugrid" role="grid" aria-label="Units" ref={grid} data-page={pg}>
+              {shown.map((x, i) => (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="gridcell"
+                  className={`cv-ucell tier-${x.tier} ${x.id === sel ? 'sel' : ''}`}
+                  data-unit={x.id}
+                  data-testid={`cv-unit-${x.id}`}
+                  aria-selected={x.id === sel}
+                  tabIndex={x.id === sel ? 0 : -1}
+                  style={{ ['--tier' as string]: TIER[x.tier].c }}
+                  onClick={() => setSel(x.id)}
+                  onFocus={() => setSel(x.id)}
+                  onKeyDown={e => move(e, i)}
+                  aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}`}
+                >
+                  <span className="art">
+                    <Portrait def={x.id} />
+                  </span>
+                  <span className="nm">{x.name}</span>
+                  <span className="mt">
+                    <TierGem tier={x.tier} />
+                    <TraitChip id={x.origin} />
+                  </span>
+                </button>
+              ))}
+              {!shown.length && (
+                <p className="cv-empty" role="status">
+                  No unit matches these filters.
+                </p>
+              )}
+            </div>
+            <section className="cv-comps" aria-label="Suggested compositions">
+              <h2>SUGGESTED COMPOSITIONS</h2>
+              <div className="row">
+                {COMPS.map(c => {
+                  const st = activeTraits(c.units)
+                    .filter(t => t.tier >= 0)
+                    .slice(0, 2);
+                  return (
+                    <article key={c.name} className="cv-comp-card">
+                      <h3>{c.name}</h3>
+                      <div className="faces">
+                        {c.units.map(id => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => {
+                              setSel(id);
+                              setOrigin('all');
+                              setRole('all');
+                              setTier(0);
+                              setQ('');
+                            }}
+                            aria-label={`Show ${defOf(id).name}`}
+                          >
+                            <Portrait def={id} />
+                          </button>
+                        ))}
+                      </div>
+                      <p>{c.plan}</p>
+                      <div className="cv-chips">
+                        {st.map(t => (
+                          <TraitChip key={t.id} id={t.id} count={t.count} tier={t.tier} />
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          </section>
+          <aside className="cv-comp-side" aria-label={`${u.name} details`} data-testid="cv-comp-detail" data-unit={u.id}>
+            <button type="button" className="cv-zoom" onClick={() => setZoom(true)} aria-label={`Enlarge the art of ${u.name}`} data-testid="cv-comp-zoom">
+              <Portrait def={u.id} />
+              <span>ZOOM</span>
+            </button>
+            <UnitBrief def={u.id} />
+            {hasFormsTab(u.id) && (
+              <details className="cv-comp-forms" data-testid="cv-comp-forms">
+                <summary>{u.hero ? 'AWAKENINGS & FUSION' : 'BOND & FUSION'}</summary>
+                <FormsPanel def={u.id} partnerOnBoard={false} />
+              </details>
+            )}
+          </aside>
+        </div>
+      )}
+      {zoom && (
+        <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}>
+          <div className="cv-zoomed">
+            <Portrait def={u.id} />
+          </div>
+          <div className="cv-modal-actions">
+            <Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">
+              CLOSE
+            </Btn>
+          </div>
+        </Modal>
+      )}
+    </main>
+  );
 }

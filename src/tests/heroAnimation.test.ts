@@ -7,7 +7,18 @@ const clip = (frames: number, fps: number, loop: boolean, events: Record<string,
 function manifests(form: 'base' | 'f1'): KaiManifests {
   const out = {} as KaiManifests;
   for (const d of KAI_DIRS) {
-    const animations: Record<string, unknown> = { Idle: clip(8, 8, true), Run: clip(8, 14, true), BasicPunch: clip(14, 16, false, { impact: 6 }), Dash: clip(10, 24, false, { recover_start: 7 }), Hurt: clip(6, 14, false), Death: { ...clip(12, 12, false), terminal: 'hold_last_frame' }, Beam: clip(26, 20, false, { hold_start: 6, hold_end: 9, release: 10 }), Sphere: clip(20, 20, false, { release: 8 }), RunLower: clip(8, 14, true), RunPunchUpper: clip(8 * 14, 16, false, { impact: 6 * 8 }) };
+    const animations: Record<string, unknown> = {
+      Idle: clip(8, 8, true),
+      Run: clip(8, 14, true),
+      BasicPunch: clip(14, 16, false, { impact: 6 }),
+      Dash: clip(10, 24, false, { recover_start: 7 }),
+      Hurt: clip(6, 14, false),
+      Death: { ...clip(12, 12, false), terminal: 'hold_last_frame' },
+      Beam: clip(26, 20, false, { hold_start: 6, hold_end: 9, release: 10 }),
+      Sphere: clip(20, 20, false, { release: 8 }),
+      RunLower: clip(8, 14, true),
+      RunPunchUpper: clip(8 * 14, 16, false, { impact: 6 * 8 }),
+    };
     if (form === 'f1') animations.Transform = clip(18, 20, false, { form_commit: 7 });
     out[d] = parseKaiManifest({ direction: d, frame_width: 152, frame_height: 167, origin_px: [53, 155], root_motion: { baked: false }, animations }, d, form);
   }

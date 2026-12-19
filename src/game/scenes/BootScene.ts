@@ -82,7 +82,12 @@ export class BootScene extends Phaser.Scene {
       if (HERO_SHEETS[h].base) { for (const form of heroForms(h)) KAI_DIRS.forEach(dir => this.load.json(`hero-${h}-${form}-manifest-${dir}`, heroManifestUrl(h, dir, form))); if (HERO_SHEETS[h].anchors) this.load.json(HERO_ANCHORS_KEY(h), heroAnchorsUrl(h)); }
       HERO_FX_NAMES[h].forEach((n: string) => this.load.image(heroFxKey(h, n), heroFxUrl(h, n)));
     }
-    for (const h of this.fighters) { const prof = renderProfileOf(h); if (!prof) continue; for (let st = 0; st < stageCount(h); st++) KAI_DIRS.forEach(dir => this.load.json(`rh-${h}-s${st}-manifest-${dir}`, profileManifestUrl(h, dir, st))); prof.fx.forEach(n => this.load.image(heroFxKey(h, n), profileFxUrl(prof, n))); }   // B65: heroes registered after B64 load one manifest set per stage through the shared resolver
+    for (const h of this.fighters) {
+      const prof = renderProfileOf(h);
+      if (!prof) continue;
+      for (let st = 0; st < stageCount(h); st++) KAI_DIRS.forEach(dir => this.load.json(`rh-${h}-s${st}-manifest-${dir}`, profileManifestUrl(h, dir, st)));
+      prof.fx.forEach(n => this.load.image(heroFxKey(h, n), profileFxUrl(prof, n)));
+    }   // B65: heroes registered after B64 load one manifest set per stage through the shared resolver
     { const oid = equippedOutfit(); if (hasAccessory(oid, this.hero0)) for (const v of ['front', 'side', 'back'] as AccView[]) this.load.image(accKey(oid, v), accUrl(oid, v)); }   // B23: the equipped outfit's head accessory (3 views)
     this.load.json(HAIR_ANCHORS_KEY, '/art/hair-anchors.json');   // B23: per-frame head anchors for the hair rig (optional: without it the hair simply stays pinned)
     this.load.json(F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL); this.load.json(FAM_MANIFEST_KEY, FAM_MANIFEST_URL);   // Celestial Familiars: pose-sheet frame sizes
@@ -150,7 +155,25 @@ export class BootScene extends Phaser.Scene {
       for (const form of heroForms(h)) {
         const raw = KAI_DIRS.map(dir => this.cache.json.get(`hero-${h}-${form}-manifest-${dir}`)); if (!raw.every(r => r && typeof r === 'object' && (r as { direction?: string }).direction)) continue;
         const set = {} as KaiManifests; KAI_DIRS.forEach((dir, i) => { set[dir] = parseKaiManifest(raw[i], dir, form === 'base' ? 'base' : 'f1'); }); this.registry.set(HERO_REGISTRY_KEY(h, form), set);
-        for (const dir of KAI_DIRS) for (const clip of [...(form === 'base' ? KAI_CLIPS : KAI_F1_CLIPS), ...(h === 'vex' ? VEX_CLIPS : []), ...(h === 'ren' && (form === 'f1' || form === 'f2') ? REN_F1_CLIPS : []), ...(h === 'sora' && (form === 'f1' || form === 'f2') ? SORA_F1_CLIPS : []), ...(h === 'vex' && form === 'f1' ? VEX_F1_CLIPS : []), ...(h === 'vex' && form === 'f2' ? VEX_F2_CLIPS : []), ...(form !== 'base' ? FLY_CLIPS : [])]) { const m = set[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue; this.load.spritesheet(heroTextureKey(h, dir, clip, form), heroSheetUrl(h, dir, a, form), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
+        for (const dir of KAI_DIRS)
+          for (const clip of [
+            ...(form === 'base' ? KAI_CLIPS : KAI_F1_CLIPS),
+            ...(h === 'vex' ? VEX_CLIPS : []),
+            ...(h === 'ren' && (form === 'f1' || form === 'f2') ? REN_F1_CLIPS : []),
+            ...(h === 'sora' && (form === 'f1' || form === 'f2') ? SORA_F1_CLIPS : []),
+            ...(h === 'vex' && form === 'f1' ? VEX_F1_CLIPS : []),
+            ...(h === 'vex' && form === 'f2' ? VEX_F2_CLIPS : []),
+            ...(form !== 'base' ? FLY_CLIPS : []),
+          ]) {
+            const m = set[dir],
+              a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined;
+            if (!a) continue;
+            this.load.spritesheet(heroTextureKey(h, dir, clip, form), heroSheetUrl(h, dir, a, form), {
+              frameWidth: a.frame_width ?? m.frame_width,
+              frameHeight: a.frame_height ?? m.frame_height,
+              endFrame: a.frames - 1,
+            });
+          }
       }
       this.registry.set(HERO_ANCHORS_KEY(h), this.cache.json.get(HERO_ANCHORS_KEY(h)));
     }
@@ -167,7 +190,21 @@ export class BootScene extends Phaser.Scene {
         for (const dir of KAI_DIRS) for (const clip of prof.clips) { const m = set[dir], a = m.animations[clip]; if (!a) continue; this.load.spritesheet(profileTextureKey(h, st, dir, clip), profileSheetUrl(h, dir, a, st), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 }); }
       }
     }
-    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm) for (const h of this.fighters) { const id = FAM_HERO_ID[h]; for (let f = 0; f < FAM_FORMS[h]; f++) { const b = companionBody(h, f), g = fm[b.manifest]; if (g) this.load.spritesheet(famBodyKey(id, f), `/${b.url}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 }); } for (const st of this.stagesOf(h)) { const g = fm[bodyManifest(id, st)]; if (st >= 2 && g) for (let f = 0; f < FAM_FORMS[h]; f++) this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 }); } } }
+    { const fm = this.cache.json.get(FAM_MANIFEST_KEY) as Record<string, { fw: number; fh: number }> | undefined; if (fm)
+      for (const h of this.fighters) {
+        const id = FAM_HERO_ID[h];
+        for (let f = 0; f < FAM_FORMS[h]; f++) {
+          const b = companionBody(h, f),
+            g = fm[b.manifest];
+          if (g) this.load.spritesheet(famBodyKey(id, f), `/${b.url}`, { frameWidth: g.fw, frameHeight: g.fh, endFrame: 11 });
+        }
+        for (const st of this.stagesOf(h)) {
+          const g = fm[bodyManifest(id, st)];
+          if (st >= 2 && g)
+            for (let f = 0; f < FAM_FORMS[h]; f++)
+              this.load.spritesheet(bodyKey(id, st, f), bodyUrl(id, st, f), { frameWidth: g.fw, frameHeight: g.fh, endFrame: 15 });
+        }
+      } }
     for (const g of B21_GROUPS) for (const n of b21Names(this.cache.json.get(b21ManifestKey(g)))) this.load.image(b21Key(g, n), b21Url(g, n));
     const fx3 = this.cache.json.get(F3_FX_MANIFEST_KEY) as Record<string, unknown> | undefined;
     if (fx3 && typeof fx3 === 'object') for (const n of Object.keys((fx3 as { sprites?: Record<string, unknown> }).sprites ?? fx3)) if (/^[a-z0-9_]+$/.test(n) && F3_FX_USED.has(n)) this.load.image(f3fxKey(n), f3fxUrl(n));

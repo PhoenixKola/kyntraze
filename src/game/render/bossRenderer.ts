@@ -139,7 +139,31 @@ export class BossRenderer {
       }
       if (u < 0.74) g.spr.x = Math.round(g.x + Math.sin(g.age * 70) * (1 - u) * 3 * (reduced ? 0 : 1)); else g.spr.setPosition(Math.round(g.x), Math.round(g.baseY + (u - 0.74) * 26));
     } else {
-      if (u < 0.34 && !reduced) { g.clock += dt; while (g.clock > 0.045) { g.clock -= 0.045; const a = rnd() * 6.283, r = 120 + rnd() * 50, sx = x + Math.cos(a) * r, sy = cy + Math.sin(a) * r * 0.6, T = 0.3; pool.spawn({ key: b17(rnd() < 0.5 ? 'shard_long' : 'shard_cluster'), x: sx, y: sy, depth: 10.3, life: T, vx: (x - sx) / T, vy: (cy - sy) / T, s0: 0.32, s1: 0.1, a0: 0.9, a1: 1, rot: a + Math.PI / 2 }); } }
+      if (u < 0.34 && !reduced) {
+        g.clock += dt;
+        while (g.clock > 0.045) {
+          g.clock -= 0.045;
+          const a = rnd() * 6.283,
+            r = 120 + rnd() * 50,
+            sx = x + Math.cos(a) * r,
+            sy = cy + Math.sin(a) * r * 0.6,
+            T = 0.3;
+          pool.spawn({
+            key: b17(rnd() < 0.5 ? 'shard_long' : 'shard_cluster'),
+            x: sx,
+            y: sy,
+            depth: 10.3,
+            life: T,
+            vx: (x - sx) / T,
+            vy: (cy - sy) / T,
+            s0: 0.32,
+            s1: 0.1,
+            a0: 0.9,
+            a1: 1,
+            rot: a + Math.PI / 2,
+          });
+        }
+      }
       if (mark(0, 0.34)) pool.spawn({ key: b17('halo'), x, y: cy - 36, depth: 10.3, life: 0.7, blend: 'add', tint: PURPLE, s0: 2.2, s1: 0.8, a0: 0.1, a1: 0.9 });
       if (u >= 0.34 && u < 0.55) g.spr.setPosition(Math.round(x), Math.round(g.baseY - (u - 0.34) * 40)).setScale(0.5 * (1 - 0.02 * Math.sin((u - 0.34) * 60)));
       if (mark(1, 0.55)) {
@@ -149,7 +173,29 @@ export class BossRenderer {
         kick(this.scene.cameras.main, 160, 0.003, reduced);
         if (!reduced) for (let n = 0; n < 12; n++) { const a = (n / 12) * 6.283 + rnd() * 0.3, v = 190 + rnd() * 90; pool.spawn({ key: b17(n % 2 ? 'shard_long' : 'shard_cluster'), x, y: cy, depth: 10.3, life: 0.9, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, s0: 0.3, s1: 0.12, a0: 1, a1: 0, rot: a + Math.PI / 2 }); }
       }
-      if (u >= 0.55) { const d = Math.min(1, (u - 0.55) / 0.4); g.spr.setScale(0.5 * (1 + 0.18 * d)).setPosition(Math.round(x), Math.round(g.baseY - 8 - d * 18)); if (!reduced) { g.clock += dt; while (g.clock > 0.06) { g.clock -= 0.06; pool.spawn({ key: b17('motes'), x: x + (rnd() - 0.5) * 70, y: cy + (rnd() - 0.5) * 70, depth: 10.4, life: 0.8, blend: 'add', vy: -50 - rnd() * 30, s0: 0.25, s1: 0.1, a0: 1, a1: 0 }); } } }
+      if (u >= 0.55) {
+        const d = Math.min(1, (u - 0.55) / 0.4);
+        g.spr.setScale(0.5 * (1 + 0.18 * d)).setPosition(Math.round(x), Math.round(g.baseY - 8 - d * 18));
+        if (!reduced) {
+          g.clock += dt;
+          while (g.clock > 0.06) {
+            g.clock -= 0.06;
+            pool.spawn({
+              key: b17('motes'),
+              x: x + (rnd() - 0.5) * 70,
+              y: cy + (rnd() - 0.5) * 70,
+              depth: 10.4,
+              life: 0.8,
+              blend: 'add',
+              vy: -50 - rnd() * 30,
+              s0: 0.25,
+              s1: 0.1,
+              a0: 1,
+              a1: 0,
+            });
+          }
+        }
+      }
     }
   }
 
@@ -183,7 +229,27 @@ export class BossRenderer {
         if (hit(3, 1.65)) { pool.spawn({ key: b17('core_flash'), x: e.x, y: feetY - 44, depth: 10.6, life: 0.5, blend: 'add', tint: CRIMSON, s0: 0.3, s1: 1.2, a0: 0.9, a1: 0 }); pool.spawn({ key: bossFxKey('shock-ring'), x: e.x, y: feetY + 6, depth: 5.8, life: 0.7, s0: 0.2, s1: 220 / w, a0: 0.8, a1: 0 }); }
       } else {
         if (hit(0, 0.02)) pool.spawn({ key: b17('halo'), x: e.x, y: feetY - 110, depth: 10.3, life: 0.9, blend: 'add', tint: PURPLE, s0: 0.3, s1: 2.4, a0: 0.9, a1: 0 });
-        if (hit(1, 0.9)) { pool.spawn({ key: b17('glint'), x: e.x, y: feetY - 50, depth: 10.6, life: 0.4, blend: 'add', tint: 0xffffff, s0: 0.3, s1: 1.6, a0: 1, a1: 0 }); if (!reduced) for (let n = 0; n < 6; n++) { const a = (n / 6) * 6.283; pool.spawn({ key: b17('shard_long'), x: e.x, y: feetY - 50, depth: 10.3, life: 0.6, vx: Math.cos(a) * 150, vy: Math.sin(a) * 90, s0: 0.3, s1: 0.1, a0: 1, a1: 0, rot: a + Math.PI / 2 }); } }
+        if (hit(1, 0.9)) {
+          pool.spawn({ key: b17('glint'), x: e.x, y: feetY - 50, depth: 10.6, life: 0.4, blend: 'add', tint: 0xffffff, s0: 0.3, s1: 1.6, a0: 1, a1: 0 });
+          if (!reduced)
+            for (let n = 0; n < 6; n++) {
+              const a = (n / 6) * 6.283;
+              pool.spawn({
+                key: b17('shard_long'),
+                x: e.x,
+                y: feetY - 50,
+                depth: 10.3,
+                life: 0.6,
+                vx: Math.cos(a) * 150,
+                vy: Math.sin(a) * 90,
+                s0: 0.3,
+                s1: 0.1,
+                a0: 1,
+                a1: 0,
+                rot: a + Math.PI / 2,
+              });
+            }
+        }
       }
     } else if (this.introMarks.size) this.introMarks.clear();
     if (k === 'warden') {
@@ -253,7 +319,48 @@ export class BossRenderer {
     const spr = this.sprite; this.t += dt;
     if (e.hp < this.hp) { this.flash = 0.05; this.recoil = 0.14; } this.hp = e.hp; this.flash = Math.max(0, this.flash - dt); this.recoil = Math.max(0, this.recoil - dt);
     const lvl = bossDamageLevel(e.hp / e.maxHp, ai.phase === 2 ? 2 : 1);   // B21.4: the body wears its real HP/phase: darker scorched plates, then heat leaking from the cracks
-    if (lvl > this.dmgLevel) { this.dmgLevel = lvl; this.scene.events.emit('b21-cue', 'boss_crack', 0.9); if (!reduced) { this.pool.spawn({ key: b17('core_flash'), x: e.x, y: e.y - 30, depth: 10.6, life: 0.4, blend: 'add', tint: k === 'warden' ? CRIMSON : PURPLE, s0: 0.4, s1: 1.4, a0: 0.8, a1: 0 }); for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28; const piece = k === 'warden' ? b21Key('dmg', 'slab_' + 'abcd'[i % 4]) : b21Key('dmg', ['halo_shard_a', 'halo_shard_b', 'crystal_shard_a', 'crystal_shard_b'][i % 4]); this.pool.spawn({ key: this.scene.textures.exists(piece) ? piece : vfxKey('debris' + (i % 4), false), x: e.x, y: e.y - 20, depth: 10.2, life: 0.6, vx: Math.cos(a) * 130, vy: Math.sin(a) * 90 - 110, ay: 420, s0: this.scene.textures.exists(piece) ? 0.32 : 1.2, s1: this.scene.textures.exists(piece) ? 0.18 : 0.5, a0: 1, a1: 0, rot: a, spin: 8 }); } } }
+    if (lvl > this.dmgLevel) {
+      this.dmgLevel = lvl;
+      this.scene.events.emit('b21-cue', 'boss_crack', 0.9);
+      if (!reduced) {
+        this.pool.spawn({
+          key: b17('core_flash'),
+          x: e.x,
+          y: e.y - 30,
+          depth: 10.6,
+          life: 0.4,
+          blend: 'add',
+          tint: k === 'warden' ? CRIMSON : PURPLE,
+          s0: 0.4,
+          s1: 1.4,
+          a0: 0.8,
+          a1: 0,
+        });
+        for (let i = 0; i < 5; i++) {
+          const a = Math.random() * 6.28;
+          const piece =
+            k === 'warden'
+              ? b21Key('dmg', 'slab_' + 'abcd'[i % 4])
+              : b21Key('dmg', ['halo_shard_a', 'halo_shard_b', 'crystal_shard_a', 'crystal_shard_b'][i % 4]);
+          this.pool.spawn({
+            key: this.scene.textures.exists(piece) ? piece : vfxKey('debris' + (i % 4), false),
+            x: e.x,
+            y: e.y - 20,
+            depth: 10.2,
+            life: 0.6,
+            vx: Math.cos(a) * 130,
+            vy: Math.sin(a) * 90 - 110,
+            ay: 420,
+            s0: this.scene.textures.exists(piece) ? 0.32 : 1.2,
+            s1: this.scene.textures.exists(piece) ? 0.18 : 0.5,
+            a0: 1,
+            a1: 0,
+            rot: a,
+            spin: 8,
+          });
+        }
+      }
+    }
     const fx = e.mode === 'move' || e.mode === 'recover' || e.mode === 'intro' || e.mode === 'phase' ? p.x - e.x : e.aimX;
     if (Math.abs(fx) > (e.mode === 'move' ? 14 : 0.15)) this.face = fx >= 0 ? 1 : -1;
     const walk = this.frameIdx(k, 'move', Math.floor(this.t * m.fps * (k === 'warden' ? 1 : 1.4)) % 4);
@@ -293,7 +400,26 @@ export class BossRenderer {
     this.damageArt(k, spr, e, feetY + hover, alpha);
     const tints = k === 'warden' ? [0xffffff, 0xf2e6e0, 0xe0c8c4, 0xd2b0ac] : [0xffffff, 0xf4eeff, 0xe6dcf6, 0xd8c8f0];
     spr.tintMode = Phaser.TintModes.MULTIPLY; spr.setTint(tints[this.dmgLevel]);
-    if (this.dmgLevel >= 2 && !reduced && dt > 0 && e.mode !== 'blink') { this.leakClock += dt; if (this.leakClock > (this.dmgLevel === 3 ? 0.28 : 0.5)) { this.leakClock = 0; this.pool.spawn({ key: b17('core_flash'), x: e.x + (Math.random() - 0.5) * e.radius, y: feetY - 30 - Math.random() * 40, depth: 10.5, life: 0.35, blend: 'add', tint: k === 'warden' ? CRIMSON : PURPLE, s0: 0.12, s1: 0.3, a0: 0.7, a1: 0, vy: -26 }); } }
+    if (this.dmgLevel >= 2 && !reduced && dt > 0 && e.mode !== 'blink') {
+      this.leakClock += dt;
+      if (this.leakClock > (this.dmgLevel === 3 ? 0.28 : 0.5)) {
+        this.leakClock = 0;
+        this.pool.spawn({
+          key: b17('core_flash'),
+          x: e.x + (Math.random() - 0.5) * e.radius,
+          y: feetY - 30 - Math.random() * 40,
+          depth: 10.5,
+          life: 0.35,
+          blend: 'add',
+          tint: k === 'warden' ? CRIMSON : PURPLE,
+          s0: 0.12,
+          s1: 0.3,
+          a0: 0.7,
+          a1: 0,
+          vy: -26,
+        });
+      }
+    }
     // hit feedback on a large body: a short additive brighten over the same frame (a full white fill would erase the silhouette and the telegraph pose)
     if (this.glow) this.glow.setVisible(this.flash > 0 && !reduced).setFrame(frame).setFlipX(this.face < 0).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.01).setAlpha(0.28);
     this.drawStates(state, e, spr, frame, dt, reduced, feetY, hover);

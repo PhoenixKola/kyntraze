@@ -22,14 +22,66 @@ const FRAMES = (pose: Pose, stage: BondStage): number[] => {
     default: return [0, 1, 2, 3];
   }
 };
-export function FamSprite({ companion, hero, stage, form, pose = 'idle', width = 220, fit, flip = false, reduced = false, className = '', ground = false }: { companion: string; hero: string; stage: BondStage; form: number; pose?: Pose; width?: number; /** draw a contact shadow under the body, inside the sprite's own box */ ground?: boolean; /** shrink to this fraction of the nearest size-container's height (and 90% of its width) */ fit?: number; flip?: boolean; reduced?: boolean; className?: string }) {
-  const man = useFamManifest(), m = man?.[bodyManifest(companion, stage)], seq = FRAMES(pose, stage), [t, setT] = useState(0);
-  useEffect(() => { setT(0); if (reduced || seq.length < 2) return; const id = window.setInterval(() => setT(n => n + 1), pose === 'move' ? 90 : 170); return () => window.clearInterval(id); }, [pose, stage, reduced, seq.length]);
-  if (!m) return <span className={`bd-spr ${className}`} style={{ width, height: width * 0.75 }} aria-hidden="true"/>;
-  const fr = seq[t % seq.length], cols = m.cols, rows = bodyRows(stage), c = fr % cols, r = Math.floor(fr / cols), h = width * m.fh / m.fw, pal = famPalette(hero, form);
-  const ratio = m.fw / m.fh, style = { width: fit ? `min(${width}px, 90cqw, calc(${fit * 100}cqh * ${ratio}))` : width, ...(fit ? { aspectRatio: `${m.fw} / ${m.fh}` } : { height: h }), backgroundImage: `url(${U(bodyUrl(companion, stage, form))})`, backgroundSize: `${cols * 100}% ${rows * 100}%`, backgroundPosition: `${cols > 1 ? c / (cols - 1) * 100 : 0}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`, transform: flip ? 'scaleX(-1)' : undefined, '--sg': `#${pal.accent.toString(16).padStart(6, '0')}` } as unknown as CSSProperties;
-  const spr = <span className={`bd-spr ${className}`} style={style} role="img" aria-label=""/>;
+export function FamSprite({
+  companion,
+  hero,
+  stage,
+  form,
+  pose = 'idle',
+  width = 220,
+  fit,
+  flip = false,
+  reduced = false,
+  className = '',
+  ground = false,
+}: {
+  companion: string;
+  hero: string;
+  stage: BondStage;
+  form: number;
+  pose?: Pose;
+  width?: number;
+  /** draw a contact shadow under the body, inside the sprite's own box */ ground?: boolean;
+  /** shrink to this fraction of the nearest size-container's height (and 90% of its width) */ fit?: number;
+  flip?: boolean;
+  reduced?: boolean;
+  className?: string;
+}) {
+  const man = useFamManifest(),
+    m = man?.[bodyManifest(companion, stage)],
+    seq = FRAMES(pose, stage),
+    [t, setT] = useState(0);
+  useEffect(() => {
+    setT(0);
+    if (reduced || seq.length < 2) return;
+    const id = window.setInterval(() => setT(n => n + 1), pose === 'move' ? 90 : 170);
+    return () => window.clearInterval(id);
+  }, [pose, stage, reduced, seq.length]);
+  if (!m) return <span className={`bd-spr ${className}`} style={{ width, height: width * 0.75 }} aria-hidden="true" />;
+  const fr = seq[t % seq.length],
+    cols = m.cols,
+    rows = bodyRows(stage),
+    c = fr % cols,
+    r = Math.floor(fr / cols),
+    h = (width * m.fh) / m.fw,
+    pal = famPalette(hero, form);
+  const ratio = m.fw / m.fh,
+    style = {
+      width: fit ? `min(${width}px, 90cqw, calc(${fit * 100}cqh * ${ratio}))` : width,
+      ...(fit ? { aspectRatio: `${m.fw} / ${m.fh}` } : { height: h }),
+      backgroundImage: `url(${U(bodyUrl(companion, stage, form))})`,
+      backgroundSize: `${cols * 100}% ${rows * 100}%`,
+      backgroundPosition: `${cols > 1 ? (c / (cols - 1)) * 100 : 0}% ${rows > 1 ? (r / (rows - 1)) * 100 : 0}%`,
+      transform: flip ? 'scaleX(-1)' : undefined,
+      '--sg': `#${pal.accent.toString(16).padStart(6, '0')}`,
+    } as unknown as CSSProperties;
+  const spr = <span className={`bd-spr ${className}`} style={style} role="img" aria-label="" />;
   if (!ground) return spr;
   const feet = FEET[bodyManifest(companion, stage)] ?? 0.15;
-  return <span className="bd-figure" data-feet={feet}><span className="bd-ground" style={{ bottom: `${Math.max(0, feet - 0.03) * 100}%` }} aria-hidden="true"/>{spr}</span>;
+  return (
+    <span className="bd-figure" data-feet={feet}>
+      <span className="bd-ground" style={{ bottom: `${Math.max(0, feet - 0.03) * 100}%` }} aria-hidden="true" />
+      {spr}
+    </span>
+  );
 }

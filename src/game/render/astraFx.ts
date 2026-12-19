@@ -111,7 +111,13 @@ export class AstraFxView {
       const u = Math.min(1, (t - c.breakAt) / 0.7);
       this.put('x_rays', wx, cy, ((H * (0.8 + 2.4 * u)) / 320) * long, 0.7 * (1 - u) ** 0.8 * (t < c.commitAt + 0.4 ? 1 : fade), t * 0.6, tt, 9.7);
       this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * ease(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
-      if (t >= c.commitAt - 0.05) { const v = Math.min(1, post / 1.1); this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.55 * fade, post * 0.7, tt, 9.7); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6); this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6); this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.35 * fade * Math.max(0, 1 - post * 1.5), 0, tt, 9.4, 1); }
+      if (t >= c.commitAt - 0.05) {
+        const v = Math.min(1, post / 1.1);
+        this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.55 * fade, post * 0.7, tt, 9.7);
+        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6);
+        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6);
+        this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.35 * fade * Math.max(0, 1 - post * 1.5), 0, tt, 9.4, 1);
+      }
     }
     this.reveal(c, wx, wy, reduced);
     this.xf.t = t;

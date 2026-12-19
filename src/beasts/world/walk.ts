@@ -30,7 +30,21 @@ const nearestOk = (g: Grid, p: Pt): [number, number] | null => {
 export function findPath(g: Grid, from: Pt, to: Pt): Pt[] {
   const s = nearestOk(g, from), t = nearestOk(g, to); if (!s || !t) return []; const idx = (c: number, r: number) => r * g.cols + c, prev = new Int32Array(g.cols * g.rows).fill(-2), q: number[] = [idx(s[0], s[1])]; prev[q[0]] = -1;
   const goal = idx(t[0], t[1]); const N = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
-  for (let h = 0; h < q.length && prev[goal] === -2; h++) { const cur = q[h], cc = cur % g.cols, cr = (cur - cc) / g.cols; for (const [dc, dr] of N) { const nc = cc + dc, nr = cr + dr; if (nc < 0 || nr < 0 || nc >= g.cols || nr >= g.rows) continue; const ni = idx(nc, nr); if (prev[ni] !== -2 || !g.ok[ni]) continue; if (dc && dr && (!g.ok[idx(cc + dc, cr)] || !g.ok[idx(cc, cr + dr)])) continue; prev[ni] = cur; q.push(ni); } }
+  for (let h = 0; h < q.length && prev[goal] === -2; h++) {
+    const cur = q[h],
+      cc = cur % g.cols,
+      cr = (cur - cc) / g.cols;
+    for (const [dc, dr] of N) {
+      const nc = cc + dc,
+        nr = cr + dr;
+      if (nc < 0 || nr < 0 || nc >= g.cols || nr >= g.rows) continue;
+      const ni = idx(nc, nr);
+      if (prev[ni] !== -2 || !g.ok[ni]) continue;
+      if (dc && dr && (!g.ok[idx(cc + dc, cr)] || !g.ok[idx(cc, cr + dr)])) continue;
+      prev[ni] = cur;
+      q.push(ni);
+    }
+  }
   if (prev[goal] === -2) return []; const path: Pt[] = []; for (let c = goal; c !== -1; c = prev[c]) path.push({ x: (c % g.cols) * g.cell + g.cell / 2, y: Math.floor(c / g.cols) * g.cell + g.cell / 2 }); path.reverse();
   return path.slice(1);
 }

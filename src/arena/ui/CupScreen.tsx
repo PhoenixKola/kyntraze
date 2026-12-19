@@ -64,32 +64,161 @@ export default function CupScreen({ api }: { api: ModeApi }) {
   const rows = standings(cup), f = playerFixture(cup), place = placement(cup), foeIdx = f ? (f.home === 0 ? f.away : f.home) : -1, foe = foeIdx >= 0 ? club(foeIdx) : null, champ = cup.done && place === 1;
   return (
     <main className="ar-screen ar-cup" data-testid="ar-cup" data-done={cup.done ? 1 : 0}>
-      <div className="ar-cup-art" style={{ backgroundImage: `url(${arArt(cup.done ? 'home/trophy.webp' : 'home/cup.webp')})` }} aria-hidden/>
-      <header className="ar-top"><Back onClick={api.onBack}/><h2>Fracture Cup</h2><Chip tone="gold">{DIFFICULTY[cup.difficulty].name}</Chip></header>
+      <div className="ar-cup-art" style={{ backgroundImage: `url(${arArt(cup.done ? 'home/trophy.webp' : 'home/cup.webp')})` }} aria-hidden />
+      <header className="ar-top">
+        <Back onClick={api.onBack} />
+        <h2>Fracture Cup</h2>
+        <Chip tone="gold">{DIFFICULTY[cup.difficulty].name}</Chip>
+      </header>
       <div className="ar-cup-grid">
-        <section className="ar-card ar-cup-table"><div className="ar-sec-h"><Ic n="trophy" size={18}/><h3>League table</h3></div>
-          <table className="ar-table ar-league" data-testid="ar-table"><thead><tr><th>#</th><th>Club</th><th title="Played">P</th><th title="Won">W</th><th title="Lost">L</th><th title="Shoot-out wins">SO</th><th title="Goal difference">GD</th><th>Pts</th></tr></thead><tbody>
-            {rows.map((r, i) => <tr key={r.club} data-me={r.club === 0 ? 1 : 0} data-pos={i + 1}><td><span className="ar-pos">{i + 1}</span></td><td><span className="ar-clubcell"><img src={crestArt(club(r.club).crest)} alt="" width={28} height={28}/>{club(r.club).name}</span></td><td>{r.p}</td><td>{r.w}</td><td>{r.l}</td><td>{r.sow}</td><td>{r.gf - r.ga > 0 ? '+' : ''}{r.gf - r.ga}</td><td><b className="ar-pts">{r.pts}</b></td></tr>)}
-          </tbody></table>
+        <section className="ar-card ar-cup-table">
+          <div className="ar-sec-h">
+            <Ic n="trophy" size={18} />
+            <h3>League table</h3>
+          </div>
+          <table className="ar-table ar-league" data-testid="ar-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Club</th>
+                <th title="Played">P</th>
+                <th title="Won">W</th>
+                <th title="Lost">L</th>
+                <th title="Shoot-out wins">SO</th>
+                <th title="Goal difference">GD</th>
+                <th>Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.club} data-me={r.club === 0 ? 1 : 0} data-pos={i + 1}>
+                  <td>
+                    <span className="ar-pos">{i + 1}</span>
+                  </td>
+                  <td>
+                    <span className="ar-clubcell">
+                      <img src={crestArt(club(r.club).crest)} alt="" width={28} height={28} />
+                      {club(r.club).name}
+                    </span>
+                  </td>
+                  <td>{r.p}</td>
+                  <td>{r.w}</td>
+                  <td>{r.l}</td>
+                  <td>{r.sow}</td>
+                  <td>
+                    {r.gf - r.ga > 0 ? '+' : ''}
+                    {r.gf - r.ga}
+                  </td>
+                  <td>
+                    <b className="ar-pts">{r.pts}</b>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           <p className="ar-dim ar-small">3 pts win · 2 pts shoot-out win · 1 pt shoot-out loss. Tiebreaks: goal difference, goals scored.</p>
         </section>
         <section className="ar-card ar-next">
-          {cup.done ? <>
-            <small className="ar-kicker">{champ ? 'CHAMPIONS' : 'CUP COMPLETE'}</small><h2 className="ar-cup-verdict" data-testid="ar-cup-verdict">{champ ? 'You won the Fracture Cup' : `Finished ${ORD[place]}`}</h2>
-            <p className="ar-dim">{champ ? 'A perfect finish to the season. Your trophy is in the records.' : 'Every fixture counts: study the table and take another run at the trophy.'}</p>
-            <Btn kind="primary" onClick={() => setConfirm(true)} data-testid="ar-cup-new">Start a new cup</Btn>
-          </> : <>
-            <small className="ar-kicker">NEXT FIXTURE · {cup.round + 1} OF {CUP_ROUNDS}</small>
-            <div className="ar-fix"><div><img src={crestArt(club(0).crest)} alt="" width={56} height={56}/><b>{club(0).name}</b><span>{HEROES[cup.hero].name}</span></div><i>VS</i><div><img src={crestArt(foe!.crest)} alt="" width={56} height={56}/><b>{foe!.name}</b><span>{foe!.heroes.slice(0, 3).map(h => HEROES[h].name).join(' · ')}</span></div></div>
-            <p className="ar-dim ar-small">3v3 · {CUP_DURATION / 60} minutes · overtime then shoot-out · {foe!.strength > 1.12 || cup.round >= 3 ? 'tougher opposition' : 'standard opposition'}</p>
-            <Btn kind="primary" className="ar-start" onClick={play} data-testid="ar-cup-play" autoFocus>Play fixture {cup.round + 1}</Btn>
-            <Btn kind="quiet" onClick={() => setConfirm(true)}>Abandon cup</Btn>
-          </>}
-          <div className="ar-sec-h"><Ic n="stadium" size={18}/><h3>Ledger</h3></div>
-          <ol className="ar-ledger">{cup.fixtures.filter(x => x.played).map((x, i) => <li key={i} data-me={x.real ? 1 : 0}><small>R{x.round + 1}</small><span>{club(x.home).name}</span><b>{x.hs}–{x.as}</b><span>{club(x.away).name}</span><em>{HOW[x.how]}{x.how === 'so' ? ` (${club(x.sw).name.split(' ')[0]})` : ''}</em></li>)}{cup.fixtures.every(x => !x.played) && <li className="ar-ledger-empty"><Ic n="ball" size={22}/><span>No fixtures played yet. Results appear here as the cup unfolds.</span></li>}</ol>
+          {cup.done ? (
+            <>
+              <small className="ar-kicker">{champ ? 'CHAMPIONS' : 'CUP COMPLETE'}</small>
+              <h2 className="ar-cup-verdict" data-testid="ar-cup-verdict">
+                {champ ? 'You won the Fracture Cup' : `Finished ${ORD[place]}`}
+              </h2>
+              <p className="ar-dim">
+                {champ
+                  ? 'A perfect finish to the season. Your trophy is in the records.'
+                  : 'Every fixture counts: study the table and take another run at the trophy.'}
+              </p>
+              <Btn kind="primary" onClick={() => setConfirm(true)} data-testid="ar-cup-new">
+                Start a new cup
+              </Btn>
+            </>
+          ) : (
+            <>
+              <small className="ar-kicker">
+                NEXT FIXTURE · {cup.round + 1} OF {CUP_ROUNDS}
+              </small>
+              <div className="ar-fix">
+                <div>
+                  <img src={crestArt(club(0).crest)} alt="" width={56} height={56} />
+                  <b>{club(0).name}</b>
+                  <span>{HEROES[cup.hero].name}</span>
+                </div>
+                <i>VS</i>
+                <div>
+                  <img src={crestArt(foe!.crest)} alt="" width={56} height={56} />
+                  <b>{foe!.name}</b>
+                  <span>
+                    {foe!.heroes
+                      .slice(0, 3)
+                      .map(h => HEROES[h].name)
+                      .join(' · ')}
+                  </span>
+                </div>
+              </div>
+              <p className="ar-dim ar-small">
+                3v3 · {CUP_DURATION / 60} minutes · overtime then shoot-out ·{' '}
+                {foe!.strength > 1.12 || cup.round >= 3 ? 'tougher opposition' : 'standard opposition'}
+              </p>
+              <Btn kind="primary" className="ar-start" onClick={play} data-testid="ar-cup-play" autoFocus>
+                Play fixture {cup.round + 1}
+              </Btn>
+              <Btn kind="quiet" onClick={() => setConfirm(true)}>
+                Abandon cup
+              </Btn>
+            </>
+          )}
+          <div className="ar-sec-h">
+            <Ic n="stadium" size={18} />
+            <h3>Ledger</h3>
+          </div>
+          <ol className="ar-ledger">
+            {cup.fixtures
+              .filter(x => x.played)
+              .map((x, i) => (
+                <li key={i} data-me={x.real ? 1 : 0}>
+                  <small>R{x.round + 1}</small>
+                  <span>{club(x.home).name}</span>
+                  <b>
+                    {x.hs}–{x.as}
+                  </b>
+                  <span>{club(x.away).name}</span>
+                  <em>
+                    {HOW[x.how]}
+                    {x.how === 'so' ? ` (${club(x.sw).name.split(' ')[0]})` : ''}
+                  </em>
+                </li>
+              ))}
+            {cup.fixtures.every(x => !x.played) && (
+              <li className="ar-ledger-empty">
+                <Ic n="ball" size={22} />
+                <span>No fixtures played yet. Results appear here as the cup unfolds.</span>
+              </li>
+            )}
+          </ol>
         </section>
       </div>
-      {confirm && <Modal title={cup.done ? 'New cup?' : 'Abandon this cup?'} kicker="FRACTURE CUP" onClose={() => setConfirm(false)} critical testId="ar-cup-confirm"><p>{cup.done ? 'Your finished cup stays in the records.' : 'Progress in this cup will be lost. Played matches stay in your records.'}</p><div className="ar-modal-actions"><Btn onClick={() => setConfirm(false)} autoFocus>Keep it</Btn><Btn kind="danger" onClick={() => { api.commit({ ...profile, cup: null }); setConfirm(false); }} data-testid="ar-cup-confirm-yes">{cup.done ? 'Continue' : 'Abandon'}</Btn></div></Modal>}
+      {confirm && (
+        <Modal title={cup.done ? 'New cup?' : 'Abandon this cup?'} kicker="FRACTURE CUP" onClose={() => setConfirm(false)} critical testId="ar-cup-confirm">
+          <p>{cup.done ? 'Your finished cup stays in the records.' : 'Progress in this cup will be lost. Played matches stay in your records.'}</p>
+          <div className="ar-modal-actions">
+            <Btn onClick={() => setConfirm(false)} autoFocus>
+              Keep it
+            </Btn>
+            <Btn
+              kind="danger"
+              onClick={() => {
+                api.commit({ ...profile, cup: null });
+                setConfirm(false);
+              }}
+              data-testid="ar-cup-confirm-yes"
+            >
+              {cup.done ? 'Continue' : 'Abandon'}
+            </Btn>
+          </div>
+        </Modal>
+      )}
     </main>
   );
 }

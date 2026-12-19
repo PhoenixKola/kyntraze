@@ -17,7 +17,25 @@ import { ModalX } from '../../app/ui/Chrome';
 
 export type MenuTab = 'party' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
 export const MENU_TABS: [MenuTab, string, string][] = [['party', 'PARTY', 'menu_tactics'], ['camp', 'SHOP & REST', 'menu_shop'], ['archive', 'ARCHIVE', 'menu_archives'], ['quests', 'QUESTS', 'menu_quest'], ['codex', 'CODEX', 'menu_map'], ['options', 'OPTIONS', 'menu_settings']];
-interface Props { tab: MenuTab; onTab: (t: MenuTab) => void; campaign: CampaignState; profile: Profile; settings: TacticsSettings; canRest: boolean; said: string; onApply: (d: Done) => void; onCampaign: (c: CampaignState) => void; onSettings: (s: TacticsSettings) => void; onDifficulty: (d: Difficulty) => void; onRematch: (id: string) => void; onReplay: (scene: string) => void; onExport: () => void; onImport: (text: string) => void; onClose: () => void; onTitle: () => void }
+interface Props {
+  tab: MenuTab;
+  onTab: (t: MenuTab) => void;
+  campaign: CampaignState;
+  profile: Profile;
+  settings: TacticsSettings;
+  canRest: boolean;
+  said: string;
+  onApply: (d: Done) => void;
+  onCampaign: (c: CampaignState) => void;
+  onSettings: (s: TacticsSettings) => void;
+  onDifficulty: (d: Difficulty) => void;
+  onRematch: (id: string) => void;
+  onReplay: (scene: string) => void;
+  onExport: () => void;
+  onImport: (text: string) => void;
+  onClose: () => void;
+  onTitle: () => void;
+}
 export function CampMenu({ tab, onTab, campaign, profile, settings, canRest, said, onApply, onCampaign, onSettings, onDifficulty, onRematch, onReplay, onExport, onImport, onClose, onTitle }: Props) {
   const joined = roster(campaign), teach = tab === 'party' && campaign.tutorials && !has(campaign, 'lesson:equipment') && profile.inventory.length > 0;
   return <div className="tx-overlay tx-campmenu" data-testid="tx-campmenu" role="dialog" aria-label="Camp menu">

@@ -18,15 +18,70 @@ function Gain({ g, calm }: { g: HeroGain; calm: boolean }) {
 export function Rewards({ reward, calm, joined }: { reward: Reward; calm: boolean; /** only the heroes who have joined are shown */ joined?: string[] }) {
   if (reward.already) return <p className="tx-claimed">This victory has already been claimed.</p>;
   const grants = MILESTONES.filter(m => reward.milestones.includes(m.id));
-  return <div className="tx-rewards" data-testid="tx-rewards">
-    <ul className="gains">{reward.heroes.filter(g => !joined || joined.includes(g.hero)).map(g => <Gain key={g.hero} g={g} calm={calm}/>)}</ul>
-    <ul className="loot" aria-label="Rewards">
-      <li><img src={icon('cur_shard')} alt=""/><span>{reward.shards} Shards</span></li>
-      {Object.entries(reward.materials).filter(([, n]) => n).map(([m, n]) => <li key={m}><img src={icon(`mat_${m}`)} alt=""/><span>{n} × {MATERIALS[m]}</span></li>)}
-      {reward.items.map(id => <li key={id} className={`gift ${ITEMS[id].rarity}`} data-testid={`tx-loot-${id}`}><img src={icon(ITEMS[id].icon)} alt=""/><span>{ITEMS[id].name}</span></li>)}
-      {Object.entries(reward.supplies).map(([id, n]) => <li key={id}><img src={icon(SUPPLIES[id as SupplyId].icon)} alt=""/><span>{n} × {SUPPLIES[id as SupplyId].name}</span></li>)}
-    </ul>
-    {grants.length > 0 && <ul className="grants" data-testid="tx-grants">{grants.map(m => <li key={m.id}><span className="faces">{(m.forms ?? []).map(([h, f]) => <img key={`${h}${f}`} src={portraitUrl(h, f)} alt=""/>)}{m.ultimate && <img src={icon(ULTIMATES[m.ultimate])} alt=""/>}</span><div><b>{m.name}</b><small>{[...(m.forms ?? []).map(([h, f]) => `${HEROES[h].name} awakens ${HEROES[h].forms[f].name}`), ...(m.ultimate ? [`${HEROES[m.ultimate].name} learns ${ABILITIES[ULTIMATES[m.ultimate]].name}`] : []), ...(m.stock ? [`The camp shop now stocks ${m.stock} equipment`] : [])].join(' · ')}</small></div></li>)}</ul>}
-    <small className="note">{reward.first ? 'First clear.' : 'Repeat clear: reduced pay, no item.'} The party keeps its wounds until it rests at camp.</small>
-  </div>;
+  return (
+    <div className="tx-rewards" data-testid="tx-rewards">
+      <ul className="gains">
+        {reward.heroes
+          .filter(g => !joined || joined.includes(g.hero))
+          .map(g => (
+            <Gain key={g.hero} g={g} calm={calm} />
+          ))}
+      </ul>
+      <ul className="loot" aria-label="Rewards">
+        <li>
+          <img src={icon('cur_shard')} alt="" />
+          <span>{reward.shards} Shards</span>
+        </li>
+        {Object.entries(reward.materials)
+          .filter(([, n]) => n)
+          .map(([m, n]) => (
+            <li key={m}>
+              <img src={icon(`mat_${m}`)} alt="" />
+              <span>
+                {n} × {MATERIALS[m]}
+              </span>
+            </li>
+          ))}
+        {reward.items.map(id => (
+          <li key={id} className={`gift ${ITEMS[id].rarity}`} data-testid={`tx-loot-${id}`}>
+            <img src={icon(ITEMS[id].icon)} alt="" />
+            <span>{ITEMS[id].name}</span>
+          </li>
+        ))}
+        {Object.entries(reward.supplies).map(([id, n]) => (
+          <li key={id}>
+            <img src={icon(SUPPLIES[id as SupplyId].icon)} alt="" />
+            <span>
+              {n} × {SUPPLIES[id as SupplyId].name}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {grants.length > 0 && (
+        <ul className="grants" data-testid="tx-grants">
+          {grants.map(m => (
+            <li key={m.id}>
+              <span className="faces">
+                {(m.forms ?? []).map(([h, f]) => (
+                  <img key={`${h}${f}`} src={portraitUrl(h, f)} alt="" />
+                ))}
+                {m.ultimate && <img src={icon(ULTIMATES[m.ultimate])} alt="" />}
+              </span>
+              <div>
+                <b>{m.name}</b>
+                <small>
+                  {[
+                    ...(m.forms ?? []).map(([h, f]) => `${HEROES[h].name} awakens ${HEROES[h].forms[f].name}`),
+                    ...(m.ultimate ? [`${HEROES[m.ultimate].name} learns ${ABILITIES[ULTIMATES[m.ultimate]].name}`] : []),
+                    ...(m.stock ? [`The camp shop now stocks ${m.stock} equipment`] : []),
+                  ].join(' · ')}
+                </small>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <small className="note">{reward.first ? 'First clear.' : 'Repeat clear: reduced pay, no item.'} The party keeps its wounds until it rests at camp.</small>
+    </div>
+  );
 }

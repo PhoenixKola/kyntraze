@@ -9,8 +9,48 @@ const BLIND = 'n_walker';
 export function imagine(v: View): State {
   let hidden = -1;
   const unknown = (n: number): CardInst[] => Array.from({ length: n }, () => ({ iid: hidden--, card: BLIND }));
-  const players = v.players.map((p, i) => ({ core: p.core, energy: p.energy, maxEnergy: p.maxEnergy, reserve: p.reserve, units: structuredClone(p.units), field: p.field, hand: i === v.you ? structuredClone(p.hand) : unknown(p.handCount), discard: [], techUsed: p.techUsed, techCount: p.techCount, aimed: { ...p.aimed }, mulliganed: p.mulliganed, fused: structuredClone(p.fused), fusedOnce: [...p.fusedOnce], showcase: p.showcase, deck: unknown(p.deckCount), pick: null, deckedOut: false }));
-  return { rules: RULES.version, content: '', seed: 0, rng: 1, round: v.round, phase: v.phase, priority: v.priority, token: v.token, tokenUsed: v.tokenUsed, stack: structuredClone(v.stack), attack: structuredClone(v.attack), players: players as unknown as State['players'], outcome: v.outcome, revision: v.revision, first: v.token, initiator: v.attack?.side ?? v.stack[0]?.side ?? v.priority, mainPasses: 0, windowPasses: 0, nextId: 100000, seq: 0 };
+  const players = v.players.map((p, i) => ({
+    core: p.core,
+    energy: p.energy,
+    maxEnergy: p.maxEnergy,
+    reserve: p.reserve,
+    units: structuredClone(p.units),
+    field: p.field,
+    hand: i === v.you ? structuredClone(p.hand) : unknown(p.handCount),
+    discard: [],
+    techUsed: p.techUsed,
+    techCount: p.techCount,
+    aimed: { ...p.aimed },
+    mulliganed: p.mulliganed,
+    fused: structuredClone(p.fused),
+    fusedOnce: [...p.fusedOnce],
+    showcase: p.showcase,
+    deck: unknown(p.deckCount),
+    pick: null,
+    deckedOut: false,
+  }));
+  return {
+    rules: RULES.version,
+    content: '',
+    seed: 0,
+    rng: 1,
+    round: v.round,
+    phase: v.phase,
+    priority: v.priority,
+    token: v.token,
+    tokenUsed: v.tokenUsed,
+    stack: structuredClone(v.stack),
+    attack: structuredClone(v.attack),
+    players: players as unknown as State['players'],
+    outcome: v.outcome,
+    revision: v.revision,
+    first: v.token,
+    initiator: v.attack?.side ?? v.stack[0]?.side ?? v.priority,
+    mainPasses: 0,
+    windowPasses: 0,
+    nextId: 100000,
+    seq: 0,
+  };
 }
 /** How good a board is for a side. A champion's stage and progress are worth working towards. */
 export function score(s: State, me: Side): number {

@@ -31,27 +31,90 @@ export function UniversalTitle({ onEnter, onQuick, onSettings, onArchives, onLau
   const [credits, setCredits] = useState(false), compat = isCompatRoute(), root = useRef<HTMLElement>(null), [returning] = useState(() => introSeen);
   useEffect(() => { introSeen = true; }, []);
   const move = (e: React.PointerEvent) => { const el = root.current; if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return; const r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
-  return <main ref={root} className={`nx63 nxt kt${returning ? ' nxt-return' : ''}`} data-testid="title-screen" aria-label="KYNTRAZE" onPointerMove={move}>
-    <div className="kt-world" aria-hidden="true"><img src={art('title-gate.webp')} srcSet={`${art('title-gate-960.webp')} 960w, ${art('title-gate.webp')} 1920w`} sizes="100vw" alt="" draggable={false} decoding="async"/></div>
-    <div className="kt-portal" aria-hidden="true"/><div className="kt-mist" aria-hidden="true"><i/><i/></div><div className="kt-veil" aria-hidden="true"/>
-    <div className="nxt-bars" aria-hidden="true"/><div className="nxt-curtain" aria-hidden="true"/>
-    <section className="kt-panel" aria-label="Start">
-      <header className="nxt-brand kt-brand"><img className="kt-crest" src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false}/><h1 aria-label="KYNTRAZE"><span aria-hidden="true">KYNTRAZE</span></h1><p>Six games. One living world.</p></header>
-      <div className="kt-actions">
-        <button type="button" className="kt-primary" onClick={onEnter} data-testid="enter-nexus-button" data-pad-default data-pad-start><span className="kt-medal" aria-hidden="true"><Emblem n="gate" size={34}/></span><span className="kt-label"><b>{resume ? 'Return to the Nexus' : 'Enter the Nexus'}</b><small>Walk the living city between the six games</small></span><span className="kt-seam" aria-hidden="true"/><Glyph n="chev" size={22} className="kt-arrow"/></button>
-        <button type="button" className="kt-secondary" onClick={onQuick} data-testid="quick-play-button"><span className="kt-medal" aria-hidden="true"><Emblem n="compass" size={26}/></span><span className="kt-label"><b>Quick Play</b><small>Go straight to any game</small></span><Glyph n="chev" size={18} className="kt-arrow"/></button>
+  return (
+    <main ref={root} className={`nx63 nxt kt${returning ? ' nxt-return' : ''}`} data-testid="title-screen" aria-label="KYNTRAZE" onPointerMove={move}>
+      <div className="kt-world" aria-hidden="true">
+        <img
+          src={art('title-gate.webp')}
+          srcSet={`${art('title-gate-960.webp')} 960w, ${art('title-gate.webp')} 1920w`}
+          sizes="100vw"
+          alt=""
+          draggable={false}
+          decoding="async"
+        />
       </div>
-      <nav className="kt-util" aria-label="Utilities">
-        <button type="button" onClick={onSettings} data-testid="settings-button"><Emblem n="settings" size={20}/><span>Settings</span></button>
-        <button type="button" onClick={onArchives} data-testid="archives-button"><Emblem n="archive" size={20}/><span>Archives</span></button>
-        <button type="button" onClick={() => setCredits(true)} data-testid="credits-button"><Emblem n="credits" size={20}/><span>Credits</span></button>
-      </nav>
-    </section>
-    <span className="kt-ver">v{typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev'}</span>
-    {compat && <aside className="kt-dev" aria-label="Test and legacy shortcuts" data-testid="legacy-shortcuts"><span>QA</span>
-      <button type="button" onClick={onEnter} data-testid="nexus-city-button">City</button>
-      {GAME_IDS.map(id => <button key={id} type="button" onClick={() => onLaunch(id)} data-testid={GAMES[id].testId}>{GAMES[id].short}</button>)}
-      <button type="button" onClick={onHorizons} data-testid="horizons-button" title={best}>Horizons</button></aside>}
-    {credits && <Credits onClose={() => setCredits(false)}/>}
-  </main>;
+      <div className="kt-portal" aria-hidden="true" />
+      <div className="kt-mist" aria-hidden="true">
+        <i />
+        <i />
+      </div>
+      <div className="kt-veil" aria-hidden="true" />
+      <div className="nxt-bars" aria-hidden="true" />
+      <div className="nxt-curtain" aria-hidden="true" />
+      <section className="kt-panel" aria-label="Start">
+        <header className="nxt-brand kt-brand">
+          <img className="kt-crest" src={`${ASSET_BASE}ui/kit/logo-mark.webp`} alt="" draggable={false} />
+          <h1 aria-label="KYNTRAZE">
+            <span aria-hidden="true">KYNTRAZE</span>
+          </h1>
+          <p>Six games. One living world.</p>
+        </header>
+        <div className="kt-actions">
+          <button type="button" className="kt-primary" onClick={onEnter} data-testid="enter-nexus-button" data-pad-default data-pad-start>
+            <span className="kt-medal" aria-hidden="true">
+              <Emblem n="gate" size={34} />
+            </span>
+            <span className="kt-label">
+              <b>{resume ? 'Return to the Nexus' : 'Enter the Nexus'}</b>
+              <small>Walk the living city between the six games</small>
+            </span>
+            <span className="kt-seam" aria-hidden="true" />
+            <Glyph n="chev" size={22} className="kt-arrow" />
+          </button>
+          <button type="button" className="kt-secondary" onClick={onQuick} data-testid="quick-play-button">
+            <span className="kt-medal" aria-hidden="true">
+              <Emblem n="compass" size={26} />
+            </span>
+            <span className="kt-label">
+              <b>Quick Play</b>
+              <small>Go straight to any game</small>
+            </span>
+            <Glyph n="chev" size={18} className="kt-arrow" />
+          </button>
+        </div>
+        <nav className="kt-util" aria-label="Utilities">
+          <button type="button" onClick={onSettings} data-testid="settings-button">
+            <Emblem n="settings" size={20} />
+            <span>Settings</span>
+          </button>
+          <button type="button" onClick={onArchives} data-testid="archives-button">
+            <Emblem n="archive" size={20} />
+            <span>Archives</span>
+          </button>
+          <button type="button" onClick={() => setCredits(true)} data-testid="credits-button">
+            <Emblem n="credits" size={20} />
+            <span>Credits</span>
+          </button>
+        </nav>
+      </section>
+      <span className="kt-ver">v{typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev'}</span>
+      {compat && (
+        <aside className="kt-dev" aria-label="Test and legacy shortcuts" data-testid="legacy-shortcuts">
+          <span>QA</span>
+          <button type="button" onClick={onEnter} data-testid="nexus-city-button">
+            City
+          </button>
+          {GAME_IDS.map(id => (
+            <button key={id} type="button" onClick={() => onLaunch(id)} data-testid={GAMES[id].testId}>
+              {GAMES[id].short}
+            </button>
+          ))}
+          <button type="button" onClick={onHorizons} data-testid="horizons-button" title={best}>
+            Horizons
+          </button>
+        </aside>
+      )}
+      {credits && <Credits onClose={() => setCredits(false)} />}
+    </main>
+  );
 }

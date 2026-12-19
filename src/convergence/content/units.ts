@@ -1,4 +1,7 @@
-/** The 34 draftable units of ruleset cv-0.2 (32 shipped + Astra and Orvath, B66): five signature heroes (base form), five celestial familiars and 24 inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived from the same numbers. */
+/** The 34 draftable units of ruleset cv-0.2 (32 shipped + Astra and Orvath, B66): five signature heroes (base form), five celestial familiars and 24
+ * inhabitants, constructs and corrupted creatures of the four realms. Pure data, no art imports. Stats are rank 1; ranks multiply HP/attack by RANK_STAT
+ * and ability power by RANK_ABILITY. Every ability is a typed family plus parameters: the battle core runs the family once, the tooltip text is derived
+ * from the same numbers. */
 export type Role = 'Vanguard' | 'Duelist' | 'Arcanist' | 'Marksman' | 'Warden' | 'Weaver';
 export type Origin = 'Gloam' | 'Ashen' | 'Aetherfall' | 'Paradox';
 export type DmgType = 'phys' | 'arcane';

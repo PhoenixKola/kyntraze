@@ -43,7 +43,20 @@ describe('ability audio files', () => {
 });
 
 describe('ability audio lifecycle', () => {
-  it('decodes every sound after the unlock gesture and resumes the context', async () => { const { ctx, a } = await mk(); expect(a.loaded).toBe(ABILITY_SOUNDS.length + ENEMY_SOUNDS.length + BOSS_SOUNDS.length + ARENA_SOUNDS.length + COMBAT_SOUNDS.length + B21_SOUNDS.length + UI_SOUNDS.length + ASTRA_SOUNDS.length); expect(ctx.state).toBe('running'); });   // B65: a registered hero's sounds load with the shared ones
+  it('decodes every sound after the unlock gesture and resumes the context', async () => {
+    const { ctx, a } = await mk();
+    expect(a.loaded).toBe(
+      ABILITY_SOUNDS.length +
+        ENEMY_SOUNDS.length +
+        BOSS_SOUNDS.length +
+        ARENA_SOUNDS.length +
+        COMBAT_SOUNDS.length +
+        B21_SOUNDS.length +
+        UI_SOUNDS.length +
+        ASTRA_SOUNDS.length,
+    );
+    expect(ctx.state).toBe('running');
+  });   // B65: a registered hero's sounds load with the shared ones
   it('plays nothing before unlock (no buffers) and nothing when muted', async () => {
     const ctx = new FakeCtx(); const a = new AbilityAudio(ctx, async () => new ArrayBuffer(8)); a.handle(ev('beam_charge', 1), 0); expect(a.started).toHaveLength(0);
     await a.unlock(); a.setMuted(true); a.handle(ev('beam_charge', 2), 0); expect(a.started).toHaveLength(0); a.setMuted(false); a.handle(ev('beam_charge', 3), 0); expect(a.started).toEqual(['beam_charge']);

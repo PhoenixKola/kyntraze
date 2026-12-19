@@ -10,14 +10,69 @@ beforeAll(async () => { srv = await startServer({ port: 0, legends: false, conve
 afterAll(() => { srv.close(); });
 
 class Cl {
-  ws: WebSocket; log: ServerMsg[] = []; token = ''; private waiters: { f: (m: ServerMsg) => boolean; r: (m: ServerMsg) => void }[] = [];
-  constructor(readonly name: string, path = ARENA_PATH) { this.ws = new WebSocket(`ws://127.0.0.1:${srv.port}${path}`); this.ws.onmessage = e => { const m = JSON.parse(String(e.data)) as ServerMsg; if (m.t === 'room' && m.token) this.token = m.token; this.log.push(m); for (const w of [...this.waiters]) if (w.f(m)) { this.waiters.splice(this.waiters.indexOf(w), 1); w.r(m); } }; }
-  open() { return new Promise<void>(r => { if (this.ws.readyState === 1) r(); else this.ws.onopen = () => r(); }); }
-  send(m: object) { this.ws.send(JSON.stringify(m)); }
-  raw(s: string) { this.ws.send(s); }
-  wait<T extends ServerMsg['t']>(t: T, ms = 4000, pred: (m: Extract<ServerMsg, { t: T }>) => boolean = () => true): Promise<Extract<ServerMsg, { t: T }>> { return new Promise((res, rej) => { const timer = setTimeout(() => rej(new Error(`timeout waiting for ${t}; got ${this.log.slice(-4).map(m => m.t + ((m as { code?: string }).code ?? '')).join(',')}`)), ms); this.waiters.push({ f: m => m.t === t && pred(m as Extract<ServerMsg, { t: T }>), r: m => { clearTimeout(timer); res(m as Extract<ServerMsg, { t: T }>); } }); }); }
-  async hello(token?: string) { await this.open(); this.send({ t: 'hello', v: ARENA_PROTOCOL, name: this.name, hash: contentHash(), ...(token ? { token } : {}) }); await this.wait('welcome'); }
-  close() { this.ws.close(); }
+  ws: WebSocket;
+  log: ServerMsg[] = [];
+  token = '';
+  private waiters: { f: (m: ServerMsg) => boolean; r: (m: ServerMsg) => void }[] = [];
+  constructor(
+    readonly name: string,
+    path = ARENA_PATH,
+  ) {
+    this.ws = new WebSocket(`ws://127.0.0.1:${srv.port}${path}`);
+    this.ws.onmessage = e => {
+      const m = JSON.parse(String(e.data)) as ServerMsg;
+      if (m.t === 'room' && m.token) this.token = m.token;
+      this.log.push(m);
+      for (const w of [...this.waiters])
+        if (w.f(m)) {
+          this.waiters.splice(this.waiters.indexOf(w), 1);
+          w.r(m);
+        }
+    };
+  }
+  open() {
+    return new Promise<void>(r => {
+      if (this.ws.readyState === 1) r();
+      else this.ws.onopen = () => r();
+    });
+  }
+  send(m: object) {
+    this.ws.send(JSON.stringify(m));
+  }
+  raw(s: string) {
+    this.ws.send(s);
+  }
+  wait<T extends ServerMsg['t']>(t: T, ms = 4000, pred: (m: Extract<ServerMsg, { t: T }>) => boolean = () => true): Promise<Extract<ServerMsg, { t: T }>> {
+    return new Promise((res, rej) => {
+      const timer = setTimeout(
+        () =>
+          rej(
+            new Error(
+              `timeout waiting for ${t}; got ${this.log
+                .slice(-4)
+                .map(m => m.t + ((m as { code?: string }).code ?? ''))
+                .join(',')}`,
+            ),
+          ),
+        ms,
+      );
+      this.waiters.push({
+        f: m => m.t === t && pred(m as Extract<ServerMsg, { t: T }>),
+        r: m => {
+          clearTimeout(timer);
+          res(m as Extract<ServerMsg, { t: T }>);
+        },
+      });
+    });
+  }
+  async hello(token?: string) {
+    await this.open();
+    this.send({ t: 'hello', v: ARENA_PROTOCOL, name: this.name, hash: contentHash(), ...(token ? { token } : {}) });
+    await this.wait('welcome');
+  }
+  close() {
+    this.ws.close();
+  }
 }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 async function room(n = 2) {
@@ -100,7 +155,20 @@ describe('arena server', () => {
   });
   it('caps the number of rooms', async () => {
     const small = await startServer({ port: 0, legends: false, convergence: false, beasts: false, arena: { maxRooms: 2 } }); const made: WebSocket[] = []; const codes: string[] = [];
-    for (let i = 0; i < 3; i++) { const ws = new WebSocket(`ws://127.0.0.1:${small.port}${ARENA_PATH}`); made.push(ws); const got = new Promise<ServerMsg>(res => { ws.onmessage = e => { const m = JSON.parse(String(e.data)) as ServerMsg; if (m.t === 'welcome') ws.send(JSON.stringify({ t: 'create' })); else res(m); }; }); ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name: 'R' + i, hash: contentHash() })); const m = await got; codes.push(m.t === 'error' ? m.code : m.t); }
+    for (let i = 0; i < 3; i++) {
+      const ws = new WebSocket(`ws://127.0.0.1:${small.port}${ARENA_PATH}`);
+      made.push(ws);
+      const got = new Promise<ServerMsg>(res => {
+        ws.onmessage = e => {
+          const m = JSON.parse(String(e.data)) as ServerMsg;
+          if (m.t === 'welcome') ws.send(JSON.stringify({ t: 'create' }));
+          else res(m);
+        };
+      });
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name: 'R' + i, hash: contentHash() }));
+      const m = await got;
+      codes.push(m.t === 'error' ? m.code : m.t);
+    }
     expect(codes).toEqual(['room', 'room', 'server_full']); made.forEach(w => w.close()); small.close();
   });
   it('a disconnected player is replaced by a bot and can reconnect to the same seat', { timeout: 20000 }, async () => {

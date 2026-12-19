@@ -52,10 +52,37 @@ describe('B22 Vex: Rift Reversal, Oathbreaker Seal, Null Blade', () => {
     sim.step(DT, { ...idle, beam: true }); run(sim, 0.3); expect(s.b22.m['riposte.perfect']).toBe(1); expect(s.b22.m.riposte).toBeGreaterThanOrEqual(2);
   });
   it('Oathbreaker Seal: marks up to its form cap (1 boss), pays damage dealt while marked, detonates after the fuse or on a second R; boss damage is capped', () => {
-    const { sim, s } = vex(); const es = [0, 1, 2, 3, 4, 5, 6].map(i => mob(s, s.player.x + 90 + i * 12, s.player.y + (i - 3) * 20)); sim.step(DT, { ...idle, sphere: true }); run(sim, VEX.r.windup + 0.1);
-    expect(s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(7); const before = es.reduce((a, e) => a + e.maxHp - e.hp, 0); run(sim, VEX.r.fuse + 0.4); expect(es.reduce((a, e) => a + e.maxHp - e.hp, 0)).toBeGreaterThan(before + 100); expect(s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(0);
-    const e2 = vex(); const f = mob(e2.s, e2.s.player.x + 100, e2.s.player.y); e2.sim.step(DT, { ...idle, sphere: true }); run(e2.sim, VEX.r.windup + 0.1); expect(e2.s.b22.marks.some(m => m.src === 'seal')).toBe(true); e2.s.player.sphereCooldown = 15; e2.sim.step(DT, { ...idle, sphere: true }); e2.sim.step(DT, idle); expect(e2.s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(0); expect(f.hp).toBeLessThan(f.maxHp);
-    const bs = vex(); startEncounter(bs.s, 'warden'); const w = bs.s.enemies.find(e => e.kind === 'warden')!; w.ai!.invuln = false; w.x = bs.s.player.x + 120; w.y = bs.s.player.y; bs.s.player.sphereCooldown = 0; bs.sim.step(DT, { ...idle, sphere: true }); run(bs.sim, VEX.r.windup + 0.1); const hp = w.hp; run(bs.sim, VEX.r.fuse + 0.3); expect(hp - w.hp).toBeLessThanOrEqual(w.maxHp * 0.065 + 1);
+    const { sim, s } = vex();
+    const es = [0, 1, 2, 3, 4, 5, 6].map(i => mob(s, s.player.x + 90 + i * 12, s.player.y + (i - 3) * 20));
+    sim.step(DT, { ...idle, sphere: true });
+    run(sim, VEX.r.windup + 0.1);
+    expect(s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(7);
+    const before = es.reduce((a, e) => a + e.maxHp - e.hp, 0);
+    run(sim, VEX.r.fuse + 0.4);
+    expect(es.reduce((a, e) => a + e.maxHp - e.hp, 0)).toBeGreaterThan(before + 100);
+    expect(s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(0);
+    const e2 = vex();
+    const f = mob(e2.s, e2.s.player.x + 100, e2.s.player.y);
+    e2.sim.step(DT, { ...idle, sphere: true });
+    run(e2.sim, VEX.r.windup + 0.1);
+    expect(e2.s.b22.marks.some(m => m.src === 'seal')).toBe(true);
+    e2.s.player.sphereCooldown = 15;
+    e2.sim.step(DT, { ...idle, sphere: true });
+    e2.sim.step(DT, idle);
+    expect(e2.s.b22.marks.filter(m => m.src === 'seal')).toHaveLength(0);
+    expect(f.hp).toBeLessThan(f.maxHp);
+    const bs = vex();
+    startEncounter(bs.s, 'warden');
+    const w = bs.s.enemies.find(e => e.kind === 'warden')!;
+    w.ai!.invuln = false;
+    w.x = bs.s.player.x + 120;
+    w.y = bs.s.player.y;
+    bs.s.player.sphereCooldown = 0;
+    bs.sim.step(DT, { ...idle, sphere: true });
+    run(bs.sim, VEX.r.windup + 0.1);
+    const hp = w.hp;
+    run(bs.sim, VEX.r.fuse + 0.3);
+    expect(hp - w.hp).toBeLessThanOrEqual(w.maxHp * 0.065 + 1);
   });
   it('Null Blade: a 3-beat combo with a heavy third strike; marked foes take +35%', () => {
     const { sim, s } = vex(); s.player.attackClock = 0; const e = mob(s, s.player.x + 60, s.player.y); const losses: number[] = []; let last = e.hp;
@@ -66,7 +93,22 @@ describe('B22 Vex: Rift Reversal, Oathbreaker Seal, Null Blade', () => {
   it('Shard Requiem stores ONE charge on a perfect parry and empowers the next riposte/finisher; Oathbreaker Chain spreads; Null Waltz runs a capped 3-step sequence', () => {
     const rq = vex(); rq.s.b22.legendary.push('shard_requiem'); const f = mob(rq.s, rq.s.player.x + 90, rq.s.player.y); rq.sim.step(DT, { ...idle, q: true }); shotAt(rq.s, 12, 0); rq.sim.step(DT, idle); expect(rq.s.b22.vex.requiem).toBe(1); void f;
     const ch = vex(); ch.s.b22.legendary.push('oathbreaker_chain'); const es = [0, 1, 2, 3, 4].map(i => mob(ch.s, ch.s.player.x + 100 + i * 30, ch.s.player.y)); ch.sim.step(DT, { ...idle, sphere: true }); run(ch.sim, VEX.r.windup + 0.1); run(ch.sim, VEX.r.fuse + 0.3); expect(es.every(e => e.hp < e.maxHp)).toBe(true);
-    const nw = vex(); nw.s.b22.legendary.push('null_waltz'); nw.s.player.aimX = 1; nw.s.player.aimY = 0; mob(nw.s, nw.s.player.x + 200, nw.s.player.y); nw.s.hazards.push({ id: 5001, shape: 'circle', x: nw.s.player.x, y: nw.s.player.y + 24, r: 90, ang: 0, arc: 0, delay: 0.2, total: 0.2, damage: 20, owner: 9, tag: 'x', fired: false, ttl: 0 }); nw.sim.step(DT, { ...idle, beam: true }); run(nw.sim, 1.2);
+    const nw = vex(); nw.s.b22.legendary.push('null_waltz'); nw.s.player.aimX = 1; nw.s.player.aimY = 0; mob(nw.s, nw.s.player.x + 200, nw.s.player.y); nw.s.hazards.push({
+      id: 5001,
+      shape: 'circle',
+      x: nw.s.player.x,
+      y: nw.s.player.y + 24,
+      r: 90,
+      ang: 0,
+      arc: 0,
+      delay: 0.2,
+      total: 0.2,
+      damage: 20,
+      owner: 9,
+      tag: 'x',
+      fired: false,
+      ttl: 0,
+    }); nw.sim.step(DT, { ...idle, beam: true }); run(nw.sim, 1.2);
     expect(nw.s.b22.ev.filter(e => e.kind === 'waltz').length).toBeLessThanOrEqual(3); expect(nw.s.b22.vex.nullWaltz).toBe(0);
   });
 });
@@ -86,7 +128,31 @@ describe('B22 Vex forms: Riftbound and Voidheart Exile', () => {
   });
   it('every Vex card reads the number HIS kit uses (no Kai-worded stale text)', async () => {
     const { UPGRADES } = await import('../content/upgrades'); const { UPGRADE_OVERRIDES } = await import('../content/heroKits'); const { previewUpgrade } = await import('../sim/UpgradeSystem');
-    const { s } = vex(); for (const u of UPGRADES) { const ov = UPGRADE_OVERRIDES.vex[u.id]; if (['impact', 'tempo', 'reach', 'echo', 'pulse', 'widelance', 'hardlight', 'lancecool', 'afterburn', 'bloombulk', 'novacool', 'flareheart', 'embercore'].includes(u.id)) { expect(ov, u.id).toBeTruthy(); expect(`${ov!.name} ${ov!.blurb}`).not.toMatch(/Comet Fists|Fracture Lance|Nova Bloom|Flarebound|Impact Line/); } const pv = previewUpgrade(s, u.id); expect(Number.isFinite(parseFloat(pv.before)) && Number.isFinite(parseFloat(pv.after))).toBe(true); }
+    const { s } = vex(); for (const u of UPGRADES) {
+      const ov = UPGRADE_OVERRIDES.vex[u.id];
+      if (
+        [
+          'impact',
+          'tempo',
+          'reach',
+          'echo',
+          'pulse',
+          'widelance',
+          'hardlight',
+          'lancecool',
+          'afterburn',
+          'bloombulk',
+          'novacool',
+          'flareheart',
+          'embercore',
+        ].includes(u.id)
+      ) {
+        expect(ov, u.id).toBeTruthy();
+        expect(`${ov!.name} ${ov!.blurb}`).not.toMatch(/Comet Fists|Fracture Lance|Nova Bloom|Flarebound|Impact Line/);
+      }
+      const pv = previewUpgrade(s, u.id);
+      expect(Number.isFinite(parseFloat(pv.before)) && Number.isFinite(parseFloat(pv.after))).toBe(true);
+    }
   });
 });
 
@@ -110,7 +176,24 @@ describe('B22 modes: Endless', () => {
 });
 
 describe('B22 modes: Boss Rush, Expedition, challenges, Vex trial', () => {
-  const finishBoss = (sim: ReturnType<typeof quiet>['sim'], s: GameState) => { const b = s.enemies.find(e => e.hp > 0 && !e.part && (e.kind !== 'pursuer')); if (!b) return false; if (b.ai) { b.ai.invuln = false; b.ai.exposed = true; } b.mode = 'move'; for (const p of s.enemies) if (p.part?.of === b.id) p.hp = 0; if (b.ex) { b.ex.shield = 0; b.ex.open = 99; if ('face' in b.ex) b.ex.face += Math.PI; } damageEnemy(s, b, 1e9, { area: true }); void sim; return true; };
+  const finishBoss = (sim: ReturnType<typeof quiet>['sim'], s: GameState) => {
+    const b = s.enemies.find(e => e.hp > 0 && !e.part && e.kind !== 'pursuer');
+    if (!b) return false;
+    if (b.ai) {
+      b.ai.invuln = false;
+      b.ai.exposed = true;
+    }
+    b.mode = 'move';
+    for (const p of s.enemies) if (p.part?.of === b.id) p.hp = 0;
+    if (b.ex) {
+      b.ex.shield = 0;
+      b.ex.open = 99;
+      if ('face' in b.ex) b.ex.face += Math.PI;
+    }
+    damageEnemy(s, b, 1e9, { area: true });
+    void sim;
+    return true;
+  };
   it('Initiation Gauntlet: bosses chain with an intermission (heal + pick), the last one ends the run once; Seraph inside a rush neither wins early nor unlocks Kai forms', () => {
     const { sim, s } = quiet({ hero: 'kai', hp: 1e6, plan: bossRushPlan('veteran') }); s.encounter.forced = false; s.player.maxHp = 100; s.player.hp = 40; s.apexUnlocked = false;
     const seen: string[] = []; let victory = false;
@@ -146,7 +229,9 @@ describe('B22 modes: Boss Rush, Expedition, challenges, Vex trial', () => {
   it('Vex Trial: chapter 3 is a duel that ends the run when the Oathkeeper falls; chapter 1 ends when its elite wave is broken', () => {
     const c3 = quiet({ hero: 'vex', arena: 'paradox', hp: 1e9, plan: vexChapterPlan(3) }); c3.s.encounter.forced = false; c3.s.spawnTimer = 1e9; run(c3.sim, 3.2); expect(c3.s.enemies.some(e => e.kind === 'oathkeeper')).toBe(true); expect(c3.s.enemies.some(e => e.kind === 'pursuer')).toBe(false);
     for (let i = 0; i < 400; i++) c3.sim.step(DT, idle); finishBoss(c3.sim, c3.s); run(c3.sim, 0.2); expect(c3.s.phase).toBe('victory');
-    const c1 = quiet({ hero: 'vex', arena: 'gloam', hp: 1e9, plan: vexChapterPlan(1) }); c1.s.encounter.forced = false; c1.s.spawnTimer = 1e9; c1.s.time = 149.9; run(c1.sim, 0.2, idle, st => { st.player.hp = 1e9; }); const ids = c1.s.encounter.waves!.trial1; expect(ids.length).toBeGreaterThanOrEqual(5); for (const e of c1.s.enemies) if (ids.includes(e.id)) e.hp = 0; run(c1.sim, 0.2); expect(c1.s.phase).toBe('victory');
+    const c1 = quiet({ hero: 'vex', arena: 'gloam', hp: 1e9, plan: vexChapterPlan(1) }); c1.s.encounter.forced = false; c1.s.spawnTimer = 1e9; c1.s.time = 149.9; run(c1.sim, 0.2, idle, st => {
+      st.player.hp = 1e9;
+    }); const ids = c1.s.encounter.waves!.trial1; expect(ids.length).toBeGreaterThanOrEqual(5); for (const e of c1.s.enemies) if (ids.includes(e.id)) e.hp = 0; run(c1.sim, 0.2); expect(c1.s.phase).toBe('victory');
   });
   it('Sovereign multi-part kill ends a Sovereign Trial run exactly once', () => {
     const { sim, s } = quiet({ hp: 1e9, plan: bossRushPlan('sovereign_trial') }); void sovParts; void sim; void s; expect(bossRushPlan('sovereign_trial').steps.at(-1)!.boss).toBe('sovereign');

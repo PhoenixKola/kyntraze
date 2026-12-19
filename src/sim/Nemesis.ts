@@ -1,4 +1,6 @@
-/** B67: the sim side of a rival encounter. It owns no rules of its own: it builds the `Env` the pure core talks to (standing fighters in, hazards / shots / steps out), feeds the observation window from RESOLVED events only, applies the stance / interrupt / protection rules through the damage path, resolves the telegraphed-ultimate clash once, and reports the encounter's result. Runs in the shared world update (never in a per-player phase). */
+/** B67: the sim side of a rival encounter. It owns no rules of its own: it builds the `Env` the pure core talks to (standing fighters in, hazards / shots
+ * / steps out), feeds the observation window from RESOLVED events only, applies the stance / interrupt / protection rules through the damage path,
+ * resolves the telegraphed-ultimate clash once, and reports the encounter's result. Runs in the shared world update (never in a per-player phase). */
 import type { Enemy, EnemyMode, GameState } from './GameState';
 import { RIVALS, isRivalId } from '../nemesis/rivals';
 import { MODE, finish, isOpen, makeNS, onDamaged, protectedNow, stepRival, type Env, type NS, type Tgt } from '../nemesis/core';
@@ -125,7 +127,10 @@ export function nemesisAbort(s: GameState) {
 }
 export const rivalAlive = (s: GameState) => s.enemies.some(e => isRival(e.kind) && e.hp > 0);
 
-/** The telegraphed-ultimate clash. A committed player ultimate that STARTS inside the rival's advertised response window, from inside its declared zone, resolves exactly one clash: the rival's line is dispelled, nobody is hurt by the dispelled beats, the rival is left open for a short readable moment and the player's ultimate keeps its normal cost, cooldown and damage (no bonus, no second hit). A dodge, a guard or moving out of range remains valid, and a failed attempt costs nothing extra. */
+/** The telegraphed-ultimate clash. A committed player ultimate that STARTS inside the rival's advertised response window, from inside its declared zone,
+ * resolves exactly one clash: the rival's line is dispelled, nobody is hurt by the dispelled beats, the rival is left open for a short readable moment
+ * and the player's ultimate keeps its normal cost, cooldown and damage (no bonus, no second hit). A dodge, a guard or moving out of range remains valid,
+ * and a failed attempt costs nothing extra. */
 function clashCheck(s: GameState, e: Enemy, r: RivalDef, ns: NS, nr: NemRun) {
   const slots = s.party ? [0, 1].filter(i => standing(s, i)) : [0];
   const m = ns.mv >= 0 ? r.moves[ns.mv] : undefined, c = m ? coreFor(m, ns.stage as Stage) : undefined, z = c?.clash;

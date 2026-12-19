@@ -5,7 +5,25 @@ export const pveSnap = (s: State): SnapPve => ({ boss: s.pve!.boss, name: s.pve!
 
 export function viewFor(s: State, you: Side): View {
   const players = s.players.map((p, i) => {
-    const v: ViewPlayer = { core: p.core, energy: p.energy, maxEnergy: p.maxEnergy, reserve: p.reserve, units: structuredClone(p.units), field: p.field && { ...p.field }, hand: i === you ? structuredClone(p.hand) : [], discard: structuredClone(p.discard), techUsed: p.techUsed, techCount: p.techCount, aimed: { ...p.aimed }, mulliganed: p.mulliganed, fused: structuredClone(p.fused), fusedOnce: [...p.fusedOnce], showcase: p.showcase, handCount: p.hand.length, deckCount: p.deck.length };
+    const v: ViewPlayer = {
+      core: p.core,
+      energy: p.energy,
+      maxEnergy: p.maxEnergy,
+      reserve: p.reserve,
+      units: structuredClone(p.units),
+      field: p.field && { ...p.field },
+      hand: i === you ? structuredClone(p.hand) : [],
+      discard: structuredClone(p.discard),
+      techUsed: p.techUsed,
+      techCount: p.techCount,
+      aimed: { ...p.aimed },
+      mulliganed: p.mulliganed,
+      fused: structuredClone(p.fused),
+      fusedOnce: [...p.fusedOnce],
+      showcase: p.showcase,
+      handCount: p.hand.length,
+      deckCount: p.deck.length,
+    };
     return v;
   }) as [ViewPlayer, ViewPlayer];
   return { ...(s.pve ? { pve: pveSnap(s) } : {}), you, round: s.round, phase: s.phase, priority: s.priority, token: s.token, tokenUsed: s.tokenUsed, stack: structuredClone(s.stack), attack: structuredClone(s.attack), players, outcome: s.outcome && { ...s.outcome }, revision: s.revision };

@@ -28,8 +28,30 @@ describe('Convergence online: eight humans, concurrency and measurements', () =>
       const frames = big.cs.flatMap(c => c.msgs.map((x, i) => ({ t: x.t, n: c.raw[i].length }))), byType: Record<string, { n: number; bytes: number; max: number }> = {};
       for (const f of frames) { const b = (byType[f.t] ??= { n: 0, bytes: 0, max: 0 }); b.n++; b.bytes += f.n; b.max = Math.max(b.max, f.n); }
       const rounds = srv.convergence.rooms.get(big.code)?.game?.t.match.history.length ?? 0, cpu = process.cpuUsage(cpu0), wall = Date.now() - t0;
-      const out = { when: new Date().toISOString(), tables: 4, humans: 14, rounds, wallSeconds: +(wall / 1000).toFixed(1), cpuMs: Math.round((cpu.user + cpu.system) / 1000), cpuShareOfWall: +(((cpu.user + cpu.system) / 1000 / wall)).toFixed(2), heapGrowthMB: +((peakHeap - heap0) / 1048576).toFixed(1), peakRssMB: Math.round(peakRss / 1048576), tickMs: { p50: +pct(ticks, 0.5).toFixed(2), p95: +pct(ticks, 0.95).toFixed(2), p99: +pct(ticks, 0.99).toFixed(2), max: +Math.max(...ticks).toFixed(1), n: ticks.length },
-        eightHumanClientBytes: { perClientTotalKB: Math.round(big.cs.reduce((a, c) => a + c.bytes, 0) / 8 / 1024), perRoundKB: +(big.cs.reduce((a, c) => a + c.bytes, 0) / 8 / 1024 / Math.max(1, rounds)).toFixed(1), largestFrameKB: +(Math.max(...frames.map(f => f.n)) / 1024).toFixed(1), byType } };
+      const out = {
+        when: new Date().toISOString(),
+        tables: 4,
+        humans: 14,
+        rounds,
+        wallSeconds: +(wall / 1000).toFixed(1),
+        cpuMs: Math.round((cpu.user + cpu.system) / 1000),
+        cpuShareOfWall: +((cpu.user + cpu.system) / 1000 / wall).toFixed(2),
+        heapGrowthMB: +((peakHeap - heap0) / 1048576).toFixed(1),
+        peakRssMB: Math.round(peakRss / 1048576),
+        tickMs: {
+          p50: +pct(ticks, 0.5).toFixed(2),
+          p95: +pct(ticks, 0.95).toFixed(2),
+          p99: +pct(ticks, 0.99).toFixed(2),
+          max: +Math.max(...ticks).toFixed(1),
+          n: ticks.length,
+        },
+        eightHumanClientBytes: {
+          perClientTotalKB: Math.round(big.cs.reduce((a, c) => a + c.bytes, 0) / 8 / 1024),
+          perRoundKB: +(big.cs.reduce((a, c) => a + c.bytes, 0) / 8 / 1024 / Math.max(1, rounds)).toFixed(1),
+          largestFrameKB: +(Math.max(...frames.map(f => f.n)) / 1024).toFixed(1),
+          byType,
+        },
+      };
       console.log('online scale metrics ' + JSON.stringify(out));
       if (process.env.CV_METRICS === '1') writeFileSync('docs/project/B60-metrics.json', JSON.stringify(out, null, 2));
       expect(pct(ticks, 0.95)).toBeLessThan(250); expect(Math.max(...frames.map(f => f.n))).toBeLessThan(64 * 1024);
@@ -37,7 +59,15 @@ describe('Convergence online: eight humans, concurrency and measurements', () =>
   }, 280_000);
 
   it('X-Forwarded-For is honoured only behind KYNT_TRUST_PROXY: with it each forwarded address has its own cap, without it they share the socket address', async () => {
-    const open = (port: number, xff: string) => new Promise<{ status: string; sock: ReturnType<typeof connect> }>(res => { const s = connect(port, '127.0.0.1', () => s.write(`GET /convergence HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nX-Forwarded-For: ${xff}\r\n\r\n`)); s.once('data', d => res({ status: String(d).split('\r\n')[0], sock: s })); });
+    const open = (port: number, xff: string) =>
+      new Promise<{ status: string; sock: ReturnType<typeof connect> }>(res => {
+        const s = connect(port, '127.0.0.1', () =>
+          s.write(
+            `GET /convergence HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nX-Forwarded-For: ${xff}\r\n\r\n`,
+          ),
+        );
+        s.once('data', d => res({ status: String(d).split('\r\n')[0], sock: s }));
+      });
     for (const trust of [true, false]) {
       const srv = await startServer({ port: 0, convergence: { maxPerIp: 2, trustProxy: trust } as never }); const socks: ReturnType<typeof connect>[] = [];
       try { for (const ip of ['203.0.113.1', '203.0.113.2', '203.0.113.3']) { const r = await open(srv.port, `10.0.0.9, ${ip}`); socks.push(r.sock); } await sleep(80); expect(srv.convergence.conns.size).toBe(trust ? 3 : 2); }

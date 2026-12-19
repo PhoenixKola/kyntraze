@@ -61,7 +61,15 @@ export interface FoeVoice { wind: string; strike: string; impact?: string }
 const f = (wind: string, strike: string, impact?: string): FoeVoice => ({ wind, strike, impact });
 const e = (n: string) => `${E}${n}`, b = (n: string) => `${B}${n}`;
 const CLAW = f(e('pursuer_wind'), e('slash')), LUNGE = f(e('pursuer_wind'), e('lunge')), SHOT = f(e('ranged_charge'), e('ranged_shot'), e('bolt_hit')), SLAM = f(e('bruiser_wind'), e('bruiser_slam')), RAM = f(b('charge_wind'), b('charge_hit'));
-const GUARD = f(b('aegis_brace'), 'syn:boss_open*0.7'), BLINK = f(b('seraph_blink_out'), 'syn:phase_blink'), HYMN = f(b('cantor_charge'), b('cantor_fire')), SIGIL = f('syn:sigil_pulse*0.8', 'syn:sigil_strike'), LANCE = f(e('flanker_wind'), 'syn:lance_strike'), NOVA = f(b('seraph_ring_wind'), b('seraph_ring_burst')), SPIRAL = f(b('seraph_volley_wind'), b('seraph_spiral_pulse')), BEAM = f(e('ranged_charge'), b('seraph_volley_fire'), e('bolt_hit')), CHARGE = f('syn:hourglass*0.8', 'syn:boss_open*0.8');
+const GUARD = f(b('aegis_brace'), 'syn:boss_open*0.7'),
+  BLINK = f(b('seraph_blink_out'), 'syn:phase_blink'),
+  HYMN = f(b('cantor_charge'), b('cantor_fire')),
+  SIGIL = f('syn:sigil_pulse*0.8', 'syn:sigil_strike'),
+  LANCE = f(e('flanker_wind'), 'syn:lance_strike'),
+  NOVA = f(b('seraph_ring_wind'), b('seraph_ring_burst')),
+  SPIRAL = f(b('seraph_volley_wind'), b('seraph_spiral_pulse')),
+  BEAM = f(e('ranged_charge'), b('seraph_volley_fire'), e('bolt_hit')),
+  CHARGE = f('syn:hourglass*0.8', 'syn:boss_open*0.8');
 export const FOE_SOUND: Record<string, FoeVoice> = {
   claw_rake: CLAW, rending_lunge: LUNGE, crystal_bolt: SHOT, shard_volley: SHOT,
   twin_cuts: f(e('flanker_wind'), e('slash')), stalker_coil: f(e('flanker_wind'), 'syn:phase_blink*0.5'), stalker_dash: f(e('flanker_wind'), e('lunge')),

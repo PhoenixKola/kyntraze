@@ -70,9 +70,19 @@ describe('Legends online: transport and Rush coexistence', () => {
       let buf = ''; s.on('data', d => { buf += d; s.destroy(); res(buf.split('\r\n')[0]); }); s.on('close', () => res(buf.split('\r\n')[0] || 'closed'));
     });
     const def = await startServer({ port: 0 }), cfg = await startServer({ port: 0, origins: ['https://play.example.org'] }); try {
-      expect(await handshake(def.port, 'https://evil.example')).toContain('101'); expect(await handshake(cfg.port, 'https://evil.example')).toContain('400'); expect(await handshake(def.port, 'http://localhost:5173')).toContain('101'); expect(await handshake(def.port, 'app://kyntraze')).toContain('101'); expect(await handshake(def.port)).toContain('101'); expect(await handshake(def.port, 'null')).toContain('400');
-      expect(await handshake(cfg.port, 'http://localhost:5173')).toContain('400'); expect(await handshake(cfg.port, 'https://play.example.org')).toContain('101'); expect(await handshake(cfg.port, 'app://kyntraze')).toContain('101');
-    } finally { def.close(); cfg.close(); }
+      expect(await handshake(def.port, 'https://evil.example')).toContain('101');
+      expect(await handshake(cfg.port, 'https://evil.example')).toContain('400');
+      expect(await handshake(def.port, 'http://localhost:5173')).toContain('101');
+      expect(await handshake(def.port, 'app://kyntraze')).toContain('101');
+      expect(await handshake(def.port)).toContain('101');
+      expect(await handshake(def.port, 'null')).toContain('400');
+      expect(await handshake(cfg.port, 'http://localhost:5173')).toContain('400');
+      expect(await handshake(cfg.port, 'https://play.example.org')).toContain('101');
+      expect(await handshake(cfg.port, 'app://kyntraze')).toContain('101');
+    } finally {
+      def.close();
+      cfg.close();
+    }
   });
   it('closes oversized, malformed and flooding connections', async () => {
     const srv = await startServer({ port: 0, legends: { burst: 10, perSec: 1 } }); try {
@@ -112,7 +122,21 @@ describe('Legends online: lobby and decks', () => {
   it('validates decks on the server: size, copies, allegiance, champions, unknown and adventure cards', async () => {
     const srv = await startServer({ port: 0 }); try {
       const a = await client(srv.port); a.send({ t: 'create' }); await a.wait(m => m.t === 'room');
-      const std = deckCards(DECKS[0]), cases: [string, string[]][] = [['short', std.slice(0, 29)], ['copies', [...std.slice(0, 27), 'kai_lancer', 'kai_lancer', 'kai_lancer']], ['unknown', [...std.slice(0, 29), 'not_a_card']], ['adventure', [...std.slice(0, 29), 'rule_ember']], ['three heroes', [...deckCards(DECKS[0]).slice(0, 10), ...deckCards(DECKS[1]).slice(0, 10), ...deckCards(DECKS[2]).slice(0, 10)]], ['no champion', std.filter(id => CARD[id].kind !== 'champion').concat(['n_walker', 'n_aegis']).slice(0, 30)]];
+      const std = deckCards(DECKS[0]),
+        cases: [string, string[]][] = [
+          ['short', std.slice(0, 29)],
+          ['copies', [...std.slice(0, 27), 'kai_lancer', 'kai_lancer', 'kai_lancer']],
+          ['unknown', [...std.slice(0, 29), 'not_a_card']],
+          ['adventure', [...std.slice(0, 29), 'rule_ember']],
+          ['three heroes', [...deckCards(DECKS[0]).slice(0, 10), ...deckCards(DECKS[1]).slice(0, 10), ...deckCards(DECKS[2]).slice(0, 10)]],
+          [
+            'no champion',
+            std
+              .filter(id => CARD[id].kind !== 'champion')
+              .concat(['n_walker', 'n_aegis'])
+              .slice(0, 30),
+          ],
+        ];
       for (const [name, cards] of cases) { const before = a.msgs.length; a.send({ t: 'deck', cards }); await a.wait(() => a.msgs.length > before && a.msgs.slice(before).some(m => m.t === 'error' && (m as any).code === 'deck'), 3000).catch(e => { throw new Error(name + ': ' + e.message); }); }
       a.send({ t: 'ready', ready: true }); await a.wait(m => m.t === 'error' && (m as any).code === 'deck' && /Pick a deck/.test((m as any).msg));
       a.send({ t: 'deck', cards: deckCards(MIXED[0]) }); await a.wait(m => m.t === 'room' && (m as any).room.players[0].deck); expect((a.last('room') as any).room.players[0].heroes.sort()).toEqual(['kai', 'ren']);
@@ -123,7 +147,16 @@ describe('Legends online: lobby and decks', () => {
       const a = await client(srv.port), b = await client(srv.port), c = await client(srv.port);
       a.send({ t: 'create' }); const code = ((await a.wait(m => m.t === 'room')) as any).room.code; b.send({ t: 'join', code }); await b.wait(m => m.t === 'room'); c.send({ t: 'join', code }); await c.wait(m => m.t === 'error'); expect((c.msgs.find(m => m.t === 'error') as any).code).toBe('room_full');
       expect(srv.legends!.rooms.size).toBe(1); a.send({ t: 'leave' }); await b.wait(m => m.t === 'room' && (m as any).room.players[0] === null); b.send({ t: 'leave' }); for (let i = 0; i < 50 && srv.legends!.rooms.size; i++) await new Promise(r => setTimeout(r, 10)); expect(srv.legends!.rooms.size).toBe(0);
-      const idle = await startServer({ port: 0, legends: { lobbyIdleMs: 60, tickMs: 20 } }); try { const d = await client(idle.port); d.send({ t: 'create' }); await d.wait(m => m.t === 'room'); expect(idle.legends!.rooms.size).toBe(1); for (let i = 0; i < 60 && idle.legends!.rooms.size; i++) await new Promise(r => setTimeout(r, 20)); expect(idle.legends!.rooms.size).toBe(0); } finally { idle.close(); }
+      const idle = await startServer({ port: 0, legends: { lobbyIdleMs: 60, tickMs: 20 } }); try {
+        const d = await client(idle.port);
+        d.send({ t: 'create' });
+        await d.wait(m => m.t === 'room');
+        expect(idle.legends!.rooms.size).toBe(1);
+        for (let i = 0; i < 60 && idle.legends!.rooms.size; i++) await new Promise(r => setTimeout(r, 20));
+        expect(idle.legends!.rooms.size).toBe(0);
+      } finally {
+        idle.close();
+      }
       const full = await startServer({ port: 0, legends: { maxRooms: 1 } }); try { const e = await client(full.port), f = await client(full.port); e.send({ t: 'create' }); await e.wait(m => m.t === 'room'); f.send({ t: 'create' }); await f.wait(m => m.t === 'error'); expect((f.msgs.find(m => m.t === 'error') as any).code).toBe('server_full'); } finally { full.close(); }
     } finally { srv.close(); }
   });
@@ -152,28 +185,71 @@ describe('Legends online: a real duel between two sockets', () => {
   }, 120_000);
   it('refuses wrong-seat, stale, duplicate, forged and out-of-phase intents without changing the table', async () => {
     const srv = await startServer({ port: 0 }); try {
-      const { a, b } = await pair(srv.port), room = [...srv.legends!.rooms.values()][0], game = room.game!;
+      const { a, b } = await pair(srv.port),
+        room = [...srv.legends!.rooms.values()][0],
+        game = room.game!;
       const snapshot = () => JSON.stringify({ s: game.state, rng: game.state.rng });
-      const seatA = (a.msgs.find(m => m.t === 'start') as any).seat as 0 | 1, mine = seatA === 0 ? a : b, theirs = seatA === 0 ? b : a;
+      const seatA = (a.msgs.find(m => m.t === 'start') as any).seat as 0 | 1,
+        mine = seatA === 0 ? a : b,
+        theirs = seatA === 0 ? b : a;
       // both seats choose keep: the opening phase ends
       const before = snapshot();
-      theirs.send({ t: 'intent', rid: 'x1', rev: 99, body: { type: 'mulligan', cards: [] } }); await theirs.wait(m => m.t === 'reject' && (m as any).rid === 'x1'); expect((theirs.msgs.find(m => (m as any).rid === 'x1') as any).code).toBe('stale'); expect(snapshot()).toBe(before);
-      mine.send({ t: 'intent', rid: 'bad', rev: mine.rev, body: { type: 'mulligan', cards: [123456] } }); await mine.wait(m => m.t === 'reject' && (m as any).rid === 'bad'); expect((mine.msgs.find(m => (m as any).rid === 'bad') as any).code).toBe('illegal'); expect(snapshot()).toBe(before);
-      mine.send({ t: 'intent', rid: 'k1', rev: mine.rev, body: { type: 'mulligan', cards: [] } }); await mine.wait(m => m.t === 'update' && (m as any).rid === 'k1'); const afterOne = snapshot();
-      mine.send({ t: 'intent', rid: 'k1', rev: mine.rev, body: { type: 'mulligan', cards: [] } }); await new Promise(r => setTimeout(r, 120)); expect(snapshot(), 'a replayed request id must not apply twice').toBe(afterOne);
-      mine.send({ t: 'intent', rid: 'k2', rev: game.revision, body: { type: 'mulligan', cards: [] } }); await mine.wait(m => m.t === 'reject' && (m as any).rid === 'k2'); expect((mine.msgs.find(m => (m as any).rid === 'k2') as any).msg).toMatch(/Already chosen/); expect(snapshot()).toBe(afterOne);
-      theirs.send({ t: 'intent', rid: 'k3', rev: theirs.rev, body: { type: 'mulligan', cards: [] } }); await theirs.wait(m => m.t === 'update' && (m as any).rid === 'k3');
-      expect(game.state.phase).toBe('main'); const first = game.state.priority, other = first === 0 ? 1 : 0, seatOf = (s: 0 | 1) => (s === seatA ? mine : theirs);
-      const wrong = seatOf(other as 0 | 1); const frozen = snapshot();
-      wrong.send({ t: 'intent', rid: 'w1', rev: game.revision, body: { type: 'pass' } }); await wrong.wait(m => m.t === 'reject' && (m as any).rid === 'w1'); expect((wrong.msgs.find(m => (m as any).rid === 'w1') as any).msg).toMatch(/not your turn/i); expect(snapshot()).toBe(frozen);
-      wrong.send({ t: 'intent', rid: 'w2', rev: game.revision, body: { type: 'block', blocks: [] } }); await wrong.wait(m => m.t === 'reject' && (m as any).rid === 'w2'); expect(snapshot()).toBe(frozen);
-      const handOfOther = game.state.players[other].hand[0].iid, actor = seatOf(first as 0 | 1);
-      actor.send({ t: 'intent', rid: 'p1', rev: game.revision, body: { type: 'play', card: handOfOther, slot: 0 } }); await actor.wait(m => m.t === 'reject' && (m as any).rid === 'p1'); expect((actor.msgs.find(m => (m as any).rid === 'p1') as any).msg).toMatch(/not in your hand/i); expect(snapshot()).toBe(frozen);
+      theirs.send({ t: 'intent', rid: 'x1', rev: 99, body: { type: 'mulligan', cards: [] } });
+      await theirs.wait(m => m.t === 'reject' && (m as any).rid === 'x1');
+      expect((theirs.msgs.find(m => (m as any).rid === 'x1') as any).code).toBe('stale');
+      expect(snapshot()).toBe(before);
+      mine.send({ t: 'intent', rid: 'bad', rev: mine.rev, body: { type: 'mulligan', cards: [123456] } });
+      await mine.wait(m => m.t === 'reject' && (m as any).rid === 'bad');
+      expect((mine.msgs.find(m => (m as any).rid === 'bad') as any).code).toBe('illegal');
+      expect(snapshot()).toBe(before);
+      mine.send({ t: 'intent', rid: 'k1', rev: mine.rev, body: { type: 'mulligan', cards: [] } });
+      await mine.wait(m => m.t === 'update' && (m as any).rid === 'k1');
+      const afterOne = snapshot();
+      mine.send({ t: 'intent', rid: 'k1', rev: mine.rev, body: { type: 'mulligan', cards: [] } });
+      await new Promise(r => setTimeout(r, 120));
+      expect(snapshot(), 'a replayed request id must not apply twice').toBe(afterOne);
+      mine.send({ t: 'intent', rid: 'k2', rev: game.revision, body: { type: 'mulligan', cards: [] } });
+      await mine.wait(m => m.t === 'reject' && (m as any).rid === 'k2');
+      expect((mine.msgs.find(m => (m as any).rid === 'k2') as any).msg).toMatch(/Already chosen/);
+      expect(snapshot()).toBe(afterOne);
+      theirs.send({ t: 'intent', rid: 'k3', rev: theirs.rev, body: { type: 'mulligan', cards: [] } });
+      await theirs.wait(m => m.t === 'update' && (m as any).rid === 'k3');
+      expect(game.state.phase).toBe('main');
+      const first = game.state.priority,
+        other = first === 0 ? 1 : 0,
+        seatOf = (s: 0 | 1) => (s === seatA ? mine : theirs);
+      const wrong = seatOf(other as 0 | 1);
+      const frozen = snapshot();
+      wrong.send({ t: 'intent', rid: 'w1', rev: game.revision, body: { type: 'pass' } });
+      await wrong.wait(m => m.t === 'reject' && (m as any).rid === 'w1');
+      expect((wrong.msgs.find(m => (m as any).rid === 'w1') as any).msg).toMatch(/not your turn/i);
+      expect(snapshot()).toBe(frozen);
+      wrong.send({ t: 'intent', rid: 'w2', rev: game.revision, body: { type: 'block', blocks: [] } });
+      await wrong.wait(m => m.t === 'reject' && (m as any).rid === 'w2');
+      expect(snapshot()).toBe(frozen);
+      const handOfOther = game.state.players[other].hand[0].iid,
+        actor = seatOf(first as 0 | 1);
+      actor.send({ t: 'intent', rid: 'p1', rev: game.revision, body: { type: 'play', card: handOfOther, slot: 0 } });
+      await actor.wait(m => m.t === 'reject' && (m as any).rid === 'p1');
+      expect((actor.msgs.find(m => (m as any).rid === 'p1') as any).msg).toMatch(/not in your hand/i);
+      expect(snapshot()).toBe(frozen);
       // frames that parse as nothing never reach the engine
-      actor.ws.send(JSON.stringify({ t: 'intent', rid: 'f1', rev: game.revision, body: { type: 'pass', side: other } })); actor.ws.send(JSON.stringify({ t: 'intent', rid: 'f2', rev: game.revision, body: { type: 'play', card: 1, damage: 99, core: 0 } })); actor.ws.send(JSON.stringify({ t: 'result', winner: first })); await new Promise(r => setTimeout(r, 120)); expect(snapshot()).toBe(frozen); expect(actor.msgs.filter(m => m.t === 'error' && (m as any).code === 'bad_message').length).toBe(3);
+      actor.ws.send(JSON.stringify({ t: 'intent', rid: 'f1', rev: game.revision, body: { type: 'pass', side: other } }));
+      actor.ws.send(JSON.stringify({ t: 'intent', rid: 'f2', rev: game.revision, body: { type: 'play', card: 1, damage: 99, core: 0 } }));
+      actor.ws.send(JSON.stringify({ t: 'result', winner: first }));
+      await new Promise(r => setTimeout(r, 120));
+      expect(snapshot()).toBe(frozen);
+      expect(actor.msgs.filter(m => m.t === 'error' && (m as any).code === 'bad_message').length).toBe(3);
       // a tampered or foreign token binds nothing
-      const spoof = await client(srv.port, 'Spoof', { token: 'a'.repeat(48) }); expect(spoof.msgs[0].t).toBe('welcome'); spoof.send({ t: 'intent', rid: 's1', rev: game.revision, body: { type: 'pass' } }); await spoof.wait(m => m.t === 'error'); expect((spoof.msgs.find(m => m.t === 'error') as any).code).toBe('bad_state'); expect(snapshot()).toBe(frozen);
-    } finally { srv.close(); }
+      const spoof = await client(srv.port, 'Spoof', { token: 'a'.repeat(48) });
+      expect(spoof.msgs[0].t).toBe('welcome');
+      spoof.send({ t: 'intent', rid: 's1', rev: game.revision, body: { type: 'pass' } });
+      await spoof.wait(m => m.t === 'error');
+      expect((spoof.msgs.find(m => m.t === 'error') as any).code).toBe('bad_state');
+      expect(snapshot()).toBe(frozen);
+    } finally {
+      srv.close();
+    }
   }, 30_000);
   it('reconnects mid-duel with the opaque token: the player gets the true private view and the duel finishes', async () => {
     const srv = await startServer({ port: 0 }); try {

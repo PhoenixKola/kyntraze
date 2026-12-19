@@ -135,7 +135,21 @@ function doShift(s: GameState, c: HeroCast) {
     if (isMarked(s, e.id)) { const mk = s.b22.marks.find(m => m.enemy === e.id); if (mk) mk.power += dmgBase; }
     if (s.mods.beamDrive > 0) driveGain(s, s.mods.beamDrive);
   }
-  if (hits) { bump(s.b22, 'riposte', hits); if (f) bump(s.b22, 'riposte.form', hits); driveGain(s, 4); emitK(s, 'reversal_riposte', tx, ty, hits); if (c.charge) { bump(s.b22, 'riposte.perfect'); s.b22.vex.riposteT = s.time; if (s.b22.legendary.includes('null_waltz') && s.time - (s.b22.legendCd.null_waltz ?? -99) > 8) { s.b22.legendCd.null_waltz = s.time; s.b22.vex.nullWaltz = 3; s.b22.vex.waltzAt = s.time + 0.2; } } }
+  if (hits) {
+    bump(s.b22, 'riposte', hits);
+    if (f) bump(s.b22, 'riposte.form', hits);
+    driveGain(s, 4);
+    emitK(s, 'reversal_riposte', tx, ty, hits);
+    if (c.charge) {
+      bump(s.b22, 'riposte.perfect');
+      s.b22.vex.riposteT = s.time;
+      if (s.b22.legendary.includes('null_waltz') && s.time - (s.b22.legendCd.null_waltz ?? -99) > 8) {
+        s.b22.legendCd.null_waltz = s.time;
+        s.b22.vex.nullWaltz = 3;
+        s.b22.vex.waltzAt = s.time + 0.2;
+      }
+    }
+  }
 }
 /** Seal: mark -> fuse -> detonate */
 export function vexR(s: GameState): boolean {

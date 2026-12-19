@@ -1,4 +1,7 @@
-/** B31B Living Fractures: the deterministic event director and the six authoritative event state machines (Rift Portal, Corrupted Shrine, Fracture Cache, Roaming Elite, Containment, Celestial Echo). Pure sim: reads and writes GameState, uses simulation time only, draws every random number from its own stream (`streamSeed(seed, 'living-fractures')`) so combat and cosmetic RNG are never consumed, and with the rule off nothing here runs. Rewards, curses, participation and cleanup are all decided here; clients only ever receive the resulting state. */
+/** B31B Living Fractures: the deterministic event director and the six authoritative event state machines (Rift Portal, Corrupted Shrine, Fracture Cache,
+ * Roaming Elite, Containment, Celestial Echo). Pure sim: reads and writes GameState, uses simulation time only, draws every random number from its own
+ * stream (`streamSeed(seed, 'living-fractures')`) so combat and cosmetic RNG are never consumed, and with the rule off nothing here runs. Rewards,
+ * curses, participation and cleanup are all decided here; clients only ever receive the resulting state. */
 import { SeededRng } from '../core/SeededRng';
 import { RULES } from '../core/Rules';
 import { ARENAS } from '../content/arenas';
@@ -88,7 +91,15 @@ function ringPoints(_s: GameState, lf: LfState, cx: number, cy: number, r: numbe
 }
 
 /* ------------------------------------------------------------------ small authoritative helpers */
-function say(s: GameState, kind: LfKind | 'info', title: string, sub: string) { const lf = s.lf!; if (/OPENS|ACTIVE|ESCORT|DEFEND|SEEN YOU|APEX/.test(title) || title.startsWith('ECHO OF')) b22Emit(s.b22, 'lf_open', 0, 0); else if (/AMBUSH/.test(title)) b22Emit(s.b22, 'lf_ambush', 0, 0); else if (/STRUCK/.test(title)) b22Emit(s.b22, 'lf_bargain', 0, 0); else if (/HUMS|STALKS|SHRINE$|RIFT$|RELAY$|ECHO$/.test(title) && kind !== 'info') b22Emit(s.b22, 'lf_found', 0, 0); lf.log.push({ id: lf.seq++, t: s.time, kind, title, sub }); if (lf.log.length > 8) lf.log.splice(0, lf.log.length - 8); }
+function say(s: GameState, kind: LfKind | 'info', title: string, sub: string) {
+  const lf = s.lf!;
+  if (/OPENS|ACTIVE|ESCORT|DEFEND|SEEN YOU|APEX/.test(title) || title.startsWith('ECHO OF')) b22Emit(s.b22, 'lf_open', 0, 0);
+  else if (/AMBUSH/.test(title)) b22Emit(s.b22, 'lf_ambush', 0, 0);
+  else if (/STRUCK/.test(title)) b22Emit(s.b22, 'lf_bargain', 0, 0);
+  else if (/HUMS|STALKS|SHRINE$|RIFT$|RELAY$|ECHO$/.test(title) && kind !== 'info') b22Emit(s.b22, 'lf_found', 0, 0);
+  lf.log.push({ id: lf.seq++, t: s.time, kind, title, sub });
+  if (lf.log.length > 8) lf.log.splice(0, lf.log.length - 8);
+}
 function mob(s: GameState, kind: MobKind, x: number, y: number, hpMul = 1, extra: Record<string, number> = {}): Enemy {
   const def = ENEMIES[kind], hp = (def.hp + Math.floor(s.time / 60) * def.hpPerMinute) * hpMul * s.run.enemyHpMult * lfMul(s, 'foeHp');
   return addEnemy(s, { kind, x, y, hp, maxHp: hp, radius: def.radius, speed: def.moveSpeed + Math.min(32, s.time / 18) * Math.min(1, def.moveSpeed / 74), damage: def.damage, touchCooldown: 0, attackCd: def.attack.cooldown * 0.6, aimX: 0, aimY: 1, stepId: 'lf', ex: { lf: 1, ...extra } });
@@ -182,7 +193,20 @@ const SPAWN: Record<LfKind, Spawner> = {
     const p = findSite(s, lf, F.relay.clear, reach); if (!p) return null; const cfg = ARENA_LF[s.arenaId].relay, hp = F.relay.hp * partyK(s);
     const ev = mk(s, 'relay', p.x, p.y, F.relay.near, F.life.relay, { type: cfg.type, hp, hpMax: hp });
     if (cfg.type === 'escort') {
-      for (let i = 0; i < 16; i++) { const q = FORCE ? { x: p.x + Math.cos(i * 0.7) * 800, y: p.y + Math.sin(i * 0.7) * 800 } : findSite(s, lf, F.relay.clear, reach); if (!q) continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < F.relay.routeMin || d > F.relay.routeMax) continue; let ok = true; for (let t = 0; t <= 1 && ok; t += 24 / d) if (blocked(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, 22)) ok = false; if (ok) { ev.aux[0] = q.x; ev.aux[1] = q.y; ev.aux[4] = d; return ev; } }
+      for (let i = 0; i < 16; i++) {
+        const q = FORCE ? { x: p.x + Math.cos(i * 0.7) * 800, y: p.y + Math.sin(i * 0.7) * 800 } : findSite(s, lf, F.relay.clear, reach);
+        if (!q) continue;
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        if (d < F.relay.routeMin || d > F.relay.routeMax) continue;
+        let ok = true;
+        for (let t = 0; t <= 1 && ok; t += 24 / d) if (blocked(p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t, 22)) ok = false;
+        if (ok) {
+          ev.aux[0] = q.x;
+          ev.aux[1] = q.y;
+          ev.aux[4] = d;
+          return ev;
+        }
+      }
       return null;   // no clear route: no escort rather than an impossible one
     }
     return ev;
@@ -312,7 +336,19 @@ function stepElite(s: GameState, ev: LfEvent, fs: Fx[], dt: number) {
     }
   } else {   // roaming: it wanders between clear waypoints at its own pace and ignores nobody who walks into it
     e.speed = 0; const tx = a[1] - e.x, ty = a[2] - e.y, td = Math.hypot(tx, ty), sp = F.elite.roam * (mod === 'swift' ? 1.5 : 1);
-    if (td < 24 || a[5] > 1.4) { a[5] = 0; for (let i = 0; i < 10; i++) { const th = lf.rng!.between(0, TAU), L = lf.rng!.between(220, 520), x = e.x + Math.cos(th) * L, y = e.y + Math.sin(th) * L; let ok = x > 160 && y > 160 && x < RULES.worldWidth - 160 && y < RULES.worldHeight - 160; for (let t = 0; t <= 1 && ok; t += 0.12) if (blocked(e.x + (x - e.x) * t, e.y + (y - e.y) * t, e.radius + 6)) ok = false; if (ok) { a[1] = x; a[2] = y; break; } } }
+    if (td < 24 || a[5] > 1.4) { a[5] = 0; for (let i = 0; i < 10; i++) {
+      const th = lf.rng!.between(0, TAU),
+        L = lf.rng!.between(220, 520),
+        x = e.x + Math.cos(th) * L,
+        y = e.y + Math.sin(th) * L;
+      let ok = x > 160 && y > 160 && x < RULES.worldWidth - 160 && y < RULES.worldHeight - 160;
+      for (let t = 0; t <= 1 && ok; t += 0.12) if (blocked(e.x + (x - e.x) * t, e.y + (y - e.y) * t, e.radius + 6)) ok = false;
+      if (ok) {
+        a[1] = x;
+        a[2] = y;
+        break;
+      }
+    } }
     else { const bx = e.x, by = e.y; slideMove(e, (tx / td) * sp, (ty / td) * sp, dt); a[5] = Math.hypot(e.x - bx, e.y - by) < sp * dt * 0.3 ? a[5] + dt : 0; if (Math.abs(tx) > 1) e.aimX = tx > 0 ? 1 : -1; }
   }
 }
@@ -384,7 +420,24 @@ function stepEcho(s: GameState, ev: LfEvent, fs: Fx[], dt: number) {
     if (s.time >= a[4] && a[3] < E.kai.waves) { a[3]++; a[4] = s.time + E.kai.every; for (let i = 0; i < E.kai.per; i++) { const p = echoPoint(s, lf, ev, undefined, 0.8); haz(s, ev, { shape: 'circle', x: p.x, y: p.y, r: E.kai.r, delay: E.kai.delay, damage: E.kai.dmg, tag: 'lf_ember' }); } }
     if (t >= E.kai.dur && inside.length) win();
   } else if (hero === 'ren') {
-    if (a[7] <= 0 && a[8] < E.ren.orbs && s.time >= a[4]) { const p = echoPoint(s, lf, ev, a[8] > 0 ? { x: a[5], y: a[6] } : undefined, 0.78); a[5] = p.x; a[6] = p.y; a[7] = s.time + E.ren.orbT; for (let i = 0; i < E.ren.trap; i++) { const th = (i / E.ren.trap) * TAU + 0.9; haz(s, ev, { shape: 'circle', x: p.x + Math.cos(th) * 78, y: p.y + Math.sin(th) * 78, r: E.ren.r, delay: E.ren.delay + i * 0.5, damage: E.ren.dmg, tag: 'lf_trap' }); } }
+    if (a[7] <= 0 && a[8] < E.ren.orbs && s.time >= a[4]) {
+      const p = echoPoint(s, lf, ev, a[8] > 0 ? { x: a[5], y: a[6] } : undefined, 0.78);
+      a[5] = p.x;
+      a[6] = p.y;
+      a[7] = s.time + E.ren.orbT;
+      for (let i = 0; i < E.ren.trap; i++) {
+        const th = (i / E.ren.trap) * TAU + 0.9;
+        haz(s, ev, {
+          shape: 'circle',
+          x: p.x + Math.cos(th) * 78,
+          y: p.y + Math.sin(th) * 78,
+          r: E.ren.r,
+          delay: E.ren.delay + i * 0.5,
+          damage: E.ren.dmg,
+          tag: 'lf_trap',
+        });
+      }
+    }
     if (a[7] > 0) {
       ev.p = a[8] / E.ren.orbs;
       if (near(fs, a[5], a[6], E.ren.touch).length) { a[8]++; a[7] = 0; a[4] = s.time + 0.8; ev.p = a[8] / E.ren.orbs; if (a[8] >= E.ren.orbs) return win(); }
@@ -392,13 +445,50 @@ function stepEcho(s: GameState, ev: LfEvent, fs: Fx[], dt: number) {
     }
   } else if (hero === 'sora') {
     const S = E.sora, per = S.lanes * S.stagger + S.delay + 0.7;
-    if (a[3] < S.cycles && s.time >= a[4]) { a[3]++; a[4] = s.time + per; for (let i = 0; i < S.lanes; i++) { const h = i % 2 === 0, off = (i < 2 ? -1 : 1) * (60 + 55 * (i % 3)) * (a[3] % 2 ? 1 : -1); haz(s, ev, { shape: 'rect', x: h ? ev.x : ev.x + off, y: h ? ev.y + off : ev.y, r: 0, w: h ? ev.r * 2 : S.w, h: h ? S.w : ev.r * 2, delay: S.delay + i * S.stagger, damage: S.dmg, tag: 'lf_lane', active: 0.5 }); } }
+    if (a[3] < S.cycles && s.time >= a[4]) {
+      a[3]++;
+      a[4] = s.time + per;
+      for (let i = 0; i < S.lanes; i++) {
+        const h = i % 2 === 0,
+          off = (i < 2 ? -1 : 1) * (60 + 55 * (i % 3)) * (a[3] % 2 ? 1 : -1);
+        haz(s, ev, {
+          shape: 'rect',
+          x: h ? ev.x : ev.x + off,
+          y: h ? ev.y + off : ev.y,
+          r: 0,
+          w: h ? ev.r * 2 : S.w,
+          h: h ? S.w : ev.r * 2,
+          delay: S.delay + i * S.stagger,
+          damage: S.dmg,
+          tag: 'lf_lane',
+          active: 0.5,
+        });
+      }
+    }
     ev.p = Math.min(1, t / (S.cycles * per + S.apexT));
     if (a[3] >= S.cycles && a[9] === 0 && s.time >= a[4] - 0.2) { const p = echoPoint(s, lf, ev, undefined, 0.85); a[5] = p.x; a[6] = p.y; a[7] = s.time + S.apexT; a[9] = 1; say(s, 'echo', 'THE APEX OPENS', 'Reach the marker'); }
     if (a[9] === 1) { if (near(fs, a[5], a[6], S.touch).length) return win(); if (s.time >= a[7]) return fail('The updraft closed'); }
   } else if (hero === 'astra') {
     const G = E.astra;   // Anchor the Seam: three gravity nodes appear one at a time; stand in each long enough to anchor it while mass rings close in around it
-    if (a[7] <= 0 && a[3] < G.nodes && s.time >= a[4]) { const p = echoPoint(s, lf, ev, a[3] > 0 ? { x: a[5], y: a[6] } : undefined, 0.78); a[5] = p.x; a[6] = p.y; a[7] = s.time + G.nodeT; a[8] = 0; for (let i = 0; i < G.ring; i++) { const th = (i / G.ring) * TAU + 0.6; haz(s, ev, { shape: 'circle', x: p.x + Math.cos(th) * 84, y: p.y + Math.sin(th) * 84, r: G.r, delay: G.delay + i * 0.5, damage: G.dmg, tag: 'lf_ember' }); } }
+    if (a[7] <= 0 && a[3] < G.nodes && s.time >= a[4]) {
+      const p = echoPoint(s, lf, ev, a[3] > 0 ? { x: a[5], y: a[6] } : undefined, 0.78);
+      a[5] = p.x;
+      a[6] = p.y;
+      a[7] = s.time + G.nodeT;
+      a[8] = 0;
+      for (let i = 0; i < G.ring; i++) {
+        const th = (i / G.ring) * TAU + 0.6;
+        haz(s, ev, {
+          shape: 'circle',
+          x: p.x + Math.cos(th) * 84,
+          y: p.y + Math.sin(th) * 84,
+          r: G.r,
+          delay: G.delay + i * 0.5,
+          damage: G.dmg,
+          tag: 'lf_ember',
+        });
+      }
+    }
     if (a[7] > 0) {
       ev.p = (a[3] + Math.min(1, a[8] / G.hold)) / G.nodes;
       if (near(fs, a[5], a[6], G.touch).length) { a[8] += dt; if (a[8] >= G.hold) { a[3]++; a[7] = 0; a[4] = s.time + 0.8; ev.p = a[3] / G.nodes; if (a[3] >= G.nodes) return win(); } } else a[8] = Math.max(0, a[8] - dt * 2);

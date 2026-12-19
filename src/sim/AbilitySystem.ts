@@ -23,7 +23,18 @@ function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: nu
 }
 /** Seconds into the cast at which the ability is released (beam fires / sphere is thrown). */
 export const releaseTime = (kind: Cast['kind']) => (kind === 'rift' ? RIFT.minCharge : kind === 'reversal' ? REVERSAL.lead : kind === 'beam' ? BEAM.charge : kind === 'sphere' ? SPHERE.gather : kind === 'dragon' ? DRAGON.windup : CANNON.gather);
-export const castDuration = (kind: Cast['kind']) => (kind === 'rift' ? RIFT.maxCharge + RIFT.fire[2] + RIFT.recover : kind === 'reversal' ? REVERSAL.lead + REVERSAL.recover + 2 : kind === 'beam' ? BEAM.charge + BEAM.fire + BEAM.recover : kind === 'sphere' ? SPHERE.gather + SPHERE.recover : kind === 'dragon' ? DRAGON.windup + DRAGON.lunge + DRAGON.recover : CANNON.gather + CANNON.fire + CANNON.recover);
+export const castDuration = (kind: Cast['kind']) =>
+  kind === 'rift'
+    ? RIFT.maxCharge + RIFT.fire[2] + RIFT.recover
+    : kind === 'reversal'
+      ? REVERSAL.lead + REVERSAL.recover + 2
+      : kind === 'beam'
+        ? BEAM.charge + BEAM.fire + BEAM.recover
+        : kind === 'sphere'
+          ? SPHERE.gather + SPHERE.recover
+          : kind === 'dragon'
+            ? DRAGON.windup + DRAGON.lunge + DRAGON.recover
+            : CANNON.gather + CANNON.fire + CANNON.recover;
 const FORM_KEY = ['base', 'f1', 'f2', 'f3'] as const;
 /** Anchor table lookup that falls back to Form II until the Form III anchors exist for a table/facing. */
 const anchor = <T extends Record<string, Record<Face, { x: number; y: number }>>>(t: T, form: number, face: Face) => ((t as Record<string, Record<Face, { x: number; y: number }> | undefined>)[FORM_KEY[form]] ?? t.f2)[face];

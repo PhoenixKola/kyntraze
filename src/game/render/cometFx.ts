@@ -151,7 +151,26 @@ export class CometFx {
         this.ring(x, y, 4.6, 0.9, GOLD, 0.3);
         // Pass D5: a brief electric crown over the new golden hair, and lightning branching down and outward from the body to the floor
         for (let i = 0; i < (reduced ? 3 : 5); i++) { const a = -Math.PI / 2 + (i - 2) * 0.42; this.spawn(pick(['bolt_v0', 'bolt_v1', 'bolt_v2', 'bolt_v3']), x + Math.cos(a) * 22, y - 74 + Math.sin(a) * 10, { depth: 12, life: 0.42, tint: i === 2 ? WHITE : HOT, s0: 0.5, s1: 0.75, sy: 0.8, a0: 1, a1: 0, rot: a + Math.PI / 2, delay: i * 0.025 }); }
-        if (!reduced) { this.shake(200, 0.004, false); for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, a = Math.PI / 2 - side * (0.5 + 0.18 * (i >> 1)); this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), x + side * 8, y - 30, { depth: 11.6, life: 0.2 + 0.04 * (i >> 1), tint: i < 2 ? WHITE : HOT, s0: 1.1 + 0.25 * (i >> 1), s1: 1.4 + 0.3 * (i >> 1), sy: 0.7, a0: 1, a1: 0, rot: a, ox: 0, delay: 0.03 * (i >> 1) }); } }
+        if (!reduced) {
+          this.shake(200, 0.004, false);
+          for (let i = 0; i < 6; i++) {
+            const side = i % 2 ? 1 : -1,
+              a = Math.PI / 2 - side * (0.5 + 0.18 * (i >> 1));
+            this.spawn(pick(['bolt_h0', 'bolt_h1', 'bolt_h2', 'bolt_h3']), x + side * 8, y - 30, {
+              depth: 11.6,
+              life: 0.2 + 0.04 * (i >> 1),
+              tint: i < 2 ? WHITE : HOT,
+              s0: 1.1 + 0.25 * (i >> 1),
+              s1: 1.4 + 0.3 * (i >> 1),
+              sy: 0.7,
+              a0: 1,
+              a1: 0,
+              rot: a,
+              ox: 0,
+              delay: 0.03 * (i >> 1),
+            });
+          }
+        }
         break;
       }
       case 'form2_end': this.ring(x, y, 2.4, 0.35, GOLD); break;
@@ -274,7 +293,26 @@ export class CometFx {
       filaments(this.front, o.x, o.y, 90, red ? 3 : 8, this.clock, st.hot, 0.9 * (0.3 + 0.7 * u), front + 0.01, 1.8);
       sphere(this.front, o.x, o.y, 5 + 19 * smooth(u), this.clock, st, 0.6 + 0.4 * u, front + 0.02, 1, 0, red);
       for (const h of [ctx.hand?.n, ctx.hand?.f]) if (h) this.front.size(KX.glow, h.x, h.y, 16 + 22 * u, 16 + 22 * u, { tint: st.hot, a: 0.35 + 0.45 * u, depth: front - 0.05 });
-      if (ctx.dt > 0 && !red) { this.sparkClock += ctx.dt; while (this.sparkClock > 0.06) { this.sparkClock -= 0.06; const a = rnd() * 6.283, r = 50 + rnd() * 30; this.spawn('bolt_h0', o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.8, { depth: 11.5, life: 0.2, tint: HOT, vx: -Math.cos(a) * r / 0.2, vy: -Math.sin(a) * r * 0.8 / 0.2, s0: 0.45, s1: 0.12, a0: 0.2 + 0.6 * u, a1: 1, rot: a + Math.PI }); } }
+      if (ctx.dt > 0 && !red) {
+        this.sparkClock += ctx.dt;
+        while (this.sparkClock > 0.06) {
+          this.sparkClock -= 0.06;
+          const a = rnd() * 6.283,
+            r = 50 + rnd() * 30;
+          this.spawn('bolt_h0', o.x + Math.cos(a) * r, o.y + Math.sin(a) * r * 0.8, {
+            depth: 11.5,
+            life: 0.2,
+            tint: HOT,
+            vx: (-Math.cos(a) * r) / 0.2,
+            vy: (-Math.sin(a) * r * 0.8) / 0.2,
+            s0: 0.45,
+            s1: 0.12,
+            a0: 0.2 + 0.6 * u,
+            a1: 1,
+            rot: a + Math.PI,
+          });
+        }
+      }
       return;
     }
     const b = this.beam; if (!b) return; b.age += ctx.dt;

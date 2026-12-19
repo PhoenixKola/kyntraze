@@ -153,7 +153,14 @@ const sora_r0: Move = async (sc, c, h, _sp, foes) => {
   await Promise.all(Array.from({ length: 12 }, (_, i) => sc.wait(i * 28).then(() => sc.fly('sora/sm_needle', { x: i % 2 ? SW + 40 : -40, y: y + ((i % 5) - 2) * 14 }, ctr, 260, { w: 130 }))));
   const orb = grow(sc, 'phx/astral_orb', ctr, 40, 240, 300); sc.motes(ctr, 0x8ad0ff, 26, 'in', 460); for (const id of foes) { const v = sc.foe(id); void sc.tw(v.spr, { x: v.bx + (ctr.x - v.bx) * 0.3, y: v.by - 18 }, 440, 'Sine.easeInOut'); }
   await sc.wait(460); await sc.tw(orb, { scaleX: orb.scaleX * 0.25, scaleY: orb.scaleY * 0.25 }, 190, 'Cubic.easeIn'); sc.hitstop(120); sc.say(c.snd.release);
-  for (let i = 0; i < bs.length; i++) { const last = i === bs.length - 1; void sc.pulse('tf/fx_shock', ctr.x, ctr.y, { w0: 60, w1: 420 + i * 120, ms: 340, tint: 0x8ad0ff }); void sc.pulse('sora/sl_vortex', ctr.x, ctr.y, { w0: 150, w1: 260 + i * 70, ms: 300, rot: i }); for (const id of at(c, bs[i], foes)) impact(sc, 'tf/hit_sora', sc.viewPos(id), 150); strike(sc, c, bs[i], last ? 0.012 : 0.006, last ? 340 : 140); await sc.wait(last ? 220 : 150); }
+  for (let i = 0; i < bs.length; i++) {
+    const last = i === bs.length - 1;
+    void sc.pulse('tf/fx_shock', ctr.x, ctr.y, { w0: 60, w1: 420 + i * 120, ms: 340, tint: 0x8ad0ff });
+    void sc.pulse('sora/sl_vortex', ctr.x, ctr.y, { w0: 150, w1: 260 + i * 70, ms: 300, rot: i });
+    for (const id of at(c, bs[i], foes)) impact(sc, 'tf/hit_sora', sc.viewPos(id), 150);
+    strike(sc, c, bs[i], last ? 0.012 : 0.006, last ? 340 : 140);
+    await sc.wait(last ? 220 : 150);
+  }
   orb.destroy(); void sc.pulse('phx/collapse_burst', ctr.x, ctr.y, { w0: 200, w1: 620, ms: 520 }); sc.camFlash(150, 180, 220, 255); drop(sc, 260, line); for (const id of foes) { const v = sc.foe(id); void sc.tw(v.spr, { x: v.bx, y: v.by }, 300); } await sc.wait(380);
 };
 /** Astral Devastation: five stars are drawn into a figure over the targets; each fires, then all of them fall at once. */
@@ -162,7 +169,21 @@ const sora_v1: Move = async (sc, c, h, _sp, foes) => {
   await cast(h, 'Sphere', 20); const stars: Phaser.GameObjects.Sprite[] = [];
   for (let i = 0; i < nodes.length; i++) { sc.streak(i ? nodes[i - 1] : hand(h), nodes[i], { w: 26, tint: 0x8ad0ff, ms: 900 }); stars.push(grow(sc, 'b32/sc_star', nodes[i], 20, 120, 220)); sc.say(c.snd.swing); await sc.wait(110); }
   const diagram = grow(sc, 'phx/mark_sigil', { x: ctr.x, y: floor(sc, foes) - 6 }, 80, 360, 300, { depth: 5 }); await sc.wait(160);
-  for (let i = 0; i < bs.length - 1; i++) { const ids = at(c, bs[i], foes), n = nodes[i % nodes.length]; await Promise.all(ids.map(id => { const p = sc.viewPos(id); sc.streak(n, p, { w: 44, tint: 0xbfe6ff, ms: 210 }); return sc.fly('sora/sm_needle', n, p, 130, { w: 170 }); })); for (const id of ids) impact(sc, 'tf/hit_sora', sc.viewPos(id), 140); sc.say(c.snd.release); strike(sc, c, bs[i], 0.006, 130); await sc.wait(70); }
+  for (let i = 0; i < bs.length - 1; i++) {
+    const ids = at(c, bs[i], foes),
+      n = nodes[i % nodes.length];
+    await Promise.all(
+      ids.map(id => {
+        const p = sc.viewPos(id);
+        sc.streak(n, p, { w: 44, tint: 0xbfe6ff, ms: 210 });
+        return sc.fly('sora/sm_needle', n, p, 130, { w: 170 });
+      }),
+    );
+    for (const id of ids) impact(sc, 'tf/hit_sora', sc.viewPos(id), 140);
+    sc.say(c.snd.release);
+    strike(sc, c, bs[i], 0.006, 130);
+    await sc.wait(70);
+  }
   const fin = bs[bs.length - 1], core = { x: ctr.x, y: ctr.y - 200 };
   await Promise.all(stars.map(s => sc.tw(s, { x: core.x, y: core.y }, 280, 'Cubic.easeIn'))); stars.forEach(s => s.destroy()); const nova = grow(sc, 'phx/astral_orb', core, 80, 260, 180); await sc.wait(190); await sc.tw(nova, { y: ctr.y }, 200, 'Cubic.easeIn'); nova.destroy(); sc.hitstop(150);
   void sc.pulse('phx/astral_burst', ctr.x, ctr.y, { w0: 220, w1: 620, ms: 560 }); void sc.pulse('phx/collapse_burst', ctr.x, ctr.y, { w0: 180, w1: 480, ms: 460 }); quake(sc, { x: ctr.x, y: floor(sc, foes) }, 700, 0x8ad0ff); sc.camFlash(180, 190, 225, 255); strike(sc, c, fin, 0.015, 420); await sc.wait(380); drop(sc, 260, diagram);
@@ -204,7 +225,11 @@ const vex_v1: Move = async (sc, c, h, _sp, foes) => {
   h.spr.setFlipX(false).setPosition(f.x - 160 - f.cfg.w * 0.2, f.y + 6); void sc.tw(h.spr, { alpha: 1 }, 120); await cast(h, 'VRelease', 22);
   const maw = { x: ctr.x - 30, y: floor(sc, foes) + 40 }, fang = sc.img('vg/r_fang', maw.x, maw.y, { w: 120, rot: -1.45, a: 0, depth: 37 }); sc.say(c.snd.tail);
   await sc.tw(fang, { y: ctr.y - 60, alpha: 1, scaleX: fang.scaleX * 3.2, scaleY: fang.scaleY * 3.2 }, 210, 'Cubic.easeOut'); sc.hitstop(150);
-  const fin = bs[bs.length - 1]; for (const id of at(c, fin, foes)) { impact(sc, 'vg/r_fangcut', sc.viewPos(id), 260); const v = sc.foe(id); void sc.tw(v.spr, { y: v.by - 50 }, 130).then(() => sc.tw(v.spr, { y: v.by }, 220, 'Cubic.easeIn')); } void sc.pulse('b32/vv_flash', ctr.x, ctr.y, { w0: 200, w1: 560, ms: 420 }); quake(sc, { x: ctr.x, y: floor(sc, foes) }, 640, 0xa060ff); sc.camFlash(160, 190, 150, 255); strike(sc, c, fin, 0.015, 420);
+  const fin = bs[bs.length - 1]; for (const id of at(c, fin, foes)) {
+    impact(sc, 'vg/r_fangcut', sc.viewPos(id), 260);
+    const v = sc.foe(id);
+    void sc.tw(v.spr, { y: v.by - 50 }, 130).then(() => sc.tw(v.spr, { y: v.by }, 220, 'Cubic.easeIn'));
+  } void sc.pulse('b32/vv_flash', ctr.x, ctr.y, { w0: 200, w1: 560, ms: 420 }); quake(sc, { x: ctr.x, y: floor(sc, foes) }, 640, 0xa060ff); sc.camFlash(160, 190, 150, 255); strike(sc, c, fin, 0.015, 420);
   await sc.tw(fang, { alpha: 0, y: fang.y - 40 }, 300); fang.destroy(); drop(sc, 240, gate, exit); await retreat(sc, h, 260);
 };
 /** Event Horizon: a black core opens, drags the field into it while Vex's reflections cut from every side, then it folds shut and bursts. */
@@ -214,7 +239,18 @@ const vex_v2: Move = async (sc, c, h, _sp, foes) => {
   const core = grow(sc, 'vg/v_core', eye, 80, 430, 420), ring = grow(sc, 'tf/fx_shock', eye, 560, 220, 600, { tint: 0xdfe8ff, a: 0.7 }); void sc.tw(core, { angle: -220 }, 1500, 'Linear'); sc.say(c.snd.release); sc.motes(eye, 0xdfe8ff, 34, 'in', 700);
   const pulled = ids.map(id => { const v = sc.foe(id); void sc.tw(v.spr, { x: v.bx + (eye.x - v.bx) * 0.45, y: v.by - 34, angle: v.bx < eye.x ? 10 : -10 }, 480, 'Sine.easeInOut'); return v; }); await sc.wait(360);
   const sides: Pt[] = [{ x: -230, y: 40 }, { x: 220, y: 60 }, { x: -60, y: -150 }, { x: 120, y: -110 }];
-  for (let i = 0; i < bs.length - 1; i++) { const o = sides[i % sides.length], g = sc.copyOf(h, eye.x + o.x, eye.y + o.y + 90, 0xc0a8ff, 0); g.setFlipX(o.x > 0).setDepth(36); await sc.tw(g, { alpha: 0.75 }, 60); void sc.tw(g, { x: eye.x - o.x * 0.5, y: eye.y - o.y * 0.3 + 90, alpha: 0 }, 220, 'Cubic.easeIn').then(() => g.destroy()); await sc.wait(80); void sc.pulse('vg/v_cut', eye.x, eye.y, { w0: 150, w1: 360, ms: 200, rot: Math.atan2(-o.y, -o.x) }); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.006, 120); await sc.wait(130); }
+  for (let i = 0; i < bs.length - 1; i++) {
+    const o = sides[i % sides.length],
+      g = sc.copyOf(h, eye.x + o.x, eye.y + o.y + 90, 0xc0a8ff, 0);
+    g.setFlipX(o.x > 0).setDepth(36);
+    await sc.tw(g, { alpha: 0.75 }, 60);
+    void sc.tw(g, { x: eye.x - o.x * 0.5, y: eye.y - o.y * 0.3 + 90, alpha: 0 }, 220, 'Cubic.easeIn').then(() => g.destroy());
+    await sc.wait(80);
+    void sc.pulse('vg/v_cut', eye.x, eye.y, { w0: 150, w1: 360, ms: 200, rot: Math.atan2(-o.y, -o.x) });
+    sc.say(c.snd.swing);
+    strike(sc, c, bs[i], 0.006, 120);
+    await sc.wait(130);
+  }
   const shut = grow(sc, 'vg/v_implode', eye, 460, 120, 240); await sc.tw(core, { scaleX: 0.02, scaleY: 0.02 }, 230, 'Cubic.easeIn'); core.destroy(); ring.destroy(); await sc.wait(90); sc.hitstop(190); shut.destroy(); sc.say(c.snd.tail);
   void sc.pulse('vg/v_erupt', eye.x, eye.y, { w0: 220, w1: 700, ms: 640 }); void sc.pulse('tf/fx_perfect', eye.x, eye.y, { w0: 160, w1: 640, ms: 420, tint: 0xdfe8ff }); quake(sc, { x: eye.x, y: floor(sc, ids) }, 760, 0xdfe8ff); sc.camFlash(220, 225, 215, 255); strike(sc, c, bs[bs.length - 1], 0.016, 460);
   for (const v of pulled) void sc.tw(v.spr, { x: v.bx, y: v.by, angle: 0 }, 300, 'Back.easeOut'); await sc.wait(480);

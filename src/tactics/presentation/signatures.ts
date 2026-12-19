@@ -117,7 +117,18 @@ export const vex_r1: Move = async (sc, c, h, _sp, foes) => {
   const bs = beats(c.ab, c.maxIdx), ctr = centroid(sc, foes), low = floorOf(sc, foes);
   await coil(h); sc.say(c.snd.charge); await cast(h, 'CastR', 18); sc.say(c.snd.release); quake(sc, { x: h.x + 30, y: h.y + 4 }, 300, 0xa060ff, 360);
   sc.streak({ x: h.x + 40, y: h.y }, { x: ctr.x, y: low - 20 }, { w: 60, tint: 0xa060ff, ms: 520 }); const seals = foes.map(id => grow(sc, 'vg/r_seal', feet(sc, id), 50, 230, 360, { depth: 5 })); await sc.wait(320);
-  for (let i = 0; i < bs.length - 1; i++) { const ids = at(c, bs[i], foes), t = ids[i % ids.length], g = feet(sc, t); const pillar = grow(sc, 'vg/r_pillar', { x: g.x, y: g.y + 14 }, 60, 150, 150, { oy: 0.95, depth: 36 }); void sc.pulse('vg/r_crack', g.x, g.y - 90, { w0: 70, w1: 150, ms: 240 }); for (const id of ids) impact(sc, 'tf/hit_vex', sc.viewPos(id), 120); sc.say(c.snd.swing); strike(sc, c, bs[i], 0.008, 150); await sc.wait(210); drop(sc, 200, pillar); }
+  for (let i = 0; i < bs.length - 1; i++) {
+    const ids = at(c, bs[i], foes),
+      t = ids[i % ids.length],
+      g = feet(sc, t);
+    const pillar = grow(sc, 'vg/r_pillar', { x: g.x, y: g.y + 14 }, 60, 150, 150, { oy: 0.95, depth: 36 });
+    void sc.pulse('vg/r_crack', g.x, g.y - 90, { w0: 70, w1: 150, ms: 240 });
+    for (const id of ids) impact(sc, 'tf/hit_vex', sc.viewPos(id), 120);
+    sc.say(c.snd.swing);
+    strike(sc, c, bs[i], 0.008, 150);
+    await sc.wait(210);
+    drop(sc, 200, pillar);
+  }
   await sc.wait(120); sc.hitstop(160); sc.say(c.snd.tail); const fin = bs[bs.length - 1];
   const great = foes.map(id => { const g = feet(sc, id), v = sc.foe(id); void sc.tw(v.spr, { y: v.by - 60 }, 160, 'Cubic.easeOut').then(() => sc.tw(v.spr, { y: v.by }, 240, 'Cubic.easeIn')); return grow(sc, 'vg/r_pillar', { x: g.x, y: g.y + 18 }, 90, 240, 180, { oy: 0.95, depth: 36 }); });
   sc.camFlash(180, 190, 150, 255); quake(sc, { x: ctr.x, y: low - 10 }, 780, 0xa060ff); for (const id of at(c, fin, foes)) impact(sc, 'vg/r_impact', sc.viewPos(id), 230); strike(sc, c, fin, 0.016, 460); await sc.wait(420); drop(sc, 300, ...great, ...seals); h.idle();

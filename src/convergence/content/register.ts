@@ -1,4 +1,6 @@
-/** Local registration of a Convergence hero authored after B64: the hero unit, its separately recruitable companion unit, the ordered forms (base first, ability / Resonance gate / multipliers), the Overdrive fusion and the unit-to-hero ownership maps. Validated first and all-or-nothing; `undo` restores the shared tables for an isolated test. Rank (stars) stays independent of forms; the shipped 32 units and 13 forms are untouched. */
+/** Local registration of a Convergence hero authored after B64: the hero unit, its separately recruitable companion unit, the ordered forms (base first,
+ * ability / Resonance gate / multipliers), the Overdrive fusion and the unit-to-hero ownership maps. Validated first and all-or-nothing; `undo` restores
+ * the shared tables for an isolated test. Rank (stars) stays independent of forms; the shipped 32 units and 13 forms are untouched. */
 import { FAM_OF, FAM_UNIT, FORM_ABILITY, FORM_COUNT, HERO_FORMS, HERO_OF_UNIT, OVERDRIVE, type FormDef, type OverdriveDef } from './forms';
 import { UNIT, UNITS, type UnitDef } from './units';
 
@@ -15,7 +17,12 @@ export function validateConvergenceBundle(b: ConvergenceBundle, reg: Reg): strin
   if (b.unit.hero !== b.hero) e.push(`${b.unit.id}: hero must be ${b.hero}`); if (b.familiar.familiar !== c.companion.id) e.push(`${b.familiar.id}: familiar must be the canonical companion ${c.companion.id}`);
   if (b.unit.familiar || b.familiar.hero) e.push('a hero unit is not a companion and vice versa');
   const want = c.forms.map(f => f.stage), got = b.forms.map(f => f.stage); if (JSON.stringify(want) !== JSON.stringify(got)) e.push(`${b.hero}: forms must cover stages ${want.join(',')} in order (got ${got.join(',')})`);
-  b.forms.forEach((f, i) => { if (f.hero !== b.hero) e.push(`${f.id}: hero must be ${b.hero}`); if (i === 0 ? f.need !== 0 : f.need <= b.forms[i - 1].need) e.push(`${f.id}: Resonance gates must start at 0 and ascend`); if (!(f.hpMul > 0 && f.atkMul > 0 && f.hpMul <= 2 && f.atkMul <= 2)) e.push(`${f.id}: bounded multipliers (0..2]`); if (!f.ability?.id || has(FORM_ABILITY, f.ability.id)) e.push(`${f.id}: ability id missing or already used`); });
+  b.forms.forEach((f, i) => {
+    if (f.hero !== b.hero) e.push(`${f.id}: hero must be ${b.hero}`);
+    if (i === 0 ? f.need !== 0 : f.need <= b.forms[i - 1].need) e.push(`${f.id}: Resonance gates must start at 0 and ascend`);
+    if (!(f.hpMul > 0 && f.atkMul > 0 && f.hpMul <= 2 && f.atkMul <= 2)) e.push(`${f.id}: bounded multipliers (0..2]`);
+    if (!f.ability?.id || has(FORM_ABILITY, f.ability.id)) e.push(`${f.id}: ability id missing or already used`);
+  });
   if (b.overdrive.hero !== b.hero || b.overdrive.fam !== c.companion.id || !b.overdrive.ability?.id || has(FORM_ABILITY, b.overdrive.ability.id)) e.push(`${b.hero}: Overdrive must name this hero, its companion and a new ability id`);
   const ids = [...b.forms.map(f => f.ability.id), b.overdrive.ability.id]; if (new Set(ids).size !== ids.length) e.push(`${b.hero}: duplicate ability ids in forms`);
   return e;

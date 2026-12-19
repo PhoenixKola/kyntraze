@@ -1,4 +1,7 @@
-/** Render profile of a hero registered after B64: which clips its sheet sets carry, how each sim act (HeroCast.act) maps onto a clip and its release frame, and how many transformation stages exist (read from the canonical registry, never a fixed pair). The animator below is pure and unit-testable (no Phaser); the Phaser side loads one manifest set per stage through the shared resolver. The four shipped heroes keep their own animators (HeroAnimator, KaiAnimator). */
+/** Render profile of a hero registered after B64: which clips its sheet sets carry, how each sim act (HeroCast.act) maps onto a clip and its release
+ * frame, and how many transformation stages exist (read from the canonical registry, never a fixed pair). The animator below is pure and unit-testable
+ * (no Phaser); the Phaser side loads one manifest set per stage through the shared resolver. The four shipped heroes keep their own animators
+ * (HeroAnimator, KaiAnimator). */
 import { activeRegistry, animFolder, animManifest } from '../characters/resolve';
 import { facingFromInput, facingFromVector, KAI_DIRS, type Facing } from './kaiAnimation';
 import { outfitCovers, skinRoot } from './skin';

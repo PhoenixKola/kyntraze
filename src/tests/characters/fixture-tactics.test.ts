@@ -51,7 +51,19 @@ describe('B64.1 fixture party member through the real Tactics engine', () => {
     expect(submit(t, { ability: 'transform', form: 2 }).ok).toBe(true); drain(t); expect(g.form).toBe(2); expect(actorOf(t, g.id).form).toBe(2);
   });
   it('a full battle with the fixture in a three-hero party resolves deterministically to a victory or defeat with a reward-bearing outcome', () => {
-    const run = () => { const s = createBattle('patrol', 21, { party: ['kai', F, 'sora'], training: true }); for (let i = 0; i < 600 && !s.outcome; i++) { if (s.phase === 'reaction') react(s, STD); else if (s.phase === 'command') { const a = actorOf(s, s.active!); const tgt = foes(s)[0]?.id; const ab = a.defId === F ? (a.form ? `fixture-hero_attack${a.form}` : 'fixture-hero_attack0') : a.defId === 'kai' ? 'kai_attack0' : 'sora_attack0'; if (!submit(s, { ability: ab, target: tgt }).ok) submit(s, { ability: 'guard' }); } else break; } return s; };
+    const run = () => {
+      const s = createBattle('patrol', 21, { party: ['kai', F, 'sora'], training: true });
+      for (let i = 0; i < 600 && !s.outcome; i++) {
+        if (s.phase === 'reaction') react(s, STD);
+        else if (s.phase === 'command') {
+          const a = actorOf(s, s.active!);
+          const tgt = foes(s)[0]?.id;
+          const ab = a.defId === F ? (a.form ? `fixture-hero_attack${a.form}` : 'fixture-hero_attack0') : a.defId === 'kai' ? 'kai_attack0' : 'sora_attack0';
+          if (!submit(s, { ability: ab, target: tgt }).ok) submit(s, { ability: 'guard' });
+        } else break;
+      }
+      return s;
+    };
     const a = run(), b = run(); expect(a.outcome).not.toBeNull(); expect(JSON.stringify([a.outcome, a.tick, a.stats])).toBe(JSON.stringify([b.outcome, b.tick, b.stats]));
   });
 });

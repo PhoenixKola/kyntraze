@@ -183,7 +183,24 @@ describe('hidden information', () => {
 describe('rejected actions', () => {
   it('change nothing and consume no randomness, however malformed', () => {
     const s = position({ units: ['n_walker'], hand: ['n_walker', 'n_spark'] }, { units: ['n_aegis'] }), was = JSON.stringify(s);
-    const junk = [null, 5, {}, { type: 'play' }, { type: 'play', side: 2 }, { type: 'play', side: 0, card: -4 }, { type: 'play', side: 0, card: s.players[0].hand[0].iid, slot: 0.5 }, { type: 'play', side: 0, card: s.players[0].hand[1].iid, targets: ['u:1', 'u:1'] }, { type: 'play', side: 0, card: s.players[0].hand[1].iid, targets: 'u:1' }, { type: 'attack', side: 0, attackers: [] }, { type: 'attack', side: 0, attackers: 'all' }, { type: 'attack', side: 1, attackers: [unit(s, 1, 0)!.iid] }, { type: 'block', side: 0, blocks: [] }, { type: 'mulligan', side: 0, cards: [] }, { type: 'dance', side: 0 }, { type: 'pass', side: 1 }];
+    const junk = [
+      null,
+      5,
+      {},
+      { type: 'play' },
+      { type: 'play', side: 2 },
+      { type: 'play', side: 0, card: -4 },
+      { type: 'play', side: 0, card: s.players[0].hand[0].iid, slot: 0.5 },
+      { type: 'play', side: 0, card: s.players[0].hand[1].iid, targets: ['u:1', 'u:1'] },
+      { type: 'play', side: 0, card: s.players[0].hand[1].iid, targets: 'u:1' },
+      { type: 'attack', side: 0, attackers: [] },
+      { type: 'attack', side: 0, attackers: 'all' },
+      { type: 'attack', side: 1, attackers: [unit(s, 1, 0)!.iid] },
+      { type: 'block', side: 0, blocks: [] },
+      { type: 'mulligan', side: 0, cards: [] },
+      { type: 'dance', side: 0 },
+      { type: 'pass', side: 1 },
+    ];
     for (const a of junk) expect(applyAction(s, a as unknown as Action).ok, JSON.stringify(a)).toBe(false);
     let seed = 1; const roll = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
     const ids = [...s.players.flatMap(p => [...p.hand.map(c => c.iid), ...p.units.flatMap(u => (u ? [u.iid] : []))]), 0, -1, 9999];

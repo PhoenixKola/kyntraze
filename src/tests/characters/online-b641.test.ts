@@ -46,7 +46,19 @@ describe('B64.1 online negotiation against a real server', () => {
   });
   it('Rush over a real socket: a forged hero in create is answered with an error and creates no room', async () => {
     const before = ((await (await fetch(`http://127.0.0.1:${srv.port}/health`)).json()) as { rooms: number }).rooms;
-    const r = await new Promise<{ t: string; code?: string }>((res, rej) => { const ws = new WebSocket(`ws://127.0.0.1:${srv.port}`), tm = setTimeout(() => rej(new Error('no reply')), 4000); ws.onopen = () => ws.send(JSON.stringify({ t: 'create', hero: 'fixture-hero', mode: 'classic', arena: 'gloam' })); ws.onmessage = e => { const m = JSON.parse(String(e.data)); if (m.t === 'error') { clearTimeout(tm); ws.close(); res(m); } }; });
+    const r = await new Promise<{ t: string; code?: string }>((res, rej) => {
+      const ws = new WebSocket(`ws://127.0.0.1:${srv.port}`),
+        tm = setTimeout(() => rej(new Error('no reply')), 4000);
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'create', hero: 'fixture-hero', mode: 'classic', arena: 'gloam' }));
+      ws.onmessage = e => {
+        const m = JSON.parse(String(e.data));
+        if (m.t === 'error') {
+          clearTimeout(tm);
+          ws.close();
+          res(m);
+        }
+      };
+    });
     expect(r.t).toBe('error'); expect(((await (await fetch(`http://127.0.0.1:${srv.port}/health`)).json()) as { rooms: number }).rooms).toBe(before);
   });
   it('Arena: the hero-select message accepts only a published sports kit', () => {

@@ -34,32 +34,133 @@ export function MasteryCodex({ onClose, hero }: { onClose: () => void; hero?: st
   const rec = useMemo(() => loadRecord(), []), ref = useRef<HTMLDivElement>(null), back = useRef<Element | null>(null);
   useEffect(() => { back.current = document.activeElement; ref.current?.querySelector<HTMLElement>('button')?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', k, true); return () => { window.removeEventListener('keydown', k, true); (back.current as HTMLElement | null)?.focus?.(); }; }, [onClose]);
   const p = MASTERY_PROFILES[sel];
-  return createPortal(<div className="ma-scrim" role="dialog" aria-modal="true" aria-label="Mastery combo cards" data-testid="mastery-codex-panel" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-    <div className="ma-codex" ref={ref}>
-      <header className="ma-head"><div><small>Fracture Mastery</small><h2>Combo cards</h2></div>
-        <div className="ma-tabs" role="tablist"><button type="button" role="tab" aria-selected={tab === 'hero'} className={tab === 'hero' ? 'on' : ''} onClick={() => setTab('hero')}>Heroes</button><button type="button" role="tab" aria-selected={tab === 'rules'} className={tab === 'rules' ? 'on' : ''} onClick={() => setTab('rules')}>Shared rules</button></div>
-        <button type="button" className="ma-x" aria-label="Close" onClick={onClose}>✕</button></header>
-      {tab === 'hero' ? <div className="ma-cbody">
-        <nav className="ma-heroes" aria-label="Hero">{ids.map(h => <button key={h} type="button" className={h === sel ? 'on' : ''} aria-pressed={h === sel} onClick={() => setSel(h)} data-testid={`codex-${h}`}><img src={face(h)} alt="" draggable={false}/><span><b>{heroName(h)}</b><small>{MASTERY_PROFILES[h].title}</small></span></button>)}</nav>
-        <section className="ma-hero" aria-live="polite">
-          <p className="ma-kicker">{heroName(sel)} · {p.title}</p><h3>{p.mechanic}</h3>
-          <div className="ma-cards">{p.combos.map(c => <article key={c.id} className="ma-card"><h4>{c.name}</h4><ol className="ma-steps">{c.steps.map((st, i) => <li key={i}><i>{i + 1}</i>{st}</li>)}</ol><p><b>When:</b> {c.cond}</p><p className="ma-pay"><b>Payoff:</b> {c.payoff}</p></article>)}</div>
-          <p className="ma-fine">Launches: {p.launch.length ? p.launch.map(s => s.toUpperCase()).join(' and ') + ' (ordinary foes only)' : 'none; this hero answers on the ground'}. Ultimates and V signatures are never cancelled.</p>
-          {rec.heroes[sel] && <p className="ma-fine">Your Mastery runs as {heroName(sel)}: {rec.heroes[sel].runs} · perfect evades {rec.heroes[sel].evades} · finishers {rec.heroes[sel].finishers}</p>}
-        </section></div>
-      : <div className="ma-rulesgrid">
-        {[
-          ['Perfect evade', `Dash so a real, telegraphed attack is refused within ${sec(MR.evadeWin)} of the dash starting. Body contact never counts. One per attack, then a ${sec(MR.evadeCd)} cooldown. A late dash is still a normal, safe dodge.`],
-          ['Opening', `A perfect evade (or Vex's perfect parry) opens about ${sec(MR.riposteTicks)}: the next move you start that really hits gains a bounded bonus, once.`],
-          ['Recovery link', 'Only after a move really hit, in its last 0.14–0.22 s: a fresh dash or ability starts at once. Costs and cooldowns stay paid. Ultimates, V signatures and guards never link.'],
-          ['Chain', `Three different moves (Q, E, R), each hitting within ${sec(MR.chainWin)} of the last: the first hit of the third move is the finisher, +${MR.finisherBonus * 100}%, then a short lock. A move whose blast lands later still counts if it was cast in time. Stances (Surge Step, Vex's guards and Legion) count when used in reach. Repeats, auto strikes, companions and effects never count.`],
-          ['Launch', `Some moves lift ordinary foes for ${sec(MR.liftTicks)}: hits on a hanging foe gain +${MR.airBonus * 100}%, then it lands once. Bosses, rivals and heavies resist; relaunch has a cooldown.`],
-          ['Records', 'Mastery runs are unranked with their own records and cosmetic feats. The Dojo and training never earn marks or unlocks.'],
-        ].map(([t, d]) => <article key={t} className="ma-card"><h4>{t}</h4><p>{d}</p></article>)}
-        <article className="ma-card ma-feats"><h4>Feats</h4><ul>{(Object.keys(FEATS) as (keyof typeof FEATS)[]).map(f => <li key={f} className={rec.feats[f] ? 'got' : ''}><b>{FEATS[f].name}</b><small>{FEATS[f].how}</small></li>)}</ul></article>
-      </div>}
-    </div>
-  </div>, document.body);
+  return createPortal(
+    <div
+      className="ma-scrim"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mastery combo cards"
+      data-testid="mastery-codex-panel"
+      onClick={e => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="ma-codex" ref={ref}>
+        <header className="ma-head">
+          <div>
+            <small>Fracture Mastery</small>
+            <h2>Combo cards</h2>
+          </div>
+          <div className="ma-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'hero'} className={tab === 'hero' ? 'on' : ''} onClick={() => setTab('hero')}>
+              Heroes
+            </button>
+            <button type="button" role="tab" aria-selected={tab === 'rules'} className={tab === 'rules' ? 'on' : ''} onClick={() => setTab('rules')}>
+              Shared rules
+            </button>
+          </div>
+          <button type="button" className="ma-x" aria-label="Close" onClick={onClose}>
+            ✕
+          </button>
+        </header>
+        {tab === 'hero' ? (
+          <div className="ma-cbody">
+            <nav className="ma-heroes" aria-label="Hero">
+              {ids.map(h => (
+                <button key={h} type="button" className={h === sel ? 'on' : ''} aria-pressed={h === sel} onClick={() => setSel(h)} data-testid={`codex-${h}`}>
+                  <img src={face(h)} alt="" draggable={false} />
+                  <span>
+                    <b>{heroName(h)}</b>
+                    <small>{MASTERY_PROFILES[h].title}</small>
+                  </span>
+                </button>
+              ))}
+            </nav>
+            <section className="ma-hero" aria-live="polite">
+              <p className="ma-kicker">
+                {heroName(sel)} · {p.title}
+              </p>
+              <h3>{p.mechanic}</h3>
+              <div className="ma-cards">
+                {p.combos.map(c => (
+                  <article key={c.id} className="ma-card">
+                    <h4>{c.name}</h4>
+                    <ol className="ma-steps">
+                      {c.steps.map((st, i) => (
+                        <li key={i}>
+                          <i>{i + 1}</i>
+                          {st}
+                        </li>
+                      ))}
+                    </ol>
+                    <p>
+                      <b>When:</b> {c.cond}
+                    </p>
+                    <p className="ma-pay">
+                      <b>Payoff:</b> {c.payoff}
+                    </p>
+                  </article>
+                ))}
+              </div>
+              <p className="ma-fine">
+                Launches:{' '}
+                {p.launch.length ? p.launch.map(s => s.toUpperCase()).join(' and ') + ' (ordinary foes only)' : 'none; this hero answers on the ground'}.
+                Ultimates and V signatures are never cancelled.
+              </p>
+              {rec.heroes[sel] && (
+                <p className="ma-fine">
+                  Your Mastery runs as {heroName(sel)}: {rec.heroes[sel].runs} · perfect evades {rec.heroes[sel].evades} · finishers {rec.heroes[sel].finishers}
+                </p>
+              )}
+            </section>
+          </div>
+        ) : (
+          <div className="ma-rulesgrid">
+            {[
+              [
+                'Perfect evade',
+                `Dash so a real, telegraphed attack is refused within ${sec(MR.evadeWin)} of the dash starting. Body contact never counts. One per attack, then a ${sec(MR.evadeCd)} cooldown. A late dash is still a normal, safe dodge.`,
+              ],
+              [
+                'Opening',
+                `A perfect evade (or Vex's perfect parry) opens about ${sec(MR.riposteTicks)}: the next move you start that really hits gains a bounded bonus, once.`,
+              ],
+              [
+                'Recovery link',
+                'Only after a move really hit, in its last 0.14–0.22 s: a fresh dash or ability starts at once. Costs and cooldowns stay paid. Ultimates, V signatures and guards never link.',
+              ],
+              [
+                'Chain',
+                `Three different moves (Q, E, R), each hitting within ${sec(MR.chainWin)} of the last: the first hit of the third move is the finisher, +${MR.finisherBonus * 100}%, then a short lock. A move whose blast lands later still counts if it was cast in time. Stances (Surge Step, Vex's guards and Legion) count when used in reach. Repeats, auto strikes, companions and effects never count.`,
+              ],
+              [
+                'Launch',
+                `Some moves lift ordinary foes for ${sec(MR.liftTicks)}: hits on a hanging foe gain +${MR.airBonus * 100}%, then it lands once. Bosses, rivals and heavies resist; relaunch has a cooldown.`,
+              ],
+              ['Records', 'Mastery runs are unranked with their own records and cosmetic feats. The Dojo and training never earn marks or unlocks.'],
+            ].map(([t, d]) => (
+              <article key={t} className="ma-card">
+                <h4>{t}</h4>
+                <p>{d}</p>
+              </article>
+            ))}
+            <article className="ma-card ma-feats">
+              <h4>Feats</h4>
+              <ul>
+                {(Object.keys(FEATS) as (keyof typeof FEATS)[]).map(f => (
+                  <li key={f} className={rec.feats[f] ? 'got' : ''}>
+                    <b>{FEATS[f].name}</b>
+                    <small>{FEATS[f].how}</small>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 /* ------------------------------------------------------------------ live cue */
@@ -96,7 +197,22 @@ export function DojoPanel({ d, onCmd: send, onExit }: { d: DojoView; onCmd: (c: 
         <button type="button" className="ms-opt" onClick={onExit}>Return</button>
       </div>
       <ol className="ma-lessons" aria-label="Lessons">
-        {LESSONS.map(l => { const wrong = !!l.hero && l.hero !== d.hero; return <li key={l.id}><button type="button" className={`${l.n === d.lesson ? 'on' : ''} ${doneAll[l.id] ? 'done' : ''}`} aria-current={l.n === d.lesson} title={wrong ? `Play as ${heroName(l.hero!)} to practise this lesson` : l.goal} onClick={() => onCmd(`sel:${l.n}`)} data-testid={`dojo-l${l.n}`}><i>{doneAll[l.id] ? '✓' : l.n}</i><span>{l.title}</span>{wrong && <em>{heroName(l.hero!)}</em>}</button></li>; })}
+        {LESSONS.map(l => { const wrong = !!l.hero && l.hero !== d.hero; return (
+          <li key={l.id}>
+            <button
+              type="button"
+              className={`${l.n === d.lesson ? 'on' : ''} ${doneAll[l.id] ? 'done' : ''}`}
+              aria-current={l.n === d.lesson}
+              title={wrong ? `Play as ${heroName(l.hero!)} to practise this lesson` : l.goal}
+              onClick={() => onCmd(`sel:${l.n}`)}
+              data-testid={`dojo-l${l.n}`}
+            >
+              <i>{doneAll[l.id] ? '✓' : l.n}</i>
+              <span>{l.title}</span>
+              {wrong && <em>{heroName(l.hero!)}</em>}
+            </button>
+          </li>
+        ); })}
         <li><button type="button" className={d.lesson === 0 ? 'on' : ''} onClick={() => onCmd('sel:0')} data-testid="dojo-free"><i>∞</i><span>Free practice</span></button></li>
       </ol>
     </>}

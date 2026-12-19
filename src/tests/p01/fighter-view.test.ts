@@ -19,7 +19,16 @@ function busy(a: HeroId, b: HeroId) {
   sim.joinPartner({ ...NO_CONFIG, hero: b, ...UNLOCK_ALL_PROGRESS, vexForms: [true, true] } as never, 'local', ['A', 'B']);
   const P = s.party!; P.slots[1].bag.player.hp = 1e6; P.slots[1].bag.player.maxHp = 1e6; P.slots[1].bag.player.x = s.player.x + 60; P.slots[1].bag.player.y = s.player.y;
   for (let i = 0; i < 8; i++) foe(s, s.player.x - 60 + i * 35, s.player.y + (i % 2 ? 70 : -70));
-  for (const i of [0, 1]) inSlot(s, i, () => { (s as { cometUnlocked?: boolean }).cometUnlocked = true; s.player.drive = 100; if (!activateForm(s, 1) || s.player.form === 0) s.player.form = 1;   /* labelled shortcut, as the hero suites do: a timed transform sequence is not what this test is about */ s.player.attackClock = 0; s.player.qCooldown = 0; s.player.beamCooldown = 0; s.player.sphereCooldown = 0; });
+  for (const i of [0, 1])
+    inSlot(s, i, () => {
+      (s as { cometUnlocked?: boolean }).cometUnlocked = true;
+      s.player.drive = 100;
+      if (!activateForm(s, 1) || s.player.form === 0) s.player.form = 1;
+      /* labelled shortcut, as the hero suites do: a timed transform sequence is not what this test is about */ s.player.attackClock = 0;
+      s.player.qCooldown = 0;
+      s.player.beamCooldown = 0;
+      s.player.sphereCooldown = 0;
+    });
   const hold: InputState = { ...idle, x: 1, q: true, beam: true, sphere: true };
   const maxForm = [0, 0];
   for (let t = 0; t < 150; t++) { sim.step(DT, idle, idle); for (const i of [0, 1]) maxForm[i] = Math.max(maxForm[i], slotPlayer(s, i).form); }

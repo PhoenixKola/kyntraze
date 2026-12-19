@@ -73,7 +73,22 @@ export function createBeasts(o: BeastsOpts = {}) {
     conns.add(cl); perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
     const timer = setTimeout(() => { if (!cl.hello) { err(cl, 'bad_state', 'no hello'); c.close(1008); } }, 10_000); timer.unref?.();
     c.onMessage = text => { const t = now(); cl.bucket = Math.min(cfg.burst, cl.bucket + ((t - cl.last) / 1000) * cfg.perSec); cl.last = t; if (--cl.bucket < 0) { if (++cl.strikes > 3) { err(cl, 'rate_limit', 'slow down'); c.close(1008); } return; } const m = parseClient(text); if (!m) { if (++cl.strikes > 12) c.close(1003); err(cl, 'bad_message', 'malformed message'); return; } handle(cl, m); };
-    c.onClose = () => { cl.open = false; clearTimeout(timer); conns.delete(cl); const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n); const me = cl.seat; if (!me) return; const seat = me.room.seats[me.idx]; if (!seat || seat.conn !== cl) return; seat.conn = null; seat.gone = now(); if (me.room.state === 'playing') me.room.game?.disconnect(me.idx); pushRoom(me.room); };
+    c.onClose = () => {
+      cl.open = false;
+      clearTimeout(timer);
+      conns.delete(cl);
+      const n = (perIp.get(ip) ?? 1) - 1;
+      if (n <= 0) perIp.delete(ip);
+      else perIp.set(ip, n);
+      const me = cl.seat;
+      if (!me) return;
+      const seat = me.room.seats[me.idx];
+      if (!seat || seat.conn !== cl) return;
+      seat.conn = null;
+      seat.gone = now();
+      if (me.room.state === 'playing') me.room.game?.disconnect(me.idx);
+      pushRoom(me.room);
+    };
   };
   const reap = setInterval(() => {
     const t = now();

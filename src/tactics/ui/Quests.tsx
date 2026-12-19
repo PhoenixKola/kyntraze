@@ -28,7 +28,22 @@ export function Quests({ campaign, profile }: { campaign: CampaignState; profile
       <div className="reward" title={itemEffects(item)}><img src={icon(item.icon)} alt=""/><span><b>{rewardName(r.q.reward)}</b><small>{itemEffects(item)}</small></span><em><img src={icon('cur_shard')} alt="shards"/>{r.q.shards}</em></div>
     </article>; };
   const group = (title: string, list: typeof rows, extra?: ReactNode) => (list.length || extra) ? <section className="qgroup" aria-label={title}><h3>{title}<em>{list.length || ''}</em></h3><div className="qgrid">{extra}{list.map(card)}</div></section> : null;
-  const trialCards = trials.map(t => { const done = !!profile.cleared[t.encounter]; return <article key={t.encounter} className={`qc trial ${done ? 'done' : ''}`}><header><span className={`state ${done ? 'done' : 'trial'}`}>{done ? 'Answered' : 'Optional trial'}</span><small>{AREAS[t.area].name}</small></header><b className="name">{t.name}</b><p className="step"><i aria-hidden="true">{done ? '✓' : '⚔'}</i>{done ? 'Answered.' : `A boss waits for ${HEROES[t.needs].name}. Winning awakens a new form.`}</p></article>; });
+  const trialCards = trials.map(t => {
+    const done = !!profile.cleared[t.encounter];
+    return (
+      <article key={t.encounter} className={`qc trial ${done ? 'done' : ''}`}>
+        <header>
+          <span className={`state ${done ? 'done' : 'trial'}`}>{done ? 'Answered' : 'Optional trial'}</span>
+          <small>{AREAS[t.area].name}</small>
+        </header>
+        <b className="name">{t.name}</b>
+        <p className="step">
+          <i aria-hidden="true">{done ? '✓' : '⚔'}</i>
+          {done ? 'Answered.' : `A boss waits for ${HEROES[t.needs].name}. Winning awakens a new form.`}
+        </p>
+      </article>
+    );
+  });
   return <section className="tx-quests" aria-label="Quest log" data-testid="tx-quests">
     <article className="main"><small>{completed(campaign) ? 'THE STORY IS COMPLETE' : `CHAPTER ${ch.n} · ${ch.name.toUpperCase()}`}</small><b data-testid="tx-quest-main">{o.text}</b>{!completed(campaign) && <em><i aria-hidden="true">◈</i>{AREAS[o.area].name}</em>}</article>
     {group('Ready to turn in', rows.filter(r => r.stage === 'turnin'))}

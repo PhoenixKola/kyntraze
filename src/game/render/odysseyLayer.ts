@@ -49,8 +49,27 @@ export class OdysseyLayer {
         o.route.forEach((p, k) => { this.g.fillStyle(k < b.idx ? 0xffd98a : 0x6b7a92, 0.65); this.g.fillCircle(p.x, p.y, k === o.route.length - 1 ? 14 : 8); });
         v.label?.setVisible(b.wait && o.phase === 'explore').setText('STAY CLOSE').setPosition(b.x, b.y - 100);
       }
-      if (o.phase === 'gate' && o.gate) { const gt = o.gate, v = this.get(`g${od.ix}`, () => this.image('exit', 0.5, 0.92, DEPTH, 0.72)); this.place(v, gt.x, gt.y + 40, od.node.kind === 'finale' ? 0xfff0b8 : 0xff9a8a); this.ringAt(v, gt.x, gt.y + 30, gt.p, 0xffd98a, 96); v.label?.setVisible(true).setText(od.node.kind === 'finale' ? 'CALL THE SOVEREIGN' : 'GUARDIAN GATE').setPosition(gt.x, gt.y - 170); }
-      const sd = od.side; if (sd && sd.st !== 'done') { const v = this.get(`d${od.ix}`, () => this.image('shrine', 0.5, 0.9, DEPTH, 0.5)); this.place(v, sd.x, sd.y + 20, SIDE_TINT[sd.id] ?? 0xffffff, sd.st === 'live' ? 0.5 : 1); v.label?.setVisible(sd.st === 'idle').setText(sd.id === 'cache' ? 'CACHE' : sd.id === 'bargain' ? 'PACT' : 'HUNT').setPosition(sd.x, sd.y - 110).setColor('#ffe8c0'); if (sd.st === 'idle') this.ringAt(v, sd.x, sd.y + 20, 0, SIDE_TINT[sd.id] ?? 0xffffff, 60); else v.ring?.clear(); }
+      if (o.phase === 'gate' && o.gate) {
+        const gt = o.gate,
+          v = this.get(`g${od.ix}`, () => this.image('exit', 0.5, 0.92, DEPTH, 0.72));
+        this.place(v, gt.x, gt.y + 40, od.node.kind === 'finale' ? 0xfff0b8 : 0xff9a8a);
+        this.ringAt(v, gt.x, gt.y + 30, gt.p, 0xffd98a, 96);
+        v.label
+          ?.setVisible(true)
+          .setText(od.node.kind === 'finale' ? 'CALL THE SOVEREIGN' : 'GUARDIAN GATE')
+          .setPosition(gt.x, gt.y - 170);
+      }
+      const sd = od.side; if (sd && sd.st !== 'done') {
+        const v = this.get(`d${od.ix}`, () => this.image('shrine', 0.5, 0.9, DEPTH, 0.5));
+        this.place(v, sd.x, sd.y + 20, SIDE_TINT[sd.id] ?? 0xffffff, sd.st === 'live' ? 0.5 : 1);
+        v.label
+          ?.setVisible(sd.st === 'idle')
+          .setText(sd.id === 'cache' ? 'CACHE' : sd.id === 'bargain' ? 'PACT' : 'HUNT')
+          .setPosition(sd.x, sd.y - 110)
+          .setColor('#ffe8c0');
+        if (sd.st === 'idle') this.ringAt(v, sd.x, sd.y + 20, 0, SIDE_TINT[sd.id] ?? 0xffffff, 60);
+        else v.ring?.clear();
+      }
       const f = od.fragment; if (f && !f.got) { const v = this.get(`f${od.ix}`, () => this.image('fragment', 0.5, 0.6, 8, 0.5)); this.place(v, f.x, f.y - 24 + Math.sin(this.clock * 2) * 8); v.img?.setDepth(8); this.ringAt(v, f.x, f.y + 6, f.p, 0xcfa8ff, 70); if (!reduced) { this.g.fillStyle(0xcfa8ff, 0.08 + 0.05 * pulse); this.g.fillCircle(f.x, f.y, 90); } }
     }
     const x = od.exit;

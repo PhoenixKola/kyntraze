@@ -58,7 +58,14 @@ describe('B67 rival intelligence', () => {
     expect(habits(w, 40).ranged).toBe(0);
   });
   it('never uses a defensive response twice inside the defence gap, and never cancels every attack', () => {
-    for (const id of RIVAL_IDS) { const a = arena(id, 'veteran', 5, ['rush']); a.tick(60 * 90); const def = a.r.moves.filter(m => m.role === 'defense').map(m => m.id), times = a.log.moves.filter(m => def.includes(m.id)).map(m => m.t); for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1], id).toBeGreaterThanOrEqual(RULES.defenseGap - 0.05); expect(a.log.moves.filter(m => !def.includes(m.id)).length).toBeGreaterThan(times.length); }
+    for (const id of RIVAL_IDS) {
+      const a = arena(id, 'veteran', 5, ['rush']);
+      a.tick(60 * 90);
+      const def = a.r.moves.filter(m => m.role === 'defense').map(m => m.id),
+        times = a.log.moves.filter(m => def.includes(m.id)).map(m => m.t);
+      for (let i = 1; i < times.length; i++) expect(times[i] - times[i - 1], id).toBeGreaterThanOrEqual(RULES.defenseGap - 0.05);
+      expect(a.log.moves.filter(m => !def.includes(m.id)).length).toBeGreaterThan(times.length);
+    }
   });
   it('every danger is warned for at least the minimum delay and no damaging hazard appears at the instant of a phase reveal', () => {
     for (const id of RIVAL_IDS) { const a = arena(id, 'standard', 3, ['rush']); a.tick(60 * 60); for (const { h } of a.log.hazards) if (h.damage > 0) expect(h.delay, id).toBeGreaterThanOrEqual(0.34); }

@@ -53,7 +53,45 @@ export class EffectsRenderer {
       } else if (e.kind === 'hit') {   // co-op shares one camera and impacts carry no owner: kills by either fighter would buzz it, so there only heavy hits and bosses kick
         if (bursts++ < MAX_HIT_BURSTS_PER_FRAME) {
           const s = (0.5 + rnd() * 0.1) * (e.boss ? 0.8 : e.heavy ? 1.25 : 1);   // bosses keep their silhouette: smaller, no debris
-          if (mine) { const hkey = registered ? heroFxKey(hero, renderProfileOf(hero)!.hitFx) : hk(rh === 'ren' ? 'rs_impact' : 'sm_hit'), sc = (e.boss ? 0.8 : e.heavy ? 1.3 : 1) * (p.form ? 1.15 : 1) * (registered ? 325 / (this.scene.textures.get(hkey).getSourceImage().width || 325) : 1); this.pool.spawn({ ...this.vtint(), key: hkey, x: e.x, y: e.y - 8, depth: 11, life: 0.2, blend: 'add', s0: sc * (rh === 'ren' ? 0.12 : 0.13), s1: sc * (rh === 'ren' ? 0.26 : 0.27), a0: 1, a1: 0, rot: rnd() * 6.28 }); if (e.heavy || e.kill) { if (e.heavy || e.boss || !state.party) kick(this.scene.cameras.main, e.boss ? 120 : 80, e.boss ? 0.003 : 0.0018, reduced); if (e.heavy && !e.boss) this.pool.spawn({ key: b14Key('shock_ring'), x: e.x, y: e.y + 10, depth: 3.9, life: 0.26, blend: 'add', tint: hcol, s0: 0.2, s1: 0.7, a0: 0.7, a1: 0 }); } continue; }
+          if (mine) {
+            const hkey = registered ? heroFxKey(hero, renderProfileOf(hero)!.hitFx) : hk(rh === 'ren' ? 'rs_impact' : 'sm_hit'),
+              sc =
+                (e.boss ? 0.8 : e.heavy ? 1.3 : 1) *
+                (p.form ? 1.15 : 1) *
+                (registered ? 325 / (this.scene.textures.get(hkey).getSourceImage().width || 325) : 1);
+            this.pool.spawn({
+              ...this.vtint(),
+              key: hkey,
+              x: e.x,
+              y: e.y - 8,
+              depth: 11,
+              life: 0.2,
+              blend: 'add',
+              s0: sc * (rh === 'ren' ? 0.12 : 0.13),
+              s1: sc * (rh === 'ren' ? 0.26 : 0.27),
+              a0: 1,
+              a1: 0,
+              rot: rnd() * 6.28,
+            });
+            if (e.heavy || e.kill) {
+              if (e.heavy || e.boss || !state.party) kick(this.scene.cameras.main, e.boss ? 120 : 80, e.boss ? 0.003 : 0.0018, reduced);
+              if (e.heavy && !e.boss)
+                this.pool.spawn({
+                  key: b14Key('shock_ring'),
+                  x: e.x,
+                  y: e.y + 10,
+                  depth: 3.9,
+                  life: 0.26,
+                  blend: 'add',
+                  tint: hcol,
+                  s0: 0.2,
+                  s1: 0.7,
+                  a0: 0.7,
+                  a1: 0,
+                });
+            }
+            continue;
+          }
           if (bursts <= 3) this.hitFx(p.form, e.x, e.y - 8, Math.atan2(e.y - p.y, e.x - p.x), reduced);
           this.pool.spawn({ key: k('hit'), x: e.x, y: e.y - 8, depth: 11, life: 0.18, blend: 'normal', s0: s * 0.5, s1: s * (solar ? 1.4 : 1.2), a0: 1, a1: 0, rot: rnd() * 6.28 });
           if (!reduced && !e.boss && bursts <= 3) for (let i = 0, n = e.heavy ? 4 : 2; i < n; i++) { const a = rnd() * 6.28, v = 90 + rnd() * 90; this.pool.spawn({ key: vfxKey('debris' + ((rnd() * 4) | 0), solar), x: e.x, y: e.y - 8, depth: 11, life: 0.28, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, ay: 380, s0: 0.45, s1: 0.2, a0: 1, a1: 0, rot: rnd() * 6, spin: 8 }); }
@@ -78,7 +116,42 @@ export class EffectsRenderer {
         this.trailClock -= DASH_TRAIL_STEP;
         const len = Math.hypot(p.dashDx, p.dashDy) || 1, ux = p.dashDx / len, uy = p.dashDy / len, ang = Math.atan2(uy, ux), side = (rnd() - 0.5) * 22;
         const cx = p.x - uy * side, cy = p.y - 6 + ux * side;
-        if (mine) { this.pool.spawn({ ...this.vtint(), key: hk(rh === 'ren' ? 'rs_dashlines' : 'sm_dashlines'), x: cx, y: cy, depth: 9.2, life: 0.22, blend: 'add', ox: 1, oy: 0.5, rot: ang, s0: p.form ? 0.2 : 0.16, s1: p.form ? 0.13 : 0.1, a0: 0.9, a1: 0 }); if (p.form && !reduced) this.pool.spawn({ ...this.vtint(), key: hk(rh === 'ren' ? 'rs_afterimage' : 'sm_afterimage'), x: cx, y: cy, depth: 9.15, life: 0.26, blend: 'add', ox: 1, oy: 0.5, rot: ang, s0: 0.17, s1: 0.1, a0: 0.8, a1: 0 }); continue; }
+        if (mine) {
+          this.pool.spawn({
+            ...this.vtint(),
+            key: hk(rh === 'ren' ? 'rs_dashlines' : 'sm_dashlines'),
+            x: cx,
+            y: cy,
+            depth: 9.2,
+            life: 0.22,
+            blend: 'add',
+            ox: 1,
+            oy: 0.5,
+            rot: ang,
+            s0: p.form ? 0.2 : 0.16,
+            s1: p.form ? 0.13 : 0.1,
+            a0: 0.9,
+            a1: 0,
+          });
+          if (p.form && !reduced)
+            this.pool.spawn({
+              ...this.vtint(),
+              key: hk(rh === 'ren' ? 'rs_afterimage' : 'sm_afterimage'),
+              x: cx,
+              y: cy,
+              depth: 9.15,
+              life: 0.26,
+              blend: 'add',
+              ox: 1,
+              oy: 0.5,
+              rot: ang,
+              s0: 0.17,
+              s1: 0.1,
+              a0: 0.8,
+              a1: 0,
+            });
+          continue;
+        }
         this.pool.spawn({ ...silver, key: k('dash_lines'), x: cx, y: cy, depth: 9.2, life: 0.2, blend: still ? 'add' : 'normal', ox: 1, oy: 0.5, rot: ang, s0: solar ? 0.78 : 0.62, s1: solar ? 0.5 : 0.4, a0: 0.9, a1: 0 });
         if (solar) this.pool.spawn({ key: vfxKey('mote' + ((rnd() * 3) | 0), true), x: cx, y: cy, depth: 9.1, life: 0.3, blend: 'add', ox: 1, oy: 0.5, rot: ang + (rnd() - 0.5) * 0.6, vx: -ux * 60, vy: -uy * 60 - 20, s0: 0.9, s1: 0.4, a0: 1, a1: 0 });
       }

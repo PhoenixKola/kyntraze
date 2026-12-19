@@ -19,7 +19,18 @@ import type { StatusId } from '../core/types';
 type Mood = 'meadow' | 'ember' | 'water' | 'storm' | 'stone' | 'rift';
 export const MOOD_OF: Record<string, Mood> = { haven: 'meadow', canopy: 'meadow', ashen: 'ember', basin: 'water', spire: 'storm', quarry: 'stone', rift: 'rift', heart: 'rift' };
 interface Disp { active: [number, number]; hp: [number[], number[]]; fainted: [boolean[], boolean[]]; energy: [number, number]; st: [StatusId[], StatusId[]]; ward: [boolean, boolean]; turn: number }
-const snap = (s: BattleState): Disp => ({ active: [s.sides[0].active, s.sides[1].active], hp: [s.sides[0].fighters.map(f => f.hp), s.sides[1].fighters.map(f => f.hp)], fainted: [s.sides[0].fighters.map(f => f.fainted), s.sides[1].fighters.map(f => f.fainted)], energy: [activeOf(s, 0).energy, activeOf(s, 1).energy], st: [Object.keys(activeOf(s, 0).st).filter(k => activeOf(s, 0).st[k as StatusId]) as StatusId[], Object.keys(activeOf(s, 1).st).filter(k => activeOf(s, 1).st[k as StatusId]) as StatusId[]], ward: [activeOf(s, 0).wardAmt > 0, activeOf(s, 1).wardAmt > 0], turn: s.turn });
+const snap = (s: BattleState): Disp => ({
+  active: [s.sides[0].active, s.sides[1].active],
+  hp: [s.sides[0].fighters.map(f => f.hp), s.sides[1].fighters.map(f => f.hp)],
+  fainted: [s.sides[0].fighters.map(f => f.fainted), s.sides[1].fighters.map(f => f.fainted)],
+  energy: [activeOf(s, 0).energy, activeOf(s, 1).energy],
+  st: [
+    Object.keys(activeOf(s, 0).st).filter(k => activeOf(s, 0).st[k as StatusId]) as StatusId[],
+    Object.keys(activeOf(s, 1).st).filter(k => activeOf(s, 1).st[k as StatusId]) as StatusId[],
+  ],
+  ward: [activeOf(s, 0).wardAmt > 0, activeOf(s, 1).wardAmt > 0],
+  turn: s.turn,
+});
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const SELF_SIGS = new Set(['veilmist']), GROUND_SIGS = new Set(['fault_line']);
 const STATUS_PHRASE: Record<StatusId, string> = { scorch: 'is scorched', snare: 'is snared', daze: 'is dazed', ward: 'is warded', exposed: 'is exposed', mend: 'is mending', silence: 'is silenced' };
@@ -66,22 +77,42 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
         case 'use': { const mv = MOVE[e.move]; lastUse.current = { aff: mv.aff, cat: mv.cat, sig: !!mv.signature, side: e.side, move: e.move }; say(`${nameOf(after, e.side, d.active[e.side])} used ${mv.name}!`); setAnim({ side: e.side, kind: mv.cat === 'status' ? 'cast' : 'attack' });
           const own = mv.signature && !options.reducedMotion && SIGNATURE_FX.includes(e.move);
           if (own) { const a = spot(e.side), b = SELF_SIGS.has(e.move) ? a : spot(e.side === 0 ? 1 : 0), u = unit / 780; addFx({ kind: 'sig', move: e.move, ground: GROUND_SIGS.has(e.move), aff: mv.aff, u, x: a.x, y: a.y, x2: b.x, y2: b.y }, ((mv.hits ?? 1) > 1 ? 2900 : 2100) * u); }
-          else { if (mv.signature && mv.aff !== 'neutral' && !options.reducedMotion) addFx({ kind: 'gather', aff: mv.aff, ...spot(e.side) }, 900); if (mv.cat === 'status') { const atFoe = mv.effects.some(x => (x.k === 'inflict' && x.to === 'foe') || (x.k === 'energy' && x.to === 'foe')); addFx({ kind: 'aura', aff: mv.aff, ...spot(e.side) }, atFoe ? 700 : 1100); if (atFoe) fam('hex', mv.aff, e.side, e.side === 0 ? 1 : 0, 1500); } else if (mv.cat === 'phys') fam('rush', mv.aff, e.side, e.side === 0 ? 1 : 0, 900); else if (mv.cat === 'spirit') { const a = spot(e.side), b = spot(e.side === 0 ? 1 : 0); addFx({ kind: 'proj', aff: mv.aff, x: a.x, y: a.y, x2: b.x, y2: b.y }, 900); } }
+          else { if (mv.signature && mv.aff !== 'neutral' && !options.reducedMotion) addFx({ kind: 'gather', aff: mv.aff, ...spot(e.side) }, 900); if (mv.cat === 'status') {
+            const atFoe = mv.effects.some(x => (x.k === 'inflict' && x.to === 'foe') || (x.k === 'energy' && x.to === 'foe'));
+            addFx({ kind: 'aura', aff: mv.aff, ...spot(e.side) }, atFoe ? 700 : 1100);
+            if (atFoe) fam('hex', mv.aff, e.side, e.side === 0 ? 1 : 0, 1500);
+          } else if (mv.cat === 'phys') fam('rush', mv.aff, e.side, e.side === 0 ? 1 : 0, 900);
+          else if (mv.cat === 'spirit') {
+            const a = spot(e.side),
+              b = spot(e.side === 0 ? 1 : 0);
+            addFx({ kind: 'proj', aff: mv.aff, x: a.x, y: a.y, x2: b.x, y2: b.y }, 900);
+          } }
           sfx(MOVE[e.move].cat === 'status' ? 'cast' : 'strike'); await delay(own ? 1.05 : 0.9); break; }
         case 'charge': say(`${nameOf(after, e.side, d.active[e.side])} gathers power…`); setAnim({ side: e.side, kind: 'cast' }); if (!options.reducedMotion) addFx({ kind: 'gather', aff: lastUse.current?.aff ?? 'neutral', ...spot(e.side) }, 1000); await delay(); break;
         case 'miss': fam('whiff', MOVE[e.move]?.aff ?? 'neutral', e.side, e.side === 0 ? 1 : 0, 900); say('It missed!'); pop(e.side === 0 ? 1 : 0, 'Miss', 'info'); await delay(0.8); break;
         case 'hit': {
           upd(x => { x.hp[e.side][x.active[e.side]] = e.hp; }); setAnim({ side: e.side, kind: 'hurt' }); sfx(e.mul === 'advantage' ? 'crit' : 'hit');
-          { const lu = lastUse.current, big = e.crit || e.mul === 'advantage'; if (lu && lu.cat === 'phys') addFx({ kind: 'slash', aff: lu.aff, big, ...spot(e.side) }, 700); addFx({ kind: 'impact', aff: lu?.aff ?? 'neutral', big, ...spot(e.side) }, 1000); if (lu && lu.aff !== 'neutral' && e.amount > 0 && (big || lu.cat === 'spirit' || lu.sig || e.n === e.of)) addFx({ kind: 'sign', aff: lu.aff, big: big || lu.sig, ...spot(e.side) }, 1300); if (big && !options.reducedMotion) addFx({ kind: 'bloom', aff: lu?.aff ?? 'neutral', ...spot(e.side) }, 600); kick(big ? 3 : e.mul === 'resisted' ? 1 : 2); }
+          { const lu = lastUse.current, big = e.crit || e.mul === 'advantage'; if (lu && lu.cat === 'phys') addFx({ kind: 'slash', aff: lu.aff, big, ...spot(e.side) }, 700); addFx({ kind: 'impact', aff: lu?.aff ?? 'neutral', big, ...spot(e.side) }, 1000); if (lu && lu.aff !== 'neutral' && e.amount > 0 && (big || lu.cat === 'spirit' || lu.sig || e.n === e.of))
+            addFx({ kind: 'sign', aff: lu.aff, big: big || lu.sig, ...spot(e.side) }, 1300); if (big && !options.reducedMotion) addFx({ kind: 'bloom', aff: lu?.aff ?? 'neutral', ...spot(e.side) }, 600); kick(big ? 3 : e.mul === 'resisted' ? 1 : 2); }
           pop(e.side, e.absorbed && !e.amount ? 'Warded' : `-${e.amount}`, e.crit ? 'crit' : 'dmg');
           const t = [e.crit ? 'A critical hit!' : '', e.mul === 'advantage' ? 'It’s super effective!' : e.mul === 'resisted' ? 'It’s not very effective…' : '', e.of > 1 && e.n === e.of ? `Hit ${e.of} times!` : ''].filter(Boolean).join(' '); if (t) say(t);
           await delay(0.85); break;
         }
-        case 'status': upd(x => { const l = x.st[e.side]; if (e.on && !l.includes(e.status)) l.push(e.status); if (!e.on) x.st[e.side] = l.filter(s => s !== e.status); }); if (e.on) { fam('mark', lastUse.current?.aff ?? 'neutral', e.side, e.side, 1500, e.status); say(`${nameOf(after, e.side, d.active[e.side])} ${STATUS_PHRASE[e.status]}.`); pop(e.side, STATUS_LABEL[e.status].name, 'info'); await delay(0.7); } break;
+        case 'status': upd(x => { const l = x.st[e.side]; if (e.on && !l.includes(e.status)) l.push(e.status); if (!e.on) x.st[e.side] = l.filter(s => s !== e.status); }); if (e.on) {
+          fam('mark', lastUse.current?.aff ?? 'neutral', e.side, e.side, 1500, e.status);
+          say(`${nameOf(after, e.side, d.active[e.side])} ${STATUS_PHRASE[e.status]}.`);
+          pop(e.side, STATUS_LABEL[e.status].name, 'info');
+          await delay(0.7);
+        } break;
         case 'tick': upd(x => { x.hp[e.side][x.active[e.side]] = e.hp; }); pop(e.side, e.status === 'mend' ? `+${e.amount}` : `-${e.amount}`, e.status === 'mend' ? 'heal' : 'dmg'); await delay(0.6); break;
-        case 'heal': { const lu = lastUse.current; if (lu?.move && lu.side === e.side && MOVE[lu.move]?.effects.some(x => x.k === 'drain')) fam('drain', lu.aff, e.side === 0 ? 1 : 0, e.side, 1300); } addFx({ kind: 'heal', aff: 'verdant', ...spot(e.side) }, 1200); upd(x => { const i = e.side === 0 ? itemTarget : x.active[e.side]; x.hp[e.side][i] = e.hp; if (x.fainted[e.side][i] && e.hp > 0) x.fainted[e.side][i] = false; }); pop(e.side, `+${e.amount}`, 'heal'); sfx('heal'); await delay(0.7); break;
+        case 'heal': { const lu = lastUse.current; if (lu?.move && lu.side === e.side && MOVE[lu.move]?.effects.some(x => x.k === 'drain')) fam('drain', lu.aff, e.side === 0 ? 1 : 0, e.side, 1300); } addFx({ kind: 'heal', aff: 'verdant', ...spot(e.side) }, 1200); upd(x => {
+          const i = e.side === 0 ? itemTarget : x.active[e.side];
+          x.hp[e.side][i] = e.hp;
+          if (x.fainted[e.side][i] && e.hp > 0) x.fainted[e.side][i] = false;
+        }); pop(e.side, `+${e.amount}`, 'heal'); sfx('heal'); await delay(0.7); break;
         case 'item': itemTarget = e.target; lastUse.current = null; say(`${before.sides[e.side].name} used ${ITEM[e.item].name}.`); await delay(0.7); break;
-        case 'energy': { const lu = lastUse.current, ef = lu?.move ? MOVE[lu.move]?.effects.find(x => x.k === 'energy') : undefined; if (ef && ef.k === 'energy' && e.delta > 0 && ef.to === 'self' && lu!.side === e.side) fam('surge', lu!.aff, e.side, e.side, 1200); else if (ef && ef.k === 'energy' && e.delta < 0 && ef.to === 'foe' && lu!.side !== e.side) fam('sap', lu!.aff, e.side, lu!.side!, 1200); } upd(x => { x.energy[e.side] = e.energy; }); break;
+        case 'energy': { const lu = lastUse.current, ef = lu?.move ? MOVE[lu.move]?.effects.find(x => x.k === 'energy') : undefined; if (ef && ef.k === 'energy' && e.delta > 0 && ef.to === 'self' && lu!.side === e.side) fam('surge', lu!.aff, e.side, e.side, 1200);
+        else if (ef && ef.k === 'energy' && e.delta < 0 && ef.to === 'foe' && lu!.side !== e.side) fam('sap', lu!.aff, e.side, lu!.side!, 1200); } upd(x => { x.energy[e.side] = e.energy; }); break;
         case 'ward': fam('ward', lastUse.current?.aff ?? 'neutral', e.side, e.side, 1700); upd(x => { x.ward[e.side] = true; }); say(`${nameOf(after, e.side, d.active[e.side])} raises a ward.`); await delay(0.6); break;
         case 'guard': fam('guard', lastUse.current?.aff ?? 'stone', e.side, e.side === 0 ? 1 : 0, 1300); say(`${nameOf(after, e.side, d.active[e.side])} braces against the next blow.`); await delay(0.5); break;
         case 'brace': fam('surge', 'neutral', e.side, e.side, 1200); say(`${nameOf(after, e.side, d.active[e.side])} braces and catches its breath.`); await delay(0.7); break;
@@ -160,59 +191,438 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const mine = hpOf(0), theirs = hpOf(1);
   const reserve = (side: 0 | 1) => st.sides[side].fighters.map((_, i) => ({ i, down: disp.fainted[side][i] || (disp.hp[side][i] ?? 1) <= 0, active: i === disp.active[side] }));
 
-  return <main ref={rootRef} className={`bs-battle mood-${mood} ${shake.n ? `shake-${shake.n}-${shake.k % 2}` : ''}`} data-testid="bs-battle" data-pad-self data-turn={disp.turn} data-phase={st.phase}>
-    <img className="bs-bg" src={bArt(`bg/${mood}.webp`)} alt="" draggable={false}/><div className="bs-vig"/>
-    <header className="bs-btop"><div className="bs-bplate"><span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : 'Keeper battle'}</span><b>{canBind ? title.replace(/^an? wild /i, '') : title}</b></div><span className="bs-turn"><small>Turn</small><b>{disp.turn}</b></span>{net && <Countdown deadline={net.deadline}/>}{net?.link && net.link !== 'open' && <span className="bs-relink" role="status" data-testid="bs-relink">Reconnecting…</span>}<span className="bs-spacer"/>
-      <button type="button" className="bs-mini" onClick={() => setShown(s => !s)} aria-pressed={shown}>Log</button>
-      <button type="button" className="bs-mini" onClick={() => setSpeed(s => (s === 1 ? 2 : 1))} aria-label={`Battle speed ${speed}x`}>{speed}×</button></header>
-    <div className="bs-fx ground" aria-hidden>{fx.filter(f => f.ground).map(f => <FxView key={f.id} f={f}/>)}</div>
-    <section className="bs-field foe" aria-label="Opponent">
-      <div className="bs-plate foe" data-testid="foe-plate"><div className="bs-plate-top"><b>{theirs.f.nick}</b><span>Lv {theirs.f.level}</span><AffChip a={foeSp.aff}/></div><Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health"/>
-        <div className="bs-plate-sub"><span>{Math.max(0, theirs.hp)}/{theirs.f.max.hp}</span><span className="bs-sts">{disp.st[1].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[1] && <i title="Ward">🛡</i>}</span></div>
-        {st.sides[1].fighters.length > 1 && <div className="bs-pips" aria-label="Opponent team">{reserve(1).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div>}</div>
-      <div className="bs-stage" style={{ ['--bind' as string]: FX_COLOR(foeSp.aff) }} data-reveal={reveal || undefined} data-bind={bound ?? undefined} data-motion={motionOf(foe.species, foeSp.family)} data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} data-testid="stage-foe" ref={e => { stageRef.current[1] = e; }}><div className="bs-shadow"/>{reveal && <div className="bs-echo-pillar" aria-hidden><i/><i/><i/></div>}<RigCreature key={`${foe.species}:${lastBeat.current[1]}`} id={foe.species} url={creatureUrl(foe.species)} alt={foeSp.name} facing="left" className="bs-creature bs-fighter foe" style={{ ['--sc' as string]: foeSp.scale }} action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])} motion={motionOf(foe.species, foeSp.family)} still={stillMotion}/>{pops.filter(p => p.side === 1).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
-    </section>
-    <section className="bs-field me" aria-label="Your creature">
-      <div className="bs-stage" data-motion={motionOf(me.species, mySp.family)} data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} data-testid="stage-me" ref={e => { stageRef.current[0] = e; }}><div className="bs-shadow"/><RigCreature key={`${me.species}:${lastBeat.current[0]}`} id={me.species} url={creatureUrl(me.species)} alt={mySp.name} facing="right" className="bs-creature bs-fighter me" style={{ ['--sc' as string]: mySp.scale }} action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])} motion={motionOf(me.species, mySp.family)} still={stillMotion}/>{pops.filter(p => p.side === 0).map(p => <span key={p.id} className={`bs-pop ${p.kind}`}>{p.text}</span>)}</div>
-      <div className="bs-plate me" data-testid="me-plate"><div className="bs-plate-top"><b>{mine.f.nick}</b><span>Lv {mine.f.level}</span><AffChip a={mySp.aff}/></div><Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health"/>
-        <div className="bs-plate-sub"><span>{Math.max(0, mine.hp)}/{mine.f.max.hp}</span><span className="bs-sts">{disp.st[0].map(s => <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>{STATUS_LABEL[s].glyph}</i>)}{disp.ward[0] && <i title="Ward">🛡</i>}</span></div>
-        <div className="bs-energy"><AffIcon a="storm" size={13} title="Energy"/><Bar value={disp.energy[0]} max={100} kind="energy" label="Energy"/><b>{disp.energy[0]}</b></div>
-        <div className="bs-pips" aria-label="Your team">{reserve(0).map(r => <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''}/>)}</div></div>
-    </section>
-    {reveal && <div className="bs-echo-banner" data-testid="bs-echo-reveal" style={{ ['--aff' as string]: FX_COLOR(foeSp.aff), ['--len' as string]: foeSp.name.length }}><small>Legendary Echo</small><b>{foeSp.name}</b>{!st.rules.wild && <span>{title}</span>}</div>}
-    <div className="bs-fx" aria-hidden>{fx.filter(f => !f.ground).map(f => <FxView key={f.id} f={f}/>)}</div>
-    <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">{line}</div>
-    {shown && <aside className="bs-log" aria-label="Battle log"><header><b>Battle log</b><button type="button" onClick={() => setShown(false)} aria-label="Close log">✕</button></header><div className="bs-log-body" ref={logRef}>{log.length === 0 && <p className="empty">Nothing has happened yet.</p>}{log.slice(-30).map((l, i, a) => <p key={i} className={i === a.length - 1 ? 'new' : ''}>{l}</p>)}</div></aside>}
-    <footer className="bs-dock" aria-label="Commands">
-      <div className="bs-moves">{moveCards.map(({ slot, fc, use }) => { const m = fc.move; return <button key={slot} type="button" className={`bs-move ${fc.mul} ${m.signature ? 'sig' : ''}`} data-aff={m.aff} style={{ ['--aff' as string]: FX_COLOR(m.aff) }} disabled={busy || st.phase !== 'choose' || !use.ok} data-testid={`move-${slot}`} onClick={() => commit({ t: 'move', slot })} title={use.ok ? m.text : use.why}>
-        <span className="bs-move-lead"><span className="bs-move-gem"><AffIcon a={m.aff} size={22}/></span><kbd>{slot + 1}</kbd></span>
-        <span className="bs-move-body">
-          <span className="bs-move-h"><b>{m.name}</b>{m.signature && <em>SIGNATURE</em>}</span>
-          <span className="bs-move-s">{m.cat === 'status' ? <span className="kind">Support</span> : <><span className="kind">{m.cat === 'phys' ? 'Strike' : 'Spirit'}</span><span className="dmg"><b>{fc.min === fc.max ? fc.min : `${fc.min}–${fc.max}`}</b> dmg{fc.hits > 1 ? ` ×${fc.hits}` : ''}</span><span>{m.acc}%</span></>}</span>
-          {m.cat !== 'status' && <span className="bs-meter" aria-hidden><i style={{ width: `${Math.min(100, (fc.max / 75) * 100)}%` }}/></span>}
-          <span className="bs-move-d">{m.text}</span>
+  return (
+    <main
+      ref={rootRef}
+      className={`bs-battle mood-${mood} ${shake.n ? `shake-${shake.n}-${shake.k % 2}` : ''}`}
+      data-testid="bs-battle"
+      data-pad-self
+      data-turn={disp.turn}
+      data-phase={st.phase}
+    >
+      <img className="bs-bg" src={bArt(`bg/${mood}.webp`)} alt="" draggable={false} />
+      <div className="bs-vig" />
+      <header className="bs-btop">
+        <div className="bs-bplate">
+          <span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : 'Keeper battle'}</span>
+          <b>{canBind ? title.replace(/^an? wild /i, '') : title}</b>
+        </div>
+        <span className="bs-turn">
+          <small>Turn</small>
+          <b>{disp.turn}</b>
         </span>
-        <span className="bs-move-cost" title="Energy cost"><Icon n="bolt" size={12}/>{m.cost}</span>
-        </button>; })}</div>
-      <div className="bs-acts">
-        <ActBtn icon="shield" label="Brace" sub="+25 energy" disabled={busy || st.phase !== 'choose'} onClick={() => commit({ t: 'brace' })} data-testid="act-brace"/>
-        <ActBtn icon="swap" label="Switch" disabled={busy || !canSwitch} onClick={() => setMenu('switch')} data-testid="act-switch"/>
-        <ActBtn icon="bag" label="Bag" disabled={busy || !bagItems.length} onClick={() => setMenu('bag')} data-testid="act-bag"/>
-        {st.rules.wild && canBind && <ActBtn tone="gold" icon="seal" label="Bind" sub={`${seals.reduce((n, [, c]) => n + c, 0)} seals`} disabled={busy || !seals.length || st.rules.storageFull} why={st.rules.storageFull ? 'Your team and storage are full.' : !seals.length ? 'No Bind Seals left.' : undefined} onClick={() => setMenu('bind')} data-testid="act-bind"/>}
-        {st.rules.wild && st.rules.canFlee && <ActBtn icon="run" label="Flee" sub={`${Math.round(fleeChance(st) * 100)}% chance`} disabled={busy} onClick={() => commit({ t: 'flee' })} data-testid="act-flee"/>}
+        {net && <Countdown deadline={net.deadline} />}
+        {net?.link && net.link !== 'open' && (
+          <span className="bs-relink" role="status" data-testid="bs-relink">
+            Reconnecting…
+          </span>
+        )}
+        <span className="bs-spacer" />
+        <button type="button" className="bs-mini" onClick={() => setShown(s => !s)} aria-pressed={shown}>
+          Log
+        </button>
+        <button type="button" className="bs-mini" onClick={() => setSpeed(s => (s === 1 ? 2 : 1))} aria-label={`Battle speed ${speed}x`}>
+          {speed}×
+        </button>
+      </header>
+      <div className="bs-fx ground" aria-hidden>
+        {fx
+          .filter(f => f.ground)
+          .map(f => (
+            <FxView key={f.id} f={f} />
+          ))}
       </div>
-    </footer>
-    {menu === 'switch' && <Modal title={st.phase === 'replace' ? 'Choose your next creature' : 'Switch creature'} onClose={st.phase === 'replace' ? undefined : () => setMenu(null)} actions={st.phase === 'replace' ? undefined : <Btn onClick={() => setMenu(null)}>Cancel</Btn>}>
-      <ul className="bs-pick">{st.sides[0].fighters.map((f, i) => { const down = f.fainted || disp.fainted[0][i], cur = i === st.sides[0].active && st.phase !== 'replace'; return <li key={f.uid}><button type="button" disabled={down || cur} data-pad-default={!down && !cur ? true : undefined} onClick={() => (st.phase === 'replace' ? replace(i) : commit({ t: 'switch', to: i }))} data-testid={`pick-${i}`}><CreatureImg id={f.species} className="mini"/><span><b>{f.nick}</b><small>Lv {f.level} · <AffChip a={SPECIES_BY_ID[f.species].aff}/></small><Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp"/></span><em>{down ? 'Fainted' : cur ? 'In battle' : `${disp.hp[0][i] ?? f.hp}/${f.max.hp}`}</em></button></li>; })}</ul></Modal>}
-    {menu === 'bag' && <Modal title={bagItem ? `Use ${ITEM[bagItem].name} on…` : 'Bag'} onClose={() => { setMenu(null); setBagItem(null); }} actions={<Btn onClick={() => { if (bagItem) setBagItem(null); else setMenu(null); }}>{bagItem ? 'Back' : 'Close'}</Btn>}>
-      {!bagItem ? <ul className="bs-pick">{bagItems.map(([k, n]) => <li key={k}><button type="button" onClick={() => setBagItem(k)} data-pad-default={true} data-testid={`bag-${k}`}><span><b>{ITEM[k].name}</b><small>{ITEM[k].text}</small></span><em>×{n}</em></button></li>)}</ul>
-        : <ul className="bs-pick">{legal.filter(c => c.t === 'item' && c.item === bagItem).map(c => { const i = (c as Extract<Command, { t: 'item' }>).target, f = st.sides[0].fighters[i]; return <li key={i}><button type="button" onClick={() => commit({ t: 'item', item: bagItem, target: i })} data-testid={`bag-target-${i}`}><CreatureImg id={f.species} className="mini"/><span><b>{f.nick}</b><Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp"/></span><em>{f.fainted ? 'Fainted' : `${f.hp}/${f.max.hp}`}</em></button></li>; })}</ul>}
-    </Modal>}
-    {menu === 'bind' && <Modal title="Resonance Binding" variant="bind" onClose={() => setMenu(null)} actions={<Btn onClick={() => setMenu(null)}>Cancel</Btn>}>
-      <p className="bs-note">The lower its health and the weaker its state, the easier it resonates. Rare creatures resist.</p>
-      <ul className="bs-pick">{seals.flatMap(([k, n]) => (k === 'seal_aff' ? (['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'] as const) : [undefined]).map(a => ({ k, n, a }))).map(({ k, n, a }) => { const p = bindChance(foe, st.rules.rarity, k, a); return <li key={`${k}${a ?? ''}`}><button type="button" onClick={() => commit({ t: 'bind', seal: k, aff: a })} data-pad-default={true} data-testid={`seal-${k}${a ? '-' + a : ''}`}><span><b>{ITEM[k].name}{a ? ` · ${a}` : ''}</b><small>{ITEM[k].text}</small></span><em className="chance" style={{ ['--p' as string]: Math.round(p * 100) }}>{Math.round(p * 100)}%</em><em>×{n}</em></button></li>; })}</ul>
-    </Modal>}
-  </main>;
+      <section className="bs-field foe" aria-label="Opponent">
+        <div className="bs-plate foe" data-testid="foe-plate">
+          <div className="bs-plate-top">
+            <b>{theirs.f.nick}</b>
+            <span>Lv {theirs.f.level}</span>
+            <AffChip a={foeSp.aff} />
+          </div>
+          <Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health" />
+          <div className="bs-plate-sub">
+            <span>
+              {Math.max(0, theirs.hp)}/{theirs.f.max.hp}
+            </span>
+            <span className="bs-sts">
+              {disp.st[1].map(s => (
+                <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>
+                  {STATUS_LABEL[s].glyph}
+                </i>
+              ))}
+              {disp.ward[1] && <i title="Ward">🛡</i>}
+            </span>
+          </div>
+          {st.sides[1].fighters.length > 1 && (
+            <div className="bs-pips" aria-label="Opponent team">
+              {reserve(1).map(r => (
+                <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''} />
+              ))}
+            </div>
+          )}
+        </div>
+        <div
+          className="bs-stage"
+          style={{ ['--bind' as string]: FX_COLOR(foeSp.aff) }}
+          data-reveal={reveal || undefined}
+          data-bind={bound ?? undefined}
+          data-motion={motionOf(foe.species, foeSp.family)}
+          data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])}
+          data-testid="stage-foe"
+          ref={e => {
+            stageRef.current[1] = e;
+          }}
+        >
+          <div className="bs-shadow" />
+          {reveal && (
+            <div className="bs-echo-pillar" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </div>
+          )}
+          <RigCreature
+            key={`${foe.species}:${lastBeat.current[1]}`}
+            id={foe.species}
+            url={creatureUrl(foe.species)}
+            alt={foeSp.name}
+            facing="left"
+            className="bs-creature bs-fighter foe"
+            style={{ ['--sc' as string]: foeSp.scale }}
+            action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])}
+            motion={motionOf(foe.species, foeSp.family)}
+            still={stillMotion}
+          />
+          {pops
+            .filter(p => p.side === 1)
+            .map(p => (
+              <span key={p.id} className={`bs-pop ${p.kind}`}>
+                {p.text}
+              </span>
+            ))}
+        </div>
+      </section>
+      <section className="bs-field me" aria-label="Your creature">
+        <div
+          className="bs-stage"
+          data-motion={motionOf(me.species, mySp.family)}
+          data-action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])}
+          data-testid="stage-me"
+          ref={e => {
+            stageRef.current[0] = e;
+          }}
+        >
+          <div className="bs-shadow" />
+          <RigCreature
+            key={`${me.species}:${lastBeat.current[0]}`}
+            id={me.species}
+            url={creatureUrl(me.species)}
+            alt={mySp.name}
+            facing="right"
+            className="bs-creature bs-fighter me"
+            style={{ ['--sc' as string]: mySp.scale }}
+            action={stageAction(anim, 0, !!disp.fainted[0][disp.active[0]])}
+            motion={motionOf(me.species, mySp.family)}
+            still={stillMotion}
+          />
+          {pops
+            .filter(p => p.side === 0)
+            .map(p => (
+              <span key={p.id} className={`bs-pop ${p.kind}`}>
+                {p.text}
+              </span>
+            ))}
+        </div>
+        <div className="bs-plate me" data-testid="me-plate">
+          <div className="bs-plate-top">
+            <b>{mine.f.nick}</b>
+            <span>Lv {mine.f.level}</span>
+            <AffChip a={mySp.aff} />
+          </div>
+          <Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health" />
+          <div className="bs-plate-sub">
+            <span>
+              {Math.max(0, mine.hp)}/{mine.f.max.hp}
+            </span>
+            <span className="bs-sts">
+              {disp.st[0].map(s => (
+                <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>
+                  {STATUS_LABEL[s].glyph}
+                </i>
+              ))}
+              {disp.ward[0] && <i title="Ward">🛡</i>}
+            </span>
+          </div>
+          <div className="bs-energy">
+            <AffIcon a="storm" size={13} title="Energy" />
+            <Bar value={disp.energy[0]} max={100} kind="energy" label="Energy" />
+            <b>{disp.energy[0]}</b>
+          </div>
+          <div className="bs-pips" aria-label="Your team">
+            {reserve(0).map(r => (
+              <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''} />
+            ))}
+          </div>
+        </div>
+      </section>
+      {reveal && (
+        <div
+          className="bs-echo-banner"
+          data-testid="bs-echo-reveal"
+          style={{ ['--aff' as string]: FX_COLOR(foeSp.aff), ['--len' as string]: foeSp.name.length }}
+        >
+          <small>Legendary Echo</small>
+          <b>{foeSp.name}</b>
+          {!st.rules.wild && <span>{title}</span>}
+        </div>
+      )}
+      <div className="bs-fx" aria-hidden>
+        {fx
+          .filter(f => !f.ground)
+          .map(f => (
+            <FxView key={f.id} f={f} />
+          ))}
+      </div>
+      <div className="bs-narr" role="status" aria-live="polite" data-testid="bs-line">
+        {line}
+      </div>
+      {shown && (
+        <aside className="bs-log" aria-label="Battle log">
+          <header>
+            <b>Battle log</b>
+            <button type="button" onClick={() => setShown(false)} aria-label="Close log">
+              ✕
+            </button>
+          </header>
+          <div className="bs-log-body" ref={logRef}>
+            {log.length === 0 && <p className="empty">Nothing has happened yet.</p>}
+            {log.slice(-30).map((l, i, a) => (
+              <p key={i} className={i === a.length - 1 ? 'new' : ''}>
+                {l}
+              </p>
+            ))}
+          </div>
+        </aside>
+      )}
+      <footer className="bs-dock" aria-label="Commands">
+        <div className="bs-moves">
+          {moveCards.map(({ slot, fc, use }) => {
+            const m = fc.move;
+            return (
+              <button
+                key={slot}
+                type="button"
+                className={`bs-move ${fc.mul} ${m.signature ? 'sig' : ''}`}
+                data-aff={m.aff}
+                style={{ ['--aff' as string]: FX_COLOR(m.aff) }}
+                disabled={busy || st.phase !== 'choose' || !use.ok}
+                data-testid={`move-${slot}`}
+                onClick={() => commit({ t: 'move', slot })}
+                title={use.ok ? m.text : use.why}
+              >
+                <span className="bs-move-lead">
+                  <span className="bs-move-gem">
+                    <AffIcon a={m.aff} size={22} />
+                  </span>
+                  <kbd>{slot + 1}</kbd>
+                </span>
+                <span className="bs-move-body">
+                  <span className="bs-move-h">
+                    <b>{m.name}</b>
+                    {m.signature && <em>SIGNATURE</em>}
+                  </span>
+                  <span className="bs-move-s">
+                    {m.cat === 'status' ? (
+                      <span className="kind">Support</span>
+                    ) : (
+                      <>
+                        <span className="kind">{m.cat === 'phys' ? 'Strike' : 'Spirit'}</span>
+                        <span className="dmg">
+                          <b>{fc.min === fc.max ? fc.min : `${fc.min}–${fc.max}`}</b> dmg{fc.hits > 1 ? ` ×${fc.hits}` : ''}
+                        </span>
+                        <span>{m.acc}%</span>
+                      </>
+                    )}
+                  </span>
+                  {m.cat !== 'status' && (
+                    <span className="bs-meter" aria-hidden>
+                      <i style={{ width: `${Math.min(100, (fc.max / 75) * 100)}%` }} />
+                    </span>
+                  )}
+                  <span className="bs-move-d">{m.text}</span>
+                </span>
+                <span className="bs-move-cost" title="Energy cost">
+                  <Icon n="bolt" size={12} />
+                  {m.cost}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="bs-acts">
+          <ActBtn
+            icon="shield"
+            label="Brace"
+            sub="+25 energy"
+            disabled={busy || st.phase !== 'choose'}
+            onClick={() => commit({ t: 'brace' })}
+            data-testid="act-brace"
+          />
+          <ActBtn icon="swap" label="Switch" disabled={busy || !canSwitch} onClick={() => setMenu('switch')} data-testid="act-switch" />
+          <ActBtn icon="bag" label="Bag" disabled={busy || !bagItems.length} onClick={() => setMenu('bag')} data-testid="act-bag" />
+          {st.rules.wild && canBind && (
+            <ActBtn
+              tone="gold"
+              icon="seal"
+              label="Bind"
+              sub={`${seals.reduce((n, [, c]) => n + c, 0)} seals`}
+              disabled={busy || !seals.length || st.rules.storageFull}
+              why={st.rules.storageFull ? 'Your team and storage are full.' : !seals.length ? 'No Bind Seals left.' : undefined}
+              onClick={() => setMenu('bind')}
+              data-testid="act-bind"
+            />
+          )}
+          {st.rules.wild && st.rules.canFlee && (
+            <ActBtn
+              icon="run"
+              label="Flee"
+              sub={`${Math.round(fleeChance(st) * 100)}% chance`}
+              disabled={busy}
+              onClick={() => commit({ t: 'flee' })}
+              data-testid="act-flee"
+            />
+          )}
+        </div>
+      </footer>
+      {menu === 'switch' && (
+        <Modal
+          title={st.phase === 'replace' ? 'Choose your next creature' : 'Switch creature'}
+          onClose={st.phase === 'replace' ? undefined : () => setMenu(null)}
+          actions={st.phase === 'replace' ? undefined : <Btn onClick={() => setMenu(null)}>Cancel</Btn>}
+        >
+          <ul className="bs-pick">
+            {st.sides[0].fighters.map((f, i) => {
+              const down = f.fainted || disp.fainted[0][i],
+                cur = i === st.sides[0].active && st.phase !== 'replace';
+              return (
+                <li key={f.uid}>
+                  <button
+                    type="button"
+                    disabled={down || cur}
+                    data-pad-default={!down && !cur ? true : undefined}
+                    onClick={() => (st.phase === 'replace' ? replace(i) : commit({ t: 'switch', to: i }))}
+                    data-testid={`pick-${i}`}
+                  >
+                    <CreatureImg id={f.species} className="mini" />
+                    <span>
+                      <b>{f.nick}</b>
+                      <small>
+                        Lv {f.level} · <AffChip a={SPECIES_BY_ID[f.species].aff} />
+                      </small>
+                      <Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp" />
+                    </span>
+                    <em>{down ? 'Fainted' : cur ? 'In battle' : `${disp.hp[0][i] ?? f.hp}/${f.max.hp}`}</em>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Modal>
+      )}
+      {menu === 'bag' && (
+        <Modal
+          title={bagItem ? `Use ${ITEM[bagItem].name} on…` : 'Bag'}
+          onClose={() => {
+            setMenu(null);
+            setBagItem(null);
+          }}
+          actions={
+            <Btn
+              onClick={() => {
+                if (bagItem) setBagItem(null);
+                else setMenu(null);
+              }}
+            >
+              {bagItem ? 'Back' : 'Close'}
+            </Btn>
+          }
+        >
+          {!bagItem ? (
+            <ul className="bs-pick">
+              {bagItems.map(([k, n]) => (
+                <li key={k}>
+                  <button type="button" onClick={() => setBagItem(k)} data-pad-default={true} data-testid={`bag-${k}`}>
+                    <span>
+                      <b>{ITEM[k].name}</b>
+                      <small>{ITEM[k].text}</small>
+                    </span>
+                    <em>×{n}</em>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="bs-pick">
+              {legal
+                .filter(c => c.t === 'item' && c.item === bagItem)
+                .map(c => {
+                  const i = (c as Extract<Command, { t: 'item' }>).target,
+                    f = st.sides[0].fighters[i];
+                  return (
+                    <li key={i}>
+                      <button type="button" onClick={() => commit({ t: 'item', item: bagItem, target: i })} data-testid={`bag-target-${i}`}>
+                        <CreatureImg id={f.species} className="mini" />
+                        <span>
+                          <b>{f.nick}</b>
+                          <Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp" />
+                        </span>
+                        <em>{f.fainted ? 'Fainted' : `${f.hp}/${f.max.hp}`}</em>
+                      </button>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </Modal>
+      )}
+      {menu === 'bind' && (
+        <Modal title="Resonance Binding" variant="bind" onClose={() => setMenu(null)} actions={<Btn onClick={() => setMenu(null)}>Cancel</Btn>}>
+          <p className="bs-note">The lower its health and the weaker its state, the easier it resonates. Rare creatures resist.</p>
+          <ul className="bs-pick">
+            {seals
+              .flatMap(([k, n]) =>
+                (k === 'seal_aff' ? (['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'] as const) : [undefined]).map(a => ({ k, n, a })),
+              )
+              .map(({ k, n, a }) => {
+                const p = bindChance(foe, st.rules.rarity, k, a);
+                return (
+                  <li key={`${k}${a ?? ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => commit({ t: 'bind', seal: k, aff: a })}
+                      data-pad-default={true}
+                      data-testid={`seal-${k}${a ? '-' + a : ''}`}
+                    >
+                      <span>
+                        <b>
+                          {ITEM[k].name}
+                          {a ? ` · ${a}` : ''}
+                        </b>
+                        <small>{ITEM[k].text}</small>
+                      </span>
+                      <em className="chance" style={{ ['--p' as string]: Math.round(p * 100) }}>
+                        {Math.round(p * 100)}%
+                      </em>
+                      <em>×{n}</em>
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </Modal>
+      )}
+    </main>
+  );
 }
 
 const dirs = Array.from({ length: 12 }, (_, i) => i);

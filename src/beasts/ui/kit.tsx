@@ -72,9 +72,40 @@ export function MenuBtn({ icon, label, hint, v = 'secondary', className = '', ..
   return <button type="button" {...p} className={`bs-mb ${v} ${className}`}><span className="bs-mb-med"><Icon n={icon} size={26}/></span><span className="bs-mb-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><span className="bs-mb-go" aria-hidden>›</span></button>;
 }
 /** Square battle command tile: round icon on top, label beneath. */
-const ACT_TIP: Record<string, string> = { Brace: 'Skip your attack and recover 25 energy. Damage you take this turn is still dealt.', Switch: 'Swap the creature in battle for another healthy one on your team. The new one takes the enemy turn.', Bag: 'Use a potion, elixir or other item from your bag instead of attacking.', Bind: 'Throw a seal to bind the wild creature to your team. Weaker, hurt or afflicted creatures bind more easily.', Flee: 'Run from the wild encounter. Your chance depends on the speed of both creatures.' };
+const ACT_TIP: Record<string, string> = {
+  Brace: 'Skip your attack and recover 25 energy. Damage you take this turn is still dealt.',
+  Switch: 'Swap the creature in battle for another healthy one on your team. The new one takes the enemy turn.',
+  Bag: 'Use a potion, elixir or other item from your bag instead of attacking.',
+  Bind: 'Throw a seal to bind the wild creature to your team. Weaker, hurt or afflicted creatures bind more easily.',
+  Flee: 'Run from the wild encounter. Your chance depends on the speed of both creatures.',
+};
 export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; sub?: string; tone?: 'quiet' | 'gold' | 'danger'; why?: string }) {
-  return <button type="button" {...p} className={`bs-act ${tone} ${className}`} aria-disabled={why ? true : undefined} title={why ?? p.title} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}><span className="bs-act-i"><Icon n={icon} size={22}/></span><b>{label}</b>{sub && <small>{sub}</small>}<span className="bs-tip" role="tooltip"><b>{label}</b>{why ?? ACT_TIP[label] ?? p.title}</span></button>;
+  return (
+    <button
+      type="button"
+      {...p}
+      className={`bs-act ${tone} ${className}`}
+      aria-disabled={why ? true : undefined}
+      title={why ?? p.title}
+      onClick={e => {
+        if (why) {
+          e.preventDefault();
+          return;
+        }
+        p.onClick?.(e);
+      }}
+    >
+      <span className="bs-act-i">
+        <Icon n={icon} size={22} />
+      </span>
+      <b>{label}</b>
+      {sub && <small>{sub}</small>}
+      <span className="bs-tip" role="tooltip">
+        <b>{label}</b>
+        {why ?? ACT_TIP[label] ?? p.title}
+      </span>
+    </button>
+  );
 }
 export function Bar({ value, max, kind, label }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string }) {
   const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
@@ -91,7 +122,49 @@ export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECI
 export const hpPct = (c: Creature) => Math.round((c.hp / maxHp(c)) * 100);
 export function Modal({ title, children, onClose, wide, actions, variant, kicker }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { const prev = document.activeElement as HTMLElement | null; ref.current?.querySelector<HTMLElement>('[data-pad-default],button')?.focus(); const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && onClose) { e.stopPropagation(); onClose(); } }; window.addEventListener('keydown', k, true); return () => { window.removeEventListener('keydown', k, true); prev?.focus?.(); }; }, [onClose]);
-  return createPortal(<div className="bs-scrim" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.(); }}><div className={`bs-modal ${wide ? 'wide' : ''} ${variant ? `v-${variant}` : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref} data-pad-root><header className="bs-modal-h"><span className="bs-modal-orn" aria-hidden/><div>{kicker && <small>{kicker}</small>}<h2>{title}</h2></div></header><div className="bs-modal-body">{children}</div>{actions && <footer>{actions}</footer>}</div></div>, document.body);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>('[data-pad-default],button')?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && onClose) {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', k, true);
+    return () => {
+      window.removeEventListener('keydown', k, true);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+  return createPortal(
+    <div
+      className="bs-scrim"
+      role="presentation"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
+    >
+      <div
+        className={`bs-modal ${wide ? 'wide' : ''} ${variant ? `v-${variant}` : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        ref={ref}
+        data-pad-root
+      >
+        <header className="bs-modal-h">
+          <span className="bs-modal-orn" aria-hidden />
+          <div>
+            {kicker && <small>{kicker}</small>}
+            <h2>{title}</h2>
+          </div>
+        </header>
+        <div className="bs-modal-body">{children}</div>
+        {actions && <footer>{actions}</footer>}
+      </div>
+    </div>,
+    document.body,
+  );
 }
 export const Coin = ({ n }: { n: number }) => <span className="bs-coin" title="Coins"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" fill="#c79a3b" stroke="#2a1c10" strokeWidth="1.5"/><path d="M8 12h8M12 8v8" stroke="#2a1c10" strokeWidth="1.5"/></svg>{n.toLocaleString()}</span>;

@@ -8,7 +8,42 @@ export type Facing = 'south' | 'north' | 'east' | 'west';
 /** RunLower + RunPunchUpper are the two LAYERS of the moving attack (legs+hips of the Run cycle, and an upper body whose frames are `step * 8 + leg phase`); the runtime draws the lower one first. */
 import { flightClip, type FlyClip } from './flightClips';
 import type { FlightView } from '../presentation/rush/flightPresentation';
-export type KaiBaseClip = 'Idle' | 'Run' | 'BasicPunch' | 'Dash' | 'Hurt' | 'Death' | 'Beam' | 'Sphere' | 'RunLower' | 'RunPunchUpper' | 'Lunge' | 'Uppercut' | 'Slam' | 'Kick' | 'Glide' | 'Dive' | 'Jab' | 'Hook' | 'Cyclone' | 'Rampage' | 'Pound' | 'NovaCharge' | 'Takeoff' | 'Strike1' | 'Strike2' | 'Strike3' | 'Strike4' | 'CastQ' | 'CastE' | 'CastR' | 'VCharge' | 'VRelease' | 'Hover' | 'Blink' | FlyClip;
+export type KaiBaseClip =
+  | 'Idle'
+  | 'Run'
+  | 'BasicPunch'
+  | 'Dash'
+  | 'Hurt'
+  | 'Death'
+  | 'Beam'
+  | 'Sphere'
+  | 'RunLower'
+  | 'RunPunchUpper'
+  | 'Lunge'
+  | 'Uppercut'
+  | 'Slam'
+  | 'Kick'
+  | 'Glide'
+  | 'Dive'
+  | 'Jab'
+  | 'Hook'
+  | 'Cyclone'
+  | 'Rampage'
+  | 'Pound'
+  | 'NovaCharge'
+  | 'Takeoff'
+  | 'Strike1'
+  | 'Strike2'
+  | 'Strike3'
+  | 'Strike4'
+  | 'CastQ'
+  | 'CastE'
+  | 'CastR'
+  | 'VCharge'
+  | 'VRelease'
+  | 'Hover'
+  | 'Blink'
+  | FlyClip;
 /** Transform exists only in the Form I sheets. */
 export type KaiClip = KaiBaseClip | 'Transform' | 'IdleSpecial' | 'Guard' | 'Riposte';
 /** B23: Vex's own clips (blade-ready counter stance, outward counter-cut). Optional per sheet set: a set without them plays the older mapping. */
@@ -322,7 +357,18 @@ export class KaiAnimator {
       if (v.airborne && i.moving) this.turn(facingFromInput(this.facing, i.inputX, i.inputY));
       if (i.shot && v.airborne) { this.airStrike = 0.32; this.airBeat = i.beatIdx ?? 0; this.turn(facingFromVector(this.facing, i.shot.dx, i.shot.dy), true); }
       this.airStrike = Math.max(0, this.airStrike - i.dt); this.flyClock += i.dt;
-      if (this.airStrike > 0 && v.airborne && this.avail('FlyStrike')) { const a = this.info('FlyStrike'); this.flyWas = true; this.flyDur = i.flyT ?? 0; this.landTime = -1; this.punchTime = -1; this.runPunchTime = -1; this.clip = 'FlyStrike'; this.flyFrame = Math.min(a.frames - 1, this.airBeat); this.flightMode = 'fly'; return this.pose(); }   // Pass D2: the frame of the beat that fired, legs in flight
+      if (this.airStrike > 0 && v.airborne && this.avail('FlyStrike')) {
+        const a = this.info('FlyStrike');
+        this.flyWas = true;
+        this.flyDur = i.flyT ?? 0;
+        this.landTime = -1;
+        this.punchTime = -1;
+        this.runPunchTime = -1;
+        this.clip = 'FlyStrike';
+        this.flyFrame = Math.min(a.frames - 1, this.airBeat);
+        this.flightMode = 'fly';
+        return this.pose();
+      }   // Pass D2: the frame of the beat that fired, legs in flight
       const fc = flightClip(v, c => (this.avail(c) ? this.info(c) : undefined), this.airStrike > 0, this.flyClock);
       if (fc) { this.flyWas = v.airborne; this.flyDur = i.flyT ?? 0; this.landTime = -1; this.punchTime = -1; this.runPunchTime = -1; this.clip = fc.clip; this.flyFrame = fc.frame; this.flightMode = 'fly'; return this.pose(); }
     }
@@ -374,7 +420,28 @@ export class KaiAnimator {
     if (calm) { this.idleFor += i.dt; if (this.special < 0 && this.idleFor >= 9) { this.special = 0; this.idleFor = 0; } } else { this.idleFor = 0; this.special = -1; }
     if (this.special >= 0 && sp) { this.special += i.dt; if (this.special >= sp.frames / sp.fps) this.special = -1; }
     if (i.lunge && !i.dashing && !casting && this.hurtTime < 0) this.lungeTime = 0; else if (this.lungeTime >= 0) { this.lungeTime += i.dt; if (this.lungeTime > 0.58 || casting || i.dashing) this.lungeTime = -1; }
-    const want: KaiClip = this.special >= 0 ? 'IdleSpecial' : this.hurtTime >= 0 ? 'Hurt' : (i.dashing || this.dashRec >= 0) ? 'Dash' : this.lungeTime >= 0 ? 'Lunge' : (this.transformTime >= 0 || this.revertTime >= 0) ? 'Transform' : casting ? (i.cast!.kind === 'signature' ? SIG_CLIP[i.cast!.form ?? 1] ?? 'Sphere' : CAST_CLIP[i.cast!.kind]) : this.punching ? this.strikeClip : this.runPunching && i.moving ? 'RunPunchUpper' : i.moving ? 'Run' : 'Idle';
+    const want: KaiClip =
+      this.special >= 0
+        ? 'IdleSpecial'
+        : this.hurtTime >= 0
+          ? 'Hurt'
+          : i.dashing || this.dashRec >= 0
+            ? 'Dash'
+            : this.lungeTime >= 0
+              ? 'Lunge'
+              : this.transformTime >= 0 || this.revertTime >= 0
+                ? 'Transform'
+                : casting
+                  ? i.cast!.kind === 'signature'
+                    ? (SIG_CLIP[i.cast!.form ?? 1] ?? 'Sphere')
+                    : CAST_CLIP[i.cast!.kind]
+                  : this.punching
+                    ? this.strikeClip
+                    : this.runPunching && i.moving
+                      ? 'RunPunchUpper'
+                      : i.moving
+                        ? 'Run'
+                        : 'Idle';
     if (want !== this.clip) { this.clip = want; this.time = 0; }
     const runStep = i.dt * Math.min(18, Math.max(10, 14 * i.runSpeed / 250)) / 14;
     if (this.movingNow) this.runTime += runStep; else this.runTime = 0;

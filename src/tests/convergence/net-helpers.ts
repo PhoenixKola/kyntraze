@@ -19,7 +19,30 @@ export async function client(port: number, name = 'Conductor', hello: object | n
     if (m.t === 'over') { c.over = m as unknown as OverMsg; c.view = (m as any).view; c.rev = Math.max(c.rev, m.rev); }
   };
   ws.onclose = () => { c.closed = true; };
-  c.wait = async (f, ms = 8000) => { const t0 = Date.now(); for (;;) { const m = c.msgs.find(f); if (m) return m; if (c.closed && Date.now() - t0 > 50) throw new Error('closed while waiting; got ' + c.msgs.slice(-4).map(x => x.t + ((x as any).code ? ':' + (x as any).code : '')).join(',')); if (Date.now() - t0 > ms) throw new Error('timeout; got ' + c.msgs.slice(-4).map(x => x.t + ((x as any).code ? ':' + (x as any).code : '')).join(',')); await new Promise(r => setTimeout(r, 2)); } };
+  c.wait = async (f, ms = 8000) => {
+    const t0 = Date.now();
+    for (;;) {
+      const m = c.msgs.find(f);
+      if (m) return m;
+      if (c.closed && Date.now() - t0 > 50)
+        throw new Error(
+          'closed while waiting; got ' +
+            c.msgs
+              .slice(-4)
+              .map(x => x.t + ((x as any).code ? ':' + (x as any).code : ''))
+              .join(','),
+        );
+      if (Date.now() - t0 > ms)
+        throw new Error(
+          'timeout; got ' +
+            c.msgs
+              .slice(-4)
+              .map(x => x.t + ((x as any).code ? ':' + (x as any).code : ''))
+              .join(','),
+        );
+      await new Promise(r => setTimeout(r, 2));
+    }
+  };
   await new Promise<void>((res, rej) => { ws.onopen = () => res(); ws.onerror = () => rej(new Error('ws error')); });
   if (hello) { c.send({ t: 'hello', v: CV_PROTOCOL, name, hash: contentHash(), ...hello }); await c.wait(m => m.t === 'welcome' || m.t === 'error'); }
   return c;

@@ -20,7 +20,32 @@ export function Standings({ rows, you = 0, scouting, onScout, next, canScout, co
       const me = r.seat === you, sel = scouting === r.seat, hp = Math.max(0, r.integrity) / RULES.integrity;
       const label = `${ordinal(r.place ?? 0)}: ${me ? 'You' : r.id.name}, ${r.eliminated ? 'eliminated' : `${r.integrity} Integrity`}, ${r.wins} wins ${r.losses} losses${r.seat === next ? ', next opponent' : ''}${sel ? ', scouting' : ''}${marks?.[r.seat]?.ready ? ', ready' : ''}${marks?.[r.seat]?.off ? ', offline' : ''}${marks?.[r.seat]?.away ? ', a bot is playing' : ''}`;
       const pm = marks?.[r.seat], pres = pm && !r.eliminated ? (pm.off ? 'OFFLINE' : pm.away ? 'BOT' : pm.human ? (pm.ready ? 'READY' : 'PLAN') : 'AI') : null;
-      const body = <><span className="pl">{r.place}</span><Face id={r.id} you={me} size={compact ? 26 : 30}/><span className="nm"><span className="nt">{me ? 'You' : r.id.name.split(' ')[0]}</span>{r.seat === next && <em title="Next opponent">NEXT</em>}{pres && <i className="pres" data-p={pres} title={pm?.human ? (pm.off ? 'Disconnected' : pm.away ? 'A bot is playing this seat' : pm.ready ? 'Ready' : 'Still planning') : 'AI conductor'}>{pres}</i>}</span><i className="bar" aria-hidden="true"><u style={{ width: `${hp * 100}%` }} data-low={hp < 0.35 ? '1' : '0'}/></i><b>{r.eliminated ? '✕' : r.integrity}</b><small>{r.wins}-{r.losses}</small></>;
+      const body = (
+        <>
+          <span className="pl">{r.place}</span>
+          <Face id={r.id} you={me} size={compact ? 26 : 30} />
+          <span className="nm">
+            <span className="nt">{me ? 'You' : r.id.name.split(' ')[0]}</span>
+            {r.seat === next && <em title="Next opponent">NEXT</em>}
+            {pres && (
+              <i
+                className="pres"
+                data-p={pres}
+                title={pm?.human ? (pm.off ? 'Disconnected' : pm.away ? 'A bot is playing this seat' : pm.ready ? 'Ready' : 'Still planning') : 'AI conductor'}
+              >
+                {pres}
+              </i>
+            )}
+          </span>
+          <i className="bar" aria-hidden="true">
+            <u style={{ width: `${hp * 100}%` }} data-low={hp < 0.35 ? '1' : '0'} />
+          </i>
+          <b>{r.eliminated ? '✕' : r.integrity}</b>
+          <small>
+            {r.wins}-{r.losses}
+          </small>
+        </>
+      );
       return <li key={r.seat} data-seat={r.seat} data-out={r.eliminated ? '1' : '0'} className={`${me ? 'me' : ''} ${sel ? 'sel' : ''} ${r.seat === next ? 'next' : ''}`}>
         {me || r.eliminated || !canScout ? <div className="row" aria-label={label}>{body}</div> : <button type="button" className="row" aria-label={label} aria-pressed={sel} data-testid={`cv-scout-${r.seat}`} onClick={() => onScout(sel ? null : r.seat)}>{body}</button>}
       </li>;

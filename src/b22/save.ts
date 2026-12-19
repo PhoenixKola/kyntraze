@@ -51,7 +51,20 @@ export function migrateB22(raw: unknown): B22Save {
   b.equipped.crest = typeof eq.crest === 'string' && b.owned.includes(eq.crest) && isCrestId(eq.crest) ? eq.crest : null;
   { const ea = (typeof eq.aura === 'object' && eq.aura ? eq.aura : {}) as Record<string, unknown>; for (const f of FORM_KEYS) { const v = ea[f]; if (v === `aura_detail_${f}` && b.owned.includes(v)) b.equipped.aura[f] = v; } }   // B23: the seven edge details are equippable per form (older saves never restored them)
   const rec = (typeof r.records === 'object' && r.records ? r.records : {}) as Record<string, Record<string, unknown>>;
-  for (const k of Object.keys(rec).slice(0, 400)) { const [mode, hero, arena, party] = k.split('|'); if (!(RUN_MODE_IDS as readonly string[]).includes(mode) || !isHeroId(hero) || !isArenaId(arena) || !/^[1-2]$/.test(party ?? '')) continue; const x = rec[k] ?? {}; b.records[k] = { runs: num(x.runs), wins: num(x.wins), bestSeconds: num(x.bestSeconds), bestScore: num(x.bestScore), bestKills: num(x.bestKills), bestCycle: num(x.bestCycle, 1e4), bestLevel: num(x.bestLevel, 1e4) }; }
+  for (const k of Object.keys(rec).slice(0, 400)) {
+    const [mode, hero, arena, party] = k.split('|');
+    if (!(RUN_MODE_IDS as readonly string[]).includes(mode) || !isHeroId(hero) || !isArenaId(arena) || !/^[1-2]$/.test(party ?? '')) continue;
+    const x = rec[k] ?? {};
+    b.records[k] = {
+      runs: num(x.runs),
+      wins: num(x.wins),
+      bestSeconds: num(x.bestSeconds),
+      bestScore: num(x.bestScore),
+      bestKills: num(x.bestKills),
+      bestCycle: num(x.bestCycle, 1e4),
+      bestLevel: num(x.bestLevel, 1e4),
+    };
+  }
   const ch = (typeof r.challenges === 'object' && r.challenges ? r.challenges : {}) as Record<string, Record<string, unknown>>;
   for (const k of Object.keys(ch).slice(0, 500)) if (/^[DW]-\d{8}$/.test(k)) b.challenges[k] = { best: num(ch[k]?.best), attempts: num(ch[k]?.attempts, 1e4), done: ch[k]?.done === true, status: 'local' };
   const se = (typeof r.seen === 'object' && r.seen ? r.seen : {}) as Record<string, unknown>;
@@ -60,18 +73,70 @@ export function migrateB22(raw: unknown): B22Save {
   b.ledger = strs(r.ledger, x => x.length < 80, LEDGER_KEEP);
   { const c = (typeof r.chronicles === 'object' && r.chronicles ? r.chronicles : {}) as Record<string, unknown>, last = (typeof c.last === 'object' && c.last ? c.last : null) as Record<string, unknown> | null;
     b.chronicles = { done: strs(c.done, isChronicleId, 20), seen: strs(c.seen, x => /^[a-z]+_?\d?\.(intro|outro)$/.test(x) && isChronicleId(x.split('.')[0]), 40), visits: num(c.visits, 1e6), last: last && isChronicleId(last.id) ? { id: last.id as string, won: last.won === true } : null }; }
-  { const o = (typeof r.odyssey === 'object' && r.odyssey ? r.odyssey : {}) as Record<string, unknown>; b.odyssey = { v: 1, runs: num(o.runs, 1e6), wins: num(o.wins, 1e6), bestSeconds: num(o.bestSeconds, 1e6), routes: strs(o.routes, x => /^[a-z]+(>[a-z_]+){2}>[a-z_]+$/.test(x) && x.length < 60, 40), mods: strs(o.mods, x => /^[a-z_]{3,24}$/.test(x), 8), archive: o.archive === true, guardians: strs(o.guardians, x => /^[a-z_]{3,24}$/.test(x), 16), lore: strs(o.lore, x => /^[a-z]+:[a-z_:]{2,24}$/.test(x), 60), marksGranted: o.marksGranted === true }; }
+  { const o = (typeof r.odyssey === 'object' && r.odyssey ? r.odyssey : {}) as Record<string, unknown>; b.odyssey = {
+    v: 1,
+    runs: num(o.runs, 1e6),
+    wins: num(o.wins, 1e6),
+    bestSeconds: num(o.bestSeconds, 1e6),
+    routes: strs(o.routes, x => /^[a-z]+(>[a-z_]+){2}>[a-z_]+$/.test(x) && x.length < 60, 40),
+    mods: strs(o.mods, x => /^[a-z_]{3,24}$/.test(x), 8),
+    archive: o.archive === true,
+    guardians: strs(o.guardians, x => /^[a-z_]{3,24}$/.test(x), 16),
+    lore: strs(o.lore, x => /^[a-z]+:[a-z_:]{2,24}$/.test(x), 60),
+    marksGranted: o.marksGranted === true,
+  }; }
   return b;
 }
 /** What one finished run carries into the B22 save. `counters` are the sim's per-run mastery counters. */
-export interface B22RunResult { runId: string; mode: RunModeId; hero: HeroId; arena: ArenaId; party: 1 | 2; won: boolean; seconds: number; kills: number; level: number; score: number; cycle: number; counters: Record<string, number>; relics: string[]; branches: string[]; legends: string[]; bosses: string[]; challengeId?: string; storyChapter?: 1 | 2 | 3; chronicleId?: string; extracted?: boolean; practice?: boolean; /** B31B: a Living Fractures run; it never writes the ranked-style mode records */ living?: boolean; /** B55: the journey's facts (route = the three realms then the finale modifier) */ odyssey?: { route: string; mod: string | null; archive: boolean; guardians: string[]; lore: string[] } }
+export interface B22RunResult {
+  runId: string;
+  mode: RunModeId;
+  hero: HeroId;
+  arena: ArenaId;
+  party: 1 | 2;
+  won: boolean;
+  seconds: number;
+  kills: number;
+  level: number;
+  score: number;
+  cycle: number;
+  counters: Record<string, number>;
+  relics: string[];
+  branches: string[];
+  legends: string[];
+  bosses: string[];
+  challengeId?: string;
+  storyChapter?: 1 | 2 | 3;
+  chronicleId?: string;
+  extracted?: boolean;
+  practice?: boolean;
+  /** B31B: a Living Fractures run; it never writes the ranked-style mode records */ living?: boolean;
+  /** B55: the journey's facts (route = the three realms then the finale modifier) */ odyssey?: {
+    route: string;
+    mod: string | null;
+    archive: boolean;
+    guardians: string[];
+    lore: string[];
+  };
+}
 export interface B22Grant { /** B55: Marks to add exactly once (the first Odyssey victory), 0 otherwise */ odysseyMarks?: number; milestones: string[]; cosmetics: string[]; vexForms: number[]; story: number[]; /** chapters completed for the first time by this result */ chronicles: string[] }
 export const judgeMilestones = (counters: Record<string, number>, have: Record<string, true>): string[] => MILESTONES.filter(m => !have[m.id] && (counters[m.counter] ?? 0) >= m.goal).map(m => m.id);
 /** Applies a result exactly once per run id. A repeated id returns the same save and an empty grant. */
 export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save; grant: B22Grant } {
   const empty: B22Grant = { milestones: [], cosmetics: [], vexForms: [], story: [], chronicles: [] };
   if (!r.runId || prev.ledger.includes(r.runId) || r.practice) return { save: prev, grant: empty };
-  const s: B22Save = { ...prev, mastery: { ...prev.mastery }, owned: [...prev.owned], records: { ...prev.records }, challenges: { ...prev.challenges }, seen: { relics: [...prev.seen.relics], branches: [...prev.seen.branches], legends: [...prev.seen.legends], bosses: [...prev.seen.bosses] }, vexForms: [...prev.vexForms] as [boolean, boolean], story: { done: [...prev.story.done], seen: prev.story.seen }, chronicles: { ...prev.chronicles, done: [...prev.chronicles.done], seen: [...prev.chronicles.seen] }, ledger: [...prev.ledger, r.runId].slice(-LEDGER_KEEP) };
+  const s: B22Save = {
+    ...prev,
+    mastery: { ...prev.mastery },
+    owned: [...prev.owned],
+    records: { ...prev.records },
+    challenges: { ...prev.challenges },
+    seen: { relics: [...prev.seen.relics], branches: [...prev.seen.branches], legends: [...prev.seen.legends], bosses: [...prev.seen.bosses] },
+    vexForms: [...prev.vexForms] as [boolean, boolean],
+    story: { done: [...prev.story.done], seen: prev.story.seen },
+    chronicles: { ...prev.chronicles, done: [...prev.chronicles.done], seen: [...prev.chronicles.seen] },
+    ledger: [...prev.ledger, r.runId].slice(-LEDGER_KEEP),
+  };
   const grant: B22Grant = { milestones: [], cosmetics: [], vexForms: [], story: [], chronicles: [] };
   const k = recordKey(r.mode, r.hero, r.arena, r.party), x = { ...(s.records[k] ?? blankRecord()) };
   if (!r.living && r.mode !== 'odyssey') { x.runs++; if (r.won) x.wins++; x.bestSeconds = Math.max(x.bestSeconds, Math.floor(r.seconds)); x.bestScore = Math.max(x.bestScore, Math.floor(r.score)); x.bestKills = Math.max(x.bestKills, r.kills); x.bestCycle = Math.max(x.bestCycle, r.cycle); x.bestLevel = Math.max(x.bestLevel, r.level); s.records[k] = x; }
@@ -107,7 +172,22 @@ export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save;
     s.odyssey = o;
   }
   for (const id of odyCrests) if (isCosmeticId(id) && !s.owned.includes(id)) { s.owned.push(id); grant.cosmetics.push(id); }
-  const crest = r.mode === 'endless' && r.cycle >= 3 ? 'crest_endless' : r.mode === 'boss_rush' && r.won ? (r.bosses.includes('sovereign') ? 'crest_sovereign' : 'crest_boss_rush') : r.mode === 'fracture_expedition' && r.won ? 'crest_expedition' : r.mode === 'vex_trial' && r.won && r.storyChapter === 3 ? 'crest_vanguard' : r.mode === 'daily_challenge' && r.won ? 'crest_daily' : r.party === 2 && r.won ? 'crest_alliance' : '';
+  const crest =
+    r.mode === 'endless' && r.cycle >= 3
+      ? 'crest_endless'
+      : r.mode === 'boss_rush' && r.won
+        ? r.bosses.includes('sovereign')
+          ? 'crest_sovereign'
+          : 'crest_boss_rush'
+        : r.mode === 'fracture_expedition' && r.won
+          ? 'crest_expedition'
+          : r.mode === 'vex_trial' && r.won && r.storyChapter === 3
+            ? 'crest_vanguard'
+            : r.mode === 'daily_challenge' && r.won
+              ? 'crest_daily'
+              : r.party === 2 && r.won
+                ? 'crest_alliance'
+                : '';
   if (crest && isCosmeticId(crest) && !s.owned.includes(crest)) { s.owned.push(crest); grant.cosmetics.push(crest); }
   void COSMETICS; void chronicleOfPlan; return { save: s, grant };
 }

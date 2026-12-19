@@ -80,32 +80,193 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
   const crestFor = (t: Team) => (cos && t === mine && settings.emblem > 0 ? arArt(`cosm/emblem${settings.emblem % 4}.webp`) : crestArt(teams[t].crest));
   return (
     <div className="ar-match" data-testid="ar-match" data-phase={rv?.phase ?? 'loading'}>
-      <canvas ref={canvas} className="ar-canvas" aria-label="Match pitch" data-testid="ar-canvas"/>
-      {!ready && <div className="ar-loading" role="status"><div className="ar-spinner"/><b>Preparing the stadium…</b></div>}
-      {rv && <>
-        <header className="ar-board" aria-live="off" data-testid="ar-scoreboard">
-          <div className="ar-team" data-team="0" style={{ '--tc': tc(0) } as React.CSSProperties}><img src={crestFor(0)} alt="" width={34} height={34}/><span className="ar-tn">{teams[0].name}</span>{cos && mine === 0 && <img className="ar-pennant" src={arArt(`cosm/banner${settings.banner % 4}.webp`)} alt="" aria-hidden/>}<b className={`ar-sc ${bump[0] ? 'bump' : ''}`} data-testid="ar-score-0">{sc[0]}</b></div>
-          <div className="ar-clock" data-warn={warn ? 1 : 0}><time data-testid="ar-clock">{rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result' ? 'SHOOT-OUT' : session.cfg.noClock ? '∞' : clock}</time><small>{rv.ot ? 'OVERTIME' : subtitle ?? (session.cfg.practice ? 'PRACTICE' : session.cfg.cup ? 'FRACTURE CUP' : session.cfg.mode.toUpperCase())}</small></div>
-          <div className="ar-team" data-team="1" style={{ '--tc': tc(1) } as React.CSSProperties}><b className={`ar-sc ${bump[1] ? 'bump' : ''}`} data-testid="ar-score-1">{sc[1]}</b><span className="ar-tn">{teams[1].name}</span><img src={crestFor(1)} alt="" width={34} height={34}/>{cos && mine === 1 && <img className="ar-pennant" src={arArt(`cosm/banner${settings.banner % 4}.webp`)} alt="" aria-hidden/>}</div>
-        </header>
-        {rv.so && (rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result') && <Shootout rv={rv} tc={tc}/>}
-        <div className="ar-actions">
-          {!session.online && <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause"><Ic n="pause" size={18}/></button>}
-          <button className="ar-icon-btn" onClick={() => { audio?.sfx('ui'); onSettings(); if (!session.online) doPause(); }} aria-label="Options" title="Options"><Ic n="gear" size={19}/></button>
+      <canvas ref={canvas} className="ar-canvas" aria-label="Match pitch" data-testid="ar-canvas" />
+      {!ready && (
+        <div className="ar-loading" role="status">
+          <div className="ar-spinner" />
+          <b>Preparing the stadium…</b>
         </div>
-        <ul className="ar-feed" ref={feedRef} aria-live="polite">{session.feed.map(f => <li key={f.id} data-kind={f.kind} style={{ '--tc': f.team >= 0 ? tc(f.team as Team) : '#fff' } as React.CSSProperties}>{f.text}</li>)}</ul>
-        {local.map((seat, i) => rv.players[seat] && <Dock key={seat} p={rv.players[seat]} bindings={bindings} slot={i} count={local.length} tc={tc(rv.players[seat].team)} practiceNote={!!session.cfg.practice}/>)}
-        {cd > 0 && <div className="ar-count" key={`${rv.phase}${cd}`} data-testid="ar-countdown" aria-live="assertive">{cd}</div>}
-        {flash && <div className="ar-flash" key={flash.k} onAnimationEnd={() => setFlash(null)}>{flash.text}</div>}
-        {banner && (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && <>{cos && banner.ev.team === mine && !banner.ev.own && <img className="ar-celeb" src={arArt(`cosm/celeb${settings.celebration % 4}.webp`)} alt="" aria-hidden/>}<GoalBanner ev={banner.ev} players={rv.players} teams={teams} tc={tc}/></>}
-        {awake && <Awakening key={awake.k} a={awake} tc={tc(awake.team)} onDone={() => setAwake(null)}/>}
-        {rv.phase === 'replay' && <div className="ar-replay" data-testid="ar-replay" style={{ '--rp': session.replayProgress } as React.CSSProperties}><b>REPLAY</b>{session.lastGoal && <em data-testid="ar-replay-who">{session.lastGoal.own ? 'Own goal' : 'Goal'} · {rv.players[session.lastGoal.scorer]?.name ?? ''} · {fmtClock(session.lastGoal.time)}</em>}<i className="ar-replay-bar" aria-hidden/><button className="ar-btn quiet" onClick={() => { session.skip(); audio?.sfx('ui'); }} aria-label={`Skip the replay (${keyLabel(bindings.skip[0])})`}>Skip <kbd>{keyLabel(bindings.skip[0])}</kbd></button></div>}
-        {session.online && (session.lag > 0 || session.rtt > 0) && <div className="ar-net" data-bad={session.rtt > 180 ? 1 : 0}>{session.rtt} ms</div>}
-        {practice}
-      </>}
-      {rotate && <div className="ar-rotate" role="alert"><div className="ar-rot-icon" aria-hidden><Ic n="rotate" size={64}/></div><h2>Rotate your device</h2><p>Fracture Arena is played in landscape so the whole pitch stays visible.</p></div>}
-      {paused && !confirm && <div className="ar-scrim" role="dialog" aria-modal="true" aria-label="Paused"><div className="ar-modal ar-pausebox"><div className="ar-mbadge"><Ic n="pause" size={26}/></div><small className="ar-kicker">PAUSED</small><h2>Match paused</h2><p className="ar-dim">The clock, bots and replay are frozen.</p><div className="ar-stack"><Btn kind="primary" icon={<Ic n="play" size={16}/>} onClick={resume} autoFocus>Resume</Btn><Btn icon={<Ic n="gear" size={16}/>} onClick={() => { onSettings(); }}>Options &amp; controls</Btn><Btn kind="danger" icon={<Ic n="exit" size={16}/>} onClick={() => setConfirm(true)}>Quit match</Btn></div></div></div>}
-      {confirm && <div className="ar-scrim" role="alertdialog" aria-modal="true" aria-label="Quit match"><div className="ar-modal ar-pausebox warnbox"><div className="ar-mbadge warn"><Ic n="exit" size={26}/></div><small className="ar-kicker warn">LEAVE MATCH</small><h2>Quit this match?</h2><p className="ar-dim">{session.cfg.cup ? 'This fixture is not recorded as played. You can replay it from the cup screen.' : session.cfg.practice ? 'Practice is not recorded.' : 'An unfinished match is not recorded.'}</p><div className="ar-row ar-mrow"><Btn onClick={() => setConfirm(false)} autoFocus icon={<Ic n="play" size={16}/>}>Keep playing</Btn><Btn kind="danger" onClick={onQuit} icon={<Ic n="exit" size={16}/>}>Quit</Btn></div></div></div>}
+      )}
+      {rv && (
+        <>
+          <header className="ar-board" aria-live="off" data-testid="ar-scoreboard">
+            <div className="ar-team" data-team="0" style={{ '--tc': tc(0) } as React.CSSProperties}>
+              <img src={crestFor(0)} alt="" width={34} height={34} />
+              <span className="ar-tn">{teams[0].name}</span>
+              {cos && mine === 0 && <img className="ar-pennant" src={arArt(`cosm/banner${settings.banner % 4}.webp`)} alt="" aria-hidden />}
+              <b className={`ar-sc ${bump[0] ? 'bump' : ''}`} data-testid="ar-score-0">
+                {sc[0]}
+              </b>
+            </div>
+            <div className="ar-clock" data-warn={warn ? 1 : 0}>
+              <time data-testid="ar-clock">
+                {rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result' ? 'SHOOT-OUT' : session.cfg.noClock ? '∞' : clock}
+              </time>
+              <small>
+                {rv.ot ? 'OVERTIME' : (subtitle ?? (session.cfg.practice ? 'PRACTICE' : session.cfg.cup ? 'FRACTURE CUP' : session.cfg.mode.toUpperCase()))}
+              </small>
+            </div>
+            <div className="ar-team" data-team="1" style={{ '--tc': tc(1) } as React.CSSProperties}>
+              <b className={`ar-sc ${bump[1] ? 'bump' : ''}`} data-testid="ar-score-1">
+                {sc[1]}
+              </b>
+              <span className="ar-tn">{teams[1].name}</span>
+              <img src={crestFor(1)} alt="" width={34} height={34} />
+              {cos && mine === 1 && <img className="ar-pennant" src={arArt(`cosm/banner${settings.banner % 4}.webp`)} alt="" aria-hidden />}
+            </div>
+          </header>
+          {rv.so && (rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result') && <Shootout rv={rv} tc={tc} />}
+          <div className="ar-actions">
+            {!session.online && (
+              <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause">
+                <Ic n="pause" size={18} />
+              </button>
+            )}
+            <button
+              className="ar-icon-btn"
+              onClick={() => {
+                audio?.sfx('ui');
+                onSettings();
+                if (!session.online) doPause();
+              }}
+              aria-label="Options"
+              title="Options"
+            >
+              <Ic n="gear" size={19} />
+            </button>
+          </div>
+          <ul className="ar-feed" ref={feedRef} aria-live="polite">
+            {session.feed.map(f => (
+              <li key={f.id} data-kind={f.kind} style={{ '--tc': f.team >= 0 ? tc(f.team as Team) : '#fff' } as React.CSSProperties}>
+                {f.text}
+              </li>
+            ))}
+          </ul>
+          {local.map(
+            (seat, i) =>
+              rv.players[seat] && (
+                <Dock
+                  key={seat}
+                  p={rv.players[seat]}
+                  bindings={bindings}
+                  slot={i}
+                  count={local.length}
+                  tc={tc(rv.players[seat].team)}
+                  practiceNote={!!session.cfg.practice}
+                />
+              ),
+          )}
+          {cd > 0 && (
+            <div className="ar-count" key={`${rv.phase}${cd}`} data-testid="ar-countdown" aria-live="assertive">
+              {cd}
+            </div>
+          )}
+          {flash && (
+            <div className="ar-flash" key={flash.k} onAnimationEnd={() => setFlash(null)}>
+              {flash.text}
+            </div>
+          )}
+          {banner && (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && (
+            <>
+              {cos && banner.ev.team === mine && !banner.ev.own && (
+                <img className="ar-celeb" src={arArt(`cosm/celeb${settings.celebration % 4}.webp`)} alt="" aria-hidden />
+              )}
+              <GoalBanner ev={banner.ev} players={rv.players} teams={teams} tc={tc} />
+            </>
+          )}
+          {awake && <Awakening key={awake.k} a={awake} tc={tc(awake.team)} onDone={() => setAwake(null)} />}
+          {rv.phase === 'replay' && (
+            <div className="ar-replay" data-testid="ar-replay" style={{ '--rp': session.replayProgress } as React.CSSProperties}>
+              <b>REPLAY</b>
+              {session.lastGoal && (
+                <em data-testid="ar-replay-who">
+                  {session.lastGoal.own ? 'Own goal' : 'Goal'} · {rv.players[session.lastGoal.scorer]?.name ?? ''} · {fmtClock(session.lastGoal.time)}
+                </em>
+              )}
+              <i className="ar-replay-bar" aria-hidden />
+              <button
+                className="ar-btn quiet"
+                onClick={() => {
+                  session.skip();
+                  audio?.sfx('ui');
+                }}
+                aria-label={`Skip the replay (${keyLabel(bindings.skip[0])})`}
+              >
+                Skip <kbd>{keyLabel(bindings.skip[0])}</kbd>
+              </button>
+            </div>
+          )}
+          {session.online && (session.lag > 0 || session.rtt > 0) && (
+            <div className="ar-net" data-bad={session.rtt > 180 ? 1 : 0}>
+              {session.rtt} ms
+            </div>
+          )}
+          {practice}
+        </>
+      )}
+      {rotate && (
+        <div className="ar-rotate" role="alert">
+          <div className="ar-rot-icon" aria-hidden>
+            <Ic n="rotate" size={64} />
+          </div>
+          <h2>Rotate your device</h2>
+          <p>Fracture Arena is played in landscape so the whole pitch stays visible.</p>
+        </div>
+      )}
+      {paused && !confirm && (
+        <div className="ar-scrim" role="dialog" aria-modal="true" aria-label="Paused">
+          <div className="ar-modal ar-pausebox">
+            <div className="ar-mbadge">
+              <Ic n="pause" size={26} />
+            </div>
+            <small className="ar-kicker">PAUSED</small>
+            <h2>Match paused</h2>
+            <p className="ar-dim">The clock, bots and replay are frozen.</p>
+            <div className="ar-stack">
+              <Btn kind="primary" icon={<Ic n="play" size={16} />} onClick={resume} autoFocus>
+                Resume
+              </Btn>
+              <Btn
+                icon={<Ic n="gear" size={16} />}
+                onClick={() => {
+                  onSettings();
+                }}
+              >
+                Options &amp; controls
+              </Btn>
+              <Btn kind="danger" icon={<Ic n="exit" size={16} />} onClick={() => setConfirm(true)}>
+                Quit match
+              </Btn>
+            </div>
+          </div>
+        </div>
+      )}
+      {confirm && (
+        <div className="ar-scrim" role="alertdialog" aria-modal="true" aria-label="Quit match">
+          <div className="ar-modal ar-pausebox warnbox">
+            <div className="ar-mbadge warn">
+              <Ic n="exit" size={26} />
+            </div>
+            <small className="ar-kicker warn">LEAVE MATCH</small>
+            <h2>Quit this match?</h2>
+            <p className="ar-dim">
+              {session.cfg.cup
+                ? 'This fixture is not recorded as played. You can replay it from the cup screen.'
+                : session.cfg.practice
+                  ? 'Practice is not recorded.'
+                  : 'An unfinished match is not recorded.'}
+            </p>
+            <div className="ar-row ar-mrow">
+              <Btn onClick={() => setConfirm(false)} autoFocus icon={<Ic n="play" size={16} />}>
+                Keep playing
+              </Btn>
+              <Btn kind="danger" onClick={onQuit} icon={<Ic n="exit" size={16} />}>
+                Quit
+              </Btn>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -147,7 +308,23 @@ function Dock({ p, bindings, slot, count, tc, practiceNote }: { p: RView['player
       <div className="ar-dock-hero"><img src={portrait(p.hero, active ? p.form : 0)} alt="" width={54} height={54}/><div><b>{h.name}</b><small>{active ? h.forms[p.form].name : h.role}</small></div></div>
       <div className="ar-meter boost" data-low={p.energy < 20 ? 1 : 0} title="Boost energy"><i style={{ width: `${p.energy}%` }}/><span>BOOST {Math.round(p.energy)}</span></div>
       <div className="ar-abs">{h.abilities.map((a, i) => { const cd = i === 2 ? p.sigCd : p.abCd[i], total = a.cd, frac = Math.min(1, cd / total), short = p.energy < a.cost && cd <= 0; return (
-        <div key={a.id} className="ar-ab" data-ready={cd <= 0 && !short ? 1 : 0} data-short={short ? 1 : 0} title={`${a.name}: ${a.blurb} Cost ${a.cost} boost.`}><img src={abilityIcon(p.hero, i, a)} alt={a.name} width={44} height={44}/>{cd > 0 && <><i className="sweep" style={{ '--f': frac } as React.CSSProperties}/><em>{cd.toFixed(cd < 10 ? 1 : 0)}</em></>}<kbd>{keyLabel(keys[i])}</kbd><small>{a.cost}</small></div>
+        <div
+          key={a.id}
+          className="ar-ab"
+          data-ready={cd <= 0 && !short ? 1 : 0}
+          data-short={short ? 1 : 0}
+          title={`${a.name}: ${a.blurb} Cost ${a.cost} boost.`}
+        >
+          <img src={abilityIcon(p.hero, i, a)} alt={a.name} width={44} height={44} />
+          {cd > 0 && (
+            <>
+              <i className="sweep" style={{ '--f': frac } as React.CSSProperties} />
+              <em>{cd.toFixed(cd < 10 ? 1 : 0)}</em>
+            </>
+          )}
+          <kbd>{keyLabel(keys[i])}</kbd>
+          <small>{a.cost}</small>
+        </div>
       ); })}</div>
       <div className="ar-res" data-ready={ready ? 1 : 0} data-active={active ? 1 : 0}>
         <div className="bar"><i style={{ width: `${Math.min(100, p.resonance)}%` }}/>{h.forms.slice(1).map(f => <u key={f.id} style={{ left: `${f.threshold}%` }} data-hit={p.resonance >= f.threshold ? 1 : 0}/>)}</div>

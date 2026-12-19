@@ -1,4 +1,7 @@
-/** Primal Overdrive dragon, drawn as a living CONTOUR around Kai (not a pasted sprite): a tapered, translucent serpent body built every frame from a follow-the-leader chain, coiled round the hero in a perspective ellipse, with bright edge lines, dorsal spines and scale ticks. Only the head is ImageGen art (the approved per-form heads); it leads the chain, opens its jaws on strikes and lunges at real targets. Rear and front halves of the coil are drawn on two layers, so the body passes behind and in front of Kai. */
+/** Primal Overdrive dragon, drawn as a living CONTOUR around Kai (not a pasted sprite): a tapered, translucent serpent body built every frame from a
+ * follow-the-leader chain, coiled round the hero in a perspective ellipse, with bright edge lines, dorsal spines and scale ticks. Only the head is
+ * ImageGen art (the approved per-form heads); it leads the chain, opens its jaws on strikes and lunges at real targets. Rear and front halves of the
+ * coil are drawn on two layers, so the body passes behind and in front of Kai. */
 import Phaser from 'phaser';
 import { Ink } from './kai/ink';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
@@ -86,10 +89,30 @@ export class OverdriveDragon {
     if (st.whisk && !i.reduced) for (let k = 0; k < 2; k++) {
       const arr = this.wh[k], dir = k === 0 ? -1 : 1, hxw = hx - Math.cos(this.aim) * 6 * sc, hyw = hy + 2 * sc; if (arr.length === 0) for (let q = 0; q < 12; q++) arr.push(hxw, hyw);
       let ax = hxw, ay = hyw;
-      for (let q = 0; q < 6; q++) { const tgx2 = ax - Math.cos(this.aim + dir * 0.9) * 10 * sc + Math.sin(clock * 2 + q + k) * 1.5, tgy2 = ay + 4 * sc + dir * 3 * sc; const kk = Math.min(1, dt * (16 - q * 1.5)); arr[q * 2] += (tgx2 - arr[q * 2]) * kk; arr[q * 2 + 1] += (tgy2 - arr[q * 2 + 1]) * kk; this.front.line(KX.edge, ax, ay, arr[q * 2], arr[q * 2 + 1], 6 * sc, { tint: edgeC, a: 0.6 * alpha * (1 - q / 7) }); ax = arr[q * 2]; ay = arr[q * 2 + 1]; }
+      for (let q = 0; q < 6; q++) {
+        const tgx2 = ax - Math.cos(this.aim + dir * 0.9) * 10 * sc + Math.sin(clock * 2 + q + k) * 1.5,
+          tgy2 = ay + 4 * sc + dir * 3 * sc;
+        const kk = Math.min(1, dt * (16 - q * 1.5));
+        arr[q * 2] += (tgx2 - arr[q * 2]) * kk;
+        arr[q * 2 + 1] += (tgy2 - arr[q * 2 + 1]) * kk;
+        this.front.line(KX.edge, ax, ay, arr[q * 2], arr[q * 2 + 1], 6 * sc, { tint: edgeC, a: 0.6 * alpha * (1 - q / 7) });
+        ax = arr[q * 2];
+        ay = arr[q * 2 + 1];
+      }
     }
     if (st.bolts && !i.reduced) {
-      this.boltT -= dt; if (this.boltT <= 0) { this.boltT = 0.11; this.bolts = []; for (let q = 0; q < 2; q++) { const n = 2 + Math.floor(Math.random() * Math.max(1, vis - 4)), a = Math.random() * 6.28, pts = [this.px[n], this.py[n]]; for (let z = 1; z <= 3; z++) pts.push(pts[0] + Math.cos(a) * z * 11 * sc + (Math.random() - 0.5) * 8 * sc, pts[1] + Math.sin(a) * z * 8 * sc + (Math.random() - 0.5) * 8 * sc); this.bolts.push(pts); } }
+      this.boltT -= dt; if (this.boltT <= 0) {
+        this.boltT = 0.11;
+        this.bolts = [];
+        for (let q = 0; q < 2; q++) {
+          const n = 2 + Math.floor(Math.random() * Math.max(1, vis - 4)),
+            a = Math.random() * 6.28,
+            pts = [this.px[n], this.py[n]];
+          for (let z = 1; z <= 3; z++)
+            pts.push(pts[0] + Math.cos(a) * z * 11 * sc + (Math.random() - 0.5) * 8 * sc, pts[1] + Math.sin(a) * z * 8 * sc + (Math.random() - 0.5) * 8 * sc);
+          this.bolts.push(pts);
+        }
+      }
       for (const b of this.bolts) for (let z = 0; z < 3; z++) this.front.line(KX.bolt, b[z * 2], b[z * 2 + 1], b[z * 2 + 2], b[z * 2 + 3], 7 * sc, { tint: edgeC, a: 0.75 * alpha });
     }
     // ---- head (ImageGen art): leads the chain, mirrors to face its travel, opens the jaws on strikes

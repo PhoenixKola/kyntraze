@@ -97,7 +97,17 @@ export class KaiTranscend {
       }
     }
     // the faint space seams left by the releases
-    for (let i = this.seams.length - 1; i >= 0; i--) { const sm = this.seams[i]; sm.age += step; if (sm.age > 0.9) { this.seams.splice(i, 1); continue; } const f = 1 - sm.age / 0.9; this.floor.size(this.tex('seam'), sm.x, sm.y, sm.w, 14 * f + 2, { rot: sm.rot, blend: 'normal', a: 0.8 * f, depth: 3.52 }); this.floor.size(KX.edge, sm.x, sm.y, sm.w * 0.9, 3, { rot: sm.rot, tint: ST.hot, a: 0.5 * f, depth: 3.53 }); }
+    for (let i = this.seams.length - 1; i >= 0; i--) {
+      const sm = this.seams[i];
+      sm.age += step;
+      if (sm.age > 0.9) {
+        this.seams.splice(i, 1);
+        continue;
+      }
+      const f = 1 - sm.age / 0.9;
+      this.floor.size(this.tex('seam'), sm.x, sm.y, sm.w, 14 * f + 2, { rot: sm.rot, blend: 'normal', a: 0.8 * f, depth: 3.52 });
+      this.floor.size(KX.edge, sm.x, sm.y, sm.w * 0.9, 3, { rot: sm.rot, tint: ST.hot, a: 0.5 * f, depth: 3.53 });
+    }
     // Beat C/D: the incision. A platinum-black stream at its true half-width, braided edges, the cap at the legal endpoint; then it collapses to a hairline and fades.
     if (this.cut) {
       const c = this.cut; c.age += step; const hold = 0.16, life = Math.max(hold + 0.2, END - INC.at);

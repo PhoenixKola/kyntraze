@@ -30,17 +30,88 @@ export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void 
 export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; title: string; onClose: () => void }) {
   const levels = outcome.growth.filter(g => g.k === 'level'), learns = outcome.growth.filter(g => g.k === 'learn');
   const v = outcome.blackout ? 'lose' : outcome.fled ? 'flee' : outcome.won ? 'win' : 'lose', head = outcome.blackout ? 'You blacked out' : outcome.fled ? 'You got away' : outcome.won ? 'Victory' : 'Defeat';
-  return <Modal title={head} variant={v} kicker={outcome.won ? 'Battle won' : outcome.fled ? 'Escaped' : 'Battle lost'} onClose={onClose} actions={<Btn v="primary" onClick={onClose} data-pad-default data-testid="result-continue">Continue</Btn>}>
-    {outcome.blackout && <p className="bs-result-text">Your team was overwhelmed. You are carried back to the Haven sanctuary and healed. A tenth of your coins is lost in the scramble.</p>}
-    {outcome.fled && <p className="bs-result-text">You slipped away from {title} without a scratch.</p>}
-    {!outcome.won && !outcome.fled && !outcome.blackout && <p className="bs-result-text">{title} proved too strong this time. Heal up and try again.</p>}
-    {outcome.won && <>
-      <p className="bs-result-text">You won against <b>{title}</b>.</p>
-      <div className="bs-reward-row"><span className="bs-reward"><small>Experience</small><b>+{outcome.xp} XP</b></span><span className="bs-reward"><small>Coins</small><b><Coin n={outcome.coins}/></b></span></div>
-      {outcome.bound && <p className="bs-result-bound"><CreatureImg id={outcome.bound.species} className="mini"/><span><small>New companion</small><b>{nameOf(outcome.bound)}</b> {outcome.boundWhere === 'team' ? 'joined your team!' : outcome.boundWhere === 'storage' ? 'was sent to storage.' : 'could not be kept: everything is full.'}</span></p>}
-      {(levels.length > 0 || learns.length > 0) && <ul className="bs-result-list">{levels.map((g, k) => g.k === 'level' ? <li key={`l${k}`}><span className="up">▲</span>{nameOfUid(g.uid)} reached <b>Lv {g.level}</b></li> : null)}{learns.map((g, k) => g.k === 'learn' ? <li key={`n${k}`}><span className="up">✦</span>New technique learned{g.equipped ? '' : ' (kept in the Party screen)'}</li> : null)}</ul>}
-      {outcome.newMilestones.length > 0 && <div className="bs-ms-new">{outcome.newMilestones.map(id => <span key={id} className="bs-badge">✦ {MILESTONES.find(m => m.id === id)?.name}</span>)}</div>}</>}
-  </Modal>;
+  return (
+    <Modal
+      title={head}
+      variant={v}
+      kicker={outcome.won ? 'Battle won' : outcome.fled ? 'Escaped' : 'Battle lost'}
+      onClose={onClose}
+      actions={
+        <Btn v="primary" onClick={onClose} data-pad-default data-testid="result-continue">
+          Continue
+        </Btn>
+      }
+    >
+      {outcome.blackout && (
+        <p className="bs-result-text">
+          Your team was overwhelmed. You are carried back to the Haven sanctuary and healed. A tenth of your coins is lost in the scramble.
+        </p>
+      )}
+      {outcome.fled && <p className="bs-result-text">You slipped away from {title} without a scratch.</p>}
+      {!outcome.won && !outcome.fled && !outcome.blackout && <p className="bs-result-text">{title} proved too strong this time. Heal up and try again.</p>}
+      {outcome.won && (
+        <>
+          <p className="bs-result-text">
+            You won against <b>{title}</b>.
+          </p>
+          <div className="bs-reward-row">
+            <span className="bs-reward">
+              <small>Experience</small>
+              <b>+{outcome.xp} XP</b>
+            </span>
+            <span className="bs-reward">
+              <small>Coins</small>
+              <b>
+                <Coin n={outcome.coins} />
+              </b>
+            </span>
+          </div>
+          {outcome.bound && (
+            <p className="bs-result-bound">
+              <CreatureImg id={outcome.bound.species} className="mini" />
+              <span>
+                <small>New companion</small>
+                <b>{nameOf(outcome.bound)}</b>{' '}
+                {outcome.boundWhere === 'team'
+                  ? 'joined your team!'
+                  : outcome.boundWhere === 'storage'
+                    ? 'was sent to storage.'
+                    : 'could not be kept: everything is full.'}
+              </span>
+            </p>
+          )}
+          {(levels.length > 0 || learns.length > 0) && (
+            <ul className="bs-result-list">
+              {levels.map((g, k) =>
+                g.k === 'level' ? (
+                  <li key={`l${k}`}>
+                    <span className="up">▲</span>
+                    {nameOfUid(g.uid)} reached <b>Lv {g.level}</b>
+                  </li>
+                ) : null,
+              )}
+              {learns.map((g, k) =>
+                g.k === 'learn' ? (
+                  <li key={`n${k}`}>
+                    <span className="up">✦</span>New technique learned{g.equipped ? '' : ' (kept in the Party screen)'}
+                  </li>
+                ) : null,
+              )}
+            </ul>
+          )}
+          {outcome.newMilestones.length > 0 && (
+            <div className="bs-ms-new">
+              {outcome.newMilestones.map(id => (
+                <span key={id} className="bs-badge">
+                  ✦ {MILESTONES.find(m => m.id === id)?.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </Modal>
+  );
 }
 let uidNames: Record<string, string> = {};
 export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); };
@@ -57,14 +128,67 @@ export function EvolutionScene({ from, to, still, onCommit, onDone }: { from: st
     setStage('charge'); at(1200, () => setStage('morph')); at(2800, () => { setStage('burst'); sfx('level'); }); at(3200, () => setStage('done')); at(5400, () => onDone(true));
   };
   const showTo = stage === 'burst' || stage === 'done';
-  return <div className={`bs-evo stage-${stage} ${still ? 'still' : ''}`} role="dialog" aria-label="Evolution" data-testid="bs-evo" data-stage={stage} style={{ ['--evo' as string]: AFF_COLOR[SPECIES_BY_ID[to].aff] }}><div className="bs-evo-rays"/>
-    <div className="bs-evo-stage">
-      {!showTo && <CreatureImg id={from} className="evo-from big"/>}
-      {stage === 'morph' && <CreatureImg id={to} className="evo-to big"/>}
-      {showTo && (still ? <CreatureImg id={to} className="evo-new big"/> : <RigCreature id={to} url={creatureUrl(to)} alt={SPECIES_BY_ID[to].name} facing="right" className="bs-creature evo-new big" action={stage === 'done' ? 'cast' : 'idle'} motion={motionOf(to, SPECIES_BY_ID[to].family)} still={false}/>)}
-      {stage === 'burst' && <div className="bs-evo-burst" aria-hidden><span/><span/></div>}
+  return (
+    <div
+      className={`bs-evo stage-${stage} ${still ? 'still' : ''}`}
+      role="dialog"
+      aria-label="Evolution"
+      data-testid="bs-evo"
+      data-stage={stage}
+      style={{ ['--evo' as string]: AFF_COLOR[SPECIES_BY_ID[to].aff] }}
+    >
+      <div className="bs-evo-rays" />
+      <div className="bs-evo-stage">
+        {!showTo && <CreatureImg id={from} className="evo-from big" />}
+        {stage === 'morph' && <CreatureImg id={to} className="evo-to big" />}
+        {showTo &&
+          (still ? (
+            <CreatureImg id={to} className="evo-new big" />
+          ) : (
+            <RigCreature
+              id={to}
+              url={creatureUrl(to)}
+              alt={SPECIES_BY_ID[to].name}
+              facing="right"
+              className="bs-creature evo-new big"
+              action={stage === 'done' ? 'cast' : 'idle'}
+              motion={motionOf(to, SPECIES_BY_ID[to].family)}
+              still={false}
+            />
+          ))}
+        {stage === 'burst' && (
+          <div className="bs-evo-burst" aria-hidden>
+            <span />
+            <span />
+          </div>
+        )}
+      </div>
+      <div className="bs-evo-box">
+        {stage === 'ask' ? (
+          <>
+            <p className="bs-evo-kicker">Evolution</p>
+            <div className="bs-evo-pair" aria-hidden>
+              <CreatureImg id={from} className="mini" />
+              <i />
+              <CreatureImg id={to} className="mini shade" />
+            </div>
+            <h2>{SPECIES_BY_ID[from].name} is ready to evolve</h2>
+            <p>into {SPECIES_BY_ID[to].name}. You can also wait and evolve later from the Party screen.</p>
+            <div className="bs-row-end">
+              <Btn onClick={() => onDone(false)} data-testid="evo-wait">
+                Not yet
+              </Btn>
+              <Btn v="primary" onClick={go} data-pad-default data-testid="evo-go">
+                Evolve
+              </Btn>
+            </div>
+          </>
+        ) : (
+          <h2 role="status">{stage === 'done' ? `It became ${SPECIES_BY_ID[to].name}!` : `${SPECIES_BY_ID[from].name} is evolving…`}</h2>
+        )}
+      </div>
     </div>
-    <div className="bs-evo-box">{stage === 'ask' ? <><p className="bs-evo-kicker">Evolution</p><div className="bs-evo-pair" aria-hidden><CreatureImg id={from} className="mini"/><i/><CreatureImg id={to} className="mini shade"/></div><h2>{SPECIES_BY_ID[from].name} is ready to evolve</h2><p>into {SPECIES_BY_ID[to].name}. You can also wait and evolve later from the Party screen.</p><div className="bs-row-end"><Btn onClick={() => onDone(false)} data-testid="evo-wait">Not yet</Btn><Btn v="primary" onClick={go} data-pad-default data-testid="evo-go">Evolve</Btn></div></> : <h2 role="status">{stage === 'done' ? `It became ${SPECIES_BY_ID[to].name}!` : `${SPECIES_BY_ID[from].name} is evolving…`}</h2>}</div></div>;
+  );
 }
 
 export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
@@ -72,11 +196,63 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: 
   const buy = (id: string) => edit(j => { const p = ITEM[id].price; if (j.coins >= p) { j.coins -= p; addItem(j, id, 1); sfx('ui'); } });
   const sell = (id: string) => edit(j => { if ((j.items[id] ?? 0) > 0) { j.items[id]--; if (j.items[id] <= 0) delete j.items[id]; j.coins += Math.floor(ITEM[id].price / 2); sfx('ui'); } });
   const sellable = ITEMS.filter(i => (journal.items[i.id] ?? 0) > 0 && i.price > 0);
-  return <Modal title="Brindle’s Supplies" wide onClose={onClose} actions={<><Coin n={journal.coins}/><Btn onClick={onClose} data-pad-cancel data-testid="shop-close">Leave</Btn></>}>
-    <div className="bs-tabs mini" role="tablist"><button type="button" role="tab" aria-selected={tab === 'buy'} className={tab === 'buy' ? 'on' : ''} onClick={() => setTab('buy')}>Buy</button><button type="button" role="tab" aria-selected={tab === 'sell'} className={tab === 'sell' ? 'on' : ''} onClick={() => setTab('sell')}>Sell</button></div>
-    <ul className="bs-shop" data-testid="shop-list">{(tab === 'buy' ? SHOP_STOCK.map(id => ITEM[id]) : sellable).map(it => <li key={it.id}><span className="bs-shop-ico"><img src={bArt(`ui/item_${it.id}.webp`)} alt="" draggable={false} onError={e => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }}/></span><span className="bs-shop-t"><b>{it.name}</b><small>{it.text}</small></span><em className="bs-shop-own" title="You own">Owned <b>{journal.items[it.id] ?? 0}</b></em>
-      {tab === 'buy' ? <Btn v="primary" onClick={() => buy(it.id)} why={journal.coins < it.price ? 'Not enough coins.' : undefined} data-testid={`buy-${it.id}`}><Coin n={it.price}/></Btn> : <Btn onClick={() => sell(it.id)} data-testid={`sell-${it.id}`}>Sell <Coin n={Math.floor(it.price / 2)}/></Btn>}</li>)}{tab === 'sell' && !sellable.length && <p className="bs-note">Nothing to sell.</p>}</ul>
-  </Modal>;
+  return (
+    <Modal
+      title="Brindle’s Supplies"
+      wide
+      onClose={onClose}
+      actions={
+        <>
+          <Coin n={journal.coins} />
+          <Btn onClick={onClose} data-pad-cancel data-testid="shop-close">
+            Leave
+          </Btn>
+        </>
+      }
+    >
+      <div className="bs-tabs mini" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'buy'} className={tab === 'buy' ? 'on' : ''} onClick={() => setTab('buy')}>
+          Buy
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'sell'} className={tab === 'sell' ? 'on' : ''} onClick={() => setTab('sell')}>
+          Sell
+        </button>
+      </div>
+      <ul className="bs-shop" data-testid="shop-list">
+        {(tab === 'buy' ? SHOP_STOCK.map(id => ITEM[id]) : sellable).map(it => (
+          <li key={it.id}>
+            <span className="bs-shop-ico">
+              <img
+                src={bArt(`ui/item_${it.id}.webp`)}
+                alt=""
+                draggable={false}
+                onError={e => {
+                  (e.target as HTMLImageElement).style.visibility = 'hidden';
+                }}
+              />
+            </span>
+            <span className="bs-shop-t">
+              <b>{it.name}</b>
+              <small>{it.text}</small>
+            </span>
+            <em className="bs-shop-own" title="You own">
+              Owned <b>{journal.items[it.id] ?? 0}</b>
+            </em>
+            {tab === 'buy' ? (
+              <Btn v="primary" onClick={() => buy(it.id)} why={journal.coins < it.price ? 'Not enough coins.' : undefined} data-testid={`buy-${it.id}`}>
+                <Coin n={it.price} />
+              </Btn>
+            ) : (
+              <Btn onClick={() => sell(it.id)} data-testid={`sell-${it.id}`}>
+                Sell <Coin n={Math.floor(it.price / 2)} />
+              </Btn>
+            )}
+          </li>
+        ))}
+        {tab === 'sell' && !sellable.length && <p className="bs-note">Nothing to sell.</p>}
+      </ul>
+    </Modal>
+  );
 }
 
 export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
@@ -91,18 +267,113 @@ export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: 
 
 export function OptionsPanel({ options, onChange, onClose, onExport, onImport, onReset, unlockAll }: { options: Options; onChange: (o: Options) => void; onClose: () => void; onExport: () => void; onImport: (t: string) => boolean; onReset: () => void; unlockAll: boolean }) {
   const [msg, setMsg] = useState(''), [confirm, setConfirm] = useState(false), file = useRef<HTMLInputElement>(null); const set = <K extends keyof Options>(k: K, v: Options[K]) => onChange({ ...options, [k]: v });
-  return <Modal title="Options" wide onClose={onClose} actions={<Btn v="primary" onClick={onClose} data-pad-default data-testid="options-close">Done</Btn>}>
-    <div className="bs-opts">
-      <label><span>Music</span><input type="range" min={0} max={1} step={0.05} value={options.music} onChange={e => set('music', Number(e.target.value))} aria-label="Music volume"/></label>
-      <label><span>Effects</span><input type="range" min={0} max={1} step={0.05} value={options.sfx} onChange={e => set('sfx', Number(e.target.value))} aria-label="Effects volume"/></label>
-      <label className="chk"><input type="checkbox" checked={options.reducedMotion} onChange={e => set('reducedMotion', e.target.checked)}/><span>Reduced motion<small>Shorter, calmer animations and no bobbing</small></span></label>
-      <label className="chk"><input type="checkbox" checked={options.highContrast} onChange={e => set('highContrast', e.target.checked)}/><span>High contrast<small>Stronger borders and darker text panels</small></span></label>
-      <label className="chk"><input type="checkbox" checked={options.textSize === 'large'} onChange={e => set('textSize', e.target.checked ? 'large' : 'normal')}/><span>Large text</span></label>
-      <label className="chk"><input type="checkbox" checked={options.battleSpeed === 2} onChange={e => set('battleSpeed', e.target.checked ? 2 : 1)}/><span>Fast battle animations</span></label>
-      <label className="chk"><input type="checkbox" checked={options.battleHints} onChange={e => set('battleHints', e.target.checked)}/><span>Battle hints<small>Show advantage tags on techniques</small></span></label>
-      <div className="bs-opts-save"><h4>Journal data{unlockAll ? ' (test journal)' : ''}</h4><div className="bs-row"><Btn onClick={onExport}>Export</Btn><Btn onClick={() => file.current?.click()}>Import</Btn><Btn v="danger" onClick={() => setConfirm(true)}>Erase journal</Btn><input ref={file} type="file" accept="application/json,.json" hidden onChange={async e => { const f = e.target.files?.[0]; if (f) setMsg(onImport(await f.text()) ? 'Journal imported.' : 'That file is not a valid Fracture Beasts journal.'); e.target.value = ''; }}/></div>{msg && <p className="bs-note" role="status">{msg}</p>}</div>
-    </div>
-    {confirm && <Modal title="Erase this journal?" onClose={() => setConfirm(false)} actions={<><Btn onClick={() => setConfirm(false)} data-pad-default>Keep</Btn><Btn v="danger" onClick={() => { onReset(); setConfirm(false); }} data-testid="erase-confirm">Erase for good</Btn></>}><p>Every creature and all progress in this journal will be deleted.</p></Modal>}
-  </Modal>;
+  return (
+    <Modal
+      title="Options"
+      wide
+      onClose={onClose}
+      actions={
+        <Btn v="primary" onClick={onClose} data-pad-default data-testid="options-close">
+          Done
+        </Btn>
+      }
+    >
+      <div className="bs-opts">
+        <label>
+          <span>Music</span>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={options.music}
+            onChange={e => set('music', Number(e.target.value))}
+            aria-label="Music volume"
+          />
+        </label>
+        <label>
+          <span>Effects</span>
+          <input type="range" min={0} max={1} step={0.05} value={options.sfx} onChange={e => set('sfx', Number(e.target.value))} aria-label="Effects volume" />
+        </label>
+        <label className="chk">
+          <input type="checkbox" checked={options.reducedMotion} onChange={e => set('reducedMotion', e.target.checked)} />
+          <span>
+            Reduced motion<small>Shorter, calmer animations and no bobbing</small>
+          </span>
+        </label>
+        <label className="chk">
+          <input type="checkbox" checked={options.highContrast} onChange={e => set('highContrast', e.target.checked)} />
+          <span>
+            High contrast<small>Stronger borders and darker text panels</small>
+          </span>
+        </label>
+        <label className="chk">
+          <input type="checkbox" checked={options.textSize === 'large'} onChange={e => set('textSize', e.target.checked ? 'large' : 'normal')} />
+          <span>Large text</span>
+        </label>
+        <label className="chk">
+          <input type="checkbox" checked={options.battleSpeed === 2} onChange={e => set('battleSpeed', e.target.checked ? 2 : 1)} />
+          <span>Fast battle animations</span>
+        </label>
+        <label className="chk">
+          <input type="checkbox" checked={options.battleHints} onChange={e => set('battleHints', e.target.checked)} />
+          <span>
+            Battle hints<small>Show advantage tags on techniques</small>
+          </span>
+        </label>
+        <div className="bs-opts-save">
+          <h4>Journal data{unlockAll ? ' (test journal)' : ''}</h4>
+          <div className="bs-row">
+            <Btn onClick={onExport}>Export</Btn>
+            <Btn onClick={() => file.current?.click()}>Import</Btn>
+            <Btn v="danger" onClick={() => setConfirm(true)}>
+              Erase journal
+            </Btn>
+            <input
+              ref={file}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={async e => {
+                const f = e.target.files?.[0];
+                if (f) setMsg(onImport(await f.text()) ? 'Journal imported.' : 'That file is not a valid Fracture Beasts journal.');
+                e.target.value = '';
+              }}
+            />
+          </div>
+          {msg && (
+            <p className="bs-note" role="status">
+              {msg}
+            </p>
+          )}
+        </div>
+      </div>
+      {confirm && (
+        <Modal
+          title="Erase this journal?"
+          onClose={() => setConfirm(false)}
+          actions={
+            <>
+              <Btn onClick={() => setConfirm(false)} data-pad-default>
+                Keep
+              </Btn>
+              <Btn
+                v="danger"
+                onClick={() => {
+                  onReset();
+                  setConfirm(false);
+                }}
+                data-testid="erase-confirm"
+              >
+                Erase for good
+              </Btn>
+            </>
+          }
+        >
+          <p>Every creature and all progress in this journal will be deleted.</p>
+        </Modal>
+      )}
+    </Modal>
+  );
 }
 export { Panel };

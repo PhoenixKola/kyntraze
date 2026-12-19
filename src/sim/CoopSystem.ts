@@ -1,4 +1,8 @@
-/** B22.6 Fracture Alliance: two REAL fighters in ONE authoritative simulation. Each fighter is a Slot holding its own player, hero, hx, cast, mods, upgrade stacks, B22 block and input edges. The sim keeps every system single-player-shaped by swapping the active slot into the GameState fields (a pointer swap, never a copy) while it runs a per-player step; shared systems (enemies, shots, hazards, pickups, the plan) run once. Enemies pick the nearest standing fighter; every hit, hazard and shot is tested against each fighter; XP is shared and each fighter chooses their own upgrades in a queue; a downed fighter can be revived by the partner. Solo runs never create a party and take the unchanged code path. */
+/** B22.6 Fracture Alliance: two REAL fighters in ONE authoritative simulation. Each fighter is a Slot holding its own player, hero, hx, cast, mods,
+ * upgrade stacks, B22 block and input edges. The sim keeps every system single-player-shaped by swapping the active slot into the GameState fields (a
+ * pointer swap, never a copy) while it runs a per-player step; shared systems (enemies, shots, hazards, pickups, the plan) run once. Enemies pick the
+ * nearest standing fighter; every hit, hazard and shot is tested against each fighter; XP is shared and each fighter chooses their own upgrades in a
+ * queue; a downed fighter can be revived by the partner. Solo runs never create a party and take the unchanged code path. */
 import { clearMasteryTransient } from './mastery/hooks';
 import type { GameState, InputState } from './GameState';
 import { makeState } from './GameState';
@@ -10,9 +14,86 @@ import type { Enemy } from './GameState';
 import { xpThreshold } from './GameState';
 import { lfMul } from './lfHooks';
 
-export const SLOT_KEYS = ['mastery', 'player', 'hero', 'hx', 'cast', 'sphere', 'mods', 'upgradeStacks', 'aim', 'eHeld', 'b22', 'heroFormUnlocked', 'heroFormUnlockedNow', 'heroFormSeen', 'formSeen', 'earnedStage', 'earnedNow', 'renF2', 'renF2Now', 'renSeen2', 'soraF2', 'soraF2Now', 'soraSeen2', 'vexSeen', 'run', 'echoes', 'blasts', 'apexUnlocked', 'apexUnlockedNow', 'cometUnlocked', 'cometUnlockedNow', 'levelUpAt', 'fam', 'apexSeen', 'cometSeen', 'apexGate', 'sigHeld', 'flyHeld'] as const;
+export const SLOT_KEYS = [
+  'mastery',
+  'player',
+  'hero',
+  'hx',
+  'cast',
+  'sphere',
+  'mods',
+  'upgradeStacks',
+  'aim',
+  'eHeld',
+  'b22',
+  'heroFormUnlocked',
+  'heroFormUnlockedNow',
+  'heroFormSeen',
+  'formSeen',
+  'earnedStage',
+  'earnedNow',
+  'renF2',
+  'renF2Now',
+  'renSeen2',
+  'soraF2',
+  'soraF2Now',
+  'soraSeen2',
+  'vexSeen',
+  'run',
+  'echoes',
+  'blasts',
+  'apexUnlocked',
+  'apexUnlockedNow',
+  'cometUnlocked',
+  'cometUnlockedNow',
+  'levelUpAt',
+  'fam',
+  'apexSeen',
+  'cometSeen',
+  'apexGate',
+  'sigHeld',
+  'flyHeld',
+] as const;
 /** Everything else in GameState belongs to the run, not to one fighter. Every key is in exactly one of the two lists (checked below). */
-export const SHARED_KEYS = ['seed', 'rhythm', 'time', 'phase', 'kills', 'enemies', 'pickups', 'impacts', 'reviveAt', 'lastBossDefeatAt', 'announce', 'bossReward', 'rewardAt', 'rewardPick', 'victoryAt', 'upgradeOffers', 'nextId', 'castSeq', 'spawnTimer', 'nextFlanker', 'abilityEvents', 'enemyShots', 'enemyEvents', 'arenaId', 'arenaHazard', 'hazards', 'encounter', 'plan', 'party', 'bossesDefeated', 'lastHit', 'nem', 'odyssey', 'lf', 'lastHazardOwner', 'cinema', 'selector'] as const;
+export const SHARED_KEYS = [
+  'seed',
+  'rhythm',
+  'time',
+  'phase',
+  'kills',
+  'enemies',
+  'pickups',
+  'impacts',
+  'reviveAt',
+  'lastBossDefeatAt',
+  'announce',
+  'bossReward',
+  'rewardAt',
+  'rewardPick',
+  'victoryAt',
+  'upgradeOffers',
+  'nextId',
+  'castSeq',
+  'spawnTimer',
+  'nextFlanker',
+  'abilityEvents',
+  'enemyShots',
+  'enemyEvents',
+  'arenaId',
+  'arenaHazard',
+  'hazards',
+  'encounter',
+  'plan',
+  'party',
+  'bossesDefeated',
+  'lastHit',
+  'nem',
+  'odyssey',
+  'lf',
+  'lastHazardOwner',
+  'cinema',
+  'selector',
+] as const;
 type Classified = (typeof SLOT_KEYS)[number] | (typeof SHARED_KEYS)[number];
 type Unclassified = Exclude<keyof GameState, Classified>;
 type BothLists = Extract<(typeof SLOT_KEYS)[number], (typeof SHARED_KEYS)[number]>;

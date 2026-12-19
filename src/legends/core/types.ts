@@ -115,7 +115,28 @@ export type Action =
 /** The public board as it stood when an event happened: safe for either player. `def` is the card whose stats and art the unit shows now. */
 export interface SnapUnit extends Unit { def: string; attack: number; health: number; maxHealth: number }
 export interface SnapPve { boss: string; name: string; phase: number; phases: number; passive: string | null; nextAt: number | null }
-export interface Snap { pve?: SnapPve; round: number; phase: Phase; priority: Side; token: Side; tokenUsed: boolean; stack: StackItem[]; attack: Attack | null; players: { core: number; energy: number; maxEnergy: number; reserve: number; handCount: number; deckCount: number; field: CardInst | null; units: (SnapUnit | null)[]; fused: { slot: number; card: string; champion: number; until: number } | null; fusedOnce: string[] }[] }
+export interface Snap {
+  pve?: SnapPve;
+  round: number;
+  phase: Phase;
+  priority: Side;
+  token: Side;
+  tokenUsed: boolean;
+  stack: StackItem[];
+  attack: Attack | null;
+  players: {
+    core: number;
+    energy: number;
+    maxEnergy: number;
+    reserve: number;
+    handCount: number;
+    deckCount: number;
+    field: CardInst | null;
+    units: (SnapUnit | null)[];
+    fused: { slot: number; card: string; champion: number; until: number } | null;
+    fusedOnce: string[];
+  }[];
+}
 export interface Clash { attacker: number; blocker: number | null; toBlocker: number; toAttacker: number; toCore: number }
 export type EventBody =
   | { type: 'start'; first: Side }

@@ -15,7 +15,36 @@ export function Roster({ profile, onApply, joined = HERO_IDS, leader, onLead }: 
   const floor = xpFor(level), ceil = xpFor(Math.min(LEVEL_CAP, level + 1)), share = level >= LEVEL_CAP ? 1 : (state.xp - floor) / (ceil - floor);
   const rows: [string, number, number | null][] = [['HP', now.maxHp, then?.maxHp ?? null], ['ATK', now.stats.atk, then?.stats.atk ?? null], ['POW', now.stats.pow, then?.stats.pow ?? null], ['DEF', now.stats.def, then?.stats.def ?? null], ['SPD', now.stats.spd, then?.stats.spd ?? null], ['CRIT %', Math.round(now.stats.crit * 100), then ? Math.round(then.stats.crit * 100) : null]];
   return <section className="tx-roster" aria-label="Party">
-    <nav aria-label="Heroes">{joined.map(id => { const s = profile.heroes[id]; return <button key={id} type="button" className={hero === id ? 'on' : ''} onClick={() => { setHero(id); setLook(null); }} data-testid={`tx-roster-${id}`}><img src={portraitUrl(id, 0)} alt=""/><span><b>{HEROES[id].name}{leader === id && <i className="crown" title="Leads the party">♛</i>}</b><small>Lv {levelOf(profile, id)} · {HEROES[id].role}</small><i className={`hpbar ${s.ko ? 'ko' : ''}`}><u style={{ width: `${s.ko ? 0 : Math.max(1, Math.round(s.hp * 100))}%` }}/></i></span></button>; })}</nav>
+    <nav aria-label="Heroes">{joined.map(id => { const s = profile.heroes[id]; return (
+      <button
+        key={id}
+        type="button"
+        className={hero === id ? 'on' : ''}
+        onClick={() => {
+          setHero(id);
+          setLook(null);
+        }}
+        data-testid={`tx-roster-${id}`}
+      >
+        <img src={portraitUrl(id, 0)} alt="" />
+        <span>
+          <b>
+            {HEROES[id].name}
+            {leader === id && (
+              <i className="crown" title="Leads the party">
+                ♛
+              </i>
+            )}
+          </b>
+          <small>
+            Lv {levelOf(profile, id)} · {HEROES[id].role}
+          </small>
+          <i className={`hpbar ${s.ko ? 'ko' : ''}`}>
+            <u style={{ width: `${s.ko ? 0 : Math.max(1, Math.round(s.hp * 100))}%` }} />
+          </i>
+        </span>
+      </button>
+    ); })}</nav>
     <div className="tx-sheet" data-testid="tx-sheet">
       <header><IdleSprite hero={hero} form={forms[forms.length - 1]}/><div className="id"><h2>{def.name}{leader === hero && <span className="leads">Leader</span>}</h2><p className="role"><span>{def.title}</span><span>{def.role}</span></p>
         <div className="lvrow"><p className="lv" data-testid="tx-level">Level {level}</p><small>{level >= LEVEL_CAP ? 'Level cap' : `${state.xp - floor} / ${ceil - floor} XP to level ${level + 1}`}</small></div><div className="tx-xp" role="progressbar" aria-label="Experience" aria-valuenow={state.xp}><i style={{ width: `${Math.round(share * 100)}%` }}/></div>

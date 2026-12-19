@@ -18,7 +18,25 @@ function creature(x: unknown): Creature | null {
   const r = rec(x); const sp = typeof r.species === 'string' ? SPECIES_BY_ID[r.species] : null; if (!sp || typeof r.uid !== 'string') return null;
   const known = Array.isArray(r.known) ? r.known.filter((m): m is string => typeof m === 'string' && !!MOVE[m]) : []; const moves = (Array.isArray(r.moves) ? r.moves : []).filter((m): m is string => typeof m === 'string' && known.includes(m)).slice(0, 4);
   if (!moves.length) return null;
-  return { uid: r.uid.slice(0, 16), species: sp.id, nick: typeof r.nick === 'string' ? r.nick.slice(0, 14) : '', level: Math.round(num(r.level, 1, 30, 1)), xp: Math.round(num(r.xp, 0, 1e6, 0)), bond: Math.round(num(r.bond, 0, 100, 0)), hp: Math.round(num(r.hp, 0, 9999, 1)), moves, known, fav: bool(r.fav, false), lock: bool(r.lock, false), caught: (ZONES as string[]).includes(r.caught as string) || r.caught === 'gift' || r.caught === 'starter' || r.caught === 'trial' ? r.caught as Creature['caught'] : 'haven', evoReady: bool(r.evoReady, false), deferred: bool(r.deferred, false) };
+  return {
+    uid: r.uid.slice(0, 16),
+    species: sp.id,
+    nick: typeof r.nick === 'string' ? r.nick.slice(0, 14) : '',
+    level: Math.round(num(r.level, 1, 30, 1)),
+    xp: Math.round(num(r.xp, 0, 1e6, 0)),
+    bond: Math.round(num(r.bond, 0, 100, 0)),
+    hp: Math.round(num(r.hp, 0, 9999, 1)),
+    moves,
+    known,
+    fav: bool(r.fav, false),
+    lock: bool(r.lock, false),
+    caught:
+      (ZONES as string[]).includes(r.caught as string) || r.caught === 'gift' || r.caught === 'starter' || r.caught === 'trial'
+        ? (r.caught as Creature['caught'])
+        : 'haven',
+    evoReady: bool(r.evoReady, false),
+    deferred: bool(r.deferred, false),
+  };
 }
 const numMap = (x: unknown, max = 9999): Record<string, number> => { const o: Record<string, number> = {}; for (const [k, v] of Object.entries(rec(x)).slice(0, 200)) if (typeof v === 'number' && Number.isFinite(v)) o[k.slice(0, 40)] = Math.min(max, Math.max(0, Math.floor(v))); return o; };
 const strs = (x: unknown, n = 200): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string').slice(0, n).map(s => s.slice(0, 40)) : []);

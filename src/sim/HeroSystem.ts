@@ -451,7 +451,9 @@ function updateBolts(s: GameState, dt: number) {
   for (const b of bolts) {
     b.ttl -= dt; if (b.ttl <= 0) continue;
     const locked = b.lock !== undefined ? s.enemies.find(e => e.id === b.lock && alive(e) && !b.hits.includes(e.id)) : undefined;
-    if (locked) { const sp = Math.hypot(b.vx, b.vy), want = Math.atan2(locked.y - b.y, locked.x - b.x), cur = Math.atan2(b.vy, b.vx); let da = want - cur; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; const a = cur + clamp(da, -16 * dt, 16 * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }   // an aimed needle chases its own target (turn rate capped), so it cannot slip past a moving foe
+    if (locked) { const sp = Math.hypot(b.vx, b.vy),
+      want = Math.atan2(locked.y - b.y, locked.x - b.x),
+      cur = Math.atan2(b.vy, b.vx); let da = want - cur; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; const a = cur + clamp(da, -16 * dt, 16 * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }   // an aimed needle chases its own target (turn rate capped), so it cannot slip past a moving foe
     else if (b.homing > 0) {   // gentle steering toward the nearest enemy ahead, speed unchanged
       let best: Enemy | null = null, bd = 260 * 260; const sp = Math.hypot(b.vx, b.vy);
       for (const e of s.enemies) { if (!alive(e) || b.hits.includes(e.id)) continue; const dx = e.x - b.x, dy = e.y - b.y, d2 = dx * dx + dy * dy; if (d2 < bd && (dx * b.vx + dy * b.vy) > 0) { bd = d2; best = e; } }
@@ -509,6 +511,25 @@ export function cancelHero(s: GameState) {
   emit(s, 'cast_cancel', s.player.x, s.player.y); s.hx.act = null;
 }
 /** A hit interrupts only an unreleased Lance charge; every other move is committed. */
-export function interruptHero(s: GameState) { const c = s.hx.act; { const rc = combatOf(s.hero); if (rc) { if (c && rc.interrupt?.(s, c)) cancelHero(s); return; } } if (c && ((c.act === 'celestial_lance' && !c.released) || (c.act === 'nova_fist' && !c.released) || (c.act === 'eclipse_fang' && !c.released) || (c.act === 'astral_devastation' && !c.released) || (c.act === 'astral_rebirth' && !c.released) || ((c.act === 'abyssal_fang' || c.act === 'event_horizon') && !c.released))) cancelHero(s); }
+export function interruptHero(s: GameState) {
+  const c = s.hx.act;
+  {
+    const rc = combatOf(s.hero);
+    if (rc) {
+      if (c && rc.interrupt?.(s, c)) cancelHero(s);
+      return;
+    }
+  }
+  if (
+    c &&
+    ((c.act === 'celestial_lance' && !c.released) ||
+      (c.act === 'nova_fist' && !c.released) ||
+      (c.act === 'eclipse_fang' && !c.released) ||
+      (c.act === 'astral_devastation' && !c.released) ||
+      (c.act === 'astral_rebirth' && !c.released) ||
+      ((c.act === 'abyssal_fang' || c.act === 'event_horizon') && !c.released))
+  )
+    cancelHero(s);
+}
 /** Hard reset used by the transformation reveal: nothing of the old move may leak into the cinematic. */
 export function clearHero(s: GameState) { clearMasteryTransient(s); combatOf(s.hero)?.clear?.(s); s.hx.act = null; s.hx.brands = []; s.hx.traces = []; s.hx.sf = []; s.hx.vf = []; s.hx.bolts = []; s.hx.orbs = []; s.hx.orbPhase = 'none'; s.hx.pending = []; s.hx.arcs = []; s.hx.rings = []; }

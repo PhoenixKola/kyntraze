@@ -1,4 +1,6 @@
-/** Local registration of a Beasts echo authored after B64: the companion-to-echo link, the legendary echo species (a creature with its own stats and rules, never a human hero), the moves it needs that do not exist yet, and the trial opponent that awards it. Validated first and all-or-nothing; `undo` restores the shared tables for an isolated test. Beasts keeps its own rules: no Rush transformation or Overdrive is imposed on a creature. */
+/** Local registration of a Beasts echo authored after B64: the companion-to-echo link, the legendary echo species (a creature with its own stats and
+ * rules, never a human hero), the moves it needs that do not exist yet, and the trial opponent that awards it. Validated first and all-or-nothing;
+ * `undo` restores the shared tables for an isolated test. Beasts keeps its own rules: no Rush transformation or Overdrive is imposed on a creature. */
 import { ECHO_LINKS } from './echoes';
 import { MOVE, MOVES } from './moves';
 import { ECHOES, SPECIES, SPECIES_BY_ID } from './species';

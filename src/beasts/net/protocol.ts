@@ -61,7 +61,8 @@ export function parseClient(text: string): ClientMsg | null {
     case 'join': return str(o.code, 8) ? { t: 'join', code: (o.code as string).toUpperCase().trim() } : null;
     case 'team': return Array.isArray(o.team) && o.team.length <= 8 ? { t: 'team', team: o.team as TeamEntry[] } : null;
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
-    case 'cmd': { const c = o.cmd as Record<string, unknown> | undefined; if (!int(o.turn) || !c) return null; if (c.t === 'brace') return { t: 'cmd', turn: o.turn as number, cmd: { t: 'brace' } }; if (c.t === 'move' && Number.isInteger(c.slot) && (c.slot as number) >= 0 && (c.slot as number) < 4) return { t: 'cmd', turn: o.turn as number, cmd: { t: 'move', slot: c.slot as number } }; if (c.t === 'switch' && Number.isInteger(c.to) && (c.to as number) >= 0 && (c.to as number) < TEAM_SIZE) return { t: 'cmd', turn: o.turn as number, cmd: { t: 'switch', to: c.to as number } }; return null; }
+    case 'cmd': { const c = o.cmd as Record<string, unknown> | undefined; if (!int(o.turn) || !c) return null; if (c.t === 'brace') return { t: 'cmd', turn: o.turn as number, cmd: { t: 'brace' } }; if (c.t === 'move' && Number.isInteger(c.slot) && (c.slot as number) >= 0 && (c.slot as number) < 4)
+      return { t: 'cmd', turn: o.turn as number, cmd: { t: 'move', slot: c.slot as number } }; if (c.t === 'switch' && Number.isInteger(c.to) && (c.to as number) >= 0 && (c.to as number) < TEAM_SIZE) return { t: 'cmd', turn: o.turn as number, cmd: { t: 'switch', to: c.to as number } }; return null; }
     case 'replace': return int(o.turn) && Number.isInteger(o.idx) && (o.idx as number) >= 0 && (o.idx as number) < TEAM_SIZE ? { t: 'replace', turn: o.turn as number, idx: o.idx as number } : null;
     default: return null;
   }

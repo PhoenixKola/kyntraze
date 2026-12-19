@@ -19,7 +19,15 @@ export function checkServer(raw: string): { ok: true; url: string } | { ok: fals
   if (u.username || u.password) return { ok: false, why: 'Do not put a password in the address.' };
   if (u.pathname === '/' || u.pathname === '') u.pathname = BEASTS_PATH; u.hash = ''; return { ok: true, url: u.toString() };
 }
-const WORDS: Record<string, string> = { version: 'This server speaks a different Beasts protocol. Update the game or the server.', content: 'This server has a different creature or technique pool. Update the game or the server.', no_room: 'No table with that code.', room_full: 'That table is full.', server_full: 'The server is busy or has duels switched off.', locked: 'Too many wrong codes. Wait a moment and try again.', rate_limit: 'Slow down a little.' };
+const WORDS: Record<string, string> = {
+  version: 'This server speaks a different Beasts protocol. Update the game or the server.',
+  content: 'This server has a different creature or technique pool. Update the game or the server.',
+  no_room: 'No table with that code.',
+  room_full: 'That table is full.',
+  server_full: 'The server is busy or has duels switched off.',
+  locked: 'Too many wrong codes. Wait a moment and try again.',
+  rate_limit: 'Slow down a little.',
+};
 
 export class Mailbox<T> { private q: T[] = []; private w: ((v: T) => void)[] = []; push(v: T) { const f = this.w.shift(); if (f) f(v); else this.q.push(v); } next(): Promise<T> { return new Promise(r => { const v = this.q.shift(); if (v !== undefined) r(v); else this.w.push(r); }); } clear() { this.q = []; } }
 
@@ -40,7 +48,32 @@ export class BeastsNet {
       try { ws = new this.Socket(this.url); } catch { this.link = 'closed'; this.error = 'Could not open that address.'; this.emit(); reject(new Error('address')); return; }
       this.ws = ws; const timer = setTimeout(() => { if (!welcomed) ws.close(); }, /onrender\.com/.test(this.url) ? 120_000 : 12_000);
       ws.onopen = () => this.send({ t: 'hello', v: BEASTS_PROTOCOL, name: this.name, hash: contentHash(), ...(this.token ? { token: this.token } : {}) });
-      ws.onmessage = e => { let m: ServerMsg; try { m = JSON.parse(String(e.data)) as ServerMsg; } catch { return; } if (m.t === 'welcome') { welcomed = true; clearTimeout(timer); this.link = 'open'; this.emit(); { const q = this.pending; this.pending = []; for (const p of q) this.send(p); } this.beat = setInterval(() => { const n = ++this.n; this.pings.set(n, Date.now()); this.send({ t: 'ping', n }); }, 10_000); resolve(); } this.onMessage(m); };
+      ws.onmessage = e => {
+        let m: ServerMsg;
+        try {
+          m = JSON.parse(String(e.data)) as ServerMsg;
+        } catch {
+          return;
+        }
+        if (m.t === 'welcome') {
+          welcomed = true;
+          clearTimeout(timer);
+          this.link = 'open';
+          this.emit();
+          {
+            const q = this.pending;
+            this.pending = [];
+            for (const p of q) this.send(p);
+          }
+          this.beat = setInterval(() => {
+            const n = ++this.n;
+            this.pings.set(n, Date.now());
+            this.send({ t: 'ping', n });
+          }, 10_000);
+          resolve();
+        }
+        this.onMessage(m);
+      };
       ws.onerror = () => undefined;
       ws.onclose = () => {
         clearTimeout(timer); if (this.ws !== ws) return; this.ws = null; if (this.beat) clearInterval(this.beat); this.beat = null;

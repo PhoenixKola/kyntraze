@@ -16,7 +16,34 @@ export const VEX2_E = { name: 'Dimensional Severance', cooldown: 11, length: 560
 export const VEX1_R = { name: 'Oath of Ruin', cooldown: 20, range: 380, seals: 5, sealsSevere: 3, windup: 0.35, recover: 0.12, warn: 0.5, gap: 0.24, r: 95, finalR: 145, mul: 5.5, finalMul: 9, cap: 10, repeats: 2, markCap: 3, markFuse: 2.5, spacing: 72, moveScale: 0.5 } as const;
 export const VEX2_R = { name: 'Domain of the Exile', cooldown: 25, cast: 0.4, dur: 5, radius: 220, every: 0.45, targets: 3, mul: 0.95, budget: 28, stagger: 0.15, moveScale: 0.7 } as const;
 export const VEX1_V = { name: 'Abyssal Fang', cooldown: 45, minHold: 0.08, stages: [0.35, 0.9, 1.6] as readonly number[], maxHold: 2.3, moveCharge: 0.5, reach: 190, reachTier: 30, lunge: 0.18, width: 42, pierce: 4, hit: 3.2, pierceMul: 1.8, tierMul: [0.55, 0.85, 1.15, 1.6] as readonly number[], pulses: 2, pulseAt: 0.25, pulseMul: 0.6, recover: 0.34, aimCos: Math.cos(0.8), seek: 300 } as const;
-export const VEX2_V = { name: 'Event Horizon', cooldown: 45, minHold: 0.08, stages: [0.35, 0.9, 1.6] as readonly number[], maxHold: 2.3, moveCharge: 0.5, speed: 420, speedTier: 40, range: 340, rangeTier: 40, radius: 18, tierMul: [0.6, 0.9, 1.2, 1.7] as readonly number[], hit: 1.6, pull: 0.45, pullR: 170, pullTier: 20, pullSpeed: 210, eruptR: 150, eruptTier: 25, eruptMul: 2.6, shockAt: 0.3, shockR: 210, shockMul: 0.8, push: 140, cap: 14, recover: 0.3 } as const;
+export const VEX2_V = {
+  name: 'Event Horizon',
+  cooldown: 45,
+  minHold: 0.08,
+  stages: [0.35, 0.9, 1.6] as readonly number[],
+  maxHold: 2.3,
+  moveCharge: 0.5,
+  speed: 420,
+  speedTier: 40,
+  range: 340,
+  rangeTier: 40,
+  radius: 18,
+  tierMul: [0.6, 0.9, 1.2, 1.7] as readonly number[],
+  hit: 1.6,
+  pull: 0.45,
+  pullR: 170,
+  pullTier: 20,
+  pullSpeed: 210,
+  eruptR: 150,
+  eruptTier: 25,
+  eruptMul: 2.6,
+  shockAt: 0.3,
+  shockR: 210,
+  shockMul: 0.8,
+  push: 140,
+  cap: 14,
+  recover: 0.3,
+} as const;
 /** Primal Overdrive (the Abyssal Guardian): the same reference numbers as Kai's, plus a hit-rate window so volleys, copies and area bursts cannot run the meter away. */
 export const VEX_OD = { duration: 10, perHit: 3, perKill: 6, dmgMul: 1.25, speedMul: 1.08, periodMul: 0.88, window: 0.25, windowHits: 6, bit: 1 << 14 } as const;
 /** Skybreaker per form: Riftbound is forceful and heavy, Voidheart elegant and cheap */

@@ -23,19 +23,109 @@ export function Academy({ art, settings, onSettings, progress, onComplete, onExi
   const [active, setActive] = useState<LessonId | null>(null), [intro, setIntro] = useState<LessonId | null>(startAt), [run, setRun] = useState(0);
   const st = lessonStatus(progress), exitLesson = useCallback(() => { setActive(null); }, []);
   if (active) { const lesson = LESSON[active]; return <LessonRun key={`${active}-${run}`} art={art} settings={settings} onSettings={onSettings} lesson={lesson} done={!!progress.academy[active]} onComplete={onComplete} onExit={exitLesson} onRetry={() => setRun(r => r + 1)} onNext={() => { const n = LESSONS[lesson.no]; if (n) { setRun(r => r + 1); setActive(n.id); } else setActive(null); }}/>; }
-  return <main className="cv-academy" data-testid="cv-academy" aria-label="Convergence Academy">
-    <div className="cv-acad-bg" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
-    <header className="cv-acad-top"><Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-academy-back">‹ BACK</Btn><div><p className="cv-eyebrow"><i/>ACADEMY</p><h1>THE LEARNING PATH</h1></div>
-      <div className="cv-acad-sum" data-testid="cv-academy-sum"><b>{st.done}<small>/6</small></b><span>lessons complete{st.next ? ` · about ${st.minutes} min left` : ' · well done'}</span><i className="bar" aria-hidden="true"><u style={{ width: `${st.done / 6 * 100}%` }}/></i></div></header>
-    <p className="cv-acad-lede">{st.done === 0 ? 'New here? Start with lesson 1. Each lesson is a short guided match on the real board, and none of this is required to play.' : st.next ? `Next up: ${st.next.title}. Replay any lesson whenever you like.` : 'You have completed the Academy. Replay any lesson to refresh a skill.'}</p>
-    <ol className="cv-path" aria-label="Lessons">{LESSONS.map(l => { const done = !!progress.academy[l.id], rec = st.next?.id === l.id; return <li key={l.id} className={`${done ? 'done' : ''} ${rec ? 'rec' : ''}`} style={{ ['--n' as string]: l.no }}>
-      <button type="button" onClick={() => setIntro(l.id)} data-testid={`cv-lesson-${l.id}`} aria-label={`Lesson ${l.no}: ${l.title}. ${done ? 'Completed.' : rec ? 'Recommended next.' : 'Not started.'} About ${l.minutes} minutes.`}>
-        <span className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${l.no}.webp`)})` }} aria-hidden="true"/><span className="shade" aria-hidden="true"/>
-        <span className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${l.no}.webp`)})` }} aria-hidden="true">{done && <em>✓</em>}</span>
-        <span className="txt"><small>LESSON {l.no}{rec ? ' · RECOMMENDED' : ''}</small><b>{l.title}</b><span>{l.blurb}</span><em>{l.goals.length} goals · {l.minutes} min</em></span></button></li>; })}</ol>
-    {intro && <Modal title={`LESSON ${LESSON[intro].no}: ${LESSON[intro].title.toUpperCase()}`} wide onClose={() => setIntro(null)}><div className="cv-lessonintro"><div className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${LESSON[intro].no}.webp`)})` }} aria-hidden="true"/><div><p className="cv-lede">{LESSON[intro].intro}</p><ol className="cv-goals">{LESSON[intro].goals.map(g => <li key={g.id}>{g.text}</li>)}</ol><p className="cv-sub">About {LESSON[intro].minutes} minutes. You can skip, go back or retry at any time.{progress.academy[intro] ? ' Already completed.' : ''}</p></div></div>
-      <div className="cv-modal-actions"><Btn v="primary" onClick={() => { setActive(intro); setIntro(null); setRun(r => r + 1); }} data-pad-default data-testid="cv-lesson-start">{progress.academy[intro] ? 'REPLAY LESSON' : 'START LESSON'}</Btn><Btn v="quiet" onClick={() => setIntro(null)} data-pad-cancel>NOT NOW</Btn></div></Modal>}
-  </main>;
+  return (
+    <main className="cv-academy" data-testid="cv-academy" aria-label="Convergence Academy">
+      <div className="cv-acad-bg" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }} aria-hidden="true" />
+      <div className="cv-menu-shade" aria-hidden="true" />
+      <header className="cv-acad-top">
+        <Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-academy-back">
+          ‹ BACK
+        </Btn>
+        <div>
+          <p className="cv-eyebrow">
+            <i />
+            ACADEMY
+          </p>
+          <h1>THE LEARNING PATH</h1>
+        </div>
+        <div className="cv-acad-sum" data-testid="cv-academy-sum">
+          <b>
+            {st.done}
+            <small>/6</small>
+          </b>
+          <span>lessons complete{st.next ? ` · about ${st.minutes} min left` : ' · well done'}</span>
+          <i className="bar" aria-hidden="true">
+            <u style={{ width: `${(st.done / 6) * 100}%` }} />
+          </i>
+        </div>
+      </header>
+      <p className="cv-acad-lede">
+        {st.done === 0
+          ? 'New here? Start with lesson 1. Each lesson is a short guided match on the real board, and none of this is required to play.'
+          : st.next
+            ? `Next up: ${st.next.title}. Replay any lesson whenever you like.`
+            : 'You have completed the Academy. Replay any lesson to refresh a skill.'}
+      </p>
+      <ol className="cv-path" aria-label="Lessons">
+        {LESSONS.map(l => {
+          const done = !!progress.academy[l.id],
+            rec = st.next?.id === l.id;
+          return (
+            <li key={l.id} className={`${done ? 'done' : ''} ${rec ? 'rec' : ''}`} style={{ ['--n' as string]: l.no }}>
+              <button
+                type="button"
+                onClick={() => setIntro(l.id)}
+                data-testid={`cv-lesson-${l.id}`}
+                aria-label={`Lesson ${l.no}: ${l.title}. ${done ? 'Completed.' : rec ? 'Recommended next.' : 'Not started.'} About ${l.minutes} minutes.`}
+              >
+                <span className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${l.no}.webp`)})` }} aria-hidden="true" />
+                <span className="shade" aria-hidden="true" />
+                <span className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${l.no}.webp`)})` }} aria-hidden="true">
+                  {done && <em>✓</em>}
+                </span>
+                <span className="txt">
+                  <small>
+                    LESSON {l.no}
+                    {rec ? ' · RECOMMENDED' : ''}
+                  </small>
+                  <b>{l.title}</b>
+                  <span>{l.blurb}</span>
+                  <em>
+                    {l.goals.length} goals · {l.minutes} min
+                  </em>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {intro && (
+        <Modal title={`LESSON ${LESSON[intro].no}: ${LESSON[intro].title.toUpperCase()}`} wide onClose={() => setIntro(null)}>
+          <div className="cv-lessonintro">
+            <div className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${LESSON[intro].no}.webp`)})` }} aria-hidden="true" />
+            <div>
+              <p className="cv-lede">{LESSON[intro].intro}</p>
+              <ol className="cv-goals">
+                {LESSON[intro].goals.map(g => (
+                  <li key={g.id}>{g.text}</li>
+                ))}
+              </ol>
+              <p className="cv-sub">
+                About {LESSON[intro].minutes} minutes. You can skip, go back or retry at any time.{progress.academy[intro] ? ' Already completed.' : ''}
+              </p>
+            </div>
+          </div>
+          <div className="cv-modal-actions">
+            <Btn
+              v="primary"
+              onClick={() => {
+                setActive(intro);
+                setIntro(null);
+                setRun(r => r + 1);
+              }}
+              data-pad-default
+              data-testid="cv-lesson-start"
+            >
+              {progress.academy[intro] ? 'REPLAY LESSON' : 'START LESSON'}
+            </Btn>
+            <Btn v="quiet" onClick={() => setIntro(null)} data-pad-cancel>
+              NOT NOW
+            </Btn>
+          </div>
+        </Modal>
+      )}
+    </main>
+  );
 }
 
 function LessonRun({ art, settings, onSettings, lesson, done, onComplete, onExit, onRetry, onNext }: { art: ArtTables; settings: Settings; onSettings: (s: Settings) => void; lesson: LessonDef; done: boolean; onComplete: (id: LessonId, goals: number) => void; onExit: () => void; onRetry: () => void; onNext: () => void }) {
@@ -66,11 +156,51 @@ function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, o
   if (finished && !hidden) return <aside className="cv-coachcard done" role="status" data-testid="cv-lesson-done"><div className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${lesson.no}.webp`)})` }} aria-hidden="true"/><div><small>LESSON {lesson.no} COMPLETE</small><b>{lesson.title}</b><p>All {lesson.goals.length} goals done on the real board.</p></div>
     <div className="acts">{lesson.no < 6 && <Btn v="primary" onClick={onNext} data-testid="cv-lesson-next">NEXT LESSON</Btn>}<Btn onClick={onExit} data-testid="cv-lesson-hub">ACADEMY</Btn><Btn v="quiet" onClick={onHide}>KEEP PLAYING</Btn></div></aside>;
   if (finished) return <button type="button" className="cv-coachmini" onClick={onHide} data-testid="cv-lesson-show">LESSON COMPLETE · OPTIONS</button>;
-  return <aside className="cv-coachcard" role="status" aria-label={`Lesson ${lesson.no}: ${lesson.title}`} data-testid="cv-coach" data-goal={cur?.id}>
-    <div className="head"><small>LESSON {lesson.no} · {lesson.title.toUpperCase()}</small><span className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>{lesson.goals.map(g => <i key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''}/>)}</span></div>
-    <p className="goal"><b>{idx}.</b> {cur?.text}</p>{more && <p className="detail">{cur?.detail}</p>}
-    <div className="acts"><Btn v="quiet" onClick={() => setMore(m => !m)} aria-expanded={more}>{more ? 'LESS' : 'WHY?'}</Btn><Btn v="quiet" onClick={() => setOpen(o => !o)} aria-expanded={open}>GOALS</Btn><Btn v="quiet" onClick={onRetry} data-testid="cv-lesson-retry">RETRY</Btn><Btn v="quiet" onClick={onNext} data-testid="cv-lesson-skip">SKIP</Btn><Btn v="quiet" onClick={onExit}>ACADEMY</Btn></div>
-    {open && <ol className="list">{lesson.goals.map(g => <li key={g.id} className={done.has(g.id) ? 'ok' : ''}><span aria-hidden="true">{done.has(g.id) ? '✓' : '○'}</span>{g.text}</li>)}</ol>}</aside>;
+  return (
+    <aside className="cv-coachcard" role="status" aria-label={`Lesson ${lesson.no}: ${lesson.title}`} data-testid="cv-coach" data-goal={cur?.id}>
+      <div className="head">
+        <small>
+          LESSON {lesson.no} · {lesson.title.toUpperCase()}
+        </small>
+        <span className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>
+          {lesson.goals.map(g => (
+            <i key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''} />
+          ))}
+        </span>
+      </div>
+      <p className="goal">
+        <b>{idx}.</b> {cur?.text}
+      </p>
+      {more && <p className="detail">{cur?.detail}</p>}
+      <div className="acts">
+        <Btn v="quiet" onClick={() => setMore(m => !m)} aria-expanded={more}>
+          {more ? 'LESS' : 'WHY?'}
+        </Btn>
+        <Btn v="quiet" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+          GOALS
+        </Btn>
+        <Btn v="quiet" onClick={onRetry} data-testid="cv-lesson-retry">
+          RETRY
+        </Btn>
+        <Btn v="quiet" onClick={onNext} data-testid="cv-lesson-skip">
+          SKIP
+        </Btn>
+        <Btn v="quiet" onClick={onExit}>
+          ACADEMY
+        </Btn>
+      </div>
+      {open && (
+        <ol className="list">
+          {lesson.goals.map(g => (
+            <li key={g.id} className={done.has(g.id) ? 'ok' : ''}>
+              <span aria-hidden="true">{done.has(g.id) ? '✓' : '○'}</span>
+              {g.text}
+            </li>
+          ))}
+        </ol>
+      )}
+    </aside>
+  );
 }
 
 /** Lesson 5: a deterministic guided fixture with the real hero, matched familiar and rules. Resonance and Bond start high so the rare moments appear; real matches earn them. */
@@ -92,7 +222,20 @@ function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: Sta
   const start = () => {
     if (!hero || !scene) return; const sp = specs(hero), r = simulate(sp, 2025, { form0: { 1: 0 }, res0: { 1: 100 }, bond0: { 1: 100 } }), view: ViewUnit[] = sp.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell, stage: 0 }));
     const awake = r.events.some(e => e.kind === 'form' && e.dur > 0 && e.actor === 1), fused = r.events.some(e => e.kind === 'merge' && e.target === 1);
-    setMode('run'); setNote(''); scene.play(r, view, () => { if (awake) did.current.add('awakened'); if (fused) did.current.add('fused'); setMode('done'); setNote(awake ? (fused ? `${defOf(hero).name} awakened through its forms, then fused with its familiar.` : `${defOf(hero).name} awakened, but did not fuse in this fight.`) : 'No awakening happened in this fight.'); cvSfx('win'); bump(n => n + 1); }); scene.setSpeed(settings.speed);
+    setMode('run'); setNote(''); scene.play(r, view, () => {
+      if (awake) did.current.add('awakened');
+      if (fused) did.current.add('fused');
+      setMode('done');
+      setNote(
+        awake
+          ? fused
+            ? `${defOf(hero).name} awakened through its forms, then fused with its familiar.`
+            : `${defOf(hero).name} awakened, but did not fuse in this fight.`
+          : 'No awakening happened in this fight.',
+      );
+      cvSfx('win');
+      bump(n => n + 1);
+    }); scene.setSpeed(settings.speed);
   };
   const again = () => { setMode('pick'); if (hero) show(hero); };
   return <main className="cv-play practice lesson5" data-testid="cv-awaken" data-coach={mode === 'pick' ? (hero ? 'stage' : 'heroes') : 'stage'} style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }} aria-label="Academy lesson: Awakening and bond">

@@ -19,7 +19,17 @@ const cap1 = (s: string) => s[0].toUpperCase() + s.slice(1);
 const ICON: Record<string, string> = { duel: 'ad_icon_duel', elite: 'ad_icon_elite', boss: 'ad_icon_boss', shrine: 'ad_icon_shrine', merchant: 'ad_icon_merchant', rest: 'ad_icon_rest', reward: 'ad_icon_reward' };
 type View = 'hub' | 'hero' | 'run' | 'codex' | 'badges' | 'how' | 'credits';
 
-export interface AdventureProps { /** coming back from a duel: land on the run, not the menu */ fromDuel?: boolean; /** the unlock-all store: every difficulty and codex entry is open */ everything: boolean; /** what the last duel paid (boss and badge notes), kept by the screen that ran it */ notes: string[]; onNotes: (n: string[]) => void; save: LegendsSave; onSave: (s: LegendsSave) => void; onFight: (fight: Fight, run: Run, practice: boolean) => void; onBack: () => void; makeSeed: () => number }
+export interface AdventureProps {
+  /** coming back from a duel: land on the run, not the menu */ fromDuel?: boolean;
+  /** the unlock-all store: every difficulty and codex entry is open */ everything: boolean;
+  /** what the last duel paid (boss and badge notes), kept by the screen that ran it */ notes: string[];
+  onNotes: (n: string[]) => void;
+  save: LegendsSave;
+  onSave: (s: LegendsSave) => void;
+  onFight: (fight: Fight, run: Run, practice: boolean) => void;
+  onBack: () => void;
+  makeSeed: () => number;
+}
 
 const ND: Record<string, string> = { duel: 'nd_duel', elite: 'nd_elite', boss: 'nd_boss', shrine: 'nd_shrine', merchant: 'nd_shop', rest: 'nd_rest', reward: 'nd_cache' };
 function Ico({ kind, size = '' }: { kind: string; size?: string }) { if (ND[kind]) return <img className={`ico nd ${size}`} src={lgArt(ND[kind])} alt="" draggable={false}/>; return ART.has(ICON[kind]) ? <img className={`ico ${size}`} src={artUrl(ICON[kind])} alt="" draggable={false}/> : <span className={`ico plain ${size}`} aria-hidden="true">{kind[0].toUpperCase()}</span>; }
@@ -80,25 +90,120 @@ function MapView({ run, commit, enterFight, openDeck, leave }: { run: Run; commi
     commit(next, s => ({ save: noteSeen(s, { bosses: e?.boss ? [e.boss] : [], encounters: e ? [e.id] : [] }), notes: [] }));
     if (next.stage === 'fight') enterFight(next);
   };
-  return <main className="lg-ad lg-ad-map" data-testid="lg-ad-map" data-chapter={run.chapter} data-stage={run.stage}>
-    <div className="board" style={bg(ch.map)}>
-      <svg className="edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{edges.map(({ a, b }) => <line key={`${a.id}-${b.id}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`${run.cleared.includes(a.id) || (run.at === a.id) ? 'walked' : ''} ${open.has(b.id) && (run.at === a.id || (run.at === null && a.layer === 0)) ? 'next' : ''}`}/>)}</svg>
-      {map.map(n => <button key={n.id} type="button" className={`node ${n.kind} ${status(n)} ${pick?.id === n.id ? 'sel' : ''}`} style={{ left: `${n.x}%`, top: `${n.y}%` }} onClick={() => setSel(n.id)} aria-label={`${NODE_NAME[n.kind]}${n.enc ? `: ${encounterById(n.enc).name}` : ''}, ${stateText(n)}`} data-testid={`lg-ad-node-${n.id}`} data-kind={n.kind} data-state={status(n)} {...(open.has(n.id) && !sel ? { 'data-pad-default': true } : {})}>
-        <Ico kind={n.kind}/>{status(n) === 'cleared' && <i className="tick" aria-hidden="true">✓</i>}<span className="tag">{NODE_NAME[n.kind]}</span></button>)}
-    </div>
-    <header className="top"><div><small>CHAPTER {run.chapter} OF {RUN.chapters}</small><h1>{ch.name}</h1></div><p>{ch.blurb}</p></header>
-    <aside className="side">
-      {pick ? <div className="preview" data-testid="lg-ad-preview"><div className="head"><Ico kind={pick.kind} size="sm"/><b>{NODE_NAME[pick.kind]}</b><small>{stateText(pick)}</small></div><p className="hint">{NODE_HINT[pick.kind]}</p>
-        {enc && <EncounterCard e={enc} run={run}/>}
-        {open.has(pick.id) && <button type="button" className="lg-btn primary" onClick={() => go(pick)} data-testid="lg-ad-go" data-pad-default>{enc ? 'ENTER THE DUEL' : `ENTER: ${NODE_NAME[pick.kind].toUpperCase()}`}</button>}
-        {run.stage === 'fight' && pick.id === run.node && <><p className="resume" data-testid="lg-ad-resume-note">You were in this duel. Resuming restarts it from its first turn with the same opponent and shuffle; nothing from the unfinished duel was kept.</p><button type="button" className="lg-btn primary" onClick={() => enterFight(run)} data-testid="lg-ad-resume" data-pad-default>RESUME THE DUEL</button></>}
-        {!open.has(pick.id) && run.stage === 'map' && <p className="locked">Not reachable from where you stand.</p>}</div>
-        : <div className="preview" data-testid="lg-ad-preview"><p className="hint">Choose a glowing node. Every route ends at {bossById(ch.boss).name}. {ch.optional ? `A legend, ${bossById(ch.optional).name}, guards an optional branch.` : ''}</p></div>}
-    </aside>
-    <footer className="bottom"><Bar label="CORE" v={run.core} max={RUN.core} cls="core"/><span className="glints" title="Glints are this run’s own currency" data-testid="lg-ad-glints">◆ {run.glints}</span>
-      <span className="relics" aria-label="Relics">{run.relics.map(id => { const r = relicById(id)!; return <i key={id} title={`${r.name}: ${r.text}`} tabIndex={0} data-testid={`lg-ad-relic-${id}`}>{r.glyph}</i>; })}{Array.from({ length: RELIC_MAX - run.relics.length }, (_, i) => <i key={`e${i}`} className="empty" aria-hidden="true">·</i>)}</span>
-      <button type="button" className="lg-btn" onClick={openDeck} data-testid="lg-ad-deck-open"><Medal n="deck" size="sm"/>DECK {run.deck.length}</button><button type="button" className="lg-btn quiet" onClick={leave} data-testid="lg-ad-leave"><Medal n="travel" size="sm"/>PATHS MENU</button></footer>
-  </main>;
+  return (
+    <main className="lg-ad lg-ad-map" data-testid="lg-ad-map" data-chapter={run.chapter} data-stage={run.stage}>
+      <div className="board" style={bg(ch.map)}>
+        <svg className="edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {edges.map(({ a, b }) => (
+            <line
+              key={`${a.id}-${b.id}`}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              className={`${run.cleared.includes(a.id) || run.at === a.id ? 'walked' : ''} ${open.has(b.id) && (run.at === a.id || (run.at === null && a.layer === 0)) ? 'next' : ''}`}
+            />
+          ))}
+        </svg>
+        {map.map(n => (
+          <button
+            key={n.id}
+            type="button"
+            className={`node ${n.kind} ${status(n)} ${pick?.id === n.id ? 'sel' : ''}`}
+            style={{ left: `${n.x}%`, top: `${n.y}%` }}
+            onClick={() => setSel(n.id)}
+            aria-label={`${NODE_NAME[n.kind]}${n.enc ? `: ${encounterById(n.enc).name}` : ''}, ${stateText(n)}`}
+            data-testid={`lg-ad-node-${n.id}`}
+            data-kind={n.kind}
+            data-state={status(n)}
+            {...(open.has(n.id) && !sel ? { 'data-pad-default': true } : {})}
+          >
+            <Ico kind={n.kind} />
+            {status(n) === 'cleared' && (
+              <i className="tick" aria-hidden="true">
+                ✓
+              </i>
+            )}
+            <span className="tag">{NODE_NAME[n.kind]}</span>
+          </button>
+        ))}
+      </div>
+      <header className="top">
+        <div>
+          <small>
+            CHAPTER {run.chapter} OF {RUN.chapters}
+          </small>
+          <h1>{ch.name}</h1>
+        </div>
+        <p>{ch.blurb}</p>
+      </header>
+      <aside className="side">
+        {pick ? (
+          <div className="preview" data-testid="lg-ad-preview">
+            <div className="head">
+              <Ico kind={pick.kind} size="sm" />
+              <b>{NODE_NAME[pick.kind]}</b>
+              <small>{stateText(pick)}</small>
+            </div>
+            <p className="hint">{NODE_HINT[pick.kind]}</p>
+            {enc && <EncounterCard e={enc} run={run} />}
+            {open.has(pick.id) && (
+              <button type="button" className="lg-btn primary" onClick={() => go(pick)} data-testid="lg-ad-go" data-pad-default>
+                {enc ? 'ENTER THE DUEL' : `ENTER: ${NODE_NAME[pick.kind].toUpperCase()}`}
+              </button>
+            )}
+            {run.stage === 'fight' && pick.id === run.node && (
+              <>
+                <p className="resume" data-testid="lg-ad-resume-note">
+                  You were in this duel. Resuming restarts it from its first turn with the same opponent and shuffle; nothing from the unfinished duel was kept.
+                </p>
+                <button type="button" className="lg-btn primary" onClick={() => enterFight(run)} data-testid="lg-ad-resume" data-pad-default>
+                  RESUME THE DUEL
+                </button>
+              </>
+            )}
+            {!open.has(pick.id) && run.stage === 'map' && <p className="locked">Not reachable from where you stand.</p>}
+          </div>
+        ) : (
+          <div className="preview" data-testid="lg-ad-preview">
+            <p className="hint">
+              Choose a glowing node. Every route ends at {bossById(ch.boss).name}.{' '}
+              {ch.optional ? `A legend, ${bossById(ch.optional).name}, guards an optional branch.` : ''}
+            </p>
+          </div>
+        )}
+      </aside>
+      <footer className="bottom">
+        <Bar label="CORE" v={run.core} max={RUN.core} cls="core" />
+        <span className="glints" title="Glints are this run’s own currency" data-testid="lg-ad-glints">
+          ◆ {run.glints}
+        </span>
+        <span className="relics" aria-label="Relics">
+          {run.relics.map(id => {
+            const r = relicById(id)!;
+            return (
+              <i key={id} title={`${r.name}: ${r.text}`} tabIndex={0} data-testid={`lg-ad-relic-${id}`}>
+                {r.glyph}
+              </i>
+            );
+          })}
+          {Array.from({ length: RELIC_MAX - run.relics.length }, (_, i) => (
+            <i key={`e${i}`} className="empty" aria-hidden="true">
+              ·
+            </i>
+          ))}
+        </span>
+        <button type="button" className="lg-btn" onClick={openDeck} data-testid="lg-ad-deck-open">
+          <Medal n="deck" size="sm" />
+          DECK {run.deck.length}
+        </button>
+        <button type="button" className="lg-btn quiet" onClick={leave} data-testid="lg-ad-leave">
+          <Medal n="travel" size="sm" />
+          PATHS MENU
+        </button>
+      </footer>
+    </main>
+  );
 }
 
 /* ------------------------------------------------------------------ node panels */
@@ -107,35 +212,162 @@ function RewardView({ run, notes, commit }: { run: Run; notes: string[]; commit:
   const o = run.offer!; const [card, setCard] = useState<string | null>(null), [relic, setRelic] = useState<string | null>(null); if (o.t !== 'cards') return null;
   const boss = run.fight === null && run.node ? mapOf(run).find(n => n.id === run.node) : null, enc = boss?.enc ? encounterById(boss.enc) : null;
   const done = () => commit(claimReward(run, { card: card ?? undefined, relic: relic ?? undefined }));
-  return <Panel title={enc?.boss ? 'THE GUARDIAN FALLS' : 'SPOILS'} art={CHAPTERS[run.chapter - 1].scene} testId="lg-ad-reward">
-    {enc?.boss && <p className="line">{BOSS_DOWN[enc.boss]}</p>}
-    {notes.length > 0 && <ul className="lg-rewards" data-testid="lg-ad-notes">{notes.map(n => <li key={n}>{n}</li>)}</ul>}
-    <p className="line">+{o.glints} Glints{o.from === 'duel' ? ` and ${RUN.afterglow} Core back from the afterglow` : o.from === 'elite' ? ` and ${RUN.afterglowElite} Core back from the afterglow` : ''}. {o.cards.length ? 'Take one card for your deck, or skip for 8 more Glints.' : 'Your deck is full (40), so there is no card to add.'}</p>
-    {o.cards.length > 0 && <div className="offer" role="radiogroup" aria-label="Card reward">{o.cards.map(id => <button key={id} type="button" role="radio" aria-checked={card === id} className={`tile pickable ${card === id ? 'on' : ''}`} onClick={() => setCard(card === id ? null : id)} data-testid={`lg-ad-offer-${id}`}><CardFace card={id} className="opening"/><small>{copiesOf(run.deck, id)} in deck</small></button>)}</div>}
-    {o.relics.length > 0 && <><p className="line">Choose a relic (you carry {run.relics.length} of {RELIC_MAX}).</p><div className="relic-offer" role="radiogroup" aria-label="Relic reward">{o.relics.map(id => { const r = relicById(id)!; return <button key={id} type="button" role="radio" aria-checked={relic === id} className={`relic-card ${relic === id ? 'on' : ''}`} onClick={() => setRelic(relic === id ? null : id)} data-testid={`lg-ad-relicoffer-${id}`}><b>{r.glyph} {r.name}</b><span>{r.text}</span></button>; })}</div></>}
-    <div className="row"><button type="button" className="lg-btn primary" onClick={done} data-testid="lg-ad-take" data-pad-default>{card ? 'TAKE THE CARD' : o.cards.length ? 'SKIP THE CARD' : 'CONTINUE'}{relic ? ' AND THE RELIC' : ''}</button></div></Panel>;
+  return (
+    <Panel title={enc?.boss ? 'THE GUARDIAN FALLS' : 'SPOILS'} art={CHAPTERS[run.chapter - 1].scene} testId="lg-ad-reward">
+      {enc?.boss && <p className="line">{BOSS_DOWN[enc.boss]}</p>}
+      {notes.length > 0 && (
+        <ul className="lg-rewards" data-testid="lg-ad-notes">
+          {notes.map(n => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+      <p className="line">
+        +{o.glints} Glints
+        {o.from === 'duel'
+          ? ` and ${RUN.afterglow} Core back from the afterglow`
+          : o.from === 'elite'
+            ? ` and ${RUN.afterglowElite} Core back from the afterglow`
+            : ''}
+        . {o.cards.length ? 'Take one card for your deck, or skip for 8 more Glints.' : 'Your deck is full (40), so there is no card to add.'}
+      </p>
+      {o.cards.length > 0 && (
+        <div className="offer" role="radiogroup" aria-label="Card reward">
+          {o.cards.map(id => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={card === id}
+              className={`tile pickable ${card === id ? 'on' : ''}`}
+              onClick={() => setCard(card === id ? null : id)}
+              data-testid={`lg-ad-offer-${id}`}
+            >
+              <CardFace card={id} className="opening" />
+              <small>{copiesOf(run.deck, id)} in deck</small>
+            </button>
+          ))}
+        </div>
+      )}
+      {o.relics.length > 0 && (
+        <>
+          <p className="line">
+            Choose a relic (you carry {run.relics.length} of {RELIC_MAX}).
+          </p>
+          <div className="relic-offer" role="radiogroup" aria-label="Relic reward">
+            {o.relics.map(id => {
+              const r = relicById(id)!;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={relic === id}
+                  className={`relic-card ${relic === id ? 'on' : ''}`}
+                  onClick={() => setRelic(relic === id ? null : id)}
+                  data-testid={`lg-ad-relicoffer-${id}`}
+                >
+                  <b>
+                    {r.glyph} {r.name}
+                  </b>
+                  <span>{r.text}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <div className="row">
+        <button type="button" className="lg-btn primary" onClick={done} data-testid="lg-ad-take" data-pad-default>
+          {card ? 'TAKE THE CARD' : o.cards.length ? 'SKIP THE CARD' : 'CONTINUE'}
+          {relic ? ' AND THE RELIC' : ''}
+        </button>
+      </div>
+    </Panel>
+  );
 }
 function MerchantView({ run, commit }: { run: Run; commit: (r: Run) => void }) {
   const o = run.offer!, [say, setSay] = useState(''), [mode, setMode] = useState<null | 'remove' | 'upgrade'>(null); if (o.t !== 'merchant') return null;
   const act = (r: { ok: true; run: Run } | { ok: false; why: string }) => { if (r.ok) { setSay(''); commit(r.run); } else setSay(r.why); };
-  return <Panel title="THE MERCHANT" art="ad_story_prologue" testId="lg-ad-merchant">
-    <p className="line">You have <b data-testid="lg-ad-m-glints">◆ {run.glints}</b>. {hasRelic(run, 'seal_ledger') ? 'The Seal Ledger takes 20% off.' : ''}</p>
-    <div className="offer">{o.cards.map((c, i) => <div key={c.id} className={`shopitem ${c.sold ? 'sold' : ''}`}><CardFace card={c.id} className="opening"/><button type="button" className="lg-btn" disabled={c.sold} onClick={() => act(buyCard(run, i))} data-testid={`lg-ad-buy-${c.id}`}>{c.sold ? 'SOLD' : `BUY ◆ ${c.price}`}</button></div>)}</div>
-    <div className="services">
-      {o.relic && <button type="button" className="lg-btn" disabled={o.relic.sold} onClick={() => act(buyRelic(run))} data-testid="lg-ad-buy-relic">{o.relic.sold ? 'RELIC SOLD' : `RELIC: ${relicById(o.relic.id)!.name} ◆ ${o.relic.price}`}<small>{relicById(o.relic.id)!.text}</small></button>}
-      <button type="button" className="lg-btn" disabled={o.healed} onClick={() => act(buyHeal(run))} data-testid="lg-ad-buy-heal">{o.healed ? 'HEALED' : `HEAL ${RUN.heal} CORE ◆ ${priceOf(run, RUN.healPrice)}`}</button>
-      <button type="button" className="lg-btn" onClick={() => setMode('remove')} disabled={!removable(run).length} data-testid="lg-ad-remove-open">REMOVE A CARD ◆ {removePrice(run)}<small>{removable(run).length ? 'Trim your deck (25 cards at least)' : 'Your deck is at its minimum'}</small></button>
-      <button type="button" className="lg-btn" onClick={() => setMode('upgrade')} disabled={!upgradable(run.deck).length} data-testid="lg-ad-upgrade-open">UPGRADE A CARD ◆ {priceOf(run, RUN.upgradePrice)}<small>An adventure-only upgraded copy</small></button></div>
-    {say && <p className="bad" role="alert" data-testid="lg-ad-say">{say}</p>}
-    <div className="row"><button type="button" className="lg-btn primary" onClick={() => commit(leaveNode(run))} data-testid="lg-ad-m-leave" data-pad-default>LEAVE</button></div>
-    {mode && <Pick title={mode === 'remove' ? `REMOVE A CARD (◆ ${removePrice(run)})` : `UPGRADE A CARD (◆ ${priceOf(run, RUN.upgradePrice)})`} note={mode === 'remove' ? 'It leaves your deck for the rest of this run.' : 'The card becomes its upgraded copy for the rest of this run.'} cards={mode === 'remove' ? removable(run) : upgradable(run.deck)} onCancel={() => setMode(null)} onPick={id => { act(mode === 'remove' ? buyRemove(run, id) : buyUpgrade(run, id)); setMode(null); }}/>}
-  </Panel>;
+  return (
+    <Panel title="THE MERCHANT" art="ad_story_prologue" testId="lg-ad-merchant">
+      <p className="line">
+        You have <b data-testid="lg-ad-m-glints">◆ {run.glints}</b>. {hasRelic(run, 'seal_ledger') ? 'The Seal Ledger takes 20% off.' : ''}
+      </p>
+      <div className="offer">
+        {o.cards.map((c, i) => (
+          <div key={c.id} className={`shopitem ${c.sold ? 'sold' : ''}`}>
+            <CardFace card={c.id} className="opening" />
+            <button type="button" className="lg-btn" disabled={c.sold} onClick={() => act(buyCard(run, i))} data-testid={`lg-ad-buy-${c.id}`}>
+              {c.sold ? 'SOLD' : `BUY ◆ ${c.price}`}
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="services">
+        {o.relic && (
+          <button type="button" className="lg-btn" disabled={o.relic.sold} onClick={() => act(buyRelic(run))} data-testid="lg-ad-buy-relic">
+            {o.relic.sold ? 'RELIC SOLD' : `RELIC: ${relicById(o.relic.id)!.name} ◆ ${o.relic.price}`}
+            <small>{relicById(o.relic.id)!.text}</small>
+          </button>
+        )}
+        <button type="button" className="lg-btn" disabled={o.healed} onClick={() => act(buyHeal(run))} data-testid="lg-ad-buy-heal">
+          {o.healed ? 'HEALED' : `HEAL ${RUN.heal} CORE ◆ ${priceOf(run, RUN.healPrice)}`}
+        </button>
+        <button type="button" className="lg-btn" onClick={() => setMode('remove')} disabled={!removable(run).length} data-testid="lg-ad-remove-open">
+          REMOVE A CARD ◆ {removePrice(run)}
+          <small>{removable(run).length ? 'Trim your deck (25 cards at least)' : 'Your deck is at its minimum'}</small>
+        </button>
+        <button type="button" className="lg-btn" onClick={() => setMode('upgrade')} disabled={!upgradable(run.deck).length} data-testid="lg-ad-upgrade-open">
+          UPGRADE A CARD ◆ {priceOf(run, RUN.upgradePrice)}
+          <small>An adventure-only upgraded copy</small>
+        </button>
+      </div>
+      {say && (
+        <p className="bad" role="alert" data-testid="lg-ad-say">
+          {say}
+        </p>
+      )}
+      <div className="row">
+        <button type="button" className="lg-btn primary" onClick={() => commit(leaveNode(run))} data-testid="lg-ad-m-leave" data-pad-default>
+          LEAVE
+        </button>
+      </div>
+      {mode && (
+        <Pick
+          title={mode === 'remove' ? `REMOVE A CARD (◆ ${removePrice(run)})` : `UPGRADE A CARD (◆ ${priceOf(run, RUN.upgradePrice)})`}
+          note={mode === 'remove' ? 'It leaves your deck for the rest of this run.' : 'The card becomes its upgraded copy for the rest of this run.'}
+          cards={mode === 'remove' ? removable(run) : upgradable(run.deck)}
+          onCancel={() => setMode(null)}
+          onPick={id => {
+            act(mode === 'remove' ? buyRemove(run, id) : buyUpgrade(run, id));
+            setMode(null);
+          }}
+        />
+      )}
+    </Panel>
+  );
 }
 function ShrineView({ run, commit }: { run: Run; commit: (r: Run) => void }) {
   const o = run.offer!, [say, setSay] = useState(''), [pickFor, setPickFor] = useState<string | null>(null); if (o.t !== 'shrine') return null;
   const take = (id: string, card?: string) => { const r = bargain(run, id, card); if (r.ok) { setSay(''); commit(r.run); } else setSay(r.why); };
   return <Panel title="THE SHRINE" art="ad_story_defeat" testId="lg-ad-shrine"><p className="line">A bargain is offered. Take nothing, or take one.</p>
-    <div className="bargains">{o.options.map(id => { const b = BARGAINS.find(x => x.id === id)!, why = bargainProblem(run, id), need = needsCard(id); return <button key={id} type="button" className="bargain" disabled={!!why} onClick={() => (need ? setPickFor(id) : take(id))} data-testid={`lg-ad-bargain-${id}`}><b>{b.name}</b><span>{b.text}</span><em>PAY: {b.cost}</em><em>GET: {b.gain}</em>{why && <small>{why}</small>}</button>; })}</div>
+    <div className="bargains">{o.options.map(id => { const b = BARGAINS.find(x => x.id === id)!, why = bargainProblem(run, id), need = needsCard(id); return (
+      <button
+        key={id}
+        type="button"
+        className="bargain"
+        disabled={!!why}
+        onClick={() => (need ? setPickFor(id) : take(id))}
+        data-testid={`lg-ad-bargain-${id}`}
+      >
+        <b>{b.name}</b>
+        <span>{b.text}</span>
+        <em>PAY: {b.cost}</em>
+        <em>GET: {b.gain}</em>
+        {why && <small>{why}</small>}
+      </button>
+    ); })}</div>
     {say && <p className="bad" role="alert" data-testid="lg-ad-say">{say}</p>}
     <div className="row"><button type="button" className="lg-btn primary" onClick={() => commit(leaveNode(run))} data-testid="lg-ad-s-leave" data-pad-default>WALK AWAY</button></div>
     {pickFor && <Pick title={needsCard(pickFor) === 'remove' ? 'REMOVE A CARD' : 'UPGRADE A CARD'} note="This is permanent for the rest of the run." cards={needsCard(pickFor) === 'remove' ? removable(run) : upgradable(run.deck)} onCancel={() => setPickFor(null)} onPick={id => { setPickFor(null); take(pickFor, id); }}/>}
@@ -155,31 +387,163 @@ function RestView({ run, commit }: { run: Run; commit: (r: Run) => void }) {
 /* ------------------------------------------------------------------ hub, hero choice, codex, badges, summary */
 function Hub({ save, onNew, onContinue, setView, onBack }: { save: LegendsSave; onNew: () => void; onContinue: () => void; setView: (v: View) => void; onBack: () => void }) {
   const run = save.adventure.run, p = save.adventure.profile, live = run && !run.result;
-  return <main className="lg-ad lg-ad-hub" data-testid="lg-ad-hub"><div className="scene" style={bg('ad_key')} aria-hidden="true"/>
-    <div className="title"><p>FRACTURE LEGENDS</p><h1>THE FRACTURED PATHS</h1><h2>A card adventure across five realms</h2></div>
-    <nav className="menu" aria-label="The Fractured Paths">
-      {live && <button type="button" className="primary" onClick={onContinue} data-testid="lg-ad-continue" data-pad-default data-pad-start><Medal n="travel"/><span className="tx"><b>CONTINUE THE RUN</b><small>{cap1(run.hero)} · chapter {run.chapter} of {RUN.chapters} · Core {run.core}/{RUN.core} · {run.deck.length} cards{run.stage === 'fight' ? ' · duel in progress (it restarts)' : ''}</small></span><i className="go">›</i></button>}
-      <button type="button" className={live ? '' : 'primary'} onClick={onNew} data-testid="lg-ad-new" {...(live ? {} : { 'data-pad-default': true, 'data-pad-start': true })}><Medal n="play"/><span className="tx"><b>{live ? 'START A NEW RUN' : 'BEGIN A RUN'}</b><small>{live ? 'This replaces your run in progress (you will be asked)' : 'Choose a hero. A new route every time.'}</small></span><i className="go">›</i></button>
-      <button type="button" onClick={() => setView('codex')} data-testid="lg-ad-codex-open"><Medal n="keywords"/><span className="tx"><b>CODEX</b><small>{p.seen.bosses.length} of {BOSSES.length} guardians met · {p.seen.relics.length} of {RELICS.length} relics</small></span><i className="go">›</i></button>
-      <button type="button" onClick={() => setView('badges')} data-testid="lg-ad-badges-open"><Medal n="milestone"/><span className="tx"><b>BADGES &amp; RECORD</b><small>{p.badges.length} of {BADGES.length} badges · {p.victories} won, {p.defeats} lost</small></span><i className="go">›</i></button>
-      <button type="button" onClick={() => setView('how')} data-testid="lg-ad-how-open"><Medal n="coach"/><span className="tx"><b>HOW IT WORKS</b><small>Rules of a run, in one page</small></span><i className="go">›</i></button>
-      <button type="button" className="back" onClick={onBack} data-testid="lg-ad-back" data-pad-cancel>← BACK TO FRACTURE LEGENDS</button></nav></main>;
+  return (
+    <main className="lg-ad lg-ad-hub" data-testid="lg-ad-hub">
+      <div className="scene" style={bg('ad_key')} aria-hidden="true" />
+      <div className="title">
+        <p>FRACTURE LEGENDS</p>
+        <h1>THE FRACTURED PATHS</h1>
+        <h2>A card adventure across five realms</h2>
+      </div>
+      <nav className="menu" aria-label="The Fractured Paths">
+        {live && (
+          <button type="button" className="primary" onClick={onContinue} data-testid="lg-ad-continue" data-pad-default data-pad-start>
+            <Medal n="travel" />
+            <span className="tx">
+              <b>CONTINUE THE RUN</b>
+              <small>
+                {cap1(run.hero)} · chapter {run.chapter} of {RUN.chapters} · Core {run.core}/{RUN.core} · {run.deck.length} cards
+                {run.stage === 'fight' ? ' · duel in progress (it restarts)' : ''}
+              </small>
+            </span>
+            <i className="go">›</i>
+          </button>
+        )}
+        <button
+          type="button"
+          className={live ? '' : 'primary'}
+          onClick={onNew}
+          data-testid="lg-ad-new"
+          {...(live ? {} : { 'data-pad-default': true, 'data-pad-start': true })}
+        >
+          <Medal n="play" />
+          <span className="tx">
+            <b>{live ? 'START A NEW RUN' : 'BEGIN A RUN'}</b>
+            <small>{live ? 'This replaces your run in progress (you will be asked)' : 'Choose a hero. A new route every time.'}</small>
+          </span>
+          <i className="go">›</i>
+        </button>
+        <button type="button" onClick={() => setView('codex')} data-testid="lg-ad-codex-open">
+          <Medal n="keywords" />
+          <span className="tx">
+            <b>CODEX</b>
+            <small>
+              {p.seen.bosses.length} of {BOSSES.length} guardians met · {p.seen.relics.length} of {RELICS.length} relics
+            </small>
+          </span>
+          <i className="go">›</i>
+        </button>
+        <button type="button" onClick={() => setView('badges')} data-testid="lg-ad-badges-open">
+          <Medal n="milestone" />
+          <span className="tx">
+            <b>BADGES &amp; RECORD</b>
+            <small>
+              {p.badges.length} of {BADGES.length} badges · {p.victories} won, {p.defeats} lost
+            </small>
+          </span>
+          <i className="go">›</i>
+        </button>
+        <button type="button" onClick={() => setView('how')} data-testid="lg-ad-how-open">
+          <Medal n="coach" />
+          <span className="tx">
+            <b>HOW IT WORKS</b>
+            <small>Rules of a run, in one page</small>
+          </span>
+          <i className="go">›</i>
+        </button>
+        <button type="button" className="back" onClick={onBack} data-testid="lg-ad-back" data-pad-cancel>
+          ← BACK TO FRACTURE LEGENDS
+        </button>
+      </nav>
+    </main>
+  );
 }
 function HeroPick({ save, everything, onBegin, onBack }: { everything: boolean; save: LegendsSave; onBegin: (h: HeroId, asc: number) => void; onBack: () => void }) {
   const p = save.adventure.profile, top = everything ? RUN.maxAscension : p.unlocked, [hero, setHero] = useState<HeroId>('kai'), [asc, setAsc] = useState(0), o = originOf(hero), r = relicById(o.relic)!;
-  return <main className="lg-ad lg-ad-hero" data-testid="lg-ad-hero"><div className="scene" style={bg(o.art)} aria-hidden="true"/>
-    <section className="sheet"><h1>CHOOSE YOUR ORIGIN</h1>
-      <div className="origins" role="radiogroup" aria-label="Hero">{ORIGINS.map(x => <button key={x.hero} type="button" role="radio" aria-checked={hero === x.hero} className={`origin ${x.hero} ${hero === x.hero ? 'on' : ''}`} onClick={() => setHero(x.hero)} data-testid={`lg-ad-origin-${x.hero}`} {...(hero === x.hero ? { 'data-pad-default': true } : {})}><span className="art" style={bg(x.art)}/><b>{cap1(x.hero)}</b><small>{x.realm} · {p.heroWins[x.hero]} wins</small></button>)}</div>
-      <div className="detail"><h2>{o.name}</h2><p>{o.line}</p><p><b>Start:</b> the {cap1(hero)} starter deck (30 cards, adventure rules: 25 to 40 cards), {RUN.core} Core, {RUN.startGlints} Glints and the relic <b>{r.glyph} {r.name}</b>: {r.text}</p></div>
-      {top === 0 ? <p className="asc" data-testid="lg-ad-asc">Difficulty: <b>Standard</b> <small>more levels unlock as you win</small></p>
-        : <Seg label="Difficulty" value={String(asc)} onChange={v => setAsc(Number(v))} testId="lg-ad-asc" note={asc === 0 ? 'The standard route.' : `Foes have ${asc * 2} more Core${asc >= 2 ? ', legends play at full skill' : ''}.`} options={Array.from({ length: top + 1 }, (_, i) => ({ value: String(i), label: i === 0 ? 'Standard' : `Ascension ${i}` }))}/>}
-      <div className="row"><button type="button" className="lg-btn quiet" onClick={onBack} data-pad-cancel data-testid="lg-ad-hero-back">BACK</button><button type="button" className="lg-btn primary" onClick={() => onBegin(hero, asc)} data-testid="lg-ad-begin" data-pad-start>WALK THE PATH</button></div></section></main>;
+  return (
+    <main className="lg-ad lg-ad-hero" data-testid="lg-ad-hero">
+      <div className="scene" style={bg(o.art)} aria-hidden="true" />
+      <section className="sheet">
+        <h1>CHOOSE YOUR ORIGIN</h1>
+        <div className="origins" role="radiogroup" aria-label="Hero">
+          {ORIGINS.map(x => (
+            <button
+              key={x.hero}
+              type="button"
+              role="radio"
+              aria-checked={hero === x.hero}
+              className={`origin ${x.hero} ${hero === x.hero ? 'on' : ''}`}
+              onClick={() => setHero(x.hero)}
+              data-testid={`lg-ad-origin-${x.hero}`}
+              {...(hero === x.hero ? { 'data-pad-default': true } : {})}
+            >
+              <span className="art" style={bg(x.art)} />
+              <b>{cap1(x.hero)}</b>
+              <small>
+                {x.realm} · {p.heroWins[x.hero]} wins
+              </small>
+            </button>
+          ))}
+        </div>
+        <div className="detail">
+          <h2>{o.name}</h2>
+          <p>{o.line}</p>
+          <p>
+            <b>Start:</b> the {cap1(hero)} starter deck (30 cards, adventure rules: 25 to 40 cards), {RUN.core} Core, {RUN.startGlints} Glints and the relic{' '}
+            <b>
+              {r.glyph} {r.name}
+            </b>
+            : {r.text}
+          </p>
+        </div>
+        {top === 0 ? (
+          <p className="asc" data-testid="lg-ad-asc">
+            Difficulty: <b>Standard</b> <small>more levels unlock as you win</small>
+          </p>
+        ) : (
+          <Seg
+            label="Difficulty"
+            value={String(asc)}
+            onChange={v => setAsc(Number(v))}
+            testId="lg-ad-asc"
+            note={asc === 0 ? 'The standard route.' : `Foes have ${asc * 2} more Core${asc >= 2 ? ', legends play at full skill' : ''}.`}
+            options={Array.from({ length: top + 1 }, (_, i) => ({ value: String(i), label: i === 0 ? 'Standard' : `Ascension ${i}` }))}
+          />
+        )}
+        <div className="row">
+          <button type="button" className="lg-btn quiet" onClick={onBack} data-pad-cancel data-testid="lg-ad-hero-back">
+            BACK
+          </button>
+          <button type="button" className="lg-btn primary" onClick={() => onBegin(hero, asc)} data-testid="lg-ad-begin" data-pad-start>
+            WALK THE PATH
+          </button>
+        </div>
+      </section>
+    </main>
+  );
 }
 function Codex({ save, everything, onBack }: { everything: boolean; save: LegendsSave; onBack: () => void }) {
   const p = everything ? { ...save.adventure.profile, seen: { ...save.adventure.profile.seen, bosses: BOSSES.map(b => b.id), relics: RELICS.map(r => r.id) } } : save.adventure.profile, [tab, setTab] = useState<'bosses' | 'relics'>('bosses');
   return <main className="lg-ad lg-ad-codex" data-testid="lg-ad-codex"><section className="sheet"><h1>CODEX</h1>
     <div className="tabs" role="tablist">{(['bosses', 'relics'] as const).map(t => <button key={t} type="button" role="tab" aria-selected={tab === t} className={`lg-btn ${tab === t ? 'primary' : ''}`} onClick={() => setTab(t)} data-testid={`lg-ad-tab-${t}`}>{t === 'bosses' ? `GUARDIANS ${p.seen.bosses.length}/${BOSSES.length}` : `RELICS ${p.seen.relics.length}/${RELICS.length}`}</button>)}</div>
-    {tab === 'bosses' ? <div className="entries">{BOSSES.map(b => { const seen = p.seen.bosses.includes(b.id); return <article key={b.id} className={`entry ${seen ? '' : 'unknown'}`} data-testid={`lg-ad-boss-${b.id}`}><div className="splash" style={seen ? bg(b.art) : undefined}/><div><h3>{seen ? b.name : '???'}</h3><small>{seen ? `${b.title} · ${CHAPTERS[b.chapter - 1].realm}${b.optional ? ' · optional' : ''}` : 'Not met yet'}</small>{seen && <><p>{b.reveal}</p><p><b>Rule.</b> {b.rule}</p><p className="kills">Defeated {p.bossKills[b.id] ?? 0} time(s)</p></>}</div></article>; })}</div>
+    {tab === 'bosses' ? <div className="entries">{BOSSES.map(b => { const seen = p.seen.bosses.includes(b.id); return (
+      <article key={b.id} className={`entry ${seen ? '' : 'unknown'}`} data-testid={`lg-ad-boss-${b.id}`}>
+        <div className="splash" style={seen ? bg(b.art) : undefined} />
+        <div>
+          <h3>{seen ? b.name : '???'}</h3>
+          <small>{seen ? `${b.title} · ${CHAPTERS[b.chapter - 1].realm}${b.optional ? ' · optional' : ''}` : 'Not met yet'}</small>
+          {seen && (
+            <>
+              <p>{b.reveal}</p>
+              <p>
+                <b>Rule.</b> {b.rule}
+              </p>
+              <p className="kills">Defeated {p.bossKills[b.id] ?? 0} time(s)</p>
+            </>
+          )}
+        </div>
+      </article>
+    ); })}</div>
       : <div className="entries relics">{RELICS.map(r => { const seen = p.seen.relics.includes(r.id); return <article key={r.id} className={`entry ${seen ? '' : 'unknown'}`} data-testid={`lg-ad-codex-relic-${r.id}`}><b className="glyph">{seen ? r.glyph : '?'}</b><div><h3>{seen ? r.name : '???'}</h3><p>{seen ? r.text : 'Not found yet'}</p></div></article>; })}</div>}
     <button type="button" className="lg-btn primary" onClick={onBack} data-pad-default data-pad-cancel data-testid="lg-ad-codex-back">BACK</button></section></main>;
 }
@@ -204,19 +568,113 @@ function How({ onBack }: { onBack: () => void }) {
     <ol className="hw-grid">{pts.map(([ic, t, body], i) => <li key={t} style={{ '--i': i } as React.CSSProperties}><Medal n={ic} size="lg"/><i className="n">{i + 1}</i><b>{t}</b><p>{body}</p></li>)}</ol></main>;
 }
 function Credits({ onBack }: { onBack: () => void }) {
-  return <main className="lg-ad lg-ad-credits" data-testid="lg-ad-credits"><div className="scene" style={bg('ad_story_end')} aria-hidden="true"/><div className="roll"><h1>THE FRACTURED PATHS</h1>{[['Design & code', 'KYNTRAZE'], ['Illustration', 'Painted with ImageGen: realms, guardians, heroes and emblems'], ['Guardians', BOSSES.map(b => b.name).join(' · ')], ['Realms', CHAPTERS.map(c => c.realm).join(' · ')], ['With thanks', 'Everyone who walks the Paths']].map(([h, t]) => <section key={h}><small>{h}</small><p>{t}</p></section>)}</div>
-    <button type="button" className="lg-btn primary" onClick={onBack} data-pad-default data-pad-cancel data-testid="lg-ad-credits-back">BACK</button></main>;
+  return (
+    <main className="lg-ad lg-ad-credits" data-testid="lg-ad-credits">
+      <div className="scene" style={bg('ad_story_end')} aria-hidden="true" />
+      <div className="roll">
+        <h1>THE FRACTURED PATHS</h1>
+        {[
+          ['Design & code', 'KYNTRAZE'],
+          ['Illustration', 'Painted with ImageGen: realms, guardians, heroes and emblems'],
+          ['Guardians', BOSSES.map(b => b.name).join(' · ')],
+          ['Realms', CHAPTERS.map(c => c.realm).join(' · ')],
+          ['With thanks', 'Everyone who walks the Paths'],
+        ].map(([h, t]) => (
+          <section key={h}>
+            <small>{h}</small>
+            <p>{t}</p>
+          </section>
+        ))}
+      </div>
+      <button type="button" className="lg-btn primary" onClick={onBack} data-pad-default data-pad-cancel data-testid="lg-ad-credits-back">
+        BACK
+      </button>
+    </main>
+  );
 }
 function Summary({ run, notes, onNew, onHub, onCredits, onPractice }: { run: Run; notes: string[]; onNew: () => void; onHub: () => void; onCredits: () => void; onPractice: (() => void) | null }) {
   const won = run.result === 'victory', o = originOf(run.hero), s = run.stats;
-  return <main className={`lg-ad lg-ad-summary ${won ? 'won' : 'lost'}`} data-testid="lg-ad-summary" data-result={run.result}><div className="scene" style={bg(won ? 'ad_story_end' : 'ad_story_defeat')} aria-hidden="true"/>
-    <section className="sheet"><small>{o.name}</small><h1>{won ? 'THE SEAM IS CLOSED' : 'THE PATH ENDS'}</h1>
-      <p className="line">{won ? 'You walked all five realms and broke the Sovereign.' : `Defeated${run.cause ? ` by ${run.cause}` : ''} in chapter ${run.chapter}.`}</p>
-      <dl className="stats"><div><dt>Duels won</dt><dd>{s.wins}/{s.fights}</dd></div><div><dt>Guardians</dt><dd>{run.defeated.length}</dd></div><div><dt>Elites</dt><dd>{s.elites}</dd></div><div><dt>Cards taken</dt><dd>{s.cards}</dd></div><div><dt>Upgrades</dt><dd>{s.upgraded}</dd></div><div><dt>Removed</dt><dd>{s.removed}</dd></div><div><dt>Glints earned</dt><dd>{s.glints}</dd></div><div><dt>Bargains</dt><dd>{s.bargains}</dd></div><div><dt>Rounds played</dt><dd>{s.rounds}</dd></div></dl>
-      <p className="line">Deck: {run.deck.length} cards · Relics: {run.relics.map(id => relicById(id)!.name).join(', ') || 'none'}</p>
-      {run.defeated.length > 0 && <p className="line">Guardians beaten: {run.defeated.map(b => bossById(b).name).join(', ')}</p>}
-      {notes.length > 0 && <ul className="lg-rewards" data-testid="lg-ad-notes">{notes.map(n => <li key={n}>{n}</li>)}</ul>}
-      <div className="row">{won && <button type="button" className="lg-btn" onClick={onCredits} data-testid="lg-ad-credits-open">CREDITS</button>}{onPractice && <button type="button" className="lg-btn" onClick={onPractice} data-testid="lg-ad-practice">PRACTICE THE LAST DUEL (UNRANKED)</button>}<button type="button" className="lg-btn" onClick={onHub} data-testid="lg-ad-summary-hub">PATHS MENU</button><button type="button" className="lg-btn primary" onClick={onNew} data-testid="lg-ad-again" data-pad-default>{won ? 'WALK A NEW PATH' : 'TRY A NEW PATH'}</button></div></section></main>;
+  return (
+    <main className={`lg-ad lg-ad-summary ${won ? 'won' : 'lost'}`} data-testid="lg-ad-summary" data-result={run.result}>
+      <div className="scene" style={bg(won ? 'ad_story_end' : 'ad_story_defeat')} aria-hidden="true" />
+      <section className="sheet">
+        <small>{o.name}</small>
+        <h1>{won ? 'THE SEAM IS CLOSED' : 'THE PATH ENDS'}</h1>
+        <p className="line">
+          {won ? 'You walked all five realms and broke the Sovereign.' : `Defeated${run.cause ? ` by ${run.cause}` : ''} in chapter ${run.chapter}.`}
+        </p>
+        <dl className="stats">
+          <div>
+            <dt>Duels won</dt>
+            <dd>
+              {s.wins}/{s.fights}
+            </dd>
+          </div>
+          <div>
+            <dt>Guardians</dt>
+            <dd>{run.defeated.length}</dd>
+          </div>
+          <div>
+            <dt>Elites</dt>
+            <dd>{s.elites}</dd>
+          </div>
+          <div>
+            <dt>Cards taken</dt>
+            <dd>{s.cards}</dd>
+          </div>
+          <div>
+            <dt>Upgrades</dt>
+            <dd>{s.upgraded}</dd>
+          </div>
+          <div>
+            <dt>Removed</dt>
+            <dd>{s.removed}</dd>
+          </div>
+          <div>
+            <dt>Glints earned</dt>
+            <dd>{s.glints}</dd>
+          </div>
+          <div>
+            <dt>Bargains</dt>
+            <dd>{s.bargains}</dd>
+          </div>
+          <div>
+            <dt>Rounds played</dt>
+            <dd>{s.rounds}</dd>
+          </div>
+        </dl>
+        <p className="line">
+          Deck: {run.deck.length} cards · Relics: {run.relics.map(id => relicById(id)!.name).join(', ') || 'none'}
+        </p>
+        {run.defeated.length > 0 && <p className="line">Guardians beaten: {run.defeated.map(b => bossById(b).name).join(', ')}</p>}
+        {notes.length > 0 && (
+          <ul className="lg-rewards" data-testid="lg-ad-notes">
+            {notes.map(n => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        )}
+        <div className="row">
+          {won && (
+            <button type="button" className="lg-btn" onClick={onCredits} data-testid="lg-ad-credits-open">
+              CREDITS
+            </button>
+          )}
+          {onPractice && (
+            <button type="button" className="lg-btn" onClick={onPractice} data-testid="lg-ad-practice">
+              PRACTICE THE LAST DUEL (UNRANKED)
+            </button>
+          )}
+          <button type="button" className="lg-btn" onClick={onHub} data-testid="lg-ad-summary-hub">
+            PATHS MENU
+          </button>
+          <button type="button" className="lg-btn primary" onClick={onNew} data-testid="lg-ad-again" data-pad-default>
+            {won ? 'WALK A NEW PATH' : 'TRY A NEW PATH'}
+          </button>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 /* ------------------------------------------------------------------ the adventure */
@@ -233,7 +691,22 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
   const enterFight = (r: Run, practice = false) => { const f = practice ? r.last : r.fight; if (f) onFight(f, r, practice); };
   const begin = (hero: HeroId, asc: number) => { const r = newRun(hero, makeSeed(), asc); setNotes([]); setView('run'); onSave({ ...save, adventure: { ...save.adventure, run: r } }); };
   const wantsNew = () => (run && !run.result ? setModal('newrun') : setView('hero'));
-  const dialog = (title: string, text: string, ok: string, onOk: () => void, testId: string) => <div className="lg-overlay" data-pad-root=""><section className="lg-modal" role="alertdialog" aria-label={title} data-testid={testId}><h2>{title}</h2><p>{text}</p><div className="lg-column"><button type="button" className="lg-btn danger" onClick={onOk} data-testid={`${testId}-ok`}>{ok}</button><button type="button" className="lg-btn primary" onClick={() => setModal(null)} data-pad-default data-pad-cancel data-testid={`${testId}-no`}>KEEP PLAYING</button></div></section></div>;
+  const dialog = (title: string, text: string, ok: string, onOk: () => void, testId: string) => (
+    <div className="lg-overlay" data-pad-root="">
+      <section className="lg-modal" role="alertdialog" aria-label={title} data-testid={testId}>
+        <h2>{title}</h2>
+        <p>{text}</p>
+        <div className="lg-column">
+          <button type="button" className="lg-btn danger" onClick={onOk} data-testid={`${testId}-ok`}>
+            {ok}
+          </button>
+          <button type="button" className="lg-btn primary" onClick={() => setModal(null)} data-pad-default data-pad-cancel data-testid={`${testId}-no`}>
+            KEEP PLAYING
+          </button>
+        </div>
+      </section>
+    </div>
+  );
 
   if (view === 'codex') return <Codex save={save} everything={everything} onBack={() => setView('hub')}/>;
   if (view === 'badges') return <Badges save={save} onBack={() => setView('hub')}/>;

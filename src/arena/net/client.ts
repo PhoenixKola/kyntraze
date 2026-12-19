@@ -21,7 +21,16 @@ export function checkServer(raw: string): { ok: true; url: string } | { ok: fals
   if (u.username || u.password) return { ok: false, why: 'Do not put a password in the address.' };
   if (u.pathname === '/' || u.pathname === '') u.pathname = ARENA_PATH; u.hash = ''; return { ok: true, url: u.toString() };
 }
-const WORDS: Record<string, string> = { version: 'This server speaks a different Arena protocol. Update the game or the server.', content: 'This server has different physics or kit tuning. Update the game or the server.', no_room: 'No room with that code.', room_full: 'That room is full or already playing.', server_full: 'The server is busy. Try again in a minute.', locked: 'Too many wrong codes. Wait a minute and try again.', off: 'Fracture Arena online is switched off on this server.', rate_limit: 'You are sending too fast. Reconnect to continue.' };
+const WORDS: Record<string, string> = {
+  version: 'This server speaks a different Arena protocol. Update the game or the server.',
+  content: 'This server has different physics or kit tuning. Update the game or the server.',
+  no_room: 'No room with that code.',
+  room_full: 'That room is full or already playing.',
+  server_full: 'The server is busy. Try again in a minute.',
+  locked: 'Too many wrong codes. Wait a minute and try again.',
+  off: 'Fracture Arena online is switched off on this server.',
+  rate_limit: 'You are sending too fast. Reconnect to continue.',
+};
 
 export interface Handlers { onStart(m: Extract<ServerMsg, { t: 'start' }>): void; onSnap(m: Extract<ServerMsg, { t: 'snap' }>, at: number): void; onEnd(r: MatchResult, id: string): void }
 export class ArenaNet {
@@ -42,7 +51,22 @@ export class ArenaNet {
       ws.onopen = () => this.send({ t: 'hello', v: ARENA_PROTOCOL, name: this.name, hash: contentHash(), ...(this.token ? { token: this.token } : {}) });
       ws.onmessage = e => {
         let m: ServerMsg; const raw = String(e.data); this.bytesIn += raw.length; try { m = JSON.parse(raw) as ServerMsg; } catch { return; }
-        if (m.t === 'welcome') { welcomed = true; clearTimeout(timer); this.serverOffset = m.serverTime - Date.now(); this.link = 'open'; this.error = null; this.emit(); this.beat = setInterval(() => { const n = ++this.n; this.pings.set(n, performance.now()); if (this.pings.size > 8) this.pings.delete(this.pings.keys().next().value as number); this.send({ t: 'ping', n }); }, 2000); resolve(); return; }
+        if (m.t === 'welcome') {
+          welcomed = true;
+          clearTimeout(timer);
+          this.serverOffset = m.serverTime - Date.now();
+          this.link = 'open';
+          this.error = null;
+          this.emit();
+          this.beat = setInterval(() => {
+            const n = ++this.n;
+            this.pings.set(n, performance.now());
+            if (this.pings.size > 8) this.pings.delete(this.pings.keys().next().value as number);
+            this.send({ t: 'ping', n });
+          }, 2000);
+          resolve();
+          return;
+        }
         this.onMessage(m);
       };
       ws.onerror = () => undefined;

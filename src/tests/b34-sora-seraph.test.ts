@@ -158,7 +158,37 @@ describe('flight, Overdrive and integration hazards', () => {
   });
   it('co-op slot state carries the new fields and every seraph event has a recipe', () => {
     for (const k of ['soraF2', 'soraF2Now', 'soraSeen2']) expect(SLOT_KEYS as readonly string[]).toContain(k);
-    const cases: Array<[string, number]> = [['sera_auto', 0], ['sera_auto', 3], ['sera_trace', 1], ['sera_burst', 1], ['sera_q_cast', 0], ['sera_q_lance', 0], ['sera_q_lance', 1 << 4], ['sera_e_node', 0], ['sera_e_strike', 0], ['sera_e_conv', 0], ['sera_r_cast', 0], ['sera_r_node', 0], ['sera_r_link', 0], ['sera_r_sweep', 0], ['sera_r_nova', 0], ['sera_v_charge', 0], ['sera_v_tier', 1], ['sera_v_release', 0], ['sera_v_hit', 0], ['sera_v_pulse', (3 << 5) | 2], ['sera_v_pulse', 0], ['sera_v_miss', 0], ['sera_v_block', 0], ['sera_v_cancel', 0], ['sera_start', 0], ['sera_break', 0], ['sera_commit', 0], ['sera_shift', 0], ['sera_end', 0]];
+    const cases: Array<[string, number]> = [
+      ['sera_auto', 0],
+      ['sera_auto', 3],
+      ['sera_trace', 1],
+      ['sera_burst', 1],
+      ['sera_q_cast', 0],
+      ['sera_q_lance', 0],
+      ['sera_q_lance', 1 << 4],
+      ['sera_e_node', 0],
+      ['sera_e_strike', 0],
+      ['sera_e_conv', 0],
+      ['sera_r_cast', 0],
+      ['sera_r_node', 0],
+      ['sera_r_link', 0],
+      ['sera_r_sweep', 0],
+      ['sera_r_nova', 0],
+      ['sera_v_charge', 0],
+      ['sera_v_tier', 1],
+      ['sera_v_release', 0],
+      ['sera_v_hit', 0],
+      ['sera_v_pulse', (3 << 5) | 2],
+      ['sera_v_pulse', 0],
+      ['sera_v_miss', 0],
+      ['sera_v_block', 0],
+      ['sera_v_cancel', 0],
+      ['sera_start', 0],
+      ['sera_break', 0],
+      ['sera_commit', 0],
+      ['sera_shift', 0],
+      ['sera_end', 0],
+    ];
     for (const [k, n] of cases) { const r = seraSfx(k, n); expect(r, `${k}/${n}`).toBeTruthy(); expect(SFX[r!], r!).toBeTruthy(); }
   });
   it('Azure Sovereign and Ren are untouched by form 2 existing', () => {

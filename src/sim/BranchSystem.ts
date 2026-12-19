@@ -68,7 +68,36 @@ export function zoneFx(s: GameState, z: Omit<Zone, 'id' | 't' | 'next'>) { if (s
 export function slotOfAct(s: GameState): Slot | null {
   const c = s.cast, h = s.hx.act;
   if (c) return c.kind === 'signature' ? null : c.kind === 'beam' || c.kind === 'dragon' || c.kind === 'rift' || c.kind === 'flare' ? 'e' : c.kind === 'scatter' || c.kind === 'meteor' ? 'q' : 'r';
-  if (h) { switch (h.act) { case 'crimson_break': case 'infernal_cyclone': case 'azure_volley': case 'azure_prison': case 'mirror_guard': case 'phantom_legion': case 'parry_halo': return 'q'; case 'meteor_rush': case 'scarlet_rampage': case 'celestial_lance': case 'heavens_spear': case 'rift_execution': case 'dim_severance': case 'rift_reversal': return 'e'; case 'bloodstar': case 'crimson_catastrophe': case 'zero_horizon': case 'azure_collapse': case 'oath_ruin': case 'domain_exile': case 'oathbreaker_seal': return 'r'; default: return null; } }
+  if (h) {
+    switch (h.act) {
+      case 'crimson_break':
+      case 'infernal_cyclone':
+      case 'azure_volley':
+      case 'azure_prison':
+      case 'mirror_guard':
+      case 'phantom_legion':
+      case 'parry_halo':
+        return 'q';
+      case 'meteor_rush':
+      case 'scarlet_rampage':
+      case 'celestial_lance':
+      case 'heavens_spear':
+      case 'rift_execution':
+      case 'dim_severance':
+      case 'rift_reversal':
+        return 'e';
+      case 'bloodstar':
+      case 'crimson_catastrophe':
+      case 'zero_horizon':
+      case 'azure_collapse':
+      case 'oath_ruin':
+      case 'domain_exile':
+      case 'oathbreaker_seal':
+        return 'r';
+      default:
+        return null;
+    }
+  }
   return null;
 }
 
@@ -170,7 +199,29 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     case 'ren_r_hit': if (!((n ?? 0) & 32)) break;   // B26: only the converging final fist of Crimson Catastrophe seeds the Bloodstar-family branches
     // falls through
     case 'bloodstar_slam': {
-      if (has(s, 'red_comet_rain')) { const c = s.enemies.filter(alive).filter(e => (e.x - x) ** 2 + (e.y - y) ** 2 < 340 ** 2).sort((a, c2) => (a.x - x) ** 2 + (a.y - y) ** 2 - ((c2.x - x) ** 2 + (c2.y - y) ** 2)).slice(0, 4); c.forEach((e, i) => schedule(s, { at: s.time + 0.25 * (i + 1), kind: 'area', x: e.x, y: e.y, r: 72, dmg: q(s) * 0.4 * s.mods.sphereDamage, push: 30, stagger: 0.3, cap: 4, src: 'red_comet_rain', tag: `follow:${e.id}`, hit: [e.id] })); }
+      if (has(s, 'red_comet_rain')) {
+        const c = s.enemies
+          .filter(alive)
+          .filter(e => (e.x - x) ** 2 + (e.y - y) ** 2 < 340 ** 2)
+          .sort((a, c2) => (a.x - x) ** 2 + (a.y - y) ** 2 - ((c2.x - x) ** 2 + (c2.y - y) ** 2))
+          .slice(0, 4);
+        c.forEach((e, i) =>
+          schedule(s, {
+            at: s.time + 0.25 * (i + 1),
+            kind: 'area',
+            x: e.x,
+            y: e.y,
+            r: 72,
+            dmg: q(s) * 0.4 * s.mods.sphereDamage,
+            push: 30,
+            stagger: 0.3,
+            cap: 4,
+            src: 'red_comet_rain',
+            tag: `follow:${e.id}`,
+            hit: [e.id],
+          }),
+        );
+      }
       if (has(s, 'crimson_crater')) zoneFx(s, { kind: 'ring', x, y, x2: x, y2: y, r: REN.r.radius * s.mods.sphereRadius * 0.9, dur: 3.5, tick: 0.5, dmg: q(s) * 0.25, push: 40, src: 'crimson_crater' });
       if (legend(s, 'bloodstar_rupture')) zoneFx(s, { kind: 'circle', x, y, x2: x, y2: y, r: 150, dur: 4, tick: 0.4, dmg: q(s) * 0.2, push: 50, src: 'bloodstar_rupture' });
       break;
@@ -191,7 +242,28 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     case 'dragon_end': { if (s.cast && s.cast.hits.length >= 3) bump(b, 'dragon.multi'); if (legend(s, 'dragon_overture')) dragonOverture(s); break; }
     case 'sphere_burst': case 'comet_fire': {
       if (s.hero === 'kai') {
-        if (has(s, 'starfall_bloom') && kind === 'sphere_burst') { const c = s.enemies.filter(alive).filter(e => (e.x - x) ** 2 + (e.y - y) ** 2 < 260 ** 2).slice(0, 3); c.forEach((e, i) => schedule(s, { at: s.time + 0.8 + 0.12 * i, kind: 'area', x: e.x, y: e.y, r: 85, dmg: q(s) * 0.4 * s.mods.sphereDamage, push: 40, stagger: 0.3, cap: 5, src: 'starfall_bloom', tag: `follow:${e.id}`, hit: [e.id] })); }
+        if (has(s, 'starfall_bloom') && kind === 'sphere_burst') {
+          const c = s.enemies
+            .filter(alive)
+            .filter(e => (e.x - x) ** 2 + (e.y - y) ** 2 < 260 ** 2)
+            .slice(0, 3);
+          c.forEach((e, i) =>
+            schedule(s, {
+              at: s.time + 0.8 + 0.12 * i,
+              kind: 'area',
+              x: e.x,
+              y: e.y,
+              r: 85,
+              dmg: q(s) * 0.4 * s.mods.sphereDamage,
+              push: 40,
+              stagger: 0.3,
+              cap: 5,
+              src: 'starfall_bloom',
+              tag: `follow:${e.id}`,
+              hit: [e.id],
+            }),
+          );
+        }
         if (legend(s, 'nova_constellation') && kind === 'sphere_burst' && s.mods.sphereEcho >= 2 && (b.legendMisc.constellation ?? -1) !== (b.castId ?? 0)) {
           b.legendMisc.constellation = b.castId ?? 0; for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4, r = 120 + 40 * (i % 2); schedule(s, { at: s.time + 0.5 + 0.12 * i, kind: 'nova', x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, r: 62, dmg: q(s) * 0.3, push: 0, stagger: 0, cap: 6, src: 'nova_constellation' }); }
         }
@@ -208,7 +280,17 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
       break;
     }
     case 'lance_pulse': { maxN(b, 'lance.pierce', n ?? 0); break; }
-    case 'lance_end': { if (legend(s, 'prismatic_meridian')) { const ids = b.castHits.slice(0, 5); for (let i = 0; i + 1 < ids.length && i < 4; i++) { const a = s.enemies.find(e => e.id === ids[i]), c2 = s.enemies.find(e => e.id === ids[i + 1]); if (a && c2 && alive(a) && alive(c2) && (a.x - c2.x) ** 2 + (a.y - c2.y) ** 2 < 300 ** 2) { hit(s, c2, SORA.e.damage[1] * 0.35, false); b22Emit(b, 'arc', a.x, a.y, { x2: c2.x, y2: c2.y }); } } } break; }
+    case 'lance_end': { if (legend(s, 'prismatic_meridian')) {
+      const ids = b.castHits.slice(0, 5);
+      for (let i = 0; i + 1 < ids.length && i < 4; i++) {
+        const a = s.enemies.find(e => e.id === ids[i]),
+          c2 = s.enemies.find(e => e.id === ids[i + 1]);
+        if (a && c2 && alive(a) && alive(c2) && (a.x - c2.x) ** 2 + (a.y - c2.y) ** 2 < 300 ** 2) {
+          hit(s, c2, SORA.e.damage[1] * 0.35, false);
+          b22Emit(b, 'arc', a.x, a.y, { x2: c2.x, y2: c2.y });
+        }
+      }
+    } break; }
     case 'sora_q_shatter': {   // B27: Needle Spiral seeks, Stormline Array runs straight (B22Tick makes new volley bolts pierce 3 and drops their homing)
       if (has(s, 'needle_spiral') || has(s, 'stormline_array')) {
         const seek = has(s, 'needle_spiral'), tg = s.enemies.filter(alive).sort((a, c2) => (a.x - x) ** 2 + (a.y - y) ** 2 - ((c2.x - x) ** 2 + (c2.y - y) ** 2) || a.id - c2.id).slice(0, 6);
@@ -218,7 +300,17 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     }
     case 'sora_e_end': {
       maxN(b, 'lance.pierce', (n ?? 0) >> 8 & 63);
-      if (legend(s, 'prismatic_meridian')) { const ids = b.castHits.slice(0, 5); for (let i = 0; i + 1 < ids.length && i < 4; i++) { const a = s.enemies.find(e => e.id === ids[i]), c2 = s.enemies.find(e => e.id === ids[i + 1]); if (a && c2 && alive(a) && alive(c2) && (a.x - c2.x) ** 2 + (a.y - c2.y) ** 2 < 300 ** 2) { hit(s, c2, q(s) * 0.35 * s.mods.beamDamage, false); b22Emit(b, 'arc', a.x, a.y, { x2: c2.x, y2: c2.y }); } } }
+      if (legend(s, 'prismatic_meridian')) {
+        const ids = b.castHits.slice(0, 5);
+        for (let i = 0; i + 1 < ids.length && i < 4; i++) {
+          const a = s.enemies.find(e => e.id === ids[i]),
+            c2 = s.enemies.find(e => e.id === ids[i + 1]);
+          if (a && c2 && alive(a) && alive(c2) && (a.x - c2.x) ** 2 + (a.y - c2.y) ** 2 < 300 ** 2) {
+            hit(s, c2, q(s) * 0.35 * s.mods.beamDamage, false);
+            b22Emit(b, 'arc', a.x, a.y, { x2: c2.x, y2: c2.y });
+          }
+        }
+      }
       break;
     }
     case 'sora_r_burst': {
@@ -228,7 +320,25 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     }
     case 'sora_v_hit': if (((n ?? 0) & 15) === 3) bump(b, 'lance.t3.form'); break;
     case 'horizon_converge': {
-      if (has(s, 'celestial_collapse') || legend(s, 'zero_convergence')) { const o = s.hx.orbs; if (o.length) { const { cx, cy } = densestOrbTarget(s); schedule(s, { at: s.time + 0.5, kind: 'nova', x: cx, y: cy, r: (legend(s, 'zero_convergence') ? 125 : 150) * s.mods.sphereRadius, dmg: q(s) * (legend(s, 'zero_convergence') ? 2.8 : 2.2), push: 120, stagger: 0.6, cap: 16, src: legend(s, 'zero_convergence') ? 'zero_convergence' : 'celestial_collapse', tag: 'collapse_blast' }); } }
+      if (has(s, 'celestial_collapse') || legend(s, 'zero_convergence')) {
+        const o = s.hx.orbs;
+        if (o.length) {
+          const { cx, cy } = densestOrbTarget(s);
+          schedule(s, {
+            at: s.time + 0.5,
+            kind: 'nova',
+            x: cx,
+            y: cy,
+            r: (legend(s, 'zero_convergence') ? 125 : 150) * s.mods.sphereRadius,
+            dmg: q(s) * (legend(s, 'zero_convergence') ? 2.8 : 2.2),
+            push: 120,
+            stagger: 0.6,
+            cap: 16,
+            src: legend(s, 'zero_convergence') ? 'zero_convergence' : 'celestial_collapse',
+            tag: 'collapse_blast',
+          });
+        }
+      }
       break;
     }
     case 'horizon_burst': { if (has(s, 'starfield_array') && s.b22.zones.filter(z => z.src === 'starfield_array').length < 5) zoneFx(s, { kind: 'circle', x, y, x2: x, y2: y, r: 80, dur: 3, tick: 0.5, dmg: q(s) * 0.2, push: 0, src: 'starfield_array' }); break; }

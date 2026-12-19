@@ -1,4 +1,9 @@
-/** B28 Vex, Riftbound (form 1) and Voidheart Exile (form 2) (authoritative sim): Phantom Edge / Invisible Judgment autos, Mirror Guard / Phantom Legion (Q), Rift Execution / Dimensional Severance (E), Oath of Ruin / Domain of the Exile (R), Abyssal Fang / Event Horizon (V), the Abyssal Guardian Overdrive, per-form Skybreaker flight and the Vex-only Form Shift. Used only when `hero === 'vex'` and the form is 1 or 2; the base kit stays in VexSystem. Every damage call goes through damageEnemy once. The committed plan of each move (ground points, ids, tier, damage, form, Overdrive bit) lives in a plain VexField, so a later change of the world, the aim or the form cannot reroute it; renderers only read the vex_* events and the fields. */
+/** B28 Vex, Riftbound (form 1) and Voidheart Exile (form 2) (authoritative sim): Phantom Edge / Invisible Judgment autos, Mirror Guard / Phantom Legion
+ * (Q), Rift Execution / Dimensional Severance (E), Oath of Ruin / Domain of the Exile (R), Abyssal Fang / Event Horizon (V), the Abyssal Guardian
+ * Overdrive, per-form Skybreaker flight and the Vex-only Form Shift. Used only when `hero === 'vex'` and the form is 1 or 2; the base kit stays in
+ * VexSystem. Every damage call goes through damageEnemy once. The committed plan of each move (ground points, ids, tier, damage, form, Overdrive bit)
+ * lives in a plain VexField, so a later change of the world, the aim or the form cannot reroute it; renderers only read the vex_* events and the fields.
+ * */
 import { flyIntent } from './KaiCombat';
 import type { AbilityEventKind, Enemy, GameState, HeroCast, InputState, VexField, VexFieldKind } from './GameState';
 import { VEX1_AUTO, VEX1_E, VEX1_Q, VEX1_R, VEX1_V, VEX2_AUTO, VEX2_E, VEX2_Q, VEX2_R, VEX2_V, VEX_FLY, VEX_OD, VEX_SHIFT } from '../content/vexCombat';

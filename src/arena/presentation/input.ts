@@ -16,30 +16,148 @@ export const keyLabel = (code: string) => code.replace(/^Key/, '').replace(/^Dig
 export interface Device { id: string; kind: 'kbm' | 'pad'; read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input; dispose(): void; connected(): boolean }
 
 export class KeyboardMouse implements Device {
-  id = 'kbm'; kind = 'kbm' as const; private down = new Set<string>(); private press = 0; private mouse: { cx: number; cy: number; moved: boolean } = { cx: 0, cy: 0, moved: false }; private pingKind = 0;
-  constructor(private target: HTMLElement, private bind: () => Bindings, private onPause: () => void) {
-    window.addEventListener('keydown', this.kd); window.addEventListener('keyup', this.ku); window.addEventListener('blur', this.blur);
-    target.addEventListener('mousedown', this.md); window.addEventListener('mouseup', this.mu); window.addEventListener('mousemove', this.mm); target.addEventListener('contextmenu', this.cm);
+  id = 'kbm';
+  kind = 'kbm' as const;
+  private down = new Set<string>();
+  private press = 0;
+  private mouse: { cx: number; cy: number; moved: boolean } = { cx: 0, cy: 0, moved: false };
+  private pingKind = 0;
+  constructor(
+    private target: HTMLElement,
+    private bind: () => Bindings,
+    private onPause: () => void,
+  ) {
+    window.addEventListener('keydown', this.kd);
+    window.addEventListener('keyup', this.ku);
+    window.addEventListener('blur', this.blur);
+    target.addEventListener('mousedown', this.md);
+    window.addEventListener('mouseup', this.mu);
+    window.addEventListener('mousemove', this.mm);
+    target.addEventListener('contextmenu', this.cm);
   }
-  connected() { return true; }
-  private act(code: string, fn: (a: Action) => void) { const b = this.bind(); for (const a of Object.keys(b) as Action[]) if (b[a].includes(code)) fn(a); }
-  private bit(a: Action, up: boolean) { switch (a) { case 'strike': return up ? PRESS.STRIKE_UP : PRESS.STRIKE; case 'pass': return up ? 0 : PRESS.PASS; case 'dash': return up ? 0 : PRESS.DASH; case 'abilityA': return up ? 0 : PRESS.A; case 'abilityB': return up ? 0 : PRESS.B; case 'signature': return up ? 0 : PRESS.SIG; case 'form': return up ? 0 : PRESS.FORM; case 'ping': return up ? 0 : PRESS.PING; case 'skip': return up ? 0 : PRESS.SKIP; default: return 0; } }
-  private kd = (e: KeyboardEvent) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (!this.target.isConnected) return; const t = e.target as HTMLElement | null; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; this.down.add(e.code); let used = false; this.act(e.code, a => { used = true; this.press |= this.bit(a, false); if (a === 'ping') this.pingKind = (this.pingKind + 1) % 4; if (a === 'pause') this.onPause(); }); if (used && (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')) e.preventDefault(); };
-  private ku = (e: KeyboardEvent) => { this.down.delete(e.code); this.act(e.code, a => { this.press |= this.bit(a, true); }); };
-  private md = (e: MouseEvent) => { if (e.button === 1 || !(e.target instanceof HTMLCanvasElement)) return; const code = `Mouse${e.button}`; this.down.add(code); this.mouse.cx = e.clientX; this.mouse.cy = e.clientY; this.mouse.moved = true; this.act(code, a => { this.press |= this.bit(a, false); }); e.preventDefault(); };
-  private mu = (e: MouseEvent) => { const code = `Mouse${e.button}`; if (!this.down.delete(code)) return; this.act(code, a => { this.press |= this.bit(a, true); }); };
-  private mm = (e: MouseEvent) => { this.mouse.cx = e.clientX; this.mouse.cy = e.clientY; this.mouse.moved = true; };
-  private cm = (e: Event) => { if (e.target instanceof HTMLCanvasElement) e.preventDefault(); };
-  private blur = () => { const had = this.down.has('Mouse0') || this.down.has('KeyJ'); this.down.clear(); if (had) this.press |= PRESS.STRIKE_UP; };
-  private held(a: Action) { return this.bind()[a].some(c => this.down.has(c)); }
+  connected() {
+    return true;
+  }
+  private act(code: string, fn: (a: Action) => void) {
+    const b = this.bind();
+    for (const a of Object.keys(b) as Action[]) if (b[a].includes(code)) fn(a);
+  }
+  private bit(a: Action, up: boolean) {
+    switch (a) {
+      case 'strike':
+        return up ? PRESS.STRIKE_UP : PRESS.STRIKE;
+      case 'pass':
+        return up ? 0 : PRESS.PASS;
+      case 'dash':
+        return up ? 0 : PRESS.DASH;
+      case 'abilityA':
+        return up ? 0 : PRESS.A;
+      case 'abilityB':
+        return up ? 0 : PRESS.B;
+      case 'signature':
+        return up ? 0 : PRESS.SIG;
+      case 'form':
+        return up ? 0 : PRESS.FORM;
+      case 'ping':
+        return up ? 0 : PRESS.PING;
+      case 'skip':
+        return up ? 0 : PRESS.SKIP;
+      default:
+        return 0;
+    }
+  }
+  private kd = (e: KeyboardEvent) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!this.target.isConnected) return;
+    const t = e.target as HTMLElement | null;
+    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    this.down.add(e.code);
+    let used = false;
+    this.act(e.code, a => {
+      used = true;
+      this.press |= this.bit(a, false);
+      if (a === 'ping') this.pingKind = (this.pingKind + 1) % 4;
+      if (a === 'pause') this.onPause();
+    });
+    if (used && (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab')) e.preventDefault();
+  };
+  private ku = (e: KeyboardEvent) => {
+    this.down.delete(e.code);
+    this.act(e.code, a => {
+      this.press |= this.bit(a, true);
+    });
+  };
+  private md = (e: MouseEvent) => {
+    if (e.button === 1 || !(e.target instanceof HTMLCanvasElement)) return;
+    const code = `Mouse${e.button}`;
+    this.down.add(code);
+    this.mouse.cx = e.clientX;
+    this.mouse.cy = e.clientY;
+    this.mouse.moved = true;
+    this.act(code, a => {
+      this.press |= this.bit(a, false);
+    });
+    e.preventDefault();
+  };
+  private mu = (e: MouseEvent) => {
+    const code = `Mouse${e.button}`;
+    if (!this.down.delete(code)) return;
+    this.act(code, a => {
+      this.press |= this.bit(a, true);
+    });
+  };
+  private mm = (e: MouseEvent) => {
+    this.mouse.cx = e.clientX;
+    this.mouse.cy = e.clientY;
+    this.mouse.moved = true;
+  };
+  private cm = (e: Event) => {
+    if (e.target instanceof HTMLCanvasElement) e.preventDefault();
+  };
+  private blur = () => {
+    const had = this.down.has('Mouse0') || this.down.has('KeyJ');
+    this.down.clear();
+    if (had) this.press |= PRESS.STRIKE_UP;
+  };
+  private held(a: Action) {
+    return this.bind()[a].some(c => this.down.has(c));
+  }
   read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input {
-    let mx = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0), my = (this.held('down') ? 1 : 0) - (this.held('up') ? 1 : 0); const m = Math.hypot(mx, my); if (m > 1) { mx /= m; my /= m; }
-    let ax = 0, ay = 0; if (this.mouse.moved && aimFrom) { const w = toWorld(this.mouse.cx, this.mouse.cy), dx = w.x - aimFrom.x, dy = w.y - aimFrom.y, d = Math.hypot(dx, dy); if (d > 12) { const m = Math.min(1, Math.max(0.04, d / AIM_RANGE)); ax = (dx / d) * m; ay = (dy / d) * m; } }
-    const press = this.press; this.press = 0; const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0);
+    let mx = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0),
+      my = (this.held('down') ? 1 : 0) - (this.held('up') ? 1 : 0);
+    const m = Math.hypot(mx, my);
+    if (m > 1) {
+      mx /= m;
+      my /= m;
+    }
+    let ax = 0,
+      ay = 0;
+    if (this.mouse.moved && aimFrom) {
+      const w = toWorld(this.mouse.cx, this.mouse.cy),
+        dx = w.x - aimFrom.x,
+        dy = w.y - aimFrom.y,
+        d = Math.hypot(dx, dy);
+      if (d > 12) {
+        const m = Math.min(1, Math.max(0.04, d / AIM_RANGE));
+        ax = (dx / d) * m;
+        ay = (dy / d) * m;
+      }
+    }
+    const press = this.press;
+    this.press = 0;
+    const held = (this.held('strike') ? HELD.STRIKE : 0) | (this.held('boost') ? HELD.BOOST : 0);
     return { mx, my, ax, ay, held, press, ping: this.pingKind };
   }
   /** Mouse is used for aim only once it has moved over the pitch, so keyboard-only play falls back to move/facing aim. */
-  dispose() { window.removeEventListener('keydown', this.kd); window.removeEventListener('keyup', this.ku); window.removeEventListener('blur', this.blur); this.target.removeEventListener('mousedown', this.md); window.removeEventListener('mouseup', this.mu); window.removeEventListener('mousemove', this.mm); this.target.removeEventListener('contextmenu', this.cm); }
+  dispose() {
+    window.removeEventListener('keydown', this.kd);
+    window.removeEventListener('keyup', this.ku);
+    window.removeEventListener('blur', this.blur);
+    this.target.removeEventListener('mousedown', this.md);
+    window.removeEventListener('mouseup', this.mu);
+    window.removeEventListener('mousemove', this.mm);
+    this.target.removeEventListener('contextmenu', this.cm);
+  }
 }
 
 /** Standard-mapping gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash, LB/RB abilities, Y signature, LT awaken, Start pause. */

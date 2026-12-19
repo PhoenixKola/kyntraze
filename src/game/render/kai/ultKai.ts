@@ -51,7 +51,32 @@ export class KaiUlt {
     for (let i = 0; i < 3; i++) { const rot = -0.9 + i * 0.6 + big * 0.3; this.fx(KX.claw, x + (i - 1) * r * 0.22, y - 14, { depth: 10.76, life: 0.26, tint: i === 1 ? st.core : st.hot, rot, s0: (r * 0.7) / 128, s1: (r * 0.95) / 128, a0: 0.9, a1: 0, delay: i * 0.03 }); }
     if (this.form === 1) for (let i = 0; i < (reduced ? 4 : 8 + 2 * big); i++) { const a = (i / (8 + 2 * big)) * Math.PI * 2; this.fx(KX.flame, x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85, { depth: Math.sin(a) > 0 ? 10.6 : 4.2, life: 0.45, tint: i % 2 ? st.hot : st.mid, oy: 0.9, s0: 0.25, s1: 0.5 + 0.08 * big, a0: 0.9, a1: 0, delay: 0.04 + (i % 3) * 0.03 }); }
     else if (this.form === 2) for (let i = 0; i < (reduced ? 2 : 4 + big); i++) { const a = rnd() * Math.PI * 2, rr = r * (0.3 + 0.6 * rnd()); this.fx(KX.bolt, x + Math.cos(a) * rr, y + Math.sin(a) * rr - 70, { depth: 10.7, life: 0.16, tint: st.core, rot: Math.PI / 2 + (rnd() - 0.5) * 0.3, s0: 140 / 128, s1: 140 / 128, sy: 1.4, a0: 1, a1: 0, delay: rnd() * 0.12 }); }
-    else if (this.form === 3) for (let i = 0; i < 2; i++) { const flip = i ? 1 : -1; this.fx(KX.crescent, x, y - 10, { depth: 10.72, life: 0.3, blend: 'normal', tint: st.shadow, rot: flip * 0.5, sy: flip * 1.1, s0: (r * 1.1) / 128, s1: (r * 1.3) / 128, a0: 0.6, a1: 0 }); this.fx(KX.crescent, x, y - 10, { depth: 10.74, life: 0.26, tint: st.core, rot: flip * 0.5, sy: flip, s0: (r * 1.0) / 128, s1: (r * 1.25) / 128, a0: 1, a1: 0 }); }
+    else if (this.form === 3) for (let i = 0; i < 2; i++) {
+      const flip = i ? 1 : -1;
+      this.fx(KX.crescent, x, y - 10, {
+        depth: 10.72,
+        life: 0.3,
+        blend: 'normal',
+        tint: st.shadow,
+        rot: flip * 0.5,
+        sy: flip * 1.1,
+        s0: (r * 1.1) / 128,
+        s1: (r * 1.3) / 128,
+        a0: 0.6,
+        a1: 0,
+      });
+      this.fx(KX.crescent, x, y - 10, {
+        depth: 10.74,
+        life: 0.26,
+        tint: st.core,
+        rot: flip * 0.5,
+        sy: flip,
+        s0: (r * 1.0) / 128,
+        s1: (r * 1.25) / 128,
+        a0: 1,
+        a1: 0,
+      });
+    }
     else for (let i = 0; i < (reduced ? 3 : 6 + big * 2); i++) { const a = rnd() * Math.PI * 2; this.fx(KX.spark, x, y - 10, { depth: 10.7, life: 0.4, tint: st.core, vx: Math.cos(a) * r * 1.6, vy: Math.sin(a) * r, s0: 0.5, s1: 0.1, a0: 1, a1: 0 }); }
     if (!reduced) for (let i = 0; i < 4 + 2 * big; i++) { const a = rnd() * Math.PI * 2; this.fx(KX.shard, x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.25, { depth: 10.6, life: 0.5, blend: 'normal', tint: st.shadow, vx: Math.cos(a) * 120, vy: -80 - rnd() * 80, ay: 420, rot: a, spin: (rnd() - 0.5) * 8, s0: 0.35, s1: 0.2, a0: 0.8, a1: 0 }); }
     this.shake = Math.max(this.shake, reduced ? 0 : [0.003, 0.004, 0.0055][Math.max(0, Math.min(2, n))]);

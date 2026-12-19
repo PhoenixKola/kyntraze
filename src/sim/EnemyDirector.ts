@@ -50,7 +50,13 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
   const lfSpawn = lfMul(state, 'spawn'), rh = rhythmBudget(state);   // B31B: a world curse (Hungry Flame) means more enemies, sooner
   state.spawnTimer = (1.1 - 0.7 * Math.min(1, t / 300)) * rng.between(0.8, 1.2) * state.run.spawnMult / lfSpawn * rh.rate;
   const rel = e ? t - e.fromT : t;
-  let budget = (e ? Math.min(110, 66 * (1 + 0.1 * cyc)) * (rel % ENDLESS_CYCLE < 12 ? 0.55 : 1) : planBudget(plan, planTime(state)) * chapterBudget(state)) * budgetScale(planTime(state), state.lastBossDefeatAt < 0 ? -1 : state.lastBossDefeatAt - (state.odyssey?.stageStart ?? 0), e ? { breathers: false, quietFrom: null } : { breathers: plan.breathers && !rhythmOn(state), quietFrom: plan.finaleQuietFrom });
+  let budget =
+    (e ? Math.min(110, 66 * (1 + 0.1 * cyc)) * (rel % ENDLESS_CYCLE < 12 ? 0.55 : 1) : planBudget(plan, planTime(state)) * chapterBudget(state)) *
+    budgetScale(
+      planTime(state),
+      state.lastBossDefeatAt < 0 ? -1 : state.lastBossDefeatAt - (state.odyssey?.stageStart ?? 0),
+      e ? { breathers: false, quietFrom: null } : { breathers: plan.breathers && !rhythmOn(state), quietFrom: plan.finaleQuietFrom },
+    );
   budget *= rh.budget;
   if (boss) budget = Math.min(budget * 0.5, BOSS_THREAT_CAP);
   budget *= (state.b22.party ? 1.55 : 1) * lfSpawn;

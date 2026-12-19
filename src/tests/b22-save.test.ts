@@ -7,13 +7,46 @@ import { MILESTONES } from '../b22/mastery';
 const res = (o: Partial<B22RunResult> = {}): B22RunResult => ({ runId: 'r1', mode: 'classic', hero: 'kai', arena: 'gloam', party: 1, won: true, seconds: 900, kills: 500, level: 20, score: 9000, cycle: 0, counters: {}, relics: [], branches: [], legends: [], bosses: [], ...o });
 describe('B22 additive save', () => {
   it('a legacy (B18-B21) save migrates with a clean b22 block and loses nothing; migrating again changes nothing', () => {
-    const legacy = { version: 1, settings: { mute: true, master: 0.4 }, hero: 'ren', arena: 'ashen', unlocks: { cometheart: true, stillfire: true, ren: true }, best: { score: 1234, survivalSeconds: 900, kills: 400, level: 18, seed: 7, victory: true, hero: 'kai' }, meta: { v: 1, marks: 77, lifetime: 120, owned: ['boon_bulwark'], boon: 'bulwark', contract: null, crest: null, feats: { first_win: 3 }, mastery: {}, counters: { runs: 5, wins: 2, deaths: 3, kills: 900, wardenKills: 4, seraphKills: 2 }, arenas: {}, granted: ['x'], introSeen: true, legacyGift: 0, heroes: {} } };
+    const legacy = {
+      version: 1,
+      settings: { mute: true, master: 0.4 },
+      hero: 'ren',
+      arena: 'ashen',
+      unlocks: { cometheart: true, stillfire: true, ren: true },
+      best: { score: 1234, survivalSeconds: 900, kills: 400, level: 18, seed: 7, victory: true, hero: 'kai' },
+      meta: {
+        v: 1,
+        marks: 77,
+        lifetime: 120,
+        owned: ['boon_bulwark'],
+        boon: 'bulwark',
+        contract: null,
+        crest: null,
+        feats: { first_win: 3 },
+        mastery: {},
+        counters: { runs: 5, wins: 2, deaths: 3, kills: 900, wardenKills: 4, seraphKills: 2 },
+        arenas: {},
+        granted: ['x'],
+        introSeen: true,
+        legacyGift: 0,
+        heroes: {},
+      },
+    };
     const a = migrateSave(legacy), b = migrateSave(JSON.parse(JSON.stringify(a)));
     expect(a.meta.marks).toBe(77); expect(a.unlocks?.stillfire).toBe(true); expect(a.hero).toBe('ren'); expect(a.b22).toEqual(blankB22()); expect(JSON.stringify(b)).toBe(JSON.stringify(a));
     expect(a.meta.arenas.aetherfall.runs).toBe(0); expect(a.meta.heroes.vex.runs).toBe(0);
   });
   it('corrupt / hostile b22 data degrades per field and never trusts a server URL', () => {
-    const m = migrateB22({ vexForms: 'yes', story: { done: [1, 7, 'x'] }, mastery: { 'flarebound.initiate': true, bogus: true }, owned: ['aura_detail_flarebound', 'nope', 5], records: { 'classic|kai|gloam|1': { runs: -5, wins: 'a', bestScore: 1e99 }, 'evil|x|y|9': { runs: 1 } }, challenges: { 'D-20261118': { best: 5, done: true, status: 'verified' }, junk: { best: 1 } }, server: { url: 'javascript:alert(1)', name: '<b>x</b>' }, ledger: ['a', 5] });
+    const m = migrateB22({
+      vexForms: 'yes',
+      story: { done: [1, 7, 'x'] },
+      mastery: { 'flarebound.initiate': true, bogus: true },
+      owned: ['aura_detail_flarebound', 'nope', 5],
+      records: { 'classic|kai|gloam|1': { runs: -5, wins: 'a', bestScore: 1e99 }, 'evil|x|y|9': { runs: 1 } },
+      challenges: { 'D-20261118': { best: 5, done: true, status: 'verified' }, junk: { best: 1 } },
+      server: { url: 'javascript:alert(1)', name: '<b>x</b>' },
+      ledger: ['a', 5],
+    });
     expect(m.vexForms).toEqual([false, false]); expect(m.story.done).toEqual([1]); expect(Object.keys(m.mastery)).toEqual(['flarebound.initiate']); expect(m.owned).toEqual(['aura_detail_flarebound']);
     expect(Object.keys(m.records)).toEqual(['classic|kai|gloam|1']); expect(m.records['classic|kai|gloam|1'].runs).toBe(0); expect(m.challenges['D-20261118'].status).toBe('local'); expect(Object.keys(m.challenges)).toEqual(['D-20261118']); expect(m.server.url).toBe(''); expect(m.ledger).toEqual(['a']);
     expect(safeServerUrl('wss://play.example.com/x')).toBe('wss://play.example.com'); expect(safeServerUrl('ws://127.0.0.1:2567')).toBe('ws://127.0.0.1:2567'); expect(safeServerUrl('ws://evil.com')).toBe(''); expect(safeServerUrl('https://x.com')).toBe('');

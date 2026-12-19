@@ -22,14 +22,57 @@ export function OnlineBar({ ctl, session }: { ctl: DuelController; session: Onli
   const total = c ? (c.kind === 'mulligan' ? CLOCK_DEFAULT.mulligan : CLOCK_DEFAULT.main) : 1, frac = Math.max(0, Math.min(1, left / total));
   const away = !ctl.foeLink, link = ctl.link, urgent = !!c && !c.suspended && secs <= 10, say = !c || ctl.over ? '' : c.suspended ? 'The clock is paused while a connection is restored.' : mine ? (secs <= 5 ? `Your decision: ${secs} seconds left.` : secs <= 10 ? 'Your decision: 10 seconds left.' : '') : '';
   const who = ctl.over ? '' : mine ? (c!.kind === 'mulligan' ? 'Your opening hand' : c!.kind === 'block' ? 'Your blocks' : 'Your move') : theirs ? `${session.foe}'s ${c!.kind === 'mulligan' ? 'opening hand' : 'move'}` : '';
-  return <aside className={`lg-ol-bar ${mine ? 'mine' : ''} ${urgent ? 'urgent' : ''} ${away || link !== 'ok' ? 'warn' : ''}`} data-testid="lg-ol-bar" aria-label="Online duel status">
-    <span className="foe" data-testid="lg-ol-foename"><i className={away ? 'off' : 'on'} aria-hidden="true"/>{session.foe}</span>
-    {!ctl.over && c && who && <span className="clock" data-testid="lg-ol-clock" data-secs={secs} data-suspended={c.suspended ? '1' : '0'}>
-      <b>{who}</b><span className="meter" aria-hidden="true"><i style={{ width: `${Math.round(frac * 100)}%` }}/></span><em>{c.suspended ? 'PAUSED' : `${secs}s`}</em></span>}
-    {!ctl.over && (strikes[YOU] > 0 || strikes[THEM] > 0) && <span className="strikes" data-testid="lg-ol-strikes" title={`${CLOCK_DEFAULT.strikes} missed decisions in a row forfeit`}>{strikes[YOU] > 0 && <small>You missed {strikes[YOU]}/{CLOCK_DEFAULT.strikes}</small>}{strikes[THEM] > 0 && <small>Friend missed {strikes[THEM]}/{CLOCK_DEFAULT.strikes}</small>}</span>}
-    {link !== 'ok' ? <span className="state" role="status" data-testid="lg-ol-state">{link === 'lost' ? 'Connection lost' : 'Reconnecting…'}</span> : away && !ctl.over ? <span className="state" role="status" data-testid="lg-ol-state">Friend disconnected: the clock is paused while they rejoin</span> : <span className="ping" aria-label={`Ping ${net.rtt} milliseconds`}>{net.rtt ? `${net.rtt} ms` : ''}</span>}
-    <span className="lg-sr" role="status" aria-live="polite">{say}</span>
-  </aside>;
+  return (
+    <aside
+      className={`lg-ol-bar ${mine ? 'mine' : ''} ${urgent ? 'urgent' : ''} ${away || link !== 'ok' ? 'warn' : ''}`}
+      data-testid="lg-ol-bar"
+      aria-label="Online duel status"
+    >
+      <span className="foe" data-testid="lg-ol-foename">
+        <i className={away ? 'off' : 'on'} aria-hidden="true" />
+        {session.foe}
+      </span>
+      {!ctl.over && c && who && (
+        <span className="clock" data-testid="lg-ol-clock" data-secs={secs} data-suspended={c.suspended ? '1' : '0'}>
+          <b>{who}</b>
+          <span className="meter" aria-hidden="true">
+            <i style={{ width: `${Math.round(frac * 100)}%` }} />
+          </span>
+          <em>{c.suspended ? 'PAUSED' : `${secs}s`}</em>
+        </span>
+      )}
+      {!ctl.over && (strikes[YOU] > 0 || strikes[THEM] > 0) && (
+        <span className="strikes" data-testid="lg-ol-strikes" title={`${CLOCK_DEFAULT.strikes} missed decisions in a row forfeit`}>
+          {strikes[YOU] > 0 && (
+            <small>
+              You missed {strikes[YOU]}/{CLOCK_DEFAULT.strikes}
+            </small>
+          )}
+          {strikes[THEM] > 0 && (
+            <small>
+              Friend missed {strikes[THEM]}/{CLOCK_DEFAULT.strikes}
+            </small>
+          )}
+        </span>
+      )}
+      {link !== 'ok' ? (
+        <span className="state" role="status" data-testid="lg-ol-state">
+          {link === 'lost' ? 'Connection lost' : 'Reconnecting…'}
+        </span>
+      ) : away && !ctl.over ? (
+        <span className="state" role="status" data-testid="lg-ol-state">
+          Friend disconnected: the clock is paused while they rejoin
+        </span>
+      ) : (
+        <span className="ping" aria-label={`Ping ${net.rtt} milliseconds`}>
+          {net.rtt ? `${net.rtt} ms` : ''}
+        </span>
+      )}
+      <span className="lg-sr" role="status" aria-live="polite">
+        {say}
+      </span>
+    </aside>
+  );
 }
 
 /** The online result: what happened and how, then a rematch, a new deck or leaving. A friendly duel is unranked and pays nothing. */

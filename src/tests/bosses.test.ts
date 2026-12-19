@@ -231,7 +231,19 @@ describe('B08 assets and audio', () => {
   it('maps boss events to their own sounds, heard from far away, within the boss voice cap', async () => {
     const a = new AbilityAudio(new FakeCtx(), async () => new ArrayBuffer(8)); await a.unlock(); const ctx = a['ctx'] as FakeCtx; let id = 0;
     const ev = (kind: string, enemy: string, tag?: string, x = 800) => ({ id: ++id, kind, enemy, enemyId: 1, x, y: 0, dirX: 1, dirY: 0, tag }) as never;
-    for (const [k, e, t] of [['enemy_telegraph', 'warden', 'rupture'], ['hazard_fire', 'warden', 'rupture'], ['enemy_telegraph', 'warden', 'sweep'], ['enemy_strike', 'warden', 'sweep'], ['enemy_telegraph', 'seraph', 'ring'], ['enemy_phase', 'seraph', 'seraph'], ['enemy_block', 'aegis', undefined]] as const) { ctx.currentTime += 1; a['voices'].clear(); a.handleEnemy(ev(k, e, t, e === 'aegis' ? 300 : 800), 0, 0); }
+    for (const [k, e, t] of [
+      ['enemy_telegraph', 'warden', 'rupture'],
+      ['hazard_fire', 'warden', 'rupture'],
+      ['enemy_telegraph', 'warden', 'sweep'],
+      ['enemy_strike', 'warden', 'sweep'],
+      ['enemy_telegraph', 'seraph', 'ring'],
+      ['enemy_phase', 'seraph', 'seraph'],
+      ['enemy_block', 'aegis', undefined],
+    ] as const) {
+      ctx.currentTime += 1;
+      a['voices'].clear();
+      a.handleEnemy(ev(k, e, t, e === 'aegis' ? 300 : 800), 0, 0);
+    }
     expect(a.started).toEqual(['rupture_warn', 'rupture_burst', 'sweep_wind', 'sweep_hit', 'seraph_ring_wind', 'seraph_phase', 'aegis_block']);
     ctx.currentTime += 1; a['voices'].clear(); a.handleEnemy(ev('enemy_telegraph', 'warden', 'rupture', 5000), 0, 0); expect(a.started.length).toBe(7);   // out of range
   });

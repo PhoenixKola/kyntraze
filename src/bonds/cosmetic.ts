@@ -15,7 +15,13 @@ export const GROWTH_GEOMETRY: Readonly<Record<string, GrowthGeometry>> = {
   orvath_s2: { fw: 256, fh: 192, cols: 4, rows: 4, px: 129, py: 101 }, orvath_s3: { fw: 256, fh: 192, cols: 4, rows: 4, px: 125, py: 96 },
 };
 /** Stage I sheet geometry (the original B37 bodies; same manifest) */
-export const STAGE1_GEOMETRY: Readonly<Record<string, GrowthGeometry>> = { dragon: { fw: 256, fh: 256, cols: 4, rows: 3, px: 126, py: 122 }, fox: { fw: 256, fh: 256, cols: 4, rows: 3, px: 120, py: 128 }, phoenix: { fw: 256, fh: 192, cols: 4, rows: 3, px: 141, py: 92 }, guardian: { fw: 256, fh: 256, cols: 4, rows: 3, px: 136, py: 116 }, orvath: { fw: 256, fh: 256, cols: 4, rows: 3, px: 134, py: 128 } };
+export const STAGE1_GEOMETRY: Readonly<Record<string, GrowthGeometry>> = {
+  dragon: { fw: 256, fh: 256, cols: 4, rows: 3, px: 126, py: 122 },
+  fox: { fw: 256, fh: 256, cols: 4, rows: 3, px: 120, py: 128 },
+  phoenix: { fw: 256, fh: 192, cols: 4, rows: 3, px: 141, py: 92 },
+  guardian: { fw: 256, fh: 256, cols: 4, rows: 3, px: 136, py: 116 },
+  orvath: { fw: 256, fh: 256, cols: 4, rows: 3, px: 134, py: 128 },
+};
 /** forms each growth set was drawn for (Kai's dragon follows four forms, the others three) */
 const GROWTH_FORMS: Readonly<Record<string, number>> = { dragon: 4, fox: 3, phoenix: 3, guardian: 3, orvath: 3 };
 

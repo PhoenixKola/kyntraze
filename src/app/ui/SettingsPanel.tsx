@@ -46,7 +46,19 @@ export function SettingsPanel({ save, inRun = false, settings, onChange, onClose
   const scope = (s: string) => <b className="ks-scope">{s}</b>;
   const slider = (id: VolumeKey, name: string, note: string) => { const v = Math.round(settings[id] * 100); return <label className="ks-row ks-vol"><span className="ks-text"><b>{name}</b><small>{note}</small></span>
     <input type="range" min={0} max={100} step={5} value={v} aria-label={`${name} volume`} style={{ '--p': `${v}%` } as CSSProperties} onChange={e => onChange({ ...settings, [id]: Number(e.target.value) / 100 })}/><em className="ks-num" aria-hidden="true">{v}</em></label>; };
-  const row = (id: 'mute' | 'reducedEffects' | 'pauseOnBlur' | 'coopSplit', name: string, note: string, where?: string) => <label className="ks-row"><span className="ks-text"><b>{name}</b><small>{note}</small>{where && scope(where)}</span><em className={`ks-state ${settings[id] ? 'on' : ''}`} aria-hidden="true">{settings[id] ? 'On' : 'Off'}</em><input type="checkbox" role="switch" checked={settings[id]} onChange={() => toggle(id)}/></label>;
+  const row = (id: 'mute' | 'reducedEffects' | 'pauseOnBlur' | 'coopSplit', name: string, note: string, where?: string) => (
+    <label className="ks-row">
+      <span className="ks-text">
+        <b>{name}</b>
+        <small>{note}</small>
+        {where && scope(where)}
+      </span>
+      <em className={`ks-state ${settings[id] ? 'on' : ''}`} aria-hidden="true">
+        {settings[id] ? 'On' : 'Off'}
+      </em>
+      <input type="checkbox" role="switch" checked={settings[id]} onChange={() => toggle(id)} />
+    </label>
+  );
   const railKey = (e: RKeyboardEvent) => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const i = TABS.findIndex(t => t[0] === tab), n = TABS[(i + (e.key === 'ArrowDown' ? 1 : -1) + TABS.length) % TABS.length][0]; setTab(n); box.current?.querySelector<HTMLElement>(`#st-tab-${n}`)?.focus(); };
   return <div className={`overlay ks-scrim ks--${context}`} data-testid="settings-menu" data-context={context}><section ref={box} className="kx-sheet ks" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <button type="button" className="kx-close" onClick={onClose} aria-label="Close settings" title="Close (Esc)" data-testid="modal-x"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

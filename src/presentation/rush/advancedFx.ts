@@ -1,32 +1,112 @@
-/** B23: one visual signature per B22 entry (24 branches, 12 legendaries, 8 relics, 6 pair attacks, 4 ultimates). The sim emits the entry's own id at the effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative only: collision geometry is drawn elsewhere. */
+/** B23: one visual signature per B22 entry (24 branches, 12 legendaries, 8 relics, 6 pair attacks, 4 ultimates). The sim emits the entry's own id at the
+ * effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of
+ * one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative
+ * only: collision geometry is drawn elsewhere. */
 export type Shape = 'quake' | 'cone' | 'prism' | 'flames' | 'star' | 'twin' | 'chain' | 'shatter' | 'relay' | 'burst' | 'rain' | 'crater' | 'spiral' | 'lanes' | 'meridian' | 'dots' | 'implode' | 'shield' | 'mirror' | 'slash' | 'eclipse' | 'marks' | 'judgment' | 'sigil' | 'dawn' | 'hourglass' | 'rift' | 'compass' | 'lens' | 'feather' | 'dragon' | 'ring';
 export interface Signature { shape: Shape; color: number; hot: number; n: number; dur: number }
 const KAI = [0xffb347, 0xfff0b0], REN = [0xff4a3a, 0xffc060], SORA = [0x59b8ff, 0xe6fbff], VEX = [0xa070ff, 0xf0dcff], ASTRA = [0xe0b24a, 0xfff2c8];
 const S = (shape: Shape, c: number[], n = 6, dur = 0.5): Signature => ({ shape, color: c[0], hot: c[1], n, dur });
 export const SIGNATURES: Record<string, Signature> = {
-  seismic_impact: S('quake', KAI, 2, 0.55), pressure_wave: S('cone', KAI, 5, 0.4), prism_conductor: S('prism', KAI, 3, 0.35), burning_wake: S('flames', KAI, 7, 0.6), starfall_bloom: S('star', KAI, 8, 0.6), twin_nova: S('twin', KAI, 2, 0.6),
-  relentless_chain: S('chain', REN, 5, 0.35), crimson_guardbreak: S('shatter', REN, 9, 0.5), bloodline_relay: S('relay', REN, 3, 0.35), meteor_collision: S('burst', REN, 12, 0.5), red_comet_rain: S('rain', REN, 6, 0.55), crimson_crater: S('crater', REN, 10, 0.7),
-  needle_spiral: S('spiral', SORA, 3, 0.5), stormline_array: S('lanes', SORA, 4, 0.4), piercing_meridian: S('meridian', SORA, 1, 0.4), celestial_prism: S('prism', SORA, 5, 0.45), starfield_array: S('dots', SORA, 12, 0.6), celestial_collapse: S('implode', SORA, 3, 0.6),
-  reversal_guard: S('shield', VEX, 1, 0.45), mirror_counter: S('mirror', VEX, 2, 0.4), shadow_riposte: S('slash', VEX, 2, 0.3), eclipse_shift: S('eclipse', VEX, 1, 0.55), marked_detonation: S('marks', VEX, 4, 0.5), severance_judgment: S('judgment', VEX, 1, 0.6),
-  solar_rupture: S('flames', [0xffd070, 0xffffff], 11, 0.8), dragon_overture: S('dragon', [0xffc24a, 0xfff6c8], 5, 0.7), nova_constellation: S('star', [0xffe08a, 0xffffff], 12, 0.8),
-  crimson_relay: S('relay', [0xff5a3a, 0xffd0a0], 5, 0.45), meteor_crucible: S('crater', [0xff7a3a, 0xffe0a0], 8, 0.7), bloodstar_rupture: S('shatter', [0xff3030, 0xffb090], 12, 0.7),
-  blue_needle_storm: S('spiral', [0x4db8ff, 0xffffff], 6, 0.6), prismatic_meridian: S('meridian', [0x9fe8ff, 0xffffff], 3, 0.5), zero_convergence: S('implode', [0x7fd0ff, 0xffffff], 6, 0.7),
-  shard_requiem: S('marks', [0xc09aff, 0xffffff], 7, 0.6), oathbreaker_chain: S('chain', [0xb080ff, 0xf6e8ff], 7, 0.5), null_waltz: S('eclipse', [0x9aa5b4, 0xffffff], 3, 0.6),
-  halo_prism: S('prism', [0xb8f0ff, 0xffffff], 3, 0.3), prism: S('prism', [0xb8f0ff, 0xffffff], 3, 0.3), anchor_of_dawn: S('dawn', [0xffd070, 0xfff6d0], 1, 0.7), dawn_ring: S('dawn', [0xffd070, 0xfff6d0], 1, 0.7),
-  crownless_sigil: S('sigil', [0xffe08a, 0xffffff], 6, 0.4), sigil_strike: S('sigil', [0xffe08a, 0xffffff], 6, 0.4), skyforge_feather: S('feather', [0xfff0b0, 0xffffff], 4, 0.4), feather: S('feather', [0xfff0b0, 0xffffff], 4, 0.4),
-  void_hourglass: S('hourglass', [0x8a8fb8, 0xd8dcf0], 1, 0.7), hourglass: S('hourglass', [0x8a8fb8, 0xd8dcf0], 1, 0.7), echo_lens: S('lens', [0x7fe0e8, 0xffffff], 2, 0.5), echo_warn: S('lens', [0x7fe0e8, 0xffffff], 2, 0.5),
-  rift_key: S('rift', [0xb18cff, 0xffffff], 5, 0.5), rift: S('rift', [0xb18cff, 0xffffff], 5, 0.5), paradox_compass: S('compass', [0x9fe6e0, 0xffffff], 4, 0.35), bearing: S('compass', [0x9fe6e0, 0xffffff], 4, 0.35),
-  pair_dragonfall: S('dragon', [0xff8a3a, 0xffe6b0], 7, 0.9), pair_convergence: S('implode', [0xffd070, 0x9fe8ff], 4, 0.9), pair_singularity: S('spiral', [0xff5a3a, 0x59b8ff], 5, 0.9),
-  pair_oath: S('judgment', [0xffb347, 0xa070ff], 2, 0.9), pair_ruinbreaker: S('crater', [0xff4a3a, 0xa070ff], 10, 0.9), pair_eclipse: S('eclipse', [0x59b8ff, 0xa070ff], 2, 0.9),
-  reveal_flare: S('flames', [0xffa21c, 0xfff1a0], 11, 0.9), reveal_comet: S('shatter', [0xffd12a, 0xffffff], 14, 0.7), reveal_still: S('implode', [0xc9d6ee, 0xffffff], 3, 1.1), reveal_ren2: S('implode', [0xff9a3c, 0xf4ead8], 7, 1.0), reveal_sora2: S('implode', [0xf6d9e6, 0xfff6e8], 7, 1.0), reveal_ren: S('burst', [0xff3a2a, 0xffc060], 12, 0.8), reveal_sora: S('meridian', [0x35c2ff, 0xe6fbff], 5, 0.9), reveal_vex1: S('rift', [0xa06af0, 0xf0dcff], 6, 0.8), reveal_vex2: S('eclipse', [0x7d8896, 0xeef3fa], 3, 1.1),
-  finisher_flare: S('star', [0xffa21c, 0xfff1a0], 10, 0.8), finisher_comet: S('dragon', [0xffd12a, 0xffffff], 7, 0.8), finisher_still: S('lens', [0xc9d6ee, 0xffffff], 2, 0.9), finisher_ren: S('crater', [0xff3a2a, 0xffc060], 12, 0.8), finisher_sora: S('prism', [0x35c2ff, 0xe6fbff], 6, 0.8), finisher_vex1: S('marks', [0xa06af0, 0xf0dcff], 6, 0.8), finisher_vex2: S('judgment', [0x7d8896, 0xeef3fa], 3, 0.9),
-  gravity_lens: S('lens', ASTRA, 2, 0.55), crushing_pressure: S('implode', ASTRA, 4, 0.5), binary_orbit: S('ring', ASTRA, 6, 0.6), tidal_flare: S('twin', ASTRA, 3, 0.45), deep_well: S('eclipse', ASTRA, 2, 0.7), shattering_collapse: S('shatter', ASTRA, 10, 0.6),
+  seismic_impact: S('quake', KAI, 2, 0.55),
+  pressure_wave: S('cone', KAI, 5, 0.4),
+  prism_conductor: S('prism', KAI, 3, 0.35),
+  burning_wake: S('flames', KAI, 7, 0.6),
+  starfall_bloom: S('star', KAI, 8, 0.6),
+  twin_nova: S('twin', KAI, 2, 0.6),
+  relentless_chain: S('chain', REN, 5, 0.35),
+  crimson_guardbreak: S('shatter', REN, 9, 0.5),
+  bloodline_relay: S('relay', REN, 3, 0.35),
+  meteor_collision: S('burst', REN, 12, 0.5),
+  red_comet_rain: S('rain', REN, 6, 0.55),
+  crimson_crater: S('crater', REN, 10, 0.7),
+  needle_spiral: S('spiral', SORA, 3, 0.5),
+  stormline_array: S('lanes', SORA, 4, 0.4),
+  piercing_meridian: S('meridian', SORA, 1, 0.4),
+  celestial_prism: S('prism', SORA, 5, 0.45),
+  starfield_array: S('dots', SORA, 12, 0.6),
+  celestial_collapse: S('implode', SORA, 3, 0.6),
+  reversal_guard: S('shield', VEX, 1, 0.45),
+  mirror_counter: S('mirror', VEX, 2, 0.4),
+  shadow_riposte: S('slash', VEX, 2, 0.3),
+  eclipse_shift: S('eclipse', VEX, 1, 0.55),
+  marked_detonation: S('marks', VEX, 4, 0.5),
+  severance_judgment: S('judgment', VEX, 1, 0.6),
+  solar_rupture: S('flames', [0xffd070, 0xffffff], 11, 0.8),
+  dragon_overture: S('dragon', [0xffc24a, 0xfff6c8], 5, 0.7),
+  nova_constellation: S('star', [0xffe08a, 0xffffff], 12, 0.8),
+  crimson_relay: S('relay', [0xff5a3a, 0xffd0a0], 5, 0.45),
+  meteor_crucible: S('crater', [0xff7a3a, 0xffe0a0], 8, 0.7),
+  bloodstar_rupture: S('shatter', [0xff3030, 0xffb090], 12, 0.7),
+  blue_needle_storm: S('spiral', [0x4db8ff, 0xffffff], 6, 0.6),
+  prismatic_meridian: S('meridian', [0x9fe8ff, 0xffffff], 3, 0.5),
+  zero_convergence: S('implode', [0x7fd0ff, 0xffffff], 6, 0.7),
+  shard_requiem: S('marks', [0xc09aff, 0xffffff], 7, 0.6),
+  oathbreaker_chain: S('chain', [0xb080ff, 0xf6e8ff], 7, 0.5),
+  null_waltz: S('eclipse', [0x9aa5b4, 0xffffff], 3, 0.6),
+  halo_prism: S('prism', [0xb8f0ff, 0xffffff], 3, 0.3),
+  prism: S('prism', [0xb8f0ff, 0xffffff], 3, 0.3),
+  anchor_of_dawn: S('dawn', [0xffd070, 0xfff6d0], 1, 0.7),
+  dawn_ring: S('dawn', [0xffd070, 0xfff6d0], 1, 0.7),
+  crownless_sigil: S('sigil', [0xffe08a, 0xffffff], 6, 0.4),
+  sigil_strike: S('sigil', [0xffe08a, 0xffffff], 6, 0.4),
+  skyforge_feather: S('feather', [0xfff0b0, 0xffffff], 4, 0.4),
+  feather: S('feather', [0xfff0b0, 0xffffff], 4, 0.4),
+  void_hourglass: S('hourglass', [0x8a8fb8, 0xd8dcf0], 1, 0.7),
+  hourglass: S('hourglass', [0x8a8fb8, 0xd8dcf0], 1, 0.7),
+  echo_lens: S('lens', [0x7fe0e8, 0xffffff], 2, 0.5),
+  echo_warn: S('lens', [0x7fe0e8, 0xffffff], 2, 0.5),
+  rift_key: S('rift', [0xb18cff, 0xffffff], 5, 0.5),
+  rift: S('rift', [0xb18cff, 0xffffff], 5, 0.5),
+  paradox_compass: S('compass', [0x9fe6e0, 0xffffff], 4, 0.35),
+  bearing: S('compass', [0x9fe6e0, 0xffffff], 4, 0.35),
+  pair_dragonfall: S('dragon', [0xff8a3a, 0xffe6b0], 7, 0.9),
+  pair_convergence: S('implode', [0xffd070, 0x9fe8ff], 4, 0.9),
+  pair_singularity: S('spiral', [0xff5a3a, 0x59b8ff], 5, 0.9),
+  pair_oath: S('judgment', [0xffb347, 0xa070ff], 2, 0.9),
+  pair_ruinbreaker: S('crater', [0xff4a3a, 0xa070ff], 10, 0.9),
+  pair_eclipse: S('eclipse', [0x59b8ff, 0xa070ff], 2, 0.9),
+  reveal_flare: S('flames', [0xffa21c, 0xfff1a0], 11, 0.9),
+  reveal_comet: S('shatter', [0xffd12a, 0xffffff], 14, 0.7),
+  reveal_still: S('implode', [0xc9d6ee, 0xffffff], 3, 1.1),
+  reveal_ren2: S('implode', [0xff9a3c, 0xf4ead8], 7, 1.0),
+  reveal_sora2: S('implode', [0xf6d9e6, 0xfff6e8], 7, 1.0),
+  reveal_ren: S('burst', [0xff3a2a, 0xffc060], 12, 0.8),
+  reveal_sora: S('meridian', [0x35c2ff, 0xe6fbff], 5, 0.9),
+  reveal_vex1: S('rift', [0xa06af0, 0xf0dcff], 6, 0.8),
+  reveal_vex2: S('eclipse', [0x7d8896, 0xeef3fa], 3, 1.1),
+  finisher_flare: S('star', [0xffa21c, 0xfff1a0], 10, 0.8),
+  finisher_comet: S('dragon', [0xffd12a, 0xffffff], 7, 0.8),
+  finisher_still: S('lens', [0xc9d6ee, 0xffffff], 2, 0.9),
+  finisher_ren: S('crater', [0xff3a2a, 0xffc060], 12, 0.8),
+  finisher_sora: S('prism', [0x35c2ff, 0xe6fbff], 6, 0.8),
+  finisher_vex1: S('marks', [0xa06af0, 0xf0dcff], 6, 0.8),
+  finisher_vex2: S('judgment', [0x7d8896, 0xeef3fa], 3, 0.9),
+  gravity_lens: S('lens', ASTRA, 2, 0.55),
+  crushing_pressure: S('implode', ASTRA, 4, 0.5),
+  binary_orbit: S('ring', ASTRA, 6, 0.6),
+  tidal_flare: S('twin', ASTRA, 3, 0.45),
+  deep_well: S('eclipse', ASTRA, 2, 0.7),
+  shattering_collapse: S('shatter', ASTRA, 10, 0.6),
   ult_astra: S('dawn', [0xe0b24a, 0xfffbe8], 8, 1.0),
-  ult_kai: S('dragon', [0xffc24a, 0xffffff], 9, 1.0), ult_ren: S('crater', [0xff3a2a, 0xffd0a0], 14, 1.0), ult_sora: S('meridian', [0x59b8ff, 0xffffff], 5, 1.0), ult_vex: S('judgment', [0xa070ff, 0xffffff], 5, 1.0),
+  ult_kai: S('dragon', [0xffc24a, 0xffffff], 9, 1.0),
+  ult_ren: S('crater', [0xff3a2a, 0xffd0a0], 14, 1.0),
+  ult_sora: S('meridian', [0x59b8ff, 0xffffff], 5, 1.0),
+  ult_vex: S('judgment', [0xa070ff, 0xffffff], 5, 1.0),
 };
 export const signatureOf = (id: string): Signature | null => SIGNATURES[id] ?? null;
 /** The subset of Phaser.GameObjects.Graphics used here. */
-export interface Pen { lineStyle(w: number, c: number, a?: number): unknown; fillStyle(c: number, a?: number): unknown; strokeCircle(x: number, y: number, r: number): unknown; fillCircle(x: number, y: number, r: number): unknown; strokeEllipse(x: number, y: number, w: number, h: number): unknown; beginPath(): unknown; moveTo(x: number, y: number): unknown; lineTo(x: number, y: number): unknown; strokePath(): unknown; fillTriangle(a: number, b: number, c: number, d: number, e: number, f: number): unknown }
+export interface Pen {
+  lineStyle(w: number, c: number, a?: number): unknown;
+  fillStyle(c: number, a?: number): unknown;
+  strokeCircle(x: number, y: number, r: number): unknown;
+  fillCircle(x: number, y: number, r: number): unknown;
+  strokeEllipse(x: number, y: number, w: number, h: number): unknown;
+  beginPath(): unknown;
+  moveTo(x: number, y: number): unknown;
+  lineTo(x: number, y: number): unknown;
+  strokePath(): unknown;
+  fillTriangle(a: number, b: number, c: number, d: number, e: number, f: number): unknown;
+}
 const TAU = Math.PI * 2;
 const line = (g: Pen, x0: number, y0: number, x1: number, y1: number) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokePath(); };
 const rays = (g: Pen, x: number, y: number, r0: number, r1: number, n: number, rot: number) => { for (let i = 0; i < n; i++) { const a = rot + (i / n) * TAU; line(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1); } };

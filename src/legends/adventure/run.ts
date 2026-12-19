@@ -71,7 +71,13 @@ function build(seed: number, chapter: number, attempt: number): RunNode[] {
 export function mapProblem(nodes: RunNode[], chapter: number): string | null {
   const by = new Map(nodes.map(n => [n.id, n])), starts = nodes.filter(n => n.layer === 0), bosses = nodes.filter(n => n.kind === 'boss');
   if (by.size !== nodes.length) return 'Duplicate node ids'; if (starts.length !== 1) return 'Needs exactly one start'; if (bosses.length !== 1) return 'Needs exactly one boss';
-  for (const n of nodes) { for (const t of n.next) if (!by.has(t)) return `Edge to a missing node ${t}`; if (n.kind !== 'boss' && !n.next.length) return `Dead end at ${n.id}`; if (n.layer > 0 && !nodes.some(o => o.next.includes(n.id))) return `Orphan ${n.id}`; if ((n.kind === 'duel' || n.kind === 'elite' || n.kind === 'boss') && !(n.enc && ENCOUNTERS.some(e => e.id === n.enc && e.chapter === chapter))) return `Bad encounter at ${n.id}`; }
+  for (const n of nodes) {
+    for (const t of n.next) if (!by.has(t)) return `Edge to a missing node ${t}`;
+    if (n.kind !== 'boss' && !n.next.length) return `Dead end at ${n.id}`;
+    if (n.layer > 0 && !nodes.some(o => o.next.includes(n.id))) return `Orphan ${n.id}`;
+    if ((n.kind === 'duel' || n.kind === 'elite' || n.kind === 'boss') && !(n.enc && ENCOUNTERS.some(e => e.id === n.enc && e.chapter === chapter)))
+      return `Bad encounter at ${n.id}`;
+  }
   const seen = new Set<string>(), walk = (id: string) => { if (seen.has(id)) return; seen.add(id); by.get(id)!.next.forEach(walk); }; walk(starts[0].id); if (seen.size !== nodes.length) return 'Unreachable node';
   let ok = true, min = 99, max = 0; const go = (id: string, fights: number) => { const n = by.get(id)!, f = fights + (n.kind === 'duel' || n.kind === 'elite' || n.kind === 'boss' ? 1 : 0); if (n.kind === 'boss') { min = Math.min(min, f); max = Math.max(max, f); if (f < 3 || f > 5) ok = false; return; } n.next.forEach(t => go(t, f)); }; go(starts[0].id, 0);
   if (!ok) return `Paths have ${min} to ${max} fights`;
@@ -85,7 +91,33 @@ export const mapOf = (run: Pick<Run, 'seed' | 'chapter'>) => genMap(run.seed, ru
 const nodeOf = (run: Run, id: string) => mapOf(run).find(n => n.id === id)!;
 export function newRun(hero: HeroId, seed: number, ascension = 0): Run {
   const deck = deckCards(DECKS.find(d => d.heroes[0] === hero)!), o = originOf(hero);
-  let run: Run = { v: 1, id: `r${(seed >>> 0).toString(36)}-${hero}`, seed: seed >>> 0, hero, ascension: Math.max(0, Math.min(RUN.maxAscension, ascension)), chapter: 1, at: null, node: null, cleared: [], stage: 'story', deck, core: RUN.core, glints: RUN.startGlints, relics: [], offer: null, defeated: [], stats: blankStats(), removals: 0, settled: [], fight: null, last: null, result: null, story: [], endedAt: null, cause: null };
+  let run: Run = {
+    v: 1,
+    id: `r${(seed >>> 0).toString(36)}-${hero}`,
+    seed: seed >>> 0,
+    hero,
+    ascension: Math.max(0, Math.min(RUN.maxAscension, ascension)),
+    chapter: 1,
+    at: null,
+    node: null,
+    cleared: [],
+    stage: 'story',
+    deck,
+    core: RUN.core,
+    glints: RUN.startGlints,
+    relics: [],
+    offer: null,
+    defeated: [],
+    stats: blankStats(),
+    removals: 0,
+    settled: [],
+    fight: null,
+    last: null,
+    result: null,
+    story: [],
+    endedAt: null,
+    cause: null,
+  };
   run = addRelic(run, o.relic); return run;
 }
 export const hasRelic = (run: Run, id: string) => run.relics.includes(id);

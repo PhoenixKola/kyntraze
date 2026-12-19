@@ -1,4 +1,7 @@
-/** Celestial Familiars (sim): one companion per fighter, deterministic (no RNG, a pure function of the state), run once per standing fighter right after that fighter's own systems so co-op and online share one authority. It follows its hero, lends a bounded assist every few seconds, FUSES into the hero while Primal Overdrive is on (no battlefield entity, no attacks) and re-forms when it ends. Its hits are `fx` damage: they never feed the Overdrive meter, the Ultimate gauge, relic procs or mastery logs, so it adds value without becoming a second build. */
+/** Celestial Familiars (sim): one companion per fighter, deterministic (no RNG, a pure function of the state), run once per standing fighter right after
+ * that fighter's own systems so co-op and online share one authority. It follows its hero, lends a bounded assist every few seconds, FUSES into the hero
+ * while Primal Overdrive is on (no battlefield entity, no attacks) and re-forms when it ends. Its hits are `fx` damage: they never feed the Overdrive
+ * meter, the Ultimate gauge, relic procs or mastery logs, so it adds value without becoming a second build. */
 import type { Enemy, Familiar, GameState } from './GameState';
 import { damageEnemy } from './CombatSystem';
 import { emit, push } from './HeroSystem';

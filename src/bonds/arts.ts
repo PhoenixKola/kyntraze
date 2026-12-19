@@ -1,4 +1,6 @@
-/** B68 Bond Arts: ten optional, unranked companion techniques (one per Stage II / III per companion). Pure tuning data; the behaviour is registered as companion styles in src/sim/BondArts.ts. An art REPLACES that cycle's ordinary assist (never an extra attack), is chosen before the run, snapshotted per fighter and immutable for the run. Budgets sit near the ordinary assist (90-110% against the packs it is meant for). */
+/** B68 Bond Arts: ten optional, unranked companion techniques (one per Stage II / III per companion). Pure tuning data; the behaviour is registered as
+ * companion styles in src/sim/BondArts.ts. An art REPLACES that cycle's ordinary assist (never an extra attack), is chosen before the run, snapshotted
+ * per fighter and immutable for the run. Budgets sit near the ordinary assist (90-110% against the packs it is meant for). */
 export interface BondArtDef {
   id: string; companion: string; stage: 2 | 3; name: string; blurb: string; /** icon cell in art/fam/b68/icons.png (row-major, 5 columns) */ icon: number;
   /** registered companion style id */ style: string;

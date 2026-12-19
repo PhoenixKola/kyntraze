@@ -30,7 +30,26 @@ export const POSE = {
 } as const;
 
 interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; life: number; baseY: number }
-interface Live { id: number; kind: RivalId; sprite: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Sprite; comp: Phaser.GameObjects.Sprite; shadow: Phaser.GameObjects.Image; compShadow: Phaser.GameObjects.Image; t: number; hp: number; flash: number; lastX: number; lastY: number; moving: number; clock: number; prevStage: number; prevFuse: number; cLast: { x: number; y: number }; cMove: number }
+interface Live {
+  id: number;
+  kind: RivalId;
+  sprite: Phaser.GameObjects.Sprite;
+  glow: Phaser.GameObjects.Sprite;
+  comp: Phaser.GameObjects.Sprite;
+  shadow: Phaser.GameObjects.Image;
+  compShadow: Phaser.GameObjects.Image;
+  t: number;
+  hp: number;
+  flash: number;
+  lastX: number;
+  lastY: number;
+  moving: number;
+  clock: number;
+  prevStage: number;
+  prevFuse: number;
+  cLast: { x: number; y: number };
+  cMove: number;
+}
 
 export class RivalRenderer {
   private readonly manifests = new Map<string, RivalManifest>();
@@ -139,7 +158,26 @@ export class RivalRenderer {
     if (!this.live || this.live.id !== e.id) {
       this.drop();
       const sc = this.scaleOf(id, 'body0', HERO_H, def);
-      this.live = { id: e.id, kind: id, sprite: this.sheet(id, 'body0', sc), glow: this.sheet(id, 'body0', sc).setBlendMode(Phaser.BlendModes.ADD).setVisible(false), comp: this.sheet(id, 'comp', this.scaleOf(id, 'comp', COMP_H, def)), shadow: this.blob(), compShadow: this.blob(), t: 0, hp: e.hp, flash: 0, lastX: e.x, lastY: e.y, moving: 0, clock: 0, prevStage: ns.stage, prevFuse: 0, cLast: { x: ns.cx, y: ns.cy }, cMove: 0 };
+      this.live = {
+        id: e.id,
+        kind: id,
+        sprite: this.sheet(id, 'body0', sc),
+        glow: this.sheet(id, 'body0', sc).setBlendMode(Phaser.BlendModes.ADD).setVisible(false),
+        comp: this.sheet(id, 'comp', this.scaleOf(id, 'comp', COMP_H, def)),
+        shadow: this.blob(),
+        compShadow: this.blob(),
+        t: 0,
+        hp: e.hp,
+        flash: 0,
+        lastX: e.x,
+        lastY: e.y,
+        moving: 0,
+        clock: 0,
+        prevStage: ns.stage,
+        prevFuse: 0,
+        cLast: { x: ns.cx, y: ns.cy },
+        cMove: 0,
+      };
     }
     const L = this.live, fused = ns.fuse === 1 || ns.fuse === 2, stage = Math.max(0, Math.min(2, ns.stage));
     L.t += dt; if (e.hp < L.hp) L.flash = 0.12; L.hp = e.hp; L.flash = Math.max(0, L.flash - dt);

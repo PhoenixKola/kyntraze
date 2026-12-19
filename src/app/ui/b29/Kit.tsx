@@ -10,19 +10,93 @@ interface FrameProps { testId?: string; eyebrow: string; title: string; sub?: st
 /** Screen frame: dimmed living backdrop, header (back, eyebrow, title, optional right slot), body, hint bar. Esc / pad B go back. */
 export function Frame({ testId, eyebrow, title, sub, onBack, backLabel = '← BACK', right, hints = DEFAULT_HINTS, className = '', accent, bg, lit, children }: FrameProps) {
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); onBack(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [onBack]);
-  return <main className={`b29 ${lit ? 'lit' : ''} ${className}`} data-testid={testId} style={accent ? ({ '--acc': accent } as CSSProperties) : undefined}>
-    <div className="b29-clip" aria-hidden="true"><div className="b29-bg" style={{ backgroundImage: `url(${ASSET_BASE}${bg ?? 'art/nexus/bg.webp'})` }}/></div><div className="b29-veil" aria-hidden="true"/>
-    <header className="b29-head"><button type="button" className="text-button b29-back" onClick={onBack} data-pad-cancel>{backLabel}</button>
-      <div className="b29-titles"><p className="eyebrow"><span className="orange-tick"/>{eyebrow}{isUnlockAll() && <span className="b29-preview" data-testid="preview-badge" title="?unlock=all: everything is open in a separate profile; nothing shown here was earned">Preview profile · nothing earned</span>}</p><h2>{title}</h2>{sub && <p className="b29-sub">{sub}</p>}</div>{right && <div className="b29-right">{right}</div>}</header>
-    <div className="b29-body">{children}</div>
-    <HintBar hints={hints}/>
-  </main>;
+  return (
+    <main className={`b29 ${lit ? 'lit' : ''} ${className}`} data-testid={testId} style={accent ? ({ '--acc': accent } as CSSProperties) : undefined}>
+      <div className="b29-clip" aria-hidden="true">
+        <div className="b29-bg" style={{ backgroundImage: `url(${ASSET_BASE}${bg ?? 'art/nexus/bg.webp'})` }} />
+      </div>
+      <div className="b29-veil" aria-hidden="true" />
+      <header className="b29-head">
+        <button type="button" className="text-button b29-back" onClick={onBack} data-pad-cancel>
+          {backLabel}
+        </button>
+        <div className="b29-titles">
+          <p className="eyebrow">
+            <span className="orange-tick" />
+            {eyebrow}
+            {isUnlockAll() && (
+              <span
+                className="b29-preview"
+                data-testid="preview-badge"
+                title="?unlock=all: everything is open in a separate profile; nothing shown here was earned"
+              >
+                Preview profile · nothing earned
+              </span>
+            )}
+          </p>
+          <h2>{title}</h2>
+          {sub && <p className="b29-sub">{sub}</p>}
+        </div>
+        {right && <div className="b29-right">{right}</div>}
+      </header>
+      <div className="b29-body">{children}</div>
+      <HintBar hints={hints} />
+    </main>
+  );
 }
 export const Panel = ({ title, className = '', children, ...rest }: { title?: string; className?: string; children: ReactNode } & React.HTMLAttributes<HTMLElement>) =>
   <section {...rest} className={`b29-panel ${className}`}>{title && <h3 className="b29-ph">{title}</h3>}{children}</section>;
 /** Selectable card: `on` = selected (gold edge + check), `locked` = sealed, `accent` colours the selection. Renders a real button. */
-export function Card({ on, insp, locked, accent, onClick, children, className = '', testId, label, disabled, onKeyDown }: { onKeyDown?: (e: React.KeyboardEvent) => void; on?: boolean; /** inspected (shown in the detail panel) but not selected */ insp?: boolean; locked?: boolean; accent?: string; onClick?: () => void; children: ReactNode; className?: string; testId?: string; label?: string; disabled?: boolean }) {
-  return <button type="button" className={`b29-card ${on ? 'on' : ''} ${insp && !on ? 'insp' : ''} ${locked ? 'locked' : ''} ${className}`} style={accent ? ({ '--c': accent } as CSSProperties) : undefined} onClick={onClick} onKeyDown={onKeyDown} aria-pressed={on} aria-label={label} data-testid={testId} disabled={disabled}>{children}{on && <em className="b29-check" aria-hidden="true">✓</em>}{locked && <em className="b29-lock" aria-hidden="true">LOCKED</em>}</button>;
+export function Card({
+  on,
+  insp,
+  locked,
+  accent,
+  onClick,
+  children,
+  className = '',
+  testId,
+  label,
+  disabled,
+  onKeyDown,
+}: {
+  onKeyDown?: (e: React.KeyboardEvent) => void;
+  on?: boolean;
+  /** inspected (shown in the detail panel) but not selected */ insp?: boolean;
+  locked?: boolean;
+  accent?: string;
+  onClick?: () => void;
+  children: ReactNode;
+  className?: string;
+  testId?: string;
+  label?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`b29-card ${on ? 'on' : ''} ${insp && !on ? 'insp' : ''} ${locked ? 'locked' : ''} ${className}`}
+      style={accent ? ({ '--c': accent } as CSSProperties) : undefined}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      aria-pressed={on}
+      aria-label={label}
+      data-testid={testId}
+      disabled={disabled}
+    >
+      {children}
+      {on && (
+        <em className="b29-check" aria-hidden="true">
+          ✓
+        </em>
+      )}
+      {locked && (
+        <em className="b29-lock" aria-hidden="true">
+          LOCKED
+        </em>
+      )}
+    </button>
+  );
 }
 /** The one primary action of a screen. */
 export const Cta = ({ children, sub, onClick, disabled, testId, pad }: { children: ReactNode; sub?: ReactNode; onClick: () => void; disabled?: boolean; testId?: string; pad?: boolean }) =>

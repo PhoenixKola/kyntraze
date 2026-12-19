@@ -176,9 +176,31 @@ describe('saving progression', () => {
     const back = restore(s.session!.snapshot)!; expect(back.v).toBe(4); expect(back.actors[0].forms).toEqual([0, 1, 2, 3]); expect(submit(back, { ability: 'guard' }).ok || back.phase === 'reaction').toBe(true);
   });
   it('round-trips a profile and repairs hostile values', () => {
-    const kv = mem(); const p = clearTo(blankProfile(), 'warden', ['kai', 'ren']); expect(writeSave(kv, { ...blankSave(), profile: p })).toBe(true); expect(loadSave(kv, SAVE_KEY).save.profile).toEqual(p);
-    const bad = sanitiseProfile({ shards: -50, inventory: [{ uid: 1, item: 'nope' }, { uid: 2, item: 'travel_vest' }, { uid: 2, item: 'travel_vest' }], heroes: { kai: { xp: -3, hp: 9, gear: { armor: 2, focus: 2 } }, ren: { xp: 0, gear: { armor: 2 } } }, supplies: { draught: 99 }, milestones: ['ms_fake', 'ms_warden', 'ms_warden'], cleared: { patrol: -1 } });
-    expect(bad.shards).toBe(0); expect(bad.inventory).toEqual([{ uid: 2, item: 'travel_vest' }]); expect(bad.heroes.kai.gear).toEqual({ focus: null, armor: 2, charm: null }); expect(bad.heroes.ren.gear.armor).toBeNull(); expect(bad.heroes.kai.hp).toBe(1); expect(bad.supplies.draught).toBe(SUPPLY_CAP); expect(bad.milestones).toEqual(['ms_warden']); expect(bad.cleared).toEqual({}); expect(bad.nextUid).toBe(3);
+    const kv = mem();
+    const p = clearTo(blankProfile(), 'warden', ['kai', 'ren']);
+    expect(writeSave(kv, { ...blankSave(), profile: p })).toBe(true);
+    expect(loadSave(kv, SAVE_KEY).save.profile).toEqual(p);
+    const bad = sanitiseProfile({
+      shards: -50,
+      inventory: [
+        { uid: 1, item: 'nope' },
+        { uid: 2, item: 'travel_vest' },
+        { uid: 2, item: 'travel_vest' },
+      ],
+      heroes: { kai: { xp: -3, hp: 9, gear: { armor: 2, focus: 2 } }, ren: { xp: 0, gear: { armor: 2 } } },
+      supplies: { draught: 99 },
+      milestones: ['ms_fake', 'ms_warden', 'ms_warden'],
+      cleared: { patrol: -1 },
+    });
+    expect(bad.shards).toBe(0);
+    expect(bad.inventory).toEqual([{ uid: 2, item: 'travel_vest' }]);
+    expect(bad.heroes.kai.gear).toEqual({ focus: null, armor: 2, charm: null });
+    expect(bad.heroes.ren.gear.armor).toBeNull();
+    expect(bad.heroes.kai.hp).toBe(1);
+    expect(bad.supplies.draught).toBe(SUPPLY_CAP);
+    expect(bad.milestones).toEqual(['ms_warden']);
+    expect(bad.cleared).toEqual({});
+    expect(bad.nextUid).toBe(3);
   });
   it('a corrupt main save falls back to the backup with its progression', () => {
     const kv = mem(); const p = clearTo(blankProfile(), 'patrol'); writeSave(kv, { ...blankSave(), profile: p }); writeSave(kv, { ...blankSave(), profile: p }); kv.setItem(SAVE_KEY, '{'); const l = loadSave(kv); expect(l.recovered).toBe('backup'); expect(l.save.profile.cleared.patrol).toBe(1);

@@ -24,7 +24,17 @@ export const UNLOCK_ALL_KEY = 'kyntraze-b00-v1-unlockall';
 export const activeSaveKey = () => profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_SAVE_KEY });
 /** Pure: the save with everything unlocked (progress records and settings are kept). */
 export function withEverythingUnlocked(save: SaveV1): SaveV1 {
-  const b22 = { ...save.b22!, vexForms: [true, true] as [boolean, boolean], renF2: true, soraF2: true, story: { done: [1, 2, 3] as (1 | 2 | 3)[], seen: true }, chronicles: { ...(save.b22!.chronicles ?? { seen: [], visits: 1, last: null }), done: CHRONICLES.map(c => c.id) }, mastery: Object.fromEntries(MILESTONES.map(m => [m.id, true])) as Record<string, true>, owned: [...new Set([...(save.b22?.owned ?? []), ...COSMETICS.map(c => c.id), ...OUTFITS.map(o => o.id)])], seen: { relics: RELICS.map(r => r.id), branches: BRANCHES.map(b => b.id), legends: LEGENDARIES.map(l => l.id), bosses: [...BOSS_KINDS] } };
+  const b22 = {
+    ...save.b22!,
+    vexForms: [true, true] as [boolean, boolean],
+    renF2: true,
+    soraF2: true,
+    story: { done: [1, 2, 3] as (1 | 2 | 3)[], seen: true },
+    chronicles: { ...(save.b22!.chronicles ?? { seen: [], visits: 1, last: null }), done: CHRONICLES.map(c => c.id) },
+    mastery: Object.fromEntries(MILESTONES.map(m => [m.id, true])) as Record<string, true>,
+    owned: [...new Set([...(save.b22?.owned ?? []), ...COSMETICS.map(c => c.id), ...OUTFITS.map(o => o.id)])],
+    seen: { relics: RELICS.map(r => r.id), branches: BRANCHES.map(b => b.id), legends: LEGENDARIES.map(l => l.id), bosses: [...BOSS_KINDS] },
+  };
   const meta = { ...save.meta!, marks: MARKS_CAP, owned: Object.keys(UNLOCK_BY_ID) as UnlockId[], feats: { ...Object.fromEntries(FEATS.map(f => [f.id, 0])), ...save.meta!.feats }, mastery: { ...Object.fromEntries(ARENA_IDS.flatMap(a => MASTERY[a].map(d => [`${a}.${d.id}`, true]))) as Record<string, true>, ...save.meta!.mastery }, introSeen: true };
   const earned = Object.fromEntries(activeRegistry().forMode('rush').filter(c => !hasLegacyRushKit(c.id)).map(c => [c.id, c.forms.length - 1]));
   return { ...save, b22, meta, unlocks: { cometheart: true, stillfire: true, ren: true, sora: true }, ...(Object.keys(earned).length ? { earned } : {}) };
@@ -54,7 +64,22 @@ export function migrateSave(raw: unknown): SaveV1 {
   const earnedRaw = typeof obj.earned === 'object' && obj.earned !== null && !Array.isArray(obj.earned) ? obj.earned as Record<string, unknown> : {}, earned: Record<string, number> = {};
   for (const h of Object.keys(earnedRaw)) { const c = isHeroId(h) ? activeRegistry().get(h) : undefined, v = earnedRaw[h]; if (c && !hasLegacyRushKit(h) && typeof v === 'number' && Number.isInteger(v) && v >= 1) earned[h] = Math.min(v, c.forms.length - 1); }   // unknown / forged / draft ids are dropped, stages never exceed the hero's own forms
   const meta = migrateMeta(obj.meta, { cometheart: unlocks.cometheart, stillfire: unlocks.stillfire, victory: best?.victory === true, hadRun: best !== null });
-  return { version: 1, b22: migrateB22(obj.b22), meta, settings, best, ...(Object.keys(earned).length ? { earned } : {}), hero: isHeroId(obj.hero) ? obj.hero : 'kai', arena: isArenaId(obj.arena) ? obj.arena : DEFAULT_ARENA, unlocks: { cometheart: un.cometheart === true, stillfire: un.stillfire === true || kaiWin, ...(un.ren === true ? { ren: true } : {}), ...(un.sora === true ? { sora: true } : {}) } };   // B13: a save that already holds a Seraph victory has earned Stillfire Apex; a fresh one has not
+  return {
+    version: 1,
+    b22: migrateB22(obj.b22),
+    meta,
+    settings,
+    best,
+    ...(Object.keys(earned).length ? { earned } : {}),
+    hero: isHeroId(obj.hero) ? obj.hero : 'kai',
+    arena: isArenaId(obj.arena) ? obj.arena : DEFAULT_ARENA,
+    unlocks: {
+      cometheart: un.cometheart === true,
+      stillfire: un.stillfire === true || kaiWin,
+      ...(un.ren === true ? { ren: true } : {}),
+      ...(un.sora === true ? { sora: true } : {}),
+    },
+  };   // B13: a save that already holds a Seraph victory has earned Stillfire Apex; a fresh one has not
 }
 /** A stored save as raw data, or null when it is missing, cut off or not a save at all. */
 function parseStored(text: string | null): Record<string, unknown> | null {

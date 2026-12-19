@@ -47,10 +47,26 @@ const FINALE: Record<HeroId, string[]> = {
 function cross(from: HeroId, about: HeroId, n: number): string | null {
   const k = `${from}>${about}`;
   const T: Record<string, string> = {
-    'kai>ren': 'Ren held a door nobody asked them to. That counts for more than winning.', 'kai>sora': 'Sora sees every angle. Learning to trust the fall is harder than it sounds.', 'kai>vex': 'Vex kept the oath after the Order stopped keeping it. I respect that.',
-    'ren>kai': 'Kai learned to stand still. I would not have bet on it.', 'ren>sora': 'Sora is learning to be caught. I could teach them. Maybe.', 'ren>vex': 'Vex kept every word. I would follow that kind of loyalty.',
-    'sora>kai': 'Kai holds the reactor now. Fast is no longer the whole plan.', 'sora>ren': 'Ren has the shape of a fighter and the heart of a gate. Good combination.', 'sora>vex': 'Vex parries like a sentence ending. I am learning from it.',
-    'vex>kai': 'The dragon chooses to stay. Kai is learning why.', 'vex>ren': 'Ren fights like a promise. I know that look.', 'vex>sora': 'Sora is learning trust. The exile has some advice.', 'astra>kai': 'Kai runs toward the weight. I keep trying to teach him to let it come.', 'astra>ren': 'Ren holds a door by leaning on it. I would show him an anchor.', 'astra>sora': 'Sora aims from far away. I move the ground under the aim.', 'astra>vex': 'Vex keeps oaths in a broken place. I admire the discipline.', 'kai>astra': 'Astra bends the ground and never raises her voice. I want to learn that.', 'ren>astra': 'Astra stands like a gate that decides. I respect that.', 'sora>astra': 'Astra moves what I only measure. We should compare notes.', 'vex>astra': 'Astra anchors seams. I only ever cut them.',
+    'kai>ren': 'Ren held a door nobody asked them to. That counts for more than winning.',
+    'kai>sora': 'Sora sees every angle. Learning to trust the fall is harder than it sounds.',
+    'kai>vex': 'Vex kept the oath after the Order stopped keeping it. I respect that.',
+    'ren>kai': 'Kai learned to stand still. I would not have bet on it.',
+    'ren>sora': 'Sora is learning to be caught. I could teach them. Maybe.',
+    'ren>vex': 'Vex kept every word. I would follow that kind of loyalty.',
+    'sora>kai': 'Kai holds the reactor now. Fast is no longer the whole plan.',
+    'sora>ren': 'Ren has the shape of a fighter and the heart of a gate. Good combination.',
+    'sora>vex': 'Vex parries like a sentence ending. I am learning from it.',
+    'vex>kai': 'The dragon chooses to stay. Kai is learning why.',
+    'vex>ren': 'Ren fights like a promise. I know that look.',
+    'vex>sora': 'Sora is learning trust. The exile has some advice.',
+    'astra>kai': 'Kai runs toward the weight. I keep trying to teach him to let it come.',
+    'astra>ren': 'Ren holds a door by leaning on it. I would show him an anchor.',
+    'astra>sora': 'Sora aims from far away. I move the ground under the aim.',
+    'astra>vex': 'Vex keeps oaths in a broken place. I admire the discipline.',
+    'kai>astra': 'Astra bends the ground and never raises her voice. I want to learn that.',
+    'ren>astra': 'Astra stands like a gate that decides. I respect that.',
+    'sora>astra': 'Astra moves what I only measure. We should compare notes.',
+    'vex>astra': 'Astra anchors seams. I only ever cut them.',
   };
   return n >= 1 ? T[k] ?? null : null;
 }

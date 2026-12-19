@@ -46,13 +46,55 @@ export interface AdventureEnd { onContinue: () => void; onRetry: (() => void) | 
 /** What an encounter's result says. A tie goes to you. */
 export function AdventureResult({ ctl, end }: { ctl: DuelController; end: AdventureEnd }) {
   const o = ctl.view.outcome!, won = o.winner === YOU, adv = ctl.options.adventure!, boss = bossOf(adv.pve.boss), tie = won && o.reason === 'core' && ctl.view.players[YOU].core <= 0 && ctl.view.players[THEM].core <= 0;
-  return <div className={`lg-overlay lg-result adv ${boss ? 'boss' : ''}`} data-pad-root="" data-testid="lg-result" data-outcome={won ? 'won' : 'lost'}>
-    <section className="lg-modal" role="dialog" aria-label="Encounter result">
-      <h2>{won ? (boss && !boss.optional ? 'GUARDIAN DEFEATED' : 'VICTORY') : 'DEFEAT'}</h2>
-      <p>{won ? (tie ? 'Both Cores broke at once, and the table sides with you.' : boss ? BOSS_DOWN[boss.id] : { core: 'The echo’s Core is broken.', deckout: 'The echo had no card left to draw.', concede: 'The echo conceded.', rounds: `Round ${RULES.rounds} ended.` }[o.reason]) : { core: 'Your Core is broken. The path ends here.', deckout: 'You had no card left to draw. The path ends here.', concede: 'You gave up this encounter.', rounds: `Round ${RULES.rounds} ended.` }[o.reason]}</p>
-      <dl><div><dt>Rounds</dt><dd>{ctl.view.round}</dd></div><div><dt>Your Core</dt><dd>{won ? Math.max(1, ctl.view.players[YOU].core) : 0}</dd></div><div><dt>{adv.name}</dt><dd>{Math.max(0, ctl.view.players[THEM].core)}</dd></div></dl>
-      <div className="lg-column"><button type="button" className="lg-btn primary" onClick={end.onContinue} data-testid="lg-adv-continue" data-pad-default autoFocus>{end.label}</button>
-        {end.onRetry && <button type="button" className="lg-btn" onClick={end.onRetry} data-testid="lg-adv-retry">PRACTICE THIS ENCOUNTER AGAIN (UNRANKED)</button>}</div>
-    </section></div>;
+  return (
+    <div className={`lg-overlay lg-result adv ${boss ? 'boss' : ''}`} data-pad-root="" data-testid="lg-result" data-outcome={won ? 'won' : 'lost'}>
+      <section className="lg-modal" role="dialog" aria-label="Encounter result">
+        <h2>{won ? (boss && !boss.optional ? 'GUARDIAN DEFEATED' : 'VICTORY') : 'DEFEAT'}</h2>
+        <p>
+          {won
+            ? tie
+              ? 'Both Cores broke at once, and the table sides with you.'
+              : boss
+                ? BOSS_DOWN[boss.id]
+                : {
+                    core: 'The echo’s Core is broken.',
+                    deckout: 'The echo had no card left to draw.',
+                    concede: 'The echo conceded.',
+                    rounds: `Round ${RULES.rounds} ended.`,
+                  }[o.reason]
+            : {
+                core: 'Your Core is broken. The path ends here.',
+                deckout: 'You had no card left to draw. The path ends here.',
+                concede: 'You gave up this encounter.',
+                rounds: `Round ${RULES.rounds} ended.`,
+              }[o.reason]}
+        </p>
+        <dl>
+          <div>
+            <dt>Rounds</dt>
+            <dd>{ctl.view.round}</dd>
+          </div>
+          <div>
+            <dt>Your Core</dt>
+            <dd>{won ? Math.max(1, ctl.view.players[YOU].core) : 0}</dd>
+          </div>
+          <div>
+            <dt>{adv.name}</dt>
+            <dd>{Math.max(0, ctl.view.players[THEM].core)}</dd>
+          </div>
+        </dl>
+        <div className="lg-column">
+          <button type="button" className="lg-btn primary" onClick={end.onContinue} data-testid="lg-adv-continue" data-pad-default autoFocus>
+            {end.label}
+          </button>
+          {end.onRetry && (
+            <button type="button" className="lg-btn" onClick={end.onRetry} data-testid="lg-adv-retry">
+              PRACTICE THIS ENCOUNTER AGAIN (UNRANKED)
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
 }
 export { bossById };

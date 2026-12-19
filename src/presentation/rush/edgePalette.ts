@@ -45,7 +45,36 @@ export const finisherFor = (contourKey: string): string | null => { const f = CO
 export const edgePalette = (key: string): Palette => { const f = CONTOUR_FORM[key]; return f && equippedDetails[f] && AURA_DETAIL[key] ? AURA_DETAIL[key] : CONTOUR[key]; };
 
 /** Palette key of the transformation a fighter is in (null = untransformed), shared by the stroke, the ground ring and the effects. */
-export const formKey = (hero: string, form: number): string | null => hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : null) : hero === 'vex' ? (form === 1 ? 'vex1' : form === 2 ? 'vex2' : null) : hero === 'astra' ? (form === 1 ? 'astra1' : form >= 2 ? 'astra2' : null) : form >= 1 ? (hero === 'ren' ? (form === 2 ? 'ash' : 'ren') : (form === 2 ? 'sera' : 'sora')) : null;
+export const formKey = (hero: string, form: number): string | null =>
+  hero === 'kai'
+    ? form === 1
+      ? 'flare'
+      : form === 2
+        ? 'comet'
+        : form === 3
+          ? 'still'
+          : null
+    : hero === 'vex'
+      ? form === 1
+        ? 'vex1'
+        : form === 2
+          ? 'vex2'
+          : null
+      : hero === 'astra'
+        ? form === 1
+          ? 'astra1'
+          : form >= 2
+            ? 'astra2'
+            : null
+        : form >= 1
+          ? hero === 'ren'
+            ? form === 2
+              ? 'ash'
+              : 'ren'
+            : form === 2
+              ? 'sera'
+              : 'sora'
+          : null;
 /** Ground ring / halo colour for each palette key (the mid colour of the form's contour). */
 export const RING_TINT: Record<string, number> = { flare: 0xff9a2e, comet: 0xffd12a, still: 0xc9d6ee, ren: 0xff3a2a, ash: 0xc8793a, sera: 0xf0c4de, sora: 0x35c2ff, vex1: 0xa06af0, vex2: 0x8a929e, astra1: 0x7fe0d6, astra2: 0xffc94a, surge: 0x3ab4ff };
 

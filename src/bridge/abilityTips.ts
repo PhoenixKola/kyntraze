@@ -34,10 +34,102 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
       : f === 2 ? { name: METEOR.name, key: 'Q', pad: 'X', blurb: 'Three fast advancing strikes along your aim. Each beat is a real contact; the last hits harder.', stats: [['Damage / beat', n(q * METEOR.damageMul * m.formPower, 1)], ['Finisher', n(q * METEOR.damageMul * METEOR.finalMul * m.formPower, 1)], ['Travel', `${METEOR.step * METEOR.beats} px`], ['Cooldown', cd(METEOR.cooldown)]] }
       : f === 3 ? { name: ECHO.name, key: 'Q', pad: 'X', blurb: 'Summon one silver clone that fights beside you. It is weaker, draws enemy attention and can be destroyed.', stats: [['Clone HP', n(p.maxHp * ECHO.hpFrac)], ['Clone damage', n(p.attackDamage * 1.4 * m.formPower * ECHO.dmgFrac * Math.sqrt(qd), 1)], ['Duration', `${ECHO.life}s`], ['Cooldown', cd(ECHO.cooldown)]] }
       : { name: SURGE.name, key: 'Q', pad: 'X', blurb: 'Channel energy into your stance: faster movement and harder auto attacks for a few seconds. Ends if you transform.', stats: [['Speed', `+${Math.round((SURGE.speedMul - 1) * 100)}%`], ['Auto damage', `+${Math.round((SURGE.autoMul - 1) * 100)}%`], ['Duration', `${SURGE.duration}s`], ['Cooldown', cd(SURGE.cooldown)]] };
-    if (f === 3) { et = { name: RIFT.name, key: 'E', pad: 'RB', blurb: `Hold to charge, release to fire a piercing silver beam. If it damages something you teleport to ${CHAIN.follow} random safe spots and fire again at the nearest enemy each time.`, stats: [['Beams', `1 + up to ${CHAIN.follow}`], ['Follow-up damage', `${Math.round(CHAIN.damageMul * 100)}%`], ['Cooldown', cd(RIFT.cooldown * m.beamCd)], ['Hold', 'longer = stronger']] }; rt = { name: REVERSAL.name, key: 'R', pad: 'LB', blurb: `Strike every enemy inside your radius, over and over, until none is left or you press R again. Full cooldown when it ends.${ult}`, stats: [['Damage / strike', n(REVERSAL.damage * STRIKES.damageMul * m.sphereDamage * m.formPower, 1)], ['Strike every', `${STRIKES.every}s`], ['Radius', `${n(REVERSAL.range * m.sphereRadius)} px`], ['Cooldown', cd(REVERSAL.cooldown * m.sphereCd)]] }; }
-    else if (f === 2) { et = { name: 'Dragonfang Rush', key: 'E', pad: 'RB', blurb: 'A comet-fist lunge that bites everything on its line.', stats: [['Cooldown', cd(8 * m.beamCd)], ['Damage', 'scales with Lance cards']] }; rt = { name: 'Cometbreaker Cannon', key: 'R', pad: 'LB', blurb: 'A huge cannon blast down your aim line.' + ult, stats: [['Cooldown', cd(16 * m.sphereCd)], ['Damage', 'scales with Nova cards']] }; }
-    else if (f === 1) { et = { name: RISE.name, key: 'E', pad: 'RB', blurb: 'Sweep your palm: a lane of fire pillars erupts one after another in front of you, shoving and staggering common enemies.', stats: [['Pillars', n(RISE.pillars + (m.beamLinger > 0 ? 1 : 0))], ['Damage / pillar', n(RISE.damage * m.beamDamage * m.formPower, 1)], ['Radius', `${n(RISE.radius * m.beamWidth)} px`], ['Cooldown', cd(RISE.cooldown * m.beamCd)]] }; rt = { name: CRUCIBLE.name, key: 'R', pad: 'LB', blurb: 'Gather a golden halo and plant a solar crucible. It draws foes gently inward, pulses, then ends in one rising eruption.' + ult, stats: [['Damage / pulse', n(CRUCIBLE.pulseDamage * m.sphereDamage * m.formPower, 1)], ['Eruption', n(CRUCIBLE.finalDamage * m.sphereDamage * m.formPower)], ['Radius', `${n(CRUCIBLE.radius * m.sphereRadius)} px`], ['Cooldown', cd(CRUCIBLE.cooldown * m.sphereCd)]] }; }
-    else { et = { name: 'Fracture Lance', key: 'E', pad: 'RB', blurb: 'A piercing blade of light that pulses along its path.', stats: [['Damage / pulse', n(BEAM.damage * m.beamDamage, 1)], ['Pulses', n(5 + m.beamLinger)], ['Length', `${BEAM.length} px`], ['Cooldown', cd(BEAM.cooldown * m.beamCd)]] }; rt = { name: 'Nova Bloom', key: 'R', pad: 'LB', blurb: 'Throw a golden sphere that detonates in a large burst.' + ult, stats: [['Damage', n(SPHERE.damage * m.sphereDamage)], ['Radius', `${n(SPHERE.radius * m.sphereRadius)} px`], ['Cooldown', cd(SPHERE.cooldown * m.sphereCd)]] }; }
+    if (f === 3) {
+      et = {
+        name: RIFT.name,
+        key: 'E',
+        pad: 'RB',
+        blurb: `Hold to charge, release to fire a piercing silver beam. If it damages something you teleport to ${CHAIN.follow} random safe spots and fire again at the nearest enemy each time.`,
+        stats: [
+          ['Beams', `1 + up to ${CHAIN.follow}`],
+          ['Follow-up damage', `${Math.round(CHAIN.damageMul * 100)}%`],
+          ['Cooldown', cd(RIFT.cooldown * m.beamCd)],
+          ['Hold', 'longer = stronger'],
+        ],
+      };
+      rt = {
+        name: REVERSAL.name,
+        key: 'R',
+        pad: 'LB',
+        blurb: `Strike every enemy inside your radius, over and over, until none is left or you press R again. Full cooldown when it ends.${ult}`,
+        stats: [
+          ['Damage / strike', n(REVERSAL.damage * STRIKES.damageMul * m.sphereDamage * m.formPower, 1)],
+          ['Strike every', `${STRIKES.every}s`],
+          ['Radius', `${n(REVERSAL.range * m.sphereRadius)} px`],
+          ['Cooldown', cd(REVERSAL.cooldown * m.sphereCd)],
+        ],
+      };
+    } else if (f === 2) {
+      et = {
+        name: 'Dragonfang Rush',
+        key: 'E',
+        pad: 'RB',
+        blurb: 'A comet-fist lunge that bites everything on its line.',
+        stats: [
+          ['Cooldown', cd(8 * m.beamCd)],
+          ['Damage', 'scales with Lance cards'],
+        ],
+      };
+      rt = {
+        name: 'Cometbreaker Cannon',
+        key: 'R',
+        pad: 'LB',
+        blurb: 'A huge cannon blast down your aim line.' + ult,
+        stats: [
+          ['Cooldown', cd(16 * m.sphereCd)],
+          ['Damage', 'scales with Nova cards'],
+        ],
+      };
+    } else if (f === 1) {
+      et = {
+        name: RISE.name,
+        key: 'E',
+        pad: 'RB',
+        blurb: 'Sweep your palm: a lane of fire pillars erupts one after another in front of you, shoving and staggering common enemies.',
+        stats: [
+          ['Pillars', n(RISE.pillars + (m.beamLinger > 0 ? 1 : 0))],
+          ['Damage / pillar', n(RISE.damage * m.beamDamage * m.formPower, 1)],
+          ['Radius', `${n(RISE.radius * m.beamWidth)} px`],
+          ['Cooldown', cd(RISE.cooldown * m.beamCd)],
+        ],
+      };
+      rt = {
+        name: CRUCIBLE.name,
+        key: 'R',
+        pad: 'LB',
+        blurb: 'Gather a golden halo and plant a solar crucible. It draws foes gently inward, pulses, then ends in one rising eruption.' + ult,
+        stats: [
+          ['Damage / pulse', n(CRUCIBLE.pulseDamage * m.sphereDamage * m.formPower, 1)],
+          ['Eruption', n(CRUCIBLE.finalDamage * m.sphereDamage * m.formPower)],
+          ['Radius', `${n(CRUCIBLE.radius * m.sphereRadius)} px`],
+          ['Cooldown', cd(CRUCIBLE.cooldown * m.sphereCd)],
+        ],
+      };
+    } else {
+      et = {
+        name: 'Fracture Lance',
+        key: 'E',
+        pad: 'RB',
+        blurb: 'A piercing blade of light that pulses along its path.',
+        stats: [
+          ['Damage / pulse', n(BEAM.damage * m.beamDamage, 1)],
+          ['Pulses', n(5 + m.beamLinger)],
+          ['Length', `${BEAM.length} px`],
+          ['Cooldown', cd(BEAM.cooldown * m.beamCd)],
+        ],
+      };
+      rt = {
+        name: 'Nova Bloom',
+        key: 'R',
+        pad: 'LB',
+        blurb: 'Throw a golden sphere that detonates in a large burst.' + ult,
+        stats: [
+          ['Damage', n(SPHERE.damage * m.sphereDamage)],
+          ['Radius', `${n(SPHERE.radius * m.sphereRadius)} px`],
+          ['Cooldown', cd(SPHERE.cooldown * m.sphereCd)],
+        ],
+      };
+    }
   } else if (s.hero === 'ren') {
     if (f === 2) {   // B33: Ashen Eclipse
       qt = { name: ASH_Q.name, key: 'Q', pad: 'X', blurb: ASH_FORM_INFO.q.text, stats: [['Strikes', `${ASH_Q.strikes}`], ['Finisher', n(q * m.formPower * ASH_Q.finalMul)], ['Cooldown', cd(ASH_Q.cooldown)]] };
@@ -83,7 +175,24 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
     rt = { name: VEX.r.name, key: 'R', pad: 'LB', blurb: hk!.blurbs.r + ult, stats: [['Damage / mark', n(q * VEX.r.damage * m.sphereDamage)], ['Marks', `${VEX.r.marksByForm[Math.min(2, f)]} (1 boss)`], ['Cooldown', cd(VEX.r.cooldown * m.sphereCd)]] };
   }
   const formName = s.hero === 'kai' ? (f === 3 ? 'Stillfire Apex' : f === 2 ? 'Cometheart' : 'Flarebound') : f === 2 && hk?.form2 ? hk.form2 : hk?.form ?? 'Flarebound';
-  ft = { name: s.hero === 'kai' ? 'Transform' : `${hk!.form}${hk!.form2 ? ' / ' + hk!.form2 : ''}`, key: 'F', pad: 'Y', blurb: hk ? hk.blurbs.form : 'Spend Drive to transform. Flarebound at 65% Drive; Cometheart and Stillfire Apex need a full gauge once unlocked. F opens a pick when several are ready.', stats: [['Drive', `${Math.floor(p.drive)}%`], ['Now', f ? formName : 'Base'], ...(s.hero === 'vex' ? [['Riftbound', s.b22.vex.forms[0] ? 'unlocked' : 'beat the Warden or Trial ch. 2'], ['Voidheart', s.b22.vex.forms[1] ? 'unlocked' : 'beat the Oathkeeper (Trial ch. 3)']] as [string, string][] : [])] };
+  ft = {
+    name: s.hero === 'kai' ? 'Transform' : `${hk!.form}${hk!.form2 ? ' / ' + hk!.form2 : ''}`,
+    key: 'F',
+    pad: 'Y',
+    blurb: hk
+      ? hk.blurbs.form
+      : 'Spend Drive to transform. Flarebound at 65% Drive; Cometheart and Stillfire Apex need a full gauge once unlocked. F opens a pick when several are ready.',
+    stats: [
+      ['Drive', `${Math.floor(p.drive)}%`],
+      ['Now', f ? formName : 'Base'],
+      ...(s.hero === 'vex'
+        ? ([
+            ['Riftbound', s.b22.vex.forms[0] ? 'unlocked' : 'beat the Warden or Trial ch. 2'],
+            ['Voidheart', s.b22.vex.forms[1] ? 'unlocked' : 'beat the Oathkeeper (Trial ch. 3)'],
+          ] as [string, string][])
+        : []),
+    ],
+  };
   if (s.b22.ult.unlocked) rt.stats.push(['Ultimate', s.b22.ult.cd > 0 ? `cooling ${n(s.b22.ult.cd)}s` : `${Math.floor(s.b22.ult.charge)}% charged`]);
   if (s.hero === 'kai' && f >= 1) for (const [slot, t] of [['q', qt], ['e', et], ['r', rt]] as const) {   // Pass D2: the real flight policy for this form and action
     const air = airMode('kai', f, slot) === 'air'; t.stats.push(['In flight', air ? (p.flyT > 0 ? `casts aloft · ${n(Math.max(0, FLY.maxT - p.flyT), 1)}s left` : 'casts aloft') : 'lands to cast']);

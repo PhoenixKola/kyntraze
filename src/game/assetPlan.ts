@@ -1,4 +1,6 @@
-/** Rush asset plan: which hero-exclusive effect libraries a run loads. A library is listed here only when its one renderer draws for its owner hero alone (checked in code and by the texture-use trace, e2e/p01c-dev-texuse.spec.ts); everything else BootScene loads stays shared, see SHARED_RUSH_ASSETS. Fighters are known before boot (runner, local partner, online room), and none can change hero during a run. */
+/** Rush asset plan: which hero-exclusive effect libraries a run loads. A library is listed here only when its one renderer draws for its owner hero alone
+ * (checked in code and by the texture-use trace, e2e/p01c-dev-texuse.spec.ts); everything else BootScene loads stays shared, see SHARED_RUSH_ASSETS.
+ * Fighters are known before boot (runner, local partner, online room), and none can change hero during a run. */
 export type HeroFxGroup = 'kaiForms' | 'kaiKit' | 'kaiCombat' | 'kaiPresence' | 'kaiMeteor' | 'renEclipse' | 'renFox' | 'soraSeraph' | 'soraPhoenix' | 'vexGuardian' | 'renVfx' | 'soraVfx' | 'vexVfx' | 'astraVfx';
 export const HERO_FX_GROUPS: Readonly<Record<HeroFxGroup, { owner: string; consumer: string }>> = {
   kaiForms: { owner: 'kai', consumer: 'EntityRenderer: Kai Form I / II / III body sheets (kaif1-, kaif2-, kaif3-)' },

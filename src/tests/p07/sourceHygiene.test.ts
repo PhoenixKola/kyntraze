@@ -18,7 +18,7 @@ describe('source hygiene (P07)', () => {
   }, 30_000);   // reads every source file: generous under a loaded parallel run
 
   /* Long-line ratchet: no TypeScript line over 1000 characters, and the count of lines over 400 may only go down (lower LONG_400 when it does). */
-  const LONG_400 = 1097;
+  const LONG_400 = 13;
   it('source lines stay readable', () => {
     const huge: string[] = []; let long = 0;
     for (const f of walk('src')) { if (!/\.tsx?$/.test(f)) continue; readFileSync(f, 'utf8').split('\n').forEach((l, i) => { const n = l.replace(/\r$/, '').length; if (n > 400) long++; if (n > 1000) huge.push(`${f}:${i + 1} (${n})`); }); }

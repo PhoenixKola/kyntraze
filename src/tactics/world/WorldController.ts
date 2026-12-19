@@ -2,7 +2,19 @@
 import type { AreaId } from '../campaign/steps';
 
 export type ThingKind = 'npc' | 'marker' | 'part' | 'rest' | 'gate';
-export interface Thing { id: string; kind: ThingKind; /** npc id, encounter id or part id */ ref: string; x: number; y: number; label: string; verb: string; /** texture path under art/tactics */ art?: string; /** drawn height in map pixels */ height?: number; /** the art is a strip: draw its first frame, anchored at the feet */ frame?: { fw: number; fh: number; ox: number; oy: number }; state?: 'story' | 'trial' | 'cleared' | 'offer' | 'turnin' }
+export interface Thing {
+  id: string;
+  kind: ThingKind;
+  /** npc id, encounter id or part id */ ref: string;
+  x: number;
+  y: number;
+  label: string;
+  verb: string;
+  /** texture path under art/tactics */ art?: string;
+  /** drawn height in map pixels */ height?: number;
+  /** the art is a strip: draw its first frame, anchored at the feet */ frame?: { fw: number; fh: number; ox: number; oy: number };
+  state?: 'story' | 'trial' | 'cleared' | 'offer' | 'turnin';
+}
 export interface WorldView { area: AreaId; things: Thing[]; leader: string; follower: string | null; /** where the current objective stands, if it is in this area */ goal: string | null }
 export class WorldController {
   /** movement intent from keys, -1..1 */ input = { x: 0, y: 0 };

@@ -17,7 +17,14 @@ export class Mantle {
   update(dt: number, still: boolean) {
     if (!still) { this.t += dt / 1000; this.presence = Math.max(0, Math.min(1, this.presence + (this.leaving ? -dt / 420 : dt / 520))); }
     const calm = this.sc.reducedEffects, o = this.owner, e = 1 - (1 - this.presence) ** 3;
-    for (const p of this.pieces) { const breathe = calm ? 0 : Math.sin(this.t * 2.1 + p.i * 1.7); p.im.setPosition(o.spr.x + p.dx * e + (calm ? 0 : Math.sin(this.t * 1.3 + p.i) * 3), o.spr.y - 80 + (p.dy + 80) * e + breathe * 5).setScale(p.s * (0.35 + 0.65 * e) * (1 + breathe * 0.025)).setAlpha((o.ko ? 0 : 0.86) * this.presence * (calm ? 0.75 : 1)).setDepth((o.spotlight ? 25.5 : 8) + p.i * 0.01); }
+    for (const p of this.pieces) {
+      const breathe = calm ? 0 : Math.sin(this.t * 2.1 + p.i * 1.7);
+      p.im
+        .setPosition(o.spr.x + p.dx * e + (calm ? 0 : Math.sin(this.t * 1.3 + p.i) * 3), o.spr.y - 80 + (p.dy + 80) * e + breathe * 5)
+        .setScale(p.s * (0.35 + 0.65 * e) * (1 + breathe * 0.025))
+        .setAlpha((o.ko ? 0 : 0.86) * this.presence * (calm ? 0.75 : 1))
+        .setDepth((o.spotlight ? 25.5 : 8) + p.i * 0.01);
+    }
   }
   get gone() { return this.leaving && this.presence <= 0; }
   leave() { this.leaving = true; }

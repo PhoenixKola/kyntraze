@@ -1,4 +1,6 @@
-/** B21.3: the living aura of the five transformed states (ren, sora, flare, comet, still), drawn from the ImageGen flipbooks in public/art/fx/b21/aura/<state>/. A handful of persistent additive images (no per-frame allocation): two stepped back wings behind the body, a thin front veil, a ground sigil and a velocity ribbon. All motion comes from the AuraSample (idle → moving → dash → charge → release → settle). */
+/** B21.3: the living aura of the five transformed states (ren, sora, flare, comet, still), drawn from the ImageGen flipbooks in
+ * public/art/fx/b21/aura/<state>/. A handful of persistent additive images (no per-frame allocation): two stepped back wings behind the body, a thin
+ * front veil, a ground sigil and a velocity ribbon. All motion comes from the AuraSample (idle → moving → dash → charge → release → settle). */
 import Phaser from 'phaser';
 import type { AuraSample } from './auraState';
 import { b21Key } from './b21Assets';

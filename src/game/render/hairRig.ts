@@ -1,4 +1,6 @@
-/** B23 living hair. Hair is baked into each hero's head pixels, so it is deformed, not overlaid: every frame the pixels OUTSIDE the face radius are sampled from a spring-driven offset position (a warp whose weight is 0 inside the face circle and grows toward the tips), so the roots stay pinned to the scalp, the tips follow with delay and overshoot, and there is never a second copy of the hair to ghost against.
+/** B23 living hair. Hair is baked into each hero's head pixels, so it is deformed, not overlaid: every frame the pixels OUTSIDE the face radius are
+ * sampled from a spring-driven offset position (a warp whose weight is 0 inside the face circle and grows toward the tips), so the roots stay pinned to
+ * the scalp, the tips follow with delay and overshoot, and there is never a second copy of the hair to ghost against.
  *  Face centres / radii per frame come from scripts/b23-hair-anchors.py (public/art/hair-anchors.json). Pure maths (HairSpring, warpHead) is Phaser-free and unit-tested; HairLayer feeds the result to the sprite through one small canvas texture per fighter. */
 import type { MotionStyle } from './bodyMotion';
 

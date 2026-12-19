@@ -21,7 +21,11 @@ export const MR = {
   /** the HUD cue stays this long */ cueTicks: 54, evCap: 24,
 } as const;
 
-/** The authored link table: which acts may end early, from which slot, and how long the final recovery stretch is (seconds). Values come from measured cast timelines (B69 M02): the window always starts after the act's last owned hit, so a link never drops a committed hit it would otherwise deal in that stretch. `rel` acts must also have released. Anything absent keeps its original, committed behaviour: V signatures, ultimates, Vex's guards, Kai's Rift / Reversal / Cometbreaker, Sora's hold-release Lance, projectile volleys whose last hit timing depends on range, and moves whose damage only lands after the cast (no hit to confirm). */
+/** The authored link table: which acts may end early, from which slot, and how long the final recovery stretch is (seconds). Values come from measured
+ * cast timelines (B69 M02): the window always starts after the act's last owned hit, so a link never drops a committed hit it would otherwise deal in
+ * that stretch. `rel` acts must also have released. Anything absent keeps its original, committed behaviour: V signatures, ultimates, Vex's guards,
+ * Kai's Rift / Reversal / Cometbreaker, Sora's hold-release Lance, projectile volleys whose last hit timing depends on range, and moves whose damage
+ * only lands after the cast (no hit to confirm). */
 /** Casts whose damage resolves after the act ends (measured in B69 M02): their later, untagged hits are credited to the casting slot for Mastery only. Auto strikes, companions and effects are excluded at the source. */
 export const DEFERRED: ReadonlySet<string> = new Set(['sphere', 'crucible', 'zero_horizon', 'azure_prison', 'heavens_spear', 'azure_collapse', 'constellation_pierce', 'seraphs_descent', 'eventide_judgment', 'oathbreaker_seal', 'oath_ruin', 'phantom_legion', 'dim_severance', 'domain_exile', 'astra:orbit', 'astra:horizon', 'astra:crush']);
 /** Casts that never strike themselves (Kai's Surge Step, Vex's guards, Vex's Phantom Legion, whose clones are companions): used within reach of a living foe they count as one chain step. They never confirm a link and never carry the finisher. `hero:form:slot` */

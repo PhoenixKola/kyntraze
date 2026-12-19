@@ -60,7 +60,33 @@ export function makeChallenge(kind: ChallengeKind, id: string, startsAt: number,
   // daily: a tight 8-minute run with one boss; weekly: a 15-minute run ending on the arena's finale boss (Classic's Seraph, or the realm's boss)
   const bossAt = kind === 'daily' ? 330 : 780, cap = kind === 'daily' ? 480 : 900;
   const finale: EncounterStep = { id: bossId, kind: 'boss', boss: realm ? bossId : (kind === 'weekly' ? 'seraph' : 'warden'), trigger: 'time', at: bossAt, reward: 'victory', ends: true, warnAt: bossAt - 20, warnText: 'CHALLENGE FINALE', warnSub: 'End it before the clock does', hpMul: kind === 'daily' ? 0.6 : 0.85 };
-  const plan: RunPlan = { ...CLASSIC_PLAN, v: PLAN_VERSION, mode: kind === 'daily' ? 'daily_challenge' : 'weekly_challenge', id, name: kind === 'daily' ? 'Daily Challenge' : 'Weekly Challenge', arena, heroLock: hero, duration: cap, steps: [finale], pool: realm ? 'realm' : 'classic', modifiers, unlocks: false, ranked: false, finaleQuietFrom: bossAt - 20, rules: CHALLENGE_RULES_VERSION, threat: kind === 'daily' ? [[0, 4], [90, 12], [240, 24], [330, 30], [480, 30]] : CLASSIC_PLAN.threat };
+  const plan: RunPlan = {
+    ...CLASSIC_PLAN,
+    v: PLAN_VERSION,
+    mode: kind === 'daily' ? 'daily_challenge' : 'weekly_challenge',
+    id,
+    name: kind === 'daily' ? 'Daily Challenge' : 'Weekly Challenge',
+    arena,
+    heroLock: hero,
+    duration: cap,
+    steps: [finale],
+    pool: realm ? 'realm' : 'classic',
+    modifiers,
+    unlocks: false,
+    ranked: false,
+    finaleQuietFrom: bossAt - 20,
+    rules: CHALLENGE_RULES_VERSION,
+    threat:
+      kind === 'daily'
+        ? [
+            [0, 4],
+            [90, 12],
+            [240, 24],
+            [330, 30],
+            [480, 30],
+          ]
+        : CLASSIC_PLAN.threat,
+  };
   const span = kind === 'daily' ? DAY : 7 * DAY;
   return { id, kind, rules: CHALLENGE_RULES_VERSION, seed, arena, hero, modifiers, startRelic, plan, startsAt, endsAt: startsAt + span, cap, scoreRule: 'Victory first, then time remaining, then kills. Modifier bonuses are multipliers.' };
 }

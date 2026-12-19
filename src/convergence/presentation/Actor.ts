@@ -113,7 +113,10 @@ export class Actor {
     this.spr.setVisible(true).setBlendMode(Phaser.BlendModes.NORMAL); this.shadow.setVisible(true);
     const hero = !!this.def.hero; let ox = 0.5, oy = 0.97, k = 1, frame = 0, key: string;
     if (hero) { const r = this.heroClip(t); if (r.done && this.pose.kind !== 'dead') this.pose = { kind: 'idle' }; const { c, f } = this.heroClip(t), b0 = this.art.forms[this.def.hero!][0].Idle!; key = c.key; frame = f; ox = c.ox; oy = c.oy; k = (this.def.h * cw) / (b0.fh * b0.oy); }
-    else { const fa = this.art.foes[this.def.foe!]; key = this.def.familiar && this.famStage ? famSheetKey(this.def.foe!, this.famStage) : `cv-foe-${this.def.foe}`; if (!this.spr.scene.textures.exists(key)) key = `cv-foe-${this.def.foe}`; frame = this.foeFrame(t); ox = fa.ox; oy = fa.oy; k = (this.def.h * cw) / (fa.fh * fa.oy); if (this.pose.kind === 'attack' || this.pose.kind === 'cast') { const q = this.pose; if (t > q.t0 + q.dur * 1.35) this.pose = { kind: 'idle' }; } if (this.pose.kind === 'hurt' && t > this.pose.t0 + 5) this.pose = { kind: 'idle' }; }
+    else { const fa = this.art.foes[this.def.foe!]; key = this.def.familiar && this.famStage ? famSheetKey(this.def.foe!, this.famStage) : `cv-foe-${this.def.foe}`; if (!this.spr.scene.textures.exists(key)) key = `cv-foe-${this.def.foe}`; frame = this.foeFrame(t); ox = fa.ox; oy = fa.oy; k = (this.def.h * cw) / (fa.fh * fa.oy); if (this.pose.kind === 'attack' || this.pose.kind === 'cast') {
+      const q = this.pose;
+      if (t > q.t0 + q.dur * 1.35) this.pose = { kind: 'idle' };
+    } if (this.pose.kind === 'hurt' && t > this.pose.t0 + 5) this.pose = { kind: 'idle' }; }
     if (this.spr.texture.key !== key) this.spr.setTexture(key);
     const fk = this.fly ? Math.min(1, Math.max(0, (t - this.fly.t0) / this.fly.dur)) : 0, fs = this.fly ? (this.fly.out ? 0.35 + 0.65 * fk : 1 - 0.6 * fk) : 1, fa2 = this.fly ? (this.fly.out ? fk : 1 - fk * fk) : 1;
     this.spr.setFrame(frame).setOrigin(ox, oy).setScale(k * s * fs * m.sx, k * s * fs * m.sy).setFlipX(this.face < 0).setRotation(m.rot);
@@ -125,14 +128,30 @@ export class Actor {
     const w = cw * s * 0.78; this.shadow.setPosition(P.x, P.y + cw * 0.02).setSize(w * (1 - lift * 0.0004), cw * s * 0.28).setDepth(2).setAlpha(this.alive ? 0.5 : 0.25);
     this.ring.setPosition(P0.x, P0.y).setSize(w * 1.02, cw * s * 0.34).setVisible(this.alive).setAlpha(this.selected ? 1 : this.hover ? 0.9 : 0.55).setStrokeStyle(this.selected ? 3 : 2, this.u.side === 0 ? (this.selected ? 0xffe08a : 0x6fe7d6) : 0xff8a5c, 0.9);
     this.aura.clear(); const od = t < this.odUntil;
-    if (od && this.alive && !reduced) { const pu = 0.5 + 0.5 * Math.sin(t * 0.5), r = cw * s * (0.46 + 0.05 * pu), col = this.odColor(); this.aura.fillStyle(col, 0.16 + 0.08 * pu).fillEllipse(P.x, P.y - this.def.h * cw * s * 0.45, r * 1.5, this.def.h * cw * s * 1.15); this.aura.lineStyle(2.5 * dpr, col, 0.9).strokeEllipse(P.x, P.y + cw * 0.02, r * 2.3, r * 0.8); this.aura.lineStyle(1.5 * dpr, 0xffffff, 0.7).strokeEllipse(P.x, P.y + cw * 0.02, r * 1.7, r * 0.6); this.aura.setDepth(9.4 + P.y / 1000); }
+    if (od && this.alive && !reduced) {
+      const pu = 0.5 + 0.5 * Math.sin(t * 0.5),
+        r = cw * s * (0.46 + 0.05 * pu),
+        col = this.odColor();
+      this.aura.fillStyle(col, 0.16 + 0.08 * pu).fillEllipse(P.x, P.y - this.def.h * cw * s * 0.45, r * 1.5, this.def.h * cw * s * 1.15);
+      this.aura.lineStyle(2.5 * dpr, col, 0.9).strokeEllipse(P.x, P.y + cw * 0.02, r * 2.3, r * 0.8);
+      this.aura.lineStyle(1.5 * dpr, 0xffffff, 0.7).strokeEllipse(P.x, P.y + cw * 0.02, r * 1.7, r * 0.6);
+      this.aura.setDepth(9.4 + P.y / 1000);
+    }
     this.bars.clear(); if (!this.alive || this.fly) return;
     const top = P0.y - this.def.h * cw * s - 8 * dpr - lift, bw = Math.max(34 * dpr, cw * s * 0.72), bh = Math.max(5 * dpr, cw * 0.065), x0 = P0.x - bw / 2, hasRes = hero || (this.def.familiar && this.paired), extra = hasRes ? bh * 0.4 + 1.5 : 0;
     this.bars.fillStyle(0x05060c, 0.8).fillRoundedRect(x0 - 1.5, top - 1.5, bw + 3, bh + 3 + bh * 0.55 + 1 + extra, 3);
     this.bars.fillStyle(0x2a1620, 1).fillRect(x0, top, bw, bh); this.bars.fillStyle(this.u.side === 0 ? 0x4ee0c9 : 0xff6a4a, 1).fillRect(x0, top, bw * Math.max(0, this.hp) / this.max, bh);
     if (this.shield > 0) this.bars.fillStyle(0xffe08a, 0.95).fillRect(x0, top - bh * 0.35, bw * Math.min(1, this.shield / this.max), bh * 0.35 + 1);
     this.bars.fillStyle(0x14102a, 1).fillRect(x0, top + bh + 2, bw, bh * 0.55); this.bars.fillStyle(0xb48cff, 1).fillRect(x0, top + bh + 2, bw * Math.min(1, this.energy / 100), bh * 0.55);
-    if (hasRes) { const v = hero ? this.res : this.bond, y = top + bh + 2 + bh * 0.55 + 1.5, full = v >= 100; this.bars.fillStyle(0x1c1708, 1).fillRect(x0, y, bw, bh * 0.4); this.bars.fillStyle(hero ? (full ? 0xfff1b0 : 0xffc24a) : (full ? 0xd8fff6 : 0x6fe7d6), 1).fillRect(x0, y, bw * Math.min(1, v / 100), bh * 0.4); if (hero && this.stage > 0) for (let i = 0; i < this.stage; i++) this.bars.fillStyle(0xffc24a, 1).fillRect(x0 + i * 5 * dpr, y + bh * 0.4 + 1.5, 4 * dpr, 2 * dpr); }
+    if (hasRes) {
+      const v = hero ? this.res : this.bond,
+        y = top + bh + 2 + bh * 0.55 + 1.5,
+        full = v >= 100;
+      this.bars.fillStyle(0x1c1708, 1).fillRect(x0, y, bw, bh * 0.4);
+      this.bars.fillStyle(hero ? (full ? 0xfff1b0 : 0xffc24a) : full ? 0xd8fff6 : 0x6fe7d6, 1).fillRect(x0, y, bw * Math.min(1, v / 100), bh * 0.4);
+      if (hero && this.stage > 0)
+        for (let i = 0; i < this.stage; i++) this.bars.fillStyle(0xffc24a, 1).fillRect(x0 + i * 5 * dpr, y + bh * 0.4 + 1.5, 4 * dpr, 2 * dpr);
+    }
     for (let i = 0; i < this.u.rank - 1; i++) this.bars.fillStyle(0xffe08a, 1).fillCircle(x0 + bw + 6 * dpr, top + bh / 2 - i * 8 * dpr + (this.u.rank - 2) * 4 * dpr, 3 * dpr);
     const PIP: Record<string, number> = { stun: 0xc9a5ff, root: 0x7fe6ff, slow: 0x6fa8ff, expose: 0xff6a8a, mark: 0xb56bff, brand: 0xff7a2e }; let n = 0;
     /** each status has its own silhouette, so meaning never depends on hue alone: stun diamond, root square, slow down-triangle, expose ring, mark cross, brand up-triangle */

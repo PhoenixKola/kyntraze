@@ -19,7 +19,19 @@ export function lfHud(s: GameState): LfHud | null {
     const dx = e.x - px, dy = e.y - py, dist = Math.hypot(dx, dy), a = e.aux; let line = '', sub = '', ev: Partial<LfHudEvent> = {};
     switch (e.kind) {
       case 'rift': line = e.st === 'idle' ? 'Step into the ring to open it' : e.st === 'active' ? `Break the guard: ${Math.round(e.hp)} left` : 'Touch the shard to claim it'; sub = e.st === 'active' ? 'Leave the ring for 9 s and it collapses' : 'Rare reward: relic and Rift Surge'; break;
-      case 'shrine': line = e.st === 'idle' ? 'Stand on an altar to accept. Walk away to decline.' : `${BARGAINS[e.took!].name} is active`; sub = e.st === 'active' ? `${BARGAINS[e.took!].boon} · ${BARGAINS[e.took!].curse}` : 'Every boon carries a curse'; if (e.st === 'idle') { ev = { preview: e.pair!.map(id => ({ id, name: BARGAINS[id].name, boon: BARGAINS[id].boon, curse: BARGAINS[id].curse, dur: BARGAINS[id].dur, scope: BARGAINS[id].scope })), channel: Math.max(a[0], a[1]) / F.shrine.channel }; } break;
+      case 'shrine': line = e.st === 'idle' ? 'Stand on an altar to accept. Walk away to decline.' : `${BARGAINS[e.took!].name} is active`; sub = e.st === 'active' ? `${BARGAINS[e.took!].boon} · ${BARGAINS[e.took!].curse}` : 'Every boon carries a curse'; if (e.st === 'idle') {
+        ev = {
+          preview: e.pair!.map(id => ({
+            id,
+            name: BARGAINS[id].name,
+            boon: BARGAINS[id].boon,
+            curse: BARGAINS[id].curse,
+            dur: BARGAINS[id].dur,
+            scope: BARGAINS[id].scope,
+          })),
+          channel: Math.max(a[0], a[1]) / F.shrine.channel,
+        };
+      } break;
       case 'cache': line = e.st === 'idle' ? (e.seen ? 'Stay close to attune the crystal' : 'A cache hums nearby') : `Ambush: ${Math.round(e.hp)} left`; sub = e.st === 'active' ? 'Break the ambush to open it' : a[0] > 0 ? 'Guarded: expect company' : 'Sealed'; break;
       case 'elite': line = e.tag; sub = ELITE_COPY[e.mod!].cue; ev = { hp: e.hp, hpMax: e.hpMax }; break;
       case 'relay': line = e.type === 'escort' ? (e.st === 'idle' ? 'Stay beside the beacon to wake it' : 'Escort the beacon to the far marker') : e.st === 'idle' ? 'Stand in the ring to wake the relay' : 'Hold the ring while it charges'; sub = 'Protect its health. Waves come from outside.'; ev = { hp: e.hp, hpMax: e.hpMax }; break;

@@ -183,7 +183,26 @@ export function startOverdrive(s: GameState): boolean {
   p.odMeter = 0; p.odT = OD.duration; emit(s, 'od_start', p.x, p.y, p.form); return true;
 }
 /** Per-hit meter gain, called from damageEnemy for a transformed Kai that is not already in Overdrive. */
-export function odGain(s: GameState, kill = false) { const p = s.player; if (overdriveOf(s.hero)) { registeredOdGain(s, kill); return; } if (s.hero === 'ren') { renOdGain(s, kill); return; } if (s.hero === 'sora') { soraOdGain(s, kill); return; } if (s.hero === 'vex') { vexOdGain(s, kill); return; } if (s.hero === 'kai' && p.form >= 1 && p.odT <= 0) p.odMeter = Math.min(100, p.odMeter + (kill ? OD.perKill : OD.perHit)); }
+export function odGain(s: GameState, kill = false) {
+  const p = s.player;
+  if (overdriveOf(s.hero)) {
+    registeredOdGain(s, kill);
+    return;
+  }
+  if (s.hero === 'ren') {
+    renOdGain(s, kill);
+    return;
+  }
+  if (s.hero === 'sora') {
+    soraOdGain(s, kill);
+    return;
+  }
+  if (s.hero === 'vex') {
+    vexOdGain(s, kill);
+    return;
+  }
+  if (s.hero === 'kai' && p.form >= 1 && p.odT <= 0) p.odMeter = Math.min(100, p.odMeter + (kill ? OD.perKill : OD.perHit));
+}
 
 /* ------------------------------------------------------------------ per-tick + input */
 export function updateKaiCombat(s: GameState, dt: number) {

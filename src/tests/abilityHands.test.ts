@@ -57,7 +57,17 @@ describe('muzzle world position and facing/aim reconciliation', () => {
   });
   it('faceOf and clampToFace: the beam never deviates more than the bounded offset from the sprite facing', () => {
     expect(faceOf(1, 0.9)).toBe('east'); expect(faceOf(0.3, 1)).toBe('south'); expect(faceOf(-1, -0.2)).toBe('west'); expect(faceOf(0, -1)).toBe('north');
-    for (let deg = 0; deg < 360; deg += 7) { const r = deg * Math.PI / 180, dx = Math.cos(r), dy = Math.sin(r), f = faceOf(dx, dy); const c = clampToFace(dx, dy, f, BEAM.maxAimOffset); const ax = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] }[f]; const ang = Math.acos(Math.max(-1, Math.min(1, c.x * ax[0] + c.y * ax[1]))); expect(ang).toBeLessThanOrEqual(BEAM.maxAimOffset + 1e-6); expect(Math.hypot(c.x, c.y)).toBeCloseTo(1); }
+    for (let deg = 0; deg < 360; deg += 7) {
+      const r = (deg * Math.PI) / 180,
+        dx = Math.cos(r),
+        dy = Math.sin(r),
+        f = faceOf(dx, dy);
+      const c = clampToFace(dx, dy, f, BEAM.maxAimOffset);
+      const ax = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] }[f];
+      const ang = Math.acos(Math.max(-1, Math.min(1, c.x * ax[0] + c.y * ax[1])));
+      expect(ang).toBeLessThanOrEqual(BEAM.maxAimOffset + 1e-6);
+      expect(Math.hypot(c.x, c.y)).toBeCloseTo(1);
+    }
   });
   it('near-diagonal assisted aim: facing is cardinal, the lane is bounded off that axis and still hits the assisted target when inside the bound', () => {
     const { sim, s } = setup(0.8, 0.6, [[1100 + 260, 800 + 150]]);   // target ~30 deg below east

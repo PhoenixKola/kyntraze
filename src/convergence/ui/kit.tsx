@@ -17,7 +17,12 @@ export function Seg<T extends string | number>({ value, options, onChange, label
 }
 export function Tabs<T extends string>({ value, tabs, onChange, label }: { value: T; tabs: { v: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  return <div className="cv-tabs" role="tablist" aria-label={label} ref={ref} onKeyDown={e => { const i = tabs.findIndex(t => t.v === value), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length].v; onChange(n); requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus()); } }}>
+  return <div className="cv-tabs" role="tablist" aria-label={label} ref={ref} onKeyDown={e => { const i = tabs.findIndex(t => t.v === value), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) {
+    e.preventDefault();
+    const n = tabs[(i + d + tabs.length) % tabs.length].v;
+    onChange(n);
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus());
+  } }}>
     {tabs.map(t => <button key={t.v} type="button" role="tab" id={`cv-tab-${t.v}`} aria-selected={t.v === value} tabIndex={t.v === value ? 0 : -1} className={t.v === value ? 'on' : ''} onClick={() => onChange(t.v)}>{t.label}</button>)}
   </div>;
 }

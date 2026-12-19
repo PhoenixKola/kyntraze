@@ -29,7 +29,16 @@ const at = { x: 1100, y: 800 };
 describe('B31B definitions', () => {
   it('has six distinct event kinds, each configured for all four canonical arenas', () => {
     expect(LF_KINDS.length).toBe(6); expect(new Set(LF_KINDS).size).toBe(6);
-    for (const id of ARENA_IDS) { const c = ARENA_LF[id]; expect(ARENAS[id].name.length).toBeGreaterThan(3); expect(c.rift.group.length).toBeGreaterThan(0); expect(c.cache.ambush.length).toBeGreaterThan(0); expect(c.elite.kinds.length).toBeGreaterThan(0); expect(c.shrine.pairs.length).toBe(2); expect(c.relay.raid.length).toBeGreaterThan(0); for (const k of LF_KINDS) expect(c.weights[k]).toBeGreaterThan(0); }
+    for (const id of ARENA_IDS) {
+      const c = ARENA_LF[id];
+      expect(ARENAS[id].name.length).toBeGreaterThan(3);
+      expect(c.rift.group.length).toBeGreaterThan(0);
+      expect(c.cache.ambush.length).toBeGreaterThan(0);
+      expect(c.elite.kinds.length).toBeGreaterThan(0);
+      expect(c.shrine.pairs.length).toBe(2);
+      expect(c.relay.raid.length).toBeGreaterThan(0);
+      for (const k of LF_KINDS) expect(c.weights[k]).toBeGreaterThan(0);
+    }
     expect(ARENAS.gloam.name).toBe('The Gloam Circuit'); expect(ARENAS.ashen.name).toBe('The Ashen Reliquary'); expect(ARENAS.aetherfall.name).toBe('Aetherfall Citadel'); expect(ARENAS.paradox.name).toBe('The Paradox Expanse');
   });
   it('every bargain pairs a real benefit with a real curse, and no shrine offers a fake choice', () => {
@@ -63,7 +72,22 @@ describe('B31B director: determinism, opt-out equivalence, scheduling', () => {
     expect(sig(b.state)).toBe(sig(a.state)); expect(b.rng.next()).toBe(a.rng.next());
   });
   it('the same seed reproduces the same events, a different seed does not', () => {
-    const trace = (seed: number) => { const sim = live(seed, expeditionPlan('aetherfall'), 'aetherfall'), out: string[] = []; for (let i = 0; i < 560 * 60; i++) { sim.step(DT, idle); if ((sim.state.phase as string) === 'upgrade') { sim.state.phase = 'running'; sim.state.b22.relicOffer = null; } for (const e of sim.state.lf!.events) { const k = `${e.kind}@${Math.round(e.t0)}:${Math.round(e.x)},${Math.round(e.y)}`; if (!out.includes(k)) out.push(k); } } return out.join('|'); };
+    const trace = (seed: number) => {
+      const sim = live(seed, expeditionPlan('aetherfall'), 'aetherfall'),
+        out: string[] = [];
+      for (let i = 0; i < 560 * 60; i++) {
+        sim.step(DT, idle);
+        if ((sim.state.phase as string) === 'upgrade') {
+          sim.state.phase = 'running';
+          sim.state.b22.relicOffer = null;
+        }
+        for (const e of sim.state.lf!.events) {
+          const k = `${e.kind}@${Math.round(e.t0)}:${Math.round(e.x)},${Math.round(e.y)}`;
+          if (!out.includes(k)) out.push(k);
+        }
+      }
+      return out.join('|');
+    };
     const x = trace(5); expect(x.length).toBeGreaterThan(5); expect(trace(5)).toBe(x); expect(trace(6)).not.toBe(x);
   }, 60000);
   it('a full-length run gets roughly 2 to 4 opportunities, every site is safe, and nothing runs into a protected window', () => {
@@ -71,7 +95,19 @@ describe('B31B director: determinism, opt-out equivalence, scheduling', () => {
       const sim = live(seed, plan, arena), s = sim.state, seen = new Map<number, LfEvent>(); let guard = 0;
       for (let i = 0; i < 1250 * 60 && s.phase === 'running'; i++) { sim.step(DT, idle); if ((s.phase as string) === 'upgrade') { s.phase = 'running'; s.b22.relicOffer = null; } for (const e of s.lf!.events) if (!seen.has(e.id)) { seen.set(e.id, { ...e }); guard++; const pf = protectedFrom(s); expect(e.ex, `${arena}/${seed} ${e.kind}`).toBeLessThanOrEqual(pf + 0.001); } }
       const n = seen.size; expect(n, `${arena}/${seed}`).toBeGreaterThanOrEqual(2); expect(n, `${arena}/${seed}`).toBeLessThanOrEqual(5);
-      for (const e of seen.values()) { if (e.kind !== 'elite') { expect(blocked(e.x, e.y, 18), `${e.kind} centre in ${arena}`).toBe(false); expect(e.x).toBeGreaterThan(ARENAS[arena].inset); expect(e.y).toBeGreaterThan(ARENAS[arena].inset); } for (const b of plan.steps) if (b.kind === 'boss') { const t0 = e.t0, bossAt = b.at; expect(t0 < bossAt - 14 || t0 > bossAt + 14, `${e.kind} t0 ${t0} vs boss ${bossAt}`).toBe(true); } }
+      for (const e of seen.values()) {
+        if (e.kind !== 'elite') {
+          expect(blocked(e.x, e.y, 18), `${e.kind} centre in ${arena}`).toBe(false);
+          expect(e.x).toBeGreaterThan(ARENAS[arena].inset);
+          expect(e.y).toBeGreaterThan(ARENAS[arena].inset);
+        }
+        for (const b of plan.steps)
+          if (b.kind === 'boss') {
+            const t0 = e.t0,
+              bossAt = b.at;
+            expect(t0 < bossAt - 14 || t0 > bossAt + 14, `${e.kind} t0 ${t0} vs boss ${bossAt}`).toBe(true);
+          }
+      }
       expect(guard).toBe(n);
     }
   }, 240000);

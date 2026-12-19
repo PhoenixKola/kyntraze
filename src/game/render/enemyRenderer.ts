@@ -40,7 +40,26 @@ const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt'
 /** view / smoothed travel velocity / last position / seconds in the current mode drive the motion-sheet pose */
 interface Motion { view: EnemyView; vx: number; vy: number; lx: number; ly: number; modeAge: number }
 const motion0 = (e: Enemy): Motion => ({ view: 'east', vx: 0, vy: 0, lx: e.x, ly: e.y, modeAge: 0 });
-interface Track extends Motion { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
+interface Track extends Motion {
+  t: number;
+  face: 1 | -1;
+  hp: number;
+  hurt: number;
+  flash: number;
+  flashGap: number;
+  flashK: number;
+  tele: Phaser.GameObjects.Image | null;
+  tele2: Phaser.GameObjects.Image | null;
+  recoverT: number;
+  fan: Phaser.GameObjects.Image[];
+  aura: Phaser.GameObjects.Image | null;
+  glyph: Phaser.GameObjects.Image | null;
+  react: Reaction | null;
+  reactT: number;
+  rx: number;
+  ry: number;
+  prevMode: string;
+}
 interface Ghost { spr: Phaser.GameObjects.Sprite; kind: EnemyKind; age: number; baseY: number; strip?: boolean; /** first death-sheet frame of the view it died in */ row: number; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
 /** Rush feel pass: how a body leaves. Heavy killing blows launch it (arc, spin, one bounce); a share of ordinary kills dissolve upward instead of playing the authored strip, so a crowd never dies the same way twice. */
 export const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
@@ -120,7 +139,33 @@ export class EnemyRenderer {
     if (open) this.scene.time.delayedCall(140, () => this.scene.events.emit('b21-cue', 'shield_down', 0.45));
     if (open && this.scene.textures.exists(ck)) this.pool.spawn({ key: ck, x, y, depth: 10.5, life: 0.55, blend: 'add', s0: 0.28, s1: 0.5, a0: 1, a1: 0, flipX: face < 0, rot: face * 0.12 });   // the guard cracks: ImageGen shield-break art at the exact moment the sim opens the punish window
     if (open && this.scene.textures.exists(dk)) this.pool.spawn({ key: dk, x: e.x, y: e.y - 44, depth: 10.6, life: 0.7, blend: 'add', s0: 0.22, s1: 0.26, a0: 0.9, a1: 0, vy: -10 });
-    if (open && !reduced) { for (let i = 1; i <= 6; i++) { const sk = b21Key('evo', 'shield_shard' + i); if (!this.scene.textures.exists(sk)) break; const a = -0.8 * face + (i - 3.5) * 0.55; this.pool.spawn({ key: sk, x, y, depth: 10.6, life: 0.5, blend: 'add', vx: Math.cos(a) * 150 * face + face * 30, vy: Math.sin(a) * 120 - 60, ay: 380, s0: 0.1, s1: 0.06, a0: 1, a1: 0, rot: i, spin: (i % 2 ? 9 : -9) }); } const rk = b21Key('evo', 'shield_ring'); if (this.scene.textures.exists(rk)) this.pool.spawn({ key: rk, x, y, depth: 10.4, life: 0.35, blend: 'add', s0: 0.08, s1: 0.28, a0: 0.9, a1: 0 }); this.pool.spawn({ key: b14Key('shatter'), x, y, depth: 10.3, life: 0.4, blend: 'add', tint: 0xcfe0ff, s0: 0.25, s1: 0.8, a0: 0.8, a1: 0, rot: e.id }); }
+    if (open && !reduced) {
+      for (let i = 1; i <= 6; i++) {
+        const sk = b21Key('evo', 'shield_shard' + i);
+        if (!this.scene.textures.exists(sk)) break;
+        const a = -0.8 * face + (i - 3.5) * 0.55;
+        this.pool.spawn({
+          key: sk,
+          x,
+          y,
+          depth: 10.6,
+          life: 0.5,
+          blend: 'add',
+          vx: Math.cos(a) * 150 * face + face * 30,
+          vy: Math.sin(a) * 120 - 60,
+          ay: 380,
+          s0: 0.1,
+          s1: 0.06,
+          a0: 1,
+          a1: 0,
+          rot: i,
+          spin: i % 2 ? 9 : -9,
+        });
+      }
+      const rk = b21Key('evo', 'shield_ring');
+      if (this.scene.textures.exists(rk)) this.pool.spawn({ key: rk, x, y, depth: 10.4, life: 0.35, blend: 'add', s0: 0.08, s1: 0.28, a0: 0.9, a1: 0 });
+      this.pool.spawn({ key: b14Key('shatter'), x, y, depth: 10.3, life: 0.4, blend: 'add', tint: 0xcfe0ff, s0: 0.25, s1: 0.8, a0: 0.8, a1: 0, rot: e.id });
+    }
   }
 
   private spawnGhost(kind: EnemyKind, x: number, y: number, _evId: number, enemyId: number, reduced: boolean, mode?: 'launch' | 'dissolve', dirX = 0) {
@@ -160,7 +205,27 @@ export class EnemyRenderer {
     if (!reduced) {
       this.pool.spawn({ key: enemyFxKey('hit-spark'), x, y: y - 10, depth: 10.5, life: 0.12, blend: 'add', s0: 0.4 * big, s1: 1.4 * big, a0: 0.9, a1: 0, rot: 0.3 });
       this.pool.spawn({ key: b14Key(look.key), x, y: y - 10, depth: 10.6, life: look.life, blend: 'add', tint: look.tint, s0: 0.25 * big, s1: look.grow * big, a0: 0.65, a1: 0, rot: (enemyId % 5) * 1.2 });
-      for (let i = 0; i < look.n; i++) { const a = rnd() * 6.28, v = look.v * (0.6 + rnd() * 0.7); this.pool.spawn({ key: vfxKey('debris' + ((rnd() * 4) | 0), false), x, y: y - 8, depth: 10.2, life: look.life + 0.12, tint: look.tint, vx: Math.cos(a) * v, vy: Math.sin(a) * v - look.lift, ay: look.g, s0: look.size * (0.7 + rnd() * 0.5), s1: look.size * 0.3, a0: 1, a1: 0, rot: rnd() * 6, spin: (rnd() - 0.5) * 16 }); }
+      for (let i = 0; i < look.n; i++) {
+        const a = rnd() * 6.28,
+          v = look.v * (0.6 + rnd() * 0.7);
+        this.pool.spawn({
+          key: vfxKey('debris' + ((rnd() * 4) | 0), false),
+          x,
+          y: y - 8,
+          depth: 10.2,
+          life: look.life + 0.12,
+          tint: look.tint,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - look.lift,
+          ay: look.g,
+          s0: look.size * (0.7 + rnd() * 0.5),
+          s1: look.size * 0.3,
+          a0: 1,
+          a1: 0,
+          rot: rnd() * 6,
+          spin: (rnd() - 0.5) * 16,
+        });
+      }
       if (look.ring) this.pool.spawn({ key: b14Key('shock_ring'), x, y: y + 12, depth: 3.9, life: 0.34, blend: 'add', tint: look.tint, s0: 0.2, s1: 0.85, a0: 0.55, a1: 0 });
     }
     if (kind === 'bruiser' || kind === 'aegis') kick(this.scene.cameras.main, 100, 0.0028, reduced);
@@ -271,7 +336,16 @@ export class EnemyRenderer {
       tr.tele ??= this.teleImage(enemyFxKey('aimline'));
       if (a.fan) {
         while (tr.fan.length < a.fan.count - 1) tr.fan.push(this.teleImage(enemyFxKey('aimline')));
-        let j = 0; for (let i = 0; i < a.fan.count; i++) { const off = (i / (a.fan.count - 1) - 0.5) * a.fan.spread; if (Math.abs(off) < 1e-6) continue; tr.fan[j++].setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(feetY - 12)).setRotation(ang + off).setScale(420 / this.scene.textures.get(enemyFxKey('aimline')).getSourceImage().width, 0.9).setAlpha((0.28 + 0.7 * prog) * (lock ? 1 : 0.7)); }
+        let j = 0; for (let i = 0; i < a.fan.count; i++) {
+          const off = (i / (a.fan.count - 1) - 0.5) * a.fan.spread;
+          if (Math.abs(off) < 1e-6) continue;
+          tr.fan[j++]
+            .setOrigin(0, 0.5)
+            .setPosition(Math.round(e.x), Math.round(feetY - 12))
+            .setRotation(ang + off)
+            .setScale(420 / this.scene.textures.get(enemyFxKey('aimline')).getSourceImage().width, 0.9)
+            .setAlpha((0.28 + 0.7 * prog) * (lock ? 1 : 0.7));
+        }
       }
       const pulse = lock ? 1 : 0.7 + 0.3 * Math.sin(tr.t * 30);
       tr.tele.setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(feetY - 12)).setRotation(ang).setScale(len / this.scene.textures.get(enemyFxKey('aimline')).getSourceImage().width, a.kind === 'shot' ? 0.9 : 1.3).setAlpha((0.28 + 0.7 * prog) * pulse);

@@ -46,20 +46,54 @@ export function parseRoomCfg(x: unknown): RoomCfg | null {
 export function parseClient(text: string): ClientMsg | null {
   if (text.length > MAX_FRAME) return null; let j: unknown; try { j = JSON.parse(text); } catch { return null; } if (!j || typeof j !== 'object' || Array.isArray(j)) return null; const m = j as Record<string, unknown>;
   switch (m.t) {
-    case 'hello': { const v = int(m.v, 0, 1000); if (v === null || typeof m.hash !== 'string' || m.hash.length > 16) return null; const name = cleanName(m.name); if (name.length < 1) return null; if (m.token !== undefined && (typeof m.token !== 'string' || !/^[0-9a-f]{48}$/.test(m.token))) return null; return { t: 'hello', v, name, hash: m.hash, ...(m.token ? { token: m.token as string } : {}) }; }
-    case 'ping': { const n = int(m.n, 0, 2 ** 31); return n === null ? null : { t: 'ping', n }; }
-    case 'create': case 'leave': case 'start': return { t: m.t };
-    case 'join': return typeof m.code === 'string' && ALPHA.test(m.code.toUpperCase()) ? { t: 'join', code: m.code.toUpperCase() } : null;
-    case 'hero': return HERO_IDS.includes(m.hero as HeroId) ? { t: 'hero', hero: m.hero as HeroId } : null;
-    case 'team': return m.team === 0 || m.team === 1 ? { t: 'team', team: m.team } : null;
-    case 'ready': return typeof m.ready === 'boolean' ? { t: 'ready', ready: m.ready } : null;
-    case 'cfg': { const cfg = parseRoomCfg(m.cfg); return cfg ? { t: 'cfg', cfg } : null; }
+    case 'hello': {
+      const v = int(m.v, 0, 1000);
+      if (v === null || typeof m.hash !== 'string' || m.hash.length > 16) return null;
+      const name = cleanName(m.name);
+      if (name.length < 1) return null;
+      if (m.token !== undefined && (typeof m.token !== 'string' || !/^[0-9a-f]{48}$/.test(m.token))) return null;
+      return { t: 'hello', v, name, hash: m.hash, ...(m.token ? { token: m.token as string } : {}) };
+    }
+    case 'ping': {
+      const n = int(m.n, 0, 2 ** 31);
+      return n === null ? null : { t: 'ping', n };
+    }
+    case 'create':
+    case 'leave':
+    case 'start':
+      return { t: m.t };
+    case 'join':
+      return typeof m.code === 'string' && ALPHA.test(m.code.toUpperCase()) ? { t: 'join', code: m.code.toUpperCase() } : null;
+    case 'hero':
+      return HERO_IDS.includes(m.hero as HeroId) ? { t: 'hero', hero: m.hero as HeroId } : null;
+    case 'team':
+      return m.team === 0 || m.team === 1 ? { t: 'team', team: m.team } : null;
+    case 'ready':
+      return typeof m.ready === 'boolean' ? { t: 'ready', ready: m.ready } : null;
+    case 'cfg': {
+      const cfg = parseRoomCfg(m.cfg);
+      return cfg ? { t: 'cfg', cfg } : null;
+    }
     case 'in': {
-      if (!Array.isArray(m.frames) || m.frames.length < 1 || m.frames.length > 8) return null; const frames: WireInput[] = [];
-      for (const f of m.frames) { if (!f || typeof f !== 'object') return null; const q = f as Record<string, unknown>, s = int(q.s, 0, 2 ** 31), mx = fin(q.mx, -1.01, 1.01), my = fin(q.my, -1.01, 1.01), ax = fin(q.ax, -1.01, 1.01), ay = fin(q.ay, -1.01, 1.01), h = int(q.h, 0, 3), p = int(q.p, 0, 1023); if (s === null || mx === null || my === null || ax === null || ay === null || h === null || p === null) return null; frames.push({ s, mx, my, ax, ay, h, p }); }
+      if (!Array.isArray(m.frames) || m.frames.length < 1 || m.frames.length > 8) return null;
+      const frames: WireInput[] = [];
+      for (const f of m.frames) {
+        if (!f || typeof f !== 'object') return null;
+        const q = f as Record<string, unknown>,
+          s = int(q.s, 0, 2 ** 31),
+          mx = fin(q.mx, -1.01, 1.01),
+          my = fin(q.my, -1.01, 1.01),
+          ax = fin(q.ax, -1.01, 1.01),
+          ay = fin(q.ay, -1.01, 1.01),
+          h = int(q.h, 0, 3),
+          p = int(q.p, 0, 1023);
+        if (s === null || mx === null || my === null || ax === null || ay === null || h === null || p === null) return null;
+        frames.push({ s, mx, my, ax, ay, h, p });
+      }
       return { t: 'in', frames };
     }
-    default: return null;
+    default:
+      return null;
   }
 }
 export const wireToInput = (w: WireInput): Input => ({ mx: w.mx, my: w.my, ax: w.ax, ay: w.ay, held: w.h, press: w.p });

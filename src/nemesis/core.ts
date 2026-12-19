@@ -1,4 +1,7 @@
-/** B67: the rival state machine. intro -> assess -> approach -> telegraph -> commit -> recovery -> assess, with bounded stagger, phase reveal, earned fusion, defeat and abort. PURE: it talks to the world only through `Env` (positions in, hazards / shots / steps out), keeps every number in a plain record (so it travels in snapshots as `Enemy.ex`), and draws randomness from its own serialised stream. Decisions are made at ~6 Hz at boundaries, never every frame. */
+/** B67: the rival state machine. intro -> assess -> approach -> telegraph -> commit -> recovery -> assess, with bounded stagger, phase reveal, earned
+ * fusion, defeat and abort. PURE: it talks to the world only through `Env` (positions in, hazards / shots / steps out), keeps every number in a plain
+ * record (so it travels in snapshots as `Enemy.ex`), and draws randomness from its own serialised stream. Decisions are made at ~6 Hz at boundaries,
+ * never every frame. */
 import { type Beat, type MoveCore, type MoveDef, type RivalDef, type Spawn, type Stage, type Tier, RIVAL_IDS, RULES, TIER_RULES, DECISION_DT, coreFor } from './types';
 import { type Window, habits } from './observe';
 import { choose, reactDelay, rangeFit, type PlanCtx } from './planner';
@@ -156,7 +159,10 @@ export function stepRival(ns: NS, r: RivalDef, env: Env, win: Window, dt: number
   const tg = targetOf(ns, env);
   if (!tg) { if (ns.mv >= 0 || ns.mode === MODE.telegraph || ns.mode === MODE.commit) cancelMove(ns, r, env, MODE.assess); return; }   // nobody standing: hold, own nothing
   // companion follows its owner, flanking a little when the rival declares an assist
-  { const want = ns.cm === COMP.windup || ns.cm === COMP.assist ? { x: tg.x - ns.aimX * 90 - ns.aimY * 130 * ns.side, y: tg.y - ns.aimY * 90 + ns.aimX * 130 * ns.side } : { x: env.self.x - ns.fx * 70 + ns.fy * 60, y: env.self.y - ns.fy * 70 - ns.fx * 60 }; if (ns.cx === 0 && ns.cy === 0) { ns.cx = want.x; ns.cy = want.y; } const k = Math.min(1, dt * (ns.cm === COMP.windup ? 6 : 4)); ns.cx += (want.x - ns.cx) * k; ns.cy += (want.y - ns.cy) * k; }
+  { const want =
+    ns.cm === COMP.windup || ns.cm === COMP.assist
+      ? { x: tg.x - ns.aimX * 90 - ns.aimY * 130 * ns.side, y: tg.y - ns.aimY * 90 + ns.aimX * 130 * ns.side }
+      : { x: env.self.x - ns.fx * 70 + ns.fy * 60, y: env.self.y - ns.fy * 70 - ns.fx * 60 }; if (ns.cx === 0 && ns.cy === 0) { ns.cx = want.x; ns.cy = want.y; } const k = Math.min(1, dt * (ns.cm === COMP.windup ? 6 : 4)); ns.cx += (want.x - ns.cx) * k; ns.cy += (want.y - ns.cy) * k; }
   if (ns.cm === COMP.merge && now - ns.cAt > 0.7) ns.cm = COMP.gone;
   if (ns.cm === COMP.reform && now - ns.cAt > 0.9) { ns.cm = COMP.follow; ns.cNext = Math.max(ns.cNext, r.companion.cadence * 0.5); }
   switch (ns.mode) {

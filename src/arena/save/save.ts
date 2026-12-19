@@ -45,18 +45,97 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
   let raw: unknown; try { raw = JSON.parse(text); } catch { return { ok: false, why: 'not valid JSON' }; }
   const r = rec(raw); if (r.v !== SAVE_VERSION) return { ok: false, why: 'unknown version' };
   const s = rec(r.settings), d = defaultSettings(), su = rec(r.setup), ds = defaultSetup(), t = rec(r.totals), et = emptyTotals();
-  const settings: Settings = { master: num(s.master, 0, 1, d.master), music: num(s.music, 0, 1, d.music), sfx: num(s.sfx, 0, 1, d.sfx), ui: num(s.ui, 0, 1, d.ui), muted: bool(s.muted, false), shake: bool(s.shake, true), reducedFx: bool(s.reducedFx, false), reducedMotion: bool(s.reducedMotion, false), colorblind: bool(s.colorblind, false), hints: bool(s.hints, true), replays: bool(s.replays, true), aimAssist: bool(s.aimAssist, false),
-    coreSkin: Math.round(num(s.coreSkin, 0, 3, 0)), trail: Math.round(num(s.trail, 0, 3, 0)), banner: Math.round(num(s.banner, 0, 3, 0)), emblem: Math.round(num(s.emblem, 0, 3, 0)), celebration: Math.round(num(s.celebration, 0, 3, 0)), bindings: bindings(s.bindings), textLarge: bool(s.textLarge, false), hideCosmetics: bool(s.hideCosmetics, false) };
-  const setup: Setup = { mode: pick(su.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'), hero: hero(su.hero, 'kai'), arena: isArena(su.arena) ? su.arena : ds.arena, difficulty: pick(su.difficulty, ['initiate', 'adept', 'ascendant'] as const, 'adept'), duration: [120, 180, 300, 420, 600].includes(su.duration as number) ? (su.duration as number) : 300, goalLimit: [0, 3, 5].includes(su.goalLimit as number) ? (su.goalLimit as number) : 0,
-    mate: su.mate ? hero(su.mate, 'ren') : null, mate2: su.mate2 ? hero(su.mate2, 'sora') : null, p2: bool(su.p2, false), clubName: typeof su.clubName === 'string' ? su.clubName.trim().slice(0, 18) || ds.clubName : ds.clubName, crest: Math.round(num(su.crest, 0, 7, 0)) };
+  const settings: Settings = {
+    master: num(s.master, 0, 1, d.master),
+    music: num(s.music, 0, 1, d.music),
+    sfx: num(s.sfx, 0, 1, d.sfx),
+    ui: num(s.ui, 0, 1, d.ui),
+    muted: bool(s.muted, false),
+    shake: bool(s.shake, true),
+    reducedFx: bool(s.reducedFx, false),
+    reducedMotion: bool(s.reducedMotion, false),
+    colorblind: bool(s.colorblind, false),
+    hints: bool(s.hints, true),
+    replays: bool(s.replays, true),
+    aimAssist: bool(s.aimAssist, false),
+    coreSkin: Math.round(num(s.coreSkin, 0, 3, 0)),
+    trail: Math.round(num(s.trail, 0, 3, 0)),
+    banner: Math.round(num(s.banner, 0, 3, 0)),
+    emblem: Math.round(num(s.emblem, 0, 3, 0)),
+    celebration: Math.round(num(s.celebration, 0, 3, 0)),
+    bindings: bindings(s.bindings),
+    textLarge: bool(s.textLarge, false),
+    hideCosmetics: bool(s.hideCosmetics, false),
+  };
+  const setup: Setup = {
+    mode: pick(su.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'),
+    hero: hero(su.hero, 'kai'),
+    arena: isArena(su.arena) ? su.arena : ds.arena,
+    difficulty: pick(su.difficulty, ['initiate', 'adept', 'ascendant'] as const, 'adept'),
+    duration: [120, 180, 300, 420, 600].includes(su.duration as number) ? (su.duration as number) : 300,
+    goalLimit: [0, 3, 5].includes(su.goalLimit as number) ? (su.goalLimit as number) : 0,
+    mate: su.mate ? hero(su.mate, 'ren') : null,
+    mate2: su.mate2 ? hero(su.mate2, 'sora') : null,
+    p2: bool(su.p2, false),
+    clubName: typeof su.clubName === 'string' ? su.clubName.trim().slice(0, 18) || ds.clubName : ds.clubName,
+    crest: Math.round(num(su.crest, 0, 7, 0)),
+  };
   const totals: Totals = { ...et, ...Object.fromEntries((Object.keys(et) as (keyof Totals)[]).filter(k => typeof et[k] === 'number').map(k => [k, num(t[k], 0, 1e8, 0)])), byHero: numMap(t.byHero), byMode: numMap(t.byMode) } as Totals;
-  const records: RecordRow[] = (Array.isArray(r.records) ? r.records : []).slice(0, 60).map(x => { const q = rec(x), sc = Array.isArray(q.score) ? q.score : [0, 0]; return { id: String(q.id ?? '').slice(0, 40), at: num(q.at, 0, 4e12, 0), kind: pick(q.kind, ['quick', 'cup', 'online', 'private'] as const, 'quick'), mode: pick(q.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'), score: [num(sc[0], 0, 99, 0), num(sc[1], 0, 99, 0)] as [number, number], winner: (q.winner === 0 ? 0 : q.winner === 1 ? 1 : -1) as -1 | 0 | 1, hero: hero(q.hero, 'kai'), goals: num(q.goals, 0, 99, 0), assists: num(q.assists, 0, 99, 0), saves: num(q.saves, 0, 99, 0), shots: num(q.shots, 0, 99, 0), passes: num(q.passes, 0, 99, 0), reason: String(q.reason ?? '').slice(0, 20), arena: String(q.arena ?? '').slice(0, 16), overtime: bool(q.overtime, false), abandoned: q.abandoned === true || undefined }; }).filter(x => x.id);
+  const records: RecordRow[] = (Array.isArray(r.records) ? r.records : [])
+    .slice(0, 60)
+    .map(x => {
+      const q = rec(x),
+        sc = Array.isArray(q.score) ? q.score : [0, 0];
+      return {
+        id: String(q.id ?? '').slice(0, 40),
+        at: num(q.at, 0, 4e12, 0),
+        kind: pick(q.kind, ['quick', 'cup', 'online', 'private'] as const, 'quick'),
+        mode: pick(q.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'),
+        score: [num(sc[0], 0, 99, 0), num(sc[1], 0, 99, 0)] as [number, number],
+        winner: (q.winner === 0 ? 0 : q.winner === 1 ? 1 : -1) as -1 | 0 | 1,
+        hero: hero(q.hero, 'kai'),
+        goals: num(q.goals, 0, 99, 0),
+        assists: num(q.assists, 0, 99, 0),
+        saves: num(q.saves, 0, 99, 0),
+        shots: num(q.shots, 0, 99, 0),
+        passes: num(q.passes, 0, 99, 0),
+        reason: String(q.reason ?? '').slice(0, 20),
+        arena: String(q.arena ?? '').slice(0, 16),
+        overtime: bool(q.overtime, false),
+        abandoned: q.abandoned === true || undefined,
+      };
+    })
+    .filter(x => x.id);
   const ms: Record<string, number> = {}; for (const m of MILESTONES) { const v = rec(r.milestones)[m.id]; if (typeof v === 'number') ms[m.id] = v; }
   const owned = new Set<string>(FREE_COSMETICS); for (const id of Array.isArray(r.owned) ? r.owned : []) if (COSMETICS.some(c => c.id === id)) owned.add(id as string);
   for (const m of MILESTONES) if (ms[m.id] !== undefined && m.reward) owned.add(m.reward);
   const drills: Record<string, Medal> = {}; for (const [k, v] of Object.entries(rec(r.drills)).slice(0, 20)) { const q = rec(v); drills[k.slice(0, 24)] = { medal: Math.round(num(q.medal, 0, 3, 0)) as 0 | 1 | 2 | 3, best: num(q.best, 0, 9999, 0), runs: Math.round(num(q.runs, 0, 9999, 0)) }; }
-  const hist: CupHistory[] = (Array.isArray(r.cupHistory) ? r.cupHistory : []).slice(0, 20).map(x => { const q = rec(x); return { id: String(q.id ?? '').slice(0, 30), at: num(q.at, 0, 4e12, 0), placement: Math.round(num(q.placement, 1, 6, 6)), champion: bool(q.champion, false), difficulty: pick(q.difficulty, ['initiate', 'adept', 'ascendant'] as const, 'adept'), points: num(q.points, 0, 15, 0) }; });
-  const online = (Array.isArray(r.online) ? r.online : []).slice(0, 20).map(x => { const q = rec(x), sc = Array.isArray(q.score) ? q.score : [0, 0]; return { id: String(q.id ?? '').slice(0, 40), at: num(q.at, 0, 4e12, 0), won: bool(q.won, false), score: [num(sc[0], 0, 99, 0), num(sc[1], 0, 99, 0)] as [number, number], mode: pick(q.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'), abandoned: bool(q.abandoned, false) }; }).filter(x => x.id);
+  const hist: CupHistory[] = (Array.isArray(r.cupHistory) ? r.cupHistory : []).slice(0, 20).map(x => {
+    const q = rec(x);
+    return {
+      id: String(q.id ?? '').slice(0, 30),
+      at: num(q.at, 0, 4e12, 0),
+      placement: Math.round(num(q.placement, 1, 6, 6)),
+      champion: bool(q.champion, false),
+      difficulty: pick(q.difficulty, ['initiate', 'adept', 'ascendant'] as const, 'adept'),
+      points: num(q.points, 0, 15, 0),
+    };
+  });
+  const online = (Array.isArray(r.online) ? r.online : [])
+    .slice(0, 20)
+    .map(x => {
+      const q = rec(x),
+        sc = Array.isArray(q.score) ? q.score : [0, 0];
+      return {
+        id: String(q.id ?? '').slice(0, 40),
+        at: num(q.at, 0, 4e12, 0),
+        won: bool(q.won, false),
+        score: [num(sc[0], 0, 99, 0), num(sc[1], 0, 99, 0)] as [number, number],
+        mode: pick(q.mode, ['3v3', '2v2', '1v1', 'practice'] as const, '3v3'),
+        abandoned: bool(q.abandoned, false),
+      };
+    })
+    .filter(x => x.id);
   const seen = (Array.isArray(r.seen) ? r.seen : []).filter((x): x is string => typeof x === 'string').slice(-120).map(x => x.slice(0, 40));
   return { ok: true, profile: { v: 1, settings, setup, totals, records, milestones: ms, owned: [...owned], drills, cup: r.cup && typeof r.cup === 'object' ? r.cup : null, cupHistory: hist, online, seen, created: num(r.created, 0, 4e12, Date.now()), fixture: r.fixture === true || undefined } };
 }

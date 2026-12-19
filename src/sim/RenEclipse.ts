@@ -193,7 +193,22 @@ function updateFang(s: GameState, c: HeroCast, dt: number) {
   if (rt0 < L && rt >= L && c.pulses !== 1) { c.pulses = -1; emit(s, 'ash_v_miss', p.x + c.dirX * 40, p.y + c.dirY * 40, odBit(s)); p.sigCd = Math.min(p.sigCd, 8); c.dur = Math.min(c.dur, c.t + ASH_V.recover); }   // a miss never explodes
   if (c.pulses === 1) {
     const ti = rt - L, cx = c.tx, cy = c.ty, base = p.qDamage * fm(s) * ASH_V.tierMul[tier];
-    const pulse = (i: number, r: number, mul: number, pushPx: number, eruptAll = false) => { let n = 0; for (const e of s.enemies.filter(alive).sort(byDistId(cx, cy))) { if (n >= ASH_V.cap) break; const dx = e.x - cx, dy = e.y - cy, d = Math.hypot(dx, dy); if (d > r + e.radius) continue; damageEnemy(s, e, base * mul * (1 - 0.35 * clamp(d / r, 0, 1)), { area: true }); n++; if (e.hp > 0 && !fixed(e) && pushPx > 0) push(s, e, dx || 0.01, dy || 0.01, pushPx / 4, 0.3); if (eruptAll) erupt(s, e); } ringFx(s, 'ring', cx, cy, r, 0.4); emit(s, 'ash_v_pulse', cx, cy, i | (tier << 5) | (Math.min(n, 63) << 8) | odBit(s)); };
+    const pulse = (i: number, r: number, mul: number, pushPx: number, eruptAll = false) => {
+      let n = 0;
+      for (const e of s.enemies.filter(alive).sort(byDistId(cx, cy))) {
+        if (n >= ASH_V.cap) break;
+        const dx = e.x - cx,
+          dy = e.y - cy,
+          d = Math.hypot(dx, dy);
+        if (d > r + e.radius) continue;
+        damageEnemy(s, e, base * mul * (1 - 0.35 * clamp(d / r, 0, 1)), { area: true });
+        n++;
+        if (e.hp > 0 && !fixed(e) && pushPx > 0) push(s, e, dx || 0.01, dy || 0.01, pushPx / 4, 0.3);
+        if (eruptAll) erupt(s, e);
+      }
+      ringFx(s, 'ring', cx, cy, r, 0.4);
+      emit(s, 'ash_v_pulse', cx, cy, i | (tier << 5) | (Math.min(n, 63) << 8) | odBit(s));
+    };
     if (tier <= 1) { if (once(c, -1)) pulse(0, ASH_V.pulseR + ASH_V.pulseGrow * tier, ASH_V.pulseMul, ASH_V.push, tier === 1); }
     else if (tier === 2) { if (once(c, -1)) pulse(0, ASH_V.pulseR + ASH_V.pulseGrow * tier, ASH_V.pulseMul, ASH_V.push); if (ti >= ASH_V.follow && once(c, -2)) pulse(1, ASH_V.followR, ASH_V.followMul, ASH_V.push * 0.6, true); }
     else {   // the fox-jaw: an upper and a lower bite, then the eruption of every mark inside

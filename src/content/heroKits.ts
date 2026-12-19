@@ -3,7 +3,41 @@ import type { UpgradeCategory, UpgradeId } from './upgrades';
 import type { GameState } from '../sim/GameState';
 
 /** the acts of the three shipped runners (frozen) */
-export type LegacyHeroAct = 'crimson_break' | 'meteor_rush' | 'bloodstar' | 'azure_volley' | 'celestial_lance' | 'zero_horizon' | 'parry_halo' | 'rift_reversal' | 'oathbreaker_seal' | 'infernal_cyclone' | 'scarlet_rampage' | 'crimson_catastrophe' | 'nova_fist' | 'azure_prison' | 'heavens_spear' | 'azure_collapse' | 'astral_devastation' | 'mirror_guard' | 'rift_execution' | 'oath_ruin' | 'abyssal_fang' | 'phantom_legion' | 'dim_severance' | 'domain_exile' | 'event_horizon' | 'eclipse_maul' | 'ninefold_rupture' | 'ashen_cataclysm' | 'eclipse_fang' | 'constellation_pierce' | 'seraphs_descent' | 'eventide_judgment' | 'astral_rebirth' | 'ultimate';
+export type LegacyHeroAct =
+  | 'crimson_break'
+  | 'meteor_rush'
+  | 'bloodstar'
+  | 'azure_volley'
+  | 'celestial_lance'
+  | 'zero_horizon'
+  | 'parry_halo'
+  | 'rift_reversal'
+  | 'oathbreaker_seal'
+  | 'infernal_cyclone'
+  | 'scarlet_rampage'
+  | 'crimson_catastrophe'
+  | 'nova_fist'
+  | 'azure_prison'
+  | 'heavens_spear'
+  | 'azure_collapse'
+  | 'astral_devastation'
+  | 'mirror_guard'
+  | 'rift_execution'
+  | 'oath_ruin'
+  | 'abyssal_fang'
+  | 'phantom_legion'
+  | 'dim_severance'
+  | 'domain_exile'
+  | 'event_horizon'
+  | 'eclipse_maul'
+  | 'ninefold_rupture'
+  | 'ashen_cataclysm'
+  | 'eclipse_fang'
+  | 'constellation_pierce'
+  | 'seraphs_descent'
+  | 'eventide_judgment'
+  | 'astral_rebirth'
+  | 'ultimate';
 /** A registered hero's act id is `<hero>:<act>` (namespaced, lowercase, bounded): it can never collide with a legacy act. Validated by `isRegisteredAct` wherever it arrives from outside the sim. */
 export type RegisteredAct = `${string}:${string}`;
 export type HeroAct = LegacyHeroAct | RegisteredAct;
@@ -43,34 +77,135 @@ export const VEX = {
 export const SORA = {
   base: { hp: 116, speed: 258, attackDamage: 10, attackPeriod: 0.5, attackRange: 360, targets: 1, qDamage: 34, qRadius: 132, radius: 17 },
   auto: { name: 'Azure Needle', speed: 780, radius: 7, homing: 0.045, muzzle: 22, formPierce: 1 },
-  q: { name: 'Azure Volley', cooldown: 7.5, bolts: 7, formBolts: 11, spreadDeg: 56, formSpreadDeg: 40, speed: 700, ttl: 0.72, boltMul: 0.17, burst: 0.16, windup: 0.16, recover: 0.2, moveScale: 0.45, formHoming: 0.07, radius: 8 },
-  e: { name: 'Celestial Lance', cooldown: 9.5, tiers: [0.3, 0.8, 1.3] as readonly number[], maxCharge: 1.3, minCharge: 0.3, halfWidth: [20, 28, 38] as readonly number[], length: [540, 640, 740] as readonly number[], damage: [24, 38, 58] as readonly number[], fire: 0.26, recover: 0.22, moveCharge: 0.22, moveFire: 0, cancelCooldown: 0.4, formTierBoost: 1, formWidth: 1.3, formArcs: 3, formArcRange: 120, formFlare: 96 },
-  r: { name: 'Zero Horizon', cooldown: 23, orbs: 5, formOrbs: 8, summon: 0.5, orbit: 0.7, formOrbit: 0.95, travel: 0.5, orbitRadius: 68, range: 400, radius: 92, damage: 29, formRing: 230, formRingDamage: 0.4, recover: 0.3, moveScale: 0.4, formDamage: 1.2 },
+  q: {
+    name: 'Azure Volley',
+    cooldown: 7.5,
+    bolts: 7,
+    formBolts: 11,
+    spreadDeg: 56,
+    formSpreadDeg: 40,
+    speed: 700,
+    ttl: 0.72,
+    boltMul: 0.17,
+    burst: 0.16,
+    windup: 0.16,
+    recover: 0.2,
+    moveScale: 0.45,
+    formHoming: 0.07,
+    radius: 8,
+  },
+  e: {
+    name: 'Celestial Lance',
+    cooldown: 9.5,
+    tiers: [0.3, 0.8, 1.3] as readonly number[],
+    maxCharge: 1.3,
+    minCharge: 0.3,
+    halfWidth: [20, 28, 38] as readonly number[],
+    length: [540, 640, 740] as readonly number[],
+    damage: [24, 38, 58] as readonly number[],
+    fire: 0.26,
+    recover: 0.22,
+    moveCharge: 0.22,
+    moveFire: 0,
+    cancelCooldown: 0.4,
+    formTierBoost: 1,
+    formWidth: 1.3,
+    formArcs: 3,
+    formArcRange: 120,
+    formFlare: 96,
+  },
+  r: {
+    name: 'Zero Horizon',
+    cooldown: 23,
+    orbs: 5,
+    formOrbs: 8,
+    summon: 0.5,
+    orbit: 0.7,
+    formOrbit: 0.95,
+    travel: 0.5,
+    orbitRadius: 68,
+    range: 400,
+    radius: 92,
+    damage: 29,
+    formRing: 230,
+    formRingDamage: 0.4,
+    recover: 0.3,
+    moveScale: 0.4,
+    formDamage: 1.2,
+  },
 } as const;
 
 /** Display metadata the HUD, hero select and results read. */
 export interface HeroBaseStats { hp: number; speed: number; attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number; radius: number }
 /** What the ability bar and kit panel show for a registered hero, per transformation stage (0 base, 1, 2): one entry per tile with its icon (public/ui/icons/<icon>.png), plus the live cooldown maxima that drive the sweeps. */
 export interface HeroHudTile { name: string; text: string; icon: string }
-export interface HeroHud { forms: { auto: HeroHudTile; q: HeroHudTile; e: HeroHudTile; r: HeroHudTile; v: HeroHudTile; od: HeroHudTile; form: HeroHudTile }[]; cd: (form: number) => { q: number; e: number; r: number; form: number; v?: number }; /** the numbers this run's build produces right now, for the hover tooltips */ stats: (s: GameState) => { q: [string, string][]; e: [string, string][]; r: [string, string][]; f: [string, string][] } }
-export interface HeroKitInfo { /** the ability bar content of a hero registered after B64 */ hud?: HeroHud; /** run stats of a hero registered after B64 (the shipped three read their own kit tables) */ base?: HeroBaseStats; act: { q: string; e: string; r: string }; auto: string; form: string; /** a second transformation */ form2?: string; formShort: string; quote: string; roleLine: string; blurbs: { auto: string; q: string; e: string; r: string; form: string }; catNames: Partial<Record<UpgradeCategory, string>> }
+export interface HeroHud {
+  forms: { auto: HeroHudTile; q: HeroHudTile; e: HeroHudTile; r: HeroHudTile; v: HeroHudTile; od: HeroHudTile; form: HeroHudTile }[];
+  cd: (form: number) => { q: number; e: number; r: number; form: number; v?: number };
+  /** the numbers this run's build produces right now, for the hover tooltips */ stats: (s: GameState) => {
+    q: [string, string][];
+    e: [string, string][];
+    r: [string, string][];
+    f: [string, string][];
+  };
+}
+export interface HeroKitInfo {
+  /** the ability bar content of a hero registered after B64 */ hud?: HeroHud;
+  /** run stats of a hero registered after B64 (the shipped three read their own kit tables) */ base?: HeroBaseStats;
+  act: { q: string; e: string; r: string };
+  auto: string;
+  form: string;
+  /** a second transformation */ form2?: string;
+  formShort: string;
+  quote: string;
+  roleLine: string;
+  blurbs: { auto: string; q: string; e: string; r: string; form: string };
+  catNames: Partial<Record<UpgradeCategory, string>>;
+}
 /** display kits by hero id: the three shipped runners are authored here; a hero registered later calls `registerHeroKit` (Kai's kit is its own combat pipeline and has no entry) */
 export const HERO_KIT: Record<string, HeroKitInfo> = {
   ren: {
-    act: { q: REN.q.name, e: REN.e.name, r: REN.r.name }, auto: REN.auto.name, form: 'Crimson Ascendant', form2: 'Ashen Eclipse', formShort: 'ASCENDANT',
-    quote: 'Pressure is the only plan.', roleLine: 'Close-range brawler · risk and momentum',
-    blurbs: { auto: 'Heavy chained punches hit every enemy in a short arc; every third blow lands harder.', q: 'A rapid five-beat punch combination that steps into the crowd. Works while moving.', e: 'Rush through up to three nearby enemies, exploding on each. With nobody near, dash forward and burst.', r: 'Leap to the target, slam down and release a crimson shockwave that throws the crowd back.', form: 'Full Drive and F: red hair and a Crimson Nine-Tailed Fox energy. Crimson Fury, Infernal Cyclone, Scarlet Rampage, Crimson Catastrophe, hold V for Crimson Nova Fist, G for the fox Overdrive, hold dash to fly.' },
+    act: { q: REN.q.name, e: REN.e.name, r: REN.r.name },
+    auto: REN.auto.name,
+    form: 'Crimson Ascendant',
+    form2: 'Ashen Eclipse',
+    formShort: 'ASCENDANT',
+    quote: 'Pressure is the only plan.',
+    roleLine: 'Close-range brawler · risk and momentum',
+    blurbs: {
+      auto: 'Heavy chained punches hit every enemy in a short arc; every third blow lands harder.',
+      q: 'A rapid five-beat punch combination that steps into the crowd. Works while moving.',
+      e: 'Rush through up to three nearby enemies, exploding on each. With nobody near, dash forward and burst.',
+      r: 'Leap to the target, slam down and release a crimson shockwave that throws the crowd back.',
+      form: 'Full Drive and F: red hair and a Crimson Nine-Tailed Fox energy. Crimson Fury, Infernal Cyclone, Scarlet Rampage, Crimson Catastrophe, hold V for Crimson Nova Fist, G for the fox Overdrive, hold dash to fly.',
+    },
     catNames: { core: 'CORE', beam: 'RUSH', sphere: 'IMPACT', survival: 'SURVIVAL', mobility: 'MOBILITY', pickup: 'SALVAGE', drive: 'ASCENT' },
   },
   sora: {
-    act: { q: SORA.q.name, e: SORA.e.name, r: SORA.r.name }, auto: SORA.auto.name, form: 'Azure Sovereign', form2: 'Eventide Seraph', formShort: 'SOVEREIGN',
-    quote: 'Distance is a kind of grace.', roleLine: 'Ranged controller · spacing and precision',
-    blurbs: { auto: 'Fast homing blue needles fire at the nearest enemies from a safe distance.', q: 'A quick fan of blue energy bolts for lane control. Works while moving.', e: 'Hold E to gather a piercing beam, release to fire. Longer charge means wider, longer and harder.', r: 'Summon orbiting spheres, then send them to converge on enemies and detonate together.', form: 'Full Drive and F: electric blue hair and an Astral Phoenix aura. Astral Blades, Azure Prison, Heaven’s Spear, Celestial Collapse, hold V for Astral Devastation, G for the phoenix Overdrive, hold dash to fly.' },
+    act: { q: SORA.q.name, e: SORA.e.name, r: SORA.r.name },
+    auto: SORA.auto.name,
+    form: 'Azure Sovereign',
+    form2: 'Eventide Seraph',
+    formShort: 'SOVEREIGN',
+    quote: 'Distance is a kind of grace.',
+    roleLine: 'Ranged controller · spacing and precision',
+    blurbs: {
+      auto: 'Fast homing blue needles fire at the nearest enemies from a safe distance.',
+      q: 'A quick fan of blue energy bolts for lane control. Works while moving.',
+      e: 'Hold E to gather a piercing beam, release to fire. Longer charge means wider, longer and harder.',
+      r: 'Summon orbiting spheres, then send them to converge on enemies and detonate together.',
+      form: 'Full Drive and F: electric blue hair and an Astral Phoenix aura. Astral Blades, Azure Prison, Heaven’s Spear, Celestial Collapse, hold V for Astral Devastation, G for the phoenix Overdrive, hold dash to fly.',
+    },
     catNames: { core: 'CORE', beam: 'LANCE', sphere: 'HORIZON', survival: 'SURVIVAL', mobility: 'MOBILITY', pickup: 'SALVAGE', drive: 'SOVEREIGN' },
   },
   vex: {
-    act: { q: VEX.q.name, e: VEX.e.name, r: VEX.r.name }, auto: VEX.auto.name, form: 'Riftbound', form2: 'Voidheart Exile', formShort: 'RIFTBOUND',
-    quote: 'Every blow tells me where to strike.', roleLine: 'Counter specialist · timing and marks',
+    act: { q: VEX.q.name, e: VEX.e.name, r: VEX.r.name },
+    auto: VEX.auto.name,
+    form: 'Riftbound',
+    form2: 'Voidheart Exile',
+    formShort: 'RIFTBOUND',
+    quote: 'Every blow tells me where to strike.',
+    roleLine: 'Counter specialist · timing and marks',
     blurbs: {
       auto: 'Angular Null Blade sweeps in a three-beat rhythm; the third strike lands hard. Marked foes take extra.',
       q: 'Raise a guard in front of you. A hit in the first moments is PARRIED: refused, answered by a stunning riposte. A late hit is only softened.',
@@ -82,7 +217,28 @@ export const HERO_KIT: Record<string, HeroKitInfo> = {
   },
 };
 
-export interface UpgradeOverride { name?: string; blurb?: string; label?: string; /** replaces the card's number (the actual stat of THIS hero's ability) */ read?: (s: { player: { attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number }; mods: { beamWidth: number; beamDamage: number; beamCd: number; beamLinger: number; sphereRadius: number; sphereDamage: number; sphereCd: number; sphereEcho: number; formDrain: number; formPower: number } }) => number; unit?: string; digits?: number }
+export interface UpgradeOverride {
+  name?: string;
+  blurb?: string;
+  label?: string;
+  /** replaces the card's number (the actual stat of THIS hero's ability) */ read?: (s: {
+    player: { attackDamage: number; attackPeriod: number; attackRange: number; targets: number; qDamage: number; qRadius: number };
+    mods: {
+      beamWidth: number;
+      beamDamage: number;
+      beamCd: number;
+      beamLinger: number;
+      sphereRadius: number;
+      sphereDamage: number;
+      sphereCd: number;
+      sphereEcho: number;
+      formDrain: number;
+      formPower: number;
+    };
+  }) => number;
+  unit?: string;
+  digits?: number;
+}
 const RS = { ren: REN, sora: SORA, vex: VEX };
 /** Hero-specific wording and the number each card actually changes. Cards not listed keep Kai's wording (they are hero-neutral: health, speed, pickup, XP, dash, regen...). */
 export const UPGRADE_OVERRIDES: Record<string, Partial<Record<UpgradeId, UpgradeOverride>>> = {

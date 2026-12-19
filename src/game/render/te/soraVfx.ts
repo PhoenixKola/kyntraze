@@ -233,7 +233,15 @@ export class SoraVfx {
       case 'lance_fire': if (a?.act === 'celestial_lance') { st.fx('b_burst', a.sx, a.sy + BODY, { w: 40, w1: 90 + 20 * n, life: 0.2, a: 0.9 }); st.shake(0.0012 + 0.0008 * n, red); } break;
       case 'lance_pulse': if (hits > 0 && a?.act === 'celestial_lance') {   // contact marks on every foe actually inside the lane
         const hw = S.lanceHalfWidth(a.tier, s.mods.beamWidth, a.form === 1); let k = 0;
-        for (const f of s.enemies) { if (k >= (c.crowded ? 4 : 8) || f.hp <= 0) continue; const ex = f.x - a.sx, ey = f.y - a.sy, al2 = ex * a.dirX + ey * a.dirY; if (al2 < -f.radius || al2 > a.len + f.radius || Math.abs(-ex * a.dirY + ey * a.dirX) > hw + f.radius) continue; st.fx('b_shard', f.x, f.y + BODY, { w: 22, w1: 40, life: 0.16, rot: ang(a.dirX, a.dirY) + hash(f.id) - 0.5, a: 0.9 }); k++; }
+        for (const f of s.enemies) {
+          if (k >= (c.crowded ? 4 : 8) || f.hp <= 0) continue;
+          const ex = f.x - a.sx,
+            ey = f.y - a.sy,
+            al2 = ex * a.dirX + ey * a.dirY;
+          if (al2 < -f.radius || al2 > a.len + f.radius || Math.abs(-ex * a.dirY + ey * a.dirX) > hw + f.radius) continue;
+          st.fx('b_shard', f.x, f.y + BODY, { w: 22, w1: 40, life: 0.16, rot: ang(a.dirX, a.dirY) + hash(f.id) - 0.5, a: 0.9 });
+          k++;
+        }
       } break;
       case 'horizon_summon': st.fx('b_lens', p.x, p.y - 10, { w: 40, w1: 150, life: 0.3, sy: ELL, a: 0.6 }); break;
       case 'horizon_burst': {   // each published detonation at its own radius (staggered vs simultaneous as the sim resolved them)
@@ -336,7 +344,16 @@ export class SoraUlt {
         const rot = ang(ev.x2 - ev.x, (ev.y2 ?? ev.y) - ev.y); this.beams.push({ x: ev.x, y: ev.y, rot, t: 0 });
         st.fx(BURST[f], p.x + Math.cos(rot) * 26, chestY + Math.sin(rot) * 26, { w: 60, w1: 170, life: 0.35, a: 1 });
         const hw = S.ultBeam.halfWidth; let k = 0;   // localized glints on every foe actually inside the beam
-        for (const e of s.enemies) { if (k >= 10 || e.hp <= 0) continue; const ex = e.x - ev.x, ey = e.y - ev.y, along = ex * Math.cos(rot) + ey * Math.sin(rot), across = Math.abs(-ex * Math.sin(rot) + ey * Math.cos(rot)); if (along < -e.radius || along > S.ultBeam.length + e.radius || across > hw + e.radius) continue; st.fx(SHARD[f], e.x, e.y + BODY, { w: 30, w1: 60, life: 0.3, delay: along / 4000, rot: rot + hash(e.id) - 0.5, a: 1 }); k++; }
+        for (const e of s.enemies) {
+          if (k >= 10 || e.hp <= 0) continue;
+          const ex = e.x - ev.x,
+            ey = e.y - ev.y,
+            along = ex * Math.cos(rot) + ey * Math.sin(rot),
+            across = Math.abs(-ex * Math.sin(rot) + ey * Math.cos(rot));
+          if (along < -e.radius || along > S.ultBeam.length + e.radius || across > hw + e.radius) continue;
+          st.fx(SHARD[f], e.x, e.y + BODY, { w: 30, w1: 60, life: 0.3, delay: along / 4000, rot: rot + hash(e.id) - 0.5, a: 1 });
+          k++;
+        }
         st.shake(0.006, calm); break;
       }
       default: break;

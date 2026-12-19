@@ -2,7 +2,10 @@ import Phaser from 'phaser';
 import type { GameState, Enemy } from '../../sim/GameState';
 import { ENEMIES, isBoss } from '../../content/enemies';
 
-/** B30: combat readability. Small health bars over enemies (always for elites and bosses, for ordinary enemies only while they are hurt and recently engaged) and floating damage numbers (white = hit, gold italic = heavy hit, steel = reduced by a shield, bigger on kills). Hits on one enemy inside a short window add up into one number that pops again as it grows; a wide strike shows at most a few new ordinary numbers per frame (nearest first), heavy hits and kills always. Pooled and capped, driven only by the sim's own 'hit' / 'block' impacts, so it never affects gameplay. */
+/** B30: combat readability. Small health bars over enemies (always for elites and bosses, for ordinary enemies only while they are hurt and recently
+ * engaged) and floating damage numbers (white = hit, gold italic = heavy hit, steel = reduced by a shield, bigger on kills). Hits on one enemy inside a
+ * short window add up into one number that pops again as it grows; a wide strike shows at most a few new ordinary numbers per frame (nearest first),
+ * heavy hits and kills always. Pooled and capped, driven only by the sim's own 'hit' / 'block' impacts, so it never affects gameplay. */
 const MAX_NUMBERS = 36, MAX_BARS = 70, BAR_FADE_AFTER = 2.6, NUM_LIFE = 0.78, SUM_WINDOW = 0.32, NEW_PER_FRAME = 5;
 interface Num { t: Phaser.GameObjects.Text; age: number; x: number; y: number; vx: number; eid: number; pri: number; sum: number; big: number; bump: number }
 const hash = (n: number) => { let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; return ((x >>> 0) % 1000) / 1000; };

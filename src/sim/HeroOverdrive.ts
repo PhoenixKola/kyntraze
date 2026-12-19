@@ -1,4 +1,7 @@
-/** Overdrive of a hero registered after B64 (the companion fuses into the hero for a short, bounded time). The four shipped heroes keep their own meters and ticks in KaiCombat / RenCombat / SoraCombat / VexCombat; any other hero declares a spec here and the shared lifecycle below runs it: the meter fills only while transformed from real hits and kills (windowed so a swarm cannot fill it at once), G starts it once, the timer ends it exactly once (expiry, base form, death or a reveal), and everything it adds is read from the spec. */
+/** Overdrive of a hero registered after B64 (the companion fuses into the hero for a short, bounded time). The four shipped heroes keep their own meters
+ * and ticks in KaiCombat / RenCombat / SoraCombat / VexCombat; any other hero declares a spec here and the shared lifecycle below runs it: the meter
+ * fills only while transformed from real hits and kills (windowed so a swarm cannot fill it at once), G starts it once, the timer ends it exactly once
+ * (expiry, base form, death or a reveal), and everything it adds is read from the spec. */
 import type { GameState, InputState } from './GameState';
 import { emit } from './HeroSystem';
 import { hasLegacyRushKit } from './heroProgress';

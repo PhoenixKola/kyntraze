@@ -46,7 +46,16 @@ describe('adversary content', () => {
     }
     for (const a of ARENA_IDS) expect(existsSync(`public/art/tactics/${a}_bg.webp`)).toBe(true);
     for (const h of HERO_IDS) HEROES[h].forms.forEach((_, f) => { expect(existsSync(`public/art/fam/${FAMILIARS[h].art}_f${f}.webp`)).toBe(true); for (const k of ['shot', 'burst', 'sigil']) expect(existsSync(`public/art/fam/fx_${FAMILIARS[h].art}_f${f}_${k}.webp`)).toBe(true); });
-    for (const id of ENCOUNTER_IDS) for (const n of [1, 2, 3]) { const s = createBattle(id, 1, { party: HERO_IDS.slice(0, n) }); const spots = s.actors.filter(a => a.side === 'enemy').map(a => foeLayout(s, a.id)); expect(new Set(spots.map(p => `${p.x}:${p.y}`)).size, `${id} ${n}`).toBe(spots.length); for (const p of spots) { expect(p.x).toBeGreaterThan(640); expect(p.x).toBeLessThanOrEqual(1210); } }
+    for (const id of ENCOUNTER_IDS)
+      for (const n of [1, 2, 3]) {
+        const s = createBattle(id, 1, { party: HERO_IDS.slice(0, n) });
+        const spots = s.actors.filter(a => a.side === 'enemy').map(a => foeLayout(s, a.id));
+        expect(new Set(spots.map(p => `${p.x}:${p.y}`)).size, `${id} ${n}`).toBe(spots.length);
+        for (const p of spots) {
+          expect(p.x).toBeGreaterThan(640);
+          expect(p.x).toBeLessThanOrEqual(1210);
+        }
+      }
   });
 });
 
@@ -58,7 +67,23 @@ describe('every battle ends', () => {
   }, 120000);
   it('summons and parts stay bounded, and the same seed replays exactly', () => {
     for (const id of ['aether_elite', 'paradox_regent', 'void_sovereign', 'hollow_choir']) {
-      const run = () => { const s = createBattle(id, 9, { party: ['kai', 'sora'] }), all: BattleEvent[] = []; for (let i = 0; i < 500 && !s.outcome; i++) { for (const a of s.actors) if (a.side === 'hero') a.hp = a.maxHp = 1e6; all.push(...s.events); s.events = []; if (s.phase === 'reaction') react(s, MISS); else submit(s, smart(1)(s)); const live = s.actors.filter(a => a.side === 'enemy' && !a.ko); expect(live.length).toBeLessThanOrEqual(RULES.foeCap); expect(live.filter(a => a.defId === 'halo_sigil').length).toBeLessThanOrEqual(2); expect(live.filter(a => a.defId === 'regent_decoy').length).toBeLessThanOrEqual(2); } all.push(...s.events); return { s, text: JSON.stringify(all) }; };
+      const run = () => {
+        const s = createBattle(id, 9, { party: ['kai', 'sora'] }),
+          all: BattleEvent[] = [];
+        for (let i = 0; i < 500 && !s.outcome; i++) {
+          for (const a of s.actors) if (a.side === 'hero') a.hp = a.maxHp = 1e6;
+          all.push(...s.events);
+          s.events = [];
+          if (s.phase === 'reaction') react(s, MISS);
+          else submit(s, smart(1)(s));
+          const live = s.actors.filter(a => a.side === 'enemy' && !a.ko);
+          expect(live.length).toBeLessThanOrEqual(RULES.foeCap);
+          expect(live.filter(a => a.defId === 'halo_sigil').length).toBeLessThanOrEqual(2);
+          expect(live.filter(a => a.defId === 'regent_decoy').length).toBeLessThanOrEqual(2);
+        }
+        all.push(...s.events);
+        return { s, text: JSON.stringify(all) };
+      };
       const a = run(), b = run(); expect(a.s.outcome, id).toBe('won'); expect(a.text).toBe(b.text);
     }
   });
@@ -128,7 +153,23 @@ describe('multi-part bosses', () => {
     for (const d of decoys) { d.hp = 1; hit(s, a, 'kai_attack0', d.id); } expect(guardFactor(s, r)).toBe(1);
   });
   it('every boss reaches its next phase at its threshold', () => {
-    for (const id of ENCOUNTER_IDS.filter(e => ENCOUNTERS[e].boss)) { const def = ENEMIES[ENCOUNTERS[id].sizes[0].enemies[0]]; if (def.phases!.some(p => p.partsDown)) continue; const { s, a, of } = stage(id), b = of(def.id); for (const p of s.actors) if (p.partOf) { p.ko = true; p.hp = 0; } b.maxHp = 1000; b.hp = Math.floor(def.phases![0].at * 1000) + 1; s.events = []; hit(s, a, 'kai_attack0', b.id); expect(b.phase, id).toBe(1); expect(ev(s, 'phase'), id).toHaveLength(1); }
+    for (const id of ENCOUNTER_IDS.filter(e => ENCOUNTERS[e].boss)) {
+      const def = ENEMIES[ENCOUNTERS[id].sizes[0].enemies[0]];
+      if (def.phases!.some(p => p.partsDown)) continue;
+      const { s, a, of } = stage(id),
+        b = of(def.id);
+      for (const p of s.actors)
+        if (p.partOf) {
+          p.ko = true;
+          p.hp = 0;
+        }
+      b.maxHp = 1000;
+      b.hp = Math.floor(def.phases![0].at * 1000) + 1;
+      s.events = [];
+      hit(s, a, 'kai_attack0', b.id);
+      expect(b.phase, id).toBe(1);
+      expect(ev(s, 'phase'), id).toHaveLength(1);
+    }
   });
 });
 

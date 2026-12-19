@@ -88,7 +88,11 @@ export class LfLayer {
         case 'relay': {
           const esc = e.type === 'escort', hpP = e.hpMax ? e.hp / e.hpMax : 0;
           pos(v.main, e.x, e.y + (esc ? bob - 10 : 14), fade); glow(e.x, e.y, 54, acc, pulse);
-          if (esc) { const bx = e.aux[0], by = e.aux[1]; g.lineStyle(2, acc, 0.45 * fade); for (let k = 0; k < 24; k++) { const u0 = k / 24, u1 = (k + 0.5) / 24; if (k % 2 === 0) g.lineBetween(e.x + (bx - e.x) * u0, e.y + (by - e.y) * u0, e.x + (bx - e.x) * u1, e.y + (by - e.y) * u1); } ring(bx, by, 50, acc, 0.5 + 0.4 * pulse, 3); ring(bx, by, 30, 0xffffff, 0.5, 2); v.extra?.setVisible(true).setPosition(bx, by - 18 + bob).setAlpha(0.8 * fade).setDepth(5.1); }
+          if (esc) { const bx = e.aux[0], by = e.aux[1]; g.lineStyle(2, acc, 0.45 * fade); for (let k = 0; k < 24; k++) {
+            const u0 = k / 24,
+              u1 = (k + 0.5) / 24;
+            if (k % 2 === 0) g.lineBetween(e.x + (bx - e.x) * u0, e.y + (by - e.y) * u0, e.x + (bx - e.x) * u1, e.y + (by - e.y) * u1);
+          } ring(bx, by, 50, acc, 0.5 + 0.4 * pulse, 3); ring(bx, by, 30, 0xffffff, 0.5, 2); v.extra?.setVisible(true).setPosition(bx, by - 18 + bob).setAlpha(0.8 * fade).setDepth(5.1); }
           else { g.lineStyle(3, acc, (e.st === 'active' ? 0.8 : 0.45) * fade); g.strokeCircle(e.x, e.y, F.relay.near); if (e.st === 'active') arc(e.x, e.y, F.relay.near - 12, 0xffffff, e.p, 4); v.extra?.setVisible(false); }
           if (esc && e.st === 'active') arc(e.x, e.y, 60, 0xffffff, e.p, 4);
           if (e.st !== 'idle') bar(e.x, e.y - 84, 90, hpP, hpP > 0.35 ? 0x5fe88a : 0xff5a5a); else ring(e.x, e.y, 130, acc, 0.5 + 0.3 * pulse, 2);
@@ -104,7 +108,12 @@ export class LfLayer {
           if (open) {
             g.lineStyle(4, hc, 0.9 * fade); g.strokeCircle(e.x, e.y, e.r); g.lineStyle(2, 0xffffff, 0.3 * fade); g.strokeCircle(e.x, e.y, e.r - 8); bar(e.x, e.y - e.r - 14, 130, e.p, hc);
             const orbX = e.aux[5], orbY = e.aux[6];
-            if ((e.hero === 'ren' && e.aux[7] > 0) || (e.hero === 'sora' && e.aux[9] === 1)) { const left = e.hero === 'ren' ? Math.max(0, (e.aux[7] - s.time) / F.echo.ren.orbT) : Math.max(0, (e.aux[7] - s.time) / F.echo.sora.apexT); glow(orbX, orbY, 30, e.hero === 'ren' ? 0xffd86a : 0x9fe8ff, pulse + 0.3); ring(orbX, orbY, 26, 0xffffff, 0.95, 3); arc(orbX, orbY, 36, 0xffffff, left, 4); v.extra?.setVisible(true).setPosition(orbX, orbY - 14 + bob).setAlpha(0.9).setScale(0.3).setDepth(7); }
+            if ((e.hero === 'ren' && e.aux[7] > 0) || (e.hero === 'sora' && e.aux[9] === 1)) { const left = e.hero === 'ren' ? Math.max(0, (e.aux[7] - s.time) / F.echo.ren.orbT) : Math.max(0, (e.aux[7] - s.time) / F.echo.sora.apexT); glow(orbX, orbY, 30, e.hero === 'ren' ? 0xffd86a : 0x9fe8ff, pulse + 0.3); ring(orbX, orbY, 26, 0xffffff, 0.95, 3); arc(orbX, orbY, 36, 0xffffff, left, 4); v.extra
+              ?.setVisible(true)
+              .setPosition(orbX, orbY - 14 + bob)
+              .setAlpha(0.9)
+              .setScale(0.3)
+              .setDepth(7); }
             else v.extra?.setVisible(false);
             v.label?.setText(BLESSINGS[e.hero!].place.toUpperCase()).setPosition(e.x, e.y + e.r + 22).setAlpha(fade).setVisible(true);
           } else { v.extra?.setVisible(false); v.label?.setVisible(false); }

@@ -14,7 +14,20 @@ export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
 export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['claw', 'head'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
 export const koKey = (n: string) => `ko-${n}`; export const koUrl = (n: string) => `/art/fx/kai-o/${n}.png`;
 interface Pop { im: Phaser.GameObjects.Image; t: number; dur: number; frames: string[]; w: number; w1: number; a: number; vx: number; vy: number; flat: boolean; spin: number }
-export interface CombatFxInput { dt: number; state: GameState; hero: Phaser.GameObjects.Sprite; hand: HandAnchor | null; scale: number; reduced: boolean; running: boolean; dead: boolean; crowded: boolean; /** the hero sprite's facing, so the dragon looks the same way Kai does */ facing?: string; /** the real sheet key / frame drawn (the hair layer may point the sprite at a canvas copy) */ srcKey?: string; srcFrame?: number | string }
+export interface CombatFxInput {
+  dt: number;
+  state: GameState;
+  hero: Phaser.GameObjects.Sprite;
+  hand: HandAnchor | null;
+  scale: number;
+  reduced: boolean;
+  running: boolean;
+  dead: boolean;
+  crowded: boolean;
+  /** the hero sprite's facing, so the dragon looks the same way Kai does */ facing?: string;
+  /** the real sheet key / frame drawn (the hair layer may point the sprite at a canvas copy) */ srcKey?: string;
+  srcFrame?: number | string;
+}
 
 export class KaiCombatFx {
   private pops: Pop[] = []; private free: Phaser.GameObjects.Image[] = []; private g: Phaser.GameObjects.Graphics; private readonly dragon: OverdriveDragon; private readonly sig: SignatureFx; private readonly pool: FxPool; readonly inc: ApexIncarnation;

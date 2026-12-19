@@ -35,7 +35,14 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [journal, setJournal] = useState<Journal | null>(() => loadJournal(kv, key)), jr = useRef(journal); jr.current = journal;
   const recordsBack = useRef<Screen>('home'), journalBack = useRef<Screen>('world'), posRef = useRef<Pt | null>(null); const [screen, setScreen] = useState<Screen>(entry === 'duel' ? 'duel' : 'home'), [note, setNote] = useState(''), [dlg, setDlg] = useState<{ lines: Line[]; then?: () => void } | null>(null), [battle, setBattle] = useState<BattleCtx | null>(null);
-  const [result, setResult] = useState<{ o: Outcome; title: string; after: () => void } | null>(null), [evo, setEvo] = useState<string | null>(null), [arrive, setArrive] = useState<{ zone: string; n: number } | null>(null), [shop, setShop] = useState(false), [sanct, setSanct] = useState(false), [opts, setOpts] = useState(false), [menu, setMenu] = useState(false), [confirmNew, setConfirmNew] = useState(false);
+  const [result, setResult] = useState<{ o: Outcome; title: string; after: () => void } | null>(null),
+    [evo, setEvo] = useState<string | null>(null),
+    [arrive, setArrive] = useState<{ zone: string; n: number } | null>(null),
+    [shop, setShop] = useState(false),
+    [sanct, setSanct] = useState(false),
+    [opts, setOpts] = useState(false),
+    [menu, setMenu] = useState(false),
+    [confirmNew, setConfirmNew] = useState(false);
   const [start, setStart] = useState<Pt>({ x: 0, y: 0 }), [chapterCard, setChapterCard] = useState<number | null>(null), [journalTab, setJournalTab] = useState<'species' | 'quests' | 'atlas' | 'milestones'>('species'), [toast, setToast] = useState('');
   const lastTick = useRef(Date.now()), pending = useRef<string[]>([]);
 
@@ -46,7 +53,18 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const flash = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600); }, []);
   useEffect(() => { if (journal) { setVolumes(journal.options.music, journal.options.sfx); document.documentElement.dataset.bsText = journal.options.textSize; document.documentElement.dataset.bsRm = journal.options.reducedMotion ? "1" : ""; } }, [journal?.options]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (journal) setUidNames(journal); }, [journal]);
-  useEffect(() => { const team = jr.current?.team.map(c => c.species) ?? [], first = SPECIES.find(sp => hasRig(sp.id))?.id; const release = acquireRigs(), cancel = prewarm([...new Set([...team, ...(first ? [first] : [])])].slice(0, 6).map(id => ({ id, url: creatureUrl(id) }))); return () => { cancel(); release(); stopAll(); delete document.documentElement.dataset.bsRm; }; }, []);   // the creature renderer's context warms while the player looks at the home screen
+  useEffect(() => {
+    const team = jr.current?.team.map(c => c.species) ?? [],
+      first = SPECIES.find(sp => hasRig(sp.id))?.id;
+    const release = acquireRigs(),
+      cancel = prewarm([...new Set([...team, ...(first ? [first] : [])])].slice(0, 6).map(id => ({ id, url: creatureUrl(id) })));
+    return () => {
+      cancel();
+      release();
+      stopAll();
+      delete document.documentElement.dataset.bsRm;
+    };
+  }, []);   // the creature renderer's context warms while the player looks at the home screen
   useEffect(() => { if (screen === 'world' || screen === 'battle') { playMusic(MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow'); setMood(screen === 'battle' ? MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow' : jr.current?.zone === 'heart' ? 'dawn' : MOOD_OF[jr.current?.zone ?? 'haven'] ?? 'meadow'); } }, [screen, journal?.zone]);
   useEffect(() => { const t = setInterval(() => { if (jr.current && (screen === 'world' || screen === 'battle')) { const now = Date.now(); const j = clone(jr.current); j.records.playMs += now - lastTick.current; lastTick.current = now; commit(j); } else lastTick.current = Date.now(); }, 30000); return () => clearInterval(t); }, [screen, commit]);
 
@@ -75,10 +93,44 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   // dev-only QA (labelled fixtures): start a real wild battle against a chosen species and level, or a real campaign opponent; the engine plays it out
   useEffect(() => {
     if (!import.meta.env.DEV) return; const w = window as unknown as { __BS_QA__?: unknown };
-    w.__BS_QA__ = { journal: () => jr.current, opponent: (id: string) => { const o = OPPONENT_BY_ID[id]; if (o) startOpponent(o); }, wild: async (species: string, level: number) => { const j = jr.current; if (!j) return; const { makeCreature } = await import('../core/progress'); const foe = makeCreature(j, species, level, j.zone); const seed = hash32(j.seed, j.records.battles, 7); setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed }); setScreen('battle'); },
-      give: (k: string, n: number) => { const j = clone(jr.current!); addItem(j, k as Parameters<typeof addItem>[1], n); commit(j); },
-      lead: async (species: string, level: number, moves?: string[]) => { const { makeCreature } = await import('../core/progress'); const j = clone(jr.current!); j.team[0] = makeCreature(j, species, level, j.team[0].caught); if (moves) { j.team[0].moves = moves; j.team[0].known = [...new Set([...j.team[0].known, ...moves])]; } commit(j); },
-      evolveLead: () => { const j = clone(jr.current!); j.team[0].evoReady = true; j.team[0].deferred = false; commit(j); afterChange(j, () => undefined); } };
+    w.__BS_QA__ = {
+      journal: () => jr.current,
+      opponent: (id: string) => {
+        const o = OPPONENT_BY_ID[id];
+        if (o) startOpponent(o);
+      },
+      wild: async (species: string, level: number) => {
+        const j = jr.current;
+        if (!j) return;
+        const { makeCreature } = await import('../core/progress');
+        const foe = makeCreature(j, species, level, j.zone);
+        const seed = hash32(j.seed, j.records.battles, 7);
+        setBattle({ state: wildBattle(j, foe, seed), zone: j.zone, wildFoe: foe, title: `a wild ${SPECIES_BY_ID[species].name}`, seed });
+        setScreen('battle');
+      },
+      give: (k: string, n: number) => {
+        const j = clone(jr.current!);
+        addItem(j, k as Parameters<typeof addItem>[1], n);
+        commit(j);
+      },
+      lead: async (species: string, level: number, moves?: string[]) => {
+        const { makeCreature } = await import('../core/progress');
+        const j = clone(jr.current!);
+        j.team[0] = makeCreature(j, species, level, j.team[0].caught);
+        if (moves) {
+          j.team[0].moves = moves;
+          j.team[0].known = [...new Set([...j.team[0].known, ...moves])];
+        }
+        commit(j);
+      },
+      evolveLead: () => {
+        const j = clone(jr.current!);
+        j.team[0].evoReady = true;
+        j.team[0].deferred = false;
+        commit(j);
+        afterChange(j, () => undefined);
+      },
+    };
     return () => { delete w.__BS_QA__; };
   }, [startOpponent, commit, afterChange]);
   const winLines = useCallback((o: Opponent): Line[] => {
@@ -166,7 +218,15 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
 
   // ---------- keyboard shortcuts in the world
   useEffect(() => {
-    if (screen !== 'world' || worldPaused) return; const k = (e: KeyboardEvent) => { if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const c = e.key.toLowerCase(); if (c === 'p') setScreen('party'); else if (c === 'j') openJournal('species', 'world'); else if (c === 'm') openJournal('atlas', 'world'); else if (c === 'q') openJournal('quests', 'world'); else if (c === 'escape') setMenu(true); };
+    if (screen !== 'world' || worldPaused) return; const k = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      const c = e.key.toLowerCase();
+      if (c === 'p') setScreen('party');
+      else if (c === 'j') openJournal('species', 'world');
+      else if (c === 'm') openJournal('atlas', 'world');
+      else if (c === 'q') openJournal('quests', 'world');
+      else if (c === 'escape') setMenu(true);
+    };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [screen, worldPaused, openJournal]);
 
@@ -190,12 +250,98 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const setOptions = (o: Options) => edit(j => { j.options = o; });
 
   useEffect(() => { if (!note) return; const t = window.setTimeout(() => setNote(''), 4200); return () => window.clearTimeout(t); }, [note]);
-  const wrap = (children: React.ReactNode) => <div className={`bs-root ${journal?.options.highContrast ? 'hc' : ''} ${journal?.options.reducedMotion ? 'rm' : ''}`} data-testid="beasts-root">{children}{note && <div className="bs-note-bar" role="alert"><span>{note}</span><button type="button" onClick={() => setNote('')} aria-label="Dismiss">✕</button></div>}{toast && <div className="bs-toast" role="status">{toast}</div>}</div>;
+  const wrap = (children: React.ReactNode) => (
+    <div className={`bs-root ${journal?.options.highContrast ? 'hc' : ''} ${journal?.options.reducedMotion ? 'rm' : ''}`} data-testid="beasts-root">
+      {children}
+      {note && (
+        <div className="bs-note-bar" role="alert">
+          <span>{note}</span>
+          <button type="button" onClick={() => setNote('')} aria-label="Dismiss">
+            ✕
+          </button>
+        </div>
+      )}
+      {toast && (
+        <div className="bs-toast" role="status">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
 
-  if (screen === 'home') return wrap(<><Home journal={journal} unlockAll={unlockAll} onContinue={() => { if (journal) { enterWorld(journal, journal.at.x ? journal.at : undefined); announce(journal.zone); } }} onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))} onDuel={() => setScreen('duel')} onRecords={() => journal ? (recordsBack.current = 'home', setScreen('records')) : setNote('Begin a journey first to see records.')} onOptions={() => setOpts(true)} onExit={onExit} onAtlas={() => { if (journal) openJournal('atlas', 'home'); else setNote('Begin a journey first to open the Field Atlas.'); }}/>
-    {confirmNew && <Modal title="Start a new journey?" onClose={() => setConfirmNew(false)} actions={<><Btn onClick={() => setConfirmNew(false)} data-pad-default>Keep my journal</Btn><Btn v="danger" onClick={() => { setConfirmNew(false); resetNow(); setScreen('new'); }} data-testid="new-confirm">Replace it</Btn></>}><p>Your current journal ({journal?.keeper.name}) will be erased.</p></Modal>}
-    {opts && journal && <OptionsPanel options={journal.options} onChange={setOptions} onClose={() => setOpts(false)} onExport={exportNow} onImport={importNow} onReset={resetNow} unlockAll={unlockAll}/>}
-    {opts && !journal && <Modal title="Options" onClose={() => setOpts(false)} actions={<Btn v="primary" onClick={() => setOpts(false)}>Done</Btn>}><p>Begin a journey to change options; they are kept inside each journal.</p></Modal>}</>);
+  if (screen === 'home') return wrap(
+    <>
+      <Home
+        journal={journal}
+        unlockAll={unlockAll}
+        onContinue={() => {
+          if (journal) {
+            enterWorld(journal, journal.at.x ? journal.at : undefined);
+            announce(journal.zone);
+          }
+        }}
+        onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))}
+        onDuel={() => setScreen('duel')}
+        onRecords={() => (journal ? ((recordsBack.current = 'home'), setScreen('records')) : setNote('Begin a journey first to see records.'))}
+        onOptions={() => setOpts(true)}
+        onExit={onExit}
+        onAtlas={() => {
+          if (journal) openJournal('atlas', 'home');
+          else setNote('Begin a journey first to open the Field Atlas.');
+        }}
+      />
+      {confirmNew && (
+        <Modal
+          title="Start a new journey?"
+          onClose={() => setConfirmNew(false)}
+          actions={
+            <>
+              <Btn onClick={() => setConfirmNew(false)} data-pad-default>
+                Keep my journal
+              </Btn>
+              <Btn
+                v="danger"
+                onClick={() => {
+                  setConfirmNew(false);
+                  resetNow();
+                  setScreen('new');
+                }}
+                data-testid="new-confirm"
+              >
+                Replace it
+              </Btn>
+            </>
+          }
+        >
+          <p>Your current journal ({journal?.keeper.name}) will be erased.</p>
+        </Modal>
+      )}
+      {opts && journal && (
+        <OptionsPanel
+          options={journal.options}
+          onChange={setOptions}
+          onClose={() => setOpts(false)}
+          onExport={exportNow}
+          onImport={importNow}
+          onReset={resetNow}
+          unlockAll={unlockAll}
+        />
+      )}
+      {opts && !journal && (
+        <Modal
+          title="Options"
+          onClose={() => setOpts(false)}
+          actions={
+            <Btn v="primary" onClick={() => setOpts(false)}>
+              Done
+            </Btn>
+          }
+        >
+          <p>Begin a journey to change options; they are kept inside each journal.</p>
+        </Modal>
+      )}
+    </>,
+  );
   if (screen === 'new') return wrap(<NewJourney onStart={begin} onBack={() => setScreen('home')}/>);
   if (screen === 'duel') return wrap(<Duel journal={journal} onExit={() => setScreen('home')}/>);
   if (!journal) return wrap(<Home journal={null} unlockAll={unlockAll} onContinue={() => undefined} onNew={() => setScreen('new')} onDuel={() => setScreen('duel')} onRecords={() => undefined} onOptions={() => undefined} onExit={onExit} onAtlas={() => undefined}/>);
@@ -205,32 +351,205 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   if (screen === 'credits') return wrap(<Credits onDone={() => { setScreen('world'); say(story.EPILOGUE, () => afterChange(jr.current!, () => enterWorld(jr.current!))); }}/>);
   if (screen === 'battle' && battle) return wrap(<Battle key={battle.seed} start={battle.state} mood={MOOD_OF[battle.zone] ?? 'meadow'} options={journal.options} title={battle.title} seed={battle.seed} canBind={!battle.opponent} onDone={onBattleDone}/>);
   const z = ZONE_BY_ID[journal.zone];
-  return wrap(<main className="bs-worldscreen" data-testid="bs-worldscreen">
-    <header className="bs-hud"><div className="bs-hud-l"><span className="bs-hud-crest" aria-hidden><Icon n="compass" size={22}/></span><span className="bs-hud-name"><b>{z.name}</b><small>Chapter {chapterOf(journal)} · {journal.keeper.name}</small></span></div>
-      <div className="bs-hud-r"><span className="bs-hud-coins" title="Coins"><Coin n={journal.coins}/></span>
-        <button type="button" className="bs-hud-btn" onClick={() => setScreen('party')} data-testid="hud-party"><Icon n="party" size={20}/><b>Party</b><kbd>P</kbd></button>
-        <button type="button" className="bs-hud-btn" onClick={() => openJournal('species', 'world')} data-testid="hud-journal"><Icon n="book" size={20}/><b>Journal</b><kbd>J</kbd></button>
-        <button type="button" className="bs-hud-btn" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel><Icon n="cog" size={20}/><b>Menu</b><kbd>Esc</kbd></button></div></header>
-    {area && <World journal={journal} area={area} start={start} spotVisible={spotVisible} spotDone={spotDone} onWild={startWild} onSpot={onSpot} onExit={onExitZone} onMove={onMove} paused={worldPaused}/>}
-    {dlg && <Dialogue lines={dlg.lines} onDone={() => { const t = dlg.then; setDlg(null); t?.(); }}/>}
-    {result && <BattleResult outcome={result.o} title={result.title} onClose={() => { const a = result.after; setResult(null); a(); }}/>}
-    {evo && evoPair && <EvolutionScene from={evoPair.from} to={evoPair.to} still={journal.options.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches} onCommit={onEvoCommit} onDone={onEvoChoice}/>}
-    {shop && <Shop journal={journal} edit={edit} onClose={() => setShop(false)}/>}
-    {sanct && <Sanctuary journal={journal} edit={edit} onClose={() => setSanct(false)}/>}
-    {opts && <OptionsPanel options={journal.options} onChange={setOptions} onClose={() => setOpts(false)} onExport={exportNow} onImport={importNow} onReset={resetNow} unlockAll={unlockAll}/>}
-    {menu && <Modal title="Paused" onClose={() => setMenu(false)}><div className="bs-pause">
-      <MenuBtn v="primary" icon="compass" label="Resume" hint="Back to the adventure" onClick={() => setMenu(false)} data-pad-default data-testid="menu-resume"/>
-      <MenuBtn icon="party" label="Party" hint="Team, storage and techniques" onClick={() => { setMenu(false); setScreen('party'); }}/>
-      <MenuBtn icon="book" label="Field Journal" hint="Species, quests, atlas and milestones" onClick={() => { setMenu(false); openJournal('species', 'world'); }}/>
-      <div className="bs-tiles"><button type="button" className="bs-tile" onClick={() => { setMenu(false); setOpts(true); }} data-testid="menu-options"><Icon n="cog" size={22}/><b>Options</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); recordsBack.current = 'world'; setScreen('records'); }}><Icon n="scroll" size={22}/><b>Records</b></button><button type="button" className="bs-tile" onClick={() => { setMenu(false); setScreen('home'); }} data-testid="menu-home"><Icon n="back" size={22}/><b>Save &amp; exit</b></button></div></div></Modal>}
-    {arrive && !chapterCard && <div key={arrive.n} className="bs-arrive" role="status" data-testid="bs-arrive"><small>Creatures Lv {ZONE_BY_ID[arrive.zone as keyof typeof ZONE_BY_ID]?.levels.join('–')}</small><b>{ZONE_BY_ID[arrive.zone as keyof typeof ZONE_BY_ID]?.name}</b></div>}
-    {chapterCard && <div className="bs-chapter" role="status" data-testid="bs-chapter"><small>Chapter {chapterCard}</small><h2>{story_chapter(chapterCard)}</h2></div>}
-  </main>);
+  return wrap(
+    <main className="bs-worldscreen" data-testid="bs-worldscreen">
+      <header className="bs-hud">
+        <div className="bs-hud-l">
+          <span className="bs-hud-crest" aria-hidden>
+            <Icon n="compass" size={22} />
+          </span>
+          <span className="bs-hud-name">
+            <b>{z.name}</b>
+            <small>
+              Chapter {chapterOf(journal)} · {journal.keeper.name}
+            </small>
+          </span>
+        </div>
+        <div className="bs-hud-r">
+          <span className="bs-hud-coins" title="Coins">
+            <Coin n={journal.coins} />
+          </span>
+          <button type="button" className="bs-hud-btn" onClick={() => setScreen('party')} data-testid="hud-party">
+            <Icon n="party" size={20} />
+            <b>Party</b>
+            <kbd>P</kbd>
+          </button>
+          <button type="button" className="bs-hud-btn" onClick={() => openJournal('species', 'world')} data-testid="hud-journal">
+            <Icon n="book" size={20} />
+            <b>Journal</b>
+            <kbd>J</kbd>
+          </button>
+          <button type="button" className="bs-hud-btn" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel>
+            <Icon n="cog" size={20} />
+            <b>Menu</b>
+            <kbd>Esc</kbd>
+          </button>
+        </div>
+      </header>
+      {area && (
+        <World
+          journal={journal}
+          area={area}
+          start={start}
+          spotVisible={spotVisible}
+          spotDone={spotDone}
+          onWild={startWild}
+          onSpot={onSpot}
+          onExit={onExitZone}
+          onMove={onMove}
+          paused={worldPaused}
+        />
+      )}
+      {dlg && (
+        <Dialogue
+          lines={dlg.lines}
+          onDone={() => {
+            const t = dlg.then;
+            setDlg(null);
+            t?.();
+          }}
+        />
+      )}
+      {result && (
+        <BattleResult
+          outcome={result.o}
+          title={result.title}
+          onClose={() => {
+            const a = result.after;
+            setResult(null);
+            a();
+          }}
+        />
+      )}
+      {evo && evoPair && (
+        <EvolutionScene
+          from={evoPair.from}
+          to={evoPair.to}
+          still={journal.options.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches}
+          onCommit={onEvoCommit}
+          onDone={onEvoChoice}
+        />
+      )}
+      {shop && <Shop journal={journal} edit={edit} onClose={() => setShop(false)} />}
+      {sanct && <Sanctuary journal={journal} edit={edit} onClose={() => setSanct(false)} />}
+      {opts && (
+        <OptionsPanel
+          options={journal.options}
+          onChange={setOptions}
+          onClose={() => setOpts(false)}
+          onExport={exportNow}
+          onImport={importNow}
+          onReset={resetNow}
+          unlockAll={unlockAll}
+        />
+      )}
+      {menu && (
+        <Modal title="Paused" onClose={() => setMenu(false)}>
+          <div className="bs-pause">
+            <MenuBtn
+              v="primary"
+              icon="compass"
+              label="Resume"
+              hint="Back to the adventure"
+              onClick={() => setMenu(false)}
+              data-pad-default
+              data-testid="menu-resume"
+            />
+            <MenuBtn
+              icon="party"
+              label="Party"
+              hint="Team, storage and techniques"
+              onClick={() => {
+                setMenu(false);
+                setScreen('party');
+              }}
+            />
+            <MenuBtn
+              icon="book"
+              label="Field Journal"
+              hint="Species, quests, atlas and milestones"
+              onClick={() => {
+                setMenu(false);
+                openJournal('species', 'world');
+              }}
+            />
+            <div className="bs-tiles">
+              <button
+                type="button"
+                className="bs-tile"
+                onClick={() => {
+                  setMenu(false);
+                  setOpts(true);
+                }}
+                data-testid="menu-options"
+              >
+                <Icon n="cog" size={22} />
+                <b>Options</b>
+              </button>
+              <button
+                type="button"
+                className="bs-tile"
+                onClick={() => {
+                  setMenu(false);
+                  recordsBack.current = 'world';
+                  setScreen('records');
+                }}
+              >
+                <Icon n="scroll" size={22} />
+                <b>Records</b>
+              </button>
+              <button
+                type="button"
+                className="bs-tile"
+                onClick={() => {
+                  setMenu(false);
+                  setScreen('home');
+                }}
+                data-testid="menu-home"
+              >
+                <Icon n="back" size={22} />
+                <b>Save &amp; exit</b>
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+      {arrive && !chapterCard && (
+        <div key={arrive.n} className="bs-arrive" role="status" data-testid="bs-arrive">
+          <small>Creatures Lv {ZONE_BY_ID[arrive.zone as keyof typeof ZONE_BY_ID]?.levels.join('–')}</small>
+          <b>{ZONE_BY_ID[arrive.zone as keyof typeof ZONE_BY_ID]?.name}</b>
+        </div>
+      )}
+      {chapterCard && (
+        <div className="bs-chapter" role="status" data-testid="bs-chapter">
+          <small>Chapter {chapterCard}</small>
+          <h2>{story_chapter(chapterCard)}</h2>
+        </div>
+      )}
+    </main>,
+  );
 }
 const story_secret = (id: string) => SECRETS.find(s => s.id === id)!;
 const story_chapter = (n: number) => STORY.chapters.find(c => c.n === n)?.name ?? '';
 
 function Credits({ onDone }: { onDone: () => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' '].includes(e.key)) onDone(); }; window.addEventListener('keydown', k); const t = setTimeout(onDone, 36000); return () => { window.removeEventListener('keydown', k); clearTimeout(t); }; }, [onDone]);
-  return <main className="bs-credits" data-testid="bs-credits" onClick={onDone}><div className="bs-credits-roll">{story.CREDITS.map(c => <section key={c.head}><h2>{c.head}</h2>{c.lines.map(l => <p key={l}>{l}</p>)}</section>)}<p className="bs-credits-end">The realms are yours to wander.</p></div><button type="button" className="bs-skip" onClick={onDone} data-testid="credits-skip">Skip ▸</button></main>;
+  return (
+    <main className="bs-credits" data-testid="bs-credits" onClick={onDone}>
+      <div className="bs-credits-roll">
+        {story.CREDITS.map(c => (
+          <section key={c.head}>
+            <h2>{c.head}</h2>
+            {c.lines.map(l => (
+              <p key={l}>{l}</p>
+            ))}
+          </section>
+        ))}
+        <p className="bs-credits-end">The realms are yours to wander.</p>
+      </div>
+      <button type="button" className="bs-skip" onClick={onDone} data-testid="credits-skip">
+        Skip ▸
+      </button>
+    </main>
+  );
 }

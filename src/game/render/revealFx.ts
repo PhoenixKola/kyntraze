@@ -12,7 +12,20 @@ import { FxPool } from './fxPool';
 import { p03FxKey } from './flightFx';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
 
-export interface RevealIn { /** Pass D5: the hero has its own reveal owners (Kai): this layer then draws only the release back to base */ upOwned?: boolean; dt: number; cinema: { t: number; dur: number; commitAt: number; to: number; broke: boolean } | null; form: number; folderOf: (form: number) => string | null; x: number; gy: number; bodyY: number; scale: number; reduced: boolean; running: boolean; /** Kai: the hard shock/ring art is replaced by a thin smooth rim in this tint (his form layers draw the commit) */ rimTint?: number }
+export interface RevealIn {
+  /** Pass D5: the hero has its own reveal owners (Kai): this layer then draws only the release back to base */ upOwned?: boolean;
+  dt: number;
+  cinema: { t: number; dur: number; commitAt: number; to: number; broke: boolean } | null;
+  form: number;
+  folderOf: (form: number) => string | null;
+  x: number;
+  gy: number;
+  bodyY: number;
+  scale: number;
+  reduced: boolean;
+  running: boolean;
+  /** Kai: the hard shock/ring art is replaced by a thin smooth rim in this tint (his form layers draw the commit) */ rimTint?: number;
+}
 
 export class RevealFx {
   private readonly pool: FxPool; private readonly g: Phaser.GameObjects.Graphics;
@@ -53,7 +66,26 @@ export class RevealFx {
     } else this.lastT = -1;
     if (this.lastForm >= 0 && i.form !== this.lastForm && !c) {
       if (i.form > this.lastForm) { const f = i.upOwned ? null : i.folderOf(i.form); if (f) { this.burst(f, i, sc, calm); this.settle = 0.6; this.settleForm = f; } }   // an instant shift without a reveal
-      else { const f = i.folderOf(this.lastForm); if (f) { this.put(f, 'ring', { x: i.x, y: i.gy + 3, depth: 4.35, life: 0.4, s0: 0.5 * sc, s1: 0.2 * sc, a0: 0.8, a1: 0 }); this.put(f, 'dust', { x: i.x, y: i.gy + 6, depth: 4.2, life: 0.5, s0: 0.2 * sc, s1: 0.45 * sc, sy: 0.8, a0: 0.7, a1: 0 }); if (!calm) for (let k = 0; k < 5; k++) this.put(f, 'trail', { x: i.x + (k - 2) * 9 * sc, y: i.bodyY - 50 * sc, vy: 200, rot: Math.PI / 2, ox: 0.9, life: 0.32, depth: 9.62, s0: 0.18 * sc, s1: 0.08 * sc, a0: 0.7, a1: 0, delay: k * 0.03 }); } }   // the power drains back into the ground
+      else { const f = i.folderOf(this.lastForm); if (f) {
+        this.put(f, 'ring', { x: i.x, y: i.gy + 3, depth: 4.35, life: 0.4, s0: 0.5 * sc, s1: 0.2 * sc, a0: 0.8, a1: 0 });
+        this.put(f, 'dust', { x: i.x, y: i.gy + 6, depth: 4.2, life: 0.5, s0: 0.2 * sc, s1: 0.45 * sc, sy: 0.8, a0: 0.7, a1: 0 });
+        if (!calm)
+          for (let k = 0; k < 5; k++)
+            this.put(f, 'trail', {
+              x: i.x + (k - 2) * 9 * sc,
+              y: i.bodyY - 50 * sc,
+              vy: 200,
+              rot: Math.PI / 2,
+              ox: 0.9,
+              life: 0.32,
+              depth: 9.62,
+              s0: 0.18 * sc,
+              s1: 0.08 * sc,
+              a0: 0.7,
+              a1: 0,
+              delay: k * 0.03,
+            });
+      } }   // the power drains back into the ground
     }
     this.lastForm = i.form;
     if (this.settle > 0 && this.settleForm && dt > 0) {

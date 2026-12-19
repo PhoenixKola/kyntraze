@@ -34,7 +34,17 @@ export interface MoveCore {
   /** a clash zone: a committed player ultimate that intersects it inside the window resolves ONE clash */ clash?: { len: number; w: number; from: number; to: number };
   /** a short subtitle spoken once when the move is chosen (never per hit) */ cue?: string;
 }
-export interface MoveDef { id: string; role: Role; name: string; /** shown in the codex */ tip: string; core: MoveCore; /** per-stage overrides: meaningful timing, range or geometry changes, not only damage */ f1?: Partial<MoveCore>; f2?: Partial<MoveCore>; /** stages the move may be used in */ from: Stage; /** companion-owned assist: the declared assist is cancelled by enough damage inside its window */ interrupt?: number }
+export interface MoveDef {
+  id: string;
+  role: Role;
+  name: string;
+  /** shown in the codex */ tip: string;
+  core: MoveCore;
+  /** per-stage overrides: meaningful timing, range or geometry changes, not only damage */ f1?: Partial<MoveCore>;
+  f2?: Partial<MoveCore>;
+  /** stages the move may be used in */ from: Stage;
+  /** companion-owned assist: the declared assist is cancelled by enough damage inside its window */ interrupt?: number;
+}
 
 export interface Lines { first: string; rematch: string; transform: string; epic: string; fusion: string; defeat: string; win: string }
 export interface Palette { primary: string; secondary: string; accent: string; glow: string }

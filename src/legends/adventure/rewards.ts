@@ -29,7 +29,17 @@ export function claimBoss(s: LegendsSave, boss: string): Settled {
 export function finishRun(s: LegendsSave, run: Run): Settled {
   const p = s.adventure.profile; if (!run.result || p.settledRuns.includes(run.id)) return { save: s, notes: [] };
   const notes: string[] = [], won = run.result === 'victory'; let save = s;
-  const profile: AdvProfile = { ...p, runs: p.runs + 1, victories: p.victories + (won ? 1 : 0), defeats: p.defeats + (won ? 0 : 1), heroWins: { ...p.heroWins, [run.hero]: p.heroWins[run.hero] + (won ? 1 : 0) }, settledRuns: [...p.settledRuns, run.id].slice(-40), last: summary(run), bestChapter: Math.max(p.bestChapter, run.chapter), seen: { ...p.seen, relics: [...new Set([...p.seen.relics, ...run.relics])] } };
+  const profile: AdvProfile = {
+    ...p,
+    runs: p.runs + 1,
+    victories: p.victories + (won ? 1 : 0),
+    defeats: p.defeats + (won ? 0 : 1),
+    heroWins: { ...p.heroWins, [run.hero]: p.heroWins[run.hero] + (won ? 1 : 0) },
+    settledRuns: [...p.settledRuns, run.id].slice(-40),
+    last: summary(run),
+    bestChapter: Math.max(p.bestChapter, run.chapter),
+    seen: { ...p.seen, relics: [...new Set([...p.seen.relics, ...run.relics])] },
+  };
   if (won && run.ascension >= profile.unlocked && profile.unlocked < RUN.maxAscension) { profile.unlocked = run.ascension + 1; notes.push(`Difficulty ${profile.unlocked} unlocked`); }
   save = withProfile(save, profile);
   const id = `adv:win:${run.hero}`;

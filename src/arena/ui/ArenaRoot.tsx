@@ -36,7 +36,24 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
   const setup = useCallback((st: Setup) => commit({ ...profileRef.current, setup: st }), [commit]);
 
   useEffect(() => { audio.current?.setLevels({ master: s.master, music: s.music, sfx: s.sfx, ui: s.ui, muted: s.muted }); }, [s.master, s.music, s.sfx, s.ui, s.muted]);
-  useEffect(() => { const a = audio.current!, un = () => { a.unlock(); if (!sessionRef.current) a.menuMusic(); }, host = root.current, click = (e: Event) => { const t = (e.target as HTMLElement | null)?.closest?.('button,[role=tab],[role=radio],[role=switch]'); if (t && !t.hasAttribute('disabled')) a.sfx(t.classList.contains('primary') || t.classList.contains('ar-play') ? 'ok' : t.classList.contains('ar-back') ? 'back' : 'ui'); }, hover = (e: Event) => { const t = (e.target as HTMLElement | null)?.closest?.('.ar-tile,.ar-play,.ar-hcard,.ar-cos,.ar-btn'); if (t && t !== (hover as unknown as { last?: Element }).last) { (hover as unknown as { last?: Element }).last = t; a.sfx('hover'); } };
+  useEffect(() => { const a = audio.current!,
+    un = () => {
+      a.unlock();
+      if (!sessionRef.current) a.menuMusic();
+    },
+    host = root.current,
+    click = (e: Event) => {
+      const t = (e.target as HTMLElement | null)?.closest?.('button,[role=tab],[role=radio],[role=switch]');
+      if (t && !t.hasAttribute('disabled'))
+        a.sfx(t.classList.contains('primary') || t.classList.contains('ar-play') ? 'ok' : t.classList.contains('ar-back') ? 'back' : 'ui');
+    },
+    hover = (e: Event) => {
+      const t = (e.target as HTMLElement | null)?.closest?.('.ar-tile,.ar-play,.ar-hcard,.ar-cos,.ar-btn');
+      if (t && t !== (hover as unknown as { last?: Element }).last) {
+        (hover as unknown as { last?: Element }).last = t;
+        a.sfx('hover');
+      }
+    };
     window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); document.addEventListener('click', click, true); host?.addEventListener('mouseover', hover);
     return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); document.removeEventListener('click', click, true); host?.removeEventListener('mouseover', hover); sessionRef.current?.dispose(); a.dispose(); }; }, []);
   useEscapeBack(screen === 'setup' || screen === 'heroes' || screen === 'records' || screen === 'cosmetics', () => setScreen('home'));

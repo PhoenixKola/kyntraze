@@ -91,19 +91,53 @@ export class Room {
     switch (m.t) {
       case 'ready': {
         if (this.state !== 'lobby') return;
-        const hero = m.hero ?? p.hero, bond = seatBond(hero, m.bond ?? p.bond, this.ba), changed = hero !== p.hero || bond.look !== p.bond.look || bond.art !== p.bond.art;
-        p.hero = hero; p.bond = bond; p.ready = m.ready; if (changed) for (const q of this.players) if (q !== p) q.ready = false;   // nobody starts with choices they have not seen
-        this.broadcastRoom(); if (this.players.length === 2 && this.players.every(q => q.ready && q.conn)) this.start(); break;
+        const hero = m.hero ?? p.hero,
+          bond = seatBond(hero, m.bond ?? p.bond, this.ba),
+          changed = hero !== p.hero || bond.look !== p.bond.look || bond.art !== p.bond.art;
+        p.hero = hero;
+        p.bond = bond;
+        p.ready = m.ready;
+        if (changed) for (const q of this.players) if (q !== p) q.ready = false; // nobody starts with choices they have not seen
+        this.broadcastRoom();
+        if (this.players.length === 2 && this.players.every(q => q.ready && q.conn)) this.start();
+        break;
       }
       case 'rematch': {
-        if (this.state !== 'ended' || this.players.length !== 2) return; p.rematch = true; this.broadcastRoom();
-        if (this.players.every(q => q.rematch && q.conn)) this.reset(); break;
+        if (this.state !== 'ended' || this.players.length !== 2) return;
+        p.rematch = true;
+        this.broadcastRoom();
+        if (this.players.every(q => q.rematch && q.conn)) this.reset();
+        break;
       }
-      case 'input': if (this.state !== 'running' || m.seq <= p.lastSeq) return; p.lastSeq = m.seq; p.input = m.i; p.pulse.dash ||= m.i.dash; p.pulse.q ||= m.i.q; p.pulse.f ||= m.i.f; p.pulse.beam ||= m.i.beam; p.pulse.sphere ||= m.i.sphere; p.pulse.sig ||= !!m.i.sig; p.pulse.od ||= !!m.i.od; p.pulse.sigAbort ||= !!m.i.sigAbort; p.pulse.flyToggle ||= !!m.i.flyToggle; if (m.i.selPick) p.pulse.selPick = m.i.selPick; break;
-      case 'pause': { const s = this.sim?.state; if (!s || this.state !== 'running' || (s.phase !== 'running' && s.phase !== 'paused')) return; s.phase = m.on === undefined ? (s.phase === 'running' ? 'paused' : 'running') : m.on ? 'paused' : 'running'; break; }
-      case 'pick': this.pick(p, m.kind, m.id); break;
-      case 'ody': this.ody(p, m.c); break;
-      default: break;
+      case 'input':
+        if (this.state !== 'running' || m.seq <= p.lastSeq) return;
+        p.lastSeq = m.seq;
+        p.input = m.i;
+        p.pulse.dash ||= m.i.dash;
+        p.pulse.q ||= m.i.q;
+        p.pulse.f ||= m.i.f;
+        p.pulse.beam ||= m.i.beam;
+        p.pulse.sphere ||= m.i.sphere;
+        p.pulse.sig ||= !!m.i.sig;
+        p.pulse.od ||= !!m.i.od;
+        p.pulse.sigAbort ||= !!m.i.sigAbort;
+        p.pulse.flyToggle ||= !!m.i.flyToggle;
+        if (m.i.selPick) p.pulse.selPick = m.i.selPick;
+        break;
+      case 'pause': {
+        const s = this.sim?.state;
+        if (!s || this.state !== 'running' || (s.phase !== 'running' && s.phase !== 'paused')) return;
+        s.phase = m.on === undefined ? (s.phase === 'running' ? 'paused' : 'running') : m.on ? 'paused' : 'running';
+        break;
+      }
+      case 'pick':
+        this.pick(p, m.kind, m.id);
+        break;
+      case 'ody':
+        this.ody(p, m.c);
+        break;
+      default:
+        break;
     }
   }
   /** Both players asked for another run: the same room, rules and seats go back to the lobby with a fresh run id and seed; nothing of the old run carries over. */
@@ -146,14 +180,40 @@ export class Room {
   }
   private inputFor(p: Player): InputState {
     const base = p.input && p.conn ? toInputState(p.input) : { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false } as InputState;
-    const out: InputState = { ...base, dash: p.pulse.dash, q: p.pulse.q, f: p.pulse.f, beam: p.pulse.beam || !!base.beam, sphere: p.pulse.sphere, ...(p.pulse.sig ? { sig: true } : {}), ...(p.pulse.od ? { od: true } : {}), ...(p.pulse.sigAbort ? { sigAbort: true } : {}), ...(p.pulse.flyToggle ? { flyToggle: true } : {}), ...(p.pulse.selPick ? { selPick: p.pulse.selPick } : {}) }; p.pulse = { ...NO_PULSE }; return out;
+    const out: InputState = {
+      ...base,
+      dash: p.pulse.dash,
+      q: p.pulse.q,
+      f: p.pulse.f,
+      beam: p.pulse.beam || !!base.beam,
+      sphere: p.pulse.sphere,
+      ...(p.pulse.sig ? { sig: true } : {}),
+      ...(p.pulse.od ? { od: true } : {}),
+      ...(p.pulse.sigAbort ? { sigAbort: true } : {}),
+      ...(p.pulse.flyToggle ? { flyToggle: true } : {}),
+      ...(p.pulse.selPick ? { selPick: p.pulse.selPick } : {}),
+    }; p.pulse = { ...NO_PULSE }; return out;
   }
   private loop() {
     const sim = this.sim; if (!sim || this.state !== 'running') return; const now = performance.now(); this.acc += Math.min(0.25, (now - this.last) / 1000); this.last = now;
     while (this.acc >= DT) {
       this.acc -= DT; const s = sim.state;
       if (s.phase === 'upgrade') { this.pickClock += DT; if (this.pickClock > PICK_TIMEOUT_S) { this.pickClock = 0; const c = s.upgradeOffers[0]; if (c) sim.chooseUpgrade(c); else if (s.b22.branchOffer) sim.chooseBranch(s.b22.branchOffer.a); } }
-      for (const p of this.players) if (!p.conn) { const was = p.absentFor; p.absentFor += DT; if (p.absentFor < this.timing.graceS) inSlot(s, p.slot, () => { s.player.invulnerable = Math.max(s.player.invulnerable, 0.2); }); else if (s.party && !s.party.slots[p.slot].down.out) { s.party.slots[p.slot].down.downed = true; s.party.slots[p.slot].down.out = true; s.party.slots[p.slot].bag.player.hp = 0; } if (Math.floor(was) !== Math.floor(p.absentFor)) this.broadcastRoom(); }
+      for (const p of this.players)
+        if (!p.conn) {
+          const was = p.absentFor;
+          p.absentFor += DT;
+          if (p.absentFor < this.timing.graceS)
+            inSlot(s, p.slot, () => {
+              s.player.invulnerable = Math.max(s.player.invulnerable, 0.2);
+            });
+          else if (s.party && !s.party.slots[p.slot].down.out) {
+            s.party.slots[p.slot].down.downed = true;
+            s.party.slots[p.slot].down.out = true;
+            s.party.slots[p.slot].bag.player.hp = 0;
+          }
+          if (Math.floor(was) !== Math.floor(p.absentFor)) this.broadcastRoom();
+        }
       this.odyAbsent(sim);
       sim.step(DT, this.inputFor(this.players[0]), this.inputFor(this.players[1])); this.tick++;
       if (this.tick % SNAP_EVERY === 0) for (const p of this.players) if (p.conn) this.send(p, { t: 'snap', tick: this.tick, ack: p.lastSeq, s: toSnapshot(s, this.tick, p.slot) });

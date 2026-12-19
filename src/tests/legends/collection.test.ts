@@ -47,7 +47,28 @@ describe('deck presets and codes', () => {
     const p = { name: 'Mine', cards: Object.fromEntries(DECKS[2].list) }, r = decodeDeck(encodeDeck(p)); expect(r).toEqual({ ok: true, ...p });
     expect(deployProblem(blankSave(), toDeck({ id: 'p1', ...p }))).toBeNull(); expect(deployProblem(blankSave(), toDeck({ id: 'p2', name: 'Draft', cards: { n_walker: 2 } }))).toMatch(/30/);
     const code = (o: unknown) => 'KZL1.' + btoa(encodeURIComponent(JSON.stringify(o)));
-    for (const bad of ['', 'hello', 'KZL2.abc', 'KZL1.@@@', 'KZL1.' + 'a'.repeat(7000), code({ v: 2, n: 'x', c: [] }), code({ v: 1, n: 'x', c: [['nope', 1]] }), code({ v: 1, n: 'x', c: [['kai_f1', 1]] }), code({ v: 1, n: 'x', c: [['__proto__', 1]] }), code({ v: 1, n: 'x', c: [['n_walker', 3]] }), code({ v: 1, n: 'x', c: [['n_walker', 1], ['n_walker', 1]] }), code({ v: 1, n: 5, c: [] })]) expect(decodeDeck(bad).ok, bad.slice(0, 40)).toBe(false);
+    for (const bad of [
+      '',
+      'hello',
+      'KZL2.abc',
+      'KZL1.@@@',
+      'KZL1.' + 'a'.repeat(7000),
+      code({ v: 2, n: 'x', c: [] }),
+      code({ v: 1, n: 'x', c: [['nope', 1]] }),
+      code({ v: 1, n: 'x', c: [['kai_f1', 1]] }),
+      code({ v: 1, n: 'x', c: [['__proto__', 1]] }),
+      code({ v: 1, n: 'x', c: [['n_walker', 3]] }),
+      code({
+        v: 1,
+        n: 'x',
+        c: [
+          ['n_walker', 1],
+          ['n_walker', 1],
+        ],
+      }),
+      code({ v: 1, n: 5, c: [] }),
+    ])
+      expect(decodeDeck(bad).ok, bad.slice(0, 40)).toBe(false);
     expect(findDeck({ ...blankSave(), decks: [{ id: 'p9', name: 'Nine', cards: p.cards }] }, 'p9').name).toBe('Nine');
   });
 });

@@ -32,7 +32,26 @@ export const SIGNATURE: Record<MotionStyle, Signature> = {
 export const styleFor = (hero: CharacterId, form: number): MotionStyle =>
   hero === 'vex' ? (form === 2 ? 'vex_void' : form === 1 ? 'vex_rift' : 'vex') : hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : 'kai') : hero === 'ren' ? (form >= 2 ? 'ren_ecl' : form ? 'ren_asc' : 'ren') : hero === 'astra' ? (form >= 2 ? 'astra_emp' : form ? 'astra_dom' : 'astra') : (form >= 2 ? 'sora_ser' : form ? 'sora_sov' : 'sora');
 
-export interface MotionIn { dt: number; style: MotionStyle; vx: number; vy: number; maxSpeed: number; dashing: boolean; dashDx: number; dashDy: number; casting: boolean; released: boolean; hurt: boolean; hurtDir: number; alive: boolean; frozen: boolean; reduced: boolean; /** B54: counts automatic strike beats started by the renderer; each new value is one beat */ strikeBeat?: number; /** B54: -1 west, 1 east, 0 north or south */ facing?: number; /** B54: true while the hero is in legal flight (takeoff stretches, landing squashes) */ flying?: boolean }
+export interface MotionIn {
+  dt: number;
+  style: MotionStyle;
+  vx: number;
+  vy: number;
+  maxSpeed: number;
+  dashing: boolean;
+  dashDx: number;
+  dashDy: number;
+  casting: boolean;
+  released: boolean;
+  hurt: boolean;
+  hurtDir: number;
+  alive: boolean;
+  frozen: boolean;
+  reduced: boolean;
+  /** B54: counts automatic strike beats started by the renderer; each new value is one beat */ strikeBeat?: number;
+  /** B54: -1 west, 1 east, 0 north or south */ facing?: number;
+  /** B54: true while the hero is in legal flight (takeoff stretches, landing squashes) */ flying?: boolean;
+}
 export interface MotionOut { rot: number; sx: number; sy: number; dy: number }
 
 /** Spring toward `target`: x'' = k(target - x) - 2*sqrt(k)*x' (critically damped, stable for dt <= 0.1). */
