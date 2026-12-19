@@ -22,7 +22,7 @@ import { PACK_INDEX_KEY, PACK_INDEX_URL } from '../../assets/packIndex';
 import { usePacks } from '../packLoader';
 import { ARENAS, type ArenaId } from '../../content/arenas';
 import { enemyDeathKey, enemyDeathUrl, ENEMY_FX_NAMES, enemyFxKey, enemyFxUrl, enemyManifestKey, enemyManifestUrl, enemySheetKey, enemySheetUrl, type EnemyManifest, MOTION_KINDS, enemyMotionKey, enemyMotionUrl, enemyMotionManifestKey, enemyMotionManifestUrl, type EnemyMotionManifest, enemyDeathManifestKey, enemyDeathManifestUrl, type EnemyDeathManifest } from '../render/enemyRenderer';
-import { BOSS_FX_NAMES, BOSS_KINDS, bossFxKey, bossFxUrl, bossManifestKey, bossManifestUrl, bossSheetKey, bossSheetUrl, type BossManifest } from '../render/bossRenderer';
+import { BOSS_FX_NAMES, BOSS_KINDS, bossFxKey, bossFxUrl, bossManifestKey, bossManifestUrl, bossSheetKey, bossSheetUrl, bossAtlasUrl, BOSS_VIEWS } from '../render/bossRenderer';
 import { ENEMY_KINDS } from '../../content/enemies';
 import type { HeroId } from '../../content/heroes';
 import { HERO_FX_NAMES, heroFxKey, heroFxUrl } from '../render/heroFxView';
@@ -223,7 +223,7 @@ export class BootScene extends Phaser.Scene {
     if (ARENAS[this.arena].rimMode === 'strips') { this.load.image(arenaFxKey('rim-bottom'), arenaAssetUrl(this.arena, 'rim-bottom.png')); this.load.image(arenaFxKey('rim-side'), arenaAssetUrl(this.arena, 'rim-side.png')); }
     for (const n of [...ARENA_FX, ...HAZARD_FX[this.arena]]) this.load.image(arenaFxKey(n), arenaAssetUrl(this.arena, `fx/${n}.png`));
     }
-    for (const k of BOSS_KINDS) { const m = this.cache.json.get(bossManifestKey(k)) as BossManifest; this.load.spritesheet(bossSheetKey(k), bossSheetUrl(k), { frameWidth: m.frame_width, frameHeight: m.frame_height, endFrame: m.frames - 1 }); }
+    for (const k of BOSS_KINDS) for (const v of BOSS_VIEWS) this.load.atlas(bossSheetKey(k, v), bossSheetUrl(k, v), bossAtlasUrl(k, v));
     if (this.plan.has('kaiForms')) for (const dir of KAI_DIRS) for (const clip of [...KAI_F1_CLIPS, ...KAI_KIT_CLIPS, ...FLY_CLIPS, ...KAI_AIR_CLIPS] as const) {
       const m = f1[dir], a = m.animations[clip as keyof typeof m.animations] as KaiClipInfo | undefined; if (!a) continue;
       this.load.spritesheet(kaiTextureKey(dir, clip, 'f1'), kaiSheetUrl(dir, a, 'f1'), { frameWidth: a.frame_width ?? m.frame_width, frameHeight: a.frame_height ?? m.frame_height, endFrame: a.frames - 1 });

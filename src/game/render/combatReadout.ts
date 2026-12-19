@@ -50,7 +50,7 @@ export class CombatReadout {
     for (const e of list) {
       if (drawn >= MAX_BARS) break; const boss = isBoss(e.kind) && !e.part, elite = !boss && this.elite(e), lh = this.lastHit.get(e.id);
       let a = 1; if (!elite && !boss) { if (lh === undefined) continue; const idle = this.clock - lh; if (idle > BAR_FADE_AFTER) continue; a = idle > BAR_FADE_AFTER - 0.6 ? (BAR_FADE_AFTER - idle) / 0.6 : 1; }
-      const w = boss ? 76 : elite ? 40 : 26, h = boss ? 6 : elite ? 5 : 3, x = Math.round(e.x - w / 2), y = Math.round(e.y - e.radius * 2.15 - (boss ? 24 : 10)), f = Math.max(0, Math.min(1, e.hp / e.maxHp));
+      const w = boss ? 76 : elite ? 40 : 26, h = boss ? 6 : elite ? 5 : 3, x = Math.round(e.x - w / 2), y = Math.round(e.kind === 'warden' || e.kind === 'seraph' ? e.y - 152 : e.y - e.radius * 2.15 - (boss ? 24 : 10)), f = Math.max(0, Math.min(1, e.hp / e.maxHp));
       const prev = this.shown.get(e.id) ?? f, cur = prev + (f - prev) * Math.min(1, dtSec * 12); this.shown.set(e.id, cur);
       g.fillStyle(0x05090f, 0.78 * a).fillRect(x - 1, y - 1, w + 2, h + 2);
       if (cur > f) g.fillStyle(0xffffff, 0.55 * a).fillRect(x, y, Math.max(1, Math.round(w * cur)), h);   // the chunk you just took drains out white

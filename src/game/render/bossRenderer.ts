@@ -10,24 +10,27 @@ import { groundDy, type BossKind } from '../../content/enemies';
 import { FxPool } from './fxPool';
 import { enemyFxKey } from './enemyRenderer';
 import { vfxKey } from './fxPool';
+import { pickView, type EnemyView } from '../../presentation/rush/enemyMotion';
+import { bossDeathFrame, pickBossFrame, type BossManifest } from '../../presentation/rush/bossMotion';
 
-/** B08 boss art: 16-frame ImageGen pose flipbooks (4x4 grid, east-facing, mirrored for west). Frame meaning comes from the sheet manifest's `named` map. All hostile areas are drawn from the sim's own hazards/timeline. */
+/** Boss art: 32 ImageGen poses in each of three views, one packed atlas per view (scripts/build-boss-motion.py); `bossMotion.ts` picks the pose. All hostile areas are drawn from the sim's own hazards/timeline. */
 export const BOSS_KINDS: BossKind[] = ['warden', 'seraph'];
-import { B17_NAMES, SERAPH_DEATH_S } from './bossPresentation';
+import { B17_NAMES, SERAPH_DEATH_S, WARDEN_DEATH_S } from './bossPresentation';
 export { B17_NAMES, SERAPH_DEATH_S };
 const b17 = (n: (typeof B17_NAMES)[number]) => bossFxKey('b17/' + n);
 export const BOSS_FX_NAMES = ['cone-warn', 'cone-strike', 'rupture-burst', 'rupture-crater', 'shock-ring', 'boss-burst', 'warning-glyph', 'emblem-warden', 'prism-bolt', 'prism-hit', 'orb-bolt', 'blink-sigil', 'blink-flash', 'shield-block', 'aura-ring', 'emblem-seraph', ...B17_NAMES.map(n => 'b17/' + n)] as const;
-export const bossSheetKey = (k: BossKind) => `boss-sheet-${k}`;
-export const bossSheetUrl = (k: BossKind) => `/art/bosses/${k}.png`;
+export const bossSheetKey = (k: BossKind, v: EnemyView) => `boss-sheet-${k}-${v}`;
+export const BOSS_VIEWS: EnemyView[] = ['east', 'south', 'north'];
+export const bossSheetUrl = (k: BossKind, v: EnemyView) => `/art/bosses/${k}-${v}.webp`;
+export const bossAtlasUrl = (k: BossKind, v: EnemyView) => `/art/bosses/${k}-${v}.json`;
 export const bossManifestKey = (k: BossKind) => `boss-manifest-${k}`;
 export const bossManifestUrl = (k: BossKind) => `/art/bosses/${k}.json`;
 export const bossFxKey = (n: string) => `boss-fx-${n}`;
 export const bossFxUrl = (n: string) => `/art/bosses/fx/${n}.png`;
-export interface BossManifest { frame_width: number; frame_height: number; origin_px: [number, number]; frames: number; fps: number; columns?: number; clips: Record<string, number[]>; named: Record<string, number | number[]> }
 const SCALE = 0.5;
 const TELE_DEPTH = 5.6;
 
-interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; life: number; kind: BossKind; baseY: number; x: number; marks: number; clock: number }
+interface Ghost { spr: Phaser.GameObjects.Sprite; view: EnemyView; age: number; life: number; kind: BossKind; baseY: number; x: number; marks: number; clock: number }
 const PURPLE = 0xb08cff, CRIMSON = 0xff3a6e, DUST = 0x7a5a6a;   // hostile dust is a muddy mauve, never Kai's cyan / gold
 
 export class BossRenderer {
@@ -36,7 +39,7 @@ export class BossRenderer {
   private glow: Phaser.GameObjects.Sprite | null = null;
   private spriteKind: BossKind | null = null;
   private bossId = 0;
-  private t = 0; private hp = 0; private flash = 0; private face: 1 | -1 = 1;
+  private t = 0; private hp = 0; private flash = 0; private face: 1 | -1 = 1; private view: EnemyView = 'east'; private hurtT = 0; private hurtWait = 0;
   private ghost: Ghost | null = null;
   private readonly imgs: Phaser.GameObjects.Image[] = [];
   private used = 0;
@@ -44,7 +47,7 @@ export class BossRenderer {
   private craters: { img: Phaser.GameObjects.Image; age: number }[] = [];
   private lastEventId = 0;
   private phaseGlow: Phaser.GameObjects.Sprite | null = null; private exposedGlow: Phaser.GameObjects.Sprite | null = null; private halo: Phaser.GameObjects.Image | null = null; private orbit: Phaser.GameObjects.Image[] = [];
-  private dmgOverlay: Phaser.GameObjects.Image | null = null; private coreCrack: Phaser.GameObjects.Image | null = null;
+  private coreCrack: Phaser.GameObjects.Image | null = null;
   private prevMode = ''; private modeLen = 1; private strikeT = 0;
   private dmgLevel = 0; private recoil = 0; private leakClock = 0;
   private introMarks = new Set<number>(); private clockA = 0; private clockB = 0;
@@ -56,10 +59,10 @@ export class BossRenderer {
   /** QA: whether the boss sprite exists, how many telegraph images are in use, pooled fx and crater decals. */
   stats() { return { boss: this.sprite?.visible ? 1 : 0, tele: this.used, fx: this.pool.count, craters: this.craters.length, ghost: this.ghost ? 1 : 0 }; }
 
-  private frameIdx(k: BossKind, name: string, i = 0): number { const v = this.manifests[k].named[name]; return Array.isArray(v) ? v[Math.min(i, v.length - 1)] : (v ?? 0); }
+  private pose(s: Phaser.GameObjects.Sprite, k: BossKind, v: EnemyView, frame: number) { return s.setTexture(bossSheetKey(k, v), String(frame)).setFlipX(v === 'east' && this.face < 0); }
   private sheetSprite(k: BossKind) {
     const m = this.manifests[k];
-    return this.scene.add.sprite(0, 0, bossSheetKey(k), 0).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE);
+    return this.scene.add.sprite(0, 0, bossSheetKey(k, 'east'), '0').setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE);
   }
   private img(key: string): Phaser.GameObjects.Image {
     let i = this.imgs[this.used]; if (!i) { i = this.scene.add.image(0, 0, key); this.imgs.push(i); }
@@ -203,7 +206,7 @@ export class BossRenderer {
   private drawStates(state: GameState, e: Enemy, spr: Phaser.GameObjects.Sprite, frame: number, dt: number, reduced: boolean, feetY: number, hover: number) {
     const k = e.kind as BossKind, ai = e.ai!, def = BOSSES[k], pool = this.pool, rnd = Math.random, p2 = ai.phase === 2, t = this.t;
     const glowOf = (cur: Phaser.GameObjects.Sprite | null) => cur ?? this.sheetSprite(k).setBlendMode(Phaser.BlendModes.ADD);
-    const place = (g: Phaser.GameObjects.Sprite, tint: number, a: number) => g.setVisible(true).setFrame(frame).setFlipX(this.face < 0).setTint(tint).setPosition(spr.x, spr.y).setScale(spr.scaleX, spr.scaleY).setDepth(spr.depth + 0.02).setAlpha(a * spr.alpha);
+    const place = (g: Phaser.GameObjects.Sprite, tint: number, a: number) => this.pose(g, k, this.view, frame).setVisible(true).setTint(tint).setPosition(spr.x, spr.y).setScale(spr.scaleX, spr.scaleY).setDepth(spr.depth + 0.02).setAlpha(a * spr.alpha);
     if (p2 && e.mode !== 'blink') { this.phaseGlow = glowOf(this.phaseGlow); place(this.phaseGlow, k === 'warden' ? 0xff2a4a : PURPLE, reduced ? 0.2 : 0.15 + 0.1 * Math.sin(t * 3.2)); } else this.phaseGlow?.setVisible(false);
     if (ai.exposed && e.mode !== 'blink') {
       this.exposedGlow = glowOf(this.exposedGlow); place(this.exposedGlow, 0xfff0f8, reduced ? 0.18 : 0.12 + 0.12 * Math.sin(t * 9));
@@ -259,18 +262,13 @@ export class BossRenderer {
     void state;
   }
 
-  /** B21.4: ImageGen crack overlay fitted to the Warden's frame (drawn with the sprite's own origin and scale) and the Seraph's glowing core crack; level comes from the real HP/phase. */
-  private damageArt(k: BossKind, spr: Phaser.GameObjects.Sprite, e: Enemy, y: number, alpha: number) {
-    const lvl = this.dmgLevel, key = b21Key('dmg', lvl >= 3 ? 'crack_l3' : lvl === 2 ? 'crack_l2' : 'crack_l1');
-    if (k === 'warden' && lvl >= 1 && this.scene.textures.exists(key)) {
-      this.dmgOverlay ??= this.scene.add.image(0, 0, key);
-      this.dmgOverlay.setTexture(key).setVisible(true).setOrigin(218 / 436, 351 / 439).setScale(spr.scaleX * (this.face < 0 ? -1 : 1), spr.scaleY).setRotation(spr.rotation).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.02).setAlpha(alpha * (lvl === 1 ? 0.55 : 0.85));
-    } else this.dmgOverlay?.setVisible(false);
-    const ck = b21Key('dmg', 'core_crack');
-    if (k === 'seraph' && lvl >= 2 && this.scene.textures.exists(ck)) {
-      this.coreCrack ??= this.scene.add.image(0, 0, ck).setBlendMode(Phaser.BlendModes.ADD);
-      this.coreCrack.setVisible(true).setPosition(e.x, y - 42).setScale(0.55 + 0.05 * Math.sin(this.t * 6)).setDepth(spr.depth + 0.02).setAlpha(alpha * (lvl === 3 ? 0.85 : 0.5));
-    } else this.coreCrack?.setVisible(false);
+  /** The body's real HP as a glowing crack on the chest core, placed by the sheet's own core point of this pose; from behind it shows as light leaking along the spine. */
+  private damageArt(k: BossKind, spr: Phaser.GameObjects.Sprite, frame: number, alpha: number) {
+    const lvl = this.dmgLevel, key = b21Key('dmg', 'core_crack');
+    if (lvl < (k === 'warden' ? 1 : 2) || !this.scene.textures.exists(key)) { this.coreCrack?.setVisible(false); return; }
+    const [cx, cy] = this.manifests[k].core[this.view][frame], warden = k === 'warden', back = this.view === 'north' ? 0.6 : 1;
+    this.coreCrack ??= this.scene.add.image(0, 0, key).setBlendMode(Phaser.BlendModes.ADD);
+    this.coreCrack.setVisible(true).setTint(warden ? CRIMSON : 0xffffff).setPosition(spr.x + cx * spr.scaleX * (spr.flipX ? -1 : 1), spr.y + cy * spr.scaleY).setScale((warden ? 0.5 + lvl * 0.14 : 0.55) * back + 0.05 * Math.sin(this.t * 6)).setDepth(spr.depth + 0.02).setAlpha(alpha * [0, 0.45, 0.6, 0.85][lvl]);
   }
   private addCrater(x: number, y: number, s: number) {
     if (this.craters.length >= 14) { const o = this.craters.shift()!; o.img.destroy(); }
@@ -280,9 +278,9 @@ export class BossRenderer {
     this.ghost?.spr.destroy();
     const def = BOSSES[k], feetY = y + groundDy(def.radius);
     const base = Math.round(feetY + (k === 'seraph' ? -10 : 0));
-    const spr = this.sheetSprite(k).setFrame(this.frameIdx(k, 'death', 0)).setFlipX(this.face < 0).setDepth(6.4).setPosition(Math.round(x), base);
+    const spr = this.pose(this.sheetSprite(k), k, this.view, bossDeathFrame(k, this.manifests[k], 0)).setDepth(6.4).setPosition(Math.round(x), base);
     // the Seraph's finale is staged longer than its sim death timer: nothing in the sim waits for it (the scene holds the victory screen for it)
-    this.ghost = { spr, age: 0, life: k === 'seraph' ? SERAPH_DEATH_S : def.deathT, kind: k, baseY: base, x: Math.round(x), marks: 0, clock: 0 };
+    this.ghost = { spr, view: this.view, age: 0, life: k === 'seraph' ? SERAPH_DEATH_S : WARDEN_DEATH_S, kind: k, baseY: base, x: Math.round(x), marks: 0, clock: 0 };
     const w = this.texW(bossFxKey('shock-ring'));
     if (k === 'warden') this.pool.spawn({ key: bossFxKey('boss-burst'), x, y: y - 40, depth: 10.4, life: 0.5, s0: 0.5, s1: 1.1, a0: 1, a1: 0 });
     else this.pool.spawn({ key: bossFxKey('shock-ring'), x, y: y + 12, depth: 10, life: 0.6, s0: 0.2, s1: 120 / w, a0: 0.7, a1: 0, tint: PURPLE });
@@ -299,13 +297,13 @@ export class BossRenderer {
     this.drawHazards(state);
     for (let i = this.used; i < this.imgs.length; i++) this.imgs[i].setVisible(false);
     if (this.ghost) {
-      const g = this.ghost; g.age += dt; const u = g.age / g.life, n = (this.manifests[g.kind].named.death as number[]);
+      const g = this.ghost; g.age += dt; const u = g.age / g.life;
       if (u >= 1) { g.spr.destroy(); this.ghost = null; }
       else {
-        this.deathScript(g, u, dt, reduced);
-        const frame = g.kind === 'seraph' ? n[u < 0.34 ? 0 : u < 0.55 ? 1 : 2] : n[Math.min(n.length - 1, Math.floor(u * n.length))];   // Seraph: figure shatters (implosion) -> burst star held (suspension) -> shards on the floor (dissolve)
-        const fade = g.kind === 'seraph' ? (u < 0.55 ? 1 : 1 - (u - 0.55) / 0.4) : (u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);
-        g.spr.setFrame(frame).setAlpha(Math.max(0, fade));
+        this.deathScript(g, g.kind === 'warden' ? Math.min(1, g.age / BOSSES.warden.deathT) : u, dt, reduced);
+        const frame = bossDeathFrame(g.kind, this.manifests[g.kind], u);
+        const fade = g.kind === 'seraph' ? (u < 0.72 ? 1 : 1 - (u - 0.72) / 0.28) : (u < 0.88 ? 1 : 1 - (u - 0.88) / 0.12);
+        g.spr.setFrame(String(frame)).setAlpha(Math.max(0, fade));
         applyFlash(g.spr, u < 0.1 && g.kind === 'warden' ? 1 - u / 0.1 : 0);
       }
     }
@@ -317,7 +315,8 @@ export class BossRenderer {
     const k = e.kind as BossKind, ai = e.ai!, def = BOSSES[k], m = this.manifests[k], p = state.player;
     if (!this.sprite || this.spriteKind !== k || this.bossId !== e.id) { this.sprite?.destroy(); this.glow?.destroy(); this.clearExtras(); this.sprite = this.sheetSprite(k); this.glow = this.sheetSprite(k).setBlendMode(Phaser.BlendModes.ADD).setVisible(false); this.spriteKind = k; this.bossId = e.id; this.hp = e.hp; this.dmgLevel = 0; this.t = 0; this.face = p.x >= e.x ? 1 : -1; }
     const spr = this.sprite; this.t += dt;
-    if (e.hp < this.hp) { this.flash = 0.05; this.recoil = 0.14; } this.hp = e.hp; this.flash = Math.max(0, this.flash - dt); this.recoil = Math.max(0, this.recoil - dt);
+    this.hurtT = Math.max(0, this.hurtT - dt); this.hurtWait = Math.max(0, this.hurtWait - dt);
+    if (e.hp < this.hp) { this.flash = 0.05; this.recoil = 0.14; if (this.hurtWait <= 0) { this.hurtT = 0.16; this.hurtWait = 1.4; } } this.hp = e.hp; this.flash = Math.max(0, this.flash - dt); this.recoil = Math.max(0, this.recoil - dt);
     const lvl = bossDamageLevel(e.hp / e.maxHp, ai.phase === 2 ? 2 : 1);   // B21.4: the body wears its real HP/phase: darker scorched plates, then heat leaking from the cracks
     if (lvl > this.dmgLevel) {
       this.dmgLevel = lvl;
@@ -361,21 +360,13 @@ export class BossRenderer {
         }
       }
     }
-    const fx = e.mode === 'move' || e.mode === 'recover' || e.mode === 'intro' || e.mode === 'phase' ? p.x - e.x : e.aimX;
-    if (Math.abs(fx) > (e.mode === 'move' ? 14 : 0.15)) this.face = fx >= 0 ? 1 : -1;
-    const walk = this.frameIdx(k, 'move', Math.floor(this.t * m.fps * (k === 'warden' ? 1 : 1.4)) % 4);
-    let name = ''; let frame = walk;
-    const atk = ai.atk;
-    if (e.mode === 'intro') { const into = def.intro - e.modeT; frame = k === 'warden' ? (into < 1.6 ? walk : this.frameIdx(k, 'roar')) : (into < 0.9 ? walk : this.frameIdx(k, 'phase')); }
-    else if (e.mode === 'phase') frame = this.frameIdx(k, k === 'warden' ? 'roar' : 'phase');
-    else if (e.mode === 'recover') frame = this.frameIdx(k, 'recover');
-    else if (e.mode === 'windup' || e.mode === 'strike') {
-      const w = e.mode === 'windup';
-      if (k === 'warden') name = atk === 'rupture' ? (w ? 'rupture_windup' : 'rupture_release') : atk === 'sweep' ? (w ? 'sweep_windup' : 'sweep_strike') : (w ? 'charge_windup' : 'charge_strike');
-      else name = atk === 'volley' || atk === 'blink_volley' ? (w ? (atk === 'blink_volley' && e.modeT > SERAPH.blink.volleyWindup - 0.14 ? 'blink_in' : 'volley_windup') : 'volley_release') : atk === 'blink' ? 'blink_out' : (w ? 'ring_windup' : 'ring_release');
-      frame = this.frameIdx(k, name);
-    } else if (e.mode === 'move' && this.flash > 0) frame = this.frameIdx(k, 'hurt');
-    spr.setFrame(frame).setFlipX(this.face < 0).setScale(SCALE);
+    const facing = e.mode === 'move' || e.mode === 'intro' || e.mode === 'phase', fx = facing ? p.x - e.x : e.aimX;
+    if (e.mode !== 'recover' && Math.abs(fx) > (e.mode === 'move' ? 14 : 0.15)) this.face = fx >= 0 ? 1 : -1;
+    const dx = facing ? p.x - e.x : e.aimX, dy = facing ? p.y - e.y : e.aimY; if (e.mode !== 'recover') this.view = pickView(this.view, dx, dy);
+    if (e.mode !== this.prevMode) { this.prevMode = e.mode; this.modeLen = Math.max(0.05, e.modeT); this.strikeT = 0; } this.strikeT += dt;
+    const atk = ai.atk, prog = e.mode === 'windup' ? 1 - e.modeT / this.modeLen : 0;
+    const frame = pickBossFrame(k, m, { mode: e.mode, atk, prog, age: this.strikeT, left: e.modeT, into: def.intro - e.modeT, walkT: this.t, hurt: this.hurtT });
+    this.pose(spr, k, this.view, frame).setScale(SCALE);
     const feetY = e.y + groundDy(e.radius);
     let hover = 0, alpha = 1;
     if (k === 'seraph') {
@@ -385,19 +376,18 @@ export class BossRenderer {
       else if (e.mode === 'windup' && atk === 'blink') alpha = 1 - 0.7 * (1 - e.modeT / SERAPH.blink.windup);
     }
     const shake = (e.mode === 'windup' && k === 'warden' ? Math.sin(this.t * 55) * (0.5 + (1 - e.modeT / Math.max(0.01, WARDEN.rupture.windup)) * 0.8) : 0) * (reduced ? 0 : 1);
-    if (e.mode !== this.prevMode) { this.prevMode = e.mode; this.modeLen = Math.max(0.05, e.modeT); this.strikeT = 0; } this.strikeT += dt;
-    const prog = e.mode === 'windup' ? 1 - e.modeT / this.modeLen : 0, fs = this.face < 0 ? -1 : 1;
-    let act = { rot: 0, dy: 0, sx: 1, sy: 1 };   // B21.4: attack-specific body acting for the Warden (weight shift, torso swing, brace), never moving the simulated body
+    const fs = this.view !== 'east' ? 0 : this.face < 0 ? -1 : 1;
+    let act = { rot: 0, dy: 0, sx: 1, sy: 1 };   // weight on top of the drawn poses (squash, brace, a slight turn in profile), never moving the simulated body
     if (k === 'warden' && !reduced) {
       const rel = Math.max(0, 1 - this.strikeT / 0.22);
-      if (atk === 'rupture') act = e.mode === 'windup' ? { rot: 0, dy: -9 * prog * prog, sx: 1 - 0.03 * prog, sy: 1 + 0.04 * prog } : e.mode === 'strike' ? { rot: 0, dy: 4 * rel, sx: 1 + 0.07 * rel, sy: 1 - 0.09 * rel } : act;
-      else if (atk === 'sweep') act = e.mode === 'windup' ? { rot: -0.1 * fs * prog, dy: 0, sx: 1, sy: 1 } : e.mode === 'strike' ? { rot: 0.14 * fs * rel, dy: 0, sx: 1 + 0.03 * rel, sy: 1 } : act;
-      else act = e.mode === 'windup' ? { rot: -0.09 * fs * prog, dy: 2 * prog, sx: 1 + 0.04 * prog, sy: 1 - 0.05 * prog } : e.mode === 'strike' ? { rot: 0.1 * fs, dy: 0, sx: 1.04, sy: 0.97 } : act;
-      if (e.mode === 'recover') act = { rot: 0.03 * fs, dy: 2, sx: 1.01, sy: 0.965 };   // guard dropped: the whole body slumps
+      if (atk === 'rupture') act = e.mode === 'windup' ? { rot: 0, dy: -4 * prog * prog, sx: 1 - 0.02 * prog, sy: 1 + 0.03 * prog } : e.mode === 'strike' ? { rot: 0, dy: 4 * rel, sx: 1 + 0.07 * rel, sy: 1 - 0.09 * rel } : act;
+      else if (atk === 'sweep') act = e.mode === 'windup' ? { rot: -0.06 * fs * prog, dy: 0, sx: 1, sy: 1 } : e.mode === 'strike' ? { rot: 0.07 * fs * rel, dy: 0, sx: 1 + 0.03 * rel, sy: 1 } : act;
+      else act = e.mode === 'windup' ? { rot: -0.04 * fs * prog, dy: 2 * prog, sx: 1 + 0.04 * prog, sy: 1 - 0.05 * prog } : e.mode === 'strike' ? { rot: 0.04 * fs, dy: 0, sx: 1.04, sy: 0.97 } : act;
+      if (e.mode === 'recover') act = { rot: 0, dy: 1, sx: 1.01, sy: 0.985 + 0.012 * Math.sin(this.t * 7) };   // guard dropped: the slumped body heaves for breath
     }
     const lean = reduced ? 0 : Math.sin((this.recoil / 0.14) * Math.PI) * 3 * (k === 'warden' ? 0.6 : 1.2) * (p.x >= e.x ? -1 : 1);
     spr.setPosition(Math.round(e.x + shake + lean), Math.round(feetY + hover + act.dy)).setDepth(6.2 + (feetY / 1600) * 1.8).setAlpha(alpha).setRotation(act.rot).setScale(spr.scaleX * act.sx, spr.scaleY * act.sy);
-    this.damageArt(k, spr, e, feetY + hover, alpha);
+    this.damageArt(k, spr, frame, alpha);
     const tints = k === 'warden' ? [0xffffff, 0xf2e6e0, 0xe0c8c4, 0xd2b0ac] : [0xffffff, 0xf4eeff, 0xe6dcf6, 0xd8c8f0];
     spr.tintMode = Phaser.TintModes.MULTIPLY; spr.setTint(tints[this.dmgLevel]);
     if (this.dmgLevel >= 2 && !reduced && dt > 0 && e.mode !== 'blink') {
@@ -421,7 +411,7 @@ export class BossRenderer {
       }
     }
     // hit feedback on a large body: a short additive brighten over the same frame (a full white fill would erase the silhouette and the telegraph pose)
-    if (this.glow) this.glow.setVisible(this.flash > 0 && !reduced).setFrame(frame).setFlipX(this.face < 0).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.01).setAlpha(0.28);
+    if (this.glow) this.pose(this.glow, k, this.view, frame).setVisible(this.flash > 0 && !reduced).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.01).setAlpha(0.28);
     this.drawStates(state, e, spr, frame, dt, reduced, feetY, hover);
     this.drawAttackTele(state, e, ai, feetY, k);
   }
@@ -475,7 +465,7 @@ export class BossRenderer {
     }
   }
 
-  private clearExtras() { for (const o of [this.phaseGlow, this.exposedGlow, this.halo, this.dmgOverlay, this.coreCrack, ...this.orbit]) o?.destroy(); this.dmgOverlay = this.coreCrack = null; this.phaseGlow = this.exposedGlow = null; this.halo = null; this.orbit = []; this.introMarks.clear(); }
+  private clearExtras() { for (const o of [this.phaseGlow, this.exposedGlow, this.halo, this.coreCrack, ...this.orbit]) o?.destroy(); this.coreCrack = null; this.phaseGlow = this.exposedGlow = null; this.halo = null; this.orbit = []; this.introMarks.clear(); }
   destroy() {
     this.clearExtras();
     this.sprite?.destroy(); this.glow?.destroy(); this.ghost?.spr.destroy(); for (const i of this.imgs) i.destroy(); for (const c of this.craters) c.img.destroy();

@@ -1,42 +1,479 @@
 {
- "schema": "kyntraze.boss-anim/1",
- "boss": "warden",
- "frame_width": 436,
- "frame_height": 439,
+ "schema": "kyntraze.boss-anim/2",
+ "enemy": "warden",
+ "frame_width": 466,
+ "frame_height": 422,
  "origin_px": [
-  218,
-  351
+  233,
+  418
  ],
- "frames": 16,
- "fps": 5,
+ "frames": 32,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "fps": 8,
  "clips": {
+  "idle": [
+   0
+  ],
   "move": [
    0,
    1,
    2,
-   3
+   3,
+   4,
+   5,
+   6,
+   7
   ]
  },
  "named": {
-  "rupture_windup": 4,
-  "rupture_release": 5,
-  "sweep_windup": 6,
-  "sweep_strike": 7,
-  "charge_windup": 8,
-  "charge_strike": 9,
-  "recover": 10,
-  "hurt": 11,
-  "roar": 12,
-  "death": [
-   13,
+  "rupture_windup": [
+   8,
+   9,
+   10
+  ],
+  "rupture_release": [
+   11,
+   12
+  ],
+  "recover": 13,
+  "roar": [
    14,
    15
+  ],
+  "sweep_windup": [
+   16,
+   17
+  ],
+  "sweep_strike": [
+   18,
+   19
+  ],
+  "charge_windup": 20,
+  "charge_strike": [
+   21,
+   22
+  ],
+  "hurt": 23,
+  "death": [
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31
   ]
  },
- "facing": "east (mirrored for west)",
+ "core": {
+  "east": [
+   [
+    13,
+    -184
+   ],
+   [
+    13,
+    -174
+   ],
+   [
+    13,
+    -174
+   ],
+   [
+    7,
+    -188
+   ],
+   [
+    4,
+    -192
+   ],
+   [
+    9,
+    -172
+   ],
+   [
+    18,
+    -181
+   ],
+   [
+    15,
+    -184
+   ],
+   [
+    0,
+    -200
+   ],
+   [
+    0,
+    -214
+   ],
+   [
+    -23,
+    -252
+   ],
+   [
+    -1,
+    -174
+   ],
+   [
+    10,
+    -177
+   ],
+   [
+    8,
+    -181
+   ],
+   [
+    4,
+    -188
+   ],
+   [
+    -4,
+    -221
+   ],
+   [
+    16,
+    -176
+   ],
+   [
+    8,
+    -184
+   ],
+   [
+    7,
+    -176
+   ],
+   [
+    11,
+    -158
+   ],
+   [
+    7,
+    -158
+   ],
+   [
+    62,
+    -160
+   ],
+   [
+    26,
+    -156
+   ],
+   [
+    10,
+    -178
+   ],
+   [
+    1,
+    -196
+   ],
+   [
+    3,
+    -180
+   ],
+   [
+    0,
+    -154
+   ],
+   [
+    8,
+    -145
+   ],
+   [
+    21,
+    -187
+   ],
+   [
+    1,
+    -164
+   ],
+   [
+    15,
+    -102
+   ],
+   [
+    41,
+    -80
+   ]
+  ],
+  "south": [
+   [
+    13,
+    -187
+   ],
+   [
+    12,
+    -174
+   ],
+   [
+    13,
+    -181
+   ],
+   [
+    5,
+    -188
+   ],
+   [
+    3,
+    -184
+   ],
+   [
+    7,
+    -171
+   ],
+   [
+    5,
+    -182
+   ],
+   [
+    1,
+    -190
+   ],
+   [
+    7,
+    -185
+   ],
+   [
+    -6,
+    -186
+   ],
+   [
+    -15,
+    -225
+   ],
+   [
+    27,
+    -171
+   ],
+   [
+    24,
+    -171
+   ],
+   [
+    -1,
+    -178
+   ],
+   [
+    -8,
+    -175
+   ],
+   [
+    -5,
+    -197
+   ],
+   [
+    15,
+    -188
+   ],
+   [
+    -4,
+    -185
+   ],
+   [
+    1,
+    -180
+   ],
+   [
+    -11,
+    -171
+   ],
+   [
+    5,
+    -148
+   ],
+   [
+    -3,
+    -175
+   ],
+   [
+    -9,
+    -174
+   ],
+   [
+    -3,
+    -193
+   ],
+   [
+    8,
+    -182
+   ],
+   [
+    5,
+    -172
+   ],
+   [
+    22,
+    -155
+   ],
+   [
+    11,
+    -150
+   ],
+   [
+    9,
+    -174
+   ],
+   [
+    2,
+    -135
+   ],
+   [
+    7,
+    -123
+   ],
+   [
+    21,
+    -75
+   ]
+  ],
+  "north": [
+   [
+    4,
+    -180
+   ],
+   [
+    4,
+    -177
+   ],
+   [
+    1,
+    -179
+   ],
+   [
+    5,
+    -190
+   ],
+   [
+    10,
+    -180
+   ],
+   [
+    4,
+    -176
+   ],
+   [
+    12,
+    -177
+   ],
+   [
+    12,
+    -191
+   ],
+   [
+    17,
+    -174
+   ],
+   [
+    8,
+    -180
+   ],
+   [
+    13,
+    -227
+   ],
+   [
+    -13,
+    -152
+   ],
+   [
+    -17,
+    -149
+   ],
+   [
+    -2,
+    -161
+   ],
+   [
+    6,
+    -174
+   ],
+   [
+    1,
+    -194
+   ],
+   [
+    15,
+    -180
+   ],
+   [
+    11,
+    -182
+   ],
+   [
+    -22,
+    -177
+   ],
+   [
+    -33,
+    -178
+   ],
+   [
+    1,
+    -151
+   ],
+   [
+    12,
+    -163
+   ],
+   [
+    3,
+    -168
+   ],
+   [
+    26,
+    -188
+   ],
+   [
+    0,
+    -188
+   ],
+   [
+    11,
+    -179
+   ],
+   [
+    15,
+    -164
+   ],
+   [
+    -8,
+    -157
+   ],
+   [
+    0,
+    -174
+   ],
+   [
+    -4,
+    -154
+   ],
+   [
+    -5,
+    -136
+   ],
+   [
+    -24,
+    -94
+   ]
+  ]
+ },
+ "facing": "east mirrored for west; south toward the camera; north away",
  "source": [
-  "art/bosses/source/warden-a.png",
-  "art/bosses/source/warden-b.png"
- ],
- "columns": 4
+  "art/bosses/motion/warden-east-move.png",
+  "art/bosses/motion/warden-east-atk1.png",
+  "art/bosses/motion/warden-east-atk2.png",
+  "art/bosses/motion/warden-east-death.png",
+  "art/bosses/motion/warden-south-move.png",
+  "art/bosses/motion/warden-south-atk1.png",
+  "art/bosses/motion/warden-south-atk2.png",
+  "art/bosses/motion/warden-south-death.png",
+  "art/bosses/motion/warden-north-move.png",
+  "art/bosses/motion/warden-north-atk1.png",
+  "art/bosses/motion/warden-north-atk2.png",
+  "art/bosses/motion/warden-north-death.png"
+ ]
 }
