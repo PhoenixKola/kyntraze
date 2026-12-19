@@ -1,6 +1,7 @@
 /** Fracture Convergence online module. It claims only the `/convergence` path of the shared HTTP server (Rush keeps `/`, Legends keeps `/legends`) and
  * has its own protocol, rooms, tokens, caps and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be
  * wss://. Rooms live in memory only: a server restart ends every table. No accounts, no ranked ladder, no rewards. */
+import { guard, ROOM_FAULT } from '../guard';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { RULES } from '../../convergence/core/match';
@@ -154,7 +155,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
 
   const reap = setInterval(() => {
     const t = now();
-    for (const room of [...rooms.values()]) {
+    for (const room of [...rooms.values()]) guard('convergence room', () => {
       if (room.game && room.state === 'playing') { room.game.tick(); if (room.game.end) { room.state = 'over'; room.touched = t; } }
       room.humans.forEach((h, i) => {
         if (h && !h.conn && h.gone !== null && room.state !== 'playing' && t - h.gone >= (room.state === 'lobby' ? cfg.lobbyGone : cfg.tokenTtl)) {
@@ -165,10 +166,10 @@ export function createConvergence(o: ConvergenceOpts = {}) {
           tokens.delete(h.token);
         }
       });
-      if (!count(room) && room.state !== 'playing') { rooms.delete(room.code); continue; }
-      if (room.state === 'over' && !connected(room).length && t - room.touched > 30_000) { drop(room); continue; }
+      if (!count(room) && room.state !== 'playing') { rooms.delete(room.code); return; }
+      if (room.state === 'over' && !connected(room).length && t - room.touched > 30_000) { drop(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) drop(room);
-    }
+    }, () => { for (const h of room.humans) if (h?.conn) err(h.conn, 'bad_state', ROOM_FAULT); drop(room); });
     for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
   }, cfg.tick); reap.unref?.();
 

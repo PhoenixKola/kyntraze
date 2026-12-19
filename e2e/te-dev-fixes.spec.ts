@@ -23,7 +23,7 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`save data at ${w}
   await page.goto('/?qa=1'); await page.getByTestId('settings-button').click(); await page.getByTestId('settings-tab-data').click();
   const dir = shotDir(tag(), 'save'); await page.waitForTimeout(400); await page.screenshot({ path: join(dir, `data_${w}.png`) });
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-export').click()]);
-  const file = JSON.parse(readFileSync((await dl.path())!, 'utf8')); expect(file.save.best.score).toBe(4200); expect(dl.suggestedFilename()).toMatch(/^kyntraze-rush-.*\.json$/);
+  const file = JSON.parse(readFileSync((await dl.path())!, 'utf8')); expect(file.save.best.score).toBe(4200); expect(dl.suggestedFilename()).toMatch(/^kyntraze-save-.*\.json$/);
   const give = (o: unknown) => page.getByTestId('save-file').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) });
   await give({ hello: 1 }); await expect(page.getByTestId('save-note')).toContainText('not a Fracture Rush save');
   file.save.best.score = 9999; await give(file); await expect(page.getByTestId('save-replace')).toBeVisible();

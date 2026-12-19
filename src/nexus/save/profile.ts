@@ -31,7 +31,8 @@ export function parseProfile(text: string | null): NexusProfile | null {
     anchor: { space: id(a.space, d.anchor.space), id: id(a.id, d.anchor.id) }, welcomed: r.welcomed === true, lastQuick: isGameId(r.lastQuick) ? r.lastQuick : d.lastQuick,
     prefs: { hideFamiliar: p.hideFamiliar === true, textSpeed: p.textSpeed === 'fast' ? 'fast' : 'normal', showHints: p.showHints !== false } };
 }
-export const loadProfile = (kv: KV = browserKV(), key = profileKey()): NexusProfile => { try { return parseProfile(kv.getItem(key)) ?? blankProfile(); } catch { return blankProfile(); } };
-export function saveProfile(p: NexusProfile, kv: KV = browserKV(), key = profileKey()): boolean { try { kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; } }
-export function resetProfile(kv: KV = browserKV(), key = profileKey()): NexusProfile { try { kv.removeItem?.(key); } catch { /* storage blocked */ } return blankProfile(); }
+export const loadProfile = (kv: KV = browserKV(), key = profileKey()): NexusProfile => { try { return parseProfile(kv.getItem(key)) ?? parseProfile(kv.getItem(`${key}-bak`)) ?? blankProfile(); } catch { return blankProfile(); } };
+export function saveProfile(p: NexusProfile, kv: KV = browserKV(), key = profileKey()): boolean {
+  try { const prev = kv.getItem(key); if (prev && parseProfile(prev)) { try { kv.setItem(`${key}-bak`, prev); } catch { /* a failed backup must not block the profile itself */ } } kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; } }
+export function resetProfile(kv: KV = browserKV(), key = profileKey()): NexusProfile { try { kv.removeItem?.(key); kv.removeItem?.(`${key}-bak`); } catch { /* storage blocked */ } return blankProfile(); }
 export { GAME_IDS };

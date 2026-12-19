@@ -1,5 +1,6 @@
 /** KYNTRAZE co-op game server. Run: `node dist/server.mjs` (see docs/b22/SERVER.md). Env: PORT (2567), KYNT_DATA (results file), KYNT_ORIGINS (comma list of allowed browser origins), KYNT_MAX_ROOMS (100). Plain ws:// is for localhost and for a TLS-terminating reverse proxy; the public endpoint must be wss://. */
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { faults, guard } from './guard';
 import { randomBytes } from 'node:crypto';
 import { attachWs, type WsConn } from './ws';
 import { Room, newCode, ROOM_TIMING, type Player } from './room';
@@ -57,10 +58,11 @@ export function startServer(o: ServerOpts = {}) {
   const cv = createConvergence({ origins: o.origins, ...(o.convergence || {}), enabled: o.convergence !== false });
   const ar = createArena({ origins: o.origins, ...(o.arena || {}), enabled: o.arena !== false });
   const bs = createBeasts({ origins: o.origins, ...(o.beasts || {}), enabled: o.beasts !== false });
-  const http = createServer((req, res) => {
+  const http = createServer((req, res) => { if (!URL.canParse(req.url ?? '/', 'http://x')) { res.writeHead(400); res.end(); return; } guard('request', () => answer(req, res), () => { if (!res.headersSent) res.writeHead(500); res.end(); }); });
+  const answer = (req: IncomingMessage, res: ServerResponse) => {
     if (lg?.http(req, res) || cv.http(req, res) || bs.http(req, res) || ar.http(req, res)) return;
     const u = new URL(req.url ?? '/', 'http://x'); const cors = { 'Access-Control-Allow-Origin': o.origins?.length ? o.origins[0] : '*', 'Cache-Control': 'no-store' };
-    if (u.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json', ...cors }); res.end(JSON.stringify({ ok: true, v: PROTOCOL_VERSION, rooms: rooms.size, uptime: Math.floor((Date.now() - started) / 1000), results: store.size() })); return; }
+    if (u.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'application/json', ...cors }); res.end(JSON.stringify({ ok: true, v: PROTOCOL_VERSION, rooms: rooms.size, uptime: Math.floor((Date.now() - started) / 1000), results: store.size(), faults: faults.count })); return; }
     if (u.pathname === '/leaderboard') {
       const mode = u.searchParams.get('mode') ?? 'classic',
         party = u.searchParams.get('party') === '1' ? 1 : 2;
@@ -76,7 +78,7 @@ export function startServer(o: ServerOpts = {}) {
       return;
     }
     res.writeHead(404); res.end();
-  });
+  };
   const send = (c: WsConn, m: ServerMsg) => c.send(JSON.stringify(m));
   attachWs(http, (c, req) => {
     const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : '') || c.remote || 'unknown';
@@ -125,7 +127,7 @@ export function startServer(o: ServerOpts = {}) {
   lg?.attach(http); cv.attach(http); bs.attach(http); ar.attach(http);
   // a lobby nobody has spoken in for lobbyIdleMs is closed: its sockets, tokens and code all go (running and ended rooms end themselves)
   const reap = setInterval(() => {
-    for (const r of [...rooms.values()]) if (r.state === 'lobby') { r.idle += cfg.reap; if (r.idle > cfg.lobbyIdle) { for (const p of r.players) p.conn?.close(1000); drop(r); } }
+    for (const r of [...rooms.values()]) if (r.state === 'lobby') guard('lobby', () => { r.idle += cfg.reap; if (r.idle > cfg.lobbyIdle) { for (const p of r.players) p.conn?.close(1000); drop(r); } }, () => drop(r));
     const t = Date.now(); for (const [k, g] of guesses) if (g.lockedUntil < t && !g.fails.some(x => t - x < cfg.guessWindow)) guesses.delete(k);
   }, cfg.reap); reap.unref?.();
   return new Promise<{

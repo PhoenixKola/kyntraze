@@ -116,7 +116,7 @@ describe('Nexus profile', () => {
   });
   it('round-trips, resets only its own key and never touches game saves', () => {
     const kv = mem({ [RUSH]: '{"keep":1}', [TAC]: '{"keep":2}' }); const p = { ...blankProfile(), avatar: 'vex' as const, welcomed: true }; expect(saveProfile(p, kv, 'k')).toBe(true); expect(loadProfile(kv, 'k')).toEqual(p);
-    resetProfile(kv, 'k'); expect(kv.m.has('k')).toBe(false); expect(kv.m.get(RUSH)).toBe('{"keep":1}'); expect(kv.m.get(TAC)).toBe('{"keep":2}'); expect(kv.calls.filter(c => c.startsWith('set') || c.startsWith('remove')).every(c => c.endsWith(' k'))).toBe(true);
+    resetProfile(kv, 'k'); expect(kv.m.has('k')).toBe(false); expect(kv.m.get(RUSH)).toBe('{"keep":1}'); expect(kv.m.get(TAC)).toBe('{"keep":2}'); expect(kv.calls.filter(c => c.startsWith('set') || c.startsWith('remove')).every(c => / k(-bak)?$/.test(c))).toBe(true);
   });
 });
 

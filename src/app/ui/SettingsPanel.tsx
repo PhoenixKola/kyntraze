@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
-import { exportSaveFile, readSaveFile, storeSave, type GameSettings, type SaveV1, type VolumeKey } from '../../sim/SaveSystem';
+import type { Backup } from '../backup';
+import { type GameSettings, type SaveV1, type VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
 import { Emblem } from '../../ui/emblems';
 import '../../ui/settingsGlobal.css';
@@ -8,28 +9,30 @@ const TABS: [Tab, string, string, string][] = [['audio', 'Audio', 'sound', 'Volu
 /** Which games each option really reaches (verified against the code): the shared sound engine is used by the title, the Living Nexus, Rush, Tactics and Legends; Convergence, Beasts and Arena keep their own options. */
 const SCOPE = { sound: 'Title · Nexus · Rush · Tactics · Legends', nexusRush: 'Living Nexus · Rush', rush: 'Fracture Rush' } as const;
 interface Props { save: SaveV1; /** a run is being played: replacing the save would throw it away */ inRun?: boolean; settings: GameSettings; onChange: (settings: GameSettings) => void; onClose: () => void; /** global = opened from the title or the Living Nexus (franchise skin); rush = from Rush's own screens */ context?: 'global' | 'rush' }
-/** Download the Rush save, or replace it with a file after showing what the file holds. */
+const backup = () => import('../backup');
+/** Download every game's progress as one file, or replace it with a file after showing what the file holds. */
 function SaveData({ save, inRun }: { save: SaveV1; inRun: boolean }) {
-  const file = useRef<HTMLInputElement>(null), [found, setFound] = useState<SaveV1 | null>(null), [note, setNote] = useState('');
+  const file = useRef<HTMLInputElement>(null), [found, setFound] = useState<Backup | null>(null), [kept, setKept] = useState<string[]>([]), [note, setNote] = useState('');
   const ask = useRef<HTMLDivElement>(null);
+  useEffect(() => { void backup().then(b => setKept(b.kept())); }, []);
   useEffect(() => { if (found) ask.current?.scrollIntoView({ block: 'center' }); }, [found]);
   const sum = (s: SaveV1) => `${s.best ? `Best ${s.best.score.toLocaleString()}` : 'No recorded runs'} · ${(s.meta?.marks ?? 0).toLocaleString()} marks · ${s.meta?.owned.length ?? 0} unlocks`;
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([exportSaveFile(save)], { type: 'application/json' })), a = document.createElement('a');
-    a.href = url; a.download = `kyntraze-rush-${new Date().toISOString().slice(0, 10)}.json`; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setNote('Saved to your downloads.');
+  const download = async () => {
+    const { exportAll } = await backup(), url = URL.createObjectURL(new Blob([exportAll(save)], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = `kyntraze-save-${new Date().toISOString().slice(0, 10)}.json`; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); setNote('Saved to your downloads.');
   };
   const read = async (f: File | undefined) => {
     setFound(null); setNote(''); if (!f) return;
-    const r = readSaveFile(await f.text().catch(() => '')); if ('error' in r) setNote(r.error); else setFound(r.save);
+    const { readAll } = await backup(), r = readAll(await f.text().catch(() => '')); if ('error' in r) setNote(r.error); else { setFound(r); if (r.damaged.length) setNote(`Damaged in that file, so it stays as it is here: ${r.damaged.join(', ')}.`); }
   };
-  const replace = () => { if (!found) return; if (storeSave(found)) window.location.reload(); else setNote('The browser refused to write the save, so nothing changed.'); };
+  const replace = () => { if (!found) return; const bad = found.apply(); if (!bad.length) window.location.reload(); else { setFound(null); setNote(`The browser refused to write: ${bad.join(', ')}.`); } };
   return <>
-    <p className="ks-note"><b className="ks-scope">{SCOPE.rush}</b> Progress, records, unlocks and these settings. The other games keep their own saves.</p>
+    <p className="ks-note"><b className="ks-scope">All six games</b> One file with all your progress, records, unlocks and settings.</p>
     <div className="ks-list">
-      <button type="button" className="ks-row ks-act" onClick={download} data-testid="save-export"><span className="ks-text"><b>Export save</b><small>{sum(save)}</small></span><em className="ks-state on">Download</em></button>
-      <button type="button" className="ks-row ks-act" onClick={() => file.current?.click()} disabled={inRun} data-testid="save-import"><span className="ks-text"><b>Import save</b><small>{inRun ? 'Finish or leave the current run first' : 'Replace your Rush progress with an exported file'}</small></span><em className="ks-state on">Choose file</em></button>
+      <button type="button" className="ks-row ks-act" onClick={() => void download()} data-testid="save-export"><span className="ks-text"><b>Export save</b><small>Rush: {sum(save)}{kept.length > 0 && <><br/>Also: {kept.join(' · ')}</>}</small></span><em className="ks-state on">Download</em></button>
+      <button type="button" className="ks-row ks-act" onClick={() => file.current?.click()} disabled={inRun} data-testid="save-import"><span className="ks-text"><b>Import save</b><small>{inRun ? 'Finish or leave the current run first' : 'Replace your progress with an exported file'}</small></span><em className="ks-state on">Choose file</em></button>
       <input ref={file} type="file" accept="application/json,.json" hidden data-testid="save-file" onChange={e => { void read(e.target.files?.[0]); e.target.value = ''; }}/>
-      {found && <div ref={ask} className="ks-confirm" role="alertdialog" aria-label="Replace your save?"><span className="ks-text"><b>Replace your save with this one?</b><small>{sum(found)}</small><small>Now: {sum(save)}</small></span>
+      {found && <div ref={ask} className="ks-confirm" role="alertdialog" aria-label="Replace your progress?"><span className="ks-text"><b>Replace your save with this one?</b><small>Rush: {sum(found.save)}</small>{found.names.length > 0 && <small>Also replaces: {found.names.join(' · ')}</small>}<small>Rush now: {sum(save)}</small></span>
         <div><button type="button" className="kx-btn" onClick={() => setFound(null)}>Keep mine</button><button type="button" className="kx-btn kx-btn--primary" onClick={replace} data-testid="save-replace">Replace</button></div></div>}
       <p className="ks-note" role="status" data-testid="save-note">{note}</p>
     </div></>;

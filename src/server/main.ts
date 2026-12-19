@@ -1,4 +1,6 @@
+import { installProcessGuard } from './guard';
 import { startServer } from './index';
+installProcessGuard();
 const port = Number(process.env.PORT) || 2567, origins = (process.env.KYNT_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean);
 /** Test-only clock overrides for the Legends friend-duel module (milliseconds, at least 1000). The shipped defaults are 30 s, 45 s opening hand and a 90 s reconnect grace. */
 const ms = (name: string) => { const n = Number(process.env[name]); return Number.isFinite(n) && n >= 1000 ? n : undefined; };

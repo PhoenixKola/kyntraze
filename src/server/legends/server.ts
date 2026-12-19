@@ -1,4 +1,5 @@
 /** Fracture Legends friend-duel server module. It claims only the `/legends` path of the shared HTTP server (Rush keeps every other path), with its own protocol version, rooms, tokens, limits and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be wss://. No accounts, no ranked ladder, no rewards. */
+import { guard, ROOM_FAULT } from '../guard';
 import { randomBytes, randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { CARD, CONTENT_VERSION } from '../../legends/content/cards';
@@ -134,13 +135,13 @@ export function createLegends(o: LegendsOpts = {}) {
 
   const reap = setInterval(() => {
     const t = now();
-    for (const room of [...rooms.values()]) {
+    for (const room of [...rooms.values()]) guard('legends room', () => {
       if (room.game && room.state === 'playing') { room.game.tick(); if (room.game.end) room.state = 'over', room.touched = t; }
       for (const idx of [0, 1] as Side[]) { const s = room.seats[idx]; if (s && !s.conn && s.gone !== null && t - s.gone >= cfg.tokenTtl && room.state !== 'playing') { removeSeat(room, idx); for (const x of room.seats) if (x) x.ready = false; pushRoom(room); } }
-      if (!room.seats[0] && !room.seats[1]) { rooms.delete(room.code); continue; }
-      if (room.state === 'over' && !room.seats.some(s => s?.conn) && t - room.touched > 30_000) { drop(room); continue; }
+      if (!room.seats[0] && !room.seats[1]) { rooms.delete(room.code); return; }
+      if (room.state === 'over' && !room.seats.some(s => s?.conn) && t - room.touched > 30_000) { drop(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) drop(room);
-    }
+    }, () => { for (const s of room.seats) if (s?.conn) err(s.conn, 'bad_state', ROOM_FAULT); drop(room); });
     for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
   }, cfg.tick); reap.unref?.();
 

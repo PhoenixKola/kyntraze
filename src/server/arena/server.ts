@@ -1,4 +1,5 @@
 /** Fracture Arena private-room server module: claims only the `/arena` path. One authoritative Match per room at a fixed 60 Hz, 20 Hz compact snapshots, bounded queues, tokens, rate limits and health. Plain ws:// is for localhost or a TLS-terminating proxy. */
+import { guard, ROOM_FAULT } from '../guard';
 import { randomBytes, randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { ALIASES } from '../../arena/core/lineup';
@@ -215,15 +216,15 @@ export function createArena(o: ArenaOpts = {}) {
   };
   const tickAll = () => {
     const t = now();
-    for (const room of [...rooms.values()]) {
+    for (const room of [...rooms.values()]) guard('arena room', () => {
       if (room.state === 'playing') advance(room, t);
       for (const [s, slot] of humans(room)) {
         if (!s.conn && s.gone !== null && t - s.gone >= cfg.token) { if (room.state === 'playing') { tokens.delete(s.token); s.closedSeat = true; } else { removeSeat(room, slot); for (const [x] of humans(room)) x.ready = false; pushRoom(room); } }
       }
       const live = humans(room).some(([s]) => s.conn); if (live) room.emptySince = null; else room.emptySince ??= t;
-      if (!humans(room).length || (room.emptySince !== null && t - room.emptySince > (room.state === 'playing' ? 30_000 : cfg.token))) { dropRoom(room); continue; }
+      if (!humans(room).length || (room.emptySince !== null && t - room.emptySince > (room.state === 'playing' ? 30_000 : cfg.token))) { dropRoom(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) dropRoom(room);
-    }
+    }, () => { for (const [s] of humans(room)) if (s.conn) err(s.conn, 'bad_state', ROOM_FAULT); dropRoom(room); });
     for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
   };
   const loop = setInterval(tickAll, cfg.tick); loop.unref?.();

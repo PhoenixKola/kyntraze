@@ -1,4 +1,5 @@
 /** One co-op room: a lobby of at most two players, then an authoritative fixed-step Simulation with two real fighters. Clients send input and choices only; the room owns enemies, bosses, damage, XP, level-up offers, revives, results and the RNG seed. */
+import { guard, ROOM_FAULT } from './guard';
 import { randomBytes } from 'node:crypto';
 import { Simulation } from '../sim/Simulation';
 import { NO_CONFIG } from '../sim/RunConfig';
@@ -176,7 +177,7 @@ export class Room {
     const cfg = (q: Player) => ({ ...NO_CONFIG, hero: q.hero, bondLook: q.bond.look, ...(this.ba && q.bond.art ? { bondArt: q.bond.art } : {}), ...(q.unlock ? { ...UNLOCK_ALL_PROGRESS, vexForms: [true, true] as [boolean, boolean] } : {}) });
     this.sim = new Simulation(this.seed, arena, a.unlock, a.unlock, { ...cfg(a), plan, ...(this.mode === 'odyssey' ? { odyssey: { entry: arena === 'ashen' ? 'ashen' as const : 'gloam' as const, runId: this.runId } } : {}) }); this.sim.joinPartner(cfg(b), 'online', [a.name, b.name]);
     { const bag = this.sim.state.party!.slots[1].bag; bag.cometUnlocked = b.unlock; bag.apexUnlocked = b.unlock; }
-    this.state = 'running'; this.last = performance.now(); this.broadcastRoom(); this.timer = setInterval(() => this.loop(), 8);
+    this.state = 'running'; this.last = performance.now(); this.broadcastRoom(); this.timer = setInterval(() => guard(`rush room ${this.mode}`, () => this.loop(), () => this.fail()), 8);
   }
   private inputFor(p: Player): InputState {
     const base = p.input && p.conn ? toInputState(p.input) : { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false } as InputState;
@@ -232,6 +233,11 @@ export class Room {
     for (const p of this.players) this.send(p, { t: 'snap', tick: this.tick, ack: p.lastSeq, s: toSnapshot(s, this.tick, p.slot) });
     for (const p of this.players) this.send(p, this.result);
     this.broadcastRoom(); this.endTimer = setTimeout(() => { this.endTimer = null; if (this.state !== 'ended') return; for (const p of this.players) p.conn?.close(); this.onEmpty(this); }, this.timing.endedKeepMs); this.endTimer.unref?.();
+  }
+  /** A fault inside the run: both players are told and let go, the room is dropped, and nothing is recorded. */
+  private fail() {
+    this.state = 'ended'; if (this.timer) clearInterval(this.timer);
+    for (const p of this.players) { this.send(p, { t: 'error', code: 'partner_left', msg: ROOM_FAULT }); p.conn?.close(1000); } this.onEmpty(this);
   }
   destroy() { if (this.timer) clearInterval(this.timer); if (this.endTimer) clearTimeout(this.endTimer); for (const t of this.seatTimers) clearTimeout(t); this.seatTimers.clear(); }
 }

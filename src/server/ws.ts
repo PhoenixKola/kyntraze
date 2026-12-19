@@ -2,6 +2,7 @@
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { createHash } from 'node:crypto';
+import { fault, guard } from './guard';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 export class WsConn {
@@ -11,7 +12,7 @@ export class WsConn {
     /* the HTTP server keeps upgraded sockets half-open: a peer FIN without a close frame (a crashed tab, a network switch) must still end the connection */
     sock.on('end', () => { this.end(); sock.destroy(); }); sock.on('error', () => this.end()); (sock as unknown as { setNoDelay?: (v: boolean) => void }).setNoDelay?.(true);
   }
-  private end() { if (this.closed) return; this.closed = true; this.onClose(); }
+  private end() { if (this.closed) return; this.closed = true; guard('connection close', () => this.onClose()); }
   private frame(op: number, payload: Buffer) {
     const n = payload.length, h = n < 126 ? Buffer.from([0x80 | op, n]) : n < 65536 ? Buffer.from([0x80 | op, 126, n >> 8, n & 255]) : (() => { const b = Buffer.alloc(10); b[0] = 0x80 | op; b[1] = 127; b.writeBigUInt64BE(BigInt(n), 2); return b; })();
     return Buffer.concat([h, payload]);
@@ -32,7 +33,7 @@ export class WsConn {
       if (op === 8) return this.close(1000); if (op === 9) { this.sock.write(this.frame(10, payload)); continue; } if (op === 10) continue;
       if (op === 1 || op === 0) {
         if (op === 1) { this.frag = []; this.fragLen = 0; } this.frag.push(payload); this.fragLen += len; if (this.fragLen > this.maxPayload) return this.close(1009);
-        if (fin) { const text = Buffer.concat(this.frag).toString('utf8'); this.frag = []; this.fragLen = 0; this.onMessage(text); }
+        if (fin) { const text = Buffer.concat(this.frag).toString('utf8'); this.frag = []; this.fragLen = 0; if (!guard('message', () => this.onMessage(text))) return this.close(1011); }
       } else return this.close(1003);
     }
   }
@@ -40,11 +41,12 @@ export class WsConn {
 /** `accept` claims an upgrade by its path (an unclaimed one is left for another listener on the same server); `originOk` replaces the plain allow-list when a module needs its own origin policy. */
 export function attachWs(server: Server, onConn: (c: WsConn, req: IncomingMessage) => void, opts: { maxPayload?: number; origins?: string[]; accept?: (path: string) => boolean; originOk?: (origin: string | undefined) => boolean } = {}) {
   server.on('upgrade', (req, sock) => {
-    if (opts.accept && !opts.accept(new URL(req.url ?? '/', 'http://x').pathname)) return;
+    let path: string; try { path = new URL(req.url ?? '/', 'http://x').pathname; } catch { sock.destroy(); return; }
+    if (opts.accept && !opts.accept(path)) return;
     const key = req.headers['sec-websocket-key'], origin = req.headers.origin;
     if (req.headers.upgrade?.toLowerCase() !== 'websocket' || typeof key !== 'string' || req.headers['sec-websocket-version'] !== '13' || (opts.originOk ? !opts.originOk(origin) : opts.origins && opts.origins.length && origin && !opts.origins.includes(origin))) { sock.write('HTTP/1.1 400 Bad Request\r\n\r\n'); sock.destroy(); return; }
     const accept = createHash('sha1').update(key + GUID).digest('base64');
     sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
-    const c = new WsConn(sock, opts.maxPayload ?? 4096); c.remote = String(req.socket.remoteAddress ?? ''); onConn(c, req);
+    const c = new WsConn(sock, opts.maxPayload ?? 4096); c.remote = String(req.socket.remoteAddress ?? ''); try { onConn(c, req); } catch (e) { fault('connection', e); c.close(1011); }
   });
 }
