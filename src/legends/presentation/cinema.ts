@@ -84,14 +84,14 @@ export class Cinema {
       } this.sc.shake(0.012, 300); await this.sc.wait(280); }
       else if (move === 'pillars') { for (const [i, at] of spots.entries()) {
         lgCue(show.cue, 0.8);
-        const g = this.sc.add.graphics().setDepth(88).setBlendMode(Phaser.BlendModes.ADD);
-        g.fillStyle(tint, 0.35)
-          .fillRect(at.x - 34, 0, 68, at.y + 40)
-          .fillStyle(tint, 0.8)
-          .fillRect(at.x - 15, 0, 30, at.y + 40)
-          .fillStyle(0xffffff, 1)
-          .fillRect(at.x - 5, 0, 10, at.y + 40);
-        this.sc.fade(g, { alpha: 0 }, 460);
+        for (const [colour, w] of [
+          [tint, 120],
+          [0xffffff, 34],
+        ] as const) {
+          const g = this.sc.add.image(at.x, 0, 'lg-pillar').setOrigin(0.5, 0).setTint(colour).setDepth(88).setBlendMode(Phaser.BlendModes.ADD);
+          g.setDisplaySize(w, at.y + 40);
+          this.sc.fade(g, { alpha: 0, scaleX: g.scaleX * 0.4 }, 460);
+        }
         this.sc.burst({ x: at.x, y: at.y + 40 }, tint, 12, 70);
         if (i < spots.length - 1) await this.sc.wait(110);
       } this.sc.shake(0.01, 260); await this.sc.wait(260); }

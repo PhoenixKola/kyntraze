@@ -44,6 +44,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     resetFamLooks();
   }
   create() {
+    // Phaser's ADD scales what is already there by its alpha. This canvas is see-through, so overlapping lights erased each other everywhere but on top of a figure.
+    if (this.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) this.renderer.blendModes[Phaser.BlendModes.ADD].func = [1, 1, 0, 1];
     const g = this.make.graphics({}, false);
     for (let i = 0; i < 60; i++) {
       const k = i / 59;
@@ -64,6 +66,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       x.fillRect(0, 0, 256, 256);
       this.textures.addCanvas('lg-glow', c);
     }
+    this.softBar('lg-pillar', 128, 8, 0);
+    this.softBar('lg-ray', 32, 256, 1);
     const d = this.make.graphics({}, false);
     for (let r = 16; r > 0; r -= 2) d.fillStyle(0xffffff, 0.16).fillCircle(16, 16, r);
     d.fillStyle(0xffffff, 1).fillCircle(16, 16, 4);
@@ -91,6 +95,24 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     void Promise.all(this.preloadCards.map(c => this.need(c, 0))).then(() => {
       if (!this.dead) this.ctl.attach(this);
     });
+  }
+  /** a column of light with soft sides; `fade` lets it thin out toward its far (top) end */
+  private softBar(key: string, w: number, h: number, fade: number) {
+    if (this.textures.exists(key)) return;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const x = c.getContext('2d')!,
+      id = x.createImageData(w, h);
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) / w - 0.5,
+          core = Math.exp(-u * u * 160),
+          a = (0.55 * Math.exp(-u * u * 22) * (1 - 4 * u * u) + 0.45 * core) * (1 - fade * (1 - (j + 0.5) / h) ** 0.8);
+        id.data.set([255, 255, 255, Math.round(255 * Math.max(0, a))], (j * w + i) * 4);
+      }
+    x.putImageData(id, 0, 0);
+    this.textures.addCanvas(key, c);
   }
   private heart?: Phaser.GameObjects.Image;
   update(_t: number, dt: number) {
@@ -624,8 +646,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   }
   /** Awakening staging: letterbox bars, a light pillar and radiating rays around the champion; the returned closer fades them out. */
   private awakeStage(home: Point & { scale: number }, tint: number): () => Promise<void> {
-    const parts: Phaser.GameObjects.Rectangle[] = [],
-      keep = (r: Phaser.GameObjects.Rectangle) => {
+    const parts: (Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image)[] = [],
+      keep = <T extends Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image>(r: T) => {
         this.props.add(r);
         parts.push(r);
         return r;
@@ -637,26 +659,30 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const cy = home.y - 70 * home.scale,
       pillar = keep(
         this.add
-          .rectangle(home.x, cy, 18, SH * 1.4, tint, 0)
+          .image(home.x, cy, 'lg-pillar')
+          .setTint(tint)
+          .setAlpha(0)
           .setDepth(56)
           .setBlendMode(Phaser.BlendModes.ADD)
-          .setScale(0.2, 1),
+          .setScale(0.08, (SH * 1.4) / 8),
       );
-    void this.tw(pillar, { fillAlpha: 0.55, scaleX: 3.2 }, 700, 'Quad.easeOut');
+    void this.tw(pillar, { alpha: 0.85, scaleX: 1.15 }, 700, 'Quad.easeOut');
     for (let i = 0; i < 12; i++) {
       const ray = keep(
         this.add
-          .rectangle(home.x, cy, 5, 640 * home.scale + 220, tint, 0)
+          .image(home.x, cy, 'lg-ray')
+          .setTint(tint)
+          .setAlpha(0)
           .setOrigin(0.5, 1)
           .setDepth(56)
           .setBlendMode(Phaser.BlendModes.ADD)
           .setRotation((i * Math.PI) / 6)
-          .setScale(1, 0.1),
+          .setScale(0.9, 0.25),
       );
-      void this.tw(ray, { fillAlpha: 0.38, scaleY: 1, rotation: ray.rotation + (i % 2 ? 0.5 : -0.5) }, 1200, 'Quad.easeOut');
+      void this.tw(ray, { alpha: i % 2 ? 0.3 : 0.5, scaleY: (640 * home.scale + 220) / 256, rotation: ray.rotation + (i % 2 ? 0.5 : -0.5) }, 1200, 'Quad.easeOut');
     }
     return async () => {
-      await Promise.all([this.tw(top, { y: -70 }, 280), this.tw(bot, { y: SH + 70 }, 280), ...parts.slice(2).map(r => this.tw(r, { fillAlpha: 0 }, 320))]);
+      await Promise.all([this.tw(top, { y: -70 }, 280), this.tw(bot, { y: SH + 70 }, 280), ...parts.slice(2).map(r => this.tw(r, { alpha: 0 }, 320))]);
       for (const r of parts) {
         this.props.delete(r);
         r.destroy();

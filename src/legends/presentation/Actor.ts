@@ -70,6 +70,9 @@ export async function sheetsFor(def: string, side: Side): Promise<Sheet[]> {
 /** the beast is drawn at this share of its battle-stage size, large enough to rise above its champion */
 const MANTLE_SIZE = 0.84;
 interface Piece { im: Phaser.GameObjects.Image; frames: string[]; dx: number; dy: number; scale: number; i: number }
+const HALO = [0xc08a50, 0x7f78d0] as const;
+/** added to every pixel of a ready figure */
+const SHADOW_LIFT = 0x08080e;
 export class Actor {
   /** playback tempo of the table (set by the scene): hero clips run at this fraction of their authored speed so they match the scene's waits */ static tempo = 1;
   readonly spr: Phaser.GameObjects.Sprite;
@@ -77,6 +80,9 @@ export class Actor {
   private readonly scan: Phaser.GameObjects.Sprite;
   private readonly base: Phaser.GameObjects.Graphics;
   private readonly cone: Phaser.GameObjects.Image;
+  /** a pool of light behind the figure and a brighter copy over it, so dark clothes never sink into the dark table */
+  private readonly halo: Phaser.GameObjects.Image;
+  private readonly lit: Phaser.GameObjects.Sprite;
   private readonly shadow: Phaser.GameObjects.Ellipse;
   private readonly marks: Phaser.GameObjects.Graphics;
   private readonly mantle: Piece[] = [];
@@ -148,6 +154,7 @@ export class Actor {
       .setTint(team)
       .setAlpha(0.3)
       .setBlendMode(Phaser.BlendModes.ADD);
+    this.halo = scene.add.image(x, y - 58 * scale, 'lg-glow').setDisplaySize(230 * scale, 270 * scale).setTint(HALO[side]).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     if (a.kind === 'hero') {
       this.art = `${artOf(card)}-${heroDir(side)}`;
       this.clips = clipSets.get(this.art)!;
@@ -207,6 +214,7 @@ export class Actor {
         { dx: dx * scale, dy: dy * scale },
       ),
     );
+    this.lit = scene.add.sprite(x, y, this.spr.texture.key, this.spr.frame.name).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
     this.scan = scene.add.sprite(x, y, this.spr.texture.key, this.spr.frame.name).setTint(team).setAlpha(0.42).setBlendMode(Phaser.BlendModes.ADD);
     this.marks = scene.add.graphics();
     const dir = side === 0 ? 1 : -1;
@@ -244,6 +252,8 @@ export class Actor {
     this.spr.setDepth(d + y);
     for (const r of this.rim) r.setDepth(d - 1 + y);
     this.scan.setDepth(d + 0.1 + y);
+    this.lit.setDepth(d + 0.05 + y);
+    this.halo.setDepth(d - 1.5 + y);
     this.marks.setDepth(d + 0.2 + y);
   }
   get x() {
@@ -411,10 +421,10 @@ export class Actor {
       s.tintMode = Phaser.TintModes.ADD;
       s.setTint((ch((c >> 16) & 255) << 16) | (ch((c >> 8) & 255) << 8) | ch(c & 255));
     } else {
-      s.tintMode = Phaser.TintModes.MULTIPLY;
-      s.setTint(dim ? 0x8d93a8 : 0xffffff);
+      s.tintMode = dim ? Phaser.TintModes.MULTIPLY : Phaser.TintModes.ADD;
+      s.setTint(dim ? 0xa9afc4 : SHADOW_LIFT);
     }
-    const glow = (this.dead ? 0.2 : dim ? 0.18 : 0.42 + (still ? 0 : 0.08 * Math.sin(this.clock / 430))) * s.alpha;
+    const glow = (this.dead ? 0.2 : dim ? 0.24 : 0.5 + (still ? 0 : 0.08 * Math.sin(this.clock / 430))) * s.alpha;
     for (const o of this.rim) {
       o.setTexture(s.texture.key, frame.name)
         .setOrigin(s.originX, s.originY)
@@ -430,6 +440,16 @@ export class Actor {
     this.scan.setTexture(s.texture.key, frame.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setPosition(s.x, s.y).setScale(s.scaleX, s.scaleY);
     this.scan.setCrop(0, frame.height * (1 - t * r), frame.width, band).setVisible(!this.dead && s.alpha > 0.3);
     const away = Math.min(1, Math.hypot(s.x - this.home.x, s.y - this.rest.y) / 90);
+    this.lit
+      .setTexture(s.texture.key, frame.name)
+      .setOrigin(s.originX, s.originY)
+      .setFlipX(s.flipX)
+      .setPosition(s.x, s.y)
+      .setScale(s.scaleX, s.scaleY)
+      .setAlpha(dim || this.dead ? 0 : 0.2 * s.alpha);
+    if (r < 1) this.lit.setCrop(0, frame.height * (1 - r), frame.width, frame.height * r + 1);
+    else if (this.lit.isCropped) this.lit.setCrop();
+    this.halo.setPosition(s.x, s.y - 58 * this.home.scale + this.lift * 0.4).setAlpha((dim ? 0.14 : 0.36) * r * s.alpha * (this.dead ? 0.3 : 1));
     this.cone.setAlpha((0.3 - 0.2 * away) * (dim ? 0.5 : 1) * s.alpha);
     this.base.setAlpha((0.75 + 0.25 * Math.sin(this.clock / 700)) * (this.dead ? s.alpha : 1) * (dim ? 0.6 : 1));
     for (const p of this.mantle) {
@@ -489,6 +509,6 @@ export class Actor {
       m.lineStyle(2, 0xb48cff, 0.9).strokeCircle(cx + (i - (this.oath - 1) / 2) * 20 * h, cy - 56 * h, 7 * h + Math.sin(this.clock / 260 + i) * h);
   }
   destroy() {
-    for (const o of [this.spr, ...this.rim, this.scan, this.base, this.cone, this.shadow, this.marks, ...this.mantle.map(p => p.im)]) o.destroy();
+    for (const o of [this.spr, ...this.rim, this.scan, this.lit, this.halo, this.base, this.cone, this.shadow, this.marks, ...this.mantle.map(p => p.im)]) o.destroy();
   }
 }

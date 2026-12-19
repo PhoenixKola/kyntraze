@@ -414,7 +414,7 @@ export function DuelScreen({
         className={`lg-player ${side === YOU ? 'you' : 'them'}`}
         style={box(c.x + 72, c.y, 296, 124)}
         data-testid={`lg-player-${side}`}
-        aria-label={`${side === YOU ? 'You' : 'Opponent'}: Core ${p.core}, energy ${p.energy} of ${p.maxEnergy}, reserve ${p.reserve}, ${p.handCount} cards in hand, ${p.deckCount} in deck`}
+        aria-label={`${side === YOU ? 'You' : 'Opponent'}: Core ${Math.max(0, p.core)}, energy ${p.energy} of ${p.maxEnergy}, reserve ${p.reserve}, ${p.handCount} cards in hand, ${p.deckCount} in deck`}
       >
         <b className={`lg-core ${p.core <= 8 ? 'low' : ''}`} data-testid={`lg-core-${side}`}>
           <i className="lg-vs-in" aria-hidden="true">
@@ -422,7 +422,7 @@ export function DuelScreen({
           </i>
           <img className="lg-vs" src={lgArt(side === YOU ? 'core_you' : 'core_foe')} alt="" draggable={false} />
           <i className="lg-ring" aria-hidden="true" />
-          <span key={p.core}>{p.core}</span>
+          <span key={p.core}>{Math.max(0, p.core)}</span>
           <small className="ribbon">CORE</small>
           {forecastCore > 0 && (
             <em className={forecastNow!.lethal ? 'lethal' : ''}>
@@ -435,7 +435,7 @@ export function DuelScreen({
           <strong>
             <span>{side === YOU ? 'YOU' : 'OPPONENT'}</span>
             <u className="core-tag">
-              CORE {p.core}/{RULES.core}
+              CORE {Math.max(0, p.core)}/{RULES.core}
             </u>
             {shown.token === side && (
               <i className={shown.tokenUsed ? 'spent' : ''} title={shown.tokenUsed ? 'Attack token spent' : 'Holds the attack token'}>
