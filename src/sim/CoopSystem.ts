@@ -7,7 +7,6 @@ import { clearMasteryTransient } from './mastery/hooks';
 import type { GameState, InputState } from './GameState';
 import { makeState } from './GameState';
 import { applyRunConfig, type RunConfig } from './RunConfig';
-import type { HeroId } from '../content/heroes';
 import { REVIVE, RESONANCE, PAIR_RULES, pairOf } from '../b22/pairs';
 import type { PartyState } from '../b22/state';
 import type { Enemy } from './GameState';
@@ -150,7 +149,6 @@ export function coopGainXp(s: GameState, amount: number) {
     if (q.xp >= q.nextXp) { q.xp -= q.nextXp; q.level++; q.nextXp = xpThreshold(q.level); const lv = p.cur === i ? s.levelUpAt : p.slots[i].bag.levelUpAt; lv.push(s.time); p.queue.push(i); }
   }
 }
-export const pendingChoice = (s: GameState) => !!s.party && s.party.queue.length > 0;
 
 /* ------------------------------------------------------------------ downed / revive */
 export function downFighter(s: GameState) {
@@ -179,4 +177,3 @@ export function tether(s: GameState) {
   if (d > TETHER) { const k = ((d - TETHER) / d) * 0.5; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
 }
 void RESONANCE; void PAIR_RULES;
-export type { HeroId };

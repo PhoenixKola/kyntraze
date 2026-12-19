@@ -2,11 +2,11 @@
 import { characterFingerprint } from '../../characters/fingerprint';
 import { AB, HEROES, TUNE } from '../content/kits';
 import { ARENAS } from '../content/progression';
-import { HERO_IDS, MODE_SIZE, RULES_VERSION, type Difficulty, type Ev, type HeroId, type Input, type ModeId } from '../core/types';
+import { HERO_IDS, MODE_SIZE, RULES_VERSION, type Difficulty, type Ev, type HeroId, type ModeId } from '../core/types';
 import type { MatchResult } from '../core/results';
 import type { PV, RView } from '../presentation/snapshot';
 
-export const ARENA_PATH = '/arena', ARENA_PROTOCOL = 1, MAX_FRAME = 2048, SNAP_HZ = 20, MAX_HUMANS = 6;
+export const ARENA_PATH = '/arena', ARENA_PROTOCOL = 1, MAX_FRAME = 2048, MAX_HUMANS = 6;
 export const DURATIONS = [120, 180, 300, 420] as const;
 export interface RoomCfg { mode: ModeId; arena: string; duration: number; goalLimit: number; difficulty: Difficulty }
 export const DEFAULT_ROOM_CFG: RoomCfg = { mode: '3v3', arena: 'aetherfall', duration: 180, goalLimit: 0, difficulty: 'adept' };
@@ -96,7 +96,6 @@ export function parseClient(text: string): ClientMsg | null {
       return null;
   }
 }
-export const wireToInput = (w: WireInput): Input => ({ mx: w.mx, my: w.my, ax: w.ax, ay: w.ay, held: w.h, press: w.p });
 export const maxHumans = (mode: ModeId) => MODE_SIZE[mode] * 2;
 
 // ---- compact snapshots ------------------------------------------------------------------------------------------------

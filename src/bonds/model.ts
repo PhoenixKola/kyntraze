@@ -2,7 +2,6 @@
 import { activeRegistry } from '../characters/resolve';
 
 export type BondStage = 1 | 2 | 3;
-export const BOND_STAGES: readonly BondStage[] = [1, 2, 3];
 export type TrialId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 export const TRIAL_IDS: readonly TrialId[] = ['A', 'B', 'C', 'D', 'E', 'F'];
 

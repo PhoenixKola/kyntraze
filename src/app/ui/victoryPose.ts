@@ -1,8 +1,6 @@
 import { activeRegistry } from '../../characters/resolve';
 /** B23 victory pose: the win screen shows the hero standing in the look they actually reached this run, from the authored sprite sheets. A transformed look uses the held frames of that form's Transform clip (after the commit frame); the untransformed look uses the raised-hands hold of the Sphere clip. Never a transformed pose for a form that was not reached. Pure data so it is unit-tested. */
 export interface VictoryPose { root: string; clip: 'Transform' | 'Sphere'; sheetKey: string }
-/** A set's own authored Victory clip (Blender, B23) wins when its manifest has one: the intro plays once, then frames `hold`..last loop. */
-export const VICTORY_CLIP = 'Victory' as const;
 /** `form` = the highest transformation reached this run in that hero's own numbering: Kai 0-3, Ren / Sora 0-1, Vex 0-2. */
 export function victoryPoseFor(hero: string, form: number): VictoryPose {
   const f = Math.max(0, Math.floor(form));

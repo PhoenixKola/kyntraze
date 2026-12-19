@@ -1,5 +1,5 @@
 /** B67: the utility planner. Pure and deterministic: the same rival, tier, habits, ranges, cooldowns and RNG state always give the same move. A rival may misjudge (seeded), repeats are penalised, defence is capped, and a counter needs a visible cue because every move's windup is data. */
-import { type MoveDef, type RivalDef, type Stage, type Tier, DECISION_DT, RULES, TIER_RULES, coreFor, HABITS, type Habit } from './types';
+import { type MoveDef, type RivalDef, type Stage, type Tier, DECISION_DT, RULES, TIER_RULES, coreFor, type Habit } from './types';
 
 export interface Pick { idx: number; id: string; why: string }
 export interface PlanCtx {
@@ -40,4 +40,3 @@ export function choose(c: PlanCtx): Pick | null {
 }
 /** the seconds the rival waits between finishing a move and deciding: the tier's reaction delay, never faster than the decision cadence */
 export const reactDelay = (tier: Tier) => Math.max(DECISION_DT, TIER_RULES[tier].delay);
-export { HABITS };

@@ -68,8 +68,6 @@ export function readStatuses(kv: ReadKV, opts: { qa?: boolean; preview?: boolean
   }
   return out;
 }
-/** A one-line summary for a launch panel chip, never naming an undiscovered thing. */
-export const statusLine = (s: DistrictStatus): string => (s.state === 'preview' ? 'Preview' : s.label);
 
 /** Nexus-local adapter: how each form is earned in the Rush save (read-only). A form without an entry is never offered; a new character adds its entries here. */
 const FORM_EARNED: Record<string, (un: Record<string, unknown>, b22: Record<string, unknown>, earned: Record<string, unknown>) => boolean> = {

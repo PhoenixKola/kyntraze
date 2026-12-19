@@ -262,4 +262,3 @@ export function createArena(o: ArenaOpts = {}) {
     tick: tickAll, rooms, tokens, stats, originOk,
   };
 }
-export type Arena = ReturnType<typeof createArena>;

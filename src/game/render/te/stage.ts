@@ -12,12 +12,10 @@ export const DEPTH = { ground: 3.78, groundHi: 3.9, under: 9.3, over: 10.7, top:
 export type TeHero = 'ren' | 'sora' | 'vex' | 'astra';
 /** heroes whose ability visuals Pass E presenters own (the older shared views skip their moves) */
 export const TE_HEROES: ReadonlySet<string> = new Set<string>(['ren', 'sora', 'vex', 'astra']);
-export const TE_FOLDER = (hero: TeHero) => `te-${hero}`;
 export const teKey = (hero: TeHero, n: string) => `te-${hero}-${n}`;
 export const teUrl = (hero: TeHero, n: string) => `/art/fx/te-${hero}/${n}.webp`;
 export const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
 export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
-export const easeIn = (u: number) => clamp01(u) ** 2;
 export const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export interface SpawnOpt {

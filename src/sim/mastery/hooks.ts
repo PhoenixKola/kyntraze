@@ -153,8 +153,6 @@ export function updateMastery(s: GameState, dt: number) {
   if (m.cueUntil && tk > m.cueUntil) { m.cueUntil = 0; m.cueKind = ''; }
   if (s.plan.dojo) updateDojo(s, dt);
 }
-/** Standard-run parity guard used by tests and the UI: is this fighter playing under Mastery Rules? */
-export const masteryOn = (s: GameState) => !!s.mastery;
 export interface MasteryHud { step: number; last: Slot | null; armed: boolean; ripLeft: number; ripKind: RipKind | ''; ripTotal: number; link: boolean; cue: string; evadeCd: number; ev: { id: number; k: string; n: number; tag?: string }[]; stats: MasteryState['stats'] }
 export function masteryHud(s: GameState): MasteryHud | undefined {
   const m = s.mastery; if (!m) return undefined; const tk = tickOf(s.time);

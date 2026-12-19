@@ -13,12 +13,10 @@ import { bodyKey, bodyManifest } from '../../bonds/assets';
 import { bondOfHero, type BondStage } from '../../bonds/model';
 import { lookOf } from '../../bonds/runtime';
 
-export const FAM_IDS = ['dragon', 'fox', 'phoenix', 'guardian'] as const;
 export const FAM_KINDS = ['shot', 'burst', 'sigil'] as const;
 export const FAM_FUSE_KINDS = ['wrap', 'crest', 'flare'] as const;
 export const famFuseKey = (id: string, kind: string) => `fam-fuse-${id}-${kind}`;
 export const famBodyKey = (id: string, form: number) => `fam-body-${id}-f${form}`;
-export const famBodyUrl = (id: string, form: number) => `/art/fam/${id}_f${form}.webp`;
 export const famFxKey = (id: string, form: number, kind: string) => `fam-fx-${id}-f${form}-${kind}`;
 /** the canonical companion id of a hero, from the active registry (so a hero registered later needs no entry here) */
 export const FAM_HERO_ID = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id });

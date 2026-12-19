@@ -1,5 +1,4 @@
 import type { ArenaId } from './arenas';
-import type { UpgradeCategory } from './upgrades';
 
 /** B18 meta-progression catalogue: one currency (Fracture Marks), starting boons (one equipped), run tools, profile crests, opt-in contracts, feats and per-arena mastery. Numbers are first-pass (tuned in B20). */
 export const CURRENCY = { name: 'FRACTURE MARKS', short: 'MARKS' } as const;
@@ -96,4 +95,3 @@ export const MASTERY: Record<ArenaId, MasteryDef[]> = {
 /** Mark earnings for one completed run. */
 export const EARN = { perSurvivalStep: 1, survivalStepSeconds: 20, survivalCap: 45, killStep: 40, killCap: 20, warden: 15, seraph: 25, victory: 40 } as const;
 export const CATEGORY_FEAT_STACKS = 8 as const;
-export type { UpgradeCategory };

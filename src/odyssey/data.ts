@@ -136,13 +136,6 @@ export const FINALE_MODS: Record<FinaleMod, { name: string; blurb: string; hazar
   celestial_pressure: { name: 'Celestial Pressure', blurb: 'Floor sections crack and discharge in order. A safe lane always remains.', hazardFrom: 'aetherfall' },
   paradox_lanes: { name: 'Paradox Lanes', blurb: 'Marked folds strike, then echo the same pattern once.', hazardFrom: 'paradox' },
 };
-export const OBJECTIVES: Record<ObjFamily, { name: string; short: string; blurb: string; icon: number }> = {
-  breach: { name: 'Breach', short: 'Break the named guard', blurb: 'Defeat the named elite group to open the way. Only the marked foes count.', icon: 0 },
-  relay: { name: 'Relay', short: 'Attune the beacons', blurb: 'Stand at each beacon to attune it. Leave and the charge drains.', icon: 1 },
-  escort: { name: 'Escort', short: 'Guide the beacon', blurb: 'The beacon follows the road while you stay near it. It waits if you stray.', icon: 2 },
-  hunt: { name: 'Guardian Hunt', short: 'Wake and fell the guardian', blurb: 'Touch the guardian gate, then fight the real patterns.', icon: 3 },
-  seal: { name: 'Convergence Seal', short: 'Light the shrines in order', blurb: 'Touch the shrines in the order shown. A wrong touch only resets the sequence.', icon: 4 },
-};
 export const OBJ_ICON: Record<ObjFamily, number> = { breach: 0, relay: 1, escort: 2, hunt: 3, seal: 4 };
 export const SIDES: Record<SideId, { name: string; blurb: string; reward: string }> = {
   cache: { name: 'Dangerous Relic Cache', blurb: 'A sealed cache. Opening it calls an ambush; the survivors leave a rare pick.', reward: 'A guaranteed rare card pick' },
@@ -198,5 +191,3 @@ export function stagePlan(n: StageNode, living = false): RunPlan {
     steps: [{ id: 'guardian', kind: 'boss', boss: n.guardian, trigger: 'time', at: 1e9, reward: finale ? 'victory' : 'heal_pick', ends: finale, hpMul: n.hpMul, warnText: n.guardianName.toUpperCase(), warnSub: finale ? 'End the journey.' : 'Fell the guardian' }],
   });
 }
-export const isOdysseyPlan = (p: { mode: string }) => p.mode === 'odyssey';
-export const ODYSSEY_EXPECT = { minutes: [20, 30] as const, realms: 3 };

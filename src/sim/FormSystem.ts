@@ -53,8 +53,6 @@ export function selectedForm(state: GameState): number | null {
   const c = formChoices(state); if (!c.length) return null; const pk = state.selector.pick;
   return pk && c.includes(pk) ? pk : primary(c).at(-1)!;
 }
-/** Legacy single-form query kept for the HUD / tests: the form F starts if there is no choice to make. */
-export function formReady(state: GameState): number | null { return selectedForm(state); }
 export function activateForm(state: GameState, want?: number) {
   const p = state.player, pol = policyOf(state.hero); /** an explicit stage that is not offered right now is refused, never substituted by another form */
   const offered = formChoices(state); if (want && !offered.includes(want)) return false; const which = want || selectedForm(state); if (!which) return false;
@@ -117,9 +115,6 @@ export function updateCinema(s: GameState, dt: number) {
   if (!c.committed && c.t >= c.commitAt) { c.committed = true; p.form = c.to; p.drive = 100; emit(s, ev.commit, p.x, p.y); emitReveal(s); }
   if (c.t >= c.dur - 1e-9) { if (!c.committed) { c.committed = true; p.form = c.to; p.drive = 100; } s.cinema = null; pol.seen.bump(s, c.to); p.invulnerable = Math.max(p.invulnerable, 0.5); }
 }
-/** The active form runs out (Drive empty): the hero's own end handler. */
-export function endForm(s: GameState) { policyOf(s.hero).end(s); }
-export const endForm2 = endForm, endAscend = endForm, endForm3 = endForm;
 
 // ---- the four shipped policies (logic moved verbatim from the former hero ladder) ----
 const KAI_EV = (f: number): FormEvents => (f === 3 ? { start: 'form3_start', break: 'form3_break', commit: 'form3_commit', end: 'form3_end' } : { start: 'form2_start', break: 'form2_break', commit: 'form2_commit', end: 'form2_end' });

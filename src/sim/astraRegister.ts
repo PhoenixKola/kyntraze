@@ -1,7 +1,7 @@
 /** Registers Astra's Rush parts (kit text and stats, combat, form policy, Overdrive, companion, upgrades). Idempotent and import-order independent: the simulation entry (sim/Simulation.ts) calls it at load, so the browser, Electron and the authoritative server all see the same hero before any lookup. */
 import { FLY_CLIPS } from '../assets/flyClipNames';
-import { ACT, ASTRA, ASTRA_UNLOCK, EV } from '../content/astraKit';
-import { ASTRA_KIT, ASTRA_UPGRADES, registerAstraKit } from '../content/astraHud';
+import { ACT, ASTRA, EV } from '../content/astraKit';
+import { registerAstraKit } from '../content/astraHud';
 import { registerFamiliar } from '../content/familiars';
 import { ascensionPolicy, registerFormPolicy } from './FormSystem';
 import { FAM_HELPERS, hasFamStyle, registerFamStyle } from './Familiar';
@@ -136,4 +136,3 @@ export function registerAstra() {
   if (!hasFamStyle('coil')) registerFamStyle('coil', { len: 0.3, approach: (f, p, ux, uy, _d, dt) => FAM_HELPERS.chase(f, p.x + ux * 56 - uy * 20, p.y + uy * 56 + ux * 20, 9, 800, dt), strike(s, f) { coilStrike(s, f); } });
   registerFamiliar('astra', { style: 'coil', dist: K.coil.dist, follow: K.coil.follow, speed: K.coil.speed, cd: K.coil.cd, range: K.coil.range, mul: 0.75, windup: K.coil.windup, recover: K.coil.recover, hover: K.coil.hover }, hasFamStyle);
 }
-export { ASTRA_UNLOCK, ASTRA_KIT, ASTRA_UPGRADES };

@@ -25,10 +25,6 @@ export const TITAN_WIN: Line[] = [
 export const WEAVER_WIN: Line[] = [{ who: 'Gloom Weaver', text: 'Do not cut the thread. Follow it. It ends in a heart that has never been spoken to.' }, { text: 'The seam opens onto the Heart of the Fold.' }];
 export const RIVAL_END: Line[] = [{ who: 'Mara Vell', portrait: 'mara', text: 'You beat me four times. I’m not even angry. Go. I’ll hold the road open behind you.' }];
 export const AVATAR_WIN: Line[] = [{ who: 'Fracture Avatar', text: 'Only a crack that wanted to be a door. Thank you for stopping. Now: will you stay and finish what we started?' }];
-export const FINALE: Line[] = [
-  { text: 'The Avatar’s edges soften. Light pours through every seam of the Fold, and the four Seals rise from your hands.' },
-  { who: 'Fold Seraph', text: 'I am what the crack becomes when someone listens. Show me the stitch will hold.' },
-];
 export const EPILOGUE: Line[] = [
   { text: 'Dawn arrives in every realm at once.' },
   { who: 'Elder Maro', portrait: 'elder_maro', text: 'The lanterns are calm. I have not seen them calm in years. Thank you, Keeper.' },

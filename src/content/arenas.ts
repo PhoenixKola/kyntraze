@@ -1,12 +1,10 @@
 /** 'seam' (The Seam's Heart) and 'archive' (The Silent Archive) are Fracture Odyssey-only: never in ARENA_IDS, so no selector, challenge pool, story or save filter can reach them. */
 export type ArenaId = 'gloam' | 'ashen' | 'aetherfall' | 'paradox' | 'seam' | 'archive';
 export const ODYSSEY_ARENAS: readonly ArenaId[] = ['seam', 'archive'];
-export const isOdysseyArena = (id: ArenaId) => id === 'seam' || id === 'archive';
 export const ARENA_IDS: ArenaId[] = ['gloam', 'ashen', 'aetherfall', 'paradox'];
 /** The two original arenas (Classic and the original bosses); the realms are Fractured Realms content. */
 export const CLASSIC_ARENAS: readonly ArenaId[] = ['gloam', 'ashen'];
 export const REALM_ARENAS: readonly ArenaId[] = ['aetherfall', 'paradox'];
-export const isRealmArena = (id: ArenaId) => id === 'aetherfall' || id === 'paradox';
 export interface Obstacle { x: number; y: number; w: number; h: number }
 /** Footprint rect (ground plane, world px) of every solid prop; the art manifests must match these numbers (tested). */
 export const PROP_FOOTPRINTS = {

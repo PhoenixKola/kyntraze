@@ -4,7 +4,6 @@ import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
 import type { Affinity, Creature, StatusId } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
-import { maxHp } from '../core/stats';
 
 export const bArt = (p: string) => `${ASSET_BASE}art/beasts/${p}`;
 export const AFF_COLOR: Record<Affinity, string> = { flame: '#e0602a', tide: '#2c9bb0', verdant: '#4f9a3c', stone: '#b0842f', storm: '#d9b92a', umbral: '#7a54b8' };
@@ -119,7 +118,6 @@ export function CreatureImg({ id, facing = 'right', className = '', scale, silho
   const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;
 }
 export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECIES_BY_ID[c.species]?.name || c.species;
-export const hpPct = (c: Creature) => Math.round((c.hp / maxHp(c)) * 100);
 export function Modal({ title, children, onClose, wide, actions, variant, kicker }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

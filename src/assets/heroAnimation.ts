@@ -17,14 +17,12 @@ const VEX_STRIKES = ['Strike1', 'Strike2', 'Strike3', 'Strike4'] as const;
 export type HeroArt = 'ren' | 'sora' | 'vex';
 /** Appearance sets: base, f1 (first transformation), f2 (Vex's Voidheart Exile only). */
 export type HeroForm = 'base' | 'f1' | 'f2';
-export const HERO_ART: readonly HeroArt[] = ['ren', 'sora', 'vex'];
 export const isHeroArt = (h: string): h is HeroArt => h === 'ren' || h === 'sora' || h === 'vex';
 /** Which sheet sets exist (all four facings, every clip). A missing set draws the clearly-marked dev placeholder body instead of half a rig. */
 export const HERO_SHEETS: Record<HeroArt, { base: boolean; f1: boolean; f2: boolean; anchors: boolean }> = { ren: { base: true, f1: true, f2: true, anchors: true }, sora: { base: true, f1: true, f2: true, anchors: true }, vex: { base: true, f1: true, f2: true, anchors: true } };
 export const heroForms = (h: HeroArt): HeroForm[] => (['base', 'f1', 'f2'] as const).filter(f => HERO_SHEETS[h][f]);
 /** Motion/FX rig family: Vex reuses Ren's state machine and effect logic (his art, textures and sounds are his own explicit keys). */
 export const rigOf = (h: HeroArt): 'ren' | 'sora' => (h === 'sora' ? 'sora' : 'ren');
-export const VOID_TINT = 0x9a90c0;
 export const HERO_REGISTRY_KEY = (hero: string, form: HeroForm) => `hero-${hero}-${form}-manifests`;
 export const HERO_ANCHORS_KEY = (hero: string) => `hero-${hero}-anchors`;
 const FORM_STAGE: Record<HeroForm, number> = { base: 0, f1: 1, f2: 2 };

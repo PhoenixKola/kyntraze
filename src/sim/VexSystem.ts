@@ -10,7 +10,6 @@ import { normalize } from '../core/Math';
 import { aimDir, driveGain, emit, newCast, nearest, pathClear, push } from './HeroSystem';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { bump, b22Emit } from '../b22/state';
-import { activeForm } from './B22Mastery';
 import { behaviorOf } from './bosses/runner';
 
 const alive = (e: Enemy) => e.hp > 0;
@@ -211,7 +210,4 @@ export function updateVexMarks(s: GameState, dt: number) {
   if (fuse && s.b22.marks.some(m => m.src === 'seal')) detonateSeal(s);
 }
 export const vexMoveScale = (c: HeroCast): number => (c.act === 'parry_halo' ? VEX.q.moveScale : c.act === 'rift_reversal' ? 0 : VEX.r.moveScale);
-/** Perfect-evasion-like helper for tests / HUD: true while the guard's perfect window is open. */
-export const parryOpen = (s: GameState) => { const c = s.hx.act; return !!c && c.act === 'parry_halo' && c.t <= VEX.q.perfect * perfectScale(s); };
-export const vexActiveForm = (s: GameState) => activeForm(s);
 void slideMove; void pathClear;

@@ -112,8 +112,6 @@ export const UNITS: UnitDef[] = [
     ab('leviathan_coil', 'Leviathan Coil', 'root', 130, 9, 12, { status: { kind: 'root', ticks: 24, pct: 0 }, splash: 0.4 }), 'A celestial serpent that coils the nearest foe in place and guards the line it holds.', 'The root is brief and only one foe is held; spread your carries and burst it down.'),
 ];
 export const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u])) as Record<string, UnitDef>;
-export const BY_ORIGIN = (o: Origin) => UNITS.filter(u => u.origin === o);
-export const BY_ROLE = (r: Role) => UNITS.filter(u => u.role === r);
 export const TIER_COUNT = [0, 24, 20, 16, 12, 9] as const;
 
 /** conjured fighters: never recruitable, never counted as survivors or toward traits */
@@ -126,4 +124,3 @@ export const SUMMONS: Record<string, SummonDef> = {
   phantom: S('phantom', 'Court Phantom', 'choir_line', 35, 45, 1, 8, 14, 10, 'phys'),
 };
 export const defOf = (id: string): UnitDef => UNIT[id] ?? SUMMONS[id];
-export const ROLE_ICON: Record<Role, number> = { Warden: 5, Vanguard: 5, Marksman: 6, Arcanist: 7, Weaver: 8, Duelist: 9 };

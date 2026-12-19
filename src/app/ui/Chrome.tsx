@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext } from 'react';
 
 /** True while a controller is connected: key caps and hint bars switch to pad glyphs. */
 export const PadContext = createContext(false);
@@ -24,9 +24,4 @@ export function HintBar({ hints }: { hints: Hint[] }) {
 /** The shared close button of every dismissible modal (generated art, normal + hover). */
 export function ModalX({ onClose, label = 'Close', testId = 'modal-x' }: { onClose: () => void; label?: string; testId?: string }) {
   return <button type="button" className="modal-x" onClick={e => { e.stopPropagation(); onClose(); }} aria-label={label} title={`${label} (Esc)`} data-testid={testId}/>;
-}
-export function Panel({ title, eyebrow, children, className = '', onClose }: { title: string; eyebrow?: string; children: ReactNode; className?: string; onClose?: () => void }) {
-  return <section className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={title}>
-    {onClose && <ModalX onClose={onClose}/>}{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h2>{title}</h2>{children}
-  </section>;
 }

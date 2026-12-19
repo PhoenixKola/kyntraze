@@ -59,8 +59,6 @@ export function evolve(j: Journal, c: Creature): { ok: boolean; from: SpeciesId;
 export function deferEvolution(c: Creature) { c.deferred = true; c.evoReady = true; }
 export const addBond = (c: Creature, n: number) => { c.bond = Math.max(0, Math.min(BOND_MAX, c.bond + n)); };
 export const bondTier = (b: number): 0 | 1 | 2 | 3 => b >= 75 ? 3 : b >= 45 ? 2 : b >= 20 ? 1 : 0;
-/** Bond bonus: tiers lend a small, capped bump to damage and to ignoring a bad status, never to stats directly. */
-export const bondDamage = (b: number) => 1 + bondTier(b) * 0.02;
 
 export type Roster = 'team' | 'storage' | 'full';
 export function addToRoster(j: Journal, c: Creature): Roster {
@@ -84,7 +82,6 @@ export function swapTeamStorage(j: Journal, teamUid: string, storageUid: string)
   const a = j.team.findIndex(x => x.uid === teamUid), b = j.storage.findIndex(x => x.uid === storageUid); if (a < 0 || b < 0) return false;
   if (!j.team.some((x, i) => i !== a && x.hp > 0) && j.storage[b].hp <= 0) return false; const t = j.team[a]; j.team[a] = j.storage[b]; j.storage[b] = t; return true;
 }
-export function reorderTeam(j: Journal, from: number, to: number): boolean { if (from === to || from < 0 || to < 0 || from >= j.team.length || to >= j.team.length) return false; const [c] = j.team.splice(from, 1); j.team.splice(to, 0, c); return true; }
 export function canRelease(j: Journal, uid: string): { ok: boolean; why?: string } {
   const f = findCreature(j, uid); if (!f) return { ok: false, why: 'Not found.' }; if (f.c.lock) return { ok: false, why: 'Unlock it first.' };
   const sp = SPECIES_BY_ID[f.c.species]; if (sp.rarity === 'legend' || sp.rarity === 'starter' && f.c.caught === 'starter') return { ok: false, why: 'This creature is bound to your story and cannot be released.' };
@@ -93,7 +90,6 @@ export function canRelease(j: Journal, uid: string): { ok: boolean; why?: string
 }
 export function release(j: Journal, uid: string): boolean { if (!canRelease(j, uid).ok) return false; const f = findCreature(j, uid)!; (f.where === 'team' ? j.team : j.storage).splice(f.idx, 1); return true; }
 export function restoreTeam(j: Journal) { for (const c of [...j.team, ...j.storage]) c.hp = maxHp(c); j.restBerries = 0; }
-export const hasAbleCreature = (j: Journal) => j.team.some(c => c.hp > 0);
 export function shareBerry(j: Journal, uid: string): boolean {
   const f = findCreature(j, uid); if (!f || (j.items.berry ?? 0) <= 0 || j.restBerries >= BERRIES_PER_REST) return false;
   j.items.berry--; j.restBerries++; addBond(f.c, ITEM.berry.amount ?? 6); return true;

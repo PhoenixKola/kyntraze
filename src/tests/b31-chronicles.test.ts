@@ -13,9 +13,9 @@ const res = (o: Partial<B22RunResult> & { chronicleId: string; runId: string }):
 const win = (b: B22Save, id: string, hero: B22RunResult['hero'] = 'kai', runId = `r-${id}-${b.ledger.length}`) => applyB22Result(b, res({ chronicleId: id, hero, runId })).save;
 
 describe('B31A chapter definitions', () => {
-  it('has all 13 chapters: 9 new missions, Vex\'s 3 originals and one finale', () => {
-    expect(CHRONICLES.length).toBe(13); expect(new Set(CHRONICLE_IDS).size).toBe(13);
-    expect(CHRONICLES.filter(c => c.plan.mode === 'campaign').length).toBe(10); expect(CHRONICLES.filter(c => c.plan.mode === 'vex_trial').length).toBe(3);
+  it('has all 16 chapters: 12 new missions, Vex\'s 3 originals and one finale', () => {
+    expect(CHRONICLES.length).toBe(16); expect(new Set(CHRONICLE_IDS).size).toBe(16);
+    expect(CHRONICLES.filter(c => c.plan.mode === 'campaign').length).toBe(13); expect(CHRONICLES.filter(c => c.plan.mode === 'vex_trial').length).toBe(3);
     for (const c of CHRONICLES) {
       expect(ARENA_IDS).toContain(c.arena); expect(c.plan.steps.filter(s => s.ends).length).toBe(1); expect(c.intro.lines.length).toBeGreaterThanOrEqual(3); expect(c.outro.lines.length).toBeGreaterThanOrEqual(2);
       expect(c.plan.ranked).toBe(false); expect(new Set(c.plan.steps.map(s => s.id)).size).toBe(c.plan.steps.length);
@@ -32,11 +32,11 @@ describe('B31A chapter definitions', () => {
 describe('B31A progression and persistence', () => {
   it('fresh save: first chapter of each arc is open, the rest and the finale are sealed with a reason', () => {
     const p = prog(blankB22());
-    for (const id of ['kai_1', 'ren_1', 'sora_1', 'vex_1'] as const) expect(chronicleLock(p, id)).toBeNull();
+    for (const id of ['kai_1', 'ren_1', 'sora_1', 'vex_1', 'astra_1'] as const) expect(chronicleLock(p, id)).toBeNull();
     for (const id of ['kai_2', 'kai_3', 'ren_2', 'sora_3', 'vex_2', 'finale'] as const) expect(chronicleLock(p, id)).toMatch(/\S/);
     expect(chronicleLock(p, 'kai_2')).toContain(CHRONICLE_BY_ID.kai_1.name);
   });
-  it('legacy Trial completions count without any migration; finale opens only when all twelve are done', () => {
+  it('legacy Trial completions count without any migration; finale opens when the four founding arcs are done; Astra\'s side arc never re-locks it', () => {
     let b = blankB22(); b.story.done = [1, 2, 3]; expect(chronicleDone(prog(b), 'vex_3')).toBe(true); expect(chronicleLock(prog(b), 'vex_2')).toBeNull();
     for (const id of ['kai_1', 'kai_2', 'kai_3', 'ren_1', 'ren_2', 'ren_3', 'sora_1', 'sora_2'] as const) b = win(b, id);
     expect(allArcsDone(prog(b))).toBe(false); expect(chronicleLock(prog(b), 'finale')).toContain('Sora');

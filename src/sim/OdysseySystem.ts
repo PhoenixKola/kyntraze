@@ -134,7 +134,6 @@ function settleLiving(s: GameState) {
   const lf = s.lf!, od = od$(s); for (const ev of lf.events) if (ev.st !== 'won' && ev.st !== 'failed' && ev.st !== 'expired') { ev.st = 'expired'; lf.stats.expired++; }
   lf.events = []; lf.rng = new SeededRng(streamSeed(od.root, `lf:${od.ix}`)); lf.nextAt = s.time + lf.rng.between(95, 140); lf.waitSince = -1;
 }
-export const lfAllowed = (s: GameState) => { const od = s.odyssey; return !od || (od.living && od.stage === 'combat' && od.node.kind === 'primary' && od.obj.phase !== 'guardian' && od.obj.phase !== 'done'); };
 
 /* ------------------------------------------------------------------ objectives */
 const hpFor = (s: GameState, kind: MobKind) => { const d = ENEMIES[kind], od = od$(s), pt = s.time - od.stageStart + od.bias; return (d.hp + Math.floor(pt / 60) * d.hpPerMinute) * s.run.enemyHpMult * od.node.foeHpMul * od.pact; };

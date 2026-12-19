@@ -12,7 +12,6 @@ export const portrait = (h: HeroId, form = 0) => `${ASSET_BASE}${portraitPath(h,
 /** the shipped athletes, in the order their painted ability icons are numbered */
 const SHIPPED = characters.forMode('arena').map(c => c.id);
 export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => { const n = SHIPPED.indexOf(h); return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`); };
-export const baseIcon = (i: number) => arArt(`icons/base${i}.webp`);
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
 export const fmtClock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
@@ -102,7 +101,6 @@ export function Modal({ title, kicker, children, onClose, wide = false, critical
   );
 }
 export function Chip({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`ar-chip ${tone}`}>{children}</span>; }
-export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) { return <div className="ar-stat"><small>{label}</small><b>{value}</b>{sub && <em>{sub}</em>}</div>; }
 export function Bars({ stats }: { stats: { power: number; speed: number; control: number; defense: number } }) {
   return <div className="ar-bars">{(Object.keys(stats) as (keyof typeof stats)[]).map(k => <div key={k}><small>{k}</small><span>{[1, 2, 3, 4, 5].map(i => <i key={i} data-on={i <= stats[k] ? 1 : 0}/>)}</span></div>)}</div>;
 }

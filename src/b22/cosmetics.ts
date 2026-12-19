@@ -18,7 +18,6 @@ export const OUTFITS: readonly OutfitDef[] = [
 ];
 export const OUTFIT_BY_ID = Object.fromEntries(OUTFITS.map(o => [o.id, o])) as Record<OutfitId, OutfitDef>;
 export const isOutfitId = (v: unknown): v is OutfitId => typeof v === 'string' && v in OUTFIT_BY_ID;
-export const outfitsFor = (hero: HeroId) => OUTFITS.filter(o => o.hero === hero);
 
 /** Crests and aura / finisher / pose rewards that come from mastery, plus a few from modes. Every id is a real earned unlock. */
 export interface CosmeticDef { id: string; kind: 'aura_detail' | 'finisher' | 'crest' | 'victory_pose' | 'aura_master' | 'crest_mode'; name: string; source: string }

@@ -3,7 +3,7 @@ import { CARDS } from '../content/cards';
 import { cap } from '../collection/economy';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
-import { BOSSES, RELICS, RUN, bossById } from './data';
+import { RUN, bossById } from './data';
 import { summary, type Run } from './run';
 import { BADGES, type AdvProfile } from './store';
 
@@ -55,4 +55,3 @@ export function refreshBadges(s: LegendsSave, notes: string[] = []): LegendsSave
   for (const b of fresh) notes.push(`Badge: ${BADGES.find(x => x.id === b)!.name}`);
   return fresh.length ? withProfile(s, { ...p, badges: have }) : s;
 }
-export const totalRelics = RELICS.length, totalBosses = BOSSES.length;

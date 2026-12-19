@@ -5,7 +5,7 @@ import { SPECIES_BY_ID } from '../content/species';
 import { addItem, type Journal, type Options } from '../core/progress';
 import type { Outcome } from '../core/session';
 import { MILESTONES } from '../content/campaign';
-import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, Panel, bArt, creatureUrl, nameOf } from './kit';
+import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, bArt, creatureUrl, nameOf } from './kit';
 import { maxHp } from '../core/stats';
 import { RigCreature } from '../rig/RigCreature';
 import { motionOf } from '../content/motion';
@@ -376,4 +376,3 @@ export function OptionsPanel({ options, onChange, onClose, onExport, onImport, o
     </Modal>
   );
 }
-export { Panel };

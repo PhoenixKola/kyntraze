@@ -9,11 +9,11 @@ import { PAIRS } from '../b22/pairs';
 const pen = () => { const calls: string[] = []; const p = new Proxy({}, { get: (_t, k: string) => (...a: unknown[]) => { calls.push(`${k}`); void a; return p; } }); return { p: p as unknown as Pen, calls }; };
 
 describe('B23 every advanced entry has its own signature and sound', () => {
-  it('24 branches, 12 legendaries, 8 relics, 6 pair attacks and 4 ultimates are covered', () => {
+  it('24 branches, 12 legendaries, 8 relics, 10 pair attacks and 5 ultimates are covered', () => {
     expect(BRANCHES.filter(b => b.hero !== 'astra').length).toBe(24); expect(BRANCHES.filter(b => b.hero === 'astra').length).toBe(6); for (const b of BRANCHES) expect(signatureOf(b.id), b.id).not.toBeNull();
     expect(LEGENDARIES.length).toBe(12); for (const l of LEGENDARIES) expect(signatureOf(l.id), l.id).not.toBeNull();
     expect(RELIC_IDS.length).toBe(8); for (const r of RELIC_IDS) expect(signatureOf(r), r).not.toBeNull();
-    expect(PAIRS.length).toBe(6); for (const p of PAIRS) expect(signatureOf(`pair_${({ kai_ren: 'dragonfall', kai_sora: 'convergence', ren_sora: 'singularity', kai_vex: 'oath', ren_vex: 'ruinbreaker', sora_vex: 'eclipse' } as Record<string, string>)[p.id]}`), p.id).not.toBeNull();
+    expect(PAIRS.length).toBe(10); for (const p of PAIRS) expect(signatureOf(`pair_${({ kai_ren: 'dragonfall', kai_sora: 'convergence', ren_sora: 'singularity', kai_vex: 'oath', ren_vex: 'ruinbreaker', sora_vex: 'eclipse', kai_astra: 'comet_orbit', ren_astra: 'falling_crater', sora_astra: 'star_ring', vex_astra: 'horizon_sentence' } as Record<string, string>)[p.id]}`), p.id).not.toBeNull();
     for (const h of ['kai', 'ren', 'sora', 'vex', 'astra']) expect(signatureOf(`ult_${h}`)).not.toBeNull();
   });
   it('the two branches of one skill differ in shape, not just colour', () => {

@@ -25,14 +25,14 @@ describe('B22 content counts (the audited matrix)', () => {
     expect(BOSS_KINDS.filter(k => k !== 'warden' && k !== 'seraph')).toHaveLength(7);
     expect(HEROES.map(h => h.id)).toEqual(['kai', 'ren', 'sora', 'vex', 'astra']);   // B65: Astra is the fifth published runner (her B22 content is branches + an ultimate; legendaries, outfits and pair attacks stay with the shipped four)
   });
-  it('8 relics (4 per realm), 24 branches (2 per slot per hero), 12 legendary recipes, 4 ultimates, 7 forms x 3 milestones, 6 pairings, 8 outfits', () => {
+  it('8 relics (4 per realm), 24 branches (2 per slot per hero), 12 legendary recipes, 4 ultimates, 11 forms x 3 milestones, 10 pairings, 8 outfits', () => {
     expect(RELICS).toHaveLength(8); expect(RELICS.filter(r => r.realm === 'aetherfall')).toHaveLength(4); expect(RELICS.filter(r => r.realm === 'paradox')).toHaveLength(4); expect(new Set(RELIC_IDS).size).toBe(8);
     expect(BRANCHES.filter(b => b.hero !== 'astra')).toHaveLength(24); expect(BRANCHES.filter(b => b.hero === 'astra')).toHaveLength(6);
     for (const h of HEROES) for (const slot of ['q', 'e', 'r'] as const) { const b = branchesFor(h.id, slot); expect(b).toHaveLength(2); expect(b[0].side).toBe('A'); expect(b[1].side).toBe('B'); expect(b[0].name).not.toBe(b[1].name); }
     expect(new Set(BRANCHES.map(b => b.id)).size).toBe(30);
     expect(LEGENDARIES).toHaveLength(12); for (const h of HEROES.filter(h => h.id !== 'astra')) expect(LEGENDARIES.filter(l => l.hero === h.id)).toHaveLength(3);
-    expect(Object.keys(ULTIMATES)).toHaveLength(5); expect(FORM_KEYS).toHaveLength(7); expect(MILESTONES).toHaveLength(21); for (const f of FORM_KEYS) expect(milestonesOf(f).map(m => m.tier)).toEqual(['initiate', 'adept', 'master']);
-    expect(PAIRS).toHaveLength(6); expect(new Set(PAIRS.map(p => [...p.heroes].sort().join('+'))).size).toBe(6); expect(OUTFITS).toHaveLength(8); for (const h of HEROES.filter(h => h.id !== 'astra')) expect(OUTFITS.filter(o => o.hero === h.id)).toHaveLength(2);
+    expect(Object.keys(ULTIMATES)).toHaveLength(5); expect(FORM_KEYS).toHaveLength(11); expect(MILESTONES).toHaveLength(33); for (const f of FORM_KEYS) expect(milestonesOf(f).map(m => m.tier)).toEqual(['initiate', 'adept', 'master']);
+    expect(PAIRS).toHaveLength(10); expect(new Set(PAIRS.map(p => [...p.heroes].sort().join('+'))).size).toBe(10); expect(OUTFITS).toHaveLength(8); for (const h of HEROES.filter(h => h.id !== 'astra')) expect(OUTFITS.filter(o => o.hero === h.id)).toHaveLength(2);
     expect(pairOf('ren', 'vex')?.id).toBe('ren_vex'); expect(pairOf('kai', 'kai')).toBeNull();
   });
   it('every branch has a real tradeoff text and a slot unlock rule; every outfit differs in palette', () => {
@@ -137,4 +137,23 @@ describe('B22 realm arenas', () => {
     expect(REALM_TABLE.aetherfall!.length).toBeGreaterThanOrEqual(4); expect(REALM_TABLE.paradox!.length).toBeGreaterThanOrEqual(4);
     for (const arena of ['gloam', 'ashen'] as const) { const { sim, s } = quiet({ arena }); s.encounter.forced = false; s.spawnTimer = 0; s.player.hp = 1e9; s.player.maxHp = 1e9; run(sim, 600, undefined, st => { st.player.hp = 1e9; }); for (const e of s.enemies) expect((REALM_KINDS as string[]).includes(e.kind), e.kind).toBe(false); }
   }, 60000);
+});
+
+import { activeForm, noteBossKill } from '../sim/B22Mastery';
+import { onAbilityEvent } from '../sim/BranchSystem';
+import { EV } from '../content/astraKit';
+describe('mastery counts the form the fighter is really in', () => {
+  it('every hero form maps to its own path and no hero lands on another hero\'s path', () => {
+    const want = { kai: ['flarebound', 'cometheart', 'stillfire'], ren: ['crimson_ascendant', 'ashen_eclipse'], sora: ['azure_sovereign', 'eventide_seraph'], vex: ['riftbound', 'voidheart_exile'], astra: ['astral_dominion', 'singularity_empress'] } as const;
+    const got: string[] = [];
+    for (const h of HEROES) want[h.id].forEach((f, i) => { const a = activeForm({ hero: h.id, player: { form: i + 1 } } as never); expect(a).toBe(f); got.push(a!); });
+    expect(got.sort()).toEqual([...FORM_KEYS].sort());
+  });
+  it('the new paths count from real events; a miss or a smaller catch never lowers a best', () => {
+    const { s } = quiet({ hero: 'astra' }), m = s.b22.m; s.player.form = 2;
+    onAbilityEvent(s, EV.horizon_absorb, 0, 0, 1); onAbilityEvent(s, EV.crush_slam, 0, 0, 2); expect(m['astra.slam'] ?? 0).toBe(0); onAbilityEvent(s, EV.crush_slam, 0, 0, 2 | (3 << 4)); expect(m['astra.slam']).toBe(1); expect(m['astra.absorb']).toBe(1);
+    onAbilityEvent(s, EV.horizon_collapse, 0, 0, 2 | (9 << 4)); onAbilityEvent(s, EV.horizon_collapse, 0, 0, 2 | (4 << 4)); onAbilityEvent(s, EV.horizon_collapse, 0, 0, 8 | (20 << 4)); expect(m['astra.throne']).toBe(9);
+    noteBossKill(s, { kind: 'warden' } as never); expect(m['boss.singularity_empress']).toBe(1); expect(m['boss.voidheart_exile'] ?? 0).toBe(0);
+    onAbilityEvent(s, 'sera_r_nova', 0, 0, 7 << 8); onAbilityEvent(s, 'sera_burst', 0, 0, 1); onAbilityEvent(s, 'ash_eruption', 0, 0, 1); expect([m['sera.nova'], m['sera.burst'], m['ash.eruption']]).toEqual([7, 1, 1]);
+  });
 });

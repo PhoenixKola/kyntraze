@@ -1,7 +1,7 @@
 /** Home hub (artwork-led, one primary action), Quick Play setup and the sports-style results screen. */
 import { useEffect, useMemo, useState } from 'react';
 import { HEROES } from '../content/kits';
-import { ARENAS, CLUBS, MILESTONE_BY_ID, type ArenaId } from '../content/progression';
+import { ARENAS, MILESTONE_BY_ID, type ArenaId } from '../content/progression';
 import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type ModeId, type Team } from '../core/types';
 import { DIFFICULTY } from '../core/bot';
 import type { MatchResult } from '../core/results';
@@ -425,4 +425,3 @@ export function EndScreen({ result, teams, onRematch, onSetup, onMenu, earned, e
     </main>
   );
 }
-export { CLUBS };

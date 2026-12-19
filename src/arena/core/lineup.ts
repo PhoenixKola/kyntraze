@@ -1,5 +1,5 @@
 /** Builds legal rosters for a match: unique hero per team, original bot aliases, club names. */
-import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type MatchCfg, type ModeId, type SeatCfg, type Team } from './types';
+import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type MatchCfg, type ModeId, type SeatCfg } from './types';
 import { Rng } from './rng';
 export const ALIASES = ['Rook', 'Vale', 'Ember', 'Sable', 'Kite', 'Onyx', 'Wren', 'Juno', 'Flint', 'Nyx', 'Lark', 'Quill', 'Brisk', 'Cinder', 'Dusk', 'Halo', 'Ivy', 'Jade', 'Knox', 'Lumen'];
 export interface LineupOpts { mode: ModeId; hero: HeroId; mate?: HeroId | null; mate2?: HeroId | null; p2?: HeroId | null; difficulty: Difficulty; seed: number; clubName: string; foeClub?: string; foes?: HeroId[]; arena: string; duration: number; goalLimit: number; cup?: boolean; practice?: boolean; fixture?: boolean; humanName?: string; p2Name?: string; edge?: number }
@@ -16,4 +16,3 @@ export function buildLineup(o: LineupOpts): MatchCfg {
   foes.forEach(h => seats.push({ team: 1, hero: h, human: false, name: pool[ai++ % pool.length], bot: o.difficulty }));
   return { mode: o.mode, seats, seed: o.seed, duration: o.duration, overtime: 120, goalLimit: o.goalLimit, cup: !!o.cup, practice: !!o.practice, arena: o.arena, fixture: o.fixture };
 }
-export const teamsOf = (cfg: MatchCfg) => ([0, 1] as Team[]).map(t => cfg.seats.filter(s => s.team === t));

@@ -1,5 +1,5 @@
 /** B59 Academy: six lessons defined as scripted legal setups plus goals that read the real match state. A goal is never ticked by pressing Next: it is a predicate over the live match and the actions the learner actually performed. Pure data and functions; the Academy screen only draws them. */
-import { UNIT } from '../content/units';
+
 import { RELICS } from '../content/relics';
 import { traitStates, grantRelic, copies, fielded, newMatch, RULES, type Match } from './match';
 import { rowOf } from './hex';
@@ -88,4 +88,3 @@ export function lessonMatch(id: LessonId, seed = 4242): Match {
   return m;
 }
 export const lessonTournament = (seed = 777): Tournament => newTournament(seed, 'initiate');
-export const lessonUnitName = (def: string) => UNIT[def].name;

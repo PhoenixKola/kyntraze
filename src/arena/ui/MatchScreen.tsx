@@ -9,7 +9,7 @@ import { loadArenaImages } from '../presentation/assets';
 import { preloadHeroes } from '../presentation/view';
 import type { Session } from '../presentation/controller';
 import type { RView } from '../presentation/snapshot';
-import { ACTION_LABEL, keyLabel, type Bindings } from '../presentation/input';
+import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
 import { portrait, abilityIcon, crestArt, arArt, Btn, fmtClock, type Settings } from './kit';
 
@@ -48,7 +48,11 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       const f = session.frame(dt); v.lastScorer = f.rv.score[0] !== lastScore.current[0] ? 0 : f.rv.score[1] !== lastScore.current[1] ? 1 : v.lastScorer;
       v.markers = session.markers ?? []; v.draw(f.rv, dt, { replay: f.replay, focus: f.focus, aimOf: p => session.localSeats.includes(p.idx) ? (f.aim.get(p.idx) ?? null) : null });
       // P04: the event feed sits over the top of the pitch; when the core or your own athlete passes beneath it, the feed steps back so neither is hidden
-      const fe = feedRef.current; if (fe) { const cr = canvas.current!.getBoundingClientRect(), fr = fe.getBoundingClientRect(), over = (p: { x: number; y: number }, up: number) => { const at = v.toScreen(p.x, p.y), x = cr.left + at.x, y = cr.top + at.y; return x > fr.left - 40 && x < fr.right + 40 && y > fr.top - 40 && y - up < fr.bottom + 40; }, under = fr.height > 0 && (over(f.rv.core, 0) || session.localSeats.some(i => f.rv.players[i]?.active && over(f.rv.players[i], 60))); if ((fe.dataset.dodge === '1') !== under) fe.dataset.dodge = under ? '1' : '0'; }
+      const fe = feedRef.current; if (fe) {
+        const cr = canvas.current!.getBoundingClientRect(), fr = fe.getBoundingClientRect(), over = (p: { x: number; y: number }, up: number) => { const at = v.toScreen(p.x, p.y), x = cr.left + at.x, y = cr.top + at.y; return x > fr.left - 40 && x < fr.right + 40 && y > fr.top - 40 && y - up < fr.bottom + 40; };
+        const under = fr.height > 0 && (over(f.rv.core, 0) || session.localSeats.some(i => f.rv.players[i]?.active && over(f.rv.players[i], 60)));
+        if ((fe.dataset.dodge === '1') !== under) fe.dataset.dodge = under ? '1' : '0';
+      }
       if (now - hudAt > 50) { hudAt = now; setRv(f.rv); force(n => n + 1); }
     };
     raf = requestAnimationFrame(loop);
@@ -334,5 +338,4 @@ function Dock({ p, bindings, slot, count, tc, practiceNote }: { p: RView['player
     </section>
   );
 }
-export const ControlsList = ({ bindings }: { bindings: Bindings }) => <dl className="ar-keys">{(Object.keys(bindings) as (keyof Bindings)[]).filter(a => a !== 'pause').map(a => <div key={a}><dt>{ACTION_LABEL[a]}</dt><dd>{bindings[a].map(k => <kbd key={k}>{keyLabel(k)}</kbd>)}</dd></div>)}</dl>;
 void TUNE;

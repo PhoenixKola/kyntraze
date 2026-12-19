@@ -97,7 +97,6 @@ export function crucibleR(s: GameState): boolean {
 export function kaiMoveScale(c: Cast): number {
   if (c.kind === 'scatter') return SCATTER.moveScale; if (c.kind === 'meteor') return 0; if (c.kind === 'flare') return RISE.moveScale; return CRUCIBLE.moveScale;
 }
-export const kaiReleaseTime = (kind: Cast['kind']) => (kind === 'scatter' ? SCATTER.wind : kind === 'meteor' ? METEOR.windup : kind === 'flare' ? RISE.windup : CRUCIBLE.windup);
 
 /* ------------------------------------------------------------------ per tick */
 export function updateKaiKit(s: GameState, dt: number) {
@@ -230,7 +229,6 @@ export function decoyFor(s: GameState, e: { x: number; y: number }): { x: number
   const c = s.hx.kk?.clone; if (!c) return null; const p = s.player, dc = Math.hypot(c.x - e.x, c.y - e.y);
   return dc <= ECHO.decoyRange && dc < Math.hypot(p.x - e.x, p.y - e.y) ? c : null;
 }
-export function endKaiKit(s: GameState) { const k = s.hx.kk; if (!k) return; k.shots = []; k.pillars = []; k.crucible = null; if (k.clone) { emit(s, 'clone_end', k.clone.x, k.clone.y); k.clone = null; } k.surge = 0; }
 
 export function kitSnap(s: GameState): { surge: number; cloneHp: number; cloneLife: number; crucible: boolean; chain: 'none' | 'rift' | 'reversal'; beat: number } {
   const k = s.hx?.kk, c = s.cast, ch = c?.kind === 'reversal' && !c.released && c.dur > 1e8 ? 'reversal' : c?.kind === 'rift' && c.chain && c.chain.state !== 'done' && c.chain.state !== 'main' ? 'rift' : 'none';

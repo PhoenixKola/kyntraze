@@ -2,7 +2,7 @@
 import { activeRegistry, animFolder, portraitPath } from '../../characters/resolve';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FOE_ART, type FoeArt, type FoeFrames } from '../../tactics/presentation/foeArt';
-import { UNIT, UNITS, type UnitDef } from '../content/units';
+import { type UnitDef } from '../content/units';
 import { FORM_COUNT, HERO_FORMS, type FamId, type HeroId } from '../content/forms';
 import { growthSheet } from '../../bonds/cosmetic';
 import type { BondStage } from '../../bonds/model';
@@ -13,7 +13,6 @@ export type HeroClips = Partial<Record<'Idle' | 'Run' | 'BasicPunch' | 'Hurt' | 
 const CAST_CLIP: Record<string, string> = { kai: 'Slam', ren: 'Sphere', sora: 'Beam', vex: 'Riposte', astra: 'CastQ' };
 const NEED = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death'] as const;
 export const artBase = ASSET_BASE;
-export const heroUrl = (hero: string, p: string) => `${ASSET_BASE}art/${hero}/east/${p}`;
 /** the clip-key prefix of a hero's form: stage 0 keeps the original keys */
 export const formPrefix = (hero: string, stage: number) => (stage ? `cv-${hero}f${stage}` : `cv-${hero}`);
 /** celestial familiar sheets follow their owner's form (silver dragon after Stillfire): stage 0 is the original key */
@@ -60,5 +59,3 @@ export function withGrowth(t: ArtTables, looks: Record<string, BondStage>): { ar
   }
   return { art: { ...t, foes }, famUrl: (foe, form) => paths.get(foe)?.(form) ?? (form ? famSheetUrl(foe, form) : foeUrl(foe)) };
 }
-export const defsUsed = (ids: Iterable<string>): UnitDef[] => [...new Set(ids)].map(id => UNIT[id]).filter(Boolean);
-export const ALL_DEFS = UNITS;

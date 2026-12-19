@@ -9,7 +9,7 @@ import { inSlot, nearestSlot, slotPlayer, standing } from '../sim/CoopSystem';
 import { REVIVE, PAIRS } from '../b22/pairs';
 import { startEncounter } from '../sim/BossAiSystem';
 import type { HeroId } from '../content/heroes';
-import { slotHero } from '../sim/CoopCombos';
+import { resolveCoop, slotHero } from '../sim/CoopCombos';
 
 const duo = (a: HeroId = 'kai', b: HeroId = 'ren') => {
   const q = quiet({ hero: a, arena: 'gloam', hp: 1e6, seed: 8 }); q.s.encounter.forced = true; q.sim.joinPartner({ ...NO_CONFIG, hero: b });
@@ -71,10 +71,10 @@ describe('B22.6 co-op: two real fighters on one simulation', () => {
   }, 60000);
 });
 
-describe('B22.6 pair combination attacks (six pairings, real events from both fighters, Resonance-gated)', () => {
+describe('B22.6 pair combination attacks (ten pairings, real events from both fighters, Resonance-gated)', () => {
   const grant = (s: GameState) => { s.party!.shared.resonance = 100; };
   const abilityHit = (s: GameState, i: number, e: Enemy, slot: 'q' | 'e' | 'r') => { inSlot(s, i, () => { s.b22.ctxSlot = slot; damageEnemy(s, e, 30); s.b22.ctxSlot = null; s.party!.slots[i].lastHits = [...s.b22.hits]; }); };
-  it('all six pairings are defined and resolve from the two fighters\' heroes', () => { expect(PAIRS).toHaveLength(6); for (const p of PAIRS) { const { s } = duo(p.heroes[0], p.heroes[1]); expect(s.party!.shared.pair).toBe(p.id); } });
+  it('all ten pairings are defined and resolve from the two fighters\' heroes', () => { expect(PAIRS).toHaveLength(10); for (const p of PAIRS) { const { s } = duo(p.heroes[0], p.heroes[1]); expect(s.party!.shared.pair).toBe(p.id); } });
   it('Kai + Ren: Kai marks with a heavy hit; only Ren\'s heavy strike on that foe erupts; costs Resonance and starts a cooldown', () => {
     const { sim, s, p0 } = duo('kai', 'ren'); grant(s); const t = mob(s, p0.x + 90, p0.y);
     abilityHit(s, 0, t, 'q'); expect(s.party!.slots[0].lastHits.length).toBe(1); sim.step(DT, idle, idle); sim.step(DT, idle, idle);
@@ -87,6 +87,26 @@ describe('B22.6 pair combination attacks (six pairings, real events from both fi
     inSlot(s, 0, () => { s.player.aimX = 1; s.player.aimY = 0; }); inSlot(s, 1, () => { s.player.aimX = 0; s.player.aimY = -1; });
     sim.step(DT, { ...idle, beam: true }, { ...idle, beam: true, beamHeld: true }); for (let i = 0; i < 40; i++) sim.step(DT, idle, { ...idle, beamHeld: true }); step(sim, 30);
     expect(s.party!.shared.pairCd > 0 || s.b22.ev.some(e => e.kind === 'pair_attack')).toBe(true); expect(foe.hp).toBeLessThan(foe.maxHp);
+  });
+  const fired = (s: GameState) => s.b22.ev.some(e => e.kind === 'pair_attack');
+  const hitTick = (q: ReturnType<typeof duo>, i: number, e: Enemy, slot: 'q' | 'e' | 'r') => { abilityHit(q.s, i, e, slot); q.s.party!.slots[1 - i].lastHits = []; resolveCoop(q.s, DT); };
+  it('Ren + Astra: her Crush pins the foe, only his heavy contact on that foe drops the crater; her blades alone never mark', () => {
+    const q = duo('ren', 'astra'), { s, p0 } = q; grant(s); const t = mob(s, p0.x + 90, p0.y);
+    hitTick(q, 1, t, 'e'); expect(s.party!.shared.pairMark).toBeNull(); hitTick(q, 1, t, 'q'); expect(s.party!.shared.pairMark?.enemy).toBe(t.id); hitTick(q, 1, t, 'r'); expect(fired(s)).toBe(false);
+    hitTick(q, 0, t, 'e'); expect(fired(s)).toBe(true); expect(s.party!.shared.pairCd).toBeGreaterThan(10);
+  });
+  it('Sora + Astra: his star marks a foe, her Crush beside it links a ring of at most four', () => {
+    const q = duo('sora', 'astra'), { s, p0, sim } = q; grant(s); const es = [0, 1, 2, 3, 4, 5].map(i => mob(s, p0.x + 90 + i * 25, p0.y + (i % 2) * 40));
+    hitTick(q, 0, es[0], 'q'); expect(fired(s)).toBe(false); const before = es.map(e => e.hp); hitTick(q, 1, es[1], 'q'); expect(fired(s)).toBe(true); step(sim, 20); expect(es.filter((e, i) => e.hp < before[i]).length).toBeGreaterThan(2);
+  });
+  it('Vex + Astra: the sentence needs an earned parry first, then her ability hit', () => {
+    const q = duo('vex', 'astra'), { s, p0 } = q; grant(s); const t = mob(s, p0.x + 90, p0.y);
+    hitTick(q, 1, t, 'q'); expect(fired(s)).toBe(false); inSlot(s, 0, () => { s.b22.m['parry.perfect'] = 1; }); s.party!.slots[1].lastHits = []; resolveCoop(s, DT); expect(s.party!.shared.pairMark?.enemy).toBe(t.id);
+    hitTick(q, 1, t, 'r'); expect(fired(s)).toBe(true);
+  });
+  it('Kai + Astra: his heavy hit only becomes a comet beside a live orbit or well of hers', () => {
+    const q = duo('kai', 'astra'), { s, sim, p0, p1 } = q; grant(s); p1.x = p0.x + 120; const t = mob(s, p0.x + 90, p0.y);
+    hitTick(q, 0, t, 'q'); expect(fired(s)).toBe(false); s.party!.slots[0].lastHits = []; s.b22.hits = []; sim.step(DT, idle, { ...idle, beam: true }); step(sim, 10); expect(s.party!.shared.pairCd).toBe(0); grant(s); hitTick(q, 0, t, 'q'); expect(fired(s)).toBe(true);
   });
   it('without Resonance, with the fighters too far apart, or with only one fighter acting, no pair attack ever fires', () => {
     const { sim, s, p0 } = duo('kai', 'ren'); const t = mob(s, p0.x + 90, p0.y); s.party!.shared.resonance = 0; abilityHit(s, 0, t, 'q'); step(sim, 2); expect(s.party!.shared.pairMark).toBeNull();

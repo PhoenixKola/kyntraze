@@ -105,6 +105,3 @@ export const Chip = ({ children, tone }: { children: ReactNode; tone?: 'gold' | 
 export function Tabs<T extends string>({ tabs, value, onChange, testPrefix = 'tab' }: { tabs: { id: T; label: string; glyph?: string; badge?: string }[]; value: T; onChange: (t: T) => void; testPrefix?: string }) {
   return <div className="b29-tabs" role="tablist">{tabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={`b29-tab ${value === t.id ? 'on' : ''}`} onClick={() => onChange(t.id)} data-testid={`${testPrefix}-${t.id}`}>{t.glyph && <i aria-hidden="true">{t.glyph}</i>}{t.label}{t.badge && <em>{t.badge}</em>}</button>)}</div>;
 }
-/** Stat bar used for hero / arena identity read-outs. */
-export const Meter = ({ label, value, max = 5, accent }: { label: string; value: number; max?: number; accent?: string }) =>
-  <div className="b29-meter" style={accent ? ({ '--c': accent } as CSSProperties) : undefined}><span>{label}</span><i>{Array.from({ length: max }, (_, k) => <u key={k} className={k < value ? 'on' : ''}/>)}</i></div>;

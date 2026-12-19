@@ -1,5 +1,5 @@
 /** Traits: four origins (2/4/6) and six roles (2/4). Only fielded, distinct unit definitions count: never the bench, duplicates, summons or the opponent. A trait buffs the units that carry it, so a mixed team and a deep team really are different choices. Doctrines may add a virtual member. */
-import { ORIGINS, ROLES, UNIT, type Origin, type Role } from './units';
+import { UNIT, type Origin, type Role } from './units';
 import type { Mods } from './mods';
 
 export type TraitId = Origin | Role;
@@ -120,4 +120,3 @@ export function activeTraits(defs: readonly string[], virtual: Partial<Record<Tr
   }
   return out.sort((a, b) => (b.tier >= 0 ? 1 : 0) - (a.tier >= 0 ? 1 : 0) || b.count - a.count || (a.id < b.id ? -1 : 1));
 }
-export const ALL_TRAIT_IDS: readonly TraitId[] = [...ORIGINS, ...ROLES];

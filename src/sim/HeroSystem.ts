@@ -306,7 +306,6 @@ function startLance(s: GameState): boolean {
 }
 const lanceTier = (charge: number, form: boolean) => { let t = 0; for (let i = 0; i < SORA.e.tiers.length; i++) if (charge >= SORA.e.tiers[i] - 1e-9) t = i; return Math.min(2, t + (form ? SORA.e.formTierBoost : 0)); };
 export const lanceHalfWidth = (s: GameState, tier: number, form: boolean) => SORA.e.halfWidth[tier] * s.mods.beamWidth * (form ? SORA.e.formWidth : 1);
-export const lanceLength = (tier: number) => SORA.e.length[tier];
 function lanceRay(x: number, y: number, dx: number, dy: number, max: number): number { for (let d = 0; d <= max; d += 8) if (blocked(x + dx * d, y + dy * d, 0)) return Math.max(0, d - 8); return max; }
 function lanceFire(s: GameState, c: HeroCast) {
   const p = s.player, form = c.form === 1, tier = lanceTier(c.charge, form), pre = hand(s, c.dirX, c.dirY, 26, 'lance'), dir = freeAim(s) ?? aimFromMuzzle(s, pre.x, pre.y, SORA.e.length[tier], aimDir(s, SORA.e.length[tier]));

@@ -19,7 +19,6 @@ export const MODIFIERS: readonly ModifierDef[] = [
   { id: 'skyfall_circuit', name: 'Skyfall Circuit', rule: 'The arena hazard cycles 40% faster (always telegraphed).', upside: 'Realm arenas only.', bonus: 0.2, conflicts: ['fractured_momentum'], arenas: ['aetherfall', 'paradox'], icon: 'mod_skyfall_circuit' },
 ];
 export const MODIFIER_BY_ID = Object.fromEntries(MODIFIERS.map(m => [m.id, m])) as Record<ModifierId, ModifierDef>;
-export const isModifierId = (v: unknown): v is ModifierId => typeof v === 'string' && v in MODIFIER_BY_ID;
 /** Numbers the sim reads for each modifier (kept here beside the card text). */
 export const MODIFIER_RULES = { momentum: { dmg: 1.15, secs: 3, hazard: 0.77 }, glass: { hp: 0.5, xp: 1.3 }, rain: { shot: 0.8, rangedWeight: 2.2 }, gamble: { levels: [5, 10, 15] }, burden: { aegisWeight: 3, aegisCapAdd: 2, xp: 2 }, skyfall: { hazard: 0.6 }, mirror: { mimicWeight: 0.12 } } as const;
 

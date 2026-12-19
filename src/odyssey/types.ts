@@ -13,7 +13,6 @@ export interface Objective {
 export interface SideState { id: SideId; x: number; y: number; st: 'idle' | 'live' | 'done'; ids: number[]; p: number; paid: boolean }
 export interface Fragment { x: number; y: number; p: number; got: boolean }
 export interface ExitPortal { x: number; y: number; open: boolean; inside: boolean; since: number; cd: number; settleT: number }
-export interface DecisionOption { id: string; label: string; sub: string }
 export interface Decision {
   id: string; kind: 'sanctuary' | 'route'; epoch: number; /** per fighter: the ids that fighter may pick (sanctuary offers differ per fighter) */ offers: string[][]; /** per fighter: the choice made (null = none yet) */ picks: (string | null)[]; /** per fighter: a vote was cast by a connected player (route) */ votes: (string | null)[];
   /** seconds the vote has been open once the first vote landed (-1 = no vote yet) and its limit (0 = no timer) */ t: number; limit: number; /** how it was resolved (shown to the players) */ resolved: string; /** label of what was auto-picked */ note: string;

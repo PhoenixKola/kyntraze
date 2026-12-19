@@ -40,7 +40,7 @@ import type { FightMsg, IntentBody } from '../net/protocol';
 import type { OnlineNote } from '../save/save';
 import type { Presence } from './Standings';
 
-export type { UiPhase, Snap };
+export type { UiPhase };
 export type Session = { kind: 'tournament'; t: Tournament } | { kind: 'lesson'; m: Match; title: string; foe: string };
 export type OnlineSession = { kind: 'online'; net: ConvergenceNet };
 /** what the match screen needs to run an online table: the live link, a read-only copy of the last server frame, and the hooks back to the lobby */

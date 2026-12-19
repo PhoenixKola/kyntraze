@@ -4,9 +4,8 @@ import { dirname, join } from 'node:path';
 import type { CharacterDef } from './model';
 import { requiredPaths } from './assets';
 import type { Issue } from './validate';
-import { clipGeometry, clipIssues, FOOT_SLACK, type ClipManifest } from '../presentation/clipContract';
+import { clipGeometry, clipIssues, type ClipManifest } from '../presentation/clipContract';
 
-export { FOOT_SLACK };
 function exactCase(root: string, rel: string): boolean {
   let cur = root; for (const part of rel.split('/')) { let names: string[]; try { names = readdirSync(cur); } catch { return false; } if (!names.includes(part)) return false; cur = join(cur, part); } return existsSync(cur);
 }

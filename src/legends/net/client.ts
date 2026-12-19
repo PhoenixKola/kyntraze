@@ -1,7 +1,7 @@
 /** The browser/desktop side of a Legends friend duel: one WebSocket, a table lobby, and a duel link. It sends typed intents and request ids, keeps the reconnect token in memory only, and re-joins a running duel by itself when the link drops. */
 import { DEFAULT_SERVER_URL } from '../../net/defaultServer';
-import type { Action, GameEvent, Snap, View } from '../core/types';
-import { LEGENDS_PATH, LEGENDS_PROTOCOL, contentHash, type ClockInfo, type EndInfo, type IntentBody, type RoomInfo, type ServerMsg } from './protocol';
+import type { Action } from '../core/types';
+import { LEGENDS_PATH, LEGENDS_PROTOCOL, contentHash, type IntentBody, type RoomInfo, type ServerMsg } from './protocol';
 
 export type Link = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed';
 const STORE = 'kyntraze-legends-server', NAME = 'kyntraze-legends-name';
@@ -112,4 +112,3 @@ export class LegendsNet {
   /** Server time now, from the offset measured at welcome. */
   serverNow() { return Date.now() + this.serverOffset; }
 }
-export type { ClockInfo, EndInfo, GameEvent, Snap, View };

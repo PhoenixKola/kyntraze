@@ -1,7 +1,7 @@
-/** B31A Fracture Chronicles: the four-hero story campaign. Pure data + pure helpers.
- *  Canon (short): the Order of the Unbroken Line wove the Line across the world's one seam; each Vanguard bonded a fragment of it that took beast shape (Kai the dragon, Ren the fox, Sora the phoenix, Vex the guardian).
+/** B31A Fracture Chronicles: the five-hero story campaign. Pure data + pure helpers.
+ *  Canon (short): the Order of the Unbroken Line wove the Line across the world's one seam; each Vanguard bonded a fragment of it that took beast shape (Kai the dragon, Ren the fox, Sora the phoenix, Vex the guardian, Astra the leviathan).
  *  The Fracture is that Line cut from the inside by the Accord, the Order's own council, who meant to draw on the seam. Its offices (Warden, Seraph, Castellan, Regent, Mirror Tyrant, Hollow Choir, Sovereign) went hollow; the Oathkeeper kept the vows and exiled the one who objected (Vex).
- *  Every arc finds one clue of that truth; the finale re-knots the Line against the Sovereign and leaves the seam itself open.
+ *  Every arc finds one clue of that truth (Astra's: something with weight leans on the far side); the finale re-knots the Line against the Sovereign and leaves the seam itself open.
  *  Vex's three chapters are the original Trial of the Oathbroken (`vex_trial_1..3`, b22/story.ts) and keep their own plans, rewards and records. */
 import type { ArenaId } from '../content/arenas';
 import type { HeroId } from '../content/heroes';
@@ -9,10 +9,12 @@ import { mk, vexChapterPlan, type EncounterStep, type RunPlan } from '../b22/pla
 import type { ModifierId } from '../b22/challenges';
 import { STORY, type StoryBeat } from '../b22/story';
 
-export type ChronicleId = 'kai_1' | 'kai_2' | 'kai_3' | 'ren_1' | 'ren_2' | 'ren_3' | 'sora_1' | 'sora_2' | 'sora_3' | 'vex_1' | 'vex_2' | 'vex_3' | 'finale';
-export const CHRONICLE_IDS: readonly ChronicleId[] = ['kai_1', 'kai_2', 'kai_3', 'ren_1', 'ren_2', 'ren_3', 'sora_1', 'sora_2', 'sora_3', 'vex_1', 'vex_2', 'vex_3', 'finale'];
+export type ChronicleId = 'kai_1' | 'kai_2' | 'kai_3' | 'ren_1' | 'ren_2' | 'ren_3' | 'sora_1' | 'sora_2' | 'sora_3' | 'vex_1' | 'vex_2' | 'vex_3' | 'astra_1' | 'astra_2' | 'astra_3' | 'finale';
+export const CHRONICLE_IDS: readonly ChronicleId[] = ['kai_1', 'kai_2', 'kai_3', 'ren_1', 'ren_2', 'ren_3', 'sora_1', 'sora_2', 'sora_3', 'vex_1', 'vex_2', 'vex_3', 'astra_1', 'astra_2', 'astra_3', 'finale'];
 export const isChronicleId = (v: unknown): v is ChronicleId => typeof v === 'string' && (CHRONICLE_IDS as readonly string[]).includes(v);
-export const ARC_HEROES: readonly HeroId[] = ['kai', 'ren', 'sora', 'vex'];
+export const ARC_HEROES: readonly HeroId[] = ['kai', 'ren', 'sora', 'vex', 'astra'];
+/** The arcs the finale waits for. Astra's is a side arc, so a save that already opened the finale never loses it. */
+const FINALE_ARCS: readonly HeroId[] = ['kai', 'ren', 'sora', 'vex'];
 export interface LoreEntry { title: string; text: string }
 export interface ChronicleDef {
   id: ChronicleId; hero: HeroId | null; n: number; name: string; kicker: string; arena: ArenaId;
@@ -39,6 +41,9 @@ const P = {
   vex: 'ui/heroes/vex-portrait-base.webp',
   vexF1: 'ui/heroes/vex-portrait-f1.webp',
   vexF2: 'ui/heroes/vex-portrait-f2.webp',
+  astra: 'ui/heroes/astra-portrait-base.webp',
+  astraF1: 'ui/heroes/astra-portrait-f1.webp',
+  astraF2: 'ui/heroes/astra-portrait-f2.webp',
 };
 const L = (who: string, text: string) => ({ who, text });
 const beat = (title: string, place: string, art: string, portraits: Record<string, string>, lines: { who: string; text: string }[]): StoryBeat => ({ title, place, art: `art/chronicles/${art}.webp`, portraits, lines });
@@ -171,6 +176,47 @@ const DRAFTS: Draft[] = [
   { id: 'vex_3', hero: 'vex', n: 3, name: 'Judgment of the Exile', kicker: 'VEX · III', arena: 'paradox', objective: 'Duel the Oathkeeper', rules: 'The original Trial, chapter III. Unlocks Voidheart Exile.', length: '~4 min', art: 'story_3', plan: vexChapterPlan(3), intro: STORY[2].intro, outro: STORY[2].outro,
     lore: { title: 'The Oathkeeper’s Verdict', text: 'The Oathkeeper kept the vows, and so exiled Vex. In the end it judged not for the Order, but for the oath, which is the same side the guardian has always stood on.' }, marks: 0 },
 
+  { id: 'astra_1', hero: 'astra', n: 1, name: 'The One Who Stayed', kicker: 'ASTRA · I', arena: 'aetherfall', objective: 'Hold the fallen Observatory for 3:30', rules: 'More ranged enemies, but their shots are slower. Your Event Horizon swallows them.', length: '~4 min', art: 'astra_1',
+    plan: plan('astra_1', 'The One Who Stayed', 'astra', 'aetherfall', 'Hold the fallen Observatory under the Prismatic Rain rule.', [hold(210, 'HOLD THE OBSERVATORY', 'Survive 3:30 while the anchor settles')], { cap: 280, threat: [[0, 3], [60, 7], [150, 12], [240, 16]], mods: ['prismatic_rain'] }),
+    intro: beat('I · THE ONE WHO STAYED', 'The Aetherfall Citadel, the ruined Observatory', 'astra_1', { ASTRA: P.astra }, [
+      L('NARRATOR', 'On the night the Aetherfall came down, the Observatory was emptied in nine minutes. One keeper did not leave.'),
+      L('ASTRA', 'Someone had to hold the floor while the others crossed it. I was nearest.'),
+      L('NARRATOR', 'The anchor she set that night is slipping. If it goes, what is left of the Citadel goes with it.'),
+      L('ASTRA', 'I know this weight. I carried it once. Give me a few minutes and I will carry it again.')]),
+    outro: beat('THE FLOOR HOLDS', 'The Aetherfall Citadel, after', 'astra_1', { ASTRA: P.astra }, [
+      L('ASTRA', 'The instruments still run. They recorded the whole fall, and they disagree with everyone who was there.'),
+      L('NARRATOR', 'The Citadel did not drop when the Line was cut. It was pulled, for eleven seconds, toward the seam.'),
+      L('ASTRA', 'A cut lets go of things. It does not pull. Something was on the other end.')]),
+    lore: { title: 'Eleven Seconds', text: 'The Observatory’s instruments outlived its keepers. They show the Aetherfall did not simply fall when the Line was cut: for eleven seconds it was drawn toward the seam, as if something on the far side had leaned on the opening.' } },
+  { id: 'astra_2', hero: 'astra', n: 2, name: 'Dead Weight', kicker: 'ASTRA · II', arena: 'ashen', objective: 'Break two assaults, then the Seraph’s echo', rules: 'No wandering enemies. No form needed.', length: '~6 min', art: 'astra_2',
+    plan: plan('astra_2', 'Dead Weight', 'astra', 'ashen', 'Two assaults and the echo of the Null Seraph.', [
+      wave('press1', 'time', 15, [{ kind: 'pursuer', n: 7 }], false, 'THE FIRST PRESS', 'Gather them, then crush'),
+      wave('press2', 'after_prev', 10, [{ kind: 'aegis', n: 2 }, { kind: 'pursuer', n: 5 }], false, 'THE SECOND PRESS', 'Shields first'),
+      duel('seraph_echo', 'seraph', 'after_prev', 8, 0.4, true, 'AN ECHO OF THE SERAPH', 'It weighs nothing')], { mobs: 'none', cap: 540 }),
+    intro: beat('II · DEAD WEIGHT', 'The Ashen Reliquary, where the ash hangs still', 'astra_2', { ASTRA: P.astra }, [
+      L('NARRATOR', 'Orvath found Astra in the dark after the fall: a leviathan as old as tides, circling the one point that had not given way.'),
+      L('ASTRA', 'I did not call him. He says he has never been called. He goes where something is holding.'),
+      L('NARRATOR', 'The ash of the Reliquary has stopped falling. Above it drifts the Null Seraph, and nothing beneath it has any weight at all.'),
+      L('ASTRA', 'It is not flying. It has been emptied. I want to know who drank the rest.')]),
+    outro: beat('WHAT WAS TAKEN', 'The Ashen Reliquary, after', 'astra_2', { ASTRA: P.astraF1 }, [
+      L('NARRATOR', 'The Seraph’s echo settles for the first time in years, and the ash comes down around it all at once.'),
+      L('ASTRA', 'Every hollow office is lighter than it should be. The Accord drew on the seam. The seam drew back.'),
+      L('NARRATOR', 'Astral Dominion opens around her like a held tide, and Orvath turns his head toward the Expanse.')]),
+    lore: { title: 'The Missing Weight', text: 'The offices did not only go hollow; they went light. What the Accord believed it was drawing from the seam was a trade, and the other side has been collecting ever since. Orvath has followed the debt for longer than there has been a Line.' } },
+  { id: 'astra_3', hero: 'astra', n: 3, name: 'The Far Side', kicker: 'ASTRA · III', arena: 'paradox', objective: 'Defeat the Chronophage', rules: 'The Chronophage at reduced health. Wandering enemies join while it lives.', length: '~5 min', art: 'astra_3',
+    plan: plan('astra_3', 'The Far Side', 'astra', 'paradox', 'Pin the Chronophage where the seam is thinnest.', [duel('chronophage', 'chronophage', 'time', 4, 0.5, true, 'THE CHRONOPHAGE', 'Hold it still')], { mobs: 'adds', cap: 480 }),
+    intro: beat('III · THE FAR SIDE', 'The Paradox Expanse, where the seam is thinnest', 'astra_3', { ASTRA: P.astraF1 }, [
+      L('NARRATOR', 'The Expanse folds because it is leaning. Everything in it slopes, very slightly, toward one place.'),
+      L('ASTRA', 'The Chronophage feeds there. Not on time. On what leaks through with it.'),
+      L('NARRATOR', 'To hear what is on the other side, someone has to stand at the thinnest point and refuse to slide.'),
+      L('ASTRA', 'That is the only thing I have ever been good at. Orvath, with me.')]),
+    outro: beat('THE ANSWERING WEIGHT', 'The Paradox Expanse, after', 'astra_3', { ASTRA: P.astraF2 }, [
+      L('NARRATOR', 'With the Chronophage gone the fold goes quiet, and for one breath the seam pushes back against her hand.'),
+      L('ASTRA', 'It is not trying to break in. It is leaning. The way I lean, when I am holding something up.'),
+      L('NARRATOR', 'Orvath lowers his great head until it touches the light. He does not growl. He answers.'),
+      L('ASTRA', 'So there is a keeper on that side too. And they are getting tired.')]),
+    lore: { title: 'A Keeper on the Far Side', text: 'The pressure behind the seam is not an attack. Something there is holding the same wall from the opposite face, and has been for a very long time. Astra has told the others. None of them slept well.' } },
+
   { id: 'finale', hero: null, n: 4, name: 'The Unbroken Line', kicker: 'FINALE', arena: 'paradox', objective: 'Re-knot the Line: two waves, the Regent, then the Sovereign', rules: 'Pick any runner. Four stages, a heal and a card between the Regent and the Sovereign.', length: '~10 min', art: 'finale',
     plan: plan('finale', 'The Unbroken Line', null, 'paradox', 'The shared finale against the Sovereign.', [
       wave('knot1', 'time', 10, [{ kind: 'phase_harrier', n: 4 }, { kind: 'rift_mimic', n: 3 }], false, 'THE FIRST KNOT', 'Break the vanguard'),
@@ -191,7 +237,7 @@ const DRAFTS: Draft[] = [
       L('VEX', 'And now it knows the Line holds.')]),
     lore: { title: 'The Knotted Line', text: 'The Sovereign’s end of the Line is knotted back by four bonded keepers. The seam itself remains open. Something on the far side has noticed that the promise holds again.' }, marks: 600 },
 ];
-const MARKS: Record<string, number> = { kai_1: 150, kai_2: 200, kai_3: 250, ren_1: 150, ren_2: 200, ren_3: 250, sora_1: 150, sora_2: 200, sora_3: 250 };
+const MARKS: Record<string, number> = { kai_1: 150, kai_2: 200, kai_3: 250, ren_1: 150, ren_2: 200, ren_3: 250, sora_1: 150, sora_2: 200, sora_3: 250, astra_1: 150, astra_2: 200, astra_3: 250 };
 export const CHRONICLES: readonly ChronicleDef[] = DRAFTS.map(d => ({ ...d, marks: d.marks ?? MARKS[d.id] ?? 0 }));
 export const CHRONICLE_BY_ID = Object.fromEntries(CHRONICLES.map(c => [c.id, c])) as Record<ChronicleId, ChronicleDef>;
 export const arcOf = (h: HeroId) => CHRONICLES.filter(c => c.hero === h);
@@ -210,11 +256,11 @@ export function chronicleDone(b: ProgressSource, id: ChronicleId): boolean {
   return id.startsWith('vex_') && b.story.done.includes(Number(id.slice(-1)));   // legacy Trial completions count without any migration
 }
 export const arcDone = (b: ProgressSource, h: HeroId) => arcOf(h).filter(c => chronicleDone(b, c.id)).length;
-export const allArcsDone = (b: ProgressSource) => ARC_HEROES.every(h => arcDone(b, h) === 3);
+export const allArcsDone = (b: ProgressSource) => FINALE_ARCS.every(h => arcDone(b, h) === 3);
 /** null = open; otherwise the plain-language reason it is sealed. */
 export function chronicleLock(b: ProgressSource, id: ChronicleId): string | null {
   const c = CHRONICLE_BY_ID[id];
-  if (id === 'finale') { if (allArcsDone(b)) return null; const left = ARC_HEROES.filter(h => arcDone(b, h) < 3).map(h => h[0].toUpperCase() + h.slice(1)); return `Finish every arc: ${left.join(', ')} still unfinished`; }
+  if (id === 'finale') { if (allArcsDone(b)) return null; const left = FINALE_ARCS.filter(h => arcDone(b, h) < 3).map(h => h[0].toUpperCase() + h.slice(1)); return `Finish the four founding arcs: ${left.join(', ')} still unfinished`; }
   if (c.n === 1) return null;
   const prev = CHRONICLE_BY_ID[`${c.hero}_${c.n - 1}` as ChronicleId];
   return chronicleDone(b, prev.id) ? null : `Finish ${prev.name} first`;

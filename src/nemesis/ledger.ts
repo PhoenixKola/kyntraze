@@ -50,8 +50,7 @@ export const featCount = (p: NemesisProfile, id: RivalId) => FEATS.filter(f => r
 /** Veteran is opened by a Standard victory over that rival (everything is open in the unlock-all store) */
 export const veteranOpen = (p: NemesisProfile, id: RivalId, all = nemesisKey() === NEM_UNLOCK_KEY): boolean => all || recordOf(p, id).wins[0] > 0;
 /** the cosmetic rewards a record has earned (display only; never any combat power) */
-export function crestsOf(p: NemesisProfile, id: RivalId, all = nemesisKey() === NEM_UNLOCK_KEY) { if (all) return { codex: true, crest: true, banner: true }; const r = recordOf(p, id); return { codex: r.wins[0] + r.wins[1] > 0, crest: r.wins[1] > 0, banner: featCount(p, id) >= 3 }; }   // the unlock-all store previews every cosmetic (labelled, earns nothing)
-export const allStandard = (p: NemesisProfile) => RIVAL_IDS.every(i => recordOf(p, i).wins[0] > 0);
+export function crestsOf(p: NemesisProfile, id: RivalId, all = nemesisKey() === NEM_UNLOCK_KEY) { if (all) return { codex: true, crest: true, banner: true }; const r = recordOf(p, id); return { codex: r.wins[0] + r.wins[1] > 0, crest: r.wins[1] > 0, banner: featCount(p, id) >= 3 }; }
 
 export interface DuelResult { runId: string; rival: RivalId; tier: Tier; training: boolean; won: boolean; seconds: number; hurt: number; clashWins: number; interrupts: number; eligible: boolean }
 /** fold one finished duel into a profile: a counted run id, a training or ineligible duel and a repeat change nothing */
@@ -66,4 +65,3 @@ export function ingestDuel(p: NemesisProfile, d: DuelResult): { profile: Nemesis
   }
   return { profile: { ...p, r: { ...p.r, [d.rival]: r }, ledger: [...p.ledger, d.runId].slice(-60) }, newFeats, first };
 }
-export const resetNemesis = (kv: KV = browserKV(), key = nemesisKey()): NemesisProfile => { try { kv.removeItem?.(key); kv.removeItem?.(`${key}-bak`); } catch { /* blocked */ } return blankNemesis(); };

@@ -19,7 +19,7 @@ import { Card, Chip, Frame, Panel, Tabs } from './b29/Kit';
 import { StoryPanel } from './StoryPanel';
 import { STORY, type StoryBeat } from '../../b22/story';
 import { CHRONICLES, CHRONICLE_BY_ID, chronicleDone, chronicleLock, sceneUnlocked, type ChronicleId } from '../../b31/chronicles';
-const FORM_PIC: Partial<Record<string, string>> = { flarebound: 'ui/kit/crest-f1.webp', cometheart: 'ui/kit/crest-f2.webp', stillfire: 'ui/kit/crest-f3.webp', riftbound: 'art/b22/vex_riftbound.png', voidheart_exile: 'art/b22/vex_voidheart.png', crimson_ascendant: 'ui/heroes/ren-portrait-f1.webp', azure_sovereign: 'ui/heroes/sora-portrait-f1.webp' };
+const FORM_PIC: Partial<Record<string, string>> = { flarebound: 'ui/kit/crest-f1.webp', cometheart: 'ui/kit/crest-f2.webp', stillfire: 'ui/kit/crest-f3.webp', riftbound: 'art/b22/vex_riftbound.png', voidheart_exile: 'art/b22/vex_voidheart.png', crimson_ascendant: 'ui/heroes/ren-portrait-f1.webp', azure_sovereign: 'ui/heroes/sora-portrait-f1.webp', ashen_eclipse: 'ui/heroes/ren-portrait-f2.webp', eventide_seraph: 'ui/heroes/sora-portrait-f2.webp', astral_dominion: 'ui/heroes/astra-portrait-f1.webp', singularity_empress: 'ui/heroes/astra-portrait-f2.webp' };
 const MODE_TITLE: Record<string, string> = { classic: 'Classic', endless: 'Endless', fracture_expedition: 'Fracture Expedition', odyssey: 'Fracture Odyssey', rival_hunt: 'Rival Hunt', boss_rush: 'Boss Rush', daily_challenge: 'Daily Challenge', weekly_challenge: 'Weekly Challenge', vex_trial: 'Trial of the Oathbroken', campaign: 'Campaign' };
 const hide = (e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.style.display = 'none'; };
 const Ic = ({ n, big }: { n: string; big?: boolean }) => <img className={big ? 'ar-pic' : 'arv-ico'} src={`${ASSET_BASE}art/b22/${n}.png`} alt="" draggable={false} onError={hide}/>;
@@ -29,7 +29,7 @@ type Codex = 'relics' | 'branches' | 'recipes' | 'bosses' | 'ults';
 interface Props { save: SaveV1; onBack: () => void; onSave: (b: B22Save) => void }
 const TABS: [Tab, string][] = [['story', 'STORY'], ['chronicles', 'CHRONICLES'], ['mastery', 'MASTERY'], ['cosmetics', 'OUTFITS & CRESTS'], ['codex', 'CODEX'], ['records', 'RECORDS'], ['boards', 'BOARDS']];
 const TITLE: Record<Tab, string> = { story: 'TRIAL OF THE OATHBROKEN', chronicles: 'FRACTURE CHRONICLES', mastery: 'MASTERY', cosmetics: 'OUTFITS & CRESTS', codex: 'CODEX', records: 'LOCAL RECORDS', boards: 'CHALLENGE BOARDS' };
-/** Archives: everything B22 adds that is not a run: seven mastery paths (21 milestones), outfits with real unlock conditions, a codex of relics / branches / recipes / bosses / pair attacks, local records by mode, and the leaderboard status (LOCAL unless a server verified it). */
+/** Archives: everything B22 adds that is not a run: eleven mastery paths (33 milestones), outfits with real unlock conditions, a codex of relics / branches / recipes / bosses / pair attacks, local records by mode, and the leaderboard status (LOCAL unless a server verified it). */
 export function ArchivesScreen({ save, onBack, onSave }: Props) {
   const [tab, setTab] = useState<Tab>('mastery'); const [replay, setReplay] = useState<StoryBeat | null>(null); const b22 = save.b22 ?? blankB22();
   const [form, setForm] = useState<(typeof FORM_KEYS)[number]>(FORM_KEYS[0]); const [cx, setCx] = useState<Codex>('relics');

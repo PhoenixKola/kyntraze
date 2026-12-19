@@ -3,7 +3,7 @@
  * (no Phaser); the Phaser side loads one manifest set per stage through the shared resolver. The four shipped heroes keep their own animators
  * (HeroAnimator, KaiAnimator). */
 import { activeRegistry, animFolder, animManifest } from '../characters/resolve';
-import { facingFromInput, facingFromVector, KAI_DIRS, type Facing } from './kaiAnimation';
+import { facingFromInput, facingFromVector, type Facing } from './kaiAnimation';
 import { outfitCovers, skinRoot } from './skin';
 import type { HeroAnimInput } from './heroAnimation';
 import { flightClip } from './flightClips';
@@ -45,7 +45,6 @@ export const profileManifestUrl = (hero: string, dir: Facing, stage: number) => 
 export const profileSheetUrl = (hero: string, dir: Facing, clip: ProfileClip, stage: number) => `${profileRoot(hero, stage)}/${dir}/${clip.sheet}`;
 export const profileTextureKey = (hero: string, stage: number, dir: Facing, clip: string) => `rh-${hero}-s${stage}-${dir}-${clip}`;
 export const PROFILE_REGISTRY_KEY = (hero: string, stage: number) => `rh-${hero}-s${stage}-manifests`;
-export const PROFILE_ANCHORS_KEY = (hero: string) => `rh-${hero}-anchors`;
 
 export function parseProfileManifest(raw: unknown, dir: Facing, p: HeroRenderProfile, stage: number): ProfileManifest {
   const who = `${p.hero} stage ${stage} ${dir}`; assertClipHeader(raw, dir, 'hero', who); const m = raw as unknown as Partial<ProfileManifest>;
@@ -139,4 +138,3 @@ export class ProfileAnimator {
   }
 }
 type HeroActViewLike = { id: number; act: string; t: number; dur: number; face: Facing; released: boolean; moving: boolean; form?: number };
-export const PROFILE_DIRS = KAI_DIRS;

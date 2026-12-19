@@ -40,5 +40,3 @@ export function companionBody(hero: string, formIndex: number, mode?: ModeId) {
   return { url: `art/fam/${own.sheet}.webp`, manifest: own.sheet.replace(/_f\d+$/, '') };
 }
 export const fusionArtPath = (hero: string, kind: 'wrap' | 'crest' | 'flare', mode?: ModeId) => `art/${need(hero, 'fusion', mode).fusion.art}_${kind}.webp`;
-/** an optional cosmetic role: a missing character gives null (the caller draws its explicit neutral placeholder), never another hero's art */
-export const optionalAsset = <T>(f: () => T): T | null => { try { return f(); } catch (e) { if (e instanceof AssetResolveError) return null; throw e; } };

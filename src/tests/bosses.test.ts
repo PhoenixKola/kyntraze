@@ -210,7 +210,10 @@ describe('B08 form change and restart cleanliness', () => {
 describe('B08 assets and audio', () => {
   const pub = (...p: string[]) => join(__dirname, '..', '..', 'public', ...p);
   it('ships both boss sheets, the elite sheets, every fx and sound with provenance', () => {
-    for (const k of ['warden', 'seraph']) { const m = JSON.parse(readFileSync(pub('art', 'bosses', k + '.json'), 'utf8')); expect(m.frames).toBe(32); expect(m.named.death.length).toBe(8); for (const v of ['east', 'south', 'north']) { expect(m.core[v].length).toBe(32); expect(existsSync(pub('art', 'bosses', `${k}-${v}.webp`))).toBe(true); expect(Object.keys(JSON.parse(readFileSync(pub('art', 'bosses', `${k}-${v}.json`), 'utf8')).frames).length).toBe(32); } }
+    for (const k of ['warden', 'seraph']) {
+      const m = JSON.parse(readFileSync(pub('art', 'bosses', k + '.json'), 'utf8')); expect(m.frames).toBe(32); expect(m.named.death.length).toBe(8);
+      for (const v of ['east', 'south', 'north']) { expect(m.core[v].length).toBe(32); expect(existsSync(pub('art', 'bosses', `${k}-${v}.webp`))).toBe(true); expect(Object.keys(JSON.parse(readFileSync(pub('art', 'bosses', `${k}-${v}.json`), 'utf8')).frames).length).toBe(32); }
+    }
     for (const k of ['aegis', 'cantor']) { const m = JSON.parse(readFileSync(pub('art', 'enemies', k + '.json'), 'utf8')); expect(m.frames).toBe(8); expect(existsSync(pub('art', 'enemies', k + '.png'))).toBe(true); }
     for (const n of ['cone-warn', 'cone-strike', 'rupture-burst', 'rupture-crater', 'shock-ring', 'boss-burst', 'warning-glyph', 'emblem-warden', 'prism-bolt', 'prism-hit', 'orb-bolt', 'blink-sigil', 'blink-flash', 'shield-block', 'aura-ring', 'emblem-seraph']) expect(existsSync(pub('art', 'bosses', 'fx', n + '.png'))).toBe(true);
     const rep = JSON.parse(readFileSync(pub('audio', 'bosses', 'loudness.json'), 'utf8'));

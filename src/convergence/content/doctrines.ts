@@ -1,6 +1,5 @@
 /** 18 doctrines: after rounds 3, 8 and 14 a seat chooses one of three seeded, never-repeated options. They are passive match modifiers with a visible trade-off or a condition, never a free stat. Economy ones are applied by the match rules, combat and formation ones become Mods on the units that qualify. */
 import type { Mods } from './mods';
-import type { TraitId } from './synergy';
 
 export type DoctrineKind = 'economy' | 'combat' | 'formation';
 export type Where = 'all' | 'front' | 'back' | 'solo';
@@ -28,4 +27,3 @@ export const DOCTRINES: readonly Doctrine[] = [
   { id: 'lone_banner', name: 'Lone Banner', kind: 'formation', text: 'Units that are the only fielded member of their origin gain 8% attack and 8% max HP.', where: 'solo', mods: { atkPct: 8, hpPct: 8 } },
 ];
 export const DOCTRINE = Object.fromEntries(DOCTRINES.map(d => [d.id, d])) as Record<string, Doctrine>;
-export type { TraitId };

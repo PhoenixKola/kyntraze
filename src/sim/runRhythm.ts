@@ -33,7 +33,6 @@ export function rhythmBudget(s: GameState): { budget: number; rate: number } {
 }
 /** Rift Storm: the arena hazard's interval multiplier (1 outside a storm). */
 export const rhythmHazardMul = (s: GameState) => (s.rhythm && s.time < s.rhythm.stormUntil ? RHYTHM.storm.hazard : 1);
-export const isChampion = (e: Enemy) => (e.ex?.champ ?? 0) > 0;
 
 function say(s: GameState, id: string, text: string, sub: string) {
   const r = s.rhythm!; if (r.announced[id]) return; r.announced[id] = true;

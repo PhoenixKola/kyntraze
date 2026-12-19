@@ -30,7 +30,6 @@ const E: Record<string, ReactNode> = {
   resume: <><circle cx="16" cy="16" r="13" fill={T2}/><path d="M12.5 9.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.8l-10-6.5a1 1 0 0 0-1.5.9z"/></>,
   leave: <><path d="M5 4h13v6h-2.8V6.8H7.8v18.4h7.4V22H18v6H5z" fill={T2}/><path d="M5 4h2.8v24H5zm16.5 6.5l6 5.5-6 5.5v-3.6H13v-3.8h8.5z"/></>,
 };
-export const EMBLEMS = Object.keys(E);
 export function Emblem({ n, size = 28, className }: { n: string; size?: number; className?: string }) {
   return <svg className={`kx-emblem ${className ?? ''}`} width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" focusable="false">{E[n] ?? E.gate}</svg>;
 }

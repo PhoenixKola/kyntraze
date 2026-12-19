@@ -37,7 +37,6 @@ export const VEX_FORM_LEGEND: Partial<Record<LegendaryId, string>> = {
   null_waltz: 'Rift Execution or Dimensional Severance cast against a real incoming threat grants 3 precision steps (8 s cooldown).',
 };
 export const LEGENDARY_BY_ID = Object.fromEntries(LEGENDARIES.map(l => [l.id, l])) as Record<LegendaryId, LegendaryDef>;
-export const isLegendaryId = (v: unknown): v is LegendaryId => typeof v === 'string' && v in LEGENDARY_BY_ID;
 export const LEGENDARY_CAP = 3;
 export const legendariesFor = (hero: HeroId) => LEGENDARIES.filter(l => l.hero === hero);
 /** How many of a recipe's prerequisites are met (for the HUD's recipe tracker). */

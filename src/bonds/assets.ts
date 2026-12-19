@@ -5,6 +5,3 @@ export const bodyKey = (id: string, stage: BondStage, form: number) => (stage <=
 export const bodyUrl = (id: string, stage: BondStage, form: number) => (stage <= 1 ? `/art/fam/${id}_f${form}.webp` : `/art/fam/${id}_s${stage}_f${form}.webp`);
 export const bodyManifest = (id: string, stage: BondStage) => (stage <= 1 ? id : `${id}_s${stage}`);
 export const bodyRows = (stage: BondStage) => (stage <= 1 ? 3 : 4);
-export const SPIRIT_KINDS = ['armor', 'wrap'] as const;
-export const spiritKey = (id: string, stage: BondStage, kind: string) => `fam-spirit-${id}-s${stage}-${kind}`;
-export const spiritUrl = (id: string, stage: BondStage, kind: string) => `/art/fam/spirit_${id}_s${stage}_${kind}.webp`;

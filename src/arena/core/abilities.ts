@@ -1,8 +1,7 @@
 /** Hero abilities, familiars and fields. Presentation never decides outcomes: everything here changes only deterministic sim state. */
 import type { Match } from './sim';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
-import { AIM_RANGE, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
-import { goalX } from './geometry';
+import { AIM_RANGE, CORE_R, DT, FIELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
 export const T = (s: number) => Math.max(1, Math.round(s / DT));
 const hyp = Math.hypot;
@@ -228,4 +227,3 @@ export function zoneCore(m: Match) {
     else if (z.kind === 'anchor') { const [nx, ny] = unit(dx, dy); const s = AB.void_anchor.pull * DT * Math.min(1, d / z.r + 0.2); c.vx = c.vx * AB.void_anchor.drag + nx * s; c.vy = c.vy * AB.void_anchor.drag + ny * s; }
     else { c.vx *= 0.975; c.vy *= 0.975; } }
 }
-export const GOALS = { GOAL_TOP, GOAL_BOT, goalX };

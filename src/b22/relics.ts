@@ -15,7 +15,6 @@ export const RELICS: readonly RelicDef[] = [
 ];
 export const RELIC_BY_ID = Object.fromEntries(RELICS.map(r => [r.id, r])) as Record<RelicId, RelicDef>;
 export const RELIC_IDS: readonly RelicId[] = RELICS.map(r => r.id);
-export const isRelicId = (v: unknown): v is RelicId => typeof v === 'string' && v in RELIC_BY_ID;
 export const REALM_RELICS = (realm: ArenaId): RelicId[] => RELICS.filter(r => r.realm === realm).map(r => r.id);
 /** Every number the relic sim reads. */
 export const RELIC_RULES = {

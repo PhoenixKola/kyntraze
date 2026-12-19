@@ -6,6 +6,7 @@ import { masteryCast } from './mastery/hooks';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
 import { BEAM } from '../content/abilities';
+import { EV } from '../content/astraKit';
 import { REN, SORA } from '../content/heroKits';
 import { REN_Q } from '../content/renCombat';
 import { b22Emit, bump, type ScheduledFx, type Zone } from '../b22/state';
@@ -343,6 +344,12 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     }
     case 'horizon_burst': { if (has(s, 'starfield_array') && s.b22.zones.filter(z => z.src === 'starfield_array').length < 5) zoneFx(s, { kind: 'circle', x, y, x2: x, y2: y, r: 80, dur: 3, tick: 0.5, dmg: q(s) * 0.2, push: 0, src: 'starfield_array' }); break; }
     case 'evasion': bump(b, 'evade.count'); break;
+    case 'ash_eruption': bump(b, 'ash.eruption'); break;
+    case 'sera_burst': bump(b, 'sera.burst'); break;
+    case 'sera_r_nova': maxN(b, 'sera.nova', (n ?? 0) >> 8 & 63); break;
+    case EV.horizon_absorb: bump(b, 'astra.absorb'); break;
+    case EV.crush_slam: if ((n ?? 0) >> 4 & 63) bump(b, 'astra.slam'); break;
+    case EV.horizon_collapse: if (((n ?? 0) & 15) === 2) maxN(b, 'astra.throne', (n ?? 0) >> 4 & 63); break;
     case 'ren_auto': if (!((n ?? 0) & 32)) break;   // B26: the uppercut finisher is the relay trigger
     // falls through
     case 'auto_finisher': {

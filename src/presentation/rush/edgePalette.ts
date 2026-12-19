@@ -32,9 +32,13 @@ export const AURA_DETAIL: Record<string, Palette> = {
   sora: { c1: rgb(0x0a4fc0), c2: rgb(0x7fe3ff), c3: rgb(0xffffff), flow: 1.8, jag: 0.0, sparks: 0.2 },
   vex1: { c1: rgb(0x3b0f8a), c2: rgb(0xb98aff), c3: rgb(0xffffff), flow: 3.4, jag: 1.3, sparks: 1.3 },
   vex2: { c1: rgb(0x0c0e12), c2: rgb(0x9aa5b4), c3: rgb(0xffffff), flow: 2.6, jag: 0.9, sparks: 0.6 },
+  ash: { c1: rgb(0x120c0a), c2: rgb(0xe0863a), c3: rgb(0xffe6b0), flow: 1.2, jag: 0.95, sparks: 1.2 },
+  sera: { c1: rgb(0x7a4aa8), c2: rgb(0xffc4d4), c3: rgb(0xffffff), flow: 0.8, jag: 0.0, sparks: 0.9 },
+  astra1: { c1: rgb(0x0e4f58), c2: rgb(0x9af0e0), c3: rgb(0xffffff), flow: 0.9, jag: 0.35, sparks: 0.2 },
+  astra2: { c1: rgb(0x8a4a08), c2: rgb(0xffdc7a), c3: rgb(0xffffff), flow: 3.6, jag: 0.6, sparks: 1.2 },
 };
 /** Contour key -> the mastery form it belongs to (the equipped edge detail is stored per form). */
-export const CONTOUR_FORM: Record<string, string> = { flare: 'flarebound', comet: 'cometheart', still: 'stillfire', ren: 'crimson_ascendant', sora: 'azure_sovereign', vex1: 'riftbound', vex2: 'voidheart_exile' };
+export const CONTOUR_FORM: Record<string, string> = { flare: 'flarebound', comet: 'cometheart', still: 'stillfire', ren: 'crimson_ascendant', sora: 'azure_sovereign', vex1: 'riftbound', vex2: 'voidheart_exile', ash: 'ashen_eclipse', sera: 'eventide_seraph', astra1: 'astral_dominion', astra2: 'singularity_empress' };
 let equippedDetails: Record<string, string> = {};
 /** Set once per run from the save (form key -> reward id); a form with no entry keeps its canonical edge. */
 export const setEdgeDetails = (d: Record<string, string | undefined>) => { equippedDetails = {}; for (const [k, v] of Object.entries(d)) if (v && v === `aura_detail_${k}`) equippedDetails[k] = v; };

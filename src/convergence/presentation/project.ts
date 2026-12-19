@@ -1,10 +1,10 @@
 /** The one board-to-screen transform. Sprites, shadows, cell highlights, hit areas, drag targets, projectile ends, damage numbers and the DOM cell buttons all go through `Projection`; nothing else may place a board object on screen. Orientation `flip` is the half-turn view of the second seat. */
-import { CELLS, centre, cellId, colOf, rowOf } from '../core/hex';
+import { CELLS, centre } from '../core/hex';
 
 export interface Insets { top: number; bottom: number; left: number; right: number }
 export interface Size { w: number; h: number }
 /** vertical squash of the board plane (tilt) and how much smaller the far row is than the near row */
-export const TILT = 0.58, DEPTH_FAR = 0.9, HEX_H = 1.1547;
+export const TILT = 0.58, DEPTH_FAR = 0.9;
 const BX = 3.25, BY = (7 * 0.8660254) / 2;   // centre of the board in cell units
 
 export class Projection {
@@ -46,5 +46,3 @@ export class Projection {
 function inside(poly: { x: number; y: number }[], x: number, y: number): boolean {
   let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) c = !c; } return c;
 }
-export const cellKey = (c: number, r: number) => cellId(c, r);
-export const colRow = (id: number) => [colOf(id), rowOf(id)] as const;

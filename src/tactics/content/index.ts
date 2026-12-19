@@ -21,7 +21,6 @@ export { ENEMIES } from './foes';
 export { STATUSES } from './statuses';
 export { LINK_ABILITIES, ULTIMATES } from './arts';
 export { ITEM_ABILITIES } from './items';
-export const CONTENT_VERSION = 4;
 
 export const ABILITY_LIST: AbilityDef[] = [...SHARED_ABILITIES, ...KAI_ABILITIES, ...REN_ABILITIES, ...SORA_ABILITIES, ...VEX_ABILITIES, ...ASTRA_ABILITIES, ...ULTIMATE_ABILITIES, ...LINK_ABILITIES, ...ITEM_ABILITIES, ...ENEMY_ABILITIES];
 export const ABILITIES: Record<string, AbilityDef> = Object.fromEntries(ABILITY_LIST.map(a => [a.id, a]));

@@ -40,6 +40,6 @@ describe('B23 adept finishers', () => {
     setFinisherRewards([]); for (const k of Object.keys(CONTOUR_FORM)) expect(finisherFor(k)).toBeNull();
     setFinisherRewards(['finisher_flarebound', 'aura_detail_cometheart']); expect(finisherFor('flare')).toBe('finisher_flare'); expect(finisherFor('comet')).toBeNull();
     for (const k of Object.keys(CONTOUR_FORM)) expect(SIGNATURES[`finisher_${k}`], k).toBeDefined();
-    expect(new Set(Object.keys(CONTOUR_FORM).map(k => SIGNATURES[`finisher_${k}`].shape)).size).toBe(7); setFinisherRewards([]);
+    expect(new Set(Object.keys(CONTOUR_FORM).map(k => SIGNATURES[`finisher_${k}`].shape)).size).toBe(11); setFinisherRewards([]);
   });
 });

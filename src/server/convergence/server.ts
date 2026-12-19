@@ -206,4 +206,3 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     rooms, tokens, conns, originOk,
   };
 }
-export type Convergence = ReturnType<typeof createConvergence>;

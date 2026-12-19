@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ART } from '../content/artList';
 import { CARD } from '../content/cards';
-import { BOSSES, bossById } from '../adventure/data';
+import { BOSSES } from '../adventure/data';
 import { BOSS_DOWN } from '../adventure/story';
 import { RULES } from '../core/types';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
@@ -97,4 +97,3 @@ export function AdventureResult({ ctl, end }: { ctl: DuelController; end: Advent
     </div>
   );
 }
-export { bossById };

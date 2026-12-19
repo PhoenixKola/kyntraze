@@ -283,7 +283,6 @@ export const SPACES: Record<SpaceId, SpaceDef> = {
   },
 };
 export const SPACE_IDS = Object.keys(SPACES) as SpaceId[];
-export const spaceOf = (g: GameId): SpaceDef => SPACES[g];
 export const anchorOf = (s: SpaceDef, id: string): Anchor => s.anchors.find(a => a.id === id) ?? s.anchors[0];
 
 /** Decor placed on the plates: ground pieces are depth-sorted with the avatar (nonblocking), `sky` pieces drift in the backdrop. Cell numbers index the district decor sheet. */

@@ -29,7 +29,6 @@ export interface MatchCfg {
   mode: ModeId; seats: SeatCfg[]; seed: number; duration: number; overtime: number; goalLimit: number; cup: boolean; practice: boolean; arena: string;
   /** practice only: kits free to switch, no clock */ noClock?: boolean; fixture?: boolean; debugForms?: boolean;
 }
-export interface V2 { x: number; y: number }
 export interface ZoneS { id: number; kind: 'slow' | 'anchor' | 'orbit'; owner: number; team: Team; x: number; y: number; r: number; t: number }
 export interface FieldS { id: number; kind: 'guard' | 'barrier'; owner: number; team: Team; x: number; y: number; nx: number; ny: number; half: number; t: number; wind: number; used: boolean }
 export interface FamS { id: number; kind: 'wyrm' | 'fox' | 'phoenix' | 'serpent'; owner: number; team: Team; t: number; wind: number; dur: number; x: number; y: number; px: number; py: number; ex: number; ey: number; cx: number; cy: number; dx: number; dy: number; speed: number; width: number; used: boolean; variant: number }

@@ -185,7 +185,6 @@ const LIST: SceneDef[] = [
   ]),
 ];
 export const SCENES: Record<string, SceneDef> = Object.fromEntries(LIST.map(s => [s.id, s]));
-export const SCENE_IDS = LIST.map(s => s.id);
 
 export const CHAPTERS: { n: number; name: string; area: string; hero: string; art: string; blurb: string }[] = [
   { n: 1, name: 'The Light Left On', area: 'gloam', hero: 'kai', art: 'key_ch1', blurb: 'A relay Kai once ran past lights itself.' },

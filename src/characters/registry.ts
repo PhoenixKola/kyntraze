@@ -1,5 +1,5 @@
 /** Pure registry construction and queries. `createRegistry` builds an isolated, frozen registry (tests and fixtures use their own); production code uses `characters` from catalog.ts. */
-import { ID_RE, ROLE_OF, type CharacterDef, type CompanionDef, type FormDef, type FusionDef, type ModeId } from './model';
+import { ID_RE, type CharacterDef, type CompanionDef, type FormDef, type FusionDef, type ModeId } from './model';
 
 export interface Registry<T extends CharacterDef = CharacterDef> {
   /** every registered definition in release order, whatever its status */ readonly all: readonly T[];
@@ -36,4 +36,3 @@ export function createRegistry<const T extends CharacterDef>(defs: readonly T[])
     forMode: mode => frozen(published.filter(d => d.modes[mode])), roleIn: (id, mode) => byId.get(id)?.modes[mode]?.role,
   };
 }
-export { ROLE_OF };

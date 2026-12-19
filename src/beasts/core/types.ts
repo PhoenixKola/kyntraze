@@ -8,7 +8,7 @@ export type ZoneId = 'haven' | 'canopy' | 'ashen' | 'basin' | 'spire' | 'quarry'
 export type Rarity = 'starter' | 'common' | 'uncommon' | 'rare' | 'legend';
 export type StatusId = 'scorch' | 'snare' | 'daze' | 'ward' | 'exposed' | 'mend' | 'silence';
 export type Talent = 'fracture' | 'mistguide' | 'trailsight' | 'wade' | 'glide' | 'lumen';
-export type SpeciesId = string; export type MoveId = string; export type ItemId = string;
+export type SpeciesId = string; export type MoveId = string;
 
 export type Effect =
   | { k: 'inflict'; status: StatusId; chance: number; dur: number; to: 'foe' | 'self' }
@@ -40,6 +40,4 @@ export interface Creature {
   moves: MoveId[]; known: MoveId[]; fav: boolean; lock: boolean; caught: ZoneId | 'gift' | 'starter' | 'trial'; evoReady: boolean; deferred: boolean;
 }
 export const AFFINITIES: Affinity[] = ['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'];
-export const STAT_KEYS: StatKey[] = ['hp', 'pow', 'grd', 'spi', 'spd'];
-export const STATUS_IDS: StatusId[] = ['scorch', 'snare', 'daze', 'ward', 'exposed', 'mend', 'silence'];
 export const ZONES: ZoneId[] = ['haven', 'canopy', 'ashen', 'basin', 'spire', 'quarry', 'rift', 'heart'];

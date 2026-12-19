@@ -7,7 +7,7 @@ import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { SPECIES_BY_ID } from '../content/species';
 import { affinityMul, duelBase, DUEL_LEVEL, hpAt, matchup, statAt } from './stats';
-import { hash32, nextRng, seedState } from './rng';
+import { nextRng, seedState } from './rng';
 
 export const ENERGY_MAX = 100, ENERGY_START = 60, ENERGY_REGEN = 15, BRACE_ENERGY = 25;
 export const CRIT_CHANCE = 0.05, CRIT_MUL = 1.5, STAB = 1.1, SCORCH_PCT = 0.06, MEND_PCT = 0.06, EXPOSED_MUL = 1.25, SNARE_MUL = 0.7, MOD_MIN = 0.25, MOD_MAX = 2.25;
@@ -262,11 +262,8 @@ export function replaceFainted(prev: BattleState, side: 0 | 1, idx: number): { s
   if (!s.need[0] && !s.need[1]) s.phase = 'choose';
   return { state: s, events: c.events };
 }
-export const forfeit = (prev: BattleState, side: 0 | 1): { state: BattleState; events: Ev[] } => { const s = clone(prev), c = new Ctx(s); s.result = { winner: other(side), reason: 'forfeit' }; s.phase = 'over'; c.ev({ k: 'end', winner: other(side), reason: 'forfeit' }); return { state: s, events: c.events }; };
 export const bestReplacement = (state: BattleState, side: 0 | 1): number => {
   const sd = state.sides[side], foe = activeOf(state, other(side)), foeAff = SPECIES_BY_ID[foe.species].aff; let best = -1, score = -1e9;
   sd.fighters.forEach((g, i) => { if (g.fainted) return; const sp: SpeciesDef = SPECIES_BY_ID[g.species]; const sc = (matchup(sp.aff, foeAff) === 'advantage' ? 30 : matchup(sp.aff, foeAff) === 'resisted' ? -30 : 0) + (matchup(foeAff, sp.aff) === 'advantage' ? -25 : matchup(foeAff, sp.aff) === 'resisted' ? 25 : 0) + g.hp / g.max.hp * 20; if (sc > score) { score = sc; best = i; } });
   return best;
 };
-export const aiSeed = (state: BattleState, side: 0 | 1) => hash32(state.rng, state.turn, side);
-export { hash32 };

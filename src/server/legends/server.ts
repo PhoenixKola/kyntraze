@@ -157,4 +157,3 @@ export function createLegends(o: LegendsOpts = {}) {
     rooms, tokens, originOk,
   };
 }
-export type Legends = ReturnType<typeof createLegends>;

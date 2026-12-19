@@ -11,7 +11,6 @@ export const COMET = {
   knockRadius: 250, knockPush: 150, stagger: 0.9,
   attackMul: 1.18, speedMul: 1.08,
 } as const;
-export const FORM_TIERS = ['base', 'flarebound', 'cometheart'] as const;
 
 /** E in Form II. Body-driven forward strike: wind-up, a committed lunge, and a dragon of gold energy that bursts out of the fist and runs through the lane. */
 export const DRAGON = {

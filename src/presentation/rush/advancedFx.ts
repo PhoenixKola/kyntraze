@@ -1,4 +1,4 @@
-/** B23: one visual signature per B22 entry (24 branches, 12 legendaries, 8 relics, 6 pair attacks, 4 ultimates). The sim emits the entry's own id at the
+/** B23: one visual signature per B22 entry (24 branches, 12 legendaries, 8 relics, 10 pair attacks, 4 ultimates). The sim emits the entry's own id at the
  * effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of
  * one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative
  * only: collision geometry is drawn elsewhere. */
@@ -65,6 +65,10 @@ export const SIGNATURES: Record<string, Signature> = {
   pair_oath: S('judgment', [0xffb347, 0xa070ff], 2, 0.9),
   pair_ruinbreaker: S('crater', [0xff4a3a, 0xa070ff], 10, 0.9),
   pair_eclipse: S('eclipse', [0x59b8ff, 0xa070ff], 2, 0.9),
+  pair_comet_orbit: S('spiral', [0xffb347, 0xe0b24a], 4, 0.9),
+  pair_falling_crater: S('crater', [0xff4a3a, 0xfff2c8], 14, 0.9),
+  pair_star_ring: S('star', [0x59b8ff, 0xfff2c8], 10, 0.9),
+  pair_horizon_sentence: S('judgment', [0xa070ff, 0xe0b24a], 3, 0.9),
   reveal_flare: S('flames', [0xffa21c, 0xfff1a0], 11, 0.9),
   reveal_comet: S('shatter', [0xffd12a, 0xffffff], 14, 0.7),
   reveal_still: S('implode', [0xc9d6ee, 0xffffff], 3, 1.1),
@@ -81,6 +85,10 @@ export const SIGNATURES: Record<string, Signature> = {
   finisher_sora: S('prism', [0x35c2ff, 0xe6fbff], 6, 0.8),
   finisher_vex1: S('marks', [0xa06af0, 0xf0dcff], 6, 0.8),
   finisher_vex2: S('judgment', [0x7d8896, 0xeef3fa], 3, 0.9),
+  finisher_ash: S('eclipse', [0xe0863a, 0xffe6b0], 3, 0.9),
+  finisher_sera: S('feather', [0xf0b8d8, 0xfff4fa], 5, 0.9),
+  finisher_astra1: S('spiral', [0x7fe0d6, 0xf2fffc], 3, 0.9),
+  finisher_astra2: S('dawn', [0xffc94a, 0xfffbe8], 4, 0.9),
   gravity_lens: S('lens', ASTRA, 2, 0.55),
   crushing_pressure: S('implode', ASTRA, 4, 0.5),
   binary_orbit: S('ring', ASTRA, 6, 0.6),

@@ -14,9 +14,7 @@ export const FAM_FRAMES = { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, s
 export const famKey = (art: string, form: number, stage: BondStage = 1) => (stage > 1 ? `tx-fam-${art}-s${stage}-f${form}` : `tx-fam-${art}-f${form}`);
 export const famFxKey = (art: string, form: number, kind: 'shot' | 'burst' | 'sigil') => `tx-famfx-${art}-f${form}-${kind}`;
 export const famFuseKey = (art: string, kind: 'wrap' | 'crest' | 'flare') => `tx-famfuse-${art}-${kind}`;
-export const famFuseUrl = (art: string, kind: string) => `${ASSET_BASE}art/fam/fuse_${art}_${kind}.webp`;
 export const famUrl = (art: string, form: number) => `${ASSET_BASE}art/fam/${art}_f${form}.webp`;
-export const famFxUrl = (art: string, form: number, kind: string) => `${ASSET_BASE}art/fam/fx_${art}_f${form}_${kind}.webp`;
 /** drawn width of a 256 px frame, and how high above the floor each beast rides */
 const SIZE: Record<string, number> = { dragon: 128, fox: 124, phoenix: 156, guardian: 128, orvath: 150 };
 const HOVER: Record<string, number> = { dragon: 104, fox: 18, phoenix: 128, guardian: 86, orvath: 100 };

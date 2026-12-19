@@ -1,7 +1,7 @@
 /** B59 tournament orchestration: one human seat (0) and seven bots over the shared match engine. Adds seeded identities, a stable match id for once-only awards, the headless round driver and a spectator that finishes a match deterministically after the human is out. All rules live in match.ts; all decisions in ai.ts. */
 import { fight, newMatch, resolve, alive, RULES, type Match, type Seat, type FightLog } from './match';
 import { simulate, type BattleResult } from './battle';
-import { playBot, AI_VERSION, DIFFICULTIES, PERSONALITIES, type BotProfile, type BotReport, type Difficulty, type Personality } from './ai';
+import { playBot, AI_VERSION, DIFFICULTIES, PERSONALITIES, type BotProfile, type BotReport, type Difficulty } from './ai';
 import { Rng, hash32 } from './rng';
 
 export const TOURNAMENT_VERSION = 't-1.0';
@@ -70,8 +70,6 @@ export function spectateToEnd(t: Tournament): number {
   while (!isOver(t) && n < RULES.maxRounds + 2) { if (t.match.phase === 'prep') playRound(t, null); if (t.match.phase === 'combat') finishRound(t); n++; }
   return n;
 }
-/** how many rounds a single clock resume may advance: one, never more, so a sleeping tab cannot skip decisions */
-export const MAX_ROUNDS_PER_RESUME = 1;
 
 export interface Standing { seat: Seat; id: Identity; integrity: number; wins: number; losses: number; level: number; eliminated: boolean; place: number | null; streak: number; streakKind: 'win' | 'loss' | null }
 /** live standings: the living by Integrity then wins, then the eliminated in reverse order of exit; the final order once the match is over */
@@ -81,5 +79,4 @@ export function standings(t: Tournament): Standing[] {
   const live = alive(m).sort((x, y) => y.integrity - x.integrity || y.wins - x.wins || x.id - y.id), out = m.seats.filter(s => s.eliminated).sort((x, y) => y.out - x.out);
   return [...live, ...out].map((s, i) => mk(s, i + 1));
 }
-export const DIFFICULTY_LIST = DIFFICULTIES;
-export type { Difficulty, Personality };
+export type { Difficulty };

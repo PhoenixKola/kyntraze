@@ -1,6 +1,6 @@
 import { HEROES } from '../content/kits';
 /** Idempotent progression: real finished matches update totals, records and milestones. Rewards are cosmetic only. */
-import { MILESTONES, MILESTONE_BY_ID, COSMETIC_BY_ID } from '../content/progression';
+import { MILESTONE_BY_ID, COSMETIC_BY_ID } from '../content/progression';
 import type { MatchResult } from '../core/results';
 import { HERO_IDS, type Team } from '../core/types';
 import type { Profile, RecordRow } from './save';
@@ -37,4 +37,3 @@ export function applyMatch(prev: Profile, r: MatchResult, o: { seat: number; kin
   if (s.goals >= 3) grant(p, 'hat_trick', earned); if (s.forms > 0) grant(p, 'awakened', earned); if (final) grant(p, 'final_form', earned);
   checkCounters(p, earned); return { profile: p, earned };
 }
-export const milestoneProgress = (p: Profile) => MILESTONES.map(m => ({ m, done: !!p.milestones[m.id] }));

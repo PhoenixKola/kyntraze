@@ -20,7 +20,6 @@ const TIMELINES = new Map<string, UltTimeline>();
 export function registerUltimateTimeline(hero: string, t: UltTimeline) { if (hasLegacyRushKit(hero) || TIMELINES.has(hero)) throw new Error(`ultimate timeline for "${hero}" is already registered`); TIMELINES.set(hero, t); }
 const q = (s: GameState) => s.player.qDamage;
 export const ultReady = (s: GameState) => s.b22.ult.unlocked && s.b22.ult.charge >= ULTIMATE_RULES.max - 1e-6 && s.b22.ult.cd <= 0 && !s.b22.ult.act;
-export const ultActive = (s: GameState) => !!s.b22.ult.act;
 /** Unlock: the Ascension path must have started (one branch chosen) and the run must have reached the unlock level. */
 export function updateUltimateUnlock(s: GameState) {
   const u = s.b22.ult; if (u.unlocked) return;

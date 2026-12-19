@@ -46,7 +46,6 @@ export function standings(cup: Cup): Row[] {
   return rows.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf || cup.clubs[x.club].name.localeCompare(cup.clubs[y.club].name));
 }
 
-export const nextRound = (cup: Cup) => cup.fixtures.filter(f => f.round === cup.round);
 export const playerFixture = (cup: Cup): Fixture | undefined => cup.fixtures.find(f => f.round === cup.round && f.real);
 export const placement = (cup: Cup) => standings(cup).findIndex(r => r.club === 0) + 1;
 

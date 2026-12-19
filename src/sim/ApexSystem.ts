@@ -45,18 +45,6 @@ export function safeSpot(s: GameState, x: number, y: number, from?: { x: number;
   for (const b of s.enemyShots) if (Math.hypot(b.x - x, b.y - y) < b.radius + r + 24) return false;
   return true;
 }
-/** Look for a safe blink target around the point opposite the aim; null when none exists (the release then happens in place). */
-export function findBlink(s: GameState, dir: { x: number; y: number }): { x: number; y: number } | null {
-  const p = s.player; const base = Math.atan2(-dir.y, -dir.x);
-  for (const dist of [RIFT.blinkDist, RIFT.blinkDist * 0.72, RIFT.blinkDist * 0.5]) {
-    for (let i = 0; i < RIFT.blinkTries; i++) {
-      const off = ([0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9] as const)[i]; const a = base + off;
-      const x = p.x + Math.cos(a) * dist, y = p.y + Math.sin(a) * dist;
-      if (safeSpot(s, x, y, p)) return { x, y };
-    }
-  }
-  return null;
-}
 const rayLength = (x: number, y: number, dx: number, dy: number, max: number) => { for (let d = 0; d <= max; d += 8) if (blocked(x + dx * d, y + dy * d, 0)) return Math.max(0, d - 8); return max; };
 
 export const riftFireTime = (s: GameState, tier: number) => RIFT.fire[tier] + APEX_CARRY.lingerSeconds * s.mods.beamLinger;

@@ -125,7 +125,6 @@ export const GAMES: Record<GameId, GameDef> = {
     ],
   },
 };
-export const gameList = (): GameDef[] => GAME_IDS.map(id => GAMES[id]);
 export const isGameId = (v: unknown): v is GameId => typeof v === 'string' && (GAME_IDS as readonly string[]).includes(v);
 /** Whether a shortcut id is one the game really exposes; anything else is treated as "land on home". */
 export const safeShortcut = (g: GameId, s: unknown): string | null => (typeof s === 'string' && GAMES[g].shortcuts.some(x => x.id === s) ? s : null);

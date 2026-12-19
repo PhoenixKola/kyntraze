@@ -114,4 +114,3 @@ export function createBeasts(o: BeastsOpts = {}) {
     rooms, tokens, originOk,
   };
 }
-export type Beasts = ReturnType<typeof createBeasts>;

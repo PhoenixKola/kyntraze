@@ -110,7 +110,6 @@ const FORMS: Record<string, Form[]> = {
       ); },
       burst: s => { void s.sc.pulse('vg/v_erupt', s.chest.x, s.chest.y, { w0: 180, w1: 520, ms: 620, depth: 23 }); void s.sc.pulse('vg/v_implode', s.chest.x, s.chest.y, { w0: 620, w1: 130, ms: 420, depth: 28 }); keep(s, 'vg/v_reveal_flash', s.x, s.y - 100, 150, 380, 320, { depth: 22 }); } }],
 };
-export const revealForms = (): [string, number][] => Object.entries(FORMS).flatMap(([h, f]) => f.map((x, i) => (x ? [h, i] as [string, number] : null)).filter((p): p is [string, number] => !!p));
 
 export async function reveal(sc: BattleScene, c: Ctx, h: HeroView) {
   const enter = c.aux.find(e => e.t === 'form' && e.op === 'enter'), form = enter && enter.t === 'form' ? enter.form : h.form;

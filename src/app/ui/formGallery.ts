@@ -40,7 +40,6 @@ export function galleryForm(hero: string, form: number, fallback: { name: string
   if (g) return g;
   return { name: fallback.name, line: '', cost: FULL, art: null, portrait: fallback.portrait, env: ['#080c12', '#1c2a36', fallback.accent], motif: 'still', moves: [] };
 }
-export const hasGalleryArt = (hero: string, form: number) => !!G[`${hero}${form}`]?.art;
 const warmed = new Set<string>();
 /** warm the running hero's gallery art once per hero (a few small webp), so the picker opens with its art in place */
 export function prefetchGallery(hero: string, base: string) {

@@ -53,13 +53,6 @@ export function Tabs<T extends string>({ value, tabs, onChange, label, testPrefi
   );
 }
 
-export function Pager({ page, pages, onPage, testId = 'lg-pager' }: { page: number; pages: number; onPage: (p: number) => void; testId?: string }) {
-  if (pages <= 1) return null;
-  return <nav className="lg-pager" aria-label="Pages" data-testid={testId}>
-    <button type="button" className="lg-btn icon" disabled={page <= 0} onClick={() => onPage(page - 1)} aria-label="Previous page" data-testid={`${testId}-prev`}>‹</button>
-    <span aria-live="polite">Page <b>{page + 1}</b> of {pages}</span>
-    <button type="button" className="lg-btn icon" disabled={page >= pages - 1} onClick={() => onPage(page + 1)} aria-label="Next page" data-testid={`${testId}-next`}>›</button></nav>;
-}
 
 /** A full Legends screen: back button and title always visible, a body that fits the window, an optional footer. */
 export function Page({

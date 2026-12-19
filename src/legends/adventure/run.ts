@@ -3,7 +3,7 @@ import { CARD, CARDS, baseId } from '../content/cards';
 import { DECKS, deckCards } from '../content/decks';
 import { next } from '../core/rng';
 import { type HeroId } from '../core/types';
-import { BARGAINS, CHAPTERS, ENCOUNTERS, GLINT_PRICE, NODE_NAME, RELICS, RELIC_MAX, RELIC_PRICE, RUN, bossById, encounterById, originOf, poolOf, relicById, setupOf, type Encounter, type NodeKind } from './data';
+import { BARGAINS, CHAPTERS, ENCOUNTERS, GLINT_PRICE, RELICS, RELIC_MAX, RELIC_PRICE, RUN, bossById, encounterById, originOf, poolOf, relicById, setupOf, type NodeKind } from './data';
 
 export type Stage = 'story' | 'map' | 'fight' | 'reward' | 'merchant' | 'shrine' | 'rest' | 'over';
 export interface RunNode { id: string; layer: number; kind: NodeKind; enc?: string; next: string[]; x: number; y: number }
@@ -181,8 +181,6 @@ export function removable(run: Run): string[] { if (run.deck.length <= RUN.deckM
 function removeCard(run: Run, id: string): Run { const at = run.deck.indexOf(id); if (at < 0 || !removable(run).includes(id)) return run; const deck = [...run.deck]; deck.splice(at, 1); return { ...run, deck, stats: { ...run.stats, removed: run.stats.removed + 1 } }; }
 function addCard(run: Run, id: string): Run { if (run.deck.length >= RUN.deckMax || copiesOf(run.deck, id) >= RUN.copies) return run; return { ...run, deck: [...run.deck, id], stats: { ...run.stats, cards: run.stats.cards + 1 } }; }
 
-/* ------------------------------------------------------------------ fights */
-export const fightEncounter = (run: Run): Encounter | null => (run.fight ? encounterById(run.fight.enc) : null);
 export const fightSetup = (f: Fight, ascension: number) => setupOf(encounterById(f.enc), { core: f.core, reserve: f.reserve, ascension });
 /** Settles a finished fight exactly once (the same fight id never pays twice). `core` is your Core when the duel ended. */
 export function settleFight(run: Run, fightId: string, won: boolean, core: number, rounds: number): Run {
@@ -287,5 +285,3 @@ export function abandon(run: Run): Run { return run.result ? run : { ...run, sta
 
 export interface Summary { hero: HeroId; result: 'victory' | 'defeat'; chapter: number; bosses: string[]; deck: number; relics: string[]; upgrades: number; stats: Stats; cause: string | null }
 export function summary(run: Run): Summary { return { hero: run.hero, result: run.result ?? 'defeat', chapter: run.chapter, bosses: run.defeated.map(b => bossById(b).name), deck: run.deck.length, relics: run.relics.map(x => relicById(x)!.name), upgrades: run.deck.filter(c => c.endsWith('+')).length, stats: run.stats, cause: run.cause }; }
-export const nodeLabel = (n: RunNode) => (n.enc ? encounterById(n.enc).name : NODE_NAME[n.kind]);
-export const progressOf = (run: Run) => ((run.chapter - 1) * 100 + (run.at ? Math.round(((nodeOf(run, run.at).layer + 1) / 5) * 100) : 0)) / RUN.chapters;

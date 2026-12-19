@@ -2,7 +2,7 @@
 import { MOVE } from '../content/moves';
 import { SPECIES_BY_ID } from '../content/species';
 import { matchup } from './stats';
-import { activeOf, bestReplacement, canUse, forecast, legalCommands, type BattleState, type Command } from './battle';
+import { activeOf, bestReplacement, forecast, legalCommands, type BattleState, type Command } from './battle';
 import { Rng } from './rng';
 
 export function chooseCommand(state: BattleState, side: 0 | 1, seed: number): Command {
@@ -34,4 +34,3 @@ export function chooseCommand(state: BattleState, side: 0 | 1, seed: number): Co
   return best;
 }
 export const chooseReplacement = (state: BattleState, side: 0 | 1): number => bestReplacement(state, side);
-export { canUse };

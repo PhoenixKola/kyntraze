@@ -94,7 +94,6 @@ export function opponentCreature(o: Opponent, i: number, chosenStarter: string):
   const all = [...new Set(learnset(id).filter(l => l.level <= t.level).map(l => l.move))]; const moves = GUARDIAN_IDS.has(id) ? all.slice(0, 4) : all.slice(-4);
   return { uid: `${o.id}:${i}`, species: id, nick: '', level: t.level, xp: 0, bond: 0, hp: hpAt(sp.base.hp, t.level), moves, known: all, fav: false, lock: false, caught: o.zone, evoReady: false, deferred: false };
 }
-export const OPPONENT_COUNT = OPPONENTS.length;
 
 export interface Quest { id: string; name: string; zone: ZoneId; giver: string; blurb: string; goal: string; reward: { coins: number; item?: [string, number]; xp?: number }; needs?: string; sets: string }
 export const QUESTS: Quest[] = [

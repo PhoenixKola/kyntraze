@@ -21,8 +21,6 @@ function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: nu
   s.abilityEvents.push({ id: s.nextId++, kind, x, y, n });
   if (s.abilityEvents.length > EVENT_CAP) s.abilityEvents.splice(0, s.abilityEvents.length - EVENT_CAP);
 }
-/** Seconds into the cast at which the ability is released (beam fires / sphere is thrown). */
-export const releaseTime = (kind: Cast['kind']) => (kind === 'rift' ? RIFT.minCharge : kind === 'reversal' ? REVERSAL.lead : kind === 'beam' ? BEAM.charge : kind === 'sphere' ? SPHERE.gather : kind === 'dragon' ? DRAGON.windup : CANNON.gather);
 export const castDuration = (kind: Cast['kind']) =>
   kind === 'rift'
     ? RIFT.maxCharge + RIFT.fire[2] + RIFT.recover

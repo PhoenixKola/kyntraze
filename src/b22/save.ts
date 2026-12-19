@@ -10,7 +10,7 @@ import { LEGENDARIES } from './legendary';
 import { BOSS_KINDS } from '../content/enemies';
 import { chronicleOfPlan, CHRONICLE_BY_ID, isChronicleId, type ChronicleProgress } from '../b31/chronicles';
 
-export const B22_SAVE_VERSION = 1, LEDGER_KEEP = 80;
+export const LEDGER_KEEP = 80;
 export interface ModeRecord { runs: number; wins: number; bestSeconds: number; bestScore: number; bestKills: number; bestCycle: number; bestLevel: number }
 export interface ChallengeProof { best: number; attempts: number; done: boolean; /** always 'local': only a server may mark a score verified */ status: 'local' }
 export interface B22Save {

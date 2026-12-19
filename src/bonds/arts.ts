@@ -22,5 +22,3 @@ export const BOND_ARTS: readonly BondArtDef[] = [
 ];
 export const artOf = (id: string | null | undefined): BondArtDef | undefined => (id ? BOND_ARTS.find(a => a.id === id) : undefined);
 export const artsOfCompanion = (companion: string) => BOND_ARTS.filter(a => a.companion === companion);
-/** the rule id carried by a run that opted into Bond Arts; a separate seed contract and record set, never ranked */
-export const BOND_RULES_ID = 'bond1';

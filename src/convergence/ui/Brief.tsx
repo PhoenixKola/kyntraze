@@ -1,12 +1,10 @@
 /** Unit information built from the same data the battle core runs: the tooltip, the shop hover card, the inspector and the compendium all read it here, so the text can never disagree with the numbers. */
-import { defOf, type UnitDef } from '../content/units';
+import { defOf } from '../content/units';
 import { abilityText, TARGET_TEXT } from '../content/describe';
 import { TRAIT } from '../content/synergy';
 import { Ico, Portrait } from './kit';
 import { TIER, abilityIcon, traitIcon } from './data';
 
-const ICO: Record<UnitDef['role'], string> = { Warden: 'role_tank', Vanguard: 'role_tank', Marksman: 'role_ranged', Arcanist: 'role_caster', Weaver: 'role_support', Duelist: 'hero' };
-export const roleIcon = (role: UnitDef['role']) => ICO[role];
 export function TraitChip({ id, count, tier }: { id: Parameters<typeof traitIcon>[0]; count?: number; tier?: number }) {
   const t = TRAIT[id];
   return <span className={`cv-trait ${tier !== undefined && tier >= 0 ? 'on' : ''} ${t.kind}`} data-trait={id}><img src={traitIcon(id)} alt="" draggable={false}/><span>{id}</span>{count !== undefined && <b>{count}</b>}</span>;

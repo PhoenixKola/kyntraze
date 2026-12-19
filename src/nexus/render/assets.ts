@@ -21,6 +21,4 @@ export function loadJson<T>(url: string): Promise<T | null> {
 }
 /** Keep only the listed URLs (images and JSON); the rest are released to the browser's GC. */
 export function prune(keep: ReadonlySet<string>) { for (const k of [...images.keys()]) if (!keep.has(k)) images.delete(k); for (const k of [...json.keys()]) if (!keep.has(k)) json.delete(k); }
-export const cacheSize = () => images.size + json.size;
 export const imageCount = () => images.size;
-export function preload(urls: string[]) { for (const u of urls) void loadImage(u); }

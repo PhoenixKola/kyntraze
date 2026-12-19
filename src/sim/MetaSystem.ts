@@ -1,6 +1,6 @@
 import { ARENA_IDS, type ArenaId } from '../content/arenas';
 import { HERO_IDS, isHeroId, type HeroId } from '../content/heroes';
-import { BOON_IDS, CATEGORY_FEAT_STACKS, CONTRACT_BY_ID, CONTRACTS, EARN, FEATS, FEAT_BY_ID, MASTERY, UNLOCKS, UNLOCK_BY_ID, type BoonId, type ContractId, type FeatId, type Req, type UnlockId } from '../content/meta';
+import { BOON_IDS, CATEGORY_FEAT_STACKS, CONTRACT_BY_ID, EARN, FEATS, FEAT_BY_ID, MASTERY, UNLOCKS, UNLOCK_BY_ID, type BoonId, type ContractId, type FeatId, type Req, type UnlockId } from '../content/meta';
 
 /** B18 persistent meta state. Pure data + pure functions: every operation returns a NEW state, so a purchase / grant is atomic with respect to the app's state model. */
 export interface ArenaRecord { runs: number; wins: number; bestSeconds: number; bestScore: number; bestLevel: number; wardenKills: number; seraphKills: number }
@@ -119,4 +119,3 @@ export function finalizeRun(prev: MetaState, r: RunResult): { meta: MetaState; r
   const unlocked = available(m).filter(id => !before.includes(id));
   return { meta: m, reward: { lines, total, newFeats, newMastery, unlocked, balance: m.marks, contract: r.contract, contractDone: !!r.contract && r.won, firstRun } };
 }
-export { CONTRACTS };

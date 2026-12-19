@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 /** B07-pre VFX art: ImageGen sheets cut by art/characters/kai/abilities/scripts/extract_vfx.py. Every sprite exists in a cyan ("b") and a solar ("s") colour-mapped variant, so there is no runtime tint. */
-export { VFX_NAMES, type VfxName } from './vfxNames';
+export { VFX_NAMES } from './vfxNames';
 export const vfxKey = (n: string, solar: boolean) => `vfx-${n}-${solar ? 's' : 'b'}`;
 export const vfxUrl = (n: string, solar: boolean) => `/art/fx/kai-abilities/vfx/${n}_${solar ? 's' : 'b'}.png`;
 

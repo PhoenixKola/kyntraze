@@ -59,7 +59,6 @@ export function scenes(hero: HeroId): Scene[] {
     ] },
   ];
 }
-export const sceneById = (hero: HeroId, id: string) => scenes(hero).find(s => s.id === id)!;
 /** a caption under each boss when it falls */
 export const BOSS_DOWN: Record<string, string> = {
   warden: 'The bulwark splits along every seam and the Warden comes apart in plates of light.',

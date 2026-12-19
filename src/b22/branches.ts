@@ -74,8 +74,6 @@ export const VEX_FORM_NOTE: Partial<Record<BranchId, string>> = {
   severance_judgment: 'Riftbound: only 3 seals, aimed at the toughest enemies, each leaving a vulnerability. Voidheart: Domain focuses 2 priority targets per strike with a vulnerability window.',
 };
 export const BRANCH_BY_ID = Object.fromEntries(BRANCHES.map(b => [b.id, b])) as Record<BranchId, BranchDef>;
-export const isBranchId = (v: unknown): v is BranchId => typeof v === 'string' && v in BRANCH_BY_ID;
-export const slotKey = (hero: HeroId, slot: Slot) => `${hero}.${slot}` as const;
 export const branchesFor = (hero: HeroId, slot: Slot): [BranchDef, BranchDef] => BRANCHES.filter(b => b.hero === hero && b.slot === slot) as [BranchDef, BranchDef];
 /** Earned, not handed out: the branch for a slot is offered at its level once that skill has been cast `casts` times this run. */
 export const BRANCH_RULES: Record<Slot, { level: number; casts: number }> = { q: { level: 6, casts: 2 }, e: { level: 9, casts: 2 }, r: { level: 12, casts: 1 } };

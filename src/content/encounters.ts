@@ -32,15 +32,3 @@ export function budgetScale(t: number, lastBossDefeatAt: number, opts: { breathe
   if (lastBossDefeatAt >= 0 && t - lastBossDefeatAt < BOSS_RECOVERY.seconds) s = Math.min(s, BOSS_RECOVERY.scale);
   return s;
 }
-export interface PhaseRow { from: number; intro: string; pressure: string; levers: string }
-export const PHASE_TABLE: PhaseRow[] = [
-  { from: 0, intro: 'Shardwalker lunge; Rift Stalker (7 s)', pressure: 'learn move, dash, telegraphs; first level-up ~25 s', levers: 'threat curve 3-14' },
-  { from: 70, intro: 'Shard Channeler bolts', pressure: 'sidestep a line', levers: 'ranged cap, cooldown' },
-  { from: 150, intro: 'Breaker Sentinel slam', pressure: 'read ring edges; build identity forming', levers: 'bruiser cap, windup' },
-  { from: 260, intro: 'Rift Cantor (rally + fan)', pressure: 'target priority', levers: 'cantor cap, aura radius' },
-  { from: 330, intro: 'Aegis Shardbearer (shield, ram)', pressure: 'flank / area abilities', levers: 'aegis cap, shield arc' },
-  { from: 480, intro: 'Boss A: Fracture Warden (mid-run test)', pressure: 'space denial, punish windows; reward pick + heal on defeat', levers: 'boss HP, windup scale, rupture count' },
-  { from: 540, intro: 'Second Aegis / Cantor slots; arena hazard cadence tightens', pressure: 'escalating mixes, 40-55 threat', levers: 'caps, THREAT_CURVE' },
-  { from: 870, intro: 'Finale warning, then a quiet half minute', pressure: 'reset and prepare', levers: 'FINALE_QUIET' },
-  { from: 900, intro: 'Boss B: Null Seraph (finale; defeating it wins the run)', pressure: 'projectile weaving, repositioning, adds under BOSS_THREAT_CAP', levers: 'boss HP, volley width, ring gaps' },
-];

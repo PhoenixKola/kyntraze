@@ -57,4 +57,3 @@ export const makeB22 = (): B22State => ({
 });
 export const b22Emit = (b: B22State, kind: string, x: number, y: number, extra: Partial<B22Event> = {}) => { b.ev.push({ id: b.evId++, kind, x, y, ...extra }); if (b.ev.length > 40) b.ev.splice(0, b.ev.length - 40); };
 export const bump = (b: B22State, key: string, n = 1) => { b.m[key] = (b.m[key] ?? 0) + n; };
-export const maxm = (b: B22State, key: string, v: number) => { if (v > (b.m[key] ?? 0)) b.m[key] = v; };

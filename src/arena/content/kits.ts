@@ -86,7 +86,6 @@ export const HEROES: Record<string, HeroDef> = {
   },
 };
 export const KIT_COUNT = Object.values(HEROES).reduce((n, h) => n + h.forms.length, 0);
-export const heroForms = (h: HeroId) => HEROES[h].forms;
 /** Register the sports kit of a hero authored after B64: it must be an Arena athlete in the active registry, carry one FormDef per registry form in order (ascending thresholds), and three ability slots. The ability ids must be built in or registered with `registerArenaAbility` (checked when the kit is used by the sim, with a clear error). */
 export function registerArenaHero(def: HeroDef, reg: { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly unknown[] } | undefined }) {
   const c = reg.get(def.id); if (!c || !c.modes.arena) throw new Error(`Arena: "${def.id}" is not an Arena athlete in the active registry`);

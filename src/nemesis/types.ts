@@ -83,5 +83,3 @@ export const DECISION_DT = 1 / RULES.decisionHz;
 
 /** resolve a move's effective core for a stage: Form I then Form II overrides lay over the base */
 export function coreFor(m: MoveDef, stage: Stage): MoveCore { return stage >= 2 && m.f2 ? { ...m.core, ...m.f1, ...m.f2 } : stage >= 1 && m.f1 ? { ...m.core, ...m.f1 } : m.core; }
-/** seconds a move takes from start to the end of its recovery (the planner and the validator use it) */
-export const moveSpan = (c: MoveCore, recoverScale = 1) => c.windup + c.active + c.recover * recoverScale;

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 /* P02 performance on the PRODUCTION build (vite preview, port 5194), real UI input only, so the same spec runs unchanged against the Phase 01 build for the
    before/after. Software GL (SwiftShader): frame figures are relative CPU-side evidence on this machine, never real-GPU numbers.
-   P02_PERF=<label> P02_REPEAT=<n> npx playwright test -c playwright.p02.config.ts --project=prod */
+   P02_PERF=<label> P02_REPEAT=<n> npx playwright test --project=prod p02-prod-perf   (with PW_PROD=1) */
 const DIR = join('test-results', 'p02', `perf-${process.env.P02_PERF ?? 'run'}`), OUT = join(DIR, `perf-${process.env.P02_REPEAT ?? '1'}.json`);
 function record(key: string, value: unknown) { mkdirSync(DIR, { recursive: true }); const all = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {}; all[key] = value; writeFileSync(OUT, JSON.stringify(all, null, 1)); }
 async function metrics(cdp: CDPSession) { const r = await cdp.send('Performance.getMetrics'), m = Object.fromEntries(r.metrics.map(x => [x.name, x.value])); return { heapMB: Math.round(m.JSHeapUsedSize / 1e5) / 10, nodes: m.Nodes, listeners: m.JSEventListeners }; }

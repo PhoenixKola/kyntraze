@@ -4,7 +4,7 @@ import { ASSET_BASE } from '../../app/assetBase';
 import { activeRegistry } from '../../characters/resolve';
 import { SPACES } from '../content';
 import { HERO_SPEAKERS, type Speaker } from '../dialogue';
-import { GAME_IDS, GAMES, type GameDef, type GameId, type SpaceId } from '../registry';
+import { GAMES, type GameDef, type GameId, type SpaceId } from '../registry';
 import { type AvatarId, type NexusPrefs } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { drawClip, formCount, loadHero, type HeroSet } from '../render/sprites';
@@ -490,4 +490,3 @@ export function HubPause({ prefs, onPrefs, onClose, onAvatar, onMap, onQuick, on
     </Dialog>
   );
 }
-export { GAME_IDS };

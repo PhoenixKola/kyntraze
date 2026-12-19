@@ -173,7 +173,6 @@ export const rivalHuntPlan = (id: RivalId, tier: Tier, training = false): RunPla
   ],
 }); };
 export const stepById = (plan: RunPlan, id: string) => plan.steps.find(s => s.id === id);
-export const planEndsOn = (plan: RunPlan): EncounterStep | undefined => plan.steps.find(s => s.ends);
 /** Threat budget on a plan's own curve (linear interpolation, same contract as encounters.threatBudget). */
 export function planBudget(plan: RunPlan, t: number): number {
   const c = plan.threat; if (!c.length) return 0; if (t <= c[0][0]) return c[0][1];

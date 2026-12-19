@@ -2,7 +2,7 @@
 import { CORE_R, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type Ev, type Team } from '../core/types';
 import { PADS } from '../core/geometry';
 import { HEROES } from '../content/kits';
-import { FAM_KEYS, clipOf, hasClip, heroPack, loadFam, loadHeroPack, imgNow, arenaArt, loadImg, type ArenaImages, type Clip, type Dir, type FamSheet } from './assets';
+import { clipOf, hasClip, heroPack, loadFam, loadHeroPack, imgNow, loadImg, type ArenaImages, type Clip, type Dir, type FamSheet } from './assets';
 import type { PV, RView } from './snapshot';
 import { ASSET_BASE } from '../../app/assetBase';
 import { bakeFloor, floorLook } from './floor';
@@ -106,7 +106,8 @@ export class ArenaView {
     }
     const k = 1 - Math.exp(-dt * rate), jump = this.camFresh; this.camFresh = false;
     this.zoom += (z - this.zoom) * (jump ? 1 : k * 0.8); const hx = (this.w / this.s / 2) * (1 - 1 / this.zoom), hy = (this.h / this.s / 2) * (1 - 1 / this.zoom);
-    this.camX += (tx - this.camX) * (jump ? 1 : k); this.camY += (ty - this.camY) * (jump ? 1 : k); this.camX = clamp(this.camX, FIELD.w / 2 - hx, FIELD.w / 2 + hx); const dock = this.zoom > 1 ? Math.min(1, (this.zoom - 1) * 4) * (96 / (this.s * this.zoom)) : 0; this.camY = clamp(this.camY, FIELD.h / 2 - hy, FIELD.h / 2 + hy + dock);   // the extra keeps an athlete on the bottom line clear of the ability dock
+    this.camX += (tx - this.camX) * (jump ? 1 : k); this.camY += (ty - this.camY) * (jump ? 1 : k);
+    this.camX = clamp(this.camX, FIELD.w / 2 - hx, FIELD.w / 2 + hx); const dock = this.zoom > 1 ? Math.min(1, (this.zoom - 1) * 4) * (96 / (this.s * this.zoom)) : 0; this.camY = clamp(this.camY, FIELD.h / 2 - hy, FIELD.h / 2 + hy + dock);   // the extra keeps an athlete on the bottom line clear of the ability dock
   }
   private camFresh = true;
 
@@ -626,4 +627,4 @@ export class ArenaView {
   }
 }
 export const preloadHeroes = (heroes: { hero: import('../core/types').HeroId; form: number }[]) => Promise.all(heroes.map(h => loadHeroPack(h.hero, h.form)));
-export { arenaArt, loadImg, imgNow, FAM_KEYS };
+export { loadImg, imgNow };

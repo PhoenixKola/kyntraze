@@ -2,7 +2,7 @@ import { test, expect, type Page, type CDPSession } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 /* P04 closeout performance on PRODUCTION builds, real UI input only (QA hooks are dev-only), so the same spec runs unchanged against the 5552a1f and
-   f980e9b baselines. P04_PERF_URL=<preview url> P04_PERF=<label> P04_REPEAT=<n> npx playwright test -c playwright.p04perf.config.ts
+   f980e9b baselines. PW_PROD=1 PW_UNCAP=1 PW_BASE=<preview url> P04_PERF=<label> P04_REPEAT=<n> npx playwright test --project=prod p04-perf
    Each scenario: load-to-interactive, rAF frame-time p50/p95/p99 and long frames over a fixed busy window, CDP heap/nodes/listeners, resource count and bytes,
    failed or missing assets. Then three enter/exit cycles per mode with resources after GC. */
 const DIR = join('test-results', 'p04-closeout', 'perf', process.env.P04_PERF ?? 'run'), OUT = join(DIR, `perf-${process.env.P04_REPEAT ?? '1'}.json`);

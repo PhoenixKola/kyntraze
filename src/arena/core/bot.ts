@@ -14,10 +14,6 @@ export const DIFFICULTY: Record<Difficulty, { reaction: number; aimErr: number; 
   ascendant: { reaction: 7, aimErr: 0.035, boost: 1, pass: 0.45, charge: 0.7, ability: 1, speed: 1, name: 'Ascendant' },
 };
 
-/** Core path predictor with the same walls, posts and restitution as the sim (no players). */
-export function predictCore(x: number, y: number, vx: number, vy: number, seconds: number): { x: number; y: number; vx: number; vy: number } {
-  const s = predictSamples(x, y, vx, vy, 1, seconds); return s[s.length - 1];
-}
 /** Path samples every `every` seconds up to `seconds`, from one integration pass. */
 export function predictSamples(x: number, y: number, vx: number, vy: number, every: number, seconds: number): { x: number; y: number; vx: number; vy: number }[] {
   const h = 1 / 60, per = Math.max(1, Math.round(every / h)), n = Math.round(seconds / h), out: { x: number; y: number; vx: number; vy: number }[] = [{ x, y, vx, vy }];

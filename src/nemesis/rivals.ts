@@ -793,6 +793,4 @@ const DRAEVEN: RivalDef = {
 };
 
 export const RIVALS: Readonly<Record<RivalId, RivalDef>> = { vaelor: VAELOR, ilyra: ILYRA, draeven: DRAEVEN };
-export const rivalOf = (id: string): RivalDef | undefined => (RIVAL_IDS as readonly string[]).includes(id) ? RIVALS[id as RivalId] : undefined;
 export const isRivalId = (v: unknown): v is RivalId => typeof v === 'string' && (RIVAL_IDS as readonly string[]).includes(v);
-export const moveIndex = (r: RivalDef, id: string) => r.moves.findIndex(m => m.id === id);

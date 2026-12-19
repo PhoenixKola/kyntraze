@@ -12,7 +12,7 @@ import { addMods, clampMods, type Mods } from '../content/mods';
 import { Rng, hash32 } from './rng';
 import { CELLS, distance, neighbors } from './hex';
 
-export const TICK_HZ = 20, CAP_TICKS = 600, RULES_VERSION = 'cv-0.3';
+export const CAP_TICKS = 600, RULES_VERSION = 'cv-0.3';
 export interface BattleSpec { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number; mods?: Partial<Mods> }
 export type EvKind = 'spawn' | 'move' | 'attack' | 'hit' | 'miss' | 'cast' | 'heal' | 'shield' | 'stun' | 'interrupt' | 'death' | 'end' | 'dash' | 'knock' | 'status' | 'zone' | 'summon' | 'expire' | 'energy' | 'form' | 'charge' | 'merge' | 'reform';
 export interface BEvent { seq: number; tick: number; kind: EvKind; actor: number; target: number; from: number; to: number; cell: number; amount: number; absorbed: number; hp: number; energy: number; ability: string; dur: number }

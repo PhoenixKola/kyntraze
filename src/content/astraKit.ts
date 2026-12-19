@@ -1,5 +1,5 @@
 /** Astra (B65): every number and every word of her Fracture Rush kit. The sim (sim/AstraCombat.ts), the HUD, hero select and tooltips all read this file; nothing here knows about Phaser. Arrays are indexed by form stage 0 base / 1 Astral Dominion / 2 Singularity Empress. Gravity here is mass, inertia and orbit: bounded pull, capped hits, fixed ticks. */
-export const ASTRA_ID = 'astra';
+
 export const A = (s: string) => `astra:${s}` as const;
 /** acts (HeroCast.act) */
 export const ACT = { crush: A('crush'), orbit: A('orbit'), horizon: A('horizon'), worldbreaker: A('worldbreaker'), verdict: A('verdict') } as const;
@@ -205,5 +205,3 @@ export const ASTRA = {
     cinemaRepeat: { dur: 1.2, breakAt: 0.55, commitAt: 0.68 },
   },
 } as const;
-/** shipped unlock rule (documented in the guide): Dominion after an Astra victory over the Fracture Warden, Empress after an Astra victory over the Null Seraph (Classic finale / Odyssey finale) */
-export const ASTRA_UNLOCK = { dominion: 'Defeat the Fracture Warden with Astra', empress: 'Win a run by defeating the Null Seraph with Astra' } as const;
