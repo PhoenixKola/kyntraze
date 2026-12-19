@@ -140,3 +140,45 @@ Prompt:
 Premium anime action-RPG chapter key art, cinematic 16:9 widescreen composition, painterly with crisp detail, dark fractured sci-fantasy with teal fracture energy and warm gold accents, dramatic lighting, strong silhouette and clear focal point, calm darker space on the left third for interface text. Characters must match the reference images exactly (hair, clothing, proportions, colours). No text, no letters, no numbers, no logo, no watermark, no UI. Original. FINALE 'THE UNBROKEN LINE': Kai, Ren, Sora and Vex stand together, side by side, before a colossal severed line of luminous threads hanging in the void above the Nexus rift gate, their four bonded beasts (gold dragon, crimson fox, azure phoenix, violet guardian) as faint shapes behind them.
 ```
 
+## 2026-12-19T12:57:48.418Z - astra_1.png
+
+- File: astra_1.png (1672x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e60-2453-7212-ba5d-63571c14e820
+- Reference images: refs/astra.png, refs/aetherfall.png
+- Seconds: 74
+
+Prompt:
+
+```text
+Premium anime action-RPG chapter key art, cinematic 16:9 widescreen composition, painterly with crisp detail, dark fractured sci-fantasy with teal fracture energy and warm gold accents, dramatic lighting, strong silhouette and clear focal point, calm darker space on the left third for interface text. Characters must match the reference images exactly (hair, clothing, proportions, colours). No text, no letters, no numbers, no logo, no watermark, no UI. Original. ASTRA, CHAPTER ONE 'THE ONE WHO STAYED': Astra, the young woman with long wild black hair, one white streak, a golden crescent hairpin and a cream-and-dark coat from the first reference, stands alone on the cracked marble floor of a ruined celestial observatory, one hand lifted as golden crescents and broken columns hang weightless around her; a huge brass armillary sphere leans behind her and the citadel falls into cloud beyond.
+```
+
+## 2026-12-19T12:57:52.920Z - astra_2.png
+
+- File: astra_2.png (1672x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e60-2482-76c0-9a38-64d7344c9c67
+- Reference images: refs/astra.png, refs/orvath.png, refs/ashen.png
+- Seconds: 78.4
+
+Prompt:
+
+```text
+Premium anime action-RPG chapter key art, cinematic 16:9 widescreen composition, painterly with crisp detail, dark fractured sci-fantasy with teal fracture energy and warm gold accents, dramatic lighting, strong silhouette and clear focal point, calm darker space on the left third for interface text. Characters must match the reference images exactly (hair, clothing, proportions, colours). No text, no letters, no numbers, no logo, no watermark, no UI. Original. ASTRA, CHAPTER TWO 'DEAD WEIGHT': Astra, the young woman from the first reference, stands among burnt pillars where falling ash has stopped in mid-air, her palm closing on a small dense black sphere ringed with gold; behind her coils Orvath, a vast calm pearl-white sea dragon with a white mane and teal light (the creature in the second reference); far above drifts a pale hollow winged figure.
+```
+
+## 2026-12-19T12:59:19.101Z - astra_3.png
+
+- File: astra_3.png (1672x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e61-4890-7711-8ae8-42cf0e704eb5
+- Reference images: portraits.png, refs/astra.png, refs/orvath.png, refs/paradox.png
+- Seconds: 89.7
+
+Prompt:
+
+```text
+Premium anime action-RPG chapter key art, cinematic 16:9 widescreen composition, painterly with crisp detail, dark fractured sci-fantasy with teal fracture energy and warm gold accents, dramatic lighting, strong silhouette and clear focal point, calm darker space on the left third for interface text. Characters must match the reference images exactly (hair, clothing, proportions, colours). No text, no letters, no numbers, no logo, no watermark, no UI. Original. ASTRA, CHAPTER THREE 'THE FAR SIDE': Astra in her Dominion form (the middle portrait of the first reference: white hair with teal ends, thin golden halo; same coat as the second reference) braces on a tilting floor of folded mirror glass, her open hand pressed against a tall thin seam of white light, and on the other side of the seam a faint huge hand presses back; Orvath the pearl-white sea dragon lowers his head beside her.
+```
+

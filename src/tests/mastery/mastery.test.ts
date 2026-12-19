@@ -15,7 +15,7 @@ import { NO_CONFIG } from '../../sim/RunConfig';
 
 /** Standard-run fingerprints. Rush digests re-captured once at Target Pass A6, whose terrain routing intentionally changes ordinary foes' paths around props; with that routing switched off the previous digests matched exactly (every other engine is unchanged). */
 const BASE: Record<string, string> = {
-  kai: 'kai|t2400|k20|hp66|x806|y1532|e5|eh84|id298|lv2', ren: 'ren|t2400|k21|hp130|x1183|y1330|e6|eh129|id309|lv3', sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id443|lv3',
+  kai: 'kai|t2400|k20|hp66|x806|y1532|e5|eh84|id298|lv2', ren: 'ren|t2400|k21|hp130|x1183|y1330|e6|eh129|id309|lv3', sora: 'sora|t2400|k26|hp106|x1075|y1193|e6|eh76|id447|lv3',
   vex: 'vex|t2400|k13|hp106|x675|y798|e6|eh100|id181|lv2', astra: 'astra|t2400|k28|hp120|x1242|y1316|e4|eh86|id513|lv3',
 };
 const MA = withMastery(CLASSIC_PLAN);

@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 1.6,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 162,
+   "frame_height": 178,
+   "origin_px": [
+    53,
+    166
+   ]
   },
   "Run": {
    "sheet": "sheets/sora_south_run.png",
@@ -42,7 +48,13 @@
     "foot_contact_near": 0,
     "foot_contact_far": 4
    },
-   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s."
+   "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s.",
+   "frame_width": 162,
+   "frame_height": 178,
+   "origin_px": [
+    53,
+    166
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/sora_south_basicpunch.png",
@@ -57,7 +69,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)"
+   "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)",
+   "frame_width": 162,
+   "frame_height": 178,
+   "origin_px": [
+    53,
+    166
+   ]
   },
   "RunLower": {
    "sheet": "sheets/sora_south_runlower.png",
@@ -70,8 +88,8 @@
    "frame_width": 66,
    "frame_height": 94,
    "origin_px": [
-    27.0,
-    82.0
+    27,
+    82
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -86,11 +104,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 132,
+   "frame_width": 137,
    "frame_height": 121,
    "origin_px": [
-    45.0,
-    164.0
+    45,
+    164
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

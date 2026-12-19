@@ -425,10 +425,10 @@
   },
   "FlyRise": {
    "sheet": "sheets/kai_south_flyrise.png",
-   "frames": 10,
+   "frames": 11,
    "fps": 18,
    "loop": false,
-   "duration_s": 0.5556,
+   "duration_s": 0.6111,
    "blender_action": "FlyRise",
    "events": {
     "coil": 0,
@@ -437,10 +437,10 @@
     "settle": 8
    },
    "frame_width": 141,
-   "frame_height": 174,
+   "frame_height": 182,
    "origin_px": [
     70.0,
-    172.0
+    180.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -452,27 +452,29 @@
    "duration_s": 1.0,
    "blender_action": "FlyHover",
    "events": {},
-   "frame_width": 95,
-   "frame_height": 170,
+   "frame_width": 113,
+   "frame_height": 177,
    "origin_px": [
-    47.0,
+    56.0,
     168.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCruise": {
    "sheet": "sheets/kai_south_flycruise.png",
-   "frames": 6,
-   "fps": 10,
+   "frames": 8,
+   "fps": 12,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.6667,
    "blender_action": "FlyCruise",
-   "events": {},
-   "frame_width": 120,
-   "frame_height": 131,
+   "events": {
+    "loop_start": 2
+   },
+   "frame_width": 130,
+   "frame_height": 163,
    "origin_px": [
-    62.0,
-    129.0
+    64.0,
+    152.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -484,27 +486,27 @@
    "duration_s": 0.4,
    "blender_action": "FlyBank",
    "events": {},
-   "frame_width": 141,
-   "frame_height": 140,
+   "frame_width": 163,
+   "frame_height": 153,
    "origin_px": [
-    63.0,
-    138.0
+    69.0,
+    151.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyBrake": {
    "sheet": "sheets/kai_south_flybrake.png",
-   "frames": 4,
-   "fps": 10,
+   "frames": 6,
+   "fps": 14,
    "loop": false,
-   "duration_s": 0.4,
+   "duration_s": 0.4286,
    "blender_action": "FlyBrake",
    "events": {},
-   "frame_width": 122,
-   "frame_height": 140,
+   "frame_width": 143,
+   "frame_height": 161,
    "origin_px": [
-    56.0,
-    138.0
+    70.0,
+    159.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -516,11 +518,11 @@
    "duration_s": 0.25,
    "blender_action": "FlyDescend",
    "events": {},
-   "frame_width": 100,
-   "frame_height": 151,
+   "frame_width": 101,
+   "frame_height": 163,
    "origin_px": [
-    49.0,
-    149.0
+    50.0,
+    161.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -557,26 +559,26 @@
     "recover_start": 5,
     "interruptible_from": 6
    },
-   "frame_width": 121,
-   "frame_height": 165,
+   "frame_width": 129,
+   "frame_height": 173,
    "origin_px": [
-    60.0,
-    163.0
+    65.0,
+    171.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCast": {
    "sheet": "sheets/kai_south_flycast.png",
-   "frames": 6,
+   "frames": 4,
    "fps": 10,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.4,
    "blender_action": "FlyCast",
    "events": {},
-   "frame_width": 85,
+   "frame_width": 98,
    "frame_height": 167,
    "origin_px": [
-    42.0,
+    49.0,
     165.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
@@ -624,49 +626,52 @@
   },
   "FlyBrace": {
    "sheet": "sheets/kai_south_flybrace.png",
-   "frames": 6,
+   "frames": 3,
    "fps": 10,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.3,
    "blender_action": "FlyBrace",
    "events": {},
-   "frame_width": 111,
-   "frame_height": 166,
+   "frame_width": 109,
+   "frame_height": 164,
    "origin_px": [
-    55.0,
-    164.0
+    54.0,
+    162.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyThrow": {
    "sheet": "sheets/kai_south_flythrow.png",
    "frames": 6,
-   "fps": 10,
+   "fps": 12,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.5,
    "blender_action": "FlyThrow",
-   "events": {},
+   "events": {
+    "release": 2,
+    "impact": 2
+   },
    "frame_width": 109,
-   "frame_height": 171,
+   "frame_height": 170,
    "origin_px": [
     54.0,
-    169.0
+    168.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyDive": {
    "sheet": "sheets/kai_south_flydive.png",
-   "frames": 3,
-   "fps": 12,
+   "frames": 4,
+   "fps": 14,
    "loop": false,
-   "duration_s": 0.25,
+   "duration_s": 0.2857,
    "blender_action": "FlyDive",
    "events": {},
    "frame_width": 111,
-   "frame_height": 125,
+   "frame_height": 132,
    "origin_px": [
     55.0,
-    123.0
+    130.0
    ],
    "source": "art/p03/poses/kai-f3/south (P03 ImageGen key poses, posekit.py)"
   }

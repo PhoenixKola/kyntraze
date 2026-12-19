@@ -63,7 +63,7 @@ def main():
         key = os.path.relpath(p, os.path.join(ROOT, 'public/art/kai-f2')).replace('\\', '/')
         if lock.get(key) == digest(p):
             continue
-        tone(Image.open(p)).quantize(colors=255, method=Image.FASTOCTREE, dither=Image.NONE).save(p, optimize=True)
+        tone(Image.open(p)).quantize(colors=255, method=Image.FASTOCTREE, dither=Image.NONE).convert('RGBA').save(p, optimize=True)
         lock[key] = digest(p)
         done += 1
     json.dump(lock, open(LOCK, 'w', newline='\n'), indent=0, sort_keys=True)

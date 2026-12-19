@@ -27,8 +27,8 @@ for b in r.NO_INHERIT_SCALE: arm_data.bones[b].inherit_scale = "NONE"
 arm_data.display_type = "STICK"; arm.show_in_front = True
 for pb in arm.pose.bones: pb.rotation_mode = "XYZ"
 root = arm.pose.bones["root"]; root["far_leg_front"] = 0; root["layer"] = 0; root["hand_n_slot"] = 0; root["hand_f_slot"] = 0; root["lining_f_hide"] = 0; root["lining_n_hide"] = 0
-LIN = ("lining_f", "lining_n") + (("lining_w",) if r.FORM == "f1" else ())
-if r.FORM == "f1": root["lining_w_hide"] = 0
+HAS_W = any(p["id"] == "lining_w" for p in r.PARTS); LIN = ("lining_f", "lining_n") + (("lining_w",) if HAS_W else ())
+if HAS_W: root["lining_w_hide"] = 0
 FORMSLOT = {"base": 0, "f1": 1, "t1": 2, "t2": 3}; root["form_slot"] = 1   # Form I rigs: which head/hair set is visible
 
 coll = bpy.data.collections.new("KaiSouth_Parts"); sc.collection.children.link(coll)
@@ -108,8 +108,8 @@ for clip in data["clips"]:
         root["hand_f_slot"] = SLOT.get(fr["slots"].get("hand_f"), 0)
         root["lining_f_hide"] = 1 if "lining_f" in fr["slots"].get("_hide", []) else 0
         root["lining_n_hide"] = 1 if "lining_n" in fr["slots"].get("_hide", []) else 0
-        if r.FORM == "f1": root["lining_w_hide"] = 1 if "lining_w" in fr["slots"].get("_hide", []) else 0
-        for k in ("far_leg_front", "hand_n_slot", "hand_f_slot", "lining_f_hide", "lining_n_hide") + (("lining_w_hide",) if r.FORM == "f1" else ()): root.keyframe_insert(f'["{k}"]', frame=f, group="root")
+        if HAS_W: root["lining_w_hide"] = 1 if "lining_w" in fr["slots"].get("_hide", []) else 0
+        for k in ("far_leg_front", "hand_n_slot", "hand_f_slot", "lining_f_hide", "lining_n_hide") + (("lining_w_hide",) if HAS_W else ()): root.keyframe_insert(f'["{k}"]', frame=f, group="root")
     try:
         for layer in act.layers:
             for strip in layer.strips:

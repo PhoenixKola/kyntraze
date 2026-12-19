@@ -30,11 +30,11 @@
    "duration_s": 1.6,
    "blender_action": "Idle",
    "events": {},
-   "frame_width": 160,
+   "frame_width": 192,
    "frame_height": 169,
    "origin_px": [
-    58.0,
-    157.0
+    76,
+    157
    ]
   },
   "Run": {
@@ -49,11 +49,11 @@
     "foot_contact_far": 4
    },
    "speed_note": "in-place cycle, 3.5 steps/s at 14 fps; scale fps with speed (14*speed/250, clamp 10..18). Front-view stance feet cannot lock to the world at 250 px/s.",
-   "frame_width": 160,
+   "frame_width": 192,
    "frame_height": 169,
    "origin_px": [
-    58.0,
-    157.0
+    76,
+    157
    ]
   },
   "BasicPunch": {
@@ -70,10 +70,10 @@
     "interruptible_from": 11
    },
    "hit_contract": "apply damage/hitstop in Phaser on 'impact' (0-based frame 5)",
-   "frame_width": 172,
+   "frame_width": 192,
    "frame_height": 169,
    "origin_px": [
-    70,
+    76,
     157
    ]
   },
@@ -85,11 +85,11 @@
    "duration_s": 0.5714,
    "blender_action": "RunLower",
    "events": {},
-   "frame_width": 68,
-   "frame_height": 89,
+   "frame_width": 69,
+   "frame_height": 90,
    "origin_px": [
-    27.0,
-    77.0
+    28,
+    78
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -104,10 +104,10 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 154,
+   "frame_width": 170,
    "frame_height": 133,
    "origin_px": [
-    62,
+    65,
     160
    ],
    "terminal": "once",
@@ -327,8 +327,8 @@
    "frame_width": 114,
    "frame_height": 175,
    "origin_px": [
-    55.0,
-    165.0
+    55,
+    165
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -369,11 +369,11 @@
     "recover_start": 19,
     "interruptible_from": 22
    },
-   "frame_width": 136,
+   "frame_width": 150,
    "frame_height": 174,
    "origin_px": [
-    54.0,
-    165.0
+    68,
+    165
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -396,8 +396,8 @@
    "frame_width": 108,
    "frame_height": 175,
    "origin_px": [
-    48.0,
-    165.0
+    48,
+    165
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -547,10 +547,10 @@
     "settle": 8
    },
    "frame_width": 143,
-   "frame_height": 172,
+   "frame_height": 167,
    "origin_px": [
     71.0,
-    170.0
+    165.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -562,27 +562,27 @@
    "duration_s": 1.0,
    "blender_action": "FlyHover",
    "events": {},
-   "frame_width": 111,
-   "frame_height": 168,
+   "frame_width": 143,
+   "frame_height": 173,
    "origin_px": [
-    55.0,
-    166.0
+    70.0,
+    165.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCruise": {
    "sheet": "sheets/ren_south_flycruise.png",
-   "frames": 6,
-   "fps": 10,
+   "frames": 4,
+   "fps": 8,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.5,
    "blender_action": "FlyCruise",
    "events": {},
-   "frame_width": 133,
-   "frame_height": 138,
+   "frame_width": 141,
+   "frame_height": 154,
    "origin_px": [
-    66.0,
-    136.0
+    72.0,
+    152.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -594,27 +594,27 @@
    "duration_s": 0.4,
    "blender_action": "FlyBank",
    "events": {},
-   "frame_width": 150,
-   "frame_height": 145,
+   "frame_width": 166,
+   "frame_height": 164,
    "origin_px": [
-    63.0,
-    143.0
+    72.0,
+    162.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyBrake": {
    "sheet": "sheets/ren_south_flybrake.png",
-   "frames": 4,
-   "fps": 10,
+   "frames": 6,
+   "fps": 14,
    "loop": false,
-   "duration_s": 0.4,
+   "duration_s": 0.4286,
    "blender_action": "FlyBrake",
    "events": {},
-   "frame_width": 153,
-   "frame_height": 160,
+   "frame_width": 154,
+   "frame_height": 167,
    "origin_px": [
-    66.0,
-    158.0
+    67.0,
+    165.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -627,10 +627,10 @@
    "blender_action": "FlyDescend",
    "events": {},
    "frame_width": 114,
-   "frame_height": 161,
+   "frame_height": 165,
    "origin_px": [
     55.0,
-    159.0
+    163.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
@@ -647,10 +647,10 @@
     "recover_start": 7,
     "interruptible_from": 9
    },
-   "frame_width": 147,
+   "frame_width": 165,
    "frame_height": 166,
    "origin_px": [
-    80.0,
+    82.0,
     164.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
@@ -667,27 +667,27 @@
     "recover_start": 5,
     "interruptible_from": 6
    },
-   "frame_width": 147,
-   "frame_height": 166,
+   "frame_width": 165,
+   "frame_height": 168,
    "origin_px": [
-    73.0,
-    164.0
+    82.0,
+    166.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCast": {
    "sheet": "sheets/ren_south_flycast.png",
-   "frames": 6,
+   "frames": 4,
    "fps": 10,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.4,
    "blender_action": "FlyCast",
    "events": {},
-   "frame_width": 103,
-   "frame_height": 171,
+   "frame_width": 121,
+   "frame_height": 155,
    "origin_px": [
-    51.0,
-    169.0
+    63.0,
+    153.0
    ],
    "source": "art/p03/poses/ren-f1/south (P03 ImageGen key poses, posekit.py)"
   },

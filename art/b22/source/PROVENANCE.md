@@ -1176,3 +1176,31 @@ Prompt:
 Four separate game VFX plates in a 2x2 grid for the ability RIFT REVERSAL (a violet blink-shift), chunky pixel-art style with crisp hard edges, glowing additive effects, each centred in its cell, on a flat pure black (#000000) background with wide black gutters, no text, no labels, no characters. 1: ENTRY RIFT TEAR - a top-down ground ellipse where a vertical violet-white rift crack splits open, jagged edges, floating violet shards, a dark core. 2: BLINK STREAK - a long horizontal streak pointing right, made of fading violet and white afterimage slashes and speed shards, tapered at the left, filling the full width of its cell, thin. 3: EXIT BURST - a top-down violet-white shard burst ring with cracked ground, radiating crystal fragments and a bright core. 4: RIPOSTE SLASH - a bright crescent blade-slash arc in pale lilac and white with violet sparks.
 ```
 
+## 2026-12-19T13:06:33.420Z - o_astra_duskfall_regent.png
+
+- File: o_astra_duskfall_regent.png (996x1580)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e68-8978-7ae2-8c1d-888874a3f068
+- Reference images: astra-ref.png, o_vex_oathkeepers_ruin.png
+- Seconds: 48.3
+
+Prompt:
+
+```text
+Pixel-art character for a 2D top-down action game. Attached: the existing hero, a young woman, in her normal outfit. Copy EXACTLY its rendering language and proportions: chunky visible pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing, no gradients, same stocky ~4-heads-tall proportions, same face, long wild black hair with one white streak, and same body. Redraw the SAME hero wearing a NEW ALTERNATE OUTFIT: DUSKFALL REGENT: a formal court coat in dark wine red with copper trim, black lacquered shoulder plates, a black tiara of two upswept crescent horns around a small copper sun. ONE view only: three-quarter front, facing right, same height and calm open-palm pose as the reference, centred, on a flat solid pure green #00ff00 background. No green in the character. No text, no labels, no watermark.
+```
+
+## 2026-12-19T13:06:38.880Z - o_astra_tideglass_keeper.png
+
+- File: o_astra_tideglass_keeper.png (996x1580)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e68-8960-7d53-9a39-897bb442df01
+- Reference images: astra-ref.png, o_vex_oathkeepers_ruin.png
+- Seconds: 53.8
+
+Prompt:
+
+```text
+Pixel-art character for a 2D top-down action game. Attached: the existing hero, a young woman, in her normal outfit. Copy EXACTLY its rendering language and proportions: chunky visible pixel blocks, thin dark outline, 3-4 tone cel shading, limited palette, no anti-aliasing, no gradients, same stocky ~4-heads-tall proportions, same face, long wild black hair with one white streak, and same body. Redraw the SAME hero wearing a NEW ALTERNATE OUTFIT: TIDEGLASS KEEPER: a deep-sea keeper's coat in sea-glass teal with polished silver trim, silver shell-shaped shoulder plates, a slim silver circlet with one large pearl on the brow. ONE view only: three-quarter front, facing right, same height and calm open-palm pose as the reference, centred, on a flat solid pure green #00ff00 background. No green in the character. No text, no labels, no watermark.
+```
+

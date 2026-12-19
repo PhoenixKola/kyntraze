@@ -13,7 +13,10 @@ export const GATHER_S = 0.28;
 const span = (a: FlyClipInfo, from: number, to: number, u: number) => Math.min(a.frames - 1, from + Math.floor(Math.min(0.999, Math.max(0, u)) * Math.max(1, to - from)));
 /** `striking`: an auto strike or a short airborne act is on screen right now (drawn with the air-cast pose); `clock` = seconds for looping clips */
 export function flightClip(v: FlightView, info: (c: FlyClip) => FlyClipInfo | undefined, striking: boolean, clock: number): { clip: FlyClip; frame: number } | null {
-  const loop = (c: FlyClip, a: FlyClipInfo) => ({ clip: c, frame: a.loop ? Math.floor(clock * a.fps + 1e-6) % a.frames : Math.min(a.frames - 1, Math.floor(v.t * a.fps + 1e-6)) });
+  const loop = (c: FlyClip, a: FlyClipInfo) => {
+    const n = Math.floor(v.t * a.fps + 1e-6), lead = a.events.loop_start ?? 0;   // frames before loop_start play once as the phase begins
+    return { clip: c, frame: !a.loop ? Math.min(a.frames - 1, n) : !lead ? Math.floor(clock * a.fps + 1e-6) % a.frames : n < lead ? n : lead + (n - lead) % (a.frames - lead) };
+  };
   const pick = (...cs: FlyClip[]) => { for (const c of cs) { const a = info(c); if (a) return { c, a }; } return null; };
   switch (v.phase) {
     case 'ground': return null;

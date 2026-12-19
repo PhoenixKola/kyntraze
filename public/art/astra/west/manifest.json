@@ -144,11 +144,11 @@
     "recover_start": 22,
     "interruptible_from": 25
    },
-   "frame_width": 110,
-   "frame_height": 166,
+   "frame_width": 117,
+   "frame_height": 171,
    "origin_px": [
     63,
-    150
+    155
    ]
   },
   "Dash": {

@@ -431,7 +431,7 @@
    "img": "blade.png",
    "bone": "hand_n",
    "pivot": [
-    8.5,
+    -2.5,
     7.0
    ],
    "angle": 0.0

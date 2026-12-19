@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { report } from './p06-run';
 /* Every shipped outfit starts a Rush run without a missing texture: no failed art request, no loader or texture error, and the run reaches the HUD.
    The hero's sheets for every form are loaded at boot, so a stale outfit set shows up here as failed requests. */
-const OUTFITS = [['kai', 'kai_celestial_wanderer'], ['kai', 'kai_circuit_vanguard'], ['ren', 'ren_ember_ronin'], ['ren', 'ren_ironheart_bruiser'], ['sora', 'sora_azure_artificer'], ['sora', 'sora_skybound_oracle'], ['vex', 'vex_eclipse_nomad'], ['vex', 'vex_oathkeepers_ruin']] as const;
+const OUTFITS = [['kai', 'kai_celestial_wanderer'], ['kai', 'kai_circuit_vanguard'], ['ren', 'ren_ember_ronin'], ['ren', 'ren_ironheart_bruiser'], ['sora', 'sora_azure_artificer'], ['sora', 'sora_skybound_oracle'], ['vex', 'vex_eclipse_nomad'], ['vex', 'vex_oathkeepers_ruin'], ['astra', 'astra_tideglass_keeper'], ['astra', 'astra_duskfall_regent']] as const;
 for (const [hero, outfit] of OUTFITS) test(`outfit ${outfit}: run starts with every sheet present`, async ({ page }) => {
   await page.addInitScript(([h, o]) => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: h, settings: {}, b22: { v: 1, owned: [o], equipped: { outfit: { [h]: o }, crest: null, aura: {} } } })), [hero, outfit]);
   const failed: string[] = [], errors: string[] = [], outfitReqs: string[] = [];

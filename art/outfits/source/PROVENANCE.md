@@ -38,3 +38,20 @@ Row 3 OATHKEEPER'S RUIN crown: a broken guardian circlet - a cracked dark violet
 Row 4 ECLIPSE NOMAD cowl: a lightweight hooded cowl brim and neck-wrap in dark grey-violet cloth, open at the face, with a small crescent clasp.
 ```
 
+## 2026-12-19T13:06:41.044Z - outfits_c.png
+
+- File: outfits_c.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e68-8954-7970-b6d3-b1b91985f849
+- Reference images: outfits_b.png, astra-ref.png
+- Seconds: 56
+
+Prompt:
+
+```text
+Create ONE image: a sheet of head-worn game ACCESSORIES drawn as separate sprites, to be overlaid on a pixel-art fighter's head. Match the attached reference's art style exactly: chunky pixel-art look with dark outlines, flat shading with 3-4 tone colour ramps, crisp edges, no gradients or painterly blur, no photoreal. Flat solid pure magenta (#FF00FF) background, no text, no cell borders, each sprite centred in its cell with generous spacing, NOT attached to any head or body (accessory only, empty inside where the head would be).
+Grid: 3 columns x 2 rows. Columns = three views of the SAME accessory at the same scale: column 1 FRONT view, column 2 SIDE view (facing screen-right), column 3 BACK view. Each row is one accessory:
+Row 1 TIDEGLASS KEEPER circlet: a slim polished silver brow circlet with one large round pearl at the centre of the forehead and two small upswept sea-glass teal fins at the temples.
+Row 2 DUSKFALL REGENT tiara: a black lacquered tiara, two tall upswept crescent horns curving around a small glowing copper sun disc, thin copper edging.
+```
+

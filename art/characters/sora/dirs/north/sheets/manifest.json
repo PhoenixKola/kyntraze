@@ -29,7 +29,13 @@
    "loop": true,
    "duration_s": 1.6,
    "blender_action": "Idle",
-   "events": {}
+   "events": {},
+   "frame_width": 112,
+   "frame_height": 162,
+   "origin_px": [
+    59,
+    159
+   ]
   },
   "Run": {
    "sheet": "sheets/sora_north_run.png",
@@ -41,7 +47,13 @@
    "events": {
     "foot_contact_near": 0,
     "foot_contact_far": 4
-   }
+   },
+   "frame_width": 112,
+   "frame_height": 162,
+   "origin_px": [
+    59,
+    159
+   ]
   },
   "BasicPunch": {
    "sheet": "sheets/sora_north_basicpunch.png",
@@ -56,7 +68,13 @@
     "recover_start": 8,
     "interruptible_from": 11
    },
-   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself"
+   "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself",
+   "frame_width": 112,
+   "frame_height": 162,
+   "origin_px": [
+    59,
+    159
+   ]
   },
   "RunLower": {
    "sheet": "sheets/sora_north_runlower.png",
@@ -67,10 +85,10 @@
    "blender_action": "RunLower",
    "events": {},
    "frame_width": 58,
-   "frame_height": 91,
+   "frame_height": 93,
    "origin_px": [
-    30.0,
-    88.0
+    30,
+    90
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -85,11 +103,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 82,
-   "frame_height": 101,
+   "frame_width": 102,
+   "frame_height": 102,
    "origin_px": [
-    41.0,
-    153.0
+    61,
+    154
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"

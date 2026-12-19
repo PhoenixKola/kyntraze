@@ -73,7 +73,8 @@ PARTS = [
     dict(id="fist_guard_fx", img="fist_guard_m.png", bone="hand_f", pivot=(7.5, 23.0), angle=0.0, slot="hand_f:guardx"),   # guard fist mirrored once the forearm points down (fingers stay toward the body)
     dict(id="upper_arm_n", img="upper_arm_n.png", bone="upper_arm_n", pivot=(11.0, 6.0), child=(10.5, 21.0)),
     dict(id="forearm_n", img="forearm_n.png", bone="forearm_n", pivot=(10.5, 9.0), child=(11.0, 26.0)),
-    dict(id="blade", img="blade.png", bone="hand_n", pivot=(8.5, 7.0), angle=0.0),
+    dict(id="blade", img="blade.png", bone="hand_n", pivot=(8.5, 7.0), angle=0.0, slot="hand_n:front+angle+hang"),
+    dict(id="blade_grip", img="blade.png", bone="hand_n", pivot=(-1.5, 7.0), angle=0.0, slot="hand_n:side"),   # the side fist runs along +x: the handle sits in the palm, not on the wrist
     dict(id="fist_waist", img="fist_waist.png", bone="hand_n", pivot=(3.0, 10.0), angle=0.0, slot="hand_n:side"),
     dict(id="fist_front_n", img="fist_front.png", bone="hand_n", pivot=(13.0, 25.0), angle=0.0, slot="hand_n:front"),
     dict(id="fist_angle_n", img="fist_front_angle.png", bone="hand_n", pivot=(8.5, 25.0), angle=0.0, slot="hand_n:angle"),

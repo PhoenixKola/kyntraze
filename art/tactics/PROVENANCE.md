@@ -756,3 +756,17 @@ Prompt:
 8 menu emblems in a 4 by 2 grid, in this order left to right, top to bottom: 1 two crossed training swords over a glowing open scroll (combat lessons); 2 a golden crown above four small coloured gems in a row (the keepers); 3 a horned monster skull with glowing violet eyes (bestiary); 4 a story book with a ribbon bookmark and a small star above it (story scenes); 5 a game controller crossed with a keyboard key (controls); 6 a steel chestplate in front of a small anvil (equipment shop); 7 a brass merchant's balance scale with crystal shards on one pan (sell); 8 a small camp fire with crossed logs and warm sparks (rest). Each is a bold, simple, richly painted anime JRPG item emblem inside a dark round medallion with a thin rim, reading clearly at 48 pixels, same style as the attached icon sheet. All medallions the same size, evenly spaced in an exact grid with clear black gaps between them. PURE BLACK (#000000) background everywhere else, no text, no letters, no numbers, no watermark.
 ```
 
+## 2026-12-19T12:59:54.014Z - key_title5.png
+
+- File: key_title5.png (1672x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e62-10e2-7a33-979e-06456480cd97
+- Reference images: key_title.png, astra.png, orvath.png
+- Seconds: 73.2
+
+Prompt:
+
+```text
+Repaint the first attached illustration with FIVE heroes instead of four. Keep its composition, cliff of broken teal stone, night sky, tear of white light, painting style, the four men and their four spirit beasts exactly as they are, but move them slightly closer together and add a fifth hero at the far right: the young woman from the second reference (long wild black hair with one white streak, golden crescent hairpin, cream-and-dark coat with gold trim), standing in the same heroic pose looking up, with a pearl-white sea dragon spirit with a flowing mane and teal glow (third reference) rising faintly behind her. All five heroes fully inside the frame, none cropped. The LEFT 35 percent stays dark and calm for a menu. Premium painted 2D anime JRPG illustration, 16:9 widescreen. NO text, NO letters, NO UI, NO watermark, no frame.
+```
+

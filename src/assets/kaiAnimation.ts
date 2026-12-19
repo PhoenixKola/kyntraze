@@ -350,7 +350,14 @@ export class KaiAnimator {
     // Skybreaker flight: a held airborne glide pose from the Dash art (never the ground run cycle), a Slam-release landing after a dive, a Dash-recovery touchdown otherwise; auto strikes still play as planted upper-body strikes
     this.flightMode = null;
     const airCast = casting && (i.flyT ?? 0) > 0;   // Pass D2: the sim keeps the flight only for an air-mode cast
-    if (airCast && i.flight && !busy) { const want = AIR_CAST_CLIP[i.cast!.kind]; if (want && this.avail(want)) { const a = this.info(want); this.flyClock += i.dt; this.flyWas = i.flight.airborne; this.flyDur = i.flyT ?? 0; this.landTime = -1; this.clip = want; this.flyFrame = Math.floor(this.flyClock * a.fps + 1e-6) % a.frames; this.flightMode = 'fly'; return this.pose(); } }
+    if (airCast && i.flight && !busy) {
+      const want = AIR_CAST_CLIP[i.cast!.kind];
+      if (want && this.avail(want)) {
+        const a = this.info(want); this.flyClock += i.dt; this.flyWas = i.flight.airborne; this.flyDur = i.flyT ?? 0; this.landTime = -1; this.clip = want;
+        this.flyFrame = want === 'FlyThrow' ? castFrame(a, i.cast!.kind, i.cast!.t, i.cast!.dur, !!i.cast!.released, i.cast!.rt ?? 0) : Math.floor(this.flyClock * a.fps + 1e-6) % a.frames;
+        this.flightMode = 'fly'; return this.pose();
+      }
+    }
     if (casting && this.castAir >= 0 && !busy) { this.castAir += i.dt; if (this.castAir < AIR_DIVE_S && this.avail('FlyDive')) { const a = this.info('FlyDive'); this.clip = 'FlyDive'; this.flyFrame = Math.min(a.frames - 1, Math.floor((this.castAir / AIR_DIVE_S) * a.frames)); this.flightMode = 'fly'; this.flyWas = false; this.landTime = -1; return this.pose(); } this.castAir = -1; }
     if (i.flight && i.flight.phase !== 'ground' && !busy && !casting) {   // P03: authored flight (Fly clips) when this art set has them; the older mapping below stays for sets without
       const v = i.flight;

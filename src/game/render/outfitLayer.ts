@@ -1,5 +1,5 @@
-/** B23 outfit geometry: six of the eight outfits add REAL new pieces (ImageGen pixel-art accessories: headset, circlet, brow guard, headband, visor,
- * halo, broken crown, cowl) worn at the hero's head, drawn from per-frame head anchors (public/art/hair-anchors.json) in the right view for each facing
+/** B23 outfit geometry: the outfits add REAL new pieces (ImageGen pixel-art accessories: headset, circlet, brow guard, headband, visor,
+ * halo, broken crown, cowl, tiaras) worn at the hero's head, drawn from per-frame head anchors (public/art/hair-anchors.json) in the right view for each facing
  * (front / side / back, side mirrored for west). Cosmetic only; the outfit's palette set (art/outfits) still applies underneath. Pure placement maths is
  * exported for tests. */
 import Phaser from 'phaser';
@@ -17,6 +17,7 @@ export interface Accessory {
 export const ACCESSORIES: Record<string, Accessory> = {
   kai_circuit_vanguard: { w: 2.5, dy: -0.35, forward: 0.1 }, kai_celestial_wanderer: { w: 2.6, dy: -0.55, forward: 0.05 }, ren_ironheart_bruiser: { w: 2.5, dy: -0.5, forward: 0.1 }, ren_ember_ronin: { w: 2.5, dy: -0.4, forward: 0.0 },
   sora_azure_artificer: { w: 2.4, dy: -0.15, forward: 0.15 }, sora_skybound_oracle: { w: 3.0, dy: -1.9, forward: 0.0, float: true }, vex_oathkeepers_ruin: { w: 2.7, dy: -0.75, forward: 0.0 }, vex_eclipse_nomad: { w: 3.0, dy: 0.1, forward: 0.0 },
+  astra_tideglass_keeper: { w: 2.0, dy: -0.88, forward: 0.05 }, astra_duskfall_regent: { w: 2.0, dy: -1.2, forward: 0.05 },
 };
 export const accKey = (id: string, view: AccView) => `acc-${id}-${view}`;
 export const accUrl = (id: string, view: AccView) => `/art/outfits/acc/${id}_${view}.png`;

@@ -1,7 +1,7 @@
 """Stage, review and selectively publish hero animation clips (Phase 06 authoring tool). Nothing outside .art-stage/ changes without --apply.
 
   python scripts/art/clipstage.py list                                   recipes (hero form -> source tree -> public set)
-  python scripts/art/clipstage.py render-rig HERO FORM [--dir south|east|west|north] [--pad-left N] [--pad-right N] [--pad-top N] [--add CLIP ...]
+  python scripts/art/clipstage.py render-rig HERO FORM [--dir south|east|west|north] [--pad-left N] [--pad-right N] [--pad-top N] [--add CLIP ...] [--only CLIP ...]
         Blender rigs of Kai, Ren, Sora and Vex (every form; south plus the directional rigs): render into .art-stage/rig-HERO-FORM-<stamp>.
         Pads widen the render canvas (renders are trimmed to content afterwards, so a pad never widens a frame by itself).
   python scripts/art/clipstage.py render-astra [--form base dom emp]    Astra's frame-composed sets (art/characters/astra/rig/clips.py)
@@ -105,6 +105,11 @@ def _append_exported(a, rec, data, cmd, cwd, env, work):
         if name not in have and name in fresh: committed["clips"].append(fresh[name])
     json.dump(committed, open(data, "w"))
 
+def _only(a, data):
+    """--only: the stage keeps just the named clips (a faster render; publish never touches a clip that is not in the stage)"""
+    if not a.only: return
+    d = json.load(open(data)); d["clips"] = [c for c in d["clips"] if c["name"] in a.only]; json.dump(d, open(data, "w"))
+
 def _finish(a, rec, stage, src, sub, public):
     shutil.copyfile(os.path.join(stage, sub, "sheets", "manifest.json"), os.path.join(stage, sub, "manifest.json"))
     twin = os.path.join(src, "sheets")
@@ -119,7 +124,7 @@ def render_rig(a):
     stage = new_stage(f"rig-{a.hero}-{a.form}-south"); south = os.path.join(stage, "south"); work = os.path.join(stage, "work"); os.makedirs(work)
     for sub in ("parts", "rig"): shutil.copytree(os.path.join(src, sub), os.path.join(south, sub), ignore=shutil.ignore_patterns("*.py", "__pycache__", "*.blend1"))
     env = dict(os.environ, KAI_PAD_TOP=str(rec["pad_top"] + a.pad_top), KAI_PAD_LEFT=str(a.pad_left), KAI_PAD_RIGHT=str(a.pad_right), **rec["env"]); env[rec["root_env"]] = south; env.pop("POSE_STYLE", None)
-    _append_exported(a, rec, os.path.join(south, "rig", "anim-data.json"), "import anim; anim.export(r'{out}')", code, env, work)
+    _append_exported(a, rec, os.path.join(south, "rig", "anim-data.json"), "import anim; anim.export(r'{out}')", code, env, work); _only(a, os.path.join(south, "rig", "anim-data.json"))
     run([BLENDER, "-b", "--python", "build_blend.py"], code, env)
     for step in ("hashes", "prep"): run([sys.executable, "post.py", step, work], code, env)
     run([BLENDER, "-b", os.path.join(south, "rig", f"{rec['blend']}-south.blend"), "--python", "export_blend.py", "--", work], code, env)
@@ -137,7 +142,7 @@ def render_dir(a):
     for b in c["bones"].values(): b[1], b[2] = mv(b[1]), mv(b[2])
     json.dump(c, open(cp, "w"), indent=1)
     env = dict(os.environ, KAI_PAD_TOP=str(rec["pad_top"]), KAI_ROOT=stage, KAI_DIR=a.dir, **rec["dir_env"]); env.pop("POSE_STYLE", None)
-    _append_exported(a, rec, os.path.join(dst, "rig", "anim-data.json"), "import sys; sys.path.insert(0, r'" + code + "'); import danim; danim.export(r'{out}')", code, env, work)
+    _append_exported(a, rec, os.path.join(dst, "rig", "anim-data.json"), "import sys; sys.path.insert(0, r'" + code + "'); import danim; danim.export(r'{out}')", code, env, work); _only(a, os.path.join(dst, "rig", "anim-data.json"))
     run([BLENDER, "-b", "--python", os.path.join(code, "build_blend.py")], code, env)
     run([sys.executable, os.path.join(code, "post.py"), "prep", work], code, env)
     run([BLENDER, "-b", os.path.join(dst, "rig", f"{rec['blend']}-{a.dir}.blend"), "--python", os.path.join(code, "export_blend.py"), "--", work], code, env)
@@ -280,11 +285,12 @@ def publish(a):
             b = os.path.join(backup, os.path.relpath(dst, ROOT)); os.makedirs(os.path.dirname(b), exist_ok=True); shutil.copy2(dst, b); done.append((dst, b))
             shutil.copyfile(src, dst + ".p06tmp"); os.replace(dst + ".p06tmp", dst)
         if anchor_hashes() != before: raise RuntimeError("gameplay anchor files changed")
-        for folder in sorted({s["public"].split("/")[0] for s, *_ in plans}): outfits(folder)
+        for folder in sorted({s["public"].split("/")[0] for s, *_ in plans} if not a.defer else []): outfits(folder)
     except BaseException as e:
         for dst, b in reversed(done): shutil.copyfile(b, dst)
         raise SystemExit(f"publish failed, restored {len(done)} files: {e}")
     print(f"published; backup in {os.path.relpath(backup, ROOT)}")
+    if a.defer: print("deferred: run scripts/art/outfits.py --publish and scripts/art/packs.py build after the last set"); return
     print(run([sys.executable, os.path.join(ROOT, "scripts", "art", "packs.py"), "build"], ROOT, os.environ)[-300:])   # Rush load packs that hold a published sheet
 
 # ---------- companion growth sheets (cell grids) ----------
@@ -340,13 +346,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("list"); sp.add_parser("check")
     r = sp.add_parser("render-rig"); r.add_argument("hero", choices=sorted({h for h, _ in RIGS})); r.add_argument("form", choices=["base", "f1", "f2", "f3"])
-    r.add_argument("--pad-left", type=int, default=48); r.add_argument("--pad-right", type=int, default=0); r.add_argument("--pad-top", type=int, default=0); r.add_argument("--add", nargs="*"); r.add_argument("--dir", default="south", choices=["south", "east", "west", "north"])
+    r.add_argument("--pad-left", type=int, default=48); r.add_argument("--pad-right", type=int, default=0); r.add_argument("--pad-top", type=int, default=0); r.add_argument("--add", nargs="*"); r.add_argument("--only", nargs="*"); r.add_argument("--dir", default="south", choices=["south", "east", "west", "north"])
     s = sp.add_parser("render-astra"); s.add_argument("--form", nargs="*", choices=list(ASTRA))
     f = sp.add_parser("render-fam"); f.add_argument("ids", nargs="*")
     pf = sp.add_parser("publish-fam"); pf.add_argument("stage"); pf.add_argument("--apply", action="store_true")
     d = sp.add_parser("diff"); d.add_argument("stage")
     p = sp.add_parser("publish"); p.add_argument("stage"); p.add_argument("--clips", required=True); p.add_argument("--apply", action="store_true")
-    p.add_argument("--pixels", choices=["keep", "replace"], default="keep"); p.add_argument("--max-seam", type=int, default=24)
+    p.add_argument("--pixels", choices=["keep", "replace"], default="keep"); p.add_argument("--max-seam", type=int, default=24); p.add_argument("--defer", action="store_true", help="many sets in a row: leave the outfits and load packs to one run at the end")
     a = ap.parse_args()
     if a.cmd == "list":
         for (h, f), rec in RIGS.items(): print(f"rig   {h:4} {f:5} art/characters/{rec['south']:40} + {rec['dirs']}/<dir> -> public/art/{rec['public']}/<dir>")

@@ -1,8 +1,8 @@
-/** B22 cosmetics: eight premium alternate outfits (two per hero), aura palettes, victory poses, crests, finishers and portraits. All are VISUAL only (never a hidden power source) and unlock from real conditions recorded in the save ledger. Art ids point into public/art/outfits (production art pending: the runtime tints/overlays the base sprite until ImageGen packs land). */
+/** B22 cosmetics: ten premium alternate outfits (two per hero), aura palettes, victory poses, crests, finishers and portraits. All are VISUAL only (never a hidden power source) and unlock from real conditions recorded in the save ledger. Art ids point into public/art/outfits (production art pending: the runtime tints/overlays the base sprite until ImageGen packs land). */
 import type { HeroId } from '../content/heroes';
 import { MILESTONES } from './mastery';
 
-export type OutfitId = 'kai_circuit_vanguard' | 'kai_celestial_wanderer' | 'ren_ironheart_bruiser' | 'ren_ember_ronin' | 'sora_azure_artificer' | 'sora_skybound_oracle' | 'vex_oathkeepers_ruin' | 'vex_eclipse_nomad';
+export type OutfitId = 'kai_circuit_vanguard' | 'kai_celestial_wanderer' | 'ren_ironheart_bruiser' | 'ren_ember_ronin' | 'sora_azure_artificer' | 'sora_skybound_oracle' | 'vex_oathkeepers_ruin' | 'vex_eclipse_nomad' | 'astra_tideglass_keeper' | 'astra_duskfall_regent';
 export interface OutfitDef { id: OutfitId; hero: HeroId; name: string; blurb: string; silhouette: string; unlock: Unlock; palette: { primary: string; secondary: string; glow: string }; aura: string; pose: string; icon: string }
 export type Unlock = { kind: 'wins'; hero: HeroId; n: number } | { kind: 'boss'; boss: string } | { kind: 'mastery'; milestone: string } | { kind: 'mode'; mode: string } | { kind: 'story' } | { kind: 'default' };
 const O = (id: OutfitId, hero: HeroId, name: string, blurb: string, silhouette: string, unlock: Unlock, palette: OutfitDef['palette']): OutfitDef => ({ id, hero, name, blurb, silhouette, unlock, palette, aura: `aura_${id}`, pose: `pose_${id}`, icon: `outfit_${id}` });
@@ -15,6 +15,8 @@ export const OUTFITS: readonly OutfitDef[] = [
   O('sora_skybound_oracle', 'sora', 'Skybound Oracle', 'An elegant long-sleeved channeling mantle.', 'long sleeves, floating mantle', { kind: 'boss', boss: 'regent' }, { primary: '#d6e4ff', secondary: '#7a8cd6', glow: '#bfe0ff' }),
   O('vex_oathkeepers_ruin', 'vex', "Oathkeeper's Ruin", 'Broken guardian regalia.', 'cracked pauldrons, torn tabard', { kind: 'story' }, { primary: '#1d1730', secondary: '#a070ff', glow: '#c7a8ff' }),
   O('vex_eclipse_nomad', 'vex', 'Eclipse Nomad', 'Lightweight exile armor and cloth.', 'hooded cloak, light greaves', { kind: 'mastery', milestone: 'riftbound.adept' }, { primary: '#2a2a3a', secondary: '#7a5cc8', glow: '#e0d0ff' }),
+  O('astra_tideglass_keeper', 'astra', 'Tideglass Keeper', 'Sea-green court cloth with silver clasps.', 'leaf circlet, moonlit trim', { kind: 'wins', hero: 'astra', n: 2 }, { primary: '#2a8088', secondary: '#c9ccd8', glow: '#9ff0e0' }),
+  O('astra_duskfall_regent', 'astra', 'Duskfall Regent', 'The last sunset, worn as a coat.', 'horned ember tiara, copper trim', { kind: 'boss', boss: 'chronophage' }, { primary: '#9c2f3a', secondary: '#e08a45', glow: '#ffb27a' }),
 ];
 export const OUTFIT_BY_ID = Object.fromEntries(OUTFITS.map(o => [o.id, o])) as Record<OutfitId, OutfitDef>;
 export const isOutfitId = (v: unknown): v is OutfitId => typeof v === 'string' && v in OUTFIT_BY_ID;

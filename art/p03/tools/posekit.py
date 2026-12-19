@@ -16,6 +16,32 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))          # ar
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 KX = os.path.join(ROOT, "art", "characters", "kai", "base", "production-south-candidate", "tools", "extract.py")
 spec = importlib.util.spec_from_file_location("kx", KX); kx = importlib.util.module_from_spec(spec); spec.loader.exec_module(kx)
+_loose = kx.background
+def background(rgb):
+    """true sheet magenta plus its 3 px anti-aliased fringe; the loose key alone also eats magenta-violet shading inside a figure (Sora's and Vex's hair)"""
+    from PIL import ImageFilter
+    sheet = (rgb[..., 0] > 190) & (rgb[..., 1] < 75) & (rgb[..., 2] > 190)
+    return sheet | (_loose(rgb) & (np.array(Image.fromarray((sheet * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))) > 0))
+kx.background = background
+# upright height of the forms whose own fighting stance is now lower than standing (the Idle height can no longer set the scale)
+STAND = {"ren-f1": (157, 152, 156), "ren-f2": (147, 149, 151), "sora-f1": (168, 168, 163), "sora-f2": (173, 174, 166), "vex-f1": (161, 157, 159), "vex-f2": (146, 145, 151)}
+def tidy(nat, folder):
+    """drops stray specks; Sora's Eventide hair is nearly the sheet colour, so small gaps closed in by hair are hair shadow and leftover pink below the waist is sheet"""
+    from scipy import ndimage as nd
+    if folder == "sora-f2":
+        r, g, b = (nat[..., i].astype(int) for i in range(3)); low = np.arange(nat.shape[0])[:, None] > nat.shape[0] * .62
+        nat[low & (r > 195) & (r - g > 45) & (b - g > 35)] = 0
+        lab, n = nd.label(nat[..., 3] == 0)
+        for i in range(1, n + 1):
+            hole = lab == i; ys, xs = np.nonzero(hole)
+            if len(ys) > 45 or ys.max() > nat.shape[0] * .42 or not ys.min() or not xs.min() or ys.max() == nat.shape[0] - 1 or xs.max() == nat.shape[1] - 1: continue
+            rim = nat[nd.binary_dilation(hole) & ~hole]; nat[hole] = rim[rim[:, :3].sum(1).argsort()[len(rim) // 5]]
+    solid = nat[..., 3] > 0; lab, n = nd.label(solid, np.ones((3, 3))); size = np.bincount(lab.ravel()); size[0] = 0
+    near = nd.binary_dilation(lab == size.argmax(), iterations=5)
+    for i in range(1, n + 1):
+        part = lab == i
+        if size[i] < 8 or (not folder.startswith("astra") and not (near & part).any()): nat[part] = 0   # a neighbour's hand reaching into the cell; only Astra's crown really floats free
+    return nat
 VIEWS = ("south", "east", "north")
 VIEW_DESC = {"south": "in the SOUTH view (three-quarter front view, the character faces the viewer, exactly like the attached south reference)",
              "east": "in pure SIDE PROFILE facing RIGHT (exactly like the attached side reference)",
@@ -71,6 +97,38 @@ SETS["air"] = [
   "6 AIR THROW CAST: floating, one arm flung forward {fwd} from the shoulder releasing a projectile, the other arm pulled back, torso twisted into the throw, legs hanging; "
   "7 DIVE: plunging diagonally down toward the ground {fwd}, body compact and angled head-forward, knees tucked, one fist leading, hair and clothes streaming back and up; "
   "8 HOVER (calibration figure, exactly the same size as the other figures): floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides.",
+]
+# Flight in-betweens: sheet 1 = hover loop, 2 = cruise loop, 3 = bank loop + brake, 4 = air cast + feet-first drop, 5 = lift, slam and landing in-betweens
+CAL = "8 HOVER (calibration figure, exactly the same size as the other figures): floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides."
+SETS["mid"] = [
+  "one smooth LOOPING 8-frame HOVER animation of the same floating pose, consecutive cells differ only slightly: floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides. "
+  "1 neutral; 2 chest starting to lift, hair tips and cloth hems starting to drift left; 3 chest lifted, shoulders slightly raised, hair and cloth drifted left, one knee bending a little more; 4 top of the breath, arms a little wider, hems curling; 5 starting to sink, hair and cloth swinging back to the middle; "
+  "6 lower, hair and cloth drifting right, the other knee bending a little more; 7 lowest, arms closer in, hems curling right; 8 coming back toward pose 1. The head, face and body keep exactly the same size and place in every cell.",
+  "cells 1 to 6 are one smooth LOOPING FLIGHT animation, consecutive cells differ only slightly: flying fast {fwd}, the whole body leaning forward about 40 degrees, one fist leading forward, the other arm drawn back along the body, legs trailing together. "
+  "1 clothes and hair streaming straight back; 2 a ripple starting at the collar and hair roots; 3 the ripple halfway down the cloth, the legs slightly apart; 4 the ripple at the hems which snap up, the trailing arm a little lower; 5 hems snapping down, the legs scissoring the other way; 6 cloth settling back toward pose 1; "
+  "7 ENTERING FLIGHT: halfway between floating upright and the flying lean, body leaning forward about 20 degrees, the leading arm just starting to reach forward, one knee up; " + CAL,
+  "cells 1 to 4 are one smooth LOOPING HARD TURN in flight, consecutive cells differ only slightly: the body tilted strongly to one side into the turn, legs swung outward, one arm stretched out for balance. 1 the tilt with cloth streaming outward; 2 the same tilt, a ripple running down the cloth and hair; 3 the tilt a few degrees deeper, hems snapping up, the legs a little further out; 4 hems snapping down, easing back toward pose 1; "
+  "5 BRAKE CATCH: stopping in the air, the body just coming upright, arms starting to sweep back, hair and cloth still trailing; 6 FULL BRAKE: body tilted back, legs swung forward, arms thrown back, hair and cloth whipping forward; 7 BRAKE SETTLE: nearly upright again, the legs dropping under the body, arms lowering, hair swinging back; " + CAL,
+  "cells 1 to 4 are one smooth LOOPING AIR CAST, consecutive cells differ only slightly: floating in the air, one palm thrust forward {fwd} casting, the other hand at the chest, legs hanging relaxed. 1 the palm fully extended; 2 a small recoil, the elbow slightly bent, cloth pushed back; 3 pushing forward again, the shoulder driving in, one knee bending; 4 hair and hems swinging back toward pose 1; "
+  "5 DROP START: beginning to fall feet-first, the arms rising to shoulder height, the knees starting to draw up, hair lifting; 6 FAST DROP: falling feet-first, arms raised above the shoulders, knees drawn up, hair and clothes streaming straight upward; 7 REACHING FOR THE GROUND: still in the air, legs extended down toward the ground just before touching, arms out wide, clothes streaming upward; " + CAL,
+  "1 WIND-UP: standing on the ground, starting to sink, knees just bending, arms beginning to draw back; 2 TAKE-OFF STRETCH: feet just off the ground, the whole body stretched long and straight upward, arms driven down at the sides, toes pointing down; 3 SLAM WIND-UP: in the air, both arms raised overhead, the back arched, the knees tucked up; 4 SLAM FALL: plunging straight down, one fist driving down below the body, hair and clothes streaming upward; "
+  "5 SLAM REBOUND: crouched on the ground, one fist still touching it, the chest starting to lift, the other arm swinging down; 6 DEEP ABSORB: just landed on both feet, very deep knee bend, arms sweeping down and out, clothes settling; 7 STANDING UP: halfway up from the crouch, knees still bent, fists coming up in guard; " + CAL,
+]
+# The other heroes' in-betweens: two sheets per form and view, mixed with the key poses of set "fly"
+SETS["flow"] = [
+  "cells 1 to 4 are in-betweens of one smooth LOOPING HOVER, the same floating pose with only slight differences: floating upright in the air, legs relaxed and slightly bent hanging below with the toes pointing down, arms held loosely ready at the sides. "
+  "1 neutral (calibration, exactly the same size as the reference figures); 2 chest lifted, shoulders slightly raised, hair and cloth drifting left, one knee bending a little more; 3 top of the breath, arms a little wider, hems curling; 4 sinking, hair and cloth drifting right, arms closer in. "
+  "Cells 5 to 8 are one smooth LOOPING FLIGHT, the same pose with only slight differences: flying fast {fwd}, the whole body leaning forward about 40 degrees, one fist leading forward, the other arm drawn back along the body, legs trailing together. "
+  "5 clothes and hair streaming straight back; 6 a ripple halfway down the cloth, the legs slightly apart; 7 the ripple at the hems which snap up, the trailing arm a little lower; 8 hems snapping down, the legs scissoring the other way.",
+  "1 HARD TURN A: flying, the body tilted strongly to one side into the turn, legs swung outward, one arm stretched out for balance, cloth streaming outward; 2 HARD TURN B: the same pose a few degrees deeper, hems snapping up, the legs a little further out; 3 BRAKE CATCH: stopping in the air, the body just coming upright, arms starting to sweep back, hair and cloth still trailing; "
+  "4 BRAKE SETTLE: nearly upright again, the legs dropping under the body, arms lowering, hair swinging back; 5 AIR CAST RECOIL: floating, one palm thrust forward {fwd} with the elbow slightly bent by the recoil, the other hand at the chest, cloth pushed back; 6 FAST DROP: falling feet-first, arms raised above the shoulders, knees drawn up, hair and clothes streaming upward; "
+  "7 DEEP ABSORB: just landed on both feet, very deep knee bend, arms sweeping down and out, clothes settling; " + CAL,
+]
+# Kai only: braced cast loop, throw follow-through, dive
+SETS["kar"] = [
+  "cells 1 to 3 are one smooth LOOPING BRACED CAST in the air, consecutive cells differ only slightly: floating, both palms thrust forward {fwd} side by side at chest height bracing a powerful blast, elbows locked, legs drawn up and braced. 1 fully braced; 2 pushed back by the recoil, elbows slightly bent, hair and cloth blown back; 3 driving forward again, the shoulders hunched, cloth fluttering; "
+  "4 THROW WIND-UP: floating, the throwing arm drawn far back behind the head, the other arm pointing {fwd}, torso twisted back; 5 THROW FOLLOW-THROUGH: floating, the throwing arm swung down across the body after the release, torso twisted forward, the other arm back, one knee up; "
+  "6 DIVE TIP-OVER: in the air, the body tipping over forward, knees tucked, the fist being cocked; 7 DIVE FULL SPEED: plunging diagonally down head-first {fwd}, the body long and straight, one fist leading, hair and clothes streaming back and up; " + CAL,
 ]
 AIR_STRIKES = {
  "kai-f1": ("a straight right punch driven forward {fwd} with the whole shoulder, the left fist pulled back to the hip", "a left open-palm strike thrust forward {fwd}, fingers up, the right fist chambered at the hip",
@@ -142,11 +200,11 @@ def cells(path):
         out[k] = b if k not in out else (min(out[k][0], b[0]), min(out[k][1], b[1]), max(out[k][2], b[2]), max(out[k][3], b[3]))
     return rgb, mask, out
 
-REF_POSE = {"fly": {1: 3, 2: 7}, "air": {1: 7}}   # per sheet: the cell (0-based) of the calm hover every sheet carries, so each sheet is scaled on its own (ImageGen drifts by up to ~15% between sheets)
+REF_POSE = {"fly": {1: 3, 2: 7}, "air": {1: 7}, "mid": {1: 0, 2: 7, 3: 7, 4: 7, 5: 7}, "kar": {1: 7}, "flow": {1: 0, 2: 7}}   # per sheet: the cell (0-based) of the calm hover every sheet carries, so each sheet is scaled on its own (ImageGen drifts by up to ~15% between sheets)
 def extract(folder, view, set_):
     d = pdir(folder, view); od = os.path.join(d, "frames"); os.makedirs(od, exist_ok=True); jp = os.path.join(od, "frames.json")
     info = json.load(open(jp)) if os.path.exists(jp) else {}; pal = palette(folder, view)
-    idle_h = bbox(clip_frames(folder, view, "Idle")[0])[3] - bbox(clip_frames(folder, view, "Idle")[0])[1]
+    idle_h = STAND[folder][VIEWS.index(view)] if folder in STAND else bbox(clip_frames(folder, view, "Idle")[0])[3] - bbox(clip_frames(folder, view, "Idle")[0])[1]
     for s in range(1, len(SETS[set_]) + 1):
         path = os.path.join(d, f"{folder}-{view}-{set_}{s}.png")
         if not os.path.exists(path): print("missing", path); continue
@@ -155,7 +213,7 @@ def extract(folder, view, set_):
         if len(cs) != 8: print(f"!! {path}: {len(cs)} figures")
         for k in sorted(cs):
             b = cs[k]; pad = 4; x0, y0, x1, y1 = max(0, b[0] - pad), max(0, b[1] - pad), min(W, b[2] + pad), min(H, b[3] + pad)
-            nat = kx.to_native(rgb[y0:y1, x0:x1].copy(), (scale, scale), pal); m = nat[..., 3] > 0
+            nat = tidy(kx.to_native(rgb[y0:y1, x0:x1].copy(), (scale, scale), pal), folder); m = nat[..., 3] > 0
             if not m.any(): continue
             ys, xs = np.nonzero(m); nat = nat[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
             band = nat[int(nat.shape[0] * .3):int(nat.shape[0] * .7), :, 3] > 0; bx = np.nonzero(band.any(0))[0]
@@ -186,6 +244,46 @@ CLIPS = {"fly": {
  "FlyThrow": dict(fps=10, loop=True, frames=seq(("air1_6", 3), ("air1_6", 3, 0, -1)), events={}),
  "FlyDive": dict(fps=12, loop=False, frames=seq(("air1_7", 3)), events={}),
 }}
+# The full flight set with the in-betweens (sets "mid" / "kar" for Kai, "flow" for the others). Event meanings are the contract of src/assets/flightClips.ts: FlyRise "release",
+# FlySlam "impact" and FlyLand "touchdown" split the clip at the moment the body really moves; "loop_start" marks the frames played once before a loop begins.
+_EV = dict(rise={"coil": 0, "release": 3, "airborne": 5, "settle": 8}, slam={"release": 2, "impact": 2, "recover_start": 7, "interruptible_from": 9}, land={"touchdown": 1, "recover_start": 5, "interruptible_from": 6})
+CLIPS["kaiflight"] = {
+ "FlyRise": dict(fps=18, loop=False, frames=seq(("mid5_1", 1), ("fly1_1", 2), ("fly1_2", 1, 0, -1), ("mid5_2", 2, 0, -3), ("fly1_3", 2, 0, -4), ("mid1_3", 1, 0, -3), ("mid1_2", 1, 0, -2), ("mid1_1", 1, 0, 0)), events=_EV["rise"]),
+ "FlyHover": dict(fps=8, loop=True, align=True, frames=seq(*[(f"mid1_{i}", 1) for i in range(1, 9)]), events={}),
+ "FlyCruise": dict(fps=12, loop=True, align=True, frames=seq(("mid2_7", 2), *[(f"mid2_{i}", 1) for i in range(1, 7)]), events={"loop_start": 2}),
+ "FlyBank": dict(fps=10, loop=True, align=True, frames=seq(*[(f"mid3_{i}", 1) for i in range(1, 5)]), events={}),
+ "FlyBrake": dict(fps=14, loop=False, frames=seq(("mid3_5", 1), ("mid3_6", 2), ("fly2_1", 1), ("mid3_7", 2)), events={}),
+ "FlyDescend": dict(fps=12, loop=False, frames=seq(("mid4_5", 1), ("mid4_6", 1), ("fly2_2", 1)), events={}),
+ "FlySlam": dict(fps=20, loop=False, frames=seq(("mid5_3", 1, 0, -8), ("mid5_4", 1, 0, -4), ("fly2_4", 3), ("mid5_5", 2), ("mid5_7", 2), ("fly2_6", 2)), events=_EV["slam"]),
+ "FlyLand": dict(fps=18, loop=False, frames=seq(("mid4_7", 1, 0, -3), ("fly2_5", 1), ("mid5_6", 2), ("mid5_7", 2), ("fly2_6", 2)), events=_EV["land"]),
+ "FlyCast": dict(fps=10, loop=True, align=True, frames=seq(*[(f"mid4_{i}", 1) for i in range(1, 5)]), events={}),
+ "FlyStrike": CLIPS["air"]["FlyStrike"],
+ "FlyBrace": dict(fps=10, loop=True, align=True, frames=seq(("kar1_1", 1), ("kar1_2", 1), ("kar1_3", 1)), events={}),
+ "FlyThrow": dict(fps=12, loop=True, frames=seq(("kar1_4", 2), ("air1_6", 2), ("kar1_5", 2)), events={"release": 2, "impact": 2}),
+ "FlyDive": dict(fps=14, loop=False, frames=seq(("kar1_6", 1), ("air1_7", 1), ("kar1_7", 2)), events={}),
+}
+CLIPS["flight"] = {
+ "FlyRise": dict(fps=18, loop=False, frames=seq(("fly1_1", 3), ("fly1_2", 2, 0, -2), ("fly1_3", 2, 0, -4), ("flow1_3", 2, 0, -2), ("flow1_1", 1)), events=_EV["rise"]),
+ "FlyHover": dict(fps=8, loop=True, align=True, frames=seq(*[(f"flow1_{i}", 2) for i in range(1, 5)]), events={}),
+ "FlyCruise": dict(fps=8, loop=True, align=True, frames=seq(("flow1_5", 1), ("flow1_6", 1), ("flow1_7", 1), ("flow1_6", 1)), events={}),
+ "FlyBank": dict(fps=10, loop=True, align=True, frames=seq(("flow2_1", 2), ("flow2_2", 2)), events={}),
+ "FlyBrake": dict(fps=14, loop=False, frames=seq(("flow2_3", 1), ("fly2_1", 3), ("flow2_4", 2)), events={}),
+ "FlyDescend": dict(fps=12, loop=False, frames=seq(("fly2_2", 1), ("flow2_6", 2)), events={}),
+ "FlySlam": dict(fps=20, loop=False, frames=seq(("fly2_3", 2, 0, -6), ("fly2_4", 4), ("flow2_7", 2), ("fly2_6", 3)), events=_EV["slam"]),
+ "FlyLand": dict(fps=18, loop=False, frames=seq(("flow2_6", 1, 0, -3), ("fly2_5", 1), ("flow2_7", 2), ("fly2_5", 1), ("fly2_6", 3)), events=_EV["land"]),
+ "FlyCast": dict(fps=10, loop=True, frames=seq(("flow2_5", 2), ("flow2_5", 2, 0, -1)), events={}),
+}
+# forms and views whose cruise drawing 5 or 6 has another lean or leading fist than the rest
+CRUISE = {("astra-f1", "south"): (5, 7), ("astra-f1", "north"): (6, 7), ("astra-f2", "north"): (6, 7), ("vex-f1", "north"): (6, 7)}
+def aligned(lib, frames, first=0):
+    """loops only: ImageGen places each drawing a few pixels apart, which reads as jitter, so every frame is shifted until its head, hair and chest (the top 55 %) lie on the first one"""
+    def solid(p):
+        im, (ax, ay) = lib[p]; c = np.zeros((260, 260), bool); a = np.array(im)[..., 3] > 0; x, y = int(round(130 - ax)), int(round(230 - ay)); c[y:y + a.shape[0], x:x + a.shape[1]] = a; return c
+    base = solid(frames[first][0]); ys = np.nonzero(base.any(1))[0]; cut = ys[0] + int((ys[-1] - ys[0]) * 0.55); shift = {}
+    for p, *_ in frames:
+        if p in shift: continue
+        s = solid(p); shift[p] = max(((dx, dy) for dx in range(-9, 10) for dy in range(-9, 10)), key=lambda d: (int((np.roll(s, (d[1], d[0]), (0, 1))[:cut] & base[:cut]).sum()) * 2 - int(np.roll(s, (d[1], d[0]), (0, 1))[:cut].sum()), -abs(d[0]) - abs(d[1])))
+    return [(p, dx + shift[p][0], dy + shift[p][1]) for p, dx, dy in frames]
 def load(folder, view):
     d = os.path.join(HERE, "poses", folder, view, "frames"); info = json.load(open(os.path.join(d, "frames.json")))
     return {k: (Image.open(os.path.join(d, k + ".png")).convert("RGBA"), tuple(v["anchor"])) for k, v in info.items()}
@@ -196,6 +294,8 @@ def build(folder, set_):
     for view in VIEWS:
         lib = load(folder, view); out = os.path.join(ROOT, "public", "art", folder, view); m = manifest(folder, view)
         for name, c in CLIPS[set_].items():
+            if set_ == "flight" and name == "FlyCruise" and (folder, view) in CRUISE: c = dict(c, frames=seq(*[(f"flow1_{i}", 2) for i in CRUISE[folder, view]]))
+            if c.get("align"): c = dict(c, frames=aligned(lib, c["frames"], c["events"].get("loop_start", 0)))
             ext = [(lib[p][1][0] - dx, lib[p][0].width - lib[p][1][0] + dx, lib[p][1][1] - dy, lib[p][0].height - lib[p][1][1] + dy) for p, dx, dy in c["frames"]]
             cl, cr = int(math.ceil(max(e[0] for e in ext))) + 1, int(math.ceil(max(e[1] for e in ext))) + 1; ca, cb = int(math.ceil(max(e[2] for e in ext))) + 2, int(math.ceil(max(e[3] for e in ext))) + 2
             fw, fh = cl + cr, ca + cb; strip = Image.new("RGBA", (fw * len(c["frames"]), fh), (0, 0, 0, 0))

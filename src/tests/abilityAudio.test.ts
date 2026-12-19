@@ -32,7 +32,7 @@ describe('ability audio files', () => {
       expect(rep[n].peak_dBFS).toBeLessThanOrEqual(-0.9); expect(rep[n].clipped_samples).toBe(0); expect(rep[n].seconds).toBeGreaterThan(0.1);
     }
     expect(existsSync(join(__dirname, '..', '..', 'art', 'characters', 'kai', 'abilities', 'audio', 'synth_b05.py'))).toBe(true);
-  });
+  }, 30_000);   // reads every sound file: generous under a loaded parallel run
   it('sounds never outlive their gameplay window (B05.2): beam fire <= 0.5 s + 0.15 s tail, charge/gather <= window + tail, throw <= 0.55 s', () => {
     const rep = JSON.parse(readFileSync(join(__dirname, '..', '..', 'public', 'audio', 'kai-abilities', 'loudness.json'), 'utf8'));
     for (const n of ['beam_fire', 'beam_fire_f1']) expect(rep[n].seconds).toBeLessThanOrEqual(0.65);

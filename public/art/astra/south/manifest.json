@@ -144,10 +144,10 @@
     "recover_start": 22,
     "interruptible_from": 25
    },
-   "frame_width": 118,
+   "frame_width": 133,
    "frame_height": 165,
    "origin_px": [
-    59,
+    69,
     153
    ]
   },

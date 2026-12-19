@@ -145,10 +145,10 @@
     "interruptible_from": 25
    },
    "frame_width": 131,
-   "frame_height": 165,
+   "frame_height": 167,
    "origin_px": [
     65,
-    155
+    157
    ]
   },
   "Dash": {
@@ -311,11 +311,11 @@
     "airborne": 5,
     "settle": 8
    },
-   "frame_width": 99,
-   "frame_height": 155,
+   "frame_width": 107,
+   "frame_height": 151,
    "origin_px": [
-    49.0,
-    153.0
+    53.0,
+    149.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
@@ -327,27 +327,27 @@
    "duration_s": 1.0,
    "blender_action": "FlyHover",
    "events": {},
-   "frame_width": 81,
-   "frame_height": 153,
+   "frame_width": 107,
+   "frame_height": 168,
    "origin_px": [
-    40.0,
-    151.0
+    52.0,
+    157.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCruise": {
    "sheet": "sheets/astra_north_flycruise.png",
-   "frames": 6,
-   "fps": 10,
+   "frames": 4,
+   "fps": 8,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.5,
    "blender_action": "FlyCruise",
    "events": {},
-   "frame_width": 116,
-   "frame_height": 130,
+   "frame_width": 123,
+   "frame_height": 147,
    "origin_px": [
-    48.0,
-    128.0
+    53.0,
+    143.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
@@ -359,27 +359,27 @@
    "duration_s": 0.4,
    "blender_action": "FlyBank",
    "events": {},
-   "frame_width": 112,
-   "frame_height": 131,
+   "frame_width": 135,
+   "frame_height": 138,
    "origin_px": [
-    54.0,
-    129.0
+    67.0,
+    132.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
   "FlyBrake": {
    "sheet": "sheets/astra_north_flybrake.png",
-   "frames": 4,
-   "fps": 10,
+   "frames": 6,
+   "fps": 14,
    "loop": false,
-   "duration_s": 0.4,
+   "duration_s": 0.4286,
    "blender_action": "FlyBrake",
    "events": {},
-   "frame_width": 120,
-   "frame_height": 139,
+   "frame_width": 124,
+   "frame_height": 148,
    "origin_px": [
-    55.0,
-    137.0
+    59.0,
+    146.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
@@ -412,10 +412,10 @@
     "recover_start": 7,
     "interruptible_from": 9
    },
-   "frame_width": 136,
+   "frame_width": 139,
    "frame_height": 150,
    "origin_px": [
-    60.0,
+    63.0,
     148.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
@@ -432,27 +432,27 @@
     "recover_start": 5,
     "interruptible_from": 6
    },
-   "frame_width": 119,
+   "frame_width": 127,
    "frame_height": 150,
    "origin_px": [
-    59.0,
+    63.0,
     148.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCast": {
    "sheet": "sheets/astra_north_flycast.png",
-   "frames": 6,
+   "frames": 4,
    "fps": 10,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.4,
    "blender_action": "FlyCast",
    "events": {},
-   "frame_width": 102,
-   "frame_height": 152,
+   "frame_width": 111,
+   "frame_height": 150,
    "origin_px": [
-    46.0,
-    150.0
+    44.0,
+    148.0
    ],
    "source": "art/p03/poses/astra-f1/north (P03 ImageGen key poses, posekit.py)"
   },

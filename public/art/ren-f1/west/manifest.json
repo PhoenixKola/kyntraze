@@ -30,11 +30,11 @@
    "duration_s": 1.6,
    "blender_action": "Idle",
    "events": {},
-   "frame_width": 142,
+   "frame_width": 152,
    "frame_height": 168,
    "origin_px": [
-    95.0,
-    164.0
+    102,
+    164
    ]
   },
   "Run": {
@@ -48,11 +48,11 @@
     "foot_contact_near": 0,
     "foot_contact_far": 4
    },
-   "frame_width": 142,
+   "frame_width": 152,
    "frame_height": 168,
    "origin_px": [
-    95.0,
-    164.0
+    102,
+    164
    ]
   },
   "BasicPunch": {
@@ -69,11 +69,11 @@
     "interruptible_from": 11
    },
    "hit_contract": "apply damage and hitstop in Phaser on event 'impact' (0-based frame 5); the animation never applies damage itself",
-   "frame_width": 142,
+   "frame_width": 152,
    "frame_height": 168,
    "origin_px": [
-    95.0,
-    164.0
+    102,
+    164
    ]
   },
   "RunLower": {
@@ -85,10 +85,10 @@
    "blender_action": "RunLower",
    "events": {},
    "frame_width": 78,
-   "frame_height": 84,
+   "frame_height": 85,
    "origin_px": [
-    44.0,
-    80.0
+    44,
+    81
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -103,11 +103,11 @@
    "events": {
     "impact": 24
    },
-   "frame_width": 122,
-   "frame_height": 116,
+   "frame_width": 127,
+   "frame_height": 125,
    "origin_px": [
-    85.0,
-    158.0
+    90,
+    158
    ],
    "terminal": "once",
    "root_motion_note": "in place; Death may offset the body from the sim position (knock-back fall), the origin stays the pre-fall ground point"
@@ -546,10 +546,10 @@
     "settle": 8
    },
    "frame_width": 119,
-   "frame_height": 166,
+   "frame_height": 165,
    "origin_px": [
     60.0,
-    164.0
+    163.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
@@ -562,26 +562,26 @@
    "blender_action": "FlyHover",
    "events": {},
    "frame_width": 93,
-   "frame_height": 166,
+   "frame_height": 170,
    "origin_px": [
-    47.0,
-    164.0
+    46.0,
+    161.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
   "FlyCruise": {
    "sheet": "sheets/ren_west_flycruise.png",
-   "frames": 6,
-   "fps": 10,
+   "frames": 4,
+   "fps": 8,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.5,
    "blender_action": "FlyCruise",
    "events": {},
-   "frame_width": 150,
-   "frame_height": 125,
+   "frame_width": 131,
+   "frame_height": 134,
    "origin_px": [
-    74.0,
-    123.0
+    62.0,
+    132.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
@@ -593,27 +593,27 @@
    "duration_s": 0.4,
    "blender_action": "FlyBank",
    "events": {},
-   "frame_width": 139,
-   "frame_height": 124,
+   "frame_width": 137,
+   "frame_height": 131,
    "origin_px": [
-    65.0,
-    122.0
+    75.0,
+    129.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
   "FlyBrake": {
    "sheet": "sheets/ren_west_flybrake.png",
-   "frames": 4,
-   "fps": 10,
+   "frames": 6,
+   "fps": 14,
    "loop": false,
-   "duration_s": 0.4,
+   "duration_s": 0.4286,
    "blender_action": "FlyBrake",
    "events": {},
    "frame_width": 124,
-   "frame_height": 135,
+   "frame_height": 150,
    "origin_px": [
     64.0,
-    133.0
+    148.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
@@ -625,11 +625,11 @@
    "duration_s": 0.25,
    "blender_action": "FlyDescend",
    "events": {},
-   "frame_width": 83,
-   "frame_height": 131,
+   "frame_width": 90,
+   "frame_height": 138,
    "origin_px": [
-    45.0,
-    129.0
+    47.0,
+    136.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },
@@ -646,10 +646,10 @@
     "recover_start": 7,
     "interruptible_from": 9
    },
-   "frame_width": 110,
+   "frame_width": 116,
    "frame_height": 145,
    "origin_px": [
-    52.0,
+    58.0,
     143.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
@@ -676,17 +676,17 @@
   },
   "FlyCast": {
    "sheet": "sheets/ren_west_flycast.png",
-   "frames": 6,
+   "frames": 4,
    "fps": 10,
    "loop": true,
-   "duration_s": 0.6,
+   "duration_s": 0.4,
    "blender_action": "FlyCast",
    "events": {},
-   "frame_width": 96,
-   "frame_height": 160,
+   "frame_width": 99,
+   "frame_height": 154,
    "origin_px": [
-    47.0,
-    158.0
+    50.0,
+    152.0
    ],
    "source": "art/p03/poses/ren-f1/east (P03 ImageGen key poses, posekit.py)"
   },

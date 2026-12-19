@@ -73,6 +73,10 @@ describe('P03 flight clip mapping', () => {
     expect(flightClip(view('gather', 0.27), info, false, 0)).toEqual({ clip: 'FlyRise', frame: 2 }); expect(flightClip(view('rise', 0), info, false, 0)!.frame).toBe(3);
     expect(flightClip(view('slam', FLIGHT.slamDrop), info, false, 0)!.frame).toBe(2); expect(flightClip(view('land', FLIGHT.landDrop), info, false, 0)!.frame).toBe(1);
   });
+  it('a cruise with a lead-in plays it once, then loops only the rest', () => {
+    const lead = (c: string) => (c === 'FlyCruise' ? A(8, 10, true, { loop_start: 2 }) : undefined), at = (n: number) => flightClip(view('cruise', n / 10 + 0.01), lead, false, 99)!.frame;
+    expect([0, 1, 2, 7, 8, 9, 14].map(at)).toEqual([0, 1, 2, 7, 2, 3, 2]);
+  });
   it('a missing bank falls back to cruise; a strike in the air uses the air-cast pose; a set without Fly clips returns null (the older mapping stays)', () => {
     expect(flightClip(view('bank', 0), info, false, 0)!.clip).toBe('FlyCruise'); expect(flightClip(view('hover', 0), info, true, 0)!.clip).toBe('FlyCast');
     expect(flightClip(view('rise', 0), () => undefined, false, 0)).toBeNull(); expect(flightClip(view('ground', 0), info, false, 0)).toBeNull();

@@ -3,17 +3,24 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
-from clips import CLIPS, TRANSFORM, SWAY_CYCLES, SWAY_HAIR_FROM
+from clips import CLIPS, TRANSFORM, SWAY_CYCLES, SWAY_HAIR_FROM, SWAY_STRENGTH
 from sway import hair_colours, sway
+from crown import crowned
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); ROOT = os.environ.get("ASTRA_OUT_ROOT") or os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FORMS = [("base", "astra"), ("dom", "astra-f1"), ("emp", "astra-f2")]; VIEWS = ("south", "east", "north")
-def breathe(im):
-    # P07 breath pose: the neutral pose with everything above the waist raised 1 px; head angle and feet untouched
-    a = np.array(im); ys = np.nonzero(a[:, :, 3].max(axis=1))[0]; cut = int(ys[0] + (ys[-1] - ys[0]) * 0.45)
+def breathe(im, part=0.45):
+    # P07 breath pose: the neutral pose with everything above `part` of her height raised 1 px (shoulders, waist, then hips: the breath rolls down); head angle and feet untouched
+    a = np.array(im); ys = np.nonzero(a[:, :, 3].max(axis=1))[0]; cut = int(ys[0] + (ys[-1] - ys[0]) * part)
     b = a.copy(); b[:cut - 1] = a[1:cut]; return Image.fromarray(b)
+# drawings whose view is wrong in one set -> the correct drawing of that moment: the transformed forms' first ultimate sheet faced the viewer in the north view, and their gather pose 5 was mirrored in the side view
+SWAP = {("dom", "north"): {"p5_1": "p15_2", "p5_2": "p15_3", "p5_3": "p15_4", "p5_4": "p15_6"}, ("dom", "east"): {"p15_5": "p15_4"}}
+SWAP[("emp", "north")] = SWAP[("dom", "north")]; SWAP[("emp", "east")] = SWAP[("dom", "east")]
 def load(form, view):
     d = os.path.join(HERE, "poses", form, view, "frames"); info = json.load(open(os.path.join(d, "frames.json"))); lib = {k: (Image.open(os.path.join(d, k + ".png")).convert("RGBA"), tuple(v["anchor"])) for k, v in info.items()}
-    lib["p1_1b"] = (breathe(lib["p1_1"][0]), lib["p1_1"][1]); return lib
+    if form == "emp": lib = {**crowned(lib, view), "bare": lib["p1_1"]}
+    for a, b in SWAP.get((form, view), {}).items(): lib[a] = lib[b]
+    lib.update({"p1_1" + k: (breathe(lib["p1_1"][0], part), lib["p1_1"][1]) for k, part in (("s", 0.28), ("b", 0.45), ("w", 0.6))})
+    return lib
 def extents(lib):
     l = r = u = dn = 0
     for im, (ax, ay) in lib.values(): l = max(l, ax); r = max(r, im.width - ax); u = max(u, ay); dn = max(dn, im.height - ay)
@@ -35,18 +42,19 @@ def build(only=None):
         for view in VIEWS:
             lib, plib = libs[(form, view)], libs[(prev, view)]; out = os.path.join(ROOT, "public", "art", folder, view); os.makedirs(os.path.join(out, "sheets"), exist_ok=True)
             man = {"direction": view, "frame_width": FW, "frame_height": FH, "origin_px": [float(origin[0]), float(origin[1])], "root_motion": {"baked": False, "contract": "frames are in place; Phaser owns movement, collision, hitboxes and damage; events are frame indices only"}, "animations": {}}
-            hair = hair_colours(lib["p1_1"][0])
+            hair = hair_colours(lib.get("bare", lib["p1_1"])[0])
             def sheet(name, frames, fps, loop, events, extra=None, flashes=None, srclib=None, cycles=0, hair_from=None):
                 ext = []
                 for i, (p, dx, dy) in enumerate(frames):
                     im, an = (srclib[i] if srclib else lib)[p]; ext.append((an[0] - dx, im.width - an[0] + dx, an[1] - dy, im.height - an[1] + dy))   # left, right, above, below the ground point
                 cl = int(math.ceil(max(e[0] for e in ext))) + 1; cr = int(math.ceil(max(e[1] for e in ext))) + 1; ca = int(math.ceil(max(e[2] for e in ext))) + 3; cb = int(math.ceil(max(e[3] for e in ext))) + 3
+                cr = min(cr, 4096 // len(frames) - cl)   # a strip must fit one 4096 px texture; only the empty front margin of the long ultimate is cut
                 cfw, cfh, co = cl + cr, ca + cb, (cl, ca)
                 strip = Image.new("RGBA", (cfw * len(frames), cfh), (0, 0, 0, 0))
                 for i, (p, dx, dy) in enumerate(frames):
                     im, an = (srclib[i] if srclib else lib)[p]
                     if flashes and flashes.get(i): im = flash(im, flashes[i])
-                    if cycles: im = sway(im, an, 2 * math.pi * cycles * i / len(frames), view, hair, hair_from=hair_from)
+                    if cycles: im = sway(im, an, 2 * math.pi * cycles * i / len(frames), view, hair, SWAY_STRENGTH.get(name, 1.0), hair_from)
                     c = Image.new("RGBA", (cfw, cfh), (0, 0, 0, 0)); place(c, im, an, co, dx, dy); strip.alpha_composite(c, (i * cfw, 0))
                 fn = f"sheets/astra_{view}_{name.lower()}.png"; strip.save(os.path.join(out, fn), optimize=True)
                 a = {"sheet": fn, "frames": len(frames), "fps": fps, "loop": loop, "duration_s": round(len(frames) / fps, 4), "blender_action": name, "events": events, "frame_width": cfw, "frame_height": cfh, "origin_px": [float(co[0]), float(co[1])]}

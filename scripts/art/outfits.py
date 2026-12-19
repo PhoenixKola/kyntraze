@@ -32,7 +32,7 @@ def derive(oid, folder, stage_root):
             if not src.startswith(bdir + os.sep) or not dst.startswith(odir + os.sep): raise SystemExit(f"{folder}/{d} {clip}: sheet path escapes the set: {sheet}")
             if sheet in done: continue
             im = Image.open(src).convert("RGBA"); os.makedirs(os.path.dirname(dst), exist_ok=True)
-            rc.save_q(rc.remap(im, hero, prim, sec), dst); done.add(sheet)
+            rc.save_q(rc.remap(im, hero, prim, sec, (a.get("frame_width", man["frame_width"]), a.get("frame_height", man["frame_height"]))), dst); done.add(sheet)
             if Image.open(dst).size != im.size: raise SystemExit(f"{oid}/{folder}/{d} {clip}: staged size {Image.open(dst).size} differs from base {im.size}")
             report["sheets"] += 1
         report["clips"] += len(man["animations"])
@@ -50,7 +50,7 @@ def main():
     ids = args.outfit or list(rc.OUTFITS)
     for i in ids:
         if i not in rc.OUTFITS: raise SystemExit(f"unknown outfit {i}; known: {', '.join(rc.OUTFITS)}")
-    run = time.strftime("outfits-%Y%m%d-%H%M%S"); stage = os.path.join(ROOT, ".art-stage", run); os.makedirs(stage)
+    run = time.strftime("outfits-%Y%m%d-%H%M%S") + f"-{os.getpid()}"; stage = os.path.join(ROOT, ".art-stage", run); os.makedirs(stage)
     plan = []
     for oid in ids:
         hero = rc.OUTFITS[oid][0]

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 type Q = { scene: () => { entityRenderer: { debugPose: () => { outfit: string | null; facing: string } } } };
 test.use({ deviceScaleFactor: 3 });
-const CASES = [['kai', 'kai_celestial_wanderer'], ['ren', 'ren_ember_ronin'], ['sora', 'sora_azure_artificer'], ['sora', 'sora_skybound_oracle'], ['vex', 'vex_eclipse_nomad'], ['vex', 'vex_oathkeepers_ruin']] as const;
+const CASES = [['kai', 'kai_celestial_wanderer'], ['ren', 'ren_ember_ronin'], ['sora', 'sora_azure_artificer'], ['sora', 'sora_skybound_oracle'], ['vex', 'vex_eclipse_nomad'], ['vex', 'vex_oathkeepers_ruin'], ['astra', 'astra_tideglass_keeper'], ['astra', 'astra_duskfall_regent']] as const;
 for (const [hero, outfit] of CASES) {
   test(`B23 outfit geometry: ${outfit} draws its accessory in every facing`, async ({ page }) => {
     test.setTimeout(90000); await page.setViewportSize({ width: 960, height: 540 });

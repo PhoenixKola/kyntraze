@@ -7,7 +7,7 @@ for (const hero of ['ren', 'sora']) {
     for (const face of ['south', 'north', 'east', 'west']) {
       const man = JSON.parse(fs.readFileSync(path.join(root, 'public/art', form === 'f1' ? `${hero}-f1` : hero, face, 'manifest.json'), 'utf8')), ev = c => man.animations[c].events;
       const pick = (clip, frame) => fm[face][clip][frame], r2 = v => Math.round(v * 100) / 100, pt = p => ({ x: r2(p[0]), y: r2(p[1]) });
-      const impact = pick('BasicPunch', ev('BasicPunch').impact), lead = [impact.n, impact.f].sort((p, q) => face === 'east' ? q[0] - p[0] : face === 'west' ? p[0] - q[0] : face === 'north' ? p[1] - q[1] : q[1] - p[1])[0];
+      const impact = pick('BasicPunch', ev('BasicPunch').impact), lead = [impact.n, impact.f].sort((p, q) => face === 'east' ? q[0] - p[0] : face === 'west' ? p[0] - q[0] : face === 'north' ? p[1] - q[1] : q[0] - p[0])[0];   // south strikes reach out to the viewer's right
       out[hero][form][face] = { needle: pt(lead), lance: pt(pick('Beam', ev('Beam').release).m), orb: pt(pick('Sphere', ev('Sphere').release).m) };
     } }
 }

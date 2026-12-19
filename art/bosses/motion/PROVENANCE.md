@@ -528,3 +528,25 @@ Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced 
 The 8 cells: one continuous death, played once. cell 1 = struck, body intact, arching back. cell 2 = cracks of white light race over the body, two wing-shards falling. cell 3 = the halo snaps apart, arms dropping, more wing-shards falling. cell 4 = curled around its breaking core, almost no wing-shards left. cell 5 = the body bursts into large violet crystal plates around a white core, the head mask still whole. cell 6 = plates, robe strips and halo pieces spread farther out and lower. cell 7 = pieces settled low on the ground, the split mask on top. cell 8 = only a few dull violet shards and one dying white spark on the ground.
 ```
 
+## 2026-12-19T12:58:02.061Z - warden-north-atk2.png
+
+- File: warden-north-atk2.png (1671x941)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a28e60-4d38-79f1-ab65-8f029c3e0d1a
+- Reference images: warden-north-move.png, warden-b.png
+- Seconds: 76.8
+
+Prompt:
+
+```text
+Original 2D game character animation sprite sheet for the action-survival game KYNTRAZE: FRACTURE RUSH: a colossal boss. The reference images show THIS SAME CHARACTER: keep its exact design, proportions, colours, armour shapes, outline weight and pixel-art rendering; only the poses and the facing change. Clean dark 3-4 px outline, cel-shaded flat shading steps, crisp hard edges, no blur, no soft glow halos, no smoke, no painterly noise. NO orange, NO gold, NO cyan anywhere.
+
+CHARACTER: THE FRACTURE WARDEN - a colossal crystalline guardian, about 190 px tall at final size (nearly twice the Sentinel). Tall hulking humanoid of black obsidian slabs: a broad chest with a huge blazing crimson fracture-core cracked open like a geode, a small crowned head with a jagged crystal crown of 5 bone-white spikes and a single crimson visor slit, enormous asymmetric arms: the RIGHT arm (nearest the viewer side, facing east) is a giant crystal-fist hammer of stacked obsidian blocks, the LEFT arm ends in a long bone-white shard blade; broad jagged shoulder crystals, a tattered hanging plate skirt, thick pillar legs on heavy armoured feet. Silhouette: a tall V-shaped torso with a crown of spikes and one oversized fist, unmistakably a towering sentinel king. From behind: the crown of 5 bone-white spikes seen from the back, broad overlapping obsidian back slabs with a glowing crimson spine seam, the hammer fist on the viewer's RIGHT side and the blade arm on the viewer's LEFT side, the tattered plate skirt. In EVERY cell the arms never swap sides: the hammer fist stays on the viewer's RIGHT, the blade arm's shoulder stays on the viewer's LEFT. In a blade sweep seen from behind, the blade starts drawn far out to the LEFT and ends swung across the far side of the body, mostly hidden behind the torso, only its tip showing past the right hip.
+
+VIEW: REAR VIEW: body FACING AWAY from the viewer (up the screen), seen from behind and slightly above, like a third-person camera behind it. We see ONLY its BACK. The face, eye/visor and the glowing chest core are on the far side and must NOT be visible (only their light leaking around the edges). Attacks go AWAY from the viewer, up the screen. EVERY cell shows the character in this same facing; never turn it to another direction.
+
+Layout: EXACTLY 8 cells on flat magenta (#ff00ff) in 2 rows of 4, evenly spaced with wide magenta gutters, one pose per cell, the same scale in every cell, standing or lying on one common ground line near the bottom of its row, nothing cropped, every weapon, shard and limb fully inside its own cell with generous margin. No text, no labels, no numbers, no grid lines, no ground line, no ground shadows, no watermark. Landscape canvas.
+
+The 8 cells: cells 1-4 are ONE continuous blade sweep. cell 1 = torso starts to twist, the long bone-white blade arm drawing back. cell 2 = PEAK: torso fully twisted, the blade drawn as far back as possible, weight on the back foot. cell 3 = STRIKE: the blade swung across the front at full extension, body twisted forward. cell 4 = FOLLOW-THROUGH: the blade past the body on the other side, off balance. cells 5-7 = CHARGE: cell 5 braced very low, hammer fist tucked as a ram, crown lowered; cells 6 and 7 = two alternating frames of a heavy full-tilt ramming run, body stretched forward, opposite legs leading. cell 8 = HURT: recoiling, head snapped back, chips flying, bright white-pink flash edge on the shell. Do NOT draw a slash arc or speed lines.
+```
+

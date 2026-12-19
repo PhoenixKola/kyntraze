@@ -185,7 +185,7 @@ export class EntityRenderer {
       hurtDir: this.pose.facing === 'east' ? -1 : 1,
       dead,
     });
-    this.hairLayer.apply(this.hero, this.hairTable, key, frame, o.x, o.y, st.low, st.ramp);
+    this.hairLayer.apply(this.hero, hero === 'astra' ? undefined : this.hairTable, key, frame, o.x, o.y, st.low, st.ramp);
     this.outfitLayer.update(this.hero, key, frame, this.pose.facing, hero, dead, dt);
   }
   private readonly contour: ContourController[] = [];
