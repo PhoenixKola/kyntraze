@@ -159,7 +159,7 @@ export const ASTRA = {
     slamMinT: 0.5,
     speed: [1, 1.4, 1.5],
     rise: 7,
-    drain: [0, 5.6, 5.2],
+    drain: [0, 2.8, 2.6],
     slamR: [0, 110, 140],
     slamMul: [0, 1.2, 1.6],
     slamPush: 120,
@@ -200,7 +200,7 @@ export const ASTRA = {
   drive: {
     charge: 100,
     cooldown: 6,
-    drain: [3.4, 3.2],
+    drain: [2.5, 2.4],
     cinemaFirst: { dur: 3.3, breakAt: 1.9, commitAt: 2.15 },
     cinemaRepeat: { dur: 1.2, breakAt: 0.55, commitAt: 0.68 },
   },

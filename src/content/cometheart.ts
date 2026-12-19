@@ -3,7 +3,7 @@ export const COMET = {
   /** Unlock: defeating the Fracture Warden (~8:00) once. Persisted in the save; a fresh unlock also fills Drive so Form II is playable at once. */
   unlockBoss: 'warden' as const,
   /** Activation: F with a FULL Drive gauge once unlocked (Flarebound keeps its 65 % threshold). */
-  charge: 100, drainPerSecond: 5, cooldown: 8,
+  charge: 100, drainPerSecond: 3.3, cooldown: 8,
   /** First activation of a run gets the full cinematic; later ones a short one. The sim is frozen for the whole cinematic (run clock, enemies, projectiles, hazards, cooldowns). */
   cinemaFirst: { dur: 2.6, breakAt: 1.55, commitAt: 1.8 },
   cinemaRepeat: { dur: 1.1, breakAt: 0.5, commitAt: 0.62 },

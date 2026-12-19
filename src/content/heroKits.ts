@@ -51,10 +51,10 @@ export const ASCEND = {
   cinemaFirst: { dur: 2.7, breakAt: 1.55, commitAt: 1.75 },
   cinemaRepeat: { dur: 1.15, breakAt: 0.52, commitAt: 0.64 },
   knockRadius: 260, knockPush: 150, stagger: 0.9,
-  ren: { drain: 3.4, speedMul: 1.1, autoMul: 1.3 },
-  sora: { drain: 3.4, speedMul: 1.12, autoMul: 1.25 },
+  ren: { drain: 2.5, speedMul: 1.1, autoMul: 1.3 },
+  sora: { drain: 2.5, speedMul: 1.12, autoMul: 1.25 },
   /** Vex has two transformations: Riftbound (form 1) and Voidheart Exile (form 2) */
-  vex: { drain: [3.4, 3.0], speedMul: [1.1, 1.14], autoMul: [1.25, 1.4], unlock: ['vex_trial_2', 'vex_trial_3'] },
+  vex: { drain: [2.5, 2.3], speedMul: [1.1, 1.14], autoMul: [1.25, 1.4], unlock: ['vex_trial_2', 'vex_trial_3'] },
 } as const;
 
 export const REN = {

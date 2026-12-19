@@ -3,7 +3,7 @@ export const APEX = {
   /** Unlock: the Null Seraph defeated once (a victory). Persisted; usable from the NEXT run, never in the run that earns it. */
   unlockBoss: 'seraph' as const,
   /** Availability inside a run: a full Drive gauge (the old 10:00 time window was removed). */
-  minTime: 600, charge: 100, drainPerSecond: 3.2, cooldown: 10,
+  minTime: 600, charge: 100, drainPerSecond: 2.4, cooldown: 10,
   /** First activation of a run is the long quiet reveal; repeats are short. The whole sim is frozen for either (see Simulation.step). */
   cinemaFirst: { dur: 3.6, commitAt: 1.9, breakAt: 2.55 },
   cinemaRepeat: { dur: 1.3, commitAt: 0.55, breakAt: 0.78 },

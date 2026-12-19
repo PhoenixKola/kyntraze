@@ -131,7 +131,7 @@ registerFormPolicy('kai', {
     return r;
   },
   cinema: (f, first) => timing(f === 3 ? APEX : COMET, first), events: KAI_EV, knock: f => (f === 3 ? APEX : COMET),
-  drain: f => (f === 3 ? APEX.drainPerSecond : f === 2 ? COMET.drainPerSecond : 6.5), instant: f => f === 1, omen: f => f === 3,
+  drain: f => (f === 3 ? APEX.drainPerSecond : f === 2 ? COMET.drainPerSecond : RULES.formDrainPerSecond), instant: f => f === 1, omen: f => f === 3,
   seen: { get: (s, f) => (f === 3 ? s.apexSeen : s.cometSeen), bump: (s, f) => { if (f === 3) s.apexSeen++; else s.cometSeen++; } },
   end(s) {
     const p = s.player;

@@ -2,7 +2,7 @@
 export const SERA = {
   /** Unlock: the Null Seraph defeated once with Sora after Azure Sovereign was earned. Persisted; usable from the NEXT run, never in the run that earns it. */
   unlockBoss: 'seraph' as const,
-  charge: 100, cooldown: 8, drain: 3.8, speedMul: 1.1, autoMul: 1.32,
+  charge: 100, cooldown: 8, drain: 2.7, speedMul: 1.1, autoMul: 1.32,
   cinemaFirst: { dur: 3.6, breakAt: 2.3, commitAt: 2.0 },
   cinemaRepeat: { dur: 1.1, breakAt: 0.52, commitAt: 0.62 },
   knockRadius: 210, knockPush: 100, stagger: 0.8,
@@ -25,7 +25,7 @@ export const SERA_V = {
   speed: 560, speedTier: 50, range: 520, rangeTier: 60, radius: 16, radiusTier: 4, tierMul: [0.6, 0.9, 1.25, 1.8] as readonly number[], hit: 2.4, burstR: 115, burstGrow: 22, burstMul: 1.2, ringR: 190, ringMul: 0.9, phoenixAt: 0.3, phoenixR: 165, phoenixMul: 1.0, afterAt: 0.62, afterR: 215, afterMul: 0.7, push: 150, cap: 14, traceR: 120,
 } as const;
 /** Celestial Glide: a faster, lighter lift than Azure Sovereign's, a wider landing flare, the same finite Drive and no invulnerable flight. */
-export const SERA_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, speed: 1.5, rise: 7.5, drain: 5.8, slamR: 135, slamMul: 1.6, slamPush: 130 } as const;
+export const SERA_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, speed: 1.5, rise: 7.5, drain: 2.9, slamR: 135, slamMul: 1.6, slamPush: 130 } as const;
 export const SERA_FORM_INFO = {
   auto: { name: SERA_AUTO.name, text: 'Four beats of pearl feathers from his shoulders: left, right, a crossing pair, then a piercing lance. Direct hits leave a Star Trace.' },
   q: { name: SERA_Q.name, text: 'Five star-lances fan out along the aim (snapping to the nearest foe in front) and stop at walls. A lance that strikes a traced foe consumes the trace for a precision follow-up.' },

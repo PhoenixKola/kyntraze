@@ -79,6 +79,18 @@ Chronicles (hero stories) and the Mastery Dojo (evades, links and chains) are in
 
 Unlocks are per hero: play that hero to earn them. Every form except Flarebound needs full Drive.
 
+A transformation burns Drive until the bar is empty. From a full bar:
+
+| Form | Lasts about |
+|---|---|
+| Flarebound | 25 s (16 s from 65% Drive) |
+| Cometheart | 30 s |
+| Ashen Eclipse, Eventide Seraph | 34-37 s |
+| Crimson Ascendant, Azure Sovereign, Riftbound, Astral Dominion | 40 s |
+| Stillfire Apex, Singularity Empress, Voidheart Exile | 42-43 s |
+
+Flying burns extra Drive, so a form ends sooner the longer you fly. Flareheart cards slow the drain.
+
 After a transformation ends, the next one is ready quickly for every hero, before any upgrades:
 
 | Form that ended | Cooldown |

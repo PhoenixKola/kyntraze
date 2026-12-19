@@ -15,7 +15,7 @@ export const SIG_NAME: Record<SigForm, string> = { 1: SIG.flare.name, 2: SIG.com
 /** Skybreaker: transformed Kai holds the dash input to lift off, flies, and lands with a slam when the hold ends. Per form: speed multiplier, rise rate, extra Drive drain per second. */
 export const FLY = {
   holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, lift: 64,
-  form: { 1: { speed: 1.3, rise: 5, drain: 5 }, 2: { speed: 1.5, rise: 7, drain: 7 }, 3: { speed: 1.6, rise: 9, drain: 4 } } as Record<1 | 2 | 3, { speed: number; rise: number; drain: number }>,
+  form: { 1: { speed: 1.3, rise: 5, drain: 2.5 }, 2: { speed: 1.5, rise: 7, drain: 3.5 }, 3: { speed: 1.6, rise: 9, drain: 2 } } as Record<1 | 2 | 3, { speed: number; rise: number; drain: number }>,
   slam: { r: 120, dmg: 1.7, push: 160 },
 } as const;
 /** Form Shift: instant switching between unlocked transformations while transformed. */

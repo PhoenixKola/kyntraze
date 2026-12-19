@@ -97,3 +97,4 @@ One pass over how Rush and Kai feel moment to moment, plus the cheap middle opti
 - Kai's boots stay under the trouser cuffs through the whole side-view run (base, Flarebound and Cometheart, both facings, outfits). The earlier fixed boot offset only fitted the standing pose; `scripts/art/seat_run_boots.py` now seats each boot per frame in the rig data.
 - Vex's flight no longer shows a diagonal shard panel: a leftover jet sprite from before the shared flight effects was still drawn on top of them, in both forms.
 - Transformation cooldowns match Kai's: 6 s after a first form (and both Vex and Astra forms), 8 s after Ashen Eclipse and Eventide Seraph. They were 22 to 24 s.
+- Transformations last about 10 s longer for every hero (25 to 43 s from a full bar), and flying costs half the extra Drive it did.

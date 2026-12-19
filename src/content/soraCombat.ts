@@ -14,7 +14,7 @@ export const SORA_V = {
 } as const;
 export const SORA_OD = { duration: 10, perHit: 3, perKill: 6, dmgMul: 1.25, speedMul: 1.08, periodMul: 0.88, window: 0.25, windowHits: 6, bit: 1 << 14 } as const;
 /** Skybreaker: lighter and faster than Kai's or Ren's, with a compact shard ring on landing. */
-export const SORA_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, speed: 1.45, rise: 7, drain: 5.5, slamR: 105, slamMul: 1.2, slamPush: 120 } as const;
+export const SORA_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, speed: 1.45, rise: 7, drain: 2.8, slamR: 105, slamMul: 1.2, slamPush: 120 } as const;
 /** Display for the HUD (single source for names, key labels and one-line text). */
 export const SORA_FORM_INFO = {
   auto: { name: SORA_AUTO.name, text: 'Four floating blades from his shoulders fly at the nearest foe: left, right, a crossing pair, then a fan of three.' },

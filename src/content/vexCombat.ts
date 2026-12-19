@@ -47,7 +47,7 @@ export const VEX2_V = {
 /** Primal Overdrive (the Abyssal Guardian): the same reference numbers as Kai's, plus a hit-rate window so volleys, copies and area bursts cannot run the meter away. */
 export const VEX_OD = { duration: 10, perHit: 3, perKill: 6, dmgMul: 1.25, speedMul: 1.08, periodMul: 0.88, window: 0.25, windowHits: 6, bit: 1 << 14 } as const;
 /** Skybreaker per form: Riftbound is forceful and heavy, Voidheart elegant and cheap */
-export const VEX_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, rise: 6, form: { 1: { speed: 1.4, drain: 6, slamR: 120, slamMul: 1.5, slamPush: 150 }, 2: { speed: 1.5, drain: 4.5, slamR: 100, slamMul: 1.2, slamPush: 90 } } as const } as const;
+export const VEX_FLY = { holdToLift: 0.28, maxT: 5, minDrive: 12, cooldown: 3.5, slamMinT: 0.5, rise: 6, form: { 1: { speed: 1.4, drain: 3, slamR: 120, slamMul: 1.5, slamPush: 150 }, 2: { speed: 1.5, drain: 2.25, slamR: 100, slamMul: 1.2, slamPush: 90 } } as const } as const;
 /** Vex Form Shift: Riftbound <-> Voidheart, same infrastructure as Kai's */
 export const VEX_SHIFT = { cost: 18, minDrive: 20, cooldown: 2.5 } as const;
 /** First Voidheart reveal: its own ~3.4 s choreography (the shared first reveal is 2.7 s) */

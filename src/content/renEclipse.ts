@@ -2,7 +2,7 @@
 export const ASH = {
   /** Unlock: the Null Seraph defeated once with Ren after Crimson Ascendant was earned. Persisted; usable from the NEXT run, never in the run that earns it. */
   unlockBoss: 'seraph' as const,
-  charge: 100, cooldown: 8, drain: 4.1, speedMul: 1.14, autoMul: 1.38,
+  charge: 100, cooldown: 8, drain: 2.9, speedMul: 1.14, autoMul: 1.38,
   cinemaFirst: { dur: 3.5, breakAt: 2.25, commitAt: 1.95 },
   cinemaRepeat: { dur: 1.1, breakAt: 0.52, commitAt: 0.62 },
   knockRadius: 220, knockPush: 120, stagger: 0.9,
@@ -24,7 +24,7 @@ export const ASH_V = {
   tierMul: [0.55, 0.85, 1.15, 1.7] as readonly number[], hit: 2.6, pulseR: 118, pulseGrow: 22, pulseMul: 0.9, follow: 0.16, followR: 150, followMul: 0.6, jawAt: [0.1, 0.26] as readonly number[], jawR: 170, jawMul: 0.8, eruptR: 190, push: 150, cap: 14,
 } as const;
 /** Ashen Skybreaker: a faster lift and a harder landing rupture than the Crimson one, same finite Drive and no invulnerable flight. */
-export const ASH_FLY = { speed: 1.45, rise: 8, drain: 6.5, slamR: 150, slamMul: 2.0, slamPush: 180 } as const;
+export const ASH_FLY = { speed: 1.45, rise: 8, drain: 3.2, slamR: 150, slamMul: 2.0, slamPush: 180 } as const;
 export const ASH_FORM_INFO = {
   auto: { name: ASH_AUTO.name, text: 'Heavy four-beat brawl: body hook, low kick, cross-claw, crushing uppercut. Contacts leave Ash Brands; the uppercut detonates them. Nothing hits beyond arm\'s reach.' },
   q: { name: ASH_Q.name, text: 'A fast aimed rush of up to three strikes ending in a compact maul that detonates marks. With nothing ahead it is only a short lunge.' },

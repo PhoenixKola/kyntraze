@@ -5,7 +5,7 @@ export const TRANSCEND = {
   name: 'Stillfire Transcendence',
   /** the whole timeline (s); nothing is added for presentation */
   dur: 2.35,
-  /** Overdrive seconds that must remain at acceptance (timeline + 0.15 s margin) and the Drive floor for staying in Apex through it (3.2/s drain) */
+  /** Overdrive seconds that must remain at acceptance (timeline + 0.15 s margin) and the Drive floor for staying in Apex through it (2.4/s drain) */
   minOd: 2.5, minDrive: 12,
   /** the ordinary ultimate's start protection, nothing longer */
   protect: 0.3,
