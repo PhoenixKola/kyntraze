@@ -64,5 +64,5 @@ describe.runIf(existsSync(INDEX))('P06 load packs: shipped packs agree with the 
       }
     }
     expect(bad).toEqual([]);
-  });
+  }, 30_000);   // reads every loose file from disk: slow on a busy machine
 });

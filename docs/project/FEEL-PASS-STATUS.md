@@ -37,7 +37,7 @@ One pass over how Rush and Kai feel moment to moment, plus the cheap middle opti
 - When a dash carries Kai through a real attack (a shot, a hazard or a melee hit, not body contact), time slows to 0.28 for 460 ms with time-ripple rims.
 - Nearby foes are staggered for 0.8 s, their wind-ups are cancelled and they are shoved away.
 - The next auto fires at once as a counter at triple damage, with its own hit burst and shake.
-- The perfect dodge has a 1.4 s cooldown. It applies to solo Kai only: Mastery keeps its own evade, and co-op and online have no slow-mo.
+- The perfect dodge has a 1.4 s cooldown. Every hero has it now (see the last section). Mastery keeps its own evade, and co-op and online have no slow-mo.
 
 ## Kai 3: form-specific basics
 - Form 1 (Flarebound): the finisher sends a flame wave along the strike line.
@@ -78,3 +78,17 @@ One pass over how Rush and Kai feel moment to moment, plus the cheap middle opti
 - Lines over 400 characters went from about 1,600 to 13. `sourceHygiene.test.ts` fails if the number grows.
 - `.github/workflows/check.yml` runs the type check and all unit tests on every push to main. It skips `art/` except the few files that tests look for; a test that reads a new file there needs a line in that list.
 - Checks: `crash-save-slots.test.ts`, `world-feel.test.ts`, `e2e/te-dev-fixes.spec.ts`, full vitest on Windows and Linux, tsc, build, packs check.
+
+## Perfect dodge for every hero
+- Same rule for all five: a dash through a real attack slows time, staggers nearby foes and arms a counter. The code is `src/sim/perfectDodge.ts`. It is off in Mastery, co-op and online.
+- Counters (`src/content/counters.ts`, `src/sim/heroCounters.ts`): Kai Breaker Counter (triple damage), Ren Reaping Circle (full-circle cut that throws foes back), Sora Starfall Answer (seven seeking stars), Vex Twice-Cut Rift (a line through the crowd that cuts again), Astra Collapsing Star (a well that pulls foes in and bursts).
+- The counter waits for the dash to land, then fires with the hero's next auto, or by itself when a foe is inside its longer reach.
+- `src/game/render/dodgeFx.ts` draws the afterimages, the slip streak, a ground ring while the counter is armed, and each counter from the current form's own art. Each counter has its own sound. The dash text names it in the Abilities tab and the HUD tooltip.
+- `pre-b64-rush-parity.json`: the Sora and Vex cases were re-recorded. With the dodge limited to Kai, every old digest still matched, so the new dodge is the only cause.
+
+## Danger warnings
+- One shared look (`src/game/render/teleDraw.ts`) for enemies, bosses and arena hazards: a red rim over a dark seam, the attack's own colour inside, and a white beat in the last 0.2 s, which is the moment to dash. A thin copy of the rim is drawn above fighters so a crowd cannot hide it.
+- Attack lanes are as wide as the real hit, faint while the enemy still tracks and strong once the aim is locked. Attackers whiten just before they hit, hostile shots have a red halo, and attackers off screen get a marker at the edge.
+- Safe gaps are mint and harmless markers have no red rim. The Cantor's support ring is violet and quiet.
+- Fixed: the Gloam lane hazard was also drawn as a boss sigil.
+- Checks: `feel-pass.test.ts`, `danger-warnings.test.ts`, `e2e/te-dev-dodge.spec.ts`, the boss, enemy and arena browser specs, full vitest, tsc and build. Viewed in all six arenas, at 1280x720 and 640x360 in Gloam, and with reduced effects.

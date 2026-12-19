@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { quiet, run, idle, DT } from './b22util';
-import { PDODGE } from '../sim/kaiDodge';
+import { PDODGE, perfectDodge } from '../sim/perfectDodge';
 import { RHYTHM, rhythmOn, rhythmPhase, rhythmBudget } from '../sim/runRhythm';
 import { ENDLESS_PLAN } from '../b22/plan';
 import { addEnemy } from '../sim/EntityRegistry';
@@ -24,11 +24,31 @@ describe('feel pass: Kai perfect dodge and counter', () => {
     p.attackClock = 0; run(sim, 0.5); expect(e.hp).toBeLessThan(1e6);
     const c = s.abilityEvents.filter(x => x.kind === 'kai_counter'); expect(c.length).toBe(1); expect(s.hx.pd!.counter).toBe(0);
   });
-  it('only Kai, and never twice inside the cooldown', () => {
-    const r = dashThroughShot({ hero: 'ren' }); expect(r.s.abilityEvents.some(e => e.kind === 'kai_dodge')).toBe(false);
+  it('not in Mastery (its own evade) and never twice inside the cooldown', () => {
+    const m = quiet(); m.s.mastery = {} as never; m.s.player.dashRemaining = 0.2; expect(perfectDodge(m.s, 'shot')).toBe(false); m.s.mastery = undefined; expect(perfectDodge(m.s, 'contact')).toBe(false);
     const k = dashThroughShot(); expect(k.s.hx.pd!.n).toBe(1); run(k.sim, PDODGE.cd * 0.5);
     k.sim.step(DT, { ...idle, x: -1, dash: true }); const p = k.s.player; k.s.enemyShots.push({ id: 9002, x: p.x, y: p.y, vx: 0, vy: 0, ttl: 1, damage: 9, radius: 10 }); run(k.sim, 0.05);
     expect(k.s.hx.pd!.n).toBe(1);
+  });
+});
+
+describe.each(['ren', 'sora', 'vex', 'astra'] as const)('perfect dodge: %s', hero => {
+  const foeAt = (s: ReturnType<typeof quiet>['s'], dx: number, dy = 0) => addEnemy(s, { kind: 'pursuer', x: s.player.x + dx, y: s.player.y + dy, hp: 1e6, maxHp: 1e6, radius: 14, speed: 0, damage: 0 } as never);
+  const dodge = (form = 0) => {
+    const q = quiet({ hero }), { sim, s } = q; s.player.form = form as never; sim.step(DT, { ...idle, x: 1, dash: true });
+    const foes = [foeAt(s, 70), foeAt(s, 95, 12), foeAt(s, 60, -20)]; s.enemyShots.push({ id: 9001, x: s.player.x, y: s.player.y, vx: 0, vy: 0, ttl: 1, damage: 9, radius: 10 }); return { ...q, foes };
+  };
+  const lost = (foes: { hp: number }[]) => foes.reduce((n, e) => n + 1e6 - e.hp, 0);
+  it.each([0, 1, 2])('form %i: no damage taken, foes staggered, one counter that hits every foe harder than the autos alone', form => {
+    const { sim, s, foes } = dodge(form), hp = s.player.hp, seen = new Set<string>(); let n = 0;
+    for (let i = 0; i < 48; i++) { const last = s.abilityEvents.at(-1)?.id ?? 0; sim.step(DT, idle); for (const e of s.abilityEvents) if (e.id > last) { seen.add(e.kind); if (e.kind === 'hero_counter') n++; } }
+    expect(seen.has('hero_dodge')).toBe(true); expect(seen.has('kai_dodge')).toBe(false); expect(n).toBe(1); expect(s.player.hp).toBeGreaterThanOrEqual(hp); expect(s.hx.pd!.counter).toBe(0); expect(s.hx.pd!.after).toBeUndefined();
+    expect(seen.has('hero_counter_after')).toBe(hero === 'vex' || hero === 'astra');
+    const plain = quiet({ hero }); plain.s.player.form = form as never; const pf = [foeAt(plain.s, 130), foeAt(plain.s, 155, 12), foeAt(plain.s, 120, -20)]; run(plain.sim, 0.8);
+    expect(lost(foes)).toBeGreaterThan(lost(pf) + plain.s.player.attackDamage * 2); for (const e of foes) expect(e.hp).toBeLessThan(1e6);
+  });
+  it('the counter waits for a foe, then lapses', () => {
+    const { sim, s } = dodge(); s.enemies.length = 0; run(sim, 0.3); if (s.hx.pd!.counter > 0) { run(sim, PDODGE.counter); expect(s.hx.pd!.counter).toBe(0); } foeAt(s, 60); run(sim, 0.4); expect(s.abilityEvents.some(e => e.kind === 'hero_counter')).toBe(false);
   });
 });
 

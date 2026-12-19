@@ -73,7 +73,7 @@ export class WorldFeel {
       } else if (e.kind === 'enemy_slam') { this.burst('slamDust', e.x + e.dirX * 26, e.y + e.dirY * 26, reduced); this.grade.ripple('slam', e.x + e.dirX * 26, e.y + e.dirY * 26, reduced); }
       else if (e.kind === 'boss_defeated') this.grade.ripple('bossDeath', e.x, e.y - 20, reduced);
     }
-    for (const e of s.abilityEvents) { if (e.id <= this.abilityCur) continue; this.abilityCur = e.id; if (running && e.kind === 'kai_dodge') this.grade.ripple('dodge', p.x, p.y - 20, reduced); }
+    for (const e of s.abilityEvents) { if (e.id <= this.abilityCur) continue; this.abilityCur = e.id; if (running && (e.kind === 'kai_dodge' || e.kind === 'hero_dodge')) this.grade.ripple('dodge', p.x, p.y - 20, reduced); }
     for (const e of s.b22.ev) { if (e.id <= this.b22Cur) continue; this.b22Cur = e.id; if (running && (e.kind === 'ult_release' || e.kind === 'ult_cannon')) this.grade.ripple('ult', e.x, e.y - 10, reduced); }
     if (mineHero !== this.lastHero) { this.lastHero = mineHero; this.lastForm = p.form; }
     if (p.form > this.lastForm && running) this.grade.ripple('transform', p.x, p.y - 24, reduced); this.lastForm = p.form;

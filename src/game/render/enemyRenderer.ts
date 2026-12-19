@@ -6,6 +6,8 @@ import { MR, tickOf } from '../../sim/mastery/rules';
 import { ENEMIES, ENEMY_KINDS, AIM_LOCK_FRACTION, groundDy, isBoss, isRealmKind, type MobKind as EnemyKind } from '../../content/enemies';
 import { FxPool, vfxKey } from './fxPool';
 import { b14Key } from './b14fx';
+import { KX, ensureKaiTextures } from './kai/kaiTex';
+import { DANGER, dodgeBeat, teleCircle, teleEdge, teleLane, teleLayers, type TeleLayers, type TeleLook } from './teleDraw';
 import { b21Key } from './b21Assets';
 import { attackPose, reactionFor, reactionPose, type ReactKind, type Reaction } from './bodyReaction';
 import { DEATH_FRAME, MOTION_KINDS, enemyDeathKey, enemyDeathManifestKey, enemyMotionKey, enemyMotionManifestKey, pickDeathFrame, pickMotionFrame, pickView, type EnemyDeathManifest, type EnemyMotionManifest, type EnemyView } from '../../presentation/rush/enemyMotion';
@@ -35,6 +37,8 @@ const DEATH_LIFE = 0.72;
 const HURT_POSE = 0.11;
 const GHOST_CAP = 24;
 
+/** drawn length of a shot's lane, and how far an unseen attacker still earns an edge marker */
+const SHOT_LANE = 420, OFFSCREEN_REACH = 640;
 const BOLT_LOOK = { bolt: { key: 'bolt', w: 51 }, orb: { key: 'orb-bolt', w: 30 }, prism: { key: 'prism-bolt', w: 34 } } as const;
 const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt') : `boss-fx-${BOLT_LOOK[k].key}`);
 /** view / smoothed travel velocity / last position / seconds in the current mode drive the motion-sheet pose */
@@ -48,10 +52,7 @@ interface Track extends Motion {
   flash: number;
   flashGap: number;
   flashK: number;
-  tele: Phaser.GameObjects.Image | null;
-  tele2: Phaser.GameObjects.Image | null;
   recoverT: number;
-  fan: Phaser.GameObjects.Image[];
   aura: Phaser.GameObjects.Image | null;
   glyph: Phaser.GameObjects.Image | null;
   react: Reaction | null;
@@ -77,7 +78,8 @@ export class EnemyRenderer {
   private readonly bolts = new Map<number, Phaser.GameObjects.Image>();
   private readonly ghosts: Ghost[] = [];
   private readonly ghostFree: Phaser.GameObjects.Sprite[] = [];
-  private readonly teleFree: Phaser.GameObjects.Image[] = [];
+  private teles = 0;
+  private readonly halos = new Map<number, Phaser.GameObjects.Image>();
   private readonly pool: FxPool;
   /** Soft contact shadows under every mob (and a quiet ring under elites), so a dense swarm reads as separate bodies standing on the floor. */
   private readonly floor: Phaser.GameObjects.Graphics;
@@ -93,18 +95,13 @@ export class EnemyRenderer {
     this.floor = scene.add.graphics().setDepth(5.5);
   }
   /** QA: live sprite count, ghost count and pooled fx count. */
-  stats() { return { sprites: this.sprites.size, bolts: this.bolts.size, ghosts: this.ghosts.length, fx: this.pool.count, tele: [...this.tracks.values()].filter(t => t.tele).length }; }
+  stats() { return { sprites: this.sprites.size, bolts: this.bolts.size, ghosts: this.ghosts.length, fx: this.pool.count, tele: this.teles }; }
 
   private newSprite(kind: EnemyKind) {
     const mm = this.motion.get(kind); if (mm) return this.scene.add.sprite(0, 0, enemyMotionKey(kind), mm.clips.idle[0]).setOrigin(mm.origin_px[0] / mm.frame_width, mm.origin_px[1] / mm.frame_height).setScale(SCALE);
     const m = this.manifests[kind];
     return this.scene.add.sprite(0, 0, enemySheetKey(kind), 0).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE);
   }
-  private teleImage(key: string) {
-    const img = this.teleFree.pop() ?? this.scene.add.image(0, 0, key);
-    return img.setTexture(key).setVisible(true).setDepth(5.6).setOrigin(0.5, 0.5).setRotation(0).setScale(1).setAlpha(1);
-  }
-  private freeTele(t: Track) { for (const i of t.fan) { i.setVisible(false); this.teleFree.push(i); } t.fan.length = 0; for (const k of ['tele', 'tele2'] as const) { const i = t[k]; if (i) { i.setVisible(false); this.teleFree.push(i); t[k] = null; } } }
 
   private events(state: GameState, reduced: boolean) {
     for (const ev of state.enemyEvents) {
@@ -235,12 +232,12 @@ export class EnemyRenderer {
     const running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
     const dt = running ? Math.min(0.1, dtIn) : 0;
     this.events(state, reduced);
-    const p = state.player, live = new Set<number>(); this.floor.clear();
+    const p = state.player, live = new Set<number>(), T = teleLayers(this.scene); this.floor.clear(); this.offscreen(T, state); this.teles = 0;
     for (const e of state.enemies) {
       if (e.hp <= 0 || isBoss(e.kind) || isRealmKind(e.kind)) continue; live.add(e.id);
       const def = ENEMIES[e.kind as EnemyKind], m = this.manifests[e.kind as EnemyKind];
       let spr = this.sprites.get(e.id), tr = this.tracks.get(e.id);
-      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { ...motion0(e), t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, flashGap: 0, flashK: 0, tele: null, tele2: null, recoverT: 0, fan: [], aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
+      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { ...motion0(e), t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, flashGap: 0, flashK: 0, recoverT: 0, aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
       tr.t += dt;
       const pm = this.prevMode.get(e.id); if (pm === undefined) this.arrive(e, def, reduced); else if (pm !== e.mode && def.shield) this.shieldState(e, tr.face, e.mode === 'recover', reduced); this.prevMode.set(e.id, e.mode);
       if (e.hp < tr.hp) {
@@ -282,13 +279,13 @@ export class EnemyRenderer {
       const cs = (e.ex?.champ ?? 0) > 0 ? CHAMPION_SCALE : 1;
       spr.setRotation(pose.tilt * (tr.rx >= 0 ? 1 : -1)).setScale(SCALE * cs * (1 + pose.sq * 0.5) * act.sx, SCALE * cs * (1 - pose.sq) * act.sy);
       const ew = def.elite && e.mode === 'windup' && !reduced ? ELITE_WINDUP.glow * prog * (0.55 + 0.45 * Math.sin(tr.t * ELITE_WINDUP.pulseHz * 6.283)) : 0;
-      applyFlash(spr, Math.max(flashLevel(tr), ew));
+      applyFlash(spr, Math.max(flashLevel(tr), ew, e.mode === 'windup' ? dodgeBeat(e.modeT) * (reduced ? 0.25 : 0.5) : 0));   // every attacker whitens as its hit arrives
       if (def.elite && e.mode === 'windup' && pm !== 'windup' && !reduced) this.pool.spawn({ key: b14Key('glint'), x: e.x, y: feetY - 58, depth: 10.6, life: 0.32, blend: 'add', tint: 0xffd0e4, s0: 0.25, s1: 0.9, a0: 1, a1: 0 });
       this.shadow(e, def, tr, feetY, -hover, reduced);
-      this.telegraph(e, tr, prog, feetY);
+      if (e.mode === 'windup') { this.teles++; this.telegraph(T, e, tr, prog, feetY, reduced); }
       this.aura(e, tr, feetY, def);
     }
-    for (const [id, spr] of this.sprites) if (!live.has(id)) { spr.destroy(); this.sprites.delete(id); const t = this.tracks.get(id); if (t) { this.freeTele(t); t.aura?.destroy(); t.glyph?.destroy(); } this.tracks.delete(id); this.prevMode.delete(id); }
+    for (const [id, spr] of this.sprites) if (!live.has(id)) { spr.destroy(); this.sprites.delete(id); const t = this.tracks.get(id); if (t) { t.aura?.destroy(); t.glyph?.destroy(); } this.tracks.delete(id); this.prevMode.delete(id); }
     // lingering death frame, separate from the sim: it cannot collide or damage
     for (let i = this.ghosts.length - 1; i >= 0; i--) {
       const g = this.ghosts[i]; g.age += dt; const u = g.age / DEATH_LIFE;
@@ -316,43 +313,27 @@ export class EnemyRenderer {
       liveBolts.add(s.id);
       let b = this.bolts.get(s.id); if (!b) { const kk = (s.kind === 'bolt' || s.kind === 'orb' || s.kind === 'prism' ? s.kind : 'prism') as keyof typeof BOLT_LOOK, look = BOLT_LOOK[kk], key = boltKey(kk); b = this.scene.add.image(s.x, s.y, key).setOrigin(kk === 'orb' ? 0.5 : 0.8, 0.5).setScale(look.w / this.scene.textures.get(key).getSourceImage().width).setDepth(10.2); this.bolts.set(s.id, b); }
       b.setPosition(Math.round(s.x), Math.round(s.y - 10)).setRotation(Math.atan2(s.vy, s.vx));
+      let h = this.halos.get(s.id); if (!h) { ensureKaiTextures(this.scene); h = this.scene.add.image(s.x, s.y, KX.glow).setTint(DANGER).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.19).setScale((s.radius * 6.5) / 128); this.halos.set(s.id, h); }
+      h.setPosition(b.x, b.y);   // a red halo under every hostile shot: it stays findable inside bright effects
     }
-    for (const [id, b] of this.bolts) if (!liveBolts.has(id)) { b.destroy(); this.bolts.delete(id); }
+    for (const [id, b] of this.bolts) if (!liveBolts.has(id)) { b.destroy(); this.bolts.delete(id); this.halos.get(id)?.destroy(); this.halos.delete(id); }
     this.pool.update(dt);
   }
 
-  /** Attack markers are drawn from the sim's own timeline, so what is shown is exactly what will be hit and when; they ramp up through the windup. */
-  private telegraph(e: Enemy, tr: Track, prog: number, feetY: number) {
-    if (e.mode !== 'windup') { this.freeTele(tr); return; }
-    const a = ENEMIES[e.kind as EnemyKind].attack, ang = Math.atan2(e.aimY, e.aimX);
-    const lock = ENEMIES[e.kind as EnemyKind].caster ? e.modeT <= a.windup * AIM_LOCK_FRACTION : true;
-    if (a.kind === 'slam') {
-      const tex = this.scene.textures.get(enemyFxKey('circle-warn')).getSourceImage().width, full = (a.radius * 2) / tex;
-      tr.tele ??= this.teleImage(enemyFxKey('circle-warn')); tr.tele2 ??= this.teleImage(enemyFxKey('circle-warn'));
-      tr.tele.setPosition(Math.round(e.x), Math.round(feetY)).setScale(full).setAlpha(0.22 + 0.2 * prog);
-      tr.tele2.setPosition(Math.round(e.x), Math.round(feetY)).setScale(full * (0.2 + 0.8 * prog)).setAlpha(0.18 + 0.32 * prog);   // the inner ring reaches the outer edge at the exact moment the slam lands
-    } else {
-      const len = a.kind === 'shot' ? 420 : a.speed * a.strike + e.radius;
-      tr.tele ??= this.teleImage(enemyFxKey('aimline'));
-      if (a.fan) {
-        while (tr.fan.length < a.fan.count - 1) tr.fan.push(this.teleImage(enemyFxKey('aimline')));
-        let j = 0; for (let i = 0; i < a.fan.count; i++) {
-          const off = (i / (a.fan.count - 1) - 0.5) * a.fan.spread;
-          if (Math.abs(off) < 1e-6) continue;
-          tr.fan[j++]
-            .setOrigin(0, 0.5)
-            .setPosition(Math.round(e.x), Math.round(feetY - 12))
-            .setRotation(ang + off)
-            .setScale(420 / this.scene.textures.get(enemyFxKey('aimline')).getSourceImage().width, 0.9)
-            .setAlpha((0.28 + 0.7 * prog) * (lock ? 1 : 0.7));
-        }
-      }
-      const pulse = lock ? 1 : 0.7 + 0.3 * Math.sin(tr.t * 30);
-      tr.tele.setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(feetY - 12)).setRotation(ang).setScale(len / this.scene.textures.get(enemyFxKey('aimline')).getSourceImage().width, a.kind === 'shot' ? 0.9 : 1.3).setAlpha((0.28 + 0.7 * prog) * pulse);
-      if (a.kind !== 'shot') {
-        tr.tele2 ??= this.teleImage(enemyFxKey('chevron'));
-        tr.tele2.setPosition(Math.round(e.x + e.aimX * len), Math.round(feetY - 12 + e.aimY * len)).setRotation(ang).setScale(0.35 + 0.1 * prog).setAlpha(0.35 + 0.6 * prog);
-      } else if (tr.tele2) { tr.tele2.setVisible(false); this.teleFree.push(tr.tele2); tr.tele2 = null; }
+  /** Attack markers are drawn from the sim's own timeline, so what is shown is exactly what will be hit and when. While an attacker still tracks its target the lane is faint; once the aim locks it goes to full strength. */
+  private telegraph(T: TeleLayers, e: Enemy, tr: Track, prog: number, feetY: number, reduced: boolean) {
+    const def = ENEMIES[e.kind as EnemyKind], a = def.attack, ang = Math.atan2(e.aimY, e.aimX), locked = !(def.caster || e.kind === 'flanker') || e.modeT <= a.windup * AIM_LOCK_FRACTION;
+    const look: TeleLook = { c: DANGER, prog, fired: false, flash: 0, clock: tr.t, left: locked ? e.modeT : undefined, reduced, alpha: locked ? 1 : 0.5 };
+    if (a.kind === 'slam') teleCircle(T, e.x, feetY, a.radius, look);
+    else if (a.kind === 'shot') { const n = a.fan?.count ?? 1; for (let i = 0; i < n; i++) teleLane(T, e.x, e.y - 10, ang + (n > 1 ? (i / (n - 1) - 0.5) * a.fan!.spread : 0), SHOT_LANE, a.radius * 2, { ...look, alpha: look.alpha! * 0.85, thin: true, tip: true }); }
+    else teleLane(T, e.x, feetY, ang, a.speed * a.strike + e.radius, e.radius * 2, { ...look, tip: true });
+  }
+  /** Anything winding up outside the view, near enough to reach the player, gets a marker at the screen edge. */
+  private offscreen(T: TeleLayers, state: GameState) {
+    const cam = this.scene.cameras.main, v = cam.worldView, p = state.player; if (this.scene.cameras.cameras.length > 1 && state.party) return;
+    for (const e of state.enemies) {
+      if (e.hp <= 0 || e.mode !== 'windup' || e.part || (e.x > v.x && e.x < v.right && e.y > v.y && e.y < v.bottom) || Math.hypot(e.x - p.x, e.y - p.y) > OFFSCREEN_REACH) continue;
+      const w = ENEMIES[e.kind as EnemyKind]?.attack?.windup ?? 1; teleEdge(T, v, e.x, e.y, 1 - e.modeT / w, e.modeT);
     }
   }
 
@@ -368,14 +349,14 @@ export class EnemyRenderer {
     if (!def.aura) return;
     const key = 'boss-fx-aura-ring', w = this.scene.textures.get(key).getSourceImage().width;
     tr.aura ??= this.scene.add.image(0, 0, key).setDepth(2.6);
-    tr.aura.setVisible(true).setPosition(Math.round(e.x), Math.round(feetY)).setScale((def.aura.radius * 2) / w).setAlpha(0.5);
+    tr.aura.setVisible(true).setPosition(Math.round(e.x), Math.round(feetY)).setScale((def.aura.radius * 2) / w).setTint(0x8a9cff).setAlpha(0.3);   // violet and quiet: a support ring, not a danger ring
     const gk = b21Key('dmg', 'buff_glyph');
     if (this.scene.textures.exists(gk)) { tr.glyph ??= this.scene.add.image(0, 0, gk).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.7); tr.glyph.setVisible(true).setPosition(Math.round(e.x), Math.round(feetY - 62 + Math.sin(tr.t * 3) * 2)).setScale(0.2).setAlpha(0.8); }   // the Cantor's buff is read on the caster itself
   }
 
   destroy() {
-    for (const s of this.sprites.values()) s.destroy(); for (const t of this.tracks.values()) this.freeTele(t);
-    for (const i of this.teleFree) i.destroy(); for (const g of this.ghosts) g.spr.destroy(); for (const s of this.ghostFree) s.destroy(); for (const b of this.bolts.values()) b.destroy();
-    this.sprites.clear(); this.tracks.clear(); this.ghosts.length = 0; this.ghostFree.length = 0; this.teleFree.length = 0; this.bolts.clear(); this.pool.destroy(); this.floor.destroy();
+    for (const s of this.sprites.values()) s.destroy(); for (const t of this.tracks.values()) { t.aura?.destroy(); t.glyph?.destroy(); } for (const h of this.halos.values()) h.destroy();
+    for (const g of this.ghosts) g.spr.destroy(); for (const s of this.ghostFree) s.destroy(); for (const b of this.bolts.values()) b.destroy();
+    this.sprites.clear(); this.tracks.clear(); this.ghosts.length = 0; this.ghostFree.length = 0; this.bolts.clear(); this.halos.clear(); this.pool.destroy(); this.floor.destroy();
   }
 }

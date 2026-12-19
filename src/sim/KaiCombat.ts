@@ -17,7 +17,7 @@ import { faceOf, fistWorld } from './AbilitySystem';
 import { freeAim } from './ApexSystem';
 import { handOffset, strikeHand } from './Strike';
 import { surgeAutoMul } from './KaiKit';
-import { takeCounter } from './kaiDodge';
+import { PDODGE, takeCounter } from './perfectDodge';
 import { fangCharge, ashShiftInput } from './RenEclipse';
 import { seraShiftInput } from './SoraSeraph';
 import { novaCharge, renCombatInput, renOdGain } from './RenCombat';
@@ -43,7 +43,7 @@ export function kaiAuto(s: GameState, dt: number) {
   const pd = normalize(cands[0].e.x - p.x, cands[0].e.y - p.y), hand = strikeHand(faceOf(pd.x, pd.y), pd.x, pd.y, step);
   s.hx.strike = { x: pd.x, y: pd.y, t: s.time, step, hand };
   const sf = faceOf(pd.x, pd.y), fa = fistWorld(s, form, sf), ho = handOffset(sf, hand), fist = { x: fa.x + ho.x, y: fa.y + ho.y };
-  const ctr = takeCounter(s), base = p.attackDamage * surgeAutoMul(s) * (form ? 1.4 * s.mods.formPower : 1) * beat.mul * ctr, done = new Set<number>();
+  const ctr = takeCounter(s) ? PDODGE.mul : 1, base = p.attackDamage * surgeAutoMul(s) * (form ? 1.4 * s.mods.formPower : 1) * beat.mul * ctr, done = new Set<number>();
   if (ctr > 1) emit(s, 'kai_counter', fist.x, fist.y, form, cands[0].e.x, cands[0].e.y);
   for (let i = 0; i < amount; i++) {
     const { e, d } = cands[i], melee = d - e.radius <= MELEE, ranged = !melee;

@@ -1,4 +1,5 @@
 /** Hero Select read-out: the real abilities of one runner's appearance, straight from the content tables the sim and HUD read (no invented numbers). Pure data, presentation only. */
+import { counterTip } from '../content/counters';
 import { HERO_KIT } from '../content/heroKits';
 import { AUTO, SIG } from '../content/kaiCombat';
 import { CRUCIBLE, ECHO, METEOR, RISE, SCATTER, SURGE } from '../content/kaiKit';
@@ -50,7 +51,7 @@ export function formsFor(hero: HeroId): FormView[] {
 /** Abilities of one appearance (index into formsFor). */
 export function kitFor(hero: HeroId, form: number): KitAbility[] {
   const reg = VIEWS.get(hero); if (reg) return reg.kit(Math.min(form, reg.forms.length - 1));
-  const dash: KitAbility = { key: 'SHIFT', name: 'Dash', text: 'A short burst with brief invulnerability: dash through an attack to dodge it.', icon: 'dash' };
+  const dash: KitAbility = { key: 'SHIFT', name: 'Dash', text: `A short burst with brief invulnerability: dash through an attack to dodge it.${counterTip(hero)}`, icon: 'dash' };
   if (hero === 'kai') {
     const f = Math.min(3, form);
     const q = [SURGE, SCATTER, METEOR, ECHO][f], qi = ['kai_surge', 'kai_scatter', 'kai_meteor', 'kai_echo'][f];
@@ -108,7 +109,7 @@ const astraKit = (form: number): KitAbility[] => {
     {
       key: 'SHIFT',
       name: 'Dash',
-      text: 'A short burst of movement with brief invulnerability. A second dash with Dominion, a third with Empress.',
+      text: `A short burst of movement with brief invulnerability. A second dash with Dominion, a third with Empress.${counterTip('astra')}`,
       icon: 'dash',
     },
   ];

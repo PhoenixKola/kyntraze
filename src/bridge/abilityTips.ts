@@ -1,4 +1,5 @@
 /** HUD ability tooltips: the real name, key, plain-words description and the numbers THIS run's build produces right now (after cards, branches and form). Pure read of the sim state. */
+import { counterTip } from '../content/counters';
 import type { GameState } from '../sim/GameState';
 import { BEAM, SPHERE } from '../content/abilities';
 import { REN_E, REN_FORM_INFO, REN_Q, REN_R } from '../content/renCombat';
@@ -18,7 +19,7 @@ export type TipSlot = 'dash' | 'q' | 'e' | 'r' | 'f';
 const n = (v: number, d = 0) => v.toFixed(d), cd = (v: number) => `${n(v, 1)}s`;
 export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
   const p = s.player, m = s.mods, f = p.form, q = p.qDamage, hk = s.hero === 'kai' ? null : HERO_KIT[s.hero];
-  const dash: AbilityTip = { name: 'Dash', key: 'SHIFT / SPACE', pad: 'A', blurb: 'A short burst of movement. Brief invulnerability: dash through a hostile attack to dodge it.', stats: [['Cooldown', cd(3.2 * m.dashCd)], ['Distance', '~175 px'], ['Invulnerable', '0.25s']] };
+  const dash: AbilityTip = { name: 'Dash', key: 'SHIFT / SPACE', pad: 'A', blurb: `A short burst of movement. Brief invulnerability: dash through a hostile attack to dodge it.${s.mastery || s.party ? '' : counterTip(s.hero)}`, stats: [['Cooldown', cd(3.2 * m.dashCd)], ['Distance', '~175 px'], ['Invulnerable', '0.25s']] };
   const ult = s.b22.ult.unlocked ? ` When the ULTIMATE gauge is full, R fires ${ULTIMATES[s.hero].name} instead.` : '';
   let qt: AbilityTip, et: AbilityTip, rt: AbilityTip, ft: AbilityTip;
   if (hk?.hud) {   // a registered hero: the kit supplies names, text and the live numbers

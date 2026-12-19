@@ -131,7 +131,7 @@ function soraAuto(s: GameState) {
   }
   emit(s, 'needle_fire', p.x, p.y, n);
 }
-function spawnBolt(s: GameState, o: { lock?: number; x: number; y: number; dirX: number; dirY: number; speed: number; ttl: number; damage: number; radius: number; kind: Bolt['kind']; pierce: number; homing: number }) {
+export function spawnBolt(s: GameState, o: { lock?: number; x: number; y: number; dirX: number; dirY: number; speed: number; ttl: number; damage: number; radius: number; kind: Bolt['kind']; pierce: number; homing: number }) {
   if (s.hx.bolts.length >= BOLT_CAP) s.hx.bolts.shift();
   s.hx.bolts.push({ id: s.nextId++, x: o.x, y: o.y, vx: o.dirX * o.speed, vy: o.dirY * o.speed, ttl: o.ttl, damage: o.damage, radius: o.radius, kind: o.kind, pierce: o.pierce, hits: [], homing: o.homing, form: s.player.form, ...(o.lock !== undefined ? { lock: o.lock } : {}) });
 }

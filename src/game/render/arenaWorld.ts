@@ -1,3 +1,4 @@
+import { DANGER, teleCircle, teleLane, teleLayers } from './teleDraw';
 import Phaser from 'phaser';
 import { ARENAS, PROP_FOOTPRINTS, type ArenaId, type SolidProp } from '../../content/arenas';
 import { RULES } from '../../core/Rules';
@@ -145,19 +146,19 @@ export class Ambience {
   destroy() { for (const m of this.motes) m.img.destroy(); this.motes.length = 0; for (const p of this.pools) p.img.destroy(); this.pools.length = 0; this.fog?.destroy(); }
 }
 
-/** Arena hazard visuals from the sim's own hazards (owner 0): a rect lane marches stripes while warning and flashes while active; a pylon ring fills to its edge at the instant it fires. The drawn edge is the hit edge. */
+/** Arena hazard visuals from the sim's own hazards (owner 0): a rect lane marches stripes while warning and flashes while active; a pylon ring fills to its edge at the instant it fires. The shared warning look (teleDraw) draws the edge, which is the hit edge. */
 export class ArenaHazardView {
-  // scene is the only dependency
   private readonly rect = new Map<number, Phaser.GameObjects.TileSprite>();
-  private readonly rings = new Map<number, { warn: Phaser.GameObjects.Image; fill: Phaser.GameObjects.Image; flash: Phaser.GameObjects.Image }>();
+  private readonly rings = new Map<number, Phaser.GameObjects.Image>();
   constructor(private readonly scene: Phaser.Scene) {}
   private clock = 0;
-  sync(state: GameState, dt: number) {
+  sync(state: GameState, dt: number, reduced = false) {
     this.clock += dt;
-    const live = new Set<number>();
+    const live = new Set<number>(), T = teleLayers(this.scene);
     for (const h of state.hazards) {
       if (h.owner !== 0) continue; live.add(h.id);
-      const u = Math.max(0, Math.min(1, 1 - h.delay / h.total));
+      const u = Math.max(0, Math.min(1, 1 - h.delay / h.total)), on = (h.activeLeft ?? 0) > 0, flash = h.fired ? (on ? 1 : Math.max(0, h.ttl / 0.45)) : 0;
+      const look = { c: DANGER, prog: u, fired: h.fired, flash, clock: this.clock, left: h.delay, reduced };
       if (h.shape === 'rect') {
         // lanes run along the longer side; the strip art tiles along x, so a vertical lane is the same sprite rotated 90 degrees
         const vertical = (h.h ?? 0) > (h.w ?? 0), len = Math.max(h.w ?? 0, h.h ?? 0), thick = Math.min(h.w ?? 0, h.h ?? 0);
@@ -167,18 +168,17 @@ export class ArenaHazardView {
         if (t.texture.key !== k) t.setTexture(k);
         const th = t.texture.getSourceImage().height; t.setTileScale(thick / th);
         t.tilePositionX += (h.fired ? 340 : 60) * dt;
-        t.setAlpha(h.fired ? Math.min(1, (h.activeLeft ?? 0) > 0 ? 1 : h.ttl / 0.45) : 0.35 + 0.5 * u);
+        t.setAlpha(h.fired ? Math.min(1, flash) : 0.35 + 0.5 * u);
+        teleLane(T, vertical ? h.x : h.x - len / 2, vertical ? h.y - len / 2 : h.y, vertical ? Math.PI / 2 : 0, len, thick, { ...look, alpha: h.fired ? 0.7 : 1 }, false);
       } else {
-        let r = this.rings.get(h.id);
-        if (!r) { const wk = 'enemy-fx-circle-warn', fk = arenaFxKey('pulse-ring'); r = { warn: this.scene.add.image(h.x, h.y, wk).setDepth(2.7), fill: this.scene.add.image(h.x, h.y, wk).setDepth(2.71), flash: this.scene.add.image(h.x, h.y, fk).setDepth(2.72) }; this.rings.set(h.id, r); }
-        const w = this.scene.textures.get('enemy-fx-circle-warn').getSourceImage().width, fw = this.scene.textures.get(arenaFxKey('pulse-ring')).getSourceImage().width;
-        r.warn.setScale((h.r * 2) / w).setAlpha(h.fired ? 0 : 0.26 + 0.16 * u);
-        r.fill.setScale(((h.r * 2) / w) * (0.15 + 0.85 * u)).setAlpha(h.fired ? 0 : 0.2 + 0.36 * u);
-        r.flash.setScale((h.r * 2) / fw).setAlpha(h.fired ? ((h.activeLeft ?? 0) > 0 ? 1 : Math.max(0, h.ttl / 0.45)) : 0.2 + 0.5 * u);
+        let r = this.rings.get(h.id); const key = arenaFxKey('pulse-ring');
+        if (!r) { r = this.scene.add.image(h.x, h.y, key).setDepth(2.72); this.rings.set(h.id, r); }
+        r.setScale((h.r * 2) / this.scene.textures.get(key).getSourceImage().width).setAlpha(h.fired ? flash : 0.2 + 0.5 * u);
+        teleCircle(T, h.x, h.y, h.r, look);
       }
     }
     for (const [id, t] of this.rect) if (!live.has(id)) { t.destroy(); this.rect.delete(id); }
-    for (const [id, r] of this.rings) if (!live.has(id)) { r.warn.destroy(); r.fill.destroy(); r.flash.destroy(); this.rings.delete(id); }
+    for (const [id, r] of this.rings) if (!live.has(id)) { r.destroy(); this.rings.delete(id); }
   }
-  destroy() { for (const t of this.rect.values()) t.destroy(); for (const r of this.rings.values()) { r.warn.destroy(); r.fill.destroy(); r.flash.destroy(); } this.rect.clear(); this.rings.clear(); }
+  destroy() { for (const t of this.rect.values()) t.destroy(); for (const r of this.rings.values()) r.destroy(); this.rect.clear(); this.rings.clear(); }
 }

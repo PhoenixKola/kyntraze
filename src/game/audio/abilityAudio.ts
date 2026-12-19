@@ -53,6 +53,13 @@ export type CombatSound = (typeof COMBAT_SOUNDS)[number];
 const combatSoundUrl = (n: string) => `/audio/combat/${n}.wav`;
 const COMBAT_MIX = { light: 0.34, heavy: 0.7, boss: 0.65, block: 0.6, hurt: 0.85, maxHitVoices: 3, minGapLight: 0.07, minGapHeavy: 0.09, hearRange: 700 } as const;
 /** Feel pass: hit variants rotate with a pitch spread, kills add a crunch on their own capped slot, and the music's intensity stem follows the fight. */
+/** the perfect-dodge counters: each hero's first beat, then the second one of Vex and Astra */
+const COUNTER_VOICE: Record<string, [string, number, number][]> = {
+  ren: [['counter_hit', 1, 0.82]],
+  sora: [['evo_spark', 1, 1.3]],
+  vex: [['shield_shatter', 0.6, 1.3], ['counter_hit', 0.95, 1.18]],
+  astra: [['evo_echo', 0.9, 0.7], ['counter_hit', 1, 0.7]],
+};
 const FEEL_MIX = { rateLo: 0.9, rateHi: 1.12, crunch: 0.5, crunchHeavy: 0.75, maxKillVoices: 2, minGapKill: 0.05, dodge: 0.85, counter: 0.9, near: 420, crowd: 14, eps: 0.03 } as const;
 const LIGHT_VARIANTS = ['hit_light', 'hit_light_b', 'hit_light_c'] as const, HEAVY_VARIANTS = ['hit_heavy', 'hit_heavy_b'] as const, CRUNCHES = ['kill_crunch_a', 'kill_crunch_b', 'kill_crunch_c'] as const;
 /** B16 UI / progression sounds (art/audio/ui/synth_b16_ui.py). They play on their own bus so the Settings UI slider governs them. */
@@ -868,10 +875,14 @@ export class AbilityAudio {
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.lastEvent) continue;
       this.lastEvent = ev.id;
-      if (s.phase === 'running' && ev.kind === 'kai_dodge') {
+      if (s.phase === 'running' && (ev.kind === 'kai_dodge' || ev.kind === 'hero_dodge')) {
         this.play('perfect_dodge', 'misc', FEEL_MIX.dodge);
         this.eventDuck = { until: this.ctx.currentTime + 0.5, level: 0.6 };
       } else if (s.phase === 'running' && ev.kind === 'kai_counter') this.play('counter_hit', 'hit', FEEL_MIX.counter);
+      else if (s.phase === 'running' && (ev.kind === 'hero_counter' || ev.kind === 'hero_counter_after')) {
+        const [name, gain, rate] = COUNTER_VOICE[s.hero]?.[ev.kind === 'hero_counter' ? 0 : 1] ?? ['counter_hit', 1, 1];
+        this.play(name, 'hit', FEEL_MIX.counter * gain, rate);
+      }
       if (s.phase === 'running' || (s.phase === 'victory' && (ev.kind === 'finisher' || ev.kind === 'kai_finish')))
         this.handle(ev, s.hero === 'kai' ? (s.cast?.form ?? s.sphere?.form ?? s.player.form) : s.player.form === 1 ? 1 : 0, s.hero);
     }

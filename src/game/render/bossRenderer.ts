@@ -1,4 +1,5 @@
 import { drawnByClassic } from './realmWorld';
+import { DANGER, teleBurst, teleCircle, teleCone, teleLane, teleLayers, type TeleLook } from './teleDraw';
 import { applyFlash } from './hitFlash';
 import Phaser from 'phaser';
 import { bossDamageLevel } from './bodyReaction';
@@ -8,7 +9,6 @@ import type { Enemy, GameState } from '../../sim/GameState';
 import { BOSSES, SERAPH, WARDEN } from '../../content/bosses';
 import { groundDy, type BossKind } from '../../content/enemies';
 import { FxPool } from './fxPool';
-import { enemyFxKey } from './enemyRenderer';
 import { vfxKey } from './fxPool';
 import { pickView, type EnemyView } from '../../presentation/rush/enemyMotion';
 import { bossDeathFrame, pickBossFrame, type BossManifest } from '../../presentation/rush/bossMotion';
@@ -57,7 +57,7 @@ export class BossRenderer {
     this.pool = new FxPool(scene, 110);
   }
   /** QA: whether the boss sprite exists, how many telegraph images are in use, pooled fx and crater decals. */
-  stats() { return { boss: this.sprite?.visible ? 1 : 0, tele: this.used, fx: this.pool.count, craters: this.craters.length, ghost: this.ghost ? 1 : 0 }; }
+  stats() { return { boss: this.sprite?.visible ? 1 : 0, tele: this.teles, fx: this.pool.count, craters: this.craters.length, ghost: this.ghost ? 1 : 0 }; }
 
   private pose(s: Phaser.GameObjects.Sprite, k: BossKind, v: EnemyView, frame: number) { return s.setTexture(bossSheetKey(k, v), String(frame)).setFlipX(v === 'east' && this.face < 0); }
   private sheetSprite(k: BossKind) {
@@ -69,7 +69,6 @@ export class BossRenderer {
     this.used++; return i.setTexture(key).setVisible(true).setDepth(TELE_DEPTH).setOrigin(0.5, 0.5).setRotation(0).setScale(1).setAlpha(1).clearTint().setBlendMode(Phaser.BlendModes.NORMAL);
   }
   private texW(key: string) { return this.scene.textures.get(key).getSourceImage().width; }
-  private texH(key: string) { return this.scene.textures.get(key).getSourceImage().height; }
 
   private events(state: GameState, reduced: boolean) {
     for (const ev of state.enemyEvents) {
@@ -291,10 +290,10 @@ export class BossRenderer {
     const running = state.phase === 'running' || state.phase === 'dead' || state.phase === 'victory';
     const dt = running ? Math.min(0.1, dtIn) : 0;
     this.events(state, reduced);
-    this.used = 0;
+    this.used = 0; this.teles = 0;
     const boss = state.enemies.find(e => (e.kind === 'warden' || e.kind === 'seraph') && e.hp > 0) ?? null;
     if (boss && boss.ai) this.drawBoss(state, boss, dt, reduced); else if (this.sprite) { this.sprite.destroy(); this.glow?.destroy(); this.glow = null; this.sprite = null; this.spriteKind = null; this.bossId = 0; this.clearExtras(); }
-    this.drawHazards(state);
+    this.drawHazards(state, reduced);
     for (let i = this.used; i < this.imgs.length; i++) this.imgs[i].setVisible(false);
     if (this.ghost) {
       const g = this.ghost; g.age += dt; const u = g.age / g.life;
@@ -413,58 +412,45 @@ export class BossRenderer {
     // hit feedback on a large body: a short additive brighten over the same frame (a full white fill would erase the silhouette and the telegraph pose)
     if (this.glow) this.pose(this.glow, k, this.view, frame).setVisible(this.flash > 0 && !reduced).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.01).setAlpha(0.28);
     this.drawStates(state, e, spr, frame, dt, reduced, feetY, hover);
-    this.drawAttackTele(state, e, ai, feetY, k);
+    this.drawAttackTele(state, e, ai, feetY, k, reduced);
   }
 
   /** Lines, lanes and rings that are not hazards: they follow the boss's own timeline (aim lock included) so the drawing is what will be fired. */
-  private drawAttackTele(state: GameState, e: Enemy, ai: NonNullable<Enemy['ai']>, feetY: number, k: BossKind) {
+  private drawAttackTele(state: GameState, e: Enemy, ai: NonNullable<Enemy['ai']>, feetY: number, k: BossKind, reduced: boolean) {
     if (e.mode !== 'windup') return;
-    const aim = Math.atan2(e.aimY, e.aimX), atk = ai.atk;
-    const lineKey = enemyFxKey('aimline'), lw = this.texW(lineKey), lh = this.texH(lineKey);
-    const total = (name: string, step: number) => (name === 'rush' ? (step === 0 ? WARDEN.rush.windup * BOSSES.warden.windupScale[ai.phase - 1] : WARDEN.rush.second * BOSSES.warden.windupScale[ai.phase - 1]) : 1);
+    this.teles++; const aim = Math.atan2(e.aimY, e.aimX), atk = ai.atk, T = teleLayers(this.scene), ws = BOSSES[k as 'warden' | 'seraph'].windupScale[ai.phase - 1];
+    const look = (total: number, locked: boolean): TeleLook => ({ c: DANGER, prog: 1 - e.modeT / total, fired: false, flash: 0, clock: state.time, left: locked ? e.modeT : undefined, alpha: locked ? 1 : 0.55, reduced });
     if (k === 'warden' && atk === 'rush') {
-      const tot = total('rush', ai.step), prog = 1 - e.modeT / tot, locked = e.modeT <= tot * (1 - WARDEN.rush.trackFraction), len = WARDEN.rush.speed * WARDEN.rush.strike + e.radius;
-      const lane = this.img(lineKey).setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(feetY)).setRotation(aim).setScale(len / lw, WARDEN.rush.laneWidth / lh).setAlpha((locked ? 0.4 : 0.22) + 0.35 * prog);
-      lane.setDepth(TELE_DEPTH - 0.1);
-      this.img(enemyFxKey('chevron')).setPosition(Math.round(e.x + e.aimX * len), Math.round(feetY + e.aimY * len)).setRotation(aim).setScale(0.55).setAlpha(0.5 + 0.5 * prog);
+      const tot = (ai.step === 0 ? WARDEN.rush.windup : WARDEN.rush.second) * ws, locked = e.modeT <= tot * (1 - WARDEN.rush.trackFraction);
+      teleLane(T, e.x, feetY, aim, WARDEN.rush.speed * WARDEN.rush.strike + e.radius, WARDEN.rush.laneWidth, { ...look(tot, locked), tip: true });
     } else if (k === 'seraph' && (atk === 'volley' || atk === 'blink_volley')) {
-      const n = atk === 'blink_volley' ? SERAPH.blink.count : SERAPH.volley.count[ai.phase - 1], off = ai.step === 1 ? SERAPH.volley.spread / 2 : 0, tot = atk === 'blink_volley' ? SERAPH.blink.volleyWindup : SERAPH.volley.windup * BOSSES.seraph.windupScale[ai.phase - 1];
-      const prog = 1 - e.modeT / tot, locked = ai.step === 1 || atk === 'blink_volley' || e.modeT <= tot * (1 - SERAPH.volley.trackFraction);
-      for (let i = 0; i < n; i++) {
-        const a = aim + (i - (n - 1) / 2) * SERAPH.volley.spread + off;
-        this.img(lineKey).setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(e.y - 10)).setRotation(a).setScale(430 / lw, 0.7).setAlpha(((locked ? 0.35 : 0.2) + 0.5 * prog) * (locked ? 1 : 0.8)).setDepth(TELE_DEPTH - 0.1);
-      }
-    } else if (k === 'seraph' && (atk === 'ring' || atk === 'spiral')) {
-      const tot = (atk === 'ring' ? (ai.step === 0 ? SERAPH.ring.windup * BOSSES.seraph.windupScale[ai.phase - 1] : SERAPH.ring.second) : SERAPH.spiral.windup * BOSSES.seraph.windupScale[ai.phase - 1]), prog = 1 - e.modeT / tot;
-      const cw = this.texW(enemyFxKey('circle-warn')), R = atk === 'ring' ? 150 : 130;
-      this.img(enemyFxKey('circle-warn')).setPosition(Math.round(e.x), Math.round(feetY)).setScale((R * 2) / cw).setAlpha(0.18 + 0.2 * prog);
-      this.img(enemyFxKey('circle-warn')).setPosition(Math.round(e.x), Math.round(feetY)).setScale((R * 2 / cw) * (0.15 + 0.85 * prog)).setAlpha(0.2 + 0.35 * prog);
-      if (atk === 'ring') for (const gc of [ai.gap + 0.7, ai.gap - 0.7, ai.gap + Math.PI]) this.img(enemyFxKey('chevron')).setPosition(Math.round(e.x + Math.cos(gc) * (R + 18)), Math.round(feetY + Math.sin(gc) * (R + 18))).setRotation(gc).setScale(0.45).setAlpha(0.45 + 0.5 * prog).setTint(0xd9ffe8);
-      else for (let a = 0; a < SPIRAL_ARMS; a++) { const an = ai.gap + a * ((Math.PI * 2) / SPIRAL_ARMS); this.img(lineKey).setOrigin(0, 0.5).setPosition(Math.round(e.x), Math.round(e.y - 10)).setRotation(an).setScale(260 / lw, 0.7).setAlpha(0.25 + 0.4 * prog).setDepth(TELE_DEPTH - 0.1); }
+      const n = atk === 'blink_volley' ? SERAPH.blink.count : SERAPH.volley.count[ai.phase - 1], off = ai.step === 1 ? SERAPH.volley.spread / 2 : 0, tot = atk === 'blink_volley' ? SERAPH.blink.volleyWindup : SERAPH.volley.windup * ws;
+      const L = look(tot, ai.step === 1 || atk === 'blink_volley' || e.modeT <= tot * (1 - SERAPH.volley.trackFraction));
+      for (let i = 0; i < n; i++) teleLane(T, e.x, e.y - 10, aim + (i - (n - 1) / 2) * SERAPH.volley.spread + off, 430, VOLLEY_LANE, { ...L, alpha: L.alpha! * 0.85, thin: true, tip: true });
+    } else if (k === 'seraph' && atk === 'ring') {
+      teleBurst(T, e.x, feetY, 150, [ai.gap + 0.7, ai.gap - 0.7, ai.gap + Math.PI], SERAPH.ring.gapHalf, look(ai.step === 0 ? SERAPH.ring.windup * ws : SERAPH.ring.second, true));
+    } else if (k === 'seraph' && atk === 'spiral') {
+      const L = look(SERAPH.spiral.windup * ws, true); teleBurst(T, e.x, feetY, 130, [], 0, L);
+      for (let a = 0; a < SPIRAL_ARMS; a++) teleLane(T, e.x, e.y - 10, ai.gap + a * ((Math.PI * 2) / SPIRAL_ARMS), 260, VOLLEY_LANE, { ...L, alpha: 0.8, thin: true, tip: true });
     }
-    void state;
   }
 
   /** Every pending boss hazard: circle = ring that fills to its edge exactly when it fires; cone = sector filling from the apex; sigil = marker. Edge of the drawing == edge of the hit test (R, plus Kai's foot disc). */
-  private drawHazards(state: GameState) {
+  private drawHazards(state: GameState, reduced: boolean) {
+    const T = teleLayers(this.scene);
     for (const h of state.hazards) {
-      if (h.fired || !drawnByClassic(state, h)) continue;   // B22 hazards (lanes, realm arenas, new bosses) are drawn by the B22 overlay
-      const prog = Math.max(0, Math.min(1, 1 - h.delay / h.total)), late = h.delay < 0.3;
-      if (h.shape === 'circle') {
-        const w = this.texW(enemyFxKey('circle-warn'));
-        this.img(enemyFxKey('circle-warn')).setPosition(Math.round(h.x), Math.round(h.y)).setScale((h.r * 2) / w).setAlpha(0.3 + 0.3 * prog + (late ? 0.2 : 0));
-        this.img(enemyFxKey('circle-warn')).setPosition(Math.round(h.x), Math.round(h.y)).setScale(((h.r * 2) / w) * (0.15 + 0.85 * prog)).setAlpha(0.22 + 0.4 * prog);
-      } else if (h.shape === 'cone') {
-        const w = this.texW(bossFxKey('cone-warn')), s = h.r / w;
-        this.img(bossFxKey('cone-warn')).setOrigin(0, 0.5).setPosition(Math.round(h.x), Math.round(h.y)).setRotation(h.ang).setScale(s).setAlpha(0.22 + 0.22 * prog);
-        this.img(bossFxKey('cone-warn')).setOrigin(0, 0.5).setPosition(Math.round(h.x), Math.round(h.y)).setRotation(h.ang).setScale(s * (0.12 + 0.88 * prog)).setAlpha(0.2 + 0.4 * prog);
-      } else {
+      if (h.fired || h.owner === 0 || !drawnByClassic(state, h)) continue;   // owner 0: the arena's own hazards, drawn by ArenaHazardView; B22 hazards (lanes, realm arenas, new bosses) are drawn by the B22 overlay
+      this.teles++; const prog = Math.max(0, Math.min(1, 1 - h.delay / h.total)), L: TeleLook = { c: DANGER, prog, fired: false, flash: 0, clock: state.time, left: h.delay, reduced };
+      if (h.shape === 'circle') teleCircle(T, h.x, h.y, h.r, L);
+      else if (h.shape === 'cone') teleCone(T, h.x, h.y, h.ang, h.arc, h.r, L);
+      else {
         const w = this.texW(bossFxKey('blink-sigil'));
         this.img(bossFxKey('blink-sigil')).setPosition(Math.round(h.x), Math.round(h.y)).setScale(((h.r * 2) / w) * (1.7 - 0.7 * prog)).setAlpha(0.35 + 0.5 * prog);
       }
     }
   }
 
+  private teles = 0;
   private clearExtras() { for (const o of [this.phaseGlow, this.exposedGlow, this.halo, this.coreCrack, ...this.orbit]) o?.destroy(); this.coreCrack = null; this.phaseGlow = this.exposedGlow = null; this.halo = null; this.orbit = []; this.introMarks.clear(); }
   destroy() {
     this.clearExtras();
@@ -472,5 +458,5 @@ export class BossRenderer {
     this.imgs.length = 0; this.craters.length = 0; this.sprite = null; this.ghost = null; this.pool.destroy();
   }
 }
-const SPIRAL_ARMS = SERAPH.spiral.arms;
+const SPIRAL_ARMS = SERAPH.spiral.arms, VOLLEY_LANE = 18;
 

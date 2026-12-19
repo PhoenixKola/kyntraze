@@ -12,7 +12,7 @@ import { finisherFor, formKey } from '../../presentation/rush/edgePalette';
 import { bossDamageLevel } from './bodyReaction';
 import { slotPlayer } from '../../sim/CoopSystem';
 import { grayKey } from './vexTint';
-import { teleCircle, teleCone, teleLane } from './teleDraw';
+import { DANGER, hotOf, teleCircle, teleCone, teleLane, teleLayers } from './teleDraw';
 import { ODY_PROP_INDEX, odyTex } from '../../odyssey/assets';
 import { TE_HEROES } from './te/stage';
 const TE_B22: ReadonlySet<string> = new Set(['mark', 'seal_blast', 'sever', 'parry']);
@@ -145,6 +145,7 @@ export class B22Overlay {
     ag.clear();
     fg.clear();
     // ---- hazards (every shape the sim can resolve)
+    const T = teleLayers(this.scene);
     for (const h of s.hazards) {
       if (drawnByClassic(s, h)) continue;
       const prog = Math.max(0, Math.min(1, 1 - h.delay / Math.max(0.01, h.total))),
@@ -153,10 +154,10 @@ export class B22Overlay {
         flash = h.fired ? Math.max(0, live ? 1 : h.ttl / 0.45) : 0;
       const dmgless = h.damage <= 0 && !h.tag.startsWith('well') && !h.tag.startsWith('husk');
       if (h.fired && !live && flash <= 0) continue;
-      const look = { c, prog, fired: h.fired, flash, clock: this.clock, reduced };
+      const look = { c, prog, fired: h.fired, flash, clock: this.clock, reduced, left: h.delay, harmless: dmgless };
       if (h.shape === 'circle' || h.shape === 'sigil') {
         const r = h.r;
-        teleCircle(hg, hag, h.x, h.y, r, look);
+        teleCircle(T, h.x, h.y, r, look);
         if (h.echo && !h.fired) {
           hag.lineStyle(2, c, 0.85);
           for (let k = 0; k < 16; k += 2)
@@ -190,9 +191,9 @@ export class B22Overlay {
               )
               .strokePath();
         }
-      } else if (h.shape === 'cone') teleCone(hg, hag, h.x, h.y, h.ang, h.arc, h.r, look);
-      else if (h.shape === 'lane') teleLane(hg, hag, h.x, h.y, h.ang, h.r, h.w ?? 40, look);
-      else if (h.shape === 'rect') teleLane(hg, hag, h.x - (h.w ?? 0) / 2, h.y, 0, h.w ?? 0, h.h ?? 0, look, false);
+      } else if (h.shape === 'cone') teleCone(T, h.x, h.y, h.ang, h.arc, h.r, look);
+      else if (h.shape === 'lane') teleLane(T, h.x, h.y, h.ang, h.r, h.w ?? 40, look);
+      else if (h.shape === 'rect') teleLane(T, h.x - (h.w ?? 0) / 2, h.y, 0, h.w ?? 0, h.h ?? 0, look, false);
     }
     // ---- zones, scheduled effects, marks (authoritative state; drawn for every arena)
     const gz = s.hero === 'vex' && s.player.form === 2,
@@ -822,7 +823,7 @@ export class B22Overlay {
         this.boss(g, e, ac, flash);
     }
     if (tele) {
-      g0.lineStyle(2, 0xffffff, 0.5 + 0.4 * Math.sin(this.clock * 18));
+      g0.lineStyle(2.5, hotOf(DANGER), 0.6 + 0.3 * Math.sin(this.clock * 18));
       g0.strokeCircle(e.x, fy - r * 0.3, r * 1.5);
     }
     if (k !== 'halo_sigil' && !def) {

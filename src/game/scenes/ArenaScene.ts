@@ -37,6 +37,7 @@ import { loadClassicSet, loadOdysseyShared } from '../render/odysseyWorld';
 import { spawnEvent } from '../../sim/LivingFractures';
 import { LightLayer } from '../render/lightLayer';
 import { WorldFeel } from '../render/worldFeel';
+import { DodgeFx } from '../render/dodgeFx';
 import { EvoFx } from '../render/evoFx';
 import type { InputState } from '../../sim/GameState';
 import { DebugOverlay } from '../render/debugOverlay';
@@ -83,7 +84,7 @@ export class ArenaScene extends Phaser.Scene {
     void this.audio?.unlock();
   };
   private hitstopLeft = 0;
-  /** a short presentation slow-motion (Kai's perfect dodge, the ultimate's release): solo local runs only, the sim just receives scaled ticks */ private slowLeft = 0;
+  /** a short presentation slow-motion (a perfect dodge, the ultimate's release): solo local runs only, the sim just receives scaled ticks */ private slowLeft = 0;
   private slowK = 1;
   private slowCur = 0;
   private ultCur = 0;
@@ -424,6 +425,7 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
     (this.maFx ??= new MasteryFx(this)).update(s, this.reduced, this.audio, Math.min(0.05, delta / 1000), this.entityRenderer.heroSprite);
+    (this.dodgeFx ??= new DodgeFx(this)).update(s, Math.min(0.05, (this.slowLeft > 0 ? simDelta : delta) / 1000), this.reduced, this.entityRenderer.heroSprite);
     if (s.phase === 'dead' && this.entityRenderer.deathPresented()) this.bridge.markDeathShown();
     const hp = this.entityRenderer.debugPose(),
       k0 = formKey(s.hero, s.player.form) ?? (s.hero === 'kai' && s.hx.kk?.surge ? 'surge' : null);
@@ -475,7 +477,7 @@ export class ArenaScene extends Phaser.Scene {
     this.lfLayer?.update(s, s.phase === 'running' ? delta / 1000 : 0, this.reduced);
     this.props?.update(s, this.time.now / 1000);
     this.ambience?.update(this.time.now / 1000, this.reduced);
-    this.hazardView?.sync(s, s.phase === 'running' ? delta / 1000 : 0);
+    this.hazardView?.sync(s, s.phase === 'running' ? delta / 1000 : 0, this.reduced);
     this.marks?.update(s, delta / 1000, this.reduced);
     this.floorLights?.update(s, delta / 1000, this.reduced);
     this.evoFx?.update(s, delta / 1000, this.reduced);
@@ -519,13 +521,14 @@ export class ArenaScene extends Phaser.Scene {
   }
   private maFx: MasteryFx | null = null;
   worldFeel: WorldFeel | null = null;
-  /** Kai's perfect dodge drops the world to a crawl for a beat; the ultimate's release holds a heavier freeze. Never online or in co-op (one shared clock). */
+  private dodgeFx: DodgeFx | null = null;
+  /** A perfect dodge drops the world to a crawl for a beat; the ultimate's release holds a heavier freeze. Never online or in co-op (one shared clock). */
   private watchSlowmo(s: Simulation['state']) {
     for (const ev of s.abilityEvents) {
       if (ev.id <= this.slowCur) continue;
       this.slowCur = ev.id;
       if (s.party || this.simulation instanceof RemoteSimulation || s.phase !== 'running') continue;
-      if (ev.kind === 'kai_dodge') {
+      if (ev.kind === 'kai_dodge' || ev.kind === 'hero_dodge') {
         this.slowLeft = Math.max(this.slowLeft, SLOWMO.dodgeMs);
         this.slowK = SLOWMO.dodgeK;
       }
@@ -659,6 +662,8 @@ export class ArenaScene extends Phaser.Scene {
     this.controller?.destroy();
     this.maFx?.destroy();
     this.maFx = null;
+    this.dodgeFx?.destroy();
+    this.dodgeFx = null;
     this.entityRenderer?.destroy();
     this.partnerRenderer?.destroy();
     this.partnerRenderer = null;
