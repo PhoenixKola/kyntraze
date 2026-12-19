@@ -8,6 +8,8 @@ import { FxPool, vfxKey } from './fxPool';
 import { b14Key } from './b14fx';
 import { b21Key } from './b21Assets';
 import { attackPose, reactionFor, reactionPose, type ReactKind, type Reaction } from './bodyReaction';
+import { MOTION_KINDS, enemyMotionKey, enemyMotionManifestKey, pickMotionFrame, pickView, type EnemyMotionManifest, type EnemyView } from '../../presentation/rush/enemyMotion';
+export * from '../../presentation/rush/enemyMotion';
 
 /** B07 enemy art: ImageGen sheets (8 frames: move x4, windup, release, hurt, death; east-facing, mirrored for west) cut by scripts/build-enemy-art.py. */
 export const ENEMY_FX_NAMES = ['aimline', 'chevron', 'bolt', 'bolt-hit', 'death-burst', 'hit-spark', 'circle-warn', 'circle-slam'] as const;
@@ -37,7 +39,10 @@ const GHOST_CAP = 24;
 
 const BOLT_LOOK = { bolt: { key: 'bolt', w: 51 }, orb: { key: 'orb-bolt', w: 30 }, prism: { key: 'prism-bolt', w: 34 } } as const;
 const boltKey = (k: keyof typeof BOLT_LOOK) => (k === 'bolt' ? enemyFxKey('bolt') : `boss-fx-${BOLT_LOOK[k].key}`);
-interface Track { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
+/** view / smoothed travel velocity / last position / seconds in the current mode drive the motion-sheet pose */
+interface Motion { view: EnemyView; vx: number; vy: number; lx: number; ly: number; modeAge: number }
+const motion0 = (e: Enemy): Motion => ({ view: 'east', vx: 0, vy: 0, lx: e.x, ly: e.y, modeAge: 0 });
+interface Track extends Motion { t: number; face: 1 | -1; hp: number; hurt: number; flash: number; flashGap: number; flashK: number; tele: Phaser.GameObjects.Image | null; tele2: Phaser.GameObjects.Image | null; recoverT: number; fan: Phaser.GameObjects.Image[]; aura: Phaser.GameObjects.Image | null; glyph: Phaser.GameObjects.Image | null; react: Reaction | null; reactT: number; rx: number; ry: number; prevMode: string }
 interface Ghost { spr: Phaser.GameObjects.Sprite; age: number; baseY: number; strip?: boolean; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
 /** Rush feel pass: how a body leaves. Heavy killing blows launch it (arc, spin, one bounce); a share of ordinary kills dissolve upward instead of playing the authored strip, so a crowd never dies the same way twice. */
 export const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
@@ -48,6 +53,7 @@ export const CHAMPION_SCALE = 1.45;
 
 export class EnemyRenderer {
   private readonly manifests = {} as Record<EnemyKind, EnemyManifest>;
+  private readonly motion = new Map<string, EnemyMotionManifest>();
   private readonly sprites = new Map<number, Phaser.GameObjects.Sprite>();
   private readonly tracks = new Map<number, Track>();
   private readonly bolts = new Map<number, Phaser.GameObjects.Image>();
@@ -62,6 +68,7 @@ export class EnemyRenderer {
 
   constructor(private readonly scene: Phaser.Scene) {
     for (const k of ENEMY_KINDS) this.manifests[k] = scene.cache.json.get(enemyManifestKey(k)) as EnemyManifest;
+    for (const k of MOTION_KINDS) { const mm = scene.cache.json.get(enemyMotionManifestKey(k)) as EnemyMotionManifest | undefined; if (mm?.frame_width && scene.textures.exists(enemyMotionKey(k))) this.motion.set(k, mm); }
     this.pool = new FxPool(scene, 70);
     this.floor = scene.add.graphics().setDepth(5.5);
   }
@@ -69,6 +76,7 @@ export class EnemyRenderer {
   stats() { return { sprites: this.sprites.size, bolts: this.bolts.size, ghosts: this.ghosts.length, fx: this.pool.count, tele: [...this.tracks.values()].filter(t => t.tele).length }; }
 
   private newSprite(kind: EnemyKind) {
+    const mm = this.motion.get(kind); if (mm) return this.scene.add.sprite(0, 0, enemyMotionKey(kind), mm.clips.idle[0]).setOrigin(mm.origin_px[0] / mm.frame_width, mm.origin_px[1] / mm.frame_height).setScale(SCALE);
     const m = this.manifests[kind];
     return this.scene.add.sprite(0, 0, enemySheetKey(kind), 0).setOrigin(m.origin_px[0] / m.frame_width, m.origin_px[1] / m.frame_height).setScale(SCALE);
   }
@@ -158,7 +166,7 @@ export class EnemyRenderer {
       if (e.hp <= 0 || isBoss(e.kind) || isRealmKind(e.kind)) continue; live.add(e.id);
       const def = ENEMIES[e.kind as EnemyKind], m = this.manifests[e.kind as EnemyKind];
       let spr = this.sprites.get(e.id), tr = this.tracks.get(e.id);
-      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, flashGap: 0, flashK: 0, tele: null, tele2: null, recoverT: 0, fan: [], aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
+      if (!spr || !tr) { spr = this.newSprite(e.kind as EnemyKind); this.sprites.set(e.id, spr); tr = { ...motion0(e), t: e.id * 0.137, face: p.x >= e.x ? 1 : -1, hp: e.hp, hurt: 0, flash: 0, flashGap: 0, flashK: 0, tele: null, tele2: null, recoverT: 0, fan: [], aura: null, glyph: null, react: null, reactT: 9, rx: 0, ry: 0, prevMode: e.mode }; this.tracks.set(e.id, tr); }
       tr.t += dt;
       const pm = this.prevMode.get(e.id); if (pm === undefined) this.arrive(e, def, reduced); else if (pm !== e.mode && def.shield) this.shieldState(e, tr.face, e.mode === 'recover', reduced); this.prevMode.set(e.id, e.mode);
       if (e.hp < tr.hp) {
@@ -166,6 +174,7 @@ export class EnemyRenderer {
         const away = Math.hypot(e.x - p.x, e.y - p.y) || 1, broke = !!def.shield && e.mode === 'recover' && tr.prevMode !== 'recover';
         tr.react = reactionFor(e.kind as ReactKind, (tr.hp - e.hp) / e.maxHp, { heavy: (tr.hp - e.hp) / e.maxHp > 0.18, broke }); tr.reactT = 0; tr.rx = (e.x - p.x) / away; tr.ry = (e.y - p.y) / away;
       }
+      if (tr.prevMode !== e.mode) tr.modeAge = 0; else tr.modeAge += dt;
       tr.hp = e.hp; tr.prevMode = e.mode; tr.reactT += dt;
       const pose = tr.react ? reactionPose(tr.react, tr.reactT) : { off: 0, tilt: 0, sq: 0 };
       tr.hurt = Math.max(0, tr.hurt - dt); tickFlash(tr, dt);
@@ -174,15 +183,23 @@ export class EnemyRenderer {
       if (Math.abs(fx) > (e.mode === 'move' ? 8 : 0.15)) tr.face = fx >= 0 ? 1 : -1;
       this.lastFace.set(e.id, tr.face);
       // frame choice: telegraph and release poses are the authored attack frames; hurt interrupts the walk only
-      let frame: number; const prog = e.mode === 'windup' ? 1 - e.modeT / def.attack.windup : 0;
-      if (e.mode === 'windup') frame = FRAME.windup;
+      let frame: number; const prog = e.mode === 'windup' ? 1 - e.modeT / def.attack.windup : 0, mm = this.motion.get(e.kind);
+      if (dt > 0) { const k = 1 - Math.exp(-dt * 8); tr.vx += ((e.x - tr.lx) / dt - tr.vx) * k; tr.vy += ((e.y - tr.ly) / dt - tr.vy) * k; } tr.lx = e.x; tr.ly = e.y;
+      const moving = Math.hypot(tr.vx, tr.vy) > 6;
+      if (mm) {
+        const aim = e.mode !== 'move' && e.mode !== 'recover';
+        tr.view = pickView(tr.view, aim ? e.aimX : moving ? tr.vx : 0, aim ? e.aimY : moving ? tr.vy : 0);
+        frame = mm.views.indexOf(tr.view) * mm.frames_per_view + pickMotionFrame(mm, { mode: e.mode, windupProg: prog, modeAge: tr.modeAge, recoverU: e.mode === 'recover' ? 1 - e.modeT / Math.max(0.05, def.attack.recover) : 0, hurt: e.mode === 'recover' ? 0 : tr.hurt, hurtPose: HURT_POSE, walkT: tr.t, speedK: Math.min(1.7, Math.max(0.6, e.speed / def.moveSpeed)), moving });
+        if (spr.texture.key !== enemyMotionKey(e.kind)) spr.setTexture(enemyMotionKey(e.kind)).setOrigin(mm.origin_px[0] / mm.frame_width, mm.origin_px[1] / mm.frame_height);
+      }
+      else if (e.mode === 'windup') frame = FRAME.windup;
       else if (e.mode === 'strike') frame = FRAME.strike;
       else if (e.mode === 'recover' && (e.kind === 'bruiser' || def.caster) && e.modeT > def.attack.recover * 0.45) frame = FRAME.strike;
       else if (tr.hurt > 0 && e.mode !== 'recover') frame = FRAME.hurt;
       else frame = Math.floor(tr.t * m.fps * Math.min(1.7, Math.max(0.6, e.speed / def.moveSpeed))) % 4;
       spr.setFrame(frame).setFlipX(tr.face < 0);
       const lu = e.lift ? Math.min(1, Math.max(0, (tickOf(state.time) - e.lift.t0) / MR.liftTicks)) : -1;   // B69 Mastery launch: the body arcs up and back down over the sim's lift window; gameplay stays on the ground
-      const hover = (def.caster ? -9 - Math.sin(tr.t * 4 + e.id) * 3 : 0) - (lu >= 0 ? 4 * lu * (1 - lu) * MR.liftHeight : 0);
+      const hover = (def.caster ? -9 - Math.sin(tr.t * 4 + e.id) * (mm ? 1.5 : 3) : 0) - (lu >= 0 ? 4 * lu * (1 - lu) * MR.liftHeight : 0);
       const shake = e.mode === 'windup' && e.kind === 'bruiser' ? Math.sin(tr.t * 60) * (0.8 + prog * 1.6) : 0;
       const lean = e.mode === 'windup' && e.kind !== 'bruiser' ? prog * 2 : 0;
       const feetY = e.y + groundDy(def.radius), act = attackPose(e.kind, e.mode, prog, e.mode === 'recover' ? e.modeT / Math.max(0.05, def.attack.recover) : 0);

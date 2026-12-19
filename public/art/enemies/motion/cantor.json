@@ -1,0 +1,61 @@
+{
+ "schema": "kyntraze.enemy-motion/1",
+ "enemy": "cantor",
+ "frame_width": 218,
+ "frame_height": 170,
+ "origin_px": [
+  109,
+  166
+ ],
+ "columns": 8,
+ "frames_per_view": 16,
+ "views": [
+  "east",
+  "south",
+  "north"
+ ],
+ "fps": 10,
+ "clips": {
+  "move": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "windup": [
+   8,
+   9
+  ],
+  "strike": [
+   10,
+   11
+  ],
+  "recover": [
+   12
+  ],
+  "hurt": [
+   13,
+   14
+  ],
+  "idle": [
+   15
+  ]
+ },
+ "facing": "east mirrored for west; south toward the camera; north away",
+ "events": {
+  "telegraph_frame": 9,
+  "release_frame": 10,
+  "hurt_frame": 13
+ },
+ "walk_height": 144,
+ "b07_frame_height": 153,
+ "source": [
+  "art/enemies/motion/cantor-east.png",
+  "art/enemies/motion/cantor-south.png",
+  "art/enemies/motion/cantor-north.png"
+ ]
+}

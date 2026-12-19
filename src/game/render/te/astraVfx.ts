@@ -143,6 +143,24 @@ export class AstraVfx {
         if (f === 2) st.fx('f2_crown', x, y + GY, { w: R * 1.15, w1: R * 0.2, life: 0.2, ground: true, add: false, a: 0.9 });
         this.flash(x, y + GY, R, RING[f], 0.5, 3.2, true); this.director.request('finisher', red); st.shake(0.0062, red); break;
       }
+      case EV.volley: if (tx !== undefined && ty !== undefined) {   // the blades leave her hands: a small crescent flare pointed at the real first target
+        const f = pf, al = Math.atan2(ty - y, tx - x), hx = c.feetX + Math.cos(al) * 16, hy = c.feetY - c.H * 0.55 + Math.sin(al) * 10;
+        st.fx(BURST[f], hx, hy, { w: 8, w1: 24, life: 0.1, rot: al, a: 0.7 }); if (!red) this.cres(f, hx, hy, al, 22, 0.55, DEPTH.over, true); break;
+      }
+      case EV.orbit_start: { const f = pf, R = a?.orbit?.r ?? 70; st.fx(f === 1 ? 'f1_annulus' : RINGP[f], x, y + GY, { w: R * 0.6, w1: R * 2.1, life: 0.3, ground: true, a: 0.75 }); st.fx(BURST[f], c.feetX, c.feetY - c.H * 0.55, { w: 14, w1: 52, life: 0.2, a: 0.7 }); this.flash(x, y + GY, R, RING[f], 0.26, 1.6); break; }   // the blades unfurl out to the real orbit
+      case EV.horizon_cast: { const f = pf, r = n || 150; st.fx(RINGP[f], x, y + GY, { w: r * 2.5, w1: r * 2.02, life: 0.32, ground: true, a: 0.7 }); st.fx(BURST[f], x, y + BODY, { w: 40, w1: 12, life: 0.3, a: 0.6 }); this.flash(x, y + GY, r, RING[f], 0.3, 1.8, true); break; }   // the well folds in onto its true reach
+      case EV.verdict_cast: { const f = Math.max(1, Math.min(2, n)), R = S.verdictR(f); st.fx(RINGP[f], x, y + GY, { w: R * 2.4, w1: R * 2.02, life: 0.36, ground: true, a: 0.6 }); this.director.request('common', red); break; }
+      case EV.verdict_pull: { const f = Math.max(1, Math.min(2, n)), R = S.verdictR(f); st.fx(f === 2 ? 'f2_ring' : 'f1_annulus', x, y + GY, { w: R * 2.04, w1: R * 1.5, life: 0.24, ground: true, a: 0.7 }); st.shake(0.0014, red); break; }   // the pull takes hold: the rim draws inward once
+      case EV.fly_start: { const f = pf; st.fx(FRONT[f], x, y + GY, { w: 30, w1: 120, life: 0.34, ground: true, a: 0.6 }); st.fx(COLUMN[f], x, y + GY, { w: 30, w1: 40, life: 0.3, oy: 0.96, a: 0.45 }); st.shake(0.0012, red); break; }   // a gravity push off the floor
+      case EV.fly_land: {   // the landing answers its weight: a soft settle ring, or (dive slam) a fracture and a gravity front out to the real reach
+        const f = (n >> 1) & 3, slam = (n & 1) === 1, hits = n >> 4, r = slam ? 130 : 60;
+        st.fx(slam ? FRONT[Math.min(2, f)] : RINGP[Math.min(2, f)], x, y + GY, { w: r * 0.4, w1: r * 2.02, life: slam ? 0.4 : 0.26, ground: true, a: slam ? 0.85 : 0.5 });
+        if (slam) { st.fx(FRACT[Math.min(2, f)], x, y + GY, { w: r * 1.6, life: 1.0, ground: true, add: false, a: 0.7, fadeIn: 0.04, tint: FRACT_TINT[Math.min(2, f)] }); this.flash(x, y + GY, r, RING[Math.min(2, f)], 0.34, 2.6, true); this.director.request(hits ? 'heavy' : 'common', red); st.shake(0.003, red); }
+        break;
+      }
+      case EV.ult_lift: { const f = f2, R = S.ultR(f); st.fx(COLUMN[f], x, y + GY, { w: 40, w1: 60, life: 0.5, oy: 0.96, a: 0.7 }); st.fx(RINGP[f], x, y + GY, { w: R * 2.02, w1: R * 1.6, life: 0.3, ground: true, a: 0.7 }); this.flash(x, y + GY, R, RING[f], 0.3, 2.2); st.shake(0.0024, red); break; }   // every foe in reach leaves the floor at once
+      case EV.coil_pulse: { const f = Math.min(2, (n >> 8) & 3); st.fx(RINGP[f], x, y + GY, { w: 40, w1: 150, life: 0.32, ground: true, a: 0.55 }); break; }   // Orvath's coil tightens
+      case EV.od_end: { const f = pf; st.fx(FRONT[f], x, y + GY, { w: 60, w1: 240, life: 0.45, ground: true, a: 0.5 }); this.flash(x, y + GY, 110, RING[f], 0.4, 1.8); break; }   // Overdrive releases: the held mass lets go outward
       default: break;
     }
   }

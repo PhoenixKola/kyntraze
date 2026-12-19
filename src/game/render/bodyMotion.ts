@@ -1,6 +1,6 @@
 import type { CharacterId } from '../../characters/catalog';
 /** B21.1: runtime body motion for the eight hero states. Critically-damped springs turn the real velocity, dash, cast and hurt state into a small lean / squash / hover offset applied around the feet (the sprite origin), so starts, stops, turns, landings and hits carry weight in every facing without touching the authored sheets. Presentation only. */
-export type MotionStyle = 'kai' | 'flare' | 'comet' | 'still' | 'ren' | 'ren_asc' | 'ren_ecl' | 'sora' | 'sora_sov' | 'sora_ser' | 'vex' | 'vex_rift' | 'vex_void';
+export type MotionStyle = 'kai' | 'flare' | 'comet' | 'still' | 'ren' | 'ren_asc' | 'ren_ecl' | 'sora' | 'sora_sov' | 'sora_ser' | 'vex' | 'vex_rift' | 'vex_void' | 'astra' | 'astra_dom' | 'astra_emp';
 export interface Signature {
   lean: number; leanSpring: number; squash: number; bob: number; bobHz: number; hover: number; breathe: number; stopKick: number;
   /** B54 (all optional, presentation only): standing posture (shorter and wider about the feet), forward pitch at rest, asymmetric idle sway (rad, Hz), and the body's answer to each automatic strike: hip twist (rad) and forward lunge stretch */
@@ -24,9 +24,13 @@ export const SIGNATURE: Record<MotionStyle, Signature> = {
   vex_rift: { lean: 0.05,  leanSpring: 20, squash: 0.9,  bob: 0.5, bobHz: 9,   hover: 0,   breathe: 0.009, stopKick: 0.9 },
   vex_void: { lean: 0.022, leanSpring: 9,  squash: 0.45, bob: 0.2, bobHz: 6,   hover: 0,   breathe: 0.008, stopKick: 0.3 },
   sora_sov: { lean: 0.03,  leanSpring: 8,  squash: 0.4,  bob: 0,   bobHz: 0,   hover: 0,   breathe: 0.007, stopKick: 0.2 },
+  /** Astra: planted and poised (never hovering at rest), a measured stride with heavy stops; Dominion adds a slow orbital sway, the Empress a weighted, pressing stance whose strikes drive down through the hips */
+  astra:     { lean: 0.03,  leanSpring: 13, squash: 0.75, bob: 0.6, bobHz: 8,   hover: 0,   breathe: 0.009, stopKick: 0.9, twist: 0.02, lunge: 0.45 },
+  astra_dom: { lean: 0.04,  leanSpring: 15, squash: 0.85, bob: 0.5, bobHz: 8.5, hover: 0,   breathe: 0.01,  stopKick: 1.0, sway: 0.008, swayHz: 0.33, twist: 0.028, lunge: 0.55 },
+  astra_emp: { lean: 0.045, leanSpring: 11, squash: 1.2,  bob: 0.7, bobHz: 7,   hover: 0,   breathe: 0.012, stopKick: 1.4, crouch: 0.03, sway: 0.01, swayHz: 0.42, twist: 0.04, lunge: 0.8 },
 };
 export const styleFor = (hero: CharacterId, form: number): MotionStyle =>
-  hero === 'vex' ? (form === 2 ? 'vex_void' : form === 1 ? 'vex_rift' : 'vex') : hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : 'kai') : hero === 'ren' ? (form >= 2 ? 'ren_ecl' : form ? 'ren_asc' : 'ren') : (form >= 2 ? 'sora_ser' : form ? 'sora_sov' : 'sora');
+  hero === 'vex' ? (form === 2 ? 'vex_void' : form === 1 ? 'vex_rift' : 'vex') : hero === 'kai' ? (form === 1 ? 'flare' : form === 2 ? 'comet' : form === 3 ? 'still' : 'kai') : hero === 'ren' ? (form >= 2 ? 'ren_ecl' : form ? 'ren_asc' : 'ren') : hero === 'astra' ? (form >= 2 ? 'astra_emp' : form ? 'astra_dom' : 'astra') : (form >= 2 ? 'sora_ser' : form ? 'sora_sov' : 'sora');
 
 export interface MotionIn { dt: number; style: MotionStyle; vx: number; vy: number; maxSpeed: number; dashing: boolean; dashDx: number; dashDy: number; casting: boolean; released: boolean; hurt: boolean; hurtDir: number; alive: boolean; frozen: boolean; reduced: boolean; /** B54: counts automatic strike beats started by the renderer; each new value is one beat */ strikeBeat?: number; /** B54: -1 west, 1 east, 0 north or south */ facing?: number; /** B54: true while the hero is in legal flight (takeoff stretches, landing squashes) */ flying?: boolean }
 export interface MotionOut { rot: number; sx: number; sy: number; dy: number }

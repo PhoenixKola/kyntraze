@@ -36,6 +36,7 @@ import { OdysseyLayer } from '../render/odysseyLayer';
 import { loadClassicSet, loadOdysseyShared } from '../render/odysseyWorld';
 import { spawnEvent } from '../../sim/LivingFractures';
 import { LightLayer } from '../render/lightLayer';
+import { WorldFeel } from '../render/worldFeel';
 import { EvoFx } from '../render/evoFx';
 import type { InputState } from '../../sim/GameState';
 import { DebugOverlay } from '../render/debugOverlay';
@@ -79,7 +80,7 @@ export class ArenaScene extends Phaser.Scene {
     this.time.delayedCall(1500, () => { const later = (this.registry.get(P03_DEFERRED) ?? []) as [string, string][]; let queued = 0; for (const [k, u] of later) if (!this.textures.exists(k)) { this.load.image(k, u); queued++; } if (queued) this.load.start(); });   // after the first frames, so decoding never delays the HUD
     this.createArena();
     this.entityRenderer = new EntityRenderer(this);
-    this.fx = new EffectsRenderer(this); this.readout = new CombatReadout(this); this.fams = new FamiliarLayer(this);
+    this.fx = new EffectsRenderer(this); this.worldFeel = new WorldFeel(this); this.readout = new CombatReadout(this); this.fams = new FamiliarLayer(this);
     this.controller = new InputController(() => this.bridge.togglePause(), () => { if (this.bridge.getSettings().pauseOnBlur) this.bridge.pause(); }, () => this.bridge.pause());
     { const hp = this.bridge.getPartner(); if (hp) { const sv = loadSave(); this.simulation.joinPartner({ ...NO_CONFIG, hero: hp, ...progressConfig(sv, hp), ...(this.simulation.state.plan.bondArts ? { bondArt: artFor(hp) ?? undefined } : {}) }, 'local', ['P1', 'P2']); this.controller.coop = true; } }
     this.bridge.bind(this.simulation); this.bridge.setInjector(code => this.controller?.inject(code));
@@ -163,14 +164,14 @@ export class ArenaScene extends Phaser.Scene {
       if (this.victoryClock > VICTORY_RESULTS_MS) this.bridge.markVictoryShown();
     } else this.victoryClock = -1;
     this.debug?.draw(s);
-    this.fx.render(s, this.reduced); this.readout?.update(s, s.phase === 'running' && simDelta > 0 ? delta / 1000 : 0, this.reduced);
+    this.fx.render(s, this.reduced); this.worldFeel?.update(s, Math.min(0.05, (simDelta === 0 && s.phase === 'running' ? 0 : delta) / 1000), this.reduced, twoFighters || this.splitOn); this.readout?.update(s, s.phase === 'running' && simDelta > 0 ? delta / 1000 : 0, this.reduced);
     this.audio?.setMuted(this.bridge.getSettings().mute); this.audio?.sync(s);
     this.publishClock += delta;
     if (twoFighters && !this.calmed) { this.calmed = true; const cam = this.cameras.main, orig = cam.shake.bind(cam); cam.shake = ((ms?: number, k?: number | Phaser.Math.Vector2, force?: boolean) => orig(Math.min(ms ?? 100, 90), typeof k === 'number' ? Math.min(k * 0.3, 0.0012) : k, force)) as typeof cam.shake; }   // co-op: two fighters' hits stack into constant shaking, so every camera shake is softened
     const sig = s.phase === 'upgrade' ? this.bridge.offerSignature() : '';
     if (((s.phase === 'running' || s.phase === 'odyssey') && this.publishClock >= 100) || this.bridge.snapshot().phase !== s.phase || (s.phase === 'upgrade' && sig !== this.offerSig)) { this.publishClock = 0; this.offerSig = sig; this.bridge.publish(); }
   }
-  private maFx: MasteryFx | null = null;
+  private maFx: MasteryFx | null = null; worldFeel: WorldFeel | null = null;
   /** Kai's perfect dodge drops the world to a crawl for a beat; the ultimate's release holds a heavier freeze. Never online or in co-op (one shared clock). */
   private watchSlowmo(s: Simulation['state']) {
     for (const ev of s.abilityEvents) {
@@ -224,7 +225,7 @@ export class ArenaScene extends Phaser.Scene {
     }
   }
   private dispose() {
-    if (this.disposed) return; this.disposed = true; this.scale.off(Phaser.Scale.Events.RESIZE);
+    if (this.disposed) return; this.disposed = true; this.scale.off(Phaser.Scale.Events.RESIZE); this.worldFeel?.destroy(); this.worldFeel = null;
     this.bridge.setInjector(null);   // the bridge outlives the run (App keeps it until the next one): its injector must not keep this scene and its game alive
     this.events.off('b21-cue', this.onCue); window.removeEventListener('keydown', this.unlockAudio); window.removeEventListener('pointerdown', this.unlockAudio); this.audio?.dispose();
     this.controller?.destroy(); this.maFx?.destroy(); this.maFx = null; this.entityRenderer?.destroy(); this.partnerRenderer?.destroy(); this.partnerRenderer = null; this.fx?.destroy(); this.fams?.destroy(); this.readout?.destroy(); this.presentation?.destroy(); this.debug?.destroy(); this.props?.destroy(); this.realmProps?.destroy(); this.oLayer?.destroy(); this.floorImg = null; this.b22?.destroy(); this.lfLayer?.destroy(); this.ambience?.destroy(); this.hazardView?.destroy(); this.marks?.destroy(); this.floorLights?.destroy(); this.evoFx?.destroy(); this.bridge.unbind();

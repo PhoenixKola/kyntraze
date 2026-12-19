@@ -24,6 +24,10 @@ export const HAIR_STYLE: Record<MotionStyle, HairStyle> = {
   vex:      { idle: 1.1, hz: 0.4, follow: 2.8, k: 66, zeta: 0.46, max: 3.4, kick: 1.7, low: 0.75, ramp: 0.9 },
   vex_rift: { idle: 1.6, hz: 0.55, follow: 3.4, k: 90, zeta: 0.34, max: 4.2, kick: 2.4, low: 0.75, ramp: 0.8 },
   vex_void: { idle: 2.8, hz: 0.3, follow: 4.6, k: 22, zeta: 0.24, max: 6.0, kick: 2.2, low: 1.9, ramp: 1.3 },
+  // Astra's sway is baked into her sheets (rig/sway.py) and she has no hair anchors, so these only matter if anchors are ever added
+  astra:     { idle: 1.0, hz: 0.4, follow: 2.6, k: 70, zeta: 0.45, max: 3.2, kick: 1.6, low: 0.8, ramp: 0.9 },
+  astra_dom: { idle: 1.4, hz: 0.36, follow: 3.0, k: 50, zeta: 0.35, max: 4.0, kick: 1.8, low: 0.9, ramp: 1.0 },
+  astra_emp: { idle: 1.6, hz: 0.32, follow: 3.2, k: 40, zeta: 0.3, max: 4.4, kick: 2.0, low: 1.0, ramp: 1.0 },
 };
 
 /** Second-order spring on both axes. Semi-implicit Euler in fixed sub-steps so large frame times stay stable. */
