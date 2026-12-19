@@ -16,7 +16,7 @@ export const contentHash = () => fnv([BEASTS_PROTOCOL, DUEL_LEVEL, DUEL_SPECIES.
 
 export interface TeamEntry { species: string; moves: string[] }
 /** The moves a creature may bring to a normalised duel: everything its line learns by the duel level. */
-export const duelMoves = (species: string): string[] => [...new Set(learnset(species).filter(l => l.level <= DUEL_LEVEL).map(l => l.move))];
+const duelMoves = (species: string): string[] => [...new Set(learnset(species).filter(l => l.level <= DUEL_LEVEL).map(l => l.move))];
 export const defaultMoves = (species: string): string[] => duelMoves(species).slice(-4);
 export const duelSpecies = () => SPECIES.filter(s => !GUARDIAN_IDS.has(s.id));
 const GUARDIAN_IDS = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);

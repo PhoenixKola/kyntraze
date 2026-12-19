@@ -89,7 +89,7 @@ const path = new Int32Array(LOOK);
 /** The direction an ordinary foe of `radius` at (x,y) should walk to reach (tx,ty) around the active arena's props; {0,0} when it already stands at the goal, null when no route exists.
  *  It walks the cost field downhill a few cells and aims at the farthest of them it can reach in a straight line, so the heading is steady and never cuts a corner;
  *  when even the next cell is not in a straight line (hugging a corner) it takes the open compass heading closest to it. */
-export function routeToward(x: number, y: number, radius: number, tx: number, ty: number): { x: number; y: number } | null {
+function routeToward(x: number, y: number, radius: number, tx: number, ty: number): { x: number; y: number } | null {
   const g = gridFor(activeArena(), radius), f = fieldFor(g, cellAt(tx, ty));
   let cur = cellAt(x, y), n = 0;
   for (let step = 0; step < LOOK && (f[cur] > 0 || step === 0); step++) {

@@ -14,16 +14,16 @@ import { kick } from './cameraKick';
 /** B67 rival art: per rival three body sheets (one per stage), a companion sheet, a fusion sheet and a transformation sheet, all 4-column pose grids authored east-facing (mirrored for west) and cut by art/nemesis/process_b67.py. Sheets load on first use so no other mode pays for them. */
 export interface SheetInfo { frame_width: number; frame_height: number; origin_px: [number, number]; frames: number; columns: number; /** the standing height inside the frame (px): scale = displayHeight / stand_px */ stand_px: number }
 export interface RivalManifest { sheets: Record<string, SheetInfo> }
-export const RIVAL_SHEETS = ['body0', 'body1', 'body2', 'comp', 'fusion', 'trans'] as const;
-export const rivalSheetKey = (id: string, n: string) => `rival-${id}-${n}`;
-export const rivalSheetUrl = (id: string, n: string) => `/art/rivals/${id}/${n}.webp`;
-export const rivalManifestUrl = (id: string) => `/art/rivals/${id}/manifest.json`;
+const RIVAL_SHEETS = ['body0', 'body1', 'body2', 'comp', 'fusion', 'trans'] as const;
+const rivalSheetKey = (id: string, n: string) => `rival-${id}-${n}`;
+const rivalSheetUrl = (id: string, n: string) => `/art/rivals/${id}/${n}.webp`;
+const rivalManifestUrl = (id: string) => `/art/rivals/${id}/manifest.json`;
 const b17 = (n: (typeof B17_NAMES)[number]) => bossFxKey('b17/' + n);
 const HERO_H = 120, COMP_H = 58;
 const hex = (s: string) => parseInt(s.replace('#', ''), 16);
 
 /** pose index meaning per sheet kind (the same grid positions the prompts ask for) */
-export const POSE = {
+const POSE = {
   body: { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, recover: 10, hit: 11, brace: 12, cast: 13, intro: 14, defeat: 15 },
   comp: { idle: [0, 1, 2, 3], move: [4, 5, 6, 7], windup: 8, strike: 9, recover: 10, hit: 11, merge: [12, 13], reform: [14, 15] },
   fusion: { idle: [0, 1], move: [2, 3], windup: 4, strike: 5, recover: 6, hit: 7, swindup: 8, sstrike: 9, finish: [10, 11], merge: [12, 13], reform: [14, 15] },

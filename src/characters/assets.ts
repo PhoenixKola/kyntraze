@@ -1,6 +1,6 @@
 /** Logical asset descriptors resolved to the real, unchanged public paths. Metadata only: no image is loaded here. */
 import type { CharacterDef } from './model';
-export const fusionArt = (c: CharacterDef, kind: 'wrap' | 'crest' | 'flare') => `${c.fusion.art}_${kind}.webp`;
+const fusionArt = (c: CharacterDef, kind: 'wrap' | 'crest' | 'flare') => `${c.fusion.art}_${kind}.webp`;
 /** every public path (relative to /) a published character requires, for the filesystem verifier */
 export function requiredPaths(c: CharacterDef): { path: string; what: string }[] {
   return [

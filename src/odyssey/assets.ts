@@ -1,10 +1,10 @@
 /** B55 Odyssey art manifest: one place that names every ImageGen asset under public/art/odyssey/ so the loader, the renderer, the UI and the tests agree. */
-export const ODY_BASE = 'art/odyssey';
+const ODY_BASE = 'art/odyssey';
 export const ODY_PROP_INDEX: Record<string, number> = {
   'seam-arch': 0, 'convergence-pylon': 1, 'star-obelisk': 2, 'fallen-plinth': 3, 'shard-cluster': 4, 'seam-brazier': 5,
   'crystal-shelf': 0, 'star-ring': 1, 'reading-desk': 2, 'toppled-shelf': 3, 'cold-lantern': 4, 'book-pedestal': 5,
 };
-export const ODY_LANDMARKS = ['relay_off', 'relay_on', 'escort', 'shrine', 'exit', 'fragment'] as const;
+const ODY_LANDMARKS = ['relay_off', 'relay_on', 'escort', 'shrine', 'exit', 'fragment'] as const;
 export type OdyLandmark = (typeof ODY_LANDMARKS)[number];
 export const odyTex = { landmark: (n: OdyLandmark) => `ody-lm-${n}`, prop: (arena: string, i: number) => `ody-prop_${arena}_${i}`, portal: 'ody-portal', shafts: 'ody-shafts', clouds: 'ody-clouds', floor: (arena: string) => `b22-floor_${arena}` };
 /** [texture key, url] pairs for everything the playable Odyssey worlds need beyond the entry arena. */

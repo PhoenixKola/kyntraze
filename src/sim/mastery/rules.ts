@@ -1,7 +1,7 @@
 /** B69 Fracture Mastery: the optional advanced-combat ruleset. Every number lives here; the sim hooks and the UI read it, nothing is hard-coded elsewhere. Windows are whole ticks (60 Hz) so a decision never depends on frame rate. */
 import type { Slot } from '../../b22/branches';
 
-export const TICK_HZ = 60;
+const TICK_HZ = 60;
 export const tickOf = (t: number) => Math.round(t * TICK_HZ);
 
 export const MR = {

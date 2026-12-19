@@ -180,13 +180,13 @@ const tierOf = (charge: number) => SORA_V.stages.reduce((t, v, i) => (charge >= 
 export const astralReady = (s: GameState) => { const p = s.player; return soraForm(s) && p.sigCd <= 0; };
 export const astralCharge = (s: GameState): { charge: number; tier: number } | null => { const c = s.hx.act; return c && (c.act === 'astral_devastation' || c.act === 'astral_rebirth') && !c.released ? { charge: c.charge, tier: tierOf(c.charge) } : null; };
 function vAim(s: GameState) { const fa = freeAim(s); if (fa) return { x: fa.x, y: fa.y }; const t = nearest(s, SORA_V.range); return t ? normalize(t.x - s.player.x, t.y - s.player.y) : normalize(s.player.aimX, s.player.aimY); }
-export function startAstral(s: GameState): boolean {
+function startAstral(s: GameState): boolean {
   const p = s.player;
   if (!astralReady(s) || s.phase !== 'running' || s.cinema || s.hx.act || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0 || p.flyT > 0) return false;
   const d = vAim(s), c = newCast(s, 'astral_devastation', d, SORA_V.maxHold + 2); s.hx.act = c; emit(s, 'sora_v_charge', p.x, p.y, odBit(s)); return true;
 }
 /** An unreleased charge is cancelled for free (cooldown untouched); a released technique always finishes. */
-export function cancelAstral(s: GameState) { cancelRebirth(s); const c = s.hx.act; if (c && c.act === 'astral_devastation' && !c.released) { s.hx.act = null; emit(s, 'sora_v_cancel', s.player.x, s.player.y); } }
+function cancelAstral(s: GameState) { cancelRebirth(s); const c = s.hx.act; if (c && c.act === 'astral_devastation' && !c.released) { s.hx.act = null; emit(s, 'sora_v_cancel', s.player.x, s.player.y); } }
 function releaseAstral(s: GameState, c: HeroCast) {
   const p = s.player, d = vAim(s), tier = tierOf(c.charge), o = hand(s, d.x, d.y, 24, 'orb'), range = SORA_V.range + SORA_V.rangeTier * tier;
   c.released = true; c.tier = tier; c.dirX = d.x; c.dirY = d.y; c.face = faceOf(d.x, d.y); c.dur = c.t + SORA_V.recover; p.sigCd = SORA_V.cooldown;   // a real release spends the cooldown even on a miss
@@ -256,7 +256,7 @@ export const isSoraAct = (c: HeroCast | null) => !!c && (c.act === 'azure_prison
 
 /* ------------------------------------------------------------------ Primal Overdrive */
 export const soraOdReady = (s: GameState) => { const p = s.player; return soraForm(s) && p.odT <= 0 && p.odMeter >= 100; };
-export function startSoraOverdrive(s: GameState): boolean {
+function startSoraOverdrive(s: GameState): boolean {
   const p = s.player; if (!soraOdReady(s) || s.phase !== 'running' || s.cinema || p.hp <= 0) return false;
   p.odMeter = 0; p.odT = SORA_OD.duration; emit(s, 'sora_od_start', p.x, p.y, p.form); return true;
 }

@@ -166,13 +166,13 @@ const tierOf = (charge: number) => REN_V.stages.reduce((t, v, i) => (charge >= v
 export const novaReady = (s: GameState) => { const p = s.player; return renForm(s) && p.sigCd <= 0; };
 export const novaCharge = (s: GameState): { charge: number; tier: number } | null => { const c = s.hx.act; return c && c.act === 'nova_fist' && !c.released ? { charge: c.charge, tier: tierOf(c.charge) } : null; };
 function vAim(s: GameState) { const fa = freeAim(s); return fa ? { x: fa.x, y: fa.y } : normalize(s.player.aimX, s.player.aimY); }
-export function startNova(s: GameState): boolean {
+function startNova(s: GameState): boolean {
   const p = s.player;
   if (!novaReady(s) || s.phase !== 'running' || s.cinema || s.hx.act || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0 || p.flyT > 0) return false;
   const d = vAim(s), c = newCast(s, 'nova_fist', d, REN_V.maxHold + 2); s.hx.act = c; emit(s, 'ren_v_charge', p.x, p.y, odBit(s)); return true;
 }
 /** An unreleased charge is cancelled for free (cooldown untouched); a released technique always finishes. */
-export function cancelNova(s: GameState) { const c = s.hx.act; if (c && c.act === 'nova_fist' && !c.released) { s.hx.act = null; emit(s, 'ren_v_cancel', s.player.x, s.player.y); } }
+function cancelNova(s: GameState) { const c = s.hx.act; if (c && c.act === 'nova_fist' && !c.released) { s.hx.act = null; emit(s, 'ren_v_cancel', s.player.x, s.player.y); } }
 function releaseNova(s: GameState, c: HeroCast) {
   const p = s.player, d = vAim(s), tier = tierOf(c.charge);
   let tg: Enemy | null = null;
@@ -250,7 +250,7 @@ export const isRenAct = (c: HeroCast | null) => !!c && (c.act === 'infernal_cycl
 
 /* ------------------------------------------------------------------ Primal Overdrive */
 export const renOdReady = (s: GameState) => { const p = s.player; return renForm(s) && p.odT <= 0 && p.odMeter >= 100; };
-export function startRenOverdrive(s: GameState): boolean {
+function startRenOverdrive(s: GameState): boolean {
   const p = s.player; if (!renOdReady(s) || s.phase !== 'running' || s.cinema || p.hp <= 0) return false;
   p.odMeter = 0; p.odT = REN_OD.duration; emit(s, 'ren_od_start', p.x, p.y, p.form); return true;
 }

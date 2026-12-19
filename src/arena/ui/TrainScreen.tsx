@@ -14,7 +14,7 @@ import { Back, Btn, Chip, arArt } from './kit';
 const MEDAL = ['', 'Bronze', 'Silver', 'Gold'];
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earned: string[] } {
+function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earned: string[] } {
   const next: Profile = JSON.parse(JSON.stringify(p)) as Profile, earned: string[] = [], cur = next.drills[id] ?? { medal: 0, best: 0, runs: 0 };
   next.drills[id] = { medal: Math.max(cur.medal, d.medal) as 0 | 1 | 2 | 3, best: cur.best ? Math.min(cur.best, Math.round(d.elapsed * 10) / 10) : Math.round(d.elapsed * 10) / 10, runs: cur.runs + 1 };
   next.totals.drillRuns++; next.totals.practiceMinutes = Math.round((next.totals.practiceMinutes + d.elapsed / 60) * 10) / 10; checkCounters(next, earned); return { profile: next, earned };

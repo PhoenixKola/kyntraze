@@ -35,7 +35,7 @@ function coreProblems(who: string, c: MoveCore): string[] {
   return p;
 }
 
-export function validateRival(r: RivalDef): string[] {
+function validateRival(r: RivalDef): string[] {
   const p: string[] = [], ids = new Set<string>();
   if (!(RIVAL_IDS as readonly string[]).includes(r.id)) p.push(`${r.id}: not a registered rival id`);
   if (!(r.phaseAt[0] > r.phaseAt[1] && r.phaseAt[1] > 0.1 && r.phaseAt[0] < 0.95)) p.push(`${r.id}: phase thresholds out of order`);

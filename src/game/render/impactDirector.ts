@@ -1,6 +1,6 @@
 /** B21.6: one priority-managed budget for hit-stop. Requests never stack (ArenaScene takes the max), are capped, and a minimum gap keeps ordinary combat from freezing every 0.2 s. */
 export const HITSTOP_CAP_MS = 120;
-export const HITSTOP_MIN_GAP = 0.45;
+const HITSTOP_MIN_GAP = 0.45;
 export type ImpactWeight = 'common' | 'heavy' | 'finisher';
 const MS: Record<ImpactWeight, number> = { common: 0, heavy: 45, finisher: 90 };
 const PRIORITY: Record<ImpactWeight, number> = { common: 0, heavy: 1, finisher: 2 };

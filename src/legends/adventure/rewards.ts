@@ -50,7 +50,7 @@ export function finishRun(s: LegendsSave, run: Run): Settled {
   return { save: refreshBadges(save, notes), notes };
 }
 /** New badges are announced once. */
-export function refreshBadges(s: LegendsSave, notes: string[] = []): LegendsSave {
+function refreshBadges(s: LegendsSave, notes: string[] = []): LegendsSave {
   const p = s.adventure.profile, have = BADGES.filter(b => b.have(p)).map(b => b.id), fresh = have.filter(b => !p.badges.includes(b));
   for (const b of fresh) notes.push(`Badge: ${BADGES.find(x => x.id === b)!.name}`);
   return fresh.length ? withProfile(s, { ...p, badges: have }) : s;

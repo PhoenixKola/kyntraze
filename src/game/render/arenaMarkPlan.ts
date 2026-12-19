@@ -50,7 +50,7 @@ export function planMarks(s: GameState, afterAbility: number, afterEnemy: number
 }
 
 /** The spawn recipe of one mark: a soot/crack body in the floor's material, then a short additive heat glow (the energized seam) that cools. */
-export const DECALS = { gloam: { crack: ['g_crack_a', 'g_crack_b', 'g_crack_c', 'g_crack_d', 'g_scratch_a', 'g_scratch_b'], lane: 'g_beam_lane', under: ['g_seam_a', 'g_seam_b'] }, ashen: { crack: ['a_crack_a', 'a_crack_b', 'a_crack_c', 'a_crack_d', 'a_crack_e'], lane: 'a_beam_lane', under: ['a_ash_a', 'a_ash_b'] } } as const;
+const DECALS = { gloam: { crack: ['g_crack_a', 'g_crack_b', 'g_crack_c', 'g_crack_d', 'g_scratch_a', 'g_scratch_b'], lane: 'g_beam_lane', under: ['g_seam_a', 'g_seam_b'] }, ashen: { crack: ['a_crack_a', 'a_crack_b', 'a_crack_c', 'a_crack_d', 'a_crack_e'], lane: 'a_beam_lane', under: ['a_ash_a', 'a_ash_b'] } } as const;
 export const decalKey = (n: string) => `b21-dmg-${n}`;
 /** `art` maps a decal name to its pixel width when the ImageGen decal is loaded (absent = fall back to the generic crack/scorch art). */
 /** every arena has its OWN material; only gloam / ashen have authored decal sheets, the realms use tinted generic marks until their decals exist */

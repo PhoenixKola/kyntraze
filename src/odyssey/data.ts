@@ -142,7 +142,7 @@ export const SIDES: Record<SideId, { name: string; blurb: string; reward: string
   bargain: { name: 'Corrupted Bargain', blurb: 'Accept the pact: foes here are tougher until the guardian falls. In return, a rare pick and a heal.', reward: 'A rare pick and a heal for taking the pact' },
   hunt: { name: 'Roaming Elite Hunt', blurb: 'A marked elite stalks the realm. Fell it for a burst of XP and a heal.', reward: 'An XP burst and a heal' },
 };
-export const SIDE_IDS: readonly SideId[] = ['cache', 'bargain', 'hunt'];
+const SIDE_IDS: readonly SideId[] = ['cache', 'bargain', 'hunt'];
 
 /** Risk contracts: bounded, never multiplied together. */
 export const RISK = {
@@ -152,7 +152,7 @@ export const RISK = {
   secret: { threat: 1, foeHp: 1, label: 'SECRET', reward: 'relic', blurb: 'A hidden pocket with its own guardian.', clearHeal: 0, bonusPicks: 0 },
 } as const;
 /** The stage-relative pressure offset added per chapter, so later realms start where the earlier ones ended (one bounded escalation, applied once). */
-export const CHAPTER_BIAS = [0, 80, 170, 270] as const;
+const CHAPTER_BIAS = [0, 80, 170, 270] as const;
 export const SANCTUARY = { heal: 0.25, healSteady: 0.35, drive: 40, timeoutOnline: 40, voteSeconds: 25, readyTimeout: 30 } as const;
 
 /** One concrete stage of a journey. */
@@ -166,7 +166,7 @@ export function makeRivalNode(root: number, ix: number, id: RivalId): StageNode 
   return { ix, chapter: ch, kind: 'secret', arena, realm: null, objective: 'hunt', risk: 'secret', guardian: id, guardianName: `${r.name}, ${r.title}`, hpMul: 0.55, threatMul: 0.8, foeHpMul: 1, bias: CHAPTER_BIAS[ch], side: null, mod: null, seed, name: `The Rival Duel: ${r.name}` };
 }
 /** Which of the phase's two options is the steady one is a seeded coin: neither is universally superior. */
-export function riskOf(root: number, phase: number, realm: Realm, options: readonly Realm[]): Risk {
+function riskOf(root: number, phase: number, realm: Realm, options: readonly Realm[]): Risk {
   const first = [...options].sort()[0], flip = hash32(root, `risk${phase}`) & 1, steadyIsFirst = flip === 1;
   return (realm === first) === steadyIsFirst ? 'steady' : 'perilous';
 }

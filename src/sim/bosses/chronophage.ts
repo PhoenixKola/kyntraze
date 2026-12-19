@@ -2,7 +2,7 @@
 import { slideMove } from '../CollisionSystem';
 import { Behavior, circle, cone, hazard, recordEcho, replayEchoes, ring, sigil, lane } from './kit';
 
-export const WELL = { slow: 0.45, fast: 1.5, radius: 130, life: 7, preview: 0.8 };
+const WELL = { slow: 0.45, fast: 1.5, radius: 130, life: 7, preview: 0.8 };
 const well = (c: Parameters<NonNullable<Behavior['onTick']>>[0], x: number, y: number, fast: boolean) => hazard(c.s, { shape: 'circle', x, y, r: WELL.radius, delay: WELL.preview, damage: 0, owner: c.e.id, tag: fast ? 'well_fast' : 'well_slow', active: WELL.life, slow: fast ? WELL.fast : WELL.slow });
 export const chronophage: Behavior = {
   phases: 2,

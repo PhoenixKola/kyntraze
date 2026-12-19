@@ -61,7 +61,7 @@ export const ENDLESS_CYCLE = 300;
 export const ENDLESS_BOSS_ROTATION: readonly BossKind[] = ['warden', 'seraph', 'castellan', 'regent', 'mirror_tyrant', 'chronophage', 'hollow_choir', 'sovereign'];
 export const ENDLESS_PLAN: RunPlan = mk({ mode: 'endless', id: 'endless', name: 'Endless', blurb: 'Survive the Fracture. Every five minutes the pressure changes shape; extract at a milestone to keep your rewards.', cycle: ENDLESS_CYCLE, steps: [], breathers: true, ranked: true });
 
-export const EXPEDITION_LENGTH = 1200;
+const EXPEDITION_LENGTH = 1200;
 const expeditionSteps = (arena: 'aetherfall' | 'paradox'): EncounterStep[] => {
   const boss: BossKind = arena === 'aetherfall' ? 'castellan' : 'regent';
   const wave = arena === 'aetherfall' ? [{ kind: 'citadel_bulwark', n: 2 }, { kind: 'sky_lancer', n: 3 }] : [{ kind: 'rift_mimic', n: 3 }, { kind: 'phase_harrier', n: 3 }];
@@ -127,11 +127,11 @@ export const planFor = (mode: RunModeId, opts: { arena?: ArenaId; track?: BossRu
 };
 
 /** B31B Living Fractures: the run rule is available on Classic, Endless and the Fracture Expedition only (never Daily / Weekly, Boss Rush, Vex Trial or an authored campaign mission). Event runs carry their own plan id, so they are a distinct seed contract, and are unranked. */
-export const LIVING_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
+const LIVING_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canLive = (plan: RunPlan) => LIVING_MODES.includes(plan.mode) && !plan.practice;
 export const withLiving = (plan: RunPlan): RunPlan => (plan.living || !canLive(plan) ? plan : { ...plan, id: `${plan.id}+lf`, name: `${plan.name} + Living Fractures`, living: true, ranked: false });
 /** B68 Bond Arts: available on Classic, Endless, the Fracture Expedition and Odyssey (never Daily / Weekly, Boss Rush, Vex Trial, campaign or practice). */
-export const BOND_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
+const BOND_MODES: readonly RunModeId[] = ['classic', 'endless', 'fracture_expedition', 'odyssey'];
 export const canBond = (plan: RunPlan) => BOND_MODES.includes(plan.mode) && !plan.practice;
 export const withBondArts = (plan: RunPlan): RunPlan => (plan.bondArts || !canBond(plan) ? plan : { ...plan, id: `${plan.id}+ba`, name: `${plan.name} + Bond Arts`, bondArts: true, ranked: false });
 /** B69 Mastery Rules: Classic-style runs, Odyssey and Rival Hunt, solo or co-op, never practice (the Dojo is its own plan), Daily, Weekly, Boss Rush, Trial or campaign. The id suffix is always last, so Bond Arts + Mastery is `+ba+ma`. */

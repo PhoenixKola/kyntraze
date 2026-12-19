@@ -2,7 +2,7 @@
 import type { HeroId } from '../core/types';
 
 export interface Kit { /** the attack clip of this state */ clip: string; /** strikes from its own place instead of closing in */ ranged?: boolean; /** effect art shown where the blow lands */ fx: string; size: number; tint: number }
-export const HERO_TINT: Record<HeroId, number> = { kai: 0xffbd4f, ren: 0xff4f43, sora: 0x6ab8ff, vex: 0xb48cff, astra: 0xe0b24a };
+const HERO_TINT: Record<HeroId, number> = { kai: 0xffbd4f, ren: 0xff4f43, sora: 0x6ab8ff, vex: 0xb48cff, astra: 0xe0b24a };
 export const ALLEGIANCE_TINT = { ...HERO_TINT, neutral: 0x7fe0ff } as const;
 export const KITS: Record<string, Kit> = {
   astra_champion: { clip: 'BasicPunch', fx: 'ax/impact', size: 150, tint: 0xe0b24a },

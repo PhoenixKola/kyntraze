@@ -10,9 +10,9 @@ Object.assign(SFX, {
   tx_perfect: { f0: 1500, f1: 1100, dur: 0.4, noise: 0.1, decay: 8, wave: 'bell', gain: 0.8, fm: 2.4 }, tx_good: { f0: 900, f1: 700, dur: 0.2, noise: 0.1, decay: 12, wave: 'bell', gain: 0.45, fm: 2 },
   tx_win: { f0: 520, f1: 1560, dur: 1.0, noise: 0.03, decay: 2.6, wave: 'bell', gain: 0.8, fm: 2.4 }, tx_lose: { f0: 300, f1: 70, dur: 1.0, noise: 0.3, decay: 3, wave: 'square', gain: 0.55 },
 });
-export const MAX_VOICES = 10, MIN_GAP = 0.06;
-export function parseCue(cue: string): { synth: boolean; name: string; gain: number } { const [id, g] = cue.split('*'), synth = id.startsWith('syn:'); return { synth, name: synth ? id.slice(4) : id, gain: g ? Number(g) : 1 }; }
-export const sampleUrl = (name: string) => `${ASSET_BASE}audio/${name}.wav`;
+const MAX_VOICES = 10, MIN_GAP = 0.06;
+function parseCue(cue: string): { synth: boolean; name: string; gain: number } { const [id, g] = cue.split('*'), synth = id.startsWith('syn:'); return { synth, name: synth ? id.slice(4) : id, gain: g ? Number(g) : 1 }; }
+const sampleUrl = (name: string) => `${ASSET_BASE}audio/${name}.wav`;
 const bank = new B22Sfx(), samples = new Map<string, AudioBuffer>(), loading = new Map<string, Promise<void>>(), last = new Map<string, number>(), live = new Set<AudioBufferSourceNode>();
 const graph = () => sharedAbilityAudio()?.synthGraph ?? null;
 function load(name: string): Promise<void> {

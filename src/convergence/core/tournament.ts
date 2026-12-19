@@ -5,7 +5,7 @@ import { playBot, AI_VERSION, DIFFICULTIES, PERSONALITIES, type BotProfile, type
 import { Rng, hash32 } from './rng';
 
 export const TOURNAMENT_VERSION = 't-1.0';
-export const SEATS = 8;
+const SEATS = 8;
 export type ArenaKey = 'gloam' | 'ashen' | 'aether' | 'paradox';
 export const ARENA_KEYS: readonly ArenaKey[] = ['gloam', 'ashen', 'aether', 'paradox'];
 export interface Identity { seat: Seat; name: string; title: string; portrait: number; crest: number; arena: ArenaKey; profile: BotProfile | null; /** shown instead of the AI personality (online: who really sits there) */ label?: string }
@@ -15,10 +15,10 @@ export interface Tournament {
 }
 const NAMES = ['Vael Orsin', 'Maren Kade', 'Tobiah Rune', 'Iskra Dawnmoor', 'Corin Ashgrave', 'Lysa Voidwright', 'Dren Hollow', 'Seren Ayl', 'Brant Emberfall', 'Ione Starwake', 'Kestrel Moss', 'Halden Rift', 'Oriel Vance', 'Nyx Calder', 'Pell Auric', 'Tamsin Veil', 'Ruan Skye', 'Odalys Thorne', 'Jory Quill', 'Mirela Gale', 'Ezren Crow', 'Sable Wren', 'Anselm Pyre', 'Yuna Fenwick'];
 const TITLES = ['Warden of the Gloam Circuit', 'Keeper of the Ashen Reliquary', 'Heir of Aetherfall', 'Walker of the Paradox', 'Conductor of Seven Bells', 'Archivist of Broken Light', 'Ember Cartographer', 'Tidecaller of Echoes'];
-export const PLAYER_ID: Identity = { seat: 0, name: 'You', title: 'The Conductor', portrait: 0, crest: 0, arena: 'gloam', profile: null };
+const PLAYER_ID: Identity = { seat: 0, name: 'You', title: 'The Conductor', portrait: 0, crest: 0, arena: 'gloam', profile: null };
 
 /** the personality ring is rotated per seed so the seven opponents never repeat a style before the sixth */
-export function makeIdentities(seed: number, difficulty: Difficulty, arena: ArenaKey): Identity[] {
+function makeIdentities(seed: number, difficulty: Difficulty, arena: ArenaKey): Identity[] {
   const rng = new Rng(hash32(seed, 'ident')), names = [...NAMES], faces = [0, 1, 2, 3, 4, 5, 6, 7], titles = [...TITLES], pers = [...PERSONALITIES];
   const take = <T,>(a: T[]): T => a.splice(rng.int(a.length), 1)[0];
   const ids: Identity[] = [{ ...PLAYER_ID, arena, portrait: take(faces), crest: rng.int(8) }];
@@ -45,7 +45,7 @@ export function newTournament(seed: number, difficulty: Difficulty = 'adept', ar
   return { id: matchIdOf(seed, difficulty), v: TOURNAMENT_VERSION, seed: seed >>> 0, difficulty, match: m, ids, reports: [], awarded: false, watched: 0 };
 }
 /** every living bot plans its round; the human seat is never touched */
-export function prepareBots(t: Tournament): BotReport[] {
+function prepareBots(t: Tournament): BotReport[] {
   const out: BotReport[] = [];
   const order = [...t.ids].sort((a, b) => ((a.profile ? DIFFICULTIES.indexOf(a.profile.difficulty) : 3) - (b.profile ? DIFFICULTIES.indexOf(b.profile.difficulty) : 3)) || a.seat - b.seat);
   for (const id of order) { if (!id.profile) continue; const s = t.match.seats[id.seat]; if (s.eliminated) continue; const r = playBot(t.match, id.seat, id.profile); out.push(r); t.reports.push(r); }

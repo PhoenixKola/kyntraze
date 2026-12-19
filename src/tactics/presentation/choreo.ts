@@ -145,7 +145,7 @@ const DIRS: Record<string, [string, string]> = {
 /** B40 generated effect art: cue rings, clashes, barriers, per-hero impacts. Loaded in every battle. */
 export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', 'warn', 'shock', 'column', 'streak', 'speed'].map(n => `tf/fx_${n}`).concat(['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'], ['kai', 'ren', 'sora', 'vex', 'astra'].map(h => `tf/hit_${h}`));
 /** textures foe attacks draw, whoever is in the party */
-export const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bolt', 'prism-hit', 'rupture-burst', 'rupture-crater', 'shock-ring', 'aura-ring', 'blink-flash', 'blink-sigil', 'boss-burst', 'shield-block', 'warning-glyph', 'cone-strike'].map(n => `bf/${n}`)];
+const FOE_FX_KEYS = ['b32/ki_claw', 'b14/jab', ...['orb-bolt', 'prism-bolt', 'prism-hit', 'rupture-burst', 'rupture-crater', 'shock-ring', 'aura-ring', 'blink-flash', 'blink-sigil', 'boss-burst', 'shield-block', 'warning-glyph', 'cone-strike'].map(n => `bf/${n}`)];
 /** beast mantles worn during Overdrive, per hero and form: [texture, offset x, offset y, width] from the feet */
 export const MANTLE: Record<string, ([string, number, number, number, boolean?][] | null)[]> = {
   kai: [null, [['ko/flare_dragon', -34, -150, 330], ['ko/flare_head', 18, -228, 150]], [['ko/comet_dragon', -34, -150, 350], ['ko/comet_head', 18, -232, 160]], [['ko/still_dragon', -34, -150, 340], ['ko/still_head', 18, -228, 150]]],

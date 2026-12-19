@@ -10,7 +10,7 @@ export type NavDir = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 export const BUTTON_INDEX: Readonly<Record<PadButton, number>> = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 export const STICK_DEADZONE = 0.2;
 /** Menu navigation: the stick must pass this threshold (higher than the movement deadzone, so drift never moves focus). */
-export const NAV_THRESHOLD = 0.55;
+const NAV_THRESHOLD = 0.55;
 export const NAV_REPEAT_DELAY = 0.38;
 export const NAV_REPEAT_RATE = 0.12;
 /** Human-readable mapping, shown in the settings panel, the pause menu and documented in the status report. */

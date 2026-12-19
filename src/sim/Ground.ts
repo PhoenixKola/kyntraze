@@ -1,7 +1,7 @@
 import type { GameState, Hazard } from './GameState';
 import { FOOT_RADIUS, PLAYER_FOOT_DY } from '../content/enemies';
 /** Kai's ground point (feet): the point every hostile area is judged against. */
-export const playerFeet = (state: GameState) => ({ x: state.player.x, y: state.player.y + PLAYER_FOOT_DY });
+const playerFeet = (state: GameState) => ({ x: state.player.x, y: state.player.y + PLAYER_FOOT_DY });
 /** True when Kai's feet disc overlaps a circle of radius r centred on a ground point: the one overlap rule for slams, ruptures and rushes. */
 export function feetInCircle(state: GameState, cx: number, cy: number, r: number): boolean { const f = playerFeet(state); return Math.hypot(f.x - cx, f.y - cy) <= r + FOOT_RADIUS; }
 export function feetInCone(state: GameState, h: Pick<Hazard, 'x' | 'y' | 'r' | 'ang' | 'arc'>): boolean {

@@ -69,7 +69,7 @@ function OnlineGate(p: Omit<Props, 'session'> & { net: ConvergenceNet; onNote?: 
   return <Stage art={p.art} defs={ALL_DEFS} settings={p.settings} flip={flip} className="trial tourney">{api => <MatchBody api={api} {...p} session={{ kind: 'tournament', t: rep.t }} online={{ net, rep, setFlip, onNote: p.onNote }}/>}</Stage>;
 }
 
-export function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineCtl }) {
+function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineCtl }) {
   const { settings, onSettings, session, onExit, onEnd, onAgain } = p, { scene, proj, layout } = api, [, bump] = useReducer((n: number) => n + 1, 0);
   const t = session.kind === 'tournament' ? session.t : null, m = session.kind === 'tournament' ? session.t.match : session.m, me = m.seats[0], ids = t?.ids, on = p.online, net = on?.net, view = net?.view ?? null;
   const nameOf = useCallback((seat: number) => (seat === 0 ? 'You' : ids ? ids[seat].name : session.kind === 'lesson' ? session.foe : `Seat ${seat}`), [ids, session]);

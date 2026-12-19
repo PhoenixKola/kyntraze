@@ -47,13 +47,13 @@ export function lineFx(s: GameState, x0: number, y0: number, x1: number, y1: num
   const kill = ultKill(tag); for (const e of hits.slice(0, cap)) { hit(s, e, dmg, true, kill); exclude?.add(e.id); }
   b22Emit(s.b22, tag, x0, y0, { x2: x1, y2: y1, n: w }); return Math.min(cap, hits.length);
 }
-export function coneFx(s: GameState, x: number, y: number, ang: number, arcRad: number, r: number, dmg: number, push: number, stagger: number, cap: number, tag = 'cone'): number {
+function coneFx(s: GameState, x: number, y: number, ang: number, arcRad: number, r: number, dmg: number, push: number, stagger: number, cap: number, tag = 'cone'): number {
   const c = s.enemies.filter(e => { if (!alive(e)) return false; const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d > r + e.radius) return false; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return d < 30 || Math.abs(da) <= arcRad / 2; }).slice(0, cap);
   const kill = ultKill(tag); for (const e of c) { hit(s, e, dmg, true, kill); if (push) shove(e, e.x - x, e.y - y, push / 4, stagger); }
   b22Emit(s.b22, tag, x, y, { x2: x + Math.cos(ang) * r, y2: y + Math.sin(ang) * r, n: arcRad }); return c.length;
 }
 /** Chains from `from` to up to `n` other living foes within `range`, each at most once (the `used` set), never back to the source. */
-export function chainFx(s: GameState, from: { x: number; y: number }, n: number, dmg: number, range: number, used: Set<number>, tag = 'chain'): number {
+function chainFx(s: GameState, from: { x: number; y: number }, n: number, dmg: number, range: number, used: Set<number>, tag = 'chain'): number {
   let k = 0, cur = from;
   for (let i = 0; i < n; i++) {
     let best: Enemy | null = null, bd = range * range;

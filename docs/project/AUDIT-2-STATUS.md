@@ -13,8 +13,8 @@ Twelve points found by auditing code, art, animation, effects, menus and charact
 | 7 | Legends | Champions and glows read on the dark table |
 | 8 | Companions | Growth art with a wrong row redrawn |
 | 9 | Kai Form II | White-flame hair and gold wraps, so it no longer looks like Form I |
-| 10 | Tools | Current major versions of every tool and library |
-| 11 | Clutter | One Playwright config instead of 22; old capture scripts and unused code removed |
+| 10 | Tools | Current major versions of every tool and library; npm audit reports 0 (patched versions are pinned under `overrides` for electron-builder, checked by packaging and launching the app) |
+| 11 | Clutter | One Playwright config instead of 22; old capture scripts, unused code and about 250 needless exports removed |
 | 12 | Own movement | Ren, Sora and Vex have their own stance, run and basic strike (Kai keeps the original) |
 
 ## Commands that changed

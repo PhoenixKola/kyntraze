@@ -7,8 +7,8 @@ import { usePad } from './usePad';
 
 const HEROES: Record<string, string> = { KAI: 'kai', REN: 'ren', SORA: 'sora', VEX: 'vex', ASTRA: 'astra' };
 const KEEPERS: Record<string, string> = { MIRA: 'mira', OREN: 'oren', ILO: 'ilo', SEF: 'sef', BRAM: 'bram', HESTA: 'hesta' };
-export const speakerArt = (who: string): string | null => (HEROES[who] ? portraitUrl(HEROES[who], 0) : KEEPERS[who] ? `${ASSET_BASE}art/tactics/npc/portrait_${KEEPERS[who]}.webp` : null);
-export const sceneArt = (key: string) => `${ASSET_BASE}art/tactics/${key.startsWith('map_') ? `maps/${key.slice(4)}` : `story/${key}`}.webp`;
+const speakerArt = (who: string): string | null => (HEROES[who] ? portraitUrl(HEROES[who], 0) : KEEPERS[who] ? `${ASSET_BASE}art/tactics/npc/portrait_${KEEPERS[who]}.webp` : null);
+const sceneArt = (key: string) => `${ASSET_BASE}art/tactics/${key.startsWith('map_') ? `maps/${key.slice(4)}` : `story/${key}`}.webp`;
 const pretty = (who: string) => (who === 'NARRATOR' ? '' : who.split(' ').map(w => w[0] + w.slice(1).toLowerCase()).join(' '));
 
 /** keys that move a story on, with the controller's confirm and cancel */

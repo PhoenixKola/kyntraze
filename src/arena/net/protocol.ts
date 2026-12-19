@@ -38,7 +38,7 @@ const fin = (x: unknown, lo: number, hi: number): number | null => (typeof x ===
 const int = (x: unknown, lo: number, hi: number): number | null => { const v = fin(x, lo, hi); return v !== null && Number.isInteger(v) ? v : null; };
 export const cleanName = (x: unknown): string => String(typeof x === 'string' ? x : '').normalize('NFKC').replace(/[\u0000-\u001f\u007f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const ALPHA = /^[A-HJ-NP-Z2-9]{6}$/;
-export function parseRoomCfg(x: unknown): RoomCfg | null {
+function parseRoomCfg(x: unknown): RoomCfg | null {
   if (!x || typeof x !== 'object') return null; const c = x as Record<string, unknown>;
   if (!(c.mode === '1v1' || c.mode === '2v2' || c.mode === '3v3') || !ARENAS.some(a => a.id === c.arena) || !(DURATIONS as readonly number[]).includes(c.duration as number) || ![0, 3, 5].includes(c.goalLimit as number) || !(c.difficulty === 'initiate' || c.difficulty === 'adept' || c.difficulty === 'ascendant')) return null;
   return { mode: c.mode, arena: c.arena as string, duration: c.duration as number, goalLimit: c.goalLimit as number, difficulty: c.difficulty };

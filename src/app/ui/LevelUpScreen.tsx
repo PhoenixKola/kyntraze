@@ -7,7 +7,7 @@ import { BuildStrip } from './BuildStrip';
 import { ASSET_BASE } from '../assetBase';
 
 const base = ASSET_BASE;
-export const upgradeIcon = (id: string) => `url(${base}ui/upgrades/${id}.png)`;
+const upgradeIcon = (id: string) => `url(${base}ui/upgrades/${id}.png)`;
 import type { AscCard } from '../../bridge/ascView';
 interface Props { hint?: (slot: OfferCard['slot']) => string | null; legend?: AscCard | null; onLegend?: (id: string) => void; level: number; reward?: boolean; cards: OfferCard[]; owned: OwnedUpgrade[]; onChoose: (id: UpgradeId) => void; rerolls?: number; banishes?: number; onReroll?: () => void; onBanish?: (id: UpgradeId) => void }
 

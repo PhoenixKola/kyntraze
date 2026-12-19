@@ -22,7 +22,7 @@ import { heroOfFamiliar } from './Forms';
 
 interface Placed { uid: number; def: string; rank: 1 | 2 | 3; side: 0 | 1; cell: number; relic?: string }
 /** the same modifier sources the match applies: active traits for their carriers plus the chosen relic */
-export function practiceMods(units: Placed[], u: Placed, traits: boolean): Partial<Mods> {
+function practiceMods(units: Placed[], u: Placed, traits: boolean): Partial<Mods> {
   let out: Partial<Mods> = {}; if (traits) { const mates = units.filter(x => x.side === u.side).map(x => x.def); for (const t of activeTraits(mates)) if (t.tier >= 0 && traitsOf(u.def).includes(t.id)) out = addMods(out, TRAIT[t.id].tiers[t.tier].mods); }
   if (u.relic) out = addMods(out, RELIC[u.relic].mods); return out;
 }

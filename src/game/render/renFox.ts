@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { REN_E, REN_OD } from '../../content/renCombat';
 
-export const RF_SETS = [
+const RF_SETS = [
   'head_side',
   'head_back',
   'tails_back',

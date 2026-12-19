@@ -36,7 +36,7 @@ function startCast(s: GameState, kind: Cast['kind'], dir: { x: number; y: number
   s.cast = c; return c;
 }
 export const isKitKind = (k: Cast['kind']) => k === 'scatter' || k === 'meteor' || k === 'flare' || k === 'crucible';
-export function kaiCastReady(s: GameState): boolean { const p = s.player; return s.phase === 'running' && !s.cinema && !s.cast && p.dashRemaining <= 0 && p.hp > 0; }
+function kaiCastReady(s: GameState): boolean { const p = s.player; return s.phase === 'running' && !s.cinema && !s.cast && p.dashRemaining <= 0 && p.hp > 0; }
 
 /* ------------------------------------------------------------------ Q (form-keyed) */
 export function kaiQ(s: GameState): boolean {

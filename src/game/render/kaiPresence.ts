@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 
 /** ImageGen sheets (art/fx-b24 -> public/art/fx/kai-p): per form 4 variants of a limb-wrapping energy arc (the ring and wisp sheets are retired). */
-export const KP_FORM = ['', 'flare', 'comet', 'still'] as const;
+const KP_FORM = ['', 'flare', 'comet', 'still'] as const;
 export const KP_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['wrap'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
 export const kpKey = (n: string) => `kp-${n}`; export const kpUrl = (n: string) => `/art/fx/kai-p/${n}.png`;
 interface Look { col: number; hot: number; sil: number; ghost: number; ghostLife: number }

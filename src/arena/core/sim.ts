@@ -10,7 +10,7 @@ import {
 const hyp = Math.hypot, T = A.T, unit = A.unit;
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const fin = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
-export function sanitize(i: Input | undefined): Input {
+function sanitize(i: Input | undefined): Input {
   if (!i) return NO_INPUT; let mx = fin(i.mx), my = fin(i.my), ax = fin(i.ax), ay = fin(i.ay); const m = hyp(mx, my), a = hyp(ax, ay);
   if (m > 1) { mx /= m; my /= m; } if (a > 1.0001) { ax /= a; ay /= a; }
   return { mx, my, ax, ay, held: (fin(i.held) | 0) & 3, press: (fin(i.press) | 0) & 1023, ping: clamp(fin(i.ping) | 0, 0, 3) };

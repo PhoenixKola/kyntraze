@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react';
 export const PadContext = createContext(false);
 export const usePad = () => useContext(PadContext);
 
-export function KeyCap({ k, pad }: { k: string; pad?: string }) {
+function KeyCap({ k, pad }: { k: string; pad?: string }) {
   const isPad = usePad() && pad;
   return <kbd className={`keycap ${isPad ? 'pad-key' : ''}`}>{isPad ? pad : k}</kbd>;
 }

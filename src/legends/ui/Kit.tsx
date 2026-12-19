@@ -6,7 +6,7 @@ import { artUrl } from './Card';
 /** B53 production art: emblems, frames, backs, layers (public/art/legends/b53). */
 export const lgArt = (name: string) => `${ASSET_BASE}art/legends/b53/${name}.webp`;
 /** Overhaul icons (public/art/legends/ui). A missing file simply leaves the ring empty. */
-export const uiArt = (name: string) => `${ASSET_BASE}art/legends/ui/${name}.webp`;
+const uiArt = (name: string) => `${ASSET_BASE}art/legends/ui/${name}.webp`;
 export const Medal = ({ n, className = '', size }: { n: string; className?: string; size?: 'sm' | 'lg' }) => <span className={`lgf-medal ${size ?? ''} ${className}`} aria-hidden="true"><img src={uiArt(n)} alt="" draggable={false} onError={e => { e.currentTarget.style.visibility = 'hidden'; }}/></span>;
 export const Ic = ({ n, className = '' }: { n: string; className?: string }) => <img className={`lg-ic ${className}`} src={lgArt(n)} alt="" draggable={false}/>;
 

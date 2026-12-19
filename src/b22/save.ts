@@ -10,7 +10,7 @@ import { LEGENDARIES } from './legendary';
 import { BOSS_KINDS } from '../content/enemies';
 import { chronicleOfPlan, CHRONICLE_BY_ID, isChronicleId, type ChronicleProgress } from '../b31/chronicles';
 
-export const LEDGER_KEEP = 80;
+const LEDGER_KEEP = 80;
 export interface ModeRecord { runs: number; wins: number; bestSeconds: number; bestScore: number; bestKills: number; bestCycle: number; bestLevel: number }
 export interface ChallengeProof { best: number; attempts: number; done: boolean; /** always 'local': only a server may mark a score verified */ status: 'local' }
 export interface B22Save {
@@ -24,7 +24,7 @@ export interface B22Save {
   /** B55 Fracture Odyssey: additive, versioned, bounded. Unranked (no ModeRecord, no Classic/Chronicle completion), with its own once-only Marks flag. */ odyssey: OdysseySave;
 }
 export interface OdysseySave { v: 1; runs: number; wins: number; bestSeconds: number; routes: string[]; mods: string[]; archive: boolean; guardians: string[]; lore: string[]; marksGranted: boolean }
-export const blankOdyssey = (): OdysseySave => ({ v: 1, runs: 0, wins: 0, bestSeconds: 0, routes: [], mods: [], archive: false, guardians: [], lore: [], marksGranted: false });
+const blankOdyssey = (): OdysseySave => ({ v: 1, runs: 0, wins: 0, bestSeconds: 0, routes: [], mods: [], archive: false, guardians: [], lore: [], marksGranted: false });
 export const ODYSSEY_MARKS = 60;
 const blankRecord = (): ModeRecord => ({ runs: 0, wins: 0, bestSeconds: 0, bestScore: 0, bestKills: 0, bestCycle: 0, bestLevel: 0 });
 export const blankB22 = (): B22Save => ({ v: 1, vexForms: [false, false], story: { done: [], seen: false }, mastery: {}, owned: [], equipped: { outfit: {}, crest: null, aura: {} }, records: {}, challenges: {}, seen: { relics: [], branches: [], legends: [], bosses: [] }, server: { url: '', name: '' }, ledger: [], chronicles: { done: [], seen: [], visits: 0, last: null }, odyssey: blankOdyssey() });
@@ -120,7 +120,7 @@ export interface B22RunResult {
   };
 }
 export interface B22Grant { /** B55: Marks to add exactly once (the first Odyssey victory), 0 otherwise */ odysseyMarks?: number; milestones: string[]; cosmetics: string[]; vexForms: number[]; story: number[]; /** chapters completed for the first time by this result */ chronicles: string[] }
-export const judgeMilestones = (counters: Record<string, number>, have: Record<string, true>): string[] => MILESTONES.filter(m => !have[m.id] && (counters[m.counter] ?? 0) >= m.goal).map(m => m.id);
+const judgeMilestones = (counters: Record<string, number>, have: Record<string, true>): string[] => MILESTONES.filter(m => !have[m.id] && (counters[m.counter] ?? 0) >= m.goal).map(m => m.id);
 /** Applies a result exactly once per run id. A repeated id returns the same save and an empty grant. */
 export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save; grant: B22Grant } {
   const empty: B22Grant = { milestones: [], cosmetics: [], vexForms: [], story: [], chronicles: [] };

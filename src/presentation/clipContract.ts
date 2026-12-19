@@ -6,7 +6,7 @@ export interface ClipInfo { sheet: string; frames: number; fps: number; loop: bo
 export interface ClipManifest { direction: ClipFacing; frame_width: number; frame_height: number; origin_px: [number, number]; root_motion?: { baked: boolean }; animations: Record<string, ClipInfo> }
 export interface ClipGeometry { w: number; h: number; ox: number; oy: number }
 /** the ground-contact point of shipped sprites may sit a few pixels below the last row (Kai Stillfire Apex: 2 px); more than this is a real anchor error */
-export const FOOT_SLACK = 4;
+const FOOT_SLACK = 4;
 
 /** Frame size and ground origin of one clip: the clip's own frame when it carries one, else the facing's shared frame. */
 export function clipGeometry(m: Pick<ClipManifest, 'frame_width' | 'frame_height' | 'origin_px'>, a: Pick<ClipInfo, 'frame_width' | 'frame_height' | 'origin_px'>): ClipGeometry {

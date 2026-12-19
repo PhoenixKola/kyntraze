@@ -32,12 +32,12 @@ const FRAG = [
   '}',
 ].join('\n');
 
-export class GradeController extends (Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }).Filters.Controller {
+class GradeController extends (Phaser as unknown as { Filters: { Controller: new (camera: unknown, node: string) => Record<string, unknown> } }).Filters.Controller {
   rings = new Float32Array(16); ringW = [1, 1, 1, 1]; g: Grade = NEUTRAL;
   constructor(camera: unknown) { super(camera, 'FilterGrade'); }
 }
 const registered = new WeakSet<Phaser.Game>();
-export function registerGradeFilter(game: Phaser.Game): boolean {
+function registerGradeFilter(game: Phaser.Game): boolean {
   if (registered.has(game)) return true; const r = game.renderer as unknown as { renderNodes?: { addNodeConstructor: (n: string, c: unknown) => void } }; if (!r.renderNodes) return false;
   const P = Phaser as unknown as { Class: new (d: Record<string, unknown>) => unknown; Renderer: { WebGL: { RenderNodes: { BaseFilterShader: new (...a: unknown[]) => unknown } } } };
   const Base = P.Renderer.WebGL.RenderNodes.BaseFilterShader as unknown as { call: (...a: unknown[]) => void };

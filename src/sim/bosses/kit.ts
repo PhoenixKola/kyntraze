@@ -46,7 +46,7 @@ export function ring(state: GameState, x: number, y: number, n: number, speed: n
 export const gOf = (e: { x: number; y: number; radius: number }) => ({ x: e.x, y: e.y + groundDy(e.radius) });
 export const angDiff = (a: number, b: number) => { const d = a - b; return Math.atan2(Math.sin(d), Math.cos(d)); };
 export const clearOwn = (state: GameState, id: number) => { state.hazards = state.hazards.filter(h => h.owner !== id); state.enemyShots = state.enemyShots.filter(s => s.owner !== id); };
-export const dirTo = (ax: number, ay: number, bx: number, by: number) => normalize(bx - ax, by - ay);
+const dirTo = (ax: number, ay: number, bx: number, by: number) => normalize(bx - ax, by - ay);
 export const ev = (s: GameState, kind: Parameters<typeof pushEnemyEvent>[1], e: Enemy, dx = 0, dy = 0, tag?: string) => pushEnemyEvent(s, kind, e, dx, dy, tag);
 /** Place `n` ground circles in a line across the target (perpendicular to the boss->target axis) leaving one gap index free: a readable staggered safe lane. */
 export function pillarLine(s: GameState, e: Enemy, tx: number, ty: number, n: number, spacing: number, r: number, delay: number, step: number, damage: number, gapIdx: number, tag: string) {

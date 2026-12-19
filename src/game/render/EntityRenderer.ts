@@ -40,6 +40,7 @@ import { kaiStyle } from './kai/kaiStyle';
 import { UltFx } from './ultFx';
 import { animFolder } from '../../characters/resolve';
 import { OutfitLayer } from './outfitLayer';
+import { outfitCovers } from '../../assets/skin';
 import { AuraTracker } from './auraState';
 import { HERO_ANCHORS_KEY, HERO_REGISTRY_KEY, HeroAnimator, heroTextureKey, rigOf, type HeroActView, type HeroArt, type HeroForm } from '../../assets/heroAnimation';
 import { EnemyRenderer } from './enemyRenderer';
@@ -757,6 +758,8 @@ export class EntityRenderer {
       });
       this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] };
       void r;
+      const at = this.reg.pose;
+      this.outfitLayer.update(this.hero, this.hero.texture.key, at.frame, at.facing, state.hero, !outfitCovers(state.hero, at.stage) || state.phase === 'dead' || p.hp <= 0, dt);
       const sh = this.reg.fx.takeShake();
       if (sh > 0 && !reduced) this.scene.cameras.main.shake(110, sh);
       this.flightFxStep(state, dt, reduced);

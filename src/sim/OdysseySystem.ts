@@ -38,7 +38,7 @@ const near = (fs: { p: Fighter }[], x: number, y: number, r: number) => fs.some(
 const stageRng = (od: OdyState, tag: string) => new SeededRng(streamSeed(od.root, `${tag}:${od.ix}`));
 const open = (x: number, y: number, r: number) => !blocked(x, y, r) && x > 120 && y > 120 && x < W - 120 && y < H - 120;
 /** The nearest open point to (x, y): a deterministic spiral, never a random position. */
-export function openNear(x: number, y: number, r: number): { x: number; y: number } {
+function openNear(x: number, y: number, r: number): { x: number; y: number } {
   if (open(x, y, r)) return { x, y };
   for (let d = 16; d <= 700; d += 16) for (let a = 0; a < 24; a++) { const px = x + Math.cos((a / 24) * Math.PI * 2) * d, py = y + Math.sin((a / 24) * Math.PI * 2) * d; if (open(px, py, r)) return { x: px, y: py }; }
   return { x: W / 2, y: H / 2 };
@@ -295,7 +295,7 @@ export function odysseyGuardianDown(s: GameState, boss: Enemy) {
 }
 export function odysseyFinaleDown(s: GameState) { const od = od$(s); od.stage = 'summary'; od.guardians.includes(od.node.guardian) || od.guardians.push(od.node.guardian); cur(od).guardianDown = true; cur(od).seconds = Math.round(od.combat); od.obj.phase = 'done'; od.result = odysseyResult(s, true); }
 /** The journey's summary (also used for defeat and abandonment): pure read of the authoritative state. */
-export function odysseyResult(s: GameState, won = s.phase === 'victory'): OdyResult {
+function odysseyResult(s: GameState, won = s.phase === 'victory'): OdyResult {
   const od = od$(s), primaries = od.nodes.filter(n => n.kind === 'primary');
   return { won, seconds: Math.round(s.time), combat: Math.round(od.totalCombat), stages: od.journal.filter(j => j.guardianDown).length + (won ? 0 : 0), guardians: [...od.guardians], resonance: [...od.resonance], discoveries: [...new Set(od.discoveries)], archive: od.archive.done, route: primaries.map(n => n.realm!), mod: od.mod, entry: od.entry };
 }

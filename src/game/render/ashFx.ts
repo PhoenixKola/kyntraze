@@ -10,7 +10,7 @@ export const ASH_FX = ['ef_head', 'ef_stream', 'ef_paw', 'ef_jaw', 'af_claws', '
 export const ashKey = (n: string) => `b33-${n}`;
 export const ashUrl = (n: string) => `/art/b33/${n}.webp`;
 /** P04: the Overdrive Eclipse fox aura, four-frame loops per view (rest/stream = side, flare = front, back), pixel art on black drawn with ADD blend like Form I's Crimson fox (art/p04/eclipse-aura) */
-export const ECL_VIEWS = ['rest', 'stream', 'flare', 'back'] as const;
+const ECL_VIEWS = ['rest', 'stream', 'flare', 'back'] as const;
 export const ECL_NAMES = ECL_VIEWS.flatMap(v => [0, 1, 2, 3].map(i => `${v}${i}`));
 export const eclKey = (n: string) => `ecl-${n}`;
 export const eclUrl = (n: string) => `/art/fx/ren-eclipse/${n}.png`;

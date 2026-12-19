@@ -19,7 +19,7 @@ const KAI: Record<1 | 2 | 3, FormTable> = {
 };
 const POLICY: Record<string, Record<number, FormTable>> = { kai: KAI };
 
-export const CAST_SLOT: Record<AbilityKind, AirSlot> = { signature: 'v', beam: 'e', sphere: 'r', dragon: 'e', comet: 'r', rift: 'e', reversal: 'r', scatter: 'q', meteor: 'q', flare: 'e', crucible: 'r' };
+const CAST_SLOT: Record<AbilityKind, AirSlot> = { signature: 'v', beam: 'e', sphere: 'r', dragon: 'e', comet: 'r', rift: 'e', reversal: 'r', scatter: 'q', meteor: 'q', flare: 'e', crucible: 'r' };
 
 /** null when the hero has no flight action table (the caller keeps its old behaviour) */
 export function airMode(hero: string, form: number, slot: AirSlot): AirMode | null { const t = POLICY[hero]?.[form]; return t ? t[slot] : null; }

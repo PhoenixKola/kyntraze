@@ -40,7 +40,7 @@ import type { RunConfig as RunCfg } from './RunConfig';
 /** Seconds a refused Q / E / R press stays armed (B20). */
 export const ABILITY_BUFFER = 0.2;
 /** V is a hold/release technique; a press refused only because another cast, a dash or a cooldown is about to end used to be lost (the edge was already consumed). It is now retried for V_BUFFER seconds, even if the key was already released (a tap then releases at the minimum hold). */
-export const V_BUFFER = 0.3;
+const V_BUFFER = 0.3;
 function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }, bf: { v: number }, dt: number): { sig: boolean; od: boolean } {
   const before = s.cast ?? s.hx.act ?? null, retry = bf.v > 0 && !input.sigAbort, press = !!(input.sig || input.sigHeld) && !prev.sig;
   const k = kaiCombatInput(s, retry ? { ...input, sig: true } : input, retry ? { ...prev, sig: false } : prev);

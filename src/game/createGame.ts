@@ -8,18 +8,18 @@ import { isHeroId, type HeroId } from '../content/heroes';
 import { lookOf } from '../bonds/runtime';
 import type { BondStage } from '../bonds/model';
 /** The runner this game shows: the saved choice, or (dev server with ?qa=1 only) the ?hero= override. */
-export function resolveHero(bridge: GameBridge): HeroId {
+function resolveHero(bridge: GameBridge): HeroId {
   try { const q = new URLSearchParams(globalThis.location?.search ?? ''), h = q.get('hero'); if (import.meta.env.DEV && q.get('qa') === '1' && isHeroId(h)) return h; } catch { /* no location */ }
   const net = bridge.getNet()?.room; if (net && net.players[net.you]) return net.players[net.you].hero;
   return bridge.getRunConfig().hero ?? 'kai';
 }
 /** Heroes fighting beside the runner: the local co-op partner, or the other players of an online room. */
-export function resolveMates(bridge: GameBridge): HeroId[] {
+function resolveMates(bridge: GameBridge): HeroId[] {
   const partner = bridge.getPartner(), room = bridge.getNet()?.room;
   return [...(partner ? [partner] : []), ...(room ? room.players.map(p => p.hero) : [])];
 }
 /** P02: the companion growth looks this run draws: each online seat's own choice from the room, otherwise the local profile's look for every local fighter. Only these stages' bodies are loaded. */
-export function resolveLooks(bridge: GameBridge, fighters: readonly HeroId[]): { hero: HeroId; look: BondStage }[] {
+function resolveLooks(bridge: GameBridge, fighters: readonly HeroId[]): { hero: HeroId; look: BondStage }[] {
   const room = bridge.getNet()?.room; if (room) return room.players.map(p => ({ hero: p.hero, look: p.bond?.look ?? 1 }));
   return [...new Set(fighters)].map(h => ({ hero: h, look: lookOf(h) }));
 }

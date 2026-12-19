@@ -26,7 +26,7 @@ const pl = (s: GameState, i: number) => (s.party ? slotPlayer(s, i) : s.player);
 const dist2 = (ax: number, ay: number, bx: number, by: number) => (ax - bx) ** 2 + (ay - by) ** 2;
 
 /* ------------------------------------------------------------------ setup */
-export const modeKey = (s: GameState): 'classic' | 'expedition' | 'endless' => (s.b22.endless || s.plan.cycle > 0 ? 'endless' : s.plan.mode === 'fracture_expedition' ? 'expedition' : 'classic');
+const modeKey = (s: GameState): 'classic' | 'expedition' | 'endless' => (s.b22.endless || s.plan.cycle > 0 ? 'endless' : s.plan.mode === 'fracture_expedition' ? 'expedition' : 'classic');
 /** Creates the director for a run that opted into Living Fractures (a no-op otherwise). */
 export function startLiving(s: GameState) {
   if (!s.plan.living) { s.lf = undefined; return; }

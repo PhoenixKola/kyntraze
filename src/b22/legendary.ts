@@ -38,7 +38,7 @@ export const VEX_FORM_LEGEND: Partial<Record<LegendaryId, string>> = {
 };
 export const LEGENDARY_BY_ID = Object.fromEntries(LEGENDARIES.map(l => [l.id, l])) as Record<LegendaryId, LegendaryDef>;
 export const LEGENDARY_CAP = 3;
-export const legendariesFor = (hero: HeroId) => LEGENDARIES.filter(l => l.hero === hero);
+const legendariesFor = (hero: HeroId) => LEGENDARIES.filter(l => l.hero === hero);
 /** How many of a recipe's prerequisites are met (for the HUD's recipe tracker). */
 export function recipeProgress(def: LegendaryDef, stacks: Readonly<Record<string, number>>): { met: number; total: number; ready: boolean } {
   let met = 0; for (const n of def.needs) if ((stacks[n.id] ?? 0) >= n.stacks) met++;

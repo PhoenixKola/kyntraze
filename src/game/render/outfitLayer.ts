@@ -14,7 +14,7 @@ export interface Accessory {
   /** drawn behind the hero (halo) or in front */ behind?: boolean;
   /** floats with a slow bob (halo) */ float?: boolean;
 }
-export const ACCESSORIES: Record<string, Accessory> = {
+const ACCESSORIES: Record<string, Accessory> = {
   kai_circuit_vanguard: { w: 2.5, dy: -0.35, forward: 0.1 }, kai_celestial_wanderer: { w: 2.6, dy: -0.55, forward: 0.05 }, ren_ironheart_bruiser: { w: 2.5, dy: -0.5, forward: 0.1 }, ren_ember_ronin: { w: 2.5, dy: -0.4, forward: 0.0 },
   sora_azure_artificer: { w: 2.4, dy: -0.15, forward: 0.15 }, sora_skybound_oracle: { w: 3.0, dy: -1.9, forward: 0.0, float: true }, vex_oathkeepers_ruin: { w: 2.7, dy: -0.75, forward: 0.0 }, vex_eclipse_nomad: { w: 3.0, dy: 0.1, forward: 0.0 },
   astra_tideglass_keeper: { w: 2.0, dy: -0.88, forward: 0.05 }, astra_duskfall_regent: { w: 2.0, dy: -1.2, forward: 0.05 },
@@ -24,7 +24,7 @@ export const accUrl = (id: string, view: AccView) => `/art/outfits/acc/${id}_${v
 export const hasAccessory = (id: string | null, hero: string): id is string => !!id && id in ACCESSORIES && id.startsWith(`${hero}_`);
 export const viewOf = (facing: string): { view: AccView; flip: boolean } => (facing === 'south' ? { view: 'front', flip: false } : facing === 'north' ? { view: 'back', flip: false } : { view: 'side', flip: facing === 'west' });
 /** World placement of an accessory for a head anchor in frame pixels: the hero sprite's origin, scale and lean rotation carry the head position into the world. */
-export function placeAccessory(a: HeadAnchor, acc: Accessory, hero: { x: number; y: number; displayOriginX: number; displayOriginY: number; scaleX: number; scaleY: number; rotation: number }, facing: string, t: number) {
+function placeAccessory(a: HeadAnchor, acc: Accessory, hero: { x: number; y: number; displayOriginX: number; displayOriginY: number; scaleX: number; scaleY: number; rotation: number }, facing: string, t: number) {
   const f = facing === 'east' ? 1 : facing === 'west' ? -1 : 0, bob = acc.float ? Math.sin(t * 2.1) * 0.12 : 0;
   const lx = a.cx + f * acc.forward * a.r, ly = a.cy + (acc.dy + bob) * a.r, dx = (lx - hero.displayOriginX) * hero.scaleX, dy = (ly - hero.displayOriginY) * hero.scaleY, c = Math.cos(hero.rotation), s = Math.sin(hero.rotation);
   return { x: hero.x + dx * c - dy * s, y: hero.y + dx * s + dy * c, width: acc.w * a.r * hero.scaleX };

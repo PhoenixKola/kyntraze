@@ -14,7 +14,7 @@ export interface NexusProfile { v: 1; avatar: AvatarId; appearance: number; /** 
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem?(k: string): void }
 export const blankProfile = (): NexusProfile => ({ v: 1, avatar: 'kai', appearance: 0, anchor: { space: 'plaza', id: 'start' }, welcomed: false, lastQuick: 'rush', prefs: { hideFamiliar: false, textSpeed: 'normal', showHints: true } });
 /** an avatar of the ACTIVE registry (the catalog in production), so a hero registered through the public hooks survives a reload of the profile */
-export const isAvatar = (v: unknown): v is AvatarId => typeof v === 'string' && activeRegistry().forMode('nexus').some(c => c.id === v);
+const isAvatar = (v: unknown): v is AvatarId => typeof v === 'string' && activeRegistry().forMode('nexus').some(c => c.id === v);
 export function profileKey(): string {
   return keyFor({ normal: PROFILE_KEY, unlockall: PROFILE_UNLOCK_KEY, qa: PROFILE_QA_KEY });
 }

@@ -6,9 +6,9 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { SORA_OD } from '../../content/soraCombat';
 
-export const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisp_arc'] as const;
+const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisp_arc'] as const;
 export const SP_NAMES = SP_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
-export const EV_SETS: readonly string[] = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail'];
+const EV_SETS: readonly string[] = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail'];
 export const EV_NAMES = EV_SETS.flatMap(s => [0, 1, 2, 3].map(i => `ev_${s}${i}`)); export const evUrl = (n: string) => `/art/b36/ev/${n}.png`;
 export const spKey = (n: string) => `sp-${n}`; export const spUrl = (n: string) => `/art/fx/sora-phoenix/${n}.png`;
 type SpSet = (typeof SP_SETS)[number];

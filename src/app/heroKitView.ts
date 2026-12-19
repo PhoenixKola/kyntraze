@@ -113,7 +113,7 @@ const astraKit = (form: number): KitAbility[] => {
     },
   ];
 };
-export const registerAstraView = () => registerHeroView('astra', {
+const registerAstraView = () => registerHeroView('astra', {
   forms: [
     { k: 'base', label: 'Base', full: 'Gravity Sovereign', kitIcon: 'astra_f', sheet: sheetOf('astra', 'astra' as HeroId), frame: [97, 154], how: 'Always available' },
     { k: 'f1', label: 'Dominion', full: 'Astral Dominion', kitIcon: 'astra1_f', sheet: sheetOf('astra-f1', 'astra' as HeroId), frame: [100, 158], how: 'Defeat the Fracture Warden with Astra' },

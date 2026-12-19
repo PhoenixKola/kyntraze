@@ -8,7 +8,7 @@ import { TierGem, TraitChip, UnitBrief } from './Brief';
 import { TIER } from './data';
 
 /** how many copies of a unit the seat holds at each rank, and what the next buy would do */
-export function rankProgress(s: SeatState, def: string) {
+function rankProgress(s: SeatState, def: string) {
   const by = [0, 0, 0, 0]; for (const p of Object.values(s.pieces)) if (p.def === def) by[p.rank]++;
   const r: 1 | 2 = by[1] > 0 || by[2] === 0 ? 1 : 2, have = by[r];
   return { by, rank: r, have, need: 3, combines: have === 2, owned: by[1] + by[2] + by[3] };

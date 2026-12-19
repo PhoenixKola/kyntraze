@@ -33,7 +33,7 @@ export const MILESTONES: readonly Milestone[] = [
 ];
 export const MILESTONE = Object.fromEntries(MILESTONES.map(m => [m.id, m])) as Record<string, Milestone>;
 export const BANNERS = ['dawn', 'gilded', 'ashen_wolf', 'ascendant'] as const, CRESTS = ['scholar', 'ember', 'verdant', 'bastion', 'veteran'] as const;
-export const FREE_ARENA: ArenaId = 'aether';
+const FREE_ARENA: ArenaId = 'aether';
 export const COSMETIC_NAME: Record<string, string> = { dawn: 'Dawnbreak Banner', gilded: 'Gilded Rank Banner', ashen_wolf: 'Ashen Wolf Banner', ascendant: 'Ascendant Banner', scholar: 'Scholar Crest', ember: 'Ember Crest', verdant: 'Verdant Crest', bastion: 'Bastion Crest', veteran: 'Veteran Crest', none: 'None' };
 
 export function unlockedArenas(badges: readonly string[], all = false): ArenaId[] {

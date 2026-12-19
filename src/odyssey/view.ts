@@ -18,8 +18,8 @@ export interface OdyHud {
   transfer: { epoch: number; ready: boolean[]; left: number; to: string; toArena: string } | null;
   journey: (JourneyEntry & { live: boolean })[]; result: OdyResult | null; prompt: boolean;
 }
-export const RISK_NAME: Record<string, string> = { steady: 'Steady Contract', perilous: 'Perilous Contract', final: 'The Heart', secret: 'Hidden Archive' };
-export function choiceFor(s: GameState, id: string): Choice {
+const RISK_NAME: Record<string, string> = { steady: 'Steady Contract', perilous: 'Perilous Contract', final: 'The Heart', secret: 'Hidden Archive' };
+function choiceFor(s: GameState, id: string): Choice {
   if (id === 'heal') return { id, label: 'Recover', sub: `Restore ${Math.round(healFraction(s) * 100)}% health`, tag: 'heal' };
   if (id === 'drive') return { id, label: 'Surge of Drive', sub: `Gain ${SANCTUARY.drive} Drive`, tag: 'drive' };
   if (id === 'revive') return { id, label: 'Rise again', sub: 'Return to the fight at 35% health', tag: 'revive' };

@@ -84,7 +84,7 @@ export const OPPONENTS: Opponent[] = [
 ];
 export const OPPONENT_BY_ID: Record<string, Opponent> = Object.fromEntries(OPPONENTS.map(o => [o.id, o]));
 /** The rival fields the three starters the player did NOT pick, in a fixed order, so the roster stays fair. */
-export function resolveRivalSpecies(id: string, chosen: string): string {
+function resolveRivalSpecies(id: string, chosen: string): string {
   const m = /^rival_starter_(\d)$/.exec(id); if (!m) return id; const others = (['cinderling', 'dewfin', 'mossprig'] as const).filter(s => s !== chosen);
   const idx = Number(m[1]) - 1; const base = others[idx % others.length]; const stage = idx === 0 ? 1 : idx === 1 ? 2 : 2; const sp = SPECIES_BY_ID[base]; return stage === 2 && sp.to ? sp.to : base;
 }

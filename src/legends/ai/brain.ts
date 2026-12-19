@@ -35,12 +35,12 @@ export const PROFILE: Record<string, Partial<W>> = {
   sora: { hp: 1.05, keyword: 1.5, danger: 1, swing: 0.5, champ: 1.1, atk: 1.4 },
   vex: { hold: 2.4, danger: 1.1, keyword: 1.3, swing: -0.25 },
 };
-export function heroesOf(v: View, deck?: readonly string[]): HeroId[] {
+function heroesOf(v: View, deck?: readonly string[]): HeroId[] {
   const seen = new Set<HeroId>(), add = (id: string) => { const a = CARD[id]?.allegiance; if (a && a !== 'neutral') seen.add(a); };
   if (deck) deck.forEach(add); else { const p = v.players[v.you]; p.hand.forEach(c => add(c.card)); p.discard.forEach(c => add(c.card)); p.units.forEach(u => u && add(u.card)); }
   return [...seen];
 }
-export function weightsFor(heroes: HeroId[], cfg: Cfg): W {
+function weightsFor(heroes: HeroId[], cfg: Cfg): W {
   const w = { ...BASE }; const list = heroes.length ? heroes : [];
   for (const k of Object.keys(w) as (keyof W)[]) if (list.length) w[k] = list.reduce((t, h) => t + (PROFILE[h]?.[k] ?? BASE[k]), 0) / list.length;
   w.champ *= cfg.champ; return w;

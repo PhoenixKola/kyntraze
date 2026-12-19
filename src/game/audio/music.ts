@@ -6,7 +6,7 @@ export type MusicCue = (typeof MUSIC_CUES)[number];
 export const STINGERS = ['stinger_boss', 'stinger_final_warning', 'stinger_reward', 'stinger_levelup', 'stinger_transform', 'stinger_ult', 'stinger_surge'] as const;
 /** Rush feel pass: looping cues with an intensity stem `<cue>_hi` (same length, tempo and harmony; art/audio/music/compose_layers.py). The stem starts at the base track's offset and its level follows setIntensity. */
 export const LAYERED: ReadonlySet<string> = new Set(['gloam', 'ashen', 'warden', 'seraph']);
-export const LAYER_GAIN = 0.5;
+const LAYER_GAIN = 0.5;
 export type Stinger = (typeof STINGERS)[number];
 export const musicUrl = (n: string) => `/audio/music/${n}.ogg`;
 const ONE_SHOT: ReadonlySet<string> = new Set(['victory', 'defeat']);

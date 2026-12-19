@@ -10,7 +10,7 @@ const SCREENS: [string, string, string][] = [
   ['arena', 'ar-tile-heroes', 'heroes'], ['arena', 'ar-tile-records', 'records'], ['arena', 'ar-quick', 'quick'],
 ];
 async function open(page: Page, g: string, w: number, h: number) {
-  await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('quick-play-button').click(); await page.getByTestId(`quick-${g}`).click();
+  await page.setViewportSize({ width: w, height: h }); await page.goto(g === 'beasts' ? '/?unlock=all' : '/');   /* Beasts opens its Atlas and Records with the first journey */ await page.getByTestId('quick-play-button').click(); await page.getByTestId(`quick-${g}`).click();
   await expect(page.getByTestId(HOME[g])).toBeVisible({ timeout: 30000 }); await page.waitForTimeout(1200);
 }
 for (const [w, h] of [[1280, 720], [640, 360]] as const) for (const [g, btn, name] of SCREENS) test(`${g} ${name} at ${w}x${h}`, async ({ page }) => {

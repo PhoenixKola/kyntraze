@@ -78,7 +78,7 @@ const int = (v: unknown, lo = 0, hi = 1_000_000): v is number => typeof v === 'n
 const onlyKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).every(k => keys.includes(k));
 const RID = /^[A-Za-z0-9_-]{1,40}$/, CODE = /^[A-HJ-NP-Z2-9]{6}$/, TOKEN = /^[0-9a-f]{48}$/;
 export const isArena = (v: unknown): v is ArenaKey => typeof v === 'string' && (ARENA_KEYS as readonly string[]).includes(v);
-export const isDifficulty = (v: unknown): v is Difficulty => typeof v === 'string' && (DIFFICULTIES as readonly string[]).includes(v);
+const isDifficulty = (v: unknown): v is Difficulty => typeof v === 'string' && (DIFFICULTIES as readonly string[]).includes(v);
 /** What a player may be called: printable, no control or direction-override characters, no markup, at most 20 characters. */
 export function cleanName(raw: string): string { return raw.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
 export const validCode = (c: unknown): c is string => typeof c === 'string' && CODE.test(c);

@@ -22,8 +22,8 @@ export interface Env {
 }
 
 export function rnd(ns: NS): number { ns.rng = (ns.rng + 0x6D2B79F5) >>> 0; let t = ns.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
-export const stageOfHp = (r: RivalDef, f: number): Stage => (f <= r.phaseAt[1] ? 2 : f <= r.phaseAt[0] ? 1 : 0);
-export const beatsOf = (m: MoveDef, c: MoveCore, tier: Tier): readonly Beat[] => {
+const stageOfHp = (r: RivalDef, f: number): Stage => (f <= r.phaseAt[1] ? 2 : f <= r.phaseAt[0] ? 1 : 0);
+const beatsOf = (m: MoveDef, c: MoveCore, tier: Tier): readonly Beat[] => {
   if (m.role !== 'basic' || !TIER_RULES[tier].basicBeats || !c.beats.length) return c.beats;
   const last = c.beats[c.beats.length - 1], prev = c.beats.length > 1 ? c.beats[c.beats.length - 2] : last;
   return [...c.beats, { at: last.at + Math.max(0.4, last.at - prev.at), delay: last.delay, spawns: last.spawns.map(s => (s.k === 'cone' ? { ...s, off: -(s.off ?? 0.15) } : s)) }];
@@ -38,7 +38,7 @@ export function makeNS(r: RivalDef, tier: Tier, seed: number): NS {
 const clampW = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dir = (ns: NS, ax: number, ay: number) => { const d = Math.hypot(ax, ay) || 1; ns.aimX = ax / d; ns.aimY = ay / d; };
 const ang = (ns: NS) => Math.atan2(ns.aimY, ns.aimX);
-export const targetOf = (ns: NS, env: Env): Tgt | undefined => env.targets.find(t => t.slot === ns.tgt);
+const targetOf = (ns: NS, env: Env): Tgt | undefined => env.targets.find(t => t.slot === ns.tgt);
 
 /** target the nearest standing fighter, keep it for the lock time (hysteresis), and announce a switch */
 function pickTarget(ns: NS, env: Env, dt: number) {
@@ -104,7 +104,7 @@ function endMove(ns: NS, r: RivalDef, env: Env) {
   ns.mv = -1; ns.mode = MODE.assess; ns.brace = 0; ns.next = env.now + reactDelay(ns.tier ? 'veteran' : 'standard');
 }
 /** abandon the current move immediately (target gone, phase reveal, defeat): nothing it owns may outlive it */
-export function cancelMove(ns: NS, r: RivalDef, env: Env, mode: number = MODE.assess) {
+function cancelMove(ns: NS, r: RivalDef, env: Env, mode: number = MODE.assess) {
   if (ns.mv >= 0 && r.moves[ns.mv]?.role === 'assist') ns.cm = COMP.follow;
   env.clear(); ns.mv = -1; ns.mode = mode; ns.mt = 0; ns.brace = 0; ns.next = env.now + 0.4;
 }

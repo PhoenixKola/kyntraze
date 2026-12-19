@@ -15,7 +15,7 @@ export const DIFFICULTY: Record<Difficulty, { reaction: number; aimErr: number; 
 };
 
 /** Path samples every `every` seconds up to `seconds`, from one integration pass. */
-export function predictSamples(x: number, y: number, vx: number, vy: number, every: number, seconds: number): { x: number; y: number; vx: number; vy: number }[] {
+function predictSamples(x: number, y: number, vx: number, vy: number, every: number, seconds: number): { x: number; y: number; vx: number; vy: number }[] {
   const h = 1 / 60, per = Math.max(1, Math.round(every / h)), n = Math.round(seconds / h), out: { x: number; y: number; vx: number; vy: number }[] = [{ x, y, vx, vy }];
   for (let i = 1; i <= n; i++) {
     const f = Math.exp(-TUNE.coreFriction * h); vx *= f; vy *= f; x += vx * h; y += vy * h;

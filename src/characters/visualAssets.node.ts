@@ -12,7 +12,7 @@ export interface VisualIssue { owner: string; form: string; dir: string; clip: s
 export const formatIssue = (i: VisualIssue) => `${i.owner} / ${i.form} / ${i.dir} / ${i.clip}: ${i.path} - expected ${i.expected}, observed ${i.observed}`;
 export const DIRS = ['south', 'north', 'east', 'west'] as const;
 /** clips every directional hero set must carry (all consumers: Rush, Nexus, Tactics, Legends actors); a transformed set also carries its reveal */
-export const BODY_CLIPS = ['Idle', 'Run', 'Walk', 'Hurt', 'Death', 'Dash'] as const;
+const BODY_CLIPS = ['Idle', 'Run', 'Walk', 'Hurt', 'Death', 'Dash'] as const;
 /** body clips whose every frame must draw something (a blank required frame is an invisible hero) */
 const OPAQUE_CLIPS = new Set(['Idle', 'Run', 'Walk', 'Hurt', 'Dash', 'Transform']);
 export interface VerifyOptions {
@@ -29,7 +29,7 @@ function exactCase(root: string, rel: string): boolean {
   let cur = root; for (const part of rel.split('/')) { let names: string[]; try { names = readdirSync(cur); } catch { return false; } if (!names.includes(part)) return false; cur = join(cur, part); } return existsSync(cur);
 }
 /** a manifest-relative sheet path that stays inside the set folder after normalisation, and does not escape through a link */
-export function safeSheetPath(root: string, folderRel: string, sheet: string): string | null {
+function safeSheetPath(root: string, folderRel: string, sheet: string): string | null {
   if (!sheet || /^[a-z]+:|^[\\/]/i.test(sheet) || sheet.includes('\\')) return null;
   const rel = posix.normalize(posix.join(folderRel, sheet)); if (rel.startsWith('..') || !rel.startsWith(folderRel + '/')) return null;
   const abs = resolve(root, rel); if (!existsSync(abs)) return rel;

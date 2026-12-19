@@ -94,7 +94,7 @@ function TransBadge({ t, pad }: { t: import('../../bridge/ascView').TransView; p
     {t.deny && <em data-testid="trans-deny" role="alert">{t.deny}</em>}
   </div>;
 }
-export function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = false }: { s: BarView; pad: boolean; onKey?: (code: string) => void; prefix?: string; compact?: boolean; reduced?: boolean }) {
+function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = false }: { s: BarView; pad: boolean; onKey?: (code: string) => void; prefix?: string; compact?: boolean; reduced?: boolean }) {
   const [xf, setXf] = useState<0 | 1 | 2>(0), prevForm = useRef<number | null>(null);
   useEffect(() => { const p = prevForm.current; prevForm.current = s.form; if (p === null || p === s.form) return; setXf(s.form === 0 ? 2 : 1); const t = window.setTimeout(() => setXf(0), 850); return () => window.clearTimeout(t); }, [s.form]);
   const KL = compact ? { shift: 'ENTER', q: ',', e: '.', r: '/', f: ';', sig: "'", od: '\\' } : { shift: 'SHIFT', q: 'Q', e: 'E', r: 'R', f: 'F', sig: 'V', od: 'G' };

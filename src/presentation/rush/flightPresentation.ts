@@ -79,7 +79,7 @@ export interface FlightSource {
   abilityEvents: readonly { id: number; kind: string; n?: number; slot?: number }[];
 }
 /** seconds an accepted lift request needs (every hero's holdToLift) and the Drive it needs (every hero's minDrive) */
-export const LIFT = { hold: 0.28, minDrive: 12 } as const;
+const LIFT = { hold: 0.28, minDrive: 12 } as const;
 /** One render frame of one fighter: derives the pending lift (only while every precondition the sim checks holds, so a rejected request never crouches) and
  *  the land event since the last frame, then steps the presenter. `seen` carries the last consumed event id across frames. */
 export function flightTick(fp: FlightPresenter, s: FlightSource, motion: MotionView, dt: number, reduced: boolean, seen: { id: number }): FlightView {

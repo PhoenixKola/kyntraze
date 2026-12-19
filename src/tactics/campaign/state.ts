@@ -15,7 +15,7 @@ export interface CampaignState {
 export const newCampaign = (): CampaignState => ({ area: 'nexus', x: -1, y: -1, step: 0, flags: [], quests: {}, leader: 'kai', checkpoint: 'nexus', tutorials: true, playMs: 0 });
 
 const cleared = (p: Profile, encounter: string) => (p.cleared[encounter] ?? 0) > 0;
-export const stepOf = (c: CampaignState): Step => STEPS[Math.min(c.step, STEPS.length - 1)];
+const stepOf = (c: CampaignState): Step => STEPS[Math.min(c.step, STEPS.length - 1)];
 export const passed = (c: CampaignState, id: string) => { const i = stepIndex(id); return i >= 0 && c.step > i; };
 export const completed = (c: CampaignState) => stepOf(c).kind === 'end';
 export const has = (c: CampaignState, flag: string) => c.flags.includes(flag);

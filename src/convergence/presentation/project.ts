@@ -4,7 +4,7 @@ import { CELLS, centre } from '../core/hex';
 export interface Insets { top: number; bottom: number; left: number; right: number }
 export interface Size { w: number; h: number }
 /** vertical squash of the board plane (tilt) and how much smaller the far row is than the near row */
-export const TILT = 0.58, DEPTH_FAR = 0.9;
+const TILT = 0.58, DEPTH_FAR = 0.9;
 const BX = 3.25, BY = (7 * 0.8660254) / 2;   // centre of the board in cell units
 
 export class Projection {

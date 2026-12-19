@@ -3,7 +3,7 @@ import { profileKey } from '../../core/profileStore';
 import type { MasteryStats } from './state';
 import { LESSONS } from './dojo';
 
-export const MASTERY_KEY = 'kyntraze-mastery-v1', MASTERY_QA_KEY = 'kyntraze-mastery-v1-qa', MASTERY_UNLOCK_KEY = 'kyntraze-mastery-v1-unlockall';
+const MASTERY_KEY = 'kyntraze-mastery-v1', MASTERY_QA_KEY = 'kyntraze-mastery-v1-qa', MASTERY_UNLOCK_KEY = 'kyntraze-mastery-v1-unlockall';
 export interface HeroTally { runs: number; wins: number; evades: number; chains: number; finishers: number; counters: number; launches: number; bestEvades: number; bestFinishers: number }
 export type MasteryFeat = 'evader' | 'chainer' | 'counter' | 'dojo_basics' | 'dojo_all';
 export const FEATS: Record<MasteryFeat, { name: string; how: string }> = {

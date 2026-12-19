@@ -4,9 +4,9 @@ import type { GameState, Enemy } from './GameState';
 import type { HitOpts, KillSrc } from './B22Hooks';
 
 /** event `b`: the killing source (0 = an ordinary hit / unknown) */
-export const FINISH_SRC: readonly (KillSrc | 'hit')[] = ['hit', 'auto', 'sig', 'ult', 'trans', 'trans_final'];
+const FINISH_SRC: readonly (KillSrc | 'hit')[] = ['hit', 'auto', 'sig', 'ult', 'trans', 'trans_final'];
 /** the major (directed) finish is reserved for a signature, earned-ultimate or Transcendence last blow on a boss that ended the run */
-export const isMajorFinish = (src: KillSrc | 'hit', final: boolean) => final && (src === 'sig' || src === 'ult' || src === 'trans' || src === 'trans_final');
+const isMajorFinish = (src: KillSrc | 'hit', final: boolean) => final && (src === 'sig' || src === 'ult' || src === 'trans' || src === 'trans_final');
 export function kaiFinish(s: GameState, boss: Enemy, o?: HitOpts) {
   const src = o?.kill ?? 'hit';
   s.abilityEvents.push({ id: s.nextId++, kind: 'kai_finish', x: boss.x, y: boss.y, n: s.player.form, b: FINISH_SRC.indexOf(src), tx: s.phase === 'victory' ? 1 : 0, ty: boss.radius, slot: s.party?.cur });

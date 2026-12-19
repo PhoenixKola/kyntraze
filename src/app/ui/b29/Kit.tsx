@@ -4,7 +4,7 @@ import { HintBar, type Hint } from '../Chrome';
 import { isUnlockAll } from '../../../core/profileStore';
 
 /** B29 menu kit: one frame, one panel language, one card, one primary action, one tab strip. Every menu screen is built from these so they read as the same game. Visual anchor: Fracture Nexus + Settings. All sizes use --u so 640x360 simply scales. */
-export const DEFAULT_HINTS: Hint[] = [{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }];
+const DEFAULT_HINTS: Hint[] = [{ key: 'ENTER', pad: 'A', label: 'SELECT' }, { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' }, { key: 'ESC', pad: 'B', label: 'BACK' }];
 
 interface FrameProps { testId?: string; eyebrow: string; title: string; sub?: string; onBack: () => void; backLabel?: string; right?: ReactNode; hints?: Hint[]; className?: string; accent?: string; bg?: string; /** keep the screen's own art bright (darken only behind text columns) */ lit?: boolean; children: ReactNode }
 /** Screen frame: dimmed living backdrop, header (back, eyebrow, title, optional right slot), body, hint bar. Esc / pad B go back. */

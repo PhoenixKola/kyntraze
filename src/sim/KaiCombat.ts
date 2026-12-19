@@ -77,14 +77,14 @@ export const sigReady = (s: GameState) => { const p = s.player; return p.form >=
 export function sigCharge(s: GameState): { charge: number; tier: number } | null { if (s.hero === 'ren') return fangCharge(s) ?? novaCharge(s); if (s.hero === 'sora') return astralCharge(s); if (s.hero === 'vex') return vexCharge(s); const c = s.cast; return c && c.kind === 'signature' && !c.released ? { charge: c.t, tier: tierOf(c.t) } : null; }
 function aimDir(s: GameState) { const fa = freeAim(s); return fa ? { x: fa.x, y: fa.y } : normalize(s.player.aimX, s.player.aimY); }
 
-export function startSignature(s: GameState): boolean {
+function startSignature(s: GameState): boolean {
   const p = s.player;
   if (s.hero !== 'kai' || !sigReady(s) || s.phase !== 'running' || s.cinema || s.cast || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0 || !airCastAllowed(s, 'v')) return false;
   const d = aimDir(s);
   s.cast = { id: s.nextId++, kind: 'signature', face: faceOf(d.x, d.y), t: 0, dirX: d.x, dirY: d.y, form: p.form, released: false, pulses: 0, len: 0, tx: p.x, ty: p.y, sx: p.x, sy: p.y, hits: [], dur: SIG.maxHold + 2, charge: 0, tier: 0, rt: 0 };
   emit(s, 'sig_charge', p.x, p.y, p.form); return true;
 }
-export function cancelSignature(s: GameState) { const c = s.cast; if (c && c.kind === 'signature' && !c.released) { s.cast = null; emit(s, 'sig_cancel', s.player.x, s.player.y); } }
+function cancelSignature(s: GameState) { const c = s.cast; if (c && c.kind === 'signature' && !c.released) { s.cast = null; emit(s, 'sig_cancel', s.player.x, s.player.y); } }
 
 function pickTarget(s: GameState, d: { x: number; y: number }): Enemy | null {
   const p = s.player; let best: Enemy | null = null, bd = Infinity;
@@ -178,7 +178,7 @@ function updateSignatureCast(s: GameState, c: Cast, dt: number) {
 
 /* ------------------------------------------------------------------ Primal Overdrive */
 export const odReady = (s: GameState) => { const p = s.player; return s.hero === 'kai' && p.form >= 1 && p.odT <= 0 && p.odMeter >= 100; };
-export function startOverdrive(s: GameState): boolean {
+function startOverdrive(s: GameState): boolean {
   const p = s.player; if (!odReady(s) || s.phase !== 'running' || s.cinema || p.hp <= 0) return false;
   p.odMeter = 0; p.odT = OD.duration; emit(s, 'od_start', p.x, p.y, p.form); return true;
 }

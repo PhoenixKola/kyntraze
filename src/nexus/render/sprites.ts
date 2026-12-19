@@ -44,7 +44,7 @@ export const famArt = (h: AvatarId) => companionBody(h, 0, 'nexus').manifest;
 /** Nexus-local presentation of each companion (drawn width of a 256 px frame, hover height); a companion without an entry gets the neutral default */
 const FAM_LOOK: Record<string, { size: number; hover: number }> = { dragon: { size: 128, hover: 56 }, fox: { size: 124, hover: 4 }, phoenix: { size: 156, hover: 66 }, guardian: { size: 128, hover: 44 }, orvath: { size: 142, hover: 54 } };
 const FAM_DEFAULT = { size: 128, hover: 50 };
-export const famSize = (art: string) => (FAM_LOOK[art] ?? FAM_DEFAULT).size;
+const famSize = (art: string) => (FAM_LOOK[art] ?? FAM_DEFAULT).size;
 export const famHover = (art: string) => (FAM_LOOK[art] ?? FAM_DEFAULT).hover;
 /** How each companion species carries itself in the city: hover bob (amplitude px, rate), bank into its travel, a ground trot instead of a bob,
  *  and how fast its move frames cycle. A species without an entry gets the neutral float. */

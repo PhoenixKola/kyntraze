@@ -295,7 +295,7 @@ export interface GameState {
     /** B28: per-form reveal seen counts for Vex (Riftbound, Voidheart Exile) so one form's first reveal never suppresses the other's */ vexSeen: [number, number]; }
 /** XP to clear `level`: a gentle opening (level 2 inside ~25 s) that steepens through the mid game so builds have time to matter. Pacing target: ~L5 at 2 min, ~L10 at 5, ~L16 at 9, ~L22 by 15. */
 export function xpThreshold(level: number) { return Math.round(4 + level * 3.2 + level * level * 1.05); }
-export const makeHeroFx = (): HeroFx => ({ act: null, bolts: [], orbs: [], orbT: 0, orbPhase: 'none', orbForm: 0, orbDamage: 0, orbRadius: 0, autoStep: 0, rings: [], pending: [], arcs: [], strike: { x: 0, y: 1, t: -9, step: 0 }, moving: false, t: 0 });
+const makeHeroFx = (): HeroFx => ({ act: null, bolts: [], orbs: [], orbT: 0, orbPhase: 'none', orbForm: 0, orbDamage: 0, orbRadius: 0, autoStep: 0, rings: [], pending: [], arcs: [], strike: { x: 0, y: 1, t: -9, step: 0 }, moving: false, t: 0 });
 export function makeState(seed: number, arenaId: ArenaId = 'gloam', cometUnlocked = false, apexUnlocked = false): GameState {
   return {
     hero: 'kai',

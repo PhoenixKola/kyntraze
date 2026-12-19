@@ -8,7 +8,7 @@ import { INVENTORY, RELIC, RELICS, SLOTS_PER_UNIT, relicFits } from '../content/
 import { ORIGINS, ROLES } from '../content/units';
 import { TRAIT, activeTraits, traitsOf, type TraitId, type TraitState } from '../content/synergy';
 import { RULES_VERSION, simulate, type BattleResult, type BattleSpec } from './battle';
-import { NEAR_CELLS, isNear, mirror, rowOf } from './hex';
+import { isNear, mirror, rowOf } from './hex';
 import { Rng, hash32 } from './rng';
 
 export const RULES = { version: RULES_VERSION, integrity: 80, aether: 10, level: 2, maxLevel: 8, bench: 8, shop: 5, reroll: 2, xpBuy: 4, xpCost: 4, xpPerRound: 2, xpNeed: [4, 6, 10, 16, 24, 36], baseIncome: 5, interestCap: 3, prepSeconds: 45, trialRounds: 6, maxRounds: 30, neutralFail: 2, neutralAether: 2, maxSeats: 8, dmgBase: 4, dmgRamp: 2, dmgCap: 28,
@@ -45,7 +45,6 @@ const econ = (s: SeatState): Required<Pick<Economy, 'interestCap' | 'xpCost' | '
   for (const id of s.doctrines) { const x = DOCTRINE[id].economy; if (!x) continue; e.interestCap += x.interestCap ?? 0; if (x.xpCost !== undefined) e.xpCost = Math.min(e.xpCost, x.xpCost); e.income += x.income ?? 0; e.incomeOnLoss += x.incomeOnLoss ?? 0; e.sellBonus += x.sellBonus ?? 0; if (x.freeReroll) e.freeReroll = true; }
   return e;
 };
-export const econOf = econ;
 export const cap = (s: SeatState) => s.level + s.doctrines.reduce((n, id) => n + (DOCTRINE[id].capBonus ?? 0), 0);
 export const xpCostOf = (s: SeatState) => econ(s).xpCost;
 export const rerollCost = (s: SeatState) => (econ(s).freeReroll && !s.freeUsed ? 0 : RULES.reroll);
@@ -53,14 +52,13 @@ export const sellValue = (def: string, rank: number, bonus = 0) => { const c = c
 export const sellValueFor = (s: SeatState, p: Piece) => sellValue(p.def, p.rank, econ(s).sellBonus);
 export const xpToNext = (s: SeatState) => (s.level >= RULES.maxLevel ? 0 : RULES.xpNeed[s.level - 2] - s.xp);
 export const interest = (s: SeatState) => Math.min(econ(s).interestCap, Math.floor(s.aether / 10));
-export const streakBonus = (n: number) => (n >= 5 ? 2 : n >= 3 ? 1 : 0);
+const streakBonus = (n: number) => (n >= 5 ? 2 : n >= 3 ? 1 : 0);
 /** what the next round pays for sure, and what a result would add on top; nothing here assumes a future win */
 export function incomeBreakdown(s: SeatState) {
   const e = econ(s), base = RULES.baseIncome, intr = interest(s), sure = base + intr + e.income, sk = s.streak.kind;
   return { base, interest: intr, doctrine: e.income, sure, streakKind: sk, streakLen: s.streak.n, streakIfContinued: sk ? streakBonus(s.streak.n + 1) : 0, winBonus: 1 };
 }
-export const incomeFor = (s: SeatState) => incomeBreakdown(s).sure;
-export const shopOdds = (s: SeatState) => RULES.odds[Math.min(RULES.maxLevel, Math.max(2, s.level))];
+const shopOdds = (s: SeatState) => RULES.odds[Math.min(RULES.maxLevel, Math.max(2, s.level))];
 
 /* ------------------------------------------------------------------------------------ creation */
 function blankSeat(id: Seat, human: boolean): SeatState {
@@ -96,7 +94,7 @@ export function relicConservation(m: Match): string | null {
 /* ------------------------------------------------------------------------------------ shop */
 function releaseShop(m: Match, s: SeatState) { s.shop = s.shop.map(o => { if (o) m.pool[o]++; return null; }); }
 /** per seat and round stream: the draw never depends on what any other seat did first */
-export function rollShop(m: Match, s: SeatState): void {
+function rollShop(m: Match, s: SeatState): void {
   releaseShop(m, s);
   const rng = new Rng(hash32(m.seed, 'shop', s.id, m.round, s.shopSeq++)), odds = shopOdds(s);
   for (let i = 0; i < RULES.shop; i++) {
@@ -188,11 +186,6 @@ export function canPlace(m: Match, seat: Seat, uid: number, to: Loc): Done {
 export function place(m: Match, seat: Seat, uid: number, to: Loc): Done {
   const r = canPlace(m, seat, uid, to); if (!r.ok) return r; const s = m.seats[seat]; move(s.board, s.bench, uid, to); return ok;
 }
-export function autoDeploy(m: Match, seat: Seat, uid: number, prefer: number): Done {
-  const s = m.seats[seat], order = [prefer, ...NEAR_CELLS.filter(c => c !== prefer)];
-  for (const c of order) if (s.board[c] === undefined && canPlace(m, seat, uid, { cell: c }).ok) return place(m, seat, uid, { cell: c });
-  return no('No legal cell.');
-}
 
 /* ------------------------------------------------------------------------------------ relics */
 export function grantRelic(m: Match, s: SeatState, relic: string): number | null {
@@ -217,7 +210,7 @@ export function unequip(m: Match, seat: Seat, uid: number, inst: number): Done {
 /* ------------------------------------------------------------------------------------ traits and battle modifiers */
 export function fieldedDefs(s: SeatState): string[] { return Object.values(s.board).map(u => s.pieces[u].def); }
 /** doctrines can add one virtual member to the most represented origin or role (ties: first in order) */
-export function virtualCounts(s: SeatState, defs = fieldedDefs(s)): Partial<Record<TraitId, number>> {
+function virtualCounts(s: SeatState, defs = fieldedDefs(s)): Partial<Record<TraitId, number>> {
   const v: Partial<Record<TraitId, number>> = {}, set = [...new Set(defs)];
   const top = (ids: readonly TraitId[]) => { let best: TraitId | null = null, n = 0; for (const id of ids) { const c = set.filter(d => traitsOf(d).includes(id)).length; if (c > n) { n = c; best = id; } } return best; };
   for (const id of s.doctrines) { const k = DOCTRINE[id].virtual; if (!k) continue; const t = top(k === 'origin' ? ORIGINS : ROLES); if (t) v[t] = (v[t] ?? 0) + 1; }

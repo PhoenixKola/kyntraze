@@ -3,7 +3,7 @@ export const COLS = 7, ROWS = 8, CELLS = COLS * ROWS, NEAR_FROM = 4;
 export const cellId = (c: number, r: number) => r * COLS + c;
 export const colOf = (id: number) => id % COLS;
 export const rowOf = (id: number) => Math.floor(id / COLS);
-export const inBoard = (c: number, r: number) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
+const inBoard = (c: number, r: number) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
 /** neighbour offsets in a fixed order: E, W, NE, NW, SE, SW */
 const EVEN: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]];
 const ODD: readonly (readonly [number, number])[] = [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]];

@@ -107,7 +107,7 @@ function flushPend(s: GameState, f: Familiar) {
 }
 
 /** B68: the companion's tuning with its chosen Bond Art laid over it (the art replaces the ordinary assist cycle; absent, the original def is returned untouched) */
-export function effectiveDef(s: GameState): FamiliarDef {
+function effectiveDef(s: GameState): FamiliarDef {
   const base = familiarOf(s.hero), a = artOf(s.run.bondArt); if (!a || a.companion !== base.id) return base;
   return { ...base, style: a.style, cd: a.cd, mul: a.mul, windup: a.windup, recover: a.recover };
 }

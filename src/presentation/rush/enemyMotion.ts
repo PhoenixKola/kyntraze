@@ -8,7 +8,7 @@ export interface EnemyDeathManifest { frame_width: number; frame_height: number;
 export const enemyDeathKey = (k: string) => `enemy-death-${k}`; export const enemyDeathUrl = (k: string) => `/art/enemies/motion/${k}-death.webp`;
 export const enemyDeathManifestKey = (k: string) => `enemy-death-manifest-${k}`; export const enemyDeathManifestUrl = (k: string) => `/art/enemies/motion/${k}-death.json`;
 /** When each death frame starts, as a share of the death: the body gives way quickly, the burst snaps, the rubble lingers. */
-export const DEATH_AT = [0, 0.07, 0.15, 0.24, 0.34, 0.46, 0.6, 0.78] as const;
+const DEATH_AT = [0, 0.07, 0.15, 0.24, 0.34, 0.46, 0.6, 0.78] as const;
 export const DEATH_FRAME = { pieces: 5, rubble: 7 } as const;
 export function pickDeathFrame(u: number): number { let i = 0; while (i + 1 < DEATH_AT.length && u >= DEATH_AT[i + 1]) i++; return i; }
 export type EnemyView = 'east' | 'south' | 'north';

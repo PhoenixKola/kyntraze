@@ -94,5 +94,16 @@
       "uninstallerIcon": "build/icons/icon.ico",
       "installerHeaderIcon": "build/icons/icon.ico"
     }
+  },
+  "overrides": {
+    "@electron/asar": "4.3.4",
+    "@electron/universal": "3.0.6",
+    "glob": "15.0.9",
+    "rimraf": "^6.1.4",
+    "tar": "8.1.10",
+    "app-builder-lib": {
+      "minimatch": "11.0.19",
+      "semver": "7.8.6"
+    }
   }
 }

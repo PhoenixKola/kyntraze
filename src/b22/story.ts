@@ -33,5 +33,5 @@ export const STORY: readonly Chapter[] = [
 ];
 export const chapterStory = (n: number): Chapter | undefined => STORY.find(c => c.n === n);
 /** Speaker -> portrait file (public/art/b22) for a beat: Vex shows the form earned at that point of the story. */
-export const storyPortraits = (n: number, part: 'intro' | 'outro'): Record<string, string> => ({ VEX: part === 'outro' && n === 2 ? 'vex_riftbound' : part === 'outro' && n === 3 ? 'vex_voidheart' : 'vex_base', OATHKEEPER: 'oathkeeper' });
+const storyPortraits = (n: number, part: 'intro' | 'outro'): Record<string, string> => ({ VEX: part === 'outro' && n === 2 ? 'vex_riftbound' : part === 'outro' && n === 3 ? 'vex_voidheart' : 'vex_base', OATHKEEPER: 'oathkeeper' });
 for (const c of STORY) { c.intro.portraits = storyPortraits(c.n, 'intro'); c.outro.portraits = storyPortraits(c.n, 'outro'); c.intro.art = c.outro.art = `story_${c.n}`; }

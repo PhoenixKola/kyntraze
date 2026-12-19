@@ -25,7 +25,7 @@ const SHEETS: Record<string, Sheet> = {
   archive: { deep: '#02050c', mid: '#0f1a2c', body: '#2a3a55', top: '#7fa8d8', lane: 'rgba(127,168,216,.10)', ink: 'rgba(160,196,236,.40)' },
 };
 const NEUTRAL: Sheet = { deep: '#05080c', mid: '#121b24', body: '#2c3a46', top: '#7d93a3', lane: 'rgba(180,200,215,.08)', ink: 'rgba(180,200,215,.36)' };
-export const mapSheet = (arena: string) => SHEETS[arena] ?? NEUTRAL;
+const mapSheet = (arena: string) => SHEETS[arena] ?? NEUTRAL;
 const LF_COL = ['#c58bff', '#ff7aa8', '#ffc24a', '#ff6a5a', '#5fe8e0', '#fff0b0'];
 type Icons = Record<'boss', HTMLImageElement>;
 const loadIcons = (onLoad: () => void): Icons => { const im = new Image(); im.onload = onLoad; im.src = `${import.meta.env.BASE_URL}ui/map/boss.png`; return { boss: im }; };
@@ -36,7 +36,7 @@ export interface Fit { k: number; ox: number; oy: number; px: number }
 export const fitMap = (cw: number, ch: number): Fit => { const k = Math.min(cw / W, ch / H); return { k, ox: (cw - W * k) / 2, oy: (ch - H * k) / 2, px: Math.max(1.25, Math.min(cw, ch * W / H) / 135) }; };
 
 /** Static cartography for one arena at one canvas size: matte glass, perimeter ticks, faint hazard lanes, depth-styled obstacles. Drawn once into a cached canvas. */
-export function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, arena: string) {
+function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, arena: string) {
   const def = ARENAS[arena as keyof typeof ARENAS] ?? ARENAS.gloam, sh = mapSheet(arena), { k, ox, oy, px } = fitMap(cw, ch);
   const X = (x: number) => ox + x * k, Y = (y: number) => oy + y * k;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); ctx.clearRect(0, 0, cw, ch);

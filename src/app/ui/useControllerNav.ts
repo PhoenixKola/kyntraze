@@ -12,13 +12,13 @@ export const visible = (el: Element) => {
   return false;
 };
 /** The screen the controller currently drives: the topmost visible overlay (settings > pause / upgrade / results), else the title / menu page. In-game (no overlay) the Phaser InputController owns the pad. Topmost = the one hit at its own centre, so a later but covered or hidden root never wins. */
-export function findPadRoot(doc: Document = document): HTMLElement | null {
+function findPadRoot(doc: Document = document): HTMLElement | null {
   const roots = [...doc.querySelectorAll<HTMLElement>('.overlay, [data-pad-root]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('[inert], [hidden]') && getComputedStyle(el).visibility !== 'hidden'; });
   for (let i = roots.length - 1; i >= 0; i--) { const el = roots[i], r = el.getBoundingClientRect(), hit = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!hit || el.contains(hit) || roots.slice(i + 1).every(o => !o.contains(hit))) return el; }
   if (roots.length) return roots[roots.length - 1];
   return doc.querySelector<HTMLElement>('main[data-testid]:not([data-pad-self])');   // a screen marked data-pad-self reads the controller itself; every menu screen is a <main data-testid>
 }
-export const padFocusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+const padFocusables = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
 const focusPad = (el: HTMLElement) => { el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); };
 
 /** Spatial focus move by real layout: the nearest control whose near edge lies beyond the current one's far edge in the pushed direction, preferring controls that line up with it (projection overlap). Nothing beyond = focus stays. Returns the element now focused. */

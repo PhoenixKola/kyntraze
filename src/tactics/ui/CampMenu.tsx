@@ -16,7 +16,7 @@ import { icon } from './format';
 import { ModalX } from '../../app/ui/Chrome';
 
 export type MenuTab = 'party' | 'camp' | 'archive' | 'quests' | 'codex' | 'options';
-export const MENU_TABS: [MenuTab, string, string][] = [['party', 'PARTY', 'menu_tactics'], ['camp', 'SHOP & REST', 'menu_shop'], ['archive', 'ARCHIVE', 'menu_archives'], ['quests', 'QUESTS', 'menu_quest'], ['codex', 'CODEX', 'menu_map'], ['options', 'OPTIONS', 'menu_settings']];
+const MENU_TABS: [MenuTab, string, string][] = [['party', 'PARTY', 'menu_tactics'], ['camp', 'SHOP & REST', 'menu_shop'], ['archive', 'ARCHIVE', 'menu_archives'], ['quests', 'QUESTS', 'menu_quest'], ['codex', 'CODEX', 'menu_map'], ['options', 'OPTIONS', 'menu_settings']];
 interface Props {
   tab: MenuTab;
   onTab: (t: MenuTab) => void;

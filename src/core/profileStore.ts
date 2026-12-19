@@ -8,7 +8,7 @@ const search = () => { try { return new URLSearchParams(globalThis.location?.sea
 export const isQaRoute = () => { try { return !!import.meta.env.DEV && search().get('qa') === '1'; } catch { return false; } };
 /** `?unlock=all` (any build): every mode opens everything in its own separate store */
 export const isUnlockAll = () => { const v = search().get('unlock'); return v === 'all' || v === '1' || v === 'true'; };
-export const profileVariant = (): ProfileVariant => (isQaRoute() ? 'qa' : isUnlockAll() ? 'unlockall' : 'normal');
+const profileVariant = (): ProfileVariant => (isQaRoute() ? 'qa' : isUnlockAll() ? 'unlockall' : 'normal');
 export const profileKey = (keys: ProfileKeys): string => keys[profileVariant()];
 
 /** Writes that storage refused (blocked, private mode, quota) live here for the rest of the page: one store per page, shared by every caller, never persisted. */

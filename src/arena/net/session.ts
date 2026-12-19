@@ -10,7 +10,7 @@ import { blend, type RView } from '../presentation/snapshot';
 import type { ArenaNet } from './client';
 import { expandView, type RosterEntry, type ServerMsg, type WireInput } from './protocol';
 
-export const INTERP_MS = 100;
+const INTERP_MS = 100;
 type Start = Extract<ServerMsg, { t: 'start' }>;
 export class NetSession implements Session {
   readonly online = true; readonly cfg: MatchCfg; readonly localSeats: number[]; paused = false; result: MatchResult | null = null; end: Session['end'] = null; onEvents: Session['onEvents'] = null; toWorld: Session['toWorld'] = null;

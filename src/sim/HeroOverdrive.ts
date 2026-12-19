@@ -28,7 +28,7 @@ export function registeredOdGain(s: GameState, kill = false) {
   const cost = kill ? 2 : 1; if (w.n + cost > sp.windowHits) return; w.n += cost;
   p.odMeter = Math.min(100, p.odMeter + (kill ? sp.perKill : sp.perHit));
 }
-export function registeredOdReady(s: GameState): boolean { const p = s.player; return SPECS.has(s.hero) && p.form >= 1 && p.odT <= 0 && p.odMeter >= 100 && s.phase === 'running' && !s.cinema && p.hp > 0; }
+function registeredOdReady(s: GameState): boolean { const p = s.player; return SPECS.has(s.hero) && p.form >= 1 && p.odT <= 0 && p.odMeter >= 100 && s.phase === 'running' && !s.cinema && p.hp > 0; }
 export function registeredOdStart(s: GameState): boolean {
   const sp = SPECS.get(s.hero), p = s.player; if (!sp || !registeredOdReady(s)) return false;
   p.odMeter = 0; p.odT = sp.duration; emit(s, sp.startEvent, p.x, p.y, p.form); return true;

@@ -31,7 +31,7 @@ export const frameOf = (c: CardDef) => c.kind === 'technique' ? (c.timing === 'r
  *  ellipsis rather than cutting a line in half (the inspector shows it whole). Words and numbers never change. */
 /** fitting order for long rules (art window %, type scale): rules stay at 92 % size or more while a shorter art window can make room; 85 % type only as a last resort */
 const FIT_STEPS: [number, number][] = [[0, 1], [46, 1], [40, 1], [0, 0.92], [46, 0.92], [40, 0.92], [34, 1], [34, 0.92], [28, 0.92], [46, 0.85], [40, 0.85], [34, 0.85], [28, 0.85]];
-export function fitCard(card: HTMLElement) {
+function fitCard(card: HTMLElement) {
   const text = card.querySelector<HTMLElement>('.lg-text'), type = card.querySelector<HTMLElement>('.lg-type'), art = card.querySelector<HTMLElement>('.lg-art');
   if (type) { type.classList.remove('short', 'tight'); for (const k of ['tight', 'short']) if (type.scrollWidth > type.clientWidth + 1) type.classList.add(k); }
   if (!text || !art) return;

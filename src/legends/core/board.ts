@@ -8,8 +8,8 @@ export const allUnits = (b: Board): Unit[] => [...unitsOf(b, 0), ...unitsOf(b, 1
 export const findUnit = (b: Board, iid: number): Unit | null => allUnits(b).find(u => u.iid === iid) ?? null;
 export const unitRef = (iid: number) => `u:${iid}`, stackRef = (id: number) => `s:${id}`;
 export const refUnit = (b: Board, ref: string): Unit | null => (ref.startsWith('u:') ? findUnit(b, Number(ref.slice(2))) : null);
-export const isAttacking = (b: Board, iid: number) => !!b.attack?.lanes.some(l => l.attacker === iid);
-export const isCombatant = (b: Board, iid: number) => !!b.attack?.lanes.some(l => l.attacker === iid || l.blocker === iid);
+const isAttacking = (b: Board, iid: number) => !!b.attack?.lanes.some(l => l.attacker === iid);
+const isCombatant = (b: Board, iid: number) => !!b.attack?.lanes.some(l => l.attacker === iid || l.blocker === iid);
 
 /** The definition a unit shows now: its card, its awakened form, or its Overdrive state. */
 export function defId(u: Unit): string {
@@ -17,7 +17,7 @@ export function defId(u: Unit): string {
   return !hero ? u.card : u.overdrive ? overdriveId(hero) : u.form ? formId(hero, u.form) : u.card;
 }
 export const defOf = (u: Unit): CardDef => CARD[defId(u)];
-export const hasKeyword = (u: Unit, k: Keyword) => !!u.keywords[k] || !!defOf(u).innate?.includes(k);
+const hasKeyword = (u: Unit, k: Keyword) => !!u.keywords[k] || !!defOf(u).innate?.includes(k);
 /** A side's champion; a mixed deck may field two, so a hero picks its own (a neutral card takes the first). */
 export const championOf = (b: Board, side: Side, hero?: Allegiance): Unit | null => unitsOf(b, side).find(u => CARD[u.card].kind === 'champion' && (!hero || hero === 'neutral' || CARD[u.card].hero === hero)) ?? null;
 
@@ -34,7 +34,7 @@ export function costOf(b: Board, side: Side, card: CardDef): number {
   return Math.max(0, card.cost - off);
 }
 /** Reserve pays for Techniques only, and is spent first. */
-export const spendable = (b: Board, side: Side, card: CardDef) => b.players[side].energy + (card.kind === 'technique' ? b.players[side].reserve : 0);
+const spendable = (b: Board, side: Side, card: CardDef) => b.players[side].energy + (card.kind === 'technique' ? b.players[side].reserve : 0);
 export function payment(b: Board, side: Side, card: CardDef): { reserve: number; energy: number } {
   const cost = costOf(b, side, card), reserve = card.kind === 'technique' ? Math.min(cost, b.players[side].reserve) : 0; return { reserve, energy: cost - reserve };
 }
@@ -51,14 +51,14 @@ export function targetsFor(b: Board, side: Side, spec: TargetSpec, self?: number
     if (spec.weakened && !(u.damage > 0 || u.marks.brand)) return false; if (spec.maxHealth !== undefined && stats(b, u).health > spec.maxHealth) return false; return true;
   }).map(u => unitRef(u.iid));
 }
-export const summonSpec = (card: CardDef): TargetSpec | undefined => (isUnitCard(card) ? card.triggers?.find(t => t.when === 'summon' && t.target)?.target : undefined);
+const summonSpec = (card: CardDef): TargetSpec | undefined => (isUnitCard(card) ? card.triggers?.find(t => t.when === 'summon' && t.target)?.target : undefined);
 /** The choices a card asks for when played from hand. */
 export function specsOf(card: CardDef): TargetSpec[] {
   if (card.kind === 'technique') return card.targets ?? []; if (card.kind === 'relic') return [{ side: 'ally', label: 'the ally to equip' }];
   const s = summonSpec(card); return s ? [s] : [];
 }
 /** Which spec each chosen target answers, or null when the list does not fit the card. */
-export function matchTargets(b: Board, side: Side, card: CardDef, targets: string[]): TargetSpec[] | null {
+function matchTargets(b: Board, side: Side, card: CardDef, targets: string[]): TargetSpec[] | null {
   const specs = specsOf(card), optional = isUnitCard(card);
   if (!specs.length) return targets.length ? null : [];
   if (optional && !targets.length) return targetsFor(b, side, specs[0]).length ? null : [];
@@ -81,7 +81,7 @@ export function awakenProblem(b: Board, side: Side, iid: number): string | null 
   if (!b.players[side].showcase && goalsOf(u).some(g => !g.done)) return 'The awakening conditions are not met yet';
   return b.players[side].energy < next.cost ? 'Not enough energy' : null;
 }
-export function fuseProblem(b: Board, side: Side, iid: number, beastId: number): string | null {
+function fuseProblem(b: Board, side: Side, iid: number, beastId: number): string | null {
   const me = b.players[side], u = findUnit(b, iid); if (!u || u.owner !== side || CARD[u.card].kind !== 'champion') return 'Choose your champion';
   const hero = CARD[u.card].hero!;
   if (u.overdrive || me.fused) return 'Already in Overdrive'; if (me.fusedOnce.includes(u.card)) return 'This champion has already fused in this duel'; if (u.form < TOP[hero]) return 'Fusion needs the highest form';

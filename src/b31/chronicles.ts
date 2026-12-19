@@ -240,7 +240,7 @@ const DRAFTS: Draft[] = [
 const MARKS: Record<string, number> = { kai_1: 150, kai_2: 200, kai_3: 250, ren_1: 150, ren_2: 200, ren_3: 250, sora_1: 150, sora_2: 200, sora_3: 250, astra_1: 150, astra_2: 200, astra_3: 250 };
 export const CHRONICLES: readonly ChronicleDef[] = DRAFTS.map(d => ({ ...d, marks: d.marks ?? MARKS[d.id] ?? 0 }));
 export const CHRONICLE_BY_ID = Object.fromEntries(CHRONICLES.map(c => [c.id, c])) as Record<ChronicleId, ChronicleDef>;
-export const arcOf = (h: HeroId) => CHRONICLES.filter(c => c.hero === h);
+const arcOf = (h: HeroId) => CHRONICLES.filter(c => c.hero === h);
 /** The chapter a campaign plan belongs to (`chronicle_kai_1` or the original `vex_trial_N`). */
 export function chronicleOfPlan(plan: { id: string; mode: string }): ChronicleId | null {
   if (plan.mode === 'campaign') { const id = plan.id.replace(/^chronicle_/, ''); return isChronicleId(id) ? id : null; }
@@ -265,7 +265,7 @@ export function chronicleLock(b: ProgressSource, id: ChronicleId): string | null
   const prev = CHRONICLE_BY_ID[`${c.hero}_${c.n - 1}` as ChronicleId];
   return chronicleDone(b, prev.id) ? null : `Finish ${prev.name} first`;
 }
-export const sceneId = (id: ChronicleId, part: 'intro' | 'outro') => `${id}.${part}`;
+const sceneId = (id: ChronicleId, part: 'intro' | 'outro') => `${id}.${part}`;
 /** A scene may be replayed once it was played or its chapter finished. */
 export const sceneUnlocked = (b: ProgressSource, id: ChronicleId, part: 'intro' | 'outro') => chronicleDone(b, id) || (b.chronicles?.seen.includes(sceneId(id, part)) ?? false);
 /** Next chapter after finishing `id` (null at the end of an arc or after the finale). */

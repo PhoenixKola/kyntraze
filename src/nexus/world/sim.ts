@@ -5,7 +5,7 @@ import { dist, type NavGrid, type Pt } from './nav';
 /** a city walk and a run (Run cycle); the stepping cycle is stride-matched to these in locomotion.ts */
 export const WALK = 190, SPRINT = 400, ACCEL = 1500, DECEL = 2100, MAX_DT = 0.05;
 export interface Intent { x: number; y: number; sprint: boolean }
-export const clampDt = (dt: number) => Math.min(MAX_DT, Math.max(0, dt));
+const clampDt = (dt: number) => Math.min(MAX_DT, Math.max(0, dt));
 /** Nearest cardinal facing with hysteresis, so a slight stick wobble never flips the sprite. */
 export function facing(prev: Dir, vx: number, vy: number): Dir {
   if (Math.hypot(vx, vy) < 8) return prev;
@@ -13,7 +13,7 @@ export function facing(prev: Dir, vx: number, vy: number): Dir {
   const useHoriz = horiz === prevHoriz ? horiz : Math.abs(vx) > Math.abs(vy) * (prevHoriz ? 0.78 : 1.28) ? true : Math.abs(vy) > Math.abs(vx) * (prevHoriz ? 1.28 : 0.78) ? false : prevHoriz;
   return useHoriz ? (vx > 0 ? 'east' : 'west') : (vy > 0 ? 'south' : 'north');
 }
-export const dirFromTo = (a: Pt, b: Pt, prev: Dir): Dir => facing(prev, b[0] - a[0], b[1] - a[1]);
+const dirFromTo = (a: Pt, b: Pt, prev: Dir): Dir => facing(prev, b[0] - a[0], b[1] - a[1]);
 
 export class Avatar {
   pos: Pt; vel: Pt = [0, 0]; face: Dir; path: Pt[] = []; sprinting = false; frozen = false; steps = 0; private stride = 0;

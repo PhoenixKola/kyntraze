@@ -38,7 +38,7 @@ const RIBBON: Record<string, [number, number]> = {
 /** Stillfire Apex lifts and lands without the pale cloud: no dust puffs, the white ground hoops become faint silver-violet ripples and the slam plate is softer */
 const QUIET: Record<string, { tint: number }> = { 'kai-f3': { tint: kaiStyle(3).mid } };
 /** the sim's slam radius for a hero's form (world px): the contact rupture never claims more reach than the damage */
-export function slamRadius(hero: string, form: number): number {
+function slamRadius(hero: string, form: number): number {
   switch (hero) {
     case 'kai': return FLY.slam.r;
     case 'ren': return form === 2 ? ASH_FLY.slamR : REN_FLY.slamR;

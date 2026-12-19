@@ -16,7 +16,7 @@ export interface NetResult { won: boolean; seconds: number; kills: number; score
 /** connecting -> connected; an unexpected loss while holding a seat -> reconnecting -> connected (same client, same run) or failed; an intentional leave -> left. */
 export type NetStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'failed' | 'left';
 /** Resume attempts stay inside the server's 30 s seat reservation; the long cold-start timeout is for the first connection only. */
-export const RESUME_WINDOW_MS = 27_000, RESUME_ATTEMPT_MS = 5_000, STALL_MS = 8_000;
+const RESUME_WINDOW_MS = 27_000, RESUME_ATTEMPT_MS = 5_000, STALL_MS = 8_000;
 const TIMED_OUT = 'The connection did not return while your seat was held, so the seat was released. Your partner can keep playing.';
 const REFUSAL_TEXT: Record<ResumeRefusal, string> = { unknown: 'The server no longer knows this session. It may have restarted.', expired: 'Your seat was released before the connection came back.', left: 'You left this room.', ended: 'That run has ended.' };
 class Refused extends Error { constructor(readonly reason: ResumeRefusal) { super(reason); } }

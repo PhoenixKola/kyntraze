@@ -15,7 +15,7 @@ const httpOf = (ws: string) => ws.replace(/^ws(s?):/, 'http$1:').replace(/\/aren
 
 function useNet(net: ArenaNet | null) { return useSyncExternalStore(f => (net ? net.on(f) : () => undefined), () => (net ? `${net.link}|${net.error}|${JSON.stringify(net.room)}|${Math.round(net.rtt / 10)}` : 'none')); }
 
-export function OnlineStatus({ net }: { net: ArenaNet }) {
+function OnlineStatus({ net }: { net: ArenaNet }) {
   useNet(net); const room = net.room; if (!room) return null;
   return (
     <section className="ar-card ar-onl-status" aria-label="Room status">

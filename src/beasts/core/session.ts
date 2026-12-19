@@ -13,7 +13,7 @@ export function startJourney(name: string, look: 0 | 1 | 2, starter: (typeof STA
   const j = newJournal(name, look, seed); const c = makeCreature(j, starter, 5, 'starter', 10); addToRoster(j, c); setFlag(j, 'starter_chosen'); j.flags.chosen_starter_idx = STARTERS.indexOf(starter) + 1; return j;
 }
 export const chosenStarter = (j: Journal): string => STARTERS[(j.flags.chosen_starter_idx ?? 1) - 1];
-export function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | null {
+function pickWild(zone: ZoneId, rng: Rng): { species: string; level: number } | null {
   const t = wildTable(zone); if (!t.length) return null; const total = t.reduce((a, e) => a + e.weight, 0); let r = rng.next() * total;
   for (const e of t) { r -= e.weight; if (r <= 0) return { species: e.species, level: e.lmin + rng.int(e.lmax - e.lmin + 1) }; } const e = t[0]; return { species: e.species, level: e.lmin };
 }
@@ -22,7 +22,7 @@ export function wildCreature(j: Journal, zone: ZoneId, rng: Rng): Creature | nul
 }
 const makeCreatureTemp = (species: string, level: number, zone: ZoneId): Creature => { const j = newJournal('x'); const c = makeCreature(j, species, level, zone); c.uid = 'wild'; return c; };
 
-export function playerSide(j: Journal) {
+function playerSide(j: Journal) {
   const fighters: Fighter[] = j.team.map(c => fighterFromCreature(c));
   return { name: j.keeper.name, fighters, items: { ...j.items }, kind: 'player' as const, skill: 0 };
 }

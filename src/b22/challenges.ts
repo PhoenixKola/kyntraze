@@ -5,7 +5,7 @@ import { HERO_IDS } from '../content/heroes';
 import { CLASSIC_PLAN, type EncounterStep, type RunPlan, PLAN_VERSION, streamSeed } from './plan';
 import { RELIC_IDS, type RelicId } from './relics';
 
-export const CHALLENGE_RULES_VERSION = 1;
+const CHALLENGE_RULES_VERSION = 1;
 export type ModifierId = 'no_second_wind' | 'fractured_momentum' | 'glass_vanguard' | 'prismatic_rain' | 'relic_gamble' | 'mirror_march' | 'guardians_burden' | 'skyfall_circuit';
 export interface ModifierDef { id: ModifierId; name: string; rule: string; upside: string; bonus: number; conflicts: ModifierId[]; /** arenas it makes sense in (omitted = any) */ arenas?: ArenaId[]; icon: string }
 export const MODIFIERS: readonly ModifierDef[] = [
@@ -33,9 +33,9 @@ const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 export function dailyId(ms: number): string { const d = new Date(Math.floor(ms / DAY) * DAY); return `D-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`; }
 /** UTC week ID: `W-YYYYMMDD` of the Monday that starts the week. */
 export function weeklyId(ms: number): string { const day = Math.floor(ms / DAY); const dow = (new Date(day * DAY).getUTCDay() + 6) % 7; const d = new Date((day - dow) * DAY); return `W-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`; }
-export const dayStart = (ms: number) => Math.floor(ms / DAY) * DAY;
+const dayStart = (ms: number) => Math.floor(ms / DAY) * DAY;
 export const weekStart = (ms: number) => { const day = Math.floor(ms / DAY), dow = (new Date(day * DAY).getUTCDay() + 6) % 7; return (day - dow) * DAY; };
-export const idHash = (id: string) => streamSeed(CHALLENGE_RULES_VERSION * 7919, id);
+const idHash = (id: string) => streamSeed(CHALLENGE_RULES_VERSION * 7919, id);
 /** Tiny deterministic generator so a challenge never depends on Math.random or Date.now. */
 function rngOf(seed: number) { let s = seed >>> 0; return { next() { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; } }; }
 

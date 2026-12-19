@@ -8,7 +8,7 @@ const CAP_EVENTS = 900;
 export const actorOf = (s: BattleState, id: string): Actor => { const a = s.actors.find(x => x.id === id); if (!a) throw new Error(`unknown actor ${id}`); return a; };
 const heroDef = (a: Actor): HeroDef => HEROES[a.defId];
 const enemyDef = (a: Actor): EnemyDef => ENEMIES[a.defId];
-export const formDef = (a: Actor): FormDef | null => (a.side === 'hero' ? heroDef(a).forms[a.form] ?? null : null);
+const formDef = (a: Actor): FormDef | null => (a.side === 'hero' ? heroDef(a).forms[a.form] ?? null : null);
 const alive = (s: BattleState, side: 'hero' | 'enemy') => s.actors.filter(a => a.side === side && !a.ko).sort((x, y) => x.slot - y.slot);
 const opposing = (s: BattleState, a: Actor) => alive(s, a.side === 'hero' ? 'enemy' : 'hero');
 function emit(s: BattleState, body: EventBody) { s.events.push({ seq: s.evSeq++, tick: s.tick, ...body } as BattleEvent); if (s.events.length > CAP_EVENTS) s.events.splice(0, s.events.length - CAP_EVENTS); }
@@ -23,12 +23,12 @@ const clampRes = (v: number, max: number) => Math.max(0, Math.min(max, v));
 const half = (a: Actor, v: number) => (a.form > 0 ? Math.floor(v / 2) : v);
 const statOf = (a: Actor, k: 'atk' | 'pow') => (k === 'atk' ? a.stats.atk : a.stats.pow);
 const marked = (a: Actor) => a.statuses.some(st => STATUSES[st.id].kind === 'mark');
-export const stacksOf = (a: Actor, id: string) => a.statuses.find(x => x.id === id)?.stacks ?? 0;
+const stacksOf = (a: Actor, id: string) => a.statuses.find(x => x.id === id)?.stacks ?? 0;
 
 /** A hero as progression brings them into battle. Absent: the level 1 practice reference with every form and art open. */
 export interface HeroSetup { level: number; maxHp: number; hp: number; stats: Stats; forms: number[]; perks: string[]; arts: boolean }
 export interface BattleOptions { training?: boolean; /** 1 to 3 distinct hero ids; the formation order follows their rank */ party?: string[]; heroes?: Record<string, HeroSetup>; scale?: Scale; supplies?: Record<string, number> }
-export const NO_SCALE: Scale = { hp: 1, atk: 1, def: 1, spd: 1 };
+const NO_SCALE: Scale = { hp: 1, atk: 1, def: 1, spd: 1 };
 /** Distinct known heroes, at most three, ordered front to back. */
 export function normalizeParty(party?: string[]): string[] {
   const ids = [...new Set(party ?? [])].filter(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(HEROES, id)).slice(0, 3);   // own keys only: '__proto__' / 'constructor' are not heroes
@@ -335,7 +335,7 @@ function useful(s: BattleState, a: Actor, ab: AbilityDef): boolean {
   if (!ab.hits.length && ab.target === 'self' && ab.status?.length) return ab.status.some(q => !a.statuses.some(st => st.id === q.id));
   return true;
 }
-export function chooseIntent(s: BattleState, a: Actor, retarget = false) {
+function chooseIntent(s: BattleState, a: Actor, retarget = false) {
   if (a.ko || !opposing(s, a).length) { a.intent = null; return; }
   const kit = abilitiesOf(s, a), def = enemyDef(a);
   let ab: AbilityDef | undefined = a.queued ? ABILITIES[a.queued] : undefined;
@@ -490,7 +490,7 @@ function exitForm(s: BattleState, a: Actor, reason: 'manual' | 'drain' | 'limit'
 /* ------------------------------------------------------------------ hero commands */
 export interface CommandResult { ok: boolean; reason?: string }
 /** The form a transform command means when none is named: the first one the actor can afford. */
-export const defaultForm = (a: Actor): number | undefined => (a.side === 'hero' ? heroDef(a).forms.slice(1).find(f => !whyNotForm(a, f.id))?.id : undefined);
+const defaultForm = (a: Actor): number | undefined => (a.side === 'hero' ? heroDef(a).forms.slice(1).find(f => !whyNotForm(a, f.id))?.id : undefined);
 export function submit(s: BattleState, cmd: Command): CommandResult {
   if (s.phase !== 'command' || !s.active) return { ok: false, reason: 'Not accepting commands' };
   const a = actorOf(s, s.active), ab = ABILITIES[cmd.ability]; if (!ab) return { ok: false, reason: 'Unknown command' };

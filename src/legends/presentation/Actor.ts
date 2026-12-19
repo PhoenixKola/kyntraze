@@ -13,7 +13,7 @@ import { TEAM, feetAt } from './layout';
 import { growthSheet, viewerLooks } from '../../bonds/cosmetic';
 import type { BondStage } from '../../bonds/model';
 
-export const HERO_CLIPS = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death', 'Beam', 'Sphere', 'Transform', 'Victory'] as const;
+const HERO_CLIPS = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death', 'Beam', 'Sphere', 'Transform', 'Victory'] as const;
 export interface Clip { key: string; frames: number; fps: number; ox: number; oy: number; impact: number }
 interface Manifest { frame_width: number; frame_height: number; origin_px: [number, number]; animations: Record<string, { sheet: string; frames: number; fps: number; loop: boolean; events?: Record<string, number>; frame_width?: number; frame_height?: number; origin_px?: [number, number] }> }
 type Sheet = [key: string, url: string, w: number, h: number, end: number];

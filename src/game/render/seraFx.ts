@@ -5,7 +5,7 @@ import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { ImpactDirector } from './impactDirector';
 
-export const MANTLE_FEATHERS = ['mf_1', 'mf_2', 'mf_3', 'mf_4', 'mf_5', 'mf_6'] as const;
+const MANTLE_FEATHERS = ['mf_1', 'mf_2', 'mf_3', 'mf_4', 'mf_5', 'mf_6'] as const;
 export const SERA_FX = ['ph_head', 'ph_chest', 'ph_wingup', 'ph_wingback', 'ph_tail', 'ph_front', 'sf_feather', 'sf_lance', 'sf_node', 'sf_spear', 'sf_diagram', 'sf_trace', 'sf_burst', 'sf_star', 'sf_nova', 'sm_halo', 'sm_feather', ...MANTLE_FEATHERS] as const;
 export const seraKey = (n: string) => `b34-${n}`;
 export const seraUrl = (n: string) => (n.startsWith('mf_') ? `/art/b35/${n}.webp` : `/art/b34/${n}.webp`);

@@ -26,7 +26,7 @@ export const PARTS: readonly Part[] = [
   part('beasts', 'Beasts', beasts.activeKey, beasts.importJournal, v => beasts.writeJournal(kv(), v)),
   part('arena', 'Arena', arena.activeKey, arena.importProfile, v => arena.writeProfile(kv(), v)),
 ];
-export const BACKUP_MAX = 4_000_000;
+const BACKUP_MAX = 4_000_000;
 /** The names of the stores that hold something worth keeping right now. */
 export const kept = (): string[] => PARTS.filter(p => { const t = kv().getItem(p.key()); return !!t && p.read(t) !== null; }).map(p => p.name);
 export function exportAll(save: SaveV1): string {

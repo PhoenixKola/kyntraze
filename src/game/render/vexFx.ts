@@ -8,7 +8,7 @@ import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
 import { VEX2_Q } from '../../content/vexCombat';
 
-export const VX_SETS = ['g1_head', 'g2_head', 'g1_front', 'g2_front', 'g1_back', 'g2_back', 'g1_torso', 'g2_torso', 'g1_arm', 'g2_arm', 'g1_plates', 'g2_plates', 'g1_activation', 'g2_activation', 'g1_dissolve', 'g2_dissolve', 'v_reveal_crack', 'v_reveal_halo', 'v_reveal_flash', 'v_reveal_hair', 'r_ground', 'v_ground', 'v_frag', 'r_fly', 'v_fly'] as const;
+const VX_SETS = ['g1_head', 'g2_head', 'g1_front', 'g2_front', 'g1_back', 'g2_back', 'g1_torso', 'g2_torso', 'g1_arm', 'g2_arm', 'g1_plates', 'g2_plates', 'g1_activation', 'g2_activation', 'g1_dissolve', 'g2_dissolve', 'v_reveal_crack', 'v_reveal_halo', 'v_reveal_flash', 'v_reveal_hair', 'r_ground', 'v_ground', 'v_frag', 'r_fly', 'v_fly'] as const;
 export const VX_NAMES = VX_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
 export const vxKey = (n: string) => `vx-${n}`; export const vxUrl = (n: string) => `/art/fx/vex-guardian/${n}.png`;
 type VxSet = (typeof VX_SETS)[number];

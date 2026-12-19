@@ -9,8 +9,8 @@ import { SPECIES_BY_ID } from '../content/species';
 import { affinityMul, duelBase, DUEL_LEVEL, hpAt, matchup, statAt } from './stats';
 import { nextRng, seedState } from './rng';
 
-export const ENERGY_MAX = 100, ENERGY_START = 60, ENERGY_REGEN = 15, BRACE_ENERGY = 25;
-export const CRIT_CHANCE = 0.05, CRIT_MUL = 1.5, STAB = 1.1, SCORCH_PCT = 0.06, MEND_PCT = 0.06, EXPOSED_MUL = 1.25, SNARE_MUL = 0.7, MOD_MIN = 0.25, MOD_MAX = 2.25;
+const ENERGY_MAX = 100, ENERGY_START = 60, ENERGY_REGEN = 15, BRACE_ENERGY = 25;
+const CRIT_CHANCE = 0.05, CRIT_MUL = 1.5, STAB = 1.1, SCORCH_PCT = 0.06, MEND_PCT = 0.06, EXPOSED_MUL = 1.25, SNARE_MUL = 0.7, MOD_MIN = 0.25, MOD_MAX = 2.25;
 export interface Fighter {
   uid: string; species: SpeciesId; nick: string; level: number; max: Stats; hp: number; energy: number; moves: MoveId[];
   st: Partial<Record<StatusId, number>>; wardAmt: number; wardDur: number; guard: number; dazeImm: number; charging: MoveId | null; fainted: boolean;
@@ -50,12 +50,12 @@ export function newBattle(a: Omit<Side, 'active' | 'itemsUsed' | 'fleeTries' | '
 }
 export const activeOf = (s: BattleState, side: 0 | 1): Fighter => s.sides[side].fighters[s.sides[side].active];
 export const alive = (side: Side) => side.fighters.filter(f => !f.fainted).length;
-export const hasStatus = (f: Fighter, id: StatusId) => (f.st[id] ?? 0) > 0;
-export const effSpeed = (f: Fighter) => f.max.spd * Math.max(0.5, hasStatus(f, 'snare') ? SNARE_MUL : 1);
+const hasStatus = (f: Fighter, id: StatusId) => (f.st[id] ?? 0) > 0;
+const effSpeed = (f: Fighter) => f.max.spd * Math.max(0.5, hasStatus(f, 'snare') ? SNARE_MUL : 1);
 const isSelfOnly = (m: MoveDef) => m.cat === 'status' && !m.effects.some(e => (e.k === 'inflict' && e.to === 'foe') || (e.k === 'energy' && e.to === 'foe'));
 
 /** Damage of one hit; `roll` is the variance (0.95..1.05) so the forecast and the real hit share one formula. */
-export function hitDamage(att: Fighter, def: Fighter, mv: MoveDef, o: { roll: number; crit: boolean; power?: number; extra?: number; atkStat?: number; same?: boolean }): { dmg: number; mul: 'advantage' | 'resisted' | 'even' } {
+function hitDamage(att: Fighter, def: Fighter, mv: MoveDef, o: { roll: number; crit: boolean; power?: number; extra?: number; atkStat?: number; same?: boolean }): { dmg: number; mul: 'advantage' | 'resisted' | 'even' } {
   const attSp = SPECIES_BY_ID[att.species], defSp = SPECIES_BY_ID[def.species];
   const A = o.atkStat ?? (mv.cat === 'phys' ? att.max.pow : att.max.spi), D = mv.cat === 'phys' ? def.max.grd : def.max.spi;
   const aff = affinityMul(mv.aff, defSp.aff), stab = o.same ?? (mv.aff !== 'neutral' && mv.aff === attSp.aff) ? STAB : 1;
@@ -114,7 +114,7 @@ export function legalCommands(state: BattleState, side: 0 | 1): Command[] {
   }
   return out;
 }
-export const isLegal = (state: BattleState, side: 0 | 1, c: Command): boolean => legalCommands(state, side).some(x => x.t === c.t && (c.t === 'move' ? (x as typeof c).slot === c.slot : c.t === 'switch' ? (x as typeof c).to === c.to : c.t === 'item' ? (x as typeof c).item === c.item && (x as typeof c).target === c.target : c.t === 'bind' ? (x as typeof c).seal === c.seal : true));
+const isLegal = (state: BattleState, side: 0 | 1, c: Command): boolean => legalCommands(state, side).some(x => x.t === c.t && (c.t === 'move' ? (x as typeof c).slot === c.slot : c.t === 'switch' ? (x as typeof c).to === c.to : c.t === 'item' ? (x as typeof c).item === c.item && (x as typeof c).target === c.target : c.t === 'bind' ? (x as typeof c).seal === c.seal : true));
 
 /** All state changes funnel through this small mutable context so the pure entry points stay readable. */
 class Ctx {

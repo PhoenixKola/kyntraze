@@ -14,7 +14,7 @@ import { faceOf, fistWorld } from './AbilitySystem';
 import { byDistId, emit, fixed, fm, odBit, once, ringFx } from './RenCombat';
 
 const alive = (e: Enemy) => e.hp > 0;
-export const ashForm = (s: GameState) => s.hero === 'ren' && s.player.form === 2;
+const ashForm = (s: GameState) => s.hero === 'ren' && s.player.form === 2;
 export const isAshAct = (c: HeroCast | null) => !!c && (c.act === 'eclipse_maul' || c.act === 'ninefold_rupture' || c.act === 'ashen_cataclysm' || c.act === 'eclipse_fang');
 
 /* ------------------------------------------------------------------ Ash Brand */

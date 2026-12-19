@@ -170,7 +170,7 @@ export function updateRevives(s: GameState, dt: number) {
   if (p.slots.every(sl => sl.down.downed || sl.down.out) && s.phase === 'running') s.phase = 'dead';
 }
 /** Players may not drift so far apart that one leaves the camera: a soft tether pulls the farther one back. */
-export const TETHER = 1250;
+const TETHER = 1250;
 export function tether(s: GameState) {
   if (!standing(s, 0) || !standing(s, 1)) return;
   const a = slotPlayer(s, 0), b = slotPlayer(s, 1), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);

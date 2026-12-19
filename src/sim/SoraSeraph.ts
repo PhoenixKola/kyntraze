@@ -18,7 +18,7 @@ import { addField, alive, areaHit, byDistId, emit as emitBase, fixed, fm, freePo
 
 const emit = (s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number, tx?: number, ty?: number) => emitBase(s, kind, x, y, n, tx, ty);
 export const SERA_FIELDS = new Set<string>(['pierce', 'nodes', 'judg', 'rebirth']);
-export const seraForm = (s: GameState) => s.hero === 'sora' && s.player.form === 2;
+const seraForm = (s: GameState) => s.hero === 'sora' && s.player.form === 2;
 const BOLT_CAP = 90;
 
 /* ------------------------------------------------------------------ Star Trace */

@@ -18,7 +18,7 @@ export const OUTFITS: readonly OutfitDef[] = [
   O('astra_tideglass_keeper', 'astra', 'Tideglass Keeper', 'Sea-green court cloth with silver clasps.', 'leaf circlet, moonlit trim', { kind: 'wins', hero: 'astra', n: 2 }, { primary: '#2a8088', secondary: '#c9ccd8', glow: '#9ff0e0' }),
   O('astra_duskfall_regent', 'astra', 'Duskfall Regent', 'The last sunset, worn as a coat.', 'horned ember tiara, copper trim', { kind: 'boss', boss: 'chronophage' }, { primary: '#9c2f3a', secondary: '#e08a45', glow: '#ffb27a' }),
 ];
-export const OUTFIT_BY_ID = Object.fromEntries(OUTFITS.map(o => [o.id, o])) as Record<OutfitId, OutfitDef>;
+const OUTFIT_BY_ID = Object.fromEntries(OUTFITS.map(o => [o.id, o])) as Record<OutfitId, OutfitDef>;
 export const isOutfitId = (v: unknown): v is OutfitId => typeof v === 'string' && v in OUTFIT_BY_ID;
 
 /** Crests and aura / finisher / pose rewards that come from mastery, plus a few from modes. Every id is a real earned unlock. */
@@ -37,6 +37,6 @@ export const COSMETICS: readonly CosmeticDef[] = [
   { id: 'crest_odyssey_grand', kind: 'crest_mode', name: 'Wayfarer crest', source: 'Finish an Odyssey through four different routes' },
   { id: 'crest_daily', kind: 'crest_mode', name: 'Daily crest', source: 'Complete a Daily Challenge' },
 ];
-export const COSMETIC_IDS = new Set(COSMETICS.map(c => c.id));
+const COSMETIC_IDS = new Set(COSMETICS.map(c => c.id));
 export const isCosmeticId = (v: unknown): v is string => typeof v === 'string' && COSMETIC_IDS.has(v);
 export const isCrestId = (v: unknown): v is string => typeof v === 'string' && COSMETICS.some(c => c.id === v && (c.kind === 'crest' || c.kind === 'crest_mode'));

@@ -203,9 +203,9 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
   return <canvas ref={ref} width={size} height={size} className="nxa-prev" aria-hidden="true"/>;
 }
 const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Orbiting blades, crushing fields, a weightless well.' };
-export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
+const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
 /** cards per page: up to five share one row; larger rosters use two rows of four per page */
-export const AVATAR_PAGE = 8;
+const AVATAR_PAGE = 8;
 export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<string, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
   const roster = activeRegistry().forMode('nexus').map(c => c.id as AvatarId), hero = activeRegistry().require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
   const paged = roster.length > AVATAR_PAGE, pages = paged ? Math.ceil(roster.length / AVATAR_PAGE) : 1, idx = Math.max(0, roster.indexOf(avatar));

@@ -68,7 +68,7 @@ export function addToRoster(j: Journal, c: Creature): Roster {
   return 'full';
 }
 export const rosterFull = (j: Journal) => j.team.length >= TEAM_MAX && j.storage.length >= STORAGE_MAX;
-export const findCreature = (j: Journal, uid: string): { c: Creature; where: 'team' | 'storage'; idx: number } | null => {
+const findCreature = (j: Journal, uid: string): { c: Creature; where: 'team' | 'storage'; idx: number } | null => {
   let i = j.team.findIndex(x => x.uid === uid); if (i >= 0) return { c: j.team[i], where: 'team', idx: i };
   i = j.storage.findIndex(x => x.uid === uid); return i >= 0 ? { c: j.storage[i], where: 'storage', idx: i } : null;
 };

@@ -8,9 +8,9 @@ import { xpFor } from '../progression/levels';
 import { blankProfile, rest, type Profile } from '../progression/profile';
 import type { TacticsSave } from './save';
 
-export const UNLOCKED_SHARDS = 99999, UNLOCKED_MATERIALS = 99;
+const UNLOCKED_SHARDS = 99999, UNLOCKED_MATERIALS = 99;
 /** Every hero at the level cap and healed, every awakening and Ultimate, one of every piece of gear, full pockets. Wins, equipment worn and tempering are kept. */
-export function unlockedProfile(p: Profile): Profile {
+function unlockedProfile(p: Profile): Profile {
   const next = rest(p), bosses = CONTRACTS.map(c => c.id).filter(id => ENCOUNTERS[id].boss);
   for (const h of HERO_IDS) { next.heroes[h].xp = xpFor(20); next.bossWins[h] = [...bosses]; }
   for (const item of Object.keys(ITEMS)) if (!next.inventory.some(o => o.item === item)) next.inventory.push({ uid: next.nextUid++, item });

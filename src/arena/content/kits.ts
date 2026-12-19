@@ -10,7 +10,7 @@ export interface HeroDef {
   forms: FormDef[]; abilities: [AbilityDef, AbilityDef, AbilityDef];
 }
 const M = (speed: number, strike: number, cdRate: number, boostDrain: number, reach: number, dur: number): FormMods => ({ speed, strike, cdRate, boostDrain, reach, dur });
-export const BASE_MODS = M(1, 1, 1, 1, 0, 0);
+const BASE_MODS = M(1, 1, 1, 1, 0, 0);
 
 export const HEROES: Record<string, HeroDef> = {
   kai: {

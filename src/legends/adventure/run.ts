@@ -31,7 +31,7 @@ function weighted<T>(r: () => number, items: readonly T[], w: (t: T) => number, 
 }
 
 /* ------------------------------------------------------------------ map */
-export const nodeId = (chapter: number, layer: number, i: number) => `c${chapter}-${layer}-${i}`;
+const nodeId = (chapter: number, layer: number, i: number) => `c${chapter}-${layer}-${i}`;
 /** One chapter's map: five layers, a single start and a single boss, at least two meaningful choices, every path 3 to 5 fights long. */
 export function genMap(seed: number, chapter: number): RunNode[] {
   for (let attempt = 0; attempt < 40; attempt++) {

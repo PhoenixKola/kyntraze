@@ -14,10 +14,10 @@ const CAST_CLIP: Record<string, string> = { kai: 'Slam', ren: 'Sphere', sora: 'B
 const NEED = ['Idle', 'Run', 'BasicPunch', 'Hurt', 'Death'] as const;
 export const artBase = ASSET_BASE;
 /** the clip-key prefix of a hero's form: stage 0 keeps the original keys */
-export const formPrefix = (hero: string, stage: number) => (stage ? `cv-${hero}f${stage}` : `cv-${hero}`);
+const formPrefix = (hero: string, stage: number) => (stage ? `cv-${hero}f${stage}` : `cv-${hero}`);
 /** celestial familiar sheets follow their owner's form (silver dragon after Stillfire): stage 0 is the original key */
 export const famSheetKey = (foe: string, stage: number) => (stage ? `cv-foe-${foe}-f${stage}` : `cv-foe-${foe}`);
-export const famSheetUrl = (foe: string, stage: number) => `${ASSET_BASE}art/fam/${foe.slice(4)}_f${stage}.webp`;
+const famSheetUrl = (foe: string, stage: number) => `${ASSET_BASE}art/fam/${foe.slice(4)}_f${stage}.webp`;
 export const FAM_HERO = new Proxy({} as Record<FamId, HeroId>, { get: (_t, k) => activeRegistry().heroOfCompanion(String(k))?.id });
 export const foeUrl = (key: string) => key.startsWith('fam-') ? `${ASSET_BASE}art/fam/${key.slice(4)}_f0.webp` : `${ASSET_BASE}art/tactics/foe/${key}.webp`;
 /** hero portraits come from the shared resolver (canonical descriptors), not a folder convention */

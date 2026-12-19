@@ -7,8 +7,8 @@ import type { BossKind, MobKind } from './enemies';
 export const BOSS_SCHEDULE: { id: BossKind; at: number }[] = [{ id: 'warden', at: 480 }, { id: 'seraph', at: 900 }];
 export const FINALE_WARN_AT = 870;
 /** Seconds of the pre-finale "quiet" and the rest after a boss falls: the budget is cut so the player can breathe. */
-export const FINALE_QUIET = { from: FINALE_WARN_AT, scale: 0.4 };
-export const BOSS_RECOVERY = { seconds: 25, scale: 0.35 };
+const FINALE_QUIET = { from: FINALE_WARN_AT, scale: 0.4 };
+const BOSS_RECOVERY = { seconds: 25, scale: 0.35 };
 /** Ordinary enemies are capped while a boss is alive (breathing room, readable arena). Elites do not spawn during a boss. */
 export const BOSS_MOB_CAP = 40;
 /** While a boss lives the live-threat budget is halved and clamped to this: adds, not a second fight. */

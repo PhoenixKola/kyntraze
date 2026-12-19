@@ -9,7 +9,7 @@ import { kaiStyle } from './kai/kaiStyle';
 import { ApexIncarnation } from './kai/apexIncarnation';
 import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
 
-export const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
+const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
 /** Pass B: only the Overdrive claw / head flipbooks are still drawn; the rest of the kai-o set stays on disk but is no longer loaded */
 export const KO_NAMES = (['flare', 'comet', 'still'] as const).flatMap(f => (['claw', 'head'] as const).flatMap(k => [0, 1, 2, 3].map(i => `${f}_${k}${i}`)));
 export const koKey = (n: string) => `ko-${n}`; export const koUrl = (n: string) => `/art/fx/kai-o/${n}.png`;

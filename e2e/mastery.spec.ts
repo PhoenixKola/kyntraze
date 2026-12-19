@@ -65,7 +65,7 @@ test.describe('B69 Fracture Mastery', () => {
     let ok = false;
     for (let i = 0; i < 12 && !ok; i++) {
       const h = await page.waitForFunction(() => { const s = (window as unknown as { __KYNT_QA__: { sim: () => { player: { x: number; y: number }; enemies: { hp: number; mode: string; modeT: number; x: number; y: number }[] } } }).__KYNT_QA__.sim(); const e = s.enemies.find(x => x.hp > 0); return e && e.mode === 'windup' && e.modeT < 0.06 ? { dx: e.x - s.player.x, dy: e.y - s.player.y } : null; }, null, { polling: 'raf', timeout: 8000 }).then(r => r.jsonValue(), () => null);
-      if (h) { const keys = [Math.abs(h.dx) > 20 ? (h.dx > 0 ? 'KeyD' : 'KeyA') : '', Math.abs(h.dy) > 20 ? (h.dy > 0 ? 'KeyS' : 'KeyW') : ''].filter(Boolean); for (const k of keys) await page.keyboard.down(k); await page.keyboard.press('Space'); for (const k of keys) await page.keyboard.up(k); await page.waitForTimeout(400); }
+      if (h) { const keys = [Math.abs(h.dx) > 20 ? (h.dx > 0 ? 'KeyD' : 'KeyA') : '', Math.abs(h.dy) > 20 ? (h.dy > 0 ? 'KeyS' : 'KeyW') : ''].filter(Boolean); for (const k of keys) await page.keyboard.down(k); await page.keyboard.press('Space', { delay: 60 }); for (const k of keys) await page.keyboard.up(k); await page.waitForTimeout(400); }
       ok = await qa<boolean>(page, "return w.sim().mastery.dojo.result === 'success';");
       if (!ok) await page.waitForTimeout(3300);   // the dash cooldown is 3.2 s
     }

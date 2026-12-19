@@ -15,12 +15,12 @@ export interface Goal { id: string; text: string; detail: string; focus: string;
 export interface LessonDef { id: LessonId; no: number; title: string; blurb: string; minutes: number; kind: 'match' | 'tournament' | 'fixture'; intro: string; goals: Goal[] }
 
 /** put an exact set of offers into a seat's shop, moving copies between the pool and the shop so conservation still holds */
-export function stockShop(m: Match, seat: number, defs: string[]): void {
+function stockShop(m: Match, seat: number, defs: string[]): void {
   const s = m.seats[seat]; for (const o of s.shop) if (o) m.pool[o]++;
   s.shop = Array(RULES.shop).fill(null); defs.slice(0, RULES.shop).forEach((d, i) => { if (m.pool[d] > 0) { m.pool[d]--; s.shop[i] = d; } });
 }
 /** a rank 1 copy drawn from the pool straight onto the bench */
-export function grantPiece(m: Match, seat: number, def: string): number | null {
+function grantPiece(m: Match, seat: number, def: string): number | null {
   const s = m.seats[seat], b = s.bench.indexOf(null); if (b < 0 || m.pool[def] < copies(1)) return null;
   m.pool[def] -= 1; const uid = m.nextUid++; s.pieces[uid] = { uid, def, rank: 1, gear: [] }; s.bench[b] = uid; return uid;
 }

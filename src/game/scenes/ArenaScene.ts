@@ -47,9 +47,9 @@ import { damageEnemy } from '../../sim/CombatSystem';
 import { sharedAbilityAudio, type AbilityAudio, type B21Sound } from '../audio/abilityAudio';
 /** presentation hold after the finale boss falls (render time only; the sim is already in the victory phase) */
 const VICTORY_CELEBRATE_MS = 1800, VICTORY_RESULTS_MS = 4300;
-export const SLOWMO = { dodgeMs: 460, dodgeK: 0.28 } as const;
+const SLOWMO = { dodgeMs: 460, dodgeK: 0.28 } as const;
 /** Kai's ultimate cinematic: push-in over the first beat, a slow creep while the strikes land, a short freeze on every strike, freeze + slow-motion + flash on the cannon, and a snap out past neutral. */
-export const ULT_CINEMA = { pushT: 0.45, push: 1.14, creep: 0.04, cannonT: 1.7, release: 0.96, dim: 0.34, strikeStopMs: 55, cannonStopMs: 130, cannonSlowMs: 380, cannonSlowK: 0.4 } as const;
+const ULT_CINEMA = { pushT: 0.45, push: 1.14, creep: 0.04, cannonT: 1.7, release: 0.96, dim: 0.34, strikeStopMs: 55, cannonStopMs: 130, cannonSlowMs: 380, cannonSlowK: 0.4 } as const;
 export class ArenaScene extends Phaser.Scene {
   private simulation!: Simulation;
   private controller!: InputController;

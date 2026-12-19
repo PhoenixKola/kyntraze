@@ -19,7 +19,7 @@ export const LESSONS: readonly Lesson[] = [
   { id: 'astra', n: 10, title: 'Astra: gravity', goal: 'Lift with Q, then hit the hanging foe with E.', hint: 'Ordinary foes only; the air hit must come from E.', hero: 'astra', setup: 'pack', test: e => e.k === 'air' && e.tag === 'e' },
 ];
 export interface DojoState { lesson: number; done: Record<string, true>; goal: string; result: '' | 'success' | 'wrong-hero'; evSeen: number; passAt: number; cmd: string; ids: number[]; spawnedAt: number }
-export const blankDojo = (): DojoState => ({ lesson: 1, done: {}, goal: '', result: '', evSeen: 0, passAt: -1, cmd: '', ids: [], spawnedAt: -1 });
+const blankDojo = (): DojoState => ({ lesson: 1, done: {}, goal: '', result: '', evSeen: 0, passAt: -1, cmd: '', ids: [], spawnedAt: -1 });
 const lessonOf = (n: number) => LESSONS.find(l => l.n === n) ?? null;
 
 function clearTargets(s: GameState, d: DojoState) { for (const id of d.ids) { const e = s.enemies.find(x => x.id === id); if (e) { e.hp = 0; e.lift = undefined; } } d.ids = []; }

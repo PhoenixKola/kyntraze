@@ -16,7 +16,7 @@ const HOW: Record<Fixture['how'], string> = { reg: '', ot: ' · OT', so: ' · SO
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
 const BUMP: Record<Difficulty, Difficulty> = { initiate: 'adept', adept: 'ascendant', ascendant: 'ascendant' };
 
-export function finishCup(p: Profile, cup: Cup): { profile: Profile; earned: string[] } {
+function finishCup(p: Profile, cup: Cup): { profile: Profile; earned: string[] } {
   const next: Profile = JSON.parse(JSON.stringify(p)) as Profile, earned: string[] = [], rows = standings(cup), place = rows.findIndex(r => r.club === 0) + 1, me = rows[place - 1];
   const h: CupHistory = { id: cup.id, at: Date.now(), placement: place, champion: place === 1, difficulty: cup.difficulty, points: me.pts };
   if (!next.cupHistory.some(x => x.id === cup.id) && !next.fixture) { next.cupHistory.unshift(h); next.cupHistory = next.cupHistory.slice(0, 20); next.totals.cupsFinished++; if (place === 1) next.totals.cupsWon++; checkCounters(next, earned); }

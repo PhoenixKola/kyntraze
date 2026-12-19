@@ -8,7 +8,7 @@ import type { FlyClip } from './flyClipNames';
 export { FLY_CLIPS, type FlyClip } from './flyClipNames';
 export interface FlyClipInfo { frames: number; fps: number; loop: boolean; events: Record<string, number | undefined> }
 /** seconds of an accepted lift request before the body leaves the ground (every hero's holdToLift) */
-export const GATHER_S = 0.28;
+const GATHER_S = 0.28;
 
 const span = (a: FlyClipInfo, from: number, to: number, u: number) => Math.min(a.frames - 1, from + Math.floor(Math.min(0.999, Math.max(0, u)) * Math.max(1, to - from)));
 /** `striking`: an auto strike or a short airborne act is on screen right now (drawn with the air-cast pose); `clock` = seconds for looping clips */

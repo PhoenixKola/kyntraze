@@ -6,7 +6,7 @@ export type Voice = Record<Layer, string>;
 const K = 'kai-abilities/', H = 'hero-abilities/', B = 'bosses/', E = 'enemies/';
 const v = (swing: string, charge: string, release: string, impact: string, tail: string): Voice => ({ swing, charge, release, impact, tail });
 /** one voice per kit: [hero][form] */
-export const VOICES: Record<string, Voice[]> = {
+const VOICES: Record<string, Voice[]> = {
   kai: [
     v('syn:ka_0*0.7', `${K}sphere_gather*0.8`, `${K}beam_fire*0.8`, `${K}sphere_burst*0.8`, `${K}beam_end*0.6`),
     v('syn:ka_1*0.7', `${K}sphere_gather_f1*0.8`, `${K}beam_fire_f1*0.8`, `${K}sphere_burst_f1*0.85`, `${K}beam_end*0.6`),
@@ -95,7 +95,7 @@ export const FOE_SOUND: Record<string, FoeVoice> = {
 /** Overdrive: the merge, and the beast letting go */
 /** a recruit without its own Overdrive voice uses the shared one */
 export const odSound = (hero: string) => OD_SOUND[hero] ?? { charge: 'syn:od_1', burst: 'syn:od_1', end: 'syn:od_end' };
-export const OD_SOUND: Record<string, { charge: string; burst: string; end: string }> = {
+const OD_SOUND: Record<string, { charge: string; burst: string; end: string }> = {
   kai: { charge: 'syn:od_1', burst: `${K}finisher*0.8`, end: 'syn:od_end' }, ren: { charge: 'syn:rn_od_start', burst: 'syn:ash_reveal_break', end: 'syn:rn_od_end' },
   sora: { charge: 'syn:sr_od_start', burst: 'syn:sera_reveal_break', end: 'syn:sr_od_end' }, vex: { charge: 'syn:vx_od_start', burst: 'syn:vx_horizon*0.8', end: 'syn:vx_od_end' }, astra: { charge: 'astra/od_start', burst: 'astra/ult_slam*0.9', end: 'astra/od_end' },
 };

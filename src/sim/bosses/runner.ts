@@ -12,7 +12,7 @@ import { chronophage } from './chronophage';
 import { hollowChoir } from './hollowChoir';
 import { sovereign } from './sovereign';
 
-export const BEHAVIORS: Partial<Record<BossKind, Behavior>> = { castellan, regent, oathkeeper, mirror_tyrant: mirrorTyrant, chronophage, hollow_choir: hollowChoir, sovereign };
+const BEHAVIORS: Partial<Record<BossKind, Behavior>> = { castellan, regent, oathkeeper, mirror_tyrant: mirrorTyrant, chronophage, hollow_choir: hollowChoir, sovereign };
 export const isB22Boss = (k: string): boolean => k in BEHAVIORS;
 export const behaviorOf = (k: string) => BEHAVIORS[k as BossKind];
 

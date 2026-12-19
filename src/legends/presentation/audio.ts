@@ -44,7 +44,7 @@ export function lgDuck(ms: number): void {
     node.gain.cancelScheduledValues(now); node.gain.setValueAtTime(node.gain.value, now); node.gain.linearRampToValueAtTime(ducked.base * 0.35, now + 0.15); node.gain.setValueAtTime(ducked.base * 0.35, ducked.until); node.gain.linearRampToValueAtTime(ducked.base, ducked.until + 0.45);
   } catch { /* audio is optional */ }
 }
-export function lgUnduck(): void { try { if (!ducked) return; const g = sharedAbilityAudio()?.synthGraph; if (g) { ducked.node.gain.cancelScheduledValues(g.ctx.currentTime); ducked.node.gain.setValueAtTime(ducked.base, g.ctx.currentTime); } ducked = null; } catch { /* audio is optional */ } }
+function lgUnduck(): void { try { if (!ducked) return; const g = sharedAbilityAudio()?.synthGraph; if (g) { ducked.node.gain.cancelScheduledValues(g.ctx.currentTime); ducked.node.gain.setValueAtTime(ducked.base, g.ctx.currentTime); } ducked = null; } catch { /* audio is optional */ } }
 export const lgMusic = (cue: MusicCue): void => { sharedAbilityAudio()?.setCue(cue, 1.2); };
 
 /** One delegated listener gives every Legends button a hover, click, confirm or back cue; volume and mute still apply. */

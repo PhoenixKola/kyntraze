@@ -15,7 +15,7 @@ export interface Profile {
   milestones: string[]; /** wins per contract */ cleared: Record<string, number>; /** the different bosses each hero has helped defeat */ bossWins: Record<string, string[]>;
   /** claimed rewards, newest last */ receipts: string[]; difficulty: Difficulty;
 }
-export const RECEIPT_CAP = 200, SELL_SHARE = 0.4;
+const RECEIPT_CAP = 200, SELL_SHARE = 0.4;
 const freshHero = (): HeroProgress => ({ xp: 0, hp: 1, ko: false, gear: { focus: null, armor: null, charm: null } });
 export function blankProfile(): Profile {
   return {
@@ -34,7 +34,7 @@ export const unlockedForms = (p: Profile, hero: string): number[] => [0, ...MILE
 export const hasUltimate = (p: Profile, hero: string) => MILESTONES.some(m => m.ultimate === hero && p.milestones.includes(m.id));
 export const ownedOf = (p: Profile, uid: number | null) => (uid === null ? null : p.inventory.find(o => o.uid === uid) ?? null);
 export const wearer = (p: Profile, uid: number): string | null => HERO_IDS.find(h => SLOTS.some(s => p.heroes[h].gear[s] === uid)) ?? null;
-export const gearOf = (p: Profile, hero: string): Owned[] => SLOTS.map(s => ownedOf(p, p.heroes[hero].gear[s])).filter((x): x is Owned => !!x);
+const gearOf = (p: Profile, hero: string): Owned[] => SLOTS.map(s => ownedOf(p, p.heroes[hero].gear[s])).filter((x): x is Owned => !!x);
 export const numbersOf = (p: Profile, hero: string) => heroNumbers(hero, levelOf(p, hero), gearOf(p, hero));
 /** the same hero with one piece swapped in, for the comparison panel */
 export function numbersWith(p: Profile, hero: string, uid: number) {

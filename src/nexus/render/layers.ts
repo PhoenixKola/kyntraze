@@ -3,7 +3,7 @@ import type { LayerDef, Motion } from '../layers';
 
 /** Three incommensurate sines: smooth, never visibly periodic, different for every seed. */
 export const wobble = (t: number, seed: number) => (Math.sin(t * 1.0 + seed) * 0.5 + Math.sin(t * 1.618 + seed * 2.3) * 0.3 + Math.sin(t * 2.71 + seed * 0.7) * 0.2);
-export const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 10007; return (h / 10007) * Math.PI * 2; };
+const seedOf = (id: string) => { let h = 7; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 10007; return (h / 10007) * Math.PI * 2; };
 
 export interface Placed { x: number; y: number; depth: number }
 /** Where an orbiting layer is now and whether it passes in front of its centre (depth > 0) or behind it. */

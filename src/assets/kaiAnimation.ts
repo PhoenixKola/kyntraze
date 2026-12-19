@@ -193,7 +193,7 @@ function riftFrame(a: KaiClipInfo, t: number, dur: number | undefined, released:
   const tail = Math.max(0.1, (dur ?? t + 0.5) - (t - rt)); return Math.min(a.frames - 1, rel + Math.floor(Math.min(0.999999, rt / tail) * (a.frames - rel)));
 }
 /** Charged signature techniques: Solar Vortex plays the Sphere palm-orb clip, Thunderstar Breaker the braced Lunge thrust, Singularity Palm the precise BasicPunch palm. Charge ramps into the clip's coil frame and holds there (a planted palm, never the beam stance); the release frame lands on the sim's release and the rest plays out the recovery. */
-export const SIG_CLIP: Record<number, 'Sphere' | 'Lunge' | 'BasicPunch'> = { 1: 'Sphere', 2: 'Lunge', 3: 'BasicPunch' };
+const SIG_CLIP: Record<number, 'Sphere' | 'Lunge' | 'BasicPunch'> = { 1: 'Sphere', 2: 'Lunge', 3: 'BasicPunch' };
 function sigFrame(a: KaiClipInfo, t: number, dur: number | undefined, released: boolean, rt: number): number {
   const rel = Math.max(2, a.events.release ?? a.events.impact ?? Math.floor(a.frames / 2)), hold = rel - 1;
   if (!released) return t < 0.3 ? Math.min(hold, Math.floor(t / 0.3 * hold)) : hold - (Math.floor(t * 7) % 2);

@@ -297,17 +297,17 @@ function updateDomain(s: GameState, f: VexField, dt: number): boolean {
 const stagesOf = (s: GameState) => (s.player.form === 1 ? VEX1_V : VEX2_V).stages;
 const maxHoldOf = (s: GameState) => (s.player.form === 1 ? VEX1_V : VEX2_V).maxHold;
 const tierOf = (s: GameState, charge: number) => stagesOf(s).reduce((t, v, i) => (charge >= v ? i + 1 : t), 0);
-export const vexVReady = (s: GameState) => vexForm(s) && s.player.sigCd <= 0;
+const vexVReady = (s: GameState) => vexForm(s) && s.player.sigCd <= 0;
 const isVAct = (c: HeroCast | null) => !!c && (c.act === 'abyssal_fang' || c.act === 'event_horizon');
 export const vexCharge = (s: GameState): { charge: number; tier: number } | null => { const c = s.hx.act; return c && isVAct(c) && !c.released ? { charge: c.charge, tier: tierOf(s, c.charge) } : null; };
 function vAim(s: GameState) { const fa = freeAim(s); if (fa) return { x: fa.x, y: fa.y }; const t = nearest(s, VEX1_V.seek); return t ? normalize(t.x - s.player.x, t.y - s.player.y) : normalize(s.player.aimX, s.player.aimY); }
-export function startVexV(s: GameState): boolean {
+function startVexV(s: GameState): boolean {
   const p = s.player;
   if (!vexVReady(s) || s.phase !== 'running' || s.cinema || s.hx.act || s.b22.ult.act || p.dashRemaining > 0 || p.hp <= 0 || p.flyT > 0) return false;
   const c = newCast(s, p.form === 1 ? 'abyssal_fang' : 'event_horizon', vAim(s), maxHoldOf(s) + 2); s.hx.act = c; emit(s, 'vex_v_charge', p.x, p.y, p.form | odBit(s)); return true;
 }
 /** An unreleased charge is cancelled for free (cooldown untouched); a released technique always finishes. */
-export function cancelVexV(s: GameState) { const c = s.hx.act; if (c && isVAct(c) && !c.released) { s.hx.act = null; emit(s, 'vex_v_cancel', s.player.x, s.player.y); } }
+function cancelVexV(s: GameState) { const c = s.hx.act; if (c && isVAct(c) && !c.released) { s.hx.act = null; emit(s, 'vex_v_cancel', s.player.x, s.player.y); } }
 function releaseV(s: GameState, c: HeroCast) {
   const p = s.player, d = vAim(s), tier = tierOf(s, c.charge); c.released = true; c.tier = tier; c.dirX = d.x; c.dirY = d.y; c.face = faceOf(d.x, d.y); c.sx = p.x; c.sy = p.y; p.sigCd = 45;   // a real release spends the cooldown even on a miss
   if (c.act === 'abyssal_fang') {
@@ -398,7 +398,7 @@ export function vexFormCancelAct(s: GameState, c: HeroCast) {
 
 /* ------------------------------------------------------------------ Primal Overdrive (Abyssal Guardian) */
 export const vexOdReady = (s: GameState) => { const p = s.player; return vexForm(s) && p.odT <= 0 && p.odMeter >= 100; };
-export function startVexOverdrive(s: GameState): boolean {
+function startVexOverdrive(s: GameState): boolean {
   const p = s.player; if (!vexOdReady(s) || s.phase !== 'running' || s.cinema || p.hp <= 0) return false;
   p.odMeter = 0; p.odT = VEX_OD.duration; emit(s, 'vex_od_start', p.x, p.y, p.form); return true;
 }

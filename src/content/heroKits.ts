@@ -41,7 +41,7 @@ export type LegacyHeroAct =
 /** A registered hero's act id is `<hero>:<act>` (namespaced, lowercase, bounded): it can never collide with a legacy act. Validated by `isRegisteredAct` wherever it arrives from outside the sim. */
 export type RegisteredAct = `${string}:${string}`;
 export type HeroAct = LegacyHeroAct | RegisteredAct;
-export const REGISTERED_ACT = /^[a-z][a-z0-9-]{1,23}:[a-z][a-z0-9_]{1,31}$/;
+const REGISTERED_ACT = /^[a-z][a-z0-9-]{1,23}:[a-z][a-z0-9_]{1,31}$/;
 export const isRegisteredAct = (v: unknown): v is RegisteredAct => typeof v === 'string' && v.length <= 64 && REGISTERED_ACT.test(v);
 
 /** Both new heroes have exactly one transformation (form id 1). The unlock is the same milestone for each, earned by playing that hero. */
@@ -300,7 +300,7 @@ export const UPGRADE_OVERRIDES: Record<string, Partial<Record<UpgradeId, Upgrade
     plating: { blurb: 'Take less damage from everything; a late guard softens even more.' },
   },
 };
-export function validateHeroKit(id: string, k: HeroKitInfo): string[] {
+function validateHeroKit(id: string, k: HeroKitInfo): string[] {
   const e: string[] = [], need = (v: unknown, w: string) => { if (typeof v !== 'string' || !v.trim()) e.push(`${id}: ${w} is required`); };
   for (const s of ['q', 'e', 'r'] as const) { need(k.act?.[s], `act.${s}`); need(k.blurbs?.[s], `blurbs.${s}`); }
   if (k.base) for (const [n, v] of Object.entries(k.base)) if (!Number.isFinite(v) || v <= 0) e.push(`${id}: base.${n} must be a positive number`);

@@ -31,7 +31,7 @@ const FORM_TEXT = [
   },
 ];
 const V = [T(K.v.names[0], 'Transform to unlock. Draws every nearby ordinary enemy inward, then crushes them together.', 'astra_v'), T(K.v.names[1], 'Press V: enemies near you are pulled in a short, bounded distance, held, then crushed together.', 'astra1_v'), T(K.v.names[2], 'Press V: a wide decree that lifts and gathers nearby enemies, then crushes them in one heavy impact.', 'astra2_v')];
-export const ASTRA_HUD: HeroHud = {
+const ASTRA_HUD: HeroHud = {
   forms: [0, 1, 2].map(f => ({
     auto: T(N.auto[f], FORM_TEXT[f].auto, `${ICON[f]}_auto`), q: T(N.q[f], FORM_TEXT[f].q, `${ICON[f]}_q`), e: T(N.e[f], FORM_TEXT[f].e, `${ICON[f]}_e`), r: T(N.r[f], FORM_TEXT[f].r, `${ICON[f]}_r`),
     v: V[f], od: T(K.names.od, FORM_TEXT[f].od, `${ICON[f]}_od`), form: T(N.form[f === 2 ? 2 : 1], f === 0 ? `Full Drive and F: ${N.form[1]}.` : f === 1 ? `${N.form[2]} unlocks after a Null Seraph victory.` : `${N.form[2]} is active.`, `${ICON[f]}_f`),
@@ -47,7 +47,7 @@ export const ASTRA_HUD: HeroHud = {
     };
   },
 };
-export const ASTRA_KIT: HeroKitInfo = {
+const ASTRA_KIT: HeroKitInfo = {
   hud: ASTRA_HUD,
   base: K.base, act: { q: N.q[0], e: N.e[0], r: N.r[0] }, auto: N.auto[0], form: N.form[1], form2: N.form[2], formShort: 'DOMINION',
   quote: 'Even the stars must answer to their weight.', roleLine: 'Gravity controller · mass, orbit and pressure',
@@ -61,7 +61,7 @@ export const ASTRA_KIT: HeroKitInfo = {
   catNames: { core: 'CORE', beam: 'ORBIT', sphere: 'HORIZON', survival: 'SURVIVAL', mobility: 'MOBILITY', pickup: 'SALVAGE', drive: 'ASCENSION' },
 };
 const U = (name: string, blurb: string, label: string, read?: UpgradeOverride['read'], extra: Partial<UpgradeOverride> = {}): UpgradeOverride => ({ name, blurb, label, ...(read ? { read } : {}), ...extra });
-export const ASTRA_UPGRADES: Partial<Record<UpgradeId, UpgradeOverride>> = {
+const ASTRA_UPGRADES: Partial<Record<UpgradeId, UpgradeOverride>> = {
   impact: U('SHARD WEIGHT', 'Orbital Shards hit harder.', 'Shard damage'), tempo: U('QUICK ORBIT', 'Orbital Shards launch faster.', 'Volleys / sec'),
   reach: U('LONG TRAJECTORY', 'Orbital Shards reach further.', 'Shard range'), echo: U('TWIN PATH', 'Orbital Shards can strike one more enemy per volley.', 'Targets / volley'),
   pulse: U('CRUSH ENGINE', 'Gravity Crush hits harder and its field grows.', 'Crush radius', s => K.q.radius[0] * (s.player.qRadius / K.base.qRadius), { unit: 'px', digits: 0 }),

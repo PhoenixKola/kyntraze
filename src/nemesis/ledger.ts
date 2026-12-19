@@ -12,7 +12,7 @@ export const FEAT_INFO: Record<Feat, { name: string; rule: string }> = {
   swift: { name: 'Swift Verdict', rule: 'Defeat the rival in under two and a half minutes.' },
   breaker: { name: 'Bond Breaker', rule: 'Interrupt a companion assist before it lands.' },
 };
-export const SWIFT_SECONDS = 150;
+const SWIFT_SECONDS = 150;
 export interface RivalRecord { /** victories per tier [standard, veteran] */ wins: [number, number]; attempts: number; /** best time per tier in seconds (0 = none) */ best: [number, number]; feats: Partial<Record<Feat, true>> }
 export interface NemesisProfile { v: 1; r: Partial<Record<RivalId, RivalRecord>>; /** run ids already counted, newest last */ ledger: string[]; seen: { codex?: true } }
 export const blankRecord = (): RivalRecord => ({ wins: [0, 0], attempts: 0, best: [0, 0], feats: {} });
@@ -46,7 +46,7 @@ export function saveNemesis(p: NemesisProfile, kv: KV = browserKV(), key = nemes
   try { const prev = kv.getItem(key); if (prev && parseNemesis(prev)) { try { kv.setItem(`${key}-bak`, prev); } catch { /* a failed backup must not block the record itself */ } } kv.setItem(key, JSON.stringify(p)); return true; } catch { return false; }
 }
 export const recordOf = (p: NemesisProfile, id: RivalId): RivalRecord => p.r[id] ?? blankRecord();
-export const featCount = (p: NemesisProfile, id: RivalId) => FEATS.filter(f => recordOf(p, id).feats[f]).length;
+const featCount = (p: NemesisProfile, id: RivalId) => FEATS.filter(f => recordOf(p, id).feats[f]).length;
 /** Veteran is opened by a Standard victory over that rival (everything is open in the unlock-all store) */
 export const veteranOpen = (p: NemesisProfile, id: RivalId, all = nemesisKey() === NEM_UNLOCK_KEY): boolean => all || recordOf(p, id).wins[0] > 0;
 /** the cosmetic rewards a record has earned (display only; never any combat power) */

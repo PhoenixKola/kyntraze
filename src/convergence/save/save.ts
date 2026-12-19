@@ -65,7 +65,7 @@ function parseOnline(x: unknown): OnlineNote[] {
   }
   return out.slice(0, ONLINE_MAX);
 }
-export function parseProgress(x: unknown): Progress {
+function parseProgress(x: unknown): Progress {
   const b = blankProgress(); if (!x || typeof x !== 'object') return b; const r = x as Record<string, unknown>, d = (r.discovered && typeof r.discovered === 'object' ? r.discovered : {}) as Record<string, unknown>, a = (r.academy && typeof r.academy === 'object' ? r.academy : {}) as Record<string, unknown>;
   const history = (Array.isArray(r.history) ? r.history : []).map(parseRecord).filter((h): h is MatchRecord => !!h).slice(0, HISTORY_MAX), academy: Progress['academy'] = {};
   for (const id of LESSON_IDS) { const v = a[id] as Record<string, unknown> | undefined; if (v && typeof v === 'object' && v.done === true) academy[id] = { done: true, goals: num(v.goals, 0, 20, 0) | 0 }; }

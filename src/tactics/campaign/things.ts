@@ -13,7 +13,7 @@ const PART_ART: Record<string, [art: string, label: string, height: number]> = {
   banner: ['memorial', 'Fallen banner', 66], seal: ['chest', 'Sealed chest', 56], pipe_a: ['crystals', 'Singing pipe', 62], pipe_b: ['crystals', 'Singing pipe', 62], pipe_c: ['crystals', 'Singing pipe', 62], astrolabe: ['chest', 'Astronomer’s chest', 56],
   mirror_a: ['mirror', 'Loose shard', 72], mirror_b: ['mirror', 'Loose shard', 72], mirror_c: ['mirror', 'Loose shard', 72], spool: ['spool', 'Golden thread', 62],
 };
-export function encounterLead(encounter: string): string { const e = ENCOUNTERS[encounter]; const list = e.sizes[2].enemies; return ENEMIES[list[0]].art; }
+function encounterLead(encounter: string): string { const e = ENCOUNTERS[encounter]; const list = e.sizes[2].enemies; return ENEMIES[list[0]].art; }
 export function thingsFor(c: CampaignState, p: Profile, area: AreaId): Thing[] {
   const a = AREAS[area], out: Thing[] = [];
   out.push({ id: 'gate', kind: 'gate', ref: 'gate', x: a.gate[0], y: a.gate[1], label: 'World gate', verb: 'Travel', ...(area === 'nexus' ? { height: 110 } : { art: 'props/portal.png', height: 104 }) });

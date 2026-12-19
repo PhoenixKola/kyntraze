@@ -26,7 +26,7 @@ export function newCup(opts: { seed: number; difficulty: Difficulty; hero: HeroI
   return { v: 1, id: `cup${opts.seed}`, seed: opts.seed >>> 0, difficulty: opts.difficulty, hero: opts.hero, round: 0, clubs, fixtures, done: false, startedAt: Date.now() };
 }
 const poisson = (rng: Rng, lam: number) => { const L = Math.exp(-lam); let k = 0, p = 1; do { k++; p *= rng.next(); } while (p > L && k < 12); return k - 1; };
-export function simulateCpu(cup: Cup, f: Fixture): Fixture {
+function simulateCpu(cup: Cup, f: Fixture): Fixture {
   const rng = new Rng(cup.seed * 31 + f.round * 17 + f.home * 5 + f.away), a = cup.clubs[f.home].strength, b = cup.clubs[f.away].strength;
   const hs = poisson(rng, 2.2 * Math.pow(a / b, 0.8)), as = poisson(rng, 2.2 * Math.pow(b / a, 0.8));
   if (hs !== as) return { ...f, hs, as, how: 'reg', sw: -1, played: true };

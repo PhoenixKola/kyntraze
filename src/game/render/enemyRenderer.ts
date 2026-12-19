@@ -62,11 +62,11 @@ interface Track extends Motion {
 }
 interface Ghost { spr: Phaser.GameObjects.Sprite; kind: EnemyKind; age: number; baseY: number; strip?: boolean; /** first death-sheet frame of the view it died in */ row: number; /** 'launch': a heavy kill throws the body back in an arc; 'dissolve': the body thins upward into light */ mode?: 'launch' | 'dissolve'; x: number; vx: number; h: number; vh: number; spin: number; bounced?: boolean }
 /** Rush feel pass: how a body leaves. Heavy killing blows launch it (arc, spin, one bounce); a share of ordinary kills dissolve upward instead of playing the authored strip, so a crowd never dies the same way twice. */
-export const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
+const DEATH_VARIANT = { launchV: 300, launchUp: 210, gravity: 900, spin: 9, bounce: 0.3, dissolveShare: 0.3, dissolveLife: 0.42, launchLife: 0.75 } as const;
 /** Elites read their wind-up: a pulsing glow on the body and a glint over the head at the moment it starts. */
-export const ELITE_WINDUP = { glow: 0.42, pulseHz: 9 } as const;
+const ELITE_WINDUP = { glow: 0.42, pulseHz: 9 } as const;
 /** A Rush champion (runRhythm.ts) is drawn larger, on a gold ring. */
-export const CHAMPION_SCALE = 1.45;
+const CHAMPION_SCALE = 1.45;
 
 export class EnemyRenderer {
   private readonly manifests = {} as Record<EnemyKind, EnemyManifest>;

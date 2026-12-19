@@ -32,7 +32,7 @@ export function trackFreeAim(s: GameState, ax: number | undefined, ay: number | 
 }
 
 /** Is Kai standing safely at (x, y)? Not in a wall, not inside a body, not in a telegraphed hazard or a bolt. */
-export function safeSpot(s: GameState, x: number, y: number, from?: { x: number; y: number }): boolean {
+function safeSpot(s: GameState, x: number, y: number, from?: { x: number; y: number }): boolean {
   const r = s.player.radius;
   if (blocked(x, y, r + 2)) return false;
   if (from) { const d = Math.hypot(x - from.x, y - from.y); for (let t = 8; t < d; t += 8) if (blocked(from.x + (x - from.x) * t / d, from.y + (y - from.y) * t / d, r)) return false; }

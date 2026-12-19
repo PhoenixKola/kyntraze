@@ -53,9 +53,9 @@ export function damagePlayer(state: GameState, damage: number, src = 'contact', 
 }
 
 /** The shield is up while the carrier walks, braces and rams; it drops during recovery (the punish window). */
-export const shieldUp = (e: Enemy) => e.mode !== 'recover' && e.mode !== 'intro';
+const shieldUp = (e: Enemy) => e.mode !== 'recover' && e.mode !== 'intro';
 /** Frontal test on the horizontal facing the sprite shows (aimX sign): within `arc` degrees of that facing. */
-export function shieldFaces(state: GameState, e: Enemy, arcDeg: number): boolean {
+function shieldFaces(state: GameState, e: Enemy, arcDeg: number): boolean {
   const dx = state.player.x - e.x, dy = state.player.y - e.y, d = Math.hypot(dx, dy); if (d < 1) return true;
   const f = e.aimX >= 0 ? 1 : -1;
   return dx * f >= d * Math.cos((arcDeg * Math.PI) / 180);

@@ -13,7 +13,7 @@ export function loadImg(url: string): Promise<HTMLImageElement | null> {
   imgs.set(url, p); return p;
 }
 export const imgNow = (url: string) => done.get(url) ?? null;
-export const jsonCache = new Map<string, Promise<unknown>>();
+const jsonCache = new Map<string, Promise<unknown>>();
 export function loadJson<T>(url: string): Promise<T | null> {
   let p = jsonCache.get(url); if (!p) { p = fetch(url).then(r => (r.ok ? r.json() : null)).catch(() => null); jsonCache.set(url, p); } return p as Promise<T | null>;
 }
@@ -29,7 +29,7 @@ const DIRS: Dir[] = ['east', 'west', 'north', 'south'];
 export interface HeroPack { art: string; manifests: Partial<Record<Dir, Manifest>>; sheets: Map<string, HTMLImageElement>; ready: boolean }
 const packs = new Map<string, HeroPack>(), packLoads = new Map<string, Promise<HeroPack>>();
 const packKey = (hero: HeroId, form: number) => `${hero}:${form}`;
-export const artFolder = (hero: HeroId, form: number) => HEROES[hero].forms[Math.min(form, HEROES[hero].forms.length - 1)].art;
+const artFolder = (hero: HeroId, form: number) => HEROES[hero].forms[Math.min(form, HEROES[hero].forms.length - 1)].art;
 export function heroPack(hero: HeroId, form: number): HeroPack | null { const p = packs.get(packKey(hero, form)); return p?.ready ? p : null; }
 export function loadHeroPack(hero: HeroId, form: number): Promise<HeroPack> {
   const k = packKey(hero, form), have = packLoads.get(k); if (have) return have;
@@ -55,7 +55,7 @@ export const hasClip = (pack: HeroPack, dir: Dir, clip: Clip) => [clip, ...(CLIP
 
 export interface FamSheet { fw: number; fh: number; cols: number; rows: number; px: number; py: number }
 /** the companion sheet key is the canonical companion id of the hero (dragon, fox, phoenix, guardian, orvath ...) */
-export const FAM_KEYS = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id ?? 'dragon' });
+const FAM_KEYS = new Proxy({} as Record<HeroId, string>, { get: (_t, k) => activeRegistry().get(String(k))?.companion.id ?? 'dragon' });
 /** The familiar sheet drawn beside a player: P02 uses this device's chosen growth body for that companion (viewer-local and cosmetic: no hitbox, vision,
  *  physics or rule reads it, and nothing is sent to the other players). The caller caches one result per hero and form for the match. */
 export async function loadFam(hero: HeroId, form: number): Promise<{ img: HTMLImageElement; meta: FamSheet } | null> {

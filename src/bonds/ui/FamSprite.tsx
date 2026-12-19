@@ -7,7 +7,7 @@ import { famPalette } from '../../content/familiars';
 interface Man { fw: number; fh: number; cols: number; rows: number }
 let manP: Promise<Record<string, Man>> | null = null; let manV: Record<string, Man> | null = null;
 export const U = (p: string) => `${import.meta.env.BASE_URL ?? '/'}${p.replace(/^\//, '')}`;
-export function useFamManifest(): Record<string, Man> | null {
+function useFamManifest(): Record<string, Man> | null {
   const [m, set] = useState<Record<string, Man> | null>(manV);
   useEffect(() => { if (manV) return; manP ??= fetch(U('art/fam/manifest.json')).then(r => r.json()).catch(() => ({})); let live = true; void manP.then(v => { manV = v; if (live) set(v); }); return () => { live = false; }; }, []);
   return m;

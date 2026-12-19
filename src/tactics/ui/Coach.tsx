@@ -6,7 +6,7 @@ import { RULES } from '../core/rules';
 import type { BattleController } from '../presentation/BattleController';
 
 /** The lessons that apply to this moment, most urgent first. */
-export function lessonsNow(ctl: BattleController): LessonId[] {
+function lessonsNow(ctl: BattleController): LessonId[] {
   const s = ctl.state, out: LessonId[] = [];
   if (ctl.mode === 'reaction') return ['defence'];
   if (ctl.mode === 'timing') return ['strike'];

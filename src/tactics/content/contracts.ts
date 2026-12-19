@@ -62,9 +62,9 @@ export const DIFFICULTY: Record<Difficulty, { name: string; hp: number; atk: num
   challenging: { name: 'Challenging', hp: 1.18, atk: 1.18, spd: 1.04, text: 'Foes have 18% more HP, hit about an eighth harder and act a little sooner. Timing windows and rewards are unchanged.' },
 };
 /** how a contract's foes grow with its level */
-export const FOE_GROWTH = { hp: 0.07, atk: 0.045, def: 0.03 } as const;
+const FOE_GROWTH = { hp: 0.07, atk: 0.045, def: 0.03 } as const;
 /** a contract's bosses fight harder than their practice shadows: the party brings gear, supplies and arts */
-export const BOSS_EDGE = { hp: 1.05, atk: 1.28 } as const;
+const BOSS_EDGE = { hp: 1.05, atk: 1.28 } as const;
 export function foeScale(level: number, difficulty: Difficulty, boss = false) {
   const d = DIFFICULTY[difficulty], n = Math.max(0, level - 1), edge = boss ? BOSS_EDGE : { hp: 1, atk: 1 };
   return { hp: (1 + FOE_GROWTH.hp * n) * d.hp * edge.hp, atk: (1 + FOE_GROWTH.atk * n) * d.atk * edge.atk, def: 1 + FOE_GROWTH.def * n, spd: d.spd };
