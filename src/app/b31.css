@@ -54,3 +54,10 @@
 .lz.has-obj .lz-card { width: min(100%, calc(300 * var(--u))); } .lz.has-obj .lz-body { margin-top: clamp(16px, 6vh, 64px); } .lz-foot .lz-obj { margin: 0 0 calc(4 * var(--u)); max-width: min(100%, 720px); }
 /* B35: the scrolling map no longer clips the lifted card or its glow */
 .ch-map { padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); padding-left: calc(4 * var(--u)); margin-top: calc(-6 * var(--u)); }
+/* chapter cards: the art is the card's right-hand backdrop, so the title owns the full width and never meets the state icon; six rows share the height of the map */
+.ch-row { flex: 1 0 auto; } .ch-node { min-height: calc(50 * var(--u)); overflow: hidden; padding: calc(5 * var(--u)) calc(4 * var(--u)) calc(5 * var(--u)) calc(10 * var(--u)); }
+.ch-node .ch-thumb { position: absolute; inset: 0 0 0 30%; width: auto; aspect-ratio: auto; border: 0; opacity: .8; -webkit-mask: linear-gradient(90deg, transparent, #000 75%); mask: linear-gradient(90deg, transparent, #000 75%); }
+.ch-copy, .ch-node > i { position: relative; z-index: 1; } .ch-copy small, .ch-copy b { text-shadow: 0 1px 2px #000, 0 0 calc(6 * var(--u)) rgba(3, 7, 12, .95); } .ch-copy b { font-size: max(10px, calc(13 * var(--u))); text-wrap: balance; }
+.ch-node > i { display: grid; place-items: center; width: calc(20 * var(--u)); height: calc(20 * var(--u)); min-width: 15px; min-height: 15px; padding: 0; font-size: max(9px, calc(11 * var(--u))); border-radius: 50%; background: rgba(4, 8, 14, .82); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.ch-final .ch-thumb { inset: 0 0 0 45%; }
+@media (max-height: 420px) { .ch-map { gap: 3px; } .ch-node { min-height: 39px; padding: 2px 4px 2px 7px; } .ch-copy b { line-height: 1.05; } .ch-copy small { letter-spacing: .1em; } .ch-hero { padding: 0 5px; } .ch-hero b { letter-spacing: 0; font-size: 10.5px; } .ch-final .ch-node { min-height: 34px; } }

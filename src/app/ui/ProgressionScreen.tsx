@@ -72,7 +72,7 @@ export function ProgressionScreen({ earned = {}, vexForms = [false, false], renF
       : st === 'owned'
         ? u.kind === 'tool'
           ? 'OWNED'
-          : 'OWNED · TAP TO EQUIP'
+          : 'TAP TO EQUIP'
         : st === 'locked'
           ? `LOCKED · ${u.req?.label.toUpperCase()}`
           : pending === u.id

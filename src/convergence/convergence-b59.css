@@ -12,7 +12,7 @@
 .cv-acad-bg { inset: 0; background-size: cover; background-position: center; filter: saturate(.9); }
 .cv-home .cv-scrim, .cv-setup .cv-scrim, .cv-academy .cv-scrim, .cv-records .cv-scrim { position: fixed; }
 .cv-home h1, .cv-setup h1, .cv-academy h1, .cv-records h1 { margin: 0; font: 400 max(24px, calc(44 * var(--cu))) / 1.05 var(--serif); letter-spacing: .12em; color: #efe6d4; text-shadow: 0 4px 30px #000; }
-.cv-home h1 strong { display: block; font-weight: 700; font-size: 1.28em; letter-spacing: .06em; background: linear-gradient(180deg, #fff2cc, #d79b3f 70%, #b87b2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cv-home h1 strong { text-shadow: none; display: block; font-weight: 700; font-size: 1.28em; letter-spacing: .06em; background: linear-gradient(180deg, #fff2cc, #d79b3f 70%, #b87b2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .cv-home h2, .cv-setup h2, .cv-records h2 { margin: 0; font: 700 .8em var(--sans); letter-spacing: .26em; color: var(--brass); } .cv-setup h2 small { color: var(--mute); letter-spacing: .1em; margin-left: .8em; font-weight: 600; }
 .cv-chip { display: inline-block; padding: .35em .8em; border: 1px solid #ffffff30; border-radius: 99px; font: 700 .72em var(--sans); letter-spacing: .14em; color: var(--mute); } .cv-chip.warn { color: var(--ember); border-color: #ff8a5c66; background: #2a120a99; }
 

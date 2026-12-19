@@ -620,3 +620,6 @@ main[data-testid="hero-select"] .arena-strip-go { position: static; white-space:
 @media (max-height: 560px) { .rv-tiernote { display: none; } }
 /* P05 M7: every pointer target reaches 24 px (WCAG 2.2 target size) */
 .hintbar .hint-btn { min-height: 24px; box-sizing: border-box; }
+/* the rarity and category line sits on its own dark plate: the card art runs behind it */
+.lv-tags { position: relative; width: max-content; max-width: calc(100% - 72 * var(--u)); padding: calc(2 * var(--u)) calc(8 * var(--u)); background: rgba(5, 10, 17, .84); border-left: calc(2 * var(--u)) solid var(--rc); }
+.lv-tags b { color: #dbe6ec; } .lv-tags em { filter: brightness(1.2); }

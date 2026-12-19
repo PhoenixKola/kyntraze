@@ -115,3 +115,4 @@
 @keyframes arv-in { from { opacity: 0; transform: translateY(calc(6 * var(--u))); } }
 @media (max-height: 420px) { .arv-records { --cols: 18px minmax(0, 1fr) 70px 46px 46px; } .arv-head span:nth-child(n + 6), .arv-row > .arv-cell:nth-of-type(n + 6) { display: none; } .arv-sum em { font-size: 14px; } .arv-sum div { padding: 4px 8px; } .arv-row { padding: 4px 8px; } }
 @media (prefers-reduced-motion: reduce) { .arv-row, .ar-total.full .arv-ring::after { animation: none; } }
+@media (max-height: 420px) { .arv-tabs .b29-tab { padding: 4px 6px; gap: 4px; white-space: nowrap; letter-spacing: .02em; } .arv-tabs { justify-content: space-between; } }

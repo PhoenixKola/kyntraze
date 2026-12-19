@@ -197,3 +197,10 @@
 @keyframes ar-goal-dock { from { opacity: 0; transform: translateY(1.5em); } }
 @media (prefers-reduced-motion: reduce) { .ar-match[data-phase="replay"] .ar-goal { animation: none; } }
 .ar-goal-word span.sp { white-space: pre; }
+/* very short screens: the whole home fits without scrolling, the play card and the five destinations included */
+@media (max-height: 420px) {
+  .ar-home { overflow: hidden; } .ar-home .ar-top { padding: .6em 1.2em .2em; } .ar-hero { margin-top: 0; padding: 0 1.2em; gap: 0; } .ar-hero h1 { font-size: 1.9em; line-height: .95; }
+  .ar-dest { flex: 1 1 0; min-height: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.25fr 1fr 1fr; gap: .45em; padding: .5em 1.2em .7em; }
+  .ar-dest .ar-play, .ar-dest .ar-tile { min-height: 0; padding: .45em .8em; } .ar-dest .ar-play { grid-column: 1 / -1; } .ar-dest .ar-play b { font-size: 1.35em; } .ar-dest .ar-play-s { margin-top: .15em; }
+  .ar-dest .ar-tile { grid-column: span 2; } .ar-dest .ar-tile:nth-child(n+5), .ar-dest .ar-tile:last-child:nth-child(6) { grid-column: span 3; } .ar-dest .ar-tile small { display: none; }
+}

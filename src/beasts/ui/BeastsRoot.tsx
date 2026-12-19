@@ -282,13 +282,10 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         }}
         onNew={() => (journal ? setConfirmNew(true) : setScreen('new'))}
         onDuel={() => setScreen('duel')}
-        onRecords={() => (journal ? ((recordsBack.current = 'home'), setScreen('records')) : setNote('Begin a journey first to see records.'))}
+        onRecords={() => { recordsBack.current = 'home'; setScreen('records'); }}
         onOptions={() => setOpts(true)}
         onExit={onExit}
-        onAtlas={() => {
-          if (journal) openJournal('atlas', 'home');
-          else setNote('Begin a journey first to open the Field Atlas.');
-        }}
+        onAtlas={() => openJournal('atlas', 'home')}
       />
       {confirmNew && (
         <Modal

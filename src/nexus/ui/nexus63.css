@@ -215,3 +215,12 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 .nxc-fade.to.on::before { opacity: 1; transform: scale(1.015); } .nxc-fade > .nxc-loader { position: relative; }
 .nxc-fade.to .nxc-loader strong { color: #fff; text-shadow: 0 .1em .6em rgba(0, 0, 0, .8); } .nxc-fade.to .nxc-loader em i { background: linear-gradient(90deg, transparent, var(--ac), transparent); }
 .calm .nxc-fade.to::before { display: none; } @media (prefers-reduced-motion: reduce) { .nxc-fade.to::before { transition: none; transform: none; } }
+.nxa-row, .nxa-dense .nxa-row { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+.nxa-row[data-count="5"] .nxa-card { padding: .6em .3em .6em; } .nxa-row[data-count="5"] .nxa-prev { width: min(7em, 100%); }
+/* very short screens: one row of runners, then the two choices side by side; nothing sits under the Done bar */
+@media (max-height: 420px) {
+  .nx-avatar { padding: .6em .9em .5em; gap: .45em; } .nxa-row[data-count="5"] .nxa-prev { width: min(4.4em, 100%); } .nxa-row[data-count="5"] .nxa-card { padding: .2em .2em .3em; } .nxa-on { font-size: 0; gap: 0; padding: .2rem; }
+  .nx-avatar .nxa-detail { grid-template-columns: 1fr auto; gap: .6em; } .nx-avatar .nxa-who p, .nx-avatar .nxa-who small { display: none; } .nx-avatar .nxa-opts { grid-template-columns: auto auto; align-items: center; }
+  .nx-avatar .nxa-pet em { display: none; } .nx-avatar .nxa-pet { white-space: nowrap; }
+  .nx-avatar .nxa-foot { position: static; padding-top: 0; background: none; }
+}

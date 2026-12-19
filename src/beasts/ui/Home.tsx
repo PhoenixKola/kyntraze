@@ -65,13 +65,15 @@ export function Home({ journal, unlockAll, onContinue, onNew, onDuel, onRecords,
           />
           <MenuBtn icon="swords" label="Friend Duel" hint="Private normalised duels, online or practice" onClick={onDuel} data-testid="bs-duel" />
           <div className="bs-tiles">
-            <button type="button" className="bs-tile" onClick={onAtlas} data-testid="bs-atlas-home">
+            <button type="button" className="bs-tile" onClick={onAtlas} disabled={!journal} title={journal ? undefined : 'Opens with your first journey'} data-testid="bs-atlas-home">
               <Icon n="map" size={24} />
               <b>Field Atlas</b>
+              {!journal && <small>After you begin</small>}
             </button>
-            <button type="button" className="bs-tile" onClick={onRecords} data-testid="bs-records">
+            <button type="button" className="bs-tile" onClick={onRecords} disabled={!journal} title={journal ? undefined : 'Opens with your first journey'} data-testid="bs-records">
               <Icon n="scroll" size={24} />
               <b>Records</b>
+              {!journal && <small>After you begin</small>}
             </button>
             <button type="button" className="bs-tile" onClick={onOptions} data-testid="bs-options">
               <Icon n="cog" size={24} />

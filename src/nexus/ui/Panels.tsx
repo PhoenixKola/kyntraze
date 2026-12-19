@@ -204,16 +204,17 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
 }
 const BLURB: Partial<Record<AvatarId, string>> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Orbiting blades, crushing fields, a weightless well.' };
 export const portraitOf = (h: AvatarId) => `${ASSET_BASE}${activeRegistry().require(h).portrait}`;
-/** cards per page: the shipped four stay on one row; larger rosters use two rows of four per page */
+/** cards per page: up to five share one row; larger rosters use two rows of four per page */
 export const AVATAR_PAGE = 8;
 export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick, onAppearance, onFamiliar, onClose }: { avatar: AvatarId; appearance: number; earned: Record<string, number>; hideFamiliar: boolean; onPick: (h: AvatarId) => void; onAppearance: (n: number) => void; onFamiliar: (hide: boolean) => void; onClose: () => void }) {
   const roster = activeRegistry().forMode('nexus').map(c => c.id as AvatarId), hero = activeRegistry().require(avatar), fam = hero.companion, max = Math.min(earned[avatar] ?? 0, formCount(avatar) - 1);
   const paged = roster.length > AVATAR_PAGE, pages = paged ? Math.ceil(roster.length / AVATAR_PAGE) : 1, idx = Math.max(0, roster.indexOf(avatar));
   const [page, setPage] = useState(() => (paged ? Math.floor(idx / AVATAR_PAGE) : 0)), grid = useRef<HTMLDivElement>(null), want = useRef<AvatarId | null>(null);
+  const columns = roster.length <= 5 ? roster.length : 4;
   const shown = paged ? roster.slice(page * AVATAR_PAGE, page * AVATAR_PAGE + AVATAR_PAGE) : roster;
   useEffect(() => { if (want.current) { grid.current?.querySelector<HTMLElement>(`[data-testid="avatar-${want.current}"]`)?.focus(); want.current = null; } }, [page]);
   const move = (e: React.KeyboardEvent, h: AvatarId) => {
-    const cols = shown.length <= 4 ? shown.length : 4, i = roster.indexOf(h); let to = i;
+    const cols = columns, i = roster.indexOf(h); let to = i;
     if (e.key === 'ArrowRight') to = Math.min(roster.length - 1, i + 1);
     else if (e.key === 'ArrowLeft') to = Math.max(0, i - 1);
     else if (e.key === 'ArrowDown') to = Math.min(roster.length - 1, i + cols);
@@ -238,7 +239,7 @@ export function AvatarPicker({ avatar, appearance, earned, hideFamiliar, onPick,
         <Glyph n="info" size={14} />
         This only changes how you look in the Nexus. Your party, deck and team in each game are untouched.
       </p>
-      <div className="nxa-row" ref={grid} role="radiogroup" aria-label="Avatar" data-count={roster.length} data-page={page}>
+      <div className="nxa-row" ref={grid} role="radiogroup" aria-label="Avatar" data-count={roster.length} data-page={page} style={{ '--cols': columns } as CSSProperties}>
         {shown.map(h => {
           const d = activeRegistry().require(h),
             on = h === avatar;
