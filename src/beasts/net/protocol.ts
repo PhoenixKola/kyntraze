@@ -31,7 +31,7 @@ export function teamProblem(team: unknown): string | null {
   return null;
 }
 export function fightersFor(team: TeamEntry[], tag: string): Fighter[] {
-  return team.map((e, i) => { const sp = SPECIES_BY_ID[e.species]; const c: Creature = { uid: `${tag}${i}`, species: e.species, nick: '', level: DUEL_LEVEL, xp: 0, bond: 0, hp: 1, moves: e.moves.slice(0, 4), known: e.moves.slice(), fav: false, lock: false, caught: 'starter', evoReady: false, deferred: false }; void sp; return fighterFromCreature(c, { duel: true }); });
+  return team.map((e, i) => { const c: Creature = { uid: `${tag}${i}`, species: e.species, nick: '', level: DUEL_LEVEL, xp: 0, bond: 0, hp: 1, moves: e.moves.slice(0, 4), known: e.moves.slice(), fav: false, lock: false, caught: 'starter', evoReady: false, deferred: false }; return fighterFromCreature(c, { duel: true }); });
 }
 
 export type NetCmd = Extract<Command, { t: 'move' | 'brace' | 'switch' }>;

@@ -199,6 +199,7 @@ export const ASTRA = {
   },
   drive: {
     charge: 100,
+    speedMul: [1.05, 1.08],
     cooldown: 6,
     drain: [2.5, 2.4],
     cinemaFirst: { dur: 3.3, breakAt: 1.9, commitAt: 2.15 },

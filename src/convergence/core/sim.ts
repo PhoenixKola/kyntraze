@@ -1,7 +1,6 @@
 /** B59 balance harness: plays complete 8-seat matches with bots in every seat (seat 0 is a bot too) and aggregates what the design contract asks for. Pure and deterministic; the data files in docs/project are produced by running this from a vitest entry. */
-import { UNIT } from '../content/units';
 import { HERO_OF_UNIT } from '../content/forms';
-import { traitStates, conservation, RULES, copies, type Match } from './match';
+import { traitStates, conservation, RULES, type Match } from './match';
 import { autoHuman, finishRound, isOver, newTournament, playRound, replayFight, type Tournament } from './tournament';
 import { PERSONALITIES, type BotProfile, type Difficulty, type Personality } from './ai';
 
@@ -50,7 +49,6 @@ export function simMatch(seed: number, diffs: Difficulty[], pers: Personality[],
   return { seed, rounds: m.history.length, seats, winnerSeat: m.winner ?? -1, invalid: t.reports.reduce((a, r) => a + r.invalid, 0), exhausted: t.reports.filter(r => r.exhausted).length, botMs: ms, maxBotMs: max, forms, fusions, neutralLoss, neutralFights, caps, fights, fightTicks, maxEvents, maxFightMs, est };
 }
 export const pickPers = (seed: number): Personality[] => { const o = seed % PERSONALITIES.length; return Array.from({ length: 8 }, (_, i) => PERSONALITIES[(i + o) % PERSONALITIES.length]); };
-void UNIT; void copies;
 
 export function summarize(rows: MatchRow[]) {
   const by = <K extends string>(key: (s: SeatRow) => K) => {

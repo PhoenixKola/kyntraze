@@ -3,11 +3,11 @@ import { strikeHand } from './Strike';
 /** B22.3 Vex: the counter specialist. Null Blade (auto), Parry Halo (Q), Rift Reversal (E), Oathbreaker Seal (R). Every effect is a real damage / status event in the sim; the renderer only reads it. Handed control by HeroSystem when `state.hero === 'vex'`. */
 import type { AbilityEventKind, Enemy, GameState, HeroCast } from './GameState';
 import { damageEnemy } from './CombatSystem';
-import { blocked, slideMove } from './CollisionSystem';
+import { blocked } from './CollisionSystem';
 import { ASCEND, VEX } from '../content/heroKits';
 import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
-import { aimDir, driveGain, emit, newCast, nearest, pathClear, push } from './HeroSystem';
+import { aimDir, driveGain, emit, newCast, nearest, push } from './HeroSystem';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { bump, b22Emit } from '../b22/state';
 import { behaviorOf } from './bosses/runner';
@@ -104,12 +104,11 @@ export function threatened(s: GameState, horizon = VEX.e.perfectWindow): boolean
   return false;
 }
 export function vexE(s: GameState): boolean {
-  const p = s.player, move = normalize(p.vx || 0, p.vy || 0);
-  const nearT = nearest(s, 260), dir = aimDir(s, 260); let d = dir; if (s.hx.moving && (p.aimX || p.aimY)) d = normalize(p.aimX, p.aimY);
-  void move; void nearT;
+  const p = s.player;
+  const dir = aimDir(s, 260); let d = dir; if (s.hx.moving && (p.aimX || p.aimY)) d = normalize(p.aimX, p.aimY);
   const c = newCast(s, 'rift_reversal', d, VEX.e.windup + VEX.e.recover + 0.15);
   c.hops = []; c.charge = threatened(s) ? 1 : 0;   // charge=1 marks a PERFECT reversal (answered a real threat)
-  p.beamCooldown = VEX.e.cooldown * s.mods.beamCd * coolMul(s) * (s.b22.branches.includes('eclipse_shift') ? 1.0 : 1);
+  p.beamCooldown = VEX.e.cooldown * s.mods.beamCd * coolMul(s);
   s.hx.act = c; p.invulnerable = Math.max(p.invulnerable, VEX.e.iframes);
   emitK(s, 'reversal_shift', p.x, p.y, c.charge ? 1 : 0); return true;
 }
@@ -195,8 +194,7 @@ export function detonateSeal(s: GameState) {
 }
 
 /* ------------------------------------------------------------------ per-tick (called from HeroSystem.updateHero) */
-export function updateVexAct(s: GameState, c: HeroCast, dt: number, before: number) {
-  void dt;
+export function updateVexAct(s: GameState, c: HeroCast, before: number) {
   if (c.act === 'parry_halo') { if (c.t >= s.b22.vex.parryLeft && before < s.b22.vex.parryLeft) emitK(s, 'parry_end', s.player.x, s.player.y); return; }
   if (c.act === 'rift_reversal') { if (before < VEX.e.windup && c.t >= VEX.e.windup) doShift(s, c); return; }
   if (c.act === 'oathbreaker_seal') { if (before < VEX.r.windup && c.t >= VEX.r.windup) { const n = applySeal(s); emitK(s, 'seal_mark', s.player.x, s.player.y, n); } }
@@ -210,4 +208,3 @@ export function updateVexMarks(s: GameState, dt: number) {
   if (fuse && s.b22.marks.some(m => m.src === 'seal')) detonateSeal(s);
 }
 export const vexMoveScale = (c: HeroCast): number => (c.act === 'parry_halo' ? VEX.q.moveScale : c.act === 'rift_reversal' ? 0 : VEX.r.moveScale);
-void slideMove; void pathClear;

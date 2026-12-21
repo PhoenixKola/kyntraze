@@ -9,7 +9,7 @@ export const COMET = {
   cinemaRepeat: { dur: 1.1, breakAt: 0.5, commitAt: 0.62 },
   /** The breaking-point pulse is real crowd control: non-boss enemies inside the radius are shoved and staggered once. */
   knockRadius: 250, knockPush: 150, stagger: 0.9,
-  attackMul: 1.18, speedMul: 1.08,
+  attackMul: 1.18,
 } as const;
 
 /** E in Form II. Body-driven forward strike: wind-up, a committed lunge, and a dragon of gold energy that bursts out of the fist and runs through the lane. */

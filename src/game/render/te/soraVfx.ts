@@ -50,14 +50,14 @@ export class SoraVfx {
     const st = this.st, live = new Set<number>(), red = c.reduced;
     for (const b of s.hx.bolts) {
       if (b.kind !== 'needle' && b.kind !== 'volley' && b.kind !== 'blade' && b.kind !== 'feather') continue; live.add(b.id);
-      const al = ang(b.vx, b.vy), sp = Math.hypot(b.vx, b.vy), seen = this.boltSeen.get(b.id);
+      const al = ang(b.vx, b.vy), seen = this.boltSeen.get(b.id);
       if (b.kind === 'needle' || b.kind === 'volley') {   // a tapered azure needle: clear tip, pearl centre, a narrow tail on the real velocity
         const w = b.kind === 'volley' ? 40 : 32; st.draw('b_needle', b.x, b.y, { w, rot: al, ox: 0.72, a: 0.95 });
         if (!red && !c.crowded) st.draw('b_needle', b.x - Math.cos(al) * w * 0.4, b.y - Math.sin(al) * w * 0.4, { w: w * 1.5, h: w * 0.18, rot: al, ox: 0.9, a: 0.3 });
       } else if (b.kind === 'blade') st.draw('f1_blade', b.x, b.y, { w: b.radius < 8 ? 40 : 50, rot: al, ox: 0.7, a: 0.97 });
       else { const lance = b.radius > 10; st.draw(lance ? 'f2_flance' : 'f2_feather', b.x, b.y, lance ? { w: 26, h: 96, rot: al - Math.PI / 2, oy: 0.3, a: 0.97 } : { w: 46, rot: al, ox: 0.72, a: 0.97 }); }
       if (seen && b.hits.length > seen.hits) this.contact(b.kind, b.x, b.y, al, b.radius > 10, red);   // the sim's own hit on this bolt, never a guess
-      this.boltSeen.set(b.id, { hits: b.hits.length, x: b.x, y: b.y, vx: b.vx, vy: b.vy, kind: b.kind, ttl: b.ttl }); void sp;
+      this.boltSeen.set(b.id, { hits: b.hits.length, x: b.x, y: b.y, vx: b.vx, vy: b.vy, kind: b.kind, ttl: b.ttl });
     }
     for (const [id, q] of this.boltSeen) if (!live.has(id)) { if (q.ttl > dt * 2 && !red) st.fx(q.kind === 'feather' ? 'f2_node' : 'b_shard', q.x, q.y, { w: 12, w1: 4, life: 0.16, rot: ang(q.vx, q.vy), a: 0.5 }); this.boltSeen.delete(id); }   // ended early on a wall: a faint glint, no hit
   }
@@ -363,7 +363,7 @@ export class SoraUlt {
     const st = this.st, a = s.b22.ult.act, p = s.player, f = this.form, t = st.clock; st.begin(dt);
     const B = S.ultBeam, E = EDGE[f], H = HOT[f];
     if (a && a.t < B.fireAt) {
-      const ax = p.x + a.dirX * 26, ay = chestY + a.dirY * 26, rot = ang(a.dirX, a.dirY), lock = a.t >= B.lockAt, u = clamp01(a.t / B.lockAt);
+      const ax = p.x + a.dirX * 26, ay = chestY + a.dirY * 26, lock = a.t >= B.lockAt, u = clamp01(a.t / B.lockAt);
       for (let i = 0; i < 5; i++) {   // luminous orbs arc into the aperture: wide orbit while the aim tracks, drawn in after the lock
         const an = t * 3 + (i / 5) * Math.PI * 2, r = lock ? 60 * (1 - clamp01((a.t - B.lockAt) / (B.fireAt - B.lockAt))) + 6 : 70 - 10 * u;
         st.draw(ORB[f], ax + Math.cos(an) * r, ay + Math.sin(an) * r * 0.6, { w: 20 + 6 * u, rot: an, a: 0.9 });
@@ -371,7 +371,6 @@ export class SoraUlt {
       st.draw(LENS[f], ax, ay, { w: 40 + 40 * u, rot: -t * 2, a: 0.5 + 0.4 * u });
       if (!lock) st.lane(p.x, p.y + GY, p.x + a.dirX * B.length, p.y + GY + a.dirY * B.length, B.halfWidth, RING[f], 0.35 + 0.12 * Math.sin(t * 10), 1.3);   // a preview while the aim still tracks
       else { const k = clamp01((a.t - B.lockAt) / (B.fireAt - B.lockAt)); st.lane(p.x, p.y + GY, p.x + a.dirX * B.length, p.y + GY + a.dirY * B.length, B.halfWidth, E, 0.6 + 0.3 * k, 2, 0.06 + 0.1 * k, DEEP[f]); st.lane(p.x, p.y + GY, p.x + a.dirX * B.length * k, p.y + GY + a.dirY * B.length * k, B.halfWidth * 0.2, H, 0.8, 1.4); }
-      void rot;
     }
     for (let i = this.beams.length - 1; i >= 0; i--) {   // a thick coherent beam on the true line (length 820, half-width 48), then it folds back into the aperture
       const b = this.beams[i]; b.t += dt; const life = 0.55, u = b.t / life; if (u >= 1) { this.beams.splice(i, 1); continue; }

@@ -7,8 +7,6 @@ const TAG = process.env.P05_TAG ?? 'before';
 const [W, H] = (process.env.P05_VP ?? '1280x720').split('x').map(Number);
 const PICK = process.env.P05_FILM?.split(',');
 const want = (id: string) => !PICK || PICK.includes(id);
-type Hook = { goto: (s: string, a: string) => Promise<void>; rt: { avatar: { pos: [number, number] }; current: { portal: { spot: [number, number] } } } };
-declare global { interface Window { __nexus?: Hook } }
 
 async function film(browser: Browser, id: string, fn: (page: Page) => Promise<void>) {
   const dir = shotDir('film', TAG); const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } });

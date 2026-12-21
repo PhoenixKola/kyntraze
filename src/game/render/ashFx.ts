@@ -2,7 +2,6 @@
  *  Every effect is gated on what the simulation reports (hits, miss, block), so a miss never plays an impact. Reduced Effects drops shake, hit-stop, drifting cinders and the fox's secondary layers; gameplay geometry (telegraphs, rings) stays. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { ASH } from '../../content/renEclipse';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { ImpactDirector } from './impactDirector';
 
@@ -388,4 +387,3 @@ export class AshFx {
     this.g.destroy();
   }
 }
-void ASH;

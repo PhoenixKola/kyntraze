@@ -66,7 +66,6 @@ export class AstraFxView {
       this.ring(this.glow as never, b.x, b.y, b.r * (0.3 + 0.9 * e), IVORY, 0.8 * fa, 4);
     }
     this.bursts = keep; this.extras(s, dt, reduced, wx, wy, tint, f); if (!live && !this.bursts.length) this.glow.clear();
-    void crowded;
   }
   /** Overdrive spirit (Orvath coiled around her), the Verdict gather, and the whole transformation sequence. All read from sim state: nothing here decides an outcome. */
   private flightFx(s: GameState, dt: number, reduced: boolean, wx: number, wy: number, tint: number, H: number) {
@@ -106,7 +105,7 @@ export class AstraFxView {
       this.put('x_pillar', wx, wy + 6, (H * 1.9 * g) / 320, 0.85 * g, 0, tt, 9.6, 1); this.put('x_swirl', wx, cy, (H * (1.9 - 1.0 * g) * 1.0) / 320 * long + 0.001, 0.8 * g, -t * 3.2, tt, 9.6);
       this.ground.lineStyle(3, tt, 0.5 * g).strokeEllipse(wx, wy + 2, H * (2.2 - 1.6 * g), H * (2.2 - 1.6 * g) * ELL);
     }
-    if (t >= c.breakAt && !this.xf.broke) { this.xf.broke = true; this.hitstop = Math.max(this.hitstop, 90); if (!reduced) { this.shake = Math.max(this.shake, 5); void tt; } }   // P03: no full-screen flash at the break; the reveal layer and the light accent stay local
+    if (t >= c.breakAt && !this.xf.broke) { this.xf.broke = true; this.hitstop = Math.max(this.hitstop, 90); if (!reduced) { this.shake = Math.max(this.shake, 5); } }   // P03: no full-screen flash at the break; the reveal layer and the light accent stay local
     if (t >= c.breakAt) {   // break and commit: rays, a shockwave on the ground, the broken halo opens, shards drift away
       const u = Math.min(1, (t - c.breakAt) / 0.7);
       this.put('x_rays', wx, cy, ((H * (0.8 + 2.4 * u)) / 320) * long, 0.7 * (1 - u) ** 0.8 * (t < c.commitAt + 0.4 ? 1 : fade), t * 0.6, tt, 9.7);

@@ -47,7 +47,6 @@ test('Rush: the fixture hero is picked in the real hero select, plays its own ki
   expect(e).toEqual([]); expect(miss).toEqual([]);
 });
 
-type NexusHook = { rt: { avatar: { pos: [number, number] }; current: { portal: { spot: [number, number] } } }; goto: (s: string, a: string) => Promise<void>; state: () => { space: string; pos: [number, number]; face: string } };
 const city = (page: Page) => page.waitForSelector('[data-testid=nexus-city][data-ready="1"]', { timeout: 30000 });
 const nx = <T,>(page: Page, body: string) => page.evaluate(`(() => { const n = window.__nexus; ${body} })()`) as Promise<T>;
 test('Nexus: the fixture is chosen in the real avatar picker, walks with its follower, interacts with a portal, enters a game and returns', async ({ page }) => {

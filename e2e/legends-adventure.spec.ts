@@ -48,8 +48,6 @@ const guardianFixture = (page: Page, id: string, hero = 'kai') => page.evaluate(
 const advance = (page: Page) => page.evaluate(() => { const c = (window as unknown as { __LG_QA__: { ctl: { act: (a: unknown) => string | null } } }).__LG_QA__.ctl; return c.act({ type: 'pass', side: 0 }) ?? c.act({ type: 'block', side: 0, blocks: [] }); });
 const setCore = (page: Page, core: number) => page.evaluate(c => { const q = (window as unknown as { __LG_QA__: { ctl: { state: Record<string, any>; load: (s: unknown) => void } } }).__LG_QA__.ctl, s = structuredClone(q.state); s.players[1].core = c; q.load(s); }, core); // eslint-disable-line
 
-/** waits until the table accepts input again (no cue, not animating) */
-const settle = async (page: Page) => { await expect(page.getByTestId('lg-cue')).toHaveCount(0, { timeout: 10000 }); await page.waitForFunction(() => { const c = (window as unknown as { __LG_QA__: { ctl: { canAct: boolean } } }).__LG_QA__.ctl; return c.canAct; }, null, { timeout: 30000 }); await page.waitForTimeout(400); };
 const BOSS_IDS = ['warden', 'hollow_choir', 'oathkeeper', 'castellan', 'seraph', 'mirror_tyrant', 'regent', 'chronophage', 'sovereign'];
 for (const id of BOSS_IDS) {
   test(`guardian ${id}: rule panel, arrival, phase change and finisher`, async ({ page }) => {

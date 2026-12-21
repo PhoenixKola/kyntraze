@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { fault, guard } from './guard';
 
 const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+const LINGER_MS = 5000;
 export class WsConn {
   onMessage: (text: string) => void = () => undefined; onClose: () => void = () => undefined; closed = false; remote = ''; private buf = Buffer.alloc(0); private frag: Buffer[] = []; private fragLen = 0;
   constructor(private readonly sock: Duplex, private readonly maxPayload: number) {
@@ -20,10 +21,15 @@ export class WsConn {
   /** bytes queued for a slow reader; a module can drop a connection that falls too far behind */
   get buffered(): number { return (this.sock as unknown as { writableLength?: number }).writableLength ?? 0; }
   send(text: string) { if (!this.closed) this.sock.write(this.frame(1, Buffer.from(text, 'utf8'))); }
-  close(code = 1000) { if (this.closed) return; try { const p = Buffer.alloc(2); p.writeUInt16BE(code); this.sock.write(this.frame(8, p)); } catch { /* socket gone */ } this.sock.end(); this.end(); }
+  /** The peer gets `LINGER_MS` to read what is still queued; nothing it sends after this point is stored or answered, and then the socket is torn down whether it hung up or not. */
+  close(code = 1000) {
+    if (this.closed) return; try { const p = Buffer.alloc(2); p.writeUInt16BE(code); this.sock.write(this.frame(8, p)); } catch { /* socket gone */ }
+    this.sock.end(); this.buf = Buffer.alloc(0); this.frag = []; this.fragLen = 0; setTimeout(() => this.sock.destroy(), LINGER_MS).unref?.(); this.end();
+  }
   private data(d: Buffer) {
+    if (this.closed) return;
     this.buf = Buffer.concat([this.buf, d]); if (this.buf.length > this.maxPayload * 2 + 16) return this.close(1009);
-    for (;;) {
+    while (!this.closed) {
       const b = this.buf; if (b.length < 2) return; const fin = !!(b[0] & 0x80), op = b[0] & 15, masked = !!(b[1] & 0x80); let len = b[1] & 127, off = 2;
       if (!masked) return this.close(1002);   // clients MUST mask
       if (len === 126) { if (b.length < 4) return; len = b.readUInt16BE(2); off = 4; } else if (len === 127) { if (b.length < 10) return; const big = b.readBigUInt64BE(2); if (big > BigInt(this.maxPayload)) return this.close(1009); len = Number(big); off = 10; }

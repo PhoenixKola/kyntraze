@@ -1,7 +1,3 @@
-import { REN_E, REN_R } from '../content/renCombat';
-import { ASH, ASH_E, ASH_R } from '../content/renEclipse';
-import { SERA, SERA_E, SERA_R } from '../content/soraSeraph';
-import { SURGE, SCATTER, METEOR, ECHO, RISE, CRUCIBLE } from '../content/kaiKit';
 import { sigCharge } from '../sim/KaiCombat';
 import { SIG } from '../content/kaiCombat';
 import { dashMax } from '../sim/MovementSystem';
@@ -22,7 +18,9 @@ import type { Simulation } from '../sim/Simulation';
 import { abilityTips } from './abilityTips';
 import { lfHud, lfMarks } from './lfHud';
 import { endLiving } from '../sim/LivingFractures';
-import { abilityView, withHudCooldowns } from './abilityView';
+import { abilityView } from './abilityView';
+import { CooldownPeaks } from './cooldownPeaks';
+import { runHud } from './runHud';
 import { artFor } from '../bonds/runtime';
 import { masteryHud } from '../sim/mastery/hooks';
 import { dojoCommand } from '../sim/mastery/dojo';
@@ -36,24 +34,20 @@ import { FighterProjection } from '../sim/fighterView';
 const fighterView = new FighterProjection();
 import type { GameState as GS } from '../sim/GameState';
 import { ascView } from './ascView';
-import { blankSnapshot, type DojoView, type MiniMap, type OfferCard, type RunHud, type UiSnapshot } from './UiSnapshot';
+import { blankSnapshot, type DojoView, type MiniMap, type OfferCard, type UiSnapshot } from './UiSnapshot';
 import { UPGRADES, UPGRADE_BY_ID, type UpgradeId } from '../content/upgrades';
 import { previewUpgrade } from '../sim/UpgradeSystem';
 import { ENEMIES, isBoss, isRival, type BossKind } from '../content/enemies';
 import { BOSSES } from '../content/bosses';
 import { ARENAS } from '../content/arenas';
-import { BEAM, SPHERE } from '../content/abilities';
-import { CANNON, DRAGON } from '../content/cometheart';
-import { EVASION, REVERSAL, RIFT } from '../content/stillfire';
+import { RIFT } from '../content/stillfire';
 import { formChoices, selectedForm, activateForm, SELECTOR_MAX } from '../sim/FormSystem';
-import { BOSS_SCHEDULE } from '../content/encounters';
-import { RULES } from '../core/Rules';
 import { storeSave, type SaveV1, type GameSettings } from '../sim/SaveSystem';
-import { hasLegacyRushKit, progressConfig } from '../sim/heroProgress';
+import { bankUnlocks, progressConfig } from '../sim/heroProgress';
 import { CHRONICLE_BY_ID, chronicleOfPlan, type ChronicleId } from '../b31/chronicles';
 import { MARKS_CAP, blankMeta, finalizeRun, contractAvailable, type RunReward, type RunResult } from '../sim/MetaSystem';
 import { NO_CONFIG, toolCharges, type RunConfig } from '../sim/RunConfig';
-import { ASCEND, HERO_KIT, REN, SORA, UPGRADE_OVERRIDES } from '../content/heroKits';
+import { HERO_KIT, SORA, UPGRADE_OVERRIDES } from '../content/heroKits';
 import { categoryStacks } from '../sim/UpgradeSystem';
 import type { UpgradeCategory } from '../content/upgrades';
 export class GameBridge {
@@ -73,15 +67,16 @@ export class GameBridge {
   private dojoSaved: Record<string, true> | null = null;
   private config: RunConfig;
   private challengeId: string | undefined;
+  private readonly peaks = [new CooldownPeaks(), new CooldownPeaks()];
   private b22Grant: B22Grant | null = null;
-  constructor(private readonly save: SaveV1) {
-    setOutfitSkin(save.b22?.equipped?.outfit?.[save.hero ?? 'kai'] ?? null);
+  /** `hero`: who runs, when the mode decides it; the player's own choice in the save is left alone. */
+  constructor(private readonly save: SaveV1, private readonly hero: HeroId = save.hero ?? 'kai') {
+    setOutfitSkin(save.b22?.equipped?.outfit?.[hero] ?? null);
     setEdgeDetails(save.b22?.equipped?.aura ?? {});
     setFinisherRewards(save.b22?.owned ?? []);
     if (!save.meta) save.meta = blankMeta(); // hand-built saves (tests, very old callers) get an empty meta
     const m = save.meta,
       tools = toolCharges(m.owned.includes('tool_reroll'), m.owned.includes('tool_banish'));
-    const hero = save.hero ?? 'kai';
     this.config = {
       boon: m.boon && m.owned.includes(`boon_${m.boon}`) ? m.boon : null,
       contract: m.contract && contractAvailable(m, m.contract) ? m.contract : null,
@@ -119,9 +114,9 @@ export class GameBridge {
     if (r) {
       const me = r.players[r.you],
         them = r.players.find((_, i) => i !== r.you);
-      return { hero: me?.hero ?? this.save.hero ?? 'kai', partner: them?.hero ?? null };
+      return { hero: me?.hero ?? this.hero, partner: them?.hero ?? null };
     }
-    return { hero: this.save.hero ?? 'kai', partner: this.partner };
+    return { hero: this.hero, partner: this.partner };
   }
   /** B22.6 online: the run is owned by the server (no local sim, no local rewards: only the server's verified result counts). */
   private net: NetClient | null = null;
@@ -185,42 +180,10 @@ export class GameBridge {
     const p = s.player,
       lance = s.hx?.act?.act === 'celestial_lance' && !s.hx.act.released ? s.hx.act : null;
     const phaseChanged = this.lastPhase !== s.phase;
-    if (s.soraF2Now) {
-      s.soraF2Now = false;
-      this.save.b22 = { ...(this.save.b22 ?? migrateB22(null)), soraF2: true };
-      storeSave(this.save);
-    } // B34: a Null Seraph victory as Sora earns Eventide Seraph for the NEXT run
-    if (s.renF2Now) {
-      s.renF2Now = false;
-      this.save.b22 = { ...(this.save.b22 ?? migrateB22(null)), renF2: true };
-      storeSave(this.save);
-    } // B33: a Null Seraph victory as Ren earns Ashen Eclipse for the NEXT run
-    if (s.earnedNow) {
-      const h = s.hero;
-      this.save.earned = { ...(this.save.earned ?? {}), [h]: Math.max(this.save.earned?.[h] ?? 0, s.earnedNow) };
-      s.earnedNow = 0;
-      storeSave(this.save);
-    } // B65: a stage earned by a hero registered after B64
-    if (s.apexUnlockedNow) {
-      s.apexUnlockedNow = false;
-      this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), stillfire: true };
-      storeSave(this.save);
-    }
-    if (s.heroFormUnlockedNow && !hasLegacyRushKit(s.hero)) {
-      s.heroFormUnlockedNow = false;
-      this.save.earned = { ...(this.save.earned ?? {}), [s.hero]: Math.max(this.save.earned?.[s.hero] ?? 0, 1) };
-      storeSave(this.save);
-    }
-    if (s.heroFormUnlockedNow && s.hero !== 'kai') {
-      s.heroFormUnlockedNow = false;
-      this.save.unlocks = { cometheart: false, ...(this.save.unlocks ?? {}), [s.hero]: true };
-      storeSave(this.save);
-    } // B19: the Warden unlocked this runner's transformation for good
-    if (s.cometUnlockedNow) {
-      s.cometUnlockedNow = false;
-      this.save.unlocks = { ...(this.save.unlocks ?? { cometheart: false }), cometheart: true };
-      storeSave(this.save);
-    }
+    // what a run unlocks is saved at once, for the player and for a partner on the same screen
+    let earned = bankUnlocks(this.save, s);
+    if (s.party) for (const [i, slot] of s.party.slots.entries()) if (i !== s.party.cur) earned = bankUnlocks(this.save, slot.bag) || earned;
+    if (earned) storeSave(this.save);
     if (s.phase !== 'dead') this.deathShown = false;
     if (s.phase !== 'victory') this.victoryShown = false;
     this.current = {
@@ -239,7 +202,7 @@ export class GameBridge {
         ).partner;
         if (!P && np)
           return {
-            bar: onlineBar(s, np),
+            bar: onlineBar(s, np, this.peaks[1]),
             name: 'P2',
             hero: np.hero,
             hp: np.player.hp,
@@ -259,7 +222,7 @@ export class GameBridge {
         return {
           bar: (() => {
             try {
-              return abilityView(fighterView.of(s, 1));
+              return abilityView(fighterView.of(s, 1), this.peaks[1]);
             } catch {
               return null;
             }
@@ -349,49 +312,7 @@ export class GameBridge {
       dojo: this.dojoView(s),
       masteryNews: this.masteryNews,
       kit: kitSnap(s),
-      cdMax: withHudCooldowns(s, {
-        q: [SURGE.cooldown, SCATTER.cooldown, METEOR.cooldown, ECHO.cooldown][p.form] ?? SURGE.cooldown,
-        flare: RISE.cooldown * s.mods.beamCd,
-        crucible: CRUCIBLE.cooldown * s.mods.sphereCd,
-        dash: 3.2 * s.mods.dashCd,
-        beam:
-          (s.hero === 'ren'
-            ? p.form === 2
-              ? ASH_E.cooldown
-              : p.form
-                ? REN_E.cooldown
-                : REN.e.cooldown
-            : s.hero === 'sora'
-              ? p.form === 2
-                ? SERA_E.cooldown
-                : SORA.e.cooldown
-              : BEAM.cooldown) * s.mods.beamCd,
-        sphere:
-          (s.hero === 'ren'
-            ? p.form === 2
-              ? ASH_R.cooldown
-              : p.form
-                ? REN_R.cooldown
-                : REN.r.cooldown
-            : s.hero === 'sora'
-              ? p.form === 2
-                ? SERA_R.cooldown
-                : SORA.r.cooldown
-              : SPHERE.cooldown) * s.mods.sphereCd,
-        form:
-          (s.hero === 'kai'
-            ? RULES.formCooldown
-            : s.hero === 'ren' && p.form === 2
-              ? ASH.cooldown
-              : s.hero === 'sora' && p.form === 2
-                ? SERA.cooldown
-                : ASCEND.cooldown) * s.mods.formCd,
-        dragon: DRAGON.cooldown * s.mods.beamCd,
-        comet: CANNON.cooldown * s.mods.sphereCd,
-        rift: RIFT.cooldown * s.mods.beamCd,
-        reversal: REVERSAL.cooldown * s.mods.sphereCd,
-        evade: EVASION.cooldown,
-      }),
+      cdMax: this.peaks[0].read(p),
       run: runHud(s),
       victoryShown: this.victoryShown,
       rewardPick: s.rewardPick,
@@ -442,6 +363,7 @@ export class GameBridge {
       runId: this.runId,
       arena: s.arenaId,
       won: classic && won,
+      cleared: won,
       seconds: s.time,
       kills: s.kills,
       level: s.player.level,
@@ -825,55 +747,11 @@ function miniMap(s: GameState): MiniMap {
     hazards: s.hazards.filter(h => h.shape !== 'sigil' && h.damage > 0).map(h => ({ shape: h.shape, x: h.x, y: h.y, r: h.r, w: h.w ?? 0, h: h.h ?? 0, warn: h.fired ? 1 : 1 - Math.max(0, h.delay) / Math.max(0.01, h.total), live: h.fired })) };
 }
 
-const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-/** B31A: what the player is doing right now in a Chronicles mission, from the plan and the live encounter state. */
-function campaignObjective(s: GameState): string {
-  const st = s.plan.steps.find(x => s.encounter.doneAt[x.id] === undefined);
-  if (!st) return 'MISSION COMPLETE';
-  const up = !!s.encounter.spawned[st.id];
-  if (st.kind === 'hold') return up ? `HOLD THE LINE · ${clock(Math.max(0, st.at + (st.hold ?? 0) - s.time))}` : 'PREPARE';
-  if (st.kind === 'elite_wave') { const n = (s.encounter.waves?.[st.id] ?? []).filter(id => s.enemies.some(e => e.id === id && e.hp > 0)).length; return up ? `BREAK THE WAVE · ${n} LEFT` : st.trigger === 'time' ? `ASSAULT IN ${clock(Math.max(0, st.at - s.time))}` : 'BRACE'; }
-  if (st.kind === 'boss') return up ? `DEFEAT ${(st.warnText ?? 'THE BOSS').replace(/^(THE|AN ECHO OF THE|A SHADOW OF THE) /, '')}` : 'BRACE';
-  return 'MISSION';
-}
-/** P02: a Rival Hunt has one duel and no Classic boss clock: the warm-up counts down to the rival, then the line names the fight. */
-function rivalObjective(s: GameState): string {
-  const st = s.plan.steps.find(x => x.kind === 'boss'), name = s.plan.rival ? RIVALS[s.plan.rival.id].name.toUpperCase() : 'THE RIVAL';
-  if (!st || s.encounter.doneAt[st.id] !== undefined) return 'DUEL WON';
-  return s.encounter.spawned[st.id] ? `DEFEAT ${name}` : `${name} IN ${clock(Math.max(0, st.at - s.time))}`;
-}
-function runHud(s: GameState): RunHud {
-  const [w, f] = [BOSS_SCHEDULE[0].at, BOSS_SCHEDULE[1].at], wardenDone = !!s.encounter.spawned.warden && !s.enemies.some(e => e.kind === 'warden' && e.hp > 0);
-  const finaleOut = !!s.encounter.spawned.seraph, bossUp = s.enemies.some(e => isBoss(e.kind) && e.hp > 0);
-  const next = !s.encounter.spawned.warden ? { label: 'FRACTURE WARDEN', at: w } : !finaleOut ? { label: 'NULL SERAPH', at: f } : { label: bossUp ? 'DEFEAT THE SERAPH' : '', at: 0 };
-  const a = s.announce && s.time - s.announce.at < 6 ? { text: s.announce.text, sub: s.announce.sub, age: s.time - s.announce.at } : null;
-  return {
-    t: s.time,
-    wardenAt: w,
-    finaleAt: f,
-    wardenDone: wardenDone || s.bossesDefeated > 0,
-    finaleOut,
-    nextLabel: next.label,
-    nextIn: Math.max(0, next.at - s.time),
-    announce: a,
-    objText: s.plan?.dojo
-      ? 'MASTERY DOJO · PRACTICE'
-      : s.plan?.mode === 'campaign'
-        ? campaignObjective(s)
-        : s.plan?.mode === 'rival_hunt'
-          ? rivalObjective(s)
-          : s.odyssey
-            ? s.odyssey.node.name.toUpperCase()
-            : undefined,
-    hideTrack: !!s.odyssey || !!s.plan?.dojo || s.plan?.mode === 'rival_hunt',
-  };
-}
-
 /** Online: the partner's fighter snapshot (player, hero, hx, cast, mods, ultimate) laid over the local state gives the same ability view as a local second fighter. */
-function onlineBar(s: GS, np: unknown) {
+function onlineBar(s: GS, np: unknown, peaks: CooldownPeaks) {
   try {
     const q = np as { player: GS['player']; hero: GS['hero']; hx?: GS['hx']; cast?: GS['cast']; mods?: GS['mods']; heroFormUnlocked?: boolean; b22?: { ult?: GS['b22']['ult']; vex?: GS['b22']['vex'] } };
     const view = { ...s, player: q.player, hero: q.hero, hx: q.hx ?? s.hx, cast: q.cast ?? null, mods: q.mods ?? s.mods, heroFormUnlocked: q.heroFormUnlocked ?? s.heroFormUnlocked, b22: { ...s.b22, ult: q.b22?.ult ?? s.b22.ult, vex: q.b22?.vex ?? s.b22.vex } } as GS;
-    return abilityView(view);
+    return abilityView(view, peaks);
   } catch { return null; }
 }

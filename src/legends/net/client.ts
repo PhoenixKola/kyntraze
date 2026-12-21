@@ -81,8 +81,8 @@ export class LegendsNet {
       case 'welcome': this.link = 'open'; this.error = null; this.serverOffset = m.serverTime - Date.now(); if (!this.beat) this.beat = setInterval(() => { const n = ++this.n; this.pings.set(n, performance.now()); this.send({ t: 'ping', n }); }, 8000); this.feed?.link('open', this.foeHere); break;
       case 'pong': { const t0 = this.pings.get(m.n); if (t0 !== undefined) { this.pings.delete(m.n); this.rtt = Math.round(performance.now() - t0); } break; }
       case 'room': {
-        if (m.token) this.token = m.token; this.seat = m.room.seat; const was = this.room; this.room = m.room; const foe = m.room.players[m.room.seat === 0 ? 1 : 0]; this.foeHere = !!foe?.connected;
-        void was; this.feed?.link(this.link, this.foeHere); break;
+        if (m.token) this.token = m.token; this.seat = m.room.seat; this.room = m.room; const foe = m.room.players[m.room.seat === 0 ? 1 : 0]; this.foeHere = !!foe?.connected;
+        this.feed?.link(this.link, this.foeHere); break;
       }
       case 'start': this.last = { rev: m.rev }; this.pendingIntent = null; this.feed?.start(m); break;
       case 'update': this.last = { rev: m.rev }; if (m.rid && this.pendingIntent?.rid === m.rid) this.pendingIntent = null; this.feed?.update(m); break;

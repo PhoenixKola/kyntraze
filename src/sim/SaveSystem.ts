@@ -1,5 +1,5 @@
 import { CHRONICLES } from '../b31/chronicles';
-import { isQaRoute, isUnlockAll, profileKey } from '../core/profileStore';
+import { browserKV, isQaRoute, isUnlockAll, profileKey } from '../core/profileStore';
 import type { RunTelemetry } from './GameTelemetry';
 import { ARENA_IDS, DEFAULT_ARENA, isArenaId, type ArenaId } from '../content/arenas';
 import { migrateMeta, type MetaState } from './MetaSystem';
@@ -86,11 +86,12 @@ function parseStored(text: string | null): Record<string, unknown> | null {
   if (!text) return null;
   try { const v: unknown = JSON.parse(text); return typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Record<string, unknown> : null; } catch { return null; }
 }
-const readKey = (key: string): string | null => { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } };
+const kv = browserKV();
+const readKey = (key: string): string | null => kv.getItem(key);
 export function loadSave(): SaveV1 {
   const key = activeSaveKey(), text = readKey(key); let raw = parseStored(text);
   if (text && !raw) {   // unreadable data is kept aside before anything can overwrite it, then the previous good save is used
-    try { globalThis.localStorage?.setItem(`${key}.corrupt`, text); } catch { /* storage full or blocked */ }
+    try { kv.setItem(`${key}.corrupt`, text); } catch { /* storage full or blocked */ }
   }
   raw ??= parseStored(readKey(`${key}.bak`));
   const v = migrateSave(raw); return isUnlockAll() ? withEverythingUnlocked(v) : v;
@@ -100,10 +101,12 @@ export function storeSave(save: SaveV1) {
   const key = activeSaveKey();
   try {
     const text = JSON.stringify(save), prev = readKey(key);
-    if (prev && prev !== text && parseStored(prev)) { try { globalThis.localStorage?.setItem(`${key}.bak`, prev); } catch { /* a failed backup must not block the save itself */ } }
-    globalThis.localStorage?.setItem(key, text); return true;
+    if (prev && prev !== text && parseStored(prev)) { try { kv.setItem(`${key}.bak`, prev); } catch { /* a failed backup must not block the save itself */ } }
+    kv.setItem(key, text); return true;
   } catch { return false; }
 }
+/** Changes the stored save, never a screen's older copy of it: a run in progress writes unlocks and records of its own. */
+export function patchSave(change: (cur: SaveV1) => SaveV1): SaveV1 { const next = change(loadSave()); storeSave(next); return next; }
 const FILE_APP = 'kyntraze-rush', FILE_MAX = 1_000_000;
 /** The save as a file the player can keep. */
 export const exportSaveFile = (save: SaveV1): string => JSON.stringify({ app: FILE_APP, profile: isUnlockAll() ? 'preview' : 'normal', save });

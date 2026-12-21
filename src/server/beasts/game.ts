@@ -22,8 +22,8 @@ export class DuelGame {
     if (this.pending[seat]) return 'Already locked in.'; if (!legalCommands(this.state, seat).some(c => same(c, cmd))) return 'That command is not legal right now.';
     this.pending[seat] = cmd; this.tryResolve(); return null;
   }
-  replace(seat: 0 | 1, turn: number, idx: number): string | null {
-    if (this.end || this.state.phase !== 'replace' || !this.state.need[seat]) return 'Nothing to replace.'; void turn;
+  replace(seat: 0 | 1, idx: number): string | null {
+    if (this.end || this.state.phase !== 'replace' || !this.state.need[seat]) return 'Nothing to replace.';
     const f = this.state.sides[seat].fighters[idx]; if (!f || f.fainted || idx === this.state.sides[seat].active) return 'That creature cannot be sent out.';
     this.picks[seat] = idx; this.tryReplace(); return null;
   }

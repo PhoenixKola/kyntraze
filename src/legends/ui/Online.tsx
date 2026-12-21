@@ -9,8 +9,7 @@ import { checkServer, defaultServer, remember, savedName, savedServer } from '..
 import { CLOCK_DEFAULT } from '../net/protocol';
 import { OnlineSession, readReceipt } from '../net/session';
 import type { LegendsSave, Settings } from '../save/save';
-import { artUrl } from './Card';
-import { Medal } from './Kit';
+import { artUrl, Medal } from './Kit';
 import '../online.css';
 
 const OFFICIAL = defaultServer();

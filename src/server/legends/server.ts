@@ -1,12 +1,12 @@
 /** Fracture Legends friend-duel server module. It claims only the `/legends` path of the shared HTTP server (Rush keeps every other path), with its own protocol version, rooms, tokens, limits and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be wss://. No accounts, no ranked ladder, no rewards. */
 import { guard, ROOM_FAULT } from '../guard';
-import { randomBytes, randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { CARD, CONTENT_VERSION } from '../../legends/content/cards';
 import { deckProblem } from '../../legends/content/decks';
 import { RULES, type Side } from '../../legends/core/types';
 import { CLOCK_DEFAULT, LEGENDS_PATH, LEGENDS_PROTOCOL, MAX_FRAME, contentHash, parseClient, type ClientMsg, type RoomInfo, type RoomPlayer, type ServerMsg } from '../../legends/net/protocol';
-import { attachWs, type WsConn } from '../ws';
+import { attachWs } from '../ws';
+import { createConnections, createGuessLock, jsonHeaders, newCode, newId, newSeatToken, originRule, type Client as BaseClient } from '../lobby';
 import { LegendsGame, type GameOpts } from './game';
 
 export interface LegendsOpts {
@@ -18,12 +18,10 @@ class Room {
   seats: [Seat | null, Seat | null] = [null, null]; state: 'lobby' | 'playing' | 'over' = 'lobby'; game: LegendsGame | null = null; touched: number;
   constructor(readonly code: string, now: number) { this.touched = now; }
 }
-interface Client { c: WsConn; ip: string; hello: boolean; name: string; bucket: number; last: number; strikes: number; seat: { room: Room; idx: Side } | null; open: boolean }
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+interface Client extends BaseClient { seat: { room: Room; idx: Side } | null }
 
 export function createLegends(o: LegendsOpts = {}) {
-  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: Side }>(), conns = new Set<Client>(), perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(), started = now();
+  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: Side }>(), started = now();
   const cfg = {
     maxRooms: o.maxRooms ?? 50,
     maxConns: o.maxConns ?? 400,
@@ -39,16 +37,21 @@ export function createLegends(o: LegendsOpts = {}) {
     hello: o.helloMs ?? 10_000,
     tick: o.tickMs ?? 1000,
   };
-  const explicit = (o.origins ?? []).filter(Boolean);
-  const originOk = (origin: string | undefined) => origin === undefined || origin === 'app://kyntraze' || (explicit.length ? explicit.includes(origin) : origin !== 'null');
-
-  const send = (cl: Client | null, m: ServerMsg) => { if (cl?.open) cl.c.send(JSON.stringify(m)); };
+  const originOk = originRule(o.origins), guesses = createGuessLock({ fails: cfg.guessFails, windowMs: cfg.guessWindow, lockMs: cfg.guessLock, now });
+  const net = createConnections<ClientMsg, Client>({
+    ...cfg, trustProxy: o.trustProxy, now, parse: parseClient, extra: () => ({ seat: null }), message: (cl, m) => handle(cl, m),
+    closed: cl => {
+      const me = cl.seat; if (!me) return; const seat = me.room.seats[me.idx]; if (!seat || seat.conn !== cl) return;
+      seat.conn = null; seat.gone = now(); if (me.room.state === 'playing') me.room.game?.disconnect(me.idx); pushRoom(me.room);
+    },
+  });
+  const send = (cl: Client | null, m: ServerMsg) => { net.send(cl, m); };
   const err = (cl: Client, code: Extract<ServerMsg, { t: 'error' }>['code'], msg: string) => send(cl, { t: 'error', code, msg });
   const info = (room: Room, idx: Side): RoomInfo => ({ code: room.code, state: room.state, seat: idx, players: room.seats.map((s): RoomPlayer | null => (s ? { name: s.name, connected: !!s.conn, ready: s.ready, deck: !!s.deck, heroes: s.heroes } : null)) });
   const pushRoom = (room: Room, tokenFor?: Side) => { room.touched = now(); for (const idx of [0, 1] as Side[]) { const s = room.seats[idx]; if (s?.conn) send(s.conn, { t: 'room', room: info(room, idx), ...(tokenFor === idx ? { token: s.token } : {}) }); } };
   const drop = (room: Room) => { for (const s of room.seats) if (s) { tokens.delete(s.token); if (s.conn) { s.conn.seat = null; s.conn.c.close(1000); } } rooms.delete(room.code); };
   const addSeat = (room: Room, idx: Side, cl: Client) => {
-    const token = randomBytes(24).toString('hex'); room.seats[idx] = { name: cl.name, conn: cl, token, ready: false, deck: null, heroes: [], gone: null }; tokens.set(token, { room, idx }); cl.seat = { room, idx };
+    const token = newSeatToken(); room.seats[idx] = { name: cl.name, conn: cl, token, ready: false, deck: null, heroes: [], gone: null }; tokens.set(token, { room, idx }); cl.seat = { room, idx };
   };
   const removeSeat = (room: Room, idx: Side) => { const s = room.seats[idx]; if (!s) return; tokens.delete(s.token); room.seats[idx] = null; if (s.conn) s.conn.seat = null; };
   const launch = (room: Room) => {
@@ -63,9 +66,6 @@ export function createLegends(o: LegendsOpts = {}) {
     removeSeat(room, idx); if (!room.seats[0] && !room.seats[1]) { rooms.delete(room.code); return; }
     for (const s of room.seats) if (s) s.ready = false; if (room.state === 'playing') room.state = 'over'; pushRoom(room);
   };
-  const guessBlocked = (ip: string) => { const g = guesses.get(ip); return !!g && g.lockedUntil > now(); };
-  const noteGuess = (ip: string) => { const t = now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < cfg.guessWindow); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
-
   const handle = (cl: Client, m: ClientMsg) => {
     if (m.t === 'ping') { send(cl, { t: 'pong', n: m.n }); return; }
     if (!cl.hello) {
@@ -79,17 +79,17 @@ export function createLegends(o: LegendsOpts = {}) {
         send(cl, { t: 'welcome', v: LEGENDS_PROTOCOL, hash: contentHash(), id: seat.token.slice(0, 8), token: '', serverTime: now() });
         pushRoom(found.room); if (found.room.state === 'playing') found.room.game?.reconnect(found.idx); return;
       }
-      send(cl, { t: 'welcome', v: LEGENDS_PROTOCOL, hash: contentHash(), id: randomBytes(4).toString('hex'), token: '', serverTime: now() }); return;
+      send(cl, { t: 'welcome', v: LEGENDS_PROTOCOL, hash: contentHash(), id: newId(), token: '', serverTime: now() }); return;
     }
     if (m.t === 'hello') { err(cl, 'bad_state', 'already connected'); return; }
     switch (m.t) {
       case 'create': {
         if (cl.seat) { err(cl, 'bad_state', 'leave your table first'); return; } if (rooms.size >= cfg.maxRooms) { err(cl, 'server_full', 'No free tables right now'); return; }
-        let code = newCode(); while (rooms.has(code)) code = newCode(); const room = new Room(code, now()); rooms.set(code, room); addSeat(room, 0, cl); pushRoom(room, 0); return;
+        const code = newCode(rooms); const room = new Room(code, now()); rooms.set(code, room); addSeat(room, 0, cl); pushRoom(room, 0); return;
       }
       case 'join': {
-        if (cl.seat) { err(cl, 'bad_state', 'leave your table first'); return; } if (guessBlocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
-        const room = rooms.get(m.code); if (!room) { noteGuess(cl.ip); err(cl, 'no_room', 'No table with that code'); return; }
+        if (cl.seat) { err(cl, 'bad_state', 'leave your table first'); return; } if (guesses.blocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
+        const room = rooms.get(m.code); if (!room) { guesses.note(cl.ip); err(cl, 'no_room', 'No table with that code'); return; }
         const free: Side | null = room.state === 'playing' ? null : !room.seats[0] ? 0 : !room.seats[1] ? 1 : null; if (free === null) { err(cl, 'room_full', 'That table is full'); return; } const idx: Side = free;
         addSeat(room, idx, cl); for (const s of room.seats) if (s) s.ready = false; pushRoom(room, idx); return;
       }
@@ -114,25 +114,6 @@ export function createLegends(o: LegendsOpts = {}) {
     }
   };
 
-  const onConn = (c: WsConn, req: IncomingMessage) => {
-    const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : '') || c.remote || 'unknown';
-    const cl: Client = { c, ip, hello: false, name: '', bucket: cfg.burst, last: now(), strikes: 0, seat: null, open: true };
-    if (conns.size >= cfg.maxConns || (perIp.get(ip) ?? 0) >= cfg.maxPerIp) { c.send(JSON.stringify({ t: 'error', code: 'server_full', msg: 'Too many connections' })); c.close(1013); return; }
-    conns.add(cl); perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
-    const timer = setTimeout(() => { if (!cl.hello) { err(cl, 'bad_state', 'no hello'); c.close(1008); } }, cfg.hello); timer.unref?.();
-    c.onMessage = text => {
-      const t = now(); cl.bucket = Math.min(cfg.burst, cl.bucket + ((t - cl.last) / 1000) * cfg.perSec); cl.last = t;
-      if (--cl.bucket < 0) { if (++cl.strikes > 3) { err(cl, 'rate_limit', 'slow down'); c.close(1008); } return; }
-      const m = parseClient(text); if (!m) { if (++cl.strikes > 12) c.close(1003); err(cl, 'bad_message', 'malformed message'); return; }
-      handle(cl, m);
-    };
-    c.onClose = () => {
-      cl.open = false; clearTimeout(timer); conns.delete(cl); const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n);
-      const me = cl.seat; if (!me) return; const seat = me.room.seats[me.idx]; if (!seat || seat.conn !== cl) return;
-      seat.conn = null; seat.gone = now(); if (me.room.state === 'playing') me.room.game?.disconnect(me.idx); pushRoom(me.room);
-    };
-  };
-
   const reap = setInterval(() => {
     const t = now();
     for (const room of [...rooms.values()]) guard('legends room', () => {
@@ -142,18 +123,20 @@ export function createLegends(o: LegendsOpts = {}) {
       if (room.state === 'over' && !room.seats.some(s => s?.conn) && t - room.touched > 30_000) { drop(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) drop(room);
     }, () => { for (const s of room.seats) if (s?.conn) err(s.conn, 'bad_state', ROOM_FAULT); drop(room); });
-    for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
+    guesses.sweep();
   }, cfg.tick); reap.unref?.();
 
   return {
     /** answers GET /legends/health; returns false for every other request so Rush's own routes are untouched */
     http(req: IncomingMessage, res: ServerResponse): boolean {
       const u = new URL(req.url ?? '/', 'http://x'); if (u.pathname !== `${LEGENDS_PATH}/health`) return false;
-      const origin = req.headers.origin, headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }; if (origin && originOk(origin)) headers['Access-Control-Allow-Origin'] = origin;
+      const headers = jsonHeaders(req, originOk);
       res.writeHead(200, headers); res.end(JSON.stringify({ ok: true, game: 'fracture-legends', protocol: LEGENDS_PROTOCOL, rules: RULES.version, content: CONTENT_VERSION, hash: contentHash(), rooms: rooms.size, playing: [...rooms.values()].filter(r => r.state === 'playing').length, clock: { ...CLOCK_DEFAULT, ...o.clock }, uptime: Math.floor((now() - started) / 1000) })); return true;
     },
-    attach(server: Server) { attachWs(server, onConn, { maxPayload: MAX_FRAME, accept: p => p === LEGENDS_PATH, originOk }); },
+    attach(server: Server) { attachWs(server, net.accept, { maxPayload: MAX_FRAME, accept: p => p === LEGENDS_PATH, originOk }); },
     close() { clearInterval(reap); for (const room of [...rooms.values()]) drop(room); },
+    /** the process is about to stop: everyone is told before their socket closes */
+    shutdown(msg: string) { net.farewell(msg); this.close(); },
     rooms, tokens, originOk,
   };
 }

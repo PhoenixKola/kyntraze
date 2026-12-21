@@ -139,7 +139,7 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 
 export function Minimap({ map, boss, reduced = false }: { map: MiniMap; boss: boolean; reduced?: boolean }) {
   const terrainRef = useRef<HTMLCanvasElement>(null), liveRef = useRef<HTMLCanvasElement>(null), icons = useRef<Icons | null>(null), cache = useRef(new Map<string, HTMLCanvasElement>());
-  const terrainKey = useRef(''), [iconTick, setIconTick] = useState(0);
+  const terrainKey = useRef(''), [, setIconTick] = useState(0);
   useEffect(() => { icons.current ??= loadIcons(() => setIconTick(n => n + 1)); }, []);
   useEffect(() => {
     const tc = terrainRef.current, lc = liveRef.current; if (!tc || !lc || !icons.current) return;
@@ -150,7 +150,6 @@ export function Minimap({ map, boss, reduced = false }: { map: MiniMap; boss: bo
     if (terrainKey.current !== tk) { const g = tc.getContext('2d'); if (g) { drawTerrain(g, cw, ch, map.arena); terrainKey.current = tk; } }
     const g = lc.getContext('2d'); if (g) drawMarkers(g, cw, ch, map, performance.now() / 1000, icons.current, cache.current, viewFor(window.innerWidth, window.innerHeight), reduced || reducedMotion());
   });
-  void iconTick;
   const st = mapStatus(map, boss);
   return <div className={`hud-panel hud-map atlas tone-${st.tone} ${reduced ? 'still' : ''}`} data-testid="minimap" data-arena={map.arena} role="img" aria-label={`Minimap. Status ${st.text}. ${map.near} enemies nearby.`}>
     <div className="atlas-glass"><canvas ref={terrainRef} className="map-terrain" aria-hidden="true"/><canvas ref={liveRef} className="map-canvas" aria-hidden="true"/></div>

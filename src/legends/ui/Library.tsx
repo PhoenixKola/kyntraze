@@ -1,13 +1,13 @@
 /** The card library: browse, filter, inspect and craft the collection, build and share decks, and follow the milestones. */
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Chips, Ic, LgClose as ModalX, Medal } from './Kit';
+import { artUrl, Chips, Ic, LgClose as ModalX, Medal } from './Kit';
 import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deployProblem, encodeDeck, expand, missing, ownedCount, price, toDeck } from '../collection/economy';
 import { ART } from '../content/artList';
 import { CARD, CARDS, KEYWORDS } from '../content/cards';
 import { DECKS, deckProblem } from '../content/decks';
 import { LEGENDS_HEROES, RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
-import { ALLEGIANCE, CardFace, artUrl, keywordsIn, kindLabel } from './Card';
+import { ALLEGIANCE, CardFace, keywordsIn, kindLabel } from './Card';
 import { Chain } from './Champions';
 
 const sidesOf = (): Allegiance[] => [...LEGENDS_HEROES, 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;

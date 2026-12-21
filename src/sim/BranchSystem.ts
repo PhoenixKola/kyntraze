@@ -12,7 +12,7 @@ import { REN_Q } from '../content/renCombat';
 import { b22Emit, bump, type ScheduledFx, type Zone } from '../b22/state';
 import type { BranchId, Slot } from '../b22/branches';
 import { BRANCH_BY_ID, BRANCH_RULES, branchesFor } from '../b22/branches';
-import { LEGENDARY_BY_ID, eligibleLegendaries, type LegendaryId } from '../b22/legendary';
+import { eligibleLegendaries, type LegendaryId } from '../b22/legendary';
 import { normalize } from '../core/Math';
 import { emit } from './HeroSystem';
 
@@ -126,7 +126,7 @@ export function offerLegendary(s: GameState): LegendaryId | null {
 }
 export function chooseLegendary(s: GameState, id: LegendaryId): boolean {
   if (s.b22.legendOffer !== id || s.phase !== 'upgrade' || s.b22.legendary.includes(id)) return false;
-  s.b22.legendary.push(id); s.b22.legendOffer = null; s.upgradeOffers = []; s.phase = 'running'; b22Emit(s.b22, 'legend_gain', s.player.x, s.player.y, { tag: id }); void LEGENDARY_BY_ID; return true;
+  s.b22.legendary.push(id); s.b22.legendOffer = null; s.upgradeOffers = []; s.rewardPick = false; s.phase = 'running'; b22Emit(s.b22, 'legend_gain', s.player.x, s.player.y, { tag: id }); return true;
 }
 
 /* ---------------------------------------------------------------- casts */
@@ -182,7 +182,6 @@ export function onHitLogged(s: GameState, e: Enemy, dmg: number, slot: Slot | nu
     b.legendMisc.fanned = b.castId ?? 0; const c = s.enemies.filter(x => alive(x) && x !== e && (x.x - e.x) ** 2 + (x.y - e.y) ** 2 < 520 ** 2).sort((x, y) => (x.x - e.x) ** 2 + (x.y - e.y) ** 2 - ((y.x - e.x) ** 2 + (y.y - e.y) ** 2)).slice(0, 3);
     for (const t of c) { hit(s, t, dmg * 0.5, false); b22Emit(b, 'prism_fan', e.x, e.y, { x2: t.x, y2: t.y }); }
   }
-  if (slot === 'q' && s.hero === 'kai' && false) void 0;
 }
 /** Sora auto needles: the 4th landed needle splits into two seeking fragments (cooldown 1.2 s). */
 export function onNeedleHit(s: GameState, e: Enemy, dmg: number) {
@@ -195,7 +194,7 @@ export function onNeedleHit(s: GameState, e: Enemy, dmg: number) {
 
 /* ---------------------------------------------------------------- ability events (real sim events) */
 export function onAbilityEvent(s: GameState, kind: string, x: number, y: number, n: number | undefined) {
-  const p = s.player, b = s.b22, h = s.hx.act, ang = h ? Math.atan2(h.dirY, h.dirX) : Math.atan2(p.aimY, p.aimX);
+  const p = s.player, b = s.b22, h = s.hx.act;
   switch (kind) {
     case 'ren_r_hit': if (!((n ?? 0) & 32)) break;   // B26: only the converging final fist of Crimson Catastrophe seeds the Bloodstar-family branches
     // falls through
@@ -361,7 +360,6 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     }
     default: break;
   }
-  void ang; void x; void y;
 }
 /** The orb target with the most living foes around it: a precision blast goes where it matters, not at the average of the orbs. */
 export function densestOrbTarget(s: GameState): { cx: number; cy: number } {
@@ -385,7 +383,7 @@ export function updateFx(s: GameState, dt: number) {
       let x = f.x, y = f.y; if (f.hit?.length) { const t = s.enemies.find(e => e.id === f.hit![0] && alive(e)); if (t) { x = t.x; y = t.y; } }
       if (f.kind === 'cone') coneFx(s, f.x, f.y, f.ang ?? 0, f.w ?? 1.2, f.r, f.dmg, f.push, f.stagger, f.cap, f.tag ?? 'cone');
       else if (f.kind === 'line') lineFx(s, f.x, f.y, f.x2 ?? f.x, f.y2 ?? f.y, f.w ?? 40, f.dmg, f.cap, f.tag ?? 'line');
-      else { const n = areaFx(s, x, y, f.r, f.dmg, f.push, f.stagger, f.cap, f.tag?.startsWith('follow') ? 'follow_burst' : f.kind === 'nova' ? 'nova_fx' : (f.tag ?? 'area')); void n; }
+      else { areaFx(s, x, y, f.r, f.dmg, f.push, f.stagger, f.cap, f.tag?.startsWith('follow') ? 'follow_burst' : f.kind === 'nova' ? 'nova_fx' : (f.tag ?? 'area')); }
       emit(s, f.src.includes('rupture') || f.src.includes('overture') || f.src === 'solar_rupture' ? 'legend_fx' : 'branch_fx', x, y, f.cap);
       b22Emit(b, f.src, x, y, f.kind === 'line' || f.kind === 'chain' ? { x2: f.x2, y2: f.y2, n: f.r || 60 } : { n: Math.max(30, f.r) });   // the entry's own id: the renderer draws that entry's signature (advancedFx.ts)
     }

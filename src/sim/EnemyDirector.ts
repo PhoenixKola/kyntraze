@@ -8,7 +8,7 @@ import { BOSS_MOB_CAP, BOSS_THREAT_CAP, THREAT_COST, budgetScale } from '../cont
 import { bossAlive, spawnBoss } from './BossAiSystem';
 import { rivalAlive } from './Nemesis';
 import { ENDLESS_BOSS_ROTATION, ENDLESS_CYCLE, planBudget, type EncounterStep } from '../b22/plan';
-import { REALM_BASE, REALM_TABLE, endlessKinds, type RealmSlot } from '../b22/realms';
+import { REALM_TABLE, endlessKinds, type RealmSlot } from '../b22/realms';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { spawnWave } from './B22Encounters';
 import { lfMul } from './lfHooks';
@@ -17,7 +17,8 @@ import { rhythmBudget, rhythmOn, updateRhythm } from './runRhythm';
 import type { Enemy } from './GameState';
 
 export const liveThreat = (state: GameState) => { let t = 0; for (const e of state.enemies) if (e.hp > 0 && e.kind in THREAT_COST && !e.part) t += THREAT_COST[e.kind as MobKind]; return t; };
-const bossSteps = (state: GameState) => state.plan.steps.filter(s => s.kind === 'boss');
+/** seconds a banner stays on the HUD */
+export const BANNER_S = 6;
 const done = (state: GameState, id: string) => state.encounter.doneAt[id] !== undefined;
 /** A step is due when its clock says so and (for chained steps) the previous step has finished. */
 function due(state: GameState, step: EncounterStep): boolean {
@@ -34,8 +35,8 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
       if (st.kind === 'boss') { spawnBoss(state, st.boss!, st); break; }
       state.encounter.spawned[st.id] = true; spawnWave(state, rng, st); break;
     }
-    // pre-arrival warnings (Classic: the Null Seraph's 30 s finale warning); never replaces a live Cometheart unlock banner
-    if (!state.announce || state.announce.id === 'cometheart') for (const st of plan.steps) {
+    // pre-arrival warnings (Classic: the Null Seraph's 30 s finale warning); a banner still on screen is never replaced, except a rhythm call-out
+    const live = state.announce; if (!live || live.id.startsWith('rhythm') || state.time - live.at >= BANNER_S) for (const st of plan.steps) {
       if (st.warnAt !== undefined && planTime(state) >= st.warnAt && !state.encounter.spawned[st.id] && !state.b22.announced[st.id]) { state.b22.announced[st.id] = true; state.announce = { id: st.kind === 'boss' && plan.mode === 'classic' ? 'finale' : 'step', text: st.warnText ?? '', sub: st.warnSub ?? '', at: state.time }; break; }
     }
     if (plan.cycle > 0 && state.b22.endless) endlessBosses(state);
@@ -103,7 +104,6 @@ function pickKind(state: GameState, rng: SeededRng): MobKind {
   }
   return pressureTime(state) > state.nextFlanker && rng.next() < 0.32 ? 'flanker' : 'pursuer';
 }
-void REALM_BASE;
 export function spawnEnemy(state: GameState, rng: SeededRng): MobKind | null { return placeEnemy(state, rng, pickKind(state, rng))?.kind as MobKind ?? null; }
 /** One foe of a given kind outside the camera view; `theta` fixes the bearing (a pack arrives from one side), otherwise each attempt rolls a fresh one. */
 function placeEnemy(state: GameState, rng: SeededRng, kind: MobKind, theta0?: number): Enemy | null {
@@ -121,4 +121,3 @@ function placeEnemy(state: GameState, rng: SeededRng, kind: MobKind, theta0?: nu
   }
   return null;   // no unsafe fallback spawn next to the player
 }
-void bossSteps;

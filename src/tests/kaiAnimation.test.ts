@@ -211,7 +211,7 @@ describe('B03G.1 Results delay contract (GameBridge)', () => {
       arenaId: 'gloam',
       reviveAt: -99,
       mods: baseMods(),
-      encounter: { spawned: {}, forced: false },
+      encounter: { spawned: {}, forced: false, doneAt: {} },
       bossesDefeated: 0,
       announce: null,
       rewardPick: false,

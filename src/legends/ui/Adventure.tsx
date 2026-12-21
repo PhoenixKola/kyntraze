@@ -10,8 +10,8 @@ import { BADGES } from '../adventure/store';
 import { BOSS_DOWN, scenes } from '../adventure/story';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
-import { CardFace, artUrl } from './Card';
-import { Medal, Seg, lgArt } from './Kit';
+import { CardFace } from './Card';
+import { artUrl, lgArt, Medal, Seg } from './Kit';
 import '../adventure.css';
 
 const bg = (key: string) => (ART.has(key) ? { backgroundImage: `url(${artUrl(key)})` } : undefined);

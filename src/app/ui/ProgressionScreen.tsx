@@ -1,7 +1,7 @@
 import { activeRegistry } from '../../characters/resolve';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ARENAS, ARENA_IDS, type ArenaId } from '../../content/arenas';
-import { BOON_IDS, CONTRACTS, CURRENCY, FEATS, MASTERY, UNLOCKS, UNLOCK_BY_ID, type ContractDef, type UnlockDef, type UnlockId } from '../../content/meta';
+import { CONTRACTS, CURRENCY, FEATS, MASTERY, UNLOCKS, UNLOCK_BY_ID, type ContractDef, type UnlockDef, type UnlockId } from '../../content/meta';
 import { contractAvailable, equipBoon, equipCrest, featProgress, masteryDone, masteryProgress, purchase, reqMet, setContract, type MetaState } from '../../sim/MetaSystem';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { roundedTime } from '../../core/Math';
@@ -490,4 +490,3 @@ export function ProgressionScreen({ earned = {}, vexForms = [false, false], renF
     </Frame>
   );
 }
-void BOON_IDS;

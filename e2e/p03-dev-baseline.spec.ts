@@ -28,7 +28,8 @@ async function start(page: Page, url: string, hero: string, mode = 'classic', co
   if (coop) { await page.getByTestId('coop-local').click(); await page.getByTestId(`coop-${coop}`).click(); }
   await page.getByTestId('mode-confirm').click(); const t1 = Date.now(); await page.getByTestId('start-run').click(); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 180_000 });
   await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: QA }).__KYNT_QA__)); const load = Date.now() - t1; await page.waitForTimeout(1200);
-  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; if (s.party) for (const sl of s.party.slots) { sl.bag.player.maxHp = sl.bag.player.hp = 1e6; sl.bag.player.nextXp = 1e9; }');   // labelled: no level-up interruptions during a capture return { load, total: Date.now() - t0 };
+  await qa(page, 's.player.maxHp = s.player.hp = 1e6; s.player.nextXp = 1e9; if (s.party) for (const sl of s.party.slots) { sl.bag.player.maxHp = sl.bag.player.hp = 1e6; sl.bag.player.nextXp = 1e9; }');   // labelled: no level-up interruptions during a capture
+  return { load, total: Date.now() - t0 };
 }
 const hold = async (page: Page, keys: string[], ms: number) => { for (const k of keys) await page.keyboard.down(k); await page.waitForTimeout(ms); for (const k of [...keys].reverse()) await page.keyboard.up(k); };
 async function fight(page: Page, n: number) { for (let i = 0; i < n; i++) { await offers(page); const k = ['KeyD', 'KeyS', 'KeyA', 'KeyW'][i % 4]; await page.keyboard.down(k); await page.keyboard.press('KeyQ'); await page.waitForTimeout(260); await page.keyboard.press('KeyE'); await page.waitForTimeout(260); await page.keyboard.press('KeyR'); await page.waitForTimeout(260); await page.keyboard.up(k); } }

@@ -1,5 +1,5 @@
 /** Bot brains. They only produce ordinary Inputs (same legal actions, costs, cooldowns and strike windows as a human) from the public match state, with reaction delay and aim error by difficulty. */
-import { AB, HEROES, TUNE } from '../content/kits';
+import { TUNE } from '../content/kits';
 import { CORE_WALLS, POSTS, attackDir, goalX, PADS } from './geometry';
 import { Rng } from './rng';
 import { abilityReady } from './abilities';
@@ -33,7 +33,7 @@ function predictSamples(x: number, y: number, vx: number, vy: number, every: num
 interface Plan { role: 0 | 1 | 2; tx: number; ty: number; boost: boolean; aimX: number; aimY: number; strike: 0 | 1 | 2; hold: number; ability: -1 | 0 | 1 | 2; dash: boolean; form: boolean; pass: boolean }
 export class Bot {
   private plan: Plan = { role: 0, tx: 0, ty: 0, boost: false, aimX: 1, aimY: 0, strike: 0, hold: 0, ability: -1, dash: false, form: false, pass: false };
-  private timer = 0; private hist: { x: number; y: number; vx: number; vy: number }[] = []; private holdLeft = 0; private striking = 0; private act = 0;
+  private timer = 0; private hist: { x: number; y: number; vx: number; vy: number }[] = []; private holdLeft = 0; private striking = 0;
   readonly rng: Rng;
   constructor(readonly seat: number, readonly diff: Difficulty, seed: number) { this.rng = new Rng(seed * 7919 + seat * 104729 + 1); this.timer = this.rng.int(6); }
 
@@ -87,12 +87,12 @@ export class Bot {
     plan.boost = hyp(plan.tx - p.x, plan.ty - p.y) > 260 && p.energy > 22 && this.rng.chance(D.boost);
     if (p.energy < 28 && role !== 0) { const pad = PADS.filter(q => m.pads[q.id].t <= 0).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0]; if (pad && hyp(pad.x - p.x, pad.y - p.y) < 380) { plan.tx = pad.x; plan.ty = pad.y; plan.boost = false; } }
     plan.dash = role !== 1 && hyp(plan.tx - p.x, plan.ty - p.y) > 420 && p.energy > 55 && p.dashCd <= 0 && this.rng.chance(0.25 * D.ability);
-    if (this.rng.chance(D.ability)) plan.ability = this.pickAbility(m, p, role, c, threat, foes, dir);
+    if (this.rng.chance(D.ability)) plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
   }
   private headingAt(c: { x: number; y: number; vx: number; vy: number }, gx: number) {
     if (Math.abs(c.vx) < 60) return false; const t = (gx - c.x) / c.vx; if (t < 0 || t > 2.6) return false; const y = c.y + c.vy * t; return y > GOAL_TOP - 20 && y < GOAL_BOT + 20;
   }
-  private pickAbility(m: Match, p: PlayerS, role: number, c: { x: number; y: number; vx: number; vy: number }, threat: boolean, foes: PlayerS[], dir: number): -1 | 0 | 1 | 2 {
+  private pickAbility(p: PlayerS, role: number, c: { x: number; y: number; vx: number; vy: number }, threat: boolean, foes: PlayerS[], dir: number): -1 | 0 | 1 | 2 {
     const [ax, ay] = unit(this.plan.aimX, this.plan.aimY, dir, 0), dc = hyp(c.x - p.x, c.y - p.y), along = ((c.x - p.x) * ax + (c.y - p.y) * ay), foeNear = foes.some(q => hyp(q.x - p.x, q.y - p.y) < 260 && (q.x - p.x) * ax + (q.y - p.y) * ay > 0);
     const R = (s: 0 | 1 | 2) => !abilityReady(p, s);
     switch (p.hero) {
@@ -102,7 +102,7 @@ export class Bot {
       case 'astra': if (R(0) && role !== 2 && dc < 110 && along > 20 && along < 90) return 0; if (R(1) && (threat || (role === 2 && dc < 260))) return 1; if (R(2) && role !== 2 && along > 100 && along < 360 && Math.abs(-(c.x - p.x) * ay + (c.y - p.y) * ax) < 70) return 2; break;
       case 'vex': if (R(0) && role === 2 && threat && dc > 300) return 0; if (R(1) && (threat || (role === 2 && dc < 240))) return 1; if (R(2) && threat && hyp(c.x - goalX(p.team), 0) < 520) return 2; break;
     }
-    void m; void AB; void HEROES; return -1;
+    return -1;
   }
   private act_(m: Match, p: PlayerS): Input {
     const D = DIFFICULTY[this.diff], plan = this.plan; let press = 0, held = 0;
@@ -128,7 +128,6 @@ export class Bot {
     } else if (this.striking === 2) { if (p.windT <= 0 && p.contactT <= 0) this.striking = 0; }
     if (this.striking === 2 && p.contactT === 0 && p.windT === 0) this.striking = 0;
     if (!p.charging && this.striking === 1 && p.stagger > 0) this.striking = 0;
-    void this.act;
     return { mx, my, ax, ay, held, press };
   }
 }

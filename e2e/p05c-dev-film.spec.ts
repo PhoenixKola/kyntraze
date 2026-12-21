@@ -2,8 +2,6 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { renameSync } from 'node:fs';
 import { report, shotDir } from './p05c-run';
 /** P05 closeout C1: normal-speed walk-through films of all seven spaces, driven by real keyboard input (walk to the signature piece, press E, read, walk to the portal, walk out), plus the nearest-target prompt at 640x360 and 2560x1080. */
-type NexusHook = { goto: (s: string, a: string) => void; state: () => { space?: string; pos: [number, number] } };
-declare global { interface Window { __nexus?: NexusHook } }
 type Pt = [number, number];
 const ROUTES: Record<string, { spot: Pt; portal: Pt; out: Pt }> = {
   plaza: { spot: [800, 590], portal: [1180, 700], out: [800, 760] },
@@ -46,7 +44,7 @@ async function film(browser: Browser, space: string) {
   const dir = shotDir('c1', 'films'), ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir, size: { width: 1280, height: 720 } } });
   const page = await ctx.newPage(), errs: string[] = []; page.on('pageerror', e => errs.push(String(e)));
   await city(page); if (space !== 'plaza') await go(page, space, 'from_plaza'); else await page.waitForTimeout(1000);
-  const r = ROUTES[space], out: Record<string, number> = {};
+  const r = ROUTES[space], out = { spot: 0, portal: 0, out: 0 };
   out.spot = Math.round(await walkTo(page, r.spot)); await page.waitForTimeout(400);
   const prompt = page.getByTestId('nexus-prompt'); const hadPrompt = await prompt.isVisible().catch(() => false);
   await page.keyboard.press('e'); await page.waitForTimeout(3200);

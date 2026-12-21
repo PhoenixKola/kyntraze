@@ -126,10 +126,9 @@ function contact(s: GameState, c: Cast, f: SigForm): boolean {
 function area(s: GameState, x: number, y: number, r: number, dmg: number, push: number, skip?: number, kill: KillSrc = 'sig') {
   for (const e of s.enemies) {
     if (!alive(e) || e.id === skip) continue; const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy); if (d > r + e.radius) continue;
-    const fall = 1 - 0.4 * Math.min(1, d / r), hp0 = e.hp;
+    const fall = 1 - 0.4 * Math.min(1, d / r);
     damageEnemy(s, e, dmg * fall, { area: true, slot: 'none', kill });
     if (e.hp > 0 && !isBoss(e.kind) && push > 0) for (let i = 0; i < 3; i++) slideMove(e, (dx / (d || 1)) * push * fall, (dy / (d || 1)) * push * fall, 0.12);
-    void hp0;
   }
 }
 function pull(s: GameState, x: number, y: number, r: number, dt: number) {

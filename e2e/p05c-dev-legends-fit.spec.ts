@@ -12,7 +12,7 @@ async function scan(page: Page, root: string, where: string): Promise<{ n: numbe
   await page.evaluate(() => document.fonts.ready);
   // the hand fans its cards (rotation and lift): line counts and frame alpha are measured on the flat card, then the fan is restored
   const flat = where === 'hand' ? await page.addStyleTag({ content: '.lg-hand, .lg-hand * { transform: none !important; rotate: none !important; translate: none !important; animation: none !important; transition: none !important; }' }) : null;
-  try { return await scanFlat(page, root, where); } finally { if (flat) await flat.evaluate(e => e.remove()); }
+  try { return await scanFlat(page, root, where); } finally { if (flat) await flat.evaluate(e => (e as Element).remove()); }
 }
 async function scanFlat(page: Page, root: string, where: string): Promise<{ n: number; widths: number[]; issues: Issue[] }> {
   await page.waitForFunction(r => [...document.querySelectorAll<HTMLImageElement>(`${r} img`)].every(i => i.complete), root, { timeout: 60_000 }).catch(() => undefined);

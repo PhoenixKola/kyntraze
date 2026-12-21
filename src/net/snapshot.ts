@@ -27,9 +27,11 @@ export interface Snap {
   abil: unknown[];
   enemyEv: unknown[];
   b22: unknown;
+  /** which steps of the run plan have started and finished, and how many bosses fell */ enc?: { spawned: Record<string, boolean>; doneAt: Record<string, number>; bosses: number };
   offers: string[];
   stacks: Record<string, number>;
   chooser: number | null;
+  /** this pick is the one a boss pays */ reward?: boolean;
   party: unknown;
   /** B31B: the shared Living Fractures event world, slots relative to this player (0 = you) */ lf?: unknown;
   /** B55: the Fracture Odyssey journey block (absent in every other mode) */ ody?: unknown;
@@ -71,6 +73,7 @@ export const odyWire = (s: GameState) => { const od = s.odyssey!; return { ...od
 /** Builds the view for one fighter (their fighter becomes "me"). */
 export function toSnapshot(s: GameState, tick: number, slot: number): Snap {
   const P = s.party!; const me = inSlot(s, slot, () => fighter(s)), other = inSlot(s, 1 - slot, () => fighter(s)), mp = slotPlayer(s, slot), op = slotPlayer(s, 1 - slot);
+  if (P.chooser !== slot) me.b22.legendOffer = null;   // an offer passed over earlier must not reopen the screen while the partner chooses
   const near = (x: number, y: number) => (x - mp.x) ** 2 + (y - mp.y) ** 2 <= CULL * CULL || (x - op.x) ** 2 + (y - op.y) ** 2 <= CULL * CULL;
   return {
     tick,
@@ -124,9 +127,11 @@ export function toSnapshot(s: GameState, tick: number, slot: number): Snap {
     abil: s.abilityEvents.slice(-24).map(e => (e.slot === undefined ? e : { ...e, slot: e.slot === slot ? 0 : 1 })),
     enemyEv: s.enemyEvents.slice(-40),
     b22: { ev: s.b22.ev.slice(-20), fx: s.b22.fx, endless: s.b22.endless },
+    enc: { spawned: s.encounter.spawned, doneAt: s.encounter.doneAt, bosses: s.bossesDefeated },
     offers: s.phase === 'upgrade' && P.chooser === slot ? s.upgradeOffers : [],
     stacks: me.player ? inSlot(s, slot, () => s.upgradeStacks) : {},
     chooser: P.chooser,
+    ...(s.rewardPick && P.chooser === slot ? { reward: true } : {}),
     ody: s.odyssey ? odyWire(s) : undefined,
     party: { resonance: Math.round(P.shared.resonance), resonanceT: r1(P.shared.resonanceT), pair: P.shared.pair, pairCd: r1(P.shared.pairCd) },
     ...(s.lf ? { lf: lfView(s, slot) } : {}),
@@ -164,11 +169,12 @@ export const blankPartnerView = (seed: number, arena: GameState['arenaId']): Gam
 export function applySnapshot(state: GameState, n: Snap, plan?: RunPlan): void {
   const me = n.me as ReturnType<typeof fighter>, st = state as unknown as Record<string, unknown>;
   state.time = n.time; state.phase = n.phase as GameState['phase']; state.kills = n.kills; state.announce = n.announce; state.plan = plan && plan.id === n.plan.id ? plan : { ...CLASSIC_PLAN, ...n.plan } as GameState['plan'];
+  if (n.enc) { state.encounter.spawned = n.enc.spawned; state.encounter.doneAt = n.enc.doneAt; state.bossesDefeated = n.enc.bosses; }
   if (n.ody) { const od = n.ody as NonNullable<GameState['odyssey']>; state.odyssey = od; state.arenaId = od.node.arena as GameState['arenaId']; setActiveArena(state.arenaId); } else state.odyssey = undefined;
   state.lf = n.lf ? ({ v: 1, nextAt: 0, waitSince: -1, spawned: 0, seq: 0, lastKind: '', ...(n.lf as object) } as GameState['lf']) : undefined;
   state.nem = n.nem ? ({ win: blankWindow(), prev: {}, ...(n.nem as object) } as GameState['nem']) : undefined;   // absent outside a rival duel: never left over
   applyFighter(state, me);
-  state.upgradeOffers = n.offers as GameState['upgradeOffers']; state.upgradeStacks = n.stacks;
+  state.rewardPick = !!n.reward; state.upgradeOffers = n.offers as GameState['upgradeOffers']; state.upgradeStacks = n.stacks;
   state.enemies = n.enemies as GameState['enemies']; state.enemyShots = n.shots as GameState['enemyShots']; state.hazards = n.hazards as GameState['hazards']; state.pickups = n.pickups as GameState['pickups']; state.impacts = n.impacts as GameState['impacts'];
   state.abilityEvents = n.abil as GameState['abilityEvents']; state.enemyEvents = n.enemyEv as GameState['enemyEvents']; Object.assign(state.b22, n.b22 as object); st.partner = n.partner; st.netParty = n.party;
 }

@@ -4,7 +4,7 @@ import { ART } from '../content/artList';
 import { LESSONS } from '../tutorial/lessons';
 import type { Lesson, LessonRun } from '../tutorial/runner';
 import type { LegendsSave } from '../save/save';
-import { artUrl } from './Card';
+import { artUrl } from './Kit';
 import { Tutor } from './Coach';
 
 /** what the duel screen needs to close a lesson */

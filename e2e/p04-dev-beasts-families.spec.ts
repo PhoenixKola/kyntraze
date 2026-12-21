@@ -12,7 +12,7 @@ const GROUPS: [string, string[]][] = [
   ['zephyrlet', ['gust_cut', 'squall_veil', 'tailwind', 'chain_bolt']],
   ['riftmite', ['shade_claw', 'dread_whisper', 'umbra_snare', 'hollow_pulse']],
   ['flintusk', ['strike', 'heavy', 'clear', 'breath']],
-].filter(([s]) => !process.env.P04_FAM || process.env.P04_FAM.split(',').includes(s)) as [string, string[]][];
+].filter(([s]) => !process.env.P04_FAM || process.env.P04_FAM.split(',').includes(s as string)) as [string, string[]][];
 const VW = Number(process.env.P04_VP?.split('x')[0] ?? 1280), VH = Number(process.env.P04_VP?.split('x')[1] ?? 720);
 const talk = async (page: Page) => { for (let i = 0; i < 40 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(180); } };
 const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);

@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json --pretty false",
     "typecheck:core": "tsc -p tsconfig.core.json --pretty false",
     "test:smoke": "node scripts/core-smoke.cjs",
     "desktop:dev": "node scripts/desktop-dev.cjs",

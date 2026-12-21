@@ -47,12 +47,12 @@ export function buildReplica(view: View, keep?: Replica | null): Replica {
 const pair = (p: PairPub, loc: (s: number) => number): PairOutcome => ({ a: loc(p.a), b: p.b === null ? null : loc(p.b), echo: p.echo, winner: p.winner === null ? null : loc(p.winner), reason: p.reason, hash: p.hash, ticks: p.ticks, survivors: [...p.survivors], damage: [...p.damage], neutral: p.neutral });
 /** records the round a `result` frame describes (idempotent: the same round is never added twice) */
 export function applyResult(rep: Replica, r: ResultMsg): void {
-  const { m, loc, server } = rep; const pairs = r.pairs.map(p => pair(p, loc)), mine = pairs.find(p => p.a === 0 || p.b === 0) ?? pairs[0];
+  const { m, loc } = rep; const pairs = r.pairs.map(p => pair(p, loc)), mine = pairs.find(p => p.a === 0 || p.b === 0) ?? pairs[0];
   const first = mine ? mine.a === 0 : true, damage = Array(m.seats.length).fill(0), income = Array(m.seats.length).fill(0);
   r.damage.forEach((d, s) => { damage[loc(s)] = d; }); r.income.forEach((d, s) => { income[loc(s)] = d; });
   const neutral = mine?.neutral ?? null, foe = neutral || !mine ? null : first ? mine.b : mine.a;
   const last: RoundResult = { round: r.round, kind: r.kind, foe, neutral, echo: !!mine?.echo, winner: mine?.winner ?? null, reason: mine?.reason ?? 'draw', hash: mine?.hash ?? 0, damage, income, survivors: mine ? (first ? mine.survivors : [mine.survivors[1], mine.survivors[0]]) : [0, 0], ticks: mine?.ticks ?? 0, pairs };
   if (!m.history.some(x => x.round === r.round)) m.history.push(last); else m.history[m.history.findIndex(x => x.round === r.round)] = last;
-  m.last = last; m.fights = r.fights.map((f): FightLog => ({ a: loc(f.a), b: f.b === null ? null : loc(f.b), neutral: f.neutral, specs: f.specs, seed: f.seed })); void server;
+  m.last = last; m.fights = r.fights.map((f): FightLog => ({ a: loc(f.a), b: f.b === null ? null : loc(f.b), neutral: f.neutral, specs: f.specs, seed: f.seed }));
 }
 export function applyOver(rep: Replica, o: OverMsg): void { rep.m.placements = o.placements.map(rep.loc); rep.m.phase = 'over'; rep.m.winner = rep.m.placements[0] ?? null; }

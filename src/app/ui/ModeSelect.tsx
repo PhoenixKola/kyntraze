@@ -5,7 +5,6 @@ import { MasteryCodex, MasteryRules } from './MasteryUi';
 import { dailyChallenge, weeklyChallenge, untilReset, MODIFIER_BY_ID } from '../../b22/challenges';
 import { ARENAS } from '../../content/arenas';
 import { Card, Cta, Frame, Panel } from './b29/Kit';
-import { recordKey } from '../../b22/save';
 import { ASSET_BASE } from '../assetBase';
 import { isQaRoute, isUnlockAll as isUnlockAllRoute } from '../../sim/SaveSystem';
 import { RIVAL_IDS, TIER_RULES, type RivalId, type Tier } from '../../nemesis/types';
@@ -103,7 +102,6 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
   const [t] = useState(() => now ?? Date.now());
   const b22 = save.b22, daily = dailyChallenge(t), weekly = weeklyChallenge(t), done = b22?.story.done ?? [];
   const best = (id: RunModeId) => { let x = 0; for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore); return x; };
-  void recordKey;
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
   const cur = MODES.find(m => m.id === choice.id) ?? MODES[0],
     qa = isQaRoute(),

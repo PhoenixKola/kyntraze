@@ -302,7 +302,7 @@ function updateBloodstar(s: GameState, c: HeroCast, dt: number, before: number) 
 /* ---- Sora's Celestial Lance */
 function startLance(s: GameState): boolean {
   const p = s.player, dir = aimDir(s, SORA.e.length[0] + 200); const c = newCast(s, 'celestial_lance', dir, SORA.e.maxCharge + SORA.e.fire + SORA.e.recover);
-  s.hx.act = c; emit(s, 'lance_charge', p.x, p.y); void p; return true;
+  s.hx.act = c; emit(s, 'lance_charge', p.x, p.y); return true;
 }
 const lanceTier = (charge: number, form: boolean) => { let t = 0; for (let i = 0; i < SORA.e.tiers.length; i++) if (charge >= SORA.e.tiers[i] - 1e-9) t = i; return Math.min(2, t + (form ? SORA.e.formTierBoost : 0)); };
 export const lanceHalfWidth = (s: GameState, tier: number, form: boolean) => SORA.e.halfWidth[tier] * s.mods.beamWidth * (form ? SORA.e.formWidth : 1);
@@ -390,7 +390,7 @@ function updateOrbs(s: GameState, dt: number) {
   const p = s.player, form = h.orbForm === 1, orbit = form ? SORA.r.formOrbit : SORA.r.orbit; h.orbT += dt;
   if (h.orbPhase === 'summon' || h.orbPhase === 'orbit') {
     const spin = h.orbT * (form ? 7 : 5.5), k = h.orbPhase === 'summon' ? easeOut(h.orbT / SORA.r.summon) : 1, R = SORA.r.orbitRadius * (0.35 + 0.65 * k);
-    h.orbs.forEach((o, i) => { const a = o.a + spin; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R * 0.72 - 10; void i; });
+    h.orbs.forEach(o => { const a = o.a + spin; o.x = p.x + Math.cos(a) * R; o.y = p.y + Math.sin(a) * R * 0.72 - 10; });
     if (h.orbPhase === 'summon' && h.orbT >= SORA.r.summon) h.orbPhase = 'orbit';
     if (h.orbPhase === 'orbit' && h.orbT >= SORA.r.summon + orbit) { assignOrbTargets(s); h.orbPhase = 'converge'; h.orbT = 0; emit(s, 'horizon_converge', p.x, p.y, h.orbs.length); }
   } else if (h.orbPhase === 'converge') {
@@ -414,7 +414,7 @@ export function updateHero(s: GameState, dt: number) {
   const due = h.pending.filter(q => q.at <= h.t); h.pending = h.pending.filter(q => q.at > h.t);
   for (const q of due) {
     if (q.radius < 0 && h.echoOrbs) {   // Afterimage / Twin Horizon: the same orb detonations again
-      const keep = h.orbs, keepR = h.orbRadius; h.orbs = h.echoOrbs; detonateOrbs(s, q.damage); h.orbs = keep; void keepR; continue;
+      const keep = h.orbs; h.orbs = h.echoOrbs; detonateOrbs(s, q.damage); h.orbs = keep; continue;
     }
     let hits = 0;
     for (const e of s.enemies) {
@@ -435,7 +435,7 @@ export function updateHero(s: GameState, dt: number) {
     case 'azure_volley': updateAzureVolley(s, c); break;
     case 'celestial_lance': updateLance(s, c, dt); if (c.released && before < SORA.e.maxCharge + SORA.e.fire && c.t >= SORA.e.maxCharge + SORA.e.fire) emit(s, 'lance_end', s.player.x, s.player.y); break;
     case 'zero_horizon': break;
-    case 'parry_halo': case 'rift_reversal': case 'oathbreaker_seal': updateVexAct(s, c, dt, before); break;
+    case 'parry_halo': case 'rift_reversal': case 'oathbreaker_seal': updateVexAct(s, c, before); break;
     case 'infernal_cyclone': case 'scarlet_rampage': case 'crimson_catastrophe': case 'nova_fist': updateRenAct(s, c, dt, before); break;
     case 'eclipse_maul': case 'ninefold_rupture': case 'ashen_cataclysm': case 'eclipse_fang': updateAshAct(s, c, dt, before); break;
     case 'azure_prison': case 'heavens_spear': case 'azure_collapse': case 'astral_devastation': updateSoraAct(s, c, dt); break;

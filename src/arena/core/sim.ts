@@ -167,7 +167,7 @@ export class Match {
   redirect(p: PlayerS | undefined, dx: number, dy: number, speed: number, kind: string) {
     const c = this.core; c.vx = dx * speed; c.vy = dy * speed; c.curve = 0; if (!p) return; this.noteTouch(p, 1, speed); this.emit({ t: 'ability', p: p.idx, slot: 2, kind: `${kind}_hit` }); this.projectShot(p, speed, true);
   }
-  touchByObject(p: PlayerS | undefined, _kind: string) { void _kind; if (!p) return; this.noteTouch(p, 1, hyp(this.core.vx, this.core.vy)); }
+  touchByObject(p: PlayerS | undefined, _kind: string) { if (!p) return; this.noteTouch(p, 1, hyp(this.core.vx, this.core.vy)); }
   stagger(q: PlayerS, dur: number, px: number, py: number) {
     if (q.staggerImm > 0 || q.dashT > 0) return; q.stagger = Math.min(TUNE.staggerMax, dur); q.staggerImm = TUNE.staggerImm + q.stagger; q.vx += px; q.vy += py; q.charging = false; q.windT = 0; q.contactT = 0; q.abilT = 0; this.emit({ t: 'stagger', p: q.idx });
   }
@@ -202,7 +202,7 @@ export class Match {
     this.emit({ t: 'touch', p: p.idx, speed });
     this.checkSave(p);
   }
-  gain(p: PlayerS, amount: number, _why: string) { void _why; const a = Math.min(amount, p.resBudget); if (a <= 0) return; p.resBudget -= a; p.resonance = Math.min(100, p.resonance + a); }
+  gain(p: PlayerS, amount: number, _why: string) { const a = Math.min(amount, p.resBudget); if (a <= 0) return; p.resBudget -= a; p.resonance = Math.min(100, p.resonance + a); }
   private resonanceTick() {
     const c = this.core;
     for (const p of this.players) { if (!p.active || p.disconnected) continue; let g = TUNE.resPassive * DT; if (hyp(p.vx, p.vy) > 150 && hyp(p.x - c.x, p.y - c.y) < 450) g += TUNE.resNear * DT; p.resonance = Math.min(100, p.resonance + g); }

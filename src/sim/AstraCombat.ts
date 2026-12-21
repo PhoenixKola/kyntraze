@@ -201,7 +201,7 @@ const absorbable = (s: GameState, h: GameState['enemyShots'][number]) => (h.kind
 function updateWells(s: GameState, dt: number) {
   const a = ax(s), R = ASTRA.r, keep: AstraWell[] = []; const p = s.player;
   for (const w of a.wells) {
-    const before = w.t; w.t += dt; if (w.carry && !w.collapsed) { w.x = p.x; w.y = p.y; } const f = w.f, pullK = (w.od ? ASTRA.od.wellPull : 1) * (has(s, 'deep_well') ? 1.25 : 1), cAt = f === 2 ? w.dur - 0.6 : w.dur;
+    w.t += dt; if (w.carry && !w.collapsed) { w.x = p.x; w.y = p.y; } const f = w.f, pullK = (w.od ? ASTRA.od.wellPull : 1) * (has(s, 'deep_well') ? 1.25 : 1), cAt = f === 2 ? w.dur - 0.6 : w.dur;
     if (w.t < cAt && !w.collapsed) {
       const rad = w.r * (f === 1 && w.t >= R.swirlUntil ? 0.85 : 1);
       for (const en of s.enemies) {
@@ -232,7 +232,7 @@ function updateWells(s: GameState, dt: number) {
       }
       emitFx(s, EV.horizon_collapse, w.x, w.y, 8 | (Math.min(n, 63) << 4));
     }
-    void before; if (w.t < cAt + 0.9) keep.push(w);
+    if (w.t < cAt + 0.9) keep.push(w);
   }
   a.wells = keep;
 }

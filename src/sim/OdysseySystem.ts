@@ -20,7 +20,7 @@ import { addEnemy, addPickup, pushEnemyEvent } from './EntityRegistry';
 import { bossAlive, spawnBoss } from './BossAiSystem';
 import { spawnEnemy } from './EnemyDirector';
 import { grantRelic, relicPool } from './B22Encounters';
-import { inSlot as partySlot, slotPlayer, standing as partyStanding } from './CoopSystem';
+import { eachFighter, inSlot as partySlot, slotPlayer, standing as partyStanding } from './CoopSystem';
 
 const W = RULES.worldWidth, H = RULES.worldHeight, GRACE = 7, TOUCH = 78;
 const inSlot = (s: GameState, i: number, fn: () => void) => { if (s.party) partySlot(s, i, fn); else fn(); };
@@ -113,7 +113,7 @@ function resetFighter(s: GameState, place: { x: number; y: number }) {
 }
 /** The stage lifecycle's single entry: validated, once, from the route vote. */
 function beginStage(s: GameState, node: StageNode) {
-  const od = od$(s), prev = od.node;
+  const od = od$(s);
   cur(od).seconds = Math.round(od.combat);
   setActiveArena(node.arena as ArenaId); s.arenaId = node.arena as ArenaId;
   s.enemies = []; s.enemyShots = []; s.hazards = []; s.pickups = []; s.impacts = []; s.enemyEvents = []; s.abilityEvents = []; s.announce = null; s.upgradeOffers = [];
@@ -127,7 +127,6 @@ function beginStage(s: GameState, node: StageNode) {
   layoutStage(s, node); journalStart(s);
   if (s.lf) settleLiving(s);
   od.ready = Array.from({ length: nSlots(s) }, () => false); od.readyLeft = SANCTUARY.readyTimeout; s.phase = 'odyssey';
-  void prev;
 }
 /** Unresolved Living Fractures events are settled once as left-behind; earned rewards, the ledger and timed boons / curses (exact remaining time, frozen while away) carry over. The stage stream is re-seeded. */
 function settleLiving(s: GameState) {
@@ -222,7 +221,7 @@ function callBreach(s: GameState, rng: SeededRng, refill = false) {
 /* ------------------------------------------------------------------ side encounters and fragments */
 function grantPick(s: GameState) { s.bossReward++; s.rewardAt = Math.max(s.rewardAt, s.time + 0.5); }
 function healAll(s: GameState, frac: number) { eachSlot(s, i => { if (standing(s, i) || !s.party) s.player.hp = Math.min(s.player.maxHp, s.player.hp + s.player.maxHp * frac); }); }
-function updateSide(s: GameState, dt: number, rng: SeededRng) {
+function updateSide(s: GameState, rng: SeededRng) {
   const od = od$(s), sd = od.side; if (!sd || sd.st === 'done') return; const fs = fighters(s), realm = od.node.realm ? REALM[od.node.realm] : null;
   if (sd.st === 'idle') {
     if (!near(fs, sd.x, sd.y, TOUCH) || od.obj.phase === 'guardian') return;
@@ -235,7 +234,6 @@ function updateSide(s: GameState, dt: number, rng: SeededRng) {
     if (sd.id === 'cache') { grantPick(s); say(s, 'CACHE CLAIMED', SIDES.cache.reward); }
     else if (sd.id === 'hunt') { for (let i = 0; i < 4; i++) addPickup(s, { x: sd.x + Math.cos(i * 1.6) * 40, y: sd.y + Math.sin(i * 1.6) * 28, xp: 6 + od.node.chapter * 2, age: 0, tier: 2 }); healAll(s, 0.2); say(s, 'THE HUNT ENDS', SIDES.hunt.reward); }
   }
-  void dt;
 }
 function updateFragment(s: GameState, dt: number) {
   const od = od$(s), f = od.fragment; if (!f || f.got) return; const fs = fighters(s);
@@ -254,7 +252,7 @@ export function updateOdyssey(s: GameState, dt: number, rng: SeededRng) {
   const od = s.odyssey; if (!od || s.phase !== 'running') return;
   if (od.stage === 'combat') {
     od.combat += dt; od.totalCombat += dt;
-    updateObjective(s, dt, rng); updateSide(s, dt, rng); updateFragment(s, dt);
+    updateObjective(s, dt, rng); updateSide(s, rng); updateFragment(s, dt);
   } else if (od.stage === 'clear_pending') {
     const settled = s.bossReward === 0 && !(s.party && s.party.queue.length) && !s.b22.relicWanted && !s.b22.relicOffer;
     magnet(s, dt);
@@ -281,7 +279,7 @@ export function odysseyGuardianDown(s: GameState, boss: Enemy) {
   if (od.stage !== 'combat' && od.stage !== 'clear_pending') return;
   od.guardians.includes(n.guardian) || od.guardians.push(n.guardian); cur(od).guardianDown = true; cur(od).seconds = Math.round(od.combat);
   if (n.kind === 'primary' && n.realm) { const tok = REALM[n.realm].token; if (!od.resonance.includes(tok)) od.resonance.push(tok); }
-  if (n.kind === 'secret') { if (isRivalId(n.guardian)) { od.rival.done = true; od.discoveries.push(`rival:${n.guardian}`); } else { od.archive.done = true; od.discoveries.push('archive:guardian'); } s.b22.relicWanted = true; }
+  if (n.kind === 'secret') { if (isRivalId(n.guardian)) { od.rival.done = true; od.discoveries.push(`rival:${n.guardian}`); } else { od.archive.done = true; od.discoveries.push('archive:guardian'); } eachFighter(s, 'in', () => { s.b22.relicWanted = true; }); }
   od.stage = 'clear_pending'; od.obj.phase = 'done';
   // one payment per guardian: a rare pick (plus the contract's bonus), a heal only on the steady contract, and the guardian's reward crystals
   s.bossReward += 1 + risk.bonusPicks; s.rewardAt = s.time + def.deathT + 0.8;
@@ -416,4 +414,3 @@ export function objectiveView(s: GameState): ObjectiveView | null {
   if (od.stage === 'clear_pending') return { text: 'Guardian fallen: claim your reward', progress: 1, icon: OBJ_ICON.hunt, target: null, family: o.family, phase: 'done', interrupted: false };
   return { text: o.note, progress, icon: OBJ_ICON[o.phase === 'explore' ? o.family : 'hunt'], target, family: o.family, phase: o.phase, interrupted: o.interrupted };
 }
-void REALM;

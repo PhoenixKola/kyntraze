@@ -1,14 +1,12 @@
 /** A card face: illustration plus real, readable text and numbers (nothing is baked into the art). */
 import { activeRegistry } from '../../characters/resolve';
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
-import { ASSET_BASE } from '../../app/assetBase';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS } from '../content/cards';
 import type { Allegiance, CardDef } from '../core/types';
 import INSETS from '../content/frameInsets.json';
-import { lgArt } from './Kit';
+import { artUrl, lgArt } from './Kit';
 
-export const artUrl = (name: string) => `${ASSET_BASE}art/legends/${name}.webp`;
 export const kindLabel = (c: CardDef) => (c.kind === 'technique' ? `${c.timing === 'reactive' ? 'Reactive' : 'Deliberate'} Technique` : { champion: 'Champion', unit: 'Unit', familiar: 'Familiar', relic: 'Relic', fracture: c.id.startsWith('rule_') ? 'Encounter rule' : 'Fracture', form: 'Awakened', overdrive: 'Overdrive' }[c.kind]);
 /** labels and sigils follow the active character registry, so a champion registered later needs no edit here */
 const SIGILS = ['▲', '◆', '★', '■', '◈', '✦', '❖', '⬢'];

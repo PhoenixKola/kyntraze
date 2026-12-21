@@ -26,7 +26,6 @@ export function updateB22(s: GameState, dt: number, input: InputState, rng: Seed
   b.dawnT = Math.max(0, b.dawnT - dt); b.hourT = Math.max(0, b.hourT - dt); b.featherArmed = Math.max(0, b.featherArmed - dt); b.momentumT = Math.max(0, b.momentumT - dt);
   if (b.sigilCharge > 0 && s.time - b.sigilAt > RELIC_RULES.sigil.expire) b.sigilCharge = 0;
   b.bearings = b.bearings.filter(t => t > s.time);
-  for (const k in b.legendCd) void k;
   if (b.vex.requiem < 0) b.vex.requiem = 0;
 
   /* ---- dash start / end: Anchor of Dawn, Rift Key, Skyforge Feather arming, Fractured Momentum */

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
-import { CANNON, COMET, DRAGON } from '../../content/cometheart';
+import { CANNON, DRAGON } from '../../content/cometheart';
 import { cannonFireTime, dragonHead } from '../../sim/AbilitySystem';
 import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
@@ -47,7 +47,7 @@ export class CometFx {
   private readonly handGlow: Phaser.GameObjects.Image[];  // soft light at the fists (mid, near, far)
   private ghosts: Ghost[] = []; private ghostFree: Phaser.GameObjects.Sprite[] = [];
   private lastEvent = 0; private clock = 0;
-  private level = 0; private idleArc = 4; private bolt = 0.4; private strand = 0; private lift = 0; private foot = 0; private ghostClock = 0; private dustClock = 0; private glint = 0;
+  private level = 0; private bolt = 0.4; private strand = 0; private lift = 0; private ghostClock = 0;
   private crackTimers: number[] = [];
   private dragon: DragonLive | null = null; private beam: BeamLive | null = null;
   private flashLeft = 0; private zoomMul = 1; private hitstop = 0; private sparkClock = 0;
@@ -55,12 +55,10 @@ export class CometFx {
     this.pool = new FxPool(scene, 170);
     this.g = scene.add.graphics().setDepth(10.4).setBlendMode(Phaser.BlendModes.ADD); this.under = scene.add.graphics().setDepth(3.55).setBlendMode(Phaser.BlendModes.ADD);
     this.dim = scene.add.rectangle(0, 0, 4000, 3000, 0x05060a, 1).setScrollFactor(0).setDepth(8.9).setAlpha(0).setVisible(false).setOrigin(0.5);
-    const dtex = scene.textures.get(cometFxKey('dragon_a')).getSourceImage();
     for (let i = 0; i < 22; i++) {
       this.glowSlices.push(scene.add.image(0, 0, cometFxKey('dragon_a')).setOrigin(0, 0.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(10.8).setVisible(false).setTint(0xff9a1a));
       this.slices.push(scene.add.image(0, 0, cometFxKey('dragon_a')).setOrigin(0, 0.5).setBlendMode(Phaser.BlendModes.NORMAL).setDepth(10.9).setVisible(false).setTint(0xffd04a));
     }
-    void dtex;
     ensureKaiTextures(scene); this.floor = new Ink(scene, 3.4, 60); this.front = new Ink(scene, 10.6, 90);
     ensureGlow(scene); this.ground = new GroundDecal(scene, 'sigil_f2', 0xff9f1a, 0.3);
     this.handGlow = [0, 1, 2].map(() => scene.add.image(0, 0, GLOW_KEY).setBlendMode(Phaser.BlendModes.ADD).setDepth(11.1).setVisible(false));
@@ -134,7 +132,7 @@ export class CometFx {
   }
 
   private event(ev: GameState['abilityEvents'][number], ctx: CometCtx) {
-    const { x, y, reduced, hero } = ctx, c = ctx.state.cast;
+    const { x, y, reduced } = ctx, c = ctx.state.cast;
     switch (ev.kind) {
       case 'form2_break': {
         this.flashLeft = 0.1; this.level = 1.4;
@@ -193,7 +191,7 @@ export class CometFx {
         this.flashLeft = 0.08; this.spawn('flash', o.x, o.y, { depth: 12, life: 0.3, tint: WHITE, s0: 0.4, s1: 1.3, a0: 0.9, a1: 0 }); this.pool.spawn({ key: KX.rimM, x: c.sx, y: c.sy, depth: 3.8, blend: 'add', tint: kaiStyle(2).hot, life: 0.45, s0: 0.2, s1: 1.1, a0: 0.9, a1: 0, sy: 0.9 });
         this.crack(c.sx - c.dirX * 30, c.sy + 26, 1.2, 1.8, reduced);
         if (!reduced) { this.shake(260, 0.005, false); }
-        void hero; break;
+        break;
       }
       case 'comet_pulse': if (ev.n && !reduced && rnd() < 0.5) { this.bolts(ev.x, ev.y, 2, 34, HOT, 0.14, 12); } break;
       case 'comet_end': if (this.beam) this.beam.age = Math.max(this.beam.age, this.beam.fire); break;
@@ -229,11 +227,11 @@ export class CometFx {
     const L = this.level;
     // floor light under Kai + warm back-light
     this.ground.update(dt, x, y, false, 98 + 18 * L, charging ? 0.5 + 0.5 * Math.min(1, (c?.t ?? 0) / CANNON.gather) : ctx.dashing ? 0.6 : 0, ctx.reduced);
-    if (dt > 0 && active) this.ambient(ctx, L, charging);
+    if (dt > 0 && active) this.ambient(ctx);
     if (dt > 0 && !active && !cin) { this.ghostClock = 0; }
     // ---- reveal flash: Kai goes white-hot for a few frames
     // ---- Dragonfang
-    this.drawDragon(ctx); this.drawCannon(ctx, charging);
+    this.drawDragon(ctx); this.drawCannon(ctx);
     // ---- ghosts (afterimages) decay
     for (let i = this.ghosts.length - 1; i >= 0; i--) { const gh = this.ghosts[i]; gh.age += dt; if (gh.age >= gh.life) { gh.spr.setVisible(false); this.ghostFree.push(gh.spr); this.ghosts.splice(i, 1); } else gh.spr.setAlpha(0.45 * (1 - gh.age / gh.life) ** 1.4); }
     this.pool.update(dt); this.floor.end(); this.front.end();
@@ -241,21 +239,18 @@ export class CometFx {
   /** Is Kai flashing white-hot (reveal frames)? */
   get flashing() { return this.flashLeft > 0; }
 
-  private ambient(ctx: CometCtx, L: number, charging: boolean) {
-    void charging; void L; void this.idleArc; void this.foot; void this.dustClock; void this.glint; void this.backward; void this.dustPuff;   // passive blazes are retired (fxPolicy.ts); only the deliberate dash afterimage remains
+  private ambient(ctx: CometCtx) {
     if (ctx.moving && ctx.dashing) { this.ghostClock += ctx.dt; if (this.ghostClock >= 0.04) { this.ghostClock = 0; this.ghost(ctx.hero, 0.28, 0.55); } }
   }
-  private backward(ctx: CometCtx) { const f = ctx.facing; return f === 'east' ? { x: -1, y: 0 } : f === 'west' ? { x: 1, y: 0 } : f === 'south' ? { x: 0, y: -1 } : { x: 0, y: 1 }; }
-  private dustPuff(x: number, y: number, back: { x: number; y: number }, k: number) { for (let i = 0; i < 2; i++) this.spawn('halo', x + back.x * 10, y, { depth: 4.2, life: 0.6, blend: 'normal', tint: DUST, vx: back.x * 30 + (rnd() - 0.5) * 30, vy: -16, s0: 0.1 * k, s1: 0.24 * k, a0: 0.2, a1: 0 }); }
 
   /** Dragonfang: an eastern energy dragon from the exported fist runs along the strike lane. It is cut into thin slices that ride a travelling sine wave, so it slithers instead of sliding as a flat sticker. */
   private drawDragon(ctx: CometCtx) {
     const d = this.dragon; for (const sp of [...this.slices, ...this.glowSlices]) sp.setVisible(false);
     if (!d) return; d.age += ctx.dt;
-    const tl = d.age, headMax = dragonHead(d.s, 0.6), head = dragonHead(d.s, Math.min(tl, 0.6)) , fade = clamp01(1 - (tl - 0.32) / 0.3);
+    const tl = d.age, head = dragonHead(d.s, Math.min(tl, 0.6)) , fade = clamp01(1 - (tl - 0.32) / 0.3);
     if (fade <= 0) { this.dragon = null; return; }
     const tex = this.scene.textures.get(cometFxKey('dragon_a')).getSourceImage(), W = tex.width, H = tex.height, N = this.slices.length, sw = W / N, DS = 1.5;
-    const vis = Math.min(W * DS, head + 24), ang = Math.atan2(d.dy, d.dx), nx = -d.dy, ny = d.dx; void headMax;
+    const vis = Math.min(W * DS, head + 24), ang = Math.atan2(d.dy, d.dx), nx = -d.dy, ny = d.dx;
     const hx = d.sx + d.dx * head, hy = d.sy + d.dy * head - 18;   // the tip rides at fist height above the floor
     for (let i = 0; i < N; i++) {
       // slice i covers source x in [i*sw, (i+1)*sw]; i = N-1 is the head. Distance behind the tip:
@@ -278,8 +273,8 @@ export class CometFx {
 
   /** Cometbreaker. Gather: a thunder sphere grows between the fists while the projection shows the opening lane (solid edges) and the width it will open to (dashed).
    *  Fire: a textured beam exactly `cannonHalfWidth` wide from the fists to the wall-clipped end, laced with arcs that stay inside it, then a collapse. */
-  private drawCannon(ctx: CometCtx, charging: boolean) {
-    const s = ctx.state, c = s.cast, st = kaiStyle(2), red = ctx.reduced; this.handGlow.forEach(g => g.setVisible(false)); void charging;
+  private drawCannon(ctx: CometCtx) {
+    const s = ctx.state, c = s.cast, st = kaiStyle(2), red = ctx.reduced; this.handGlow.forEach(g => g.setVisible(false));
     const comet = c?.kind === 'comet' ? c : null;
     const drag = c?.kind === 'dragon' && !c.released ? c : null;
     if (drag) {   // Dragonfang wind-up: the corridor the bite will sweep (from where Kai stands, not wall-limited)
@@ -343,4 +338,3 @@ export class CometFx {
     this.ghosts.forEach(g => g.spr.destroy()); this.ghosts = []; this.ghostFree.forEach(s => s.destroy()); this.ghostFree = []; this.pool.destroy();
   }
 }
-void COMET; void DRAGON;

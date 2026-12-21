@@ -17,7 +17,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
   const [pos, setPos] = useState<Pt>(start), [face, setFace] = useState<1 | -1>(1), [walking, setWalking] = useState(false), [hint, setHint] = useState<Spot | null>(null), [msg, setMsg] = useState('');
   const keys = useRef(new Set<string>()), path = useRef<Pt[]>([]), p = useRef<Pt>(start), steps = useRef(0), sinceWild = useRef(0), pausedRef = useRef(paused), exiting = useRef(false), last = useRef(0);
   pausedRef.current = paused; const grid = useMemo(() => buildGrid(area.walk), [area]); const spots = useMemo(() => area.spots.filter(spotVisible), [area, spotVisible]);
-  const reduced = journal.options.reducedMotion; const hasPad = useRef(false);
+  const reduced = journal.options.reducedMotion;
   const near = useCallback((pt: Pt) => { let best: Spot | null = null, bd = REACH; for (const s of spots) { if (spotDone(s) && s.kind !== 'sanctuary' && s.kind !== 'shop') continue; const d = dist(pt, s.at); if (d < bd) { bd = d; best = s; } } return best; }, [spots, spotDone]);
   useEffect(() => { p.current = start; setPos(start); path.current = []; exiting.current = false; }, [area, start]);
   useEffect(() => {
@@ -48,7 +48,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
     };
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
   }, [area, near, onExit, onMove, onWild]);
-  useEffect(() => { void hasPad; }, []);
+  useEffect(() => { }, []);
   // the roster panel steps aside while the keeper walks beneath it
   const stripRef = useRef<HTMLElement | null>(null), keeperRef = useRef<HTMLDivElement | null>(null), [under, setUnder] = useState(false);
   useLayoutEffect(() => { const s = stripRef.current?.getBoundingClientRect(), k = keeperRef.current?.getBoundingClientRect(); if (!s || !k) return; const hit = k.right > s.left - 8 && k.left < s.right + 8 && k.bottom > s.top - 8 && k.top < s.bottom + 8; setUnder(u => (u === hit ? u : hit)); }, [pos]);

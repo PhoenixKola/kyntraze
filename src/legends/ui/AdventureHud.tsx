@@ -6,7 +6,7 @@ import { BOSSES } from '../adventure/data';
 import { BOSS_DOWN } from '../adventure/story';
 import { RULES } from '../core/types';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
-import { artUrl } from './Card';
+import { artUrl } from './Kit';
 
 const bossOf = (id: string) => BOSSES.find(b => b.id === id) ?? null;
 

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 const boot = (page: Page) => page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__));
 type Q = { sim: () => { player: Record<string, number>; enemies: Array<Record<string, number>>; hx: { kk?: Record<string, unknown> }; cast: unknown }; spawn: (k: string, dx?: number, dy?: number) => void };
 const setup = (page: Page, form: number) => page.evaluate(f => {

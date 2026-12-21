@@ -4,7 +4,7 @@ import { report, shotDir } from './p06-run';
 /* P06 M2: the selectively published clips in use. Rush loads Vex's widened south Run (its own 170 px frame) and Astra's re-timed Dash; the Nexus
    avatar walks on Vex's widened Walk. Each case films the hero at the camera centre and records the texture that drew it. */
 type Qa = { scene(): { textures: { exists(k: string): boolean; get(k: string): { get(f?: number | string): { width: number; height: number } } } }; heroPose(): { texture: string; frameIndex: number } };
-declare global { interface Window { __KYNT_QA__?: Qa; __nexus?: { state(): { pos: [number, number]; face: string; motion: string } } } }
+declare global { interface Window { __KYNT_QA__?: Qa } }
 const errors = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x))); page.on('console', m => { if (m.type() === 'error') e.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) e.push(`${r.status()} ${new URL(r.url()).pathname}`); }); return e; };
 async function film(page: Page, dir: string, tag: string, n: number, gap: number, pose?: () => Promise<unknown>) {
   const v = page.viewportSize()!, out: unknown[] = [];

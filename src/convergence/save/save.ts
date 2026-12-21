@@ -36,7 +36,7 @@ function parseRecord(x: unknown): MatchRecord | null {
   if (!x || typeof x !== 'object') return null; const r = x as Record<string, unknown>; if (typeof r.id !== 'string' || r.id.length > 60) return null;
   return {
     id: r.id,
-    seed: num(r.seed, 0, 4294967295, 0) | 0,
+    seed: Math.floor(num(r.seed, 0, 4294967295, 0)),
     difficulty: DIFFICULTIES.includes(r.difficulty as Difficulty) ? (r.difficulty as Difficulty) : 'initiate',
     arena: ARENAS.includes(r.arena as ArenaId) ? (r.arena as ArenaId) : 'aether',
     place: num(r.place, 1, 8, 8) | 0,

@@ -26,7 +26,7 @@ for (const [p1, p2] of [['ren', 'kai'], ['sora', 'kai'], ['vex', 'ren'], ['ren',
     await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(1000);
     const both = () => page.evaluate(() => { const sc = (window as unknown as { __KYNT_QA__: Qa2 }).__KYNT_QA__.scene(); return { a: sc.entityRenderer.debugPose(), b: sc.partnerRenderer.debugPose() }; });
     const first = await both(); const stem = (t: string) => t.split('-')[0];
-    expect(stem(first.a.texture).replace(/f[123]$/, '')).toBe(p1 === 'kai' ? 'kai' : p1); expect(stem(first.b.texture).replace(/f[123]$/, '')).toBe(p2);
+    expect(stem(first.a.texture).replace(/f[123]$/, '')).toBe(p1); expect(stem(first.b.texture).replace(/f[123]$/, '')).toBe(p2);
     await page.keyboard.down('ArrowRight'); await page.waitForTimeout(500); const run = await both(); expect(run.b.clip).toBe('Run'); expect(run.b.facing).toBe('east'); await page.keyboard.up('ArrowRight');
     await page.screenshot({ path: `test-results/b23-coop-${p1}-${p2}.png` });
   });

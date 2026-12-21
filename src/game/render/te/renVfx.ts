@@ -4,7 +4,7 @@
 import type Phaser from 'phaser';
 import type { AbilityEvent, GameState, HeroCast } from '../../../sim/GameState';
 import { REN } from '../../../content/heroKits';
-import { REN_AUTO, REN_E, REN_OD, REN_Q, REN_R, REN_V } from '../../../content/renCombat';
+import { REN_AUTO, REN_OD, REN_Q, REN_R, REN_V } from '../../../content/renCombat';
 import { ASH_AUTO, ASH_E, ASH_Q, ASH_R, ASH_V, BRAND } from '../../../content/renEclipse';
 import { ImpactDirector } from '../impactDirector';
 import { DEPTH, ELL, TeStage, clamp01, easeOut, hash } from './stage';
@@ -33,7 +33,7 @@ export class RenVfx {
     if (s.hero !== 'ren') { st.clear(); st.end(dt); return; }
     for (const e of st.events(s)) this.onEvent(e, s, c);
     if (alive && !s.cinema) this.live(s, c, dt);
-    if (alive) this.brands(s, c);
+    if (alive) this.brands(s);
     st.end(dt);
   }
 
@@ -178,17 +178,15 @@ export class RenVfx {
       }
       default: break;
     }
-    void dt;
   }
   /** Ash Brands: three-stage singed embers on the foe that carries them (stacks, not damage), dimming as they expire */
-  private brands(s: GameState, c: TeCtx) {
+  private brands(s: GameState) {
     const list = s.hx.brands; if (!list?.length) return; const st = this.st;
     for (const b of list) {
       const e = s.enemies.find(x => x.id === b.id && x.hp > 0); if (!e) continue; const left = clamp01((b.t - s.time) / 1.2), by = e.y - e.radius - 26;
       for (let i = 0; i < b.n; i++) { const an = -Math.PI / 2 + (i - (b.n - 1) / 2) * 0.9, x = e.x + Math.sin(an + Math.PI / 2) * 9, y = by - Math.cos(an + Math.PI / 2) * 3; st.draw('f2_brand', x, y, { w: 14 + 3 * b.n, a: (0.7 + 0.3 * Math.sin(st.clock * 7 + i)) * left, depth: DEPTH.over - 0.05 }); }
       if (b.n >= BRAND.cap) st.ring(e.x, e.y + GY, e.radius + 8, EDGE[2], 0.45 * left, 1.4);
     }
-    void c;
   }
 
   // ------------------------------------------------------------------ events: release, contact and resolution beats
@@ -468,14 +466,13 @@ export class RenVfx {
   clear() { this.st.clear(); }
   destroy() { this.st.destroy(); }
 }
-void REN_E;
 
 // ------------------------------------------------------------------ Scarlet Cataclysm (all three forms)
 export class RenUlt {
   readonly st: TeStage; private from: { x: number; y: number } | null = null; private charge: { x: number; y: number; hit: boolean; f: number } | null = null; private form = 0; private areaR: number | null = null;
   constructor(scene: Phaser.Scene, mine: boolean) { this.st = new TeStage(scene, 'ren', mine, 60); }
   takeShake() { return this.st.takeShake(); }
-  onEvent(kind: RenUltEvent, ev: { x: number; y: number; n?: number }, s: GameState, chestY: number, calm: boolean) {
+  onEvent(kind: RenUltEvent, ev: { x: number; y: number; n?: number }, s: GameState, _chestY: number, calm: boolean) {
     const st = this.st, n = ev.n ?? 0, p = s.player, a = s.b22.ult.act;
     switch (kind) {
       case 'ult_start': this.form = Math.min(2, p.form); this.from = { x: p.x, y: p.y }; this.charge = null; st.fx(pre(this.form) + 'ring', p.x, p.y + GY, { w: 160, w1: 60, life: 0.35, ground: true, a: 0.8 }); break;
@@ -500,7 +497,6 @@ export class RenUlt {
       }
       default: break;
     }
-    void chestY;
   }
   update(s: GameState, dt: number, chestY: number, calm: boolean) {
     const st = this.st, a = s.b22.ult.act, p = s.player; st.begin(dt);
@@ -524,4 +520,3 @@ export class RenUlt {
   clear() { this.st.clear(); this.charge = null; }
   destroy() { this.st.destroy(); }
 }
-void ASH_V;

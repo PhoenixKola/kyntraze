@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { LgClose as ModalX } from './Kit';
+import { artUrl, LgClose as ModalX } from './Kit';
 import { ART } from '../content/artList';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
 import { deckCards } from '../content/decks';
@@ -13,7 +13,7 @@ import { YOU, THEM, type DuelController } from '../presentation/controller';
 import { LegendsScene } from '../presentation/LegendsScene';
 import { CARD_H, CARD_W, SH, SW, cardAt, coreAt, deckAt, fieldAt } from '../presentation/layout';
 import type { Settings } from '../save/save';
-import { CardArt, CardFace, artUrl, keywordsIn, kindLabel } from './Card';
+import { CardArt, CardFace, keywordsIn, kindLabel } from './Card';
 import { Chain, Tracker } from './Champions';
 import { CoachHint, LessonCoach } from './Coach';
 import { LessonComplete, type LessonEnd } from './Academy';

@@ -12,7 +12,7 @@ async function measure(page: Page, form: 'BASE' | 'III', low: boolean) {
   return { form, lowEffects: low, frames: frames.length, p50: pc(0.5), p95: pc(0.95), p99: pc(0.99), max: Math.round(s[s.length - 1]), actors: st?.actors, fx: st?.fx };
 }
 test('8v8 fixture frame times: base vs final form with full Bond, and reduced effects', async ({ page }) => {
-  test.setTimeout(240000); const rows = []; for (const [f, l] of [['BASE', false], ['III', false], ['III', true]] as const) rows.push(await measure(page, f, l));
+  test.setTimeout(240000); const rows: Awaited<ReturnType<typeof measure>>[] = []; for (const [f, l] of [['BASE', false], ['III', false], ['III', true]] as const) rows.push(await measure(page, f, l));
   const ua = await page.evaluate(() => navigator.userAgent), gl = await page.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const e = c?.getExtension('WEBGL_debug_renderer_info'); return e ? c!.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; });
   console.log('PERF', JSON.stringify({ rows, ua, gl })); await import('node:fs').then(fs => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(`${dir}/perf.json`, JSON.stringify({ rows, ua, gl }, null, 1)); });
   expect(rows[1].p95).toBeLessThan(rows[0].p95 * 1.35 + 5);

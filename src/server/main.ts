@@ -32,8 +32,20 @@ startServer({
     process.env.KYNT_LEGENDS === '0'
       ? false
       : { origins, trustProxy: process.env.KYNT_TRUST_PROXY === '1', clock: set, maxRooms: Number(process.env.KYNT_LG_MAX_ROOMS) || undefined },
-}).then(s =>
+}).then(s => {
   console.log(
     `kyntraze server listening on :${s.port} (ws; terminate TLS in a reverse proxy for wss) - Rush at /, Fracture Legends at /legends${process.env.KYNT_LEGENDS === '0' ? ' (disabled)' : ''}`,
-  ),
-);
+  );
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return;
+    stopping = true;
+    s.shutdown('The server is restarting for an update. Open a new game in a minute.');
+    setTimeout(() => process.exit(0), 1000); // time for the goodbye to leave the machine
+  };
+  process.on('SIGTERM', stop);
+  process.on('SIGINT', stop);
+}, e => {
+  console.error(`kyntraze server could not start on port ${port}: ${e instanceof Error ? e.message : String(e)}`);
+  process.exit(1);
+});

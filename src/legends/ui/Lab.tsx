@@ -7,8 +7,8 @@ import { toDeck } from '../collection/economy';
 import { SCENARIOS, scenarioById } from '../tutorial/scenarios';
 import type { Lab as LabSave, LegendsSave } from '../save/save';
 import { ART } from '../content/artList';
-import { CardFace, artUrl } from './Card';
-import { Medal, Seg } from './Kit';
+import { CardFace } from './Card';
+import { artUrl, Medal, Seg } from './Kit';
 
 const GEMS: Record<string, string> = { initiate: '◆', adept: '◆◆', ascendant: '◆◆◆' };
 const SPEED = [{ value: 'normal' as const, label: 'Normal', hint: 'Full presentation', glyph: '›' }, { value: 'fast' as const, label: 'Fast', hint: 'About twice as quick', glyph: '››' }, { value: 'instant' as const, label: 'Instant', hint: 'Results only', glyph: '›››' }];

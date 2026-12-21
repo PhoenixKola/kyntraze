@@ -1,14 +1,14 @@
 /** B22 persistence: ONE additive block (`save.b22`) next to the untouched B18 meta. Sanitised per field, idempotent to migrate, and every run result is granted at most once through a ledger of run ids. Offline numbers are LOCAL records; nothing here is ever labelled "verified" (only the server can verify). */
 import { HERO_IDS, isHeroId, type HeroId } from '../content/heroes';
-import { ARENA_IDS, isArenaId, type ArenaId } from '../content/arenas';
+import { isArenaId, type ArenaId } from '../content/arenas';
 import { FORM_KEYS, MILESTONES, MILESTONE_BY_ID, isMilestoneId, type FormKey } from './mastery';
-import { COSMETICS, OUTFITS, isCosmeticId, isCrestId, isOutfitId, type OutfitDef, type OutfitId } from './cosmetics';
+import { OUTFITS, isCosmeticId, isCrestId, isOutfitId, type OutfitDef, type OutfitId } from './cosmetics';
 import { RUN_MODE_IDS, type RunModeId } from './plan';
 import { RELIC_IDS, type RelicId } from './relics';
 import { BRANCHES } from './branches';
 import { LEGENDARIES } from './legendary';
 import { BOSS_KINDS } from '../content/enemies';
-import { chronicleOfPlan, CHRONICLE_BY_ID, isChronicleId, type ChronicleProgress } from '../b31/chronicles';
+import { CHRONICLE_BY_ID, isChronicleId, type ChronicleProgress } from '../b31/chronicles';
 
 const LEDGER_KEEP = 80;
 export interface ModeRecord { runs: number; wins: number; bestSeconds: number; bestScore: number; bestKills: number; bestCycle: number; bestLevel: number }
@@ -189,7 +189,7 @@ export function applyB22Result(prev: B22Save, r: B22RunResult): { save: B22Save;
                 ? 'crest_alliance'
                 : '';
   if (crest && isCosmeticId(crest) && !s.owned.includes(crest)) { s.owned.push(crest); grant.cosmetics.push(crest); }
-  void COSMETICS; void chronicleOfPlan; return { save: s, grant };
+  return { save: s, grant };
 }
 /** Outfit unlock conditions, evaluated from real saved facts (never granted for free). */
 export function outfitUnlocked(o: OutfitDef, ctx: { heroWins: Record<string, number>; b22: B22Save }): boolean {
@@ -201,7 +201,6 @@ export const equipOutfit = (s: B22Save, hero: HeroId, id: OutfitId | null, ctx: 
   const def = OUTFITS.find(x => x.id === id); if (!def || def.hero !== hero || !outfitUnlocked(def, { heroWins: ctx.heroWins, b22: s })) return s;
   return { ...s, owned: s.owned.includes(id) ? s.owned : [...s.owned, id], equipped: { ...s.equipped, outfit: { ...s.equipped.outfit, [hero]: id } } };
 };
-void ARENA_IDS;
 
 /** Equip / remove a form's mastery edge detail. Only an earned detail of that very form can be equipped. */
 export const equipAura = (s: B22Save, form: FormKey, on: boolean): B22Save => {

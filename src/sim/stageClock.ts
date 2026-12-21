@@ -5,4 +5,4 @@ export const planTime = (s: GameState): number => (s.odyssey ? s.time - s.odysse
 /** Stage time plus the chapter escalation offset: what enemy intro times, health growth and speed read, so later realms start where earlier ones ended. */
 export const pressureTime = (s: GameState): number => (s.odyssey ? s.time - s.odyssey.stageStart + s.odyssey.bias : s.time);
 /** One bounded, cumulative threat factor per chapter (applied to the live-threat budget only; enemy health and speed use the pressure clock). */
-export const chapterBudget = (s: GameState): number => (s.odyssey ? (1 + 0.12 * s.odyssey.node.chapter) * (s.odyssey.pact > 1 ? 1 : 1) : 1);
+export const chapterBudget = (s: GameState): number => (s.odyssey ? (1 + 0.12 * s.odyssey.node.chapter) : 1);

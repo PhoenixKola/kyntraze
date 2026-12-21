@@ -1,7 +1,7 @@
 /** The Hollow Choir: three linked spectral constructs (line, cone, ring) around one silent core, attacking on a shared beat. Destroying or staggering a construct changes which attacks occur and exposes the core; phase two re-assigns the surviving constructs' roles and quickens the beat (nothing respawns). The encounter ends only when the core falls. */
 import { addEnemy } from '../EntityRegistry';
 import type { Enemy, GameState } from '../GameState';
-import { Behavior, cone, ev, ex, lane, ring, shot, sigil, clearOwn } from './kit';
+import { Behavior, cone, ev, ex, lane, ring, sigil, clearOwn } from './kit';
 
 const ROLES = ['line', 'cone', 'ring'] as const;
 const OFFS = [[0, -230], [200, 120], [-200, 120]] as const;
@@ -35,7 +35,6 @@ export const hollowChoir: Behavior = {
       fire: c => {
         const X = ex(c.e), who = c.s.enemies.find(p => p.id === X.who); if (X.who === -1 || !who) { ring(c.s, c.e.x, c.e.y, 10, 140, 8, 11, 3, [c.base], 0.5, 0, 'prism', c.e.id); return; }
         if (who.part?.role === 'ring') ring(c.s, who.x, who.y, 14, 150, 8, 12, 3.4, [X.ang, X.ang + Math.PI], 0.42, 0, 'prism', who.id);
-        void shot;
       },
     },
   },

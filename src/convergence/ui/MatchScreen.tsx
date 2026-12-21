@@ -243,17 +243,17 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   const scout = (seat: number | null) => { if (phase !== 'prep') return; setScouting(seat); setSel(null); if (seat !== null) mark('scout'); };
 
   /* ------------------------------------------------------------------ the fight */
-  const tally = (r: BattleResult, specs: ViewUnit[], round: number) => {
+  const tally = (r: BattleResult, specs: ViewUnit[]) => {
     const mine = new Set(specs.filter(s => s.side === 0).map(s => s.uid)), a = acc.current; let dmg = 0;
     for (const s of specs) if (s.side === 0) { const d = r.tally[s.uid]?.dealt ?? 0; dmg += d; a.byDef[s.def] = (a.byDef[s.def] ?? 0) + d; }
     a.damage += dmg; for (const e of r.events) { if (!mine.has(e.actor) && !(e.kind === 'merge' && mine.has(e.target))) continue; if (e.kind === 'form' && e.dur > 0) a.forms++; else if (e.kind === 'merge') a.fusions++; }
-    a.rank3 = Math.max(a.rank3, Object.values(me.pieces).filter(x => x.rank === 3).length); void round;
+    a.rank3 = Math.max(a.rank3, Object.values(me.pieces).filter(x => x.rank === 3).length);
   };
   const startFight = useCallback(() => {
     if (phase !== 'prep' || !scene) return; setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready'); mark('ready');
     let res: BattleResult | null; if (t) res = playRound(t, 0); else { prepareBot(m); res = fight(m); }
     if (!res) return; setResult(null);
-    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell })); setFightLog({ round: m.round, seats: units }); tally(res, units, m.round); bump();
+    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell })); setFightLog({ round: m.round, seats: units }); tally(res, units); bump();
     setTimeout(
       () => {
         scene.play(res, units, rr => {
@@ -314,7 +314,6 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   const record = (res: BattleResult | null) => {
     const L = m.last;
     if (!L || !res) return;
-    const pr = L.pairs.find(x => x.a === 0 || x.b === 0);
     const foe = L.kind === 'neutral' ? (neutralFor(L.round)?.name ?? 'Neutral') : nameOf(L.foe ?? -1);
     const won = L.winner === 0;
     acc.current.hist.push({
@@ -325,7 +324,6 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
       lost: L.damage[0],
       secs: Math.round(res.ticks / 20),
     });
-    void pr;
   };
   const next = () => {
     if (phase !== 'result') return; record(result); p.onLessonRound?.(m.last?.winner === 0); const r = resolve(m); if (!r.ok) return; scene?.clearUnits(); setResult(null); mark('round');
@@ -1203,7 +1201,7 @@ function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard, online }
         </li>
       );
     };
-  const gain = L.income[0] ?? 0, me = m.seats[0], lastRound = m.phase !== 'over' && (m.round >= m.roundCap || me.integrity - L.damage[0] <= 0 || m.seats.filter(s => !s.eliminated).length <= 2 && false);
+  const gain = L.income[0] ?? 0, me = m.seats[0], lastRound = m.phase !== 'over' && (m.round >= m.roundCap || me.integrity - L.damage[0] <= 0);
   return (
     <section className={`cv-result ${you}`} role="region" aria-label="Round result" data-testid="cv-result" data-outcome={you} data-kind={L.kind}>
       <header>

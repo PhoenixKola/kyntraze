@@ -4,7 +4,7 @@ import { ART } from '../content/artList';
 import { text, type LessonRun } from '../tutorial/runner';
 import type { Hint } from '../tutorial/coach';
 import type { DuelController } from '../presentation/controller';
-import { artUrl } from './Card';
+import { artUrl } from './Kit';
 
 export function Tutor({ small = false }: { small?: boolean }) {
   return <span className={`lg-tutor ${small ? 'small' : ''}`} aria-hidden="true">{ART.has('tutor') ? <img src={artUrl('tutor')} alt="" draggable={false}/> : <i>✦</i>}</span>;

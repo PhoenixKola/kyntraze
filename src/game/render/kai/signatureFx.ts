@@ -457,7 +457,7 @@ export class SignatureFx {
     }
     if (c && !c.released) this.charge(c, hand ?? { x: hx + c.dirX * 14 * sc, y: hy - 34 * sc }, sc, reduced);
     if (c && c.released && (c.rt ?? 0) < SIG.lunge[c.form as 1 | 2 | 3]) this.lungeBody(c, hx, hy - 30 * sc, sc);
-    if (c && c.released && c.pulses === 1 && c.form === 3) this.pullField(s, c, sc, reduced);
+    if (c && c.released && c.pulses === 1 && c.form === 3) this.pullField(c, sc, reduced);
     if (this.hit) {
       this.hit.t += dt;
       if (this.hit.t > 2) this.hit = null;
@@ -542,7 +542,7 @@ export class SignatureFx {
     if (f === 3) this.ink.size(KX.orb, px, py, 14 * sc, 14 * sc, { tint: st.shadow, a: 1, blend: 'normal' });
   }
   /** Singularity Palm between contact and release: the true pull radius as a thin rim, threads and cosmetic motes converging on the struck point, a dark core growing */
-  private pullField(s: GameState, c: Cast, sc: number, reduced: boolean) {
+  private pullField(c: Cast, sc: number, reduced: boolean) {
     const L = SIG.lunge[3],
       ti = (c.rt ?? 0) - L;
     if (ti < 0 || ti >= SIG.still.releaseAt) return;
@@ -561,7 +561,6 @@ export class SignatureFx {
     this.ink.size(KX.lens, x, yy, (70 - 40 * u) * sc, (70 - 40 * u) * sc, { rot: this.clock * 3, tint: st.core, a: 0.9 });
     this.ink.size(KX.orb, x, yy, (10 + 16 * u) * sc, (10 + 16 * u) * sc, { tint: st.shadow, a: 1, blend: 'normal' });
     this.ink.size(KX.rimS, x, yy, (11 + 17 * u) * sc, (11 + 17 * u) * sc, { tint: st.core, a: 1 });
-    void s;
   }
   clear() {
     this.ink.clear();

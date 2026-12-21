@@ -62,7 +62,7 @@ test('every Legends card renders readably at every size', async ({ page }) => {
   for (const w of WIDTHS) {
     const boxes = page.locator(`#p04-gallery [data-w="${w}"]`), count = await boxes.count(), perShot = w <= 150 ? 72 : 40;
     for (let i = 0; i < count; i += perShot) {
-      await page.evaluate(([w, a, b]) => document.querySelectorAll<HTMLElement>('#p04-gallery [data-card]').forEach((el, k, all) => { const mine = Number(el.dataset.w) === w; const idx = [...all].filter(e => Number(e.dataset.w) === w).indexOf(el); el.style.display = mine && idx >= a && idx < b ? '' : 'none'; }), [w, i, i + perShot] as const);
+      await page.evaluate(([w, a, b]) => document.querySelectorAll<HTMLElement>('#p04-gallery [data-card]').forEach((el, _k, all) => { const mine = Number(el.dataset.w) === w; const idx = [...all].filter(e => Number(e.dataset.w) === w).indexOf(el); el.style.display = mine && idx >= a && idx < b ? '' : 'none'; }), [w, i, i + perShot] as const);
       const f = `${dir}/w${w}-${String(i / perShot).padStart(2, '0')}.png`; await page.locator('#p04-gallery').screenshot({ path: f }); shots.push(f);
     }
   }

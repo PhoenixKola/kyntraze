@@ -3,7 +3,6 @@ import { HEROES, OVERDRIVE } from '../content';
 import type { BattleScene } from './BattleScene';
 import { MANTLE, revealOf } from './choreo';
 import { odSound } from './sound';
-import type { Ctx } from './moves';
 import type { HeroView } from './views';
 
 interface Piece { im: Phaser.GameObjects.Sprite; dx: number; dy: number; s: number; i: number }
@@ -32,7 +31,7 @@ export class Mantle {
 }
 
 /** the activation: the stage dims, the familiar flies in, energy spirals converge and the beast rises behind its owner */
-export async function overdriveReveal(sc: BattleScene, c: Ctx, h: HeroView) {
+export async function overdriveReveal(sc: BattleScene, h: HeroView) {
   const rule = OVERDRIVE[h.hero]?.[h.form]; if (!rule) return;
   const again = sc.seenBefore(`od:${h.id}:${h.form}`), calm = sc.reducedEffects, tint = revealOf(h.hero, h.form).tint, snd = odSound(h.hero), fam = sc.familiars.get(h.id);
   const undim = sc.dim(calm ? 0.3 : 0.7, 300), unduck = sc.duck(0.35); h.spotlight = true;
@@ -49,5 +48,5 @@ export async function overdriveReveal(sc: BattleScene, c: Ctx, h: HeroView) {
     void sc.pulse('tf/fx_column', h.x, h.y + 14, { w0: 150, w1: 300, ms: 760, a: 0.95, tint, oy: 0.96, depth: 24 });
     if (!calm) sc.motes(h.chest, tint, 30, 'out', 900);
     await sc.wait(again ? 420 : 820);
-  } finally { undim(); unduck(); h.spotlight = false; void c; }
+  } finally { undim(); unduck(); h.spotlight = false; }
 }

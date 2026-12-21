@@ -36,7 +36,6 @@ const ASTRA_HUD: HeroHud = {
     auto: T(N.auto[f], FORM_TEXT[f].auto, `${ICON[f]}_auto`), q: T(N.q[f], FORM_TEXT[f].q, `${ICON[f]}_q`), e: T(N.e[f], FORM_TEXT[f].e, `${ICON[f]}_e`), r: T(N.r[f], FORM_TEXT[f].r, `${ICON[f]}_r`),
     v: V[f], od: T(K.names.od, FORM_TEXT[f].od, `${ICON[f]}_od`), form: T(N.form[f === 2 ? 2 : 1], f === 0 ? `Full Drive and F: ${N.form[1]}.` : f === 1 ? `${N.form[2]} unlocks after a Null Seraph victory.` : `${N.form[2]} is active.`, `${ICON[f]}_f`),
   })),
-  cd: () => ({ q: K.q.cooldown, e: K.e.cooldown, r: K.r.cooldown, form: K.drive.cooldown, v: K.v.cooldown }),
   stats: s => {
     const f = Math.min(2, s.player.form), p = s.player, m = s.mods, n = (v: number, d = 0) => v.toFixed(d), cd = (v: number) => `${n(v, 1)}s`, pulses = K.q.pulses[f];
     return {

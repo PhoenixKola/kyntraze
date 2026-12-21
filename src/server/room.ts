@@ -24,8 +24,6 @@ export const ROOM_TIMING: RoomTiming = { graceS: GRACE_S, lobbyGraceMs: LOBBY_GR
 const NO_PULSE = { dash: false, q: false, f: false, beam: false, sphere: false, sig: false, od: false, sigAbort: false, flyToggle: false, selPick: 0 as 0 | 1 | 2 | 3 };
 export interface Player { id: string; token: string; name: string; hero: HeroId; ready: boolean; conn: WsConn | null; lastSeq: number; input: WireInput | null; pulse: { dash: boolean; q: boolean; f: boolean; beam: boolean; sphere: boolean; sig: boolean; od: boolean; sigAbort: boolean; flyToggle: boolean; selPick: 0 | 1 | 2 | 3 }; absentFor: number; slot: number; unlock: boolean;
   /** P02: companion look and Bond Art for this room (validated) */ bond: SeatBond; /** P02: asked for a rematch after the result */ rematch: boolean; /** P02: wall time the transport was lost (0 while connected) */ dropAt: number }
-const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const newCode = () => { const b = randomBytes(5); let s = ''; for (const x of b) s += CODE_CHARS[x % CODE_CHARS.length]; return s; };
 export class Room {
   players: Player[] = []; state: 'lobby' | 'running' | 'ended' = 'lobby'; sim: Simulation | null = null; tick = 0; private acc = 0; private last = 0; private timer: ReturnType<typeof setInterval> | null = null; private pickClock = 0; idle = 0;
   runId = randomBytes(9).toString('hex'); private seed = randomBytes(4).readUInt32BE(0);
@@ -199,7 +197,7 @@ export class Room {
     const sim = this.sim; if (!sim || this.state !== 'running') return; const now = performance.now(); this.acc += Math.min(0.25, (now - this.last) / 1000); this.last = now;
     while (this.acc >= DT) {
       this.acc -= DT; const s = sim.state;
-      if (s.phase === 'upgrade') { this.pickClock += DT; if (this.pickClock > PICK_TIMEOUT_S) { this.pickClock = 0; const c = s.upgradeOffers[0]; if (c) sim.chooseUpgrade(c); else if (s.b22.branchOffer) sim.chooseBranch(s.b22.branchOffer.a); } }
+      if (s.phase === 'upgrade') { this.pickClock += DT; if (this.pickClock > PICK_TIMEOUT_S) { this.pickClock = 0; sim.autoPick(); } }
       for (const p of this.players)
         if (!p.conn) {
           const was = p.absentFor;

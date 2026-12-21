@@ -72,7 +72,7 @@ export function masteryLinkCast(s: GameState, start: () => boolean): boolean {
   const ok = start();
   if (!ok) { s.cast = oc; s.hx.act = oh; return false; }
   const nc = s.cast, nh = s.hx.act; s.cast = oc; s.hx.act = oh; cancelCast(s); s.cast = nc; s.hx.act = nh;
-  const cur = m.cur; linked(s, m, 'ability'); void cur; return true;
+  linked(s, m, 'ability'); return true;
 }
 
 /* ------------------------------------------------------------------ hits: bonus before, chain / launch after */
@@ -117,9 +117,9 @@ function chainStep(s: GameState, m: MasteryState, slot: Slot, inst: number, e: E
 }
 export function masteryOnHit(s: GameState, e: Enemy, dmg: number, slot: Slot | null, o?: { fx?: boolean; area?: boolean }) {
   const m = s.mastery; if (!m || dmg <= 0 || o?.fx || !slot || e.part?.role === 'decoy') return;
-  const tk = tickOf(s.time), prof = profileOf(s.hero), inst = m.castOf[slot] ?? 0, ch = m.chain;
+  const tk = tickOf(s.time), prof = profileOf(s.hero), inst = m.castOf[slot] ?? 0;
   if (m.cur && m.cur.slot === slot) m.cur.hit = true;
-  chainStep(s, m, slot, inst, e, tk, !!o?.area); void ch;
+  chainStep(s, m, slot, inst, e, tk, !!o?.area);
   if (e.lift && !o?.fx) { if (!e.lift.air) { e.lift.air = true; m.stats.air++; pushEv(m, 'air', s.time, e.x, e.y, 0, slot); } }
   else if (prof.launch.includes(slot) && m.cur && m.cur.slot === slot && m.cur.launched < MR.launchCastCap && launchable(e) && tk >= (e.liftImm ?? 0)) {
     e.lift = { t0: tk, x: e.x, y: e.y, land: Math.max(6, Math.round(s.player.qDamage * 0.6)), air: false };
@@ -170,4 +170,3 @@ export function masteryHud(s: GameState): MasteryHud | undefined {
     stats: { ...m.stats },
   };
 }
-void isBoss;

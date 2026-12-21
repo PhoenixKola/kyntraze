@@ -15,7 +15,7 @@ export function chooseCommand(state: BattleState, side: 0 | 1, seed: number): Co
   const foeAff = SPECIES_BY_ID[foe.species].aff, myAff = SPECIES_BY_ID[f.species].aff;
   for (const c of moves) {
     const fc = forecast(state, side, c.slot); if (!fc) continue; const mv = MOVE[f.moves[c.slot]];
-    let score = (fc.min + fc.max) / 2 * (fc.acc / 100) * (fc.hits > 1 ? 1 : 1);
+    let score = (fc.min + fc.max) / 2 * (fc.acc / 100);
     if (mv.cat === 'status') score = 14 + (mv.effects.some(e => e.k === 'heal') && f.hp / f.max.hp < 0.5 ? 40 : 0) + (mv.effects.some(e => e.k === 'inflict' && e.to === 'foe') && skill >= 1 ? 12 : 0);
     if (foe.hp <= fc.min) score += 80; else if (foe.hp <= fc.max) score += 30;
     if (mv.signature) score += 6; if (mv.charge) score *= 0.85; if (fc.cost > f.energy - 10) score -= 4;

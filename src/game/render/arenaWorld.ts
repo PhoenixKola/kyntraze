@@ -72,11 +72,10 @@ export function createArenaFloor(scene: Phaser.Scene, id: ArenaId) {
   const img = (n: string) => (scene.textures.exists(arenaFxKey(n)) ? (scene.textures.get(arenaFxKey(n)).getSourceImage() as CanvasImageSource & { width: number; height: number }) : null);
   const rim = img('rim'), corner = img('corner');
   if (rim && arena.rimMode === 'rotate') {
-    const rw = rim.width, rh = rim.height;
+    const rw = rim.width;
     for (let x = 0; x < W; x += rw) { ctx.drawImage(rim, x, 0); ctx.save(); ctx.translate(x + rw, H); ctx.rotate(Math.PI); ctx.drawImage(rim, 0, 0); ctx.restore(); }
     for (let y = 0; y < H; y += rw) { ctx.save(); ctx.translate(0, y + rw); ctx.rotate(-Math.PI / 2); ctx.drawImage(rim, 0, 0); ctx.restore(); ctx.save(); ctx.translate(W, y); ctx.rotate(Math.PI / 2); ctx.drawImage(rim, 0, 0); ctx.restore(); }
     if (corner) for (const [cx, cy, r] of [[0, 0, 0], [W, 0, 90], [W, H, 180], [0, H, 270]] as const) { ctx.save(); ctx.translate(cx, cy); ctx.rotate((r * Math.PI) / 180); ctx.drawImage(corner, 0, 0); ctx.restore(); }
-    void rh;
   } else if (rim && arena.rimMode === 'strips') {
     const bottom = img('rim-bottom'), side = img('rim-side'), top = rim;
     if (side) for (let y = 0; y < H; y += side.height) { ctx.drawImage(side, 0, y); ctx.save(); ctx.translate(W, y); ctx.scale(-1, 1); ctx.drawImage(side, 0, 0); ctx.restore(); }

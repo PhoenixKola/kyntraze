@@ -748,7 +748,7 @@ export class EntityRenderer {
       this.reg ??= new RegisteredHeroView(this.scene, state.hero, prof, this.partner);
       this.heroBody ??= this.scene.add.graphics().setDepth(4.4);
       this.heroBody.clear();
-      const r = this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, {
+      this.reg.update(state, input, dt, this.hero, this.legs, this.heroBody, this.baseScale, {
         hurt,
         moving: (input.x !== 0 || input.y !== 0) && this.moveHold > 0,
         reduced,
@@ -757,7 +757,6 @@ export class EntityRenderer {
         speed: this.motionS.view.speed,
       });
       this.pose = { facing: this.reg.pose.facing, clip: 'Idle', frame: this.reg.pose.frame, legs: null, form: 'base', events: [] };
-      void r;
       const at = this.reg.pose;
       this.outfitLayer.update(this.hero, this.hero.texture.key, at.frame, at.facing, state.hero, !outfitCovers(state.hero, at.stage) || state.phase === 'dead' || p.hp <= 0, dt);
       const sh = this.reg.fx.takeShake();

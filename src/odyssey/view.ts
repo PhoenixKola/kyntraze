@@ -32,7 +32,6 @@ function choiceFor(s: GameState, id: string): Choice {
 const decision = (d: Decision | null, kind: Decision['kind']) => (d && d.kind === kind ? d : null);
 export function odyHud(s: GameState): OdyHud | null {
   const od = s.odyssey; if (!od) return null; const n = od.node, sd = decision(od.decision, 'sanctuary'), rd = decision(od.decision, 'route');
-  const prims = od.nodes.filter(x => x.kind === 'primary').length;
   return {
     ix: od.ix, chapter: n.chapter, chapterName: PHASE_NAMES[Math.min(n.chapter, PHASE_NAMES.length - 1)] ?? '', stage: od.stage, kind: n.kind, arena: n.arena, realm: n.realm, name: n.name, guardian: n.guardianName, risk: n.risk, riskName: n.kind === 'secret' && n.guardian && (n.guardian as string) in RIVALS ? 'Rival Duel' : RISK_NAME[n.risk] ?? n.risk,
     riskNote: n.kind === 'primary' ? (n.risk === 'perilous' ? `Foes ×${RISK.perilous.foeHp}, threat ×${RISK.perilous.threat}; an extra rare pick on clear` : `Threat ×${RISK.steady.threat}; a heal on clear`) : '',
@@ -43,5 +42,4 @@ export function odyHud(s: GameState): OdyHud | null {
     transfer: od.stage === 'transferring' ? { epoch: od.ix, ready: [...od.ready], left: Math.max(0, od.readyLeft), to: n.name, toArena: n.arena } : null,
     journey: od.journal.map((j, i) => ({ ...j, live: i === od.journal.length - 1 })), result: od.result, prompt: od.stage === 'exit_prompt',
   } as OdyHud & { _p?: number } & Record<string, unknown> as OdyHud;
-  void prims;
 }

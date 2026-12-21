@@ -3,12 +3,6 @@ import { test, expect, type Page } from '@playwright/test';
 type Od = { stage: string; ix: number; node: { arena: string; kind: string }; obj: { phase: string; family: string; anchors: { x: number; y: number }[]; active: number; order: number[]; next: number; beacon: { x: number; y: number } | null; route: { x: number; y: number }[]; gate: { x: number; y: number } | null; ids: number[]; guardianId: number }; exit: { x: number; y: number; open: boolean } | null; decision: { kind: string } | null };
 const qa = <T,>(page: Page, fn: (w: { sim: () => unknown }) => T) => page.evaluate(`(${fn.toString()})(window.__KYNT_QA__)`) as Promise<T>;
 const state = (page: Page) => qa(page, w => { const s = w.sim() as { phase: string; time: number; odyssey: Od; arenaId: string }; const o = s.odyssey; return { phase: s.phase, time: s.time, arena: s.arenaId, stage: o.stage, ix: o.ix, kind: o.node.kind, family: o.obj.family, op: o.obj.phase, decision: o.decision?.kind ?? null }; });
-async function start(page: Page, w: number, h: number, entry: 'gloam' | 'ashen' = 'gloam') {
-  await page.setViewportSize({ width: w, height: h }); await page.addInitScript(() => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: 'kai', settings: {} })));
-  await page.goto('/?seed=9&qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('mode-open').click(); await page.getByTestId('mode-odyssey').click();
-  await page.getByTestId(`odyssey-entry-${entry}`).click(); await page.getByTestId('mode-confirm').click(); await page.getByTestId('start-run').click();
-  await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(600);
-}
 /** completes the current stage's objective + guardian in the live sim, then walks into the exit portal */
 async function clearStage(page: Page, shots?: string) {
   for (let i = 0; i < 160; i++) {

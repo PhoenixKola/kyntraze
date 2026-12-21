@@ -87,7 +87,7 @@ function fireShots(ns: NS, r: RivalDef, env: Env, s: Spawn, c: MoveCore) {
 }
 
 /** start a move: lock the aim, resolve the root destination once, set its cooldown, remember it */
-function begin(ns: NS, r: RivalDef, env: Env, idx: number, tier: Tier) {
+function begin(ns: NS, r: RivalDef, env: Env, idx: number) {
   const m = r.moves[idx], c = coreFor(m, ns.stage as Stage), tg = targetOf(ns, env);
   if (tg) dir(ns, tg.x - env.self.x, tg.y - env.self.y);
   ns.mv = idx; ns.mvT = 0; ns.mode = MODE.telegraph; ns.brace = 0; ns.cnt = 0; ns.ia = 0; ns.clash = 0; ns.side = rnd(ns) < 0.5 ? 1 : -1;
@@ -97,7 +97,6 @@ function begin(ns: NS, r: RivalDef, env: Env, idx: number, tier: Tier) {
   if (m.role === 'assist') { ns.cm = COMP.windup; ns.cAt = env.now; }
   if (c.root) { const d = safeDest(env, ns, c.root.dist, c.root.off ?? 0); ns.dx = d.x; ns.dy = d.y; ns.sx = env.self.x; ns.sy = env.self.y; } else { ns.dx = env.self.x; ns.dy = env.self.y; }
   env.event('move', m.id); if (c.cue && ns.cues < 40) { ns.cues++; env.event('cue', c.cue); }
-  void tier;
 }
 function endMove(ns: NS, r: RivalDef, env: Env) {
   const m = r.moves[ns.mv]; if (m?.role === 'assist') { ns.cm = COMP.follow; ns.cNext = r.companion.cadence; }
@@ -116,7 +115,7 @@ function planCtx(ns: NS, r: RivalDef, env: Env, win: Window, dist: number): Plan
 function roleIdx(r: RivalDef, role: MoveDef['role']): number[] { return r.moves.map((m, i) => (m.role === role ? i : -1)).filter(i => i >= 0); }
 
 function decide(ns: NS, r: RivalDef, env: Env, win: Window) {
-  const tg = targetOf(ns, env); if (!tg) return; const dist = Math.hypot(tg.x - env.self.x, tg.y - env.self.y), tier: Tier = ns.tier ? 'veteran' : 'standard', hpF = env.self.hp / env.self.maxHp;
+  const tg = targetOf(ns, env); if (!tg) return; const dist = Math.hypot(tg.x - env.self.x, tg.y - env.self.y), hpF = env.self.hp / env.self.maxHp;
   // 1. a queued transformation fires at this safe boundary, one stage at a time
   const want = stageOfHp(r, hpF); if (want > ns.stage) { reveal(ns, r, env, (ns.stage + 1) as Stage); return; }
   // 2. the earned fusion: only in Form II, after the buildup, never straight after the reveal
@@ -124,16 +123,16 @@ function decide(ns: NS, r: RivalDef, env: Env, win: Window) {
   if (ns.fuse === 1) {
     if (ns.fuseT <= 0) { ns.fuse = 2; ns.fuseT = r.fusion.open; ns.op = r.fusion.open; ns.mode = MODE.stagger; ns.mt = 0; env.event('fusion_end'); return; }
     const fi = roleIdx(r, 'fusion'), pick = fi.filter(i => ns[`c${i}`] <= 0), idx = pick.length ? pick[ns.fi % pick.length] : -1; ns.fi++;
-    if (idx >= 0) begin(ns, r, env, idx, tier); else { ns.mode = MODE.approach; steerToBand(ns, r, env, tg, dist, DECISION_DT); }
+    if (idx >= 0) begin(ns, r, env, idx); else { ns.mode = MODE.approach; steerToBand(ns, r, env, tg, dist, DECISION_DT); }
     return;
   }
   // 3. the ultimate, once it is ready (from Form I), then the declared companion assist, then the planner
   const ult = roleIdx(r, 'ultimate')[0];
-  if (ult !== undefined && ns.stage >= r.moves[ult].from && ns[`c${ult}`] <= 0 && rangeFit(r.moves[ult], ns.stage as Stage, dist) > 0.5 && rnd(ns) < 0.55) { begin(ns, r, env, ult, tier); return; }
+  if (ult !== undefined && ns.stage >= r.moves[ult].from && ns[`c${ult}`] <= 0 && rangeFit(r.moves[ult], ns.stage as Stage, dist) > 0.5 && rnd(ns) < 0.55) { begin(ns, r, env, ult); return; }
   const as = roleIdx(r, 'assist')[0];
-  if (as !== undefined && ns.cm === COMP.follow && ns.cNext <= 0 && ns[`c${as}`] <= 0 && rnd(ns) < 0.5) { begin(ns, r, env, as, tier); return; }
+  if (as !== undefined && ns.cm === COMP.follow && ns.cNext <= 0 && ns[`c${as}`] <= 0 && rnd(ns) < 0.5) { begin(ns, r, env, as); return; }
   const pick = choose(planCtx(ns, r, env, win, dist));
-  if (pick) { begin(ns, r, env, pick.idx, tier); return; }
+  if (pick) { begin(ns, r, env, pick.idx); return; }
   ns.mode = MODE.approach;
 }
 function reveal(ns: NS, r: RivalDef, env: Env, to: Stage) {

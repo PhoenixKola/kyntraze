@@ -38,4 +38,42 @@ jobs:
           ELECTRON_SKIP_BINARY_DOWNLOAD: 1
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
       - run: npm run typecheck
+      - run: npm run typecheck:e2e
       - run: npx vitest run --shard=${{ matrix.shard }}/2
+  play:
+    # the game as players get it: build it, start it in a real browser, start the server the way Render does
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/art/
+            !/art-source/
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+      - run: npm run build
+      - run: npx --yes esbuild src/server/main.ts --bundle --platform=node --format=esm --outfile=dist-server/server.mjs
+      - run: |
+          PORT=2599 node dist-server/server.mjs &
+          curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:2599/health
+          kill $!
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test prod-smoke save-in-run --project=prod --project=game --workers=1
+        env:
+          PW_PROD: 1
+          PW_SWIFTSHADER: 1
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-results
+          path: test-results/pw-output
+          if-no-files-found: ignore

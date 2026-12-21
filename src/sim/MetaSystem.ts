@@ -13,7 +13,8 @@ export interface MetaState {
   /** B19 (additive): per-runner record */ heroes: Record<HeroId, HeroRecord>;
 }
 export interface HeroRecord { runs: number; wins: number; bestSeconds: number; wardenKills: number }
-export interface RunResult { /** B19: who played (omitted = Kai) */ hero?: HeroId; runId: string; arena: ArenaId; won: boolean; seconds: number; kills: number; level: number; score: number; wardenKills: number; seraphKills: number; formsUsed: number[]; maxCategoryStacks: number; contract: ContractId | null }
+export interface RunResult { /** B19: who played (omitted = Kai) */ hero?: HeroId; runId: string; arena: ArenaId; /** a Classic victory: the only one Classic rewards are paid for */ won: boolean; /** another mode's victory: not a death */ cleared?: boolean;
+  seconds: number; kills: number; level: number; score: number; wardenKills: number; seraphKills: number; formsUsed: number[]; maxCategoryStacks: number; contract: ContractId | null }
 export interface RewardLine { label: string; marks: number }
 export interface RunReward { lines: RewardLine[]; total: number; newFeats: FeatId[]; newMastery: string[]; unlocked: UnlockId[]; balance: number; contract: ContractId | null; contractDone: boolean; firstRun: boolean }
 
@@ -101,7 +102,7 @@ export function finalizeRun(prev: MetaState, r: RunResult): { meta: MetaState; r
   const before = available(prev), firstRun = prev.counters.runs === 0;
   const seconds = Math.max(0, Number.isFinite(r.seconds) ? r.seconds : 0), kills = clampInt(r.kills, 0, 1e6);
   const run: RunResult = { ...r, seconds, kills };
-  const c = m.counters; c.runs++; c.kills = Math.min(1e9, c.kills + kills); if (r.won) c.wins++; else c.deaths++; c.wardenKills += r.wardenKills > 0 ? 1 : 0; c.seraphKills += r.seraphKills > 0 ? 1 : 0;
+  const c = m.counters; c.runs++; c.kills = Math.min(1e9, c.kills + kills); if (r.won) c.wins++; else if (!r.cleared) c.deaths++; c.wardenKills += r.wardenKills > 0 ? 1 : 0; c.seraphKills += r.seraphKills > 0 ? 1 : 0;
   const a = m.arenas[r.arena]; a.runs++; if (r.won) a.wins++; a.bestSeconds = Math.max(a.bestSeconds, Math.floor(seconds)); a.bestScore = Math.max(a.bestScore, clampInt(r.score, 0, 1e9)); a.bestLevel = Math.max(a.bestLevel, clampInt(r.level, 0, 1e4)); a.wardenKills += r.wardenKills > 0 ? 1 : 0; a.seraphKills += r.seraphKills > 0 ? 1 : 0;
   { const hid: HeroId = isHeroId(r.hero) ? r.hero : 'kai', h = m.heroes[hid] ??= { runs: 0, wins: 0, bestSeconds: 0, wardenKills: 0 }; h.runs++; if (r.won) h.wins++; h.bestSeconds = Math.max(h.bestSeconds, Math.floor(seconds)); h.wardenKills += r.wardenKills > 0 ? 1 : 0; }
   const lines = computeEarnings(run), newFeats: FeatId[] = [], newMastery: string[] = [];

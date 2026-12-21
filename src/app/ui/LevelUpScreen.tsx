@@ -9,7 +9,7 @@ import { ASSET_BASE } from '../assetBase';
 const base = ASSET_BASE;
 const upgradeIcon = (id: string) => `url(${base}ui/upgrades/${id}.png)`;
 import type { AscCard } from '../../bridge/ascView';
-interface Props { hint?: (slot: OfferCard['slot']) => string | null; legend?: AscCard | null; onLegend?: (id: string) => void; level: number; reward?: boolean; cards: OfferCard[]; owned: OwnedUpgrade[]; onChoose: (id: UpgradeId) => void; rerolls?: number; banishes?: number; onReroll?: () => void; onBanish?: (id: UpgradeId) => void }
+interface Props { hint?: (slot: OfferCard['slot']) => string | null; legend?: AscCard | null; onLegend?: (id: string) => void; level: number; reward?: boolean; /** the boss this reward is for */ beaten?: string; cards: OfferCard[]; owned: OwnedUpgrade[]; onChoose: (id: UpgradeId) => void; rerolls?: number; banishes?: number; onReroll?: () => void; onBanish?: (id: UpgradeId) => void }
 
 function Card({ c, i, onChoose, picked, hint }: { c: OfferCard; i: number; onChoose: (id: UpgradeId) => void; picked: boolean; hint: string | null }) {
   const cat = CATEGORIES[c.category];
@@ -29,7 +29,7 @@ function Card({ c, i, onChoose, picked, hint }: { c: OfferCard; i: number; onCho
 }
 
 const EXIT_MS = 300;
-export function LevelUpScreen({ hint, legend, onLegend, level, reward, cards, owned, onChoose: choose, rerolls = 0, banishes = 0, onReroll, onBanish }: Props) {
+export function LevelUpScreen({ hint, legend, onLegend, level, reward, beaten, cards, owned, onChoose: choose, rerolls = 0, banishes = 0, onReroll, onBanish }: Props) {
   const isPad = usePad();
   const [pick, setPick] = useState<UpgradeId | null>(null), timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -59,7 +59,7 @@ export function LevelUpScreen({ hint, legend, onLegend, level, reward, cards, ow
             <b>{reward ? '★' : level}</b>
           </span>
           <div>
-            <p className="eyebrow">{reward ? 'FRACTURE WARDEN DEFEATED · BOSS REWARD' : `LEVEL ${level} · NEW POWER`}</p>
+            <p className="eyebrow">{reward ? `${beaten ? `${beaten} DEFEATED · ` : ''}BOSS REWARD` : `LEVEL ${level} · NEW POWER`}</p>
             <h2 id="level-title">{reward ? 'CLAIM YOUR SPOILS' : 'CHOOSE YOUR EVOLUTION'}</h2>
           </div>
         </header>

@@ -482,7 +482,7 @@ export class B22Overlay {
       if (e.hp <= 0) continue;
       if (!isRealmKind(e.kind) && !(isBoss(e.kind) && e.kind !== 'warden' && e.kind !== 'seraph' && !isRival(e.kind))) continue;
       seen.add(e.id);
-      this.actor(ag, e, s);
+      this.actor(ag, e);
     }
     for (const id of this.lastHp.keys())
       if (!seen.has(id)) {
@@ -728,7 +728,7 @@ export class B22Overlay {
       g.fillRect(x - w / 2, y - r * 2.1, w * f, 5);
     }
   }
-  private actor(g0: Phaser.GameObjects.Graphics, e: Enemy, s: GameState) {
+  private actor(g0: Phaser.GameObjects.Graphics, e: Enemy) {
     const prev = this.lastHp.get(e.id) ?? e.hp,
       hurt = e.hp < prev - 0.01;
     this.lastHp.set(e.id, e.hp);
@@ -746,11 +746,11 @@ export class B22Overlay {
     const art = this.sprite(e, flash),
       g = art ? this.nul : g0;
     if (e.part) {
-      this.part(g, e, ac, flash, s);
+      this.part(g, e, ac, flash);
       if (art) this.extras(g0, e);
       return;
     }
-    if (e.part) return this.part(g, e, ac, flash, s);
+    if (e.part) return this.part(g, e, ac, flash);
     g.lineStyle(3, 0x0a0a14, 1);
     switch (k) {
       case 'sky_lancer':
@@ -835,7 +835,6 @@ export class B22Overlay {
       g0.fillRect(e.x - w / 2, fy - r * 2.2, w * f, 4);
     }
     if (art) this.extras(g0, e);
-    void s;
   }
   private boss(g: Phaser.GameObjects.Graphics, e: Enemy, ac: number, flash: boolean) {
     const r = e.radius,
@@ -958,7 +957,7 @@ export class B22Overlay {
         g.fillCircle(x, y - r * 0.3, r);
     }
   }
-  private part(g: Phaser.GameObjects.Graphics, e: Enemy, ac: number, flash: boolean, s: GameState) {
+  private part(g: Phaser.GameObjects.Graphics, e: Enemy, ac: number, flash: boolean) {
     const r = e.radius,
       x = e.x,
       y = e.y,
@@ -999,7 +998,6 @@ export class B22Overlay {
     g.fillRect(x - w / 2, y - r * 2.1, w, 5);
     g.fillStyle(0xe9c8ff, 1);
     g.fillRect(x - w / 2, y - r * 2.1, w * f, 5);
-    void s;
   }
   destroy() {
     this.pops.forEach(p => p.im.destroy());

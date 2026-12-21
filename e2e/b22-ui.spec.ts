@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { HERO_IDS } from '../src/content/heroes';
 const boot = (page: Page) => page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__));
 const seed = (page: Page, extra: object = {}) => page.addInitScript(x => localStorage.setItem('kyntraze-b00-v1-qa', JSON.stringify({ version: 1, hero: 'kai', settings: {}, ...(x as object) })), extra);
 for (const [w, h] of [[1280, 720], [960, 540], [1920, 1080]] as const) test(`B22 UI: mode select fits the screen with co-op + confirm visible, arenas list all four (${w}x${h})`, async ({ page }) => {
@@ -27,9 +28,9 @@ test('B22 UI: pause stats stay inside their boxes, runners panel, modal X closes
   expect(overflow).toBe(false);
   await page.getByTestId('modal-x').click(); await expect(page.getByTestId('pause-menu')).toBeHidden();
 });
-test('B22 UI: runners records panel shows four runner cards with their forms', async ({ page }) => {
+test('B22 UI: runners records panel shows a card for every hero with their forms', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 }); await seed(page); await page.goto('/?qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
   await page.getByText('ARMORY').first().click(); await page.getByTestId('tab-archives').click(); await page.waitForTimeout(500);
-  await page.getByTestId('runner-records').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await expect(page.locator('.pg-runner')).toHaveCount(4);
+  await page.getByTestId('runner-records').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await expect(page.locator('.pg-runner')).toHaveCount(HERO_IDS.length);
   await page.screenshot({ path: 'test-results/b22-ui-runners.png' });
 });

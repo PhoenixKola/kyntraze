@@ -1,3 +1,4 @@
+import { RULES } from '../core/Rules';
 import { ASTRA } from '../content/astraKit';
 import { surgeSpeedMul } from './KaiKit';
 import { hasOverdrive, overdriveOf } from './HeroOverdrive';
@@ -66,10 +67,8 @@ export function movePlayer(state: GameState, input: InputState, dt: number) {
             : state.hero === 'vex'
               ? ASCEND.vex.speedMul[Math.min(1, p.form - 1)]
               : state.hero === 'astra'
-                ? p.form === 2
-                  ? 1.08
-                  : 1.05
-                : 1.16);
+                ? ASTRA.drive.speedMul[p.form === 2 ? 1 : 0]
+                : RULES.formSpeed);
   const dashing = p.dashRemaining > 0; const lock = dashing ? 1 : castMoveScale(state) * (state.b22.ult.act ? (state.b22.ult.act.variant ? 0 : 0.15) : 1) * lfMul(state, 'speed');
   if (apex) {
     // Form III glides: velocity eases toward the input (ease-in / ease-out), the dash is a near-instant displacement (same ~175 px as before, in 0.13 s)

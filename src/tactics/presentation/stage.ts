@@ -37,7 +37,7 @@ async function step(r: Run, s: Step) {
 export async function heroMove(sc: BattleScene, c: Ctx): Promise<void> {
   const h = sc.hero(c.actor);
   if (c.ab.kind === 'transform') { await reveal(sc, c, h); return; }
-  if (c.ab.kind === 'overdrive') { await overdriveReveal(sc, c, h); return; }
+  if (c.ab.kind === 'overdrive') { await overdriveReveal(sc, h); return; }
   if (await command(sc, c, h)) return;
   const art = c.ab.kind === 'ultimate' || c.ab.kind === 'link', sp = CHOREO[art ? `${h.hero}_attack0` : c.ab.id]; if (!sp) { console.error(`[tactics] no choreography for ${c.ab.id}`); await sc.wait(200); return; }
   const foes = c.targets.filter(id => sc.foes.has(id)), list = foes.length ? foes : [...sc.foes.keys()].filter(id => !sc.foes.get(id)!.ko).slice(0, 1), tl = timelineFor(c.ab);

@@ -127,7 +127,7 @@ export class OverdriveDragon {
     const lk = (n: number) => `ko-${key}_limb${n}`, tk = (n: number) => `ko-${key}_tail${n}`;
     if (this.limbT > 0 && this.scene.textures.exists(lk(0))) {
       const u = 1 - this.limbT, fr = Math.min(3, Math.floor(u * 4)), sx = this.px[7], sy = this.py[7], ax = this.lx - sx, ay = this.ly - sy, la = Math.atan2(ay, ax), w = (70 + 55 * Math.sin(Math.min(1, u * 1.6) * 1.5708)) * sc;
-      this.limb.setTexture(lk(fr)).setVisible(true).setPosition(Math.round(sx), Math.round(sy)).setScale(w / this.limb.width * (Math.abs(la) > 1.5708 ? 1 : 1), (w / this.limb.width) * (Math.abs(la) > 1.5708 ? -1 : 1)).setRotation(la).setAlpha(Math.min(1, this.limbT * 3) * alpha * 0.7);
+      this.limb.setTexture(lk(fr)).setVisible(true).setPosition(Math.round(sx), Math.round(sy)).setScale(w / this.limb.width, (w / this.limb.width) * (Math.abs(la) > 1.5708 ? -1 : 1)).setRotation(la).setAlpha(Math.min(1, this.limbT * 3) * alpha * 0.7);
     } else this.limb.setVisible(false);
     // tail (ImageGen) grows from the base of Kai's spine like a normal tail: behind him, drooping and swaying; in front of him only when he faces away
     if (this.scene.textures.exists(tk(0))) {

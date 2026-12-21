@@ -135,7 +135,7 @@ registerFormPolicy('kai', {
   seen: { get: (s, f) => (f === 3 ? s.apexSeen : s.cometSeen), bump: (s, f) => { if (f === 3) s.apexSeen++; else s.cometSeen++; } },
   end(s) {
     const p = s.player;
-    if (p.form === 1) { p.form = 0; p.formCooldown = 6 * s.mods.formCd; return; }
+    if (p.form === 1) { p.form = 0; p.formCooldown = RULES.formCooldown * s.mods.formCd; return; }
     if (p.form === 3) {
       emit(s, 'form3_end', p.x, p.y); p.form = 0; p.formCooldown = APEX.cooldown * s.mods.formCd; p.vx = 0; p.vy = 0;
       if (s.cast && s.cast.kind === 'rift' && !s.cast.released) cancelCast(s);   // an unreleased charge dies with the form (its cooldown stays spent)

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { GameBridge } from '../bridge/GameBridge';
 import { parseSeed } from '../core/SeededRng';
-import { loadSave, storeSave, type GameSettings, type SaveV1 } from '../sim/SaveSystem';
+import { loadSave, patchSave, type GameSettings, type SaveV1 } from '../sim/SaveSystem';
 import { HeroSelect } from './ui/HeroSelect';
 import { ArenaSelect } from './ui/ArenaSelect';
 import type { HeroId } from '../content/heroes';
@@ -247,6 +247,7 @@ function GameStage({
           onLegend={id => bridge.chooseLegendary(id)}
           level={snapshot.level}
           reward={snapshot.rewardPick}
+          beaten={snapshot.run.beaten}
           cards={snapshot.cards}
           owned={snapshot.owned}
           onChoose={id => bridge.choose(id)}
@@ -359,13 +360,16 @@ export default function App() {
   /** Menu route change: the current screen eases out (~110 ms) and the next eases in. Input is never blocked after the swap; a second press during the exit is ignored. */
   const go = (to: View) => { if (leaving) return; if (to === 'nexus' || to === 'title') { /* back at the hub or title: the hub-entry shortcut is spent */ } if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setView(to); return; } setLeaving(true); window.setTimeout(() => { setView(to); setLeaving(false); }, 110); };
   const [save, setSave] = useState(initialSave);
+  /** every menu edit goes onto the stored save: this component's copy can be older than what a run has written */
+  const editSave = (change: (cur: SaveV1) => SaveV1) => setSave(patchSave(change));
+  const openSettings = () => { setSave(loadSave()); setSettingsOpen(true); };
   const [seedInput, setSeedInput] = useState(new URLSearchParams(window.location.search).get('seed') ?? '');
   const urlArena = new URLSearchParams(window.location.search).get('arena');
   const [arena, setArena] = useState<ArenaId>(isArenaId(urlArena) ? urlArena : initialSave.arena ?? DEFAULT_ARENA);
   const [run, setRun] = useState<{ seed: number; serial: number; arena: ArenaId; setup: RunSetup }>({ seed: 0, serial: 0, arena, setup: { plan: null } });
   const bridge = useMemo(() => {
     const base = run.serial === 0 ? save : loadSave();
-    const b = new GameBridge(run.setup.hero ? { ...base, hero: run.setup.hero } : base);
+    const b = new GameBridge(base, run.setup.hero);
     if (run.setup.coop) b.setCoop(run.setup.coop);
     if (run.setup.net) b.setNet(run.setup.net);
     if (run.setup.plan)
@@ -378,14 +382,16 @@ export default function App() {
   const [story, setStory] = useState<StoryBeat | null>(null);
   const [chronId, setChronId] = useState<ChronicleId | null>(null);
   const [scene, setScene] = useState<{ beat: StoryBeat; after?: () => void } | null>(null);
-  /** B31A: scene playback is recorded against a FRESH read of the save (the run writes completion to storage while this component's copy is older). */
-  const markSeen = (id: ChronicleId, part: 'intro' | 'outro') => { const cur = loadSave(), b = migrateB22(cur.b22), sid = `${id}.${part}`; if (b.chronicles.seen.includes(sid)) return; const u = { ...cur, b22: { ...b, chronicles: { ...b.chronicles, seen: [...b.chronicles.seen, sid] } } }; storeSave(u); setSave(u); };
+  const markSeen = (id: ChronicleId, part: 'intro' | 'outro') => editSave(cur => { const b = migrateB22(cur.b22), sid = `${id}.${part}`; return b.chronicles.seen.includes(sid) ? cur : { ...cur, b22: { ...b, chronicles: { ...b.chronicles, seen: [...b.chronicles.seen, sid] } } }; });
   const startChronicle = (id: ChronicleId, intro = true) => {
     const c = CHRONICLE_BY_ID[id];
     const launch = () => { markSeen(id, 'intro'); setScene(null); setChronId(id); setRun(r => ({ seed: parseSeed(''), serial: r.serial + 1, arena: c.arena, setup: { plan: c.plan, hero: c.plan.heroLock ?? save.hero ?? 'kai' } })); setView('game'); };
     if (intro) setScene({ beat: c.intro, after: launch }); else launch();
   };
-  useEffect(() => { if (view !== 'nexus') return; const cur = loadSave(), b = migrateB22(cur.b22), u = { ...cur, b22: { ...b, chronicles: { ...b.chronicles, visits: b.chronicles.visits + 1 } } }; storeSave(u); setSave(u); }, [view]);
+  useEffect(() => {
+    if (view === 'nexus') editSave(cur => { const b = migrateB22(cur.b22); return { ...cur, b22: { ...b, chronicles: { ...b.chronicles, visits: b.chronicles.visits + 1 } } }; });
+    else if (view !== 'game') setSave(loadSave());   // whatever screen follows a run shows what the run saved
+  }, [view]);
   const start = (same = false, skipStory = false) => {
     const ch = mode.id === 'vex_trial' ? chapterStory(mode.chapter ?? 1) : undefined;
     if (ch && !same && !skipStory) { setStory(ch.intro); return; }
@@ -421,22 +427,22 @@ export default function App() {
   };
   const outro = mode.id === 'vex_trial' ? chapterStory(mode.chapter ?? 1)?.outro : undefined;
   useEffect(() => { const retry = () => start(true); window.addEventListener('kyntraze-retry', retry); return () => window.removeEventListener('kyntraze-retry', retry); });
-  const updateSettings = (next: GameSettings) => { bridge.setSettings(next); const updated = { ...save, settings: next }; setSave(updated); storeSave(updated); };
-  const chooseHero = (id: HeroId) => { const updated = { ...save, hero: id }; setSave(updated); storeSave(updated); };
-  const chooseArena = (id: ArenaId) => { setArena(id); const updated = { ...save, arena: id }; setSave(updated); storeSave(updated); };
+  const updateSettings = (next: GameSettings) => { bridge.setSettings(next); editSave(cur => ({ ...cur, settings: next })); };
+  const chooseHero = (id: HeroId) => editSave(cur => ({ ...cur, hero: id }));
+  const chooseArena = (id: ArenaId) => { setArena(id); editSave(cur => ({ ...cur, arena: id })); };
   // B16 audio: unlock on the first real gesture, follow the saved mix, play the title theme outside a run (the arena scene owns the score during one)
   useEffect(() => { const a = sharedAbilityAudio(); const un = () => { void a?.unlock(); }; window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); const off = installUiSounds(); return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); off(); }; }, []);
   useEffect(() => { const a = sharedAbilityAudio(); a?.setVolumes(save.settings); a?.setMuted(save.settings.mute); }, [save.settings]);
   useEffect(() => { if (view !== 'game' && view !== 'nexus' && view !== 'city') sharedAbilityAudio()?.setCue('title', 1.2); }, [view]);
   const [progTab, setProgTab] = useState<ProgressTab>('armory'); const [progFrom, setProgFrom] = useState<'title' | 'select' | 'nexus'>('title');
   /** Meta changes (purchase / equip / contract) are saved at once and survive navigation, reload and retries. */
-  const updateMeta = (meta: SaveV1['meta']) => { const updated = { ...save, meta }; setSave(updated); storeSave(updated); };
+  const updateMeta = (meta: SaveV1['meta']) => editSave(cur => ({ ...cur, meta }));
   const openProgress = (from: 'title' | 'select' | 'nexus', tab: ProgressTab = 'armory') => { setProgFrom(from); setProgTab(tab); setSave(loadSave()); go('progress'); };
   const home = () => { setHubEntry(null); setView('nexus'); setSettingsOpen(false); setSave(loadSave()); };
   const nexusGo = (d: NexusDest) => {
     if (d === 'title') { setHubEntry(null); exitGame('rush'); return; }
     if (d === 'deploy') { setVeil(true); window.setTimeout(() => setVeil(false), 900); start(); return; }
-    if (d === 'settings') { setSettingsOpen(true); return; }
+    if (d === 'settings') { openSettings(); return; }
     if (d === 'armory' || d === 'contracts' || d === 'records') { setHubEntry('progress'); openProgress('nexus', d === 'records' ? 'archives' : d); return; }
     if (d === 'rivals') { setMode(m => ({ ...m, id: 'rival_hunt', rival: m.rival ?? 'vaelor', tier: m.tier ?? 'standard', track: undefined, chapter: undefined, entry: undefined })); setHubEntry('mode'); go('mode'); return; }
     if (d === 'dojo') { setMode({ id: 'classic', dojo: true }); setHubEntry('mode'); go('mode'); return; }
@@ -517,7 +523,7 @@ export default function App() {
                 setTitleLaunch(null);
                 setTitleQuick(quickFocus.current);
               }}
-              onSettings={() => setSettingsOpen(true)}
+              onSettings={openSettings}
               onArchives={() => setTitleArchives('open')}
               onHorizons={() => go('archives')}
               onLaunch={g => void launchGame(g, null, { kind: 'title', via: 'compat' }).catch(titleLaunchFailed(g))}
@@ -583,7 +589,7 @@ export default function App() {
                 setTitleQuick(null);
                 go('title');
               }}
-              onSettings={() => setSettingsOpen(true)}
+              onSettings={openSettings}
             />
           </div>
         )}
@@ -722,11 +728,7 @@ export default function App() {
                 <ArchivesScreen
                   save={save}
                   onBack={back('archives', 'title')}
-                  onSave={b => {
-                    const u = { ...save, b22: b };
-                    setSave(u);
-                    storeSave(u);
-                  }}
+                  onSave={b => editSave(cur => ({ ...cur, b22: b }))}
                 />
               </div>
             )}
@@ -739,12 +741,7 @@ export default function App() {
                   savedUrl={save.b22?.server.url ?? ''}
                   savedName={save.b22?.server.name ?? ''}
                   hero={save.hero ?? 'kai'}
-                  onSaveServer={(url, name) => {
-                    const b = migrateB22(save.b22);
-                    const u = { ...save, b22: { ...b, server: { url, name } } };
-                    setSave(u);
-                    storeSave(u);
-                  }}
+                  onSaveServer={(url, name) => editSave(cur => ({ ...cur, b22: { ...migrateB22(cur.b22), server: { url, name } } }))}
                   onBack={() => {
                     setLobbyNet(null);
                     back('online', 'mode')();
@@ -855,7 +852,7 @@ export default function App() {
                   setProgTab('armory');
                   setView('progress');
                 }}
-                onSettings={() => setSettingsOpen(true)}
+                onSettings={openSettings}
               />
             )}
           </ModeBoundary>

@@ -7,7 +7,7 @@ import { clearMasteryTransient } from './mastery/hooks';
 import type { GameState, InputState } from './GameState';
 import { makeState } from './GameState';
 import { applyRunConfig, type RunConfig } from './RunConfig';
-import { REVIVE, RESONANCE, PAIR_RULES, pairOf } from '../b22/pairs';
+import { REVIVE, pairOf } from '../b22/pairs';
 import type { PartyState } from '../b22/state';
 import type { Enemy } from './GameState';
 import { xpThreshold } from './GameState';
@@ -101,7 +101,9 @@ export type SlotBag = Pick<GameState, (typeof SLOT_KEYS)[number]>;
 export interface Down { downed: boolean; out: boolean; t: number; revives: number; hold: number }
 export interface Edge { sig?: boolean; od?: boolean; q: boolean; f: boolean; e: boolean; r: boolean; buf: { q: number; e: number; r: number; v: number } }
 export interface Slot { bag: SlotBag; name: string; edge: Edge; down: Down; input: InputState; lastHits: { id: number; dmg: number; slot: string | null; x: number; y: number }[]; formAt: number; aimAtE: { x: number; y: number; t: number } | null; prevForm?: number }
-export interface Party { slots: Slot[]; cur: number; queue: number[]; chooser: number | null; mode: 'local' | 'online'; shared: PartyState; names: string[] }
+/** One queued choice: whose it is and what it is (a level, the pick a boss pays, or a relic). */
+export interface Turn { slot: number; kind: 'level' | 'boss' | 'relic' }
+export interface Party { slots: Slot[]; cur: number; queue: Turn[]; chooser: number | null; mode: 'local' | 'online'; shared: PartyState; names: string[] }
 const blankInput = (): InputState => ({ x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false });
 const mkSlot = (bag: SlotBag, name: string): Slot => ({ bag, name, edge: { q: false, f: false, e: false, r: false, buf: { q: 0, e: 0, r: 0, v: 0 } }, down: { downed: false, out: false, t: 0, revives: 0, hold: 0 }, input: blankInput(), lastHits: [], formAt: -99, aimAtE: null });
 const bagOf = (s: GameState): SlotBag => { const b = {} as Record<string, unknown>; for (const k of SLOT_KEYS) b[k] = s[k]; return b as unknown as SlotBag; };
@@ -131,6 +133,13 @@ export function eachTarget(s: GameState, fn: () => boolean | void) {
   const p = s.party; if (!p) { fn(); return; }
   const prev = p.cur; try { for (let i = 0; i < p.slots.length; i++) { if (!standing(s, i)) continue; swapTo(s, i); if (fn() === true) break; } } finally { swapTo(s, prev); }
 }
+/** Calls `fn` once per fighter with that fighter active, `who` permitting: 'all' includes one who bled out, 'in' only those still in the run. Solo: just once. */
+export function eachFighter(s: GameState, who: 'all' | 'in', fn: () => void) {
+  const p = s.party; if (!p) { fn(); return; }
+  for (let i = 0; i < p.slots.length; i++) if (who === 'all' || !p.slots[i].down.out) inSlot(s, i, fn);
+}
+/** Queues the same choice for every fighter still in the run. */
+export function queueTurns(s: GameState, kind: Turn['kind']) { const p = s.party!; for (let i = 0; i < p.slots.length; i++) if (!p.slots[i].down.out) p.queue.push({ slot: i, kind }); }
 /** The standing fighter nearest to a point; ties go to slot 0. */
 export function nearestSlot(s: GameState, x: number, y: number): number {
   const p = s.party!; let best = -1, bd = Infinity;
@@ -146,9 +155,15 @@ export function coopGainXp(s: GameState, amount: number) {
   const p = s.party!; if (!Number.isFinite(amount) || amount <= 0 || s.phase !== 'running') return;
   for (let i = 0; i < p.slots.length; i++) {
     if (p.slots[i].down.out) continue; const q = slotPlayer(s, i), mods = p.cur === i ? s.mods : p.slots[i].bag.mods; q.xp += amount * mods.xp * lfMul(s, 'xp', i);
-    if (q.xp >= q.nextXp) { q.xp -= q.nextXp; q.level++; q.nextXp = xpThreshold(q.level); const lv = p.cur === i ? s.levelUpAt : p.slots[i].bag.levelUpAt; lv.push(s.time); p.queue.push(i); }
+    levelSlot(s, i);
   }
 }
+function levelSlot(s: GameState, i: number) {
+  const p = s.party!, q = slotPlayer(s, i); if (p.slots[i].down.out || q.xp < q.nextXp) return;
+  q.xp -= q.nextXp; q.level++; q.nextXp = xpThreshold(q.level); const lv = p.cur === i ? s.levelUpAt : p.slots[i].bag.levelUpAt; lv.push(s.time); p.queue.push({ slot: i, kind: 'level' });
+}
+/** XP left over after a choice that already covers another level queues that level at once. */
+export function queueSurplusLevels(s: GameState) { for (let i = 0; i < s.party!.slots.length; i++) levelSlot(s, i); }
 
 /* ------------------------------------------------------------------ downed / revive */
 export function downFighter(s: GameState) {
@@ -176,4 +191,3 @@ export function tether(s: GameState) {
   const a = slotPlayer(s, 0), b = slotPlayer(s, 1), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
   if (d > TETHER) { const k = ((d - TETHER) / d) * 0.5; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
 }
-void RESONANCE; void PAIR_RULES;

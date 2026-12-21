@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 /** B66 owner-play fixes for Astra in the real Rush scene: transformation VFX, Overdrive spirit, flight (Ctrl), V signature, dashes, silhouettes, run+attack, auto shards. Screenshots in test-results/b66fix. */
 type S = { hero: string; time: number; phase: string; cinema: unknown; hx: { act: { act: string } | null; ax?: { shards: unknown[] } }; player: Record<string, number>; enemies: { x: number; y: number; hp: number; maxHp: number }[]; spawnTimer: number };
-const sim = (page: Page) => (window: unknown) => window;
 const st = (page: Page) => page.evaluate(() => { const s = (window as unknown as { __KYNT_QA__: { sim: () => S } }).__KYNT_QA__.sim(); return { form: s.player.form, fly: s.player.flyT, air: s.player.air, sigCd: s.player.sigCd, odT: s.player.odT, act: s.hx.act?.act ?? null, dashes: s.player.dashUsed, hp: s.player.hp, x: s.player.x, y: s.player.y, cinema: !!s.cinema, shards: s.hx.ax?.shards.length ?? 0 }; });
 const patch = (page: Page, f: string) => page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
 test('Astra fixes in the real scene', async ({ page }) => {

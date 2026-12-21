@@ -8,6 +8,7 @@ import type { AbilityTip, TipSlot } from './abilityTips';
 import type { AscView } from './ascView';
 import type { LfHud } from './lfHud';
 import type { OdyHud } from '../odyssey/view';
+import { blankPeaks, type CdMax } from './cooldownPeaks';
 export interface UiSnapshot {
   phase: RunPhase;
   seed: number;
@@ -76,20 +77,7 @@ export interface UiSnapshot {
     beat: number;
     chain: 'none' | 'rift' | 'reversal';
   };
-  cdMax: {
-    q: number;
-    flare: number;
-    crucible: number;
-    dash: number;
-    beam: number;
-    sphere: number;
-    form: number;
-    dragon: number;
-    comet: number;
-    rift: number;
-    reversal: number;
-    evade: number;
-  };
+  /** the length each running cooldown started at */ cdMax: CdMax;
   /** Seconds since Second Wind fired (drives a short HUD flash), or a large number. */
   sinceRevive: number;
   revives: number;
@@ -139,18 +127,18 @@ export interface UiSnapshot {
 }
 /** B69 Dojo: the lesson list with completion, the active lesson's goal and the resolved result */
 export interface DojoView { lesson: number; goal: string; result: string; done: Record<string, true>; saved: Record<string, true>; hero: string }
-/** Run progress for the HUD: the clock, the plan's two boss times, and the next event to hint at. */
+/** The thin rail on the clock panel: how full it is and its markers, all 0..1; the last marker is the end of the run. */
+export interface RunTrack { fill: number; marks: { at: number; state: 'ahead' | 'live' | 'done' }[] }
+/** Run progress for the HUD, from the run's own plan. */
 export interface RunHud {
-  t: number;
-  wardenAt: number;
-  finaleAt: number;
-  wardenDone: boolean;
-  finaleOut: boolean;
-  nextLabel: string;
+  track: RunTrack | null;
+  /** the next event and the seconds until it (0 = it is happening) */ nextLabel: string;
   nextIn: number;
+  /** the boss that fell last ('' = none yet) */ beaten: string;
+  /** what the victory was (only once the run is won) */ wonText: string;
+  /** bosses in this run's plan (0 = no fixed number) */ bossTotal: number;
   announce: { text: string; sub: string; age: number } | null;
   /** B31A: the live mission objective of a Fracture Chronicles run (replaces the Classic boss countdown) */ objText?: string;
-  /** B55: an Odyssey has no fixed boss clock, so the Classic boss track is hidden */ hideTrack?: boolean;
 }
 export interface OfferCard {
   /** which ability or control this card improves, for the key hint */ slot?: 'auto' | 'q' | 'e' | 'r' | 'dash' | 'f';
@@ -279,7 +267,7 @@ export const blankSnapshot: UiSnapshot = {
   cards: [],
   owned: [],
   map: blankMap,
-  cdMax: { q: 8.5, flare: 9, crucible: 18, dash: 3.2, beam: 7, sphere: 16, form: 6, dragon: 9, comet: 22, rift: 8, reversal: 14, evade: 9 },
+  cdMax: blankPeaks(),
   sinceRevive: 999,
   revives: 0,
   victoryShown: false,
@@ -302,5 +290,5 @@ export const blankSnapshot: UiSnapshot = {
   crest: null,
   lf: null,
   ody: null,
-  run: { t: 0, wardenAt: 480, finaleAt: 900, wardenDone: false, finaleOut: false, nextLabel: 'FRACTURE WARDEN', nextIn: 480, announce: null },
+  run: { track: null, nextLabel: '', nextIn: 0, announce: null, beaten: '', wonText: '', bossTotal: 0 },
 };

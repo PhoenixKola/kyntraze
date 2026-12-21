@@ -141,7 +141,6 @@ export interface HeroBaseStats { hp: number; speed: number; attackDamage: number
 export interface HeroHudTile { name: string; text: string; icon: string }
 export interface HeroHud {
   forms: { auto: HeroHudTile; q: HeroHudTile; e: HeroHudTile; r: HeroHudTile; v: HeroHudTile; od: HeroHudTile; form: HeroHudTile }[];
-  cd: (form: number) => { q: number; e: number; r: number; form: number; v?: number };
   /** the numbers this run's build produces right now, for the hover tooltips */ stats: (s: GameState) => {
     q: [string, string][];
     e: [string, string][];

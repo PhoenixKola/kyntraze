@@ -8,7 +8,7 @@ import { moveEnemies, updateEnemyShots, updateHazards } from './EnemyAiSystem';
 import { updateDirector } from './EnemyDirector';
 import { updateAutoWeapon, activateQ } from './WeaponSystem';
 import { updateContactDamage } from './CombatSystem';
-import { collectPickups } from './PickupSystem';
+import { collectPickups, partyMagnet } from './PickupSystem';
 import { applyUpgrade, createOffer, gainXp } from './UpgradeSystem';
 import { formRecordId, activateForm, finishReveal, formInput, updateCinema, updateSelector } from './FormSystem';
 import { updateDrive } from './DriveSystem';
@@ -34,7 +34,7 @@ import { beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
 import { startLiving, updateLiving } from './LivingFractures';
 import { updateFamiliar } from './Familiar';
 import { registerBondArts } from './BondArts';
-import { createParty, inSlot, standing, swapTo, tether, updateRevives, type Slot } from './CoopSystem';
+import { createParty, inSlot, queueSurplusLevels, queueTurns, standing, swapTo, tether, updateRevives, type Edge, type Slot } from './CoopSystem';
 import { resolveCoop } from './CoopCombos';
 import type { RunConfig as RunCfg } from './RunConfig';
 /** Seconds a refused Q / E / R press stays armed (B20). */
@@ -49,15 +49,82 @@ function stepV(s: GameState, input: InputState, prev: { sig: boolean; od: boolea
   return k;
 }
 import { masteryLinkCast, updateLifts, updateMastery } from './mastery/hooks';
+const recordForm = (s: GameState) => {
+  const f = s.player.form,
+    id = formRecordId(s.hero, f);
+  if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id);
+};
+/** B20 input buffer: a Q / E / R press refused only because a cast or a cooldown is about to end is retried for ABILITY_BUFFER seconds, then dropped. Returns whether an ultimate held the hands at the start of the tick. */
+function pressQ(s: GameState, input: InputState, edge: Edge, dt: number): boolean {
+  const bf = edge.buf;
+  bf.q = Math.max(0, bf.q - dt);
+  bf.e = Math.max(0, bf.e - dt);
+  bf.r = Math.max(0, bf.r - dt);
+  const ult = !!s.b22.ult.act; // B22: the ultimate owns the fighter's hands until it ends
+  const cast = () =>
+    masteryLinkCast(s, () => {
+      s.b22.ctxSlot = 'q';
+      const ok = !ult && activateQ(s);
+      s.b22.ctxSlot = null;
+      if (ok) onCast(s, 'q');
+      return ok;
+    });
+  if (input.q && !edge.q) bf.q = cast() ? 0 : ABILITY_BUFFER;
+  else if (bf.q > 0 && cast()) bf.q = 0;
+  return ult;
+}
+/** E and R after forms are read. Sora's E is a hold/release charge, so it is never buffered. */
+function pressER(s: GameState, input: InputState, edge: Edge, ult: boolean, onE?: () => void) {
+  const bf = edge.buf,
+    bufE = s.hero !== 'sora';
+  const castE = () =>
+    masteryLinkCast(s, () => {
+      const ok = !ult && startAbility(s, 'beam');
+      if (ok) {
+        onCast(s, 'e');
+        onE?.();
+      }
+      return ok;
+    });
+  const castR = () => {
+    if (ult) return false;
+    if (ultReady(s) && startUltimate(s)) return true;
+    return masteryLinkCast(s, () => {
+      const ok = startAbility(s, 'sphere');
+      if (ok) onCast(s, 'r');
+      return ok;
+    });
+  };
+  if (input.beam && !edge.e) bf.e = !castE() && bufE ? ABILITY_BUFFER : 0;
+  else if (bf.e > 0 && bufE && castE()) bf.e = 0;
+  if (input.sphere && !edge.r) bf.r = castR() ? 0 : ABILITY_BUFFER;
+  else if (bf.r > 0 && castR()) bf.r = 0;
+}
+function endInput(s: GameState, input: InputState, edge: Edge, fDown: boolean, dt: number) {
+  edge.q = input.q;
+  edge.f = fDown;
+  edge.e = !!input.beam || !!input.beamHeld;
+  edge.r = !!input.sphere;
+  s.eHeld = !!input.beamHeld;
+  const k = stepV(s, input, { sig: !!edge.sig, od: !!edge.od }, edge.buf, dt);
+  edge.sig = k.sig;
+  edge.od = k.od;
+}
+/** What every standing fighter's own clocks do each tick, solo or co-op. */
+function fighterTick(s: GameState, dt: number) {
+  const p = s.player;
+  p.qCooldown = Math.max(0, p.qCooldown - dt);
+  if (s.mods.regen > 0 && !s.run.noRegen) p.hp = Math.min(p.maxHp, p.hp + s.mods.regen * dt);
+  updateDrive(s, dt);
+  updateAbilities(s, dt);
+  if (s.hero !== 'kai') updateHero(s, dt);
+  updateFamiliar(s, dt);
+}
 registerAstra(); registerBondArts();   // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
   readonly rng: SeededRng;
-  private qHeld = false;
-  private fHeld = false;
-  private eHeld = false;
-  private rHeld = false;
-  private kc = { sig: false, od: false };
+  private readonly edge: Edge = { q: false, f: false, e: false, r: false, sig: false, od: false, buf: { q: 0, e: 0, r: 0, v: 0 } };
   constructor(seed: number, arenaId: ArenaId = 'gloam', cometUnlocked = false, apexUnlocked = false, config: RunConfig = NO_CONFIG) {
     this.rng = new SeededRng(seed);
     setActiveArena(arenaId);
@@ -67,7 +134,6 @@ export class Simulation {
     startLiving(this.state);
     if (this.state.plan.cycle > 0) this.state.b22.endless = { fromT: 0, cycle: 0, bossAt: 120, offered: false, extracted: false };
   }
-  private readonly buf = { q: 0, e: 0, r: 0, v: 0 };
   /** Binds this simulation's own arena collision. Every entry point calls it first, so two simulations (server rooms, or one transitioning between realms) never read each other's geometry. */
   enter() {
     setActiveArena(this.state.arenaId);
@@ -120,92 +186,38 @@ export class Simulation {
       this.stepParty(dt, [input, input2 ?? { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }]);
       return;
     }
-    {
-      const f = s.player.form,
-        id = formRecordId(s.hero, f);
-      if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id);
-    } // B19: Ren / Sora log their own ids (10 / 11), never Kai's Flarebound   // B18: feats read the forms Kai actually used
+    recordForm(s); // B18: feats read the forms actually used (Ren / Sora log their own ids)
     if (s.cinema) {
       updateCinema(s, dt);
-      this.fHeld = !!(input.f || input.fHeld);
-      this.qHeld = input.q;
-      this.eHeld = !!input.beam;
-      this.rHeld = !!input.sphere;
+      this.edge.f = !!(input.f || input.fHeld);
+      this.edge.q = input.q;
+      this.edge.e = !!input.beam;
+      this.edge.r = !!input.sphere;
       return;
     } // B12: the reveal freezes the whole run (clock, enemies, shots, hazards, cooldowns, i-frames)
     if (s.selector.open) {
       // the form selector freezes the run just like the reveal; only its own input is read
       const fd = !!(input.f || input.fHeld);
       trackAim(s, input);
-      updateSelector(s, dt, { pick: input.selPick, move: input.selMove, confirm: input.selConfirm, cancel: input.selCancel, fEdge: fd && !this.fHeld });
-      this.fHeld = fd;
-      this.qHeld = input.q;
-      this.eHeld = !!input.beam || !!input.beamHeld;
-      this.rHeld = !!input.sphere;
+      updateSelector(s, dt, { pick: input.selPick, move: input.selMove, confirm: input.selConfirm, cancel: input.selCancel, fEdge: fd && !this.edge.f });
+      this.edge.f = fd;
+      this.edge.q = input.q;
+      this.edge.e = !!input.beam || !!input.beamHeld;
+      this.edge.r = !!input.sphere;
       return;
     }
     s.time += dt;
     trackAim(s, input);
     s.hx.moving = input.x !== 0 || input.y !== 0;
     movePlayer(s, input, dt);
-    // B20 input buffer: a Q / E / R press refused only because a cast or a cooldown is about to end is retried for ABILITY_BUFFER seconds, then dropped. Sora's E is a hold/release charge, so it is never buffered.
-    const bf = this.buf;
-    bf.q = Math.max(0, bf.q - dt);
-    bf.e = Math.max(0, bf.e - dt);
-    bf.r = Math.max(0, bf.r - dt);
-    const ult = !!s.b22.ult.act; // B22: the ultimate owns the fighter's hands until it ends
-    const castQ = () =>
-      masteryLinkCast(s, () => {
-        s.b22.ctxSlot = 'q';
-        const ok = !ult && activateQ(s);
-        s.b22.ctxSlot = null;
-        if (ok) onCast(s, 'q');
-        return ok;
-      });
-    if (input.q && !this.qHeld) {
-      if (!castQ()) bf.q = ABILITY_BUFFER;
-      else bf.q = 0;
-    } else if (bf.q > 0 && castQ()) bf.q = 0;
+    const edge = this.edge,
+      ult = pressQ(s, input, edge, dt);
     const fDown = !!(input.f || input.fHeld);
-    formShiftInput(s, input, fDown, this.fHeld);
-    formInput(s, fDown, this.fHeld); // the press edge counts too, so a tap shorter than one tick is never lost
-    const bufE = s.hero !== 'sora';
-    const castE = () =>
-      masteryLinkCast(s, () => {
-        const ok = !ult && startAbility(s, 'beam');
-        if (ok) onCast(s, 'e');
-        return ok;
-      });
-    const castR = () => {
-      if (ult) return false;
-      if (ultReady(s) && startUltimate(s)) return true;
-      return masteryLinkCast(s, () => {
-        const ok = startAbility(s, 'sphere');
-        if (ok) onCast(s, 'r');
-        return ok;
-      });
-    };
-    if (input.beam && !this.eHeld) {
-      if (!castE() && bufE) bf.e = ABILITY_BUFFER;
-      else bf.e = 0;
-    } else if (bf.e > 0 && bufE && castE()) bf.e = 0;
-    if (input.sphere && !this.rHeld) {
-      if (!castR()) bf.r = ABILITY_BUFFER;
-      else bf.r = 0;
-    } else if (bf.r > 0 && castR()) bf.r = 0;
-    this.qHeld = input.q;
-    this.fHeld = fDown;
-    this.eHeld = !!input.beam || !!input.beamHeld;
-    this.rHeld = !!input.sphere;
-    s.eHeld = !!input.beamHeld;
-    this.kc = stepV(s, input, this.kc, this.buf, dt);
-    const p = s.player;
-    p.qCooldown = Math.max(0, p.qCooldown - dt);
-    if (s.mods.regen > 0 && !s.run.noRegen) p.hp = Math.min(p.maxHp, p.hp + s.mods.regen * dt);
-    updateDrive(s, dt);
-    updateAbilities(s, dt);
-    if (s.hero !== 'kai') updateHero(s, dt);
-    updateFamiliar(s, dt);
+    formShiftInput(s, input, fDown, edge.f);
+    formInput(s, fDown, edge.f); // the press edge counts too, so a tap shorter than one tick is never lost
+    pressER(s, input, edge, ult);
+    endInput(s, input, edge, fDown, dt);
+    fighterTick(s, dt);
     updateDirector(s, this.rng, dt);
     moveEnemies(s, dt);
     updateLifts(s);
@@ -219,40 +231,47 @@ export class Simulation {
     if (s.phase !== 'running') return;
     if (s.odyssey) updateOdyssey(s, dt, this.rng);
     if (s.lf && (!s.odyssey || (s.odyssey.living && s.odyssey.stage === 'combat'))) updateLiving(s, dt);
-    collectPickups(s, dt, () => {
-      s.upgradeOffers = createOffer(s, this.rng);
-      offerLegendary(s);
-    });
+    collectPickups(s, dt, () => this.openLevel());
     if (s.phase === 'running' && s.bossReward > 0 && s.time >= s.rewardAt) {
       s.bossReward--;
-      s.phase = 'upgrade';
-      s.rewardPick = true;
-      s.upgradeOffers = createOffer(s, this.rng, true);
-      offerLegendary(s);
+      this.openLevel(true);
     }
     pruneDeadEntities(s);
     for (const fx of s.impacts) fx.ttl -= dt;
     s.impacts = s.impacts.filter(effect => effect.ttl > 0).slice(-RULES.maxFx);
   }
   chooseUpgrade(id: UpgradeId) {
-    const applied = this.asChooser(() => {
-      const ok = applyUpgrade(this.state, id);
-      if (ok) this.afterPick();
-      return ok;
-    });
-    if (applied) this.advanceQueue();
-    if (applied && this.state.phase === 'running' && this.state.player.xp >= this.state.player.nextXp) {
-      // Carry over surplus XP; schedule another legit choice rather than lose earned XP.
-      gainXp(this.state, 0.000001, () => {
-        this.state.upgradeOffers = createOffer(this.state, this.rng);
-      });
-    }
-    return applied;
+    return this.settle(() => applyUpgrade(this.state, id), true);
   }
-  /** B22: a normal pick may be followed by an earned branch choice or a boss-paid relic offer; either keeps the pause open. */
-  private afterPick() {
+  /** Every kind of pick ends the same way: a branch or relic the fighter is owed opens next, then the partner's turn, then any level the leftover XP already covers. */
+  private settle(pick: () => boolean, branch: boolean) {
+    const ok = this.asChooser(() => {
+      const done = pick();
+      if (done) this.afterPick(branch);
+      return done;
+    });
+    if (!ok) return false;
     const s = this.state;
-    if (dueBranch(s) && offerBranch(s)) {
+    if (s.party) this.advanceQueue();
+    else if (s.phase === 'running' && s.player.xp >= s.player.nextXp)
+      gainXp(s, 0.000001, () => this.openLevel());
+    return true;
+  }
+  /** Opens the level-up screen for the active fighter. With every card already taken there is nothing to ask, so the run goes straight on. */
+  private openLevel(boss = false) {
+    const s = this.state;
+    s.phase = 'upgrade';
+    s.rewardPick = boss;
+    s.upgradeOffers = createOffer(s, this.rng, boss);
+    if (offerLegendary(s) || s.upgradeOffers.length) return;
+    s.phase = 'running';
+    s.rewardPick = false;
+    this.afterPick(true);
+  }
+  /** B22: a pick may be followed by an earned branch choice or a boss-paid relic offer; either keeps the pause open. */
+  private afterPick(branch: boolean) {
+    const s = this.state;
+    if (branch && dueBranch(s) && offerBranch(s)) {
       s.phase = 'upgrade';
       s.upgradeOffers = [];
       return;
@@ -263,26 +282,23 @@ export class Simulation {
     }
   }
   chooseBranch(id: BranchId) {
-    const ok = this.asChooser(() => chooseBranch(this.state, id));
-    if (ok) {
-      if (this.state.party) this.advanceQueue();
-      else if (this.state.player.xp >= this.state.player.nextXp)
-        gainXp(this.state, 0.000001, () => {
-          this.state.upgradeOffers = createOffer(this.state, this.rng);
-          offerLegendary(this.state);
-        });
-    }
-    return ok;
+    return this.settle(() => chooseBranch(this.state, id), false);
   }
   chooseLegendary(id: LegendaryId) {
-    const ok = this.asChooser(() => chooseLegendary(this.state, id));
-    if (ok) this.advanceQueue();
-    return ok;
+    return this.settle(() => chooseLegendary(this.state, id), true);
   }
   chooseRelic(id: RelicId) {
-    const ok = this.asChooser(() => chooseRelic(this.state, id));
-    if (ok) this.advanceQueue();
-    return ok;
+    return this.settle(() => chooseRelic(this.state, id), false);
+  }
+  /** Settles the open offer for a fighter who is not answering: the first of whatever is on their screen. */
+  autoPick() {
+    const s = this.state;
+    if (s.phase !== 'upgrade') return false;
+    const o = this.view(() => ({ card: s.upgradeOffers[0], branch: s.b22.branchOffer?.a, relic: s.b22.relicOffer?.[0], legend: s.b22.legendOffer }));
+    if (o.branch) return this.chooseBranch(o.branch);
+    if (o.relic) return this.chooseRelic(o.relic);
+    if (o.card) return this.chooseUpgrade(o.card);
+    return !!o.legend && this.chooseLegendary(o.legend);
   }
   /** Co-op: pick / banish / reroll act on the fighter whose turn it is. */
   asChooser<T>(fn: () => T): T {
@@ -304,15 +320,18 @@ export class Simulation {
   private beginChoice(): void {
     const s = this.state,
       p = s.party;
-    if (!p || s.phase !== 'running' || !p.queue.length) return;
-    const i = p.queue.shift()!;
-    if (!standing(s, i) && p.slots[i].down.out) return this.beginChoice();
-    p.chooser = i;
-    inSlot(s, i, () => {
-      s.upgradeOffers = createOffer(s, this.rng, s.rewardPick);
-      offerLegendary(s);
+    if (!p || s.phase !== 'running') return;
+    if (!p.queue.length) queueSurplusLevels(s);
+    const turn = p.queue.shift();
+    if (!turn) return;
+    if (p.slots[turn.slot].down.out) return this.beginChoice();
+    const open = inSlot(s, turn.slot, () => {
+      if (turn.kind === 'relic') return offerRelic(s, this.rng);
+      this.openLevel(turn.kind === 'boss');
+      return (s.phase as GameState['phase']) === 'upgrade';
     });
-    s.phase = 'upgrade';
+    if (!open) return this.beginChoice();
+    p.chooser = turn.slot;
   }
   /** B22 Endless: opt in after a Classic victory, extract at a cycle milestone, or push on. */
   continueEndless() {
@@ -328,9 +347,7 @@ export class Simulation {
   debugLevelUp() {
     const s = this.state;
     if (s.phase !== 'running') return;
-    gainXp(s, (s.player.nextXp - s.player.xp) / s.mods.xp, () => {
-      s.upgradeOffers = createOffer(s, this.rng);
-    });
+    gainXp(s, (s.player.nextXp - s.player.xp) / s.mods.xp, () => this.openLevel());
   }
   /** B18 Reroll Module: redraw the current offer (never the same three when the pool allows). Only on the level-up screen, bounded by the run's charges. */
   reroll() {
@@ -349,7 +366,7 @@ export class Simulation {
   }
   private banishNow(id: UpgradeId) {
     const s = this.state;
-    if (s.phase !== 'upgrade' || s.run.banishesLeft <= 0 || !s.upgradeOffers.includes(id)) return false;
+    if (s.phase !== 'upgrade' || s.run.banishesLeft <= 0 || s.upgradeOffers.length < 2 || !s.upgradeOffers.includes(id)) return false;
     s.run.banishesLeft--;
     s.run.banished.push(id);
     const keep = s.upgradeOffers.filter(o => o !== id),
@@ -384,7 +401,6 @@ export class Simulation {
       P = s.party!;
     s.time += dt;
     P.shared.time = s.time;
-    const evStart = s.abilityEvents.length;
     for (let i = 0; i < P.slots.length; i++) {
       P.slots[i].input = inputs[i]; // the renderer animates each fighter from their own stored input
       if (!standing(s, i)) continue;
@@ -402,6 +418,7 @@ export class Simulation {
     updateEnemyShots(s, dt);
     updateArenaHazards(s);
     updateHazards(s, dt);
+    partyMagnet(s, dt);
     for (let i = 0; i < P.slots.length; i++) {
       if (!standing(s, i)) continue;
       swapTo(s, i);
@@ -411,18 +428,16 @@ export class Simulation {
       updateB22(s, dt, inputs[i], this.rng);
       updateContactDamage(s);
       if (s.phase !== 'running') break;
-      collectPickups(s, i === 0 ? dt : 0, () => undefined);
+      collectPickups(s, 0, () => undefined);
     }
     swapTo(s, 0);
-    void evStart;
     if (s.phase === 'running') resolveCoop(s, dt);
     if (s.phase === 'running' && s.odyssey) updateOdyssey(s, dt, this.rng);
     if (s.phase === 'running' && s.lf && (!s.odyssey || (s.odyssey.living && s.odyssey.stage === 'combat'))) updateLiving(s, dt);
     if (s.phase !== 'running') return;
     if (s.bossReward > 0 && s.time >= s.rewardAt) {
       s.bossReward--;
-      s.rewardPick = true;
-      for (let i = 0; i < P.slots.length; i++) if (!P.slots[i].down.out) P.queue.push(i);
+      queueTurns(s, 'boss');
     }
     pruneDeadEntities(s);
     if (s.phase === 'running' && P.queue.length) this.beginChoice();
@@ -431,36 +446,15 @@ export class Simulation {
   }
   /** The solo per-fighter pass, run once per standing fighter with that fighter swapped in. Forms start instantly in co-op (no world freeze); the timed team sync is handled by Resonance. */
   private playerPhase(s: GameState, dt: number, input: InputState, slot: Slot) {
-    const edge = slot.edge,
-      bf = edge.buf;
-    {
-      const f = s.player.form,
-        id = formRecordId(s.hero, f);
-      if (f && !s.run.formsUsed.includes(id)) s.run.formsUsed.push(id);
-    }
+    recordForm(s);
     trackAim(s, input);
     s.hx.moving = input.x !== 0 || input.y !== 0;
     movePlayer(s, input, dt);
-    bf.q = Math.max(0, bf.q - dt);
-    bf.e = Math.max(0, bf.e - dt);
-    bf.r = Math.max(0, bf.r - dt);
-    const ult = !!s.b22.ult.act;
-    const castQ = () =>
-      masteryLinkCast(s, () => {
-        s.b22.ctxSlot = 'q';
-        const ok = !ult && activateQ(s);
-        s.b22.ctxSlot = null;
-        if (ok) onCast(s, 'q');
-        return ok;
-      });
-    if (input.q && !edge.q) {
-      if (!castQ()) bf.q = ABILITY_BUFFER;
-      else bf.q = 0;
-    } else if (bf.q > 0 && castQ()) bf.q = 0;
+    const edge = slot.edge,
+      ult = pressQ(s, input, edge, dt);
     const fDown = !!(input.f || input.fHeld);
-    const wasF = edge.f;
-    formShiftInput(s, input, fDown, wasF);
-    formInput(s, fDown, wasF);
+    formShiftInput(s, input, fDown, edge.f);
+    formInput(s, fDown, edge.f);
     if (s.selector.open) {
       activateForm(s);
       s.selector.open = false;
@@ -475,49 +469,8 @@ export class Simulation {
       slot.formAt = s.time;
       s.b22.ev.push({ id: s.b22.evId++, kind: 'form_instant', x: s.player.x, y: s.player.y });
     }
-    const bufE = s.hero !== 'sora';
-    const castE = () =>
-      masteryLinkCast(s, () => {
-        const ok = !ult && startAbility(s, 'beam');
-        if (ok) {
-          onCast(s, 'e');
-          slot.aimAtE = { x: s.player.aimX, y: s.player.aimY, t: s.time };
-        }
-        return ok;
-      });
-    const castR = () => {
-      if (ult) return false;
-      if (ultReady(s) && startUltimate(s)) return true;
-      return masteryLinkCast(s, () => {
-        const ok = startAbility(s, 'sphere');
-        if (ok) onCast(s, 'r');
-        return ok;
-      });
-    };
-    if (input.beam && !edge.e) {
-      if (!castE() && bufE) bf.e = ABILITY_BUFFER;
-      else bf.e = 0;
-    } else if (bf.e > 0 && bufE && castE()) bf.e = 0;
-    if (input.sphere && !edge.r) {
-      if (!castR()) bf.r = ABILITY_BUFFER;
-      else bf.r = 0;
-    } else if (bf.r > 0 && castR()) bf.r = 0;
-    edge.q = input.q;
-    edge.f = fDown;
-    edge.e = !!input.beam || !!input.beamHeld;
-    edge.r = !!input.sphere;
-    s.eHeld = !!input.beamHeld;
-    {
-      const k = stepV(s, input, { sig: !!edge.sig, od: !!edge.od }, bf, dt);
-      edge.sig = k.sig;
-      edge.od = k.od;
-    }
-    const p = s.player;
-    p.qCooldown = Math.max(0, p.qCooldown - dt);
-    if (s.mods.regen > 0 && !s.run.noRegen) p.hp = Math.min(p.maxHp, p.hp + s.mods.regen * dt);
-    updateDrive(s, dt);
-    updateAbilities(s, dt);
-    if (s.hero !== 'kai') updateHero(s, dt);
-    updateFamiliar(s, dt);
+    pressER(s, input, edge, ult, () => (slot.aimAtE = { x: s.player.aimX, y: s.player.aimY, t: s.time }));
+    endInput(s, input, edge, fDown, dt);
+    fighterTick(s, dt);
   }
 }

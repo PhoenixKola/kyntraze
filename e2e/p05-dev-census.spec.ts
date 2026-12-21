@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { join } from 'node:path';
 import { report, shotDir } from './p05-run';
 /** P05 screen census: one still per reachable top-level screen and overlay, at each target viewport. P05_TAG names the set (before / after); P05_VP limits the viewports (e.g. "1280x720,640x360"). Fresh isolated browser profile: no owner save is read or written. */
@@ -7,8 +7,6 @@ const ALL: [number, number][] = [[1920, 1080], [1280, 720], [960, 540], [854, 48
 const VPS = process.env.P05_VP ? process.env.P05_VP.split(',').map(s => s.split('x').map(Number) as [number, number]) : ALL;
 const HOME: Record<string, string> = { rush: 'nexus-hub', tactics: 'tx-menu', legends: 'lg-title', convergence: 'cv-menu', beasts: 'bs-home', arena: 'ar-home' };
 const BACK: Record<string, string | null> = { rush: 'nexus-back', tactics: 'tx-back', legends: null, convergence: 'cv-back', beasts: 'bs-exit', arena: 'ar-back' };
-type Hook = { goto: (s: string, a: string) => Promise<void>; openBonds: () => void };
-declare global { interface Window { __nexus?: Hook } }
 
 for (const [w, h] of VPS) test(`census ${w}x${h}`, async ({ page }) => {
   test.setTimeout(600_000); await page.setViewportSize({ width: w, height: h });

@@ -3,7 +3,6 @@ import type { Enemy, GameState } from './GameState';
 import type { Slot } from '../b22/branches';
 import { RELIC_RULES } from '../b22/relics';
 import { b22Emit, bump } from '../b22/state';
-import { isBoss } from '../content/enemies';
 import { activeForm } from './B22Mastery';
 import { onHitLogged, onNeedleHit, slotOfAct } from './BranchSystem';
 import { chargeUltimate } from './UltimateSystem';
@@ -46,5 +45,4 @@ export function b22PostDamage(s: GameState, e: Enemy, dmg: number, o?: HitOpts):
   if (s.mastery) masteryOnHit(s, e, dmg, masterySlot(s, o?.slot === 'none', slot), o);
   onHitLogged(s, e, dmg, slot);
   if (o?.proj && s.hero === 'sora' && !slot) onNeedleHit(s, e, dmg);
-  void isBoss;
 }

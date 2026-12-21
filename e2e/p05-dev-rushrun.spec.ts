@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { shotDir } from './p05-run';
 /** P05 M5: Rush in-run screens (HUD, level-up, pause, results) captured from a real run at normal speed. The defeat is forced through the labelled QA hook only to reach the results screen. */
 type W = { __KYNT_QA__?: { sim: () => { spawnTimer: number; player: Record<string, number>; enemies: unknown[]; nextId: number } } };

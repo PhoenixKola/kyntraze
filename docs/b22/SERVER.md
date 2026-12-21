@@ -31,7 +31,10 @@ nginx: `proxy_pass http://127.0.0.1:2567; proxy_http_version 1.1; proxy_set_head
 Clients send input and choices only (`src/net/protocol.ts`: strict parser, 2 KB cap, numeric ranges, enums). Damage, health, XP, offers, results and RNG are server-side. Per-socket rate limit (140 msg/s, burst 200). Reconnect tokens are random 24-byte values bound to a slot. Wrong protocol version is refused with "Update required". No secrets ship in the client. Logs contain no IPs or emails; the leaderboard stores only the display names players typed.
 
 ## Storage / backup
-`KYNT_DATA` is one JSON file written atomically (tmp + rename). Back it up by copying it. Retention: capped at 5000 entries (lowest scores evicted). Results are recorded once per run id (reconnects and restarts cannot double-record).
+`KYNT_DATA` is one JSON file written atomically (tmp + rename). Back it up by copying it. Retention: capped at 5000 entries (lowest scores evicted). If the file cannot be read at start (cut off or hand-edited badly), the server first copies it to `<path>.corrupt-<time>` and then starts an empty board; if even the copy fails, it leaves the file alone and keeps results in memory only. Results are recorded once per run id (reconnects and restarts cannot double-record).
+
+## Stopping and restarting
+On SIGTERM or SIGINT (what Render sends on a redeploy) every player in every game is told "The server is restarting for an update", then the process ends a second later. Running games are lost: rooms live in memory. If the port is already taken the process prints why and exits with code 1.
 
 ## Desktop (Electron)
 The packaged app allows exactly one configured server: set it in the Online lobby (stored in `userData/b22-net.json`) or via `KYNT_SERVER_URL`. Only `wss://host` (or `ws://` to loopback) is accepted; CSP `connect-src` and the request filter are widened for that single origin and nothing else. Offline solo play requests no network.
@@ -54,7 +57,7 @@ Clock: 30 s per decision (45 s for the opening hand). A timeout passes, declines
 
 Limits: frames above 8 KB are refused, one token bucket per connection, a per-address connection cap, a per-address lockout after repeated wrong join codes, a maximum number of rooms, a hello timeout, a room reaper and expiring opaque reconnect tokens. Results are a local, unranked note on each client; there is no account, ranking, chat or storage on the server.
 
-Known limits: one server process (rooms are memory only and vanish on restart), no spectators, no matchmaking beyond a shared code, no text or voice chat, and the free-tier sleep caveats above apply. Not load-tested beyond the unit and two-browser tests.
+Known limits: one server process (rooms are memory only and vanish on restart, see "Stopping and restarting"), no spectators, no matchmaking beyond a shared code, no text or voice chat, and the free-tier sleep caveats above apply. Not load-tested beyond the unit and two-browser tests.
 
 
 ## Fracture Convergence online tables (B60)

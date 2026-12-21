@@ -5,7 +5,6 @@
 import type Phaser from 'phaser';
 import type { AbilityEvent, GameState, VexField } from '../../../sim/GameState';
 import { VEX } from '../../../content/heroKits';
-import { VEX2_Q } from '../../../content/vexCombat';
 import { ImpactDirector } from '../impactDirector';
 import { DEPTH, ELL, TeStage, clamp01, easeOut, hash } from './stage';
 import { vexShapes as S } from './vexShapes';
@@ -181,7 +180,7 @@ export class VexVfx {
         this.director.request('heavy', red); st.shake(0.0024, red); break;
       }
       case 'parry_guard': st.fx('b_halo', p.x + s.b22.vex.guardDir.x * 34, p.y + BODY - 16, { w: 30, w1: 34, sy: 2, life: 0.16, rot: ang(s.b22.vex.guardDir.x, s.b22.vex.guardDir.y) + Math.PI, a: 0.45 }); break;   // softened, never a counter
-      case 'reversal_shift': { const a = s.hx.act; st.fx('b_seam', p.x, p.y + BODY - 14, { w: 20, w1: 70, sy: 1, life: 0.2, rot: Math.PI / 2, add: false, a: 0.85 }); st.fx('b_seam', p.x, p.y + BODY - 14, { w: 20, w1: 70, life: 0.2, rot: Math.PI / 2, a: n ? 1 : 0.6 }); void a; break; }
+      case 'reversal_shift': { st.fx('b_seam', p.x, p.y + BODY - 14, { w: 20, w1: 70, sy: 1, life: 0.2, rot: Math.PI / 2, add: false, a: 0.85 }); st.fx('b_seam', p.x, p.y + BODY - 14, { w: 20, w1: 70, life: 0.2, rot: Math.PI / 2, a: n ? 1 : 0.6 }); break; }
       case 'reversal_blink': {   // a paired dark-glass fracture at the real arrival; the departure seam closes
         const a = s.hx.act; if (a?.act === 'rift_reversal') st.fx('b_seam', a.sx, a.sy + BODY - 14, { w: 70, w1: 10, life: 0.22, rot: Math.PI / 2, add: false, a: 0.8 });
         st.fx('b_mirror', e.x, e.y + BODY - 14, { w: 40, w1: 70, life: 0.22, rot: -Math.PI / 2, add: false, a: 0.7 }); st.fx('b_seam', e.x, e.y + BODY - 14, { w: 70, w1: 20, life: 0.22, rot: Math.PI / 2, a: 0.9 }); break;
@@ -271,10 +270,10 @@ export class VexVfx {
       }
       // ---- R
       case 'vex_r_erupt': {   // explosions rise vertically from the real ground point at the real radius; the final seal is larger and heavier
-        const last = (n & 32) !== 0, hits = (n >> 8) & 63, fld = (s.hx.vf ?? []).find(q => q.k === 'seal'), R = S.sealR(last ? 1 : 0, last ? 2 : 3, s.mods.sphereRadius);
+        const last = (n & 32) !== 0, hits = (n >> 8) & 63, R = S.sealR(last ? 1 : 0, last ? 2 : 3, s.mods.sphereRadius);
         st.fx('f1_pillar', e.x, e.y + GY, { w: R * (last ? 0.8 : 0.6), w1: R * (last ? 0.95 : 0.7), life: 0.45, oy: 0.95, a: 1 }); st.fx('f1_seal', e.x, e.y + GY, { w: R * 1.4, w1: R * 2.05, life: 0.35, ground: true, a: 0.8 });
         if (!red) st.fx('f1_shards', e.x, e.y + BODY - 20, { w: R * 0.5, w1: R * 1.1, life: 0.3, rot: -Math.PI / 2 + (hash(e.id) - 0.5), a: 0.9 });
-        if (hits) { this.director.request(last ? 'finisher' : 'heavy', red); st.shake(last ? 0.0042 : 0.0016, red); } void fld; break;
+        if (hits) { this.director.request(last ? 'finisher' : 'heavy', red); st.shake(last ? 0.0042 : 0.0016, red); } break;
       }
       case 'vex_r_cast': if (f === 2) st.fx('f2_domain', p.x, p.y + GY, { w: 40, w1: S.domainR(s.mods.sphereRadius) * 2.12, life: 0.4, ground: true, add: false, a: 0.7 }); break;
       case 'vex_r_tick': { this.cut(2, e.x, e.y + BODY, -0.7 + (n & 3) * 0.5, 64, 0.18); st.fx('b_burst', e.x, e.y + BODY, { w: 20, w1: 46, life: 0.16, rot: hash(e.id) * 3, a: 0.7, tint: HOT[2] }); break; }   // only the selected targets
@@ -305,7 +304,6 @@ export class VexVfx {
       case 'vex_v_fizzle': case 'vex_v_miss': st.fx(f === 2 ? 'f2_distort' : 'f1_shards', e.x, e.y + BODY, { w: 30, w1: 50, life: 0.3, add: false, a: 0.4 }); break;
       default: break;
     }
-    void VEX2_Q;
   }
   clear() { this.st.clear(); this.beams = []; }
   destroy() { this.st.destroy(); }

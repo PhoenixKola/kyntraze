@@ -139,7 +139,7 @@ test('fresh story: real commands and timing, reward, camp, shop, rest, reload, d
 test('mature save: a file saved before Astra joins loads in a fresh browser and plays on with real commands', async ({ browser }) => {
   test.setTimeout(3_000_000); const dir = `${p04RunDir()}/tx-flows`; mkdirSync(dir, { recursive: true }); const file = `${dir}/mature-save.json`;
   const STEP = await (async () => { const a = await browser.newContext({ viewport: { width: 1280, height: 720 } }); const page = await a.newPage(); await page.goto('/?qa=1');
-    const idx = await page.evaluate(async () => { const { STEPS } = await import(/* @vite-ignore */ '/src/tactics/campaign/steps.ts'); return (STEPS as { id: string }[]).findIndex(s => s.id === 'astra_join'); });
+    const idx = await page.evaluate(async () => { const { STEPS } = await import(/* @vite-ignore */ '/src/tactics/campaign/steps.ts'); return STEPS.findIndex(s => s.id === 'astra_join'); });
     // fast-forward a fresh story to the step where Astra joins (fights shortened; this half only builds the save)
     await page.getByTestId('tactics-button').click(); await page.evaluate(k => { localStorage.removeItem(k); localStorage.removeItem(`${k}.bak`); }, SAVE); await title(page);
     await page.getByTestId('tx-newgame').click(); await page.getByTestId('tx-opt-timing').click(); await page.getByTestId('tx-opt-timing-auto').click(); await page.getByTestId('tx-new-confirm').click();

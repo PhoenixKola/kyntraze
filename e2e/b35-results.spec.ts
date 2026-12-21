@@ -2,7 +2,6 @@ import { test, expect, type Page } from '@playwright/test';
 // B35: redesigned WIN and DEFEAT Results at short viewports. Uses the isolated ?qa=1 save.
 type S = { player: Record<string, number>; time: number; kills: number; spawnTimer: number; enemies: Record<string, unknown>[]; nextId: number };
 type Q = { sim: () => S; encounter: (k: string) => void; killBoss: (k: string) => void };
-const q = (page: Page) => page.evaluate(() => Boolean((window as unknown as { __KYNT_QA__?: Q }).__KYNT_QA__));
 const SHOTS = 'test-results/b35';
 const start = async (page: Page, w: number, h: number) => {
   await page.setViewportSize({ width: w, height: h }); await page.goto('/?seed=71&qa=1'); await page.evaluate(() => localStorage.removeItem('kyntraze-b00-v1-qa')); await page.goto('/?seed=71&qa=1');

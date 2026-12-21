@@ -221,20 +221,20 @@ function severE(s: GameState): boolean {
   addField(s, 'sever', { x: p.x, y: p.y, dmg: p.qDamage * E.mul * fm(s) * s.mods.beamDamage, form: 2, od: p.odT > 0 ? 1 : 0, tier: threatened(s) ? 1 : 0, r: w, d: [p.x + dir.x * len, p.y + dir.y * len, 0, extra] });   // d: lane end x, y, pulses done, extra pulses
   emit(s, 'vex_e_warn', p.x, p.y, Math.round(w) | odBit(s), p.x + dir.x * len, p.y + dir.y * len); return true;
 }
-function laneHit(s: GameState, f: VexField, mul: number, widen: number, cap: number, slot: Slot, tag: number) {
+function laneHit(s: GameState, f: VexField, mul: number, widen: number, cap: number, slot: Slot) {
   let hits = 0; const x1 = f.d[0], y1 = f.d[1];
   for (const e of s.enemies.filter(alive).sort(byDistId(f.x, f.y))) {
     if (hits >= cap) break; const sd = segDist(e.x, e.y, f.x, f.y, x1, y1); if (sd.d > (f.r * widen) / 2 + e.radius) continue;
     const times = f.hit.filter(id => id === e.id).length; if (times >= 2) continue;   // a lane hurts each enemy at most twice (cut and reconnect)
     damageEnemy(s, e, f.dmg * mul, { area: true, slot }); f.hit.push(e.id); hits++; if (!fixed(e)) e.stagger = Math.max(e.stagger, 0.3);
   }
-  void tag; return hits;
+  return hits;
 }
 function updateSever(s: GameState, f: VexField, dt: number): boolean {
   const E = VEX2_E, before = f.t; f.t += dt;
-  if (before < E.warn && f.t >= E.warn) { const n = laneHit(s, f, 1, 1, E.cap, 'e', 0); emit(s, 'vex_e_cut', f.x, f.y, (Math.min(n, 63) << 8) | 4 | (f.od ? VEX_OD.bit : 0), f.d[0], f.d[1]); if (f.tier) threatEvidence(s, n); b22Emit(s.b22, 'sever', f.x, f.y, { x2: f.d[0], y2: f.d[1] }); }
+  if (before < E.warn && f.t >= E.warn) { const n = laneHit(s, f, 1, 1, E.cap, 'e'); emit(s, 'vex_e_cut', f.x, f.y, (Math.min(n, 63) << 8) | 4 | (f.od ? VEX_OD.bit : 0), f.d[0], f.d[1]); if (f.tier) threatEvidence(s, n); b22Emit(s.b22, 'sever', f.x, f.y, { x2: f.d[0], y2: f.d[1] }); }
   const k = f.d[2]; if (k <= f.d[3] && f.t >= E.warn + E.shockGap * (k + 1)) {
-    f.d[2] = k + 1; const n = laneHit(s, f, k === 0 ? E.shockMul / 1 : E.extraMul * 2, k === 0 ? 1.4 : 1.2, E.cap, 'e', 1); emit(s, 'vex_e_shock', f.x, f.y, (Math.min(n, 63) << 8) | (k === 0 ? 1 : 0) | (f.od ? VEX_OD.bit : 0), f.d[0], f.d[1]);
+    f.d[2] = k + 1; const n = laneHit(s, f, k === 0 ? E.shockMul : E.extraMul * 2, k === 0 ? 1.4 : 1.2, E.cap, 'e'); emit(s, 'vex_e_shock', f.x, f.y, (Math.min(n, 63) << 8) | (k === 0 ? 1 : 0) | (f.od ? VEX_OD.bit : 0), f.d[0], f.d[1]);
   }
   return f.d[2] > f.d[3] && f.t >= E.warn + E.shockGap * (f.d[3] + 1) + 0.15;
 }
@@ -469,4 +469,3 @@ export function vexCombatInput(s: GameState, input: InputState, prev: { sig: boo
   if (odDown && !prev.od) startVexOverdrive(s);
   return { sig: sigDown, od: odDown };
 }
-void VEX2_V;

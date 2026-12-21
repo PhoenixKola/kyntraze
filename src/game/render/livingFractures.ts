@@ -1,7 +1,7 @@
 /** B31B Living Fractures world layer: draws every event from the authoritative `state.lf` (a pure read; nothing here decides anything). Generated art lives in one atlas ('lf') plus six mark icons; rings, progress arcs, zones and prompts are drawn on top so dangerous / interactive areas stay distinct from decoration. Works identically on the local sim and the online client's snapshot copy. */
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
-import { ARENA_LF, BARGAINS, BLESSINGS, ELITE_COPY, LF_RULES as F, LF_TERMINAL, type LfEvent } from '../../b31/fractures';
+import { ARENA_LF, BARGAINS, BLESSINGS, LF_RULES as F, LF_TERMINAL, type LfEvent } from '../../b31/fractures';
 import { PLAYER_FOOT_DY } from '../../content/enemies';
 
 export const LF_ATLAS = 'lf';
@@ -121,7 +121,6 @@ export class LfLayer {
         }
       }
       if (dead) { const u = 1 - fade; if (won) { g.lineStyle(5, 0xfff0a8, fade); g.strokeCircle(e.x, e.y, 40 + u * 220); } else { v.main?.setTint(0x777788); } }
-      void ELITE_COPY;
     }
     for (const [id, v] of this.vis) if (!live.has(id)) { this.kill(v); this.vis.delete(id); }
   }

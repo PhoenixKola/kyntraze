@@ -13,7 +13,7 @@ describe('co-op offers are read from the choosing fighter', () => {
   });
   it('both fighters levelling together are asked one after the other, each from their own offer, with no stuck state', () => {
     const q = quiet({ hero: 'kai', arena: 'gloam', hp: 1e6, seed: 8 }); q.sim.joinPartner({ ...NO_CONFIG, hero: 'sora' }); const s = q.s, party = s.party!;
-    const idle = { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }; coopGainXp(s, s.player.nextXp); q.sim.step(1 / 60, idle, idle); expect(s.phase).toBe('upgrade'); expect(party.chooser).toBe(0); expect(party.queue).toEqual([1]);
+    const idle = { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false }; s.player.nextXp = inSlot(s, 1, () => s.player).nextXp = 5; coopGainXp(s, 5); q.sim.step(1 / 60, idle, idle); expect(s.phase).toBe('upgrade'); expect(party.chooser).toBe(0); expect(party.queue).toEqual([{ slot: 1, kind: 'level' }]);
     const first = q.sim.view(() => [...s.upgradeOffers]); expect(first.length).toBeGreaterThan(0);
     expect(q.sim.chooseUpgrade(first[0])).toBe(true);
     if (s.phase === 'upgrade' && party.chooser === 0) { /* an earned branch / legend offer keeps the same fighter choosing */ }

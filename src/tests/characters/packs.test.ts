@@ -48,7 +48,7 @@ describe.runIf(existsSync(INDEX))('P06 load packs: shipped packs agree with the 
       if (!existsSync(src) || createHash('sha1').update(readFileSync(src)).digest('hex').slice(0, 16) !== lock[name]?.[u]) stale.push(u);
     }
     expect(stale).toEqual([]);
-  });
+  }, 180_000);
   it('the shipped index passes the runtime validation for every file (P07 M1)', () => {
     const look = parsePackIndex(index), missing: string[] = [];
     for (const p of Object.values(index.packs)) for (const f of Object.keys(p.entries)) if (!look(p.dir + f)) missing.push(p.dir + f);

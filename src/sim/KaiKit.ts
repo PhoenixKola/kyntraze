@@ -182,12 +182,12 @@ function updatePillars(s: GameState, k: KaiKit) {
 
 /** Sunfall Crucible: a committed zone that outlives the cast, drawing non-bosses gently inward, pulsing, then erupting once. */
 function castCrucible(s: GameState, c: Cast) {
-  const k = kitOf(s), p = s.player;
+  const k = kitOf(s);
   if (!c.released && c.t >= CRUCIBLE.windup - 1e-9) {
     c.released = true; const echo = Math.min(2, s.mods.sphereEcho), r = CRUCIBLE.radius * s.mods.sphereRadius;
     k.crucible = { id: s.nextId++, x: c.tx, y: c.ty, t: 0, life: CRUCIBLE.life, r, pulse: 0, pulses: CRUCIBLE.pulses + echo, dmg: CRUCIBLE.pulseDamage * s.mods.sphereDamage * s.mods.formPower, finalDmg: CRUCIBLE.finalDamage * s.mods.sphereDamage * s.mods.formPower * (1 + 0.15 * echo), finalR: r * CRUCIBLE.finalRadiusMul, done: false };
   }
-  if (c.t >= c.dur - 1e-9) { void p; s.cast = null; }
+  if (c.t >= c.dur - 1e-9) { s.cast = null; }
 }
 function updateCrucible(s: GameState, k: KaiKit, dt: number) {
   const z = k.crucible; if (!z) return; z.t += dt;

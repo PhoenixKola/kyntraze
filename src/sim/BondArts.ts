@@ -70,7 +70,7 @@ export function registerBondArts() {
   }
   // ---- Guardian -----------------------------------------------------------------------------------------------------------------------------
   registerArtStyle(A('guardian_guard'), { len: 0.22, approach: (f, p, _ux, _uy, _d, dt) => chase(f, p.x, p.y - 12, 10, 700, dt),
-    strike(s, f, def) { const a = art(def); f.bw = s.time + 3.2; addFx(f, s.time, s.player.x, s.player.y, 4); emit(s, 'fam_hit', s.player.x, s.player.y, 4); void a; } });
+    strike(s, f) { f.bw = s.time + 3.2; addFx(f, s.time, s.player.x, s.player.y, 4); emit(s, 'fam_hit', s.player.x, s.player.y, 4); } });
   registerArtStyle(A('guardian_pulse'), { len: 0.22, approach: (f, p, ux, uy, d, dt) => chase(f, p.x + ux * Math.min(d * 0.55, 120), p.y + uy * Math.min(d * 0.55, 120), 8, 700, dt),
     strike(s, f, def) {
       const a = art(def), base = baseDamage(s) * a.mul; let n = 0;

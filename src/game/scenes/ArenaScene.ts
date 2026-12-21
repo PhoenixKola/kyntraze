@@ -453,15 +453,13 @@ export class ArenaScene extends Phaser.Scene {
         this.pview ??= blankPartnerView(s.seed, s.arenaId);
         const dt = (simDelta === 0 && s.phase === 'running' ? 0 : delta) / 1000,
           pv = partnerView(s, this.pview, np, dt),
-          pr = this.partnerRenderer,
-          sp = pv.view.player.speed || 1;
+          pr = this.partnerRenderer;
         pr.sync(
           pv.view,
           { x: pv.moveX * (pv.moveX || pv.moveY ? 1 : 0), y: pv.moveY, dash: false, q: false, f: false, beam: false, sphere: false },
           dt * 1000,
           this.reduced,
         );
-        void sp;
         const q = pr.debugPose(),
           k = formKey(pv.view.hero, pv.view.player.form);
         this.presentation.partner(q.x, q.y, k ? RING_TINT[k] : 0xbff4ff, true, np.down.downed);

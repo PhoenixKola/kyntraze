@@ -2,13 +2,14 @@
  * has its own protocol, rooms, tokens, caps and health. Plain ws:// is for localhost or a TLS-terminating reverse proxy; a public endpoint must be
  * wss://. Rooms live in memory only: a server restart ends every table. No accounts, no ranked ladder, no rewards. */
 import { guard, ROOM_FAULT } from '../guard';
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { RULES } from '../../convergence/core/match';
 import { TOURNAMENT_VERSION, type ArenaKey } from '../../convergence/core/tournament';
 import { AI_VERSION, type Difficulty } from '../../convergence/core/ai';
 import { CLOCK_DEFAULT, CV_PATH, CV_PROTOCOL, MAX_FRAME, MAX_HUMANS, contentHash, parseClient, type ClientMsg, type ClockCfg, type RoomInfo, type ServerMsg, type Slot } from '../../convergence/net/protocol';
-import { attachWs, type WsConn } from '../ws';
+import { attachWs } from '../ws';
+import { createConnections, createGuessLock, jsonHeaders, newCode, newId, newSeatToken, originRule, refuse, type Client as BaseClient } from '../lobby';
 import { OnlineGame } from './game';
 
 export interface ConvergenceOpts {
@@ -21,13 +22,11 @@ class Room {
   arena: ArenaKey = 'aether'; difficulty: Difficulty = 'adept';
   constructor(readonly code: string, now: number) { this.touched = now; }
 }
-interface Client { c: WsConn; ip: string; hello: boolean; name: string; bucket: number; last: number; strikes: number; at: { room: Room; idx: number } | null; open: boolean }
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+interface Client extends BaseClient { at: { room: Room; idx: number } | null }
 const MIN_HUMANS = 2;
 
 export function createConvergence(o: ConvergenceOpts = {}) {
-  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: number }>(), conns = new Set<Client>(), perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(), started = now();
+  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; idx: number }>(), started = now();
   const secret = o.secret ?? randomBytes(32).toString('hex'), enabled = o.enabled !== false;
   const cfg = {
     maxRooms: o.maxRooms ?? 40,
@@ -44,12 +43,18 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     guessLock: o.guessLockMs ?? 120_000,
     hello: o.helloMs ?? 10_000,
     tick: o.tickMs ?? 500,
-    buffered: o.maxBuffered ?? 1_000_000,
+    maxBuffered: o.maxBuffered ?? 1_000_000,
   };
-  const explicit = (o.origins ?? []).filter(Boolean);
-  const originOk = (origin: string | undefined) => origin === undefined || origin === 'app://kyntraze' || (explicit.length ? explicit.includes(origin) : origin !== 'null');
-
-  const send = (cl: Client | null, m: ServerMsg) => { if (!cl?.open) return; if (cl.c.buffered > cfg.buffered) { cl.open = false; cl.c.close(1013); return; } cl.c.send(JSON.stringify(m)); };
+  const originOk = originRule(o.origins), guesses = createGuessLock({ fails: cfg.guessFails, windowMs: cfg.guessWindow, lockMs: cfg.guessLock, now });
+  const net = createConnections<ClientMsg, Client>({
+    ...cfg, trustProxy: o.trustProxy, now, parse: parseClient, extra: () => ({ at: null }), message: (cl, m) => handle(cl, m),
+    closed: cl => {
+      const me = cl.at; if (!me) return; const h = me.room.humans[me.idx]; if (!h || h.conn !== cl) return;
+      h.conn = null; h.gone = now(); if (me.room.state === 'playing') me.room.game?.disconnect(me.idx); else if (me.idx === me.room.host) me.room.host = hostFor(me.room);
+      pushRoom(me.room);
+    },
+  });
+  const send = (cl: Client | null, m: ServerMsg) => { net.send(cl, m); };
   const err = (cl: Client, code: Extract<ServerMsg, { t: 'error' }>['code'], msg: string) => send(cl, { t: 'error', code, msg });
   const connected = (room: Room) => room.humans.map((h, i) => (h?.conn ? i : -1)).filter(i => i >= 0);
   const count = (room: Room) => room.humans.filter(Boolean).length;
@@ -58,7 +63,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     code: room.code, state: room.state, you, host: room.host, arena: room.arena, difficulty: room.difficulty, humans: count(room), canStart: you === room.host && canStart(room),
     slots: room.humans.map((h, i): Slot => (h ? { kind: 'human', name: h.name, connected: !!h.conn, ready: i === room.host ? true : h.ready, host: i === room.host } : { kind: 'bot', name: 'AI Conductor', connected: true, ready: true, host: false })),
   });
-  const newToken = (room: Room, idx: number) => { const h = room.humans[idx]!; tokens.delete(h.token); h.token = randomBytes(24).toString('hex'); h.tokenAt = now(); tokens.set(h.token, { room, idx }); };
+  const newToken = (room: Room, idx: number) => { const h = room.humans[idx]!; tokens.delete(h.token); h.token = newSeatToken(); h.tokenAt = now(); tokens.set(h.token, { room, idx }); };
   const pushRoom = (room: Room, tokenFor?: number) => { room.touched = now(); room.humans.forEach((h, i) => { if (h?.conn) send(h.conn, { t: 'room', room: info(room, i), ...(tokenFor === i ? { token: h.token } : {}) }); }); };
   const drop = (room: Room) => { for (const h of room.humans) if (h) { tokens.delete(h.token); if (h.conn) { h.conn.at = null; h.conn.c.close(1000); } } rooms.delete(room.code); };
   const hostFor = (room: Room) => { const on = connected(room); if (on.length) return on[0]; const any = room.humans.findIndex(Boolean); return any < 0 ? 0 : any; };
@@ -77,9 +82,6 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     if (room.state === 'playing' && room.game && !room.game.end) { room.game.leave(idx); removeHuman(room, idx); if (!count(room)) { rooms.delete(room.code); return; } pushRoom(room); return; }
     removeHuman(room, idx); if (!count(room)) { rooms.delete(room.code); return; } for (const h of room.humans) if (h && room.state === 'lobby') h.ready = false; pushRoom(room);
   };
-  const guessBlocked = (ip: string) => { const g = guesses.get(ip); return !!g && g.lockedUntil > now(); };
-  const noteGuess = (ip: string) => { const t = now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < cfg.guessWindow); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
-
   const handle = (cl: Client, m: ClientMsg) => {
     if (m.t === 'ping') { send(cl, { t: 'pong', n: m.n }); return; }
     if (!cl.hello) {
@@ -95,17 +97,17 @@ export function createConvergence(o: ConvergenceOpts = {}) {
         if (found.room.state === 'lobby' || found.room.state === 'over') found.room.host = found.room.humans[found.room.host]?.conn ? found.room.host : hostFor(found.room);
         pushRoom(found.room, found.idx); if (found.room.state === 'playing') found.room.game?.connect(found.idx); return;
       }
-      send(cl, { t: 'welcome', v: CV_PROTOCOL, hash: contentHash(), id: randomBytes(4).toString('hex'), serverTime: now() }); return;
+      send(cl, { t: 'welcome', v: CV_PROTOCOL, hash: contentHash(), id: newId(), serverTime: now() }); return;
     }
     if (m.t === 'hello') { err(cl, 'bad_state', 'already connected'); return; }
     switch (m.t) {
       case 'create': {
         if (cl.at) { err(cl, 'bad_state', 'leave your table first'); return; } if (rooms.size >= cfg.maxRooms) { err(cl, 'server_full', 'No free tables right now. Try again in a few minutes.'); return; }
-        let code = newCode(); while (rooms.has(code)) code = newCode(); const room = new Room(code, now()); room.arena = m.arena; room.difficulty = m.difficulty; rooms.set(code, room); const idx = addHuman(room, cl); pushRoom(room, idx); return;
+        const code = newCode(rooms); const room = new Room(code, now()); room.arena = m.arena; room.difficulty = m.difficulty; rooms.set(code, room); const idx = addHuman(room, cl); pushRoom(room, idx); return;
       }
       case 'join': {
-        if (cl.at) { err(cl, 'bad_state', 'leave your table first'); return; } if (guessBlocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
-        const room = rooms.get(m.code); if (!room) { noteGuess(cl.ip); err(cl, 'no_room', 'No table with that code.'); return; }
+        if (cl.at) { err(cl, 'bad_state', 'leave your table first'); return; } if (guesses.blocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
+        const room = rooms.get(m.code); if (!room) { guesses.note(cl.ip); err(cl, 'no_room', 'No table with that code.'); return; }
         if (room.state !== 'lobby') { err(cl, 'started', 'That tournament has already started. Ask for the next one.'); return; } if (count(room) >= MAX_HUMANS) { err(cl, 'room_full', 'That table is full.'); return; }
         const idx = addHuman(room, cl); for (const h of room.humans) if (h) h.ready = false; pushRoom(room, idx); return;
       }
@@ -132,27 +134,6 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     }
   };
 
-  const onConn = (c: WsConn, req: IncomingMessage) => {
-    const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : '') || c.remote || 'unknown';
-    const cl: Client = { c, ip, hello: false, name: '', bucket: cfg.burst, last: now(), strikes: 0, at: null, open: true };
-    if (!enabled) { c.send(JSON.stringify({ t: 'error', code: 'disabled', msg: 'Online Convergence is switched off on this server.' })); c.close(1013); return; }
-    if (conns.size >= cfg.maxConns || (perIp.get(ip) ?? 0) >= cfg.maxPerIp) { c.send(JSON.stringify({ t: 'error', code: 'server_full', msg: 'Too many connections' })); c.close(1013); return; }
-    conns.add(cl); perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
-    const timer = setTimeout(() => { if (!cl.hello) { err(cl, 'bad_state', 'no hello'); c.close(1008); } }, cfg.hello); timer.unref?.();
-    c.onMessage = text => {
-      const t = now(); cl.bucket = Math.min(cfg.burst, cl.bucket + ((t - cl.last) / 1000) * cfg.perSec); cl.last = t;
-      if (--cl.bucket < 0) { if (++cl.strikes > 3) { err(cl, 'rate_limit', 'slow down'); c.close(1008); } return; }
-      const m = parseClient(text); if (!m) { if (++cl.strikes > 12) c.close(1003); err(cl, 'bad_message', 'malformed message'); return; }
-      handle(cl, m);
-    };
-    c.onClose = () => {
-      cl.open = false; clearTimeout(timer); conns.delete(cl); const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n);
-      const me = cl.at; if (!me) return; const h = me.room.humans[me.idx]; if (!h || h.conn !== cl) return;
-      h.conn = null; h.gone = now(); if (me.room.state === 'playing') me.room.game?.disconnect(me.idx); else if (me.idx === me.room.host) me.room.host = hostFor(me.room);
-      pushRoom(me.room);
-    };
-  };
-
   const reap = setInterval(() => {
     const t = now();
     for (const room of [...rooms.values()]) guard('convergence room', () => {
@@ -170,7 +151,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
       if (room.state === 'over' && !connected(room).length && t - room.touched > 30_000) { drop(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) drop(room);
     }, () => { for (const h of room.humans) if (h?.conn) err(h.conn, 'bad_state', ROOM_FAULT); drop(room); });
-    for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
+    guesses.sweep();
   }, cfg.tick); reap.unref?.();
 
   const digest = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 8);
@@ -178,7 +159,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     /** answers GET /convergence/health with aggregate counts and versions only (no codes, names or room details); returns false for every other request */
     http(req: IncomingMessage, res: ServerResponse): boolean {
       const u = new URL(req.url ?? '/', 'http://x'); if (u.pathname !== `${CV_PATH}/health`) return false;
-      const origin = req.headers.origin, headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }; if (origin && originOk(origin)) headers['Access-Control-Allow-Origin'] = origin;
+      const headers = jsonHeaders(req, originOk);
       const all = [...rooms.values()];
       res.writeHead(200, headers); res.end(
         JSON.stringify({
@@ -193,7 +174,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
           rooms: rooms.size,
           lobbies: all.filter(r => r.state === 'lobby').length,
           playing: all.filter(r => r.state === 'playing').length,
-          connections: conns.size,
+          connections: net.conns.size,
           caps: { rooms: cfg.maxRooms, connections: cfg.maxConns, perIp: cfg.maxPerIp },
           clock: { ...CLOCK_DEFAULT, ...o.clock },
           uptime: Math.floor((now() - started) / 1000),
@@ -201,8 +182,10 @@ export function createConvergence(o: ConvergenceOpts = {}) {
         }),
       ); return true;
     },
-    attach(server: Server) { attachWs(server, onConn, { maxPayload: MAX_FRAME, accept: p => p === CV_PATH, originOk }); },
+    attach(server: Server) { attachWs(server, enabled ? net.accept : c => refuse(c, 'disabled', 'Online Convergence is switched off on this server.'), { maxPayload: MAX_FRAME, accept: p => p === CV_PATH, originOk }); },
     close() { clearInterval(reap); for (const room of [...rooms.values()]) drop(room); },
-    rooms, tokens, conns, originOk,
+    /** the process is about to stop: everyone is told before their socket closes */
+    shutdown(msg: string) { net.farewell(msg); this.close(); },
+    rooms, tokens, conns: net.conns, originOk,
   };
 }

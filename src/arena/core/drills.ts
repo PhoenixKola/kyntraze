@@ -48,8 +48,8 @@ export class Drill {
     this.elapsed += 1 / 60; me.energy = 100;
     if (this.elapsed >= this.def.limit) { this.state = 'failed'; this.hint = 'Out of time. Try again.'; this.markers = []; return; }
     switch (this.def.id) {
-      case 'move_aim': this.moveAim(m, me); break; case 'strikes': this.strikes(m, me, evs); break; case 'banks': this.banks(m, me, evs); break;
-      case 'pass_receive': this.pass(m, me, evs); break; case 'boost_intercept': this.intercept(m, me, evs); break; case 'saves': this.saves(m, me, evs); break;
+      case 'move_aim': this.moveAim(m, me); break; case 'strikes': this.strikes(m, me, evs); break; case 'banks': this.banks(evs); break;
+      case 'pass_receive': this.pass(m, me, evs); break; case 'boost_intercept': this.intercept(m, evs); break; case 'saves': this.saves(m, evs); break;
       case 'abilities_forms': this.kit(m, me, evs); break; case 'scrimmage': this.scrimmage(m, evs); break;
     }
     if (this.progress >= this.def.target) { this.state = 'done'; this.markers = []; this.hint = 'Drill complete.'; }
@@ -81,9 +81,8 @@ export class Drill {
     if (this.touched && Math.hypot(c.x - r.x, c.y - r.y) < r.r && Math.hypot(c.vx, c.vy) > 120) { this.progress++; this.flash = 1; if (this.progress < this.def.target) this.ring(m); return; }
     if (Math.hypot(c.vx, c.vy) < 25) { this.idle += 1 / 60; if (this.idle > (this.touched ? 2.2 : 12)) this.ring(m); } else this.idle = 0;
   }
-  private banks(m: Match, _me: unknown, evs: Ev[]) {
+  private banks(evs: Ev[]) {
     for (const e of evs) { if (e.t === 'strike') this.wall = 0; if (e.t === 'wall') this.wall++; if (e.t === 'goal') { if (e.team === 0 && this.wall > 0 && !e.own) { this.progress++; this.flash = 1; this.hint = `Bank goal ${this.progress} of ${this.def.target}.`; } else if (e.team === 0) this.hint = 'That went straight in. Bounce it off a wall first.'; this.wall = 0; } }
-    void m;
   }
   private moveMate(m: Match) {
     const mate = m.players.find(p => !p.human && p.team === 0)!, spots = [[900, 200], [900, 700], [1250, 450], [600, 170], [600, 730], [1100, 300]], s = spots[this.spot++ % spots.length]; mate.x = s[0]; mate.y = s[1]; mate.vx = 0; mate.vy = 0; this.markers = [{ x: s[0], y: s[1], r: 44, col: '#7dffb0', label: '↯' }];
@@ -92,16 +91,15 @@ export class Drill {
     for (const e of evs) if (e.t === 'pass') { const mate = m.players.find(p => !p.human && p.team === 0)!; if (e.from === me.idx && e.to === mate.idx) { this.progress++; this.flash = 1; if (this.progress < this.def.target) { this.moveMate(m); this.place(m, me.x + 70, me.y); } } }
     const c = m.core; if (Math.hypot(c.vx, c.vy) < 20 && Math.hypot(c.x - me.x, c.y - me.y) > 600) this.place(m, me.x + 70, me.y);
   }
-  private intercept(m: Match, me: { x: number }, evs: Ev[]) {
+  private intercept(m: Match, evs: Ev[]) {
     const c = m.core;
     for (const e of evs) if (e.t === 'touch' && m.players[e.p]?.human && this.fired) { this.progress++; this.flash = 1; this.fired = false; this.wait = 0.9; }
     if (this.wait > 0) { this.wait -= 1 / 60; if (this.wait <= 0) this.launchIntercept(m); return; }
     if (!this.fired) { this.launchIntercept(m); return; }
     if (c.x < 150 || Math.hypot(c.vx, c.vy) < 40) { this.misses++; this.fired = false; this.wait = 0.8; this.hint = 'Missed. Boost earlier to cut across.'; }
-    void me;
   }
   private launchIntercept(m: Match) { const y = 120 + this.rng.range(0, 660); this.fire(m, 1300, y, 0, CY + this.rng.range(-80, 80), 560 + this.rng.range(0, 160)); this.fired = true; this.hint = 'Shot incoming. Boost and touch the core.'; }
-  private saves(m: Match, me: { x: number; y: number }, evs: Ev[]) {
+  private saves(m: Match, evs: Ev[]) {
     if (this.wait > 0) { this.wait -= 1 / 60; if (this.wait <= 0) { const sx = 520 + this.rng.range(0, 700), sy = 120 + this.rng.range(0, 660); this.fire(m, sx, sy, 30, CY + this.rng.range(-70, 70), 720 + this.rng.range(0, 160)); this.fired = true; } return; }
     if (!this.fired) { this.wait = 1.2; return; }
     for (const e of evs) {
@@ -126,7 +124,6 @@ export class Drill {
       }
     }
     if (Math.hypot(m.core.vx, m.core.vy) < 30) { this.fired = false; this.wait = 0.6; }
-    void me;
   }
   private kit(m: Match, me: { idx: number }, evs: Ev[]) {
     for (const e of evs) { if (e.t === 'ability' && e.p === me.idx && !e.kind.endsWith('_hit') && !e.kind.startsWith('rift_')) this.steps.add(`s${e.slot}`); if (e.t === 'form' && e.p === me.idx && e.on) this.steps.add('form'); }

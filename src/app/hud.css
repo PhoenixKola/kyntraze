@@ -95,12 +95,14 @@
 .clock-kills i { align-self: center; width: 6px; height: 6px; background: #ff6b6b; transform: rotate(45deg); }
 .clock-kills small { font-size: .85em; font-weight: 600; color: var(--dim); }
 .clock-sep { width: 1px; height: 1em; background: rgba(255, 255, 255, .2); }
-.clock-next { font-style: normal; font-weight: 700; letter-spacing: .06em; color: #bfe4ea; }
+@media (max-width: 800px) { .clock-sep { display: none; } .clock-next { flex-basis: 100%; } }
+.clock-next { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 700; letter-spacing: .06em; color: #bfe4ea; }
 .clock-next.soon { color: #ffb4b8; }
 .clock-next.obj { color: #ffd98a; letter-spacing: .06em; }
 .run-track { position: relative; align-self: stretch; height: 3px; margin: max(4px, calc(5 * var(--hu))) 4px 1px; background: rgba(150, 180, 192, .2); }
 .run-track i { display: block; height: 100%; background: linear-gradient(90deg, #2fb7b0, #e9c27a); transition: width .3s linear; }
 .run-track u { position: absolute; top: -2px; width: 7px; height: 7px; margin-left: -3.5px; background: #0b1620; border: 1px solid #8aa4b0; transform: rotate(45deg); }
+.run-track u.live { background: #ff5a64; border-color: #ff7b86; }
 .run-track u.done { background: #5fd6d0; border-color: #c9fffb; }
 .run-track u.end { margin-left: -7px; border-color: #ff7b86; } .run-track u.end.live { background: #ff5a64; }
 .clock-contract { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: max(4px, calc(4 * var(--hu))); padding: 1px 8px 1px 6px; font-size: clamp(9px, calc(8 * var(--hu)), 11px); font-weight: 800; letter-spacing: .12em; color: #1a1206; background: #e9c27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

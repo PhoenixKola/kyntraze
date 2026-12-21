@@ -43,7 +43,7 @@ describe('B22.6 co-op: two real fighters on one simulation', () => {
   });
   it('shared XP: a crystal levels BOTH fighters; each makes their own upgrade choice in turn from their own kit; the run resumes after both', () => {
     const { sim, s, p0, p1 } = duo('kai', 'sora'); p0.nextXp = p1.nextXp = 5; s.pickups.push({ id: 77, x: p0.x, y: p0.y, xp: 6, age: 0 }); step(sim, 2);
-    expect(s.phase).toBe('upgrade'); expect(s.party!.chooser).toBe(0); expect(s.upgradeOffers).toHaveLength(3); expect(p0.level).toBe(2); expect(slotPlayer(s, 1).level).toBe(2); expect(s.party!.queue).toEqual([1]);
+    expect(s.phase).toBe('upgrade'); expect(s.party!.chooser).toBe(0); expect(s.upgradeOffers).toHaveLength(3); expect(p0.level).toBe(2); expect(slotPlayer(s, 1).level).toBe(2); expect(s.party!.queue).toEqual([{ slot: 1, kind: 'level' }]);
     const first = s.upgradeOffers[0]; expect(sim.chooseUpgrade(first)).toBe(true); expect(s.phase).toBe('upgrade'); expect(s.party!.chooser).toBe(1); expect(s.upgradeStacks[first]).toBe(1); expect(inSlot(s, 1, () => s.upgradeStacks[first])).toBeUndefined();
     expect(sim.chooseUpgrade(s.upgradeOffers[0])).toBe(true); expect(s.phase).toBe('running'); expect(Object.keys(inSlot(s, 1, () => s.upgradeStacks)).length).toBe(1);
   });

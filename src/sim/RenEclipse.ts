@@ -70,8 +70,8 @@ export function ashQ(s: GameState): boolean {
   const c = newCast(s, 'eclipse_maul', tgt ? normalize(tgt.x - p.x, tgt.y - p.y) : dir, ASH_Q.windup + (strikes - 1) * ASH_Q.gap + ASH_Q.recover + 0.05); s.hx.act = c; c.charge = tgt ? 1 : 0; c.hops = [{ x: tgt?.x ?? p.x, y: tgt?.y ?? p.y, id: tgt?.id ?? 0 }]; c.sx = p.x; c.sy = p.y;
   emit(s, 'ash_q_start', p.x, p.y, (tgt ? 1 : 0) | odBit(s), c.hops[0].x, c.hops[0].y); return true;
 }
-function updateMaul(s: GameState, c: HeroCast, dt: number, before: number) {
-  void dt; const p = s.player, strikes = c.charge ? ASH_Q.strikes : 1, q = p.qDamage * fm(s), tg = c.hops[0].id ? s.enemies.find(e => e.id === c.hops[0].id && alive(e)) : undefined;
+function updateMaul(s: GameState, c: HeroCast, before: number) {
+  const p = s.player, strikes = c.charge ? ASH_Q.strikes : 1, q = p.qDamage * fm(s), tg = c.hops[0].id ? s.enemies.find(e => e.id === c.hops[0].id && alive(e)) : undefined;
   while (c.beats < strikes && c.t >= ASH_Q.windup + c.beats * ASH_Q.gap - 1e-9) {
     const k = c.beats++, last = c.charge === 1 && k === strikes - 1;
     if (tg) { const d = normalize(tg.x - p.x, tg.y - p.y); if (d.x || d.y) { c.dirX = d.x; c.dirY = d.y; c.face = faceOf(d.x, d.y); } }
@@ -223,7 +223,7 @@ function updateFang(s: GameState, c: HeroCast, dt: number) {
 /* ------------------------------------------------------------------ dispatch from HeroSystem */
 export function updateAshAct(s: GameState, c: HeroCast, dt: number, before: number) {
   switch (c.act) {
-    case 'eclipse_maul': updateMaul(s, c, dt, before); break;
+    case 'eclipse_maul': updateMaul(s, c, before); break;
     case 'ninefold_rupture': updateRupture(s, c, dt, before); break;
     case 'ashen_cataclysm': updateCataclysm(s, c, before); break;
     case 'eclipse_fang': updateFang(s, c, dt); break;

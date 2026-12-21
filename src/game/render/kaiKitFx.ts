@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
-import { CRUCIBLE, ECHO, METEOR, RISE, SCATTER, STRIKES } from '../../content/kaiKit';
+import { CRUCIBLE, METEOR, RISE, SCATTER } from '../../content/kaiKit';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { kaiTextureKey, clipFrame, type KaiManifests } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
@@ -424,7 +424,6 @@ export class KaiKitFx {
     if (pend.length && rd) {
       const st = kaiStyle(1),
         last = pend[pend.length - 1],
-        fst = s.cast?.kind === 'flare' ? s.cast : null,
         ox = rd.ox,
         oy = rd.oy,
         L = Math.hypot(last.x - ox, last.y - oy),
@@ -447,7 +446,6 @@ export class KaiKitFx {
         });
         if (crack > 0) this.floor.img(KX.fracture, pl.x, pl.y, { sx: (pl.r * crack) / 128, rot: pl.id, tint: st.hot, a: 0.9 * crack });
       }
-      void fst;
     }
     // Sunfall Crucible: the wind-up marks the real zone (segmented boundary, dark etch, radial seams) while an ember travels from the hand to it
     const cc = s.cast?.kind === 'crucible' && !s.cast.released ? s.cast : null;
@@ -518,8 +516,6 @@ export class KaiKitFx {
     this.front.end();
     // silver rift follow-up beams
     // Silver Rift chain beams and the Reversal reach are drawn by ApexFx (one owner per Apex event)
-    void METEOR;
-    void STRIKES;
   }
   private frameOf(face: string, clip: string, t: number): { key: string; frame: number; ox: number; oy: number; w: number; h: number } | null {
     const m = this.f3?.[face as 'south'];
@@ -595,7 +591,6 @@ export class KaiKitFx {
     this.g.fillStyle(0x050912, 0.8).fillRect(c.x - w / 2, fy - 82, w, 5);
     this.g.fillStyle(hp > 0.35 ? LAV : 0xff6a7a, 1).fillRect(c.x - w / 2 + 1, fy - 81, (w - 2) * hp, 3);
     this.g.fillStyle(SILVER, 0.7).fillRect(c.x - w / 2, fy - 76, w * life, 1.5);
-    void ECHO;
   }
   private hideAll() {
     this.sigil?.setVisible(false);

@@ -2,10 +2,8 @@ import { test, expect, type Browser, type Page } from '@playwright/test';
 /** B60: two independent browser contexts play one online Convergence table through the real UI against a real server. Evidence stays in test-results/convergence/b60/. */
 import { report, shotDir } from './p05c-run';
 const dir = shotDir('c6', 'tourney');
-const SIZES: [string, number, number][] = [['1920', 1920, 1080], ['1280', 1280, 720], ['960', 960, 540], ['ultrawide', 2560, 1080], ['compact', 800, 600]];
 const errs = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x))); page.on('console', m => { if (m.type() === 'error' && !/WebSocket|favicon|net::ERR/.test(m.text())) e.push(m.text()); }); return e; };
 const open = async (page: Page, q = '?qa=1&seed=77') => { await page.goto(`/${q}`); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-menu').waitFor(); await page.getByTestId('cv-online-btn').click(); await page.getByTestId('cv-ol-connect').waitFor(); };
-const noScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1);
 
 /** Plays one prep for a human seat: buys what is affordable, fields the bench, readies. */
 async function prep(page: Page) {

@@ -135,9 +135,9 @@ export class AbilityFx {
       this.gatherMarker(s, cs, st, u, reduced);
     }
     if (sh) {
-      const st = kaiStyle(sh.form), u = Math.min(1, sh.t / SPHERE.flight), e = u * u * (3 - 2 * u * 0.8);
+      const st = kaiStyle(sh.form), u = Math.min(1, sh.t / SPHERE.flight);
       const at = (q: number) => { const v = Math.min(1, q), w = v * v * (3 - 2 * v * 0.8); return { x: sh.x0 + (sh.x1 - sh.x0) * w, y: sh.y0 + (sh.y1 - sh.y0) * w - Math.sin(v * Math.PI) * 38 }; };
-      const { x, y } = at(u), nx2 = at(u + 0.03), ang = Math.atan2(nx2.y - y, nx2.x - x) || Math.atan2(sh.y1 - sh.y0, sh.x1 - sh.x0); void e;
+      const { x, y } = at(u), nx2 = at(u + 0.03), ang = Math.atan2(nx2.y - y, nx2.x - x) || Math.atan2(sh.y1 - sh.y0, sh.x1 - sh.x0);
       this.front.size(KX.wedge, x, y, 110, 34, { rot: ang + Math.PI, ox: 0, oy: 0.5, tint: st.mid, a: 0.8, depth: 11.9 });   // comet wake: narrow head, fading tail
       this.front.size(KX.flow, x, y, 90, 18, { rot: ang + Math.PI, ox: 0, oy: 0.5, tint: st.hot, a: 0.55, depth: 11.95 });
       sphere(this.front, x, y, 26, this.clock, st, 1, 12, 1 + 0.18 * Math.sin(u * Math.PI), ang, reduced);

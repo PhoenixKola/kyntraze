@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 /** B63 Living Nexus: title, Quick Play, the walkable city, six physical portals and returns, save isolation, recovery. Runs on the ?qa=1 dev route (which exposes window.__nexus) except where a normal route is the point. */
-type Hook = { rt: { avatar: { pos: [number, number] }; current: { portal: { spot: [number, number] } } }; goto: (s: string, a: string) => Promise<void>; state: () => { space: string; pos: [number, number]; face: string } };
-declare global { interface Window { __nexus?: Hook } }
 const HOME: Record<string, string> = { rush: 'nexus-hub', tactics: 'tx-menu', legends: 'lg-title', convergence: 'cv-menu', beasts: 'bs-home', arena: 'ar-home' };
 const BACK: Record<string, string | null> = { rush: 'nexus-back', tactics: 'tx-back', legends: null, convergence: 'cv-back', beasts: 'bs-exit', arena: 'ar-back' };
 const GAMES = ['rush', 'tactics', 'legends', 'convergence', 'beasts', 'arena'];

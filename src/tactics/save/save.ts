@@ -42,7 +42,8 @@ export function validate(raw: unknown): TacticsSave | null {
 }
 export interface Loaded { save: TacticsSave; recovered: 'none' | 'backup' | 'fresh' }
 export function loadSave(kv: KV, key = SAVE_KEY): Loaded {
-  const read = (k: string): TacticsSave | null => { try { const t = kv.getItem(k); return t ? validate(JSON.parse(t)) : null; } catch { return null; } };
+  /** unreadable or newer data is kept aside before the next write can replace it */ const aside = (k: string, t: string) => { try { kv.setItem(`${k}.quarantine`, t); } catch { /* storage full or blocked */ } return null; };
+  const read = (k: string): TacticsSave | null => { const t = kv.getItem(k); if (!t) return null; try { return validate(JSON.parse(t)) ?? aside(k, t); } catch { return aside(k, t); } };
   const main = read(key); if (main) return { save: main, recovered: 'none' };
   const hadAny = kv.getItem(key) !== null || kv.getItem(`${key}.bak`) !== null; const bak = read(`${key}.bak`); if (bak) return { save: bak, recovered: 'backup' };
   return { save: blankSave(), recovered: hadAny ? 'fresh' : 'none' };

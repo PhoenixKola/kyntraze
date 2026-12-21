@@ -1,6 +1,6 @@
 /** Fracture Arena private-room server module: claims only the `/arena` path. One authoritative Match per room at a fixed 60 Hz, 20 Hz compact snapshots, bounded queues, tokens, rate limits and health. Plain ws:// is for localhost or a TLS-terminating proxy. */
 import { guard, ROOM_FAULT } from '../guard';
-import { randomBytes, randomInt } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import { ALIASES } from '../../arena/core/lineup';
 import { Bot } from '../../arena/core/bot';
@@ -10,12 +10,12 @@ import { Match } from '../../arena/core/sim';
 import { DT, HERO_IDS, MODE_SIZE, defaultSeatHero, NO_INPUT, RULES_VERSION, type Ev, type HeroId, type Input, type MatchCfg, type SeatCfg } from '../../arena/core/types';
 import { viewOf } from '../../arena/presentation/snapshot';
 import { ARENA_PATH, ARENA_PROTOCOL, DEFAULT_ROOM_CFG, MAX_FRAME, MAX_HUMANS, compactView, contentHash, maxHumans, parseClient, type ClientMsg, type ErrCode, type RoomCfg, type RoomInfo, type RoomPlayer, type ServerMsg, type StartSeat, type WireInput } from '../../arena/net/protocol';
-import { attachWs, type WsConn } from '../ws';
+import { attachWs } from '../ws';
+import { createConnections, createGuessLock, jsonHeaders, newCode, newId, newSeatToken, originRule, refuse, type Client as BaseClient } from '../lobby';
 
 export interface ArenaOpts { origins?: string[]; maxRooms?: number; maxConns?: number; maxPerIp?: number; enabled?: boolean; trustProxy?: boolean; now?: () => number; tickMs?: number; botGraceMs?: number; tokenMs?: number; lobbyIdleMs?: number; overIdleMs?: number; burst?: number; perSec?: number; guessFails?: number; guessLockMs?: number }
-interface Client { c: WsConn; ip: string; hello: boolean; name: string; bucket: number; last: number; strikes: number; seat: { room: Room; slot: number } | null; open: boolean }
+interface Client extends BaseClient { seat: { room: Room; slot: number } | null }
 interface Seat { name: string; hero: HeroId; team: 0 | 1; ready: boolean; conn: Client | null; token: string; gone: number | null; queue: WireInput[]; lastIn: Input; lastSeq: number; ack: number; lastRecv: number; bot: Bot | null; mseat: number; closedSeat: boolean }
-const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', newCode = () => Array.from({ length: 6 }, () => ALPHA[randomInt(ALPHA.length)]).join('');
 const STALE_MS = 250, SNAP_EVERY = 3, MAX_EVENTS = 48;
 
 class Room {
@@ -48,11 +48,17 @@ class Room {
 }
 
 export function createArena(o: ArenaOpts = {}) {
-  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; slot: number }>(), conns = new Set<Client>(), perIp = new Map<string, number>(), guesses = new Map<string, { fails: number[]; lockedUntil: number }>(), started = now();
-  const cfg = { maxRooms: o.maxRooms ?? 12, maxConns: o.maxConns ?? 120, maxPerIp: o.maxPerIp ?? 10, tick: o.tickMs ?? 8, botGrace: o.botGraceMs ?? 8000, token: o.tokenMs ?? 60_000, lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000, overIdle: o.overIdleMs ?? 10 * 60_000, burst: o.burst ?? 80, perSec: o.perSec ?? 90, guessFails: o.guessFails ?? 8, guessLock: o.guessLockMs ?? 60_000 };
+  const now = o.now ?? Date.now, rooms = new Map<string, Room>(), tokens = new Map<string, { room: Room; slot: number }>(), started = now();
+  const cfg = { maxRooms: o.maxRooms ?? 12, maxConns: o.maxConns ?? 120, maxPerIp: o.maxPerIp ?? 10, tick: o.tickMs ?? 8, botGrace: o.botGraceMs ?? 8000, token: o.tokenMs ?? 60_000, lobbyIdle: o.lobbyIdleMs ?? 15 * 60_000, overIdle: o.overIdleMs ?? 10 * 60_000, burst: o.burst ?? 80, perSec: o.perSec ?? 90, hello: 10_000, guessFails: o.guessFails ?? 8, guessLock: o.guessLockMs ?? 60_000 };
   const stats = { ticks: 0, tickMsSum: 0, tickMsMax: 0, bytes: 0, snaps: 0, maxSnap: 0, lateTicks: 0 };
-  const explicit = (o.origins ?? []).filter(Boolean), originOk = (origin: string | undefined) => origin === undefined || origin === 'app://kyntraze' || (explicit.length ? explicit.includes(origin) : origin !== 'null');
-  const send = (cl: Client | null, m: ServerMsg) => { if (!cl?.open) return; const s = JSON.stringify(m); stats.bytes += s.length; if (m.t === 'snap') { stats.snaps++; stats.maxSnap = Math.max(stats.maxSnap, s.length); } cl.c.send(s); };
+  const originOk = originRule(o.origins), guesses = createGuessLock({ fails: cfg.guessFails, windowMs: 60_000, lockMs: cfg.guessLock, now });
+  const net = createConnections<ClientMsg, Client>({
+    ...cfg, trustProxy: o.trustProxy, now, parse: parseClient, extra: () => ({ seat: null }), message: (cl, m) => handle(cl, m),
+    closed: cl => {
+      const me = cl.seat; if (!me) return; const seat = me.room.players[me.slot]; if (!seat || seat.conn !== cl) return; seat.conn = null; seat.gone = now(); seat.ready = false; migrateHost(me.room); me.room.touched = now(); pushRoom(me.room);
+    },
+  });
+  const send = (cl: Client | null, m: ServerMsg) => { const n = net.send(cl, m); stats.bytes += n; if (n && m.t === 'snap') { stats.snaps++; stats.maxSnap = Math.max(stats.maxSnap, n); } };
   const err = (cl: Client, code: ErrCode, msg: string) => send(cl, { t: 'error', code, msg });
   const humans = (room: Room) => room.players.map((s, i) => [s, i] as const).filter((x): x is [Seat, number] => !!x[0]);
   const info = (room: Room, slot: number): RoomInfo => ({ code: room.code, state: room.state, seat: slot, cfg: room.cfg, match: room.matchNo, players: room.players.map((s, i): RoomPlayer | null => (s ? { name: s.name, hero: s.hero, team: s.team, ready: s.ready, connected: !!s.conn, host: i === room.host } : null)) });
@@ -63,7 +69,7 @@ export function createArena(o: ArenaOpts = {}) {
   const migrateHost = (room: Room) => { if (room.players[room.host]?.conn) return; const next = humans(room).find(([s]) => s.conn); if (next) room.host = next[1]; };
   const removeSeat = (room: Room, slot: number) => { const s = room.players[slot]; if (!s) return; tokens.delete(s.token); room.players[slot] = null; if (s.conn) s.conn.seat = null; migrateHost(room); };
   const addSeat = (room: Room, slot: number, cl: Client) => {
-    const team: 0 | 1 = teamCount(room, 0) <= teamCount(room, 1) && teamCount(room, 0) < MODE_SIZE[room.cfg.mode] ? 0 : 1, hero = freeHero(room, team, defaultSeatHero(slot)) ?? 'kai', token = randomBytes(24).toString('hex');
+    const team: 0 | 1 = teamCount(room, 0) <= teamCount(room, 1) && teamCount(room, 0) < MODE_SIZE[room.cfg.mode] ? 0 : 1, hero = freeHero(room, team, defaultSeatHero(slot)) ?? 'kai', token = newSeatToken();
     room.players[slot] = { name: cl.name, hero, team, ready: false, conn: cl, token, gone: null, queue: [], lastIn: NO_INPUT, lastSeq: 0, ack: 0, lastRecv: now(), bot: null, mseat: -1, closedSeat: false }; tokens.set(token, { room, slot }); cl.seat = { room, slot }; if (humans(room).length === 1) room.host = slot; return token;
   };
 
@@ -85,12 +91,12 @@ export function createArena(o: ArenaOpts = {}) {
     for (const [s, slot] of humans(room)) if (s.conn) sendStart(room, s, slot, false); pushRoom(room);
   };
   const sendStart = (room: Room, s: Seat, _slot: number, resync: boolean) => send(s.conn, { t: 'start', seat: s.mseat, seats: room.roster, cfg: room.cfg, seed: room.botSeed, match: room.matchNo, ...(resync ? { resync: true } : {}) });
-  const sendSnap = (room: Room, final = false) => {
-    const m = room.match; if (!m) return; const k = compactView(viewOf(m)), ev = room.evBuf.splice(0).slice(-MAX_EVENTS); void final;
+  const sendSnap = (room: Room) => {
+    const m = room.match; if (!m) return; const k = compactView(viewOf(m)), ev = room.evBuf.splice(0).slice(-MAX_EVENTS);
     for (const [s] of humans(room)) if (s.conn) send(s.conn, { t: 'snap', k, ack: s.ack, ms: now(), ev, ids: room.seenEv });
   };
   const finish = (room: Room) => {
-    const m = room.match!; room.result = summarize(m, m.cfg); room.state = 'over'; room.endedAt = now(); room.touched = now(); sendSnap(room, true);
+    const m = room.match!; room.result = summarize(m, m.cfg); room.state = 'over'; room.endedAt = now(); room.touched = now(); sendSnap(room);
     for (const [s] of humans(room)) { s.ready = false; if (s.conn) send(s.conn, { t: 'end', result: room.result, match: room.matchNo, id: `${room.code}-${room.matchNo}` }); }
     pushRoom(room);
   };
@@ -118,8 +124,6 @@ export function createArena(o: ArenaOpts = {}) {
   };
 
   // ---- connection handling -------------------------------------------------------------------------------------------
-  const guessBlocked = (ip: string) => { const g = guesses.get(ip); return !!g && g.lockedUntil > now(); };
-  const noteGuess = (ip: string) => { const t = now(), g = guesses.get(ip) ?? { fails: [], lockedUntil: 0 }; g.fails = g.fails.filter(x => t - x < 60_000); g.fails.push(t); if (g.fails.length >= cfg.guessFails) { g.lockedUntil = t + cfg.guessLock; g.fails = []; } guesses.set(ip, g); };
   const leave = (cl: Client) => {
     const me = cl.seat;
     if (!me) return;
@@ -154,17 +158,17 @@ export function createArena(o: ArenaOpts = {}) {
         send(cl, { t: 'welcome', v: ARENA_PROTOCOL, hash: contentHash(), id: seat.token.slice(0, 8), token: '', serverTime: now() }); pushRoom(found.room);
         if (found.room.match && found.room.state === 'playing') { sendStart(found.room, seat, found.slot, true); sendSnap(found.room); } return;
       }
-      send(cl, { t: 'welcome', v: ARENA_PROTOCOL, hash: contentHash(), id: randomBytes(4).toString('hex'), token: '', serverTime: now() }); return;
+      send(cl, { t: 'welcome', v: ARENA_PROTOCOL, hash: contentHash(), id: newId(), token: '', serverTime: now() }); return;
     }
     if (m.t === 'hello') { err(cl, 'bad_state', 'already connected'); return; }
     switch (m.t) {
       case 'create': { if (cl.seat) { err(cl, 'bad_state', 'leave your room first'); return; } if (rooms.size >= cfg.maxRooms) {
         err(cl, 'server_full', 'No free rooms right now');
         return;
-      } let code = newCode(); while (rooms.has(code)) code = newCode(); const room = new Room(code, now()); room.botGraceMs = cfg.botGrace; rooms.set(code, room); const token = addSeat(room, 0, cl); pushRoom(room, 0); void token; return; }
+      } const code = newCode(rooms); const room = new Room(code, now()); room.botGraceMs = cfg.botGrace; rooms.set(code, room); addSeat(room, 0, cl); pushRoom(room, 0); return; }
       case 'join': {
-        if (cl.seat) { err(cl, 'bad_state', 'leave your room first'); return; } if (guessBlocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
-        const room = rooms.get(m.code); if (!room) { noteGuess(cl.ip); err(cl, 'no_room', 'No room with that code'); return; }
+        if (cl.seat) { err(cl, 'bad_state', 'leave your room first'); return; } if (guesses.blocked(cl.ip)) { err(cl, 'locked', 'Too many wrong codes. Wait a little and try again.'); return; }
+        const room = rooms.get(m.code); if (!room) { guesses.note(cl.ip); err(cl, 'no_room', 'No room with that code'); return; }
         if (room.state === 'playing') { err(cl, 'room_full', 'That match has already started'); return; }
         const slot = room.players.findIndex(s => !s); if (slot < 0 || humans(room).length >= maxHumans(room.cfg.mode)) { err(cl, 'room_full', 'That room is full'); return; }
         addSeat(room, slot, cl); for (const [x] of humans(room)) x.ready = false; pushRoom(room, slot); return;
@@ -198,22 +202,6 @@ export function createArena(o: ArenaOpts = {}) {
       }
     }
   };
-  const onConn = (c: WsConn, req: IncomingMessage) => {
-    const ip = (o.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()?.trim() : '') || c.remote || 'unknown';
-    const cl: Client = { c, ip, hello: false, name: '', bucket: cfg.burst, last: now(), strikes: 0, seat: null, open: true };
-    if (conns.size >= cfg.maxConns || (perIp.get(ip) ?? 0) >= cfg.maxPerIp) { c.send(JSON.stringify({ t: 'error', code: 'server_full', msg: 'Too many connections' })); c.close(1013); return; }
-    conns.add(cl); perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
-    const timer = setTimeout(() => { if (!cl.hello) { err(cl, 'bad_state', 'no hello'); c.close(1008); } }, 10_000); timer.unref?.();
-    c.onMessage = text => {
-      const t = now(); cl.bucket = Math.min(cfg.burst, cl.bucket + ((t - cl.last) / 1000) * cfg.perSec); cl.last = t; if (--cl.bucket < 0) { if (++cl.strikes > 3) { err(cl, 'rate_limit', 'slow down'); c.close(1008); } return; }
-      const m = parseClient(text); if (!m) { if (++cl.strikes > 12) { c.close(1003); return; } err(cl, 'bad_message', 'malformed message'); return; }
-      handle(cl, m);
-    };
-    c.onClose = () => {
-      cl.open = false; clearTimeout(timer); conns.delete(cl); const n = (perIp.get(ip) ?? 1) - 1; if (n <= 0) perIp.delete(ip); else perIp.set(ip, n);
-      const me = cl.seat; if (!me) return; const seat = me.room.players[me.slot]; if (!seat || seat.conn !== cl) return; seat.conn = null; seat.gone = now(); seat.ready = false; migrateHost(me.room); me.room.touched = now(); pushRoom(me.room);
-    };
-  };
   const tickAll = () => {
     const t = now();
     for (const room of [...rooms.values()]) guard('arena room', () => {
@@ -225,14 +213,14 @@ export function createArena(o: ArenaOpts = {}) {
       if (!humans(room).length || (room.emptySince !== null && t - room.emptySince > (room.state === 'playing' ? 30_000 : cfg.token))) { dropRoom(room); return; }
       if ((room.state === 'lobby' && t - room.touched > cfg.lobbyIdle) || (room.state === 'over' && t - room.touched > cfg.overIdle)) dropRoom(room);
     }, () => { for (const [s] of humans(room)) if (s.conn) err(s.conn, 'bad_state', ROOM_FAULT); dropRoom(room); });
-    for (const [ip, g] of guesses) if (g.lockedUntil < t && !g.fails.length) guesses.delete(ip);
+    guesses.sweep();
   };
   const loop = setInterval(tickAll, cfg.tick); loop.unref?.();
   const enabled = o.enabled !== false;
   return {
     http(req: IncomingMessage, res: ServerResponse): boolean {
       const u = new URL(req.url ?? '/', 'http://x'); if (u.pathname !== `${ARENA_PATH}/health`) return false;
-      const origin = req.headers.origin, headers: Record<string, string> = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }; if (origin && originOk(origin)) headers['Access-Control-Allow-Origin'] = origin;
+      const headers = jsonHeaders(req, originOk);
       const all = [...rooms.values()]; res.writeHead(200, headers);
       res.end(
         JSON.stringify({
@@ -256,8 +244,10 @@ export function createArena(o: ArenaOpts = {}) {
         }),
       ); return true;
     },
-    attach(server: Server) { attachWs(server, enabled ? onConn : (c) => { c.send(JSON.stringify({ t: 'error', code: 'off', msg: 'Fracture Arena online is switched off on this server.' })); c.close(1013); }, { maxPayload: MAX_FRAME, accept: p => p === ARENA_PATH, originOk }); },
+    attach(server: Server) { attachWs(server, enabled ? net.accept : c => refuse(c, 'off', 'Fracture Arena online is switched off on this server.'), { maxPayload: MAX_FRAME, accept: p => p === ARENA_PATH, originOk }); },
     close() { clearInterval(loop); for (const room of [...rooms.values()]) dropRoom(room); },
+    /** the process is about to stop: everyone is told before their socket closes */
+    shutdown(msg: string) { net.farewell(msg); this.close(); },
     /** Test hook: run the room loop for `ms` of fake time. */
     tick: tickAll, rooms, tokens, stats, originOk,
   };

@@ -14,7 +14,6 @@ import { addPickup, pushEnemyEvent } from './EntityRegistry';
 import { RULES } from '../core/Rules';
 import { interruptOnHit } from './AbilitySystem';
 import { slideMove } from './CollisionSystem';
-import { COMET } from '../content/cometheart';
 import { tryPerfectEvasion } from './ApexSystem';
 import { ASCEND, HERO_KIT } from '../content/heroKits';
 import { behaviorOf } from './bosses/runner';
@@ -26,7 +25,7 @@ import { wardFactor, bondBossDown } from './BondRun';
 import { vexIntercept } from './VexSystem';
 import { vexFormIntercept } from './VexCombat';
 import { perfectDodge } from './perfectDodge';
-import { downFighter } from './CoopSystem';
+import { downFighter, eachFighter, eachTarget } from './CoopSystem';
 import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
 
 /** `src` names what hurt Kai (contact, lunge, dash, ram, slam, bolt, orb, rupture, sweep, rush, prism, ...) so feedback and tests can tell a telegraphed ability from body contact. */
@@ -127,6 +126,33 @@ export function winRun(state: GameState) {
   for (const e of state.enemies) if (e.hp > 0 && !isBoss(e.kind)) { e.hp = 0; pushEnemyEvent(state, 'enemy_death', e, e.aimX, e.aimY); }
   state.enemies = [];   // the boss's death event has already fired; the renderer plays its ghost, nothing stays in the frozen sim
 }
+/** Classic unlocks belong to everyone who was in the run. The Warden opens each fighter's next form at once with a full Drive; the Seraph earns the last form for the NEXT run (never mid-run). */
+function unlockForms(state: GameState, boss: Enemy, final: boolean) {
+  const opened: { id: 'ascend' | 'cometheart'; name: string }[] = [];
+  eachFighter(state, 'all', () => {
+    const h = state.hero;
+    if (boss.kind === ASCEND.unlockBoss) {
+      if (h === 'kai') {
+        if (state.cometUnlocked) return;
+        state.cometUnlocked = true; state.cometUnlockedNow = true; opened.push({ id: 'cometheart', name: 'COMETHEART' });
+      } else {
+        if (h === 'vex' ? state.b22.vex.forms[0] : state.heroFormUnlocked) return;
+        if (h === 'vex') state.b22.vex.forms[0] = true;
+        state.heroFormUnlocked = true; state.heroFormUnlockedNow = true; opened.push({ id: 'ascend', name: h === 'vex' ? 'RIFTBOUND' : HERO_KIT[h].form.toUpperCase() });
+      }
+      state.player.drive = 100;
+    } else if (final && boss.kind === 'seraph') {
+      if (h === 'kai') { if (!state.apexUnlocked) state.apexUnlockedNow = true; }
+      else if (h === 'vex' || !state.heroFormUnlocked) return;
+      else if (h === 'ren') { if (!state.renF2) state.renF2Now = true; }
+      else if (h === 'sora') { if (!state.soraF2) state.soraF2Now = true; }
+      else if (state.earnedStage < 2) state.earnedNow = 2;
+    }
+  });
+  if (!opened.length) return;
+  const names = [...new Set(opened.map(o => o.name))], comet = names.length === 1 && opened[0].id === 'cometheart';
+  state.announce = { id: opened[0].id, text: `${names.join(' + ')} UNLOCKED`, sub: comet ? 'Full Drive + F awakens Form II' : 'Full Drive + F awakens your transformation', at: state.time + 2.5 };
+}
 /** A boss fell. The run plan decides what that means: a heal + pick (Warden, boss-rush legs, endless), the end of the run (the plan's final step), nothing special. Classic unlocks (Cometheart, Stillfire, hero forms) fire only on the Classic plan. */
 function bossDefeated(state: GameState, boss: Enemy) {
   if (isRival(boss.kind)) nemesisDefeated(state, boss);
@@ -135,44 +161,19 @@ function bossDefeated(state: GameState, boss: Enemy) {
   state.hazards = state.hazards.filter(h => h.owner !== boss.id);
   state.enemyShots = state.enemyShots.filter(s => s.kind !== 'prism' && s.owner !== boss.id);
   state.bossesDefeated++; state.lastBossDefeatAt = state.time; state.encounter.doneAt[stepId] = state.time;
-  noteBossKill(state, boss); bondBossDown(state, boss.kind);
-  if (plan.unlocks && state.hero !== 'kai' && state.hero !== 'vex' && boss.kind === ASCEND.unlockBoss && !state.heroFormUnlocked) {   // B19: the Warden unlocks THIS runner's transformation (Kai's Cometheart is only ever unlocked by Kai)
-    state.heroFormUnlocked = true; state.heroFormUnlockedNow = true; state.player.drive = 100;
-    state.announce = { id: 'ascend', text: `${HERO_KIT[state.hero as 'ren' | 'sora'].form.toUpperCase()} UNLOCKED`, sub: 'Full Drive + F awakens your transformation', at: state.time + 2.5 };
-  }
-  if (plan.unlocks && state.hero === 'vex' && boss.kind === ASCEND.unlockBoss && !state.b22.vex.forms[0]) {   // B22: the Warden also unlocks Riftbound for Vex (the Trial chapters unlock it too)
-    state.b22.vex.forms[0] = true; state.heroFormUnlocked = true; state.heroFormUnlockedNow = true; state.player.drive = 100;
-    state.announce = { id: 'ascend', text: 'RIFTBOUND UNLOCKED', sub: 'Full Drive + F awakens your transformation', at: state.time + 2.5 };
-  }
-  if (plan.unlocks && state.hero === 'kai' && boss.kind === COMET.unlockBoss && !state.cometUnlocked) {   // B12: the Warden unlocks Cometheart for good; Drive is filled so Form II is playable at once (~7 min of a run remain)
-    state.cometUnlocked = true; state.cometUnlockedNow = true; state.player.drive = 100;
-    state.announce = { id: 'cometheart', text: 'COMETHEART UNLOCKED', sub: 'Full Drive + F awakens Form II', at: state.time + 2.5 };
-  }
+  eachFighter(state, 'in', () => noteBossKill(state, boss)); bondBossDown(state, boss.kind);
+  if (plan.unlocks) unlockForms(state, boss, !!step?.ends);
   pushEnemyEvent(state, 'boss_defeated', boss, 0, 0, boss.kind);
   if (state.odyssey && !step?.ends) { odysseyGuardianDown(state, boss); return; }   // B55: an intermediate guardian clears the stage; it never runs the run's result logic
   if (state.odyssey && step?.ends) odysseyFinaleDown(state);
   if (step?.ends || step?.reward === 'victory') {
-    if (plan.unlocks && boss.kind === 'seraph' && !state.apexUnlocked && state.hero === 'kai') state.apexUnlockedNow = true;
-    if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'ren' && state.heroFormUnlocked && !state.renF2) state.renF2Now = true;
-    if (plan.unlocks && boss.kind === 'seraph' && state.hero === 'sora' && state.heroFormUnlocked && !state.soraF2) state.soraF2Now = true;
-    if (
-      plan.unlocks &&
-      boss.kind === 'seraph' &&
-      state.hero !== 'kai' &&
-      state.hero !== 'ren' &&
-      state.hero !== 'sora' &&
-      state.hero !== 'vex' &&
-      state.heroFormUnlocked &&
-      state.earnedStage < 2
-    )
-      state.earnedNow = 2;
     if (state.phase === 'running') winRun(state);
     return;
-  }   // B13: a Seraph victory unlocks Stillfire Apex for the NEXT run (never mid-run)
+  }
   // the mid-run payoff: a heal now, then a guaranteed Rare-or-better pick once the death animation has played
   const heal = plan.mode === 'boss_rush' ? plan.interHeal : 0.4;
-  state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.player.maxHp * heal); state.bossReward++; state.rewardAt = state.time + def.deathT + 0.8;
-  if (step?.reward === 'relic') state.b22.relicWanted = true;
+  eachTarget(state, () => { state.player.hp = Math.min(state.player.maxHp, state.player.hp + state.player.maxHp * heal); }); state.bossReward++; state.rewardAt = state.time + def.deathT + 0.8;
+  if (step?.reward === 'relic') eachFighter(state, 'in', () => { state.b22.relicWanted = true; });
   for (let i = 0; i < def.rewardOrbs && state.pickups.length < RULES.maxPickups; i++) {
     const a = (i / def.rewardOrbs) * Math.PI * 2 + 0.4, r = 50 + (i % 3) * 22;
     addPickup(state, { x: boss.x + Math.cos(a) * r, y: boss.y + Math.sin(a) * r, xp: def.rewardXp, age: 0, tier: 3 });

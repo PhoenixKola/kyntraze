@@ -17,7 +17,7 @@ export const FIXTURE_BASE = { hp: 191, speed: 301, attackDamage: 29, attackPerio
 /* the ability bar names explicit icons (existing Sora art), so no icon path is ever built from the hero id */
 const tile = (name: string, icon: string) => ({ name, text: 'Fixture ability.', icon });
 const hud = (def: CharacterDef): NonNullable<HeroKitInfo['hud']> => ({ forms: def.forms.map(() => ({ auto: tile('Ping', 'sora_auto'), q: tile('Prism Burst', 'sora_q'), e: tile('Tether', 'sora_e'), r: tile('Collapse', 'sora_r'), v: tile('Fixture Signature', 'sora_cf_spear'), od: tile('Test Fusion', 'sora_cf_overdrive'), form: tile('Test transformation', 'sora_f') })),
-  cd: () => ({ q: 5, e: 7, r: 12, form: 12 }), stats: () => ({ q: [], e: [], r: [], f: [] }) });
+  stats: () => ({ q: [], e: [], r: [], f: [] }) });
 const kit = (def: CharacterDef): HeroKitInfo => ({ hud: hud(def),
   base: FIXTURE_BASE, act: { q: 'Prism Burst', e: 'Tether', r: 'Collapse' }, auto: 'Ping', form: def.forms[1]?.name ?? 'None', formShort: 'FX', quote: def.quote, roleLine: 'Synthetic test hero',
   blurbs: { auto: 'Hits the nearest foe.', q: 'Ring burst.', e: 'Single hit.', r: 'Big hit.', form: 'Test transformation.' }, catNames: {},

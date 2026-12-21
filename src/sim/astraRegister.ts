@@ -11,7 +11,6 @@ import { astraCombat, astraUltimate } from './AstraCombat';
 import { registerUltimateTimeline } from './UltimateSystem';
 import { damageEnemy } from './CombatSystem';
 import { emit as emitFx, fixed } from './SoraCombat';
-import { isBoss } from '../content/enemies';
 import { activeRegistry } from '../characters/resolve';
 import { registerRenderProfile } from '../assets/heroProfile';
 import type { Enemy, GameState } from './GameState';
@@ -26,7 +25,6 @@ function coilStrike(s: GameState, f: GameState['fam'] & object) {
   let n = 0; const list: Enemy[] = s.enemies.filter(e => e.hp > 0 && !e.part && Math.hypot(e.x - cx, e.y - cy) <= C.radius[form] + e.radius).sort((a, b) => (a.x - cx) ** 2 + (a.y - cy) ** 2 - ((b.x - cx) ** 2 + (b.y - cy) ** 2) || a.id - b.id);
   for (const e of list) { if (n > C.neighbours) break; damageEnemy(s, e, e === tgt ? base : base * C.neighbourMul, FAM_HELPERS.HIT); if (!fixed(e) && e !== tgt) push(s, e, cx - e.x, cy - e.y, 6, 0.2); FAM_HELPERS.addFx(f, T, e.x, e.y, 0); n++; }
   FAM_HELPERS.addFx(f, T, cx, cy, 4); emitFx(s, EV.coil_pulse, cx, cy, n | (form << 8));
-  void isBoss;
 }
 let done = false;
 export function registerAstra() {

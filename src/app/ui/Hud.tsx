@@ -3,7 +3,7 @@ import { activeRegistry, crestPath, portraitPath } from '../../characters/resolv
 import { REN_E, REN_FORM_INFO, REN_Q, REN_R, REN_V } from '../../content/renCombat';
 import { SORA_E, SORA_FORM_INFO, SORA_Q, SORA_R, SORA_V } from '../../content/soraCombat';
 import { SERA_E, SERA_FORM_INFO, SERA_Q, SERA_R, SERA_V } from '../../content/soraSeraph';
-import { VEX1_Q, VEX2_Q, VEX_FORM_INFO } from '../../content/vexCombat';
+import { VEX_FORM_INFO } from '../../content/vexCombat';
 import { ultArt } from '../../b22/artIcons';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { UiSnapshot } from '../../bridge/UiSnapshot';
@@ -15,13 +15,13 @@ import { LivingHud } from './LivingHud';
 import { OdysseyHud } from './OdysseyUi';
 import { FormSelector } from './FormSelector';
 import { prefetchGallery } from './formGallery';
-import type { RunHud } from '../../bridge/UiSnapshot';
+import type { RunTrack } from '../../bridge/UiSnapshot';
 import { ASSET_BASE } from '../assetBase';
 import { CONTRACT_BY_ID } from '../../content/meta';
-import { HERO_KIT, REN, SORA } from '../../content/heroKits';
+import { HERO_KIT } from '../../content/heroKits';
 import type { AbilityTip } from '../../bridge/abilityTips';
 import { ABILITY_KEYS } from '../../bridge/abilityView';
-import { OD, SIG } from '../../content/kaiCombat';
+import { OD } from '../../content/kaiCombat';
 
 interface Props { s: UiSnapshot; pad: boolean; onPause: () => void; reduced?: boolean; onForm?: (f: number, confirm: boolean) => void; onKey?: (code: string) => void; }
 const SLOT_KEY: Record<string, string> = { sig: 'KeyV', od: 'KeyG', shift: 'ShiftLeft', q: 'KeyQ', e: 'KeyE', r: 'KeyR', f: 'KeyF' };
@@ -214,7 +214,7 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           padLabel="RT"
           pad={pad}
           seconds={s.form ? s.sigCd : 0}
-          max={rh.cd(s.form).v ?? 15}
+          max={cdm.sig}
           state={s.form === 0 ? 'locked' : s.sigCd <= 0 ? 'ready' : undefined}
           text={s.form && s.sigCd <= 0 ? 'READY' : undefined}
           onUse={onKey}
@@ -293,25 +293,7 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
         padLabel="X"
         pad={pad}
         seconds={s.qCooldown}
-        max={
-          hk
-            ? H === 'ren'
-              ? vx
-                ? s.form === 1
-                  ? VEX1_Q.cooldown
-                  : VEX2_Q.cooldown
-                : rf
-                  ? af
-                    ? ASH_Q.cooldown
-                    : REN_Q.cooldown
-                  : REN.q.cooldown
-              : sf
-                ? sa
-                  ? SERA_Q.cooldown
-                  : SORA_Q.cooldown
-                : SORA.q.cooldown
-            : s.cdMax.q
-        }
+        max={s.cdMax.q}
         state={!hk && (s.kit.surge > 0 || s.kit.cloneLife > 0 || s.kit.beat > 0) ? 'active' : undefined}
         text={
           !hk && s.kit.beat > 0
@@ -376,7 +358,7 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           padLabel="RB"
           pad={pad}
           seconds={s.beamCooldown}
-          max={s.cdMax.flare}
+          max={s.cdMax.beam}
         />
       ) : f3 ? (
         <Slot
@@ -477,7 +459,7 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           padLabel="LB"
           pad={pad}
           seconds={s.sphereCooldown}
-          max={s.cdMax.crucible}
+          max={s.cdMax.sphere}
           state={s.kit.crucible ? 'active' : undefined}
           text={s.kit.crucible ? 'LIVE' : undefined}
         />
@@ -634,7 +616,7 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
           padLabel="RT"
           pad={pad}
           seconds={s.form ? s.sigCd : 0}
-          max={SIG.cooldown}
+          max={s.cdMax.sig}
           charge={s.sigCharge}
           state={s.sigTier >= 0 ? 'active' : s.form === 0 ? 'locked' : s.sigCd <= 0 ? 'ready' : undefined}
           text={s.sigTier >= 0 ? `T${s.sigTier + 1}` : s.form && s.sigCd <= 0 ? 'READY' : undefined}
@@ -676,9 +658,9 @@ function AbilityBar({ s, pad, onKey, prefix = '', compact = false, reduced = fal
 }
 
 function Slot({ idp, id, name, ico, keyLabel, padLabel, pad, seconds, max, state, tone, text, charge, tip, onUse, quiet = false, accent }: SlotProps) {
-  const cooling = seconds > 0 && state !== 'active';
+  const cooling = seconds > 0 && state !== 'active', left = seconds > 0 && max > 0 ? Math.min(1, seconds / max) : 0;
   const cls = state === 'active' ? 'active' : state === 'locked' ? 'locked' : cooling ? 'cooling' : 'ready';
-  const style = { '--ico': icon(ico), '--p': `${Math.min(1, seconds / max) * 360}deg`, '--r': Math.min(1, seconds / max), ...(accent ? { '--sa': accent } : {}) } as CSSProperties;
+  const style = { '--ico': icon(ico), '--p': `${left * 360}deg`, '--r': left, ...(accent ? { '--sa': accent } : {}) } as CSSProperties;
   const live = !!onUse, code = SLOT_KEY[id];
   const prev = useRef<{ cooling: boolean; seconds: number } | null>(null), timer = useRef(0), [fx, setFx] = useState('');
   const flash = (k: string, ms: number) => { setFx(k); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setFx(''), ms); };
@@ -783,9 +765,8 @@ function BossBar({ b }: { b: BossHud }) {
   </>;
 }
 
-/** Thin run-progress rail on the clock panel: fill = time toward the finale, a marker at the Warden and the Seraph. */
-function RunTrack({ r }: { r: RunHud }) {
-  return <div className="run-track" aria-hidden="true"><i style={{ width: pct(r.t / r.finaleAt * 100) }}/><u className={r.wardenDone ? 'done' : ''} style={{ left: pct(r.wardenAt / r.finaleAt * 100) }}/><u className={`end ${r.finaleOut ? 'live' : ''}`} style={{ left: '100%' }}/></div>;
+function RunTrackBar({ r }: { r: RunTrack }) {
+  return <div className="run-track" data-testid="run-track" aria-hidden="true"><i style={{ width: pct(r.fill * 100) }}/>{r.marks.map((m, i) => <u key={i} className={`${i === r.marks.length - 1 ? 'end' : ''} ${m.state}`} style={{ left: pct(m.at * 100) }}/>)}</div>;
 }
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -1011,7 +992,7 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
             </>
           )}
         </div>
-        {!s.run.hideTrack && <RunTrack r={s.run} />}
+        {s.run.track && <RunTrackBar r={s.run.track} />}
         {s.contract && (
           <span className="clock-contract" data-testid="hud-contract">
             CONTRACT · {CONTRACT_BY_ID[s.contract].name}
@@ -1027,7 +1008,7 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
       {s.phase === 'victory' && !s.victoryShown && (
         <div className="victory-banner" data-testid="victory-banner" role="status">
           <b>THE FRACTURE HOLDS</b>
-          <span>NULL SERAPH DEFEATED</span>
+          <span>{s.run.wonText}</span>
         </div>
       )}
       <button className="hud-panel hud-pause" onClick={onPause} aria-label="Pause game">

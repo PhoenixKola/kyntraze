@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["vite/client", "node"], "paths": { "/src/*": ["./src/*"], "/e2e/*": ["./e2e/*"] } },
+  "include": ["e2e", "scripts/**/*.ts"]
+}

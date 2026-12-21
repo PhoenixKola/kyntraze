@@ -4,7 +4,6 @@
  * feather wisps). Reads sim state only; art is public/art/fx/sora-phoenix. */
 import Phaser from 'phaser';
 import type { AbilityEvent, GameState } from '../../sim/GameState';
-import { SORA_OD } from '../../content/soraCombat';
 
 const SP_SETS = ['head_side', 'head_front', 'head_back', 'body', 'wing_side', 'tail', 'feather_blade', 'activation', 'dissolve', 'ground_ring', 'prison_form', 'prison_shatter', 'spear', 'spear_impact', 'mark_sigil', 'collapse_vortex', 'collapse_burst', 'astral_orb', 'orb_trail', 'astral_burst', 'astral_ring', 'flight_wings', 'flight_ring', 'wisp_arc'] as const;
 export const SP_NAMES = SP_SETS.flatMap(s => [0, 1, 2, 3].map(i => `${s}${i}`));
@@ -41,7 +40,7 @@ export class SoraPhoenix {
   private shake(o: SoraFxInput, ms: number, k: number) { if (o.shake && !o.reduced) this.scene.cameras.main.shake(ms, k); }
 
   private onEvent(e: AbilityEvent, o: SoraFxInput) {
-    const sc = o.scale / 0.5, n = e.n ?? 0, od = (n & SORA_OD.bit) !== 0 || o.state.player.odT > 0, tx = e.tx ?? e.x, ty = e.ty ?? e.y;
+    const sc = o.scale / 0.5, n = e.n ?? 0;
     switch (e.kind) {
       case 'sora_auto': this.snap = 0.2; this.snapFrame = 1 + ((n & 3) % 2); if ((n & 3) === 3) { this.cry = 0.25; this.lunge = 0.5; } break;
       case 'sora_q_cast': this.snap = 0.3; this.snapFrame = 1; break;
@@ -52,7 +51,6 @@ export class SoraPhoenix {
       case 'sora_od_start': { this.pop('activation', R_ALL, e.x, e.y - 52 * sc, 250 * sc, 470 * sc, 0.85, { a: 0.9, depth: 9.05 }); this.pop('ground_ring', R_ALL, e.x, e.y + 6, 120, 540, 0.8, { depth: 3.8, a: 0.9, squash: 0.45 }); this.snap = 0.6; this.snapFrame = 0; this.shake(o, 260, 0.0046); break; }
       default: break;
     }
-    void tx; void ty; void od;
   }
 
   update(o: SoraFxInput) {

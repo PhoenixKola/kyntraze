@@ -2,9 +2,9 @@
 import { isUnlockAll } from '../../core/profileStore';
 import { LESSONS } from '../tutorial/lessons';
 import type { LegendsSave } from '../save/save';
-import { CardArt, artUrl } from './Card';
+import { CardArt } from './Card';
 import { ART } from '../content/artList';
-import { Ic, lgArt } from './Kit';
+import { artUrl, Ic, lgArt } from './Kit';
 import { useExitLabel } from '../../ui/exitLabel';
 
 export type Door = 'duel' | 'adventure' | 'online' | 'academy' | 'library' | 'lab' | 'champions' | 'rules' | 'options';

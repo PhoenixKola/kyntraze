@@ -3,10 +3,6 @@ import { renameSync } from 'node:fs';
 import { report, shotDir } from './p05c-run';
 /** P05 closeout C2: the avatar's gait states from real keyboard input (start, walk, sprint, settle, idle, greet) in every facing, a host's greet/look/talk
  *  and the dialogue controls, the Sanctuary's articulated visitors (preview store), the companion follow, and the Bond Sanctuary inspector at 1280 and 640. */
-type Pose = { clip: string; frame: number; state: string };
-type Motion = { pose: Pose; fam?: string; hostAttn: number; talking: string | null; visitors: { id: string; rig: boolean; near: boolean }[]; patrol: Pose | null };
-type NexusHook = { goto: (s: string, a: string) => void; openBonds: () => void; rt: { toScreen: (p: [number, number]) => [number, number]; enter: (s: string, a: string) => Promise<void> }; state: () => { space?: string; pos: [number, number]; face: string; motion: Motion } };
-declare global { interface Window { __nexus?: NexusHook } }
 type Pt = [number, number];
 
 async function city(page: Page, url = '/?qa=1') {

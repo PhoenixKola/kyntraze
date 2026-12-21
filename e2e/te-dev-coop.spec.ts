@@ -32,7 +32,7 @@ for (const hero of HEROES) test(`co-op: Kai P1 + ${hero} P2 casts every move on 
     await ready(ult); await page.waitForTimeout(150);
     await page.keyboard.down(key); await page.waitForTimeout(hold); await page.keyboard.up(key);
     for (let i = 0; i < 24; i++) { if (await shaking(page)) shakes++; if (i === 6) await page.screenshot({ path: join(dir, `${name}.png`) }); await page.waitForTimeout(50); }
-    log[name] = [...new Set(await kinds())];
+    log[name] = [...new Set(await kinds() as string[])];
   }
   log.shakeCallers = [...new Set(await page.evaluate(() => (window as unknown as { __sh: string[] }).__sh))];
   log.shakes = shakes; log.errors = errors; report(`coop-${hero}-${TAG}.json`, log);

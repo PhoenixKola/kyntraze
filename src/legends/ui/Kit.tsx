@@ -1,9 +1,9 @@
 /** The Legends interface kit: page shell, close affordance, segmented choice, switch, tabs and pager. Scoped to Fracture Legends; Rush and Tactics keep their own. */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { artUrl } from './Card';
 
 /** B53 production art: emblems, frames, backs, layers (public/art/legends/b53). */
+export const artUrl = (name: string) => `${ASSET_BASE}art/legends/${name}.webp`;
 export const lgArt = (name: string) => `${ASSET_BASE}art/legends/b53/${name}.webp`;
 /** Overhaul icons (public/art/legends/ui). A missing file simply leaves the ring empty. */
 const uiArt = (name: string) => `${ASSET_BASE}art/legends/ui/${name}.webp`;

@@ -69,7 +69,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   useEffect(() => { const t = setInterval(() => { if (jr.current && (screen === 'world' || screen === 'battle')) { const now = Date.now(); const j = clone(jr.current); j.records.playMs += now - lastTick.current; lastTick.current = now; commit(j); } else lastTick.current = Date.now(); }, 30000); return () => clearInterval(t); }, [screen, commit]);
 
   const area = journal ? areaOf(journal.zone) : null;
-  const enterWorld = useCallback((j: Journal, at?: Pt) => { const a = areaOf(j.zone); posRef.current = { ...(at ?? a.spawn) }; setStart({ ...(at ?? a.spawn) }); setScreen('world'); lastTick.current = Date.now(); void a; }, []);
+  const enterWorld = useCallback((j: Journal, at?: Pt) => { const a = areaOf(j.zone); posRef.current = { ...(at ?? a.spawn) }; setStart({ ...(at ?? a.spawn) }); setScreen('world'); lastTick.current = Date.now(); }, []);
 
   // ---------- story beats and progression after something happened
   const afterChange = useCallback((j: Journal, then: () => void) => {

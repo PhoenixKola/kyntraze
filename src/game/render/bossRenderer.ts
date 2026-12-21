@@ -202,7 +202,7 @@ export class BossRenderer {
   }
 
   /** Persistent looks: phase-2 aura (Warden: crimson heat glow + rising embers; Seraph: broken halo + orbiting shards), the exposed weak-point cue, entrance beats and attack anticipation. Hostile palette only. */
-  private drawStates(state: GameState, e: Enemy, spr: Phaser.GameObjects.Sprite, frame: number, dt: number, reduced: boolean, feetY: number, hover: number) {
+  private drawStates(e: Enemy, spr: Phaser.GameObjects.Sprite, frame: number, dt: number, reduced: boolean, feetY: number, hover: number) {
     const k = e.kind as BossKind, ai = e.ai!, def = BOSSES[k], pool = this.pool, rnd = Math.random, p2 = ai.phase === 2, t = this.t;
     const glowOf = (cur: Phaser.GameObjects.Sprite | null) => cur ?? this.sheetSprite(k).setBlendMode(Phaser.BlendModes.ADD);
     const place = (g: Phaser.GameObjects.Sprite, tint: number, a: number) => this.pose(g, k, this.view, frame).setVisible(true).setTint(tint).setPosition(spr.x, spr.y).setScale(spr.scaleX, spr.scaleY).setDepth(spr.depth + 0.02).setAlpha(a * spr.alpha);
@@ -258,7 +258,6 @@ export class BossRenderer {
       if (e.mode === 'windup') { const f = Math.min(1, Math.max(0, 1 - e.modeT / 1.4)); spr.setScale(0.5 * (1 + 0.03 * f), 0.5 * (1 - 0.035 * f)); this.clockA += dt; if (!reduced && this.clockA > 0.11) { this.clockA = 0; pool.spawn({ key: vfxKey('dust', false), x: e.x + (rnd() - 0.5) * 90, y: feetY, depth: 5.9, life: 0.5, tint: DUST, s0: 0.3, s1: 0.6, a0: 0.7, a1: 0, vy: -14 }); } }
       else if (e.mode === 'strike' && ai.atk === 'rush' && !reduced) { this.clockA += dt; if (this.clockA > 0.045) { this.clockA = 0; pool.spawn({ key: vfxKey('dust', false), x: e.x - e.aimX * 30 + (rnd() - 0.5) * 30, y: feetY, depth: 5.9, life: 0.5, tint: DUST, s0: 0.5, s1: 1.0, a0: 0.8, a1: 0, vy: -16, vx: -e.aimX * 20 }); } }
     }
-    void state;
   }
 
   /** The body's real HP as a glowing crack on the chest core, placed by the sheet's own core point of this pose; from behind it shows as light leaking along the spine. */
@@ -411,7 +410,7 @@ export class BossRenderer {
     }
     // hit feedback on a large body: a short additive brighten over the same frame (a full white fill would erase the silhouette and the telegraph pose)
     if (this.glow) this.pose(this.glow, k, this.view, frame).setVisible(this.flash > 0 && !reduced).setPosition(spr.x, spr.y).setDepth(spr.depth + 0.01).setAlpha(0.28);
-    this.drawStates(state, e, spr, frame, dt, reduced, feetY, hover);
+    this.drawStates(e, spr, frame, dt, reduced, feetY, hover);
     this.drawAttackTele(state, e, ai, feetY, k, reduced);
   }
 

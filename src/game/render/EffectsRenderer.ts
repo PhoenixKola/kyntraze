@@ -31,7 +31,7 @@ export class EffectsRenderer {
     for (const e of state.impacts) {
       if (e.id <= this.lastId) continue; this.lastId = e.id;
       if (e.kind === 'shot') {
-        const tx = e.targetX ?? e.x, ty = e.targetY ?? e.y; const dx = tx - e.x, dy = ty - e.y; const dist = Math.max(24, Math.hypot(dx, dy)); const ang = Math.atan2(dy, dx);
+        const tx = e.targetX ?? e.x, ty = e.targetY ?? e.y; const dx = tx - e.x, dy = ty - e.y; const ang = Math.atan2(dy, dx);
         const flight = 0.09, sc = solar ? 1.0 : 0.82;
         if (p.form >= 1 && this.shot(p.form, e.x, e.y, dx, dy, ang, reduced)) continue;
         // bolt: bright head at the sprite's right edge (origin 1,0.5), comet tail streams behind it; it travels fist -> target, then the hit burst (from the sim's 'hit') lands
@@ -40,7 +40,6 @@ export class EffectsRenderer {
           this.pool.spawn({ key: k('bolt'), x: e.x + dx * 0.55, y: e.y + dy * 0.55, depth: 10.3, life: 0.13, blend: 'add', ox: 1, oy: 0.5, rot: ang, s0: sc * 0.5, s1: sc * 0.9, a0: 0.55, a1: 0, delay: flight * 0.5 });   // fading after-glow along the path
           this.pool.spawn({ key: k('spark'), x: e.x, y: e.y, depth: 10.5, life: 0.12, blend: 'add', s0: 0.15, s1: solar ? 0.62 : 0.5, a0: 1, a1: 0, rot: rnd() * 3 });                                   // muzzle flare at the fist
         }
-        void dist;
       } else if (e.kind === 'hurt') {   // Kai lost HP: a hot red-orange crack at his body and a short local kick (heavier for big hits)
         this.pool.spawn({ key: vfxKey('hit', true), x: e.x, y: e.y - 8, depth: 10.6, life: 0.25, blend: 'normal', tint: 0xff7a6a, s0: e.heavy ? 0.55 : 0.4, s1: e.heavy ? 1.05 : 0.85, a0: 1, a1: 0, rot: rnd() * 6 });
         kick(this.scene.cameras.main, e.heavy ? 160 : 90, e.heavy ? 0.0042 : 0.0022, reduced);

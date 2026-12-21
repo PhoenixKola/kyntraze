@@ -2,7 +2,6 @@
 import { Ic } from './icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HEROES } from '../content/kits';
-import { TUNE } from '../content/kits';
 import { type Phase, type Team } from '../core/types';
 import { ArenaView, TEAM_COL } from '../presentation/view';
 import { loadArenaImages } from '../presentation/assets';
@@ -338,4 +337,3 @@ function Dock({ p, bindings, slot, count, tc, practiceNote }: { p: RView['player
     </section>
   );
 }
-void TUNE;

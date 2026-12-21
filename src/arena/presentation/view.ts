@@ -138,16 +138,16 @@ export class ArenaView {
                 ? 'Beam'
                 : 'Dash',
         until: this.frameClock + 0.5,
-      }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, heroCol(p.hero), 110, 0.4); this.accent(p.hero, p.form, 'heavy', rv.core.x, rv.core.y, 190, 0.5); if (fxOn) this.sparks(rv.core.x, rv.core.y, heroCol(p.hero), 16, 380); this.shake(4, 0.15); } else this.abilityFx(p, e.slot, kind); break; }
+      }; if (kind.endsWith('_hit')) { this.ring(rv.core.x, rv.core.y, heroCol(p.hero), 110, 0.4); this.accent(p.hero, p.form, 'heavy', rv.core.x, rv.core.y, 190, 0.5); if (fxOn) this.sparks(rv.core.x, rv.core.y, heroCol(p.hero), 16, 380); this.shake(4, 0.15); } else this.abilityFx(p, e.slot); break; }
       case 'form': { const p = P(e.p); if (!p) break; const a = this.anim(p); if (e.on) { a.xform = this.frameClock + 0.9; this.awaken(p); } else this.ring(p.x, p.y, heroCol(p.hero), 70, 0.3); break; }
       case 'stagger': { const p = P(e.p); if (p) this.sparks(p.x, p.y, '#ffffff', 8, 220); break; }
-      case 'goal': this.goalFx(e.team, rv); break;
+      case 'goal': this.goalFx(e.team); break;
       case 'save': { const p = P(e.p); if (p) { this.ring(rv.core.x, rv.core.y, '#8fffd0', 100, 0.45); if (fxOn) this.sparks(rv.core.x, rv.core.y, '#8fffd0', 14, 300); } break; }
       case 'pass': { const f = P(e.from), t = P(e.to); if (f && t) this.ring(t.x, t.y, '#ffffff', 60, 0.35); break; }
       default: break;
     }
   }
-  private goalFx(team: Team, rv: RView) {
+  private goalFx(team: Team) {
     const gx = team === 0 ? FIELD.w : 0, gy = FIELD.h / 2, col = TEAM_COL(team, this.opts.colorblind), fxOn = !this.opts.reducedFx, dir = team === 0 ? -1 : 1;
     this.parts.push({ x: gx, y: gy, vx: 0, vy: 0, life: 1.1, max: 1.1, size: 520, col, add: true, kind: 'burst' }); this.ring(gx, gy, '#ffffff', 260, 1.0); this.ring(gx, gy, col, 380, 1.3);
     if (fxOn) {
@@ -169,7 +169,7 @@ export class ArenaView {
         });
       }
     }
-    this.shake(9, 0.5); void rv;
+    this.shake(9, 0.5);
   }
   /** Awakening: gather, flash, shockwave, pillar of light, rays and a lasting aura. All additive and cheap. */
   private awaken(p: PV) {
@@ -185,7 +185,7 @@ export class ArenaView {
     this.ring(w.x, w.y, this.light ? w.col : '#ffffff', 190, 0.55); this.ring(w.x, w.y, w.col, 330, 0.85); this.ring(w.x, w.y, w.col, 480, 1.2);
     if (fx) { for (let i = 0; i < 70; i++) { const a = (i / 70) * Math.PI * 2 + Math.random() * 0.2, v = 260 + Math.random() * 520; this.parts.push({ x: w.x, y: w.y - 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 80, life: 0.5 + Math.random() * 0.7, max: 1.2, size: 3 + Math.random() * 5, col: i % 4 ? w.col : '#fff6d0', add: true, kind: 'spark' }); } }
   }
-  private abilityFx(p: PV, slot: number, kind: string) {
+  private abilityFx(p: PV, slot: number) {
     const col = heroCol(p.hero), big = slot === 2, fx = !this.opts.reducedFx; this.ring(p.x, p.y, col, big ? 190 : 100, big ? 0.7 : 0.45);
     this.accent(p.hero, p.form, big ? 'heavy' : 'cast', p.x + (p.fx ?? 0) * 30, p.y - 26 + (p.fy ?? 0) * 30, big ? 220 : 140, big ? 0.55 : 0.4, Math.atan2(p.fy ?? 0, p.fx ?? 1));
     if (big) { this.ring(p.x, p.y, '#ffffff', 120, 0.4); this.shake(4, 0.2); this.bloom(p.x, p.y - 30, col, 220, 0.3); this.accent(p.hero, p.form, 'ground', p.x, p.y + 4, 220, 0.6); }
@@ -208,7 +208,6 @@ export class ArenaView {
         });
       }
     }
-    void kind;
   }
   /** a soft local light where the moment happens (no whole-pitch flash: the core and the opposing aim stay readable) */
   private bloom(x: number, y: number, col: string, size: number, a: number) { this.parts.push({ x, y, vx: 0, vy: 0, life: 0.45, max: 0.45, size, col, add: true, kind: 'bloom', grow: this.opts.reducedMotion ? a * 0.5 : a }); }
@@ -292,7 +291,7 @@ export class ArenaView {
     this.camera(rv, dt, o); const at = this.anchor();
     c.save(); c.translate(at.x + sx, at.y + sy); c.scale(this.zoom, this.zoom); c.translate(-this.ox - this.camX * this.s, -this.oy - this.camY * this.s);
     this.drawPlate(); this.drawField(rv); this.drawMotes(dt); this.drawPads(rv); this.drawZones(rv); this.drawMarkers(); this.drawAwakenBack();
-    this.drawActors(rv, dt, o); this.drawFams(rv); this.drawAwakenFront(dt); this.drawFx(dt); this.drawCore(rv, dt);
+    this.drawActors(rv, dt, o); this.drawFams(rv); this.drawAwakenFront(dt); this.drawFx(dt); this.drawCore(rv);
     c.restore(); this.vignette(); if (!o.replay) this.drawEdge(rv);
   }
   private drawPlate() {
@@ -312,7 +311,7 @@ export class ArenaView {
     c.restore();
     // wall rim glow
     c.save(); c.lineWidth = Math.max(3, 6 * s); c.strokeStyle = 'rgba(255,240,200,0.8)'; c.shadowColor = accent; c.shadowBlur = 14 * s; this.wallPath(c); c.stroke(); c.restore(); this.drawRimRun(accent);
-    for (const t of [0, 1] as const) this.drawGoal(t, rv);
+    for (const t of [0, 1] as const) this.drawGoal(t);
   }
   /** the core and awakened athletes light the stone around them */
   private drawFloorLight(rv: RView) {
@@ -345,14 +344,13 @@ export class ArenaView {
     c.moveTo(X(w), Y(GOAL_BOT)); c.lineTo(X(w), Y(h - R / s)); c.arcTo(X(w), Y(h), X(w - R / s), Y(h), R); c.lineTo(X(R / s), Y(h)); c.arcTo(X(0), Y(h), X(0), Y(h - R / s), R); c.lineTo(X(0), Y(GOAL_BOT));
     c.moveTo(X(0), Y(GOAL_TOP)); c.lineTo(X(0), Y(R / s)); c.arcTo(X(0), Y(0), X(R / s), Y(0), R);
   }
-  private drawGoal(team: Team, rv: RView) {
+  private drawGoal(team: Team) {
     const c = this.ctx, s = this.s, X = (x: number) => this.ox + x * s, Y = (y: number) => this.oy + y * s, col = TEAM_COL(team, this.opts.colorblind), d = team === 0 ? -1 : 1, gx = team === 0 ? 0 : FIELD.w, D = FIELD.goalD;
     const x0 = Math.min(gx, gx + d * D), w = D * s, y0 = GOAL_TOP, hh = FIELD.goalW;
     c.save(); const g = c.createLinearGradient(X(gx), 0, X(gx + d * D), 0); g.addColorStop(0, 'rgba(8,10,20,0.35)'); g.addColorStop(1, 'rgba(8,10,20,0.88)'); c.fillStyle = g; c.fillRect(X(x0), Y(y0), w, hh * s);
     c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 6; i++) { const xx = x0 + (D / 6) * i; c.moveTo(X(xx), Y(y0)); c.lineTo(X(xx), Y(y0 + hh)); } for (let j = 0; j <= 10; j++) { const yy = y0 + (hh / 10) * j; c.moveTo(X(x0), Y(yy)); c.lineTo(X(x0 + D), Y(yy)); } c.stroke();
     c.strokeStyle = col; c.lineWidth = Math.max(3, 5 * s); c.shadowColor = col; c.shadowBlur = 16 * s; c.strokeRect(X(x0), Y(y0), w, hh * s); c.shadowBlur = 0;
     c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, 3 * s); c.beginPath(); c.moveTo(X(gx), Y(y0)); c.lineTo(X(gx), Y(y0 + hh)); c.stroke();
-    const flash = rv.phase === 'goal' && rv.players.length && rv.score[team === 0 ? 1 : 0] > 0 && false; void flash;
     for (const py of [GOAL_TOP, GOAL_BOT]) { c.beginPath(); c.arc(X(gx), Y(py), FIELD.post * s, 0, Math.PI * 2); c.fillStyle = '#f6f2e6'; c.fill(); c.lineWidth = Math.max(2, 3 * s); c.strokeStyle = col; c.stroke(); }
     c.restore();
   }
@@ -439,7 +437,7 @@ export class ArenaView {
   }
   private poseFor(p: PV, a: Anim, rv: RView): { clip: Clip; frame: number; loop: boolean } {
     const now = this.frameClock, sp = Math.hypot(p.vx, p.vy), pack = heroPack(p.hero, p.form);
-    const fps = (n: number, f: number) => Math.floor((now - a.t0) * f) % Math.max(1, n); void fps;
+
     const goalCelebrate = (rv.phase === 'goal' || rv.phase === 'replay' || rv.phase === 'ended') && (rv.phase === 'ended' ? rv.winner === p.team : rv.score[p.team] > 0 && this.lastScorer === p.team);
     if (p.stagger > 0) return { clip: 'Hurt', frame: Math.floor((0.45 - p.stagger) * 20), loop: false };
     if (a.xform > now && pack && hasClip(pack, a.dir, 'Transform')) return { clip: 'Transform', frame: Math.floor((0.9 - (a.xform - now)) * 20), loop: false };
@@ -565,7 +563,7 @@ export class ArenaView {
     const f = pose.loop ? ((pose.frame % n) + n) % n : clamp(pose.frame, 0, n - 1), sc = 0.74 * s * (p.form > 0 ? 1.04 : 1), fw = info.frame_width, fh = info.frame_height;
     c.save(); if (ghost) c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true; c.drawImage(img, f * fw, 0, fw, fh, x - info.origin_px[0] * sc, y + 6 * s - info.origin_px[1] * sc, fw * sc, fh * sc); c.restore();
   }
-  private drawCore(rv: RView, dt: number) {
+  private drawCore(rv: RView) {
     const c = this.ctx, s = this.s, x = this.ox + rv.core.x * s, y = this.oy + rv.core.y * s, sp = Math.hypot(rv.core.vx, rv.core.vy);
     this.trail.push({ x: rv.core.x, y: rv.core.y }); if (this.trail.length > 14) this.trail.shift(); if (sp < 60 && this.trail.length > 2) this.trail.splice(0, 2);
     if (this.trail.length > 2 && sp > 140) {
@@ -594,7 +592,7 @@ export class ArenaView {
     if (this.light) { c.save(); const hg = c.createRadialGradient(x, y, r * 0.6, x, y, r * 1.75); hg.addColorStop(0, 'rgba(14,10,32,0.62)'); hg.addColorStop(1, 'rgba(14,10,32,0)'); c.fillStyle = hg; c.beginPath(); c.arc(x, y, r * 1.75, 0, Math.PI * 2); c.fill(); c.restore(); }
     c.save(); c.translate(x, y); c.rotate(this.opts.reducedMotion ? 0 : rv.core.spin);
     if (img) c.drawImage(img, -r, -r, r * 2, r * 2); else { c.fillStyle = '#ffe9a8'; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); } c.restore();
-    c.save(); c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, 2.6 * s); c.globalAlpha = 0.95; c.beginPath(); c.arc(x, y, CORE_R * s + 1, 0, Math.PI * 2); c.stroke(); c.strokeStyle = this.light ? 'rgba(10,8,24,0.9)' : 'rgba(0,0,0,0.7)'; c.lineWidth = Math.max(1, (this.light ? 2.4 : 1.6) * s); c.beginPath(); c.arc(x, y, CORE_R * s + 3.2, 0, Math.PI * 2); c.stroke(); c.restore(); void dt;
+    c.save(); c.strokeStyle = '#ffffff'; c.lineWidth = Math.max(2, 2.6 * s); c.globalAlpha = 0.95; c.beginPath(); c.arc(x, y, CORE_R * s + 1, 0, Math.PI * 2); c.stroke(); c.strokeStyle = this.light ? 'rgba(10,8,24,0.9)' : 'rgba(0,0,0,0.7)'; c.lineWidth = Math.max(1, (this.light ? 2.4 : 1.6) * s); c.beginPath(); c.arc(x, y, CORE_R * s + 3.2, 0, Math.PI * 2); c.stroke(); c.restore();
   }
   private drawFx(dt: number) {
     const c = this.ctx, s = this.s; const keep: Particle[] = [];

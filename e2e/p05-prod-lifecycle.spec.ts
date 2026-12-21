@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { report } from './p05-run';
 /** P05 M8 on the production build (vite preview of dist/): the title requests only its entry script and no game, engine, render or scene chunk; then three same-document cycles through all six games and the Living Nexus (open, settle, return), measuring canvases, sockets, DOM nodes, listeners and heap after each, so cleanup is judged without a reload hiding leaks. */

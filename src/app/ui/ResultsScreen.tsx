@@ -25,7 +25,8 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
   const pad = usePad(), scroll = useRef<HTMLDivElement>(null), won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
   useScrollMore(scroll, [s.phase]);
   const heroName = HERO_BY_ID[s.hero].name;
-  const od = s.ody, stats: [string, string | number, string][] = [['TIME', roundedTime(s.seconds), 'Time'], ['LEVEL', s.level, 'Level'], ['ELIMS', s.kills.toLocaleString(), 'Eliminations'], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length, 'Guardians defeated'] : ['BOSSES', `${s.bosses}/2`, 'Bosses defeated']];
+  const od = s.ody, bosses = s.run.bossTotal > 0 && s.run.bossTotal >= s.bosses ? `${s.bosses}/${s.run.bossTotal}` : s.bosses;
+  const stats: [string, string | number, string][] = [['TIME', roundedTime(s.seconds), 'Time'], ['LEVEL', s.level, 'Level'], ['ELIMS', s.kills.toLocaleString(), 'Eliminations'], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length, 'Guardians defeated'] : ['BOSSES', bosses, 'Bosses defeated']];
   const actions = Number(chronNext) + Number(canEndless) + (online ? 2 : 1) + Number(!!chron) + Number(!online) + 1;
   return (
     <div className={`overlay results-overlay rx ${won ? 'won' : 'lost'}`} data-testid="results-screen" data-outcome={won ? 'victory' : 'defeat'}>
@@ -64,7 +65,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
                 ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ')
                 : od
                   ? `${heroName} · FRACTURE ODYSSEY`
-                  : `${heroName} · ${won ? 'THE NULL SERAPH IS DOWN' : 'CONNECTION TO THE ZONE LOST'}`}
+                  : `${heroName} · ${won ? s.run.wonText : 'CONNECTION TO THE ZONE LOST'}`}
             </p>
             <h2 id="result-title" className="rx-title">
               {chron

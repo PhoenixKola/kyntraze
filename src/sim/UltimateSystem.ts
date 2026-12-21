@@ -1,6 +1,6 @@
 /** B22 Ascension Protocol: one earned ultimate per hero. R becomes the ULTIMATE while the gauge is full (the HUD says so; nothing is keyboard-only, a pad's R button does the same). Real cooldown (60 s), a charge earned by dealing damage, a lockout, and per-hero timelines built from the bounded primitives in BranchSystem. */
 import type { Enemy, GameState } from './GameState';
-import { areaFx, lineFx, schedule } from './BranchSystem';
+import { areaFx, lineFx } from './BranchSystem';
 import { ULTIMATES, ULTIMATE_RULES } from '../b22/mastery';
 import { b22Emit, bump } from '../b22/state';
 import { slideMove } from './CollisionSystem';
@@ -77,4 +77,3 @@ export function updateUltimate(s: GameState, dt: number) {
   }
   if (a.t >= a.dur) { u.act = null; tl?.end?.(s); emit(s, 'ult_end', p.x, p.y); p.invulnerable = Math.max(0, p.invulnerable); }
 }
-void schedule;

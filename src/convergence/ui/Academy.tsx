@@ -145,13 +145,13 @@ function LessonRun({ art, settings, onSettings, lesson, done, onComplete, onExit
   const finished = sticky.current.size >= lesson.goals.length;
   useEffect(() => { if (finished && !sent.current) { sent.current = true; onComplete(lesson.id, lesson.goals.length); } }, [finished, lesson, onComplete]);
   const cur = lesson.goals.find(g => !sticky.current.has(g.id)) ?? null;
-  const coach = useCallback(() => <Coach lesson={lesson} done={sticky.current} cur={cur} finished={finished} hidden={hidden} onHide={() => setHidden(h => !h)} onExit={onExit} onRetry={onRetry} onNext={onNext} wasDone={done}/>, [lesson, cur, finished, hidden, onExit, onRetry, onNext, done]);
+  const coach = useCallback(() => <Coach lesson={lesson} done={sticky.current} cur={cur} finished={finished} hidden={hidden} onHide={() => setHidden(h => !h)} onExit={onExit} onRetry={onRetry} onNext={onNext}/>, [lesson, cur, finished, hidden, onExit, onRetry, onNext, done]);
   if (lesson.kind === 'fixture') return <AwakeningLesson art={art} settings={settings} lesson={lesson} onSnap={update} coach={coach} onExit={onExit}/>;
   return <MatchScreen art={art} settings={settings} onSettings={onSettings} session={session} onExit={onExit} onAgain={onRetry} onSnap={update} coach={coach} focus={() => cur?.focus ?? ''} banner={`LESSON ${lesson.no} · ${lesson.title.toUpperCase()}`}/>;
 }
 
-function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, onNext, wasDone }: { lesson: LessonDef; done: ReadonlySet<string>; cur: LessonDef['goals'][number] | null; finished: boolean; hidden: boolean; onHide: () => void; onExit: () => void; onRetry: () => void; onNext: () => void; wasDone: boolean }) {
-  const [more, setMore] = useState(false), [open, setOpen] = useState(false); void wasDone;
+function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, onNext }: { lesson: LessonDef; done: ReadonlySet<string>; cur: LessonDef['goals'][number] | null; finished: boolean; hidden: boolean; onHide: () => void; onExit: () => void; onRetry: () => void; onNext: () => void }) {
+  const [more, setMore] = useState(false), [open, setOpen] = useState(false);
   const idx = lesson.goals.findIndex(g => g.id === cur?.id) + 1;
   if (finished && !hidden) return <aside className="cv-coachcard done" role="status" data-testid="cv-lesson-done"><div className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${lesson.no}.webp`)})` }} aria-hidden="true"/><div><small>LESSON {lesson.no} COMPLETE</small><b>{lesson.title}</b><p>All {lesson.goals.length} goals done on the real board.</p></div>
     <div className="acts">{lesson.no < 6 && <Btn v="primary" onClick={onNext} data-testid="cv-lesson-next">NEXT LESSON</Btn>}<Btn onClick={onExit} data-testid="cv-lesson-hub">ACADEMY</Btn><Btn v="quiet" onClick={onHide}>KEEP PLAYING</Btn></div></aside>;

@@ -12,7 +12,7 @@ const gl = on('PW_SWIFTSHADER') ? ['--use-gl=swiftshader', '--enable-unsafe-swif
 const args = [...gl, ...(on('PW_UNCAP') ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc'];
 const film = { ...devices['Desktop Chrome'], actionTimeout: 20_000, viewport: size, deviceScaleFactor: 1, video: on('PW_VIDEO') ? { mode: 'on' as const, size } : ('off' as const), launchOptions: { args } };
 const prodSpecs = ['*-prod-*.spec.ts', 'prod-smoke.spec.ts', 'p01-*.spec.ts', 'p04-perf.spec.ts'];
-const serve = (command: string, url: string) => ({ command, url, reuseExistingServer: true, timeout: 120_000 });
+const serve = (command: string, url: string) => ({ command, url, reuseExistingServer: true, timeout: 240_000 });
 export default defineConfig({
   testDir: './e2e', outputDir: process.env.PW_OUT ?? 'test-results/pw-output', reporter: [['list']],
   projects: [
