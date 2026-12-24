@@ -2,16 +2,15 @@
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { artUrl, LgClose as ModalX } from './Kit';
-import { ART } from '../content/artList';
+import { LgClose as ModalX } from './Kit';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
-import { deckCards } from '../content/decks';
+import { deckById, deckCards } from '../content/decks';
 import { think } from '../ai/brain';
 import { championActions, legalActions, clashes, costOf, forecast, landed, nextForm, playsFor, problem, specsOf, stats, targetsFor, unitsOf } from '../core/board';
 import { RULES, type Action, type HeroId, type Side, type SnapUnit } from '../core/types';
 import { YOU, THEM, type DuelController } from '../presentation/controller';
 import { LegendsScene } from '../presentation/LegendsScene';
-import { CARD_H, CARD_W, SH, SW, cardAt, coreAt, deckAt, fieldAt } from '../presentation/layout';
+import { CARD_H, CARD_W, HAND, MID, SH, SW, cardAt, coreAt, deckAt, fieldAt } from '../presentation/layout';
 import type { Settings } from '../save/save';
 import { CardArt, CardFace, keywordsIn, kindLabel } from './Card';
 import { Chain, Tracker } from './Champions';
@@ -22,10 +21,16 @@ import { coachHint } from '../tutorial/coach';
 import { AdventureResult, BossPanel, CueOverlay, type AdventureEnd } from './AdventureHud';
 import { OnlineBar, OnlineResult } from './OnlineHud';
 import { Dialog, Ic, Medal, lgArt } from './Kit';
+import { Aim, History, Medallion, RoundAction, TurnButton, faceOf, tableArt, tableOf, type TurnMode } from './TablePieces';
+import { arrow, dropCard, fan, type Pt } from './tableMath';
+import { BOSSES } from '../adventure/data';
 import type { OnlineSession } from '../net/session';
 
 type Sel = null | { kind: 'card'; iid: number; slot: number | null; targets: string[] } | { kind: 'attack'; ids: number[] } | { kind: 'block'; pairs: [number, number][]; pick: number | null } | { kind: 'grow'; action: Extract<Action, { type: 'awaken' | 'fuse' }> };
-interface Inspect { card: string; unit?: SnapUnit }
+type CardSel = Extract<Sel, { kind: 'card' }>;
+/** a card being read: where it was found decides where the large copy may stand without covering the table */
+interface Inspect { card: string; unit?: SnapUnit; at?: 'hand' | 'field' | 'stack'; x?: number; iid?: number }
+interface Grab { kind: 'card' | 'unit'; iid: number; from: Pt; live: boolean }
 /** drifting motes of the table's ambience: fixed positions, sizes and timings so a render never reshuffles them */
 const MOTES: CSSProperties[] = Array.from({ length: 18 }, (_, i) => ({ left: `${(i * 53 + 11) % 97}%`, top: `${(i * 37 + 23) % 90}%`, width: `calc(${10 + (i * 7) % 16} * var(--u))`, animationDuration: `${14 + (i * 5) % 17}s`, animationDelay: `${-(i * 3) % 19}s`, opacity: 0.25 + (i % 4) * 0.12 }));
 const u = (n: number) => `calc(${Math.round(n * 10) / 10} * var(--u))`;
@@ -64,11 +69,14 @@ export function DuelScreen({
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
     [banner, setBanner] = useState<{ key: number; title: string; sub: string } | null>(null);
+  const [held, setHeld] = useState<Pick<Grab, 'kind' | 'iid'> | null>(null),
+    grab = useRef<Grab | null>(null),
+    swallow = useRef(false),
+    ghost = useRef<HTMLDivElement>(null),
+    stage = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null),
     root = useRef<HTMLElement>(null);
-  // each hero brings its own table; the shared one stands in if that painting is missing
-  const home = `arena_${ctl.deck.heroes[0]}`,
-    arena = ART.has(home) ? home : 'arena';
+  const arena = tableOf(ctl.deck.heroes[0]);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -110,17 +118,18 @@ export function DuelScreen({
   const needSlot = !!def && isUnitCard(def),
     plays = useMemo(() => (chosen ? playsFor(view, YOU, chosen.iid) : []), [view, chosen]);
   const slotChoices = new Set(needSlot ? plays.map(p => (p.type === 'play' ? p.slot! : -1)) : []);
-  const targetChoices: string[] = (() => {
-    if (!def || sel?.kind !== 'card') return [];
-    const specs = specsOf(def);
-    if (!specs.length || (needSlot && sel.slot === null)) return [];
+  const choicesFor = (pick: CardSel): string[] => {
+    const inst = me.hand.find(c => c.iid === pick.iid),
+      specs = inst ? specsOf(CARD[inst.card]) : [];
+    if (!inst || !specs.length || (isUnitCard(CARD[inst.card]) && pick.slot === null)) return [];
     const last = specs.length - 1,
       max = last + (specs[last].max ?? 1);
-    if (sel.targets.length >= max) return [];
-    return targetsFor(view, YOU, specs[Math.min(sel.targets.length, last)]).filter(t => !sel.targets.includes(t));
-  })();
-  const playAction: Action | null =
-    sel?.kind === 'card' ? { type: 'play', side: YOU, card: sel.iid, targets: sel.targets, ...(sel.slot === null ? {} : { slot: sel.slot }) } : null;
+    if (pick.targets.length >= max) return [];
+    return targetsFor(view, YOU, specs[Math.min(pick.targets.length, last)]).filter(t => !pick.targets.includes(t));
+  };
+  const toPlay = (pick: CardSel): Action => ({ type: 'play', side: YOU, card: pick.iid, targets: pick.targets, ...(pick.slot === null ? {} : { slot: pick.slot }) });
+  const targetChoices = sel?.kind === 'card' ? choicesFor(sel) : [];
+  const playAction: Action | null = sel?.kind === 'card' ? toPlay(sel) : null;
   const ready = unitsOf(view, YOU)
     .filter(x => !x.exhausted)
     .map(x => x.iid);
@@ -157,14 +166,16 @@ export function DuelScreen({
     }
   };
   const cancel = () => {
+    grab.current = null;
+    setHeld(null);
     if (sel?.kind === 'block') setSel({ kind: 'block', pairs: [], pick: null });
     else setSel(null);
   };
 
   const pickCard = (iid: number) => {
+    if (swallow.current) return;
     if (!playable.has(iid)) {
       const c = me.hand.find(x => x.iid === iid)!;
-      setInspect({ card: c.card });
       ctl.refuse(whyNot(iid), c.card);
       return;
     }
@@ -188,6 +199,7 @@ export function DuelScreen({
     return 'No legal target right now';
   }
   const pickUnit = (unit: SnapUnit) => {
+    if (swallow.current) return;
     setInspect({ card: unit.def, unit });
     const ref = `u:${unit.iid}`;
     if (sel?.kind === 'card') {
@@ -223,6 +235,91 @@ export function DuelScreen({
     const ref = `s:${id}`;
     if (sel?.kind === 'card' && targetChoices.includes(ref)) setSel({ ...sel, targets: [ref] });
   };
+
+  /* ------------------------------------------------------------------ dragging */
+  const rest = (): Sel => (view.phase === 'block' && act ? { kind: 'block', pairs: [], pick: null } : null);
+  const stagePoint = (e: { clientX: number; clientY: number }): Pt => {
+    const r = stage.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * SW, y: ((e.clientY - r.top) / r.height) * SH };
+  };
+  const take = (kind: Grab['kind'], iid: number) => (e: { button: number; clientX: number; clientY: number }) => {
+    if (e.button || !act || (kind === 'card' ? !playable.has(iid) : !ready.includes(iid) || !(canAttack || sel?.kind === 'block'))) return;
+    grab.current = { kind, iid, from: stagePoint(e), live: false };
+  };
+  const dropAsk = (pick: CardSel, e: PointerEvent) => {
+    const card = CARD[me.hand.find(c => c.iid === pick.iid)!.card],
+      unit = isUnitCard(card);
+    return dropCard({
+      over: document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drop]')?.dataset.drop ?? null,
+      at: stagePoint(e),
+      slots: slotChoices,
+      targets: targetChoices,
+      needSlot: unit,
+      needTarget: !unit && specsOf(card).length > 0,
+    });
+  };
+  const drag = useRef<{ move: (e: PointerEvent) => void; up: (e: PointerEvent, lost?: boolean) => void }>({ move: () => undefined, up: () => undefined });
+  drag.current = {
+    move: e => {
+      const g = grab.current;
+      if (!g || !stage.current) return;
+      const p = stagePoint(e);
+      if (!g.live) {
+        if (Math.hypot(p.x - g.from.x, p.y - g.from.y) < 10) return;
+        g.live = true;
+        ctl.notice = '';
+        setInspect(null);
+        setHeld({ kind: g.kind, iid: g.iid });
+        if (g.kind === 'card') setSel({ kind: 'card', iid: g.iid, slot: null, targets: [] });
+        else if (view.phase === 'main' && sel?.kind !== 'attack') setSel({ kind: 'attack', ids: [] });
+      }
+      if (ghost.current) {
+        ghost.current.style.left = u(p.x);
+        ghost.current.style.top = u(p.y);
+      }
+      if (g.kind === 'card' && sel?.kind === 'card' && needSlot) {
+        const to = dropAsk(sel, e);
+        stage.current.querySelectorAll<HTMLElement>('.lg-slot').forEach(s => s.classList.toggle('near', to.kind === 'slot' && s.dataset.drop === `slot:${to.slot}`));
+      }
+    },
+    up: (e, lost) => {
+      const g = grab.current;
+      grab.current = null;
+      if (!g?.live) return;
+      swallow.current = true;
+      window.setTimeout(() => (swallow.current = false), 0);
+      setHeld(null);
+      if (lost) return setSel(rest());
+      if (g.kind === 'card') {
+        if (sel?.kind !== 'card') return;
+        const to = dropAsk(sel, e);
+        if (to.kind === 'back') return setSel(rest());
+        const next: CardSel = to.kind === 'slot' ? { ...sel, slot: to.slot } : to.kind === 'target' ? { ...sel, targets: [to.ref] } : sel;
+        if (to.kind !== 'aim' && !choicesFor(next).length && !problem(view, toPlay(next)) && !ctl.act(toPlay(next))) return setSel(null);
+        return setSel(next);
+      }
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-drop]')?.dataset.drop,
+        foe = units.find(x => x.owner === THEM && over === `u:${x.iid}`);
+      if (sel?.kind === 'attack') {
+        const ids = (foe || stagePoint(e).y < MID) && !sel.ids.includes(g.iid) ? [...sel.ids, g.iid] : sel.ids;
+        setSel(ids.length ? { kind: 'attack', ids } : null);
+      } else if (sel?.kind === 'block' && foe && view.attack?.lanes.some(l => l.attacker === foe.iid))
+        setSel({ kind: 'block', pairs: [...sel.pairs.filter(p => p[0] !== foe.iid && p[1] !== g.iid), [foe.iid, g.iid]], pick: null });
+    },
+  };
+  useEffect(() => {
+    const move = (e: PointerEvent) => drag.current.move(e),
+      up = (e: PointerEvent) => drag.current.up(e),
+      lost = (e: PointerEvent) => drag.current.up(e, true);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', lost);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', lost);
+    };
+  }, []);
 
   /* ------------------------------------------------------------------ keyboard */
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined);
@@ -311,10 +408,6 @@ export function DuelScreen({
       : sel?.kind === 'block' && view.attack
         ? view.attack.lanes.map(l => ({ attacker: l.attacker, blocker: sel.pairs.find(p => p[0] === l.attacker)?.[1] ?? null }))
         : (shown.attack?.lanes ?? []);
-  const spot = (iid: number) => {
-    const x = units.find(y => y.iid === iid);
-    return x ? cardAt(x.owner, x.slot) : null;
-  };
   const marksOf = (x: SnapUnit) => (['brand', 'trace', 'oath', 'weight'] as const).filter(m => x.marks[m]);
   const title = (x: SnapUnit) =>
     `${x.owner === YOU ? 'Your' : 'Enemy'} ${CARD[x.def].name}, ${x.attack} attack, ${x.health} health${Object.keys(x.keywords)
@@ -356,21 +449,24 @@ export function DuelScreen({
             ? 'Your turn: play a card, attack or pass'
             : 'Your turn: play a card or pass';
   })();
-  const growLabel =
-    sel?.kind !== 'grow' || !champion ? '' : sel.action.type === 'awaken' ? `AWAKEN · ${nextForm(champion)?.cost ?? ''}` : `FUSE · ${RULES.fusion}`;
-  const confirmLabel = growLabel
-    ? growLabel
-    : playAction && def && !confirmAction && sel?.kind === 'card' && targetChoices.length
-      ? 'CHOOSE A TARGET ON THE TABLE'
-      : playAction && def
-        ? `${isUnitCard(def) ? 'SUMMON' : def.kind === 'technique' ? 'CAST' : 'PLAY'} · ${costOf(view, YOU, def)}`
-        : sel?.kind === 'attack'
-          ? `ATTACK WITH ${sel.ids.length}`
-          : sel?.kind === 'block'
-            ? sel.pairs.length
-              ? `BLOCK WITH ${sel.pairs.length}`
-              : 'NO BLOCKS'
-            : '';
+  const needPick = !!playAction && !confirmAction,
+    turn: { mode: TurnMode; title: string; cost?: number; note?: string; label: string } | null =
+      sel?.kind === 'grow' && champion
+        ? sel.action.type === 'awaken'
+          ? { mode: 'grow', title: 'AWAKEN', cost: nextForm(champion)?.cost, label: 'Awaken' }
+          : { mode: 'grow', title: 'FUSE', cost: RULES.fusion, label: 'Fuse' }
+        : playAction && def && needPick
+          ? { mode: 'choose', title: needSlot && sel?.kind === 'card' && sel.slot === null ? 'PICK A SLOT' : 'PICK A TARGET', label: 'Choose on the table first' }
+          : playAction && def
+            ? { mode: 'play', title: isUnitCard(def) ? 'SUMMON' : def.kind === 'technique' ? 'CAST' : 'PLAY', cost: costOf(view, YOU, def), label: `Play ${def.name}` }
+            : sel?.kind === 'attack'
+              ? { mode: 'attack', title: 'ATTACK', note: `WITH ${sel.ids.length}`, label: `Attack with ${sel.ids.length}` }
+              : sel?.kind === 'block'
+                ? sel.pairs.length
+                  ? { mode: 'block', title: 'BLOCK', note: `WITH ${sel.pairs.length}`, label: `Block with ${sel.pairs.length}` }
+                  : { mode: 'block', title: 'NO BLOCKS', label: 'Do not block' }
+                : null;
+  const passing: { mode: TurnMode; title: string } = view.phase === 'window' ? { mode: 'answer', title: 'LET IT RESOLVE' } : ctl.lastPass === THEM ? { mode: 'end', title: 'END ROUND' } : { mode: 'pass', title: 'PASS' };
   const hint = !ctl.run && ctl.settings.coach && act && !ctl.over ? coachHint(view, { opponentPassed: ctl.lastPass === THEM }) : null,
     shownHint = hint && !dismissed.includes(hint.id) ? hint : null;
   useEffect(() => {
@@ -379,8 +475,7 @@ export function DuelScreen({
     els.forEach(e => e.classList.add('lg-pulse'));
     return () => els.forEach(e => e.classList.remove('lg-pulse'));
   });
-  const lastLines = ctl.log.slice(-5);
-  const focusCard = inspect ?? null;
+  const focusCard = inspect?.iid !== undefined && sel?.kind === 'card' && sel.iid === inspect.iid ? null : inspect;
 
   const seenHand = useRef(new Set<number>()),
     fresh = view.phase === 'mulligan' ? [] : me.hand.filter(c => !seenHand.current.has(c.iid)).map(c => c.iid);
@@ -405,78 +500,51 @@ export function DuelScreen({
     }
   }, [shown.round, act, view.phase, ctl.over]);
 
-  const piece = (side: Side) => {
-    const p = shown.players[side],
-      c = coreAt(side),
-      forecastCore = forecastNow && forecastNow.side === side && forecastNow.core > 0 ? forecastNow.core : 0;
+  const boss = adventure && view.pve ? BOSSES.find(b => b.id === view.pve!.boss) : null,
+    fieldHero = (side: Side) => {
+      const c = units.find(x => x.owner === side && CARD[x.card].kind === 'champion');
+      return c ? CARD[c.card].hero! : null;
+    },
+    foeUnit = ctl.options.adventure?.pve.arrive?.unit.card ?? ctl.options.adventure?.pve.start?.[0]?.card ?? null,
+    foeHero = boss ? null : (fieldHero(THEM) ?? (online || adventure ? null : (deckById(ctl.opponent)?.heroes[0] ?? null)));
+  const seat = (side: Side) => {
+    const threat = forecastNow?.side === side ? forecastNow.core : 0;
     return (
-      <div
-        className={`lg-player ${side === YOU ? 'you' : 'them'}`}
-        style={box(c.x + 72, c.y, 296, 124)}
-        data-testid={`lg-player-${side}`}
-        aria-label={`${side === YOU ? 'You' : 'Opponent'}: Core ${Math.max(0, p.core)}, energy ${p.energy} of ${p.maxEnergy}, reserve ${p.reserve}, ${p.handCount} cards in hand, ${p.deckCount} in deck`}
-      >
-        <b className={`lg-core ${p.core <= 8 ? 'low' : ''}`} data-testid={`lg-core-${side}`}>
-          <i className="lg-vs-in" aria-hidden="true">
-            <i className="lg-vs-fill" style={{ height: `${Math.max(0, Math.min(100, (p.core / RULES.core) * 100))}%` }} />
-          </i>
-          <img className="lg-vs" src={lgArt(side === YOU ? 'core_you' : 'core_foe')} alt="" draggable={false} />
-          <i className="lg-ring" aria-hidden="true" />
-          <span key={p.core}>{Math.max(0, p.core)}</span>
-          <small className="ribbon">CORE</small>
-          {forecastCore > 0 && (
-            <em className={forecastNow!.lethal ? 'lethal' : ''}>
-              −{forecastCore}
-              {forecastNow!.lethal ? ' LETHAL' : ''}
-            </em>
-          )}
-        </b>
-        <div className="lg-plate">
-          <strong>
-            <span>{side === YOU ? 'YOU' : 'OPPONENT'}</span>
-            <u className="core-tag">
-              CORE {Math.max(0, p.core)}/{RULES.core}
-            </u>
-            {shown.token === side && (
-              <i className={shown.tokenUsed ? 'spent' : ''} title={shown.tokenUsed ? 'Attack token spent' : 'Holds the attack token'}>
-                ⚔
-              </i>
-            )}
-          </strong>
-          <span className="lg-energy" title="Energy">
-            <Ic n="rs_energy" />
-            <b data-testid={`lg-energy-${side}`}>
-              {p.energy}/{p.maxEnergy}
-            </b>
-            <span className="gems">
-              {Array.from({ length: p.maxEnergy }, (_, i) => (
-                <u key={i} className={i < p.energy ? 'on' : ''} style={{ '--i': i } as CSSProperties} />
-              ))}
-            </span>
-          </span>
-          <span className="lg-reserve" title="Reserve energy: Techniques only">
-            <Ic n="rs_reserve" />
-            RESERVE{' '}
-            <span className="gems">
-              {Array.from({ length: RULES.reserveMax }, (_, i) => (
-                <u key={i} className={i < p.reserve ? 'on' : ''} />
-              ))}
-            </span>
-          </span>
-          <small className="cnt">
-            <span title="Cards in hand">
-              <Medal n="card" size="sm" />
-              {p.handCount}
-            </span>
-            <span title="Cards in deck">
-              <Medal n="deck" size="sm" />
-              {p.deckCount}
-            </span>
-          </small>
-        </div>
-      </div>
+      <Medallion
+        side={side}
+        seat={shown.players[side]}
+        name={side === YOU ? 'YOU' : online ? online.session.foe : (view.pve?.name ?? 'OPPONENT')}
+        face={side === YOU ? faceOf(ctl.deck.heroes[0]) : faceOf(foeHero, boss?.art, foeUnit)}
+        token={shown.token === side ? (shown.tokenUsed ? 'spent' : 'ready') : null}
+        threat={threat}
+        lethal={threat > 0 && forecastNow!.lethal}
+      />
     );
   };
+  const chest = (x: SnapUnit): Pt => {
+    const c = cardAt(x.owner, x.slot);
+    return { x: c.x, y: c.y - 24 * c.scale };
+  };
+  const refPoint = (ref: string): Pt | null => {
+    const x = units.find(y => ref === `u:${y.iid}`);
+    return x ? chest(x) : ref.startsWith('s:') ? { x: 1098, y: 96 } : null;
+  };
+  const aim = ((): { from: Pt; legal: Record<string, Pt>; tone: string } | null => {
+    const legal = (refs: string[]) => Object.fromEntries(refs.map(r => [r, refPoint(r)]).filter((e): e is [string, Pt] => !!e[1]));
+    if (held?.kind === 'unit') {
+      const x = units.find(y => y.iid === held.iid);
+      return x ? { from: chest(x), legal: sel?.kind === 'block' ? legal((view.attack?.lanes ?? []).map(l => `u:${l.attacker}`)) : {}, tone: sel?.kind === 'block' ? 'guard' : 'strike' } : null;
+    }
+    if (sel?.kind === 'block' && sel.pick !== null) {
+      const x = units.find(y => y.iid === sel.pick);
+      return x ? { from: chest(x), legal: legal(ready.map(i => `u:${i}`)), tone: 'guard' } : null;
+    }
+    if (sel?.kind !== 'card' || !targetChoices.length || confirmAction) return null;
+    const i = me.hand.findIndex(c => c.iid === sel.iid),
+      f = fan(i, me.hand.length);
+    return { from: sel.slot === null ? { x: f.x + HAND.w / 2, y: f.y } : { x: cardAt(YOU, sel.slot).x, y: cardAt(YOU, sel.slot).y - 20 }, legal: legal(targetChoices), tone: 'cast' };
+  })();
+  const ghostCard = held?.kind === 'card' && chosen && (needSlot || !specsOf(CARD[chosen.card]).length) ? chosen : null;
 
   return (
     <main
@@ -489,17 +557,17 @@ export function DuelScreen({
       data-round={view.round}
     >
       <div
-        className={`lg-bleed ${ART.has(arena) ? '' : 'plain'}`}
+        className="lg-bleed"
         aria-hidden="true"
-        style={ART.has(arena) ? { backgroundImage: `url(${artUrl(arena)})` } : undefined}
+        style={{ backgroundImage: `url(${tableArt(arena)})` }}
       />
       <div className="lg-clouds" aria-hidden="true" style={{ backgroundImage: `url(${lgArt('ly_clouds')})` }} />
-      <div className="lg-stage">
+      <div className="lg-stage" ref={stage}>
         <div
-          className={`lg-arena ${ART.has(arena) ? '' : 'plain'}`}
+          className="lg-arena"
           aria-hidden="true"
           data-arena={arena}
-          style={ART.has(arena) ? { backgroundImage: `url(${artUrl(arena)})` } : undefined}
+          style={{ backgroundImage: `url(${tableArt(arena)})` }}
         />
         <div className="lg-ambient" aria-hidden="true">
           <i className="mist a" />
@@ -550,9 +618,7 @@ export function DuelScreen({
                   <span className={`lg-laid ${CARD[f.card].allegiance}`}>
                     <CardArt card={f.card} />
                   </span>
-                ) : (
-                  <em>FIELD</em>
-                )}
+                ) : null}
               </span>
             );
           })}
@@ -561,28 +627,12 @@ export function DuelScreen({
               n = shown.players[side].deckCount;
             return (
               <span key={`d${side}`} className={`lg-lay deck ${side === YOU ? 'you' : 'them'}`} style={box(at.x, at.y, CARD_W * at.scale, CARD_H * at.scale)}>
-                {n > 0 && <span className="lg-back" style={{ backgroundImage: `url(${lgArt(side === YOU ? 'back_you' : 'back_foe')})` }} />}
+                {n > 0 && <span className={`lg-back ${n < 6 ? 'thin' : ''}`} style={{ backgroundImage: `url(${lgArt(side === YOU ? 'back_you' : 'back_foe')})` }} />}
               </span>
             );
           })}
         </div>
         <div className="lg-canvas" ref={host} aria-label="Holographic duel arena" />
-        <svg className="lg-lanes" viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
-          {lanes.map(l => {
-            const a = spot(l.attacker),
-              b = l.blocker === null ? null : spot(l.blocker);
-            if (!a) return null;
-            const owner = units.find(x => x.iid === l.attacker)!.owner,
-              c = coreAt((1 - owner) as Side),
-              to = b ?? { x: c.x + 120, y: c.y };
-            return (
-              <g key={l.attacker} className={b ? 'blocked' : 'open'}>
-                <path d={`M ${a.x} ${a.y} Q ${(a.x + to.x) / 2 + (b ? 0 : -40)} ${(a.y + to.y) / 2} ${to.x} ${to.y}`} />
-                <circle cx={to.x} cy={to.y} r="7" />
-              </g>
-            );
-          })}
-        </svg>
         {/* everything you can touch or must read */}
         <div className="lg-over">
           {Array.from({ length: shown.players[THEM].handCount }, (_, i) => {
@@ -594,15 +644,33 @@ export function DuelScreen({
                 className="lg-back opp"
                 aria-hidden="true"
                 style={{
-                  ...box(640 + mid * 40, 26 + Math.abs(mid) * 2.5, 52, 76),
-                  transform: `rotate(${-mid * 4}deg)`,
+                  ...box(640 + mid * 38, 14 - Math.abs(mid) * 2.2, 60, 86),
+                  transform: `rotate(${mid * -3.4 + 180}deg)`,
                   backgroundImage: `url(${lgArt('back_foe')})`,
                 }}
               />
             );
           })}
-          {piece(THEM)}
-          {piece(YOU)}
+          {seat(THEM)}
+          {seat(YOU)}
+          <svg className="lg-lanes" viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
+            {lanes.map(l => {
+              const a = units.find(x => x.iid === l.attacker),
+                b = units.find(x => x.iid === l.blocker);
+              if (!a) return null;
+              const from = chest(a),
+                c = coreAt((1 - a.owner) as Side);
+              return <path key={l.attacker} className={`${b ? 'blocked' : 'open'} ${a.owner === YOU ? 'you' : 'them'}`} d={b ? arrow(from, chest(b), 17, 0.12) : arrow({ x: from.x, y: from.y - 40 }, { x: c.x + 66, y: c.y + (a.owner === YOU ? 22 : -22) }, 12)} />;
+            })}
+          </svg>
+          {([0, 1] as Side[]).map(side => {
+            const at = deckAt(side);
+            return (
+              <span key={`dn${side}`} className={`lg-deck-n ${side === YOU ? 'you' : 'them'}`} style={{ left: u(at.x), top: u(at.y + 66 * at.scale) }} title="Cards left in the deck">
+                {shown.players[side].deckCount}
+              </span>
+            );
+          })}
           {([0, 1] as Side[]).map(side => {
             const f = shown.players[side].field;
             if (!f) return null;
@@ -613,9 +681,9 @@ export function DuelScreen({
                 type="button"
                 className="lg-field-btn"
                 style={box(at.x, at.y + 8, CARD_W * at.scale, CARD_H * 0.66 * at.scale)}
-                onClick={() => setInspect({ card: f.card })}
-                onMouseEnter={() => setInspect({ card: f.card })}
-                onFocus={() => setInspect({ card: f.card })}
+                onClick={() => setInspect({ card: f.card, at: 'field' })}
+                onMouseEnter={() => setInspect({ card: f.card, at: 'field' })}
+                onFocus={() => setInspect({ card: f.card, at: 'field' })}
                 onMouseLeave={() => setInspect(null)}
                 aria-label={`${side === YOU ? 'Your' : 'Enemy'} field: ${CARD[f.card].name}. ${CARD[f.card].text}`}
                 data-testid={`lg-field-${side}`}
@@ -634,12 +702,13 @@ export function DuelScreen({
                   key={slot}
                   type="button"
                   className={`lg-slot ${sel.slot === slot ? 'on' : ''}`}
-                  style={box(at.x, at.y - 8, CARD_W + 6, CARD_H * 0.78)}
-                  onClick={() => setSel({ ...sel, slot })}
+                  style={box(at.x, at.y, CARD_W + 10, CARD_H * 0.84)}
+                  onClick={() => (sel.slot === slot && confirmAction ? confirm() : setSel({ ...sel, slot }))}
+                  data-drop={`slot:${slot}`}
                   data-testid={`lg-slot-${slot}`}
                   aria-label={`Slot ${slot + 1}`}
                 >
-                  <span>{sel.slot === slot ? 'HERE' : slot + 1}</span>
+                  <span aria-hidden="true">{sel.slot === slot ? '✓' : '+'}</span>
                 </button>
               );
             })}
@@ -653,10 +722,10 @@ export function DuelScreen({
                 type="button"
                 className="lg-held-slot"
                 style={box(at.x, at.y + 6 * at.scale, CARD_W * at.scale, CARD_H * 0.6 * at.scale)}
-                onClick={() => setInspect({ card: f.card })}
-                onMouseEnter={() => setInspect({ card: f.card })}
+                onClick={() => setInspect({ card: f.card, at: 'field' })}
+                onMouseEnter={() => setInspect({ card: f.card, at: 'field' })}
                 onMouseLeave={() => setInspect(null)}
-                onFocus={() => setInspect({ card: f.card })}
+                onFocus={() => setInspect({ card: f.card, at: 'field' })}
                 data-testid={`lg-fused-${side}`}
                 aria-label={`${side === YOU ? 'Your' : 'Enemy'} ${CARD[f.card].name} is fused with its champion; slot ${f.slot + 1} is held for it`}
               >
@@ -702,7 +771,9 @@ export function DuelScreen({
                 <button
                   type="button"
                   className={`lg-unit ${cls}`}
-                  style={{ left: u(at.x - 58 * s), top: u(at.y - 132 * s), width: u(116 * s), height: u(188 * s) }}
+                  style={{ left: u(at.x - 62 * s), top: u(at.y - 104 * s), width: u(124 * s), height: u(170 * s) }}
+                  onPointerDown={x.owner === YOU ? take('unit', x.iid) : undefined}
+                  data-drop={ref}
                   onClick={() => pickUnit(x)}
                   onMouseEnter={() => setInspect({ card: x.def, unit: x })}
                   onMouseLeave={() => setInspect(null)}
@@ -712,11 +783,11 @@ export function DuelScreen({
                   data-card={x.card}
                   data-form={x.def}
                 />
-                <span className={`lg-badge ${x.owner === YOU ? 'you' : 'them'}`} style={box(at.x, at.y + 34 * s, 112 * s, 30)} aria-hidden="true">
+                <span className={`lg-badge ${x.owner === YOU ? 'you' : 'them'}`} style={box(at.x, at.y + 57 * s, 116 * s, 34)} aria-hidden="true">
                   <b className="lg-atk" data-testid={`lg-atk-${x.owner}-${x.slot}`}>
                     {x.attack}
                   </b>
-                  <span className="lg-marks">
+                  <span className={`lg-marks ${Object.keys(x.keywords).length + marksOf(x).length + (x.guard ? 1 : 0) + (x.overdrive ? 1 : 0) + (x.exhausted ? 1 : 0) + (x.relic ? 1 : 0) > 2 ? 'many' : ''}`}>
                     {x.keywords.barrier && (
                       <i className="barrier" title="Barrier">
                         <Ic n="st_barrier" />
@@ -783,7 +854,7 @@ export function DuelScreen({
                   </b>
                 </span>
                 {tag && (
-                  <span className={`lg-tag ${tag.falls ? 'falls' : ''}`} style={box(at.x, at.y - 56 * s, 90, 28)}>
+                  <span className={`lg-tag ${tag.falls ? 'falls' : ''}`} style={box(at.x, at.y - 34 * s, 78, 34)}>
                     {tag.falls ? `✖ −${tag.hurt}` : `−${tag.hurt}`}
                   </span>
                 )}
@@ -792,34 +863,37 @@ export function DuelScreen({
           })}
           {/* your hand */}
           {view.phase !== 'mulligan' && (
-            <div className="lg-hand" aria-label="Your hand" style={{ '--back': `url(${lgArt('back_you')})` } as CSSProperties}>
+            <div className="lg-hand" aria-label="Your hand" style={{ '--back': `url(${lgArt('back_you')})`, '--vis': me.hand.length > 1 ? Math.min(1, (fan(1, me.hand.length).x - fan(0, me.hand.length).x) / HAND.w) : 1 } as CSSProperties}>
               {me.hand.map((c, i) => {
-                const n = me.hand.length,
-                  mid = i - (n - 1) / 2,
-                  gap = Math.min(124, 720 / Math.max(1, n - 1)),
-                  on = sel?.kind === 'card' && sel.iid === c.iid;
+                const f = fan(i, me.hand.length),
+                  on = sel?.kind === 'card' && sel.iid === c.iid,
+                  read = () => {
+                    if (!grab.current?.live) setInspect({ card: c.card, at: 'hand', x: f.x + HAND.w / 2, iid: c.iid });
+                  };
                 return (
                   <button
                     key={c.iid}
                     type="button"
-                    className={`lg-held ${playable.has(c.iid) ? 'playable' : ''} ${on ? 'on' : ''} ${fresh.includes(c.iid) && ctl.settings.speed !== 'instant' ? 'dealt' : ''}`}
+                    className={`lg-held ${playable.has(c.iid) ? 'playable' : act ? 'no' : ''} ${on ? 'on' : ''} ${ghostCard?.iid === c.iid ? 'lifted' : ''} ${fresh.includes(c.iid) && ctl.settings.speed !== 'instant' ? 'dealt' : ''}`}
                     style={
                       {
-                        left: u(612 + mid * gap - 58),
-                        top: u(542 + Math.abs(mid) * 3),
-                        width: u(116),
-                        height: u(166),
-                        '--tilt': `${mid * 3}deg`,
-                        '--dx': u(1056 - 612 - mid * gap),
-                        '--dy': u(-64),
+                        left: u(f.x),
+                        top: u(f.y),
+                        width: u(HAND.w),
+                        height: u(HAND.h),
+                        '--tilt': `${f.tilt}deg`,
+                        '--dx': u(deckAt(YOU).x - f.x - HAND.w / 2),
+                        '--dy': u(deckAt(YOU).y - f.y - HAND.h / 2),
                         '--dl': `${Math.max(0, fresh.indexOf(c.iid)) * 110}ms`,
                         zIndex: on ? 30 : 10 + i,
                       } as CSSProperties
                     }
+                    onPointerDown={take('card', c.iid)}
                     onClick={() => pickCard(c.iid)}
-                    onMouseEnter={() => setInspect({ card: c.card })}
+                    onMouseEnter={read}
                     onMouseLeave={() => setInspect(null)}
-                    onFocus={() => setInspect({ card: c.card })}
+                    onFocus={read}
+                    onBlur={() => setInspect(null)}
                     aria-pressed={on}
                     aria-label={`${CARD[c.card].name}, ${kindLabel(CARD[c.card])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[c.card].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`}
                     data-testid={`lg-hand-${c.card}`}
@@ -831,22 +905,12 @@ export function DuelScreen({
               })}
             </div>
           )}
-          {/* right column */}
-          <div className="lg-side">
-            <div className="lg-round">
-              <small>ROUND</small>
-              <b key={shown.round}>{Math.max(1, shown.round)}</b>
-              {shown.round >= RULES.surge && (
-                <em className="surge" title={`Fracture Surge: both Cores take ${shown.round - RULES.surge + 1} at the start of this round`}>
-                  SURGE {shown.round - RULES.surge + 1}
-                </em>
-              )}
-              <span className={`${shown.token === YOU ? 'you' : 'them'} ${shown.tokenUsed ? 'spent' : ''}`}>
-                <b>{shown.token === YOU ? 'YOUR' : 'ENEMY'} ATTACK</b>
-                <small>{shown.tokenUsed ? 'token spent' : 'token ready'}</small>
-              </span>
-            </div>
-            {shown.stack.length > 0 && (
+          <div className="lg-round" title={shown.round >= RULES.surge ? `Fracture Surge: both Cores take ${shown.round - RULES.surge + 1} at the start of this round` : undefined}>
+            <small>ROUND</small>
+            <b key={shown.round}>{Math.max(1, shown.round)}</b>
+            {shown.round >= RULES.surge && <em className="surge">SURGE {shown.round - RULES.surge + 1}</em>}
+          </div>
+          {shown.stack.length > 0 && (
               <ol className="lg-stack" aria-label="Waiting to resolve, newest first" data-testid="lg-stack">
                 {[...shown.stack].reverse().map(i => (
                   <li key={i.id}>
@@ -855,9 +919,10 @@ export function DuelScreen({
                       className={`${i.side === YOU ? 'you' : 'them'} ${targetChoices.includes(`s:${i.id}`) ? 'targetable' : ''} ${sel?.kind === 'card' && sel.targets.includes(`s:${i.id}`) ? 'targeted' : ''}`}
                       onClick={() => {
                         pickStack(i.id);
-                        setInspect({ card: i.inst.card });
+                        setInspect({ card: i.inst.card, at: 'stack' });
                       }}
-                      onMouseEnter={() => setInspect({ card: i.inst.card })}
+                      data-drop={`s:${i.id}`}
+                      onMouseEnter={() => setInspect({ card: i.inst.card, at: 'stack' })}
                       onMouseLeave={() => setInspect(null)}
                       data-testid={`lg-stack-${i.inst.card}`}
                     >
@@ -876,78 +941,33 @@ export function DuelScreen({
                 ))}
               </ol>
             )}
-            {!shown.stack.length && (
-              <div className="lg-logbox">
-                <header>
-                  <Medal n="log" size="sm" />
-                  <b>BATTLE LOG</b>
-                </header>
-                <ul className="lg-log" aria-live="polite" data-testid="lg-log">
-                  {lastLines.map((l, i) => (
-                    <li
-                      key={ctl.log.length - lastLines.length + i}
-                      className={/^(You|Your)\b/.test(l) ? 'you' : /^(Opponent|The opponent|Enemy)/.test(l) ? 'them' : ''}
-                    >
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-                {ctl.log.length > 0 && (
-                  <button type="button" className="lg-btn quiet lg-hist-btn" onClick={() => setHistory(true)} data-testid="lg-history-open">
-                    FULL LOG
-                  </button>
-                )}
-              </div>
-            )}
+          <div className="lg-left">
+            {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card, at: 'field' })} />}
+            {!ctl.run && <History feed={ctl.feed} log={ctl.log} onOpen={() => setHistory(true)} />}
           </div>
           <div className="lg-actions">
-            {/* the coach line stacks above the buttons it talks about, in the one column the board never uses */}
-            {shownHint && (
-              <CoachHint hint={shownHint} onClose={() => setDismissed(d => [...d, shownHint.id])} onOff={() => onSettings({ ...ctl.settings, coach: false })} />
+            {canAttack && !sel && <RoundAction art="tb_attack" text="ATTACK" hotkey="A" tone="attack" onClick={() => setSel({ kind: 'attack', ids: ready })} testId="lg-attack" />}
+            {act && turn ? (
+              <TurnButton {...turn} onClick={confirm} disabled={!confirmAction} testId="lg-confirm" hotkey="ENTER" />
+            ) : canPass && !sel ? (
+              <TurnButton {...passing} onClick={pass} testId="lg-pass" label={passing.title} hotkey="P" />
+            ) : (
+              <TurnButton mode="wait" title={ctl.over ? 'DUEL OVER' : view.priority === YOU || ctl.busy ? '· · ·' : 'ENEMY TURN'} label="Waiting" testId="lg-wait" disabled />
             )}
-            {confirmLabel && act && (
-              <button type="button" className="lg-btn primary" onClick={confirm} disabled={!confirmAction} data-testid="lg-confirm" data-pad-default>
-                <Medal n="goal" size="sm" />
-                {confirmLabel}
-              </button>
-            )}
-            {act && sel && !(sel.kind === 'block' && !sel.pairs.length) && (
-              <button type="button" className="lg-btn" onClick={cancel} data-testid="lg-cancel" data-pad-cancel>
-                <Medal n="reset" size="sm" />
-                {sel.kind === 'block' ? 'CLEAR' : 'CANCEL'}
-              </button>
-            )}
-            {awakening && !sel && (
-              <button type="button" className="lg-btn grow" onClick={() => setSel({ kind: 'grow', action: awakening })} data-testid="lg-awaken">
-                <Medal n="champ" size="sm" />
-                AWAKEN<kbd>W</kbd>
-              </button>
-            )}
-            {fusion && !sel && (
-              <button type="button" className="lg-btn grow fuse" onClick={() => setSel({ kind: 'grow', action: fusion })} data-testid="lg-fuse">
-                <Medal n="energy" size="sm" />
-                FUSE<kbd>F</kbd>
-              </button>
-            )}
-            {canAttack && !sel && (
-              <button type="button" className="lg-btn attack" onClick={() => setSel({ kind: 'attack', ids: ready })} data-testid="lg-attack">
-                <Medal n="attack" size="sm" />
-                ATTACK<kbd>A</kbd>
-              </button>
-            )}
-            {canPass && !sel && (
-              <button type="button" className="lg-btn" onClick={pass} data-testid="lg-pass">
-                <Medal n="pass" size="sm" />
-                {view.phase === 'window' ? 'LET IT RESOLVE' : ctl.lastPass === THEM ? 'END ROUND' : 'PASS'}
-                <kbd>P</kbd>
-              </button>
-            )}
-            {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && (
-              <button type="button" className="lg-btn quiet" onClick={() => ctl.skip()} data-testid="lg-skip">
-                SKIP <kbd>S</kbd>
-              </button>
-            )}
+            <div className="low">
+              {act && sel && !(sel.kind === 'block' && !sel.pairs.length) && <RoundAction text={sel.kind === 'block' ? 'CLEAR' : 'CANCEL'} hotkey="Esc" tone="cancel" onClick={cancel} testId="lg-cancel" cancel />}
+              {awakening && !sel && <RoundAction art="tb_awaken" text="AWAKEN" hotkey="W" tone="grow" onClick={() => setSel({ kind: 'grow', action: awakening })} testId="lg-awaken" />}
+              {fusion && !sel && <RoundAction art="tb_fuse" text="FUSE" hotkey="F" tone="grow fuse" onClick={() => setSel({ kind: 'grow', action: fusion })} testId="lg-fuse" />}
+              {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && <RoundAction text="SKIP" hotkey="S" tone="skip" onClick={() => ctl.skip()} testId="lg-skip" />}
+            </div>
           </div>
+          {shownHint && <CoachHint hint={shownHint} onClose={() => setDismissed(d => [...d, shownHint.id])} onOff={() => onSettings({ ...ctl.settings, coach: false })} />}
+          {aim && act && <Aim {...aim} stage={stage} />}
+          {ghostCard && (
+            <div className="lg-ghost" ref={ghost} aria-hidden="true">
+              <CardFace card={ghostCard.card} cost={costOf(view, YOU, CARD[ghostCard.card])} className="hand" />
+            </div>
+          )}
           {banner && (
             <div key={banner.key} className="lg-announce" role="status" data-testid="lg-announce">
               <b>{banner.title}</b>
@@ -993,11 +1013,9 @@ export function DuelScreen({
             </Dialog>
           )}
           {online && <OnlineBar ctl={ctl} session={online.session} />}
-          {adventure && <BossPanel ctl={ctl} onInspect={card => setInspect({ card })} />}
           {adventure && <CueOverlay ctl={ctl} />}
-          <button type="button" className="lg-menu-btn" onClick={() => setMenu('pause')} data-testid="lg-menu" data-pad-start>
+          <button type="button" className="lg-menu-btn" aria-label="Menu" title="Menu (Esc)" onClick={() => setMenu('pause')} data-testid="lg-menu" data-pad-start>
             <Medal n="difficulty" size="sm" />
-            MENU
           </button>
           {(prompt || ctl.notice) && (
             <p className={`lg-prompt ${ctl.notice ? 'warn' : ''}`} role="status" data-testid="lg-prompt">
@@ -1020,8 +1038,8 @@ export function DuelScreen({
               <CardFace card={ctl.reveal.card} className="big" />
             </div>
           )}
-          {focusCard && !ctl.reveal?.label && view.phase !== 'mulligan' && (
-            <aside className="lg-inspect" data-testid="lg-inspect">
+          {focusCard && !held && !ctl.reveal?.label && view.phase !== 'mulligan' && (
+            <aside className={`lg-inspect ${focusCard.at ?? 'unit'} ${(focusCard.x ?? 0) > 700 ? 'flip' : ''}`} style={focusCard.x ? { left: u(Math.max(400, Math.min(960, focusCard.x)) - 114) } : undefined} data-testid="lg-inspect">
               <CardFace card={focusCard.card} className="big" attack={focusCard.unit?.attack} health={focusCard.unit?.health} />
               <ul>
                 {focusCard.unit?.relic && (
@@ -1054,7 +1072,7 @@ export function DuelScreen({
                   </li>
                 )}
                 {keywordsIn(CARD[focusCard.card])
-                  .filter(k => !(focusCard.unit && marksOf(focusCard.unit).some(m => KEYWORDS[m].name === k.name)))
+                  .filter(k => !focusCard.unit || (Object.keys(focusCard.unit.keywords) as (keyof typeof KEYWORDS)[]).some(w => KEYWORDS[w].name === k.name))
                   .map(k => (
                     <li key={k.name}>
                       <b>{k.name}</b> {k.text}

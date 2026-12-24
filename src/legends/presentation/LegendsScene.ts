@@ -13,7 +13,7 @@ import { Cinema } from './cinema';
 import { lgCue, lgDuck, lgStop } from './audio';
 import type { DuelController, Stage } from './controller';
 import { ALLEGIANCE_TINT as TINT, BOSSES, FAMILY_FX, KITS, SHOWPIECES, SHOWS } from './kits';
-import { SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout';
+import { MID, SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout';
 
 const FONT = UI_FONT;
 type Point = { x: number; y: number };
@@ -76,10 +76,9 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     d.destroy();
     this.fields = this.add.graphics().setDepth(1).setBlendMode(Phaser.BlendModes.ADD);
     // P04: the table breathes: a soft light over its centre sigil between the rows (beneath every actor)
-    const a0 = feetAt(0, 2),
-      a1 = feetAt(1, 2);
+    const a0 = feetAt(0, 2);
     this.heart = this.add
-      .image((a0.x + a1.x) / 2, (a0.y + a1.y) / 2 - 6, 'lg-glow')
+      .image(SW / 2, MID, 'lg-glow')
       .setTint(0xffc46a)
       .setBlendMode(Phaser.BlendModes.ADD)
       .setDepth(0.5)
@@ -1114,7 +1113,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           spent = was.energy + was.reserve - now.energy - now.reserve;
         if (spent > 0) {
           lgCue('draw', 0.6);
-          const at = { x: coreAt(e.side).x + 250, y: coreAt(e.side).y + (e.side === 0 ? -34 : 34) };
+          const at = { x: 412, y: e.side === 0 ? 546 : 84 };
           this.number(at, `-${spent} ENERGY`, '#9fe0ff', 22);
           this.rising(at, 0x6fc0ff, 8);
           await this.wait(160);
@@ -1123,7 +1122,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       }
       case 'bank':
       case 'reserve': {
-        const at = { x: coreAt(e.side).x + 250, y: coreAt(e.side).y };
+        const at = { x: 412, y: e.side === 0 ? 546 : 84 };
         lgCue('ward', 0.4);
         this.number(at, `+${e.amount} RESERVE`, '#ffd98a', 20);
         this.rising(at, 0xffc860, 8);

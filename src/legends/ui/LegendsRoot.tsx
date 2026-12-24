@@ -33,6 +33,7 @@ import '../lgfx.css';
 import '../legends.css';
 import '../academy.css';
 import '../lgui.css';
+import '../table.css';
 
 type Panel = 'duel' | 'champions' | 'rules' | 'options' | null;
 const seedFrom = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; };

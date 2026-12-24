@@ -14,12 +14,10 @@ const bossOf = (id: string) => BOSSES.find(b => b.id === id) ?? null;
 export function BossPanel({ ctl, onInspect }: { ctl: DuelController; onInspect: (card: string) => void }) {
   const adv = ctl.options.adventure, pve = ctl.view.pve; if (!adv || !pve) return null;
   const boss = bossOf(pve.boss), passive = pve.passive ? CARD[pve.passive] : null, next = adv.pve.phases?.[pve.phase] ?? null, foe = ctl.view.players[THEM];
-  return <aside className={`lg-ad-boss ${boss ? 'boss' : ''}`} data-testid="lg-boss-panel" data-boss={pve.boss} data-phase={pve.phase} aria-label={`Encounter rules: ${pve.name}`}>
-    {boss && ART.has(boss.art) && <span className="lg-ad-portrait" aria-hidden="true" style={{ backgroundImage: `url(${artUrl(boss.art)})` }}/>}
-    <b className="name">{pve.name}</b>
+  return <aside className={`lg-ad-boss ${boss ? 'boss' : ''} ${passive || next || pve.phases > 0 ? '' : 'plain'}`} data-testid="lg-boss-panel" data-boss={pve.boss} data-phase={pve.phase} aria-label={`Encounter rules: ${pve.name}`}>
     {boss && <small className="title">{boss.title}</small>}
     {pve.phases > 0 && <span className="pips" aria-label={`Phase ${pve.phase + 1} of ${pve.phases + 1}`}>{Array.from({ length: pve.phases + 1 }, (_, i) => <i key={i} className={i < pve.phase ? 'done' : i === pve.phase ? 'now' : ''}/>)}<em>PHASE {pve.phase + 1}</em></span>}
-    {passive ? <button type="button" className="rule" onClick={() => onInspect(passive.id)} data-testid="lg-boss-rule"><small>RULE IN FORCE</small><b>{passive.name}</b><span>{passive.text}</span></button> : <p className="rule none"><small>NO SPECIAL RULE</small></p>}
+    {passive ? <button type="button" className="rule" onClick={() => onInspect(passive.id)} data-testid="lg-boss-rule"><small>RULE IN FORCE</small><b>{passive.name}</b><span>{passive.text}</span></button> : <p className="rule none">No special rule</p>}
     {next && <p className="next" data-testid="lg-boss-next">At {pve.nextAt} Core: <b>{next.name}</b> <span>{foe.core > (pve.nextAt ?? 0) ? `(${foe.core - (pve.nextAt ?? 0)} to go)` : ''}</span></p>}
   </aside>;
 }

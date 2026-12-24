@@ -129,57 +129,10 @@
 .lg-card .lg-name { padding-left: 1cqw; padding-right: 1cqw; } .lg-card .lg-text { padding-left: 2cqw; padding-right: 2cqw; }
 .lg-card.unit .lg-text, .lg-card.champion .lg-text, .lg-card.familiar .lg-text, .lg-card.form .lg-text, .lg-card.overdrive .lg-text { padding-bottom: 12cqw; }
 
-/* ---------- duel: full-bleed backdrop, two card backs, Core vessels, status icons, feed, announcer, deal */
-.lg-duel > .lg-bleed, .lg-duel > .lg-clouds { position: absolute; inset: 0; pointer-events: none; }
-.lg-bleed { z-index: 0; background-size: cover; background-position: center; filter: blur(16px) brightness(.5) saturate(1.15); transform: scale(1.1); } .lg-bleed.plain { background: radial-gradient(ellipse at 50% 40%, #241a44, #0b0920 55%, #03040a); transform: none; filter: none; }
-.lg-clouds { z-index: 0; background-size: cover; background-position: center; mix-blend-mode: screen; opacity: .3; animation: lg-cloud 120s linear infinite alternate; }
-@keyframes lg-cloud { from { background-position: 30% 50%; } to { background-position: 70% 50%; } }
-.lg-duel > .lg-stage { z-index: 1; }
-.lg-arena { -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent); mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent); }
-.lg-back { background-color: transparent; border: 0; background-repeat: no-repeat; background-size: 100% 100%; border-radius: calc(5 * var(--u)); filter: drop-shadow(0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .6)); }
-.lg-lay.deck .lg-back { box-shadow: none; filter: drop-shadow(0 calc(4 * var(--u)) 0 #1a1208) drop-shadow(0 calc(9 * var(--u)) 0 #120d06) drop-shadow(0 calc(14 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .55)); }
-.lg-back.opp { box-shadow: none; }
-
-.lg-core { width: calc(96 * var(--u)); height: calc(96 * var(--u)); background: none; border: 0; box-shadow: none; }
-.lg-player.them .lg-core { background: none; border: 0; box-shadow: none; }
-.lg-core .lg-vs { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 2; pointer-events: none; filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 170, 70, .5)); }
-.lg-player.them .lg-core .lg-vs { filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(150, 120, 255, .55)); }
-.lg-core .lg-vs-in { position: absolute; inset: 17%; border-radius: 50%; overflow: hidden; background: #0a0a1c; z-index: 0; }
-.lg-core .lg-vs-fill { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, #ff9a2e, #ffe08a); transition: height .6s cubic-bezier(.3, .7, .2, 1); box-shadow: 0 0 calc(14 * var(--u)) #ffb84a; }
-.lg-player.them .lg-core .lg-vs-fill { background: linear-gradient(0deg, #6a4ae0, #cdb8ff); box-shadow: 0 0 calc(14 * var(--u)) #9a7aff; }
-.lg-core span, .lg-core small { position: relative; z-index: 3; } .lg-core span { text-shadow: 0 0 6px #000, 0 2px 4px #000; }
-.lg-core.low .lg-vs-fill { animation: lg-beat 1s ease-in-out infinite; }
-
-.lg-marks i { display: inline-flex; align-items: center; gap: .1em; padding: 0; background: none; color: #fff; } .lg-marks i .lg-ic { width: calc(18 * var(--u)); height: calc(18 * var(--u)); min-width: 11px; min-height: 11px; filter: drop-shadow(0 1px 1px #000); } .lg-marks i b { font-size: max(7px, calc(10 * var(--u))); text-shadow: 0 1px 2px #000; }
-.lg-log li { border-radius: calc(5 * var(--u)); } .lg-log li:not(:last-child) { opacity: .55; } .lg-hist-btn { justify-self: end; min-height: 0; padding: .1em .8em; font-size: max(8px, calc(11 * var(--u))); }
 .lg-history { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; max-height: 60vh; overflow: auto; scrollbar-width: thin; text-align: left; } .lg-history li { padding: .35em .7em; background: rgba(255, 255, 255, .05); border-left: 2px solid var(--lg-gold-d); border-radius: 0 .4em .4em 0; font-size: .92em; } .lg-history li:first-child { border-left-color: var(--lg-gold); background: rgba(255, 207, 134, .1); }
-
-.lg-announce { position: absolute; left: 50%; top: 40%; z-index: 55; translate: -50% -50%; display: grid; justify-items: center; gap: .2em; padding: calc(10 * var(--u)) calc(60 * var(--u)); pointer-events: none; text-align: center; background: linear-gradient(90deg, transparent, rgba(8, 8, 22, .82) 20%, rgba(8, 8, 22, .82) 80%, transparent); animation: lg-announce 1.5s cubic-bezier(.2, .8, .2, 1) both; }
-.lg-announce b { font-size: calc(46 * var(--u)); letter-spacing: .26em; color: var(--lg-gold); text-shadow: 0 0 calc(18 * var(--u)) rgba(255, 190, 90, .7), 0 calc(3 * var(--u)) 0 #000; } .lg-announce small { font-size: calc(17 * var(--u)); letter-spacing: .18em; text-transform: uppercase; color: #ddd7f4; }
-@keyframes lg-announce { 0% { opacity: 0; scale: 1.3 .6; } 14% { opacity: 1; scale: 1; } 78% { opacity: 1; } 100% { opacity: 0; scale: .98; } }
-
-.lg-held.dealt { animation: lg-deal .55s cubic-bezier(.2, .8, .2, 1) var(--dl, 0ms) backwards; }
-@keyframes lg-deal { from { translate: var(--dx) var(--dy); rotate: 140deg; scale: .55; opacity: 0; } 45% { opacity: 1; } }
-.lg-opening button { animation: lg-deal-in .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes lg-deal-in { from { translate: 0 calc(-90 * var(--u)); rotate: 12deg; scale: .6; opacity: 0; } 50% { opacity: 1; } }
-.lg-duel.calm .lg-held.dealt, .lg-duel.calm .lg-opening button, .lg-duel.calm .lg-clouds, .lg-duel.calm .lg-announce { animation: none; }
-.lg-duel.calm .lg-announce { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .lg-held.dealt, .lg-opening button, .lg-clouds { animation: none; } }
 .lg-dk .lg-deck:hover, .lg-dk .lg-deck:focus-visible { transform: none; }
 
-/* ---------- the living board: engraved sigils for every empty slot, projector rings instead of dashed boxes and corner brackets */
-.lg-lay.empty::after, .lg-lay.them.empty::after { border: 0; background: url('/art/legends/b53/sl_unit.webp') center / contain no-repeat; opacity: .8; animation: lg-sigil 5s ease-in-out infinite; filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 210, 130, .35)); }
-.lg-lay.them.empty::after { filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(160, 140, 255, .45)) hue-rotate(160deg); }
-.lg-lay.field.empty::after { background-image: url('/art/legends/b53/sl_field.webp'); }
-.lg-lay.field.empty em { z-index: 1; color: rgba(255, 224, 170, .7); text-shadow: 0 1px 3px #000; }
-@keyframes lg-sigil { 50% { opacity: 1; filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 220, 150, .6)); } }
-.lg-lay:nth-child(2n).empty::after { animation-delay: -1.7s; } .lg-lay:nth-child(3n).empty::after { animation-delay: -3.1s; }
-.lg-slot { border: 0; border-radius: 50%; background: radial-gradient(ellipse at 50% 62%, rgba(255, 214, 130, .42), rgba(255, 214, 130, .08) 62%, transparent 72%); box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 224, 160, .65); }
-.lg-slot.on { border: 0; background: radial-gradient(ellipse at 50% 62%, rgba(255, 214, 130, .7), rgba(255, 214, 130, .2) 62%, transparent 72%); box-shadow: inset 0 0 0 calc(3 * var(--u)) #fff1c8, 0 0 calc(24 * var(--u)) rgba(255, 200, 110, .8); }
-.lg-unit::before { inset: auto 4% 6% 4%; height: 24%; background: radial-gradient(ellipse, color-mix(in srgb, currentColor 30%, transparent), transparent 70%); border: calc(2 * var(--u)) solid currentColor; border-radius: 50%; box-shadow: 0 0 calc(10 * var(--u)) currentColor; }
-.lg-unit:hover, .lg-unit:focus-visible, .lg-unit.targetable, .lg-unit.targeted { background-image: linear-gradient(0deg, color-mix(in srgb, currentColor 16%, transparent), transparent 65%); }
-.lg-unit.attacker { color: #ff9a6a; } .lg-unit.blocker { color: #9fd8ff; }
-.lg-back.opp { pointer-events: auto; transition: translate .15s, filter .15s; } .lg-back.opp:hover { translate: 0 calc(4 * var(--u)); filter: brightness(1.25) drop-shadow(0 0 calc(6 * var(--u)) rgba(160, 200, 255, .6)); }
 .lg-grid > button { position: relative; } .lg-grid .lg-rar { position: absolute; right: 4%; top: 2%; width: 17%; height: auto; aspect-ratio: 1; z-index: 3; filter: drop-shadow(0 1px 3px #000); pointer-events: none; }
 [data-testid="lg-shards"] .lg-ic, .lg-modal p .lg-ic { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
 

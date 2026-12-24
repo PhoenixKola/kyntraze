@@ -7,7 +7,7 @@ import type { Actor } from './Actor';
 import { SHOWPIECES } from './kits';
 import { lgCue, lgDuck } from './audio';
 import type { LegendsScene } from './LegendsScene';
-import { SH, SW, coreHit, deckAt, feetAt } from './layout';
+import { HAND, SH, SW, coreHit, deckAt, feetAt } from './layout';
 
 type Point = { x: number; y: number };
 export class Cinema {
@@ -153,7 +153,7 @@ export class Cinema {
   }
   /** A card back arcs from its deck to a hand; a burned one turns to embers. Your own draws are shown by the hand itself, which lands the real face. */
   async draw(side: Side, burned: boolean) {
-    if (this.sc.skipping) return; const from = deckAt(side), to = side === 0 ? { x: 640, y: 640 } : { x: 640, y: 28 };
+    if (this.sc.skipping) return; const from = deckAt(side), to = side === 0 ? { x: HAND.x, y: 640 } : { x: SW / 2, y: 28 };
     lgCue('draw');
     if (side === 1 || burned) {
       const key = await this.back(side); if (this.sc.skipping) return;

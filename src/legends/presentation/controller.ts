@@ -19,6 +19,9 @@ export interface Reveal { card: string; side: Side; key: number; label: string }
 export interface Cue { key: number; kind: 'arrive' | 'phase' | 'finish'; title: string; text: string; boss: string }
 /** An adventure encounter: its engine setup, the encounter's deck and the label for the screen. */
 export interface Adventure { pve: PveSetup; foe: string[]; id: string; name: string }
+/** One step of the duel for the history strip: who did it, the card it was about, and everything that followed from it. */
+export interface Feed { key: number; kind: 'play' | 'attack' | 'pass' | 'grow' | 'round' | 'arrive'; side: Side; card: string | null; text: string; more: string[] }
+const STEP: Partial<Record<GameEvent['type'], Feed['kind']>> = { play: 'play', attack: 'attack', pass: 'pass', awaken: 'grow', fuse: 'grow', round: 'round', arrive: 'arrive', phase: 'arrive' };
 const MARKS = { brand: 'Ash Brand', trace: 'Star Trace', oath: 'Oath Mark', weight: 'Gravity Weight' } as const;
 
 /** One readable line for an event, from your side of the table. */
@@ -85,6 +88,7 @@ export class DuelController {
   busy = true;
   over = false;
   readonly log: string[] = [];
+  readonly feed: Feed[] = [];
   reveal: Reveal | null = null;
   lastPass: Side | null = null;
   notice = '';
@@ -352,6 +356,16 @@ export class DuelController {
       this.stage?.skip();
     }
   }
+  private step(e: GameEvent, line: string) {
+    const kind = STEP[e.type], last = this.feed[this.feed.length - 1];
+    if (!kind) {
+      if (last && last.more.length < 6) last.more.push(line);
+      return;
+    }
+    const card = e.type === 'play' ? e.inst.card : e.type === 'awaken' || e.type === 'fuse' || e.type === 'arrive' ? e.card : e.type === 'attack' ? (e.snap.players[e.side].units.find(x => x?.iid === e.attackers[0])?.def ?? null) : null;
+    this.feed.push({ key: ++this.keys, kind, side: e.type === 'round' ? e.token : 'side' in e ? (e.side as Side) : THEM, card, text: line, more: [] });
+    if (this.feed.length > 24) this.feed.shift();
+  }
   private async pump() {
     if (this.playing || this.dead || !this.stage) return;
     this.playing = true;
@@ -363,6 +377,7 @@ export class DuelController {
       if (line) {
         this.log.push(line);
         if (this.log.length > 60) this.log.shift();
+        this.step(e, line);
       }
       if (e.type === 'pass') this.lastPass = e.side;
       else if (e.type === 'play' || e.type === 'attack' || e.type === 'round' || e.type === 'awaken' || e.type === 'fuse') this.lastPass = null;

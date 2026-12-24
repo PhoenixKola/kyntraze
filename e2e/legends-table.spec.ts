@@ -1,0 +1,63 @@
+import { test, expect, type Page } from '@playwright/test';
+/* The rebuilt Legends table: cards are played by dragging, units attack and block by dragging, one button always says what happens next, and nothing covers anything else. */
+type Q = { ctl: { state: Record<string, any>; load: (s: unknown) => void; settings: Record<string, unknown> } }; // eslint-disable-line
+async function table(page: Page, w = 1280, h = 720) {
+  await page.setViewportSize({ width: w, height: h }); await page.goto('/?seed=31&unlock=all&qa=1');
+  await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
+  await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 60000 }); await page.getByTestId('lg-mulligan-ok').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 120000 });
+}
+const load = (page: Page, over: { hand: string[]; mine?: (string | null)[]; foes?: (string | null)[]; block?: boolean }) => page.evaluate(o => {
+  const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl, s = structuredClone(c.state); let iid = s.nextId + 50;
+  const unit = (card: string | null, owner: number, slot: number) => card && { iid: ++iid, card, owner, slot, damage: 0, atk: 0, hp: 0, roundAtk: 0, roundHp: 0, keywords: {}, exhausted: false, relic: null, marks: {}, guard: 0, form: 0, overdrive: false, progress: {}, hurtBy: [], uses: {} };
+  s.players[0].units = (o.mine ?? [null, null, null, null, null]).map((x, i) => unit(x, 0, i)); s.players[1].units = (o.foes ?? [null, null, null, null, null]).map((x, i) => unit(x, 1, i));
+  s.players[0].hand = o.hand.map(card => ({ iid: ++iid, card })); Object.assign(s.players[0], { energy: 10, maxEnergy: 10, reserve: 0 }); s.nextId = iid + 1;
+  Object.assign(s, { revision: s.revision + 100, round: 6, phase: 'main', priority: 0, token: 0, tokenUsed: false, initiator: 0, mainPasses: 0, stack: [], attack: null });
+  if (o.block) Object.assign(s, { phase: 'block', token: 1, tokenUsed: true, initiator: 1, attack: { side: 1, lanes: s.players[1].units.filter(Boolean).map((x: { iid: number }) => ({ attacker: x.iid, blocker: null, blocked: false })) } });
+  c.load(s);
+}, over);
+const mid = async (page: Page, id: string) => { const b = (await page.getByTestId(id).first().boundingBox())!; return { x: b.x + b.width / 2, y: b.y + Math.min(b.height / 2, 60) }; };
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, drop = true) { await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 6 }); await page.mouse.move(to.x, to.y, { steps: 6 }); if (drop) await page.mouse.up(); }
+
+test('cards are played by dragging them, and come back when let go over the hand', async ({ page }) => {
+  test.setTimeout(240_000); const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); await table(page);
+  await load(page, { hand: ['n_walker', 'kai_lancer', 'n_spark'], mine: ['kai_champion', null, null, null, null], foes: [null, 'ren_hammer', null, null, null] }); await page.waitForTimeout(900);
+  // let go over the hand: nothing is played
+  const from = await mid(page, 'lg-hand-n_walker'); await drag(page, from, { x: from.x + 90, y: from.y + 20 }); await expect(page.locator('.lg-slot')).toHaveCount(0); await expect(page.getByTestId('lg-hand-n_walker')).toHaveCount(1);
+  // onto a slot: played at once, no second press
+  await drag(page, await mid(page, 'lg-hand-n_walker'), { x: 794, y: 426 }, false); await expect(page.locator('.lg-ghost')).toBeVisible(); await expect(page.getByTestId('lg-slot-3')).toHaveClass(/near/); await expect(page.getByTestId('lg-inspect')).toHaveCount(0); await page.mouse.up();
+  await expect(page.getByTestId('lg-unit-0-3')).toHaveAttribute('data-card', 'n_walker', { timeout: 30000 }); await expect(page.locator('.lg-ghost')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a Technique is dragged onto its target with an arrow that locks on', async ({ page }) => {
+  test.setTimeout(240_000); await table(page);
+  const spell = 'kai_lance';
+  await load(page, { hand: [spell], mine: ['kai_champion', null, null, null, null], foes: [null, 'ren_hammer', null, null, null] }); await page.waitForTimeout(900);
+  await drag(page, await mid(page, `lg-hand-${spell}`), await mid(page, 'lg-unit-1-1'), false); await expect(page.locator('.lg-aim path.lock')).toHaveCount(1); await page.mouse.up();
+  await expect(page.getByTestId(`lg-hand-${spell}`)).toHaveCount(0); await expect(page.getByTestId('lg-aim')).toHaveCount(0);
+});
+
+test('units attack and block by dragging, and the one button always says what it does', async ({ page }) => {
+  test.setTimeout(240_000); await table(page); await load(page, { hand: ['n_walker'], mine: ['kai_champion', 'kai_lancer', null, null, null], foes: [null, 'ren_hammer', null, null, null] }); await page.waitForTimeout(900);
+  await expect(page.getByTestId('lg-pass')).toContainText(/PASS|END ROUND/); await expect(page.locator('.lg-turn')).toHaveCount(1);
+  await drag(page, await mid(page, 'lg-unit-0-1'), { x: 640, y: 200 }); await expect(page.getByTestId('lg-confirm')).toHaveClass(/attack/); await expect(page.getByTestId('lg-confirm')).toContainText('WITH 1'); await expect(page.locator('.lg-lanes path')).toHaveCount(1);
+  await drag(page, await mid(page, 'lg-unit-0-0'), { x: 640, y: 200 }); await expect(page.getByTestId('lg-confirm')).toContainText('WITH 2'); await page.keyboard.press('Escape'); await expect(page.getByTestId('lg-pass')).toBeVisible();
+  await load(page, { hand: ['n_walker'], mine: ['kai_champion', 'kai_lancer', null, null, null], foes: [null, 'ren_hammer', null, null, null], block: true }); await page.waitForTimeout(900);
+  await expect(page.getByTestId('lg-confirm')).toContainText('NO BLOCKS'); await drag(page, await mid(page, 'lg-unit-0-0'), await mid(page, 'lg-unit-1-1')); await expect(page.getByTestId('lg-confirm')).toContainText('BLOCK'); await expect(page.locator('.lg-lanes path.blocked')).toHaveCount(1);
+});
+
+for (const [w, h] of [[1280, 720], [854, 480], [2560, 1080]] as const) test(`nothing on the table covers anything else at ${w}x${h}`, async ({ page }) => {
+  test.setTimeout(240_000); await table(page, w, h);
+  await load(page, { hand: ['kai_guard', 'n_walker', 'kai_sigil', 'kai_castellan', 'kai_sigil', 'n_walker', 'kai_castellan', 'kai_lancer'], mine: ['kai_champion', 'kai_bulwark', 'kai_lancer', 'kai_sigil', 'kai_castellan'], foes: ['ren_champion', 'ren_hammer', 'ren_stalker', 'ren_hammer', 'ren_stalker'] }); await page.waitForTimeout(1200);
+  const hits = await page.evaluate(() => {
+    const want: [string, string][] = [['history', '.lg-feed'], ['turn', '.lg-turn'], ['attack', '.lg-act.attack'], ['menu', '.lg-menu-btn'], ['round', '.lg-round'], ['hint', '.lg-coach.tip'], ['tracker', '.lg-tracker'], ['plate', '.lg-plate'], ['token', '.lg-plate .token'], ['gems', '.lg-energy .gems u:last-child'], ['core', '.lg-core > span'], ['prompt', '.lg-prompt'], ['badge', '.lg-badge'], ['deck', '.lg-deck-n'], ['field', '.lg-lay.field'], ['hand', '.lg-held']];
+    const all = want.flatMap(([n, sel]) => [...document.querySelectorAll(sel)].map((e, i) => ({ n: `${n}${i}`, kind: n, r: e.getBoundingClientRect() }))), out: string[] = [];
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { const a = all[i], b = all[j]; if (a.kind === b.kind || (a.kind === 'plate' && ['gems', 'token'].includes(b.kind))) continue; const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top); if (x > 3 && y > 3) out.push(`${a.n}/${b.n} ${Math.round(x)}x${Math.round(y)}`); }
+    for (const p of document.querySelectorAll('.lg-plate')) for (const row of p.children) if (row.scrollWidth > row.clientWidth + 1 || [...row.querySelectorAll('b, u')].some(e => e.getBoundingClientRect().right > p.getBoundingClientRect().right)) out.push(`${row.className || 'name'} overflows`);
+    const small = [...document.querySelectorAll('.lg-over *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()) && e.getBoundingClientRect().width > 2 && getComputedStyle(e).display !== 'none' && !e.closest('.lg-sr, .more')).filter(e => parseFloat(getComputedStyle(e).fontSize) < 8).map(e => e.className || e.tagName);
+    return { out, small: [...new Set(small)], count: all.length };
+  });
+  expect(hits.count).toBeGreaterThan(30); expect(hits.small).toEqual([]); expect(hits.out).toEqual([]);
+  // reading a card in the hand shows all of it on the screen
+  await page.locator('.lg-held').first().hover(); await page.waitForTimeout(300); const card = (await page.getByTestId('lg-inspect').locator('.lg-card').boundingBox())!; expect(card.y).toBeGreaterThan(0); expect(card.y + card.height).toBeLessThanOrEqual(h + 1); expect(card.width).toBeGreaterThan(120);
+});

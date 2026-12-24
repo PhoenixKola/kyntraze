@@ -28,7 +28,7 @@ test('showpieces, a pair attack, boss arrival and the ending play without errors
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' || m.text().includes('[legends]')) errors.push(m.text()); }); page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
-  await expect(page.locator('[data-arena="arena_kai"]')).toHaveCount(1);
+  await expect(page.locator('[data-arena="table_kai"]')).toHaveCount(1);
   const foes = ['n_mimic', 'n_mimic', 'n_mimic', null, null];
   await table(page, ['kai_champion', null, null, null, null], foes, ['kai_cannon']); await cast(page, 'cannon', [900, 2000, 2700]);
   await table(page, ['kai_champion', 'ren_champion', null, null, null], foes, ['kai_dragonfall']); await cast(page, 'pair', [1000, 2300, 3000]);
