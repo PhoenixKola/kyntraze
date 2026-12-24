@@ -1,46 +1,51 @@
-/** The battle HUD: turn queue, party cards, command rail, illustrated technique picker with exact previews (same resolver as the fight), target selection, timing prompts, pause and results. Everything is a real button (keyboard, pointer, gamepad); nothing shown here is a dead future-feature control. */
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+/** The battle HUD. One button per command, fanned around the hero who acts; the target is always chosen (left / right, or the pointer on the foe itself) and shows what the armed command would do to it. A held list button picks on release. Every result comes from the same resolver as the fight. */
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { ABILITIES, ENCOUNTERS, ENEMIES, familiarName, HEROES, OVERDRIVE } from '../content';
+import { ABILITIES, ENCOUNTERS, HEROES, OVERDRIVE } from '../content';
 import { partnersOf, whyNotForm } from '../core/engine';
 import { SUPPLIES, type SupplyId } from '../content/items';
 import type { Reward } from '../progression/profile';
 import { Rewards } from './Rewards';
 import { RULES } from '../core/rules';
-import type { AbilityDef, FormDef } from '../core/types';
-import { STATUSES } from '../content';
+import type { AbilityDef } from '../core/types';
 import { portraitUrl } from '../presentation/views';
-import { Overlays, TimingMeter } from './BattleFx';
-import { usePad } from './usePad';
+import { Overlays } from './BattleFx';
+import { CommandFan, Key, type Entry } from './CommandFan';
+import { Party, Turns, cmdArt, ico } from './Plates';
+import { BATTLE_PAD, usePad } from './usePad';
 import { PACES, TIMINGS, Toggle, withPace } from './Options';
 import { paceOf } from '../presentation/BattleController';
 import { ModalX } from '../../app/ui/Chrome';
 import { Select } from '../../app/ui/Select';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
-const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
-const TARGETS = { all: 'All enemies', adjacent: 'Target + neighbours', chain: 'Chains between enemies', self: 'Self', ally: 'One hero', single: 'One enemy', fallen: 'A fallen hero' } as const;
-type Level = 'rail' | 'techs' | 'forms' | 'items' | 'links' | 'target';
-interface RailItem { id: 'attack' | 'techs' | 'guard' | 'charge' | 'form' | 'overdrive' | 'items' | 'link'; label: string; sub: string; icon: string; ab?: AbilityDef }
+const TARGETS = { all: 'All enemies', adjacent: 'Target and neighbours', chain: 'Chains between enemies', self: 'Self', ally: 'One hero', single: 'One enemy', fallen: 'A fallen hero' } as const;
+type Level = 'root' | 'techs' | 'forms' | 'items' | 'links' | 'target';
+type Cmd = 'attack' | 'techs' | 'guard' | 'charge' | 'form' | 'overdrive' | 'items' | 'link';
+const HOT: Record<Cmd, [key: string, pad: string]> = { attack: ['Space', 'a'], techs: ['Q', 'x'], guard: ['E', 'b'], charge: ['R', 'lb'], form: ['F', 'y'], overdrive: ['V', 'rt'], items: ['T', 'lt'], link: ['C', 'rb'] };
+const OPENS: Partial<Record<Cmd, Level>> = { techs: 'techs', items: 'items', link: 'links', form: 'forms' };
+const TITLE: Partial<Record<Level, string>> = { techs: 'Techniques', forms: 'Forms', items: 'Items', links: 'Link arts' };
+/** a list button held longer than this casts what is picked when it is let go */
+const HOLD_MS = 260;
 const useCtl = (ctl: BattleController) => useSyncExternalStore(l => ctl.subscribe(l), () => ctl.version);
 
-/** `<s>` trails a loss so the size of a hit stays readable; `spend` marks what the aimed command would use. */
-function Bar({ v, max, cls, label, mark, spend, tag }: { v: number; max: number; cls: string; label?: string; mark?: number; spend?: number; tag?: string }) {
-  const pct = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
-  return (
-    <div className={`tx-bar ${cls}`} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemax={max} aria-label={label}>
-      <s style={{ width: pct(v) }} />
-      <i style={{ width: pct(v) }} />
-      {!!spend && spend <= v && <q style={{ left: pct(v - spend), width: pct(spend) }} data-testid="tx-spend" />}
-      {mark !== undefined && <u style={{ left: `${(mark / max) * 100}%` }} />}
-      {tag && <em className="tag">{tag}</em>}
-      <b key={Math.round(v)}>{Math.round(v)}</b>
-    </div>
-  );
-}
-function Chip({ id, enemy, art, hero, form }: { id: string; enemy: boolean; art?: string; hero?: string; form?: number }) {
-  if (!enemy) return <span className="tx-face" style={{ backgroundImage: `url(${portraitUrl(hero ?? 'kai', form ?? 0)})` }} data-id={id}/>;
-  return <span className="tx-face foe" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/chip/${art ?? 'pursuer'}.webp)` } as CSSProperties} data-id={id}/>;
+/** Keeps its child on a fighter while the camera moves. */
+function Pinned({ ctl, id, dy, children }: { ctl: BattleController; id: string; dy: number; children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const s = ctl.spots[id];
+      if (el.current && s) {
+        el.current.style.left = `calc(${Math.max(170, Math.min(1110, s.x)).toFixed(1)} * var(--u))`;
+        el.current.style.top = `calc(${Math.min(600, s.y + dy).toFixed(1)} * var(--u))`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [ctl, id, dy]);
+  return <div ref={el} className="tb-pin">{children}</div>;
 }
 
 export interface Ending { id: string; label: string; run: () => void }
@@ -75,311 +80,255 @@ export function BattleHud({
   const s = ctl.state,
     disp = ctl.display,
     mode = ctl.mode,
-    enc = ENCOUNTERS[s.encounter];
-  const heroes = s.actors.filter(a => a.side === 'hero'),
-    foes = s.actors.filter(a => a.side === 'enemy' && disp.actors[a.id] && !disp.actors[a.id].ko);
-  const [level, setLevel] = useState<Level>('rail'),
-    [rail, setRail] = useState(0),
-    [tech, setTech] = useState(0),
-    [tgt, setTgt] = useState(0),
+    enc = ENCOUNTERS[s.encounter],
+    commanding = mode === 'command';
+  const [level, setLevel] = useState<Level>('root'),
+    [at, setAt] = useState(0),
+    [pick, setPick] = useState(0),
+    [foe, setFoe] = useState(''),
     [pending, setPending] = useState<string | null>(null),
+    [ally, setAlly] = useState(0),
+    [pad, setPad] = useState(false),
     [paused, setPausedState] = useState(false),
     [pausePick, setPausePick] = useState(0);
-  const active = s.active ? s.actors.find(a => a.id === s.active) : null;
-  const abs = mode === 'command' ? ctl.abilities() : [],
-    extra = mode === 'command' ? ctl.extras() : [];
+  /** each hero's last technique, so the list opens on it */
+  const last = useRef<Record<string, string>>({}),
+    held = useRef<{ key: string; t: number } | null>(null);
+  const active = s.active ? (s.actors.find(a => a.id === s.active) ?? null) : null;
+  const abs = commanding ? ctl.abilities() : [],
+    extra = commanding ? ctl.extras() : [];
   const itemList = extra.filter(a => a.kind === 'item'),
-    linkList = extra.filter(a => a.kind === 'link'),
-    ultimate = extra.find(a => a.kind === 'ultimate');
-  const items: RailItem[] = useMemo(() => {
-    if (mode !== 'command') return [];
-    const atk = abs.find(a => a.kind === 'attack'),
-      techs = abs.filter(a => a.kind === 'technique' || a.kind === 'signature'),
-      tf = abs.find(a => a.kind === 'transform' || a.kind === 'revert'),
-      out: RailItem[] = [];
-    if (atk) out.push({ id: 'attack', label: 'Attack', sub: atk.name, icon: atk.icon, ab: atk });
-    if (techs.length) out.push({ id: 'techs', label: 'Techniques', sub: `${techs.length} available`, icon: techs[0].icon });
-    const g = abs.find(a => a.kind === 'guard'),
-      c = abs.find(a => a.kind === 'charge');
-    if (g) out.push({ id: 'guard', label: 'Guard', sub: '−45% next hit', icon: g.icon, ab: g });
-    if (c) out.push({ id: 'charge', label: 'Charge', sub: '+35 Energy', icon: c.icon, ab: c });
-    if (tf)
-      out.push({
-        id: 'form',
-        label: tf.kind === 'revert' ? 'Revert' : 'Transform',
-        sub: tf.kind === 'revert' ? 'Back to base' : 'Choose a form',
-        icon: tf.icon,
-        ab: tf,
-      });
-    const od = abs.find(a => a.kind === 'overdrive');
-    if (od && active)
-      out.push({
-        id: 'overdrive',
-        label: 'Overdrive',
-        sub:
-          active.odLeft > 0
-            ? 'Merged'
-            : active.od >= RULES.odMax
-              ? (OVERDRIVE[active.defId]?.[active.form]?.name ?? 'Ready')
-              : `${Math.floor(active.od)} / ${RULES.odMax}`,
-        icon: od.icon,
-        ab: od,
-      });
-    if (itemList.length)
-      out.push({ id: 'items', label: 'Items', sub: `${itemList.reduce((t, a) => t + (s.items[a.supply!] ?? 0), 0)} in the bag`, icon: itemList[0].icon });
-    if (linkList.length)
-      out.push({ id: 'link', label: 'Link', sub: s.link >= RULES.link.max ? 'Ready' : `${Math.floor(s.link)} / ${RULES.link.max}`, icon: linkList[0].icon });
-    return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, ctl.version, active?.id]);
-  const techList = [...abs.filter(a => a.kind === 'technique' || a.kind === 'signature'), ...(ultimate ? [ultimate] : [])];
-  const [bagPick, setBagPick] = useState(0);
-  const sideList = level === 'items' ? itemList : level === 'links' ? linkList : [];
-  const [formPick, setFormPick] = useState(0);
-  const formList: FormDef[] = active?.side === 'hero' ? HEROES[active.defId].forms.slice(1) : [];
-  const pickForm = (i: number) => {
-    const f = formList[i];
-    if (!f || !active) return;
-    const r = whyNotForm(active, f.id);
-    if (r) {
-      ctl.message = r;
-      ctl.touch();
-      return;
-    }
-    if (!ctl.choose({ ability: 'transform', form: f.id })) setLevel('rail');
+    linkList = extra.filter(a => a.kind === 'link');
+  const techList = [...abs.filter(a => a.kind === 'technique' || a.kind === 'signature'), ...extra.filter(a => a.kind === 'ultimate')];
+  const attack = abs.find(a => a.kind === 'attack'),
+    turn = abs.find(a => a.kind === 'transform' || a.kind === 'revert');
+  const say = (why: string) => {
+    ctl.message = why;
+    ctl.touch();
   };
-  useEffect(() => {
-    setLevel('rail');
-    setRail(0);
+  const legalOf = (ab: AbilityDef) => (ctl.preview(ab.id)?.legalTargets ?? []).filter(id => ab.target === 'fallen' || !disp.actors[id]?.ko).sort((a, b) => (ctl.spots[a]?.x ?? 0) - (ctl.spots[b]?.x ?? 0));
+  const isFoe = (id?: string) => !!id && s.actors.some(a => a.id === id && a.side === 'enemy');
+  /** the target an ability takes now: the remembered foe while it is legal */
+  const aimOf = (ab: AbilityDef, want = foe): string | undefined => {
+    if (!ctl.preview(ab.id)?.needsTarget) return undefined;
+    const legal = legalOf(ab);
+    return legal.includes(want) ? want : legal[0];
+  };
+  const why = (ab: AbilityDef) => (active ? (ctl.preview(ab.id, aimOf(ab))?.reason ?? null) : null);
+  const usable = (i: number) => i >= 0 && !why(techList[i]),
+    was = techList.findIndex(a => a.id === last.current[active?.id ?? '']),
+    lastTech = usable(was) ? was : Math.max(0, techList.findIndex((_, i) => usable(i)));
+  const home = () => {
+    setLevel('root');
+    setAt(0);
     setPending(null);
-    setTech(0);
-    setBagPick(0);
-  }, [active?.id]);
-  const why = useCallback((ab: AbilityDef, target?: string) => (active ? (ctl.preview(ab.id, target)?.reason ?? null) : null), [ctl, active]);
-  const aim = pending ? ABILITIES[pending] : null,
-    targets = aim && active ? (ctl.preview(aim.id)?.legalTargets.filter(id => aim.target === 'fallen' || !disp.actors[id]?.ko) ?? []) : [];
-  useEffect(() => {
-    if (mode !== 'command') {
-      setLevel('rail');
-      setPending(null);
-      ctl.hoverTargets = [];
-    }
-  }, [mode, ctl]);
-  useEffect(() => {
-    if (level === 'target' && aim) {
-      const id = targets[Math.min(tgt, targets.length - 1)];
-      const pv = id ? ctl.preview(aim.id, id) : null;
-      ctl.hoverTargets = pv ? pv.targets.map(t => t.id) : id ? [id] : [];
-      ctl.touch();
-    } else if (ctl.hoverTargets.length) {
-      ctl.hoverTargets = [];
-    }
-  }, [level, tgt, pending]); // eslint-disable-line react-hooks/exhaustive-deps
-  const openAim = (ab: AbilityDef) => {
-    const r = why(ab);
-    if (r) {
-      ctl.message = r;
-      ctl.touch();
-      return;
-    }
-    const pv = ctl.preview(ab.id);
-    const legal = pv?.legalTargets.filter(id => ab.target === 'fallen' || !disp.actors[id]?.ko) ?? [];
-    if (pv?.needsTarget && legal.length === 1) {
-      if (!ctl.choose({ ability: ab.id, target: legal[0] })) {
-        setLevel('rail');
-        setPending(null);
-      }
-    } else if (pv?.needsTarget) {
+    held.current = null;
+  };
+  const cast = (ab: AbilityDef, target?: string) => {
+    if (!active) return;
+    const no = why(ab);
+    if (no) return say(no);
+    const needs = ctl.preview(ab.id)?.needsTarget,
+      to = target ?? aimOf(ab);
+    if (needs && !target && to && !isFoe(to) && legalOf(ab).length > 1) {
       setPending(ab.id);
-      setTgt(0);
+      setAlly(Math.max(0, legalOf(ab).indexOf(active.id)));
       setLevel('target');
-    } else ctl.choose({ ability: ab.id });
-  };
-  const pickRail = (i: number) => {
-    const it = items[i];
-    if (!it) return;
-    const openLevel = it.id === 'techs' ? 'techs' : it.id === 'items' ? 'items' : it.id === 'link' ? 'links' : it.ab?.kind === 'transform' ? 'forms' : null;
-    if (openLevel && level === openLevel && rail === i) {
-      setLevel('rail');
       return;
     }
-    setRail(i);
-    if (it.id === 'techs') {
-      setTech(0);
-      setLevel('techs');
-    } else if (it.id === 'items' || it.id === 'link') {
-      setBagPick(0);
-      setLevel(it.id === 'items' ? 'items' : 'links');
-    } else if (it.ab?.kind === 'transform') {
-      const r = why(it.ab);
-      if (r) {
-        ctl.message = r;
-        ctl.touch();
-        return;
-      }
-      setFormPick(Math.max(0, formList.map(f => !whyNotForm(active!, f.id)).lastIndexOf(true)));
-      setLevel('forms');
-    } else if (it.ab) openAim(it.ab);
+    if (ab.kind === 'technique' || ab.kind === 'signature' || ab.kind === 'ultimate') last.current[active.id] = ab.id;
+    if (isFoe(to)) setFoe(to!);
+    if (!ctl.choose(needs ? { ability: ab.id, target: to } : { ability: ab.id })) home();
   };
-  const confirmTarget = (idx = tgt) => {
-    const id = targets[Math.min(idx, targets.length - 1)];
-    if (!aim || !id) return;
-    const e = ctl.choose({ ability: aim.id, target: id });
-    if (e) return;
-    setLevel('rail');
-    setPending(null);
-  };
-  const back = () => {
-    if (level === 'target') {
-      setLevel(
-        techList.some(t => t.id === pending)
-          ? 'techs'
-          : itemList.some(t => t.id === pending)
-            ? 'items'
-            : linkList.some(t => t.id === pending)
-              ? 'links'
-              : 'rail',
-      );
-      setPending(null);
-    } else if (level === 'techs' || level === 'forms' || level === 'items' || level === 'links') setLevel('rail');
-    else if (mode === 'command') setPausedState(true);
+  const open = (l: Level) => {
+    if (l === 'forms' && turn) {
+      const no = turn.kind === 'transform' ? why(turn) : null;
+      if (no) return say(no);
+    }
+    const forms = active ? HEROES[active.defId].forms.slice(1) : [];
+    setPick(l === 'techs' ? lastTech : l === 'forms' && turn?.kind === 'transform' ? Math.max(0, forms.map(f => !whyNotForm(active!, f.id)).lastIndexOf(true)) : 0);
+    setLevel(l);
   };
 
-  // an open list closes when the pointer goes down anywhere outside it and the command row
+  const root: (Entry & { id: Cmd; ab?: AbilityDef })[] = [];
+  if (commanding && active) {
+    const add = (id: Cmd, label: string, sub: string, icon: string, o: { ab?: AbilityDef; lock?: string | null; tone?: Entry['tone'] } = {}) =>
+      root.push({ id, key: id, testId: `tx-cmd-${id}`, label, sub, icon: cmdArt(icon), hot: HOT[id][0], pad: HOT[id][1], lock: o.lock ?? (o.ab ? why(o.ab) : null), ab: o.ab, tone: o.tone, run: () => (OPENS[id] ? open(OPENS[id]!) : cast(o.ab!)) });
+    const guard = abs.find(a => a.kind === 'guard'),
+      charge = abs.find(a => a.kind === 'charge'),
+      od = abs.find(a => a.kind === 'overdrive');
+    if (attack) add('attack', 'Attack', attack.name, 'attack', { ab: attack });
+    if (techList.length) add('techs', 'Techniques', techList[lastTech]?.name ?? '', 'techs');
+    if (guard) add('guard', 'Guard', '45% less from the next hit', 'guard', { ab: guard });
+    if (charge) add('charge', 'Charge', '+35 Energy', 'charge', { ab: charge });
+    if (turn) add('form', turn.kind === 'revert' ? 'Revert' : 'Transform', turn.kind === 'revert' ? 'Back to base' : 'Choose a form', turn.kind === 'revert' ? 'revert' : 'form', { ab: turn, tone: turn.kind === 'transform' && !why(turn) ? 'fire' : undefined });
+    if (od) add('overdrive', 'Overdrive', active.odLeft > 0 ? 'Merged' : (OVERDRIVE[active.defId]?.[active.form]?.name ?? 'Ready'), 'overdrive', { ab: od, tone: active.odLeft === 0 && active.od >= RULES.odMax ? 'violet' : undefined });
+    if (itemList.length) add('items', 'Items', `${itemList.reduce((t, a) => t + (s.items[a.supply!] ?? 0), 0)} in the bag`, 'items');
+    if (linkList.length) add('link', 'Link', 'Strike together', 'link', { lock: s.link < RULES.link.max ? `Link ${Math.floor(s.link)} of ${RULES.link.max}` : null, tone: s.link >= RULES.link.max ? 'gold' : undefined });
+  }
+  const listed = (a: AbilityDef, testId: string, sub: string): Entry & { ab: AbilityDef } => ({ key: a.id, testId, icon: ico(a.icon), label: a.name, sub, cost: a.cost || undefined, lock: why(a), ab: a, tone: a.kind === 'ultimate' || a.kind === 'link' ? 'gold' : undefined, run: () => cast(a) });
+  const subs: (Entry & { ab?: AbilityDef; form?: number })[] = !commanding || !active ? []
+    : level === 'techs' ? techList.map(a => listed(a, `tx-tech-${a.id}`, `${a.kind === 'ultimate' ? 'Ultimate' : a.kind === 'signature' ? 'Signature' : TARGETS[a.target]}${a.cooldown ? `, ${a.cooldown} turn cooldown` : ''}`))
+    : level === 'items' ? itemList.map(a => ({ ...listed(a, `tx-use-${a.id}`, SUPPLIES[a.supply as SupplyId].text), label: `${a.name} ×${s.items[a.supply!] ?? 0}` }))
+    : level === 'links' ? linkList.map(a => listed(a, `tx-use-${a.id}`, `with ${partnersOf(s, active, a).map(p => p.name).join(' and ')}`))
+    : level === 'forms' && turn?.kind === 'revert' ? [{ ...listed(turn, 'tx-form-0', 'Takes your turn'), icon: portraitUrl(active.defId, 0), face: true, label: 'Return to base' }]
+    : level === 'forms' ? HEROES[active.defId].forms.slice(1).map(f => ({ key: `f${f.id}`, testId: `tx-form-${f.id}`, icon: portraitUrl(active.defId, f.id), face: true, label: f.name, sub: `${f.entry} Drive, ${f.maxActs} turns`, lock: whyNotForm(active, f.id), form: f.id, tone: 'fire' as const,
+      run: () => { const no = whyNotForm(active, f.id); if (no) return say(no); if (!ctl.choose({ ability: 'transform', form: f.id })) home(); } }))
+    : [];
+
+  const inList = level !== 'root' && level !== 'target',
+    focused = inList ? subs[Math.min(pick, subs.length - 1)] : root[Math.min(at, root.length - 1)];
+  const armed: AbilityDef | undefined = level === 'target' ? ABILITIES[pending!] : level === 'root' && root[at]?.id === 'techs' ? techList[lastTech] : level === 'forms' && turn?.kind === 'transform' ? undefined : focused?.ab;
+  const allies = level === 'target' && armed ? legalOf(armed) : [],
+    onAlly = allies[Math.min(ally, allies.length - 1)];
+  const target = level === 'target' ? onAlly : armed ? aimOf(armed) : undefined,
+    pv = commanding && armed ? ctl.preview(armed.id, target) : null;
+  /** the foes a press of left or right walks through */
+  const marks = commanding && level !== 'target' ? (armed && isFoe(target) ? legalOf(armed) : attack ? legalOf(attack) : []) : [];
+  const step = (d: number) => {
+    if (!marks.length) return;
+    const now = marks.indexOf(target && isFoe(target) ? target : foe);
+    setFoe(marks[(Math.max(0, now) + d + marks.length) % marks.length]);
+  };
+  /** a press on a foe: the armed command if it is meant for foes, else a plain attack */
+  const strike = (id: string) => {
+    setFoe(id);
+    const ab = armed && (isFoe(aimOf(armed)) || armed.target === 'all') ? armed : attack;
+    if (ab) cast(ab, ctl.preview(ab.id)?.needsTarget ? id : undefined);
+  };
+
+  useEffect(home, [active?.id, commanding]);
+  const shown = pv && !paused ? pv.targets.map(t => t.id).join() : '';
   useEffect(() => {
-    if (level !== 'techs' && level !== 'items' && level !== 'links' && level !== 'forms') return;
-    const away = (e: PointerEvent) => {
-      const t = e.target as Element | null;
-      if (!t?.closest?.('.tx-techs, .tx-rail, .tx-preview')) setLevel('rail');
-    };
-    window.addEventListener('pointerdown', away, true);
-    return () => window.removeEventListener('pointerdown', away, true);
-  }, [level]);
-  const key = useRef<(e: KeyboardEvent) => void>(() => undefined);
+    const foes = pv?.targets.filter(t => isFoe(t.id)) ?? [];
+    ctl.aim = Object.fromEntries(foes.map(t => [t.id, t]));
+    ctl.hoverTargets = !commanding ? [] : pv?.targets.length ? pv.targets.map(t => t.id) : target ? [target] : [];
+    ctl.touch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [commanding, armed?.id, target, shown, active?.id, s.actionSeq]);
+
+  const setPause = (on: boolean) => {
+    setPausedState(on);
+    ctl.setPaused(on);
+  };
+  const back = () => {
+    if (level === 'root') setPause(true);
+    else if (level === 'target') {
+      const from = pending ? ABILITIES[pending].kind : '';
+      setPending(null);
+      setLevel(from === 'item' ? 'items' : from === 'link' ? 'links' : 'techs');
+    } else home();
+  };
+  const key = useRef<(e: KeyboardEvent) => void>(() => undefined),
+    up = useRef<(k: string) => void>(() => undefined);
   key.current = (e: KeyboardEvent) => {
-    const k = e.key.toLowerCase(),
+    const raw = e.key.toLowerCase(),
+      k = raw === 'pad:b' && (paused || inList || level === 'target' || mode === 'over') ? 'escape' : raw === 'pad:y' && mode === 'presenting' ? 'tab' : raw,
       c = (...ks: string[]) => ks.includes(k);
     if (paused) {
-      if (c('escape')) {
-        setPausedState(false);
-        ctl.setPaused(false);
-      } else if (c('arrowup', 'w')) setPausePick(p => (p + 2) % 3);
+      if (c('escape')) setPause(false);
+      else if (c('arrowup', 'w')) setPausePick(p => (p + 2) % 3);
       else if (c('arrowdown', 's')) setPausePick(p => (p + 1) % 3);
-      else if (c('enter', ' ', 'z')) {
-        [
-          () => {
-            setPausedState(false);
-            ctl.setPaused(false);
-          },
-          onSuspend,
-          onLeave,
-        ][pausePick]();
-      } else return;
+      else if (c('enter', ' ', 'z')) [() => setPause(false), onSuspend, onLeave][pausePick]();
+      else return;
       e.preventDefault();
       return;
     }
-    if (c('escape') && mode === 'reaction') {
-      setPausedState(true);
-      ctl.setPaused(true);
+    if (c('escape') && mode !== 'over' && mode !== 'loading' && !commanding) {
+      setPause(true);
       e.preventDefault();
       return;
     }
     if (mode === 'reaction') {
       if (c(' ', 'shift', 'j', 'z')) ctl.pressReaction('dodge');
-      else if (c('f', 'k', 'control', 'x')) ctl.pressReaction('parry');
+      else if (c('f', 'k', 'control', 'x', 'pad:x', 'pad:b')) ctl.pressReaction('parry');
       else return;
       e.preventDefault();
       return;
     }
-    if (mode === 'timing') {
-      if (c(' ', 'enter', 'z')) ctl.pressAttack();
-      else if (c('escape', 'x', 'backspace')) ctl.cancelTiming();
-      else return;
+    if (mode === 'timing' || mode === 'presenting') {
+      if (mode === 'timing' && c(' ', 'enter', 'z')) ctl.pressAttack();
+      else if (c('tab')) {
+        if (!e.repeat) ctl.requestSkip();
+      } else return;
       e.preventDefault();
       return;
     }
     if (mode === 'over') {
       if (c('enter', ' ') && ctl.result) {
         const list = endings(ctl.result.outcome),
-          at = list.findIndex(x => x.id === (document.activeElement as HTMLElement | null)?.dataset.testid);
-        list[Math.max(0, at)].run();
+          i = list.findIndex(x => x.id === (document.activeElement as HTMLElement | null)?.dataset.testid);
+        list[Math.max(0, i)].run();
       } else if (c('arrowleft', 'arrowright', 'a', 'd')) {
         const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tx-results .tx-actions button')],
-          at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        buttons[(at + 1) % buttons.length]?.focus();
+          i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        buttons[(i + 1) % buttons.length]?.focus();
       } else return;
       e.preventDefault();
       return;
     }
-    if (mode !== 'command') {
-      if (c('escape')) {
-        setPausedState(true);
-        ctl.setPaused(true);
-        e.preventDefault();
-      } else if (c('tab') && mode === 'presenting') {
-        if (!e.repeat) ctl.requestSkip();
-        e.preventDefault();
+    if (!commanding) return;
+    const go = c('enter', ' ', 'z'),
+      lr = c('arrowleft', 'a') ? -1 : c('arrowright', 'd') ? 1 : 0,
+      ud = c('arrowup', 'w') ? -1 : c('arrowdown', 's') ? 1 : 0;
+    const hot = (Object.keys(HOT) as Cmd[]).find(id => id !== 'attack' && (HOT[id][0].toLowerCase() === k || `pad:${HOT[id][1]}` === k));
+    if (level === 'target') {
+      if (lr || ud) setAlly(i => (i + (lr || ud) + allies.length) % allies.length);
+      else if (go && armed && onAlly) {
+        if (!e.repeat) cast(armed, onAlly);
+      } else if (c('escape', 'x', 'backspace')) back();
+      else return;
+    } else if (lr) step(lr);
+    else if (ud) (inList ? setPick : setAt)(i => (i + ud + (inList ? subs : root).length) % Math.max(1, (inList ? subs : root).length));
+    else if (go) {
+      if (!e.repeat) focused?.run();
+    } else if (inList && c('escape', 'x', 'backspace')) back();
+    else if (c('escape')) back();
+    else if (hot && !e.repeat) {
+      const item = root.find(r => r.id === hot);
+      if (inList && OPENS[hot] === level) focused?.run();
+      else if (item) {
+        setAt(root.indexOf(item));
+        if (OPENS[hot]) held.current = { key: k, t: performance.now() };
+        item.run();
       }
-      return;
-    }
-    if (level === 'rail') {
-      if (c('arrowup', 'w')) setRail(r => (r + items.length - 1) % items.length);
-      else if (c('arrowdown', 's')) setRail(r => (r + 1) % items.length);
-      else if (c('enter', ' ', 'z')) pickRail(rail);
-      else if (/^[1-8]$/.test(k)) pickRail(Number(k) - 1);
-      else if (c('escape')) {
-        setPausedState(true);
-        ctl.setPaused(true);
-      } else return;
-    } else if (level === 'techs') {
-      if (c('arrowup', 'w')) setTech(t => (t + techList.length - 1) % techList.length);
-      else if (c('arrowdown', 's')) setTech(t => (t + 1) % techList.length);
-      else if (c('enter', ' ', 'z')) openAim(techList[tech]);
-      else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail');
-      else return;
-    } else if (level === 'items' || level === 'links') {
-      if (c('arrowup', 'w')) setBagPick(t => (t + sideList.length - 1) % sideList.length);
-      else if (c('arrowdown', 's')) setBagPick(t => (t + 1) % sideList.length);
-      else if (c('enter', ' ', 'z')) {
-        const a = sideList[bagPick];
-        if (a) openAim(a);
-      } else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail');
-      else return;
-    } else if (level === 'forms') {
-      if (c('arrowup', 'w')) setFormPick(f => (f + formList.length - 1) % formList.length);
-      else if (c('arrowdown', 's')) setFormPick(f => (f + 1) % formList.length);
-      else if (c('enter', ' ', 'z')) pickForm(formPick);
-      else if (c('escape', 'x', 'backspace', 'arrowleft', 'a')) setLevel('rail');
-      else return;
-    } else if (c('arrowleft', 'a', 'arrowup', 'w')) setTgt(t => (t + targets.length - 1) % targets.length);
-    else if (c('arrowright', 'd', 'arrowdown', 's')) setTgt(t => (t + 1) % targets.length);
-    else if (c('enter', ' ', 'z')) confirmTarget();
-    else if (c('escape', 'x', 'backspace')) back();
-    else return;
+    } else if (/^[1-9]$/.test(k) && !e.repeat) {
+      const i = Number(k) - 1;
+      (inList ? subs : root)[i]?.run();
+    } else if (!hot) return;
     e.preventDefault();
   };
+  up.current = (k: string) => {
+    const h = held.current;
+    if (!h || h.key !== k.toLowerCase()) return;
+    held.current = null;
+    if (inList && commanding && !paused && performance.now() - h.t > HOLD_MS) focused?.run();
+  };
   useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.repeat && (ctl.mode === 'reaction' || ctl.mode === 'timing')) return;
-      key.current(e);
-    };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [ctl]);
-  usePad(name =>
-    key.current({
-      key: name,
-      repeat: false,
-      preventDefault() {
-        /* noop */
+    const down = (e: KeyboardEvent) => {
+        if (e.repeat && (ctl.mode === 'reaction' || ctl.mode === 'timing')) return;
+        setPad(false);
+        key.current(e);
       },
-    } as unknown as KeyboardEvent),
+      release = (e: KeyboardEvent) => up.current(e.key);
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', release);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', release);
+    };
+  }, [ctl]);
+  usePad(
+    name => {
+      setPad(true);
+      key.current({ key: name, repeat: false, preventDefault: () => undefined } as unknown as KeyboardEvent);
+    },
+    'Escape',
+    { names: BATTLE_PAD, release: name => up.current(name) },
   );
   useEffect(() => {
     const blur = () => {
-      if (ctl.mode !== 'over') {
-        ctl.setPaused(true);
-      }
+      if (ctl.mode !== 'over') ctl.setPaused(true);
     };
     const focus = () => {
       if (!paused) ctl.setPaused(false);
@@ -395,424 +344,133 @@ export function BattleHud({
     if (!paused && ctl.paused && document.hasFocus()) ctl.setPaused(false);
   }, [paused, ctl]);
 
-  const focusItem = level === 'rail' ? items[rail] : null,
-    focusAb =
-      level === 'techs' ? techList[tech] : level === 'items' || level === 'links' ? sideList[bagPick] : level === 'target' ? aim : (focusItem?.ab ?? null);
-  const prevTarget = level === 'target' ? targets[Math.min(tgt, targets.length - 1)] : foes[0]?.id;
-  const pv = focusAb && active ? ctl.preview(focusAb.id, prevTarget) : null;
-  const p = ctl.prompt;
-  const reaction = mode === 'reaction' && p ? p : null;
-  const openPause = () => {
-    setPausedState(true);
-    ctl.setPaused(true);
-  };
+  const p = ctl.prompt,
+    timed = p && !p.answer && (mode === 'reaction' || mode === 'timing') ? p : null,
+    form = level === 'forms' && turn?.kind === 'transform' && active ? HEROES[active.defId].forms[subs[Math.min(pick, subs.length - 1)]?.form ?? 1] : null;
+  const areas = commanding && !paused ? (level === 'target' ? allies : marks) : [],
+    u = (n: number) => `calc(${Math.round(n)} * var(--u))`;
   return (
-    <div className="tx-hud" data-testid="tx-hud" data-mode={mode}>
-      <div className="tx-top">
-        <div className={`tx-enc ${enc.boss ? 'boss' : ''}`} data-testid="tx-enc">
-          <small className="kick">{enc.boss ? 'Boss battle' : 'Encounter'}</small>
+    <div className={`tx-hud ${pad ? 'pad' : ''}`} data-testid="tx-hud" data-mode={mode}>
+      <div className="tb-top">
+        <div className={`tb-enc ${enc.boss ? 'boss' : ''}`} data-testid="tx-enc">
           <b>{title ?? enc.name}</b>
-          <span className="round" key={s.stats.rounds ?? 1}>
-            Round <em>{Math.max(1, s.stats.rounds ?? 1)}</em>
-          </span>
+          <span key={s.stats.rounds ?? 1}>Round {Math.max(1, s.stats.rounds ?? 1)}</span>
         </div>
-        <ol className="tx-queue" aria-label="Turn order" data-testid="tx-queue">
-          {disp.queue.slice(0, RULES.queueLen).map((q, i) => {
-            const a = s.actors.find(x => x.id === q.actor)!,
-              enemy = a.side === 'enemy',
-              it = disp.actors[a.id]?.intent,
-              ab = it ? ABILITIES[it.ability] : null;
-            return (
-              <li key={`${q.actor}-${i}`} className={`${enemy ? 'foe' : 'hero'} ${i === 0 ? 'now' : ''}`} title={a.name}>
-                <Chip id={a.id} enemy={enemy} art={enemy ? ENEMIES[a.defId].art : undefined} hero={a.defId} form={disp.actors[a.id]?.form} />
-                {enemy && ab && <img src={ico(ab.icon)} alt={ab.name} draggable={false} />}
-                <em>{i === 0 ? 'NOW' : i + 1}</em>
-              </li>
-            );
-          })}
-        </ol>
-        <button type="button" className="tx-pausebtn" onClick={openPause} data-testid="tx-pause" aria-label="Pause (Esc)">
+        <Turns ctl={ctl} />
+        <button type="button" className="tb-pause" onClick={() => setPause(true)} data-testid="tx-pause" aria-label="Pause (Esc)" title="Pause">
           <i aria-hidden="true">
             <u />
             <u />
           </i>
-          <span>Pause</span>
-          <kbd>Esc</kbd>
         </button>
       </div>
-      {mode !== 'loading' && (
-        <div className={`tx-party ${heroes.length > 1 ? 'multi' : ''}`}>
-          {heroes.map(h => {
-            const d = disp.actors[h.id],
-              def = HEROES[h.defId],
-              base = d.form === 0,
-              least = Math.min(...def.forms.slice(1).map(f => f.entry)),
-              ready = base && d.drive >= least;
-            return (
-              <div
-                key={h.id}
-                className={`tx-card ${active?.id === h.id && mode !== 'presenting' ? 'on' : ''} ${d.ko ? 'ko' : ''}`}
-                data-testid={`tx-party-${h.id}`}
-              >
-                <Chip id={h.id} enemy={false} hero={h.defId} form={d.form} />
-                <div className="tx-card-body">
-                  <header>
-                    <b>{h.name}</b>
-                    {(d.ko || !d.statuses.length) && (
-                      <span className={`tx-form ${d.form ? 'f1' : ''}`} title={d.ko ? 'Down' : def.forms[d.form].name}>
-                        {d.ko ? 'Down' : def.forms[d.form].name}
-                      </span>
-                    )}
-                    {d.guard && <span className="tx-guard">GUARD</span>}
-                    {d.statuses.map(st => (
-                      <span key={st.id} className="tx-stat" title={`${STATUSES[st.id].name}: ${STATUSES[st.id].text}`}>
-                        {STATUSES[st.id].name} {st.turns}
-                      </span>
-                    ))}
-                  </header>
-                  <Bar v={d.hp} max={d.maxHp} cls="hp" label="HP" tag="HP" />
-                  <div className="tx-duo">
-                    <Bar
-                      v={d.energy}
-                      max={RULES.energyMax}
-                      cls="en"
-                      label="Energy"
-                      tag="EN"
-                      spend={mode === 'command' && active?.id === h.id && pv && level !== 'forms' ? pv.cost : undefined}
-                    />
-                    <Bar v={d.drive} max={RULES.driveMax} cls={`dr ${ready ? 'ready' : ''}`} label="Drive" tag="DR" mark={base ? least : undefined} />
-                  </div>
-                  {!base && (
-                    <div className={`tx-odrow ${d.odLeft > 0 ? 'on' : d.od >= RULES.odMax ? 'ready' : ''}`} data-testid={`tx-od-${h.id}`}>
-                      <Bar v={d.odLeft > 0 ? RULES.odMax * (d.odLeft / RULES.od.actions) : d.od} max={RULES.odMax} cls="od" label="Overdrive" />
-                      <em>{d.odLeft > 0 ? `MERGED · ${familiarName(h.defId)}` : d.od >= RULES.odMax ? 'OVERDRIVE READY' : 'OVERDRIVE'}</em>
-                    </div>
-                  )}
-                  {d.arts && (
-                    <div className={`tx-odrow ult ${d.ult >= RULES.ult.max ? 'ready' : ''}`} data-testid={`tx-ult-${h.id}`}>
-                      <Bar v={d.ult} max={RULES.ult.max} cls="ul" label="Ultimate" />
-                      <em>{d.ult >= RULES.ult.max ? 'ULTIMATE READY' : 'ULTIMATE'}</em>
-                    </div>
-                  )}
-                  <small className={`tx-lab ${ready ? 'ready' : ''}`}>
-                    <span>
-                      {ready
-                        ? 'Drive ready · Transform'
-                        : base
-                          ? `Drive ${least} to awaken`
-                          : `${def.forms[d.form].name} · ${Math.max(0, h.formLeft)} turns left`}
-                    </span>
-                  </small>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {heroes.length > 1 && mode !== 'over' && mode !== 'loading' && (
-        <div className={`tx-link ${disp.link >= RULES.link.max ? 'ready' : ''}`} data-testid="tx-link">
-          <b>
-            <i aria-hidden="true">⚭</i>Link
-          </b>
-          <Bar v={disp.link} max={RULES.link.max} cls="lk" label="Link gauge" />
-          <small>{disp.link >= RULES.link.max ? 'READY' : `${Math.floor(disp.link)} / ${RULES.link.max}`}</small>
-          <span className="gain" key={Math.floor(disp.link / 10)} aria-hidden="true" />
-        </div>
-      )}
-      {mode === 'command' && active && (
-        <div className="tx-turnbar" data-testid="tx-turnbar" key={active.id}>
-          <b>{active.name}</b>
-          <span>
-            {level === 'target'
-              ? 'Choose a target'
-              : level === 'techs'
-                ? 'Choose a technique'
-                : level === 'forms'
-                  ? 'Choose a form'
-                  : level === 'items'
-                    ? 'Choose an item'
-                    : level === 'links'
-                      ? 'Choose a link art'
-                      : 'Choose a command'}
-          </span>
-        </div>
-      )}
-      {mode === 'command' && (
-        <nav className={`tx-rail ${items.length > 6 ? 'wide' : ''}`} aria-label="Commands" data-testid="tx-rail">
-          {items.map((it, i) => {
-            const r = it.ab ? why(it.ab, foes[0]?.id) : it.id === 'link' && s.link < RULES.link.max ? `Link ${Math.floor(s.link)} / ${RULES.link.max}` : null;
+      {areas.length > 0 && (
+        <div className="tb-areas" data-testid="tx-targets">
+          {areas.map(id => {
+            const a = s.actors.find(x => x.id === id)!,
+              b = ctl.spots[id] ?? { x: 640, y: 480, w: 110, h: 150 },
+              on = id === target;
             return (
               <button
-                key={it.id}
+                key={id}
                 type="button"
-                className={`tx-cmd ${rail === i && level === 'rail' ? 'focus' : ''} ${r ? 'locked' : ''}`}
-                onClick={() => pickRail(i)}
-                onMouseEnter={() => {
-                  if (level === 'rail') setRail(i);
-                }}
-                data-testid={`tx-cmd-${it.id}`}
-                aria-label={`${it.label}: ${it.sub}${r ? `. ${r}` : ''}`}
+                tabIndex={-1}
+                className={`${on ? 'on' : ''} ${isFoe(id) ? 'foe' : 'ally'}`}
+                style={{ left: u(b.x), top: u(b.y), width: u(b.w), height: u(b.h), zIndex: Math.round(b.y / 10) }}
+                onClick={() => (level === 'target' && armed ? cast(armed, id) : strike(id))}
+                onMouseEnter={() => (level === 'target' ? setAlly(allies.indexOf(id)) : setFoe(id))}
+                data-testid={`tx-target-${id}`}
+                aria-label={`${a.name}, ${disp.actors[id]?.ko ? 'down' : `${disp.actors[id]?.hp} of ${a.maxHp} HP`}`}
               >
-                <img src={ico(it.icon)} alt="" draggable={false} />
-                <span>
-                  <b>{it.label}</b>
-                  <small>{r ?? it.sub}</small>
-                </span>
-                <kbd>{i + 1}</kbd>
+                {!isFoe(id) && <span>{a.name}</span>}
               </button>
             );
           })}
-        </nav>
-      )}
-      {mode === 'command' && (
-        <div className="tx-center">
-          {level === 'techs' && (
-            <section className="tx-techs" aria-label="Techniques" data-testid="tx-techs">
-              {techList.map((a, i) => {
-                const r = why(a);
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className={`tx-tech ${a.kind === 'ultimate' ? 'ult' : ''} ${tech === i ? 'focus' : ''} ${r ? 'locked' : ''}`}
-                    onClick={() => {
-                      setTech(i);
-                      openAim(a);
-                    }}
-                    onMouseEnter={() => setTech(i)}
-                    data-testid={`tx-tech-${a.id}`}
-                  >
-                    <img src={ico(a.icon)} alt="" draggable={false} />
-                    <span>
-                      <b>{a.name}</b>
-                      <small>
-                        {a.kind === 'ultimate' ? 'ULTIMATE · full gauge' : `${a.kind === 'signature' ? 'SIGNATURE · ' : ''}${a.cost} EN`} · {TARGETS[a.target]}
-                        {a.cooldown ? ` · CD ${a.cooldown}` : ''}
-                      </small>
-                      {r && <em>{r}</em>}
-                    </span>
-                  </button>
-                );
-              })}
-            </section>
-          )}
-          {(level === 'items' || level === 'links') && active && (
-            <section className="tx-techs" aria-label={level === 'items' ? 'Items' : 'Link techniques'} data-testid={`tx-${level}`}>
-              {sideList.map((a, i) => {
-                const r = why(a),
-                  partners =
-                    a.kind === 'link'
-                      ? partnersOf(s, active, a)
-                          .map(p => p.name)
-                          .join(' + ')
-                      : '';
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className={`tx-tech ${a.kind === 'link' ? 'ult' : ''} ${bagPick === i ? 'focus' : ''} ${r ? 'locked' : ''}`}
-                    onClick={() => {
-                      setBagPick(i);
-                      openAim(a);
-                    }}
-                    onMouseEnter={() => setBagPick(i)}
-                    data-testid={`tx-use-${a.id}`}
-                  >
-                    <img src={ico(a.icon)} alt="" draggable={false} />
-                    <span>
-                      <b>
-                        {a.name}
-                        {a.supply && ` ×${s.items[a.supply] ?? 0}`}
-                      </b>
-                      <small>{a.kind === 'link' ? `with ${partners} · ${TARGETS[a.target]}` : `${SUPPLIES[a.supply as SupplyId].text}`}</small>
-                      {r && <em>{r}</em>}
-                    </span>
-                  </button>
-                );
-              })}
-            </section>
-          )}
-          {level === 'forms' && active && (
-            <section className="tx-techs" aria-label="Transformations" data-testid="tx-formlist">
-              {formList.map((f, i) => {
-                const r = whyNotForm(active, f.id);
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    className={`tx-tech ${formPick === i ? 'focus' : ''} ${r ? 'locked' : ''}`}
-                    onClick={() => {
-                      setFormPick(i);
-                      pickForm(i);
-                    }}
-                    onMouseEnter={() => setFormPick(i)}
-                    data-testid={`tx-form-${f.id}`}
-                  >
-                    <img className="face" src={portraitUrl(active.defId, f.id)} alt="" draggable={false} />
-                    <span>
-                      <b>{f.name}</b>
-                      <small>
-                        {f.entry} Drive · −{f.drain} per action · {f.maxActs} actions
-                      </small>
-                      {r && <em>{r}</em>}
-                    </span>
-                  </button>
-                );
-              })}
-            </section>
-          )}
-          {level === 'forms' && formList[formPick] && (
-            <aside className="tx-preview" data-testid="tx-formpreview">
-              <header>
-                <img src={portraitUrl(active!.defId, formList[formPick].id)} alt="" draggable={false} />
-                <div>
-                  <b>{formList[formPick].name}</b>
-                  <small>
-                    Damage ×{formList[formPick].dmg.toFixed(2)} · Speed ×{formList[formPick].spd.toFixed(2)}
-                  </small>
-                </div>
-              </header>
-              <p>{formList[formPick].edge}.</p>
-              <p className="cost">{formList[formPick].limit}.</p>
-            </aside>
-          )}
-          {level === 'target' && !paused && (
-            <div className="tx-targets" data-testid="tx-targets">
-              <p>
-                {aim?.target === 'ally' ? 'Choose a hero' : aim?.target === 'fallen' ? 'Raise which hero?' : 'Choose a target'} · <kbd>←</kbd>
-                <kbd>→</kbd> <kbd>Enter</kbd> confirm · <kbd>Esc</kbd> back
-              </p>
-              <div>
-                {targets.map((id, i) => {
-                  const a = s.actors.find(x => x.id === id)!,
-                    at = ctl.spots[id] ?? { x: 640 + i * 120, y: 480, w: 110, h: 150 },
-                    u = (n: number) => `calc(${Math.round(n)} * var(--u))`;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      className={tgt === i ? 'focus' : ''}
-                      style={{ left: u(at.x), top: u(at.y), width: u(at.w), height: u(at.h), zIndex: tgt === i ? 4 : (Math.round(at.y / 10) % 3) + 1 }}
-                      onClick={() => {
-                        setTgt(i);
-                        confirmTarget(i);
-                      }}
-                      onMouseEnter={() => setTgt(i)}
-                      data-testid={`tx-target-${id}`}
-                      aria-label={`${a.name}, ${disp.actors[id]?.ko ? 'down' : `${disp.actors[id]?.hp} of ${a.maxHp} HP`}`}
-                    >
-                      <span>
-                        {a.name}
-                        <small>{disp.actors[id]?.ko ? 'Down' : `${disp.actors[id]?.hp}/${a.maxHp}`}</small>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {pv && focusAb && level !== 'forms' && (
-            <aside className="tx-preview" data-testid="tx-preview">
-              <header>
-                <img src={ico(focusAb.icon)} alt="" draggable={false} />
-                <div>
-                  <b>{focusAb.name}</b>
-                  <small>
-                    {focusAb.kind === 'enemy'
-                      ? ''
-                      : focusAb.kind === 'link' && active
-                        ? `Full Link gauge · ${partnersOf(s, active, focusAb)
-                            .map(p => p.name)
-                            .join(' + ')} ${partnersOf(s, active, focusAb).length > 1 ? 'wait' : 'waits'} longer`
-                        : `${focusAb.kind === 'ultimate' ? 'Full Ultimate gauge · ' : pv.cost ? `${pv.cost} Energy · ` : ''}Delay ${pv.delay.toFixed(2)}${pv.cooldown ? ` · cooldown ${pv.cooldown}` : ''}`}
-                  </small>
-                </div>
-              </header>
-              <p>
-                {focusAb.kind === 'overdrive' && active
-                  ? `${OVERDRIVE[active.defId]?.[active.form]?.name ?? ''}: ${OVERDRIVE[active.defId]?.[active.form]?.text ?? ''} ${focusAb.text}`
-                  : focusAb.text}
-              </p>
-              {pv.targets.length > 0 && (
-                <ul>
-                  {pv.targets.map(t => {
-                    const a = s.actors.find(x => x.id === t.id)!;
-                    return (
-                      <li key={t.id}>
-                        <span>{a.name}</span>
-                        <b>
-                          {t.perHit.length > 1 ? `${t.perHit.join(' + ')} = ` : ''}
-                          {t.total}
-                        </b>
-                        {t.weak > 1 && <em className="w">WEAK</em>}
-                        {t.weak < 1 && <em className="r">RESIST</em>}
-                        {t.shield < 1 && <em className="s">{t.shield <= 0 ? 'SHIELDED' : `−${Math.round((1 - t.shield) * 100)}% ARMOUR`}</em>}
-                        {t.consume > 0 && <em className="c">BURST +{t.consume}</em>}
-                        {t.execute && <em className="k">FINISHES</em>}
-                        {t.lethal && !t.execute && <em className="k">LETHAL</em>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              <footer>
-                {pv.breakPower > 0 && <span>Break {pv.breakPower}</span>}
-                {pv.critChance > 0 && pv.targets.length > 0 && <span>Crit {Math.round(pv.critChance * 100)}% ×1.5</span>}
-                {pv.status.map(x => (
-                  <span key={x.name} className="st" title={x.text}>
-                    {x.name}
-                  </span>
-                ))}
-                {pv.reason && <span className="no">{pv.reason}</span>}
-              </footer>
-            </aside>
-          )}
         </div>
       )}
-      {ctl.message && mode === 'command' && (
-        <div className="tx-toast" role="status">
+      {mode !== 'loading' && mode !== 'over' && <Party ctl={ctl} spend={commanding ? (pv?.cost ?? 0) : 0} aimed={mode === 'reaction' ? (p?.targets ?? []) : level === 'target' && onAlly ? [onAlly] : []} />}
+      {commanding && active && level !== 'target' && (
+        <CommandFan
+          key={`${active.id}:${level}`}
+          entries={inList ? subs : root}
+          at={inList ? Math.min(pick, subs.length - 1) : at}
+          onFocus={inList ? setPick : setAt}
+          at0={ctl.spots[active.id] ?? { x: 330, y: 506 }}
+          usingPad={pad}
+          title={TITLE[level]}
+          testId={inList ? (level === 'forms' ? 'tx-formlist' : `tx-${level}`) : 'tx-rail'}
+          label={TITLE[level] ?? 'Commands'}
+          onBack={home}
+        />
+      )}
+      {commanding && (pv || form) && (
+        <aside className="tb-note" data-testid="tx-preview">
+          <header>
+            <b>{form ? form.name : level === 'target' ? `${armed!.name}: choose a hero` : armed!.name}</b>
+            <span>
+              {form ? `Damage ×${form.dmg.toFixed(2)}` : pv!.breakPower > 0 ? `Break ${pv!.breakPower}` : ''}
+            </span>
+            {form ? <span>Speed ×{form.spd.toFixed(2)}</span> : pv!.critChance > 0 && pv!.targets.length > 0 && <span>Critical {Math.round(pv!.critChance * 100)}%</span>}
+            {!form && pv!.status.filter(x => x.name !== armed!.name).map(x => <span key={x.name} className="st" title={x.text}>{x.name}</span>)}
+          </header>
+          <p>{form ? `${form.edge}. ${form.limit}.` : armed!.kind === 'overdrive' && active ? (OVERDRIVE[active.defId]?.[active.form]?.text ?? armed!.text) : armed!.text}</p>
+        </aside>
+      )}
+      {ctl.message && commanding && (
+        <div className="tb-toast" role="status" key={ctl.message}>
           {ctl.message}
         </div>
       )}
-      {reaction && (
-        <div className={`tx-react ${reaction.live ? 'live' : ''}`} data-testid="tx-react" aria-live="assertive">
-          <p>
-            {reaction.live ? <span className="now">NOW</span> : 'READ THE TELL'}{' '}
-            <small>{reaction.targets.map(id => s.actors.find(a => a.id === id)?.name).join(' · ')}</small>
-          </p>
-          <TimingMeter ctl={ctl} kind="reaction" />
-          <div>
-            {(['dodge', 'parry'] as const).map(kind => (
-              <button
-                key={kind}
-                type="button"
-                className={`tx-rbtn ${reaction.kinds.includes(kind) ? '' : 'off'}`}
-                onClick={() => ctl.pressReaction(kind)}
-                data-testid={`tx-prompt-${kind}`}
-              >
-                <kbd>{kind === 'dodge' ? 'SPACE' : 'F'}</kbd>
-                <b>{kind === 'dodge' ? 'DODGE' : 'PARRY'}</b>
-                <small>{reaction.kinds.includes(kind) ? (kind === 'dodge' ? 'perfect = no damage' : 'perfect = ×0.25 + counter') : 'cannot answer this'}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {mode === 'timing' && (
-        <div className="tx-react slim" data-testid="tx-timing" aria-live="assertive">
-          <p>
-            Press <kbd>SPACE</kbd> as the ring closes <small>(optional · perfect = +15%)</small>
-          </p>
-          <TimingMeter ctl={ctl} kind="attack" />
-          <button type="button" className="tx-rbtn" onClick={() => ctl.pressAttack()} data-testid="tx-prompt-attack">
-            <b>STRIKE</b>
-          </button>
+      {timed && (
+        <div
+          className={`tb-timed ${timed.kind} ${timed.live ? 'live' : ''}`}
+          data-testid={timed.kind === 'reaction' ? 'tx-react' : 'tx-timing'}
+          aria-live="assertive"
+          onPointerDown={e => (timed.kind === 'attack' ? ctl.pressAttack() : ctl.pressReaction(e.button === 2 ? 'parry' : 'dodge'))}
+          onContextMenu={e => e.preventDefault()}
+        >
+          {timed.kind === 'reaction' ? (
+            <Pinned ctl={ctl} id={timed.targets[0]} dy={34}>
+              {(['dodge', 'parry'] as const).map(kind => (
+                <button
+                  key={kind}
+                  type="button"
+                  className={`${kind} ${timed.kinds.includes(kind) ? '' : 'off'}`}
+                  onPointerDown={e => {
+                    e.stopPropagation();
+                    ctl.pressReaction(kind);
+                  }}
+                  data-testid={`tx-prompt-${kind}`}
+                  title={timed.kinds.includes(kind) ? (kind === 'dodge' ? 'Perfect: no damage' : 'Perfect: a quarter of the damage and a counter') : 'Cannot answer this attack'}
+                >
+                  <Key hot={kind === 'dodge' ? 'Space' : 'F'} pad={kind === 'dodge' ? 'a' : 'x'} usingPad={pad} />
+                  {kind === 'dodge' ? 'Dodge' : 'Parry'}
+                </button>
+              ))}
+            </Pinned>
+          ) : (
+            timed.live && (
+              <Pinned ctl={ctl} id={timed.targets[0]} dy={26}>
+                <button
+                  type="button"
+                  onPointerDown={e => {
+                    e.stopPropagation();
+                    ctl.pressAttack();
+                  }}
+                  data-testid="tx-prompt-attack"
+                >
+                  <Key hot="Space" pad="a" usingPad={pad} />
+                  Strike
+                </button>
+              </Pinned>
+            )
+          )}
         </div>
       )}
       <Overlays ctl={ctl} />
-      {mode === 'presenting' && ctl.skippable && !ctl.skipping && (
-        <button type="button" className="tx-skip" onClick={() => ctl.requestSkip()} data-testid="tx-skip">
-          <i aria-hidden="true">▸▸</i>Skip <kbd>Tab</kbd>
+      {(mode === 'presenting' || (mode === 'timing' && !p?.live)) && ctl.skippable && !ctl.skipping && (
+        <button type="button" className="tb-skip" onClick={() => ctl.requestSkip()} data-testid="tx-skip">
+          <i aria-hidden="true">▸▸</i>Skip <Key hot="Tab" pad="y" usingPad={pad} />
         </button>
       )}
       {mode === 'over' && ctl.result && (

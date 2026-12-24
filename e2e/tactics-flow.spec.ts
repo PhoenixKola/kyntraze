@@ -9,7 +9,7 @@ test('title entry, pause, leave, resume, retry, exit: one canvas at a time, Rush
   await page.getByTestId('tactics-button').click(); await page.getByTestId('tx-tab-practice').click(); await expect(page.getByTestId('tx-menu')).toBeVisible(); await expect(page.getByTestId('title-screen')).toHaveCount(0);
   await page.getByTestId('tx-card-patrol').click(); await page.getByTestId('tx-begin').click(); await cmd(page); await expect(page.locator('canvas')).toHaveCount(1);
   // act once, then pause with Esc and leave: the battle is kept at its last safe boundary
-  await page.keyboard.press('1'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); await page.keyboard.press('Space');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(80); await page.keyboard.press('Space');
   for (let i = 0; i < 400; i++) { const m = await page.getAttribute('[data-testid="tx-hud"]', 'data-mode'); if (m === 'reaction') { await page.waitForTimeout(280); await page.keyboard.press('Space'); } if (m === 'command') break; await page.waitForTimeout(30); }
   await cmd(page); const hpBefore = await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { actors: { hp: number; energy: number }[]; evSeq: number; tick: number } } } }).__TX_QA__.ctl.state.actors.map(a => [a.hp, a.energy]));
   const tickBefore = await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { tick: number } } } }).__TX_QA__.ctl.state.tick);

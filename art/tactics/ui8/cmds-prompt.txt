@@ -1,0 +1,5 @@
+Nine command emblems for the battle menu of a premium fantasy action RPG, in a strict 3 by 3 grid, equal size, evenly spaced, each centred in its cell. Every emblem is one bold simple painted object with crisp silhouette, luminous edges and rich depth, readable at 40 pixels, no medallion, no ring, no frame around it. 
+Row 1: 1 ATTACK: a blazing fist striking with a golden impact flash. 2 TECHNIQUES: a radiant eight-point star with crossing blades of light, teal and white. 3 GUARD: a bold round-topped shield, steel blue with gold edge. 
+Row 2: 4 CHARGE: a cyan energy orb drawing in lightning. 5 TRANSFORM: a rising phoenix-like flame crown in orange and gold. 6 REVERT: a silver circular arrow closing around a small calm ember. 
+Row 3: 7 OVERDRIVE: a violet and gold dragon head roaring, in profile. 8 ITEMS: a glowing green elixir flask. 9 LINK: two interlocked golden rings with a spark where they meet.
+PURE BLACK (#000000) background, no text, no letters, no watermark.

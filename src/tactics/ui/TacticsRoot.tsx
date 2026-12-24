@@ -17,16 +17,13 @@ import { openStory, unlockedNewGame, withEverything } from '../save/unlockAll';
 import { isUnlockAll } from '../../core/profileStore';
 import { BattleHud, type Ending } from './BattleHud';
 import { Coach } from './Coach';
+import { FormReveal } from '../../ui/FormReveal';
 import type { MenuTab } from './CampMenu';
 import { PartySelect } from './PartySelect';
 import { Practice } from './Practice';
 import { TacticsTitle } from './TacticsTitle';
 import { WorldScreen, type Origin } from './WorldScreen';
 import '../tactics.css';
-import '../campaign.css';
-import '../b52.css';
-import '../expedition-buttons.css';
-import '../fix58.css';
 
 type Mode = 'practice' | 'contract';
 interface Run { id: string; seed: number; training: boolean; party: string[]; mode: Mode; from: Origin; needs?: string; options?: BattleOptions; restore?: string; bag?: Record<string, number>; serial: number }
@@ -85,7 +82,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
   return <div className="tx-wrap"><div className="tx-stage" data-testid="tx-battle"><div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield"/>
     <BattleHud ctl={ctl} settings={settings} contract={contract} reward={reward} title={contract ? battleTitle(run.id) : undefined} joined={contract && campaign ? roster(campaign) : undefined} note={note} endings={endings} leaveLabels={contract ? ['SAVE AND QUIT TO TITLE', 'RETREAT'] : ['SAVE AND LEAVE', 'END PRACTICE']} onSettings={onSettings} onSuspend={onSuspend} onLeave={onLeave}/>
     {story && campaign?.tutorials && <Coach ctl={ctl} seen={campaign.flags} onSeen={id => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: mark(c, `lesson:${id}`) }); }} onOff={() => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: { ...c, tutorials: false } }); }}/>}
-  </div></div>;
+  </div><FormReveal/></div>;
 }
 
 export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {

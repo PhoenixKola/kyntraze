@@ -22,9 +22,18 @@ describe('Tactics controller flow', () => {
     const b = mk(); settle(b); b.choose({ ability: 'kai_attack0', target: 'e0' }); b.pressAttack(); expect(settle(b).find(e => e.t === 'action' && e.actor === 'h0')).toMatchObject({ timing: 'ok' });
     const t = mk(); settle(t); t.choose({ ability: 'kai_attack0', target: 'e0' }); ticks(t, 900); expect(t.mode).not.toBe('timing'); expect(settle(t).find(e => e.t === 'action' && e.actor === 'h0')).toMatchObject({ timing: 'ok' });
   });
-  it('the ring can be cancelled before it commits, and non-damaging commands skip it', () => {
-    const c = mk(); settle(c); c.choose({ ability: 'kai_attack0', target: 'e0' }); expect(c.mode).toBe('timing'); c.cancelTiming(); expect(c.mode).toBe('command'); expect(c.state.actionSeq).toBe(0);
-    c.choose({ ability: 'guard' }); expect(c.mode).toBe('presenting');
+  it('non-damaging commands skip the ring', () => { const c = mk(); settle(c); c.choose({ ability: 'guard' }); expect(c.mode).toBe('presenting'); });
+  it('with a scene, the press is judged on the blow itself: nothing resolves before contact, however long the wind-up', () => {
+    const c = mk(); settle(c); c.staged = true; const said: string[] = []; c.onAnswer = a => said.push(`${a.grade}:${a.off}`);
+    c.choose({ ability: 'kai_attack0', target: 'e0' }); c.pressAttack(); expect(c.prompt!.answer).toBeUndefined();   // the window is not open yet
+    expect(c.forecast().some(e => e.t === 'hit')).toBe(true); expect(c.state.actionSeq).toBe(0);                    // staged from a copy
+    c.cueStarted(400); ticks(c, 3000); expect(c.mode).toBe('timing'); expect(c.prompt!.elapsed).toBe(c.prompt!.centre);
+    c.pressAttack(); expect(said).toEqual(['perfect:on']); expect(c.mode).toBe('timing'); let landed = 0; c.meet(() => landed++); expect(landed).toBe(1); expect(c.mode).toBe('presenting');
+    expect(settle(c).find(e => e.t === 'action' && e.actor === 'h0')).toMatchObject({ timing: 'perfect' });
+  });
+  it('a press just after contact still counts; no press at all is a plain hit or an unanswered blow', () => {
+    const c = mk(); settle(c); c.staged = true; c.choose({ ability: 'kai_attack0', target: 'e0' }); c.cueStarted(300); let landed = false; c.meet(() => { landed = true; }); expect(landed).toBe(false); ticks(c, 50); c.pressAttack(); expect(landed).toBe(true); expect(settle(c).find(e => e.t === 'action')).toMatchObject({ timing: 'perfect' });
+    const d = mk(); toReaction(d); d.staged = true; const off: string[] = []; d.onAnswer = a => off.push(a.off); d.cueStarted(300); d.meet(() => undefined); ticks(d, 400); expect(off).toEqual(['none']); expect(settle(d).find(e => e.t === 'reaction')).toMatchObject({ grade: 'miss', mul: 1 });
   });
   it('rejects illegal commands with a reason and no state change', () => {
     const c = mk(); settle(c); const before = JSON.stringify(c.state); expect(c.choose({ ability: 'transform' })).toMatch(/Drive/); expect(c.choose({ ability: 'kai_e0' })).toBeTruthy(); expect(c.mode).toBe('command');

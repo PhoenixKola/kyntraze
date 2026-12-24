@@ -45,7 +45,7 @@ async function cast(page: Page, hero: string, cmd: { ability: string; target?: s
   expect(err, cmd.ability).toBeNull(); await page.waitForTimeout(250); await wait(page, 'command');
 }
 async function film(page: Page, dir: string, act: (frame: () => number) => Promise<void>) {
-  let i = 0, done = false; const loop = (async () => { while (!done) await page.screenshot({ path: `${dir}/f-${String(i++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 72 }); })();
+  let i = 0, done = false; await page.goto('/?qa=1'); await page.waitForTimeout(500); const loop = (async () => { while (!done) await page.screenshot({ path: `${dir}/f-${String(i++).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 72 }); })();
   await act(() => i); done = true; await loop; return i;
 }
 for (const set of SETS) test(`tactics film: ${set}`, async ({ browser }) => {

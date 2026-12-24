@@ -1,7 +1,7 @@
 /** What a hit, a defence and a timed press feel like: the converging cue ring, the danger telegraph, the verdict stamp, parry clashes, barriers, dodges, hit-stop and each hero's own impact. It only dresses results the engine already decided. */
 import { RULES } from '../core/rules';
 import type { BattleEvent } from '../core/types';
-import type { BattleController } from './BattleController';
+import type { Answer, BattleController } from './BattleController';
 import type { BattleScene } from './BattleScene';
 import { hitKey } from './choreo';
 import { MOMENT } from './sound';
@@ -42,27 +42,33 @@ export class Feedback {
 
   /** the converging ring, every frame of a live window: white while early, teal in the good beat, gold (and larger) on the perfect one */
   update() {
-    const p = this.ctl.prompt, ids = !p || !p.live ? [] : p.kind === 'reaction' ? p.targets : this.ctl.state.active ? [this.ctl.state.active] : [];
+    const p = this.ctl.prompt, ids = !p || !p.live || p.answer ? [] : p.targets;
     for (const [id, r] of this.rings) if (!ids.includes(id)) { r.ring.destroy(); r.mark.destroy(); this.rings.delete(id); }
     if (!p) return;
     for (const id of ids) {
-      const h = this.sc.heroes.get(id); if (!h || h.ko) continue;
+      const h = this.sc.heroes.get(id), f = this.sc.foes.get(id); if (h ? h.ko : !f || f.ko) continue;
       let r = this.rings.get(id); if (!r) { r = { ring: this.sc.img('tf/fx_cue_ring', 0, 0, { w: RING.from, depth: 55, keep: true }), mark: this.sc.img('tf/fx_cue_target', 0, 0, { w: RING.at, depth: 54, keep: true }) }; this.rings.set(id, r); }
-      const centre = p.kind === 'reaction' ? p.total / 2 : RULES.window.attackClose * p.scale, k = p.elapsed / centre, size = k <= 1 ? RING.from + (RING.at - RING.from) * k : Math.max(RING.past, RING.at + (RING.past - RING.at) * (k - 1) * 2), state = windowAt(p.kind, p.elapsed, p.scale), c = h.chest;
+      const k = 1 + (p.elapsed - p.centre) / Math.max(1, p.lead), big = f ? Math.max(1, Math.min(1.9, f.cfg.w / 105)) : 1, size = big * (k <= 1 ? RING.from + (RING.at - RING.from) * k : Math.max(RING.past, RING.at + (RING.past - RING.at) * (k - 1) * 2));
+      const state = windowAt(p.kind, p.elapsed, p.scale), c = h ? h.chest : f!.center;
       r.ring.setPosition(c.x, c.y).setScale(size / r.ring.width).setTint(state === 'perfect' ? GOLD : state === 'good' ? TEAL : 0xffffff).setAlpha(state === 'late' ? Math.max(0, 1 - (k - 1) * 1.6) : Math.min(1, 0.45 + k * 0.55)).setAngle(k * 40);
-      const pop = state === 'perfect' ? 1.22 : 1; r.mark.setPosition(c.x, c.y).setScale((RING.at * pop) / r.mark.width).setAlpha(state === 'perfect' ? 1 : 0.7).setAngle(state === 'perfect' ? 45 : 0);
+      const pop = state === 'perfect' ? 1.22 : 1; r.mark.setPosition(c.x, c.y).setScale((RING.at * big * pop) / r.mark.width).setAlpha(state === 'perfect' ? 1 : 0.7).setAngle(state === 'perfect' ? 45 : 0);
     }
   }
 
-  /** the verdict on the player's press, shown at once */
-  verdict(e: Reaction) {
-    this.clearWarnings(); this.answer = { ...e, shown: new Set() };
-    if (e.kind === 'none' || e.grade === 'none') return;
-    const perfect = e.grade === 'perfect', good = e.grade === 'good' || e.grade === 'standard', parry = e.kind === 'parry';
-    const title = perfect ? (parry ? 'PERFECT PARRY' : 'PERFECT DODGE') : e.grade === 'standard' ? 'GUARDED' : good ? (parry ? 'GOOD PARRY' : 'GOOD DODGE') : 'MISSED';
-    const sub = perfect ? (parry ? 'damage ×0.25 · counter' : 'no damage') : good ? 'damage ×0.7' : 'full damage';
+  /** the strike being shown carries this answer */
+  verdict(e: Reaction) { this.clearWarnings(); this.answer = { ...e, shown: new Set() }; if (e.grade === 'standard') { this.sc.stamp('GUARDED', 'damage ×0.7', 'good'); this.sc.say(MOMENT.good); } }
+  /** the verdict on a press, and the body's answer to it, the moment it is made */
+  pressed(a: Answer, targets: string[]) {
+    if (a.kind === 'strike') {
+      if (a.grade === 'perfect') { this.perfectStrike(targets[0]); return; } if (a.off === 'none') return;
+      const p = this.sc.viewPos(targets[0]); this.sc.float(p.x, p.y - 74, a.off === 'early' ? 'EARLY' : 'LATE', { color: '#cfe3ea', size: 20, ms: 800 }); return;
+    }
+    const perfect = a.grade === 'perfect', good = a.grade === 'good', parry = a.kind === 'parry';
+    const title = perfect ? (parry ? 'PERFECT PARRY' : 'PERFECT DODGE') : good ? (parry ? 'PARRY' : 'DODGE') : a.off === 'none' ? 'HIT' : a.off === 'early' ? 'TOO EARLY' : 'TOO LATE';
+    const sub = perfect ? (parry ? 'damage ×0.25 · counter' : 'no damage') : good ? `damage ×0.7 · ${a.off === 'early' ? 'a little early' : 'a little late'}` : 'full damage';
     this.sc.stamp(title, sub, perfect ? 'perfect' : good ? 'good' : 'miss'); this.sc.say(perfect ? MOMENT.perfect : good ? MOMENT.good : MOMENT.miss);
-    for (const id of e.targets) { const h = this.sc.heroes.get(id); if (!h || h.ko) continue; if (perfect) { void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD }); this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320); } if (parry && e.grade !== 'miss') this.guardUp(h); }
+    if (a.kind === 'dodge' && a.off !== 'none') for (const id of targets) { const h = this.sc.heroes.get(id); if (h && !h.ko) void this.sc.dodgeHop(h); }
+    for (const id of targets) { const h = this.sc.heroes.get(id); if (!h || h.ko) continue; if (perfect) { void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD }); this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320); } if (parry && a.off !== 'none') this.guardUp(h); }
   }
   /** the parry pose: the form's own guard clip where its rig has one (Vex), else the Tactics guard */
   private guardUp(h: HeroView) { if (h.has('Guard')) void h.play('Guard', { fps: 30, stopAt: h.contact('Guard') }); else if (h.has('TxGuard')) void h.play('TxGuard', { fps: 22 }).then(() => h.idle()); }
@@ -70,8 +76,8 @@ export class Feedback {
   get parrying() { return this.answer?.kind === 'parry' && (this.answer.grade === 'perfect' || this.answer.grade === 'good'); }
   /** the strike is over */
   settle() { this.answer = null; this.opening = false; this.clearWarnings(); }
-  /** a perfectly timed command: its first blow bites harder (to the eye; the damage was already decided) */
-  perfectStrike(h: HeroView) { this.opening = true; this.sc.stamp('PERFECT STRIKE', 'damage ×1.15', 'perfect'); this.sc.say(MOMENT.strikePerfect); this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 220 }, 360); void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 100, w1: 280, ms: 340, tint: GOLD }); }
+  /** a perfectly timed command: its first blow bites harder (to the eye; the damage is the engine's) */
+  private perfectStrike(target: string) { const p = this.sc.viewPos(target); this.opening = true; this.sc.stamp('PERFECT STRIKE', 'damage ×1.15', 'perfect'); this.sc.say(MOMENT.strikePerfect); this.sc.blip('tf/fx_perfect', p.x, p.y, { w: 220 }, 360); void this.sc.pulse('tf/fx_cue_target', p.x, p.y, { w0: 100, w1: 280, ms: 340, tint: GOLD }); }
 
   /** a hit landing: numbers are the scene's; this is the body language */
   hit(h: HitEv) {

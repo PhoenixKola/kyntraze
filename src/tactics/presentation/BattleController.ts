@@ -1,6 +1,6 @@
 /** Glue between the pure engine and everything that shows it. Owns the battle, hands the presenter ordered events in batches, runs the timing windows on the presenter's monotonic clock (frame-driven, frozen by pause / blur), and keeps a *display* model that the scene advances as each event lands so the HUD never runs ahead of the animation. No Phaser, no DOM. */
 import { ABILITIES, STATUSES } from '../content';
-import { abilitiesOf, actorOf, createBattle, extraAbilities, needsTarget, preview, projectQueue, react, restore, serialize, submit, whyNot, type BattleOptions } from '../core/engine';
+import { abilitiesOf, actorOf, createBattle, extraAbilities, needsTarget, preview, projectQueue, react, restore, serialize, submit, whyNot, type BattleOptions, type PreviewTarget } from '../core/engine';
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
 
@@ -28,7 +28,11 @@ export interface ActorView {
   brk: { cur: number; max: number; exposed: boolean } | null;
   intent: { ability: string; targets: string[] } | null;
 }
-export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[] }
+/** One timed press. `centre` is the moment the blow lands: the presenter opens the window `lead` ms before that and reports the real contact with `meet`. */
+export interface Prompt { kind: 'reaction' | 'attack'; live: boolean; elapsed: number; total: number; centre: number; lead: number; scale: number; kinds: ReactionKind[]; cmd?: Command; targets: string[]; /** pressed, waiting for the blow to land */ answer?: Answer; /** the blow is landing now */ met?: () => void }
+export interface Answer { kind: ReactionKind | 'strike'; grade: Grade | TimingGrade; /** which side of the beat a press fell on; none = no press at all */ off: 'early' | 'late' | 'on' | 'none' }
+/** how long after contact a press still counts */
+const LATE = { attack: RULES.window.attackPerfect / 2, reaction: 120 } as const;
 /** A screen-space moment the HUD draws over the stage: a portrait cut-in or the verdict on a timed press. Presentation only. */
 export interface Overlay { n: number; kind: 'cutin' | 'stamp'; title: string; sub?: string; hero?: string; form?: number; tint?: string; grade?: 'perfect' | 'good' | 'miss'; ms: number }
 export interface Result { outcome: 'won' | 'lost'; turns: number; damageDealt: number; damageTaken: number; perfects: number; seed: number }
@@ -56,6 +60,9 @@ export class BattleController {
   skipping = false;
   version = 0;
   private cueSeen = false;
+  /** a scene plays the blow and reports its contact; without one a press resolves at once */ staged = false;
+  /** the presenter's reaction to a press, the moment it happens */ onAnswer: ((a: Answer, targets: string[]) => void) | null = null;
+  /** what the armed command would do to each foe, drawn on their bars */ aim: Record<string, PreviewTarget> = {};
   /** enemies the UI is aiming at (the scene draws the reticle) */ hoverTargets: string[] = [];
   /** where each fighter stands on the 1280 x 720 stage (feet), so targets can be picked on the fighters themselves */ spots: Record<
     string,
@@ -135,7 +142,8 @@ export class BattleController {
     this.touch();
   }
   requestSkip() {
-    if (this.mode !== 'presenting' || !this.skippable || this.skipping || this.paused) return;
+    const early = this.mode === 'timing' && !this.prompt?.live;
+    if ((this.mode !== 'presenting' && !early) || !this.skippable || this.skipping || this.paused) return;
     this.skipping = true;
     this.cutin = null;
     this.touch();
@@ -190,6 +198,8 @@ export class BattleController {
         live: false,
         elapsed: 0,
         total: RULES.window.total * sc,
+        centre: (RULES.window.total * sc) / 2,
+        lead: (RULES.window.total * sc) / 2,
         scale: sc,
         kinds: s.pending.kinds,
         targets: s.pending.targets,
@@ -205,22 +215,25 @@ export class BattleController {
       this.cueStarted();
     }
   }
-  /** The cue became visible: the defensive window starts now (auto mode answers at once with the standard defence). */
-  cueStarted() {
-    this.skippable = false;
-    this.skipping = false;
+  /** The cue became visible: the window opens, `lead` ms before the blow lands (auto mode answers at once with the standard defence). */
+  cueStarted(lead?: number) {
+    if (this.mode !== 'timing') {
+      this.skippable = false;
+      this.skipping = false;
+    }
     if (this.mode === 'presenting' && this.state.phase === 'reaction') {
       this.cueSeen = true;
       return;
     } // the cue played inside the batch that is still being shown
     const p = this.prompt;
-    if (this.mode !== 'reaction' || !p || p.live) return;
-    if (this.settings.timing === 'auto') {
+    if ((this.mode !== 'reaction' && this.mode !== 'timing') || !p || p.live) return;
+    if (p.kind === 'reaction' && this.settings.timing === 'auto') {
       this.resolveReaction('standard', 'standard');
       return;
     }
     p.live = true;
-    p.elapsed = 0;
+    p.lead = lead ?? p.centre;
+    p.elapsed = p.centre - p.lead;
     this.lastAt = performance.now();
     this.touch();
   }
@@ -230,17 +243,60 @@ export class BattleController {
     const p = this.prompt;
     if (!p || !p.live || this.paused) return;
     p.elapsed += Math.min(dtMs, 50);
+    if (this.staged) {
+      if (!p.met) p.elapsed = Math.min(p.elapsed, p.centre);
+      else if (p.elapsed > p.centre + LATE[p.kind] * p.scale) this.answer({ kind: p.kind === 'attack' ? 'strike' : 'dodge', grade: p.kind === 'attack' ? 'ok' : 'miss', off: 'none' });
+      return;
+    }
     if (p.kind === 'reaction' && p.elapsed > p.total + 90) this.resolveReaction('dodge', 'miss');
-    else if (p.kind === 'attack' && p.elapsed > p.total + 160) this.finishAttackPrompt(null);
+    else if (p.kind === 'attack' && p.elapsed > p.total + 160) this.finishAttackPrompt('ok');
   }
   private elapsedNow(): number {
-    const p = this.prompt!;
-    return p.elapsed + (this.paused ? 0 : Math.min(performance.now() - this.lastAt, 50));
+    const p = this.prompt!,
+      t = p.elapsed + (this.paused ? 0 : Math.min(performance.now() - this.lastAt, 50));
+    return this.staged && !p.met ? Math.min(t, p.centre) : t;
+  }
+  /** The presenter's blow is touching its target. `then` runs as soon as the press is known: at once if it was already made, else after a short hold. */
+  meet(then: () => void) {
+    const p = this.prompt;
+    if (!p || p.met) return then();
+    if (!p.live) this.cueStarted(0);
+    p.met = then;
+    p.elapsed = p.centre;
+    this.lastAt = performance.now();
+    if (p.answer) this.settle(p.answer);
+  }
+  /** What the pending action does with a plain press, played on a copy: the presenter stages the blow from this before the real result exists. */
+  forecast(): BattleEvent[] {
+    const s = structuredClone(this.state),
+      from = s.evSeq,
+      cmd = this.prompt?.cmd;
+    if (cmd) submit(s, { ...cmd, timing: 'ok' });
+    else react(s, { kind: 'dodge', grade: 'miss' });
+    return s.events.filter(e => e.seq >= from);
+  }
+  private answer(a: Answer) {
+    const p = this.prompt;
+    if (!p || p.answer) return;
+    p.answer = a;
+    this.onAnswer?.(a, p.targets);
+    this.touch();
+    if (p.met || !this.staged) this.settle(a);
+  }
+  private settle(a: Answer) {
+    const p = this.prompt,
+      then = p?.met;
+    if (!p) return;
+    if (p.kind === 'attack') this.finishAttackPrompt(a.grade === 'perfect' ? 'perfect' : 'ok');
+    else this.resolveReaction(a.kind as ReactionKind, a.grade as Grade);
+    then?.();
   }
   pressReaction(kind: ReactionKind) {
     const p = this.prompt;
     if (this.mode !== 'reaction' || !p || !p.live || this.paused) return;
-    this.resolveReaction(kind, gradeReaction(this.elapsedNow(), p.scale));
+    const t = this.elapsedNow(),
+      grade = gradeReaction(t, p.scale);
+    this.answer({ kind, grade, off: grade === 'perfect' ? 'on' : t < p.centre ? 'early' : 'late' });
   }
   private resolveReaction(kind: ReactionKind | 'standard', grade: Grade | 'standard') {
     if (this.mode !== 'reaction') return;
@@ -269,9 +325,11 @@ export class BattleController {
       this.mode = 'timing';
       this.prompt = {
         kind: 'attack',
-        live: true,
+        live: !this.staged,
         elapsed: 0,
         total: RULES.window.attackClose * sc,
+        centre: RULES.window.attackClose * sc,
+        lead: RULES.window.attackClose * sc,
         scale: sc,
         kinds: [],
         cmd,
@@ -285,19 +343,15 @@ export class BattleController {
     return null;
   }
   pressAttack() {
-    if (this.mode !== 'timing' || !this.prompt || this.paused) return;
-    this.finishAttackPrompt(this.elapsedNow());
+    const p = this.prompt;
+    if (this.mode !== 'timing' || !p?.live || this.paused) return;
+    const t = this.elapsedNow(),
+      grade = gradeAttack(t, p.scale);
+    this.answer({ kind: 'strike', grade, off: grade === 'perfect' ? 'on' : t < p.centre ? 'early' : 'late' });
   }
-  cancelTiming() {
-    if (this.mode !== 'timing') return;
-    this.mode = 'command';
-    this.prompt = null;
-    this.touch();
-  }
-  private finishAttackPrompt(ms: number | null) {
+  private finishAttackPrompt(g: TimingGrade) {
     const p = this.prompt;
     if (this.mode !== 'timing' || !p?.cmd) return;
-    const g: TimingGrade = gradeAttack(ms, p.scale);
     this.prompt = null;
     this.commit({ ...p.cmd, timing: g });
   }

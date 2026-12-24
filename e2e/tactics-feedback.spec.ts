@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-/** B40 feedback in the real scene: cue ring and meter, verdict stamps for perfect / good / miss and a perfect strike, pause freezing the stage, skipping a finisher without losing its result, and the reduced-effects path. Stills in test-results/tx/feedback. */
+/** B40 feedback in the real scene: cue ring, verdict stamps for perfect / good / miss and a perfect strike, pause freezing the stage, skipping a finisher without losing its result, and the reduced-effects path. Stills in test-results/tx/feedback. */
 type Actor = { id: string; side: string; hp: number; maxHp: number; energy: number; drive: number; cooldowns: Record<string, number>; nextAct: number };
 type Q = { ctl: { mode: string; paused: boolean; skipping: boolean; skippable: boolean; prompt: { elapsed: number; live: boolean; kinds: string[] } | null; choose: (c: { ability: string; target?: string }) => string | null; state: { actionSeq: number; actors: Actor[] } }; game: { scene: { scenes: { tweens: { timeScale: number }; children: { list: unknown[] } }[] } } };
 const wait = (page: Page, m: string) => page.waitForFunction(mm => (window as unknown as { __TX_QA__?: Q }).__TX_QA__?.ctl.mode === mm, m, { timeout: 90000 });
@@ -19,17 +19,17 @@ async function toWindow(page: Page, ms: number) {
   }
   await page.waitForFunction(m => ((window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.prompt?.elapsed ?? 0) >= m, ms, { polling: 'raf', timeout: 5000 });
 }
-test('cue, meter and verdicts: perfect, good and missed answers, and a perfect strike', async ({ page }) => {
+test('cue and verdicts: perfect, good and missed answers, and a perfect strike', async ({ page }) => {
   test.setTimeout(300000); const errors = watch(page); await open(page, 'standard'); const seen = new Set<string>();
-  for (const [ms, grade, n] of [[285, 'perfect', 1], [150, 'good', 2], [560, 'miss', 3], [285, 'perfect', 4]] as const) {
-    await toWindow(page, 40); await expect(page.getByTestId('tx-meter')).toBeVisible(); if (n === 1) await page.screenshot({ path: 'test-results/tx/feedback/cue-early.png' });
+  for (const [ms, grade, n] of [[285, 'perfect', 1], [150, 'good', 2], [20, 'miss', 3], [285, 'perfect', 4]] as const) {
+    await toWindow(page, 1); await expect(page.getByTestId('tx-react')).toBeVisible(); if (n === 1) await page.screenshot({ path: 'test-results/tx/feedback/cue-early.png' });
     await page.waitForFunction(m => ((window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.prompt?.elapsed ?? 0) >= m, ms, { polling: 'raf' }); const kinds = await page.evaluate(() => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.prompt?.kinds ?? []);
     await page.keyboard.press(n === 4 && kinds.includes('parry') ? 'f' : kinds.includes('dodge') ? 'Space' : 'f');
     const stamp = page.getByTestId('tx-stamp'); await expect(stamp).toBeVisible(); const got = await stamp.getAttribute('data-grade'); seen.add(got ?? ''); await page.waitForTimeout(180);
     for (let i = 0; i < 4; i++) await page.screenshot({ path: `test-results/tx/feedback/answer-${n}-${grade}-${i}.jpg`, type: 'jpeg', quality: 72 });
   }
   expect(seen.size).toBeGreaterThanOrEqual(2);
-  await wait(page, 'command'); await prep(page); await page.keyboard.press('1'); await page.keyboard.press('Enter');
+  await wait(page, 'command'); await prep(page); await page.keyboard.press('Enter');
   await wait(page, 'timing');
   await page.waitForFunction(() => ((window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.prompt?.elapsed ?? 0) >= 470, null, { polling: 'raf' }); await page.keyboard.press('Space');
   await expect(page.getByTestId('tx-stamp')).toContainText('PERFECT STRIKE'); for (let i = 0; i < 4; i++) await page.screenshot({ path: `test-results/tx/feedback/strike-${i}.jpg`, type: 'jpeg', quality: 72 });
@@ -37,7 +37,7 @@ test('cue, meter and verdicts: perfect, good and missed answers, and a perfect s
 });
 test('pause freezes the stage, a skip hurries a finisher to the same result, exit mid-animation leaves nothing behind', async ({ page }) => {
   test.setTimeout(240000); const errors = watch(page); await open(page, 'auto');
-  await prep(page); await page.evaluate(() => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.choose({ ability: 'kai_r0' })); await expect(page.getByTestId('tx-cutin')).toBeVisible(); await page.screenshot({ path: 'test-results/tx/feedback/cutin.png' });
+  await prep(page); await page.evaluate(() => (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.choose({ ability: 'kai_r0' })); await expect(page.getByTestId('tx-cutin').or(page.locator('[data-testid^="form-reveal"]')).first()).toBeVisible(); await page.screenshot({ path: 'test-results/tx/feedback/cutin.png' });
   await page.keyboard.press('Escape'); await expect(page.getByTestId('tx-pausemenu')).toBeVisible();
   const frozen = () => page.evaluate(() => { const g = (window as unknown as { __TX_QA__: Q }).__TX_QA__.game.scene.scenes[0]; return { rate: g.tweens.timeScale, objects: g.children.list.length, hp: (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl.state.actors.map(a => a.hp) }; });
   await page.waitForTimeout(300); const a = await frozen(); await page.waitForTimeout(1500); const b = await frozen(); expect(a.rate).toBe(0); expect(b).toEqual(a);

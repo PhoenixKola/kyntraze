@@ -213,7 +213,8 @@ export class HeroView {
       }
       this.spr.on('animationupdate', upd);
       this.spr.once('animationcomplete', fin);
-      this.spr.play({ key: ak, frameRate: (o.fps ?? ci.fps) * this.speed() }, true);
+      // clips keep step with the tweens around them at every battle pace
+      this.spr.play({ key: ak, frameRate: ((o.fps ?? ci.fps) * 1.44) / this.speed() }, true);
     });
   }
   idle() {

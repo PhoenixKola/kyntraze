@@ -70,7 +70,7 @@ test('a new story: title, prologue, walking, the first lesson fight, a quest, ca
   await world(page); await page.waitForTimeout(900); await shot(page, '07-gloam'); expect((await view(page)).goal).toBe('fight:patrol');
   // first fight, with the coach; a reload in the middle resumes it
   await walkTo(page, 'fight:patrol', 'tx-plate'); await shot(page, '07b-plate'); await page.getByTestId('tx-plate-fight').click(); await shot(page, '07c-party'); await page.getByTestId('tx-begin').click(); await mode(page, 'command'); await expect(page.getByTestId('tx-coach')).toBeVisible(); await page.waitForTimeout(500); await shot(page, '07d-coach');
-  await page.keyboard.press('Enter'); await page.waitForTimeout(300); await expect(page.getByTestId('tx-targets')).toBeVisible(); await shot(page, '07e-target'); await page.keyboard.press('Escape');
+  await expect(page.getByTestId('tx-targets')).toBeVisible(); await page.keyboard.press('q'); await expect(page.getByTestId('tx-techs')).toBeVisible(); await page.waitForTimeout(300); await shot(page, '07e-target'); await page.keyboard.press('Escape'); await expect(page.getByTestId('tx-rail')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByTestId('tx-pausemenu')).toBeVisible(); await shot(page, '07f-pause'); await page.keyboard.press('Escape');
   await title(page); await expect(page.getByTestId('tx-continue')).toContainText('Chapter 1'); await shot(page, '07g-continue'); await page.getByTestId('tx-continue').click(); await mode(page, 'command');
   await finish(page); await page.waitForTimeout(1800); await shot(page, '08-reward'); await page.getByTestId('tx-exit').click(); await read(page); await world(page);

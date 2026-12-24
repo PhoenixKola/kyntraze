@@ -33,9 +33,9 @@ test('Silver Echo: hero pickers sit on the heroes, and the party card keeps each
   await page.getByTestId('tx-target-h0').click(); await page.waitForTimeout(4000);
   const card = page.getByTestId('tx-party-h0'); await card.screenshot({ path: `${dir}/echo-card.png` });
   await page.screenshot({ path: `${dir}/echo-after.png` });
-  const boxes = await page.locator('.tx-party .tx-card').evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => ({ top: r.top, bottom: r.bottom })));
-  for (let i = 1; i < boxes.length; i++) expect(boxes[i].top, 'party cards do not overlap').toBeGreaterThanOrEqual(boxes[i - 1].bottom - 1);
-  const chips = await card.locator('header > span').evaluateAll(els => els.map(e => { const r = document.createRange(); r.selectNodeContents(e); const text = r.getBoundingClientRect(), box = e.getBoundingClientRect(), head = e.parentElement!.getBoundingClientRect(); return { t: e.textContent, cut: text.right > box.right + 0.5 || text.left < box.left - 0.5, out: box.right > head.right + 1 || box.bottom > head.bottom + 1 }; }));
+  const boxes = (await page.locator('.tb-party .tb-plate').evaluateAll(els => els.map(e => e.getBoundingClientRect()).map(r => ({ left: r.left, right: r.right })))).sort((a, b) => a.left - b.left); expect(boxes).toHaveLength(3);
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].left, 'party plates do not overlap').toBeGreaterThanOrEqual(boxes[i - 1].right - 1);
+  const chips = await card.locator('.tb-marks > span').evaluateAll(els => els.map(e => { const r = document.createRange(); r.selectNodeContents(e); const text = r.getBoundingClientRect(), box = e.getBoundingClientRect(), head = e.parentElement!.getBoundingClientRect(); return { t: e.textContent, cut: text.right > box.right + 0.5 || text.left < box.left - 0.5, out: box.right > head.right + 1 || box.bottom > head.bottom + 1 }; }));
   expect(chips.length).toBeGreaterThan(0); for (const c of chips) expect(c, c.t ?? '').toMatchObject({ cut: false, out: false });
   expect(errors).toEqual([]);
 });

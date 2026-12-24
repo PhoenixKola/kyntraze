@@ -1,9 +1,10 @@
 /** Overdrive on stage: the familiar spirals into its owner, and the form's great beast stands behind them as a living mantle until the merge ends, when the little one re-forms. */
-import { HEROES, OVERDRIVE } from '../content';
+import { OVERDRIVE } from '../content';
 import type { BattleScene } from './BattleScene';
 import { MANTLE, revealOf } from './choreo';
 import { odSound } from './sound';
 import type { HeroView } from './views';
+import { fusionIdOf } from '../../presentation/forms/forms';
 
 interface Piece { im: Phaser.GameObjects.Sprite; dx: number; dy: number; s: number; i: number }
 export class Mantle {
@@ -37,11 +38,12 @@ export async function overdriveReveal(sc: BattleScene, h: HeroView) {
   const undim = sc.dim(calm ? 0.3 : 0.7, 300), unduck = sc.duck(0.35); h.spotlight = true;
   try {
     void sc.focus(h.x + 110, h.y - 130, calm ? 1.05 : again ? 1.14 : 1.26, 420); sc.say(snd.charge);
-    sc.cutin(h.hero, h.form, rule.name, tint, again ? 700 : 1300, HEROES[h.hero].forms[h.form].name);
     const flight = again || calm ? 360 : 820;
     if (!calm) for (let i = 0; i < (again ? 2 : 4); i++) sc.time.delayedCall(sc.T(i * (flight / 5)), () => { void sc.pulse('tf/fx_cue_ring', h.chest.x, h.chest.y, { w0: 420 - i * 50, w1: 60, ms: flight * 0.6, a: 0.75, tint, depth: 27 }); h.boost = Math.min(1, 0.35 + i * 0.2); });
     sc.motes(h.chest, tint, again ? 16 : 36, 'in', flight);
     await Promise.all([fam?.merge(flight) ?? sc.wait(flight), sc.wait(flight)]);
+    const painted = fusionIdOf(h.hero); if (painted) await sc.painting(painted, !again, again ? 560 : 1300);
+    sc.float(h.x + 6, h.y - 214, rule.name.toUpperCase(), { color: '#ffe9b0', size: 34, ms: 1500 });
     sc.formShell(h, tint);
     sc.say(snd.burst); sc.camFlash(240, (tint >> 16) & 255, (tint >> 8) & 255, tint & 255, h.chest); sc.shake(560, 0.013); sc.hitstop(again ? 70 : 160); h.boost = 1.5; sc.raiseMantle(h, false);
     for (let i = 0; i < 3; i++) sc.time.delayedCall(sc.T(i * 120), () => { void sc.pulse('tf/fx_shock', h.x, h.y + 4, { w0: 90, w1: 700 + i * 180, ms: 620, a: 0.9 - i * 0.2, tint, depth: 22, flat: 0.3 }); });

@@ -10,6 +10,7 @@ import { ITEM_ABILITIES, ABILITIES, ENCOUNTERS, ENEMIES, FAMILIARS, HEROES, STAT
 import { guardFactor } from '../core/engine';
 import type { AbilityDef, BattleEvent } from '../core/types';
 import { PACE_SCALE, paceOf, type BattleController } from './BattleController';
+import { foeContact, heroContact, repeatSaves } from './contact';
 import { txCue, txDuck, txMusic, txPreload, txStop } from './audio';
 import { CHOREO, EXTRA_FX, hitKey, SPEAR_FALL, STATUS_FX, fxFiles, fxKeysFor, isPainted, isSequence } from './choreo';
 import { Feedback } from './feedback';
@@ -19,6 +20,10 @@ import { FOE_ART } from './foeArt';
 import { FamiliarView, famFuseKey, famFxKey, famKey, famUrl, type FamSheet } from './familiarView';
 import { Mantle } from './overdrive';
 import { retreat, type Ctx, type DodgeEv, type HitEv } from './moves';
+import { FormRegalia, pieceKey, pieceUrl, piecesOf } from '../../game/render/formRegalia';
+import { PIECES } from '../../presentation/forms/pieces';
+import { FORMS, formArtUrl, formIdOf, formsOf, hex, type FormId, type PaintedId } from '../../presentation/forms/forms';
+import { formReveal, warmForms } from '../../ui/revealStore';
 import { FOE_SOUND, MOMENT, REVEAL_SOUND, odSound, voiceFor } from './sound';
 import { heroMove } from './stage';
 import { ARENA_LOOK, foeLayout } from './layout';
@@ -26,14 +31,16 @@ import { CLIPS_USED, EnemyView, HERO_ART, HeroView, SH, SW, clipSheet, enemyKey,
 
 const ENEMY_FX = ['aimline', 'bolt-hit', 'bolt', 'chevron', 'circle-slam', 'circle-warn', 'death-burst', 'hit-spark'];
 /** Heroes front to back. A lone hero stands centre stage; a party stays above the HUD cards. */
-const SLOTS = { h1: [{ x: 330, y: 512 }], h2: [{ x: 372, y: 486 }, { x: 220, y: 448 }], h3: [{ x: 412, y: 484 }, { x: 286, y: 436 }, { x: 160, y: 482 }] };
+const SLOTS = { h1: [{ x: 330, y: 506 }], h2: [{ x: 384, y: 498 }, { x: 214, y: 440 }], h3: [{ x: 376, y: 500 }, { x: 232, y: 430 }, { x: 118, y: 490 }] };
+/** a blow whose result is still open: its hits wait here until the press is known */
+interface Gate { open: boolean; asked: boolean; queue: (() => void)[]; rest: BattleEvent[]; done: Promise<void>; pass: (fn: () => void) => void }
+interface Overhead { name: Phaser.GameObjects.Text; act: Phaser.GameObjects.Text; dmg: Phaser.GameObjects.Text; tag: Phaser.GameObjects.Text; note: Phaser.GameObjects.Text; icon: Phaser.GameObjects.Image; marks: { im: Phaser.GameObjects.Image; n: Phaser.GameObjects.Text }[] }
 /** the companion sheet family a recruit wears: its Tactics familiar rule, else the active registry's companion */
 const famArt = (id: string) => FAMILIARS[id]?.art ?? companionBody(id, 0, 'tactics').manifest;
 const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
 /** an echo strike wears its own hero's cut (each is in that hero's stage set, so it is loaded whoever else is in the party) */
 const ECHO_LOOK: Record<string, { tint: number; cut: string }> = { kai: { tint: 0xdfe8ff, cut: 'b32/ks_cut' }, vex: { tint: 0xa070ff, cut: 'vg/r_slash' }, astra: { tint: 0xf0d890, cut: 'ax/orbit_blade' } };
 const FONT = UI_FONT;
-type Box = { x0: number; x1: number; y0: number; y1: number };
 const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 'battle_start', 'intent']);
 /** hits that follow an action (shown after its own strikes) */
 const extra = (h: HitEv) => !!(h.counter || h.dot || h.det || h.consume || h.echo || h.pulse || h.execute || h.assist || h.reflected);
@@ -59,10 +66,11 @@ export class BattleScene extends Phaser.Scene {
   private wasPaused = false;
   /** foes lifted above a finisher's dimmed stage */ readonly spot = new Set<string>();
   private readonly reticles = new Map<string, Phaser.GameObjects.Sprite>();
-  private overhead = new Map<
-    string,
-    { name: Phaser.GameObjects.Text; plate: Phaser.GameObjects.Text; icon: Phaser.GameObjects.Image; stat: Phaser.GameObjects.Text }
-  >();
+  private overhead = new Map<string, Overhead>();
+  /** what each transformed hero wears, and the mark burnt into the floor under them */ private readonly worn = new Map<string, { gear: FormRegalia; mark: Phaser.GameObjects.Image; px: number; show: number }>();
+  /** scene time: frozen by pause, slowed by a hit-stop, hurried by a skip */ private stageT = 0;
+  /** first contacts seen, for contactTimes.ts */ readonly contacts: Record<string, number> = {};
+  private readonly hopping = new Set<string>();
   private foeProps = new Map<string, Map<string, Phaser.GameObjects.Sprite>>();
   private light!: Phaser.GameObjects.Image;
   private cam!: Phaser.Cameras.Scene2D.Camera;
@@ -131,7 +139,11 @@ export class BattleScene extends Phaser.Scene {
     for (const k of this.fxKeys()) for (const [key, path] of fxFiles(k)) L.image(key, `${B}${path}`);
     for (const n of ENEMY_FX) L.image(`ef-${n}`, `${B}art/enemies/fx/${n}.png`);
     const foeAbilities = this.foeRoster().flatMap(id => ENEMIES[id].abilities);
-    for (const n of new Set([...this.kitIds(), ...foeAbilities, ...ITEM_ABILITIES.map(a => a.id)].map(id => ABILITIES[id].icon)))
+    const forms = this.party().flatMap(a => formsOf(a.defId));
+    for (const id of piecesOf(forms)) L.spritesheet(pieceKey(id), pieceUrl(id), { frameWidth: PIECES[id].w, frameHeight: PIECES[id].h });
+    for (const id of forms) L.image(`fm-${id}`, formArtUrl(id, 'mark'));
+    for (const a of this.party()) warmForms(a.defId, true);
+    for (const n of new Set([...[...this.kitIds(), ...foeAbilities, ...ITEM_ABILITIES.map(a => a.id)].map(id => ABILITIES[id].icon), ...Object.values(STATUSES).map(s => s.icon)]))
       L.image(`ic-${n}`, `${B}ui/icons/${n}.png`);
     for (const a of this.party()) HERO_ART[a.defId].forEach((f, i) => L.json(`tx-m-${a.defId}${i}`, `${B}art/${f}/east/manifest.json`));
     for (const art of new Set(this.foeRoster().map(id => ENEMIES[id].art)))
@@ -178,6 +190,7 @@ export class BattleScene extends Phaser.Scene {
     this.load.start();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.dead = true;
+      formReveal.clear();
       txStop();
       txDuck(1);
     });
@@ -250,7 +263,10 @@ export class BattleScene extends Phaser.Scene {
       .setTint(arena.light);
     this.uiG = this.add.graphics().setDepth(40);
     this.fb = new Feedback(this, this.ctl);
+    this.ctl.staged = true;
+    this.ctl.onAnswer = (a, targets) => this.fb.pressed(a, targets);
     this.marker = this.img('tf/fx_cue_target', 0, 0, { w: 160, depth: 3, keep: true }).setVisible(false);
+    for (const a of heroes) this.worn.set(a.id, { gear: new FormRegalia(this), mark: this.add.image(0, 0, 'tx-glow').setDepth(2.2).setVisible(false), px: 0, show: 0 });
     this.ambientMotes();
     this.ready = true;
     for (const a of heroes) if (a.odLeft > 0) this.raiseMantle(this.hero(a.id), true);
@@ -616,6 +632,13 @@ export class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: r, fillAlpha: 0, duration: this.T(420), onComplete: () => r.destroy() });
     };
   }
+  /** the painted moment, on the stage's own clock: a skip or a pause carries it along */
+  async painting(id: PaintedId, first: boolean, ms: number) {
+    if (this.ctl.skipping) return;
+    formReveal.show(id, first ? 'full' : 'band', this.ctl.settings.reduced);
+    await this.wait(ms);
+    formReveal.leave();
+  }
   edgePreview(h: HeroView, form: number | null) {
     h.igniting = form;
   }
@@ -707,107 +730,125 @@ export class BattleScene extends Phaser.Scene {
 
   /* ------------------------------------------------------------------ overhead UI for foes */
   private makeOverhead(id: string, name: string) {
-    const f = { fontFamily: FONT, resolution: RES, fontStyle: '700' };
+    const text = (size: number, color: string, ox: number) =>
+      this.add
+        .text(0, 0, '', { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: `${size}px`, color, stroke: '#0a0f14', strokeThickness: 4 })
+        .setOrigin(ox, 0.5)
+        .setDepth(43);
     this.overhead.set(id, {
-      name: this.add
-        .text(0, 0, name.toUpperCase(), { ...f, fontSize: '15px', color: '#e8f1f4', stroke: '#0a0f14', strokeThickness: 4 })
-        .setOrigin(0.5)
-        .setDepth(41),
-      plate: this.add
-        .text(0, 0, '', { ...f, fontSize: '15px', color: '#ffe9b0', stroke: '#0a0f14', strokeThickness: 4 })
-        .setOrigin(0, 0.5)
-        .setDepth(43),
-      icon: this.add.image(0, 0, 'ic-tx_claw').setDisplaySize(30, 30).setDepth(43).setVisible(false),
-      stat: this.add
-        .text(0, 0, '', { ...f, fontSize: '12px', color: '#9fe8ff', stroke: '#0a0f14', strokeThickness: 3, align: 'center', wordWrap: { width: 150 } })
-        .setOrigin(0.5, 0)
-        .setDepth(41),
+      name: text(15, '#f2f7f8', 0.5).setText(name),
+      act: text(14, '#ffe9b0', 0),
+      dmg: text(26, '#ffffff', 0),
+      tag: text(13, '#8fe8ff', 0),
+      note: text(12, '#9fe8ff', 0.5),
+      icon: this.add.image(0, 0, 'ic-tx_claw').setDepth(43).setVisible(false),
+      marks: [],
     });
+  }
+  /** a status as a small picture with its count, left to right under the bar */
+  private drawMarks(o: Overhead, list: { id: string; turns: number; stacks: number }[], x: number, y: number) {
+    list.forEach((s, i) => {
+      const d = STATUSES[s.id],
+        q = (o.marks[i] ??= {
+          im: this.add.image(0, 0, 'ic-tx_claw').setDepth(42),
+          n: this.add
+            .text(0, 0, '', { fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '12px', color: '#ffffff', stroke: '#0a0f14', strokeThickness: 4 })
+            .setOrigin(0.5)
+            .setDepth(43),
+        });
+      const px = x + i * 27;
+      this.uiG.fillStyle(0x060a10, 0.8).fillCircle(px, y, 12);
+      this.uiG.lineStyle(1.5, d.kind === 'buff' ? 0xffc46a : d.kind === 'mark' ? 0xc08aff : 0x6ad8ff, 0.95).strokeCircle(px, y, 12);
+      q.im.setTexture(`ic-${d.icon}`).setPosition(px, y).setDisplaySize(19, 19).setVisible(true);
+      q.n.setText(`${d.kind === 'mark' ? s.stacks : s.turns}`).setPosition(px + 9, y + 8).setVisible(true);
+    });
+    for (let i = list.length; i < o.marks.length; i++) {
+      o.marks[i].im.setVisible(false);
+      o.marks[i].n.setVisible(false);
+    }
+  }
+  /** a dotted arc from an intent to whoever it is meant for */
+  private drawThread(from: { x: number; y: number }, to: { x: number; y: number }, color: number, alpha: number, tt: number) {
+    const mx = (from.x + to.x) / 2,
+      my = Math.min(from.y, to.y) - 40 - Math.abs(from.x - to.x) * 0.1,
+      n = Math.round(Math.hypot(to.x - from.x, to.y - from.y) / 15),
+      run = this.ctl.settings.reduced ? 0 : (tt * 1.6) % 1;
+    for (let i = 0; i < n; i++) {
+      const t = (i + run) / n,
+        u = 1 - t;
+      this.uiG.fillStyle(color, alpha * (0.35 + 0.65 * t)).fillCircle(u * u * from.x + 2 * u * t * mx + t * t * to.x, u * u * from.y + 2 * u * t * my + t * t * to.y, 1.5 + t);
+    }
+    this.uiG.lineStyle(1.5, color, alpha).strokeCircle(to.x, to.y, 5);
   }
   private drawOverhead(dt: number) {
     const g = this.uiG;
     g.clear();
-    const disp = this.ctl.display.actors,
+    const { actors: disp } = this.ctl.display,
       hover = this.ctl.hoverTargets,
+      picking = this.ctl.mode === 'command',
+      calm = this.ctl.settings.reduced,
       tt = this.time.now / 1000;
-    // space already taken by every living foe's name and bars: intent plates stack above whatever they would cover
-    const taken: Box[] = [...this.foes.values()]
-      .filter(v => !v.ko)
-      .map(v => {
-        const y = Math.max(112, v.y - v.cfg.hpTop - 6),
-          w = Math.max(Math.min(190, v.cfg.w * 0.85 + 30) + 8, this.overhead.get(v.id)!.name.width);
-        return { x0: v.x - w / 2, x1: v.x + w / 2, y0: y - 24, y1: y + 16 };
-      });
     for (const [id, v] of this.foes) {
       const a = disp[id],
         o = this.overhead.get(id)!,
-        show = !v.ko && !!a && !a.ko;
-      for (const x of [o.name, o.plate, o.icon, o.stat]) x.setVisible(show && (x !== o.icon || !!a?.intent));
-      if (!show) continue;
-      const w = Math.min(190, v.cfg.w * 0.85 + 30),
+        show = !v.ko && !!a && !a.ko,
+        on = show && picking && hover.includes(id),
+        aim = on ? this.ctl.aim[id] : undefined;
+      for (const x of [o.name, o.act, o.dmg, o.tag, o.note, o.icon]) x.setVisible(false);
+      if (!show) {
+        this.drawMarks(o, [], 0, 0);
+        continue;
+      }
+      const w = v.boss ? 270 : Math.max(88, Math.min(150, v.cfg.w * 0.85 + 14)),
+        h = v.boss ? 12 : 8,
         x = v.x,
-        y = Math.max(112, v.y - v.cfg.hpTop - 6);
-      v.shownHp += (a.hp - v.shownHp) * Math.min(1, dt * 0.014);
+        x0 = x - w / 2,
+        y = Math.max(v.boss ? 128 : 112, v.y - v.cfg.hpTop - 8),
+        live = Math.max(0, a.hp / a.maxHp);
+      v.shownHp += (a.hp - v.shownHp) * Math.min(1, dt * (a.hp < v.shownHp ? 0.0045 : 0.014));
       v.shownBrk += ((a.brk ? a.brk.cur / a.brk.max : 0) - v.shownBrk) * Math.min(1, dt * 0.014);
-      g.fillStyle(0x05080c, 0.78).fillRoundedRect(x - w / 2 - 3, y - 3, w + 6, 17, 4);
-      g.fillStyle(0x3a1018, 1).fillRect(x - w / 2, y, w, 8);
-      g.fillStyle(a.hp / a.maxHp < 0.34 ? 0xff7a4a : 0xe0463e, 1).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 8);
-      g.fillStyle(0xffffff, 0.18).fillRect(x - w / 2, y, w * Math.max(0, v.shownHp / a.maxHp), 3);
+      g.fillStyle(0x04070b, 0.82).fillRoundedRect(x0 - 2, y - 2, w + 4, h + 4, 3);
+      g.fillStyle(0xfff1e0, 0.85).fillRect(x0, y, w * Math.max(0, v.shownHp / a.maxHp), h);
+      g.fillStyle(0xd93a44, 1).fillRect(x0, y, w * live, h);
+      g.fillStyle(0xff8f86, 0.75).fillRect(x0, y, w * live, h * 0.38);
+      if (aim && aim.total > 0) {
+        const cut = Math.min(a.hp, aim.total) / a.maxHp;
+        g.fillStyle(0xfff4d8, calm ? 0.75 : 0.62 + 0.3 * Math.sin(tt * 7)).fillRect(x0 + w * (live - cut), y, w * cut, h);
+      }
       if (a.brk) {
         const exp = a.brk.exposed;
-        g.fillStyle(0x0c1820, 1).fillRect(x - w / 2, y + 10, w, 4);
-        g.fillStyle(exp ? 0xffffff : 0x56d8ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(
-          x - w / 2,
-          y + 10,
-          w * (exp ? 1 : Math.max(0, Math.min(1, v.shownBrk))),
-          4,
-        );
+        g.fillStyle(0x04070b, 0.82).fillRect(x0 - 1, y + h + 3, w + 2, 5);
+        g.fillStyle(exp ? 0xffffff : 0x5fe0ff, exp ? 0.6 + 0.4 * Math.sin(tt * 18) : 1).fillRect(x0, y + h + 4, w * (exp ? 1 : Math.max(0, Math.min(1, v.shownBrk))), 3);
       }
-      o.name.setPosition(x, y - 14);
-      const actor = this.ctl.state.actors.find(q => q.id === id)!,
-        through = guardFactor(this.ctl.state, actor);
-      o.stat.setPosition(x, y + 16).setText(
-        [
-          a.brk?.exposed ? 'EXPOSED' : '',
-          through <= 0 ? 'SHIELDED' : through < 1 ? (this.ctl.state.actors.some(q => q.partOf === id && !q.ko) ? 'SHIELDED' : 'ARMOURED') : '',
-          ...a.statuses.map(s => {
-            const d = STATUSES[s.id];
-            return d.kind === 'mark' ? `${d.name.toUpperCase()} ×${s.stacks}` : `${d.name.toUpperCase()} ${s.turns}`;
-          }),
-        ]
-          .filter(Boolean)
-          .join('  '),
-      );
+      const through = guardFactor(this.ctl.state, this.ctl.state.actors.find(q => q.id === id)!),
+        note = a.brk?.exposed ? 'BROKEN' : through <= 0 ? 'SHIELDED' : through < 1 ? (this.ctl.state.actors.some(q => q.partOf === id && !q.ko) ? 'SHIELDED' : 'ARMOURED') : '';
+      const under = y + h + (a.brk ? 10 : 5);
+      this.drawMarks(o, a.statuses, x0 + 11, under + 12);
+      if (note) o.note.setText(note).setPosition(x, under + (a.statuses.length ? 34 : 9)).setVisible(true);
+      const named = on || v.boss;
+      if (named) o.name.setPosition(x, y - 12).setVisible(true);
+      if (aim) {
+        o.dmg.setText(aim.shield <= 0 ? '0' : `${aim.total}`).setColor(aim.lethal || aim.execute ? '#ffd35a' : '#ffffff').setPosition(x0 + w + 8, y + h / 2).setVisible(true);
+        const tag = aim.lethal || aim.execute ? 'KO' : aim.weak > 1 ? 'WEAK' : aim.weak < 1 ? 'RESIST' : '';
+        if (tag) o.tag.setText(tag).setColor(tag === 'KO' ? '#ffd35a' : tag === 'WEAK' ? '#7ff0ff' : '#a9b6bd').setPosition(x0 + w + 9, y + h / 2 + 20).setVisible(true);
+      }
       const it = a.intent,
         ab = it ? ABILITIES[it.ability] : null;
-      if (ab && it) {
-        const own = it.targets.length === 1 && it.targets[0] === id,
-          tgt = own
-            ? ''
-            : it.targets.length > 1
-              ? 'ALL'
-              : it.targets[0]
-                ? (this.ctl.state.actors.find(q => q.id === it.targets[0])?.name.toUpperCase() ?? '')
-                : '';
-        o.plate.setText(`${ab.name}${tgt ? `  → ${tgt}` : ''}`);
-        const tw0 = o.plate.width + 44,
-          px = Math.min(SW - tw0 / 2 - 6, x);
-        let py = y - 43;
-        const clash = () => taken.some(b => px - tw0 / 2 < b.x1 + 2 && px + tw0 / 2 > b.x0 - 2 && py - 18 < b.y1 && py + 18 > b.y0);
-        for (let n = 0; n < 12 && clash(); n++) py -= 14;
-        taken.push({ x0: px - tw0 / 2, x1: px + tw0 / 2, y0: py - 18, y1: py + 18 });
-        g.fillStyle(0x090d13, 0.88).fillRoundedRect(px - tw0 / 2, py - 17, tw0, 34, 7);
-        g.lineStyle(1.5, ab.tags.includes('heavy') ? RED : GOLD, 0.9).strokeRoundedRect(px - tw0 / 2, py - 17, tw0, 34, 7);
-        o.icon
-          .setTexture(`ic-${ab.icon}`)
-          .setPosition(px - tw0 / 2 + 20, py)
-          .setDisplaySize(26, 26)
-          .setVisible(true);
-        o.plate.setPosition(px - tw0 / 2 + 38, py);
-      } else {
-        o.plate.setText('');
-        o.icon.setVisible(false);
-      }
+      if (!ab || !it) continue;
+      const iy = y - (named ? 40 : 24),
+        heavy = ab.tags.includes('heavy'),
+        c = heavy ? RED : GOLD,
+        r = heavy ? 17 : 15;
+      g.fillStyle(0x070b11, 0.9).fillCircle(x, iy, r);
+      if (heavy && !calm) g.lineStyle(3, RED, 0.25 + 0.25 * Math.sin(tt * 6)).strokeCircle(x, iy, r + 4);
+      g.lineStyle(2, c, 1).strokeCircle(x, iy, r);
+      o.icon.setTexture(`ic-${ab.icon}`).setPosition(x, iy).setDisplaySize(r * 1.55, r * 1.55).setVisible(true);
+      if (on) o.act.setText(ab.name).setPosition(x + r + 7, iy).setVisible(true);
+      if (picking)
+        for (const t of it.targets) {
+          const hv = this.heroes.get(t);
+          if (hv && !hv.ko) this.drawThread({ x: x - r - 3, y: iy }, { x: hv.x + 14, y: hv.y - 160 }, c, on ? 0.95 : 0.34, tt);
+        }
     }
     this.drawReticles(hover, tt);
     // spots are on-screen stage positions: a focused (panned and zoomed) camera moves the fighters, so the pickers must follow it
@@ -833,7 +874,7 @@ export class BattleScene extends Phaser.Scene {
         .setScale(k, k * 0.27);
     } else this.marker.setVisible(false);
   }
-  /** the aimed-at foes (or ally) wear a turning reticle around the body */
+  /** the aimed-at foes (or ally) stand in a ring on the floor */
   private drawReticles(hover: string[], tt: number) {
     for (const [id, r] of this.reticles)
       if (!hover.includes(id)) {
@@ -846,15 +887,15 @@ export class BattleScene extends Phaser.Scene {
       if (!h && (!f || f.ko)) continue;
       let r = this.reticles.get(id);
       if (!r) {
-        r = this.img('tf/fx_cue_target', 0, 0, { w: 100, depth: 39, keep: true });
+        r = this.img('tf/fx_cue_target', 0, 0, { w: 100, depth: 3, keep: true }).setTint(h ? 0x8fffe0 : 0xffa078);
         this.reticles.set(id, r);
       }
-      const c = h ? h.chest : f!.center,
-        w = (h ? 150 : f!.cfg.w * 1.5 + 40) * (1 + 0.05 * Math.sin(tt * 7));
-      r.setPosition(c.x, c.y)
-        .setScale(w / r.width)
-        .setAngle(tt * 40)
-        .setAlpha(0.85);
+      const b = this.ctl.spots[id];
+      if (!b) continue;
+      const k = ((b.w * 1.25 + 56) * (1 + 0.04 * Math.sin(tt * 7))) / r.width;
+      r.setPosition(b.x, b.y - 2)
+        .setScale(k, k * 0.27)
+        .setAlpha(1);
     }
   }
 
@@ -948,6 +989,7 @@ export class BattleScene extends Phaser.Scene {
     this.sp = PACE_SCALE[paceOf(this.ctl.settings)];
     this.ctl.tick(dt);
     this.pace(dt);
+    this.stageT += dt * this.rate;
     const still = this.rate < 0.5;
     if (!still) this.clock += dt;
     this.light.setAlpha(0.42 + 0.1 * Math.sin(this.clock / 1400));
@@ -971,26 +1013,102 @@ export class BattleScene extends Phaser.Scene {
         this.mantles.delete(id);
       }
     }
+    this.drawForms(dt, still);
     this.drawOverhead(dt);
     this.fb.update();
     this.drawProps();
-    if (!this.busy && this.ctl.mode === 'presenting') {
+    const p = this.ctl.prompt;
+    if (!this.busy && p && !p.live && !p.met && (this.ctl.mode === 'timing' || this.ctl.mode === 'reaction')) {
+      this.busy = true;
+      (this.ctl.mode === 'timing' ? this.timedAction() : this.timedStrike())
+        .catch(e => console.error('[tactics] playback', e))
+        .finally(() => this.batchDone());
+    } else if (!this.busy && this.ctl.mode === 'presenting') {
       const evs = this.ctl.pull();
       if (evs.length) {
         this.busy = true;
         this.play(evs)
           .catch(e => console.error('[tactics] playback', e))
-          .finally(() => {
-            this.busy = false;
-            if (this.dead) return;
-            this.syncAll();
-            this.ctl.presented();
-          });
+          .finally(() => this.batchDone());
       } else {
-        this.syncAll();
-        this.ctl.presented();
+        this.busy = true;
+        this.batchDone();
       }
     }
+  }
+  private batchDone() {
+    if (this.dead) return;
+    this.syncAll();
+    void this.stepForward().then(() => {
+      this.busy = false;
+      if (!this.dead) this.ctl.presented();
+    });
+  }
+  /** whoever acts next takes the front mark; the hero who held it falls back */
+  private async stepForward() {
+    const s = this.ctl.state,
+      up = s.phase === 'command' && s.active ? this.heroes.get(s.active) : null,
+      front = [...this.heroes.values()].reduce((a, b) => (b.bx > a.bx ? b : a));
+    if (!up || up === front || this.ctl.hasEvents()) return;
+    const [ux, uy] = [up.bx, up.by];
+    [up.bx, up.by, front.bx, front.by] = [front.bx, front.by, ux, uy];
+    await Promise.all(
+      [up, front].map(async h => {
+        if (h.ko) {
+          h.place(h.bx, h.by);
+          return;
+        }
+        h.spr.setFlipX(h !== up);
+        void h.play('Run', { loop: true });
+        await this.tw(h.spr, { x: h.bx, y: h.by }, 210, 'Sine.easeInOut');
+        h.spr.setFlipX(false);
+        h.idle();
+      }),
+    );
+  }
+  /** a transformed hero wears the form: its great pieces, its light on the floor and its mark burning underfoot */
+  private drawForms(dt: number, still: boolean) {
+    let glow = 0;
+    for (const [id, w] of this.worn) {
+      const h = this.heroes.get(id)!,
+        fid: FormId | null = h.ko ? null : formIdOf(h.hero, h.form),
+        merged = this.mantles.has(id),
+        vx = dt > 0 && !still ? ((h.spr.x - w.px) / dt) * 1000 : 0;
+      w.px = h.spr.x;
+      const left = this.ctl.state.actors.find(a => a.id === id)!.formLeft;
+      w.gear.update({
+        dt: still ? 0 : dt / 1000,
+        id: fid,
+        drive: Math.min(this.ctl.display.actors[id].drive, left * 14),
+        x: h.spr.x,
+        y: h.spr.y,
+        scale: 1.12,
+        facing: h.spr.flipX ? 'west' : 'east',
+        vx: Phaser.Math.Clamp(vx, -900, 900),
+        vy: 0,
+        maxSpeed: 900,
+        dashing: Math.abs(vx) > 520,
+        striking: this.actingId === id && this.ctl.mode !== 'command',
+        flying: h.airY !== null && h.spr.y < h.airY - 20,
+        alpha: h.spr.visible ? h.spr.alpha : 0,
+        bank: 0,
+        yielded: merged,
+        crowded: false,
+        reduced: this.ctl.settings.reduced,
+        depth: h.spr.depth,
+      });
+      w.show += ((fid ? 1 : 0) - w.show) * Math.min(1, dt * 0.006);
+      if (fid && this.textures.exists(`fm-${fid}`)) w.mark.setTexture(`fm-${fid}`).setTint(0xffffff);
+      const t = this.clock / 1000;
+      w.mark
+        .setVisible(w.show > 0.02 && w.mark.texture.key !== 'tx-glow')
+        .setPosition(h.spr.x, (h.airY ?? h.spr.y) + 6)
+        .setDisplaySize(250 * (0.7 + 0.3 * w.show), 92 * (0.7 + 0.3 * w.show))
+        .setAlpha(w.show * (0.72 + 0.14 * Math.sin(t * 2.4)))
+        .setDepth(h.spotlight ? 21 : 2.2);
+      if (fid && h.bx > 300) glow = hex(FORMS[fid].main);
+    }
+    this.light.setTint(glow || ARENA_LOOK[ENCOUNTERS[this.ctl.encounter].arena].light);
   }
   /** One clock for everything on stage: frozen by pause, near-frozen through a hit-stop, hurried by a skip. The timing window runs on its own presenter clock and is never touched. */
   private pace(dt: number) {
@@ -1003,7 +1121,9 @@ export class BattleScene extends Phaser.Scene {
       } else txDuck(this.ducks.length ? Math.min(...this.ducks) : 1);
     }
     if (!paused && this.stop > 0) this.stop -= dt;
-    const rate = paused ? 0 : this.stop > 0 ? 0.05 : this.ctl.skipping ? 7 : 1;
+    const p = this.ctl.prompt,
+      held = !!p?.met,
+      rate = paused ? 0 : held || this.stop > 0 ? 0.05 : this.ctl.skipping && !p?.live ? 7 : 1;
     if (rate === this.rate) return;
     this.rate = rate;
     this.tweens.timeScale = rate;
@@ -1056,6 +1176,7 @@ export class BattleScene extends Phaser.Scene {
     this.ctl.display.items = { ...this.ctl.state.items };
     this.actingId = null;
     this.fb.settle();
+    this.hopping.clear();
     this.ctl.setSkippable(false);
     this.ctl.touch();
   }
@@ -1084,7 +1205,7 @@ export class BattleScene extends Phaser.Scene {
       }
       if (e.t === 'reaction_prompt') {
         await this.cue(e);
-        this.ctl.cueStarted();
+        if (this.ctl.settings.timing === 'auto') this.ctl.cueStarted();
         i++;
         continue;
       }
@@ -1107,57 +1228,160 @@ export class BattleScene extends Phaser.Scene {
     while (j < evs.length && !END_OF_GROUP.has(evs[j].t)) j++;
     return j;
   }
-  private makeCtx(actor: string, ab: AbilityDef, targets: string[], group: BattleEvent[]): Ctx {
-    const hits = group.filter((x): x is HitEv | DodgeEv => (x.t === 'hit' && !extra(x)) || x.t === 'dodged'),
-      aux = group.filter(x => !hits.includes(x as HitEv));
+  private readonly split = (group: BattleEvent[]) => {
+    const hits = group.filter((x): x is HitEv | DodgeEv => (x.t === 'hit' && !extra(x)) || x.t === 'dodged');
+    return { hits, aux: group.filter(x => !hits.includes(x as HitEv)), maxIdx: hits.reduce((m, h) => Math.max(m, h.idx), 0) };
+  };
+  private makeCtx(actor: string, ab: AbilityDef, targets: string[], group: BattleEvent[], gate?: Gate): Ctx {
     const h = this.heroes.get(actor),
+      land = (i: number | null) => {
+        for (const q of ctx.hits)
+          if ((i === null || q.idx === i) && !ctx.landed.has(q)) {
+            ctx.landed.add(q);
+            this.land(q);
+          }
+      },
+      go = (i: number | null) => (gate ? gate.pass(() => land(i)) : land(i)),
       ctx: Ctx = {
         snd: voiceFor(ab.id, h?.hero ?? 'kai', h?.form ?? 0),
         actor,
         ab,
         targets,
-        hits,
-        aux,
+        ...this.split(group),
         landed: new Set(),
-        maxIdx: hits.reduce((m, h) => Math.max(m, h.idx), 0),
-        landIdx: i => {
-          for (const h of hits)
-            if (h.idx === i && !ctx.landed.has(h)) {
-              ctx.landed.add(h);
-              this.land(h);
-            }
-        },
-        landAll: () => {
-          for (const h of hits)
-            if (!ctx.landed.has(h)) {
-              ctx.landed.add(h);
-              this.land(h);
-            }
-        },
+        landIdx: i => go(i),
+        landAll: () => go(null),
       };
     return ctx;
+  }
+  /** Holds a blow's hits until the press that decides them is known. `fill` puts the real result in place of the staged one. */
+  private gate(kind: 'action' | 'reaction', key: string, saved: number, fill: (e: BattleEvent, group: BattleEvent[]) => void): Gate {
+    const t0 = this.stageT;
+    let opened: () => void = () => undefined;
+    const g: Gate = {
+      open: false,
+      asked: false,
+      queue: [],
+      rest: [],
+      done: new Promise(res => {
+        opened = res;
+      }),
+      pass: fn => {
+        if (g.open) {
+          fn();
+          return;
+        }
+        g.queue.push(fn);
+        if (g.asked) return;
+        g.asked = true;
+        this.contacts[key] = Math.round((this.stageT - t0) / this.sp + saved);
+        this.ctl.meet(() => {
+          const evs = this.ctl.pull(),
+            i = evs.findIndex(e => e.t === kind),
+            j = this.groupEnd(evs, i + 1);
+          fill(evs[i], evs.slice(i + 1, j));
+          g.rest = [...evs.slice(0, i), ...evs.slice(j)];
+          g.open = true;
+          for (const f of g.queue.splice(0)) f();
+          opened();
+        });
+      },
+    };
+    return g;
+  }
+  /** opens the timing window so that its ring closes `est` scene-milliseconds from now */
+  private windowIn(est: number, want: number, rise: number) {
+    const t0 = this.stageT,
+      lead = Math.min(want, est);
+    this.time.delayedCall(Math.max(0, est - lead), () => {
+      const p = this.ctl.prompt;
+      if (this.dead || !p || p.live || p.met) return;
+      const real = Math.max(140, est - (this.stageT - t0));
+      this.ctl.cueStarted(real);
+      if (!this.ctl.paused) txCue('syn:tx_rise', rise, 600 / real);
+    });
+  }
+  private get windowScale() {
+    return this.ctl.prompt?.scale ?? 1;
+  }
+  /** The player's strike: the move plays at once, and the press is judged on the blow itself. */
+  private async timedAction() {
+    const evs = this.ctl.forecast(),
+      i = evs.findIndex(e => e.t === 'action'),
+      e = evs[i] as Extract<BattleEvent, { t: 'action' }>,
+      group = evs.slice(i + 1, this.groupEnd(evs, i + 1)),
+      ab = ABILITIES[e.ability],
+      hero = this.hero(e.actor),
+      again = this.seen.has(`${hero.hero}:${ab.id}`),
+      saved = repeatSaves(ab, again);
+    const first = this.split(group).hits[0]?.target ?? e.targets.find(id => this.foes.has(id)) ?? e.actor;
+    this.ctl.prompt!.targets = [first];
+    const gate = this.gate('action', ab.id, saved, (_e, real) => Object.assign(ctx, this.split(real))),
+      ctx = this.makeCtx(e.actor, ab, e.targets, group, gate);
+    this.windowIn(heroContact(ab, again) * this.sp, 520 * this.windowScale, 0.3);
+    await this.heroAction(ctx, gate);
+    await this.wait(230);
+    if (gate.rest.length) await this.play(gate.rest);
+  }
+  /** The foe's blow falls while the player answers it: the ring closes on the contact. */
+  private async timedStrike() {
+    const c = this.carry,
+      p = this.ctl.prompt!;
+    this.carry = null;
+    if (!c) {
+      this.ctl.cueStarted();
+      await this.wait(300);
+      this.ctl.meet(() => undefined);
+      return;
+    }
+    const evs = this.ctl.forecast(),
+      i = evs.findIndex(e => e.t === 'reaction'),
+      group = evs.slice(i + 1, this.groupEnd(evs, i + 1)),
+      foe = this.foe(c.actor),
+      key = `${this.defOf(c.actor)}:${c.ab.id}`,
+      est = foeContact(this.defOf(c.actor), c.ab.id) * this.sp,
+      lead = 640 * p.scale;
+    this.hopping.clear();
+    const at = this.viewPos(p.targets[0]);
+    void this.focus((foe.x + at.x * 2) / 3, at.y - 10, this.ctl.settings.reduced ? 1.03 : p.targets.length > 1 ? 1.07 : 1.15, lead / this.sp);
+    this.windowIn(Math.max(est, lead), lead, 0.75);
+    if (lead > est) await this.wait((lead - est) / this.sp);
+    const gate = this.gate('reaction', key, 0, (e, real) => {
+        Object.assign(ctx, this.split(real));
+        this.fb.verdict(e as Extract<BattleEvent, { t: 'reaction' }>);
+      }),
+      ctx = this.makeCtx(c.actor, c.ab, c.targets, group, gate);
+    await foeStrike(this, ctx);
+    ctx.landAll();
+    await gate.done;
+    await this.finishAux(ctx);
+    await this.endFoe(c.actor);
+    if (gate.rest.length) await this.play(gate.rest);
+  }
+  private async heroAction(ctx: Ctx, gate?: Gate) {
+    this.actingId = ctx.actor;
+    const h = this.hero(ctx.actor);
+    this.ctl.setSkippable(true);
+    await heroMove(this, ctx);
+    ctx.landAll();
+    await gate?.done;
+    await this.finishAux(ctx);
+    h.airY = null;
+    if (!h.ko) {
+      if (Math.abs(h.spr.x - h.bx) > 4 || Math.abs(h.spr.y - h.by) > 4) await retreat(this, h);
+      else h.idle();
+    }
+    h.spr.setFlipX(false);
+    await this.unfocus();
+    this.actingId = null;
+    this.fb.settle();
+    this.ctl.setSkippable(false);
   }
   private async doAction(e: Extract<BattleEvent, { t: 'action' }>, group: BattleEvent[], prompts: boolean) {
     const ab = ABILITIES[e.ability],
       ctx = this.makeCtx(e.actor, ab, e.targets, group);
     if (this.heroes.has(e.actor)) {
-      this.actingId = e.actor;
-      const h = this.hero(e.actor);
-      this.ctl.setSkippable(true);
-      if (e.timing === 'perfect') this.fb.perfectStrike(h);
-      await heroMove(this, ctx);
-      ctx.landAll();
-      await this.finishAux(ctx);
-      h.airY = null;
-      if (!h.ko) {
-        if (Math.abs(h.spr.x - h.bx) > 4 || Math.abs(h.spr.y - h.by) > 4) await retreat(this, h);
-        else h.idle();
-      }
-      h.spr.setFlipX(false);
-      await this.unfocus();
-      this.actingId = null;
-      this.fb.settle();
-      this.ctl.setSkippable(false);
+      await this.heroAction(ctx);
       return;
     }
     this.actingId = e.actor;
@@ -1177,7 +1401,7 @@ export class BattleScene extends Phaser.Scene {
     this.fb.settle();
     this.actingId = null;
   }
-  /** the second half of a telegraphed foe action, after the player's answer */
+  /** the second half of a telegraphed foe action when defence is automatic */
   private async doStrike(e: Extract<BattleEvent, { t: 'reaction' }>, group: BattleEvent[]) {
     const c = this.carry;
     this.carry = null;
@@ -1280,7 +1504,9 @@ export class BattleScene extends Phaser.Scene {
       this.shake(140, h.dmg > 50 ? 0.006 : 0.003);
     } else if (h.crit || h.dmg >= 60) this.shake(110, 0.0035);
   }
-  private async dodgeHop(h: HeroView) {
+  async dodgeHop(h: HeroView) {
+    if (this.hopping.has(h.id)) return;
+    this.hopping.add(h.id);
     h.airY = h.by;
     h.spr.setAlpha(0.55);
     await this.tw(h.spr, { y: h.by - 26, x: h.bx - 36 }, 120);

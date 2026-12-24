@@ -79,15 +79,15 @@ test('Tactics: the fixture joins the real party select, fights a practice battle
   await shot(page, 'tactics-party'); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 }).catch(async x => { console.log('PAGE ERRORS', e.slice(0, 4), miss.slice(0, 6)); await shot(page, 'tactics-stuck'); throw x; });
   await expect(page.getByTestId('tx-party-h0')).toBeVisible(); expect(await page.evaluate(() => (window as unknown as { __TX_QA__: { ctl: { state: { actors: { id: string; defId: string }[] } } } }).__TX_QA__.ctl.state.actors.filter(a => a.id.startsWith('h')).map(a => a.defId))).toEqual([H]); await shot(page, 'tactics-battle');
   let transformed = false, last = '';
-  for (let i = 0; i < 3000; i++) {
+  for (let i = 0; i < 9000; i++) {
     const s = await tx(page); if (s.mode === 'over') break;
     if (s.mode === 'reaction' && s.live && s.el >= 275) { await page.keyboard.press('Space'); await page.waitForTimeout(40); continue; }
     if (s.mode === 'timing' && s.el >= 495) { await page.keyboard.press('Space'); await page.waitForTimeout(40); continue; }
     if (s.mode === 'command') {
       const key = `${s.active}:${s.form}:${Math.round(s.energy)}:${Math.round(s.drive)}:${i}`; if (key === last) { await page.waitForTimeout(20); continue; } last = key;
       if (s.form === 0 && s.drive >= 65 && !transformed) { await page.keyboard.press('5'); const f = page.locator('[data-testid^="tx-form-"]').first(); if (await f.isVisible().catch(() => false)) { await f.click(); transformed = true; await page.waitForTimeout(1200); await shot(page, 'tactics-transform'); } continue; }
-      if (s.energy >= 26) { await page.keyboard.press('2'); await page.keyboard.press('Enter'); await page.waitForTimeout(60); if ((await tx(page)).mode === 'command') await page.keyboard.press('Enter'); continue; }
-      await page.keyboard.press('1'); await page.waitForTimeout(60); if ((await tx(page)).mode === 'command') await page.keyboard.press('Enter'); continue;
+      await page.keyboard.press('Backspace'); if (s.energy >= 26) { await page.keyboard.press('q'); await page.keyboard.press('Enter'); await page.waitForTimeout(60); if ((await tx(page)).mode !== 'command') continue; await page.keyboard.press('Backspace'); }
+      await page.keyboard.press('1'); await page.waitForTimeout(60); continue;
     }
     await page.waitForTimeout(12);
   }

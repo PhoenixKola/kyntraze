@@ -62,7 +62,7 @@ async function play(page: Page, tally: Tally, prompts = true, skilled = false) {
       turn++; if (used) tally.commands.push(used);
       if (prompts && await mode(page) === 'timing') {
         const plan = skilled ? 'perfect' : (['perfect', 'early', 'none'] as const)[timed++ % 3]; const before = await ctl<number>(page, 'c.state.stats.perfects');
-        if (plan === 'perfect') { await page.waitForTimeout(470); await page.keyboard.press('Space'); } else if (plan === 'early') { await page.waitForTimeout(90); await page.keyboard.press('Space'); }
+        if (plan !== 'none') { await beat(page, plan === 'perfect' ? 10 : 260); await page.keyboard.press('Space'); }
         await page.waitForFunction(() => (window as unknown as { __TX_QA__: { ctl: Ctl } }).__TX_QA__.ctl.mode !== 'timing', null, { timeout: 10000 });
         const after = await ctl<number>(page, 'c.state.stats.perfects'); const k = `${plan}:${after > before ? 'perfect' : 'ok'}`; tally.attacks[k] = (tally.attacks[k] ?? 0) + 1;
       }
@@ -72,7 +72,7 @@ async function play(page: Page, tally: Tally, prompts = true, skilled = false) {
       await page.waitForFunction(() => { const c = (window as unknown as { __TX_QA__: { ctl: Ctl } }).__TX_QA__.ctl; return c.mode !== 'reaction' || !!c.prompt?.live; }, null, { timeout: 15000 });
       if (await mode(page) === 'reaction') {
         const plan = (['dodge', 'parry', 'none'] as const)[react++ % (skilled ? 2 : 3)];
-        if (plan === 'dodge') { await page.waitForTimeout(250); await page.keyboard.press('j'); } else if (plan === 'parry') { await page.waitForTimeout(250); await page.keyboard.press('k'); }
+        if (plan !== 'none') { await beat(page, 20); await page.keyboard.press(plan === 'dodge' ? 'j' : 'k'); }
         await page.waitForFunction(() => (window as unknown as { __TX_QA__: { ctl: Ctl } }).__TX_QA__.ctl.mode !== 'reaction', null, { timeout: 10000 });
         const ev = await ctl<Ev | undefined>(page, `[...c.state.events].reverse().find(e => e.t === 'reaction' && e.seq > ${seen})`); if (ev) { seen = ev.seq; tally.reactions.push(`${plan}:${ev.kind}/${ev.grade}`); }
       }
@@ -83,6 +83,8 @@ async function play(page: Page, tally: Tally, prompts = true, skilled = false) {
   tally.perfects += await ctl<number>(page, 'c.state.stats.perfects');
   return ctl<string | null>(page, 'c.state.outcome');
 }
+/** waits until the live window is `before` ms short of the blow */
+const beat = (page: Page, before: number) => page.waitForFunction(b => { const c = (window as unknown as { __TX_QA__: { ctl: { mode: string; prompt: { live: boolean; elapsed: number; centre: number } | null } } }).__TX_QA__.ctl; return (c.mode !== 'timing' && c.mode !== 'reaction') || (!!c.prompt?.live && c.prompt.elapsed >= c.prompt.centre - b); }, before, { polling: 'raf', timeout: 15000 });
 async function lose(page: Page) {
   for (let i = 0; i < 120; i++) { const m = await ctl<string>(page, `(() => { for (const a of c.state.actors) if (a.side === 'hero' && !a.ko) a.hp = 1; if (c.mode === 'command') c.choose({ ability: 'guard' }); return c.mode; })()`); if (m === 'over') break; await page.waitForTimeout(250); }
 }

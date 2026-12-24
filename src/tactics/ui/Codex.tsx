@@ -14,7 +14,7 @@ const KIND: Record<string, string> = { attack: 'Attack', technique: 'Technique',
 const CONTROLS: [string, [string, string, string][]][] = [
   ['Exploring', [['Walk', 'WASD · Arrows · Click', 'Left stick · D-pad'], ['Use / talk', 'E · Enter · Click', 'A'], ['Camp menu', 'Esc · M', 'Start']]],
   ['Menus', [['Move', 'Arrows', 'D-pad'], ['Confirm', 'Enter', 'A'], ['Back', 'Esc', 'B']]],
-  ['Battle', [['Dodge', 'Space', 'A'], ['Parry', 'F', 'X'], ['Timed strike', 'Space', 'A'], ['Skip a sequence', 'Tab', 'Y'], ['Pause', 'Esc', 'Start']]],
+  ['Battle', [['Attack', 'Space · Click a foe', 'A'], ['Choose a foe', 'Left · Right', 'D-pad'], ['Techniques', 'Q', 'X'], ['Guard', 'E', 'B'], ['Charge', 'R', 'LB'], ['Transform', 'F', 'Y'], ['Overdrive', 'V', 'RT'], ['Items', 'T', 'LT'], ['Link', 'C', 'RB'], ['Dodge', 'Space', 'A'], ['Parry', 'F', 'X'], ['Timed strike', 'Space', 'A'], ['Skip a sequence', 'Tab', 'Y'], ['Pause', 'Esc', 'Start']]],
 ];
 const Keys = ({ k }: { k: string }) => <span className="keys">{k.split(' · ').map(x => <kbd key={x}>{x}</kbd>)}</span>;
 

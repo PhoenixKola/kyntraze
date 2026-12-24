@@ -10,7 +10,7 @@ export const pieceUrl = (id: PieceId) => `/art/forms/${id}.webp`;
 export const piecesOf = (ids: readonly FormId[]): PieceId[] => [...new Set(ids.flatMap(id => REGALIA[id].map(p => p.art)))];
 export interface RegaliaIn {
   dt: number; id: FormId | null; drive: number; x: number; y: number; scale: number; facing: string; vx: number; vy: number; maxSpeed: number;
-  dashing: boolean; striking: boolean; flying: boolean; alpha: number; bank: number; /** something else already owns the outline (an overdrive's spirit) */ yielded: boolean; crowded: boolean; reduced: boolean;
+  dashing: boolean; striking: boolean; flying: boolean; alpha: number; bank: number; /** something else already owns the outline (an overdrive's spirit) */ yielded: boolean; crowded: boolean; reduced: boolean; /** the wearer's own depth, in games that sort several by it */ depth?: number;
 }
 interface Loose { im: Phaser.GameObjects.Image; vx: number; vy: number; vr: number; t: number; s: number }
 const BACK = 9.24, FRONT = 10.42;
@@ -38,10 +38,10 @@ export class FormRegalia {
     const flick = w.burn > 0 && !i.reduced ? 1 - w.burn * (0.3 + 0.35 * Math.max(0, Math.sin(w.t * 31) * Math.sin(w.t * 13.7))) : 1 - 0.35 * w.burn, a = i.alpha * this.show * flick * (i.crowded ? 0.82 : 1), k = i.scale;
     this.items.forEach((q, n) => {
       const im = this.at(n), art = PIECES[q.art], key = pieceKey(q.art); if (!this.scene.textures.exists(key)) { im.setVisible(false); return; }
-      const c = Math.round(255 * (1 - q.shade)); im.setTexture(key, q.frame).setOrigin(art.ox, art.oy).setPosition(i.x + q.x * k, i.y + q.y * k).setRotation(q.rot).setScale(q.sx * k, q.sy * k).setAlpha(a * q.a).setDepth((q.front ? FRONT : BACK) + n * 0.002).setTint((c << 16) | (c << 8) | c).setVisible(a > 0.02);
+      const c = Math.round(255 * (1 - q.shade)), z = i.depth === undefined ? (q.front ? FRONT : BACK) + n * 0.002 : i.depth + (q.front ? 0.002 : -0.012) + n * 0.0004; im.setTexture(key, q.frame).setOrigin(art.ox, art.oy).setPosition(i.x + q.x * k, i.y + q.y * k).setRotation(q.rot).setScale(q.sx * k, q.sy * k).setAlpha(a * q.a).setDepth(z).setTint((c << 16) | (c << 8) | c).setVisible(a > 0.02);
     });
     this.hide(this.items.length);
-    const r = (150 + 34 * f.tier) * k * 2; this.halo.setVisible(a > 0.02).setTint(hex(f.main)).setPosition(i.x, i.y - 82 * k).setDisplaySize(r * w.open, r * 0.92 * w.open).setAlpha((0.2 + 0.05 * f.tier + 0.04 * Math.sin(w.t * 3.1) + 0.12 * this.strike) * a);
+    const r = (150 + 34 * f.tier) * k * 2; this.halo.setVisible(a > 0.02).setDepth(i.depth === undefined ? 9.16 : i.depth - 0.013).setTint(hex(f.main)).setPosition(i.x, i.y - 82 * k).setDisplaySize(r * w.open, r * 0.92 * w.open).setAlpha((0.2 + 0.05 * f.tier + 0.04 * Math.sin(w.t * 3.1) + 0.12 * this.strike) * a);
   }
   private at(n: number) { return (this.pool[n] ??= this.scene.add.image(0, 0, SOFT_LIGHT_KEY).setVisible(false)); }
   private hide(from: number) { for (let n = from; n < this.pool.length; n++) this.pool[n].setVisible(false); if (!from) this.items.length = 0; }

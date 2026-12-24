@@ -8,6 +8,7 @@ Object.assign(SFX, {
   tx_charge: { f0: 180, f1: 900, dur: 0.6, noise: 0.15, decay: 3.4, wave: 'sine', gain: 0.55, fm: 1.6 }, tx_guard: { f0: 480, f1: 300, dur: 0.22, noise: 0.3, decay: 12, wave: 'bell', gain: 0.55, fm: 1.8 },
   tx_hurt: { f0: 200, f1: 90, dur: 0.2, noise: 0.55, decay: 13, wave: 'saw', gain: 0.65 }, tx_cue: { f0: 1000, f1: 1000, dur: 0.12, noise: 0, decay: 14, wave: 'square', gain: 0.35 },
   tx_perfect: { f0: 1500, f1: 1100, dur: 0.4, noise: 0.1, decay: 8, wave: 'bell', gain: 0.8, fm: 2.4 }, tx_good: { f0: 900, f1: 700, dur: 0.2, noise: 0.1, decay: 12, wave: 'bell', gain: 0.45, fm: 2 },
+  tx_rise: { f0: 240, f1: 1250, dur: 0.6, noise: 0.12, decay: 0.6, wave: 'sine', gain: 0.5, fm: 1.2 },
   tx_win: { f0: 520, f1: 1560, dur: 1.0, noise: 0.03, decay: 2.6, wave: 'bell', gain: 0.8, fm: 2.4 }, tx_lose: { f0: 300, f1: 70, dur: 1.0, noise: 0.3, decay: 3, wave: 'square', gain: 0.55 },
 });
 const MAX_VOICES = 10, MIN_GAP = 0.06;

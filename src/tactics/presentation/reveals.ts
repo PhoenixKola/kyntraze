@@ -5,6 +5,7 @@ import { revealOf } from './choreo';
 import { REVEAL_SOUND } from './sound';
 import type { Ctx, Pt } from './moves';
 import type { HeroView } from './views';
+import { formIdOf } from '../../presentation/forms/forms';
 
 interface Stage { sc: BattleScene; h: HeroView; x: number; y: number; chest: Pt; tint: number; held: Phaser.GameObjects.Sprite[] }
 /** an effect that lives until the reveal ends */
@@ -120,11 +121,11 @@ export async function reveal(sc: BattleScene, c: Ctx, h: HeroView) {
   const undim = sc.dim(calm ? 0.3 : spec.dim, 320), unduck = sc.duck(0.35); h.spotlight = true;
   try {
     void sc.focus(x + 130, y - 110, calm ? 1.05 : again ? 1.18 : 1.34, again ? 300 : 520); sc.say(snd.charge);
-    if (!again) sc.cutin(h.hero, form, name, r.tint, spec.ms + 500, HEROES[h.hero].name);
     sc.edgePreview(h, null);
     if (!calm) { if (again) sc.motes(s.chest, s.tint, 16, 'in', 280); else { spec.gather(s); sc.motes(s.chest, s.tint, 22, 'in', spec.ms); } }
     const hold = again ? 320 : calm ? 500 : spec.ms;
-    await sc.wait(hold * 0.45); sc.edgePreview(h, form); h.boost = 0.7; sc.shake(hold * 0.5, 0.0025); await sc.wait(hold * 0.55);
+    await sc.wait(hold * 0.45); sc.edgePreview(h, form); h.boost = 0.7; sc.shake(hold * 0.5, 0.0025); await sc.wait(hold * 0.45);
+    const painted = formIdOf(h.hero, form); if (painted) await sc.painting(painted, !again, again ? 560 : 1250);
     // commit: the body changes, lit from inside in the form's colour
     sc.edgePreview(h, null); h.setForm(form); sc.formShell(h, r.tint); h.boost = 1.4; sc.say(snd.burst); sc.camFlash(calm ? 0 : 240, (r.tint >> 16) & 255, (r.tint >> 8) & 255, r.tint & 255, s.chest); sc.shake(520, 0.011); sc.hitstop(again ? 60 : 130);
     if (!calm) spec.burst(s); else column(s, x, 150, 500, 24);

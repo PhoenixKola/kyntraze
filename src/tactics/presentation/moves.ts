@@ -233,7 +233,7 @@ const mark: Move = async (sc, c, h, sp, foes) => {
   await cast(h, sp.clips[0], 22); const p = feet(sc, foes[0]);
   void sc.pulse(sp.ground!, p.x, p.y, { w0: 60, w1: sp.size ?? 190, ms: 600, a: 0.95, depth: 5 }); accent(sc, h, 'ground', p, (sp.size ?? 190) * 1.3, { ms: 700 });
   for (let i = 0; i < 3; i++) { sc.time.delayedCall(sc.T(i * 110), () => { void sc.pulse(sp.fx ?? SPEAR_FALL, p.x - 40 + i * 40, p.y - 270, { w0: 30, w1: 110, ms: 460 }); sc.say(c.snd.swing); }); }
-  await sc.wait(620);
+  await sc.wait(460); c.landIdx(0); await sc.wait(160);
 };
 
 const ally: Move = async (sc, c, h, sp) => {
