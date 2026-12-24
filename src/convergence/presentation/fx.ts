@@ -24,7 +24,7 @@ export class FxLayer {
       g.fillStyle(0xffffff, 0.95).fillCircle(x, y, r * 0.55); g.fillStyle(color, 0.7).fillCircle(x, y, r); } });
   }
   ring(t0: number, dur: number, uid: number, color: number, radius: number, width = 4, part: 'feet' | 'chest' = 'feet') {
-    this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, part); if (!a) return; const r = radius * a.s * easeOut(k); g.lineStyle(width * c.dpr * (1 - k * 0.6), color, 1 - k); g.strokeEllipse(a.x, a.y, r * 2, r * 2 * 0.52); g.lineStyle(width * 0.5 * c.dpr, 0xffffff, (1 - k) * 0.6); g.strokeEllipse(a.x, a.y, r * 1.5, r * 1.5 * 0.52); } });
+    this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, part); if (!a) return; const r = radius * a.s * easeOut(k); g.lineStyle(width * c.dpr * (1 - k * 0.6), color, 1 - k); g.strokeEllipse(a.x, a.y, r * 2, r * 2 * 0.58); g.lineStyle(width * 0.5 * c.dpr, 0xffffff, (1 - k) * 0.6); g.strokeEllipse(a.x, a.y, r * 1.5, r * 1.5 * 0.58); } });
   }
   burst(t0: number, dur: number, uid: number, color: number, n = 8, len = 1) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'chest'); if (!a) return; g.lineStyle(3 * c.dpr * (1 - k), color, 1 - k);
@@ -38,7 +38,7 @@ export class FxLayer {
   }
   swirl(t0: number, dur: number, uid: number, color: number, radius: number) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'feet'); if (!a) return; g.lineStyle(3 * c.dpr, color, (1 - k) * 0.95);
-      for (let arm = 0; arm < 3; arm++) { g.beginPath(); for (let i = 0; i <= 18; i++) { const q = i / 18, ang = arm * 2.094 + q * 5 + k * 6, r = radius * a.s * q * easeOut(Math.min(1, k * 1.4)); const x = a.x + Math.cos(ang) * r, y = a.y + Math.sin(ang) * r * 0.52; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokePath(); } } });
+      for (let arm = 0; arm < 3; arm++) { g.beginPath(); for (let i = 0; i <= 18; i++) { const q = i / 18, ang = arm * 2.094 + q * 5 + k * 6, r = radius * a.s * q * easeOut(Math.min(1, k * 1.4)); const x = a.x + Math.cos(ang) * r, y = a.y + Math.sin(ang) * r * 0.58; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.strokePath(); } } });
   }
   rift(t0: number, dur: number, uid: number, color: number) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'chest'); if (!a) return; const h = a.s * 0.9 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * (1 - Math.max(0, k - 0.6) / 0.4);
@@ -61,7 +61,7 @@ export class FxLayer {
   shock(t0: number, dur: number, uid: number, color: number, radius: number) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'feet'); if (!a) return; const r = radius * a.s * easeOut(k);
       g.fillStyle(color, 0.22 * (1 - k)).fillEllipse(a.x, a.y, r * 2, r); g.lineStyle(5 * c.dpr * (1 - k), color, 1 - k).strokeEllipse(a.x, a.y, r * 2, r);
-      for (let i = 0; i < 6; i++) { const ang = (i / 6) * 6.283 + 0.3; g.lineStyle(3 * c.dpr * (1 - k), 0xffffff, 0.8 * (1 - k)).lineBetween(a.x + Math.cos(ang) * r * 0.5, a.y + Math.sin(ang) * r * 0.25, a.x + Math.cos(ang) * r * 1.05, a.y + Math.sin(ang) * r * 0.52); } } });
+      for (let i = 0; i < 6; i++) { const ang = (i / 6) * 6.283 + 0.3; g.lineStyle(3 * c.dpr * (1 - k), 0xffffff, 0.8 * (1 - k)).lineBetween(a.x + Math.cos(ang) * r * 0.5, a.y + Math.sin(ang) * r * 0.25, a.x + Math.cos(ang) * r * 1.05, a.y + Math.sin(ang) * r * 0.58); } } });
   }
   cyclone(t0: number, dur: number, uid: number, color: number) {
     this.push({ t0, dur, add: true, draw: (g, k, c) => { const a = c.anchor(uid, 'chest'); if (!a) return; const r = a.s * (0.55 + 0.6 * easeOut(k));

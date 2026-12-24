@@ -2,16 +2,17 @@
 import { useState } from 'react';
 import { DIFFICULTIES, DIFFICULTY_INFO, type Difficulty } from '../core/ai';
 import { ARENAS, type ArenaId } from '../save/save';
+import { arenaCard } from '../presentation/arenaArt';
 import { MILESTONES, unlockedArenas, type Progress } from '../core/progress';
 import { Btn, cvArt } from './kit';
 
-export const ARENA_INFO: Record<ArenaId, { name: string; blurb: string; img: string }> = {
-  aether: { name: 'Aetherfall Citadel', blurb: 'Floating marble and gold under a clear sky. The accepted original board.', img: 'arena.webp' },
-  gloam: { name: 'Gloam Circuit', blurb: 'A dim circuit-city vault of teal conduits and slow cyan lights.', img: 'arenas/gloam.webp' },
-  ashen: { name: 'Ashen Reliquary', blurb: 'A burnt cathedral of ember cracks, drifting ash and fallen shrines.', img: 'arenas/ashen.webp' },
-  paradox: { name: 'Paradox Expanse', blurb: 'A glassy violet void of shattered mirror planes and silver rifts.', img: 'arenas/paradox.webp' },
+export const ARENA_INFO: Record<ArenaId, { name: string; blurb: string }> = {
+  aether: { name: 'Aetherfall Citadel', blurb: 'Floating marble and gold under a clear sky. The accepted original board.' },
+  gloam: { name: 'Gloam Circuit', blurb: 'A dim circuit-city vault of teal conduits and slow cyan lights.' },
+  ashen: { name: 'Ashen Reliquary', blurb: 'A burnt cathedral of ember cracks, drifting ash and fallen shrines.' },
+  paradox: { name: 'Paradox Expanse', blurb: 'A glassy violet void of shattered mirror planes and silver rifts.' },
 };
-export const arenaImg = (a: ArenaId) => cvArt(ARENA_INFO[a].img);
+export const arenaImg = arenaCard;
 export const recommended = (p: Progress): { d: Difficulty; why: string } => {
   const learned = Object.keys(p.academy).length >= 6;
   if (!learned && p.played < 2) return { d: 'initiate', why: p.played === 0 ? 'Recommended for your first tournament.' : 'Recommended until you have finished the Academy or played twice.' };

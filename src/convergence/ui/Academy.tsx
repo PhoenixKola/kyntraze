@@ -206,9 +206,10 @@ function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, o
 /** Lesson 5: a deterministic guided fixture with the real hero, matched familiar and rules. Resonance and Bond start high so the rare moments appear; real matches earn them. */
 const heroesNow = (): readonly HeroId[] => Object.keys(HERO_FORMS);
 function AwakeningLesson({ art, settings, lesson, onSnap, coach, onExit }: { art: ArtTables; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
-  return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} className="practice">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
+  return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} className="practice academy">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
 }
 function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: StageApi; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
+  const { setFight } = api; useEffect(() => setFight(true), [setFight]);
   const { scene, layout } = api, [hero, setHero] = useState<HeroId | null>(null), [mode, setMode] = useState<'pick' | 'run' | 'done'>('pick'), [note, setNote] = useState(''), did = useRef(new Set<string>()), dummy = useMemo(() => newMatch(1, 2), []), [, bump] = useState(0);
   useEffect(() => { cvVolume(settings); }, [settings]);
   useEffect(() => { cvMusic(!settings.mute && settings.music > 0); return () => cvMusic(false); }, [settings.mute, settings.music]);

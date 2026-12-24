@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CELLS, NEAR_CELLS, mirror } from '../../convergence/core/hex';
 import { Projection } from '../../convergence/presentation/project';
@@ -17,6 +18,13 @@ describe('projection', () => {
   it('the flipped view shows a cell where its mirror was', () => {
     const a = new Projection({ w: 1280, h: 720 }, insets(1280, 720)), b = new Projection({ w: 1280, h: 720 }, insets(1280, 720), true);
     for (const id of NEAR_CELLS) { expect(Math.abs(a.cell(id).x - b.cell(mirror(id)).x)).toBeLessThan(0.5); expect(Math.abs(a.cell(id).y - b.cell(mirror(id)).y)).toBeLessThan(0.5); }
+  });
+  it('every point inside a cell belongs to that cell, right up to its edge', () => {
+    for (const flip of [false, true]) { const p = new Projection({ w: 1280, h: 720 }, insets(1280, 720), flip); for (let id = 0; id < CELLS; id++) for (const k of p.corners(id, 0.96)) expect(p.cellAt(k.x, k.y), `cell ${id} flip ${flip}`).toBe(id); }
+  });
+  it('the painted boards are warped with the same tilt and depth', () => {
+    const pick = (file: string, re: RegExp) => readFileSync(file, 'utf8').match(re)?.slice(1, 3).map(Number);
+    expect(pick('art/convergence/board/build.py', /TILT, FAR, BX = ([\d.]+), ([\d.]+)/)).toEqual(pick('src/convergence/presentation/project.ts', /TILT = ([\d.]+), FAR = ([\d.]+)/));
   });
   it('points outside the board hit nothing', () => { const p = new Projection({ w: 1280, h: 720 }, insets(1280, 720)); expect(p.cellAt(2, 2)).toBe(-1); expect(p.cellAt(1278, 300)).toBe(-1); });
 });

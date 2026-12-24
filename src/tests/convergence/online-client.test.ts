@@ -57,7 +57,7 @@ describe('Convergence release inventory', () => {
     const art = (p: string) => existsSync(`public/art/convergence/${p}`);
     expect(RELICS.filter(r => !art(`relics/${r.id}.webp`)).map(r => r.id)).toEqual([]); expect(DOCTRINES.filter(d => !art(`doctrines/${d.id}.webp`)).map(d => d.id)).toEqual([]);
     expect(NEUTRALS.filter(n => !art(`neutrals/${n.id}.webp`)).map(n => n.id)).toEqual([]);
-    expect(['gloam', 'ashen', 'paradox'].filter(a => !art(`arenas/${a}.webp`))).toEqual([]); expect(art('arena.webp')).toBe(true);
+    expect(['aether', 'gloam', 'ashen', 'paradox'].flatMap(a => ['', '-floor', '-back', '-card'].map(p => `board/${a}${p}.webp`)).filter(f => !art(f))).toEqual([]); expect(art('board/tiles.webp') && art('board/relics.webp')).toBe(true);
     for (const f of ['online/lobby.webp', 'home/online.webp', ...Array.from({ length: 8 }, (_, i) => `online/s${i}.webp`)]) expect(art(f), f).toBe(true);
   });
 });

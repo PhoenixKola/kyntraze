@@ -1,7 +1,7 @@
 /** Convergence options: four tabs, each setting really changes behaviour (volumes and mute drive the audio bus, reduced effects/motion drive the scene, speed drives playback, prep timer drives the clock, hints toggle the key legend). */
 import { useState } from 'react';
 import { ARENAS, type ArenaId, type Settings } from '../save/save';
-import { ARENA_FILE, BASE_URL } from '../presentation/ConvScene';
+import { arenaCard } from '../presentation/arenaArt';
 import { Seg, Tabs } from './kit';
 
 type Tab = 'audio' | 'graphics' | 'controls' | 'access';
@@ -20,7 +20,7 @@ const ARENA_INFO: Record<ArenaId, { name: string; text: string }> = {
 function ArenaPicker({ value, onChange }: { value: ArenaId; onChange: (a: ArenaId) => void }) {
   return <div className="cv-arenas" role="radiogroup" aria-label="Battle arena" data-testid="cv-arenas">
     {ARENAS.map(id => <button key={id} type="button" role="radio" aria-checked={value === id} className={`cv-arena-card ${value === id ? 'on' : ''}`} onClick={() => onChange(id)} data-testid={`cv-arena-${id}`}>
-      <span className={`plate ar-${id}`}><img src={BASE_URL(ARENA_FILE[id])} alt="" loading="lazy" draggable={false}/><i className="m1"/><i className="m2"/><i className="m3"/></span>
+      <span className={`plate ar-${id}`}><img src={arenaCard(id)} alt="" loading="lazy" draggable={false}/><i className="m1"/><i className="m2"/><i className="m3"/></span>
       <strong>{ARENA_INFO[id].name}</strong><small>{ARENA_INFO[id].text}</small>{value === id && <em>IN USE</em>}
     </button>)}
     <p className="cv-note">Arenas are cosmetic. The board, hitboxes and every rule are identical in all four.</p>

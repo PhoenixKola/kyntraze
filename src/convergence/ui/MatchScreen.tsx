@@ -66,7 +66,7 @@ function OnlineGate(p: Omit<Props, 'session'> & { net: ConvergenceNet; onNote?: 
     repRef.current = r; return r;
   }, [net, net.seq]);
   if (!rep) return <main className="cv-online cv-ol-joining" role="status" data-testid="cv-ol-joining"><p>Joining the table…</p></main>;
-  return <Stage art={p.art} defs={ALL_DEFS} settings={p.settings} flip={flip} className="trial tourney">{api => <MatchBody api={api} {...p} session={{ kind: 'tournament', t: rep.t }} online={{ net, rep, setFlip, onNote: p.onNote }}/>}</Stage>;
+  return <Stage art={p.art} defs={ALL_DEFS} settings={p.settings} flip={flip} online className="trial tourney">{api => <MatchBody api={api} {...p} session={{ kind: 'tournament', t: rep.t }} online={{ net, rep, setFlip, onNote: p.onNote }}/>}</Stage>;
 }
 
 function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineCtl }) {
@@ -79,7 +79,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     [menu, setMenu] = useState<null | 'pause' | 'options' | 'leave' | 'panels' | 'board'>(null),
     [relicSel, setRelicSel] = useState<number | null>(null),
     [rdrag, setRdrag] = useState<null | { inst: number; x: number; y: number }>(null);
-  const [time, setTime] = useState(prepSeconds(settings)), [hover, setHover] = useState<number>(-1), [cursor, setCursor] = useState<number>(NEAR_CELLS[17]), [drag, setDrag] = useState<null | { uid: number; x: number; y: number }>(null);
+  const [time, setTime] = useState(prepSeconds(settings)), [hover, setHover] = useState<number>(-1), [cursor, setCursor] = useState<number>(NEAR_CELLS[17]), [drag, setDrag] = useState<null | { uid: number; x: number; y: number; hud: boolean }>(null);
   const [banner, setBanner] = useState<string | null>(p.banner ?? `ROUND 1 · ${neutralFor(1)?.name.toUpperCase() ?? ''}`),
     [result, setResult] = useState<BattleResult | null>(null),
     [confirmSell, setConfirmSell] = useState(false),
@@ -124,7 +124,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     const res = simulate(fm.specs, fm.seed);
     if (res.hash !== fm.hash) { setDesync(true); setPhase('combat'); setBanner(null); return; }
     const swap = !fm.first, orient = (r: BattleResult): BattleResult => (swap ? { ...r, winner: r.winner === null ? null : ((1 - r.winner) as 0 | 1), hpLeft: [r.hpLeft[1], r.hpLeft[0]], hpStart: [r.hpStart[1], r.hpStart[0]] } : r);
-    const units: ViewUnit[] = fm.specs.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: swap ? ((1 - s.side) as 0 | 1) : s.side, cell: s.cell })), ores = orient(res);
+    const units: ViewUnit[] = fm.specs.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: swap ? ((1 - s.side) as 0 | 1) : s.side, cell: s.cell, gear: gearOf(s.uid) })), ores = orient(res);
     on!.setFlip(swap); setFightLog({ round: fm.round, seats: units }); setResult(null); setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready');
     const wait = Math.max(0, fm.startsAt - net.serverNow());
     if (fightTimer.current) clearTimeout(fightTimer.current);
@@ -159,21 +159,24 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   useEffect(() => () => { if (fightTimer.current) clearTimeout(fightTimer.current); }, []);
 
   /* ------------------------------------------------------------------ the board mirrors the match */
-  const pieceView = useCallback((uid: number): ViewUnit => { const pc = me.pieces[uid]; const cell = Number(Object.keys(me.board).find(c => me.board[Number(c)] === uid)); return { uid, def: pc.def, rank: pc.rank, side: 0, cell }; }, [me]);
-  const onBoard = Object.values(me.board).map(pieceView), boardKey = onBoard.map(u => `${u.uid}:${u.cell}:${u.rank}`).join('|');
+  const { setFight } = api; useEffect(() => { setFight(phase !== 'prep'); }, [setFight, phase]);
+  const gearOf = useCallback((uid: number) => { for (const s of m.seats) { const pc = s.pieces[uid]; if (pc) return pc.gear.map(i => m.relics[i]).filter(Boolean); } return []; }, [m]);
+  const pieceView = useCallback((uid: number): ViewUnit => { const pc = me.pieces[uid]; const cell = Number(Object.keys(me.board).find(c => me.board[Number(c)] === uid)); return { uid, def: pc.def, rank: pc.rank, side: 0, cell, gear: pc.gear.map(i => m.relics[i]) }; }, [me, m]);
+  const onBoard = Object.values(me.board).map(pieceView), boardKey = onBoard.map(u => `${u.uid}:${u.cell}:${u.rank}:${u.gear}`).join('|');
   const encounter = phase === 'prep' && isNeutralRound(m.round) ? neutralFor(m.round) : null;
   const scoutSeat = scouting !== null && phase === 'prep' ? m.seats[scouting] : null;
-  const foeView: ViewUnit[] = scoutSeat ? Object.entries(scoutSeat.board).map(([c, u]) => ({ uid: 100000 + u, def: scoutSeat.pieces[u].def, rank: scoutSeat.pieces[u].rank, side: 1 as const, cell: mirror(Number(c)) })) : encounter ? neutralSpecs(encounter).map(x => ({ uid: x.uid, def: x.def, rank: x.rank, side: 1 as const, cell: x.cell })) : [];
+  const foeView: ViewUnit[] = scoutSeat ? Object.entries(scoutSeat.board).map(([c, u]) => ({ uid: 100000 + u, def: scoutSeat.pieces[u].def, rank: scoutSeat.pieces[u].rank, side: 1 as const, cell: mirror(Number(c)), gear: gearOf(u) })) : encounter ? neutralSpecs(encounter).map(x => ({ uid: x.uid, def: x.def, rank: x.rank, side: 1 as const, cell: x.cell })) : [];
   const foeKey = foeView.map(u => `${u.uid}:${u.cell}:${u.rank}`).join('|');
   useEffect(() => { if (scene && phase === 'prep') scene.setUnits([...onBoard, ...foeView], { selected: scoutSeat ? null : sel }); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [scene, boardKey, sel, phase, foeKey]);
   const benchKey = me.bench.join();
   /* eslint-disable react-hooks/exhaustive-deps */
   const live = phase === 'prep' && !scoutSeat;
   const legal = useMemo(() => (sel !== null && live ? NEAR_CELLS.filter(c => canPlace(m, 0, sel, { cell: c }).ok && me.board[c] !== sel) : []), [sel, live, boardKey, me.level, benchKey]);
-  const illegal = useMemo(() => (sel !== null && live ? NEAR_CELLS.filter(c => me.board[c] !== sel && !canPlace(m, 0, sel, { cell: c }).ok && (c === hover || c === cursor)) : []), [sel, live, hover, cursor, boardKey, me.level]);
+  const illegal = useMemo(() => (sel !== null && live ? NEAR_CELLS.filter(c => me.board[c] !== sel && !canPlace(m, 0, sel, { cell: c }).ok && (c === hover || (c === cursor && document.activeElement?.matches('.cv-cellbtn:focus-visible')))) : []), [sel, live, hover, cursor, boardKey, me.level]);
   /* eslint-enable react-hooks/exhaustive-deps */
   const selCell = sel !== null ? Number(Object.keys(me.board).find(c => me.board[Number(c)] === sel) ?? -1) : -1;
-  useEffect(() => { scene?.setMarks({ selected: selCell, legal, illegal, hover: live ? hover : -1, cursor: live && document.activeElement?.closest('.cv-cells') ? cursor : -1 }); }, [scene, selCell, legal, illegal, hover, cursor, live]);
+  const reachCell = sel !== null && live ? (drag && legal.includes(hover) ? hover : selCell) : -1, reach = reachCell >= 0 && sel !== null && me.pieces[sel] ? { cell: reachCell, r: defOf(me.pieces[sel].def).range } : null;
+  useEffect(() => { scene?.setMarks({ selected: selCell, legal, illegal, hover: live ? hover : -1, cursor: live && document.activeElement?.matches('.cv-cellbtn:focus-visible') ? cursor : -1, range: reach }); }, [scene, selCell, legal, illegal, hover, cursor, live, reach?.cell, reach?.r]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ------------------------------------------------------------------ actions */
   const act = useCallback((r: Done, ok: string | null, sfx: Parameters<typeof cvSfx>[0] = 'place', tag = '') => { if (r.ok) { if (ok) say(ok); cvSfx(sfx); if (tag) mark(tag); } else { say(r.reason, true); cvSfx('deny'); } bump(); return r.ok; }, [say, mark]);
@@ -253,7 +256,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     if (phase !== 'prep' || !scene) return; setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready'); mark('ready');
     let res: BattleResult | null; if (t) res = playRound(t, 0); else { prepareBot(m); res = fight(m); }
     if (!res) return; setResult(null);
-    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell })); setFightLog({ round: m.round, seats: units }); tally(res, units); bump();
+    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell, gear: gearOf(s.uid) })); setFightLog({ round: m.round, seats: units }); tally(res, units); bump();
     setTimeout(
       () => {
         scene.play(res, units, rr => {
@@ -345,10 +348,11 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   /* ------------------------------------------------------------------ pointer: select, click-to-place, drag */
   const startDrag = (e: React.PointerEvent, uid: number) => {
     if (!live || e.button > 0) return; const x0 = e.clientX, y0 = e.clientY; let started = false;
-    const move = (ev: PointerEvent) => { if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; started = true; setSel(uid); setDrag({ uid, x: ev.clientX, y: ev.clientY }); const r = stageEl?.getBoundingClientRect(); if (r) setHover(proj.cellAt(ev.clientX - r.left, ev.clientY - r.top)); };
+    const move = (ev: PointerEvent) => { if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; started = true; setSel(uid); const r = stageEl?.getBoundingClientRect(), pc = me.pieces[uid], hud = !!document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cv-dock, .cv-top, .cv-side'); if (!r || !pc) return;
+      setDrag(d => (d && !d.hud && !hud ? d : { uid, x: ev.clientX, y: ev.clientY, hud })); setHover(hud ? -1 : proj.cellAt(ev.clientX - r.left, ev.clientY - r.top)); scene?.setHeld({ uid, def: pc.def, rank: pc.rank, gear: gearOf(uid), x: ev.clientX - r.left, y: ev.clientY - r.top, hidden: hud }); };
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-      if (!started) return; suppress.current = true; setTimeout(() => { suppress.current = false; }, 60); setDrag(null); setHover(-1);
+      if (!started) return; suppress.current = true; setTimeout(() => { suppress.current = false; }, 60); setDrag(null); setHover(-1); scene?.setHeld(null);
       const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null, bench = el?.closest<HTMLElement>('[data-bench]'), sellZone = el?.closest('[data-sell]'), r = stageEl?.getBoundingClientRect();
       if (bench) doPlace(uid, { bench: Number(bench.dataset.bench) });
       else if (sellZone) doSell(uid);
@@ -722,7 +726,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
           })}
       </div>
 
-      {drag && me.pieces[drag.uid] && (
+      {drag?.hud && me.pieces[drag.uid] && (
         <div className="cv-ghost" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
           <Portrait def={me.pieces[drag.uid].def} />
         </div>
@@ -816,7 +820,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
                   ref={el => {
                     benchRefs.current[i] = el;
                   }}
-                  className={`cv-slot ${pc ? 'has' : ''} ${uid === sel ? 'sel' : ''} ${pc && pc.gear.length ? 'geared' : ''}`}
+                  className={`cv-slot ${pc ? 'has' : ''} ${pc && uid === sel ? 'sel' : ''} ${pc && uid === drag?.uid ? 'held' : ''} ${pc && pc.gear.length ? 'geared' : ''}`}
                   data-bench={i}
                   data-testid={`cv-bench-${i}`}
                 >
@@ -854,21 +858,12 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
             })}
           </div>
           <div className="cv-shopwrap" data-sell="" data-sellable={drag ? '1' : '0'}>
-            {drag ? (
+            {drag && me.pieces[drag.uid] && (
               <div className="cv-selldrop" data-testid="cv-selldrop">
                 DROP HERE TO SELL <b>+{sellValueFor(me, me.pieces[drag.uid])}</b>
               </div>
-            ) : (
-              <ShopGallery
-                s={me}
-                phase={scoutSeat ? 'locked' : phase}
-                pending={!!pend}
-                onBuy={doBuy}
-                refs={shopRefs}
-                compact={layout.compact}
-                afford={costFail}
-              />
             )}
+            <ShopGallery s={me} phase={scoutSeat ? 'locked' : phase} pending={!!pend} onBuy={doBuy} refs={shopRefs} compact={layout.compact} afford={costFail} />
           </div>
         </div>
         <div className="cv-go">

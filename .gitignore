@@ -79,3 +79,6 @@ docs/**/*-review/
 # transformation art: the generated originals stay local, the repo keeps the .webp masters next to them
 /art/forms/*.png
 /art/forms/ref/
+
+# Convergence board: the generated originals stay local, the repo keeps prompts, provenance and the build script
+/art/convergence/board/*.png

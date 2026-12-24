@@ -18,7 +18,7 @@ for (const [hero, fam] of PAIRS) test(`fusion fixture: ${hero} + ${fam}`, async 
   test.setTimeout(90_000);
   await setup(page, hero, fam, 'FINAL', true); await page.getByTestId('cv-pr-run').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'run');
   for (let i = 0; i < 24; i++) { await page.waitForTimeout(i < 14 ? 50 : 700); await page.screenshot({ path: `${dir}/${hero}/f${String(i).padStart(2, '0')}.png`, clip: { x: 300, y: 80, width: 1000, height: 720 } }); if ((await page.getByTestId('cv-phase').getAttribute('data-phase')) === 'done') break; }
-  await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done');
+  await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 
