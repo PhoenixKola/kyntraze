@@ -1,7 +1,7 @@
 /** The card library: browse, filter, inspect and craft the collection, build and share decks, and follow the milestones. */
 import { Num } from '../../ui/Num';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { artUrl, Chips, Ic, LgClose as ModalX, Medal } from './Kit';
+import { Gem, artUrl, Chips, Ic, LgClose as ModalX, Medal } from './Kit';
 import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deployProblem, encodeDeck, expand, missing, ownedCount, price, toDeck } from '../collection/economy';
 import { ART } from '../content/artList';
 import { CARD, CARDS, KEYWORDS } from '../content/cards';
@@ -95,7 +95,7 @@ function Browser({ save, everything, onSave }: Omit<Props, 'onBack'>) {
       <Chips label="Allegiance" value={f.side} onChange={side => set({ side })} testId="lg-f-side" options={[{ value: 'all', label: 'All' }, ...SIDES.map(sd => ({ value: sd, label: ALLEGIANCE[sd], icon: sd === 'neutral' ? undefined : <Crest side={sd}/> }))]}/>
       <Chips label="Type" value={f.kind} onChange={kind => set({ kind })} testId="lg-f-kind" options={[{ value: 'all', label: 'All' }, ...KINDS.map(k => ({ value: k as string, label: k[0].toUpperCase() + k.slice(1) }))]}/>
       <Chips label="Cost" value={f.cost} onChange={cost => set({ cost })} testId="lg-f-cost" className="tight" options={[{ value: 'all', label: 'Any' }, ...['1', '2', '3', '4', '5', '6'].map(n => ({ value: n, label: n === '6' ? '6+' : n }))]}/>
-      <Chips label="Rarity" value={f.rarity} onChange={rarity => set({ rarity })} testId="lg-f-rarity" options={[{ value: 'all', label: 'All' }, ...Object.entries(RARITY_NAME).map(([value, label]) => ({ value, label, icon: <Ic n={`ra_${value}`}/> }))]}/>
+      <Chips label="Rarity" value={f.rarity} onChange={rarity => set({ rarity })} testId="lg-f-rarity" options={[{ value: 'all', label: 'All' }, ...Object.entries(RARITY_NAME).map(([value, label]) => ({ value, label, icon: <Gem rarity={value}/> }))]}/>
       <Chips label="Keyword" value={f.keyword} onChange={keyword => set({ keyword })} testId="lg-f-keyword" options={[{ value: 'all', label: 'Any' }, ...Object.entries(KEYWORDS).filter(([k]) => k !== 'exhausted').map(([k, v]) => ({ value: k, label: v.name }))]}/>
       <Chips label="Owned" value={f.own} onChange={own => set({ own })} testId="lg-f-own" options={[{ value: 'all', label: 'All' }, { value: 'owned', label: 'Owned' }, { value: 'missing', label: 'Not owned' }]}/>
       <Chips label="Sort by" value={f.sort} onChange={sort => set({ sort: sort as Filters['sort'] })} testId="lg-f-sort" options={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}/>
@@ -112,7 +112,6 @@ function Browser({ save, everything, onSave }: Omit<Props, 'onBack'>) {
         aria-label={`${c.name}, ${have} of ${cap(c.id)} owned`}
       >
         <CardFace card={c.id} />
-        <Ic n={`ra_${c.rarity}`} className="lg-rar" />
         <em>{have ? `${have}/${cap(c.id)}` : `NOT OWNED · ${price(c.id)}`}</em>
       </button>
     ); })}
@@ -128,7 +127,7 @@ function Inspector({ id, save, everything, onSave, onClose }: { id: string; save
   return <div className="lg-overlay" data-pad-root="" data-testid="lg-inspector"><section className={`lg-modal ${chain ? 'chain' : 'card'}`} role="dialog" aria-label={c.name}><ModalX onClose={onClose} testId="lg-inspector-x"/>
     <h2>{c.name}</h2>
     {!zoom && <div className="lg-inspect-row"><CardFace card={id} className="big"/><div>
-        <p><Ic n={`ra_${c.rarity}`}/> <b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
+        <p><Gem rarity={c.rarity}/> <b>{RARITY_NAME[c.rarity]}</b> · {ALLEGIANCE[c.allegiance]} {kindLabel(c)} · cost {c.cost}</p>
         <p className="lg-rules-full" data-testid="lg-rules-full">{c.text}</p>
         <ul>{c.boost && <li><b>{c.boost.with ? 'Linked' : 'Awakened'}</b> {c.boost.text}</li>}{keywordsIn(c).map(k => <li key={k.name}><b>{k.name}</b> {k.text}</li>)}</ul>
         <p data-testid="lg-owned">Owned {have} of {cap(id)}</p>

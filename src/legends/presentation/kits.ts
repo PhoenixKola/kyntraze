@@ -1,5 +1,11 @@
 /** How each champion state fights and arrives, built from the existing Rush and Tactics sheets and effect art (read-only). Presentation data only. */
+import { ASSET_BASE } from '../../app/assetBase';
+import { fxFiles } from '../../tactics/presentation/choreo';
 import type { HeroId } from '../core/types';
+
+/** [texture key, url] for every image behind a list of effect keys */
+export const fxImages = (keys: string[]): [string, string][] => keys.flatMap(k => fxFiles(k).map(([key, path]) => [`lg-fx-${key}`, `${ASSET_BASE}${path}`] as [string, string]));
+export const fxFrames = (key: string) => fxFiles(key).map(([k]) => `lg-fx-${k}`);
 
 export interface Kit { /** the attack clip of this state */ clip: string; /** strikes from its own place instead of closing in */ ranged?: boolean; /** effect art shown where the blow lands */ fx: string; size: number; tint: number }
 const HERO_TINT: Record<HeroId, number> = { kai: 0xffbd4f, ren: 0xff4f43, sora: 0x6ab8ff, vex: 0xb48cff, astra: 0xe0b24a };

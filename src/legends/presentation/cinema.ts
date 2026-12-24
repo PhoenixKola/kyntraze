@@ -3,7 +3,7 @@ import { TITLE_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import type { Side } from '../core/types';
-import type { Actor } from './Actor';
+import type { LivingCard } from './LivingCard';
 import { SHOWPIECES } from './kits';
 import { lgCue, lgDuck } from './audio';
 import type { LegendsScene } from './LegendsScene';
@@ -41,7 +41,7 @@ export class Cinema {
           stroke: `#${tint.toString(16).padStart(6, '0')}`,
           strokeThickness: 8,
           align: 'center',
-          wordWrap: { width: cards.length > 1 ? 520 : 760 },
+          wordWrap: { width: cards.length > 1 ? 520 : 760 }, resolution: this.sc.res,
         })
         .setOrigin(0.5)
         .setDepth(93)
@@ -57,7 +57,7 @@ export class Cinema {
     this.sc.front(false);
   }
   /** the moves of a showpiece, thrown from the caster at its targets */
-  async perform(card: string, from: Point, targets: Actor[], side: Side, tint: number) {
+  async perform(card: string, from: Point, targets: LivingCard[], side: Side, tint: number) {
     const show = SHOWPIECES[card]; if (!show || this.sc.skipping) return;
     const spots: Point[] = targets.length ? targets.map(a => a.chest) : [{ x: SW / 2, y: feetAt((side === 0 ? 1 : 0) as Side, 2).y - 40 }];
     for (const move of show.moves) {
@@ -171,11 +171,11 @@ export class Cinema {
     await this.sc.tw(im, { x: to.x, y: to.y, displayWidth: size[1], displayHeight: size[1] }, ms, 'Cubic.easeInOut'); await this.sc.tw(im, { alpha: 0 }, 200); this.sc.props.delete(im); im.destroy();
   }
   /** the end of the duel: the losing Core breaks, the victor's champion celebrates */
-  async ending(winner: Side | null, actors: Iterable<Actor>) {
+  async ending(winner: Side | null, actors: Iterable<LivingCard>) {
     if (this.sc.skipping) return; lgDuck(2200);
     for (const side of (winner === null ? [0, 1] : [winner === 0 ? 1 : 0]) as Side[]) { const at = coreHit(side); this.shards(at, side === 0 ? 0xffb84a : 0x8f7bff, 22); this.sc.ring(at, 0xffffff, 220, 220); this.sc.burst(at, 0xff5a3a, 26, 130); }
     this.sc.shake(0.014, 520); await this.sc.wait(420);
-    if (winner !== null) for (const a of actors) if (a.side === winner && !a.dead) { this.sc.rising({ x: a.x, y: a.y }, 0xffe08a, 18); if (a.has('Victory')) a.clip('Victory', 1); }
+    if (winner !== null) for (const a of actors) if (a.side === winner && !a.dead) { this.sc.rising(a.foot, 0xffe08a, 18); this.sc.cheer(a); }
     this.sc.banner(winner === null ? 'Draw' : winner === 0 ? 'Victory' : 'Defeat', winner === 0 ? 'THE ENEMY CORE IS BROKEN' : '', winner === 1 ? 0xff5a4a : 0xffc04a);
     if (this.sc.textures.exists('lg-orb')) for (let i = 0; i < (this.calm ? 6 : 30) && winner === 0; i++) { const p = this.sc.add.image((i * 197) % SW, SH + 10, 'lg-orb').setTint(i % 2 ? 0xffd76a : 0x8fd8ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(94).setScale(0.6); this.sc.fade(p, { y: 80 + ((i * 53) % 300), alpha: 0 }, 1100 + (i % 5) * 150); }
     await this.sc.wait(1300);

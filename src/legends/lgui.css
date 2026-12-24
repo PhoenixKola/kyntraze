@@ -120,20 +120,11 @@
 .lgp .lg-tabs { justify-content: flex-start; } .lgp .lg-rules { display: flex; font-size: 1em; text-align: left; } .lgp .lg-chain { padding: .2em 0 .6em; }
 .lg-modal .lg-rules { font-size: .95em; }
 
-/* ---------- card frames: nine ImageGen frames over the card; the picture and text sit inside their window */
-.lg-card .lg-frame { border: 0; border-image: none; border-radius: 3cqw; padding: var(--fi-t, 4cqw) var(--fi-r, 4cqw) var(--fi-b, 4cqw) var(--fi-l, 4cqw); box-sizing: border-box; background: linear-gradient(180deg, #1c1830, #0b0a16); }
-.lg-card .lg-fr { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; filter: drop-shadow(0 .6cqw 1.2cqw rgba(0, 0, 0, .55)); }
-.lg-card .lg-cost, .lg-card .lg-atk, .lg-card .lg-hp { z-index: 2; }
-.lg-card .lg-frame::after { z-index: 0; }
-.lg-card .lg-art { border-bottom-width: .8cqw; }
-.lg-card .lg-name { padding-left: 1cqw; padding-right: 1cqw; } .lg-card .lg-text { padding-left: 2cqw; padding-right: 2cqw; }
-.lg-card.unit .lg-text, .lg-card.champion .lg-text, .lg-card.familiar .lg-text, .lg-card.form .lg-text, .lg-card.overdrive .lg-text { padding-bottom: 12cqw; }
-
 .lg-history { list-style: none; margin: 0; padding: 0; display: grid; gap: .3em; max-height: 60vh; overflow: auto; scrollbar-width: thin; text-align: left; } .lg-history li { padding: .35em .7em; background: rgba(255, 255, 255, .05); border-left: 2px solid var(--lg-gold-d); border-radius: 0 .4em .4em 0; font-size: .92em; } .lg-history li:first-child { border-left-color: var(--lg-gold); background: rgba(255, 207, 134, .1); }
 @keyframes lg-deal-in { from { translate: 0 calc(-90 * var(--u)); rotate: 12deg; scale: .6; opacity: 0; } 50% { opacity: 1; } }
 .lg-dk .lg-deck:hover, .lg-dk .lg-deck:focus-visible { transform: none; }
 
-.lg-grid > button { position: relative; } .lg-grid .lg-rar { position: absolute; right: 4%; top: 2%; width: 17%; height: auto; aspect-ratio: 1; z-index: 3; filter: drop-shadow(0 1px 3px #000); pointer-events: none; }
+.lg-grid > button { position: relative; }
 [data-testid="lg-shards"] .lg-ic, .lg-modal p .lg-ic { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
 
 /* ---------- adventure map: authored node emblems instead of black circles */
@@ -142,9 +133,3 @@
 .lg-ad .node.now { border: 0; box-shadow: none; filter: drop-shadow(0 0 .45em #fff); } .lg-ad .node.cleared { border: 0; } .lg-ad .node.boss, .lg-ad .node.elite { border: 0; }
 .lg-ad .asc { margin: 0; display: flex; align-items: baseline; gap: .6em; } .lg-ad .asc small { color: var(--lg-dim, #aaa6c8); }
 .lg-grid > button.unowned .lg-card { filter: saturate(.75) brightness(.88); }
-/* P04: the printed card fits itself (Card.tsx fitCard): one-line type, rules that end in an ellipsis only when a card is too small to hold them */
-.lg-card .lg-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .03em; } .lg-card .lg-type.short .al { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lg-card .lg-text.clamp { display: -webkit-box; -webkit-box-orient: vertical; }
-.lg-card .lg-frame .lg-text.lg-text { padding-bottom: var(--tpb, 12cqw); } .lg-card .lg-frame .lg-type { padding: 0 3cqw; }
-.lg-card .lg-type.tight { font-size: max(6px, 4.9cqw); letter-spacing: .01em; }
-.lg-card .lg-frame .lg-text.lg-text { padding-left: var(--tpx, 3.6cqw); padding-right: var(--tpx, 3.6cqw); } .lg-card .lg-frame .lg-name { padding-left: 2.6cqw; padding-right: 2.6cqw; }

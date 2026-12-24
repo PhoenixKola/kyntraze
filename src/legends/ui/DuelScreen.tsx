@@ -1,4 +1,4 @@
-/** The duel: one Phaser canvas for the holograms between two layers of real HTML (the cards on the table below, every control and number above). */
+/** The duel: one Phaser canvas for the living cards between two layers of real HTML (the slots on the table below, every control and number above). */
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
@@ -23,6 +23,7 @@ import { OnlineBar, OnlineResult } from './OnlineHud';
 import { Dialog, Ic, Medal, lgArt } from './Kit';
 import { Aim, History, Medallion, RoundAction, TurnButton, faceOf, tableArt, tableOf, type TurnMode } from './TablePieces';
 import { arrow, dropCard, fan, type Pt } from './tableMath';
+import { FormReveal } from '../../ui/FormReveal';
 import { BOSSES } from '../adventure/data';
 import type { OnlineSession } from '../net/session';
 
@@ -68,6 +69,7 @@ export function DuelScreen({
     [conceding, setConceding] = useState(false),
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
+    [risen, setRisen] = useState<[string | null, string | null]>([null, null]),
     [banner, setBanner] = useState<{ key: number; title: string; sub: string } | null>(null);
   const [held, setHeld] = useState<Pick<Grab, 'kind' | 'iid'> | null>(null),
     grab = useRef<Grab | null>(null),
@@ -80,17 +82,21 @@ export function DuelScreen({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    const mine = deckCards(ctl.deck).filter(c => CARD[c].actor);
+    const mine = deckCards(ctl.deck).filter(c => CARD[c].actor),
+      sharp = Math.min(2, Math.max(1, Math.ceil(((el.clientWidth * window.devicePixelRatio) / SW) * 4) / 4)),
+      scene = new LegendsScene(ctl, [...new Set(mine)]);
+    scene.onTable = up => setRisen(was => (was[0] === up[0] && was[1] === up[1] ? was : up));
     const game = makeGame({
       type: Phaser.AUTO,
       parent: el,
-      width: SW,
-      height: SH,
+      width: SW * sharp,
+      height: SH * sharp,
       transparent: true,
       pixelArt: false,
       antialias: true,
+      render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
       scale: { mode: Phaser.Scale.FIT },
-      scene: [new LegendsScene(ctl, [...new Set(mine)])],
+      scene: [scene],
       input: { keyboard: false, gamepad: false, mouse: false, touch: false },
       audio: { noAudio: true },
       banner: false,
@@ -549,6 +555,7 @@ export function DuelScreen({
   return (
     <main
       ref={root}
+      style={{ '--fr-z': 70 } as CSSProperties}
       className={`lg-duel ${ctl.settings.reduced ? 'calm' : ''}`}
       data-testid="lg-duel"
       data-phase={view.phase}
@@ -569,6 +576,10 @@ export function DuelScreen({
           data-arena={arena}
           style={{ backgroundImage: `url(${tableArt(arena)})` }}
         />
+        {([THEM, YOU] as Side[]).map(side => {
+          const hero = risen[side];
+          return <div key={side} className={`lg-arena up ${side === YOU ? 'you' : 'them'} ${hero ? 'on' : ''} ${risen[1 - side] ? 'half' : ''}`} aria-hidden="true" data-testid={`lg-risen-${side}`} data-hero={hero ?? ''} style={{ backgroundImage: `url(${tableArt(`${tableOf(hero ?? (side === YOU ? ctl.deck.heroes[0] : (foeHero ?? 'kai')))}_up`)})` }} />;
+        })}
         <div className="lg-ambient" aria-hidden="true">
           <i className="mist a" />
           <i className="mist b" />
@@ -591,11 +602,6 @@ export function DuelScreen({
                   className={`lg-lay ${side === YOU ? 'you' : 'them'} ${x ? 'filled' : 'empty'}`}
                   style={box(at.x, at.y, CARD_W * at.scale, CARD_H * at.scale)}
                 >
-                  {x && (
-                    <span key={x.def} className={`lg-laid ${CARD[x.card].allegiance} ${x.exhausted ? 'tapped' : ''}`}>
-                      <CardArt card={x.def} />
-                    </span>
-                  )}
                   {!x && shown.players[side].fused?.slot === slot && (
                     <span className={`lg-laid held ${CARD[shown.players[side].fused!.card].allegiance}`}>
                       <CardArt card={shown.players[side].fused!.card} />
@@ -632,7 +638,7 @@ export function DuelScreen({
             );
           })}
         </div>
-        <div className="lg-canvas" ref={host} aria-label="Holographic duel arena" />
+        <div className="lg-canvas" ref={host} aria-label="Duel table" />
         {/* everything you can touch or must read */}
         <div className="lg-over">
           {Array.from({ length: shown.players[THEM].handCount }, (_, i) => {
@@ -658,9 +664,11 @@ export function DuelScreen({
               const a = units.find(x => x.iid === l.attacker),
                 b = units.find(x => x.iid === l.blocker);
               if (!a) return null;
-              const from = chest(a),
+              // arrows run between the cards, never over their pictures
+              const edge = (x: SnapUnit): Pt => ({ x: cardAt(x.owner, x.slot).x, y: x.owner === YOU ? 352 : 298 }),
+                from = edge(a),
                 c = coreAt((1 - a.owner) as Side);
-              return <path key={l.attacker} className={`${b ? 'blocked' : 'open'} ${a.owner === YOU ? 'you' : 'them'}`} d={b ? arrow(from, chest(b), 17, 0.12) : arrow({ x: from.x, y: from.y - 40 }, { x: c.x + 66, y: c.y + (a.owner === YOU ? 22 : -22) }, 12)} />;
+              return <path key={l.attacker} className={`${b ? 'blocked' : 'open'} ${a.owner === YOU ? 'you' : 'them'}`} d={b ? arrow(from, edge(b), Math.abs(from.x - edge(b).x) > 60 ? 9 : 17, 0.05) : arrow({ x: from.x, y: from.y - 6 }, { x: c.x + 70, y: c.y + (a.owner === YOU ? 26 : -26) }, 9)} />;
             })}
           </svg>
           {([0, 1] as Side[]).map(side => {
@@ -767,11 +775,11 @@ export function DuelScreen({
               .filter(Boolean)
               .join(' ');
             return (
-              <div key={x.iid}>
+              <div key={x.iid} className="lg-u away" data-iid={x.iid}>
                 <button
                   type="button"
                   className={`lg-unit ${cls}`}
-                  style={{ left: u(at.x - 62 * s), top: u(at.y - 104 * s), width: u(124 * s), height: u(170 * s) }}
+                  style={box(at.x, at.y, (CARD_W + 4) * s, (CARD_H + 4) * s)}
                   onPointerDown={x.owner === YOU ? take('unit', x.iid) : undefined}
                   data-drop={ref}
                   onClick={() => pickUnit(x)}
@@ -849,13 +857,14 @@ export function DuelScreen({
                       </i>
                     )}
                   </span>
-                  <b className={`lg-hp ${x.health < x.maxHealth ? 'hurt' : ''}`} data-testid={`lg-hp-${x.owner}-${x.slot}`}>
-                    {x.health}
+                  <b className={`lg-hp ${x.health < x.maxHealth ? 'hurt' : ''} ${tag?.hurt ? 'will' : ''}`} data-testid={`lg-hp-${x.owner}-${x.slot}`} data-after={tag?.hurt ? Math.max(0, x.health - tag.hurt) : undefined}>
+                    <span key={x.health}>{Math.max(0, x.health)}</span>
                   </b>
                 </span>
                 {tag && (
-                  <span className={`lg-tag ${tag.falls ? 'falls' : ''}`} style={box(at.x, at.y - 34 * s, 78, 34)}>
-                    {tag.falls ? `✖ −${tag.hurt}` : `−${tag.hurt}`}
+                  <span className={`lg-tag ${tag.falls ? 'falls' : tag.hurt ? '' : 'safe'}`} style={box(at.x, at.y, CARD_W * s, CARD_H * s)} title={tag.falls ? 'Will be destroyed' : tag.hurt ? `Will lose ${tag.hurt} health` : 'Takes no damage'}>
+                    {tag.falls && <img src={tableArt('tb_skull')} alt="" draggable={false} />}
+                    <em>{tag.hurt ? `−${tag.hurt}` : '0'}</em>
                   </span>
                 )}
               </div>
@@ -1318,6 +1327,7 @@ export function DuelScreen({
           )}
         </div>
       </div>
+      <FormReveal />
     </main>
   );
 }

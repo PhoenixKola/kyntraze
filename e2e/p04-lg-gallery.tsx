@@ -5,6 +5,9 @@ import { CardFace } from '../src/legends/ui/Card';
 import '../src/legends/lgfx.css';
 import '../src/legends/legends.css';
 import '../src/legends/lgui.css';
+import '../src/ui/fonts.css';
+import '../src/ui/tokens.css';
+import '../src/ui/themes.css';
 
 export function mount(el: HTMLElement, widths: number[], ids?: string[]) {
   const all = ids ?? Object.keys(CARD);

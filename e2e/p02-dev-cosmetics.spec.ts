@@ -11,7 +11,7 @@ async function grown(page: Page) {
     localStorage.setItem('kyntraze-bonds-v1-qa', JSON.stringify({ v: 1, c, ledger: [], imported: [], seen: { intro: true } }));
   }, COMP);
   const sheets: string[] = [], bad: string[] = [], e: string[] = [];
-  page.on('response', r => { const u = r.url(), ct = r.headers()['content-type'] ?? ''; if (/art\/fam\/[a-z]+_s[23]_f\d\.webp/.test(u)) (ct.startsWith('image/') || r.status() === 304 ? sheets : bad).push(u.replace(/^.*art\/fam\//, '')); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); });
+  page.on('response', r => { const u = r.url(), ct = r.headers()['content-type'] ?? ''; if (/art\/(fam\/[a-z]+_s[23]_f\d|legends\/living\/[a-z]+_beast_s[23])\.webp/.test(u)) (ct.startsWith('image/') || r.status() === 304 ? sheets : bad).push(u.replace(/^.*art\/(fam|legends\/living)\//, '')); if (r.status() >= 400) bad.push(`${r.status()} ${u}`); });
   page.on('pageerror', x => e.push(String(x).slice(0, 300))); page.on('console', m => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) e.push(m.text().slice(0, 300)); });
   return { sheets, bad, e };
 }
@@ -24,7 +24,7 @@ test('Tactics: the party\'s familiar is drawn in its chosen Stage III body in a 
   report('cosmetic-tactics.json', g); expect(g.sheets.some(s => s.startsWith('dragon_s3'))).toBe(true); expect(g.bad).toEqual([]); expect(g.e).toEqual([]);
 });
 
-test('Legends: the familiar card\'s hologram is drawn in its chosen Stage III body; the card itself is unchanged', async ({ page }) => {
+test('Legends: the familiar\'s card on the table shows its chosen Stage III body', async ({ page }) => {
   test.setTimeout(240_000); const g = await grown(page);
   await page.goto('/?unlock=all&qa=1&seed=11'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-showcase').check(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
   await page.waitForTimeout(700); await page.getByTestId('lg-mulligan-ok').click();
@@ -35,7 +35,7 @@ test('Legends: the familiar card\'s hologram is drawn in its chosen Stage III bo
     await page.getByTestId('lg-pass').click();
   }
   await ready(); await page.waitForTimeout(1200); await shot(page, 'legends');
-  report('cosmetic-legends.json', g); expect(g.sheets.some(s => s.startsWith('dragon_s3'))).toBe(true); expect(g.bad).toEqual([]); expect(g.e).toEqual([]);
+  report('cosmetic-legends.json', g); expect(g.sheets.some(s => s.startsWith('kai_beast_s3'))).toBe(true); expect(g.bad).toEqual([]); expect(g.e).toEqual([]);
 });
 
 test('Convergence: a bought companion unit is drawn in its chosen Stage III body on the board', async ({ page }) => {

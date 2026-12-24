@@ -686,3 +686,143 @@ Prompt:
 Single 2D game sprite asset in chunky, crisp PIXEL ART: hard square pixels, dark outline, limited palette, bold readable silhouette, no blur, no soft glow, no anti-aliased haze. A grand golden SUNBURST THRONE HALO seen from the front as a flat circle: a thick mechanical ring with an empty centre and sixteen long alternating blade rays pointing outward, engraved, regal. Rich gold, white gold highlights, dark bronze shadow. One object only, complete, centred, with empty margin on all sides. Background: one perfectly flat pure green colour #00FF00, no shadow, no gradient, no green on the object. No character, no body, no text.
 ```
 
+## 2026-12-24T09:29:23.161Z - soraod-hero.png
+
+- File: soraod-hero.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-92da-7a21-bc67-e1928c5fab33
+- Reference images: sora_od.png, sora_top.png
+- Seconds: 44
+
+Prompt:
+
+```text
+Premium anime key-art illustration for a fantasy action game, landscape 3:2. The SAME character as in the two reference pictures (the first shows the exact fused costume and mood, the second the exact face and drawing style): keep the face, hair shape and colours, outfit and body type. He rises with both arms swept open like wings, pearl white and lilac feathers growing from the shoulders, collar and forearms, lilac hair floating, serene glowing eyes. Rim light in pearl pink and pale cyan. Dramatic low camera angle with strong foreshortening, figure large in frame from the thighs up, head fully inside the picture with clear space above the hair, body slightly right of centre. Painted cel shading, razor sharp ink outlines, intense rim light. The character ONLY: no flames, no aura, no glow haze, no particles, no separate animal, no floor. Background: one perfectly flat pure green colour #00FF00 filling every empty area, with clean hard edges against the character and no green on the character. No text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:23.906Z - kaiod-hero.png
+
+- File: kaiod-hero.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-7bcc-7971-bc03-eac89d4bfa1e
+- Reference images: kai_od.png, kai_top.png
+- Seconds: 50.7
+
+Prompt:
+
+```text
+Premium anime key-art illustration for a fantasy action game, landscape 3:2. The SAME character as in the two reference pictures (the first shows the exact fused costume and mood, the second the exact face and drawing style): keep the face, hair shape and colours, outfit and body type. He roars with calm fury, both hands cupped together in front of the chest around a small solid golden orb, silver white dragon scales growing along his forearms and shoulders, spiked silver hair blown straight up, golden eyes. Rim light in brilliant gold. Dramatic low camera angle with strong foreshortening, figure large in frame from the thighs up, head fully inside the picture with clear space above the hair, body slightly right of centre. Painted cel shading, razor sharp ink outlines, intense rim light. The character ONLY: no flames, no aura, no glow haze, no particles, no separate animal, no floor. Background: one perfectly flat pure green colour #00FF00 filling every empty area, with clean hard edges against the character and no green on the character. No text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:24.203Z - astraod-hero.png
+
+- File: astraod-hero.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-aa84-7472-95e7-eb3b7f799417
+- Reference images: astra_od.png, astra_top.png
+- Seconds: 38.9
+
+Prompt:
+
+```text
+Premium anime key-art illustration for a fantasy action game, landscape 3:2. The SAME character as in the two reference pictures (the first shows the exact fused costume and mood, the second the exact face and drawing style): keep the face, hair shape and colours, outfit and body type. She looks down with royal calm, one palm raised with a small solid black sphere ringed in gold floating above it, a golden crescent crown, white and gold dragon feather plates on her shoulders, long flowing golden hair. Rim light in warm gold. Dramatic low camera angle with strong foreshortening, figure large in frame from the thighs up, head fully inside the picture with clear space above the hair, body slightly right of centre. Painted cel shading, razor sharp ink outlines, intense rim light. The character ONLY: no flames, no aura, no glow haze, no particles, no separate animal, no floor. Background: one perfectly flat pure green colour #00FF00 filling every empty area, with clean hard edges against the character and no green on the character. No text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:24.292Z - soraod-back.png
+
+- File: soraod-back.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-96e1-71a2-b8ac-c4a2b4dc40e1
+- Reference images: sora_od.png
+- Seconds: 44.1
+
+Prompt:
+
+```text
+Premium anime key-art BACKGROUND painting for a fantasy action game, landscape 3:2, matching the mood, colours and painting style of the reference picture but WITHOUT any person. An immense phoenix of pearl and lilac light spreads its wings across a twilight sky, trails of cyan and pink feathers, floating marble arches, a setting sun. Huge scale, extreme energy, strong diagonal motion lines converging on a point slightly right of centre, the centre right area bright so a figure can stand in front of it, edges falling into deep darkness. No people, no human figure, no text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:24.674Z - renod-hero.png
+
+- File: renod-hero.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-8745-7da0-bb62-c52f0b11eb1d
+- Reference images: ren_od.png, ren_top.png
+- Seconds: 48.5
+
+Prompt:
+
+```text
+Premium anime key-art illustration for a fantasy action game, landscape 3:2. The SAME character as in the two reference pictures (the first shows the exact fused costume and mood, the second the exact face and drawing style): keep the face, hair shape and colours, outfit and body type. He lunges forward with one clawed hand reaching at the viewer, a carved red and gold fox mask pushed over the upper half of his face with burning eyes showing through, long mane swept back with ember red tips, fur at the collar. Rim light in burning red orange. Dramatic low camera angle with strong foreshortening, figure large in frame from the thighs up, head fully inside the picture with clear space above the hair, body slightly right of centre. Painted cel shading, razor sharp ink outlines, intense rim light. The character ONLY: no flames, no aura, no glow haze, no particles, no separate animal, no floor. Background: one perfectly flat pure green colour #00FF00 filling every empty area, with clean hard edges against the character and no green on the character. No text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:25.874Z - kaiod-back.png
+
+- File: kaiod-back.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-7fa1-7650-b350-3e23736155f6
+- Reference images: kai_od.png
+- Seconds: 51.7
+
+Prompt:
+
+```text
+Premium anime key-art BACKGROUND painting for a fantasy action game, landscape 3:2, matching the mood, colours and painting style of the reference picture but WITHOUT any person. A colossal silver and gold celestial dragon coils around a blazing white-gold sun that bursts through a shattered sky, floating ruins, golden light rays and silver clouds. Huge scale, extreme energy, strong diagonal motion lines converging on a point slightly right of centre, the centre right area bright so a figure can stand in front of it, edges falling into deep darkness. No people, no human figure, no text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:27.398Z - vexod-hero.png
+
+- File: vexod-hero.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-9eb5-7350-b8ef-f66b3087280a
+- Reference images: vex_od.png, vex_top.png
+- Seconds: 45.2
+
+Prompt:
+
+```text
+Premium anime key-art illustration for a fantasy action game, landscape 3:2. The SAME character as in the two reference pictures (the first shows the exact fused costume and mood, the second the exact face and drawing style): keep the face, hair shape and colours, outfit and body type. He strides forward, head low, enormous black and violet armoured claw gauntlets on both hands with one claw reaching at the viewer, a horned dark mantle and high scarf, pale hair, violet glowing eyes. Rim light in deep violet. Dramatic low camera angle with strong foreshortening, figure large in frame from the thighs up, head fully inside the picture with clear space above the hair, body slightly right of centre. Painted cel shading, razor sharp ink outlines, intense rim light. The character ONLY: no flames, no aura, no glow haze, no particles, no separate animal, no floor. Background: one perfectly flat pure green colour #00FF00 filling every empty area, with clean hard edges against the character and no green on the character. No text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:28.723Z - renod-back.png
+
+- File: renod-back.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-8b04-7493-9d04-cc267021275a
+- Reference images: ren_od.png
+- Seconds: 51.6
+
+Prompt:
+
+```text
+Premium anime key-art BACKGROUND painting for a fantasy action game, landscape 3:2, matching the mood, colours and painting style of the reference picture but WITHOUT any person. A gigantic nine-tailed fox of black smoke and burning embers opens its jaws under a blood red moon eclipse, volcanic cracks of lava, torn shrine gates, storms of red embers. Huge scale, extreme energy, strong diagonal motion lines converging on a point slightly right of centre, the centre right area bright so a figure can stand in front of it, edges falling into deep darkness. No people, no human figure, no text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:31.588Z - vexod-back.png
+
+- File: vexod-back.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-a2ae-7d03-aa2d-e86f83a644f7
+- Reference images: vex_od.png
+- Seconds: 48.3
+
+Prompt:
+
+```text
+Premium anime key-art BACKGROUND painting for a fantasy action game, landscape 3:2, matching the mood, colours and painting style of the reference picture but WITHOUT any person. A vast circular rift of violet lightning tears open the night, a giant shadow guardian with claws made of darkness leans out of it, broken towers floating upward. Huge scale, extreme energy, strong diagonal motion lines converging on a point slightly right of centre, the centre right area bright so a figure can stand in front of it, edges falling into deep darkness. No people, no human figure, no text, no letters, no logo, no border.
+```
+
+## 2026-12-24T09:29:32.775Z - astraod-back.png
+
+- File: astraod-back.png (1536x1024)
+- Codex: 0.174.0-alpha.17 (model: gpt-6.1-sol)
+- Thread: 01a2a761-ae86-7f03-ae0d-f9ec5edd9511
+- Reference images: astra_od.png
+- Seconds: 46.5
+
+Prompt:
+
+```text
+Premium anime key-art BACKGROUND painting for a fantasy action game, landscape 3:2, matching the mood, colours and painting style of the reference picture but WITHOUT any person. A titanic white and gold feathered sea dragon circles a black hole with a burning golden ring, falling golden stars, bent light, deep teal night. Huge scale, extreme energy, strong diagonal motion lines converging on a point slightly right of centre, the centre right area bright so a figure can stand in front of it, edges falling into deep darkness. No people, no human figure, no text, no letters, no logo, no border.
+```
+

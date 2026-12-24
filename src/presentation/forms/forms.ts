@@ -24,7 +24,19 @@ export const FORMS: Record<FormId, FormDef> = {
 };
 export const formIdOf = (hero: string, stage: number): FormId | null => { const k = `${hero}${stage}`; return stage > 0 && k in FORMS ? (k as FormId) : null; };
 export const formsOf = (hero: string): FormId[] => FORM_IDS.filter(k => FORMS[k].hero === hero);
-export const formArtUrl = (id: FormId, part: 'hero' | 'back' | 'mark') => `/art/forms/${id}-${part}.webp`;
+/** the fusion of a hero's highest form with its companion: painted like a form, but not one a run can reach on its own */
+export const FUSION_IDS = ['kaiod', 'renod', 'soraod', 'vexod', 'astraod'] as const;
+export type FusionId = (typeof FUSION_IDS)[number];
+export type PaintedId = FormId | FusionId;
+export const PAINTED: Record<PaintedId, FormDef> = { ...FORMS,
+  kaiod: f('kai', 'Kai', 0, 3, 'Solar Overdrive', 'Sun and dragon, one heart', '#ffc23a', '#fff8d8', '#2a1602', 0.575, 0.235),
+  renod: f('ren', 'Ren', 0, 3, 'Eclipse Overdrive', 'The fox looks out', '#ff4a1e', '#ffd0a0', '#240402', 0.71, 0.2),
+  soraod: f('sora', 'Sora', 0, 3, 'Eventide Overdrive', 'The phoenix takes the sky', '#d79cff', '#fdf0ff', '#1c0c3c', 0.555, 0.17),
+  vexod: f('vex', 'Vex', 0, 3, 'Void Overdrive', 'The dark has hands', '#9a5cff', '#ecdcff', '#0c0324', 0.64, 0.15),
+  astraod: f('astra', 'Astra', 0, 3, 'Infinite Horizon', 'Nothing falls outside', '#ffcf5a', '#fff8dc', '#0a1a20', 0.59, 0.225),
+};
+export const fusionIdOf = (hero: string): FusionId | null => { const k = `${hero}od`; return k in PAINTED ? (k as FusionId) : null; };
+export const formArtUrl = (id: PaintedId, part: 'hero' | 'back' | 'mark') => `/art/forms/${id}-${part}.webp`;
 export const hex = (c: string) => parseInt(c.slice(1), 16);
 
 /** The reveal on the sim's own frozen clock: the world gathers, the painting owns the screen, and the hero lands on the last of the two sim beats. */

@@ -1,4 +1,4 @@
-/** The duel stage. It decides nothing: it plays the engine's ordered events with the real sprite sheets, and can be told to jump to the final picture at any moment. */
+/** The duel stage. It decides nothing: it plays the engine's ordered events with the living cards, and can be told to jump to the final picture at any moment. */
 import { UI_FONT } from '../../ui/fonts';
 import { famPalette } from '../../content/familiars';
 import { grayKey } from '../../game/render/vexTint';
@@ -8,23 +8,25 @@ import { isPainted, revealOf } from '../../tactics/presentation/choreo';
 import { accentLook, beatKeys, coreKey, type Beat } from '../../presentation/accents';
 import { CARD } from '../content/cards';
 import type { Clash, GameEvent, Side, Snap, SnapUnit } from '../core/types';
-import { Actor, fxFrames, fxImages, mantleKeys, resetFamLooks, sheetsFor } from './Actor';
+import { formIdOf, fusionIdOf } from '../../presentation/forms/forms';
+import { formReveal, warmForms } from '../../ui/revealStore';
+import { CardQuad, LivingCard, cardImages, resetLooks } from './LivingCard';
 import { Cinema } from './cinema';
 import { lgCue, lgDuck, lgStop } from './audio';
 import type { DuelController, Stage } from './controller';
-import { ALLEGIANCE_TINT as TINT, BOSSES, FAMILY_FX, KITS, SHOWPIECES, SHOWS } from './kits';
-import { MID, SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout';
+import { ALLEGIANCE_TINT as TINT, BOSSES, FAMILY_FX, KITS, SHOWPIECES, SHOWS, fxFrames, fxImages } from './kits';
+import { HAND, MID, SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout';
 
 const FONT = UI_FONT;
 type Point = { x: number; y: number };
 const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
-/** the effect art a state draws: its blow, its arrival and its beast */
-const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...mantleKeys(def), ...accentFx(def)]; };
+/** the effect art a state draws: its blow and its arrival */
+const stateFx = (def: string): string[] => { const c = CARD[def]; if (BOSSES[def]) return [BOSSES[def].fx, BOSSES[def].ground]; if (!c.hero || c.actor?.kind !== 'hero') return []; const r = revealOf(c.hero, c.stage ?? 0); return [...(KITS[def] ? [KITS[def].fx] : []), r.burst, r.ground, ...accentFx(def)]; };
 /** the hero's own Phase 03 elements for the beats a champion state plays (contact, heavy blow, cast, gathering, ground, finish) */
 const accentFx = (def: string): string[] => { const c = CARD[def]; return c?.hero ? beatKeys(c.hero, [c.stage ?? 0]) : []; };
 
 export class LegendsScene extends Phaser.Scene implements Stage {
-  readonly actors = new Map<number, Actor>();
+  readonly actors = new Map<number, LivingCard>();
   private loading: Promise<void> = Promise.resolve();
   private readonly pending = new Set<() => void>();
   skipping = false;
@@ -36,24 +38,52 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private fieldSnap: Snap | null = null;
   private clock = 0;
   private wanted = 0;
-  /** one-off staging pieces that must vanish if a sequence is skipped */ readonly props = new Set<Phaser.GameObjects.GameObject>();
+  /** one-off staging pieces that must vanish if a sequence is skipped */ readonly props = new Set<{ destroy(): void }>();
+  /** figures that have stepped out of their cards */ private readonly quads = new Set<CardQuad>();
+  private point: Point | null = null;
+  private readonly painted = new Set<string>();
+  /** told whenever a side's champion stands awakened, so the table can take its colours */ onTable: ((up: [string | null, string | null]) => void) | null = null;
+  /** canvas pixels per stage unit */ res = 1;
   constructor(
     private readonly ctl: DuelController,
     private readonly preloadCards: string[],
   ) {
     super({ key: 'LegendsDuel' });
-    resetFamLooks();
+    resetLooks();
   }
   create() {
     // Phaser's ADD scales what is already there by its alpha. This canvas is see-through, so overlapping lights erased each other everywhere but on top of a figure.
     if (this.renderer instanceof Phaser.Renderer.WebGL.WebGLRenderer) this.renderer.blendModes[Phaser.BlendModes.ADD].func = [1, 1, 0, 1];
-    const g = this.make.graphics({}, false);
-    for (let i = 0; i < 60; i++) {
-      const k = i / 59;
-      g.fillStyle(0xffffff, 0.75 * k * k).fillRect(24 * (1 - k), i * 2, 128 - 48 * (1 - k), 2);
-    }
-    g.generateTexture('lg-cone', 128, 120);
-    g.destroy();
+    this.res = this.scale.width / SW;
+    this.cameras.main.setZoom(this.res).centerOn(SW / 2, SH / 2);
+    const paint = (key: string, w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) => {
+      if (this.textures.exists(key)) return;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      draw(c.getContext('2d')!);
+      this.textures.addCanvas(key, c);
+    };
+    paint('lg-blank', 128, 128, x => {
+      const r = x.createRadialGradient(64, 50, 4, 64, 64, 90);
+      r.addColorStop(0, '#6a5cb0');
+      r.addColorStop(1, '#0c0a1e');
+      x.fillStyle = r;
+      x.fillRect(0, 0, 128, 128);
+    });
+    // a comet: thin and clear at its tail, round and bright at its head
+    paint('lg-streak', 256, 64, x => {
+      const id = x.createImageData(256, 64);
+      for (let j = 0; j < 64; j++)
+        for (let i = 0; i < 256; i++) {
+          const k = (i + 0.5) / 256,
+            half = 3 + 25 * k ** 1.4,
+            v = (j - 31.5) / half,
+            end = Math.min(1, (1 - k) * 9);
+          id.data.set([255, 255, 255, Math.round(255 * k ** 1.3 * end * Math.exp(-v * v * 2.6))], (j * 256 + i) * 4);
+        }
+      x.putImageData(id, 0, 0);
+    });
     if (!this.textures.exists('lg-glow')) {
       const c = document.createElement('canvas');
       c.width = c.height = 256;
@@ -84,7 +114,14 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       .setDepth(0.5)
       .setAlpha(0.1);
     this.heart.setDisplaySize(420 * a0.scale, 150 * a0.scale);
+    const track = (e: PointerEvent) => {
+      const r = this.game.canvas?.getBoundingClientRect();
+      this.point = r?.width && e.pointerType !== 'touch' ? { x: ((e.clientX - r.left) / r.width) * SW, y: ((e.clientY - r.top) / r.height) * SH } : null;
+    };
+    window.addEventListener('pointermove', track, { passive: true });
     const gone = () => {
+      window.removeEventListener('pointermove', track);
+      formReveal.clear();
       this.dead = true;
       this.flush();
       lgStop();
@@ -92,6 +129,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, gone);
     this.events.once(Phaser.Scenes.Events.DESTROY, gone);
+    for (const c of this.preloadCards) if (CARD[c].kind === 'champion') warmForms(CARD[c].hero!, true);
     void Promise.all(this.preloadCards.map(c => this.need(c, 0))).then(() => {
       if (!this.dead) this.ctl.attach(this);
     });
@@ -119,7 +157,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.clock += dt;
     const still = this.ctl.settings.reduced;
     this.heart?.setAlpha(still ? 0.09 : 0.08 + 0.035 * Math.sin(this.clock / 1400));
-    for (const a of this.actors.values()) a.update(dt, still);
+    for (const a of this.actors.values()) {
+      a.update(dt, still, this.point);
+      this.follow(a);
+    }
+    for (const q of this.quads) {
+      q.clock += dt;
+      q.life = still ? 0 : 1;
+      q.draw();
+    }
     if (!still && (this.mote += dt) > 420) {
       this.mote = 0;
       this.fieldSnap?.players.forEach((p, i) => {
@@ -160,6 +206,25 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     });
   }
 
+  private readonly followed = new Map<number, { key: string; el: HTMLElement }>();
+  /** the numbers printed under a unit stay with its card, and wait out of sight while it is away from its place */
+  private follow(a: LivingCard) {
+    const dx = a.x - a.home.x,
+      dy = a.y - a.home.y,
+      here = !a.dead && a.gone === 0 && a.alpha > 0.9 && a.frame === 1 && a.size < 1.3 && Math.abs(a.yaw) < 0.9 && Math.hypot(dx, dy) < 34,
+      key = here ? `${Math.round(dx * 2) / 2},${Math.round(dy * 2) / 2}` : 'away';
+    const was = this.followed.get(a.iid);
+    if (was?.key === key && was.el.isConnected) return;
+    const el = this.game.canvas?.closest('.lg-stage')?.querySelector<HTMLElement>(`[data-iid="${a.iid}"]`);
+    if (!el) return;
+    this.followed.set(a.iid, { key, el });
+    el.classList.toggle('away', !here);
+    if (here) {
+      el.style.setProperty('--mx', String(dx));
+      el.style.setProperty('--my', String(dy));
+    }
+  }
+
   get gone() {
     return this.dead;
   }
@@ -172,19 +237,18 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.loading = this.loading
       .then(async () => {
         if (this.dead) return;
-        const sheets = (await sheetsFor(def, side)).filter(s => !this.textures.exists(s[0])),
+        const cards = cardImages(def, side).filter(([k]) => !this.textures.exists(k)),
           images = fxImages([...stateFx(def), ...extraFx]).filter(([k]) => !this.textures.exists(k));
-        if (this.dead || (!sheets.length && !images.length)) return;
+        if (!cards.length && !images.length) return;
         await new Promise<void>(res => {
-          for (const [key, url, w, h, end] of sheets) this.load.spritesheet(key, url, { frameWidth: w, frameHeight: h, endFrame: end });
-          for (const [key, url] of images) this.load.image(key, url);
+          for (const [key, url] of [...cards, ...images]) this.load.image(key, url);
           this.load.once(Phaser.Loader.Events.COMPLETE, () => res());
           this.load.start();
         });
         for (const [key] of images) if (!isPainted(key.slice('lg-fx-'.length).split('#')[0])) this.keyOut(key);
       })
       .catch(e => {
-        console.warn('[legends] hologram unavailable', def, e);
+        console.warn('[legends] card art unavailable', def, e);
       });
     return this.loading;
   }
@@ -216,8 +280,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.textures.remove(key);
     this.textures.addCanvas(key, c);
   }
-  private async actor(u: { iid: number; def: string; owner: Side; slot: number }): Promise<Actor | null> {
-    const same = (a?: Actor) => a && a.card === u.def && a.side === u.owner && a.slot === u.slot;
+  private async actor(u: { iid: number; def: string; owner: Side; slot: number }): Promise<LivingCard | null> {
+    const same = (a?: LivingCard) => a && a.card === u.def && a.side === u.owner && a.slot === u.slot;
     const have = this.actors.get(u.iid);
     if (same(have)) return have!;
     await this.need(u.def, u.owner);
@@ -225,11 +289,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const again = this.actors.get(u.iid);
     if (same(again)) return again!;
     again?.destroy();
-    const a = new Actor(this, u.iid, u.def, u.owner, u.slot);
+    const a = new LivingCard(this, u.iid, u.def, u.owner, u.slot);
     this.actors.set(u.iid, a);
+    this.followed.delete(u.iid);
     return a;
   }
-  private dress(a: Actor, u: SnapUnit) {
+  private dress(a: LivingCard, u: SnapUnit) {
     a.exhausted = u.exhausted;
     a.barrier = !!u.keywords.barrier;
     a.ward = !!u.keywords.ward;
@@ -281,6 +346,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   private sweepProps() {
     for (const p of this.props) p.destroy();
     this.props.clear();
+    this.quads.clear();
     this.fronts = 0;
     this.stand();
   }
@@ -290,12 +356,17 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.fronts = Math.max(0, this.fronts + (on ? 1 : -1));
     this.stand();
   }
+  /** while blows are thrown the page clears its arrows and outlines off the table */
+  private fighting(on: boolean) {
+    this.game.canvas?.closest('.lg-stage')?.classList.toggle('fight', on);
+  }
   private stand() {
     this.game.canvas?.parentElement?.classList.toggle('front', this.fronts > 0);
   }
   skip() {
     this.skipping = true;
     lgStop();
+    formReveal.clear();
     for (const t of this.tweens?.getTweens() ?? []) t.complete();
     this.flush();
     this.sweepProps();
@@ -318,7 +389,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   number(at: Point, text: string, color: string, size = 34) {
     if (this.skipping) return;
     const t = this.add
-      .text(at.x, at.y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold', color, stroke: '#130a05', strokeThickness: 6 })
+      .text(at.x, at.y, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: 'bold', color, stroke: '#130a05', strokeThickness: 6, resolution: this.res })
       .setOrigin(0.5)
       .setDepth(90)
       .setScale(1.5);
@@ -410,17 +481,126 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     g.setDisplaySize(size, size * 0.8);
     this.fade(g, { scaleX: g.scaleX * 1.3, scaleY: g.scaleY * 1.3, alpha: 0 }, ms);
   }
-  /** the struck body: lit from inside and pushed back by the weight of the blow (0..1) */
-  react(who: Actor, weight: number, colour = 0xffffff) {
+  /** a figure steps out of its card: the same painting without the frame, moved on its own */
+  private spirit(a: LivingCard, o: Partial<CardQuad> = {}): CardQuad {
+    const q = new CardQuad(this, a.def, a.side, a.scale, a.iid);
+    Object.assign(q, { x: a.x, y: a.y, size: a.size, angle: a.angle, pop: a.pop, popX: a.popX, popY: a.popY, clock: a.clock, frame: 0 }, o);
+    q.depth(82).draw();
+    this.quads.add(q);
+    this.props.add(q);
+    return q;
+  }
+  private dismiss(q: CardQuad) {
+    this.quads.delete(q);
+    this.props.delete(q);
+    q.destroy();
+  }
+  /** coloured echoes of a moving figure, left behind while it flies */
+  private echoes(q: CardQuad, a: LivingCard, tint: number, every = 26) {
+    const c: [number, number, number] = [((tint >> 16) & 255) / 255, ((tint >> 8) & 255) / 255, (tint & 255) / 255];
+    return this.time.addEvent({
+      delay: every,
+      loop: true,
+      callback: () => {
+        if (!q.active || this.skipping || this.reduced || this.quads.size > 9) return;
+        const e = this.spirit(a, { x: q.x, y: q.y, size: q.size, angle: q.angle, yaw: q.yaw, pitch: q.pitch, pop: q.pop, frame: 0, flat: [...c, 0.72], alpha: 0.5 });
+        e.depth(80);
+        void this.tw(e, { alpha: 0, size: e.size * 0.94 }, 240, 'Quad.easeOut').then(() => this.dismiss(e));
+      },
+    });
+  }
+  /** a comet of light along the path of a charge */
+  private streak(from: Point, to: Point, tint: number, w: number, ms = 360) {
     if (this.skipping) return;
-    const k = Math.max(0, Math.min(1, weight)),
-      away = who.side === 0 ? -1 : 1,
-      d = (8 + 20 * k) * who.home.scale,
-      x0 = who.spr.x;
-    who.hit(0.45 + 0.45 * k, colour);
-    who.frame('hurt');
-    if (who.hero) who.clip('Hurt', 1.2);
-    void this.tw(who.spr, { x: x0 + away * d }, 60 + 30 * k, 'Quad.easeOut').then(() => this.tw(who.spr, { x: x0 }, 160 + 90 * k, 'Back.easeOut'));
+    const d = Math.hypot(to.x - from.x, to.y - from.y),
+      turn = Math.atan2(to.y - from.y, to.x - from.x);
+    for (const [c, k, al] of [
+      [tint, 1, 0.9],
+      [0xffffff, 0.34, 0.9],
+    ] as const) {
+      const s = this.add.image(to.x, to.y, 'lg-streak').setOrigin(0.96, 0.5).setRotation(turn).setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(79).setAlpha(al);
+      s.setDisplaySize(d + 30, w * k);
+      this.fade(s, { alpha: 0, scaleY: s.scaleY * 0.2 }, ms);
+    }
+  }
+  /** the moment two cards meet: a white star, sparks thrown along the blow, a ring and a push of light */
+  private impact(at: Point, dir: Point, tint: number, power = 1) {
+    if (this.skipping) return;
+    this.bloom(at, tint, 260 * power, 380, 0.75);
+    for (const [c, w, r] of [
+      [0xffffff, 150, 0.2],
+      [tint, 230, 0.95],
+    ] as const) {
+      for (let i = 0; i < 2; i++) {
+        const s = this.add.image(at.x, at.y, 'lg-orb').setTint(c).setBlendMode(Phaser.BlendModes.ADD).setDepth(89).setRotation(r + (i * Math.PI) / 2);
+        s.setDisplaySize(w * power, 12 * power);
+        this.fade(s, { scaleX: s.scaleX * 1.7, scaleY: 0, alpha: 0 }, 260);
+      }
+    }
+    const n = this.reduced ? 5 : Math.round(15 * power),
+      base = Math.atan2(dir.y, dir.x);
+    for (let i = 0; i < n; i++) {
+      const turn = base + (((i * 0.618) % 1) - 0.5) * (i % 4 ? 1.9 : 6.2),
+        far = (70 + ((i * 47) % 90)) * power,
+        s = this.add.image(at.x, at.y, 'lg-streak').setOrigin(0.9, 0.5).setRotation(turn).setTint(i % 3 ? tint : 0xfff4d8).setBlendMode(Phaser.BlendModes.ADD).setDepth(88);
+      s.setDisplaySize(30 + ((i * 13) % 34), 7 + (i % 3) * 3);
+      this.fade(s, { x: at.x + Math.cos(turn) * far, y: at.y + Math.sin(turn) * far + 14, alpha: 0, scaleX: s.scaleX * 0.4 }, 300 + ((i * 29) % 240));
+    }
+    this.ring(at, tint, 120 * power, 120 * power);
+  }
+  /** a card meets the table: a flat ring runs out and dust rolls to both sides */
+  private land(a: LivingCard, tint: number, power = 1) {
+    if (this.skipping) return;
+    const at = { x: a.home.x, y: a.home.y + 58 * a.home.scale },
+      s = a.home.scale * power;
+    for (let i = 0; i < 2; i++) {
+      const r = this.add.ellipse(at.x, at.y - 20 * s, 130 * s, 60 * s).setStrokeStyle(i ? 2 : 5, i ? 0xffffff : tint, 0.95).setDepth(11).setBlendMode(Phaser.BlendModes.ADD);
+      this.fade(r, { scaleX: 1.9 + i * 0.4, scaleY: 1.9 + i * 0.4, alpha: 0 }, 460 + i * 90);
+    }
+    for (let i = 0; i < (this.reduced ? 4 : 14); i++) {
+      const way = i % 2 ? 1 : -1,
+        d = this.add.image(at.x + way * (30 + ((i * 17) % 34)) * s, at.y - ((i * 11) % 26), 'lg-glow').setTint(i % 3 ? 0xcfc0ae : tint).setDepth(11.5).setAlpha(0.34);
+      d.setDisplaySize(44 * s, 30 * s);
+      this.fade(d, { x: d.x + way * (44 + ((i * 29) % 60)) * s, y: d.y - 10 - ((i * 7) % 20), scaleX: d.scaleX * 2, scaleY: d.scaleY * 2, alpha: 0 }, 520 + ((i * 37) % 260));
+    }
+    this.bloom({ x: a.home.x, y: a.home.y + 20 }, tint, 250 * s, 360, 0.45);
+  }
+  /** the struck card: lit from inside, knocked away along the blow, and swung back into its place */
+  react(who: LivingCard, weight: number, colour = 0xffffff, dir: Point | null = null) {
+    if (this.skipping) return;
+    const k = Math.max(0, Math.min(1, weight));
+    who.hit(0.45 + 0.3 * k, colour);
+    if (who.lift > 0.4) return;
+    const v = dir ?? { x: who.side === 0 ? -0.3 : 0.3, y: who.side === 0 ? 1 : -1 },
+      d = (12 + 22 * k) * who.home.scale;
+    who.busy = true;
+    void this.tw(who, { x: who.home.x + v.x * d, y: who.home.y + v.y * d, yaw: v.x * (0.4 + 0.4 * k), pitch: -v.y * (0.3 + 0.3 * k), angle: v.x * (4 + 7 * k) }, 70, 'Quad.easeOut').then(() => this.rest(who, 300, 'Back.easeOut'));
+  }
+  /** glides a card home, whatever it was doing */
+  private async rest(a: LivingCard, ms = 320, ease = 'Cubic.easeInOut') {
+    if (!a.active || a.dead) return;
+    const f = this.stance(a, this.fieldSnap);
+    await this.tw(a, { x: a.home.x, y: a.home.y + f.y, size: f.size, lift: f.lift, yaw: 0, pitch: 0, angle: 0, pop: 1, popX: 0, popY: 0 }, ms, ease);
+    if (!a.active || a.dead) return;
+    a.figure = a.frame = 1;
+    a.busy = f.lift > 0;
+    a.raise(false);
+  }
+  /** a unit in the current attack stands a step toward the middle */
+  private stance(a: LivingCard, snap: Snap | null) {
+    const on = !!snap?.attack?.lanes.some(l => l.attacker === a.iid || l.blocker === a.iid);
+    return on ? { y: a.side === 0 ? -14 : 14, size: 1.05, lift: 0.3 } : { y: 0, size: 1, lift: 0 };
+  }
+  /** the caster rises out of its frame and gathers itself */
+  private async gather(a: LivingCard, ms = 240) {
+    a.busy = true;
+    a.raise(true);
+    a.hit(0.35, KITS[a.card]?.tint ?? TINT[CARD[a.card].allegiance]);
+    await this.tw(a, { size: 1.14, lift: 0.8, pop: 1.2, popY: 8, y: a.home.y + (a.side === 0 ? -14 : 14), pitch: 0.12 }, ms, 'Back.easeOut');
+  }
+  cheer(a: LivingCard) {
+    if (this.reduced) return;
+    void this.gather(a, 420).then(() => this.rest(a, 700));
   }
   private async bolt(from: Point, to: Point, tint: number, ms = 300) {
     if (this.skipping) return;
@@ -465,13 +645,14 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         color: '#ffffff',
         stroke: colour,
         strokeThickness: 8,
+        resolution: this.res,
       })
       .setOrigin(0.5)
       .setDepth(95)
       .setScale(1.35)
       .setAlpha(0);
     const b = this.add
-      .text(SW / 2, 362, small, { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffe9b8', stroke: '#0a0614', strokeThickness: 5 })
+      .text(SW / 2, 362, small, { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffe9b8', stroke: '#0a0614', strokeThickness: 5, resolution: this.res })
       .setOrigin(0.5)
       .setDepth(95)
       .setAlpha(0);
@@ -494,40 +675,47 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   }
 
   /* ------------------------------------------------------------------ choreography */
-  private async emerge(a: Actor) {
-    const at = a.home,
-      c = cardAt(a.side, a.slot),
-      tint = TINT[CARD[a.card].allegiance];
+  /** A card is thrown from its player's hand and slams onto its slot. */
+  private async emerge(a: LivingCard) {
+    const tint = TINT[CARD[a.card].allegiance],
+      boss = BOSSES[a.card],
+      big = !!boss || a.hero || CARD[a.card].cost >= 5,
+      from = a.side === 0 ? { x: HAND.x, y: 610 } : { x: SW / 2, y: 20 };
     lgCue('summon');
-    a.rise = 0;
     a.busy = true;
-    const light = this.add
-      .image(c.x, c.y + 8, 'lg-cone')
-      .setOrigin(0.5, 1)
-      .setDisplaySize(130 * at.scale, 40)
-      .setTint(tint)
-      .setBlendMode(Phaser.BlendModes.ADD)
-      .setDepth(80)
-      .setAlpha(0.95);
-    this.ring({ x: c.x, y: c.y }, tint, 140 * at.scale, 54 * at.scale);
-    await this.tw(light, { displayHeight: 210 * at.scale }, 260, 'Cubic.easeOut');
-    this.rising({ x: at.x, y: at.y }, tint, 20);
-    await this.tw(a, { rise: 1 }, 520, 'Cubic.easeOut');
-    this.fade(light, { alpha: 0, displayWidth: 20 }, 380);
-    a.idle();
-    this.burst(a.chest, tint, 10, 48);
-    const boss = BOSSES[a.card];
+    a.raise(true);
+    if (this.reduced) {
+      Object.assign(a, { alpha: 0 });
+      await this.tw(a, { alpha: 1 }, 260);
+    } else {
+      Object.assign(a, { x: from.x, y: from.y, size: 0.8, alpha: 1, lift: 1, yaw: a.side === 0 ? 0.5 : Math.PI, angle: a.side === 0 ? -8 : 10 });
+      const hover = { x: a.home.x, y: a.home.y - (a.side === 0 ? 34 : -6) };
+      await this.tw(a, { x: hover.x, y: hover.y, size: big ? 1.75 : 1.45, yaw: 0, angle: 0, pitch: 0.2 }, big ? 460 : 340, 'Cubic.easeOut');
+      if (big) {
+        this.bloom(a.chest, tint, 380, 420, 0.5);
+        void this.tw(a, { pop: 1.14 }, 160);
+        await this.wait(boss ? 380 : 150);
+      }
+      await this.tw(a, { x: a.home.x, y: a.home.y, size: 0.97, lift: 0, pitch: 0, pop: 1 }, 130, 'Cubic.easeIn');
+    }
+    a.raise(false);
+    this.land(a, tint, big ? 1.3 : 1);
+    lgCue('slam', big ? 0.9 : 0.4);
+    this.shake(big ? 0.009 : 0.003, big ? 260 : 120);
+    this.rising(a.foot, tint, big ? 22 : 10);
+    if (a.hero) this.accent(a.card, 'ground', a.foot, 220 * a.home.scale, { ms: 700 });
+    await this.tw(a, { size: 1 }, 140, 'Back.easeOut');
     if (boss) {
       lgCue('boss');
       lgDuck(1200);
-      this.art(boss.ground, { x: at.x, y: at.y + 4 }, boss.size * 1.3 * at.scale, 900, { flat: 0.4, from: 0.3 });
+      this.art(boss.ground, a.foot, boss.size * 1.3 * a.home.scale, 900, { flat: 0.4, from: 0.3 });
       this.shake(0.014, 460);
-      a.frame('windup');
+      a.hit(0.5, boss.tint);
       this.banner(CARD[a.card].name, 'ARRIVES', boss.tint);
       await this.wait(760);
-      a.idle();
     }
-    await this.wait(160);
+    a.busy = false;
+    await this.wait(120);
   }
   /** A champion changes state: the table darkens, the old shape whites out, the new one performs its own arrival under the state's sigil. */
   /** the beast's Overdrive fusion art (spirit wrap closing in, crest behind the champion, flare at its feet); loaded on first use */
@@ -564,85 +752,112 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     put(keys[1][1], at.x, at.y - 8, 190, 400, 900, 54);
     put(keys[2][1], at.x, at.y + 62 * scale, 150, 260, 700, 72, 0.96);
   }
-  private async transform(old: Actor, u: SnapUnit, kind: 'awaken' | 'fuse' | 'revert') {
+  private async transform(old: LivingCard, u: SnapUnit, kind: 'awaken' | 'fuse' | 'revert', after: Snap) {
     const def = CARD[u.def],
-      reveal = revealOf(def.hero!, def.stage ?? 0),
-      tint = TINT[def.allegiance],
-      big = kind !== 'revert',
-      home = old.home;
+      stage = def.stage ?? 0,
+      reveal = revealOf(def.hero!, stage),
+      tint = KITS[u.def]?.tint ?? TINT[def.allegiance],
+      form = kind === 'fuse' ? fusionIdOf(def.hero!) : formIdOf(def.hero!, stage);
     await this.need(u.def, u.owner);
     if (this.dead) return;
-    lgDuck(big ? 1800 : 600);
-    lgCue(kind === 'fuse' ? 'fuse' : big ? 'awaken' : 'summon');
-    const dim = this.add.rectangle(SW / 2, SH / 2, SW, SH, 0x03020a, 0).setDepth(55);
-    this.props.add(dim);
-    old.depth(true);
     old.busy = true;
-    let stage: (() => Promise<void>) | null = null;
-    if (big) {
-      lgCue('summon');
-      void this.tw(dim, { fillAlpha: 0.78 }, 300);
-      stage = this.awakeStage(home, tint);
-      this.art(reveal.ground, { x: home.x, y: home.y + 6 }, 250 * home.scale, 1500, { depth: 56, flat: 0.34, from: 0.2 });
-      for (let i = 0; i < 5; i++) {
-        this.ring({ x: home.x, y: home.y - 60 * home.scale }, tint, 300 - i * 50, 300 - i * 50);
-        await this.wait(130);
-      }
+    if (kind === 'revert' || this.reduced) {
+      const big = kind !== 'revert';
+      lgDuck(600);
+      lgCue(big ? 'awaken' : 'summon');
+      old.hit(0.7, tint);
+      if (big && form && !this.skipping) {
+        formReveal.show(form, 'band', true, 1100 * this.pace);
+        await this.wait(1250);
+      } else await this.tw(old, { yaw: Math.PI / 2 }, 170, 'Quad.easeIn');
+      const a = await this.actor(u);
+      if (!a) return;
+      this.dress(a, u);
+      a.busy = true;
+      a.hit(0.8, tint);
+      if (!big) a.yaw = -Math.PI / 2;
+      this.lift(after);
+      await this.tw(a, { yaw: 0 }, 260, 'Back.easeOut');
+      a.busy = false;
+      return;
     }
-    // the old body lights from inside in the new state's colour (its detail stays), then gives way
-    const shell = [0.42, 0.22].map(a0 => {
-      const sh = this.add
-        .sprite(old.spr.x, old.spr.y, old.spr.texture.key, old.spr.frame.name)
-        .setOrigin(old.spr.originX, old.spr.originY)
-        .setFlipX(old.spr.flipX)
-        .setScale(old.spr.scaleX, old.spr.scaleY)
-        .setTint(tint)
-        .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0)
-        .setDepth(70);
-      sh.tintMode = Phaser.TintModes.ADD;
-      this.props.add(sh);
-      return { sh, a0 };
-    });
-    old.hit(0.6, tint);
-    this.bloom(old.chest, tint, 220 * home.scale, 420, 0.3);
-    await Promise.all(shell.map(({ sh, a0 }) => this.tw(sh, { alpha: a0 }, big ? 240 : 140)));
+    this.front(true);
+    const mid = { x: SW / 2, y: MID + 6 },
+      dim = this.add.rectangle(SW / 2, SH / 2, SW + 80, SH + 80, 0x03020a, 0).setDepth(55);
+    this.props.add(dim);
+    lgDuck(1800);
+    lgCue(kind === 'fuse' ? 'fuse' : 'awaken');
+    // the card leaves its slot, comes to the middle of the table and spins faster and faster under a pillar of light
+    old.raise(true);
+    old.depth(74);
+    void this.tw(dim, { fillAlpha: 0.8 }, 420);
+    this.rising(old.foot, tint, 20);
+    await this.tw(old, { x: mid.x, y: mid.y, size: 1.95 / old.home.scale, lift: 1, pop: 1.08 }, 480, 'Cubic.easeInOut');
+    const close = this.awakeStage({ x: mid.x, y: mid.y + 70, scale: 1 }, tint);
+    lgCue('charge');
+    for (let i = 0; i < 3; i++) this.time.delayedCall(i * 170 * this.pace, () => this.ring(mid, tint, 420 - i * 70, 420 - i * 70));
+    const glow = this.time.addEvent({ delay: 60, loop: true, callback: () => old.active && old.hit(Math.min(0.85, Math.abs(old.yaw) / 11), tint) });
+    await this.tw(old, { yaw: Math.PI * 3, size: 1.6 / old.home.scale }, 760, 'Cubic.easeIn');
+    glow.remove();
+    this.bloom(mid, 0xffffff, 900, 420, 0.9);
+    const first = !this.painted.has(u.def) && this.ctl.settings.speed !== 'fast';
+    this.painted.add(u.def);
+    if (form && !this.skipping) {
+      formReveal.show(form, first ? 'full' : 'band', false, (first ? 1500 : 850) * this.pace);
+      await this.wait(first ? 1420 : 780);
+    }
     const a = await this.actor(u);
-    if (!a) return;
-    this.dress(a, u);
-    a.depth(true);
-    a.busy = true;
-    a.presence = kind === 'fuse' ? 0 : 1;
-    this.rising({ x: a.x, y: a.y }, tint, big ? 64 : 14);
-    if (big) {
-      this.bloom(a.chest, tint, 460 * home.scale, 640, 0.32);
-      a.hit(0.45, tint);
-      this.accent(u.def, 'ground', { x: a.x, y: a.y + 4 }, 300 * home.scale, { ms: 900 });
-      this.accent(u.def, 'finish', a.chest, 260 * home.scale, { ms: 800 });
-      this.burst({ x: a.chest.x, y: a.chest.y }, tint, 44, 160);
-      this.art(reveal.burst, { x: a.chest.x, y: a.chest.y }, 280 * home.scale, 800, { depth: 71 });
-      this.shake(0.011, 420);
-      lgCue('core');
-      this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint);
+    if (!a) {
+      this.front(false);
+      return;
     }
-    for (const { sh } of shell)
-      void this.tw(sh, { alpha: 0, scaleX: sh.scaleX * 1.25, scaleY: sh.scaleY * 1.25 }, 460).then(() => {
-        this.props.delete(sh);
-        sh.destroy();
-      });
-    if (kind === 'fuse') void this.tw(a, { presence: 1 }, 700, 'Back.easeOut');
-    if (kind === 'fuse') void this.fuseArt(def.hero!, { x: a.chest.x, y: a.chest.y }, home.scale, def.stage ?? 0);
-    if (big && a.has('Transform')) {
-      const t = a.clip('Transform', 1.2);
-      await this.wait(Math.min(1300, t.total));
-    } else await this.wait(big ? 900 : 320);
-    if (stage) await stage();
-    await this.tw(dim, { fillAlpha: 0 }, 240);
+    this.dress(a, u);
+    Object.assign(a, { busy: true, x: mid.x, y: mid.y, size: 1.6 / a.home.scale, lift: 1, yaw: -Math.PI, pop: 1 });
+    a.raise(true);
+    a.depth(74);
+    a.hit(1, 0xffffff);
+    lgCue('core');
+    this.shake(0.012, 440);
+    this.burst(mid, tint, 40, 210);
+    this.impact(mid, { x: 0, y: -1 }, tint, 2);
+    this.art(reveal.burst, mid, 380, 800, { depth: 71 });
+    if (kind === 'fuse') void this.fuseArt(def.hero!, mid, 1.5, stage);
+    if (!form) this.banner(def.name, kind === 'fuse' ? 'OVERDRIVE' : 'AWAKENING', tint);
+    // the new form turns to face the table and stands up out of its frame
+    await this.tw(a, { yaw: 0, size: 2.05 / a.home.scale, pop: 1.24, popY: 10 }, 460, 'Back.easeOut');
+    await this.wait(kind === 'fuse' ? 700 : 460);
+    void close();
+    await this.tw(a, { x: a.home.x, y: a.home.y - 20, size: 1.5, pop: 1.12, popY: 4 }, 320, 'Cubic.easeInOut');
+    void this.tw(dim, { fillAlpha: 0 }, 300);
+    await this.tw(a, { y: a.home.y, size: 1, lift: 0, pop: 1, popY: 0 }, 130, 'Cubic.easeIn');
+    a.raise(false);
+    this.land(a, tint, 1.9);
+    this.accent(u.def, 'ground', a.foot, 210 * a.home.scale, { ms: 700 });
+    lgCue('slam');
+    this.shake(0.014, 380);
+    this.wave(a.home, tint);
+    this.lift(after);
+    this.front(false);
+    await this.wait(420);
     this.props.delete(dim);
     dim.destroy();
-    a.idle();
-    a.presence = 1;
-    a.depth();
+    a.busy = false;
+  }
+  /** the ring of light that runs across the whole table as it changes */
+  private wave(at: Point, tint: number) {
+    if (this.skipping || this.reduced) return;
+    for (let i = 0; i < 3; i++) {
+      const r = this.add.ellipse(at.x, at.y, 200, 110).setStrokeStyle(9 - i * 3, i === 2 ? 0xffffff : tint, 0.9).setDepth(10).setBlendMode(Phaser.BlendModes.ADD).setScale(0.3);
+      this.fade(r, { scale: 8 - i, alpha: 0 }, 900 + i * 120);
+    }
+  }
+  /** reports which side's champion stands awakened; the page melts the table into that hero's awakened painting */
+  private lift(snap: Snap) {
+    const up = snap.players.map(p => {
+      const c = p.units.filter((x): x is SnapUnit => !!x && (CARD[x.def].stage ?? 0) > 0 && !!CARD[x.def].hero).sort((x, y) => (CARD[y.def].stage ?? 0) - (CARD[x.def].stage ?? 0))[0];
+      return c ? CARD[c.def].hero! : null;
+    }) as [string | null, string | null];
+    this.onTable?.(up);
   }
   /** Awakening staging: letterbox bars, a light pillar and radiating rays around the champion; the returned closer fades them out. */
   private awakeStage(home: Point & { scale: number }, tint: number): () => Promise<void> {
@@ -690,38 +905,41 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     };
   }
   /** The familiar spirals into its champion's chest. */
-  private async merge(beast: Actor, champion: Actor) {
+  private async merge(beast: LivingCard, champion: LivingCard) {
     const from = { x: beast.x, y: beast.y },
-      s0 = beast.spr.scaleX,
       tint = TINT[CARD[beast.card].allegiance],
       o = { t: 0 };
     lgCue('cast');
-    beast.depth(true);
-    beast.walk();
+    beast.busy = true;
+    beast.raise(true);
+    this.rising(beast.foot, tint, 16);
+    await this.tw(beast, { frame: 0, pop: 1.2, size: 1.1 }, 260);
+    const trail = this.echoes(beast, beast, tint, 40);
     await this.tw(
       o,
       {
         t: 1,
         onUpdate: () => {
-          if (!beast.spr.active) return;
+          if (!beast.active) return;
           const c = champion.chest,
             k = o.t,
             turn = k * Math.PI * 3.4,
             r = (1 - k) * 90;
-          beast.place(from.x + (c.x - from.x) * k + Math.cos(turn) * r, from.y + (c.y - from.y) * k + Math.sin(turn) * r * 0.55);
-          beast.spr.setScale(s0 * (1 - 0.75 * k)).setAlpha(1 - k * k * 0.8);
+          Object.assign(beast, { x: from.x + (c.x - from.x) * k + Math.cos(turn) * r, y: from.y + (c.y - from.y) * k + Math.sin(turn) * r * 0.55, size: 1.1 * (1 - 0.75 * k), alpha: 1 - k * k * 0.8 });
           if (Math.floor(k * 30) % 3 === 0) this.burst({ x: beast.x, y: beast.y }, tint, 3, 18);
         },
       },
       760,
       'Cubic.easeIn',
     );
+    trail.remove();
+    champion.hit(0.9, tint);
     this.burst(champion.chest, tint, 28, 90);
     this.actors.delete(beast.iid);
     beast.destroy();
   }
   /** The familiar re-forms out of its champion and goes back to the held card. */
-  private async reform(u: SnapUnit, champion: Actor | undefined) {
+  private async reform(u: SnapUnit, champion: LivingCard | undefined) {
     const a = await this.actor(u);
     if (!a) return;
     this.dress(a, u);
@@ -729,53 +947,55 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       await this.emerge(a);
       return;
     }
-    const s = a.spr.scaleX,
-      o = { t: 0 },
+    const o = { t: 0 },
       from = champion.chest,
-      to = a.rest,
+      to = a.home,
       tint = TINT[CARD[a.card].allegiance];
     lgCue('summon');
-    a.busy = true;
-    a.depth(true);
+    Object.assign(a, { busy: true, frame: 0, size: 0.2, x: from.x, y: from.y });
+    a.raise(true);
     this.ring(from, tint, 130, 130);
     await this.tw(
       o,
       {
         t: 1,
         onUpdate: () => {
-          if (!a.spr.active) return;
+          if (!a.active) return;
           const k = o.t;
-          a.place(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 70);
-          a.spr.setScale(s * (0.2 + 0.8 * k)).setAlpha(0.3 + 0.65 * k);
+          Object.assign(a, { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k - Math.sin(k * Math.PI) * 70, size: 0.2 + 0.9 * k, alpha: 0.3 + 0.7 * k });
         },
       },
       640,
       'Sine.easeInOut',
     );
-    a.spr.setScale(s).setAlpha(0.95);
-    a.place(to.x, to.y);
-    this.ring({ x: a.home.x, y: a.home.y }, tint, 110, 36);
-    a.idle();
-    a.depth();
+    a.alpha = 1;
+    a.hit(0.7, tint);
+    await this.tw(a, { frame: 1, size: 1 }, 180);
+    this.land(a, tint);
+    a.raise(false);
+    a.busy = false;
   }
-  /** One attacker's lane: approach (or take aim), strike with its real frames, show the result at the blow, return. */
-  private async strike(a: Actor, target: Actor | null, lane: Clash, before: Snap) {
+  /** One attacker's lane. A creature throws its whole card at the target; a champion leaps out of the card; a caster fires from it. */
+  private async strike(a: LivingCard, target: LivingCard | null, lane: Clash, before: Snap) {
     const def = CARD[a.card],
       kit = KITS[a.card],
       tint = kit?.tint ?? TINT[def.allegiance],
       foeSide = (1 - a.side) as Side,
-      dir = a.side === 0 ? 1 : -1;
+      aim = target ? target.chest : coreHit(foeSide),
+      far = Math.hypot(aim.x - a.home.x, aim.y - a.home.y) || 1,
+      way = { x: (aim.x - a.home.x) / far, y: (aim.y - a.home.y) / far },
+      boss = BOSSES[a.card];
     const unit = (id: number) => before.players.flatMap(p => p.units).find(u => u?.iid === id) ?? null;
     const hit = () => {
+      this.impact(aim, way, tint, boss ? 1.6 : a.hero ? 1.35 : target ? 1 : 1.2);
       if (kit) this.art(kit.fx, target ? target.chest : coreHit(foeSide), kit.size * (target ? target.home.scale : 1), 460, { flip: a.side === 1 });
       if (a.hero) {
         const at = target ? target.chest : coreHit(foeSide),
           big = def.kind === 'overdrive' || (def.stage ?? 0) >= 2;
         this.accent(a.card, 'contact', at, 150 * (target ? target.home.scale : 1), { flip: a.side === 1 });
         if (big) this.accent(a.card, 'heavy', at, 210 * (target ? target.home.scale : 1));
-        if (target) this.accent(a.card, 'ground', { x: target.x, y: target.y + 4 }, 170 * target.home.scale);
+        if (target) this.accent(a.card, 'ground', target.foot, 170 * target.home.scale);
       }
-      const boss = BOSSES[a.card];
       if (boss) {
         const at = target ? target.chest : coreHit(foeSide);
         this.art(boss.fx, at, boss.size, 520, { flip: a.side === 1 });
@@ -786,18 +1006,20 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       if (target) {
         const t = unit(target.iid)!,
           back = unit(a.iid)!;
-        const land = (who: Actor, u: SnapUnit, amount: number) => {
+        const land = (who: LivingCard, u: SnapUnit, amount: number, push: Point) => {
           if (amount <= 0) return;
           if (u.keywords.barrier) {
             this.number(who.chest, 'BARRIER', '#ffe08a', 24);
             this.ring(who.chest, 0xffd76a);
             this.cinema.shards(who.chest, 0xffd76a);
             who.barrier = false;
+            this.ctl.wound(who.iid, 0, 0, true);
             return;
           }
           const full = amount + (u.marks.brand ? 1 : 0),
             soaked = Math.min(u.guard, full);
           if (soaked) this.number({ x: who.chest.x, y: who.chest.y + 18 }, `GUARD ${soaked}`, '#e4ecff', 22);
+          this.ctl.wound(who.iid, full - soaked, soaked);
           if (full - soaked <= 0) {
             lgCue('ward');
             return;
@@ -806,10 +1028,10 @@ export class LegendsScene extends Phaser.Scene implements Stage {
             weight = dealt / Math.max(1, u.health);
           this.number({ x: who.chest.x, y: who.chest.y - 16 }, `-${dealt}`, '#ff8a6a', weight >= 1 ? 42 : 34);
           this.burst(who.chest, 0xff7a4a, 10 + Math.round(10 * Math.min(1, weight)));
-          this.react(who, weight, weight >= 1 ? 0xffd070 : 0xffffff);
+          this.react(who, weight, weight >= 1 ? 0xffd070 : 0xffffff, push);
         };
-        land(target, t, lane.toBlocker);
-        land(a, back, lane.toAttacker);
+        land(target, t, lane.toBlocker, way);
+        land(a, back, lane.toAttacker, { x: -way.x, y: -way.y });
         lgCue('hit');
         this.shake(0.005, 160);
       }
@@ -817,10 +1039,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         const core2 = coreHit(foeSide);
         if (target)
           void this.bolt(a.chest, core2, 0xff7a4a, 260).then(() => {
+            this.ctl.woundCore(foeSide, lane.toCore);
             this.number(core2, `-${lane.toCore}`, '#ff6a5a', 46);
             this.burst(core2, 0xff5a3a, 20, 90);
           });
         else {
+          this.ctl.woundCore(foeSide, lane.toCore);
           this.number({ x: core2.x + 30, y: core2.y }, `-${lane.toCore}`, '#ff6a5a', 46);
           this.burst(core2, tint, 22, 96);
           this.ring(core2, tint, 150, 150);
@@ -829,125 +1053,79 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         this.shake(0.009, 280);
       }
     };
-    a.depth(true);
-    // where the blow is thrown from: beside the target, or stepping toward the enemy Core
-    const aim = target ? target.chest : coreHit(foeSide),
-      toward = Math.sign(aim.x - a.home.x) || dir;
-    const spot = target
-      ? { x: target.home.x - dir * 84 * target.home.scale, y: target.home.y + 6 - (a.rest.y < a.home.y ? a.home.y - a.rest.y : 0) }
-      : { x: a.home.x + toward * 60, y: (a.home.y + feetAt(foeSide, 2).y) / 2 + 16 };
-    // it always faces what it strikes: the sheet for that direction first, then the turn
-    const stand = a.ranged ? a.x : spot.x;
-    if (Math.abs(aim.x - stand) > 12) {
-      const way = aim.x < stand ? 'west' : 'east';
-      if (way !== a.facing && a.hero) await this.need(a.card, (way === 'east' ? 0 : 1) as Side);
-      a.face(way);
-    }
-    if (BOSSES[a.card]) {
-      lgCue('charge', 0.7);
-      a.frame('windup');
-      this.ring(a.chest, BOSSES[a.card].tint, 130, 130);
-      await this.wait(280);
-    }
-    if (a.ranged) {
-      lgCue('cast');
-      if (a.hero) {
-        const t = a.clip(a.has(kit.clip) ? kit.clip : 'Beam', 1.25);
-        this.accent(a.card, 'gather', a.chest, 150 * a.home.scale);
-        await this.wait(t.impact);
-        this.accent(a.card, 'cast', { x: a.chest.x + dir * 30, y: a.chest.y }, 120 * a.home.scale, { flip: a.side === 1 });
-        this.beam({ x: a.chest.x + dir * 30, y: a.chest.y }, aim, tint, CARD[a.card].kind === 'overdrive' ? 1.8 : 1);
-      } else {
-        a.frame('windup');
-        this.ring(a.chest, tint, 60, 60);
-        await this.wait(280);
-        a.frame('strike');
-        await this.bolt(a.chest, aim, tint, 300);
-      }
+    a.busy = true;
+    a.raise(true);
+    if (boss) lgCue('charge', 0.7);
+    if (this.reduced) {
+      await this.tw(a, { size: 1.1, lift: 0.5 }, 200);
+      if (a.ranged) this.beam(a.chest, aim, tint);
       hit();
       await this.wait(420);
-    } else {
-      await this.leave(a, spot, 360);
+    } else if (a.ranged) {
+      lgCue('cast');
+      await this.gather(a, boss ? 420 : 260);
+      if (a.hero) this.accent(a.card, 'gather', a.chest, 170 * a.home.scale);
+      else this.ring(a.chest, tint, 90, 90);
+      await this.wait(170);
+      const muzzle = { x: a.chest.x + way.x * 34, y: a.chest.y + way.y * 34 };
+      if (a.hero) this.accent(a.card, 'cast', muzzle, 130 * a.home.scale, { flip: way.x < 0 });
+      void this.tw(a, { popX: way.x * -8, popY: way.y * 10, x: a.home.x - way.x * 14, y: a.home.y - way.y * 14 }, 90, 'Quad.easeOut');
+      if (a.hero) this.beam(muzzle, aim, tint, def.kind === 'overdrive' ? 1.8 : 1.1);
+      else await this.bolt(muzzle, aim, tint, 260);
+      hit();
+      await this.wait(360);
+    } else if (a.hero) {
+      await this.tw(a, { size: 1.12, lift: 0.8, pop: 1.18, popY: 6, x: a.home.x - way.x * 16, y: a.home.y - way.y * 16, angle: -way.x * 5 }, 250, 'Back.easeOut');
+      this.accent(a.card, 'gather', a.chest, 115 * a.home.scale);
+      await this.wait(90);
       lgCue('swing');
-      if (a.hero) {
-        const t = a.clip(kit.clip, 1.05);
-        await this.wait(t.impact);
-        if (!target) this.beam(a.chest, aim, tint);
-        hit();
-        await this.wait(Math.max(260, t.total - t.impact));
-      } else {
-        a.frame('windup');
-        await this.wait(230);
-        a.frame('strike');
-        if (!target) await this.bolt(a.chest, aim, tint, 240);
-        else await this.tw(a.spr, { x: spot.x + dir * 22 }, 80);
-        hit();
-        await this.wait(330);
-      }
+      const q = this.spirit(a),
+        trail = this.echoes(q, a, tint),
+        from = { x: a.x, y: a.y };
+      a.figure = 0;
+      a.hit(0.7, tint);
+      await this.tw(q, { x: aim.x - way.x * 46, y: aim.y - way.y * 46 + 10, size: (def.kind === 'overdrive' ? 1.75 : 1.5) * a.size, angle: way.x * 16 }, 190, 'Cubic.easeIn');
+      trail.remove();
+      this.streak(from, { x: q.x, y: q.y }, tint, 120);
+      hit();
+      await this.tw(q, { x: q.x + way.x * 16, y: q.y + way.y * 16 }, 130, 'Quad.easeOut');
+      void this.tw(q, { alpha: 0, size: q.size * 1.12 }, 190).then(() => this.dismiss(q));
+      await this.wait(130);
+      a.figure = 1;
+      a.hit(0.8, tint);
+    } else {
+      await this.tw(a, { size: 1.18, lift: 1, x: a.home.x - way.x * 30, y: a.home.y - way.y * 30, yaw: -way.x * 0.5, pitch: way.y * 0.35, angle: -way.x * 7 }, boss ? 420 : 230, 'Back.easeOut');
+      if (boss) this.ring(a.chest, boss.tint, 160, 160);
+      lgCue('swing');
+      const trail = this.echoes(a, a, tint, 30),
+        from = { x: a.x, y: a.y };
+      await this.tw(a, { x: aim.x - way.x * 62, y: aim.y - way.y * 62, size: 1.12, yaw: way.x * 0.4, pitch: -way.y * 0.4, angle: way.x * 9 }, 150, 'Cubic.easeIn');
+      trail.remove();
+      this.streak(from, { x: a.x, y: a.y }, tint, 110);
+      hit();
+      await this.wait(80);
+      await this.tw(a, { x: a.x - way.x * 26, y: a.y - way.y * 26, yaw: 0, pitch: 0, angle: way.x * -4 }, 130, 'Quad.easeOut');
     }
-    target?.idle();
-    if (Math.hypot(a.x - a.rest.x, a.y - a.rest.y) > 4) {
-      if (Math.abs(a.rest.x - a.x) > 12) {
-        const back = a.rest.x < a.x ? 'west' : 'east';
-        if (a.hero && back !== a.facing) await this.need(a.card, (back === 'east' ? 0 : 1) as Side);
-        a.face(back);
-      }
-      a.walk();
-      await this.moveTo(a, a.rest, 340);
-    }
-    a.face(a.side === 0 ? 'east' : 'west');
-    a.idle();
-    a.place(a.rest.x, a.rest.y);
-    a.depth();
+    this.fieldSnap = this.fieldSnap && { ...this.fieldSnap, attack: null };
+    await this.rest(a, 340);
   }
-  private async leave(a: Actor, to: Point, ms: number) {
-    a.walk();
-    await this.moveTo(a, to, ms);
-  }
-  private moveTo(a: Actor, to: Point, ms: number) {
-    const o = { x: a.x, y: a.y };
-    return this.tw(
-      o,
-      {
-        x: to.x,
-        y: to.y,
-        onUpdate: () => {
-          if (a.spr.active) a.place(o.x, o.y);
-        },
-      },
-      ms,
-    ).then(() => {
-      if (a.spr.active) a.place(to.x, to.y);
-    });
-  }
-  private async fall(a: Actor) {
+  /** the card burns away from below */
+  private async fall(a: LivingCard) {
+    const tint = TINT[CARD[a.card].allegiance];
     lgCue('death');
-    a.depth(true);
-    if (!a.hero) {
-      a.frame('hurt');
-      await this.wait(180);
-    }
-    a.dead = true;
-    if (a.hero) {
-      const t = a.clip('Death', 1.3);
-      await this.wait(Math.min(900, t.total));
-    } else
-      for (let i = 0; i < a.deathFrames(); i++) {
-        a.deathFrame(i);
-        await this.wait(a.deathFrames() > 6 ? 80 : 110);
-      }
+    a.raise(true);
+    a.dead = a.busy = true;
+    a.hit(1, 0xff8a40);
+    if (!this.reduced) for (const v of [-5, 4, -3, 2]) await this.tw(a, { angle: v, x: a.home.x + v }, 38);
+    const embers = this.time.addEvent({ delay: 90, repeat: 5, callback: () => a.active && this.rising({ x: a.x, y: a.y + (60 - 130 * a.gone) * a.home.scale }, a.gone < 0.5 ? 0xff9a4a : tint, 5) });
+    await this.tw(a, { gone: 1, size: 0.94, angle: 0 }, 720, 'Sine.easeIn');
+    embers.remove();
     // a table rebuilt mid-fall (state reload, reconnect) has already torn this actor down
-    if (!a.spr.active) {
-      if (this.actors.get(a.iid) === a) this.actors.delete(a.iid);
-      return;
-    }
-    this.rising({ x: a.x, y: a.y - 10 }, TINT[CARD[a.card].allegiance], 24);
-    await Promise.all([this.tw(a.spr, { alpha: 0 }, 420), this.tw(a, { rise: 0.05 }, 420)]);
-    this.actors.delete(a.iid);
+    if (this.actors.get(a.iid) === a) this.actors.delete(a.iid);
     a.destroy();
   }
   /** where a side's spell comes from: its matching champion if standing, otherwise its Core */
-  private caster(side: Side, allegiance: string): { actor: Actor | null; at: Point } {
+  private caster(side: Side, allegiance: string): { actor: LivingCard | null; at: Point } {
     const champ = [...this.actors.values()].find(a => a.side === side && a.hero && !a.dead && CARD[a.card].allegiance === allegiance) ?? null;
     return { actor: champ, at: champ ? champ.chest : { x: coreAt(side).x + 50, y: coreAt(side).y } };
   }
@@ -959,7 +1137,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     const list = targets
       .filter(t => t.startsWith('u:'))
       .map(t => this.actors.get(Number(t.slice(2))))
-      .filter((a): a is Actor => !!a);
+      .filter((a): a is LivingCard => !!a);
     const piece = SHOWPIECES[card] && (!def.boost?.with || boosted) ? SHOWPIECES[card] : null,
       family = FAMILY_FX[def.allegiance];
     if (show || family) await this.need(from.actor?.card ?? `${def.allegiance}_champion`, side, [show?.fx ?? family]);
@@ -979,15 +1157,15 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       await this.cinema.cutin(partner && from.actor ? [from.actor.card, partner.card] : [card], def.name, tint);
       if (partner) {
         this.ring(partner.chest, TINT[CARD[partner.card].allegiance], 150, 150);
-        partner.clip('Sphere', 1.5);
+        void this.gather(partner);
         this.beam(partner.chest, from.at, TINT[CARD[partner.card].allegiance], 0.8);
       }
     }
     if (from.actor) {
-      const t = from.actor.clip('Sphere', 1.5);
       lgCue('cast');
       this.accent(from.actor.card, 'gather', from.at, 170 * from.actor.home.scale);
-      await this.wait(t.impact);
+      await this.gather(from.actor);
+      await this.wait(120);
       this.accent(from.actor.card, 'cast', from.at, 130 * from.actor.home.scale, { flip: side === 1 });
     } else {
       lgCue('cast');
@@ -1048,34 +1226,24 @@ export class LegendsScene extends Phaser.Scene implements Stage {
             if (from.actor) this.accent(from.actor.card, piece ? 'heavy' : 'contact', a.chest, (piece ? 190 : 150) * a.home.scale, { flip: side === 1 });
           } else {
             this.ring(a.chest, tint);
-            this.rising({ x: a.x, y: a.y }, tint, 10);
+            this.rising(a.foot, tint, 10);
           }
         }),
       );
     // Silver Echo says what it does: a silver afterimage steps out in front of the ally and holds there
     if (card === 'kai_echo' && list[0] && !this.skipping) {
       const a = list[0],
-        dir = a.side === 0 ? 1 : -1,
-        echo = this.add
-          .sprite(a.spr.x, a.spr.y, a.spr.texture.key, a.spr.frame.name)
-          .setOrigin(a.spr.originX, a.spr.originY)
-          .setFlipX(a.spr.flipX)
-          .setScale(a.spr.scaleX, a.spr.scaleY)
-          .setTint(0xdfe8ff)
-          .setTintMode(Phaser.TintModes.FILL)
-          .setAlpha(0.75)
-          .setDepth(72);
-      this.props.add(echo);
+        echo = this.spirit(a, { flat: [0.87, 0.91, 1, 0.8], alpha: 0.85, pop: 1.05 });
+      echo.depth(72);
       this.number({ x: a.chest.x, y: a.chest.y - 50 }, 'SILVER ECHO: GUARD 3', '#e8f0ff', 24);
-      await this.tw(echo, { x: a.spr.x + dir * 36 }, 320, 'Back.easeOut');
+      await this.tw(echo, { y: a.y + (a.side === 0 ? -34 : 34), size: 1.12 }, 320, 'Back.easeOut');
       await this.wait(420);
       await this.tw(echo, { alpha: 0 }, 260);
-      this.props.delete(echo);
-      echo.destroy();
+      this.dismiss(echo);
     }
-    from.actor?.idle();
-    partner?.idle();
-    await this.wait(140);
+    if (partner) void this.rest(partner);
+    if (from.actor) await this.rest(from.actor, 260);
+    await this.wait(60);
   }
 
   /* ------------------------------------------------------------------ the event adapter */
@@ -1084,7 +1252,6 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       this.sync(e.snap);
       return;
     }
-    Actor.tempo = this.pace;
     const turn = ++this.wanted;
     this.skipping = false;
     this.fieldSnap = e.type === 'fuse' ? before : e.snap;
@@ -1144,7 +1311,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         lgCue('equip');
         await this.cinema.picture(e.card, { x: coreAt(e.side).x + 130, y: SH / 2 }, a.chest, [150, 36], 420);
         this.ring(a.chest, 0xffe3a0);
-        this.rising({ x: a.x, y: a.y }, 0xffe3a0);
+        a.hit(0.5, 0xffe3a0);
+        this.rising(a.foot, 0xffe3a0);
         await this.wait(260);
         break;
       }
@@ -1185,7 +1353,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       case 'revert': {
         const a = find(e.unit),
           u = unitIn(e.unit);
-        if (a && u) await this.transform(a, u, e.type);
+        if (a && u) await this.transform(a, u, e.type, e.snap);
         break;
       }
       case 'fuse': {
@@ -1196,7 +1364,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         await this.need(u.def, u.owner);
         if (beast) await this.merge(beast, champion);
         this.fieldSnap = e.snap;
-        await this.transform(champion, u, 'fuse');
+        await this.transform(champion, u, 'fuse', e.snap);
         break;
       }
       case 'reform': {
@@ -1226,36 +1394,35 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           ids.map(async id => {
             const a = find(id);
             if (!a) return;
-            this.ring({ x: a.home.x, y: a.home.y }, TEAM[a.side], 120 * a.home.scale, 36 * a.home.scale);
-            await this.moveTo(a, { x: a.rest.x, y: a.rest.y + (a.side === 0 ? -14 : 14) }, 220);
+            this.ring(a.home, TEAM[a.side], 150 * a.home.scale, 180 * a.home.scale);
+            a.busy = true;
+            a.hit(0.3, TEAM[a.side]);
+            await this.tw(a, { x: a.home.x, y: a.home.y + (a.side === 0 ? -14 : 14), size: 1.05, lift: 0.3, yaw: 0, pitch: 0 }, 220, 'Back.easeOut');
           }),
         );
         await this.wait(220);
         break;
       }
       case 'clash':
+        this.fighting(true);
         for (const lane of e.lanes) {
           const a = find(lane.attacker),
             t = lane.blocker === null ? null : find(lane.blocker);
           if (a && (t || lane.toCore > 0)) await this.strike(a, t, lane, before);
-          else if (a) await this.moveTo(a, a.rest, 200);
         }
-        for (const x of this.actors.values())
-          if (!x.dead) {
-            x.place(x.rest.x, x.rest.y);
-            x.depth();
-          }
+        this.fieldSnap = { ...e.snap, attack: null };
+        await Promise.all([...this.actors.values()].filter(x => !x.dead && (x.y !== x.home.y || x.size !== 1)).map(x => this.rest(x, 220)));
         break;
       case 'damage': {
         const a = find(e.unit);
         if (!a || e.combat) break;
         lgCue('hit');
         const u = unitIn(e.unit) ?? before.players.flatMap(p => p.units).find(x => x?.iid === e.unit);
+        this.ctl.wound(e.unit, e.amount);
         this.number(a.chest, `-${e.amount}`, '#ff8a6a');
         this.burst(a.chest, 0xff7a4a);
         this.react(a, e.amount / Math.max(1, (u?.health ?? 0) + e.amount));
         await this.wait(340);
-        a.idle();
         break;
       }
       case 'core': {
@@ -1263,6 +1430,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         const at = coreHit(e.side);
         lgCue('core');
         await this.bolt({ x: coreAt((1 - e.side) as Side).x + 50, y: coreAt((1 - e.side) as Side).y }, at, 0xff6a3a, 320);
+        this.ctl.woundCore(e.side, e.amount);
         this.number(at, `-${e.amount}`, '#ff6a5a', 46);
         this.burst(at, 0xff5a3a, 20, 90);
         this.shake();
@@ -1331,7 +1499,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         const a = find(e.unit);
         if (!a) break;
         lgCue('heal');
-        this.rising({ x: a.x, y: a.y }, 0x7dffb0, 16);
+        a.hit(0.4, 0x7dffb0);
+        this.rising(a.foot, 0x7dffb0, 16);
         this.number(a.chest, `+${e.amount}`, '#8dffb4');
         await this.wait(380);
         break;
@@ -1339,7 +1508,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       case 'buff': {
         const a = find(e.unit);
         if (!a) break;
-        this.rising({ x: a.x, y: a.y }, 0xffd76a, 10);
+        a.hit(0.4, 0xffd76a);
+        this.rising(a.foot, 0xffd76a, 10);
         this.number(a.chest, `+${e.atk}/+${e.hp}`, '#ffe08a', 26);
         await this.wait(300);
         break;
@@ -1358,7 +1528,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
       case 'trigger': {
         const a = e.unit === null ? null : find(e.unit);
         if (a) {
-          this.ring({ x: a.home.x, y: a.home.y }, 0xffffff, 100, 30);
+          a.hit(0.35, 0xffffff);
+          this.ring(a.home, 0xffffff, 130, 160);
           await this.wait(150);
         }
         break;
@@ -1372,9 +1543,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
         const a = find(e.unit);
         if (!a) break;
         lgCue('cast');
-        this.rising({ x: a.x, y: a.y }, 0xb59bff, 18);
+        this.rising(a.foot, 0xb59bff, 18);
         a.busy = true;
-        await this.tw(a, { rise: 0.02 }, 420);
+        a.raise(true);
+        a.hit(0.6, 0xb59bff);
+        await this.tw(a, { size: 1.15, lift: 0.8 }, 160, 'Back.easeOut');
+        await this.tw(a, { x: a.side === 0 ? HAND.x : SW / 2, y: a.side === 0 ? 640 : 10, size: 0.5, yaw: Math.PI, alpha: 0.2 }, 360, 'Cubic.easeIn');
         this.actors.delete(a.iid);
         a.destroy();
         break;
@@ -1397,6 +1571,8 @@ export class LegendsScene extends Phaser.Scene implements Stage {
   /** Jumps straight to a position: used on attach, skip, instant speed and after every batch. */
   sync(snap: Snap) {
     this.fieldSnap = snap;
+    this.fighting(false);
+    this.lift(snap);
     const want = new Map(
       snap.players
         .flatMap(p => p.units)
@@ -1420,13 +1596,12 @@ export class LegendsScene extends Phaser.Scene implements Stage {
           return;
         }
         this.dress(a, now);
-        a.rise = 1;
-        a.presence = 1;
-        a.dead = false;
-        a.spr.setAlpha(0.95);
-        a.place(a.rest.x, a.rest.y);
-        a.depth();
-        if (a.busy) a.idle();
+        a.settle();
+        const f = this.stance(a, this.fieldSnap);
+        a.y += f.y;
+        a.size = f.size;
+        a.lift = f.lift;
+        a.busy = f.lift > 0;
       });
   }
   reset(snap: Snap) {
@@ -1436,6 +1611,7 @@ export class LegendsScene extends Phaser.Scene implements Stage {
     this.time.removeAllEvents();
     this.flush();
     this.sweepProps();
+    formReveal.clear();
     for (const a of this.actors.values()) a.destroy();
     this.actors.clear();
     this.sync(snap);

@@ -35,13 +35,15 @@ async function scanFlat(page: Page, root: string, where: string): Promise<{ n: n
       else if (shown(text) && text!.scrollHeight > text!.clientHeight + 1) add('text-clipped', `${text!.scrollHeight}>${text!.clientHeight}`);
       if (shown(name) && name!.scrollWidth > name!.clientWidth + 1) add('name-overflow');
       if (shown(name) && lines(name!) > 2) add('name-3-lines', String(lines(name!)));
+      if (shown(name) && w >= 150 && !/hand/.test(where) && lines(name!) > 1) add('name-2-lines', name!.textContent ?? '');
+      const pic = card.querySelector('.lg-art')?.getBoundingClientRect(), whole = card.getBoundingClientRect(); if (pic && !card.style.getPropertyValue('--art') && pic.height / whole.height < 0.55) add('art-small', (pic.height / whole.height).toFixed(2));
       if (shown(name) && name!.scrollHeight > name!.clientHeight + 1 && !/hand/.test(where)) add('name-clamped');
       if (shown(type) && (type!.scrollWidth > type!.clientWidth + 1 || lines(type!) > 1)) add('type-wraps', String(lines(type!)));
       if (shown(type) && type!.classList.contains('short')) add('type-sigil-only');
       for (const el of [name, type, text]) if (shown(el)) { const r = el!.getBoundingClientRect(); if (r.left < frame.left - 1 || r.right > frame.right + 1) add('outside-frame', el!.className); }
       if (shown(text)) {
         const r = document.createRange(); r.selectNodeContents(text!); const tb = text!.getBoundingClientRect(), vis = [...r.getClientRects()].filter(q => q.width > 1 && q.bottom <= tb.bottom + 1);
-        for (const gem of card.querySelectorAll('.lg-atk, .lg-hp')) { const g = gem.getBoundingClientRect(); if (vis.some(q => q.bottom > g.top + 2 && q.right > g.left + 2 && q.left < g.right - 2)) { add('text-under-gem', gem.className); break; } }
+        for (const gem of card.querySelectorAll('.lg-atk, .lg-hp')) { const g = gem.getBoundingClientRect(); if (vis.some(q => q.bottom > g.top + 2 && q.top < g.bottom - 2 && q.right > g.left + 2 && q.left < g.right - 2)) { add('text-under-gem', gem.className); break; } }
         const px = parseFloat(getComputedStyle(text!).fontSize); if (w >= 208 && px < 10) add('text-too-small', `${px}px`);
       }
       const frImg = card.querySelector<HTMLImageElement>('img.lg-fr'), fa = frImg && alpha.get(frImg.src), fr = frImg?.getBoundingClientRect();
@@ -69,16 +71,20 @@ test('C5 catalog gallery: every card definition at every in-game width', async (
   test.setTimeout(900_000);
   const dir = shotDir('c5', 'gallery'), WIDTHS = (process.env.P05C_LG_W ?? '96,110,128,150,180,208,260,320').split(',').map(Number);
   await page.goto('/?qa=1');
-  await page.evaluate(() => { document.body.innerHTML = '<div id="p04-gallery"></div>'; document.body.style.cssText = 'margin:0;background:#05060f;overflow:auto'; });
-  const n = await page.evaluate(async (widths) => { const m = await import('/e2e/p04-lg-gallery.tsx'); return m.mount(document.getElementById('p04-gallery')!, widths); }, WIDTHS);
-  await page.waitForFunction((count) => document.querySelectorAll('#p04-gallery .lg-card').length === count, n * WIDTHS.length, { timeout: 60_000 });
-  const res = await scan(page, '#p04-gallery', 'gallery');
-  // the longest rules and names at the inspector width, for the eye
-  const longest = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#p04-gallery [data-w="208"]')].map(e => ({ id: e.dataset.card!, len: (e.querySelector('.lg-text')?.textContent ?? '').length + (e.querySelector('.lg-name')?.textContent ?? '').length })).sort((a, b) => b.len - a.len).slice(0, 24).map(x => x.id));
-  for (const w of [110, 208, 320]) {
-    await page.evaluate(([w, ids]) => document.querySelectorAll<HTMLElement>('#p04-gallery [data-card]').forEach(el => { el.style.display = Number(el.dataset.w) === w && (ids as string[]).includes(el.dataset.card!) ? '' : 'none'; }), [w, longest] as const);
+  // one width at a time: the same cards and checks, without thousands of them sharing one page
+  const res = { n: 0, issues: [] as Issue[] }; let n = 0, longest: string[] = [];
+  for (const w of [...WIDTHS].sort((a, b) => Number(b === 208) - Number(a === 208))) {
+    await page.evaluate(() => { document.body.innerHTML = '<div id="p04-gallery"></div>'; document.body.style.cssText = 'margin:0;background:#05060f;overflow:auto'; });
+    n = await page.evaluate(async (w) => { const m = await import('/e2e/p04-lg-gallery.tsx'); return m.mount(document.getElementById('p04-gallery')!, [w]); }, w);
+    await page.waitForFunction((count) => document.querySelectorAll('#p04-gallery .lg-card').length === count, n, { timeout: 60_000 });
+    const r = await scan(page, '#p04-gallery', 'gallery'); res.n += r.n; res.issues.push(...r.issues);
+    // the longest rules and names, for the eye
+    if (w === 208) longest = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#p04-gallery [data-w="208"]')].map(e => ({ id: e.dataset.card!, len: (e.querySelector('.lg-text')?.textContent ?? '').length + (e.querySelector('.lg-name')?.textContent ?? '').length })).sort((a, b) => b.len - a.len).slice(0, 24).map(x => x.id));
+    if (![110, 208, 320].includes(w)) continue;
+    await page.evaluate(ids => document.querySelectorAll<HTMLElement>('#p04-gallery [data-card]').forEach(el => { el.style.display = ids.includes(el.dataset.card!) ? '' : 'none'; }), longest);
     await page.locator('#p04-gallery').screenshot({ path: `${dir}/longest-w${w}.png` });
   }
+  expect(res.n).toBe(n * WIDTHS.length);
   report('c5-gallery.json', { definitions: n, widths: WIDTHS, cards: res.n, byWhat: tally(res.issues), longest, issues: res.issues });
   expect(bad(res.issues)).toEqual([]);
 });

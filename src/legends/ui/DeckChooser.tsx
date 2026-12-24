@@ -10,7 +10,7 @@ import { isUnlockAll } from '../../core/profileStore';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 import { CardFace } from './Card';
-import { Ic, Page, Seg, Switch, Tabs } from './Kit';
+import { Gem, Ic, Page, Seg, Switch, Tabs } from './Kit';
 
 const PLAY: Record<string, string> = {
   kai: 'Combo. Chain cheap Techniques to build momentum, then land the dragon.',
@@ -58,7 +58,7 @@ export function DeckChooser({ save, onBack, onStart, onSave, practice, onPractic
             <div className="lg-dk-tags">{s.kinds.map(([k, n]) => <span className="lg-chip" key={k}>{n} {KIND_NAME[k] ?? k}</span>)}</div></div></div>
         <div className="lg-dk-cols">
           <div><h3>Energy curve</h3><div className="lg-curve" role="img" aria-label={`Cards by cost: ${s.curve.map((n, i) => `${i === 6 ? '6+' : i}: ${n}`).join(', ')}`}>{s.curve.map((n, i) => <span key={i}><i style={{ height: `${Math.round(n / top * 100)}%` }}/><b>{n}</b><small>{i === 6 ? '6+' : i}</small></span>)}</div></div>
-          <div><h3>Key cards</h3><ul className="lg-dk-key">{s.key.length ? s.key.map(c => <li key={c.id}><Ic n={`ra_${c.rarity}`}/><b>{c.name}</b><small>{c.cost} energy</small></li>) : <li><small>A plain, even list.</small></li>}</ul></div>
+          <div><h3>Key cards</h3><ul className="lg-dk-key">{s.key.length ? s.key.map(c => <li key={c.id}><Gem rarity={c.rarity}/><b>{c.name}</b><small>{c.cost} energy</small></li>) : <li><small>A plain, even list.</small></li>}</ul></div>
           <div><h3>Awakening path</h3><ul className="lg-dk-key">{s.path.map(p => <li key={p.hero}><b>{HERO_NAME[p.hero]}</b><small>{p.forms.join(' › ')} › Overdrive</small></li>)}</ul></div>
         </div>
         <div className="lg-dk-setup">

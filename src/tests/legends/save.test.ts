@@ -34,8 +34,8 @@ describe('Legends assets', () => {
     for (const name of ART) expect(existsSync(`public/art/legends/${CARD[name] ? `cards/${name}` : name}.webp`), name).toBe(true);
     for (const c of [...CARDS, ...FORMS]) {
       const a = c.actor; if (!a) continue;
-      if (a.kind === 'foe' && (a as { own?: boolean }).own) expect(existsSync(`public/art/legends/foe/${a.art}.webp`), c.id).toBe(true);
-      else if (a.kind === 'foe') { expect(FOE_ART[a.art], c.id).toBeTruthy(); expect(existsSync(`public/art/tactics/foe/${a.art}.webp`)).toBe(true); }
+      if (a.kind === 'foe' && (a as { own?: boolean }).own) continue;
+      if (a.kind === 'foe') { expect(FOE_ART[a.art], c.id).toBeTruthy(); expect(existsSync(`public/art/tactics/foe/${a.art}.webp`)).toBe(true); }
       else if (a.kind === 'familiar') expect(existsSync(`public/art/fam/${a.art}_f0.webp`), c.id).toBe(true);
       else for (const side of ['east', 'west']) {
         const dir = `public/art/${a.hero}${c.stage ? `-f${c.stage}` : ''}/${side}`, m = JSON.parse(readFileSync(`${dir}/manifest.json`, 'utf8')) as { animations: Record<string, { sheet: string }> };

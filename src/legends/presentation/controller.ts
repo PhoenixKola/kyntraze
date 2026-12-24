@@ -350,6 +350,25 @@ export class DuelController {
     return null;
   }
   /** Skip the pictures of everything already decided. */
+  /** a blow has landed on screen: the unit's numbers fall with it instead of after the whole fight */
+  wound(iid: number, hurt: number, guard = 0, barrier = false) {
+    this.strikeShown(p => ({
+      ...p,
+      units: p.units.map(u => {
+        if (u?.iid !== iid) return u;
+        const { barrier: held, ...rest } = u.keywords;
+        return { ...u, health: Math.max(0, u.health - hurt), guard: Math.max(0, u.guard - guard), keywords: barrier || !held ? rest : u.keywords };
+      }) as typeof p.units,
+    }));
+  }
+  woundCore(side: Side, hurt: number) {
+    this.strikeShown((p, i) => (i === side ? { ...p, core: Math.max(0, p.core - hurt) } : p));
+  }
+  private strikeShown(change: (p: Snap['players'][number], side: number) => Snap['players'][number]) {
+    if (this.skipping || !this.playing) return;
+    this.shown = { ...this.shown, players: this.shown.players.map(change) as unknown as Snap['players'] };
+    this.touch();
+  }
   skip() {
     if (this.playing) {
       this.skipping = true;
@@ -370,6 +389,7 @@ export class DuelController {
     if (this.playing || this.dead || !this.stage) return;
     this.playing = true;
     this.busy = true;
+    let latest = this.shown;
     while (this.queue.length && !this.dead) {
       const e = this.queue.shift()!,
         before = this.shown,
@@ -411,9 +431,14 @@ export class DuelController {
       const shownStage = this.stage;
       if (shownStage && !this.skipping) await shownStage.show(e, before);
       else shownStage?.sync(e.snap);
+      latest = e.snap;
+      // the blows already moved the numbers; the damage events that follow a clash only confirm them one by one
+      if (e.type === 'clash' || ('combat' in e && e.combat)) continue;
       this.shown = e.snap;
       this.touch();
     }
+    this.shown = latest;
+    this.touch();
     this.playing = false;
     this.skipping = false;
     this.reveal = null;

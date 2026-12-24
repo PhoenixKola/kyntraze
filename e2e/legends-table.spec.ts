@@ -46,6 +46,22 @@ test('units attack and block by dragging, and the one button always says what it
   await expect(page.getByTestId('lg-confirm')).toContainText('NO BLOCKS'); await drag(page, await mid(page, 'lg-unit-0-0'), await mid(page, 'lg-unit-1-1')); await expect(page.getByTestId('lg-confirm')).toContainText('BLOCK'); await expect(page.locator('.lg-lanes path.blocked')).toHaveCount(1);
 });
 
+test('a fight is forecast on the cards before it happens: what each loses, what is left, who falls', async ({ page }) => {
+  test.setTimeout(240_000); await table(page); await load(page, { hand: ['n_walker'], mine: ['kai_champion', 'kai_lancer', null, null, null], foes: [null, 'ren_hammer', null, null, null], block: true }); await page.waitForTimeout(900);
+  await expect(page.locator('.lg-tag.falls')).toHaveCount(0); await drag(page, await mid(page, 'lg-unit-0-0'), await mid(page, 'lg-unit-1-1'));
+  await expect(page.getByTestId('lg-hp-0-0')).toHaveAttribute('data-after', '0'); await expect(page.getByTestId('lg-hp-1-1')).toHaveAttribute('data-after', '1');
+  await expect(page.locator('.lg-tag.falls')).toHaveCount(1); expect(await page.locator('.lg-tag.falls img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+});
+
+test('an awakening takes the screen, then lights the champion\'s half of the table', async ({ page }) => {
+  test.setTimeout(240_000); const errs: string[] = []; page.on('pageerror', e => errs.push(String(e))); await table(page);
+  await load(page, { hand: ['n_walker'], mine: ['kai_champion', null, null, null, null], foes: [null, 'ren_hammer', null, null, null] }); await page.waitForTimeout(900);
+  await expect(page.getByTestId('lg-risen-0')).toHaveAttribute('data-hero', '');
+  await page.evaluate(() => { const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl, s = structuredClone(c.state); s.players[0].units[0].progress = { damage: 9, kills: 9, play: 9, guard: 9 }; s.players[0].showcase = true; s.revision += 100; c.load(s); }); await page.waitForTimeout(700);
+  await page.keyboard.press('w'); await page.getByTestId('lg-confirm').click(); const shown = page.getByTestId('form-reveal'); await expect(shown).toBeVisible({ timeout: 20_000 }); await expect(shown).toHaveAttribute('data-form', 'kai1'); await expect(shown).toHaveAttribute('data-mode', 'full');
+  await expect(page.getByTestId('lg-risen-0')).toHaveAttribute('data-hero', 'kai', { timeout: 20_000 }); await expect(page.getByTestId('lg-risen-1')).toHaveAttribute('data-hero', ''); await expect(shown).toHaveCount(0); expect(errs).toEqual([]);
+});
+
 for (const [w, h] of [[1280, 720], [854, 480], [2560, 1080]] as const) test(`nothing on the table covers anything else at ${w}x${h}`, async ({ page }) => {
   test.setTimeout(240_000); await table(page, w, h);
   await load(page, { hand: ['kai_guard', 'n_walker', 'kai_sigil', 'kai_castellan', 'kai_sigil', 'n_walker', 'kai_castellan', 'kai_lancer'], mine: ['kai_champion', 'kai_bulwark', 'kai_lancer', 'kai_sigil', 'kai_castellan'], foes: ['ren_champion', 'ren_hammer', 'ren_stalker', 'ren_hammer', 'ren_stalker'] }); await page.waitForTimeout(1200);

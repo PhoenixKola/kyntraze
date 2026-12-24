@@ -41,7 +41,7 @@ test('every Legends card renders readably at every size', async ({ page }) => {
       if (shown(text)) {
         const r = document.createRange(); r.selectNodeContents(text!); const rects = [...r.getClientRects()].filter(q => q.width > 1);
         const tb = text!.getBoundingClientRect(), visible = rects.filter(q => q.bottom <= tb.bottom + 1);
-        for (const gem of card.querySelectorAll('.lg-atk, .lg-hp')) { const g = gem.getBoundingClientRect(); if (visible.some(q => q.bottom > g.top + 2 && q.right > g.left + 2 && q.left < g.right - 2)) { add('text-under-gem', gem.className); break; } }
+        for (const gem of card.querySelectorAll('.lg-atk, .lg-hp')) { const g = gem.getBoundingClientRect(); if (visible.some(q => q.bottom > g.top + 2 && q.top < g.bottom - 2 && q.right > g.left + 2 && q.left < g.right - 2)) { add('text-under-gem', gem.className); break; } }
       }
       const frImg = card.querySelector<HTMLImageElement>('img.lg-fr'), fa = frImg && alpha.get(frImg.src), fr = frImg?.getBoundingClientRect();
       if (fa && fr) for (const el of [name, type, text]) if (shown(el)) {

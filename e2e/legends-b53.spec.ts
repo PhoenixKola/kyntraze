@@ -22,7 +22,7 @@ test('options use visible segmented choices and switches that change the saved s
 test('the champion gallery shows the champion, awakened, familiar and overdrive frames', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 }); await open(page); await page.getByTestId('lg-champions-open').click();
   const srcs = await page.locator('.lg-chain .lg-fr').evaluateAll(els => els.map(e => (e as HTMLImageElement).src.split('/').pop()));
-  expect(new Set(srcs)).toEqual(new Set(['fr_champion.webp', 'fr_awakened.webp', 'fr_overdrive.webp', 'fr_familiar.webp']));
+  expect(new Set(srcs)).toEqual(new Set(['cf_champion.webp', 'cf_awakened.webp', 'cf_overdrive.webp', 'cf_familiar.webp']));
 });
 
 test('a duel fills the whole window, uses two distinct card backs and shows status as icons', async ({ page }) => {

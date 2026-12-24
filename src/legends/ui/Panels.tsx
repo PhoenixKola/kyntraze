@@ -1,5 +1,6 @@
 /** Rules and options, shared by the Legends title and the duel's menu. */
 import { useState, type ReactNode } from 'react';
+import { CardFace } from './Card';
 import { Ic, Medal, Seg, Switch } from './Kit';
 import { TIERS, TIER_INFO } from '../ai/brain';
 import { KEYWORDS } from '../content/cards';
@@ -15,10 +16,10 @@ const CHAPTERS: { id: Chapter; label: string; icon: string; sub: string }[] = [
   { id: 'champions', label: 'Champions', icon: 'champ', sub: 'Awakening and fusion' }, { id: 'keywords', label: 'Keywords', icon: 'keywords', sub: 'Every mark and shield' }, { id: 'controls', label: 'Controls', icon: 'controls', sub: 'Mouse, keys, pad' }];
 const Pips = ({ n, on, cls = '' }: { n: number; on: number; cls?: string }) => <span className={`lgf-pips ${cls}`}>{Array.from({ length: n }, (_, i) => <u key={i} className={i < on ? 'on' : ''} style={{ '--i': i } as React.CSSProperties}/>)}</span>;
 const Step = ({ n, title, text, tone = '' }: { n: number | string; title: string; text: ReactNode; tone?: string }) => <li className={`lgf-step ${tone}`}><i>{n}</i><b>{title}</b><p>{text}</p></li>;
-const KINDS_INFO: { fr: string; name: string; text: ReactNode }[] = [
-  { fr: 'fr_champion', name: 'Champion', text: <>Your hero. One per deck, stands in a slot and grows through its forms.</> }, { fr: 'fr_familiar', name: 'Familiar', text: <>The champion’s celestial companion. Fuses with it at the highest form.</> },
-  { fr: 'fr_unit', name: 'Unit', text: <>Stands in one of your {RULES.slots} slots. Attacks and blocks.</> }, { fr: 'fr_deliberate', name: 'Deliberate Technique', text: <>Played on your turn. The enemy can answer it.</> },
-  { fr: 'fr_reactive', name: 'Reactive Technique', text: <>Only answers an attack or another Technique.</> }, { fr: 'fr_relic', name: 'Relic', text: <>Equips one ally, one per unit, and stays with it.</> }, { fr: 'fr_field', name: 'Fracture', text: <>Fills your single field slot and changes the whole table.</> }];
+const KINDS_INFO: { card: string; name: string; text: ReactNode }[] = [
+  { card: 'kai_champion', name: 'Champion', text: <>Your hero. One per deck, stands in a slot and grows through its forms.</> }, { card: 'kai_beast', name: 'Familiar', text: <>The champion’s celestial companion. Fuses with it at the highest form.</> },
+  { card: 'kai_bulwark', name: 'Unit', text: <>Stands in one of your {RULES.slots} slots. Attacks and blocks.</> }, { card: 'kai_cannon', name: 'Deliberate Technique', text: <>Played on your turn. The enemy can answer it.</> },
+  { card: 'kai_guard', name: 'Reactive Technique', text: <>Only answers an attack or another Technique.</> }, { card: 'kai_core', name: 'Relic', text: <>Equips one ally, one per unit, and stays with it.</> }, { card: 'kai_beacon', name: 'Fracture', text: <>Fills your single field slot and changes the whole table.</> }];
 const KEY_ICON: Record<string, string> = { barrier: 'st_barrier', ward: 'st_ward', breach: 'st_breach', guard: 'st_guard', exhausted: 'st_tired', brand: 'st_ash', trace: 'st_trace', oath: 'st_oath', weight: 'st_weight' };
 const Key = ({ k }: { k: string }) => <kbd>{k}</kbd>;
 /** The field guide: a chapter rail on the left and an illustrated page on the right, one chapter at a time. */
@@ -172,12 +173,12 @@ export function Rules() {
                 <h3>Techniques</h3>
                 <div className="lgf-vs2">
                   <div>
-                    <Ic n="fr_deliberate" />
+                    <CardFace card="kai_lance" />
                     <b>Deliberate</b>
                     <small>Played on your turn. Can be answered.</small>
                   </div>
                   <div>
-                    <Ic n="fr_reactive" />
+                    <CardFace card="kai_guard" />
                     <b>Reactive</b>
                     <small>Only answers an attack or another Technique.</small>
                   </div>
@@ -192,7 +193,7 @@ export function Rules() {
             <section className="lgf-kinds">
               {KINDS_INFO.map((k, i) => (
                 <article key={k.name} className="lgf-kind" style={{ '--i': i } as React.CSSProperties}>
-                  <Ic n={k.fr} />
+                  <CardFace card={k.card} />
                   <b>{k.name}</b>
                   <p>{k.text}</p>
                 </article>

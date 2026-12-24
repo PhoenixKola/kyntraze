@@ -8,7 +8,7 @@ const file = (n: string) => `public/art/legends/b53/${n}.webp`;
 describe('B53 card frame family', () => {
   it('every card wears one of nine frames whose art and window insets exist', () => {
     const used = new Set<string>();
-    for (const c of Object.values(CARD)) { const k = frameOf(c); used.add(k); expect(INSETS, c.id).toHaveProperty(k); expect(existsSync(file(`fr_${k}`)), `${c.id} -> fr_${k}`).toBe(true); }
+    for (const c of Object.values(CARD)) { const k = frameOf(c); used.add(k); expect(INSETS, c.id).toHaveProperty(k); expect(existsSync(`public/art/legends/living/cf_${k}.webp`), `${c.id} -> cf_${k}`).toBe(true); }
     expect([...used].sort()).toEqual(['awakened', 'champion', 'deliberate', 'familiar', 'field', 'overdrive', 'reactive', 'relic', 'unit'].sort());
   });
   it('kind and timing pick the frame; rarity never changes the silhouette', () => {
