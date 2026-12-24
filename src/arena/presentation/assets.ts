@@ -65,9 +65,9 @@ export async function loadFam(hero: HeroId, form: number): Promise<{ img: HTMLIm
   const img = await loadImg(`${ASSET_BASE}art/fam/${id}_f${f}.webp`); return img ? { img, meta } : null;
 }
 
-export interface ArenaImages { plate: HTMLImageElement | null; rect: [number, number, number, number]; core: HTMLImageElement | null; burst: HTMLImageElement | null }
+export interface ArenaImages { plate: HTMLImageElement | null; rect: [number, number, number, number]; pitch: HTMLImageElement | null; goal: HTMLImageElement | null; cores: (HTMLImageElement | null)[]; trails: (HTMLImageElement | null)[]; burst: HTMLImageElement | null }
 export async function loadArenaImages(arena: string): Promise<ArenaImages> {
-  const plates = await loadJson<Record<string, [number, number, number, number]>>(arenaArt('plates.json'));
-  const [plate, core, burst] = await Promise.all([loadImg(arenaArt(`stad/${arena}.webp`)), loadImg(arenaArt('fx/core.webp')), loadImg(arenaArt('fx/goalburst.webp'))]);
-  return { plate, rect: plates?.[arena] ?? [0.206, 0.216, 0.79, 0.785], core, burst };
+  const plates = await loadJson<Record<string, [number, number, number, number]>>(arenaArt('plates.json')), four = (n: string) => Promise.all([0, 1, 2, 3].map(i => loadImg(arenaArt(`cosm/${n}${i}.webp`))));
+  const [plate, pitch, goal, burst, cores, trails] = await Promise.all([loadImg(arenaArt(`stad/${arena}.webp`)), loadImg(arenaArt(`pitch/${arena}.webp`)), loadImg(arenaArt('goal.webp')), loadImg(arenaArt('fx/goalburst.webp')), four('core'), four('trail')]);
+  return { plate, rect: plates?.[arena] ?? [0.206, 0.216, 0.79, 0.785], pitch, goal, cores, trails, burst };
 }

@@ -2,8 +2,6 @@
 import { useCalm } from '../../ui/feel';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../arena.css';
-import '../arena-screens.css';
-import '../arena-polish.css';
 import { buildLineup } from '../core/lineup';
 import { HERO_IDS, MODE_SIZE, type HeroId, type MatchCfg } from '../core/types';
 import type { MatchResult } from '../core/results';

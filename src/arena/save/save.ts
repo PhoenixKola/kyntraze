@@ -12,7 +12,7 @@ export const browserKV = (): KV => sharedKV();
 export function activeKey(): string { return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY }); }
 
 export interface Settings {
-  master: number; music: number; sfx: number; ui: number; muted: boolean; shake: boolean; reducedFx: boolean; reducedMotion: boolean; colorblind: boolean; hints: boolean; follow: boolean; replays: boolean; aimAssist: boolean;
+  master: number; music: number; sfx: number; ui: number; muted: boolean; shake: boolean; reducedFx: boolean; reducedMotion: boolean; colorblind: boolean; hints: boolean; follow: boolean; replays: boolean; /** light help with the aim of strikes */ aimHelp: boolean;
   coreSkin: number; trail: number; banner: number; emblem: number; celebration: number; bindings: Bindings; textLarge: boolean; hideCosmetics: boolean;
 }
 export interface Setup { mode: ModeId; hero: HeroId; arena: ArenaId; difficulty: Difficulty; duration: number; goalLimit: number; colorblind?: boolean; mate: HeroId | null; mate2: HeroId | null; p2: boolean; clubName: string; crest: number }
@@ -23,7 +23,7 @@ export interface CupHistory { id: string; at: number; placement: number; champio
 export interface Profile {
   v: 1; settings: Settings; setup: Setup; totals: Totals; records: RecordRow[]; milestones: Record<string, number>; owned: string[]; drills: Record<string, Medal>; cup: unknown | null; cupHistory: CupHistory[]; online: { id: string; at: number; won: boolean; score: [number, number]; mode: ModeId; abandoned: boolean }[]; seen: string[]; created: number; fixture?: true;
 }
-export const defaultSettings = (): Settings => ({ ...DEFAULT_LEVELS, shake: true, reducedFx: false, reducedMotion: false, colorblind: false, hints: true, follow: true, replays: true, aimAssist: false, coreSkin: 0, trail: 0, banner: 0, emblem: 0, celebration: 0, bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)) as Bindings, textLarge: false, hideCosmetics: false });
+export const defaultSettings = (): Settings => ({ ...DEFAULT_LEVELS, shake: true, reducedFx: false, reducedMotion: false, colorblind: false, hints: true, follow: true, replays: true, aimHelp: true, coreSkin: 0, trail: 0, banner: 0, emblem: 0, celebration: 0, bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)) as Bindings, textLarge: false, hideCosmetics: false });
 const defaultSetup = (): Setup => ({ mode: '3v3', hero: 'kai', arena: 'aetherfall', difficulty: 'adept', duration: 300, goalLimit: 0, mate: null, mate2: null, p2: false, clubName: 'Your Club', crest: 0 });
 const emptyTotals = (): Totals => ({ matches: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0, saves: 0, shots: 0, passes: 0, forms: 0, finalForms: 0, cupsFinished: 0, cupsWon: 0, byHero: {}, byMode: {}, maxDeficitWin: 0, practiceMinutes: 0, drillRuns: 0 });
 export const blankProfile = (): Profile => ({ v: 1, settings: defaultSettings(), setup: defaultSetup(), totals: emptyTotals(), records: [], milestones: {}, owned: [...FREE_COSMETICS], drills: {}, cup: null, cupHistory: [], online: [], seen: [], created: Date.now() });
@@ -58,7 +58,7 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
     hints: bool(s.hints, true),
     follow: bool(s.follow, true),
     replays: bool(s.replays, true),
-    aimAssist: bool(s.aimAssist, false),
+    aimHelp: bool(s.aimHelp, true),
     coreSkin: Math.round(num(s.coreSkin, 0, 3, 0)),
     trail: Math.round(num(s.trail, 0, 3, 0)),
     banner: Math.round(num(s.banner, 0, 3, 0)),

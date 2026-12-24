@@ -28,5 +28,5 @@ const P: Record<string, ReactNode> = {
 export type IconName = keyof typeof P;
 export function Ic({ n, size = 18, className = '' }: { n: IconName; size?: number; className?: string }) {
   const fill = n === 'play' || n === 'pause' || n === 'bolt' || n === 'star';
-  return <svg className={`ar-svg ${className}`} viewBox="0 0 24 24" width={size} height={size} aria-hidden focusable="false" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={fill ? 1.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">{P[n]}</svg>;
+  return <svg className={`ar-svg ${className}`} viewBox="0 0 24 24" style={{ width: `calc(${size} * var(--u, 1px))`, height: `calc(${size} * var(--u, 1px))` }} aria-hidden focusable="false" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={fill ? 1.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">{P[n]}</svg>;
 }

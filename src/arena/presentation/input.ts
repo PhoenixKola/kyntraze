@@ -9,11 +9,13 @@ export const DEFAULT_BINDINGS: Bindings = {
 };
 /** Shared-keyboard split for local 2P: P1 keeps WASD + mouse, P2 gets the arrow cluster and numpad-free keys. */
 export const SPLIT_P1: Bindings = { ...DEFAULT_BINDINGS, up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], strike: ['Mouse0', 'KeyF'], pass: ['Mouse2', 'KeyG'], boost: ['ShiftLeft'], dash: ['Space'], abilityA: ['KeyQ'], abilityB: ['KeyE'], signature: ['KeyR'], form: ['KeyT'], ping: ['KeyC'], skip: ['Enter'] };
-export const SPLIT_P2: Bindings = { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], strike: ['Period'], pass: ['Comma'], boost: ['ShiftRight'], dash: ['Slash'], abilityA: ['KeyK'], abilityB: ['KeyL'], signature: ['Semicolon'], form: ['KeyP'], ping: ['KeyM'], pause: [], skip: [] };
+export const SPLIT_P2: Bindings = { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], strike: ['Period'], pass: ['Comma'], boost: ['ShiftRight'], dash: ['Slash'], abilityA: ['KeyK'], abilityB: ['KeyL'], signature: ['Semicolon'], form: ['Quote'], ping: ['KeyM'], pause: [], skip: [] };
 export const ACTION_LABEL: Record<Action, string> = { up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right', strike: 'Strike (hold to charge)', pass: 'Pass', boost: 'Boost', dash: 'Dash', abilityA: 'Ability 1', abilityB: 'Ability 2', signature: 'Signature', form: 'Awaken', ping: 'Ping', pause: 'Pause', skip: 'Skip replay' };
-export const keyLabel = (code: string) => code.replace(/^Key/, '').replace(/^Digit/, '').replace('Mouse0', 'Left click').replace('Mouse2', 'Right click').replace('Arrow', '↑↓←→'.slice(0, 0) + '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'Shift').replace('Space', 'Space').replace('Escape', 'Esc');
+export const keyLabel = (code: string) => code.replace(/^Key/, '').replace(/^Digit/, '').replace('Mouse0', 'Left click').replace('Mouse2', 'Right click').replace('Arrow', '↑↓←→'.slice(0, 0) + '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'Shift').replace('Space', 'Space').replace('Escape', 'Esc').replace('Semicolon', ';').replace('Quote', "'");
 
-export interface Device { id: string; kind: 'kbm' | 'pad'; read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input; dispose(): void; connected(): boolean }
+/** what to press for the two abilities, the signature and the awakening */
+export type DockKeys = readonly [string, string, string, string];
+export interface Device { id: string; kind: 'kbm' | 'pad'; read(aimFrom: { x: number; y: number } | null, toWorld: (cx: number, cy: number) => { x: number; y: number }): Input; dispose(): void; connected(): boolean; keys(): DockKeys }
 
 export class KeyboardMouse implements Device {
   id = 'kbm';
@@ -37,6 +39,10 @@ export class KeyboardMouse implements Device {
   }
   connected() {
     return true;
+  }
+  keys(): DockKeys {
+    const b = this.bind();
+    return [keyLabel(b.abilityA[0]), keyLabel(b.abilityB[0]), keyLabel(b.signature[0]), keyLabel(b.form[0])];
   }
   private act(code: string, fn: (a: Action) => void) {
     const b = this.bind();
@@ -166,6 +172,7 @@ export class Pad implements Device {
   constructor(private index: number, private onPause: () => void, private onLost: () => void) { this.id = `pad${index}`; }
   private pad() { return (navigator.getGamepads?.() ?? [])[this.index] ?? null; }
   connected() { return !!this.pad()?.connected; }
+  keys(): DockKeys { return ['LB', 'RB', 'Y', 'LT']; }
   read(): Input {
     const g = this.pad(); if (!g) { if (!this.lost) { this.lost = true; this.onLost(); } return { mx: 0, my: 0, ax: 0, ay: 0, held: 0, press: 0 }; } this.lost = false;
     const dz = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82), b = (i: number) => !!g.buttons[i]?.pressed;

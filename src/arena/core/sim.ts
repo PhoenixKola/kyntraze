@@ -2,9 +2,10 @@
 import { HEROES, TUNE, formMods } from '../content/kits';
 import { CORE_WALLS, PADS, PLAYER_WALLS, POSTS, attackDir, goalX, slotFor, type Seg } from './geometry';
 import { Rng } from './rng';
+import { helpAim, passShot, passTarget } from './aim';
 import * as A from './abilities';
 import {
-  CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, HELD, NO_INPUT, PLAYER_MASS, PLAYER_R, PRESS, newStats,
+  BUFFERED, CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, HELD, NO_INPUT, PLAYER_MASS, PLAYER_R, PRESS, STRIKE_KIND, newStats,
   type CoreS, type Ev, type EvBody, type FamS, type FieldS, type Input, type MatchCfg, type Pad, type PendingShot, type Phase, type PlayerS, type SoState, type Team, type Touch, type ZoneS,
 } from './types';
 const hyp = Math.hypot, T = A.T, unit = A.unit;
@@ -13,8 +14,10 @@ const fin = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) 
 function sanitize(i: Input | undefined): Input {
   if (!i) return NO_INPUT; let mx = fin(i.mx), my = fin(i.my), ax = fin(i.ax), ay = fin(i.ay); const m = hyp(mx, my), a = hyp(ax, ay);
   if (m > 1) { mx /= m; my /= m; } if (a > 1.0001) { ax /= a; ay /= a; }
-  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 3, press: (fin(i.press) | 0) & 1023, ping: clamp(fin(i.ping) | 0, 0, 3) };
+  return { mx, my, ax, ay, held: (fin(i.held) | 0) & 7, press: (fin(i.press) | 0) & 1023, ping: clamp(fin(i.ping) | 0, 0, 3) };
 }
+
+const CASTS = [[PRESS.A, 0], [PRESS.B, 1], [PRESS.SIG, 2]] as const;
 
 export class Match {
   cfg: MatchCfg; rng: Rng; tick = 0; phase: Phase = 'countdown'; phaseT = 0; clock: number; ot = false; score: [number, number] = [0, 0];
@@ -28,7 +31,7 @@ export class Match {
       const i = per[s.team]++, n = Math.max(cfg.seats.filter(q => q.team === s.team).length, 1), [x, y] = slotFor(s.team, n, i), dir = attackDir(s.team);
       this.players.push({ idx, team: s.team, hero: s.hero, name: s.name, human: s.human, x, y, vx: 0, vy: 0, fx: dir, fy: 0, ax: dir, ay: 0, energy: 34, boosting: false, lowEnergy: false, regenDelay: 0,
         strikeCd: 0, windT: 0, windKind: 0, contactT: 0, contactHit: false, charge: 0, charging: false, heldT: 0, strikeArc: TUNE.arcCos, strikePower: 0, strikeAx: dir, strikeAy: 0,
-        dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, recover: 0, stagger: 0, staggerImm: 0, abT: [0, 0], abCd: [0, 0], sigCd: 0, abilT: 0, abilKind: '', abilDx: dir, abilDy: 0, abilHit: false, abilPow: 0, abilArc: 0, abilReach: 0, feintT: 0,
+        dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, recover: 0, buf: 0, bufT: 0, stagger: 0, staggerImm: 0, abT: [0, 0], abCd: [0, 0], sigCd: 0, abilT: 0, abilKind: '', abilDx: dir, abilDy: 0, abilHit: false, abilPow: 0, abilArc: 0, abilReach: 0, feintT: 0,
         curveT: 0, curveX: 0, curveY: 0, form: 0, tier: 0, formT: 0, formDur: 0, resonance: s.resonance ?? 0, resBudget: 8, formReady: 0, touchCd: 0, pingCd: 0, lastPing: 0, inp: NO_INPUT, zoneSlow: 1,
         aiRole: 0, disconnected: false, away: 0, active: true, stats: newStats() });
       const p = this.players[idx], last = HEROES[s.hero].forms.length - 1;
@@ -46,7 +49,7 @@ export class Match {
     const per: [number, number] = [0, 0];
     for (const p of this.players) {
       const n = this.players.filter(q => q.team === p.team).length, [x, y] = slotFor(p.team, n, per[p.team]++), dir = attackDir(p.team);
-      Object.assign(p, { x, y, vx: 0, vy: 0, fx: dir, fy: 0, ax: dir, ay: 0, boosting: false, charging: false, windT: 0, contactT: 0, charge: 0, heldT: 0, dashT: 0, dashCd: 0, recover: 0, stagger: 0, staggerImm: 0, abilT: 0, strikeCd: 0, zoneSlow: 1, active: true });
+      Object.assign(p, { x, y, vx: 0, vy: 0, fx: dir, fy: 0, ax: dir, ay: 0, boosting: false, charging: false, windT: 0, contactT: 0, charge: 0, heldT: 0, dashT: 0, dashCd: 0, recover: 0, buf: 0, bufT: 0, stagger: 0, staggerImm: 0, abilT: 0, strikeCd: 0, zoneSlow: 1, active: true });
       p.abCd = [0, 0]; p.sigCd *= 0.5; p.energy = Math.max(p.energy, 34); p.resonance *= 0.85; p.touchCd = 0; p.inp = NO_INPUT;
     }
     this.core = { x: FIELD.w / 2, y: FIELD.h / 2, vx: 0, vy: 0, spin: 0, curve: 0, curveX: 0, curveY: 0, lastX: FIELD.w / 2, lastY: FIELD.h / 2 };
@@ -57,7 +60,7 @@ export class Match {
   /** Advance one tick. inputs[i] drives players[i]. */
   step(inputs: readonly (Input | undefined)[]): Ev[] {
     this.events = []; if (this.phase === 'ended') return this.events; this.tick++;
-    for (const p of this.players) { p.inp = p.disconnected ? NO_INPUT : sanitize(inputs[p.idx]); p.zoneSlow = 1; if (p.inp.press & PRESS.SKIP) this.skip.add(p.idx); }
+    for (const p of this.players) { p.inp = p.disconnected ? NO_INPUT : sanitize(inputs[p.idx]); p.zoneSlow = 1; if (p.inp.press & PRESS.SKIP) this.skip.add(p.idx); this.remember(p); }
     switch (this.phase) {
       case 'countdown': case 'ot_countdown': case 'so_intro': {
         this.aimOnly(); if (this.phaseT % T(1) === 0) this.emit({ t: 'countdown', n: Math.ceil(this.phaseT / T(1)) });
@@ -69,6 +72,8 @@ export class Match {
     }
     return this.events;
   }
+  /** an early press waits for its moment instead of being lost; the newest press replaces an older one */
+  private remember(p: PlayerS) { const wish = p.inp.press & BUFFERED; if (wish) { p.buf = wish; p.bufT = T(TUNE.buffer); } else if (p.bufT > 0 && --p.bufT === 0) p.buf = 0; }
   private aimOnly() { for (const p of this.players) { if (!p.active) continue; const [ax, ay] = A.aimOf(p); p.fx = ax; p.fy = ay; p.ax = ax; p.ay = ay; p.vx = p.vy = 0; } }
   private afterGoal() { this.resetKickoff(); this.setPhase('countdown', T(TUNE.countdown)); }
   finish(winner: Team | -1, reason: string) { if (this.phase === 'ended') return; this.winner = winner; this.endReason = reason; this.setPhase('ended', 0); this.emit({ t: 'end', winner, reason }); }
@@ -109,23 +114,27 @@ export class Match {
     if (p.formT > 0) { p.formT -= 1; if (p.formT <= 0 && p.form > 0) { this.emit({ t: 'form', p: p.idx, form: p.form, on: false }); p.form = 0; } }
     const [ax, ay] = A.aimOf(p); if (hyp(i.ax, i.ay) > 0.01 || hyp(i.mx, i.my) > 0.01) { p.ax = ax; p.ay = ay; }
     if (p.abilT <= 0 && p.dashT <= 0 && p.stagger <= 0) { p.fx = ax; p.fy = ay; }
-    const press = p.stagger > 0 ? 0 : i.press;
+    const press = p.stagger > 0 ? 0 : (i.press & ~BUFFERED) | p.buf, done = (bit: number) => { p.buf &= ~bit; };
     const hd = HEROES[p.hero], nextT = hd.forms[p.tier + 1];
     p.formReady = p.formT <= 0 && nextT && p.resonance >= nextT.threshold ? p.tier + 1 : 0;
-    if (press & PRESS.FORM && p.formReady && p.abilT <= 0) { const f = p.formReady; p.tier = f; p.form = f; p.formDur = T(hd.forms[f].mods.dur); p.formT = p.formDur; p.stats.forms++; this.emit({ t: 'form', p: p.idx, form: f, on: true }); }
+    if (press & PRESS.FORM && p.formReady && p.abilT <= 0) { done(PRESS.FORM); const f = p.formReady; p.tier = f; p.form = f; p.formDur = T(hd.forms[f].mods.dur); p.formT = p.formDur; p.stats.forms++; this.emit({ t: 'form', p: p.idx, form: f, on: true }); }
     if (press & PRESS.PING && p.pingCd <= 0) { p.pingCd = TUNE.pingCd; p.lastPing = i.ping ?? 0; this.emit({ t: 'ping', p: p.idx, kind: i.ping ?? 0 }); }
-    if (press & PRESS.A) A.cast(this, p, 0); if (press & PRESS.B) A.cast(this, p, 1); if (press & PRESS.SIG) A.cast(this, p, 2);
+    for (const [bit, slot] of CASTS) if (press & bit && A.cast(this, p, slot)) done(bit);
     if (press & PRESS.DASH && p.dashCd <= 0 && p.energy >= TUNE.dashCost && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0) {
-      const [dx, dy] = hyp(i.mx, i.my) > 0.1 ? unit(i.mx, i.my) : [ax, ay]; p.dashT = T(TUNE.dashDur); p.dashDx = dx; p.dashDy = dy; p.energy -= TUNE.dashCost; p.stats.boostUsed += TUNE.dashCost; p.dashCd = TUNE.dashCd; p.regenDelay = TUNE.regenDelay; p.charging = false; this.emit({ t: 'dash', p: p.idx });
+      done(PRESS.DASH); const [dx, dy] = hyp(i.mx, i.my) > 0.1 ? unit(i.mx, i.my) : [ax, ay]; p.dashT = T(TUNE.dashDur); p.dashDx = dx; p.dashDy = dy; p.energy -= TUNE.dashCost; p.stats.boostUsed += TUNE.dashCost; p.dashCd = TUNE.dashCd; p.regenDelay = TUNE.regenDelay; this.emit({ t: 'dash', p: p.idx });
     }
-    const ready = p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0 && p.windT <= 0 && p.contactT <= 0;
+    const free = p.stagger <= 0 && p.abilT <= 0 && p.windT <= 0 && p.contactT <= 0 && p.strikeCd <= 0, rushing = p.dashT > 0 || p.recover > TUNE.dashRecover - TUNE.dashLate;
     if (p.charging && p.stagger > 0) { p.charging = false; p.charge = 0; }
-    if (press & PRESS.STRIKE && ready && p.strikeCd <= 0) { p.charging = true; p.heldT = 0; p.charge = 0; }
+    if (press & PRESS.STRIKE && free && !p.charging) {
+      done(PRESS.STRIKE);
+      if (rushing) { p.windT = 2; p.windKind = STRIKE_KIND.dash; p.strikePower = TUNE.dashPower * M.strike; p.strikeCd = TUNE.strikeCd; p.strikeArc = TUNE.dashArc; p.charge = 0; }   // the dash itself is the wind-up
+      else { p.charging = true; p.heldT = 0; p.charge = 0; }
+    }
     if (p.charging) {
       if (i.held & HELD.STRIKE) { p.heldT += dt; p.charge = Math.min(TUNE.chargeMax, p.heldT); }
       if (press & PRESS.STRIKE_UP || !(i.held & HELD.STRIKE)) this.releaseStrike(p, M.strike);
     }
-    if (press & PRESS.PASS && ready && p.strikeCd <= 0 && !p.charging) { p.windT = 3; p.windKind = 2; p.strikePower = TUNE.passPower * M.strike; p.strikeCd = TUNE.strikeCd; p.strikeArc = TUNE.arcCos; }
+    if (press & PRESS.PASS && free && !p.charging) { done(PRESS.PASS); p.windT = 3; p.windKind = 2; p.strikePower = TUNE.passPower * M.strike; p.strikeCd = TUNE.strikeCd; p.strikeArc = TUNE.arcCos; }
     if (p.windT > 0 && --p.windT === 0) { const [sx, sy] = A.aimOf(p); p.strikeAx = sx; p.strikeAy = sy; p.contactT = TUNE.contactTicks; p.contactHit = false; }
     const moving = hyp(i.mx, i.my) > 0.1; p.boosting = !!(i.held & HELD.BOOST) && moving && p.energy > 0 && p.stagger <= 0 && p.dashT <= 0;
     if (p.boosting) { const use = TUNE.drain * M.boostDrain * dt; p.energy = Math.max(0, p.energy - use); p.stats.boostUsed += use; p.regenDelay = TUNE.regenDelay; }
@@ -148,20 +157,30 @@ export class Match {
   }
   private contactWindow(p: PlayerS) {
     if (p.contactT <= 0) return; p.contactT--;
-    if (!p.contactHit && this.hitIfInReach(p, p.strikeAx, p.strikeAy, p.strikePower, p.strikeArc, TUNE.reach + formMods(p.hero, p.formT > 0 ? p.form : 0).reach, p.windKind)) p.contactHit = true;
+    const help = !!(p.inp.held & HELD.HELP);
+    if (!p.contactHit && this.inReach(p, p.strikeAx, p.strikeAy, help ? Math.min(p.strikeArc, TUNE.helpArc) : p.strikeArc, TUNE.reach + formMods(p.hero, p.formT > 0 ? p.form : 0).reach)) { p.contactHit = true; if (p.windKind === STRIKE_KIND.dash) p.recover = 0; this.send(p, help); }
     if (p.contactT === 0 && !p.contactHit) this.emit({ t: 'whiff', p: p.idx });
+  }
+  /** the strike or pass has met the core: a pass finds its teammate, a strike goes where it was aimed */
+  private send(p: PlayerS, help: boolean) {
+    const c = this.core; let ax = p.strikeAx, ay = p.strikeAy;
+    if (p.windKind === STRIKE_KIND.pass) { const to = passTarget(this.players, p, ax, ay, c); if (to >= 0) { const s = passShot(this.players[to], c); this.hit(p, s.x, s.y, s.speed, p.windKind); return; } }
+    else if (help) [ax, ay] = helpAim(p.team, ax, ay, c);
+    this.hit(p, ax, ay, p.strikePower, p.windKind);
+  }
+  private inReach(p: PlayerS, ax: number, ay: number, arcCos: number, reach: number): boolean {
+    const dx = this.core.x - p.x, dy = this.core.y - p.y, d = hyp(dx, dy); return d <= PLAYER_R + CORE_R + reach && (d <= 0.001 || (dx * ax + dy * ay) / d >= arcCos);
   }
   /** Strike the core if it lies inside the arc and reach. */
   hitIfInReach(p: PlayerS, ax: number, ay: number, power: number, arcCos: number, reach: number, kind: number): boolean {
-    const c = this.core, dx = c.x - p.x, dy = c.y - p.y, d = hyp(dx, dy); if (d > PLAYER_R + CORE_R + reach) return false;
-    if (d > 0.001 && (dx * ax + dy * ay) / d < arcCos) return false; this.hit(p, ax, ay, power, kind); return true;
+    if (!this.inReach(p, ax, ay, arcCos, reach)) return false; this.hit(p, ax, ay, power, kind); return true;
   }
+  /** the core leaves exactly along the aim; running into it adds speed, never a slice */
   hit(p: PlayerS, ax: number, ay: number, power: number, kind: number) {
-    const c = this.core; let vx = ax * power + p.vx * 0.3 + c.vx * 0.2, vy = ay * power + p.vy * 0.3 + c.vy * 0.2; const sp = hyp(vx, vy), cap = Math.min(CORE_MAX, power * 1.12 + 120);
-    if (sp > cap) { vx *= cap / sp; vy *= cap / sp; } c.vx = vx; c.vy = vy; c.curve = 0;
-    const speed = hyp(vx, vy); p.stats.strikes++;
+    const c = this.core, run = kind === STRIKE_KIND.pass ? 0 : Math.max(0, p.vx * ax + p.vy * ay) * TUNE.carry, speed = Math.min(CORE_MAX, power * 1.12 + 120, power + run); c.vx = ax * speed; c.vy = ay * speed; c.curve = 0;
+    p.stats.strikes++;
     this.noteTouch(p, 1, speed);
-    this.emit({ t: 'strike', p: p.idx, power, charged: kind === 1, speed });
+    this.emit({ t: 'strike', p: p.idx, power, charged: kind === STRIKE_KIND.charged, kind, speed });
     this.projectShot(p, speed);
   }
   redirect(p: PlayerS | undefined, dx: number, dy: number, speed: number, kind: string) {
@@ -288,9 +307,11 @@ export class Match {
   // ------------------------------------------------------------------ goals
   private scoreGoal(scoring: Team) {
     const c = this.core, speed = hyp(c.vx, c.vy), last = this.touches[this.touches.length - 1]; let scorer = -1, assist = -1, own = false;
-    if (last) { scorer = last.p; own = last.team !== scoring; }
+    let at = this.touches.length - 1;
+    if (last && last.team !== scoring && last.kind === 0) { let k = at; while (k >= 0 && this.touches[k].team !== scoring) k--; if (k >= 0 && this.tick - this.touches[k].tick <= T(TUNE.deflect)) at = k; }   // a shot that brushes a defender on its way in still belongs to the shooter
+    const by = this.touches[at]; if (by) { scorer = by.p; own = by.team !== scoring; }
     if (!own && scorer >= 0) {
-      for (let k = this.touches.length - 2; k >= 0; k--) { const t = this.touches[k]; if (t.team !== scoring) break; if (t.p !== scorer) { if (this.tick - t.tick <= T(TUNE.assistWindow)) assist = t.p; break; } }
+      for (let k = at - 1; k >= 0; k--) { const t = this.touches[k]; if (t.team !== scoring) break; if (t.p !== scorer) { if (this.tick - t.tick <= T(TUNE.assistWindow)) assist = t.p; break; } }
     }
     c.vx = c.vy = 0;
     if (this.phase === 'so_live') { this.endShootoutRound(scoring === this.so!.att); return; }

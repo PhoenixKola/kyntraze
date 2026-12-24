@@ -6,7 +6,8 @@ import { HERO_IDS, MODE_SIZE, type Difficulty, type HeroId, type ModeId, type Te
 import { DIFFICULTY } from '../core/bot';
 import type { MatchResult } from '../core/results';
 import type { Profile, Setup } from '../save/save';
-import { Back, Bars, Btn, Chip, Segmented, Toggle, arArt, crestArt, fmtClock, portrait } from './kit';
+import { Back, Bars, Btn, Chip, Segmented, Toggle, arArt, crestArt, fmtClock, portrait, starArt } from './kit';
+import { Ic } from './icons';
 import { useExitLabel } from '../../ui/exitLabel';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 
@@ -35,12 +36,7 @@ export function Home({ profile, go, onBack, onQuick, cupLabel }: { profile: Prof
             </span>
           </div>
           <button className="ar-icon-btn" onClick={() => go('options')} aria-label="Options" data-testid="ar-options-btn">
-            <svg viewBox="0 0 24 24" width="20" height="20">
-              <path
-                d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.5 4.3-1.9-.3a6.9 6.9 0 0 0-.7-1.6l1.1-1.6-1.4-1.4-1.6 1.1a6.9 6.9 0 0 0-1.6-.7l-.3-1.9h-2l-.3 1.9c-.6.1-1.1.4-1.6.7L8.6 7.9 7.2 9.3l1.1 1.6c-.3.5-.6 1-.7 1.6l-1.9.3v2l1.9.3c.1.6.4 1.1.7 1.6l-1.1 1.6 1.4 1.4 1.6-1.1c.5.3 1 .6 1.6.7l.3 1.9h2l.3-1.9c.6-.1 1.1-.4 1.6-.7l1.6 1.1 1.4-1.4-1.1-1.6c.3-.5.6-1 .7-1.6l1.9-.3z"
-                fill="currentColor"
-              />
-            </svg>
+            <Ic n="gear" size={20} />
           </button>
         </div>
       </header>
@@ -97,33 +93,33 @@ export function Setup({ setup, onChange, onStart, onBack, padCount, clubName }: 
   const n = MODE_SIZE[setup.mode], [rules, setRules] = useState(false); const set = (p: Partial<Setup>) => onChange({ ...setup, ...p });
   const hero = HEROES[setup.hero], arena = ARENAS.find(a => a.id === setup.arena)!;
   const mates = useMemo(() => HERO_IDS.filter(h => h !== setup.hero), [setup.hero]);
-  const roster: (HeroId | null)[] = [setup.hero, ...(setup.p2 ? [setup.mate ?? null] : []), setup.mate, setup.mate2].slice(0, n);
+  const picked = [setup.mate, setup.mate2].slice(0, n - 1), spare = mates.filter(h => !picked.includes(h));
+  const squad = picked.map(h => ({ h: h ?? spare.shift()!, auto: !h }));
+  const mateName = (i: number) => (setup.p2 && i === 0 ? 'Player 2' : `Teammate ${n > 2 ? i + 1 : ''}`.trim());
   return (
-    <main className="ar-setup" data-testid="ar-setup">
+    <main className="ar-setup" data-testid="ar-setup" style={{ '--hc': hero.accent, '--ac': arena.accent } as React.CSSProperties}>
+      <div className="ar-su-bg" key={setup.arena} style={{ backgroundImage: `url(${arArt(`stad/${setup.arena}.webp`)})` }} aria-hidden />
       <header className="ar-top">
         <Back onClick={onBack} />
         <h2>Quick Play</h2>
         <span />
       </header>
       <div className="ar-setup-grid">
-        <section className="ar-card">
-          <h3>1 · Format</h3>
-          <Segmented
-            label="Match format"
-            value={setup.mode as ModeId}
-            onChange={m => set({ mode: m })}
-            options={MODES.map(m => ({
-              v: m.v,
-              label: (
-                <>
-                  <b>{m.label}</b>
-                  <small>{m.hint}</small>
-                </>
-              ),
-            }))}
-          />
-          <h3>2 · Your hero</h3>
-          <div className="ar-hrow">
+        <section className="ar-su-stage" aria-label="Your squad">
+          <div className="ar-su-squad" data-n={n} aria-hidden>
+            {squad.map((m, i) => (
+              <img key={`${i}${m.h}${m.auto}`} data-at={i + 1} data-auto={m.auto ? 1 : 0} src={starArt(m.h)} alt="" />
+            ))}
+            <img key={setup.hero} data-at={0} src={starArt(setup.hero)} alt="" />
+          </div>
+          <div className="ar-su-id" key={`id${setup.hero}`}>
+            <small>{hero.title}</small>
+            <h3>{hero.name}</h3>
+            <Chip tone="gold">{hero.role}</Chip>
+            <p>{hero.style}</p>
+            <Bars stats={hero.stats} />
+          </div>
+          <div className="ar-hrow" role="group" aria-label="Your hero">
             {HERO_IDS.map(h => (
               <HeroCard
                 key={h}
@@ -133,21 +129,31 @@ export function Setup({ setup, onChange, onStart, onBack, padCount, clubName }: 
               />
             ))}
           </div>
-          <div className="ar-hint">
-            <Chip tone="gold">{hero.role}</Chip>
-            <span>{hero.style}</span>
-          </div>
-          {n > 1 && (
-            <>
-              <h3>
-                3 · Teammates <small>(bots fill the rest)</small>
-              </h3>
+        </section>
+        <section className="ar-card ar-su-panel">
+          <div className="ar-su-scroll">
+            <h3>Format</h3>
+            <Segmented
+              label="Match format"
+              value={setup.mode as ModeId}
+              onChange={m => set({ mode: m })}
+              options={MODES.map(m => ({
+                v: m.v,
+                label: (
+                  <>
+                    <b>{m.label}</b>
+                    <small>{m.hint}</small>
+                  </>
+                ),
+              }))}
+            />
+            {n > 1 && (
               <div className="ar-hrow tight">
                 {[...Array(n - 1)].map((_, i) => {
                   const cur = i === 0 ? setup.mate : setup.mate2;
                   return (
                     <div key={i} className="ar-slot">
-                      <small>Teammate {i + 1}</small>
+                      <small>{mateName(i)}</small>
                       <div className="ar-mini">
                         {[null, ...mates].map(h => {
                           const used = h !== null && (i === 0 ? setup.mate2 === h : setup.mate === h);
@@ -170,113 +176,91 @@ export function Setup({ setup, onChange, onStart, onBack, padCount, clubName }: 
                   );
                 })}
               </div>
-            </>
-          )}
-        </section>
-        <section className="ar-card">
-          <h3>4 · Stadium</h3>
-          <div className="ar-arenas">
-            {ARENAS.map(a => (
-              <button
-                key={a.id}
-                type="button"
-                className={setup.arena === a.id ? 'on' : ''}
-                onClick={() => set({ arena: a.id as ArenaId })}
-                aria-pressed={setup.arena === a.id}
-                data-testid={`ar-arena-${a.id}`}
-                style={{ backgroundImage: `url(${arArt(`stad/${a.id}.webp`)})`, '--ac': a.accent } as React.CSSProperties}
-              >
-                <b>{a.name}</b>
-              </button>
-            ))}
-          </div>
-          <p className="ar-dim ar-small">{arena.blurb} All stadiums play identically.</p>
-          <h3>5 · Opposition</h3>
-          <Segmented
-            label="Difficulty"
-            value={setup.difficulty}
-            onChange={d => set({ difficulty: d as Difficulty })}
-            options={(['initiate', 'adept', 'ascendant'] as Difficulty[]).map(d => ({
-              v: d,
-              label: DIFFICULTY[d].name,
-              hint: d === 'initiate' ? 'Slower reactions, gentle aim' : d === 'adept' ? 'Competent passes and banks' : 'Fast reactions, sharp rotations',
-            }))}
-          />
-          <button type="button" className="ar-more" onClick={() => setRules(r => !r)} aria-expanded={rules}>
-            Match rules{' '}
-            <span>
-              {CLOCKS.find(c => c.v === setup.duration)?.label ?? '5:00'}
-              {setup.goalLimit ? ` · first to ${setup.goalLimit}` : ''}
-            </span>
-            <i>{rules ? '–' : '+'}</i>
-          </button>
-          {rules && (
-            <div className="ar-rules">
-              <div>
-                <small>Match clock</small>
-                <Segmented label="Match clock" value={setup.duration} onChange={v => set({ duration: v })} options={CLOCKS} />
-              </div>
-              <div>
-                <small>Goal limit</small>
-                <Segmented
-                  label="Goal limit"
-                  value={setup.goalLimit}
-                  onChange={v => set({ goalLimit: v })}
-                  options={[
-                    { v: 0, label: 'None' },
-                    { v: 3, label: 'First to 3' },
-                    { v: 5, label: 'First to 5' },
-                  ]}
-                />
-              </div>
+            )}
+            <h3>
+              Stadium <em>{arena.name}</em>
+            </h3>
+            <div className="ar-arenas">
+              {ARENAS.map(a => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className={setup.arena === a.id ? 'on' : ''}
+                  onClick={() => set({ arena: a.id as ArenaId })}
+                  aria-pressed={setup.arena === a.id}
+                  aria-label={a.name}
+                  title={`${a.blurb} All stadiums play the same.`}
+                  data-testid={`ar-arena-${a.id}`}
+                  style={{ backgroundImage: `url(${arArt(`stad/${a.id}.webp`)})`, '--ac': a.accent } as React.CSSProperties}
+                >
+                  <b>{a.name.split(' ')[0]}</b>
+                </button>
+              ))}
             </div>
-          )}
-          <Toggle
-            on={setup.p2}
-            onChange={v => set({ p2: v })}
-            label="Second player on this screen"
-            hint={
-              padCount > 0
-                ? `${padCount} gamepad${padCount > 1 ? 's' : ''} detected: Player 2 uses a pad.`
-                : 'Connect a gamepad for Player 2 (press any button on it).'
-            }
-          />
-        </section>
-        <aside className="ar-card ar-summary" style={{ '--hc': hero.accent } as React.CSSProperties}>
-          <h3>Match summary</h3>
-          <div className="ar-vs">
-            <div>
-              <img src={crestArt(0)} alt="" width={44} height={44} />
+            <h3>Opposition</h3>
+            <Segmented
+              label="Difficulty"
+              value={setup.difficulty}
+              onChange={d => set({ difficulty: d as Difficulty })}
+              options={(['initiate', 'adept', 'ascendant'] as Difficulty[]).map(d => ({
+                v: d,
+                label: DIFFICULTY[d].name,
+                hint: d === 'initiate' ? 'Slower reactions, gentle aim' : d === 'adept' ? 'Competent passes and banks' : 'Fast reactions, sharp rotations',
+              }))}
+            />
+            <button type="button" className="ar-more" onClick={() => setRules(r => !r)} aria-expanded={rules}>
+              Match rules{' '}
+              <span>
+                {CLOCKS.find(c => c.v === setup.duration)?.label ?? '5:00'}
+                {setup.goalLimit ? ` · first to ${setup.goalLimit}` : ''}
+              </span>
+              <i>{rules ? '–' : '+'}</i>
+            </button>
+            {rules && (
+              <div className="ar-rules">
+                <div>
+                  <small>Match clock</small>
+                  <Segmented label="Match clock" value={setup.duration} onChange={v => set({ duration: v })} options={CLOCKS} />
+                </div>
+                <div>
+                  <small>Goal limit</small>
+                  <Segmented
+                    label="Goal limit"
+                    value={setup.goalLimit}
+                    onChange={v => set({ goalLimit: v })}
+                    options={[
+                      { v: 0, label: 'None' },
+                      { v: 3, label: 'First to 3' },
+                      { v: 5, label: 'First to 5' },
+                    ]}
+                  />
+                </div>
+              </div>
+            )}
+            <Toggle
+              on={setup.p2}
+              onChange={v => set({ p2: v })}
+              label="Second player on this screen"
+              hint={
+                padCount > 0
+                  ? `${padCount} gamepad${padCount > 1 ? 's' : ''} detected: Player 2 uses a pad.`
+                  : 'Player 2 uses the arrow keys, or a gamepad (press any button on it).'
+              }
+            />
+          </div>
+          <footer className="ar-su-go">
+            <div className="ar-vs">
+              <img src={crestArt(setup.crest)} alt="" width={44} height={44} />
               <b>{clubName}</b>
-              {roster.map((h, i) => (
-                <span key={i}>{h ? HEROES[h].name : 'AUTO'}</span>
-              ))}
+              <i>VS</i>
+              <b>{DIFFICULTY[setup.difficulty].name} bots</b>
+              <img src={crestArt((setup.crest + 3) % 8)} alt="" width={44} height={44} />
             </div>
-            <i>VS</i>
-            <div>
-              <img src={crestArt(1)} alt="" width={44} height={44} />
-              <b>Opposition</b>
-              {[...Array(n)].map((_, i) => (
-                <span key={i}>BOT</span>
-              ))}
-            </div>
-          </div>
-          <ul className="ar-sumlist">
-            <li>
-              <b>{MODES.find(m => m.v === setup.mode)?.hint}</b> {setup.mode}
-            </li>
-            <li>{arena.name}</li>
-            <li>{DIFFICULTY[setup.difficulty].name} bots</li>
-            <li>
-              {fmtClock(setup.duration)} · overtime to 2:00{setup.goalLimit ? ` · first to ${setup.goalLimit}` : ''}
-            </li>
-          </ul>
-          <Bars stats={hero.stats} />
-          <Btn kind="primary" className="ar-start" onClick={onStart} data-testid="ar-start">
-            Start match
-          </Btn>
-          <small className="ar-dim">Esc pauses. Records are kept only for finished real matches.</small>
-        </aside>
+            <Btn kind="primary" className="ar-start" onClick={onStart} data-testid="ar-start">
+              Start match
+            </Btn>
+          </footer>
+        </section>
       </div>
     </main>
   );
@@ -290,6 +274,24 @@ export function EndScreen({ result, teams, onRematch, onSetup, onMenu, earned, e
   return (
     <main className={`ar-end ${shown ? 'in' : ''}`} data-result={draw ? 'draw' : won ? 'win' : 'loss'} data-testid="ar-end">
       <div className="ar-end-bg" style={{ backgroundImage: `url(${arArt('stad/' + result.arena + '.webp')})` }} aria-hidden />
+      {mv && (
+        <aside className="ar-end-star" key={mv.idx} data-t={mv.team} style={{ '--hc': HEROES[mv.hero].accent } as React.CSSProperties}>
+          <img src={starArt(mv.hero)} alt="" aria-hidden />
+          <div className="ar-potm" data-t={mv.team} data-testid="ar-potm">
+            <small>Player of the match</small>
+            <b>{mv.name}</b>
+            <span>{HEROES[mv.hero].name}</span>
+            <ul>
+              {([['Goals', mv.stats.goals], ['Assists', mv.stats.assists], ['Saves', mv.stats.saves], ['Points', mv.contribution.toFixed(1).replace('.0', '')]] as const).map(([k, v]) => (
+                <li key={k}>
+                  <b>{v}</b>
+                  <small>{k}</small>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )}
       <section className="ar-end-top">
         <small className="ar-kicker">
           {result.cup ? 'FRACTURE CUP' : result.mode.toUpperCase()}
@@ -343,18 +345,6 @@ export function EndScreen({ result, teams, onRematch, onSetup, onMenu, earned, e
               <li className="ar-dim ar-nogoal">No goals scored.</li>
             )}
           </ol>
-          {mv && (
-            <div className="ar-potm" data-t={mv.team} data-testid="ar-potm">
-              <img src={portrait(mv.hero)} alt="" width={44} height={44} />
-              <span>
-                <small>PLAYER OF THE MATCH</small>
-                <b>{mv.name}</b>
-              </span>
-              <em>
-                {HEROES[mv.hero].name} · {mv.contribution.toFixed(1).replace('.0', '')} pts
-              </em>
-            </div>
-          )}
         </div>
         <div className="ar-card">
           <h3>Players</h3>
@@ -367,7 +357,7 @@ export function EndScreen({ result, teams, onRematch, onSetup, onMenu, earned, e
                 <th title="Saves">Sv</th>
                 <th title="Shots on target">SoT</th>
                 <th title="Passes">Ps</th>
-                <th title="Contribution score">Pts</th>
+                <th title="Points: 3 per goal, 2 per assist, 2 per save, half per shot on target and per completed pass, 2 less per own goal">Pts</th>
               </tr>
             </thead>
             <tbody>
@@ -390,10 +380,6 @@ export function EndScreen({ result, teams, onRematch, onSetup, onMenu, earned, e
                 ))}
             </tbody>
           </table>
-          <p className="ar-dim ar-small">
-            Contribution: 3 per goal, 2 per assist, 2 per save, ½ per shot on target and per completed pass, −2 per own goal. Taps score nothing.
-            {mv ? ` Top performer: ${mv.name}.` : ''}
-          </p>
           <p className="ar-highlight">★ {result.highlight}</p>
         </div>
       </section>

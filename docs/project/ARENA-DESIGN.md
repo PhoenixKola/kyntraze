@@ -22,7 +22,16 @@ A physics-driven, top-down celestial arena sport inside KYNTRAZE. Fracture Rush 
 - **Online private rooms:** 2-6 humans, bots fill the rest.
 - **Heroes, Records (16 milestones), Cosmetics** (emblems, banners, cores, trails, celebrations; equipped items appear in matches).
 
-## Online protocol (version 1)
+## Feel rules (rules version 2)
+
+- A press that comes up to 0.15 s too early is remembered and fires as soon as it can (strike, pass, dash, abilities, awakening).
+- A strike pressed during a dash, or up to 0.08 s after it, is a dash strike: no wind-up, more power, a wide arc.
+- The core leaves exactly along the aim. Passes look for a teammate near the aim and lead them.
+- Light aim help (option, on by default) only turns a strike that would just miss into the goal mouth. It travels with the input, so the server judges the same strike.
+- The goal mouth is 210 units. A shot that brushes a defender still belongs to the shooter. Bots keep one player home in 3v3.
+- Hit pauses and slow motion exist only offline and never change the rules.
+
+## Online protocol (version 2)
 - Server runs the real `Match` at 60 Hz with a fixed accumulator and sends compact 20 Hz snapshots with events and the last acknowledged input sequence.
 - Client sends input frames (monotonic sequence). Server queues, merges when more than 10 are waiting and neutralises input that is older than 250 ms. A disconnected player is replaced by a bot after a grace period and gets their seat back with a 48-hex reconnect token held in memory only.
 - Client renders remote players and the core about 100 ms behind (interpolation) and predicts only its own movement with a decaying correction offset. Goals, score and clock are never predicted.

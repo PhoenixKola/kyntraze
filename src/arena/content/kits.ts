@@ -34,7 +34,7 @@ export const HEROES: Record<string, HeroDef> = {
     forms: [
       { id: 'base', name: 'Base', art: 'ren', threshold: 0, mods: BASE_MODS, blurb: 'Fast, aggressive interceptor.' },
       { id: 'crimson-ascendant', name: 'Crimson Ascendant', art: 'ren-f1', threshold: 40, mods: M(1.06, 1.07, 1.1, 0.92, 5, 10), blurb: 'Crimson heat: quicker lunge cycles.' },
-      { id: 'eclipse-fang', name: 'Eclipse Fang', art: 'ren-f2', threshold: 80, mods: M(1.07, 1.09, 1.12, 0.9, 7, 9), blurb: 'Eclipse: a twin-tailed Ember Kit Redirect.' },
+      { id: 'eclipse-fang', name: 'Ashen Eclipse', art: 'ren-f2', threshold: 80, mods: M(1.07, 1.09, 1.12, 0.9, 7, 9), blurb: 'Eclipse: a twin-tailed Ember Kit Redirect.' },
     ],
     abilities: [
       { id: 'ember_pounce', name: 'Ember Pounce', slot: 0, cd: 7.5, cost: 15, icon: 'pounce', blurb: 'A narrow diagonal lunge. Staggers a rival it hits.', tags: ['lunge', 'strike'] },
@@ -101,11 +101,12 @@ export const formMods = (h: string, form: number): FormMods => HEROES[h].forms[M
 export const TUNE = {
   baseSpeed: 380, boostSpeed: 550, accel: 2600, decel: 3400, boostAccel: 3400, chargeSlow: 0.55,
   energyMax: 100, drain: 33, regen: 12, regenDelay: 1.0, dashCost: 25, dashSpeed: 760, dashDur: 0.14, dashCd: 1.1, dashRecover: 0.18,
-  strikeCd: 0.35, windTicks: 5, contactTicks: 5, reach: 36, arcCos: 0.42, quickPower: 640, chargeMin: 0.18, chargeMax: 0.7, chargePower: 1350, passPower: 600,
-  coreFriction: 1.35, wallE: 0.78, wallTan: 0.985, playerE: 0.5, coreMass: 1, subSteps: 4,
+  buffer: 0.15, strikeCd: 0.35, windTicks: 5, contactTicks: 7, reach: 38, arcCos: 0.42, quickPower: 640, chargeMin: 0.18, chargeMax: 0.7, chargePower: 1350,
+  dashPower: 940, dashLate: 0.08, dashArc: 0.2, carry: 0.3, passPower: 600, passArrive: 300, passFast: 1080, passCone: 0.74, passMin: 90, passMax: 950, helpCos: 0.985, helpArc: 0.15,
+  coreFriction: 1.35, wallE: 0.78, wallTan: 0.985, playerE: 0.34, coreMass: 1, subSteps: 4,
   padSmall: 20, padBig: 60, padSmallR: 26, padBigR: 38, padSmallCd: 4, padBigCd: 9,
   resTouch: 3, resPass: 8, resSave: 10, resShot: 5, resAssist: 8, resGoal: 10, resPassive: 0.6, resNear: 1.2, resTouchCd: 0.8, resSelfGap: 1.2, resCap: 2.0,
-  staggerMax: 0.45, staggerImm: 1.2, countdown: 3, goalFreeze: 1.8, replay: 3.4, assistWindow: 5, passWindow: 3, pingCd: 2,
+  staggerMax: 0.45, staggerImm: 1.2, countdown: 3, goalFreeze: 1.8, replay: 3.4, assistWindow: 5, deflect: 2.5, passWindow: 3, pingCd: 2,
 } as const;
 
 /** Per-ability numbers. */

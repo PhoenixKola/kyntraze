@@ -6,11 +6,11 @@ import { HERO_IDS, type HeroId } from '../core/types';
 import { ACTION_LABEL, DEFAULT_BINDINGS, keyLabel, type Action, type Bindings } from '../presentation/input';
 import { exportProfile, importProfile, type Profile, type RecordRow, type Settings } from '../save/save';
 import { Ic, type IconName } from './icons';
-import { Back, Bars, Btn, Chip, Modal, Segmented, Slider, Tabs, Toggle, abilityIcon, arArt, portrait } from './kit';
+import { Back, Bars, Btn, Chip, Modal, Segmented, Slider, Tabs, Toggle, abilityIcon, arArt, formArt, portrait, starArt } from './kit';
 
 export function HeroesScreen({ onBack, onTry }: { onBack: () => void; onTry: (h: HeroId) => void }) {
   const [h, setH] = useState<HeroId>('kai'), [form, setForm] = useState(0), d = HEROES[h];
-  const fi = Math.min(form, d.forms.length - 1), f = d.forms[fi];
+  const fi = Math.min(form, d.forms.length - 1), f = d.forms[fi], art = formArt(h, fi, 'hero'), back = formArt(h, fi, 'back');
   return (
     <main className="ar-screen ar-heroes" data-testid="ar-heroes" style={{ '--hc': d.accent } as React.CSSProperties}>
       <header className="ar-top">
@@ -39,16 +39,15 @@ export function HeroesScreen({ onBack, onTry }: { onBack: () => void; onTry: (h:
       <div className="ar-hg">
         <section className="ar-hstage" key={h}>
           <div className="ar-hs-glow" aria-hidden />
-          <span className="ar-hs-mark" aria-hidden>
-            {d.name}
-          </span>
-          <div className="ar-hs-medal">
-            <i className="ar-hs-ring" aria-hidden />
-            <i className="ar-hs-ring r2" aria-hidden />
-            <div className="ar-hs-disc">
-              <img className="ar-hero-img" key={`${h}${fi}`} src={portrait(h, Math.min(fi, 2))} alt={`${d.name}, ${f.name}`} />
-            </div>
-          </div>
+          {back && <div className="ar-hs-back" key={`b${fi}`} style={{ backgroundImage: `url(${back.src})` }} aria-hidden />}
+          <img
+            className="ar-hs-art"
+            key={fi}
+            data-form={art ? 1 : 0}
+            style={art ? ({ '--ex': art.eyes[0] } as React.CSSProperties) : undefined}
+            src={art ? art.src : starArt(h)}
+            alt={`${d.name}, ${f.name}`}
+          />
           <div className="ar-hs-motes" aria-hidden>
             {[...Array(12)].map((_, i) => (
               <i key={i} style={{ left: `${8 + ((i * 37) % 84)}%`, animationDelay: `${(i * 0.7) % 5}s`, animationDuration: `${5 + (i % 4)}s` }} />
@@ -467,6 +466,7 @@ export function OptionsPanel({ settings, onChange, onClose, profile, onImport, o
                   hint="Calmer camera, no banner sweeps. Follows your system setting."
                 />
                 <Toggle on={settings.hints} onChange={v => onChange({ hints: v })} label="Aim and pass hints" hint="Show the aim arrow and best pass target." />
+                <Toggle on={settings.aimHelp} onChange={v => onChange({ aimHelp: v })} label="Light aim help" hint="Turns a strike that would just miss into the goal mouth." />
                 <Toggle on={settings.follow} onChange={v => onChange({ follow: v })} label="Follow camera" hint="Move in on you and the core. Off shows the whole pitch." />
                 <Toggle
                   on={settings.textLarge}

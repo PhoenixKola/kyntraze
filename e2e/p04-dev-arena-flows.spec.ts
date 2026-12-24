@@ -33,7 +33,7 @@ test('arena flows: drill, couch co-op, pause, overtime, draw, rematch, Cup shoot
 
   // 2. couch co-op quick match: two keyboards, two docks; pause/resume; overtime; a draw; the end screen; a rematch
   await page.getByTestId('ar-quick').click(); await page.getByRole('switch', { name: /Second player on this screen/ }).click(); await page.getByTestId('ar-hero-ren').click(); await page.getByTestId('ar-start').click();
-  await session(page); await watchPhases(page); await expect(page.locator('.ar-dock')).toHaveCount(2); await expect(page.locator('.ar-dock[data-coop="1"]').first()).toBeVisible();
+  await session(page); await watchPhases(page); await expect(page.getByTestId('ar-dock')).toHaveCount(2); await expect(page.locator('.arh-dock[data-coop="1"]').first()).toBeVisible();
   await page.waitForFunction(() => (window as unknown as W).__arena!.session.match.phase === 'live', undefined, { timeout: 20000 }); await play(page, 5000, true); await page.screenshot({ path: `${dir}/2-coop.png` });
   await page.getByTestId('ar-pause').click(); await page.waitForTimeout(600); const frozen = await page.evaluate(() => (window as unknown as W).__arena!.session.match.clock); await page.waitForTimeout(800);
   log.pauseHolds = frozen === await page.evaluate(() => (window as unknown as W).__arena!.session.match.clock); await page.screenshot({ path: `${dir}/2-paused.png` });

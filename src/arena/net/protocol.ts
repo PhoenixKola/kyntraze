@@ -6,7 +6,7 @@ import { HERO_IDS, MODE_SIZE, RULES_VERSION, type Difficulty, type Ev, type Hero
 import type { MatchResult } from '../core/results';
 import type { PV, RView } from '../presentation/snapshot';
 
-export const ARENA_PATH = '/arena', ARENA_PROTOCOL = 1, MAX_FRAME = 2048, MAX_HUMANS = 6;
+export const ARENA_PATH = '/arena', ARENA_PROTOCOL = 2, MAX_FRAME = 2048, MAX_HUMANS = 6;
 export const DURATIONS = [120, 180, 300, 420] as const;
 export interface RoomCfg { mode: ModeId; arena: string; duration: number; goalLimit: number; difficulty: Difficulty }
 export const DEFAULT_ROOM_CFG: RoomCfg = { mode: '3v3', arena: 'aetherfall', duration: 180, goalLimit: 0, difficulty: 'adept' };
@@ -85,7 +85,7 @@ export function parseClient(text: string): ClientMsg | null {
           my = fin(q.my, -1.01, 1.01),
           ax = fin(q.ax, -1.01, 1.01),
           ay = fin(q.ay, -1.01, 1.01),
-          h = int(q.h, 0, 3),
+          h = int(q.h, 0, 7),
           p = int(q.p, 0, 1023);
         if (s === null || mx === null || my === null || ax === null || ay === null || h === null || p === null) return null;
         frames.push({ s, mx, my, ax, ay, h, p });
@@ -100,7 +100,7 @@ export const maxHumans = (mode: ModeId) => MODE_SIZE[mode] * 2;
 
 // ---- compact snapshots ------------------------------------------------------------------------------------------------
 type PN = Exclude<keyof PV, 'idx' | 'team' | 'hero' | 'name' | 'human' | 'abCd'>;
-const NUM: PN[] = ['form', 'formT', 'x', 'y', 'vx', 'vy', 'fx', 'fy', 'aimX', 'aimY', 'energy', 'windT', 'contactT', 'strikeKind', 'charge', 'dashT', 'stagger', 'abilDx', 'abilDy', 'resonance', 'formReady', 'tier', 'sigCd', 'strikeCd', 'dashCd', 'lastPing', 'pingAge'];
+const NUM: PN[] = ['form', 'formT', 'x', 'y', 'vx', 'vy', 'fx', 'fy', 'aimX', 'aimY', 'energy', 'windT', 'contactT', 'strikeKind', 'charge', 'dashT', 'stagger', 'abilDx', 'abilDy', 'resonance', 'formReady', 'tier', 'sigCd', 'strikeCd', 'dashCd', 'buf', 'bufT', 'lastPing', 'pingAge'];
 const BOOL: PN[] = ['boosting', 'charging', 'active', 'disconnected'];
 const r1 = (v: number) => Math.round(v * 10) / 10, r2 = (v: number) => Math.round(v * 100) / 100;
 export interface CompactView { tk: number; ph: string; pt: number; ck: number; ot: number; sc: [number, number]; p: (number | string)[][]; c: number[]; pd: number[]; z: unknown[]; f: unknown[]; fm: unknown[]; so: RView['so']; w: number; er: string }

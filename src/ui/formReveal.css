@@ -21,7 +21,7 @@
 @media (max-aspect-ratio: 13/10) { .fr.full .fr-hero { left: 58%; height: auto; width: 112vw; bottom: 18vh; } .fr-words strong { font-size: clamp(30px, 12vw, 120px); } }
 
 /* bands: the same painting, cut to a slanted strip with a bright rule on both edges */
-.fr.band { --top: 27%; --bot: 73%; } .fr.slim { --top: 13%; --bot: 33%; }
+.fr.band { --top: 27%; --bot: 73%; } .fr.slim { --top: 13%; --bot: 33%; translate: 0 var(--fr-lift, 0); }
 .fr:is(.band, .slim) .fr-cut { clip-path: polygon(0 calc(var(--top) + 5vh), 100% calc(var(--top) - 5vh), 100% calc(var(--bot) - 5vh), 0 calc(var(--bot) + 5vh)); animation-name: fr-band; }
 /* the strip is centred on the eyes, wherever the pose put them */
 .fr:is(.band, .slim) .fr-hero { left: 72%; bottom: auto; height: var(--hh); top: calc(var(--eye) - var(--ey) * var(--hh)); translate: calc(var(--ex) * -100%) 0; transform-origin: calc(var(--ex) * 100%) calc(var(--ey) * 100%); } .fr.band { --hh: 104vh; --eye: 51.5vh; } .fr.slim { --hh: 58vh; --eye: 21.5vh; }

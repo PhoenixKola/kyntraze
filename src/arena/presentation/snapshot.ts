@@ -5,7 +5,7 @@ import type { FamS, FieldS, HeroId, Phase, Team, ZoneS } from '../core/types';
 export interface PV {
   idx: number; team: Team; hero: HeroId; form: number; formT: number; x: number; y: number; vx: number; vy: number; fx: number; fy: number; aimX: number; aimY: number;
   energy: number; boosting: boolean; windT: number; contactT: number; strikeKind: number; charging: boolean; charge: number; dashT: number; stagger: number; abilT: number; abilKind: string; abilDx: number; abilDy: number;
-  resonance: number; formReady: number; tier: number; active: boolean; human: boolean; name: string; abCd: [number, number]; sigCd: number; strikeCd: number; dashCd: number; disconnected: boolean; lastPing: number; pingAge: number;
+  resonance: number; formReady: number; tier: number; active: boolean; human: boolean; name: string; abCd: [number, number]; sigCd: number; strikeCd: number; dashCd: number; buf: number; bufT: number; disconnected: boolean; lastPing: number; pingAge: number;
 }
 export interface RView {
   tick: number; phase: Phase; phaseT: number; clock: number; ot: boolean; score: [number, number]; players: PV[];
@@ -18,7 +18,7 @@ export function viewOf(m: Match): RView {
     players: m.players.map(p => ({
       idx: p.idx, team: p.team, hero: p.hero, form: p.formT > 0 ? p.form : 0, formT: p.formT, x: p.x, y: p.y, vx: p.vx, vy: p.vy, fx: p.fx, fy: p.fy, aimX: p.ax, aimY: p.ay, energy: p.energy, boosting: p.boosting,
       windT: p.windT, contactT: p.contactT, strikeKind: p.windKind, charging: p.charging, charge: p.charge, dashT: p.dashT, stagger: p.stagger, abilT: p.abilT, abilKind: p.abilKind, abilDx: p.abilDx, abilDy: p.abilDy,
-      resonance: p.resonance, formReady: p.formReady, tier: p.tier, active: p.active, human: p.human, name: p.name, abCd: [p.abCd[0], p.abCd[1]], sigCd: p.sigCd, strikeCd: p.strikeCd, dashCd: p.dashCd, disconnected: p.disconnected, lastPing: p.lastPing, pingAge: p.pingCd,
+      resonance: p.resonance, formReady: p.formReady, tier: p.tier, active: p.active, human: p.human, name: p.name, abCd: [p.abCd[0], p.abCd[1]], sigCd: p.sigCd, strikeCd: p.strikeCd, dashCd: p.dashCd, buf: p.buf, bufT: p.bufT, disconnected: p.disconnected, lastPing: p.lastPing, pingAge: p.pingCd,
     })),
     core: { x: m.core.x, y: m.core.y, vx: m.core.vx, vy: m.core.vy, spin: m.core.spin }, pads: m.pads.map(p => p.t),
     zones: m.zones.map(z => ({ ...z })), fields: m.fields.map(f => ({ ...f })), fams: m.fams.map(f => ({ ...f })),

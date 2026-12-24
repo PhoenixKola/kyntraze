@@ -13,7 +13,8 @@ import { allTraces } from './traces';
  *  Re-captured when the second forms and Astra got their own mastery counters and Astra her four co-op pair combos: with the new counters mapped back to their old names only the three co-op cases with Astra differed.
  *  Re-captured when Sora got her own basic strike, so her bolt leaves from her new hand position: with the previous heroAnchors.ts every case matched; only the five cases with Sora moved.
  *  Re-captured when transformations were made to last longer (lower Drive drain, half the flight cost): only Rush cases that transform moved.
- *  Re-captured when both co-op fighters got boss heals, picks, relics and unlocks, crystals started drifting to the nearest fighter, and snapshots began to carry the plan's progress: only the co-op cases moved, every solo case and the five other engines are identical. */
+ *  Re-captured when both co-op fighters got boss heals, picks, relics and unlocks, crystals started drifting to the nearest fighter, and snapshots began to carry the plan's progress: only the co-op cases moved, every solo case and the five other engines are identical.
+ *  Arena alone re-captured at Arena rules version 2 (remembered presses, dash strikes, exact aim, passes to a teammate, a narrower goal, keeper bots). */
 const FILE = new URL('./p01-baseline.json', import.meta.url);
 describe('Perfection P01 cross-engine deterministic parity', () => {
   it('Rush (solo, Mastery, Bond, Living, Nemesis, Odyssey, co-op, snapshots) and the five other engines match the recorded digests', () => {

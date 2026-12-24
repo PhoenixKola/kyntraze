@@ -3,6 +3,7 @@ import { activeRegistry, portraitPath } from '../../characters/resolve';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
+import { FORMS, formArtUrl, formIdOf } from '../../presentation/forms/forms';
 import { type HeroId } from '../core/types';
 import { characters } from '../../characters/catalog';
 export type { Settings } from '../save/save';
@@ -12,6 +13,11 @@ export const portrait = (h: HeroId, form = 0) => `${ASSET_BASE}${portraitPath(h,
 /** the shipped athletes, in the order their painted ability icons are numbered */
 const SHIPPED = characters.forMode('arena').map(c => c.id);
 export const abilityIcon = (h: HeroId, i: number, a?: { art?: string }) => { const n = SHIPPED.indexOf(h); return arArt(`icons/${a?.art ?? (n >= 0 ? `ab${n * 3 + i}` : `base${i}`)}.webp`); };
+/** the big painting of a hero, or the portrait for one nobody has painted yet */
+export const starArt = (h: HeroId) => (h in STARS ? arArt(`star/${h}.webp`) : portrait(h));
+const STARS = { kai: 1, ren: 1, sora: 1, vex: 1, astra: 1 };
+/** the painting of a transformed hero, or none for a form nobody painted */
+export const formArt = (h: HeroId, form: number, part: 'hero' | 'back') => { const id = formIdOf(h, form); return id && { src: `${ASSET_BASE}${formArtUrl(id, part).slice(1)}`, eyes: FORMS[id].eyes }; };
 export const crestArt = (i: number) => arArt(`crest/c${((i % 8) + 8) % 8}.webp`);
 export const fmtClock = (s: number) => { const t = Math.max(0, Math.ceil(s)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 

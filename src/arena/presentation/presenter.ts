@@ -3,7 +3,7 @@ import type { Ev, Team } from '../core/types';
 import type { ArenaAudio } from './audio';
 import { blend, type RView } from './snapshot';
 
-export interface FeedItem { id: number; text: string; kind: 'pass' | 'save' | 'shot' | 'form' | 'info' | 'goal'; team: Team | -1; t: number }
+export interface FeedItem { id: number; text: string; kind: 'pass' | 'save' | 'shot' | 'form' | 'info' | 'goal'; team: Team | -1; t: number; /** the athletes it is about */ who: number[]; form?: number }
 export type GoalBanner = { ev: Extract<Ev, { t: 'goal' }>; t: number } | null;
 export interface Who { name: string; team: Team }
 
@@ -18,18 +18,18 @@ export class Presenter {
   timers(dt: number) { for (const f of this.feed) f.t -= dt; this.feed = this.feed.filter(f => f.t > 0); if (this.goalBanner && (this.goalBanner.t -= dt) <= 0) this.goalBanner = null; }
   record(rv: RView) { if (rv.tick % 2 === 0) { this.ring.push(rv); if (this.ring.length > 330) this.ring.shift(); } }
   private nm(i: number) { return this.who(i)?.name ?? '?'; }
-  private note(text: string, kind: FeedItem['kind'], p: number) { this.feed.push({ id: ++this.feedId, text, kind, team: this.who(p)?.team ?? -1, t: 2.6 }); if (this.feed.length > 4) this.feed.shift(); }
+  private note(text: string, kind: FeedItem['kind'], who: number[], form?: number) { this.feed.push({ id: ++this.feedId, text, kind, team: this.who(who[0])?.team ?? -1, t: kind === 'form' ? 3.6 : 2.8, who, form }); if (this.feed.length > 4) this.feed.shift(); }
   /** Returns what the session must react to (replay start, match end). */
   events(evs: Ev[]): { replay: boolean; end: boolean } {
     let replay = false, end = false;
     for (const e of evs) {
       this.sound(e);
       switch (e.t) {
-        case 'goal': this.goalBanner = { ev: e, t: 3.2 }; this.lastGoal = e; this.feed.push({ id: ++this.feedId, text: 'GOAL', kind: 'goal', team: e.team, t: 3 }); break;
-        case 'save': this.note(`Save · ${this.nm(e.p)}`, 'save', e.p); break;
-        case 'pass': this.note(`Pass · ${this.nm(e.from)} → ${this.nm(e.to)}`, 'pass', e.from); break;
-        case 'shot': if (e.on) this.note(`Shot on target · ${this.nm(e.p)}`, 'shot', e.p); break;
-        case 'form': if (e.on) this.note(`${this.nm(e.p)} awakens`, 'form', e.p); break;
+        case 'goal': this.goalBanner = { ev: e, t: 3.2 }; this.lastGoal = e; break;
+        case 'save': this.note(`Save · ${this.nm(e.p)}`, 'save', [e.p]); break;
+        case 'pass': this.note(`Pass · ${this.nm(e.from)} → ${this.nm(e.to)}`, 'pass', [e.from, e.to]); break;
+        case 'shot': if (e.on) this.note(`Shot on target · ${this.nm(e.p)}`, 'shot', [e.p]); break;
+        case 'form': if (e.on) this.note(`${this.nm(e.p)} awakens`, 'form', [e.p], e.form); break;
         case 'phase': if (e.phase === 'replay') replay = true; break;
         case 'end': end = true; break;
         case 'countdown': this.audio?.sfx(e.n === 0 ? 'go' : 'tick'); break;

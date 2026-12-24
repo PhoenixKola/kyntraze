@@ -58,7 +58,11 @@ export class Bot {
     const ownGoalX = goalX(team), oppGoalX = goalX(foe);
     const coreInMyHalf = (c.x - FIELD.w / 2) * -dir > 0, threat = (c.vx * -dir > 250) && this.headingAt(c, ownGoalX);
     let role: 0 | 1 | 2 = myRank === 0 ? 0 : myRank === 1 && mates.length > 2 ? 1 : mates.length === 1 ? 0 : myRank === 1 ? 1 : 2;
-    if (mates.length === 2 && myRank === 1) role = coreInMyHalf || threat ? 2 : 1;
+    if (mates.length > 2) {
+      const keeper = [...mates].sort((a, b) => Math.abs(a.x - ownGoalX) - Math.abs(b.x - ownGoalX) || a.idx - b.idx)[0], out = rank.filter(q => q !== keeper), alone = dist(keeper) < dist(out[0]) * 0.8 && Math.abs(tgt.x - ownGoalX) < 520;
+      role = p === keeper ? (alone ? 0 : 2) : p === out[0] && !alone ? 0 : 1;
+    }
+    if (mates.length === 2 && myRank === 1) role = (c.x - ownGoalX) * dir < FIELD.w * 0.68 || threat ? 2 : 1;
     if (mates.length === 1) { const myD = dist(p), foeD = Math.min(...foes.map(dist), 9999); role = myD <= foeD * 1.15 || !coreInMyHalf ? 0 : 2; }
     plan.role = role; plan.ability = -1; plan.dash = false; plan.strike = 0; plan.pass = false; plan.form = !!p.formReady && hyp(p.x - c.x, p.y - c.y) < 650 && this.rng.chance(0.7);
     const goalAim = { x: oppGoalX, y: FIELD.h / 2 + this.rng.range(-70, 70) };
@@ -80,14 +84,18 @@ export class Bot {
     } else {
       const gx = ownGoalX + dir * 130, gy = FIELD.h / 2; const k = clamp(0.3 + 0.0001 * hyp(c.x - ownGoalX, 0), 0.3, 0.5);
       plan.tx = gx + (c.x - gx) * k * 0.6; plan.ty = clamp(gy + (c.y - gy) * k * 1.4, GOAL_TOP - 60, GOAL_BOT + 60);
-      if (threat) { const t = (ownGoalX - c.x) / (c.vx || 1e-6), yAt = clamp(c.y + c.vy * t, GOAL_TOP + 20, GOAL_BOT - 20); plan.tx = ownGoalX + dir * 120; plan.ty = yAt; }
+      if (threat) { plan.tx = ownGoalX + dir * Math.min(90, Math.abs(c.x - ownGoalX) * 0.6); plan.ty = clamp(this.crossAt(samples, plan.tx) ?? c.y, GOAL_TOP - 10, GOAL_BOT + 10); }
       plan.aimX = dir; plan.aimY = 0;
       if (hyp(p.x - c.x, p.y - c.y) < 200) { const [ux, uy] = unit(c.x - p.x, c.y - p.y); plan.aimX = dir * 0.8 + ux * 0.2; plan.aimY = uy * 0.5; [plan.aimX, plan.aimY] = unit(plan.aimX, plan.aimY, dir, 0); plan.tx = c.x - plan.aimX * 40; plan.ty = c.y - plan.aimY * 40; }
     }
-    plan.boost = hyp(plan.tx - p.x, plan.ty - p.y) > 260 && p.energy > 22 && this.rng.chance(D.boost);
+    const far = hyp(plan.tx - p.x, plan.ty - p.y), rescue = threat && role !== 1; plan.boost = far > (rescue ? 60 : 260) && p.energy > (rescue ? 4 : 22) && this.rng.chance(rescue ? 1 : D.boost);
     if (p.energy < 28 && role !== 0) { const pad = PADS.filter(q => m.pads[q.id].t <= 0).sort((a, b) => hyp(a.x - p.x, a.y - p.y) - hyp(b.x - p.x, b.y - p.y))[0]; if (pad && hyp(pad.x - p.x, pad.y - p.y) < 380) { plan.tx = pad.x; plan.ty = pad.y; plan.boost = false; } }
-    plan.dash = role !== 1 && hyp(plan.tx - p.x, plan.ty - p.y) > 420 && p.energy > 55 && p.dashCd <= 0 && this.rng.chance(0.25 * D.ability);
+    plan.dash = role !== 1 && p.dashCd <= 0 && (rescue ? far > 110 && p.energy >= TUNE.dashCost && this.rng.chance(D.ability) : far > 420 && p.energy > 55 && this.rng.chance(0.25 * D.ability));
     if (this.rng.chance(D.ability)) plan.ability = this.pickAbility(p, role, c, threat, foes, dir);
+  }
+  /** the height at which the predicted path passes the line x */
+  private crossAt(path: { x: number; y: number }[], x: number): number | null {
+    for (let k = 1; k < path.length; k++) { const a = path[k - 1], b = path[k]; if ((a.x - x) * (b.x - x) <= 0 && a.x !== b.x) return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x); } return null;
   }
   private headingAt(c: { x: number; y: number; vx: number; vy: number }, gx: number) {
     if (Math.abs(c.vx) < 60) return false; const t = (gx - c.x) / c.vx; if (t < 0 || t > 2.6) return false; const y = c.y + c.vy * t; return y > GOAL_TOP - 20 && y < GOAL_BOT + 20;
@@ -120,7 +128,7 @@ export class Bot {
     if (this.striking === 0 && p.strikeCd <= 0 && p.stagger <= 0 && p.abilT <= 0 && p.dashT <= 0 && p.windT <= 0 && p.contactT <= 0) {
       const inArc = rd < reach && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.55;
       const defendClear = plan.role === 2 && rd < reach && (c.vx * attackDir(p.team) < 0 || hyp(c.vx, c.vy) < 120);
-      if (inArc || (defendClear && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.3)) {
+      if (inArc || (defendClear && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.5)) {
         if (plan.pass) { press |= PRESS.PASS; plan.pass = false; } else { press |= PRESS.STRIKE; held |= HELD.STRIKE; this.striking = 1; this.holdLeft = Math.max(0, Math.round(plan.hold * 60)); }
       } else if (plan.hold > 0 && rd < reach * 2.3 && (rx * ax + ry * ay) / Math.max(rd, 1) > 0.9) { press |= PRESS.STRIKE; held |= HELD.STRIKE; this.striking = 1; this.holdLeft = Math.round(plan.hold * 60); }
     } else if (this.striking === 1) {

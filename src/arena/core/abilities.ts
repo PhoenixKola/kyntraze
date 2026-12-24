@@ -23,8 +23,9 @@ export function abilityReady(p: PlayerS, slot: 0 | 1 | 2): string | null {
   if (cd > 0) return 'cooldown'; if (p.energy < def.cost) return 'energy'; return null;
 }
 
-export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
-  if (m.phase !== 'live' && m.phase !== 'so_live') return; if (abilityReady(p, slot)) return;
+/** true when the ability went off */
+export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
+  if (m.phase !== 'live' && m.phase !== 'so_live') return false; if (abilityReady(p, slot)) return false;
   const def = HEROES[p.hero].abilities[slot], [ax, ay] = aimOf(p), cdSec = def.cd / mods(p).cdRate;
   p.energy -= def.cost; p.stats.boostUsed += def.cost; p.regenDelay = TUNE.regenDelay; p.stats.abilities++; p.charging = false; p.windT = 0;
   let refund = 0;
@@ -134,7 +135,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2) {
       for (const q of m.players) if (q.active && q.team === p.team && hyp(q.x - p.x, q.y - p.y) <= AB.phoenix_lift.radius) q.energy = Math.min(TUNE.energyMax, q.energy + pulse); break; }
   }
   const cd = cdSec * (1 - refund); if (slot === 2) p.sigCd = cd; else p.abCd[slot] = cd;
-  m.emit({ t: 'ability', p: p.idx, slot, kind: def.id }); m.gain(p, 1.5, 'cast');
+  m.emit({ t: 'ability', p: p.idx, slot, kind: def.id }); m.gain(p, 1.5, 'cast'); return true;
 }
 
 function start(p: PlayerS, kind: string, dx: number, dy: number, ticks: number, power: number, arc: number, reach: number) {

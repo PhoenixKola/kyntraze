@@ -1,0 +1,111 @@
+/** What sits over the pitch while a match runs: scoreboard, side feed, the round control emblems, the line-up card, the goal moment. Everything stays outside the part of the screen the camera plays in. */
+import { useMemo, type CSSProperties, type Ref } from 'react';
+import { formIdOf } from '../../presentation/forms/forms';
+import { HEROES, TUNE } from '../content/kits';
+import type { Ev, Team } from '../core/types';
+import type { FeedItem, Session } from '../presentation/controller';
+import type { DockKeys } from '../presentation/input';
+import type { PV, RView } from '../presentation/snapshot';
+import { Ic, type IconName } from './icons';
+import { abilityIcon, arArt, fmtClock, formArt, portrait, starArt, type Settings } from './kit';
+
+export interface TeamInfo { name: string; crest: number }
+type Goal = Extract<Ev, { t: 'goal' }>;
+const css = (v: Record<string, string | number>) => v as CSSProperties;
+const inForm = (p: PV) => p.form > 0 && p.formT > 0, formDur = (p: PV) => Math.max(1, (HEROES[p.hero].forms[p.form]?.mods.dur ?? 10) * 60);
+
+export function Scoreboard({ rv, session, teams, tc, bump, crest, pennant, subtitle, ref }: { rv: RView; session: Session; teams: [TeamInfo, TeamInfo]; tc: (t: Team) => string; bump: [number, number]; crest: (t: Team) => string; pennant: (t: Team) => string | null; subtitle?: string; ref: Ref<HTMLElement> }) {
+  const so = rv.phase === 'so_live' || rv.phase === 'so_intro' || rv.phase === 'so_result', warn = !rv.ot && rv.clock < 30 * 60 && rv.phase === 'live' && !session.cfg.noClock;
+  const wing = (t: Team) => {
+    const flag = pennant(t), list = rv.players.filter(p => p.team === t);
+    return (
+      <div className="arh-wing" data-team={t} style={css({ '--tc': tc(t) })}>
+        {flag && <img className="arh-pennant" src={flag} alt="" aria-hidden />}
+        <div className="arh-faces">{list.map(p => <span key={p.idx} className="arh-face" data-form={inForm(p) ? 1 : 0} data-me={session.localSeats.includes(p.idx) ? 1 : 0} data-away={p.disconnected ? 1 : 0}
+          data-ready={p.formReady && !inForm(p) ? 1 : 0} style={css({ '--hc': HEROES[p.hero].accent, '--f': inForm(p) ? p.formT / formDur(p) : 0 })}><img src={portrait(p.hero, inForm(p) ? p.form : 0)} alt={`${p.name}, ${HEROES[p.hero].name}`} /></span>)}</div>
+        <b className="arh-score" key={rv.score[t]} data-bump={bump[t]} data-testid={`ar-score-${t}`}>{rv.score[t]}</b>
+        <span className="arh-name"><img src={crest(t)} alt="" /><em>{teams[t].name}</em></span>
+      </div>
+    );
+  };
+  return (
+    <header className="arh-board" ref={ref} aria-live="off" data-testid="ar-scoreboard">
+      {wing(0)}
+      <div className="arh-clock" data-warn={warn ? 1 : 0}>
+        <time data-testid="ar-clock" data-word={so ? 1 : 0}>{so ? 'SHOOT-OUT' : session.cfg.noClock ? '∞' : fmtClock(rv.clock / 60)}</time>
+        <small>{rv.ot ? 'OVERTIME' : (subtitle ?? (session.cfg.practice ? 'PRACTICE' : session.cfg.cup ? 'FRACTURE CUP' : session.cfg.mode.toUpperCase()))}</small>
+      </div>
+      {wing(1)}
+      {so && rv.so && <div className="arh-so">{([0, 1] as const).map(t => { const a = rv.so!.attempts[t]; return <span key={t} style={css({ '--tc': tc(t) })}>{Array.from({ length: Math.max(3, a.length) }, (_, i) => <i key={i} data-r={a[i] === undefined ? 'p' : a[i] ? 'y' : 'n'} />)}</span>; })}<em>{rv.so.att === 0 ? `${teams[0].name} attacks` : `${teams[1].name} attacks`}</em></div>}
+    </header>
+  );
+}
+
+const FEED: Record<FeedItem['kind'], { icon: IconName; say: string }> = { save: { icon: 'shield', say: 'Save' }, pass: { icon: 'assist', say: 'Pass' }, shot: { icon: 'target', say: 'On target' }, form: { icon: 'bolt', say: 'Awakens' }, info: { icon: 'star', say: '' }, goal: { icon: 'ball', say: 'Goal' } };
+export function Feed({ items, players, local, tc, ref }: { items: FeedItem[]; players: PV[]; local: number[]; tc: (t: Team) => string; ref: Ref<HTMLUListElement> }) {
+  const shown = items.filter(f => f.kind !== 'pass' || f.who.some(i => local.includes(i))).slice(-3);
+  return (
+    <ul className="arh-feed" ref={ref} aria-live="polite">
+      {shown.map(f => {
+        const p = players[f.who[0]], q = f.kind === 'pass' ? players[f.who[1]] : null; if (!p) return null;
+        return (
+          <li key={f.id} data-kind={f.kind} data-testid={f.kind === 'form' ? 'ar-awake' : undefined} style={css({ '--tc': tc(p.team), '--hc': HEROES[p.hero].accent })}>
+            <img src={portrait(p.hero, f.form ?? 0)} alt="" /><b>{p.name}</b>{q ? <><Ic n="assist" size={14} /><b>{q.name}</b></> : f.kind === 'form' ? <em>{HEROES[p.hero].forms[f.form ?? 1]?.name}</em> : <><Ic n={FEED[f.kind].icon} size={14} /><span>{FEED[f.kind].say}</span></>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** One athlete's controls: the awakening, two abilities, the signature and the boost they all spend. */
+export function Dock({ p, keys, slot, count, tc, names, ref }: { p: PV; keys: DockKeys; slot: number; count: number; tc: string; names: boolean; ref?: Ref<HTMLElement> }) {
+  const h = HEROES[p.hero], next = h.forms[p.tier + 1], on = inForm(p), ready = !!p.formReady && !on, id = formIdOf(p.hero, on ? p.form : p.tier + 1), fill = on ? p.formT / formDur(p) : next ? Math.min(1, p.resonance / next.threshold) : 1;
+  const label = on ? `${h.forms[p.form].name}, ${Math.ceil(p.formT / 60)} seconds left` : ready ? `Awaken ${h.forms[p.formReady].name}` : next ? `Resonance ${Math.floor(p.resonance)} of ${next.threshold} for ${next.name}` : 'Highest form reached';
+  return (
+    <section className="arh-dock" ref={ref} data-coop={count > 1 ? 1 : 0} data-side={count > 1 && slot === 1 ? 'right' : 'left'} data-names={names ? 1 : 0} style={css({ '--tc': tc, '--hc': h.accent })} aria-label={`${h.name} controls`} data-testid="ar-dock">
+      {count > 1 && <span className="arh-seat">P{slot + 1}</span>}
+      <div className="arh-form" data-ready={ready ? 1 : 0} data-on={on ? 1 : 0} data-max={!next && !on ? 1 : 0} style={css({ '--f': fill })} title={label} aria-label={label} role="img">
+        <i className="arh-ring" /><img src={portrait(p.hero, on ? p.form : Math.min(p.tier + 1, h.forms.length - 1))} alt="" />{on && <em>{Math.ceil(p.formT / 60)}</em>}
+        {ready && <kbd>{keys[3]}</kbd>}{ready && id && <strong>{next.name}</strong>}
+      </div>
+      {h.abilities.map((a, i) => {
+        const cd = i === 2 ? p.sigCd : p.abCd[i], short = cd <= 0 && p.energy < a.cost;
+        return (
+          <div key={a.id} className="arh-ab" data-slot={i} data-ready={cd <= 0 && !short ? 1 : 0} data-short={short ? 1 : 0} style={css({ '--f': Math.min(1, cd / a.cd) })} title={`${a.name}: ${a.blurb} Costs ${a.cost} boost.`}>
+            <img src={abilityIcon(p.hero, i, a)} alt={a.name} />{cd > 0 && <><i className="arh-sweep" /><em>{cd < 1 ? cd.toFixed(1) : Math.ceil(cd)}</em></>}{short && <em className="arh-cost"><Ic n="bolt" size={11} />{a.cost}</em>}<kbd>{keys[i]}</kbd><small>{a.name}</small>
+          </div>
+        );
+      })}
+      <div className="arh-boost" data-low={p.energy < 20 ? 1 : 0} data-on={p.boosting ? 1 : 0} role="img" aria-label={`Boost ${Math.round(p.energy)}`}><i style={{ transform: `scaleX(${Math.min(1, p.energy / TUNE.energyMax)})` }} /><u /><u /><u /></div>
+    </section>
+  );
+}
+
+/** Before the first kickoff: who plays whom. */
+export function LineUp({ rv, teams, tc, crest, mine }: { rv: RView; teams: [TeamInfo, TeamInfo]; tc: (t: Team) => string; crest: (t: Team) => string; mine: number }) {
+  const me = rv.players[mine], lead = (t: Team) => (t === me?.team ? me : (rv.players.find(p => p.team === t && p.hero !== me?.hero) ?? rv.players.find(p => p.team === t)));
+  return (
+    <div className="arh-lineup" aria-hidden>
+      {([0, 1] as const).map(t => { const p = lead(t); return p ? <div key={t} data-team={t} style={css({ '--tc': tc(t), '--hc': HEROES[p.hero].accent })}><i /><img className="arh-lead" src={starArt(p.hero)} alt="" /><span><img src={crest(t)} alt="" /><b>{teams[t].name}</b><small>{rv.players.filter(q => q.team === t).map(q => HEROES[q.hero].name).join('  ')}</small></span></div> : null; })}
+    </div>
+  );
+}
+
+export function GoalMoment({ ev, rv, teams, tc, celeb, settings }: { ev: Goal; rv: RView; teams: [TeamInfo, TeamInfo]; tc: (t: Team) => string; celeb: boolean; settings: Settings }) {
+  const sc = rv.players[ev.scorer], as = ev.assist >= 0 ? rv.players[ev.assist] : null, word = ev.own ? 'OWN GOAL' : 'GOAL', art = sc && !ev.own && inForm(sc) ? formArt(sc.hero, sc.form, 'hero') : null;
+  const bits = useMemo(() => Array.from({ length: 24 }, (_, i) => css({ left: `${(i * 37) % 100}%`, animationDelay: `${((i * 53) % 50) / 100}s`, '--s': 0.6 + ((i * 29) % 10) / 10, '--r': `${(i * 71) % 360}deg` })), []);
+  return (
+    <div className="arh-goal" style={css({ '--tc': tc(ev.team), '--hc': sc ? HEROES[sc.hero].accent : '#fff' })} data-testid="ar-goal" data-own={ev.own ? 1 : 0} data-side={ev.team}>
+      <div className="arh-slab" aria-hidden>{celeb && <img className="arh-celeb" src={arArt(`cosm/celeb${settings.celebration % 4}.webp`)} alt="" />}<i /><i /></div>
+      {sc && !ev.own && <img className="arh-star" data-form={art ? 1 : 0} src={art ? art.src : starArt(sc.hero)} alt="" aria-hidden />}
+      {!ev.own && <div className="arh-bits" aria-hidden>{bits.map((s, i) => <u key={i} style={s} />)}</div>}
+      <div className="arh-say">
+        <b className="arh-word" aria-label={word}>{[...word].map((ch, i) => <span key={i} style={css({ '--i': i })}>{ch === ' ' ? ' ' : ch}</span>)}</b>
+        {/* an own goal says plainly who gets the point and whose player put it in */}
+        <div className="arh-who">{sc && <strong>{ev.own ? `${sc.name} · ${teams[sc.team].name}` : sc.name}</strong>}<small>{ev.own ? `Point to ${teams[ev.team].name}` : teams[ev.team].name}</small></div>
+        <div className="arh-meta"><em>{rv.score[0]} – {rv.score[1]}</em>{as && <span><Ic n="assist" size={15} />{as.name}</span>}<span><Ic n="bolt" size={15} />{Math.round(ev.speed)} u/s</span><span>{fmtClock(ev.time)}</span></div>
+      </div>
+    </div>
+  );
+}

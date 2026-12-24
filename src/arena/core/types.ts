@@ -1,10 +1,10 @@
 /** Fracture Arena rules layer: plain data and constants only. No DOM, Phaser or clocks. Field units are logical (1600 x 900). */
 import { idsFor, type ModeCharacterId } from '../../characters/catalog';
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
 export const TICK_RATE = 60, DT = 1 / TICK_RATE;
 /** Pointer aim encodes the cursor distance in the aim vector length (1 = this many field units or more). */
 export const AIM_RANGE = 360;
-export const FIELD = { w: 1600, h: 900, goalW: 240, goalD: 90, post: 14, corner: 84 } as const;
+export const FIELD = { w: 1600, h: 900, goalW: 210, goalD: 90, post: 14, corner: 84 } as const;
 export const GOAL_TOP = (FIELD.h - FIELD.goalW) / 2, GOAL_BOT = GOAL_TOP + FIELD.goalW;
 export const CORE_R = 20, PLAYER_R = 28, CORE_MAX = 1800, PLAYER_MASS = 7;
 export type Team = 0 | 1;
@@ -19,7 +19,11 @@ export const MODE_SIZE: Record<ModeId, number> = { '3v3': 3, '2v2': 2, '1v1': 1,
 
 /** Edge buttons (consumed once per tick) and held buttons. */
 export const PRESS = { STRIKE: 1, STRIKE_UP: 2, PASS: 4, DASH: 8, A: 16, B: 32, SIG: 64, FORM: 128, PING: 256, SKIP: 512 } as const;
-export const HELD = { STRIKE: 1, BOOST: 2 } as const;
+/** HELP is the player's own aim-help setting: it travels with the input so the server and a replayed match judge the same strike. */
+export const HELD = { STRIKE: 1, BOOST: 2, HELP: 4 } as const;
+/** Presses that wait a moment when they come too early (TUNE.buffer). */
+export const BUFFERED = PRESS.STRIKE | PRESS.PASS | PRESS.DASH | PRESS.A | PRESS.B | PRESS.SIG | PRESS.FORM;
+export const STRIKE_KIND = { quick: 0, charged: 1, pass: 2, ability: 4, dash: 5 } as const;
 export interface Input { mx: number; my: number; ax: number; ay: number; held: number; press: number; ping?: number }
 export const NO_INPUT: Input = { mx: 0, my: 0, ax: 0, ay: 0, held: 0, press: 0 };
 
@@ -37,7 +41,7 @@ export interface PlayerS {
   x: number; y: number; vx: number; vy: number; fx: number; fy: number; ax: number; ay: number;
   energy: number; boosting: boolean; lowEnergy: boolean; regenDelay: number;
   strikeCd: number; windT: number; windKind: number; contactT: number; contactHit: boolean; charge: number; charging: boolean; heldT: number; strikeArc: number; strikePower: number; strikeAx: number; strikeAy: number;
-  dashT: number; dashCd: number; dashDx: number; dashDy: number; recover: number;
+  dashT: number; dashCd: number; dashDx: number; dashDy: number; recover: number; buf: number; bufT: number;
   stagger: number; staggerImm: number; abT: [number, number]; abCd: [number, number]; sigCd: number;
   abilT: number; abilKind: string; abilDx: number; abilDy: number; abilHit: boolean; abilPow: number; abilArc: number; abilReach: number; feintT: number;
   curveT: number; curveX: number; curveY: number;
@@ -55,7 +59,7 @@ export interface SoState { round: number; att: Team; attempts: [number[], number
 
 export type Ev =
   | { id: number; tick: number; t: 'kickoff' } | { id: number; tick: number; t: 'countdown'; n: number }
-  | { id: number; tick: number; t: 'touch'; p: number; speed: number } | { id: number; tick: number; t: 'strike'; p: number; power: number; charged: boolean; speed: number }
+  | { id: number; tick: number; t: 'touch'; p: number; speed: number } | { id: number; tick: number; t: 'strike'; p: number; power: number; charged: boolean; kind: number; speed: number }
   | { id: number; tick: number; t: 'whiff'; p: number } | { id: number; tick: number; t: 'shot'; p: number; on: boolean }
   | { id: number; tick: number; t: 'save'; p: number } | { id: number; tick: number; t: 'pass'; from: number; to: number }
   | { id: number; tick: number; t: 'goal'; team: Team; scorer: number; assist: number; own: boolean; speed: number; time: number; ot: boolean }

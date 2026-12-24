@@ -90,3 +90,6 @@ docs/**/*-review/
 /art/beasts/reveal/ref/
 /art/beasts/ui7/*.png
 /art/tactics/ui8/*.png
+
+/art/arena/ui9/*.png
+/art/arena/ui9/ref/
