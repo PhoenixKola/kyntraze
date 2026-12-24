@@ -3,8 +3,7 @@
   --bg0: #060b13; --bg1: #0c1522; --panel: rgba(9, 15, 25, .84); --panel-hi: rgba(18, 30, 46, .9);
   --line: #2a3f51; --line-hi: #58828f; --text: #eaf1f3; --dim: #8ea6b4; --mute: #647c8b;
   --amber: #f1b66f; --amber-hi: #ffd9a1; --teal: #5fd8dc; --hp: #ff5d5d; --hp-hi: #ffa08a; --xp: #5fe3d6; --form: #ffb347;
-  --font: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
-  font-family: var(--font); color: var(--text); background: var(--bg0); font-synthesis: none; -webkit-font-smoothing: antialiased;
+  font-family: Barlow, "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg0); font-synthesis: none; -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -43,7 +42,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); out
 .text-button:hover { color: #fff; }
 
 /* key caps + hint bar (shared by every menu) */
-.keycap, .hud kbd { font-family: var(--font); font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: calc(20 * var(--u)); height: max(15px, calc(19 * var(--u))); padding: 0 calc(6 * var(--u)); border: 1px solid #5d7384; border-bottom-width: 2px; border-radius: 4px; background: #101b28; color: #dce8ec; font-size: max(8px, calc(10 * var(--u))); font-weight: 900; letter-spacing: .06em; }
+.keycap, .hud kbd { font-family: var(--kz-font); font-style: normal; display: inline-flex; align-items: center; justify-content: center; min-width: calc(20 * var(--u)); height: max(15px, calc(19 * var(--u))); padding: 0 calc(6 * var(--u)); border: 1px solid #5d7384; border-bottom-width: 2px; border-radius: 4px; background: #101b28; color: #dce8ec; font-size: max(8px, calc(10 * var(--u))); font-weight: 900; letter-spacing: .06em; }
 .keycap.pad-key, .hud kbd.pad-key { border-radius: 99px; border-color: #67b6b9; color: #8ff0ea; background: #0b2630; min-width: max(17px, calc(21 * var(--u))); }
 .hintbar { display: flex; gap: calc(18 * var(--u)); flex-wrap: wrap; align-items: center; margin-top: calc(18 * var(--u)); font-size: max(8px, calc(10 * var(--u))); letter-spacing: .12em; font-weight: 800; color: var(--dim); }
 .hintbar span { display: inline-flex; gap: calc(7 * var(--u)); align-items: center; }

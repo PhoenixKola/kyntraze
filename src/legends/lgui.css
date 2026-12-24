@@ -2,7 +2,7 @@
 .lg-title, .lgp, .lg-duel, .lg-overlay, .lg-pop { --lg-gold: #ffcf86; --lg-gold2: #c99a52; --lg-gold-d: rgba(201, 154, 82, .4); --lg-ink: #07081a; --lg-panel: #10122c; --lg-line: rgba(160, 150, 220, .24); --lg-cyan: #78dcea; --lg-vio: #a690ff; --lg-ember: #ff8250; --lg-text: #f1ecdf; --lg-dim: #aaa6c8; --lg-ok: #7ee0a4; --lg-bad: #ff7a66; }
 
 /* ---------- page shell */
-.lgp { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: clip; color: var(--lg-text); background: #05060f; font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif; font-size: clamp(11px, min(1.2vw, 2.1vh), 18px); user-select: none; }
+.lgp { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: clip; color: var(--lg-text); background: #05060f; font-family: var(--kz-font); font-size: clamp(11px, min(1.2vw, 2.1vh), 18px); user-select: none; }
 .lgp button, .lgp input, .lgp select, .lgp textarea { font: inherit; color: inherit; }
 .lgp > * { position: relative; z-index: 1; } .lgp > .lgp-bg { position: absolute; z-index: 0; }
 .lgp-bg { inset: 0; background: radial-gradient(ellipse at 75% 20%, #2b2054, #0c0b24 55%, #04050d 92%) center / cover; filter: brightness(.5) saturate(1.05); animation: lg-drift 30s ease-in-out infinite alternate; }

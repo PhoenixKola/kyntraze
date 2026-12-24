@@ -36,6 +36,9 @@ import { MotionSampler } from './motionSample';
 import { FlightPresenter, flightTick, type FlightView } from '../../presentation/rush/flightPresentation';
 import { FlightFx, P03_FX_FORMS } from './flightFx';
 import { RevealFx } from './revealFx';
+import { FormRegalia } from './formRegalia';
+import { FormPower } from './formPower';
+import { FORMS, formIdOf, gatherOf, revealBeat } from '../../presentation/forms/forms';
 import { kaiStyle } from './kai/kaiStyle';
 import { UltFx } from './ultFx';
 import { animFolder } from '../../characters/resolve';
@@ -228,7 +231,7 @@ export class EntityRenderer {
     if (mat && on) this.skinT += run;
     const grow = Math.min(1, this.skinT / 0.85),
       swell = reduced ? 0 : Math.sin(Math.PI * Math.min(1, this.skinT / 1.2));
-    const want = mat && on ? mat.k * (reduced ? 0.6 : 1) * (1 + 0.45 * swell) : 0;
+    const want = mat && on ? mat.k * (reduced ? 0.3 : 0.5) * (1 + 1.4 * swell) : 0; // strong while it takes hold, then thin enough that the painted body reads against its pieces
     this.heroSkin += (want - this.heroSkin) * Math.min(1, run * (want > this.heroSkin ? 12 : 3) + (mat || this.heroSkin > 0.01 ? 0 : 1));
     const m = this.skinMat,
       rev = mat ? grow * grow * (3 - 2 * grow) : 1;
@@ -287,6 +290,7 @@ export class EntityRenderer {
       this.soraVfx?.takeHitstop() ?? 0,
       this.vexVfx?.takeHitstop() ?? 0,
       this.seraFx?.takeHitstop() ?? 0,
+      this.power?.takeHitstop() ?? 0,
     );
   }
   /** Hero animation state, for the dev-only QA hook. */
@@ -296,7 +300,7 @@ export class EntityRenderer {
   }
   /** QA-only size comparison; the shipped default stays KAI_SCALE. */
   setHeroScale(scale: number) {
-    this.baseScale = scale;
+    this.baseScale = this.fullScale = scale;
     this.hero.setScale(scale);
     this.legs.setScale(scale);
   }
@@ -336,7 +340,7 @@ export class EntityRenderer {
     }
     // B28: Voidheart Exile hovers a few px above his GROUND collision feet (the shadow and every gameplay position stay on the ground); flight uses its own lift
     this.hoverY =
-      hero === 'vex' && p.form === 2 && clip !== 'Hover' && p.flyT <= 0 && p.hp > 0 && !frozen
+      (hero === 'vex' || hero === 'sora') && p.form === 2 && clip !== 'Hover' && p.flyT <= 0 && p.hp > 0 && !frozen
         ? -Math.round((6 + (reduced ? 0 : Math.sin(state.time * 1.8) * 1.8)) * (this.baseScale / 0.5))
         : 0;
     this.hero.y += m.dy + this.hoverY;
@@ -455,6 +459,78 @@ export class EntityRenderer {
     this.ultFx.update(state, dt, reduced, this.hero.y - Math.round((36 * this.baseScale) / 0.5));
     const us = this.ultFx.takeShake();
     if (us > 0 && !reduced) this.scene.cameras.main.shake(180, us);
+    this.formStep(state, dt, reduced);
+  }
+  private regalia: FormRegalia | null = null;
+  private power: FormPower | null = null;
+  private formSeen = 0;
+  private fullScale = KAI_SCALE;
+  private grow = 0;
+  /** The body itself stands taller in a higher form (the sim's hit circle never changes). */
+  private growStep(state: GameState, dt: number) {
+    const id = formIdOf(state.hero, state.player.form),
+      c = state.cinema,
+      want = id && !(c && revealBeat(c, FORMS[id].tier) !== 'land') ? 0.02 + 0.035 * FORMS[id].tier : 0;
+    this.grow += (want - this.grow) * Math.min(1, dt * 9);
+    this.baseScale = this.fullScale * (1 + this.grow);
+  }
+  /** What a transformation adds to every hero: the pieces that change the outline, and its weight in the arena. */
+  private formStep(state: GameState, dt: number, reduced: boolean) {
+    const p = state.player,
+      c = state.cinema,
+      to = c ? formIdOf(state.hero, c.to) : null,
+      beat = c && to ? revealBeat(c, FORMS[to].tier) : null,
+      dead = state.phase === 'dead' || p.hp <= 0,
+      now = beat && beat !== 'land' ? 0 : p.form,
+      id = dead ? null : formIdOf(state.hero, now),
+      x = Math.round(p.x),
+      gy = Math.round(p.y + KAI_GROUND_DY),
+      crowded = state.enemies.length > 45;
+    this.regalia ??= new FormRegalia(this.scene);
+    this.power ??= new FormPower(this.scene, !this.partner);
+    if (id && now !== this.formSeen) this.power.land(id, { x, gy, bodyY: this.hero.y, scale: this.baseScale, reduced }, c || !this.formSeen ? 1 : 0.62);
+    this.formSeen = now;
+    this.regalia.update({
+      dt,
+      id,
+      drive: p.drive,
+      x: this.hero.x,
+      y: this.hero.y,
+      scale: this.baseScale,
+      facing: this.pose.facing,
+      vx: this.velX,
+      vy: this.velY,
+      maxSpeed: p.speed * 1.2,
+      dashing: p.dashRemaining > 0,
+      striking: !!state.cast || !!state.hx.act || STRIKE_CLIPS.has(this.pose.clip),
+      flying: p.flyT > 0,
+      alpha: this.hero.visible ? this.hero.alpha : 0,
+      bank: this.flightV.bank,
+      yielded: p.odT > 0,
+      crowded,
+      reduced,
+    });
+    this.power.update({
+      dt,
+      id,
+      to,
+      gather: c && to && beat === 'gather' ? gatherOf(c, FORMS[to].tier) : 0,
+      drive: p.drive,
+      x,
+      gy,
+      bodyY: this.hero.y,
+      scale: this.baseScale,
+      flying: p.flyT > 0,
+      dead,
+      reduced,
+      crowded,
+    });
+    const sh = this.power.takeShake();
+    if (sh > 0 && !reduced) this.scene.cameras.main.shake(260, sh);
+  }
+  /** QA: what the current form wears and leaves on the floor */
+  formStats() {
+    return { ...this.regalia?.stats(), ...this.power?.stats(), grow: this.grow };
   }
   /** world-space contact shadow under an airborne (or landing) fighter: it stays on the ground and shrinks with height, so the lift reads */
   private flightShadow(state: GameState) {
@@ -485,6 +561,7 @@ export class EntityRenderer {
       this.landSeen,
     );
     this.flightShadow(state);
+    this.growStep(state, Math.min(0.1, deltaMs / 1000));
     this.updateAura(state, Math.min(0.1, deltaMs / 1000));
     this.updateStroke(state, Math.min(0.1, deltaMs / 1000), reducedEffects);
     if (state.hero !== 'kai') {
@@ -1163,6 +1240,10 @@ export class EntityRenderer {
     this.revealFx = null;
     this.ultFx?.destroy();
     this.ultFx = null;
+    this.regalia?.destroy();
+    this.regalia = null;
+    this.power?.destroy();
+    this.power = null;
     this.combatFx.destroy();
     this.presence.destroy();
     this.outfitLayer.destroy();

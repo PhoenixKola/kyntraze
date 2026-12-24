@@ -1,4 +1,5 @@
 /** Fracture Convergence entry: the home screen (Play Tournament, Practice Lab, Academy, Compendium, Records, Options) behind one tile on the main title. Lazy-loaded; its own versioned profile; unmounting tears down the canvas, audio and key listeners and leaves every other mode untouched. */
+import { useCalm } from '../../ui/feel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
 import { loadArtTables, type ArtTables } from '../presentation/art';
@@ -36,6 +37,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
   const exitLabel = useExitLabel();
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []), unlockAll = useMemo(() => isUnlockAll(), []);
   const [profile, setProfile] = useState<ConvergenceProfile>(() => loadProfile(kv, key)), pRef = useRef(profile); pRef.current = profile;
+  useCalm(profile.settings.reducedMotion);
   const [screen, setScreen] = useState<Screen>(entry === 'academy' || entry === 'practice' || entry === 'compendium' ? entry : 'menu'), [run, setRun] = useState(0), [art, setArt] = useState<ArtTables | null>(null), [failed, setFailed] = useState(false), [options, setOptions] = useState(false), [note, setNote] = useState('');
   const [tour, setTour] = useState<Tournament | null>(null), [after, setAfter] = useState<After | null>(null), [toasts, setToasts] = useState<string[]>([]), cfg = useRef<{ d: Difficulty; a: ArenaId; seed: number | null }>({ d: 'adept', a: 'aether', seed: null });
   const persist = useCallback((p: ConvergenceProfile) => { pRef.current = p; setProfile(p); if (!writeProfile(kv, p, key)) setNote('Could not save the Convergence profile (storage blocked or full). You can keep playing.'); }, [kv, key]);

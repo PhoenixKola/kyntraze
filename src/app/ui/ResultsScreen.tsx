@@ -7,6 +7,7 @@ import { BuildStrip } from './BuildStrip';
 import { ASSET_BASE } from '../assetBase';
 import { CURRENCY, FEAT_BY_ID, UNLOCK_BY_ID, CONTRACT_BY_ID } from '../../content/meta';
 import { MarksBadge } from './ProgressionScreen';
+import { Num } from '../../ui/Num';
 import { COSMETICS } from '../../b22/cosmetics';
 import { HERO_BY_ID } from '../../content/heroes';
 import { LF_COPY } from '../../b31/fractures';
@@ -108,7 +109,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
           </div>
           <div className="rx-score">
             <span className="rx-score-label">SCORE</span>
-            <b className="rx-score-num">{s.score.toLocaleString()}</b>
+            <b className="rx-score-num"><Num value={s.score} from={0} /></b>
             <span className="rx-score-unit">PTS</span>
           </div>
         </header>
@@ -215,7 +216,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
             <div className="rw-panel rx-rw" data-testid="reward-panel">
               <header>
                 <span>{CURRENCY.name} EARNED</span>
-                <b data-testid="reward-total">+{rw.total}</b>
+                <b data-testid="reward-total">+<Num value={rw.total} from={0} /></b>
                 <MarksBadge marks={rw.balance} crest={s.crest} />
               </header>
               <ul>

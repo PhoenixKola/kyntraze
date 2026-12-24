@@ -2,7 +2,7 @@
 .ar-root, .ar-match, .ar-scrim, .ar-toasts {
   --ink: #060914; --ink2: #0c1226; --panel: rgba(11, 16, 36, .86); --panel2: rgba(20, 28, 58, .9); --edge: rgba(255, 255, 255, .13); --edge2: rgba(255, 255, 255, .26);
   --gold: #f5c76a; --gold2: #ffe3a2; --goldd: #b8893a; --cy: #2fe3d1; --mg: #ff4f9a; --txt: #eef2ff; --dim: #a3aed0; --dim2: #7e89ad; --ok: #6ff0b0; --bad: #ff6b7d; --warn: #ffc15a;
-  --head: Bahnschift, "Segoe UI Variable Display", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif; --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --head: var(--kz-font-title); --sans: var(--kz-font);
   --r: .6em; --ease: cubic-bezier(.2, .8, .2, 1);
   font-family: var(--sans); color: var(--txt); font-size: clamp(11px, calc(.5vw + .75vh + 4px), 19px); box-sizing: border-box;
 }

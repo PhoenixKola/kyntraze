@@ -2,6 +2,14 @@ import { SIGNATURES, type Shape } from '../../presentation/rush/advancedFx';
 /** B22 original sound effects, synthesised at runtime from simple recipes (sweeps, noise, FM): no samples, no files, no licences. Each B22 sim event maps to one recipe so a parry, a relic proc, an ultimate or a realm boss phase is audibly distinct. Buffers are built once and cached. */
 export interface Recipe { f0: number; f1: number; dur: number; noise: number; decay: number; wave: 'sine' | 'saw' | 'square' | 'bell'; gain: number; fm?: number }
 export const SFX: Record<string, Recipe> = {
+  /* transformations: the painting opens (air, then a rising note), the landing (a floor drop under a bright crack, heavier per tier), low Drive, and the light going out */
+  form_paint: { f0: 110, f1: 880, dur: 0.55, noise: 0.75, decay: 3.2, wave: 'saw', gain: 0.7 },
+  form_paint_hi: { f0: 660, f1: 1320, dur: 1.1, noise: 0, decay: 3, wave: 'bell', gain: 0.45, fm: 2.2 },
+  form_drop: { f0: 96, f1: 26, dur: 1.5, noise: 0.22, decay: 2.6, wave: 'sine', gain: 1.0 },
+  form_crack: { f0: 420, f1: 60, dur: 0.6, noise: 0.85, decay: 6.5, wave: 'saw', gain: 0.8 },
+  form_shine: { f0: 1046, f1: 1568, dur: 1.4, noise: 0.02, decay: 2.4, wave: 'bell', gain: 0.4, fm: 2.8 },
+  form_burn: { f0: 520, f1: 392, dur: 0.3, noise: 0.18, decay: 9, wave: 'bell', gain: 0.5, fm: 1.6 },
+  form_out: { f0: 520, f1: 60, dur: 0.95, noise: 0.45, decay: 3.4, wave: 'sine', gain: 0.7 },
   /* B31B Living Fractures accents */
   lf_found: { f0: 660, f1: 990, dur: 0.5, noise: 0.02, decay: 4, wave: 'bell', gain: 0.45, fm: 2 },
   lf_open: { f0: 180, f1: 720, dur: 0.7, noise: 0.15, decay: 3, wave: 'saw', gain: 0.6 },

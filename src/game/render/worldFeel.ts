@@ -1,5 +1,6 @@
 /** Rush world feel: GPU particle emitters (hit sparks, kill debris, dash and slam dust) and the screen grade / shockwave pass (gradeFilter.ts), both driven from the sim's own event lists.
  *  Presentation only: it reads state, never writes it, and keeps its own event cursors. Reduced Effects halves the particles and turns the ripples off. */
+import { FORMS, burnOf, formIdOf, gatherOf, hex, revealBeat } from '../../presentation/forms/forms';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { characters } from '../../characters/catalog';
@@ -27,8 +28,9 @@ export class WorldFeel {
   readonly grade: ScreenGrade;
   private impactCur = 0; private enemyCur = 0; private abilityCur = 0; private b22Cur = 0; private lastForm = -1; private lastHero = ''; private deadT = 0; private spent = 0; private started = false;
 
+  private readonly cam: Phaser.Cameras.Scene2D.Camera; private kickT = 0; private hold = 0;
   constructor(scene: Phaser.Scene) {
-    makeTextures(scene);
+    makeTextures(scene); this.cam = scene.cameras.main;
     const P = PARTICLES;
     this.sparks = scene.add.particles(0, 0, TEX.streak, {
       emitting: false, lifespan: { min: P.spark.life[0], max: P.spark.life[1] }, speed: { min: P.spark.speed[0], max: P.spark.speed[1] }, gravityY: P.spark.gravity, scaleX: { start: 1.1, end: 0.25 }, scaleY: { start: 0.9, end: 0.5 }, alpha: { start: 1, end: 0 }, blendMode: Phaser.BlendModes.ADD, rotate: { onEmit: () => 0, onUpdate: velAngle },
@@ -56,9 +58,15 @@ export class WorldFeel {
       this.started = true; this.impactCur = s.impacts.reduce((m, e) => Math.max(m, e.id), 0); this.enemyCur = s.enemyEvents.reduce((m, e) => Math.max(m, e.id), 0);
       this.abilityCur = s.abilityEvents.reduce((m, e) => Math.max(m, e.id), 0); this.b22Cur = s.b22.ev.reduce((m, e) => Math.max(m, e.id), 0);
     }
-    const accent = hexOf(characters.get(mineHero)?.accent, 0xffd27a);
+    const accent = hexOf(characters.get(mineHero)?.accent, 0xffd27a), c = s.cinema, to = c ? formIdOf(mineHero, c.to) : null, beat = c && to ? revealBeat(c, FORMS[to].tier) : null, landed = beat && beat !== 'land' ? 0 : p.form, form = formIdOf(mineHero, landed), look = form ? FORMS[form] : null;
+    this.kickT -= dt;
+    const heavy = (x: number, y: number, big: boolean) => {   // a transformed hero's blows land with the form's own light and a kick
+      if (!look) return; this.burst(big ? 'heavySpark' : 'spark', x, y, reduced, { angle: Math.atan2(y - p.y, x - p.x) * 57.2958, spread: 95, tint: hex(look.main) });
+      if (this.kickT <= 0 && !reduced) { this.kickT = big ? 0.12 : 0.2; this.cam.shake(big ? 110 : 70, (big ? 0.0022 : 0.0009) * look.tier); }
+    };
     for (const e of s.impacts) {
       if (e.id <= this.impactCur) continue; this.impactCur = e.id; if (!running) continue;
+      if (e.kind === 'hit' && look) heavy(e.x, e.y - 14, !!e.heavy);
       if (e.kind === 'hit' && !e.boss) { const a = Math.atan2(e.y - p.y, e.x - p.x) * 57.2958; this.burst(e.heavy ? 'heavySpark' : 'spark', e.x, e.y - 14, reduced, { angle: a, spread: e.heavy ? 80 : 55, tint: e.heavy ? 0xffffff : undefined }); if (e.heavy && e.kill) this.grade.ripple('heavyKill', e.x, e.y - 10, reduced); }
       else if (e.kind === 'hit' && e.boss && e.heavy) this.burst('heavySpark', e.x, e.y - 30, reduced, { angle: Math.atan2(e.y - p.y, e.x - p.x) * 57.2958, tint: accent });
       else if (e.kind === 'dash') this.burst('dust', e.x, e.y + 2, reduced, { angle: Math.atan2(p.dashDy, p.dashDx) * 57.2958 });
@@ -76,10 +84,13 @@ export class WorldFeel {
     for (const e of s.abilityEvents) { if (e.id <= this.abilityCur) continue; this.abilityCur = e.id; if (running && (e.kind === 'kai_dodge' || e.kind === 'hero_dodge')) this.grade.ripple('dodge', p.x, p.y - 20, reduced); }
     for (const e of s.b22.ev) { if (e.id <= this.b22Cur) continue; this.b22Cur = e.id; if (running && (e.kind === 'ult_release' || e.kind === 'ult_cannon')) this.grade.ripple('ult', e.x, e.y - 10, reduced); }
     if (mineHero !== this.lastHero) { this.lastHero = mineHero; this.lastForm = p.form; }
-    if (p.form > this.lastForm && running) this.grade.ripple('transform', p.x, p.y - 24, reduced); this.lastForm = p.form;
+    if (landed !== this.lastForm && running && look) this.grade.ripple((['transform', 'transform', 'transform2', 'transform3'] as const)[look.tier], p.x, p.y - 24, reduced); this.lastForm = landed;
     const dead = s.phase === 'dead' || p.hp <= 0; this.deadT = dead ? this.deadT + dt : 0;
     const storm = !!s.rhythm && s.time < s.rhythm.stormUntil && running;
-    this.grade.update({ ult: !!s.b22.ult.act && running, ultColor: accent, storm, hpFrac: p.maxHp > 0 ? p.hp / p.maxHp : 1, dead, deadT: this.deadT, shared, reduced }, running || dead ? dt : 0);
+    this.hold += ((look ? look.tier / 3 : 0) - this.hold) * Math.min(1, dt * 4); const g0 = to ? FORMS[to] : look;
+    const drawn = beat === 'gather' && c && to ? gatherOf(c, FORMS[to].tier) : beat === 'paint' ? 1 : 0;
+    const tone = g0 && !dead ? { tint: hex(g0.main), deep: hex(g0.deep), gather: drawn, hold: this.hold, burn: look ? burnOf(p.drive) : 0 } : undefined;
+    this.grade.update({ form: tone, ult: !!s.b22.ult.act && running, ultColor: accent, storm, hpFrac: p.maxHp > 0 ? p.hp / p.maxHp : 1, dead, deadT: this.deadT, shared, reduced }, running || dead ? dt : 0);
   }
 
   destroy() { this.sparks.destroy(); this.debris.destroy(); this.dust.destroy(); this.grade.destroy(); }

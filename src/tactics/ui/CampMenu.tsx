@@ -1,4 +1,5 @@
 /** The camp menu: party and equipment, shop and rest, the encounter archive, the quest log, the codex and options, all over the paused map. */
+import { Num } from '../../ui/Num';
 import { ASSET_BASE } from '../../app/assetBase';
 import { LESSON_BY_ID } from '../campaign/lessons';
 import { has, mark, roster, type CampaignState } from '../campaign/state';
@@ -41,7 +42,7 @@ export function CampMenu({ tab, onTab, campaign, profile, settings, canRest, sai
   return <div className="tx-overlay tx-campmenu" data-testid="tx-campmenu" role="dialog" aria-label="Camp menu">
     <div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${tab === 'camp' ? 'shop_bg' : 'hub_bg'}.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
     <header><nav className="tx-hubtabs" role="tablist" aria-label="Camp screens">{MENU_TABS.map(([id, label, ico]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => onTab(id)} data-testid={`tx-tab-${id}`}><img src={icon(ico)} alt=""/><span>{label}</span></button>)}</nav>
-      <ul className="tx-wallet" aria-label="Wallet" data-testid="tx-wallet"><li><img src={icon('cur_shard')} alt="Fracture Shards"/><b data-testid="tx-shards">{profile.shards}</b></li>{Object.entries(MATERIALS).map(([m, name]) => <li key={m} title={name}><img src={icon(`mat_${m}`)} alt={name}/><b>{profile.materials[m] ?? 0}</b></li>)}</ul>
+      <ul className="tx-wallet" aria-label="Wallet" data-testid="tx-wallet"><li><img src={icon('cur_shard')} alt="Fracture Shards"/><b data-testid="tx-shards"><Num value={profile.shards}/></b></li>{Object.entries(MATERIALS).map(([m, name]) => <li key={m} title={name}><img src={icon(`mat_${m}`)} alt={name}/><b>{profile.materials[m] ?? 0}</b></li>)}</ul>
       <ModalX onClose={onClose} testId="tx-menu-close"/></header>
     <div className="tx-campbody">
       {said && <p className="tx-said" role="status">{said}</p>}

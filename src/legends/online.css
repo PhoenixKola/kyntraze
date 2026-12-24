@@ -1,6 +1,6 @@
 /* ---------- B51: online friend duels. Same gold / violet / ember language as the title and the library. */
 .lg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lg-online { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: clip; color: #efe9dc; background: #05060f; font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif; font-size: clamp(12px, 1.5vmin + 4px, 17px); }
+.lg-online { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: clip; color: #efe9dc; background: #05060f; font-family: var(--kz-font); font-size: clamp(12px, 1.5vmin + 4px, 17px); }
 .lg-online button, .lg-online input { font: inherit; color: inherit; }
 .lg-online-bg { position: absolute; inset: 0; background-size: cover; background-position: 50% 30%; filter: saturate(1.05) brightness(.68); } .lg-online-bg.plain { background: radial-gradient(circle at 50% 30%, #2a1f55, #05060f 70%); }
 .lg-online-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 6, 15, .5), rgba(5, 6, 15, .88)); }

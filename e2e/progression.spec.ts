@@ -13,7 +13,7 @@ const dieNaturally = async (page: Page, seconds = 200, kills = 130) => {
   }, [seconds, kills]);
   await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 20000 });
 };
-const marks = async (page: Page) => Number((await page.getByTestId('marks-balance').first().innerText()).replace(/\D+.*$/s, '').replace(/[^0-9]/g, '') || '0');
+const marks = async (page: Page) => Number(await page.getByTestId('marks-balance').first().locator('[data-n]').getAttribute('data-n'));
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-b00-v1-qa') ?? '{}'));
 
 for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x${h}: defeat -> reward -> armory purchase -> contract -> deploy`, async ({ page }) => {
@@ -29,7 +29,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   await page.keyboard.press('Escape'); await expect(page.getByTestId('title-screen')).toBeVisible();
   // a natural defeat earns marks, exactly once, shown on Results
   await startRun(page); await dieNaturally(page);
-  const total = Number((await page.getByTestId('reward-total').innerText()).replace('+', '')); expect(total).toBeGreaterThan(8); await page.waitForTimeout(700);
+  const total = Number(await page.getByTestId('reward-total').locator('[data-n]').getAttribute('data-n')); expect(total).toBeGreaterThan(8); await page.waitForTimeout(700);
   await expect(page.getByTestId('results-armory')).toBeVisible(); await expect(page.getByRole('button', { name: /RETURN TO HUB/ })).toBeVisible(); await expect(page.getByTestId('hint-bar')).toBeVisible();
   const box = await page.getByTestId('hint-bar').boundingBox(); expect(box!.y + box!.height).toBeLessThanOrEqual(h);   // nothing pinned below the viewport
   await page.screenshot({ path: `${SHOTS}/results-defeat_${w}x${h}.png` });
@@ -61,7 +61,7 @@ test('B18: a controlled victory rewards once; the real save is untouched by QA r
   await page.evaluate(() => { const q = (window as unknown as { __KYNT_QA__: { encounter: (k: string) => void; killBoss: (k: string) => void } }).__KYNT_QA__; q.encounter('seraph'); });
   await page.waitForTimeout(600); await page.evaluate(() => (window as unknown as { __KYNT_QA__: { killBoss: (k: string) => void } }).__KYNT_QA__.killBoss('seraph'));
   await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(800);
-  const total = Number((await page.getByTestId('reward-total').innerText()).replace('+', '')); expect(total).toBeGreaterThan(60);
+  const total = Number(await page.getByTestId('reward-total').locator('[data-n]').getAttribute('data-n')); expect(total).toBeGreaterThan(60);
   await expect(page.getByTestId('reward-panel')).toContainText('NULL SERAPH'); await page.screenshot({ path: `${SHOTS}/results-victory_960x540.png` });
   const qa = await saved(page); expect(qa.meta.marks).toBe(total); expect(qa.meta.feats.first_win).toBeGreaterThan(0); expect(qa.unlocks.stillfire).toBe(true);
   const real = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-b00-v1') ?? '{}'));

@@ -1,4 +1,5 @@
 /** The walkable map: a painted area, its keepers, finds and fights as standing sprites, the party leader with one companion, and a follow camera. All rules live in campaign/areas.ts; this only moves and draws. */
+import { TITLE_FONT, UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import { AREAS, MAP_H, MAP_W, REACH, depthScale, move, route, settlePoint, type Point } from '../campaign/areas';
@@ -120,8 +121,8 @@ export class WorldScene extends Phaser.Scene {
     }
     const badge = t.state === 'offer' ? '!' : t.state === 'turnin' ? '?' : t.kind === 'marker' && t.state === 'story' ? '!' : t.state === 'trial' ? '◆' : null;
     const top = t.y - (t.height ?? 60) * s - 14;
-    if (badge) { const b = this.add.text(t.x, top - 16, badge, { fontFamily: 'Georgia, serif', fontSize: '34px', fontStyle: 'bold', color: `#${tint.toString(16).padStart(6, '0')}`, stroke: '#14100a', strokeThickness: 6 }).setOrigin(0.5).setDepth(4500); parts.push(b); if (!this.ctl.reduced) this.tweens.add({ targets: b, y: b.y - 8, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
-    if (t.kind === 'npc' || t.kind === 'marker') { const n = this.add.text(t.x, t.y + 14, t.label, { fontFamily: 'Segoe UI, sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#f4fbff', stroke: '#061016', strokeThickness: 5 }).setOrigin(0.5, 0).setDepth(4400).setResolution(2); parts.push(n); }
+    if (badge) { const b = this.add.text(t.x, top - 16, badge, { fontFamily: TITLE_FONT.tactics, fontSize: '34px', fontStyle: 'bold', color: `#${tint.toString(16).padStart(6, '0')}`, stroke: '#14100a', strokeThickness: 6 }).setOrigin(0.5).setDepth(4500); parts.push(b); if (!this.ctl.reduced) this.tweens.add({ targets: b, y: b.y - 8, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
+    if (t.kind === 'npc' || t.kind === 'marker') { const n = this.add.text(t.x, t.y + 14, t.label, { fontFamily: UI_FONT, fontSize: '15px', fontStyle: 'bold', color: '#f4fbff', stroke: '#061016', strokeThickness: 5 }).setOrigin(0.5, 0).setDepth(4400).setResolution(2); parts.push(n); }
     return parts;
   }
   private click(x: number, y: number) {

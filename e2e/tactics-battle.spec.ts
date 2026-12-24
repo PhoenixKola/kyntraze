@@ -7,6 +7,8 @@ const open = async (page: Page, id: string, opts: { training?: boolean; timing?:
   if (opts.training) await page.getByTestId('tx-opt-training').check(); if (opts.timing) { await page.getByTestId('tx-opt-timing').click(); await page.getByTestId(`tx-opt-timing-${opts.timing}`).click(); }
   await page.getByTestId(`tx-card-${id}`).click(); await page.getByTestId('tx-begin').click(); await page.waitForSelector('[data-testid="tx-hud"][data-mode="command"]', { timeout: 60000 });
 };
+/** 2 toggles the technique list: pressing it while the list is open would close it, and the Enter after it would only open it again */
+const techs = async (page: Page) => { if (!(await page.getByRole('region', { name: 'Techniques' }).isVisible())) await page.keyboard.press('2'); };
 /** a sensible human-ish policy driven only through keys */
 async function play(page: Page, shots: Record<string, string> = {}, limit = 60000) {
   let shotReaction = false, shotTransform = false, last = '';
@@ -18,9 +20,9 @@ async function play(page: Page, shots: Record<string, string> = {}, limit = 6000
     if (s.mode === 'command') {
       const key = `${s.form}:${Math.round(s.energy)}:${Math.round(s.drive)}:${i}`; if (key === last) { await page.waitForTimeout(20); continue; } last = key;
       if (s.form === 0 && s.drive >= 65) { await page.keyboard.press('5'); await page.getByTestId('tx-form-1').click(); shotTransform = true; if (shots.transform) { await page.waitForTimeout(900); await page.screenshot({ path: shots.transform }); } continue; }
-      if (s.hp > 0 && s.energy >= 22 && s.form === 0 && !(s.cds.kai_r0 > 0) && s.energy >= 38) { await page.keyboard.press('2'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); continue; }
-      if (s.form === 1 && s.energy >= 35 && !(s.cds.kai_v1 > 0)) { await page.keyboard.press('2'); for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); if ((await snap(page)).mode === 'command') await page.keyboard.press('Enter'); continue; }
-      if (s.form === 1 && s.energy >= 26) { await page.keyboard.press('2'); await page.keyboard.press('Enter'); continue; }
+      if (s.hp > 0 && s.energy >= 22 && s.form === 0 && !(s.cds.kai_r0 > 0) && s.energy >= 38) { await techs(page); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); continue; }
+      if (s.form === 1 && s.energy >= 35 && !(s.cds.kai_v1 > 0)) { await techs(page); for (let k = 0; k < 3; k++) await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); if ((await snap(page)).mode === 'command') await page.keyboard.press('Enter'); continue; }
+      if (s.form === 1 && s.energy >= 26) { await techs(page); await page.keyboard.press('Enter'); continue; }
       if (s.energy < 15 && s.form === 0) { await page.keyboard.press('4'); continue; }
       await page.keyboard.press('1'); await page.waitForTimeout(60); const t = await snap(page); if (t.mode === 'command') await page.keyboard.press('Enter'); continue;
     }

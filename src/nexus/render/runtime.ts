@@ -1,4 +1,5 @@
 /** The Living Nexus city runtime: one canvas, one world-to-screen transform for art, pointer, prompts and labels. Owns the avatar, familiar, residents, ambient mechanisms and local moments of the current space; React only receives coarse events (near target, travel, interact). Destroys every listener, RAF and cache reference on leave. */
+import { UI_FONT } from '../../ui/fonts';
 import { H, SPACES, W, anchorOf, type DecorDef, type Dir, type MomentId, type SpaceDef } from '../content';
 import { GAMES, type GameId, type SpaceId } from '../registry';
 import type { AvatarId } from '../save/profile';
@@ -659,10 +660,10 @@ export class CityRuntime {
     g.textBaseline = 'middle';
     const fit = (text: string, size: number, weight: number) => {
       let px = size;
-      g.font = `${weight} ${px}px system-ui, sans-serif`;
+      g.font = `${weight} ${px}px ${UI_FONT}`;
       while (px > 7 && g.measureText(text).width > sw - 14) {
         px -= 1;
-        g.font = `${weight} ${px}px system-ui, sans-serif`;
+        g.font = `${weight} ${px}px ${UI_FONT}`;
       }
     };
     const flick = this.o.reduced ? 1 : 0.92 + 0.08 * Math.sin(t * 2.3);
@@ -1068,7 +1069,7 @@ export class CityRuntime {
         }
       } else {
         g.fillStyle = rgba(col, 0.9);
-        g.font = '600 15px system-ui';
+        g.font = `600 15px ${UI_FONT}`;
         g.textAlign = 'center';
         g.fillText('PLAZA', 0, -22);
       }

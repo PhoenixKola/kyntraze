@@ -2,7 +2,7 @@
    standing shortcuts in the footer. Scoped to .ka. */
 .ka-scrim { font-size: 15px; }
 .ka { --ac: var(--kz-gold); position: relative; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; width: min(900px, 94vw); max-height: 92vh; padding: 22px 24px 0;
-  font: 15px/1.4 Bahnschrift, 'Segoe UI', sans-serif; color: #dfe6ee; overflow: hidden; }
+  font: 15px/1.4 var(--kz-font); color: #dfe6ee; overflow: hidden; }
 :where(.ka) button { font: inherit; color: inherit; cursor: pointer; }
 .ka-head { display: flex; align-items: center; gap: 14px; padding-right: 52px; }
 .ka-mark { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--kz-gold-hi); --em2: rgba(201, 163, 108, .45);

@@ -7,6 +7,7 @@ import { portraitUrl } from '../presentation/views';
 import { LEVEL_CAP, XP_SHARE, levelFor, xpFor } from '../progression/levels';
 import type { HeroGain, Reward } from '../progression/profile';
 import { icon } from './format';
+import { Num } from '../../ui/Num';
 
 const part = (xp: number) => { const l = levelFor(xp); return l >= LEVEL_CAP ? 100 : Math.round(((xp - xpFor(l)) / (xpFor(l + 1) - xpFor(l))) * 100); };
 function Gain({ g, calm }: { g: HeroGain; calm: boolean }) {
@@ -30,7 +31,7 @@ export function Rewards({ reward, calm, joined }: { reward: Reward; calm: boolea
       <ul className="loot" aria-label="Rewards">
         <li>
           <img src={icon('cur_shard')} alt="" />
-          <span>{reward.shards} Shards</span>
+          <span><Num value={reward.shards} from={calm ? reward.shards : 0} /> Shards</span>
         </li>
         {Object.entries(reward.materials)
           .filter(([, n]) => n)

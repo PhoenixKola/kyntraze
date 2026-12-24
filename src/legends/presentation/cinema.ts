@@ -1,4 +1,5 @@
 /** B47 showpieces. Data says which cards get a sequence of their own; the class stages them with the scene's own timing, so skip, fast, instant and reduced effects keep working. Pictures only: nothing here changes a result. */
+import { TITLE_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import { ASSET_BASE } from '../../app/assetBase';
 import type { Side } from '../core/types';
@@ -33,7 +34,7 @@ export class Cinema {
     const name = keep(
       this.sc.add
         .text(SW / 2, 342, title.toUpperCase(), {
-          fontFamily: 'Bahnschrift, Segoe UI, Arial, sans-serif',
+          fontFamily: TITLE_FONT.legends,
           fontSize: cards.length > 1 ? '38px' : '48px',
           fontStyle: 'bold italic',
           color: '#ffffff',

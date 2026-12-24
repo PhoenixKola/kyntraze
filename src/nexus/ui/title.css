@@ -1,7 +1,7 @@
 /* Pass A title, "The Fracture Gate" (scoped under .kt). World art on the right, brand + one dominant Enter + a quieter Quick Play + a utility rail
    in the calm left field. First arrival: curtain lifts, portal light reveals, brand settles, one seam sweep; returns skip all of it. */
 .kt { --kt-pad: clamp(20px, 5.4vw, 112px); position: fixed; inset: 0; overflow: hidden; background: var(--kz-navy); color: var(--kz-parchment);
-  font-family: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; font-size: clamp(12px, 1.05vw + .35vh, 18px); }
+  font-family: var(--kz-font); font-size: clamp(12px, 1.05vw + .35vh, 18px); }
 :where(.kt) button { font: inherit; color: inherit; cursor: pointer; background: none; }
 
 /* world */
@@ -23,7 +23,7 @@
 .kt-panel { position: absolute; left: var(--kt-pad); top: 50%; transform: translateY(-50%); width: min(34em, 42vw); display: grid; gap: 2.1em; }
 .kt-brand { position: relative; padding-left: .2em; }
 .kt-crest { position: absolute; left: -1.5em; top: -2.3em; width: 6.6em; height: 6.6em; object-fit: contain; opacity: .5; filter: drop-shadow(0 0 1.4em rgba(201, 163, 108, .35)); pointer-events: none; }
-.kt-brand h1 { position: relative; margin: 0; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-weight: 700; font-size: 4.6em; line-height: .95; letter-spacing: .085em;
+.kt-brand h1 { position: relative; margin: 0; font-family: var(--kz-font-title); font-weight: 700; font-size: 4.6em; line-height: .95; letter-spacing: .085em;
   background: linear-gradient(180deg, #fffaf0 0%, var(--kz-parchment) 40%, var(--kz-gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 .06em .5em rgba(0, 0, 0, .6)); }
 .kt-brand p { position: relative; margin: .7em 0 0; font-size: 1.12em; color: #c9d4e2; letter-spacing: .02em; }
@@ -95,7 +95,7 @@
 .kt-credits-glow { position: absolute; left: 50%; top: 0; width: 22em; height: 14em; transform: translateX(-50%); pointer-events: none; background: radial-gradient(closest-side, rgba(201, 163, 108, .16), transparent); }
 .kt-credits-head { position: relative; display: grid; justify-items: center; gap: .3em; }
 .kt-credits-head img { width: 3.6em; height: 3.6em; object-fit: contain; filter: drop-shadow(0 0 1em rgba(201, 163, 108, .4)); }
-.kt-credits-head h2 { margin: 0; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-size: 2.3em; letter-spacing: .12em; font-weight: 700;
+.kt-credits-head h2 { margin: 0; font-family: var(--kz-font-title); font-size: 2.3em; letter-spacing: .12em; font-weight: 700;
   background: linear-gradient(180deg, #fffaf0, var(--kz-gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .kt-credits-line { margin: 0; color: #aebccc; font-size: .95em; }
 .kt-credits-list { position: relative; margin: 1.6em 0 1.2em; display: grid; gap: 0; text-align: left; }

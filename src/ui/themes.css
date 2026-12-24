@@ -1,0 +1,31 @@
+/* One theme per game, in one shape: title font, accent pair, panel surface, line and corner. App puts data-game on the app root and on <body> (for portal layers). Later sheets read these instead of repeating values. */
+[data-game] { --kz-font: Barlow, 'Segoe UI', system-ui, sans-serif; --kz-font-title: Cinzel, 'Palatino Linotype', Georgia, serif; --kz-title-track: .04em;
+  --kz-theme: #c9a36c; --kz-theme-hi: #f3e0b4; --kz-panel: linear-gradient(180deg, rgba(24, 40, 56, .97), rgba(11, 20, 33, .985)); --kz-line: rgba(201, 163, 108, .38); --kz-panel-text: #eef3ff; --kz-corner: 8px; }
+[data-game="rush"] { --kz-font-title: 'Chakra Petch', Barlow, 'Segoe UI', sans-serif; --kz-title-track: .02em; --kz-theme: #e9a94a; --kz-theme-hi: #ffdf9a; --kz-panel: linear-gradient(180deg, rgba(12, 30, 38, .97), rgba(5, 13, 19, .985)); --kz-line: rgba(233, 169, 74, .42); --kz-corner: 3px; }
+[data-game="tactics"] { --kz-font-title: 'Big Shoulders Display', 'Arial Narrow', Barlow, sans-serif; --kz-title-track: .03em; --kz-theme: #d9a94a; --kz-theme-hi: #f7dc9c; --kz-panel: linear-gradient(180deg, rgba(14, 26, 34, .97), rgba(6, 12, 18, .985)); --kz-line: rgba(217, 169, 74, .45); --kz-corner: 4px; }
+[data-game="legends"] { --kz-font-title: 'KZ Duel', 'Palatino Linotype', Georgia, serif; --kz-title-track: .01em; --kz-theme: #d8a24a; --kz-theme-hi: #ffe3a0; --kz-panel: linear-gradient(180deg, rgba(34, 24, 56, .97), rgba(13, 9, 28, .985)); --kz-line: rgba(216, 162, 74, .5); --kz-corner: 10px; }
+[data-game="convergence"] { --kz-font-title: Philosopher, 'Palatino Linotype', Georgia, serif; --kz-title-track: .02em; --kz-theme: #7fe6d6; --kz-theme-hi: #d6fff7; --kz-panel: linear-gradient(180deg, rgba(32, 20, 58, .97), rgba(14, 8, 28, .985)); --kz-line: rgba(127, 230, 214, .38); --kz-corner: 2px; }
+[data-game="beasts"] { --kz-font-title: Alegreya, 'Palatino Linotype', Georgia, serif; --kz-title-track: .01em; --kz-theme: #d9a441; --kz-theme-hi: #ffe7a6; --kz-panel: linear-gradient(180deg, rgba(56, 38, 20, .97), rgba(27, 17, 8, .985)); --kz-line: rgba(217, 164, 65, .5); --kz-corner: 12px; }
+[data-game="arena"] { --kz-font-title: Kanit, Barlow, 'Segoe UI', sans-serif; --kz-title-track: 0em; --kz-theme: #45d9ff; --kz-theme-hi: #d3f6ff; --kz-panel: linear-gradient(180deg, rgba(16, 26, 58, .97), rgba(7, 11, 28, .985)); --kz-line: rgba(69, 217, 255, .4); --kz-corner: 6px; }
+:where([data-game]) :where(h1, h2) { font-family: var(--kz-font-title); }
+/* big words that are not h1/h2 */
+[data-game="hub"] :is(.kq-info h3),
+[data-game="rush"] :is(.hs-name h3, .nx-gate-label b, .lz-dest, .rx-title, .rx-score-num, .mode-heading, .hud-clock > b, .ms-copy h3, .asx-text h3, .b29-cta > b, .lv-name, .pg-marks b),
+[data-game="tactics"] :is(.tx-enc b, .tx-cmd b, .tx-turnbar b, .tx-cutin .words, .tx-cutin .words b, .tx-stamp b, .tx-rbtn b, .tx-title-btn b),
+[data-game="legends"] :is(.lg-announce b, .lgh-txt b) { font-family: var(--kz-font-title); }
+/* card names only once the card is big enough to read them; Legends numbers stay in Barlow, whose 1 cannot be taken for an I */
+@container (min-width: 140px) { [data-game="legends"] .lg-name { font-family: var(--kz-font-title); } }
+[data-game="rush"] .nx-group h2 { font-family: var(--kz-font); }
+/* the display faces carry their own rhythm: wide tracking pulls them apart */
+[data-game="rush"] :is(h1, h2:not(.nx-group h2), .hs-name h3, .nx-gate-label b, .lz-dest, .rx-title, .mode-heading) { letter-spacing: var(--kz-title-track); }
+/* what a bar just lost stays lit, then drains (Meter.tsx) */
+.kz-meter u { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .75); transition: width .8s ease .3s; text-decoration: none; }
+
+/* details on hover: every title="" becomes one of these (feel.ts) */
+.kz-tip { position: fixed; z-index: var(--kz-z-toast, 2100); left: 0; top: 0; max-width: min(21rem, calc(100vw - 16px)); box-sizing: border-box; padding: .55rem .8rem; pointer-events: none; font: 600 clamp(12.5px, .55vw + 7px, 17px)/1.38 var(--kz-font); letter-spacing: 0; text-align: left; text-transform: none; white-space: pre-line; color: var(--kz-panel-text); background: var(--kz-panel); border: 1px solid var(--kz-line); border-radius: var(--kz-corner); box-shadow: 0 10px 30px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .07); }
+.kz-tip::before { content: ''; position: absolute; left: .8rem; right: .8rem; top: -1px; height: 2px; background: linear-gradient(90deg, var(--kz-theme), var(--kz-theme-hi) 40%, transparent); }
+/* the outgoing screen while it dissolves over the next one (feel.ts) */
+.kz-ghost, .kz-ghost * { animation: none !important; transition: none !important; pointer-events: none !important; }
+.kz-ghost { z-index: var(--kz-z-overlay, 40) !important; }
+/* the ring a primary press leaves behind */
+.kz-ring { position: fixed; z-index: var(--kz-z-toast, 2100); pointer-events: none; box-sizing: border-box; border: 2px solid var(--kz-theme-hi); box-shadow: 0 0 18px var(--kz-theme), inset 0 0 14px var(--kz-theme); }

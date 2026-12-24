@@ -6,7 +6,7 @@
 .cv-trait.on { color: var(--text); border-color: var(--brass); background: #c99a4a22; } .cv-trait.origin { border-color: #b48cff55; } .cv-trait.origin.on { border-color: var(--violet); background: #b48cff1f; }
 .cv-gem { display: inline-flex; align-items: center; gap: .1em; padding: .05em .5em .05em .25em; border-radius: 99px; font: 700 .95em var(--serif); color: #1b1204; background: var(--tier, #b9c2cf); border: 1px solid #0006; box-shadow: 0 1px 6px #0009; }
 .cv-gem .cv-ico { width: 1.2em; height: 1.2em; }
-.cv-gem.tier-1 { --tier: #c9d1dd; } .cv-gem.tier-2 { --tier: #86dca6; } .cv-gem.tier-3 { --tier: #7ab8ff; } .cv-gem.tier-4 { --tier: #cf9bff; } .cv-gem.tier-5 { --tier: #ffcf6a; }
+.cv-gem.tier-1 { --tier: var(--kz-rar-1); } .cv-gem.tier-2 { --tier: var(--kz-rar-2); } .cv-gem.tier-3 { --tier: var(--kz-rar-3); } .cv-gem.tier-4 { --tier: var(--kz-rar-4); } .cv-gem.tier-5 { --tier: var(--kz-rar-5); }
 
 /* ------------------------------------------------------------------ shop gallery */
 .cv-shopwrap { min-height: 0; display: grid; } .cv-dock.folded .cv-shopwrap { display: none; }

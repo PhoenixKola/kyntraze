@@ -1,4 +1,5 @@
 /** The camp between contracts: a rest strip on top (the checkpoint that heals the party), then one counter at a time: supplies, equipment filtered by slot, or selling what nobody wears. Cards sit in a grid so nothing becomes a long scroll. */
+import { Num } from '../../ui/Num';
 import { useState } from 'react';
 import { HEROES, HERO_IDS } from '../content';
 import { ITEMS, ITEM_IDS, MATERIALS, SLOTS, SLOT_NAME, SUPPLIES, SUPPLY_CAP, SUPPLY_IDS, type Slot } from '../content/items';
@@ -66,7 +67,7 @@ export function Camp({ profile, onApply, canRest = true, joined = HERO_IDS }: { 
         ))}
         <span className="purse" title="Fracture Shards">
           <img src={icon('cur_shard')} alt="Fracture Shards" />
-          <b>{profile.shards}</b>
+          <b><Num value={profile.shards} /></b>
         </span>
       </nav>
       {counter === 'supplies' && (

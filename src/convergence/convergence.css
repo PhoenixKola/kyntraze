@@ -2,7 +2,7 @@
 .cv-menu, .cv-stage {
   --cu: min(calc(100vw / 1920), calc(100vh / 1080));
   --ink: #0b0813; --ink2: #130e20; --ink3: #1c1530; --brass: #c99a4a; --brass-hi: #ffe3a0; --violet: #b48cff; --teal: #4ee0c9; --ember: #ff8a5c; --text: #f1eadb; --mute: #a99fbd; --gold: #ffd98a; --bad: #ff8a7a;
-  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --serif: var(--kz-font-title); --sans: var(--kz-font);
   font-family: var(--sans); color: var(--text); font-size: max(13px, calc(15 * var(--cu)));
 }
 .cv-menu *, .cv-stage * { box-sizing: border-box; }

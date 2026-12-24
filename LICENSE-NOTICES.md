@@ -29,7 +29,7 @@ Project code is original. Runtime and build packages (exact versions in `package
 - No third-party or copyrighted music or sound is included. Music ships as `.ogg`; the browser must support Ogg Vorbis (not verified in Safari).
 
 ## Fonts
-No font files are bundled. The UI uses a system stack (Bahnschrift, Segoe UI, Inter, system-ui); the look differs by platform.
+The interface bundles subsets of these fonts, all under the SIL Open Font License 1.1: Barlow (all games), Cinzel (hub), Chakra Petch (Rush), Big Shoulders Display (Tactics), Almendra (Legends, shipped as "KZ Duel" because its name is reserved for unmodified copies), Philosopher (Convergence), Alegreya (Beasts) and Kanit (Arena). Digits were given equal widths. The licence texts ship with the game in `public/licences/fonts-OFL.txt`; `scripts/build-fonts.py` rebuilds the files.
 
 ## Name
 `KYNTRAZE: FRACTURE RUSH` is a working title only. No trademark search has been done beyond a preliminary check. Check WIPO / EUIPO / USPTO / UKIPO / Albanian DPPI and storefront collisions before launch. Hero names and likenesses are original; any resemblance to existing characters is unintended and should be reviewed.

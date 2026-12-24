@@ -1,4 +1,5 @@
 /** Fracture Legends entry point: its own title, academy, practice lab, rules, options and duel behind one button on the main title. Its own save; never touches Rush or Tactics. */
+import { useCalm } from '../../ui/feel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
 import type { Tier } from '../ai/brain';
@@ -41,6 +42,7 @@ interface Mode { showcase?: boolean; practice?: boolean; tier?: Tier; opponent?:
 export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: string }) {
   const kv = useMemo(() => browserKV(), []), key = useMemo(() => activeKey(), []);
   const [save, setSave] = useState<LegendsSave>(() => loadSave(kv, key)); const saveRef = useRef(save); saveRef.current = save;
+  useCalm(save.settings.reduced);
   const [optTab, setOptTab] = useState<'settings' | 'profile'>('settings'), [note, setNote] = useState(''), [panel, setPanel] = useState<Panel>(null), [duel, setDuel] = useState<DuelController | null>(null), live = useRef<DuelController | null>(null);
   const [session, setSession] = useState<OnlineSession | null>(null),
     sessionRef = useRef<OnlineSession | null>(null),

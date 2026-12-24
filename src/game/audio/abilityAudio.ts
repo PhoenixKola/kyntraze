@@ -901,7 +901,11 @@ export class AbilityAudio {
   private b22Cur = 0;
   private b22Ab = 0;
   private b22Last = new Map<string, number>();
-  private b22Play(name: string, gain = 1) {
+  /** A synthesised accent the picture owns (a transformation's painting, landing and end), fired exactly when it shows. */
+  accent(name: string, gain = 1, rate = 1) {
+    if (!this.muted) this.b22Play(name, gain, rate);
+  }
+  private b22Play(name: string, gain = 1, rate = 1) {
     const ctx = this.ctx as unknown as AudioContext;
     if (!this.busSfx || typeof ctx.createBuffer !== 'function') return;
     const now = this.ctx.currentTime;
@@ -912,6 +916,7 @@ export class AbilityAudio {
     const src = this.ctx.createBufferSource(),
       g = this.ctx.createGain();
     (src as unknown as { buffer: AudioBuffer }).buffer = buf;
+    if (rate !== 1) (src as unknown as AudioBufferSourceNode).playbackRate.value = rate;
     g.gain.value = gain * 0.8;
     src.connect(g as never);
     g.connect(this.busSfx as never);

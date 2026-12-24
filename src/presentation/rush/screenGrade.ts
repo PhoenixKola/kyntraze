@@ -6,11 +6,13 @@ export interface GradeIn {
   /** Rift Storm running (runRhythm) */ storm: boolean;
   /** 0..1 */ hpFrac: number; dead: boolean; deadT: number;
   /** two fighters on one screen: low-HP grading would describe only one of them */ shared: boolean;
+  /** a transformation: its light and dark colours, how far the world has drawn in for the reveal, and how strong the lasting form is (0 = none) */ form?: { tint: number; deep: number; gather: number; hold: number; burn: number };
   reduced: boolean; t: number;
 }
 export interface Grade { sat: number; edgeSat: number; tint: [number, number, number]; tintK: number; vig: number; vigC: [number, number, number]; bright: number }
 
 export const GRADE = {
+  /** hold values are for the highest form; gather values are the last moment before the painting */ form: { sat: 0.1, tintK: 0.07, vig: 0.3, gatherSat: 0.7, gatherVig: 0.75, gatherDark: 0.35 },
   ult: { sat: 1.18, vig: 0.42, tintK: 0.08 },
   storm: { sat: 0.82, vig: 0.34, tintK: 0.14, tint: 0x8a6cff, vigC: 0x1a0830, pulseHz: 0.5 },
   lowHp: { at: 0.3, edgeSat: 0.15, vig: 0.38, vigC: 0x3a0610, beatHz: 1.6 },
@@ -23,6 +25,10 @@ export const rgb = (c: number): [number, number, number] => [((c >> 16) & 255) /
 /** Target grade for this frame. Layers stack in a fixed order (storm, ult, low HP, death) so the strongest state reads last. */
 export function planGrade(i: GradeIn): Grade {
   const g: Grade = { ...NEUTRAL, tint: [1, 1, 1], vigC: [0, 0, 0] }, calm = i.reduced ? 0.5 : 1;
+  if (i.form && !i.dead) {
+    const F = GRADE.form, w = i.form, pulse = i.reduced || !w.burn ? 1 : 1 - 0.5 * w.burn * Math.max(0, Math.sin(i.t * 11)), hold = w.hold * (i.shared ? 0.5 : 1) * pulse;
+    g.sat = 1 + F.sat * hold - F.gatherSat * w.gather * calm; g.tint = rgb(w.tint); g.tintK = F.tintK * hold * (1 - w.burn); g.vig = Math.max(F.vig * hold, F.gatherVig * w.gather * calm); g.vigC = rgb(w.deep); g.bright = 1 - F.gatherDark * w.gather * calm;
+  }
   if (i.storm) {
     const S = GRADE.storm, p = i.reduced ? 1 : 0.85 + 0.15 * Math.sin(i.t * S.pulseHz * 6.2832);
     g.sat = 1 - (1 - S.sat) * calm; g.tint = rgb(S.tint); g.tintK = S.tintK * calm; g.vig = S.vig * p * calm; g.vigC = rgb(S.vigC);
@@ -48,11 +54,13 @@ export function easeGrade(cur: Grade, to: Grade, dt: number, rate = 5): Grade {
 
 /** A shockwave ripple in world space: a ring that expands to `r1` over `life` seconds, bending the picture by up to `amp` px at its front. */
 export interface Ripple { x: number; y: number; r1: number; amp: number; life: number; age: number; width: number }
-export type RippleKind = 'ult' | 'slam' | 'heavyKill' | 'champion' | 'transform' | 'dodge' | 'bossDeath';
+export type RippleKind = 'ult' | 'slam' | 'heavyKill' | 'champion' | 'transform' | 'transform2' | 'transform3' | 'dodge' | 'bossDeath';
 export const RIPPLE: Record<RippleKind, Omit<Ripple, 'x' | 'y' | 'age'>> = {
   ult: { r1: 340, amp: 14, life: 0.7, width: 34 },
   bossDeath: { r1: 420, amp: 16, life: 0.9, width: 40 },
-  transform: { r1: 260, amp: 11, life: 0.6, width: 28 },
+  transform: { r1: 300, amp: 13, life: 0.6, width: 30 },
+  transform2: { r1: 380, amp: 16, life: 0.75, width: 36 },
+  transform3: { r1: 470, amp: 19, life: 0.95, width: 42 },
   champion: { r1: 200, amp: 9, life: 0.5, width: 24 },
   slam: { r1: 170, amp: 7, life: 0.45, width: 20 },
   dodge: { r1: 120, amp: 6, life: 0.35, width: 16 },

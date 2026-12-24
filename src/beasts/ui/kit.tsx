@@ -1,4 +1,6 @@
 /** Fracture Beasts UI primitives: parchment-and-ink field-atlas look. Each action looks like what it does; affinities are drawn emblems, never colour alone. */
+import { Meter } from '../../ui/Meter';
+import { Num } from '../../ui/Num';
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
@@ -108,7 +110,7 @@ export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', 
 }
 export function Bar({ value, max, kind, label }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string }) {
   const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
-  return <div className={`bs-bar ${tone}`} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.round(value)} aria-label={label ?? kind}><u style={{ width: `${p * 100}%` }}/><i style={{ width: `${p * 100}%` }}/></div>;
+  return <Meter className={`bs-bar ${tone}`} value={value} max={max} label={label ?? kind}/>;
 }
 const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);
 /** a species draws the frame art it declares (a registered species may reuse an existing body) */
@@ -165,4 +167,4 @@ export function Modal({ title, children, onClose, wide, actions, variant, kicker
     document.body,
   );
 }
-export const Coin = ({ n }: { n: number }) => <span className="bs-coin" title="Coins"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" fill="#c79a3b" stroke="#2a1c10" strokeWidth="1.5"/><path d="M8 12h8M12 8v8" stroke="#2a1c10" strokeWidth="1.5"/></svg>{n.toLocaleString()}</span>;
+export const Coin = ({ n, from }: { n: number; from?: number }) => <span className="bs-coin" title="Coins"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" fill="#c79a3b" stroke="#2a1c10" strokeWidth="1.5"/><path d="M8 12h8M12 8v8" stroke="#2a1c10" strokeWidth="1.5"/></svg><Num value={n} from={from}/></span>;

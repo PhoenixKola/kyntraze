@@ -1,4 +1,5 @@
 /** The duel stage. It decides nothing: it plays the engine's ordered events with the real sprite sheets, and can be told to jump to the final picture at any moment. */
+import { UI_FONT } from '../../ui/fonts';
 import { famPalette } from '../../content/familiars';
 import { grayKey } from '../../game/render/vexTint';
 import Phaser from 'phaser';
@@ -14,7 +15,7 @@ import type { DuelController, Stage } from './controller';
 import { ALLEGIANCE_TINT as TINT, BOSSES, FAMILY_FX, KITS, SHOWPIECES, SHOWS } from './kits';
 import { SH, SW, TEAM, cardAt, coreAt, coreHit, feetAt, fieldAt } from './layout';
 
-const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
+const FONT = UI_FONT;
 type Point = { x: number; y: number };
 const MARK_TINT = { brand: 0xff4b2e, trace: 0x8fd8ff, oath: 0xb48cff, weight: 0xe0b24a } as const, MARK_NAME = { brand: 'ASH BRAND', trace: 'STAR TRACE', oath: 'OATH MARK', weight: 'GRAVITY WEIGHT' } as const;
 /** the effect art a state draws: its blow, its arrival and its beast */

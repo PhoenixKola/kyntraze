@@ -1,4 +1,5 @@
 /** Fracture Arena root: screen state machine, persistence, audio lifecycle and match orchestration. Lazy-loaded from the title screen. */
+import { useCalm } from '../../ui/feel';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../arena.css';
 import '../arena-screens.css';
@@ -35,6 +36,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
   const settings = useCallback((p: Partial<Settings>) => { const cur = profileRef.current; commit({ ...cur, settings: { ...cur.settings, ...p } }); }, [commit]);
   const setup = useCallback((st: Setup) => commit({ ...profileRef.current, setup: st }), [commit]);
 
+  useCalm(s.reducedMotion);
   useEffect(() => { audio.current?.setLevels({ master: s.master, music: s.music, sfx: s.sfx, ui: s.ui, muted: s.muted }); }, [s.master, s.music, s.sfx, s.ui, s.muted]);
   useEffect(() => { const a = audio.current!,
     un = () => {
@@ -48,7 +50,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
         a.sfx(t.classList.contains('primary') || t.classList.contains('ar-play') ? 'ok' : t.classList.contains('ar-back') ? 'back' : 'ui');
     },
     hover = (e: Event) => {
-      const t = (e.target as HTMLElement | null)?.closest?.('.ar-tile,.ar-play,.ar-hcard,.ar-cos,.ar-btn');
+      const t = (e.target as HTMLElement | null)?.closest?.('button,[role=tab],[role=radio],[role=switch]');
       if (t && t !== (hover as unknown as { last?: Element }).last) {
         (hover as unknown as { last?: Element }).last = t;
         a.sfx('hover');
@@ -90,7 +92,7 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
   const api: ModeApi = { profile, getProfile: () => profileRef.current, audio: audio.current, onBack: () => leave('home'), settings, openOptions: () => setOptions(true), commit, launch, attach, closeSession, session, leave };
 
   return (
-    <div className="ar-root" ref={root} data-screen={screen} data-cb={s.colorblind ? 1 : 0} data-testid="ar-root">
+    <div className="ar-root" ref={root} data-screen={screen} data-cb={s.colorblind ? 1 : 0} data-testid="ar-root" data-flow="">
       {screen === 'home' && <Home profile={profile} go={route} onBack={onExit} onQuick={() => setScreen('setup')} cupLabel={cupLabel}/>}
       {screen === 'setup' && <SetupScreen setup={profile.setup} onChange={setup} onStart={startQuick} onBack={() => setScreen('home')} padCount={padsConnected().length} clubName={profile.setup.clubName}/>}
       {screen === 'match' && session && ctx && <MatchScreen key={ctx.id} session={session} arena={session.cfg.arena} settings={s} teams={ctx.teams} audio={audio.current} bindings={s.bindings} practice={ctx.practice} subtitle={ctx.subtitle} onSettings={() => setOptions(true)} onQuit={() => leave(ctx.back)} onFinish={onFinish}/>}

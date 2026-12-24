@@ -63,7 +63,7 @@
 .ar-entry .ar-boss { object-fit: contain; background: radial-gradient(circle, rgba(255, 207, 134, .16), transparent 70%); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .7)); }
 .ar-entry .ar-boss.sil { filter: brightness(0) drop-shadow(0 0 3px rgba(95, 200, 205, .55)); opacity: .75; }
 .ar-entry .ar-duo { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.ar-entry .ar-duo i { position: absolute; display: grid; place-items: center; width: 62%; height: 62%; font: 900 max(10px, calc(13 * var(--u))) / 1 Bahnschrift, sans-serif; font-style: normal; color: #0b0f14; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 70%; height: 70%; top: 15% !important; }
+.ar-entry .ar-duo i { position: absolute; display: grid; place-items: center; width: 62%; height: 62%; font: 900 max(10px, calc(13 * var(--u))) / 1 var(--kz-font); font-style: normal; color: #0b0f14; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 70%; height: 70%; top: 15% !important; }
 .ar-entry .ar-duo i:first-child { left: 4%; top: 18%; background: linear-gradient(135deg, #fff6, var(--c1)); }
 .ar-entry .ar-duo i:last-child { right: 4%; top: 18%; background: linear-gradient(135deg, #fff6, var(--c2)); mix-blend-mode: screen; }
 .ar-entry b .b29-chip { margin-left: calc(4 * var(--u)); }

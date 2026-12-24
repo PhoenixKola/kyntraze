@@ -12,8 +12,11 @@ describe('P05 shared design tokens', () => {
     expect(tokens).not.toMatch(/:root|(^|[\s,])(html|body)\s*[{,]/m);
     expect(tokens).toMatch(/^\.app, \.ts-list, \.kb-fault \{/m);
   });
-  it('every --kz-* token used in src is defined once in tokens.css', () => {
-    const defined = new Set([...tokens.matchAll(/(--kz-[\w-]+)\s*:/g)].map(m => m[1]));
+  it('every --kz-* token used in src is defined in tokens.css or themes.css, and every game theme sets the same ones', () => {
+    const themes = readFileSync(join(SRC, 'ui/themes.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), keys = (block: string) => [...block.matchAll(/(--kz-[\w-]+)\s*:/g)].map(m => m[1]).sort();
+    const base = keys(/\[data-game\] \{([\s\S]*?)\}/.exec(themes)![1]);
+    for (const g of ['rush', 'tactics', 'legends', 'convergence', 'beasts', 'arena']) { const own = keys(new RegExp(`\\[data-game="${g}"\\] \\{([\\s\\S]*?)\\}`).exec(themes)![1]); expect(own.filter(k => !base.includes(k)), g).toEqual([]); expect(own, g).toEqual(expect.arrayContaining(['--kz-font-title', '--kz-theme', '--kz-theme-hi', '--kz-panel', '--kz-line', '--kz-corner'])); }
+    const defined = new Set([...`${tokens}${themes}`.matchAll(/(--kz-[\w-]+)\s*:/g)].map(m => m[1]));
     const used = new Set(files.flatMap(f => [...readFileSync(f, 'utf8').matchAll(/var\((--kz-[\w-]+)/g)].map(m => m[1])));
     expect([...used].filter(t => !defined.has(t))).toEqual([]);
   });

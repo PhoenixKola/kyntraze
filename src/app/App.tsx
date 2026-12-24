@@ -1,3 +1,5 @@
+import { FormReveal } from '../ui/FormReveal';
+import { warmForms } from '../ui/revealStore';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { GameBridge } from '../bridge/GameBridge';
 import { parseSeed } from '../core/SeededRng';
@@ -34,9 +36,12 @@ import { useControllerNav } from './ui/useControllerNav';
 import { PadContext } from './ui/Chrome';
 import { LoadingScreen } from './ui/LoadingScreen';
 import { ModeBoundary } from '../ui/ModeBoundary';
+import { installFeel } from '../ui/feel';
 import { PortraitNotice } from '../ui/PortraitNotice';
 import { OdysseyOverlay } from './ui/OdysseyUi';
+import '../ui/fonts.css';
 import '../ui/tokens.css';
+import '../ui/themes.css';
 import '../ui/kx.css';
 import './shared-empty.css';
 const TacticsRoot = lazy(() => import('../tactics/ui/TacticsRoot').then(m => ({ default: m.TacticsRoot })));
@@ -145,6 +150,7 @@ function GameStage({
   }); // a rematch: the same connection and room go back to the lobby
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
+  useEffect(() => { if (!ready) return; const h = bridge.loadingHeroes(), t = window.setTimeout(() => { warmForms(h.hero); if (h.partner) warmForms(h.partner); }, 900); return () => window.clearTimeout(t); }, [ready, bridge]);
   useEffect(() => {
     const load = (e: Event) => setProgress(Math.max(0, Math.min(1, (e as CustomEvent<number>).detail)));
     const done = () => setReady(true);
@@ -200,6 +206,7 @@ function GameStage({
           onKey={code => bridge.pressKey(code)}
         />
       )}
+      {ready && <FormReveal />}
       {ready && snapshot.mastery && <MasteryCue m={snapshot.mastery} reduced={bridge.getSettings().reducedEffects} />}
       {ready && snapshot.dojo && snapshot.phase === 'running' && <DojoPanel d={snapshot.dojo} onCmd={c => bridge.dojo(c)} onExit={onHome} />}
       {!ready && (
@@ -348,9 +355,13 @@ function NetStatusOverlay({ net, onLeave, onLobby }: { net: NetClient; onLeave: 
   if (net.status === 'connected' && them && !them.connected && net.room?.state === 'running') return <div className="net-partner-away" role="status" data-testid="net-partner-away">{them.name} lost the connection · seat held {them.grace ?? 0} s</div>;
   return null;
 }
+const themeOf = (view: string) => ({ title: 'hub', city: 'hub', fracturearena: 'arena', tactics: 'tactics', legends: 'legends', convergence: 'convergence', beasts: 'beasts' })[view] ?? 'rush';
 export default function App() {
   const pad = useControllerNav();
   const [view, setView] = useState<'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city'>('title');
+  const appRoot = useRef<HTMLDivElement>(null);
+  useEffect(() => { document.body.dataset.game = themeOf(view); }, [view]);
+  useEffect(() => installFeel(appRoot.current!), []);
   const [mode, setMode] = useState<ModeChoice>({ id: 'classic' });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaving, setLeaving] = useState(false); const [veil, setVeil] = useState(false); const [lobbyNote, setLobbyNote] = useState(''); const [lobbyNet, setLobbyNet] = useState<NetClient | null>(null);
@@ -502,7 +513,7 @@ export default function App() {
   const back = (view: View, fallback: View) => () => { if (hubEntry === view) { setHubEntry(null); go('nexus'); } else go(fallback); };
   return (
     <PadContext.Provider value={pad.connected}>
-      <div className="app">
+      <div className="app" ref={appRoot} data-game={themeOf(view)} data-calm={save.settings.reducedEffects || undefined}>
         {pad.connected && <ControllerBadge />}
         {view === 'title' && (
           <div className={`screen ${leaving ? 'leaving' : ''}`}>

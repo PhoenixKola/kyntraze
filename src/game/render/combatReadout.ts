@@ -1,3 +1,4 @@
+import { UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import type { GameState, Enemy } from '../../sim/GameState';
 import { ENEMIES, isBoss } from '../../content/enemies';
@@ -13,7 +14,7 @@ export class CombatReadout {
   private readonly bars: Phaser.GameObjects.Graphics; private readonly nums: Num[] = []; private readonly live = new Map<number, Num>(); private readonly lastHit = new Map<number, number>(); private readonly shown = new Map<number, number>(); private lastImpact = 0; private clock = 0;
   constructor(scene: Phaser.Scene) {
     this.bars = scene.add.graphics().setDepth(11.8);
-    for (let i = 0; i < MAX_NUMBERS; i++) this.nums.push({ t: scene.add.text(0, 0, '', { fontFamily: 'system-ui, sans-serif', fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#06101a', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(12).setVisible(false), age: 99, x: 0, y: 0, vx: 0, eid: -1, pri: 0, sum: 0, big: 1, bump: 0 });
+    for (let i = 0; i < MAX_NUMBERS; i++) this.nums.push({ t: scene.add.text(0, 0, '', { fontFamily: UI_FONT, fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#06101a', strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(12).setVisible(false), age: 99, x: 0, y: 0, vx: 0, eid: -1, pri: 0, sum: 0, big: 1, bump: 0 });
   }
   private spawn(eid: number, x: number, y: number, dmg: number, heavy: boolean, block: boolean, kill: boolean, boss: boolean, reduced: boolean, budget: { n: number }) {
     const pri = (kill ? 3 : heavy ? 2 : block ? 0 : 1) + (boss ? 1 : 0), cur = this.live.get(eid);

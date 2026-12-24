@@ -1,11 +1,12 @@
 /** B55: draws the Odyssey's world objects (relay beacons, seal shrines, the escort beacon, the guardian gate, the side-encounter shrine, the resonance fragment and the exit portal) from the authoritative `state.odyssey` block. Pure read: it never mutates the sim and pools its game objects per anchor id. */
+import { UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { odyTex, type OdyLandmark } from '../../odyssey/assets';
 
 interface Vis { img?: Phaser.GameObjects.Image; ring?: Phaser.GameObjects.Graphics; label?: Phaser.GameObjects.Text; glow?: Phaser.GameObjects.Image; alive: boolean }
 const DEPTH = 5.3;
-const txt = (scene: Phaser.Scene) => scene.add.text(0, 0, '', { fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: '15px', fontStyle: '800', color: '#fff4c8', stroke: '#05060c', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(14);
+const txt = (scene: Phaser.Scene) => scene.add.text(0, 0, '', { fontFamily: UI_FONT, fontSize: '15px', fontStyle: '800', color: '#fff4c8', stroke: '#05060c', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(14);
 const SIDE_TINT: Record<string, number> = { cache: 0xffd86a, bargain: 0xc58bff, hunt: 0xff7a6a };
 
 export class OdysseyLayer {

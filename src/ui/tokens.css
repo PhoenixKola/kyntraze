@@ -30,6 +30,10 @@
   --kz-cyan: #70d8e8;
   --kz-danger: #e46d62;
   --kz-ease-out: cubic-bezier(.2, .8, .2, 1);
+  /* meaning: the same event has the same colour in every game */
+  --kz-damage: #ff5d55; --kz-heal: #6fe08c; --kz-shield: #8fc7ff; --kz-energy: #58d6ff; --kz-crit: #ffd34d;
+  --kz-rar-1: #aab6c6; --kz-rar-2: #5fd08a; --kz-rar-3: #5aa9ff; --kz-rar-4: #b57bff; --kz-rar-5: #ffc24a;
+  --kz-tier-bronze: #c98552; --kz-tier-silver: #cfd9e6; --kz-tier-gold: #ffcf5c; --kz-tier-prismatic: #a8f3ff;
   /* edges and focus */
   --kz-border: rgba(255, 255, 255, .14);
   --kz-border-accent: rgba(233, 196, 106, .34);
@@ -39,16 +43,15 @@
   --kz-s1: 4px; --kz-s2: 8px; --kz-s3: 12px; --kz-s4: 16px; --kz-s5: 24px; --kz-s6: 32px;
   --kz-r-sm: 6px; --kz-r-md: 10px; --kz-r-lg: 14px; --kz-r-pill: 999px;
   --kz-hit: 42px;
-  /* type: system stack only (no bundled fonts); body never below 14 px */
-  --kz-font: Bahnschrift, 'Segoe UI', Inter, system-ui, sans-serif;
-  --kz-font-display: Rajdhani, Bahnschrift, 'Segoe UI', system-ui, sans-serif;
+  /* type: the fonts themselves are set per game in themes.css; body never below 14 px */
   --kz-fs-meta: 12px; --kz-fs-small: 14px; --kz-fs-body: 15px; --kz-fs-lead: 17px; --kz-fs-h2: 22px; --kz-fs-h1: clamp(22px, 3vw, 30px);
   --kz-track-label: .18em;
   /* depth */
   --kz-shadow-1: 0 6px 18px rgba(0, 0, 0, .35);
   --kz-shadow-2: 0 24px 60px rgba(0, 0, 0, .5);
   /* timing (press / hover-focus / modal / route) */
-  --kz-t-press: 90ms; --kz-t-hover: 140ms; --kz-t-modal: 200ms; --kz-t-route: 260ms;
+  --kz-t-press: 90ms; --kz-t-hover: 140ms; --kz-t-modal: 220ms; --kz-t-route: 260ms;
+  --kz-spring: cubic-bezier(.3, 1.7, .5, 1);
   --kz-ease: cubic-bezier(.2, .9, .2, 1);
   /* stacking */
   --kz-z-overlay: 40; --kz-z-fault: 50; --kz-z-menu: 2000; --kz-z-toast: 2100;

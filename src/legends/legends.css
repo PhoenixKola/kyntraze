@@ -1,5 +1,5 @@
 /* Fracture Legends: celestial dueling table, warm gold and ember. Stage units (--u) are 1/1280 of the 16:9 stage. */
-.lg-title, .lg-duel { position: absolute; inset: 0; overflow: clip; color: #efe9dc; background: #05060f; font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif; user-select: none; }
+.lg-title, .lg-duel { position: absolute; inset: 0; overflow: clip; color: #efe9dc; background: #05060f; font-family: var(--kz-font); user-select: none; }
 .lg-title button, .lg-duel button { font: inherit; color: inherit; }
 .lg-title kbd, .lg-duel kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; text-align: center; font: inherit; font-size: .85em; color: #ffe2a8; background: #121426; border: 1px solid #6a5a8a; border-bottom-width: 2px; border-radius: 4px; }
 
@@ -89,7 +89,7 @@
 .lg-chain ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2em; font-size: .76em; line-height: 1.3; color: #c4bee0; } .lg-chain li b { color: #ffe2a0; } .lg-chain li.done { color: #9fffc0; }
 
 /* ---------- card library and deck builder */
-.lg-library { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .6em; box-sizing: border-box; padding: .6em clamp(8px, 2vw, 28px); overflow: hidden; color: #efe9dc; background: #07071a; font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif; font-size: clamp(10px, min(1.05vw, 1.85vh), 17px); }
+.lg-library { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .6em; box-sizing: border-box; padding: .6em clamp(8px, 2vw, 28px); overflow: hidden; color: #efe9dc; background: #07071a; font-family: var(--kz-font); font-size: clamp(10px, min(1.05vw, 1.85vh), 17px); }
 .lg-library button { font: inherit; color: inherit; } .lg-library > * { position: relative; z-index: 1; } .lg-library > .lg-library-bg { position: absolute; inset: 0; z-index: 0; background-size: cover; background-position: center; filter: brightness(.42); } .lg-library > .lg-library-bg.plain { background: radial-gradient(ellipse at 50% 30%, #2a1c52, #07071a 70%); } .lg-library > .lg-overlay { position: absolute; z-index: 60; }
 .lg-library header { display: flex; align-items: center; justify-content: space-between; gap: 1em; flex-wrap: wrap; } .lg-library h1 { margin: 0; font-size: 1.5em; letter-spacing: .2em; color: #ffe2a0; } .lg-library header p { margin: 0; } .lg-library header b { color: #ffe2a0; }
 .lg-library nav { display: flex; gap: .5em; justify-content: center; }

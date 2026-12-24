@@ -2,7 +2,7 @@
    fixed footer with the save action. The franchise skin is gold; opened from Rush's own screens the accent turns Rush cyan. */
 .ks-scrim { z-index: 20; background: radial-gradient(ellipse at 50% 42%, rgba(11, 20, 33, .55), rgba(3, 6, 12, .86)); }
 .ks { --ks-ac: var(--kz-gold); --ks-ac-hi: var(--kz-gold-hi); position: relative; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(880px, 94vw); height: min(620px, 92vh); padding: 22px 24px 0; font: 15px/1.4 Bahnschrift, 'Segoe UI', sans-serif; color: #dfe6ee; overflow: hidden; }
+  width: min(880px, 94vw); height: min(620px, 92vh); padding: 22px 24px 0; font: 15px/1.4 var(--kz-font); color: #dfe6ee; overflow: hidden; }
 .ks--rush .ks { --ks-ac: var(--kz-cyan); --ks-ac-hi: #b6eef6; }
 :where(.ks) button { font: inherit; color: inherit; cursor: pointer; }
 

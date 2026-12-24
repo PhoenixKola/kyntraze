@@ -1,4 +1,5 @@
 /** The card library: browse, filter, inspect and craft the collection, build and share decks, and follow the milestones. */
+import { Num } from '../../ui/Num';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { artUrl, Chips, Ic, LgClose as ModalX, Medal } from './Kit';
 import { MILESTONES, PAY, RARITY_NAME, cap, collected, craft, decodeDeck, deployProblem, encodeDeck, expand, missing, ownedCount, price, toDeck } from '../collection/economy';
@@ -34,7 +35,7 @@ export function Library({ save, everything, onSave, onBack }: Props) {
         </button>
         <h1>{editing ? 'DECK BUILDER' : 'COLLECTION & DECKS'}</h1>
         <p data-testid="lg-shards">
-          <Ic n="rs_shard" /> <b>{everything ? '∞' : save.shards}</b> Echo Shards · <b data-testid="lg-collected">{collected(save, everything)}</b>/
+          <Ic n="rs_shard" /> <b>{everything ? '∞' : <Num value={save.shards} />}</b> Echo Shards · <b data-testid="lg-collected">{collected(save, everything)}</b>/
           {CARDS.length} cards
         </p>
       </header>

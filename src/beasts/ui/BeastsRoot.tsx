@@ -1,4 +1,5 @@
 /** Fracture Beasts entry: home, new journey, the explorable realms, battles, party, journal and the story beats between them. Lazy-loaded; its own versioned journal; unmounting stops audio and listeners and leaves every other mode untouched. */
+import { useCalm } from '../../ui/feel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { acquireRigs, hasRig, prewarm } from '../rig/RigCreature';
 import { isUnlockAll } from '../../core/profileStore';
@@ -51,6 +52,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const say = useCallback((lines: Line[], then?: () => void) => setDlg({ lines, then }), []);
   const announce = useCallback((zone: string) => { const n = Date.now(); setArrive({ zone, n }); window.setTimeout(() => setArrive(a => (a?.n === n ? null : a)), 2800); }, []);
   const flash = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600); }, []);
+  useCalm(!!journal?.options.reducedMotion);
   useEffect(() => { if (journal) { setVolumes(journal.options.music, journal.options.sfx); document.documentElement.dataset.bsText = journal.options.textSize; document.documentElement.dataset.bsRm = journal.options.reducedMotion ? "1" : ""; } }, [journal?.options]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (journal) setUidNames(journal); }, [journal]);
   useEffect(() => {
@@ -251,7 +253,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
 
   useEffect(() => { if (!note) return; const t = window.setTimeout(() => setNote(''), 4200); return () => window.clearTimeout(t); }, [note]);
   const wrap = (children: React.ReactNode) => (
-    <div className={`bs-root ${journal?.options.highContrast ? 'hc' : ''} ${journal?.options.reducedMotion ? 'rm' : ''}`} data-testid="beasts-root">
+    <div data-flow="" className={`bs-root ${journal?.options.highContrast ? 'hc' : ''} ${journal?.options.reducedMotion ? 'rm' : ''}`} data-testid="beasts-root">
       {children}
       {note && (
         <div className="bs-note-bar" role="alert">

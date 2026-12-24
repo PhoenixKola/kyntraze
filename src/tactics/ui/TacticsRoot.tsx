@@ -1,4 +1,5 @@
 /** Fracture Tactics entry point: its own screen tree (title, story map, practice, party select, battle) behind one title-screen button. One mounted Phaser canvas at a time, destroyed on every exit; its own recoverable save; never touches Rush progression. */
+import { useCalm } from '../../ui/feel';
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -96,6 +97,7 @@ export function TacticsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const persist = useCallback((s: TacticsSave) => { saveRef.current = s; setSave(s); if (!writeSave(kv, s, key)) setNote('Could not write the Tactics save (storage blocked or full). You can keep playing; progress will not persist.'); }, [kv, key]);
   const [screen, setScreen] = useState<Screen>(entry === 'practice' ? 'practice' : 'title'), [run, setRun] = useState<Run | null>(null), serial = useRef(0), [training, setTraining] = useState(false);
   const [picking, setPicking] = useState<Pick | null>(null), [said, setSaid] = useState(''), [menu, setMenu] = useState<MenuTab | null>(null);
+  useCalm(save.settings.reduced);
   const settings = save.settings; const setSettings = (s: TacticsSettings) => persist({ ...saveRef.current, settings: s });
   const start = (p: Pick, party: string[], tr = training) => {
     if (p.mode === 'practice') { setPicking(null); setRun({ id: p.id, seed: seedNow(), training: tr, party, mode: p.mode, from: p.from, serial: ++serial.current }); return; }

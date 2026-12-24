@@ -1,4 +1,5 @@
 /** The living battlefield: arena plates with parallax and ambient light, the projected hex board, units, effects and damage numbers. It owns no rules; React tells it what is on the board, and a Playback of core events drives combat. */
+import { UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import type { BEvent, BattleResult } from '../core/battle';
 import { UNIT, SUMMONS, defOf, type Family } from '../content/units';
@@ -146,7 +147,7 @@ export class ConvScene extends Phaser.Scene {
   private consume(evs: BEvent[]) { for (const e of evs) this.apply(e); }
   private text(msg: string, uid: number, color: string, t0: number, dur = 18, size = 1, rise = 1, agg?: string, sum?: number, suffix = '') {
     if (agg) { const l = this.labels.find(x => x.uid === uid && x.agg === agg && t0 - x.t0 < 8 && t0 >= x.t0); if (l) { l.sum = (l.sum ?? 0) + (sum ?? 0); l.t.setText(`${l.sum}${suffix}`); l.t0 = t0; return; } }
-    let tx = this.texts.pop(); if (!tx) tx = this.add.text(0, 0, '', { fontFamily: 'Segoe UI, system-ui, sans-serif', fontStyle: '800' }).setOrigin(0.5).setDepth(60);
+    let tx = this.texts.pop(); if (!tx) tx = this.add.text(0, 0, '', { fontFamily: UI_FONT, fontStyle: '800' }).setOrigin(0.5).setDepth(60);
     tx.setText(msg + suffix).setColor(color).setFontSize(Math.round(20 * size * this.dpr)).setStroke('#05060c', Math.round(4 * this.dpr)).setVisible(true).setAlpha(1); this.labels.push({ t: tx, t0, dur, uid, rise, agg, sum });
   }
   private apply(e: BEvent) {

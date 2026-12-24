@@ -1,6 +1,6 @@
 /* B63 Living Nexus: every rule is scoped under .nx63 or a nx-/nxq-/nxm-/nxa-/nxc-/nxt-/nxl-/nxd-/nxp- class so nothing leaks into the games. Sizes are em-based on a viewport-relative root so the same layout holds from 640x360 to ultrawide. */
 .nx63, .nxq-scrim, .nx-free { --ink: var(--kz-ink, #080b18); --glass: rgba(10, 14, 32, .86); --glass-hi: rgba(20, 28, 56, .92); --rail: var(--kz-accent, #e9c46a); --rail-dim: rgba(233, 196, 106, .38); --tx: var(--kz-text, #eef3ff); --tx-dim: var(--kz-text-dim, #a9b8d8); --ac: #7fe3d6; --ease: cubic-bezier(.2, .7, .2, 1);
-  font-family: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', Inter, system-ui, sans-serif; font-size: clamp(11px, 1.9vmin, 18px); color: var(--tx); }
+  font-family: var(--kz-font); font-size: clamp(11px, 1.9vmin, 18px); color: var(--tx); }
 .nx63 { position: fixed; inset: 0; overflow: hidden; background: var(--ink); -webkit-font-smoothing: antialiased; }
 .nx63 *, .nxq-scrim *, .nx-free * { box-sizing: border-box; }
 :where(.nx63, .nxq-scrim, .nx-free) button { font: inherit; color: inherit; cursor: pointer; }
@@ -197,7 +197,7 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
 @media (max-height: 420px) { .nx-avatar .nxa-note { display: none; } .nx-avatar .nxa-detail { padding: .4em .7em; } }
 /* P05 world map: the parchment carries the selected place, the lit route is the trip from where you stand, pins get a round focus ring distinct from selection */
 .nxm-cartouche { position: absolute; left: 16%; right: 16%; top: 81.5%; bottom: 4.5%; display: grid; place-content: center; justify-items: center; gap: .1em; text-align: center; pointer-events: none; color: #3a2610; }
-.nxm-cartouche b { font: 800 clamp(13px, 1.6em, 30px) / 1.05 var(--kz-font-display, sans-serif); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 .05em 0 rgba(255, 244, 214, .7); }
+.nxm-cartouche b { font: 800 clamp(13px, 1.6em, 30px) / 1.05 var(--kz-font-title); letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 .05em 0 rgba(255, 244, 214, .7); }
 .nxm-cartouche span { font-size: clamp(10px, .82em, 16px); font-weight: 700; letter-spacing: .12em; color: #6b4a22; }
 .nxm-routes line { opacity: .55; filter: drop-shadow(0 0 1.5px rgba(20, 12, 4, .85)); transition: opacity var(--kz-t-hover, .14s); } .nxm-routes line.on { opacity: 1; stroke: #ffc04a; stroke-width: 5px; stroke-dasharray: 8 5; filter: drop-shadow(0 0 1px #1a0f02) drop-shadow(0 0 2px #1a0f02) drop-shadow(0 0 7px rgba(255, 170, 50, .9)); } .nxm-pin.on .nxm-tag { position: relative; z-index: 1; transform: translateY(.4em); }
 .nxm-pin:focus-visible, .using-pad .nxm-pin:focus { outline: none; box-shadow: none; } .nxm-pin:focus-visible .nxm-ring, .using-pad .nxm-pin:focus .nxm-ring { box-shadow: 0 0 0 .2em var(--kz-ink, #080b18), 0 0 0 .38em var(--kz-focus, #6fe0d6); }

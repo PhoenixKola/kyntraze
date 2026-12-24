@@ -1,8 +1,8 @@
 /* Fracture Beasts: parchment-and-ink field-atlas theme. Every rule is scoped under .bs-root or a bs- class. Sizes are in em from a viewport-scaled root so 854x480 through 2560x1080 share one layout. */
 .bs-root { --ink: #2a1c10; --ink2: #4a3522; --ink3: #7a6446; --parch: #f2e6c8; --parch2: #e6d4a8; --parch3: #cdb687; --seal: #a8402a; --gold: #c79a3b; --teal: #2b7a78; --night: #15110c; --good: #4f8a3a; --warn: #d19a2a; --bad: #b3402e;
-  --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --serif: var(--kz-font-title); --sans: var(--kz-font);
   position: fixed; inset: 0; overflow: hidden; background: var(--night); color: var(--parch); font-family: var(--sans); font-size: clamp(11px, calc(0.9vh + 0.45vw + 3px), 19px); line-height: 1.35; user-select: none; }
-.bs-scrim, .bs-dialogue, .bs-evo { --ink: #2a1c10; --ink2: #4a3522; --ink3: #7a6446; --parch: #f2e6c8; --parch2: #e6d4a8; --parch3: #cdb687; --seal: #a8402a; --gold: #c79a3b; --teal: #2b7a78; --night: #15110c; --good: #4f8a3a; --warn: #d19a2a; --bad: #b3402e; --serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; font-family: var(--sans); line-height: 1.35; user-select: none; }
+.bs-scrim, .bs-dialogue, .bs-evo { --ink: #2a1c10; --ink2: #4a3522; --ink3: #7a6446; --parch: #f2e6c8; --parch2: #e6d4a8; --parch3: #cdb687; --seal: #a8402a; --gold: #c79a3b; --teal: #2b7a78; --night: #15110c; --good: #4f8a3a; --warn: #d19a2a; --bad: #b3402e; --serif: var(--kz-font-title); --sans: var(--kz-font); font-family: var(--sans); line-height: 1.35; user-select: none; }
 .bs-scrim *, .bs-scrim *::before, .bs-scrim *::after, .bs-dialogue *, .bs-evo * { box-sizing: border-box; }
 .bs-scrim h1, .bs-scrim h2, .bs-scrim h3, .bs-scrim h4, .bs-evo h2 { font-family: var(--serif); margin: 0; letter-spacing: .02em; }
 .bs-scrim button:focus-visible, .bs-scrim input:focus-visible, .bs-dialogue:focus-visible { outline: .18em solid #ffd978; outline-offset: .12em; }
@@ -43,7 +43,7 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .bs-chip.role { text-transform: capitalize; padding-left: .6em; }
 .bs-aff { flex: none; vertical-align: middle; }
 .bs-coin { display: inline-flex; align-items: center; gap: .3em; font-weight: 700; }
-.bs-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(12,8,4,.72); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 3vh 3vw; font-size: clamp(11px, calc(0.9vh + 0.45vw + 3px), 19px); font-family: "Segoe UI", system-ui, sans-serif; }
+.bs-scrim { position: fixed; inset: 0; z-index: 90; background: rgba(12,8,4,.72); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 3vh 3vw; font-size: clamp(11px, calc(0.9vh + 0.45vw + 3px), 19px); font-family: var(--kz-font); }
 .bs-modal { background: linear-gradient(180deg, var(--parch), var(--parch2)); color: var(--ink); border: .16em solid var(--ink); border-radius: .9em; box-shadow: inset 0 0 0 .25em rgba(199,154,59,.3), 0 1.5em 4em rgba(0,0,0,.6); width: min(34em, 94vw); max-height: 90vh; display: flex; flex-direction: column; animation: bs-pop .22s ease-out; }
 .bs-modal.wide { width: min(46em, 94vw); }
 .bs-modal h2 { padding: .8em 1.2em .4em; font-size: 1.4em; border-bottom: .09em solid rgba(74,53,34,.3); margin: 0; }
@@ -227,7 +227,7 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .bs-act:active:not(:disabled) { transform: translateY(0); }
 .bs-act.gold { background: linear-gradient(180deg, #f1d081, #c88f2a); border-color: #5a3608; color: #2a1a06; box-shadow: inset 0 .1em 0 rgba(255,250,220,.7), 0 .16em 0 #6b4410, 0 .6em 1.2em rgba(0,0,0,.5), 0 0 1.4em rgba(255,190,70,.35); } .bs-act.gold .bs-act-i { background: radial-gradient(circle at 35% 28%, #7b3b22, #3d1a0e); color: #ffe7a8; } .bs-act.gold small { color: #5a3d14; }
 .bs-act:disabled, .bs-act[aria-disabled='true'] { opacity: .45; filter: grayscale(.5); cursor: not-allowed; }
-.bs-bar u { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.75); border-radius: 1em; transition: width 1s ease .35s; text-decoration: none; }
+.bs-bar u { border-radius: 1em; }
 
 /* ---------- battle effects */
 .bs-fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; } .bs-fx > * { position: absolute; font-size: clamp(11px, calc(0.9vh + 0.45vw + 3px), 19px); }
@@ -464,7 +464,7 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .bs-detail-acts { display: flex; flex-wrap: wrap; gap: 1em 1.5em; } .bs-acts-evo { flex: 1 0 100%; }
 .bs-detail-acts { gap: 1em 1em; } .bs-agroup.end { padding-left: .9em; margin-left: 0; } .bs-agroup-b { gap: .4em; } .bs-pa { padding-right: .7em; font-size: .82em; }
 .bs-act { position: relative; }
-.bs-act .bs-tip { position: absolute; z-index: 40; left: 50%; bottom: calc(100% + .7em); width: 15em; padding: .65em .85em; transform: translate(-50%, .3em); opacity: 0; pointer-events: none; text-align: left; font: 600 .85em/1.4 var(--sans, system-ui); letter-spacing: 0; color: #f4ead0; background: linear-gradient(180deg, rgba(46, 34, 18, .98), rgba(18, 12, 6, .99)); border: 1px solid rgba(255, 217, 120, .7); border-radius: .7em; box-shadow: 0 .6em 1.6em rgba(0, 0, 0, .7); transition: opacity .14s, transform .14s; }
+.bs-act .bs-tip { position: absolute; z-index: 40; left: 50%; bottom: calc(100% + .7em); width: 15em; padding: .65em .85em; transform: translate(-50%, .3em); opacity: 0; pointer-events: none; text-align: left; font: 600 .85em/1.4 var(--kz-font); letter-spacing: 0; color: #f4ead0; background: linear-gradient(180deg, rgba(46, 34, 18, .98), rgba(18, 12, 6, .99)); border: 1px solid rgba(255, 217, 120, .7); border-radius: .7em; box-shadow: 0 .6em 1.6em rgba(0, 0, 0, .7); transition: opacity .14s, transform .14s; }
 .bs-act .bs-tip b { display: block; margin-bottom: .2em; font: 800 1em var(--serif); color: #ffd98a; letter-spacing: .06em; text-transform: uppercase; }
 .bs-act:hover .bs-tip, .bs-act:focus-visible .bs-tip { opacity: 1; transform: translate(-50%, 0); }
 
@@ -614,8 +614,8 @@ html[data-bs-text='large'] .bs-root { font-size: clamp(13px, calc(1.05vh + 0.5vw
 .bs-echo-pillar i:nth-child(3) { inset: auto -40% -6% -40%; height: 18%; border-radius: 50%; background: radial-gradient(ellipse, #fff 0, rgba(255,230,160,.7) 35%, transparent 70%); animation-name: bs-pillar-pool; }
 @keyframes bs-pillar { 0% { transform: scaleY(0); opacity: 0; } 12% { transform: scaleY(1); opacity: 1; } 55% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(.2); } }
 @keyframes bs-pillar-pool { 0%, 10% { opacity: 0; transform: scale(.3); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
-.bs-echo-banner { position: absolute; left: 38%; top: 29%; translate: -50% 0; z-index: 30; pointer-events: none; text-align: center; color: #fff8e4; font-family: "Palatino Linotype", Palatino, Georgia, serif; text-shadow: 0 0 .6em var(--aff), 0 .1em .3em #000; animation: bs-echo-banner 3.4s ease-out both; white-space: nowrap; max-width: 64vw; }
-.bs-echo-banner small { display: block; font: 700 clamp(.7rem, 1.4vw, .95rem)/1 "Segoe UI", system-ui, sans-serif; letter-spacing: .4em; text-transform: uppercase; color: #ffe7a6; }
+.bs-echo-banner { position: absolute; left: 38%; top: 29%; translate: -50% 0; z-index: 30; pointer-events: none; text-align: center; color: #fff8e4; font-family: var(--kz-font-title); text-shadow: 0 0 .6em var(--aff), 0 .1em .3em #000; animation: bs-echo-banner 3.4s ease-out both; white-space: nowrap; max-width: 64vw; }
+.bs-echo-banner small { display: block; font: 700 clamp(.7rem, 1.4vw, .95rem)/1 var(--kz-font); letter-spacing: .4em; text-transform: uppercase; color: #ffe7a6; }
 .bs-echo-banner b { display: block; font-size: min(3.4rem, 4.2vw, calc(108vw / var(--len, 20))); letter-spacing: .04em; margin: .12em 0; }
 .bs-echo-banner span { display: block; font-style: italic; font-size: clamp(.8rem, 1.6vw, 1.1rem); opacity: .9; }
 .bs-echo-banner ~ .bs-narr { opacity: 0; transition: opacity .3s; }

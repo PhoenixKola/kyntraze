@@ -2,6 +2,8 @@ import { artFor } from '../../bonds/runtime';
 import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
 import { P03_DEFERRED } from '../render/flightFx';
+import { BURN_AT, FORMS, formIdOf, landAt, revealBeat, type FormId } from '../../presentation/forms/forms';
+import { formReveal } from '../../ui/revealStore';
 import { CombatReadout } from '../render/combatReadout';
 import { loadSave } from '../../sim/SaveSystem';
 import { progressConfig } from '../../sim/heroProgress';
@@ -211,6 +213,7 @@ export class ArenaScene extends Phaser.Scene {
             arenaHazard: () => void;
             scene: () => unknown;
             hand: () => unknown;
+            form: () => unknown;
             fxOrigin: () => unknown;
             audio: () => unknown;
           };
@@ -226,6 +229,7 @@ export class ArenaScene extends Phaser.Scene {
           return { x: r.left + r.width / 2 + (q.x - c.midPoint.x) * c.zoom * k, y: r.top + r.height / 2 + (q.y - 40 - c.midPoint.y) * c.zoom * k };
         },
         hand: () => this.entityRenderer.handAnchor(),
+        form: () => this.entityRenderer.formStats(),
         fxOrigin: () => this.entityRenderer.fxOrigin(),
         audio: () => ({
           state: this.audio?.state ?? 'none',
@@ -414,6 +418,8 @@ export class ArenaScene extends Phaser.Scene {
       this.reduced,
     ); // each fighter's renderer draws a read-only view holding only that fighter's effects
     this.hitstopLeft = Math.max(this.hitstopLeft, this.entityRenderer.takeHitstop());
+    this.formMoment(s, delta);
+    this.formHeard(s);
     this.watchSlowmo(s);
     for (const ev of s.b22.ev) {
       if (ev.id <= this.revealCur) continue;
@@ -544,6 +550,80 @@ export class ArenaScene extends Phaser.Scene {
       }
     }
   }
+  private paintFor = '';
+  private paintLeft = 0;
+  private paintForm = -1;
+  private heardForm = 0;
+  private burnHeard = 9;
+  /** The sound of a transformation: air and a rising note as the painting opens, a floor drop with a crack as the hero lands (deeper and longer in higher forms), a warning when Drive runs low, and the light going out. */
+  private formSound(what: 'paint' | 'land' | 'burn' | 'out', id: FormId | null) {
+    const k = id ? FORMS[id].tier : 1,
+      rate = 1.16 - 0.12 * k;
+    if (what === 'paint') {
+      this.audio?.accent('form_paint', 0.75, rate);
+      this.audio?.accent('form_paint_hi', 0.6, rate);
+    } else if (what === 'land') {
+      this.audio?.accent('form_drop', 0.7 + 0.1 * k, rate);
+      this.audio?.accent('form_crack', 0.6 + 0.08 * k, rate);
+      if (k > 1) this.audio?.accent('form_shine', 0.4 + 0.1 * k, k > 2 ? 0.8 : 1);
+    } else this.audio?.accent(what === 'burn' ? 'form_burn' : 'form_out', what === 'burn' ? 0.5 : 0.75, 1);
+  }
+  private formHeard(s: Simulation['state']) {
+    const c = s.cinema,
+      to = c ? formIdOf(s.hero, c.to) : null,
+      now = (c && to && revealBeat(c, FORMS[to].tier) !== 'land') || this.paintLeft > 80 ? this.heardForm : s.player.form;
+    if (now !== this.heardForm) {
+      if (now) this.formSound('land', formIdOf(s.hero, now));
+      else if (s.phase === 'running') this.formSound('out', null);
+      this.heardForm = now;
+      this.burnHeard = 0;
+    }
+    const step = !now ? 9 : s.player.drive < BURN_AT * 0.4 ? 2 : s.player.drive < BURN_AT ? 1 : 0;
+    if (now && step > this.burnHeard) this.formSound('burn', null);
+    this.burnHeard = step;
+  }
+  private readonly painted = new Set<string>();
+  /** Puts the painted reveal on screen at the right beat: on the sim's frozen clock when there is one; a form that starts at once holds the picture for a moment (solo) or shows a slim band over the fight (co-op). */
+  private formMoment(s: Simulation['state'], delta: number) {
+    const c = s.cinema,
+      form = s.player.form,
+      was = this.paintForm;
+    this.paintForm = form;
+    if (c) {
+      const id = formIdOf(s.hero, c.to);
+      if (!id) return;
+      const beat = revealBeat(c, FORMS[id].tier);
+      if (beat === 'gather') this.paintFor = '';
+      else if (beat === 'paint' && this.paintFor !== id) {
+        this.paintFor = id;
+        this.painted.add(id);
+        this.formSound('paint', id);
+        formReveal.show(id, c.first ? 'full' : 'band', this.reduced);
+      } else if (this.paintFor === id && c.t >= landAt(c) - 0.13) formReveal.leave();
+      return;
+    }
+    if (this.paintLeft > 0) {
+      this.paintLeft -= delta;
+      if (this.paintLeft <= 0 || form === 0) {
+        this.paintLeft = 0;
+        formReveal.leave();
+      }
+    } else if (this.paintFor) {
+      this.paintFor = '';
+      formReveal.leave();
+    }
+    const id = formIdOf(s.hero, form);
+    if (!id || was < 0 || was === form || s.phase !== 'running') return;
+    const seen = this.painted.has(id),
+      again = seen || was > 0,
+      together = !!s.party || this.simulation instanceof RemoteSimulation;
+    if (was > 0 && seen && !together) return;
+    this.painted.add(id);
+    this.paintLeft = together ? 700 : again ? 460 : 980;
+    this.formSound('paint', id);
+    formReveal.show(id, together ? 'slim' : again ? 'band' : 'full', this.reduced);
+    if (!together) this.hitstopLeft = Math.max(this.hitstopLeft, this.paintLeft - 60);
+  }
   private ultZ = 1;
   private ultDim: Phaser.GameObjects.Graphics | null = null;
   private ultDimA = 0;
@@ -650,6 +730,7 @@ export class ArenaScene extends Phaser.Scene {
     if (this.disposed) return;
     this.disposed = true;
     this.scale.off(Phaser.Scale.Events.RESIZE);
+    formReveal.clear();
     this.worldFeel?.destroy();
     this.worldFeel = null;
     this.bridge.setInjector(null); // the bridge outlives the run (App keeps it until the next one): its injector must not keep this scene and its game alive

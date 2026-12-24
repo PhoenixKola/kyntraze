@@ -1,5 +1,5 @@
 /* Neutral shell surface for a game root that stopped (ModeBoundary). Scoped to .kb-fault; colours, type and timing come from src/ui/tokens.css. */
-.kb-fault { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--kz-s5); background: radial-gradient(110% 80% at 50% 35%, #142038, #0a111e 60%, var(--kz-ink)); color: var(--kz-text); font-family: var(--kz-font-display); z-index: var(--kz-z-fault); }
+.kb-fault { position: fixed; inset: 0; display: grid; place-items: center; padding: var(--kz-s5); background: radial-gradient(110% 80% at 50% 35%, #142038, #0a111e 60%, var(--kz-ink)); color: var(--kz-text); font-family: var(--kz-font-title); z-index: var(--kz-z-fault); }
 .kb-fault section { max-width: 520px; display: grid; gap: var(--kz-s3); padding: 28px var(--kz-s6); background: var(--kz-surface); border: 1px solid var(--kz-border-accent); border-top: 3px solid var(--kz-accent); border-radius: var(--kz-r-md); box-shadow: var(--kz-shadow-2); animation: kb-fault-in var(--kz-t-modal) var(--kz-ease) both; }
 .kb-fault small { font-size: var(--kz-fs-meta); letter-spacing: .24em; color: var(--kz-accent); }
 .kb-fault h1 { margin: 0; font-size: var(--kz-fs-h1); line-height: 1.15; }

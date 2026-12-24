@@ -231,7 +231,7 @@
 .nexus .nx-f-facts div:last-child { border-bottom: 1px solid rgba(255, 255, 255, .07); }
 .nexus .nx-f-facts dt { flex: none; letter-spacing: .24em; } .nexus .nx-f-facts dd { min-width: 0; text-align: right; font-size: max(8.5px, calc(10.5 * var(--u))); }
 .nexus .nx-say { position: relative; display: flex; flex-direction: column-reverse; gap: calc(3 * var(--u)); padding: 0 0 0 calc(18 * var(--u)); background: none; border: 0; border-radius: 0; }
-.nexus .nx-say::before { content: '\201C'; position: absolute; left: 0; top: calc(-6 * var(--u)); font: 700 max(20px, calc(30 * var(--u)))/1 Georgia, 'Times New Roman', serif; color: var(--acc); opacity: .75; }
+.nexus .nx-say::before { content: '\201C'; position: absolute; left: 0; top: calc(-6 * var(--u)); font: 700 max(20px, calc(30 * var(--u)))/1 var(--kz-font-title); color: var(--acc); opacity: .75; }
 .nexus .nx-say q { quotes: none; color: #e3eef0; } .nexus .nx-say q::before, .nexus .nx-say q::after { content: none; }
 .nexus .nx-say b { align-self: flex-end; letter-spacing: .24em; } .nexus .nx-say b::before { content: '— '; }
 .nexus .nx-att { padding-top: calc(8 * var(--u)); border-top: 1px solid rgba(255, 255, 255, .07); }

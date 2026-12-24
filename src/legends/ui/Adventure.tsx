@@ -1,4 +1,5 @@
 /** B50 The Fractured Paths: the adventure's own screens: hub, hero choice, story, route map, rewards, merchant, shrine, rest, deck, codex, badges and the summary. Every choice is a call into the pure run layer (`adventure/run.ts`) and every result is saved at once. */
+import { Meter } from '../../ui/Meter';
 import { useEffect, useMemo, useState } from 'react';
 import { TIER_INFO } from '../ai/brain';
 import { ART } from '../content/artList';
@@ -66,7 +67,7 @@ function Pick({ title, cards, note, onPick, onCancel }: { title: string; cards: 
 }
 
 /* ------------------------------------------------------------------ the route map */
-function Bar({ label, v, max, cls }: { label: string; v: number; max: number; cls: string }) { return <div className={`bar ${cls}`} role="meter" aria-label={label} aria-valuenow={v} aria-valuemin={0} aria-valuemax={max}><i style={{ width: `${Math.max(0, Math.min(100, (v / max) * 100))}%` }}/><b>{label} {v}/{max}</b></div>; }
+function Bar({ label, v, max, cls }: { label: string; v: number; max: number; cls: string }) { return <Meter className={`bar ${cls}`} label={label} value={v} max={max}><b>{label} {v}/{max}</b></Meter>; }
 function EncounterCard({ e, run }: { e: Encounter; run: Run }) {
   const boss = e.boss ? bossById(e.boss) : null, passive = e.passive ? CARD[e.passive] : null, first = e.phases[0], arrive = e.arrive ? CARD[e.arrive.unit.card] : null, foeCore = e.core + run.ascension * 2;
   return <div className="enc" data-testid="lg-ad-enc" data-enc={e.id}>

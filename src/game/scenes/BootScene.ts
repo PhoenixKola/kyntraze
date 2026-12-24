@@ -25,6 +25,10 @@ import { enemyDeathKey, enemyDeathUrl, ENEMY_FX_NAMES, enemyFxKey, enemyFxUrl, e
 import { BOSS_FX_NAMES, BOSS_KINDS, bossFxKey, bossFxUrl, bossManifestKey, bossManifestUrl, bossSheetKey, bossSheetUrl, bossAtlasUrl, BOSS_VIEWS } from '../render/bossRenderer';
 import { ENEMY_KINDS } from '../../content/enemies';
 import type { HeroId } from '../../content/heroes';
+import { pieceKey, pieceUrl, piecesOf } from '../render/formRegalia';
+import { markKey, markUrl } from '../render/formPower';
+import { formsOf } from '../../presentation/forms/forms';
+import { PIECES } from '../../presentation/forms/pieces';
 import { HERO_FX_NAMES, heroFxKey, heroFxUrl } from '../render/heroFxView';
 import { HAIR_ANCHORS_KEY } from '../render/hairRig';
 import { accKey, accUrl, hasAccessory, type AccView } from '../render/outfitLayer';
@@ -176,6 +180,9 @@ export class BootScene extends Phaser.Scene {
           }
       }
       this.registry.set(HERO_ANCHORS_KEY(h), this.cache.json.get(HERO_ANCHORS_KEY(h)));
+    }
+    for (const h of this.fighters) {   // what each transformation wears and burns into the floor
+      const ids = formsOf(h); for (const n of piecesOf(ids)) this.load.spritesheet(pieceKey(n), pieceUrl(n), { frameWidth: PIECES[n].w, frameHeight: PIECES[n].h }); for (const id of ids) this.load.image(markKey(id), markUrl(id));
     }
     const later: [string, string][] = [];   // P03: only the base-form set is needed before the HUD; transformed-form sets, the earned ultimate and Orvath's segments load in the arena (every renderer skips a texture that has not arrived)
     for (const h of this.fighters) for (let st = 0; st < stageCount(h); st++) { let folder = ''; try { folder = animFolder(h, st, 'rush'); } catch { continue; } if (P03_FX_FORMS.has(folder)) for (const n of P03_FX) { const e: [string, string] = [p03FxKey(folder, n), p03FxUrl(folder, n)]; if (st === 0) this.load.image(...e); else later.push(e); } }

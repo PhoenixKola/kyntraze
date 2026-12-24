@@ -1,4 +1,5 @@
 /** B31B Living Fractures world layer: draws every event from the authoritative `state.lf` (a pure read; nothing here decides anything). Generated art lives in one atlas ('lf') plus six mark icons; rings, progress arcs, zones and prompts are drawn on top so dangerous / interactive areas stay distinct from decoration. Works identically on the local sim and the online client's snapshot copy. */
+import { UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { ARENA_LF, BARGAINS, BLESSINGS, LF_RULES as F, LF_TERMINAL, type LfEvent } from '../../b31/fractures';
@@ -11,7 +12,7 @@ const MOD_COLOR = { swift: 0x5fe8ff, volatile: 0xff7a3a, warded: 0xc08cff } as c
 const HERO_COLOR = { kai: 0xffab4a, ren: 0xff4a5c, sora: 0x5eb6ff, vex: 0xa982ff, astra: 0xe0b24a } as const;
 const TAU = Math.PI * 2;
 interface Vis { main?: Phaser.GameObjects.Image; extra?: Phaser.GameObjects.Image; label?: Phaser.GameObjects.Text; label2?: Phaser.GameObjects.Text; prompt: Phaser.GameObjects.Text; crest?: Phaser.GameObjects.Image }
-const txt = (scene: Phaser.Scene, size: number, color = '#ffffff') => scene.add.text(0, 0, '', { fontFamily: 'Segoe UI, system-ui, sans-serif', fontSize: `${size}px`, fontStyle: '800', color, stroke: '#05060c', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(14);
+const txt = (scene: Phaser.Scene, size: number, color = '#ffffff') => scene.add.text(0, 0, '', { fontFamily: UI_FONT, fontSize: `${size}px`, fontStyle: '800', color, stroke: '#05060c', strokeThickness: 4, align: 'center' }).setOrigin(0.5).setDepth(14);
 
 export class LfLayer {
   private readonly g: Phaser.GameObjects.Graphics; private readonly vis = new Map<number, Vis>(); private clock = 0;

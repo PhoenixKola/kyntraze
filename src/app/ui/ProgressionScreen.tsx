@@ -1,3 +1,4 @@
+import { Num } from '../../ui/Num';
 import { activeRegistry } from '../../characters/resolve';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ARENAS, ARENA_IDS, type ArenaId } from '../../content/arenas';
@@ -30,7 +31,7 @@ interface Props {
 
 /** Marks balance + equipped crest: always visible so the player never wonders what they can afford. */
 export function MarksBadge({ marks, crest }: { marks: number; crest?: string | null }) {
-  return <span className="pg-marks" data-testid="marks-balance" aria-label={`${marks} ${CURRENCY.name}`}>{crest && UNLOCK_BY_ID[crest as UnlockId] && <img className="pg-crest-mini" src={icon(UNLOCK_BY_ID[crest as UnlockId].icon)} alt="" draggable={false}/>}<img src={icon('mark')} alt="" draggable={false}/><b>{marks.toLocaleString()}</b><em>{CURRENCY.short}</em></span>;
+  return <span className="pg-marks" data-testid="marks-balance" aria-label={`${marks} ${CURRENCY.name}`}>{crest && UNLOCK_BY_ID[crest as UnlockId] && <img className="pg-crest-mini" src={icon(UNLOCK_BY_ID[crest as UnlockId].icon)} alt="" draggable={false}/>}<img src={icon('mark')} alt="" draggable={false}/><b><Num value={marks}/></b><em>{CURRENCY.short}</em></span>;
 }
 
 export function ProgressionScreen({ earned = {}, vexForms = [false, false], renF2 = false, soraF2 = false, meta, unlocks, tab, onTab, onMeta, onBack, onDeploy, backLabel = '← BACK' }: Props) {

@@ -1,4 +1,5 @@
 /** The Fracture Tactics battle scene. It never decides anything: it plays the ordered events the engine produced, group by group, with the real hero sheets (stage.ts, moves.ts, finishers.ts), the foes' own state frames (foeMoves.ts) and effect sprites. Damage numbers, HP, Energy and statuses reach the display model only as each hit lands. */
+import { UI_FONT } from '../../ui/fonts';
 import Phaser from 'phaser';
 import { registerContourFilter } from '../../game/render/contourFilter';
 import { ASSET_BASE } from '../../app/assetBase';
@@ -31,7 +32,7 @@ const famArt = (id: string) => FAMILIARS[id]?.art ?? companionBody(id, 0, 'tacti
 const GOLD = 0xffd98a, RED = 0xff5a4a, MAX_FX = 220;
 /** an echo strike wears its own hero's cut (each is in that hero's stage set, so it is loaded whoever else is in the party) */
 const ECHO_LOOK: Record<string, { tint: number; cut: string }> = { kai: { tint: 0xdfe8ff, cut: 'b32/ks_cut' }, vex: { tint: 0xa070ff, cut: 'vg/r_slash' }, astra: { tint: 0xf0d890, cut: 'ax/orbit_blade' } };
-const FONT = 'Bahnschrift, Segoe UI, Arial, sans-serif';
+const FONT = UI_FONT;
 type Box = { x0: number; x1: number; y0: number; y1: number };
 const END_OF_GROUP = new Set(['turn_start', 'action', 'reaction_prompt', 'end', 'battle_start', 'intent']);
 /** hits that follow an action (shown after its own strikes) */

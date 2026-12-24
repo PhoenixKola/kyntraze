@@ -1,4 +1,5 @@
 /** Dialogue, battle result, evolution scene, shop, sanctuary and options. */
+import { Num } from '../../ui/Num';
 import { useEffect, useRef, useState } from 'react';
 import { ITEM, ITEMS, SHOP_STOCK } from '../content/items';
 import { SPECIES_BY_ID } from '../content/species';
@@ -57,12 +58,12 @@ export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; ti
           <div className="bs-reward-row">
             <span className="bs-reward">
               <small>Experience</small>
-              <b>+{outcome.xp} XP</b>
+              <b>+<Num value={outcome.xp} from={0} /> XP</b>
             </span>
             <span className="bs-reward">
               <small>Coins</small>
               <b>
-                <Coin n={outcome.coins} />
+                <Coin n={outcome.coins} from={0} />
               </b>
             </span>
           </div>

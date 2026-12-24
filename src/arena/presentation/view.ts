@@ -1,4 +1,5 @@
 /** Canvas renderer for the pitch. One projection (world units -> screen) is used by the plate, walls, goals, sprites, effects, aim marks and pointer picking. Presentation only: it reads RView and never changes rules state. */
+import { UI_FONT } from '../../ui/fonts';
 import { CORE_R, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_R, type Ev, type Team } from '../core/types';
 import { PADS } from '../core/geometry';
 import { HEROES } from '../content/kits';
@@ -335,7 +336,7 @@ export class ArenaView {
       const x = clamp(q.x, pad, this.w - pad), y = clamp(q.y, top, bot), col = TEAM_COL(p.team, this.opts.colorblind);
       c.save(); c.translate(x, y); c.fillStyle = 'rgba(6,8,20,0.82)'; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 12, 0, Math.PI * 2); c.fill(); c.stroke();
       c.save(); c.rotate(Math.atan2(q.y - y, q.x - x)); c.fillStyle = col; c.beginPath(); c.moveTo(21, 0); c.lineTo(14, -5); c.lineTo(14, 5); c.closePath(); c.fill(); c.restore();
-      c.fillStyle = '#fff'; c.font = '800 12px Bahnschift, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(p.idx + 1), 0, 0.5); c.restore();
+      c.fillStyle = '#fff'; c.font = `800 12px ${UI_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(p.idx + 1), 0, 0.5); c.restore();
     }
   }
   private wallPath(c: CanvasRenderingContext2D) {
@@ -387,7 +388,7 @@ export class ArenaView {
       c.setLineDash([]);
       if (m.label) {
         c.fillStyle = '#fff';
-        c.font = `800 ${Math.max(11, r * 0.9)}px Bahnschift, system-ui, sans-serif`;
+        c.font = `800 ${Math.max(11, r * 0.9)}px ${UI_FONT}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText(m.label, p.x, p.y + 1);
@@ -529,7 +530,7 @@ export class ArenaView {
       this.sprite(p, a, rv, x, y, false);
       // marker and aim
       const my = y - 128 * s; c.save(); c.fillStyle = tc; c.strokeStyle = 'rgba(0,0,0,0.65)'; c.lineWidth = 2; c.beginPath(); if (p.team === 0) { c.moveTo(x, my + 9 * s); c.lineTo(x - 8 * s, my - 3 * s); c.lineTo(x + 8 * s, my - 3 * s); } else { c.moveTo(x, my + 11 * s); c.lineTo(x - 8 * s, my); c.lineTo(x, my - 11 * s + 11 * s); c.lineTo(x + 8 * s, my); } c.closePath(); c.fill(); c.stroke();
-      c.font = `700 ${Math.max(10, 12 * s)}px system-ui, sans-serif`; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.75)'; const tag = local ? `P${this.opts.localSeats.indexOf(p.idx) + 1}` : String(p.idx + 1); c.strokeText(tag, x, my - 6 * s); c.fillStyle = '#fff'; c.fillText(tag, x, my - 6 * s); c.restore();
+      c.font = `700 ${Math.max(10, 12 * s)}px ${UI_FONT}`; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.75)'; const tag = local ? `P${this.opts.localSeats.indexOf(p.idx) + 1}` : String(p.idx + 1); c.strokeText(tag, x, my - 6 * s); c.fillStyle = '#fff'; c.fillText(tag, x, my - 6 * s); c.restore();
       if (local && this.opts.showHints && rv.phase !== 'ended') {
         const aim = o.aimOf?.(p) ?? { x: p.aimX, y: p.aimY },
           L = 120;

@@ -1,3 +1,4 @@
+import { BURN_AT, FORMS, formIdOf } from '../../presentation/forms/forms';
 import { ASH_E, ASH_FORM_INFO, ASH_Q, ASH_R, ASH_V } from '../../content/renEclipse';
 import { activeRegistry, crestPath, portraitPath } from '../../characters/resolve';
 import { REN_E, REN_FORM_INFO, REN_Q, REN_R, REN_V } from '../../content/renCombat';
@@ -823,13 +824,15 @@ export function Hud({ s, pad, onPause, reduced, onForm, onKey }: Props) {
         />
       )}
       {s.sinceRevive < 1 && <div className="revive-flash" aria-hidden="true" />}
+      {s.form > 0 && s.phase === 'running' && <div key={`${s.hero}${s.form}`} className={`form-edge t${FORMS[formIdOf(s.hero, s.form)!]?.tier ?? 1} ${s.drive < BURN_AT ? 'burn' : ''}`} data-testid="form-edge" style={{ '--hf': formAccent(s.hero, s.form) } as CSSProperties} aria-hidden="true"><i /><i /></div>}
       <div
-        className={`hud-panel hud-health ${s.partner ? '' : 'solo'}`}
+        className={`hud-panel hud-health ${s.partner ? '' : 'solo'} ${s.form > 0 && s.drive < BURN_AT ? 'burn' : ''}`}
         data-hero={s.hero}
         data-form={`${s.hero}${s.form}`}
         style={{ '--hf': formAccent(s.hero, s.form) } as CSSProperties}
       >
         <div className={`portrait ${s.form ? 'is-form' : ''} ${f2 ? 'is-form2' : ''} ${f3 ? 'is-form3' : ''}`}>
+          {s.form > 0 && <i key={s.form} className="form-frame" aria-hidden="true" />}
           <img src={`${ASSET_BASE}${runnerArt(U, s.form).portrait}`} alt="" draggable={false} />
           <img className="crest" src={`${ASSET_BASE}${runnerArt(U, s.form).crest}`} alt="" draggable={false} />
           {!s.partner && s.odT > 0 && BEAST[`${s.hero}${s.form}`] && (

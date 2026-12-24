@@ -1,3 +1,4 @@
+import { UI_FONT } from '../../ui/fonts';
 import { useEffect, useRef, useState } from 'react';
 import type { MiniMap } from '../../bridge/UiSnapshot';
 import { ARENAS, PROP_FOOTPRINTS } from '../../content/arenas';
@@ -127,7 +128,7 @@ export function drawMarkers(ctx: CanvasRenderingContext2D, cw: number, ch: numbe
     const x = X(a.x), y = Y(a.y), s = px * 3.4;
     if (a.down) { ctx.fillStyle = 'rgba(3,8,12,.78)'; ctx.fillRect(x - s, y - s, s * 2, s * 2); ctx.strokeStyle = '#9aa0a8'; ctx.lineWidth = px * 0.8; ctx.strokeRect(x - s, y - s, s * 2, s * 2); ctx.beginPath(); ctx.moveTo(x - s * 0.55, y - s * 0.55); ctx.lineTo(x + s * 0.55, y + s * 0.55); ctx.moveTo(x + s * 0.55, y - s * 0.55); ctx.lineTo(x - s * 0.55, y + s * 0.55); ctx.stroke(); }
     else pointer(x, y, a.ax, a.ay, s, '#ffd488', 'rgba(255,212,136,.85)');
-    ctx.fillStyle = a.down ? '#9aa0a8' : '#ffe2a8'; ctx.font = `700 ${Math.round(px * 5.2)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('2', x, y - s * 1.3);
+    ctx.fillStyle = a.down ? '#9aa0a8' : '#ffe2a8'; ctx.font = `700 ${Math.round(px * 5.2)}px ${UI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('2', x, y - s * 1.3);
   }
   const ppx = X(m.px), ppy = Y(m.py), glow = ctx.createRadialGradient(ppx, ppy, 0, ppx, ppy, px * 8);
   glow.addColorStop(0, 'rgba(130,240,245,.32)'); glow.addColorStop(1, 'rgba(130,240,245,0)'); ctx.fillStyle = glow; ctx.fillRect(ppx - px * 8, ppy - px * 8, px * 16, px * 16);
