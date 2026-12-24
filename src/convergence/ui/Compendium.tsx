@@ -102,7 +102,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
                   aria-label={`${x.name}, ${x.origin} ${x.role}, tier ${x.tier}`}
                 >
                   <span className="art">
-                    <Portrait def={x.id} />
+                    <Portrait def={x.id} wide />
                   </span>
                   <span className="nm">{x.name}</span>
                   <span className="mt">
@@ -159,7 +159,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
           </section>
           <aside className="cv-comp-side" aria-label={`${u.name} details`} data-testid="cv-comp-detail" data-unit={u.id}>
             <button type="button" className="cv-zoom" onClick={() => setZoom(true)} aria-label={`Enlarge the art of ${u.name}`} data-testid="cv-comp-zoom">
-              <Portrait def={u.id} />
+              <Portrait def={u.id} wide />
               <span>ZOOM</span>
             </button>
             <UnitBrief def={u.id} />
@@ -175,7 +175,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
       {zoom && (
         <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}>
           <div className="cv-zoomed">
-            <Portrait def={u.id} />
+            <Portrait def={u.id} wide />
           </div>
           <div className="cv-modal-actions">
             <Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">

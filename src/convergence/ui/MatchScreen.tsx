@@ -17,13 +17,15 @@ import type { ArtTables } from '../presentation/art';
 import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
 import type { Settings } from '../save/save';
 import { Stage, type StageApi } from './Stage';
-import { Btn, Ico, Portrait, Stat, Tip } from './kit';
+import { Btn, Ico, Portrait, Stars, Stat, Tip } from './kit';
 import { ShopGallery } from './Shop';
+import { Meter } from './Meter';
+import { Ascend } from './Ascend';
 import { TraitPanel } from './Traits';
 import { ItemsPanel, RelicIcon } from './Items';
 import { ChoiceOverlay } from './Choice';
 import { Inspector } from './Inspector';
-import { doctrineIcon, neutralIcon } from './data';
+import { TIER, doctrineIcon, neutralIcon } from './data';
 import { useEased } from './hooks';
 import { OptionsPanel } from './Options';
 import { ReportButton } from './Report';
@@ -89,7 +91,9 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   const [scouting, setScouting] = useState<number | null>(null), [flyers, setFlyers] = useState<{ id: number; from: DOMRect; to: DOMRect; def: string }[]>([]), [replay, setReplay] = useState<null | { label: string; done: boolean; back: UiPhase }>(null);
   const did = useRef(new Set<string>()), flyId = useRef(0), suppress = useRef(false), shopRefs = useRef<(HTMLButtonElement | null)[]>([]), benchRefs = useRef<(HTMLElement | null)[]>([]), stageEl = api.host, endSent = useRef(false);
   const recRef = useRef<MatchRecord | null>(null), acc = useRef<Acc>({ damage: 0, byDef: {}, forms: 0, fusions: 0, rank3: 0, hist: [] });
-  const [end, setEnd] = useState<EndData | null>(null), [fightLog, setFightLog] = useState<{ round: number; seats: ViewUnit[] }>({ round: 0, seats: [] }), [watchBoard, setWatchBoard] = useState(false);
+  const [end, setEnd] = useState<EndData | null>(null), [fightLog, setFightLog] = useState<{ round: number; seats: ViewUnit[] }>({ round: 0, seats: [] }), [watchBoard, setWatchBoard] = useState(false), [tape, setTape] = useState<{ key: number; r: BattleResult; seats: ViewUnit[]; names?: [string, string] } | null>(null), [peek, setPeek] = useState<number | null>(null);
+  const [versus, setVersus] = useState<{ seat: number | null; name: string; neutral?: string } | null>(null);
+  const clock = useCallback(() => scene?.stats().t ?? 0, [scene]);
   const reduced = settings.reducedMotion, aether = useEased(me.aether, reduced), mark = useCallback((k: string) => { did.current.add(k); }, []);
   useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as { __CV_MATCH__?: unknown }; w.__CV_MATCH__ = { match: m, tournament: t, refresh: bump, acc }; return () => { delete w.__CV_MATCH__; }; }, [m, t]);
   const say = useCallback((text: string, bad = false) => { setToast({ text, bad, n: Date.now() }); }, []);
@@ -125,7 +129,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     if (res.hash !== fm.hash) { setDesync(true); setPhase('combat'); setBanner(null); return; }
     const swap = !fm.first, orient = (r: BattleResult): BattleResult => (swap ? { ...r, winner: r.winner === null ? null : ((1 - r.winner) as 0 | 1), hpLeft: [r.hpLeft[1], r.hpLeft[0]], hpStart: [r.hpStart[1], r.hpStart[0]] } : r);
     const units: ViewUnit[] = fm.specs.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: swap ? ((1 - s.side) as 0 | 1) : s.side, cell: s.cell, gear: gearOf(s.uid) })), ores = orient(res);
-    on!.setFlip(swap); setFightLog({ round: fm.round, seats: units }); setResult(null); setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready');
+    on!.setFlip(swap); setFightLog({ round: fm.round, seats: units }); setTape({ key: Date.now(), r: ores, seats: units }); setResult(null); setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready');
     const wait = Math.max(0, fm.startsAt - net.serverNow());
     if (fightTimer.current) clearTimeout(fightTimer.current);
     fightTimer.current = setTimeout(() => {
@@ -256,7 +260,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     if (phase !== 'prep' || !scene) return; setPhase('locked'); setSel(null); setScouting(null); setBanner('FORMATIONS LOCKED'); cvSfx('ready'); mark('ready');
     let res: BattleResult | null; if (t) res = playRound(t, 0); else { prepareBot(m); res = fight(m); }
     if (!res) return; setResult(null);
-    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell, gear: gearOf(s.uid) })); setFightLog({ round: m.round, seats: units }); tally(res, units); bump();
+    const units: ViewUnit[] = battleSpecs(m).map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell, gear: gearOf(s.uid) })); setFightLog({ round: m.round, seats: units }); setTape({ key: Date.now(), r: res, seats: units }); tally(res, units); bump();
     setTimeout(
       () => {
         scene.play(res, units, rr => {
@@ -341,14 +345,14 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   const skipToEnd = () => { if (!t) return; if (m.phase === 'combat') finishRound(t); spectateToEnd(t); setMenu(null); bump(); finishMatch(); };
   const playPair = (f: FightLog, label: string) => {
     if (!scene) return; const r = replayFight(f), units: ViewUnit[] = f.specs.map(s => ({ uid: s.uid, def: s.def, rank: s.rank, side: s.side, cell: s.cell })), back = phase;
-    setMenu(null); setReplay({ label, done: false, back }); setPhase('replay'); setBanner(null); scene.setUnits([], {}); scene.play(r, units, () => setReplay(x => (x ? { ...x, done: true } : x))); scene.setSpeed(speed); setPaused(false);
+    setMenu(null); setTape({ key: Date.now(), r, seats: units, names: label.toUpperCase().split(' VS ') as [string, string] }); setReplay({ label, done: false, back }); setPhase('replay'); setBanner(null); scene.setUnits([], {}); scene.play(r, units, () => setReplay(x => (x ? { ...x, done: true } : x))); scene.setSpeed(speed); setPaused(false);
   };
   const closeReplay = () => { scene?.clearUnits(); const back = replay?.back ?? 'result'; setReplay(null); setPhase(back); if (back === 'watch' || back === 'result') setMenu('board'); };
 
   /* ------------------------------------------------------------------ pointer: select, click-to-place, drag */
   const startDrag = (e: React.PointerEvent, uid: number) => {
     if (!live || e.button > 0) return; const x0 = e.clientX, y0 = e.clientY; let started = false;
-    const move = (ev: PointerEvent) => { if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; started = true; setSel(uid); const r = stageEl?.getBoundingClientRect(), pc = me.pieces[uid], hud = !!document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cv-dock, .cv-top, .cv-side'); if (!r || !pc) return;
+    const move = (ev: PointerEvent) => { if (!started && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return; started = true; setSel(uid); const r = stageEl?.getBoundingClientRect(), pc = me.pieces[uid], hud = !!document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.cv-dock, .cv-top, .cv-side, .cv-rail'); if (!r || !pc) return;
       setDrag(d => (d && !d.hud && !hud ? d : { uid, x: ev.clientX, y: ev.clientY, hud })); setHover(hud ? -1 : proj.cellAt(ev.clientX - r.left, ev.clientY - r.top)); scene?.setHeld({ uid, def: pc.def, rank: pc.rank, gear: gearOf(uid), x: ev.clientX - r.left, y: ev.clientY - r.top, hidden: hud }); };
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
@@ -356,7 +360,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
       const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null, bench = el?.closest<HTMLElement>('[data-bench]'), sellZone = el?.closest('[data-sell]'), r = stageEl?.getBoundingClientRect();
       if (bench) doPlace(uid, { bench: Number(bench.dataset.bench) });
       else if (sellZone) doSell(uid);
-      else if (r && !el?.closest('.cv-dock, .cv-top, .cv-side')) { const c = proj.cellAt(ev.clientX - r.left, ev.clientY - r.top); if (c >= 0) doPlace(uid, { cell: c }); else { say('Dropped outside the board: nothing changed.'); setSel(null); } }
+      else if (r && !el?.closest('.cv-dock, .cv-top, .cv-side, .cv-rail')) { const c = proj.cellAt(ev.clientX - r.left, ev.clientY - r.top); if (c >= 0) doPlace(uid, { cell: c }); else { say('Dropped outside the board: nothing changed.'); setSel(null); } }
       else setSel(null);
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -368,7 +372,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (!started) return;
       suppress.current = true; setTimeout(() => { suppress.current = false; }, 60); setRdrag(null);
       const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null, bench = el?.closest<HTMLElement>('[data-bench]'), r = stageEl?.getBoundingClientRect(); let target: number | null = null;
-      if (bench) target = me.bench[Number(bench.dataset.bench)] ?? null; else if (r && !el?.closest('.cv-dock, .cv-top, .cv-side')) { const c = proj.cellAt(ev.clientX - r.left, ev.clientY - r.top); if (c >= 0 && me.board[c] !== undefined) target = me.board[c]; }
+      if (bench) target = me.bench[Number(bench.dataset.bench)] ?? null; else if (r && !el?.closest('.cv-dock, .cv-top, .cv-side, .cv-rail')) { const c = proj.cellAt(ev.clientX - r.left, ev.clientY - r.top); if (c >= 0 && me.board[c] !== undefined) target = me.board[c]; }
       if (target !== null) doEquip(inst, target); else { say('Drop a relic on one of your units.'); }
     };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -401,7 +405,14 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   };
 
   /* ------------------------------------------------------------------ derived view */
-  const hoverUid = hover >= 0 && me.board[hover] !== undefined ? me.board[hover] : null, inspUid = sel !== null ? sel : hoverUid;
+  const hoverUid = hover >= 0 && me.board[hover] !== undefined ? me.board[hover] : null, inspUid = sel !== null ? sel : phase === 'prep' ? peek : null;
+  // a hovered unit opens its sheet after a short rest, so that crossing the board does not flicker the column
+  useEffect(() => { const x = setTimeout(() => setPeek(hoverUid), hoverUid === null ? 120 : 380); return () => clearTimeout(x); }, [hoverUid]);
+  const spotOf = (uid: number) => {
+    const l = locOfPiece(uid); if (!l) return null;
+    if ('bench' in l) { const b = benchRefs.current[l.bench]?.getBoundingClientRect(); return b ? { x: b.left + b.width / 2, y: b.top } : null; }
+    const q = proj.cell(l.cell), h = stageEl?.getBoundingClientRect(); return h ? { x: h.left + q.x, y: h.top + q.y - q.s * 0.9 } : null;
+  };
   useEffect(() => { scene?.setHover(hoverUid); }, [scene, hoverUid]);
   const snap: Snap = { m, phase, sel, did: did.current, scouting, won: m.last ? m.last.winner === 0 : null, round: m.round };
   useEffect(() => { p.onSnap?.(snap); /* eslint-disable-next-line react-hooks/exhaustive-deps */ });
@@ -460,25 +471,43 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
     </ul>
   );
   const foeSeat = session.kind === 'lesson' ? m.seats[1] : null;
-  const sidebars = <>
-    <section className="cv-card cv-form"><h3>FORMATION</h3><div className="cv-strip"><Stat k="FIELD" v={<span data-testid="cv-field">{fielded(me)}/{cap(me)}</span>} icon="combat"/><Stat k="LEVEL" v={me.level} icon="level"/></div>
-      <div className="cv-xp" aria-label={`Experience ${me.xp}`} data-testid="cv-xpbar"><i style={{ width: me.level >= RULES.maxLevel ? '100%' : `${me.xp / (me.xp + xpToNext(me)) * 100}%` }}/><small>{me.level >= RULES.maxLevel ? 'MAX LEVEL' : `${xpToNext(me)} XP TO LEVEL ${me.level + 1}`}</small></div></section>
-    <TraitPanel states={traitStates(me)}/>
-    <Inspector m={m} s={me} uid={inspUid} canAct={live && sel !== null} confirm={confirmSell} onSell={() => (confirmSell ? doSell(sel!) : setConfirmSell(true))} onCancel={() => setConfirmSell(false)} onUnequip={doUnequip}/>
-  </>;
-  const scoutInfo = scoutSeat && t ? <ScoutCard id={t.ids[scoutSeat.id]} integrity={scoutSeat.integrity} level={scoutSeat.level} units={Object.values(scoutSeat.board).map(u => scoutSeat.pieces[u].def)} traits={traitStates(scoutSeat).filter(x => x.tier >= 0).map(x => `${x.id} ${x.count}`)} doctrines={scoutSeat.doctrines} onBack={() => setScouting(null)}/> : null;
+  useEffect(() => { if (phase === 'prep') setVersus(encounter ? { seat: null, name: encounter.name, neutral: encounter.id } : nextSeat !== null && t ? { seat: nextSeat, name: t.ids[nextSeat].name } : null); }, [phase, encounter, nextSeat, t]);
+  const sheet = inspUid !== null && !scoutSeat ? <Inspector m={m} s={me} uid={inspUid} canAct={live && sel !== null} confirm={confirmSell} onSell={() => (confirmSell ? doSell(sel!) : setConfirmSell(true))} onCancel={() => setConfirmSell(false)} onUnequip={doUnequip}/> : null;
+  const meter = tape && (phase === 'combat' || phase === 'replay') ? <Meter key={tape.key} r={tape.r} units={tape.seats} clock={clock} names={tape.names ?? ['YOU', versus ? versus.name.split(' ')[0].toUpperCase() : 'RIVAL']}/> : null;
+  const scoutInfo = scoutSeat && t ? <ScoutCard id={t.ids[scoutSeat.id]} level={scoutSeat.level} units={Object.keys(scoutSeat.board).length} doctrines={scoutSeat.doctrines}/> : null;
+  const table = (rail: boolean) => t && <Standings rows={rows} scouting={scouting} onScout={scout} next={nextSeat} canScout={phase === 'prep'} compact={layout.tiny || api.size.h < 800} rail={rail} marks={marks}/>;
+  const holdings = (
+    <>
+      {me.doctrines.length > 0 && (
+        <section className="cv-docs" data-testid="cv-doctrines">
+          <ul>
+            {me.doctrines.map(id => (
+              <li key={id}>
+                <Tip
+                  text={
+                    <div className="cv-brief">
+                      <strong>{DOCTRINE[id].name}</strong>
+                      <p className="cv-note">{DOCTRINE[id].text}</p>
+                    </div>
+                  }
+                >
+                  <button type="button" className="cv-doc" aria-label={`${DOCTRINE[id].name}: ${DOCTRINE[id].text}`}>
+                    <img src={doctrineIcon(id)} alt="" />
+                  </button>
+                </Tip>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag} />
+    </>
+  );
+  const traits = <TraitPanel states={traitStates(scoutSeat ?? me)}/>;
   const rival = (
     <>
       {t ? (
-        <Standings
-          rows={rows}
-          scouting={scouting}
-          onScout={scout}
-          next={nextSeat}
-          canScout={phase === 'prep'}
-          compact={layout.tiny || api.size.h < 800}
-          marks={marks}
-        />
+        table(false)
       ) : encounter || (phase !== 'prep' && m.last?.kind === 'neutral' && phase !== 'locked') ? (
         (() => {
           const n = encounter ?? neutralFor(m.last!.round)!;
@@ -510,46 +539,11 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
           </section>
         )
       )}
-      {scoutInfo}
-      <section className="cv-card">
-        <h3>NEXT INCOME</h3>
-        <Tip text={incomeTip}>
-          <button type="button" className="cv-incbtn" data-testid="cv-income-btn" aria-label={`Next income: ${inc.sure} guaranteed. Hover for the breakdown.`}>
-            <b>+{inc.sure}</b>
-            <small>+{inc.winBonus} on a win</small>
-            <em>DETAILS</em>
-          </button>
-        </Tip>
-      </section>
-      {me.doctrines.length > 0 && (
-        <section className="cv-card cv-docs" data-testid="cv-doctrines">
-          <h3>DOCTRINES</h3>
-          <ul>
-            {me.doctrines.map(id => (
-              <li key={id}>
-                <Tip
-                  text={
-                    <div className="cv-brief">
-                      <strong>{DOCTRINE[id].name}</strong>
-                      <p className="cv-note">{DOCTRINE[id].text}</p>
-                    </div>
-                  }
-                >
-                  <button type="button" className="cv-doc" aria-label={`${DOCTRINE[id].name}: ${DOCTRINE[id].text}`}>
-                    <img src={doctrineIcon(id)} alt="" />
-                  </button>
-                </Tip>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <ItemsPanel m={m} s={me} sel={relicSel} unit={sel ?? hoverUid} onSel={setRelicSel} onEquip={doEquip} drag={startRelicDrag} />
     </>
   );
   const readyN = t ? t.match.seats.filter(s => !s.eliminated && s.id !== 0).length : 0;
   const humansLive = marks ? Object.entries(marks).filter(([i, x]) => x.human && !x.away && !x.off && !m.seats[Number(i)].eliminated) : [], humanCount = humansLive.length, readyCount = humansLive.filter(([, x]) => x.ready).length;
-  const nextName = nextSeat !== null && t ? t.ids[nextSeat].name : null;
+  const nextName = nextSeat !== null && t ? t.ids[nextSeat].name : null, foeSeatNo = versus?.seat ?? null;
 
   return (
     <main
@@ -591,26 +585,18 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
             data-testid="cv-next-opp"
             aria-label={nextName ? `Next opponent: ${nextName}` : encounter ? `Neutral encounter: ${encounter.name}` : 'Round status'}
           >
-            {nextName && t ? (
+            {versus && ['prep', 'locked', 'combat', 'result'].includes(phase) ? (
               <>
-                <Face id={t.ids[nextSeat!]} size={28} />
+                {foeSeatNo !== null ? <Face id={t.ids[foeSeatNo]} size={28} /> : <img src={neutralIcon(versus.neutral!)} alt="" width={28} height={28} />}
                 <span>
-                  <small>NEXT OPPONENT</small>
-                  <b>{nextName}</b>
-                </span>
-              </>
-            ) : encounter ? (
-              <>
-                <img src={neutralIcon(encounter.id)} alt="" width={28} height={28} />
-                <span>
-                  <small>ENCOUNTER</small>
-                  <b>{encounter.name}</b>
+                  <small>{versus.neutral ? 'ENCOUNTER' : phase === 'prep' ? 'NEXT OPPONENT' : 'OPPONENT'}</small>
+                  <b>{versus.name}</b>
                 </span>
               </>
             ) : (
               <span>
-                <small>{phase === 'prep' ? 'RIVALS' : 'ROUND'}</small>
-                <b>{phase === 'prep' ? `${readyN} alive` : phaseLabel}</b>
+                <small>RIVALS</small>
+                <b>{readyN} alive</b>
               </span>
             )}
           </div>
@@ -667,19 +653,32 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         <aside
           className="cv-side left"
           style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }}
-          aria-label="Formation, traits and unit details"
+          aria-label="Traits, doctrines and relics"
         >
-          {sidebars}
+          {scoutInfo}
+          {traits}
+          {!scoutSeat && holdings}
         </aside>
       )}
       {!layout.compact && (
         <aside
           className="cv-side right"
           style={{ top: layout.insets.top + 8, width: layout.sideW, bottom: layout.insets.bottom + 8 }}
-          aria-label="Standings, income, doctrines and relics"
+          aria-label={meter ? 'Damage meter' : sheet ? 'Unit details' : 'Standings'}
         >
-          {rival}
+          {meter ?? sheet ?? rival}
         </aside>
+      )}
+
+      {layout.compact && phase === 'prep' && (
+        <>
+          <aside className="cv-rail left" style={{ top: layout.insets.top + 6, bottom: layout.insets.bottom + 4 }} aria-label="Traits">
+            <TraitPanel states={traitStates(scoutSeat ?? me)} rail/>
+          </aside>
+          <aside className="cv-rail right" style={{ top: layout.insets.top + 6, bottom: layout.insets.bottom + 4 }} aria-label="Standings">
+            {table(true)}
+          </aside>
+        </>
       )}
 
       {scoutSeat && t && (
@@ -750,7 +749,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
             ['--dy' as string]: `${f.to.top + f.to.height / 2 - f.from.top - f.from.height / 2}px`,
           }}
         >
-          <Portrait def={f.def} />
+          <Portrait def={f.def} wide />
         </div>
       ))}
 
@@ -777,7 +776,27 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
           <div className="cv-aether" data-testid="cv-aether" data-value={me.aether}>
             <Ico n="aether" />
             <b>{aether}</b>
-            <small>AETHER</small>
+            <Tip text={incomeTip}>
+              <button type="button" className="cv-incbtn" data-testid="cv-income-btn" aria-label={`Next income: ${inc.sure} guaranteed, ${inc.winBonus} more on a win.`}>
+                +{inc.sure}
+                <small>NEXT</small>
+              </button>
+            </Tip>
+          </div>
+          <div className="cv-lvl">
+            <b className="lv" aria-label={`Level ${me.level}`}>
+              {me.level}
+            </b>
+            <div className="cv-xp" aria-label={`Experience ${me.xp}`} data-testid="cv-xpbar">
+              <i style={{ width: me.level >= RULES.maxLevel ? '100%' : `${(me.xp / (me.xp + xpToNext(me))) * 100}%` }} />
+              <small>{me.level >= RULES.maxLevel ? 'MAX LEVEL' : `${me.xp} / ${me.xp + xpToNext(me)} XP`}</small>
+            </div>
+            <span className="units" data-full={fielded(me) >= cap(me) ? '1' : '0'} title="Units on the board">
+              <Ico n="combat" />
+              <span data-testid="cv-field">
+                {fielded(me)}/{cap(me)}
+              </span>
+            </span>
           </div>
           <div className="cv-acts">
             <Btn
@@ -786,28 +805,32 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
               data-testid="cv-xp"
               title={`Buy ${RULES.xpBuy} XP for ${xc} Aether (E)`}
             >
-              TRAIN <em>{xc}</em>
+              <kbd>E</kbd>TRAIN
+              <em>
+                <Ico n="aether" />
+                {xc}
+              </em>
             </Btn>
             <Btn
               onClick={doReroll}
               why={why(me.aether < rc ? `Need ${rc - me.aether} more Aether` : undefined)}
               data-testid="cv-reroll"
               title="Reroll the shop (R)"
-              icon={<Ico n="reroll" />}
             >
-              REROLL <em>{rc === 0 ? 'FREE' : rc}</em>
+              <kbd>R</kbd>REROLL
+              <em>{rc === 0 ? 'FREE' : <><Ico n="aether" />{rc}</>}</em>
             </Btn>
             <Btn
+              className="cv-lockbtn"
               v={me.locked ? 'primary' : 'secondary'}
               onClick={doLock}
               why={why()}
               data-testid="cv-lock"
               aria-pressed={me.locked}
               title="Keep these offers next round (L)"
+              aria-label={me.locked ? 'Shop locked' : 'Lock the shop'}
               icon={<Ico n="lock" />}
-            >
-              {me.locked ? 'LOCKED' : 'LOCK'}
-            </Btn>
+            />
           </div>
         </div>
         <div className="cv-mid">
@@ -820,7 +843,8 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
                   ref={el => {
                     benchRefs.current[i] = el;
                   }}
-                  className={`cv-slot ${pc ? 'has' : ''} ${pc && uid === sel ? 'sel' : ''} ${pc && uid === drag?.uid ? 'held' : ''} ${pc && pc.gear.length ? 'geared' : ''}`}
+                  className={`cv-slot ${pc ? 'has' : ''} ${pc && uid === sel ? 'sel' : ''} ${pc && uid === drag?.uid ? 'held' : ''} ${pc ? `tier-${UNIT[pc.def].tier}` : ''}`}
+                  style={pc ? { ['--tier' as string]: TIER[UNIT[pc.def].tier].c } : undefined}
                   data-bench={i}
                   data-testid={`cv-bench-${i}`}
                 >
@@ -839,19 +863,17 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
                   >
                     {pc ? (
                       <>
-                        <Portrait def={pc.def} />
-                        <span className="rk" data-rank={pc.rank}>
-                          {'★'.repeat(pc.rank - 1)}
-                        </span>
+                        <Portrait def={pc.def} wide />
+                        <Stars rank={pc.rank} />
                         {pc.gear.length > 0 && (
                           <span className="gear" aria-hidden="true">
-                            {pc.gear.length}
+                            {pc.gear.map(g => (
+                              <RelicIcon key={g} id={RELIC[m.relics[g]].id} />
+                            ))}
                           </span>
                         )}
                       </>
-                    ) : (
-                      <i>{i + 1}</i>
-                    )}
+                    ) : null}
                   </button>
                 </div>
               );
@@ -1064,10 +1086,15 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         />
       )}
       {menu === 'panels' && (
-        <Modal title="TRAITS, STANDINGS AND UNITS" wide onClose={() => setMenu(null)}>
+        <Modal title="OVERVIEW" wide onClose={() => setMenu(null)}>
           <div className="cv-panels">
-            {sidebars}
-            {rival}
+            <div>
+              {sheet}
+              {scoutInfo}
+              {traits}
+              {holdings}
+              {rival}
+            </div>
           </div>
           <div className="cv-modal-actions">
             <Btn v="primary" onClick={() => setMenu(null)} data-pad-default>
@@ -1135,11 +1162,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         </p>
       )}
       {p.coach && phase !== 'over' && p.coach(snap)}
-      {settings.hints && !layout.tiny && phase === 'prep' && !p.coach && (
-        <div className="cv-hints" aria-hidden="true">
-          <kbd>1–5</kbd> buy <kbd>R</kbd> reroll <kbd>E</kbd> train <kbd>L</kbd> lock <kbd>G</kbd> ready <kbd>Esc</kbd> pause
-        </div>
-      )}
+      <Ascend s={me} spot={spotOf} noMotion={reduced}/>
     </main>
   );
 }
@@ -1174,28 +1197,7 @@ function RoundBoard({ t, onWatch, onClose, spectating }: { t: Tournament; onWatc
   <div className="cv-modal-actions"><Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-board-close">{spectating ? 'CONTINUE' : 'DONE'}</Btn></div></Modal>;
 }
 function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard, online }: { m: Match; r: BattleResult; seats: ViewUnit[]; onNext: () => void; nameOf: (s: number) => string; tournament: boolean; onBoard: () => void; online?: { eliminated: boolean; left: number; onContinue: () => void } }) {
-  const L = m.last!, you = L.winner === 0 ? 'win' : L.winner === null ? 'draw' : 'loss', mine = seats.filter(s => s.side === 0), foes = seats.filter(s => s.side === 1), maxDealt = Math.max(1, ...seats.map(s => r.tally[s.uid]?.dealt ?? 0));
-  const n = L.kind === 'neutral' ? neutralFor(L.round) : null,
-    foeName = n ? n.name : nameOf(L.foe ?? -1),
-    row = (s: ViewUnit) => {
-      const tl = r.tally[s.uid],
-        alive = r.survivors.includes(s.uid),
-        d = defOf(s.def);
-      return (
-        <li key={s.uid} className={alive ? '' : 'ko'}>
-          <Portrait def={s.def} />
-          <span className="n">
-            {d.name}
-            {!alive && <em> fell</em>}
-          </span>
-          <i className="bar">
-            <u style={{ width: `${((tl?.dealt ?? 0) / maxDealt) * 100}%` }} />
-          </i>
-          <b>{tl?.dealt ?? 0}</b>
-          {(tl?.healed ?? 0) > 0 && <small>+{tl.healed} healed</small>}
-        </li>
-      );
-    };
+  const L = m.last!, you = L.winner === 0 ? 'win' : L.winner === null ? 'draw' : 'loss', n = L.kind === 'neutral' ? neutralFor(L.round) : null, foeName = n ? n.name : nameOf(L.foe ?? -1);
   const gain = L.income[0] ?? 0, me = m.seats[0], lastRound = m.phase !== 'over' && (m.round >= m.roundCap || me.integrity - L.damage[0] <= 0);
   return (
     <section className={`cv-result ${you}`} role="region" aria-label="Round result" data-testid="cv-result" data-outcome={you} data-kind={L.kind}>
@@ -1210,16 +1212,7 @@ function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard, online }
               : `Round ${L.round} · ${(r.ticks / 20).toFixed(1)} s`}
         </small>
       </header>
-      <div className="cv-res-cols">
-        <div>
-          <h4>YOUR UNITS · damage</h4>
-          <ul>{mine.map(row)}</ul>
-        </div>
-        <div>
-          <h4>{(n ? n.name : foeName).toUpperCase()} · damage</h4>
-          <ul>{foes.map(row)}</ul>
-        </div>
-      </div>
+      <Meter r={r} units={seats} names={['YOU', foeName.split(' ')[0].toUpperCase()]} />
       <footer>
         <span className="loss">
           {L.damage[0] > 0 ? `You lose ${L.damage[0]} Integrity` : 'You keep your Integrity'}

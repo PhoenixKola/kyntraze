@@ -206,7 +206,7 @@ function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, o
 /** Lesson 5: a deterministic guided fixture with the real hero, matched familiar and rules. Resonance and Bond start high so the rare moments appear; real matches earn them. */
 const heroesNow = (): readonly HeroId[] => Object.keys(HERO_FORMS);
 function AwakeningLesson({ art, settings, lesson, onSnap, coach, onExit }: { art: ArtTables; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
-  return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} className="practice academy">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
+  return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} slim className="practice academy">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
 }
 function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: StageApi; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
   const { setFight } = api; useEffect(() => setFight(true), [setFight]);
@@ -248,7 +248,7 @@ function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: Sta
     </aside>
     <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: Math.max(layout.sideW, 260), bottom: layout.insets.bottom + 8 }}>{hero ? <FormsPanel def={hero} partnerOnBoard/> : <section className="cv-card"><h3>FORM LADDER</h3><p className="cv-sub">Choose a hero to see every real form it can reach.</p></section>}</aside>
     <footer className="cv-dock folded lessonfoot" style={{ height: layout.insets.bottom }}><div className="cv-go">
-      {mode === 'pick' && <Btn v="primary" className="cv-ready" onClick={start} why={hero ? undefined : 'Choose a hero first.'} data-testid="cv-awaken-start">START GUIDED FIGHT</Btn>}
+      {mode === 'pick' && <Btn v="primary" onClick={start} why={hero ? undefined : 'Choose a hero first.'} data-testid="cv-awaken-start">START GUIDED FIGHT</Btn>}
       {mode === 'run' && <div className="cv-wait">FIGHTING…</div>}
       {mode === 'done' && <div className="cv-ctl"><Btn v="primary" onClick={again} data-testid="cv-awaken-again">TRY ANOTHER HERO</Btn></div>}
     </div></footer>

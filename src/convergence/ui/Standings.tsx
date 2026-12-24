@@ -14,8 +14,9 @@ export function Face({ id, you = false, size = 36, className = '' }: { id: Ident
   </span>;
 }
 export type Presence = { human: boolean; ready: boolean; away: boolean; off: boolean };
-export function Standings({ rows, you = 0, scouting, onScout, next, canScout, compact = false, marks }: { rows: Standing[]; you?: number; scouting: number | null; onScout: (seat: number | null) => void; next: number | null; canScout: boolean; compact?: boolean; /** online: who is a player, ready, away or offline */ marks?: Record<number, Presence> }) {
-  return <section className={`cv-card cv-stand ${compact ? 'compact' : ''}`} data-testid="cv-standings" aria-label="Standings"><h3>STANDINGS<small>{rows.filter(r => !r.eliminated).length} ALIVE</small></h3>
+export function Standings({ rows, you = 0, scouting, onScout, next, canScout, compact = false, rail = false, marks }: {
+  /** faces only, for small screens */ rail?: boolean; rows: Standing[]; you?: number; scouting: number | null; onScout: (seat: number | null) => void; next: number | null; canScout: boolean; compact?: boolean; /** online: who is a player, ready, away or offline */ marks?: Record<number, Presence> }) {
+  return <section className={`cv-stand ${rail ? 'rail' : ''}`} data-testid={rail ? undefined : 'cv-standings'} aria-label="Standings">
     <ol>{rows.map(r => {
       const me = r.seat === you, sel = scouting === r.seat, hp = Math.max(0, r.integrity) / RULES.integrity;
       const label = `${ordinal(r.place ?? 0)}: ${me ? 'You' : r.id.name}, ${r.eliminated ? 'eliminated' : `${r.integrity} Integrity`}, ${r.wins} wins ${r.losses} losses${r.seat === next ? ', next opponent' : ''}${sel ? ', scouting' : ''}${marks?.[r.seat]?.ready ? ', ready' : ''}${marks?.[r.seat]?.off ? ', offline' : ''}${marks?.[r.seat]?.away ? ', a bot is playing' : ''}`;
@@ -23,7 +24,7 @@ export function Standings({ rows, you = 0, scouting, onScout, next, canScout, co
       const body = (
         <>
           <span className="pl">{r.place}</span>
-          <Face id={r.id} you={me} size={compact ? 26 : 30} />
+          <Face id={r.id} you={me} size={rail ? 28 : compact ? 32 : 40} />
           <span className="nm">
             <span className="nt">{me ? 'You' : r.id.name.split(' ')[0]}</span>
             {r.seat === next && <em title="Next opponent">NEXT</em>}
@@ -47,13 +48,12 @@ export function Standings({ rows, you = 0, scouting, onScout, next, canScout, co
         </>
       );
       return <li key={r.seat} data-seat={r.seat} data-out={r.eliminated ? '1' : '0'} className={`${me ? 'me' : ''} ${sel ? 'sel' : ''} ${r.seat === next ? 'next' : ''}`}>
-        {me || r.eliminated || !canScout ? <div className="row" aria-label={label}>{body}</div> : <button type="button" className="row" aria-label={label} aria-pressed={sel} data-testid={`cv-scout-${r.seat}`} onClick={() => onScout(sel ? null : r.seat)}>{body}</button>}
+        {me || r.eliminated || !canScout ? <div className="row" aria-label={label}>{body}</div> : <button type="button" className="row" aria-label={label} aria-pressed={sel} data-testid={rail ? undefined : `cv-scout-${r.seat}`} title={rail ? `Scout ${r.id.name}` : 'Scout this board'} onClick={() => onScout(sel ? null : r.seat)}>{body}</button>}
       </li>;
     })}</ol>
-    <p className="cv-sub">{canScout ? 'Select a rival to scout their public board.' : 'Scouting opens while you plan.'}</p></section>;
+    </section>;
 }
-export function ScoutCard({ id, integrity, level, units, traits, doctrines, onBack }: { id: Identity; integrity: number; level: number; units: string[]; traits: string[]; doctrines: string[]; onBack: () => void }) {
-  return <section className="cv-card cv-scout" data-testid="cv-scout-card"><h3>SCOUTING</h3><div className="who"><Face id={id} size={44}/><div><strong>{id.name}</strong><small>{id.label ?? (id.profile ? PERSONALITY_INFO[id.profile.personality].name : 'You')} · Level {level} · {integrity} Integrity</small></div></div>
-    <p className="cv-sub">{units.length ? `${units.length} units on the board` : 'Nothing fielded yet'}{traits.length ? ` · ${traits.join(', ')}` : ''}{doctrines.length ? ` · ${doctrines.length} doctrine${doctrines.length > 1 ? 's' : ''}` : ''}</p>
-    <button type="button" className="cv-btn secondary" onClick={onBack} data-testid="cv-scout-back">‹ BACK TO MY BOARD</button></section>;
+export function ScoutCard({ id, level, units, doctrines }: { id: Identity; level: number; units: number; doctrines: string[] }) {
+  return <section className="cv-scout" data-testid="cv-scout-card"><Face id={id} size={44}/><div><strong>{id.name}</strong><small>{id.label ?? (id.profile ? PERSONALITY_INFO[id.profile.personality].name : 'You')} · Level {level}</small>
+    <small>{units ? `${units} units` : 'Nothing fielded yet'}{doctrines.length ? ` · ${doctrines.length} doctrine${doctrines.length > 1 ? 's' : ''}` : ''}</small></div></section>;
 }

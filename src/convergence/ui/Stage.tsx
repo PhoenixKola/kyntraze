@@ -11,17 +11,17 @@ import { still } from '../../ui/feel';
 
 export interface Layout { compact: boolean; tiny: boolean; insets: Insets; sideW: number }
 /** HUD-safe areas by viewport. In a fight the shop folds away and the camera moves in over the room it leaves. */
-function layoutFor(w: number, h: number, fight: boolean): Layout {
+function layoutFor(w: number, h: number, fight: boolean, slim: boolean): Layout {
   const compact = h < 640 || w < 980, tiny = h < 520;
-  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = fight ? (compact ? 62 : Math.round(Math.max(78, h * 0.108))) : tiny ? 128 : compact ? 150 : Math.max(196, Math.min(300, Math.round(h * 0.285))), sideW = compact ? 0 : Math.round(Math.min(360, Math.max(240, w * 0.17))), side = sideW ? sideW + 10 : 0;
+  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = slim ? (compact ? 138 : Math.round(Math.max(108, h * 0.12))) : fight ? (compact ? 62 : Math.round(Math.max(78, h * 0.108))) : tiny ? 128 : compact ? 150 : Math.max(200, Math.min(310, Math.round(h * 0.288))), sideW = compact ? 0 : Math.round(Math.min(360, Math.max(240, w * 0.17))), side = sideW ? sideW + 10 : 0;
   return { compact, tiny, insets: { top, bottom, left: side, right: side }, sideW };
 }
 export interface StageApi { scene: ConvScene | null; proj: Projection; size: { w: number; h: number }; layout: Layout; dpr: number; host: HTMLDivElement | null; setFight: (on: boolean) => void }
 
-export function Stage({ art, defs, settings, flip = false, online = false, children, onScene, className = '' }: { art: ArtTables; defs: string[]; settings: Settings; flip?: boolean; online?: boolean; className?: string; onScene?: (s: ConvScene | null) => void; children: (api: StageApi) => ReactNode }) {
+export function Stage({ art, defs, settings, flip = false, online = false, slim = false, children, onScene, className = '' }: { /** a one-row dock */ slim?: boolean; art: ArtTables; defs: string[]; settings: Settings; flip?: boolean; online?: boolean; className?: string; onScene?: (s: ConvScene | null) => void; children: (api: StageApi) => ReactNode }) {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 1280, h: 720 }), [dpr, setDpr] = useState(() => Math.min(2, window.devicePixelRatio || 1));
   const [scene, setScene] = useState<ConvScene | null>(null), gameRef = useRef<Phaser.Game | null>(null);
-  const [fight, setFight] = useState(false), layout = useMemo(() => layoutFor(size.w, size.h, fight), [size.w, size.h, fight]), proj = useMemo(() => new Projection(size, layout.insets, flip), [size, layout, flip]);
+  const [fight, setFight] = useState(false), layout = useMemo(() => layoutFor(size.w, size.h, fight, slim), [size.w, size.h, fight, slim]), proj = useMemo(() => new Projection(size, layout.insets, flip), [size, layout, flip]);
   useLayoutEffect(() => {
     const el = root.current!, read = () => { const r = el.getBoundingClientRect(); setSize(s => (Math.abs(s.w - r.width) < 0.5 && Math.abs(s.h - r.height) < 0.5 ? s : { w: Math.max(320, r.width), h: Math.max(240, r.height) })); };
     read(); const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();

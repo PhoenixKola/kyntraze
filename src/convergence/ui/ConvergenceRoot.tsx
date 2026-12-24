@@ -21,12 +21,6 @@ import { MatchScreen } from './MatchScreen';
 import type { After, EndData } from './EndScreen';
 import { ordinal } from './Standings';
 import '../convergence.css';
-import '../convergence-b57.css';
-import '../convergence-b58.css';
-import '../convergence-b59.css';
-import '../convergence-b60.css';
-import '../convergence-b61.css';
-import '../convergence-b66.css';
 import { useExitLabel } from '../../ui/exitLabel';
 import { useEscapeBack } from '../../ui/useEscapeBack';
 

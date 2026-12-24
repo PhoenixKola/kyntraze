@@ -7,12 +7,13 @@ const ensure = (): AudioContext | null => {
 };
 function apply() { if (!master || !sfxBus || !musicBus) return; master.gain.value = level.mute ? 0 : level.master; sfxBus.gain.value = level.sfx; musicBus.gain.value = level.music * 0.35; }
 export function cvVolume(v: { master: number; music: number; sfx: number; mute: boolean }) { Object.assign(level, v); apply(); }
-export type Sfx = 'buy' | 'sell' | 'reroll' | 'place' | 'deny' | 'ready' | 'lock' | 'hit' | 'cast' | 'heal' | 'death' | 'win' | 'lose' | 'tick' | 'transform' | 'overdrive' | 'call';
+export type Sfx = 'buy' | 'sell' | 'reroll' | 'place' | 'deny' | 'ready' | 'lock' | 'hit' | 'cast' | 'heal' | 'death' | 'win' | 'lose' | 'tick' | 'transform' | 'overdrive' | 'call' | 'rank2' | 'rank3';
 const SPEC: Record<Sfx, [number, number, OscillatorType, number][]> = {
   buy: [[660, 0.07, 'triangle', 0.18], [990, 0.1, 'triangle', 0.16]], sell: [[520, 0.07, 'triangle', 0.16], [330, 0.1, 'triangle', 0.14]], reroll: [[440, 0.05, 'square', 0.07], [587, 0.05, 'square', 0.07], [740, 0.06, 'square', 0.07]],
   place: [[300, 0.06, 'sine', 0.2]], deny: [[180, 0.12, 'sawtooth', 0.09]], ready: [[392, 0.09, 'triangle', 0.16], [587, 0.14, 'triangle', 0.16]], lock: [[260, 0.1, 'square', 0.08]], hit: [[150, 0.05, 'square', 0.07]],
   transform: [[196, 0.3, 'sawtooth', 0.07], [392, 0.35, 'triangle', 0.1], [784, 0.45, 'sine', 0.1]], overdrive: [[130, 0.5, 'sawtooth', 0.08], [261, 0.5, 'triangle', 0.12], [523, 0.55, 'triangle', 0.12], [1046, 0.6, 'sine', 0.1]], call: [[660, 0.12, 'sine', 0.09], [880, 0.2, 'sine', 0.08]],
   cast: [[880, 0.16, 'sine', 0.1], [1320, 0.2, 'sine', 0.07]], heal: [[784, 0.14, 'sine', 0.08], [1047, 0.16, 'sine', 0.07]], death: [[220, 0.2, 'sawtooth', 0.08]], win: [[523, 0.14, 'triangle', 0.2], [659, 0.14, 'triangle', 0.2], [784, 0.3, 'triangle', 0.2]], lose: [[330, 0.2, 'triangle', 0.16], [262, 0.34, 'triangle', 0.16]], tick: [[1200, 0.03, 'sine', 0.05]],
+  rank2: [[587, 0.08, 'triangle', 0.15], [880, 0.1, 'triangle', 0.15], [1175, 0.3, 'sine', 0.13]], rank3: [[196, 0.16, 'sawtooth', 0.07], [392, 0.12, 'triangle', 0.15], [587, 0.12, 'triangle', 0.16], [784, 0.14, 'triangle', 0.17], [1175, 0.6, 'sine', 0.14]],
 };
 export function cvSfx(k: Sfx) {
   const c = ensure(); if (!c || !sfxBus || level.mute) return; const now = performance.now(); while (recent.length && now - recent[0] > 90) recent.shift(); if (recent.length >= 6 && (k === 'hit' || k === 'cast' || k === 'heal' || k === 'death')) return; recent.push(now);

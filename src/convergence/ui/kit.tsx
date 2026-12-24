@@ -27,15 +27,18 @@ export function Tabs<T extends string>({ value, tabs, onChange, label }: { value
   </div>;
 }
 export const Stat = ({ k, v, icon }: { k: string; v: ReactNode; icon?: string }) => <div className="cv-stat">{icon && <Ico n={icon}/>}<small>{k}</small><b>{v}</b></div>;
-/** a unit's face: a hero portrait, a celestial familiar (first cell of its grid) or the first frame of the foe's strip */
-export function Portrait({ def, className = '' }: { def: string; className?: string }) {
-  const d = defOf(def);
-  if (d.hero) return <span className={`cv-face hero ${className}`} style={{ backgroundImage: `url(${portraitUrl(d)})` }} role="img" aria-label={d.name}/>;
-  const fam = FAM_ART[d.foe!];
-  if (fam) return <span className={`cv-face foe fam ${className}`} style={{ backgroundImage: `url(${foeUrl(d.foe!)})`, aspectRatio: `${fam.fw} / ${fam.fh}` }} role="img" aria-label={d.name}/>;
-  const f = FOE_ART[d.foe!];
-  return <span className={`cv-face foe ${className}`} style={{ backgroundImage: `url(${foeUrl(d.foe!)})`, aspectRatio: `${f.fw} / ${f.fh}` }} role="img" aria-label={d.name}/>;
+/** units with a painting under art/convergence/units: `<id>.webp` (16:10) and `<id>-face.webp` (square) */
+const PAINTED = new Set('aegis astra bruiser cantor castellan channeler choir_cone choir_line choir_ring chronophage citadel_bulwark flanker fledgling guardian kai kit lancer leviathan mirror_tyrant oathkeeper phase_harrier pursuer regent ren rift_mimic scribe sigil singularity_husk sora sov_anchor sov_arm sov_head vex wyrmling'.split(' '));
+/** a unit's face from its painting, or the whole painting with `wide`; a unit without one falls back to its battle art */
+export function Portrait({ def, className = '', wide = false }: { def: string; className?: string; wide?: boolean }) {
+  const d = defOf(def), look = (kind: string, url: string, ratio?: string) => <span className={`cv-face ${kind} ${className}`} style={{ backgroundImage: `url(${url})`, aspectRatio: ratio }} role="img" aria-label={d.name}/>;
+  if (PAINTED.has(def)) return look(wide ? 'art wide' : 'art', cvArt(`units/${def}${wide ? '' : '-face'}.webp`));
+  if (d.hero) return look('hero', portraitUrl(d));
+  const fam = FAM_ART[d.foe!], f = fam ?? FOE_ART[d.foe!];
+  return look(`foe ${fam ? 'fam' : ''}`, foeUrl(d.foe!), `${f.fw} / ${f.fh}`);
 }
+/** star pips of a rank, drawn so that they stay crisp at any size */
+export const Stars = ({ rank, className = '' }: { rank: number; className?: string }) => <span className={`cv-stars r${rank} ${className}`} aria-hidden="true">{Array.from({ length: rank }, (_, i) => <i key={i}/>)}</span>;
 /** portal tooltip: opens on hover/focus of its trigger, dismisses on Escape or leaving, never changes layout */
 export function Tip({ text, children }: { text: ReactNode; children: ReactNode }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null), ref = useRef<HTMLSpanElement>(null);

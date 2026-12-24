@@ -82,3 +82,6 @@ docs/**/*-review/
 
 # Convergence board: the generated originals stay local, the repo keeps prompts, provenance and the build script
 /art/convergence/board/*.png
+
+/art/convergence/units/*.png
+/art/convergence/panels/*.png

@@ -68,7 +68,7 @@ const STRESS = (): Placed[] => {
 };
 
 export function Practice({ art, settings, onSettings, onExit }: { art: ArtTables; settings: Settings; onSettings: (s: Settings) => void; onExit: () => void }) {
-  return <Stage art={art} defs={ALL} settings={settings} className="practice">{api => <PracticeBody api={api} settings={settings} onSettings={onSettings} onExit={onExit}/>}</Stage>;
+  return <Stage art={art} defs={ALL} settings={settings} slim className="practice">{api => <PracticeBody api={api} settings={settings} onSettings={onSettings} onExit={onExit}/>}</Stage>;
 }
 
 function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; settings: Settings; onSettings: (s: Settings) => void; onExit: () => void }) {

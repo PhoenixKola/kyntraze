@@ -1,0 +1,5 @@
+High-fidelity mockup of a premium fantasy auto-battler planning screen, landscape 16:9 feeling, matching the game in the reference screenshot (same painted sky arena and hexagon board in the middle, same characters). Redesign ONLY the interface around the board so it looks like a top commercial release:
+Bottom: five large shop cards in a row, each almost entirely filled with a rich splash painting of a unit, a slim name bar with a small cost gem at the lower edge, and a glowing metal border whose colour shows the tier (steel grey, jade green, sky blue, amethyst purple, sun gold). Left of the shop: a compact economy block with level, experience bar and two big buttons. Right: one large golden READY button. Above the shop: a wide bench of nine large ornate stone pedestal tiles holding units.
+Left edge: a slim column of hexagonal trait medallions in bronze, silver, gold and prismatic metal with small counts, no boxes around them.
+Right edge: a slim column of eight round player portraits with health bars, the player highlighted in gold.
+Elegant, uncluttered, dark indigo glass and gold trim, lots of art, little text, generous board space.

@@ -16,15 +16,16 @@ export function previewStats(m: Match, s: SeatState, uid: number, inst: number |
 
 export function ItemsPanel({ m, s, sel, unit, onSel, onEquip, drag }: { m: Match; s: SeatState; sel: number | null; unit: number | null; onSel: (inst: number | null) => void; onEquip: (inst: number, uid: number) => void; drag: (e: React.PointerEvent, inst: number) => void }) {
   const r = sel !== null && s.inventory.includes(sel) ? RELIC[m.relics[sel]] : null, can = r && unit !== null ? canEquip(m, s.id, sel!, unit) : null, pv = r && unit !== null && s.pieces[unit] ? previewStats(m, s, unit, sel) : null;
-  return <section className="cv-card cv-items" data-testid="cv-items"><h3>RELICS<span>{s.inventory.length}/{INVENTORY}</span></h3>
-    <div className="cv-inv" role="group" aria-label="Relic inventory">{Array.from({ length: INVENTORY }, (_, i) => { const inst = s.inventory[i], rl = inst !== undefined ? RELIC[m.relics[inst]] : null;
-      return rl ? <button key={i} type="button" className={`cv-isl has fam-${rl.family} ${inst === sel ? 'sel' : ''}`} data-testid={`cv-inv-${i}`} data-relic={rl.id} aria-pressed={inst === sel} aria-label={`${rl.name}: ${rl.text}${rl.rule ? ` ${rl.rule.text}` : ''}`} title={`${rl.name}: ${rl.text}`}
-        onClick={() => onSel(inst === sel ? null : inst)} onPointerDown={e => drag(e, inst)}><RelicIcon id={rl.id}/></button> : <span key={i} className="cv-isl" aria-hidden="true"/>; })}</div>
+  if (!s.inventory.length) return null;
+  return <section className="cv-items" data-testid="cv-items"><h3>RELICS<span>{s.inventory.length}/{INVENTORY}</span></h3>
+    <div className="cv-inv" role="group" aria-label="Relic inventory">{s.inventory.map((inst, i) => { const rl = RELIC[m.relics[inst]];
+      return <button key={i} type="button" className={`cv-isl has fam-${rl.family} ${inst === sel ? 'sel' : ''}`} data-testid={`cv-inv-${i}`} data-relic={rl.id} aria-pressed={inst === sel} aria-label={`${rl.name}: ${rl.text}${rl.rule ? ` ${rl.rule.text}` : ''}`} title={`${rl.name}: ${rl.text}`}
+        onClick={() => onSel(inst === sel ? null : inst)} onPointerDown={e => drag(e, inst)}><RelicIcon id={rl.id}/></button>; })}</div>
     {r ? <div className="cv-eqprev" data-testid="cv-eqprev"><strong>{r.name}</strong><p>{r.text}{r.rule && <em> {r.rule.text}</em>}</p>
       {unit === null ? <p className="cv-sub">Now choose a unit on the board or bench to equip it.</p> : <>
         <p className={`cv-eqres ${can?.ok ? 'ok' : 'bad'}`}>{can?.ok ? `${defOf(s.pieces[unit].def).name} can wear it.` : (can as { reason: string }).reason}</p>
         {pv && can?.ok && <ul className="cv-delta">{(['hp', 'atk', 'armor', 'resist'] as const).map(k => pv.after[k] !== pv.now[k] && <li key={k}><span>{k.toUpperCase()}</span><b>{pv.now[k]}</b>→<b className="up">{pv.after[k]}</b></li>)}</ul>}
         <button type="button" className="cv-link" disabled={!can?.ok} onClick={() => onEquip(sel!, unit)} data-testid="cv-equip">EQUIP</button></>}</div>
-      : <p className="cv-sub">{s.inventory.length ? 'Select a relic, then a unit. Each unit holds ' + SLOTS_PER_UNIT + '.' : 'No relics yet. Neutral rounds and rewards grant them.'}</p>}
+      : <p className="cv-sub">Drag onto a unit. Each holds {SLOTS_PER_UNIT}.</p>}
   </section>;
 }
