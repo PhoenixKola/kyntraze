@@ -2,9 +2,7 @@
 import { createRoot } from 'react-dom/client';
 import { CARD } from '../src/legends/content/cards';
 import { CardFace } from '../src/legends/ui/Card';
-import '../src/legends/lgfx.css';
 import '../src/legends/legends.css';
-import '../src/legends/lgui.css';
 import '../src/ui/fonts.css';
 import '../src/ui/tokens.css';
 import '../src/ui/themes.css';

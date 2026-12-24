@@ -3,15 +3,13 @@ import { useCalm } from '../../ui/feel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
 import type { Tier } from '../ai/brain';
-import { CARD } from '../content/cards';
 import { DECKS, type Deck } from '../content/decks';
 import { deployProblem, findDeck, settle } from '../collection/economy';
 import { Library } from './Library';
 import { DeckChooser } from './DeckChooser';
 import { Home, type Door } from './Home';
-import { Page, Tabs } from './Kit';
-import type { HeroId } from '../core/types';
-import { Chain } from './Champions';
+import { Page } from './Kit';
+import { Showcase } from './Champions';
 import { DuelController, YOU, type Options } from '../presentation/controller';
 import { lgMusic, lgSound, lgStop, lgUiSounds, lgVolume } from '../presentation/audio';
 import { QA_KEY, VOLUME, activeKey, browserKV, loadSave, writeSave, type Lab as LabSave, type LegendsSave, type Settings } from '../save/save';
@@ -30,11 +28,9 @@ import { DuelScreen } from './DuelScreen';
 import { Lab } from './Lab';
 import { LegendsOptions, Profile, Rules } from './Panels';
 import { OptionsScreen } from '../../ui/Options';
-import '../lgfx.css';
 import '../legends.css';
-import '../academy.css';
-import '../lgui.css';
 import '../table.css';
+import '../menus.css';
 
 type Panel = 'duel' | 'champions' | 'rules' | 'options' | null;
 const seedFrom = () => { const q = Number(new URLSearchParams(window.location.search).get('seed')); return Number.isInteger(q) && q > 0 ? q : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; };
@@ -65,7 +61,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     const online = sessionRef.current?.ctl; if (online) { online.settings = settings; online.touch(); }
   };
   const end = () => { live.current?.dispose(); live.current = null; lgStop(); setDuel(null); setLessonEnd(null); };
-  const [showcase, setShowcase] = useState(false), [practice, setPractice] = useState(false), [hero, setHero] = useState<HeroId>(() => findDeck(saveRef.current, saveRef.current.deck).heroes[0]);
+  const [showcase, setShowcase] = useState(false), [practice, setPractice] = useState(false);
   const everything = isUnlockAll();
   const start = (ctl: DuelController, music: Parameters<typeof lgMusic>[0] = 'gloam') => { live.current = ctl; setDuel(ctl); setLessonEnd(null); lgMusic(music); };
   const prepare = (deck: Deck, mode: Mode) => {
@@ -157,7 +153,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
             ? {
                 onContinue: comeBack,
                 onRetry: null,
-                label: duel.options.practice ? 'BACK TO THE PATHS' : duel.view.outcome?.winner === YOU ? 'CONTINUE' : 'SEE THE END OF THE RUN',
+                label: duel.options.practice ? 'Back to the paths' : duel.view.outcome?.winner === YOU ? 'Continue' : 'See the end of the run',
               }
             : undefined
         }
@@ -184,10 +180,8 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
   const open = (d: Door) => { setNote(''); if (d === 'duel' || d === 'champions' || d === 'rules' || d === 'options') setPanel(d); else { if (d === 'adventure') { setAdvNotes([]); setAdvBack(false); } setScreen(d); } };
   const shut = () => setPanel(null);
   if (panel === 'duel') return <DeckChooser save={save} onBack={shut} onStart={d => begin(d)} onSave={persist} practice={practice} onPractice={setPractice} showcase={showcase} onShowcase={setShowcase} note={note}/>;
-  if (panel === 'champions') return <Page testId="lg-champions" kicker="Fracture Legends" title="Champions" sub="Five champions: forms, fusion and familiars." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done">Done</button>}>
-    <Tabs value={hero} onChange={setHero} label="Champions" testPrefix="lg-tab" tabs={DECKS.map(d => ({ id: d.heroes[0], label: CARD[`${d.heroes[0]}_champion`].name.split(',')[0] }))}/>
-    <div className="lgp-scroll lg-chain-wrap"><Chain hero={hero}/></div></Page>;
-  if (panel === 'rules') return <Page testId="lg-rules-page" kicker="Fracture Legends" title="Rules" sub="How a duel is played." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done">Done</button>}><Rules/></Page>;
+  if (panel === 'champions') return <Showcase first={findDeck(save, save.deck).heroes[0]} onBack={shut}/>;
+  if (panel === 'rules') return <Page testId="lg-rules-page" title="Rules" onBack={shut} backTestId="lg-panel-x" art="lib_bg" className="lm-rules"><Rules/></Page>;
   return <><Home save={save} everything={everything} note={note} onNote={setNote} onOpen={open} onExit={onExit} rootRef={root}/>
     {panel === 'options' && <OptionsScreen kicker="Fracture Legends" testId="lg-options-page" closeTestId="lg-panel-x" doneTestId="lg-panel-done" onClose={shut} tab={optTab} onTab={setOptTab} explain={optTab === 'settings'} className={optTab === 'profile' ? 'lg-layer' : ''}
       tabs={[{ id: 'settings', label: 'Settings', testId: 'lg-optab-settings' }, { id: 'profile', label: 'Profile', testId: 'lg-optab-profile' }]}>{optTab === 'settings' ? <LegendsOptions settings={save.settings} onSettings={setSettings}/> : <Profile save={save} onSave={persist}/>}</OptionsScreen>}</>;

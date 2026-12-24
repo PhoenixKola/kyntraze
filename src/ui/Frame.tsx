@@ -33,7 +33,7 @@ export function useLayer(ref: RefObject<HTMLElement | null>, onClose?: () => voi
 }
 const hush = (e: { stopPropagation(): void }) => e.stopPropagation();
 /** React events of a portal still reach the game behind it: the layer keeps them. */
-const sealed = { onClick: hush, onPointerDown: hush, onPointerUp: hush, onPointerMove: hush, onMouseDown: hush, onWheel: hush, onContextMenu: hush };
+export const sealed = { onClick: hush, onPointerDown: hush, onPointerUp: hush, onPointerMove: hush, onMouseDown: hush, onWheel: hush, onContextMenu: hush };
 
 export const CloseX = ({ onClick, label = 'Close', testId, cancel = true }: { onClick: () => void; label?: string; testId?: string; cancel?: boolean }) => (
   <button type="button" className="kz-x" onClick={onClick} aria-label={label} title={`${label} (Esc)`} data-testid={testId} {...(cancel ? { 'data-pad-cancel': true } : {})}><i aria-hidden="true"/></button>

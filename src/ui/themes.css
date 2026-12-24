@@ -13,7 +13,7 @@
 [data-game="hub"] :is(.kq-info h3),
 [data-game="rush"] :is(.hs-name h3, .nx-gate-label b, .lz-dest, .rx-title, .rx-score-num, .mode-heading, .hud-clock > b, .ms-copy h3, .asx-text h3, .b29-cta > b, .lv-name, .pg-marks b),
 [data-game="tactics"] :is(.tb-enc b, .tb-cmd b, .tb-note header b, .tx-cutin .words, .tx-cutin .words b, .tx-stamp b, .tx-title-btn b),
-[data-game="legends"] :is(.lg-announce b, .lgh-txt b) { font-family: var(--kz-font-title); }
+[data-game="legends"] .lg-announce b { font-family: var(--kz-font-title); }
 /* card names only once the card is big enough to read them; Legends numbers stay in Barlow, whose 1 cannot be taken for an I */
 @container (min-width: 140px) { [data-game="legends"] .lg-name { font-family: var(--kz-font-title); } }
 [data-game="rush"] .nx-group h2 { font-family: var(--kz-font); }

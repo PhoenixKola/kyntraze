@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CLOCK_DEFAULT, type EndReason } from '../net/protocol';
 import type { OnlineSession } from '../net/session';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
+import { Verdict } from './Verdict';
 
 const REASON: Record<EndReason, { won: string; lost: string; draw: string }> = {
   core: { won: 'The enemy Core is broken.', lost: 'Your Core is broken.', draw: 'Both Cores broke at once.' },
@@ -76,18 +77,37 @@ export function OnlineBar({ ctl, session }: { ctl: DuelController; session: Onli
 }
 
 /** The online result: what happened and how, then a rematch, a new deck or leaving. A friendly duel is unranked and pays nothing. */
-export function OnlineResult({ ctl, session, onTable, onLeave }: { ctl: DuelController; session: OnlineSession; onTable: () => void; onLeave: () => void }) {
+export function OnlineResult({ ctl, session, hero, onTable, onLeave }: { ctl: DuelController; session: OnlineSession; hero: string; onTable: () => void; onLeave: () => void }) {
   const end = ctl.endInfo ?? (ctl.view.outcome ? { winner: ctl.view.outcome.winner, reason: ctl.view.outcome.reason } : null); if (!end) return null;
   const won = end.winner === null ? null : end.winner === session.net.seat, kind = won === null ? 'draw' : won ? 'won' : 'lost', room = session.net.room, foe = room?.players[room.seat === 0 ? 1 : 0] ?? null, v = ctl.view;
   const waiting = session.rematch, gone = !foe || !foe.connected;
-  return <div className="lg-overlay lg-result online" data-pad-root="" data-testid="lg-result" data-outcome={kind} data-reason={end.reason}><section className="lg-modal" role="dialog" aria-label="Duel result">
-    <h2>{end.reason === 'abandoned' ? 'DUEL CANCELLED' : won === null ? 'DRAW' : won ? 'VICTORY' : 'DEFEAT'}</h2>
-    <p data-testid="lg-ol-why">{REASON[end.reason][kind]}</p>
-    <dl><div><dt>Rounds</dt><dd>{v.round}</dd></div><div><dt>Your Core</dt><dd>{Math.max(0, v.players[YOU].core)}</dd></div><div><dt>{session.foe}</dt><dd>{Math.max(0, v.players[THEM].core)}</dd></div></dl>
-    <p className="small" data-testid="lg-ol-unranked">Friendly duel: unranked, no Echo Shards, nothing added to your collection.</p>
-    {waiting && !gone && <p role="status" className="small" data-testid="lg-ol-waiting">Rematch requested. Waiting for {session.foe}…</p>}
-    {gone && <p role="status" className="small" data-testid="lg-ol-gone">{foe ? `${session.foe} is not connected.` : `${session.foe} left the table.`}</p>}
-    <div className="lg-column"><button type="button" className="lg-btn primary" disabled={waiting || gone} onClick={() => session.askRematch()} data-testid="lg-rematch" data-pad-default autoFocus>{waiting ? 'WAITING…' : 'REMATCH'}</button>
-      <button type="button" className="lg-btn" onClick={onTable} data-testid="lg-change">NEW DECK / TABLE</button><button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-to-title" data-pad-cancel>LEAVE TABLE</button></div>
-  </section></div>;
+  return (
+    <Verdict
+      outcome={kind}
+      label="Duel result"
+      className="online"
+      attrs={{ 'data-reason': end.reason }}
+      hero={hero}
+      title={end.reason === 'abandoned' ? 'Duel cancelled' : won === null ? 'Draw' : won ? 'Victory' : 'Defeat'}
+      line={<span data-testid="lg-ol-why">{REASON[end.reason][kind]}</span>}
+      stats={[['Rounds', v.round], ['Your Core', Math.max(0, v.players[YOU].core)], [`${session.foe}'s Core`, Math.max(0, v.players[THEM].core)]]}
+      actions={
+        <>
+          <button type="button" className="kz-b primary" disabled={waiting || gone} onClick={() => session.askRematch()} data-testid="lg-rematch" data-pad-default autoFocus>
+            {waiting ? 'Waiting…' : 'Rematch'}
+          </button>
+          <button type="button" className="kz-b" onClick={onTable} data-testid="lg-change">
+            Another deck
+          </button>
+          <button type="button" className="kz-b" onClick={onLeave} data-testid="lg-to-title" data-pad-cancel>
+            Leave the table
+          </button>
+        </>
+      }
+    >
+      <p className="quiet" data-testid="lg-ol-unranked">Friendly duel: unranked, no Echo Shards, nothing added to your collection.</p>
+      {waiting && !gone && <p role="status" data-testid="lg-ol-waiting">Rematch requested. Waiting for {session.foe}…</p>}
+      {gone && <p role="status" data-testid="lg-ol-gone">{foe ? `${session.foe} is not connected.` : `${session.foe} left the table.`}</p>}
+    </Verdict>
+  );
 }

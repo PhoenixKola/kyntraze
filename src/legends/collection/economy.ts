@@ -36,8 +36,8 @@ const beyond = (allegiance: string) => { const start = starterOwned(); return CA
 const cap1 = (h: string) => h[0].toUpperCase() + h.slice(1);
 export const MILESTONES: readonly Milestone[] = [
   ...HEROES.flatMap(h => [
-    { id: `first:${h}`, title: `${cap1(h)} · First victory`, text: `Win a duel with a ${cap1(h)} deck.`, progress: (s: LegendsSave) => [s.wins[h], 1] as [number, number], cards: beyond(h).slice(0, 4), shards: 0 },
-    { id: `third:${h}`, title: `${cap1(h)} · Mastery`, text: `Win 3 duels with a ${cap1(h)} deck.`, progress: (s: LegendsSave) => [s.wins[h], 3] as [number, number], cards: beyond(h).slice(4), shards: 0 },
+    { id: `first:${h}`, title: `${cap1(h)} · First victory`, text: `Win a duel with ${h === 'astra' ? 'an' : 'a'} ${cap1(h)} deck.`, progress: (s: LegendsSave) => [s.wins[h], 1] as [number, number], cards: beyond(h).slice(0, 4), shards: 0 },
+    { id: `third:${h}`, title: `${cap1(h)} · Mastery`, text: `Win 3 duels with ${h === 'astra' ? 'an' : 'a'} ${cap1(h)} deck.`, progress: (s: LegendsSave) => [s.wins[h], 3] as [number, number], cards: beyond(h).slice(4), shards: 0 },
     { id: `top:${h}`, title: `${cap1(h)} · Highest form`, text: `Awaken ${cap1(h)} to the highest form in a duel.`, progress: (s: LegendsSave) => [s.tops[h], 1] as [number, number], cards: [], shards: 60 },
   ]),
   { id: 'all_heroes', title: 'Four banners', text: 'Win at least one duel with every hero.', progress: s => [HEROES.filter(h => s.wins[h] > 0).length, 4], cards: beyond('neutral'), shards: 0 },

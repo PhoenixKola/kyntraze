@@ -2,7 +2,6 @@
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { LgClose as ModalX } from './Kit';
 import { CARD, KEYWORDS, isUnitCard } from '../content/cards';
 import { deckById, deckCards } from '../content/decks';
 import { think } from '../ai/brain';
@@ -13,7 +12,9 @@ import { LegendsScene } from '../presentation/LegendsScene';
 import { CARD_H, CARD_W, HAND, MID, SH, SW, cardAt, coreAt, deckAt, fieldAt } from '../presentation/layout';
 import type { Settings } from '../save/save';
 import { CardArt, CardFace, keywordsIn, kindLabel } from './Card';
-import { Chain, Tracker } from './Champions';
+import { Tracker } from './Champions';
+import { Viewer } from './Viewer';
+import { Verdict } from './Verdict';
 import { CoachHint, LessonCoach } from './Coach';
 import { LessonComplete, type LessonEnd } from './Academy';
 import { LegendsOptions, Rules } from './Panels';
@@ -408,7 +409,9 @@ export function DuelScreen({
   const standing = units.find(u => u.owner === YOU && CARD[u.card].kind === 'champion'),
     mine = { hero: standing ? CARD[standing.card].hero! : ctl.deck.heroes[0], stage: standing?.form ?? 0 };
   const seenChamp = useRef<[string | null, string | null]>([null, null]);
-  for (const u of units) if (CARD[u.card].kind === 'champion' && !seenChamp.current[u.owner]) seenChamp.current[u.owner] = u.card;
+  for (const u of units) if (CARD[u.card].kind === 'champion') seenChamp.current[u.owner] = u.def;
+  /** the champion that won, in its last form; before any champion was summoned, the one that leads the deck */
+  const stood = (winner: Side | null) => (winner === THEM ? seenChamp.current[THEM] : null) ?? seenChamp.current[YOU] ?? `${ctl.deck.heroes[0]}_champion`;
   const lanes =
     sel?.kind === 'attack'
       ? sel.ids.map(attacker => ({ attacker, blocker: null as number | null }))
@@ -987,35 +990,16 @@ export function DuelScreen({
           {history && (
             <Dialog
               title="Duel log"
-              sub="Everything that has happened, newest first."
               onClose={() => setHistory(false)}
               closeTestId="lg-history-x"
               testId="lg-history"
             >
-              <ol className="lg-history lgf-hist">
+              <ol className="lg-log">
                 {[...ctl.log].reverse().map((l, i) => {
-                  const n = ctl.log.length - i,
-                    rd = /^Round \d+/i.test(l),
-                    side = /^You\b|^Your\b/.test(l) ? 'you' : /^Opponent|^Their\b/.test(l) ? 'them' : 'sys',
-                    k = /draw/i.test(l)
-                      ? 'draw'
-                      : /attack/i.test(l)
-                        ? 'atk'
-                        : /block/i.test(l)
-                          ? 'blk'
-                          : /pass/i.test(l)
-                            ? 'pass'
-                            : /takes|Core|damage|heal/i.test(l)
-                              ? 'hit'
-                              : /play|summon|cast|equip/i.test(l)
-                                ? 'play'
-                                : 'sys',
-                    g = { draw: '▤', atk: '⚔', blk: '⛨', pass: '»', hit: '✹', play: '◆', sys: '✦' }[k];
+                  const who = /^Round \d+/i.test(l) ? 'round' : /^You\b|^Your\b/.test(l) ? 'you' : /^Opponent|^Their\b/.test(l) ? 'them' : 'sys';
                   return (
-                    <li key={n} className={`${rd ? 'round' : side} ${k}`}>
-                      {!rd && <i aria-hidden="true">{g}</i>}
-                      <span>{l}</span>
-                      <em>#{n}</em>
+                    <li key={ctl.log.length - i} className={`${who} ${who !== 'round' && /takes|damage/i.test(l) ? 'hit' : ''}`}>
+                      {l}
                     </li>
                   );
                 })}
@@ -1093,10 +1077,10 @@ export function DuelScreen({
           )}
           {view.phase === 'mulligan' && !me.mulliganed && (
             <div className="lg-overlay lg-mulligan" data-pad-root="" data-testid="lg-mulligan">
-              <section className="lg-modal" role="dialog" aria-label="Opening hand">
-                <h2>YOUR OPENING HAND</h2>
+              <section className="lm-hand" role="dialog" aria-label="Opening hand">
+                <h2>Your opening hand</h2>
                 {ctl.options.showcase && (
-                  <p className="small" data-testid="lg-showcase-note">
+                  <p data-testid="lg-showcase-note">
                     Showcase duel: full energy, champion and familiar in hand, and no awakening conditions. It is not added to your record.
                   </p>
                 )}
@@ -1115,14 +1099,14 @@ export function DuelScreen({
                         data-testid={`lg-open-${c.card}`}
                       >
                         <CardFace card={c.card} className="opening" />
-                        <em>{out ? 'REPLACE' : 'KEEP'}</em>
+                        <em>{out ? 'Replace' : 'Keep'}</em>
                       </button>
                     );
                   })}
                 </div>
                 <button
                   type="button"
-                  className="lg-btn primary"
+                  className="kz-b primary"
                   disabled={!act}
                   onClick={() => {
                     ctl.act({ type: 'mulligan', side: YOU, cards: swap });
@@ -1131,25 +1115,19 @@ export function DuelScreen({
                   data-testid="lg-mulligan-ok"
                   data-pad-default
                 >
-                  {swap.length ? `REPLACE ${swap.length}` : 'KEEP ALL'}
+                  {swap.length ? `Replace ${swap.length}` : 'Keep all'}
                 </button>
               </section>
             </div>
           )}
           {chain && !ctl.over && (
-            <div className="lg-overlay" data-pad-root="" data-testid="lg-chain-modal">
-              <section className="lg-modal chain" role="dialog" aria-label="Champion chain">
-                <ModalX onClose={() => setChain(null)} testId="lg-chain-x" />
-                <h2>{chain.side === YOU ? 'YOUR CHAMPION' : 'ENEMY CHAMPION'}</h2>
-                <Chain
-                  hero={chain.hero}
-                  unit={units.find(x => x.owner === chain.side && CARD[x.card].kind === 'champion' && CARD[x.card].hero === chain.hero)}
-                />
-                <button type="button" className="lg-btn primary" onClick={() => setChain(null)} data-pad-default data-pad-cancel>
-                  BACK TO THE TABLE
-                </button>
-              </section>
-            </div>
+            <Viewer
+              id={`${chain.hero}_champion`}
+              onClose={() => setChain(null)}
+              unit={units.find(x => x.owner === chain.side && CARD[x.card].kind === 'champion' && CARD[x.card].hero === chain.hero)}
+              testId="lg-chain-modal"
+              closeTestId="lg-chain-x"
+            />
           )}
           {menu === 'pause' && !ctl.over && (
             <PauseMenu
@@ -1218,89 +1196,54 @@ export function DuelScreen({
             </Dialog>
           )}
           {ctl.run?.finished && lesson && <LessonComplete run={ctl.run} end={lesson} />}
-          {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure} />}
-          {ctl.over && online && <OnlineResult ctl={ctl} session={online.session} onTable={online.onTable} onLeave={onLeave} />}
+          {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure} hero={stood(view.outcome.winner)} />}
+          {ctl.over && online && <OnlineResult ctl={ctl} session={online.session} onTable={online.onTable} onLeave={onLeave} hero={stood(ctl.endInfo?.winner === undefined ? (view.outcome?.winner ?? null) : ctl.endInfo.winner === online.session.net.seat ? YOU : ctl.endInfo.winner === null ? null : THEM)} />}
           {ctl.over && !ctl.run && !adventure && !online && view.outcome && (
-            <div
-              className="lg-overlay lg-result"
-              data-pad-root=""
-              data-testid="lg-result"
-              data-outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}
+            <Verdict
+              outcome={view.outcome.winner === null ? 'draw' : view.outcome.winner === YOU ? 'won' : 'lost'}
+              label="Duel result"
+              title={view.outcome.winner === null ? 'Draw' : view.outcome.winner === YOU ? 'Victory' : 'Defeat'}
+              hero={stood(view.outcome.winner)}
+              line={
+                {
+                  core:
+                    view.outcome.winner === null
+                      ? 'Both Cores broke at once.'
+                      : view.outcome.winner === YOU
+                        ? 'The enemy Core is broken.'
+                        : 'Your Core is broken.',
+                  deckout:
+                    view.outcome.winner === null
+                      ? 'Both decks ran out.'
+                      : view.outcome.winner === YOU
+                        ? 'The opponent had no card left to draw.'
+                        : 'You had no card left to draw.',
+                  concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.',
+                  rounds: `Round ${RULES.rounds} ended with both Cores standing.`,
+                }[view.outcome.reason]
+              }
+              stats={[
+                ['Rounds', view.round],
+                ['Your Core', Math.max(0, view.players[YOU].core)],
+                ['Enemy Core', Math.max(0, view.players[THEM].core)],
+              ]}
+              rewards={ctl.rewards}
+              actions={
+                <>
+                  <button type="button" className="kz-b primary" onClick={onRematch} data-testid="lg-rematch" data-pad-default autoFocus>
+                    Duel again
+                  </button>
+                  <button type="button" className="kz-b" onClick={onChangeDeck} data-testid="lg-change">
+                    Change deck
+                  </button>
+                  <button type="button" className="kz-b" onClick={onLeave} data-testid="lg-to-title" data-pad-cancel>
+                    Leave
+                  </button>
+                </>
+              }
             >
-              <section className="lg-modal" role="dialog" aria-label="Duel result">
-                <div className="lg-faceoff">
-                  {([YOU, THEM] as Side[])
-                    .map(s => {
-                      const c = seenChamp.current[s],
-                        w = view.outcome!.winner;
-                      return c ? (
-                        <div key={s} aria-hidden="true" className={`lg-fo ${s === YOU ? 'you' : 'them'} ${w === null ? 'even' : w === s ? 'win' : 'lose'}`}>
-                          <CardFace card={c} />
-                          <small>{s === YOU ? 'YOU' : 'OPPONENT'}</small>
-                        </div>
-                      ) : (
-                        <div key={s} aria-hidden="true" className="lg-fo empty" />
-                      );
-                    })
-                    .flatMap((el, i) =>
-                      i === 0 ? [el, <h2 key="v">{view.outcome!.winner === null ? 'DRAW' : view.outcome!.winner === YOU ? 'VICTORY' : 'DEFEAT'}</h2>] : [el],
-                    )}
-                </div>
-                <p>
-                  {
-                    {
-                      core:
-                        view.outcome.winner === null
-                          ? 'Both Cores broke at once.'
-                          : view.outcome.winner === YOU
-                            ? 'The enemy Core is broken.'
-                            : 'Your Core is broken.',
-                      deckout:
-                        view.outcome.winner === null
-                          ? 'Both decks ran out.'
-                          : view.outcome.winner === YOU
-                            ? 'The opponent had no card left to draw.'
-                            : 'You had no card left to draw.',
-                      concede: view.outcome.winner === YOU ? 'The opponent conceded.' : 'You conceded.',
-                      rounds: `Round ${RULES.rounds} ended with both Cores standing.`,
-                    }[view.outcome.reason]
-                  }
-                </p>
-                <dl>
-                  <div>
-                    <dt>Rounds</dt>
-                    <dd>{view.round}</dd>
-                  </div>
-                  <div>
-                    <dt>Your Core</dt>
-                    <dd>{Math.max(0, view.players[YOU].core)}</dd>
-                  </div>
-                  <div>
-                    <dt>Enemy Core</dt>
-                    <dd>{Math.max(0, view.players[THEM].core)}</dd>
-                  </div>
-                </dl>
-                {ctl.rewards.length > 0 && (
-                  <ul className="lg-rewards" data-testid="lg-rewards">
-                    {ctl.rewards.map(r => (
-                      <li key={r}>{r}</li>
-                    ))}
-                  </ul>
-                )}
-                {ctl.options.practice && <p className="small">Practice duel: no rewards.</p>}
-                <div className="lg-column">
-                  <button type="button" className="lg-btn primary" onClick={onRematch} data-testid="lg-rematch" data-pad-default autoFocus>
-                    DUEL AGAIN
-                  </button>
-                  <button type="button" className="lg-btn" onClick={onChangeDeck} data-testid="lg-change">
-                    CHANGE DECK
-                  </button>
-                  <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-to-title" data-pad-cancel>
-                    LEGENDS TITLE
-                  </button>
-                </div>
-              </section>
-            </div>
+              {ctl.options.practice && <p className="quiet">Practice duel: no rewards.</p>}
+            </Verdict>
           )}
         </div>
       </div>

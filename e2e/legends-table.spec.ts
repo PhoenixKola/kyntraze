@@ -5,6 +5,7 @@ async function table(page: Page, w = 1280, h = 720) {
   await page.setViewportSize({ width: w, height: h }); await page.goto('/?seed=31&unlock=all&qa=1');
   await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await page.getByTestId('lg-deck-kai').click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 60000 }); await page.getByTestId('lg-mulligan-ok').click(); await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 120000 });
+  await page.mouse.move(w / 2, 2);   // off the hand: a card under the pointer opens its reading view
 }
 const load = (page: Page, over: { hand: string[]; mine?: (string | null)[]; foes?: (string | null)[]; block?: boolean }) => page.evaluate(o => {
   const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl, s = structuredClone(c.state); let iid = s.nextId + 50;

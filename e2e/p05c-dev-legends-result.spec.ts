@@ -25,7 +25,7 @@ for (const [w, h] of [[1280, 720], [960, 540]] as const) {
     }
     if (!(await page.getByTestId('lg-result').count())) { await page.getByTestId('lg-menu').click(); await page.getByTestId('lg-concede').click(); await page.getByTestId('lg-concede').click(); }
     await expect(page.getByTestId('lg-result')).toBeVisible(); await page.waitForTimeout(1200); await page.screenshot({ path: `${dir}/result.png` });
-    const cards = await page.locator('.lg-faceoff .lg-fo:not(.empty)').count();
+    const cards = await page.locator('[data-testid=lg-result] h1, [data-testid=lg-result] h2').count();
     report(`c5-result-${w}.json`, { champs, cards, outcome: await page.getByTestId('lg-result').getAttribute('data-outcome'), errs });
     expect(errs).toEqual([]);
   });

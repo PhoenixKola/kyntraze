@@ -421,7 +421,7 @@ export class DuelController {
           };
         else if (e.type === 'phase') this.cue = { key: ++this.keys, kind: 'phase', title: e.name, text: e.text, boss: this.options.adventure.pve.boss };
         else if (e.type === 'outcome' && e.outcome.winner === YOU)
-          this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name.toUpperCase(), text: '', boss: this.options.adventure.pve.boss };
+          this.cue = { key: ++this.keys, kind: 'finish', title: this.options.adventure.name, text: '', boss: this.options.adventure.pve.boss };
       }
       if (e.type === 'resolve' || e.type === 'summon' || e.type === 'equip' || e.type === 'field' || e.type === 'round' || e.type === 'pass')
         this.reveal = null;

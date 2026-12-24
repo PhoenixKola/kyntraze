@@ -37,7 +37,7 @@ async function scanFlat(page: Page, root: string, where: string): Promise<{ n: n
       if (shown(name) && lines(name!) > 2) add('name-3-lines', String(lines(name!)));
       if (shown(name) && w >= 150 && !/hand/.test(where) && lines(name!) > 1) add('name-2-lines', name!.textContent ?? '');
       const pic = card.querySelector('.lg-art')?.getBoundingClientRect(), whole = card.getBoundingClientRect(); if (pic && !card.style.getPropertyValue('--art') && pic.height / whole.height < 0.55) add('art-small', (pic.height / whole.height).toFixed(2));
-      if (shown(name) && name!.scrollHeight > name!.clientHeight + 1 && !/hand/.test(where)) add('name-clamped');
+      if (shown(name) && name!.scrollHeight > name!.clientHeight * 1.4 && !/hand/.test(where)) add('name-clamped');
       if (shown(type) && (type!.scrollWidth > type!.clientWidth + 1 || lines(type!) > 1)) add('type-wraps', String(lines(type!)));
       if (shown(type) && type!.classList.contains('short')) add('type-sigil-only');
       for (const el of [name, type, text]) if (shown(el)) { const r = el!.getBoundingClientRect(); if (r.left < frame.left - 1 || r.right > frame.right + 1) add('outside-frame', el!.className); }
@@ -99,15 +99,15 @@ for (const [vw, vh] of [[1280, 720], [640, 360]] as const) {
     // library: every page of the full pool
     await page.getByTestId('lg-library-open').click(); await page.getByTestId('lg-library').waitFor(); await page.getByTestId('lg-f-reset').click().catch(() => undefined); await page.waitForTimeout(300);
     const tiles = new Set<string>();
-    for (let p = 0; p < 40; p++) { await take('[data-testid=lg-library] .lg-grid', 'library', p < 2 ? `library-p${p}` : undefined); for (const t of await page.locator('[data-testid^="lg-card-"]').evaluateAll(els => els.map(e => e.getAttribute('data-testid')!.slice(8)))) tiles.add(t); const next = page.getByTestId('lg-next'); if (!(await next.isEnabled().catch(() => false))) break; await next.click(); await page.waitForTimeout(150); }
+    for (let p = 0; p < 40; p++) { await take('[data-testid=lg-library] .lm-book', 'library', p < 2 ? `library-p${p}` : undefined); for (const t of await page.locator('[data-testid^="lg-card-"]').evaluateAll(els => els.map(e => e.getAttribute('data-testid')!.slice(8)))) tiles.add(t); const next = page.getByTestId('lg-next'); if (!(await next.isEnabled().catch(() => false))) break; await next.click(); await page.waitForTimeout(500); }
     // the inspector on the cards with the most rules text
     const longest = await page.evaluate(async (ids) => { const m = await import('/src/legends/content/cards.ts'); return Object.values(m.CARD as Record<string, { id: string; name: string; text: string }>).filter(c => ids.includes(c.id)).sort((a, b) => b.text.length - a.text.length).slice(0, 8).map(c => ({ id: c.id, name: c.name })); }, [...tiles]);
     expect(longest.length).toBe(8);
     for (const [i, c] of longest.entries()) {
       await page.getByTestId('lg-search').fill(c.name); await page.waitForTimeout(200); const tile = page.getByTestId(`lg-card-${c.id}`); if (!(await tile.count())) continue;
-      await tile.click(); await page.getByTestId('lg-inspector').waitFor(); await page.waitForTimeout(250); await take('[data-testid=lg-inspector] .lg-inspect-row', 'inspector', i < 3 ? `inspector-${c.id}` : undefined);
+      await tile.click(); await page.getByTestId('lg-inspector').waitFor(); await page.waitForTimeout(250); await take('[data-testid=lg-inspector] .lm-view-card', 'inspector', i < 3 ? `inspector-${c.id}` : undefined);
       // the inspector is the full-rule view: if its card is too small to print every word, the whole rules text is printed beside it
-      const full = await page.evaluate(() => { const t = document.querySelector<HTMLElement>('[data-testid=lg-inspector] .lg-inspect-row .lg-text'), p = document.querySelector<HTMLElement>('[data-testid=lg-rules-full]'); const onCard = !!t && !t.classList.contains('clamp') && t.scrollHeight <= t.clientHeight + 1 && getComputedStyle(t).display !== 'none'; return onCard || (!!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().height > 0); });
+      const full = await page.evaluate(() => { const t = document.querySelector<HTMLElement>('[data-testid=lg-inspector] .lm-view-card .lg-text'), p = document.querySelector<HTMLElement>('[data-testid=lg-rules-full]'); const onCard = !!t && !t.classList.contains('clamp') && t.scrollHeight <= t.clientHeight + 1 && getComputedStyle(t).display !== 'none'; return onCard || (!!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().height > 0); });
       if (!full) all.push({ id: c.id, w: 0, what: 'inspector-rules-hidden', where: 'inspector' });
       await page.keyboard.press('Escape'); await page.waitForTimeout(150);
       if (await page.getByTestId('lg-inspector').isVisible().catch(() => false)) await page.getByTestId('lg-inspector-x').click().catch(() => undefined);

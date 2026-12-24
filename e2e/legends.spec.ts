@@ -73,7 +73,7 @@ test('the title shows all four champion chains with their conditions', async ({ 
   const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/?legacy=1'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-champions-open').click();
   for (const [hero, forms] of [['kai', 3], ['ren', 2], ['sora', 2], ['vex', 2]] as const) {
-    await page.getByTestId(`lg-tab-${hero}`).click(); await expect(page.getByTestId(`lg-chain-${hero}`).locator('section')).toHaveCount(forms + 3); await expect(page.getByTestId(`lg-chain-${hero}_od`)).toBeVisible();
+    await page.getByTestId(`lg-tab-${hero}`).click(); await expect(page.getByTestId(`lg-chain-${hero}`).getByRole('radio')).toHaveCount(forms + 3); await expect(page.getByTestId(`lg-chain-${hero}_od`)).toBeVisible();
     await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/b45/chain-${hero}.png` });
   }
   expect(errors).toEqual([]);
@@ -81,7 +81,7 @@ test('the title shows all four champion chains with their conditions', async ({ 
 
 test('a mixed deck can be chosen and starts a duel with its art', async ({ page }) => {
   const errors = watch(page); await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lg-deck')).toHaveCount(5); // five champion starters since B66 (Astra)
+  await page.goto('/?seed=31'); await page.getByTestId('legends-button').click(); await page.getByTestId('lg-duel-open').click(); await expect(page.locator('.lm-box.pick')).toHaveCount(5); // five champion starters since B66 (Astra)
   await page.getByTestId('lg-dtab-mixed').click(); await page.getByTestId('lg-deck-solar_ash').scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: `${SHOTS}/b46-decks.png` }); await page.getByTestId('lg-practice').check(); await page.getByTestId('lg-deck-solar_ash').click(); await page.getByTestId('lg-start').click();
   await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.screenshot({ path: `${SHOTS}/b46-opening.png` }); await page.getByTestId('lg-mulligan-ok').click(); await ready(page);
   await expect(page.locator('.lg-art.pending')).toHaveCount(0); expect(errors).toEqual([]);

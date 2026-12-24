@@ -40,12 +40,12 @@ test('academy: skip, wrong answers, full walkthrough, one-time reward, replay, a
   await page.getByTestId('lg-academy-open').click(); await expect(page.getByTestId('lg-academy')).toBeVisible();
   await expect(page.locator('[data-testid^="lg-lesson-card-"]')).toHaveCount(8); await expect(page.getByTestId('lg-graduation-card')).toBeVisible(); await page.screenshot({ path: `${SHOTS}/e2e-academy.png` });
   // skip lesson 1: not marked complete, nothing paid
-  await page.getByTestId('lg-lesson-start-opening').click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('lg-lesson-card-opening').click(); await page.getByTestId('lg-lesson-start-opening').click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 });
   await page.getByTestId('lg-coach-skip').click(); await expect(page.getByTestId('lg-lesson-done')).toHaveAttribute('data-skipped', '1'); await expect(page.getByTestId('lg-lesson-rewards')).toHaveCount(0);
   let s = await save(page); expect(s.academy.done).toEqual([]); expect(s.shards).toBe(100);
   // leave back to the academy, then play lesson 1 through, answering the first option each time
   await page.getByTestId('lg-lesson-academy').click(); await expect(page.getByTestId('lg-academy')).toBeVisible();
-  await page.getByTestId('lg-lesson-start-opening').click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 });
+  await page.getByTestId('lg-lesson-card-opening').click(); await page.getByTestId('lg-lesson-start-opening').click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 });
   await lesson(page); await expect(page.getByTestId('lg-lesson-rewards')).toContainText('+10'); await page.screenshot({ path: `${SHOTS}/e2e-complete.png` });
   s = await save(page); expect(s.academy.done).toEqual(['opening']); expect(s.shards).toBe(110); expect(s.record).toEqual({ wins: 0, losses: 0, draws: 0 });
   // replaying the lesson never pays again and never changes the duel record
@@ -56,7 +56,7 @@ test('academy: skip, wrong answers, full walkthrough, one-time reward, replay, a
   await page.getByTestId('lg-lesson-next').click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 });
   const wrong = await lesson(page, { wrongFirst: true }); await expect(page.getByTestId('lg-lesson-done')).toBeVisible();
   s = await save(page); expect(s.academy.done).toEqual(['opening', 'turns']); expect(s.shards).toBe(120); expect(s.academy.mistakes.turns).toBeGreaterThanOrEqual(wrong > 0 ? 1 : 0);
-  await page.getByTestId('lg-lesson-academy').click(); await expect(page.getByTestId('lg-lesson-card-opening')).toContainText(/PERFECT|DONE/);
+  await page.getByTestId('lg-lesson-academy').click(); await expect(page.getByTestId('lg-lesson-card-opening')).toContainText(/Perfect|Done/);
   // Rush and Tactics are untouched
   expect(await page.evaluate(() => [localStorage.getItem('kyntraze-b00-v1'), localStorage.getItem('kyntraze-tactics-v1')])).toEqual(['rush-bytes', 'tactics-bytes']);
   expect(errors).toEqual([]);
@@ -67,12 +67,12 @@ test('academy: all eight lessons can be completed, then the graduation duel is a
   await seed(page); await hub(page); await page.getByTestId('lg-academy-open').click();
   const ids = ['opening', 'turns', 'attack', 'blocks', 'stack', 'cards', 'awaken', 'fusion'];
   for (const id of ids) {
-    await page.getByTestId(`lg-lesson-start-${id}`).click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 }); await lesson(page); await expect(page.getByTestId('lg-lesson-summary')).toBeVisible();
+    await page.getByTestId(`lg-lesson-card-${id}`).click(); await page.getByTestId(`lg-lesson-start-${id}`).click(); await expect(page.getByTestId('lg-coach')).toBeVisible({ timeout: 30000 }); await lesson(page); await expect(page.getByTestId('lg-lesson-summary')).toBeVisible();
     await page.getByTestId('lg-lesson-academy').click(); await expect(page.getByTestId('lg-academy')).toBeVisible();
   }
   let s = await save(page); expect(s.academy.done).toEqual(ids); expect(s.shards).toBe(100 + 10 * 8); expect(s.record).toEqual({ wins: 0, losses: 0, draws: 0 });
   // graduation: no coach panel, no hint line, even with hints enabled; conceding does not graduate
-  await page.getByTestId('lg-graduation-start').click(); await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click();
+  await page.getByTestId('lg-graduation-card').click(); await page.getByTestId('lg-graduation-start').click(); await expect(page.getByTestId('lg-mulligan-ok')).toBeEnabled({ timeout: 30000 }); await page.getByTestId('lg-mulligan-ok').click();
   await page.waitForSelector('[data-testid="lg-duel"][data-ready="1"]', { timeout: 60000 }); await expect(page.getByTestId('lg-coach')).toHaveCount(0); await expect(page.getByTestId('lg-coach-line')).toHaveCount(0);
   await page.getByTestId('lg-menu').click(); await page.getByTestId('lg-concede').click(); await page.getByTestId('lg-concede').click().catch(() => undefined);
   await expect(page.getByTestId('lg-result')).toBeVisible({ timeout: 30000 }); s = await save(page); expect(s.academy.graduated).toBe(false); expect(s.settings.coach).toBe(true);
@@ -116,7 +116,7 @@ test('the options carry difficulty and hints, and the older Legends screens stil
   test.setTimeout(120000); const errors = watch(page); await seed(page); await hub(page);
   await page.getByTestId('lg-options-open').click(); await expect(page.getByTestId('lg-opt-tier')).toBeVisible(); await expect(page.getByTestId('lg-opt-coach')).toBeChecked(); await page.getByTestId('lg-opt-coach').uncheck();
   expect((await save(page)).settings.coach).toBe(false); await page.getByTestId('lg-panel-done').click();
-  for (const open of ['lg-rules-open', 'lg-champions-open']) { await page.getByTestId(open).click(); await page.getByTestId('lg-panel-done').click(); }
+  for (const open of ['lg-rules-open', 'lg-champions-open']) { await page.getByTestId(open).click(); await page.getByTestId('lg-panel-x').click(); }
   await page.getByTestId('lg-library-open').click(); await expect(page.getByTestId('lg-library')).toBeVisible(); await page.getByTestId('lg-library-back').click(); await expect(page.getByTestId('lg-title')).toBeVisible();
   expect(errors).toEqual([]);
 });
