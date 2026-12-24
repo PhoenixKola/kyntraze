@@ -7,7 +7,7 @@ import { MOVE } from '../content/moves';
 import { completionPct, hasFlag, questState, zoneOpen, chapterOf } from '../core/session';
 import { dexCounts, type Journal } from '../core/progress';
 import { AFFINITIES } from '../core/types';
-import { AFF_NAME, AffChip, AffIcon, Btn, CreatureImg, Icon, bArt } from './kit';
+import { AFF_NAME, AffChip, AffIcon, Btn, CreatureImg, Icon, Painting, bArt } from './kit';
 import { statsFor } from '../core/stats';
 
 type Tab = 'species' | 'quests' | 'atlas' | 'milestones';
@@ -18,6 +18,7 @@ export function JournalScreen({ journal, tab: t0 = 'species', onClose }: { journ
   const cnt = dexCounts(journal), done = QUESTS.filter(q => questState(journal, q.id) === 'done').length, ms = journal.milestones.length;
   const tabs: [Tab, string, string][] = [['species', 'Species', `${cnt.owned}/${cnt.total}`], ['quests', 'Quests', `${done}/${QUESTS.length}`], ['atlas', 'Realm Atlas', `${ZONE_INFO.filter(z => zoneOpen(journal, z.id).open).length}/${ZONE_INFO.length}`], ['milestones', 'Milestones', `${ms}/${MILESTONES.length}`]];
   return <main className="bs-journal bj" data-testid="bs-journal">
+    <img className="bj-room" src={bArt('key/title.webp')} alt="" draggable={false}/>
     <header className="bj-head">
       <div className="bj-title"><span className="bj-seal"><Icon n="book" size={26}/></span><span><small>Keeper {journal.keeper.name}</small><h2>Field Journal</h2></span></div>
       <div className="bj-stats"><Ring pct={(cnt.seen / cnt.total) * 100} value={`${cnt.seen}`} label="Seen"/><Ring pct={(cnt.owned / cnt.total) * 100} value={`${cnt.owned}`} label="Bound"/><Ring pct={completionPct(journal)} value={`${completionPct(journal)}%`} label="Journey"/></div>
@@ -101,7 +102,7 @@ function Species({ journal, sel, setSel, filter, setFilter, only, setOnly }: { j
       <section className={`bj-card bj-detail aff-${sp.aff}`}>
         <div className="bj-hero">
           <div className={`bj-portrait aff-${sp.aff}`}>
-            <CreatureImg id={sel} className="big" silhouette={!seen} scale />
+            <Painting key={sel} id={sel} hidden={!seen} />
           </div>
           <div className="bj-hero-t">
             <small>{seen ? `No. ${String(SPECIES.findIndex(x => x.id === sel) + 1).padStart(2, '0')}` : 'Undiscovered'}</small>
@@ -311,6 +312,7 @@ export function Records({ journal, onClose }: { journal: Journal; onClose: () =>
     { t: 'Adventure', rows: [['Journey', `${completionPct(journal)}%`, 'Share of the story and world complete'], ['Time played', `${Math.floor(mins / 60)}h ${mins % 60}m`, 'Across this journal'], ['Steps walked', Math.round(r.steps / 40).toLocaleString(), 'Through every realm']] },
     { t: 'Battles', rows: [['Battles', r.battles, 'Fought in total'], ['Victories', r.wins, 'Won'], ['Turns fought', r.turns, 'Across every battle'], ['Faints', r.faints, 'Creatures that fell'], ['Duels won / lost', `${r.duelWins} / ${r.duelLosses}`, 'Against other keepers']] },
     { t: 'Collection', rows: [['Species bound', `${Object.keys(journal.owned).length}/${SPECIES.length}`, 'In the Field Journal'], ['Creatures bound', r.binds, 'Bindings made'], ['Evolutions', r.evolutions, 'Forms awakened']] }];
-  return <main className="bs-records bj" data-testid="bs-records-screen"><header className="bj-head"><div className="bj-title"><span className="bj-seal"><Icon n="scroll" size={26}/></span><span><small>Keeper {journal.keeper.name}</small><h2>Records</h2></span></div><Btn v="quiet" onClick={onClose} data-pad-cancel data-testid="records-close">Close</Btn></header>
+  return <main className="bs-records bj" data-testid="bs-records-screen"><img className="bj-room" src={bArt('key/title.webp')} alt="" draggable={false}/>
+    <header className="bj-head"><div className="bj-title"><span className="bj-seal"><Icon n="scroll" size={26}/></span><span><small>Keeper {journal.keeper.name}</small><h2>Records</h2></span></div><Btn v="quiet" onClick={onClose} data-pad-cancel data-testid="records-close">Close</Btn></header>
     <div className="bj-body bj-rec">{groups.map(g => <section key={g.t} className="bj-card"><header className="bj-card-h"><h3>{g.t}</h3></header><div className="bj-tiles">{g.rows.map(([k, v, h]) => <div key={k} className="bj-tile"><small>{k}</small><b>{v}</b><span>{h}</span></div>)}</div></section>)}</div></main>;
 }

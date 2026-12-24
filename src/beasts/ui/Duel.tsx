@@ -7,7 +7,7 @@ import { BeastsNet, Mailbox, checkServer, remember, savedName, savedServer } fro
 import { DUEL_LEVEL } from '../core/stats';
 import { defaultMoves, duelSpecies, fightersFor, teamProblem, type TeamEntry } from '../net/protocol';
 import { hash32 } from '../core/rng';
-import { AffChip, Btn, CreatureImg, Icon, MenuBtn, Modal, Panel } from './kit';
+import { AffChip, Btn, CreatureImg, Icon, MenuBtn, Modal, Panel, bArt } from './kit';
 import { Battle, type BattleNet } from './Battle';
 
 const PRESET: string[] = ['cinderling', 'dewfin', 'mossprig', 'zephyrlet'];
@@ -139,6 +139,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
 
   return (
     <main className="bs-duel" data-testid="bs-duel">
+      <img className="bj-room" src={bArt('key/title.webp')} alt="" draggable={false} />
       <header className="bj-head">
         <div className="bj-title">
           <span className="bj-seal">

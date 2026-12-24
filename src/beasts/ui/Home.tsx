@@ -85,7 +85,6 @@ export function Home({ journal, unlockAll, onContinue, onNew, onDuel, onRecords,
           <Icon n="back" size={16} /> {exitLabel}
         </button>
       </div>
-      <footer className="bs-home-foot">A creature-collection adventure · single-player · no online required · no purchases</footer>
     </main>
   );
 }

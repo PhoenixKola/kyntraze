@@ -85,3 +85,7 @@ docs/**/*-review/
 
 /art/convergence/units/*.png
 /art/convergence/panels/*.png
+
+/art/beasts/reveal/*.png
+/art/beasts/reveal/ref/
+/art/beasts/ui7/*.png

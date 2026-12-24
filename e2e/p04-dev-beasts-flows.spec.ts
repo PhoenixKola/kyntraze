@@ -137,7 +137,9 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
   await page.reload(); await enter(page); await page.getByTestId('bs-continue').click();
   await expect(page.getByTestId('bs-arrive')).toBeVisible({ timeout: 5000 }); await expect(page.getByTestId('bs-arrive')).toContainText(/Haven/); await page.waitForTimeout(900); await shot('arrive');
   await expect(page.getByTestId('bs-arrive')).toHaveCount(0, { timeout: 6000 }); await settle(page); await shot('world');
-  const mapAt = async (p: P) => { const b = (await page.locator('.bs-map').boundingBox())!; return { x: b.x + (p.x / 1536) * b.width, y: b.y + (p.y / 1024) * b.height }; };
+  // the map is larger than the screen and travels with the keeper: a far place is reached by clicking its edge of the screen, then again
+  const view = page.viewportSize()!, inside = (v: number, hi: number) => Math.max(8, Math.min(hi - 8, v));
+  const mapAt = async (p: P) => { const b = (await page.locator('.bs-map').boundingBox())!; return { x: inside(b.x + (p.x / 1536) * b.width, view.width), y: inside(b.y + (p.y / 1024) * b.height, view.height) }; };
   const keeper = async () => ({ x: Number(await page.getByTestId('bs-keeper').getAttribute('data-x')), y: Number(await page.getByTestId('bs-keeper').getAttribute('data-y')) });
   const flee = async () => { for (let k = 0; k < 20 && await page.getByTestId('bs-battle').isVisible().catch(() => false); k++) {
     if (await page.getByTestId('result-continue').isVisible().catch(() => false)) break;
@@ -175,7 +177,7 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
   await expect(page.getByTestId('bs-battle')).toBeVisible(); await page.waitForTimeout(180); await shot('wild-iris'); await page.waitForTimeout(900); await shot('wild-2'); expect(await page.evaluate(() => (window as unknown as { __iris?: number }).__iris)).toBeGreaterThan(0); await flee(); await expect(page.getByTestId('bs-world')).toHaveAttribute('data-zone', 'haven'); await expect(page.getByTestId('bs-arrive')).toHaveCount(0);
   // travel: walk through the first exit into the next area, which announces itself
   const ex = area.exits[0]; const watchYield = () => page.evaluate(() => { const w = window as unknown as { __yield?: boolean }; w.__yield = w.__yield ?? false; const s = document.querySelector('[data-testid=bs-team-strip]'); if (s) new MutationObserver(() => { if (s.classList.contains('yield')) w.__yield = true; }).observe(s, { attributes: true }); });
-  for (let k = 0; k < 15 && await page.getByTestId('bs-world').getAttribute('data-zone') !== ex.to; k++) { await watchYield(); const ep = await mapAt(ex.at); await page.mouse.click(ep.x, ep.y); await Promise.race([page.locator(`[data-testid="bs-world"][data-zone="${ex.to}"]`).waitFor({ timeout: 25000 }), page.getByTestId('bs-battle').waitFor({ timeout: 25000 })]).catch(() => undefined); await wildCheck(); }
+  for (let k = 0; k < 15 && await page.getByTestId('bs-world').getAttribute('data-zone') !== ex.to; k++) { await watchYield(); const ep = await mapAt(ex.at); await page.mouse.click(ep.x, ep.y); await Promise.race([page.locator(`[data-testid="bs-world"][data-zone="${ex.to}"]`).waitFor({ timeout: 8000 }), page.getByTestId('bs-battle').waitFor({ timeout: 8000 })]).catch(() => undefined); await wildCheck(); }
   await expect(page.getByTestId('bs-world')).toHaveAttribute('data-zone', ex.to, { timeout: 30000 }); await expect(page.getByTestId('bs-arrive')).toBeVisible();
   await page.waitForTimeout(250); await shot('travel-veil'); await page.waitForTimeout(700); await shot('travel-arrive');
   await expect(page.getByTestId('bs-arrive')).toHaveCount(0, { timeout: 6000 }); await shot('next-area');

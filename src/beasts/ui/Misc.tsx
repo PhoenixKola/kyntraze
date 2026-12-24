@@ -2,14 +2,13 @@
 import { Num } from '../../ui/Num';
 import { useEffect, useRef, useState } from 'react';
 import { ITEM, ITEMS, SHOP_STOCK } from '../content/items';
+import { MOVE } from '../content/moves';
 import { SPECIES_BY_ID } from '../content/species';
 import { addItem, type Journal, type Options } from '../core/progress';
 import type { Outcome } from '../core/session';
 import { MILESTONES } from '../content/campaign';
-import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, bArt, creatureUrl, nameOf } from './kit';
-import { maxHp } from '../core/stats';
-import { RigCreature } from '../rig/RigCreature';
-import { motionOf } from '../content/motion';
+import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, Painting, bArt, creatureUrl, evoSceneUrl, nameOf, paintingUrl, warmArt } from './kit';
+import { maxHp, statsFor } from '../core/stats';
 import { sfx } from '../presentation/audio';
 import { restoreTeam } from '../core/progress';
 import { frameStyle } from '../../bonds/cosmetic';
@@ -22,19 +21,21 @@ export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void 
   const next = () => { sfx('ui'); if (i + 1 >= lines.length) onDone(); else setI(i + 1); };
   if (!l) return null;
   return <div className="bs-dialogue" ref={ref} tabIndex={-1} role="dialog" aria-label="Conversation" data-testid="bs-dialogue" onClick={next}>
-    {l.portrait && <img className="bs-dlg-portrait" src={bArt(`npc/${l.portrait}.webp`)} alt="" draggable={false} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}/>}
+    {l.portrait && <img className="bs-dlg-portrait" src={SPECIES_BY_ID[l.portrait] ? creatureUrl(l.portrait) : bArt(`npc/${l.portrait}.webp`)} alt="" draggable={false} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}/>}
     {l.mentor && <figure className="bs-dlg-mentor" data-testid="bs-dlg-mentor" data-stage={l.mentor.stage}><span className="bs-dlg-mentor-art" role="img" aria-label={l.mentor.name} style={{ ...frameStyle(l.mentor.url, l.mentor), aspectRatio: `${l.mentor.fw} / ${l.mentor.fh}` }}/><figcaption><b>{l.mentor.name}</b><small>{l.mentor.note}</small></figcaption></figure>}
-    <div className="bs-dlg-box">{l.who && <b className="bs-dlg-who">{l.who}</b>}<p>{l.text}</p><span className="bs-dlg-more" aria-hidden>{i + 1 < lines.length ? '▼' : '✦'}</span></div>
+    <div className={`bs-dlg-box ${l.portrait ? 'said' : ''}`} key={i}>{l.who && <b className="bs-dlg-who">{l.who}</b>}<p>{l.text}</p><span className="bs-dlg-more" aria-hidden>{i + 1 < lines.length ? '▼' : '✦'}</span></div>
   </div>;
 }
 
-export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; title: string; onClose: () => void }) {
+export function BattleResult({ outcome, title, lead, onClose }: { lead?: string; outcome: Outcome; title: string; onClose: () => void }) {
   const levels = outcome.growth.filter(g => g.k === 'level'), learns = outcome.growth.filter(g => g.k === 'learn');
   const v = outcome.blackout ? 'lose' : outcome.fled ? 'flee' : outcome.won ? 'win' : 'lose', head = outcome.blackout ? 'You blacked out' : outcome.fled ? 'You got away' : outcome.won ? 'Victory' : 'Defeat';
   return (
     <Modal
       title={head}
       variant={v}
+      wide
+      art={lead && <Painting id={outcome.bound?.species ?? lead} />}
       kicker={outcome.won ? 'Battle won' : outcome.fled ? 'Escaped' : 'Battle lost'}
       onClose={onClose}
       actions={
@@ -86,15 +87,23 @@ export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; ti
               {levels.map((g, k) =>
                 g.k === 'level' ? (
                   <li key={`l${k}`}>
+                    {uidSpecies[g.uid] && <CreatureImg id={uidSpecies[g.uid]} className="mini" />}
+                    <span>
+                      {nameOfUid(g.uid)} reached <b>Lv {g.level}</b>
+                    </span>
                     <span className="up">▲</span>
-                    {nameOfUid(g.uid)} reached <b>Lv {g.level}</b>
                   </li>
                 ) : null,
               )}
               {learns.map((g, k) =>
                 g.k === 'learn' ? (
                   <li key={`n${k}`}>
-                    <span className="up">✦</span>New technique learned{g.equipped ? '' : ' (kept in the Party screen)'}
+                    {uidSpecies[g.uid] && <CreatureImg id={uidSpecies[g.uid]} className="mini" />}
+                    <span>
+                      {nameOfUid(g.uid)} learned <b>{MOVE[g.move].name}</b>
+                      {g.equipped ? '' : ' (kept in the Party screen)'}
+                    </span>
+                    <span className="up">✦</span>
                   </li>
                 ) : null,
               )}
@@ -114,67 +123,44 @@ export function BattleResult({ outcome, title, onClose }: { outcome: Outcome; ti
     </Modal>
   );
 }
-let uidNames: Record<string, string> = {};
-export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); };
+let uidNames: Record<string, string> = {}, uidSpecies: Record<string, string> = {};
+export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); uidSpecies = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, c.species])); };
 const nameOfUid = (u: string) => uidNames[u] ?? 'A creature';
 
-export function EvolutionScene({ from, to, still, onCommit, onDone }: { from: string; to: string; still?: boolean; onCommit: () => void; onDone: (go: boolean) => void }) {
-  // ask, then a ceremony: the creature gathers light, its outline flickers between the two forms faster and faster, a burst, and the new form stands revealed
-  const [stage, setStage] = useState<'ask' | 'charge' | 'morph' | 'burst' | 'done'>('ask'), timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(t => window.clearTimeout(t)), []);
-  const at = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)); };
+const STATS5 = [['hp', 'Health'], ['pow', 'Power'], ['grd', 'Guard'], ['spi', 'Spirit'], ['spd', 'Speed']] as const;
+export function EvolutionScene({ from, to, level, nick, still, onCommit, onDone }: { from: string; to: string; level: number; nick?: string; still?: boolean; onCommit: () => void; onDone: (go: boolean) => void }) {
+  // ask, then a ceremony: the creature gathers light, its outline flickers between the two forms faster and faster, a burst, and the new form's painting fills the screen
+  const [stage, setStage] = useState<'ask' | 'charge' | 'morph' | 'burst' | 'done'>('ask'), timers = useRef<number[]>([]), over = useRef(false), A = SPECIES_BY_ID[from], B = SPECIES_BY_ID[to], a5 = statsFor(A, level), b5 = statsFor(B, level);
+  useEffect(() => { warmArt([paintingUrl(to), evoSceneUrl(B.aff)]); return () => timers.current.forEach(t => window.clearTimeout(t)); }, [to, B.aff]);
+  const at = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)); }, end = () => { if (over.current) return; over.current = true; onDone(true); };
   const go = () => {
     if (stage !== 'ask') return; onCommit(); sfx('evolve');
-    if (still) { setStage('burst'); at(700, () => setStage('done')); at(2200, () => onDone(true)); return; }
-    setStage('charge'); at(1200, () => setStage('morph')); at(2800, () => { setStage('burst'); sfx('level'); }); at(3200, () => setStage('done')); at(5400, () => onDone(true));
+    if (still) { setStage('burst'); at(500, () => setStage('done')); at(6000, end); return; }
+    setStage('charge'); at(1300, () => setStage('morph')); at(3000, () => { setStage('burst'); sfx('level'); }); at(3420, () => setStage('done')); at(10400, end);
   };
   const showTo = stage === 'burst' || stage === 'done';
   return (
-    <div
-      className={`bs-evo stage-${stage} ${still ? 'still' : ''}`}
-      role="dialog"
-      aria-label="Evolution"
-      data-testid="bs-evo"
-      data-stage={stage}
-      style={{ ['--evo' as string]: AFF_COLOR[SPECIES_BY_ID[to].aff] }}
-    >
-      <div className="bs-evo-rays" />
-      <div className="bs-evo-stage">
-        {!showTo && <CreatureImg id={from} className="evo-from big" />}
-        {stage === 'morph' && <CreatureImg id={to} className="evo-to big" />}
-        {showTo &&
-          (still ? (
-            <CreatureImg id={to} className="evo-new big" />
-          ) : (
-            <RigCreature
-              id={to}
-              url={creatureUrl(to)}
-              alt={SPECIES_BY_ID[to].name}
-              facing="right"
-              className="bs-creature evo-new big"
-              action={stage === 'done' ? 'cast' : 'idle'}
-              motion={motionOf(to, SPECIES_BY_ID[to].family)}
-              still={false}
-            />
-          ))}
-        {stage === 'burst' && (
-          <div className="bs-evo-burst" aria-hidden>
-            <span />
-            <span />
-          </div>
-        )}
+    <div className={`bs-evo stage-${stage} ${still ? 'still' : ''}`} role="dialog" aria-label="Evolution" data-testid="bs-evo" data-stage={stage} style={{ ['--evo' as string]: AFF_COLOR[B.aff] }}>
+      <img className="bs-evo-bg" src={evoSceneUrl(B.aff)} alt="" draggable={false} />
+      <CreatureImg id={to} className="bs-evo-loom" />
+      <div className="bs-evo-stage" aria-hidden>
+        <span className="bs-evo-beam" />
+        {(stage === 'charge' || stage === 'morph') && Array.from({ length: 18 }, (_, i) => <i key={i} style={{ ['--a' as string]: `${i * 20 + (i % 3) * 7}deg`, ['--r' as string]: `${46 + (i % 4) * 9}vh`, animationDelay: `${(i % 6) * 0.13}s` }} />)}
+        {!showTo && <CreatureImg id={from} className="evo-from" />}
+        {stage === 'morph' && <CreatureImg id={to} className="evo-to" />}
       </div>
-      <div className="bs-evo-box">
+      {showTo && (
+        <div className="bs-evo-art">
+          <img src={paintingUrl(to) ?? creatureUrl(to)} alt={B.name} draggable={false} />
+        </div>
+      )}
+      {stage === 'burst' && <div className="bs-evo-flash" aria-hidden />}
+      <div className={`bs-evo-box ${stage === 'done' ? 'fin' : ''}`}>
         {stage === 'ask' ? (
           <>
             <p className="bs-evo-kicker">Evolution</p>
-            <div className="bs-evo-pair" aria-hidden>
-              <CreatureImg id={from} className="mini" />
-              <i />
-              <CreatureImg id={to} className="mini shade" />
-            </div>
-            <h2>{SPECIES_BY_ID[from].name} is ready to evolve</h2>
-            <p>into {SPECIES_BY_ID[to].name}. You can also wait and evolve later from the Party screen.</p>
+            <h2>{nick || A.name} is ready to evolve</h2>
+            <p>Something greater is stirring. You can also wait and evolve later from the Party screen.</p>
             <div className="bs-row-end">
               <Btn onClick={() => onDone(false)} data-testid="evo-wait">
                 Not yet
@@ -184,8 +170,28 @@ export function EvolutionScene({ from, to, still, onCommit, onDone }: { from: st
               </Btn>
             </div>
           </>
+        ) : stage === 'done' ? (
+          <>
+            <p className="bs-evo-kicker">{nick || A.name} became</p>
+            <h2 role="status">{B.name}</h2>
+            <p className="bs-evo-blurb">{B.blurb}</p>
+            <ul className="bs-evo-stats">
+              {STATS5.map(([k, n], i) => (
+                <li key={k} style={{ animationDelay: `${0.5 + i * 0.09}s` }}>
+                  <span>{n}</span>
+                  <b>
+                    <Num value={b5[k]} from={a5[k]} />
+                  </b>
+                  <em>+{b5[k] - a5[k]}</em>
+                </li>
+              ))}
+            </ul>
+            <Btn v="primary" onClick={end} data-pad-default data-testid="evo-close">
+              Continue
+            </Btn>
+          </>
         ) : (
-          <h2 role="status">{stage === 'done' ? `It became ${SPECIES_BY_ID[to].name}!` : `${SPECIES_BY_ID[from].name} is evolving…`}</h2>
+          <h2 role="status">{nick || A.name} is evolving…</h2>
         )}
       </div>
     </div>
@@ -200,7 +206,10 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: 
   return (
     <Modal
       title="Brindle’s Supplies"
+      kicker="Haven market"
+      variant="shop"
       wide
+      art={<img src={bArt('npc/shopkeeper.webp')} alt="" draggable={false} />}
       onClose={onClose}
       actions={
         <>
@@ -258,7 +267,7 @@ export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: 
 
 export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
   const [rested, setRested] = useState(false); const hurt = [...journal.team, ...journal.storage].filter(c => c.hp < maxHp(c)).length;
-  return <Modal title="Haven Sanctuary" onClose={onClose} actions={<Btn onClick={onClose} data-pad-cancel data-testid="sanct-close">Leave</Btn>}>
+  return <Modal title="Haven Sanctuary" kicker="Healer Ysolde" variant="sanct" wide art={<img src={bArt('npc/healer_ysolde.webp')} alt="" draggable={false}/>} onClose={onClose} actions={<Btn onClick={onClose} data-pad-cancel data-testid="sanct-close">Leave</Btn>}>
     <p>Healer Ysolde greets you. “Rest here. Everyone heals, and nobody is ever charged for it.”</p>
     <ul className="bs-sanct-team" aria-label="Team health">{journal.team.map(c => <li key={c.uid} className={c.hp <= 0 ? 'down' : ''}><CreatureImg id={c.species} className="mini"/><b>{nameOf(c)}</b><Bar value={c.hp} max={maxHp(c)} kind="hp" label={`${nameOf(c)} health`}/><small>{c.hp}/{maxHp(c)}</small></li>)}</ul>
     <div className="bs-sanct"><Btn v="primary" onClick={() => { edit(j => { restoreTeam(j); }); sfx('heal'); setRested(true); }} data-pad-default data-testid="sanct-rest">Rest your whole roster<small>{hurt ? `${hurt} ${hurt === 1 ? 'creature needs' : 'creatures need'} healing · ` : ''}Restores health and refreshes Bond treats</small></Btn></div>

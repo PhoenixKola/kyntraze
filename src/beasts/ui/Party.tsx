@@ -3,10 +3,11 @@ import { useMemo, useState } from 'react';
 import type { Creature } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
 import { MOVE } from '../content/moves';
+import { ZONE_BY_ID } from '../content/campaign';
 import { ITEM } from '../content/items';
 import { STORAGE_MAX, TEAM_MAX, addBond, bondTier, canRelease, equipMove, evolutionReady, moveToStorage, moveToTeam, release, shareBerry, swapTeamStorage, type Journal } from '../core/progress';
 import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
-import { AFF_COLOR, AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, nameOf, Panel, type IconId } from './kit';
+import { AFF_COLOR, AffChip, AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { AFFINITIES } from '../core/types';
 import { sfx } from '../presentation/audio';
 
@@ -19,6 +20,7 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
   const all = useMemo(() => [...journal.team, ...journal.storage], [journal]);
   const [sel, setSel] = useState<string>(journal.team[0]?.uid ?? ''), [filter, setFilter] = useState<'all' | (typeof AFFINITIES)[number]>('all'), [confirm, setConfirm] = useState(false), [rename, setRename] = useState(false), [nick, setNick] = useState('');
   const c = all.find(x => x.uid === sel) ?? journal.team[0]; const sp = c ? SPECIES_BY_ID[c.species] : null; const inTeam = !!c && journal.team.some(x => x.uid === c.uid);
+  const art = c ? paintingUrl(c.species) : null;
   const storage = journal.storage.filter(x => filter === 'all' || SPECIES_BY_ID[x.species].aff === filter);
   const slot = (x: Creature | undefined, i: number, team: boolean) =>
     x ? (
@@ -26,6 +28,7 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
         key={x.uid}
         type="button"
         className={`bs-slot ${sel === x.uid ? 'on' : ''} ${x.hp <= 0 ? 'down' : ''} ${team ? 'team' : ''}`}
+        style={{ ['--aff' as string]: AFF_COLOR[SPECIES_BY_ID[x.species].aff] }}
         onClick={() => {
           setSel(x.uid);
           sfx('ui');
@@ -57,6 +60,12 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
   const mut = (fn: (c: Creature, j: Journal) => void) => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === sel); if (t) fn(t, j); });
   return (
     <main className="bs-party" data-testid="bs-party">
+      {c && sp && (
+        <div key={c.species} className={`bs-party-art ${art ? '' : 'scene'}`} aria-hidden>
+          <img src={art ?? evoSceneUrl(sp.aff)} alt="" draggable={false} />
+          {!art && <CreatureImg id={c.species} />}
+        </div>
+      )}
       <header className="bs-screen-h">
         <h2>Party &amp; Storage</h2>
         <span className="bs-count">
@@ -67,7 +76,7 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
         </Btn>
       </header>
       <div className="bs-party-grid">
-        <Panel title="Team" className="bs-team-col">
+        <section className="bs-roster" aria-label="Team and storage">
           <div className="bs-slots team">{Array.from({ length: TEAM_MAX }, (_, i) => slot(journal.team[i], i, true))}</div>
           <div className="bs-filter" role="radiogroup" aria-label="Storage filter">
             <button type="button" role="radio" aria-checked={filter === 'all'} className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>
@@ -94,149 +103,33 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
               <p className="bs-note">{journal.storage.length ? 'No creature matches this filter.' : 'Bound creatures beyond four wait here.'}</p>
             )}
           </div>
-        </Panel>
+        </section>
         {c && sp ? (
-          <Panel
-            className="bs-detail"
-            title={nameOf(c)}
-            right={
-              <>
+          <>
+            <section className="bs-hero">
+              <h3>{nameOf(c)}</h3>
+              <div className="bs-hero-k">
                 <AffChip a={sp.aff} />
                 <span className="bs-chip role">{sp.role}</span>
-              </>
-            }
-          >
-            <div className="bs-detail-top">
-              <div className={`bs-portrait aff-${sp.aff}`}>
-                <CreatureImg id={c.species} className="big" scale />
+                <span className="bs-chip role">{sp.temperament}</span>
+                {sp.talent && <span className="bs-chip role">{TALENT[sp.talent]}</span>}
               </div>
-              <div className="bs-detail-info">
-                <div className="bs-lvl">
-                  <b>Lv {c.level}</b>
-                  {c.level < LEVEL_CAP ? (
-                    <>
-                      <Bar value={c.xp} max={xpToNext(c.level)} kind="xp" label="Experience" />
-                      <small>
-                        {c.xp}/{xpToNext(c.level)} XP
-                      </small>
-                    </>
-                  ) : (
-                    <small>Level cap</small>
-                  )}
+              <p>{sp.blurb}</p>
+              <div className="bs-gauges">
+                <div>
+                  <b>Level {c.level}</b>
+                  <small>{c.level < LEVEL_CAP ? `${c.xp}/${xpToNext(c.level)} XP` : 'Level cap'}</small>
+                  <Bar value={c.level < LEVEL_CAP ? c.xp : 1} max={c.level < LEVEL_CAP ? xpToNext(c.level) : 1} kind="xp" label="Experience" />
                 </div>
-                <div className="bs-lvl">
+                <div>
                   <b>Bond {c.bond}</b>
-                  <Bar value={c.bond} max={100} kind="bond" label="Bond" />
                   <small>Tier {bondTier(c.bond)}</small>
-                </div>
-                <p className="bs-blurb">{sp.blurb}</p>
-                <p className="bs-note">
-                  {sp.temperament}
-                  {sp.talent ? ` · ${TALENT[sp.talent]}` : ''} ·{' '}
-                  {c.caught === 'starter'
-                    ? 'Your first partner'
-                    : c.caught === 'trial'
-                      ? 'Won in a trial'
-                      : c.caught === 'gift'
-                        ? 'A gift'
-                        : `Bound in ${c.caught}`}
-                </p>
-                <div className="bs-stats5">
-                  {(['hp', 'pow', 'grd', 'spi', 'spd'] as const).map(k => (
-                    <div key={k}>
-                      <small>{STAT_NAME[k]}</small>
-                      <Bar
-                        value={statsFor(sp, c.level)[k]}
-                        max={statsFor({ ...sp, base: { hp: 110, pow: 110, grd: 110, spi: 110, spd: 110 } }, c.level)[k]}
-                        kind="bond"
-                      />
-                      <b>{statsFor(sp, c.level)[k]}</b>
-                    </div>
-                  ))}
+                  <Bar value={c.bond} max={100} kind="bond" label="Bond" />
                 </div>
               </div>
-            </div>
-            <section className="bs-tech" aria-label="Techniques">
-              <header className="bs-tech-h">
-                <h4>Equipped techniques</h4>
-                <small>{c.moves.length}/4 · tap a known technique to equip or remove it</small>
-              </header>
-              <div className="bs-loadout">
-                {[0, 1, 2, 3].map(i => {
-                  const m = c.moves[i] ? MOVE[c.moves[i]] : null;
-                  return (
-                    <div
-                      key={i}
-                      className={`bs-lslot ${m ? '' : 'empty'}`}
-                      style={m ? { ['--aff' as string]: AFF_COLOR[m.aff as keyof typeof AFF_COLOR] ?? '#9a8660' } : undefined}
-                    >
-                      {m ? (
-                        <>
-                          <span className="bs-lslot-gem">
-                            <AffIcon a={m.aff} size={20} />
-                          </span>
-                          <span className="bs-lslot-t">
-                            <b>{m.name}</b>
-                            <small>
-                              {m.cat === 'status' ? 'Support' : `${m.power} power`} · {m.acc}% · ⚡{m.cost}
-                            </small>
-                          </span>
-                        </>
-                      ) : (
-                        <span className="bs-lslot-empty">Slot {i + 1} empty</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <header className="bs-tech-h">
-                <h4>Known techniques</h4>
-                <small>{c.known.length} learned</small>
-              </header>
-              <div className="bs-known" role="list" aria-label="Known techniques">
-                {c.known.map(id => {
-                  const m = MOVE[id],
-                    eq = c.moves.includes(id);
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="listitem"
-                      className={`bs-kmove ${eq ? 'eq' : ''}`}
-                      style={{ ['--aff' as string]: AFF_COLOR[m.aff as keyof typeof AFF_COLOR] ?? '#9a8660' }}
-                      aria-pressed={eq}
-                      data-testid={`known-${id}`}
-                      onClick={() =>
-                        mut(x => {
-                          if (eq) {
-                            if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
-                          } else if (x.moves.length < 4) x.moves.push(id);
-                          else equipMove(x, 3, id);
-                        })
-                      }
-                    >
-                      <span className="bs-kmove-gem">
-                        <AffIcon a={m.aff} size={18} />
-                      </span>
-                      <span className="bs-kmove-t">
-                        <b>
-                          {m.name}
-                          {m.signature ? ' ✦' : ''}
-                        </b>
-                        <small>
-                          {m.cat === 'status' ? 'Support' : `${m.power} power`} · ⚡{m.cost}
-                        </small>
-                        <em>{m.text}</em>
-                      </span>
-                      <span className="bs-kmove-s">{eq ? 'Equipped' : 'Equip'}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-            <div className="bs-detail-acts">
+              <div className="bs-detail-acts">
               {(evolutionReady(c, journal.zone) || (sp.to && sp.evo)) && (
-                <div className="bs-acts-evo">
+                <>
                   {evolutionReady(c, journal.zone) ? (
                     <Btn v="primary" onClick={() => onEvolve(c.uid)} data-testid="evolve">
                       Evolve into {SPECIES_BY_ID[sp.to!].name}
@@ -248,11 +141,8 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
                       {sp.evo!.zone ? `, in ${sp.evo!.zone}` : ''}
                     </span>
                   )}
-                </div>
+                </>
               )}
-              <div className="bs-agroup">
-                <h5>Place</h5>
-                <div className="bs-agroup-b">
                   {inTeam ? (
                     <PA
                       icon="box"
@@ -286,11 +176,6 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
                       data-testid="to-team"
                     />
                   )}
-                </div>
-              </div>
-              <div className="bs-agroup">
-                <h5>Mark</h5>
-                <div className="bs-agroup-b">
                   <PA
                     icon="star"
                     label="Favourite"
@@ -311,11 +196,6 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
                       })
                     }
                   />
-                </div>
-              </div>
-              <div className="bs-agroup">
-                <h5>Care</h5>
-                <div className="bs-agroup-b">
                   <PA
                     icon="pen"
                     label="Rename"
@@ -368,11 +248,6 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
                       }
                     />
                   )}
-                </div>
-              </div>
-              <div className="bs-agroup end">
-                <h5>Danger</h5>
-                <div className="bs-agroup-b">
                   <PA
                     icon="trash"
                     label="Release"
@@ -381,10 +256,65 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
                     why={canRelease(journal, c.uid).ok ? undefined : canRelease(journal, c.uid).why}
                     data-testid="release"
                   />
-                </div>
-              </div>
             </div>
-          </Panel>
+            </section>
+            <section className="bs-detail" aria-label="Stats and techniques">
+              <h4>
+                Stats <small>{c.caught === 'starter' ? 'Your first partner' : c.caught === 'trial' ? 'Won in a trial' : c.caught === 'gift' ? 'A gift' : `Bound in ${ZONE_BY_ID[c.caught as keyof typeof ZONE_BY_ID]?.name ?? c.caught}`}</small>
+              </h4>
+              <div className="bs-statlist">
+                {(['hp', 'pow', 'grd', 'spi', 'spd'] as const).map(k => (
+                  <div key={k}>
+                    <small>{STAT_NAME[k]}</small>
+                    <Bar value={statsFor(sp, c.level)[k]} max={statsFor({ ...sp, base: { hp: 110, pow: 110, grd: 110, spi: 110, spd: 110 } }, c.level)[k]} kind="bond" label={STAT_NAME[k]} />
+                    <b>{statsFor(sp, c.level)[k]}</b>
+                  </div>
+                ))}
+              </div>
+              <h4>
+                Techniques <small>{c.moves.length} of 4 in use, choose to swap</small>
+              </h4>
+              <div className="bs-known" role="list" aria-label="Known techniques">
+                {[...c.moves, ...c.known.filter(id => !c.moves.includes(id))].map(id => {
+                  const m = MOVE[id], eq = c.moves.includes(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="listitem"
+                      className={`bs-kmove ${eq ? 'eq' : ''}`}
+                      style={{ ['--aff' as string]: AFF_COLOR[m.aff as keyof typeof AFF_COLOR] ?? '#9a8660' }}
+                      aria-pressed={eq}
+                      data-testid={`known-${id}`}
+                      onClick={() =>
+                        mut(x => {
+                          if (eq) {
+                            if (x.moves.length > 1) x.moves = x.moves.filter(y => y !== id);
+                          } else if (x.moves.length < 4) x.moves.push(id);
+                          else equipMove(x, 3, id);
+                        })
+                      }
+                    >
+                      <span className="bs-kmove-gem">
+                        <AffIcon a={m.aff} size={20} />
+                      </span>
+                      <span className="bs-kmove-t">
+                        <b>
+                          {m.name}
+                          {m.signature ? ' ✦' : ''}
+                        </b>
+                        <em>{m.text}</em>
+                      </span>
+                      <span className="bs-kmove-n">
+                        <span>{m.cat === 'status' ? 'Support' : `${m.power} power`}</span>
+                        <i>⚡{m.cost}</i>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
         ) : null}
       </div>
       {confirm && c && (

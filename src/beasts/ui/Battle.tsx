@@ -5,11 +5,15 @@ import { chooseCommand, chooseReplacement } from '../core/ai';
 import { MOVE } from '../content/moves';
 import { ITEM } from '../content/items';
 import { ECHOES, SPECIES_BY_ID } from '../content/species';
+import { GUARDIAN_IDS } from '../content/guardians';
+import { OPPONENTS } from '../content/campaign';
+import { BEATS } from '../core/stats';
+import { Num } from '../../ui/Num';
 import { motionOf } from '../content/motion';
 import { type AnimKind, type StageAnim, stageAction } from './stageAction';
 import { TEAM_MAX, type Options } from '../core/progress';
 import { hash32 } from '../core/rng';
-import { AFF_COLOR, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt, creatureUrl } from './kit';
+import { AFF_COLOR, AFF_NAME, ActBtn, AffChip, AffIcon, Bar, Btn, CreatureImg, Icon, Modal, STATUS_LABEL, bArt, creatureUrl, paintingUrl, warmArt } from './kit';
 import { RigCreature, prewarm } from '../rig/RigCreature';
 import { SIGNATURE_FX, SigFx } from './sigFx';
 import { FamFx, type Family } from './famFx';
@@ -38,14 +42,18 @@ interface Fx { id: number; kind: 'proj' | 'impact' | 'slash' | 'aura' | 'heal' |
 const FX_COLOR = (a: string) => (a in AFF_COLOR ? AFF_COLOR[a as keyof typeof AFF_COLOR] : '#e9d9a0');
 interface Pop { id: number; side: 0 | 1; text: string; kind: 'dmg' | 'heal' | 'info' | 'crit' }
 
+interface Cut { id: number; side: 0 | 1; species: string; title: string; sub: string }
+/** a guardian fight is introduced by its guardian, even while lesser creatures are sent out first */
+const aceOf = (s: BattleState, title: string) => s.sides[1].fighters.find(f => GUARDIAN_IDS.has(f.species) && SPECIES_BY_ID[f.species].name === title)?.species ?? null;
 export interface BattleNet { sendCmd(turn: number, cmd: Command): void; sendReplace(turn: number, idx: number): void; next(): Promise<{ state: BattleState; events: Ev[] }>; deadline: number | null; link?: string }
 function Countdown({ deadline }: { deadline: number | null }) {
   const [now, setNow] = useState(Date.now()); useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   if (!deadline) return null; const left = Math.max(0, Math.ceil((deadline - now) / 1000)); return <span className={`bs-clock ${left <= 8 ? 'hot' : ''}`} data-testid="bs-clock" aria-label={`${left} seconds left`}>{left}s</span>;
 }
-export function Battle({ start, mood, options, title, seed, canBind, onDone, onItemsChange, net }: { start: BattleState; mood: Mood; options: Options; title: string; seed: number; canBind: boolean; onDone: (final: BattleState) => void; onItemsChange?: (items: Record<string, number>) => void; net?: BattleNet }) {
+export function Battle({ start, mood, options, title, seed, canBind, onDone, onItemsChange, net, portrait }: { portrait?: string; start: BattleState; mood: Mood; options: Options; title: string; seed: number; canBind: boolean; onDone: (final: BattleState) => void; onItemsChange?: (items: Record<string, number>) => void; net?: BattleNet }) {
   const [st, setSt] = useState<BattleState>(start), [disp, setDisp] = useState<Disp>(() => snap(start)), [line, setLine] = useState<string>(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`);
-  const [reveal, setReveal] = useState(() => !options.reducedMotion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) && ECHOES.includes(activeOf(start, 1).species));
+  const [reveal, setReveal] = useState(() => !options.reducedMotion && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches) && (ECHOES.includes(activeOf(start, 1).species) || !!aceOf(start, title)));
+  const ace = useMemo(() => aceOf(start, title), [start, title]), star = ace ?? activeOf(start, 1).species, [cut, setCut] = useState<Cut | null>(null), [aim, setAim] = useState<number | null>(null);
   const [busy, setBusy] = useState(reveal), [menu, setMenu] = useState<null | 'switch' | 'bag' | 'bind'>(null), [bagItem, setBagItem] = useState<string | null>(null), [pops, setPops] = useState<Pop[]>([]), [anim, setAnimRaw] = useState<StageAnim | null>(null);
   const animSeq = useRef(0), lastBeat = useRef<[number, number]>([0, 0]), setAnim = (a: { side: 0 | 1; kind: AnimKind } | null) => { if (a) lastBeat.current[a.side] = ++animSeq.current; setAnimRaw(a && { ...a, n: animSeq.current }); };
   const [bound, setBound] = useState<null | 'held' | 'taken'>(null), [fx, setFx] = useState<Fx[]>([]), [shake, setShake] = useState<{ n: number; k: number }>({ n: 0, k: 0 }), stageRef = useRef<(HTMLElement | null)[]>([null, null]), rootRef = useRef<HTMLElement | null>(null), fxId = useRef(1), lastUse = useRef<{ aff: string; cat: string; sig?: boolean; side?: 0 | 1; move?: string } | null>(null);
@@ -53,7 +61,9 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   // every creature that can appear in this battle is meshed and uploaded in idle time before it is needed
   useEffect(() => prewarm([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => ({ id: f.species, url: creatureUrl(f.species) }))), [start]);
-  useEffect(() => { if (!reveal) return; const f = activeOf(start, 1); setLine(`The sky splits. ${f.nick} descends!`); sfx('evolve'); const t = setTimeout(() => { setReveal(false); setBusy(false); setLine(start.rules.wild ? `A wild ${f.nick} appears!` : `${start.sides[1].name} wants to battle!`); }, 3600); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { warmArt([...start.sides[0].fighters, ...start.sides[1].fighters].map(f => paintingUrl(f.species))); }, [start]);
+  const endReveal = useCallback(() => { setReveal(false); setBusy(false); setLine(start.rules.wild ? `A wild ${activeOf(start, 1).nick} appears!` : `${start.sides[1].name} wants to battle!`); }, [start]);
+  useEffect(() => { if (!reveal) return; sfx('evolve'); const t = setTimeout(endReveal, 3600); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const unit = options.reducedMotion ? 200 : 780 / speed, delay = (k = 1) => sleep(unit * k);
   const stillMotion = options.reducedMotion || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const me = activeOf(st, 0), foe = activeOf(st, 1), mySp = SPECIES_BY_ID[me.species], foeSp = SPECIES_BY_ID[foe.species];
@@ -65,6 +75,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   const spot = (side: 0 | 1) => { const root = rootRef.current, el = stageRef.current[side]?.querySelector('.bs-fighter') as HTMLElement | null; if (!root || !el) return { x: 0, y: 0 }; const a = root.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height * 0.5 }; };
   const addFx = (f: Omit<Fx, 'id'>, ms = 1100) => { const id = fxId.current++; setFx(l => [...l, { ...f, id }]); setTimeout(() => setFx(l => l.filter(x => x.id !== id)), ms); };
   const fam = (k: Family, aff: string, from: 0 | 1, to: 0 | 1, ms: number, status?: string) => { if (options.reducedMotion) return; const a = spot(from), b = spot(to), u = unit / 780; addFx({ kind: 'fam', fam: k, status, aff, u, x: a.x, y: a.y, x2: b.x, y2: b.y }, ms * u); };
+  const cutIn = async (side: 0 | 1, species: string, title: string, sub: string) => { if (stillMotion || !paintingUrl(species)) return; const id = fxId.current++; setCut({ id, side, species, title, sub }); sfx('cast'); await sleep(1250 * unit / 780); setCut(c => (c?.id === id ? null : c)); };
   const kick = (n: number) => { if (options.reducedMotion) return; setShake(s => ({ n, k: s.k + 1 })); };
 
   const play = useCallback(async (before: BattleState, after: BattleState, evs: Ev[]) => {
@@ -74,7 +85,8 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       if (!alive.current) return;
       switch (e.k) {
         case 'turn': upd(x => { x.turn = e.n; }); break;
-        case 'use': { const mv = MOVE[e.move]; lastUse.current = { aff: mv.aff, cat: mv.cat, sig: !!mv.signature, side: e.side, move: e.move }; say(`${nameOf(after, e.side, d.active[e.side])} used ${mv.name}!`); setAnim({ side: e.side, kind: mv.cat === 'status' ? 'cast' : 'attack' });
+        case 'use': { const mv = MOVE[e.move]; lastUse.current = { aff: mv.aff, cat: mv.cat, sig: !!mv.signature, side: e.side, move: e.move }; if (mv.signature) await cutIn(e.side, before.sides[e.side].fighters[d.active[e.side]].species, mv.name, nameOf(after, e.side, d.active[e.side]));
+          if (!alive.current) return; say(`${nameOf(after, e.side, d.active[e.side])} used ${mv.name}!`); setAnim({ side: e.side, kind: mv.cat === 'status' ? 'cast' : 'attack' });
           const own = mv.signature && !options.reducedMotion && SIGNATURE_FX.includes(e.move);
           if (own) { const a = spot(e.side), b = SELF_SIGS.has(e.move) ? a : spot(e.side === 0 ? 1 : 0), u = unit / 780; addFx({ kind: 'sig', move: e.move, ground: GROUND_SIGS.has(e.move), aff: mv.aff, u, x: a.x, y: a.y, x2: b.x, y2: b.y }, ((mv.hits ?? 1) > 1 ? 2900 : 2100) * u); }
           else { if (mv.signature && mv.aff !== 'neutral' && !options.reducedMotion) addFx({ kind: 'gather', aff: mv.aff, ...spot(e.side) }, 900); if (mv.cat === 'status') {
@@ -123,7 +135,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
         case 'recoil': fam('recoil', lastUse.current?.aff ?? 'neutral', e.side, e.side, 700); upd(x => { x.hp[e.side][x.active[e.side]] = e.hp; }); pop(e.side, `-${e.amount}`, 'dmg'); say('It was hurt by the recoil!'); await delay(0.6); break;
         case 'faint': kick(2); upd(x => { x.fainted[e.side][e.idx] = true; x.hp[e.side][e.idx] = 0; }); setAnim({ side: e.side, kind: 'faint' }); say(`${nameOf(after, e.side, e.idx)} fainted!`); sfx('faint'); await delay(1.2); break;
         case 'switch': upd(x => { x.active[e.side] = e.to; }); say(`${before.sides[e.side].name} sent out ${after.sides[e.side].fighters[e.to].nick}.`); sfx('switch'); await delay(0.8); break;
-        case 'send': upd(x => { x.active[e.side] = e.idx; }); say(`${before.sides[e.side].name} sent out ${after.sides[e.side].fighters[e.idx].nick}.`); sfx('switch'); await delay(0.8); break;
+        case 'send': upd(x => { x.active[e.side] = e.idx; }); say(`${before.sides[e.side].name} sent out ${after.sides[e.side].fighters[e.idx].nick}.`); sfx('switch'); if (e.side === 1 && after.sides[1].fighters[e.idx].species === ace) await cutIn(1, ace!, SPECIES_BY_ID[ace!].name, 'The guardian enters'); await delay(0.8); break;
         case 'bind': {
           const seal = ITEM[e.seal].name, at = spot(1), fa = SPECIES_BY_ID[activeOf(before, 1).species].aff, nick = activeOf(before, 1).nick, dest = before.sides[0].fighters.length < TEAM_MAX ? 'joins your team' : 'is sent to your storage';
           if (options.reducedMotion) { addFx({ kind: 'seal', aff: 'neutral', ok: e.ok, ...at }, 1500); say(e.ok ? `Bound! ${nick} ${dest}.` : `The ${seal} shatters. It broke free!`); sfx(e.ok ? 'bind' : 'miss'); if (e.ok) setBound('taken'); await delay(1.4); break; }
@@ -188,7 +200,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [busy, menu, st.phase, moveCards, commit]);
   const hpOf = (side: 0 | 1) => { const f = st.sides[side].fighters[disp.active[side]]; return { f, hp: disp.hp[side][disp.active[side]] ?? f.hp }; };
-  const mine = hpOf(0), theirs = hpOf(1);
+  const mine = hpOf(0), theirs = hpOf(1), hint = aim === null ? null : moveCards[aim], ready = !busy && st.phase === 'choose', cam = anim && (anim.kind === 'attack' || anim.kind === 'cast') ? (anim.side ? 'foe' : 'me') : undefined;
   const reserve = (side: 0 | 1) => st.sides[side].fighters.map((_, i) => ({ i, down: disp.fainted[side][i] || (disp.hp[side][i] ?? 1) <= 0, active: i === disp.active[side] }));
 
   return (
@@ -200,11 +212,14 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
       data-turn={disp.turn}
       data-phase={st.phase}
     >
-      <img className="bs-bg" src={bArt(`bg/${mood}.webp`)} alt="" draggable={false} />
+      <div className="bs-scene" data-cam={cam} aria-hidden>
+        <img className="bs-bg" src={bArt(`bg/${mood}.webp`)} alt="" draggable={false} />
+      </div>
       <div className="bs-vig" />
       <header className="bs-btop">
         <div className="bs-bplate">
-          <span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : 'Keeper battle'}</span>
+          {portrait && <img src={portrait} alt="" draggable={false} />}
+          <span className="bs-bkind">{net ? 'Friend duel' : canBind ? 'Wild encounter' : ace ? 'Guardian battle' : 'Keeper battle'}</span>
           <b>{canBind ? title.replace(/^an? wild /i, '') : title}</b>
         </div>
         <span className="bs-turn">
@@ -233,38 +248,10 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           ))}
       </div>
       <section className="bs-field foe" aria-label="Opponent">
-        <div className="bs-plate foe" data-testid="foe-plate">
-          <div className="bs-plate-top">
-            <b>{theirs.f.nick}</b>
-            <span>Lv {theirs.f.level}</span>
-            <AffChip a={foeSp.aff} />
-          </div>
-          <Bar value={theirs.hp} max={theirs.f.max.hp} kind="hp" label="Opponent health" />
-          <div className="bs-plate-sub">
-            <span>
-              {Math.max(0, theirs.hp)}/{theirs.f.max.hp}
-            </span>
-            <span className="bs-sts">
-              {disp.st[1].map(s => (
-                <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>
-                  {STATUS_LABEL[s].glyph}
-                </i>
-              ))}
-              {disp.ward[1] && <i title="Ward">🛡</i>}
-            </span>
-          </div>
-          {st.sides[1].fighters.length > 1 && (
-            <div className="bs-pips" aria-label="Opponent team">
-              {reserve(1).map(r => (
-                <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''} />
-              ))}
-            </div>
-          )}
-        </div>
+        <Plate side={1} name={theirs.f.nick} level={theirs.f.level} aff={foeSp.aff} hp={theirs.hp} max={theirs.f.max.hp} sts={disp.st[1]} ward={disp.ward[1]} team={reserve(1)} hit={ready && hint && hint.use.ok && hint.fc.max > 0 ? [hint.fc.min, hint.fc.max] : undefined} />
         <div
           className="bs-stage"
           style={{ ['--bind' as string]: FX_COLOR(foeSp.aff) }}
-          data-reveal={reveal || undefined}
           data-bind={bound ?? undefined}
           data-motion={motionOf(foe.species, foeSp.family)}
           data-action={stageAction(anim, 1, !!disp.fainted[1][disp.active[1]])}
@@ -274,13 +261,6 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           }}
         >
           <div className="bs-shadow" />
-          {reveal && (
-            <div className="bs-echo-pillar" aria-hidden>
-              <i />
-              <i />
-              <i />
-            </div>
-          )}
           <RigCreature
             key={`${foe.species}:${lastBeat.current[1]}`}
             id={foe.species}
@@ -333,47 +313,27 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
               </span>
             ))}
         </div>
-        <div className="bs-plate me" data-testid="me-plate">
-          <div className="bs-plate-top">
-            <b>{mine.f.nick}</b>
-            <span>Lv {mine.f.level}</span>
-            <AffChip a={mySp.aff} />
-          </div>
-          <Bar value={mine.hp} max={mine.f.max.hp} kind="hp" label="Your health" />
-          <div className="bs-plate-sub">
-            <span>
-              {Math.max(0, mine.hp)}/{mine.f.max.hp}
-            </span>
-            <span className="bs-sts">
-              {disp.st[0].map(s => (
-                <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>
-                  {STATUS_LABEL[s].glyph}
-                </i>
-              ))}
-              {disp.ward[0] && <i title="Ward">🛡</i>}
-            </span>
-          </div>
-          <div className="bs-energy">
-            <AffIcon a="storm" size={13} title="Energy" />
-            <Bar value={disp.energy[0]} max={100} kind="energy" label="Energy" />
-            <b>{disp.energy[0]}</b>
-          </div>
-          <div className="bs-pips" aria-label="Your team">
-            {reserve(0).map(r => (
-              <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''} />
-            ))}
-          </div>
-        </div>
+        <Plate side={0} name={mine.f.nick} level={mine.f.level} aff={mySp.aff} hp={mine.hp} max={mine.f.max.hp} sts={disp.st[0]} ward={disp.ward[0]} team={reserve(0)} energy={disp.energy[0]} cost={ready && hint?.use.ok ? hint.fc.cost : 0} />
       </section>
       {reveal && (
-        <div
-          className="bs-echo-banner"
-          data-testid="bs-echo-reveal"
-          style={{ ['--aff' as string]: FX_COLOR(foeSp.aff), ['--len' as string]: foeSp.name.length }}
-        >
-          <small>Legendary Echo</small>
-          <b>{foeSp.name}</b>
-          {!st.rules.wild && <span>{title}</span>}
+        <div className="bs-entry" style={{ ['--aff' as string]: FX_COLOR(SPECIES_BY_ID[star].aff) }} onClick={endReveal}>
+          <img src={paintingUrl(star) ?? ''} alt="" draggable={false} />
+          <div className="bs-entry-t" data-testid="bs-echo-reveal">
+            <small>{ace ? 'Guardian' : 'Legendary Echo'}</small>
+            <b>{SPECIES_BY_ID[star].name}</b>
+            {!st.rules.wild && <span>{ace ? OPPONENTS.find(o => o.name === title)?.title : title}</span>}
+          </div>
+        </div>
+      )}
+      {cut && (
+        <div key={cut.id} className={`bs-cut ${cut.side ? 'foe' : 'me'}`} style={{ ['--aff' as string]: FX_COLOR(SPECIES_BY_ID[cut.species].aff), ['--t' as string]: `${(1250 * unit) / 780}ms` }} aria-hidden>
+          <span className="bs-cut-band">
+            <img src={paintingUrl(cut.species) ?? ''} alt="" draggable={false} />
+          </span>
+          <span className="bs-cut-t">
+            <small>{cut.sub}</small>
+            <b>{cut.title}</b>
+          </span>
         </div>
       )}
       <div className="bs-fx" aria-hidden>
@@ -404,56 +364,61 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           </div>
         </aside>
       )}
-      <footer className="bs-dock" aria-label="Commands">
+      <footer className="bs-dock" aria-label="Commands" data-ready={ready || undefined}>
         <div className="bs-moves">
           {moveCards.map(({ slot, fc, use }) => {
-            const m = fc.move;
+            const m = fc.move, hit = m.cat !== 'status', tag = !options.battleHints ? '' : hit && fc.min >= theirs.hp && theirs.hp > 0 ? 'ko' : hit && fc.mul === 'advantage' ? 'up' : hit && fc.mul === 'resisted' ? 'down' : '';
             return (
               <button
                 key={slot}
                 type="button"
-                className={`bs-move ${fc.mul} ${m.signature ? 'sig' : ''}`}
+                className={`bs-move ${tag} ${m.signature ? 'sig' : ''}`}
                 data-aff={m.aff}
                 style={{ ['--aff' as string]: FX_COLOR(m.aff) }}
-                disabled={busy || st.phase !== 'choose' || !use.ok}
+                disabled={!ready || !use.ok}
                 data-testid={`move-${slot}`}
                 onClick={() => commit({ t: 'move', slot })}
-                title={use.ok ? m.text : use.why}
+                onPointerEnter={() => setAim(slot)}
+                onPointerLeave={() => setAim(null)}
+                onFocus={() => setAim(slot)}
+                onBlur={() => setAim(null)}
               >
-                <span className="bs-move-lead">
-                  <span className="bs-move-gem">
-                    <AffIcon a={m.aff} size={22} />
-                  </span>
+                <span className="bs-move-gem">
+                  <AffIcon a={m.aff} size={26} />
                   <kbd>{slot + 1}</kbd>
                 </span>
-                <span className="bs-move-body">
-                  <span className="bs-move-h">
-                    <b>{m.name}</b>
-                    {m.signature && <em>SIGNATURE</em>}
-                  </span>
+                <span className="bs-move-b">
+                  <b>{m.name}</b>
                   <span className="bs-move-s">
-                    {m.cat === 'status' ? (
-                      <span className="kind">Support</span>
+                    {hit ? (
+                      <span className="dmg">
+                        <b>{fc.min === fc.max ? fc.min : `${fc.min}–${fc.max}`}</b> dmg
+                      </span>
                     ) : (
-                      <>
-                        <span className="kind">{m.cat === 'phys' ? 'Strike' : 'Spirit'}</span>
-                        <span className="dmg">
-                          <b>{fc.min === fc.max ? fc.min : `${fc.min}–${fc.max}`}</b> dmg{fc.hits > 1 ? ` ×${fc.hits}` : ''}
-                        </span>
-                        <span>{m.acc}%</span>
-                      </>
+                      <span className="dmg">Support</span>
                     )}
-                  </span>
-                  {m.cat !== 'status' && (
-                    <span className="bs-meter" aria-hidden>
-                      <i style={{ width: `${Math.min(100, (fc.max / 75) * 100)}%` }} />
+                    <span className="cost">
+                      <Icon n="bolt" size={12} />
+                      {m.cost}
                     </span>
-                  )}
-                  <span className="bs-move-d">{m.text}</span>
+                  </span>
                 </span>
-                <span className="bs-move-cost" title="Energy cost">
-                  <Icon n="bolt" size={12} />
-                  {m.cost}
+                {tag && <span className="bs-move-tag">{tag === 'ko' ? 'KO' : tag === 'up' ? '▲ Super' : '▼ Weak'}</span>}
+                <span className="bs-tip" role="tooltip">
+                  <b>
+                    {m.name}
+                    {m.signature && <em>SIGNATURE</em>}
+                  </b>
+                  <span>{m.text}</span>
+                  <span className="bs-tip-k">
+                    {hit ? (m.cat === 'phys' ? 'Strike' : 'Spirit') : 'Support'}
+                    {hit && fc.hits > 1 ? ` · ${fc.hits} hits` : ''}
+                    {hit ? ` · ${m.acc}% to hit` : ''} · {m.cost} energy
+                  </span>
+                  {hit && fc.mul !== 'even' && (
+                    <span className={`bs-tip-m ${tag === 'down' ? 'down' : 'up'}`}>{fc.mul === 'advantage' ? `${AFF_NAME[m.aff as keyof typeof AFF_NAME]} beats ${AFF_NAME[foeSp.aff]}: half as much damage again.` : `${AFF_NAME[foeSp.aff]} resists ${AFF_NAME[m.aff as keyof typeof AFF_NAME]}: a third less damage.`}</span>
+                  )}
+                  {!use.ok && <span className="bs-tip-m down">{use.why}</span>}
                 </span>
               </button>
             );
@@ -463,7 +428,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           <ActBtn
             icon="shield"
             label="Brace"
-            sub="+25 energy"
+            sub="+25"
             disabled={busy || st.phase !== 'choose'}
             onClick={() => commit({ t: 'brace' })}
             data-testid="act-brace"
@@ -475,7 +440,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
               tone="gold"
               icon="seal"
               label="Bind"
-              sub={`${seals.reduce((n, [, c]) => n + c, 0)} seals`}
+              sub={`×${seals.reduce((n, [, c]) => n + c, 0)}`}
               disabled={busy || !seals.length || st.rules.storageFull}
               why={st.rules.storageFull ? 'Your team and storage are full.' : !seals.length ? 'No Bind Seals left.' : undefined}
               onClick={() => setMenu('bind')}
@@ -486,7 +451,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
             <ActBtn
               icon="run"
               label="Flee"
-              sub={`${Math.round(fleeChance(st) * 100)}% chance`}
+              sub={`${Math.round(fleeChance(st) * 100)}%`}
               disabled={busy}
               onClick={() => commit({ t: 'flee' })}
               data-testid="act-flee"
@@ -518,6 +483,8 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
                       <b>{f.nick}</b>
                       <small>
                         Lv {f.level} · <AffChip a={SPECIES_BY_ID[f.species].aff} />
+                        {options.battleHints && BEATS[SPECIES_BY_ID[f.species].aff] === foeSp.aff && <em className="bs-mt up">▲ Strong here</em>}
+                        {options.battleHints && BEATS[foeSp.aff] === SPECIES_BY_ID[f.species].aff && <em className="bs-mt down">▼ Weak here</em>}
                       </small>
                       <Bar value={disp.hp[0][i] ?? f.hp} max={f.max.hp} kind="hp" />
                     </span>
@@ -552,6 +519,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
               {bagItems.map(([k, n]) => (
                 <li key={k}>
                   <button type="button" onClick={() => setBagItem(k)} data-pad-default={true} data-testid={`bag-${k}`}>
+                    <img className="bs-pick-ico" src={bArt(`ui/item_${k}.webp`)} alt="" draggable={false} />
                     <span>
                       <b>{ITEM[k].name}</b>
                       <small>{ITEM[k].text}</small>
@@ -591,7 +559,7 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
           <ul className="bs-pick">
             {seals
               .flatMap(([k, n]) =>
-                (k === 'seal_aff' ? (['flame', 'verdant', 'stone', 'storm', 'tide', 'umbral'] as const) : [undefined]).map(a => ({ k, n, a })),
+                (k === 'seal_aff' ? [foeSp.aff] : [undefined]).map(a => ({ k, n, a })),
               )
               .map(({ k, n, a }) => {
                 const p = bindChance(foe, st.rules.rarity, k, a);
@@ -603,12 +571,13 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
                       data-pad-default={true}
                       data-testid={`seal-${k}${a ? '-' + a : ''}`}
                     >
+                      <img className="bs-pick-ico" src={bArt(`ui/item_${k}.webp`)} alt="" draggable={false} />
                       <span>
                         <b>
                           {ITEM[k].name}
-                          {a ? ` · ${a}` : ''}
+                          {a ? ` · ${AFF_NAME[a]}` : ''}
                         </b>
-                        <small>{ITEM[k].text}</small>
+                        <small>{a ? `Attuned to ${AFF_NAME[a]}: +15%.` : ITEM[k].text}</small>
                       </span>
                       <em className="chance" style={{ ['--p' as string]: Math.round(p * 100) }}>
                         {Math.round(p * 100)}%
@@ -625,6 +594,53 @@ export function Battle({ start, mood, options, title, seed, canBind, onDone, onI
   );
 }
 
+/** One creature's plate, set beside it: element gem, name, level, health (with what the aimed technique would take), statuses, and for the player energy with the aimed cost. */
+function Plate({ side, name, level, aff, hp, max, sts, ward, team, energy, cost = 0, hit }: { side: 0 | 1; name: string; level: number; aff: keyof typeof AFF_COLOR; hp: number; max: number; sts: StatusId[]; ward: boolean; team: { i: number; down: boolean; active: boolean }[]; energy?: number; cost?: number; hit?: [number, number] }) {
+  const left = Math.max(0, hp), pc = (n: number) => `${(Math.max(0, n) / max) * 100}%`;
+  return (
+    <div className={`bs-plate ${side ? 'foe' : 'me'} ${left > 0 && left <= max * 0.2 ? 'low' : ''}`} style={{ ['--aff' as string]: AFF_COLOR[aff] }} data-testid={side ? 'foe-plate' : 'me-plate'}>
+      <span className="bs-plate-gem" title={AFF_NAME[aff]}>
+        <AffIcon a={aff} size={24} />
+      </span>
+      <div className="bs-plate-top">
+        <b>{name}</b>
+        <span className="lv">Lv {level}</span>
+        <span className="hp">
+          <Num value={left} />/{max}
+        </span>
+      </div>
+      <Bar value={hp} max={max} kind="hp" label={side ? 'Opponent health' : 'Your health'}>
+        {hit && <s className={hit[0] >= left ? 'ko' : ''} style={{ left: pc(left - hit[1]), width: pc(Math.min(left, hit[1])) }} />}
+      </Bar>
+      {energy !== undefined && (
+        <div className="bs-energy">
+          <AffIcon a="storm" size={13} title="Energy" />
+          <Bar value={energy} max={100} kind="energy" label="Energy">
+            {cost > 0 && <s style={{ left: `${energy - cost}%`, width: `${cost}%` }} />}
+          </Bar>
+          <b>{energy}</b>
+        </div>
+      )}
+      <div className="bs-plate-foot">
+        {team.length > 1 && (
+          <span className="bs-pips" aria-label={side ? 'Opponent team' : 'Your team'}>
+            {team.map(r => (
+              <i key={r.i} className={r.down ? 'down' : r.active ? 'on' : ''} />
+            ))}
+          </span>
+        )}
+        <span className="bs-sts">
+          {sts.map(s => (
+            <i key={s} title={`${STATUS_LABEL[s].name}: ${STATUS_LABEL[s].text}`}>
+              {STATUS_LABEL[s].glyph} {STATUS_LABEL[s].name}
+            </i>
+          ))}
+          {ward && !sts.includes('ward') && <i title="Ward">🛡 Ward</i>}
+        </span>
+      </div>
+    </div>
+  );
+}
 const dirs = Array.from({ length: 12 }, (_, i) => i);
 function FxView({ f }: { f: Fx }) {
   const c = FX_COLOR(f.aff), base = { left: f.x, top: f.y, ['--c' as string]: c } as React.CSSProperties;

@@ -23,8 +23,9 @@ import { World } from './World';
 import { Party } from './Party';
 import { JournalScreen, Records } from './Journal';
 import { BattleResult, Dialogue, EvolutionScene, OptionsPanel, Sanctuary, Shop, setUidNames, type Line } from './Misc';
-import { Btn, Coin, Modal, Icon, MenuBtn, creatureUrl } from './kit';
+import { Btn, Coin, Modal, Icon, MenuBtn, bArt, creatureUrl } from './kit';
 import { Duel } from './Duel';
+import { goalOf, zoneName } from './goal';
 import { mentorOfTrial } from './mentor';
 import '../beasts.css';
 
@@ -234,7 +235,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
 
   // ---------- evolution
   // the evolution is saved the moment the player confirms; the ceremony only plays it out, so leaving or reloading mid-scene keeps it
-  const evoPair = useMemo(() => { const c = evo && journal ? [...journal.team, ...journal.storage].find(x => x.uid === evo) : undefined; const to = c && SPECIES_BY_ID[c.species].to; return c && to ? { from: c.species, to } : null; }, [evo]); // eslint-disable-line react-hooks/exhaustive-deps
+  const evoPair = useMemo(() => { const c = evo && journal ? [...journal.team, ...journal.storage].find(x => x.uid === evo) : undefined; const to = c && SPECIES_BY_ID[c.species].to; return c && to ? { from: c.species, to, level: c.level, name: c.nick } : null; }, [evo]); // eslint-disable-line react-hooks/exhaustive-deps
   const onEvoCommit = useCallback(() => { const uid = evo, from = evoPair?.from; edit(j => { const c = [...j.team, ...j.storage].find(x => x.uid === uid); if (c && c.species === from) evolve(j, c); }); }, [evo, evoPair, edit]);
   const onEvoChoice = useCallback((go: boolean) => {
     const uid = evo!; setEvo(null);
@@ -348,41 +349,37 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   if (screen === 'journal') return wrap(<JournalScreen journal={journal} tab={journalTab} onClose={() => goBack(journalBack.current === 'world' && (journal.records.battles || journal.team.length) ? 'world' : 'home')}/>);
   if (screen === 'records') return wrap(<Records journal={journal} onClose={() => goBack(recordsBack.current)}/>);
   if (screen === 'credits') return wrap(<Credits onDone={() => { setScreen('world'); say(story.EPILOGUE, () => afterChange(jr.current!, () => enterWorld(jr.current!))); }}/>);
-  if (screen === 'battle' && battle) return wrap(<Battle key={battle.seed} start={battle.state} mood={MOOD_OF[battle.zone] ?? 'meadow'} options={journal.options} title={battle.title} seed={battle.seed} canBind={!battle.opponent} onDone={onBattleDone}/>);
-  const z = ZONE_BY_ID[journal.zone];
+  if (screen === 'battle' && battle) return wrap(<Battle key={battle.seed} start={battle.state} mood={MOOD_OF[battle.zone] ?? 'meadow'} options={journal.options} title={battle.title} seed={battle.seed} canBind={!battle.opponent} onDone={onBattleDone} 
+    portrait={battle.opponent && (SPECIES_BY_ID[battle.opponent.portrait] ? creatureUrl(battle.opponent.portrait) : bArt(`npc/${battle.opponent.portrait}.webp`))}/>);
+  const z = ZONE_BY_ID[journal.zone], goal = goalOf(journal);
   return wrap(
-    <main className="bs-worldscreen" data-testid="bs-worldscreen">
+    <main className={`bs-worldscreen ${dlg ? 'talk' : ''}`} data-testid="bs-worldscreen">
       <header className="bs-hud">
         <div className="bs-hud-l">
-          <span className="bs-hud-crest" aria-hidden>
-            <Icon n="compass" size={22} />
-          </span>
-          <span className="bs-hud-name">
-            <b>{z.name}</b>
-            <small>
-              Chapter {chapterOf(journal)} · {journal.keeper.name}
-            </small>
-          </span>
+          <b>{z.name}</b>
+          <small>
+            Chapter {chapterOf(journal)} · {journal.keeper.name}
+          </small>
+          <button type="button" className="bs-goal" onClick={() => openJournal('quests', 'world')} data-testid="bs-goal">
+            <i aria-hidden />
+            <span>{goal.text}</span>
+            {goal.zone && goal.zone !== journal.zone && <em>{zoneName(goal.zone)}</em>}
+          </button>
         </div>
         <div className="bs-hud-r">
           <span className="bs-hud-coins" title="Coins">
             <Coin n={journal.coins} />
           </span>
-          <button type="button" className="bs-hud-btn" onClick={() => setScreen('party')} data-testid="hud-party">
-            <Icon n="party" size={20} />
-            <b>Party</b>
-            <kbd>P</kbd>
-          </button>
-          <button type="button" className="bs-hud-btn" onClick={() => openJournal('species', 'world')} data-testid="hud-journal">
-            <Icon n="book" size={20} />
-            <b>Journal</b>
-            <kbd>J</kbd>
-          </button>
-          <button type="button" className="bs-hud-btn" onClick={() => setMenu(true)} data-testid="hud-menu" data-pad-cancel>
-            <Icon n="cog" size={20} />
-            <b>Menu</b>
-            <kbd>Esc</kbd>
-          </button>
+          {([['party', 'party', 'Party', 'P', () => setScreen('party')], ['journal', 'book', 'Journal', 'J', () => openJournal('species', 'world')], ['menu', 'cog', 'Menu', 'Esc', () => setMenu(true)]] as const).map(([id, icon, label, k, go]) => (
+            <button key={id} type="button" className="bs-hud-btn" onClick={go} data-testid={`hud-${id}`} aria-label={label} {...(id === 'menu' ? { 'data-pad-cancel': true } : {})}>
+              <span>
+                <Icon n={icon} size={22} />
+              </span>
+              <b>
+                {label} <kbd>{k}</kbd>
+              </b>
+            </button>
+          ))}
         </div>
       </header>
       {area && (
@@ -397,6 +394,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
           onExit={onExitZone}
           onMove={onMove}
           paused={worldPaused}
+          goal={goal}
         />
       )}
       {dlg && (
@@ -413,6 +411,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         <BattleResult
           outcome={result.o}
           title={result.title}
+          lead={(journal.team.find(c => c.hp > 0) ?? journal.team[0])?.species}
           onClose={() => {
             const a = result.after;
             setResult(null);
@@ -424,6 +423,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         <EvolutionScene
           from={evoPair.from}
           to={evoPair.to}
+          level={evoPair.level}
+          nick={evoPair.name}
           still={journal.options.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches}
           onCommit={onEvoCommit}
           onDone={onEvoChoice}

@@ -1,0 +1,4 @@
+Sprite sheet of eight separate painted map emblems for a premium fantasy RPG, arranged in a clean grid of 4 columns and 2 rows with wide empty gaps, on a perfectly flat pure magenta #FF00FF background. Each emblem is centred in its cell, same size, bold simple silhouette readable at 40 pixels, painterly gold metal and enamel, dark outline, no shadow on the background.
+Row 1: (1) hanging wooden shop sign with a coin pouch on a gold bracket; (2) glowing healing fountain with a rose-gold heart; (3) wooden signpost with two arrow boards; (4) open spell book with a gold quill on an academy shield.
+Row 2: (5) gold crest shield with a beast head and crossed claws, crimson enamel; (6) star-shaped celestial sigil, blue crystal in a gold ring; (7) small tied cloth parcel with a glowing gold ribbon; (8) four-pointed violet star sparkle crystal.
+No text, no letters, no magenta inside the emblems.

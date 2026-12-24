@@ -108,9 +108,9 @@ export function ActBtn({ icon, label, sub, tone = 'quiet', why, className = '', 
     </button>
   );
 }
-export function Bar({ value, max, kind, label }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string }) {
+export function Bar({ value, max, kind, label, children }: { value: number; max: number; kind: 'hp' | 'xp' | 'energy' | 'bond'; label?: string; children?: ReactNode }) {
   const p = Math.max(0, Math.min(1, max ? value / max : 0)), tone = kind === 'hp' ? (p > 0.5 ? 'ok' : p > 0.2 ? 'mid' : 'low') : kind;
-  return <Meter className={`bs-bar ${tone}`} value={value} max={max} label={label ?? kind}/>;
+  return <Meter className={`bs-bar ${tone}`} value={value} max={max} label={label ?? kind}>{children}</Meter>;
 }
 const GD = new Set(['moss_golem', 'briar_sentinel', 'ember_warden', 'cinder_colossus', 'brine_leviathan', 'tide_oracle', 'nimbus_hawk', 'tempest_roc', 'obsidian_titan', 'gloom_weaver', 'aegis_hound', 'fracture_avatar', 'fold_seraph']);
 /** a species draws the frame art it declares (a registered species may reuse an existing body) */
@@ -119,12 +119,25 @@ export const creatureUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art 
 export function CreatureImg({ id, facing = 'right', className = '', scale, silhouette }: { id: string; facing?: 'left' | 'right'; className?: string; scale?: boolean; silhouette?: boolean }) {
   const sp = SPECIES_BY_ID[id]; return <img className={`bs-creature ${className} ${silhouette ? 'sil' : ''}`} src={creatureUrl(id)} alt={silhouette ? 'Unknown creature' : sp?.name ?? id} draggable={false} style={{ transform: facing === 'left' ? 'scaleX(-1)' : undefined, ...(scale && sp ? { ['--sc' as string]: sp.scale } : {}) }}/>;
 }
+/** Full-screen paintings (public/art/beasts/reveal): every evolved form, echo and guardian has one; first forms do not. */
+const PAINTED = new Set(['hearthmaw', 'solcrest', 'rillguard', 'tidemantle', 'briarhart', 'canopy_king', 'geodeback', 'basaltusk', 'stormsail', 'voltwing', 'veilray', 'thornweaver', 'pyreclaw', 'nullmantis', 'nocturne_bloom',
+  'solar_wyrmling_echo', 'ember_kit_echo', 'dawn_fledgling_echo', 'abyssal_warden_echo', 'orvath_echo', ...GD]);
+export const paintingUrl = (id: string) => { const art = SPECIES_BY_ID[id]?.art ?? id; return PAINTED.has(art) ? bArt(`reveal/${art}.webp`) : null; };
+export const evoSceneUrl = (a: Affinity) => bArt(`reveal/evo_${a}.webp`);
+const warmed = new Map<string, HTMLImageElement>();
+/** A creature's painting, or the creature standing in its element's painted place when it has no painting of its own. */
+export function Painting({ id, hidden }: { id: string; hidden?: boolean }) {
+  const own = hidden ? null : paintingUrl(id);
+  return <div className={`bs-paint ${own ? '' : 'place'}`}><img src={own ?? evoSceneUrl(SPECIES_BY_ID[id].aff)} alt="" draggable={false}/>{!own && <CreatureImg id={id} silhouette={hidden}/>}</div>;
+}
+/** Loads and decodes paintings ahead of the moment that shows them. */
+export function warmArt(urls: (string | null)[]) { for (const u of urls) if (u && !warmed.has(u)) { const im = new Image(); im.src = u; warmed.set(u, im); im.decode?.().catch(() => undefined); } }
 export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECIES_BY_ID[c.species]?.name || c.species;
-export function Modal({ title, children, onClose, wide, actions, variant, kicker }: { title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
+export function Modal({ title, children, onClose, wide, actions, variant, kicker, art }: { art?: ReactNode; title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>('[data-pad-default],button')?.focus();
+    (ref.current?.querySelector<HTMLElement>('[data-pad-default]') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && onClose) {
         e.stopPropagation();
@@ -146,13 +159,14 @@ export function Modal({ title, children, onClose, wide, actions, variant, kicker
       }}
     >
       <div
-        className={`bs-modal ${wide ? 'wide' : ''} ${variant ? `v-${variant}` : ''}`}
+        className={`bs-modal ${wide ? 'wide' : ''} ${variant ? `v-${variant}` : ''} ${art ? 'pictured' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         ref={ref}
         data-pad-root
       >
+        {art && <div className="bs-modal-art">{art}</div>}
         <header className="bs-modal-h">
           <span className="bs-modal-orn" aria-hidden />
           <div>
