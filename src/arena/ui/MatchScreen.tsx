@@ -2,6 +2,8 @@
 import { Ic } from './icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
+import { Ask, PauseMenu } from '../../ui/Frame';
+import { heroPainting } from '../../presentation/forms/heroArt';
 import { FormReveal } from '../../ui/FormReveal';
 import { formReveal, warmForms } from '../../ui/revealStore';
 import { type Phase, type Team } from '../core/types';
@@ -12,7 +14,7 @@ import type { RView } from '../presentation/snapshot';
 import { keyLabel, type Bindings } from '../presentation/input';
 import type { ArenaAudio } from '../presentation/audio';
 import { Dock, Feed, GoalMoment, LineUp, Scoreboard, type TeamInfo } from './MatchHud';
-import { crestArt, arArt, Btn, fmtClock, portrait, type Settings } from './kit';
+import { crestArt, arArt, fmtClock, portrait, type Settings } from './kit';
 
 export type { TeamInfo } from './MatchHud';
 interface Props {
@@ -81,6 +83,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
   useEffect(() => { const t = setInterval(() => { if (!session.paused && paused) setPaused(false); }, 200); return () => clearInterval(t); }, [session, paused]);
   const resume = () => { session.resume(); setPaused(false); audio?.sfx('ok'); };
 
+  const unsaved = session.cfg.cup ? 'This fixture is not recorded. You can replay it from the cup screen.' : session.cfg.practice ? 'Practice is not recorded.' : 'An unfinished match is not recorded.';
   const local = useMemo(() => session.localSeats, [session]);
   const cd = rv && (rv.phase === 'countdown' || rv.phase === 'ot_countdown' || rv.phase === 'so_intro') ? Math.max(1, Math.ceil(rv.phaseT / 60)) : 0, opening = !!rv && rv.phase === 'countdown' && rv.tick < 200 && !session.cfg.practice;
   const cb = settings.colorblind, banner = session.goalBanner;
@@ -172,58 +175,22 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
         </div>
       )}
       {paused && !confirm && (
-        <div className="ar-scrim" role="dialog" aria-modal="true" aria-label="Paused">
-          <div className="ar-modal ar-pausebox">
-            <div className="ar-mbadge">
-              <Ic n="pause" size={26} />
-            </div>
-            <small className="ar-kicker">PAUSED</small>
-            <h2>Match paused</h2>
-            <p className="ar-dim">The clock, bots and replay are frozen.</p>
-            <div className="ar-stack">
-              <Btn kind="primary" icon={<Ic n="play" size={16} />} onClick={resume} autoFocus>
-                Resume
-              </Btn>
-              <Btn
-                icon={<Ic n="gear" size={16} />}
-                onClick={() => {
-                  onSettings();
-                }}
-              >
-                Options &amp; controls
-              </Btn>
-              <Btn kind="danger" icon={<Ic n="exit" size={16} />} onClick={() => setConfirm(true)}>
-                Quit match
-              </Btn>
-            </div>
-          </div>
-        </div>
+        <PauseMenu
+          kicker={rv ? `${teams[0].name} ${rv.score[0]} : ${rv.score[1]} ${teams[1].name}` : undefined}
+          note="The clock, the bots and the replay are frozen."
+          onClose={resume}
+          entries={[
+            { id: 'resume', label: 'Resume', hint: 'Back onto the pitch.', run: resume },
+            { id: 'options', label: 'Options', hint: 'Sound, camera, controls and aim help.', run: onSettings },
+            { id: 'quit', label: 'Quit match', hint: unsaved, tone: 'danger', run: () => setConfirm(true) },
+          ]}
+          art={rv?.players[local[0]] && heroPainting(rv.players[local[0]].hero, rv.players[local[0]].form)}
+        />
       )}
       {confirm && (
-        <div className="ar-scrim" role="alertdialog" aria-modal="true" aria-label="Quit match">
-          <div className="ar-modal ar-pausebox warnbox">
-            <div className="ar-mbadge warn">
-              <Ic n="exit" size={26} />
-            </div>
-            <small className="ar-kicker warn">LEAVE MATCH</small>
-            <h2>Quit this match?</h2>
-            <p className="ar-dim">
-              {session.cfg.cup
-                ? 'This fixture is not recorded as played. You can replay it from the cup screen.'
-                : session.cfg.practice
-                  ? 'Practice is not recorded.'
-                  : 'An unfinished match is not recorded.'}
-            </p>
-            <div className="ar-row ar-mrow">
-              <Btn onClick={() => setConfirm(false)} autoFocus icon={<Ic n="play" size={16} />}>
-                Keep playing
-              </Btn>
-              <Btn kind="danger" onClick={onQuit} icon={<Ic n="exit" size={16} />}>
-                Quit
-              </Btn>
-            </div>
-          </div>
-        </div>
+        <Ask title="Quit this match?" yes="Quit" no="Keep playing" onYes={onQuit} onNo={() => setConfirm(false)}>
+          {unsaved}
+        </Ask>
       )}
     </div>
   );

@@ -23,7 +23,9 @@ import { World } from './World';
 import { Party } from './Party';
 import { JournalScreen, Records } from './Journal';
 import { BattleResult, Dialogue, EvolutionScene, OptionsPanel, Sanctuary, Shop, setUidNames, type Line } from './Misc';
-import { Btn, Coin, Modal, Icon, MenuBtn, bArt, creatureUrl } from './kit';
+import { Btn, Coin, CreatureImg, Modal, Icon, bArt, creatureUrl, nameOf } from './kit';
+import { maxHp } from '../core/stats';
+import { Ask, PauseMenu } from '../../ui/Frame';
 import { Duel } from './Duel';
 import { goalOf, zoneName } from './goal';
 import { mentorOfTrial } from './mentor';
@@ -291,30 +293,20 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         onAtlas={() => openJournal('atlas', 'home')}
       />
       {confirmNew && (
-        <Modal
+        <Ask
           title="Start a new journey?"
-          onClose={() => setConfirmNew(false)}
-          actions={
-            <>
-              <Btn onClick={() => setConfirmNew(false)} data-pad-default>
-                Keep my journal
-              </Btn>
-              <Btn
-                v="danger"
-                onClick={() => {
-                  setConfirmNew(false);
-                  resetNow();
-                  setScreen('new');
-                }}
-                data-testid="new-confirm"
-              >
-                Replace it
-              </Btn>
-            </>
-          }
+          yes="Erase and start"
+          no="Keep my journal"
+          yesTestId="new-confirm"
+          onNo={() => setConfirmNew(false)}
+          onYes={() => {
+            setConfirmNew(false);
+            resetNow();
+            setScreen('new');
+          }}
         >
-          <p>Your current journal ({journal?.keeper.name}) will be erased.</p>
-        </Modal>
+          The journal of {journal?.keeper.name} is erased, with every creature in it.
+        </Ask>
       )}
       {opts && journal && (
         <OptionsPanel
@@ -444,75 +436,32 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         />
       )}
       {menu && (
-        <Modal title="Paused" onClose={() => setMenu(false)}>
-          <div className="bs-pause">
-            <MenuBtn
-              v="primary"
-              icon="compass"
-              label="Resume"
-              hint="Back to the adventure"
-              onClick={() => setMenu(false)}
-              data-pad-default
-              data-testid="menu-resume"
-            />
-            <MenuBtn
-              icon="party"
-              label="Party"
-              hint="Team, storage and techniques"
-              onClick={() => {
-                setMenu(false);
-                setScreen('party');
-              }}
-            />
-            <MenuBtn
-              icon="book"
-              label="Field Journal"
-              hint="Species, quests, atlas and milestones"
-              onClick={() => {
-                setMenu(false);
-                openJournal('species', 'world');
-              }}
-            />
-            <div className="bs-tiles">
-              <button
-                type="button"
-                className="bs-tile"
-                onClick={() => {
-                  setMenu(false);
-                  setOpts(true);
-                }}
-                data-testid="menu-options"
-              >
-                <Icon n="cog" size={22} />
-                <b>Options</b>
-              </button>
-              <button
-                type="button"
-                className="bs-tile"
-                onClick={() => {
-                  setMenu(false);
-                  recordsBack.current = 'world';
-                  setScreen('records');
-                }}
-              >
-                <Icon n="scroll" size={22} />
-                <b>Records</b>
-              </button>
-              <button
-                type="button"
-                className="bs-tile"
-                onClick={() => {
-                  setMenu(false);
-                  setScreen('home');
-                }}
-                data-testid="menu-home"
-              >
-                <Icon n="back" size={22} />
-                <b>Save &amp; exit</b>
-              </button>
-            </div>
-          </div>
-        </Modal>
+        <PauseMenu
+          kicker={ZONE_BY_ID[journal.zone].name}
+          note={`Chapter ${chapterOf(journal)} · ${journal.keeper.name}`}
+          onClose={() => setMenu(false)}
+          entries={[
+            { id: 'resume', label: 'Resume', hint: 'Back to the adventure.', testId: 'menu-resume', run: () => setMenu(false) },
+            { id: 'party', label: 'Party', hint: 'Your team, the storage and their techniques.', run: () => { setMenu(false); setScreen('party'); } },
+            { id: 'journal', label: 'Field Journal', hint: 'Species, quests, the atlas and milestones.', run: () => { setMenu(false); openJournal('species', 'world'); } },
+            { id: 'records', label: 'Records', hint: 'What you have done on this journey.', run: () => { setMenu(false); recordsBack.current = 'world'; setScreen('records'); } },
+            { id: 'options', label: 'Options', hint: 'Sound, battles, display and backups.', testId: 'menu-options', run: () => { setMenu(false); setOpts(true); } },
+            { id: 'home', label: 'Save and exit', hint: 'Your place is kept.', testId: 'menu-home', run: () => { setMenu(false); setScreen('home'); } },
+          ]}
+          art={{ src: bArt(`npc/keeper${journal.keeper.look}.webp`), className: 'bs-pause-keeper' }}
+          side={
+            <ul className="kz-team" aria-label="Your team">
+              {journal.team.map(c => (
+                <li key={c.uid} className={c.hp <= 0 ? 'down' : ''}>
+                  <span className="pic bs-pausepic"><CreatureImg id={c.species} className="mini" /></span>
+                  <b>{nameOf(c)}</b>
+                  <em>Lv {c.level}</em>
+                  <span className="hp"><u style={{ '--p': c.hp / maxHp(c) } as React.CSSProperties} /></span>
+                </li>
+              ))}
+            </ul>
+          }
+        />
       )}
       {arrive && !chapterCard && (
         <div key={arrive.n} className="bs-arrive" role="status" data-testid="bs-arrive">

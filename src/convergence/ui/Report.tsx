@@ -1,6 +1,5 @@
 /** Paged combat report opened from a result: damage, support, the awakening and fusion timeline, and why a round was lost. Everything shown comes from core/report.ts. */
 import { useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { BattleResult } from '../core/battle';
 import { buildReport, type ReportUnit, type UnitLine } from '../core/report';
 import { Btn, Portrait, Tabs } from './kit';
@@ -14,15 +13,14 @@ function Bars({ lines, pick, empty }: { lines: UnitLine[]; pick: (l: UnitLine) =
   return <ul className="cv-rep-bars">{rows.map(l => <li key={l.uid} className={`${l.side === 0 ? 'near' : 'far'} ${l.diedAt !== null ? 'ko' : ''}`}><Portrait def={l.def}/><span className="n">{l.name}{l.diedAt !== null && <em> fell</em>}</span><i className="bar"><u style={{ width: `${pick(l) / max * 100}%` }}/></i><b>{pick(l)}</b></li>)}</ul>;
 }
 export function ReportButton({ r, units, you = 0 }: { r: BattleResult; units: readonly ReportUnit[]; you?: 0 | 1 }) {
-  const [host, setHost] = useState<HTMLElement | null>(null);
-  /** the modal lives at the screen root: the dock and result card clip or transform fixed children */
-  return <><Btn v="quiet" onClick={e => setHost((e.currentTarget.closest('main') as HTMLElement | null) ?? document.body)} data-testid="cv-report-open">FULL REPORT</Btn>{host && createPortal(<ReportModal r={r} units={units} you={you} onClose={() => setHost(null)}/>, host)}</>;
+  const [open, setOpen] = useState(false);
+  return <><Btn v="quiet" onClick={() => setOpen(true)} data-testid="cv-report-open">FULL REPORT</Btn>{open && <ReportModal r={r} units={units} you={you} onClose={() => setOpen(false)}/>}</>;
 }
 function ReportModal({ r, units, you, onClose }: { r: BattleResult; units: readonly ReportUnit[]; you: 0 | 1; onClose: () => void }) {
   const rep = useMemo(() => buildReport(r, units, you), [r, units, you]), [page, setPage] = useState<Page>('damage');
   const hl = (l: UnitLine | null, v: (l: UnitLine) => number, what: string) => l ? <div className="cv-rep-top"><Portrait def={l.def}/><div><small>{what}</small><b>{l.name}</b></div><strong>{v(l)}</strong></div> : <div className="cv-rep-top none"><small>{what}</small><b>None</b></div>;
   return (
-    <Modal title="COMBAT REPORT" wide onClose={onClose}>
+    <Modal title="Combat report" size="xl" onClose={onClose} closeTestId="cv-report-close">
       <div className="cv-rep" data-testid="cv-report">
         <div className="cv-rep-tops">
           {hl(rep.topDamage, l => l.dealt, 'TOP DAMAGE')}
@@ -82,11 +80,6 @@ function ReportModal({ r, units, you, onClose }: { r: BattleResult; units: reado
               </p>
             ))}
         </div>
-      </div>
-      <div className="cv-modal-actions">
-        <Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-report-close">
-          CLOSE
-        </Btn>
       </div>
     </Modal>
   );

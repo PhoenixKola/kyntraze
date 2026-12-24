@@ -8,7 +8,7 @@ import { ARENAS, type ArenaId } from '../save/save';
 import { Btn, Portrait, Tabs, cvArt } from './kit';
 import { ARENA_INFO, arenaImg } from './Setup';
 import { ordinal } from './Standings';
-import { Modal } from './Trial';
+import { Ask } from '../../ui/Frame';
 
 const DAIS: [string, number][] = [['top_four', 2], ['first_win', 1], ['first_match', 3]];
 type Tab = 'overview' | 'history' | 'badges' | 'cosmetics' | 'data';
@@ -390,49 +390,36 @@ export function Records({ progress, unlockAll, arena, onArena, onCosmetic, onRes
         )}
       </div>
       {confirm === 'reset' && (
-        <Modal title="RESET CONVERGENCE PROFILE?" onClose={() => setConfirm(null)}>
-          <p className="cv-lede">
-            This erases your Convergence records, lesson progress, cosmetics and settings on this device. Fracture Rush, Tactics and Legends are not touched. It
-            cannot be undone.
-          </p>
-          <div className="cv-modal-actions">
-            <Btn
-              v="danger"
-              onClick={() => {
-                onReset();
-                setConfirm(null);
-                setMsg('Convergence profile reset.');
-              }}
-              data-testid="cv-reset-yes"
-            >
-              ERASE CONVERGENCE DATA
-            </Btn>
-            <Btn v="primary" onClick={() => setConfirm(null)} data-pad-default data-pad-cancel>
-              KEEP IT
-            </Btn>
-          </div>
-        </Modal>
+        <Ask
+          title="Erase your Convergence profile?"
+          yes="Erase it"
+          no="Keep it"
+          yesTestId="cv-reset-yes"
+          onNo={() => setConfirm(null)}
+          onYes={() => {
+            onReset();
+            setConfirm(null);
+            setMsg('Convergence profile reset.');
+          }}
+        >
+          Records, lesson progress, cosmetics and settings of this game are erased on this device. The other games are not touched. This cannot be undone.
+        </Ask>
       )}
       {confirm && confirm !== 'reset' && (
-        <Modal title="REPLACE YOUR PROFILE?" onClose={() => setConfirm(null)}>
-          <p className="cv-lede">Importing replaces your current Convergence profile with the file, after checking it. Export first if you want a copy.</p>
-          <div className="cv-modal-actions">
-            <Btn
-              v="danger"
-              onClick={() => {
-                const ok = onImport(confirm.text);
-                setConfirm(null);
-                setMsg(ok ? 'Profile imported.' : 'That file is not a valid Convergence profile. Nothing was changed.');
-              }}
-              data-testid="cv-import-yes"
-            >
-              REPLACE
-            </Btn>
-            <Btn v="primary" onClick={() => setConfirm(null)} data-pad-default data-pad-cancel>
-              CANCEL
-            </Btn>
-          </div>
-        </Modal>
+        <Ask
+          title="Replace your profile?"
+          yes="Replace it"
+          no="Cancel"
+          yesTestId="cv-import-yes"
+          onNo={() => setConfirm(null)}
+          onYes={() => {
+            const ok = onImport(confirm.text);
+            setConfirm(null);
+            setMsg(ok ? 'Profile imported.' : 'That file is not a valid Convergence profile. Nothing was changed.');
+          }}
+        >
+          The file takes the place of your current Convergence profile once it has been checked. Export first if you want to keep a copy.
+        </Ask>
       )}
     </main>
   );

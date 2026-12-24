@@ -1,6 +1,6 @@
 /* Fracture Legends: celestial dueling table, warm gold and ember. Stage units (--u) are 1/1280 of the 16:9 stage. */
 .lg-title, .lg-duel { position: absolute; inset: 0; overflow: clip; color: #efe9dc; background: #05060f; font-family: var(--kz-font); user-select: none; }
-.lg-title button, .lg-duel button { font: inherit; color: inherit; }
+.lg-title button, .lg-duel button { font: inherit; color: inherit; } :where(.lg-sheet) button { font: inherit; color: inherit; }
 .lg-title kbd, .lg-duel kbd { display: inline-block; min-width: 1.5em; padding: 0 .35em; text-align: center; font: inherit; font-size: .85em; color: #ffe2a8; background: #121426; border: 1px solid #6a5a8a; border-bottom-width: 2px; border-radius: 4px; }
 
 /* ---------- buttons and modals */

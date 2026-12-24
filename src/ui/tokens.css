@@ -1,5 +1,5 @@
 /* KYNTRAZE neutral design tokens: the Nexus / shell voice. Scoped to the app root (and the portal layers that render outside it), never :root, so a mode can override any token inside its own root without touching behaviour. */
-.app, .ts-list, .kb-fault {
+.app, .ts-list, .kb-fault, .kz-layer, .kz-scrim { --kz-fs: clamp(12px, calc(.48vw + 1vh), 32px);
   /* surfaces */
   --kz-ink: #080b18;
   --kz-surface: rgba(12, 18, 34, .94);
@@ -57,5 +57,5 @@
   --kz-z-overlay: 40; --kz-z-fault: 50; --kz-z-menu: 2000; --kz-z-toast: 2100;
 }
 @media (prefers-reduced-motion: reduce) {
-  .app, .ts-list, .kb-fault { --kz-t-press: 0ms; --kz-t-hover: 0ms; --kz-t-modal: 0ms; --kz-t-route: 0ms; }
+  .app, .ts-list, .kb-fault, .kz-layer, .kz-scrim { --kz-t-press: 0ms; --kz-t-hover: 0ms; --kz-t-modal: 0ms; --kz-t-route: 0ms; }
 }

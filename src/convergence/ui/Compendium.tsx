@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ORIGINS, ROLES, UNITS, defOf, type UnitDef } from '../content/units';
 import { activeTraits } from '../content/synergy';
-import { Btn, Portrait, Seg, Tabs } from './kit';
+import { Btn, Portrait, Seg, Tabs, unitPainting } from './kit';
 import { Lore, LORE_TABS, type LoreTab } from './Lore';
 import { TierGem, TraitChip, UnitBrief } from './Brief';
-import { Modal } from './Trial';
+import { Viewer } from './Trial';
 import { TIER } from './data';
 import { FormsPanel, hasFormsTab } from './Forms';
 
@@ -173,16 +173,7 @@ export function Compendium({ onExit }: { onExit: () => void }) {
         </div>
       )}
       {zoom && (
-        <Modal title={u.name.toUpperCase()} wide onClose={() => setZoom(false)}>
-          <div className="cv-zoomed">
-            <Portrait def={u.id} wide />
-          </div>
-          <div className="cv-modal-actions">
-            <Btn v="primary" onClick={() => setZoom(false)} data-pad-default data-testid="cv-zoom-close">
-              CLOSE
-            </Btn>
-          </div>
-        </Modal>
+        <Viewer title={u.name} src={unitPainting(u.id)} onClose={() => setZoom(false)} closeTestId="cv-zoom-close" />
       )}
     </main>
   );

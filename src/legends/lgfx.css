@@ -1,5 +1,5 @@
 /* Legends interface overhaul. Loaded last; every rule is scoped to Legends classes. */
-.lgp, .lg-lab, .lg-library, .lg-online, .lg-ad, .lg-duel, .lg-overlay, .lgf-zoomer { --g1: #ffe2a0; --g2: #e0a64e; --g3: #8a5a1c; --ink: #07081a; --glass: rgba(14, 15, 38, .78); --edge: rgba(190, 170, 255, .26); --txt: #f3eee2; --dim: #b4b0d2; --cy: #7fe3f0; --vi: #a690ff; }
+.lgp, .lg-lab, .lg-library, .lg-online, .lg-ad, .lg-duel, .lg-overlay, .lgf-zoomer, .lg-layer { --g1: #ffe2a0; --g2: #e0a64e; --g3: #8a5a1c; --ink: #07081a; --glass: rgba(14, 15, 38, .78); --edge: rgba(190, 170, 255, .26); --txt: #f3eee2; --dim: #b4b0d2; --cy: #7fe3f0; --vi: #a690ff; }
 
 /* ---------- icon medallions */
 .lgf-medal { position: relative; display: inline-grid; place-items: center; flex: none; width: 2.6em; height: 2.6em; }

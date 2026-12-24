@@ -9,7 +9,7 @@ type QA = { journal: () => J; wild: (s: string, l: number) => void; opponent: (i
 const qa = <T,>(page: Page, f: (q: QA) => T) => page.evaluate(`(${f.toString()})(window.__BS_QA__)`) as Promise<T>;
 const journal = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __BS_QA__: QA }).__BS_QA__.journal())) as J);
 const talk = async (page: Page) => { for (let i = 0; i < 40 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(160); } };
-const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
+const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-layer, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
 const settle = async (page: Page) => { for (let k = 0; k < 60 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(250); } };
 const watch = (page: Page) => { const e: string[] = []; page.on('pageerror', x => e.push(String(x))); page.on('console', m => { if (m.type() === 'error') e.push(m.text()); }); return e; };
 const enter = async (page: Page) => { await page.getByTestId('beasts-button').click(); await page.getByTestId('bs-home').waitFor({ timeout: 60000 }); };

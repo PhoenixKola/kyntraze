@@ -1,5 +1,7 @@
 /** Dialogue, battle result, evolution scene, shop, sanctuary and options. */
 import { Num } from '../../ui/Num';
+import { Ask } from '../../ui/Frame';
+import { ActRow, ChoiceRow, DemoFlash, DemoSound, DemoSpeed, DemoText, OptionsScreen, SliderRow, SwitchRow, type OptionTab } from '../../ui/Options';
 import { useEffect, useRef, useState } from 'react';
 import { ITEM, ITEMS, SHOP_STOCK } from '../content/items';
 import { MOVE } from '../content/moves';
@@ -275,114 +277,36 @@ export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: 
   </Modal>;
 }
 
-export function OptionsPanel({ options, onChange, onClose, onExport, onImport, onReset, unlockAll }: { options: Options; onChange: (o: Options) => void; onClose: () => void; onExport: () => void; onImport: (t: string) => boolean; onReset: () => void; unlockAll: boolean }) {
-  const [msg, setMsg] = useState(''), [confirm, setConfirm] = useState(false), file = useRef<HTMLInputElement>(null); const set = <K extends keyof Options>(k: K, v: Options[K]) => onChange({ ...options, [k]: v });
+type OptTab = 'sound' | 'battle' | 'display' | 'journal';
+const OPT_TABS: readonly OptionTab<OptTab>[] = [{ id: 'sound', label: 'Sound' }, { id: 'battle', label: 'Battles' }, { id: 'display', label: 'Display' }, { id: 'journal', label: 'Journal data' }];
+export function OptionsPanel({ options: o, onChange, onClose, onExport, onImport, onReset, unlockAll }: { options: Options; onChange: (o: Options) => void; onClose: () => void; onExport: () => void; onImport: (t: string) => boolean; onReset: () => void; unlockAll: boolean }) {
+  const [tab, setTab] = useState<OptTab>('sound'), [msg, setMsg] = useState(''), [confirm, setConfirm] = useState(false), file = useRef<HTMLInputElement>(null);
+  const set = <K extends keyof Options>(k: K, v: Options[K]) => onChange({ ...o, [k]: v });
   return (
-    <Modal
-      title="Options"
-      wide
-      onClose={onClose}
-      actions={
-        <Btn v="primary" onClick={onClose} data-pad-default data-testid="options-close">
-          Done
-        </Btn>
-      }
-    >
-      <div className="bs-opts">
-        <label>
-          <span>Music</span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={options.music}
-            onChange={e => set('music', Number(e.target.value))}
-            aria-label="Music volume"
-          />
-        </label>
-        <label>
-          <span>Effects</span>
-          <input type="range" min={0} max={1} step={0.05} value={options.sfx} onChange={e => set('sfx', Number(e.target.value))} aria-label="Effects volume" />
-        </label>
-        <label className="chk">
-          <input type="checkbox" checked={options.reducedMotion} onChange={e => set('reducedMotion', e.target.checked)} />
-          <span>
-            Reduced motion<small>Shorter, calmer animations and no bobbing</small>
-          </span>
-        </label>
-        <label className="chk">
-          <input type="checkbox" checked={options.highContrast} onChange={e => set('highContrast', e.target.checked)} />
-          <span>
-            High contrast<small>Stronger borders and darker text panels</small>
-          </span>
-        </label>
-        <label className="chk">
-          <input type="checkbox" checked={options.textSize === 'large'} onChange={e => set('textSize', e.target.checked ? 'large' : 'normal')} />
-          <span>Large text</span>
-        </label>
-        <label className="chk">
-          <input type="checkbox" checked={options.battleSpeed === 2} onChange={e => set('battleSpeed', e.target.checked ? 2 : 1)} />
-          <span>Fast battle animations</span>
-        </label>
-        <label className="chk">
-          <input type="checkbox" checked={options.battleHints} onChange={e => set('battleHints', e.target.checked)} />
-          <span>
-            Battle hints<small>Show advantage tags on techniques</small>
-          </span>
-        </label>
-        <div className="bs-opts-save">
-          <h4>Journal data{unlockAll ? ' (test journal)' : ''}</h4>
-          <div className="bs-row">
-            <Btn onClick={onExport}>Export</Btn>
-            <Btn onClick={() => file.current?.click()}>Import</Btn>
-            <Btn v="danger" onClick={() => setConfirm(true)}>
-              Erase journal
-            </Btn>
-            <input
-              ref={file}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={async e => {
-                const f = e.target.files?.[0];
-                if (f) setMsg(onImport(await f.text()) ? 'Journal imported.' : 'That file is not a valid Fracture Beasts journal.');
-                e.target.value = '';
-              }}
-            />
-          </div>
-          {msg && (
-            <p className="bs-note" role="status">
-              {msg}
-            </p>
-          )}
-        </div>
-      </div>
+    <>
+      <OptionsScreen<OptTab> kicker="Fracture Beasts" tabs={OPT_TABS} tab={tab} onTab={setTab} onClose={onClose} testId="bs-optpage" doneTestId="options-close">
+        {tab === 'sound' && <>
+          <SliderRow label="Music" note="The songs of Haven, the wilds and the battles." value={o.music} onChange={v => set('music', v)} show={<DemoSound level={o.music}/>}/>
+          <SliderRow label="Effects" note="Techniques, footsteps, seals and the interface." value={o.sfx} onChange={v => set('sfx', v)} show={<DemoSound level={o.sfx}/>}/></>}
+        {tab === 'battle' && <>
+          <ChoiceRow<1 | 2> label="Battle speed" note="How fast techniques play out. The outcome is the same." value={o.battleSpeed} onChange={v => set('battleSpeed', v)} options={[{ value: 1, label: 'Normal' }, { value: 2, label: 'Fast' }]} show={<DemoSpeed rate={o.battleSpeed}/>}/>
+          <SwitchRow label="Battle hints" note="Marks techniques that are strong or weak against the foe." on={o.battleHints} onChange={v => set('battleHints', v)}/></>}
+        {tab === 'display' && <>
+          <SwitchRow label="Reduced motion" note="Shorter, calmer animations and no bobbing." on={o.reducedMotion} onChange={v => set('reducedMotion', v)} show={<DemoFlash calm={o.reducedMotion}/>}/>
+          <SwitchRow label="Large text" note="Bigger lettering everywhere in the journey." on={o.textSize === 'large'} onChange={v => set('textSize', v ? 'large' : 'normal')} show={<DemoText large={o.textSize === 'large'} strong={o.highContrast}/>}/>
+          <SwitchRow label="High contrast" note="Stronger borders and darker panels behind text." on={o.highContrast} onChange={v => set('highContrast', v)} show={<DemoText large={o.textSize === 'large'} strong={o.highContrast}/>}/></>}
+        {tab === 'journal' && <>
+          <ActRow label="Back up" note={`Downloads this journal${unlockAll ? ' (the test journal)' : ''} as a file.`} action="Export" onClick={onExport}/>
+          <ActRow label="Restore" note="Replaces this journal with a backup file, after checking it." action="Import" onClick={() => file.current?.click()}/>
+          <ActRow label="Start over" note="Deletes every creature and all progress in this journal." action="Erase" danger onClick={() => setConfirm(true)}/>
+          <input ref={file} type="file" accept="application/json,.json" hidden onChange={async e => { const f = e.target.files?.[0]; if (f) setMsg(onImport(await f.text()) ? 'Journal imported.' : 'That file is not a valid Fracture Beasts journal.'); e.target.value = ''; }}/>
+          {msg && <p className="bs-optmsg" role="status">{msg}</p>}</>}
+      </OptionsScreen>
       {confirm && (
-        <Modal
-          title="Erase this journal?"
-          onClose={() => setConfirm(false)}
-          actions={
-            <>
-              <Btn onClick={() => setConfirm(false)} data-pad-default>
-                Keep
-              </Btn>
-              <Btn
-                v="danger"
-                onClick={() => {
-                  onReset();
-                  setConfirm(false);
-                }}
-                data-testid="erase-confirm"
-              >
-                Erase for good
-              </Btn>
-            </>
-          }
-        >
-          <p>Every creature and all progress in this journal will be deleted.</p>
-        </Modal>
+        <Ask title="Erase this journal?" yes="Erase it" no="Keep it" yesTestId="erase-confirm" onNo={() => setConfirm(false)} onYes={() => { onReset(); setConfirm(false); }}>
+          Every creature and all progress in this journal will be deleted. This cannot be undone.
+        </Ask>
       )}
-    </Modal>
+    </>
   );
 }

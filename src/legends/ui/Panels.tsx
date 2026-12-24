@@ -1,7 +1,8 @@
 /** Rules and options, shared by the Legends title and the duel's menu. */
 import { useState, type ReactNode } from 'react';
 import { CardFace } from './Card';
-import { Ic, Medal, Seg, Switch } from './Kit';
+import { Ic, Medal } from './Kit';
+import { ChoiceRow, DemoFlash, DemoSound, DemoSpeed, SwitchRow } from '../../ui/Options';
 import { TIERS, TIER_INFO } from '../ai/brain';
 import { KEYWORDS } from '../content/cards';
 import { RULES } from '../core/types';
@@ -319,26 +320,23 @@ export function Rules() {
   );
 }
 
-const SPEEDS: { value: Speed; label: string; hint: string; glyph: string }[] = [{ value: 'normal', label: 'Normal', hint: 'Full presentation', glyph: '›' }, { value: 'fast', label: 'Fast', hint: 'About twice as quick', glyph: '››' }, { value: 'instant', label: 'Instant', hint: 'Results only', glyph: '›››' }];
-const VOLS = [{ value: 'full' as const, label: 'Full', glyph: '▂▄▆' }, { value: 'half' as const, label: 'Half', glyph: '▂▄' }, { value: 'low' as const, label: 'Low', glyph: '▂' }];
-const GEMS: Record<string, string> = { initiate: '◆', adept: '◆◆', ascendant: '◆◆◆' };
-/** Settings: three sections. `section` shows one big section (the Options page); without it all three stack (the in-duel dialog). */
-export function LegendsOptions({ settings, onSettings, section }: { settings: Settings; onSettings: (s: Settings) => void; section?: 'pace' | 'sound' | 'play' }) {
-  const sw = (key: 'reduced' | 'sound' | 'autoPass' | 'coach', label: string, note: string, icon: string) => <Switch icon={icon} label={label} note={note} checked={settings[key]} onChange={v => onSettings({ ...settings, [key]: v })} testId={`lg-opt-${key}`}/>;
-  const show = (s: string) => !section || section === s;
-  const head = (icon: string, title: string, sub: string) => <header className="lgf-sec-head"><Medal n={icon} size="lg"/><div><h3>{title}</h3><small>{sub}</small></div></header>;
-  return <div className={`lg-options lgf-options ${section ? 'one' : ''}`}>
-    {show('pace') && <section className="lg-panel lgf-sec">{head('speed', 'Pace', 'How quickly a duel plays out')}
-      <Seg label="Animation speed" value={settings.speed} onChange={speed => onSettings({ ...settings, speed })} testId="lg-opt-speed" options={SPEEDS}/>
-      {sw('reduced', 'Reduced flashes and camera shake', 'Calmer effects, same information', 'calm')}</section>}
-    {show('sound') && <section className="lg-panel lgf-sec">{head('sound', 'Sound', 'Effects inside a duel')}
-      {sw('sound', 'Duel sound effects', 'Hits, draws and announcements', 'sound')}
-      <Seg label="Duel effect volume" value={settings.volume} onChange={volume => onSettings({ ...settings, volume })} testId="lg-opt-volume" options={VOLS} note="Music and overall volume follow the main Settings screen."/></section>}
-    {show('play') && <section className="lg-panel lgf-sec">{head('play', 'Play', 'Help and opponent')}
-      {sw('autoPass', 'Auto-pass', 'Pass for me when passing is the only possible answer', 'pass')}
-      {sw('coach', 'Coach hints', 'One short tip when a choice matters', 'coach')}
-      <Seg label="Opponent difficulty" value={settings.tier} onChange={tier => onSettings({ ...settings, tier })} testId="lg-opt-tier" options={TIERS.map(t => ({ value: t, label: TIER_INFO[t].name, glyph: GEMS[t] }))} note={TIER_INFO[settings.tier].blurb}/></section>}
-  </div>;
+const SPEEDS = [{ value: 'normal', label: 'Normal', hint: 'The full presentation.' }, { value: 'fast', label: 'Fast', hint: 'About twice as quick.' }, { value: 'instant', label: 'Instant', hint: 'Results only.' }] as const satisfies readonly { value: Speed; label: string; hint: string }[];
+const VOLS = [{ value: 'full', label: 'Full' }, { value: 'half', label: 'Half' }, { value: 'low', label: 'Low' }] as const, LOUD = { full: 1, half: 0.5, low: 0.22 }, RATE = { normal: 1, fast: 2, instant: 6 };
+/** The settings themselves, in the title's options and in the duel's menu alike. */
+export function LegendsOptions({ settings, onSettings }: { settings: Settings; onSettings: (s: Settings) => void }) {
+  const set = (p: Partial<Settings>) => onSettings({ ...settings, ...p });
+  return <>
+    <h4>Pace</h4>
+    <ChoiceRow label="Animation speed" note="How quickly a duel plays out." value={settings.speed} onChange={speed => set({ speed })} testId="lg-opt-speed" options={SPEEDS} show={<DemoSpeed rate={RATE[settings.speed]}/>}/>
+    <SwitchRow label="Reduced flashes and camera shake" note="Calmer effects, the same information." on={settings.reduced} onChange={reduced => set({ reduced })} testId="lg-opt-reduced" show={<DemoFlash calm={settings.reduced}/>}/>
+    <h4>Sound</h4>
+    <SwitchRow label="Duel sound effects" note="Hits, draws and announcements." on={settings.sound} onChange={sound => set({ sound })} testId="lg-opt-sound" show={<DemoSound level={LOUD[settings.volume]} off={!settings.sound}/>}/>
+    <ChoiceRow label="Duel effect volume" note="Music and overall volume follow the main Settings screen." value={settings.volume} onChange={volume => set({ volume })} testId="lg-opt-volume" options={VOLS} show={<DemoSound level={LOUD[settings.volume]} off={!settings.sound}/>}/>
+    <h4>Play</h4>
+    <ChoiceRow label="Opponent difficulty" note={TIER_INFO[settings.tier].blurb} value={settings.tier} onChange={tier => set({ tier })} testId="lg-opt-tier" options={TIERS.map(t => ({ value: t, label: TIER_INFO[t].name }))}/>
+    <SwitchRow label="Auto-pass" note="Passes for you when passing is the only possible answer." on={settings.autoPass} onChange={autoPass => set({ autoPass })} testId="lg-opt-autoPass"/>
+    <SwitchRow label="Coach hints" note="One short tip when a choice matters." on={settings.coach} onChange={coach => set({ coach })} testId="lg-opt-coach"/>
+  </>;
 }
 
 /** The Legends profile: your record and collection at a glance, plus export, import and reset. Rush and Tactics are never touched. */

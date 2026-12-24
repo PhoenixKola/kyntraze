@@ -16,7 +16,6 @@ import { Academy, lessonStatus } from './Academy';
 import { Setup } from './Setup';
 import { OnlineRoot } from './Online';
 import { Records } from './Records';
-import { Modal } from './Trial';
 import { MatchScreen } from './MatchScreen';
 import type { After, EndData } from './EndScreen';
 import { ordinal } from './Standings';
@@ -200,14 +199,7 @@ export default function ConvergenceRoot({ onExit, entry }: { onExit: () => void;
       {unlockAll && <p className="cv-chip warn cv-home-unlock">UNLOCK-ALL TEST SAVE · cosmetics only · isolated</p>}
       {toast}
       {options && (
-        <Modal title="OPTIONS" wide onClose={() => setOptions(false)}>
-          <OptionsPanel settings={s} onChange={setSettings} />
-          <div className="cv-modal-actions">
-            <Btn v="primary" onClick={() => setOptions(false)} data-pad-default data-testid="cv-options-done">
-              DONE
-            </Btn>
-          </div>
-        </Modal>
+        <OptionsPanel settings={s} onChange={setSettings} onClose={() => setOptions(false)} doneTestId="cv-options-done" />
       )}
     </main>
   );

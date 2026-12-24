@@ -14,7 +14,7 @@ export function installUiSounds(): () => void {
   const focus = (e: FocusEvent) => { if (!document.documentElement.classList.contains('using-pad')) return; const el = (e.target as Element | null)?.closest?.(HOVERABLE); if (el && el !== lastHover) { lastHover = el; play('ui_hover'); } };
   const click = (e: MouseEvent) => {
     const el = (e.target as Element | null)?.closest?.('button'); if (!el || (el as HTMLButtonElement).disabled || el.classList.contains('hud-pause')) return;
-    if (el.classList.contains('lv-card')) play('lv_pick'); else if (el.hasAttribute('data-pad-cancel') && !el.classList.contains('kx-btn--primary')) play('ui_back'); else if (el.classList.contains('kx-btn--primary')) play('ui_confirm'); else play('ui_click');
+    if (el.classList.contains('lv-card')) play('lv_pick'); else if (el.hasAttribute('data-pad-cancel') && !el.classList.contains('kx-btn--primary')) play('ui_back'); else if (el.matches('.kx-btn--primary, .kz-b.primary')) play('ui_confirm'); else play('ui_click');
   };
   const change = (e: Event) => { const t = e.target; if (t instanceof HTMLInputElement && t.type === 'checkbox') play(t.checked ? 'ui_toggle_on' : 'ui_toggle_off'); };
   const input = (e: Event) => {

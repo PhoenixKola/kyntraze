@@ -1,12 +1,14 @@
 /** Heroes gallery, Records / Milestones / Cosmetics, and Options (sound, graphics, controls, accessibility, gameplay, data). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Ask } from '../../ui/Frame';
+import { ActRow, DemoFlash, DemoSound, DemoText, KeyRows, OptionsScreen, SliderRow, SwitchRow, type OptionTab } from '../../ui/Options';
 import { HEROES } from '../content/kits';
 import { COSMETICS, COSMETIC_BY_ID, MILESTONES, type CosmeticKind } from '../content/progression';
 import { HERO_IDS, type HeroId } from '../core/types';
 import { ACTION_LABEL, DEFAULT_BINDINGS, keyLabel, type Action, type Bindings } from '../presentation/input';
 import { exportProfile, importProfile, type Profile, type RecordRow, type Settings } from '../save/save';
 import { Ic, type IconName } from './icons';
-import { Back, Bars, Btn, Chip, Modal, Segmented, Slider, Tabs, Toggle, abilityIcon, arArt, formArt, portrait, starArt } from './kit';
+import { Back, Bars, Btn, Chip, Segmented, Tabs, abilityIcon, arArt, formArt, portrait, starArt } from './kit';
 
 export function HeroesScreen({ onBack, onTry }: { onBack: () => void; onTry: (h: HeroId) => void }) {
   const [h, setH] = useState<HeroId>('kai'), [form, setForm] = useState(0), d = HEROES[h];
@@ -303,258 +305,70 @@ export function RecordsScreen({ profile, onBack, onSettings, onPlay, initial = '
 }
 
 type OptTab = 'sound' | 'graphics' | 'controls' | 'access' | 'data';
-const OPT_TABS: { v: OptTab; label: string; blurb: string; icon: IconName }[] = [
-  { v: 'sound', label: 'Sound', blurb: 'Mix the stadium: crowd and music, effects and interface.', icon: 'sound' },
-  { v: 'graphics', label: 'Graphics', blurb: 'Effects, camera shake and replays.', icon: 'graphics' },
-  { v: 'controls', label: 'Controls', blurb: 'Rebind every key. Mouse buttons keep strike and pass.', icon: 'controls' },
-  { v: 'access', label: 'Accessibility', blurb: 'Colour, motion and readability.', icon: 'access' },
-  { v: 'data', label: 'Data', blurb: 'Back up, restore or reset your progress.', icon: 'data' },
-];
+const OPT_TABS: readonly OptionTab<OptTab>[] = ([['sound', 'Sound', 'sound'], ['graphics', 'Graphics', 'graphics'], ['controls', 'Controls', 'controls'], ['access', 'Accessibility', 'access'], ['data', 'Save data', 'data']] as const).map(([id, label, icon]) => ({ id, label, icon: <Ic n={icon} size={19}/> }));
 const BIND_GROUPS: { label: string; keys: Action[] }[] = [
   { label: 'Movement', keys: ['up', 'down', 'left', 'right'] }, { label: 'Combat', keys: ['strike', 'pass', 'boost', 'dash'] },
   { label: 'Abilities', keys: ['abilityA', 'abilityB', 'signature', 'form'] }, { label: 'Team and system', keys: ['ping', 'pause', 'skip'] },
 ];
-export function OptionsPanel({ settings, onChange, onClose, profile, onImport, onReset, inMatch = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; onClose: () => void; profile: Profile; onImport: (p: Profile) => void; onReset: () => void; inMatch?: boolean }) {
+const PAD_KEYS: readonly (readonly [string, string])[] = [['L-stick', 'Move'], ['R-stick', 'Aim'], ['X', 'Strike'], ['B', 'Pass'], ['RT', 'Boost'], ['A', 'Dash'], ['LB RB', 'Abilities'], ['Y', 'Signature'], ['LT', 'Awaken'], ['Start', 'Pause']];
+export function OptionsPanel({ settings: s, onChange, onClose, profile, onImport, onReset, inMatch = false }: { settings: Settings; onChange: (p: Partial<Settings>) => void; onClose: () => void; profile: Profile; onImport: (p: Profile) => void; onReset: () => void; inMatch?: boolean }) {
   const [tab, setTab] = useState<OptTab>('sound'), [capture, setCapture] = useState<Action | null>(null), [msg, setMsg] = useState(''), [confirm, setConfirm] = useState(false), fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (!capture) return; const on = (e: KeyboardEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.code !== 'Escape')
-        onChange({
-          bindings: {
-            ...settings.bindings,
-            [capture]: [
-              e.code,
-              ...settings.bindings[capture].filter(c => c !== e.code && !c.startsWith('Mouse')).slice(0, 1),
-              ...settings.bindings[capture].filter(c => c.startsWith('Mouse')),
-            ].slice(0, 3),
-          } as Bindings,
-        });
+    if (!capture) return;
+    const on = (e: KeyboardEvent) => {
+      e.preventDefault(); e.stopPropagation();
+      const now = s.bindings[capture], next = [e.code, ...now.filter(c => c !== e.code && !c.startsWith('Mouse')).slice(0, 1), ...now.filter(c => c.startsWith('Mouse'))].slice(0, 3);
+      if (e.code !== 'Escape') onChange({ bindings: { ...s.bindings, [capture]: next } as Bindings });
       setCapture(null);
     };
     window.addEventListener('keydown', on, true); return () => window.removeEventListener('keydown', on, true);
-  }, [capture, settings.bindings, onChange]);
-  const rebindConflict = (a: Action) => (Object.keys(settings.bindings) as Action[]).find(o => o !== a && settings.bindings[o].some(c => settings.bindings[a][0] === c));
-  const cur = OPT_TABS.find(t => t.v === tab)!;
+  }, [capture, s.bindings, onChange]);
+  const clash = (a: Action) => (Object.keys(s.bindings) as Action[]).find(o => o !== a && s.bindings[o].some(c => s.bindings[a][0] === c));
+  const vol = (k: 'master' | 'music' | 'sfx' | 'ui', label: string, note: string) => <SliderRow label={label} note={note} value={s[k]} onChange={v => onChange({ [k]: v })} show={<DemoSound level={k === 'master' ? s.master : s.master * s[k]} off={s.muted}/>}/>;
+  const flip = (k: 'shake' | 'reducedFx' | 'replays' | 'hideCosmetics' | 'colorblind' | 'reducedMotion' | 'hints' | 'aimHelp' | 'follow' | 'textLarge', label: string, note: string, show?: ReactNode) => <SwitchRow label={label} note={note} show={show} on={s[k]} onChange={v => onChange({ [k]: v })}/>;
+  const save = () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportProfile(profile)], { type: 'application/json' })); a.download = 'fracture-arena-save.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); setMsg('Backup downloaded.');
+  };
+  const load = async (f?: File) => {
+    if (!f) return; if (f.size > 300_000) { setMsg('That file is too large to be a Fracture Arena save.'); return; }
+    const p = importProfile(await f.text()); if (p) onImport(p); setMsg(p ? 'Save imported.' : 'That file is not a valid Fracture Arena save. Nothing was changed.');
+  };
   return (
-    <Modal title="Options" kicker={inMatch ? 'PAUSED' : 'SETTINGS'} onClose={onClose} wide bare testId="ar-options">
-      <div className="ar-opt">
-        <nav
-          className="ar-opt-nav"
-          role="tablist"
-          aria-label="Options"
-          aria-orientation="vertical"
-          onKeyDown={e => {
-            const i = OPT_TABS.findIndex(t => t.v === tab),
-              n = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1;
-            if (n >= 0 && n < OPT_TABS.length) {
-              e.preventDefault();
-              setTab(OPT_TABS[n].v);
-            }
-          }}
-        >
-          <div className="ar-opt-brand">
-            <small>{inMatch ? 'PAUSED' : 'SETTINGS'}</small>
-            <h2>Options</h2>
-          </div>
-          {OPT_TABS.map(t => (
-            <button
-              key={t.v}
-              role="tab"
-              aria-selected={tab === t.v}
-              tabIndex={tab === t.v ? 0 : -1}
-              className={tab === t.v ? 'on' : ''}
-              onClick={() => setTab(t.v)}
-            >
-              <Ic n={t.icon} size={19} />
-              <span>{t.label}</span>
-            </button>
+    <>
+      <OptionsScreen<OptTab> kicker={inMatch ? 'Match paused' : 'Fracture Arena'} tabs={OPT_TABS} tab={tab} onTab={setTab} onClose={onClose} testId="ar-options" doneTestId="ar-options-done" className="ar-optpage">
+        {tab === 'sound' && <>
+          {vol('master', 'Master volume', 'Everything you hear.')}{vol('music', 'Music and crowd', 'The score and the stadium around the pitch.')}{vol('sfx', 'Effects', 'Strikes, saves, abilities and the core.')}{vol('ui', 'Interface', 'Menus and the match HUD.')}
+          <SwitchRow label="Mute everything" note="Silences all of it without changing the sliders." on={s.muted} onChange={v => onChange({ muted: v })} show={<DemoSound level={s.master} off={s.muted}/>}/></>}
+        {tab === 'graphics' && <>
+          {flip('shake', 'Screen shake', 'The camera kicks on hard strikes and goals.')}{flip('reducedFx', 'Reduced effects', 'Fewer particles and no glow around abilities.', <DemoFlash calm={s.reducedFx}/>)}
+          {flip('replays', 'Goal replays', 'An instant replay after each goal. Skip it with Enter.')}{flip('hideCosmetics', 'Hide cosmetics', 'Uses the plain core, banners and emblems.')}</>}
+        {tab === 'controls' && <>
+          {BIND_GROUPS.map(g => (
+            <section key={g.label} className="ar-binds"><h4>{g.label}</h4>
+              <div>{g.keys.map(a => (
+                <div key={a} className={clash(a) ? 'clash' : ''}><span>{ACTION_LABEL[a]}{clash(a) && <small>Also used by {ACTION_LABEL[clash(a)!]}</small>}</span>
+                  <button type="button" className={capture === a ? 'on' : ''} onClick={() => setCapture(capture === a ? null : a)} aria-label={`Rebind ${ACTION_LABEL[a]}`} {...(capture === a ? { 'data-capture': true } : {})}>{capture === a ? <em>Press a key</em> : s.bindings[a].map(c => <kbd key={c}>{keyLabel(c)}</kbd>)}</button></div>
+              ))}</div></section>
           ))}
-          <Btn kind="primary" className="ar-opt-done" onClick={onClose} data-testid="ar-options-done">
-            Done
-          </Btn>
-        </nav>
-        <section className="ar-opt-pane" role="tabpanel" aria-label={cur.label}>
-          <header>
-            <h3>{cur.label}</h3>
-            <p>{cur.blurb}</p>
-          </header>
-          <div className="ar-opt-body" key={tab}>
-            {tab === 'sound' && (
-              <>
-                <div className="ar-opt-master">
-                  <Toggle on={settings.muted} onChange={v => onChange({ muted: v })} label="Mute all" hint="Silence everything, including menu sounds." />
-                  <Slider label="Master volume" value={settings.master} onChange={v => onChange({ master: v })} />
-                </div>
-                <div className="ar-opt-cards">
-                  <Slider label="Music and crowd" value={settings.music} onChange={v => onChange({ music: v })} />
-                  <Slider label="Effects" value={settings.sfx} onChange={v => onChange({ sfx: v })} />
-                  <Slider label="Interface" value={settings.ui} onChange={v => onChange({ ui: v })} />
-                </div>
-              </>
-            )}
-            {tab === 'graphics' && (
-              <div className="ar-opt-cards two">
-                <Toggle on={settings.shake} onChange={v => onChange({ shake: v })} label="Screen shake" hint="Impact and goal camera shake." />
-                <Toggle
-                  on={settings.reducedFx}
-                  onChange={v => onChange({ reducedFx: v })}
-                  label="Reduced effects"
-                  hint="Fewer particles, no ability glow bloom."
-                />
-                <Toggle
-                  on={settings.replays}
-                  onChange={v => onChange({ replays: v })}
-                  label="Goal replays"
-                  hint="Instant replay after each goal. Skip with Enter."
-                />
-                <Toggle
-                  on={settings.hideCosmetics}
-                  onChange={v => onChange({ hideCosmetics: v })}
-                  label="Hide cosmetics"
-                  hint="Use the plain core, banners and emblems."
-                />
-              </div>
-            )}
-            {tab === 'controls' && (
-              <>
-                {BIND_GROUPS.map(g => (
-                  <div key={g.label} className="ar-bind-group">
-                    <h4>{g.label}</h4>
-                    <div className="ar-bind">
-                      {g.keys.map(a => (
-                        <div key={a} className="ar-bind-row">
-                          <span>{ACTION_LABEL[a]}</span>
-                          <button
-                            type="button"
-                            className={capture === a ? 'on' : ''}
-                            onClick={() => setCapture(capture === a ? null : a)}
-                            aria-label={`Rebind ${ACTION_LABEL[a]}`}
-                          >
-                            {capture === a ? <em>Press a key…</em> : settings.bindings[a].map(c => <kbd key={c}>{keyLabel(c)}</kbd>)}
-                          </button>
-                          {rebindConflict(a) && <small className="warn">Also used by {ACTION_LABEL[rebindConflict(a)!]}</small>}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-                <div className="ar-opt-foot">
-                  <Btn kind="quiet" onClick={() => onChange({ bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)) as Bindings })}>
-                    Restore default controls
-                  </Btn>
-                  <p className="ar-dim ar-small">
-                    Click a key, then press the new one. Esc cancels. Gamepad: left stick move, right stick aim, X strike, B pass, RT boost, A dash, LB/RB
-                    abilities, Y signature, LT awaken, Start pause.
-                  </p>
-                </div>
-              </>
-            )}
-            {tab === 'access' && (
-              <div className="ar-opt-cards two">
-                <Toggle
-                  on={settings.colorblind}
-                  onChange={v => onChange({ colorblind: v })}
-                  label="Colour-blind team colours"
-                  hint="Blue versus orange. Rings also differ: solid versus dashed."
-                />
-                <Toggle
-                  on={settings.reducedMotion}
-                  onChange={v => onChange({ reducedMotion: v })}
-                  label="Reduced motion"
-                  hint="Calmer camera, no banner sweeps. Follows your system setting."
-                />
-                <Toggle on={settings.hints} onChange={v => onChange({ hints: v })} label="Aim and pass hints" hint="Show the aim arrow and best pass target." />
-                <Toggle on={settings.aimHelp} onChange={v => onChange({ aimHelp: v })} label="Light aim help" hint="Turns a strike that would just miss into the goal mouth." />
-                <Toggle on={settings.follow} onChange={v => onChange({ follow: v })} label="Follow camera" hint="Move in on you and the core. Off shows the whole pitch." />
-                <Toggle
-                  on={settings.textLarge}
-                  onChange={v => onChange({ textLarge: v })}
-                  label="Larger interface text"
-                  hint="Scales menus and the match HUD."
-                />
-              </div>
-            )}
-            {tab === 'data' && (
-              <>
-                <div className="ar-opt-cards two">
-                  <button
-                    type="button"
-                    className="ar-opt-act"
-                    onClick={() => {
-                      const blob = new Blob([exportProfile(profile)], { type: 'application/json' }),
-                        a = document.createElement('a');
-                      a.href = URL.createObjectURL(blob);
-                      a.download = 'fracture-arena-save.json';
-                      a.click();
-                      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-                      setMsg('Backup downloaded.');
-                    }}
-                  >
-                    <b>Export save</b>
-                    <small>Download a backup file of your progress.</small>
-                  </button>
-                  <button type="button" className="ar-opt-act" onClick={() => fileRef.current?.click()}>
-                    <b>Import save</b>
-                    <small>Restore from a backup file.</small>
-                  </button>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="application/json,.json"
-                    hidden
-                    aria-label="Import save file"
-                    onChange={async e => {
-                      const f = e.target.files?.[0];
-                      if (!f) return;
-                      if (f.size > 300_000) {
-                        setMsg('That file is too large to be a Fracture Arena save.');
-                        return;
-                      }
-                      const p = importProfile(await f.text());
-                      if (p) {
-                        onImport(p);
-                        setMsg('Save imported.');
-                      } else setMsg('That file is not a valid Fracture Arena save. Nothing was changed.');
-                      e.target.value = '';
-                    }}
-                  />
-                  <button type="button" className="ar-opt-act danger" onClick={() => setConfirm(true)}>
-                    <b>Reset progress</b>
-                    <small>Erase records, milestones and cosmetics.</small>
-                  </button>
-                </div>
-                <p role="status" className="ar-opt-msg">
-                  {msg || 'Progress is stored in this browser only.'}
-                </p>
-                {confirm && (
-                  <div className="ar-confirm" role="alertdialog" aria-label="Confirm reset">
-                    <b>Reset all Fracture Arena progress?</b>
-                    <span>Records, milestones, cosmetics and drill medals are erased. Other KYNTRAZE games are not touched.</span>
-                    <div>
-                      <Btn
-                        kind="danger"
-                        onClick={() => {
-                          onReset();
-                          setConfirm(false);
-                          setMsg('Progress reset.');
-                        }}
-                        data-testid="ar-reset-yes"
-                      >
-                        Erase progress
-                      </Btn>
-                      <Btn onClick={() => setConfirm(false)} autoFocus>
-                        Keep it
-                      </Btn>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </section>
-      </div>
-    </Modal>
+          <ActRow label="Default controls" note="Choose an action, then press its new key. Escape cancels. This puts every key back." action="Restore" onClick={() => onChange({ bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)) as Bindings })}/>
+          <KeyRows title="Controller" rows={PAD_KEYS}/></>}
+        {tab === 'access' && <>
+          {flip('colorblind', 'Colour-blind team colours', 'Blue against orange. The rings also differ: solid and dashed.')}{flip('reducedMotion', 'Reduced motion', 'A calmer camera and no sweeping banners. It follows your system setting.', <DemoFlash calm={s.reducedMotion}/>)}
+          {flip('hints', 'Aim and pass hints', 'Shows the aim arrow and the best pass target.')}{flip('aimHelp', 'Light aim help', 'Turns a strike that would just miss into the goal mouth.')}
+          {flip('follow', 'Follow camera', 'Moves in on you and the core. Off shows the whole pitch.')}{flip('textLarge', 'Larger interface text', 'Scales the menus and the match HUD.', <DemoText large={s.textLarge}/>)}</>}
+        {tab === 'data' && <>
+          <ActRow label="Back up" note="Downloads a file with your records, milestones and cosmetics." action="Export" onClick={save}/>
+          <ActRow label="Restore" note="Replaces your progress with a backup file, after checking it." action="Import" onClick={() => fileRef.current?.click()}/>
+          <ActRow label="Start over" note="Erases records, milestones, cosmetics and drill medals." action="Reset" danger onClick={() => setConfirm(true)}/>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Import save file" onChange={e => { void load(e.target.files?.[0]); e.target.value = ''; }}/>
+          <p role="status" className="ar-savemsg">{msg || 'Progress is stored in this browser only.'}</p></>}
+      </OptionsScreen>
+      {confirm && (
+        <Ask title="Erase your Arena progress?" yes="Erase it" no="Keep it" yesTestId="ar-reset-yes" onNo={() => setConfirm(false)} onYes={() => { onReset(); setConfirm(false); setMsg('Progress reset.'); }}>
+          Records, milestones, cosmetics and drill medals are erased. The other games are not touched.
+        </Ask>
+      )}
+    </>
   );
 }

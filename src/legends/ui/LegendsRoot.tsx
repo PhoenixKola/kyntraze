@@ -29,6 +29,7 @@ import type { Deck as LegendsDeck } from '../content/decks';
 import { DuelScreen } from './DuelScreen';
 import { Lab } from './Lab';
 import { LegendsOptions, Profile, Rules } from './Panels';
+import { OptionsScreen } from '../../ui/Options';
 import '../lgfx.css';
 import '../legends.css';
 import '../academy.css';
@@ -187,8 +188,7 @@ export function LegendsRoot({ onExit, entry }: { onExit: () => void; entry?: str
     <Tabs value={hero} onChange={setHero} label="Champions" testPrefix="lg-tab" tabs={DECKS.map(d => ({ id: d.heroes[0], label: CARD[`${d.heroes[0]}_champion`].name.split(',')[0] }))}/>
     <div className="lgp-scroll lg-chain-wrap"><Chain hero={hero}/></div></Page>;
   if (panel === 'rules') return <Page testId="lg-rules-page" kicker="Fracture Legends" title="Rules" sub="How a duel is played." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done">Done</button>}><Rules/></Page>;
-  if (panel === 'options') return <Page testId="lg-options-page" kicker="Fracture Legends" title="Options" sub="Pace, sound and play. Your changes save at once." onBack={shut} backTestId="lg-panel-x" art="key_title" foot={<button type="button" className="lg-btn primary" onClick={shut} data-testid="lg-panel-done" data-pad-default>Done</button>}>
-    <Tabs value={optTab} onChange={setOptTab} label="Options" testPrefix="lg-optab" tabs={[{ id: 'settings', label: 'Settings', medal: 'speed' }, { id: 'profile', label: 'Profile', medal: 'profile' }]}/>
-    <div className="lgp-scroll">{optTab === 'settings' ? <LegendsOptions settings={save.settings} onSettings={setSettings}/> : <Profile save={save} onSave={persist}/>}</div></Page>;
-  return <Home save={save} everything={everything} note={note} onNote={setNote} onOpen={open} onExit={onExit} rootRef={root}/>;
+  return <><Home save={save} everything={everything} note={note} onNote={setNote} onOpen={open} onExit={onExit} rootRef={root}/>
+    {panel === 'options' && <OptionsScreen kicker="Fracture Legends" testId="lg-options-page" closeTestId="lg-panel-x" doneTestId="lg-panel-done" onClose={shut} tab={optTab} onTab={setOptTab} explain={optTab === 'settings'} className={optTab === 'profile' ? 'lg-layer' : ''}
+      tabs={[{ id: 'settings', label: 'Settings', testId: 'lg-optab-settings' }, { id: 'profile', label: 'Profile', testId: 'lg-optab-profile' }]}>{optTab === 'settings' ? <LegendsOptions settings={save.settings} onSettings={setSettings}/> : <Profile save={save} onSave={persist}/>}</OptionsScreen>}</>;
 }

@@ -27,7 +27,7 @@ test('beasts rig releases everything on exit, cycle after cycle', async ({ page 
     }
     for (let k = 0; k < 40; k++) {   // victory summary, partner choice, conversations: clear every overlay until the world is free
       if (await page.getByTestId('bs-worldscreen').isVisible().catch(() => false) && !(await page.locator('[role="dialog"]').count())) break;
-      await page.getByRole('button', { name: 'Continue' }).first().click({ timeout: 300 }).catch(() => undefined); await talk(page); await page.locator('.bs-scrim button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(250);
+      await page.getByRole('button', { name: 'Continue' }).first().click({ timeout: 300 }).catch(() => undefined); await talk(page); await page.locator('.bs-layer button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(250);
     }
     await page.waitForTimeout(600); await page.getByTestId('hud-menu').click(); await page.getByTestId('menu-home').click(); await page.getByTestId('bs-exit').click();
     await expect(page.getByTestId('beasts-button')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(800);

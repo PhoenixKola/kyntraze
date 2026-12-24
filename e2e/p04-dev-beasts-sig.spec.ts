@@ -9,15 +9,15 @@ const SIGS = (process.env.P04_SIGS ?? ALL).split(',').map(p => p.split(':') as [
 const FOE_SIDE = (process.env.P04_FOE_SIGS ?? 'orvath_echo,pyreclaw,veilray').split(',').filter(Boolean);
 const [VW, VH] = (process.env.P04_VP ?? '1280x720').split('x').map(Number);
 const talk = async (page: Page) => { for (let i = 0; i < 30 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(200); } };
-const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
+const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-layer').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
 const shots = async (page: Page, dir: string, tag: string) => { const t0 = Date.now(); for (const ms of [150, 420, 700, 1000, 1400]) { const w = ms - (Date.now() - t0); if (w > 0) await page.waitForTimeout(w); await page.screenshot({ path: `${dir}/shot-${tag}-${ms}.png`, clip: { x: 0, y: 0, width: VW, height: Math.round(VH * 0.78) } }); } };
 const leave = async (page: Page) => {
   for (let k = 0; k < 40 && await page.getByTestId('bs-battle').isVisible().catch(() => false); k++) {
     if (await page.getByTestId('result-continue').isVisible().catch(() => false)) break;
     if (await page.getByTestId('act-flee').isEnabled({ timeout: 300 }).catch(() => false)) { await page.getByTestId('act-flee').click(); await page.waitForTimeout(400); continue; }
-    await page.locator('.bs-scrim button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(200);
+    await page.locator('.bs-layer button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(200);
   }
-  for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-scrim button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
+  for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-layer button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
 };
 
 test('beasts signature techniques', async ({ browser }) => {

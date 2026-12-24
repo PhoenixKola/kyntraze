@@ -97,7 +97,7 @@ export function Practice({ save, training, resumable, onTraining, onSettings, on
       </div>
       <aside className="tx-side">
         <h3>Battle options</h3>
-        <Options settings={save.settings} onSettings={onSettings} training={training} onTraining={onTraining} />
+        <Options explain={false} settings={save.settings} onSettings={onSettings} training={training} onTraining={onTraining} />
         {session && (
           <div className="tx-resume">
             <b>Practice battle in progress</b>

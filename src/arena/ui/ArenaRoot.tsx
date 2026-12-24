@@ -41,7 +41,6 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
       a.unlock();
       if (!sessionRef.current) a.menuMusic();
     },
-    host = root.current,
     click = (e: Event) => {
       const t = (e.target as HTMLElement | null)?.closest?.('button,[role=tab],[role=radio],[role=switch]');
       if (t && !t.hasAttribute('disabled'))
@@ -54,8 +53,8 @@ export default function ArenaRoot({ onExit, entry }: { onExit: () => void; entry
         a.sfx('hover');
       }
     };
-    window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); document.addEventListener('click', click, true); host?.addEventListener('mouseover', hover);
-    return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); document.removeEventListener('click', click, true); host?.removeEventListener('mouseover', hover); sessionRef.current?.dispose(); a.dispose(); }; }, []);
+    window.addEventListener('pointerdown', un); window.addEventListener('keydown', un); document.addEventListener('click', click, true); document.addEventListener('mouseover', hover);
+    return () => { window.removeEventListener('pointerdown', un); window.removeEventListener('keydown', un); document.removeEventListener('click', click, true); document.removeEventListener('mouseover', hover); sessionRef.current?.dispose(); a.dispose(); }; }, []);
   useEscapeBack(screen === 'setup' || screen === 'heroes' || screen === 'records' || screen === 'cosmetics', () => setScreen('home'));
   useEffect(() => { document.documentElement.dataset.arText = s.textLarge ? 'large' : ''; return () => { delete document.documentElement.dataset.arText; }; }, [s.textLarge]);
 

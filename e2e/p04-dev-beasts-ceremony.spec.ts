@@ -30,7 +30,7 @@ test('beasts binding and evolution ceremonies', async ({ browser }) => {
     await page.getByTestId('bs-dialogue').click({ timeout: 600 }).catch(() => undefined); await page.waitForTimeout(150);
   }
   clearInterval(watch);
-  for (let k = 0; k < 40 && (!(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)) || await page.locator('.bs-scrim').count() > 0 || await page.getByTestId('bs-dialogue').isVisible().catch(() => false)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-scrim button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
+  for (let k = 0; k < 40 && (!(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)) || await page.locator('.bs-layer').count() > 0 || await page.getByTestId('bs-dialogue').isVisible().catch(() => false)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-layer button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
   await page.waitForTimeout(800); marks.evo = i;
   await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.evolveLead());
   await expect(page.getByTestId('bs-evo')).toBeVisible({ timeout: 10000 }); await page.waitForTimeout(600);

@@ -1,4 +1,5 @@
 /** Fracture Cup: five fixtures against five clubs, a live table, ledger and a trophy finish. */
+import { Ask } from '../../ui/Frame';
 import { useMemo, useState } from 'react';
 import { HEROES } from '../content/kits';
 import { CUP_DURATION, CUP_ROUNDS, newCup, parseCup, placement, playerFixture, recordRound, standings, type Cup, type Fixture } from '../core/cup';
@@ -10,7 +11,7 @@ import type { CupHistory, Profile } from '../save/save';
 import type { MatchCtx, ModeApi } from './api';
 import { HeroCard } from './Home';
 import { Ic } from './icons';
-import { Back, Btn, Chip, Modal, Segmented, arArt, crestArt } from './kit';
+import { Back, Btn, Chip, Segmented, arArt, crestArt } from './kit';
 
 const HOW: Record<Fixture['how'], string> = { reg: '', ot: ' · OT', so: ' · SO', draw: ' · draw' };
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
@@ -200,24 +201,21 @@ export default function CupScreen({ api }: { api: ModeApi }) {
         </section>
       </div>
       {confirm && (
-        <Modal title={cup.done ? 'New cup?' : 'Abandon this cup?'} kicker="FRACTURE CUP" onClose={() => setConfirm(false)} critical testId="ar-cup-confirm">
-          <p>{cup.done ? 'Your finished cup stays in the records.' : 'Progress in this cup will be lost. Played matches stay in your records.'}</p>
-          <div className="ar-modal-actions">
-            <Btn onClick={() => setConfirm(false)} autoFocus>
-              Keep it
-            </Btn>
-            <Btn
-              kind="danger"
-              onClick={() => {
-                api.commit({ ...profile, cup: null });
-                setConfirm(false);
-              }}
-              data-testid="ar-cup-confirm-yes"
-            >
-              {cup.done ? 'Continue' : 'Abandon'}
-            </Btn>
-          </div>
-        </Modal>
+        <Ask
+          title={cup.done ? 'Start a new cup?' : 'Abandon this cup?'}
+          calm={!!cup.done}
+          yes={cup.done ? 'Start a new cup' : 'Abandon it'}
+          no="Keep it"
+          testId="ar-cup-confirm"
+          yesTestId="ar-cup-confirm-yes"
+          onNo={() => setConfirm(false)}
+          onYes={() => {
+            api.commit({ ...profile, cup: null });
+            setConfirm(false);
+          }}
+        >
+          {cup.done ? 'Your finished cup stays in the records.' : 'Progress in this cup will be lost. Played matches stay in your records.'}
+        </Ask>
       )}
     </main>
   );

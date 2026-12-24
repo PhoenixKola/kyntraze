@@ -90,7 +90,31 @@ export function Academy({ art, settings, onSettings, progress, onComplete, onExi
         })}
       </ol>
       {intro && (
-        <Modal title={`LESSON ${LESSON[intro].no}: ${LESSON[intro].title.toUpperCase()}`} wide onClose={() => setIntro(null)}>
+        <Modal
+          title={LESSON[intro].title}
+          kicker={`Lesson ${LESSON[intro].no}`}
+          onClose={() => setIntro(null)}
+          actions={
+            <>
+              <button type="button" className="kz-b" onClick={() => setIntro(null)} data-pad-cancel>
+                Not now
+              </button>
+              <button
+                type="button"
+                className="kz-b primary"
+                onClick={() => {
+                  setActive(intro);
+                  setIntro(null);
+                  setRun(r => r + 1);
+                }}
+                data-pad-default
+                data-testid="cv-lesson-start"
+              >
+                {progress.academy[intro] ? 'Replay lesson' : 'Start lesson'}
+              </button>
+            </>
+          }
+        >
           <div className="cv-lessonintro">
             <div className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${LESSON[intro].no}.webp`)})` }} aria-hidden="true" />
             <div>
@@ -104,23 +128,6 @@ export function Academy({ art, settings, onSettings, progress, onComplete, onExi
                 About {LESSON[intro].minutes} minutes. You can skip, go back or retry at any time.{progress.academy[intro] ? ' Already completed.' : ''}
               </p>
             </div>
-          </div>
-          <div className="cv-modal-actions">
-            <Btn
-              v="primary"
-              onClick={() => {
-                setActive(intro);
-                setIntro(null);
-                setRun(r => r + 1);
-              }}
-              data-pad-default
-              data-testid="cv-lesson-start"
-            >
-              {progress.academy[intro] ? 'REPLAY LESSON' : 'START LESSON'}
-            </Btn>
-            <Btn v="quiet" onClick={() => setIntro(null)} data-pad-cancel>
-              NOT NOW
-            </Btn>
           </div>
         </Modal>
       )}

@@ -15,13 +15,13 @@ const GROUPS: [string, string[]][] = [
 ].filter(([s]) => !process.env.P04_FAM || process.env.P04_FAM.split(',').includes(s as string)) as [string, string[]][];
 const VW = Number(process.env.P04_VP?.split('x')[0] ?? 1280), VH = Number(process.env.P04_VP?.split('x')[1] ?? 720);
 const talk = async (page: Page) => { for (let i = 0; i < 40 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(180); } };
-const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
+const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-layer, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
 const leave = async (page: Page) => {
   for (let t = 0; t < 40 && await page.getByTestId('bs-battle').isVisible().catch(() => false); t++) {
     if (await page.getByTestId('act-flee').isEnabled().catch(() => false)) await page.getByTestId('act-flee').click().catch(() => undefined);
-    await page.locator('.bs-scrim button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(400);
+    await page.locator('.bs-layer button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(400);
   }
-  for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-scrim button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
+  for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-layer button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
 };
 
 test('beasts move families', async ({ browser }) => {

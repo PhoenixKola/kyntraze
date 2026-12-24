@@ -1,4 +1,5 @@
 /** Fracture Convergence online: connect, host or join a six-letter table, the celestial lobby with eight visible chairs, then the match itself. The server owns everything that matters; this file only asks it for things and shows what it answers, in plain words, with no browser alerts and no invented progress. */
+import { Ask } from '../../ui/Frame';
 import { isUnlockAll } from '../../core/profileStore';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { DIFFICULTIES, DIFFICULTY_INFO, type Difficulty } from '../core/ai';
@@ -197,24 +198,9 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
         )}
       </aside>
       {confirm && (
-        <div className="cv-scrim" data-pad-root="">
-          <section className="cv-modal" role="dialog" aria-modal="true" aria-label="Leave this table">
-            <h2>LEAVE THIS TABLE?</h2>
-            <p className="cv-lede">
-              {host
-                ? 'You are the host. Leaving passes the table to the next player.'
-                : 'You will leave the table. Use the code to join again before it starts.'}
-            </p>
-            <div className="cv-modal-actions">
-              <Btn v="danger" onClick={onLeave} data-testid="cv-ol-leave-yes">
-                LEAVE
-              </Btn>
-              <Btn v="primary" onClick={() => setConfirm(false)} data-pad-default data-pad-cancel>
-                STAY
-              </Btn>
-            </div>
-          </section>
-        </div>
+        <Ask title="Leave this table?" yes="Leave" no="Stay" yesTestId="cv-ol-leave-yes" onYes={onLeave} onNo={() => setConfirm(false)}>
+          {host ? 'You are the host. Leaving passes the table to the next player.' : 'Use the code to join again before the tournament starts.'}
+        </Ask>
       )}
     </main>
   );

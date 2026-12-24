@@ -9,8 +9,8 @@ import type { Difficulty } from '../content/contracts';
 import { levelOf, type Profile } from '../progression/profile';
 import { portraitUrl } from '../presentation/views';
 import type { TacticsSettings } from '../presentation/BattleController';
-import { Options } from './Options';
-import { ModalX } from '../../app/ui/Chrome';
+import { Options, OptionsLayer } from './Options';
+import { Sheet } from '../../ui/Frame';
 import { useExitLabel } from '../../ui/exitLabel';
 
 interface Props { campaign: CampaignState | null; profile: Profile; settings: TacticsSettings; note: string; onNote: () => void; onContinue: () => void; onNew: (difficulty: Difficulty) => void; onPractice: () => void; onSettings: (s: TacticsSettings) => void; onExit: () => void; /** `?unlock=all` */ unlocked: boolean; onOpenAll: () => void }
@@ -22,13 +22,13 @@ export function TacticsTitle({ campaign, profile, settings, note, onNote, onCont
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
-      if (k === 'escape') { e.preventDefault(); if (at.current.panel) setPanel(null); else onExit(); return; }
+      if (k === 'escape') { e.preventDefault(); if (!at.current.panel) onExit(); return; }
       const dir = ({ arrowup: 'UP', arrowdown: 'DOWN', arrowleft: 'LEFT', arrowright: 'RIGHT' } as const)[k as 'arrowup'];
-      if (dir && root.current) { e.preventDefault(); moveFocus((root.current.querySelector<HTMLElement>('.tx-modal') ?? root.current), dir); }
+      if (dir && root.current) { e.preventDefault(); moveFocus(root.current, dir); }
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, [onExit]);
-  useEffect(() => { root.current?.querySelector<HTMLElement>(panel ? '.tx-modal [data-pad-default]' : '.tx-title-menu button')?.focus(); }, [panel]);
+  useEffect(() => { root.current?.querySelector<HTMLElement>('.tx-title-menu button')?.focus(); }, []);
   const party = campaign ? roster(campaign) : [];
   return (
     <main ref={root} className="tx-menu tx-titlescreen" data-testid="tx-menu">
@@ -120,64 +120,35 @@ export function TacticsTitle({ campaign, profile, settings, note, onNote, onCont
           </button>
         </p>
       )}
-      {panel && (
-        <div className="tx-overlay tx-dim" data-pad-root="">
-          <section className="tx-modal" role="dialog" aria-label={panel === 'new' ? 'New game' : 'Options'}>
-            <ModalX onClose={() => setPanel(null)} testId="tx-panel-x" />
-            {panel === 'new' ? (
-              <>
-                <h2>NEW GAME</h2>
-                {canContinue && (
-                  <p className="warn" data-testid="tx-new-warn">
-                    {unlocked
-                      ? 'This restarts the story in the unlock-all save, with everything still unlocked. Your normal save is not touched.'
-                      : 'This replaces your current Fracture Tactics progress: story, levels, equipment and shards. Fracture Rush is not touched.'}
-                  </p>
-                )}
-                <Options settings={settings} onSettings={onSettings} difficulty={difficulty} onDifficulty={setDifficulty} />
-                <p className="small">Everything here can be changed later from the camp menu.</p>
-                <div className="tx-actions">
-                  <button
-                    type="button"
-                    className="tx-btn primary"
-                    onClick={() => onNew(difficulty)}
-                    data-testid="tx-new-confirm"
-                    {...(canContinue ? {} : { 'data-pad-default': true })}
-                  >
-                    {canContinue ? 'ERASE AND BEGIN' : 'BEGIN THE STORY'}
-                  </button>
-                  <button
-                    type="button"
-                    className="tx-btn"
-                    onClick={() => setPanel(null)}
-                    data-testid="tx-new-cancel"
-                    data-pad-cancel
-                    {...(canContinue ? { 'data-pad-default': true } : {})}
-                  >
-                    KEEP PLAYING WHAT I HAVE
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2>OPTIONS</h2>
-                <Options settings={settings} onSettings={onSettings} />
-                <div className="tx-actions">
-                  <button
-                    type="button"
-                    className="tx-btn primary"
-                    onClick={() => setPanel(null)}
-                    data-pad-default
-                    data-pad-cancel
-                    data-testid="tx-options-done"
-                  >
-                    DONE
-                  </button>
-                </div>
-              </>
-            )}
-          </section>
-        </div>
+      {panel === 'options' && <OptionsLayer kicker="Fracture Tactics" settings={settings} onSettings={onSettings} onClose={() => setPanel(null)} />}
+      {panel === 'new' && (
+        <Sheet
+          title="New game"
+          kicker="Five chapters, four keepers, one seam"
+          size="xl"
+          onClose={() => setPanel(null)}
+          closeTestId="tx-panel-x"
+          actions={
+            <>
+              <button type="button" className="kz-b" onClick={() => setPanel(null)} data-testid="tx-new-cancel" data-pad-cancel {...(canContinue ? { 'data-pad-default': true } : {})}>
+                {canContinue ? 'Keep playing what I have' : 'Not yet'}
+              </button>
+              <button type="button" className="kz-b primary" onClick={() => onNew(difficulty)} data-testid="tx-new-confirm" {...(canContinue ? {} : { 'data-pad-default': true })}>
+                {canContinue ? 'Erase and begin' : 'Begin the story'}
+              </button>
+            </>
+          }
+        >
+          {canContinue && (
+            <p className="tx-newwarn" data-testid="tx-new-warn">
+              {unlocked
+                ? 'This restarts the story in the unlock-all save, with everything still unlocked. Your normal save is not touched.'
+                : 'This replaces your current Fracture Tactics progress: story, levels, equipment and shards. Fracture Rush is not touched.'}
+            </p>
+          )}
+          <Options settings={settings} onSettings={onSettings} difficulty={difficulty} onDifficulty={setDifficulty} />
+          <p className="tx-newlater">Everything here can be changed later from the camp menu.</p>
+        </Sheet>
       )}
     </main>
   );

@@ -24,6 +24,9 @@ import { Dialog, Ic, Medal, lgArt } from './Kit';
 import { Aim, History, Medallion, RoundAction, TurnButton, faceOf, tableArt, tableOf, type TurnMode } from './TablePieces';
 import { arrow, dropCard, fan, type Pt } from './tableMath';
 import { FormReveal } from '../../ui/FormReveal';
+import { Ask, PauseMenu } from '../../ui/Frame';
+import { OptionsScreen } from '../../ui/Options';
+import { heroPainting } from '../../presentation/forms/heroArt';
 import { BOSSES } from '../adventure/data';
 import type { OnlineSession } from '../net/session';
 
@@ -64,9 +67,8 @@ export function DuelScreen({
   const [dismissed, setDismissed] = useState<string[]>([]),
     [sel, setSel] = useState<Sel>(null),
     [inspect, setInspect] = useState<Inspect | null>(null),
-    [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options'>(null),
+    [menu, setMenu] = useState<null | 'pause' | 'rules' | 'options' | 'concede'>(null),
     [swap, setSwap] = useState<number[]>([]),
-    [conceding, setConceding] = useState(false),
     [chain, setChain] = useState<null | { side: Side; hero: HeroId }>(null),
     [history, setHistory] = useState(false),
     [risen, setRisen] = useState<[string | null, string | null]>([null, null]),
@@ -335,10 +337,7 @@ export function DuelScreen({
     if (k === 'escape') {
       e.preventDefault();
       if (chain) setChain(null);
-      else if (menu) {
-        setMenu(menu === 'pause' ? null : 'pause');
-        setConceding(false);
-      } else if (sel && !(sel.kind === 'block' && !sel.pairs.length)) cancel();
+      else if (sel && !(sel.kind === 'block' && !sel.pairs.length)) cancel();
       else if (!ctl.over) setMenu('pause');
       return;
     }
@@ -406,6 +405,8 @@ export function DuelScreen({
   /* ------------------------------------------------------------------ board pieces */
   const units = shown.players.flatMap(p => p.units).filter((x): x is SnapUnit => !!x);
   // each side's champion card as it first reached the board, for the result face-off (a destroyed champion is no longer on the final board)
+  const standing = units.find(u => u.owner === YOU && CARD[u.card].kind === 'champion'),
+    mine = { hero: standing ? CARD[standing.card].hero! : ctl.deck.heroes[0], stage: standing?.form ?? 0 };
   const seenChamp = useRef<[string | null, string | null]>([null, null]);
   for (const u of units) if (CARD[u.card].kind === 'champion' && !seenChamp.current[u.owner]) seenChamp.current[u.owner] = u.card;
   const lanes =
@@ -1150,95 +1151,71 @@ export function DuelScreen({
               </section>
             </div>
           )}
-          {menu && !ctl.over && (
-            <div className="lg-overlay" data-pad-root="" data-testid="lg-pause">
-              <section className={`lg-modal ${menu}`} role="dialog" aria-label="Duel menu">
-                <ModalX
-                  onClose={() => {
-                    setMenu(null);
-                    setConceding(false);
-                  }}
-                  testId="lg-pause-x"
-                />
-                <h2>
-                  <small>FRACTURE LEGENDS</small>
-                  {menu === 'pause' ? 'DUEL MENU' : menu.toUpperCase()}
-                </h2>
-                {menu === 'rules' ? (
-                  <Rules />
-                ) : menu === 'options' ? (
-                  <LegendsOptions settings={ctl.settings} onSettings={onSettings} />
-                ) : (
-                  <p>The table waits for you.</p>
-                )}
-                {menu === 'pause' ? (
-                  <div className="lg-column">
-                    <button type="button" className="lg-btn primary" onClick={() => setMenu(null)} data-testid="lg-resume" data-pad-default data-pad-cancel>
-                      <Medal n="play" />
-                      <span>
-                        <b>RESUME</b>
-                        <small>Back to the table</small>
-                      </span>
-                    </button>
-                    <button type="button" className="lg-btn" onClick={() => setMenu('rules')} data-testid="lg-pause-rules">
-                      <Medal n="keywords" />
-                      <span>
-                        <b>RULES</b>
-                        <small>How a duel is played</small>
-                      </span>
-                    </button>
-                    <button type="button" className="lg-btn" onClick={() => setMenu('options')} data-testid="lg-pause-options">
-                      <Medal n="speed" />
-                      <span>
-                        <b>OPTIONS</b>
-                        <small>Pace, sound and play</small>
-                      </span>
-                    </button>
-                    {!ctl.run && (
-                      <button
-                        type="button"
-                        className="lg-btn danger"
-                        onClick={() => {
-                          if (!conceding) {
-                            setConceding(true);
-                            return;
-                          }
-                          ctl.act({ type: 'concede', side: YOU });
-                          setMenu(null);
-                          setConceding(false);
-                        }}
-                        data-testid="lg-concede"
-                      >
-                        <Medal n="reset" />
-                        <span>
-                          <b>{conceding ? 'CONFIRM: GIVE UP' : 'CONCEDE'}</b>
-                          <small>{conceding ? (adventure ? 'This ends the run' : 'This ends the duel') : 'Give up this duel'}</small>
-                        </span>
-                      </button>
-                    )}
-                    <button type="button" className="lg-btn quiet" onClick={onLeave} data-testid="lg-leave">
-                      <Medal n="travel" />
-                      <span>
-                        <b>{ctl.run ? 'LEAVE THE LESSON' : online ? 'LEAVE THE TABLE' : adventure ? 'BACK TO THE PATHS' : 'LEAVE'}</b>
-                        <small>
-                          {ctl.run
-                            ? 'Return to the Academy'
-                            : online
-                              ? 'This forfeits the duel'
-                              : adventure
-                                ? 'The duel restarts when you return'
-                                : 'The duel is not saved'}
-                        </small>
-                      </span>
-                    </button>
+          {menu === 'pause' && !ctl.over && (
+            <PauseMenu
+              testId="lg-pause"
+              label="Duel menu"
+              title="Paused"
+              kicker={`Round ${view.round}`}
+              note="The table waits for you."
+              closeTestId="lg-pause-x"
+              onClose={() => setMenu(null)}
+              entries={[
+                { id: 'resume', label: 'Resume', hint: 'Back to the table.', testId: 'lg-resume', run: () => setMenu(null) },
+                { id: 'rules', label: 'Rules', hint: 'How a duel is played, chapter by chapter.', testId: 'lg-pause-rules', run: () => setMenu('rules') },
+                { id: 'options', label: 'Options', hint: 'Pace, sound and help.', testId: 'lg-pause-options', run: () => setMenu('options') },
+                ...(ctl.run ? [] : [{ id: 'concede', label: 'Concede', hint: adventure ? 'Gives up this duel and ends the run.' : 'Gives up this duel.', tone: 'danger' as const, testId: 'lg-concede', run: () => setMenu('concede') }]),
+                {
+                  id: 'leave',
+                  label: ctl.run ? 'Leave the lesson' : online ? 'Leave the table' : adventure ? 'Back to the paths' : 'Leave',
+                  hint: ctl.run ? 'Return to the Academy.' : online ? 'This forfeits the duel.' : adventure ? 'The duel restarts when you return.' : 'The duel is not saved.',
+                  testId: 'lg-leave',
+                  run: onLeave,
+                },
+              ]}
+              art={heroPainting(mine.hero, mine.stage)}
+              side={
+                <dl className="kz-facts">
+                  <div>
+                    <dt>Your Core</dt>
+                    <dd>{Math.max(0, me.core)}</dd>
                   </div>
-                ) : (
-                  <button type="button" className="lg-btn primary" onClick={() => setMenu('pause')} data-pad-default data-pad-cancel data-testid="lg-menu-back">
-                    BACK
-                  </button>
-                )}
-              </section>
-            </div>
+                  <div>
+                    <dt>Enemy Core</dt>
+                    <dd>{Math.max(0, view.players[THEM].core)}</dd>
+                  </div>
+                  <div>
+                    <dt>Cards in hand</dt>
+                    <dd>{me.hand.length}</dd>
+                  </div>
+                </dl>
+              }
+            />
+          )}
+          {menu === 'concede' && !ctl.over && (
+            <Ask
+              title="Give up this duel?"
+              yes="Give up"
+              no="Keep playing"
+              yesTestId="lg-concede"
+              onNo={() => setMenu('pause')}
+              onYes={() => {
+                ctl.act({ type: 'concede', side: YOU });
+                setMenu(null);
+              }}
+            >
+              {adventure ? 'The duel is lost, and the run ends with it.' : 'It counts as a loss.'}
+            </Ask>
+          )}
+          {menu === 'options' && !ctl.over && (
+            <OptionsScreen kicker="Duel paused" doneTestId="lg-menu-back" onClose={() => setMenu('pause')}>
+              <LegendsOptions settings={ctl.settings} onSettings={onSettings} />
+            </OptionsScreen>
+          )}
+          {menu === 'rules' && !ctl.over && (
+            <Dialog title="Rules" kicker="Duel paused" size="xl" className="rules" onClose={() => setMenu('pause')} closeTestId="lg-menu-back">
+              <Rules />
+            </Dialog>
           )}
           {ctl.run?.finished && lesson && <LessonComplete run={ctl.run} end={lesson} />}
           {ctl.over && adventure && view.outcome && <AdventureResult ctl={ctl} end={adventure} />}

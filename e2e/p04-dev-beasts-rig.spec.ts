@@ -27,7 +27,7 @@ test('beasts skinned creatures in real battles', async ({ browser }) => {
       if (await page.getByTestId('bs-flee').isVisible().catch(() => false)) break;
       await page.getByTestId('bs-dialogue').click({ timeout: 600 }).catch(() => undefined); await page.waitForTimeout(150);
     }
-    for (let k = 0; k < 20 && !(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)); k++) { await talk(page); await page.locator('.bs-scrim button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
+    for (let k = 0; k < 20 && !(await page.getByTestId('bs-worldscreen').isVisible().catch(() => false)); k++) { await talk(page); await page.locator('.bs-layer button').first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
   }
   done = true; await loop;
   report('bs-rig.json', { frames: i, marks, rigs, errors });

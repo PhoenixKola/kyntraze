@@ -19,7 +19,7 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) for (const [g, btn, nam
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 for (const [w, h] of [[1280, 720], [854, 480], [640, 360]] as const) test(`convergence compendium keeps names, header and details whole at ${w}x${h}`, async ({ page }) => {
-  await open(page, 'convergence', w, h); await page.getByTestId('cv-compendium-btn').click(); await expect(page.getByTestId('cv-compendium')).toBeVisible();
+  await open(page, 'convergence', w, h); await page.getByTestId('cv-compendium-btn').click(); await expect(page.getByTestId('cv-compendium')).toBeVisible(); await page.waitForTimeout(700);
   const m = await page.evaluate(() => {
     const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(), cell = document.querySelector('.cv-ucell')!, nm = cell.querySelector('.nm')!;
     const comp = document.querySelector('[data-testid="cv-compendium"]')!.getBoundingClientRect();

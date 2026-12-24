@@ -1,5 +1,6 @@
 /** The Legends interface kit: page shell, close affordance, segmented choice, switch, tabs and pager. Scoped to Fracture Legends; Rush and Tactics keep their own. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { Sheet } from '../../ui/Frame';
 import { ASSET_BASE } from '../../app/assetBase';
 
 /** B53 production art: emblems, frames, backs, layers (public/art/legends/b53). */
@@ -117,19 +118,9 @@ export function Page({
   );
 }
 
-/** A modal layer: Escape and an outside press close only this layer, focus returns to what opened it, the page behind is untouched. */
-export function Dialog({ title, onClose, children, className = '', testId, closeTestId = 'lg-dialog-x', sub }: { title: string; onClose: () => void; children: ReactNode; className?: string; testId?: string; closeTestId?: string; sub?: string }) {
-  const ref = useRef<HTMLElement>(null), close = useRef(onClose); close.current = onClose;
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>('[data-pad-default]')?.focus({ preventScroll: true });
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close.current(); } };
-    window.addEventListener('keydown', h, true);
-    return () => { window.removeEventListener('keydown', h, true); prev?.focus?.({ preventScroll: true }); };
-  }, []);
-  return <div className="lg-overlay" data-pad-root="" data-lg-layer="" onPointerDown={e => { if (e.target === e.currentTarget) close.current(); }}>
-    <section ref={ref} className={`lg-modal ${className}`} role="dialog" aria-modal="true" aria-label={title} data-testid={testId}><LgClose onClose={onClose} testId={closeTestId}/><h2>{title}</h2>{sub && <p className="small">{sub}</p>}{children}</section></div>;
-}
+/** A window of this game: the shared sheet with the game's own measures inside. */
+export const Dialog = ({ closeTestId = 'lg-dialog-x', className = '', ...p }: Parameters<typeof Sheet>[0]) => <Sheet {...p} closeTestId={closeTestId} className={`lg-sheet ${className}`} scrimClass="lg-layer" attrs={LAYER}/>;
+const LAYER = { 'data-lg-layer': '' };
 
 /** A group of always-visible chips (never a drop-down, never a scrollbar): one value out of a few. */
 export function Chips<T extends string>({ label, value, options, onChange, testId, className = '' }: { label: string; value: T; options: readonly { value: T; label: string; icon?: ReactNode; count?: number }[]; onChange: (v: T) => void; testId: string; className?: string }) {

@@ -1,4 +1,5 @@
 /** Party and storage: four team slots, sixty storage slots, creature detail with technique loadout, bond, evolution, care, rename, favourite, lock and a safe release. */
+import { Ask } from '../../ui/Frame';
 import { useMemo, useState } from 'react';
 import type { Creature } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
@@ -318,32 +319,22 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
         ) : null}
       </div>
       {confirm && c && (
-        <Modal
+        <Ask
           title={`Release ${nameOf(c)}?`}
-          onClose={() => setConfirm(false)}
-          actions={
-            <>
-              <Btn onClick={() => setConfirm(false)} data-pad-default>
-                Keep
-              </Btn>
-              <Btn
-                v="danger"
-                onClick={() => {
-                  edit(j => {
-                    release(j, c.uid);
-                  });
-                  setConfirm(false);
-                  setSel(journal.team[0]?.uid ?? '');
-                }}
-                data-testid="release-confirm"
-              >
-                Release for good
-              </Btn>
-            </>
-          }
+          yes="Release"
+          no="Keep"
+          yesTestId="release-confirm"
+          onNo={() => setConfirm(false)}
+          onYes={() => {
+            edit(j => {
+              release(j, c.uid);
+            });
+            setConfirm(false);
+            setSel(journal.team[0]?.uid ?? '');
+          }}
         >
-          <p>It will return to the wild. This cannot be undone.</p>
-        </Modal>
+          It returns to the wild. This cannot be undone.
+        </Ask>
       )}
       {rename && c && (
         <Modal

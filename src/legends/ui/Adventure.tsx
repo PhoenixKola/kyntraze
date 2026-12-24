@@ -13,6 +13,7 @@ import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
 import { CardFace } from './Card';
 import { artUrl, lgArt, Medal, Seg } from './Kit';
+import { Ask } from '../../ui/Frame';
 import '../adventure.css';
 
 const bg = (key: string) => (ART.has(key) ? { backgroundImage: `url(${artUrl(key)})` } : undefined);
@@ -693,20 +694,9 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
   const begin = (hero: HeroId, asc: number) => { const r = newRun(hero, makeSeed(), asc); setNotes([]); setView('run'); onSave({ ...save, adventure: { ...save.adventure, run: r } }); };
   const wantsNew = () => (run && !run.result ? setModal('newrun') : setView('hero'));
   const dialog = (title: string, text: string, ok: string, onOk: () => void, testId: string) => (
-    <div className="lg-overlay" data-pad-root="">
-      <section className="lg-modal" role="alertdialog" aria-label={title} data-testid={testId}>
-        <h2>{title}</h2>
-        <p>{text}</p>
-        <div className="lg-column">
-          <button type="button" className="lg-btn danger" onClick={onOk} data-testid={`${testId}-ok`}>
-            {ok}
-          </button>
-          <button type="button" className="lg-btn primary" onClick={() => setModal(null)} data-pad-default data-pad-cancel data-testid={`${testId}-no`}>
-            KEEP PLAYING
-          </button>
-        </div>
-      </section>
-    </div>
+    <Ask title={title} yes={ok} no="Keep playing" onYes={onOk} onNo={() => setModal(null)} testId={testId} yesTestId={`${testId}-ok`} noTestId={`${testId}-no`}>
+      {text}
+    </Ask>
   );
 
   if (view === 'codex') return <Codex save={save} everything={everything} onBack={() => setView('hub')}/>;
@@ -715,7 +705,7 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
   if (view === 'credits') return <Credits onBack={() => setView('run')}/>;
   if (view === 'hero') return <HeroPick save={save} everything={everything} onBegin={begin} onBack={() => setView('hub')}/>;
   if (view === 'hub' || !run) return <><Hub save={save} onNew={wantsNew} onContinue={() => setView('run')} setView={setView} onBack={onBack}/>
-    {modal === 'newrun' && dialog('REPLACE YOUR RUN?', 'Starting a new run abandons the one in progress. It will count as a defeat in your record.', 'ABANDON AND START A NEW RUN', () => { if (run) commit(abandon(run)); setModal(null); setView('hero'); }, 'lg-ad-newrun')}</>;
+    {modal === 'newrun' && dialog('Replace your run?', 'Starting a new run abandons the one in progress. It will count as a defeat in your record.', 'Abandon and start a new run', () => { if (run) commit(abandon(run)); setModal(null); setView('hero'); }, 'lg-ad-newrun')}</>;
 
   const readScenes = (ids: string[], then: (r: Run) => Run) => { let r = run; for (const id of ids) r = seeStory(r, id); commit(then(r), s => ({ save: noteSeen(s, { scenes: ids }), notes: [] })); };
   if (run.stage === 'story') { const ids = [...(run.chapter === 1 && !run.story.includes('prologue') ? ['prologue'] : []), `ch${run.chapter}`]; return <Story key={ids.join()} hero={run.hero} ids={ids} onDone={read => readScenes(read, startChapter)}/>; }
@@ -730,5 +720,5 @@ export function Adventure({ save, onSave, onFight, onBack, makeSeed, notes, onNo
     {stageView && <button type="button" className="lg-btn lg-ad-deck-fab" onClick={() => setModal('deck')} data-testid="lg-ad-deck-open">DECK {run.deck.length} · CORE {run.core} · ◆ {run.glints}</button>}
     {modal === 'deck' && <DeckView run={run} onClose={() => setModal(null)}/>}
     {run.stage === 'map' && <button type="button" className="lg-btn danger lg-ad-abandon" onClick={() => setModal('abandon')} data-testid="lg-ad-abandon">ABANDON RUN</button>}
-    {modal === 'abandon' && dialog('ABANDON THIS RUN?', 'The run ends as a defeat. Your collection and profile are kept.', 'ABANDON THE RUN', () => { setModal(null); commit(abandon(run)); }, 'lg-ad-abandon-dialog')}</>;
+    {modal === 'abandon' && dialog('Abandon this run?', 'The run ends as a defeat. Your collection and profile are kept.', 'Abandon the run', () => { setModal(null); commit(abandon(run)); }, 'lg-ad-abandon-dialog')}</>;
 }

@@ -84,6 +84,6 @@ for (const [w, h] of [[1280, 720], [960, 540], [854, 480], [2560, 1080]] as cons
   const card = await page.getByTestId('cv-arena-paradox').boundingBox(), vp = page.viewportSize()!; expect(card!.y + card!.height).toBeLessThanOrEqual(vp.height + 1);
   await page.getByTestId('cv-options-back').click(); await page.getByTestId('cv-pr-sample').click(); await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
   await page.getByTestId('cv-report-open').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/viewport/report-${w}x${h}.png` });
-  const m = await page.locator('.cv-modal').boundingBox(); expect(m!.y).toBeGreaterThanOrEqual(-1); expect(m!.y + m!.height).toBeLessThanOrEqual(vp.height + 1); expect(m!.x + m!.width).toBeLessThanOrEqual(vp.width + 1);
+  const m = await page.locator('.cv-win').boundingBox(); expect(m!.y).toBeGreaterThanOrEqual(-1); expect(m!.y + m!.height).toBeLessThanOrEqual(vp.height + 1); expect(m!.x + m!.width).toBeLessThanOrEqual(vp.width + 1);
   expect(errors).toEqual([]);
 });

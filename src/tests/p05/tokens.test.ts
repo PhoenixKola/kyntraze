@@ -10,7 +10,7 @@ const files: string[] = [];
 describe('P05 shared design tokens', () => {
   it('live on the app root and portal layers, never on :root / html / body', () => {
     expect(tokens).not.toMatch(/:root|(^|[\s,])(html|body)\s*[{,]/m);
-    expect(tokens).toMatch(/^\.app, \.ts-list, \.kb-fault \{/m);
+    expect(tokens).toMatch(/^\.app, \.ts-list, \.kb-fault, \.kz-layer, \.kz-scrim \{/m);
   });
   it('every --kz-* token used in src is defined in tokens.css or themes.css, and every game theme sets the same ones', () => {
     const themes = readFileSync(join(SRC, 'ui/themes.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), keys = (block: string) => [...block.matchAll(/(--kz-[\w-]+)\s*:/g)].map(m => m[1]).sort();

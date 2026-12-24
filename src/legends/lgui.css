@@ -1,5 +1,5 @@
 /* B53 Fracture Legends interface kit. Loaded last so it refines the older Legends sheets; every rule is scoped to Legends classes. */
-.lg-title, .lgp, .lg-duel, .lg-overlay, .lg-pop { --lg-gold: #ffcf86; --lg-gold2: #c99a52; --lg-gold-d: rgba(201, 154, 82, .4); --lg-ink: #07081a; --lg-panel: #10122c; --lg-line: rgba(160, 150, 220, .24); --lg-cyan: #78dcea; --lg-vio: #a690ff; --lg-ember: #ff8250; --lg-text: #f1ecdf; --lg-dim: #aaa6c8; --lg-ok: #7ee0a4; --lg-bad: #ff7a66; }
+.lg-title, .lgp, .lg-duel, .lg-overlay, .lg-pop, .lg-layer { --lg-gold: #ffcf86; --lg-gold2: #c99a52; --lg-gold-d: rgba(201, 154, 82, .4); --lg-ink: #07081a; --lg-panel: #10122c; --lg-line: rgba(160, 150, 220, .24); --lg-cyan: #78dcea; --lg-vio: #a690ff; --lg-ember: #ff8250; --lg-text: #f1ecdf; --lg-dim: #aaa6c8; --lg-ok: #7ee0a4; --lg-bad: #ff7a66; }
 
 /* ---------- page shell */
 .lgp { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: clip; color: var(--lg-text); background: #05060f; font-family: var(--kz-font); font-size: clamp(11px, min(1.2vw, 2.1vh), 18px); user-select: none; }

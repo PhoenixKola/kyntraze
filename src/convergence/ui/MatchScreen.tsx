@@ -17,7 +17,7 @@ import type { ArtTables } from '../presentation/art';
 import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
 import type { Settings } from '../save/save';
 import { Stage, type StageApi } from './Stage';
-import { Btn, Ico, Portrait, Stars, Stat, Tip } from './kit';
+import { Btn, Ico, Portrait, Stars, Stat, Tip, unitPainting } from './kit';
 import { ShopGallery } from './Shop';
 import { Meter } from './Meter';
 import { Ascend } from './Ascend';
@@ -30,6 +30,7 @@ import { useEased } from './hooks';
 import { OptionsPanel } from './Options';
 import { ReportButton } from './Report';
 import { Modal, prepSeconds } from './Trial';
+import { Ask, PauseMenu } from '../../ui/Frame';
 import { Face, ScoutCard, Standings, ordinal } from './Standings';
 import type { Snap, UiPhase } from '../core/lessons';
 import { EndScreen, type After, type EndData } from './EndScreen';
@@ -167,6 +168,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
   const gearOf = useCallback((uid: number) => { for (const s of m.seats) { const pc = s.pieces[uid]; if (pc) return pc.gear.map(i => m.relics[i]).filter(Boolean); } return []; }, [m]);
   const pieceView = useCallback((uid: number): ViewUnit => { const pc = me.pieces[uid]; const cell = Number(Object.keys(me.board).find(c => me.board[Number(c)] === uid)); return { uid, def: pc.def, rank: pc.rank, side: 0, cell, gear: pc.gear.map(i => m.relics[i]) }; }, [me, m]);
   const onBoard = Object.values(me.board).map(pieceView), boardKey = onBoard.map(u => `${u.uid}:${u.cell}:${u.rank}:${u.gear}`).join('|');
+  const lead = [...onBoard, ...me.bench.filter(b => b !== null).map(pieceView)].sort((a, b) => b.rank * 10 + defOf(b.def).tier - a.rank * 10 - defOf(a.def).tier)[0];
   const encounter = phase === 'prep' && isNeutralRound(m.round) ? neutralFor(m.round) : null;
   const scoutSeat = scouting !== null && phase === 'prep' ? m.seats[scouting] : null;
   const foeView: ViewUnit[] = scoutSeat ? Object.entries(scoutSeat.board).map(([c, u]) => ({ uid: 100000 + u, def: scoutSeat.pieces[u].def, rank: scoutSeat.pieces[u].rank, side: 1 as const, cell: mirror(Number(c)), gear: gearOf(u) })) : encounter ? neutralSpecs(encounter).map(x => ({ uid: x.uid, def: x.def, rank: x.rank, side: 1 as const, cell: x.cell })) : [];
@@ -1086,75 +1088,57 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         />
       )}
       {menu === 'panels' && (
-        <Modal title="OVERVIEW" wide onClose={() => setMenu(null)}>
+        <Modal title="Overview" size="xl" onClose={() => setMenu(null)}>
           <div className="cv-panels">
-            <div>
-              {sheet}
-              {scoutInfo}
-              {traits}
-              {holdings}
-              {rival}
-            </div>
-          </div>
-          <div className="cv-modal-actions">
-            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default>
-              DONE
-            </Btn>
+            {sheet}
+            {scoutInfo}
+            {traits}
+            {holdings}
+            {rival}
           </div>
         </Modal>
       )}
       {menu === 'pause' && (
-        <Modal title={on ? 'MENU' : 'PAUSED'} badge="pause" onClose={() => setMenu(null)}>
-          <p className="cv-lede">
-            {on ? 'Online tables cannot be paused: the clock keeps running while this menu is open.' : 'The planning clock is stopped while this menu is open.'}
-          </p>
-          <div className="cv-modal-actions stack">
-            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-testid="cv-resume">
-              RESUME
-            </Btn>
-            <Btn onClick={() => setMenu('options')} data-testid="cv-open-options">
-              OPTIONS
-            </Btn>
-            <Btn v="danger" onClick={() => setMenu('leave')} data-testid="cv-pause-leave">
-              {session.kind === 'tournament' ? 'LEAVE TOURNAMENT' : 'LEAVE LESSON'}
-            </Btn>
-          </div>
-        </Modal>
+        <PauseMenu
+          title={on ? 'Menu' : 'Paused'}
+          kicker={`Round ${m.round}`}
+          note={on ? 'The table plays on while this menu is open.' : 'The planning clock is stopped.'}
+          onClose={() => setMenu(null)}
+          entries={[
+            { id: 'resume', label: 'Resume', hint: on ? 'Back to the table.' : 'Back to the table, exactly where it stopped.', testId: 'cv-resume', run: () => setMenu(null) },
+            { id: 'options', label: 'Options', hint: 'Sound, arena, battle speed and the planning timer.', testId: 'cv-open-options', run: () => setMenu('options') },
+            { id: 'leave', label: t ? 'Leave tournament' : 'Leave lesson', hint: on ? 'A bot takes your seat.' : t ? 'The tournament ends here and is not counted.' : 'Return to the Academy.', tone: 'danger', testId: 'cv-pause-leave', run: () => setMenu('leave') },
+          ]}
+          art={lead && { src: unitPainting(lead.def), className: 'cv-pause-star' }}
+          side={
+            <dl className="kz-facts">
+              <div><dt>Integrity</dt><dd>{me.integrity}</dd></div>
+              <div><dt>Level</dt><dd>{me.level}</dd></div>
+              <div><dt>Aether</dt><dd>{me.aether}</dd></div>
+              {t && <div><dt>Conductors left</dt><dd>{m.seats.filter(x => x.integrity > 0).length}</dd></div>}
+            </dl>
+          }
+        />
       )}
       {menu === 'options' && (
-        <Modal title="OPTIONS" wide onClose={() => setMenu('pause')}>
-          <OptionsPanel
-            settings={settings}
-            onChange={s => {
-              onSettings(s);
-              setSpeed(s.speed);
-            }}
-          />
-          <div className="cv-modal-actions">
-            <Btn v="primary" onClick={() => setMenu('pause')} data-pad-default data-testid="cv-options-back">
-              DONE
-            </Btn>
-          </div>
-        </Modal>
+        <OptionsPanel
+          settings={settings}
+          onChange={s => {
+            onSettings(s);
+            setSpeed(s.speed);
+          }}
+          onClose={() => setMenu('pause')}
+          doneTestId="cv-options-back"
+        />
       )}
       {menu === 'leave' && (
-        <Modal title={session.kind === 'tournament' ? 'LEAVE THE TOURNAMENT?' : 'LEAVE THIS LESSON?'} badge="leave" onClose={() => setMenu(null)}>
-          <p className="cv-lede">
-            {on
-              ? 'Leaving hands your seat to a bot for the rest of the tournament, and you cannot rejoin this table. Nothing is added to your records.'
-              : session.kind === 'tournament'
-                ? 'A tournament cannot be resumed after you leave or reload: it will not be saved, counted or awarded. Your records and your other modes are not affected.'
-                : 'Your progress in this lesson is not saved. Completed lessons stay completed.'}
-          </p>
-          <div className="cv-modal-actions">
-            <Btn v="danger" onClick={onExit} data-testid="cv-leave-yes">
-              LEAVE
-            </Btn>
-            <Btn v="primary" onClick={() => setMenu(null)} data-pad-default data-pad-cancel data-testid="cv-leave-no">
-              KEEP PLAYING
-            </Btn>
-          </div>
-        </Modal>
+        <Ask title={t ? 'Leave the tournament?' : 'Leave this lesson?'} yes="Leave" no="Keep playing" yesTestId="cv-leave-yes" noTestId="cv-leave-no" onYes={onExit} onNo={() => setMenu(null)}>
+          {on
+            ? 'A bot plays your seat for the rest of the tournament and you cannot rejoin this table. Nothing is added to your records.'
+            : t
+              ? 'It cannot be resumed after you leave, and it will not be counted or rewarded. Your records stay as they are.'
+              : 'Your progress in this lesson is not kept. Completed lessons stay completed.'}
+        </Ask>
       )}
       {live && onBoard.length === 0 && !pend && !p.coach && (
         <p className="cv-coach" role="status">
@@ -1168,7 +1152,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
 }
 function RoundBoard({ t, onWatch, onClose, spectating }: { t: Tournament; onWatch: (f: FightLog, label: string) => void; onClose: () => void; spectating: boolean }) {
   const m = t.match, out = m.outcome ?? m.last?.pairs ?? [], round = m.outcome ? m.round : m.last?.round ?? m.round, nm = (s: number) => (s === 0 ? 'You' : t.ids[s].name);
-  return <Modal title={`ROUND ${round} · ALL FIGHTS`} wide onClose={onClose}><ul className="cv-fights" data-testid="cv-fights">{out.map((o, i) => {
+  return <Modal title="All fights" kicker={`Round ${round}`} onClose={onClose} actions={<button type="button" className="kz-b primary" onClick={onClose} data-pad-default data-testid="cv-board-close">{spectating ? 'Continue' : 'Done'}</button>}><ul className="cv-fights" data-testid="cv-fights">{out.map((o, i) => {
     const f = m.fights.find(x => x.a === o.a && x.b === o.b && x.neutral === o.neutral), label = o.neutral ? `${nm(o.a)} vs ${neutralFor(round)?.name ?? 'Neutral'}` : `${nm(o.a)} vs ${o.b !== null ? nm(o.b) : `${nm(o.a)}'s echo`}`;
     const win = o.winner === null ? 'Draw' : o.neutral ? (o.winner === o.a ? 'Cleared' : 'Failed') : `${nm(o.winner)} won`;
     return (
@@ -1194,7 +1178,7 @@ function RoundBoard({ t, onWatch, onClose, spectating }: { t: Tournament; onWatc
       </li>
     );
   })}</ul>
-  <div className="cv-modal-actions"><Btn v="primary" onClick={onClose} data-pad-default data-testid="cv-board-close">{spectating ? 'CONTINUE' : 'DONE'}</Btn></div></Modal>;
+</Modal>;
 }
 function ResultCard({ m, r, seats, onNext, nameOf, tournament, onBoard, online }: { m: Match; r: BattleResult; seats: ViewUnit[]; onNext: () => void; nameOf: (s: number) => string; tournament: boolean; onBoard: () => void; online?: { eliminated: boolean; left: number; onContinue: () => void } }) {
   const L = m.last!, you = L.winner === 0 ? 'win' : L.winner === null ? 'draw' : 'loss', n = L.kind === 'neutral' ? neutralFor(L.round) : null, foeName = n ? n.name : nameOf(L.foe ?? -1);

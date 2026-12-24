@@ -1,7 +1,8 @@
 /** Fracture Beasts UI primitives: parchment-and-ink field-atlas look. Each action looks like what it does; affinities are drawn emblems, never colour alone. */
+import { Sheet, useLayer } from '../../ui/Frame';
 import { Meter } from '../../ui/Meter';
 import { Num } from '../../ui/Num';
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ASSET_BASE } from '../../app/assetBase';
 import type { Affinity, Creature, StatusId } from '../core/types';
@@ -133,39 +134,16 @@ export function Painting({ id, hidden }: { id: string; hidden?: boolean }) {
 /** Loads and decodes paintings ahead of the moment that shows them. */
 export function warmArt(urls: (string | null)[]) { for (const u of urls) if (u && !warmed.has(u)) { const im = new Image(); im.src = u; warmed.set(u, im); im.decode?.().catch(() => undefined); } }
 export const nameOf = (c: Pick<Creature, 'nick' | 'species'>) => c.nick || SPECIES_BY_ID[c.species]?.name || c.species;
-export function Modal({ title, children, onClose, wide, actions, variant, kicker, art }: { art?: ReactNode; title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    (ref.current?.querySelector<HTMLElement>('[data-pad-default]') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
-    const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && onClose) {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', k, true);
-    return () => {
-      window.removeEventListener('keydown', k, true);
-      prev?.focus?.();
-    };
-  }, [onClose]);
+/** A window. The end of a battle and the binding table have a stage of their own; everything else is the shared sheet. */
+export function Modal(p: { art?: ReactNode; title: string; children: ReactNode; onClose?: () => void; wide?: boolean; actions?: ReactNode; variant?: string; kicker?: string }) {
+  if (p.variant && /^(win|lose|flee|bind)$/.test(p.variant)) return <Stage {...p}/>;
+  return <Sheet title={p.title} kicker={p.kicker} onClose={p.onClose} size={p.wide ? 'l' : 'm'} actions={p.actions} art={p.art} className={`bs-win ${p.variant ? `v-${p.variant}` : ''}`} scrimClass="bs-layer">{p.children}</Sheet>;
+}
+function Stage({ title, children, onClose, wide, actions, variant, kicker, art }: Parameters<typeof Modal>[0]) {
+  const ref = useRef<HTMLDivElement>(null); useLayer(ref, onClose);
   return createPortal(
-    <div
-      className="bs-scrim"
-      role="presentation"
-      onMouseDown={e => {
-        if (e.target === e.currentTarget) onClose?.();
-      }}
-    >
-      <div
-        className={`bs-modal ${wide ? 'wide' : ''} ${variant ? `v-${variant}` : ''} ${art ? 'pictured' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        ref={ref}
-        data-pad-root
-      >
+    <div className="bs-scrim bs-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.(); }}>
+      <div className={`bs-modal ${wide ? 'wide' : ''} v-${variant} ${art ? 'pictured' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref} data-pad-root>
         {art && <div className="bs-modal-art">{art}</div>}
         <header className="bs-modal-h">
           <span className="bs-modal-orn" aria-hidden />

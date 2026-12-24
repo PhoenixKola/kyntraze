@@ -80,7 +80,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
   const campaign = saveRef.current.campaign;
   const note = !contract ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.' : 'No reward. Supplies you used are gone; your party is as it was before the fight.';
   return <div className="tx-wrap"><div className="tx-stage" data-testid="tx-battle"><div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield"/>
-    <BattleHud ctl={ctl} settings={settings} contract={contract} reward={reward} title={contract ? battleTitle(run.id) : undefined} joined={contract && campaign ? roster(campaign) : undefined} note={note} endings={endings} leaveLabels={contract ? ['SAVE AND QUIT TO TITLE', 'RETREAT'] : ['SAVE AND LEAVE', 'END PRACTICE']} onSettings={onSettings} onSuspend={onSuspend} onLeave={onLeave}/>
+    <BattleHud ctl={ctl} settings={settings} contract={contract} reward={reward} title={contract ? battleTitle(run.id) : undefined} joined={contract && campaign ? roster(campaign) : undefined} note={note} endings={endings} leaveLabels={contract ? ['Save and quit to title', 'Retreat'] : ['Save and leave', 'End practice']} onSettings={onSettings} onSuspend={onSuspend} onLeave={onLeave}/>
     {story && campaign?.tutorials && <Coach ctl={ctl} seen={campaign.flags} onSeen={id => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: mark(c, `lesson:${id}`) }); }} onOff={() => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: { ...c, tutorials: false } }); }}/>}
   </div><FormReveal/></div>;
 }

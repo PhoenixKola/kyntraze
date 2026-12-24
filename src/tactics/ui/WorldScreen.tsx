@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { ASSET_BASE } from '../../app/assetBase';
 import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
 import { selectJustClosed } from '../../ui/selectState';
-import { ModalX } from '../../app/ui/Chrome';
+import { Sheet } from '../../ui/Frame';
 import { AREAS } from '../campaign/areas';
 import type { AreaId } from '../campaign/steps';
 import { CHAPTERS, SCENES, type Line } from '../campaign/story';
@@ -103,6 +103,8 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const state = useRef({ over, blocked: false }); state.current = { over, blocked: !!now || showCredits || travelling };
   const press = (k: string, pad = false): boolean => {
     const s = state.current; if (s.blocked) return false;
+    // the app-wide pad nav drives an open sheet, and the press that closed one must not open the menu
+    if (pad && (document.querySelector('.kz-scrim, .kz-layer') || performance.now() - openedAt.current < 120)) return true;
     if (s.over) {
       // the app-wide pad nav already drives an open drop-down; acting here too would step or close twice
       if (pad && (selectJustClosed() || (document.activeElement as HTMLElement | null)?.closest('[data-select-pop]'))) return true;
@@ -269,22 +271,27 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           />
         )}
         {over?.type === 'rest' && (
-          <div className="tx-overlay tx-dim">
-            <section className="tx-modal" role="dialog" aria-label="Rested" data-testid="tx-rested">
-              <ModalX onClose={close} testId="tx-rested-x" />
-              <img className="crest" src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt="" />
-              <h2>RESTED</h2>
-              <p>Everyone is whole again. If the party falls, you wake here.</p>
-              <div className="tx-actions">
-                <button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-rest-done">
-                  WALK ON
+          <Sheet
+            title="Rested"
+            size="s"
+            className="tx-gift"
+            testId="tx-rested"
+            closeTestId="tx-rested-x"
+            onClose={close}
+            art={<img src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt="" />}
+            actions={
+              <>
+                <button type="button" className="kz-b" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">
+                  Open camp
                 </button>
-                <button type="button" className="tx-btn" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">
-                  OPEN CAMP
+                <button type="button" className="kz-b primary" onClick={close} data-pad-default data-testid="tx-rest-done">
+                  Walk on
                 </button>
-              </div>
-            </section>
-          </div>
+              </>
+            }
+          >
+            <p>Everyone is whole again. If the party falls, you wake here.</p>
+          </Sheet>
         )}
         {over?.type === 'talk' && !now && (
           <>
@@ -298,24 +305,27 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           </>
         )}
         {over?.type === 'found' && (
-          <div className="tx-overlay tx-dim">
-            <section className="tx-modal tx-found" role="dialog" aria-label="Reward" data-testid="tx-found">
-              <ModalX onClose={close} testId="tx-found-x" />
-              <small>{over.title}</small>
-              <img src={icon(ITEMS[over.reward.item].icon)} alt="" />
-              <h2>{ITEMS[over.reward.item].name}</h2>
-              <p>{ITEMS[over.reward.item].text}</p>
-              <p className="fx">{itemEffects(ITEMS[over.reward.item])}</p>
-              <p className="shards">
-                <img src={icon('cur_shard')} alt="Shards" />+{over.reward.shards}
-              </p>
-              <div className="tx-actions">
-                <button type="button" className="tx-btn primary" onClick={close} autoFocus data-testid="tx-found-ok">
-                  KEEP IT
-                </button>
-              </div>
-            </section>
-          </div>
+          <Sheet
+            title={ITEMS[over.reward.item].name}
+            kicker={over.title}
+            size="s"
+            className="tx-gift"
+            testId="tx-found"
+            closeTestId="tx-found-x"
+            onClose={close}
+            art={<img src={icon(ITEMS[over.reward.item].icon)} alt="" />}
+            actions={
+              <button type="button" className="kz-b primary" onClick={close} data-pad-default data-testid="tx-found-ok">
+                Keep it
+              </button>
+            }
+          >
+            <p>{ITEMS[over.reward.item].text}</p>
+            <p className="fx">{itemEffects(ITEMS[over.reward.item])}</p>
+            <p className="shards">
+              <img src={icon('cur_shard')} alt="Shards" />+{over.reward.shards}
+            </p>
+          </Sheet>
         )}
         {over?.type === 'trial' && (
           <SceneView

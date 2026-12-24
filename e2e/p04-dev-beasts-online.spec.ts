@@ -63,7 +63,7 @@ test('beasts online friend duel, two browsers, local server', async ({ browser }
   await expect(a.page.locator('.bs-bkind')).toHaveText('Friend duel'); await shot(a.page, 'a')('start'); await shot(b.page, 'b')('start');
   const [pa, pb] = await Promise.all([play(a.page, shot(a.page, 'a')), play(b.page, shot(b.page, 'b'))]);
   await a.page.waitForTimeout(1200); await shot(a.page, 'a')('result'); await shot(b.page, 'b')('result');
-  const ra = await a.page.locator('.bs-scrim h2, [role="dialog"] h2').first().innerText(), rb = await b.page.locator('.bs-scrim h2, [role="dialog"] h2').first().innerText();
+  const ra = await a.page.locator('.bs-layer h2, [role="dialog"] h2').first().innerText(), rb = await b.page.locator('.bs-layer h2, [role="dialog"] h2').first().innerText();
   expect(['Victory|Defeat', 'Defeat|Victory', 'Draw|Draw']).toContain(`${ra}|${rb}`);
   await a.page.getByTestId('duel-rematch').click(); await b.page.getByTestId('duel-rematch').click();
   await expect(a.page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 }); await expect(b.page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 });

@@ -15,7 +15,6 @@ import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
 import type { Settings } from '../save/save';
 import { Stage, type StageApi } from './Stage';
 import { Btn, Portrait, Seg, Stat } from './kit';
-import { Modal } from './Trial';
 import { OptionsPanel } from './Options';
 import { ReportButton } from './Report';
 import { heroOfFamiliar } from './Forms';
@@ -506,20 +505,15 @@ function PracticeBody({ api, settings, onSettings, onExit }: { api: StageApi; se
         </div>
       </footer>
       {menu && (
-        <Modal title="OPTIONS" wide onClose={() => setMenu(false)}>
-          <OptionsPanel
-            settings={settings}
-            onChange={s => {
-              onSettings(s);
-              setSpeed(s.speed);
-            }}
-          />
-          <div className="cv-modal-actions">
-            <Btn v="primary" onClick={() => setMenu(false)} data-pad-default data-testid="cv-options-back">
-              DONE
-            </Btn>
-          </div>
-        </Modal>
+        <OptionsPanel
+          settings={settings}
+          onChange={s => {
+            onSettings(s);
+            setSpeed(s.speed);
+          }}
+          onClose={() => setMenu(false)}
+          doneTestId="cv-options-back"
+        />
       )}
     </main>
   );

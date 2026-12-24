@@ -6,8 +6,8 @@ import { RELICS } from '../content/relics';
 import { DOCTRINES, DOCTRINE_ROUNDS } from '../content/doctrines';
 import { NEUTRALS } from '../content/neutrals';
 import { defOf } from '../content/units';
-import { Btn, Portrait, cvArt } from './kit';
-import { Modal } from './Trial';
+import { Portrait, cvArt } from './kit';
+import { Viewer } from './Trial';
 
 export type LoreTab = 'traits' | 'relics' | 'doctrines' | 'mechanics' | 'neutrals';
 export const LORE_TABS: { v: LoreTab; label: string }[] = [{ v: 'traits', label: 'TRAITS' }, { v: 'relics', label: 'RELICS' }, { v: 'doctrines', label: 'DOCTRINES' }, { v: 'mechanics', label: 'MECHANICS' }, { v: 'neutrals', label: 'NEUTRALS' }];
@@ -97,6 +97,6 @@ export function Lore({ tab }: { tab: LoreTab }) {
     <div className="cv-loregrid">{shown.map(c => <article key={c.id} className="cv-lorecard" data-testid={`cv-lore-card-${c.id}`}>
       {c.img && <button type="button" className="art" onClick={() => setBig(c)} aria-label={`Enlarge ${c.name}`}><img src={cvArt(c.img)} alt="" loading="lazy" draggable={false}/></button>}
       <div className="txt"><small>{c.tag}</small><h3>{c.name}</h3>{c.text.map((t, i) => <p key={i}>{t}</p>)}{c.units && <div className="faces">{c.units.map((d, i) => <span key={i} title={defOf(d).name}><Portrait def={d}/></span>)}</div>}</div></article>)}</div>
-    {big?.img && <Modal title={big.name.toUpperCase()} wide onClose={() => setBig(null)}><div className="cv-zoomed"><img className="cv-lorebig" src={cvArt(big.img)} alt={big.name}/></div><div className="cv-modal-actions"><Btn v="primary" onClick={() => setBig(null)} data-pad-default data-testid="cv-lore-close">CLOSE</Btn></div></Modal>}
+    {big?.img && <Viewer title={big.name} src={cvArt(big.img)} onClose={() => setBig(null)} closeTestId="cv-lore-close"/>}
   </section>;
 }

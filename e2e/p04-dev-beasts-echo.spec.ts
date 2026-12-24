@@ -7,7 +7,7 @@ type QA = { wild: (s: string, l: number) => Promise<void>; opponent: (id: string
 const ECHO = (process.env.P04_ECHO ?? 'solar_wyrmling_echo,ember_kit_echo,dawn_fledgling_echo,abyssal_warden_echo,orvath_echo').split(',');
 const [VW, VH] = (process.env.P04_VP ?? '1280x720').split('x').map(Number);
 const talk = async (page: Page) => { for (let i = 0; i < 30 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(200); } };
-const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
+const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-layer').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
 
 test('beasts legendary echo reveals', async ({ browser }) => {
   test.setTimeout(600_000); const dir = `${p04RunDir()}/bs-echo`; mkdirSync(dir, { recursive: true });
@@ -32,7 +32,7 @@ test('beasts legendary echo reveals', async ({ browser }) => {
       if (await page.locator('.bs-switch, [data-testid^="swap-"]').first().isVisible().catch(() => false)) break;
       await page.getByTestId('bs-dialogue').click({ timeout: 500 }).catch(() => undefined); await page.waitForTimeout(200);
     }
-    for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-scrim button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
+    for (let k = 0; k < 30 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.locator('.bs-layer button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(300); }
   }
   marks.trial = i;
   await page.evaluate(() => (window as unknown as { __BS_QA__: QA }).__BS_QA__.opponent('trial_solar'));

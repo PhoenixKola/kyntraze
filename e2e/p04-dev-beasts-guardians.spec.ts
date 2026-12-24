@@ -6,7 +6,7 @@ import { p04RunDir, report } from './p04-run';
 type QA = { lead: (s: string, l: number) => Promise<void>; opponent: (id: string) => void };
 const GUARDS = (process.env.P04_GUARDS ?? 'academy_moss,guardian_canopy,guardian_ashen,guardian_basin,guardian_spire,guardian_quarry,guardian_rift,heart_avatar,heart_seraph').split(',');
 const talk = async (page: Page) => { for (let i = 0; i < 40 && await page.getByTestId('bs-dialogue').isVisible().catch(() => false); i++) { await page.getByTestId('bs-dialogue').click(); await page.waitForTimeout(180); } };
-const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-scrim, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
+const calm = (page: Page) => page.getByTestId('bs-worldscreen').isVisible().then(async v => v && await page.locator('.bs-layer, .bs-evo').count() === 0 && !(await page.getByTestId('bs-dialogue').isVisible())).catch(() => false);
 
 test('beasts guardian battles', async ({ browser }) => {
   test.setTimeout(1_800_000); const dir = `${p04RunDir()}/bs-guardians`; mkdirSync(dir, { recursive: true });
@@ -27,10 +27,10 @@ test('beasts guardian battles', async ({ browser }) => {
       if (seen.f && !foes[g].includes(seen.f)) foes[g].push(seen.f); for (const s of seen.s) if (s && !sigs[g].includes(s)) sigs[g].push(s);
       if (await page.getByTestId('result-continue').isVisible().catch(() => false)) break;
       if (await page.getByTestId('act-brace').isEnabled().catch(() => false)) { const mv = page.locator('[data-testid^="move-"]:not([disabled])'); if (await mv.count()) await mv.last().click({ timeout: 2000 }).catch(() => undefined); else await page.getByTestId('act-brace').click({ timeout: 2000 }).catch(() => undefined); await page.waitForTimeout(300); continue; }
-      await page.locator('.bs-scrim button').first().click({ timeout: 200 }).catch(() => undefined); await page.waitForTimeout(250);
+      await page.locator('.bs-layer button').first().click({ timeout: 200 }).catch(() => undefined); await page.waitForTimeout(250);
     }
-    results[g] = await page.locator('.bs-scrim h2').first().innerText({ timeout: 8000 }).catch(() => '?');
-    for (let k = 0; k < 60 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.getByTestId('evo-wait')).or(page.locator('.bs-scrim button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(250); }
+    results[g] = await page.locator('.bs-layer h2').first().innerText({ timeout: 8000 }).catch(() => '?');
+    for (let k = 0; k < 60 && !(await calm(page)); k++) { await talk(page); await page.getByTestId('result-continue').or(page.getByTestId('evo-wait')).or(page.locator('.bs-layer button').last()).first().click({ timeout: 300 }).catch(() => undefined); await page.waitForTimeout(250); }
   }
   done = true; await loop;
   report('bs-guardians.json', { frames: i, marks, foes, sigs, results, errors });

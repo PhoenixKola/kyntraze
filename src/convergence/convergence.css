@@ -1,11 +1,11 @@
 /* Fracture Convergence: celestial war-room. Everything is scoped under .cv-*; nothing here touches another mode. --cu is one 1080p pixel at the current viewport, so layouts scale as a whole while text keeps a readable floor. */
-.cv-menu, .cv-stage {
+.cv-menu, .cv-stage, .cv-layer {
   --cu: min(calc(100vw / 1920), calc(100vh / 1080));
   --ink: #0b0813; --ink2: #130e20; --ink3: #1c1530; --brass: #c99a4a; --brass-hi: #ffe3a0; --violet: #b48cff; --teal: #4ee0c9; --ember: #ff8a5c; --text: #f1eadb; --mute: #a99fbd; --gold: #ffd98a; --bad: #ff8a7a;
   --serif: var(--kz-font-title); --sans: var(--kz-font);
   font-family: var(--sans); color: var(--text);
 }
-.cv-menu *, .cv-stage * { box-sizing: border-box; }
+.cv-menu *, .cv-stage *, .cv-layer * { box-sizing: border-box; }
 .cv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cv-ico { width: 1.5em; height: 1.5em; object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px #000a); }
 :where([class^="cv-"], [class*=" cv-"]) kbd { font: 700 0.8em var(--sans); padding: 0 0.4em; border: 1px solid #ffffff44; border-bottom-width: 2px; border-radius: 4px; background: #0006; }
@@ -14,7 +14,7 @@
 .cv-btn { appearance: none; font: 700 max(12px, calc(14 * var(--cu))) var(--sans); letter-spacing: .12em; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .6em; padding: .7em 1.2em; min-height: max(36px, calc(42 * var(--cu))); border-radius: 3px; border: 1px solid #ffffff2a; background: linear-gradient(180deg, #2a2142, #1a1430); transition: transform .12s, background .12s, border-color .12s, box-shadow .12s; position: relative; }
 .cv-btn:hover { border-color: var(--brass); background: linear-gradient(180deg, #34294f, #1f1838); }
 .cv-btn:active { transform: translateY(1px) scale(.985); transition-duration: .07s; }
-.cv-btn:focus-visible, .cv-cellbtn:focus-visible, .cv-link:focus-visible, .cv-seg button:focus-visible, .cv-tabs button:focus-visible, .cv-switch:focus-visible, .cv-pal button:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 2px; }
+.cv-btn:focus-visible, .cv-cellbtn:focus-visible, .cv-link:focus-visible, .cv-seg button:focus-visible, .cv-tabs button:focus-visible, .cv-pal button:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 2px; }
 .cv-btn em { font-style: normal; color: var(--gold); margin-left: .2em; }
 .cv-btn small { display: block; font-size: .72em; letter-spacing: .08em; opacity: .85; font-weight: 600; }
 .cv-btn.primary { color: #1b1204; background: linear-gradient(180deg, #ffe4a6, #d79b3f); border-color: #fff0c4; box-shadow: 0 0 0 1px #5a3a0a, 0 6px 22px #d79b3f55; }
@@ -103,16 +103,14 @@
 /* ------------------------------------------------------------------ round result (right column) and modals */
 .cv-scrim { position: absolute; inset: 0; z-index: 40; background: #05030ccc; display: grid; place-items: center; padding: 12px; pointer-events: auto; } .cv-scrim.over { background: #05030caa; z-index: 30; }
 .cv-menu .cv-scrim { position: fixed; }
-.cv-modal { width: min(calc(560 * var(--cu)), 94vw); max-height: 92%; overflow: auto; background: linear-gradient(180deg, #1a1230, #0d0819); border: 1px solid var(--brass); border-top-width: 3px; padding: max(14px, calc(26 * var(--cu))) max(14px, calc(32 * var(--cu))); display: grid; gap: 1em; animation: cv-pop .2s both; } .cv-modal.wide { width: min(calc(820 * var(--cu)), 94vw); } .cv-modal h2 { margin: 0; font: 700 1.5em var(--serif); letter-spacing: .24em; color: var(--gold); }
+.cv-modal { width: min(calc(560 * var(--cu)), 94vw); max-height: 92%; overflow: auto; background: linear-gradient(180deg, #1a1230, #0d0819); border: 1px solid var(--brass); border-top-width: 3px; padding: max(14px, calc(26 * var(--cu))) max(14px, calc(32 * var(--cu))); display: grid; gap: 1em; animation: cv-pop .2s both; } .cv-modal h2 { margin: 0; font: 700 1.5em var(--serif); letter-spacing: .24em; color: var(--gold); }
 @keyframes cv-pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 .cv-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; } .cv-modal-actions .cv-btn { flex: 1 1 9em; } .cv-lede { margin: 0; color: #d6ccea; line-height: 1.5; }
 .cv-modal.end.win h2 { color: var(--teal); } .cv-modal.end.loss h2 { color: var(--bad); }
 .cv-rounds { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; } .cv-rounds li { display: grid; padding: .4em .7em; border: 1px solid #ffffff22; min-width: 4.4em; text-align: center; font-size: .85em; } .cv-rounds .w { border-color: var(--teal); } .cv-rounds .l { border-color: var(--bad); } .cv-rounds small { color: var(--mute); }
 
 /* ------------------------------------------------------------------ options */
-.cv-options { display: grid; } .cv-tabpanel { display: grid; min-height: calc(210 * var(--cu)); align-content: start; }
 .cv-field { display: grid; grid-template-columns: 9em 1fr 3em; gap: .8em; align-items: center; } .cv-field.wide { grid-template-columns: 1fr auto; } .cv-field small { display: block; color: var(--mute); font-size: .82em; margin-top: .15em; max-width: 34em; } .cv-field input[type=range] { width: 100%; accent-color: var(--brass); min-height: 28px; } .cv-field input[type=number] { background: #1a1430; border: 1px solid #ffffff33; color: var(--text); padding: .5em; width: 9em; font: inherit; }
-.cv-switch { appearance: none; width: 3.4em; height: 1.8em; border-radius: 99px; background: #2a2142; border: 1px solid #ffffff44; position: relative; cursor: pointer; } .cv-switch i { position: absolute; left: 3px; top: 3px; width: calc(1.8em - 8px); height: calc(1.8em - 8px); border-radius: 50%; background: var(--mute); transition: transform .15s; } .cv-switch.on { background: #6a4a14; border-color: var(--gold); } .cv-switch.on i { transform: translateX(1.6em); background: var(--gold); }
 .cv-pr-row { align-content: center; } .cv-dock.practice { grid-template-columns: 1fr; }
 
 /* ------------------------------------------------------------------ compact (small landscape) and motion */
@@ -295,7 +293,6 @@
 
 .cv-doc img { width: 100%; height: 100%; object-fit: cover; }
 
-
 /* ------------------------------------------------------------------ reward and doctrine choice */
 
 .cv-choice { position: absolute; z-index: 30; left: 0; right: 0; top: var(--top); bottom: var(--bottom); display: grid; align-content: center; justify-items: center; gap: 1.2em; padding: 1em; background: radial-gradient(ellipse at center, #05030cc4, #05030c88 70%, transparent); pointer-events: auto; animation: cv-fade .25s both; }
@@ -381,7 +378,6 @@
 .cv-ucell .art { margin: -.4em -.4em 0; }
 .cv-ucell .art .cv-face { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background-position: center 18%; }
 
-
 .cv-ucell .nm { font: 700 clamp(12px, calc(16 * var(--cu)), 17px) var(--serif); margin-top: .2em; }
 
 .cv-ucell .mt { display: flex; align-items: center; gap: .4em; margin-top: .2em; flex-wrap: wrap; }
@@ -422,10 +418,6 @@
 
 .cv-comp-side .cv-brief header .cv-face { display: none; }
 
-.cv-zoomed { height: min(62vh, 560px); display: grid; place-items: center; background: radial-gradient(ellipse at 50% 30%, #3a2c63, #0f0a1c 80%); border-radius: 4px; }
-
-.cv-zoomed .cv-face { height: auto; width: 100%; max-height: 100%; border-radius: 8px; }
-
 @media (max-width: 1000px), (max-height: 640px) { .cv-comp-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .cv-comps { display: none; } .cv-ugrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cv-comp-side { order: -1; } .cv-zoom { height: 120px; } .cv-comp-side .cv-brief .cv-note, .cv-comp-side .cv-flavour { display: none; } }
 
 @media (prefers-reduced-motion: reduce) { .cv-ccard, .cv-choice, .cv-gem { animation: none !important; } .cv-ccard, .cv-ucell { transition: none !important; } }
@@ -443,22 +435,6 @@
 .cv-fixture p { margin: 0; font-size: .8em; line-height: 1.35; color: var(--mute); }
 
 .cv-arenas { margin-bottom: .9em; }
-
-.cv-arena-card { position: relative; text-align: left; display: grid; background: #0d0819; border: 1px solid #ffffff2a; border-radius: 3px; color: inherit; cursor: pointer; overflow: hidden; transition: border-color .15s, transform .15s; }
-
-.cv-arena-card:hover, .cv-arena-card:focus-visible { border-color: var(--gold); transform: translateY(-2px); outline: none; }
-
-.cv-arena-card.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset, 0 0 18px #ffc24a33; }
-
-.cv-arena-card .plate { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #05060c; }
-
-.cv-arena-card .plate img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.cv-arena-card strong { font: 700 .9em var(--sans); letter-spacing: .08em; }
-
-.cv-arena-card small { color: var(--mute); font-size: .78em; }
-
-.cv-arena-card em { position: absolute; top: .5em; right: .5em; font: 800 .62em var(--sans); letter-spacing: .18em; background: var(--gold); color: #1a1206; padding: .25em .55em; border-radius: 2px; font-style: normal; }
 
 .plate i { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; pointer-events: none; }
 
@@ -496,7 +472,7 @@
 
 @media (prefers-reduced-motion: reduce) { .plate i { animation: none; } }
 
-.cv-rep { display: grid; gap: .8em; min-width: min(46em, 86vw); }
+.cv-rep { display: grid; gap: 1em; }
 
 .cv-rep-tops { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6em; }
 
@@ -514,7 +490,7 @@
 
 .cv-rep-page h4 { margin: .6em 0 .3em; font: 700 .72em var(--sans); letter-spacing: .2em; color: var(--brass); }
 
-.cv-rep-page { min-height: 15em; max-height: 46vh; overflow: auto; padding-right: .3em; }
+.cv-rep-page { min-height: 15em; }
 
 .cv-rep-bars { list-style: none; margin: 0; padding: 0; display: grid; }
 
@@ -598,10 +574,6 @@
 
 /* P04: on short screens the wide modal followed the height unit down to ~360px and the arena cards overflowed it; it keeps a usable width, and the four arenas sit in one compact row */
 
-.cv-modal.wide:has(.cv-options) { width: min(max(calc(820 * var(--cu)), 600px), 94vw); }
-
-@media (max-height: 640px) { .cv-options .cv-arenas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5em; } .cv-options .cv-arena-card { gap: .2em; padding-bottom: .5em; } .cv-options .cv-arena-card strong { padding: .35em .55em 0; font-size: .78em; letter-spacing: .04em; } .cv-options .cv-arena-card small { padding: 0 .55em; font-size: .7em; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } }
-
 .cv-arenas > .cv-note { grid-column: 1 / -1; margin: .2em 0 0; }
 
 /* B59: home, setup, Academy, records, tournament HUD (standings, scouting, results board), end screen, coach. Scoped under .cv-*; tokens come from convergence.css. */
@@ -623,8 +595,6 @@
 .cv-home > .cv-menu-shade, .cv-setup > .cv-menu-shade, .cv-academy > .cv-menu-shade, .cv-records > .cv-menu-shade { position: fixed; z-index: 0; }
 
 .cv-acad-bg { inset: 0; background-size: cover; background-position: center; filter: saturate(.9); }
-
-.cv-home .cv-scrim, .cv-setup .cv-scrim, .cv-academy .cv-scrim, .cv-records .cv-scrim { position: fixed; }
 
 .cv-home h1, .cv-setup h1, .cv-academy h1, .cv-records h1 { margin: 0; font: 400 max(24px, calc(44 * var(--cu))) / 1.05 var(--serif); letter-spacing: .12em; color: #efe6d4; text-shadow: 0 4px 30px #000; }
 
@@ -1004,10 +974,6 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 
 .cv-cospick .none { display: grid; place-items: center; width: 72px; height: 72px; border: 1px dashed #ffffff44; color: var(--mute); font-size: .7em; letter-spacing: .14em; }
 
-.cv-modal-actions.left { justify-content: flex-start; }
-
-.cv-modal-actions.left .cv-btn { flex: 0 1 auto; }
-
 @media (max-width: 1000px) { .cv-bigstats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cv-rec-cols { grid-template-columns: 1fr; } .cv-rec-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cv-arenapick { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cv-hist li { grid-template-columns: 3.5em 1fr 1fr; } .cv-hist .sm { display: none; } }
 
 /* ---- conductor faces and standings */
@@ -1038,7 +1004,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 
 /* ---- results board, replay, out */
 
-.cv-fights { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; max-height: 58vh; overflow: auto; scrollbar-width: thin; }
+.cv-fights { list-style: none; margin: 0; padding: 0; display: grid; gap: .4em; }
 
 .cv-fights li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) auto; gap: .8em; align-items: center; background: #170f27ee; border: 1px solid #ffffff1c; padding: .45em .7em; }
 
@@ -1202,8 +1168,6 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 
 .cv-lorecard .faces span { width: 38px; height: 38px; border: 1px solid #ffffff22; background: #12101e; }
 
-.cv-lorebig { max-width: min(80vw, 640px); max-height: 62vh; object-fit: contain; display: block; margin: 0 auto; }
-
 /* ---- round banner: one line, never wider than the board */
 
 .cv-banner span { max-width: 92vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(22px, calc(40 * var(--cu)), 48px); letter-spacing: .16em; padding: .3em 1.2em; }
@@ -1232,8 +1196,6 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 }
 
 .cv-online * { box-sizing: border-box; }
-
-.cv-online .cv-scrim { position: fixed; }
 
 .cv-online h1 { margin: 0; font: 400 max(24px, calc(44 * var(--cu))) / 1.05 var(--serif); letter-spacing: .12em; color: #efe6d4; text-shadow: 0 4px 30px #000; }
 
@@ -1552,37 +1514,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 
 /* ---- options */
 
-.cv-tabpanel { gap: 1em; }
-
-.cv-opt-intro { margin: 0; color: var(--mute); font-size: .9em; padding: .2em .1em .5em; border-bottom: 1px solid #ffffff14; }
-
-.cv-options .cv-field { padding: .8em 1em; border-radius: 8px; background: linear-gradient(180deg, #1a1330, #100b1f); border: 1px solid #ffffff1c; }
-
-.cv-options .cv-field b { font-size: .95em; }
-
-.cv-options .cv-field small { display: block; color: var(--mute); margin-top: .15em; line-height: 1.35; }
-
-.cv-arena-card { padding: 0 0 1em; gap: .35em; }
-
-.cv-arena-card small { padding: 0 .9em .1em; line-height: 1.45; }
-
-.cv-arena-card strong { padding: .5em .9em 0; }
-
 .cv-arenas { gap: .9em; }
-
-.cv-keygroup { display: grid; gap: .5em; }
-
-.cv-keygroup h4 { margin: 0; font: 800 .72em var(--sans); letter-spacing: .22em; color: var(--brass-hi); }
-
-.cv-keygrid { list-style: none; margin: 0; padding: 0; display: grid; gap: .5em; }
-
-.cv-keygrid li { display: flex; align-items: center; gap: .8em; padding: .55em .8em; border-radius: 8px; background: linear-gradient(180deg, #1a1330, #100b1f); border: 1px solid #ffffff1c; }
-
-.cv-keygrid .caps { display: inline-flex; gap: .25em; }
-
-.cv-keygrid kbd { font: 800 .8em var(--sans); min-width: 1.9em; text-align: center; padding: .25em .55em; border-radius: 5px; background: linear-gradient(180deg, #3a3060, #221a40); border: 1px solid #ffe3a066; border-bottom-width: 3px; color: var(--brass-hi); }
-
-.cv-keygrid .act { color: var(--text); font-size: .88em; }
 
 /* ---- compendium and lore: one scrolling surface, no pages */
 
@@ -1661,32 +1593,6 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 /* ---- end-of-fight banner pop */
 
 /* ---- pass 3: key legend overlap, foe art clamp, pause modal */
-
-.cv-keygrid { grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); }
-
-.cv-keygrid li { min-width: 0; }
-
-.cv-keygrid .caps { flex: none; flex-wrap: nowrap; }
-
-.cv-keygrid .act { min-width: 0; flex: 1; line-height: 1.3; }
-
-.cv-modal.badged { width: min(calc(440 * var(--cu)), 92vw); justify-items: center; text-align: center; gap: .8em; padding-top: max(20px, calc(34 * var(--cu))); background: radial-gradient(ellipse at 50% 0%, #2a1f4a, transparent 60%), linear-gradient(180deg, #1a1230, #0d0819); box-shadow: 0 24px 80px #000c, inset 0 1px 0 #ffffff1a; }
-
-.cv-modal.badged h2 { letter-spacing: .3em; font-size: 1.35em; }
-
-.cv-mbadge { width: 3.6em; height: 3.6em; border-radius: 50%; display: grid; place-items: center; color: var(--brass-hi); background: radial-gradient(circle at 50% 30%, #c99a4a55, #c99a4a10); border: 1px solid var(--brass); box-shadow: 0 0 28px #c99a4a40; margin-top: -.2em; }
-
-.cv-modal.badged.leave .cv-mbadge { color: var(--bad); border-color: var(--bad); background: radial-gradient(circle at 50% 30%, #ff8a7a44, #ff8a7a10); }
-
-.cv-modal-actions.stack { display: grid; width: 100%; gap: .6em; }
-
-.cv-modal-actions.stack .cv-btn { width: 100%; flex: none; }
-
-.cv-modal.badged .cv-lede { max-width: 28em; }
-
-.cv-keygrid .caps { width: 8.4em; min-width: 8.4em; justify-content: flex-start; }
-
-.cv-keygrid .act { text-align: left; }
 
 .cv-face.foe:not(.fam) { background-size: auto 100%; background-position: 0 0; background-repeat: no-repeat; }
 
@@ -1897,10 +1803,8 @@ button.cv-isl:focus-visible { outline: 3px solid var(--brass-hi); outline-offset
 .cv-stand.rail li.me .cv-cface { box-shadow: 0 0 0 2px var(--gold); }
 .cv-stand.rail li.sel .cv-cface { box-shadow: 0 0 0 2px var(--teal); }
 
-.cv-panels { max-height: 60vh; overflow: hidden auto; scrollbar-width: thin; padding: 3px; }
-.cv-panels > div { columns: 240px; column-gap: 18px; }
-.cv-panels > div > * { break-inside: avoid; margin-bottom: 12px; }
-.cv-modal.wide:has(.cv-panels) { width: min(94vw, 900px); gap: .7em; }
+.cv-panels { columns: 3 17em; column-gap: 1.2em; }
+.cv-panels > * { break-inside: avoid; margin-bottom: 1em; }
 
 /* the unit sheet */
 .cv-sheet { --edge: max(10px, calc(16 * var(--cu))); display: flex; flex-direction: column; min-height: 0; max-height: 100%; border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, #1a1230, #0c0818); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier) 65%, transparent), 0 14px 34px #000a; animation: cv-sheet .24s cubic-bezier(.2, .8, .3, 1) both; }
@@ -2133,3 +2037,11 @@ button.cv-isl:focus-visible { outline: 3px solid var(--brass-hi); outline-offset
   .cv-dock, .cv-offer, .cv-slot, .cv-meter li, .cv-meter li u, .cv-stand .row { transition: none !important; }
   .cv-gallery .cv-offer, .cv-offer .rim::before, .cv-offer .rim::after, .cv-trow.on .cv-hex, .cv-sheet, .cv-result, .cv-rise2, .cv-rise2 *, .cv-rise3, .cv-rise3 * { animation: none !important; }
 }
+
+/* windows over a Convergence screen (Trial.tsx): the frame is shared, the paintings are ours */
+.cv-viewer.kz-sheet { width: min(96vw, calc(94vh * 1.6)); aspect-ratio: 16 / 10; overflow: hidden; }
+.cv-viewer .kz-sheet-body { position: absolute; inset: 0; padding: 0; overflow: hidden; border-radius: inherit; }
+.cv-viewer img { width: 100%; height: 100%; object-fit: cover; }
+.cv-viewer h2 { position: absolute; inset: auto 0 0; margin: 0; padding: 2.2em .8em .5em; font-size: 2.6em; line-height: 1.05; color: var(--kz-theme-hi); background: linear-gradient(transparent, rgb(var(--kz-veil) / .9)); }
+.cv-pause-star.kz-pause-art { right: 0; width: 62vw; max-width: none; object-fit: cover; object-position: 50% 20%; mask: linear-gradient(90deg, transparent, #000 52%); }
+.cv-lessonintro .art { border: 0; border-radius: 6px; }

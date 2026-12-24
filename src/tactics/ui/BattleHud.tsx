@@ -1,5 +1,5 @@
 /** The battle HUD. One button per command, fanned around the hero who acts; the target is always chosen (left / right, or the pointer on the foe itself) and shows what the armed command would do to it. A held list button picks on release. Every result comes from the same resolver as the fight. */
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { ABILITIES, ENCOUNTERS, HEROES, OVERDRIVE } from '../content';
 import { partnersOf, whyNotForm } from '../core/engine';
@@ -13,10 +13,9 @@ import { Overlays } from './BattleFx';
 import { CommandFan, Key, type Entry } from './CommandFan';
 import { Party, Turns, cmdArt, ico } from './Plates';
 import { BATTLE_PAD, usePad } from './usePad';
-import { PACES, TIMINGS, Toggle, withPace } from './Options';
-import { paceOf } from '../presentation/BattleController';
-import { ModalX } from '../../app/ui/Chrome';
-import { Select } from '../../app/ui/Select';
+import { OptionsLayer } from './Options';
+import { PauseMenu } from '../../ui/Frame';
+import { heroPainting } from '../../presentation/forms/heroArt';
 import type { BattleController, TacticsSettings } from '../presentation/BattleController';
 
 const TARGETS = { all: 'All enemies', adjacent: 'Target and neighbours', chain: 'Chains between enemies', self: 'Self', ally: 'One hero', single: 'One enemy', fallen: 'A fallen hero' } as const;
@@ -90,7 +89,8 @@ export function BattleHud({
     [ally, setAlly] = useState(0),
     [pad, setPad] = useState(false),
     [paused, setPausedState] = useState(false),
-    [pausePick, setPausePick] = useState(0);
+    [opts, setOpts] = useState(false),
+    resumed = useRef(-1000);
   /** each hero's last technique, so the list opens on it */
   const last = useRef<Record<string, string>>({}),
     held = useRef<{ key: string; t: number } | null>(null);
@@ -100,6 +100,7 @@ export function BattleHud({
   const itemList = extra.filter(a => a.kind === 'item'),
     linkList = extra.filter(a => a.kind === 'link');
   const techList = [...abs.filter(a => a.kind === 'technique' || a.kind === 'signature'), ...extra.filter(a => a.kind === 'ultimate')];
+  const party = s.actors.filter(a => a.side === 'hero');
   const attack = abs.find(a => a.kind === 'attack'),
     turn = abs.find(a => a.kind === 'transform' || a.kind === 'revert');
   const say = (why: string) => {
@@ -208,6 +209,7 @@ export function BattleHud({
   }, [commanding, armed?.id, target, shown, active?.id, s.actionSeq]);
 
   const setPause = (on: boolean) => {
+    if (!on) resumed.current = performance.now();
     setPausedState(on);
     ctl.setPaused(on);
   };
@@ -223,17 +225,10 @@ export function BattleHud({
     up = useRef<(k: string) => void>(() => undefined);
   key.current = (e: KeyboardEvent) => {
     const raw = e.key.toLowerCase(),
-      k = raw === 'pad:b' && (paused || inList || level === 'target' || mode === 'over') ? 'escape' : raw === 'pad:y' && mode === 'presenting' ? 'tab' : raw,
+      k = raw === 'pad:b' && (inList || level === 'target' || mode === 'over') ? 'escape' : raw === 'pad:y' && mode === 'presenting' ? 'tab' : raw,
       c = (...ks: string[]) => ks.includes(k);
-    if (paused) {
-      if (c('escape')) setPause(false);
-      else if (c('arrowup', 'w')) setPausePick(p => (p + 2) % 3);
-      else if (c('arrowdown', 's')) setPausePick(p => (p + 1) % 3);
-      else if (c('enter', ' ', 'z')) [() => setPause(false), onSuspend, onLeave][pausePick]();
-      else return;
-      e.preventDefault();
-      return;
-    }
+    // the pause menu reads its own keys; the press that closed it must not reach the battle
+    if (paused || performance.now() - resumed.current < 160) return;
     if (c('escape') && mode !== 'over' && mode !== 'loading' && !commanding) {
       setPause(true);
       e.preventDefault();
@@ -350,7 +345,7 @@ export function BattleHud({
   const areas = commanding && !paused ? (level === 'target' ? allies : marks) : [],
     u = (n: number) => `calc(${Math.round(n)} * var(--u))`;
   return (
-    <div className={`tx-hud ${pad ? 'pad' : ''}`} data-testid="tx-hud" data-mode={mode}>
+    <div className={`tx-hud ${pad ? 'pad' : ''} ${paused ? 'held' : ''}`} data-testid="tx-hud" data-mode={mode}>
       <div className="tb-top">
         <div className={`tb-enc ${enc.boss ? 'boss' : ''}`} data-testid="tx-enc">
           <b>{title ?? enc.name}</b>
@@ -509,68 +504,49 @@ export function BattleHud({
           </section>
         </div>
       )}
-      {paused && (
-        <div className="tx-results pause" data-testid="tx-pausemenu" role="dialog" aria-label="Paused">
-          <section>
-            <ModalX
-              onClose={() => {
-                setPausedState(false);
-                ctl.setPaused(false);
-              }}
-              label="Resume"
-              testId="tx-pause-close"
-            />
-            <p className="kick">
-              {title ?? enc.name} · Round {Math.max(1, s.stats.rounds ?? 1)}
-            </p>
-            <h2>PAUSED</h2>
-            <div className="tx-set">
-              <Select
-                label="Timing prompts"
-                value={settings.timing}
-                onChange={timing => onSettings({ ...settings, timing })}
-                testId="tx-set-timing"
-                choices={TIMINGS}
-              />
-              <Select label="Battle pace" value={paceOf(settings)} onChange={pc => onSettings(withPace(settings, pc))} testId="tx-set-pace" choices={PACES} />
-              <Toggle
-                on={settings.reduced}
-                onChange={reduced => onSettings({ ...settings, reduced })}
-                label="Reduced effects"
-                note="Fewer flashes, shakes and zooms"
-                testId="tx-set-reduced"
-              />
-            </div>
-            <div className="tx-actions col">
-              {['RESUME', ...leaveLabels].map((l, i) => (
-                <button
-                  key={l}
-                  type="button"
-                  className={`tx-btn ${pausePick === i ? 'focus' : ''} ${i === 0 ? 'primary' : ''}`}
-                  onClick={() =>
-                    [
-                      () => {
-                        setPausedState(false);
-                        ctl.setPaused(false);
-                      },
-                      onSuspend,
-                      onLeave,
-                    ][i]()
-                  }
-                  onMouseEnter={() => setPausePick(i)}
-                  data-testid={['tx-resume', 'tx-tomenu', 'tx-leave'][i]}
-                >
-                  {l}
-                </button>
-              ))}
-            </div>
-            <small>
-              Saving keeps your place so you can resume.{' '}
-              {contract ? 'Retreating gives up the battle: no reward, and supplies used stay used.' : 'Ending practice discards the battle.'}
-            </small>
-          </section>
-        </div>
+      {paused && !opts && (
+        <PauseMenu
+          testId="tx-pausemenu"
+          closeTestId="tx-pause-close"
+          kicker={`Round ${Math.max(1, s.stats.rounds ?? 1)}`}
+          note={title ?? enc.name}
+          onClose={() => setPause(false)}
+          entries={[
+            { id: 'resume', label: 'Resume', hint: 'Back to the battle, exactly where it stopped.', testId: 'tx-resume', run: () => setPause(false) },
+            { id: 'options', label: 'Options', hint: 'Timing prompts, battle pace and effects.', testId: 'tx-pause-options', run: () => setOpts(true) },
+            { id: 'suspend', label: leaveLabels[0], hint: 'Your place in this battle is kept, so you can resume it.', testId: 'tx-tomenu', run: onSuspend },
+            {
+              id: 'leave',
+              label: leaveLabels[1],
+              tone: 'danger',
+              hint: contract ? 'Gives up the battle: no reward, and supplies used stay used.' : 'Discards this practice battle.',
+              testId: 'tx-leave',
+              run: onLeave,
+            },
+          ]}
+          art={heroPainting(party[0].defId, party[0].form)}
+          side={
+            <ul className="kz-team">
+              {party.map(a => {
+                const hp = Math.max(0, disp.actors[a.id]?.hp ?? a.hp);
+                return (
+                  <li key={a.id} className={hp ? '' : 'down'}>
+                    <img src={portraitUrl(a.defId, a.form)} alt="" draggable={false} />
+                    <b>{HEROES[a.defId].name}</b>
+                    <em>
+                      {Math.ceil(hp)} / {a.maxHp}
+                    </em>
+                    <span className="hp" style={{ '--p': hp / a.maxHp } as CSSProperties}>
+                      <u />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          }
+        />
       )}
+      {paused && opts && <OptionsLayer kicker="Battle paused" settings={settings} onSettings={onSettings} onClose={() => setOpts(false)} />}
       {mode === 'loading' && (
         <div className={`tx-loading ${enc.boss ? 'boss' : ''}`} data-testid="tx-loading">
           <div className="sigil" aria-hidden="true">
