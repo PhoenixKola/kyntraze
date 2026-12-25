@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { report } from './p05-run';
-/** P05 M8 on the production build (vite preview of dist/): the title requests only its entry script and no game, engine, render or scene chunk; then three same-document cycles through all six games and the Living Nexus (open, settle, return), measuring canvases, sockets, DOM nodes, listeners and heap after each, so cleanup is judged without a reload hiding leaks. */
+/** P05 M8 on the production build (vite preview of dist/): the title requests only its entry script with the shared chunks the page names, and no game, engine, render or scene chunk; then three same-document cycles through all six games and the Living Nexus (open, settle, return), measuring canvases, sockets, DOM nodes, listeners and heap after each, so cleanup is judged without a reload hiding leaks. */
 const HOME: Record<string, string> = { rush: 'nexus-hub', tactics: 'tx-menu', legends: 'lg-title', convergence: 'cv-menu', beasts: 'bs-home', arena: 'ar-home' };
 const BACK: Record<string, string | null> = { rush: 'nexus-back', tactics: 'tx-back', legends: null, convergence: 'cv-back', beasts: 'bs-exit', arena: 'ar-back' };
 const GAMES = Object.keys(HOME);
@@ -13,9 +13,9 @@ test('title loads no game chunk; six games and the city open and return three ti
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
   const scripts: string[] = [], errs: string[] = []; page.on('request', r => { if (r.resourceType() === 'script') scripts.push(r.url().split('/').pop()!); }); page.on('pageerror', e => errs.push(String(e)));
   const t0 = Date.now(); await page.goto('/'); await expect(page.getByTestId('quick-play-button')).toBeVisible({ timeout: 60000 }); const titleMs = Date.now() - t0; await page.waitForTimeout(2500);
-  const entry = readFileSync('dist/index.html', 'utf8').match(/assets\/(index-[^"]+\.js)/)![1], titleScripts = [...scripts];
+  const html = readFileSync('dist/index.html', 'utf8'), entry = html.match(/assets\/(index-[^"]+\.js)/)![1], named = [...html.matchAll(/assets\/([^"]+\.js)/g)].map(m => m[1]), titleScripts = [...scripts];
   expect(titleScripts.filter(s => LAZY.test(s)), 'game chunks requested by the title').toEqual([]);
-  expect(titleScripts).toEqual([entry]);
+  expect([...titleScripts].sort(), 'only the entry and the shared chunks named in the page').toEqual([...named].sort());
   const snap = async () => { await cdp.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])); return { canvases: await page.locator('canvas').count(), sockets: await page.evaluate(() => (window as unknown as { __ws: number }).__ws), nodes: m.Nodes, listeners: m.JSEventListeners, heapMB: Math.round(m.JSHeapUsedSize / 1e5) / 10 }; };
   const atTitle = await snap(), cycles: { cycle: number; after: string; ms: number; snap: Awaited<ReturnType<typeof snap>> }[] = [];
   for (let c = 1; c <= 3; c++) {

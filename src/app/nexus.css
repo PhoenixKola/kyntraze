@@ -201,9 +201,9 @@
 /* Pass A: short screens (640x360 class) — the legibility floors make every block taller than its u size, so the hub drops secondary text: the
    destination detail line, the runner blurb and quote; tiles size to their labels so CONTRACTS is never cut. DEPLOY stays clear of the panel. */
 @media (max-height: 420px) {
-  .rx-detail, .nexus .nx-f-blurb, .nexus .nx-say, .nx-att small { display: none; }
+  .rx-detail, .nexus .nx-tag, .nexus .nx-f-blurb, .nexus .nx-say, .nx-att small { display: none; }
   .nx-nav { top: calc(126 * var(--u)); width: 152px; gap: 4px; } .nx-heroes { left: 170px; --slot: min(calc(138 * var(--u)), calc((100vw - 182px) / 5)); } .nx-group, .rx-set { gap: 3px; }
-  .rx-rows .nx-item { min-height: 21px; } .rx-rows .rx-medal { min-width: 22px; min-height: 22px; }
+  .rx-rows .rx-set { gap: 0; } .rx-rows .nx-item { min-height: 24px; padding-block: 1.5px; box-sizing: border-box; } .rx-rows .rx-medal { min-width: 22px; min-height: 22px; }
   .rx-tiles .rx-set { grid-template-columns: repeat(var(--n, 3), auto); justify-content: start; } .rx-tiles .rx-plate { padding-inline: 4px; } .rx-tiles .rx-plate b { letter-spacing: .02em; }
 }
 /* Owner pass: the destination caption is a small plate (its emblem, name and line) that slides in whenever the hovered destination changes */

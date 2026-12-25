@@ -562,7 +562,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
       </div>
       <header className="cv-top" style={{ height: layout.insets.top }}>
         <Btn v="quiet" className="cv-back" onClick={() => setMenu('leave')} data-pad-cancel data-testid="cv-leave" aria-label="Leave to the Convergence menu">
-          ‹ MENU
+          ‹<span className="wd"> MENU</span>
         </Btn>
         <div className="cv-seat you">
           <Ico n="integrity" />
@@ -616,7 +616,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
         )}
         {layout.compact && (
           <Btn v="quiet" onClick={() => setMenu('panels')} data-testid="cv-panels-btn" aria-label="Traits, standings, relics and unit details">
-            PANELS ▾
+            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2 2h6v6H2zM10 2h6v6h-6zM2 10h6v6H2zM10 10h6v6h-6z" fill="currentColor"/></svg><span className="wd">PANELS ▾</span>
           </Btn>
         )}
         <Btn
@@ -904,8 +904,7 @@ function MatchBody({ api, ...p }: { api: StageApi } & Props & { online?: OnlineC
             >
               {on && readyOn ? 'READY ✓' : 'READY'}
               <small>
-                {on
-                  ? `${readyOn ? 'TAP TO CANCEL' : `${fielded(me)}/${cap(me)} FIELDED`} · ${readyCount}/${humanCount} READY`
+                {on ? <><span className="fl">{readyOn ? 'TAP TO CANCEL' : `${fielded(me)}/${cap(me)} FIELDED`} · </span>{readyCount}/{humanCount} READY</>
                   : Object.keys(me.board).length === 0
                     ? 'NO UNITS FIELDED'
                     : `${fielded(me)}/${cap(me)} FIELDED`}

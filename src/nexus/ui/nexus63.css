@@ -222,5 +222,6 @@ kbd.nxk, .nxc kbd, .nxt kbd { font: inherit; font-weight: 800; font-size: .78em;
   .nx-avatar { padding: .6em .9em .5em; gap: .45em; } .nxa-row[data-count="5"] .nxa-prev { width: min(4.4em, 100%); } .nxa-row[data-count="5"] .nxa-card { padding: .2em .2em .3em; } .nxa-on { font-size: 0; gap: 0; padding: .2rem; }
   .nx-avatar .nxa-detail { grid-template-columns: 1fr auto; gap: .6em; } .nx-avatar .nxa-who p, .nx-avatar .nxa-who small { display: none; } .nx-avatar .nxa-opts { grid-template-columns: auto auto; align-items: center; }
   .nx-avatar .nxa-pet em { display: none; } .nx-avatar .nxa-pet { white-space: nowrap; }
-  .nx-avatar .nxa-foot { position: static; padding-top: 0; background: none; }
+  .nx-avatar .nxa-foot { position: static; padding-top: 0; background: none; pointer-events: none; } .nxa-foot > * { pointer-events: auto; }
+  .nxa-dense .nxa-row:not([data-count='5']) em { display: none; } .nxa-dense .nxa-row:not([data-count='5']) .nxa-prev { width: min(4em, 100%); } .nx-avatar .nxa-pager { position: absolute; z-index: 1; left: .9em; bottom: .5em; gap: .4em; }
 }

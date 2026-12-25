@@ -85,9 +85,9 @@ test('navigation, Quick Play, settings opened and closed, and the city leave eve
   await page.getByTestId('settings-button').click(); await page.waitForTimeout(400); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   await page.getByTestId('enter-nexus-button').click(); await page.waitForTimeout(3000); await title(page);
   const after = await snapshot(page);
-  /* two designed counters move on a visit: the city's one-time welcome and the Rush hub's Chronicles visit count; everything else must stay byte-identical */
+  /* two designed counters move on a visit: the city's one-time welcome and the Rush hub's Chronicles visit count; a backup holds the write before, so it follows them; everything else must stay byte-identical */
   const norm = (k: string, v?: string | null) => v && k === 'kyntraze-nexus-v1' ? v.replace(/"welcomed":(true|false)/, '"welcomed":_') : v && k === 'kyntraze-b00-v1' ? v.replace(/("chronicles":\{[^}]*"visits":)\d+/, '$1_') : v;
-  const changed = Object.keys({ ...before, ...after }).filter(k => norm(k, before[k]) !== norm(k, after[k]));
+  const changed = Object.keys({ ...before, ...after }).filter(k => !/[.-]bak$/.test(k) && norm(k, before[k]) !== norm(k, after[k]));
   report('storage-diff.json', { keys: Object.keys(after), changed: changed.map(k => { const a = before[k] ?? '', b = after[k] ?? ''; let i = 0; while (i < a.length && a[i] === b[i]) i++; return { k, at: i, before: a.slice(Math.max(0, i - 120), i + 200), after: b.slice(Math.max(0, i - 120), i + 200) }; }) });
   expect(changed, 'saves rewritten by plain navigation').toEqual([]);
 });
@@ -115,7 +115,7 @@ test('Escape on every game home goes back to the title, like its back button', a
 
 test('Escape on an inner menu screen of every game returns to that game\'s home', async ({ page }) => {
   test.setTimeout(240000); await page.setViewportSize({ width: 1280, height: 720 });
-  const DEEP: Record<string, string> = { rush: 'nexus-archives', tactics: 'tx-tab-practice', legends: 'lg-champions-open', convergence: 'cv-compendium-btn', beasts: 'bs-atlas-home', arena: 'ar-tile-heroes' };
+  const DEEP: Record<string, string> = { rush: 'nexus-archives', tactics: 'tx-tab-practice', legends: 'lg-champions-open', convergence: 'cv-compendium-btn', beasts: 'bs-duel', arena: 'ar-tile-heroes' };
   for (const g of GAMES) {
     await title(page); await launch(page, g); await page.getByTestId(DEEP[g]).click(); await page.waitForTimeout(1200);
     await page.keyboard.press('Escape'); await expect(page.getByTestId(HOME[g]), `${g}: Escape returns home`).toBeVisible({ timeout: 10000 });

@@ -10,6 +10,10 @@ import { registerHeroView, type FormView } from '../src/app/heroKitView';
 import { migrateSave, withEverythingUnlocked } from '../src/sim/SaveSystem';
 import type { HeroId } from '../src/content/heroes';
 
+import '../src/ui/fonts.css';
+import '../src/ui/tokens.css';
+import '../src/ui/themes.css';
+import '../src/ui/kx.css';
 import '../src/app/ui.css';
 import '../src/nexus/ui/nexus63.css';
 import '../src/app/nexus.css';

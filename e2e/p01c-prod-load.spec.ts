@@ -7,7 +7,7 @@ const EXCLUSIVE: Record<string, RegExp> = {
   kai: /\/art\/(kai-f[123]\/|kaikit\/|b32\/|fx\/kai-o\/|fx\/kai-p\/)/,
   ren: /\/art\/(b33\/|fx\/ren-fox\/)/,
   sora: /\/art\/(b34\/|b35\/|b36\/ev\/|fx\/sora-phoenix\/)/,
-  vex: /\/art\/fx\/vex-guardian\//,
+  vex: /\/art\/fx\/(vex-guardian|te-vex)\//,
 };
 type Req = { url: string; bytes: number };
 async function track(page: Page) {

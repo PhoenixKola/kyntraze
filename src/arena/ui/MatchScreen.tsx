@@ -102,7 +102,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       {rv && (
         <>
           <Scoreboard ref={boardRef} rv={rv} session={session} teams={teams} tc={tc} bump={bump} crest={crestFor} pennant={t => (cos && t === mine ? arArt(`cosm/banner${settings.banner % 4}.webp`) : null)} subtitle={subtitle} />
-          <div className="ar-actions">
+          <div className="ar-actions" hidden={paused}>
             {!session.online && (
               <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause">
                 <Ic n="pause" size={18} />

@@ -1,6 +1,14 @@
 /* Fracture Tactics: a fixed 16:9 stage (1280 x 720 design units) so the canvas and every HUD element scale together. --u = one design unit in px. Fonts never drop below readable minimums on small windows. */
 .tx-wrap { position: fixed; inset: 0; z-index: 60; background: #04080c; container-type: size; display: grid; place-items: center; }
+.tx-bleed { display: none; position: absolute; inset: 0; overflow: hidden; background: #04080c; }
+.tx-bleed i { position: absolute; inset: 0; margin: auto; width: min(100cqw, 177.7778cqh); aspect-ratio: 16 / 9; }
+.tx-bleed i::before, .tx-bleed i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 8 12 / .3), rgb(4 8 12 / .85) 45%), var(--bg) center / 100% 100%; }
+.tx-bleed i::before { transform: translateX(-100%) scaleX(-1); }
+.tx-bleed i::after { transform: translateX(100%) scaleX(-1); background: linear-gradient(270deg, rgb(4 8 12 / .3), rgb(4 8 12 / .85) 45%), var(--bg) center / 100% 100%; }
+@media (min-aspect-ratio: 18 / 10) { .tx-bleed { display: block; } }
+@media (max-aspect-ratio: 17 / 10) { .tx-bleed { display: block; } .tx-bleed i { inset: -5%; width: auto; aspect-ratio: auto; filter: blur(18px) brightness(.45); } .tx-bleed i::before { background: var(--bg) center / cover; transform: none; } .tx-bleed i::after { content: none; } }
 .tx-stage { position: relative; width: min(100cqw, 177.7778cqh); aspect-ratio: 16 / 9; --u: calc(min(100cqw, 177.7778cqh) / 1280); --fs: max(11px, calc(15 * var(--u))); --fs-s: max(10px, calc(12.5 * var(--u))); --fs-l: max(14px, calc(21 * var(--u))); overflow: hidden; background: #070d12; user-select: none; }
+.tx-bleed + .tx-stage { box-shadow: 0 0 calc(44 * var(--u)) #04080c; }
 .tx-canvas { position: absolute; inset: 0; }
 .tx-canvas canvas { display: block; }
 .tx-hud { position: absolute; inset: 0; pointer-events: none; font-size: var(--fs); color: var(--text); }
@@ -73,7 +81,7 @@
 .tx-wrap .tx-btn:disabled { border-image-source: url(/ui/kit/btn-disabled.webp); color: #8b979e; text-shadow: none; cursor: default; opacity: .8; }
 .tx-wrap .tx-btn.quiet { min-height: 2.5em; }
 .tx-btn kbd, .tx-link-btn kbd { margin-left: .2em; }
-.tx-link-btn { font: inherit; font-size: .82em; letter-spacing: .12em; color: #b9d6dc; background: none; border: 0; border-bottom: 1px solid rgba(150, 220, 224, .35); padding: .3em .1em; cursor: pointer; pointer-events: auto; }
+.tx-link-btn { font: inherit; font-size: max(10px, .82em); letter-spacing: .12em; color: #b9d6dc; background: none; border: 0; border-bottom: 1px solid rgba(150, 220, 224, .35); padding: .3em .1em; cursor: pointer; pointer-events: auto; }
 .tx-link-btn:hover, .tx-link-btn:focus-visible { color: #fff; border-color: #ffd98a; outline: none; }
 /* ---------- exploration */
 .tx-wrap.tx-world { display: block; font-size: clamp(11px, min(1.15vw, 2vh), 18px); color: var(--text); user-select: none; overflow: hidden; }
@@ -86,7 +94,7 @@
 @keyframes tx-fadein { from { opacity: 0; } }
 /* ---------- battle: coach, targeting on the foes themselves, and the framed HUD */
 .tx-coach { position: absolute; left: calc(22 * var(--u)); top: calc(92 * var(--u)); z-index: 6; width: calc(336 * var(--u)); min-width: 230px; box-sizing: border-box; display: grid; gap: calc(5 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: var(--fs-s); color: var(--text); background: linear-gradient(180deg, rgba(10, 36, 46, .97), rgba(6, 14, 22, .97)) padding-box; border: 9px solid transparent; border-image: url(/ui/kit/hud-frame.webp) 40 fill / 11px stretch; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .65)); animation: tx-coach-in .3s ease-out both; }
-.tx-coach small { letter-spacing: .34em; color: #8fe8ff; font-size: .82em; }
+.tx-coach small { letter-spacing: .34em; color: #8fe8ff; font-size: max(10px, .82em); }
 .tx-coach b { font-size: var(--fs); letter-spacing: .1em; text-transform: uppercase; color: #ffe2a0; }
 .tx-coach p { margin: 0; line-height: 1.4; color: #dcecf2; }
 .tx-coach div { display: flex; align-items: center; gap: calc(12 * var(--u)); flex-wrap: wrap; }
@@ -141,14 +149,14 @@
 .kp-forms button.on { color: #ffe9b8; border-color: #ffd98a; background: rgba(70, 46, 18, .92); }
 .kp-forms button.sealed { font-style: italic; }
 .tags { display: flex; gap: .3em; flex-wrap: wrap; }
-.tags i { font-style: normal; font-size: .7em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .05em .5em; border-radius: 3px; background: #1b2a39; color: #bcd6e2; }
+.tags i { font-style: normal; font-size: max(10px, .7em); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .05em .5em; border-radius: 3px; background: #1b2a39; color: #bcd6e2; }
 .tags i.signature { background: #5a3f0c; color: #ffe2a0; }
 .tags i.technique { background: #0f4452; color: #bff4ff; }
 .tags i.attack { background: #2a3440; color: #d8e4ea; }
 .tags i.cost { background: #123a55; color: #a8e4ff; }
 .tags i.weak { background: #0d4a58; color: #8fe8ff; }
 .tags i.resist { background: #3a3a44; color: #c8c8d4; }
-.tags.big i { font-size: .8em; padding: .2em .7em; }
+.tags.big i { font-size: max(10px, .8em); padding: .2em .7em; }
 /* ---------- world HUD: distinct panel identities */
 .tx-world-veil { background: radial-gradient(ellipse at center, transparent 50%, rgba(2, 6, 12, .62) 100%), linear-gradient(180deg, rgba(2, 6, 12, .35), transparent 16%, transparent 84%, rgba(2, 6, 12, .4)); }
 /* Fracture Tactics buttons: expedition brass on dark moss (the shared kit art is Fracture Rush's). Loaded last so it replaces the kit border-image on menu and wrap buttons. */
@@ -203,7 +211,7 @@
 .tb-marks { display: flex; gap: calc(4 * var(--u)); margin-left: auto; }
 .tb-marks > span { position: relative; display: grid; }
 .tb-marks img { width: max(15px, calc(23 * var(--u))); aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 0 2px #000); }
-.tb-marks u { position: absolute; right: 0; bottom: -4px; font: 800 max(9px, calc(12 * var(--u)))/1 var(--kz-font); text-decoration: none; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
+.tb-marks u { position: absolute; right: 0; bottom: -4px; font: 800 max(10px, calc(12 * var(--u)))/1 var(--kz-font); text-decoration: none; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
 .tb-plate.side .tb-marks { position: absolute; left: calc(68 * var(--u)); bottom: calc(100% - 4 * var(--u)); }
 .tb-hprow { position: relative; }
 .tb-hp { position: relative; height: max(5px, calc(8 * var(--u))); background: rgba(3, 8, 12, .82); clip-path: polygon(calc(5 * var(--u)) 0, 100% 0, calc(100% - 5 * var(--u)) 100%, 0 100%); overflow: hidden; }
@@ -236,7 +244,7 @@
 .tb-fan { position: absolute; inset: 0; z-index: 5; }
 .tb-fan > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .tb-fan path { fill: none; stroke: #f3c766; stroke-width: 2; opacity: .55; stroke-dasharray: 900; animation: tb-draw .34s ease-out both; filter: drop-shadow(0 0 4px rgba(255, 190, 80, .8)); }
-.tb-cmd { position: absolute; display: flex; align-items: center; gap: calc(9 * var(--u)); margin-left: calc(-22 * var(--u)); padding: 0; border: 0; background: none; font: inherit; color: #f3f6f6; cursor: pointer; transform: translateY(-50%); text-align: left; animation: tb-pop .24s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 18ms) both; }
+.tb-cmd { position: absolute; display: flex; min-height: 24px; align-items: center; gap: calc(9 * var(--u)); margin-left: calc(-22 * var(--u)); padding: 0; border: 0; background: none; font: inherit; color: #f3f6f6; cursor: pointer; transform: translateY(-50%); text-align: left; animation: tb-pop .24s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 18ms) both; }
 .tb-cmd:focus { outline: none; }
 .tb-cmd .em { position: relative; flex: none; width: calc(44 * var(--u)); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #132330, #050b11 72%); box-shadow: 0 0 0 max(1px, calc(2 * var(--u))) #a9874a, 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .6); transition: transform .13s ease-out, box-shadow .13s; }
 .tb-cmd .em img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }

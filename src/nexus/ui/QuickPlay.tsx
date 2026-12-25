@@ -21,7 +21,7 @@ const DIRS: Record<string, NavDir> = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLe
 export function QuickPlay({ statuses, focus, mode, busy, error, failed, onRetry, onClose, onLaunch, onTravel, onFocus }: Props) {
   const root = useRef<HTMLDivElement>(null), prev = useRef<Element | null>(null);
   useEffect(() => {
-    prev.current = document.activeElement; root.current?.querySelector<HTMLElement>(`[data-game="${focus}"] .nxq-go`)?.focus({ preventScroll: true });
+    prev.current = document.activeElement; root.current?.querySelector<HTMLElement>(`:scope [data-game="${focus}"] .nxq-go`)?.focus({ preventScroll: true });
     return () => { (prev.current as HTMLElement | null)?.focus?.({ preventScroll: true }); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const key = (e: React.KeyboardEvent) => {

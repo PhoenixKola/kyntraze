@@ -6,6 +6,10 @@ import { createRegistry } from '../src/characters/registry';
 import { provideRegistry } from '../src/characters/resolve';
 import { crowd } from '../src/tests/characters/fixtures';
 import { AvatarPicker } from '../src/nexus/ui/Panels';
+import '../src/ui/fonts.css';
+import '../src/ui/tokens.css';
+import '../src/ui/themes.css';
+import '../src/app/ui.css';
 import '../src/nexus/ui/nexus63.css';
 
 const n = Math.max(PRODUCTION.length, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));

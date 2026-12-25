@@ -2,10 +2,11 @@
 import { useCalm } from '../../ui/feel';
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { restore as restoreState, type BattleOptions } from '../core/engine';
 import type { BattleState } from '../core/types';
 import type { Difficulty } from '../content/contracts';
+import { ENCOUNTERS } from '../content';
 import { battleTitle, mark, newCampaign, roster, settle, wake } from '../campaign/state';
 import { blankProfile, claimVictory, contractOptions, contractSeed, spendSupplies, type Reward } from '../progression/profile';
 import { BattleController, type Result, type TacticsSettings } from '../presentation/BattleController';
@@ -18,6 +19,7 @@ import { isUnlockAll } from '../../core/profileStore';
 import { BattleHud, type Ending } from './BattleHud';
 import { Coach } from './Coach';
 import { FormReveal } from '../../ui/FormReveal';
+import { art } from './format';
 import type { MenuTab } from './CampMenu';
 import { PartySelect } from './PartySelect';
 import { Practice } from './Practice';
@@ -80,7 +82,7 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
   };
   const campaign = saveRef.current.campaign;
   const note = !contract ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.' : 'No reward. Supplies you used are gone; your party is as it was before the fight.';
-  return <div className="tx-wrap"><div className="tx-stage" data-testid="tx-battle"><div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield"/>
+  return <div className="tx-wrap"><div className="tx-bleed" aria-hidden="true" style={{ '--bg': `url(${art(`${ENCOUNTERS[run.id].arena}_bg.webp`)})` } as CSSProperties}><i/></div><div className="tx-stage" data-testid="tx-battle"><div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield"/>
     <BattleHud ctl={ctl} settings={settings} contract={contract} reward={reward} title={contract ? battleTitle(run.id) : undefined} joined={contract && campaign ? roster(campaign) : undefined} note={note} endings={endings} leaveLabels={contract ? ['Save and quit to title', 'Retreat'] : ['Save and leave', 'End practice']} onSettings={onSettings} onSuspend={onSuspend} onLeave={onLeave}/>
     {story && campaign?.tutorials && <Coach ctl={ctl} seen={campaign.flags} onSeen={id => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: mark(c, `lesson:${id}`) }); }} onOff={() => { const c = saveRef.current.campaign; if (c) persist({ ...saveRef.current, campaign: { ...c, tutorials: false } }); }}/>}
   </div><FormReveal/></div>;

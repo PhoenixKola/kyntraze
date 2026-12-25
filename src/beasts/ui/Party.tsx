@@ -25,7 +25,7 @@ export function Party({ journal, edit, onClose, onEvolve }: { journal: Journal; 
   const mut = (fn: (c: Creature, j: Journal) => void) => edit(j => { const t = [...j.team, ...j.storage].find(x => x.uid === sel); if (t) fn(t, j); });
   const slot = (x: Creature, team: boolean) => (
     <button key={x.uid} type="button" className={`${sel === x.uid ? 'on' : ''} ${x.hp <= 0 ? 'down' : ''}`} style={affVar(x.species)} aria-pressed={sel === x.uid} onClick={() => { setSel(x.uid); sfx('ui'); }} data-testid={`slot-${x.uid}`} aria-label={`${nameOf(x)} level ${x.level}`}>
-      <CreatureImg id={x.species}/><span><b>{nameOf(x)}</b><small>Level {x.level}{x.fav && <Icon n="star" size={14}/>}{x.lock && <Icon n="lock" size={14}/>}</small></span>
+      <CreatureImg id={x.species}/><span><b>{team ? nameOf(x) : nameOf(x).replace(/,.*| Echo$/, '')}</b><small>Level {x.level}{x.fav && <Icon n="star" size={14}/>}{x.lock && <Icon n="lock" size={14}/>}</small></span>
       {team && <Bar value={x.hp} max={maxHp(x)} kind="hp"/>}{evolutionReady(x, journal.zone) && <i className="up" title="Ready to evolve"/>}
     </button>
   );

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { report, shotDir } from './p06-run';
-/* P06 M2: the selectively published clips in use. Rush loads Vex's widened south Run (its own 170 px frame) and Astra's re-timed Dash; the Nexus
+/* P06 M2: the selectively published clips in use. Rush loads Vex's widened south Run (its own 188 px frame) and Astra's re-timed Dash; the Nexus
    avatar walks on Vex's widened Walk. Each case films the hero at the camera centre and records the texture that drew it. */
 type Qa = { scene(): { textures: { exists(k: string): boolean; get(k: string): { get(f?: number | string): { width: number; height: number } } } }; heroPose(): { texture: string; frameIndex: number } };
 declare global { interface Window { __KYNT_QA__?: Qa } }
@@ -23,7 +23,7 @@ test('Rush: Vex runs south on the widened Run (dagger no longer cut)', async ({ 
   await page.keyboard.down('KeyS'); await page.waitForTimeout(250); const poses = await film(page, dir, 'run', 8, 70, pose(page)); await page.keyboard.up('KeyS');
   const run = await frameSize(page, 'vex-south-Run'), idle = await frameSize(page, 'vex-south-Idle');
   report('m2-vex-rush.json', { run, idle, poses, errors: e });
-  expect(run).toEqual({ w: 170, h: 164 }); expect(idle).toEqual({ w: 160, h: 164 });
+  expect(run).toEqual({ w: 188, h: 164 }); expect(idle).toEqual({ w: 188, h: 164 });
   expect(poses.some(p => (p as { texture: string }).texture === 'vex-south-Run')).toBe(true); expect(e).toEqual([]);
 });
 
@@ -32,7 +32,7 @@ test('Rush: Astra dashes on the re-timed Dash', async ({ page }) => {
   await page.keyboard.down('KeyD'); await page.waitForTimeout(300); await page.keyboard.press('Space'); const poses = await film(page, dir, 'dash', 8, 30, pose(page)); await page.keyboard.up('KeyD');
   const dash = await frameSize(page, 'rh-astra-s0-east-Dash');
   report('m2-astra-rush.json', { dash, poses, errors: e });
-  expect(dash).toEqual({ w: 146, h: 133 }); expect(poses.some(p => /Dash/.test((p as { texture: string }).texture))).toBe(true); expect(e).toEqual([]);
+  expect(dash).toEqual({ w: 146, h: 134 }); expect(poses.some(p => /Dash/.test((p as { texture: string }).texture))).toBe(true); expect(e).toEqual([]);
 });
 
 test('Nexus: the Vex avatar walks south on the widened Walk', async ({ page }) => {

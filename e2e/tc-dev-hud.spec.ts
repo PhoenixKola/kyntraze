@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { shotDir, report } from './tc-run';
 
@@ -71,10 +71,12 @@ test('ability tiles: icon art per hero and form, motion, deny keeps the keycap',
       log[`${hero}${form}`] = icons.map(i => `${i.slot}:${i.ico}${i.art ? '*' : ''}`);
     }
   }
-  // deny on a cooling tile: the slot and its keycap stay put
-  await boot(page, 'gloam', 'kai'); await calm(page); await sim(page, 'const p = s.player; p.form = 3; p.drive = 100; p.qCooldown = 6;'); await page.waitForTimeout(500);
-  const q = page.getByTestId('cd-q'), k0 = await q.locator('> kbd').boundingBox(); await q.click(); await page.waitForTimeout(80);
-  const k1 = await q.locator('> kbd').boundingBox(), fx = await q.getAttribute('class');
+  // deny on a cooling tile: the slot and its keycap stay put (a bare click, since a real press also springs the button)
+  await boot(page, 'gloam', 'kai'); await calm(page); await sim(page, 'const p = s.player; p.form = 3; p.drive = 100; p.qCooldown = 6;');
+  const q = page.getByTestId('cd-q'), key = async () => JSON.stringify(await q.locator('> kbd').boundingBox());
+  await expect.poll(async () => { const a = await key(); await page.waitForTimeout(250); return a === await key(); }, { message: 'the tile settles after the form change' }).toBe(true);
+  const k0 = await q.locator('> kbd').boundingBox(); await q.dispatchEvent('click', { detail: 1 }); await page.waitForTimeout(80);
+  const k1 = await q.locator('> kbd').boundingBox(), fx = await q.getAttribute('class'); expect(fx).toContain('fx-deny');
   log.deny = { k0, k1, fx, moved: Math.abs((k0?.x ?? 0) - (k1?.x ?? 0)) + Math.abs((k0?.y ?? 0) - (k1?.y ?? 0)) };
   await q.screenshot({ path: join(dir, 'deny.png') });
   report(`slots-${TAG}.json`, { bad, ...log });
