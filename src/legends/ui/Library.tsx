@@ -8,7 +8,7 @@ import { DECKS, deckProblem } from '../content/decks';
 import { LEGENDS_HEROES, RULES, type Allegiance, type CardDef, type HeroId } from '../core/types';
 import type { LegendsSave, Preset } from '../save/save';
 import { ALLEGIANCE, CardFace, SIGIL, keywordsIn, kindLabel } from './Card';
-import { Chips, Dialog, Gem, Ic, Page, Painting, Tabs, artUrl } from './Kit';
+import { Chips, Dialog, Gem, Ic, Page, Painting, Tabs, artUrl, paintingOf } from './Kit';
 import { Viewer } from './Viewer';
 
 const sidesOf = (): Allegiance[] => [...LEGENDS_HEROES, 'neutral'], KINDS = ['champion', 'familiar', 'unit', 'technique', 'relic', 'fracture'] as const, PER_PAGE = 12;
@@ -79,7 +79,7 @@ function Owned({ id, save, everything, onSave }: { id: string; save: LegendsSave
 }
 
 /** A deck as a box with its champion on the front. */
-export const DeckBox = ({ champion, hero, name, line, count, children }: { champion: string; hero: HeroId; name: ReactNode; line?: ReactNode; count?: number; children?: ReactNode }) => <><span className={`lm-boxart ${hero}`} aria-hidden="true"><img src={artUrl(`cards/${champion}`)} alt="" draggable={false} loading="lazy"/>
+export const DeckBox = ({ champion, hero, name, line, count, children }: { champion: string; hero: HeroId; name: ReactNode; line?: ReactNode; count?: number; children?: ReactNode }) => <><span className={`lm-boxart ${hero}`} aria-hidden="true"><img src={ART.has(champion) ? artUrl(`cards/${champion}`) : paintingOf(hero).src} alt="" draggable={false} loading="lazy"/>
   <Crest side={hero}/>{count !== undefined && <u style={{ '--p': Math.min(1, count / RULES.deck) } as CSSProperties}/>}</span><span className="lm-boxsay"><b>{name}</b>{line && <small>{line}</small>}</span>{children}</>;
 
 const newId = () => `p${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;

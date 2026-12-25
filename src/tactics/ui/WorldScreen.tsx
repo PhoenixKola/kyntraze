@@ -1,7 +1,7 @@
 /** Exploration: the walkable map, its heads-up display, and everything that opens over it (story, chapter cards, the world map, the camp menu, encounter plates and finds). */
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { closeOpenSelect, moveFocus, stepRange } from '../../app/ui/useControllerNav';
 import { selectJustClosed } from '../../ui/selectState';
@@ -140,7 +140,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', stop); stop(); };
   }, [ctl]);
   useEffect(() => { if (over || now) { keys.current.clear(); ctl.input = { x: 0, y: 0 }; } }, [over, now, ctl]);
-  useEffect(() => { if (over?.type === 'menu' || over?.type === 'rest') root.current?.querySelector<HTMLElement>('.tx-overlay button')?.focus(); }, [over?.type, over && over.type === 'menu' ? over.tab : '']); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (over?.type === 'menu' || over?.type === 'rest') (root.current?.querySelector<HTMLElement>('.tm-menu [aria-selected="true"]') ?? root.current?.querySelector<HTMLElement>('.tx-overlay button'))?.focus(); }, [over?.type, over && over.type === 'menu' ? over.tab : '']); // eslint-disable-line react-hooks/exhaustive-deps
   usePad(k => { pressRef.current(k.toLowerCase(), true); }, 'Escape');
 
   const o = objective(campaign, profile), chapter = CHAPTERS[chapterOf(campaign) - 1], party = roster(campaign), ordered = [view.leader, ...party.filter(h => h !== view.leader)];
@@ -152,19 +152,15 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
       {!hide && (
         <div className="tx-whud">
           <div className="where" key={view.area}>
-            <small>{completed(campaign) ? 'THE WATCH' : `CHAPTER ${chapter.n} · ${chapter.name.toUpperCase()}`}</small>
+            <small>{completed(campaign) ? 'The watch' : `Chapter ${chapter.n}: ${chapter.name}`}</small>
             <b data-testid="tx-area-name">{AREAS[view.area].name}</b>
-            <i className="rule" aria-hidden="true" />
           </div>
           <button type="button" className="goal" onClick={() => setOver({ type: 'menu', tab: 'quests', rest: false })} data-testid="tx-objective">
             <i className="gem" aria-hidden="true" />
             <span>
-              <small>OBJECTIVE{o.area !== view.area ? ` · ${AREAS[o.area].name}` : ''}</small>
+              <small>{o.area !== view.area ? AREAS[o.area].name : 'Now'}</small>
               <b>{o.text}</b>
             </span>
-            <em className="open" aria-hidden="true">
-              Quests ›
-            </em>
           </button>
           <nav aria-label="Menu">
             <button type="button" onClick={() => setOver({ type: 'menu', tab: 'party', rest: false })} data-testid="tx-open-menu">
@@ -185,9 +181,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
                     <b>
                       {HEROES[h].name} <small>Lv {levelOf(profile, h)}</small>
                     </b>
-                    <span className="hp">
-                      <i style={{ width: `${share}%` }} />
-                    </span>
+                    <i style={{ '--p': share / 100 } as CSSProperties} />
                   </div>
                 </li>
               );
@@ -201,7 +195,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
             </button>
           )}
           <p className="keys" key={`keys-${view.area}`}>
-            <kbd>WASD</kbd> or click to walk · <kbd>E</kbd> use · <kbd>M</kbd> menu
+            <kbd>WASD</kbd> or click to walk <kbd>E</kbd> use <kbd>M</kbd> camp
           </p>
         </div>
       )}
@@ -274,11 +268,11 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           <Sheet
             title="Rested"
             size="s"
-            className="tx-gift"
+            className="tm-gift rested"
             testId="tx-rested"
             closeTestId="tx-rested-x"
             onClose={close}
-            art={<img src={`${ASSET_BASE}art/tactics/props/savecrystal.png`} alt="" />}
+            art={<img src={`${ASSET_BASE}art/tactics/story/key_end2.webp`} alt="" />}
             actions={
               <>
                 <button type="button" className="kz-b" onClick={() => setOver({ type: 'menu', tab: 'camp', rest: true })} data-testid="tx-rest-camp">
@@ -309,7 +303,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
             title={ITEMS[over.reward.item].name}
             kicker={over.title}
             size="s"
-            className="tx-gift"
+            className={`tm-gift ${ITEMS[over.reward.item].rarity}`}
             testId="tx-found"
             closeTestId="tx-found-x"
             onClose={close}

@@ -1,47 +1,21 @@
 /** Choose one to three heroes and read every form before a practice battle. Formation follows each hero's role. Forms are all open here (practice sandbox); the planned progression unlock is stated next to each. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { RING_TINT, formKey } from '../../presentation/rush/edgePalette';
 import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, HERO_IDS } from '../content';
 import { normalizeParty } from '../core/engine';
 import { CONTRACT_BY_ID, DIFFICULTY } from '../content/contracts';
 import { blankProfile, hasUltimate, levelOf, milestoneFor, requirementText, unlockedForms, type Profile } from '../progression/profile';
-import { RULES } from '../core/rules';
-import { HERO_ART, portraitUrl } from '../presentation/views';
-import { IDLE_FRAMES, IDLE_SIZE } from './idleSheets';
+import { portraitUrl } from '../presentation/views';
+import { Face, Page, Painting } from './Kit';
+import { art } from './format';
 import { usePad } from './usePad';
 
 const BLANK = blankProfile();
 const ico = (n: string) => `${ASSET_BASE}ui/icons/${n}.png`;
 const ROW = ['Front', 'Middle', 'Back'];
-type Idle = { sheet: string; w: number; h: number };
-const IDLE_MAN = new Map<string, Promise<Idle | null>>();
-/** a hero without an authored entry in IDLE_SIZE reads its east Idle strip from the manifest of the art folder its registry form declares (fetched once per folder) */
-const idleFromManifest = (folder: string) => {
-  let p = IDLE_MAN.get(folder);
-  if (!p) {
-    p = fetch(`${ASSET_BASE}art/${folder}/east/manifest.json`)
-      .then(r => r.json())
-      .then((m: { frame_width: number; frame_height: number; animations?: Record<string, { sheet: string; frame_width?: number; frame_height?: number }> }) => {
-        const a = m.animations?.Idle;
-        return a ? { sheet: a.sheet, w: a.frame_width ?? m.frame_width, h: a.frame_height ?? m.frame_height } : null;
-      })
-      .catch(() => null);
-    IDLE_MAN.set(folder, p);
-  }
-  return p;
-};
-export function IdleSprite({ hero, form }: { hero: string; form: number }) {
-  const folder = HERO_ART[hero][form], size = IDLE_SIZE[hero]?.[form], key = formKey(hero, form);
-  const [man, setMan] = useState<Idle | null>(null);
-  useEffect(() => { if (size) return; let live = true; void idleFromManifest(folder).then(m => { if (live) setMan(m); }); return () => { live = false; }; }, [folder, size]);
-  const idle: Idle | null = size ? { sheet: `sheets/${hero}_east_idle.png`, w: size[0], h: size[1] } : man;
-  if (!idle) return <span className="tx-idle" aria-hidden="true"/>;
-  return <span className={`tx-idle ${key ? 'aura' : ''}`} style={key ? { '--aura': `#${RING_TINT[key].toString(16).padStart(6, '0')}` } as CSSProperties : undefined} aria-hidden="true"><i style={{ width: idle.w, height: idle.h, backgroundImage: `url(${ASSET_BASE}art/${folder}/east/${idle.sheet})`, '--end': `-${idle.w * IDLE_FRAMES}px` } as CSSProperties}/></span>;
-}
-
 /** With a `profile` this is a contract: levels, wounds and awakened forms are the hero's own. Without one it is the practice sandbox. */
-export function PartySelect({ encounter, initial, profile, notice, joined = HERO_IDS, required, title, onBack, onBegin }: { encounter: string; initial: string[]; profile?: Profile; notice?: string; /** the heroes who can be picked */ joined?: string[]; /** a hero this fight cannot start without */ required?: string; /** the campaign's own name for the fight */ title?: string; onBack: () => void; onBegin: (party: string[]) => void }) {
+export function PartySelect({ encounter, initial, profile, notice, joined = HERO_IDS, required, title, onBack, onBegin }: { encounter: string; initial: string[]; profile?: Profile; notice?: string; /** the heroes who can be picked */ joined?: string[]; /** a hero this fight cannot start without */ required?: string;
+   /** the campaign's own name for the fight */ title?: string; onBack: () => void; onBegin: (party: string[]) => void }) {
   const enc = ENCOUNTERS[encounter], contract = profile ? CONTRACT_BY_ID[encounter] : null;
   const start = () => { const list = initial.filter(h => joined.includes(h)); if (required && !list.includes(required)) list.splice(2, 1, required); if (!list.length) list.push(joined[0]); return normalizeParty(list); };
   const [picks, setPicks] = useState<string[]>(start), [focus, setFocus] = useState(() => joined.indexOf(start()[0])), [formView, setFormView] = useState(0), [note, setNote] = useState('');
@@ -63,47 +37,27 @@ export function PartySelect({ encounter, initial, profile, notice, joined = HERO
   useEffect(() => { const h = (e: KeyboardEvent) => { if (handler.current(e.key)) e.preventDefault(); }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
   usePad(k => { handler.current(k); }, 'Enter');
   const size = enc.sizes[Math.max(0, order.length - 1)];
-  const foes = [...new Set(size.enemies)].map(id => `${size.enemies.filter(x => x === id).length > 1 ? `${size.enemies.filter(x => x === id).length}× ` : ''}${ENEMIES[id].name}`).join(', ');
-  return <main className="tx-menu tx-party-screen" data-testid="tx-partyselect" data-pad-self=""><div className="tx-menu-bg" aria-hidden="true" style={{ backgroundImage: `url(${ASSET_BASE}art/tactics/${enc.arena}_bg.webp)` }}/><div className="tx-menu-shade" aria-hidden="true"/>
-    <header><button type="button" className="tx-btn quiet" onClick={onBack} data-testid="tx-party-back">← BACK</button><div className="tx-title"><div><p>{title ?? enc.name}</p><h1>CHOOSE YOUR PARTY</h1><small>{contract && profile ? `Recommended level ${contract.level} · ${DIFFICULTY[profile.difficulty].name}${required ? ` · ${HEROES[required].name} must take part` : ''}` : 'Practice · level 1, everything open, no rewards'} · formation follows their roles</small></div></div></header>
-    <div className="tx-pick">
-      <section className="tx-heroes" aria-label="Heroes">{joined.map((id, i) => { const h = HEROES[id], slot = order.indexOf(id); return (
-        <button
-          key={id}
-          type="button"
-          aria-pressed={slot >= 0}
-          className={`tx-hero ${focus === i ? 'on' : ''} ${slot >= 0 ? 'picked' : ''}`}
-          onClick={() => {
-            look(i);
-            toggle(id);
-          }}
-          onMouseEnter={() => {
-            if (focus !== i) look(i);
-          }}
-          data-testid={`tx-hero-${id}`}
-        >
-          <img src={portraitUrl(id, 0)} alt="" draggable={false} />
-          <IdleSprite hero={id} form={focus === i ? Math.min(formView, h.forms.length - 1) : 0} />
-          <b>{h.name}</b>
-          <small>
-            {profile
-              ? `Lv ${levelOf(profile, id)} · ${profile.heroes[id].ko ? 'DOWN' : `${Math.max(1, Math.round(profile.heroes[id].hp * 100))}% HP`}${hasUltimate(profile, id) ? ' · Ultimate' : ''}`
-              : h.role}
-          </small>
-          <em>{slot >= 0 ? `✓ ${ROW[slot]}${id === required ? ' · needed' : ''}` : 'Add'}</em>
-        </button>
-      ); })}</section>
-      <section className="tx-forms" aria-label={`${hero.name}'s forms`} data-testid="tx-forms">
-        <div className="tx-tabs" role="tablist">{hero.forms.map((f, i) => <button key={f.id} type="button" role="tab" aria-selected={form.id === f.id} className={form.id === f.id ? 'on' : ''} onClick={() => setFormView(i)} data-testid={`tx-formtab-${i}`}><img src={portraitUrl(hero.id, i)} alt="" draggable={false}/><span>{f.name}</span></button>)}</div>
-        <header className="tx-fhead" key={`${hero.id}-${form.id}`}><small>{hero.name} · {form.id ? `Form ${form.id}` : 'Base form'}</small><h3>{form.name}</h3></header>
-        <div className="tx-callouts"><p className="tx-edge"><b>Strength</b>{form.edge}</p><p className="tx-limit"><b>Cost</b>{form.limit}</p></div>
-        {form.id > 0 && <ul className="tx-stats" aria-label="Form numbers"><li><small>Damage</small><b>×{form.dmg.toFixed(2)}</b></li><li><small>Speed</small><b>×{form.spd.toFixed(2)}</b></li><li><small>Needs</small><b>{form.entry} Drive</b></li><li><small>Spends</small><b>{RULES.transform.cost}</b></li><li><small>Drain</small><b>{form.drain}/act</b></li><li><small>Lasts</small><b>{form.maxActs} acts</b></li></ul>}
-        <ul className="tx-abil">{form.abilities.map(id => ABILITIES[id]).filter(a => a.kind === 'attack' || a.kind === 'technique' || a.kind === 'signature').map(a => <li key={a.id} className={a.kind}><img src={ico(a.icon)} alt="" draggable={false}/><div><b>{a.name}<span className="tags"><i className={a.kind}>{a.kind === 'signature' ? 'Signature' : a.kind === 'attack' ? 'Attack' : 'Technique'}</i>{a.cost > 0 && <i className="cost">{a.cost} EN</i>}</span></b><small>{a.text}</small></div></li>)}</ul>
-        <p className={`tx-unlock ${locked ? 'locked' : ''}`} data-testid="tx-unlock">{!form.id ? <><b>Always available.</b> Transform during battle once Drive is high enough.</> : !profile ? <><b>Practice sandbox: open here.</b> Earned in contracts: {requirementText(milestoneFor(hero.id, form.id)!, BLANK)}</> : locked ? <><b>Locked.</b> {requirementText(milestoneFor(hero.id, form.id)!, profile)}</> : <><b>Awakened.</b> Transform during battle once Drive is high enough.</>}</p>
-      </section>
-    </div>
-    <footer className="tx-begin"><div><b>{order.length ? order.map((id, i) => `${ROW[i]}: ${HEROES[id].name}`).join('  ·  ') : 'No heroes picked'}</b><small>{order.length ? `Foes for ${order.length}: ${foes}` : 'Pick at least one hero to begin.'}</small>{(note || downNote || notice) && <em role="alert" data-testid="tx-party-note">{note || downNote || notice}</em>}</div>
-      <p className="tx-hint"><kbd>←→</kbd> hero · <kbd>↑↓</kbd> form · <kbd>Space</kbd> add or remove · <kbd>Enter</kbd> begin</p>
-      <button type="button" className="tx-btn primary" onClick={begin} disabled={!picks.length || allDown} data-testid="tx-begin">BEGIN BATTLE</button></footer>
-  </main>;
+  const kinds = form.abilities.map(id => ABILITIES[id]).filter(a => a.kind === 'attack' || a.kind === 'technique' || a.kind === 'signature'), say = note || downNote || notice;
+  return <Page testId="tx-partyselect" title={title ?? enc.name}
+    sub={contract && profile ? `Recommended level ${contract.level}, ${DIFFICULTY[profile.difficulty].name.toLowerCase()} difficulty${required ? `. ${HEROES[required].name} must take part` : ''}` : 'Training: level 1, every form open, no rewards'} onBack={onBack} backTestId="tx-party-back" scene={art(`${enc.arena}_bg.webp`)} className="tm-line" attrs={{ 'data-pad-self': '' }}
+    right={<ul className="against" aria-label="Against you">{[...new Set(size.enemies)].map(id => <li key={id} title={ENEMIES[id].name}><Face foe={ENEMIES[id].art}/><span><b>{ENEMIES[id].name}</b>
+      <small>{ENEMIES[id].weak.length ? `Weak to ${ENEMIES[id].weak.join(', ')}` : 'No weakness'}{size.enemies.filter(x => x === id).length > 1 ? `, ${size.enemies.filter(x => x === id).length} of them` : ''}</small></span></li>)}</ul>}
+    foot={<><p className="keys"><kbd>←→</kbd> hero <kbd>↑↓</kbd> form <kbd>Space</kbd> add or remove</p><div className="rows">{ROW.map((r, i) => <span key={r} className={order[i] ? 'on' : ''}>{order[i] ? <img src={portraitUrl(order[i], 0)} alt=""/> : <i aria-hidden="true"/>}<b>{order[i] ? HEROES[order[i]].name : 'Open'}</b><small>{r}</small></span>)}</div>
+      {say && <em role="alert" data-testid="tx-party-note">{say}</em>}<button type="button" className="kz-b primary" onClick={begin} disabled={!picks.length || allDown} data-testid="tx-begin">Begin the battle</button></>}>
+    <section className={`line n${joined.length}`} aria-label="Heroes">{joined.map((id, i) => { const slot = order.indexOf(id), s = profile?.heroes[id], hp = s ? (s.ko ? 0 : Math.max(0.01, s.hp)) : 1; return <button key={id} type="button" aria-pressed={slot >= 0}
+       className={`tx-hero ${id} ${focus === i ? 'on' : ''} ${slot >= 0 ? 'picked' : ''} ${s?.ko ? 'ko' : ''}`} style={{ '--i': i } as CSSProperties} onClick={() => { look(i); toggle(id); }} onMouseEnter={() => { if (focus !== i) look(i); }} data-testid={`tx-hero-${id}`}>
+      <Painting hero={id} form={focus === i ? form.id : 0}/>
+      <span className="tag">{slot >= 0 ? <><i aria-hidden="true">✓</i>{ROW[slot]}{id === required ? ', needed' : ''}</> : 'Add'}</span>
+      <span className="who"><b>{HEROES[id].name}</b><small>{profile ? `Level ${levelOf(profile, id)}${hasUltimate(profile, id) ? ', Ultimate' : ''}` : HEROES[id].role.split(':')[0]}</small>{s && <><i className="hp" style={{ '--p': hp } as CSSProperties}/><small className="hpn">{s.ko ? 'DOWN' : `${Math.max(1, Math.round(hp * 100))}% health`}</small></>}</span></button>; })}</section>
+    <section className={`form ${hero.id}`} aria-label={`${hero.name}'s forms`} data-testid="tx-forms">
+      <div className="tabs" role="tablist" aria-label="Forms">{hero.forms.map((f, i) => <button key={f.id} type="button" role="tab" aria-selected={form.id === f.id} className={`${form.id === f.id ? 'on' : ''} ${open && !open.includes(f.id) ? 'locked' : ''}`} onClick={() => setFormView(i)} data-testid={`tx-formtab-${i}`}>
+        <img src={portraitUrl(hero.id, i)} alt="" draggable={false}/><span>{f.id ? f.name : 'Base'}</span></button>)}</div>
+      <div className="tale" key={`${hero.id}-${form.id}`}><h2>{form.id ? form.name : hero.name}</h2>
+        <p className="edge">{form.edge}</p><p className="limit">{form.limit}</p>
+        {form.id > 0 && <dl aria-label="Form numbers">{([['Damage', `×${form.dmg.toFixed(2)}`], ['Speed', `×${form.spd.toFixed(2)}`], ['Needs', `${form.entry} Drive`], ['Drains', `${form.drain} a turn`], ['Lasts', `${form.maxActs} turns`]] as const).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        <ul>{kinds.map(a => <li key={a.id} className={a.kind}><img src={ico(a.icon)} alt="" draggable={false}/><div><b>{a.name}</b><em>{a.kind === 'signature' ? 'Signature' : a.kind === 'attack' ? 'Attack' : 'Technique'}{a.cost > 0 && ` · ${a.cost} Energy`}</em><small>{a.text}</small></div></li>)}</ul></div>
+      <p className={`unlock ${locked ? 'locked' : ''}`} data-testid="tx-unlock">{!form.id ? 'Always available. Transform during the battle once Drive is high enough.' : !profile ? `Open here. In the story: ${requirementText(milestoneFor(hero.id, form.id)!, BLANK)}` : locked ? <>
+        <b>Not awakened.</b> {requirementText(milestoneFor(hero.id, form.id)!, profile)}</> : 'Awakened. Transform during the battle once Drive is high enough.'}</p>
+    </section>
+  </Page>;
 }

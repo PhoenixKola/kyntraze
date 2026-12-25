@@ -10,7 +10,7 @@
 .kz-opt-tabs button::before { content: ''; position: absolute; z-index: -1; inset: 0; clip-path: var(--kz-plate); background: rgb(255 255 255 / .1); opacity: 0; transition: opacity .14s; }
 .kz-opt-tabs button:hover { color: #fff; } .kz-opt-tabs button:hover::before { opacity: 1; }
 .kz-opt-tabs button.on { color: var(--kz-cta-ink); } .kz-opt-tabs button.on::before { background: var(--kz-cta); opacity: 1; }
-.kz-opt-rows { display: grid; align-content: start; gap: 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 .4em 1em 0; scrollbar-width: thin; scrollbar-color: var(--kz-line) transparent; }
+.kz-opt-rows { display: grid; grid-auto-rows: max-content; align-content: start; gap: 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 .4em 1em 0; scrollbar-width: thin; scrollbar-color: var(--kz-line) transparent; }
 .kz-optscreen .kz-opt-rows { animation: kz-up .22s var(--kz-ease) both; }
 .kz-opt-note { margin: 0 0 .8em; color: rgb(255 255 255 / .72); }
 .kz-opt h4 { margin: 1.1em 0 .4em; font: 700 1.05em / 1.2 var(--kz-font-title); letter-spacing: var(--kz-title-track); color: var(--kz-theme); } .kz-opt h4:first-child { margin-top: 0; }

@@ -3,6 +3,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseX, Sheet, sealed, useLayer } from '../../ui/Frame';
 import { ASSET_BASE } from '../../app/assetBase';
+import { portraitPath } from '../../characters/resolve';
 import { heroPainting } from '../../presentation/forms/heroArt';
 import { TOP, formId, overdriveId } from '../content/champions';
 import type { HeroId } from '../core/types';
@@ -24,6 +25,7 @@ const forms = (name: string) => `${ASSET_BASE}art/forms/${name}.webp`;
 /** The large painting of a champion card in that state, and the sky it stands under. */
 export function paintingOf(hero: HeroId, card?: string) {
   const at = Math.max(0, statesOf(hero).indexOf(card ?? '')), top = TOP[hero];
+  if (!heroPainting(hero)) return { src: `${ASSET_BASE}${portraitPath(hero, Math.min(at, top), 'legends')}`, back: artUrl('key_title'), stand: false };
   return { src: at > top ? forms(`${hero}od-hero`) : heroPainting(hero, at)!.src, back: forms(`${hero}${at > top ? 'od' : Math.max(1, at)}-back`), stand: at === 0 };
 }
 export function Painting({ hero, card, className = '' }: { hero: HeroId; card?: string; className?: string }) {

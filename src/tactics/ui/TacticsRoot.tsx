@@ -24,6 +24,7 @@ import { Practice } from './Practice';
 import { TacticsTitle } from './TacticsTitle';
 import { WorldScreen, type Origin } from './WorldScreen';
 import '../tactics.css';
+import '../menus.css';
 
 type Mode = 'practice' | 'contract';
 interface Run { id: string; seed: number; training: boolean; party: string[]; mode: Mode; from: Origin; needs?: string; options?: BattleOptions; restore?: string; bag?: Record<string, number>; serial: number }
@@ -73,9 +74,9 @@ function Battle({ run, settings, saveRef, persist, onSettings, onRetry, onSuspen
     return () => { window.clearInterval(t); delete (window as unknown as { __TX_QA__?: unknown }).__TX_QA__; game.destroy(true); txStop(); txDuck(1); txMusic('title'); };
   }, [ctl]);
   const endings = (outcome: 'won' | 'lost'): Ending[] => {
-    const again: Ending = { id: 'tx-retry', label: outcome === 'won' ? 'FIGHT AGAIN' : 'TRY AGAIN', run: onRetry }, back: Ending = { id: 'tx-exit', label: !contract ? 'BACK TO PRACTICE' : run.from === 'archive' ? 'BACK TO CAMP' : 'CONTINUE', run: onBack };
+    const again: Ending = { id: 'tx-retry', label: outcome === 'won' ? 'Fight again' : 'Try again', run: onRetry }, back: Ending = { id: 'tx-exit', label: !contract ? 'Back to the training ground' : run.from === 'archive' ? 'Back to camp' : 'Continue', run: onBack };
     if (!story) return [again, back];
-    return outcome === 'won' ? [back] : [again, { id: 'tx-wake', label: 'WAKE AT THE LAST REST POINT', run: onWake }];
+    return outcome === 'won' ? [back] : [again, { id: 'tx-wake', label: 'Wake at the last rest point', run: onWake }];
   };
   const campaign = saveRef.current.campaign;
   const note = !contract ? 'Practice battle: no rewards, nothing here touches your story or Fracture Rush.' : 'No reward. Supplies you used are gone; your party is as it was before the fight.';

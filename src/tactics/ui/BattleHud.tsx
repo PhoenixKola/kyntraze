@@ -5,6 +5,7 @@ import { ABILITIES, ENCOUNTERS, HEROES, OVERDRIVE } from '../content';
 import { partnersOf, whyNotForm } from '../core/engine';
 import { SUPPLIES, type SupplyId } from '../content/items';
 import type { Reward } from '../progression/profile';
+import { ResultScene, finishScene } from './Result';
 import { Rewards } from './Rewards';
 import { RULES } from '../core/rules';
 import type { AbilityDef } from '../core/types';
@@ -251,11 +252,12 @@ export function BattleHud({
     }
     if (mode === 'over') {
       if (c('enter', ' ') && ctl.result) {
+        if (finishScene()) return e.preventDefault();
         const list = endings(ctl.result.outcome),
           i = list.findIndex(x => x.id === (document.activeElement as HTMLElement | null)?.dataset.testid);
         list[Math.max(0, i)].run();
       } else if (c('arrowleft', 'arrowright', 'a', 'd')) {
-        const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tx-results .tx-actions button')],
+        const buttons = [...document.querySelectorAll<HTMLButtonElement>('.tm-result .acts button')],
           i = buttons.indexOf(document.activeElement as HTMLButtonElement);
         buttons[(i + 1) % buttons.length]?.focus();
       } else return;
@@ -469,40 +471,9 @@ export function BattleHud({
         </button>
       )}
       {mode === 'over' && ctl.result && (
-        <div className="tx-results" data-testid="tx-results" role="dialog" aria-label="Battle results">
-          <section className={`${ctl.result.outcome} ${contract && reward ? 'paid' : ''}`}>
-            <img className="crest" src={`${ASSET_BASE}art/tactics/crest.webp`} alt="" draggable={false} />
-            <h2>{ctl.result.outcome === 'won' ? 'VICTORY' : 'DEFEAT'}</h2>
-            <p>{title ?? enc.name}</p>
-            <dl>
-              <div>
-                <dt>Turns</dt>
-                <dd>{ctl.result.turns}</dd>
-              </div>
-              <div>
-                <dt>Damage dealt</dt>
-                <dd>{Math.round(ctl.result.damageDealt)}</dd>
-              </div>
-              <div>
-                <dt>Damage taken</dt>
-                <dd>{Math.round(ctl.result.damageTaken)}</dd>
-              </div>
-              <div>
-                <dt>Perfect strikes</dt>
-                <dd>{ctl.result.perfects}</dd>
-              </div>
-            </dl>
-            {contract && reward && <Rewards reward={reward} calm={settings.reduced} joined={joined} />}
-            {!(contract && reward) && <small>{note}</small>}
-            <div className="tx-actions">
-              {endings(ctl.result.outcome).map((x, i) => (
-                <button key={x.id} type="button" className={`tx-btn ${i === 0 ? 'primary' : ''}`} onClick={x.run} data-testid={x.id} autoFocus={i === 0}>
-                  {x.label}
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
+        <ResultScene result={ctl.result} encounter={s.encounter} name={title ?? enc.name} party={party} endings={endings(ctl.result.outcome)}>
+          {contract && reward ? <Rewards reward={reward} calm={settings.reduced} joined={joined} /> : <p className="note">{note}</p>}
+        </ResultScene>
       )}
       {paused && !opts && (
         <PauseMenu

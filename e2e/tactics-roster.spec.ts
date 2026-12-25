@@ -70,7 +70,7 @@ test('party knock-outs and defeat, retry, and a battle resumed with its party', 
   test.setTimeout(240000); const errors = watch(page); await open(page, 'warden', ['kai', 'ren']);
   await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; for (const a of c.state.actors) if (a.side === 'hero') a.hp = 1; });
   let shot = false; for (let i = 0; i < 200; i++) { const m = await page.evaluate(() => { const c = (window as unknown as { __TX_QA__: Q }).__TX_QA__.ctl; return { mode: c.mode, down: c.state.actors.filter(a => a.side === 'hero' && a.ko).length }; }); if (m.mode === 'over') break; if (m.down === 1 && m.mode === 'command' && !shot) { shot = true; await page.screenshot({ path: 'test-results/tx/party/one-down.png' }); } if (m.mode === 'command') await page.keyboard.press('3'); await page.waitForTimeout(150); }
-  await expect(page.getByTestId('tx-results')).toContainText('DEFEAT'); await page.screenshot({ path: 'test-results/tx/party/defeat.png' });
+  await expect(page.getByTestId('tx-results')).toContainText('Defeat'); await page.screenshot({ path: 'test-results/tx/party/defeat.png' });
   await page.getByTestId('tx-retry').click(); await wait(page, 'command'); await expect(page.locator('[data-testid^="tx-party-h"]')).toHaveCount(2);
   await page.keyboard.press('Escape'); await page.getByTestId('tx-tomenu').click(); await page.getByTestId('tx-resume-battle').click(); await wait(page, 'command'); await expect(page.locator('[data-testid^="tx-party-h"]')).toHaveCount(2); expect(errors).toEqual([]);
 });

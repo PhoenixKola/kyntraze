@@ -5,7 +5,6 @@ import { actorOf, createBattle, effSpd, hitPlan, needsTarget, normalizeParty, pr
 import { RULES } from '../../tactics/core/rules';
 import type { Actor, BattleEvent, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 import { CHOREO, REVEAL, STATUS_FX, fxFiles, fxKeysFor } from '../../tactics/presentation/choreo';
-import { IDLE_FRAMES, IDLE_SIZE } from '../../tactics/ui/idleSheets';
 import { STD, basicOnly, smart, winRate } from './bots';
 
 const ev = <T extends BattleEvent['t']>(s: BattleState, t: T) => s.events.filter((e): e is Extract<BattleEvent, { t: T }> => e.t === t);
@@ -85,9 +84,6 @@ describe('Tactics presentation coverage', () => {
     for (const h of HERO_IDS) expect(REVEAL[h]).toHaveLength(HEROES[h].forms.length);
     for (const id of Object.keys(STATUS_FX)) expect(STATUSES[id]).toBeDefined();
     for (const h of HERO_IDS) for (let f = 0; f < HEROES[h].forms.length; f++) expect(existsSync(h === 'kai' ? `public/ui/kai-portrait-${f ? `f${f}` : 'base'}.png` : `public/ui/heroes/${h}-portrait-${f ? `f${f}` : 'base'}.webp`)).toBe(true);
-  });
-  it('the animated preview sizes match the idle sheets', () => {
-    for (const h of HERO_IDS) HEROES[h].forms.forEach((_, f) => { const m = manifest(h, f), i = m.animations.Idle; expect(IDLE_SIZE[h][f]).toEqual([i.frame_width ?? m.frame_width, i.frame_height ?? m.frame_height]); expect(i.frames).toBe(IDLE_FRAMES); expect(i.sheet).toBe(`sheets/${h}_east_idle.png`); });
   });
 });
 

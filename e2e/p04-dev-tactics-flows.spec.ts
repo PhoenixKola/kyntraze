@@ -107,11 +107,11 @@ test('fresh story: real commands and timing, reward, camp, shop, rest, reload, d
   expect(Object.keys(tally.attacks).some(k => k.startsWith('perfect:perfect'))).toBe(true); expect(tally.attacks['early:ok'] ?? 0).toBeGreaterThan(0); expect(tally.attacks['none:ok'] ?? 0).toBeGreaterThan(0); expect(tally.reactions.some(r => /^(dodge|parry):.*\/(perfect|good)$/.test(r))).toBe(true);
   // camp: rest heals whoever is hurt, then the button says everyone is ready
   await page.keyboard.press('m'); await expect(page.getByTestId('tx-campmenu')).toBeVisible(); await page.getByTestId('tx-tab-camp').click(); await page.waitForTimeout(500); await shot('camp');
-  if (/FIND A REST POINT/.test(await page.getByTestId('tx-rest').innerText())) {
+  if (/find a rest point/i.test(await page.getByTestId('tx-rest').innerText())) {
     await expect(page.getByTestId('tx-rest')).toBeDisabled(); await page.keyboard.press('Escape'); await walkTo(page, 'rest', 'tx-rested'); await page.waitForTimeout(900); await shot('rested'); await page.getByTestId('tx-rest-done').click();
     await page.keyboard.press('m'); await expect(page.getByTestId('tx-campmenu')).toBeVisible(); await page.getByTestId('tx-tab-camp').click();
   } else if (await page.getByTestId('tx-rest').isEnabled()) await page.getByTestId('tx-rest').click();
-  await expect(page.getByTestId('tx-rest')).toBeDisabled(); await expect(page.getByTestId('tx-rest')).toContainText('EVERYONE IS READY');
+  await expect(page.getByTestId('tx-rest')).toBeDisabled(); await expect(page.getByTestId('tx-rest')).toContainText('Everyone is ready');
   // the shop: buying a supply costs its price and fills the stock; buying and selling a piece of equipment moves the purse both ways
   const purse = async () => (await stored(page)).profile.shards as number;
   const p0 = await purse(); const sup = page.locator('[data-testid^="tx-buy-"]:not([disabled])').first(); const supId = (await sup.getAttribute('data-testid'))!.slice(7);
@@ -166,7 +166,7 @@ test('mature save: a file saved before Astra joins loads in a fresh browser and 
     await read(page); await world(page); expect((await view(page)).goal).toBe(goal); results[goal] = [];
     // wounds carry between fights: a player rests before the next one
     await page.keyboard.press('m'); await expect(page.getByTestId('tx-campmenu')).toBeVisible(); await page.getByTestId('tx-tab-camp').click(); const rest = await page.getByTestId('tx-rest').innerText(); await page.keyboard.press('Escape');
-    if (/FIND A REST POINT/.test(rest)) {
+    if (/find a rest point/i.test(rest)) {
       // a fallen hero picked for the fight is called out before the battle begins
       await walkTo(page, goal, 'tx-plate'); await page.getByTestId('tx-plate-fight').click(); await expect(page.getByTestId('tx-partyselect')).toBeVisible();
       if (await page.locator('.tx-hero[aria-pressed="true"]').filter({ hasText: 'DOWN' }).count()) { await expect(page.getByTestId('tx-party-note')).toContainText('down and will start the fight fallen'); await page.waitForTimeout(400); await shot(`party-down-${goal.slice(6)}`); }
