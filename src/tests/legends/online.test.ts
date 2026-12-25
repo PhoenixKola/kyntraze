@@ -265,7 +265,7 @@ describe('Legends online: a real duel between two sockets', () => {
     } finally { srv.close(); }
   }, 120_000);
   it('rematch: both ready again (optionally with a new deck) starts a fresh duel with a new seed', async () => {
-    const srv = await startServer({ port: 0 }); try {
+    const srv = await startServer({ port: 0, legends: { burst: 2000, perSec: 2000 } }); try {
       const { a, b } = await pair(srv.port), stops = [autoplay(a, deckCards(DECKS[0]), 'initiate'), autoplay(b, deckCards(DECKS[1]), 'initiate')]; await Promise.all([overOf(a), overOf(b)]); stops.forEach(s => s());
       const room = [...srv.legends!.rooms.values()][0]; for (let i = 0; i < 50 && room.state !== 'over'; i++) await new Promise(r => setTimeout(r, 10)); expect(room.state).toBe('over'); const firstSeed = room.game!.record.seed, starts = a.msgs.filter(m => m.t === 'start').length;
       b.send({ t: 'deck', cards: deckCards(MIXED[3]) }); await b.wait(m => m.t === 'room' && (m as any).room.state === 'over' && (m as any).room.players.some((p: any) => p?.heroes.length === 2)); a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
