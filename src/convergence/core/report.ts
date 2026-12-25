@@ -1,5 +1,5 @@
 /** Combat report: every number and every sentence is derived from the recorded events and tally of one fight, never estimated. Pure. */
-import type { BattleResult } from './battle';
+import type { BattleResult } from './battle/shared';
 import { defOf } from '../content/units';
 import { HERO_FORMS, OVERDRIVE, type HeroId } from '../content/forms';
 

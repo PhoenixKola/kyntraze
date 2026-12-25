@@ -1,22 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  ABILITY_SOUNDS,
-  ARENA_SOUNDS,
-  COMBAT_SOUNDS,
-  B21_SOUNDS,
-  UI_SOUNDS,
-  BOSS_SOUNDS,
-  ENEMY_SOUNDS,
-  AbilityAudio,
-  type CtxLike,
-  type GainLike,
-  type SourceLike,
-} from '../game/audio/abilityAudio';
+import { AbilityAudio, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { ABILITY_SOUNDS, ARENA_SOUNDS, COMBAT_SOUNDS, B21_SOUNDS, UI_SOUNDS, BOSS_SOUNDS, ENEMY_SOUNDS } from '../game/audio/soundCatalog';
 import { ASTRA_SOUNDS } from '../game/audio/astraAudio';
 import { Simulation } from '../sim/Simulation';
-import type { AbilityEvent, InputState } from '../sim/GameState';
+import type { InputState } from '../sim/GameState';
+import type { AbilityEvent } from '../sim/abilityEvents';
 
 class FakeCtx implements CtxLike {
   state = 'suspended';
@@ -83,7 +73,7 @@ describe('ability audio files', () => {
   it('all original sounds ship (B05 + B12) as 16-bit mono 44.1 kHz WAV, within level limits, with the generator source next to the art', () => {
     const rep = JSON.parse(readFileSync(join(__dirname, '..', '..', 'public', 'audio', 'kai-abilities', 'loudness.json'), 'utf8'));
     for (const n of ABILITY_SOUNDS) {
-      const f = join(__dirname, '..', '..', 'public', 'audio', 'kai-abilities', n + '.wav');
+      const f = join(__dirname, '..', '..', 'public', 'audio', 'kai-abilities', `${n}.wav`);
       expect(existsSync(f)).toBe(true);
       const b = readFileSync(f);
       expect(b.toString('ascii', 0, 4)).toBe('RIFF');
@@ -124,66 +114,66 @@ describe('ability audio lifecycle', () => {
   it('plays nothing before unlock (no buffers) and nothing when muted', async () => {
     const ctx = new FakeCtx();
     const a = new AbilityAudio(ctx, async () => new ArrayBuffer(8));
-    a.handle(ev('beam_charge', 1), 0);
+    a.heroes.handle(ev('beam_charge', 1), 0);
     expect(a.started).toHaveLength(0);
     await a.unlock();
     a.setMuted(true);
-    a.handle(ev('beam_charge', 2), 0);
+    a.heroes.handle(ev('beam_charge', 2), 0);
     expect(a.started).toHaveLength(0);
     a.setMuted(false);
-    a.handle(ev('beam_charge', 3), 0);
+    a.heroes.handle(ev('beam_charge', 3), 0);
     expect(a.started).toEqual(['beam_charge']);
   });
   it('charge -> fire: the charge swell is cut at the release and replaced by the fire sound; Form I uses its own variants', async () => {
     const { ctx, a } = await mk();
-    a.handle(ev('beam_charge', 1), 0);
+    a.heroes.handle(ev('beam_charge', 1), 0);
     expect(a.activeVoices).toBe(1);
-    a.handle(ev('beam_fire', 2), 0);
+    a.heroes.handle(ev('beam_fire', 2), 0);
     expect(a.started).toEqual(['beam_charge', 'beam_fire']);
     expect(ctx.sources[0].stoppedAt).toBeGreaterThanOrEqual(0);
     expect(a.activeVoices).toBe(1);
     const b = await mk();
-    b.a.handle(ev('beam_charge', 1), 1);
-    b.a.handle(ev('beam_fire', 2), 1);
-    b.a.handle(ev('sphere_gather', 3), 1);
-    b.a.handle(ev('sphere_burst', 4), 1);
+    b.a.heroes.handle(ev('beam_charge', 1), 1);
+    b.a.heroes.handle(ev('beam_fire', 2), 1);
+    b.a.heroes.handle(ev('sphere_gather', 3), 1);
+    b.a.heroes.handle(ev('sphere_burst', 4), 1);
     expect(b.a.started).toEqual(['beam_charge_f1', 'beam_fire_f1', 'sphere_gather_f1', 'sphere_burst_f1']);
   });
   it('beam end fades the fire voice out before the end sound plays; nothing keeps sounding after a full cast', async () => {
     const { ctx, a } = await mk();
-    a.handle(ev('beam_fire', 1), 0);
-    a.handle(ev('beam_pulse', 2, 1), 0);
+    a.heroes.handle(ev('beam_fire', 1), 0);
+    a.heroes.handle(ev('beam_pulse', 2, 1), 0);
     const fire = ctx.sources[0];
-    a.handle(ev('beam_end', 3), 0);
+    a.heroes.handle(ev('beam_end', 3), 0);
     expect(fire.stoppedAt).toBeGreaterThanOrEqual(0);
     expect([...a['voices']].map(v => v.slot)).toEqual(['misc']);
     expect(a.started.at(-1)).toBe('beam_end');
   });
   it('no voice stacking: re-casting replaces the charge voice, pulses cap at two voices', async () => {
     const { a } = await mk();
-    a.handle(ev('sphere_gather', 1), 0);
-    a.handle(ev('sphere_gather', 2), 0);
+    a.heroes.handle(ev('sphere_gather', 1), 0);
+    a.heroes.handle(ev('sphere_gather', 2), 0);
     expect(a.activeVoices).toBe(1);
-    for (let i = 0; i < 6; i++) a.handle(ev('beam_pulse', 10 + i, 1), 0);
+    for (let i = 0; i < 6; i++) a.heroes.handle(ev('beam_pulse', 10 + i, 1), 0);
     expect(a.started.filter(n => n.startsWith('beam_pulse')).length).toBe(2);
   });
   it('cancel, mute and dispose silence everything; death and pause follow the run phase', async () => {
     const { ctx, a } = await mk();
-    a.handle(ev('beam_charge', 1), 0);
-    a.handle(ev('cast_cancel', 2), 0);
+    a.heroes.handle(ev('beam_charge', 1), 0);
+    a.heroes.handle(ev('cast_cancel', 2), 0);
     expect([...a['voices']].filter(v => v.slot === 'charge')).toHaveLength(0);
-    a.handle(ev('sphere_launch', 3), 0);
+    a.heroes.handle(ev('sphere_launch', 3), 0);
     a.setMuted(true);
     expect(a.activeVoices).toBe(0);
     a.setMuted(false);
-    a.handle(ev('sphere_burst', 4), 0);
+    a.heroes.handle(ev('sphere_burst', 4), 0);
     a.dispose();
     expect(a.activeVoices).toBe(0);
     const sim = new Simulation(2);
     const s = sim.state;
     const b = await mk();
     b.a.sync(s);
-    b.a.handle(ev('beam_charge', 1), 0);
+    b.a.heroes.handle(ev('beam_charge', 1), 0);
     s.phase = 'paused';
     b.a.sync(s);
     expect([...b.a['voices']].filter(v => v.slot !== 'ui').length).toBe(0);
@@ -249,7 +239,7 @@ describe('ability audio lifecycle', () => {
       throw new Error('404');
     });
     await expect(a.unlock()).resolves.toBeUndefined();
-    a.handle(ev('beam_charge', 1), 0);
+    a.heroes.handle(ev('beam_charge', 1), 0);
     expect(a.started).toHaveLength(0);
   });
 });

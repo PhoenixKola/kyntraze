@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { attachWs } from './ws';
 import { createConnections, createGuessLock, jsonHeaders, newCode, originRule, type Client as BaseClient } from './lobby';
 import { Room, ROOM_TIMING, type Player } from './room';
+import { LOCAL_SERVER_PORT } from '../net/config';
 import { roomPlan } from '../net/roomRules';
 import { Store } from './store';
 import { PROTOCOL_VERSION, parseClient, type ClientMsg, type ResumeRefusal, type ServerMsg } from '../net/protocol';
@@ -340,7 +341,7 @@ export function startServer(o: ServerOpts = {}) {
     arena: ReturnType<typeof createArena>;
   }>((resolve, reject) => {
     http.once('error', reject);
-    http.listen(o.port ?? 2567, () => {
+    http.listen(o.port ?? LOCAL_SERVER_PORT, () => {
       http.off('error', reject);
       http.on('error', e => fault('http server', e));
       const addr = http.address();

@@ -28,6 +28,30 @@ interface Props {
   unlocked: boolean;
   onOpenAll: () => void;
 }
+const Item = ({
+  id,
+  icon: ico,
+  label,
+  note: small,
+  run,
+  first = false,
+}: {
+  id: string;
+  icon: string;
+  label: string;
+  note: string;
+  run: () => void;
+  first?: boolean;
+}) => (
+  <button type="button" onClick={run} data-testid={id} {...(first ? { 'data-pad-default': true } : {})}>
+    <img src={icon(ico)} alt="" />
+    <span>
+      <b>{label}</b>
+      <small>{small}</small>
+    </span>
+  </button>
+);
+
 export function TacticsTitle({
   campaign,
   profile,
@@ -72,29 +96,6 @@ export function TacticsTitle({
   }, []);
   const n = campaign ? chapterOf(campaign) : 1,
     kept = !!campaign && completed(campaign);
-  const Item = ({
-    id,
-    icon: ico,
-    label,
-    note: small,
-    run,
-    first = false,
-  }: {
-    id: string;
-    icon: string;
-    label: string;
-    note: string;
-    run: () => void;
-    first?: boolean;
-  }) => (
-    <button type="button" onClick={run} data-testid={id} {...(first ? { 'data-pad-default': true } : {})}>
-      <img src={icon(ico)} alt="" />
-      <span>
-        <b>{label}</b>
-        <small>{small}</small>
-      </span>
-    </button>
-  );
   return (
     <main ref={root} className="tm tm-title" data-testid="tx-menu">
       <div className="tm-bg" aria-hidden="true" style={bg(art('story/key_title.webp'))} />
@@ -122,7 +123,7 @@ export function TacticsTitle({
                 {campaign && <small>{AREAS[campaign.area].name}</small>}
               </span>
               {campaign && (
-                <span className="party" aria-label="Your party">
+                <span role="img" className="party" aria-label="Your party">
                   {roster(campaign).map(h => (
                     <i key={h} className={h}>
                       <img src={portraitUrl(h, 0)} alt={h} />

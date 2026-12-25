@@ -343,6 +343,8 @@ test('a full boss battle by keyboard with no hooks, with two familiars merging',
         await page.keyboard.press('Escape');
         await page.keyboard.press('Escape');
         if (await page.getByTestId('tx-pausemenu').count()) await page.keyboard.press('Escape');
+        // the battle ignores keys for a moment after the pause menu closes
+        await page.waitForTimeout(220);
         await page.keyboard.press('1');
         await page.waitForTimeout(80);
         if (await page.getByTestId('tx-targets').count()) await page.keyboard.press('Enter');

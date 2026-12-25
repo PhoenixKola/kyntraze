@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { KX } from './kaiTex';
 import { kaiStyle } from './kaiStyle';
-import type { Facing } from '../../../assets/kaiAnimation';
+import type { Facing } from '../../../assets/kaiTiming';
 
 /** Stillfire incarnation, "tails" look: long translucent silver energy tails fanning from Kai's lower back that curl upward, ripple and trail his motion,
  *  plus two short flame horns at the crown. Each strand is three Phaser Ropes (glow, body, core) whose vertices are written here with a per-point width,
@@ -190,7 +190,7 @@ export function chain(
   T.tgt[0].y = y;
   for (let j = 1; j < N; j++) {
     const t = j / (N - 1);
-    a = base + curl * Math.pow(t, 1.25) + wave(j, t);
+    a = base + curl * t ** 1.25 + wave(j, t);
     x += Math.cos(a) * seg;
     y += Math.sin(a) * seg;
     T.tgt[j].x = x;

@@ -1,37 +1,18 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { startGameServer, type GameServer } from './gameServer';
 import { p04RunDir, report } from './p04-run';
 /* P04 M7: a private Arena room between two real browsers on a local server (never the official one): create, join by code, opposite teams with bots,
    "first to 3", ready and start, real keyboard play on both seats, a dropped link on the guest that resumes, goals, the final result on both screens
    (they must agree), and the room again afterwards. The server owns the match; the clients only send input. */
-const PORT = 2799;
-let server: ChildProcess | null = null;
+let PORT = 0,
+  server: GameServer | null = null;
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  server = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vite-node', 'src/server/main.ts'], {
-    env: { ...process.env, PORT: String(PORT) },
-    shell: process.platform === 'win32',
-    stdio: 'ignore',
-  });
-  for (let i = 0; i < 120; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${PORT}/arena/health`)).ok) return;
-    } catch {
-      /* not yet */
-    }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('local server did not start');
+  server = await startGameServer();
+  PORT = server.port;
 });
-test.afterAll(() => {
-  try {
-    if (process.platform === 'win32' && server?.pid) spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-    else server?.kill();
-  } catch {
-    /* gone */
-  }
-});
+test.afterAll(() => server?.stop());
 
 async function seat(browser: Browser, name: string, dir: string) {
   const ctx = await browser.newContext({

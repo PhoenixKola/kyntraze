@@ -516,7 +516,7 @@ describe('B22 modes: Boss Rush, Expedition, challenges, Vex trial', () => {
       st.player.hp = 1e9;
     });
     const wave = s.encounter.waves?.gauntlet;
-    expect(wave && wave.length).toBeGreaterThanOrEqual(3);
+    expect(wave?.length).toBeGreaterThanOrEqual(3);
     for (const e of s.enemies) if (wave!.includes(e.id)) e.hp = 0;
     run(sim, 0.2, idle, st => {
       st.player.hp = 1e9;

@@ -262,7 +262,7 @@ test('legends: reactive Techniques in real answer windows', async ({ browser }) 
       myCore: 9,
     });
     const b = await ourTurn(page, s => s.phase === 'block' && s.priority === 0, 30000).catch(() => null);
-    if (!b || b.phase !== 'block') {
+    if (b?.phase !== 'block') {
       log.push({ scenario: `protect ${shield}`, played: 'the computer did not attack' });
       continue;
     }

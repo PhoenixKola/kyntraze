@@ -57,7 +57,7 @@ async function client(port: number, name = 'Duelist', hello: object | null = {})
           'timeout; got ' +
             c.msgs
               .slice(-4)
-              .map(x => x.t + ((x as any).code ? ':' + (x as any).code : ''))
+              .map(x => x.t + ((x as any).code ? `:${(x as any).code}` : ''))
               .join(','),
         );
       await new Promise(r => setTimeout(r, 8));
@@ -240,7 +240,7 @@ describe('Legends online: transport and Rush coexistence', () => {
     const srv = await startServer({ port: 0, legends: { guessFails: 3, maxPerIp: 4 } });
     try {
       const c = await client(srv.port);
-      for (let i = 0; i < 3; i++) c.send({ t: 'join', code: 'ZZZZZ' + 'IO0'[i] }); // invalid shape: bad_message, not counted
+      for (let i = 0; i < 3; i++) c.send({ t: 'join', code: `ZZZZZ${'IO0'[i]}` }); // invalid shape: bad_message, not counted
       await c.wait(m => m.t === 'error');
       expect(c.msgs.filter(m => m.t === 'error').every(m => (m as any).code === 'bad_message')).toBe(true);
       for (let i = 0; i < 3; i++) c.send({ t: 'join', code: 'ABCDEF' });
@@ -294,7 +294,7 @@ describe('Legends online: schema', () => {
       expect(ok(bad as object), JSON.stringify(bad)).toBeNull();
     expect(parseClient('{"t":"intent","rid":"r","rev":1,"body":{"type":"pass"},"__proto__":{"x":1}}')).toBeNull();
     expect(parseClient('x'.repeat(9000))).toBeNull();
-    expect(parseClient('{"t":"hello","v":1,"name":"' + 'é'.repeat(5000) + '","hash":"00000000"}')).toBeNull();
+    expect(parseClient(`{"t":"hello","v":1,"name":"${'é'.repeat(5000)}","hash":"00000000"}`)).toBeNull();
     expect((ok({ t: 'hello', v: 1, name: '  ‮Evil\u0000Name  ', hash: h }) as any).name).toBe('EvilName');
   });
 });
@@ -327,7 +327,7 @@ describe('Legends online: lobby and decks', () => {
         await a
           .wait(() => a.msgs.length > before && a.msgs.slice(before).some(m => m.t === 'error' && (m as any).code === 'deck'), 3000)
           .catch(e => {
-            throw new Error(name + ': ' + e.message);
+            throw new Error(`${name}: ${e.message}`);
           });
       }
       a.send({ t: 'ready', ready: true });

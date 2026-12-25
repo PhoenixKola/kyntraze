@@ -1,10 +1,9 @@
+import { mmss, cssHex } from '../../core/format';
 import type { CSSProperties } from 'react';
 import type { LfHud, LfHudEvent } from '../../bridge/lfHud';
 import { ASSET_BASE } from '../assetBase';
 
 const icon = (k: string) => `${ASSET_BASE}art/fractures/ui/emblem_${k}.webp`;
-const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
-const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const SHAPE: Record<string, string> = { rift: '◎', shrine: '✦', cache: '◆', elite: '▲', relay: '⬢', echo: '✶' };
 const STATE: Record<string, string> = { idle: 'FOUND', active: 'ACTIVE', reward: 'CLAIM' };
 /** Living Fractures HUD: announcements, tracker cards, live boons and curses, off-screen direction hints and the shrine bargain preview. Non-modal and pointer-transparent: it never covers the fight or the ability bar. Colour is never the only cue (icon, shape glyph and text always accompany it). */
@@ -13,7 +12,7 @@ export function LivingHud({ lf }: { lf: LfHud }) {
   const shown = lf.events.filter(e => (e.st !== 'idle' || e.seen || e.kind !== 'cache') && e !== shrine).slice(0, 3);
   const hints = shown.filter(e => e.dist > 560).slice(0, 2);
   return (
-    <div className="lf-hud" data-testid="lf-hud" aria-label="Living Fractures">
+    <div role="group" className="lf-hud" data-testid="lf-hud" aria-label="Living Fractures">
       <div className="lf-toasts" aria-live="polite">
         {lf.toasts.slice(-2).map(t => (
           <div
@@ -42,7 +41,7 @@ export function LivingHud({ lf }: { lf: LfHud }) {
                   <span aria-hidden="true">{f.kind === 'boon' ? '▲' : '▼'}</span>
                   <b>{f.label}</b>
                   {f.scope && <em>{f.scope}</em>}
-                  <small>{clock(f.left)}</small>
+                  <small>{mmss(f.left)}</small>
                   <i style={{ width: `${Math.max(0, Math.min(100, (f.left / f.dur) * 100))}%` }} />
                 </li>
               ))}
@@ -58,7 +57,7 @@ export function LivingHud({ lf }: { lf: LfHud }) {
             key={e.id}
             className="lf-hint"
             data-testid="lf-hint"
-            style={{ left: `${x}%`, top: `${y}%`, '--r': `${e.ang}rad`, '--a': hex(e.accent) } as CSSProperties}
+            style={{ left: `${x}%`, top: `${y}%`, '--r': `${e.ang}rad`, '--a': cssHex(e.accent) } as CSSProperties}
           >
             <i />
             <span>
@@ -104,7 +103,7 @@ function Card({ e }: { e: LfHudEvent }) {
     <article
       className={`lf-card k-${e.kind} s-${e.st}`}
       data-testid={`lf-card-${e.kind}`}
-      style={{ '--a': hex(e.accent) } as CSSProperties}
+      style={{ '--a': cssHex(e.accent) } as CSSProperties}
     >
       <img src={icon(e.kind)} alt="" />
       <div>
@@ -115,7 +114,7 @@ function Card({ e }: { e: LfHudEvent }) {
           </b>
           <em>
             {STATE[e.st] ?? ''}
-            {e.left > 0 && e.st !== 'idle' ? ` · ${clock(e.left)}` : ''}
+            {e.left > 0 && e.st !== 'idle' ? ` · ${mmss(e.left)}` : ''}
           </em>
         </header>
         <p>{e.line}</p>
@@ -130,7 +129,7 @@ function Card({ e }: { e: LfHudEvent }) {
           </div>
         ) : null}
         {hp && e.kind === 'relay' && e.st === 'active' ? (
-          <div className="lf-bar" aria-label="Progress">
+          <div role="group" className="lf-bar" aria-label="Progress">
             <i style={{ width: `${Math.min(100, e.p * 100)}%` }} />
           </div>
         ) : null}

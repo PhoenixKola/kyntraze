@@ -23,12 +23,12 @@ export interface LegendsBundle {
   };
 }
 type Reg = { get(id: string): { name?: string; modes: Partial<Record<string, unknown>>; forms: readonly { stage: number }[] } | undefined };
-const own = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const own = (o: object, k: string) => Object.hasOwn(o, k);
 
 export function validateLegendsBundle(b: LegendsBundle, reg: Reg): string[] {
   const e: string[] = [],
     c = reg.get(b.hero);
-  if (!c || !c.modes.legends) return [`${b.hero}: not a Legends champion in the active registry`];
+  if (!c?.modes.legends) return [`${b.hero}: not a Legends champion in the active registry`];
   if (own(BASE, b.hero) || LEGENDS_HEROES.includes(b.hero as HeroId)) e.push(`${b.hero}: already registered`);
   const ids = new Set<string>();
   for (const x of [...b.cards, ...b.states]) {

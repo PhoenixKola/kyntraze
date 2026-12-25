@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { characters } from '../../characters/catalog';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HEROES, type HeroId } from '../../content/heroes';
@@ -134,8 +135,7 @@ interface Props {
 /** Fracture Nexus: the home hub between runs. Layered drifting sanctuary, a living rift gate that carries the selected runner into the arena, four hero shrines with the real animated sprites, a navigation rail, a synthesized ambience, and an attunement that grows with progression. Presentation over existing screens. */
 export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLabel = 'Back to the title' }: Props) {
   const root = useRef<HTMLElement | null>(null);
-  const reduced =
-    save.settings.reducedEffects || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const reduced = save.settings.reducedEffects || systemReducedMotion();
   const att = useMemo(() => attunement(save), [save]);
   const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null),
     [diving, setDiving] = useState(false);

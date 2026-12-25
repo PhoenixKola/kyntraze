@@ -2,7 +2,7 @@ import { CONTROLLER_LAYOUT } from '../../game/input/gamepadMap';
 /** Small connection indicator, clear of the HUD. Glyphs on the ability tiles and the hint bars carry the actual mapping. */
 export function ControllerBadge() {
   return (
-    <div className="pad-badge" data-testid="pad-badge" aria-label="Controller connected">
+    <div role="group" className="pad-badge" data-testid="pad-badge" aria-label="Controller connected">
       <span className="pad-dot" />
       <b>CONTROLLER</b>
     </div>

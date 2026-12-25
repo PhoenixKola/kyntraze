@@ -1,5 +1,5 @@
 /** Phaser half of the B23 hair rig: draws the current sheet frame into one small per-fighter canvas texture, warps only the head box (hairRig.warpHead) and points the sprite at it. The sprite keeps its origin, scale and filters; callers read `srcKey` / `srcFrame` for the real sheet identity (ghosts, QA). */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { HAIR_MIN, anchorOf, buildHairMask, hairBox, warpHead, type HairMask, type HairTable } from './hairRig';
 
 const SIZE = 208; // larger than the biggest hero frame (176 x 204)
@@ -84,7 +84,7 @@ export class HairLayer {
         o.set(c.data.subarray(i, i + bw * 4), i);
       }
       warpHead(c.data, o, c.w, c.h, a, c.mask, qx, qy, low, ramp);
-      if (this.lastName !== ck.split('#')[0] + '#' + frame || !this.lastSig.startsWith(ck + '|')) {
+      if (this.lastName !== `${ck.split('#')[0]}#${frame}` || !this.lastSig.startsWith(`${ck}|`)) {
         ctx.clearRect(0, 0, SIZE, SIZE);
         ctx.putImageData(new ImageData(new Uint8ClampedArray(c.data), c.w, c.h), 0, 0);
       }

@@ -6,7 +6,8 @@ import { COMET, DRAGON, CANNON } from '../content/cometheart';
 import type { Enemy, InputState } from '../sim/GameState';
 import { damageEnemy, damagePlayer } from '../sim/CombatSystem';
 import { migrateSave } from '../sim/SaveSystem';
-import { KAI_DIRS, KaiAnimator, parseKaiManifest, type AnimFrameInput, type KaiManifests } from '../assets/kaiAnimation';
+import { KAI_DIRS, KaiAnimator, parseKaiManifest, type KaiManifests } from '../assets/kaiAnimation';
+import type { AnimFrameInput } from '../assets/kaiTiming';
 import { castDuration } from '../sim/AbilitySystem';
 
 const DT = 1 / 60;

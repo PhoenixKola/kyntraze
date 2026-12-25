@@ -135,9 +135,9 @@ export const FAMILY_FX: Record<string, string> = { kai: 'kk/burst', ren: 'ren/rs
 export function registerLegendsView(hero: string, v: { kits: Record<string, Kit>; tint: number; family: string }) {
   for (const id of Object.keys(v.kits)) {
     if (!id.startsWith(`${hero}_`)) throw new Error(`Legends view "${hero}": kit "${id}" belongs to another hero`);
-    if (Object.prototype.hasOwnProperty.call(KITS, id)) throw new Error(`Legends view "${hero}": "${id}" already has a kit`);
+    if (Object.hasOwn(KITS, id)) throw new Error(`Legends view "${hero}": "${id}" already has a kit`);
   }
-  if (Object.prototype.hasOwnProperty.call(FAMILY_FX, hero)) throw new Error(`Legends view "${hero}" is already registered`);
+  if (Object.hasOwn(FAMILY_FX, hero)) throw new Error(`Legends view "${hero}" is already registered`);
   Object.assign(KITS, v.kits);
   (HERO_TINT as Record<string, number>)[hero] = v.tint;
   (ALLEGIANCE_TINT as Record<string, number>)[hero] = v.tint;

@@ -9,6 +9,9 @@ const mem = (init: Record<string, string> = {}): KV & { m: Map<string, string> }
     setItem: (k, v) => {
       m.set(k, v);
     },
+    removeItem: k => {
+      m.delete(k);
+    },
   };
 };
 const K = 'k';
@@ -75,6 +78,7 @@ describe('convergence profile', () => {
       setItem: () => {
         throw new Error('quota');
       },
+      removeItem: () => undefined,
     };
     expect(writeProfile(full, blankProfile(), K)).toBe(false);
   });

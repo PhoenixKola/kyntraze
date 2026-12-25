@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOG_CAP, MusicDirector, MUSIC_CUES, STINGERS, musicUrl } from '../game/audio/music';
-import { AbilityAudio, UI_SOUNDS, uiSoundUrl, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { AbilityAudio, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { UI_SOUNDS, uiSoundUrl } from '../game/audio/soundCatalog';
 import { migrateSave, DEFAULT_SETTINGS } from '../sim/SaveSystem';
 import { makeState } from '../sim/GameState';
 

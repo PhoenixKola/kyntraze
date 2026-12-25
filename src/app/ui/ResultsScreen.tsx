@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { victoryFrames, victoryPoseFor } from './victoryPose';
 import type { UiSnapshot } from '../../bridge/UiSnapshot';
@@ -11,7 +12,7 @@ import { HERO_BY_ID } from '../../content/heroes';
 import { LF_COPY } from '../../b31/fractures';
 import { JourneyTimeline } from './OdysseyUi';
 import { useScrollMore } from '../../ui/useScrollMore';
-import { runnerArt } from './Hud';
+import { runnerArt } from './HudParts';
 import '../results.css';
 /** B31A: a Fracture Chronicles mission result: chapter wording, first-clear reward, next chapter, map. */
 export interface ChronResult {
@@ -262,17 +263,18 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         </div>
         <footer className="rx-foot">
           {chronNext && (
-            <button className="rx-btn gold" onClick={chron!.onNext} data-testid="chron-next" data-pad-default>
+            <button type="button" className="rx-btn gold" onClick={chron!.onNext} data-testid="chron-next" data-pad-default>
               {chron!.nextLabel ?? 'Next chapter'}
             </button>
           )}
           {canEndless && (
-            <button className="rx-btn gold" onClick={onEndless} data-testid="continue-endless">
+            <button type="button" className="rx-btn gold" onClick={onEndless} data-testid="continue-endless">
               Continue in Endless
             </button>
           )}
           {online && (
             <button
+              type="button"
               className="rx-btn gold"
               onClick={online.onRematch}
               disabled={!online.partnerHere || online.mine}
@@ -291,12 +293,13 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
             </button>
           )}
           {online && (
-            <button className="rx-btn ghost" onClick={online.onLobby} data-testid="results-lobby">
+            <button type="button" className="rx-btn ghost" onClick={online.onLobby} data-testid="results-lobby">
               Online lobby
             </button>
           )}
           {!online && (
             <button
+              type="button"
               className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`}
               onClick={onRetry}
               data-pad-default={chronNext ? undefined : ''}
@@ -307,12 +310,12 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
             </button>
           )}
           {chron && (
-            <button className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map">
+            <button type="button" className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map">
               Chronicles
             </button>
           )}
           {!online && (
-            <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory">
+            <button type="button" className="rx-btn ghost" onClick={onProgress} data-testid="results-armory">
               Armory
               {rw && rw.balance > 0 && (
                 <span>
@@ -322,7 +325,7 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
               )}
             </button>
           )}
-          <button className="rx-btn ghost" onClick={onHome} data-testid="results-home" data-pad-cancel>
+          <button type="button" className="rx-btn ghost" onClick={onHome} data-testid="results-home" data-pad-cancel>
             Return to hub
           </button>
         </footer>
@@ -402,7 +405,7 @@ function DefeatPoseView({ hero, form, partner }: { hero: string; form: number; p
     };
   }, [hero, form]);
   useEffect(() => {
-    if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!st || systemReducedMotion()) return;
     let k = 0;
     const t = window.setInterval(() => {
       k = (k + 1) % st.n;

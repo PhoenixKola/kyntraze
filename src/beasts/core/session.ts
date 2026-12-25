@@ -1,7 +1,9 @@
 /** Glue between the Journal and the battle engine: new journeys, encounters, battle set-up and the result that flows back (xp, coins, bond, binding, flags). Pure. */
 import type { Creature, ZoneId } from './types';
 import { SPECIES_BY_ID, STARTERS, SPECIES } from '../content/species';
-import { OPPONENTS, QUESTS, MILESTONES, opponentCreature, wildTable, type Opponent } from '../content/campaign';
+import { wildTable } from '../content/campaign';
+import { QUESTS, MILESTONES } from '../content/quests';
+import { OPPONENTS, opponentCreature, type Opponent } from '../content/opponents';
 import { defaultRules, fighterFromCreature, newBattle, type BattleState, type Fighter, type Rules } from './battle';
 import {
   addBond,

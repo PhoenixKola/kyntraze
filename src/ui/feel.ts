@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../core/format';
 import { useEffect } from 'react';
 
 /** The shared feel of every menu, installed once: buttons give under a press and spring back, a primary press leaves a ring, a replaced screen dissolves over the next one, and native tooltips become themed ones. Presentation only: no state, no layout, nothing a click has to wait for. */
@@ -6,9 +7,7 @@ const PRESSABLE = 'button, [role="button"], [role="tab"], a[href], summary',
 const SPRING = 'cubic-bezier(.3, 1.7, .5, 1)',
   OUT = 'cubic-bezier(.2, .8, .2, 1)';
 /** Calm mode: the shared setting (App puts data-calm on its root), the open game's own setting, or the system's. */
-export const still = () =>
-  document.querySelector('.app[data-calm], body[data-calm]') !== null ||
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+export const still = () => document.querySelector('.app[data-calm], body[data-calm]') !== null || systemReducedMotion();
 /** A game's own reduced-motion setting also calms the shared feel while that game is open. */
 export function useCalm(on: boolean) {
   useEffect(() => {

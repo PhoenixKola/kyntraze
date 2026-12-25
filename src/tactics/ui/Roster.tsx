@@ -92,6 +92,7 @@ export function Roster({
               <b>{HEROES[id].name}</b>
               <small>{leader === id ? 'Leader' : `Lv ${levelOf(profile, id)}`}</small>
               <i
+                role="img"
                 className={s.ko ? 'ko' : ''}
                 style={{ '--p': s.ko ? 0 : Math.max(0.02, s.hp) } as CSSProperties}
                 aria-label={s.ko ? 'Down' : `${Math.max(1, pct(s.hp))}% health`}

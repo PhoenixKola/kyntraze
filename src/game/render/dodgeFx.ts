@@ -2,7 +2,8 @@
  *  Dodge: an afterimage where the hit would have landed, a slip streak and a ring. Armed counter (every hero): a ground ring that runs out with the window.
  *  Ren: a full-circle cleave. Sora: a star bloom behind the volley. Vex: a rift seam that cuts twice. Astra: a closing well, then its collapse. */
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { COUNTER } from '../../content/counters';
 import { PDODGE } from '../../sim/perfectDodge';
 import { animFolder } from '../../characters/resolve';

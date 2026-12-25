@@ -1,7 +1,7 @@
 /** The Oathkeeper: a rival guardian. Slash combos, reflect stances whose fair tell separates a real strike (it shows a lane) from a feint (it only shows a ring), blade waves, and (phase two) a mirror step. An honest dodge through its strike (dash i-frames, or Vex's parry) exposes it. */
 import { blocked, slideMove } from '../CollisionSystem';
 import { RULES } from '../../core/Rules';
-import { Behavior, cone, ev, ex, gOf, lane, shot, sigil } from './kit';
+import { type Behavior, cone, ev, ex, gOf, lane, shot, sigil } from './kit';
 
 export const oathkeeper: Behavior = {
   phases: 2,

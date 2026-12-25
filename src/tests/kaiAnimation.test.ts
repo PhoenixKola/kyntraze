@@ -3,22 +3,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GameBridge } from '../bridge/GameBridge';
 import { baseMods } from '../content/upgrades';
+import { KAI_F1_CLIPS, KAI_CLIPS, KAI_DIRS, KaiAnimator, clipFrame, parseKaiManifest, type KaiManifests } from '../assets/kaiAnimation';
 import {
   DEATH_RESULTS_HOLD_SECONDS,
   FORM_REVERT_SECONDS,
-  KAI_F1_CLIPS,
-  KAI_CLIPS,
-  KAI_DIRS,
-  KaiAnimator,
-  clipFrame,
   SIM_DASH_SECONDS,
   facingFromInput,
   facingFromVector,
-  parseKaiManifest,
   type AnimFrameInput,
   type Facing,
-  type KaiManifests,
-} from '../assets/kaiAnimation';
+} from '../assets/kaiTiming';
 
 const pub = (...p: string[]) => join(__dirname, '..', '..', 'public', 'art', 'kai', ...p);
 const manifests = Object.fromEntries(

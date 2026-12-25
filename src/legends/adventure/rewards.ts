@@ -3,7 +3,8 @@ import { CARDS } from '../content/cards';
 import { cap } from '../collection/economy';
 import type { HeroId } from '../core/types';
 import type { LegendsSave } from '../save/save';
-import { RUN, bossById } from './data';
+import { RUN } from './data';
+import { bossById } from './encounters';
 import { summary, type Run } from './run';
 import { BADGES, type AdvProfile } from './store';
 

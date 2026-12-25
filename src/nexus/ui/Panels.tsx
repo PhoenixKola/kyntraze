@@ -1,11 +1,12 @@
 /** Living Nexus overlays: launch panel, world map, avatar showcase, dialogue and hub pause. Each is a focus-trapped dialog (Escape / B closes), semantic buttons, and keeps readable states without relying on colour. */
+import { crestPath, activeRegistry } from '../../characters/resolve';
+import { systemReducedMotion } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
-import { activeRegistry } from '../../characters/resolve';
 import { SPACES } from '../content';
 import { HERO_SPEAKERS, type Speaker } from '../dialogue';
 import { GAMES, type GameDef, type GameId, type SpaceId } from '../registry';
-import { type AvatarId, type NexusPrefs } from '../save/profile';
+import type { AvatarId, NexusPrefs } from '../save/profile';
 import type { DistrictStatus } from '../status';
 import { drawClip, formCount, loadHero, type HeroSet } from '../render/sprites';
 import { CompassMark, Glyph } from './glyphs';
@@ -109,7 +110,7 @@ export const Switch = ({
       <b>{label}</b>
       {hint && <small>{hint}</small>}
     </span>
-    <input type="checkbox" role="switch" checked={on} onChange={e => onChange(e.target.checked)} data-testid={testId} />
+    <input type="checkbox" role="switch" checked={on} aria-checked={on} onChange={e => onChange(e.target.checked)} data-testid={testId} />
     <i aria-hidden="true" />
   </label>
 );
@@ -358,14 +359,7 @@ export function WorldMap({
                 <span className="nxm-tag">{SPACES[id].name}</span>
                 {here === id && (
                   <span className="nxm-here">
-                    <img
-                      src={`${ASSET_BASE}ui/heroes/${avatar}-crest-base.webp`}
-                      alt=""
-                      draggable={false}
-                      onError={e => {
-                        (e.currentTarget as HTMLImageElement).style.display = 'none';
-                      }}
-                    />
+                    <img src={`${ASSET_BASE}${crestPath(avatar)}`} alt="" draggable={false} />
                     <b>You are here</b>
                   </span>
                 )}
@@ -432,7 +426,7 @@ function HeroPreview({ hero, form, size = 150 }: { hero: AvatarId; form: number;
     void loadHero(hero, form).then(s => {
       if (!dead) set = s;
     });
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    const reduced = systemReducedMotion(),
       t0 = performance.now();
     const loop = (now: number) => {
       g.clearRect(0, 0, c.width, c.height);
@@ -677,7 +671,7 @@ export function DialogueBox({
     done = shown >= text.length;
   useEffect(() => {
     setShown(0);
-    if (speed === 'fast' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (speed === 'fast' || systemReducedMotion()) {
       setShown(text.length);
       return;
     }
@@ -756,7 +750,7 @@ export function DialogueBox({
         </div>
         <div className="nxd-act">
           {lines.length > 1 && (
-            <span className="nxd-count" aria-label={`Line ${i + 1} of ${lines.length}`} data-testid="dialogue-count">
+            <span role="img" className="nxd-count" aria-label={`Line ${i + 1} of ${lines.length}`} data-testid="dialogue-count">
               {lines.map((_, k) => (
                 <i key={k} className={k === i ? 'on' : k < i ? 'seen' : ''} />
               ))}

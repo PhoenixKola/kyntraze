@@ -122,9 +122,9 @@ export class Cinema {
               .setBlendMode(Phaser.BlendModes.ADD)
               .setDepth(86)
               .setScale(0.7);
-          this.sc.fade(p, { x: from.x, y: from.y, scale: 0.15, alpha: { from: 1, to: 0.4 } }, 420 + (i % 4) * 50);
+          this.sc.fx.fade(p, { x: from.x, y: from.y, scale: 0.15, alpha: { from: 1, to: 0.4 } }, 420 + (i % 4) * 50);
         }
-        this.sc.ring(from, tint, 190, 190);
+        this.sc.fx.ring(from, tint, 190, 190);
         await this.sc.wait(440);
       } else if (move === 'flare') {
         lgCue(show.cue);
@@ -137,7 +137,7 @@ export class Cinema {
             g.lineStyle(k % 2 ? 3 : 6, tint, 0.95).lineBetween(0, 0, Math.cos(a) * len, Math.sin(a) * len);
           }
           g.setScale(0.3);
-          this.sc.fade(g, { scale: 1.25, alpha: 0, angle: 35 }, 520);
+          this.sc.fx.fade(g, { scale: 1.25, alpha: 0, angle: 35 }, 520);
         }
         this.sc.shake(0.012, 300);
         await this.sc.wait(280);
@@ -155,9 +155,9 @@ export class Cinema {
               .setDepth(88)
               .setBlendMode(Phaser.BlendModes.ADD);
             g.setDisplaySize(w, at.y + 40);
-            this.sc.fade(g, { alpha: 0, scaleX: g.scaleX * 0.4 }, 460);
+            this.sc.fx.fade(g, { alpha: 0, scaleX: g.scaleX * 0.4 }, 460);
           }
-          this.sc.burst({ x: at.x, y: at.y + 40 }, tint, 12, 70);
+          this.sc.fx.burst({ x: at.x, y: at.y + 40 }, tint, 12, 70);
           if (i < spots.length - 1) await this.sc.wait(110);
         }
         this.sc.shake(0.01, 260);
@@ -171,7 +171,7 @@ export class Cinema {
             g = this.sc.add.graphics().setPosition(at.x, at.y).setDepth(89).setBlendMode(Phaser.BlendModes.ADD);
           g.lineStyle(18, tint, 0.45).lineBetween(-half, tilt, half, -tilt).lineStyle(6, 0xffffff, 1).lineBetween(-half, tilt, half, -tilt);
           g.setScale(0.05, 1);
-          void this.sc.tw(g, { scaleX: 1 }, 150, 'Cubic.easeOut').then(() => this.sc.fade(g, { alpha: 0, scaleY: 2.6 }, 380));
+          void this.sc.tw(g, { scaleX: 1 }, 150, 'Cubic.easeOut').then(() => this.sc.fx.fade(g, { alpha: 0, scaleY: 2.6 }, 380));
         }
         await this.sc.wait(230);
         this.sc.shake(0.012, 260);
@@ -187,12 +187,12 @@ export class Cinema {
                 .setBlendMode(Phaser.BlendModes.ADD)
                 .setDepth(87)
                 .setScale(1.3);
-            this.sc.fade(p, { x: at.x, y: at.y, scale: 0.3, alpha: { from: 1, to: 0.5 } }, 460);
+            this.sc.fx.fade(p, { x: at.x, y: at.y, scale: 0.3, alpha: { from: 1, to: 0.5 } }, 460);
           }
         await this.sc.wait(450);
         for (const at of spots) {
-          this.sc.ring(at, tint, 170, 170);
-          this.sc.burst(at, tint, 16, 80);
+          this.sc.fx.ring(at, tint, 170, 170);
+          this.sc.fx.burst(at, tint, 16, 80);
         }
         lgCue(show.cue);
         await this.sc.wait(200);
@@ -204,7 +204,7 @@ export class Cinema {
             .setStrokeStyle(5, tint, 0.9)
             .setDepth(86)
             .setBlendMode(Phaser.BlendModes.ADD);
-          this.sc.fade(well, { scaleX: 0.12, scaleY: 0.12, alpha: { from: 1, to: 0.2 } }, 520);
+          this.sc.fx.fade(well, { scaleX: 0.12, scaleY: 0.12, alpha: { from: 1, to: 0.2 } }, 520);
           for (let i = 0; i < (this.calm ? 5 : 14); i++) {
             const a = (i / 14) * Math.PI * 2,
               r = 120 + (i % 3) * 30,
@@ -240,15 +240,15 @@ export class Cinema {
         await this.sc.wait(480);
         lgCue(show.cue);
         for (const at of spots) {
-          this.sc.bloom(at, tint, 260, 420, 0.45);
-          this.sc.ring(at, 0xfff2c8, 90, 90);
+          this.sc.fx.bloom(at, tint, 260, 420, 0.45);
+          this.sc.fx.ring(at, 0xfff2c8, 90, 90);
           const crush = this.sc.add
             .ellipse(at.x, at.y + 50, 40, 16)
             .setStrokeStyle(6, tint, 1)
             .setDepth(60)
             .setBlendMode(Phaser.BlendModes.ADD);
-          this.sc.fade(crush, { scaleX: 6, scaleY: 6, alpha: 0 }, 520);
-          this.sc.burst({ x: at.x, y: at.y + 30 }, tint, 14, 90);
+          this.sc.fx.fade(crush, { scaleX: 6, scaleY: 6, alpha: 0 }, 520);
+          this.sc.fx.burst({ x: at.x, y: at.y + 30 }, tint, 14, 90);
         }
         this.sc.shake(0.009, 260);
         await this.sc.wait(260);
@@ -262,7 +262,7 @@ export class Cinema {
                 .setDepth(86)
                 .setBlendMode(Phaser.BlendModes.ADD)
                 .setScale(1, 0.1);
-            this.sc.fade(g, { y: at.y - 30 - (k % 3) * 26, scaleY: 1.7, alpha: 0 }, 420 + k * 22);
+            this.sc.fx.fade(g, { y: at.y - 30 - (k % 3) * 26, scaleY: 1.7, alpha: 0 }, 420 + k * 22);
           }
           if (i < spots.length - 1) await this.sc.wait(80);
         }
@@ -281,7 +281,7 @@ export class Cinema {
           .triangle(at.x, at.y, 0, 14, 6, 0, 12, 18, tint, 0.95)
           .setDepth(89)
           .setAngle(i * 47);
-      this.sc.fade(
+      this.sc.fx.fade(
         s,
         { x: at.x + Math.cos(a) * (70 + (i % 3) * 26), y: at.y + Math.sin(a) * (54 + (i % 4) * 18) + 20, angle: i * 47 + 220, alpha: 0 },
         520,
@@ -328,7 +328,7 @@ export class Cinema {
             c.setPosition(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * 70)
               .setAngle(e * (side ? 200 : 340))
               .setScale(base * (1 + Math.sin(Math.PI * e) * 0.18));
-            if (!this.sc.skipping && Math.random() < 0.7) this.sc.rising({ x: c.x, y: c.y }, tone, 3);
+            if (!this.sc.skipping && Math.random() < 0.7) this.sc.fx.rising({ x: c.x, y: c.y }, tone, 3);
           },
         },
         480,
@@ -339,8 +339,8 @@ export class Cinema {
     } else await this.sc.wait(260);
     if (burned) {
       lgCue('burn');
-      this.sc.rising(to, 0xff6a2a, 20);
-      this.sc.number(to, 'BURNED', '#ff9a5a', 28);
+      this.sc.fx.rising(to, 0xff6a2a, 20);
+      this.sc.fx.number(to, 'BURNED', '#ff9a5a', 28);
       await this.sc.wait(360);
     }
   }
@@ -362,18 +362,18 @@ export class Cinema {
     for (const side of (winner === null ? [0, 1] : [winner === 0 ? 1 : 0]) as Side[]) {
       const at = coreHit(side);
       this.shards(at, side === 0 ? 0xffb84a : 0x8f7bff, 22);
-      this.sc.ring(at, 0xffffff, 220, 220);
-      this.sc.burst(at, 0xff5a3a, 26, 130);
+      this.sc.fx.ring(at, 0xffffff, 220, 220);
+      this.sc.fx.burst(at, 0xff5a3a, 26, 130);
     }
     this.sc.shake(0.014, 520);
     await this.sc.wait(420);
     if (winner !== null)
       for (const a of actors)
         if (a.side === winner && !a.dead) {
-          this.sc.rising(a.foot, 0xffe08a, 18);
-          this.sc.cheer(a);
+          this.sc.fx.rising(a.foot, 0xffe08a, 18);
+          this.sc.motion.cheer(a);
         }
-    this.sc.banner(
+    this.sc.forms.banner(
       winner === null ? 'Draw' : winner === 0 ? 'Victory' : 'Defeat',
       winner === 0 ? 'THE ENEMY CORE IS BROKEN' : '',
       winner === 1 ? 0xff5a4a : 0xffc04a,
@@ -386,7 +386,7 @@ export class Cinema {
           .setBlendMode(Phaser.BlendModes.ADD)
           .setDepth(94)
           .setScale(0.6);
-        this.sc.fade(p, { y: 80 + ((i * 53) % 300), alpha: 0 }, 1100 + (i % 5) * 150);
+        this.sc.fx.fade(p, { y: 80 + ((i * 53) % 300), alpha: 0 }, 1100 + (i % 5) * 150);
       }
     await this.sc.wait(1300);
   }

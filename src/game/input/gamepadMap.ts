@@ -143,7 +143,7 @@ export class PadTracker {
     const pads = this.getPads();
     for (let i = 0; i < pads.length; i++) {
       const p = pads[i];
-      if (p && p.connected) {
+      if (p?.connected) {
         if (p.mapping === 'standard') return p;
         any ??= p;
       }

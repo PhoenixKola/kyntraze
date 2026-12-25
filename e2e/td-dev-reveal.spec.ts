@@ -6,7 +6,7 @@ import { shotDir, report } from './td-run';
    are set before each press so the first / repeat variant is the one under test; the commit, freeze and timings are the sim's own. Frames follow the sim's cinema clock. */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 type Q = { __KYNT_QA__: { heroScreen: () => { x: number; y: number } } };
 async function boot(page: Page) {
   await page.goto('/?qa=1&unlock=all&seed=22&arena=gloam');

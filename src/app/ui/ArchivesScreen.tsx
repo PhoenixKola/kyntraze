@@ -1,3 +1,5 @@
+import { heroFace, heroPainting } from '../../presentation/forms/heroArt';
+import { capital } from '../../core/format';
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { SaveV1 } from '../../sim/SaveSystem';
 import { MILESTONES, FORM_KEYS, FORM_INFO, ULTIMATES } from '../../b22/mastery';
@@ -14,9 +16,8 @@ import { blankB22, equipAura, equipB22Crest, equipOutfit, outfitUnlocked, type B
 import { AURA_DETAIL, CONTOUR_FORM } from '../../presentation/rush/edgePalette';
 import { ASSET_BASE } from '../assetBase';
 import { ARENAS } from '../../content/arenas';
-import { branchArt, legendArt, outfitArt, relicArt, ultArt } from '../../b22/artIcons';
+import { branchArt, legendArt, outfitArt, relicArt, ultIcon } from '../../b22/artIcons';
 import { Frame, nice } from './b29/Kit';
-import { heroPainting } from '../../presentation/forms/heroArt';
 import { FORMS, formIdOf } from '../../presentation/forms/forms';
 import { chronicleArt } from './ChroniclesScreen';
 import '../archives.css';
@@ -39,7 +40,6 @@ const hide = (e: React.SyntheticEvent<HTMLImageElement>) => {
   e.currentTarget.style.display = 'none';
 };
 const Ic = ({ n }: { n: string }) => <img src={`${ASSET_BASE}art/b22/${n}.png`} alt="" draggable={false} onError={hide} />;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const stageOf = (f: (typeof FORM_KEYS)[number]) => FORM_KEYS.filter(k => FORM_INFO[k].hero === FORM_INFO[f].hero).indexOf(f) + 1;
 
 type Tab = 'story' | 'chronicles' | 'mastery' | 'cosmetics' | 'codex' | 'records' | 'boards';
@@ -160,7 +160,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                       <b>{FORM_INFO[f].name}</b>
                       <small>{nice(FORM_INFO[f].hero)}</small>
                     </span>
-                    <i aria-label={`${formDone(f)} of 3`}>
+                    <i role="img" aria-label={`${formDone(f)} of 3`}>
                       {[0, 1, 2].map(n => (
                         <u key={n} className={n < formDone(f) ? 'on' : ''} />
                       ))}
@@ -181,7 +181,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                   <li key={m.id} className={b22.mastery[m.id] ? 'done' : ''} data-testid={`ms-${m.id}`}>
                     <i aria-hidden="true">{b22.mastery[m.id] ? '✓' : i + 1}</i>
                     <div>
-                      <small>{cap(m.tier)}</small>
+                      <small>{capital(m.tier)}</small>
                       <b>{m.name}</b>
                       <p>{m.blurb}</p>
                       <em>
@@ -211,7 +211,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                       <small>{nice(o.hero)}</small>
                       <b>{o.name}</b>
                       <p>{o.blurb}</p>
-                      {!ok && <em>{cap(describeUnlock(o.unlock))}</em>}
+                      {!ok && <em>{capital(describeUnlock(o.unlock))}</em>}
                       <span className="lib-dye" aria-hidden="true">
                         {[o.palette.primary, o.palette.secondary, o.palette.glow].map(c => (
                           <i key={c} style={{ background: c }} />
@@ -438,11 +438,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                     entry(
                       u.id,
                       true,
-                      u.hero === 'astra' ? (
-                        <img src={`${ASSET_BASE}ui/crests/crest_singularity_empress_s.png`} alt="" draggable={false} />
-                      ) : (
-                        <Ic n={ultArt(u.hero)} />
-                      ),
+                      <img src={`${ASSET_BASE}${ultIcon(u.hero)}`} alt="" draggable={false} onError={hide} />,
                       u.name,
                       nice(u.hero),
                       u.blurb,
@@ -455,13 +451,7 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                       true,
                       <span className="lib-pair">
                         {p.heroes.map(h => (
-                          <img
-                            key={h}
-                            src={h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`}
-                            alt=""
-                            draggable={false}
-                            onError={hide}
-                          />
+                          <img key={h} src={heroFace(h)} alt="" draggable={false} onError={hide} />
                         ))}
                       </span>,
                       p.name,
@@ -514,19 +504,10 @@ export function ArchivesScreen({ save, onBack, onSave }: Props) {
                       return (
                         <tr key={k}>
                           <td className="face">
-                            <img
-                              src={
-                                hero === 'kai'
-                                  ? `${ASSET_BASE}ui/kai-portrait-base.png`
-                                  : `${ASSET_BASE}ui/heroes/${hero}-portrait-base.webp`
-                              }
-                              alt=""
-                              draggable={false}
-                              onError={hide}
-                            />
+                            <img src={heroFace(hero)} alt="" draggable={false} onError={hide} />
                           </td>
                           <td className="run">
-                            <b>{MODE_TITLE[mode] ?? cap(mode.replace(/_/g, ' '))}</b>
+                            <b>{MODE_TITLE[mode] ?? capital(mode.replace(/_/g, ' '))}</b>
                             <small>
                               {nice(hero)}
                               {party === '2' ? ' in co-op' : ''} · {(ARENAS as Record<string, { name: string }>)[arena]?.name ?? arena}

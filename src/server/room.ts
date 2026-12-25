@@ -5,7 +5,7 @@ import { Simulation } from '../sim/Simulation';
 import { NO_CONFIG } from '../sim/RunConfig';
 import type { RunPlan } from '../b22/plan';
 import { endLiving } from '../sim/LivingFractures';
-import { type ArenaId } from '../content/arenas';
+import type { ArenaId } from '../content/arenas';
 import type { HeroId } from '../content/heroes';
 import type { InputState } from '../sim/GameState';
 import { toSnapshot } from '../net/snapshot';

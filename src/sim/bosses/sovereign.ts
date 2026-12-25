@@ -3,7 +3,7 @@
  * Nobody can stand inside any part (push-out), and the once-per-fight Collapse Pulse leaves guaranteed safe wedges. */
 import { addEnemy } from '../EntityRegistry';
 import type { Enemy, GameState } from '../GameState';
-import { Behavior, circle, clearOwn, ev, ex, lane, pushOut, ring, shot, sigil, cone } from './kit';
+import { type Behavior, circle, clearOwn, ev, ex, lane, pushOut, ring, shot, sigil, cone } from './kit';
 
 export const sovParts = (s: GameState, core: Enemy, role?: string) =>
   s.enemies.filter(p => p.part?.of === core.id && p.hp > 0 && (!role || p.part.role === role));

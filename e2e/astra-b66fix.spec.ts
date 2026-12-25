@@ -29,7 +29,7 @@ const st = (page: Page) =>
     };
   });
 const patch = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 test('Astra fixes in the real scene', async ({ page }) => {
   test.setTimeout(240000);
   const errs: string[] = [];

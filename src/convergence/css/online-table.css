@@ -1,0 +1,348 @@
+/* B60: online connect and lobby screens, the home online card, and the online additions to the match screen. Scoped under .cv-*; tokens come from convergence.css. */
+.cv-online {
+  --cu: min(calc(100vw / 1920), calc(100vh / 1080));
+  --ink: #0b0813;
+  --ink2: #130e20;
+  --ink3: #1c1530;
+  --brass: #c99a4a;
+  --brass-hi: #ffe3a0;
+  --violet: #b48cff;
+  --teal: #4ee0c9;
+  --ember: #ff8a5c;
+  --text: #f1eadb;
+  --mute: #a99fbd;
+  --gold: #ffd98a;
+  --bad: #ff8a7a;
+  --serif: var(--kz-font-title);
+  --sans: var(--kz-font);
+  font-family: var(--sans);
+  color: var(--text);
+  font-size: max(13px, calc(15 * var(--cu)));
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+  background: var(--ink);
+  z-index: 5;
+  scrollbar-width: thin;
+}
+.cv-online * {
+  box-sizing: border-box;
+}
+.cv-online h1 {
+  margin: 0;
+  font: 400 max(24px, calc(44 * var(--cu))) / 1.05 var(--serif);
+  letter-spacing: 0.12em;
+  color: #efe6d4;
+  text-shadow: 0 4px 30px #000;
+}
+.cv-online h2 {
+  margin: 0;
+  font: 700 max(10px, 0.8em) var(--sans);
+  letter-spacing: 0.26em;
+  color: var(--brass);
+}
+/* ---- connect */
+.cv-spin {
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 50%;
+  border: 3px solid #ffffff22;
+  border-top-color: var(--gold);
+  animation: cv-spin 1s linear infinite;
+  flex: none;
+}
+@keyframes cv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv-spin {
+    animation-duration: 3s;
+  }
+}
+/* ---- lobby: eight chairs placed on the eight podiums of the chamber art */
+/* ---- home online card */
+.cv-tile.online {
+  grid-column: 1 / 3;
+  border-top-color: var(--teal);
+  background-position: center 38%;
+}
+.cv-tile.online .t {
+  grid-template-columns: 1fr;
+  padding-block: max(8px, calc(14 * var(--cu)));
+}
+.cv-tile.online small {
+  color: var(--teal);
+}
+.cv-tile.online b {
+  font-size: max(18px, calc(30 * var(--cu)));
+}
+.cv-tile.online .shade {
+  background:
+    linear-gradient(90deg, #05030cf2 0%, #05030cc0 42%, #05030c44 78%, transparent), linear-gradient(0deg, #05030c99, transparent 60%);
+}
+@media (max-height: 640px) {
+  .cv-tile.online .t > span:not(:first-child) {
+    display: none;
+  }
+  .cv-tile.online em {
+    display: none;
+  }
+}
+/* ---- online match additions */
+.cv-ol-banner {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  max-width: min(760px, calc(100vw - 24px));
+  padding: 0.5em 1em;
+  background: #1c1530f2;
+  border: 1px solid var(--gold);
+  border-top-width: 2px;
+  color: var(--text);
+  font: 600 max(12px, calc(14 * var(--cu))) / 1.35 var(--sans);
+  box-shadow: 0 6px 24px #000a;
+  pointer-events: none;
+}
+.cv-ol-banner b {
+  color: var(--gold);
+}
+.cv-ol-banner.warn {
+  border-color: var(--bad);
+}
+.cv-ol-banner.warn b {
+  color: var(--bad);
+}
+.cv-ol-banner .cv-spin {
+  width: 1.2em;
+  height: 1.2em;
+  border-width: 2px;
+}
+.cv-nextin {
+  font: 800 max(10px, 0.85em) var(--sans);
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  padding: 0.5em 1em;
+  border: 1px solid #ffd98a55;
+  background: #1c1530cc;
+  white-space: nowrap;
+}
+.cv-ol-joining {
+  display: grid;
+  place-items: center;
+  font: 700 1.1em var(--serif);
+  letter-spacing: 0.16em;
+  color: var(--gold);
+}
+/* standings: the health bar becomes a hairline under the row so the conductor name gets the width */
+/* P05 M6 (D17): on short screens the home keeps every tile's text inside its tile: one-line title, the three tables side by side, online beneath, descriptions trimmed */
+@media (max-height: 520px) {
+  .cv-tile.play {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .cv-tile.practice {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .cv-tile.academy {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .cv-tile.online {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .cv-tile .t {
+    padding: 10px 12px;
+  }
+  .cv-tile.online .t {
+    padding-block: 6px;
+    gap: 0;
+  }
+  .cv-tile .t > span:not(:first-child),
+  .cv-tile em {
+    display: none;
+  }
+  .cv-tile b {
+    font-size: max(16px, calc(30 * var(--cu)));
+  }
+  .cv-tile.play b {
+    font-size: max(20px, calc(44 * var(--cu)));
+  }
+}
+@media (max-height: 420px) {
+  .cv-tile.play b {
+    white-space: nowrap;
+    font-size: max(18px, calc(40 * var(--cu)));
+  }
+}
+/* P05 M6: the compendium lists the whole roster, so rows keep a real height and the column scrolls instead of squashing 34 names into one track */
+/* B61 polish: premium HUD, economy dock, sell button, result card, options, records, data and practice lab */
+/* ---- HUD */
+.cv-top {
+  background: linear-gradient(180deg, #0a0616f2 0%, #0a0616cc 70%, #0a061600 100%);
+  border-bottom: 1px solid #c99a4a55;
+  box-shadow: 0 6px 24px #0008;
+}
+.cv-top::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe3a0aa, transparent);
+  pointer-events: none;
+}
+.cv-seat {
+  gap: 0.7em;
+  padding: 0.3em 0.9em 0.3em 0.5em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b1430e6, #0d0919e6);
+  border: 1px solid #ffffff22;
+  box-shadow: inset 0 1px 0 #ffffff14;
+}
+.cv-seat .cv-bar {
+  display: block;
+  width: max(70px, calc(150 * var(--cu)));
+  height: 0.62em;
+  border-radius: 99px;
+  background: #05030c;
+  border: 1px solid #ffffff22;
+  overflow: hidden;
+}
+.cv-seat .cv-bar u {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  box-shadow: 0 0 10px #4ee0c999;
+}
+.cv-seat b {
+  font: 800 1.35em var(--serif);
+  color: var(--text);
+}
+.cv-seat.you .cv-bar u {
+  background: linear-gradient(90deg, #1f9d94, #6fe7d6);
+}
+.cv-phase {
+  padding: 0.45em 2em;
+  background: linear-gradient(180deg, #2a1f47f2, #120c24f2);
+  border: 1px solid #ffe3a0aa;
+  box-shadow:
+    0 0 22px #c99a4a33,
+    inset 0 1px 0 #ffffff1f;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 18px 100%);
+  gap: 1em;
+}
+.cv-phase small {
+  color: #c9bfdd;
+}
+.cv-phase strong {
+  font-size: 1.3em;
+  letter-spacing: 0.26em;
+  text-shadow: 0 0 14px currentColor;
+}
+.cv-phase .cv-clock {
+  font: 800 1.15em var(--serif);
+  color: var(--text);
+  padding: 0.1em 0.7em;
+  border-radius: 99px;
+  background: #05030c99;
+  border: 1px solid #ffffff2a;
+  min-width: 3.2em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cv-phase .cv-clock[data-low="1"] {
+  color: #ff8a7a;
+  border-color: #ff8a7a88;
+  animation: cv-pulse-low 1s ease-in-out infinite;
+}
+@keyframes cv-pulse-low {
+  50% {
+    box-shadow: 0 0 14px #ff8a7a88;
+  }
+}
+.cv-next {
+  padding: 0.3em 1em 0.3em 0.5em;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b1430e6, #0d0919e6);
+  border: 1px solid #ffffff22;
+}
+.cv-top .cv-pause,
+.cv-top .cv-back {
+  border-radius: 999px;
+  border: 1px solid #ffffff2a;
+  background: #14102299;
+  color: var(--text);
+}
+.cv-top .cv-pause:hover,
+.cv-top .cv-back:hover {
+  border-color: var(--brass);
+}
+/* ---- economy dock: Train / Reroll / Lock as tidy tiles */
+/* ---- bench: selection never overlaps neighbours */
+/* ---- sell button */
+.cv-row .cv-sellbtn,
+.cv-sellbtn {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 0.8em;
+  padding: 0.55em 1em;
+  border-radius: 8px;
+  border: 1px solid #ff8a7a66;
+  background: linear-gradient(180deg, #3a1a26, #220f18);
+  color: #ffd7cf;
+}
+.cv-sellbtn:hover {
+  border-color: #ff8a7a;
+  background: linear-gradient(180deg, #4a2230, #2a1220);
+}
+.cv-sellbtn span {
+  letter-spacing: 0.16em;
+  font-size: max(10px, 0.85em);
+}
+.cv-sellbtn b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font: 800 1.05em var(--serif);
+  color: var(--gold);
+  padding: 0.05em 0.7em 0.05em 0.4em;
+  border-radius: 99px;
+  background: #05030c99;
+}
+.cv-sellbtn .cv-ico {
+  width: 1.2em;
+  height: 1.2em;
+}
+/* ---- result card */
+.cv-banner span {
+  text-shadow:
+    0 0 40px currentColor,
+    0 4px 0 #000a;
+}
+/* ---- options */
+/* ---- compendium and lore: one scrolling surface, no pages */
+/* ---- records: opaque, readable panels */
+/* ---- data tab */
+/* ---- practice lab dock */
+.cv-dock.practice {
+  background: linear-gradient(0deg, #08050ffa 60%, #08050fe0);
+  border-top: 1px solid #ffe3a044;
+  box-shadow: 0 -10px 30px #0009;
+}
+/* ---- end-of-fight banner pop */
+/* ---- pass 3: key legend overlap, foe art clamp, pause modal */
+.cv-face.foe:not(.fam) {
+  background-size: auto 100%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+}

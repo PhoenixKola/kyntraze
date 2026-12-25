@@ -29,7 +29,7 @@ for (const [w, h] of SIZES)
     // a unit on our near row, so its attack/health sit where the old coach line used to
     await page.evaluate(() => {
       const c = (window as unknown as { __LG_QA__: { ctl: { state: Record<string, any>; load: (s: unknown) => void } } }).__LG_QA__.ctl,
-        s = structuredClone(c.state); // eslint-disable-line
+        s = structuredClone(c.state);
       let iid = s.nextId + 50;
       const unit = (card: string, owner: number, slot: number) => ({
         iid: ++iid,

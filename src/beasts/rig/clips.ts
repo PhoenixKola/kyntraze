@@ -1,10 +1,10 @@
 /** Presentation only: articulated poses for idle, attack, cast, hurt and down, shaped by the creature's body plan. Every creature in the art faces right. Pure. */
+import { TAU } from '../../core/Math';
 import type { Bone, Rig } from './skin';
 import type { Motion } from '../content/motion';
 import type { StageAction } from '../ui/stageAction';
 
 export const CLIP_SECONDS: Record<Exclude<StageAction, 'idle'>, number> = { attack: 0.9, cast: 1.1, hurt: 0.6, down: 0.9 };
-const TAU = Math.PI * 2;
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);

@@ -1,12 +1,12 @@
 /** B55: the pure UI view of an Odyssey (labels, choices, journey strip). Everything the React layer shows is derived here from GameState.odyssey, so a snapshot of that block is enough to render any client. */
 import { FINALE_MODS, PHASE_NAMES, REALM, RISK, SANCTUARY, type FinaleMod, type Realm } from './data';
 import type { Decision, JourneyEntry, OdyResult, OdyStage } from './types';
-import { RELIC_BY_ID } from '../b22/relics';
-import type { RelicId } from '../b22/relics';
+import { RELIC_BY_ID, type RelicId } from '../b22/relics';
 import { RIVALS } from '../nemesis/rivals';
 import type { RivalId } from '../nemesis/types';
 import type { GameState } from '../sim/GameState';
-import { objectiveView, type ObjectiveView, healFraction } from '../sim/OdysseySystem';
+import { healFraction } from '../sim/OdysseySystem';
+import { objectiveView, type ObjectiveView } from '../sim/odysseyView';
 
 export interface Choice {
   id: string;

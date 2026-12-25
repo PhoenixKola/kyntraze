@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { CRUCIBLE, METEOR, RISE, SCATTER } from '../../content/kaiKit';
-import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
-import { kaiTextureKey, clipFrame, type KaiManifests } from '../../assets/kaiAnimation';
+import { KAI_GROUND_DY, kaiTextureKey, clipFrame, type KaiManifests } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
 import { Ink } from './kai/ink';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
@@ -10,7 +9,7 @@ import { kaiStyle } from './kai/kaiStyle';
 import { crucibleCircle, meteorBeats } from './kai/projection';
 import { drawArea } from './kai/projView';
 import { hash } from './kai/kaiDraw';
-import { punchOrigin } from '../../sim/AbilitySystem';
+import { punchOrigin } from '../../sim/bodyPoints';
 
 /** Pass B: only the Echo glyph is still drawn from the kaikit set (the rest stays on disk, no longer loaded) */
 export const KK_FX = ['glyph'] as const;

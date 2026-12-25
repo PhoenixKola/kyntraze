@@ -2,16 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { B17_NAMES, SERAPH_DEATH_S } from '../game/render/bossPresentation';
-import { VICTORY_BEAT_S } from '../game/audio/abilityAudio';
+import { VICTORY_BEAT_S } from '../game/audio/heroAudio';
 import { BOSSES } from '../content/bosses';
 import { winRun, damageEnemy } from '../sim/CombatSystem';
-import { makeState } from '../sim/GameState';
-import type { Enemy } from '../sim/GameState';
+import { makeState, type Enemy } from '../sim/GameState';
 
 describe('B17 presentation contracts', () => {
   it('every B17 boss effect sprite exists and is registered for loading', () => {
     for (const n of B17_NAMES) {
-      expect(existsSync(join(process.cwd(), 'public/art/bosses/fx/b17', n + '.png')), n).toBe(true);
+      expect(existsSync(join(process.cwd(), 'public/art/bosses/fx/b17', `${n}.png`)), n).toBe(true);
     }
   });
   it('the staged Seraph death outlasts the silent beat and the sim death timer (the sim never waits for it)', () => {

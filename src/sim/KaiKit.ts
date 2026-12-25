@@ -1,12 +1,13 @@
 /** B22 Kai kit: four distinct Qs (Surge Step, Scatter Burst, Meteor Drive, Silver Echo) and Flarebound's Rising Flare / Sunfall Crucible. Everything is authoritative sim state on `hx.kk` (so co-op slot swaps carry it); the renderer only reads it. */
-import type { AbilityEventKind, Cast, Enemy, Face, GameState } from './GameState';
+import type { Cast, Enemy, Face, GameState } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { CRUCIBLE, ECHO, METEOR, RISE, SCATTER, SURGE } from '../content/kaiKit';
 import { isBoss } from '../content/enemies';
 import { blocked, slideMove } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { normalize } from '../core/Math';
-import { faceOf, punchOrigin } from './AbilitySystem';
-import { freeAim } from './ApexSystem';
+import { faceOf, punchOrigin } from './bodyPoints';
+import { freeAim } from './aim';
 import { airCastAllowed } from './flightPolicy';
 
 export interface KShot {

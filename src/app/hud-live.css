@@ -225,6 +225,18 @@
   pointer-events: none;
   z-index: 3;
 }
+/* the badge has a smallest size, so on small screens the gauge above it moves up by at least the badge's height */
+.hud:has(.hud-trans) .hud-ult {
+  bottom: calc(69 * var(--u) + max(17 * var(--u), 26px));
+}
+@media (max-width: 800px) {
+  .hud-ult {
+    letter-spacing: 0.04em;
+  }
+  .hud-ult span {
+    width: calc(72 * var(--u));
+  }
+}
 .hud-trans i {
   width: calc(7 * var(--u));
   height: calc(7 * var(--u));

@@ -1,3 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { KAI_KIT_CLIPS } from '../assets/kaiAnimation';
+import { CAST_CLIP } from '../assets/kaiTiming';
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../sim/Simulation';
 import type { Enemy, InputState } from '../sim/GameState';
@@ -285,7 +289,7 @@ describe('Kit hygiene', () => {
 
 describe('Kai auto attack presentation contract', () => {
   it('the strike records the primary target direction and every shot of the volley leaves the fist of that facing', async () => {
-    const { faceOf, fistWorld } = await import('../sim/AbilitySystem');
+    const { faceOf, fistWorld } = await import('../sim/bodyPoints');
     const { sim, s } = kai(0, [
       [1000, 800],
       [1200, 700],
@@ -331,10 +335,7 @@ describe('Kai kit audio', () => {
   });
 });
 
-describe('B22 authored Kai clips', async () => {
-  const fs = await import('node:fs'),
-    path = await import('node:path');
-  const { KAI_KIT_CLIPS, CAST_CLIP } = await import('../assets/kaiAnimation');
+describe('B22 authored Kai clips', () => {
   const SPEC: Record<string, [number, number]> = {
     Lunge: [14, 3],
     Uppercut: [18, 6],

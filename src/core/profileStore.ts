@@ -5,10 +5,31 @@ export interface ProfileKeys {
   unlockall: string;
   qa: string;
 }
+function storeKeys(normal: string): ProfileKeys {
+  return { normal, unlockall: `${normal}-unlockall`, qa: `${normal}-qa` };
+}
+/** Every store the game has ever released. A new game adds one line here; a released name never changes, or players lose that save. */
+export const STORES = {
+  rush: storeKeys('kyntraze-b00-v1'),
+  tactics: storeKeys('kyntraze-tactics-v1'),
+  legends: storeKeys('kyntraze-legends-v1'),
+  convergence: storeKeys('kyntraze-convergence-v1'),
+  beasts: storeKeys('kyntraze-beasts-v1'),
+  arena: storeKeys('kyntraze-arena-v1'),
+  nexus: storeKeys('kyntraze-nexus-v1'),
+  bonds: storeKeys('kyntraze-bonds-v1'),
+  nemesis: storeKeys('kyntraze-nemesis-v1'),
+  mastery: storeKeys('kyntraze-mastery-v1'),
+  legendsOnline: {
+    normal: 'kyntraze-legends-online-record',
+    unlockall: 'kyntraze-legends-online-record-unlock',
+    qa: 'kyntraze-legends-online-record-qa',
+  },
+} satisfies Record<string, ProfileKeys>;
 export interface KV {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
-  removeItem?(k: string): void;
+  removeItem(k: string): void;
 }
 
 const search = () => {
@@ -47,7 +68,7 @@ const storage = (): Storage | null => {
   }
 };
 /** localStorage, read even when it cannot be written. A refused write still throws (callers report "not saved"), but the value is kept in a page-wide volatile overlay so the same session reads it back; stored progress is never replaced by an empty fallback, and nothing in the overlay is ever claimed durable. */
-export function browserKV(): Required<KV> {
+export function browserKV(): KV {
   return {
     getItem: k => {
       if (volatile.has(k)) return volatile.get(k)!;

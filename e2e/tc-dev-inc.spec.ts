@@ -7,7 +7,7 @@ import { shotDir, report } from './tc-run';
    and natural expiry. TC_TAG names the folder; TC_REDUCED=1 captures with Reduced Effects. */
 const TAG = process.env.TC_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const pose = (page: Page) =>
   page.evaluate(() =>
     (window as unknown as { __KYNT_QA__: { heroPose: () => { inc: unknown; x: number; y: number } } }).__KYNT_QA__.heroPose(),
@@ -133,7 +133,7 @@ for (const take of ['a', 'b'] as const)
     test.skip(process.env.TC_PART !== 'film');
     test.setTimeout(300_000);
     await boot(page);
-    const dir = shotDir(TAG, 'film-' + take),
+    const dir = shotDir(TAG, `film-${take}`),
       errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e)));
     const foes = async () => {

@@ -185,7 +185,7 @@ export class OverdriveDragon {
           st.w *
           sc *
           (0.45 + 0.55 * Math.sin(Math.min(1, s / 0.22) * 1.5708)) *
-          Math.pow(Math.max(0.05, 1 - s * 0.9), 0.8) *
+          Math.max(0.05, 1 - s * 0.9) ** 0.8 *
           (0.4 + 0.6 * Math.min(1, A * 1.6 - s * 0.6 + 0.2));
       let qx = -ty,
         qy = tx;

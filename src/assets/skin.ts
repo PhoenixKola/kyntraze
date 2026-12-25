@@ -12,5 +12,5 @@ const OUTFIT_STAGES: Readonly<Record<string, number>> = { kai: 4, ren: 2, sora: 
 export const outfitCovers = (hero: string, stage: number) => stage < (OUTFIT_STAGES[hero] ?? 0);
 export const skinRoot = (root: string) => {
   const hero = root.slice(5).split('-')[0];
-  return outfit && outfit.startsWith(`${hero}_`) ? `/art/outfits/${outfit}${root.slice(4)}` : root;
+  return outfit?.startsWith(`${hero}_`) ? `/art/outfits/${outfit}${root.slice(4)}` : root;
 };

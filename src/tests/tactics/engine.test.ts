@@ -1,22 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ENCOUNTER_IDS, ENEMIES, STATUSES, validateContent } from '../../tactics/content';
-import {
-  actorOf,
-  advance,
-  calcHit,
-  createBattle,
-  effSpd,
-  legalTargets,
-  preview,
-  projectQueue,
-  react,
-  restore,
-  serialize,
-  submit,
-  whyNot,
-} from '../../tactics/core/engine';
+import { createBattle, preview, projectQueue, react, submit } from '../../tactics/core/engine';
+import { restore, serialize } from '../../tactics/core/save';
+import { advance, calcHit } from '../../tactics/core/turns';
+import { legalTargets, whyNot } from '../../tactics/core/options';
+import { actorOf, effSpd } from '../../tactics/core/actors';
 import { RULES, gradeAttack, gradeReaction, reactionMul } from '../../tactics/core/rules';
-import { nextRng, seedState } from '../../tactics/core/rng';
+import { nextRng, seedState } from '../../core/random';
 import { basicOnly, smart, winRate } from './bots';
 import type { BattleEvent, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 

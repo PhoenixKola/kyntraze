@@ -567,7 +567,7 @@ function validateHeroKit(id: string, k: HeroKitInfo): string[] {
 }
 export function registerHeroKit(id: string, k: HeroKitInfo) {
   if (id === 'kai') throw new Error('Kai has no registered kit: his combat pipeline is the base');
-  if (Object.prototype.hasOwnProperty.call(HERO_KIT, id)) throw new Error(`hero kit for "${id}" is already registered`);
+  if (Object.hasOwn(HERO_KIT, id)) throw new Error(`hero kit for "${id}" is already registered`);
   const e = validateHeroKit(id, k);
   if (e.length) throw new Error(`hero kit "${id}" is incomplete: ${e.join('; ')}`);
   HERO_KIT[id] = k;
@@ -575,7 +575,7 @@ export function registerHeroKit(id: string, k: HeroKitInfo) {
 /** the kit of a registered hero; an unregistered hero fails loudly (never Kai's or another hero's kit) */
 export const heroKit = (hero: string): HeroKitInfo | null => {
   if (hero === 'kai') return null;
-  if (!Object.prototype.hasOwnProperty.call(HERO_KIT, hero)) throw new Error(`Rush: no hero kit registered for "${hero}"`);
+  if (!Object.hasOwn(HERO_KIT, hero)) throw new Error(`Rush: no hero kit registered for "${hero}"`);
   return HERO_KIT[hero];
 };
 /** Rush base stats of a non-Kai hero: the three shipped kits, or the registered kit's `base`; never another hero's numbers */
@@ -588,7 +588,7 @@ export const heroBase = (hero: string): HeroBaseStats => {
 
 /** a hero registered after B64 supplies the cards' own wording and number readers (every shared upgrade must map to a real effect of THIS hero's kit) */
 export function registerUpgradeOverrides(hero: string, o: Partial<Record<UpgradeId, UpgradeOverride>>) {
-  if (hero === 'kai' || ['ren', 'sora', 'vex'].includes(hero) || Object.prototype.hasOwnProperty.call(UPGRADE_OVERRIDES, hero))
+  if (hero === 'kai' || ['ren', 'sora', 'vex'].includes(hero) || Object.hasOwn(UPGRADE_OVERRIDES, hero))
     throw new Error(`upgrade overrides for "${hero}" are already registered`);
   UPGRADE_OVERRIDES[hero] = o;
 }

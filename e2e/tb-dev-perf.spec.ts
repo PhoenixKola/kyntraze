@@ -4,7 +4,7 @@ import { report } from './tb-run';
 /* Pass B performance: a real Rush run with a 40-foe crowd; per form, every ability is cast in turn (Q, E hold, R, V hold, auto) and the earned R once,
    while the page records requestAnimationFrame deltas. Reports p50 / p95 / p99 / max frame ms and the arena scene's live display-list size per form. TB_REDUCED=1 measures Reduced Effects. */
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const tap = async (page: Page, key: string, hold = 60) => {
   await page.keyboard.down(key);
   await page.waitForTimeout(hold);

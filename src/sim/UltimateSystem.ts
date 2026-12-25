@@ -6,10 +6,10 @@ import { b22Emit, bump } from '../b22/state';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { hasLegacyRushKit } from './heroProgress';
-import { emit, nearest } from './HeroSystem';
-import { freeAim } from './ApexSystem';
+import { emit, nearest } from './heroCast';
+import { freeAim } from './aim';
 import { airCastAllowed } from './flightPolicy';
 import { updateTranscendence } from './kaiTranscendence';
 

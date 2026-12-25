@@ -1,22 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
-let srv: ChildProcess;
+import { startGameServer, type GameServer } from './gameServer';
+let PORT = 0,
+  server: GameServer | null = null;
 test.beforeAll(async () => {
-  srv = spawn('npx', ['vite-node', 'src/server/main.ts'], { shell: true, env: { ...process.env, PORT: '2599' } });
-  for (let i = 0; i < 360; i++) {
-    try {
-      if ((await fetch('http://127.0.0.1:2599/health')).ok) return;
-    } catch {
-      /* starting */
-    }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('server did not start');
+  test.setTimeout(120_000);
+  server = await startGameServer();
+  PORT = server.port;
 });
-test.afterAll(() => {
-  srv.kill();
-  spawn('taskkill', ['/pid', String(srv.pid), '/T', '/F'], { shell: true });
-});
+test.afterAll(() => server?.stop());
 test('B22 online co-op: two browser contexts, one real server, one shared run', async ({ browser }) => {
   test.setTimeout(120000);
   const mk = async () => {
@@ -30,7 +21,7 @@ test('B22 online co-op: two browser contexts, one real server, one shared run', 
     await page.getByTestId('coop-online').click();
     await page.getByText('Advanced: server').click();
     await page.getByRole('button', { name: 'Use a custom server' }).click();
-    await page.getByTestId('server-url').fill('ws://127.0.0.1:2599');
+    await page.getByTestId('server-url').fill(`ws://127.0.0.1:${PORT}`);
     await page.getByTestId('connect').click();
     return page;
   };

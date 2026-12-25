@@ -40,7 +40,7 @@ export class Store {
       const aside = `${path}.corrupt-${Date.now()}`;
       try {
         copyFileSync(path, aside);
-        fault('results file unreadable, kept as ' + aside, e);
+        fault(`results file unreadable, kept as ${aside}`, e);
       } catch (e2) {
         this.path = null;
         fault('results file unreadable and not copied: results are kept in memory only', e2);

@@ -1,8 +1,9 @@
 import { think, type Tier } from '../../legends/ai/brain';
-import { ENCOUNTERS, setupOf, type Encounter } from '../../legends/adventure/data';
+import { setupOf } from '../../legends/adventure/data';
+import { ENCOUNTERS, type Encounter } from '../../legends/adventure/encounters';
 import { legalActions } from '../../legends/core/board';
 import { applyAction, createMatch } from '../../legends/core/engine';
-import type { Action, Side, State } from '../../legends/core/types';
+import type { Action, Side, State, HeroId } from '../../legends/core/types';
 import { viewFor } from '../../legends/core/view';
 
 export interface Fight {
@@ -83,7 +84,6 @@ import {
   upgradable,
   type Run,
 } from '../../legends/adventure/run';
-import type { HeroId } from '../../legends/core/types';
 
 const RANK = { common: 1, rare: 2, epic: 3, champion: 4 } as const;
 export interface BotRun {

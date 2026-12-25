@@ -33,7 +33,7 @@ async function overflow(page: Page, sel: string) {
   return page.evaluate(s => {
     const out: string[] = [];
     const root = document.querySelector(s);
-    if (!root) return ['missing ' + s];
+    if (!root) return [`missing ${s}`];
     const vw = window.innerWidth,
       vh = window.innerHeight;
     for (const el of [root, ...root.querySelectorAll('*')] as HTMLElement[]) {

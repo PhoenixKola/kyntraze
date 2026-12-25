@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CARD, CARDS, UPGRADES, isStandard } from '../../legends/content/cards';
 import { DECKS, deckCards, deckProblem } from '../../legends/content/decks';
-import {
-  BARGAINS,
-  BOSSES,
-  CHAPTERS,
-  ENCOUNTERS,
-  RELICS,
-  RELIC_MAX,
-  RUN,
-  encounterById,
-  originOf,
-  setupOf,
-} from '../../legends/adventure/data';
+import { BARGAINS, CHAPTERS, RELICS, RELIC_MAX, RUN, originOf, setupOf } from '../../legends/adventure/data';
+import { BOSSES, ENCOUNTERS, encounterById } from '../../legends/adventure/encounters';
 import { BOSS_SHARDS, claimBoss, finishRun, noteSeen } from '../../legends/adventure/rewards';
 import {
   abandon,

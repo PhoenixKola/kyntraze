@@ -1,0 +1,196 @@
+/* codex, badges, how it works, credits */
+.lm-codex.bosses .lm-bg::after {
+  background:
+    linear-gradient(90deg, rgb(var(--kz-veil) / 0.92), rgb(var(--kz-veil) / 0.6) 34%, transparent 62%),
+    linear-gradient(180deg, rgb(var(--kz-veil) / 0.7), transparent 24%, transparent 64%, rgb(var(--kz-veil) / 0.92));
+}
+.lm-codex.unmet .lm-bg {
+  filter: grayscale(0.8) brightness(0.6);
+}
+.lm-codex.bosses .lm-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1em;
+}
+.lm-codex .tale {
+  align-self: center;
+  display: grid;
+  gap: 0.8em;
+  width: min(32em, 100%);
+  font-size: 1.1em;
+  animation: lm-up 0.34s var(--kz-ease) both;
+}
+.lm-codex .tale h2 {
+  font-size: 3.2em;
+  color: #fff;
+}
+.lm-codex .kind {
+  color: var(--kz-theme-hi);
+}
+.lm-codex .kills {
+  color: var(--dim);
+}
+.lm-codex .row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5em;
+}
+.lm-codex .row button {
+  display: grid;
+  gap: 0.35em;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: 600 0.92em / 1.2 var(--kz-font);
+  color: var(--dim);
+  background: none;
+  border-radius: 0.7em;
+}
+.lm-codex .row span {
+  height: 6em;
+  background: #150d2a center / cover;
+  border-radius: 0.7em;
+  filter: brightness(0.65);
+  box-shadow: inset 0 0 0 2px var(--line);
+  transition:
+    filter 0.15s,
+    box-shadow 0.15s;
+}
+.lm-codex .row .unknown span {
+  filter: grayscale(1) brightness(0.3);
+}
+.lm-codex .row button:is(:hover, .on) {
+  color: #fff;
+}
+.lm-codex .row button:is(:hover, .on):not(.unknown) span {
+  filter: none;
+}
+.lm-codex .row .on span {
+  box-shadow: 0 0 0 4px var(--kz-theme-hi);
+}
+.lm-seals {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15em, 1fr));
+  align-content: safe center;
+  gap: 1em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.lm-seals article {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3em;
+  padding: 1.3em 1em;
+  text-align: center;
+  background: var(--plate);
+  border-radius: 1em;
+  color: var(--dim);
+}
+.lm-seals .lm-relic {
+  width: 5em;
+  height: 5em;
+}
+.lm-seals .lm-relic i {
+  font-size: 2.2em;
+}
+.lm-seals .disc {
+  display: grid;
+  place-items: center;
+  width: 5.4em;
+  height: 5.4em;
+}
+.lm-seals .disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.lm-seals article:not(.have) :is(.lm-relic, .disc) {
+  filter: grayscale(1) brightness(0.5);
+}
+.lm-seals h3 {
+  font-size: 1.3em;
+}
+.lm-seals .have {
+  color: #f4eee2;
+  box-shadow: inset 0 0 0 2px rgb(232 179 90 / 0.7);
+}
+.lm-seals .have h3 {
+  color: var(--kz-theme-hi);
+}
+.lm-badges .lm-seals {
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+}
+.lm-tally {
+  display: flex;
+  gap: 1.6em;
+  margin: 0;
+}
+.lm-tally div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.lm-tally dt {
+  font-size: 0.86em;
+  color: var(--dim);
+}
+.lm-tally dd {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.4em;
+  line-height: 1.1;
+}
+.lm-badges .lm-bg::after,
+.lm-codex.relics .lm-bg::after,
+.lm-how .lm-bg::after {
+  background: rgb(var(--kz-veil) / 0.74);
+}
+.lm-how ol {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19em, 1fr));
+  align-content: safe center;
+  gap: 1.6em 2.4em;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 96em;
+  list-style: none;
+  overflow: hidden auto;
+}
+.lm-how li {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: 0.1em 1.1em;
+}
+.lm-how .emblem {
+  grid-row: span 2;
+  width: 4em;
+}
+.lm-how h2 {
+  align-self: end;
+  font-size: 1.4em;
+  color: var(--kz-theme-hi);
+}
+.lm-how p {
+  color: rgb(255 255 255 / 0.86);
+}
+.lm-credits .lm-body > div {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.6em;
+  text-align: center;
+}
+.lm-credits h2 {
+  font-size: 1.3em;
+  color: var(--kz-theme-hi);
+}
+.lm-credits p {
+  max-width: 44em;
+  font-size: 1.15em;
+}

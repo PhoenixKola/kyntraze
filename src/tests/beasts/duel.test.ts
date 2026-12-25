@@ -9,9 +9,9 @@ import {
   viewEvents,
   viewState,
   type ServerMsg,
+  fightersFor,
 } from '../../beasts/net/protocol';
 import { newBattle, defaultRules, type BattleState } from '../../beasts/core/battle';
-import { fightersFor } from '../../beasts/net/protocol';
 
 let srv: Awaited<ReturnType<typeof startServer>>;
 beforeAll(async () => {

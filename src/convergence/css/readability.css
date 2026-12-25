@@ -1,0 +1,104 @@
+/* B66 readability pass: larger type everywhere, a clearer toast, and a styled drop-down */
+.cv-stage {
+  font-size: max(16px, calc(21 * var(--cu)));
+}
+.cv-stage .cv-card h3,
+.cv-stage .cv-card header {
+  letter-spacing: 0.12em;
+}
+.cv-stage .cv-note,
+.cv-stage .cv-sub,
+.cv-stage .cv-card p,
+.cv-stage .cv-card small {
+  font-size: max(13px, 1em);
+  line-height: 1.4;
+}
+.cv-play > .cv-toast {
+  top: calc(var(--cv-top, 64px) + 10px);
+  bottom: auto !important;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.75em 1.5em;
+  font-size: 1.12em;
+  letter-spacing: 0.02em;
+  border-radius: 0.7em;
+  border: 1px solid rgba(255, 217, 138, 0.75);
+  background: linear-gradient(180deg, rgba(38, 28, 70, 0.97), rgba(10, 8, 24, 0.98));
+  box-shadow:
+    0 0.6em 2em rgba(0, 0, 0, 0.65),
+    0 0 1.4em rgba(255, 190, 90, 0.22);
+  z-index: 40;
+}
+.cv-play > .cv-toast::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c2, #ffb84a 60%, transparent 72%);
+  box-shadow: 0 0 0.7em #ffb84a;
+}
+.cv-play > .cv-toast.bad {
+  border-color: #ff8a7a;
+  box-shadow:
+    0 0.6em 2em rgba(0, 0, 0, 0.65),
+    0 0 1.4em rgba(255, 90, 70, 0.3);
+}
+.cv-play > .cv-toast.bad::before {
+  background: radial-gradient(circle, #ffe0da, #ff5a4a 60%, transparent 72%);
+  box-shadow: 0 0 0.7em #ff5a4a;
+}
+/* bench portraits fill their slot exactly and never spill out of it */
+/* ---- records empty states: an unlit trophy dais and a ghost ledger instead of a lone box */
+/* ------------------------------------------------------------------ painted pieces: faces, stars, tier frames, trait hexes */
+.cv-face.art.wide {
+  aspect-ratio: 16 / 10;
+  background-position: center 30%;
+}
+.cv-stars {
+  display: inline-flex;
+  gap: 0.1em;
+  line-height: 0;
+}
+.cv-stars i {
+  width: 0.95em;
+  height: 0.95em;
+  background: linear-gradient(180deg, #fff4c9, #f3b23c 70%);
+  clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 97%, 50% 76%, 19% 97%, 29% 60%, 0 37%, 37% 34%);
+}
+.cv-stars {
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000c);
+}
+.cv-stars.r1 i {
+  background: linear-gradient(180deg, #f0f4fa, #9aa6b8 75%);
+}
+.cv-stars.r3 i {
+  background: linear-gradient(180deg, #ffffff, #ffd257 45%, #ff8f3c);
+}
+.cv-stage .tier-1 {
+  --frame: url(/art/convergence/ui/frame-1.webp);
+}
+.cv-stage .tier-2 {
+  --frame: url(/art/convergence/ui/frame-2.webp);
+}
+.cv-stage .tier-3 {
+  --frame: url(/art/convergence/ui/frame-3.webp);
+}
+.cv-stage .tier-4 {
+  --frame: url(/art/convergence/ui/frame-4.webp);
+}
+.cv-stage .tier-5 {
+  --frame: url(/art/convergence/ui/frame-5.webp);
+}
+.cv-hex {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: center / 100% 100% no-repeat;
+}
+.cv-hex img {
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+}

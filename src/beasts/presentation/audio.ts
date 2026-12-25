@@ -124,7 +124,7 @@ export function sfx(n: Sfx) {
       [523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.09, 0.4, 'triangle', 0.13, o));
       break;
     case 'evolve':
-      for (let i = 0; i < 8; i++) tone(262 * Math.pow(1.122, i * 2), t + i * 0.11, 0.6, 'sine', 0.1, o);
+      for (let i = 0; i < 8; i++) tone(262 * 1.122 ** (i * 2), t + i * 0.11, 0.6, 'sine', 0.1, o);
       break;
     case 'win':
       [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, t + i * 0.12, 0.6, 'triangle', 0.13, o));
@@ -150,12 +150,12 @@ function bar() {
   const chordRoot = [0, 0, 3, 2][Math.floor(beat / 4) % 4];
   if (beat % 4 === 0) {
     tone(root * 0.5, t, step * 4.2, 'sine', 0.2, musicGain);
-    tone(root * Math.pow(2, sc[(chordRoot + 2) % 5] / 12), t, step * 4.2, 'triangle', 0.07, musicGain);
+    tone(root * 2 ** (sc[(chordRoot + 2) % 5] / 12), t, step * 4.2, 'triangle', 0.07, musicGain);
   }
   for (let i = 0; i < 2; i++) {
     const deg = sc[(beat * 3 + i * 2 + chordRoot) % 5],
       oct = (beat + i) % 3 === 0 ? 2 : 1;
-    if ((beat + i) % 2 === 0) tone(root * Math.pow(2, deg / 12) * oct, t + (i * step) / 2, step * 0.9, 'triangle', 0.06, musicGain);
+    if ((beat + i) % 2 === 0) tone(root * 2 ** (deg / 12) * oct, t + (i * step) / 2, step * 0.9, 'triangle', 0.06, musicGain);
   }
   beat++;
 }

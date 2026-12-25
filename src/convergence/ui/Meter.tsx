@@ -1,6 +1,6 @@
 /** The damage meter: who dealt, took and mended how much. During a fight it follows the blows as they land; afterwards it holds the final numbers. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BattleResult } from '../core/battle';
+import type { BattleResult } from '../core/battle/shared';
 import { meterAt, type MeterRow } from '../core/meter';
 import type { ReportUnit } from '../core/report';
 import { defOf } from '../content/units';

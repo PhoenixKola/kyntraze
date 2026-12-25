@@ -1,0 +1,283 @@
+/* the end of a fight */
+.tm-result {
+  z-index: 1300;
+  --kz-fs: clamp(12px, calc(0.48vw + 1vh), 32px);
+  font-size: var(--kz-fs);
+}
+.tm-result .tm-bg {
+  background-position: 50% 30%;
+}
+.tm-result .tm-bg::after {
+  background:
+    linear-gradient(90deg, transparent 14%, rgb(var(--kz-veil) / 0.88) 52%, rgb(var(--kz-veil) / 0.95)),
+    linear-gradient(0deg, rgb(var(--kz-veil) / 0.7), transparent 46%);
+}
+.tm-result.lost .tm-bg {
+  inset: 0 30% 0 -6%;
+  filter: saturate(0.7);
+}
+.tm-result.lost .tm-bg::after {
+  background: linear-gradient(90deg, transparent 30%, var(--ink) 98%), linear-gradient(0deg, rgb(60 8 8 / 0.55), transparent 60%);
+}
+.tm-result.won::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 24%;
+  top: 50%;
+  width: 80em;
+  height: 80em;
+  translate: -50% -50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--h) 34%, transparent) 0 6deg, transparent 6deg 15deg);
+  mask: radial-gradient(circle, #000, transparent 68%);
+  animation:
+    tm-spin 60s linear infinite,
+    tm-fade 0.6s both;
+}
+@keyframes tm-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.tm-result > .tm-fig {
+  left: 25%;
+  height: 104%;
+  bottom: -5%;
+  translate: -50% 0;
+  filter: drop-shadow(0 0 2.6em color-mix(in srgb, var(--h) 60%, transparent));
+  animation: tm-side 0.55s var(--kz-ease) both;
+  --from: -6em;
+}
+.tm-result > section {
+  position: absolute;
+  inset: 0 var(--pad) 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1em;
+  width: min(48em, 52%);
+  padding-block: 1.4em;
+}
+.tm-result h2 {
+  padding-top: 0.1em;
+  font-size: 7.4em;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  transform-origin: 0 50%;
+  animation: tm-land 0.4s 0.18s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.tm-result.won h2 {
+  background: linear-gradient(180deg, #fff 26%, #f7dc9c 60%, #c5812c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tm-result.lost h2 {
+  color: #ff9f8b;
+}
+.tm-result header p {
+  margin-top: 0.4em;
+  font: 600 1.6em var(--kz-font-title);
+  animation: tm-fade 0.4s 0.5s both;
+}
+.tm-result section > dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 2.2em;
+  animation: tm-up 0.4s 0.6s var(--kz-ease) both;
+}
+.tm-result dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.tm-result dt {
+  color: var(--dim);
+}
+.tm-result dd {
+  font: 700 2.3em / 1 var(--kz-font);
+  font-variant-numeric: tabular-nums;
+}
+.tm-result .pay {
+  padding: 0.2em 0.4em 0.2em 0.2em;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  animation: tm-up 0.4s 0.8s var(--kz-ease) both;
+}
+.tm-result .note {
+  font-size: 0.95em;
+  color: var(--dim);
+}
+.tm-result .spoils {
+  display: grid;
+  gap: 0.9em;
+}
+.tm-result .gains {
+  display: grid;
+  gap: 0.45em;
+}
+.tm-result .gains li {
+  display: grid;
+  grid-template-columns: 3em 10.5em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9em;
+  animation: tm-side 0.34s calc(0.9s + var(--i) * 80ms) var(--kz-ease) both;
+}
+.tm-result .gains img {
+  width: 3em;
+  height: 3em;
+  object-fit: cover;
+  border-radius: 0.25em;
+  box-shadow: 0 0 0 2px var(--h);
+}
+.tm-result .gains span {
+  line-height: 1.15;
+}
+.tm-result .gains b {
+  display: block;
+  font: 700 1.25em / 1.1 var(--kz-font-title);
+}
+.tm-result .gains em {
+  display: inline-block;
+  color: var(--dim);
+}
+.tm-result .gains .up em {
+  font-weight: 800;
+  color: #ffe39a;
+  animation: tm-land 0.36s var(--kz-ease) both;
+}
+.tm-result .gains i {
+  height: 0.7em;
+  background: linear-gradient(90deg, var(--h) calc(var(--p) * 100%), rgb(255 255 255 / 0.18) 0);
+  transform: skewX(-24deg);
+}
+.tm-result .gains .up i {
+  box-shadow: 0 0 1em color-mix(in srgb, var(--h) 60%, transparent);
+}
+.tm-result .gains small {
+  min-width: 10.5em;
+  text-align: right;
+  color: var(--dim);
+}
+.tm-result .gains .down img {
+  filter: grayscale(1);
+}
+.tm-result .loot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+.tm-result .loot li {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.35em 1.1em 0.35em 0.5em;
+  background: rgb(255 255 255 / 0.1);
+  animation: tm-land 0.3s calc(1.3s + var(--i) * 110ms) var(--kz-ease) both;
+}
+.tm-result .loot img {
+  width: 2.6em;
+  height: 2.6em;
+}
+.tm-result .loot b {
+  font-size: 1.3em;
+}
+.tm-result .gift {
+  font-weight: 700;
+  color: var(--r);
+  box-shadow: inset 0 0 0 2px var(--r);
+}
+.tm-result .grants {
+  display: grid;
+  gap: 0.5em;
+}
+.tm-result .grants li {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.5em 1em 0.5em 0.6em;
+  line-height: 1.25;
+  background: linear-gradient(90deg, rgb(190 130 34 / 0.6), transparent);
+  animation: tm-side 0.4s 1.8s var(--kz-ease) both;
+}
+.tm-result .faces {
+  display: flex;
+  gap: 0.3em;
+}
+.tm-result .faces img {
+  width: 3.6em;
+  height: 3.6em;
+  object-fit: cover;
+}
+.tm-result .grants b {
+  font: 700 1.4em / 1.1 var(--kz-font-title);
+  color: var(--kz-theme-hi);
+}
+.tm-result .grants small {
+  display: block;
+}
+.tm-result .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em;
+  animation: tm-fade 0.3s 2.2s both;
+}
+.tm-result .acts .kz-b {
+  min-height: 3.1em;
+  padding-inline: 2.2em;
+  font-size: 1.12em;
+}
+.tm-result[data-done] :is(h2, header p, dl, .pay, li, .acts, .tm-fig),
+.tm-result[data-done] > .tm-fig {
+  animation-delay: 0s;
+  animation-duration: 0.01s;
+}
+
+/* rest and gifts */
+.tm-gift .kz-sheet-art {
+  display: grid;
+  place-items: center;
+  height: calc(var(--kz-fs) * 13);
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--r, #d9a94a) 58%, transparent), transparent 66%);
+}
+.tm-gift.common {
+  --r: #b8c6cc;
+}
+.tm-gift.rare {
+  --r: #6cc4ff;
+}
+.tm-gift.relic {
+  --r: #ffc75a;
+}
+.tm-gift .kz-sheet-art img {
+  width: calc(var(--kz-fs) * 8.5);
+  height: calc(var(--kz-fs) * 8.5);
+  filter: drop-shadow(0 0.6em 1.2em rgb(0 0 0 / 0.6));
+  animation: tm-land 0.4s var(--kz-ease) both;
+}
+.tm-gift.rested .kz-sheet-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+  animation: none;
+  mask: linear-gradient(180deg, #000 64%, transparent);
+}
+.tm-gift .fx {
+  font-weight: 700;
+  color: #a8e6bf;
+}
+.tm-gift .shards {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--kz-theme-hi);
+}
+.tm-gift .shards img {
+  width: 1.5em;
+  height: 1.5em;
+}

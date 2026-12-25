@@ -153,7 +153,7 @@ export function attachWs(
       req.headers.upgrade?.toLowerCase() !== 'websocket' ||
       typeof key !== 'string' ||
       req.headers['sec-websocket-version'] !== '13' ||
-      (opts.originOk ? !opts.originOk(origin) : opts.origins && opts.origins.length && origin && !opts.origins.includes(origin))
+      (opts.originOk ? !opts.originOk(origin) : opts.origins?.length && origin && !opts.origins.includes(origin))
     ) {
       sock.write('HTTP/1.1 400 Bad Request\r\n\r\n');
       sock.destroy();

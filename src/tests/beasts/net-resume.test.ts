@@ -1,33 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BeastsNet } from '../../beasts/net/client';
-
-class FakeSocket {
-  static all: FakeSocket[] = [];
-  readyState = 0;
-  sent: { t: string; [k: string]: unknown }[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onclose: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor(readonly url: string) {
-    FakeSocket.all.push(this);
-  }
-  send(s: string) {
-    this.sent.push(JSON.parse(s));
-  }
-  close() {
-    if (this.readyState === 3) return;
-    this.readyState = 3;
-    this.onclose?.();
-  }
-  open() {
-    this.readyState = 1;
-    this.onopen?.();
-  }
-  msg(m: unknown) {
-    this.onmessage?.({ data: JSON.stringify(m) });
-  }
-}
+import { FakeSocket } from '../fakeSocket';
 
 describe('Beasts duel link resume', () => {
   afterEach(() => {
@@ -55,7 +28,8 @@ describe('Beasts duel link resume', () => {
     s2.open();
     expect(s2.sent[0]).toMatchObject({ t: 'hello', token: 'tok-1' });
     expect(s2.sent.some(m => m.t === 'cmd')).toBe(false);
-    s2.msg({ t: 'welcome' });
+    s2.msg({ t: 'welcome', serverTime: 0 });
+    s2.msg({ t: 'room', room: { code: 'ABCDEF', seat: 0, players: [] } });
     const cmds = s2.sent.filter(m => m.t === 'cmd');
     expect(cmds).toEqual([{ t: 'cmd', turn: 3, cmd: { t: 'move', slot: 1 } }]);
     expect(net.link).toBe('open');

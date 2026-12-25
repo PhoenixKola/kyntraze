@@ -2,8 +2,10 @@
  * behind him, two independently beating wings, a head above and ahead of his shoulders; every part is its own ImageGen layer driven by real sim events).
  * (2) Wing and head reactions to the real casts (the moves themselves are Target Pass E's SoraVfx in te/). (3) A restrained form presence (ground rings,
  * feather wisps). Reads sim state only; art is public/art/fx/sora-phoenix. */
+import { clamp } from '../../core/Math';
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 
 const SP_SETS = [
   'head_side',
@@ -82,7 +84,6 @@ export interface SoraFxInput {
   facing: string /** the local fighter may shake the camera; a partner's events never do */;
   shake: boolean;
 }
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const R_ALL = [0, 1, 2, 3];
 
 export class SoraPhoenix {

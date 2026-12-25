@@ -1,7 +1,6 @@
 /** The shop: five painted cards in the metal of their tier, with copy pips toward the next star and a rich hover/focus card. It owns no rules: it reads the seat and calls back. */
-import { costOf, type SeatState } from '../core/match';
+import { costOf, type SeatState, traitStates } from '../core/match';
 import { defOf } from '../content/units';
-import { traitStates } from '../core/match';
 import { activeTraits } from '../content/synergy';
 import { Ico, Portrait, Stars, Tip } from './kit';
 import { UnitBrief } from './Brief';

@@ -6,11 +6,10 @@ import { NO_CONFIG } from '../sim/RunConfig';
 import type { Enemy, InputState } from '../sim/GameState';
 import { ASTRA, ACT, EV } from '../content/astraKit';
 import { HERO_KIT, isRegisteredAct } from '../content/heroKits';
-import { hasFormPolicy } from '../sim/FormSystem';
+import { hasFormPolicy, activateForm, formChoices } from '../sim/FormSystem';
 import { overdriveOf } from '../sim/HeroOverdrive';
 import { characters } from '../characters/catalog';
 import { parseProfileManifest, renderProfileOf } from '../assets/heroProfile';
-import { activateForm, formChoices } from '../sim/FormSystem';
 
 const DT = 1 / 60;
 const idle = (o: Partial<InputState> = {}): InputState => ({

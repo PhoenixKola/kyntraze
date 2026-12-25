@@ -2,7 +2,11 @@
  * generation and quarantine of damaged data. `?unlock=all` uses a separate store. Version 2 (B48) adds the collection, shards, milestones, decks and the
  * reward ledger; version 3 (B49) adds the opponent tier, the coach, the academy's progress and the practice lab's own settings. Older profiles are
  * carried over. */
-import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
+import { systemReducedMotion } from '../../core/format';
+import { STORES, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { countOr0 as n, recordOr as obj } from '../../core/valid';
+export { browserKV, type KV } from '../../core/profileStore';
 import { TIERS, type Tier } from '../ai/brain';
 import { PAY, cap, starterOwned } from '../collection/economy';
 import { isStandard } from '../content/cards';
@@ -11,9 +15,9 @@ import type { HeroId } from '../core/types';
 import { blankAdventure, validateProfile, validateRun, type AdventureSave } from '../adventure/store';
 
 export const SAVE_VERSION = 4,
-  SAVE_KEY = 'kyntraze-legends-v1',
-  QA_KEY = 'kyntraze-legends-v1-qa',
-  UNLOCK_ALL_KEY = 'kyntraze-legends-v1-unlockall',
+  SAVE_KEY = STORES.legends.normal,
+  QA_KEY = STORES.legends.qa,
+  UNLOCK_ALL_KEY = STORES.legends.unlockall,
   SIZE_LIMIT = 200_000;
 export type Speed = 'normal' | 'fast' | 'instant';
 export type Volume = 'full' | 'half' | 'low';
@@ -65,13 +69,6 @@ export interface LegendsSave {
   lab: Lab;
   /** B50: the run in progress (at most one) and what you have ever done on the paths */ adventure: AdventureSave;
 }
-const prefersStill = () => {
-  try {
-    return matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch {
-    return false;
-  }
-};
 const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({
   kai: f('kai'),
   ren: f('ren'),
@@ -81,7 +78,7 @@ const heroes = (f: (h: HeroId) => number): Record<HeroId, number> => ({
 });
 export const blankSave = (): LegendsSave => ({
   v: SAVE_VERSION,
-  settings: { speed: 'normal', reduced: prefersStill(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true },
+  settings: { speed: 'normal', reduced: systemReducedMotion(), sound: true, autoPass: true, volume: 'full', tier: 'adept', coach: true },
   deck: 'kai',
   opponent: 'random',
   record: { wins: 0, losses: 0, draws: 0 },
@@ -97,13 +94,6 @@ export const blankSave = (): LegendsSave => ({
   lab: { deck: 'kai', foe: 'ren', tier: 'adept', scenario: 'duel', speed: 'normal' },
   adventure: blankAdventure(),
 });
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem(k: string): void;
-}
-const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e7, Math.max(0, Math.floor(v))) : 0);
 const strings = (v: unknown, max: number) =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length < 80).slice(-max) : [];
 const collectible = isStandard;
@@ -198,39 +188,15 @@ export function parseProfile(text: string): { ok: true; save: LegendsSave } | { 
   const save = validate(raw);
   return save ? { ok: true, save } : { ok: false, why: 'That is not a Legends profile' };
 }
-export function loadSave(kv: KV, key = activeKey()): LegendsSave {
-  const read = (k: string) => {
-    try {
-      const t = kv.getItem(k);
-      if (!t) return null;
-      const r = parseProfile(t);
-      if (r.ok) return r.save;
-      kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT));
-      return null;
-    } catch {
-      return null;
-    }
-  };
-  return read(key) ?? read(`${key}.bak`) ?? blankSave();
-}
-export function writeSave(kv: KV, save: LegendsSave, key = activeKey()): boolean {
-  try {
-    const text = JSON.stringify(save),
-      old = kv.getItem(key);
-    if (old) {
-      try {
-        if (validate(JSON.parse(old))) kv.setItem(`${key}.bak`, old);
-      } catch {
-        /* corrupt: keep the older backup */
-      }
-    }
-    kv.setItem(key, text);
-    return kv.getItem(key) === text;
-  } catch {
-    return false;
-  }
-}
-export const browserKV = (): KV => sharedKV();
+const slot = saveSlot<LegendsSave>({
+  limit: SIZE_LIMIT,
+  parse: text => {
+    const r = parseProfile(text);
+    return r.ok ? r.save : null;
+  },
+});
+export const loadSave = (kv: KV, key = activeKey()): LegendsSave => slot.load(kv, key).value ?? blankSave();
+export const writeSave = (kv: KV, save: LegendsSave, key = activeKey()): boolean => slot.write(kv, save, key);
 export function activeKey(): string {
-  return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY });
+  return profileKey(STORES.legends);
 }

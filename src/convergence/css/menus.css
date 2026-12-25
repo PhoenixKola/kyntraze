@@ -1,0 +1,425 @@
+/* Fracture Convergence outside the match: home, setup, academy, compendium, hall, online tables and the tournament result. One type size (--kz-fs); the shape of everything is the hexagon of the board. */
+.cm {
+  --pad: clamp(12px, 3vw, 96px);
+  --dim: rgb(255 255 255 / 0.76);
+  --gold: #ffd98a;
+  --brass: #c99a4a;
+  --win: #63e2b8;
+  --loss: #ff8a7a;
+  --ink: #0b0616;
+  --plate: rgb(var(--kz-veil) / 0.8);
+  --bar: polygon(0.8em 0, calc(100% - 0.8em) 0, 100% 50%, calc(100% - 0.8em) 100%, 0.8em 100%, 0 50%);
+  --hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.cm * {
+  box-sizing: border-box;
+}
+.cm button {
+  color: inherit;
+  font-family: inherit;
+}
+.cm img {
+  display: block;
+}
+.cm :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--kz-font-title);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+}
+.cm :where(p) {
+  margin: 0;
+  text-wrap: pretty;
+}
+.cm :where(ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cm :is(em, i, u) {
+  font-style: normal;
+  text-decoration: none;
+}
+.cm button:focus-visible {
+  outline: 3px solid var(--kz-theme-hi);
+  outline-offset: 2px;
+}
+.cm .kz-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: var(--bar);
+  padding-inline: 1.9em;
+  white-space: nowrap;
+}
+.cm .kz-b:not(:disabled):focus-visible {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.cm .kz-b.primary:focus-visible {
+  background: linear-gradient(180deg, #fffaf0, #ffd27a);
+}
+.cm .cm-go {
+  min-height: 3.1em;
+  padding-inline: 2.4em;
+  font: 700 1.35em / 1.1 var(--kz-font-title);
+}
+.cm .kz-b[aria-disabled] {
+  filter: grayscale(0.8) brightness(0.62);
+  cursor: not-allowed;
+}
+.cm-page,
+.cm-home,
+.cm-lobby {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  font: 500 var(--kz-fs) / 1.42 var(--kz-font);
+  color: #f4effc;
+  background: var(--ink);
+  user-select: none;
+}
+.cm-bg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: var(--ink) center / cover;
+  animation: cm-fade 0.5s ease-out both;
+}
+.cm-page > .cm-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--kz-veil) / 0.86),
+    rgb(var(--kz-veil) / 0.5) 26%,
+    rgb(var(--kz-veil) / 0.58) 70%,
+    rgb(var(--kz-veil) / 0.92)
+  );
+}
+@keyframes cm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cm-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.4em);
+  }
+}
+@keyframes cm-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 3em));
+  }
+}
+@keyframes cm-land {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes cm-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.cm-head {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.6em 1.5em;
+  min-width: 0;
+  padding: 1.1em var(--pad) 0.9em;
+}
+.cm-ttl {
+  min-width: 0;
+}
+.cm-ttl h1 {
+  font-size: 2.5em;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.cm-ttl p {
+  color: var(--dim);
+}
+.cm-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  margin-left: auto;
+}
+.cm .cm-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.8em;
+  padding: 0.3em 1.7em 0.3em 1.4em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.13);
+  clip-path: var(--bar);
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.cm-back i {
+  width: 0.55em;
+  height: 0.55em;
+  border: solid currentColor;
+  border-width: 0 0 0.17em 0.17em;
+  rotate: 45deg;
+}
+.cm .cm-back:is(:hover, :focus-visible) {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+
+/* shared pieces: tabs, one of a few, a folded extra, slices of a painting */
+.cm-tabs {
+  display: flex;
+  min-width: 0;
+  margin: 0 auto;
+  gap: 0.2em;
+}
+.cm-tabs button {
+  position: relative;
+  min-height: 2.7em;
+  padding: 0.3em 1.15em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1.05em;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--dim);
+  background: none;
+  transition: color 0.14s;
+}
+.cm-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 1em 0.1em;
+  height: 0.2em;
+  background: var(--gold);
+  clip-path: polygon(0.2em 0, calc(100% - 0.2em) 0, 100% 50%, calc(100% - 0.2em) 100%, 0.2em 100%, 0 50%);
+  scale: 0 1;
+  transition: scale 0.22s var(--kz-ease);
+}
+.cm-tabs button:is(:hover, .on) {
+  color: #fff;
+}
+.cm-tabs button.on {
+  color: var(--gold);
+}
+.cm-tabs button.on::after {
+  scale: 1;
+}
+.cm-tabs em {
+  margin-left: 0.45em;
+  font-size: 0.86em;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.cm-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+.cm-pick button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 2.6em;
+  padding: 0.3em 1.35em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  line-height: 1.15;
+  color: var(--dim);
+  background: rgb(255 255 255 / 0.12);
+  clip-path: var(--bar);
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.cm-pick b {
+  font-weight: 700;
+}
+.cm .cm-pick button:not(.on):is(:hover, :focus-visible) {
+  outline: none;
+  color: #fff;
+  background: rgb(255 255 255 / 0.26);
+}
+.cm .cm-pick button.on {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.cm .cm-pick button.on:focus-visible {
+  background: linear-gradient(180deg, #fffaf0, #ffd27a);
+}
+.cm-fold {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.35em 0.1em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--kz-theme);
+  background: none;
+}
+.cm-fold::before {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  border: solid currentColor;
+  border-width: 0 0.16em 0.16em 0;
+  rotate: -45deg;
+  transition: rotate 0.16s;
+}
+.cm-fold[aria-expanded="true"]::before {
+  rotate: 45deg;
+}
+.cm-fold:hover {
+  color: #fff;
+}
+.cm input {
+  min-width: 0;
+  padding: 0.6em 0.9em;
+  border: 0;
+  border-bottom: 2px solid var(--brass);
+  font: 600 1em var(--kz-font);
+  color: #fff;
+  background: rgb(var(--kz-veil) / 0.82);
+  user-select: text;
+}
+.cm input::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+.cm input:focus-visible {
+  outline: none;
+  border-color: var(--kz-theme-hi);
+  background: rgb(var(--kz-veil));
+}
+.cm input[aria-invalid="true"] {
+  border-color: var(--loss);
+}
+.cm-input {
+  display: grid;
+  gap: 0.35em;
+}
+.cm-input small {
+  color: var(--dim);
+}
+.cm-input small button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--kz-theme);
+  background: none;
+  text-decoration: underline;
+}
+.cm-slices {
+  display: flex;
+  min-height: 0;
+}
+.cm-slice {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: -1.3em;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font-size: 1em;
+  background: var(--ink);
+  clip-path: polygon(1.6em 0, 100% 0, calc(100% - 1.6em) 100%, 0 100%);
+  animation: cm-up 0.4s calc(var(--i) * 45ms) var(--kz-ease) both;
+  transition: flex-grow 0.28s var(--kz-ease);
+}
+.cm-slice:last-child {
+  margin-right: 0;
+}
+.cm-slice i {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: center / cover;
+  transition: scale 0.4s var(--kz-ease);
+}
+.cm-slice i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.95), rgb(var(--kz-veil) / 0.35) 38%, transparent 60%);
+}
+.cm-slice::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.28em;
+  background: var(--tier);
+}
+.cm-slice > span {
+  position: absolute;
+  inset: auto 1.5em 0.7em 0.7em;
+  display: grid;
+  line-height: 1.1;
+  text-shadow: 0 0 0.4em rgb(var(--kz-veil));
+}
+.cm-slice b {
+  font: 700 1.1em / 1.05 var(--kz-font-title);
+}
+.cm-slice small {
+  margin-top: 0.15em;
+  color: rgb(255 255 255 / 0.86);
+}
+button.cm-slice {
+  cursor: pointer;
+}
+.cm button.cm-slice:is(:hover, :focus-visible) {
+  outline: none;
+  flex-grow: 1.9;
+}
+button.cm-slice:is(:hover, :focus-visible) i {
+  scale: 1.06;
+}
+button.cm-slice:is(:hover, :focus-visible) b {
+  color: var(--gold);
+}
+.cm .cv-trait {
+  padding: 0.15em 0.9em 0.15em 0.2em;
+  gap: 0.35em;
+  border: 0;
+  border-radius: 0;
+  font: 700 1em var(--kz-font);
+  letter-spacing: 0;
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+  clip-path: var(--bar);
+  padding-left: 0.8em;
+}

@@ -67,7 +67,7 @@ interface Props {
 /** Marks balance + equipped crest: always visible so the player never wonders what they can afford. */
 export function MarksBadge({ marks, crest }: { marks: number; crest?: string | null }) {
   return (
-    <span className="pg-marks" data-testid="marks-balance" aria-label={`${marks} ${CURRENCY.name}`}>
+    <span role="img" className="pg-marks" data-testid="marks-balance" aria-label={`${marks} ${CURRENCY.name}`}>
       {crest && UNLOCK_BY_ID[crest as UnlockId] && (
         <img className="pg-crest-mini" src={icon(UNLOCK_BY_ID[crest as UnlockId].icon)} alt="" draggable={false} />
       )}
@@ -442,7 +442,7 @@ export function ProgressionScreen({
         const r = meta.arenas[a];
         return (
           <section key={a} data-testid={`arena-${a}`} style={{ '--art': `url(${ASSET_BASE}art/menu/arena-${a}.webp)` } as CSSProperties}>
-            <img src={icon('arena_' + a)} alt="" draggable={false} />
+            <img src={icon(`arena_${a}`)} alt="" draggable={false} />
             <h3>{ARENAS[a].name}</h3>
             <dl>
               {(

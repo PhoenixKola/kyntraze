@@ -97,7 +97,7 @@ export function Camp({
                   <img src={icon(s.icon)} alt="" />
                   <h3>{s.name}</h3>
                   <p>{s.text}</p>
-                  <span className="pips" data-testid={`tx-have-${id}`} aria-label={`${have} of ${SUPPLY_CAP} carried`}>
+                  <span role="img" className="pips" data-testid={`tx-have-${id}`} aria-label={`${have} of ${SUPPLY_CAP} carried`}>
                     {Array.from({ length: SUPPLY_CAP }, (_, k) => (
                       <i key={k} className={k < have ? 'on' : ''} />
                     ))}
@@ -121,7 +121,7 @@ export function Camp({
           </ul>
         )}
         {counter === 'gear' && (
-          <div className="tx-shop goods" aria-label="Equipment">
+          <div role="group" className="tx-shop goods" aria-label="Equipment">
             <Choices
               label="Slot"
               value={slot}
@@ -170,7 +170,7 @@ export function Camp({
           </div>
         )}
         {counter === 'sell' && (
-          <div className="goods" aria-label="Sell">
+          <div role="group" className="goods" aria-label="Sell">
             {spare.length === 0 && <p className="none">Nothing spare: everything you own is being worn.</p>}
             <ul>
               {spare.map(o => {

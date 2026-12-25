@@ -22,8 +22,8 @@ import {
   type Slot,
   type SupplyId,
 } from '../content/items';
-import type { BattleOptions } from '../core/engine';
-import { nextRng, seedState } from '../core/rng';
+import type { BattleOptions } from '../core/actors';
+import { fnv1a, nextRng, seedState } from '../../core/random';
 import type { BattleState } from '../core/types';
 import { XP_SHARE, levelFor, xpFor } from './levels';
 import { heroNumbers } from './stats';
@@ -108,12 +108,7 @@ export const milestoneFor = (hero: string, form: number) =>
 export const ultimateMilestone = (hero: string) => MILESTONES.find(m => m.ultimate === hero)!;
 /** the same attempt keeps its seed until it is won, so leaving and retrying cannot reroll a reward */
 export function contractSeed(p: Profile, contract: string): number {
-  let h = 2166136261;
-  for (const ch of `${contract}#${p.cleared[contract] ?? 0}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 1 || 1;
+  return fnv1a(`${contract}#${p.cleared[contract] ?? 0}`) >>> 1 || 1;
 }
 
 /* ------------------------------------------------------------------ equipment, shop, rest */
@@ -366,7 +361,7 @@ export function sanitiseProfile(raw: unknown): Profile {
   const worn = new Set<number>(),
     heroes: Profile['heroes'] = {};
   for (const id of HERO_IDS) {
-    const h = (o.heroes ?? {})[id] as Partial<HeroProgress> | undefined,
+    const h = o.heroes?.[id] as Partial<HeroProgress> | undefined,
       f = freshHero();
     heroes[id] = f;
     if (!h) continue;

@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { StoryBeat } from '../../b22/story';
 import { ModalX } from './Chrome';
@@ -62,7 +63,7 @@ export function StoryPanel({ beat, onDone, doneLabel = 'Continue' }: Props) {
     () => [...new Set(beat.lines.map(l => l.who))].map(who => ({ who, art: standing(who, beat.portraits?.[who]) })).filter(c => c.art),
     [beat],
   );
-  const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduced = systemReducedMotion();
   const move = (e: React.PointerEvent<HTMLElement>) => {
     if (reduced) return;
     const r = e.currentTarget.getBoundingClientRect();

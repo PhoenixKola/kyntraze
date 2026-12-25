@@ -344,7 +344,7 @@ export class EnemyRenderer {
       this.pool.spawn({ key: dk, x: e.x, y: e.y - 44, depth: 10.6, life: 0.7, blend: 'add', s0: 0.22, s1: 0.26, a0: 0.9, a1: 0, vy: -10 });
     if (open && !reduced) {
       for (let i = 1; i <= 6; i++) {
-        const sk = b21Key('evo', 'shield_shard' + i);
+        const sk = b21Key('evo', `shield_shard${i}`);
         if (!this.scene.textures.exists(sk)) break;
         const a = -0.8 * face + (i - 3.5) * 0.55;
         this.pool.spawn({
@@ -546,7 +546,7 @@ export class EnemyRenderer {
         const a = rnd() * 6.28,
           v = look.v * (0.6 + rnd() * 0.7);
         this.pool.spawn({
-          key: vfxKey('debris' + ((rnd() * 4) | 0), false),
+          key: vfxKey(`debris${(rnd() * 4) | 0}`, false),
           x,
           y: y - 8,
           depth: 10.2,

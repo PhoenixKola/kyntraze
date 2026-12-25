@@ -232,14 +232,14 @@ const findCreature = (j: Journal, uid: string): { c: Creature; where: 'team' | '
 /** Moves between team and storage. The team must always keep at least one able creature. */
 export function moveToTeam(j: Journal, uid: string): boolean {
   const f = findCreature(j, uid);
-  if (!f || f.where !== 'storage' || j.team.length >= TEAM_MAX) return false;
+  if (f?.where !== 'storage' || j.team.length >= TEAM_MAX) return false;
   j.storage.splice(f.idx, 1);
   j.team.push(f.c);
   return true;
 }
 export function moveToStorage(j: Journal, uid: string): boolean {
   const f = findCreature(j, uid);
-  if (!f || f.where !== 'team' || j.storage.length >= STORAGE_MAX || j.team.length <= 1) return false;
+  if (f?.where !== 'team' || j.storage.length >= STORAGE_MAX || j.team.length <= 1) return false;
   if (!j.team.some(x => x.uid !== uid && x.hp > 0)) return false;
   j.team.splice(f.idx, 1);
   j.storage.push(f.c);

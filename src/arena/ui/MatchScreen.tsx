@@ -1,13 +1,16 @@
 /** The live match: pitch canvas plus broadcast HUD (scoreboard, local ability dock, announcements, feed, pause). Offline and online sessions share it through the Session interface. */
+import { systemReducedMotion } from '../../core/format';
 import { Ic } from './icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formIdOf } from '../../presentation/forms/forms';
 import { Ask, PauseMenu } from '../../ui/Frame';
 import { heroPainting } from '../../presentation/forms/heroArt';
+import { LinkNotice } from '../../ui/LinkNotice';
 import { FormReveal } from '../../ui/FormReveal';
 import { formReveal, warmForms } from '../../ui/revealStore';
-import { type Phase, type Team } from '../core/types';
-import { ArenaView, TEAM_COL, preloadHeroes, type ViewOpts } from '../presentation/view';
+import type { Phase, Team } from '../core/types';
+import { ArenaView, preloadHeroes, type ViewOpts } from '../presentation/view';
+import { TEAM_COL } from '../presentation/view/colours';
 import { loadArenaImages } from '../presentation/assets';
 import type { Session } from '../presentation/controller';
 import type { RView } from '../presentation/snapshot';
@@ -51,7 +54,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     [, force] = useState(0);
   const lastPhase = useRef<Phase | ''>(''),
     lastScore = useRef<[number, number]>([0, 0]);
-  const reduce = settings.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const reduce = settings.reducedMotion || systemReducedMotion();
 
   const viewOpts: ViewOpts = {
     reducedMotion: !!reduce,
@@ -67,6 +70,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
     face: p => portrait(p.hero, p.form),
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one view per arena; the screen is remounted for another session and options are applied below
   useEffect(() => {
     if (import.meta.env.DEV) (window as unknown as { __arena?: unknown }).__arena = { session };
     let live = true;
@@ -80,7 +84,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       view.current = v;
       session.onEvents = (evs, r) => {
         for (const e of evs) {
-          v.event(e, r);
+          v.fx.event(e, r);
           if (e.t === 'form' && e.on && session.localSeats.includes(e.p)) {
             const p = r.players[e.p],
               id = p && formIdOf(p.hero, e.form);
@@ -88,8 +92,8 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
               formReveal.show(
                 id,
                 !session.online && session.localSeats.length === 1 ? 'band' : 'slim',
-                !!reduce,
-                session.online || session.localSeats.length > 1 ? 1200 : reduce ? 650 : 900,
+                v.opts.reducedMotion,
+                session.online || session.localSeats.length > 1 ? 1200 : v.opts.reducedMotion ? 650 : 900,
               );
           }
         }
@@ -102,12 +106,13 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
       session.onEvents = null;
       formReveal.clear();
     };
-  }, [arena]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [arena]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: viewOpts is rebuilt every render from the settings listed here
   useEffect(() => {
     session.help = settings.aimHelp;
     if (view.current) view.current.opts = viewOpts;
-  }, [settings, reduce, ready, session]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [settings, reduce, ready, session]);
 
   useEffect(() => {
     if (!ready) return;
@@ -274,11 +279,12 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
           />
           <div className="ar-actions" hidden={paused}>
             {!session.online && (
-              <button className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause">
+              <button type="button" className="ar-icon-btn" onClick={doPause} aria-label="Pause" title="Pause (Esc)" data-testid="ar-pause">
                 <Ic n="pause" size={18} />
               </button>
             )}
             <button
+              type="button"
               className="ar-icon-btn"
               onClick={() => {
                 audio?.sfx('ui');
@@ -340,6 +346,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
               )}
               <i className="arh-replay-bar" aria-hidden />
               <button
+                type="button"
                 className="ar-btn quiet"
                 onClick={() => {
                   session.skip();
@@ -359,6 +366,7 @@ export function MatchScreen({ session, arena, settings, teams, audio, bindings, 
           {practice}
         </>
       )}
+      {session.net && !session.result && <LinkNotice net={session.net} pill onLeave={onQuit} />}
       <FormReveal />
       {rotate && (
         <div className="ar-rotate" role="alert">

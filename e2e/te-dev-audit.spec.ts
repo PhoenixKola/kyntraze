@@ -6,7 +6,7 @@ import { shotDir } from './te-run';
 const HERO = process.env.TE_HERO ?? 'kai';
 type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; heroScreen: () => { x: number; y: number } } };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 
 test(`${HERO}: HUD and crowd readability`, async ({ page }) => {
   test.setTimeout(240_000);
@@ -24,7 +24,7 @@ test(`${HERO}: HUD and crowd readability`, async ({ page }) => {
   await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__));
   await page.waitForTimeout(2500);
-  const dir = shotDir(process.env.TE_TAG ?? 'audit', `${HERO}${process.env.TE_ARENA ? '-' + process.env.TE_ARENA : ''}`);
+  const dir = shotDir(process.env.TE_TAG ?? 'audit', `${HERO}${process.env.TE_ARENA ? `-${process.env.TE_ARENA}` : ''}`);
   await page.screenshot({ path: join(dir, 'hud-start.png') });
   for (const n of ['idle-a', 'idle-b']) {
     const c = await page.evaluate(() => (window as unknown as Q).__KYNT_QA__.heroScreen());

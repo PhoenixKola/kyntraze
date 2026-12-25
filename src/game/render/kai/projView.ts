@@ -1,10 +1,10 @@
+import { clamp01 } from '../../../core/Math';
 import type { Ink } from './ink';
 import type { KaiStyle } from './kaiStyle';
 import type { CircleShape, LaneShape } from './projection';
 import { KX, RIM_R, rimFor } from './kaiTex';
 
 /** Draws Kai's Arcane Target Projections. The engraved edges / rim sit exactly on the footprint from projection.ts; everything inside is translucent film and flow, nothing is drawn outside it except the clearly dashed eventual envelope of the cannon. */
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export interface LaneLook {
   style: KaiStyle;
   clock: number;

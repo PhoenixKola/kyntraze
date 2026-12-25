@@ -34,17 +34,17 @@ async function step(r: Run, s: Step) {
           : s.at === 'target'
             ? f.center
             : { x: (h.bx + f.x) / 2 + 20, y: (h.by + f.y) / 2 - 40 };
-    const done = sc.focus(to.x, to.y, sc.reducedEffects ? 1 + (s.zoom - 1) * 0.3 : s.zoom, s.ms);
+    const done = sc.screen.focus(to.x, to.y, sc.reducedEffects ? 1 + (s.zoom - 1) * 0.3 : s.zoom, s.ms);
     if (s.wait || s.at === 'self') await done;
     return;
   }
   if (s.do === 'name') {
-    sc.banner(c.ab.name.toUpperCase(), `#${glow(h).toString(16).padStart(6, '0')}`, '', 34);
+    sc.screen.banner(c.ab.name.toUpperCase(), `#${glow(h).toString(16).padStart(6, '0')}`, '', 34);
     return;
   }
   if (s.do === 'cutin') {
     const ms = r.again ? s.ms * 0.6 : s.ms;
-    sc.cutin(
+    sc.screen.cutin(
       h.hero,
       h.form,
       c.ab.name,
@@ -62,12 +62,12 @@ async function step(r: Run, s: Step) {
   if (s.do === 'dim') {
     for (const p of partnersIn(r)) p.spotlight = true;
     h.spotlight = true;
-    r.foes.forEach(id => sc.spot.add(id));
-    r.undo.push(sc.dim(sc.reducedEffects ? s.alpha * 0.5 : s.alpha, 300));
+    r.foes.forEach(id => sc.screen.spot.add(id));
+    r.undo.push(sc.screen.dim(sc.reducedEffects ? s.alpha * 0.5 : s.alpha, 300));
     return;
   }
   if (s.do === 'duck') {
-    r.undo.push(sc.duck(s.level));
+    r.undo.push(sc.screen.duck(s.level));
     return;
   }
   if (s.do === 'sound') {
@@ -78,9 +78,9 @@ async function step(r: Run, s: Step) {
     const ms = r.again ? s.ms * 0.5 : s.ms,
       tint = glow(h),
       at = h.chest;
-    sc.motes(at, tint, 20, 'in', ms);
-    void sc.pulse('tf/fx_shock', at.x, at.y, { w0: 330, w1: 50, ms, a: 0.85, tint });
-    void sc.pulse('tf/fx_shock', h.x, h.y + 4, { w0: 260, w1: 80, ms, a: 0.7, tint, depth: 22, flat: 0.28 });
+    sc.fx.motes(at, tint, 20, 'in', ms);
+    void sc.fx.pulse('tf/fx_shock', at.x, at.y, { w0: 330, w1: 50, ms, a: 0.85, tint });
+    void sc.fx.pulse('tf/fx_shock', h.x, h.y + 4, { w0: 260, w1: 80, ms, a: 0.7, tint, depth: 22, flat: 0.28 });
     h.boost = 1;
     await sc.wait(ms * 0.85);
     return;
@@ -109,7 +109,7 @@ export async function heroMove(sc: BattleScene, c: Ctx): Promise<void> {
   const foes = c.targets.filter(id => sc.foes.has(id)),
     list = foes.length ? foes : [...sc.foes.keys()].filter(id => !sc.foes.get(id)!.ko).slice(0, 1),
     tl = timelineFor(c.ab);
-  const r: Run = { sc, c, h, foes, again: sc.seenBefore(`${h.hero}:${c.ab.id}`), undo: [] };
+  const r: Run = { sc, c, h, foes, again: sc.screen.seenBefore(`${h.hero}:${c.ab.id}`), undo: [] };
   try {
     for (const s of tl.prepare) await step(r, s);
     // heavy offensive commands are coiled before and followed through after (the signature sequences coil themselves)
@@ -124,7 +124,7 @@ export async function heroMove(sc: BattleScene, c: Ctx): Promise<void> {
   } finally {
     h.owesRecovery = false;
     for (const u of r.undo.reverse()) u();
-    sc.spot.clear();
+    sc.screen.spot.clear();
     h.spotlight = false;
     for (const p of partnersIn(r)) {
       p.spotlight = false;

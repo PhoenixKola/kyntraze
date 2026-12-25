@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { ABILITIES, ENCOUNTERS, ENEMIES, HEROES, HERO_IDS } from '../content';
-import { normalizeParty } from '../core/engine';
+import { normalizeParty } from '../core/actors';
 import { CONTRACT_BY_ID, DIFFICULTY } from '../content/contracts';
 import { blankProfile, hasUltimate, levelOf, milestoneFor, requirementText, unlockedForms, type Profile } from '../progression/profile';
 import { portraitUrl } from '../presentation/views';

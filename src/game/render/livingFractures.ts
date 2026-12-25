@@ -1,6 +1,7 @@
 /** B31B Living Fractures world layer: draws every event from the authoritative `state.lf` (a pure read; nothing here decides anything). Generated art lives in one atlas ('lf') plus six mark icons; rings, progress arcs, zones and prompts are drawn on top so dangerous / interactive areas stay distinct from decoration. Works identically on the local sim and the online client's snapshot copy. */
+import { TAU } from '../../core/Math';
 import { UI_FONT } from '../../ui/fonts';
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { ARENA_LF, BARGAINS, BLESSINGS, LF_RULES as F, LF_TERMINAL, type LfEvent } from '../../b31/fractures';
 import { PLAYER_FOOT_DY } from '../../content/enemies';
@@ -10,7 +11,6 @@ export const LF_MARKS = ['swift', 'volatile', 'warded', 'relic', 'boon', 'trophy
 export const lfMarkKey = (n: string) => `lfm-${n}`;
 const MOD_COLOR = { swift: 0x5fe8ff, volatile: 0xff7a3a, warded: 0xc08cff } as const;
 const HERO_COLOR = { kai: 0xffab4a, ren: 0xff4a5c, sora: 0x5eb6ff, vex: 0xa982ff, astra: 0xe0b24a } as const;
-const TAU = Math.PI * 2;
 interface Vis {
   main?: Phaser.GameObjects.Image;
   extra?: Phaser.GameObjects.Image;

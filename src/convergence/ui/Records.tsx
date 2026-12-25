@@ -214,7 +214,7 @@ export function Records({
           ))}
         {tab === 'history' && (
           <div className="cm-log">
-            <div className="cm-filters" aria-label="History filters">
+            <div role="group" className="cm-filters" aria-label="History filters">
               <label>
                 Strength
                 <ThemedSelect

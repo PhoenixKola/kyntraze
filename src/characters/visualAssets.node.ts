@@ -53,7 +53,7 @@ function exactCase(root: string, rel: string): boolean {
 function safeSheetPath(root: string, folderRel: string, sheet: string): string | null {
   if (!sheet || /^[a-z]+:|^[\\/]/i.test(sheet) || sheet.includes('\\')) return null;
   const rel = posix.normalize(posix.join(folderRel, sheet));
-  if (rel.startsWith('..') || !rel.startsWith(folderRel + '/')) return null;
+  if (rel.startsWith('..') || !rel.startsWith(`${folderRel}/`)) return null;
   const abs = resolve(root, rel);
   if (!existsSync(abs)) return rel;
   const real = realpathSync(abs),
@@ -131,7 +131,7 @@ function checkClips(
     if (!cells.fits) push(clip, rel, `${a.frames} cells of ${g.w}x${g.h} (${cells.cols} per row)`, `${sz.width}x${sz.height}`);
     sizes?.set(clip, `${sz.width}x${sz.height}`);
     if (pixels && sz.png && cells.fits && OPAQUE_CLIPS.has(clip)) {
-      let img;
+      let img: ReturnType<typeof decodePng>;
       try {
         img = decodePng(readFileSync(join(root, rel)));
       } catch (e) {

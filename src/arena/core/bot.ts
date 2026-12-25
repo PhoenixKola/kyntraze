@@ -1,4 +1,5 @@
 /** Bot brains. They only produce ordinary Inputs (same legal actions, costs, cooldowns and strike windows as a human) from the public match state, with reaction delay and aim error by difficulty. */
+import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { CORE_WALLS, POSTS, attackDir, goalX, PADS } from './geometry';
 import { Rng } from './rng';
@@ -18,8 +19,7 @@ import {
   type Team,
 } from './types';
 import type { Match } from './sim';
-const hyp = Math.hypot,
-  clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const hyp = Math.hypot;
 const unit = (x: number, y: number, fx = 1, fy = 0): [number, number] => {
   const l = hyp(x, y);
   return l > 1e-6 ? [x / l, y / l] : [fx, fy];
@@ -147,7 +147,7 @@ export class Bot {
   think(m: Match): Input {
     const p = m.players[this.seat],
       D = DIFFICULTY[this.diff];
-    if (!p || !p.active || p.disconnected) return NO_INPUT;
+    if (!p?.active || p.disconnected) return NO_INPUT;
     this.hist.push({ x: m.core.x, y: m.core.y, vx: m.core.vx, vy: m.core.vy });
     if (this.hist.length > 30) this.hist.shift();
     const live = m.phase === 'live' || m.phase === 'so_live';
@@ -213,7 +213,7 @@ export class Bot {
     plan.form = !!p.formReady && hyp(p.x - c.x, p.y - c.y) < 650 && this.rng.chance(0.7);
     const goalAim = { x: oppGoalX, y: FIELD.h / 2 + this.rng.range(-70, 70) };
     if (role === 0) {
-      let shotX = goalAim.x - tgt.x,
+      const shotX = goalAim.x - tgt.x,
         shotY = goalAim.y - tgt.y;
       let [sx, sy] = unit(shotX, shotY, dir, 0);
       const mate = rank.find(q => q !== p),
@@ -399,7 +399,7 @@ export class Bot {
       press |= slot === 0 ? PRESS.A : slot === 1 ? PRESS.B : PRESS.SIG;
     }
     // aim: toward the plan aim, or at the core / own goal clear direction for defenders
-    let ax = plan.aimX,
+    const ax = plan.aimX,
       ay = plan.aimY;
     // strike control: tap or charge when the predicted core will be in reach of the strike window
     const c = m.core,

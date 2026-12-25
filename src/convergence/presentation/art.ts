@@ -2,7 +2,7 @@
 import { activeRegistry, animFolder, portraitPath } from '../../characters/resolve';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FOE_ART, type FoeArt, type FoeFrames } from '../../tactics/presentation/foeArt';
-import { type UnitDef } from '../content/units';
+import type { UnitDef } from '../content/units';
 import { FORM_COUNT, HERO_FORMS, type FamId, type HeroId } from '../content/forms';
 import { growthSheet } from '../../bonds/cosmetic';
 import type { BondStage } from '../../bonds/model';

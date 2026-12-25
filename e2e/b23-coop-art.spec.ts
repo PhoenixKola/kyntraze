@@ -16,6 +16,7 @@ for (const mate of ['ren', 'sora', 'vex'] as const) {
     await page.getByTestId('play-button').click();
     await page.getByTestId('nexus-heroes').click();
     await page.getByTestId('mode-open').click();
+    await page.getByTestId('coop-local').click();
     await page.getByTestId(`coop-${mate}`).click();
     await page.getByTestId('mode-confirm').click();
     await page.getByTestId('start-run').click();
@@ -55,6 +56,7 @@ for (const [p1, p2] of [
     await page.getByTestId('play-button').click();
     await page.getByTestId('nexus-heroes').click();
     await page.getByTestId('mode-open').click();
+    await page.getByTestId('coop-local').click();
     await page.getByTestId(`coop-${p2}`).click();
     await page.getByTestId('mode-confirm').click();
     await page.getByTestId('start-run').click();

@@ -1,4 +1,6 @@
 /** Fracture Legends online protocol (independent of the Rush co-op protocol). Clients send typed intents only; the server owns shuffles, the seed, legality, the clock and the result. Everything a client sends is validated here against a strict, bounded schema. */
+import { isIntIn, isRecord } from '../../core/valid';
+import { fnvHex } from '../../core/random';
 import { characterFingerprint } from '../../characters/fingerprint';
 import { CARD, CONTENT_VERSION } from '../content/cards';
 import { RULES, type GameEvent, type Snap, type View } from '../core/types';
@@ -9,17 +11,11 @@ export const LEGENDS_PATH = '/legends';
 export const MAX_FRAME = 8192;
 export const CLOCK_DEFAULT = { main: 30_000, block: 30_000, mulligan: 45_000, grace: 90_000, strikes: 3 } as const;
 
-function fnv(text: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, '0');
-}
 /** One short fingerprint of the rules and the card pool: two builds that disagree on either cannot duel. */
 export const contentHash = (): string =>
-  fnv(`${LEGENDS_PROTOCOL}|${RULES.version}|${CONTENT_VERSION}|${Object.keys(CARD).sort().join(',')}|${characterFingerprint('legends')}`);
+  fnvHex(
+    `${LEGENDS_PROTOCOL}|${RULES.version}|${CONTENT_VERSION}|${Object.keys(CARD).sort().join(',')}|${characterFingerprint('legends')}`,
+  );
 
 export type IntentBody =
   | { type: 'mulligan'; cards: number[] }
@@ -114,9 +110,7 @@ const BODY_KEYS = {
   pass: ['type'],
   concede: ['type'],
 } as const;
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const int = (v: unknown, lo = 0, hi = 1_000_000): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
-const ints = (v: unknown, max: number): v is number[] => Array.isArray(v) && v.length <= max && v.every(n => int(n));
+const ints = (v: unknown, max: number): v is number[] => Array.isArray(v) && v.length <= max && v.every(n => isIntIn(n));
 const onlyKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).every(k => keys.includes(k));
 const ID = /^[a-z0-9_]{1,40}$/,
   RID = /^[A-Za-z0-9_-]{1,40}$/,
@@ -135,7 +129,7 @@ export const validCode = (c: unknown): c is string => typeof c === 'string' && C
 
 export function parseBody(v: unknown): IntentBody | null {
   if (
-    !isObj(v) ||
+    !isRecord(v) ||
     typeof v.type !== 'string' ||
     !Object.hasOwn(BODY_KEYS, v.type) ||
     !onlyKeys(v, BODY_KEYS[v.type as keyof typeof BODY_KEYS])
@@ -145,8 +139,8 @@ export function parseBody(v: unknown): IntentBody | null {
     case 'mulligan':
       return ints(v.cards, RULES.handMax) ? { type: 'mulligan', cards: v.cards } : null;
     case 'play': {
-      if (!int(v.card)) return null;
-      if (v.slot !== undefined && !int(v.slot, 0, RULES.slots - 1)) return null;
+      if (!isIntIn(v.card)) return null;
+      if (v.slot !== undefined && !isIntIn(v.slot, 0, RULES.slots - 1)) return null;
       if (
         v.targets !== undefined &&
         !(Array.isArray(v.targets) && v.targets.length <= RULES.slots + 1 && v.targets.every(t => typeof t === 'string' && REF.test(t)))
@@ -160,15 +154,15 @@ export function parseBody(v: unknown): IntentBody | null {
       };
     }
     case 'awaken':
-      return int(v.unit) ? { type: 'awaken', unit: v.unit } : null;
+      return isIntIn(v.unit) ? { type: 'awaken', unit: v.unit } : null;
     case 'fuse':
-      return int(v.unit) && int(v.beast) ? { type: 'fuse', unit: v.unit, beast: v.beast } : null;
+      return isIntIn(v.unit) && isIntIn(v.beast) ? { type: 'fuse', unit: v.unit, beast: v.beast } : null;
     case 'attack':
       return ints(v.attackers, RULES.slots) ? { type: 'attack', attackers: v.attackers } : null;
     case 'block':
       return Array.isArray(v.blocks) &&
         v.blocks.length <= RULES.slots &&
-        v.blocks.every(p => Array.isArray(p) && p.length === 2 && int(p[0]) && int(p[1]))
+        v.blocks.every(p => Array.isArray(p) && p.length === 2 && isIntIn(p[0]) && isIntIn(p[1]))
         ? { type: 'block', blocks: v.blocks as [number, number][] }
         : null;
     case 'pass':
@@ -188,10 +182,10 @@ export function parseClient(text: string): ClientMsg | null {
   } catch {
     return null;
   }
-  if (!isObj(m) || typeof m.t !== 'string' || !Object.hasOwn(KEYS, m.t) || !onlyKeys(m, KEYS[m.t as keyof typeof KEYS])) return null;
+  if (!isRecord(m) || typeof m.t !== 'string' || !Object.hasOwn(KEYS, m.t) || !onlyKeys(m, KEYS[m.t as keyof typeof KEYS])) return null;
   switch (m.t) {
     case 'hello':
-      return int(m.v, 0, 1000) &&
+      return isIntIn(m.v, 0, 1000) &&
         typeof m.name === 'string' &&
         m.name.length <= 80 &&
         typeof m.hash === 'string' &&
@@ -206,7 +200,7 @@ export function parseClient(text: string): ClientMsg | null {
           }
         : null;
     case 'ping':
-      return int(m.n, 0, 1e9) ? { t: 'ping', n: m.n } : null;
+      return isIntIn(m.n, 0, 1e9) ? { t: 'ping', n: m.n } : null;
     case 'create':
       return { t: 'create' };
     case 'leave':
@@ -221,7 +215,7 @@ export function parseClient(text: string): ClientMsg | null {
         : null;
     case 'intent': {
       const body = parseBody(m.body);
-      return typeof m.rid === 'string' && RID.test(m.rid) && int(m.rev) && body ? { t: 'intent', rid: m.rid, rev: m.rev, body } : null;
+      return typeof m.rid === 'string' && RID.test(m.rid) && isIntIn(m.rev) && body ? { t: 'intent', rid: m.rid, rev: m.rev, body } : null;
     }
   }
   return null;

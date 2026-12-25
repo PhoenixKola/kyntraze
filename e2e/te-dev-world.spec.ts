@@ -5,9 +5,9 @@ import { shotDir } from './te-run';
 /** World feel evidence (Classic Rush): enemy motion sheets in three views, particles on hits and kills, the screen grade (storm, low HP, death) and shockwave ripples; Astra's new event visuals. */
 type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; scene: () => unknown } };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const scene = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const sc = window.__KYNT_QA__.scene(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const sc = window.__KYNT_QA__.scene(); ${f} })()`) as never);
 const spawn = (page: Page, k: string, dx: number, dy: number) =>
   page.evaluate(([k, dx, dy]) => (window as unknown as Q).__KYNT_QA__.spawn(k, dx, dy), [k, dx, dy] as const);
 const feel = (page: Page) =>

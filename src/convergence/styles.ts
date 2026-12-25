@@ -1,0 +1,19 @@
+/** Every stylesheet of this part of the app in cascade order. Imported first, so moving code around can never reorder the rules. */
+import '../ui/themedSelect.css';
+import './css/stage.css';
+import './css/shop.css';
+import './css/tournament.css';
+import './css/online-table.css';
+import './css/readability.css';
+import './css/sides.css';
+import './css/dock.css';
+import './css/round-end.css';
+import './css/match-small.css';
+import './css/menus.css';
+import './css/home.css';
+import './css/academy.css';
+import './css/compendium.css';
+import './css/hall.css';
+import './css/online.css';
+import './css/result.css';
+import './css/practice.css';

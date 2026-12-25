@@ -3,14 +3,11 @@
  * pointer swap, never a copy) while it runs a per-player step; shared systems (enemies, shots, hazards, pickups, the plan) run once. Enemies pick the
  * nearest standing fighter; every hit, hazard and shot is tested against each fighter; XP is shared and each fighter chooses their own upgrades in a
  * queue; a downed fighter can be revived by the partner. Solo runs never create a party and take the unchanged code path. */
-import { clearMasteryTransient } from './mastery/hooks';
-import type { GameState, InputState } from './GameState';
-import { makeState } from './GameState';
+import { clearMasteryTransient } from './mastery/transient';
+import { type GameState, type InputState, makeState, type Enemy, xpThreshold } from './GameState';
 import { applyRunConfig, type RunConfig } from './RunConfig';
 import { REVIVE, pairOf } from '../b22/pairs';
 import type { PartyState } from '../b22/state';
-import type { Enemy } from './GameState';
-import { xpThreshold } from './GameState';
 import { lfMul } from './lfHooks';
 
 export const SLOT_KEYS = [
@@ -271,7 +268,7 @@ export function nearestSlot(s: GameState, x: number, y: number): number {
       best = i;
     }
   }
-  return best < 0 ? 0 : best;
+  return Math.max(best, 0);
 }
 /** Enemy AI hook: aim this enemy at the nearest standing fighter. */
 export function pickTarget(s: GameState, e: Enemy) {

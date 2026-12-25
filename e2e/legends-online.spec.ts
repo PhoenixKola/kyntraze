@@ -1,9 +1,10 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { startGameServer, type GameServer } from './gameServer';
 // B51: Fracture Legends online friend duels, two real browsers against a real server.
-const SHOTS = 'test-results/legends/b51',
-  MAIN = 2791,
-  FAST = 2792;
+const SHOTS = 'test-results/legends/b51';
+let MAIN = 0,
+  FAST = 0,
+  servers: GameServer[] = [];
 const watch = (page: Page) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -12,41 +13,16 @@ const watch = (page: Page) => {
   });
   return errors;
 };
-let servers: ChildProcess[] = [];
-const boot = async (port: number, env: Record<string, string> = {}) => {
-  const child = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vite-node', 'src/server/main.ts'], {
-    env: { ...process.env, PORT: String(port), ...env },
-    shell: process.platform === 'win32',
-    stdio: 'ignore',
-  });
-  servers.push(child);
-  for (let i = 0; i < 100; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${port}/legends/health`)).ok) return;
-    } catch {
-      /* not yet */
-    }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('server did not start');
-};
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  await Promise.all([
-    boot(MAIN),
-    boot(FAST, { KYNT_LG_MAIN_MS: '1500', KYNT_LG_MULL_MS: '1500', KYNT_LG_BLOCK_MS: '1500', KYNT_LG_GRACE_MS: '4000' }),
+  servers = await Promise.all([
+    startGameServer(),
+    startGameServer({ KYNT_LG_MAIN_MS: '1500', KYNT_LG_MULL_MS: '1500', KYNT_LG_BLOCK_MS: '1500', KYNT_LG_GRACE_MS: '4000' }),
   ]);
+  [MAIN, FAST] = servers.map(s => s.port);
 });
 test.afterAll(() => {
-  for (const s of servers) {
-    try {
-      if (process.platform === 'win32' && s.pid) spawn('taskkill', ['/pid', String(s.pid), '/T', '/F'], { stdio: 'ignore' });
-      else s.kill();
-    } catch {
-      /* gone */
-    }
-  }
-  servers = [];
+  for (const s of servers) s.stop();
 });
 
 const seat = async (browser: Browser, name: string, w = 1920, h = 1080) => {
@@ -103,7 +79,7 @@ const drive = (page: Page, ms = 240_000) =>
     while (Date.now() - t0 < limit) {
       if (document.querySelector('[data-testid="lg-result"]')) return 'result';
       const q = (window as unknown as { __LG_QA__?: Q }).__LG_QA__;
-      if (q && q.ctl.canAct) {
+      if (q?.ctl.canAct) {
         if (q.ctl.view.phase === 'mulligan') {
           (document.querySelector('[data-testid="lg-mulligan-ok"]') as HTMLButtonElement | null)?.click();
         } else {

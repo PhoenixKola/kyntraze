@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPECIES } from '../../beasts/content/species';
 import { motionOf } from '../../beasts/content/motion';
-import { flat } from '../sourceText';
+import { flat, stylesOf } from '../sourceText';
 import { stageAction } from '../../beasts/ui/stageAction';
 
-const css = readFileSync('src/beasts/beasts.css', 'utf8')
-  .replace(/\r\n/g, '\n')
-  .replace(/\/\*[\s\S]*?\*\//g, '');
+const css = stylesOf('beasts').replace(/\/\*[\s\S]*?\*\//g, '');
 const FAMILIES = ['prowl', 'heavy', 'hover', 'serpent', 'skitter', 'graceful'] as const;
 const ACTIONS = ['attack', 'cast', 'hurt', 'down'] as const;
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]

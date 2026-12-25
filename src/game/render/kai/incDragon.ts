@@ -1,3 +1,4 @@
+import { clamp01, smooth } from '../../../core/Math';
 import Phaser from 'phaser';
 import { KX } from './kaiTex';
 import { kaiStyle } from './kaiStyle';
@@ -20,11 +21,6 @@ const tailLayers = (painted: boolean): Layer[] => [
     : { key: KX.tailBody, w: 1.0, a: 0.66, blend: Phaser.BlendModes.NORMAL, root: SILVER, tip: VEIL },
   { key: KX.tailGlow, w: 0.3, a: painted ? 0.18 : 0.32, blend: Phaser.BlendModes.ADD, root: ST.core, tip: ST.mid },
 ];
-const clamp01 = (x: number) => Math.max(0, Math.min(1, x)),
-  smooth = (x: number) => {
-    const t = clamp01(x);
-    return t * t * (3 - 2 * t);
-  };
 const backOut = (x: number) => {
   const t = clamp01(x) - 1;
   return 1 + t * t * (2.7 * t + 1.7);

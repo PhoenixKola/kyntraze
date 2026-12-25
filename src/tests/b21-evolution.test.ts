@@ -263,11 +263,11 @@ describe('B21 evolution art + impact frames', () => {
   });
 });
 import { existsSync, readFileSync } from 'node:fs';
-import { B21_SOUNDS, b21SoundUrl } from '../game/audio/abilityAudio';
+import { B21_SOUNDS, b21SoundUrl } from '../game/audio/soundCatalog';
 describe('B21 audio files', () => {
   it('every B21 sound ships as a valid 16-bit mono 44.1k wav that does not clip', () => {
     for (const n of B21_SOUNDS) {
-      const p = 'public' + b21SoundUrl(n);
+      const p = `public${b21SoundUrl(n)}`;
       expect(existsSync(p), n).toBe(true);
       const b = readFileSync(p);
       expect(b.toString('ascii', 0, 4)).toBe('RIFF');

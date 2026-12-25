@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { NO_CONFIG } from '../../sim/RunConfig';
-import type { InputState } from '../../sim/GameState';
+import { type InputState, makeState } from '../../sim/GameState';
 import { quiet, DT, idle } from '../b22util';
 import { inSlot, slotPlayer } from '../../sim/CoopSystem';
 import { ULTIMATE_RULES } from '../../b22/mastery';
 import { TRANSCEND } from '../../content/kaiTranscendence';
 import { toSnapshot, applyFighter } from '../../net/snapshot';
-import { makeState } from '../../sim/GameState';
 import { PROTOCOL_VERSION } from '../../net/protocol';
 
 /** Ren is P1, Kai is P2. Kai's feats are set directly here (a labelled fixture: earning them is covered in transcendence.test.ts); the press, spend and timeline are real. */

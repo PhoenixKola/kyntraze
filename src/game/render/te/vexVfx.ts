@@ -2,11 +2,13 @@
  *  earned Judgment of the Exile. One owner per move: guard arcs, casts, committed fields (hx.vf), seal marks (b22.marks) and contacts come from the sim's
  *  own state and events, and every reach, lane, seal and pulse radius goes through ./vexShapes. Darkness has shape: dark glass drawn with normal blend under
  *  a thin silver or violet cutting edge, never a low-opacity grey cloud. */
+import { clamp01, easeOut } from '../../../core/Math';
 import type Phaser from 'phaser';
-import type { AbilityEvent, GameState, VexField } from '../../../sim/GameState';
+import type { GameState, VexField } from '../../../sim/GameState';
+import type { AbilityEvent } from '../../../sim/abilityEvents';
 import { VEX } from '../../../content/heroKits';
 import { ImpactDirector } from '../impactDirector';
-import { DEPTH, ELL, TeStage, clamp01, easeOut, hash } from './stage';
+import { DEPTH, ELL, TeStage, hash } from './stage';
 import { vexShapes as S } from './vexShapes';
 import type { TeCtx } from './renVfx';
 

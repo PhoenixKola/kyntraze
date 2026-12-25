@@ -81,7 +81,7 @@ describe('hero clips settle', () => {
     expect(await settled(b.h.play('Idle', { loop: true }))).toBe(true);
   });
   it('the victory pose cannot hold the result screen', () => {
-    const src = readFileSync('src/tactics/presentation/BattleScene.ts', 'utf8').replace(/\s+/g, '');
-    expect(src).toMatch(/banner\('VICTORY'.{0,400}Promise\.race\(\[this\.wait\(\d+\),Promise\.all\(up\.map\(h=>h\.play\(/);
+    const src = readFileSync('src/tactics/presentation/battle/Outcomes.ts', 'utf8').replace(/\s+/g, '');
+    expect(src).toMatch(/banner\('VICTORY'.{0,400}Promise\.race\(\[this\.scene\.wait\(\d+\),Promise\.all\(up\.map\(h=>h\.play\(/);
   });
 });

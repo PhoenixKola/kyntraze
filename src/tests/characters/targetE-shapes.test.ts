@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../../sim/Simulation';
-import type { AbilityEvent, Enemy, InputState } from '../../sim/GameState';
+import type { Enemy, InputState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { NO_CONFIG } from '../../sim/RunConfig';
 import { ULTIMATE_RULES } from '../../b22/mastery';
 import { REN, SORA } from '../../content/heroKits';

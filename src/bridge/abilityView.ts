@@ -97,10 +97,9 @@ export function abilityView(s: GameState, peaks: CooldownPeaks): AbilityView {
     kit: kitSnap(s),
     cdMax: peaks.read(p),
     tips,
-    ult:
-      u && u.unlocked
-        ? { name: u.act ? 'ACTIVE' : 'ULTIMATE', charge: u.charge, cd: u.cd, ready: u.charge >= 100 && u.cd <= 0, active: !!u.act }
-        : null,
+    ult: u?.unlocked
+      ? { name: u.act ? 'ACTIVE' : 'ULTIMATE', charge: u.charge, cd: u.cd, ready: u.charge >= 100 && u.cd <= 0, active: !!u.act }
+      : null,
   };
 }
 /** The fighter-specific slice of a UiSnapshot, so the same ability bar component renders either player. */

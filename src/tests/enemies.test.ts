@@ -6,7 +6,8 @@ import { Simulation } from '../sim/Simulation';
 import { addEnemy } from '../sim/EntityRegistry';
 import { damageEnemy } from '../sim/CombatSystem';
 import type { Enemy, EnemyEvent, InputState } from '../sim/GameState';
-import { AbilityAudio, ENEMY_MIX, ENEMY_SOUNDS, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { AbilityAudio, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { ENEMY_MIX, ENEMY_SOUNDS } from '../game/audio/soundCatalog';
 
 const B07_KINDS = ['pursuer', 'flanker', 'bruiser', 'ranged'] as const;
 const DT = 1 / 60;
@@ -184,7 +185,7 @@ describe('B07 attack fairness: the telegraph always comes before the damage', ()
       spawn(s, kind, a.range - 10);
       let tTele = -1,
         tHit = -1;
-      let last = s.player.hp;
+      const last = s.player.hp;
       s.player.invulnerable = 0;
       run(sim, 1.2, idle, t => {
         if (tTele < 0 && events(s, 'enemy_telegraph').length) tTele = t;
@@ -248,8 +249,8 @@ describe('B07 assets', () => {
   const pub = (...p: string[]) => join(__dirname, '..', '..', 'public', ...p);
   it('every enemy sheet is an 8-frame RGBA strip that matches its manifest', () => {
     for (const k of ENEMY_KINDS) {
-      const m = JSON.parse(readFileSync(pub('art', 'enemies', k + '.json'), 'utf8'));
-      const b = readFileSync(pub('art', 'enemies', k + '.png'));
+      const m = JSON.parse(readFileSync(pub('art', 'enemies', `${k}.json`), 'utf8'));
+      const b = readFileSync(pub('art', 'enemies', `${k}.png`));
       expect(b.readUInt32BE(16)).toBe(m.frame_width * 8);
       expect(b.readUInt32BE(20)).toBe(m.frame_height);
       expect(b[25]).toBe(6);
@@ -261,10 +262,10 @@ describe('B07 assets', () => {
   });
   it('ships every fx sprite and original sound, with the generator and provenance next to the art', () => {
     for (const n of ['aimline', 'chevron', 'bolt', 'bolt-hit', 'death-burst', 'hit-spark', 'circle-warn', 'circle-slam'])
-      expect(existsSync(pub('art', 'enemies', 'fx', n + '.png'))).toBe(true);
+      expect(existsSync(pub('art', 'enemies', 'fx', `${n}.png`))).toBe(true);
     const rep = JSON.parse(readFileSync(pub('audio', 'enemies', 'loudness.json'), 'utf8'));
     for (const n of ENEMY_SOUNDS) {
-      const f = pub('audio', 'enemies', n + '.wav');
+      const f = pub('audio', 'enemies', `${n}.wav`);
       expect(existsSync(f)).toBe(true);
       const b = readFileSync(f);
       expect(b.toString('ascii', 0, 4)).toBe('RIFF');
@@ -272,7 +273,7 @@ describe('B07 assets', () => {
       expect(rep[n].clipped_samples).toBe(0);
       expect(rep[n].peak_dBFS).toBeLessThanOrEqual(-0.9);
     }
-    for (const k of B07_KINDS) expect(existsSync(join(__dirname, '..', '..', 'art', 'enemies', 'source', k + '.png'))).toBe(true);
+    for (const k of B07_KINDS) expect(existsSync(join(__dirname, '..', '..', 'art', 'enemies', 'source', `${k}.png`))).toBe(true);
     expect(existsSync(join(__dirname, '..', '..', 'art', 'enemies', 'source', 'PROVENANCE.md'))).toBe(true);
     expect(existsSync(join(__dirname, '..', '..', 'art', 'enemies', 'audio', 'synth_b07.py'))).toBe(true);
   });
@@ -323,28 +324,28 @@ describe('B07 enemy audio mix', () => {
     const ctx = a['ctx'] as FakeCtx;
     for (const k of B07_KINDS) {
       ctx.currentTime += 1;
-      a.handleEnemy(evt('enemy_telegraph', k, ++t), 0, 0);
+      a.foes.handleEnemy(evt('enemy_telegraph', k, ++t), 0, 0);
     }
     expect(a.started).toEqual(['pursuer_wind', 'flanker_wind', 'bruiser_wind', 'ranged_charge']);
     a['voices'].clear();
     ctx.currentTime += 1;
-    a.handleEnemy(evt('enemy_slam', 'bruiser', ++t), 0, 0);
+    a.foes.handleEnemy(evt('enemy_slam', 'bruiser', ++t), 0, 0);
     ctx.currentTime += 1;
-    a.handleEnemy(evt('enemy_shot', 'ranged', ++t), 0, 0);
+    a.foes.handleEnemy(evt('enemy_shot', 'ranged', ++t), 0, 0);
     ctx.currentTime += 1;
-    a.handleEnemy(evt('enemy_death', 'bruiser', ++t), 0, 0);
+    a.foes.handleEnemy(evt('enemy_death', 'bruiser', ++t), 0, 0);
     expect(a.started.slice(4)).toEqual(['bruiser_slam', 'ranged_shot', 'death_heavy']);
   });
   it('distant enemies are silent, a crowd cannot exceed the voice cap, and identical sounds cannot machine-gun', async () => {
     const a = await mk();
-    a.handleEnemy(evt('enemy_death', 'pursuer', 1, ENEMY_MIX.hearRange + 50), 0, 0);
+    a.foes.handleEnemy(evt('enemy_death', 'pursuer', 1, ENEMY_MIX.hearRange + 50), 0, 0);
     expect(a.started).toHaveLength(0);
-    for (let i = 0; i < 30; i++) a.handleEnemy(evt('enemy_death', 'pursuer', 2 + i, 10), 0, 0);
+    for (let i = 0; i < 30; i++) a.foes.handleEnemy(evt('enemy_death', 'pursuer', 2 + i, 10), 0, 0);
     expect(a.started.length).toBe(1);
     const ctx = a['ctx'] as FakeCtx;
     for (const n of ['pursuer_wind', 'lunge', 'flanker_wind', 'slash', 'bolt_hit', 'ranged_shot', 'bruiser_slam', 'death_heavy']) {
       ctx.currentTime += 1;
-      a.handleEnemy(
+      a.foes.handleEnemy(
         evt(
           n === 'lunge' || n === 'slash' ? 'enemy_strike' : 'enemy_telegraph',
           n === 'slash' ? 'flanker' : n.startsWith('flanker') ? 'flanker' : 'pursuer',

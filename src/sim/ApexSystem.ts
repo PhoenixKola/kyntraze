@@ -1,11 +1,12 @@
-import type { AbilityEventKind, Cast, Enemy, GameState, RiftChain } from './GameState';
+import type { Cast, Enemy, GameState, RiftChain } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { CHAIN, STRIKES } from '../content/kaiKit';
 import { RULES } from '../core/Rules';
 import { APEX_CARRY, EVASION, REVERSAL, RIFT } from '../content/stillfire';
 import { isBoss } from '../content/enemies';
 import { blocked, slideMove } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
-import { beamOrigin, faceOf } from './AbilitySystem';
+import { damageEnemy } from './damage';
+import { beamOrigin, faceOf } from './bodyPoints';
 import { normalize } from '../core/Math';
 import { featContact, featEvade } from './kaiTranscendence';
 import { TRANSCEND } from '../content/kaiTranscendence';
@@ -21,12 +22,6 @@ export function riftAim(s: GameState): { x: number; y: number } {
   const a = s.aim;
   if (a.src !== 'none' && s.time - a.at <= RIFT.aimHold) return { x: a.x, y: a.y };
   return normalize(s.player.aimX, s.player.aimY);
-}
-/** Called every tick with the raw input: remembers the last pointer / stick direction. */
-/** The free aim only while it is fresh (pointer / right stick), else null: Lance, Dragonfang, Nova, Cannon and the Rift all aim with this. */
-export function freeAim(s: GameState): { x: number; y: number; d?: number } | null {
-  const a = s.aim;
-  return a.src !== 'none' && s.time - a.at <= RIFT.aimHold ? { x: a.x, y: a.y, d: a.src === 'pointer' ? a.d : undefined } : null;
 }
 export function trackFreeAim(
   s: GameState,
@@ -151,7 +146,7 @@ export function updateRift(s: GameState, c: Cast, dt: number) {
     c.pulses++;
     riftPulse(s, c);
   }
-  if (c.rt - dt < fire && c.rt >= fire && !(c.chain && c.chain.hit)) emit(s, 'rift_end', p.x, p.y);
+  if (c.rt - dt < fire && c.rt >= fire && !c.chain?.hit) emit(s, 'rift_end', p.x, p.y);
   if (c.chain && c.chain.state !== 'done') updateChain(s, c, fire);
 }
 function riftPulse(s: GameState, c: Cast) {

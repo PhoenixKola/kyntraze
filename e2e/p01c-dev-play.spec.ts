@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Browser } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { startGameServer, type GameServer } from './gameServer';
+import { famModesThroughMerge } from './famModes';
 import { report } from './p01c-run';
 /* P01-12 real play at normal speed (60 Hz sim, real keyboard input, no time scaling), recorded on video into the run folder.
    Labelled QA use: ?qa=1&ascend=1(&form2=1) opens the transformations, and window.__KYNT_QA__ is only READ, except where a line says "labelled". */
@@ -148,13 +149,7 @@ test('local co-op at normal speed (Kai + Sora), then the familiar merge and refo
     const s = (window as unknown as { __KYNT_QA__: QA }).__KYNT_QA__.sim();
     s.player.odMeter = 100;
   }); // labelled: Overdrive meter filled
-  const modes: string[] = [];
-  await page.keyboard.press('KeyG');
-  for (let i = 0; i < 160 && !modes.includes('follow'); i++) {
-    const m = await read<string>(page, 'return s.fam ? s.fam.mode : "none";');
-    if (modes[modes.length - 1] !== m) modes.push(m);
-    await page.waitForTimeout(250);
-  }
+  const modes = await famModesThroughMerge(page, () => page.keyboard.press('KeyG'));
   const t = await read<{ slots: number; kills: number; phase: string; heroes: string[] }>(
     page,
     'return { slots: s.party ? s.party.slots.length : 1, kills: s.kills, phase: s.phase, heroes: s.party ? s.party.slots.map((_, i) => i === s.party.cur ? s.hero : s.party.slots[i].bag.hero) : [s.hero] };',
@@ -184,19 +179,14 @@ test('Mastery run at normal speed (Ren)', async ({ page }) => {
 });
 
 test.describe('online two-client Rush through the Rush endpoint', () => {
-  let srv: ChildProcess;
+  let PORT = 0,
+    server: GameServer | null = null;
   test.beforeAll(async () => {
-    srv = spawn('npx', ['vite-node', 'src/server/main.ts'], { shell: true, env: { ...process.env, PORT: '2598' } });
-    await new Promise<void>(res => {
-      srv.stdout?.on('data', d => {
-        if (String(d).includes('listening')) res();
-      });
-      setTimeout(res, 25_000);
-    });
+    test.setTimeout(120_000);
+    server = await startGameServer();
+    PORT = server.port;
   });
-  test.afterAll(() => {
-    spawn('taskkill', ['/pid', String(srv.pid), '/T', '/F'], { shell: true });
-  });
+  test.afterAll(() => server?.stop());
   async function client(browser: Browser, hero: string) {
     const ctx = await browser.newContext({
       viewport: { width: 1280, height: 720 },
@@ -212,7 +202,7 @@ test.describe('online two-client Rush through the Rush endpoint', () => {
     await expect(page.getByTestId('online-lobby')).toBeVisible();
     await page.getByText('Advanced: server').click();
     await page.getByRole('button', { name: 'Use a custom server' }).click();
-    await page.getByTestId('server-url').fill('ws://127.0.0.1:2598');
+    await page.getByTestId('server-url').fill(`ws://127.0.0.1:${PORT}`);
     await page.getByTestId('connect').click();
     return { ctx, page, e };
   }

@@ -7,7 +7,7 @@ import { shotDir, report } from './tc-run';
 const TAG = process.env.TC_TAG ?? 'wip',
   PART = process.env.TC_PART ?? '';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const spawn = (page: Page, list: [string, number, number][]) =>
   page.evaluate(f => {
     const Q = (window as unknown as { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void } }).__KYNT_QA__;
@@ -193,6 +193,6 @@ test('ability tiles: icon art per hero and form, motion, deny keeps the keycap',
   log.deny = { k0, k1, fx, moved: Math.abs((k0?.x ?? 0) - (k1?.x ?? 0)) + Math.abs((k0?.y ?? 0) - (k1?.y ?? 0)) };
   await q.screenshot({ path: join(dir, 'deny.png') });
   report(`slots-${TAG}.json`, { bad, ...log });
-  if (bad.length) throw new Error('missing icons: ' + bad.join(', '));
+  if (bad.length) throw new Error(`missing icons: ${bad.join(', ')}`);
   if ((log.deny as { moved: number }).moved > 0.5) throw new Error('deny moved the keycap');
 });

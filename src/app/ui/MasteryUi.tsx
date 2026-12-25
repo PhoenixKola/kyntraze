@@ -1,4 +1,5 @@
 /** B69 Fracture Mastery UI: the rules switch and invitation (mode select), the combo codex, the live chain / opening cue, and the Dojo lesson panel. Everything shown comes from the simulation's resolved state. */
+import { heroFace } from '../../presentation/forms/heroArt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './mastery.css';
@@ -7,11 +8,9 @@ import type { DojoView } from '../../bridge/UiSnapshot';
 import { MASTERY_PROFILES, MR, type RipKind } from '../../sim/mastery/rules';
 import { LESSONS } from '../../sim/mastery/dojo';
 import { FEATS, loadRecord, saveRecord } from '../../sim/mastery/records';
-import { ASSET_BASE } from '../assetBase';
 
 const HERO_NAME: Record<string, string> = { kai: 'Kai', ren: 'Ren', sora: 'Sora', vex: 'Vex', astra: 'Astra' };
 const heroName = (h: string) => HERO_NAME[h] ?? h[0].toUpperCase() + h.slice(1);
-const face = (h: string) => (h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`);
 const RIP_LABEL: Record<RipKind, string> = {
   momentum: 'MOMENTUM',
   retaliation: 'RETALIATE',
@@ -174,7 +173,7 @@ export function MasteryCodex({ onClose, hero }: { onClose: () => void; hero?: st
                   onClick={() => setSel(h)}
                   data-testid={`codex-${h}`}
                 >
-                  <img src={face(h)} alt="" draggable={false} />
+                  <img src={heroFace(h)} alt="" draggable={false} />
                   <span>
                     <b>{heroName(h)}</b>
                     <small>{MASTERY_PROFILES[h].title}</small>
@@ -211,7 +210,7 @@ export function MasteryCodex({ onClose, hero }: { onClose: () => void; hero?: st
               <p className="ma-fine">
                 Launches:{' '}
                 {p.launch.length
-                  ? p.launch.map(s => s.toUpperCase()).join(' and ') + ' (ordinary foes only)'
+                  ? `${p.launch.map(s => s.toUpperCase()).join(' and ')} (ordinary foes only)`
                   : 'none; this hero answers on the ground'}
                 . Ultimates and V signatures are never cancelled.
               </p>
@@ -314,7 +313,7 @@ export function MasteryCue({ m, reduced }: { m: MasteryHud; reduced: boolean }) 
           {label}
         </div>
       )}
-      <div className="ma-ribbon" aria-label={`Chain ${m.step} of 3${m.armed ? ', finisher ready' : ''}`}>
+      <div role="group" className="ma-ribbon" aria-label={`Chain ${m.step} of 3${m.armed ? ', finisher ready' : ''}`}>
         {[1, 2, 3].map(i => (
           <i key={i} className={i <= m.step ? 'on' : ''} />
         ))}

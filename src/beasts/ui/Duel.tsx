@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { defaultOptions, type Journal } from '../core/progress';
 import { defaultRules, newBattle, type BattleState, type Command, type Ev } from '../core/battle';
 import { SPECIES_BY_ID } from '../content/species';
+import { LinkNotice } from '../../ui/LinkNotice';
 import { BeastsNet, Mailbox, checkServer, remember, savedName, savedServer } from '../net/client';
 import { DUEL_LEVEL } from '../core/stats';
 import { defaultMoves, duelSpecies, fightersFor, teamProblem, type TeamEntry } from '../net/protocol';
@@ -11,7 +12,8 @@ import { AffIcon, AFF_NAME, CreatureImg, bArt } from './kit';
 import { End } from './End';
 import { Act, Page, Ribbons, affVar, walk } from './Page';
 import { ROLE_SAY } from './words';
-import { Battle, type BattleNet } from './Battle';
+import { Battle } from './Battle';
+import type { BattleNet } from './battle/shared';
 
 const PRESET: string[] = ['cinderling', 'dewfin', 'mossprig', 'zephyrlet'];
 type Mode = 'online' | 'practice';
@@ -116,9 +118,11 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
     hasTeam = net?.room ? !!net.room.players[net.room.seat]?.team : false,
     ready = !!net?.room?.players[net.room.seat]?.ready;
   // the table always knows the team you see; choosing again waits until you are not ready
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sends when the table or the team changes; becoming ready must not send it again
   useEffect(() => {
     if (roomCode && !problem && !(hasTeam && ready)) net?.send({ t: 'team', team });
-  }, [roomCode, hasTeam, team]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [roomCode, hasTeam, team]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one battle link per duel
   const battleNet = useMemo<BattleNet | undefined>(
     () =>
       live?.net && live.mail
@@ -135,7 +139,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
           }
         : undefined,
     [live?.key],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const finish = (s: BattleState) => {
     const r = s.result;
@@ -161,17 +165,20 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
 
   if (live && !outcome)
     return (
-      <Battle
-        key={live.key}
-        start={live.state}
-        mood="meadow"
-        options={journal?.options ?? defaultOptions()}
-        title={`${live.names[0]} vs ${live.names[1]}`}
-        seed={live.state.rng}
-        canBind={false}
-        onDone={finish}
-        net={battleNet}
-      />
+      <>
+        <Battle
+          key={live.key}
+          start={live.state}
+          mood="meadow"
+          options={journal?.options ?? defaultOptions()}
+          title={`${live.names[0]} vs ${live.names[1]}`}
+          seed={live.state.rng}
+          canBind={false}
+          onDone={finish}
+          net={battleNet}
+        />
+        {live.net && <LinkNotice net={live.net} onLeave={back} />}
+      </>
     );
   const room = net?.room ?? null,
     me = room ? room.players[room.seat] : null,
@@ -324,7 +331,7 @@ export function Duel({ journal, onExit }: { journal: Journal | null; onExit: () 
         ) : (
           <>
             <h2>{foe ? 'Your friend is here' : 'Share this code'}</h2>
-            <div className="bm-code" data-testid="duel-room-code" aria-label={`Table code ${room.code}`}>
+            <div role="group" className="bm-code" data-testid="duel-room-code" aria-label={`Table code ${room.code}`}>
               {room.code.split('').map((c, i) => (
                 <span key={i} style={{ '--i': i } as CSSProperties}>
                   {c}

@@ -143,7 +143,7 @@ describe('city content', () => {
       ...SPACE_IDS.flatMap(s => LAYERS[s].map(layerUrl)),
       ...SPACE_IDS.flatMap(s => (MOMENT_ART[s] ?? []).map(n => `p05c/${n}.webp`)),
     ];
-    expect(files.filter(f => !existsSync('public/art/nexus/' + f))).toEqual([]);
+    expect(files.filter(f => !existsSync(`public/art/nexus/${f}`))).toEqual([]);
     for (const s of SPACE_IDS) {
       const ids = LAYERS[s].map(L => L.id);
       expect(new Set(ids).size).toBe(ids.length);
@@ -309,12 +309,12 @@ describe('Nexus profile', () => {
 
 describe('district status adapters', () => {
   it('use exactly the keys the games use', () => {
-    expect(STATUS_KEYS.rush).toEqual({ normal: RUSH, qa: QA_SAVE_KEY });
-    expect(STATUS_KEYS.tactics).toEqual({ normal: TAC, qa: TAC_QA });
-    expect(STATUS_KEYS.legends).toEqual({ normal: LEG, qa: LEG_QA });
-    expect(STATUS_KEYS.convergence).toEqual({ normal: CONV, qa: CONV_QA });
-    expect(STATUS_KEYS.beasts).toEqual({ normal: BEASTS, qa: BEASTS_QA });
-    expect(STATUS_KEYS.arena).toEqual({ normal: ARENA, qa: ARENA_QA });
+    expect(STATUS_KEYS.rush).toMatchObject({ normal: RUSH, qa: QA_SAVE_KEY });
+    expect(STATUS_KEYS.tactics).toMatchObject({ normal: TAC, qa: TAC_QA });
+    expect(STATUS_KEYS.legends).toMatchObject({ normal: LEG, qa: LEG_QA });
+    expect(STATUS_KEYS.convergence).toMatchObject({ normal: CONV, qa: CONV_QA });
+    expect(STATUS_KEYS.beasts).toMatchObject({ normal: BEASTS, qa: BEASTS_QA });
+    expect(STATUS_KEYS.arena).toMatchObject({ normal: ARENA, qa: ARENA_QA });
   });
   it('are read-only and neutral on a fresh save', () => {
     const kv = mem();

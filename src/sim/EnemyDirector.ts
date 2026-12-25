@@ -1,7 +1,7 @@
 import { ENEMIES, type MobKind } from '../content/enemies';
 import { RULES } from '../core/Rules';
-import type { GameState } from './GameState';
-import type { SeededRng } from '../core/SeededRng';
+import type { GameState, Enemy } from './GameState';
+import type { Rng } from '../core/random';
 import { addEnemy } from './EntityRegistry';
 import { blocked } from './CollisionSystem';
 import { BOSS_MOB_CAP, BOSS_THREAT_CAP, THREAT_COST, budgetScale } from '../content/encounters';
@@ -14,7 +14,6 @@ import { spawnWave } from './B22Encounters';
 import { lfMul } from './lfHooks';
 import { chapterBudget, planTime, pressureTime } from './stageClock';
 import { rhythmBudget, rhythmOn, updateRhythm } from './runRhythm';
-import type { Enemy } from './GameState';
 
 export const liveThreat = (state: GameState) => {
   let t = 0;
@@ -32,7 +31,7 @@ function due(state: GameState, step: EncounterStep): boolean {
     prev = state.plan.steps[i - 1];
   return !prev || (done(state, prev.id) && state.time >= state.encounter.doneAt[prev.id] + step.at);
 }
-export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
+export function updateDirector(state: GameState, rng: Rng, dt: number) {
   const plan = state.plan,
     boss = bossAlive(state),
     forced = state.encounter.forced;
@@ -76,7 +75,7 @@ export function updateDirector(state: GameState, rng: SeededRng, dt: number) {
     cyc = e ? Math.floor((t - e.fromT) / ENDLESS_CYCLE) : 0;
   const lfSpawn = lfMul(state, 'spawn'),
     rh = rhythmBudget(state); // B31B: a world curse (Hungry Flame) means more enemies, sooner
-  state.spawnTimer = (((1.1 - 0.7 * Math.min(1, t / 300)) * rng.between(0.8, 1.2) * state.run.spawnMult) / lfSpawn) * rh.rate;
+  state.spawnTimer = (((1.1 - 0.7 * Math.min(1, t / 300)) * rng.range(0.8, 1.2) * state.run.spawnMult) / lfSpawn) * rh.rate;
   const rel = e ? t - e.fromT : t;
   let budget =
     (e
@@ -142,7 +141,7 @@ function realmCandidates(state: GameState): Cand[] {
   return out;
 }
 /** Heavy and ranged threats appear at their own intro times (never together), under a live cap; pursuer and flanker keep the original roll order. */
-function pickKind(state: GameState, rng: SeededRng): MobKind {
+function pickKind(state: GameState, rng: Rng): MobKind {
   const boss = bossAlive(state),
     plan = state.plan;
   const e = state.b22.endless,
@@ -170,11 +169,11 @@ function pickKind(state: GameState, rng: SeededRng): MobKind {
   }
   return pressureTime(state) > state.nextFlanker && rng.next() < 0.32 ? 'flanker' : 'pursuer';
 }
-export function spawnEnemy(state: GameState, rng: SeededRng): MobKind | null {
+export function spawnEnemy(state: GameState, rng: Rng): MobKind | null {
   return (placeEnemy(state, rng, pickKind(state, rng))?.kind as MobKind) ?? null;
 }
 /** One foe of a given kind outside the camera view; `theta` fixes the bearing (a pack arrives from one side), otherwise each attempt rolls a fresh one. */
-function placeEnemy(state: GameState, rng: SeededRng, kind: MobKind, theta0?: number): Enemy | null {
+function placeEnemy(state: GameState, rng: Rng, kind: MobKind, theta0?: number): Enemy | null {
   const p = state.player;
   const def = ENEMIES[kind];
   const e = state.b22.endless,
@@ -187,8 +186,8 @@ function placeEnemy(state: GameState, rng: SeededRng, kind: MobKind, theta0?: nu
     (state.odyssey ? state.odyssey.node.foeHpMul * state.odyssey.pact : 1);
   // Place outside the 960x540 camera view where possible, without clipping the world.
   for (let attempt = 0; attempt < 25; attempt++) {
-    const theta = theta0 !== undefined ? theta0 + (attempt ? rng.between(-0.6, 0.6) : 0) : rng.between(0, Math.PI * 2),
-      range = rng.between(570, 700);
+    const theta = theta0 !== undefined ? theta0 + (attempt ? rng.range(-0.6, 0.6) : 0) : rng.range(0, Math.PI * 2),
+      range = rng.range(570, 700);
     const x = p.x + Math.cos(theta) * range,
       y = p.y + Math.sin(theta) * range;
     if (blocked(x, y, def.radius) || x < 60 || y < 60 || x > RULES.worldWidth - 60 || y > RULES.worldHeight - 60) continue;

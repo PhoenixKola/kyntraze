@@ -107,7 +107,7 @@ describe('Convergence online: eight humans, concurrency and measurements', () =>
           byType,
         },
       };
-      console.log('online scale metrics ' + JSON.stringify(out));
+      console.log(`online scale metrics ${JSON.stringify(out)}`);
       if (process.env.CV_METRICS === '1') writeFileSync('docs/project/B60-metrics.json', JSON.stringify(out, null, 2));
       expect(pct(ticks, 0.95)).toBeLessThan(250);
       expect(Math.max(...frames.map(f => f.n))).toBeLessThan(64 * 1024);

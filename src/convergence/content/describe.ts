@@ -10,7 +10,7 @@ function status(s: Status | undefined): string {
   return `lowers armor and resistance by ${s.pct}% for ${secs(s.ticks)}`;
 }
 const join = (xs: string[]) => xs.filter(Boolean).join(', ');
-const sentence = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) + '.' : '');
+const sentence = (s: string) => (s ? `${s[0].toUpperCase() + s.slice(1)}.` : '');
 /** the ability's effect for `rank`, in plain sentences */
 export function abilityText(d: UnitDef, rank: 1 | 2 | 3 = 1): string {
   const a: Ability = d.ability,

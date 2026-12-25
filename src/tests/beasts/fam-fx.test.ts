@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { MOVES } from '../../beasts/content/moves';
 
 const css = readFileSync('src/beasts/fam.css', 'utf8').replace(/\r\n/g, '\n');
-const battle = readFileSync('src/beasts/ui/Battle.tsx', 'utf8');
+const battle = readFileSync('src/beasts/ui/battle/usePlayback.ts', 'utf8');
 
 describe('Beasts move-family effects', () => {
   it('every family and every status mark has a stylesheet', () => {

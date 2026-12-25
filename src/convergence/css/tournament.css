@@ -1,0 +1,456 @@
+/* B58: awakening fixture, Resonance/Bond readouts, report timeline, arena selector */
+.plate i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate i {
+    animation: none;
+  }
+}
+.cv-forms {
+  display: grid;
+  gap: 0.55em;
+  max-height: 38vh;
+  overflow: auto;
+  padding-right: 0.3em;
+}
+.cv-pair {
+  margin: 0;
+  padding: 0.45em 0.65em;
+  border: 1px solid #ffffff22;
+  border-left: 3px solid #8a929e;
+  background: #ffffff08;
+  font-size: max(10px, 0.85em);
+  line-height: 1.35;
+}
+.cv-pair.on {
+  border-left-color: #6fe7d6;
+  background: #6fe7d614;
+}
+.cv-pair b {
+  letter-spacing: 0.14em;
+  font-size: max(10px, 0.78em);
+}
+.cv-ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45em;
+}
+.cv-ladder li {
+  padding: 0.45em 0.6em;
+  background: #ffffff08;
+  border-left: 3px solid #ffc24a;
+}
+.cv-ladder li.base {
+  border-left-color: #6fe7d6;
+}
+.cv-ladder header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.6em;
+  align-items: baseline;
+}
+.cv-ladder header i {
+  font: 800 max(10px, 0.62em) var(--sans);
+  letter-spacing: 0.18em;
+  color: #ffc24a;
+  font-style: normal;
+}
+.cv-ladder header small {
+  color: var(--mute);
+  font-size: max(10px, 0.74em);
+}
+.cv-ladder p {
+  margin: 0.2em 0 0;
+  font-size: max(10px, 0.82em);
+  line-height: 1.35;
+}
+.cv-od {
+  padding: 0.5em 0.65em;
+  border: 1px solid #ffe08a44;
+  background: #ffe08a0d;
+}
+.cv-od h4 {
+  margin: 0 0 0.25em;
+  font: 700 max(10px, 0.72em) var(--sans);
+  letter-spacing: 0.2em;
+  color: #ffe08a;
+}
+.cv-od p {
+  margin: 0.2em 0 0;
+  font-size: max(10px, 0.82em);
+  line-height: 1.4;
+}
+/* P04: on short screens the wide modal followed the height unit down to ~360px and the arena cards overflowed it; it keeps a usable width, and the four arenas sit in one compact row */
+/* B59: home, setup, Academy, records, tournament HUD (standings, scouting, results board), end screen, coach. Scoped under .cv-*; tokens come from convergence.css. */
+/* ---- home */
+.cv-tile {
+  position: relative;
+  appearance: none;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  border: 1px solid #ffffff2c;
+  border-top: 2px solid var(--brass);
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+  min-height: 0;
+  isolation: isolate;
+}
+.cv-tile.play {
+  grid-row: 1 / 3;
+  border-top-width: 3px;
+  border-color: #ffe3a066;
+  box-shadow:
+    0 0 0 1px #000,
+    0 10px 40px #d79b3f26;
+}
+.cv-tile .shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #05030cf4 0%, #05030cb8 34%, #05030c33 70%, transparent), linear-gradient(90deg, #05030c66, transparent 60%);
+  z-index: -1;
+}
+.cv-tile:hover,
+.cv-tile:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--brass-hi);
+  box-shadow:
+    0 0 0 1px #000,
+    0 12px 38px #ffcb6a40;
+  outline: none;
+}
+.cv-tile:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.cv-tile[aria-disabled="true"] {
+  filter: grayscale(0.6) brightness(0.7);
+  cursor: progress;
+}
+.cv-tile .t {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: max(12px, calc(22 * var(--cu))) max(14px, calc(26 * var(--cu)));
+  display: grid;
+  gap: 0.25em;
+}
+.cv-tile small {
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  font-size: max(10px, 0.72em);
+  color: var(--brass);
+}
+.cv-tile b {
+  font: 700 max(20px, calc(34 * var(--cu))) var(--serif);
+  letter-spacing: 0.1em;
+}
+.cv-tile.play b {
+  font-size: max(26px, calc(56 * var(--cu)));
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #fff2cc, #e0a548 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cv-tile span span {
+  color: #dccfee;
+  max-width: 34em;
+  line-height: 1.4;
+  font-size: max(12px, calc(15 * var(--cu)));
+}
+.cv-tile em {
+  font-style: normal;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: max(10px, 0.85em);
+  margin-top: 0.3em;
+}
+.cv-tile.academy.new {
+  box-shadow:
+    0 0 0 2px var(--teal),
+    0 8px 30px #4ee0c933;
+}
+.cv-tile.academy.new small {
+  color: var(--teal);
+}
+.cv-milestone {
+  position: fixed;
+  right: max(12px, calc(28 * var(--cu)));
+  bottom: max(12px, calc(28 * var(--cu)));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 0.9em;
+  background: linear-gradient(180deg, #1a1230f2, #0d0819f2);
+  border: 1px solid var(--brass);
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 8px 30px #000a;
+  animation: cv-pop 0.3s both;
+  max-width: min(380px, 90vw);
+}
+.cv-milestone span {
+  display: grid;
+}
+.cv-milestone small {
+  color: var(--brass);
+  letter-spacing: 0.24em;
+  font-size: max(10px, 0.68em);
+  font-weight: 700;
+}
+.cv-milestone b {
+  font: 700 1em var(--serif);
+}
+.cv-milestone button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: var(--mute);
+  cursor: pointer;
+  font-size: 1.1em;
+  padding: 0.3em 0.5em;
+  margin-left: 0.3em;
+}
+.cv-milestone button:hover {
+  color: var(--text);
+}
+/* ---- shared sub-page header */
+/* ---- academy path */
+/* ---- coach (lessons) */
+@keyframes cv-hilite {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 #ffd98a00,
+      inset 0 0 0 2px #ffd98a88;
+  }
+  50% {
+    box-shadow:
+      0 0 22px 2px #ffd98a88,
+      inset 0 0 0 2px #ffd98acc;
+  }
+}
+main:where(.cv-play)[data-coach="shop"] .cv-shopwrap,
+main:where(.cv-play)[data-coach="bench"] .cv-bench,
+main:where(.cv-play)[data-coach="ready"] .cv-ready,
+main:where(.cv-play)[data-coach="train"] [data-testid="cv-xp"],
+main:where(.cv-play)[data-coach="reroll"] [data-testid="cv-reroll"],
+main:where(.cv-play)[data-coach="lock"] [data-testid="cv-lock"],
+main:where(.cv-play)[data-coach="standings"] .cv-stand,
+main:where(.cv-play)[data-coach="items"] .cv-inv,
+main:where(.cv-play)[data-coach="choice"] .cv-choice {
+  animation: cv-hilite 1.8s ease-in-out infinite;
+}
+main:where(.cv-play)[data-coach="cells"] .cv-cellbtn:not(.has) {
+  animation: cv-hilite 1.8s ease-in-out infinite;
+}
+main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"] {
+  animation: cv-hilite 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  main:where(.cv-play)[data-coach] * {
+    animation: none !important;
+  }
+  main:where(.cv-play)[data-coach="shop"] .cv-shopwrap,
+  main:where(.cv-play)[data-coach="bench"] .cv-bench,
+  main:where(.cv-play)[data-coach="ready"] .cv-ready,
+  main:where(.cv-play)[data-coach="standings"] .cv-stand {
+    outline: 2px solid var(--gold);
+  }
+}
+/* ---- setup */
+:where([class^="cv-"], [class*=" cv-"]) button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+/* ---- records */
+/* ---- conductor faces and standings */
+.cv-cface {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid hsl(var(--hue, 220) 55% 55% / 0.85);
+  background: hsl(var(--hue, 220) 40% 18%);
+  box-shadow: 0 2px 8px #000a;
+}
+.cv-cface.you {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 2px #0008,
+    0 0 12px #ffd98a66;
+}
+.cv-cface img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  display: block;
+}
+.cv-cface b {
+  font: 700 max(10px, 0.8em) var(--serif);
+  color: #fff;
+}
+.cv-scoutbanner {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--top, 56px) + 8px);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0.5em 0.6em 0.5em 0.8em;
+  background: linear-gradient(180deg, #0f2b2bf2, #081818f2);
+  border: 1px solid var(--teal);
+  border-left: 5px solid var(--teal);
+  box-shadow: 0 8px 28px #000b;
+}
+.cv-scoutbanner > span {
+  display: grid;
+  letter-spacing: 0.14em;
+  font-size: max(10px, 0.78em);
+  font-weight: 700;
+  color: var(--teal);
+}
+.cv-scoutbanner b {
+  color: var(--text);
+  font: 700 1.25em var(--serif);
+  letter-spacing: 0.08em;
+}
+.cv-scoutbanner small {
+  color: var(--mute);
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.cv-next {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  justify-self: start;
+  min-width: 0;
+}
+.cv-next > span {
+  display: grid;
+  min-width: 0;
+}
+.cv-next small {
+  color: var(--ember);
+  letter-spacing: 0.2em;
+  font-size: max(10px, 0.62em);
+  font-weight: 700;
+}
+.cv-next b {
+  font: 700 1em var(--serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ---- results board, replay, out */
+.cv-fights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4em;
+}
+.cv-fights li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 0.8em;
+  align-items: center;
+  background: #170f27ee;
+  border: 1px solid #ffffff1c;
+  padding: 0.45em 0.7em;
+}
+.cv-fights li.mine {
+  border-color: var(--gold);
+  background: #2a1f0a66;
+}
+.cv-fights .who {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  min-width: 0;
+}
+.cv-fights .who b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(10px, 0.9em);
+}
+.cv-fights .res {
+  font-weight: 700;
+  color: var(--teal);
+}
+.cv-fights small {
+  color: var(--mute);
+}
+@media (max-width: 760px) {
+  .cv-fights li {
+    grid-template-columns: 1fr auto;
+  }
+  .cv-fights small {
+    grid-column: 1 / -1;
+  }
+}
+.cv-replaybar {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--top, 56px) + 8px);
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  padding: 0.4em 0.5em 0.4em 1em;
+  background: #0d0819ee;
+  border: 1px solid var(--violet);
+  letter-spacing: 0.14em;
+  font-size: max(10px, 0.78em);
+  font-weight: 700;
+}
+.cv-replaybar b {
+  color: var(--text);
+  font-family: var(--serif);
+  letter-spacing: 0.06em;
+}
+/* ---- end screen */
+.cv-gold {
+  color: var(--gold);
+}
+/* ---- practice palette bar */
+/* ---- compendium reference tabs */
+/* ---- round banner: one line, never wider than the board */
+.cv-banner span {
+  max-width: 92vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(22px, calc(40 * var(--cu)), 48px);
+  letter-spacing: 0.16em;
+  padding: 0.3em 1.2em;
+}
+/* ---- practice fields */
+/* ---- portrait rotate prompt for the B59 screens */

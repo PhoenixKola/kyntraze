@@ -1,7 +1,7 @@
 /** Party and storage: the chosen creature's painting fills the page; the team and storage stand on one sheet, its strengths and techniques on the other. Care, evolution, rename, favourite, lock and a safe release. */
 import { Ask } from '../../ui/Frame';
 import { useMemo, useState, type ButtonHTMLAttributes } from 'react';
-import type { Creature } from '../core/types';
+import { type Creature, AFFINITIES, type Affinity } from '../core/types';
 import { SPECIES_BY_ID } from '../content/species';
 import { MOVE } from '../content/moves';
 import { ZONE_BY_ID } from '../content/campaign';
@@ -25,7 +25,6 @@ import { maxHp, statsFor, xpToNext, LEVEL_CAP } from '../core/stats';
 import { AffIcon, AFF_NAME, Bar, Btn, CreatureImg, Icon, Modal, evoSceneUrl, nameOf, paintingUrl, type IconId } from './kit';
 import { Act, Page, affVar, walk } from './Page';
 import { ROLE_SAY, STAT_NAMES } from './words';
-import { AFFINITIES, type Affinity } from '../core/types';
 import { sfx } from '../presentation/audio';
 
 const TALENT: Record<string, string> = {

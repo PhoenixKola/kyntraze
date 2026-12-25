@@ -8,7 +8,7 @@ import { CHRONICLE_BY_ID } from '../b31/chronicles';
 import type { HeroId } from '../content/heroes';
 import { browserKV } from '../core/profileStore';
 import { blankClientState, applySnapshot, toSnapshot } from '../net/snapshot';
-import { Simulation } from '../sim/Simulation';
+import type { Simulation } from '../sim/Simulation';
 import { NO_CONFIG } from '../sim/RunConfig';
 import { blankMeta, finalizeRun, type RunResult } from '../sim/MetaSystem';
 import { policyOf } from '../sim/FormSystem';

@@ -1,8 +1,9 @@
 import { P03_DEFERRED, P03_FX, P03_FX_FORMS, p03FxKey, p03FxUrl } from '../render/flightFx';
 import { coreFxFiles } from '../render/coreFx';
-import { ULT_FX, ULT_FX_HEROES, ultFxFolder } from '../render/ultFx';
+import { isPainted } from '../../characters/painted';
+import { ULT_FX, ultFxFolder } from '../render/ultFxFiles';
 import { ORVATH_SEG } from '../render/orvathSpirit';
-import { animFolder } from '../../characters/resolve';
+import { animFolder, companionBody, companionFxPath, fusionArtPath } from '../../characters/resolve';
 import { FLY_CLIPS } from '../../assets/flightClips';
 import { KAI_AIR_CLIPS } from '../../assets/flyClipNames';
 import Phaser from 'phaser';
@@ -41,7 +42,7 @@ import { B22_ART } from '../render/realmArt';
 import { LF_ATLAS, LF_MARKS, lfMarkKey } from '../render/livingFractures';
 import { ASSET_BASE } from '../../app/assetBase';
 import { PACK_INDEX_KEY, PACK_INDEX_URL } from '../../assets/packIndex';
-import { usePacks } from '../packLoader';
+import { attachPacks } from '../packLoader';
 import { ARENAS, type ArenaId } from '../../content/arenas';
 import {
   enemyDeathKey,
@@ -64,9 +65,9 @@ import {
   enemyDeathManifestUrl,
   type EnemyDeathManifest,
 } from '../render/enemyRenderer';
+import { BOSS_KINDS } from '../render/bossRenderer';
 import {
   BOSS_FX_NAMES,
-  BOSS_KINDS,
   bossFxKey,
   bossFxUrl,
   bossManifestKey,
@@ -75,7 +76,7 @@ import {
   bossSheetUrl,
   bossAtlasUrl,
   BOSS_VIEWS,
-} from '../render/bossRenderer';
+} from '../render/bossAssets';
 import { ENEMY_KINDS } from '../../content/enemies';
 import type { HeroId } from '../../content/heroes';
 import { pieceKey, pieceUrl, piecesOf } from '../render/formRegalia';
@@ -86,7 +87,29 @@ import { HERO_FX_NAMES, heroFxKey, heroFxUrl } from '../render/heroFxView';
 import { HAIR_ANCHORS_KEY } from '../render/hairRig';
 import { accKey, accUrl, hasAccessory, type AccView } from '../render/outfitLayer';
 import { equippedOutfit } from '../../assets/skin';
-import { VEX_CLIPS } from '../../assets/kaiAnimation';
+import {
+  VEX_CLIPS,
+  KAI_F3_REGISTRY_KEY,
+  KAI_F2_REGISTRY_KEY,
+  KAI_ANCHORS_KEY,
+  KAI_ANCHORS_URL,
+  KAI_CLIPS,
+  KAI_KIT_CLIPS,
+  REN_F1_CLIPS,
+  SORA_F1_CLIPS,
+  VEX_F1_CLIPS,
+  VEX_F2_CLIPS,
+  KAI_DIRS,
+  KAI_F1_CLIPS,
+  KAI_F1_REGISTRY_KEY,
+  KAI_REGISTRY_KEY,
+  kaiManifestUrl,
+  kaiSheetUrl,
+  kaiTextureKey,
+  parseKaiManifest,
+  type KaiManifests,
+} from '../../assets/kaiAnimation';
+import type { KaiClipInfo } from '../../assets/kaiTiming';
 import {
   HERO_SHEETS,
   HERO_ANCHORS_KEY,
@@ -124,34 +147,11 @@ import {
   famFuseKey,
   famFxKey,
 } from '../render/familiarFx';
-import { companionBody, companionFxPath, fusionArtPath } from '../../characters/resolve';
 import { FORM_FX_NAMES, formFxKey, formFxUrl } from '../render/formFx';
 import { COMET_FX_NAMES, cometFxKey, cometFxUrl } from '../render/cometFx';
 import { B14_FX_NAMES, b14Key, b14Url } from '../render/b14fx';
 import { B21_GROUPS, b21Key, b21ManifestKey, b21ManifestUrl, b21Names, b21Url } from '../render/b21Assets';
 import { F3_FX_MANIFEST_KEY, F3_FX_MANIFEST_URL, F3_FX_USED, f3fxKey, f3fxUrl } from '../render/stillfireFx';
-import {
-  KAI_F3_REGISTRY_KEY,
-  KAI_F2_REGISTRY_KEY,
-  KAI_ANCHORS_KEY,
-  KAI_ANCHORS_URL,
-  KAI_CLIPS,
-  KAI_KIT_CLIPS,
-  REN_F1_CLIPS,
-  SORA_F1_CLIPS,
-  VEX_F1_CLIPS,
-  VEX_F2_CLIPS,
-  KAI_DIRS,
-  KAI_F1_CLIPS,
-  KAI_F1_REGISTRY_KEY,
-  KAI_REGISTRY_KEY,
-  kaiManifestUrl,
-  kaiSheetUrl,
-  kaiTextureKey,
-  parseKaiManifest,
-  type KaiClipInfo,
-  type KaiManifests,
-} from '../../assets/kaiAnimation';
 export class BootScene extends Phaser.Scene {
   /** Every hero that fights this run (the runner plus co-op partners): each gets its own explicitly keyed sheet set. Kai's sheets are always loaded. */
   private readonly arts: HeroArt[];
@@ -185,7 +185,7 @@ export class BootScene extends Phaser.Scene {
       this.load.json(PACK_INDEX_KEY, `${ASSET_BASE}${PACK_INDEX_URL}`);
   }
   create() {
-    usePacks(this, this.cache.json.get(PACK_INDEX_KEY));
+    attachPacks(this, this.cache.json.get(PACK_INDEX_KEY));
     this.starterAssets();
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.sheets());
     this.load.start();
@@ -367,8 +367,7 @@ export class BootScene extends Phaser.Scene {
           }
       }
     for (const h of this.fighters)
-      if ((ULT_FX_HEROES as readonly string[]).includes(h))
-        for (const n of ULT_FX) later.push([p03FxKey(ultFxFolder(h), n), p03FxUrl(ultFxFolder(h), n)]);
+      if (isPainted(h)) for (const n of ULT_FX) later.push([p03FxKey(ultFxFolder(h), n), p03FxUrl(ultFxFolder(h), n)]);
     if (this.fighters.includes('astra')) for (const n of ORVATH_SEG) later.push([p03FxKey('orvath', n), p03FxUrl('orvath', n)]);
     for (const h of this.fighters) for (const [f, n] of coreFxFiles(h)) later.push([p03FxKey(f, n), p03FxUrl(f, n)]);
     this.registry.set(P03_DEFERRED, later);

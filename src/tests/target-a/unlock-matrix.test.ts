@@ -26,7 +26,7 @@ import { ITEMS } from '../../tactics/content/items';
 import { MILESTONES as TX_MILESTONES } from '../../tactics/content/contracts';
 import { unlockedNewGame } from '../../tactics/save/unlockAll';
 import { SPECIES } from '../../beasts/content/species';
-import { OPPONENTS } from '../../beasts/content/campaign';
+import { OPPONENTS } from '../../beasts/content/opponents';
 import { fixtureJournal, refreshFixture } from '../../beasts/core/session';
 import { COSMETICS as ARENA_COSMETICS, MILESTONES as ARENA_MILESTONES } from '../../arena/content/progression';
 import { DRILLS } from '../../arena/core/drills';

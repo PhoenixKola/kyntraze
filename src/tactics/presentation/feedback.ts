@@ -40,12 +40,12 @@ export class Feedback {
     for (const id of e.targets) {
       const h = this.sc.heroes.get(id);
       if (!h) continue;
-      const w = this.sc.img('tf/fx_warn', h.x, h.y + 6, { w: 210, a: 0, depth: 4, keep: true });
+      const w = this.sc.fx.img('tf/fx_warn', h.x, h.y + 6, { w: 210, a: 0, depth: 4, keep: true });
       w.scaleY *= 0.3;
       this.warns.push(w);
       this.sc.tweens.add({ targets: w, alpha: { from: 0.95, to: 0.45 }, duration: this.sc.T(260), yoyo: true, repeat: -1 });
-      this.sc.float(h.x, h.y - 150, '!', { color: '#ff6a5a', size: 46, ms: 760 });
-      void this.sc.pulse('tf/fx_perfect', h.x + 8, h.y - 150, { w0: 40, w1: 150, ms: 420, tint: RED });
+      this.sc.screen.float(h.x, h.y - 150, '!', { color: '#ff6a5a', size: 46, ms: 760 });
+      void this.sc.fx.pulse('tf/fx_perfect', h.x + 8, h.y - 150, { w0: 40, w1: 150, ms: 420, tint: RED });
     }
   }
   private clearWarnings() {
@@ -59,7 +59,7 @@ export class Feedback {
   /** the converging ring, every frame of a live window: white while early, teal in the good beat, gold (and larger) on the perfect one */
   update() {
     const p = this.ctl.prompt,
-      ids = !p || !p.live || p.answer ? [] : p.targets;
+      ids = !p?.live || p.answer ? [] : p.targets;
     for (const [id, r] of this.rings)
       if (!ids.includes(id)) {
         r.ring.destroy();
@@ -74,8 +74,8 @@ export class Feedback {
       let r = this.rings.get(id);
       if (!r) {
         r = {
-          ring: this.sc.img('tf/fx_cue_ring', 0, 0, { w: RING.from, depth: 55, keep: true }),
-          mark: this.sc.img('tf/fx_cue_target', 0, 0, { w: RING.at, depth: 54, keep: true }),
+          ring: this.sc.fx.img('tf/fx_cue_ring', 0, 0, { w: RING.from, depth: 55, keep: true }),
+          mark: this.sc.fx.img('tf/fx_cue_target', 0, 0, { w: RING.at, depth: 54, keep: true }),
         };
         this.rings.set(id, r);
       }
@@ -104,7 +104,7 @@ export class Feedback {
     this.clearWarnings();
     this.answer = { ...e, shown: new Set() };
     if (e.grade === 'standard') {
-      this.sc.stamp('GUARDED', 'damage ×0.7', 'good');
+      this.sc.screen.stamp('GUARDED', 'damage ×0.7', 'good');
       this.sc.say(MOMENT.good);
     }
   }
@@ -117,7 +117,7 @@ export class Feedback {
       }
       if (a.off === 'none') return;
       const p = this.sc.viewPos(targets[0]);
-      this.sc.float(p.x, p.y - 74, a.off === 'early' ? 'EARLY' : 'LATE', { color: '#cfe3ea', size: 20, ms: 800 });
+      this.sc.screen.float(p.x, p.y - 74, a.off === 'early' ? 'EARLY' : 'LATE', { color: '#cfe3ea', size: 20, ms: 800 });
       return;
     }
     const perfect = a.grade === 'perfect',
@@ -143,19 +143,19 @@ export class Feedback {
       : good
         ? `damage ×0.7 · ${a.off === 'early' ? 'a little early' : 'a little late'}`
         : 'full damage';
-    this.sc.stamp(title, sub, perfect ? 'perfect' : good ? 'good' : 'miss');
+    this.sc.screen.stamp(title, sub, perfect ? 'perfect' : good ? 'good' : 'miss');
     this.sc.say(perfect ? MOMENT.perfect : good ? MOMENT.good : MOMENT.miss);
     if (a.kind === 'dodge' && a.off !== 'none')
       for (const id of targets) {
         const h = this.sc.heroes.get(id);
-        if (h && !h.ko) void this.sc.dodgeHop(h);
+        if (h && !h.ko) void this.sc.outcomes.dodgeHop(h);
       }
     for (const id of targets) {
       const h = this.sc.heroes.get(id);
       if (!h || h.ko) continue;
       if (perfect) {
-        void this.sc.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD });
-        this.sc.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320);
+        void this.sc.fx.pulse('tf/fx_cue_target', h.chest.x, h.chest.y, { w0: 110, w1: 300, ms: 360, tint: GOLD });
+        this.sc.fx.blip('tf/fx_perfect', h.chest.x, h.chest.y, { w: 170 }, 320);
       }
       if (parry && a.off !== 'none') this.guardUp(h);
     }
@@ -179,10 +179,10 @@ export class Feedback {
   private perfectStrike(target: string) {
     const p = this.sc.viewPos(target);
     this.opening = true;
-    this.sc.stamp('PERFECT STRIKE', 'damage ×1.15', 'perfect');
+    this.sc.screen.stamp('PERFECT STRIKE', 'damage ×1.15', 'perfect');
     this.sc.say(MOMENT.strikePerfect);
-    this.sc.blip('tf/fx_perfect', p.x, p.y, { w: 220 }, 360);
-    void this.sc.pulse('tf/fx_cue_target', p.x, p.y, { w0: 100, w1: 280, ms: 340, tint: GOLD });
+    this.sc.fx.blip('tf/fx_perfect', p.x, p.y, { w: 220 }, 360);
+    void this.sc.fx.pulse('tf/fx_cue_target', p.x, p.y, { w0: 100, w1: 280, ms: 340, tint: GOLD });
   }
 
   /** a hit landing: numbers are the scene's; this is the body language */
@@ -194,7 +194,7 @@ export class Feedback {
       heavy = h.dmg >= 60;
     if (foe && h.immune) {
       this.sc.say(MOMENT.shielded);
-      void this.sc.pulse('bf/shield-block', tp.x - 20, tp.y, { w0: 50, w1: 150, ms: 340 });
+      void this.sc.fx.pulse('bf/shield-block', tp.x - 20, tp.y, { w0: 50, w1: 150, ms: 340 });
       return;
     }
     if (foe) {
@@ -206,24 +206,24 @@ export class Feedback {
       if (from && !h.dot) {
         const key = hitKey(from.hero),
           w = h.crit ? 190 : heavy ? 150 : 96;
-        void this.sc.pulse(key, tp.x + ((h.seq * 13) % 29) - 14, tp.y + ((h.seq * 7) % 31) - 15, {
+        void this.sc.fx.pulse(key, tp.x + ((h.seq * 13) % 29) - 14, tp.y + ((h.seq * 7) % 31) - 15, {
           w0: w * 0.45,
           w1: w,
           ms: 240,
           rot: from.hero === 'vex' ? ((h.seq % 2) * 2 - 1) * 0.6 : ((h.seq % 7) - 3) * 0.25,
         });
         if (from.hero === 'ren' && heavy)
-          void this.sc.pulse('tf/fx_dust', foe.x, foe.y + 12, { w0: 90, w1: 210, ms: 380, a: 0.6, oy: 0.92, depth: 36 });
+          void this.sc.fx.pulse('tf/fx_dust', foe.x, foe.y + 12, { w0: 90, w1: 210, ms: 380, a: 0.6, oy: 0.92, depth: 36 });
       }
       if (h.crit) {
-        this.sc.blip('tf/fx_perfect', tp.x, tp.y, { w: 170 }, 260);
-        this.sc.hitstop(70);
+        this.sc.fx.blip('tf/fx_perfect', tp.x, tp.y, { w: 170 }, 260);
+        this.sc.screen.hitstop(70);
       }
       if (this.opening && from && !h.dot) {
         this.opening = false;
-        void this.sc.pulse('tf/fx_perfect', tp.x, tp.y, { w0: 90, w1: 300, ms: 340, tint: GOLD });
-        this.sc.hitstop(130);
-        this.sc.shake(180, 0.008);
+        void this.sc.fx.pulse('tf/fx_perfect', tp.x, tp.y, { w0: 90, w1: 300, ms: 340, tint: GOLD });
+        this.sc.screen.hitstop(130);
+        this.sc.screen.shake(180, 0.008);
       }
       if (!h.killed) foe.hurt(heavy ? 380 : 260);
       return;
@@ -238,11 +238,11 @@ export class Feedback {
       const perfect = a.grade === 'perfect';
       this.sc.say(perfect ? MOMENT.parryPerfect : MOMENT.parryGood);
       this.sc.say(MOMENT.block);
-      void this.sc.pulse('tf/fx_parry', clash.x, clash.y, { w0: perfect ? 130 : 80, w1: perfect ? 400 : 220, ms: perfect ? 460 : 300 });
-      this.sc.hitstop(perfect ? 190 : 80);
-      this.sc.shake(220, perfect ? 0.01 : 0.005);
+      void this.sc.fx.pulse('tf/fx_parry', clash.x, clash.y, { w0: perfect ? 130 : 80, w1: perfect ? 400 : 220, ms: perfect ? 460 : 300 });
+      this.sc.screen.hitstop(perfect ? 190 : 80);
+      this.sc.screen.shake(220, perfect ? 0.01 : 0.005);
       if (perfect) {
-        this.sc.camFlash(110, 255, 230, 180);
+        this.sc.screen.camFlash(110, 255, 230, 180);
         if (attacker) {
           attacker.hurt(420, true);
           void this.sc.tw(attacker.spr, { x: attacker.spr.x + 70, angle: 8 }, 150).then(() => this.sc.tw(attacker.spr, { angle: 0 }, 200));
@@ -252,14 +252,14 @@ export class Feedback {
     }
     if ((h.guard || a?.kind === 'standard') && first) {
       this.sc.say(MOMENT.block);
-      void this.sc.pulse('tf/fx_barrier', clash.x, hero.chest.y, { w0: 90, w1: 130, ms: 420 });
-      this.sc.hitstop(60);
+      void this.sc.fx.pulse('tf/fx_barrier', clash.x, hero.chest.y, { w0: 90, w1: 130, ms: 420 });
+      this.sc.screen.hitstop(60);
     } else {
       this.sc.say(h.dot ? MOMENT.hitLight : MOMENT.hurt);
-      if (!h.dot) void this.sc.pulse('ef-hit-spark', hero.chest.x + 16, hero.chest.y, { w0: 50, w1: heavy ? 150 : 100, ms: 240 });
+      if (!h.dot) void this.sc.fx.pulse('ef-hit-spark', hero.chest.x + 16, hero.chest.y, { w0: 50, w1: heavy ? 150 : 100, ms: 240 });
       if (a?.grade === 'miss' && first) {
-        this.sc.hitstop(80);
-        this.sc.hurtVignette();
+        this.sc.screen.hitstop(80);
+        this.sc.screen.hurtVignette();
       }
     }
   }
@@ -270,9 +270,9 @@ export class Feedback {
     const perfect = this.answer?.grade === 'perfect' || d.evade;
     this.sc.say(MOMENT.dodge);
     if (perfect) {
-      for (let i = 0; i < 3; i++) this.sc.time.delayedCall(this.sc.T(i * 60), () => this.sc.ghost(h, 380, 0x9fe8ff));
-      this.sc.streak({ x: h.x + 40, y: h.y - 70 }, { x: h.x - 190, y: h.y - 70 }, { w: 70, tint: 0x9fe8ff, ms: 300 });
-      this.sc.hitstop(130);
+      for (let i = 0; i < 3; i++) this.sc.time.delayedCall(this.sc.T(i * 60), () => this.sc.fx.ghost(h, 380, 0x9fe8ff));
+      this.sc.fx.streak({ x: h.x + 40, y: h.y - 70 }, { x: h.x - 190, y: h.y - 70 }, { w: 70, tint: 0x9fe8ff, ms: 300 });
+      this.sc.screen.hitstop(130);
     }
   }
 }

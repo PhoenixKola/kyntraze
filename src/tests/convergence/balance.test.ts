@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { simulate, type BattleSpec } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import type { BattleSpec } from '../../convergence/core/battle/shared';
 import { cellId, mirror } from '../../convergence/core/hex';
 import { UNITS, UNIT } from '../../convergence/content/units';
 import { activeTraits, TRAIT, traitsOf } from '../../convergence/content/synergy';
 import { addMods, type Mods } from '../../convergence/content/mods';
 import { NEUTRALS } from '../../convergence/content/neutrals';
-import { fight, newMatch, resolve } from '../../convergence/core/match';
+import { fight, newMatch, resolve, neutralSpecs } from '../../convergence/core/match';
 import { prepareBot } from '../../convergence/core/bot';
-import { neutralSpecs } from '../../convergence/core/match';
 import { Rng, hash32 } from '../../convergence/core/rng';
 
 const ROW: Record<string, number[]> = {

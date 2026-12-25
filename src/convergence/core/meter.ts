@@ -1,5 +1,5 @@
 /** Running totals of a fight up to a tick, from its recorded events: at the last tick they equal the battle's own tally. Summons count for their owner. Pure. */
-import type { BEvent } from './battle';
+import type { BEvent } from './battle/shared';
 
 export interface MeterRow {
   dealt: number;

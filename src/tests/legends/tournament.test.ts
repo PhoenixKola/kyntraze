@@ -101,7 +101,7 @@ it.runIf(process.env.LG_TOURN)(
     out.push(
       '',
       'win % of row against column (draws count half):',
-      '              ' + only.map(d => ALL_DECKS[d].id.slice(0, 7).padStart(8)).join(''),
+      `              ${only.map(d => ALL_DECKS[d].id.slice(0, 7).padStart(8)).join('')}`,
     );
     only.forEach((d, i) =>
       out.push(

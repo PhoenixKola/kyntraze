@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { artFor } from '../../bonds/runtime';
 import { installShakePolicy } from '../render/cameraKick';
 import { MasteryFx } from '../render/masteryFx';
@@ -9,10 +10,10 @@ import { loadSave } from '../../sim/SaveSystem';
 import { progressConfig } from '../../sim/heroProgress';
 import Phaser from 'phaser';
 import { isHeroId, type HeroId } from '../../content/heroes';
-import { applyHero } from '../../sim/RunConfig';
+import { applyHero, NO_CONFIG } from '../../sim/RunConfig';
 import { Simulation } from '../../sim/Simulation';
 import { FixedStep } from '../../sim/FixedStep';
-import { GameBridge } from '../../bridge/GameBridge';
+import type { GameBridge } from '../../bridge/GameBridge';
 import { InputController } from '../input/InputController';
 import { EntityRenderer } from '../render/EntityRenderer';
 import { EffectsRenderer } from '../render/EffectsRenderer';
@@ -21,17 +22,17 @@ import { planCoopCamera, splitViewports } from '../render/coopCamera';
 import { REVEAL_ACCENT } from '../../presentation/rush/advancedFx';
 import { Presentation } from '../render/arenaArt';
 import { Ambience, ArenaHazardView, ArenaProps, createArenaFloor } from '../render/arenaWorld';
-import { NO_CONFIG } from '../../sim/RunConfig';
 import { RemoteSimulation } from '../../net/RemoteSimulation';
 import { FamiliarLayer } from '../render/familiarFx';
 import { blankPartnerView, partnerView } from '../../net/snapshot';
-import type { GameState } from '../../sim/GameState';
+import type { GameState, InputState } from '../../sim/GameState';
 import { slotPlayer } from '../../sim/CoopSystem';
 import { FighterProjection } from '../../sim/fighterView';
 import { RING_TINT, formKey } from '../render/contourFilter';
-import { B22Overlay, RealmProps, createRealmFloor } from '../render/realmWorld';
-import { ARENAS as ARENA_DEFS } from '../../content/arenas';
-import type { ArenaId } from '../../content/arenas';
+import { B22Overlay } from '../render/realmWorld';
+import { RealmProps } from '../render/realm/RealmProps';
+import { createRealmFloor } from '../render/realm/realmFloor';
+import { ARENAS as ARENA_DEFS, type ArenaId } from '../../content/arenas';
 import { ArenaMarks } from '../render/arenaMarks';
 import { LfLayer } from '../render/livingFractures';
 import { OdysseyLayer } from '../render/odysseyLayer';
@@ -41,13 +42,13 @@ import { LightLayer } from '../render/lightLayer';
 import { WorldFeel } from '../render/worldFeel';
 import { DodgeFx } from '../render/dodgeFx';
 import { EvoFx } from '../render/evoFx';
-import type { InputState } from '../../sim/GameState';
 import { DebugOverlay } from '../render/debugOverlay';
 import { startEncounter, spawnBoss } from '../../sim/BossAiSystem';
 import { addEnemy } from '../../sim/EntityRegistry';
 import { ENEMIES, isBoss as isBossKind, type MobKind } from '../../content/enemies';
 import { damageEnemy } from '../../sim/CombatSystem';
-import { sharedAbilityAudio, type AbilityAudio, type B21Sound } from '../audio/abilityAudio';
+import { sharedAbilityAudio, type AbilityAudio } from '../audio/abilityAudio';
+import type { B21Sound } from '../audio/soundCatalog';
 /** presentation hold after the finale boss falls (render time only; the sim is already in the victory phase) */
 const VICTORY_CELEBRATE_MS = 1800,
   VICTORY_RESULTS_MS = 4300;
@@ -105,10 +106,7 @@ export class ArenaScene extends Phaser.Scene {
   private ultCur = 0;
   /** Reduced Effects setting OR the OS-level prefers-reduced-motion request: both calm the presentation (never the simulation). */
   private get reduced() {
-    return (
-      this.bridge.getSettings().reducedEffects ||
-      (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    );
+    return this.bridge.getSettings().reducedEffects || systemReducedMotion();
   }
   private lastPtrX = NaN;
   private lastPtrY = NaN;
@@ -257,7 +255,7 @@ export class ArenaScene extends Phaser.Scene {
           };
         },
         hand: () => this.entityRenderer.handAnchor(),
-        form: () => this.entityRenderer.formStats(),
+        form: () => this.entityRenderer.heroMotion.formStats(),
         fxOrigin: () => this.entityRenderer.fxOrigin(),
         audio: () => ({
           state: this.audio?.state ?? 'none',

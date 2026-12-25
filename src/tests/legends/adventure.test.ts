@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CARD } from '../../legends/content/cards';
 import { DECKS, deckCards } from '../../legends/content/decks';
-import { BOSSES, ENCOUNTERS } from '../../legends/adventure/data';
-import { fight } from './advbench';
+import { BOSSES, ENCOUNTERS } from '../../legends/adventure/encounters';
+import { fight, botRun } from './advbench';
 
 describe('adventure simulation report', () => {
   it.runIf(process.env.LG_ADV)(
@@ -48,7 +48,6 @@ describe('adventure simulation report', () => {
   });
 });
 
-import { botRun } from './advbench';
 describe('run bot report', () => {
   it.runIf(process.env.LG_RUNS)(
     'whole runs by a reasonable player, per hero',

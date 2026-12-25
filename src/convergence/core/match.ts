@@ -1,13 +1,13 @@
 /** Match rules for ruleset cv-0.2: 2 to 8 seats (seat 0 is the local human), one shared finite pool, Aether economy, 5-offer shop, 8-cell bench, board cap equal to level plus doctrine bonuses, relics, doctrines, neutral rounds, pairings with an echo for the odd seat, elimination and final placements.
  *  Every action validates first and mutates only on success; a refused action changes nothing. Purchases and sales that can merge are simulated on a copy of the seat and committed atomically, so gear is never lost and the bench is never overfilled. */
-import { RANK_STAT, TIER_COUNT, UNIT, UNITS } from '../content/units';
+import { RANK_STAT, TIER_COUNT, UNIT, UNITS, ORIGINS, ROLES } from '../content/units';
 import { DOCTRINE, DOCTRINES, DOCTRINE_ROUNDS, type Economy } from '../content/doctrines';
 import { neutralFor, NEUTRAL_ROUNDS, type Neutral } from '../content/neutrals';
 import { addMods, type Mods } from '../content/mods';
 import { INVENTORY, RELIC, RELICS, SLOTS_PER_UNIT, relicFits } from '../content/relics';
-import { ORIGINS, ROLES } from '../content/units';
 import { TRAIT, activeTraits, traitsOf, type TraitId, type TraitState } from '../content/synergy';
-import { RULES_VERSION, simulate, type BattleResult, type BattleSpec } from './battle';
+import { simulate } from './battle';
+import { RULES_VERSION, type BattleResult, type BattleSpec } from './battle/shared';
 import { isNear, mirror, rowOf } from './hex';
 import { Rng, hash32 } from './rng';
 
@@ -585,7 +585,7 @@ export function unequip(m: Match, seat: Seat, uid: number, inst: number): Done {
     bad = prepOk(m, s);
   if (bad) return bad;
   const p = s.pieces[uid];
-  if (!p || !p.gear.includes(inst)) return no('That unit is not wearing that relic.');
+  if (!p?.gear.includes(inst)) return no('That unit is not wearing that relic.');
   if (s.inventory.length >= INVENTORY) return no('Your inventory is full.');
   p.gear.splice(p.gear.indexOf(inst), 1);
   s.inventory.push(inst);

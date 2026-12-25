@@ -103,7 +103,7 @@ export function WorldMap({
               {!open ? 'The story has not reached it' : here ? 'You are here' : chapter ? `Chapter ${chapter.n}` : 'Rest, trade and read'}
             </small>
             {open && all > 0 && (
-              <span className="pips" aria-label={`${won} of ${all} fights won`}>
+              <span role="img" className="pips" aria-label={`${won} of ${all} fights won`}>
                 {Array.from({ length: all }, (_, k) => (
                   <u key={k} className={k < won ? 'on' : ''} />
                 ))}

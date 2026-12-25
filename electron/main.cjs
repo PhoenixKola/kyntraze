@@ -115,7 +115,7 @@ function registerAppProtocol() {
     } catch {
       st = null;
     }
-    if (!abs || !st || !st.isFile()) return new Response('Not found', { status: 404 });
+    if (!abs || !st?.isFile()) return new Response('Not found', { status: 404 });
     const body = await fs.promises.readFile(abs);
     return new Response(body, {
       status: 200,
@@ -130,7 +130,7 @@ function registerAppProtocol() {
 }
 
 const isLocal = url =>
-  DEV_URL ? url.startsWith(new URL(DEV_URL).origin + '/') || url === new URL(DEV_URL).origin : url.startsWith(APP_ORIGIN + '/');
+  DEV_URL ? url.startsWith(`${new URL(DEV_URL).origin}/`) || url === new URL(DEV_URL).origin : url.startsWith(`${APP_ORIGIN}/`);
 
 let win = null;
 function createWindow() {
@@ -182,7 +182,7 @@ function lockDownSession() {
   loadServer();
   ipcMain.handle('kyntraze:get-server', () => serverOrigin);
   ipcMain.handle('kyntraze:set-server', (e, url) => {
-    const f = (e.senderFrame && e.senderFrame.url) || '';
+    const f = e.senderFrame?.url || '';
     if (!f.startsWith(APP_ORIGIN) && !(DEV_URL && f.startsWith(DEV_URL))) return { ok: false };
     const v = url === '' ? '' : safeServer(url);
     if (url !== '' && !v) return { ok: false };
@@ -208,7 +208,7 @@ function lockDownSession() {
       (DEV_URL && u.startsWith(new URL(DEV_URL).origin)) ||
       u.startsWith('ws://127.0.0.1:') ||
       u.startsWith('ws://localhost:') ||
-      (serverOrigin && (u.startsWith(serverOrigin + '/') || u === serverOrigin || u.startsWith(httpOf(serverOrigin) + '/')));
+      (serverOrigin && (u.startsWith(`${serverOrigin}/`) || u === serverOrigin || u.startsWith(`${httpOf(serverOrigin)}/`)));
     cb({ cancel: !ok });
   });
 }

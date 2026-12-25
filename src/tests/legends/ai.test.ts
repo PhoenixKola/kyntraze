@@ -308,6 +308,6 @@ describe.runIf(process.env.LG_QUICK)('quick strength probe', () => {
         `${A} vs ${B}: ${wa}-${wb} (draws ${dr}) rounds ${(rounds / (wa + wb + dr)).toFixed(1)} illegal ${ill} nodes/decision ${(nodes / Math.max(1, nn)).toFixed(0)} ms/decision ${(ms / Math.max(1, mn)).toFixed(2)}`,
       );
     }
-    console.log('PROBE\n' + rows.join('\n'));
+    console.log(`PROBE\n${rows.join('\n')}`);
   }, 3_000_000);
 });

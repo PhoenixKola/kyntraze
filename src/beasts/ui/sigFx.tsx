@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
-import '../sig.css';
+import '../css/signatures-day.css';
+import '../css/signatures-night.css';
 
 /* Signature techniques each get their own composed effect (shapes, paths and timing), drawn at the target with the user's
    offset in --sx/--sy so pieces can start at the user. --u scales every duration with the battle speed. */

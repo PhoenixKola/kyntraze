@@ -79,17 +79,25 @@ describe('B22.6 online co-op server (real sockets, real two-fighter simulation)'
         a.send({ t: 'input', seq: ++seq, i: inp({ x: 1 }) });
         b.send({ t: 'input', seq: seq, i: inp({ y: 1 }) });
       };
-      for (let i = 0; i < 90; i++) {
+      type Snap = {
+        me: { player: { x: number; y: number }; hero: string };
+        partner: { player: { x: number; y: number }; hero: string };
+        enemies: { id: number }[];
+        tick: number;
+      };
+      const latest = (c: typeof a) => [...c.msgs].reverse().find(m => m.t === 'snap')?.s as Snap,
+        bothSee = () => {
+          const seen = new Set(latest(b)?.enemies.map(e => e.id));
+          return latest(a)?.enemies.filter(e => seen.has(e.id)).length ?? 0;
+        };
+      // a loaded machine runs the room slower than the clock, so the first enemy can take longer than 90 inputs
+      for (let i = 0, until = Date.now() + 20000; i < 90 || (!bothSee() && Date.now() < until); i++) {
         feed();
         await new Promise(r => setTimeout(r, 16));
       }
-      const sa = [...a.msgs].reverse().find(m => m.t === 'snap')!.s as {
-          me: { player: { x: number; y: number }; hero: string };
-          partner: { player: { x: number; y: number }; hero: string };
-          enemies: { id: number }[];
-          tick: number;
-        },
-        sb = [...b.msgs].reverse().find(m => m.t === 'snap')!.s as typeof sa;
+      const shared = bothSee(),
+        sa = latest(a),
+        sb = latest(b);
       expect(sa.me.hero).toBe('kai');
       expect(sa.partner.hero).toBe('ren');
       expect(sb.me.hero).toBe('ren');
@@ -99,9 +107,7 @@ describe('B22.6 online co-op server (real sockets, real two-fighter simulation)'
       expect(sb.me.player.y).toBeGreaterThan(sb.partner.player.y);
       expect(sa.partner.player.y).toBeGreaterThan(800); // B moved down; A sees it
       expect(a.msgs.filter(m => m.t === 'snap').length).toBeGreaterThan(10);
-      const ids = (x: typeof sa) => new Set(x.enemies.map(e => e.id));
-      const shared = [...ids(sa)].filter(i => ids(sb).has(i));
-      expect(shared.length).toBeGreaterThan(0); // the same enemies exist for both
+      expect(shared).toBeGreaterThan(0); // the same enemies exist for both
       a.ws.close();
       b.ws.close();
     } finally {

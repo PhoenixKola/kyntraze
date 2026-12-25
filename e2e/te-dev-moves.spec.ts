@@ -18,7 +18,7 @@ type Q = {
   };
 };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 async function boot(page: Page) {
   if (process.env.TE_REDUCED) await page.emulateMedia({ reducedMotion: 'reduce' }); // TE_REDUCED=1: the browser preference and the game's own Reduced Effects setting
   await page.addInitScript(

@@ -1,0 +1,313 @@
+/* online: two isles, one crown */
+.cm-online {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cm-page.cm-online > .cm-bg::after {
+  background:
+    linear-gradient(0deg, rgb(var(--kz-veil) / 0.92), transparent 60%), linear-gradient(180deg, rgb(var(--kz-veil) / 0.8), transparent 22%);
+}
+.cm-online > .cm-bg {
+  background-position: 50% 0;
+}
+.cm-name {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.cm-name span {
+  white-space: nowrap;
+}
+.cm-name input {
+  width: 13em;
+  font-weight: 700;
+}
+.cm-isles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 36em));
+  justify-content: space-between;
+  align-items: end;
+  gap: 3em;
+  min-height: 0;
+  padding: 0 var(--pad) 1em;
+}
+.cm-isles section {
+  display: grid;
+  gap: 0.8em;
+  max-height: 100%;
+  min-height: 0;
+  padding: 1.4em 2.2em 1.6em;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  background: linear-gradient(180deg, rgb(var(--kz-veil) / 0.6), rgb(var(--kz-veil) / 0.9));
+  clip-path: polygon(
+    2em 0,
+    calc(100% - 2em) 0,
+    100% 2em,
+    100% calc(100% - 2em),
+    calc(100% - 2em) 100%,
+    2em 100%,
+    0 calc(100% - 2em),
+    0 2em
+  );
+  animation: cm-up 0.4s var(--kz-ease) both;
+}
+.cm-isles h2 {
+  font-size: 2.6em;
+  color: var(--gold);
+}
+.cm-isles .ask {
+  display: grid;
+  gap: 0.35em;
+}
+.cm-isles .cm-go {
+  justify-self: start;
+  margin-top: 0.3em;
+}
+.cm-isles .code {
+  position: relative;
+}
+.cm-isles .code input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.cm-isles .slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3em;
+}
+.cm-isles .slots i {
+  display: grid;
+  place-items: center;
+  height: 2.1em;
+  font: 700 2em / 2.1em var(--kz-font-title);
+  color: var(--gold);
+  background: rgb(255 255 255 / 0.14);
+  clip-path: var(--hex);
+}
+.cm-isles input:focus-visible + .slots .next {
+  background: var(--kz-theme);
+}
+.cm-isles .slots .has {
+  background: rgb(255 217 138 / 0.22);
+}
+.cm-server {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3em 2em;
+  padding: 0 var(--pad) 1.1em;
+  color: var(--dim);
+}
+.cm-server .cm-input {
+  flex: 1 1 100%;
+  grid-template-columns: minmax(12em, 24em) minmax(0, 1fr);
+  align-items: center;
+  gap: 1em;
+}
+.cm-link {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 16%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6em;
+  padding: 1.5em var(--pad);
+  background: linear-gradient(90deg, transparent, rgb(var(--kz-veil) / 0.97) 18% 82%, transparent);
+  animation: cm-fade 0.2s both;
+}
+.cm-link p {
+  max-width: 38em;
+}
+.cm-link b {
+  display: block;
+  font: 700 1.6em / 1.2 var(--kz-font-title);
+  color: var(--gold);
+}
+.cm-link.bad b {
+  color: var(--loss);
+}
+/* the lobby: eight chairs on the eight podiums of the painting */
+.cm-lobby {
+  --iw: max(100vw, 150vh);
+  --ih: max(100vh, 66.667vw);
+}
+.cm-lobby::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(var(--kz-veil) / 0.85), transparent 20%, transparent 62%, rgb(var(--kz-veil) / 0.95));
+}
+.cm-ping {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 700;
+}
+.cm-ping::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--win);
+}
+.cm-ping:is(.reconnecting, .connecting)::before {
+  background: var(--gold);
+}
+.cm-ping.closed::before {
+  background: var(--loss);
+}
+.cm-chairs li {
+  --w: clamp(7.4em, 12.6vw, 14em);
+  position: absolute;
+  left: clamp(calc(var(--w) / 2 + 0.5em), calc(50vw + (var(--x) - 50) * var(--iw) / 100), calc(100vw - var(--w) / 2 - 0.5em));
+  top: calc(50vh + (var(--y) - 50) * var(--ih) / 100);
+  display: grid;
+  justify-items: center;
+  width: var(--w);
+  translate: -50% -62%;
+  text-align: center;
+  line-height: 1.12;
+}
+.cm-chairs li:nth-child(1) {
+  --x: 21.5;
+  --y: 33;
+}
+.cm-chairs li:nth-child(2) {
+  --x: 37;
+  --y: 29;
+}
+.cm-chairs li:nth-child(3) {
+  --x: 62.5;
+  --y: 29;
+}
+.cm-chairs li:nth-child(4) {
+  --x: 79.5;
+  --y: 33;
+}
+.cm-chairs li:nth-child(5) {
+  --x: 88.5;
+  --y: 50;
+}
+.cm-chairs li:nth-child(6) {
+  --x: 79;
+  --y: 68;
+}
+.cm-chairs li:nth-child(7) {
+  --x: 22;
+  --y: 69;
+}
+.cm-chairs li:nth-child(8) {
+  --x: 11;
+  --y: 51;
+}
+.cm-chairs img {
+  width: clamp(2.8em, 11vh, 7em);
+  aspect-ratio: 1;
+}
+.cm-chairs span {
+  display: grid;
+  margin-top: 0.25em;
+  padding: 0.3em 1em 0.35em;
+  min-width: 100%;
+  background: rgb(var(--kz-veil) / 0.84);
+  clip-path: var(--bar);
+}
+.cm-chairs b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.1em;
+}
+.cm-chairs small {
+  color: var(--dim);
+}
+.cm-chairs .bot img,
+.cm-chairs .off img {
+  filter: grayscale(0.9) brightness(0.55);
+}
+.cm-chairs .bot {
+  opacity: 0.82;
+}
+.cm-chairs .human img {
+  animation: cm-float 3.4s calc(var(--i) * -0.4s) ease-in-out infinite;
+}
+@keyframes cm-float {
+  50% {
+    translate: 0 -0.35em;
+  }
+}
+.cm-chairs .ready img {
+  filter: drop-shadow(0 0 1em rgb(255 217 138 / 0.95));
+}
+.cm-chairs .ready small {
+  font-weight: 700;
+  color: var(--win);
+}
+.cm-chairs .off small {
+  color: var(--loss);
+}
+.cm-chairs .me span {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.cm-chairs .me small {
+  color: inherit;
+  font-weight: 700;
+}
+.cm-table {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2.6em;
+  padding: 1em var(--pad) 1.3em;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.97) 60%, transparent);
+}
+.cm-table .code {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 1.1em;
+}
+.cm-table .code small {
+  grid-column: 1 / -1;
+  color: var(--dim);
+}
+.cm-table .code b {
+  font: 700 3.2em / 1 var(--kz-font-title);
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  user-select: all;
+}
+.cm-table .cfg {
+  display: grid;
+  justify-content: center;
+  gap: 0.4em;
+}
+.cm-table p.cfg {
+  text-align: center;
+}
+.cm-table p.cfg b {
+  display: block;
+  font: 700 1.6em / 1.2 var(--kz-font-title);
+}
+.cm-table .go {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+}
+.cm-table .go small {
+  color: var(--dim);
+}
+.cm-table .go p {
+  font-weight: 700;
+  color: var(--loss);
+}

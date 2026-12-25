@@ -68,7 +68,6 @@ export class B32Fx {
   private lastEvent = 0;
   private readonly director = new ImpactDirector();
   private shake = 0;
-  private beat = 0;
   private surgeClock = 0;
   constructor(private readonly scene: Phaser.Scene) {
     this.g = scene.add.graphics().setDepth(3.65);
@@ -200,9 +199,6 @@ export class B32Fx {
     const R = Math.random;
     switch (kind) {
       /* ---------------------------------------------------------------- Kai: Meteor Drive */
-      case 'meteor_start':
-        this.beat = 0;
-        break;
       case 'meteor_beat': {
         // the strike visuals are KaiKitFx's; the hit-stop and camera kick stay with the impact director
         const last = n >= 100,
@@ -211,7 +207,6 @@ export class B32Fx {
           this.heavy(last ? 'finisher' : 'heavy', reduced);
           this.kick(last ? 0.0042 : 0.0018, reduced);
         } else this.kick(0.0006, reduced);
-        this.beat++;
         break;
       }
       /* ---------------------------------------------------------------- Kai: Surge Step */

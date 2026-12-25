@@ -1,5 +1,6 @@
 import { it } from 'vitest';
-import { ENCOUNTERS, withCore } from '../../legends/adventure/data';
+import { withCore } from '../../legends/adventure/data';
+import { ENCOUNTERS } from '../../legends/adventure/encounters';
 import { DECKS, deckCards } from '../../legends/content/decks';
 import { fight } from './advbench';
 /** LG_CAL=<fights per hero> LG_ONLY=ids: finds, for each encounter, the Core that gives a starter deck (Adept skill) the target win rate. */

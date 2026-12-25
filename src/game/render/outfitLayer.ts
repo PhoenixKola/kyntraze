@@ -2,7 +2,7 @@
  * halo, broken crown, cowl, tiaras) worn at the hero's head, drawn from per-frame head anchors (public/art/hair-anchors.json) in the right view for each facing
  * (front / side / back, side mirrored for west). Cosmetic only; the outfit's palette set (art/outfits) still applies underneath. Pure placement maths is
  * exported for tests. */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { anchorOf, type HairTable, type HeadAnchor } from './hairRig';
 import { equippedOutfit } from '../../assets/skin';
 
@@ -98,7 +98,7 @@ export class OutfitLayer {
   }
   /** QA: is an accessory currently drawn, and which view */
   get shown() {
-    return !!this.img && this.img.visible ? this.img.texture.key : null;
+    return this.img?.visible ? this.img.texture.key : null;
   }
   destroy() {
     this.img?.destroy();

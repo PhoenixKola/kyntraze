@@ -198,9 +198,11 @@ function fakeScene(reducedEffects: boolean) {
   const sc = {
     reducedEffects,
     textures: { exists: (k: string) => k.startsWith('p3/') },
-    img: (k: string) => {
-      drawn.push(k);
-      return im;
+    fx: {
+      img: (k: string) => {
+        drawn.push(k);
+        return im;
+      },
     },
     tweens: { add: () => undefined },
     T: (ms: number) => ms,

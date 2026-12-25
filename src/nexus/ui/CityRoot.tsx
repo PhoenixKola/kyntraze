@@ -4,7 +4,7 @@ import { activeRegistry } from '../../characters/resolve';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { hubAudio } from '../../game/audio/hubAudio';
 import { SPACE_IDS, SPACES, type SpaceDef } from '../content';
-import { GUIDE_LINES, HERO_SPEAKERS, linesFor } from '../dialogue';
+import { GUIDE_LINES, HERO_SPEAKERS, linesFor, type Speaker } from '../dialogue';
 import { GAMES, type GameId, type SpaceId } from '../registry';
 import { friendlyLaunchError, relaunchAfterReload, type Relaunch } from '../relaunch';
 import { CityRuntime, type Target } from '../render/runtime';
@@ -15,7 +15,6 @@ import { isCompatRoute } from './Title';
 import { AvatarPicker, DialogueBox, HubPause, LaunchPanel, WorldMap, speakerFor } from './Panels';
 import { QuickPlay } from './QuickPlay';
 import { BondSanctuary } from '../../bonds/ui/BondSanctuary';
-import type { Speaker } from '../dialogue';
 
 /** the avatar's display name from the registry, in title case (KAI -> Kai) */
 const avatarName = (id: string) => {
@@ -111,6 +110,7 @@ export function CityRoot(p: CityProps) {
   };
 
   // ---- runtime lifetime ------------------------------------------------------------------------------------------------------------------------
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one runtime per visit; later changes are pushed into it below
   useEffect(() => {
     mounted.current = true;
     const c = canvas.current!,
@@ -148,7 +148,7 @@ export function CityRoot(p: CityProps) {
       },
     });
     rt.current = r;
-    void r.loadCrests();
+    void r.scenery.loadCrests();
     void r.start(start.space, start.anchor);
     if (compat && import.meta.env.DEV)
       (window as unknown as { __nexus?: unknown }).__nexus = {
@@ -187,7 +187,7 @@ export function CityRoot(p: CityProps) {
       rt.current = null;
       if (compat && import.meta.env.DEV) delete (window as unknown as { __nexus?: unknown }).__nexus;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     rt.current?.setReduced(reduced);
   }, [reduced]);
@@ -197,9 +197,10 @@ export function CityRoot(p: CityProps) {
   useEffect(() => {
     rt.current?.setFrozen(overlay !== null);
   }, [overlay]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tells the title which tile was open last
   useEffect(() => {
     if (overlay?.k === 'quick') p.onQuickFocus(qFocus);
-  }, [overlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [overlay]);
 
   // ---- travel (never launches a game) --------------------------------------------------------------------------------------------------------
   const travel = useCallback(
@@ -254,12 +255,13 @@ export function CityRoot(p: CityProps) {
   );
   const retryLaunch = (game: GameId, shortcut: string | null, via: 'portal' | 'quick' | 'map') =>
     relaunchAfterReload({ game, from: 'city', shortcut, via });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a relaunch starts once
   useEffect(() => {
     const a = p.autoLaunch;
     if (!a) return;
     if (a.via !== 'quick') setOverlay({ k: 'launch', game: a.game, via: a.via });
     void launch(a.game, a.shortcut, a.via);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const cancelLaunch = () => {
     if (liveFlag.current) liveFlag.current.v = true;
     liveFlag.current = null;
@@ -274,6 +276,7 @@ export function CityRoot(p: CityProps) {
   };
 
   // ---- interaction ---------------------------------------------------------------------------------------------------------------------------
+  // biome-ignore lint/correctness/useExhaustiveDependencies: say only touches a timer and a setter
   const interact = useCallback(() => {
     const t = rt.current?.interactTarget();
     if (!t || ovRef.current || transit.current) return;
@@ -291,8 +294,8 @@ export function CityRoot(p: CityProps) {
       const game = sp.id as GameId,
         n = pageVisits.get(sp.host.id) ?? visits;
       pageVisits.set(sp.host.id, 1);
-      r.beginTalk(sp.host.id);
-      r.greetGesture();
+      r.people.beginTalk(sp.host.id);
+      r.people.greetGesture();
       setOverlay({
         k: 'talk',
         speaker: speakerFor(sp.host.id, sp.host.name, sp.host.role, GAMES[game]?.accent ?? '#9be'),
@@ -306,8 +309,8 @@ export function CityRoot(p: CityProps) {
         home = HERO_HOME[h] ?? 'rush',
         n = pageVisits.get(h) ?? visits;
       pageVisits.set(h, 1);
-      r.beginTalk(h);
-      r.greetGesture();
+      r.people.beginTalk(h);
+      r.people.greetGesture();
       setOverlay({ k: 'talk', speaker: HERO_SPEAKERS[h], lines: linesFor(h, { visits: n, status: st[home] }) });
       return;
     }
@@ -327,7 +330,7 @@ export function CityRoot(p: CityProps) {
       return;
     }
     if (t.kind === 'creature') {
-      r.greetGesture();
+      r.people.greetGesture();
       r.playMoment('creature', t.at);
       say('It hops closer, curious, and settles beside you.');
       hubAudio.select();
@@ -354,6 +357,7 @@ export function CityRoot(p: CityProps) {
   }, [space, overlay, profile.welcomed, patch]);
 
   // ---- keys and gamepad ------------------------------------------------------------------------------------------------------------------------
+  // biome-ignore lint/correctness/useExhaustiveDependencies: openOverlay and say only touch refs, timers and setters
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.repeat && e.key !== 'Escape')) return;
@@ -375,7 +379,7 @@ export function CityRoot(p: CityProps) {
         openOverlay({ k: 'avatar' });
       } else if (k === 'f') {
         e.preventDefault();
-        if (rt.current?.greetFamiliar()) say('Your familiar chirps happily.');
+        if (rt.current?.people.greetFamiliar()) say('Your familiar chirps happily.');
       } else if (k === 'escape' || k === 'p') {
         e.preventDefault();
         openOverlay({ k: 'pause' });
@@ -383,16 +387,17 @@ export function CityRoot(p: CityProps) {
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [interact]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [interact]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: openOverlay and say only touch refs, timers and setters
   useEffect(() => {
     let raf = 0;
     const dz = (v: number) => (Math.abs(v) < 0.24 ? 0 : v);
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const pads = navigator.getGamepads?.() ?? [],
-        gp = [...pads].find(x => x && x.connected);
+        gp = [...pads].find(x => x?.connected);
       if (!gp) {
-        if (padPrev.current.length) rt.current?.setPad(0, 0, false);
+        if (padPrev.current.length) rt.current?.input.setPad(0, 0, false);
         padPrev.current = [];
         return;
       }
@@ -406,22 +411,22 @@ export function CityRoot(p: CityProps) {
         if (b[15]) x = 1;
         if (b[12]) y = -1;
         if (b[13]) y = 1;
-        rt.current?.setPad(x, y, !!(b[5] || b[7]));
+        rt.current?.input.setPad(x, y, !!(b[5] || b[7]));
         if (edge(0)) interact();
         else if (edge(1) || edge(9)) openOverlay({ k: 'pause' });
         else if (edge(2)) {
-          if (rt.current?.greetFamiliar()) say('Your familiar chirps happily.');
+          if (rt.current?.people.greetFamiliar()) say('Your familiar chirps happily.');
         } else if (edge(3)) openOverlay({ k: 'map' });
         else if (edge(4)) openOverlay({ k: 'quick' });
-      } else rt.current?.setPad(0, 0, false);
+      } else rt.current?.input.setPad(0, 0, false);
       padPrev.current = b;
     };
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
-      rt.current?.setPad(0, 0, false);
+      rt.current?.input.setPad(0, 0, false);
     };
-  }, [interact]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [interact]);
 
   const pickAvatar = (h: AvatarId) => {
     hubAudio.hero(h);

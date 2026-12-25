@@ -1,6 +1,6 @@
 /** Pass D3: Stillfire Transcendence, the hidden variant of Kai's earned ultimate. Read-only projection of the sim (kaiTranscendence.ts): every footprint is the locked geometry
  *  (transcendShape) or the event that carried it; nothing here decides a hit. Beats: A gather (0-0.58), B two releases (0.58 / 1.12), C the incision (1.72), D silence (to 2.35). */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
 import type { UltAct } from '../../../b22/state';
 import { TRANSCEND } from '../../../content/kaiTranscendence';

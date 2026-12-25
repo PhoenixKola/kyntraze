@@ -2,7 +2,7 @@
 import { blocked, slideMove } from '../CollisionSystem';
 import { addEnemy, pushEnemyEvent } from '../EntityRegistry';
 import { RULES } from '../../core/Rules';
-import { Behavior, circle, cone, ev, ex, lane, recordEcho, shot } from './kit';
+import { type Behavior, circle, cone, ev, ex, lane, recordEcho, shot } from './kit';
 
 const ECHO_DELAY = [2.4, 1.6];
 const PREVIEW = 0.9;

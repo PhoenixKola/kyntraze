@@ -4,7 +4,7 @@ import { MOVE } from '../../beasts/content/moves';
 import { SPECIES } from '../../beasts/content/species';
 import { SIGNATURE_FX } from '../../beasts/ui/sigFx';
 
-const css = readFileSync('src/beasts/sig.css', 'utf8');
+const css = ['day', 'night'].map(n => readFileSync(`src/beasts/css/signatures-${n}.css`, 'utf8')).join('\n');
 const sigs = Object.values(MOVE)
   .filter(m => m.signature)
   .map(m => m.id);

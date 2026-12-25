@@ -1,6 +1,6 @@
 /** Classic Rush run rhythm: instead of one steady stream, every cycle breathes (calm), builds, peaks in a SWARM surge and ends with an ELITE PACK arriving from one side. Two CHAMPIONS (oversized elites with a reward) and two RIFT STORMS (the arena's own hazard on a fast cadence) mark the long middle of the run. Deterministic: sim clock + the run's seeded rng only. */
 import type { Enemy, GameState } from './GameState';
-import type { SeededRng } from '../core/SeededRng';
+import type { Rng } from '../core/random';
 import { ENEMIES, isBoss, type MobKind } from '../content/enemies';
 import { FINALE_WARN } from '../b22/plan';
 import { pressureTime } from './stageClock';
@@ -87,7 +87,7 @@ const packKind = (t: number): MobKind =>
           : 'cantor';
 
 /** Called by the director every tick. `spawn` places one foe of a forced kind from a given bearing (or returns null when no safe spot exists). */
-export function updateRhythm(s: GameState, rng: SeededRng, spawn: (kind: MobKind, theta: number) => Enemy | null) {
+export function updateRhythm(s: GameState, rng: Rng, spawn: (kind: MobKind, theta: number) => Enemy | null) {
   if (!rhythmOn(s)) return;
   const r = (s.rhythm ??= { cycle: -1, packs: 0, champ: 0, champIds: [], storm: 0, stormUntil: 0, announced: {} }),
     t = pressureTime(s);
@@ -115,7 +115,7 @@ export function updateRhythm(s: GameState, rng: SeededRng, spawn: (kind: MobKind
     const want = packKind(t),
       live = s.enemies.filter(x => x.hp > 0 && x.kind === want).length;
     const kind: MobKind = live < ENEMIES[want].cap(t) ? want : want === 'flanker' ? 'flanker' : 'pursuer',
-      theta = rng.between(0, Math.PI * 2),
+      theta = rng.range(0, Math.PI * 2),
       lead = spawn(kind, theta);
     if (lead) {
       const esc: MobKind = kind === 'flanker' ? 'flanker' : 'pursuer';
@@ -127,7 +127,7 @@ export function updateRhythm(s: GameState, rng: SeededRng, spawn: (kind: MobKind
   if (c && t >= c.at + RHYTHM.stale)
     r.champ++; // a clock jump (debug, tests) skips a beat instead of firing it late
   else if (c && t >= c.at) {
-    const e = spawn(c.kind, rng.between(0, Math.PI * 2));
+    const e = spawn(c.kind, rng.range(0, Math.PI * 2));
     if (e) {
       r.champ++;
       const k = RHYTHM.champ;

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { ABILITIES, ENCOUNTERS, HEROES, OVERDRIVE } from '../content';
-import { partnersOf, whyNotForm } from '../core/engine';
+import { partnersOf, whyNotForm } from '../core/options';
 import { SUPPLIES, type SupplyId } from '../content/items';
 import type { Reward } from '../progression/profile';
 import { ResultScene, finishScene } from './Result';
@@ -341,12 +341,12 @@ export function BattleHud({
 
   useEffect(home, [active?.id, commanding]);
   const shown = pv && !paused ? pv.targets.map(t => t.id).join() : '';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the preview is rebuilt every render; shown stands for its targets
   useEffect(() => {
     const foes = pv?.targets.filter(t => isFoe(t.id)) ?? [];
     ctl.aim = Object.fromEntries(foes.map(t => [t.id, t]));
     ctl.hoverTargets = !commanding ? [] : pv?.targets.length ? pv.targets.map(t => t.id) : target ? [target] : [];
     ctl.touch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [commanding, armed?.id, target, shown, active?.id, s.actionSeq]);
 
   const setPause = (on: boolean) => {

@@ -1,4 +1,5 @@
 /** Fracture Convergence entry: the home screen (Play Tournament, Practice Lab, Academy, Compendium, Records, Options) behind one tile on the main title. Lazy-loaded; its own versioned profile; unmounting tears down the canvas, audio and key listeners and leaves every other mode untouched. */
+import '../styles';
 import { useCalm } from '../../ui/feel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
@@ -33,8 +34,6 @@ import { OnlineRoot } from './Online';
 import { Records } from './Records';
 import { MatchScreen } from './MatchScreen';
 import type { After, EndData } from './EndScreen';
-import '../convergence.css';
-import '../menus.css';
 import { useExitLabel } from '../../ui/exitLabel';
 
 type Screen = 'menu' | 'setup' | 'tournament' | 'practice' | 'academy' | 'compendium' | 'records' | 'online';

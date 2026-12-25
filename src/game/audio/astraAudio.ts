@@ -1,6 +1,6 @@
 /** Astra's sound map (B65): which authored sample answers which sim event. Pure data and one handler; the loader, mute / volume buses and voice slots are the shared AbilityAudio's. Files: public/audio/astra (scripts/astra-synth.py). */
 import { ASTRA, EV } from '../../content/astraKit';
-import type { HeroAudio } from './abilityAudio';
+import type { HeroAudio } from './heroAudio';
 export const ASTRA_SOUNDS = [
   'shard_launch',
   'shard_hit',

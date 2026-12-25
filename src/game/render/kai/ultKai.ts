@@ -1,7 +1,7 @@
 /** Pass B: Celestial Dragonbreaker, Kai's earned R, in the palette of the form he cast it in.
  *  Read-only projection of the sim (UltimateSystem): three strikes on the locked point at 0.5 / 0.9 / 1.3 s with radii 110 / 150 / 190, then at 1.7 s a cannon
  *  from Kai's position along the locked direction, 720 long and 120 wide (not wall-clipped). Every footprint drawn here is that geometry; nothing decides a hit. */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
 import { FxPool } from '../fxPool';
 import { Ink } from './ink';

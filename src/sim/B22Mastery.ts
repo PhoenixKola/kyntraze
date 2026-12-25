@@ -1,7 +1,7 @@
 /** Mastery counters: the sim increments them as it plays; the results path judges them once. Counters are per run (nothing is grinded across runs). */
 import type { Enemy, GameState } from './GameState';
 import { bump } from '../b22/state';
-import { type FormKey } from '../b22/mastery';
+import type { FormKey } from '../b22/mastery';
 
 /** The mastery form the fighter is in right now, or null in the base state. */
 export function activeForm(s: Pick<GameState, 'hero' | 'player'>): FormKey | null {

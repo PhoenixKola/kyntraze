@@ -7,7 +7,8 @@ import { CONTRACTS, MILESTONES, type MilestoneDef } from './contracts';
 import { ENCOUNTERS } from './encounters';
 import { ITEMS, ITEM_ABILITIES } from './items';
 import { OVERDRIVE } from './familiars';
-import { ENEMIES, ENEMY_ABILITIES, SHARED_ABILITIES } from './foes';
+import { ENEMIES } from './foes';
+import { ENEMY_ABILITIES, SHARED_ABILITIES } from './foeAbilities';
 import { ASTRA_ABILITIES, ASTRA_HERO } from './astra';
 import { KAI, KAI_ABILITIES } from './kai';
 import { REN_ABILITIES, REN_HERO } from './ren';
@@ -59,16 +60,14 @@ export function registerTacticsHero(
 ) {
   const { hero, ultimate } = b,
     c = reg.get(hero.id);
-  if (!c || !c.modes.tactics) throw new Error(`Tactics: "${hero.id}" is not a party recruit in the active registry`);
-  if (Object.prototype.hasOwnProperty.call(HEROES, hero.id)) throw new Error(`Tactics bundle for "${hero.id}" is already registered`);
+  if (!c?.modes.tactics) throw new Error(`Tactics: "${hero.id}" is not a party recruit in the active registry`);
+  if (Object.hasOwn(HEROES, hero.id)) throw new Error(`Tactics bundle for "${hero.id}" is already registered`);
   if (hero.forms.length !== c.forms.length)
     throw new Error(`Tactics bundle "${hero.id}": ${hero.forms.length} forms but the character has ${c.forms.length}`);
   const add = [...b.abilities, ultimate],
     ids = new Set(add.map(a => a.id));
   if (ids.size !== add.length) throw new Error(`Tactics bundle "${hero.id}": duplicate ability id`);
-  for (const a of add)
-    if (Object.prototype.hasOwnProperty.call(ABILITIES, a.id))
-      throw new Error(`Tactics bundle "${hero.id}": ability "${a.id}" already exists`);
+  for (const a of add) if (Object.hasOwn(ABILITIES, a.id)) throw new Error(`Tactics bundle "${hero.id}": ability "${a.id}" already exists`);
   const m0 = MILESTONES.length,
     l0 = ABILITY_LIST.length;
   for (const a of add) {

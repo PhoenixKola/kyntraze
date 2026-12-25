@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KAI_DIRS, KaiAnimator, castFrame, parseKaiManifest, type AnimFrameInput, type KaiManifests } from '../assets/kaiAnimation';
+import { KAI_DIRS, KaiAnimator, parseKaiManifest, type KaiManifests } from '../assets/kaiAnimation';
+import { castFrame, type AnimFrameInput } from '../assets/kaiTiming';
 import { BEAM, SPHERE } from '../content/abilities';
 import { Simulation } from '../sim/Simulation';
 

@@ -1,8 +1,8 @@
 /** The tiered opponent. It sees exactly what a player sees (its own view, plus its own deck list, which is its own knowledge) and nothing else: every hidden card is an anonymous stand-in. Search is limited by a count of simulated actions, never by a clock, so the same view, deck, tier and seed always give the same choice. Every action it returns is checked by the same rules as a human's. */
+import { nextRng } from '../../core/random';
 import { CARD } from '../content/cards';
 import { championActions, findUnit, legalActions, forecast, goalsOf, playsFor, problem, stats, unitsOf } from '../core/board';
 import { applyAction } from '../core/engine';
-import { next } from '../core/rng';
 import { RULES, other, type Action, type Board, type HeroId, type Side, type State, type Unit, type View } from '../core/types';
 import { chooseBlocks as simBlocks, imagine } from './baseline';
 
@@ -498,7 +498,7 @@ export function think(v: View, mind: Mind): Decision {
     me = v.you,
     se = new Search(mind.budget ?? BUDGET[mind.tier]);
   if (v.phase === 'mulligan') return { action: mulligan(v, mind), nodes: 0, depth: 0, note: 'Choosing a hand' };
-  const [, r] = next(((mind.seed >>> 0) * 2654435761 + v.revision * 40503 + 17) >>> 0),
+  const [r] = nextRng(((mind.seed >>> 0) * 2654435761 + v.revision * 40503 + 17) >>> 0),
     w = { ...weightsFor(heroesOf(v, mind.deck), cfg), ...mind.tune } as W,
     s = imagine(v);
   let d: Decision;

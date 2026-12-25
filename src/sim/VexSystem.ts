@@ -1,13 +1,14 @@
-import { faceOf } from './AbilitySystem';
+import { faceOf } from './bodyPoints';
 import { strikeHand } from './Strike';
 /** B22.3 Vex: the counter specialist. Null Blade (auto), Parry Halo (Q), Rift Reversal (E), Oathbreaker Seal (R). Every effect is a real damage / status event in the sim; the renderer only reads it. Handed control by HeroSystem when `state.hero === 'vex'`. */
-import type { AbilityEventKind, Enemy, GameState, HeroCast } from './GameState';
-import { damageEnemy } from './CombatSystem';
+import type { Enemy, GameState, HeroCast } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
+import { damageEnemy } from './damage';
 import { blocked } from './CollisionSystem';
 import { ASCEND, VEX } from '../content/heroKits';
 import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
-import { aimDir, driveGain, emit, newCast, nearest, push } from './HeroSystem';
+import { aimDir, driveGain, emit, newCast, nearest, push } from './heroCast';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
 import { bump, b22Emit } from '../b22/state';
 import { behaviorOf } from './bosses/runner';
@@ -97,7 +98,7 @@ export function vexIntercept(
 ): { dmg: number; parried: boolean } | null {
   if (s.hero !== 'vex') return null;
   const c = s.hx.act;
-  if (!c || c.act !== 'parry_halo') return null;
+  if (c?.act !== 'parry_halo') return null;
   const v = s.b22.vex;
   if (c.t > v.parryLeft) return null;
   if (owner === 0) return null; // lane surges, pylons, shatterfall: only dodging answers them

@@ -21,6 +21,7 @@ async function measure(page: Page, form: 'Base' | 'III', low: boolean) {
   await page.getByRole('radio', { name: form, exact: true }).click();
   if (form !== 'Base') await page.getByTestId('cv-pr-bond').check();
   await page.getByTestId('cv-pr-run').click();
+  await page.locator('[data-mode=run]').waitFor();
   await page.waitForTimeout(600);
   const frames = await page.evaluate(
     () =>

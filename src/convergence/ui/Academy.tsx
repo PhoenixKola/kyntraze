@@ -1,6 +1,7 @@
 /** The Academy: a six-chapter illustrated learning path. Lessons run on the real match engine; every goal is a predicate over the live state, so nothing completes by pressing Next. Never forced: it is one tile on the home screen. */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { simulate, type BattleSpec } from '../core/battle';
+import { simulate } from '../core/battle';
+import type { BattleSpec } from '../core/battle/shared';
 import { FAM_OF, FAM_UNIT, HERO_FORMS, type HeroId } from '../content/forms';
 import { cellId, mirror } from '../core/hex';
 import { defOf } from '../content/units';
@@ -318,7 +319,7 @@ function Coach({
     >
       <header>
         <small>{lesson.title}</small>
-        <span className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>
+        <span role="img" className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>
           {lesson.goals.map(g => (
             <i key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''} />
           ))}
@@ -427,7 +428,7 @@ function AwakenBody({
     round: 1,
   });
   useEffect(() => {
-    onSnap(snap()); /* eslint-disable-next-line react-hooks/exhaustive-deps */
+    onSnap(snap());
   });
   const specs = (h: HeroId): BattleSpec[] => [
     { uid: 1, def: h, rank: 1, side: 0, cell: cellId(3, 5) },

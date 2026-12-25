@@ -1,5 +1,5 @@
 import { UI_FONT } from '../../ui/fonts';
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameState, Enemy } from '../../sim/GameState';
 import { ENEMIES, isBoss } from '../../content/enemies';
 

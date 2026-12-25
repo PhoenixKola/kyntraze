@@ -1,3 +1,4 @@
+import { TAU } from '../../../core/Math';
 import type { Ink } from './ink';
 import type { KaiStyle } from './kaiStyle';
 import { KX } from './kaiTex';
@@ -7,7 +8,6 @@ export const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-const TAU = Math.PI * 2;
 
 /** Energy threads spiralling into (x, y) from radius R: n threads, each a short streak that accelerates inward and fades in/out. */
 export function filaments(

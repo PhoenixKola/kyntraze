@@ -1,31 +1,16 @@
 /** B69: the small, typed seam between the classic combat code and Mastery Rules. Every function returns at once when `s.mastery` is absent, so Standard runs are untouched. Results are decided here from real collision, cast and hit events; the UI and the network only ever see them. */
+import { autoDepth } from './transient';
 import type { Enemy, GameState, HeroCast, Cast } from '../GameState';
 import type { Slot } from '../../b22/branches';
 import { isBoss, isRival } from '../../content/enemies';
-import { cancelCast } from '../AbilitySystem';
-import { damageEnemy } from '../CombatSystem';
+import { cancelCast } from '../castControl';
+import { damageEnemy } from '../damage';
 import { DEFERRED, LINKABLE, MR, NO_LAUNCH, STANCES, profileOf, tickOf, type RipKind } from './rules';
-import { blankChain, makeMastery, pushEv, type MasteryState } from './state';
+import { blankChain, pushEv, type MasteryState } from './state';
 import { updateDojo } from './dojo';
 
 const curCast = (s: GameState): Cast | HeroCast | null => s.cast ?? s.hx.act ?? null;
 const castKey = (c: Cast | HeroCast): string => ('kind' in c ? c.kind : c.act) as string;
-
-export function initMastery(s: GameState) {
-  if (s.plan.mastery) s.mastery = makeMastery();
-}
-/** form change, down, revive, stage change, reveal: nothing of a half-finished opportunity may leak across */
-export function clearMasteryTransient(s: GameState) {
-  const m = s.mastery;
-  if (!m) return;
-  m.rip = null;
-  const lock = m.chain.lock;
-  m.chain = blankChain();
-  m.chain.lock = lock;
-  m.cur = null;
-  m.dashTick = -1;
-  m.cueUntil = 0;
-}
 
 /* ------------------------------------------------------------------ dash, perfect evade, parry */
 export function masteryDash(s: GameState) {
@@ -83,30 +68,19 @@ export function masteryCast(s: GameState, slot: Slot) {
     if (foe) chainStep(s, m, slot, s.b22.castId ?? 0, foe, tk, true);
   }
 }
-/* auto strikes never feed Mastery: the auto dispatchers and auto bolts run inside this */
-let autoDepth = 0;
-export function asAuto<T>(s: GameState, fn: () => T): T {
-  if (!s.mastery) return fn();
-  autoDepth++;
-  try {
-    return fn();
-  } finally {
-    autoDepth--;
-  }
-}
 /** The slot a hit is credited to under Mastery Rules: an explicit tag, the live cast, or the deferred payload that owns it; never an auto strike. */
 export function masterySlot(s: GameState, explicitNone: boolean, slot: Slot | null): Slot | null {
   const m = s.mastery;
   if (!m || autoDepth > 0 || explicitNone) return null;
   if (slot) return slot;
   const c = curCast(s);
-  if (c && m.cur && m.cur.id && c.id === m.cur.id) return m.cur.slot; // the live cast this fighter started (acts the B22 table does not name)
+  if (c && m.cur?.id && c.id === m.cur.id) return m.cur.slot; // the live cast this fighter started (acts the B22 table does not name)
   return m.own && tickOf(s.time) <= m.own.until ? m.own.slot : null;
 }
 /** a released cast, in its final recovery stretch, whose own hit was confirmed, of an act the table allows */
 export function masteryLinkable(s: GameState): boolean {
   const m = s.mastery;
-  if (!m || !m.cur || !m.cur.id || !m.cur.hit || s.phase !== 'running' || s.cinema) return false;
+  if (!m?.cur?.id || !m.cur.hit || s.phase !== 'running' || s.cinema) return false;
   const c = curCast(s);
   if (!c || c.id !== m.cur.id) return false;
   const row = LINKABLE[castKey(c)];

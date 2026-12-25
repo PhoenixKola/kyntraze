@@ -1,0 +1,8 @@
+# the formatter writes LF, so every machine checks the code out that way
+/src/** text=auto eol=lf
+/e2e/** text=auto eol=lf
+/harness/** text=auto eol=lf
+/electron/** text=auto eol=lf
+/scripts/** text=auto eol=lf
+/*.ts text eol=lf
+/*.json text eol=lf

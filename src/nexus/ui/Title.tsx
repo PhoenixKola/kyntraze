@@ -1,4 +1,5 @@
 /** The universal KYNTRAZE title: franchise key art, one dominant "Enter the Nexus", a visible Quick Play, a quiet utility row. The legacy per-game test hooks appear only on QA / seed routes (see docs/project/B63-STATUS.md). */
+import { systemReducedMotion } from '../../core/format';
 import { useEffect, useRef, useState } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { GAME_IDS, GAMES, type GameId } from '../registry';
@@ -113,7 +114,7 @@ export function UniversalTitle({ onEnter, onQuick, onSettings, onArchives, onLau
   }, []);
   const move = (e: React.PointerEvent) => {
     const el = root.current;
-    if (!el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || systemReducedMotion()) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
     el.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));

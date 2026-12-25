@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SPECIES, SPECIES_BY_ID } from '../../beasts/content/species';
+import { SPECIES, SPECIES_BY_ID, STARTERS } from '../../beasts/content/species';
 import { GUARDIANS } from '../../beasts/content/guardians';
 import { MOVE } from '../../beasts/content/moves';
-import { MILESTONES, OPPONENTS, QUESTS, SECRETS, ZONE_INFO, opponentCreature, wildTable } from '../../beasts/content/campaign';
+import { ZONE_INFO, wildTable } from '../../beasts/content/campaign';
+import { MILESTONES, QUESTS, SECRETS } from '../../beasts/content/quests';
+import { OPPONENTS, opponentCreature } from '../../beasts/content/opponents';
 import { defaultRules, fighterFromCreature, newBattle, replaceFainted, resolveTurn, type BattleState } from '../../beasts/core/battle';
 import { chooseCommand, chooseReplacement } from '../../beasts/core/ai';
-import { STARTERS } from '../../beasts/content/species';
 import { gainXp, makeCreature, newJournal } from '../../beasts/core/progress';
 
 describe('beasts campaign content', () => {

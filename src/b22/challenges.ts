@@ -1,7 +1,6 @@
 /** B22 Challenge Arenas: deterministic daily / weekly challenges. IDs come from the UTC calendar (never local time), the seed and every rule from a pure hash of that ID plus the rules version, so every player on the same ID plays the same conditions in browser and Electron. */
 import { ARENA_IDS, type ArenaId } from '../content/arenas';
-import type { HeroId } from '../content/heroes';
-import { HERO_IDS } from '../content/heroes';
+import { type HeroId, HERO_IDS } from '../content/heroes';
 import { CLASSIC_PLAN, type EncounterStep, type RunPlan, PLAN_VERSION, streamSeed } from './plan';
 import { RELIC_IDS, type RelicId } from './relics';
 

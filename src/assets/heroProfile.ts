@@ -3,7 +3,7 @@
  * (no Phaser); the Phaser side loads one manifest set per stage through the shared resolver. The four shipped heroes keep their own animators
  * (HeroAnimator, KaiAnimator). */
 import { activeRegistry, animFolder, animManifest } from '../characters/resolve';
-import { facingFromInput, facingFromVector, type Facing } from './kaiAnimation';
+import { facingFromInput, facingFromVector, type Facing } from './kaiTiming';
 import { outfitCovers, skinRoot } from './skin';
 import type { HeroAnimInput } from './heroAnimation';
 import { flightClip } from './flightClips';
@@ -44,7 +44,7 @@ export interface HeroRenderProfile {
 }
 /** per-stage presentation value with the last entry standing for every higher stage */
 export const stageValue = (xs: readonly number[] | undefined, stage: number, fallback: number) =>
-  xs && xs.length ? xs[Math.min(Math.max(0, stage), xs.length - 1)] : fallback;
+  xs?.length ? xs[Math.min(Math.max(0, stage), xs.length - 1)] : fallback;
 const PROFILES = new Map<string, HeroRenderProfile>();
 export function registerRenderProfile(p: HeroRenderProfile) {
   if (PROFILES.has(p.hero)) throw new Error(`render profile for "${p.hero}" is already registered`);
@@ -325,7 +325,7 @@ export class ProfileAnimator {
         u = Math.min(1, this.cinemaT / Math.max(0.01, this.cinemaCommit));
       frame =
         this.cinemaT < this.cinemaCommit
-          ? Math.min(commit - 1, Math.floor(Math.pow(u, 0.75) * commit))
+          ? Math.min(commit - 1, Math.floor(u ** 0.75 * commit))
           : Math.min(
               a.frames - 1,
               commit +

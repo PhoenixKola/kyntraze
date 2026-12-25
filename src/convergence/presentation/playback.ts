@@ -1,5 +1,5 @@
 /** The presentation clock for one battle. Events are consumed exactly once, in order, when the clock passes their tick; pause, single-step and speed (1x, 1.5x, 2x offline) change only how fast the clock advances, never what happens. */
-import type { BEvent, BattleResult } from '../core/battle';
+import type { BEvent, BattleResult } from '../core/battle/shared';
 export class Playback {
   /** clock position in core ticks since the battle started */
   t = 0;

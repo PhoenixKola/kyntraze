@@ -3,13 +3,14 @@
  * collision-safe and capped per enemy, bosses and parts are never displaced, projectile absorption has an explicit allowlist and a cap. State lives in
  * `hx.ax` (plain numbers, snapshot-safe) and is dropped by `clear` on a reveal / retry / stage change. */
 import type { Enemy, GameState, HeroCast } from './GameState';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { slideMove } from './CollisionSystem';
 import { normalize } from '../core/Math';
 import { isBoss } from '../content/enemies';
 import { ACT, ASTRA, EV } from '../content/astraKit';
-import { aimDir, driveGain, hand, newCast, nearest, pickGround, push, type HeroCombat } from './HeroSystem';
-import { byDistId, emit as emitFx, fixed } from './SoraCombat';
+import type { HeroCombat } from './heroRegistry';
+import { aimDir, driveGain, hand, newCast, nearest, pickGround, push } from './heroCast';
+import { byDistId, emit as emitFx, fixed } from './soraShared';
 
 export interface AstraShard {
   id: number;

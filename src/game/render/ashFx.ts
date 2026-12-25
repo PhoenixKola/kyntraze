@@ -1,7 +1,8 @@
 /** B33 Ren, Ashen Eclipse presentation. Pure projection of sim state (ash_* events, the cast, hx.brands, the cinema); it never decides anything. Art: ImageGen sheets cut by art/b33/process.py (ef_* = the Eclipse Fox family, af_* = ash effect sprites).
  *  Every effect is gated on what the simulation reports (hits, miss, block), so a miss never plays an impact. Reduced Effects drops shake, hit-stop, drifting cinders and the fox's secondary layers; gameplay geometry (telegraphs, rings) stays. */
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { ImpactDirector } from './impactDirector';
 

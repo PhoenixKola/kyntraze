@@ -1,6 +1,6 @@
 /** The Crownless Castellan (Aetherfall): crystalline sweeps with a rear escape wedge, falling sky pillars with a staggered safe lane, a heavy slam that opens a posture-break window, and phase-two detached armour fragments that shift attack angles. Armour (0.55) only drops while the core is exposed. */
 import { slideMove } from '../CollisionSystem';
-import { Behavior, circle, cone, ex, pillarLine, ring, shot, sigil } from './kit';
+import { type Behavior, circle, cone, ex, pillarLine, ring, shot, sigil } from './kit';
 
 const SWEEP = { windup: 1.1, strike: 0.25, recover: 1.2, r: 205, arc: (250 * Math.PI) / 180, damage: 28 };
 export const castellan: Behavior = {

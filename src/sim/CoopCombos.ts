@@ -8,7 +8,7 @@ import { areaFx, lineFx } from './BranchSystem';
 import { standing, slotPlayer } from './CoopSystem';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
-import { emit } from './HeroSystem';
+import { emit } from './heroCast';
 
 const alive = (e: { hp: number }) => e.hp > 0;
 export const slotHero = (s: GameState, i: number) => (s.party!.cur === i ? s.hero : s.party!.slots[i].bag.hero);

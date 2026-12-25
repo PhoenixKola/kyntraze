@@ -435,7 +435,7 @@ export class ArenaHazardView {
           this.rect.set(h.id, t);
         }
         const alt = Math.floor(this.clock * 4) % 2 === 1 && this.scene.textures.exists(arenaFxKey('surge-warn-b')) ? '-b' : '',
-          k = h.fired ? arenaFxKey('surge-active' + alt) : arenaFxKey('surge-warn' + alt);
+          k = h.fired ? arenaFxKey(`surge-active${alt}`) : arenaFxKey(`surge-warn${alt}`);
         if (t.texture.key !== k) t.setTexture(k);
         const th = t.texture.getSourceImage().height;
         t.setTileScale(thick / th);

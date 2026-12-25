@@ -8,7 +8,8 @@ import { registerBeastsEcho, validateBeastsBundle } from '../../beasts/content/r
 import { ECHO_LINKS, echoOfHero, echoHeroes } from '../../beasts/content/echoes';
 import { ECHOES, SPECIES, learnset } from '../../beasts/content/species';
 import { MOVE, MOVES } from '../../beasts/content/moves';
-import { OPPONENTS, OPPONENT_BY_ID, wildTable, ZONE_INFO } from '../../beasts/content/campaign';
+import { wildTable, ZONE_INFO } from '../../beasts/content/campaign';
+import { OPPONENTS, OPPONENT_BY_ID } from '../../beasts/content/opponents';
 import { applyBattle, availableOpponent, fixtureJournal, trainerBattle, setFlag } from '../../beasts/core/session';
 import {
   defaultRules,
@@ -88,7 +89,7 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
       c.level = 70;
       c.hp = 99999;
     }
-    let state = play(trainerBattle(j, o, 7), 7);
+    const state = play(trainerBattle(j, o, 7), 7);
     expect(state.result?.reason, JSON.stringify(state.result)).not.toBe('timeout');
     expect(state.result?.winner).toBe(0);
     const out = applyBattle(j, state, { zone: 'heart', opponent: o });
@@ -116,7 +117,7 @@ describe('B64.2 fixture companion echo through the real Beasts engine', () => {
       defaultRules(),
       3,
     );
-    const slot = s.sides[0].fighters[0].moves.findIndex(m => m === 'fixture_prism');
+    const slot = s.sides[0].fighters[0].moves.indexOf('fixture_prism');
     expect(slot).toBeGreaterThanOrEqual(0);
     expect(legalCommands(s, 0).some(c => c.t === 'move' && c.slot === slot)).toBe(true);
     s.sides[0].fighters[0].hp = Math.floor(s.sides[0].fighters[0].max.hp * 0.5);

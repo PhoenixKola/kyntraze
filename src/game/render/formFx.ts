@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { FORM_LOOKS, FORM_I_LOOK } from '../../assets/formLooks';
-import type { KaiAnimEvent } from '../../assets/kaiAnimation';
+import type { KaiAnimEvent } from '../../assets/kaiTiming';
 import { GroundDecal } from './b14fx';
 
 export const FORM_FX_NAMES = ['glow'] as const;

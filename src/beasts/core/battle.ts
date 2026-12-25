@@ -277,7 +277,7 @@ export function canUse(f: Fighter, slot: number): { ok: boolean; why?: string } 
 }
 export function bindChance(foe: Fighter, rarity: Rarity, seal: string, sealAff?: string): number {
   const it = ITEM[seal];
-  if (!it || it.kind !== 'seal') return 0;
+  if (it?.kind !== 'seal') return 0;
   const missing = 1 - foe.hp / foe.max.hp;
   const bad = (['scorch', 'snare', 'daze', 'exposed', 'silence'] as StatusId[]).filter(s => hasStatus(foe, s)).length;
   const status = Math.min(0.1, bad * 0.05);

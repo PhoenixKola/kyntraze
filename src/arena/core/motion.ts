@@ -1,0 +1,227 @@
+/** Movement of players and core, walls and bodies. */
+import { hyp, T } from './units';
+import { clamp } from '../../core/Math';
+import { TUNE } from '../content/kits';
+import { CORE_WALLS, PLAYER_WALLS, POSTS, type Seg } from './geometry';
+import * as A from './abilities';
+import { CORE_MAX, CORE_R, DT, FIELD, GOAL_BOT, GOAL_TOP, PLAYER_MASS, PLAYER_R, type PlayerS } from './types';
+import type { Match } from './sim';
+import { noteTouch } from './contact';
+import { scoreGoal } from './flow';
+
+// ------------------------------------------------------------------ movement
+export function movePlayers(match: Match) {
+  const ps = match.players;
+  for (const p of ps) {
+    if (!p.active) continue;
+    p.x += p.vx * DT;
+    p.y += p.vy * DT;
+  }
+  for (let it = 0; it < 2; it++) {
+    for (let i = 0; i < ps.length; i++)
+      for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i],
+          b = ps[j];
+        if (!a.active || !b.active) continue;
+        let dx = b.x - a.x,
+          dy = b.y - a.y,
+          d = hyp(dx, dy);
+        const min = PLAYER_R * 2;
+        if (d >= min) continue;
+        if (d < 1e-6) {
+          dx = 1;
+          dy = 0;
+          d = 1;
+        }
+        const nx = dx / d,
+          ny = dy / d,
+          pen = (min - d) / 2;
+        a.x -= nx * pen;
+        a.y -= ny * pen;
+        b.x += nx * pen;
+        b.y += ny * pen;
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn < 0) {
+          const j2 = (-(1 + 0.35) * vn) / 2;
+          a.vx -= nx * j2;
+          a.vy -= ny * j2;
+          b.vx += nx * j2;
+          b.vy += ny * j2;
+        }
+      }
+    for (const p of ps) if (p.active) wallPlayer(p);
+  }
+}
+export function wallPlayer(p: PlayerS) {
+  for (const s of PLAYER_WALLS) {
+    const r = closest(s, p.x, p.y);
+    if (r.d2 >= PLAYER_R * PLAYER_R) continue;
+    const { nx, ny, pen } = contactN(s, r, PLAYER_R);
+    p.x += nx * pen;
+    p.y += ny * pen;
+    const vn = p.vx * nx + p.vy * ny;
+    if (vn < 0) {
+      p.vx -= vn * nx * 1.1;
+      p.vy -= vn * ny * 1.1;
+    }
+  }
+}
+export function closest(s: Seg, x: number, y: number) {
+  const t = clamp(((x - s.ax) * s.dx + (y - s.ay) * s.dy) / s.len2, 0, 1),
+    px = s.ax + s.dx * t,
+    py = s.ay + s.dy * t,
+    ox = x - px,
+    oy = y - py;
+  return { t, ox, oy, d2: ox * ox + oy * oy };
+}
+export function contactN(s: Seg, r: { t: number; ox: number; oy: number; d2: number }, R: number) {
+  if (r.t <= 0 || r.t >= 1) {
+    const d = Math.sqrt(r.d2);
+    if (d > 1e-6) return { nx: r.ox / d, ny: r.oy / d, pen: R - d };
+    return { nx: s.nx, ny: s.ny, pen: R };
+  }
+  const side = r.ox * s.nx + r.oy * s.ny;
+  return { nx: s.nx, ny: s.ny, pen: R - side };
+}
+export function moveCore(match: Match) {
+  const c = match.core,
+    h = DT / TUNE.subSteps;
+  c.lastX = c.x;
+  c.lastY = c.y;
+  for (let s = 0; s < TUNE.subSteps; s++) {
+    const f = Math.exp(-TUNE.coreFriction * h);
+    c.vx *= f;
+    c.vy *= f;
+    if (c.curve > 0) {
+      c.vx += c.curveX * h;
+      c.vy += c.curveY * h;
+    }
+    const sp = hyp(c.vx, c.vy);
+    if (sp > CORE_MAX) {
+      c.vx *= CORE_MAX / sp;
+      c.vy *= CORE_MAX / sp;
+    } else if (sp < 1.5) {
+      c.vx = c.vy = 0;
+    }
+    const px = c.x;
+    c.x += c.vx * h;
+    c.y += c.vy * h;
+    collideCore(match);
+    for (const fl of match.fields) A.fieldCollide(match, fl);
+    const inY = c.y > GOAL_TOP && c.y < GOAL_BOT;
+    if (inY && px + CORE_R >= 0 && c.x + CORE_R < 0) {
+      scoreGoal(match, 1);
+      return;
+    }
+    if (inY && px - CORE_R <= FIELD.w && c.x - CORE_R > FIELD.w) {
+      scoreGoal(match, 0);
+      return;
+    }
+    if (!Number.isFinite(c.x) || !Number.isFinite(c.y)) {
+      c.x = FIELD.w / 2;
+      c.y = FIELD.h / 2;
+      c.vx = c.vy = 0;
+    }
+  }
+  c.spin += (c.vx * 0.004 + c.vy * 0.0015) * DT * 6;
+}
+export function collideCore(match: Match) {
+  const c = match.core;
+  for (let pass = 0; pass < 2; pass++) {
+    for (const s of CORE_WALLS) {
+      const r = closest(s, c.x, c.y);
+      if (r.d2 >= CORE_R * CORE_R) continue;
+      const { nx, ny, pen } = contactN(s, r, CORE_R);
+      c.x += nx * pen;
+      c.y += ny * pen;
+      const vn = c.vx * nx + c.vy * ny;
+      if (vn < 0) {
+        const tx = -ny,
+          ty = nx,
+          vt = c.vx * tx + c.vy * ty;
+        c.vx = tx * vt * TUNE.wallTan + nx * -vn * TUNE.wallE;
+        c.vy = ty * vt * TUNE.wallTan + ny * -vn * TUNE.wallE;
+        if (-vn > 320) match.emit({ t: 'wall', x: c.x - nx * CORE_R, y: c.y - ny * CORE_R, speed: -vn });
+      }
+    }
+    for (const q of POSTS) {
+      const dx = c.x - q.x,
+        dy = c.y - q.y,
+        R = CORE_R + FIELD.post,
+        d2 = dx * dx + dy * dy;
+      if (d2 >= R * R) continue;
+      const d = Math.sqrt(d2) || 1e-6,
+        nx = dx / d,
+        ny = dy / d;
+      c.x += nx * (R - d);
+      c.y += ny * (R - d);
+      const vn = c.vx * nx + c.vy * ny;
+      if (vn < 0) {
+        c.vx -= (1 + 0.88) * vn * nx;
+        c.vy -= (1 + 0.88) * vn * ny;
+        match.emit({ t: 'wall', x: q.x, y: q.y, speed: -vn });
+      }
+    }
+    let touched = false;
+    for (const p of match.players) {
+      if (!p.active) continue;
+      const dx = c.x - p.x,
+        dy = c.y - p.y,
+        min = CORE_R + PLAYER_R;
+      let d = hyp(dx, dy);
+      if (d >= min) continue;
+      let nx: number, ny: number;
+      if (d < 1e-6) {
+        nx = p.fx;
+        ny = p.fy;
+        d = 0;
+      } else {
+        nx = dx / d;
+        ny = dy / d;
+      }
+      const pen = min - d;
+      if (pass === 0) {
+        c.x += nx * pen;
+        c.y += ny * pen;
+      } else {
+        p.x -= nx * pen * 0.6;
+        p.y -= ny * pen * 0.6;
+        c.x += nx * pen * 0.4;
+        c.y += ny * pen * 0.4;
+      }
+      const vn = (c.vx - p.vx) * nx + (c.vy - p.vy) * ny;
+      if (vn < 0) {
+        const j = (-(1 + TUNE.playerE) * vn) / (1 / TUNE.coreMass + 1 / PLAYER_MASS);
+        c.vx += (nx * j) / TUNE.coreMass;
+        c.vy += (ny * j) / TUNE.coreMass;
+        p.vx -= (nx * j) / PLAYER_MASS;
+        p.vy -= (ny * j) / PLAYER_MASS;
+        if (-vn > 60 && !touched) {
+          touched = true;
+          noteBody(match, p, -vn);
+        }
+      }
+    }
+  }
+}
+export function noteBody(match: Match, p: PlayerS, approach: number) {
+  const last = match.touches[match.touches.length - 1];
+  if (last && last.p === p.idx && last.kind === 0 && match.tick - last.tick < 12) return;
+  noteTouch(match, p, 0, approach);
+  if (match.pending && match.pending.team === p.team) match.pending = null;
+}
+export function pads_(match: Match) {
+  for (const pd of match.pads) {
+    if (pd.t > 0) continue;
+    const r = pd.big ? TUNE.padBigR : TUNE.padSmallR;
+    for (const p of match.players) {
+      if (!p.active || p.energy >= TUNE.energyMax) continue;
+      if (hyp(p.x - pd.x, p.y - pd.y) < r + PLAYER_R * 0.5) {
+        p.energy = Math.min(TUNE.energyMax, p.energy + (pd.big ? TUNE.padBig : TUNE.padSmall));
+        pd.t = T(pd.big ? TUNE.padBigCd : TUNE.padSmallCd);
+        match.emit({ t: 'pad', p: p.idx, pad: pd.id });
+        break;
+      }
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { shotDir, report } from './tb-run';
 const TAG = process.env.TB_TAG ?? 'wip';
 const ONLY = process.env.TB_ONLY ? new RegExp(process.env.TB_ONLY) : null;
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const CLIP = { x: 200, y: 80, width: 1000, height: 560 };
 
 interface Move {

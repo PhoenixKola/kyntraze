@@ -1,5 +1,8 @@
 /** Arena profile: own versioned key (normal, ?qa=1 in dev, ?unlock=all fixture), backup and quarantine copies, size limit, strict sanitising on load and import. Never reads or writes another mode's key. */
-import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
+import { STORES, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { boolOr as bool, numberOr as num, recordOr as rec } from '../../core/valid';
+export { browserKV, type KV } from '../../core/profileStore';
 import { COSMETICS, FREE_COSMETICS, MILESTONES, isArena, type ArenaId } from '../content/progression';
 import { DEFAULT_BINDINGS, type Action, type Bindings } from '../presentation/input';
 import { DEFAULT_LEVELS } from '../presentation/audio';
@@ -7,18 +10,12 @@ import { DRILLS } from '../core/drills';
 import { HERO_IDS, type Difficulty, type HeroId, type ModeId } from '../core/types';
 
 export const SAVE_VERSION = 1,
-  SAVE_KEY = 'kyntraze-arena-v1',
-  QA_KEY = 'kyntraze-arena-v1-qa',
-  UNLOCK_ALL_KEY = 'kyntraze-arena-v1-unlockall',
+  SAVE_KEY = STORES.arena.normal,
+  QA_KEY = STORES.arena.qa,
+  UNLOCK_ALL_KEY = STORES.arena.unlockall,
   SIZE_LIMIT = 300_000;
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem?(k: string): void;
-}
-export const browserKV = (): KV => sharedKV();
 export function activeKey(): string {
-  return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY });
+  return profileKey(STORES.arena);
 }
 
 export interface Settings {
@@ -200,11 +197,6 @@ export const fixtureProfile = (): Profile => ({
   fixture: true,
 });
 
-const num = (x: unknown, lo: number, hi: number, d: number) =>
-  typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
-const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 const pick = <T extends string>(x: unknown, all: readonly T[], d: T): T =>
   typeof x === 'string' && (all as readonly string[]).includes(x) ? (x as T) : d;
 const hero = (x: unknown, d: HeroId) => pick(x, HERO_IDS, d);
@@ -376,54 +368,20 @@ export function parseProfile(text: string): { ok: true; profile: Profile } | { o
     },
   };
 }
+const slot = saveSlot<Profile>({
+  limit: SIZE_LIMIT,
+  parse: text => {
+    const r = parseProfile(text);
+    return r.ok ? r.profile : null;
+  },
+});
 export function loadProfile(kv: KV, key = activeKey()): Profile {
-  if (key === UNLOCK_ALL_KEY) {
-    try {
-      const t = kv.getItem(key);
-      if (t) {
-        const p = parseProfile(t);
-        if (p.ok) return { ...p.profile, owned: COSMETICS.map(c => c.id), fixture: true };
-      }
-    } catch {
-      /* fall through */
-    }
-    return fixtureProfile();
-  }
-  const read = (k: string) => {
-    try {
-      const t = kv.getItem(k);
-      if (!t) return null;
-      const p = parseProfile(t);
-      if (p.ok) return p.profile;
-      kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT));
-      return null;
-    } catch {
-      return null;
-    }
-  };
-  return read(key) ?? read(`${key}.bak`) ?? blankProfile();
+  const { value } = slot.load(kv, key);
+  if (key !== UNLOCK_ALL_KEY) return value ?? blankProfile();
+  return value ? { ...value, owned: COSMETICS.map(c => c.id), fixture: true } : fixtureProfile();
 }
-export function writeProfile(kv: KV, p: Profile, key = activeKey()): boolean {
-  try {
-    const text = JSON.stringify(p),
-      prev = kv.getItem(key);
-    if (prev && parseProfile(prev).ok) kv.setItem(`${key}.bak`, prev);
-    kv.setItem(key, text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-export function clearProfile(kv: KV, key = activeKey()): void {
-  for (const k of [key, `${key}.bak`, `${key}.quarantine`]) {
-    try {
-      if (kv.removeItem) kv.removeItem(k);
-      else kv.setItem(k, '');
-    } catch {
-      /* storage blocked */
-    }
-  }
-}
+export const writeProfile = (kv: KV, p: Profile, key = activeKey()): boolean => slot.write(kv, p, key);
+export const clearProfile = (kv: KV, key = activeKey()): void => slot.clear(kv, key);
 export const exportProfile = (p: Profile) => JSON.stringify(p);
 export const importProfile = (text: string): Profile | null => {
   const r = parseProfile(text);

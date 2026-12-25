@@ -2,6 +2,7 @@
  *  drawn and who draws it. Pure data (no Phaser, React, DOM or mode import) so tools, tests and any mode can read it; drawing, timing and disposal
  *  stay in the listed renderers, and per-hero choices stay in the registered character data (presentation.accents, render profiles).
  *  The vfxCatalog unit test checks it against the files on disk and the consumers' source. */
+import { PAINTED_HEROES } from '../characters/painted';
 
 /** what an effect does on screen */
 export type VfxFamily =
@@ -45,7 +46,7 @@ export const CRISP_RULE = { partialShare: 0.12, minSide: 60 } as const;
 export const CUT_RULE = { run: 6, level: 60 } as const;
 
 const FORMS = ['base', 'form I', 'form II', 'form III'];
-const HEROES = ['kai', 'ren', 'sora', 'vex', 'astra'];
+const HEROES = PAINTED_HEROES;
 
 export const VFX_GROUPS: readonly VfxGroup[] = [
   {
@@ -346,7 +347,7 @@ export const VFX_GROUPS: readonly VfxGroup[] = [
     end: 'fade',
     variants: ['base', 'form I', 'form II'],
     owner: 'ren',
-    consumers: ['src/game/render/te/teAssets.ts', 'src/game/render/te/renVfx.ts'],
+    consumers: ['src/game/render/te/teAssets.ts'],
     edges: 'soft',
   },
   {
@@ -443,7 +444,7 @@ export const VFX_GROUPS: readonly VfxGroup[] = [
     end: 'fade',
     variants: ['warden', 'seraph'],
     owner: 'enemies',
-    consumers: ['src/game/render/bossRenderer.ts', 'src/app/ui/Hud.tsx'],
+    consumers: ['src/game/render/bossAssets.ts', 'src/app/ui/BossBar.tsx'],
     edges: 'soft',
     shapes: ['aura-ring', 'blink-sigil', 'cone-'],
   },

@@ -1,21 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ABILITIES, ENCOUNTERS, HEROES, HERO_IDS, STATUSES, validateContent } from '../../tactics/content';
-import {
-  actorOf,
-  createBattle,
-  effSpd,
-  hitPlan,
-  needsTarget,
-  normalizeParty,
-  preview,
-  react,
-  restore,
-  serialize,
-  submit,
-  whyNot,
-  whyNotForm,
-} from '../../tactics/core/engine';
+import { createBattle, preview, react, submit } from '../../tactics/core/engine';
+import { restore, serialize } from '../../tactics/core/save';
+import { hitPlan, needsTarget, whyNot, whyNotForm } from '../../tactics/core/options';
+import { actorOf, effSpd, normalizeParty } from '../../tactics/core/actors';
 import { RULES } from '../../tactics/core/rules';
 import type { Actor, BattleEvent, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 import { CHOREO, REVEAL, STATUS_FX, fxFiles, fxKeysFor } from '../../tactics/presentation/choreo';

@@ -1,6 +1,6 @@
 /** The once-per-tick B22 update: relic timers and triggers, real-event scanning (mastery counters, branch / legendary effects), scheduled effects and zones, the ultimate, challenge modifiers, Endless cycles and extraction, the time cap and non-boss run endings. Called from Simulation.step after the classic systems so it only ever reads what they just did. */
 import type { GameState, InputState } from './GameState';
-import type { SeededRng } from '../core/SeededRng';
+import type { Rng } from '../core/random';
 import { RELIC_RULES } from '../b22/relics';
 import { b22Emit, bump } from '../b22/state';
 import { MODIFIER_RULES } from '../b22/challenges';
@@ -26,7 +26,7 @@ export function onPerfectDodge(s: GameState) {
     b22Emit(b, 'hourglass', s.player.x, s.player.y, { n: RELIC_RULES.hourglass.radius });
   }
 }
-export function updateB22(s: GameState, dt: number, input: InputState, rng: SeededRng) {
+export function updateB22(s: GameState, dt: number, input: InputState, rng: Rng) {
   const b = s.b22,
     p = s.player,
     mods = s.plan.modifiers;

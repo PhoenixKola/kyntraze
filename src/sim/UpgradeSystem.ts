@@ -2,7 +2,7 @@ import { coopGainXp } from './CoopSystem';
 import { lfMul } from './lfHooks';
 import { UPGRADES, UPGRADE_BY_ID, type UpgradeCategory, type UpgradeDef, type UpgradeId } from '../content/upgrades';
 import { xpThreshold, type GameState } from './GameState';
-import type { SeededRng } from '../core/SeededRng';
+import type { Rng } from '../core/random';
 import { UPGRADE_OVERRIDES } from '../content/heroKits';
 
 /** Stacks already taken in a category. */
@@ -29,7 +29,7 @@ function weightOf(state: GameState, u: UpgradeDef): number {
   if ((state.upgradeStacks[u.id] ?? 0) > 0) w *= 1.15;
   return w;
 }
-function pick(pool: UpgradeDef[], weights: number[], rng: SeededRng): number {
+function pick(pool: UpgradeDef[], weights: number[], rng: Rng): number {
   const total = weights.reduce((a, b) => a + b, 0);
   let roll = rng.next() * total;
   for (let i = 0; i < pool.length; i++) {
@@ -39,7 +39,7 @@ function pick(pool: UpgradeDef[], weights: number[], rng: SeededRng): number {
   return pool.length - 1;
 }
 /** Three distinct cards. Every third level one card is guaranteed to be Rare or better when one is available, and cards from an already-picked category are less likely to fill the other slots, so a choice is usually a choice between directions. */
-export function createOffer(state: GameState, rng: SeededRng, premium = false, avoid: UpgradeId[] = []): UpgradeId[] {
+export function createOffer(state: GameState, rng: Rng, premium = false, avoid: UpgradeId[] = []): UpgradeId[] {
   let pool = UPGRADES.filter(u => eligible(state, u) && !avoid.includes(u.id));
   if (pool.length < 3) pool = UPGRADES.filter(u => eligible(state, u)); // too few fresh cards left: allow repeats rather than a short offer
   const chosen: UpgradeId[] = [];

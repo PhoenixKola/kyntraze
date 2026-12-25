@@ -3,14 +3,12 @@
  *  Read-only: every beat follows the sim's ultimate (s.b22.ult.act) and its events (s.b22.ev); nothing here decides a hit, a target or a cooldown. */
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
+import { isPainted } from '../../characters/painted';
+import { ultFxFolder } from './ultFxFiles';
 import { FxPool } from './fxPool';
 import { p03FxKey } from './flightFx';
 import { KaiUlt } from './kai/ultKai';
 import { makeTeUlt, type TeUlt } from './te/ults';
-
-export const ULT_FX = ['sigil', 'beam', 'impact', 'pillar', 'slash', 'orb', 'shard', 'nova'] as const;
-export const ULT_FX_HEROES = ['kai', 'ren', 'sora', 'vex', 'astra'] as const;
-export const ultFxFolder = (hero: string) => `ult-${hero}`;
 
 export class UltFx {
   private readonly pool: FxPool;
@@ -71,7 +69,7 @@ export class UltFx {
       p = s.player,
       a = s.b22.ult.act,
       calm = reduced;
-    if (!(ULT_FX_HEROES as readonly string[]).includes(h)) {
+    if (!isPainted(h)) {
       this.hide();
       this.pool.update(step);
       return;

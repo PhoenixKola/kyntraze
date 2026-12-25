@@ -51,7 +51,7 @@ export function OnlineRoot({
     netRef.current?.close();
     setNet(null);
   }, []);
-  if (net && net.room && net.room.state !== 'lobby')
+  if (net?.room && net.room.state !== 'lobby')
     return (
       <MatchScreen
         art={art}
@@ -68,7 +68,7 @@ export function OnlineRoot({
         }}
       />
     );
-  if (net && net.room)
+  if (net?.room)
     return (
       <Lobby
         net={net}
@@ -161,7 +161,7 @@ function Connect({
     setBusy(null);
     setProblem(null);
   };
-  const connecting = !!busy && (!net || net.link !== 'open' || !net.room) && !(net?.error && net.link === 'open');
+  const connecting = !!busy && (net?.link !== 'open' || !net.room) && !(net?.error && net.link === 'open');
   const err = problem ?? (net && !net.room ? net.error : null);
   return (
     <Page
@@ -413,7 +413,7 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
       <aside className="cm-table" aria-label="Table settings">
         <div className="code">
           <small>Table code</small>
-          <b data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
+          <b role="img" data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
             {room.code}
           </b>
           <Act onClick={copy} data-testid="cv-ol-copy">

@@ -84,7 +84,7 @@ describe('Convergence online: lobby rules', () => {
       nine.send({ t: 'join', code });
       await nine.wait(m => m.t === 'error' && m.code === 'room_full');
       const g = await client(port, 'Guesser');
-      for (let i = 0; i < 7; i++) g.send({ t: 'join', code: 'ZZZZZ' + 'ABCDEFG'[i] });
+      for (let i = 0; i < 7; i++) g.send({ t: 'join', code: `ZZZZZ${'ABCDEFG'[i]}` });
       await g.wait(m => m.t === 'error' && m.code === 'locked', 3000);
       g.send({ t: 'join', code });
       await sleep(30);
@@ -102,7 +102,7 @@ describe('Convergence online: lobby rules', () => {
     const cap = await boot({ maxPerIp: 3 });
     try {
       const cl: Cl[] = [];
-      for (let i = 0; i < 3; i++) cl.push(await client(cap.port, 'c' + i));
+      for (let i = 0; i < 3; i++) cl.push(await client(cap.port, `c${i}`));
       const x = await client(cap.port, 'x', null);
       await x.wait(m => m.t === 'error' && m.code === 'server_full');
       await until(() => x.closed, 2000, 'close');
@@ -206,7 +206,7 @@ describe('Convergence online: forged and malformed input', () => {
     const { srv, port } = await boot({ burst: 8, perSec: 1 });
     try {
       const big = await client(port, 'Big');
-      big.sendRaw('{"t":"ping","n":1,"pad":"' + 'a'.repeat(1500) + '"}');
+      big.sendRaw(`{"t":"ping","n":1,"pad":"${'a'.repeat(1500)}"}`);
       await until(() => big.closed, 3000, 'big frame close');
       const f = await client(port, 'Flood');
       for (let i = 0; i < 60; i++) f.send({ t: 'ping', n: i });

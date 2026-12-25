@@ -287,7 +287,7 @@ export class OnlineGame {
   }
   disconnect(slot: number) {
     const c = this.ctl.get(slot);
-    if (!c || !c.connected) return;
+    if (!c?.connected) return;
     c.connected = false;
     c.gone = this.now();
     this.pushRoster();

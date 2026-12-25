@@ -1,0 +1,151 @@
+/* ---------- duel screen */
+.bs-duel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: radial-gradient(ellipse at 50% 0, #3a2a18, #120d08);
+  overflow: hidden;
+}
+.bs-relink {
+  margin-left: 0.4em;
+  align-self: center;
+  padding: 0.25em 0.9em;
+  border-radius: 2em;
+  background: rgba(21, 17, 12, 0.88);
+  border: 0.09em solid #9fd8ff;
+  color: #dff1ff;
+  font: 800 max(10px, 0.78em) var(--sans);
+  letter-spacing: 0.04em;
+  animation: bs-relink 1.2s ease-in-out infinite alternate;
+}
+@keyframes bs-relink {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.bs-root.rm .bs-relink {
+  animation: none;
+}
+.bs-clock {
+  margin-left: 0.3em;
+  padding: 0.1em 0.8em;
+  border-radius: 2em;
+  background: rgba(21, 17, 12, 0.85);
+  border: 0.09em solid var(--gold);
+  color: #ffe7a8;
+  font: 800 max(10px, 0.8em) var(--sans);
+}
+.bs-clock.hot {
+  background: #6a1c10;
+  border-color: #ff8a6a;
+  color: #fff;
+  animation: bs-blink 0.6s steps(2) infinite;
+}
+.bs-records {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  background: radial-gradient(ellipse at 50% 0, #3a2a18, #120d08);
+  overflow: hidden;
+}
+.bs-records {
+  grid-template-rows: auto 1fr;
+  padding-bottom: 2vh;
+}
+/* ===== Modals ===== */
+.bs-modal {
+  border-radius: 1.1em;
+  border-width: 0.14em;
+  background: var(--lac);
+  box-shadow:
+    inset 0 0 0 0.22em rgba(199, 154, 59, 0.35),
+    0 0 0 0.1em rgba(0, 0, 0, 0.4),
+    0 1.6em 4em rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.bs-modal-h {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.9em 1.3em 0.8em;
+  background: linear-gradient(180deg, #3a2a18, #22170c);
+  border-bottom: 0.14em solid var(--gold);
+}
+.bs-modal .bs-modal-h h2 {
+  padding: 0;
+  border: 0;
+  font: 800 1.45em var(--serif);
+  color: #fff1cf;
+  text-shadow: 0 0.08em 0.3em #000;
+  line-height: 1.1;
+}
+.bs-modal-h small {
+  display: block;
+  font: 800 max(10px, 0.62em) var(--sans);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.15em;
+}
+.bs-modal-orn {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe9a8, #c79a3b 72%);
+  border: 0.1em solid #1f150a;
+  box-shadow:
+    0 0 0 0.1em rgba(199, 154, 59, 0.5),
+    0 0 0.8em rgba(199, 154, 59, 0.5);
+  position: relative;
+}
+.bs-modal-orn::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  background: #3a2208;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.bs-modal.v-win .bs-modal-h {
+  background: linear-gradient(180deg, #6b4a10, #3a2608);
+}
+.bs-modal.v-win .bs-modal-orn {
+  animation: bs-orn 2.4s ease-in-out infinite;
+}
+.bs-modal.v-lose .bs-modal-h {
+  background: linear-gradient(180deg, #4a2018, #2a120d);
+  border-bottom-color: #b3402e;
+}
+.bs-modal.v-lose .bs-modal-orn {
+  background: radial-gradient(circle at 35% 30%, #f3b3a3, #a8402a 72%);
+  box-shadow: 0 0 0 0.1em rgba(179, 64, 46, 0.5);
+}
+.bs-modal.v-flee .bs-modal-h {
+  background: linear-gradient(180deg, #1f4a52, #11292d);
+  border-bottom-color: #5fb8b0;
+}
+.bs-modal.v-flee .bs-modal-orn {
+  background: radial-gradient(circle at 35% 30%, #c8f2ee, #2b7a78 72%);
+}
+@keyframes bs-orn {
+  50% {
+    box-shadow:
+      0 0 0 0.1em rgba(199, 154, 59, 0.5),
+      0 0 1.6em rgba(255, 214, 120, 0.95);
+  }
+}
+.bs-modal-body {
+  padding: 1em 1.4em;
+}
+.bs-modal footer {
+  background: rgba(0, 0, 0, 0.42);
+}
+/* ===== Duel screen polish ===== */
+.bs-duel {
+  grid-template-rows: auto minmax(0, 1fr);
+}

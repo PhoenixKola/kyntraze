@@ -1,0 +1,368 @@
+/* quick play */
+.am-setup .am-bg::after {
+  background:
+    linear-gradient(90deg, rgb(var(--kz-veil) / 0.5), rgb(var(--kz-veil) / 0.5) 40%, rgb(var(--kz-veil) / 0.9) 60%),
+    linear-gradient(0deg, rgb(var(--kz-veil) / 0.9), transparent 46%), linear-gradient(180deg, rgb(var(--kz-veil) / 0.7), transparent 18%);
+}
+.am-setup .am-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2em;
+}
+.am-squad .am-fig.lead {
+  left: 48%;
+  bottom: 5.5em;
+  height: calc(100% - 4.5em);
+}
+.am-squad .am-fig.mate {
+  left: 82%;
+  height: calc(100% - 10em);
+  filter: brightness(0.42) saturate(0.7);
+}
+.am-squad .am-fig.at1 {
+  left: 12%;
+}
+.am-squad .am-fig.auto {
+  filter: brightness(0) drop-shadow(0 0 0.1em rgb(255 255 255 / 0.55));
+  opacity: 0.55;
+}
+.am-squad .am-faces {
+  max-width: 34em;
+}
+.am-squad .who p {
+  max-width: 21em;
+}
+.am-plan {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgb(var(--kz-veil) / 0.82);
+  animation: am-side 0.4s 0.05s var(--kz-ease) both;
+}
+.am-plan .rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35em;
+  min-height: 0;
+  padding: 0.9em 1.4em 0.8em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kz-line) transparent;
+}
+.am-plan h3 {
+  font-size: 1.15em;
+  color: var(--kz-theme-hi);
+}
+.am-plan .am-pick.tall button {
+  padding-block: 0.45em 0.5em;
+}
+.am-plan .am-pick.tall b {
+  font-size: 1.2em;
+}
+.am-plan :is(.mates, .terms) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4em 1.4em;
+}
+.am-plan .terms {
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+}
+.am-plan .terms .am-pick button {
+  padding-inline: 0.9em;
+}
+.am-plan .mates span {
+  display: flex;
+  gap: 0.3em;
+  margin-top: 0.3em;
+}
+.am-plan .mates button {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  max-width: 3.4em;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.12);
+}
+.am-plan .mates img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: brightness(0.7);
+}
+.am-plan .mates button:is(:hover, .on) img {
+  filter: none;
+}
+.am-plan .mates .on {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+  box-shadow: 0 0 0 0.18em #ffcf5e;
+}
+.am-plan .mates button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.am-plan .am-stads button {
+  aspect-ratio: 16 / 7.4;
+  padding: 0.3em 0.7em;
+}
+.am-plan .ar-toggle {
+  font-size: 1em;
+}
+.am-plan .ar-toggle small {
+  font-size: 0.93em;
+  color: var(--dim);
+}
+.am-plan footer {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.8em 1.4em;
+  background: rgb(var(--kz-veil) / 0.8);
+}
+.am-plan footer p {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+}
+.am-plan footer b {
+  font: italic 800 1.15em / 1.05 var(--kz-font-title);
+}
+.am-plan footer i {
+  font: italic 900 1.5em var(--kz-font-title);
+  color: #ffd98a;
+}
+.am-plan .am-go {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* heroes */
+.am-heroes .am-bg::after {
+  background:
+    linear-gradient(90deg, rgb(var(--kz-veil) / 0.2), rgb(var(--kz-veil) / 0.4) 40%, rgb(var(--kz-veil) / 0.92) 60%),
+    linear-gradient(0deg, rgb(var(--kz-veil) / 0.92), transparent 44%), linear-gradient(180deg, rgb(var(--kz-veil) / 0.75), transparent 20%);
+}
+.am-heroes .am-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  gap: 2em;
+}
+.am-tabs.faces button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-inline: 0.5em 1.1em;
+}
+.am-tabs.faces img {
+  width: 2.3em;
+  height: 2.3em;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.am-tabs.faces button.on {
+  color: var(--h);
+}
+.am-star {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.9em;
+  min-height: 0;
+}
+.am-star::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  top: 45%;
+  width: 44em;
+  height: 44em;
+  margin: -22em;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--h) 60%, transparent), transparent);
+}
+.am .am-star .am-fig {
+  z-index: -1;
+  left: 52%;
+  bottom: 1em;
+  height: calc(100% + 1.5em);
+  max-width: 125%;
+  translate: -50% 0;
+  mask: linear-gradient(180deg, #000 66%, transparent 97%);
+  filter: drop-shadow(0 0 1.8em color-mix(in srgb, var(--h) 65%, transparent));
+  animation: am-side 0.4s var(--kz-ease) both;
+  --from: -3em;
+}
+.am .am-star .am-fig.art {
+  left: calc(50% + (0.5 - var(--ex)) * 24em);
+  max-width: 150%;
+}
+.am-star .who {
+  text-shadow:
+    0 0 0.5em rgb(var(--kz-veil)),
+    0 0 0.2em rgb(var(--kz-veil));
+  animation: am-side 0.4s var(--kz-ease) both;
+  --from: -2em;
+}
+.am-star .who small {
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--h);
+}
+.am-star h2 {
+  font-size: 5.4em;
+  font-weight: 900;
+  line-height: 0.86;
+}
+.am-star .who p {
+  margin-top: 0.4em;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+.am-forms {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.am-forms button {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 3.6em;
+  margin-right: -0.6em;
+  padding: 0.4em 1.4em 0.4em 1.5em;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 1em;
+  line-height: 1.15;
+  background: rgb(var(--kz-veil) / 0.82);
+  clip-path: polygon(1em 0, 100% 0, calc(100% - 1em) 100%, 0 100%);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.am-forms button:last-child {
+  margin-right: 0;
+}
+.am-forms b {
+  font: italic 800 1.1em / 1.05 var(--kz-font-title);
+}
+.am-forms small {
+  color: var(--dim);
+}
+.am .am-forms button:not(.on):is(:hover, :focus-visible) {
+  outline: none;
+  background: #1c4674;
+}
+.am .am-forms .on {
+  outline: none;
+  color: #0b0d18;
+  background: var(--h);
+}
+.am-forms .on small {
+  color: inherit;
+}
+.am-kit {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  animation: am-side 0.4s 0.05s var(--kz-ease) both;
+}
+.am-kit .lead {
+  font-size: 1.2em;
+  font-weight: 600;
+}
+.am-kit .row {
+  display: grid;
+  grid-template-columns: 17em 1fr;
+  align-items: center;
+  gap: 2em;
+}
+.am-kit .row p {
+  display: grid;
+}
+.am-kit .row p :is(small, span) {
+  color: var(--dim);
+}
+.am-kit .row b {
+  font: italic 800 1.4em / 1.1 var(--kz-font-title);
+}
+.am-kit .ar-bars {
+  --hc: var(--h);
+}
+.am-kit .ar-bars small,
+.am-squad .ar-bars small {
+  font-size: 0.95em;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: #fff;
+}
+.am-kit .ar-bars i {
+  border-radius: 0;
+  transform: skewX(-24deg);
+  box-shadow: none;
+}
+.am-kit .ar-bars i[data-on="1"] {
+  background: var(--h);
+}
+.am-kit ul {
+  display: grid;
+  gap: 0.45em;
+}
+.am-kit li {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1em;
+  padding: 0.5em 1.4em 0.5em 0.8em;
+  line-height: 1.25;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--h) 26%, rgb(var(--kz-veil) / 0.9)), rgb(var(--kz-veil) / 0.7));
+  clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%);
+  animation: am-side 0.34s calc(0.08s + var(--i) * 60ms) var(--kz-ease) both;
+}
+.am-kit li > i {
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+}
+.am-kit li b {
+  display: block;
+  font: italic 800 1.5em / 1.05 var(--kz-font-title);
+}
+.am-kit li small {
+  display: block;
+  margin: 0.1em 0 0.2em;
+  font-weight: 600;
+  color: #ffd98a;
+}
+.am-kit .now {
+  min-height: 5.4em;
+  padding-left: 1em;
+  box-shadow: inset 0.25em 0 0 var(--h);
+  animation: am-fade 0.3s both;
+}
+.am-kit .now h3 {
+  font-size: 1.4em;
+  color: var(--h);
+}
+.am-kit .am-go {
+  align-self: flex-start;
+}

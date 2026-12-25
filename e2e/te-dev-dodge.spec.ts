@@ -12,7 +12,7 @@ type Q = {
   };
 };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 async function start(page: Page, hero: string, w = 1280, h = 720) {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(String(e)));

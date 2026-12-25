@@ -2,9 +2,10 @@
  * that fighter's own systems so co-op and online share one authority. It follows its hero, lends a bounded assist every few seconds, FUSES into the hero
  * while Primal Overdrive is on (no battlefield entity, no attacks) and re-forms when it ends. Its hits are `fx` damage: they never feed the Overdrive
  * meter, the Ultimate gauge, relic procs or mastery logs, so it adds value without becoming a second build. */
+import { clamp } from '../core/Math';
 import type { Enemy, Familiar, GameState } from './GameState';
-import { damageEnemy } from './CombatSystem';
-import { emit, push } from './HeroSystem';
+import { damageEnemy } from './damage';
+import { emit, push } from './heroCast';
 import { artOf, type BondArtDef } from '../bonds/arts';
 import { familiarOf, FAM_ASSIST_CD, FAM_ASSIST_GAP, FAM_MERGE, FAM_REFORM, FAM_SPAWN, type FamiliarDef } from '../content/familiars';
 
@@ -12,7 +13,6 @@ const HIT = { fx: true, noOd: true } as const;
 const MAX_FX = 5,
   MAX_PEND = 6,
   TELEPORT = 640;
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const alive = (e: Enemy) => e.hp > 0 && !e.part && !e.ai?.invuln && e.mode !== 'intro';
 const baseDamage = (s: GameState) => s.player.attackDamage * (s.player.form ? 1.4 * s.mods.formPower : 1);
 

@@ -1,7 +1,7 @@
 import { resolvePick } from './b22util';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
-import { SeededRng } from '../core/SeededRng';
+import { Rng } from '../core/random';
 import { makeState, xpThreshold } from '../sim/GameState';
 import { Simulation } from '../sim/Simulation';
 import { applyUpgrade, createOffer, gainXp, previewUpgrade } from '../sim/UpgradeSystem';
@@ -52,12 +52,12 @@ describe('offers', () => {
     for (let seed = 1; seed < 60; seed++) {
       const s = makeState(seed);
       s.player.level = 5;
-      expect(createOffer(s, new SeededRng(seed)).every(id => UPGRADE_BY_ID[id].rarity !== 'epic')).toBe(true);
+      expect(createOffer(s, new Rng(seed)).every(id => UPGRADE_BY_ID[id].rarity !== 'epic')).toBe(true);
     }
     const s = makeState(1);
     s.player.level = 12;
     for (let i = 0; i < 100; i++)
-      expect(createOffer(s, new SeededRng(i)).every(id => !UPGRADE_BY_ID[id].needs && !UPGRADE_BY_ID[id].requires)).toBe(true);
+      expect(createOffer(s, new Rng(i)).every(id => !UPGRADE_BY_ID[id].needs && !UPGRADE_BY_ID[id].requires)).toBe(true);
   });
   it('opens synergy cards once the build exists, and Twin Bloom only after Afterglow', () => {
     const s = makeState(1);
@@ -66,21 +66,21 @@ describe('offers', () => {
     let conductor = false,
       twin = false;
     for (let i = 0; i < 200; i++) {
-      const o = createOffer(s, new SeededRng(i));
+      const o = createOffer(s, new Rng(i));
       if (o.includes('conductor')) conductor = true;
       if (o.includes('twinbloom')) twin = true;
     }
     expect(conductor).toBe(true);
     expect(twin).toBe(false);
     s.upgradeStacks.afterglow = 1;
-    for (let i = 0; i < 300; i++) if (createOffer(s, new SeededRng(i)).includes('twinbloom')) twin = true;
+    for (let i = 0; i < 300; i++) if (createOffer(s, new Rng(i)).includes('twinbloom')) twin = true;
     expect(twin).toBe(true);
   });
   it('puts a Rare-or-better card in every third-level offer and never repeats a card inside one offer', () => {
     for (let seed = 1; seed < 80; seed++) {
       const s = makeState(seed);
       s.player.level = 6;
-      const o = createOffer(s, new SeededRng(seed));
+      const o = createOffer(s, new Rng(seed));
       expect(new Set(o).size).toBe(3);
       expect(o.some(id => UPGRADE_BY_ID[id].rarity !== 'common')).toBe(true);
     }
@@ -89,7 +89,7 @@ describe('offers', () => {
     const s = makeState(1);
     s.player.level = 10;
     s.upgradeStacks = Object.fromEntries(UPGRADES.filter(u => u.category !== 'core').map(u => [u.id, u.maxStacks]));
-    for (let i = 0; i < 50; i++) expect(createOffer(s, new SeededRng(i)).every(id => UPGRADE_BY_ID[id].category === 'core')).toBe(true);
+    for (let i = 0; i < 50; i++) expect(createOffer(s, new Rng(i)).every(id => UPGRADE_BY_ID[id].category === 'core')).toBe(true);
   });
 });
 describe('upgrade effects', () => {

@@ -2,43 +2,19 @@
  * Crimson Nova Fist (V), Primal Overdrive (the Crimson Nine-Tailed Fox) and Skybreaker flight. Used only when `hero === 'ren'` and the form is
  * Ascendant; the base kit stays in HeroSystem. Every damage call goes through damageEnemy once; committed data (form, aim, target ids, ground points)
  * lives on the HeroCast so a later change cannot reroute a move. Renderers only read the ren_* events and the cast. */
-import { flyIntent } from './KaiCombat';
-import type { AbilityEventKind, Enemy, GameState, HeroCast, InputState } from './GameState';
+import { alive, byDistId, fixed, fm, emit, odBit, ringFx, renForm, once } from './renShared';
+import { flyIntent, freeAim } from './aim';
+import type { Enemy, GameState, HeroCast, InputState } from './GameState';
 import { REN_AUTO, REN_E, REN_FLY, REN_OD, REN_Q, REN_R, REN_V } from '../content/renCombat';
 import { ASCEND, REN } from '../content/heroKits';
-import { isBoss } from '../content/enemies';
 import { blocked, slideMove } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
-import { clamp, normalize } from '../core/Math';
-import { freeAim } from './ApexSystem';
+import { damageEnemy } from './damage';
+import { clamp, normalize, easeOut } from '../core/Math';
 import { handOffset, strikeHand } from './Strike';
 import { cancelFang, startFang, updateBrands } from './RenEclipse';
 import { ASH_FLY } from '../content/renEclipse';
-import { aimDir, newCast, nearest, pathClear, pickGround, push } from './HeroSystem';
-import { faceOf, fistWorld } from './AbilitySystem';
-
-const alive = (e: Enemy) => e.hp > 0;
-export const byDistId = (x: number, y: number) => (a: Enemy, b: Enemy) =>
-  (a.x - x) ** 2 + (a.y - y) ** 2 - ((b.x - x) ** 2 + (b.y - y) ** 2) || a.id - b.id;
-const easeOut = (u: number) => 1 - (1 - clamp(u, 0, 1)) ** 3;
-export const odBit = (s: GameState) => (s.player.odT > 0 ? REN_OD.bit : 0);
-export const renForm = (s: GameState) => s.hero === 'ren' && s.player.form >= 1;
-export const fm = (s: GameState) => s.mods.formPower;
-/** Boss bodies, boss parts, shielded or invulnerable enemies are never grabbed, pulled or displaced. */
-export const fixed = (e: Enemy) => isBoss(e.kind) || !!e.part || !!e.ai?.invuln || (e.blockT ?? 0) > 0;
-export function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number, tx?: number, ty?: number) {
-  s.abilityEvents.push({ id: s.nextId++, kind, x, y, n, ...(tx !== undefined ? { tx, ty } : {}) });
-  if (s.abilityEvents.length > 40) s.abilityEvents.splice(0, s.abilityEvents.length - 40);
-}
-export const ringFx = (s: GameState, kind: 'slam' | 'ring' | 'rush', x: number, y: number, r: number, dur: number) => {
-  s.hx.rings.push({ id: s.nextId++, x, y, r, t: 0, dur, kind });
-  if (s.hx.rings.length > 24) s.hx.rings.shift();
-};
-export const once = (c: HeroCast, key: number) => {
-  if (c.hits.includes(key)) return false;
-  c.hits.push(key);
-  return true;
-};
+import { aimDir, newCast, nearest, pathClear, pickGround, push } from './heroCast';
+import { faceOf, fistWorld } from './bodyPoints';
 /** One area hit, deterministic order (distance then id), capped target count; ordinary enemies are pushed outward, fixed ones never. Returns the number of enemies hurt. */
 export function areaHit(
   s: GameState,

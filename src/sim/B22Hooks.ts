@@ -6,7 +6,7 @@ import { b22Emit, bump } from '../b22/state';
 import { activeForm } from './B22Mastery';
 import { onHitLogged, onNeedleHit, slotOfAct } from './BranchSystem';
 import { chargeUltimate } from './UltimateSystem';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { masteryOnHit, masteryPreDamage, masterySlot } from './mastery/hooks';
 
 /** `slot` is the damage producer's own ability slot, set where the damage is emitted; 'none' marks a hit that belongs to no slot (auto strikes, clone strikes). It overrides every inference from the live cast. */

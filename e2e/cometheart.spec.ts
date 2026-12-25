@@ -13,8 +13,9 @@ type Qa = { sim: () => Sim; heroPose: () => { clip: string; visualForm: string }
 /** F opens the form picker (Flarebound + Cometheart ready); a second tap of F starts the highlighted, highest form. */
 const startForm = async (page: Page) => {
   await page.keyboard.press('f');
-  await page.waitForTimeout(120);
+  await expect(page.getByTestId('form-selector')).toBeVisible();
   await page.keyboard.press('f');
+  await page.waitForFunction(() => (window as unknown as { __KYNT_QA__: Qa }).__KYNT_QA__.sim().cinema !== null);
 };
 async function start(page: Page) {
   await page.goto('/?seed=21&qa=1&form2=1');

@@ -1,13 +1,13 @@
 import type { BossAi, Enemy, GameState } from './GameState';
 import { BOSSES, SERAPH, WARDEN } from '../content/bosses';
-import { groundDy, isBoss, isRival, type BossKind } from '../content/enemies';
+import { groundDy, isBoss, isRival, type BossKind, ENEMIES } from '../content/enemies';
 import { spawnRival, updateNemesis } from './Nemesis';
 import { normalize } from '../core/Math';
 import { RULES } from '../core/Rules';
 import { blocked, slideMove } from './CollisionSystem';
 import { addEnemy, pushEnemyEvent } from './EntityRegistry';
 import { feetInCircle } from './Ground';
-import { damagePlayer } from './CombatSystem';
+import { damagePlayer } from './damage';
 import { behaviorOf, isB22Boss, updateB22Boss } from './bosses/runner';
 import type { EncounterStep } from '../b22/plan';
 import { COOP_BALANCE } from '../b22/pairs';
@@ -592,7 +592,6 @@ export function startEncounter(state: GameState, id: BossKind | 'aegis' | 'canto
     mobs('ranged', 2, 400);
   }
 }
-import { ENEMIES } from '../content/enemies';
 function spawnMob(state: GameState, kind: keyof typeof ENEMIES, x: number, y: number) {
   const d = ENEMIES[kind],
     n = normalize(state.player.x - x, state.player.y - y);

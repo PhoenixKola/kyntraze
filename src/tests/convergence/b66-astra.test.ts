@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { simulate, type BattleSpec, type BEvent, type BattleOpts } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import type { BattleSpec, BEvent, BattleOpts } from '../../convergence/core/battle/shared';
 import { FAM_OF, FAM_UNIT, FORM_COUNT, HERO_FORMS, OVERDRIVE } from '../../convergence/content/forms';
 import { UNIT, UNITS } from '../../convergence/content/units';
 import { cellId } from '../../convergence/core/hex';

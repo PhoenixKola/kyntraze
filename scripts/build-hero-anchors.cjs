@@ -1,7 +1,7 @@
 // Generates src/content/heroAnchors.ts from public/art/<hero>-anchors.json (the per-frame hand points exported with the sprites).
 // needle = lead hand at the BasicPunch impact frame, lance = hand midpoint at the Beam release frame, orb = hand midpoint at the Sphere release frame.
-const fs = require('fs'),
-  path = require('path');
+const fs = require('node:fs'),
+  path = require('node:path');
 const root = path.join(__dirname, '..');
 const out = {};
 for (const hero of ['ren', 'sora']) {

@@ -2,7 +2,7 @@ import { resolvePick } from './b22util';
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { Simulation } from '../sim/Simulation';
-import { makeState } from '../sim/GameState';
+import type { makeState } from '../sim/GameState';
 import { damageEnemy, damagePlayer } from '../sim/CombatSystem';
 import { spawnBoss } from '../sim/BossAiSystem';
 import { liveThreat } from '../sim/EnemyDirector';

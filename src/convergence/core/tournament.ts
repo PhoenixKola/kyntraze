@@ -1,6 +1,7 @@
 /** B59 tournament orchestration: one human seat (0) and seven bots over the shared match engine. Adds seeded identities, a stable match id for once-only awards, the headless round driver and a spectator that finishes a match deterministically after the human is out. All rules live in match.ts; all decisions in ai.ts. */
 import { fight, newMatch, resolve, alive, RULES, type Match, type Seat, type FightLog } from './match';
-import { simulate, type BattleResult } from './battle';
+import { simulate } from './battle';
+import type { BattleResult } from './battle/shared';
 import { playBot, AI_VERSION, DIFFICULTIES, PERSONALITIES, type BotProfile, type BotReport, type Difficulty } from './ai';
 import { Rng, hash32 } from './rng';
 

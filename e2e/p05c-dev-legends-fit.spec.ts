@@ -128,8 +128,8 @@ async function scanFlat(page: Page, root: string, where: string): Promise<{ n: n
               if (hit) add('text-under-frame', el!.className);
             }
         const art = card.querySelector<HTMLImageElement>('img.lg-art');
-        if (art && art.complete && !art.naturalWidth) add('art-missing', art.src);
-        if (frImg && frImg.complete && !frImg.naturalWidth) add('frame-missing', frImg.src);
+        if (art?.complete && !art.naturalWidth) add('art-missing', art.src);
+        if (frImg?.complete && !frImg.naturalWidth) add('frame-missing', frImg.src);
         // the card itself must stay inside the viewport horizontally where it is meant to be read (hand, inspector)
         const cb = card.getBoundingClientRect();
         if (/hand|inspect/.test(where) && (cb.right > innerWidth + 1 || cb.left < -1))

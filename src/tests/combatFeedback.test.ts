@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { makeState } from '../sim/GameState';
+import { makeState, type Enemy } from '../sim/GameState';
 import { damageEnemy, damagePlayer } from '../sim/CombatSystem';
-import { AbilityAudio, COMBAT_SOUNDS, type CtxLike } from '../game/audio/abilityAudio';
-import type { Enemy } from '../sim/GameState';
+import { AbilityAudio, type CtxLike } from '../game/audio/abilityAudio';
+import { COMBAT_SOUNDS } from '../game/audio/soundCatalog';
 
 const mk = (state: ReturnType<typeof makeState>, kind: string, x: number, y: number, extra: Partial<Enemy> = {}) => {
   const e = {
@@ -105,7 +105,7 @@ describe('B15 combat audio routing', () => {
     const go = (i: never) => {
       ctx.currentTime += 1;
       a['voices'].clear();
-      a.handleImpact(i, 0, 0);
+      a.heroes.handleImpact(i, 0, 0);
     };
     go(imp('hit'));
     go(imp('hit', { heavy: true }));
@@ -120,7 +120,7 @@ describe('B15 combat audio routing', () => {
     const go = (i: never) => {
       ctx.currentTime += 1;
       a['voices'].clear();
-      a.handleImpact(i, 0, 0);
+      a.heroes.handleImpact(i, 0, 0);
     };
     for (let i = 0; i < 4; i++) go(imp('hit'));
     expect(a.started).toEqual(['hit_light', 'hit_light_b', 'hit_light_c', 'hit_light']);
@@ -134,7 +134,7 @@ describe('B15 combat audio routing', () => {
   });
   it('light hits are rate limited so a swarm cannot buzz', async () => {
     const { a } = await mkAudio();
-    for (let i = 0; i < 40; i++) a.handleImpact(imp('hit'), 0, 0);
+    for (let i = 0; i < 40; i++) a.heroes.handleImpact(imp('hit'), 0, 0);
     expect(a.started.length).toBe(1);
   });
 });

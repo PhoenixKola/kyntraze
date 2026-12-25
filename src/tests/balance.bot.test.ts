@@ -5,7 +5,7 @@ import { NO_CONFIG } from '../sim/RunConfig';
 import type { InputState } from '../sim/GameState';
 import type { HeroId } from '../content/heroes';
 import type { ArenaId } from '../content/arenas';
-import { SeededRng } from '../core/SeededRng';
+import { Rng } from '../core/random';
 
 /** B20 balance probe. NOT a player: one shared, mortal kiting policy for every hero (no god HP). Run with  BALANCE=1 npx vitest run src/tests/balance.bot.test.ts  Results are relative evidence only. */
 const RUN = !!process.env.BALANCE;
@@ -14,7 +14,7 @@ type Policy = 'kite' | 'strafe';
 function play(hero: HeroId, arena: ArenaId, seed: number, formUnlocked: boolean, policy: Policy = 'kite') {
   const sim = new Simulation(seed, arena, false, false, { ...NO_CONFIG, hero, heroForm: formUnlocked }),
     s = sim.state,
-    pick = new SeededRng(seed ^ 0x9e37);
+    pick = new Rng(seed ^ 0x9e37);
   let heldFor = 0,
     form = 0,
     dmgTaken = 0,

@@ -8,7 +8,7 @@ import { RELIC_IDS } from '../src/b22/relics';
    checking clipped text and overflow; then a real pick through the keyboard (2) and through a click, and the relic claim. */
 const TAG = process.env.TC_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const VIEWS: [number, number][] = [
   [1920, 1080],
   [1280, 720],

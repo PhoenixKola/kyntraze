@@ -14,7 +14,7 @@ exports.run = (win, app) => {
     if (level >= 3) errors.push(msg);
   });
   const done = (r, code) => {
-    console.log('SMOKE ' + JSON.stringify(r));
+    console.log(`SMOKE ${JSON.stringify(r)}`);
     app.exit(code);
   };
   const t0 = Date.now();

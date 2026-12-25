@@ -363,7 +363,7 @@ export function GoalMoment({
         </div>
       )}
       <div className="arh-say">
-        <b className="arh-word" aria-label={word}>
+        <b role="img" className="arh-word" aria-label={word}>
           {[...word].map((ch, i) => (
             <span key={i} style={css({ '--i': i })}>
               {ch === ' ' ? ' ' : ch}

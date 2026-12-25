@@ -38,7 +38,7 @@ export function FormReveal() {
             <b>{f.who}</b>
             <span>{f.stage ? 'I'.repeat(f.stage) : 'FUSION'}</span>
           </small>
-          <strong aria-label={f.name.join(' ')}>
+          <strong role="img" aria-label={f.name.join(' ')}>
             {f.name.map((w, i) => (
               <span key={w} aria-hidden="true" style={{ '--i': i } as CSSProperties}>
                 <em>{w}</em>

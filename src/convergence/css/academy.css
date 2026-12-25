@@ -1,0 +1,157 @@
+/* academy: the lesson fills the page, the path runs below it */
+.cm-academy {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.cm-academy > .cm-bg {
+  inset: 0 0 0 22%;
+  background-position: 50% 30%;
+  animation:
+    cm-fade 0.5s both,
+    cm-drift 24s ease-in-out infinite alternate;
+}
+.cm-page.cm-academy > .cm-bg::after {
+  background:
+    linear-gradient(90deg, var(--ink), rgb(var(--kz-veil) / 0.82) 22%, transparent 56%),
+    linear-gradient(0deg, var(--ink) 2%, rgb(var(--kz-veil) / 0.7) 22%, transparent 44%),
+    linear-gradient(180deg, rgb(var(--kz-veil) / 0.8), transparent 20%);
+}
+.cm-sum b {
+  font: 700 1.6em / 1 var(--kz-font-title);
+  color: var(--gold);
+}
+.cm-lesson {
+  align-self: center;
+  display: grid;
+  gap: 0.7em;
+  width: min(37em, 60%);
+  min-height: 0;
+  max-height: 100%;
+  padding: 0.2em 0 0.6em var(--pad);
+  overflow: hidden auto;
+  scrollbar-width: none;
+  animation: cm-side 0.4s var(--kz-ease) both;
+  --from: -2em;
+}
+.cm-lesson .no {
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--kz-theme);
+}
+.cm-lesson h2 {
+  margin-top: -0.12em;
+  font-size: 4em;
+  line-height: 0.96;
+}
+.cm-lesson .lead {
+  font-size: 1.15em;
+}
+.cm-lesson ol {
+  display: grid;
+  gap: 0.35em;
+}
+.cm-lesson li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.cm-lesson li::before {
+  content: "";
+  flex: none;
+  width: 0.8em;
+  height: 0.7em;
+  background: var(--brass);
+  clip-path: var(--hex);
+}
+.cm-lesson li.ok::before {
+  background: var(--win);
+}
+.cm-lesson .act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.2em;
+  margin-top: 0.5em;
+}
+.cm-lesson .act small {
+  flex: 1 1 15em;
+  color: var(--dim);
+}
+.cm-path {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding: 0 calc(var(--pad) * 0.5) 1.1em;
+}
+.cm-path li {
+  position: relative;
+  display: grid;
+}
+.cm-path li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(clamp(2.9em, 10vh, 6.6em) * 0.5 + 0.6em);
+  left: -50%;
+  width: 100%;
+  height: 0.26em;
+  background: rgb(255 255 255 / 0.24);
+}
+.cm-path li.done + li::before {
+  background: var(--gold);
+}
+.cm-path button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.6em 0.2em 0;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  line-height: 1.15;
+  background: none;
+}
+.cm-path img {
+  width: clamp(2.9em, 10vh, 6.6em);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: grayscale(0.75) brightness(0.62);
+  transition:
+    filter 0.2s,
+    scale 0.2s var(--kz-ease);
+}
+.cm-path :is(.done, .rec, .on) img {
+  filter: none;
+}
+.cm-path .on img {
+  scale: 1.16;
+  filter: drop-shadow(0 0 0.8em var(--gold));
+}
+.cm-path b {
+  margin-top: 0.35em;
+  font: 700 1.15em / 1.1 var(--kz-font-title);
+  text-align: center;
+}
+.cm-path small {
+  color: var(--dim);
+}
+.cm-path .on b {
+  color: var(--gold);
+}
+.cm-path .done small {
+  color: var(--win);
+  font-weight: 700;
+}
+.cm-path .rec small {
+  color: var(--kz-theme);
+  font-weight: 700;
+}
+.cm .cm-path button:is(:hover, :focus-visible) {
+  outline: none;
+}
+.cm-path button:is(:hover, :focus-visible) img {
+  filter: drop-shadow(0 0 0.7em var(--kz-theme-hi));
+}
+.cm-path button:focus-visible b {
+  outline: 3px solid var(--kz-theme-hi);
+  outline-offset: 0.15em;
+}

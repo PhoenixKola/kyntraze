@@ -1,5 +1,8 @@
 /** Convergence profile: its own versioned key (normal, ?qa=1 in dev, ?unlock=all), never read or written by another mode. Invalid data is quarantined and replaced with defaults. No permanent stat boosts live here: only settings and trial records. */
-import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
+import { STORES, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { boolOr as bool, numberOr as num } from '../../core/valid';
+export { browserKV, type KV } from '../../core/profileStore';
 import { DIFFICULTIES, type Difficulty } from '../core/ai';
 import {
   blankProgress,
@@ -15,9 +18,9 @@ import {
 } from '../core/progress';
 
 export const SAVE_VERSION = 2,
-  SAVE_KEY = 'kyntraze-convergence-v1',
-  QA_KEY = 'kyntraze-convergence-v1-qa',
-  UNLOCK_ALL_KEY = 'kyntraze-convergence-v1-unlockall',
+  SAVE_KEY = STORES.convergence.normal,
+  QA_KEY = STORES.convergence.qa,
+  UNLOCK_ALL_KEY = STORES.convergence.unlockall,
   SIZE_LIMIT = 100_000;
 export type Speed = 1 | 1.5 | 2;
 export type PrepTimer = 'standard' | 'long' | 'off';
@@ -80,9 +83,6 @@ export const blankProfile = (): ConvergenceProfile => ({
   progress: blankProgress(),
   online: [],
 });
-const num = (x: unknown, lo: number, hi: number, d: number) =>
-  typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
-const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
 /** Unknown or damaged fields fall back to defaults field by field; a wrong version or a non-object is rejected. */
 export function parseProfile(text: string): { ok: true; profile: ConvergenceProfile } | { ok: false; why: string } {
   if (text.length > SIZE_LIMIT) return { ok: false, why: 'too large' };
@@ -227,48 +227,10 @@ export function importProfile(text: string): ConvergenceProfile | null {
   const r = parseProfile(text);
   return r.ok ? r.profile : null;
 }
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem?(k: string): void;
-}
-export const browserKV = (): KV => sharedKV();
-/** removes exactly this profile's own keys (the save, its backup and its quarantine copy) and nothing else */
-export function clearProfile(kv: KV, key = activeKey()): void {
-  for (const k of [key, `${key}.bak`, `${key}.quarantine`]) {
-    try {
-      kv.removeItem ? kv.removeItem(k) : kv.setItem(k, '');
-    } catch {
-      /* storage blocked */
-    }
-  }
-}
 export function activeKey(): string {
-  return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY });
+  return profileKey(STORES.convergence);
 }
-export function loadProfile(kv: KV, key = activeKey()): ConvergenceProfile {
-  const read = (k: string) => {
-    try {
-      const t = kv.getItem(k);
-      if (!t) return null;
-      const r = parseProfile(t);
-      if (r.ok) return r.profile;
-      kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT));
-      return null;
-    } catch {
-      return null;
-    }
-  };
-  return read(key) ?? read(`${key}.bak`) ?? blankProfile();
-}
-export function writeProfile(kv: KV, p: ConvergenceProfile, key = activeKey()): boolean {
-  try {
-    const text = JSON.stringify(p),
-      old = kv.getItem(key);
-    if (old && parseProfile(old).ok) kv.setItem(`${key}.bak`, old);
-    kv.setItem(key, text);
-    return kv.getItem(key) === text;
-  } catch {
-    return false;
-  }
-}
+const slot = saveSlot<ConvergenceProfile>({ limit: SIZE_LIMIT, parse: importProfile });
+export const loadProfile = (kv: KV, key = activeKey()): ConvergenceProfile => slot.load(kv, key).value ?? blankProfile();
+export const writeProfile = (kv: KV, p: ConvergenceProfile, key = activeKey()): boolean => slot.write(kv, p, key);
+export const clearProfile = (kv: KV, key = activeKey()): void => slot.clear(kv, key);

@@ -88,7 +88,7 @@ async function measure(context: BrowserContext, hero: string, partner?: string) 
   page.on('console', m => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  let reqs = await track(page);
+  const reqs = await track(page);
   const coldMs = await startRun(page, hero, partner);
   const cold = summary(reqs);
   const coldPace = await pace(page);

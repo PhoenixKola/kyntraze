@@ -1,0 +1,537 @@
+/* ---------- owner pass 2 ---------- */
+
+/* seed + deploy row */
+
+/* modal header: eyebrow, title, kit divider */
+.modal > h2 {
+  position: relative;
+  margin-bottom: calc(14 * var(--u));
+}
+.modal > h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-10 * var(--u));
+  height: calc(10 * var(--u));
+  background: url(/ui/kit/divider.webp) left center / 100% 100% no-repeat;
+}
+.modal > .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  margin-right: calc(8 * var(--u));
+  background: var(--k-brass);
+  transform: rotate(45deg) translateY(-1px);
+}
+.run-stats {
+  gap: calc(8 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+.run-stats > div {
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+}
+.run-stats strong,
+.result-grid strong {
+  font-size: max(14px, calc(22 * var(--u)));
+  color: #fff;
+}
+
+/* level-up card art: framed to match the card, soft hover zoom */
+
+/* build chips + tooltip */
+
+/* hero card key art */
+.hero-art {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-art, url(/ui/kai-keyart.webp)) 50% 24% / cover no-repeat;
+  transition:
+    transform 0.6s var(--ease),
+    filter 0.3s;
+}
+
+.hero-art {
+  background-position: 50% 16%;
+}
+
+/* ---------- B14 owner pass 3 ---------- */
+/* seed + deploy: the button sits on the same baseline as the input, not centred against its label */
+
+/* level-up exit: the chosen card lifts and flares, the others sink away, the overlay fades */
+
+/* owner pass 4: cards ease back out on un-hover (the sheen fades instead of snapping), drive label centred */
+
+/* owner pass 5: no rectangular rim at all (it was the rectangle drawn over the frame art); only the chamfered fills sit in the frame window */
+
+/* B17: the finale boss's death is staged on screen for ~1.8 s before the victory banner arrives (matches VICTORY_CELEBRATE_MS) */
+.victory-banner {
+  animation-delay: 1.8s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .victory-banner {
+    animation-delay: 0s;
+  }
+}
+
+/* ---------- B18 meta progression (Armory / Contracts / Archives, Results rewards, loadout) ---------- */
+.title-marks {
+  margin-top: calc(10 * var(--u));
+}
+.title-buttons {
+  flex-wrap: wrap;
+}
+
+.loadout-strip {
+  display: flex;
+  gap: calc(8 * var(--u));
+  margin-top: calc(10 * var(--u));
+  flex-wrap: wrap;
+}
+
+.result-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4a55 transparent;
+  padding-right: 2px;
+}
+.result-foot {
+  flex: none;
+  padding-top: calc(4 * var(--u));
+}
+
+.hud-contract {
+  position: absolute;
+  top: calc(70 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px calc(10 * var(--u));
+  font-size: max(10px, calc(9 * var(--u)));
+  letter-spacing: 0.16em;
+  font-weight: 900;
+  color: var(--k-brass-hi);
+  background: rgba(10, 17, 24, 0.75);
+  border: 1px solid #5a4a2a;
+  pointer-events: none;
+  z-index: 3;
+}
+/* B18 owner note: nothing in Results may be cropped. The stat grid is one compact row, the reward panel keeps its chips, and a fade at the foot of the scroll area says "more below" */
+
+.result-scroll {
+  -webkit-mask: linear-gradient(#000 calc(100% - 14px), transparent);
+  mask: linear-gradient(#000 calc(100% - 14px), transparent);
+  padding-bottom: 14px;
+}
+
+/* B19: hero cards are buttons (three real choices) */
+button.hero-card {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  appearance: none;
+}
+button.hero-card.idle-hero {
+  filter: saturate(0.78) brightness(0.88);
+}
+button.hero-card.idle-hero:hover,
+button.hero-card.idle-hero:focus-visible {
+  filter: none;
+  transform: translateY(calc(-2 * var(--u)));
+}
+button.hero-card.picked {
+  filter: drop-shadow(0 0 calc(8 * var(--u)) rgba(224, 162, 74, 0.55));
+}
+button.hero-card:focus-visible {
+  outline: 2px solid var(--accent, #e0a24a);
+  outline-offset: 2px;
+}
+@media (max-height: 620px) {
+  button.hero-card .form-row {
+    margin-top: 2px;
+    gap: 6px;
+  }
+  button.hero-card .form-row li span {
+    display: none;
+  }
+  button.hero-card .form-row img {
+    width: 24px;
+  }
+  button.hero-card .hero-copy small {
+    font-size: 8px;
+  }
+  button.hero-card .hero-status {
+    display: none;
+  }
+}
+/* B19 fix: the title block (logo, buttons, Marks, Personal Best) is pinned between the top bar and the bottom hint bar, so nothing can run into the keycaps at any height */
+.title-content {
+  top: calc(44 * var(--u));
+  bottom: calc(70 * var(--u));
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.title-content .title-subtitle {
+  margin: calc(14 * var(--u)) 0 calc(14 * var(--u));
+}
+.title-content .title-marks {
+  margin-top: calc(8 * var(--u));
+}
+
+@media (max-height: 620px) {
+  .title-content .logo-mark {
+    display: none;
+  }
+}
+.title-content {
+  justify-content: flex-end;
+}
+@media (max-height: 820px) {
+  .title-content .logo-mark {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .title-content {
+    max-width: 64%;
+  }
+  .title-buttons {
+    gap: calc(8 * var(--u));
+  }
+}
+.title-content {
+  top: calc(72 * var(--u));
+  max-width: 66%;
+}
+.title-content .title-buttons {
+  flex-wrap: nowrap;
+}
+@media (max-width: 760px) {
+  .title-content .title-buttons {
+    flex-wrap: wrap;
+  }
+}
+/* B19 fixes: title logo keeps its proportions in the flex column; Settings group headings get breathing room under the divider */
+.title-content {
+  align-items: flex-start;
+}
+.title-content .logo-mark {
+  align-self: flex-start;
+  width: auto;
+  height: calc(58 * var(--u));
+  flex: 0 0 auto;
+}
+/* B20: title actions stack (primary over the two secondaries) so the block stays left of Kai at 16:9 and wider */
+.title-content .title-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(10 * var(--u));
+  padding-left: 0;
+  width: calc(300 * var(--u));
+  max-width: 100%;
+}
+.title-content .logo-mark {
+  display: none;
+}
+
+/* B20: Results at 640x320-360 - action row stays inside the plate, six stat cells show their full labels */
+
+/* B20: pause stat cards - one tidy row, seed never wraps, brass accent and a soft inner sheen */
+.run-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.7fr);
+  gap: calc(8 * var(--u));
+}
+.run-stats > div {
+  position: relative;
+  padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid var(--k-brass);
+  border-radius: 2px;
+  font-size: max(10px, calc(9 * var(--u)));
+  letter-spacing: 0.2em;
+  color: var(--k-dim);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 0 rgba(0, 0, 0, 0.35);
+}
+.run-stats > div::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: calc(14 * var(--u));
+  height: 1px;
+  background: var(--k-brass);
+  opacity: 0.7;
+}
+.run-stats strong {
+  display: block;
+  margin-top: calc(5 * var(--u));
+  font-size: max(16px, calc(24 * var(--u)));
+  line-height: 1;
+  word-break: normal;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.run-stats > div:last-child strong {
+  font-size: max(13px, calc(19 * var(--u)));
+  letter-spacing: 0.06em;
+  color: #cfd8de;
+}
+
+/* B22 owner note: ability tiles show their name, key, description and real numbers on hover / focus and can be clicked */
+.hud-slots .slot {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hud-slots .slot:hover::after,
+.hud-slots .slot:focus-visible::after {
+  filter: brightness(1.25);
+}
+.slot-tip {
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  font-size: max(10px, calc(11 * var(--u)));
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #cfdde2;
+  background: #0b1218;
+  border: 1px solid #b08a3e;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.slot-tip strong {
+  font-size: max(11px, calc(13 * var(--u)));
+  color: #fff;
+}
+.slot-tip em {
+  font-style: normal;
+  font-size: max(10px, calc(9 * var(--u)));
+  letter-spacing: 0.14em;
+  font-weight: 900;
+  color: #e9c27a;
+}
+.slot-tip .tip-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1px 12px;
+  margin-top: 2px;
+}
+.slot-tip .tip-stats span {
+  display: contents;
+}
+.slot-tip .tip-stats b {
+  color: #8fb4bf;
+  font-weight: 700;
+}
+.slot-tip small {
+  margin-top: 3px;
+  font-size: max(10px, calc(8 * var(--u)));
+  letter-spacing: 0.16em;
+  color: #6f8791;
+}
+.slot:hover .slot-tip,
+.slot:focus-visible .slot-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.hud-slots .slot:first-child .slot-tip {
+  left: 0;
+  transform: translate(0, 4px);
+}
+.hud-slots .slot:first-child:hover .slot-tip,
+.hud-slots .slot:first-child:focus-visible .slot-tip {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slot-tip {
+    transition: none;
+  }
+}
+
+/* B22 Ascension pickers */
+.asc-list {
+  display: flex;
+  gap: calc(12 * var(--u));
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.asc-note {
+  text-align: center;
+  color: var(--k-dim);
+  font-size: max(10px, calc(11 * var(--u)));
+  margin: calc(8 * var(--u)) auto;
+  max-width: 60ch;
+}
+
+/* B22 interim: Vex shares Ren's UI art, shifted toward violet-black */
+
+/* B22 Mode Select */
+
+.mode-index {
+  font-size: max(10px, calc(9 * var(--u)));
+  color: #6f8791;
+  letter-spacing: 0.2em;
+}
+
+.mode-strip {
+  margin-right: calc(8 * var(--u));
+}
+.mode-lock {
+  font-size: max(10px, calc(10 * var(--u)));
+  letter-spacing: 0.12em;
+  color: #e9c27a;
+  margin-right: calc(8 * var(--u));
+}
+
+/* B22: four runners in one row; Vex's interim card art is Ren's, shifted violet */
+.hero-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: calc(10 * var(--u)) !important;
+}
+.hero-copy small {
+  overflow-wrap: anywhere;
+}
+
+.online-form {
+  width: min(100%, calc(560 * var(--u)));
+  margin: calc(8 * var(--u)) auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+}
+.online-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: max(10px, calc(10 * var(--u)));
+  letter-spacing: 0.12em;
+  color: #8fb4bf;
+}
+.online-form input {
+  background: #0b1218;
+  border: 1px solid #34505f;
+  color: #fff;
+  padding: calc(6 * var(--u));
+  font-size: max(11px, calc(13 * var(--u)));
+}
+.online-form ul {
+  padding-left: 1em;
+}
+
+/* B22 HUD extras: boss parts, ultimate gauge, legendary recipe tracker */
+.boss-parts {
+  display: flex;
+  gap: calc(4 * var(--u));
+  justify-content: center;
+  margin-top: calc(3 * var(--u));
+}
+.boss-parts .bp {
+  position: relative;
+  width: calc(64 * var(--u));
+  height: calc(10 * var(--u));
+  background: #0b1218;
+  border: 1px solid #34505f;
+  font-size: 7px;
+  overflow: hidden;
+}
+.boss-parts .bp i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #b89cff;
+  opacity: 0.8;
+}
+.boss-parts .bp em {
+  position: relative;
+  z-index: 1;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  color: #fff;
+  padding-left: 3px;
+}
+.boss-parts u {
+  text-decoration: none;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: #9fe6ff;
+  align-self: center;
+}
+.hud-ult {
+  position: absolute;
+  bottom: calc(86 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  font-size: max(10px, calc(9 * var(--u)));
+  letter-spacing: 0.1em;
+  color: #cfdde2;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-ult b {
+  white-space: nowrap;
+}
+.hud-ult span {
+  flex: none;
+  width: calc(120 * var(--u));
+  height: 5px;
+  background: #0b1218;
+  border: 1px solid #5a4a2a;
+}
+.hud-ult i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e9c27a, #fff);
+}
+.hud-ult.ready b,
+.hud-ult.ready em {
+  color: #ffe08a;
+}
+.hud-ult em {
+  font-style: normal;
+  min-width: 5em;
+}
+.hud-recipes {
+  position: absolute;
+  left: calc(10 * var(--u));
+  bottom: calc(120 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: max(10px, calc(9 * var(--u)));
+  letter-spacing: 0.08em;
+  color: #8fb4bf;
+  pointer-events: none;
+  z-index: 3;
+}
+.hud-recipes .met {
+  color: #ffd36a;
+}

@@ -38,7 +38,7 @@ export function OnlineBar({ ctl, session }: { ctl: DuelController; session: Onli
     net = session.net,
     mine = !!c?.seats.includes(YOU),
     theirs = !!c?.seats.includes(THEM);
-  const left = !c ? 0 : c.deadline === null ? c.remaining : Math.max(0, c.deadline - (Date.now() + net.serverOffset)),
+  const left = !c ? 0 : c.deadline === null ? c.remaining : Math.max(0, c.deadline - net.serverNow()),
     secs = Math.ceil(left / 1000),
     strikes = c?.strikes ?? [0, 0];
   const total = c ? (c.kind === 'mulligan' ? CLOCK_DEFAULT.mulligan : CLOCK_DEFAULT.main) : 1,
@@ -111,7 +111,7 @@ export function OnlineBar({ ctl, session }: { ctl: DuelController; session: Onli
           Friend disconnected: the clock is paused while they rejoin
         </span>
       ) : (
-        <span className="ping" aria-label={`Ping ${net.rtt} milliseconds`}>
+        <span role="img" className="ping" aria-label={`Ping ${net.rtt} milliseconds`}>
           {net.rtt ? `${net.rtt} ms` : ''}
         </span>
       )}
@@ -144,7 +144,7 @@ export function OnlineResult({
     foe = room?.players[room.seat === 0 ? 1 : 0] ?? null,
     v = ctl.view;
   const waiting = session.rematch,
-    gone = !foe || !foe.connected;
+    gone = !foe?.connected;
   return (
     <Verdict
       outcome={kind}

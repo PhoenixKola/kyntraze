@@ -8,7 +8,7 @@ import { shotDir, report } from './te-run';
 const TAG = process.env.TE_TAG ?? 'wip';
 const HEROES = (process.env.TE_HEROES ?? 'ren,sora,vex,astra').split(',');
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 type Cam = { shakeEffect: { isRunning: boolean } };
 const shaking = (page: Page) =>
   page.evaluate(

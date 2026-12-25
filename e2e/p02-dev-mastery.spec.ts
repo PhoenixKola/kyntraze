@@ -60,7 +60,7 @@ async function chain(page: Page, tag: string, before = 0) {
     await offers(page);
     await qa(
       page,
-      "if (!s.enemies.some(e => e.stepId === 'qa' && e.hp > 0)) { s.spawnTimer = 9; w.spawn('bruiser', 110, 0); w.spawn('bruiser', 150, 30); } s.player.invulnerable = 3; if (s.player.form) s.player.drive = 100;",
+      "if (!s.enemies.some(e => e.stepId === 'qa' && e.hp > 0)) { s.spawnTimer = 9; w.spawn('bruiser', 110, 0); w.spawn('bruiser', 150, 30); } for (const e of s.enemies) if (e.stepId === 'qa') e.hp = 1e5; s.player.nextXp = 1e9; s.player.invulnerable = 3; if (s.player.form) s.player.drive = 100;",
     );
     const vp = page.viewportSize()!;
     await page.mouse.move(vp.width / 2 + 130, vp.height / 2 + 12);

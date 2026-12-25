@@ -31,7 +31,7 @@ export const hasAccents = (hero: string) => !!def(hero);
 /** how one of a hero's elements sits (flat on the floor, rising from it, or upright) */
 export function elementLook(hero: string, name: string): AccentLook | null {
   const d = def(hero);
-  return d && d.names.includes(name) ? { name, flat: !!d.flat?.includes(name), rise: !!d.rise?.includes(name) } : null;
+  return d?.names.includes(name) ? { name, flat: !!d.flat?.includes(name), rise: !!d.rise?.includes(name) } : null;
 }
 /** the element a hero lays on a beat and how it sits; null = this hero has no accent (callers draw nothing extra) */
 export function accentLook(hero: string, beat: Beat): AccentLook | null {

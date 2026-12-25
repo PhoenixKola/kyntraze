@@ -1,5 +1,15 @@
 # Changelog
 
+## Code audit (one shared base for all six games)
+
+- Online: Arena and Beasts keep trying to reconnect instead of giving up after one attempt. Every online game says when it is reconnecting and offers a way back to the lobby when the seat is gone.
+- Rush: Astra's ultimate has its icon in the HUD; the evolution cards fit a 960x540 window with their buttons; on a 640x360 window the ultimate's name no longer slides under the Transcendence badge.
+- Nexus: Kai's "You are here" marker on the map shows his crest.
+- Legends: the turn and round banners no longer stay on screen when you act quickly.
+- Convergence: the "Eight each" practice fight starts again, with eight units on each side.
+- Under the hood: no file over 1,000 lines, no import loops, one shared place for saves, random numbers and the online connection, and automatic checks that keep it so. Rules, saves and the online protocol are unchanged.
+- Docs: `docs/project/CODE-AUDIT-STATUS.md`.
+
 ## Perfection Phase 07 (immersion, integration and final quality)
 
 - Rush no longer keeps a finished run's game in memory: going back to the title and starting other games no longer piles up memory run after run.

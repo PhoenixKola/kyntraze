@@ -1,4 +1,5 @@
 /** Offline match controller: owns the Match, the bots and the input devices, runs the fixed 60 Hz accumulator with bounded catch-up, records the goal replay buffer and feeds the view. Presentation never decides a rules outcome; it only forwards inputs and plays events. */
+import type { LinkSource } from '../../net/link';
 import { Bot } from '../core/bot';
 import { Match } from '../core/sim';
 import { DT, FIELD, HELD, NO_INPUT, PRESS, STRIKE_KIND, type Ev, type Input, type MatchCfg } from '../core/types';
@@ -20,6 +21,7 @@ export interface Session {
   readonly localSeats: number[];
   keys(seat: number): DockKeys;
   readonly online: boolean;
+  /** the room connection of an online match */ readonly net?: LinkSource;
   readonly cfg: MatchCfg;
   frame(dt: number): Frame;
   onEvents: ((evs: Ev[], rv: RView) => void) | null;

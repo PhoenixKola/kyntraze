@@ -22,7 +22,7 @@ import { blankStats, importFromSave, ingestRun, type BondRunInput } from '../../
 import { bodyKey, bodyManifest } from '../../bonds/assets';
 import { quiet, run } from '../b22util';
 import { odysseyPlan, planFor, withBondArts } from '../../b22/plan';
-import type { KV } from '../../nexus/save/profile';
+import type { KV } from '../../core/profileStore';
 
 const mem = (): KV => {
   const m = new Map<string, string>();

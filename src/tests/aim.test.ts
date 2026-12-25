@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Simulation } from '../sim/Simulation';
 import type { InputState } from '../sim/GameState';
 import { SPHERE } from '../content/abilities';
-import { faceOf } from '../sim/AbilitySystem';
+import { faceOf } from '../sim/bodyPoints';
 
 const DT = 1 / 60;
 const idle = (o: Partial<InputState> = {}): InputState => ({

@@ -25,7 +25,8 @@ import { thingsFor, worldView } from '../../tactics/campaign/things';
 import { ITEMS, TEMPER_MAX } from '../../tactics/content/items';
 import { CONTRACT_BY_ID, MILESTONES } from '../../tactics/content/contracts';
 import { ENCOUNTERS } from '../../tactics/content';
-import { actorOf, createBattle } from '../../tactics/core/engine';
+import { createBattle } from '../../tactics/core/engine';
+import { actorOf } from '../../tactics/core/actors';
 import {
   blankProfile,
   buy,

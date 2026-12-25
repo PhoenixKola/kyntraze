@@ -1,5 +1,7 @@
-import Phaser from 'phaser';
-import type { AbilityEvent, Cast, GameState } from '../../../sim/GameState';
+import { TAU } from '../../../core/Math';
+import type Phaser from 'phaser';
+import type { Cast, GameState } from '../../../sim/GameState';
+import type { AbilityEvent } from '../../../sim/abilityEvents';
 import { SIG } from '../../../content/kaiCombat';
 import { FxPool } from '../fxPool';
 import { Ink } from './ink';
@@ -11,7 +13,6 @@ import { bolt, filaments, hash, sphere } from './kaiDraw';
  *  Solar Vortex: a solar coil, a flare sheath along the lunge, flame streams wrapping into a spiral vortex at the true splash radius.
  *  Thunderstar Breaker: a thunder sphere with orbital comet rings, an afterimage train, a draconic claw strike, a lightning pulse per real pulse, the clap as implosion -> shockwave.
  *  Singularity Palm: a still dark core inside platinum lenses, a space-tear lunge, threads converging on the real pull radius, the release folding into a seam and opening on the true radius. */
-const TAU = Math.PI * 2;
 const rnd = Math.random;
 export class SignatureFx {
   private readonly ink: Ink;
@@ -588,8 +589,8 @@ export class SignatureFx {
       this.snap = 0;
     }
     if (c && !c.released) this.charge(c, hand ?? { x: hx + c.dirX * 14 * sc, y: hy - 34 * sc }, sc, reduced);
-    if (c && c.released && (c.rt ?? 0) < SIG.lunge[c.form as 1 | 2 | 3]) this.lungeBody(c, hx, hy - 30 * sc, sc);
-    if (c && c.released && c.pulses === 1 && c.form === 3) this.pullField(c, sc, reduced);
+    if (c?.released && (c.rt ?? 0) < SIG.lunge[c.form as 1 | 2 | 3]) this.lungeBody(c, hx, hy - 30 * sc, sc);
+    if (c?.released && c.pulses === 1 && c.form === 3) this.pullField(c, sc, reduced);
     if (this.hit) {
       this.hit.t += dt;
       if (this.hit.t > 2) this.hit = null;

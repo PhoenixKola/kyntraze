@@ -1,21 +1,9 @@
 /** Glue between the pure engine and everything that shows it. Owns the battle, hands the presenter ordered events in batches, runs the timing windows on the presenter's monotonic clock (frame-driven, frozen by pause / blur), and keeps a *display* model that the scene advances as each event lands so the HUD never runs ahead of the animation. No Phaser, no DOM. */
 import { ABILITIES, STATUSES } from '../content';
-import {
-  abilitiesOf,
-  actorOf,
-  createBattle,
-  extraAbilities,
-  needsTarget,
-  preview,
-  projectQueue,
-  react,
-  restore,
-  serialize,
-  submit,
-  whyNot,
-  type BattleOptions,
-  type PreviewTarget,
-} from '../core/engine';
+import { createBattle, preview, projectQueue, react, submit, type PreviewTarget } from '../core/engine';
+import { restore, serialize } from '../core/save';
+import { abilitiesOf, extraAbilities, needsTarget, whyNot } from '../core/options';
+import { actorOf, type BattleOptions } from '../core/actors';
 import { RULES, gradeAttack, gradeReaction, timingScale } from '../core/rules';
 import type { BattleEvent, BattleState, Command, Grade, ReactionKind, TimingGrade } from '../core/types';
 
@@ -298,7 +286,7 @@ export class BattleController {
   tick(dtMs: number) {
     this.lastAt = performance.now();
     const p = this.prompt;
-    if (!p || !p.live || this.paused) return;
+    if (!p?.live || this.paused) return;
     p.elapsed += Math.min(dtMs, 50);
     if (this.staged) {
       if (!p.met) p.elapsed = Math.min(p.elapsed, p.centre);

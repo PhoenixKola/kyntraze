@@ -1,9 +1,11 @@
 /** Fracture Tactics entry point: its own screen tree (title, story map, practice, party select, battle) behind one title-screen button. One mounted Phaser canvas at a time, destroyed on every exit; its own recoverable save; never touches Rush progression. */
+import '../styles';
 import { useCalm } from '../../ui/feel';
 import Phaser from 'phaser';
 import { makeGame } from '../../game/phaserGame';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { restore as restoreState, type BattleOptions } from '../core/engine';
+import { restore as restoreState } from '../core/save';
+import type { BattleOptions } from '../core/actors';
 import type { BattleState } from '../core/types';
 import type { Difficulty } from '../content/contracts';
 import { ENCOUNTERS } from '../content';
@@ -25,8 +27,6 @@ import { PartySelect } from './PartySelect';
 import { Practice } from './Practice';
 import { TacticsTitle } from './TacticsTitle';
 import { WorldScreen, type Origin } from './WorldScreen';
-import '../tactics.css';
-import '../menus.css';
 
 type Mode = 'practice' | 'contract';
 interface Run {
@@ -78,6 +78,7 @@ function Battle({
   const [reward, setReward] = useState<Reward | null>(null);
   const contract = run.mode === 'contract',
     story = contract && run.from === 'story';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a battle is created once per run; settings are applied live below
   const ctl = useMemo(() => {
     // what the bag held at the last write: only the difference is taken from the profile
     let bag = { ...(run.bag ?? run.options?.supplies ?? {}) };
@@ -126,7 +127,6 @@ function Battle({
     const restored = run.restore ? BattleController.fromSnapshot(run.restore, run.seed, settings, hooks) : null;
     return restored ?? new BattleController(run.id, run.seed, settings, run.options ?? { training: run.training, party: run.party }, hooks);
     // a battle is created once per run (serial); settings are applied live below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run.serial]);
   ctl.settings = settings;
   useEffect(() => {
@@ -189,7 +189,7 @@ function Battle({
         <i />
       </div>
       <div className="tx-stage" data-testid="tx-battle">
-        <div className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield" />
+        <div role="group" className="tx-canvas" ref={host} aria-label="Fracture Tactics battlefield" />
         <BattleHud
           ctl={ctl}
           settings={settings}

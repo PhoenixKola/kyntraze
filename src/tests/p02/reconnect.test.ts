@@ -28,7 +28,7 @@ async function client(port: number) {
         throw new Error(
           `timeout; got ${msgs
             .slice(-6)
-            .map(x => x.t + (x.code ? ':' + x.code : ''))
+            .map(x => x.t + (x.code ? `:${x.code}` : ''))
             .join(',')}`,
         );
       await sleep(15);
@@ -76,7 +76,7 @@ async function lobby(srv: Srv, create: object = { mode: 'classic', arena: 'gloam
   await hello(a, 'Ana');
   a.send({ t: 'create', hero: 'kai', ...create, ...(bondA ? { bond: bondA } : {}) });
   const r = await a.wait(m => m.t === 'room' || m.t === 'error');
-  if (r.t === 'error') throw new Error('create refused: ' + String(r.code));
+  if (r.t === 'error') throw new Error(`create refused: ${String(r.code)}`);
   const code = r.code as string;
   await a.wait(m => m.t === 'welcome' && !!m.token);
   const b = await client(srv.port);

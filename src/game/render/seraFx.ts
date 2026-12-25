@@ -1,7 +1,8 @@
 /** B34 Sora, Eventide Seraph presentation. Pure projection of sim state (the reveal cinema, transformation and Overdrive events, flight); the Seraph's moves, feathers and Star Traces are Target Pass E's SoraVfx in te/. It never decides anything. Art: ImageGen sheets cut by art/b34/process.py (ph_* = the Eventide Phoenix family, sf_* = celestial effect sprites, sm_* = mantle pieces).
  *  Every effect is gated on what the simulation reports (hits, miss, block), so a miss never plays an impact. Reduced Effects drops shake, hit-stop, drifting feathers and the phoenix's secondary layers; gameplay geometry (telegraphs, node rings, lanes) stays. */
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { KAI_GROUND_DY } from '../../assets/kaiAnimation';
 import { ImpactDirector } from './impactDirector';
 

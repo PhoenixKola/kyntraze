@@ -19,6 +19,7 @@ const layers: object[] = [];
 export function useLayer(ref: RefObject<HTMLElement | null>, onClose?: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the layer keeps the element it opened with
   useEffect(() => {
     const me = {},
       prev = document.activeElement as HTMLElement | null,
@@ -53,7 +54,7 @@ export function useLayer(ref: RefObject<HTMLElement | null>, onClose?: () => voi
       layers.splice(layers.indexOf(me), 1);
       prev?.focus?.({ preventScroll: true });
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 }
 const hush = (e: { stopPropagation(): void }) => e.stopPropagation();
 /** React events of a portal still reach the game behind it: the layer keeps them. */
@@ -310,6 +311,7 @@ export function Sheet({
         if (e.target === e.currentTarget && !alert) onClose?.();
       }}
     >
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is chosen at run time and always takes these attributes */}
       <section
         className={`kz-sheet ${size} ${art ? 'pictured' : ''} ${className}`}
         role={alert ? 'alertdialog' : 'dialog'}

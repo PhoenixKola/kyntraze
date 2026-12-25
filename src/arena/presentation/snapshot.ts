@@ -1,4 +1,5 @@
 /** Read-only render snapshot of a match tick. The view, the goal replay buffer and the network interpolator all consume this shape; none of them can change rules state. */
+import { lerp } from '../../core/Math';
 import type { Match } from '../core/sim';
 import type { FamS, FieldS, HeroId, Phase, Team, ZoneS } from '../core/types';
 
@@ -123,7 +124,6 @@ export function viewOf(m: Match): RView {
     endReason: m.endReason,
   };
 }
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Blend two consecutive snapshots (positions only; discrete state comes from `b`). */
 export function blend(a: RView | null, b: RView, t: number): RView {
   if (!a || a === b || a.players.length !== b.players.length) return b;

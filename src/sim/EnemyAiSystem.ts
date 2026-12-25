@@ -7,7 +7,7 @@ import { attackSlotFree } from './attackSlots';
 import { AIM_LOCK_FRACTION, ENEMIES, RANGED_BAND, groundDy, isBoss, isRealmKind, type MobKind } from '../content/enemies';
 import { cleanupRealm, onDodgedHazard, updateDecoy, updateRealmEnemy, wellFactor } from './RealmEnemies';
 import { feetInCircle, feetInCone, feetInLane, feetInRect } from './Ground';
-import { damagePlayer } from './CombatSystem';
+import { damagePlayer } from './damage';
 import { pushEnemyEvent } from './EntityRegistry';
 import { updateBoss } from './BossAiSystem';
 import { onPerfectDodge } from './B22Tick';

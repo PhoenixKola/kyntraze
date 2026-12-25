@@ -1,5 +1,5 @@
 /** Folds a battle's event log into per-unit end state. Used to prove the log is complete (final HP, positions and deaths agree with the simulation) and for the result breakdown. */
-import type { BEvent } from './battle';
+import type { BEvent } from './battle/shared';
 export interface Folded {
   cell: number;
   hp: number;

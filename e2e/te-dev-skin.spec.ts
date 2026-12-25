@@ -6,7 +6,7 @@ import { shotDir } from './te-run';
 const HERO = process.env.TE_HERO ?? 'ren';
 type Q = { __KYNT_QA__: { heroScreen: () => { x: number; y: number }; sim: () => { player: { form: number } } } };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 async function shot(page: Page, dir: string, name: string) {
   const c = await page.evaluate(() => (window as unknown as Q).__KYNT_QA__.heroScreen());
   await page.screenshot({

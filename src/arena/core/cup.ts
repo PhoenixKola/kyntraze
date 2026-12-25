@@ -112,8 +112,8 @@ function simulateCpu(cup: Cup, f: Fixture): Fixture {
   const rng = new Rng(cup.seed * 31 + f.round * 17 + f.home * 5 + f.away),
     a = cup.clubs[f.home].strength,
     b = cup.clubs[f.away].strength;
-  const hs = poisson(rng, 2.2 * Math.pow(a / b, 0.8)),
-    as = poisson(rng, 2.2 * Math.pow(b / a, 0.8));
+  const hs = poisson(rng, 2.2 * (a / b) ** 0.8),
+    as = poisson(rng, 2.2 * (b / a) ** 0.8);
   if (hs !== as) return { ...f, hs, as, how: 'reg', sw: -1, played: true };
   return { ...f, hs, as, how: 'so', sw: rng.next() < a / (a + b) ? f.home : f.away, played: true };
 }

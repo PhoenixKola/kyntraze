@@ -10,7 +10,8 @@ import { damageEnemy } from '../sim/CombatSystem';
 import { spawnBoss, startEncounter, bossAlive } from '../sim/BossAiSystem';
 import { feetInCone, feetInCircle } from '../sim/Ground';
 import type { Enemy, InputState } from '../sim/GameState';
-import { AbilityAudio, BOSS_SOUNDS, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { AbilityAudio, type CtxLike, type GainLike, type SourceLike } from '../game/audio/abilityAudio';
+import { BOSS_SOUNDS } from '../game/audio/soundCatalog';
 
 const DT = 1 / 60;
 const idle: InputState = { x: 0, y: 0, dash: false, q: false, f: false, beam: false, sphere: false };
@@ -600,7 +601,7 @@ describe('B08 assets and audio', () => {
   const pub = (...p: string[]) => join(__dirname, '..', '..', 'public', ...p);
   it('ships both boss sheets, the elite sheets, every fx and sound with provenance', () => {
     for (const k of ['warden', 'seraph']) {
-      const m = JSON.parse(readFileSync(pub('art', 'bosses', k + '.json'), 'utf8'));
+      const m = JSON.parse(readFileSync(pub('art', 'bosses', `${k}.json`), 'utf8'));
       expect(m.frames).toBe(32);
       expect(m.named.death.length).toBe(8);
       for (const v of ['east', 'south', 'north']) {
@@ -610,9 +611,9 @@ describe('B08 assets and audio', () => {
       }
     }
     for (const k of ['aegis', 'cantor']) {
-      const m = JSON.parse(readFileSync(pub('art', 'enemies', k + '.json'), 'utf8'));
+      const m = JSON.parse(readFileSync(pub('art', 'enemies', `${k}.json`), 'utf8'));
       expect(m.frames).toBe(8);
-      expect(existsSync(pub('art', 'enemies', k + '.png'))).toBe(true);
+      expect(existsSync(pub('art', 'enemies', `${k}.png`))).toBe(true);
     }
     for (const n of [
       'cone-warn',
@@ -632,10 +633,10 @@ describe('B08 assets and audio', () => {
       'aura-ring',
       'emblem-seraph',
     ])
-      expect(existsSync(pub('art', 'bosses', 'fx', n + '.png'))).toBe(true);
+      expect(existsSync(pub('art', 'bosses', 'fx', `${n}.png`))).toBe(true);
     const rep = JSON.parse(readFileSync(pub('audio', 'bosses', 'loudness.json'), 'utf8'));
     for (const n of BOSS_SOUNDS) {
-      const f = pub('audio', 'bosses', n + '.wav');
+      const f = pub('audio', 'bosses', `${n}.wav`);
       expect(existsSync(f)).toBe(true);
       expect(readFileSync(f).toString('ascii', 0, 4)).toBe('RIFF');
       expect(rep[n].clipped_samples).toBe(0);
@@ -684,7 +685,7 @@ describe('B08 assets and audio', () => {
     ] as const) {
       ctx.currentTime += 1;
       a['voices'].clear();
-      a.handleEnemy(ev(k, e, t, e === 'aegis' ? 300 : 800), 0, 0);
+      a.foes.handleEnemy(ev(k, e, t, e === 'aegis' ? 300 : 800), 0, 0);
     }
     expect(a.started).toEqual([
       'rupture_warn',
@@ -697,7 +698,7 @@ describe('B08 assets and audio', () => {
     ]);
     ctx.currentTime += 1;
     a['voices'].clear();
-    a.handleEnemy(ev('enemy_telegraph', 'warden', 'rupture', 5000), 0, 0);
+    a.foes.handleEnemy(ev('enemy_telegraph', 'warden', 'rupture', 5000), 0, 0);
     expect(a.started.length).toBe(7); // out of range
   });
 });

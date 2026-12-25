@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { think } from '../../legends/ai/brain';
-import { BOSSES, ENCOUNTERS, encounterById, setupOf } from '../../legends/adventure/data';
-import { CARD } from '../../legends/content/cards';
+import { setupOf } from '../../legends/adventure/data';
+import { BOSSES, ENCOUNTERS, encounterById } from '../../legends/adventure/encounters';
+import { CARD, CONTENT_VERSION } from '../../legends/content/cards';
 import { DECKS, deckCards } from '../../legends/content/decks';
 import { legalActions } from '../../legends/core/board';
 import { applyAction, createMatch, replay } from '../../legends/core/engine';
-import { CONTENT_VERSION } from '../../legends/content/cards';
 import { PVE_RULES, RULES, type EventBody as Event, type Side, type State } from '../../legends/core/types';
 import { viewFor } from '../../legends/core/view';
 import { fight } from './advbench';

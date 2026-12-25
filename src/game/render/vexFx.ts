@@ -4,8 +4,10 @@
  * real vex_* events, flight, dash ghosts and the Phantom Legion copies (dark mirrored silhouettes of Vex's own current frame with a refractive rim);
  * every move's effect is drawn by te/vexVfx (Target Pass E). (3) The Voidheart first-reveal choreography read from the live cinema, and a restrained
  * form presence. Reads sim state only; art is public/art/fx/vex-guardian. */
+import { clamp } from '../../core/Math';
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { VEX2_Q } from '../../content/vexCombat';
 
 const VX_SETS = [
@@ -81,7 +83,6 @@ export interface VexFxInput {
   facing: string;
   shake: boolean;
 }
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const R_ALL = [0, 1, 2, 3];
 
 export class VexFx {

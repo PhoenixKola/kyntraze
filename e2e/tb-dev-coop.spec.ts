@@ -5,7 +5,7 @@ import { shotDir, report } from './tb-run';
 /* Pass B co-op evidence: Kai's layers with a partner on the same screen. Kai P1 + Ren P2, then Ren P1 + Kai P2 (partner renderer), each casting
    E / R / V in Stillfire Apex and Cometheart through real keys. Frames are timed strips; the log records forms, casts and partner textures. */
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 type Qa = {
   scene: () => {
     entityRenderer: { debugPose: () => { texture: string } };

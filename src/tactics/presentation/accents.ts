@@ -23,7 +23,7 @@ export function accent(
     ms = o.ms ?? (beat === 'contact' ? 240 : beat === 'cast' ? 260 : 420);
   const w0 = beat === 'gather' ? size * 1.5 : size * (beat === 'contact' ? 0.7 : 0.5),
     w1 = beat === 'gather' ? size * 0.35 : size;
-  const im = sc.img(key, p.x, p.y, { w: w0, a: o.a ?? 0.92, rot: o.rot ?? 0, oy: rise ? 0.92 : 0.5, depth: flat ? 5 : 36 });
+  const im = sc.fx.img(key, p.x, p.y, { w: w0, a: o.a ?? 0.92, rot: o.rot ?? 0, oy: rise ? 0.92 : 0.5, depth: flat ? 5 : 36 });
   if (flat) im.scaleY *= 0.5;
   if (o.flip) im.setFlipX(true);
   const k = w1 / w0;

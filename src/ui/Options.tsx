@@ -66,7 +66,8 @@ export function Options<T extends string>({
             ))}
           </nav>
         )}
-        <div className="kz-opt-rows" role={tabs ? 'tabpanel' : undefined} aria-label={cur?.label} key={tab}>
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is chosen at run time and always takes this attribute */}
+        <div className="kz-opt-rows" role={tabs ? 'tabpanel' : 'group'} aria-label={cur?.label} key={tab}>
           {cur?.note && <p className="kz-opt-note">{cur.note}</p>}
           {children}
         </div>
@@ -207,6 +208,7 @@ export function SwitchRow({
         type="checkbox"
         role="switch"
         checked={on}
+        aria-checked={on}
         onChange={e => onChange(e.target.checked)}
         aria-labelledby={`${id}l`}
         aria-describedby={note ? `${id}n` : undefined}

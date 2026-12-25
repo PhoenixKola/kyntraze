@@ -1,0 +1,196 @@
+import { u } from './shared';
+import type { CSSProperties } from 'react';
+import { CARD } from '../../content/cards';
+import { costOf } from '../../core/board';
+import { YOU, type DuelController } from '../../presentation/controller';
+import { HAND, deckAt } from '../../presentation/layout';
+import { CardArt, CardFace, kindLabel } from '../Card';
+import { lgArt } from '../Kit';
+import { RoundAction, TurnButton } from '../TablePieces';
+import { fan } from '../tableMath';
+import type { Duel } from './useDuel';
+import type { Choices } from './useChoices';
+import type { Reading } from './useReading';
+import type { Dragging } from './useDragging';
+/** Your hand. */
+export function Hand({
+  duel,
+  choice,
+  reading,
+  dragging,
+  ctl,
+}: {
+  duel: Duel;
+  choice: Choices;
+  reading: Reading;
+  dragging: Dragging;
+  ctl: DuelController;
+}) {
+  const { view, me, sel, grab, setInspect, act } = duel;
+  const { playable, pickCard, whyNot } = choice;
+  const { ghostCard, fresh } = reading;
+  const { take } = dragging;
+  return (
+    view.phase !== 'mulligan' && (
+      <div
+        role="group"
+        className="lg-hand"
+        aria-label="Your hand"
+        style={
+          {
+            '--back': `url(${lgArt('back_you')})`,
+            '--vis': me.hand.length > 1 ? Math.min(1, (fan(1, me.hand.length).x - fan(0, me.hand.length).x) / HAND.w) : 1,
+          } as CSSProperties
+        }
+      >
+        {me.hand.map((c, i) => {
+          const f = fan(i, me.hand.length),
+            on = sel?.kind === 'card' && sel.iid === c.iid,
+            read = () => {
+              if (!grab.current?.live) setInspect({ card: c.card, at: 'hand', x: f.x + HAND.w / 2, iid: c.iid });
+            };
+          return (
+            <button
+              key={c.iid}
+              type="button"
+              className={`lg-held ${playable.has(c.iid) ? 'playable' : act ? 'no' : ''} ${on ? 'on' : ''} ${ghostCard?.iid === c.iid ? 'lifted' : ''} ${fresh.includes(c.iid) && ctl.settings.speed !== 'instant' ? 'dealt' : ''}`}
+              style={
+                {
+                  left: u(f.x),
+                  top: u(f.y),
+                  width: u(HAND.w),
+                  height: u(HAND.h),
+                  '--tilt': `${f.tilt}deg`,
+                  '--dx': u(deckAt(YOU).x - f.x - HAND.w / 2),
+                  '--dy': u(deckAt(YOU).y - f.y - HAND.h / 2),
+                  '--dl': `${Math.max(0, fresh.indexOf(c.iid)) * 110}ms`,
+                  zIndex: on ? 30 : 10 + i,
+                } as CSSProperties
+              }
+              onPointerDown={take('card', c.iid)}
+              onClick={() => pickCard(c.iid)}
+              onMouseEnter={read}
+              onMouseLeave={() => setInspect(null)}
+              onFocus={read}
+              onBlur={() => setInspect(null)}
+              aria-pressed={on}
+              aria-label={`${CARD[c.card].name}, ${kindLabel(CARD[c.card])}, cost ${costOf(view, YOU, CARD[c.card])}. ${CARD[c.card].text}${playable.has(c.iid) ? '' : ` ${whyNot(c.iid)}`}`}
+              data-testid={`lg-hand-${c.card}`}
+              data-playable={playable.has(c.iid) ? '1' : '0'}
+            >
+              <CardFace card={c.card} cost={costOf(view, YOU, CARD[c.card])} className="hand" />
+            </button>
+          );
+        })}
+      </div>
+    )
+  );
+}
+
+/** What waits to resolve. */
+export function StackView({ duel, choice }: { duel: Duel; choice: Choices }) {
+  const { shown, sel, setInspect, units } = duel;
+  const { targetChoices, pickStack } = choice;
+  return (
+    shown.stack.length > 0 && (
+      <ol className="lg-stack" aria-label="Waiting to resolve, newest first" data-testid="lg-stack">
+        {[...shown.stack].reverse().map(i => (
+          <li key={i.id}>
+            <button
+              type="button"
+              className={`${i.side === YOU ? 'you' : 'them'} ${targetChoices.includes(`s:${i.id}`) ? 'targetable' : ''} ${sel?.kind === 'card' && sel.targets.includes(`s:${i.id}`) ? 'targeted' : ''}`}
+              onClick={() => {
+                pickStack(i.id);
+                setInspect({ card: i.inst.card, at: 'stack' });
+              }}
+              data-drop={`s:${i.id}`}
+              onMouseEnter={() => setInspect({ card: i.inst.card, at: 'stack' })}
+              onMouseLeave={() => setInspect(null)}
+              data-testid={`lg-stack-${i.inst.card}`}
+            >
+              <CardArt card={i.inst.card} />
+              <span>
+                <b>{CARD[i.inst.card].name}</b>
+                <small>
+                  {i.side === YOU ? 'You' : 'Opponent'}
+                  {i.targets.length
+                    ? ` → ${i.targets.map(t => (t.startsWith('u:') ? (CARD[units.find(x => x.iid === Number(t.slice(2)))?.def ?? '']?.name ?? 'gone') : 'a Technique')).join(', ')}`
+                    : ''}
+                </small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    )
+  );
+}
+
+/** Confirm, pass and what they would do. */
+export function ActionButtons({ choice, duel, reading, ctl }: { choice: Choices; duel: Duel; reading: Reading; ctl: DuelController }) {
+  const { canAttack, ready, confirm, confirmAction, canPass, pass, cancel, awakening, fusion } = choice;
+  const { sel, setSel, act, view } = duel;
+  const { turn, passing } = reading;
+  return (
+    <div className="lg-actions">
+      {canAttack && !sel && (
+        <RoundAction
+          art="tb_attack"
+          text="ATTACK"
+          hotkey="A"
+          tone="attack"
+          onClick={() => setSel({ kind: 'attack', ids: ready })}
+          testId="lg-attack"
+        />
+      )}
+      {act && turn ? (
+        <TurnButton {...turn} onClick={confirm} disabled={!confirmAction} testId="lg-confirm" hotkey="ENTER" />
+      ) : canPass && !sel ? (
+        <TurnButton {...passing} onClick={pass} testId="lg-pass" label={passing.title} hotkey="P" />
+      ) : (
+        <TurnButton
+          mode="wait"
+          title={ctl.over ? 'DUEL OVER' : view.priority === YOU || ctl.busy ? '· · ·' : 'ENEMY TURN'}
+          label="Waiting"
+          testId="lg-wait"
+          disabled
+        />
+      )}
+      <div className="low">
+        {act && sel && !(sel.kind === 'block' && !sel.pairs.length) && (
+          <RoundAction
+            text={sel.kind === 'block' ? 'CLEAR' : 'CANCEL'}
+            hotkey="Esc"
+            tone="cancel"
+            onClick={cancel}
+            testId="lg-cancel"
+            cancel
+          />
+        )}
+        {awakening && !sel && (
+          <RoundAction
+            art="tb_awaken"
+            text="AWAKEN"
+            hotkey="W"
+            tone="grow"
+            onClick={() => setSel({ kind: 'grow', action: awakening })}
+            testId="lg-awaken"
+          />
+        )}
+        {fusion && !sel && (
+          <RoundAction
+            art="tb_fuse"
+            text="FUSE"
+            hotkey="F"
+            tone="grow fuse"
+            onClick={() => setSel({ kind: 'grow', action: fusion })}
+            testId="lg-fuse"
+          />
+        )}
+        {ctl.busy && !ctl.over && ctl.settings.speed !== 'instant' && (
+          <RoundAction text="SKIP" hotkey="S" tone="skip" onClick={() => ctl.skip()} testId="lg-skip" />
+        )}
+      </div>
+    </div>
+  );
+}

@@ -3,7 +3,7 @@
  * fills only while transformed from real hits and kills (windowed so a swarm cannot fill it at once), G starts it once, the timer ends it exactly once
  * (expiry, base form, death or a reveal), and everything it adds is read from the spec. */
 import type { GameState, InputState } from './GameState';
-import { emit } from './HeroSystem';
+import { emit } from './heroCast';
 import { hasLegacyRushKit } from './heroProgress';
 
 export interface OverdriveSpec {

@@ -30,7 +30,7 @@ export function habits(w: Window, now: number): Record<Habit, number> {
   for (const o of w.list) {
     if (now - o.t > RULES.window) continue;
     const age = Math.max(0, now - o.t),
-      fade = Math.pow(RULES.adaptDecay, age);
+      fade = RULES.adaptDecay ** age;
     out[o.h] += o.w * fade;
     total += o.w * fade;
   }

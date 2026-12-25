@@ -13,7 +13,7 @@ function lessonsNow(ctl: BattleController): LessonId[] {
   if (ctl.mode === 'timing') return ['strike'];
   if (ctl.mode !== 'command' || !s.active) return out;
   const a = s.actors.find(x => x.id === s.active);
-  if (!a || a.side !== 'hero') return out;
+  if (a?.side !== 'hero') return out;
   const heroes = s.actors.filter(x => x.side === 'hero');
   out.push('commands', 'queue');
   if (heroes.length > 1) out.push('party');

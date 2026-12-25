@@ -11,6 +11,7 @@ test('B23 co-op camera: splits when the partners are far apart, merges again whe
   await page.getByTestId('play-button').click();
   await page.getByTestId('nexus-heroes').click();
   await page.getByTestId('mode-open').click();
+  await page.getByTestId('coop-local').click();
   await page.getByTestId('coop-sora').click();
   await page.getByTestId('mode-confirm').click();
   await page.getByTestId('start-run').click();

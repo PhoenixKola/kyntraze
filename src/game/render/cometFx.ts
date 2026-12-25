@@ -1,8 +1,10 @@
+import { clamp01, smooth } from '../../core/Math';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { CANNON, DRAGON } from '../../content/cometheart';
 import { cannonFireTime, dragonHead } from '../../sim/AbilitySystem';
-import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
+import type { HandAnchor } from '../../assets/kaiAnimation';
+import type { Facing } from '../../assets/kaiTiming';
 import { FxPool } from './fxPool';
 import { GLOW_KEY, GroundDecal, ensureGlow } from './b14fx';
 import { Ink } from './kai/ink';
@@ -53,11 +55,6 @@ const GOLD = 0xffc83c,
   DUST = 0xc9a56a;
 const rnd = Math.random;
 const pick = <T>(a: readonly T[]) => a[(rnd() * a.length) | 0];
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const smooth = (u: number) => {
-  u = clamp01(u);
-  return u * u * (3 - 2 * u);
-};
 
 export interface CometCtx {
   dt: number;
@@ -732,7 +729,7 @@ export class CometFx {
       const wave = Math.sin(this.clock * 16 - i * 0.55) * (4 + 8 * (1 - i / N)) * (ctx.reduced ? 0.4 : 1);
       const px = hx - d.dx * (behind + sw * DS) + nx * wave,
         py = hy - d.dy * (behind + sw * DS) + ny * wave;
-      const a = fade * (0.4 + 0.6 * Math.pow(i / N, 0.6));
+      const a = fade * (0.4 + 0.6 * (i / N) ** 0.6);
       for (const [sp, al, sc] of [
         [this.glowSlices[i], 0.34, 1.16],
         [this.slices[i], 1, 1],
@@ -840,7 +837,7 @@ export class CometFx {
     const b = this.beam;
     if (!b) return;
     b.age += ctx.dt;
-    const firing = comet && comet.released && comet.id === b.id,
+    const firing = comet?.released && comet.id === b.id,
       tf = b.age,
       closeAt = b.fire;
     const env = tf < closeAt ? Math.min(1, tf / 0.06) : clamp01(1 - (tf - closeAt) / 0.28);

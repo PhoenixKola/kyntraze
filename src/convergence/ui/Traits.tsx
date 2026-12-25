@@ -1,8 +1,7 @@
 /** Trait sidebar: every trait you field, how close the next breakpoint is, and a portal popover with all tiers and the members that carry it. Counting rules are the core's (distinct fielded units, doctrines may add a virtual member). */
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { TraitState } from '../content/synergy';
-import { TRAIT } from '../content/synergy';
+import { type TraitState, TRAIT } from '../content/synergy';
 import { defOf } from '../content/units';
 import { Portrait } from './kit';
 import { hexArt, metalOf, traitIcon } from './data';
@@ -98,7 +97,7 @@ function TraitPopover({ id, x, y, st }: { id: keyof typeof TRAIT; x: number; y: 
           </li>
         ))}
       </ol>
-      <div className="cv-members" aria-label="Fielded members">
+      <div role="group" className="cv-members" aria-label="Fielded members">
         {st.members.map(m => (
           <span key={m}>
             <Portrait def={m} />

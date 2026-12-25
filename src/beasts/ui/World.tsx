@@ -2,13 +2,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Journal } from '../core/progress';
 import { ZONE_BY_ID } from '../content/campaign';
+import { OPPONENT_BY_ID } from '../content/opponents';
 import { MAP_H, MAP_W, buildGrid, depthScale, dist, findPath, inAny, slide, type Pt } from '../world/walk';
 import type { Area, Spot } from '../world/areas';
 import { AFF_COLOR, Icon, bArt, creatureUrl } from './kit';
 import { exitToward, type Goal } from './goal';
 import { zoneOpen } from '../core/session';
-import { OPPONENT_BY_ID } from '../content/campaign';
-import { MOOD_OF } from './Battle';
+import { MOOD_OF } from './battleDisplay';
 import { Rng, hash32 } from '../core/rng';
 import { maxHp } from '../core/stats';
 import { SPECIES_BY_ID } from '../content/species';
@@ -451,6 +451,7 @@ export function World({ journal, area, spotVisible, spotDone, onWild, onSpot, on
             k = Math.max(0, c.hp / mh);
           return (
             <div
+              role="group"
               key={c.uid}
               className={`${c.hp <= 0 ? 'down' : ''} ${i === 0 ? 'lead' : ''}`}
               style={{

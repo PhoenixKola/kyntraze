@@ -231,7 +231,7 @@ describe('arena server', () => {
     let last = '';
     for (let i = 0; i < 6; i++) {
       const e = a.wait('error');
-      a.send({ t: 'join', code: 'ZZZZZ' + (i % 2 ? '2' : '3') });
+      a.send({ t: 'join', code: `ZZZZZ${i % 2 ? '2' : '3'}` });
       last = (await e).code;
     }
     expect(last).toBe('locked');
@@ -331,7 +331,7 @@ describe('arena server', () => {
           else res(m);
         };
       });
-      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name: 'R' + i, hash: contentHash() }));
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', v: ARENA_PROTOCOL, name: `R${i}`, hash: contentHash() }));
       const m = await got;
       codes.push(m.t === 'error' ? m.code : m.t);
     }

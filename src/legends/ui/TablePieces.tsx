@@ -1,5 +1,6 @@
 /** The furniture of the duel table: player medallions with their energy, the history strip, the one big turn button and the aiming arrow. */
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { isPainted, PAINTED_HEROES } from '../../characters/painted';
 import { CARD } from '../content/cards';
 import { ART } from '../content/artList';
 import { RULES, type Side, type ViewPlayer } from '../core/types';
@@ -10,9 +11,8 @@ import { artUrl } from './Kit';
 import { arrow, type Pt } from './tableMath';
 
 export const tableArt = (name: string) => artUrl(`table/${name}`);
-const PAINTED = ['kai', 'ren', 'sora', 'vex', 'astra'];
 /** each hero brings its own table; a hero without a painting plays on the first one */
-export const tableOf = (hero: string) => `table_${PAINTED.includes(hero) ? hero : PAINTED[0]}`;
+export const tableOf = (hero: string) => `table_${isPainted(hero) ? hero : PAINTED_HEROES[0]}`;
 const seq = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 type Seat = Pick<ViewPlayer, 'core' | 'energy' | 'maxEnergy' | 'reserve' | 'handCount' | 'deckCount'>;
@@ -39,6 +39,7 @@ export function Medallion({
     many = Math.max(6, seat.maxEnergy);
   return (
     <div
+      role="group"
       className={`lg-player ${you ? 'you' : 'them'}`}
       data-testid={`lg-player-${side}`}
       aria-label={`${you ? 'You' : 'Opponent'}: Core ${core}, energy ${seat.energy} of ${seat.maxEnergy}, reserve ${seat.reserve}, ${seat.handCount} cards in hand, ${seat.deckCount} in deck`}
@@ -281,7 +282,7 @@ export function Aim({
 export const faceOf = (hero: string | null, boss?: string | null, unit?: string | null) =>
   boss
     ? { url: artUrl(boss), at: '50% 14%', zoom: '190%' }
-    : hero && PAINTED.includes(hero)
+    : hero && isPainted(hero)
       ? { url: tableArt(`pt_${hero}`), at: '50% 40%', zoom: '104%' }
       : {
           url: artUrl(

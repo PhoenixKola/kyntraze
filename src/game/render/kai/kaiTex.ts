@@ -1,9 +1,9 @@
+import { TAU } from '../../../core/Math';
 import Phaser from 'phaser';
 
 /** Kai effect materials drawn once into canvas textures (white, alpha-shaped; colour comes from tint) and sampled LINEAR so rims and gradients stay smooth while actors keep the global pixel-art sampling.
  *  Built on first use per game (the texture manager outlives scenes); nothing here runs per frame. */
 type Ctx = CanvasRenderingContext2D;
-const TAU = Math.PI * 2;
 /** small deterministic hash: texture noise is identical on every machine and never touches any game RNG */
 const hash = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;

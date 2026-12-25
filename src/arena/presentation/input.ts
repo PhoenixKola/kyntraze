@@ -93,7 +93,7 @@ export const keyLabel = (code: string) =>
     .replace(/^Digit/, '')
     .replace('Mouse0', 'Left click')
     .replace('Mouse2', 'Right click')
-    .replace('Arrow', '↑↓←→'.slice(0, 0) + '')
+    .replace('Arrow', `${'↑↓←→'.slice(0, 0)}`)
     .replace('ShiftLeft', 'Shift')
     .replace('ShiftRight', 'Shift')
     .replace('Space', 'Space')

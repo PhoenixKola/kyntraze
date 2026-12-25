@@ -1,7 +1,7 @@
 /** Pass D5: Flarebound's reveal, The Solar Ignition. Flarebound commits instantly in the sim (no cinema, no freeze); this is the one owner of its reveal material and plays
  *  only after the real commit (form 0 -> 1 seen in the state), non-blocking: ~0.85 s the first time in a run, ~0.45 s on a repeat. Compression at the feet, a fire surge
  *  hugging the body from the feet up into the hair, a warm underlight, one outward pressure ring and embers that lift and settle. Nothing over the face, no blanket flash. */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { FxPool } from '../fxPool';
 import { KX, ensureKaiTextures } from './kaiTex';
 import { kaiStyle } from './kaiStyle';

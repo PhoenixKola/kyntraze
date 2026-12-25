@@ -50,7 +50,7 @@ export const lgSound = (on: boolean) => {
 export function lgCue(name: string, gain = 1): void {
   try {
     const g = enabled ? sharedAbilityAudio()?.synthGraph : null;
-    if (!g || g.ctx.state !== 'running') return;
+    if (g?.ctx.state !== 'running') return;
     const now = g.ctx.currentTime;
     if (now - (last.get(name) ?? -9) < 0.06 || live.size >= 8) return;
     const buf = bank.buffer(g.ctx, `lg_${name}`);
@@ -93,7 +93,7 @@ let ducked: { node: GainNode; base: number; until: number } | null = null;
 export function lgDuck(ms: number): void {
   try {
     const g = enabled ? sharedAbilityAudio()?.synthGraph : null;
-    if (!g || g.ctx.state !== 'running') return;
+    if (g?.ctx.state !== 'running') return;
     const node = g.music as GainNode,
       now = g.ctx.currentTime,
       until = now + ms / 1000;

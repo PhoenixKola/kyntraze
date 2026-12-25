@@ -84,6 +84,7 @@ export function Select<T extends string>({
       window.removeEventListener('scroll', put, true);
     };
   }, [open, choices.length]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only opening and the first placement matter; following every scroll would steal the focus
   useEffect(() => {
     if (!open || !place) return;
     list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: true });

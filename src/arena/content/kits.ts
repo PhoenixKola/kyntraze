@@ -385,8 +385,8 @@ export function registerArenaHero(
   reg: { get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly unknown[] } | undefined },
 ) {
   const c = reg.get(def.id);
-  if (!c || !c.modes.arena) throw new Error(`Arena: "${def.id}" is not an Arena athlete in the active registry`);
-  if (Object.prototype.hasOwnProperty.call(HEROES, def.id)) throw new Error(`Arena kit for "${def.id}" is already registered`);
+  if (!c?.modes.arena) throw new Error(`Arena: "${def.id}" is not an Arena athlete in the active registry`);
+  if (Object.hasOwn(HEROES, def.id)) throw new Error(`Arena kit for "${def.id}" is already registered`);
   if (def.forms.length !== c.forms.length)
     throw new Error(`Arena kit "${def.id}": ${def.forms.length} forms but the character has ${c.forms.length}`);
   def.forms.forEach((f, i) => {

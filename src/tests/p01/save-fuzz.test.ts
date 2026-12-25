@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SeededRng } from '../../core/SeededRng';
+import { Rng } from '../../core/random';
 import * as arena from '../../arena/save/save';
 import * as beasts from '../../beasts/save/save';
 import * as convergence from '../../convergence/save/save';
@@ -161,7 +161,7 @@ function paths(v: unknown, at: (string | number)[] = [], out: (string | number)[
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) paths(x, [...at, k], out);
   return out;
 }
-function mutate(seed: string, rng: SeededRng): string {
+function mutate(seed: string, rng: Rng): string {
   const pick = <T>(a: T[]) => a[Math.floor(rng.next() * a.length)];
   const kind = rng.next();
   if (kind < 0.12)
@@ -172,7 +172,7 @@ function mutate(seed: string, rng: SeededRng): string {
       '1',
       '"s"',
       '{',
-      '﻿' + seed,
+      `﻿${seed}`,
       seed.slice(0, Math.floor(rng.next() * seed.length)),
       '{"__proto__":{"polluted":1}}',
       'x'.repeat(300_000),
@@ -203,7 +203,7 @@ describe('P01 save fuzz', () => {
     const blank = st.seed ? st.seed() : st.load(null);
     expect(blank && typeof blank === 'object').toBe(true);
     const seeds = [st.write(blank)];
-    const rng = new SeededRng(0x9e11 + st.name.length);
+    const rng = new Rng(0x9e11 + st.name.length);
     let parsed = 0;
     for (let i = 0; i < 400; i++) {
       const text = mutate(pick(seeds, rng), rng);
@@ -223,6 +223,6 @@ describe('P01 save fuzz', () => {
     expect(parsed).toBeGreaterThan(150);
   });
 });
-function pick<T>(a: T[], rng: SeededRng) {
+function pick<T>(a: T[], rng: Rng) {
   return a[Math.floor(rng.next() * a.length)];
 }

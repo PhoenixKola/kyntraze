@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { ENEMIES, FOOT_RADIUS, PLAYER_FOOT_DY, groundDy, isBoss, type MobKind } from '../../content/enemies';
 /** QA only (dev server + ?qa=1&debug=hit): draws the sim's own damage boundaries so they can be compared with the telegraph art. Never part of a production build. */

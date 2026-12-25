@@ -17,7 +17,7 @@ export function TraitChip({ id, count, tier }: { id: Parameters<typeof traitIcon
 }
 export function TierGem({ tier }: { tier: 1 | 2 | 3 | 4 | 5 }) {
   return (
-    <span className={`cv-gem tier-${tier}`} title={`${TIER[tier].name} · ${tier} Aether`} aria-label={`${tier} Aether`}>
+    <span role="img" className={`cv-gem tier-${tier}`} title={`${TIER[tier].name} · ${tier} Aether`} aria-label={`${tier} Aether`}>
       <Ico n="aether" />
       <b>{tier}</b>
     </span>
@@ -48,7 +48,7 @@ export function UnitBrief({
         <div>
           <strong>
             {d.name}
-            {rank > 1 && <em>{' ' + '★'.repeat(rank - 1)}</em>}
+            {rank > 1 && <em>{` ${'★'.repeat(rank - 1)}`}</em>}
           </strong>
           <div className="cv-chips">
             <TraitChip id={d.origin} />

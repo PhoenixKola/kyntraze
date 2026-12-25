@@ -2,7 +2,7 @@
 import type { ArenaId } from '../content/arenas';
 import type { MobKind } from '../content/enemies';
 import type { HeroId } from '../content/heroes';
-import type { SeededRng } from '../core/SeededRng';
+import type { Rng } from '../core/random';
 
 export const LF_VERSION = 1;
 export type LfKind = 'rift' | 'shrine' | 'cache' | 'elite' | 'relay' | 'echo';
@@ -88,7 +88,7 @@ export interface LfStats {
 }
 export interface LfState {
   v: number /** the event director's private stream: never the combat or cosmetic RNG */;
-  rng?: SeededRng;
+  rng?: Rng;
   nextAt: number /** run time the director first wanted to spawn and could not (-1 = not waiting) */;
   waitSince: number;
   spawned: number;

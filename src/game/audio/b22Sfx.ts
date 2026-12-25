@@ -1,3 +1,4 @@
+import { fnv1a } from '../../core/random';
 import { SIGNATURES, type Shape } from '../../presentation/rush/advancedFx';
 /** B22 original sound effects, synthesised at runtime from simple recipes (sweeps, noise, FM): no samples, no files, no licences. Each B22 sim event maps to one recipe so a parry, a relic proc, an ultimate or a realm boss phase is audibly distinct. Buffers are built once and cached. */
 export interface Recipe {
@@ -484,11 +485,7 @@ export const B22_EVENT_SFX: Record<string, string> = {
   seal_blast: 'seal_detonate',
 };
 /** B23: every signature entry (branch, legendary, relic, pair, ultimate) gets its OWN recipe, derived deterministically from the id and its shape family, so no two entries share a sound. Existing hand-tuned recipes keep priority. */
-const hash = (id: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return (h >>> 0) / 4294967296;
-};
+const hash = (id: string) => fnv1a(id) / 4294967296;
 const FAMILY: Partial<Record<Shape, Partial<Recipe> & { base: number }>> = {
   quake: { base: 90, wave: 'sine', noise: 0.5, decay: 7, dur: 0.4 },
   cone: { base: 300, wave: 'saw', noise: 0.6, decay: 10, dur: 0.3 },
@@ -526,7 +523,7 @@ export const idRecipe = (id: string, shape: Shape): Recipe => {
   const f = FAMILY[shape] ?? { base: 400 },
     j = hash(id),
     base = f.base * (0.8 + 0.5 * j),
-    up = hash(id + 'u') > 0.5;
+    up = hash(`${id}u`) > 0.5;
   return {
     f0: up ? base : base * 1.8,
     f1: up ? base * 1.9 : base * 0.6,
@@ -534,7 +531,7 @@ export const idRecipe = (id: string, shape: Shape): Recipe => {
     noise: f.noise ?? 0.2,
     decay: f.decay ?? 8,
     wave: f.wave ?? 'saw',
-    gain: 0.55 + 0.25 * hash(id + 'g'),
+    gain: 0.55 + 0.25 * hash(`${id}g`),
     fm: f.fm,
   };
 };
@@ -553,9 +550,9 @@ export function synth(r: Recipe, sr: number): Float32Array {
   for (let i = 0; i < n; i++) {
     const t = i / sr,
       u = i / n,
-      f = r.f0 * Math.pow(r.f1 / r.f0, u);
+      f = r.f0 * (r.f1 / r.f0) ** u;
     ph += (2 * Math.PI * f) / sr;
-    let w =
+    const w =
       r.wave === 'sine'
         ? Math.sin(ph)
         : r.wave === 'saw'

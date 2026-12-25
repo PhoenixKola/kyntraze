@@ -1,5 +1,6 @@
+import { installDamageRules } from './damage';
 import { kaiFinish } from './kaiFinish';
-import { rivalHurt } from './Nemesis';
+import { rivalHurt, nemesisDefeated, rivalDamage } from './Nemesis';
 import { masteryParry, masteryRefused } from './mastery/hooks';
 import type { Enemy, GameState } from './GameState';
 import { hasOverdrive, overdriveOf } from './HeroOverdrive';
@@ -8,11 +9,10 @@ import { OD } from '../content/kaiCombat';
 import { odGain } from './KaiCombat';
 import { distanceSquared } from '../core/Math';
 import { ENEMIES, isBoss, isRival, type BossKind } from '../content/enemies';
-import { nemesisDefeated, rivalDamage } from './Nemesis';
 import { BOSSES } from '../content/bosses';
 import { addPickup, pushEnemyEvent } from './EntityRegistry';
 import { RULES } from '../core/Rules';
-import { interruptOnHit } from './AbilitySystem';
+import { interruptOnHit } from './castControl';
 import { slideMove } from './CollisionSystem';
 import { tryPerfectEvasion } from './ApexSystem';
 import { ASCEND, HERO_KIT } from '../content/heroKits';
@@ -23,7 +23,7 @@ import { b22PostDamage, b22PreDamage, type HitOpts } from './B22Hooks';
 import { noteBossKill } from './B22Mastery';
 import { wardFactor, bondBossDown } from './BondRun';
 import { vexIntercept } from './VexSystem';
-import { vexFormIntercept } from './VexCombat';
+import { vexFormIntercept } from './vexAbilities';
 import { perfectDodge } from './perfectDodge';
 import { downFighter, eachFighter, eachTarget } from './CoopSystem';
 import { odysseyFinaleDown, odysseyGuardianDown } from './OdysseySystem';
@@ -366,3 +366,4 @@ export function updateContactDamage(state: GameState) {
     }
   }
 }
+installDamageRules({ damageEnemy, damagePlayer });

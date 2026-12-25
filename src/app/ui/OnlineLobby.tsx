@@ -1,7 +1,7 @@
+import { heroFace, heroPainting } from '../../presentation/forms/heroArt';
 import { useEffect, useState } from 'react';
 import { NetClient } from '../../net/RemoteSimulation';
-import type { HeroId } from '../../content/heroes';
-import { HERO_BY_ID, HERO_IDS } from '../../content/heroes';
+import { type HeroId, HERO_BY_ID, HERO_IDS } from '../../content/heroes';
 import { safeServerUrl } from '../../b22/save';
 import type { WireBond } from '../../net/protocol';
 import { ROOM_MODES, ROOM_MODE_INFO, defaultArena, roomAllows, roomLabel, type RoomMode } from '../../net/roomRules';
@@ -12,11 +12,9 @@ import { artOf, artsOfCompanion } from '../../bonds/arts';
 import { effectiveStage, loadBond } from '../../bonds/profile';
 import { lookOf, artFor } from '../../bonds/runtime';
 import { Cta, Frame } from './b29/Kit';
-import { ASSET_BASE } from '../assetBase';
-import { heroPainting } from '../../presentation/forms/heroArt';
 import '../modes.css';
 import '../lobby.css';
-import { DEFAULT_SERVER_URL } from '../../net/defaultServer';
+import { DEFAULT_SERVER_URL } from '../../net/config';
 
 interface Props {
   notice?: string;
@@ -105,11 +103,7 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
           onClick={() => pick(x)}
           data-testid={testPrefix ? `${testPrefix}-${x}` : undefined}
         >
-          <img
-            src={`${ASSET_BASE}${x === 'kai' ? 'ui/kai-portrait-base.png' : `ui/heroes/${x}-portrait-base.webp`}`}
-            alt=""
-            draggable={false}
-          />
+          <img src={heroFace(x)} alt="" draggable={false} />
           <b>{HERO_BY_ID[x].name.charAt(0) + HERO_BY_ID[x].name.slice(1).toLowerCase()}</b>
         </button>
       ))}

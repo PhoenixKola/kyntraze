@@ -1,31 +1,22 @@
 /** Journal storage: its own versioned key (normal, ?qa=1 in dev, ?unlock=all fixture), a backup copy and a quarantine copy for damaged data. Never reads or writes another mode's key. */
-import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
+import { STORES, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { boolOr as bool, numberOr as num, recordOr as rec } from '../../core/valid';
+export { browserKV, type KV } from '../../core/profileStore';
 import { defaultOptions, emptyRecords, type Journal, type Options } from '../core/progress';
 import { fixtureJournal, refreshFixture } from '../core/session';
 import { SPECIES_BY_ID } from '../content/species';
 import { MOVE } from '../content/moves';
-import { ZONES } from '../core/types';
-import type { Creature } from '../core/types';
+import { ZONES, type Creature } from '../core/types';
 
 export const SAVE_VERSION = 1,
-  SAVE_KEY = 'kyntraze-beasts-v1',
-  QA_KEY = 'kyntraze-beasts-v1-qa',
-  UNLOCK_ALL_KEY = 'kyntraze-beasts-v1-unlockall',
+  SAVE_KEY = STORES.beasts.normal,
+  QA_KEY = STORES.beasts.qa,
+  UNLOCK_ALL_KEY = STORES.beasts.unlockall,
   SIZE_LIMIT = 400_000;
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem?(k: string): void;
-}
-export const browserKV = (): KV => sharedKV();
 export function activeKey(): string {
-  return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY });
+  return profileKey(STORES.beasts);
 }
-const num = (x: unknown, lo: number, hi: number, d: number) =>
-  typeof x === 'number' && Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d;
-const bool = (x: unknown, d: boolean) => (typeof x === 'boolean' ? x : d);
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 function creature(x: unknown): Creature | null {
   const r = rec(x);
   const sp = typeof r.species === 'string' ? SPECIES_BY_ID[r.species] : null;
@@ -159,54 +150,21 @@ export function parseJournal(text: string): { ok: true; journal: Journal } | { o
     },
   };
 }
-/** Loads the journal for `key`. The ?unlock=all key always yields a fresh full fixture and is never persisted over a real save. */
+const slot = saveSlot<Journal>({
+  limit: SIZE_LIMIT,
+  parse: text => {
+    const p = parseJournal(text);
+    return p.ok ? p.journal : null;
+  },
+});
+/** The ?unlock=all key always yields the full fixture, brought up to date. */
 export function loadJournal(kv: KV, key = activeKey()): Journal | null {
-  if (key === UNLOCK_ALL_KEY) {
-    try {
-      const t = kv.getItem(key);
-      if (t) {
-        const p = parseJournal(t);
-        if (p.ok) return refreshFixture(p.journal);
-      }
-    } catch {
-      /* fall through */
-    }
-    return fixtureJournal();
-  }
-  const read = (k: string) => {
-    try {
-      const t = kv.getItem(k);
-      if (!t) return null;
-      const p = parseJournal(t);
-      if (p.ok) return p.journal;
-      kv.setItem(`${k}.quarantine`, t.slice(0, SIZE_LIMIT));
-      return null;
-    } catch {
-      return null;
-    }
-  };
-  return read(key) ?? read(`${key}.bak`);
+  const { value } = slot.load(kv, key);
+  if (key !== UNLOCK_ALL_KEY) return value;
+  return value ? refreshFixture(value) : fixtureJournal();
 }
-export function writeJournal(kv: KV, j: Journal, key = activeKey()): boolean {
-  try {
-    const text = JSON.stringify(j);
-    const prev = kv.getItem(key);
-    if (prev && parseJournal(prev).ok) kv.setItem(`${key}.bak`, prev);
-    kv.setItem(key, text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-export function clearJournal(kv: KV, key = activeKey()): void {
-  for (const k of [key, `${key}.bak`, `${key}.quarantine`]) {
-    try {
-      kv.removeItem ? kv.removeItem(k) : kv.setItem(k, '');
-    } catch {
-      /* storage blocked */
-    }
-  }
-}
+export const writeJournal = (kv: KV, j: Journal, key = activeKey()): boolean => slot.write(kv, j, key);
+export const clearJournal = (kv: KV, key = activeKey()): void => slot.clear(kv, key);
 export const exportJournal = (j: Journal) => JSON.stringify(j);
 export const importJournal = (text: string): Journal | null => {
   const p = parseJournal(text);

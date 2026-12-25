@@ -8,7 +8,7 @@ import { shotDir } from './ta-run';
 const TAG = process.env.TA_TAG ?? 'wip';
 const GEN = { x: 690, y: 465, w: 125, h: 55 };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 
 test('foes walk around the Gloam generator and rejoin the fight', async ({ page }) => {
   test.setTimeout(240000);

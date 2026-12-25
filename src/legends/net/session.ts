@@ -1,41 +1,30 @@
 /** One online friend-duel session on the client: the connection, the chosen deck and, while a duel runs, the controller that shows it. Lives above the lobby screen so the link survives going into and out of the duel. */
 import { DuelController } from '../presentation/controller';
-import { isUnlockAll } from '../../core/profileStore';
-import type { Deck } from '../content/decks';
-import { deckCards } from '../content/decks';
+import { STORES, browserKV, profileKey } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { countOr0, isRecord, parseJson } from '../../core/valid';
+import { type Deck, deckCards } from '../content/decks';
 import type { Settings } from '../save/save';
 import { LegendsNet, type Link } from './client';
 import { seen, seenClock } from './perspective';
 import type { EndInfo } from './protocol';
 
-const recordKey = () => {
-  try {
-    return isUnlockAll() ? 'kyntraze-legends-online-record-unlock' : 'kyntraze-legends-online-record';
-  } catch {
-    return 'kyntraze-legends-online-record';
-  }
-};
 /** A local, unranked tally of friendly duels. It is a receipt, not a ladder: nothing verifies it and nothing is paid for it. */
 export interface Receipt {
   wins: number;
   losses: number;
   draws: number;
 }
-export const readReceipt = (): Receipt => {
-  try {
-    const r = JSON.parse(localStorage.getItem(recordKey()) ?? '{}') as Partial<Receipt>;
-    return { wins: Math.max(0, Number(r.wins) | 0), losses: Math.max(0, Number(r.losses) | 0), draws: Math.max(0, Number(r.draws) | 0) };
-  } catch {
-    return { wins: 0, losses: 0, draws: 0 };
-  }
-};
-const writeReceipt = (r: Receipt) => {
-  try {
-    localStorage.setItem(recordKey(), JSON.stringify(r));
-  } catch {
-    /* storage blocked */
-  }
-};
+const slot = saveSlot<Receipt>({
+  limit: 1000,
+  parse: text => {
+    const r = parseJson(text);
+    return isRecord(r) ? { wins: countOr0(r.wins), losses: countOr0(r.losses), draws: countOr0(r.draws) } : null;
+  },
+});
+const recordKey = () => profileKey(STORES.legendsOnline);
+export const readReceipt = (): Receipt => slot.load(browserKV(), recordKey()).value ?? { wins: 0, losses: 0, draws: 0 };
+const writeReceipt = (r: Receipt) => slot.write(browserKV(), r, recordKey());
 
 export class OnlineSession {
   readonly net: LegendsNet;

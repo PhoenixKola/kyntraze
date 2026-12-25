@@ -15,7 +15,8 @@ import {
 import { NO_CONFIG } from '../sim/RunConfig';
 import { ARENAS, ARENA_IDS, type ArenaId } from '../content/arenas';
 import { BARGAINS, BARGAIN_IDS, BLESSINGS, ARENA_LF, LF_KINDS, LF_RULES as F, type LfEvent } from '../b31/fractures';
-import { endLiving, protectedFrom, spawnEvent, startLiving } from '../sim/LivingFractures';
+import { endLiving, spawnEvent, startLiving } from '../sim/LivingFractures';
+import { protectedFrom } from '../sim/livingShared';
 import { lfCdr, lfMul } from '../sim/lfHooks';
 import { blocked } from '../sim/CollisionSystem';
 import { slotPlayer } from '../sim/CoopSystem';

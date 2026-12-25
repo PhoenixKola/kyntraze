@@ -14,12 +14,12 @@ export interface ConvergenceBundle {
 type Reg = {
   get(id: string): { modes: Partial<Record<string, unknown>>; forms: readonly { stage: number }[]; companion: { id: string } } | undefined;
 };
-const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const has = (o: object, k: string) => Object.hasOwn(o, k);
 
 export function validateConvergenceBundle(b: ConvergenceBundle, reg: Reg): string[] {
   const e: string[] = [],
     c = reg.get(b.hero);
-  if (!c || !c.modes.convergence) return [`${b.hero}: not a Convergence recruit in the active registry`];
+  if (!c?.modes.convergence) return [`${b.hero}: not a Convergence recruit in the active registry`];
   if (has(HERO_FORMS, b.hero)) e.push(`${b.hero}: already registered`);
   for (const u of [b.unit, b.familiar]) {
     if (has(UNIT, u.id)) e.push(`${u.id}: duplicate unit id`);

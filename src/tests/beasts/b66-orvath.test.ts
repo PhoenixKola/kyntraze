@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs';
 import { echoOfHero, echoHeroes } from '../../beasts/content/echoes';
 import { ECHOES, SPECIES_BY_ID, learnset } from '../../beasts/content/species';
 import { MOVE, SIGNATURES } from '../../beasts/content/moves';
-import { OPPONENT_BY_ID, wildTable, ZONE_INFO } from '../../beasts/content/campaign';
+import { wildTable, ZONE_INFO } from '../../beasts/content/campaign';
+import { OPPONENT_BY_ID } from '../../beasts/content/opponents';
 import { applyBattle, availableOpponent, fixtureJournal, trainerBattle, setFlag } from '../../beasts/core/session';
 import {
   defaultRules,
@@ -91,7 +92,7 @@ describe('B66 Beasts: Orvath, Celestial Leviathan Echo (production content)', ()
       defaultRules(),
       3,
     );
-    const slot = s.sides[0].fighters[0].moves.findIndex(m => m === 'leviathan_coil');
+    const slot = s.sides[0].fighters[0].moves.indexOf('leviathan_coil');
     expect(slot).toBeGreaterThanOrEqual(0);
     expect(legalCommands(s, 0).some(c => c.t === 'move' && c.slot === slot)).toBe(true);
     const foeBefore = s.sides[1].fighters[0].hp;

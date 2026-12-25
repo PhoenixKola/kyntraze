@@ -134,10 +134,11 @@ function Roster({
     nav = useRef<HTMLElement>(null),
     want = useRef<string | null>(null);
   const shown = paged ? heroes.slice(page * PAGE, page * PAGE + PAGE) : heroes;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follows the selection only; turning the page by hand must not be undone
   useEffect(() => {
     if (paged && Math.floor(idx / PAGE) !== page && want.current === null)
       setPage(Math.floor(idx / PAGE)); /* selection moved elsewhere (controller / key) */
-  }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idx]);
   useEffect(() => {
     if (want.current) {
       nav.current?.querySelector<HTMLElement>(`[data-testid="hero-card-${want.current}"]`)?.focus();
@@ -374,7 +375,7 @@ export function HeroSelect({
         </div>
         {tab === 'run' ? (
           <div className="hs-config">
-            <div className="hs-loadout" data-testid="loadout-strip" aria-label="Run loadout">
+            <div role="group" className="hs-loadout" data-testid="loadout-strip" aria-label="Run loadout">
               {onMode &&
                 tile(
                   'Mode',

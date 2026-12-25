@@ -14,7 +14,7 @@ const VIEWS: [number, number][] = [
 const HEROES = (process.env.TC_HEROES ?? 'kai,ren,sora,vex,astra').split(',');
 const OUTCOMES = (process.env.TC_OUTCOMES ?? 'win,loss').split(',');
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const q = window.__KYNT_QA__, s = q.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const q = window.__KYNT_QA__, s = q.sim(); ${f} })()`) as never);
 
 async function run(page: Page, hero: string, outcome: string, w: number, h: number) {
   await page.setViewportSize({ width: w, height: h });
@@ -95,7 +95,8 @@ for (const hero of HEROES)
             bad.push(`${w}x${h} button "${b.t}" out of view`);
         for (const b of m.buttons)
           if (b.b.width > w * 0.5 && m.buttons.length > 1) bad.push(`${w}x${h} button "${b.t}" oversized ${Math.round(b.b.width)}px`);
-        if (m.pose && m.stage?.shown && (m.pose.top < 0 || m.pose.left < 0)) bad.push(`${w}x${h} hero pose cut`);
+        // the frame around the hero is empty for at least 7% of its width on each side, so only more than that cuts the hero
+        if (m.pose && m.stage?.shown && (m.pose.top < 0 || m.pose.left < -m.pose.width * 0.07)) bad.push(`${w}x${h} hero pose cut`);
       }
       report(`results-${TAG}-${hero}-${outcome}.json`, { log, bad });
       expect(bad, bad.join('\n')).toEqual([]);

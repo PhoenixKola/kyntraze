@@ -11,7 +11,7 @@ import {
   NEM_KEY,
   type DuelResult,
 } from '../nemesis/ledger';
-import type { KV } from '../nexus/save/profile';
+import type { KV } from '../core/profileStore';
 
 const mem = (): KV => {
   const m = new Map<string, string>();

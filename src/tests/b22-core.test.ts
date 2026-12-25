@@ -3,7 +3,7 @@ import { ARENAS, ARENA_IDS, REALM_ARENAS, PROP_FOOTPRINTS } from '../content/are
 import { BOSS_KINDS, ENEMIES, REALM_KINDS } from '../content/enemies';
 import { BOSSES } from '../content/bosses';
 import { HEROES } from '../content/heroes';
-import { BOSS_SCHEDULE, FINALE_WARN_AT } from '../content/encounters';
+import { BOSS_SCHEDULE, FINALE_WARN_AT, THREAT_CURVE } from '../content/encounters';
 import { UPGRADES } from '../content/upgrades';
 import { RELICS, RELIC_IDS } from '../b22/relics';
 import { BRANCHES, BRANCH_RULES, branchesFor } from '../b22/branches';
@@ -37,7 +37,6 @@ import {
 } from '../b22/challenges';
 import { REALM_TABLE } from '../b22/realms';
 import { quiet, run, hazardsOf } from './b22util';
-import { THREAT_CURVE } from '../content/encounters';
 
 describe('B22 content counts (the audited matrix)', () => {
   it('2 new arenas, 4 total; 6 new archetypes (+1 sigil object); 9 bosses (7 new); 4 heroes', () => {

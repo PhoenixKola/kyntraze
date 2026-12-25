@@ -54,7 +54,7 @@ export function assertClipHeader(raw: unknown, dir: ClipFacing, kind: string, wh
   if (!Array.isArray(m.origin_px) || m.origin_px.length !== 2) throw new Error(`${label}: origin_px`);
   if (!pos(m.origin_px[0])) throw bad('origin x');
   if (!pos(m.origin_px[1])) throw bad('origin y');
-  if (!m.root_motion || m.root_motion.baked !== false) throw new Error(`${label}: root_motion.baked must be false`);
+  if (m.root_motion?.baked !== false) throw new Error(`${label}: root_motion.baked must be false`);
 }
 /** Clip-level rules every reader relies on (presence, positive frames/fps, loop flag, complete per-clip frame, Death holds its last frame). */
 export function assertClip(m: ClipManifest, clip: string, kind: string, who: string, missing = 'missing'): ClipInfo {

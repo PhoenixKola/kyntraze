@@ -4,11 +4,12 @@ import { defineConfig, devices } from '@playwright/test';
  *    npx playwright test --project=game legends.spec     per-game flows (2 min budget): everything else
  *    PW_PROD=1 npx playwright test --project=prod        the built game (run `npm run build` first): *-prod-*.spec.ts and the frame-time specs
  *  PW_VIDEO=1 records films, PW_SWIFTSHADER=1 uses software GL, PW_UNCAP=1 lifts vsync, PW_BASE points at another running build.
- *  Port 5191 keeps clear of other local projects; the online specs use the local game server on 2567, never the official one. */
+ *  Ports 5191, 5192 and 2591 keep clear of other local projects and of a game server left running on 2567; no spec ever talks to the official one. */
 const on = (k: string) => Boolean(process.env[k]);
 const DEV = process.env.PW_BASE ?? 'http://127.0.0.1:5191',
   PROD = process.env.PW_BASE ?? 'http://127.0.0.1:5192',
-  SERVER = 'http://127.0.0.1:2567/legends/health';
+  GAME_PORT = '2591',
+  SERVER = `http://127.0.0.1:${GAME_PORT}/health`;
 const size = { width: 1280, height: 720 };
 const gl = on('PW_SWIFTSHADER')
   ? ['--use-gl=swiftshader', '--enable-unsafe-swiftshader']
@@ -29,7 +30,13 @@ const film = {
   launchOptions: { args },
 };
 const prodSpecs = ['*-prod-*.spec.ts', 'prod-smoke.spec.ts', 'p01-*.spec.ts', 'p04-perf.spec.ts'];
-const serve = (command: string, url: string) => ({ command, url, reuseExistingServer: true, timeout: 240_000 });
+const serve = (command: string, url: string, env: Record<string, string> = {}) => ({
+  command,
+  url,
+  env,
+  reuseExistingServer: true,
+  timeout: 240_000,
+});
 export default defineConfig({
   testDir: './e2e',
   outputDir: process.env.PW_OUT ?? 'test-results/pw-output',
@@ -48,8 +55,8 @@ export default defineConfig({
   webServer: process.env.PW_BASE
     ? []
     : [
-        serve('npx vite --port 5191 --strictPort', DEV),
-        serve('npx vite-node src/server/main.ts', SERVER),
+        serve('npx vite --port 5191 --strictPort', DEV, { VITE_KYNT_LOCAL_PORT: GAME_PORT }),
+        serve('npx vite-node src/server/main.ts', SERVER, { PORT: GAME_PORT }),
         ...(on('PW_PROD') ? [serve('npx vite preview --port 5192 --strictPort', PROD)] : []),
       ],
 });

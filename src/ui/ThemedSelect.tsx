@@ -84,6 +84,7 @@ export function ThemedSelect({
       window.removeEventListener('scroll', put, true);
     };
   }, [open, options.length]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only opening and the first placement matter; following every scroll would steal the focus
   useEffect(() => {
     if (!open || !place) return;
     list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus({ preventScroll: false });
@@ -93,7 +94,7 @@ export function ThemedSelect({
     };
     window.addEventListener('pointerdown', away, true);
     return () => window.removeEventListener('pointerdown', away, true);
-  }, [open, !!place]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, !!place]);
   const key = (e: KeyboardEvent) => {
     if (!open) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {

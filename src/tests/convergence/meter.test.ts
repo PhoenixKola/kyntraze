@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { simulate, type BattleSpec } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import type { BattleSpec } from '../../convergence/core/battle/shared';
 import { meterAt } from '../../convergence/core/meter';
 import { UNITS } from '../../convergence/content/units';
 

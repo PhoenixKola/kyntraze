@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CAP_TICKS, simulate, type BattleSpec } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import { CAP_TICKS, type BattleSpec } from '../../convergence/core/battle/shared';
 import { CELLS, NEAR_CELLS, cellId, centre, distance, isNear, mirror, neighbors, rowOf } from '../../convergence/core/hex';
 import { Rng } from '../../convergence/core/rng';
 import { foldEvents } from '../../convergence/core/replay';

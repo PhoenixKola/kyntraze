@@ -2,6 +2,7 @@
  * and fusion ids, mode roles) plus one explicit semantic version per mode for the local rules. It never hashes function source, file paths or art bytes.
  * A mode bumps its handler version when its own hero mechanics change, so presentation-only edits never reject a compatible client. */
 
+import { fnvHex } from '../core/random';
 import { activeRegistry } from './resolve';
 import type { Registry } from './registry';
 import type { CharacterDef, ModeId } from './model';
@@ -16,14 +17,6 @@ export const HANDLER_VERSION: Readonly<Record<ModeId, number>> = {
   arena: 2,
   nexus: 1,
 };
-export function fnv(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, '0');
-}
 export function canonicalIdentity(reg: Registry<CharacterDef>, mode: ModeId): string {
   return JSON.stringify(
     reg
@@ -41,4 +34,4 @@ export function canonicalIdentity(reg: Registry<CharacterDef>, mode: ModeId): st
   );
 }
 export const characterFingerprint = (mode: ModeId, reg: Registry<CharacterDef> = activeRegistry()): string =>
-  fnv(`${HANDLER_VERSION[mode]}|${canonicalIdentity(reg, mode)}`);
+  fnvHex(`${HANDLER_VERSION[mode]}|${canonicalIdentity(reg, mode)}`);

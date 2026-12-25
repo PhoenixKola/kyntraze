@@ -1,0 +1,401 @@
+/* B22 Archives */
+
+/* B22 art hooks */
+
+.hud-ult-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  vertical-align: middle;
+  margin-right: 0.4rem;
+}
+
+/* B22 UI pass: runners */
+
+/* B22 UI pass: ability tooltip, pause stats */
+.slot-tip {
+  width: max-content;
+  max-width: min(300px, 72vw);
+  padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u));
+  gap: calc(6 * var(--u));
+  background: linear-gradient(180deg, rgba(20, 30, 40, 0.98), rgba(8, 13, 19, 0.98));
+  border: 1px solid #b08a3e;
+  border-radius: 4px;
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 18px rgba(176, 138, 62, 0.15);
+}
+.slot-tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: #0a1118;
+  border-right: 1px solid #b08a3e;
+  border-bottom: 1px solid #b08a3e;
+}
+.hud-slots .slot:first-child .slot-tip::after {
+  left: calc(26 * var(--u));
+}
+.tip-head {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  padding-bottom: calc(7 * var(--u));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.tip-ico {
+  flex: none;
+  width: calc(32 * var(--u));
+  min-width: 26px;
+  aspect-ratio: 1;
+  background: rgba(0, 0, 0, 0.45) var(--ico) center / 70% no-repeat;
+  border: 1px solid #6f5a2e;
+  border-radius: 3px;
+}
+.tip-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tip-title strong {
+  font-size: max(12px, calc(14 * var(--u)));
+  letter-spacing: 0.03em;
+}
+.tip-title em {
+  font-size: max(10px, calc(9 * var(--u)));
+  color: #ff9d6a;
+}
+.tip-key {
+  flex: none;
+  min-width: 1.8em;
+  text-align: center;
+  font: 800 max(10px, calc(11 * var(--u))) / 1 var(--k-font, inherit);
+  padding: 4px 6px;
+  color: #f4dfae;
+  background: #141c24;
+  border: 1px solid #b08a3e;
+  border-bottom-width: 3px;
+  border-radius: 3px;
+}
+.tip-blurb {
+  color: #d6e2e7;
+  line-height: 1.4;
+}
+.tip-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 1px;
+  padding: calc(5 * var(--u)) calc(7 * var(--u));
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 3px;
+}
+.tip-stats > span {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(14 * var(--u));
+}
+.tip-stats b {
+  color: #8fb4bf;
+  font-weight: 700;
+}
+.tip-stats i {
+  font-style: normal;
+  color: #fff;
+  font-weight: 700;
+  text-align: right;
+}
+.slot-tip small {
+  margin-top: 0;
+  color: #7e97a1;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+.slot:focus .slot-tip {
+  opacity: 0;
+}
+.slot:hover .slot-tip,
+.slot:focus-visible .slot-tip {
+  opacity: 1;
+}
+
+.run-stats > div {
+  container-type: inline-size;
+  overflow: hidden;
+}
+.run-stats strong {
+  font-size: clamp(13px, 16cqw, 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.run-stats > div:last-child strong {
+  font-size: clamp(11px, 9cqw, 19px);
+}
+
+.hintbar .hint-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  cursor: pointer;
+  padding: 3px 8px 3px 3px;
+  border-radius: 3px;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.hintbar .hint-btn:hover,
+.hintbar .hint-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.09);
+  outline: 1px solid rgba(233, 194, 122, 0.5);
+}
+
+/* B22 UI pass: form rows fit every card (Kai has four) and always name the form */
+.form-row {
+  gap: calc(4 * var(--u));
+  width: 100%;
+}
+.form-row li {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  position: relative;
+}
+.form-row li span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: max(10px, calc(7 * var(--u)));
+  letter-spacing: 0.04em;
+}
+.form-row li em {
+  font-style: normal;
+  font-size: max(10px, calc(6 * var(--u)));
+  letter-spacing: 0.12em;
+  color: var(--k-mute);
+}
+.form-row li.void img {
+  filter: hue-rotate(-40deg) brightness(0.7) contrast(1.15);
+}
+.form-row img {
+  width: min(calc(30 * var(--u)), 100%);
+}
+
+/* B22 UI pass: modal close button */
+.modal {
+  position: relative;
+}
+.modal-x {
+  position: absolute;
+  top: calc(10 * var(--u));
+  right: calc(10 * var(--u));
+  z-index: 5;
+  width: max(28px, calc(36 * var(--u)));
+  height: max(28px, calc(36 * var(--u)));
+  padding: 0;
+  border: 0;
+  background: url(/ui/close.png) center / contain no-repeat;
+  cursor: pointer;
+  image-rendering: pixelated;
+  transition:
+    transform 0.1s,
+    filter 0.1s;
+}
+.modal-x:hover,
+.modal-x:focus-visible {
+  background-image: url(/ui/close-hover.png);
+  transform: scale(1.08);
+  outline: none;
+}
+.modal-x:active {
+  transform: scale(0.94);
+}
+
+/* B22 UI pass: Mode Select fits the screen - list with icons on the left, detail + co-op + confirm on the right */
+
+.coop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}
+.coop-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 5px 12px 5px 5px;
+  font-size: max(10px, calc(11 * var(--u)));
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.coop-chip img,
+.coop-chip .coop-solo {
+  width: calc(30 * var(--u));
+  min-width: 26px;
+  height: calc(30 * var(--u));
+  min-height: 26px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border-radius: 2px;
+  background: #0a1018;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: var(--k-dim);
+}
+.coop-chip:hover:not(:disabled),
+.coop-chip:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+.coop-chip.on {
+  border-color: var(--k-brass);
+  background: rgba(233, 194, 122, 0.16);
+  color: #fff;
+}
+.coop-chip:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* B22 UI pass: four arenas - one row of four on wide screens, a scrolling 2x2 otherwise */
+
+.hud-slots .slot .slot-tip kbd.tip-key {
+  position: static;
+  inset: auto;
+  transform: none;
+  margin: 0;
+}
+
+/* B22 UI pass 2: hero card text, mode panel overlap, deploy row, arena grid 2-up scroll */
+.hero-card-index {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+  font-size: max(10px, calc(9 * var(--u)));
+  padding-bottom: calc(4 * var(--u));
+}
+
+@media (max-height: 620px) {
+  button.hero-card .form-row li span {
+    display: block;
+  }
+  button.hero-card .hero-copy p {
+    display: none;
+  }
+}
+
+.hero-card-index {
+  flex: none;
+}
+.coop-chip {
+  padding: 4px 9px 4px 4px;
+  gap: 6px;
+  letter-spacing: 0.06em;
+}
+.coop-chips {
+  gap: calc(6 * var(--u));
+}
+.coop-chip img,
+.coop-chip .coop-solo {
+  width: calc(24 * var(--u));
+  min-width: 22px;
+  height: calc(24 * var(--u));
+  min-height: 22px;
+}
+
+/* B22 UI pass 3: arena strip never overlaps its own label; MODE sits beside BOON / CONTRACT */
+
+.loadout-strip .mode-strip {
+  margin-right: 0;
+}
+
+/* B22 UI pass 3: tab icons, Shattered Horizons button, mastery pictures, loading hero */
+.tab-ico {
+  width: calc(22 * var(--u));
+  min-width: 16px;
+  height: auto;
+  margin-right: calc(8 * var(--u));
+  vertical-align: middle;
+  opacity: 0.92;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+
+/* B22: icons on the run-loadout chips */
+
+/* B23: the hero's own victory pose (real sheet frames) beside the results plate; hidden on short or narrow screens so nothing in the footer is ever pushed */
+
+/* B23: long button labels wrap instead of being cropped, and on windows up to 600 px tall the decorative crest / subtitle give way so the Marks Earned panel is fully visible */
+
+/* B23: mastery crest artworks (ImageGen, art/crests) */
+
+/* ability tooltip: the box scales with the HUD like its text does, and the key badge can never squeeze the title out from under itself */
+.slot-tip {
+  max-width: min(max(300px, calc(300 * var(--u))), 72vw);
+}
+.tip-title {
+  flex: 1 1 auto;
+  min-width: 3.5em;
+}
+.tip-key {
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+
+/* B26: the Crimson Ascendant skill icons are full-colour ImageGen art, not white glyph masks */
+.slot.art .slot-ico {
+  background: var(--ico) center / contain no-repeat !important;
+  -webkit-mask: none;
+  mask: none;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7));
+}
+.slot.art.cooling .slot-ico {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+.slot.art.locked .slot-ico {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.pick-check {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  font-style: normal;
+  background: #e9c27a;
+  color: #1a1206;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+.hero-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}

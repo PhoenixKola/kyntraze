@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 /* The rebuilt Legends table: cards are played by dragging, units attack and block by dragging, one button always says what happens next, and nothing covers anything else. */
-type Q = { ctl: { state: Record<string, any>; load: (s: unknown) => void; settings: Record<string, unknown> } }; // eslint-disable-line
+type Q = { ctl: { state: Record<string, any>; load: (s: unknown) => void; settings: Record<string, unknown> } };
 async function table(page: Page, w = 1280, h = 720) {
   await page.setViewportSize({ width: w, height: h });
   await page.goto('/?seed=31&unlock=all&qa=1');

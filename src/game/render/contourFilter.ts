@@ -83,13 +83,12 @@ export class ContourController extends (
   sparkAdd = 0;
   constructor(camera: unknown) {
     super(camera, 'FilterContour');
-    (this as unknown as Record<string, unknown>).setPaddingOverride &&
-      (this as unknown as { setPaddingOverride: (a: number, b: number, c: number, d: number) => void }).setPaddingOverride(
-        -22,
-        -22,
-        22,
-        22,
-      );
+    (this as unknown as { setPaddingOverride: (a: number, b: number, c: number, d: number) => void }).setPaddingOverride?.(
+      -22,
+      -22,
+      22,
+      22,
+    );
   }
 }
 /** Per Phaser game: a recreated game (hero change, retry) registers its own renderer again. */

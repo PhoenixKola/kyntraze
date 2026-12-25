@@ -4,12 +4,10 @@ import { CardFace } from './Card';
 import { Ic, Medal, artUrl, statesOf } from './Kit';
 import { ChoiceRow, DemoFlash, DemoSound, DemoSpeed, SwitchRow } from '../../ui/Options';
 import { TIERS, TIER_INFO } from '../ai/brain';
-import { CARD, KEYWORDS } from '../content/cards';
+import { CARD, KEYWORDS, CARDS } from '../content/cards';
 import { RULES } from '../core/types';
-import type { LegendsSave, Settings, Speed } from '../save/save';
+import { type LegendsSave, type Settings, type Speed, blankSave, parseProfile } from '../save/save';
 import { MILESTONES, collected } from '../collection/economy';
-import { CARDS } from '../content/cards';
-import { blankSave, parseProfile } from '../save/save';
 
 type Chapter = 'goal' | 'turns' | 'cards' | 'champions' | 'keywords' | 'controls';
 const CHAPTERS: { id: Chapter; label: string; icon: string }[] = [

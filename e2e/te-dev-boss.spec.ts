@@ -4,9 +4,7 @@ import { shotDir } from './te-run';
 
 /** Boss motion sheets in the real game: every attack of the Warden and the Seraph drawn in the view it is aimed in, the walk, the phase break and the death. */
 const sim = (page: Page, f: string) =>
-  page.evaluate(
-    new Function('return (function(){ const s = window.__KYNT_QA__.sim(), b = s.enemies[0], p = s.player; ' + f + ' })()') as never,
-  );
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(), b = s.enemies[0], p = s.player; ${f} })()`) as never);
 const drawn = (page: Page) =>
   page.evaluate(() => {
     const sc = (

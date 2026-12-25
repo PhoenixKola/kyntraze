@@ -186,7 +186,7 @@ export function createConvergence(o: ConvergenceOpts = {}) {
     const on = connected(room);
     if (on.length) return on[0];
     const any = room.humans.findIndex(Boolean);
-    return any < 0 ? 0 : any;
+    return Math.max(any, 0);
   };
   const addHuman = (room: Room, cl: Client): number => {
     const idx = room.humans.findIndex(h => !h);

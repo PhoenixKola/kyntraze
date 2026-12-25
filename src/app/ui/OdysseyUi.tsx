@@ -1,4 +1,5 @@
 /** B55 Fracture Odyssey UI: the in-run journey plaque, the exit confirmation, the sanctuary (one choice per fighter), the route / vote map, the travel-and-arrival card and the results timeline. Pure views of `snapshot.ody`; every action carries the stage epoch. */
+import { mmss } from '../../core/format';
 import { useEffect, useRef } from 'react';
 import type { OdyHud, Choice } from '../../odyssey/view';
 import { odyArt } from '../../odyssey/assets';
@@ -15,7 +16,6 @@ const TOKEN_ICON: Record<string, string> = {
   res_paradox: 'res_paradox',
 };
 const pct = (v: number) => `${Math.max(0, Math.min(100, Math.round(v * 100)))}%`;
-const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function OdysseyHud({ o }: { o: OdyHud }) {
   if (o.stage !== 'combat' && o.stage !== 'clear_pending' && o.stage !== 'exit_open') return null;
@@ -51,7 +51,7 @@ export function OdysseyHud({ o }: { o: OdyHud }) {
         </div>
       )}
       <footer>
-        <span className="ody-pips" aria-label="Journey progress">
+        <span role="img" className="ody-pips" aria-label="Journey progress">
           {o.journey.map((j, i) => (
             <u
               key={i}
@@ -60,13 +60,13 @@ export function OdysseyHud({ o }: { o: OdyHud }) {
             />
           ))}
         </span>
-        <span className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>
+        <span role="img" className="ody-res" aria-label={`Resonance ${o.resonance.length}`}>
           {o.resonance.map(t => (
             <img
               key={t}
               src={img(odyArt.icon(TOKEN_ICON[t] ?? 'res_star'))}
               alt=""
-              title={t.replace('res_', '') + ' resonance'}
+              title={`${t.replace('res_', '')} resonance`}
               draggable={false}
             />
           ))}
@@ -106,6 +106,7 @@ function useKeys(fn: (e: KeyboardEvent) => void, deps: unknown[]) {
     const h = (e: KeyboardEvent) => ref.current(e);
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the caller owns the list; the handler is always the latest one
   }, deps);
 }
 

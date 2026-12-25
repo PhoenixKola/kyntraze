@@ -1,15 +1,15 @@
 import { test, expect, type Page, type Browser, type BrowserContext } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { createServer, connect, type Socket, type Server } from 'node:net';
+import { startGameServer, type GameServer } from './gameServer';
+import { createServer, connect, type AddressInfo, type Socket, type Server } from 'node:net';
 import { join } from 'node:path';
 import { p02RunDir, report } from './p02-run';
 /* P02 A/B/C in real browsers: two Chrome contexts against a LOCAL real Rush server (never the official one). Each client reaches the server through its own
    TCP relay, so a "drop" is a real transport loss: the relay destroys both TCP sockets mid-stream, the browser sees an abnormal close and the client's own
    reconnect state machine has to bring the seat back. Both players keep casting at normal speed (60 Hz sim, real keyboard input). */
 test.use({ actionTimeout: 30_000, viewport: { width: 1280, height: 720 } });
-const PORT = 2597;
+let PORT = 0;
 type Relay = { port: number; cut: (block: boolean) => void; heal: () => void; close: () => void };
-function relay(port: number): Promise<Relay> {
+function relay(): Promise<Relay> {
   const socks = new Set<Socket>();
   let open = true;
   const srv: Server = createServer(c => {
@@ -34,9 +34,9 @@ function relay(port: number): Promise<Relay> {
     u.on('close', end);
   });
   return new Promise(res =>
-    srv.listen(port, '127.0.0.1', () =>
+    srv.listen(0, '127.0.0.1', () =>
       res({
-        port,
+        port: (srv.address() as AddressInfo).port,
         cut: block => {
           open = !block;
           for (const s of [...socks]) s.destroy();
@@ -56,7 +56,7 @@ const errs = (page: Page) => {
   const e: string[] = [];
   page.on('pageerror', x => e.push(String(x.stack ?? x).slice(0, 600)));
   page.on('console', m => {
-    if (m.type() === 'error' && !/WebSocket connection to .* failed/.test(m.text())) e.push('console: ' + m.text().slice(0, 300));
+    if (m.type() === 'error' && !/WebSocket connection to .* failed/.test(m.text())) e.push(`console: ${m.text().slice(0, 300)}`);
   }); /* refused handshakes while the relay is cut are the drop itself */
   return e;
 };
@@ -132,35 +132,19 @@ async function pair(
 }
 
 test.describe('P02 online reconnect over a real transport drop', () => {
-  let srv: ChildProcess;
+  let server: GameServer | null = null;
   let ra: Relay, rb: Relay;
   test.beforeAll(async () => {
-    // a server left over from an earlier run would silently test old code: refuse to start on a busy port
-    const busy = await new Promise<boolean>(res => {
-      const t = connect(PORT, '127.0.0.1');
-      t.once('connect', () => {
-        t.destroy();
-        res(true);
-      });
-      t.once('error', () => res(false));
-    });
-    if (busy) throw new Error(`port ${PORT} is already in use: stop the stale server first`);
-    srv = spawn(process.execPath, ['node_modules/vite-node/dist/cli.mjs', 'src/server/main.ts'], {
-      env: { ...process.env, PORT: String(PORT) },
-    }); // node itself, so the pid we stop is the server
-    await new Promise<void>(res => {
-      srv.stdout?.on('data', d => {
-        if (String(d).includes('listening')) res();
-      });
-      setTimeout(res, 25_000);
-    });
-    ra = await relay(2595);
-    rb = await relay(2596);
+    test.setTimeout(120_000);
+    server = await startGameServer();
+    PORT = server.port;
+    ra = await relay();
+    rb = await relay();
   });
   test.afterAll(() => {
     ra?.close();
     rb?.close();
-    srv?.kill();
+    server?.stop();
   });
 
   test('Bond Arts room: lobby drop and resume, then a mid-run drop while both keep casting; the guest returns to the same seat', async ({

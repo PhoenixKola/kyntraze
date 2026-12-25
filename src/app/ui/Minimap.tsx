@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { UI_FONT } from '../../ui/fonts';
 import { useEffect, useRef, useState } from 'react';
 import type { MiniMap } from '../../bridge/UiSnapshot';
@@ -101,8 +102,8 @@ function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, aren
   const def = ARENAS[arena as keyof typeof ARENAS] ?? ARENAS.gloam,
     sh = mapSheet(arena),
     { k, ox, oy, px } = fitMap(cw, ch);
-  const X = (x: number) => ox + x * k,
-    Y = (y: number) => oy + y * k;
+  const toX = (x: number) => ox + x * k,
+    toY = (y: number) => oy + y * k;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
@@ -114,10 +115,10 @@ function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, aren
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, cw, ch);
   // playable floor: the inset rectangle a touch lighter than the outer margin, with fine perimeter ticks every 200 world px
-  const L = X(def.inset),
-    T = Y(def.inset),
-    R = X(W - def.inset),
-    B = Y(H - def.inset);
+  const L = toX(def.inset),
+    T = toY(def.inset),
+    R = toX(W - def.inset),
+    B = toY(H - def.inset);
   ctx.fillStyle = 'rgba(255,255,255,.025)';
   ctx.fillRect(L, T, R - L, B - T);
   ctx.strokeStyle = sh.ink;
@@ -126,23 +127,23 @@ function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, aren
   ctx.beginPath();
   const tk = px * 1.8;
   for (let x = 200; x < W; x += 200) {
-    ctx.moveTo(X(x), T);
-    ctx.lineTo(X(x), T + tk);
-    ctx.moveTo(X(x), B);
-    ctx.lineTo(X(x), B - tk);
+    ctx.moveTo(toX(x), T);
+    ctx.lineTo(toX(x), T + tk);
+    ctx.moveTo(toX(x), B);
+    ctx.lineTo(toX(x), B - tk);
   }
   for (let y = 200; y < H; y += 200) {
-    ctx.moveTo(L, Y(y));
-    ctx.lineTo(L + tk, Y(y));
-    ctx.moveTo(R, Y(y));
-    ctx.lineTo(R - tk, Y(y));
+    ctx.moveTo(L, toY(y));
+    ctx.lineTo(L + tk, toY(y));
+    ctx.moveTo(R, toY(y));
+    ctx.lineTo(R - tk, toY(y));
   }
   ctx.stroke();
   // hazard geometry, faint: where it can strike
   const hz = def.hazard as { lanes?: { x: number; y: number; w: number; h: number }[]; radius?: number };
   if (hz.lanes) {
     ctx.fillStyle = sh.lane;
-    for (const l of hz.lanes) ctx.fillRect(X(l.x - l.w / 2), Y(l.y - l.h / 2), l.w * k, l.h * k);
+    for (const l of hz.lanes) ctx.fillRect(toX(l.x - l.w / 2), toY(l.y - l.h / 2), l.w * k, l.h * k);
   }
   if (hz.radius) {
     ctx.strokeStyle = sh.lane.replace(/[\d.]+\)$/, '.32)');
@@ -152,7 +153,7 @@ function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, aren
       if (s.prop === 'pylon') {
         const fp = PROP_FOOTPRINTS.pylon;
         ctx.beginPath();
-        ctx.arc(X(s.x + fp.w / 2), Y(s.y + fp.h / 2), hz.radius * k, 0, TAU);
+        ctx.arc(toX(s.x + fp.w / 2), toY(s.y + fp.h / 2), hz.radius * k, 0, TAU);
         ctx.stroke();
       }
     ctx.setLineDash([]);
@@ -162,8 +163,8 @@ function drawTerrain(ctx: CanvasRenderingContext2D, cw: number, ch: number, aren
   for (const s of def.solids) {
     const fp = PROP_FOOTPRINTS[s.prop as keyof typeof PROP_FOOTPRINTS];
     if (!fp) continue;
-    const x = X(s.x),
-      y = Y(s.y),
+    const x = toX(s.x),
+      y = toY(s.y),
       w = Math.max(2, fp.w * k),
       h = Math.max(2, fp.h * k);
     ctx.fillStyle = 'rgba(0,0,0,.45)';
@@ -191,8 +192,8 @@ export function drawMarkers(
   still = false,
 ) {
   const { k, ox, oy, px } = fitMap(cw, ch),
-    X = (x: number) => ox + x * k,
-    Y = (y: number) => oy + y * k,
+    toX = (x: number) => ox + x * k,
+    toY = (y: number) => oy + y * k,
     pulse = still ? 0.6 : 0.5 + 0.5 * Math.sin(t * 4);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
@@ -204,8 +205,8 @@ export function drawMarkers(
     ctx.lineWidth = px * 0.9;
     const path = () => {
       ctx.beginPath();
-      if (h.shape === 'rect') ctx.rect(X(h.x - h.w / 2), Y(h.y - h.h / 2), h.w * k, h.h * k);
-      else ctx.arc(X(h.x), Y(h.y), h.r * k, 0, TAU);
+      if (h.shape === 'rect') ctx.rect(toX(h.x - h.w / 2), toY(h.y - h.h / 2), h.w * k, h.h * k);
+      else ctx.arc(toX(h.x), toY(h.y), h.r * k, 0, TAU);
     };
     if (h.live) {
       path();
@@ -226,8 +227,8 @@ export function drawMarkers(
   // the camera's vicinity (the design view fitted to this window's aspect): four corner brackets, not a hard box
   const vw = view.w * k,
     vh = view.h * k,
-    vx = Math.min(Math.max(X(m.px) - vw / 2, ox), ox + W * k - vw),
-    vy = Math.min(Math.max(Y(m.py) - vh / 2, oy), oy + H * k - vh),
+    vx = Math.min(Math.max(toX(m.px) - vw / 2, ox), ox + W * k - vw),
+    vy = Math.min(Math.max(toY(m.py) - vh / 2, oy), oy + H * k - vh),
     c = Math.min(vw, vh) * 0.16;
   ctx.strokeStyle = 'rgba(225,238,245,.34)';
   ctx.lineWidth = Math.max(1, px * 0.7);
@@ -254,15 +255,15 @@ export function drawMarkers(
       r = px * (near ? 1.35 : 1.05);
     ctx.fillStyle = kind === 1 ? (near ? '#d49cff' : '#9f6fd0') : near ? '#ff6f7c' : '#c85360';
     ctx.beginPath();
-    ctx.arc(X(f[i]), Y(f[i + 1]), r, 0, TAU);
+    ctx.arc(toX(f[i]), toY(f[i + 1]), r, 0, TAU);
     ctx.fill();
     ctx.stroke();
   }
   // elites: amber diamond with a dark keyline
   for (let i = 0; i < f.length; i += 3) {
     if (f[i + 2] !== 2) continue;
-    const x = X(f[i]),
-      y = Y(f[i + 1]),
+    const x = toX(f[i]),
+      y = toY(f[i + 1]),
       r = px * 3.1;
     ctx.fillStyle = '#ffcf7a';
     ctx.strokeStyle = '#1e1003';
@@ -279,8 +280,8 @@ export function drawMarkers(
   // bosses: a dark disc, a red ring and the skull glyph; one slow outer ring (static when still)
   for (let i = 0; i < f.length; i += 3) {
     if (f[i + 2] !== 3) continue;
-    const x = X(f[i]),
-      y = Y(f[i + 1]),
+    const x = toX(f[i]),
+      y = toY(f[i + 1]),
       s = Math.round(px * 10);
     ctx.strokeStyle = `rgba(255,86,96,${0.3 + 0.35 * pulse})`;
     ctx.lineWidth = px;
@@ -304,8 +305,8 @@ export function drawMarkers(
   }
   // Living Fractures: each event a distinct shape; a hidden cache only a vague ping
   for (const e of m.lf ?? []) {
-    const x = X(e.x),
-      y = Y(e.y),
+    const x = toX(e.x),
+      y = toY(e.y),
       r = px * 3.8,
       col = LF_COL[e.k] ?? '#fff';
     ctx.lineWidth = px * 0.9;
@@ -395,8 +396,8 @@ export function drawMarkers(
   };
   const a = m.ally;
   if (a) {
-    const x = X(a.x),
-      y = Y(a.y),
+    const x = toX(a.x),
+      y = toY(a.y),
       s = px * 3.4;
     if (a.down) {
       ctx.fillStyle = 'rgba(3,8,12,.78)';
@@ -417,8 +418,8 @@ export function drawMarkers(
     ctx.textBaseline = 'bottom';
     ctx.fillText('2', x, y - s * 1.3);
   }
-  const ppx = X(m.px),
-    ppy = Y(m.py),
+  const ppx = toX(m.px),
+    ppy = toY(m.py),
     glow = ctx.createRadialGradient(ppx, ppy, 0, ppx, ppy, px * 8);
   glow.addColorStop(0, 'rgba(130,240,245,.32)');
   glow.addColorStop(1, 'rgba(130,240,245,0)');
@@ -431,7 +432,6 @@ const viewFor = (w: number, h: number) => {
   const z = Math.min(w / DESIGN.w, h / DESIGN.h);
   return { w: w / z, h: h / z };
 };
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Minimap({ map, boss, reduced = false }: { map: MiniMap; boss: boolean; reduced?: boolean }) {
   const terrainRef = useRef<HTMLCanvasElement>(null),
@@ -476,7 +476,7 @@ export function Minimap({ map, boss, reduced = false }: { map: MiniMap; boss: bo
         icons.current,
         cache.current,
         viewFor(window.innerWidth, window.innerHeight),
-        reduced || reducedMotion(),
+        reduced || systemReducedMotion(),
       );
   });
   const st = mapStatus(map, boss);

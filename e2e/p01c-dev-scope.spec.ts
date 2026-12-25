@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { famModesThroughMerge } from './famModes';
 import { report } from './p01c-run';
 /* P01-14 inventory scenarios: short normal-speed browser runs for open B65/B67/B68/B69 items, on video in the run folder.
    Labelled QA setup (never normal progression): the separate QA bond store at Stage III, forms opened, Drive/Overdrive filled, the rival warm-up skipped, rival health set to reach its phases. */
@@ -99,13 +100,7 @@ test('B68 CB05: a Stage III companion body through transform, Overdrive merge an
   await play(page, 12_000);
   const form = await transform(page, 1);
   await patch(page, 's.player.odMeter = 100;'); // labelled
-  const modes: string[] = [];
-  await page.keyboard.press('KeyG');
-  for (let i = 0; i < 160 && !modes.includes('follow'); i++) {
-    const m = await read<string>(page, 'return s.fam ? s.fam.mode : "none";');
-    if (modes[modes.length - 1] !== m) modes.push(m);
-    await page.waitForTimeout(250);
-  }
+  const modes = await famModesThroughMerge(page, () => page.keyboard.press('KeyG'));
   await play(page, 6000);
   const tex = await page.evaluate(() => {
     const w = window as unknown as { __KYNT_TEX__: Set<string>; __KYNT_TEXMISS__: Set<string> };
@@ -125,6 +120,7 @@ test('B69 M09: Mastery Rules in local couch co-op (Kai + Vex)', async ({ page })
   const e = errs(page);
   await run(page, 'kai', { coop: 'vex', mastery: true });
   await play(page, 30_000);
+  await offers(page);
   const t = await read<{ a: boolean; b: boolean; ev: number; slots: number; kills: number; phase: string }>(
     page,
     'const other = s.party.slots[1 - s.party.cur].bag; return { a: !!s.mastery, b: !!other.mastery, ev: (s.mastery ? s.mastery.ev.length : 0) + (other.mastery ? other.mastery.ev.length : 0), slots: s.party.slots.length, kills: s.kills, phase: s.phase };',

@@ -24,7 +24,7 @@ async function client(port: number) {
   const until = async (f: () => boolean, ms = 4000) => {
     const t0 = Date.now();
     while (!f()) {
-      if (Date.now() - t0 > ms) throw new Error(`timeout; got ${msgs.map(x => x.t + (x.code ? ':' + x.code : '')).join(',')}`);
+      if (Date.now() - t0 > ms) throw new Error(`timeout; got ${msgs.map(x => x.t + (x.code ? `:${x.code}` : '')).join(',')}`);
       await sleep(15);
     }
   };

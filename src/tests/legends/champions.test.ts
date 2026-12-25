@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CARD, CARDS } from '../../legends/content/cards';
+import { CARD, CARDS, CONTENT_VERSION } from '../../legends/content/cards';
 import { FORMS, TOP, formId, overdriveId } from '../../legends/content/champions';
 import { awakenProblem, defId, goalsOf, nextForm, problem, stats } from '../../legends/core/board';
 import { applyAction, createMatch, replay } from '../../legends/core/engine';
 import { RULES, type GoalOn, type HeroId, type State, type Unit } from '../../legends/core/types';
 import { viewFor } from '../../legends/core/view';
-import { CONTENT_VERSION } from '../../legends/content/cards';
 import { act, attack, awaken, block, decks, events, fuse, held, pass, play, position, ref, resolve, unit } from './kit';
 
 const HEROES: HeroId[] = ['kai', 'ren', 'sora', 'vex'];

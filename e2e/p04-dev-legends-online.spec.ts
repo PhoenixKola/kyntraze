@@ -1,37 +1,18 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { startGameServer, type GameServer } from './gameServer';
 import { p04RunDir, report } from './p04-run';
 /* P04 M4: a private friend duel between two real browsers on a local server (never the official one), filmed from both seats: ready, hidden
    mulligan, real play by each seat's own view, a dropped link mid-duel that resumes, result and rematch. Every WebSocket frame each browser
    receives is kept and searched for the other seat's private state (hand cards, deck order, RNG). */
-const PORT = 2797;
-let server: ChildProcess | null = null;
+let PORT = 0,
+  server: GameServer | null = null;
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  server = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vite-node', 'src/server/main.ts'], {
-    env: { ...process.env, PORT: String(PORT) },
-    shell: process.platform === 'win32',
-    stdio: 'ignore',
-  });
-  for (let i = 0; i < 120; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${PORT}/legends/health`)).ok) return;
-    } catch {
-      /* not yet */
-    }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('local server did not start');
+  server = await startGameServer();
+  PORT = server.port;
 });
-test.afterAll(() => {
-  try {
-    if (process.platform === 'win32' && server?.pid) spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-    else server?.kill();
-  } catch {
-    /* gone */
-  }
-});
+test.afterAll(() => server?.stop());
 
 const seat = async (browser: Browser, name: string, dir: string) => {
   const ctx = await browser.newContext({
@@ -71,7 +52,7 @@ const drive = (page: Page, ms = 300_000) =>
     while (Date.now() - t0 < limit) {
       if (document.querySelector('[data-testid="lg-result"]')) return 'result';
       const q = (window as unknown as { __LG_QA__?: Q }).__LG_QA__;
-      if (q && q.ctl.canAct) {
+      if (q?.ctl.canAct) {
         if (q.ctl.view.phase === 'mulligan')
           (document.querySelector('[data-testid="lg-mulligan-ok"]') as HTMLButtonElement | null)?.click();
         else {

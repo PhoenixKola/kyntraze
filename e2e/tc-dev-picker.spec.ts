@@ -6,7 +6,7 @@ import { shotDir, report } from './tc-run';
    (move, number pick, timeout, cancel). TC_TAG names the folder; TC_REDUCED=1 captures with reduced motion. */
 const TAG = process.env.TC_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const UNLOCK: Record<string, string> = {
   kai: 's.cometUnlocked = true; s.apexUnlocked = true; s.apexGate = 0;',
   ren: 's.heroFormUnlocked = true; s.renF2 = true;',

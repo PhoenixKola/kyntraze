@@ -1,7 +1,9 @@
 /** Fracture Convergence online protocol (independent of the Rush co-op and Legends protocols). Clients send typed intents only; the server owns the seed, the shared pool, every private shop, the clocks, the pairings, the bots and every result. Each frame a client sends is validated against a strict, bounded schema. No chat, no accounts, no ranking. */
+import { isIntIn, isRecord } from '../../core/valid';
+import { fnvHex } from '../../core/random';
 import { characterFingerprint } from '../../characters/fingerprint';
 import { RULES, type Pending } from '../core/match';
-import type { BattleSpec } from '../core/battle';
+import type { BattleSpec } from '../core/battle/shared';
 import { TOURNAMENT_VERSION, ARENA_KEYS, type ArenaKey } from '../core/tournament';
 import { AI_VERSION, DIFFICULTIES, type Difficulty } from '../core/ai';
 import { UNITS } from '../content/units';
@@ -27,17 +29,9 @@ export const CLOCK_DEFAULT = {
 } as const;
 export type ClockCfg = { -readonly [K in keyof typeof CLOCK_DEFAULT]: number };
 
-function fnv(text: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h.toString(16).padStart(8, '0');
-}
 /** One short fingerprint of the rules, the AI, the tournament format and the whole content pool: two builds that disagree cannot play together. */
 export const contentHash = (): string =>
-  fnv(
+  fnvHex(
     [
       CV_PROTOCOL,
       RULES.version,
@@ -287,8 +281,6 @@ const BODY_KEYS = {
   shoplock: ['type', 'on'],
   lockin: ['type', 'on'],
 } as const;
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const int = (v: unknown, lo = 0, hi = 1_000_000): v is number => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
 const onlyKeys = (o: Record<string, unknown>, keys: readonly string[]) => Object.keys(o).every(k => keys.includes(k));
 const RID = /^[A-Za-z0-9_-]{1,40}$/,
   CODE = /^[A-HJ-NP-Z2-9]{6}$/,
@@ -307,7 +299,7 @@ export const validCode = (c: unknown): c is string => typeof c === 'string' && C
 
 export function parseBody(v: unknown): IntentBody | null {
   if (
-    !isObj(v) ||
+    !isRecord(v) ||
     typeof v.type !== 'string' ||
     !Object.hasOwn(BODY_KEYS, v.type) ||
     !onlyKeys(v, BODY_KEYS[v.type as keyof typeof BODY_KEYS])
@@ -315,9 +307,9 @@ export function parseBody(v: unknown): IntentBody | null {
     return null;
   switch (v.type) {
     case 'buy':
-      return int(v.slot, 0, RULES.shop - 1) ? { type: 'buy', slot: v.slot } : null;
+      return isIntIn(v.slot, 0, RULES.shop - 1) ? { type: 'buy', slot: v.slot } : null;
     case 'sell':
-      return int(v.uid) ? { type: 'sell', uid: v.uid } : null;
+      return isIntIn(v.uid) ? { type: 'sell', uid: v.uid } : null;
     case 'reroll':
       return { type: 'reroll' };
     case 'xp':
@@ -325,17 +317,17 @@ export function parseBody(v: unknown): IntentBody | null {
     case 'place': {
       const b = v.bench !== undefined,
         c = v.cell !== undefined;
-      if (!int(v.uid) || b === c) return null;
-      if (b && !int(v.bench, 0, RULES.bench - 1)) return null;
-      if (c && !int(v.cell, 0, 55)) return null;
+      if (!isIntIn(v.uid) || b === c) return null;
+      if (b && !isIntIn(v.bench, 0, RULES.bench - 1)) return null;
+      if (c && !isIntIn(v.cell, 0, 55)) return null;
       return { type: 'place', uid: v.uid, ...(b ? { bench: v.bench as number } : { cell: v.cell as number }) };
     }
     case 'equip':
-      return int(v.inst) && int(v.uid) ? { type: 'equip', inst: v.inst, uid: v.uid } : null;
+      return isIntIn(v.inst) && isIntIn(v.uid) ? { type: 'equip', inst: v.inst, uid: v.uid } : null;
     case 'unequip':
-      return int(v.inst) && int(v.uid) ? { type: 'unequip', uid: v.uid, inst: v.inst } : null;
+      return isIntIn(v.inst) && isIntIn(v.uid) ? { type: 'unequip', uid: v.uid, inst: v.inst } : null;
     case 'choose':
-      return int(v.index, 0, 2) ? { type: 'choose', index: v.index } : null;
+      return isIntIn(v.index, 0, 2) ? { type: 'choose', index: v.index } : null;
     case 'shoplock':
       return typeof v.on === 'boolean' ? { type: 'shoplock', on: v.on } : null;
     case 'lockin':
@@ -362,10 +354,10 @@ export function parseClient(text: string): ClientMsg | null {
   } catch {
     return null;
   }
-  if (!isObj(m) || typeof m.t !== 'string' || !Object.hasOwn(KEYS, m.t) || !onlyKeys(m, KEYS[m.t as keyof typeof KEYS])) return null;
+  if (!isRecord(m) || typeof m.t !== 'string' || !Object.hasOwn(KEYS, m.t) || !onlyKeys(m, KEYS[m.t as keyof typeof KEYS])) return null;
   switch (m.t) {
     case 'hello':
-      return int(m.v, 0, 1000) &&
+      return isIntIn(m.v, 0, 1000) &&
         typeof m.name === 'string' &&
         m.name.length <= 80 &&
         typeof m.hash === 'string' &&
@@ -380,7 +372,7 @@ export function parseClient(text: string): ClientMsg | null {
           }
         : null;
     case 'ping':
-      return int(m.n, 0, 1e9) ? { t: 'ping', n: m.n } : null;
+      return isIntIn(m.n, 0, 1e9) ? { t: 'ping', n: m.n } : null;
     case 'create':
       return isArena(m.arena) && isDifficulty(m.difficulty) ? { t: 'create', arena: m.arena, difficulty: m.difficulty } : null;
     case 'config':
@@ -399,7 +391,7 @@ export function parseClient(text: string): ClientMsg | null {
       return { t: 'resync' };
     case 'intent': {
       const body = parseBody(m.body);
-      return typeof m.rid === 'string' && RID.test(m.rid) && int(m.rev) && body ? { t: 'intent', rid: m.rid, rev: m.rev, body } : null;
+      return typeof m.rid === 'string' && RID.test(m.rid) && isIntIn(m.rev) && body ? { t: 'intent', rid: m.rid, rev: m.rev, body } : null;
     }
   }
   return null;

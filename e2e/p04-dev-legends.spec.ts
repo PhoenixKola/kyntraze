@@ -171,7 +171,7 @@ async function act(page: Page, kind: string, arg: string, marks: Record<string, 
       if (kind === 'attack') return champ ? c.act({ type: 'attack', side: 0, attackers: [champ.iid] }) : 'no champion';
       if (kind === 'awaken') return champ ? c.act({ type: 'awaken', side: 0, unit: champ.iid }) : 'no champion';
       if (kind === 'fuse') {
-        const beast = me.units.find(u => u && u.card.endsWith('_beast'));
+        const beast = me.units.find(u => u?.card.endsWith('_beast'));
         return champ && beast ? c.act({ type: 'fuse', side: 0, unit: champ.iid, beast: beast.iid }) : 'no pair';
       }
       return 'unknown';

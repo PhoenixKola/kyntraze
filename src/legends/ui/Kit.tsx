@@ -118,7 +118,14 @@ export function Switch({
         <b>{label}</b>
         {note && <small>{note}</small>}
       </span>
-      <input type="checkbox" role="switch" checked={checked} onChange={e => onChange(e.target.checked)} data-testid={testId} />
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        aria-checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        data-testid={testId}
+      />
       <i aria-hidden="true" />
     </label>
   );
@@ -229,11 +236,11 @@ export function Page({
   art,
   className = '',
   children,
-  escape = true,
+  escape: closes = true,
   attrs,
 }: PageProps) {
   useEffect(() => {
-    if (!escape) return;
+    if (!closes) return;
     const h = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[data-lg-layer], .kz-layer, [data-select-pop]')) {
         e.preventDefault();
@@ -242,7 +249,7 @@ export function Page({
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
-  }, [escape, onBack]);
+  }, [closes, onBack]);
   return (
     <main className={`lm ${className}`} data-testid={testId} {...attrs}>
       <div className="lm-bg" aria-hidden="true" style={art ? bgOf(art) : undefined} />

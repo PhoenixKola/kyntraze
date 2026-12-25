@@ -32,11 +32,11 @@ import { bestFormOf } from '../app/ui/victoryPose';
 import { FighterProjection } from '../sim/fighterView';
 /** read-only per-fighter views for HUD and results reads; never switches the authoritative active slot */
 const fighterView = new FighterProjection();
-import type { GameState as GS } from '../sim/GameState';
+import type { GameState as GS, GameState } from '../sim/GameState';
 import { ascView } from './ascView';
-import { blankSnapshot, type DojoView, type MiniMap, type OfferCard, type UiSnapshot } from './UiSnapshot';
-import { UPGRADES, UPGRADE_BY_ID, type UpgradeId } from '../content/upgrades';
-import { previewUpgrade } from '../sim/UpgradeSystem';
+import { blankSnapshot, type DojoView, type MiniMap, type OfferCard, type UiSnapshot, type BossHud, type RivalHud } from './UiSnapshot';
+import { UPGRADES, UPGRADE_BY_ID, type UpgradeId, type UpgradeCategory } from '../content/upgrades';
+import { previewUpgrade, categoryStacks } from '../sim/UpgradeSystem';
 import { ENEMIES, isBoss, isRival, type BossKind } from '../content/enemies';
 import { BOSSES } from '../content/bosses';
 import { ARENAS } from '../content/arenas';
@@ -48,8 +48,6 @@ import { CHRONICLE_BY_ID, chronicleOfPlan, type ChronicleId } from '../b31/chron
 import { MARKS_CAP, blankMeta, finalizeRun, contractAvailable, type RunReward, type RunResult } from '../sim/MetaSystem';
 import { NO_CONFIG, toolCharges, type RunConfig } from '../sim/RunConfig';
 import { HERO_KIT, SORA, UPGRADE_OVERRIDES } from '../content/heroKits';
-import { categoryStacks } from '../sim/UpgradeSystem';
-import type { UpgradeCategory } from '../content/upgrades';
 export class GameBridge {
   private listeners = new Set<() => void>();
   private sim: Simulation | null = null;
@@ -715,8 +713,6 @@ export class GameBridge {
   }
 }
 
-import type { GameState } from '../sim/GameState';
-import type { BossHud, RivalHud } from './UiSnapshot';
 import { RIVALS } from '../nemesis/rivals';
 import { FEAT_INFO, ingestDuel, loadNemesis, nemesisEarnsHere, saveNemesis } from '../nemesis/ledger';
 import { INTRO_T, MODE } from '../nemesis/core';
@@ -748,7 +744,7 @@ function rivalHud(s: GameState, b: GameState['enemies'][number]): RivalHud | und
 }
 function bossHud(s: GameState): BossHud | null {
   const b = s.enemies.find(e => isBoss(e.kind) && !e.part && e.hp > 0);
-  if (!b || !b.ai) return null;
+  if (!b?.ai) return null;
   const def = BOSSES[b.kind as BossKind],
     parts = s.enemies
       .filter(p => p.part?.of === b.id && p.part.role !== 'decoy' && p.hp > 0)

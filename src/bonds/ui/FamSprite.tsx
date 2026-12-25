@@ -127,7 +127,7 @@ export function FamSprite({
       transform: flip ? 'scaleX(-1)' : undefined,
       '--sg': `#${pal.accent.toString(16).padStart(6, '0')}`,
     } as unknown as CSSProperties;
-  const spr = <span className={`bd-spr ${className}`} style={style} role="img" aria-label="" />;
+  const spr = <span className={`bd-spr ${className}`} style={style} aria-hidden="true" />;
   if (!ground) return spr;
   const feet = FEET[bodyManifest(companion, stage)] ?? 0.15;
   return (

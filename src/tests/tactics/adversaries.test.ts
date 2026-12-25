@@ -12,7 +12,11 @@ import {
   OVERDRIVE,
   STATUSES,
 } from '../../tactics/content';
-import { actorOf, createBattle, guardFactor, preview, react, restore, serialize, submit, whyNot } from '../../tactics/core/engine';
+import { createBattle, preview, react, submit } from '../../tactics/core/engine';
+import { restore, serialize } from '../../tactics/core/save';
+import { guardFactor } from '../../tactics/core/turns';
+import { whyNot } from '../../tactics/core/options';
+import { actorOf } from '../../tactics/core/actors';
 import { RULES } from '../../tactics/core/rules';
 import type { Actor, BattleEvent, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 import { FOE_ART } from '../../tactics/presentation/foeArt';

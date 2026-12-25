@@ -4,7 +4,8 @@
 import { ECHO_LINKS } from './echoes';
 import { MOVE, MOVES } from './moves';
 import { ECHOES, SPECIES, SPECIES_BY_ID } from './species';
-import { OPPONENTS, OPPONENT_BY_ID, ZONE_BY_ID, type Opponent } from './campaign';
+import { ZONE_BY_ID } from './campaign';
+import { OPPONENTS, OPPONENT_BY_ID, type Opponent } from './opponents';
 import type { MoveDef, SpeciesDef } from '../core/types';
 import { AREAS } from '../world/areaData';
 import type { Spot } from '../world/areas';
@@ -24,12 +25,12 @@ export interface BeastsBundle {
   spot: TrialSpot;
 }
 type Reg = { get(id: string): { modes: Partial<Record<string, unknown>>; companion: { id: string } } | undefined };
-const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const has = (o: object, k: string) => Object.hasOwn(o, k);
 
 export function validateBeastsBundle(b: BeastsBundle, reg: Reg): string[] {
   const e: string[] = [],
     c = reg.get(b.hero);
-  if (!c || !c.modes.beasts) return [`${b.hero}: not a Beasts-linked character in the active registry`];
+  if (!c?.modes.beasts) return [`${b.hero}: not a Beasts-linked character in the active registry`];
   if (ECHO_LINKS.some(l => l.companion === c.companion.id)) e.push(`${c.companion.id}: companion already has an echo`);
   const sp = b.species;
   if (has(SPECIES_BY_ID, sp.id)) e.push(`${sp.id}: duplicate species id`);

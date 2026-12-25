@@ -1,20 +1,21 @@
 /** Kai combat identity (authoritative sim): form-specific automatic fighting styles, the charged signature technique of each transformation (hold, aim, release, lunge, contact, detonate) and Primal Overdrive. The renderer only reads the state and events produced here. */
+import { flyIntent, freeAim } from './aim';
 import type { KillSrc } from './B22Hooks';
 import { overdriveOf, registeredCombatInput, registeredOdGain } from './HeroOverdrive';
 import { heroSignature } from './HeroSystem';
-import type { AbilityEventKind, Cast, Enemy, GameState, InputState } from './GameState';
+import type { Cast, Enemy, GameState, InputState } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { AUTO, FLY, FORM_BASICS, MELEE, OD, SHIFT, SIG, type Beat, type SigForm } from '../content/kaiCombat';
 import { TRANSCEND } from '../content/kaiTranscendence';
 import { formChoices } from './FormSystem';
-import { cancelCast } from './AbilitySystem';
+import { cancelCast } from './castControl';
 import { isBoss } from '../content/enemies';
 import { blocked, ejectFromSolids, slideMove } from './CollisionSystem';
 import { airCastAllowed, flightBusy } from './flightPolicy';
 import { featContact, tryTranscend, updateTranscendFeats } from './kaiTranscendence';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { normalize } from '../core/Math';
-import { faceOf, fistWorld } from './AbilitySystem';
-import { freeAim } from './ApexSystem';
+import { faceOf, fistWorld } from './bodyPoints';
 import { handOffset, strikeHand } from './Strike';
 import { surgeAutoMul } from './KaiKit';
 import { PDODGE, takeCounter } from './perfectDodge';
@@ -567,13 +568,6 @@ export function formShiftInput(s: GameState, input: InputState, fDown: boolean, 
       if (formShift(s, to)) return;
     }
   }
-}
-/** One press toggles flight; a second press lands (with the dive slam once it has been airborne long enough). Flight that cannot start (cooldown, no Drive) or has ended drops the toggle. Plain flyHeld still works as a hold. */
-export function flyIntent(s: GameState, input: InputState): boolean {
-  const p = s.player;
-  if (input.flyToggle) p.flyOn = !p.flyOn;
-  if (p.flyOn && p.flyT === 0 && (p.flyCd > 0 || p.drive < 12 || p.form < 1)) p.flyOn = false;
-  return !!input.flyHeld || p.flyOn;
 }
 /** Called once per tick per fighter with their raw input and the previous tick's held state; returns the new held flags. */
 export function kaiCombatInput(s: GameState, input: InputState, prev: { sig: boolean; od: boolean }): { sig: boolean; od: boolean } {

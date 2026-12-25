@@ -161,7 +161,7 @@ test('games: every home, one deep screen each, and the way back', async ({ brows
     tactics: 'tx-tab-practice',
     legends: 'lg-champions-open',
     convergence: 'cv-compendium-btn',
-    beasts: 'bs-atlas-home',
+    beasts: 'bs-duel',
     arena: 'ar-tile-heroes',
   };
   await film(browser, 'games-tour', async page => {

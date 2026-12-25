@@ -1,4 +1,5 @@
 /** Practice Academy: eight drills with medals plus a freeplay sandbox. */
+import { mmss } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { HEROES } from '../content/kits';
 import { DRILLS, Drill, drillConfig, type DrillDef } from '../core/drills';
@@ -10,8 +11,6 @@ import type { MatchCtx, ModeApi } from './api';
 import { Faces, Figure, MEDAL, Medal, Page, tint } from './Page';
 import { Board } from './drillArt';
 import { Bars, arArt } from './kit';
-
-const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function recordDrill(p: Profile, id: string, d: Drill): { profile: Profile; earned: string[] } {
   const next: Profile = JSON.parse(JSON.stringify(p)) as Profile,
@@ -49,13 +48,14 @@ function DrillHud({
     const t = setInterval(() => tick(n => n + 1), 100);
     return () => clearInterval(t);
   }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: records once, when the drill ends
   useEffect(() => {
     if (drill && drill.state === 'done' && !saved.current) {
       saved.current = true;
       const r = recordDrill(api.getProfile(), drill.def.id, drill);
       api.commit(r.profile, r.earned);
     }
-  }, [drill, drill?.state]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [drill, drill?.state]);
   if (!drill)
     return (
       <div className="ar-drill free" data-testid="ar-drill">
@@ -76,7 +76,7 @@ function DrillHud({
           <span data-testid="ar-drill-progress">
             {drill.progress} / {drill.target} {drill.def.unit}
           </span>
-          <time data-warn={drill.left < 10 ? 1 : 0}>{fmt(drill.left)}</time>
+          <time data-warn={drill.left < 10 ? 1 : 0}>{mmss(drill.left)}</time>
         </div>
         <small>{drill.hint}</small>
       </div>
@@ -90,20 +90,20 @@ function DrillHud({
               <>
                 <Medal m={drill.medal} className="won" />
                 <p>
-                  Finished in <b>{fmt(drill.elapsed)}</b>
+                  Finished in <b>{mmss(drill.elapsed)}</b>
                 </p>
                 <ul className="am-times">
                   <li className={drill.medal >= 3 ? 'on' : ''}>
                     <Medal m={3} />
-                    {fmt(drill.def.gold)}
+                    {mmss(drill.def.gold)}
                   </li>
                   <li className={drill.medal >= 2 ? 'on' : ''}>
                     <Medal m={2} />
-                    {fmt(drill.def.silver)}
+                    {mmss(drill.def.silver)}
                   </li>
                   <li className="on">
                     <Medal m={1} />
-                    {fmt(drill.def.limit)}
+                    {mmss(drill.def.limit)}
                   </li>
                 </ul>
               </>
@@ -225,8 +225,8 @@ export default function TrainScreen({ api }: { api: ModeApi }) {
                   <b>{x.name}</b>
                   <small>{x.blurb}</small>
                   <em>
-                    {m?.best ? `Best ${fmt(m.best)}. ` : ''}
-                    {next ? `${MEDAL[md + 1]} in ${fmt(next)}` : 'Nothing left to prove'}
+                    {m?.best ? `Best ${mmss(m.best)}. ` : ''}
+                    {next ? `${MEDAL[md + 1]} in ${mmss(next)}` : 'Nothing left to prove'}
                   </em>
                 </span>
               </button>

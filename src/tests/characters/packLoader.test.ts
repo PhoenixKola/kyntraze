@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-/* P07 M1: the Rush pack page loader's ownership and failure paths, driven through its public surface (usePacks + the loader file
+/* P07 M1: the Rush pack page loader's ownership and failure paths, driven through its public surface (attachPacks + the loader file
    it queues) with Phaser replaced by the few pieces the loader uses. Covers a normal page, a rectangle outside the decoded page,
    a refused or throwing registration, a texture that already exists, a page that fails to decode, a scene that shuts down while
    its page decodes, and repeated set-up on one loader. */
@@ -124,8 +124,8 @@ beforeEach(() => {
 });
 
 async function run(scene: Scene, keys: string[], prep?: (s: Scene) => void) {
-  const { usePacks } = await import('../../game/packLoader');
-  usePacks(scene as never, INDEX);
+  const { attachPacks } = await import('../../game/packLoader');
+  attachPacks(scene as never, INDEX);
   for (const k of keys) scene.load.image(k, `art/fx/${k}.png`);
   prep?.(scene);
   const f = scene.load.files[0];
@@ -223,10 +223,10 @@ describe('Rush pack page loader (P07 M1)', () => {
     expect({ completed: f.completed, loose: s.load.loose }).toEqual({ completed: 0, loose: [] });
   });
   it('sets up one wrapper per loader and restores the loader methods at scene shutdown', async () => {
-    const { usePacks } = await import('../../game/packLoader');
+    const { attachPacks } = await import('../../game/packLoader');
     const s = new Scene(),
-      a = usePacks(s as never, INDEX),
-      b = usePacks(s as never, INDEX);
+      a = attachPacks(s as never, INDEX),
+      b = attachPacks(s as never, INDEX);
     expect(b).toBe(a);
     s.load.image('a', 'art/fx/a.png');
     expect(a.packed()).toBe(1);
@@ -235,7 +235,7 @@ describe('Rush pack page loader (P07 M1)', () => {
     s.load.image('b', 'art/fx/b.png');
     expect(s.load.loose).toEqual(['b']);
     expect(Object.hasOwn(s.load, 'image')).toBe(false);
-    const c = usePacks(s as never, INDEX);
+    const c = attachPacks(s as never, INDEX);
     expect(c).not.toBe(a);
   });
 });

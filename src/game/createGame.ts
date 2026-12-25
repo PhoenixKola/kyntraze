@@ -17,7 +17,7 @@ function resolveHero(bridge: GameBridge): HeroId {
     /* no location */
   }
   const net = bridge.getNet()?.room;
-  if (net && net.players[net.you]) return net.players[net.you].hero;
+  if (net?.players[net.you]) return net.players[net.you].hero;
   return bridge.getRunConfig().hero ?? 'kai';
 }
 /** Heroes fighting beside the runner: the local co-op partner, or the other players of an online room. */

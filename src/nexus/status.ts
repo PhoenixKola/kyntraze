@@ -2,6 +2,8 @@
 import { characters } from '../characters/catalog';
 import { STEPS } from '../tactics/campaign/steps';
 import { SPECIES, STARTERS } from '../beasts/content/species';
+import { STORES } from '../core/profileStore';
+import { recordOr as rec } from '../core/valid';
 import { GAME_IDS, type GameId } from './registry';
 
 export type Earned = 'earned' | 'unearned' | 'unavailable' | 'unreadable' | 'preview';
@@ -13,20 +15,10 @@ export interface DistrictStatus {
   label: string;
   detail: string;
 }
-/** The keys each game uses (kept beside a unit test that compares them with the games' own exports). */
-export const STATUS_KEYS: Record<GameId, { normal: string; qa: string }> = {
-  rush: { normal: 'kyntraze-b00-v1', qa: 'kyntraze-b00-v1-qa' },
-  tactics: { normal: 'kyntraze-tactics-v1', qa: 'kyntraze-tactics-v1-qa' },
-  legends: { normal: 'kyntraze-legends-v1', qa: 'kyntraze-legends-v1-qa' },
-  convergence: { normal: 'kyntraze-convergence-v1', qa: 'kyntraze-convergence-v1-qa' },
-  beasts: { normal: 'kyntraze-beasts-v1', qa: 'kyntraze-beasts-v1-qa' },
-  arena: { normal: 'kyntraze-arena-v1', qa: 'kyntraze-arena-v1-qa' },
-};
+export const STATUS_KEYS: Record<GameId, { normal: string; qa: string }> = STORES;
 export interface ReadKV {
   getItem(k: string): string | null;
 }
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? Math.max(0, Math.min(1e7, x)) : 0);
 const len = (x: unknown) => (Array.isArray(x) ? x.length : 0);
 const keysOf = (x: unknown) => Object.keys(rec(x)).length;

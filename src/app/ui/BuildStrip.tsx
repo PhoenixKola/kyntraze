@@ -25,6 +25,7 @@ export function BuildStrip({ owned, title }: { owned: OwnedUpgrade[]; title: str
           const cat = CATEGORIES[u.category];
           return (
             <span
+              role="img"
               key={o.id}
               tabIndex={0}
               className={`chip rarity-${u.rarity}`}

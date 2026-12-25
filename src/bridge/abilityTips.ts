@@ -150,7 +150,7 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
         name: 'Cometbreaker Cannon',
         key: 'R',
         pad: 'LB',
-        blurb: 'A huge cannon blast down your aim line.' + ult,
+        blurb: `A huge cannon blast down your aim line.${ult}`,
         stats: [
           ['Cooldown', cd(16 * m.sphereCd)],
           ['Damage', 'scales with Nova cards'],
@@ -173,8 +173,7 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
         name: CRUCIBLE.name,
         key: 'R',
         pad: 'LB',
-        blurb:
-          'Gather a golden halo and plant a solar crucible. It draws foes gently inward, pulses, then ends in one rising eruption.' + ult,
+        blurb: `Gather a golden halo and plant a solar crucible. It draws foes gently inward, pulses, then ends in one rising eruption.${ult}`,
         stats: [
           ['Damage / pulse', n(CRUCIBLE.pulseDamage * m.sphereDamage * m.formPower, 1)],
           ['Eruption', n(CRUCIBLE.finalDamage * m.sphereDamage * m.formPower)],
@@ -199,7 +198,7 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
         name: 'Nova Bloom',
         key: 'R',
         pad: 'LB',
-        blurb: 'Throw a golden sphere that detonates in a large burst.' + ult,
+        blurb: `Throw a golden sphere that detonates in a large burst.${ult}`,
         stats: [
           ['Damage', n(SPHERE.damage * m.sphereDamage)],
           ['Radius', `${n(SPHERE.radius * m.sphereRadius)} px`],
@@ -548,7 +547,7 @@ export function abilityTips(s: GameState): Record<TipSlot, AbilityTip> {
         ? hk.form2
         : (hk?.form ?? 'Flarebound');
   ft = {
-    name: s.hero === 'kai' ? 'Transform' : `${hk!.form}${hk!.form2 ? ' / ' + hk!.form2 : ''}`,
+    name: s.hero === 'kai' ? 'Transform' : `${hk!.form}${hk!.form2 ? ` / ${hk!.form2}` : ''}`,
     key: 'F',
     pad: 'Y',
     blurb: hk

@@ -41,6 +41,8 @@ async function start(page: Page) {
     (s.player as unknown as { hp: number }).hp = 1e6;
   });
 }
+const cinemaBegun = (page: Page) =>
+  page.waitForFunction(() => (window as unknown as { __KYNT_QA__: Qa }).__KYNT_QA__.sim().cinema !== null, null, { polling: 30 });
 const cinemaDone = (page: Page) =>
   page.waitForFunction(() => (window as unknown as { __KYNT_QA__: Qa }).__KYNT_QA__.sim().cinema === null, null, { timeout: 10000 });
 
@@ -63,7 +65,7 @@ test('F opens the form picker at once with the run frozen; 2 starts Cometheart, 
   await start(page);
   const t0 = (await qa(page)).time;
   await page.keyboard.press('f');
-  await page.waitForTimeout(150);
+  await expect(page.getByTestId('form-selector')).toBeVisible();
   await page.keyboard.press('f');
   await page.waitForTimeout(600);
   s = await qa(page);
@@ -84,8 +86,9 @@ test('E charges while Kai glides and fires on release (no pre-fire blink); R run
 }) => {
   await start(page);
   await page.keyboard.press('f');
-  await page.waitForTimeout(150);
+  await expect(page.getByTestId('form-selector')).toBeVisible();
   await page.keyboard.press('f');
+  await cinemaBegun(page);
   await cinemaDone(page);
   await page.waitForTimeout(700);
   const x0 = (await qa(page)).x;
@@ -120,7 +123,7 @@ test('E charges while Kai glides and fires on release (no pre-fire blink); R run
 test('retry during the Form III reveal starts a clean run', async ({ page }) => {
   await start(page);
   await page.keyboard.press('f');
-  await page.waitForTimeout(150);
+  await expect(page.getByTestId('form-selector')).toBeVisible();
   await page.keyboard.press('f');
   await page.waitForTimeout(400);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('kyntraze-retry')));

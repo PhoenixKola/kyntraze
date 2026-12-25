@@ -87,7 +87,7 @@ const BEHAVIOUR: Record<string, Omit<FamiliarDef, 'id' | 'name' | 'title'>> = {
 export const FAMILIARS = Object.fromEntries(
   characters
     .forMode('rush')
-    .filter(c => Object.prototype.hasOwnProperty.call(BEHAVIOUR, c.id))
+    .filter(c => Object.hasOwn(BEHAVIOUR, c.id))
     .map(c => [c.id, { ...BEHAVIOUR[c.id], id: c.companion.id, name: c.companion.name, title: c.companion.title }]),
 ) as Record<string, FamiliarDef>;
 /** Overdrive fusion and the return after it (s). */
@@ -106,7 +106,7 @@ const PAL = Object.fromEntries(
 export function registerFamiliar(hero: string, b: FamBehaviour, hasStyle: (s: string) => boolean) {
   const c = activeRegistry().get(hero);
   if (!c) throw new Error(`Rush: cannot register a familiar for unknown hero "${hero}"`);
-  if (Object.prototype.hasOwnProperty.call(FAMILIARS, hero)) throw new Error(`familiar for "${hero}" is already registered`);
+  if (Object.hasOwn(FAMILIARS, hero)) throw new Error(`familiar for "${hero}" is already registered`);
   if (!hasStyle(b.style)) throw new Error(`familiar style "${b.style}" is not registered (register it with registerFamStyle first)`);
   const a = c.companion.appearances,
     f = a[0];
@@ -122,7 +122,7 @@ export function registerFamiliar(hero: string, b: FamBehaviour, hasStyle: (s: st
   PAL[hero] = a.map(x => ({ accent: x.accent, edge: x.edge }));
 }
 export function familiarOf(hero: string): FamiliarDef {
-  const d = Object.prototype.hasOwnProperty.call(FAMILIARS, hero) ? FAMILIARS[hero] : undefined;
+  const d = Object.hasOwn(FAMILIARS, hero) ? FAMILIARS[hero] : undefined;
   if (!d) throw new Error(`Rush: no familiar registered for hero "${hero}"`);
   return d;
 }

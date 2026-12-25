@@ -1,7 +1,8 @@
-import Phaser from 'phaser';
+import { clamp01, smooth } from '../../core/Math';
+import type Phaser from 'phaser';
 import type { Cast, GameState } from '../../sim/GameState';
 import { BEAM, SPHERE, ABILITY_FEEL } from '../../content/abilities';
-import { beamOrigin, sphereOrigin } from '../../sim/AbilitySystem';
+import { beamOrigin, sphereOrigin } from '../../sim/bodyPoints';
 import type { HandAnchor } from '../../assets/kaiAnimation';
 import { FxPool } from './fxPool';
 import { evolution, tierSparks } from './buildEvolution';
@@ -18,11 +19,6 @@ export const abilityFxUrl = (n: string) => `/art/fx/kai-abilities/${n}.png`;
 
 /** Visual hit-pause: FX run at this fraction of real time for a few frames after a connecting pulse or a burst. The simulation is never paused or slowed. */
 const HIT_PAUSE = { scale: 0.18, pulse: 0.055, burst: 0.1 };
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const smooth = (u: number) => {
-  u = clamp01(u);
-  return u * u * (3 - 2 * u);
-};
 const rnd = Math.random;
 
 /** Base Kai's E (Fracture Lance) and R (Nova Bloom): projection, gather, release, sustain, contact and decay, all read from the cast / sphere shot / blasts and the on-screen hand anchor.

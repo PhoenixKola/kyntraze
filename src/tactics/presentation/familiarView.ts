@@ -106,18 +106,18 @@ export class FamiliarView {
     this.skin();
     this.sc.say(MOMENT.assist);
     this.spr.setFrame(FAM_FRAMES.windup);
-    void this.sc.pulse('tf/fx_perfect', this.spr.x + 24, this.spr.y, { w0: 20, w1: 80, ms: 180 });
+    void this.sc.fx.pulse('tf/fx_perfect', this.spr.x + 24, this.spr.y, { w0: 20, w1: 80, ms: 180 });
     await this.sc.wait(110);
     const dest = { x: to.x - 100, y: to.y - 6 };
     this.spr.setFrame(FAM_FRAMES.move[1]);
     await this.sc.tw(this.spr, { x: dest.x, y: dest.y }, 190, 'Cubic.easeIn');
     this.spr.setFrame(FAM_FRAMES.strike);
-    this.sc.blip(famFxKey(this.art, this.form, 'shot'), to.x - 20, to.y, { w: 170, ox: 0.8 }, 240);
+    this.sc.fx.blip(famFxKey(this.art, this.form, 'shot'), to.x - 20, to.y, { w: 170, ox: 0.8 }, 240);
   }
   /** one contact of the assist */
   impact(to: Pt, n: number) {
     this.sc.say(MOMENT.assistHit, 0.7);
-    void this.sc.pulse(famFxKey(this.art, this.form, 'burst'), to.x + ((n * 37) % 40) - 20, to.y + ((n * 23) % 36) - 18, {
+    void this.sc.fx.pulse(famFxKey(this.art, this.form, 'burst'), to.x + ((n * 37) % 40) - 20, to.y + ((n * 23) % 36) - 18, {
       w0: 50,
       w1: 130,
       ms: 260,
@@ -140,7 +140,7 @@ export class FamiliarView {
     const from = { x: this.spr.x, y: this.spr.y },
       s0 = this.spr.scaleX;
     this.spr.setFrame(FAM_FRAMES.move[2]);
-    await this.sc.each({ t: 0 }, { t: 1 }, ms, 'Cubic.easeIn', t => {
+    await this.sc.fx.each({ t: 0 }, { t: 1 }, ms, 'Cubic.easeIn', t => {
       const c = this.owner.chest,
         a = t * Math.PI * 3.4,
         r = (1 - t) * 120;
@@ -149,14 +149,21 @@ export class FamiliarView {
         .setScale(s0 * (1 - 0.75 * t))
         .setAlpha(1 - t * t * 0.8);
       if (Math.floor(t * 40) % 3 === 0)
-        this.sc.blip(famFxKey(this.art, this.form, 'burst'), this.spr.x, this.spr.y, { w: 40, a: 0.7 }, 180);
+        this.sc.fx.blip(famFxKey(this.art, this.form, 'burst'), this.spr.x, this.spr.y, { w: 40, a: 0.7 }, 180);
     });
     this.mode = 'merged';
     this.spr.setScale(s0).setAlpha(1);
     const c = this.owner.chest;
-    void this.sc.pulse(this.fuseTex('wrap'), c.x, c.y, { w0: 260, w1: 60, ms: 420, a: 0.9, tint: this.fuseTint('wrap'), depth: 10 });
-    void this.sc.pulse(this.fuseTex('crest'), c.x, c.y - 6, { w0: 150, w1: 330, ms: 800, a: 0.8, tint: this.fuseTint('crest'), depth: 5 });
-    void this.sc.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, {
+    void this.sc.fx.pulse(this.fuseTex('wrap'), c.x, c.y, { w0: 260, w1: 60, ms: 420, a: 0.9, tint: this.fuseTint('wrap'), depth: 10 });
+    void this.sc.fx.pulse(this.fuseTex('crest'), c.x, c.y - 6, {
+      w0: 150,
+      w1: 330,
+      ms: 800,
+      a: 0.8,
+      tint: this.fuseTint('crest'),
+      depth: 5,
+    });
+    void this.sc.fx.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, {
       w0: 130,
       w1: 230,
       ms: 650,
@@ -178,7 +185,7 @@ export class FamiliarView {
     const c = this.owner.chest,
       h = this.home(),
       s = SIZE[this.art] / this.sheet.fw;
-    void this.sc.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, {
+    void this.sc.fx.pulse(this.fuseTex('flare'), c.x, this.owner.by + 6, {
       w0: 110,
       w1: 190,
       ms: 560,
@@ -193,7 +200,7 @@ export class FamiliarView {
       .setAlpha(0)
       .setFrame(FAM_FRAMES.idle[0])
       .setVisible(true);
-    this.sc.blip(famFxKey(this.art, this.form, 'sigil'), c.x, this.owner.by + 4, { w: 190, a: 0.9, depth: 5 }, 700);
+    this.sc.fx.blip(famFxKey(this.art, this.form, 'sigil'), c.x, this.owner.by + 4, { w: 190, a: 0.9, depth: 5 }, 700);
     await this.sc.tw(this.spr, { x: h.x, y: h.y, scaleX: s, scaleY: s, alpha: 1 }, 620, 'Back.easeOut');
     this.mode = 'follow';
   }

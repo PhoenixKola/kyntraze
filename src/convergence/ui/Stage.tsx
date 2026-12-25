@@ -106,6 +106,7 @@ export function Stage({
     bind();
     return () => mq?.removeEventListener('change', on);
   }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the art tables and the unit set define the scene; a different set is a different stage
   useEffect(() => {
     const host = canvas.current!,
       sc = new ConvScene(art, defs, settings.arena),
@@ -136,7 +137,6 @@ export function Stage({
       gameRef.current = null;
     };
     // the art tables and the unit set define the scene; a different set is a different stage
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [art, defs.join(',')]);
   useEffect(() => {
     const game = gameRef.current;

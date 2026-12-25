@@ -3,18 +3,19 @@
  * form). Explicit hero + form dispatch: Azure Sovereign (form 1) is untouched. Every damage call goes through damageEnemy once; committed plans live in
  * plain SoraFields so a later change of world, form or aim cannot reroute them. Star Traces (cap 8, 5 s) come only from direct Prism Feather hits and
  * are consumed once each. Renderers only read the sera_* events, the fields and hx.traces. */
-import type { AbilityEventKind, Bolt, Enemy, GameState, HeroCast, SoraField } from './GameState';
+import type { Bolt, Enemy, GameState, HeroCast, SoraField } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { SERA, SERA_AUTO, SERA_E, SERA_Q, SERA_R, SERA_SHIFT, SERA_V, TRACE } from '../content/soraSeraph';
 import { SORA_OD } from '../content/soraCombat';
 import { ASCEND, SORA } from '../content/heroKits';
 import { blocked } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { clamp, normalize } from '../core/Math';
-import { freeAim } from './ApexSystem';
+import { freeAim } from './aim';
 import { strikeHand } from './Strike';
-import { aimDir, hand, newCast, nearest, pickGround } from './HeroSystem';
-import { faceOf } from './AbilitySystem';
-import { addField, alive, areaHit, byDistId, emit as emitBase, fixed, fm, freePoint, odBit, ringFx } from './SoraCombat';
+import { aimDir, hand, newCast, nearest, pickGround } from './heroCast';
+import { faceOf } from './bodyPoints';
+import { addField, alive, areaHit, byDistId, emit as emitBase, fixed, fm, freePoint, odBit, ringFx } from './soraShared';
 
 const emit = (s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number, tx?: number, ty?: number) =>
   emitBase(s, kind, x, y, n, tx, ty);

@@ -5,7 +5,7 @@ import { provideRegistry } from '../../characters/resolve';
 import type { CharacterDef } from '../../characters/model';
 import { ascensionPolicy, registerFormPolicy } from '../../sim/FormSystem';
 import { registerHeroKit, type HeroKitInfo } from '../../content/heroKits';
-import { registerHeroCombat } from '../../sim/HeroSystem';
+import { registerHeroCombat } from '../../sim/heroRegistry';
 import { registerFamStyle, hasFamStyle } from '../../sim/Familiar';
 import { registerFamiliar } from '../../content/familiars';
 import { damageEnemy } from '../../sim/CombatSystem';

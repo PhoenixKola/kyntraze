@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ClockSync, Countdown, mmss } from '../../convergence/net/clock';
 import { checkServer } from '../../convergence/net/client';
-import { blankProfile, parseProfile, ONLINE_MAX } from '../../convergence/save/save';
+import { blankProfile, parseProfile, ONLINE_MAX, ARENAS } from '../../convergence/save/save';
 import { UNITS } from '../../convergence/content/units';
 import { HERO_FORMS, FAM_OF, TOTAL_FORMS, TRANSFORMATIONS } from '../../convergence/content/forms';
 import { RELICS } from '../../convergence/content/relics';
@@ -11,7 +11,6 @@ import { DOCTRINES } from '../../convergence/content/doctrines';
 import { NEUTRALS } from '../../convergence/content/neutrals';
 import { LESSONS } from '../../convergence/core/lessons';
 import { DIFFICULTY_INFO } from '../../convergence/core/ai';
-import { ARENAS } from '../../convergence/save/save';
 
 describe('Convergence online client: server clock', () => {
   it('keeps the least delayed offset sample and survives jitter, delay and reordering', () => {

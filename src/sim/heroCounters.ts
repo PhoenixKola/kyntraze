@@ -1,12 +1,13 @@
 /** The perfect-dodge counters of Ren, Sora, Vex and Astra. Fired by the first auto after the dodge, along that auto's own strike direction; the second beats (Vex's echo, Astra's collapse) live in `hx.pd.after`. */
-import type { AbilityEventKind, Enemy, GameState } from './GameState';
+import type { Enemy, GameState } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { COUNTER } from '../content/counters';
 import { SORA } from '../content/heroKits';
 import { isBoss } from '../content/enemies';
 import { slideMove } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
-import { spawnBolt } from './HeroSystem';
-import { faceOf } from './AbilitySystem';
+import { damageEnemy } from './damage';
+import { spawnBolt } from './heroBolts';
+import { faceOf } from './bodyPoints';
 import { strikeHand } from './Strike';
 import { takeCounter } from './perfectDodge';
 

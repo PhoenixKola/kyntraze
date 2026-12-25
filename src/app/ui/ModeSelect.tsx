@@ -1,5 +1,6 @@
+import { heroFace } from '../../presentation/forms/heroArt';
 import { useMemo, useState } from 'react';
-import type { SaveV1 } from '../../sim/SaveSystem';
+import { type SaveV1, isQaRoute, isUnlockAll as isUnlockAllRoute } from '../../sim/SaveSystem';
 import { BOSS_RUSH_TRACKS, MASTERY_MODES, type BossRushTrack, type RunModeId } from '../../b22/plan';
 import { MasteryCodex, MasteryRules } from './MasteryUi';
 import { dailyChallenge, weeklyChallenge, untilReset, MODIFIER_BY_ID } from '../../b22/challenges';
@@ -7,7 +8,6 @@ import { ARENAS } from '../../content/arenas';
 import { Cta, Frame } from './b29/Kit';
 import '../modes.css';
 import { ASSET_BASE } from '../assetBase';
-import { isQaRoute, isUnlockAll as isUnlockAllRoute } from '../../sim/SaveSystem';
 import { RIVAL_IDS, TIER_RULES, type RivalId, type Tier } from '../../nemesis/types';
 import { RIVALS } from '../../nemesis/rivals';
 import { RivalCodex } from '../../nemesis/ui/Codex';
@@ -174,7 +174,7 @@ function RivalPick({
               <b>{x.name}</b>
               <small>{x.title}</small>
               {c.crest && (
-                <i className="rv-medal" title="Veteran crest earned" aria-label="Veteran crest earned">
+                <i role="img" className="rv-medal" title="Veteran crest earned" aria-label="Veteran crest earned">
                   ★
                 </i>
               )}
@@ -259,7 +259,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
     done = b22?.story.done ?? [];
   const best = (id: RunModeId) => {
     let x = 0;
-    for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(id + '|')) x = Math.max(x, b22!.records[k].bestScore);
+    for (const k of Object.keys(b22?.records ?? {})) if (k.startsWith(`${id}|`)) x = Math.max(x, b22!.records[k].bestScore);
     return x;
   };
   const chal = choice.id === 'daily_challenge' ? daily : choice.id === 'weekly_challenge' ? weekly : null;
@@ -280,7 +280,6 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
         track: id === 'boss_rush' ? (choice.track ?? 'initiation') : undefined,
         chapter: id === 'vex_trial' ? (choice.chapter ?? 1) : undefined,
       });
-  const face = (h: HeroId) => (h === 'kai' ? `${ASSET_BASE}ui/kai-portrait-base.png` : `${ASSET_BASE}ui/heroes/${h}-portrait-base.webp`);
   const coopLocked = ['vex_trial', 'daily_challenge', 'weekly_challenge'].includes(choice.id) || !!choice.dojo;
   const [codex, setCodex] = useState(false);
   const party = choice.coop ? 'local' : 'solo',
@@ -560,7 +559,7 @@ export function ModeSelect({ onOnline, choice, onChoose, onBack, save, now }: Pr
                     data-testid={`coop-${h}`}
                     onClick={() => onChoose({ ...choice, coop: h })}
                   >
-                    <img src={face(h)} alt="" draggable={false} />
+                    <img src={heroFace(h)} alt="" draggable={false} />
                     <b>{h.charAt(0).toUpperCase() + h.slice(1)}</b>
                   </button>
                 ))}

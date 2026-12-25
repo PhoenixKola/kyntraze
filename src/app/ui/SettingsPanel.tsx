@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as RKeyboardEvent } from 'react';
 import type { Backup } from '../backup';
-import { type GameSettings, type SaveV1, type VolumeKey } from '../../sim/SaveSystem';
+import type { GameSettings, SaveV1, VolumeKey } from '../../sim/SaveSystem';
 import { ControllerMap } from './ControllerBadge';
 import { Emblem } from '../../ui/emblems';
 import '../../ui/settingsGlobal.css';
@@ -202,7 +202,7 @@ export function SettingsPanel({ save, inRun = false, settings, onChange, onClose
       <em className={`ks-state ${settings[id] ? 'on' : ''}`} aria-hidden="true">
         {settings[id] ? 'On' : 'Off'}
       </em>
-      <input type="checkbox" role="switch" checked={settings[id]} onChange={() => toggle(id)} />
+      <input type="checkbox" role="switch" checked={settings[id]} aria-checked={settings[id]} onChange={() => toggle(id)} />
     </label>
   );
   const railKey = (e: RKeyboardEvent) => {

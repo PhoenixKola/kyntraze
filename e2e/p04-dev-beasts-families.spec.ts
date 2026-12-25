@@ -94,7 +94,7 @@ test('beasts move families', async ({ browser }) => {
         for (const nd of m.addedNodes)
           if (nd instanceof HTMLElement && nd.classList.contains('fx-fam')) {
             const k = [...nd.classList].filter(c => /^(fam|a|s)-/.test(c)).join(' ');
-            w.__famLog.push([k + ' ' + (nd.getAttribute('style') ?? ''), Date.now()]);
+            w.__famLog.push([`${k} ${nd.getAttribute('style') ?? ''}`, Date.now()]);
             if (!w.__famSeen.includes(k)) w.__famSeen.push(k);
           }
     }).observe(document, { childList: true, subtree: true });

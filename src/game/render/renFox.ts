@@ -2,8 +2,10 @@
  * him, head above / forward of the shoulders, nine tails that lag and stream, strike surges and forepaws driven by real sim events). (2) The ImageGen FX
  * of the form's Q / E / R / V, flight and landing, read from ren_* events and the live cast. (3) A restrained form presence (ground pressure pulses,
  * body-bound wisps, forearm ribbon). Reads sim state only; art is public/art/fx/ren-fox. */
+import { clamp } from '../../core/Math';
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { REN_E, REN_OD } from '../../content/renCombat';
 
 const RF_SETS = [
@@ -81,7 +83,6 @@ export interface RenFoxInput {
   facing: string /** the local fighter may shake the camera; a partner's events never do */;
   shake: boolean;
 }
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const R_ALL = [0, 1, 2, 3];
 
 export class RenFox {

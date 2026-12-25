@@ -38,7 +38,7 @@ const q = (page: Page) =>
     };
   });
 const patch = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const near = (page: Page) =>
   patch(
     page,
@@ -83,7 +83,7 @@ for (const rival of ['vaelor', 'ilyra', 'draeven']) {
     await near(page);
     await page.waitForTimeout(2600);
     await page.screenshot({ path: `test-results/b67/${rival}-duel1.png` });
-    let seen = new Set<number>();
+    const seen = new Set<number>();
     const t0 = Date.now();
     while (Date.now() - t0 < 40000) {
       const r = (await q(page)).rival;

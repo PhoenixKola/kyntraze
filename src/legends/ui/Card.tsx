@@ -31,7 +31,7 @@ export const SIGIL = new Proxy({} as Record<Allegiance, string>, {
   get: (_t, k) => {
     if (k === 'neutral') return '●';
     const i = activeRegistry().all.findIndex(c => c.id === String(k));
-    return SIGILS[(i < 0 ? 0 : i) % SIGILS.length];
+    return SIGILS[Math.max(i, 0) % SIGILS.length];
   },
 });
 const WORDS: [keyof typeof KEYWORDS, RegExp][] = [

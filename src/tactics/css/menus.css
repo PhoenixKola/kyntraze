@@ -1,0 +1,547 @@
+/* Fracture Tactics outside the battle: title, training ground, line-up, camp, world map, story and the end of a fight. One type size (--kz-fs) for all of it. */
+.tm {
+  --pad: clamp(12px, 3vw, 96px);
+  --dim: rgb(255 255 255 / 0.76);
+  --h: #e8b35a;
+  --ink: #060d12;
+  --plate: rgb(var(--kz-veil) / 0.8);
+  --cut: polygon(0.7em 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+}
+.tm.kai,
+.tm .kai {
+  --h: #ffb548;
+}
+.tm.ren,
+.tm .ren {
+  --h: #ff6a55;
+}
+.tm.sora,
+.tm .sora {
+  --h: #6cbcff;
+}
+.tm.vex,
+.tm .vex {
+  --h: #bb93ff;
+}
+.tm.astra,
+.tm .astra {
+  --h: #ffa9dc;
+}
+.tm .common {
+  --r: #b8c6cc;
+}
+.tm .rare {
+  --r: #6cc4ff;
+}
+.tm .relic {
+  --r: #ffc75a;
+}
+.tm {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  isolation: isolate;
+  overflow: clip;
+  font: 500 var(--kz-fs) / 1.42 var(--kz-font);
+  color: #f2efe6;
+  background: var(--ink);
+  user-select: none;
+}
+.tm * {
+  box-sizing: border-box;
+}
+.tm button {
+  color: inherit;
+  font-family: inherit;
+}
+.tm :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--kz-font-title);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.tm p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.tm :is(ul, ol, dl, dd, blockquote) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tm :is(em, i, u) {
+  font-style: normal;
+  text-decoration: none;
+}
+.tm img {
+  display: block;
+}
+.tm kbd {
+  display: inline-block;
+  min-width: 1.8em;
+  padding: 0.05em 0.5em;
+  text-align: center;
+  font: 700 0.9em / 1.6 var(--kz-font);
+  color: #fff;
+  background: rgb(255 255 255 / 0.16);
+  border: 0;
+  border-radius: 0.3em;
+  box-shadow: none;
+}
+.tm button:focus-visible {
+  outline: 3px solid var(--kz-theme-hi);
+  outline-offset: 2px;
+}
+.tm .kz-b:focus-visible {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.tm .kz-b.primary:focus-visible {
+  background: linear-gradient(100deg, #fff6da, #ffc65c);
+}
+.tm .kz-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+.tm .kz-b img {
+  width: 1.3em;
+  height: 1.3em;
+}
+.tm-bg {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: var(--ink) center / cover;
+  animation: tm-fade 0.5s ease-out both;
+}
+.tm-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--kz-veil) / 0.86),
+    rgb(var(--kz-veil) / 0.56) 24%,
+    rgb(var(--kz-veil) / 0.6) 70%,
+    rgb(var(--kz-veil) / 0.9)
+  );
+}
+@keyframes tm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tm-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.4em);
+  }
+}
+@keyframes tm-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 3em));
+  }
+}
+@keyframes tm-land {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.tm-fig {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2em rgb(var(--kz-veil) / 0.85));
+}
+.tm-fig.sealed {
+  filter: brightness(0.12) contrast(1.1) drop-shadow(0 0 0.25em color-mix(in srgb, var(--h) 70%, transparent));
+}
+.tm-face {
+  display: block;
+  flex: none;
+  width: 3em;
+  height: 3em;
+  background: #14222a center 20% / cover;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(255 120 96 / 0.6);
+}
+.tm-face.whole {
+  background-size: 330% auto;
+  background-position: 50% 26%;
+}
+
+/* a page */
+.tm-page {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+.tm-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em 1.5em;
+  padding: 1.1em var(--pad) 0.9em;
+}
+.tm-ttl {
+  min-width: 0;
+}
+.tm-ttl h1 {
+  font-size: 2.6em;
+  color: var(--kz-theme-hi);
+}
+.tm-ttl p {
+  color: var(--dim);
+}
+.tm-right {
+  margin-left: auto;
+}
+.tm-body {
+  position: relative;
+  min-height: 0;
+  padding: 0 var(--pad) 1em;
+}
+.tm-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.8em 1.6em;
+  padding: 0.7em var(--pad) 1.1em;
+}
+.tm-foot .keys {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--dim);
+}
+.tm-foot kbd:not(:first-child) {
+  margin-left: 1em;
+}
+.tm-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 2.8em;
+  padding: 0.3em 1.5em 0.3em 1.3em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.12);
+  clip-path: var(--cut);
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.tm-back i {
+  width: 0.62em;
+  height: 0.62em;
+  border: solid currentColor;
+  border-width: 0 0 0.17em 0.17em;
+  rotate: 45deg;
+}
+.tm .tm-back:is(:hover, :focus-visible) {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.tm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.tm-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  padding: 0.3em 1.3em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--dim);
+  background: rgb(255 255 255 / 0.09);
+  clip-path: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.tm-tabs small {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 500;
+}
+.tm-tabs em {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.tm .tm-tabs button:not(.on):is(:hover, :focus-visible) {
+  color: #fff;
+  background: rgb(255 255 255 / 0.24);
+  outline: none;
+}
+.tm .tm-tabs button.on {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+  outline: none;
+}
+.tm .tm-tabs button.on:focus-visible {
+  background: linear-gradient(100deg, #fff6da, #ffc65c);
+}
+.tm-tabs.big button {
+  min-height: 2.9em;
+  padding-inline: 1.7em;
+  font: 700 1.2em var(--kz-font-title);
+  letter-spacing: 0.03em;
+}
+
+/* realms and fights as pictures */
+.tm-realms {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.5em;
+  min-height: 0;
+}
+.tm-realms button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  min-height: 0;
+  padding: 0.6em 1em 0.65em;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  background: #0b151b;
+  border-radius: 0.3em;
+  transition: translate 0.2s var(--kz-ease);
+}
+.tm-realms .pic {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 35%;
+  filter: saturate(0.5) brightness(0.6);
+  transition:
+    filter 0.2s,
+    scale 0.4s var(--kz-ease);
+}
+.tm-realms .pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.9), transparent 85%);
+}
+.tm-realms b {
+  font: 700 1.4em / 1.1 var(--kz-font-title);
+  letter-spacing: 0.02em;
+}
+.tm-realms small {
+  color: var(--dim);
+}
+.tm-realms button:not(:disabled):is(:hover, :focus-visible) .pic {
+  filter: none;
+  scale: 1.05;
+}
+.tm-realms button.on {
+  translate: 0.8em 0;
+}
+.tm-realms button.on .pic {
+  filter: none;
+}
+.tm-realms button.on::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0.35em;
+  background: var(--kz-theme-hi);
+}
+.tm-realms button.on b {
+  color: var(--kz-theme-hi);
+}
+.tm-realms button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.tm-realms button:disabled .pic {
+  filter: grayscale(1) brightness(0.3);
+}
+.tm-fights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19em, 1fr));
+  grid-auto-rows: minmax(12.5em, auto);
+  align-content: start;
+  gap: 0.8em;
+  min-height: 0;
+  padding: 0.3em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--kz-line) transparent;
+}
+.tm-fight {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 0.8em 1em 0.9em;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  background: #0b151b;
+  border-radius: 0.35em;
+  animation: tm-up 0.34s var(--kz-ease) both;
+}
+.tm-fight:nth-child(2) {
+  animation-delay: 40ms;
+}
+.tm-fight:nth-child(3) {
+  animation-delay: 80ms;
+}
+.tm-fight:nth-child(4) {
+  animation-delay: 120ms;
+}
+.tm-fight:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+.tm-fight .pic {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 22%;
+  transition:
+    scale 0.4s var(--kz-ease),
+    filter 0.2s;
+  filter: brightness(0.86);
+}
+.tm-fight .pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.97) 6%, rgb(var(--kz-veil) / 0.76) 36%, transparent 74%);
+}
+.tm-fight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  transition: box-shadow 0.14s;
+}
+.tm-fight.boss::after {
+  box-shadow: inset 0 0 0 2px rgb(255 110 84 / 0.7);
+}
+.tm .tm-fight:is(:hover, .on, :focus-visible) {
+  outline: none;
+}
+.tm-fight:is(:hover, .on, :focus-visible) .pic {
+  scale: 1.06;
+  filter: none;
+}
+.tm-fight:is(:hover, .on, :focus-visible)::after {
+  box-shadow: inset 0 0 0 3px var(--kz-theme-hi);
+}
+.tm-fight .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+.tm-fight :is(.top u, .top em) {
+  padding: 0.12em 0.75em;
+  font-size: 0.88em;
+  font-weight: 700;
+  background: rgb(var(--kz-veil) / 0.82);
+  clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%);
+}
+.tm-fight.elite .top u {
+  color: #ffd98a;
+}
+.tm-fight.mixed .top u {
+  color: #a9e6ff;
+}
+.tm-fight.boss .top u {
+  color: #fff;
+  background: #b93a2b;
+}
+.tm-fight .say {
+  display: grid;
+  gap: 0.15em;
+}
+.tm-fight .say b {
+  font: 700 1.5em / 1.08 var(--kz-font-title);
+  letter-spacing: 0.02em;
+}
+.tm-fight .line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1em 1em;
+  font-size: 0.94em;
+  color: rgb(255 255 255 / 0.86);
+}
+.tm-fight .line span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+.tm-fight .line img {
+  width: 1.35em;
+  height: 1.35em;
+}
+.tm-fight .dim {
+  color: var(--dim);
+}
+.tm-fight :is(.grant, .tale) {
+  font-size: 0.92em;
+}
+.tm-fight .grant {
+  color: #ffdf94;
+}
+.tm-fight .tale {
+  color: var(--dim);
+}
+.tm-fight .with {
+  position: absolute;
+  right: 0.8em;
+  top: 2.9em;
+  display: flex;
+}
+.tm-fight .with .tm-face {
+  width: 2.5em;
+  height: 2.5em;
+}
+.tm-fight .with .tm-face + .tm-face {
+  margin-left: -0.7em;
+}
+.tm-train .tm-body {
+  display: grid;
+  grid-template-columns: 15em minmax(0, 1fr) 24em;
+  gap: 1.8em;
+}
+.tm-train aside {
+  min-height: 0;
+  padding: 1.1em 1.3em;
+  overflow: hidden auto;
+  background: var(--plate);
+  scrollbar-width: thin;
+}
+.tm-train aside h2 {
+  margin-bottom: 0.4em;
+  font-size: 1.5em;
+  color: var(--kz-theme-hi);
+}

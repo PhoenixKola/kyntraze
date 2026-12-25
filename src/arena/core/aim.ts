@@ -1,9 +1,9 @@
 /** Where the core is really sent: passes look for a teammate near the aim and lead them, and the optional aim help turns a near miss into the goal mouth. Pure, shared by the rules and by the marker on the pitch. */
+import { clamp } from '../../core/Math';
 import { TUNE } from '../content/kits';
 import { goalX } from './geometry';
 import { FIELD, GOAL_BOT, GOAL_TOP, type Team } from './types';
-const hyp = Math.hypot,
-  clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const hyp = Math.hypot;
 interface Mate {
   idx: number;
   team: Team;

@@ -1,8 +1,7 @@
 /** Shared building blocks for the B22 boss behaviours: telegraphed ground hazards, hostile shots, nearest-target choice and the generic boss context. Hazards and shots are always authoritative GameState entries (never renderer-only). */
 import type { BossAi, Enemy, GameState, Hazard } from '../GameState';
-import { groundDy } from '../../content/enemies';
-import { BOSSES } from '../../content/bosses';
-import type { BossKind } from '../../content/enemies';
+import { groundDy, type BossKind } from '../../content/enemies';
+import type { BOSSES } from '../../content/bosses';
 import { normalize } from '../../core/Math';
 import { pushEnemyEvent } from '../EntityRegistry';
 

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KAI_DIRS, KAI_GROUND_DY, KAI_SCALE, handAnchorWorld, type AnchorTable, type KaiForm } from '../assets/kaiAnimation';
+import { KAI_DIRS, KAI_GROUND_DY, KAI_SCALE, handAnchorWorld, type AnchorTable } from '../assets/kaiAnimation';
+import type { KaiForm } from '../assets/kaiTiming';
 import { BEAM_MUZZLE, SPHERE_RELEASE } from '../content/handAnchors';
 import { BEAM, SPHERE } from '../content/abilities';
 import { Simulation } from '../sim/Simulation';
-import { beamOrigin, clampToFace, faceOf, sphereOrigin } from '../sim/AbilitySystem';
+import { beamOrigin, clampToFace, faceOf, sphereOrigin } from '../sim/bodyPoints';
 import type { Enemy, InputState } from '../sim/GameState';
 
 const table = JSON.parse(readFileSync(join(__dirname, '..', '..', 'public', 'art', 'kai-anchors.json'), 'utf8')) as AnchorTable;

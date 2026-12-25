@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-type Q = { sim: () => any; lfSpawn: (k: string, dx?: number, dy?: number) => number | null }; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Q = { sim: () => any; lfSpawn: (k: string, dx?: number, dy?: number) => number | null };
 const q = <T>(page: Page, fn: string, ...a: unknown[]) =>
   page.evaluate(
     ([f, args]) => {

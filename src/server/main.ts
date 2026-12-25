@@ -1,7 +1,8 @@
 import { installProcessGuard } from './guard';
+import { LOCAL_SERVER_PORT } from '../net/config';
 import { startServer } from './index';
 installProcessGuard();
-const port = Number(process.env.PORT) || 2567,
+const port = Number(process.env.PORT) || LOCAL_SERVER_PORT,
   origins = (process.env.KYNT_ORIGINS ?? '')
     .split(',')
     .map(s => s.trim())

@@ -1,6 +1,6 @@
 /** The Chronophage: localised time wells that REALLY slow (or capped-speed-up) its own projectiles inside a visible zone (authoritative: the shot moves at speed x k), delayed attack echoes, and a time-core overload that leaves the body open. The run clock, input polling and server step are never touched. */
 import { slideMove } from '../CollisionSystem';
-import { Behavior, circle, cone, hazard, recordEcho, replayEchoes, ring, sigil, lane } from './kit';
+import { type Behavior, circle, cone, hazard, recordEcho, replayEchoes, ring, sigil, lane } from './kit';
 
 const WELL = { slow: 0.45, fast: 1.5, radius: 130, life: 7, preview: 0.8 };
 const well = (c: Parameters<NonNullable<Behavior['onTick']>>[0], x: number, y: number, fast: boolean) =>

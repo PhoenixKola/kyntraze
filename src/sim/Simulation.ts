@@ -1,5 +1,5 @@
 import { nemesisAbort } from './Nemesis';
-import { SeededRng } from '../core/SeededRng';
+import { Rng } from '../core/random';
 import { registerAstra } from './astraRegister';
 import { RULES } from '../core/Rules';
 import { makeState, type GameState, type InputState } from './GameState';
@@ -20,27 +20,18 @@ import { updateHero } from './HeroSystem';
 import { gradeRun } from './GameTelemetry';
 import { updateArenaHazards } from './ArenaHazards';
 import { setActiveArena } from './CollisionSystem';
-import {
-  initOdyssey,
-  stepOdysseyIdle,
-  updateOdyssey,
-  odysseyDepart,
-  odysseyStay,
-  odysseyPick,
-  odysseyVote,
-  odysseyReady,
-  odysseyAbstain,
-} from './OdysseySystem';
+import { stepOdysseyIdle, odysseyDepart, odysseyStay, odysseyPick, odysseyVote, odysseyReady, odysseyAbstain } from './OdysseySystem';
+import { updateOdyssey } from './odysseyObjectives';
+import { initOdyssey } from './odysseyStage';
 import type { ArenaId } from '../content/arenas';
-import { applyRunConfig, NO_CONFIG, type RunConfig } from './RunConfig';
-import { updateB22 } from './B22Tick';
+import { applyRunConfig, NO_CONFIG, type RunConfig, type RunConfig as RunCfg } from './RunConfig';
+import { updateB22, beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
 import { chooseBranch, chooseLegendary, dueBranch, offerBranch, offerLegendary, onCast } from './BranchSystem';
 import { startUltimate, ultReady } from './UltimateSystem';
 import { chooseRelic, offerRelic } from './B22Encounters';
 import type { BranchId } from '../b22/branches';
 import type { LegendaryId } from '../b22/legendary';
 import type { RelicId } from '../b22/relics';
-import { beginEndlessLeg, continueEndless, extractNow } from './B22Tick';
 import { startLiving, updateLiving } from './LivingFractures';
 import { updateFamiliar } from './Familiar';
 import { registerBondArts } from './BondArts';
@@ -57,7 +48,6 @@ import {
   type Slot,
 } from './CoopSystem';
 import { resolveCoop } from './CoopCombos';
-import type { RunConfig as RunCfg } from './RunConfig';
 /** Seconds a refused Q / E / R press stays armed (B20). */
 export const ABILITY_BUFFER = 0.2;
 /** V is a hold/release technique; a press refused only because another cast, a dash or a cooldown is about to end used to be lost (the edge was already consumed). It is now retried for V_BUFFER seconds, even if the key was already released (a tap then releases at the minimum hold). */
@@ -153,10 +143,10 @@ registerAstra();
 registerBondArts(); // B65: a hero registered after B64 is in place before any run starts (browser, Electron and the authoritative server all load this module)
 export class Simulation {
   readonly state: GameState;
-  readonly rng: SeededRng;
+  readonly rng: Rng;
   private readonly edge: Edge = { q: false, f: false, e: false, r: false, sig: false, od: false, buf: { q: 0, e: 0, r: 0, v: 0 } };
   constructor(seed: number, arenaId: ArenaId = 'gloam', cometUnlocked = false, apexUnlocked = false, config: RunConfig = NO_CONFIG) {
-    this.rng = new SeededRng(seed);
+    this.rng = new Rng(seed);
     setActiveArena(arenaId);
     this.state = makeState(seed, arenaId, cometUnlocked, apexUnlocked);
     applyRunConfig(this.state, config);
@@ -365,14 +355,17 @@ export class Simulation {
     if (!p.queue.length) queueSurplusLevels(s);
     const turn = p.queue.shift();
     if (!turn) return;
-    if (p.slots[turn.slot].down.out) return this.beginChoice();
+    if (p.slots[turn.slot].down.out) {
+      this.beginChoice();
+      return;
+    }
     const open = inSlot(s, turn.slot, () => {
       if (turn.kind === 'relic') return offerRelic(s, this.rng);
       this.openLevel(turn.kind === 'boss');
       return (s.phase as GameState['phase']) === 'upgrade';
     });
-    if (!open) return this.beginChoice();
-    p.chooser = turn.slot;
+    if (open) p.chooser = turn.slot;
+    else this.beginChoice();
   }
   /** B22 Endless: opt in after a Classic victory, extract at a cycle milestone, or push on. */
   continueEndless() {

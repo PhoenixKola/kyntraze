@@ -7,7 +7,7 @@ import { CLASSIC_PLAN, type RunPlan } from '../b22/plan';
 import type { RelicId } from '../b22/relics';
 import { MODIFIER_RULES } from '../b22/challenges';
 import { artOf } from '../bonds/arts';
-import { initMastery } from './mastery/hooks';
+import { initMastery } from './mastery/transient';
 import { bondOfHero } from '../bonds/model';
 import { blankStats, type BondRunStats } from '../bonds/ingest';
 

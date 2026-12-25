@@ -1,4 +1,5 @@
 /** The clock panel, the arrival countdown and the names of what was beaten, read from the run's own plan so every mode shows its own bosses and times. */
+import { mmss } from '../core/format';
 import { BOSSES } from '../content/bosses';
 import { isBoss, type BossKind } from '../content/enemies';
 import { CLASSIC_PLAN, ENDLESS_BOSS_ROTATION, ENDLESS_CYCLE, type EncounterStep } from '../b22/plan';
@@ -7,7 +8,6 @@ import type { GameState } from '../sim/GameState';
 import { BANNER_S } from '../sim/EnemyDirector';
 import type { RunHud, RunTrack } from './UiSnapshot';
 
-const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const full = (k: BossKind) => BOSSES[k].name.toUpperCase();
 const short = (k: BossKind) => full(k).replace(/^THE /, '');
 const stepsOf = (s: GameState) => (s.plan ?? CLASSIC_PLAN).steps;
@@ -39,7 +39,7 @@ export function lastBeaten(s: GameState): string {
 }
 /** What the victory was, in one line. */
 function wonText(s: GameState): string {
-  if (s.b22?.endless?.extracted) return `EXTRACTED AFTER ${clock(s.time - s.b22.endless.fromT)}`;
+  if (s.b22?.endless?.extracted) return `EXTRACTED AFTER ${mmss(s.time - s.b22.endless.fromT)}`;
   const last = stepsOf(s).at(-1);
   if (last && last.kind !== 'boss') return s.plan.mode === 'vex_trial' ? 'TRIAL COMPLETE' : 'MISSION COMPLETE';
   const name = lastBeaten(s);
@@ -101,10 +101,10 @@ function campaignObjective(s: GameState): string {
   const st = s.plan.steps.find(x => doneAt(s, x) === undefined);
   if (!st) return 'MISSION COMPLETE';
   const up = !!s.encounter.spawned[st.id];
-  if (st.kind === 'hold') return up ? `HOLD THE LINE · ${clock(Math.max(0, st.at + (st.hold ?? 0) - s.time))}` : 'PREPARE';
+  if (st.kind === 'hold') return up ? `HOLD THE LINE · ${mmss(Math.max(0, st.at + (st.hold ?? 0) - s.time))}` : 'PREPARE';
   if (st.kind === 'elite_wave') {
     const n = (s.encounter.waves?.[st.id] ?? []).filter(id => s.enemies.some(e => e.id === id && e.hp > 0)).length;
-    return up ? `BREAK THE WAVE · ${n} LEFT` : st.trigger === 'time' ? `ASSAULT IN ${clock(Math.max(0, st.at - s.time))}` : 'BRACE';
+    return up ? `BREAK THE WAVE · ${n} LEFT` : st.trigger === 'time' ? `ASSAULT IN ${mmss(Math.max(0, st.at - s.time))}` : 'BRACE';
   }
   if (st.kind === 'boss')
     return up ? `DEFEAT ${(st.warnText ?? 'THE BOSS').replace(/^(THE|AN ECHO OF THE|A SHADOW OF THE) /, '')}` : 'BRACE';
@@ -115,7 +115,7 @@ function rivalObjective(s: GameState): string {
   const st = s.plan.steps.find(x => x.kind === 'boss'),
     name = s.plan.rival ? RIVALS[s.plan.rival.id].name.toUpperCase() : 'THE RIVAL';
   if (!st || doneAt(s, st) !== undefined) return 'DUEL WON';
-  return s.encounter.spawned[st.id] ? `DEFEAT ${name}` : `${name} IN ${clock(Math.max(0, st.at - s.time))}`;
+  return s.encounter.spawned[st.id] ? `DEFEAT ${name}` : `${name} IN ${mmss(Math.max(0, st.at - s.time))}`;
 }
 export function runHud(s: GameState): RunHud {
   const mode = s.plan?.mode,

@@ -1,6 +1,5 @@
 /** Server -> client state view. The server serialises ONLY what a renderer / HUD needs (never a raw GameState), rounded and culled to what is near either fighter plus all bosses; the client rebuilds a GameState-shaped object from it so the unchanged renderers and HUD work. */
-import type { GameState } from '../sim/GameState';
-import { makeState } from '../sim/GameState';
+import { type GameState, makeState } from '../sim/GameState';
 import { CLASSIC_PLAN, type RunPlan } from '../b22/plan';
 import { inSlot, slotPlayer } from '../sim/CoopSystem';
 import { isBoss } from '../content/enemies';

@@ -1,5 +1,5 @@
 /** Orvath's Overdrive spirit, drawn as one living serpent (the technique the other heroes' Overdrive creatures use): a tapered, glowing body built every frame from a follow-the-leader chain that coils round the hero in a perspective ellipse (the far half behind her, the near half in front), led by the painted Orvath head. Pure presentation. */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { heroFxKey } from './heroFxView';
 import { p03FxKey } from './flightFx';
 export const ORVATH_SEG = ['seg', 'segthin', 'tail', 'segsmall'] as const;
@@ -126,7 +126,7 @@ export class OrvathSpirit {
           st.w *
           sc *
           (0.55 + 0.45 * Math.sin(Math.min(1, s / 0.2) * 1.5708)) *
-          Math.pow(Math.max(0.05, 1 - s * 0.88), 0.8) *
+          Math.max(0.05, 1 - s * 0.88) ** 0.8 *
           (0.45 + 0.55 * Math.min(1, A * 1.6 - s * 0.6 + 0.2));
       let qx = -ty,
         qy = tx;

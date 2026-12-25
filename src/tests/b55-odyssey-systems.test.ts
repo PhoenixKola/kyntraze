@@ -9,8 +9,8 @@ import { DT, idle } from './b22util';
 import { finish, leave, mk, playStage, tick, walk } from './b55util';
 import type { GameState } from '../sim/GameState';
 import { odyHud } from '../odyssey/view';
-import { pickPoints } from '../sim/OdysseySystem';
-import { SeededRng } from '../core/SeededRng';
+import { pickPoints } from '../sim/odysseyStage';
+import { Rng } from '../core/random';
 
 const run = (sim: Simulation, sec: number) => {
   for (let i = 0; i < Math.round(sec / DT); i++) sim.step(DT, idle);
@@ -181,7 +181,7 @@ describe('B55 objectives', () => {
       }
       if (m.s.odyssey!.obj.family === family) return m;
     }
-    throw new Error('no seed gave ' + family);
+    throw new Error(`no seed gave ${family}`);
   };
   it('relay: leaving drains the charge, completing all opens the gate', () => {
     const { sim, s } = stageOf('relay'),
@@ -280,8 +280,8 @@ describe('B55 world data', () => {
   });
   it('pickPoints never fails silently and is deterministic', () => {
     setActiveArena('seam');
-    const a = pickPoints(new SeededRng(5), 6, { sep: 900, clear: 80 }),
-      b = pickPoints(new SeededRng(5), 6, { sep: 900, clear: 80 });
+    const a = pickPoints(new Rng(5), 6, { sep: 900, clear: 80 }),
+      b = pickPoints(new Rng(5), 6, { sep: 900, clear: 80 });
     expect(a.length).toBe(6);
     expect(a).toEqual(b);
     for (const p of a) expect(blocked(p.x, p.y, 80)).toBe(false);

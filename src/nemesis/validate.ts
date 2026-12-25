@@ -91,7 +91,7 @@ function validateRival(r: RivalDef): string[] {
   if (roles('ultimate') !== 1) p.push(`${r.id}: exactly one ultimate`);
   for (const f of r.fusion.moves) {
     const m = r.moves.find(x => x.id === f);
-    if (!m || m.role !== 'fusion') p.push(`${r.id}: fusion move ${f} missing`);
+    if (m?.role !== 'fusion') p.push(`${r.id}: fusion move ${f} missing`);
   }
   if (!(r.fusion.dur >= 8 && r.fusion.dur <= 12 && r.fusion.open >= 2 && r.fusion.build >= 3))
     p.push(`${r.id}: fusion window must be ~8-12s with an opening and a buildup`);

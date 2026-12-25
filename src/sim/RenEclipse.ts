@@ -5,13 +5,13 @@ import { ASH, ASH_AUTO, ASH_E, ASH_SHIFT, ASH_Q, ASH_R, ASH_V, BRAND } from '../
 import { REN_OD } from '../content/renCombat';
 import { REN } from '../content/heroKits';
 import { blocked, slideMove } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { clamp, normalize } from '../core/Math';
-import { freeAim } from './ApexSystem';
+import { freeAim } from './aim';
 import { handOffset, strikeHand } from './Strike';
-import { aimDir, newCast, nearest, pathClear, pickGround, push } from './HeroSystem';
-import { faceOf, fistWorld } from './AbilitySystem';
-import { byDistId, emit, fixed, fm, odBit, once, ringFx } from './RenCombat';
+import { aimDir, newCast, nearest, pathClear, pickGround, push } from './heroCast';
+import { faceOf, fistWorld } from './bodyPoints';
+import { byDistId, emit, fixed, fm, odBit, once, ringFx } from './renShared';
 
 const alive = (e: Enemy) => e.hp > 0;
 const ashForm = (s: GameState) => s.hero === 'ren' && s.player.form === 2;
@@ -181,19 +181,16 @@ function updateMaul(s: GameState, c: HeroCast, before: number) {
     const fx = p.x + c.dirX * (p.radius + 26),
       fy = p.y + c.dirY * (p.radius + 26),
       cos = Math.cos(0.95);
-    let hits = 0,
-      kills = 0;
+    let hits = 0;
     for (const e of s.enemies.filter(alive).sort(byDistId(fx, fy))) {
       if (hits >= ASH_Q.cap) break;
       const dx = e.x - p.x,
         dy = e.y - p.y,
         d = Math.hypot(dx, dy);
       if (d - e.radius > ASH_Q.reach + 14 || (d > 1 && (dx * c.dirX + dy * c.dirY) / d < cos)) continue;
-      const hp0 = e.hp;
       damageEnemy(s, e, q * (ASH_Q.mul[Math.min(k, 2)] ?? 1));
       hits++;
-      if (e.hp <= 0 && hp0 > 0) kills++;
-      else if (!last) brand(s, e);
+      if (e.hp > 0 && !last) brand(s, e);
       if (e.hp > 0 && !fixed(e)) push(s, e, c.dirX, c.dirY, 18, 0.15);
     }
     if (last) {

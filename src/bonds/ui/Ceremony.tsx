@@ -1,12 +1,11 @@
 /** The growth ceremony: ten short authored sequences (five companions x Stage II / III). Anticipation (the old body gathers light), silhouette reveal (the grown body rises dark, rim-lit), colour and celebration (a motif unique to the companion, larger at Stage III). Skipping commits the same result; reduced effects use a calm crossfade with no flashes. */
+import { cssHex } from '../../core/format';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { BondStage } from '../model';
-import { bondOfCompanion } from '../model';
+import { type BondStage, bondOfCompanion } from '../model';
 import { famPalette } from '../../content/familiars';
 import { FamSprite } from './FamSprite';
 
 const TOTAL = 6.2;
-const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const rng = (i: number) => {
   const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -163,13 +162,14 @@ export function Ceremony({
     done = useRef(false),
     def = bondOfCompanion(companion),
     pal = famPalette(hero, form),
-    a = hex(pal.accent),
-    e = hex(pal.edge);
+    a = cssHex(pal.accent),
+    e = cssHex(pal.edge);
   const finish = () => {
     if (done.current) return;
     done.current = true;
     onDone();
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the ceremony plays once from what it opened with
   useEffect(() => {
     let raf = 0,
       t0 = performance.now();
@@ -215,7 +215,8 @@ export function Ceremony({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: finish guards itself against a second call
   useEffect(() => {
     const key = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') {
@@ -226,7 +227,7 @@ export function Ceremony({
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const st = def?.stages[stage - 1];
   return (
     <div

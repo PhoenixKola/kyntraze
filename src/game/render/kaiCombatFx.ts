@@ -1,13 +1,15 @@
 /** Kai combat identity, presentation: form-specific auto-attack contacts, the charge / lunge / contact / detonation visuals of the signature techniques, Primal Overdrive's spectral dragon (mantle, claws, jaws, ground sigil, trails) and Form Shift bursts. Reads sim state + events only; the art is the ImageGen set in public/art/fx/kai-o. */
 import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../sim/GameState';
+import type { GameState } from '../../sim/GameState';
+import type { AbilityEvent } from '../../sim/abilityEvents';
 import { OverdriveDragon } from './kaiDragon';
 import { SignatureFx } from './kai/signatureFx';
 import { FxPool } from './fxPool';
 import { KX, ensureKaiTextures } from './kai/kaiTex';
 import { kaiStyle } from './kai/kaiStyle';
 import { ApexIncarnation } from './kai/apexIncarnation';
-import type { Facing, HandAnchor } from '../../assets/kaiAnimation';
+import type { HandAnchor } from '../../assets/kaiAnimation';
+import type { Facing } from '../../assets/kaiTiming';
 
 const KO_FORM = ['', 'flare', 'comet', 'still'] as const;
 /** Pass B: only the Overdrive claw / head flipbooks are still drawn; the rest of the kai-o set stays on disk but is no longer loaded */

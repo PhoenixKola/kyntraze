@@ -4,8 +4,9 @@ import { toDeck } from '../collection/economy';
 import { CARD } from '../content/cards';
 import { ALL_DECKS, deckCards, deckProblem, type Deck } from '../content/decks';
 import { lgCue } from '../presentation/audio';
+import { LOCAL_SERVER_URL, serverSleeps } from '../../net/config';
 import { checkServer, defaultServer, remember, savedName, savedServer } from '../net/client';
-import { CLOCK_DEFAULT } from '../net/protocol';
+import { CLOCK_DEFAULT, LEGENDS_PATH } from '../net/protocol';
 import { OnlineSession, readReceipt } from '../net/session';
 import type { LegendsSave, Settings } from '../save/save';
 import { heroNames } from './DeckChooser';
@@ -144,7 +145,7 @@ export function Online({
   const readyBlock = !deck || !room || !foe,
     label =
       link === 'open'
-        ? `Connected${net && net.rtt ? ` · ${net.rtt} ms` : ''}`
+        ? `Connected${net?.rtt ? ` · ${net.rtt} ms` : ''}`
         : link === 'reconnecting'
           ? 'Reconnecting…'
           : link === 'connecting'
@@ -279,8 +280,8 @@ export function Online({
               )}
               {!official && (
                 <small id="lg-ol-server-help">
-                  To host yourself, run <code>npm run server</code> and use <code>ws://127.0.0.1:2567/legends</code>. A public server must
-                  be <code>wss://</code>.{' '}
+                  To host yourself, run <code>npm run server</code> and use <code>{`${LOCAL_SERVER_URL}${LEGENDS_PATH}`}</code>. A public
+                  server must be <code>wss://</code>.{' '}
                   <button
                     type="button"
                     className="lm-word"
@@ -293,7 +294,7 @@ export function Online({
                   </button>
                 </small>
               )}
-              {link === 'connecting' && /onrender\.com/.test(url) && (
+              {link === 'connecting' && serverSleeps(url) && (
                 <small role="status" data-testid="lg-ol-wake" className="wake">
                   The free server sleeps when nobody plays. Waking it can take two minutes; keep this screen open.
                 </small>
@@ -306,7 +307,7 @@ export function Online({
               {seat(mine, true)}
               <div className="between">
                 <small>{state === 'over' ? 'Rematch table' : 'Table code'}</small>
-                <strong data-testid="lg-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
+                <strong role="img" data-testid="lg-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
                   {room.code}
                 </strong>
                 <button type="button" className="kz-b" onClick={copy} data-testid="lg-ol-copy">

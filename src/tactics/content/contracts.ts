@@ -1,4 +1,5 @@
 /** The contract route: the practice encounters taken in order for lasting rewards, the named milestones that open forms, ultimates and shop stock, and the difficulty profiles. Recommended levels are derived from the XP the route itself pays, so nothing demands grinding. */
+import { idsFor } from '../../characters/catalog';
 import { levelFor } from '../progression/levels';
 import { ENCOUNTERS } from './encounters';
 
@@ -140,7 +141,7 @@ export const MILESTONES: MilestoneDef[] = [
     forms: [['astra', 2]],
     text: 'Strike the Paradox Regent with Astra in the party.',
   },
-  ...['kai', 'ren', 'sora', 'vex', 'astra'].map(
+  ...idsFor('tactics').map(
     (hero): MilestoneDef => ({
       id: `ms_${hero}_mastery`,
       name: `${hero[0].toUpperCase()}${hero.slice(1)}’s Mastery`,

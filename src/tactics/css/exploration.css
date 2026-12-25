@@ -1,0 +1,437 @@
+/* ---------- exploration */
+.tx-wrap.tx-world {
+  display: block;
+  font-size: clamp(11px, min(1.15vw, 2vh), 18px);
+  color: var(--text);
+  user-select: none;
+  overflow: hidden;
+}
+.tx-world-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tx-world-canvas canvas {
+  display: block;
+  cursor: pointer;
+}
+.tx-world-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(2, 6, 12, 0.55) 100%);
+}
+.tx-wrap.tx-world > .tx-note {
+  position: absolute;
+  left: 50%;
+  bottom: 8em;
+  transform: translateX(-50%);
+  z-index: 90;
+}
+.tx-travel {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #0c2430, #02060a);
+  animation: tx-fadein 0.38s ease-out both;
+}
+.tx-travel img {
+  width: 8em;
+  animation: tx-pulse 1s ease-in-out infinite;
+}
+@keyframes tx-fadein {
+  from {
+    opacity: 0;
+  }
+}
+/* ---------- battle: coach, targeting on the foes themselves, and the framed HUD */
+.tx-coach {
+  position: absolute;
+  left: calc(22 * var(--u));
+  top: calc(92 * var(--u));
+  z-index: 6;
+  width: calc(336 * var(--u));
+  min-width: 230px;
+  box-sizing: border-box;
+  display: grid;
+  gap: calc(5 * var(--u));
+  padding: calc(6 * var(--u)) calc(12 * var(--u));
+  font-size: var(--fs-s);
+  color: var(--text);
+  background: linear-gradient(180deg, rgba(10, 36, 46, 0.97), rgba(6, 14, 22, 0.97)) padding-box;
+  border: 9px solid transparent;
+  border-image: url(/ui/kit/hud-frame.webp) 40 fill / 11px stretch;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+  animation: tx-coach-in 0.3s ease-out both;
+}
+.tx-coach small {
+  letter-spacing: 0.34em;
+  color: #8fe8ff;
+  font-size: max(10px, 0.82em);
+}
+.tx-coach b {
+  font-size: var(--fs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffe2a0;
+}
+.tx-coach p {
+  margin: 0;
+  line-height: 1.4;
+  color: #dcecf2;
+}
+.tx-coach div {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  flex-wrap: wrap;
+}
+.tx-stage .tx-coach .tx-btn {
+  font-size: var(--fs-s);
+}
+@keyframes tx-coach-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+/* ---------- practice, party selection and camp panels wear the same frames */
+@media (prefers-reduced-motion: reduce) {
+  .tx-coach {
+    animation: none;
+  }
+}
+/* B52: premium battle HUD and Tactics menus. Loaded after tactics.css and campaign.css; every rule here is presentation only. */
+.tx-stage {
+  --gold: #ffd98a;
+  --gold-d: #b08a4a;
+  --ink: #060b12;
+  --teal: #5fd6dc;
+  --line: #2a3f51;
+}
+.tx-hud {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.tx-canvas canvas {
+  image-rendering: auto;
+}
+/* ---------- waiting on a command: a slow living vignette */
+.tx-hud[data-mode="command"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, transparent 55%, rgba(255, 200, 110, 0.07) 80%, rgba(4, 8, 14, 0.35));
+  animation: b52-breathe 4s ease-in-out infinite;
+}
+/* ---------- reaction prompt, timing, skip */
+.tx-stamp.miss small {
+  display: inline-block;
+  margin-top: calc(4 * var(--u));
+  padding: calc(2 * var(--u)) calc(10 * var(--u));
+  background: rgba(40, 8, 8, 0.82);
+  border-left: 2px solid #ff8a7a;
+  letter-spacing: 0.16em;
+}
+/* ---------- loader */
+.tx-hud .tx-loading {
+  gap: calc(8 * var(--u));
+  background: radial-gradient(ellipse at 50% 45%, #0e2230, #04080c 70%);
+  animation: none;
+}
+.tx-loading .sigil {
+  position: relative;
+  width: calc(170 * var(--u));
+  height: calc(170 * var(--u));
+  display: grid;
+  place-items: center;
+  margin-bottom: calc(6 * var(--u));
+}
+.tx-loading .sigil i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: calc(2 * var(--u)) solid rgba(255, 217, 138, 0.55);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: b52-spin 2.6s linear infinite;
+}
+.tx-loading .sigil i:nth-child(2) {
+  inset: calc(16 * var(--u));
+  border-color: rgba(95, 214, 220, 0.5);
+  border-top-color: transparent;
+  animation-duration: 3.8s;
+  animation-direction: reverse;
+}
+.tx-loading .sigil i:nth-child(3) {
+  inset: calc(-12 * var(--u));
+  border-width: 1px;
+  border-style: dashed;
+  border-color: rgba(255, 217, 138, 0.3);
+  animation-duration: 14s;
+}
+.tx-hud .tx-loading img {
+  position: relative;
+  width: calc(104 * var(--u));
+  animation: b52-breathe 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 calc(18 * var(--u)) rgba(255, 200, 110, 0.55));
+}
+.tx-loading small {
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  font-size: var(--fs-s);
+  color: #9fc4d2;
+}
+.tx-loading h3 {
+  margin: 0;
+  font-size: max(18px, calc(32 * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff4dc;
+  text-shadow: 0 0 calc(20 * var(--u)) rgba(255, 200, 110, 0.45);
+  animation: b52-rise 0.6s ease-out both;
+}
+.tx-hud .tx-loading p {
+  font-size: var(--fs-s);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #8fb0b9;
+}
+.tx-loading .bar {
+  width: calc(240 * var(--u));
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.tx-loading .bar i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: b52-load 1.3s ease-in-out infinite;
+}
+.tx-loading.boss {
+  background: radial-gradient(ellipse at 50% 45%, #2a0e14, #04080c 70%);
+}
+.tx-loading.boss small {
+  color: #ff9a8a;
+}
+.tx-loading.boss .sigil i {
+  border-top-color: rgba(255, 106, 90, 0.6);
+  border-bottom-color: rgba(255, 106, 90, 0.6);
+}
+/* ---------- keyframes */
+@keyframes b52-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes b52-breathe {
+  50% {
+    opacity: 0.7;
+    transform: scale(1.02);
+  }
+}
+@keyframes b52-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes b52-load {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-hud::before,
+  .tx-loading * {
+    animation: none !important;
+  }
+}
+/* ---------- codex */
+.kp-head {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+}
+.kp-head img {
+  width: 4.6em;
+  height: 4.6em;
+  border-radius: 6px;
+  border: 2px solid #f1b66f;
+  object-fit: cover;
+}
+.kp-head h3 {
+  font-size: 1.6em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff4dc;
+}
+.kp-head p {
+  margin: 0;
+  color: #c6dae2;
+}
+.kp-head p b {
+  color: #ffd98a;
+}
+.kp-head small {
+  color: #9fe8ff;
+}
+.kp-forms {
+  display: flex;
+  gap: 0.4em;
+  flex-wrap: wrap;
+}
+.kp-forms button {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: inherit;
+  color: var(--dim);
+  background: rgba(8, 14, 22, 0.88);
+  border: 1px solid #2a3f51;
+  padding: 0.3em 0.9em 0.3em 0.3em;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.kp-forms img,
+.kp-forms .q {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.kp-forms .q {
+  display: grid;
+  place-items: center;
+  background: #0c1722;
+  color: #58828f;
+  font-weight: 800;
+}
+.kp-forms button.on {
+  color: #ffe9b8;
+  border-color: #ffd98a;
+  background: rgba(70, 46, 18, 0.92);
+}
+.kp-forms button.sealed {
+  font-style: italic;
+}
+.tags {
+  display: flex;
+  gap: 0.3em;
+  flex-wrap: wrap;
+}
+.tags i {
+  font-style: normal;
+  font-size: max(10px, 0.7em);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.05em 0.5em;
+  border-radius: 3px;
+  background: #1b2a39;
+  color: #bcd6e2;
+}
+.tags i.signature {
+  background: #5a3f0c;
+  color: #ffe2a0;
+}
+.tags i.technique {
+  background: #0f4452;
+  color: #bff4ff;
+}
+.tags i.attack {
+  background: #2a3440;
+  color: #d8e4ea;
+}
+.tags i.cost {
+  background: #123a55;
+  color: #a8e4ff;
+}
+.tags i.weak {
+  background: #0d4a58;
+  color: #8fe8ff;
+}
+.tags i.resist {
+  background: #3a3a44;
+  color: #c8c8d4;
+}
+.tags.big i {
+  font-size: max(10px, 0.8em);
+  padding: 0.2em 0.7em;
+}
+/* ---------- world HUD: distinct panel identities */
+.tx-world-veil {
+  background:
+    radial-gradient(ellipse at center, transparent 50%, rgba(2, 6, 12, 0.62) 100%),
+    linear-gradient(180deg, rgba(2, 6, 12, 0.35), transparent 16%, transparent 84%, rgba(2, 6, 12, 0.4));
+}
+/* Fracture Tactics buttons: expedition brass on dark moss (the shared kit art is Fracture Rush's). Loaded last so it replaces the kit border-image on menu and wrap buttons. */
+.tx-wrap .tx-btn.tx-btn {
+  border: 0.09em solid #a98a4f;
+  border-image: none;
+  border-width: 0.09em;
+  border-radius: 0.6em;
+  min-height: 2.7em;
+  padding: 0.35em 1.2em;
+  letter-spacing: 0.1em;
+  color: #f3ead2;
+  background: linear-gradient(180deg, #2c3d2e, #172019);
+  box-shadow:
+    inset 0 0.1em 0 rgba(255, 236, 190, 0.16),
+    inset 0 0 0 0.1em rgba(0, 0, 0, 0.35),
+    0 0.25em 0.7em rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  filter: none;
+  transition:
+    background 0.14s,
+    border-color 0.14s,
+    box-shadow 0.14s,
+    transform 0.14s;
+}
+.tx-wrap .tx-btn.tx-btn.primary {
+  border-color: #ffe2a0;
+  background: linear-gradient(180deg, #ecc472, #b3822f);
+  color: #2a1a05;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+.tx-wrap .tx-btn.tx-btn:hover:not(:disabled),
+.tx-wrap .tx-btn.tx-btn.focus,
+.tx-wrap .tx-btn.tx-btn:focus-visible {
+  filter: none;
+  transform: translateY(-1px);
+  border-color: #ffe2a0;
+  background: linear-gradient(180deg, #3c5340, #213027);
+  color: #fff;
+  box-shadow:
+    inset 0 0.1em 0 rgba(255, 236, 190, 0.25),
+    0 0 0.9em rgba(236, 196, 114, 0.45),
+    0 0.3em 0.8em rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+.tx-wrap .tx-btn.tx-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f8dc9c, #c8923a);
+  color: #1f1303;
+}
+.tx-wrap .tx-btn.tx-btn.quiet {
+  background: rgba(10, 16, 12, 0.55);
+  border-color: rgba(169, 138, 79, 0.55);
+  box-shadow: none;
+}
+.tx-wrap .tx-btn.tx-btn:disabled {
+  border-image: none;
+  background: #1a211c;
+  border-color: #4a4b3e;
+  color: #8b9186;
+  box-shadow: none;
+  opacity: 0.7;
+}

@@ -2,12 +2,13 @@
  *  and her earned Worldbreaker. Owned by AstraFxView, her registered hero path; it reads only `hx.ax`, her act and her namespaced `astra:*` events.
  *  Every radius, orbit, line and clock goes through ./astraShapes. Mass and orbit, not stamps: wide plates are dark normal-blend ground layers under a
  *  crisp true-radius edge; light comes from metal crescents, crowns and the snaps themselves. */
+import { clamp01, easeOut } from '../../../core/Math';
 import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
 import { ACT, EV } from '../../../content/astraKit';
 import { bladePos, type AstraOrbit } from '../../../sim/AstraCombat';
 import { ImpactDirector } from '../impactDirector';
-import { DEPTH, ELL, TeStage, clamp01, easeOut, hash } from './stage';
+import { DEPTH, ELL, TeStage, hash } from './stage';
 import { astraShapes as S } from './astraShapes';
 
 const GY = 10,
@@ -413,8 +414,8 @@ export class AstraVfx {
             hy = c.feetY - c.H * 0.55 + Math.sin(al) * 10;
           st.fx(BURST[f], hx, hy, { w: 8, w1: 24, life: 0.1, rot: al, a: 0.7 });
           if (!red) this.cres(f, hx, hy, al, 22, 0.55, DEPTH.over, true);
-          break;
         }
+        break;
       case EV.orbit_start: {
         const f = pf,
           R = a?.orbit?.r ?? 70;

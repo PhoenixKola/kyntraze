@@ -133,6 +133,8 @@ Settings (Master / Music / Effects / Interface volume, Mute, Reduced Effects, Pa
 npm ci
 npm run dev          # http://127.0.0.1:5173
 npm run typecheck
+npm run lint         # Biome: likely mistakes, no style opinions
+npm run format       # Biome: one layout for every file
 npm test             # Vitest
 npm run test:e2e     # Playwright (starts its own dev and game servers)
 npm run server       # local game server for online play, ws://127.0.0.1:2567
@@ -160,10 +162,12 @@ npm run desktop:dist:win   # NSIS installer: release\KYNTRAZE-FRACTURE-RUSH-Setu
 
 - `src/tactics/`: Fracture Tactics (pure `core/`, `content/`, `campaign/`, `progression/`; `presentation/`, `world/` and `ui/`), art pipeline in `art/tactics/`.
 - `src/nexus/`, `src/legends/`, `src/convergence/`, `src/beasts/`, `src/arena/`: the Living Nexus city and the other games. `src/characters/`: the hero registry.
-- `src/server/`, `src/net/`: the game server and its protocol.
+- `src/server/`, `src/net/`: the game server and its protocol. `src/net/config.ts` holds every online address, port and waiting time; `src/net/link.ts` is the one connection (waking, reconnecting, giving up) all online games share.
+- `src/core/`: what the games share: random numbers, maths, text formatting and safe saves (`saveSlot.ts`, `valid.ts`, `profileStore.ts`).
 - `src/sim/`: the authoritative seeded Rush simulation, independent of React/Phaser.
 - `src/game/`: Phaser scenes, rendering, input, audio. `src/bridge/`: UI snapshot bridge. `src/app/`: React shell and screens.
 - `src/content/`: heroes, kits, upgrades, enemies, arenas, meta economy.
-- `src/tests/`, `e2e/`: Vitest and Playwright suites.
+- `src/tests/`, `e2e/`: Vitest and Playwright suites. Browser tests that play online start their own server with `e2e/gameServer.ts`.
+- House rules the tests enforce (`src/tests/p07/sourceHygiene.test.ts`): no file over 1,000 lines, no import loops, and each game lists its stylesheets in its own `styles.ts`, because the order of that list decides which rule wins.
 - `art/`, `art-source/`, `prompts/`: source art, rigs, reviews and generation records (not part of the shipped `dist/`). `public/`: runtime assets.
 - Status and history: `docs/project/` (latest: [PERFECTION-ROADMAP-COMPLETE.md](docs/project/PERFECTION-ROADMAP-COMPLETE.md), [AUDIT-2-STATUS.md](docs/project/AUDIT-2-STATUS.md), [FEEL-PASS-STATUS.md](docs/project/FEEL-PASS-STATUS.md)); older pages describe earlier batches.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { simulate, type BattleSpec, type BEvent } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import type { BattleSpec, BEvent } from '../../convergence/core/battle/shared';
 import { cellId, distance } from '../../convergence/core/hex';
 import { ORIGINS, ROLES, SUMMONS, UNIT, UNITS, type Family } from '../../convergence/content/units';
 import { abilityText } from '../../convergence/content/describe';
@@ -151,7 +152,7 @@ describe('abilities: a valid cast and a relevant invalid edge for every family',
     expect(sh.length).toBeGreaterThan(0);
     const hp = new Map<number, number>();
     for (const e of r.events) if (e.kind === 'spawn') hp.set(e.actor, e.amount);
-    let cur = new Map<number, number>();
+    const cur = new Map<number, number>();
     for (const e of r.events) {
       if (e.kind === 'shield') {
         const n = (cur.get(e.target) ?? 0) + e.amount;

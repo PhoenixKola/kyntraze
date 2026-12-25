@@ -1,4 +1,5 @@
 /** Astra's effect layer (B65): a pure projection of the sim. Since Target Pass E every ability and Worldbreaker is drawn by ./te/astraVfx (her move presenter, owned here so it stays inside her registered hero path); this layer keeps Orvath's Overdrive spirit, flight, the Overdrive burst and the transformation sequence. Reduced effects keeps every telegraph but drops particles and shake. */
+import { easeOut } from '../../core/Math';
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import { EV } from '../../content/astraKit';
@@ -19,7 +20,6 @@ interface Burst {
   r: number;
   kind: 'od';
 }
-const ease = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -206,7 +206,7 @@ export class AstraFxView {
       const u = b.t / b.dur;
       if (u >= 1) continue;
       keep.push(b);
-      const e = ease(u),
+      const e = easeOut(u),
         fa = 1 - u;
       if (!reduced) {
         this.put('x_shockwave', b.x, b.y, ((b.r * 2.4) / 320) * (0.25 + 0.85 * e), 0.9 * fa, 0, tint);
@@ -345,12 +345,12 @@ export class AstraFxView {
         tt,
         9.7,
       );
-      this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * ease(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
+      this.put('x_shockwave', wx, wy, ((H * 3.4) / 320) * (0.15 + 0.85 * easeOut(u)), 0.9 * (1 - u) ** 1.2, 0, tt, 4.4);
       if (t >= c.commitAt - 0.05) {
         const v = Math.min(1, post / 1.1);
-        this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * ease(v))) / 320) * long, 0.55 * fade, post * 0.7, tt, 9.7);
-        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6);
-        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * ease(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6);
+        this.put('x_halo_burst', wx, cy - H * 0.2, ((H * (0.7 + 1.6 * easeOut(v))) / 320) * long, 0.55 * fade, post * 0.7, tt, 9.7);
+        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * easeOut(v))) / 320) * long, 0.6 * fade, post * 0.15, tt, 9.6);
+        this.put('x_shards', wx, cy, ((H * (1.0 + 1.2 * easeOut(v))) / 320) * long, 0.6 * fade, post * 0.15 + Math.PI, tt, 9.6);
         this.put('x_pillar', wx, wy + 6, (H * 1.9) / 320, 0.35 * fade * Math.max(0, 1 - post * 1.5), 0, tt, 9.4, 1);
       }
     }
@@ -407,7 +407,7 @@ export class AstraFxView {
         this.glow.fillStyle(PAL.core, 0.28 * a2).fillTriangle(fx - 16, fy + 4, fx + 16, fy + 4, fx, fy - 240);
       }
       for (let k = 0; k < 2; k++) {
-        const rr = 190 * ease(b - k * 0.12);
+        const rr = 190 * easeOut(b - k * 0.12);
         if (rr > 0) this.ground.lineStyle(Math.max(2, 10 * a), PAL.mid, 0.85 * a).strokeEllipse(fx, fy + 6, rr * 2, rr * 1.1);
       }
     }

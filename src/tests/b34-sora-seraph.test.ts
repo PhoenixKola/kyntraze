@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Simulation } from '../sim/Simulation';
-import type { AbilityEvent, Enemy, InputState } from '../sim/GameState';
+import type { Enemy, InputState } from '../sim/GameState';
+import type { AbilityEvent } from '../sim/abilityEvents';
 import { NO_CONFIG } from '../sim/RunConfig';
 import { SERA, SERA_E, SERA_R, SERA_SHIFT, SERA_V, TRACE } from '../content/soraSeraph';
 import { ASCEND } from '../content/heroKits';

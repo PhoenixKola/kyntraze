@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SIGNATURES, drawSignature, signatureOf, type Pen } from '../presentation/rush/advancedFx';
-import { SFX, signatureSfx } from '../game/audio/b22Sfx';
+import { SIGNATURES, drawSignature, signatureOf, type Pen, REVEAL_ACCENT } from '../presentation/rush/advancedFx';
+import { SFX, signatureSfx, synth } from '../game/audio/b22Sfx';
 import { BRANCHES } from '../b22/branches';
 import { LEGENDARIES } from '../b22/legendary';
 import { RELIC_IDS } from '../b22/relics';
@@ -104,7 +104,6 @@ describe('B23 each transformation announces its own reveal at the commit', () =>
   });
 });
 
-import { REVEAL_ACCENT } from '../presentation/rush/advancedFx';
 describe('B23 reveal accents', () => {
   it('every reveal has a light; Stillfire and Voidheart stay quiet (no shake, no flash); loud forms are bounded', () => {
     for (const id of ['flare', 'comet', 'still', 'ren', 'sora', 'vex1', 'vex2']) {
@@ -122,7 +121,6 @@ describe('B23 reveal accents', () => {
   });
 });
 
-import { synth } from '../game/audio/b22Sfx';
 describe('B23 measured levels of every synthesised recipe (offline, 44.1 kHz)', () => {
   it('no recipe clips (peak <= 0.9), none is inaudible (peak >= 0.05), and the Stillfire reveal is the quietest reveal by a margin', () => {
     const peak = (k: string) => {

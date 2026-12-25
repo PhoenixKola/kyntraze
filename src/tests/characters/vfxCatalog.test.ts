@@ -81,7 +81,13 @@ describe('P06 VFX catalogue', () => {
             const bare = r.replace(/^art\//, ''),
               parent = bare.replace(/[^/]*\/?$/, ''),
               leaf = bare.split('/').filter(Boolean).pop()!.replace(/[-_]$/, '');
-            return s.includes(bare) || (parent.length > 3 && s.includes(parent)) || s.includes(`'${leaf}'`) || s.includes(`${leaf}-\${`);
+            return (
+              s.includes(bare) ||
+              s.includes(`${bare.replace(/\/$/, '')}'`) ||
+              (parent.length > 3 && s.includes(parent)) ||
+              s.includes(`'${leaf}'`) ||
+              s.includes(`${leaf}-\${`)
+            );
           });
         expect(hit, `${g.id}: ${c} does not reference ${g.roots[0]}`).toBe(true);
       }

@@ -137,7 +137,7 @@ if (import.meta.env.DEV) (globalThis as { __KYNT_RIG__?: typeof rigStats }).__KY
 
 function context(): Shared | null {
   // a lost context is not reused: its GL objects are gone, so the next use starts a fresh context (and rebuilds meshes on demand)
-  if (shared && shared.lost) {
+  if (shared?.lost) {
     shared.built.clear();
     shared = undefined;
   }
@@ -163,6 +163,7 @@ function context(): Shared | null {
   gl.deleteShader(vs);
   gl.deleteShader(fs); // the linked program keeps what it needs
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (shared = null);
+  // biome-ignore lint/correctness/useHookAtTopLevel: a WebGL call, not a React hook
   gl.useProgram(prog);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

@@ -3,7 +3,7 @@ import type { Enemy, GameState } from '../GameState';
 import { BOSSES } from '../../content/bosses';
 import type { BossKind } from '../../content/enemies';
 import { normalize } from '../../core/Math';
-import { Behavior, Ctx, clearOwn, ev, ex, gOf, newAi } from './kit';
+import { type Behavior, type Ctx, clearOwn, ev, ex, gOf, newAi } from './kit';
 import { castellan } from './castellan';
 import { regent } from './regent';
 import { oathkeeper } from './oathkeeper';

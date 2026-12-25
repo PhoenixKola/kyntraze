@@ -48,7 +48,7 @@ import { usePad } from './usePad';
 type Overlay =
   | { type: 'map' }
   | { type: 'menu'; tab: MenuTab; rest: boolean }
-  | { type: 'talk'; title: string; lines: Line[]; then?: Overlay; reward?: Found['reward'] }
+  | { type: 'talk'; title: string; lines: Line[]; after?: Overlay; reward?: Found['reward'] }
   | { type: 'found'; reward: NonNullable<Found['reward']>; title: string }
   | { type: 'rest' }
   | { type: 'plate'; encounter: string; title?: string; needs?: string; state: 'story' | 'trial' | 'cleared' }
@@ -92,6 +92,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const interact = useRef<(t: Thing) => void>(() => undefined);
   // one controller and one Phaser game per area and party look
   const sceneKey = `${view.area}:${view.leader}:${view.follower ?? ''}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one controller per area and party look
   const ctl = useMemo(
     () =>
       new WorldController(view, [campaign.x, campaign.y], settings.reduced, {
@@ -100,7 +101,6 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           const c = saveRef.current.campaign;
           if (c && c.area === view.area) persist({ ...saveRef.current, campaign: { ...c, x: Math.round(x), y: Math.round(y) } });
         },
-        // eslint-disable-next-line react-hooks/exhaustive-deps
       }),
     [sceneKey],
   );
@@ -178,7 +178,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
         type: 'talk',
         title: t.label,
         lines,
-        then:
+        after:
           t.ref === 'bram'
             ? { type: 'menu', tab: 'camp', rest: false }
             : t.ref === 'hesta'
@@ -349,7 +349,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
         root.current?.querySelector<HTMLElement>('.tm-menu [aria-selected="true"]') ??
         root.current?.querySelector<HTMLElement>('.tx-overlay button')
       )?.focus();
-  }, [over?.type, over && over.type === 'menu' ? over.tab : '']); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [over?.type, over && over.type === 'menu' ? over.tab : '']);
   usePad(k => {
     pressRef.current(k.toLowerCase(), true);
   }, 'Escape');
@@ -361,7 +361,7 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
   const hide = !!now || showCredits || over?.type === 'menu' || over?.type === 'replay' || over?.type === 'trial';
   return (
     <div className={`tx-wrap tx-world ${settings.reduced ? 'calm' : ''}`} data-testid="tx-world" data-area={view.area} ref={root}>
-      <div className="tx-world-canvas" ref={host} aria-label={`${AREAS[view.area].name}, exploration map`} />
+      <div role="group" className="tx-world-canvas" ref={host} aria-label={`${AREAS[view.area].name}, exploration map`} />
       <div className="tx-world-veil" aria-hidden="true" />
       {!hide && (
         <div className="tx-whud">
@@ -512,15 +512,13 @@ export function WorldScreen({ save, persist, saveRef, settings, onSettings, noti
           </Sheet>
         )}
         {over?.type === 'talk' && !now && (
-          <>
-            <Dialogue
-              field
-              title={over.title}
-              lines={over.lines}
-              reduced={settings.reduced}
-              onDone={() => setOver(over.reward ? { type: 'found', reward: over.reward, title: over.title } : (over.then ?? null))}
-            />
-          </>
+          <Dialogue
+            field
+            title={over.title}
+            lines={over.lines}
+            reduced={settings.reduced}
+            onDone={() => setOver(over.reward ? { type: 'found', reward: over.reward, title: over.title } : (over.after ?? null))}
+          />
         )}
         {over?.type === 'found' && (
           <Sheet

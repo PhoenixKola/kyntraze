@@ -4,7 +4,7 @@ import { shotDir } from './p07-run';
 /** P07 owner reports on Astra in the real Rush scene: the V signature (Gravity Verdict) shows a build-up through its windup and pull, and the Idle keeps her feet planted. */
 type S = { phase: string; cinema: unknown; hx: { act: { act: string; t: number } | null }; player: Record<string, number> };
 const patch = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const act = (page: Page) =>
   page.evaluate(() => {
     const s = (window as unknown as { __KYNT_QA__: { sim: () => S } }).__KYNT_QA__.sim();

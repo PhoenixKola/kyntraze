@@ -1,5 +1,6 @@
+import { hexInt } from '../../core/format';
 import { p03FxKey, p03FxUrl } from './flightFx';
-import { ULT_FX } from './ultFx';
+import { ULT_FX } from './ultFxFiles';
 import Phaser from 'phaser';
 import type { Enemy, GameState } from '../../sim/GameState';
 import { isRival, groundDy } from '../../content/enemies';
@@ -7,8 +8,8 @@ import { RIVALS, isRivalId } from '../../nemesis/rivals';
 import { COMP, MODE } from '../../nemesis/core';
 import type { RivalDef, RivalId } from '../../nemesis/types';
 import { FxPool } from './fxPool';
-import { bossFxKey } from './bossRenderer';
-import { B17_NAMES } from './bossPresentation';
+import { bossFxKey } from './bossAssets';
+import type { B17_NAMES } from './bossPresentation';
 import { kick } from './cameraKick';
 
 /** B67 rival art: per rival three body sheets (one per stage), a companion sheet, a fusion sheet and a transformation sheet, all 4-column pose grids authored east-facing (mirrored for west) and cut by art/nemesis/process_b67.py. Sheets load on first use so no other mode pays for them. */
@@ -27,10 +28,9 @@ const RIVAL_SHEETS = ['body0', 'body1', 'body2', 'comp', 'fusion', 'trans'] as c
 const rivalSheetKey = (id: string, n: string) => `rival-${id}-${n}`;
 const rivalSheetUrl = (id: string, n: string) => `/art/rivals/${id}/${n}.webp`;
 const rivalManifestUrl = (id: string) => `/art/rivals/${id}/manifest.json`;
-const b17 = (n: (typeof B17_NAMES)[number]) => bossFxKey('b17/' + n);
+const b17 = (n: (typeof B17_NAMES)[number]) => bossFxKey(`b17/${n}`);
 const HERO_H = 120,
   COMP_H = 58;
-const hex = (s: string) => parseInt(s.replace('#', ''), 16);
 
 /** pose index meaning per sheet kind (the same grid positions the prompts ask for) */
 const POSE = {
@@ -455,7 +455,7 @@ export class RivalRenderer {
       .setScale(Math.max(0.5, (e.radius * 2.6) / 128), 0.55)
       .setVisible(true);
     // glow: the rival's own colour when open (the shot window), when a form lands, and during a telegraph (additive, same frame)
-    const glow = hex(def.palette.glow),
+    const glow = hexInt(def.palette.glow),
       ga = open
         ? 0.26 + (reduced ? 0 : 0.1 * Math.sin(L.t * 10))
         : ns.mode === MODE.telegraph
@@ -557,7 +557,7 @@ export class RivalRenderer {
       .setPosition(x, gy + 1)
       .setScale(0.5, 0.4)
       .setAlpha(0.3 * alpha);
-    if (cm === COMP.windup && !reduced) L.comp.setTint(hex(def.palette.glow));
+    if (cm === COMP.windup && !reduced) L.comp.setTint(hexInt(def.palette.glow));
     else L.comp.clearTint();
   }
 

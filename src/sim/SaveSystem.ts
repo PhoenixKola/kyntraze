@@ -1,13 +1,14 @@
 import { CHRONICLES } from '../b31/chronicles';
-import { browserKV, isQaRoute, isUnlockAll, profileKey } from '../core/profileStore';
+import { STORES, browserKV, isQaRoute, isUnlockAll, profileKey } from '../core/profileStore';
+import { saveSlot } from '../core/saveSlot';
+import { isRecord, parseJson } from '../core/valid';
 import type { RunTelemetry } from './GameTelemetry';
 import { ARENA_IDS, DEFAULT_ARENA, isArenaId, type ArenaId } from '../content/arenas';
-import { migrateMeta, type MetaState } from './MetaSystem';
+import { migrateMeta, type MetaState, MARKS_CAP } from './MetaSystem';
 import { isHeroId, type HeroId } from '../content/heroes';
 import { activeRegistry } from '../characters/resolve';
 import { hasLegacyRushKit } from './heroProgress';
 import { migrateB22, type B22Save } from '../b22/save';
-export const SAVE_KEY = 'kyntraze-b00-v1';
 import { COSMETICS, OUTFITS } from '../b22/cosmetics';
 import { MILESTONES } from '../b22/mastery';
 import { RELICS } from '../b22/relics';
@@ -15,13 +16,13 @@ import { BRANCHES } from '../b22/branches';
 import { LEGENDARIES } from '../b22/legendary';
 import { BOSS_KINDS } from '../content/enemies';
 import { FEATS, MASTERY, UNLOCK_BY_ID, type UnlockId } from '../content/meta';
-import { MARKS_CAP } from './MetaSystem';
+export const SAVE_KEY = STORES.rush.normal;
 /** B18: the dev-only QA route (`?qa=1` on the dev server) reads and writes a SEPARATE store, so test runs can never mint marks, feats or unlocks in the real save. Production builds never use it. */
-export const QA_SAVE_KEY = 'kyntraze-b00-v1-qa';
+export const QA_SAVE_KEY = STORES.rush.qa;
 export { isQaRoute, isUnlockAll };
 /** Test switch: `?unlock=all` (any build, local or hosted) opens every hero, form, outfit, crest, boon, arena and Vex chapter. It reads and writes its own store, so the real save is never touched. */
-export const UNLOCK_ALL_KEY = 'kyntraze-b00-v1-unlockall';
-export const activeSaveKey = () => profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_SAVE_KEY });
+export const UNLOCK_ALL_KEY = STORES.rush.unlockall;
+export const activeSaveKey = () => profileKey(STORES.rush);
 /** Pure: the save with everything unlocked (progress records and settings are kept). */
 export function withEverythingUnlocked(save: SaveV1): SaveV1 {
   const b22 = {
@@ -174,53 +175,16 @@ export function migrateSave(raw: unknown): SaveV1 {
     },
   }; // B13: a save that already holds a Seraph victory has earned Stillfire Apex; a fresh one has not
 }
-/** A stored save as raw data, or null when it is missing, cut off or not a save at all. */
-function parseStored(text: string | null): Record<string, unknown> | null {
-  if (!text) return null;
-  try {
-    const v: unknown = JSON.parse(text);
-    return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-const kv = browserKV();
-const readKey = (key: string): string | null => kv.getItem(key);
+const parseStored = (text: string): Record<string, unknown> | null => {
+  const v = parseJson(text);
+  return isRecord(v) ? v : null;
+};
+const slot = saveSlot<object>({ aside: '.corrupt', parse: parseStored });
 export function loadSave(): SaveV1 {
-  const key = activeSaveKey(),
-    text = readKey(key);
-  let raw = parseStored(text);
-  if (text && !raw) {
-    // unreadable data is kept aside before anything can overwrite it, then the previous good save is used
-    try {
-      kv.setItem(`${key}.corrupt`, text);
-    } catch {
-      /* storage full or blocked */
-    }
-  }
-  raw ??= parseStored(readKey(`${key}.bak`));
-  const v = migrateSave(raw);
+  const v = migrateSave(slot.load(browserKV(), activeSaveKey()).value);
   return isUnlockAll() ? withEverythingUnlocked(v) : v;
 }
-/** Writes the save; the one it replaces becomes the backup, but only while that one is still readable. */
-export function storeSave(save: SaveV1) {
-  const key = activeSaveKey();
-  try {
-    const text = JSON.stringify(save),
-      prev = readKey(key);
-    if (prev && prev !== text && parseStored(prev)) {
-      try {
-        kv.setItem(`${key}.bak`, prev);
-      } catch {
-        /* a failed backup must not block the save itself */
-      }
-    }
-    kv.setItem(key, text);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const storeSave = (save: SaveV1): boolean => slot.write(browserKV(), save, activeSaveKey());
 /** Changes the stored save, never a screen's older copy of it: a run in progress writes unlocks and records of its own. */
 export function patchSave(change: (cur: SaveV1) => SaveV1): SaveV1 {
   const next = change(loadSave());

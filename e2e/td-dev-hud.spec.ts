@@ -7,7 +7,7 @@ import { shotDir, report } from './td-run';
    must sit inside the viewport, keep its text unclipped and overlap no other HUD panel; frames are also inspected by eye (the tiles' status tags carry no test id). */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 async function check(page: Page) {
   return page.evaluate(() => {
     const b = document.querySelector('[data-testid="hud-trans"]');

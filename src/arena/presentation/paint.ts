@@ -7,8 +7,7 @@ export interface Brush {
   /** reduced motion */ calm: boolean /** reduced effects */;
   plain: boolean;
 }
-export const TAU = Math.PI * 2,
-  clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+export { TAU, clamp } from '../../core/Math';
 const lights = new Map<string, HTMLCanvasElement>();
 function lightOf(col: string) {
   let cv = lights.get(col);

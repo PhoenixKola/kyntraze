@@ -4,9 +4,11 @@
  *  to a presentation socket measured from the drawn sprite frame (public/art/kai-f3/sockets.json); only tips lag. No head, coil or second creature.
  *  Lifecycle follows the sim: the companion's merge (sternum point spreading) -> gone (contraction, unfold, one ripple) -> Overdrive running -> last second
  *  (tips withdraw) -> end (one filament to the companion's reform point). Reads state only; owns no gameplay. */
-import Phaser from 'phaser';
+import { clamp01, smooth } from '../../../core/Math';
+import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
-import type { Facing, HandAnchor } from '../../../assets/kaiAnimation';
+import type { HandAnchor } from '../../../assets/kaiAnimation';
+import type { Facing } from '../../../assets/kaiTiming';
 import { FAM_MERGE } from '../../../content/familiars';
 import { Ink } from './ink';
 import { KX, ensureKaiTextures } from './kaiTex';
@@ -34,11 +36,6 @@ export interface SocketTable {
 const ST = kaiStyle(3),
   GLASS = 0xdce4ff,
   N = 8;
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const smooth = (u: number) => {
-  const t = clamp01(u);
-  return t * t * (3 - 2 * t);
-};
 const backOut = (u: number) => {
   const t = clamp01(u) - 1;
   return 1 + 2.2 * t * t * t + 1.2 * t * t;
@@ -237,7 +234,7 @@ export class ApexIncarnation {
     this.dbgHero = {
       x: hero.x,
       y: hero.y,
-      key: o.srcKey + ':' + o.srcFrame,
+      key: `${o.srcKey}:${o.srcFrame}`,
       fw: hero.frame?.cutWidth ?? 0,
       fh: hero.frame?.cutHeight ?? 0,
       ox: hero.displayOriginX,

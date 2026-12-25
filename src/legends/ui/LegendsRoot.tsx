@@ -1,9 +1,10 @@
 /** Fracture Legends entry point: its own title, academy, practice lab, rules, options and duel behind one button on the main title. Its own save; never touches Rush or Tactics. */
+import '../styles';
 import { useCalm } from '../../ui/feel';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isUnlockAll } from '../../core/profileStore';
 import type { Tier } from '../ai/brain';
-import { DECKS, type Deck } from '../content/decks';
+import { DECKS, type Deck, type Deck as LegendsDeck } from '../content/decks';
 import { deployProblem, findDeck, settle } from '../collection/economy';
 import { Library } from './Library';
 import { DeckChooser } from './DeckChooser';
@@ -29,18 +30,14 @@ import { scenarioById } from '../tutorial/scenarios';
 import { Academy } from './Academy';
 import { Adventure } from './Adventure';
 import { Online } from './Online';
-import { OnlineSession } from '../net/session';
+import type { OnlineSession } from '../net/session';
 import { claimBoss, finishRun, noteSeen } from '../adventure/rewards';
-import { encounterById } from '../adventure/data';
+import { encounterById } from '../adventure/encounters';
 import { fightSetup, settleFight, type Fight, type Run } from '../adventure/run';
-import type { Deck as LegendsDeck } from '../content/decks';
 import { DuelScreen } from './DuelScreen';
 import { Lab } from './Lab';
 import { LegendsOptions, Profile, Rules } from './Panels';
 import { OptionsScreen } from '../../ui/Options';
-import '../legends.css';
-import '../table.css';
-import '../menus.css';
 
 type Panel = 'duel' | 'champions' | 'rules' | 'options' | null;
 const seedFrom = () => {

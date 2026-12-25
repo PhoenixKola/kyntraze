@@ -102,7 +102,7 @@ const WRAPPED = Symbol('p06-packs');
 /** Routes this scene's `load.image` / `load.spritesheet` calls for packed files to their pack page. Files outside the
  *  index, keys already present and calls with non-string arguments go through the normal loader unchanged. A page whose
  *  load run has already finished is not reopened: later requests for it load the loose file. */
-export function usePacks(scene: Phaser.Scene, rawIndex: unknown): { packed: () => number } {
+export function attachPacks(scene: Phaser.Scene, rawIndex: unknown): { packed: () => number } {
   const lookup = parsePackIndex(rawIndex),
     load = scene.load as Phaser.Loader.LoaderPlugin & { [WRAPPED]?: { packed: () => number } };
   if (load[WRAPPED]) return load[WRAPPED]; // one wrapper per loader, however often the scene is created

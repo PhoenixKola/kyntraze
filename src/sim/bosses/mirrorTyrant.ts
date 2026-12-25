@@ -1,6 +1,6 @@
 /** The Mirror Tyrant: a reflective-crystal commander. Only the marked front arc reflects PROJECTILES (melee, beams and arena attacks are not reflected); the arc is built from breakable mirror nodes; the boss visibly turns (a telegraphed `turn` move) before the angle changes. Phase two narrows the arc and adds a fourth node. Breaking every node opens the boss. */
 import { slideMove } from '../CollisionSystem';
-import { Behavior, angDiff, circle, ev, ex, lane, ring, shot, sigil } from './kit';
+import { type Behavior, angDiff, circle, ev, ex, lane, ring, shot, sigil } from './kit';
 
 const NODES = [
   { n: 3, hp: 360, arc: (100 * Math.PI) / 180 },

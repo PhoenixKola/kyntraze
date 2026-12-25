@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMIES } from '../content/enemies';
+import { ENEMIES, type MobKind } from '../content/enemies';
 import { addEnemy } from '../sim/EntityRegistry';
 import { damageEnemy, damagePlayer } from '../sim/CombatSystem';
 import type { Enemy, GameState, InputState } from '../sim/GameState';
 import type { HeroId } from '../content/heroes';
 import { BRANCHES, BRANCH_RULES, type BranchId } from '../b22/branches';
 import { LEGENDARIES, type LegendaryId } from '../b22/legendary';
-import type { RelicId } from '../b22/relics';
-import { RELIC_RULES } from '../b22/relics';
+import { type RelicId, RELIC_RULES } from '../b22/relics';
 import { ULTIMATES } from '../b22/mastery';
 import { dueBranch, offerBranch, chooseBranch, onCast, offerLegendary, chooseLegendary } from '../sim/BranchSystem';
 import { quiet, run, DT, idle } from './b22util';
-import type { MobKind } from '../content/enemies';
 import type { Simulation } from '../sim/Simulation';
 
 const dummy = (s: GameState, x: number, y: number, kind: MobKind = 'pursuer', hp = 1e6): Enemy => {

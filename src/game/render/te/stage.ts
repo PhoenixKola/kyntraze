@@ -3,7 +3,8 @@
 import Phaser from 'phaser';
 import { FxPool } from '../fxPool';
 import { Ink } from '../kai/ink';
-import type { AbilityEvent, GameState } from '../../../sim/GameState';
+import type { GameState } from '../../../sim/GameState';
+import type { AbilityEvent } from '../../../sim/abilityEvents';
 
 /** the 3/4 ground squash every ground telegraph in the game uses */
 export const ELL = 0.56;
@@ -14,8 +15,6 @@ export type TeHero = 'ren' | 'sora' | 'vex' | 'astra';
 export const TE_HEROES: ReadonlySet<string> = new Set<string>(['ren', 'sora', 'vex', 'astra']);
 export const teKey = (hero: TeHero, n: string) => `te-${hero}-${n}`;
 export const teUrl = (hero: TeHero, n: string) => `/art/fx/te-${hero}/${n}.webp`;
-export const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
-export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 export const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);

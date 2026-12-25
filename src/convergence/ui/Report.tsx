@@ -1,6 +1,6 @@
 /** Paged combat report opened from a result: damage, support, the awakening and fusion timeline, and why a round was lost. Everything shown comes from core/report.ts. */
 import { useMemo, useState, type CSSProperties } from 'react';
-import type { BattleResult } from '../core/battle';
+import type { BattleResult } from '../core/battle/shared';
 import { buildReport, type ReportUnit, type UnitLine } from '../core/report';
 import { Btn, Portrait } from './kit';
 import { Act, PageTabs, Slice } from './Page';
@@ -80,7 +80,7 @@ function ReportModal({ r, units, you, onClose }: { r: BattleResult; units: reado
     >
       <div className="cm cm-rep" data-testid="cv-report">
         {best.length > 0 && (
-          <div className="cm-slices" aria-label="Best of the fight">
+          <div role="group" className="cm-slices" aria-label="Best of the fight">
             {best.map((b, i) => (
               <Slice key={i} def={b.l.def} i={i} note={b.text} />
             ))}

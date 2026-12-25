@@ -1,7 +1,8 @@
 /** Read-only per-fighter presentation views of one authoritative GameState. A renderer draws a fighter from its view: the shared world is referenced
  * (never copied), the fighter fields come from wherever that fighter lives (the live fields for the active slot, its bag otherwise), and `abilityEvents`
  * holds only that fighter's events. Building a view never writes to the state, never switches the active slot and never advances anything. */
-import type { AbilityEvent, GameState } from './GameState';
+import type { GameState } from './GameState';
+import type { AbilityEvent } from './abilityEvents';
 import { SHARED_KEYS, SLOT_KEYS } from './CoopSystem';
 
 export type FighterView = Readonly<GameState>;

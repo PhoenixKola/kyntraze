@@ -6,12 +6,12 @@ import { TRANSCEND, type TranscendDeny, DENY_TEXT } from '../content/kaiTranscen
 import { ULTIMATES, ULTIMATE_RULES } from '../b22/mastery';
 import { b22Emit, bump, type UltAct } from '../b22/state';
 import { blocked } from './CollisionSystem';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { isBoss } from '../content/enemies';
 import { normalize } from '../core/Math';
-import { beamLength } from './AbilitySystem';
-import { freeAim } from './ApexSystem';
-import { emit as heroEmit, nearest } from './HeroSystem';
+import { beamLength } from './bodyPoints';
+import { freeAim } from './aim';
+import { emit as heroEmit, nearest } from './heroCast';
 import { OD } from '../content/kaiCombat';
 import { FAM_MERGE } from '../content/familiars';
 /** the variant runs inside the per-slot B22 step, after the party loop tags its events: each event carries its fighter's slot here, as kai_finish does */

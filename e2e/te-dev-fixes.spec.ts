@@ -7,7 +7,7 @@ import { shotDir } from './te-run';
 const KEY = 'kyntraze-b00-v1-qa';
 const tag = () => process.env.TE_TAG ?? 'fixes';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const spawn = (page: Page, k: string, dx: number, dy: number) =>
   page.evaluate(
     ([k, dx, dy]) =>

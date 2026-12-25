@@ -41,25 +41,34 @@
   border-radius: 0.25em;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
 }
+/* two shared rows, pictures and words: the picture row gives way first, so the words and the button always fit and the titles stay level */
 .ev-paths {
-  flex: none;
+  --scene: 15.5em;
+  flex: 0 1 auto;
+  min-height: 0;
   display: grid;
+  grid-template-rows: minmax(5em, var(--scene)) auto;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 37em);
   justify-content: center;
-  gap: 1.6em;
+  column-gap: 1.6em;
   width: 100%;
+}
+.ev-paths:has(.ev-scene.icon) {
+  --scene: 12em;
 }
 .ev-paths.three {
   grid-auto-columns: minmax(0, 24em);
-  gap: 1.4em;
+  column-gap: 1.4em;
 }
 .ev-path {
   position: relative;
   isolation: isolate;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  grid-row: span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   padding: 0;
   border: 0;
   cursor: pointer;
@@ -87,10 +96,10 @@
 }
 .ev-scene {
   position: relative;
-  flex: none;
+  min-height: 0;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
-  height: 15.5em;
   overflow: hidden;
   mask: linear-gradient(#000 62%, transparent);
 }
@@ -101,7 +110,6 @@
   transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .ev-scene.icon {
-  height: 12em;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--c) 42%, transparent), transparent 66%);
 }
 .ev-scene img.ev-icon {
@@ -126,7 +134,6 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
 }
 .ev-body {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 0.75em;
@@ -242,14 +249,22 @@
   color: rgb(255 255 255 / 0.74);
 }
 @media (max-height: 560px) {
-  .ev-scene {
-    height: 11.5em;
+  .ev-paths {
+    --scene: 11.5em;
   }
-  .ev-scene.icon {
-    height: 7.4em;
+  .ev-paths:has(.ev-scene.icon) {
+    --scene: 7.4em;
   }
   .ev-body {
-    gap: 0.5em;
+    gap: 0.45em;
+    padding-bottom: 1em;
+  }
+  .ev-row {
+    font-size: 1.12em;
+    line-height: 1.34;
+  }
+  .ev-cta {
+    padding-block: 0.45em;
   }
   .three .ev-row {
     font-size: 1.08em;
@@ -276,11 +291,11 @@
   .ev .lu-head h2 {
     font-size: 2.1em;
   }
-  .ev-scene {
-    height: 8.4em;
+  .ev-paths {
+    --scene: 8.4em;
   }
-  .ev-scene.icon {
-    height: 7.2em;
+  .ev-paths:has(.ev-scene.icon) {
+    --scene: 7.2em;
   }
   .ev-body {
     gap: 0.4em;
@@ -299,7 +314,7 @@
   }
   .ev-paths,
   .ev-paths.three {
-    gap: 0.8em;
+    column-gap: 0.8em;
   }
 }
 @media (prefers-reduced-motion: reduce) {

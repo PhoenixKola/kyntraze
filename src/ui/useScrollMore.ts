@@ -20,6 +20,6 @@ export function useScrollMore(ref: RefObject<HTMLElement | null>, deps: unknown[
       ro.disconnect();
       mo.disconnect();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the caller owns the list
   }, deps);
 }

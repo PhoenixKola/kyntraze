@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BattleController, DEFAULT_SETTINGS, type Result, type TacticsSettings } from '../../tactics/presentation/BattleController';
-import { actorOf } from '../../tactics/core/engine';
+import { actorOf } from '../../tactics/core/actors';
 import type { BattleEvent } from '../../tactics/core/types';
 
 const mk = (

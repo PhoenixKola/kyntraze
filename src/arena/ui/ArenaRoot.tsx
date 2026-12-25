@@ -1,8 +1,7 @@
 /** Fracture Arena root: screen state machine, persistence, audio lifecycle and match orchestration. Lazy-loaded from the title screen. */
+import '../styles';
 import { useCalm } from '../../ui/feel';
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import '../arena.css';
-import '../menus.css';
 import { buildLineup } from '../core/lineup';
 import { HERO_IDS, MODE_SIZE, type HeroId, type MatchCfg } from '../core/types';
 import type { MatchResult } from '../core/results';

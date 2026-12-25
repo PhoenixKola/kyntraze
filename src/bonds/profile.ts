@@ -1,14 +1,15 @@
 /** BondProfileV1: the shared, additive bond namespace (its own storage keys, separate from every game's save). Normal, ?unlock=all and dev-QA runs use
  * three isolated stores; a corrupt store is stashed and the last good backup restored; export/import is an explicit action that merges by maximum and
  * never resets anything. Progress is LOCAL: it cannot be trusted across computers and online play never writes it. */
-import { profileKey } from '../core/profileStore';
-import { browserKV, type KV } from '../nexus/save/profile';
+import { STORES, browserKV, profileKey, type KV } from '../core/profileStore';
+import { saveSlot } from '../core/saveSlot';
+import { recordOr as rec } from '../core/valid';
 import { BOND_RULES, TRIAL_IDS, type BondStage, type TrialId, companionIds, isCompanionId } from './model';
 import { artOf } from './arts';
 
-export const BOND_KEY = 'kyntraze-bonds-v1',
-  BOND_QA_KEY = 'kyntraze-bonds-v1-qa',
-  BOND_UNLOCK_KEY = 'kyntraze-bonds-v1-unlockall',
+export const BOND_KEY = STORES.bonds.normal,
+  BOND_QA_KEY = STORES.bonds.qa,
+  BOND_UNLOCK_KEY = STORES.bonds.unlockall,
   BOND_LIMIT = 12000;
 export interface BondCounters {
   merges: number;
@@ -41,13 +42,11 @@ export const blankBond = (): CompanionBond => ({
 });
 export const blankProfile = (): BondProfile => ({ v: 1, c: {}, ledger: [], imported: [], seen: {} });
 export const bondKey = (): string => {
-  return profileKey({ normal: BOND_KEY, unlockall: BOND_UNLOCK_KEY, qa: BOND_QA_KEY });
+  return profileKey(STORES.bonds);
 };
 /** achievements are earned in the normal store only; the unlock-all and QA stores keep choices and never mint trials */
 export const bondEarnsHere = (): boolean => bondKey() === BOND_KEY;
 
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 const int = (x: unknown, lo: number, hi: number, d: number) => (typeof x === 'number' && Number.isInteger(x) && x >= lo && x <= hi ? x : d);
 /** the stage the trials grant (a stage never decays, so the caller keeps the larger of this and the stored one) */
 export function stageFromTrials(t: Partial<Record<TrialId, true>>): BondStage {
@@ -108,39 +107,9 @@ export const effectiveArt = (p: BondProfile, id: string, all?: boolean): string 
   return a && a.companion === id && a.stage <= effectiveStage(p, id, all) ? a.id : null;
 };
 
-export function loadBond(kv: KV = browserKV(), key = bondKey()): BondProfile {
-  try {
-    const cur = parseBond(kv.getItem(key));
-    if (cur) return cur;
-    const raw = kv.getItem(key);
-    if (raw) {
-      try {
-        kv.setItem(`${key}-corrupt`, raw.slice(0, BOND_LIMIT));
-      } catch {
-        /* storage full */
-      }
-    } // keep the damaged text for support, never silently discard
-    return parseBond(kv.getItem(`${key}-bak`)) ?? blankProfile();
-  } catch {
-    return blankProfile();
-  }
-}
-export function saveBond(p: BondProfile, kv: KV = browserKV(), key = bondKey()): boolean {
-  try {
-    const prev = kv.getItem(key);
-    if (prev && parseBond(prev)) {
-      try {
-        kv.setItem(`${key}-bak`, prev);
-      } catch {
-        /* a failed backup must not block the record itself */
-      }
-    }
-    kv.setItem(key, JSON.stringify(p));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const slot = saveSlot<BondProfile>({ limit: BOND_LIMIT, backup: '-bak', aside: '-corrupt', parse: parseBond });
+export const loadBond = (kv: KV = browserKV(), key = bondKey()): BondProfile => slot.load(kv, key).value ?? blankProfile();
+export const saveBond = (p: BondProfile, kv: KV = browserKV(), key = bondKey()): boolean => slot.write(kv, p, key);
 /** the named shared action: a self-describing document of this profile only */
 export function exportBond(p: BondProfile): string {
   return JSON.stringify({ kyntraze: 'bond-profile', ...p });
@@ -167,11 +136,6 @@ export function importBond(cur: BondProfile, text: string): { profile: BondProfi
   return { profile: out, ok: true };
 }
 export const resetBond = (kv: KV = browserKV(), key = bondKey()): BondProfile => {
-  try {
-    kv.removeItem?.(key);
-    kv.removeItem?.(`${key}-bak`);
-  } catch {
-    /* blocked */
-  }
+  slot.clear(kv, key);
   return blankProfile();
 };

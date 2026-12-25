@@ -1,25 +1,10 @@
 /** B50 The Fractured Paths: the pure run layer. Seeded maps, nodes, offers, the merchant, shrines, rests and fight settlement. Every function returns a new run; none reads a clock or Math.random. A run is a card adventure of its own: nothing here touches duel decks, the duel record or online play. */
+import { fnv1a, nextRng } from '../../core/random';
 import { CARD, CARDS, baseId } from '../content/cards';
 import { DECKS, deckCards } from '../content/decks';
-import { next } from '../core/rng';
-import { type HeroId } from '../core/types';
-import {
-  BARGAINS,
-  CHAPTERS,
-  ENCOUNTERS,
-  GLINT_PRICE,
-  RELICS,
-  RELIC_MAX,
-  RELIC_PRICE,
-  RUN,
-  bossById,
-  encounterById,
-  originOf,
-  poolOf,
-  relicById,
-  setupOf,
-  type NodeKind,
-} from './data';
+import type { HeroId } from '../core/types';
+import { BARGAINS, CHAPTERS, GLINT_PRICE, RELICS, RELIC_MAX, RELIC_PRICE, RUN, originOf, relicById, setupOf } from './data';
+import { ENCOUNTERS, bossById, encounterById, poolOf, type NodeKind } from './encounters';
 
 export type Stage = 'story' | 'map' | 'fight' | 'reward' | 'merchant' | 'shrine' | 'rest' | 'over';
 export interface RunNode {
@@ -96,15 +81,10 @@ export interface Run {
   cause: string | null;
 }
 
-const hash = (s: string) => {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-};
 export function stream(seed: number, label: string): () => number {
-  let st = (seed ^ hash(label)) >>> 0;
+  let st = (seed ^ fnv1a(label)) >>> 0;
   return () => {
-    const [n, r] = next(st);
+    const [r, n] = nextRng(st);
     st = n;
     return r;
   };
@@ -337,7 +317,7 @@ export function enter(run: Run, id: string): Run {
       id: `${run.id}:${id}`,
       node: id,
       enc: n.enc!,
-      seed: (run.seed ^ hash(id)) >>> 0 || 1,
+      seed: (run.seed ^ fnv1a(id)) >>> 0 || 1,
       deck: [...run.deck],
       core: run.core,
       reserve: hasRelic(run, 'spark_coil') ? 1 : 0,

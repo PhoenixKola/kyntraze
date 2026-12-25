@@ -1,7 +1,9 @@
 /** B50 adventure persistence shapes: the profile (what you have ever done), validation of a loaded or imported run, and badges. Hostile or damaged values are repaired or the run is dropped; the profile never is. */
+import { countOr0 as num, recordOr as obj } from '../../core/valid';
 import { CARD } from '../content/cards';
 import { LEGENDS_HEROES, type HeroId } from '../core/types';
-import { BOSSES, ENCOUNTERS, RELICS, RUN } from './data';
+import { RELICS, RUN } from './data';
+import { BOSSES, ENCOUNTERS } from './encounters';
 import { blankStats, deckIssue, genMap, type Offer, type Run, type Stage, type Summary } from './run';
 
 export const HEROES: readonly HeroId[] = LEGENDS_HEROES;
@@ -72,8 +74,6 @@ export const BADGES: readonly Badge[] = [
 ];
 
 /* ------------------------------------------------------------------ validation */
-const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-const num = (v: unknown, hi = 1e7) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(0, Math.floor(v))) : 0);
 const ids = (v: unknown, ok: (s: string) => boolean, max = 200) =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length < 60 && ok(x)))].slice(0, max) : [];
 const STAGES: Stage[] = ['story', 'map', 'fight', 'reward', 'merchant', 'shrine', 'rest', 'over'];

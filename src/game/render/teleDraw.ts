@@ -3,6 +3,7 @@
  *  - a front that reaches the rim at the moment of the hit, and a white beat on the rim for the last stretch: that beat is the time to dash
  *  - a thin copy of the rim above fighters and their effects, so an ultimate cannot hide it
  *  Shapes are exactly the hit shapes passed in. */
+import { clamp01 } from '../../core/Math';
 import Phaser from 'phaser';
 
 type G = Phaser.GameObjects.Graphics;
@@ -11,7 +12,6 @@ export const DANGER = 0xff2d48;
 const SEAM = 0x16030a,
   HOT = 0xffe3dc,
   BEAT = 0.2;
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /** `left`: seconds until the hit (drives the dodge beat). `harmless`: a marker that deals no damage keeps its own colour and gets no red rim. */
 export interface TeleLook {
@@ -44,7 +44,7 @@ const LAYERS = new WeakMap<Phaser.Scene, TeleLayers & { frame: number }>();
 /** The scene's shared warning layers. Every renderer asks for them each frame; the first one to ask clears them. */
 export function teleLayers(scene: Phaser.Scene): TeleLayers {
   let l = LAYERS.get(scene);
-  if (!l || !l.base.scene) {
+  if (!l?.base.scene) {
     l = {
       base: scene.add.graphics().setDepth(5.55),
       glow: scene.add.graphics().setDepth(5.56).setBlendMode(Phaser.BlendModes.ADD),

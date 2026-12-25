@@ -192,6 +192,7 @@ const MODES: Record<string, Mode> = {
       await page.getByRole('radio', { name: 'III', exact: true }).click();
       await page.getByTestId('cv-pr-bond').check();
       await page.getByTestId('cv-pr-run').click();
+      await page.locator('[data-mode=run]').waitFor();
     },
     busy: async page => {
       if (

@@ -1,11 +1,12 @@
 /** B67 Nemesis record ledger: its own storage keys (never the game save), three isolated stores (normal, ?unlock=all, dev QA), additive and tolerant parsing, local-only progress. Training and unlock-all duels never earn anything; a duel result is counted once per run id. */
-import { profileKey } from '../core/profileStore';
-import { browserKV, type KV } from '../nexus/save/profile';
+import { STORES, browserKV, profileKey, type KV } from '../core/profileStore';
+import { saveSlot } from '../core/saveSlot';
+import { recordOr as rec } from '../core/valid';
 import { RIVAL_IDS, type RivalId, type Tier } from './types';
 
-export const NEM_KEY = 'kyntraze-nemesis-v1',
-  NEM_QA_KEY = 'kyntraze-nemesis-v1-qa',
-  NEM_UNLOCK_KEY = 'kyntraze-nemesis-v1-unlockall',
+export const NEM_KEY = STORES.nemesis.normal,
+  NEM_QA_KEY = STORES.nemesis.qa,
+  NEM_UNLOCK_KEY = STORES.nemesis.unlockall,
   NEM_LIMIT = 8000;
 export const FEATS = ['clash', 'untouched', 'swift', 'breaker'] as const;
 export type Feat = (typeof FEATS)[number];
@@ -31,12 +32,10 @@ export interface NemesisProfile {
 export const blankRecord = (): RivalRecord => ({ wins: [0, 0], attempts: 0, best: [0, 0], feats: {} });
 export const blankNemesis = (): NemesisProfile => ({ v: 1, r: {}, ledger: [], seen: {} });
 export const nemesisKey = (): string => {
-  return profileKey({ normal: NEM_KEY, unlockall: NEM_UNLOCK_KEY, qa: NEM_QA_KEY });
+  return profileKey(STORES.nemesis);
 };
 export const nemesisEarnsHere = (): boolean => nemesisKey() === NEM_KEY;
 
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 const int = (x: unknown, hi: number) => (typeof x === 'number' && Number.isInteger(x) && x >= 0 && x <= hi ? x : 0);
 const sec = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) && x > 0 && x < 7200 ? Math.round(x * 10) / 10 : 0);
 export function parseNemesis(text: string | null): NemesisProfile | null {
@@ -68,39 +67,9 @@ export function parseNemesis(text: string | null): NemesisProfile | null {
   out.seen = rec(r.seen).codex === true ? { codex: true } : {};
   return out;
 }
-export function loadNemesis(kv: KV = browserKV(), key = nemesisKey()): NemesisProfile {
-  try {
-    const cur = parseNemesis(kv.getItem(key));
-    if (cur) return cur;
-    const raw = kv.getItem(key);
-    if (raw) {
-      try {
-        kv.setItem(`${key}-corrupt`, raw.slice(0, NEM_LIMIT));
-      } catch {
-        /* storage full */
-      }
-    }
-    return parseNemesis(kv.getItem(`${key}-bak`)) ?? blankNemesis();
-  } catch {
-    return blankNemesis();
-  }
-}
-export function saveNemesis(p: NemesisProfile, kv: KV = browserKV(), key = nemesisKey()): boolean {
-  try {
-    const prev = kv.getItem(key);
-    if (prev && parseNemesis(prev)) {
-      try {
-        kv.setItem(`${key}-bak`, prev);
-      } catch {
-        /* a failed backup must not block the record itself */
-      }
-    }
-    kv.setItem(key, JSON.stringify(p));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const slot = saveSlot<NemesisProfile>({ limit: NEM_LIMIT, backup: '-bak', aside: '-corrupt', parse: parseNemesis });
+export const loadNemesis = (kv: KV = browserKV(), key = nemesisKey()): NemesisProfile => slot.load(kv, key).value ?? blankNemesis();
+export const saveNemesis = (p: NemesisProfile, kv: KV = browserKV(), key = nemesisKey()): boolean => slot.write(kv, p, key);
 export const recordOf = (p: NemesisProfile, id: RivalId): RivalRecord => p.r[id] ?? blankRecord();
 const featCount = (p: NemesisProfile, id: RivalId) => FEATS.filter(f => recordOf(p, id).feats[f]).length;
 /** Veteran is opened by a Standard victory over that rival (everything is open in the unlock-all store) */

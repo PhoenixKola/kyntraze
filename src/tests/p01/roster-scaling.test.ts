@@ -7,7 +7,7 @@ import { CLASSIC_PLAN, withLiving } from '../../b22/plan';
 import { LEGACY_RUSH_KITS, hasLegacyRushKit, progressConfig, UNLOCK_ALL_PROGRESS } from '../../sim/heroProgress';
 import { registerOverdrive, hasOverdrive } from '../../sim/HeroOverdrive';
 import { registerUltimateTimeline } from '../../sim/UltimateSystem';
-import { registerHeroCombat, hasHeroCombat } from '../../sim/HeroSystem';
+import { registerHeroCombat, hasHeroCombat } from '../../sim/heroRegistry';
 import { migrateSave, type SaveV1 } from '../../sim/SaveSystem';
 import { activeRegistry } from '../../characters/resolve';
 import { NO_CONFIG } from '../../sim/RunConfig';

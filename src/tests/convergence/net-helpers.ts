@@ -92,7 +92,7 @@ export async function client(port: number, name = 'Conductor', hello: object | n
           'closed while waiting; got ' +
             c.msgs
               .slice(-4)
-              .map(x => x.t + ((x as any).code ? ':' + (x as any).code : ''))
+              .map(x => x.t + ((x as any).code ? `:${(x as any).code}` : ''))
               .join(','),
         );
       if (Date.now() - t0 > ms)
@@ -100,7 +100,7 @@ export async function client(port: number, name = 'Conductor', hello: object | n
           'timeout; got ' +
             c.msgs
               .slice(-4)
-              .map(x => x.t + ((x as any).code ? ':' + (x as any).code : ''))
+              .map(x => x.t + ((x as any).code ? `:${(x as any).code}` : ''))
               .join(','),
         );
       await new Promise(r => setTimeout(r, 2));
@@ -120,7 +120,7 @@ export const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 export async function until(f: () => boolean, ms = 10000, what = 'condition') {
   const t0 = Date.now();
   while (!f()) {
-    if (Date.now() - t0 > ms) throw new Error('timeout waiting for ' + what);
+    if (Date.now() - t0 > ms) throw new Error(`timeout waiting for ${what}`);
     await sleep(3);
   }
 }
@@ -174,7 +174,7 @@ export async function startRoom(cs: Cl[]) {
 /** one round of a modest scripted turn: try every shop slot, deploy what fits, take the first reward, press Ready */
 export function playTurn(c: Cl, ready = true) {
   const v = c.view;
-  if (!v || v.phase !== 'prep' || v.me.eliminated) return;
+  if (v?.phase !== 'prep' || v.me.eliminated) return;
   const rid = () => `${c.rids++}-${Math.random().toString(36).slice(2, 8)}`;
   const send = (body: object) => c.send({ t: 'intent', rid: rid(), rev: c.rev, body });
   if (v.me.pending.length) send({ type: 'choose', index: 0 });

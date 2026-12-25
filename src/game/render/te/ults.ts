@@ -1,8 +1,8 @@
 /** Target Pass E: the earned ultimate presenter of each hero that has one (UltFx hands its b22 events and the running act over and draws nothing itself for them). */
 import type Phaser from 'phaser';
 import type { GameState } from '../../../sim/GameState';
-import { RenUlt } from './renVfx';
-import { SoraUlt } from './soraVfx';
+import { RenUlt } from './renUlt';
+import { SoraUlt } from './soraUlt';
 import { VexUlt } from './vexVfx';
 
 /** Worldbreaker is drawn by Astra's own presenter (te/astraVfx, inside AstraFxView) from her astra:ult_* events, so UltFx draws nothing for her */

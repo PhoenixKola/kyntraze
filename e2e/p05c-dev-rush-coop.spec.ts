@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startGameServer } from './gameServer';
 import { report, shotDir } from './p05c-run';
 /** P05 closeout C3: Rush with two players. Couch co-op (Kai + Sora) at 1280, 960, 854 and 640: both HUD panels, level-up, pause and the run's end;
  *  online co-op on the local server with two browsers at different sizes: both HUDs and the partner panel. Measures that every HUD element is on screen
@@ -125,7 +126,7 @@ for (const [w, h] of [
     await page.screenshot({ path: `${dir}/results.png` });
     const rx = await page.evaluate(() => {
       const r = (q: string) => {
-        const b = document.querySelector('.rx ' + q)?.getBoundingClientRect();
+        const b = document.querySelector(`.rx ${q}`)?.getBoundingClientRect();
         return b ? { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) } : null;
       };
       return { score: r('.rx-score-num'), close: r('.modal-x'), title: r('.rx-title') };
@@ -144,7 +145,8 @@ for (const [w, h] of [
 
 test('C3 online co-op: two browsers (1280 and 640), both HUDs and the partner panel', async ({ browser }) => {
   test.setTimeout(240000);
-  const dir = shotDir('c3', 'online');
+  const dir = shotDir('c3', 'online'),
+    server = await startGameServer();
   const mk = async (w: number, h: number, hero: string) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     const page = await ctx.newPage();
@@ -162,7 +164,7 @@ test('C3 online co-op: two browsers (1280 and 640), both HUDs and the partner pa
     await expect(page.getByTestId('online-lobby')).toBeVisible();
     await page.getByText('Advanced: server').click();
     await page.getByRole('button', { name: 'Use a custom server' }).click();
-    await page.getByTestId('server-url').fill('ws://127.0.0.1:2567');
+    await page.getByTestId('server-url').fill(`ws://127.0.0.1:${server.port}`);
     await page.getByTestId('connect').click();
     return { ctx, page, errs };
   };
@@ -201,5 +203,6 @@ test('C3 online co-op: two browsers (1280 and 640), both HUDs and the partner pa
   } finally {
     await A.ctx.close();
     await B.ctx.close();
+    server.stop();
   }
 });

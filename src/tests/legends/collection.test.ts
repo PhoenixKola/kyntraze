@@ -131,13 +131,13 @@ describe('deck presets and codes', () => {
     expect(r).toEqual({ ok: true, ...p });
     expect(deployProblem(blankSave(), toDeck({ id: 'p1', ...p }))).toBeNull();
     expect(deployProblem(blankSave(), toDeck({ id: 'p2', name: 'Draft', cards: { n_walker: 2 } }))).toMatch(/30/);
-    const code = (o: unknown) => 'KZL1.' + btoa(encodeURIComponent(JSON.stringify(o)));
+    const code = (o: unknown) => `KZL1.${btoa(encodeURIComponent(JSON.stringify(o)))}`;
     for (const bad of [
       '',
       'hello',
       'KZL2.abc',
       'KZL1.@@@',
-      'KZL1.' + 'a'.repeat(7000),
+      `KZL1.${'a'.repeat(7000)}`,
       code({ v: 2, n: 'x', c: [] }),
       code({ v: 1, n: 'x', c: [['nope', 1]] }),
       code({ v: 1, n: 'x', c: [['kai_f1', 1]] }),

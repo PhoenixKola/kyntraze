@@ -5,7 +5,7 @@ import { shotDir } from './ta-run';
 const TAG = process.env.TA_TAG ?? 'after';
 const shot = (page: Page, name: string, w = 1280) => page.screenshot({ path: join(shotDir(TAG, `${w}`), `${name}.png`) });
 const patch = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 
 for (const [w, h] of [
   [1920, 1080],

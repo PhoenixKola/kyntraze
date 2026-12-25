@@ -1,0 +1,290 @@
+/* the round result */
+@keyframes cv-slide {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cv-result {
+  position: absolute;
+  z-index: 18;
+  right: max(8px, calc(14 * var(--cu)));
+  top: calc(var(--top) + 8px);
+  width: max(290px, calc(440 * var(--cu)));
+  max-height: calc(100% - var(--top) - var(--bottom) - 14px);
+  display: flex;
+  flex-direction: column;
+  gap: max(7px, calc(12 * var(--cu)));
+  padding: max(10px, calc(20 * var(--cu)));
+  border-radius: 14px;
+  background: linear-gradient(180deg, #12403cf5, #0c0818f7 34%);
+  box-shadow:
+    0 0 0 1px #4ee0c999,
+    0 18px 50px #000c;
+  animation: cv-slide 0.3s both;
+}
+.cv-result.loss {
+  background: linear-gradient(180deg, #4d1a1cf5, #0c0818f7 34%);
+  box-shadow:
+    0 0 0 1px #ff8a7a99,
+    0 18px 50px #000c;
+}
+.cv-result.draw {
+  background: linear-gradient(180deg, #33265af5, #0c0818f7 34%);
+  box-shadow:
+    0 0 0 1px #b48cff99,
+    0 18px 50px #000c;
+}
+.cv-result header {
+  display: grid;
+}
+.cv-result header strong {
+  font: 700 max(26px, calc(46 * var(--cu))) / 1.1 var(--serif);
+  letter-spacing: 0.06em;
+  color: #9ff7e8;
+  text-shadow: 0 0 26px currentColor;
+}
+.cv-result.loss header strong {
+  color: #ffb0a2;
+}
+.cv-result.draw header strong {
+  color: #d6c0ff;
+}
+.cv-result header small {
+  color: #d8cfe8;
+}
+.cv-result .cv-meter {
+  --rh: max(26px, calc(46 * var(--cu)));
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.cv-result .cv-meter ul {
+  height: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.cv-result .cv-meter li {
+  position: relative;
+  flex: none;
+  transform: none;
+  order: var(--k);
+  margin-bottom: 3px;
+}
+.cv-result footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: max(6px, calc(9 * var(--cu)));
+}
+.cv-result footer :is(.loss, .primary, .cv-nextin) {
+  grid-column: 1 / -1;
+}
+.cv-result footer .cv-btn {
+  padding-inline: 0.5em;
+  letter-spacing: 0.04em;
+}
+.cv-result footer .loss {
+  color: #e2daf0;
+  font-size: max(13px, 1em);
+  line-height: 1.35;
+}
+/* ------------------------------------------------------------------ three copies become one */
+.cv-rise2 {
+  position: fixed;
+  z-index: 45;
+  width: max(74px, calc(120 * var(--cu)));
+  translate: -50% -78%;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+  animation: cv-r2 1.25s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+.cv-rise2 .cv-face {
+  width: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #ffe7a8,
+    0 0 0 6px var(--tier),
+    0 0 34px #ffd98a;
+}
+.cv-rise2 .cv-stars {
+  font-size: max(24px, calc(40 * var(--cu)));
+  margin-top: -0.42em;
+}
+.cv-rise2 .cv-stars i {
+  animation: cv-star 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 0.16s both;
+}
+.cv-rise2 .cv-stars i + i {
+  animation-delay: 0.27s;
+}
+.cv-rise2 .ray {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 300%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffe7a8aa 0 7deg, transparent 7deg 24deg);
+  mask: radial-gradient(circle, #000 12%, transparent 66%);
+  animation: cv-ray 1.25s linear both;
+}
+@keyframes cv-r2 {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  30%,
+  74% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(0.92);
+  }
+}
+@keyframes cv-star {
+  from {
+    opacity: 0;
+    transform: scale(3) rotate(-50deg);
+  }
+}
+@keyframes cv-ray {
+  from {
+    transform: rotate(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(50deg);
+    opacity: 0;
+  }
+}
+.cv-rise3 {
+  position: absolute;
+  z-index: 30;
+  inset: var(--top) 0 var(--bottom);
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #05030cb0, #05030c40 70%);
+  animation: cv-r3 2.3s both;
+}
+.cv-rise3 .cut {
+  position: relative;
+  height: 62%;
+  overflow: hidden;
+  clip-path: polygon(0 12%, 100% 0, 100% 88%, 0 100%);
+  animation: cv-cut 2.3s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  background: var(--tier);
+}
+.cv-rise3 .cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, #ffffffcc 50%, transparent 58%) 130% 0 / 260% 100% no-repeat;
+  animation: cv-sheen 1.7s ease-out 0.1s both;
+}
+.cv-rise3 .cv-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background-position: center 15%;
+  animation: cv-push 2.3s ease-out both;
+}
+.cv-rise3 .txt {
+  position: absolute;
+  z-index: 1;
+  left: max(24px, 6vw);
+  bottom: 16%;
+  display: grid;
+  gap: 0.3em;
+}
+.cv-rise3 .txt strong {
+  font: 700 clamp(34px, 7.4vh, 84px) / 1 var(--serif);
+  color: #fff6e2;
+  text-shadow:
+    0 3px 16px #000,
+    0 0 40px #000;
+}
+.cv-rise3 .cv-stars {
+  font-size: clamp(34px, 7.4vh, 84px);
+}
+.cv-rise3 .cv-stars i {
+  animation: cv-star 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both;
+}
+.cv-rise3 .cv-stars i:nth-child(2) {
+  animation-delay: 0.52s;
+}
+.cv-rise3 .cv-stars i:nth-child(3) {
+  animation-delay: 0.69s;
+}
+@keyframes cv-r3 {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes cv-cut {
+  0% {
+    transform: scaleY(0.02);
+  }
+  14%,
+  88% {
+    transform: none;
+  }
+  100% {
+    transform: scaleY(0.02);
+  }
+}
+@keyframes cv-push {
+  from {
+    transform: scale(1.14) translateX(2%);
+  }
+  to {
+    transform: scale(1.02);
+  }
+}
+:is(.cv-rise2, .cv-rise3).cv-calm,
+:is(.cv-rise2, .cv-rise3).cv-calm * {
+  animation: none;
+}
+.cv-rise2.cv-calm .ray {
+  display: none;
+}
+.cv-fly .cv-face {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 8px;
+}
+.cv-ghost .cv-face {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.cv-sheet .cv-forms,
+.cv-panels .cv-forms {
+  max-height: none;
+  overflow: visible;
+}

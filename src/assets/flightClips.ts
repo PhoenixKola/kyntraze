@@ -1,8 +1,7 @@
 /** P03: the authored flight clips every transformed form may carry (art/p03/tools/posekit.py, set "fly") and the one mapping from the shared flight presentation
  *  phase to a clip and frame. All three animators (Kai, the legacy heroes, registered profile heroes) call this, so a form's flight reads the same way whichever
  *  renderer draws it. A set without these clips returns null and the animator keeps its older flight mapping. */
-import type { FlightView } from '../presentation/rush/flightPresentation';
-import { FLIGHT } from '../presentation/rush/flightPresentation';
+import { type FlightView, FLIGHT } from '../presentation/rush/flightPresentation';
 
 import type { FlyClip } from './flyClipNames';
 export { FLY_CLIPS, type FlyClip } from './flyClipNames';

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ART } from '../content/artList';
 import { CARD } from '../content/cards';
-import { BOSSES } from '../adventure/data';
+import { BOSSES } from '../adventure/encounters';
 import { BOSS_DOWN } from '../adventure/story';
 import { RULES } from '../core/types';
 import { THEM, YOU, type DuelController } from '../presentation/controller';
@@ -30,7 +30,7 @@ export function BossPanel({ ctl, onInspect }: { ctl: DuelController; onInspect: 
     >
       {boss && <small className="title">{boss.title}</small>}
       {pve.phases > 0 && (
-        <span className="pips" aria-label={`Phase ${pve.phase + 1} of ${pve.phases + 1}`}>
+        <span role="img" className="pips" aria-label={`Phase ${pve.phase + 1} of ${pve.phases + 1}`}>
           {Array.from({ length: pve.phases + 1 }, (_, i) => (
             <i key={i} className={i < pve.phase ? 'done' : i === pve.phase ? 'now' : ''} />
           ))}

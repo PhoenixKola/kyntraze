@@ -43,7 +43,7 @@ export class NetSession implements Session {
   /** diagnostics for the QA overlay and tests */
   stats = { snaps: 0, corrections: 0, maxCorrection: 0, dropped: 0 };
   constructor(
-    private net: ArenaNet,
+    readonly net: ArenaNet,
     start: Start,
     private device: Device,
     audio: ArenaAudio | null,

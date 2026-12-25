@@ -313,7 +313,7 @@ export function tacticsTrace(): string[] {
     ['warden', 12, ['kai', 'ren', 'sora']],
     ['chronophage', 13, ['vex', 'astra', 'kai']],
   ] as [string, number, string[] | undefined][]) {
-    let s;
+    let s: ReturnType<typeof createBattle>;
     try {
       s = createBattle(enc, seed, { party });
     } catch {

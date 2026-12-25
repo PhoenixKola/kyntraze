@@ -19,7 +19,6 @@ it.runIf(process.env.LG_PROBE)(
         prog2 = 0,
         awok = 0,
         awokOffered = 0,
-        goalDone = 0,
         dies = 0;
       const goalCounts: number[] = [];
       for (let seed = 1; seed <= 60; seed++) {
@@ -64,13 +63,12 @@ it.runIf(process.env.LG_PROBE)(
         if (awoke) awok++;
         if (died) dies++;
         goalCounts.push(maxProg);
-        goalDone += maxProg >= 2 ? 1 : 0;
       }
       rows.push(
         `${ALL_DECKS[hero].id}: games ${games} champion fielded ${played} (avg round ${(playedRound / Math.max(1, played)).toFixed(1)}), champion attacked ${attacked}, goal progress>=1 ${prog1}, >=2 ${prog2}, awaken offered ${awokOffered}, awakened ${awok}, champion died ${dies}`,
       );
     }
-    console.log('PROBE51\n' + rows.join('\n'));
+    console.log(`PROBE51\n${rows.join('\n')}`);
   },
   600000,
 );

@@ -360,7 +360,7 @@ test('six games: active scene entered and left three times in one document with 
     const tally = (els: Element[]) => {
       const t: Record<string, number> = {};
       for (const e of els) {
-        const k = `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.getAttribute('data-testid') ? '[' + e.getAttribute('data-testid') + ']' : ''}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''}`;
+        const k = `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.getAttribute('data-testid') ? `[${e.getAttribute('data-testid')}]` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.split(' ')[0]}` : ''}`;
         t[k] = (t[k] ?? 0) + 1 + e.querySelectorAll('*').length;
       }
       return t;

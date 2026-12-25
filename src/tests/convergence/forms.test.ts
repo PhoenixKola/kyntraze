@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { simulate, type BattleSpec, type BEvent, type BattleOpts } from '../../convergence/core/battle';
+import { simulate } from '../../convergence/core/battle';
+import type { BattleSpec, BEvent, BattleOpts } from '../../convergence/core/battle/shared';
 import {
   BOND,
   FAM_OF,

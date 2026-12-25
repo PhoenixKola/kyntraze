@@ -6,7 +6,7 @@ import { shotDir, report } from './td-run';
    (labelled fixture: earning is covered by td-dev-trans and the unit tests); P2's own Backslash key fuses and then transcends. The log records whose state moved. */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 
 test('Kai as P2 transcends on his own slot; P1 Ren keeps its ultimate', async ({ page }) => {
   test.setTimeout(240_000);

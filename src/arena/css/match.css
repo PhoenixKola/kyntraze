@@ -1,0 +1,603 @@
+/* Fracture Arena: celestial esports championship. The match and its HUD; the menus are in menus.css. Tokens live on every Arena root. */
+.ar-root,
+.ar-match,
+.ar-toasts {
+  --ink: #060914;
+  --ink2: #0c1226;
+  --panel: rgba(11, 16, 36, 0.86);
+  --panel2: rgba(20, 28, 58, 0.9);
+  --edge: rgba(255, 255, 255, 0.13);
+  --edge2: rgba(255, 255, 255, 0.26);
+  --gold: #f5c76a;
+  --gold2: #ffe3a2;
+  --goldd: #b8893a;
+  --cy: #2fe3d1;
+  --mg: #ff4f9a;
+  --txt: #eef2ff;
+  --dim: #a3aed0;
+  --dim2: #7e89ad;
+  --ok: #6ff0b0;
+  --bad: #ff6b7d;
+  --warn: #ffc15a;
+  --head: var(--kz-font-title);
+  --sans: var(--kz-font);
+  --r: 0.6em;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-family: var(--sans);
+  color: var(--txt);
+  --fs: clamp(11px, calc(0.5vw + 0.75vh + 4px), 40px);
+  --u: calc(var(--fs) / 15.8);
+  font-size: var(--fs);
+  box-sizing: border-box;
+}
+.ar-root *,
+.ar-match *,
+.ar-toasts * {
+  box-sizing: border-box;
+}
+.ar-root h1,
+.ar-root h2,
+.ar-root h3,
+.ar-match h2 {
+  font-family: var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+  font-weight: 800;
+}
+.ar-root[data-large="1"],
+.ar-match[data-large="1"] {
+  --fs: clamp(13px, calc(0.6vw + 0.9vh + 4px), 46px);
+}
+.ar-root :focus-visible,
+.ar-match :focus-visible {
+  outline: 0.18em solid var(--gold2);
+  outline-offset: 0.16em;
+}
+:where(.ar-root) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+/* buttons ---------------------------------------------------------------- */
+.ar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 2.5em;
+  padding: 0.5em 1.25em;
+  border-radius: 0.5em;
+  border: 1px solid var(--edge2);
+  background: linear-gradient(180deg, rgba(40, 52, 98, 0.85), rgba(18, 24, 50, 0.92));
+  font-family: var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  transition:
+    transform 0.1s var(--ease),
+    border-color 0.12s,
+    background 0.12s,
+    box-shadow 0.14s;
+  position: relative;
+}
+.ar-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--gold2);
+  box-shadow: 0 0.4em 1.2em rgba(245, 199, 106, 0.18);
+}
+.ar-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+.ar-btn.primary {
+  background: linear-gradient(180deg, #ffe29a, #e6a845 55%, #c98a2c);
+  color: #1d1204;
+  border-color: #fff0c4;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 0.3em 1.4em rgba(245, 199, 106, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.ar-btn.primary:hover:not(:disabled) {
+  box-shadow:
+    0 0.4em 2em rgba(245, 199, 106, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.ar-btn.quiet {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--edge);
+  font-weight: 600;
+}
+.ar-btn.danger {
+  background: linear-gradient(180deg, rgba(150, 40, 60, 0.9), rgba(88, 18, 36, 0.95));
+  border-color: rgba(255, 140, 150, 0.55);
+}
+.ar-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: saturate(0.6);
+}
+.ar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  background: rgba(8, 12, 28, 0.7);
+  border: 1px solid var(--edge2);
+  border-radius: 2em;
+  padding: 0.45em 1em 0.45em 0.7em;
+  font-family: var(--head);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-size: max(10px, 0.85em);
+  backdrop-filter: blur(6px);
+}
+.ar-back:hover {
+  border-color: var(--gold2);
+  color: var(--gold2);
+}
+.ar-icon-btn {
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: 0.6em;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 28, 0.72);
+  border: 1px solid var(--edge2);
+  backdrop-filter: blur(6px);
+}
+.ar-icon-btn:hover {
+  border-color: var(--gold2);
+  color: var(--gold2);
+}
+/* controls ---------------------------------------------------------------- */
+.ar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+}
+.ar-toggle > button {
+  width: 3em;
+  height: 1.65em;
+  border-radius: 1em;
+  border: 1px solid var(--edge2);
+  background: rgba(0, 0, 0, 0.45);
+  padding: 0;
+  position: relative;
+  flex: none;
+  transition: background 0.15s;
+}
+.ar-toggle > button::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.ar-toggle > button i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.65em - 6px);
+  height: calc(1.65em - 6px);
+  border-radius: 50%;
+  background: #9aa6c8;
+  transition:
+    transform 0.16s var(--ease),
+    background 0.15s;
+}
+.ar-toggle > button.on {
+  background: rgba(245, 199, 106, 0.3);
+  border-color: var(--gold);
+}
+.ar-toggle > button.on i {
+  transform: translateX(1.35em);
+  background: var(--gold2);
+}
+.ar-toggle label {
+  display: grid;
+  gap: 0.1em;
+  cursor: pointer;
+}
+.ar-toggle small {
+  color: var(--dim);
+  font-size: max(10px, 0.82em);
+}
+.ar-bars {
+  display: grid;
+  gap: 0.35em;
+}
+.ar-bars > div {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  align-items: center;
+}
+.ar-bars small {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+  font-size: max(10px, 0.7em);
+}
+.ar-bars span {
+  display: flex;
+  gap: 3px;
+}
+.ar-bars i {
+  height: 0.55em;
+  flex: 1;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ar-bars i[data-on="1"] {
+  background: linear-gradient(90deg, var(--hc, var(--gold)), #fff);
+  box-shadow: 0 0 0.5em var(--hc, var(--gold));
+}
+:where(.ar-root) kbd {
+  font-family: var(--head);
+  font-size: max(10px, 0.78em);
+  padding: 0.1em 0.55em;
+  border-radius: 0.35em;
+  border: 1px solid var(--edge2);
+  border-bottom-width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--txt);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  font-weight: 700;
+}
+/* modal ------------------------------------------------------------------- */
+@keyframes ar-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ar-pop {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) scale(0.97);
+  }
+}
+.ar-toasts {
+  position: fixed;
+  z-index: 300;
+  right: 1.4em;
+  bottom: 1.4em;
+  display: grid;
+  gap: 0.5em;
+  pointer-events: none;
+}
+.ar-toast {
+  padding: 0.7em 1.1em;
+  background: var(--panel2);
+  border: 1px solid var(--gold);
+  border-radius: 0.6em;
+  box-shadow: 0 0.6em 2em rgba(0, 0, 0, 0.5);
+  animation: ar-pop 0.3s var(--ease);
+  max-width: 22em;
+}
+.ar-toast[data-kind="ms"] {
+  border-color: var(--ok);
+}
+/* ===== match ================================================================ */
+.ar-match {
+  position: fixed;
+  inset: 0;
+  background: #04060c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.ar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+.ar-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1em;
+  background: radial-gradient(circle at 50% 40%, #16204a, #04060c 70%);
+  z-index: 5;
+  font-family: var(--head);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ar-spinner {
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 50%;
+  border: 0.28em solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--gold);
+  animation: ar-spin 0.9s linear infinite;
+}
+@keyframes ar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ar-actions[hidden] {
+  visibility: hidden;
+}
+.ar-actions {
+  position: absolute;
+  top: 1.2vh;
+  right: 1.2vw;
+  z-index: 12;
+  display: flex;
+  gap: 0.5em;
+}
+.ar-net {
+  position: absolute;
+  left: 1.2vw;
+  top: 1.2vh;
+  z-index: 12;
+  padding: 0.3em 0.8em;
+  border-radius: 2em;
+  background: rgba(6, 9, 22, 0.75);
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ar-net[data-bad="1"] {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.ar-rotate {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  background: #05070f;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 0.6em;
+  padding: 2em;
+}
+.ar-rot-icon {
+  font-size: 4em;
+  color: var(--gold);
+  animation: ar-spin 3s linear infinite;
+}
+.ar-root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: radial-gradient(120% 90% at 50% 0%, #121a3a, var(--ink) 70%);
+  overflow: hidden;
+  line-height: 1.35;
+}
+html[data-ar-text="large"] .ar-root,
+html[data-ar-text="large"] .ar-match {
+  --fs: clamp(13px, calc(0.6vw + 0.9vh + 4px), 46px);
+}
+@keyframes ar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ar-hero {
+  position: relative;
+  z-index: 2;
+  padding: 0 1.8em;
+  margin-top: auto;
+  flex: none;
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 0.3em;
+  height: max-content;
+}
+.ar-play {
+  position: relative;
+  border: 1px solid var(--edge2);
+  border-radius: 0.9em;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15em;
+  padding: 0.9em 1em;
+  text-align: left;
+  overflow: hidden;
+  transition:
+    transform 0.16s var(--ease),
+    border-color 0.14s,
+    box-shadow 0.18s,
+    filter 0.14s;
+  min-width: 0;
+}
+.ar-play {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 2.4em rgba(245, 199, 106, 0.3),
+    inset 0 0 0 1px rgba(255, 240, 196, 0.25);
+  animation: ar-glow 3.2s ease-in-out infinite;
+}
+@keyframes ar-glow {
+  50% {
+    box-shadow:
+      0 0 3.6em rgba(245, 199, 106, 0.5),
+      inset 0 0 0 1px rgba(255, 240, 196, 0.4);
+  }
+}
+.ar-play b {
+  font-family: var(--head);
+  font-size: 2em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: 0 2px 10px #000;
+}
+.ar-play:hover,
+.ar-play:focus-visible {
+  transform: translateY(-0.25em);
+  border-color: var(--gold2);
+  filter: brightness(1.12);
+  box-shadow:
+    0 0.8em 2.2em rgba(0, 0, 0, 0.6),
+    0 0 1.6em rgba(245, 199, 106, 0.3);
+}
+/* tablet / small */
+@media (max-width: 800px) {
+  .ar-play {
+    grid-column: 1 / -1;
+    min-height: 6em;
+  }
+  .ar-hero {
+    margin-top: 2em;
+  }
+}
+@media (max-height: 620px) {
+  .ar-play b {
+    font-size: 1.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-play {
+    animation: none !important;
+  }
+}
+.ar-drill {
+  position: absolute;
+  z-index: 6;
+  left: 0.9em;
+  top: 0.7em;
+  display: grid;
+  gap: 0.25em;
+  width: 19em;
+  padding: 0.6em 1em;
+  border-radius: 0.8em;
+  background: var(--panel2);
+  border: 1px solid var(--edge2);
+  backdrop-filter: blur(8px);
+  text-align: center;
+  pointer-events: none;
+}
+.ar-drill b {
+  font-family: var(--head);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ar-drill small {
+  color: var(--dim);
+}
+.ar-drill-bar {
+  height: 0.5em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.ar-drill-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--cy), var(--gold));
+  transition: width 0.25s var(--ease);
+}
+.ar-drill-row {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.ar-drill time[data-warn="1"] {
+  color: var(--bad);
+  font-weight: 800;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ar-play {
+  background-position: 50% 32%;
+}
+.ar-match:has(.ar-drill) .arh-feed {
+  display: none;
+}
+.ar-play {
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-size: cover;
+}
+/* shared motion ---------------------------------------------------------- */
+@keyframes ar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ar-play {
+  will-change: transform;
+}
+.ar-btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+.ar-btn.primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  animation: ar-sheen 3.6s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes ar-sheen {
+  0%,
+  60% {
+    left: -60%;
+  }
+  100% {
+    left: 140%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-btn.primary::after {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+.ar-svg {
+  display: block;
+  flex: none;
+}
+.ar-icon-btn {
+  width: 2.7em;
+  height: 2.7em;
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgba(28, 38, 76, 0.85), rgba(8, 12, 28, 0.85));
+  transition:
+    transform 0.12s var(--ease),
+    border-color 0.12s,
+    color 0.12s;
+}
+.ar-icon-btn:hover {
+  transform: translateY(-1px);
+}
+.ar-rot-icon {
+  display: grid;
+  place-items: center;
+}
+@media (max-height: 420px) {
+  .ar-hero {
+    margin-top: 0;
+    padding: 0 1.2em;
+    gap: 0;
+  }
+  .ar-hero h1 {
+    font-size: 1.9em;
+    line-height: 0.95;
+  }
+}

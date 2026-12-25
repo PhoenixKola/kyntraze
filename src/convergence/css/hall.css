@@ -1,0 +1,482 @@
+/* hall of conductors */
+.cm-page.cm-hall > .cm-bg::after {
+  background: linear-gradient(
+    180deg,
+    rgb(var(--kz-veil) / 0.9),
+    rgb(var(--kz-veil) / 0.62) 24%,
+    rgb(var(--kz-veil) / 0.72) 70%,
+    rgb(var(--kz-veil) / 0.94)
+  );
+}
+.cm-body {
+  min-height: 0;
+  padding: 0.2em var(--pad) 1.4em;
+  display: grid;
+}
+.cm-dais {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.5em;
+  text-align: center;
+}
+.cm-dais ol {
+  display: grid;
+  grid-template-columns: repeat(3, 15em);
+  align-items: end;
+  margin-bottom: 1em;
+}
+.cm-dais li {
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+  animation: cm-up 0.5s var(--kz-ease) both;
+}
+.cm-dais img {
+  width: min(8.5em, 21vh);
+  aspect-ratio: 1;
+  filter: grayscale(0.7) brightness(0.8);
+}
+.cm-dais .s1 img {
+  width: min(11em, 27vh);
+}
+.cm-dais b {
+  margin-top: 0.3em;
+  font: 700 1.3em / 1.1 var(--kz-font-title);
+}
+.cm-dais small {
+  color: var(--dim);
+}
+.cm-dais i {
+  width: 100%;
+  margin-top: 0.7em;
+  height: 5.5vh;
+  background: linear-gradient(180deg, #e8c47c, #7a5525 12%, rgb(var(--kz-veil) / 0.6));
+  clip-path: polygon(1em 0, calc(100% - 1em) 0, 100% 100%, 0 100%);
+}
+.cm-dais .s1 i {
+  height: 10vh;
+}
+.cm-dais .s2 i {
+  height: 7.5vh;
+}
+.cm-dais h2 {
+  font-size: 2.4em;
+}
+.cm-dais p {
+  max-width: 40em;
+}
+.cm-over {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.4em;
+  min-height: 0;
+}
+.cm-feats {
+  align-self: center;
+  display: grid;
+  gap: 0.8em;
+  min-height: 0;
+  animation: cm-side 0.4s var(--kz-ease) both;
+  --from: -2em;
+}
+.cm-feats > .top {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+}
+.cm-feats > .top > b {
+  font: 700 7.6em / 0.8 var(--kz-font-title);
+  padding: 0.05em 0 0.1em;
+  background: linear-gradient(180deg, #fffbe9 20%, #ffd98a 56%, #cf8a2c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.cm-feats > .top span {
+  font: 700 1.5em / 1.2 var(--kz-font-title);
+}
+.cm-feats > .top small {
+  display: block;
+  font: 500 0.72em / 1.3 var(--kz-font);
+  color: var(--dim);
+}
+.cm-feats dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 2.4em;
+}
+.cm-feats dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  line-height: 1.1;
+}
+.cm-feats dt {
+  color: var(--dim);
+}
+.cm-feats dd {
+  font: 700 2.1em / 1 var(--kz-font-title);
+}
+.cm-feats h2 {
+  margin-top: 0.3em;
+  font-size: 1.4em;
+  color: var(--gold);
+}
+.cm-form {
+  display: flex;
+  gap: 0.2em;
+}
+.cm-form li {
+  display: grid;
+  place-items: center;
+  width: 2.9em;
+  height: 2.5em;
+  font-weight: 800;
+  font-size: 1.1em;
+  color: #140c22;
+  background: #8d86a3;
+  clip-path: var(--hex);
+  animation: cm-land 0.3s calc(var(--i) * 40ms) both;
+}
+.cm-form li.top {
+  padding: 0;
+  background: var(--win);
+}
+.cm-form .p1 {
+  background: linear-gradient(180deg, #fff0b8, #e2a42f);
+}
+.cm-versus {
+  display: grid;
+  gap: 0.3em;
+}
+.cm-versus li {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  gap: 0.8em;
+}
+.cm-versus span {
+  color: var(--dim);
+}
+.cm-versus .none {
+  opacity: 0.6;
+}
+.cm-fav {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-height: 0;
+  background: var(--ink) 50% 20% / cover;
+  clip-path: polygon(2em 0, 100% 0, 100% calc(100% - 2em), calc(100% - 2em) 100%, 0 100%, 0 2em);
+  animation: cm-up 0.4s var(--kz-ease) both;
+}
+.cm-fav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.96), transparent 56%);
+}
+.cm-fav div {
+  padding: 1.4em 1.8em;
+}
+.cm-fav small {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--kz-theme);
+}
+.cm-fav h2 {
+  font-size: 3.4em;
+}
+.cm-fav p {
+  font-size: 1.1em;
+}
+.cm-log {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.8em;
+  min-height: 0;
+}
+.cm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1.4em;
+}
+.cm-filters label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-weight: 700;
+}
+.cm-filters > span {
+  color: var(--dim);
+}
+.cm-filters nav {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-left: auto;
+}
+.cm-log > ol {
+  display: grid;
+  grid-auto-rows: minmax(0, 7em);
+  gap: 0.35em;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.cm-log > ol li {
+  display: grid;
+  grid-template-columns: 5.4em 11em minmax(0, 1fr) 15em;
+  align-items: center;
+  gap: 1.2em;
+  min-height: 3.6em;
+  padding: 0.3em 2em 0.3em 1.6em;
+  line-height: 1.2;
+  background: var(--plate);
+  clip-path: polygon(1em 0, calc(100% - 1em) 0, 100% 50%, calc(100% - 1em) 100%, 1em 100%, 0 50%);
+  animation: cm-side 0.3s calc(var(--i) * 45ms) var(--kz-ease) both;
+}
+.cm-log small {
+  display: block;
+  color: var(--dim);
+}
+.cm-log .place {
+  font: 700 2.2em / 1 var(--kz-font-title);
+  color: #b9b1cc;
+}
+.cm-log .top .place {
+  color: var(--win);
+}
+.cm-log .p1 .place {
+  color: var(--gold);
+}
+.cm-log .team {
+  display: flex;
+  gap: 0.3em;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+}
+.cm-log .team .cv-face {
+  flex: 0 1 auto;
+  width: auto;
+  height: min(4.6em, 100%);
+  aspect-ratio: 1;
+}
+.cm-log .sum {
+  text-align: right;
+}
+.cm-badges {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: space-evenly;
+  gap: 1em 1.2em;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.cm-badges li {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15em;
+  text-align: center;
+  line-height: 1.22;
+  animation: cm-up 0.35s calc(var(--i) * 30ms) var(--kz-ease) both;
+}
+.cm-badges img {
+  width: min(9em, 19vh);
+  aspect-ratio: 1;
+  filter: grayscale(1) brightness(0.55);
+}
+.cm-badges .got img {
+  filter: drop-shadow(0 0 1em rgb(255 217 138 / 0.55));
+}
+.cm-badges b {
+  margin-top: 0.3em;
+  font: 700 1.25em / 1.08 var(--kz-font-title);
+  color: rgb(255 255 255 / 0.85);
+}
+.cm-badges .got b {
+  color: var(--gold);
+}
+.cm-badges span {
+  color: rgb(255 255 255 / 0.86);
+  text-wrap: balance;
+}
+.cm-badges small {
+  color: var(--dim);
+  text-wrap: balance;
+}
+.cm-badges .got small {
+  color: var(--win);
+}
+.cm-dress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2.4em;
+  min-height: 0;
+}
+.cm-dress .show {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  min-height: 0;
+  background: var(--ink) 50% 24% / cover;
+  clip-path: polygon(2em 0, 100% 0, 100% calc(100% - 2em), calc(100% - 2em) 100%, 0 100%, 0 2em);
+}
+.cm-dress .show::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(var(--kz-veil) / 0.96), transparent 46%);
+}
+.cm-dress .flag {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  height: 62%;
+  translate: -50% 0;
+  filter: drop-shadow(0 0.4em 1.2em rgb(0 0 0 / 0.7));
+  animation: cm-up 0.35s both;
+}
+.cm-dress .seal {
+  position: absolute;
+  left: 1.6em;
+  bottom: 6.4em;
+  width: min(7.5em, 18vh);
+  filter: drop-shadow(0 0.3em 0.8em rgb(0 0 0 / 0.8));
+  animation: cm-land 0.3s both;
+}
+.cm-dress .show p {
+  align-self: end;
+  padding: 1.2em 1.6em;
+  min-height: 6em;
+}
+.cm-dress .show p b {
+  display: block;
+  font: 700 1.9em / 1.1 var(--kz-font-title);
+  color: var(--gold);
+}
+.cm-dress .rack {
+  align-self: center;
+  display: grid;
+  gap: 1.1em;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.cm-dress h2 {
+  margin-bottom: 0.3em;
+  font-size: 1.4em;
+}
+.cm-dress ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.3em;
+}
+.cm-dress .boards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.cm-dress li button {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.25em;
+  width: 100%;
+  height: 100%;
+  padding: 0.5em 0.3em 0.45em;
+  border: 0;
+  cursor: pointer;
+  font-size: 1em;
+  line-height: 1.12;
+  background: rgb(var(--kz-veil) / 0.7);
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.cm-dress li img,
+.cm-dress li .none {
+  width: min(5.4em, 13vh);
+  aspect-ratio: 1;
+}
+.cm-dress li .none {
+  scale: 0.6;
+  border: 0.22em solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  background: linear-gradient(-45deg, transparent 47%, rgb(255 255 255 / 0.5) 47% 53%, transparent 53%);
+}
+.cm-dress .boards i {
+  width: 100%;
+  height: min(5.6em, 12vh);
+  background: center 60% / cover;
+}
+.cm-dress li b {
+  font-weight: 700;
+  text-align: center;
+}
+.cm-dress .locked :is(img, i) {
+  filter: grayscale(1) brightness(0.5);
+}
+.cm-dress .locked b {
+  color: var(--dim);
+}
+.cm .cm-dress li button:not(.on):is(:hover, :focus-visible) {
+  outline: none;
+  background: rgb(255 255 255 / 0.24);
+}
+.cm .cm-dress li button.on {
+  outline: none;
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.cm .cm-dress li button.on:focus-visible {
+  background: linear-gradient(180deg, #fffaf0, #ffd27a);
+}
+.cm-save {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  gap: 1em;
+  width: min(56em, 100%);
+  max-height: 100%;
+  overflow: hidden auto;
+}
+.cm-save h2 {
+  font-size: 2.6em;
+  color: var(--gold);
+}
+.cm-save ul {
+  display: grid;
+  gap: 0.5em;
+}
+.cm-save li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6em;
+  padding: 1em 2em;
+  background: var(--plate);
+  clip-path: polygon(1em 0, calc(100% - 1em) 0, 100% 50%, calc(100% - 1em) 100%, 1em 100%, 0 50%);
+}
+.cm-save li b {
+  display: block;
+  font: 700 1.35em / 1.2 var(--kz-font-title);
+}
+.cm-save li span {
+  color: rgb(255 255 255 / 0.84);
+}
+.cm-save .kz-b {
+  min-width: 8em;
+}
+.cm-save .msg {
+  font-weight: 700;
+  color: var(--kz-theme);
+}

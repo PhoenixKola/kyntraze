@@ -1,11 +1,10 @@
 /** B69: Mastery records. Cosmetic only (feats, dojo badges, per-hero tallies); separate from Standard, Nemesis and Bond records, with its own QA and unlock-all stores. Nothing here grants power. */
-import { profileKey } from '../../core/profileStore';
+import { STORES, browserKV, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { countOr0 } from '../../core/valid';
 import type { MasteryStats } from './state';
 import { LESSONS } from './dojo';
 
-const MASTERY_KEY = 'kyntraze-mastery-v1',
-  MASTERY_QA_KEY = 'kyntraze-mastery-v1-qa',
-  MASTERY_UNLOCK_KEY = 'kyntraze-mastery-v1-unlockall';
 export interface HeroTally {
   runs: number;
   wins: number;
@@ -45,31 +44,10 @@ const tally = (): HeroTally => ({
   bestEvades: 0,
   bestFinishers: 0,
 });
-export interface KV {
-  get(k: string): string | null;
-  set(k: string, v: string): boolean | void;
-}
-export const browserKV = (): KV => ({
-  get: k => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k, v) => {
-    try {
-      localStorage.setItem(k, v);
-      return true;
-    } catch {
-      return false;
-    }
-  },
-});
 export const masteryKey = (): string => {
-  return profileKey({ normal: MASTERY_KEY, unlockall: MASTERY_UNLOCK_KEY, qa: MASTERY_QA_KEY });
+  return profileKey(STORES.mastery);
 };
-const num = (v: unknown, hi = 1e6) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.floor(v))) : 0);
+const num = (v: unknown) => countOr0(v, 1e6);
 export const parseRecord = (text: string | null): MasteryRecord => readRecord(text) ?? blankRecord();
 /** null when the text is missing, cut off or not a Mastery record */
 export function readRecord(text: string | null): MasteryRecord | null {
@@ -98,12 +76,9 @@ export function readRecord(text: string | null): MasteryRecord | null {
   out.ledger = Array.isArray(r.ledger) ? r.ledger.filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(-40) : [];
   return out;
 }
-export const loadRecord = (kv: KV = browserKV(), key = masteryKey()) => readRecord(kv.get(key)) ?? parseRecord(kv.get(`${key}-bak`));
-export const saveRecord = (r: MasteryRecord, kv: KV = browserKV(), key = masteryKey()): boolean => {
-  const prev = kv.get(key);
-  if (prev && readRecord(prev)) kv.set(`${key}-bak`, prev);
-  return kv.set(key, JSON.stringify(r)) !== false;
-};
+const slot = saveSlot<MasteryRecord>({ backup: '-bak', aside: '-corrupt', parse: readRecord });
+export const loadRecord = (kv: KV = browserKV(), key = masteryKey()): MasteryRecord => slot.load(kv, key).value ?? blankRecord();
+export const saveRecord = (r: MasteryRecord, kv: KV = browserKV(), key = masteryKey()): boolean => slot.write(kv, r, key);
 /** Dojo completion: badge feats only. Lesson ids are validated against the lesson list. */
 export function recordDojo(r: MasteryRecord, done: Record<string, true>): { record: MasteryRecord; changed: boolean } {
   const next: MasteryRecord = { ...r, dojo: { ...r.dojo }, feats: { ...r.feats } };

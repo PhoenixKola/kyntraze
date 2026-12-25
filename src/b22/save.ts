@@ -1,4 +1,5 @@
 /** B22 persistence: ONE additive block (`save.b22`) next to the untouched B18 meta. Sanitised per field, idempotent to migrate, and every run result is granted at most once through a ledger of run ids. Offline numbers are LOCAL records; nothing here is ever labelled "verified" (only the server can verify). */
+import { countOr0 } from '../core/valid';
 import { HERO_IDS, isHeroId, type HeroId } from '../content/heroes';
 import { isArenaId, type ArenaId } from '../content/arenas';
 import { FORM_KEYS, MILESTONES, MILESTONE_BY_ID, isMilestoneId, type FormKey } from './mastery';
@@ -88,7 +89,7 @@ export const blankB22 = (): B22Save => ({
   chronicles: { done: [], seen: [], visits: 0, last: null },
   odyssey: blankOdyssey(),
 });
-const num = (v: unknown, hi = 1e9) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(0, Math.floor(v))) : 0);
+const num = (v: unknown, hi = 1e9) => countOr0(v, hi);
 const strs = (v: unknown, ok: (x: string) => boolean, cap = 400): string[] =>
   Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && ok(x)))].slice(0, cap) : [];
 export const recordKey = (mode: RunModeId | string, hero: HeroId, arena: ArenaId, party = 1) => `${mode}|${hero}|${arena}|${party}`;

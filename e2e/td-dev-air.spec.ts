@@ -6,7 +6,7 @@ import { shotDir, report } from './td-run';
    air-mode cast that keeps the flight (FlyBrace / FlyThrow) and one ground-required move that comes down honestly on the same tick (FlyDive, no slam). */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 type Q = {
   __KYNT_QA__: {
     spawn: (k: string, dx?: number, dy?: number) => void;

@@ -2,7 +2,9 @@
 import type { ZoneId } from '../core/types';
 import type { Journal } from '../core/progress';
 import { zoneOpen } from '../core/session';
-import { OPPONENT_BY_ID, QUESTS, ZONE_BY_ID } from '../content/campaign';
+import { ZONE_BY_ID } from '../content/campaign';
+import { QUESTS } from '../content/quests';
+import { OPPONENT_BY_ID } from '../content/opponents';
 import { areaOf } from '../world/areaData';
 
 const ROAD = [

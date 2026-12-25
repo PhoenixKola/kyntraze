@@ -1,13 +1,15 @@
 /** NexusProfileV1: the Living Nexus's own isolated namespace. It stores only the hub avatar, a safe return anchor, welcome flag and hub preferences; it never copies or writes any game's save. */
 import { characters, type ModeCharacterId } from '../../characters/catalog';
 import { activeRegistry } from '../../characters/resolve';
-import { browserKV as sharedKV, profileKey as keyFor } from '../../core/profileStore';
+import { STORES, browserKV, profileKey as keyFor, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+import { recordOr as rec } from '../../core/valid';
 import { GAME_IDS, isGameId, type GameId } from '../registry';
 
 export const PROFILE_VERSION = 1,
-  PROFILE_KEY = 'kyntraze-nexus-v1',
-  PROFILE_QA_KEY = 'kyntraze-nexus-v1-qa',
-  PROFILE_UNLOCK_KEY = 'kyntraze-nexus-v1-unlockall',
+  PROFILE_KEY = STORES.nexus.normal,
+  PROFILE_QA_KEY = STORES.nexus.qa,
+  PROFILE_UNLOCK_KEY = STORES.nexus.unlockall,
   PROFILE_LIMIT = 4000;
 export type AvatarId = ModeCharacterId<'nexus'>;
 /** every published character that takes the avatar role, in release order */
@@ -27,11 +29,6 @@ export interface NexusProfile {
   lastQuick: GameId;
   prefs: NexusPrefs;
 }
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem?(k: string): void;
-}
 export const blankProfile = (): NexusProfile => ({
   v: 1,
   avatar: 'kai',
@@ -48,11 +45,8 @@ const isAvatar = (v: unknown): v is AvatarId =>
     .forMode('nexus')
     .some(c => c.id === v);
 export function profileKey(): string {
-  return keyFor({ normal: PROFILE_KEY, unlockall: PROFILE_UNLOCK_KEY, qa: PROFILE_QA_KEY });
+  return keyFor(STORES.nexus);
 }
-export const browserKV = (): KV => sharedKV();
-const rec = (x: unknown): Record<string, unknown> =>
-  x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
 const id = (x: unknown, d: string) => (typeof x === 'string' && /^[a-z0-9_]{1,24}$/.test(x) ? x : d);
 /** Field by field: a wrong version or non-object gives null (caller uses a blank profile); damaged fields fall back to defaults. */
 export function parseProfile(text: string | null): NexusProfile | null {
@@ -83,36 +77,11 @@ export function parseProfile(text: string | null): NexusProfile | null {
     },
   };
 }
-export const loadProfile = (kv: KV = browserKV(), key = profileKey()): NexusProfile => {
-  try {
-    return parseProfile(kv.getItem(key)) ?? parseProfile(kv.getItem(`${key}-bak`)) ?? blankProfile();
-  } catch {
-    return blankProfile();
-  }
-};
-export function saveProfile(p: NexusProfile, kv: KV = browserKV(), key = profileKey()): boolean {
-  try {
-    const prev = kv.getItem(key);
-    if (prev && parseProfile(prev)) {
-      try {
-        kv.setItem(`${key}-bak`, prev);
-      } catch {
-        /* a failed backup must not block the profile itself */
-      }
-    }
-    kv.setItem(key, JSON.stringify(p));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const slot = saveSlot<NexusProfile>({ limit: PROFILE_LIMIT, backup: '-bak', aside: null, parse: parseProfile });
+export const loadProfile = (kv: KV = browserKV(), key = profileKey()): NexusProfile => slot.load(kv, key).value ?? blankProfile();
+export const saveProfile = (p: NexusProfile, kv: KV = browserKV(), key = profileKey()): boolean => slot.write(kv, p, key);
 export function resetProfile(kv: KV = browserKV(), key = profileKey()): NexusProfile {
-  try {
-    kv.removeItem?.(key);
-    kv.removeItem?.(`${key}-bak`);
-  } catch {
-    /* storage blocked */
-  }
+  slot.clear(kv, key);
   return blankProfile();
 }
 export { GAME_IDS };

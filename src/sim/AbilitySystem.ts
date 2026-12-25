@@ -1,26 +1,21 @@
-import type { AbilityEventKind, Cast, Face, GameState, InputState, SphereShot } from './GameState';
+import { emit } from './castControl';
+import { faceOf, clampToFace, beamOrigin, beamLength, sphereOrigin, punchOrigin } from './bodyPoints';
+import type { Cast, GameState, InputState, SphereShot } from './GameState';
 import { BEAM, SPHERE } from '../content/abilities';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { blocked, slideMove } from './CollisionSystem';
-import { clamp, normalize } from '../core/Math';
-import { BEAM_MUZZLE, SPHERE_RELEASE, PUNCH_FIST } from '../content/handAnchors';
+import { clamp, normalize, easeOut } from '../core/Math';
 import { CANNON, CARRY, DRAGON } from '../content/cometheart';
 import { isBoss } from '../content/enemies';
-import { KAI_GROUND_DY, KAI_SCALE } from '../assets/kaiAnimation';
 import { RIFT, REVERSAL } from '../content/stillfire';
-import { cancelHero, heroMoveScale, heroStartE, heroStartR, interruptHero } from './HeroSystem';
-import { startRift, startReversal, updateRift, updateReversal, trackFreeAim, freeAim } from './ApexSystem';
+import { heroMoveScale, heroStartE, heroStartR } from './HeroSystem';
+import { startRift, startReversal, updateRift, updateReversal, trackFreeAim } from './ApexSystem';
+import { freeAim } from './aim';
 import { crucibleR, flareE, isKitKind, kaiMoveScale, updateKaiKit } from './KaiKit';
 import { STRIKES } from '../content/kaiKit';
 import { SIG } from '../content/kaiCombat';
 import { updateKaiCombat } from './KaiCombat';
 import { airCastAllowed } from './flightPolicy';
-
-const EVENT_CAP = 24;
-function emit(s: GameState, kind: AbilityEventKind, x: number, y: number, n?: number) {
-  s.abilityEvents.push({ id: s.nextId++, kind, x, y, n });
-  if (s.abilityEvents.length > EVENT_CAP) s.abilityEvents.splice(0, s.abilityEvents.length - EVENT_CAP);
-}
 export const castDuration = (kind: Cast['kind']) =>
   kind === 'rift'
     ? RIFT.maxCharge + RIFT.fire[2] + RIFT.recover
@@ -33,10 +28,6 @@ export const castDuration = (kind: Cast['kind']) =>
           : kind === 'dragon'
             ? DRAGON.windup + DRAGON.lunge + DRAGON.recover
             : CANNON.gather + CANNON.fire + CANNON.recover;
-const FORM_KEY = ['base', 'f1', 'f2', 'f3'] as const;
-/** Anchor table lookup that falls back to Form II until the Form III anchors exist for a table/facing. */
-const anchor = <T extends Record<string, Record<Face, { x: number; y: number }>>>(t: T, form: number, face: Face) =>
-  ((t as Record<string, Record<Face, { x: number; y: number }> | undefined>)[FORM_KEY[form]] ?? t.f2)[face];
 const BEAM_PULSES = Math.round(BEAM.fire / BEAM.pulseEvery);
 const BEAM_PULSES_MAX = BEAM_PULSES + Math.round(BEAM.recover / BEAM.pulseEvery);
 
@@ -68,36 +59,6 @@ export function trackAim(s: GameState, input: InputState) {
     s.player.aimY = d.y;
   }
 }
-
-export function beamLength(x: number, y: number, dx: number, dy: number, max: number): number {
-  for (let d = 0; d <= max; d += 8) if (blocked(x + dx * d, y + dy * d, 0)) return Math.max(0, d - 8);
-  return max;
-}
-const AXIS: Record<Face, [number, number]> = { east: [1, 0], west: [-1, 0], south: [0, 1], north: [0, -1] };
-/** Cardinal sprite facing for a direction: horizontal wins ties (the same rule the renderer used before B05.1). */
-export const faceOf = (dx: number, dy: number): Face =>
-  Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'east' : 'west') : dy >= 0 ? 'south' : 'north';
-/** Rotate the aim toward the facing axis until it is within `max` rad of it. */
-export function clampToFace(dx: number, dy: number, face: Face, max: number) {
-  const [ax, ay] = AXIS[face];
-  const n = normalize(dx, dy);
-  const a = Math.atan2(ax * n.y - ay * n.x, ax * n.x + ay * n.y); // signed angle axis -> aim
-  if (Math.abs(a) <= max) return n;
-  const t = Math.sign(a) * max;
-  const c = Math.cos(t),
-    s2 = Math.sin(t);
-  return { x: ax * c - ay * s2, y: ax * s2 + ay * c };
-}
-/** World position of Kai's striking fist for an automatic attack facing `face` (the same exported contact anchors the Beam / Dragon use). */
-export const fistWorld = (s: GameState, form: number, face: Face) => worldPoint(s, anchor(PUNCH_FIST, form, face));
-export const punchOrigin = (s: GameState, c: Cast) => worldPoint(s, anchor(PUNCH_FIST, c.form, c.face));
-const worldPoint = (s: GameState, pt: { x: number; y: number }) => ({
-  x: s.player.x + pt.x * KAI_SCALE,
-  y: s.player.y + KAI_GROUND_DY + pt.y * KAI_SCALE,
-});
-/** Where the two fists meet at release, in world px: the sim lane and the thrown sphere start here (table generated from the exported sprite anchors). */
-export const beamOrigin = (s: GameState, c: Cast) => worldPoint(s, anchor(BEAM_MUZZLE, c.form, c.face));
-export const sphereOrigin = (s: GameState, c: Cast) => worldPoint(s, anchor(SPHERE_RELEASE, c.form, c.face));
 
 function pickAim(s: GameState, range: number = BEAM.length, cosLimit: number = BEAM.aimAssistCos): { x: number; y: number } {
   const p = s.player;
@@ -239,28 +200,6 @@ export function startAbility(s: GameState, key: 'beam' | 'sphere'): boolean {
     p.y,
   );
   return true;
-}
-
-/** End the cast now (dash, or a hit before release). The cooldown stays spent. */
-export function cancelCast(s: GameState) {
-  if (s.hero !== 'kai') {
-    cancelHero(s);
-    return;
-  }
-  if (!s.cast) return;
-  if (s.cast.kind === 'reversal') s.player.reversalCooldown = Math.max(s.player.reversalCooldown, REVERSAL.cooldown * s.mods.sphereCd); // an escaped chain pays the full cooldown
-  if (s.cast.kind === 'rift' && !s.cast.released)
-    s.player.riftCooldown = Math.max(s.player.riftCooldown, RIFT.cancelCooldown * s.mods.beamCd); // a cancelled charge is never free
-  emit(s, 'cast_cancel', s.player.x, s.player.y);
-  s.cast = null;
-}
-/** A hit interrupts only the wind-up; once released the attack always completes. */
-export function interruptOnHit(s: GameState) {
-  if (s.hero !== 'kai') {
-    interruptHero(s);
-    return;
-  }
-  if (s.cast && !s.cast.released) cancelCast(s);
 }
 
 function beamPulse(s: GameState, c: Cast) {
@@ -425,7 +364,6 @@ export function updateAbilities(s: GameState, dt: number) {
   }
 }
 
-const easeOut = (u: number) => 1 - (1 - clamp(u, 0, 1)) ** 3;
 const dragonReach = (s: GameState) => DRAGON.reach + CARRY.afterburnReach * s.mods.beamLinger;
 /** Distance of the dragon's tip along the strike (from where Kai started) `tl` seconds after the release. */
 export const dragonHead = (s: GameState, tl: number) => easeOut(tl / (DRAGON.lunge + 0.1)) * (dragonReach(s) + DRAGON.lungeDist) + 28;

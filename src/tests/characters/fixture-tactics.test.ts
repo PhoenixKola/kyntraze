@@ -5,7 +5,9 @@ import { provideRegistry, activeRegistry } from '../../characters/resolve';
 import { fixtureHero } from './fixtures';
 import { tacticsFixture } from './modeFixtures';
 import { ABILITIES, HEROES, HERO_IDS, registerTacticsHero, validateContent } from '../../tactics/content';
-import { actorOf, createBattle, normalizeParty, react, submit, whyNot } from '../../tactics/core/engine';
+import { createBattle, react, submit } from '../../tactics/core/engine';
+import { whyNot } from '../../tactics/core/options';
+import { actorOf, normalizeParty } from '../../tactics/core/actors';
 import type { BattleState, Command, ReactionInput } from '../../tactics/core/types';
 
 let refusal = '';

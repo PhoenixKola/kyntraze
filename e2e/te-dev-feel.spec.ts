@@ -11,7 +11,7 @@ type Q = {
   };
 };
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const spawn = (page: Page, k: string, dx: number, dy: number) =>
   page.evaluate(([k, dx, dy]) => (window as unknown as Q).__KYNT_QA__.spawn(k, dx, dy), [k, dx, dy] as const);
 const events = (page: Page, kind: string) =>

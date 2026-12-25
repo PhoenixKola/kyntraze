@@ -10,11 +10,13 @@ import {
   type ReactNode,
 } from 'react';
 import { ThemedSelect } from '../../ui/ThemedSelect';
-import { simulate, type BattleOpts, type BattleResult, type BattleSpec } from '../core/battle';
+import { simulate } from '../core/battle';
+import type { BattleOpts, BattleResult, BattleSpec } from '../core/battle/shared';
 import { FORM_COUNT, FAM_OF, type HeroId } from '../content/forms';
 import { CELLS, cellId, isNear, neighbors, centre, rowOf, colOf } from '../core/hex';
 import { UNIT, UNITS } from '../content/units';
 import { RELICS, RELIC, relicFits } from '../content/relics';
+import { LINEUPS, SAMPLE, type Placed } from '../content/practice';
 import { activeTraits, TRAIT, traitsOf } from '../content/synergy';
 import { addMods, type Mods } from '../content/mods';
 import { TraitChip } from './Brief';
@@ -30,14 +32,6 @@ import { heroOfFamiliar } from './Forms';
 import { Modal } from './Trial';
 import { Act, BackBtn, Pick, bg, moveTile, tierVar } from './Page';
 
-interface Placed {
-  uid: number;
-  def: string;
-  rank: 1 | 2 | 3;
-  side: 0 | 1;
-  cell: number;
-  relic?: string;
-}
 /** the same modifier sources the match applies: active traits for their carriers plus the chosen relic */
 function practiceMods(units: Placed[], u: Placed, traits: boolean): Partial<Mods> {
   let out: Partial<Mods> = {};
@@ -51,81 +45,6 @@ function practiceMods(units: Placed[], u: Placed, traits: boolean): Partial<Mods
 }
 const ALL = UNITS.map(u => u.id),
   BY_COST = [...UNITS].sort((a, b) => a.tier - b.tier);
-const SAMPLE: Placed[] = [
-  { uid: 1, def: 'aegis', rank: 1, side: 0, cell: cellId(3, 4) },
-  { uid: 2, def: 'kai', rank: 1, side: 0, cell: cellId(2, 5) },
-  { uid: 3, def: 'sora', rank: 1, side: 0, cell: cellId(4, 7) },
-  { uid: 4, def: 'cantor', rank: 1, side: 0, cell: cellId(3, 7) },
-  { uid: 101, def: 'ren', rank: 1, side: 1, cell: cellId(3, 3) },
-  { uid: 102, def: 'scribe', rank: 1, side: 1, cell: cellId(2, 1) },
-  { uid: 103, def: 'lancer', rank: 1, side: 1, cell: cellId(4, 0) },
-  { uid: 104, def: 'vex', rank: 1, side: 1, cell: cellId(5, 2) },
-];
-const mk = (near: string[], far: string[]): Placed[] => [
-  ...near.map((d, i) => ({
-    uid: i + 1,
-    def: d,
-    rank: 1 as const,
-    side: 0 as const,
-    cell: [cellId(3, 4), cellId(2, 5), cellId(4, 5), cellId(3, 7), cellId(1, 6), cellId(5, 6)][i],
-  })),
-  ...far.map((d, i) => ({
-    uid: 101 + i,
-    def: d,
-    rank: 1 as const,
-    side: 1 as const,
-    cell: [cellId(3, 3), cellId(2, 2), cellId(4, 2), cellId(3, 0), cellId(1, 1), cellId(5, 1)][i],
-  })),
-];
-const STRESS = (): Placed[] => {
-  const out: Placed[] = [];
-  ALL.forEach((d, i) => {
-    out.push({ uid: i + 1, def: d, rank: 1, side: 0, cell: cellId((i % 7) + (i > 6 ? 0 : 0), 4 + Math.floor(i / 4) * 1 + (i % 2)) });
-    out.push({
-      uid: 101 + i,
-      def: ALL[(i + 3) % ALL.length],
-      rank: 1,
-      side: 1,
-      cell: cellId((i * 2 + 1) % 7, Math.floor(i / 4) + (i % 2) * 2),
-    });
-  });
-  const used = new Set<number>();
-  return out.filter(p => {
-    if (used.has(p.cell)) return false;
-    used.add(p.cell);
-    return isNear(p.cell) === (p.side === 0);
-  });
-};
-
-const LINEUPS: { id: string; testId: string; name: string; make: () => Placed[]; note?: string }[] = [
-  { id: 'sample', testId: 'cv-pr-sample', name: 'Four each', make: () => SAMPLE },
-  {
-    id: 'mirror',
-    testId: 'cv-pr-preset-mirror',
-    name: 'Mirror match',
-    make: () => mk(['aegis', 'kai', 'cantor'], ['aegis', 'kai', 'cantor']),
-  },
-  {
-    id: 'wall',
-    testId: 'cv-pr-preset-wall',
-    name: 'Wall or back line',
-    make: () => mk(['aegis', 'aegis', 'lancer', 'cantor'], ['sora', 'scribe', 'vex', 'ren']),
-  },
-  {
-    id: 'astra',
-    testId: 'cv-pr-preset-astra',
-    name: 'Astra and Orvath',
-    make: () => mk(['astra', 'leviathan', 'aegis'], ['bruiser', 'pursuer', 'cantor']),
-  },
-  {
-    id: 'heroes',
-    testId: 'cv-pr-preset-heroes',
-    name: 'Hero duel',
-    make: () => mk(['kai', 'ren', 'sora', 'vex'], ['kai', 'ren', 'sora', 'vex']),
-  },
-  { id: 'full', testId: 'cv-pr-stress', name: 'Eight each', make: STRESS, note: 'Eight against eight, to see a full board.' },
-];
-
 export function Practice({
   art,
   settings,

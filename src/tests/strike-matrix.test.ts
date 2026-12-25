@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { Simulation } from '../sim/Simulation';
 import type { Enemy, Face, InputState } from '../sim/GameState';
 import type { HeroId } from '../content/heroes';
-import { faceOf } from '../sim/AbilitySystem';
+import { faceOf } from '../sim/bodyPoints';
 import { rightVector, strikeHand } from '../sim/Strike';
-import { KAI_DIRS, KaiAnimator, parseKaiManifest, facingFromVector, type AnimFrameInput, type KaiManifests } from '../assets/kaiAnimation';
+import { KAI_DIRS, KaiAnimator, parseKaiManifest, type KaiManifests } from '../assets/kaiAnimation';
+import { facingFromVector, type AnimFrameInput } from '../assets/kaiTiming';
 
 const DT = 1 / 60,
   FACES: Face[] = ['east', 'west', 'north', 'south'];

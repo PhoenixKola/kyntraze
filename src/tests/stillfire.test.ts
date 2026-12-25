@@ -7,7 +7,7 @@ import { migrateSave } from '../sim/SaveSystem';
 import { formChoices, selectedForm } from '../sim/FormSystem';
 import { riftAim } from '../sim/ApexSystem';
 import { CHAIN } from '../content/kaiKit';
-import { castFrame, type KaiClipInfo } from '../assets/kaiAnimation';
+import { castFrame, type KaiClipInfo } from '../assets/kaiTiming';
 import { readPad, AIM_DEADZONE, type PadLike } from '../game/input/gamepadMap';
 
 const DT = 1 / 60;
@@ -331,7 +331,7 @@ describe('E Silver Rift', () => {
     const hops: Array<{ x: number; y: number }> = [];
     let fires = 0;
     const seen = new Set<number>();
-    let hpTotal0 = r.s.enemies.reduce((a, e) => a + e.hp, 0);
+    const hpTotal0 = r.s.enemies.reduce((a, e) => a + e.hp, 0);
     r.sim.step(DT, idle({ beam: true, beamHeld: true, aimX: 1, aimY: 0, aimSrc: 'pointer' }));
     for (let i = 0; i < 480; i++) {
       r.sim.step(DT, idle({ aimX: 1, aimY: 0, aimSrc: 'pointer' }));

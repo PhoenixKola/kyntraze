@@ -2,6 +2,7 @@
  *  Clip meaning per hero is documented in art/characters/<hero>/ART-NOTES.md: BasicPunch = auto strike / Q beat (Ren) or needle / volley cast (Sora), Beam = Meteor Rush strike (Ren) or Celestial Lance (Sora), Sphere = Bloodstar Impact (Ren) or Zero Horizon (Sora). */
 import { outfitCovers, skinRoot } from './skin';
 import { animFolder } from '../characters/resolve';
+import type { KaiManifests } from './kaiAnimation';
 import {
   RUN_PHASES,
   SIM_DASH_SECONDS,
@@ -11,10 +12,8 @@ import {
   type Facing,
   type KaiClip,
   type KaiClipInfo,
-  type KaiManifests,
-} from './kaiAnimation';
-import type { HeroAct } from '../content/heroKits';
-import { REN, SORA, VEX } from '../content/heroKits';
+} from './kaiTiming';
+import { type HeroAct, REN, SORA, VEX } from '../content/heroKits';
 import { flightClip } from './flightClips';
 import type { FlightView } from '../presentation/rush/flightPresentation';
 import { REN_E, REN_Q, REN_R } from '../content/renCombat';
@@ -524,7 +523,7 @@ export class HeroAnimator {
         u = Math.min(1, this.cinemaT / this.cinemaCommit);
       frame =
         this.cinemaT < this.cinemaCommit
-          ? Math.min(commit - 1, Math.floor(Math.pow(u, 0.75) * commit))
+          ? Math.min(commit - 1, Math.floor(u ** 0.75 * commit))
           : Math.min(
               a.frames - 1,
               commit +

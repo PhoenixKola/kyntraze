@@ -52,7 +52,8 @@ async function probe(page: Page, inside: string | null) {
   await page.keyboard.press('Shift'); // last input from the keyboard: a programmatic focus() is then :focus-visible
   return page.evaluate(
     ([inside, props]) => {
-      const host = inside ? document.querySelector(inside as string)! : document.body;
+      const host = inside ? document.querySelector(inside as string)!.appendChild(document.createElement('div')) : document.body;
+      if (inside) host.className = 'cv-probe';
       const k = document.createElement('kbd');
       k.textContent = 'Q';
       const b = document.createElement('button');
@@ -66,6 +67,7 @@ async function probe(page: Page, inside: string | null) {
         };
       k.remove();
       b.remove();
+      if (inside) host.remove();
       return out;
     },
     [inside, KB] as const,

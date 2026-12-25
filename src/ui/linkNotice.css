@@ -1,0 +1,70 @@
+.kz-link {
+  position: absolute;
+  z-index: 40;
+  top: 14%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0.55em 1.1em;
+  max-width: min(92vw, 34em);
+  font: 600 var(--kz-fs) / 1.3 var(--kz-font);
+  color: var(--kz-text);
+  background: var(--kz-surface);
+  border: 1px solid var(--kz-warning);
+  border-radius: 999px;
+}
+.kz-link i {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid var(--kz-warning);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: kz-link-spin 0.9s linear infinite;
+}
+@keyframes kz-link-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.kz-link-lost {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--kz-s4);
+  background: var(--kz-scrim);
+}
+.kz-link-lost section {
+  display: grid;
+  gap: 0.8em;
+  justify-items: center;
+  text-align: center;
+  max-width: min(92vw, 30em);
+  padding: 1.6em 1.8em;
+  font: 500 calc(var(--kz-fs) * 1.1) / 1.45 var(--kz-font);
+  color: var(--kz-text);
+  background: var(--kz-surface-glass);
+  border: 1px solid var(--kz-border-accent);
+  border-top: 3px solid var(--kz-negative);
+  border-radius: var(--kz-r-md);
+}
+.kz-link-lost h2,
+.kz-link-lost p {
+  margin: 0;
+}
+.kz-link-lost h2 {
+  font: 700 1.6em / 1.1 var(--kz-font-title);
+}
+.kz-link-lost p {
+  color: var(--kz-text-dim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz-link i {
+    animation-duration: 3s;
+  }
+}

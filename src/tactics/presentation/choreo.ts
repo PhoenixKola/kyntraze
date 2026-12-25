@@ -1,4 +1,6 @@
 /** Which choreography each hero ability plays, with which real effect textures. Presentation data only: the engine never reads it. A texture key names its file: `b32/x` `b33/x` `b34/x` (webp), `kk/x` `ab/x` `b14/x` `ren/x` `sora/x` `vex/x` (png), and `fox/x` `phx/x` `vg/x` `ko/x` which are four-frame sequences. */
+import { PAINTED_HEROES } from '../../characters/painted';
+
 export type Style =
   | 'combo'
   | 'volley'
@@ -225,7 +227,7 @@ export const hitKey = (hero: string) => HIT[hero] ?? `tf/hit_${hero}`;
 export function registerTacticsView(hero: string, v: { choreo: Record<string, Choreo>; hit: string }) {
   for (const id of Object.keys(v.choreo)) {
     if (!id.startsWith(`${hero}_`)) throw new Error(`Tactics view "${hero}": ability "${id}" belongs to another hero`);
-    if (Object.prototype.hasOwnProperty.call(CHOREO, id)) throw new Error(`Tactics view "${hero}": "${id}" is already staged`);
+    if (Object.hasOwn(CHOREO, id)) throw new Error(`Tactics view "${hero}": "${id}" is already staged`);
   }
   Object.assign(CHOREO, v.choreo);
   HIT[hero] = v.hit;
@@ -316,7 +318,7 @@ export const TX_FX = ['cue_ring', 'cue_target', 'parry', 'barrier', 'perfect', '
   .map(n => `tf/fx_${n}`)
   .concat(
     ['tf/fx_dust', 'tf/fx_ult_sigil', 'tf/fx_link'],
-    ['kai', 'ren', 'sora', 'vex', 'astra'].map(h => `tf/hit_${h}`),
+    PAINTED_HEROES.map(h => `tf/hit_${h}`),
   );
 /** textures foe attacks draw, whoever is in the party */
 const FOE_FX_KEYS = [

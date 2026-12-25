@@ -2,6 +2,7 @@
  * effect's real position/radius (BranchSystem.updateFx / zoneFx); the renderer looks the id up here and draws that entry's shape. The two branches of
  * one skill differ in SHAPE and rhythm, not just colour. Pure drawing on a Graphics-like surface (no Phaser import) so it is unit-testable. Decorative
  * only: collision geometry is drawn elsewhere. */
+import { TAU } from '../../core/Math';
 export type Shape =
   | 'quake'
   | 'cone'
@@ -157,7 +158,6 @@ export interface Pen {
   strokePath(): unknown;
   fillTriangle(a: number, b: number, c: number, d: number, e: number, f: number): unknown;
 }
-const TAU = Math.PI * 2;
 const line = (g: Pen, x0: number, y0: number, x1: number, y1: number) => {
   g.beginPath();
   g.moveTo(x0, y0);

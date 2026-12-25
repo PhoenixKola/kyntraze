@@ -1,16 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { connect } from 'node:net';
+import { startGameServer, type GameServer } from './gameServer';
 import { join } from 'node:path';
 import { p02RunDir, report } from './p02-run';
 /* P02 lobby layout: the room view with the new rules line, the per-seat companion look / Bond Art picker and the Rival Hunt pickers must fit and stay
    reachable at 1280x720, 960x540 and 640x360 (no element wider than its panel, every control scrollable into view). Local server only. */
-const PORT = 2594;
 test.use({ actionTimeout: 30_000 });
 async function overflow(page: Page, root: string) {
   return page.evaluate(sel => {
     const r = document.querySelector(sel);
-    if (!r) return ['missing ' + sel];
+    if (!r) return [`missing ${sel}`];
     const box = r.getBoundingClientRect(),
       bad: string[] = [];
     for (const el of Array.from(r.querySelectorAll<HTMLElement>('button, p, [role="radiogroup"], .lb-bond, .lb-heroes'))) {
@@ -25,30 +23,14 @@ async function overflow(page: Page, root: string) {
   }, root);
 }
 test.describe('P02 lobby layout', () => {
-  let srv: ChildProcess;
+  let PORT = 0,
+    server: GameServer | null = null;
   test.beforeAll(async () => {
-    const busy = await new Promise<boolean>(res => {
-      const t = connect(PORT, '127.0.0.1');
-      t.once('connect', () => {
-        t.destroy();
-        res(true);
-      });
-      t.once('error', () => res(false));
-    });
-    if (busy) throw new Error(`port ${PORT} is already in use`);
-    srv = spawn(process.execPath, ['node_modules/vite-node/dist/cli.mjs', 'src/server/main.ts'], {
-      env: { ...process.env, PORT: String(PORT) },
-    });
-    await new Promise<void>(res => {
-      srv.stdout?.on('data', d => {
-        if (String(d).includes('listening')) res();
-      });
-      setTimeout(res, 25_000);
-    });
+    test.setTimeout(120_000);
+    server = await startGameServer();
+    PORT = server.port;
   });
-  test.afterAll(() => {
-    srv?.kill();
-  });
+  test.afterAll(() => server?.stop());
   for (const [w, h] of [
     [1280, 720],
     [960, 540],

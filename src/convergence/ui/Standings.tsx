@@ -105,7 +105,7 @@ export function Standings({
               className={`${me ? 'me' : ''} ${sel ? 'sel' : ''} ${r.seat === next ? 'next' : ''}`}
             >
               {me || r.eliminated || !canScout ? (
-                <div className="row" aria-label={label}>
+                <div role="group" className="row" aria-label={label}>
                   {body}
                 </div>
               ) : (

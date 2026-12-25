@@ -1,0 +1,308 @@
+/* B64.1 roster scale: more than four avatars wrap into two rows of four per page, with a pager; the shipped four keep the single row */
+.nxa-dense .nxa-row {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5em;
+}
+.nxa-dense .nxa-card {
+  padding: 0.35em 0.25em 0.45em;
+  min-width: 0;
+}
+.nxa-dense .nxa-card b,
+.nxa-dense .nxa-card em {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nxa-dense .nxa-prev {
+  width: min(5.2em, 100%);
+}
+.nxa-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  color: var(--tx-dim);
+  font-size: 0.9em;
+}
+.nxa-pager button {
+  min-width: 2.4em;
+  min-height: 2.4em;
+}
+.nxa-row {
+  align-content: start;
+}
+@media (max-height: 640px) {
+  .nxa-dense .nxa-prev {
+    width: min(3.6em, 100%);
+  }
+  .nxa-dense .nxa-card em {
+    display: none;
+  }
+}
+/* the confirm button stays on screen even when a short viewport makes the dialog scroll */
+.nx-avatar .nxa-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-top: 0.5em;
+  background: linear-gradient(to top, rgba(12, 16, 30, 0.98) 70%, rgba(12, 16, 30, 0));
+}
+@media (max-height: 420px) {
+  .nx-avatar .nxa-note {
+    display: none;
+  }
+  .nx-avatar .nxa-detail {
+    padding: 0.4em 0.7em;
+  }
+}
+/* P05 world map: the parchment carries the selected place, the lit route is the trip from where you stand, pins get a round focus ring distinct from selection */
+.nxm-cartouche {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 81.5%;
+  bottom: 4.5%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.1em;
+  text-align: center;
+  pointer-events: none;
+  color: #3a2610;
+}
+.nxm-cartouche b {
+  font: 800 clamp(13px, 1.6em, 30px) / 1.05 var(--kz-font-title);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0.05em 0 rgba(255, 244, 214, 0.7);
+}
+.nxm-cartouche span {
+  font-size: clamp(10px, 0.82em, 16px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #6b4a22;
+}
+.nxm-routes line {
+  opacity: 0.55;
+  filter: drop-shadow(0 0 1.5px rgba(20, 12, 4, 0.85));
+  transition: opacity var(--kz-t-hover, 0.14s);
+}
+.nxm-routes line.on {
+  opacity: 1;
+  stroke: #ffc04a;
+  stroke-width: 5px;
+  stroke-dasharray: 8 5;
+  filter: drop-shadow(0 0 1px #1a0f02) drop-shadow(0 0 2px #1a0f02) drop-shadow(0 0 7px rgba(255, 170, 50, 0.9));
+}
+.nxm-pin.on .nxm-tag {
+  position: relative;
+  z-index: 1;
+  transform: translateY(0.4em);
+}
+.nxm-pin:focus-visible,
+.using-pad .nxm-pin:focus {
+  outline: none;
+  box-shadow: none;
+}
+.nxm-pin:focus-visible .nxm-ring,
+.using-pad .nxm-pin:focus .nxm-ring {
+  box-shadow:
+    0 0 0 0.2em var(--kz-ink, #080b18),
+    0 0 0 0.38em var(--kz-focus, #6fe0d6);
+}
+.nxm-pin.on:focus-visible .nxm-ring,
+.using-pad .nxm-pin.on:focus .nxm-ring {
+  box-shadow:
+    0 0 0 0.22em #fff,
+    0 0 0 0.4em var(--kz-focus, #6fe0d6),
+    0 0 1.8em var(--ac);
+}
+.nxm-route {
+  display: grid;
+  gap: 0.15em;
+  padding: 0.5em 0.65em;
+  border-radius: 0.55em;
+  background: rgba(0, 0, 0, 0.22);
+  border-left: 0.2em solid var(--ac);
+  font-size: 0.9em;
+  line-height: 1.35;
+}
+.nxm-route em {
+  font-style: normal;
+  font-size: 0.78em;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tx-dim);
+}
+.nxm-inside {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3em;
+  font-size: 0.9em;
+  color: var(--tx);
+}
+.nxm-inside li {
+  display: flex;
+  gap: 0.5em;
+  align-items: baseline;
+  line-height: 1.3;
+}
+.nxm-inside li::before {
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--ac);
+  transform: translateY(-0.1em);
+}
+@media (max-width: 860px), (max-height: 520px) {
+  .nxm-inside {
+    display: none;
+  }
+  .nxm-cartouche span {
+    display: none;
+  }
+  .nxm-here {
+    padding: 0.1em;
+    top: -1.5em;
+  }
+  .nxm-here b {
+    display: none;
+  }
+}
+.nxm-here b {
+  font: inherit;
+}
+/* P05 avatar cards: long names and titles wrap to two lines instead of being cut; the detail panel below always shows them in full */
+.nxa-dense .nxa-card b,
+.nxa-dense .nxa-card em {
+  white-space: normal;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.nxa-dense .nxa-card b {
+  line-height: 1.08;
+  font-size: 1em;
+}
+.nxa-dense .nxa-card em {
+  line-height: 1.2;
+}
+/* P05 travel veil: carries the destination's identity (its accent and its own plate, darkened) so the new district resolves out of the same picture */
+.nxc-fade.to {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--ac) 26%, #10163a) 0%, #0a0e24 58%, #04060f 100%);
+}
+.nxc-fade.to::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 6, 15, 0.62), rgba(4, 6, 15, 0.78) 60%, rgba(4, 6, 15, 0.9)),
+    var(--plate) center 60% / cover no-repeat;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.45s ease,
+    transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nxc-fade.to.on::before {
+  opacity: 1;
+  transform: scale(1.015);
+}
+.nxc-fade > .nxc-loader {
+  position: relative;
+}
+.nxc-fade.to .nxc-loader strong {
+  color: #fff;
+  text-shadow: 0 0.1em 0.6em rgba(0, 0, 0, 0.8);
+}
+.nxc-fade.to .nxc-loader em i {
+  background: linear-gradient(90deg, transparent, var(--ac), transparent);
+}
+.calm .nxc-fade.to::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nxc-fade.to::before {
+    transition: none;
+    transform: none;
+  }
+}
+.nxa-row,
+.nxa-dense .nxa-row {
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+}
+.nxa-row[data-count="5"] .nxa-card {
+  padding: 0.6em 0.3em 0.6em;
+}
+.nxa-row[data-count="5"] .nxa-prev {
+  width: min(7em, 100%);
+}
+/* very short screens: one row of runners, then the two choices side by side; nothing sits under the Done bar */
+@media (max-height: 420px) {
+  .nx-avatar {
+    padding: 0.6em 0.9em 0.5em;
+    gap: 0.45em;
+  }
+  .nxa-row[data-count="5"] .nxa-prev {
+    width: min(4.4em, 100%);
+  }
+  .nxa-row[data-count="5"] .nxa-card {
+    padding: 0.2em 0.2em 0.3em;
+  }
+  .nxa-on {
+    font-size: 0;
+    gap: 0;
+    padding: 0.2rem;
+  }
+  .nx-avatar .nxa-detail {
+    grid-template-columns: 1fr auto;
+    gap: 0.6em;
+  }
+  .nx-avatar .nxa-who p,
+  .nx-avatar .nxa-who small {
+    display: none;
+  }
+  .nx-avatar .nxa-opts {
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  .nx-avatar .nxa-pet em {
+    display: none;
+  }
+  .nx-avatar .nxa-pet {
+    white-space: nowrap;
+  }
+  .nx-avatar .nxa-foot {
+    position: static;
+    padding-top: 0;
+    background: none;
+    pointer-events: none;
+  }
+  .nxa-foot > * {
+    pointer-events: auto;
+  }
+  .nxa-dense .nxa-row:not([data-count="5"]) em {
+    display: none;
+  }
+  .nxa-dense .nxa-row:not([data-count="5"]) .nxa-prev {
+    width: min(4em, 100%);
+  }
+  .nx-avatar .nxa-pager {
+    position: absolute;
+    z-index: 1;
+    left: 0.9em;
+    bottom: 0.5em;
+    gap: 0.4em;
+  }
+}

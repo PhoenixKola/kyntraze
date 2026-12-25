@@ -2,13 +2,12 @@
  * attack), uses the same `fx` / `noOd` damage (no Overdrive, Ultimate, mastery or relic credit), has hard caps on targets, reach and displacement, and
  * keeps its pending hits on the familiar so a merge, death or stage change cancels them. Tuning lives in src/bonds/arts.ts. */
 import type { Enemy, Familiar, GameState } from './GameState';
-import { damageEnemy } from './CombatSystem';
-import { emit, push } from './HeroSystem';
-import { FAM_HELPERS, registerArtStyle, bondArtOf } from './Familiar';
+import { damageEnemy } from './damage';
+import { emit, push } from './heroCast';
+import { FAM_HELPERS, registerArtStyle, bondArtOf, noteAssist } from './Familiar';
 import { BOND_ARTS, type BondArtDef } from '../bonds/arts';
 import type { FamiliarDef } from '../content/familiars';
 import { isBoss } from '../content/enemies';
-import { noteAssist } from './Familiar';
 
 const { chase, baseDamage, alive, addFx, HIT } = FAM_HELPERS;
 const MAX_PEND = 6;

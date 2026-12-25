@@ -3,6 +3,7 @@
  *  release was an eligible damaging slam); only the event names and the art differ. This module turns that into continuous phases, a visual height curve,
  *  bank / lean and the one-shot moments the effect layers and animators key on. It never decides anything the sim decides: a slam is drawn only when the land
  *  event says the sim applied one, and the contact beat follows the release immediately so the picture never lags the damage. Phaser-free and unit-tested. */
+import { clamp } from '../../core/Math';
 import type { MotionView } from '../../game/render/motionSample';
 
 export type FlightPhase = 'ground' | 'gather' | 'rise' | 'hover' | 'cruise' | 'bank' | 'brake' | 'slam' | 'land';
@@ -42,7 +43,6 @@ export const FLIGHT = {
   bankTurn: 2.6,
   brakeDecel: -900,
 } as const;
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const easeOutBack = (u: number) => {
   const c = 1.4;
   return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2;

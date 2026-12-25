@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSPro
 import { HEROES } from '../content/kits';
 import { ARENAS } from '../content/progression';
 import { HERO_IDS, MODE_SIZE, type HeroId } from '../core/types';
+import { serverSleeps } from '../../net/config';
 import { ArenaNet, checkServer, getNet, officialServer, remember, savedName, savedServer, setNet } from '../net/client';
 import { DURATIONS, maxHumans, type RoomCfg, type RoomInfo, type ServerMsg } from '../net/protocol';
 import { NetSession } from '../net/session';
@@ -26,7 +27,7 @@ const httpOf = (ws: string) => ws.replace(/^ws(s?):/, 'http$1:').replace(/\/aren
 function useNet(net: ArenaNet | null) {
   return useSyncExternalStore(
     f => (net ? net.on(f) : () => undefined),
-    () => (net ? `${net.link}|${net.error}|${JSON.stringify(net.room)}|${Math.round(net.rtt / 10)}` : 'none'),
+    () => net?.seq ?? -1,
   );
 }
 
@@ -69,7 +70,8 @@ export default function OnlineScreen({ api }: { api: ModeApi }) {
     [copied, setCopied] = useState(false),
     [health, setHealth] = useState<string>('…'),
     [waking, setWaking] = useState(false);
-  const room = (useNet(net), net?.room ?? null),
+  useNet(net);
+  const room = net?.room ?? null,
     link = net?.link ?? 'idle',
     started = useRef(false);
   const target = useCustom ? url : officialServer(),
@@ -86,9 +88,7 @@ export default function OnlineScreen({ api }: { api: ModeApi }) {
       .then((j: { ok?: boolean; rooms?: number; enabled?: boolean }) =>
         setHealth(j.enabled === false ? 'Switched off' : `Online · ${j.rooms ?? 0} room${j.rooms === 1 ? '' : 's'}`),
       )
-      .catch(() =>
-        setHealth(/onrender\.com/.test(valid.url) ? 'Asleep or unreachable. Connecting wakes it (up to 2 minutes).' : 'Unreachable'),
-      );
+      .catch(() => setHealth(serverSleeps(valid.url) ? 'Asleep or unreachable. Connecting wakes it (up to 2 minutes).' : 'Unreachable'));
     return () => ac.abort();
   }, [valid]);
 
@@ -117,7 +117,7 @@ export default function OnlineScreen({ api }: { api: ModeApi }) {
     return () => {
       if (net && !started.current && net.handlers) net.handlers = null;
     };
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const connect = async (then: (n: ArenaNet) => void) => {
     if (!valid.ok) return;
@@ -136,7 +136,7 @@ export default function OnlineScreen({ api }: { api: ModeApi }) {
       setNetState(n);
     }
     if (n.link !== 'open') {
-      setWaking(/onrender\.com/.test(valid.url));
+      setWaking(serverSleeps(valid.url));
       try {
         await n.connect();
       } catch {
@@ -442,7 +442,7 @@ function Lobby({ net, room, cfg, isHost, wire, copy, copied, onLeave, onDisconne
       middle={
         <div className="am-roomcode">
           <small>Room code</small>
-          <b data-testid="ar-room-code" aria-label={`Room code ${room.code.split('').join(' ')}`}>
+          <b role="img" data-testid="ar-room-code" aria-label={`Room code ${room.code.split('').join(' ')}`}>
             {room.code}
           </b>
           <button type="button" className="kz-b" onClick={copy} data-testid="ar-copy">

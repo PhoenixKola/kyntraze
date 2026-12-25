@@ -64,7 +64,7 @@ export function txPreload(cues: string[]): void {
 export function txCue(cue: string, gain = 1, rate = 1): void {
   try {
     const g = graph();
-    if (!g || g.ctx.state !== 'running') return;
+    if (g?.ctx.state !== 'running') return;
     const p = parseCue(cue),
       now = g.ctx.currentTime;
     if (now - (last.get(p.name) ?? -9) < MIN_GAP || live.size >= MAX_VOICES) return;

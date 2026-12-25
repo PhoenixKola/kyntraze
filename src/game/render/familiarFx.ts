@@ -1,6 +1,7 @@
 /** Celestial Familiars (view): draws every fighter's companion from the simulation's `fam` state alone (solo, local co-op slot 2, and the online
  * partner's snapshot view), so each player sees every beast. Body = ImageGen pose sheet (idle 0-3, move 4-7, windup 8, strike 9, recover 10, hit 11);
  * the Overdrive fusion, the re-forming, strike streaks, impacts and the hero-beast link are layered on top with the effect sprites. */
+import { clamp01, easeOut } from '../../core/Math';
 import { grayKey } from './vexTint';
 import { kaiStyle } from './kai/kaiStyle';
 import Phaser from 'phaser';
@@ -27,8 +28,6 @@ export const FAM_MANIFEST_KEY = 'fam-manifest',
 const SIZE: Record<string, number> = { dragon: 112, fox: 108, phoenix: 138, guardian: 112, orvath: 142 };
 /** a mature sheet fills more of its frame than the chibi Stage I sheet: this keeps the beast's world size within a deliberate step of the original */
 const FIT: Record<string, number> = { dragon: 0.86, fox: 0.9, phoenix: 0.86, guardian: 0.88, orvath: 0.86 };
-const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 interface Fx {
   img: Phaser.GameObjects.Image;
   life: number;
@@ -202,7 +201,7 @@ export class FamiliarLayer {
           partner?: { hero: HeroId; look?: BondStage; fam?: Familiar | null; player: { x: number; y: number; hp: number; form: number } };
         }
       ).partner;
-      if (n && n.player)
+      if (n?.player)
         out.push({
           key: 'b',
           stage: n.look ?? 1,

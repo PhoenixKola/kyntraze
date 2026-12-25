@@ -1,0 +1,716 @@
+/* Fracture Legends outside the duel: home, decks, collection, champions, academy, lab, online table, the Fractured Paths and the end of a duel. One type size (--kz-fs) for all of it. */
+.lm,
+.lm-full,
+.lm-verdict {
+  --pad: clamp(12px, 3vw, 96px);
+  --dim: rgb(255 255 255 / 0.74);
+  --h: #e8b35a;
+  --ink: #0b0718;
+  --line: rgb(255 255 255 / 0.14);
+  --plate: rgb(var(--kz-veil) / 0.82);
+}
+:is(
+  .lm,
+  .lm-full,
+  .lm-verdict,
+  .lm-door,
+  .lm-boxart,
+  .corner,
+  .banners button,
+  .lm-sides button,
+  .heroes article,
+  .lm-thumbs button,
+  .lm-crest
+).kai {
+  --h: #ffb548;
+}
+:is(
+  .lm,
+  .lm-full,
+  .lm-verdict,
+  .lm-door,
+  .lm-boxart,
+  .corner,
+  .banners button,
+  .lm-sides button,
+  .heroes article,
+  .lm-thumbs button,
+  .lm-crest
+).ren {
+  --h: #ff6a55;
+}
+:is(
+  .lm,
+  .lm-full,
+  .lm-verdict,
+  .lm-door,
+  .lm-boxart,
+  .corner,
+  .banners button,
+  .lm-sides button,
+  .heroes article,
+  .lm-thumbs button,
+  .lm-crest
+).sora {
+  --h: #6cbcff;
+}
+:is(
+  .lm,
+  .lm-full,
+  .lm-verdict,
+  .lm-door,
+  .lm-boxart,
+  .corner,
+  .banners button,
+  .lm-sides button,
+  .heroes article,
+  .lm-thumbs button,
+  .lm-crest
+).vex {
+  --h: #bb93ff;
+}
+:is(
+  .lm,
+  .lm-full,
+  .lm-verdict,
+  .lm-door,
+  .lm-boxart,
+  .corner,
+  .banners button,
+  .lm-sides button,
+  .heroes article,
+  .lm-thumbs button,
+  .lm-crest
+).astra {
+  --h: #ffa9dc;
+}
+.lm {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  overflow: clip;
+  font: 500 var(--kz-fs) / 1.42 var(--kz-font);
+  color: #f4eee2;
+  background: var(--ink);
+  user-select: none;
+}
+.lm *,
+.lm-full *,
+.lm-verdict * {
+  box-sizing: border-box;
+}
+.lm button,
+.lm-full button,
+.lm-verdict button {
+  color: inherit;
+}
+.lm :is(input, textarea),
+.lm-full :is(input, textarea) {
+  font: inherit;
+  color: #fff;
+}
+.lm :is(h1, h2, h3),
+.lm-full :is(h1, h2, h3),
+.lm-verdict :is(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--kz-font-title);
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+:is(.lm, .lm-full, .lm-verdict) p {
+  margin: 0;
+  text-wrap: pretty;
+}
+:is(.lm, .lm-full, .lm-verdict, .lg-sheet) button:focus-visible,
+.lm input:focus-visible,
+.lm-sw:has(:focus-visible),
+.lm-tick:has(:focus-visible),
+.lm-relic:focus-visible {
+  outline: 3px solid var(--kz-theme-hi);
+  outline-offset: 2px;
+}
+.lm-bg,
+.lm-sky {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: #0b0718 center / cover;
+}
+.lm-sky {
+  position: fixed;
+  z-index: -1;
+  animation: lm-fade 0.5s ease-out both;
+}
+.lm-bg::after,
+.lm-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--kz-veil) / 0.82),
+    rgb(var(--kz-veil) / 0.3) 22%,
+    rgb(var(--kz-veil) / 0.38) 70%,
+    rgb(var(--kz-veil) / 0.88)
+  );
+}
+@keyframes lm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lm-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.4em);
+  }
+}
+@keyframes lm-side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 3em));
+  }
+}
+.lm-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6em 1.4em;
+  padding: 1.1em var(--pad) 0.9em;
+}
+.lm-ttl {
+  min-width: 0;
+}
+.lm-ttl h1 {
+  font-size: 2.2em;
+  color: var(--kz-theme-hi);
+  white-space: nowrap;
+}
+.lm-ttl p {
+  font-size: 0.95em;
+  color: var(--dim);
+}
+.lm-mid {
+  margin-inline: auto;
+}
+.lm-right {
+  margin-left: auto;
+}
+.lm-mid + .lm-right {
+  margin-left: 0;
+}
+.lm-body {
+  position: relative;
+  min-height: 0;
+  padding: 0 var(--pad) 1.2em;
+}
+.lm-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.8em 1.4em;
+  padding: 0.8em var(--pad) 1.1em;
+}
+.lm-foot > p {
+  margin-right: auto;
+  color: var(--dim);
+}
+.lm-foot .kz-b.primary,
+.lm-verdict .kz-b.primary {
+  min-height: 3.1em;
+  padding-inline: 2.6em;
+  font-size: 1.15em;
+}
+.lm-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 2.7em;
+  padding: 0.3em 1.1em 0.3em 0.8em;
+  border: 0;
+  cursor: pointer;
+  font: 700 1em var(--kz-font);
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 2em;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+.lm-back i {
+  width: 0.62em;
+  height: 0.62em;
+  margin-left: 0.25em;
+  border: solid currentColor;
+  border-width: 0 0 0.17em 0.17em;
+  rotate: 45deg;
+}
+.lm .lm-back:is(:hover, :focus-visible) {
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.lm-word {
+  padding: 0.1em 0.2em;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  background: none;
+}
+.lm .lm-word:is(:hover, :focus-visible) {
+  color: var(--kz-theme-hi);
+}
+.lm-fig {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2.4em rgb(var(--kz-veil) / 0.8));
+}
+
+/* choices */
+.lm-tabs {
+  display: flex;
+  gap: 0.3em;
+  padding: 0.3em;
+  background: rgb(var(--kz-veil) / 0.66);
+  border-radius: 2em;
+}
+.lm-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 2.4em;
+  padding: 0.3em 1.3em;
+  border: 0;
+  cursor: pointer;
+  font: 700 1em var(--kz-font);
+  color: var(--dim);
+  background: none;
+  border-radius: 2em;
+  white-space: nowrap;
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.lm .lm-tabs button:not(.on):hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+.lm .lm-tabs button.on {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.lm-tabs em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.lm-field {
+  display: grid;
+  gap: 0.45em;
+}
+.lm-field > span {
+  font-weight: 700;
+}
+.lm-field > small {
+  font-size: 0.9em;
+  color: var(--dim);
+}
+.lm-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25em;
+  padding: 0.25em;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 0.7em;
+}
+.lm-seg button {
+  display: grid;
+  place-content: center;
+  min-height: 2.6em;
+  padding: 0.3em 0.5em;
+  border: 0;
+  cursor: pointer;
+  font: 700 0.96em / 1.15 var(--kz-font);
+  color: var(--dim);
+  background: none;
+  border-radius: 0.5em;
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.lm .lm-seg button:not(.on):hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+}
+.lm .lm-seg button.on {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.lm-sw {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1em;
+  cursor: pointer;
+  border-radius: 0.5em;
+}
+.lm-sw span {
+  display: grid;
+}
+.lm-sw small {
+  font-size: 0.88em;
+  color: var(--dim);
+}
+.lm-sw input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lm-sw i {
+  position: relative;
+  width: 3em;
+  height: 1.6em;
+  border-radius: 1em;
+  background: rgb(255 255 255 / 0.18);
+  transition: background 0.18s;
+}
+.lm-sw i::after {
+  content: "";
+  position: absolute;
+  top: 0.2em;
+  left: 0.2em;
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate 0.18s var(--kz-ease);
+}
+.lm-sw.on i {
+  background: #e09a35;
+}
+.lm-sw.on i::after {
+  translate: 1.4em 0;
+}
+.lm-chips {
+  display: grid;
+  gap: 0.5em;
+}
+.lm-chips > span {
+  font-weight: 700;
+}
+.lg-sheet .lm-chips + .lm-chips {
+  margin-top: 1.1em;
+}
+.lm-chips > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+.lm-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5em;
+  padding: 0.3em 1.05em;
+  border: 0;
+  cursor: pointer;
+  font: 700 0.96em var(--kz-font);
+  color: rgb(255 255 255 / 0.85);
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 2em;
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.lm-chips .lg-ic {
+  width: 1.4em;
+  height: 1.4em;
+}
+.lm-chips button:not(.on):hover {
+  background: rgb(255 255 255 / 0.22);
+}
+.lm-chips button.on {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.lm-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6em 1.3em;
+}
+.lm-bar .lm-chips > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lm-bar .lm-chips > div {
+  flex-wrap: nowrap;
+  gap: 0.3em;
+}
+.lm-bar .round button {
+  justify-content: center;
+  min-width: 2.5em;
+  padding-inline: 0.7em;
+  font-variant-numeric: tabular-nums;
+}
+.lm-bar .bare button {
+  padding: 0.2em;
+  border-radius: 50%;
+  background: none;
+}
+.lm-bar .bare button:not(:first-child) span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.lm-bar .bare button:first-child {
+  padding-inline: 1em;
+  border-radius: 2em;
+  background: rgb(255 255 255 / 0.1);
+}
+.lm-bar .bare button:first-child.on {
+  background: var(--kz-cta);
+}
+.lm-crest {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5em;
+  height: 2.5em;
+  object-fit: cover;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 1em;
+}
+i.lm-crest {
+  font-size: 1em;
+  color: var(--h);
+  background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--h) 42%, #1a1030), #120a24 75%);
+  box-shadow: inset 0 0 0 2px var(--h);
+}
+.lm-bar .bare .lm-crest {
+  opacity: 0.62;
+  transition:
+    opacity 0.14s,
+    scale 0.18s var(--kz-ease);
+}
+.lm-bar .bare button:is(:hover, .on) .lm-crest {
+  opacity: 1;
+  scale: 1.12;
+}
+.lm-bar .bare button.on .lm-crest {
+  box-shadow:
+    0 0 0 3px var(--kz-theme-hi),
+    0 0 1.2em rgb(255 200 110 / 0.6);
+}
+.lm-find {
+  position: relative;
+  display: block;
+}
+.lm-find input {
+  width: 15em;
+  min-height: 2.6em;
+  padding: 0.3em 1em 0.3em 2.6em;
+  border: 0;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 2em;
+}
+.lm-find input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+.lm-find i {
+  position: absolute;
+  left: 1em;
+  top: 50%;
+  translate: 0 -62%;
+  width: 0.85em;
+  height: 0.85em;
+  border: 0.16em solid var(--dim);
+  border-radius: 50%;
+}
+.lm-find i::after {
+  content: "";
+  position: absolute;
+  left: 78%;
+  top: 78%;
+  width: 0.5em;
+  height: 0.16em;
+  background: var(--dim);
+  rotate: 45deg;
+  transform-origin: 0 50%;
+}
+.lm-bar .kz-b {
+  min-height: 2.6em;
+  padding: 0.3em 1.2em;
+}
+.lm-bar .kz-b.lit {
+  color: var(--kz-cta-ink);
+  background: var(--kz-cta);
+}
+.lm-tick {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  cursor: pointer;
+  color: var(--dim);
+}
+.lm-tick input {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+  accent-color: #e8a53a;
+}
+.lm-arrow {
+  position: relative;
+  flex: none;
+  width: 3.2em;
+  height: 5.2em;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: rgb(var(--kz-veil) / 0.6);
+  border-radius: 0.8em;
+  transition:
+    background 0.14s,
+    color 0.14s,
+    opacity 0.14s;
+}
+.lm-arrow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  border: solid currentColor;
+  border-width: 0 0 0.22em 0.22em;
+  translate: -35% -50%;
+  rotate: 45deg;
+}
+.lm-arrow.next::after {
+  translate: -65% -50%;
+  rotate: 225deg;
+}
+:is(.lm, .lm-full) .lm-arrow:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--kz-cta-ink);
+  background: var(--kz-theme-hi);
+}
+.lm-arrow:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+.lm-tilt {
+  perspective: 70em;
+}
+.lm-tilt > div {
+  position: relative;
+  transform: rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg));
+  transition: transform 0.16s ease-out;
+}
+.lm-tilt > div > i {
+  position: absolute;
+  z-index: 6;
+  inset: 1.5%;
+  pointer-events: none;
+  border-radius: 5%;
+  background:
+    radial-gradient(circle at calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%), rgb(255 255 255 / 0.26), transparent 46%),
+    linear-gradient(115deg, transparent 32%, rgb(255 226 160 / 0.2) 44%, rgb(140 220 255 / 0.18) 52%, transparent 66%)
+    calc(50% + var(--tx, 0) * 40%) 0 / 220% 100%;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.lm-tilt:hover > div > i {
+  opacity: 1;
+}
+.lm-note {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 1em;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.6em 1.2em;
+  background: #53221a;
+  border-radius: 0.6em;
+}
+.lm-note button {
+  border: 0;
+  font-size: 1.4em;
+  cursor: pointer;
+  background: none;
+}
+.oops {
+  padding: 0.5em 1em;
+  color: #ffe0d8;
+  background: rgb(150 40 34 / 0.72);
+  border-radius: 0.5em;
+}
+.lm-relic {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 28%, #6a4ab0, #22123e 72%);
+  box-shadow:
+    inset 0 0 0 2px #e8b35a,
+    0 0.2em 0.8em rgb(0 0 0 / 0.5);
+}
+.lm-relic i {
+  font-style: normal;
+  font-size: 1.25em;
+  line-height: 1;
+  color: #ffe9b8;
+}
+.lm-relic.none {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.lm .kt-select {
+  width: 100%;
+}
+.lm .kt-select .kt-trigger {
+  min-height: 2.9em;
+  border: 0;
+  font: 700 1em var(--kz-font);
+  color: #f4eee2;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 0.7em;
+  box-shadow: none;
+  transition: background 0.14s;
+}
+.lm .kt-select .kt-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: none;
+}

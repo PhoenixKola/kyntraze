@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { applyB22Result, blankB22, equipAura, equipB22Crest, migrateB22, type B22RunResult } from '../b22/save';
-import { AURA_DETAIL, CONTOUR, CONTOUR_FORM, edgePalette, setEdgeDetails } from '../presentation/rush/edgePalette';
+import {
+  AURA_DETAIL,
+  CONTOUR,
+  CONTOUR_FORM,
+  edgePalette,
+  setEdgeDetails,
+  finisherFor,
+  setFinisherRewards,
+} from '../presentation/rush/edgePalette';
 import { FORM_KEYS, MILESTONES } from '../b22/mastery';
 
 const run = (over: Partial<B22RunResult>): B22RunResult =>
@@ -79,7 +87,6 @@ describe('B23 mastery rewards are equippable and survive reload', () => {
   });
 });
 
-import { finisherFor, setFinisherRewards } from '../presentation/rush/edgePalette';
 import { SIGNATURES } from '../presentation/rush/advancedFx';
 describe('B23 adept finishers', () => {
   it('only an owned finisher of the current form plays; each form has its own signature', () => {

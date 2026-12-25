@@ -1,6 +1,6 @@
 /** B22 non-boss encounter steps (elite waves, relic shrines), relic offers and the plan's completion bookkeeping. Pure sim: reads the plan, writes GameState. */
 import type { GameState } from './GameState';
-import type { SeededRng } from '../core/SeededRng';
+import type { Rng } from '../core/random';
 import { ENEMIES, type MobKind } from '../content/enemies';
 import { addEnemy } from './EntityRegistry';
 import { blocked } from './CollisionSystem';
@@ -18,7 +18,7 @@ export function relicPool(state: GameState): RelicId[] {
   const fresh = own.filter(r => !state.b22.relics.includes(r));
   return fresh.length >= 2 ? fresh : all;
 }
-export function offerRelic(state: GameState, rng: SeededRng) {
+export function offerRelic(state: GameState, rng: Rng) {
   const pool = relicPool(state).slice();
   if (!pool.length || state.phase !== 'running') return false;
   const offer: RelicId[] = [],
@@ -30,7 +30,7 @@ export function offerRelic(state: GameState, rng: SeededRng) {
   return true;
 }
 /** A shrine or a broken wave pays a relic: solo the offer opens at once, in co-op every fighter still in the run gets their own turn. */
-function payRelic(state: GameState, rng: SeededRng) {
+function payRelic(state: GameState, rng: Rng) {
   if (state.party) queueTurns(state, 'relic');
   else offerRelic(state, rng);
 }
@@ -49,7 +49,7 @@ export function chooseRelic(state: GameState, id: RelicId): boolean {
   state.phase = 'running';
   return true;
 }
-export function spawnWave(state: GameState, rng: SeededRng, st: EncounterStep) {
+export function spawnWave(state: GameState, rng: Rng, st: EncounterStep) {
   if (st.kind === 'relic') {
     if (state.plan.modifiers.includes('relic_gamble')) {
       state.encounter.doneAt[st.id] = state.time;
@@ -66,8 +66,8 @@ export function spawnWave(state: GameState, rng: SeededRng, st: EncounterStep) {
       const def = ENEMIES[w.kind as MobKind];
       if (!def) continue;
       for (let a = 0; a < 30; a++) {
-        const th = rng.between(0, Math.PI * 2),
-          r = rng.between(480, 620),
+        const th = rng.range(0, Math.PI * 2),
+          r = rng.range(480, 620),
           x = p.x + Math.cos(th) * r,
           y = p.y + Math.sin(th) * r;
         if (blocked(x, y, def.radius) || x < 70 || y < 70 || x > RULES.worldWidth - 70 || y > RULES.worldHeight - 70) continue;
@@ -94,7 +94,7 @@ export function spawnWave(state: GameState, rng: SeededRng, st: EncounterStep) {
   (state.encounter.waves ??= {})[st.id] = ids;
 }
 /** Elite-wave completion: every tracked enemy dead -> the step is done and pays its reward (a relic offer in the Expedition). */
-export function updateEncounters(state: GameState, rng: SeededRng) {
+export function updateEncounters(state: GameState, rng: Rng) {
   const w = state.encounter.waves;
   if (!w) return;
   for (const st of state.plan.steps) {
@@ -117,7 +117,7 @@ export function updateEncounters(state: GameState, rng: SeededRng) {
   }
 }
 /** Relic Gamble: a free random realm relic at the configured levels (no choice). */
-export function gambleRelics(state: GameState, rng: SeededRng) {
+export function gambleRelics(state: GameState, rng: Rng) {
   if (!state.plan.modifiers.includes('relic_gamble')) return;
   for (const lv of MODIFIER_RULES.gamble.levels)
     if (state.player.level >= lv && !state.b22.relicGrants.includes(lv)) {

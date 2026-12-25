@@ -1,5 +1,6 @@
 /** B19, trimmed after Target Pass E: every Ren, Sora and Vex move is drawn by its own presenter (te/). This view keeps what is not a move: the Form I ground sigil,
  *  the transformation reveal (gathering motes, eruption column, camera punch-in) and the ascension break burst. Pure projection of sim state; it never decides anything. */
+import { easeOut } from '../../core/Math';
 import type { HeroArt } from '../../assets/heroAnimation';
 import { grayKey } from './vexTint';
 import Phaser from 'phaser';
@@ -65,7 +66,6 @@ const hash = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
-const ease = (u: number) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 
 export class HeroFxView {
   private readonly ground: Phaser.GameObjects.Graphics;
@@ -207,14 +207,17 @@ export class HeroFxView {
         ren ? 'rs_impact' : 'sm_hit',
         f.x,
         f.y,
-        ((f.r * 2.4) / (ren ? 396 : 325)) * (0.6 + 0.6 * ease(u * 1.5)),
+        ((f.r * 2.4) / (ren ? 396 : 325)) * (0.6 + 0.6 * easeOut(u * 1.5)),
         (ren || !f.big ? 0.95 : 0.55) * a,
         { rot: ren ? 0 : f.x, ...(f.big ? { depth: 9.5 } : {}) },
       );
     else if (f.kind === 'dust')
-      this.put(ren ? 'dust_puff' : 'vfx_08', f.x, f.y + 8, ((f.r * 2.4) / 256) * (0.5 + 0.8 * ease(u)), 0.5 * a, { sy: 0.6, depth: 3.8 });
+      this.put(ren ? 'dust_puff' : 'vfx_08', f.x, f.y + 8, ((f.r * 2.4) / 256) * (0.5 + 0.8 * easeOut(u)), 0.5 * a, {
+        sy: 0.6,
+        depth: 3.8,
+      });
     else
-      this.put(ren ? 'ra_pillar' : 'vfx_16', f.x, f.y + 4, (ren ? 0.8 : 0.85) * (0.8 + 0.3 * ease(u)), 0.5 * a, {
+      this.put(ren ? 'ra_pillar' : 'vfx_16', f.x, f.y + 4, (ren ? 0.8 : 0.85) * (0.8 + 0.3 * easeOut(u)), 0.5 * a, {
         oy: 0.95,
         sy: 1.35,
         depth: 5.95,
@@ -319,7 +322,7 @@ export class HeroFxView {
         .fillStyle(pal.core, 0.32 * a2)
         .fillTriangle(foot.x - w0 * 0.8, foot.y + 4, foot.x + w0 * 0.8, foot.y + 4, foot.x, foot.y - 300);
       for (let k = 0; k < 2; k++) {
-        const rr = ASCEND.knockRadius * 1.1 * ease(b - k * 0.12);
+        const rr = ASCEND.knockRadius * 1.1 * easeOut(b - k * 0.12);
         if (rr > 0) this.ground.lineStyle(Math.max(2, 9 * a), pal.mid, 0.8 * a).strokeEllipse(foot.x, foot.y + 6, rr * 2, rr * 1.1);
       }
     }

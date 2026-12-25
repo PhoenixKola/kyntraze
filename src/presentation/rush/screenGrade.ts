@@ -83,7 +83,7 @@ export function planGrade(i: GradeIn): Grade {
   if (!i.shared && !i.dead && i.hpFrac < GRADE.lowHp.at) {
     const L = GRADE.lowHp,
       k = 1 - i.hpFrac / L.at,
-      beat = i.reduced ? 0.8 : 0.7 + 0.3 * Math.pow(Math.abs(Math.sin(i.t * L.beatHz * Math.PI)), 6);
+      beat = i.reduced ? 0.8 : 0.7 + 0.3 * Math.abs(Math.sin(i.t * L.beatHz * Math.PI)) ** 6;
     g.edgeSat = 1 - (1 - L.edgeSat) * k;
     g.vig = Math.max(g.vig, L.vig * k * beat * calm);
     g.vigC = rgb(L.vigC);

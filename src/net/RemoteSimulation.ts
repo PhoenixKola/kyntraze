@@ -14,7 +14,7 @@ import {
 import type { RivalId, Tier } from '../nemesis/types';
 import type { HeroId } from '../content/heroes';
 import type { ArenaId } from '../content/arenas';
-import { CONNECT_TIMEOUT_MS } from './defaultServer';
+import { CONNECT_TIMEOUT_MS } from './config';
 import { roomPlan } from './roomRules';
 import type { RunPlan } from '../b22/plan';
 import { isUnlockAll } from '../core/profileStore';

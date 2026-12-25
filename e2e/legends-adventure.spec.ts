@@ -54,7 +54,7 @@ const quickWin = (page: Page) =>
       };
     };
     const c = (window as unknown as { __LG_QA__: Q }).__LG_QA__.ctl,
-      s = structuredClone(c.state) as Record<string, any>; // eslint-disable-line
+      s = structuredClone(c.state) as Record<string, any>;
     if (s.pve) {
       s.pve.phase = s.pve.phases.length;
       if (s.pve.arrive) s.pve.arrive.done = true;
@@ -156,7 +156,7 @@ const guardianFixture = (page: Page, id: string, hero = 'kai') =>
     async ({ id, hero }) => {
       const R = await import('/src/legends/adventure/run.ts'),
         S = await import('/src/legends/save/save.ts'),
-        D = await import('/src/legends/adventure/data.ts');
+        D = await import('/src/legends/adventure/encounters.ts');
       const boss = D.BOSSES.find(b => b.id === id)!;
       let run = R.newRun(hero as 'kai', 7);
       run = { ...run, chapter: boss.chapter, stage: 'map', story: ['prologue'] };
@@ -184,7 +184,7 @@ const setCore = (page: Page, core: number) =>
       s = structuredClone(q.state);
     s.players[1].core = c;
     q.load(s);
-  }, core); // eslint-disable-line
+  }, core);
 
 const BOSS_IDS = ['warden', 'hollow_choir', 'oathkeeper', 'castellan', 'seraph', 'mirror_tyrant', 'regent', 'chronophage', 'sovereign'];
 for (const id of BOSS_IDS) {
@@ -237,7 +237,7 @@ for (const id of BOSS_IDS) {
         busy: c.busy,
         queued: c.queue.length,
       });
-    }); // eslint-disable-line
+    });
     await expect(panel, `${table} ${errors.join(' | ').slice(0, 900)}`).not.toHaveAttribute('data-phase', before!);
     await page.waitForTimeout(700);
     await page.screenshot({ path: `${SHOTS}/boss-${id}-3-phase.png` });
@@ -280,7 +280,7 @@ test('accelerated fixture: the last guardian falls, the ending plays, the credit
   await page.evaluate(async () => {
     const R = await import('/src/legends/adventure/run.ts'),
       S = await import('/src/legends/save/save.ts'),
-      D = await import('/src/legends/adventure/data.ts');
+      D = await import('/src/legends/adventure/encounters.ts');
     let run = R.newRun('kai', 7);
     run = { ...run, chapter: 5, stage: 'map', story: ['prologue'], defeated: ['warden', 'oathkeeper', 'seraph', 'regent'] };
     const map = R.mapOf(run),

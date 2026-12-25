@@ -37,7 +37,7 @@ const talk = async (url: string) => {
   const until = async (f: () => boolean, ms = 4000) => {
     const t0 = Date.now();
     while (!f()) {
-      if (Date.now() - t0 > ms) throw new Error('timeout: ' + msgs.map(m => m.t).join());
+      if (Date.now() - t0 > ms) throw new Error(`timeout: ${msgs.map(m => m.t).join()}`);
       await sleep(10);
     }
   };

@@ -5,7 +5,8 @@
 import Phaser from 'phaser';
 import type { GameState } from '../../sim/GameState';
 import type { MasteryEv } from '../../sim/mastery/state';
-import type { AbilityAudio, B21Sound } from '../audio/abilityAudio';
+import type { AbilityAudio } from '../audio/abilityAudio';
+import type { B21Sound } from '../audio/soundCatalog';
 import { animFolder } from '../../characters/resolve';
 import { FxPool } from './fxPool';
 import { P03_FX_FORMS, p03FxKey } from './flightFx';
@@ -58,7 +59,7 @@ export class MasteryFx {
             const mvx = p.x - this.lastX,
               mvy = p.y - this.lastY,
               ang = Math.hypot(mvx, mvy) > 0.5 ? Math.atan2(mvy, mvx) : Math.atan2(p.aimY, p.aimX);
-            if (hero && hero.visible) {
+            if (hero?.visible) {
               const g = this.scene.add
                 .sprite(hero.x - mvx * 2, hero.y - mvy * 2, hero.texture.key, hero.frame.name)
                 .setOrigin(hero.originX, hero.originY)

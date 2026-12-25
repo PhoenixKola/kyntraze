@@ -1,10 +1,11 @@
-import type { AbilityEventKind, GameState } from './GameState';
+import type { GameState } from './GameState';
+import type { AbilityEventKind } from './abilityEvents';
 import { RULES } from '../core/Rules';
 import { COMET } from '../content/cometheart';
 import { APEX } from '../content/stillfire';
 import { isBoss } from '../content/enemies';
 import { slideMove } from './CollisionSystem';
-import { cancelCast } from './AbilitySystem';
+import { cancelCast } from './castControl';
 import { ASCEND } from '../content/heroKits';
 import { VEX_REVEAL } from '../content/vexCombat';
 import { ASH } from '../content/renEclipse';

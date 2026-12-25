@@ -3,7 +3,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Num } from '../../ui/Num';
 import { sealed, useLayer } from '../../ui/Frame';
-import { MILESTONES } from '../content/campaign';
+import { MILESTONES } from '../content/quests';
 import { MOVE } from '../content/moves';
 import { SPECIES_BY_ID } from '../content/species';
 import type { Journal } from '../core/progress';

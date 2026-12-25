@@ -72,7 +72,7 @@ describe('B18 exactly-once grants', () => {
   });
   it('feat progress is honest', () => {
     let m = blankMeta();
-    for (let i = 0; i < 3; i++) m = finalizeRun(m, run({ runId: 'w' + i, won: true })).meta;
+    for (let i = 0; i < 3; i++) m = finalizeRun(m, run({ runId: `w${i}`, won: true })).meta;
     expect(featProgress(m, 'wins5')).toMatchObject({ done: false, value: 3, goal: 5 });
   });
   it('arena records are tracked per arena', () => {
@@ -182,7 +182,7 @@ describe('B18 storage', () => {
     store.set(SAVE_KEY, '{not json');
     const s = loadSave();
     expect(s.meta.marks).toBe(0);
-    expect(store.get(SAVE_KEY + '.corrupt')).toBe('{not json');
+    expect(store.get(`${SAVE_KEY}.corrupt`)).toBe('{not json');
     storeSave(s);
     expect(JSON.parse(store.get(SAVE_KEY)!).meta.v).toBe(1);
   });

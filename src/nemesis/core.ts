@@ -2,6 +2,7 @@
  * fusion, defeat and abort. PURE: it talks to the world only through `Env` (positions in, hazards / shots / steps out), keeps every number in a plain
  * record (so it travels in snapshots as `Enemy.ex`), and draws randomness from its own serialised stream. Decisions are made at ~6 Hz at boundaries,
  * never every frame. */
+import { clamp } from '../core/Math';
 import {
   type Beat,
   type MoveCore,
@@ -162,7 +163,6 @@ export function makeNS(r: RivalDef, tier: Tier, seed: number): NS {
   });
   return ns;
 }
-const clampW = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dir = (ns: NS, ax: number, ay: number) => {
   const d = Math.hypot(ax, ay) || 1;
   ns.aimX = ax / d;
@@ -260,8 +260,8 @@ function placeSpawn(ns: NS, r: RivalDef, env: Env, s: Spawn, c: MoveCore, delay:
     }
     env.hazard({
       shape: 'circle',
-      x: clampW(x, 40, env.world.w - 40),
-      y: clampW(y, 40, env.world.h - 40),
+      x: clamp(x, 40, env.world.w - 40),
+      y: clamp(y, 40, env.world.h - 40),
       r: s.r,
       ang: 0,
       arc: 0,

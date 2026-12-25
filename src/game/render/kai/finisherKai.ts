@@ -1,8 +1,9 @@
 /** Pass D4: Kai's boss finishers, one director for every kai_finish event (the sim pushes one per real boss-core death, with its provenance). Drawn at the boss's actual
  *  position over its own death animation; nothing here moves an actor, holds input or touches the result. Intermediate bosses get a short accent (<= 0.4 s); the major
  *  finish (a signature, earned ultimate or Transcendence last blow that ended the run) plays inside the existing results hold. */
-import Phaser from 'phaser';
-import type { AbilityEvent, GameState } from '../../../sim/GameState';
+import type Phaser from 'phaser';
+import type { GameState } from '../../../sim/GameState';
+import type { AbilityEvent } from '../../../sim/abilityEvents';
 import { finishName, finishOf, type FinishName } from '../../../sim/kaiFinish';
 import { FxPool } from '../fxPool';
 import { KX, rimFor, RIM_R } from './kaiTex';

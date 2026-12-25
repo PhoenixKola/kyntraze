@@ -1,0 +1,709 @@
+/* The Legends duel table, all of it: backdrop, board, slots, units, medallions, hand, turn button, history. Sizes are stage units (--u = 1/1280 of the stage). */
+.lg-duel {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  --you: #ffc66a;
+  --foe: #b79bff;
+  --plate: linear-gradient(180deg, rgba(24, 20, 50, 0.94), rgba(8, 7, 20, 0.94));
+}
+.lg-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100cqw, 177.7778cqh);
+  aspect-ratio: 16 / 9;
+  --u: calc(min(100cqw, 177.7778cqh) / 1280);
+  overflow: clip;
+  font-size: max(10px, calc(14 * var(--u)));
+}
+.lg-bleed,
+.lg-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+}
+.lg-bleed {
+  filter: blur(18px) brightness(0.4) saturate(1.15);
+  transform: scale(1.1);
+}
+.lg-clouds {
+  mix-blend-mode: screen;
+  opacity: 0.3;
+  animation: lgt-cloud 120s linear infinite alternate;
+}
+@keyframes lgt-cloud {
+  from {
+    background-position: 30% 50%;
+  }
+  to {
+    background-position: 70% 50%;
+  }
+}
+.lg-arena {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  filter: contrast(1.12) saturate(1.12) brightness(0.94);
+  mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+}
+.lg-arena::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 46%, transparent 55%, rgba(4, 3, 14, 0.5)),
+    linear-gradient(0deg, rgba(3, 3, 10, 0.72), transparent 24%);
+}
+.lg-arena.up {
+  opacity: 0;
+  transition: opacity 1.3s ease-out;
+}
+.lg-arena.up.on {
+  opacity: 1;
+}
+.lg-arena.up.half.you,
+.lg-arena.up.them {
+  mask-image: linear-gradient(0deg, #000 48%, transparent 60%);
+}
+.lg-arena.up.them {
+  mask-image: linear-gradient(180deg, #000 40%, transparent 52%);
+}
+.calm .lg-arena.up {
+  transition-duration: 0.3s;
+}
+/* the awakened table keeps breathing: its light swells and sinks */
+.lg-arena.up.on::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  mix-blend-mode: screen;
+  opacity: 0.12;
+  animation: lgt-risen 4.2s ease-in-out infinite alternate;
+}
+@keyframes lgt-risen {
+  to {
+    opacity: 0.42;
+  }
+}
+.calm .lg-arena.up.on::before {
+  animation: none;
+}
+.lg-table,
+.lg-over,
+.lg-canvas,
+.lg-lanes,
+.lg-aim {
+  position: absolute;
+  inset: 0;
+}
+.lg-table {
+  z-index: 1;
+  pointer-events: none;
+  perspective: calc(2000 * var(--u));
+  perspective-origin: 50% 10%;
+}
+.lg-canvas {
+  z-index: 3;
+  pointer-events: none;
+}
+.lg-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* raised only while a cut-in or banner plays (never over an open menu); it takes no clicks */
+.lg-canvas.front {
+  z-index: 20;
+}
+.lg-duel:has(.lg-overlay, .lm-verdict) .lg-canvas.front {
+  z-index: 3;
+}
+.lg-over {
+  z-index: 4;
+  pointer-events: none;
+}
+.lg-over button {
+  pointer-events: auto;
+}
+/* ---------- ambience: mist, light shafts, a slow rune ring and drifting motes; the layer is one stacking context, so it screens as a whole */
+.lg-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.lg-ambient .mist {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 34%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(170, 150, 255, 0.08), transparent 68%);
+  filter: blur(calc(14 * var(--u)));
+  animation: lgt-mist 26s ease-in-out infinite alternate;
+}
+.lg-ambient .mist.a {
+  top: 4%;
+}
+.lg-ambient .mist.b {
+  bottom: 8%;
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 180, 110, 0.05), transparent 68%);
+}
+@keyframes lgt-mist {
+  from {
+    translate: -6% 0;
+    opacity: 0.55;
+  }
+  to {
+    translate: 6% 2%;
+    opacity: 1;
+  }
+}
+.lg-ambient .shaft {
+  position: absolute;
+  top: -10%;
+  width: 22%;
+  height: 130%;
+  background: linear-gradient(180deg, rgba(255, 224, 160, 0.1), transparent 70%);
+  filter: blur(calc(6 * var(--u)));
+  transform-origin: top;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  animation: lgt-shaft 12s ease-in-out infinite alternate;
+}
+.lg-ambient .shaft.a {
+  left: 18%;
+  rotate: 12deg;
+}
+.lg-ambient .shaft.b {
+  left: 64%;
+  rotate: -14deg;
+  animation-duration: 16s;
+  animation-delay: -6s;
+}
+@keyframes lgt-shaft {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+.lg-ambient .runes {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 46%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  transform: rotateX(48deg);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.1;
+}
+.lg-ambient .mote {
+  position: absolute;
+  height: auto;
+  animation: lgt-mote linear infinite;
+}
+@keyframes lgt-mote {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  50% {
+    translate: calc(22 * var(--u)) calc(-70 * var(--u));
+  }
+  85% {
+    opacity: 0.4;
+  }
+  100% {
+    translate: calc(-14 * var(--u)) calc(-150 * var(--u));
+    opacity: 0;
+  }
+}
+/* ---------- slots, laid cards, field and decks: card shapes lying on the table */
+.lg-lay {
+  position: absolute;
+  display: block;
+  transform: rotateX(38deg);
+  background: url("/art/legends/table/tb_slot.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.6));
+}
+.lg-lay.them {
+  background-image: url("/art/legends/table/tb_slot_foe.webp");
+}
+.lg-lay.empty {
+  opacity: 0.8;
+}
+.lg-lay.field.empty {
+  opacity: 0.55;
+}
+.lg-lay.field.empty::after {
+  content: "FIELD";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: max(10px, calc(14 * var(--u)));
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffe2b0;
+}
+.lg-laid {
+  position: absolute;
+  inset: 7% 8.5%;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(5 * var(--u));
+  box-shadow:
+    0 0 calc(22 * var(--u)) rgba(255, 180, 80, 0.55),
+    inset 0 0 calc(26 * var(--u)) rgba(0, 0, 0, 0.9);
+  animation: lgt-lay 0.32s ease-out both;
+}
+@keyframes lgt-lay {
+  from {
+    opacity: 0;
+    translate: 0 calc(-22 * var(--u));
+  }
+}
+.lg-lay.them .lg-laid {
+  box-shadow:
+    0 0 calc(22 * var(--u)) rgba(150, 110, 255, 0.6),
+    inset 0 0 calc(26 * var(--u)) rgba(0, 0, 0, 0.9);
+}
+.lg-laid .lg-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+  filter: brightness(0.62);
+}
+.lg-laid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 24% at 50% 68%, rgba(255, 206, 120, 0.75), transparent 72%),
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(5, 4, 14, 0.75));
+}
+.lg-lay.them .lg-laid::after {
+  background:
+    radial-gradient(ellipse 58% 24% at 50% 68%, rgba(176, 140, 255, 0.8), transparent 72%),
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(5, 4, 14, 0.75));
+}
+.lg-lay.field .lg-laid .lg-art {
+  filter: none;
+}
+.lg-lay.field .lg-laid::after {
+  content: none;
+}
+.lg-laid.held {
+  filter: grayscale(0.7) brightness(0.7);
+}
+.lg-lay.deck {
+  background: none;
+}
+.lg-back {
+  display: block;
+  background: center / 100% 100% no-repeat;
+  border-radius: calc(5 * var(--u));
+}
+.lg-lay.deck .lg-back {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 calc(4 * var(--u)) 0 #2a1d0c) drop-shadow(0 calc(5 * var(--u)) 0 #120d06)
+    drop-shadow(0 calc(4 * var(--u)) 0 #2a1d0c);
+}
+.lg-lay.deck .lg-back.thin {
+  filter: drop-shadow(0 calc(3 * var(--u)) 0 #2a1d0c);
+}
+.lg-back.opp {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.6));
+}
+.lg-deck-n {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0 0.6em;
+  font-size: max(10px, calc(14 * var(--u)));
+  font-weight: 900;
+  line-height: 1.5;
+  color: #ffe9c0;
+  background: rgba(8, 7, 20, 0.9);
+  border: 1px solid var(--you);
+  border-radius: 99px;
+}
+.lg-deck-n.them {
+  color: #e6dcff;
+  border-color: var(--foe);
+}
+/* ---------- arrows: who strikes whom, and the one that follows the pointer */
+.lg-lanes {
+  z-index: 23;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lg-lanes path {
+  fill: #ff6a3a;
+  stroke: #ffd9b0;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 80, 40, 0.85));
+  animation: lgt-arrow 0.28s ease-out both;
+}
+.lg-lanes path.open {
+  fill-opacity: 0.5;
+  stroke-opacity: 0.5;
+}
+.lg-lanes path.blocked {
+  fill: #7fc8ff;
+  stroke: #f0faff;
+  filter: drop-shadow(0 0 calc(7 * var(--u)) rgba(80, 170, 255, 0.85));
+}
+.lg-aim {
+  z-index: 48;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lg-aim path {
+  fill: #5fd8ff;
+  stroke: #f2fdff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 calc(9 * var(--u)) rgba(70, 200, 255, 0.9));
+}
+.lg-aim path.lock {
+  fill: #ffe08a;
+  stroke: #fff;
+  filter: drop-shadow(0 0 calc(14 * var(--u)) rgba(255, 200, 90, 1));
+}
+.lg-aim.strike path {
+  fill: #ff6a3a;
+  stroke: #ffe2cc;
+  filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 80, 40, 0.95));
+}
+.lg-aim.guard path {
+  fill: #7fb8ff;
+}
+@keyframes lgt-arrow {
+  from {
+    opacity: 0;
+  }
+}
+/* ---------- what you can touch on the board */
+.lg-unit,
+.lg-slot,
+.lg-field-btn,
+.lg-held-slot {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  cursor: pointer;
+  touch-action: none;
+}
+.lg-duel .lg-unit {
+  color: #ffe2a0;
+}
+.lg-unit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border: calc(3 * var(--u)) solid currentColor;
+  border-radius: calc(12 * var(--u));
+  box-shadow:
+    0 0 calc(16 * var(--u)) currentColor,
+    inset 0 0 calc(7 * var(--u)) currentColor;
+  transition: opacity 0.14s;
+}
+.lg-unit:hover::before,
+.lg-unit:focus-visible::before {
+  opacity: 0.55;
+}
+.lg-duel .lg-unit:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.lg-unit:focus-visible::before {
+  opacity: 1;
+}
+.lg-unit.targetable::before {
+  opacity: 0.85;
+  animation: lg-pulse 1.1s ease-in-out infinite;
+}
+.lg-unit.targetable:hover::before {
+  animation: none;
+  opacity: 1;
+}
+.lg-unit.targeted::before,
+.lg-unit.attacker::before,
+.lg-unit.blocker::before {
+  opacity: 1;
+  animation: none;
+}
+.lg-duel .lg-unit.them.targetable {
+  color: #ff8a6a;
+}
+.lg-duel .lg-unit.you.targetable {
+  color: #7fe6ff;
+}
+.lg-duel .lg-unit.attacker {
+  color: #ff7a4a;
+}
+.lg-duel .lg-unit.blocker {
+  color: #8fd0ff;
+}
+.lg-duel .lg-unit.targeted {
+  color: #ffe08a;
+}
+.lg-unit.attacker::after,
+.lg-unit.blocker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  translate: -50% -72%;
+  background: url("/art/legends/table/tb_attack.webp") center / contain no-repeat;
+}
+.lg-unit.blocker::after {
+  background-image: url("/art/legends/b53/ac_block.webp");
+}
+.lg-slot {
+  background: radial-gradient(ellipse at 50% 55%, rgba(110, 230, 255, 0.34), rgba(110, 230, 255, 0.06) 70%);
+  border: calc(3 * var(--u)) solid #7fe6ff;
+  box-shadow:
+    0 0 calc(18 * var(--u)) rgba(90, 210, 255, 0.8),
+    inset 0 0 calc(16 * var(--u)) rgba(90, 210, 255, 0.5);
+  animation: lg-pulse 1.2s ease-in-out infinite;
+}
+.lg-slot span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-weight: 900;
+  font-size: calc(40 * var(--u));
+  color: #dcf9ff;
+  text-shadow: 0 0 calc(10 * var(--u)) #2ab8ff;
+}
+.lg-slot.on,
+.lg-slot.near,
+.lg-slot:hover,
+.lg-slot:focus-visible {
+  animation: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(255, 220, 130, 0.6), rgba(255, 200, 100, 0.14) 72%);
+  border-color: #ffe9b0;
+  box-shadow:
+    0 0 calc(28 * var(--u)) rgba(255, 200, 100, 0.95),
+    inset 0 0 calc(20 * var(--u)) rgba(255, 210, 120, 0.7);
+}
+.lg-slot.on span,
+.lg-slot.near span {
+  color: #fff6dc;
+  text-shadow: 0 0 calc(10 * var(--u)) #ffb030;
+}
+.lg-field-btn span,
+.lg-held-slot span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-10 * var(--u));
+  translate: -50% 0;
+  max-width: calc(118 * var(--u));
+  padding: 0 0.6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: max(10px, calc(11 * var(--u)));
+  font-weight: 800;
+  white-space: nowrap;
+  color: #ffe9c0;
+  background: rgba(8, 7, 20, 0.92);
+  border: 1px solid #c99a52;
+  border-radius: 99px;
+}
+.lg-stage.fight .lg-lanes {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.lg-stage.fight .lg-unit::before,
+.lg-stage.fight .lg-unit::after {
+  opacity: 0;
+}
+/* attack, health and states on the card's lower edge; the scene moves them with the card and hides them while it is away */
+.lg-u > .lg-badge,
+.lg-u > .lg-tag {
+  transform: translate(calc(var(--mx, 0) * var(--u)), calc(var(--my, 0) * var(--u)));
+  transition: opacity 0.16s;
+}
+.lg-u.away > .lg-badge,
+.lg-u.away > .lg-tag {
+  opacity: 0;
+  transition: none;
+}
+.lg-badge {
+  z-index: 25;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.lg-badge > b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: max(19px, calc(34 * var(--u)));
+  height: max(19px, calc(34 * var(--u)));
+  font-size: max(12px, calc(21 * var(--u)));
+  font-weight: 900;
+  line-height: 1;
+  border-radius: 50%;
+  border: calc(2.5 * var(--u)) solid #ffe2a0;
+  box-shadow:
+    0 calc(2 * var(--u)) calc(7 * var(--u)) rgba(0, 0, 0, 0.85),
+    inset 0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(255, 255, 255, 0.4);
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+.lg-badge .lg-atk {
+  background: radial-gradient(circle at 40% 30%, #ffb45a, #c25a0c 60%, #7a2f04);
+}
+.lg-badge .lg-hp {
+  background: radial-gradient(circle at 40% 30%, #ff7a7a, #b81626 60%, #6a0814);
+}
+.lg-badge .lg-hp.hurt {
+  color: #ffe45a;
+}
+.lg-badge .lg-hp.hurt > span {
+  animation: lgt-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.lg-marks.many {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  flex-wrap: wrap-reverse;
+}
+.lg-marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+}
+.lg-marks i {
+  display: inline-flex;
+  align-items: center;
+  font-style: normal;
+  font-weight: 900;
+  color: #fff;
+}
+.lg-marks i .lg-ic {
+  width: calc(19 * var(--u));
+  height: calc(19 * var(--u));
+  min-width: 11px;
+  min-height: 11px;
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000);
+}
+.lg-marks i b {
+  font-size: max(10px, calc(11 * var(--u)));
+  text-shadow:
+    0 1px 2px #000,
+    0 0 2px #000;
+}
+.lg-tag {
+  position: absolute;
+  z-index: 24;
+  pointer-events: none;
+  border-radius: calc(9 * var(--u));
+}
+.lg-tag em {
+  position: absolute;
+  right: calc(-5 * var(--u));
+  bottom: calc(43 * var(--u));
+  padding: 0 0.3em;
+  font-style: normal;
+  font-weight: 900;
+  font-size: max(12px, calc(23 * var(--u)));
+  line-height: 1.15;
+  color: #fff;
+  background: linear-gradient(180deg, #ff5a3c, #a5120c);
+  border: calc(2 * var(--u)) solid #ffd9c4;
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) calc(9 * var(--u)) rgba(0, 0, 0, 0.8);
+  animation: lgt-fore 0.22s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.lg-tag.safe em {
+  background: linear-gradient(180deg, #7fa8d8, #2c4a78);
+  border-color: #dcecff;
+}
+@keyframes lgt-fore {
+  from {
+    scale: 0;
+  }
+}
+.lg-tag.falls {
+  background: radial-gradient(ellipse at 50% 42%, rgba(90, 6, 4, 0.12), rgba(60, 0, 0, 0.55));
+  box-shadow:
+    0 0 calc(18 * var(--u)) rgba(255, 40, 20, 0.8),
+    inset 0 0 calc(16 * var(--u)) rgba(255, 40, 20, 0.5);
+}
+.lg-tag.falls img {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 62%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 0 calc(8 * var(--u)) rgba(255, 60, 30, 0.9)) drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) #000);
+  animation: lgt-doom 1.1s ease-in-out infinite alternate;
+}
+@keyframes lgt-doom {
+  from {
+    scale: 0.94;
+  }
+  to {
+    scale: 1.06;
+  }
+}
+.calm .lg-tag.falls img {
+  animation: none;
+}
+/* while a fight is being weighed, the health badge already shows what would be left */
+.lg-badge .lg-hp.will > span {
+  display: none;
+}
+.lg-badge .lg-hp.will::before {
+  content: attr(data-after);
+}
+.lg-badge .lg-hp.will {
+  color: #ffe45a;
+  border-color: #ff6a4a;
+  animation: lgt-will 0.7s ease-in-out infinite alternate;
+}
+@keyframes lgt-will {
+  to {
+    box-shadow:
+      0 0 calc(14 * var(--u)) #ff5a3a,
+      inset 0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(255, 255, 255, 0.4);
+  }
+}
+.calm .lg-hp.will {
+  animation: none;
+}

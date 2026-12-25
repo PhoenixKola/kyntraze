@@ -10,7 +10,11 @@ import '../src/ui/fonts.css';
 import '../src/ui/tokens.css';
 import '../src/ui/themes.css';
 import '../src/app/ui.css';
-import '../src/nexus/ui/nexus63.css';
+import '../src/nexus/ui/css/shared.css';
+import '../src/nexus/ui/css/avatar.css';
+import '../src/nexus/ui/css/city.css';
+import '../src/nexus/ui/css/launch.css';
+import '../src/nexus/ui/css/world-map.css';
 
 const n = Math.max(PRODUCTION.length, Math.min(24, Number(new URLSearchParams(location.search).get('n')) || 5));
 const fixtures = crowd(n - PRODUCTION.length).map((c, i) => ({

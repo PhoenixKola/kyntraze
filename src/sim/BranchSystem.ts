@@ -1,7 +1,8 @@
 /** B22 Ascension Protocol: the authoritative effects of the 24 ability branches and the 12 legendary recipes. Everything is built from five bounded primitives (area, cone, line, chain, zone) so caps, boss limits and anti-recursion are enforced in ONE place. Effects fire from real events: a cast starting, or a real hit logged by CombatSystem. Nothing here is a renderer effect. */
+import { densestOrbTarget, emit } from './heroCast';
 import type { KillSrc } from './B22Hooks';
 import type { Enemy, GameState } from './GameState';
-import { damageEnemy } from './CombatSystem';
+import { damageEnemy } from './damage';
 import { masteryCast } from './mastery/hooks';
 import { slideMove } from './CollisionSystem';
 import { isBoss } from '../content/enemies';
@@ -10,11 +11,9 @@ import { EV } from '../content/astraKit';
 import { REN, SORA } from '../content/heroKits';
 import { REN_Q } from '../content/renCombat';
 import { b22Emit, bump, type ScheduledFx, type Zone } from '../b22/state';
-import type { BranchId, Slot } from '../b22/branches';
-import { BRANCH_BY_ID, BRANCH_RULES, branchesFor } from '../b22/branches';
+import { type BranchId, type Slot, BRANCH_BY_ID, BRANCH_RULES, branchesFor } from '../b22/branches';
 import { eligibleLegendaries, type LegendaryId } from '../b22/legendary';
 import { normalize } from '../core/Math';
-import { emit } from './HeroSystem';
 
 const alive = (e: Enemy) => e.hp > 0;
 const FX_CAP = 40,
@@ -519,9 +518,9 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     b = s.b22,
     h = s.hx.act;
   switch (kind) {
+    // biome-ignore lint/suspicious/noFallthroughSwitchClause: only the converging final fist of Crimson Catastrophe seeds the Bloodstar branches
     case 'ren_r_hit':
-      if (!((n ?? 0) & 32)) break; // B26: only the converging final fist of Crimson Catastrophe seeds the Bloodstar-family branches
-    // falls through
+      if (!((n ?? 0) & 32)) break;
     case 'bloodstar_slam': {
       if (has(s, 'red_comet_rain')) {
         const c = s.enemies
@@ -829,9 +828,9 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     case EV.horizon_collapse:
       if (((n ?? 0) & 15) === 2) maxN(b, 'astra.throne', ((n ?? 0) >> 4) & 63);
       break;
+    // biome-ignore lint/suspicious/noFallthroughSwitchClause: the uppercut finisher is the relay trigger
     case 'ren_auto':
-      if (!((n ?? 0) & 32)) break; // B26: the uppercut finisher is the relay trigger
-    // falls through
+      if (!((n ?? 0) & 32)) break;
     case 'auto_finisher': {
       if (legend(s, 'crimson_relay') && s.hero === 'ren' && s.time - (b.legendCd.crimson_relay ?? -9) > 4) {
         const struck = new Set(b.hits.map(h2 => h2.id));
@@ -852,22 +851,6 @@ export function onAbilityEvent(s: GameState, kind: string, x: number, y: number,
     default:
       break;
   }
-}
-/** The orb target with the most living foes around it: a precision blast goes where it matters, not at the average of the orbs. */
-export function densestOrbTarget(s: GameState): { cx: number; cy: number } {
-  const o = s.hx.orbs;
-  let best = { cx: o[0].tx, cy: o[0].ty },
-    bn = -1;
-  const R = s.hx.orbRadius * 1.3 || 120;
-  for (const q2 of o) {
-    let n = 0;
-    for (const e of s.enemies) if (e.hp > 0 && (e.x - q2.tx) ** 2 + (e.y - q2.ty) ** 2 <= (R + e.radius) ** 2) n++;
-    if (n > bn) {
-      bn = n;
-      best = { cx: q2.tx, cy: q2.ty };
-    }
-  }
-  return best;
 }
 const maxN = (b: GameState['b22'], key: string, v: number) => {
   if (v > (b.m[key] ?? 0)) b.m[key] = v;

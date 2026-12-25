@@ -1,3 +1,4 @@
+import { systemReducedMotion } from '../../core/format';
 import { legendArt } from '../../b22/artIcons';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { OfferCard, OwnedUpgrade } from '../../bridge/UiSnapshot';
@@ -30,6 +31,7 @@ function Card({ c, i, onChoose, hint }: { c: OfferCard; i: number; onChoose: (id
     catName = c.catName ?? cat.name;
   return (
     <button
+      type="button"
       className={`lu-card rarity-${c.rarity}`}
       onClick={() => onChoose(c.id)}
       data-testid={`upgrade-${c.id}`}
@@ -111,7 +113,7 @@ export function LevelUpScreen({
       // play the exit first, then hand the choice to the game (one choice only)
       if (pick) return;
       setPick(id);
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const reduce = systemReducedMotion();
       timer.current = window.setTimeout(() => choose(id), reduce ? 0 : EXIT_MS);
     },
     [pick, choose],
@@ -162,6 +164,7 @@ export function LevelUpScreen({
               <Card c={c} i={i} onChoose={onChoose} hint={hint?.(c.slot) ?? null} />
               {banishes > 0 && (
                 <button
+                  type="button"
                   className="lu-ban"
                   onClick={() => onBanish?.(c.id)}
                   data-testid={`lv-banish-${i}`}
@@ -178,7 +181,7 @@ export function LevelUpScreen({
           ))}
           {legend && (
             <div className="lu-slot" style={{ '--i': cards.length } as CSSProperties}>
-              <button className="lu-card legend" onClick={() => onLegend?.(legend.id)} data-testid={`legend-${legend.id}`}>
+              <button type="button" className="lu-card legend" onClick={() => onLegend?.(legend.id)} data-testid={`legend-${legend.id}`}>
                 <span className="lu-art" aria-hidden="true" />
                 <span className="lu-pic" aria-hidden="true">
                   <img src={`${ASSET_BASE}art/b22/${legendArt(legend.id)}.png`} alt="" draggable={false} />
@@ -198,7 +201,7 @@ export function LevelUpScreen({
           {hasTools && (
             <div className="lu-tools" data-testid="lv-tools">
               {rerolls > 0 && (
-                <button className="lu-re" onClick={() => onReroll?.()} data-testid="lv-reroll">
+                <button type="button" className="lu-re" onClick={() => onReroll?.()} data-testid="lv-reroll">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 5V2L7 6l5 4V7a5 5 0 11-5 5H5a7 7 0 107-7z" fill="currentColor" />
                   </svg>

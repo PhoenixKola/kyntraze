@@ -65,33 +65,32 @@ ${apps.join('\n')}
 });
 `;
 const brief = `# ${name} - design brief (draft)\n\nID: \`${id}\`   Companion: \`${comp}\`   Transformations: ${nForms} (${tiers.join(' / ') || 'none'})\n\n## Identity\n- Role fantasy, lore, quote, palette (check contrast): TODO\n- Silhouette, hair, clothing, weapon/power motif, posture, motion style per form (must be distinct, never a recolor): TODO\n\n## Art (genuine ImageGen via scripts/gen-image.py, then the pose pipeline)\n- Turnaround + key poses, four directions, Idle/Run per form, portraits, crest, cards, creature art: TODO\n- Companion appearances per form + fusion layers (wrap/crest/flare): TODO\n- Provenance recorded in the art folder PROVENANCE.md: TODO\n`;
-const checklist =
-  JSON.stringify(
-    {
-      character: id,
-      standard: 'base + normal ascension + epic ascension + one companion + a distinct Overdrive/fusion',
-      declaredTransformations: nForms,
-      automated: [
-        'catalog validation (npm run characters:check)',
-        'asset files and manifests exist (verifyAssets)',
-        'every mode adapter registered',
-        'legacy compatibility map entries',
-        'fingerprint changed and handler versions bumped',
-        'save compatibility tests',
-        'online registry agreement',
-      ],
-      humanReviewed: [
-        'original silhouette per form',
-        'final form exceptional with VFX off',
-        'companion personality and motion',
-        'balance and playtest in all six games',
-        'responsive UI screenshots',
-        'normal-speed animation review',
-      ],
-    },
-    null,
-    2,
-  ) + '\n';
+const checklist = `${JSON.stringify(
+  {
+    character: id,
+    standard: 'base + normal ascension + epic ascension + one companion + a distinct Overdrive/fusion',
+    declaredTransformations: nForms,
+    automated: [
+      'catalog validation (npm run characters:check)',
+      'asset files and manifests exist (verifyAssets)',
+      'every mode adapter registered',
+      'legacy compatibility map entries',
+      'fingerprint changed and handler versions bumped',
+      'save compatibility tests',
+      'online registry agreement',
+    ],
+    humanReviewed: [
+      'original silhouette per form',
+      'final form exceptional with VFX off',
+      'companion personality and motion',
+      'balance and playtest in all six games',
+      'responsive UI screenshots',
+      'normal-speed animation review',
+    ],
+  },
+  null,
+  2,
+)}\n`;
 const files = [
   [`src/characters/drafts/${id}.ts`, draft],
   [`art/characters/${id}/BRIEF.md`, brief],

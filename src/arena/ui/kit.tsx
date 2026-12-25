@@ -3,7 +3,7 @@ import { activeRegistry, portraitPath } from '../../characters/resolve';
 import { useId, useRef, useState } from 'react';
 import { ASSET_BASE } from '../../app/assetBase';
 import { FORMS, formArtUrl, formIdOf } from '../../presentation/forms/forms';
-import { type HeroId } from '../core/types';
+import type { HeroId } from '../core/types';
 import { characters } from '../../characters/catalog';
 export type { Settings } from '../save/save';
 

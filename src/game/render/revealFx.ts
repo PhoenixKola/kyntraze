@@ -7,7 +7,7 @@
  *  - an instant form change without a cinema (Flarebound, an unlocked shift) gets the commit burst alone; a return to base gets a short downward release
  *    in the old form's colours; an interrupted cinema scatters its sparks.
  *  Bounded (one FxPool + one Graphics), Reduced Effects keeps only the shape of each beat. */
-import Phaser from 'phaser';
+import type Phaser from 'phaser';
 import { FxPool } from './fxPool';
 import { p03FxKey } from './flightFx';
 import { KX, ensureKaiTextures } from './kai/kaiTex';

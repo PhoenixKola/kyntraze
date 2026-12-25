@@ -1,7 +1,9 @@
 /** The Field Journal: an open book. Creatures, quests, secrets, the realms as painted maps, and the milestones pressed in as seals. */
 import { useState, type CSSProperties } from 'react';
 import { SPECIES, SPECIES_BY_ID } from '../content/species';
-import { MILESTONES, OPPONENTS, QUESTS, SECRETS, ZONE_BY_ID, ZONE_INFO, wildTable, type Quest } from '../content/campaign';
+import { ZONE_BY_ID, ZONE_INFO, wildTable } from '../content/campaign';
+import { MILESTONES, QUESTS, SECRETS, type Quest } from '../content/quests';
+import { OPPONENTS } from '../content/opponents';
 import { questProgress } from '../content/questRules';
 import { ITEM } from '../content/items';
 import { MOVE } from '../content/moves';

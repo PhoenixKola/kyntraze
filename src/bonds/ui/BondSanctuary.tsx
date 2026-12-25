@@ -1,4 +1,5 @@
 /** The Bond Sanctuary: inspect every companion, read the trials toward its next stage, choose which body it wears and which Bond Art it may use, and replay the growth ceremony. Used as the Celestial Sanctuary's shrine in the Living Nexus (`sanctuary`) and as a read-only shortcut from hero select and Rush setup (`readonly`). Growth is cosmetic; Bond Arts are an explicit, unranked Rush run rule. */
+import { cssHex } from '../../core/format';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { activeRegistry } from '../../characters/resolve';
 import { FAM_FORMS, famPalette } from '../../content/familiars';
@@ -20,6 +21,7 @@ import { FamSprite, U, type Pose } from './FamSprite';
 import { Ceremony } from './Ceremony';
 import { useBond } from './useBond';
 import './bonds.css';
+import './bonds-detail.css';
 import { properName } from '../../ui/text';
 import { useScrollMore } from '../../ui/useScrollMore';
 
@@ -34,7 +36,6 @@ const MODE_LABEL: Record<string, string> = {
   arena: 'Arena',
 };
 const formName = (h: { forms: readonly { name?: string }[] }, i: number) => h.forms[i]?.name ?? `Form ${i + 1}`;
-const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
 export function BondSanctuary({
   mode = 'sanctuary',
@@ -76,18 +77,19 @@ export function BondSanctuary({
   const poseT = useRef(0),
     forms = FAM_FORMS[def.hero] ?? 1,
     pal = famPalette(def.hero, form),
-    ac = hex(pal.accent),
+    ac = cssHex(pal.accent),
     arts = artsOfCompanion(id),
     unlockAll = bondKey() === BOND_UNLOCK_KEY,
     earns = bondEarnsHere(),
     ro = mode === 'readonly';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resets when another companion is picked, not when the profile changes
   useEffect(() => {
     setPv(effectiveLook(p, id));
     setForm(0);
     setPose('idle');
     setFuse(false);
     setNote('');
-  }, [sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sel]);
   const act = (po: Pose, line: string) => {
     setPose(po);
     setNote(line);
@@ -219,7 +221,7 @@ export function BondSanctuary({
                 className={on ? 'on' : ''}
                 onClick={() => setSel(i)}
                 data-testid={`bond-pick-${d.companion}`}
-                style={{ '--ac': hex(famPalette(d.hero, 0).accent) } as CSSProperties}
+                style={{ '--ac': cssHex(famPalette(d.hero, 0).accent) } as CSSProperties}
               >
                 <FamSprite companion={d.companion} hero={d.hero} stage={st} form={0} width={74} reduced />
                 <b>{d.stages[effectiveStage(p, d.companion) - 1].title}</b>

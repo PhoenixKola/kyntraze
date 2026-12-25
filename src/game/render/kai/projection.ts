@@ -6,7 +6,8 @@ import { CANNON, CARRY, DRAGON } from '../../../content/cometheart';
 import { CRUCIBLE, METEOR } from '../../../content/kaiKit';
 import { blocked } from '../../../sim/CollisionSystem';
 import { RIFT } from '../../../content/stillfire';
-import { beamLength, beamOrigin, cannonHalfWidth } from '../../../sim/AbilitySystem';
+import { cannonHalfWidth } from '../../../sim/AbilitySystem';
+import { beamLength, beamOrigin } from '../../../sim/bodyPoints';
 import { reversalReach } from '../../../sim/ApexSystem';
 
 /** A straight footprint from (ox, oy) along the unit (dx, dy): `len` long, `hw` half wide. `maxLen` is the unobstructed range, so `len < maxLen` means a wall cut it short. */

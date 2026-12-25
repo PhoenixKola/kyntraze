@@ -8,7 +8,7 @@ import { TRAIT, type TraitId } from '../content/synergy';
 import { cvArt } from './kit';
 import { Act, Slice, bg } from './Page';
 import { Face, ordinal } from './Standings';
-import type { Acc } from './MatchScreen';
+import type { Acc } from './match/shared';
 import type { OnlineNote } from '../save/save';
 export type { OnlineNote };
 

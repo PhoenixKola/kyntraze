@@ -1,38 +1,20 @@
 import { test, expect, type Browser } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { connect } from 'node:net';
+import { startGameServer, type GameServer } from './gameServer';
 import { join } from 'node:path';
 import { shotDir, report } from './td-run';
 
 /* Pass D6: a small real-server flow on a local game server this spec starts on its own port (never the hosted one). Kai hosts a classic room, Ren joins
    with the code, both ready up and play; Kai flies and casts through real keys while Ren's client renders him. A raw protocol-6 hello is refused with "version". */
-const TAG = process.env.TD_TAG ?? 'wip',
-  PORT = 2596,
-  WS = `ws://127.0.0.1:${PORT}`;
-let srv: ChildProcess | undefined;
+const TAG = process.env.TD_TAG ?? 'wip';
+let PORT = 0,
+  server: GameServer | null = null;
 test.beforeAll(async () => {
-  const busy = await new Promise<boolean>(res => {
-    const t = connect(PORT, '127.0.0.1');
-    t.once('connect', () => {
-      t.destroy();
-      res(true);
-    });
-    t.once('error', () => res(false));
-  });
-  if (busy) throw new Error(`port ${PORT} is already in use`);
-  srv = spawn(process.execPath, ['node_modules/vite-node/dist/cli.mjs', 'src/server/main.ts'], {
-    env: { ...process.env, PORT: String(PORT) },
-  });
-  await new Promise<void>(res => {
-    srv!.stdout?.on('data', d => {
-      if (String(d).includes('listening')) res();
-    });
-    setTimeout(res, 25_000);
-  });
+  test.setTimeout(120_000);
+  server = await startGameServer();
+  PORT = server.port;
 });
-test.afterAll(() => {
-  srv?.kill();
-});
+test.afterAll(() => server?.stop());
+const WS = () => `ws://127.0.0.1:${PORT}`;
 async function client(browser: Browser, hero: 'kai' | 'ren', errs: string[]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }),
     page = await ctx.newPage();
@@ -46,7 +28,7 @@ async function client(browser: Browser, hero: 'kai' | 'ren', errs: string[]) {
   await expect(page.getByTestId('online-lobby')).toBeVisible();
   await page.getByText('Advanced: server').click();
   await page.getByRole('button', { name: 'Use a custom server' }).click();
-  await page.getByTestId('server-url').fill(WS);
+  await page.getByTestId('server-url').fill(WS());
   await page.getByTestId('connect').click();
   return page;
 }
@@ -99,7 +81,7 @@ test('online: Kai hosts, Ren joins, both play on one local server; an old protoc
         };
         setTimeout(() => res('timeout'), 8000);
       }),
-    WS,
+    WS(),
   );
   report(`online-${TAG}.json`, { code, refused, errs });
   expect(refused).toBe('version');

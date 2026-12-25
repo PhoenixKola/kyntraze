@@ -1,0 +1,771 @@
+/* small and narrow screens */
+@media (max-width: 1100px), (max-height: 560px) {
+  .am-head {
+    gap: 0.4em 1em;
+    padding-block: 0.7em 0.6em;
+  }
+  .am-ttl h1 {
+    font-size: 1.9em;
+  }
+  .am-body {
+    padding-bottom: 0.9em;
+  }
+  .am-logo h1 {
+    font-size: 5em;
+  }
+  .am-logo p {
+    font-size: 1.1em;
+  }
+  .am-gates .play b {
+    font-size: 2.3em;
+  }
+  .am-gates b {
+    font-size: 1.35em;
+  }
+  .am-gates button {
+    padding-inline: 1.1em 2.4em;
+  }
+  .am-gates {
+    padding-bottom: 1em;
+  }
+  .am-cup.intro {
+    grid-template-columns: 32em minmax(0, 1fr);
+  }
+  .am-enter {
+    gap: 0.55em;
+    padding-bottom: 0.8em;
+  }
+  .am-enter h2 {
+    font-size: 2.2em;
+  }
+  .am-enter .am-go {
+    margin-top: 0.2em;
+    min-height: 2.8em;
+  }
+  .am-facts {
+    gap: 0.25em;
+  }
+  .am-pick.tall small {
+    display: none;
+  }
+  .am-pick.tall button {
+    padding-block: 0.5em;
+  }
+  .am-ath b {
+    font-size: 1.5em;
+  }
+  .am-setup .am-body {
+    gap: 1em;
+  }
+  .am-squad .am-fig.lead {
+    bottom: 3.5em;
+    height: calc(100% - 3em);
+  }
+  .am-plan .rows {
+    padding: 0.6em 0.9em 0.5em;
+  }
+  .am-plan .am-pick.tall b {
+    font-size: 1.1em;
+  }
+  .am-plan footer {
+    padding: 0.5em 0.9em;
+  }
+  .am-plan footer :is(p, i) {
+    display: none;
+  }
+  .am-plan .am-go {
+    width: 100%;
+    min-height: 2.6em;
+  }
+  .am-plan .ar-toggle small {
+    display: none;
+  }
+  .am-heroes .am-body {
+    gap: 1em;
+  }
+  .am-star h2 {
+    font-size: 3.6em;
+  }
+  .am-star {
+    gap: 0.5em;
+  }
+  .am-star .who p {
+    font-size: 1em;
+  }
+  .am-forms button {
+    min-height: 3em;
+    padding-inline: 1.1em 0.9em;
+  }
+  .am-kit {
+    gap: 0.6em;
+  }
+  .am-kit .lead {
+    display: none;
+  }
+  .am-kit .ar-bars {
+    width: 12em;
+  }
+  .am-kit li em {
+    font-size: 0.95em;
+    line-height: 1.2;
+  }
+  .am-plan .terms .am-pick button {
+    padding-inline: 0.6em;
+  }
+  .am-kit .row {
+    grid-template-columns: 13em 1fr;
+    gap: 1em;
+  }
+  .am-kit .row p span {
+    display: none;
+  }
+  .am-kit li {
+    grid-template-columns: 3.6em minmax(0, 1fr);
+    gap: 0.8em;
+    padding-block: 0.3em;
+  }
+  .am-kit li b {
+    font-size: 1.2em;
+  }
+  .am-kit .now {
+    min-height: 4em;
+  }
+  .am-kit .now h3 {
+    font-size: 1.15em;
+  }
+  .am-kit .am-go {
+    min-height: 2.5em;
+  }
+  .am-tabs.faces button {
+    padding-inline: 0.4em 0.7em;
+    font-size: 1.05em;
+  }
+  .am-full {
+    gap: 0.5em;
+    padding-block: 0.6em 0.8em;
+  }
+  .am-full h1 {
+    font-size: 3.4em;
+  }
+  .am-full .line strong {
+    font-size: 2.6em;
+  }
+  .am-full .club {
+    padding-block: 0.1em;
+  }
+  .am-full .club b {
+    font-size: 1.15em;
+  }
+  .am-full .sheet {
+    gap: 0.8em;
+  }
+  .am-full .duel {
+    gap: 0.25em;
+  }
+  .am-full .duel b {
+    font-size: 1.1em;
+  }
+  .am-full .duel > div::after {
+    height: 0.4em;
+  }
+  .am-full td img {
+    width: 1.9em;
+    height: 1.9em;
+  }
+  .am-full td small {
+    display: none;
+  }
+  .am-full td strong {
+    font-size: 1.1em;
+  }
+  .am-full table {
+    border-spacing: 0 0.15em;
+  }
+  .am-full .am-go {
+    min-height: 2.5em;
+  }
+  .am-best > div {
+    padding: 0.4em 1em 0.5em;
+    bottom: 0.8em;
+  }
+  .am-best h2 {
+    font-size: 1.6em;
+  }
+  .am-best dl {
+    gap: 0.9em;
+    margin-top: 0.1em;
+  }
+  .am-best dd {
+    font-size: 1.3em;
+  }
+  .am-best .am-fig {
+    bottom: 3.5em;
+  }
+  .am-full .won i {
+    width: 2.2em;
+    height: 2.2em;
+  }
+  .am-full .won em {
+    display: none;
+  }
+  .am-road {
+    padding-bottom: 0.7em;
+  }
+  .am-road li {
+    padding-block: 0.3em;
+    gap: 0.5em;
+  }
+  .am-road .am-crest {
+    width: 2em;
+    height: 2em;
+  }
+  .am-cup.live .am-body {
+    gap: 1em;
+  }
+  .am-poster .club .am-crest {
+    width: 3em;
+    height: 3em;
+  }
+  .am-poster .club b {
+    font-size: 1.4em;
+  }
+  .am .vs {
+    font-size: 3.8em;
+  }
+  .am-poster footer {
+    padding: 0.3em 1em 0.7em;
+  }
+  .am-poster footer p {
+    display: none;
+  }
+  .am-league {
+    padding: 0.6em 0.8em;
+  }
+  .am-league h2 {
+    font-size: 1.3em;
+  }
+  .am-league table {
+    border-spacing: 0 0.15em;
+  }
+  .am-league :is(th, td) {
+    padding: 0.18em 0.35em;
+  }
+  .am-league td .am-crest {
+    width: 1.6em;
+    height: 1.6em;
+  }
+  .am-league p {
+    display: none;
+  }
+  .am-side {
+    gap: 0.6em;
+  }
+  .am-others {
+    padding: 0.5em 0.8em;
+  }
+  .am-ending {
+    gap: 0.55em;
+  }
+  .am-ending > h2 {
+    font-size: 3.6em;
+  }
+  .am-train .am-body {
+    grid-template-columns: 19em minmax(0, 1fr);
+    gap: 1em;
+  }
+  .am-coach h2 {
+    font-size: 2.7em;
+  }
+  .am-coach .ar-bars {
+    width: 12em;
+  }
+  .am-drills {
+    gap: 0.5em;
+  }
+  .am-drill > span {
+    padding: 0 0.8em 0.5em;
+  }
+  .am-drill b {
+    font-size: 1.2em;
+  }
+  .am-drill small {
+    display: none;
+  }
+  .am-board {
+    padding: 0.4em 0.6em 0.1em;
+  }
+  .am-drill > .am-medal {
+    width: 1.8em;
+    height: 1.8em;
+    right: 0.5em;
+    top: 0.4em;
+  }
+  .am-drillend h2 {
+    font-size: 3.6em;
+  }
+  .am-drillend section {
+    gap: 0.6em;
+  }
+  .am-medal.won {
+    width: 5em;
+    height: 5em;
+  }
+  .am-cabinet {
+    grid-template-columns: 12em minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1em;
+  }
+  .am-club .flag {
+    min-height: 5em;
+  }
+  .am-club .flag .am-crest {
+    width: 4em;
+    height: 4em;
+  }
+  .am-club h2 {
+    font-size: 1.5em;
+  }
+  .am-club .rate b {
+    font-size: 1.9em;
+  }
+  .am-shelves {
+    gap: 0.5em;
+  }
+  .shelf:is(.am *) {
+    padding: 0.4em 0.8em 0.45em;
+  }
+  .am-shelves h3 {
+    font-size: 1.05em;
+  }
+  .am-shelves .medals small {
+    display: none;
+  }
+  .am-shelves .medals ul {
+    margin-top: 0.25em;
+  }
+  .am-shelves .medals .am-medal {
+    width: 2.2em;
+    height: 2.2em;
+  }
+  .am-shelves .sums dd {
+    font-size: 1.5em;
+  }
+  .am-shelves .cups .am-medal {
+    width: 2.6em;
+    height: 2.6em;
+  }
+  .am-hist {
+    padding: 0.6em 0.8em;
+  }
+  .am-hist li em {
+    display: none;
+  }
+  .am-hist .kz-empty-ghosts {
+    display: none;
+  }
+  .am-miles {
+    grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
+    grid-auto-rows: auto;
+    gap: 0.5em;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .am-miles li {
+    grid-template-columns: 4.6em minmax(0, 1fr);
+    min-height: 5.6em;
+  }
+  .am-miles .prize .am-medal {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .am-miles b {
+    font-size: 1.2em;
+  }
+  .am-locker {
+    gap: 1em;
+  }
+  .am-rack {
+    gap: 0.7em;
+    padding-bottom: 0.8em;
+  }
+  .am-rack .am-pick button {
+    min-height: 2.7em;
+    padding-inline: 0.9em;
+  }
+  .am-rack .items {
+    gap: 0.5em;
+  }
+  .am-item {
+    min-height: 5.2em;
+  }
+  .am-item > i {
+    width: 4.4em;
+  }
+  .am-item > b {
+    padding-top: 0.7em;
+    font-size: 1.15em;
+  }
+  .am-rack .about {
+    min-height: 4.4em;
+  }
+  .am-rack .about h3 {
+    font-size: 1.5em;
+  }
+  .am-rack .about p {
+    font-size: 1em;
+  }
+  .am-stage .core {
+    width: 8.5em;
+    height: 8.5em;
+  }
+  .am-stage .trail {
+    right: 6.4em;
+    width: 17em;
+    height: 6em;
+  }
+  .am-stage .am-nameplate i {
+    width: 3.2em;
+    height: 3.2em;
+  }
+  .am-stage .am-nameplate b {
+    font-size: 1.2em;
+  }
+  .am-online .am-body {
+    gap: 0.7em;
+  }
+  .am-doors section {
+    padding: 1em 2.6em 1.1em 1.6em;
+    gap: 0.5em;
+  }
+  .am-doors .join {
+    padding-inline: 3em 1.4em;
+  }
+  .am-doors h2 {
+    font-size: 2em;
+  }
+  .am-doors p {
+    font-size: 1em;
+  }
+  .am-code .cells i {
+    font-size: 1.5em;
+  }
+  .am-dugout {
+    grid-template-columns: 20em minmax(0, 1fr) auto;
+    gap: 1em;
+    padding-block: 0.5em 0.6em;
+  }
+  .am-dugout .deal > b {
+    font-size: 1.3em;
+  }
+  .am-roomcode > b {
+    font-size: 1.6em;
+  }
+  .am-roomcode small {
+    display: none;
+  }
+  .am-team li b {
+    font-size: 1.1em;
+  }
+}
+@media (max-width: 760px) {
+  .am-ttl p {
+    display: none;
+  }
+  .am-gates {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+    height: 56vh;
+    gap: 0.3em 0.1em;
+  }
+  .am-gates .play {
+    grid-column: 1 / -1;
+    margin-right: 0;
+  }
+  .am-gates button {
+    padding: 0.5em 1.9em 0.6em 0.9em;
+    clip-path: polygon(1.2em 0, 100% 0, calc(100% - 1.2em) 100%, 0 100%);
+    margin-right: -0.9em;
+  }
+  .am-gates button:not(.play) small {
+    display: none;
+  }
+  .am-gates b {
+    font-size: 1.15em;
+  }
+  .am-logo h1 {
+    font-size: 3.4em;
+  }
+  .am-logo p {
+    display: none;
+  }
+  .am-cup.intro {
+    grid-template-columns: 25em minmax(0, 1fr);
+  }
+  .am-facts li {
+    grid-template-columns: 5em minmax(0, 1fr);
+    font-size: 0.94em;
+  }
+  .am-facts b {
+    font-size: 1.1em;
+  }
+  .am-ath small {
+    display: none;
+  }
+  .am-ath b {
+    font-size: 1.2em;
+  }
+  .am-road span {
+    display: none;
+  }
+  .am-road li {
+    justify-content: center;
+  }
+  .am-road strong {
+    margin: 0;
+  }
+  .am-league :is(th, td):nth-child(3) {
+    display: none;
+  }
+  .am-ending .am-road,
+  .am-ending > :is(small, p) {
+    display: none;
+  }
+  .am-ending {
+    gap: 0.4em;
+  }
+  .am-ending > h2 {
+    margin-top: 0;
+    font-size: 2.8em;
+  }
+  .am-ending .am-league {
+    padding: 0.3em 0.8em;
+  }
+  .am-ending .am-league :is(th, td) {
+    padding-block: 0.06em;
+  }
+  .am-ending .am-go {
+    min-height: 2.5em;
+  }
+  .am-cup.live .am-others {
+    display: none;
+  }
+  .am-cup.live .am-league {
+    grid-row: 1 / -1;
+  }
+  .am-pick.tall button {
+    padding-inline: 1em 0.6em;
+  }
+  .am-pick.tall b {
+    font-size: 1.1em;
+  }
+  .am-train .am-body {
+    grid-template-columns: 14em minmax(0, 1fr);
+  }
+  .am-train .am-faces b,
+  .am-coach .ar-bars {
+    display: none;
+  }
+  .am-drill b {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+  .am-tally {
+    display: none;
+  }
+  .am-drill > .am-medal {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .am-cabinet {
+    grid-template-columns: 9em minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 0.7em;
+  }
+  .am-shelves .roster b {
+    display: none;
+  }
+  .am-shelves .sums dt svg {
+    display: none;
+  }
+  .am-shelves .sums dt {
+    font-size: 0.9em;
+  }
+  .am-hist li {
+    grid-template-columns: 2.4em auto minmax(0, 1fr);
+    gap: 0.6em;
+  }
+  .am-hist li img {
+    width: 2.4em;
+    height: 2.4em;
+  }
+  .am-hist .am-pick button {
+    padding-inline: 0.7em;
+  }
+  .am-tabs button {
+    padding-inline: 0.9em;
+    font-size: 1.05em;
+  }
+  .am-rack .am-pick button {
+    padding-inline: 0.6em;
+  }
+  .am-rack .am-pick em,
+  .am-rack .fair {
+    display: none;
+  }
+  .am-item {
+    gap: 0.5em;
+    padding-right: 0.7em;
+    min-height: 4.4em;
+  }
+  .am-item > i {
+    width: 3em;
+  }
+  .am-item > b {
+    padding-top: 0;
+    font-size: 1em;
+  }
+  .am-item > u {
+    gap: 0;
+    font-size: 0;
+    top: 0.3rem;
+    right: 0.8rem;
+  }
+  .am-item.on > u {
+    display: none;
+  }
+  .am-setup .am-body {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .am-squad .who {
+    display: none;
+  }
+  .am-squad .am-faces b {
+    display: none;
+  }
+  .am-plan .am-pick.tall small {
+    display: none;
+  }
+  .am-plan .am-stads {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .am-plan .am-stads b {
+    font-size: 0.92em;
+  }
+  .am-heroes .am-tabs.faces span,
+  .am-star .who p,
+  .am-kit li em,
+  .am-kit .now {
+    display: none;
+  }
+  .am-star h2 {
+    font-size: 2.6em;
+  }
+  .am-forms {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+  }
+  .am-forms button {
+    min-height: 2.6em;
+  }
+  .am-forms b {
+    font-size: 1em;
+  }
+  .am-kit .row {
+    grid-template-columns: 11em 1fr;
+  }
+  .am-end {
+    grid-template-columns: 26% minmax(0, 1fr);
+  }
+  .am-best > div :is(p, dl, small) {
+    display: none;
+  }
+  .am-best h2 {
+    font-size: 1.2em;
+  }
+  .am-full {
+    padding-left: 0.4em;
+  }
+  .am-full h1 {
+    font-size: 2.2em;
+  }
+  .am-full .line strong {
+    font-size: 2em;
+  }
+  .am-full .club .am-crest {
+    width: 1.8em;
+    height: 1.8em;
+  }
+  .am-full .goals {
+    display: none;
+  }
+  .am-full :is(th, td):nth-child(5),
+  .am-full :is(th, td):nth-child(6) {
+    display: none;
+  }
+  .am-dugout {
+    grid-template-columns: 15em minmax(0, 1fr) auto;
+  }
+  .am-dugout .am-faces b {
+    display: none;
+  }
+  .am-dugout .deal span {
+    display: none;
+  }
+  .am-server small {
+    display: none;
+  }
+  .am-server input {
+    width: 13em;
+  }
+  .am-lobby .am-ttl {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .am-doors p {
+    font-size: 0.95em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .am *,
+  .am *::before,
+  .am *::after,
+  .am::before {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .am-podium u {
+    display: none;
+  }
+}
+.am:is([data-calm] *) :is(.am-bg, .rays, u) {
+  animation-play-state: paused;
+}
+@media (min-aspect-ratio: 2 / 1) and (min-width: 1101px) {
+  .am-kit {
+    gap: 0.6em;
+  }
+  .am-kit li {
+    padding-block: 0.15em;
+  }
+  .am-kit .now {
+    min-height: 3.6em;
+  }
+  .am-kit .am-go {
+    min-height: 2.8em;
+  }
+  .am-ending {
+    gap: 0.6em;
+  }
+  .am-ending > small {
+    display: none;
+  }
+  .am-ending > h2 {
+    margin-top: 0;
+    font-size: 4.2em;
+  }
+  .am-ending .am-league {
+    padding-block: 0.5em;
+  }
+  .am-ending .am-league :is(th, td) {
+    padding-block: 0.16em;
+  }
+}

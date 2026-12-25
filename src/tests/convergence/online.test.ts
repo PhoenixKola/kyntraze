@@ -195,7 +195,7 @@ describe('Convergence online: protocol parser', () => {
       '{"t":"hello","v":1,"name":"a","hash":"deadbeef","token":"short"}',
     ])
       expect(parseClient(bad), bad).toBeNull();
-    expect(parseClient('{"t":"x","pad":"' + 'a'.repeat(2000) + '"}')).toBeNull();
+    expect(parseClient(`{"t":"x","pad":"${'a'.repeat(2000)}"}`)).toBeNull();
     expect(parseClient('{"__proto__":{"t":"ping"},"t":"ping","n":1}')).toBeNull();
     const name = parseClient(JSON.stringify({ t: 'hello', v: 1, name: '<img src=x onerror=alert(1)>‮\u0007 Bob', hash: 'deadbeef' })) as {
       name: string;

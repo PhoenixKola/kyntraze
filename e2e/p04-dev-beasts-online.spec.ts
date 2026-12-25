@@ -1,34 +1,17 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { startGameServer, type GameServer } from './gameServer';
 import { p04RunDir, report } from './p04-run';
 /* P04 closeout M6: a Beasts friend duel between two real browsers on a local server (never the official one): connect, create a table,
    join by code, lock teams, ready, play every turn to the result on both seats, agree on the winner, then rematch. Evidence in bs-online/. */
-const PORT = Number(process.env.P04_BS_PORT ?? 2795);
-let server: ChildProcess | null = null;
+let PORT = 0,
+  server: GameServer | null = null;
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  server = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['vite-node', 'src/server/main.ts'], {
-    env: { ...process.env, PORT: String(PORT), KYNT_ARENA: '0' },
-    shell: process.platform === 'win32',
-    stdio: 'ignore',
-  });
-  for (let i = 0; i < 120; i++) {
-    try {
-      if ((await fetch(`http://127.0.0.1:${PORT}/health`)).ok) return;
-    } catch {
-      /* not yet */
-    }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('local server did not start');
+  server = await startGameServer({ KYNT_ARENA: '0' });
+  PORT = server.port;
 });
-test.afterAll(() => {
-  if (!server?.pid) return;
-  if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-  else server.kill();
-  server = null;
-});
+test.afterAll(() => server?.stop());
 
 const seat = async (browser: Browser, name: string, w: number, h: number, team: string[]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } }),
@@ -42,6 +25,7 @@ const seat = async (browser: Browser, name: string, w: number, h: number, team: 
       constructor(u: string | URL, p?: string | string[]) {
         super(u, p);
         list.push(this);
+        if (String(u).includes('/beasts') && Date.now() < ((window as unknown as { __downUntil?: number }).__downUntil ?? 0)) this.close();
       }
     } as typeof WebSocket;
   });
@@ -170,12 +154,14 @@ test('beasts online friend duel, two browsers, local server', async ({ browser }
         .catch(() => '0'),
     );
   const t0 = await turn(a.page);
-  await b.page.evaluate(() =>
-    (window as unknown as { __ws: WebSocket[] }).__ws
+  await b.page.evaluate(() => {
+    const w = window as unknown as { __ws: WebSocket[]; __downUntil: number };
+    w.__downUntil = Date.now() + 2500;
+    w.__ws
       .filter(s => s.url.includes('/beasts'))
       .at(-1)!
-      .close(),
-  );
+      .close();
+  });
   await b.page.waitForTimeout(400);
   await shot(b.page, 'b')('dropped');
   const states = async () =>

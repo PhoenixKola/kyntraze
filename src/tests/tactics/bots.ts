@@ -1,20 +1,10 @@
 /** Seeded battle policies for the Tactics tests and the balance report. They use only public queries and the real preview. */
 import { ABILITIES, HEROES, STATUSES } from '../../tactics/content';
-import {
-  abilitiesOf,
-  actorOf,
-  createBattle,
-  delayedDamage,
-  extraAbilities,
-  guardFactor,
-  needsTarget,
-  preview,
-  react,
-  submit,
-  whyNot,
-  whyNotForm,
-  type BattleOptions,
-} from '../../tactics/core/engine';
+import { createBattle, preview, react, submit } from '../../tactics/core/engine';
+import { guardFactor } from '../../tactics/core/turns';
+import { delayedDamage } from '../../tactics/core/effects';
+import { abilitiesOf, extraAbilities, needsTarget, whyNot, whyNotForm } from '../../tactics/core/options';
+import { actorOf, type BattleOptions } from '../../tactics/core/actors';
 import type { Actor, BattleState, Command, ReactionInput } from '../../tactics/core/types';
 
 export const STD: ReactionInput = { kind: 'standard', grade: 'standard' };

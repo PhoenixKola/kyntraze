@@ -65,9 +65,6 @@ export const B22_ART = [
     'sovpart_2',
   ].flatMap(k => Array.from({ length: 8 }, (_, i) => `${k}_f${i}`)),
   'fx_ult0',
-  'fx_ult1',
-  'fx_ult2',
-  'fx_ult3',
   ...Array.from({ length: 8 }, (_, i) => `relic_${i}`),
-  ...Array.from({ length: 4 }, (_, i) => `ult_${i}`),
+  'ult_0',
 ];

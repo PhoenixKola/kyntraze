@@ -22,6 +22,7 @@ export function Archives({ statuses, focus, onOpen, onRushVault, onRushLibrary, 
     [busy, setBusy] = useState<GameId | null>(null),
     [fail, setFail] = useState<{ game: GameId; text: string } | null>(null),
     [sel, setSel] = useState<GameId>(focus ?? 'rush');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: moves the focus in once and gives it back on closing
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>(`[data-testid="archives-open-${focus ?? 'rush'}"]`)?.focus({ preventScroll: true });
@@ -39,7 +40,7 @@ export function Archives({ statuses, focus, onOpen, onRushVault, onRushLibrary, 
         preventScroll: true,
       });
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const open = (g: GameId) => {
     if (busy) return;
     setBusy(g);

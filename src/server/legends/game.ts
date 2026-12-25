@@ -1,6 +1,7 @@
 /** The authoritative side of one online Legends duel: the deterministic engine, a server-owned clock, per-seat private views, and the rules for stale, duplicate and illegal intents. Transport-free so it can be driven (and tested) with an injected clock. */
 import { randomBytes, randomInt } from 'node:crypto';
-import { applyAction, createMatch, snap, type Record1 } from '../../legends/core/engine';
+import { applyAction, createMatch, type Record1 } from '../../legends/core/engine';
+import { snap } from '../../legends/core/context';
 import { CONTENT_VERSION } from '../../legends/content/cards';
 import { RULES, type Action, type Side, type State } from '../../legends/core/types';
 import { eventsFor, viewFor } from '../../legends/core/view';

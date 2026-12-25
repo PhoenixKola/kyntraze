@@ -1,14 +1,10 @@
 /** Hero abilities, familiars and fields. Presentation never decides outcomes: everything here changes only deterministic sim state. */
+import { T, hyp, unit } from './units';
+import { gain, hit } from './contact';
 import type { Match } from './sim';
 import { AB, HEROES, TUNE, formMods } from '../content/kits';
 import { AIM_RANGE, CORE_R, DT, FIELD, PLAYER_R, type FamS, type FieldS, type PlayerS } from './types';
 
-export const T = (s: number) => Math.max(1, Math.round(s / DT));
-const hyp = Math.hypot;
-export const unit = (x: number, y: number, fx = 1, fy = 0): [number, number] => {
-  const l = hyp(x, y);
-  return l > 1e-6 ? [x / l, y / l] : [fx, fy];
-};
 export const aimOf = (p: PlayerS): [number, number] => {
   const i = p.inp;
   if (hyp(i.ax, i.ay) > 0.01) return unit(i.ax, i.ay);
@@ -97,7 +93,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
           reach = PLAYER_R + CORE_R + AB.celestial_arc.reach,
           side = p.inp.mx * -ay + p.inp.my * ax >= 0 ? 1 : -1;
         if (d <= reach && (dx * ax + dy * ay) / Math.max(d, 1) > -0.2) {
-          m.hit(p, ax, ay, AB.celestial_arc.power * mods(p).strike, 3);
+          hit(m, p, ax, ay, AB.celestial_arc.power * mods(p).strike, 3);
           m.core.curve = T(AB.celestial_arc.curveT);
           m.core.curveX = -ay * side * AB.celestial_arc.curve;
           m.core.curveY = ax * side * AB.celestial_arc.curve;
@@ -314,7 +310,7 @@ export function cast(m: Match, p: PlayerS, slot: 0 | 1 | 2): boolean {
   if (slot === 2) p.sigCd = cd;
   else p.abCd[slot] = cd;
   m.emit({ t: 'ability', p: p.idx, slot, kind: def.id });
-  m.gain(p, 1.5, 'cast');
+  gain(p, 1.5);
   return true;
 }
 

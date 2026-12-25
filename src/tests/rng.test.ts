@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { SeededRng, parseSeed } from '../core/SeededRng';
+import { Rng, parseSeed } from '../core/random';
 describe('seeded random', () => {
   it('replays identical sequences from the same seed', () => {
-    const a = new SeededRng(123),
-      b = new SeededRng(123);
+    const a = new Rng(123),
+      b = new Rng(123);
     expect(Array.from({ length: 20 }, () => a.next())).toEqual(Array.from({ length: 20 }, () => b.next()));
   });
   it('replays string seed hashes', () => {
@@ -11,7 +11,7 @@ describe('seeded random', () => {
     expect(parseSeed('test')).not.toBe(parseSeed('other'));
   });
   it('never returns a random value outside [0,1)', () => {
-    const r = new SeededRng(77);
+    const r = new Rng(77);
     for (let i = 0; i < 500; i++) {
       const n = r.next();
       expect(n).toBeGreaterThanOrEqual(0);

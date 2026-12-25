@@ -7,7 +7,7 @@ import { shotDir, report } from './td-run';
    and the ordinary Dragonbreaker at the same scale for comparison. TD_TAG names the folder; TD_REDUCED=1 captures with Reduced Effects. */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 type Q = { __KYNT_QA__: { spawn: (k: string, dx?: number, dy?: number) => void; heroScreen: () => { x: number; y: number } } };
 async function boot(page: Page) {
   await page.goto('/?qa=1&unlock=all&seed=22&arena=gloam');

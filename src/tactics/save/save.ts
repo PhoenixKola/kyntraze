@@ -1,13 +1,15 @@
 /** Fracture Tactics save: its own versioned key, never the Rush save (`kyntraze-b00-v1`). Version 2 added the progression profile and version 3 the campaign; version 1 (B38 to B41) and version 2 (B42) saves are migrated on load. Validates on load, keeps a backup generation, verifies every write by reading it back, and recovers from corruption instead of crashing. QA runs use a different key. */
-import { browserKV as sharedKV, profileKey } from '../../core/profileStore';
-import { normalizeParty } from '../core/engine';
+import { STORES, profileKey, type KV } from '../../core/profileStore';
+import { saveSlot } from '../../core/saveSlot';
+export { browserKV, type KV } from '../../core/profileStore';
+import { normalizeParty } from '../core/actors';
 import { DEFAULT_SETTINGS, type TacticsSettings } from '../presentation/BattleController';
 import { blankProfile, sanitiseProfile, type Profile } from '../progression/profile';
 import { sanitiseCampaign, type CampaignState } from '../campaign/state';
 export const SAVE_VERSION = 3;
-export const SAVE_KEY = 'kyntraze-tactics-v1',
-  QA_KEY = 'kyntraze-tactics-v1-qa',
-  UNLOCK_ALL_KEY = 'kyntraze-tactics-v1-unlockall';
+export const SAVE_KEY = STORES.tactics.normal,
+  QA_KEY = STORES.tactics.qa,
+  UNLOCK_ALL_KEY = STORES.tactics.unlockall;
 export interface Record1 {
   wins: number;
   losses: number;
@@ -33,11 +35,6 @@ export interface TacticsSave {
   session: Session | null;
   profile: Profile;
   campaign: CampaignState | null;
-}
-export interface KV {
-  getItem(k: string): string | null;
-  setItem(k: string, v: string): void;
-  removeItem(k: string): void;
 }
 export const blankSave = (): TacticsSave => ({
   v: SAVE_VERSION,
@@ -104,57 +101,13 @@ export interface Loaded {
   save: TacticsSave;
   recovered: 'none' | 'backup' | 'fresh';
 }
+const slot = saveSlot<TacticsSave>({ parse: text => validate(JSON.parse(text)) });
 export function loadSave(kv: KV, key = SAVE_KEY): Loaded {
-  /** unreadable or newer data is kept aside before the next write can replace it */ const aside = (k: string, t: string) => {
-    try {
-      kv.setItem(`${k}.quarantine`, t);
-    } catch {
-      /* storage full or blocked */
-    }
-    return null;
-  };
-  const read = (k: string): TacticsSave | null => {
-    const t = kv.getItem(k);
-    if (!t) return null;
-    try {
-      return validate(JSON.parse(t)) ?? aside(k, t);
-    } catch {
-      return aside(k, t);
-    }
-  };
-  const main = read(key);
-  if (main) return { save: main, recovered: 'none' };
-  const hadAny = kv.getItem(key) !== null || kv.getItem(`${key}.bak`) !== null;
-  const bak = read(`${key}.bak`);
-  if (bak) return { save: bak, recovered: 'backup' };
-  return { save: blankSave(), recovered: hadAny ? 'fresh' : 'none' };
+  const { value, from } = slot.load(kv, key);
+  return { save: value ?? blankSave(), recovered: from === 'backup' ? 'backup' : from === 'lost' ? 'fresh' : 'none' };
 }
-/** Atomic-enough write: stage, verify by reading it back, keep the previous generation as a backup, then commit. A reward and the cleared battle travel in one such write. Returns false (and leaves the old save intact) when storage fails. */
-export function writeSave(kv: KV, save: TacticsSave, key = SAVE_KEY): boolean {
-  try {
-    const text = JSON.stringify(save),
-      tmp = `${key}.tmp`;
-    kv.setItem(tmp, text);
-    if (kv.getItem(tmp) !== text) {
-      kv.removeItem(tmp);
-      return false;
-    }
-    const old = kv.getItem(key);
-    if (old) {
-      try {
-        if (validate(JSON.parse(old))) kv.setItem(`${key}.bak`, old);
-      } catch {
-        /* the old file was corrupt: keep the previous backup */
-      }
-    }
-    kv.setItem(key, text);
-    const ok = kv.getItem(key) === text;
-    kv.removeItem(tmp);
-    return ok;
-  } catch {
-    return false;
-  }
-}
+/** A reward and the cleared battle travel in one such write. */
+export const writeSave = (kv: KV, save: TacticsSave, key = SAVE_KEY): boolean => slot.write(kv, save, key);
 export function recordResult(save: TacticsSave, encounter: string, won: boolean, turns: number): TacticsSave {
   const r = save.records[encounter] ?? { wins: 0, losses: 0, bestTurns: null };
   return {
@@ -178,8 +131,6 @@ export function importSave(text: string): TacticsSave | null {
     return null;
   }
 }
-/** The browser store, or an in-memory fallback when storage is blocked. */
-export const browserKV = (): KV => sharedKV();
 export const activeKey = (): string => {
-  return profileKey({ normal: SAVE_KEY, unlockall: UNLOCK_ALL_KEY, qa: QA_KEY });
+  return profileKey(STORES.tactics);
 };

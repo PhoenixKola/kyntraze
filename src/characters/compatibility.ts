@@ -27,10 +27,8 @@ export const LEGACY = Object.freeze({
   legends: Object.freeze(legendsForm) as Legacy,
   convergence: Object.freeze(convergenceForm) as Legacy,
 });
-export const formFromLegendsCard = (card: string) =>
-  Object.prototype.hasOwnProperty.call(LEGACY.legends, card) ? LEGACY.legends[card] : undefined;
-export const formFromConvergenceId = (id: string) =>
-  Object.prototype.hasOwnProperty.call(LEGACY.convergence, id) ? LEGACY.convergence[id] : undefined;
+export const formFromLegendsCard = (card: string) => (Object.hasOwn(LEGACY.legends, card) ? LEGACY.legends[card] : undefined);
+export const formFromConvergenceId = (id: string) => (Object.hasOwn(LEGACY.convergence, id) ? LEGACY.convergence[id] : undefined);
 /** numeric stage -> canonical form id for this hero, or undefined (never clamped) */
 export const formFromStage = (hero: string, stage: unknown) =>
   typeof stage === 'number' && Number.isInteger(stage) ? characters.formAtStage(hero, stage)?.id : undefined;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { SeededRng } from '../../core/SeededRng';
+import { Rng } from '../../core/random';
 import * as arena from '../../arena/save/save';
 import * as beasts from '../../beasts/save/save';
 import * as convergence from '../../convergence/save/save';
@@ -208,7 +208,7 @@ describe.each(STORES.map(s => [s.name, s] as const))('P01 closeout F: mature %s 
   });
   it('one damaged field is repaired in place: every other top-level section survives exactly', () => {
     const { base, text } = settle(st);
-    const rng = new SeededRng(0x5a1e + st.name.length);
+    const rng = new Rng(0x5a1e + st.name.length);
     const ps = leaves(JSON.parse(text));
     expect(ps.length).toBeGreaterThan(5);
     const resets: string[] = [];

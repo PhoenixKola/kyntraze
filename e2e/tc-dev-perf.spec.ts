@@ -6,7 +6,7 @@ import { report } from './tc-run';
    Records rAF frame-time p50/p95/p99/max and frames over 33 ms per phase, peak visible display objects, texture count and JS heap after each cycle. TC_TAG names the report. */
 const TAG = process.env.TC_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const tap = async (page: Page, key: string, hold = 60) => {
   await page.keyboard.down(key);
   await page.waitForTimeout(hold);

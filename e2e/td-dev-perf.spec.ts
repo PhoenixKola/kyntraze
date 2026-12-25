@@ -6,7 +6,7 @@ import { report } from './td-run';
    so the same lifecycle repeats; the presses are real G keys), and five reveal cycles (Flarebound instant, Cometheart and Apex repeats). TD_TAG names the report. */
 const TAG = process.env.TD_TAG ?? 'wip';
 const sim = (page: Page, f: string) =>
-  page.evaluate(new Function('return (function(){ const s = window.__KYNT_QA__.sim(); ' + f + ' })()') as never);
+  page.evaluate(new Function(`return (function(){ const s = window.__KYNT_QA__.sim(); ${f} })()`) as never);
 const tap = async (page: Page, key: string, hold = 60) => {
   await page.keyboard.down(key);
   await page.waitForTimeout(hold);

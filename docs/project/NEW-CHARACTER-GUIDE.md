@@ -52,6 +52,7 @@ A published character normally declares all seven modes. To publish earlier in f
 3. Rush: `registerHeroKit`, `registerHeroCombat`, `registerFormPolicy(ascensionPolicy(..))` (or a full policy), `registerFamStyle` + `registerFamiliar`, `registerHeroView` for the selector.
 4. Tactics `registerTacticsHero`; Legends `registerLegendsHero`; Convergence `registerConvergenceHero`; Beasts `registerBeastsEcho`; Arena `registerArenaHero` + `registerArenaAbility`; Nexus `FORM_EARNED` / `FAM_LOOK` (or list the mode under `staged`).
 5. Real art and audio (ImageGen reference, B54-quality sprites, companion, VFX): the creative work.
+   Shared pictures: give the hero an entry in `ULT_ICONS` (`src/b22/artIcons.ts`; the type check asks for it), and add the id to `PAINTED_HEROES` (`src/characters/painted.ts`) once the standing figure, Legends table, Tactics impact and ultimate effects exist. Until then every screen uses stand-ins; `roster-art.test.ts` checks the files.
 6. Copy the fixture tests in `src/tests/characters/fixture-*.test.ts`, run `npm run characters:check`, `npx tsc -b`, `npm run build`, the browser specs, bump `HANDLER_VERSION` for modes whose rules changed, deploy client and server together.
 No generic roster list, selector layout, path builder, event ladder, save or network parser needs editing.
 
