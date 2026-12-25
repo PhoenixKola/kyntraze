@@ -21,12 +21,12 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) for (const [g, btn, nam
 for (const [w, h] of [[1280, 720], [854, 480], [640, 360]] as const) test(`convergence compendium keeps names, header and details whole at ${w}x${h}`, async ({ page }) => {
   await open(page, 'convergence', w, h); await page.getByTestId('cv-compendium-btn').click(); await expect(page.getByTestId('cv-compendium')).toBeVisible(); await page.waitForTimeout(700);
   const m = await page.evaluate(() => {
-    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(), cell = document.querySelector('.cv-ucell')!, nm = cell.querySelector('.nm')!;
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect(), cell = document.querySelector('[data-testid="cv-unit-kai"]')!, unit = document.querySelector('.cm-unit')!, nm = unit.querySelector('h2')!;
     const comp = document.querySelector('[data-testid="cv-compendium"]')!.getBoundingClientRect();
-    const faces = [...document.querySelectorAll('.cv-comp-card')].map(c => { const cr = c.getBoundingClientRect(); return Math.max(...[...c.querySelectorAll('.faces button')].map(b => b.getBoundingClientRect().right)) - cr.right; });
-    return { cellH: cell.getBoundingClientRect().height, nmBottom: nm.getBoundingClientRect().bottom - cell.getBoundingClientRect().bottom, search: r('[data-testid="cv-comp-search"]').right - comp.right, count: r('[data-testid="cv-comp-count"]').right - comp.right, side: r('[data-testid="cv-comp-detail"]').height, faces: faces.length ? Math.max(...faces) : -1 };
+    const wall = document.querySelector('.cm-wall')!.getBoundingClientRect(), faces = [...document.querySelectorAll('.cm-wall .tiers button')].map(b => b.getBoundingClientRect().right - wall.right);
+    return { cellH: cell.getBoundingClientRect().height, nmBottom: nm.getBoundingClientRect().bottom - unit.getBoundingClientRect().bottom, search: r('[data-testid="cv-comp-search"]').right - comp.right, count: r('[data-testid="cv-comp-count"]').right - comp.right, side: r('[data-testid="cv-comp-detail"]').height, faces: faces.length ? Math.max(...faces) : -1 };
   });
-  expect(m.cellH).toBeGreaterThanOrEqual(90); expect(m.nmBottom).toBeLessThanOrEqual(0);
+  expect(m.cellH).toBeGreaterThanOrEqual(24); expect(m.nmBottom).toBeLessThanOrEqual(0);
   expect(m.search).toBeLessThanOrEqual(0); expect(m.count).toBeLessThanOrEqual(0);
   expect(m.side).toBeGreaterThanOrEqual(150); expect(m.faces).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `${shotDir('screens')}/convergence-compendium-check_${w}x${h}.png` });

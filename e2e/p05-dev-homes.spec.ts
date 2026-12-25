@@ -11,9 +11,9 @@ const sideways = (page: Page) => page.evaluate(() => document.documentElement.sc
 for (const [w, h] of [[1280, 720], [854, 480], [640, 360]] as const) {
   test(`convergence home at ${w}x${h}: every tile's text stays inside its tile`, async ({ page }) => {
     await open(page, 'convergence', w, h); await page.screenshot({ path: `${shotDir('homes')}/convergence_${w}x${h}.png` });
-    const spill = await page.locator('.cv-tile').evaluateAll(ts => ts.filter(t => { const a = t.getBoundingClientRect(), b = t.querySelector('.t')!.getBoundingClientRect(); return b.top < a.top - 1 || b.bottom > a.bottom + 1; }).map(t => t.getAttribute('data-testid')));
+    const spill = await page.locator('.cm-door').evaluateAll(ts => ts.filter(t => { const a = t.getBoundingClientRect(), b = t.querySelector('span')!.getBoundingClientRect(); return b.top < a.top - 1 || b.bottom > a.bottom + 1; }).map(t => t.getAttribute('data-testid')));
     expect(spill).toEqual([]);
-    const title = (await page.locator('.cv-home-title').boundingBox())!, tiles = (await page.locator('.cv-home-tiles').boundingBox())!; expect(title.y + title.height).toBeLessThanOrEqual(tiles.y + 1);
+    const title = (await page.locator('.cm-logo').boundingBox())!, tiles = (await page.locator('.cm-hive').boundingBox())!; expect(title.y + title.height).toBeLessThanOrEqual(tiles.y + 1);
     expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
   for (const g of ['tactics', 'legends', 'beasts', 'arena']) test(`${g} home at ${w}x${h}: no sideways overflow`, async ({ page }) => {

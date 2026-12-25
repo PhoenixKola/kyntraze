@@ -26,9 +26,8 @@ for (const set of SETS) test(`convergence film: ${set}`, async ({ browser }) => 
       for (const [fixture, bond] of [['BASE', false], ['III', true]] as const) {
         await page.getByTestId('cv-pr-clear').click();
         await place(page, set, 38); await place(page, PAIRS[set], 45); await place(page, 'aegis', 31);
-        await page.getByRole('radio', { name: 'FAR', exact: true }).click(); await place(page, 'aegis', 10); await place(page, 'lancer', 5); await place(page, 'scribe', 2); await place(page, 'lancer', 12);
-        await page.getByTestId('cv-pr-fixture').evaluate(d => { (d as HTMLDetailsElement).open = true; }); await page.getByRole('radio', { name: fixture, exact: true }).click(); if (bond) await page.getByTestId('cv-pr-bond').check();
-        await page.getByRole('radio', { name: 'NEAR', exact: true }).click().catch(() => undefined);
+        await place(page, 'aegis', 10); await place(page, 'lancer', 5); await place(page, 'scribe', 2); await place(page, 'lancer', 12);
+        await page.getByRole('radio', { name: fixture === 'BASE' ? 'Base' : fixture, exact: true }).click(); if (bond) await page.getByTestId('cv-pr-bond').check();
         await fight(page, marks, `${set}-${fixture}`, frame);
         await page.getByTestId('cv-pr-reset').click(); await page.waitForTimeout(600);
       }

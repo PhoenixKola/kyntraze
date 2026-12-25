@@ -1,7 +1,7 @@
 /** Fracture Convergence online: connect, host or join a six-letter table, the celestial lobby with eight visible chairs, then the match itself. The server owns everything that matters; this file only asks it for things and shows what it answers, in plain words, with no browser alerts and no invented progress. */
 import { Ask } from '../../ui/Frame';
 import { isUnlockAll } from '../../core/profileStore';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { DIFFICULTIES, DIFFICULTY_INFO, type Difficulty } from '../core/ai';
 import type { ArenaKey } from '../core/tournament';
 import type { ArtTables } from '../presentation/art';
@@ -11,7 +11,8 @@ import { cleanName, validCode, type RoomInfo } from '../net/protocol';
 import { ARENA_INFO } from './Setup';
 import { MatchScreen } from './MatchScreen';
 import type { OnlineNote } from './EndScreen';
-import { Btn, Seg, cvArt } from './kit';
+import { cvArt } from './kit';
+import { Act, BackBtn, Page, Pick, bg } from './Page';
 
 const ARENA_LIST: ArenaKey[] = ['aether', 'gloam', 'ashen', 'paradox'];
 const arenaShort: Record<ArenaKey, string> = { aether: 'Aetherfall', gloam: 'Gloam', ashen: 'Ashen', paradox: 'Paradox' };
@@ -49,27 +50,37 @@ function Connect({ defaults, onBack, net, setNet, arenaOpen }: { defaults: { are
   const cancel = () => { net?.close(); setNet(null); setBusy(null); setProblem(null); };
   const connecting = !!busy && (!net || net.link !== 'open' || !net.room) && !(net?.error && net.link === 'open');
   const err = problem ?? (net && !net.room ? net.error : null);
-  return <main className="cv-online cv-ol-connect" data-testid="cv-ol-connect" aria-label="Online tournament">
-    <div className="cv-menu-art" style={{ backgroundImage: `url(${cvArt('home/online.webp')})` }} aria-hidden="true"/><div className="cv-menu-shade" aria-hidden="true"/>
-    <header className="cv-acad-top"><Btn v="quiet" onClick={onBack} data-pad-cancel data-testid="cv-ol-back">‹ BACK</Btn><div><p className="cv-eyebrow"><i/>ONLINE</p><h1>PLAY WITH FRIENDS</h1></div>{isUnlockAll() && <p className="cv-chip warn cv-home-unlock" data-testid="cv-ol-unlock">UNLOCK-ALL TEST SAVE · cosmetics only · no online advantage</p>}</header>
-    <div className="cv-ol-grid">
-      <section className="cv-ol-card host" aria-labelledby="cv-ol-host-h"><span className="cv-ol-tag">YOU HOST</span><h2 id="cv-ol-host-h">HOST A TABLE</h2>
-        <p className="cv-sub">Open a private table, share the six-letter code and start when everyone is ready. AI conductors fill the empty chairs, so two players are enough.</p>
-        <div className="cv-ol-pick"><span id="cv-ol-diff">AI STRENGTH</span><Seg label="AI strength" value={diff} onChange={setDiff} options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}/></div>
-        <div className="cv-ol-pick"><span>ARENA</span><Seg label="Arena" value={arena} onChange={setArena} options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}/></div>
-        <Btn v="primary" onClick={() => run('host')} why={busy ? 'Connecting…' : undefined} data-testid="cv-ol-host" data-pad-default>CREATE TABLE<small>{ARENA_INFO[arena].name} · AI {DIFFICULTY_INFO[diff].name}</small></Btn></section>
-      <section className="cv-ol-card join" aria-labelledby="cv-ol-join-h"><span className="cv-ol-tag">A FRIEND HOSTS</span><h2 id="cv-ol-join-h">JOIN A TABLE</h2>
-        <p className="cv-sub">Type the six-letter code your friend shares. A table that has started cannot be joined.</p>
-        <label className="cv-ol-field"><span>TABLE CODE</span><input value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder="K7M2QX" inputMode="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={6} aria-invalid={code.length > 0 && !codeOk} data-testid="cv-ol-code" onKeyDown={e => { if (e.key === 'Enter' && codeOk && !busy) void run('join'); }}/></label>
-        <Btn v="primary" onClick={() => run('join')} why={busy ? 'Connecting…' : !codeOk ? 'Enter the six-letter code.' : undefined} data-testid="cv-ol-join">JOIN TABLE</Btn></section>
-      <aside className="cv-ol-side" aria-label="Your name and server"><label className="cv-ol-field"><span>YOUR NAME</span><input value={name} onChange={e => setName(e.target.value.slice(0, 20))} maxLength={20} autoComplete="nickname" data-testid="cv-ol-name"/></label>
-        <p className="cv-sub">Friends see this name. No account, no chat, no ranking: results stay a private note on this device.</p>
-        <button type="button" className="cv-advtoggle" aria-expanded={adv} onClick={() => setAdv(v => !v)} data-testid="cv-ol-adv">{adv ? '▾' : '▸'} SERVER</button>
-        {adv && <label className="cv-ol-field"><span>SERVER ADDRESS</span><input value={server} onChange={e => setServer(e.target.value)} spellCheck={false} aria-invalid={!checkServer(server).ok} data-testid="cv-ol-server"/><small>{checkServer(server).ok ? 'Public servers must use wss://. ws:// works only for this computer or your home network.' : (checkServer(server) as { why: string }).why}</small><button type="button" className="cv-linkbtn" onClick={() => setServer(defaultServer())}>Use the default address</button></label>}</aside>
-    </div>
-    {connecting && <div className="cv-ol-status" role="status" aria-live="polite" data-testid="cv-ol-connecting"><i className="cv-spin" aria-hidden="true"/><span><b>{net?.waking || secs > 6 ? 'Waking the server…' : 'Connecting…'}</b><small>{net?.waking || secs > 6 ? 'A free server sleeps when idle and can need up to two minutes to wake. Nothing is wrong yet.' : 'Reaching the server.'} · {elapsedText(secs)}</small></span><Btn v="quiet" onClick={cancel} data-testid="cv-ol-cancel">CANCEL</Btn></div>}
-    {err && !connecting && <div className="cv-ol-error" role="alert" data-testid="cv-ol-error"><span><b>Could not connect</b><small>{err}</small></span>{last.current && <Btn v="primary" onClick={() => run(last.current!)} data-testid="cv-ol-retry">TRY AGAIN</Btn>}<Btn v="quiet" onClick={() => { setProblem(null); net?.close(); setNet(null); }}>DISMISS</Btn></div>}
-  </main>;
+  return (
+    <Page testId="cv-ol-connect" label="Online tournament" className="cm-online" title="Play with friends" sub="Two to eight players at one private table. AI conductors take the empty chairs." scene={cvArt('home/online.webp')} onBack={onBack} backId="cv-ol-back" right={<label className="cm-name"><span>You play as</span>
+      <input value={name} onChange={e => setName(e.target.value.slice(0, 20))} maxLength={20} autoComplete="nickname" data-testid="cv-ol-name"/></label>}>
+      <div className="cm-isles">
+        <section aria-labelledby="cv-ol-host-h">
+          <h2 id="cv-ol-host-h">Host a table</h2>
+          <p>You get a six-letter code to share, and you decide when it starts.</p>
+          <div className="ask"><b>AI strength</b><Pick label="AI strength" value={diff} onChange={setDiff} options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}/></div>
+          <div className="ask"><b>Arena</b><Pick label="Arena" value={arena} onChange={setArena} options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}/></div>
+          <Act main big onClick={() => run('host')} why={busy ? 'Connecting…' : undefined} data-testid="cv-ol-host" data-pad-default>Create table</Act>
+        </section>
+        <section aria-labelledby="cv-ol-join-h">
+          <h2 id="cv-ol-join-h">Join a table</h2>
+          <p>Type the code your friend shares. A table that has started cannot be joined.</p>
+          <label className="code"><span className="cv-sr">Table code</span>
+            <input value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder="K7M2QX" inputMode="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={6} aria-invalid={code.length > 0 && !codeOk}
+             data-testid="cv-ol-code" onKeyDown={e => { if (e.key === 'Enter' && codeOk && !busy) void run('join'); }}/><span className="slots" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} className={code[i] ? 'has' : i === code.length ? 'next' : ''}>{code[i] ?? ''}</i>)}</span></label>
+          <Act main big onClick={() => run('join')} why={busy ? 'Connecting…' : !codeOk ? 'Enter the six-letter code.' : undefined} data-testid="cv-ol-join">Join table</Act>
+        </section>
+      </div>
+      <footer className="cm-server">
+        <p>No account, no chat, no ranking. Results stay a private note on this device.{isUnlockAll() && <span data-testid="cv-ol-unlock"> Unlock-all test save: looks only, no advantage online.</span>}</p>
+        <button type="button" className="cm-fold" aria-expanded={adv} onClick={() => setAdv(v => !v)} data-testid="cv-ol-adv">Server address</button>
+        {adv && <label className="cm-input"><input value={server} onChange={e => setServer(e.target.value)} spellCheck={false} aria-label="Server address" aria-invalid={!checkServer(server).ok} data-testid="cv-ol-server"/>
+          <small>{checkServer(server).ok ? 'Public servers must use wss://. ws:// works only for this computer or your home network.' : (checkServer(server) as { why: string }).why} <button type="button" onClick={() => setServer(defaultServer())}>Use the default</button></small></label>}
+      </footer>
+      {connecting && <div className="cm-link" role="status" aria-live="polite" data-testid="cv-ol-connecting"><i className="cv-spin" aria-hidden="true"/><p>
+        <b>{net?.waking || secs > 6 ? 'Waking the server…' : 'Connecting…'}</b>{net?.waking || secs > 6 ? 'A free server sleeps when idle and can need up to two minutes to wake. Nothing is wrong yet.' : 'Reaching the server.'} {elapsedText(secs)}</p><Act onClick={cancel} data-testid="cv-ol-cancel">Cancel</Act></div>}
+      {err && !connecting && <div className="cm-link bad" role="alert" data-testid="cv-ol-error"><p><b>Could not connect</b>{err}</p>{last.current && <Act main onClick={() => run(last.current!)} data-testid="cv-ol-retry">Try again</Act>}<Act onClick={() => { setProblem(null); net?.close(); setNet(null); }}>Dismiss</Act></div>}
+    </Page>
+  );
 }
 
 /* ---------------------------------------------------------------------------------------- lobby */
@@ -78,124 +89,34 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
   const copy = async () => { try { await navigator.clipboard.writeText(room.code); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { setCopied(false); } };
   const humans = room.slots.filter(s => s.kind === 'human'), on = humans.filter(s => s.connected), waiting = on.filter(s => !s.host && !s.ready).length;
   const why = !host ? undefined : on.length < 2 ? 'Waiting for at least one more player to join.' : waiting ? `Waiting for ${waiting} player${waiting > 1 ? 's' : ''} to be ready.` : net.link !== 'open' ? 'Reconnecting to the server…' : undefined;
-  const link = net.link === 'open' ? `CONNECTED${net.rtt ? ` · ${net.rtt} ms` : ''}` : net.link === 'reconnecting' ? 'RECONNECTING…' : net.link.toUpperCase();
+  const link = net.link === 'open' ? `Connected${net.rtt ? `, ${net.rtt} ms` : ''}` : net.link === 'reconnecting' ? 'Reconnecting…' : net.link === 'connecting' ? 'Connecting…' : 'Connection lost';
+  const state = (s: RoomInfo['slots'][number]) => (s.kind === 'bot' ? DIFFICULTY_INFO[room.difficulty].name : !s.connected ? 'Reconnecting…' : s.host ? 'Host' : s.ready ? 'Ready' : 'Not ready');
   return (
-    <main className="cv-online cv-ol-lobby" data-testid="cv-ol-lobby" aria-label="Online table lobby">
-      <div className="cv-ol-chamber" style={{ backgroundImage: `url(${cvArt('online/lobby.webp')})` }} aria-hidden="true" />
-      <div className="cv-ol-shade" aria-hidden="true" />
-      <header className="cv-ol-top">
-        <Btn v="quiet" onClick={() => (humans.length > 1 || host ? setConfirm(true) : onLeave())} data-pad-cancel data-testid="cv-ol-leave">
-          ‹ LEAVE TABLE
-        </Btn>
-        <div className="cv-ol-title">
-          <p className="cv-eyebrow">
-            <i />
-            {host ? 'YOU ARE THE HOST' : 'JOINED A TABLE'}
-          </p>
-          <h1>THE CONVERGENCE TABLE</h1>
-        </div>
-        <span className={`cv-ol-link ${net.link}`} data-testid="cv-ol-link" role="status">
-          {link}
-        </span>
+    <main className="cm cm-lobby" data-testid="cv-ol-lobby" aria-label="Online table lobby">
+      <div className="cm-bg" style={bg(cvArt('online/lobby.webp'))} aria-hidden="true"/>
+      <header className="cm-head">
+        <BackBtn onClick={() => (humans.length > 1 || host ? setConfirm(true) : onLeave())} label="Leave table" testId="cv-ol-leave"/>
+        <div className="cm-ttl"><h1>The Convergence table</h1><p>{host ? 'Anyone with the code gets a chair until you start.' : 'The host starts the tournament. If the host leaves, the next player takes over.'}</p></div>
+        <div className="cm-right"><span className={`cm-ping ${net.link}`} data-testid="cv-ol-link" role="status">{link}</span></div>
       </header>
-      <section className="cv-ol-seats" aria-label="Eight chairs">
-        <ol>
-          {room.slots.map((s, i) => (
-            <li
-              key={i}
-              className={`${s.kind} ${s.connected ? '' : 'off'} ${i === room.you ? 'me' : ''} ${s.host ? 'host' : ''} ${s.kind === 'human' && (s.ready || s.host) ? 'ready' : ''}`}
-              data-testid={`cv-ol-slot-${i}`}
-              data-kind={s.kind}
-              style={{ ['--i' as string]: i }}
-            >
-              <span className="sigil" style={{ backgroundImage: `url(${slotArt(i)})` }} aria-hidden="true" />
-              <span className="nm">
-                <b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'AI Conductor'}</b>
-                <small>
-                  {s.kind === 'bot'
-                    ? `AI · ${DIFFICULTY_INFO[room.difficulty].name}`
-                    : !s.connected
-                      ? 'Reconnecting…'
-                      : s.host
-                        ? 'HOST'
-                        : s.ready
-                          ? 'READY'
-                          : 'NOT READY'}
-                </small>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <aside className="cv-ol-panel" aria-label="Table settings">
-        <div className="cv-ol-code">
-          <small>TABLE CODE</small>
-          <b data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>
-            {room.code}
-          </b>
-          <Btn v="secondary" onClick={copy} data-testid="cv-ol-copy">
-            {copied ? 'COPIED' : 'COPY CODE'}
-          </Btn>
+      <ol className="cm-chairs" aria-label="Eight chairs">
+        {room.slots.map((s, i) => (
+          <li key={i} className={`${s.kind} ${s.connected ? '' : 'off'} ${i === room.you ? 'me' : ''} ${s.host ? 'host' : ''} ${s.kind === 'human' && (s.ready || s.host) ? 'ready' : ''}`} data-testid={`cv-ol-slot-${i}`} data-kind={s.kind} style={{ '--i': i } as CSSProperties}>
+            <img src={slotArt(i)} alt=""/><span><b>{s.kind === 'human' ? (i === room.you ? `${s.name} (you)` : s.name) : 'AI conductor'}</b><small>{state(s)}</small></span>
+          </li>
+        ))}
+      </ol>
+      <aside className="cm-table" aria-label="Table settings">
+        <div className="code"><small>Table code</small><b data-testid="cv-ol-room-code" aria-label={`Table code ${room.code.split('').join(' ')}`}>{room.code}</b><Act onClick={copy} data-testid="cv-ol-copy">{copied ? 'Copied' : 'Copy'}</Act></div>
+        {host ? <div className="cfg">
+          <Pick label="Arena" value={room.arena} onChange={a => net.config(a, room.difficulty)} options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}/>
+          <Pick label="AI strength" value={room.difficulty} onChange={d => net.config(room.arena, d)} options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}/>
+        </div> : <p className="cfg"><b>{ARENA_INFO[room.arena].name}</b>AI strength: {DIFFICULTY_INFO[room.difficulty].name}</p>}
+        <div className="go">
+          {net.error && <p role="alert" data-testid="cv-ol-lobby-error">{net.error}</p>}
+          {host ? <><Act main big onClick={() => net.start()} why={why} data-testid="cv-ol-start" data-pad-default>Start tournament</Act><small>{why ?? `${on.length} players and ${8 - on.length} AI`}</small></>
+            : <><Act main={!you.ready} big onClick={() => net.ready(!you.ready)} data-testid="cv-ol-ready" data-pad-default aria-pressed={you.ready}>{you.ready ? 'You are ready' : 'I am ready'}</Act><small>{you.ready ? 'Waiting for the host. Press again to wait.' : 'Tell the host when you are set.'}</small></>}
         </div>
-        <dl className="cv-ol-facts">
-          <div>
-            <dt>PLAYERS</dt>
-            <dd>
-              {humans.length} of 8 · {8 - humans.length} AI
-            </dd>
-          </div>
-          <div>
-            <dt>ARENA</dt>
-            <dd>{ARENA_INFO[room.arena].name}</dd>
-          </div>
-          <div>
-            <dt>AI STRENGTH</dt>
-            <dd>{DIFFICULTY_INFO[room.difficulty].name}</dd>
-          </div>
-        </dl>
-        {host && (
-          <div className="cv-ol-cfg">
-            <Seg
-              label="Arena"
-              value={room.arena}
-              onChange={a => net.config(a, room.difficulty)}
-              options={ARENA_LIST.filter(a => arenaOpen.includes(a)).map(a => ({ v: a, label: arenaShort[a] }))}
-            />
-            <Seg
-              label="AI strength"
-              value={room.difficulty}
-              onChange={d => net.config(room.arena, d)}
-              options={DIFFICULTIES.map(d => ({ v: d, label: DIFFICULTY_INFO[d].name }))}
-            />
-          </div>
-        )}
-        {host ? (
-          <Btn v="primary" className="cv-ol-go" onClick={() => net.start()} why={why} data-testid="cv-ol-start" data-pad-default>
-            START TOURNAMENT<small>{room.canStart ? `${on.length} players · ${8 - on.length} AI` : 'not ready yet'}</small>
-          </Btn>
-        ) : (
-          <Btn
-            v={you.ready ? 'secondary' : 'primary'}
-            className="cv-ol-go"
-            onClick={() => net.ready(!you.ready)}
-            data-testid="cv-ol-ready"
-            data-pad-default
-            aria-pressed={you.ready}
-          >
-            {you.ready ? 'READY · tap to cancel' : "I'M READY"}
-            <small>{you.ready ? 'waiting for the host to start' : 'tell the host when you are set'}</small>
-          </Btn>
-        )}
-        <p className="cv-sub">
-          {host
-            ? 'Share the code. Anyone who joins before you start gets a chair; nobody can join once it begins.'
-            : 'The host starts the tournament. If the host leaves, the next player takes over.'}
-        </p>
-        {net.error && (
-          <p className="cv-ol-inline" role="alert" data-testid="cv-ol-lobby-error">
-            {net.error}
-          </p>
-        )}
       </aside>
       {confirm && (
         <Ask title="Leave this table?" yes="Leave" no="Stay" yesTestId="cv-ol-leave-yes" onYes={onLeave} onNo={() => setConfirm(false)}>
@@ -205,4 +126,3 @@ function Lobby({ net, arenaOpen, onLeave }: { net: ConvergenceNet; arenaOpen: Ar
     </main>
   );
 }
-

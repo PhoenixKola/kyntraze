@@ -43,7 +43,7 @@ const MODES: Record<string, Mode> = {
   },
   convergence: {
     button: 'convergence', home: 'cv-menu', back: 'cv-back', url: '/?seed=11',
-    enter: async page => { await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor(); await page.getByTestId('cv-pr-stress').click(); await page.getByTestId('cv-pr-fixture').locator('summary').click(); await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click(); },
+    enter: async page => { await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor(); await page.getByTestId('cv-pr-stress').click(); await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click(); },
     busy: async page => { if ((await page.getByTestId('cv-phase').getAttribute('data-phase').catch(() => null)) === 'done') { await click(page, 'cv-pr-again'); if (!(await visible(page, 'cv-pr-again'))) await click(page, 'cv-pr-run'); } await page.waitForTimeout(250); },
   },
   beasts: {

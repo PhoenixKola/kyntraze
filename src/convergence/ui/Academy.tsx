@@ -1,5 +1,5 @@
 /** The Academy: a six-chapter illustrated learning path. Lessons run on the real match engine; every goal is a predicate over the live state, so nothing completes by pressing Next. Never forced: it is one tile on the home screen. */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { simulate, type BattleSpec } from '../core/battle';
 import { FAM_OF, FAM_UNIT, HERO_FORMS, type HeroId } from '../content/forms';
 import { cellId, mirror } from '../core/hex';
@@ -13,125 +13,37 @@ import { cvMusic, cvSfx, cvVolume } from '../presentation/audio';
 import type { Settings } from '../save/save';
 import { MatchScreen } from './MatchScreen';
 import { Stage, type StageApi } from './Stage';
-import { Btn, Portrait, cvArt } from './kit';
-import { FormsPanel } from './Forms';
+import { cvArt, unitPainting } from './kit';
 import { Modal } from './Trial';
+import { FormsPanel } from './Forms';
+import { Act, BackBtn, Page, bg, moveTile } from './Page';
 
 export const lessonStatus = (p: Progress) => { const done = LESSON_IDS.filter(l => p.academy[l]).length, next = LESSONS.find(l => !p.academy[l.id]) ?? null; return { done, next, minutes: LESSONS.filter(l => !p.academy[l.id]).reduce((a, l) => a + l.minutes, 0) }; };
 
 export function Academy({ art, settings, onSettings, progress, onComplete, onExit, startAt = null }: { art: ArtTables; settings: Settings; onSettings: (s: Settings) => void; progress: Progress; onComplete: (id: LessonId, goals: number) => void; onExit: () => void; startAt?: LessonId | null }) {
-  const [active, setActive] = useState<LessonId | null>(null), [intro, setIntro] = useState<LessonId | null>(startAt), [run, setRun] = useState(0);
+  const [active, setActive] = useState<LessonId | null>(null), [at, setAt] = useState<LessonId>(() => startAt ?? lessonStatus(progress).next?.id ?? 'recruit'), [run, setRun] = useState(0);
   const st = lessonStatus(progress), exitLesson = useCallback(() => { setActive(null); }, []);
-  if (active) { const lesson = LESSON[active]; return <LessonRun key={`${active}-${run}`} art={art} settings={settings} onSettings={onSettings} lesson={lesson} done={!!progress.academy[active]} onComplete={onComplete} onExit={exitLesson} onRetry={() => setRun(r => r + 1)} onNext={() => { const n = LESSONS[lesson.no]; if (n) { setRun(r => r + 1); setActive(n.id); } else setActive(null); }}/>; }
+  if (active) { const lesson = LESSON[active]; return <LessonRun key={`${active}-${run}`} art={art} settings={settings} onSettings={onSettings} lesson={lesson} done={!!progress.academy[active]} onComplete={onComplete} onExit={exitLesson} onRetry={() => setRun(r => r + 1)} onNext={() => { const n = LESSONS[lesson.no];
+     if (n) { setRun(r => r + 1); setActive(n.id); setAt(n.id); } else setActive(null); }}/>; }
+  const l = LESSON[at], did = !!progress.academy[at];
   return (
-    <main className="cv-academy" data-testid="cv-academy" aria-label="Convergence Academy">
-      <div className="cv-acad-bg" style={{ backgroundImage: `url(${cvArt('academy/hall.webp')})` }} aria-hidden="true" />
-      <div className="cv-menu-shade" aria-hidden="true" />
-      <header className="cv-acad-top">
-        <Btn v="quiet" onClick={onExit} data-pad-cancel data-testid="cv-academy-back">
-          ‹ BACK
-        </Btn>
-        <div>
-          <p className="cv-eyebrow">
-            <i />
-            ACADEMY
-          </p>
-          <h1>THE LEARNING PATH</h1>
-        </div>
-        <div className="cv-acad-sum" data-testid="cv-academy-sum">
-          <b>
-            {st.done}
-            <small>/6</small>
-          </b>
-          <span>lessons complete{st.next ? ` · about ${st.minutes} min left` : ' · well done'}</span>
-          <i className="bar" aria-hidden="true">
-            <u style={{ width: `${(st.done / 6) * 100}%` }} />
-          </i>
-        </div>
-      </header>
-      <p className="cv-acad-lede">
-        {st.done === 0
-          ? 'New here? Start with lesson 1. Each lesson is a short guided match on the real board, and none of this is required to play.'
-          : st.next
-            ? `Next up: ${st.next.title}. Replay any lesson whenever you like.`
-            : 'You have completed the Academy. Replay any lesson to refresh a skill.'}
-      </p>
-      <ol className="cv-path" aria-label="Lessons">
-        {LESSONS.map(l => {
-          const done = !!progress.academy[l.id],
-            rec = st.next?.id === l.id;
-          return (
-            <li key={l.id} className={`${done ? 'done' : ''} ${rec ? 'rec' : ''}`} style={{ ['--n' as string]: l.no }}>
-              <button
-                type="button"
-                onClick={() => setIntro(l.id)}
-                data-testid={`cv-lesson-${l.id}`}
-                aria-label={`Lesson ${l.no}: ${l.title}. ${done ? 'Completed.' : rec ? 'Recommended next.' : 'Not started.'} About ${l.minutes} minutes.`}
-              >
-                <span className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${l.no}.webp`)})` }} aria-hidden="true" />
-                <span className="shade" aria-hidden="true" />
-                <span className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${l.no}.webp`)})` }} aria-hidden="true">
-                  {done && <em>✓</em>}
-                </span>
-                <span className="txt">
-                  <small>
-                    LESSON {l.no}
-                    {rec ? ' · RECOMMENDED' : ''}
-                  </small>
-                  <b>{l.title}</b>
-                  <span>{l.blurb}</span>
-                  <em>
-                    {l.goals.length} goals · {l.minutes} min
-                  </em>
-                </span>
-              </button>
-            </li>
-          );
+    <Page testId="cv-academy" label="Convergence Academy" className="cm-academy" title="Academy" scene={cvArt(`academy/lesson${l.no}.webp`)} onBack={onExit} backId="cv-academy-back" right={<p className="cm-sum" data-testid="cv-academy-sum"><b>{st.done}</b> of 6 lessons done{st.next ? `, about ${st.minutes} minutes left` : ''}</p>}>
+      <article className="cm-lesson" key={at}>
+        <p className="no">Lesson {l.no}{did ? ', completed' : st.next?.id === at ? ', next for you' : ''}</p>
+        <h2>{l.title}</h2>
+        <p className="lead">{l.intro}</p>
+        <ol>{l.goals.map(g => <li key={g.id} className={did ? 'ok' : ''}>{g.text}</li>)}</ol>
+        <div className="act"><Act main big onClick={() => { setActive(at); setRun(r => r + 1); }} data-pad-default data-testid="cv-lesson-start">{did ? 'Play it again' : 'Start lesson'}</Act><small>About {l.minutes} minutes on the real board. You can skip or retry at any time.</small></div>
+      </article>
+      <ol className="cm-path" aria-label="Lessons" style={{ '--done': st.done } as CSSProperties}>
+        {LESSONS.map(x => {
+          const done = !!progress.academy[x.id], rec = st.next?.id === x.id;
+          return <li key={x.id} className={`${done ? 'done' : ''} ${rec ? 'rec' : ''} ${x.id === at ? 'on' : ''}`}>
+            <button type="button" onClick={() => setAt(x.id)} aria-pressed={x.id === at} data-testid={`cv-lesson-${x.id}`} aria-label={`Lesson ${x.no}: ${x.title}. ${done ? 'Completed.' : rec ? 'Recommended next.' : 'Not started.'} About ${x.minutes} minutes.`}><img src={cvArt(`academy/chapter${x.no}.webp`)} alt=""/><b>{x.title}</b>
+              <small>{done ? 'Done' : rec ? 'Next' : `${x.minutes} min`}</small></button></li>;
         })}
       </ol>
-      {intro && (
-        <Modal
-          title={LESSON[intro].title}
-          kicker={`Lesson ${LESSON[intro].no}`}
-          onClose={() => setIntro(null)}
-          actions={
-            <>
-              <button type="button" className="kz-b" onClick={() => setIntro(null)} data-pad-cancel>
-                Not now
-              </button>
-              <button
-                type="button"
-                className="kz-b primary"
-                onClick={() => {
-                  setActive(intro);
-                  setIntro(null);
-                  setRun(r => r + 1);
-                }}
-                data-pad-default
-                data-testid="cv-lesson-start"
-              >
-                {progress.academy[intro] ? 'Replay lesson' : 'Start lesson'}
-              </button>
-            </>
-          }
-        >
-          <div className="cv-lessonintro">
-            <div className="art" style={{ backgroundImage: `url(${cvArt(`academy/lesson${LESSON[intro].no}.webp`)})` }} aria-hidden="true" />
-            <div>
-              <p className="cv-lede">{LESSON[intro].intro}</p>
-              <ol className="cv-goals">
-                {LESSON[intro].goals.map(g => (
-                  <li key={g.id}>{g.text}</li>
-                ))}
-              </ol>
-              <p className="cv-sub">
-                About {LESSON[intro].minutes} minutes. You can skip, go back or retry at any time.{progress.academy[intro] ? ' Already completed.' : ''}
-              </p>
-            </div>
-          </div>
-        </Modal>
-      )}
-    </main>
+    </Page>
   );
 }
 
@@ -160,52 +72,27 @@ function LessonRun({ art, settings, onSettings, lesson, done, onComplete, onExit
 function Coach({ lesson, done, cur, finished, hidden, onHide, onExit, onRetry, onNext }: { lesson: LessonDef; done: ReadonlySet<string>; cur: LessonDef['goals'][number] | null; finished: boolean; hidden: boolean; onHide: () => void; onExit: () => void; onRetry: () => void; onNext: () => void }) {
   const [more, setMore] = useState(false), [open, setOpen] = useState(false);
   const idx = lesson.goals.findIndex(g => g.id === cur?.id) + 1;
-  if (finished && !hidden) return <aside className="cv-coachcard done" role="status" data-testid="cv-lesson-done"><div className="crest" style={{ backgroundImage: `url(${cvArt(`academy/chapter${lesson.no}.webp`)})` }} aria-hidden="true"/><div><small>LESSON {lesson.no} COMPLETE</small><b>{lesson.title}</b><p>All {lesson.goals.length} goals done on the real board.</p></div>
-    <div className="acts">{lesson.no < 6 && <Btn v="primary" onClick={onNext} data-testid="cv-lesson-next">NEXT LESSON</Btn>}<Btn onClick={onExit} data-testid="cv-lesson-hub">ACADEMY</Btn><Btn v="quiet" onClick={onHide}>KEEP PLAYING</Btn></div></aside>;
-  if (finished) return <button type="button" className="cv-coachmini" onClick={onHide} data-testid="cv-lesson-show">LESSON COMPLETE · OPTIONS</button>;
+  if (finished && !hidden) return (
+    <aside className="cm-coach done" role="status" data-testid="cv-lesson-done">
+      <img src={cvArt(`academy/chapter${lesson.no}.webp`)} alt=""/>
+      <div><small>Lesson {lesson.no} complete</small><h2>{lesson.title}</h2><p>All {lesson.goals.length} goals done on the real board.</p></div>
+      <div className="acts">{lesson.no < 6 && <Act main onClick={onNext} data-testid="cv-lesson-next">Next lesson</Act>}<Act onClick={onExit} data-testid="cv-lesson-hub">Academy</Act><Act onClick={onHide}>Keep playing</Act></div>
+    </aside>
+  );
+  if (finished) return <button type="button" className="cm-coachmini" onClick={onHide} data-testid="cv-lesson-show">Lesson complete: what next?</button>;
   return (
-    <aside className="cv-coachcard" role="status" aria-label={`Lesson ${lesson.no}: ${lesson.title}`} data-testid="cv-coach" data-goal={cur?.id}>
-      <div className="head">
-        <small>
-          LESSON {lesson.no} · {lesson.title.toUpperCase()}
-        </small>
-        <span className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>
-          {lesson.goals.map(g => (
-            <i key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''} />
-          ))}
-        </span>
-      </div>
-      <p className="goal">
-        <b>{idx}.</b> {cur?.text}
-      </p>
+    <aside className="cm-coach" role="status" aria-label={`Lesson ${lesson.no}: ${lesson.title}`} data-testid="cv-coach" data-goal={cur?.id}>
+      <header><small>{lesson.title}</small><span className="dots" aria-label={`Goal ${idx} of ${lesson.goals.length}`}>{lesson.goals.map(g => <i key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''}/>)}</span></header>
+      <p className="goal" key={cur?.id}>{cur?.text}</p>
       {more && <p className="detail">{cur?.detail}</p>}
+      {open && <ol>{lesson.goals.map(g => <li key={g.id} className={done.has(g.id) ? 'ok' : g.id === cur?.id ? 'cur' : ''}>{g.text}</li>)}</ol>}
       <div className="acts">
-        <Btn v="quiet" onClick={() => setMore(m => !m)} aria-expanded={more}>
-          {more ? 'LESS' : 'WHY?'}
-        </Btn>
-        <Btn v="quiet" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-          GOALS
-        </Btn>
-        <Btn v="quiet" onClick={onRetry} data-testid="cv-lesson-retry">
-          RETRY
-        </Btn>
-        <Btn v="quiet" onClick={onNext} data-testid="cv-lesson-skip">
-          SKIP
-        </Btn>
-        <Btn v="quiet" onClick={onExit}>
-          ACADEMY
-        </Btn>
+        <button type="button" onClick={() => setMore(m => !m)} aria-expanded={more}>{more ? 'Less' : 'Why?'}</button>
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}>Goals</button>
+        <button type="button" onClick={onRetry} data-testid="cv-lesson-retry">Retry</button>
+        <button type="button" onClick={onNext} data-testid="cv-lesson-skip">Skip</button>
+        <button type="button" onClick={onExit}>Academy</button>
       </div>
-      {open && (
-        <ol className="list">
-          {lesson.goals.map(g => (
-            <li key={g.id} className={done.has(g.id) ? 'ok' : ''}>
-              <span aria-hidden="true">{done.has(g.id) ? '✓' : '○'}</span>
-              {g.text}
-            </li>
-          ))}
-        </ol>
-      )}
     </aside>
   );
 }
@@ -216,8 +103,7 @@ function AwakeningLesson({ art, settings, lesson, onSnap, coach, onExit }: { art
   return <Stage art={art} defs={['kai', 'ren', 'sora', 'vex', 'kit', 'fledgling', 'wyrmling', 'guardian', 'aegis', 'bruiser', 'pursuer', 'cantor']} settings={settings} slim className="practice academy">{api => <AwakenBody api={api} settings={settings} lesson={lesson} onSnap={onSnap} coach={coach} onExit={onExit}/>}</Stage>;
 }
 function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: StageApi; settings: Settings; lesson: LessonDef; onSnap: (s: Snap) => void; coach: (s: Snap) => React.ReactNode; onExit: () => void }) {
-  const { setFight } = api; useEffect(() => setFight(true), [setFight]);
-  const { scene, layout } = api, [hero, setHero] = useState<HeroId | null>(null), [mode, setMode] = useState<'pick' | 'run' | 'done'>('pick'), [note, setNote] = useState(''), did = useRef(new Set<string>()), dummy = useMemo(() => newMatch(1, 2), []), [, bump] = useState(0);
+  const { scene, layout } = api, [hero, setHero] = useState<HeroId | null>(null), [mode, setMode] = useState<'pick' | 'run' | 'done'>('pick'), [note, setNote] = useState(''), did = useRef(new Set<string>()), dummy = useMemo(() => newMatch(1, 2), []), [, bump] = useState(0), [forms, setForms] = useState(false);
   useEffect(() => { cvVolume(settings); }, [settings]);
   useEffect(() => { cvMusic(!settings.mute && settings.music > 0); return () => cvMusic(false); }, [settings.mute, settings.music]);
   const snap = (): Snap => ({ m: dummy, phase: mode === 'pick' ? 'prep' : mode === 'run' ? 'combat' : 'result', sel: null, did: did.current, scouting: null, won: null, round: 1 });
@@ -246,20 +132,21 @@ function AwakenBody({ api, settings, lesson, onSnap, coach, onExit }: { api: Sta
     }); scene.setSpeed(settings.speed);
   };
   const again = () => { setMode('pick'); if (hero) show(hero); };
-  return <main className="cv-play practice lesson5" data-testid="cv-awaken" data-coach={mode === 'pick' ? (hero ? 'stage' : 'heroes') : 'stage'} style={{ ['--top' as string]: `${layout.insets.top}px`, ['--bottom' as string]: `${layout.insets.bottom}px` }} aria-label="Academy lesson: Awakening and bond">
-    <header className="cv-top" style={{ height: layout.insets.top }}><Btn v="quiet" className="cv-back" onClick={onExit} data-pad-cancel data-testid="cv-leave">‹ ACADEMY</Btn><div className="cv-phase"><small>LESSON {lesson.no}</small><strong>{lesson.title.toUpperCase()}</strong></div></header>
-    <aside className="cv-side left" style={{ top: layout.insets.top + 8, width: Math.max(layout.sideW, 230), bottom: layout.insets.bottom + 8 }}>
-      <section className="cv-card"><h3>CHOOSE A HERO</h3><div className="cv-herochips" role="radiogroup" aria-label="Hero">{heroesNow().map(h => <button key={h} type="button" role="radio" aria-checked={hero === h} className={hero === h ? 'on' : ''} onClick={() => mode !== 'run' && show(h)} data-testid={`cv-hero-${h}`}><Portrait def={h}/><span>{defOf(h).name}</span></button>)}</div>
-        <p className="cv-sub">Fixture: {hero ? `${defOf(hero).name} and ${defOf(FAM_UNIT[FAM_OF[hero]]).name} start with full Resonance and Bond.` : 'pick a hero to see its familiar.'} In a real match both are earned in combat.</p></section>
-      <section className="cv-card"><h3>RANK IS NOT FORM</h3><p className="cv-sub">Stars come from combining three copies. A hero's form comes from Resonance earned during the fight and resets every round.</p></section>
-    </aside>
-    <aside className="cv-side right" style={{ top: layout.insets.top + 8, width: Math.max(layout.sideW, 260), bottom: layout.insets.bottom + 8 }}>{hero ? <FormsPanel def={hero} partnerOnBoard/> : <section className="cv-card"><h3>FORM LADDER</h3><p className="cv-sub">Choose a hero to see every real form it can reach.</p></section>}</aside>
-    <footer className="cv-dock folded lessonfoot" style={{ height: layout.insets.bottom }}><div className="cv-go">
-      {mode === 'pick' && <Btn v="primary" onClick={start} why={hero ? undefined : 'Choose a hero first.'} data-testid="cv-awaken-start">START GUIDED FIGHT</Btn>}
-      {mode === 'run' && <div className="cv-wait">FIGHTING…</div>}
-      {mode === 'done' && <div className="cv-ctl"><Btn v="primary" onClick={again} data-testid="cv-awaken-again">TRY ANOTHER HERO</Btn></div>}
-    </div></footer>
-    {note && <p className="cv-coach" role="status" data-testid="cv-awaken-note">{note}</p>}
+  const partner = hero ? defOf(FAM_UNIT[FAM_OF[hero]]).name : '', compact = layout.compact, choose = (h: HeroId) => { if (mode !== 'run') show(h); };
+  const heroes = <div className="cm-heroes" role="radiogroup" aria-label="Hero" onKeyDown={moveTile}>{heroesNow().map((h, i) => <button key={h} type="button" role="radio" aria-checked={hero === h} className={hero === h ? 'on' : ''} style={{ ...bg(unitPainting(h)), '--i': i } as CSSProperties} onClick={() => choose(h)} data-testid={`cv-hero-${h}`}>
+    <b>{defOf(h).name}</b>{!compact && <small>with {defOf(FAM_UNIT[FAM_OF[h]]).name}</small>}</button>)}</div>;
+  const rule = <p className="rule"><b>Rank is not form.</b> Stars come from combining three copies. A form comes from Resonance earned in the fight, and resets every round.</p>;
+  return <main className={`cm cv-play cm-lab awaken ${compact ? 'tight' : ''}`} data-testid="cv-awaken" data-coach={mode === 'pick' ? (hero ? 'stage' : 'heroes') : 'stage'} style={{ '--top': `${layout.insets.top}px`, '--bottom': `${layout.insets.bottom}px`, '--w': `${layout.sideW + 30}px` } as CSSProperties} aria-label="Academy lesson: Awakening and bond">
+    <header className="cm-lab-top"><BackBtn onClick={onExit} label="Academy" testId="cv-leave"/><h1>{lesson.title}</h1><p className="say" role="status" data-testid="cv-awaken-note">{note || (mode === 'run' ? 'Watch the hero awaken, then fuse.' : hero ? `${defOf(hero).name} and ${partner} start with full Resonance and Bond, only in this lesson.` : '')}</p></header>
+    {!compact && mode !== 'run' && <aside className="cm-lab-side left" aria-label="Choose a hero">{heroes}</aside>}
+    {!compact && mode !== 'run' && <aside className="cm-lab-side right" aria-label="Forms">{hero ? <FormsPanel def={hero} partnerOnBoard/> : <section className="team"><h2>Every form</h2><p>Choose a hero to see each form it can reach.</p></section>}{rule}</aside>}
+    <footer className={`cm-lab-dock ${mode === 'pick' && compact ? 'arrange' : ''}`}>
+      {mode !== 'run' && compact && heroes}
+      <div className="row">{hero && compact && mode !== 'run' && <Act onClick={() => setForms(true)} data-testid="cv-awaken-forms">Its forms</Act>}
+        {mode === 'pick' && <Act main big={!compact} onClick={start} why={hero ? undefined : 'Choose a hero first.'} data-testid="cv-awaken-start">Start the fight</Act>}
+        {mode === 'done' && <Act main big={!compact} onClick={again} data-testid="cv-awaken-again">Try another hero</Act>}</div>
+    </footer>
+    {forms && hero && <Modal title={`${defOf(hero).name}'s forms`} size="l" onClose={() => setForms(false)}><div className="cm cm-formsheet"><FormsPanel def={hero} partnerOnBoard/>{rule}</div></Modal>}
     {coach(snap())}
   </main>;
 }

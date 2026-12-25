@@ -10,9 +10,9 @@ test('home, setup, academy hub, records and compendium render', async ({ page })
   await page.waitForTimeout(800); await page.screenshot({ path: `${dir}/home.png` });
   await page.getByTestId('cv-play').click(); await page.getByTestId('cv-setup').waitFor(); await page.getByTestId('cv-adv').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/setup.png` });
   await page.getByTestId('cv-setup-back').click(); await page.getByTestId('cv-academy-btn').click(); await page.getByTestId('cv-academy').waitFor(); await page.waitForTimeout(500); await page.screenshot({ path: `${dir}/academy.png` });
-  await page.getByTestId('cv-lesson-recruit').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/academy-intro.png` }); await page.keyboard.press('Escape');
+  await page.getByTestId('cv-lesson-recruit').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/academy-intro.png` });
   await page.getByTestId('cv-academy-back').click(); await page.getByTestId('cv-records-btn').click(); await page.getByTestId('cv-records').waitFor();
-  for (const t of ['OVERVIEW', 'HISTORY', 'BADGES', 'COSMETICS', 'DATA']) { await page.getByRole('tab', { name: new RegExp(t) }).click(); await page.waitForTimeout(250); await page.screenshot({ path: `${dir}/records-${t.toLowerCase()}.png` }); }
+  for (const t of ['Overview', 'History', 'Badges', 'Cosmetics', 'Save file']) { await page.getByRole('tab', { name: new RegExp(t) }).click(); await page.waitForTimeout(250); await page.screenshot({ path: `${dir}/records-${t.toLowerCase()}.png` }); }
   expect(e).toEqual([]);
 });
 
@@ -60,12 +60,12 @@ for (const diff of ['initiate', 'adept', 'ascendant'] as const) test(`full real 
 test('compendium reference tabs and practice picker', async ({ page }) => {
   const e = errs(page); await open(page);
   await page.getByTestId('cv-compendium-btn').click(); await page.getByTestId('cv-compendium').waitFor();
-  for (const t of ['TRAITS', 'RELICS', 'DOCTRINES', 'MECHANICS', 'NEUTRALS']) { await page.getByRole('tab', { name: t }).click(); await page.waitForTimeout(500); await page.screenshot({ path: `${dir}/comp-${t.toLowerCase()}.png` }); }
-  await page.getByRole('tab', { name: 'RELICS' }).click(); await expect(page.getByRole('button', { name: /Enlarge/ })).toHaveCount(16); /* the reference lists every relic on one scroll since ff029d1 removed pagination */ await page.getByRole('button', { name: /Enlarge/ }).first().click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/comp-viewer.png` }); await page.getByTestId('cv-lore-close').click();
+  for (const t of ['Traits', 'Relics', 'Doctrines', 'Rules', 'Encounters']) { await page.getByRole('tab', { name: t }).click(); await page.waitForTimeout(500); await page.screenshot({ path: `${dir}/comp-${t.toLowerCase()}.png` }); }
+  await page.getByRole('tab', { name: 'Relics' }).click(); await expect(page.locator('[data-testid^=cv-lore-card-]')).toHaveCount(16); await page.getByRole('tab', { name: 'Units' }).click(); await page.getByTestId('cv-comp-zoom').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/comp-viewer.png` }); await page.getByTestId('cv-zoom-close').click();
   await page.getByTestId('cv-comp-back').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor();
   await page.getByTestId('cv-pal-search').fill('zzzz'); await expect(page.getByText('No unit matches that search.')).toBeVisible(); await page.getByTestId('cv-pal-search').fill('');
-  await page.getByTestId('cv-pr-preset').selectOption('heroes'); await page.waitForTimeout(3000); await page.screenshot({ path: `${dir}/practice.png` });
-  await page.getByTestId('cv-pr-fixture').locator('summary').click(); await expect(page.getByText(/not a record/i)).toBeVisible();
+  await page.getByTestId('cv-pr-preset-heroes').click(); await page.waitForTimeout(3000); await page.screenshot({ path: `${dir}/practice.png` });
+  await expect(page.getByText(/never counts toward your records/i)).toBeVisible();
   await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
   await page.getByTestId('cv-leave').click(); await page.getByTestId('cv-menu').waitFor();
   expect(Number(await page.getByTestId('cv-rec-played').textContent())).toBe(0);
@@ -86,7 +86,7 @@ test('academy: lesson 1 completes on real goals; skip, retry and the awakening f
   for (const id of ['formation', 'economy', 'traits', 'awakening', 'loop']) {
     await page.getByTestId(`cv-lesson-${id}`).click(); await page.getByTestId('cv-lesson-start').or(page.getByTestId('cv-awaken-start')).first().click(); await page.waitForTimeout(1500); await page.screenshot({ path: `${dir}/lesson-${id}.png` });
     if (id === 'formation') { await page.getByTestId('cv-lesson-retry').click(); await page.waitForTimeout(500); await expect(page.getByTestId('cv-coach')).toHaveAttribute('data-goal', 'front'); await page.getByTestId('cv-lesson-skip').click(); await page.waitForTimeout(800); }
-    await page.getByRole('button', { name: 'ACADEMY', exact: true }).first().click(); await page.getByTestId('cv-academy').waitFor();
+    await page.getByRole('button', { name: 'Academy', exact: true }).first().click(); await page.getByTestId('cv-academy').waitFor();
   }
   expect(e).toEqual([]);
 });

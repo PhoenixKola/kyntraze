@@ -13,7 +13,7 @@ export interface Layout { compact: boolean; tiny: boolean; insets: Insets; sideW
 /** HUD-safe areas by viewport. In a fight the shop folds away and the camera moves in over the room it leaves. */
 function layoutFor(w: number, h: number, fight: boolean, slim: boolean): Layout {
   const compact = h < 640 || w < 980, tiny = h < 520;
-  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = slim ? (compact ? 138 : Math.round(Math.max(108, h * 0.12))) : fight ? (compact ? 62 : Math.round(Math.max(78, h * 0.108))) : tiny ? 128 : compact ? 150 : Math.max(200, Math.min(310, Math.round(h * 0.288))), sideW = compact ? 0 : Math.round(Math.min(360, Math.max(240, w * 0.17))), side = sideW ? sideW + 10 : 0;
+  const top = Math.max(tiny ? 36 : 44, Math.round(h * 0.075)), bottom = slim ? (tiny ? 116 : compact ? 138 : Math.round(Math.max(108, h * 0.12))) : fight ? (compact ? 62 : Math.round(Math.max(78, h * 0.108))) : tiny ? 128 : compact ? 150 : Math.max(200, Math.min(310, Math.round(h * 0.288))), sideW = compact ? 0 : Math.round(Math.min(360, Math.max(240, w * 0.17))), side = sideW ? sideW + 10 : 0;
   return { compact, tiny, insets: { top, bottom, left: side, right: side }, sideW };
 }
 export interface StageApi { scene: ConvScene | null; proj: Projection; size: { w: number; h: number }; layout: Layout; dpr: number; host: HTMLDivElement | null; setFight: (on: boolean) => void }

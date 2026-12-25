@@ -12,9 +12,6 @@ type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 export function Btn({ v = 'secondary', icon, children, className = '', why, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { v?: Variant; icon?: ReactNode; /** shown (and announced) instead of acting while the button is unavailable */ why?: string }) {
   return <button type="button" {...p} className={`cv-btn ${v} ${className}`} aria-disabled={why ? true : undefined} data-why={why || undefined} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{icon}{children && <span>{children}</span>}</button>;
 }
-export function Seg<T extends string | number>({ value, options, onChange, label }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void; label: string }) {
-  return <div className="cv-seg" role="radiogroup" aria-label={label}>{options.map(o => <button key={String(o.v)} type="button" role="radio" aria-checked={o.v === value} className={o.v === value ? 'on' : ''} onClick={() => onChange(o.v)}>{o.label}</button>)}</div>;
-}
 export function Tabs<T extends string>({ value, tabs, onChange, label }: { value: T; tabs: { v: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   return <div className="cv-tabs" role="tablist" aria-label={label} ref={ref} onKeyDown={e => { const i = tabs.findIndex(t => t.v === value), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) {

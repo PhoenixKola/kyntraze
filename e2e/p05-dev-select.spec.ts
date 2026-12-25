@@ -13,7 +13,7 @@ const tap = async (page: Page, b: string) => { await page.evaluate(i => { (windo
 async function openHistory(page: Page) {
   await page.goto('/'); await page.getByTestId('quick-play-button').click(); await page.getByTestId('quick-convergence').click();
   await expect(page.getByTestId('cv-menu')).toBeVisible({ timeout: 20000 }); await page.getByTestId('cv-records-btn').click(); await expect(page.getByTestId('cv-records')).toBeVisible();
-  await page.getByRole('tab', { name: 'HISTORY' }).click();
+  await page.getByRole('tab', { name: 'History' }).click();
   return page.getByRole('button', { name: /^Difficulty:/ });
 }
 

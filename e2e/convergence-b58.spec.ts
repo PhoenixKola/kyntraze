@@ -8,8 +8,8 @@ async function setup(page: Page, hero: string, fam: string, fixture: 'BASE' | 'F
   await page.getByTestId('cv-pr-clear').click();
   const place = async (def: string, cell: number) => { await page.getByTestId(`cv-pal-${def}`).click(); await page.getByTestId(`cv-cell-${cell}`).click(); };
   await place(hero, 38); await place(fam, 45); await place('aegis', 31);
-  await page.getByRole('radio', { name: 'FAR', exact: true }).click(); await place('aegis', 10); await place('lancer', 5); await place('scribe', 2);
-  await page.getByTestId('cv-pr-fixture').locator('summary').click(); await page.getByRole('radio', { name: fixture === 'FINAL' ? 'III' : 'BASE', exact: true }).click(); if (bond) await page.getByTestId('cv-pr-bond').check();
+  await place('aegis', 10); await place('lancer', 5); await place('scribe', 2);
+  await page.getByRole('radio', { name: fixture === 'FINAL' ? 'III' : 'Base', exact: true }).click(); if (bond) await page.getByTestId('cv-pr-bond').check();
 }
 for (const [hero, fam] of PAIRS) test(`fusion fixture: ${hero} + ${fam}`, async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -27,7 +27,7 @@ test('form gallery: all 13 forms and the four familiars follow their owner', asy
   await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor(); await page.getByTestId('cv-pr-clear').click();
   const place = async (def: string, cell: number) => { await page.getByTestId(`cv-pal-${def}`).click(); await page.getByTestId(`cv-cell-${cell}`).click(); };
   await place('kai', 36); await place('wyrmling', 29); await place('ren', 38); await place('kit', 31); await place('sora', 40); await place('fledgling', 33); await place('vex', 42); await place('guardian', 35);
-  await page.getByTestId('cv-pr-fixture').locator('summary').click(); for (const [i, f] of ['BASE', 'I', 'II', 'III'].entries()) { await page.getByRole('radio', { name: f, exact: true }).click(); await page.waitForTimeout(900); await page.screenshot({ path: `${dir}/gallery/form-${i}.png`, clip: { x: 250, y: 300, width: 1100, height: 400 } }); }
+  for (const [i, f] of ['Base', 'I', 'II', 'III'].entries()) { await page.getByRole('radio', { name: f, exact: true }).click(); await page.waitForTimeout(900); await page.screenshot({ path: `${dir}/gallery/form-${i}.png`, clip: { x: 250, y: 300, width: 1100, height: 400 } }); }
   expect(errors).toEqual([]);
 });
 
@@ -45,13 +45,13 @@ test('report modal pages and compendium awakenings', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor(); await page.getByTestId('cv-pr-clear').click();
   const place = async (def: string, cell: number) => { await page.getByTestId(`cv-pal-${def}`).click(); await page.getByTestId(`cv-cell-${cell}`).click(); };
-  await place('kai', 38); await place('wyrmling', 45); await page.getByRole('radio', { name: 'FAR', exact: true }).click(); await place('aegis', 10); await place('lancer', 5);
-  await page.getByTestId('cv-pr-fixture').locator('summary').click(); await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
+  await place('kai', 38); await place('wyrmling', 45); await place('aegis', 10); await place('lancer', 5);
+  await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
   await page.getByTestId('cv-report-open').click(); await page.getByTestId('cv-report').waitFor();
-  for (const p of ['DAMAGE', 'SUPPORT', 'AWAKENINGS', 'WHY']) { await page.getByRole('tab', { name: new RegExp(p) }).click(); await page.waitForTimeout(200); await page.screenshot({ path: `${dir}/report/${p.toLowerCase()}.png` }); }
+  for (const p of ['Damage', 'Support', 'Moments', 'Why']) { await page.getByRole('tab', { name: new RegExp(p) }).click(); await page.waitForTimeout(200); await page.screenshot({ path: `${dir}/report/${p.toLowerCase()}.png` }); }
   await page.getByTestId('cv-report-close').click();
   await page.getByTestId('cv-leave').click(); await page.getByTestId('cv-compendium-btn').click(); await page.getByTestId('cv-compendium').waitFor();
-  await page.getByRole('searchbox').fill('Kai'); await page.getByTestId('cv-unit-kai').click(); await page.getByTestId('cv-comp-forms').locator('summary').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/report/compendium-kai.png` });
+  await page.getByRole('searchbox').fill('Kai'); await page.getByTestId('cv-unit-kai').click(); await page.getByTestId('cv-comp-forms').click(); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/report/compendium-kai.png` });
   expect(errors).toEqual([]);
 });
 
@@ -59,8 +59,8 @@ const qa = (page: Page) => page.evaluate(() => (window as unknown as { __CV_QA__
 async function fixtureFight(page: Page, hero = 'kai', fam = 'wyrmling') {
   await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor(); await page.getByTestId('cv-pr-clear').click();
   const place = async (def: string, cell: number) => { await page.getByTestId(`cv-pal-${def}`).click(); await page.getByTestId(`cv-cell-${cell}`).click(); };
-  await place(hero, 38); await place(fam, 45); await page.getByRole('radio', { name: 'FAR', exact: true }).click(); await place('aegis', 10); await place('lancer', 5); await place('scribe', 2);
-  await page.getByTestId('cv-pr-fixture').locator('summary').click(); await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click();
+  await place(hero, 38); await place(fam, 45); await place('aegis', 10); await place('lancer', 5); await place('scribe', 2);
+  await page.getByRole('radio', { name: 'III', exact: true }).click(); await page.getByTestId('cv-pr-bond').check(); await page.getByTestId('cv-pr-run').click();
 }
 test('lifecycle: pause freezes the fusion, exit mid-fight and replay leave nothing behind', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -78,11 +78,13 @@ for (const [w, h] of [[1280, 720], [960, 540], [854, 480], [2560, 1080]] as cons
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
   await page.setViewportSize({ width: w, height: h }); await page.goto('/?seed=11&qa=1'); await page.getByTestId('convergence-button').click(); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor();
   const over = () => page.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, y: document.documentElement.scrollHeight - innerHeight }));
-  if (await page.getByTestId('cv-pr-fixture').count()) { await page.getByTestId('cv-pr-fixture').locator('summary').click(); await page.screenshot({ path: `${dir}/viewport/practice-${w}x${h}.png` }); const b = await page.getByTestId('cv-pr-fixture').boundingBox(); const aside = await page.locator('.cv-side.right').boundingBox(); expect(b!.y + b!.height).toBeLessThanOrEqual(aside!.y + aside!.height + 1); } else { await page.getByTestId('cv-pr-form-c').selectOption('3'); await page.screenshot({ path: `${dir}/viewport/practice-${w}x${h}.png` }); }
+  const compact = await page.getByTestId('cv-pr-setup').count() > 0, sample = async () => { if (compact) await page.getByTestId('cv-pr-setup').click(); await page.getByTestId('cv-pr-sample').click(); if (await page.getByTestId('cv-pr-setup-close').count()) await page.getByTestId('cv-pr-setup-close').click(); };
+  if (!compact) { await page.screenshot({ path: `${dir}/viewport/practice-${w}x${h}.png` }); const b = await page.getByTestId('cv-pr-fixture').boundingBox(); const aside = await page.locator('.cm-lab-side.right').boundingBox(); expect(b!.y + b!.height).toBeLessThanOrEqual(aside!.y + aside!.height + 1); }
+  else { await page.getByTestId('cv-pr-setup').click(); await page.getByTestId('cv-pr-form-3').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/viewport/practice-${w}x${h}.png` }); await page.getByTestId('cv-pr-setup-close').click(); }
   expect(await over()).toEqual({ x: 0, y: 0 });
   await page.getByTestId('cv-pause').click(); await page.getByRole('tab', { name: 'GRAPHICS' }).click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/viewport/arenas-${w}x${h}.png` });
   const card = await page.getByTestId('cv-arena-paradox').boundingBox(), vp = page.viewportSize()!; expect(card!.y + card!.height).toBeLessThanOrEqual(vp.height + 1);
-  await page.getByTestId('cv-options-back').click(); await page.getByTestId('cv-pr-sample').click(); await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
+  await page.getByTestId('cv-options-back').click(); await sample(); await page.getByTestId('cv-pr-run').click(); await page.getByTestId('cv-ctl-skip').click(); await expect(page.getByTestId('cv-phase')).toHaveAttribute('data-phase', 'done', { timeout: 60000 });
   await page.getByTestId('cv-report-open').click(); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/viewport/report-${w}x${h}.png` });
   const m = await page.locator('.cv-win').boundingBox(); expect(m!.y).toBeGreaterThanOrEqual(-1); expect(m!.y + m!.height).toBeLessThanOrEqual(vp.height + 1); expect(m!.x + m!.width).toBeLessThanOrEqual(vp.width + 1);
   expect(errors).toEqual([]);

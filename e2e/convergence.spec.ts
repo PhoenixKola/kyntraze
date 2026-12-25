@@ -116,7 +116,7 @@ test('practice: arrange both sides, run, pause, step, skip, reset, seeded repeat
 
 test('practice at a compact viewport keeps a unit chooser in the dock', async ({ page }) => {
   await open(page, 854, 480); await page.getByTestId('cv-practice-btn').click(); await page.getByTestId('cv-practice').waitFor();
-  await expect(page.getByTestId('cv-pr-def')).toBeVisible(); await inView(page, 'cv-pr-run'); await page.getByTestId('cv-pr-clear').click(); await page.getByTestId('cv-pr-def').selectOption('kai'); await page.getByTestId('cv-cell-45').click();
+  await expect(page.getByTestId('cv-pal-kai')).toBeVisible(); await inView(page, 'cv-pr-run'); await page.getByTestId('cv-pr-clear').click(); await page.getByTestId('cv-pal-kai').click(); await page.getByTestId('cv-cell-45').click();
   await page.screenshot({ path: `${dir}/854x480/practice.png` }); expect(await overflow(page)).toEqual({ x: 0, y: 0 });
 });
 

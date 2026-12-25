@@ -20,9 +20,7 @@ test('convergence roster: every actor in a real fight', async ({ browser }) => {
   const log: Record<string, unknown>[] = [];
   for (const [i, [near, far]] of FIGHTS.entries()) {
     await page.getByTestId('cv-pr-clear').click();
-    await page.getByRole('radio', { name: 'NEAR', exact: true }).click().catch(() => undefined);
     for (const [k, d] of near.entries()) await place(page, d, NEAR[k]);
-    await page.getByRole('radio', { name: 'FAR', exact: true }).click();
     for (const [k, d] of far.entries()) await place(page, d, FAR[k]);
     await page.waitForTimeout(800); await page.screenshot({ path: `${dir}/fight${i + 1}-placed.png` });
     const t0 = Date.now(); await page.getByTestId('cv-pr-run').click();

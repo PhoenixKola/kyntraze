@@ -8,7 +8,7 @@ export const hasFormsTab = (def: string) => !!defOf(def).hero || heroOfFamiliar(
 export function FormsPanel({ def, partnerOnBoard }: { def: string; partnerOnBoard: boolean }) {
   const hero = (defOf(def).hero as HeroId | undefined) ?? heroOfFamiliar(def); if (!hero) return null;
   const isHero = !!defOf(def).hero, fam = FAM_OF[hero] as FamId, famName = defOf(FAM_UNIT[fam]).name, ov = OVERDRIVE[hero], n = FORM_COUNT[hero];
-  const link = <p className={`cv-pair ${partnerOnBoard ? 'on' : ''}`} data-testid="cv-pair-status">{partnerOnBoard ? <><b>PAIRED</b> {isHero ? famName : defOf(hero).name} is on your board: Bond can build.</> : <><b>NOT PAIRED</b> {isHero ? `Deploy ${famName}` : `Deploy ${defOf(hero).name}`} to build Bond. Alone, each is still a full unit.</>}</p>;
+  const link = <p className={`cv-pair ${partnerOnBoard ? 'on' : ''}`} data-testid="cv-pair-status">{partnerOnBoard ? <><b>Paired.</b> {isHero ? famName : defOf(hero).name} is on your board: Bond can build.</> : <><b>Not paired.</b> {isHero ? `Deploy ${famName}` : `Deploy ${defOf(hero).name}`} to build Bond. Alone, each is still a full unit.</>}</p>;
   return (
     <div className="cv-forms" data-testid="cv-forms">
       {link}
@@ -17,9 +17,9 @@ export function FormsPanel({ def, partnerOnBoard }: { def: string; partnerOnBoar
           {HERO_FORMS[hero].slice(0, n).map(f => (
             <li key={f.id} className={f.stage === 0 ? 'base' : ''}>
               <header>
-                <i>{f.stage === 0 ? 'BASE' : `FORM ${f.stage}`}</i>
+                <i>{f.stage === 0 ? 'Base' : `Form ${f.stage}`}</i>
                 <b>{f.name}</b>
-                <small>{f.stage === 0 ? 'start' : `Resonance ${f.need}`}</small>
+                <small>{f.stage === 0 ? 'From the start' : `At Resonance ${f.need}`}</small>
               </header>
               <p>{f.blurb}</p>
               <p className="cv-note">
@@ -39,7 +39,7 @@ export function FormsPanel({ def, partnerOnBoard }: { def: string; partnerOnBoar
         </p>
       )}
       <div className="cv-od">
-        <h4>{ov.name.toUpperCase()}</h4>
+        <h4>{ov.name}</h4>
         <p>{ov.blurb}</p>
         <p className="cv-note">
           Fuses automatically, once per round, when the hero is in its final form and Bond is full ({BOND.full}). Bond fills from {famName} hits (+{BOND.famHit}
