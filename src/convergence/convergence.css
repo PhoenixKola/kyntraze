@@ -677,6 +677,7 @@ button.cv-isl:focus-visible { outline: 3px solid var(--brass-hi); outline-offset
 .cv-btn.cv-ready[aria-disabled="true"] { filter: grayscale(.7) brightness(.7); }
 .cv-btn.cv-ready[aria-pressed="true"] { filter: hue-rotate(110deg) saturate(.75); }
 /* the round result */
+@keyframes cv-slide { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
 .cv-result { position: absolute; z-index: 18; right: max(8px, calc(14 * var(--cu))); top: calc(var(--top) + 8px); width: max(290px, calc(440 * var(--cu))); max-height: calc(100% - var(--top) - var(--bottom) - 14px); display: flex; flex-direction: column; gap: max(7px, calc(12 * var(--cu))); padding: max(10px, calc(20 * var(--cu))); border-radius: 14px; background: linear-gradient(180deg, #12403cf5, #0c0818f7 34%); box-shadow: 0 0 0 1px #4ee0c999, 0 18px 50px #000c; animation: cv-slide .3s both; }
 .cv-result.loss { background: linear-gradient(180deg, #4d1a1cf5, #0c0818f7 34%); box-shadow: 0 0 0 1px #ff8a7a99, 0 18px 50px #000c; }
 .cv-result.draw { background: linear-gradient(180deg, #33265af5, #0c0818f7 34%); box-shadow: 0 0 0 1px #b48cff99, 0 18px 50px #000c; }

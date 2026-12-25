@@ -39,6 +39,7 @@ import { ModeBoundary } from '../ui/ModeBoundary';
 import { installFeel } from '../ui/feel';
 import { PortraitNotice } from '../ui/PortraitNotice';
 import { OdysseyOverlay } from './ui/OdysseyUi';
+import { HERO_BY_ID } from '../content/heroes';
 import '../ui/fonts.css';
 import '../ui/tokens.css';
 import '../ui/themes.css';
@@ -63,27 +64,17 @@ import { browserKV as nexusKV, loadProfile as loadNexus, saveProfile as saveNexu
 import { isQaRoute, isUnlockAll } from '../sim/SaveSystem';
 import '../nexus/ui/nexus63.css';
 import './nexus.css';
+import './hub.css';
 import './b29.css';
-import './b29-hero-mode.css';
-import './b29-arena-online.css';
-import './b29-archives.css';
 import './b29-title.css';
-import './b29-1-hero.css';
-import './b29-1-mode.css';
-import './b29-1-arena.css';
-import './b29-1-lobby.css';
-import './b29-1-vault.css';
 import './b30.css';
 import './kit.css';
-import './b30-1.css';
-import './b30-1-loading.css';
+import './loading.css';
 import './b30-1-hud.css';
-import './b30-2.css';
-import './b31.css';
-import './b35.css';
 import './b31b.css';
 import './hud.css';
 import './hud-live.css';
+import './scene.css';
 type View = 'title' | 'select' | 'arena' | 'progress' | 'game' | 'mode' | 'online' | 'archives' | 'nexus' | 'chronicles' | 'tactics' | 'legends' | 'convergence' | 'beasts' | 'fracturearena' | 'city';
 /** Rush's own screens: one crash screen covers them all, so a failure never blanks the whole app */
 const RUSH_VIEWS: ReadonlySet<View> = new Set<View>(['nexus', 'chronicles', 'mode', 'archives', 'online', 'select', 'progress', 'arena', 'game']);
@@ -101,6 +92,7 @@ function GameStage({
   onRematchLobby,
   onProgress,
   onSettings,
+  settingsOpen,
   outro,
   chronId,
   onChronNext,
@@ -122,6 +114,7 @@ function GameStage({
   onHome: () => void;
   onProgress: () => void;
   onSettings: () => void;
+  settingsOpen: boolean;
 }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const snapshot = useSyncExternalStore(
@@ -213,7 +206,7 @@ function GameStage({
         <LoadingScreen
           objective={chronId ? CHRONICLE_BY_ID[chronId].objective : undefined}
           progress={progress}
-          arena={ARENAS[arena].name.toUpperCase()}
+          arena={ARENAS[arena].name}
           arenaId={arena}
           hero={bridge.loadingHeroes().hero}
           boon={snapshot.boon}
@@ -235,13 +228,11 @@ function GameStage({
           />
         )}
       {snapshot.phase === 'upgrade' && !(snapshot.asc?.branch || snapshot.asc?.relics) && snapshot.cards.length === 0 && !snapshot.asc?.legend && (
-        <div className="overlay lv-overlay" data-testid="waiting-pick">
-          <section className="lv-modal" role="status">
-            <header className="lv-head">
-              <div>
-                <p className="eyebrow">CO-OP</p>
-                <h2>YOUR PARTNER IS CHOOSING</h2>
-              </div>
+        <div className="overlay lu" data-testid="waiting-pick">
+          <section className="lu-in" role="status">
+            <header className="lu-head">
+              <p className="lu-kick">CO-OP</p>
+              <h2>YOUR PARTNER IS CHOOSING</h2>
             </header>
           </section>
         </div>
@@ -255,6 +246,7 @@ function GameStage({
           level={snapshot.level}
           reward={snapshot.rewardPick}
           beaten={snapshot.run.beaten}
+          who={snapshot.party && !bridge.getNet() ? HERO_BY_ID[(snapshot.party.chooser === 1 && snapshot.partner?.hero) || snapshot.hero]?.name : undefined}
           cards={snapshot.cards}
           owned={snapshot.owned}
           onChoose={id => bridge.choose(id)}
@@ -287,7 +279,7 @@ function GameStage({
             />
           );
         })()}
-      {snapshot.phase === 'paused' && (
+      {snapshot.phase === 'paused' && !settingsOpen && (
         <PauseMenu
           s={snapshot}
           online={!!bridge.getNet()}
@@ -348,10 +340,10 @@ function NetStatusOverlay({ net, onLeave, onLobby }: { net: NetClient; onLeave: 
   const [, tick] = useState(0), now = Date.now();   /* read at render: a value kept from an earlier render would overstate the time left */
   useEffect(() => { if (net.status !== 'reconnecting') return; const t = setInterval(() => tick(n => n + 1), 500); return () => clearInterval(t); }, [net.status]);
   const them = net.room?.players.find((_, i) => i !== net.room?.you);
-  if (net.status === 'reconnecting') return <div className="overlay lv-overlay net-overlay" data-testid="net-reconnecting"><section className="lv-modal" role="status" aria-live="polite"><header className="lv-head"><div><p className="eyebrow">ONLINE</p><h2>CONNECTION LOST · RECONNECTING</h2></div></header>
-    <p className="lv-sub">Your seat is held for a short time. Play is frozen on this screen until the connection returns ({Math.max(0, Math.ceil((net.resumeUntil - now) / 1000))} s).</p><div className="lv-actions"><button type="button" className="rx-btn ghost" onClick={onLeave} data-testid="net-leave"><b>LEAVE THE RUN</b></button></div></section></div>;
-  if (net.status === 'failed' && net.room?.state !== 'ended') return <div className="overlay lv-overlay net-overlay" data-testid="net-failed"><section className="lv-modal" role="alert"><header className="lv-head"><div><p className="eyebrow">ONLINE</p><h2>CONNECTION LOST</h2></div></header>
-    <p className="lv-sub" data-testid="net-failure">{net.failure ?? 'Disconnected.'}</p><div className="lv-actions"><button type="button" className="rx-btn gold" onClick={onLobby} data-testid="net-lobby"><b>ONLINE LOBBY</b></button><button type="button" className="rx-btn ghost" onClick={onLeave}><b>RETURN TO TITLE</b></button></div></section></div>;
+  if (net.status === 'reconnecting') return <div className="overlay lu net-overlay" data-testid="net-reconnecting"><section className="lu-in" role="status" aria-live="polite"><header className="lu-head"><p className="lu-kick">ONLINE</p><h2>CONNECTION LOST · RECONNECTING</h2></header>
+    <p className="lu-text">Your seat is held for a short time. Play is frozen on this screen until the connection returns ({Math.max(0, Math.ceil((net.resumeUntil - now) / 1000))} s).</p><div className="lu-acts"><button type="button" className="rx-btn ghost" onClick={onLeave} data-testid="net-leave">Leave the run</button></div></section></div>;
+  if (net.status === 'failed' && net.room?.state !== 'ended') return <div className="overlay lu net-overlay" data-testid="net-failed"><section className="lu-in" role="alert"><header className="lu-head"><p className="lu-kick">ONLINE</p><h2>CONNECTION LOST</h2></header>
+    <p className="lu-text" data-testid="net-failure">{net.failure ?? 'Disconnected.'}</p><div className="lu-acts"><button type="button" className="rx-btn gold" onClick={onLobby} data-testid="net-lobby">Online lobby</button><button type="button" className="rx-btn ghost" onClick={onLeave}>Return to title</button></div></section></div>;
   if (net.status === 'connected' && them && !them.connected && net.room?.state === 'running') return <div className="net-partner-away" role="status" data-testid="net-partner-away">{them.name} lost the connection · seat held {them.grace ?? 0} s</div>;
   return null;
 }
@@ -694,11 +686,11 @@ export default function App() {
                 <NexusHub
                   save={save}
                   hero={save.hero ?? 'kai'}
-                  arenaName={ARENAS[arena].name.toUpperCase()}
+                  arenaName={ARENAS[arena].name}
                   modeName={modeName}
                   onHero={chooseHero}
                   onGo={nexusGo}
-                  backLabel={backToOrigin.toUpperCase()}
+                  backLabel={backToOrigin}
                 />
               </div>
             )}
@@ -769,12 +761,13 @@ export default function App() {
               <div className={`screen ${leaving ? 'leaving' : ''}`}>
                 <HeroSelect
                   modeName={modeName}
+                  modeId={mode.id}
                   onMode={() => go('mode')}
                   locked={
                     lockedHero
-                      ? 'HERO LOCKED: VEX'
+                      ? 'This trial is Vex’s own'
                       : mode.id === 'daily_challenge' || mode.id === 'weekly_challenge'
-                        ? 'ARENA / SEED SET BY THE CHALLENGE'
+                        ? 'The challenge sets the arena and the seed'
                         : null
                   }
                   hero={lockedHero ?? save.hero ?? 'kai'}
@@ -864,6 +857,7 @@ export default function App() {
                   setView('progress');
                 }}
                 onSettings={openSettings}
+                settingsOpen={settingsOpen}
               />
             )}
           </ModeBoundary>
@@ -873,7 +867,7 @@ export default function App() {
         {scene && (
           <StoryPanel
             beat={scene.beat}
-            doneLabel={scene.after ? 'BEGIN' : 'CLOSE'}
+            doneLabel={scene.after ? 'Begin' : 'Close'}
             onDone={() => {
               if (scene.after) scene.after();
               else setScene(null);
@@ -883,7 +877,7 @@ export default function App() {
         {story && (
           <StoryPanel
             beat={story}
-            doneLabel="BEGIN"
+            doneLabel="Begin"
             onDone={() => {
               setStory(null);
               start(false, true);

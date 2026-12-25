@@ -4,9 +4,9 @@
 .fg-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 4, 8, .94) 0, rgba(3, 4, 8, .9) clamp(60px, 15%, 170px), transparent 26%, transparent 80%, rgba(3, 4, 8, .92) 92%), radial-gradient(120% 90% at 50% 52%, rgba(5, 6, 12, .66), rgba(3, 4, 8, .9) 78%); animation: fg-fade 130ms ease-out both; }
 
 .fg-head { position: relative; display: grid; grid-template-columns: auto; justify-items: center; row-gap: 2px; animation: fg-fade 150ms ease-out both; }
-.fg-eyebrow { margin: 0; font-size: clamp(9px, calc(10 * var(--u)), 13px); letter-spacing: .42em; text-transform: uppercase; font-weight: 700; color: #b9c2d6; opacity: .8; }
+.fg-eyebrow { margin: 0; font-size: clamp(10px, calc(10 * var(--u)), 13px); letter-spacing: .42em; text-transform: uppercase; font-weight: 700; color: #b9c2d6; opacity: .8; }
 .fg-title { margin: 0; font-size: clamp(16px, calc(26 * var(--u)), 38px); line-height: 1.05; font-weight: 800; letter-spacing: .02em; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
-.fg-drive { font-size: clamp(9px, calc(10.5 * var(--u)), 13px); letter-spacing: .14em; text-transform: uppercase; color: #9aa6ba; } .fg-drive b { color: #f3d79a; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fg-drive { font-size: clamp(10px, calc(10.5 * var(--u)), 13px); letter-spacing: .14em; text-transform: uppercase; color: #9aa6ba; } .fg-drive b { color: #f3d79a; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fg-rail { display: block; width: clamp(140px, 28vw, 440px); height: 2px; margin-top: clamp(3px, calc(5 * var(--u)), 8px); background: rgba(255, 255, 255, .1); overflow: hidden; }
 .fg-rail u { display: block; height: 100%; background: linear-gradient(90deg, #c7a25a, #f6e6bf); transform-origin: 0 50%; transition: transform 120ms linear; }
 
@@ -44,16 +44,16 @@
 .fg-num { flex: none; display: grid; place-items: center; width: clamp(18px, calc(22 * var(--u)), 28px); height: clamp(18px, calc(22 * var(--u)), 28px); font-size: clamp(10px, calc(12 * var(--u)), 15px); font-weight: 800; color: #d9deea; border: 1px solid rgba(255, 255, 255, .28); border-radius: 3px; }
 .fg-form.on .fg-num { color: #111; background: var(--e2); border-color: var(--e2); }
 .fg-name { min-width: 0; font-size: clamp(13px, calc(19 * var(--u)), 28px); line-height: 1.1; font-weight: 800; letter-spacing: .03em; color: #fff; text-transform: uppercase; }
-.fg-sel { margin-left: auto; flex: none; font-style: normal; font-size: clamp(8px, calc(9 * var(--u)), 11px); letter-spacing: .2em; text-transform: uppercase; color: var(--e2); }
+.fg-sel { margin-left: auto; flex: none; font-style: normal; font-size: clamp(10px, calc(9 * var(--u)), 11px); letter-spacing: .2em; text-transform: uppercase; color: var(--e2); }
 .fg-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; }
-.fg-cost { font-size: clamp(9px, calc(10 * var(--u)), 13px); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--e2); }
+.fg-cost { font-size: clamp(10px, calc(10 * var(--u)), 13px); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--e2); }
 .fg-line { font-size: clamp(10px, calc(11 * var(--u)), 14px); color: #b8c0cf; }
 .fg-moves { display: grid; gap: clamp(1px, calc(3 * var(--u)), 5px); padding-top: clamp(4px, calc(6 * var(--u)), 9px); border-top: 1px solid rgba(255, 255, 255, .1); }
 .fg-move { display: flex; align-items: center; gap: 8px; font-size: clamp(10px, calc(11.5 * var(--u)), 15px); line-height: 1.2; color: #e4e8f0; }
 .fg-move kbd { flex: none; min-width: clamp(16px, calc(19 * var(--u)), 24px); padding: 1px 4px; font: inherit; font-size: .78em; font-weight: 800; text-align: center; color: #cfd5e2; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); border-radius: 3px; }
 .fg-move.k-V kbd { color: var(--e2); border-color: color-mix(in srgb, var(--e2) 50%, transparent); }
 .fg-move.k-P { color: #b8c0cf; } .fg-move.k-P kbd { text-transform: uppercase; letter-spacing: .08em; }
-.fg-hint { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, calc(18 * var(--u)), 28px); font-size: clamp(9px, calc(10 * var(--u)), 13px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #aeb7c8; animation: fg-fade 150ms ease-out both; }
+.fg-hint { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, calc(18 * var(--u)), 28px); font-size: clamp(10px, calc(10 * var(--u)), 13px); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: #aeb7c8; animation: fg-fade 150ms ease-out both; }
 .fg-hint span { display: inline-flex; align-items: center; gap: 6px; } .fg-hint kbd { white-space: nowrap; }
 
 @keyframes fg-fade { from { opacity: 0; } }

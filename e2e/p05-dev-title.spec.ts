@@ -43,10 +43,10 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`settings at ${w}x
   await expect(page.getByTestId('settings-menu')).toHaveAttribute('data-context', 'rush'); await expect(page.getByTestId('settings-scope-note')).toBeVisible();
 });
 
-for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`credits at ${w}x${h} say only what LICENSE-NOTICES.md records: generated art, synthesised sound, real licences, no bundled fonts`, async ({ page }) => {
+for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`credits at ${w}x${h} say only what LICENSE-NOTICES.md records: generated art, synthesised sound, real licences, the bundled fonts`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h }); await page.goto('/'); await page.getByTestId('credits-button').click(); const c = page.getByTestId('credits'); await expect(c).toBeVisible();
   await expect(c).toContainText('generated with ImageGen from original prompts'); await expect(c).toContainText('no samples or third-party recordings');
-  await expect(c).toContainText('TypeScript (Apache 2.0)'); await expect(c).toContainText('none are bundled'); await expect(c).toContainText('not cleared for commercial release');
+  await expect(c).toContainText('TypeScript (Apache 2.0)'); await expect(c).toContainText('SIL Open Font License 1.1'); await expect(c).toContainText('not cleared for commercial release');
   await expect(c).not.toContainText('finished by hand'); await expect(c).not.toContainText('TypeScript (MIT)');
   const box = (await c.boundingBox())!; expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(h);
   await c.locator('footer').scrollIntoViewIfNeeded(); await expect(c.locator('footer code')).toBeInViewport();

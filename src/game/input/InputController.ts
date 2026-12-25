@@ -1,5 +1,5 @@
 import type { InputState } from '../../sim/GameState';
-import { PadTracker, browserPads, type PadLike } from './gamepadMap';
+import { PadTracker, browserPads, type PadButton, type PadLike, type PadSample } from './gamepadMap';
 export class InputController {
   private keys = new Set<string>();
   private pressed = new Set<string>();
@@ -34,7 +34,7 @@ export class InputController {
   inject(code: string) { this.pressed.add(code); this.keys.add(code); window.setTimeout(() => this.keys.delete(code), 90); }
   /** Player 2 (co-op only): pad 2 / the single pad, else arrows + Enter (dash) + , . / ; (Q E R F). */
   readP2(): InputState {
-    const s = this.pad2.sample(performance.now() / 1000), k = (c: string) => this.keys.has(c), had = s.held.size > 0 || s.move.x !== 0 || s.move.y !== 0;
+    const s = this.withKept(this.pad2.sample(performance.now() / 1000), this.kept2), k = (c: string) => this.keys.has(c), had = s.held.size > 0 || s.move.x !== 0 || s.move.y !== 0;
     const tap = (c: string) => { const a = this.pressed.has(c); this.pressed.delete(c); return a; }, p = (...b: Array<'A' | 'X' | 'Y' | 'LB' | 'RB' | 'LT' | 'RT'>) => b.some(n => s.pressed.has(n));
     const kx = Number(k('ArrowRight')) - Number(k('ArrowLeft')), ky = Number(k('ArrowDown')) - Number(k('ArrowUp')), usePad = kx === 0 && ky === 0 && had;
     const stick = s.aim.x !== 0 || s.aim.y !== 0;
@@ -56,12 +56,24 @@ export class InputController {
       ...(stick ? { aimX: s.aim.x, aimY: s.aim.y, aimSrc: 'stick' as const } : {}),
     };
   }
+  private readonly kept = new Set<PadButton>(); private readonly kept2 = new Set<PadButton>();
+  /** A frame frozen by a hit-stop runs no tick: keep what the pads pressed, so a freeze never swallows a button. Start pauses at once. */
+  hold() {
+    const now = performance.now() / 1000, s = this.pad.sample(now);
+    if (s.lost && this.lastDevice === 'pad') this.onPadLost();
+    for (const b of s.pressed) if (b === 'START') this.onPause(); else this.kept.add(b);
+    if (this.coop) for (const b of this.pad2.sample(now).pressed) this.kept2.add(b);
+  }
+  private withKept(s: PadSample, kept: Set<PadButton>): PadSample {
+    if (!kept.size) return s;
+    const pressed = new Set([...s.pressed, ...kept]); kept.clear(); return { ...s, pressed };
+  }
   read(): InputState {
     const key = (a: string, b?: string) => this.keys.has(a) || (b ? this.keys.has(b) : false);
     const consume = (...codes: string[]) => { const active = codes.some(code => this.pressed.has(code)); codes.forEach(code => this.pressed.delete(code)); return active; };
     // one unified path: keyboard and controller are merged here, once per simulation tick, so a button can never produce two actions
     const abort = this.sigAbort; this.sigAbort = false;   // a window blur cancels an open charge once; it must not stay set and cancel every later V
-    const s = this.pad.sample(performance.now() / 1000);
+    const s = this.withKept(this.pad.sample(performance.now() / 1000), this.kept);
     if (s.lost && this.lastDevice === 'pad') this.onPadLost();
     if (s.pressed.size || s.move.x || s.move.y) this.lastDevice = 'pad';
     if (s.pressed.has('START')) this.onPause();

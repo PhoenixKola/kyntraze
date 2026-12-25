@@ -5,5 +5,5 @@ test('Escape pauses, resume unpauses', async ({ page }) => {
   await expect(page.locator('.arena-viewport canvas')).toBeVisible();
   await page.waitForFunction(() => Boolean((window as Window & { __KYNT_QA__?: unknown }).__KYNT_QA__)); // arena scene (and its Esc handler) exists only after Kai's sheets load
   await page.keyboard.press('Escape'); await expect(page.getByTestId('pause-menu')).toBeVisible();
-  await page.getByRole('button', {name: /RESUME RUN/}).click(); await expect(page.getByTestId('pause-menu')).toHaveCount(0);
+  await page.getByRole('button', {name: /Resume run/i}).click(); await expect(page.getByTestId('pause-menu')).toHaveCount(0);
 });

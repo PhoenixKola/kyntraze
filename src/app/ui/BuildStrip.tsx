@@ -6,7 +6,7 @@ import { ASSET_BASE } from '../assetBase';
 const icon = (id: string) => `url(${ASSET_BASE}ui/upgrades/${id}.png)`;
 /** The build so far: one small medallion per owned card, rarity-bordered, category-tinted, with its stack count. Shown on the level-up and pause screens. */
 export function BuildStrip({ owned, title }: { owned: OwnedUpgrade[]; title: string }) {
-  if (!owned.length) return <div className="build-strip empty" data-testid="build-strip"><span className="build-title">{title}</span><em>No upgrades yet: your first choice defines your build.</em></div>;
+  if (!owned.length) return <div className="build-strip none" data-testid="build-strip"><span className="build-title">{title}</span><em>No upgrades yet: your first choice defines your build.</em></div>;
   return <div className="build-strip" data-testid="build-strip"><span className="build-title">{title}<em className="build-count">{owned.reduce((n, o) => n + o.stacks, 0)}</em></span><div className="build-chips">{owned.map(o => { const u = UPGRADE_BY_ID[o.id];
     const cat = CATEGORIES[u.category];
     return (

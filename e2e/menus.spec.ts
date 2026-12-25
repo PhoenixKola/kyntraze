@@ -15,10 +15,10 @@ test('pause + settings: no scrollbars, Esc closes Settings only, switches centre
   await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('/?seed=9&qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('start-run').click();
   await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(400);
   await page.keyboard.press('Escape'); await expect(page.getByTestId('pause-menu')).toBeVisible();
-  const pm = await noScroll(page, '[data-testid="pause-menu"] [role="dialog"]'); expect(pm!.x).toBeLessThanOrEqual(0); expect(pm!.y).toBeLessThanOrEqual(1);
-  const aband = page.getByRole('button', { name: /ABANDON RUN/ }); const ab = await aband.boundingBox(); const rb = await page.getByRole('button', { name: /RESUME RUN/ }).boundingBox();
-  expect(ab!.width).toBeLessThanOrEqual(rb!.width + 1);
-  await page.getByRole('button', { name: 'SETTINGS' }).click(); await expect(page.getByTestId('settings-menu')).toBeVisible();
+  const pm = await noScroll(page, '[data-testid="pause-menu"] .kz-pause-menu'); expect(pm!.x).toBeLessThanOrEqual(0); expect(pm!.y).toBeLessThanOrEqual(1);
+  const aband = page.getByRole('button', { name: /Abandon run/i }); const ab = await aband.boundingBox(); const rb = await page.getByRole('button', { name: /Resume run/i }).boundingBox();
+  expect(ab!.height).toBeLessThanOrEqual(rb!.height + 1);   // a quiet entry of the same list
+  await page.getByRole('button', { name: /^Settings/i }).click(); await expect(page.getByTestId('settings-menu')).toBeVisible();
   const sm = await noScroll(page, '[data-testid="settings-menu"] [role="dialog"]'); expect(sm!.x).toBeLessThanOrEqual(0);
   const sw = await page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('.setting-options input')].map(i => { const r = i.getBoundingClientRect(), l = i.closest('label')!.getBoundingClientRect(); return { cursor: getComputedStyle(i).cursor, dy: Math.abs((r.top + r.height / 2) - (l.top + l.height / 2)), lc: getComputedStyle(i.closest('label')!).cursor }; }));
   for (const s of sw) { expect(s.cursor).toBe('pointer'); expect(s.lc).toBe('pointer'); expect(s.dy).toBeLessThanOrEqual(1.5); }

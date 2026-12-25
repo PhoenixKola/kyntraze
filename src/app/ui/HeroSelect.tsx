@@ -9,11 +9,14 @@ import type { SaveV1 } from '../../sim/SaveSystem';
 import { ASSET_BASE } from '../assetBase';
 import type { ProgressTab } from './ProgressionScreen';
 import { CONTRACT_BY_ID, UNLOCK_BY_ID, type UnlockId } from '../../content/meta';
-import { Card, Chip, Cta, Frame, Tabs } from './b29/Kit';
+import { Cta, Frame, nice } from './b29/Kit';
+import { heroPainting } from '../../presentation/forms/heroArt';
+import '../heroes.css';
 import { formsFor, heroViewOf, kitFor, type FormView } from '../heroKitView';
 import { FAMILIARS, famForm } from '../../content/familiars';
 
 const kitImg = (n: string) => `${ASSET_BASE}ui/kit/${n}.webp`;
+const meta = (n: string) => `${ASSET_BASE}ui/meta/${n}.webp`;
 const PORTRAIT = (h: HeroId) => `${ASSET_BASE}${portraitPath(h, 0, 'rush')}`;
 const FANTASY: Partial<Record<string, string>> = {
   kai: 'A momentum fighter who snowballs through the horde and ascends through three transformations.',
@@ -76,31 +79,14 @@ function Roster({ heroes, hero, save, onPick }: { heroes: ReturnType<typeof hero
       {shown.map(h => {
         const fs = formsFor(h.id),
           n = fs.filter(f => unlocked(save, h.id, f)).length - 1,
-          m = fs.length - 1,
-          i = heroes.indexOf(h);
+          m = fs.length - 1;
         return (
-          <Card
-            key={h.id}
-            on={hero === h.id}
-            accent={h.accent}
-            onClick={() => onPick(h.id)}
-            testId={`hero-card-${h.id}`}
-            className="hs-hero"
-            label={`${h.name}, ${h.title}`}
-            onKeyDown={(e: React.KeyboardEvent) => move(e, h.id)}
-          >
-            <img className="hs-face" src={PORTRAIT(h.id)} alt="" draggable={false} />
-            <span className="hs-hero-t">
-              <b>{h.name}</b>
-              <small>{h.title.charAt(0) + h.title.slice(1).toLowerCase()}</small>
-              <small className="hs-tf">
-                {n}/{m} forms
-              </small>
-            </span>
-            <i className="hs-no" aria-hidden="true">
-              {String(i + 1).padStart(2, '0')}
-            </i>
-          </Card>
+          <button key={h.id} type="button" className={`hs-hero ${hero === h.id ? 'on' : ''}`} style={{ '--c': h.accent } as CSSProperties} onClick={() => onPick(h.id)} onKeyDown={e => move(e, h.id)}
+            aria-pressed={hero === h.id} aria-label={`${h.name}, ${h.title}`} data-testid={`hero-card-${h.id}`}>
+            <img className="hs-face" src={PORTRAIT(h.id)} alt="" draggable={false}/>
+            <span className="hs-hero-t"><b>{h.name}</b><small>{h.title.charAt(0) + h.title.slice(1).toLowerCase()}</small></span>
+            <span className="hs-pips" role="img" aria-label={`${n} of ${m} forms`}>{Array.from({ length: m }, (_, k) => <i key={k} className={k < n ? 'on' : ''}/>)}</span>
+          </button>
         );
       })}
       {paged && (
@@ -119,17 +105,21 @@ function Roster({ heroes, hero, save, onPick }: { heroes: ReturnType<typeof hero
     </nav>
   );
 }
-interface Props { modeName?: string; onMode?: () => void; locked?: string | null; hero: HeroId; onHero: (h: HeroId) => void; onProgress: (tab: ProgressTab) => void; onBack: () => void; onStart: () => void; seed: string; onSeed: (value: string) => void; arena: ArenaId; onArena: () => void; save: SaveV1; }
-export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress, onBack, onStart, seed, onSeed, arena, onArena, save }: Props) {
+interface Props { modeName?: string; modeId?: string; onMode?: () => void; locked?: string | null; hero: HeroId; onHero: (h: HeroId) => void; onProgress: (tab: ProgressTab) => void; onBack: () => void; onStart: () => void; seed: string; onSeed: (value: string) => void; arena: ArenaId; onArena: () => void; save: SaveV1; }
+export function HeroSelect({ modeName, modeId = 'classic', onMode, locked, hero, onHero, onProgress, onBack, onStart, seed, onSeed, arena, onArena, save }: Props) {
   const HEROES = heroesNow(), sel = HEROES.find(h => h.id === hero) ?? HEROES[0], forms = formsFor(sel.id), view = heroViewOf(sel.id);
   const [fi, setFi] = useState(0), [tab, setTab] = useState<'run' | 'kit'>('run'), [burst, setBurst] = useState(0); const [codex, setCodex] = useState(false);
   useEffect(() => { setFi(0); }, [hero]);   // presentation only: inspecting a form never changes the save or the run
-  const cur = forms[Math.min(fi, forms.length - 1)], isLocked = !unlocked(save, sel.id, cur), open = forms.filter(f => unlocked(save, sel.id, f)).length;
+  const cur = forms[Math.min(fi, forms.length - 1)], isLocked = !unlocked(save, sel.id, cur);
+  const art = heroPainting(sel.id, Math.min(fi, forms.length - 1)), boon = save.meta.boon ? UNLOCK_BY_ID[`boon_${save.meta.boon}` as UnlockId] : null, contract = save.meta.contract ? CONTRACT_BY_ID[save.meta.contract] : null;
+  const tile = (kind: string, value: string, img: string | null, go: () => void, testId: string, hint: string) => (
+    <button type="button" className="hs-row hs-tile" onClick={go} data-testid={testId} title={hint}>{img ? <img src={img} alt="" draggable={false}/> : <i aria-hidden="true"/>}<em>{kind}</em><b>{value}</b></button>
+  );
   const kit = kitFor(sel.id, Math.min(fi, forms.length - 1));
   return (
     <Frame
       testId="hero-select"
-      eyebrow="01 / RUNNER SELECTION"
+      eyebrow="Runner selection"
       title="Who faces the fracture?"
       onBack={onBack}
       className="hs"
@@ -153,20 +143,23 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
       />
       <section className="hs-spot" style={{ '--c': sel.accent } as CSSProperties} aria-live="polite" aria-label={`${sel.name} showcase`}>
         <header className="hs-name">
-          <Chip tone="gold">{sel.title}</Chip>
-          <h3 style={{ color: sel.accent }}>{sel.name}</h3>
-          <p>{STYLE[sel.id] ?? view?.style ?? sel.role}</p>
+          <p className="hs-title">{sel.title.charAt(0) + sel.title.slice(1).toLowerCase()}</p>
+          <h3>{sel.name}</h3>
+          <p className="hs-style">{STYLE[sel.id] ?? view?.style ?? sel.role}</p>
           <p className="hs-fantasy">{FANTASY[sel.id] ?? view?.fantasy ?? ''}</p>
         </header>
-        <Showcase hero={sel.id} form={cur} locked={isLocked} burst={burst} />
-        <FamPreview hero={sel.id} fi={Math.min(fi, forms.length - 1)} />
+        {art && <img key={`${sel.id}-${fi}`} className={`hs-art ${art.className} ${isLocked ? 'locked' : ''}`} src={art.src} alt="" draggable={false}/>}
+        <div className={`hs-field ${art ? '' : 'alone'}`}>
+          <Showcase hero={sel.id} form={cur} locked={isLocked} burst={burst} />
+          <FamPreview hero={sel.id} fi={Math.min(fi, forms.length - 1)} />
+        </div>
         <div className="hs-info">
-          <b>{isLocked ? 'Locked appearance' : cur.full}</b>
+          <b>{isLocked ? 'Locked appearance' : fi === 0 ? 'Starting form' : cur.full}</b>
           <small>
             {isLocked
               ? cur.how
               : fi === 0
-                ? 'Starting appearance. Transformations awaken in a run with F.'
+                ? 'Transformations awaken in a run: fill Drive, then press F.'
                 : 'Preview only. Awakens in a run once Drive is full.'}
           </small>
         </div>
@@ -186,70 +179,26 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
                   <img src={crestOf(sel.id, f)} alt="" draggable={false} />
                   <span>
                     <b>{lk ? 'Locked' : f.label}</b>
-                    <small>{i === 0 ? 'Base' : lk ? 'Sealed' : 'Unlocked'}</small>
+                    <small>{i === 0 ? 'Yours' : lk ? 'Sealed' : 'Unlocked'}</small>
                   </span>
                 </button>
               </li>
             );
           })}
-          <li className="hs-count">
-            <Chip tone={open === forms.length ? 'gold' : 'mute'}>
-              {open - 1}/{forms.length - 1} transformations
-            </Chip>
-          </li>
         </ul>
       </section>
       <aside className="hs-side">
-        <Tabs
-          tabs={[
-            { id: 'run', label: 'Run setup' },
-            { id: 'kit', label: 'Abilities' },
-          ]}
-          value={tab}
-          onChange={setTab}
-          testPrefix="hs-tab"
-        />
+        <div className="hs-tabs" role="tablist">{([['run', 'Run setup'], ['kit', 'Abilities']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)} data-testid={`hs-tab-${id}`}>{label}</button>)}</div>
         {tab === 'run' ? (
           <div className="hs-config">
-            <p className="hs-sec">
-              <span>Loadout</span>
-              <small>Click a tile to change it</small>
-            </p>
             <div className="hs-loadout" data-testid="loadout-strip" aria-label="Run loadout">
-              <button type="button" className={`hs-row hs-tile ${save.meta.boon ? 'set' : ''}`} onClick={() => onProgress('armory')} data-testid="loadout-boon">
-                <i aria-hidden="true">✦</i>
-                <em>Boon</em>
-                <b>{save.meta.boon ? UNLOCK_BY_ID[`boon_${save.meta.boon}` as UnlockId].name : 'None'}</b>
-                <small>{save.meta.boon ? 'A head start for this run' : 'Pick one in the Armory'}</small>
-              </button>
-              <button
-                type="button"
-                className={`hs-row hs-tile ${save.meta.contract ? 'set risk' : ''}`}
-                onClick={() => onProgress('contracts')}
-                data-testid="loadout-contract"
-              >
-                <i aria-hidden="true">❖</i>
-                <em>Contract</em>
-                <b>{save.meta.contract ? CONTRACT_BY_ID[save.meta.contract].name : 'Standard run'}</b>
-                <small>{save.meta.contract ? 'Harder run, bigger reward' : 'No extra risk'}</small>
-              </button>
-              {onMode && (
-                <button type="button" className="hs-row hs-tile set" onClick={onMode} data-testid="mode-open">
-                  <i aria-hidden="true">⬡</i>
-                  <em>Mode</em>
-                  <b>{modeName ?? 'Classic'}</b>
-                  <small>Run type and co-op</small>
-                </button>
-              )}
-              <button type="button" className="hs-row hs-tile" onClick={() => onProgress('armory')} data-testid="open-armory">
-                <i aria-hidden="true">⚔</i>
-                <em>Armory</em>
-                <b>{save.meta.marks.toLocaleString()} Marks</b>
-                <small>Spend on unlocks</small>
-              </button>
+              {onMode && tile('Mode', nice(modeName ?? 'Classic'), `${ASSET_BASE}art/menu/mode-${modeId}.webp`, onMode, 'mode-open', 'Run type and co-op')}
+              {tile('Boon', boon ? nice(boon.name) : 'None yet', boon ? meta(boon.icon) : null, () => onProgress('armory'), 'loadout-boon', boon ? boon.effect : 'Pick one in the Armory')}
+              {tile('Contract', contract ? nice(contract.name) : 'Standard run', contract ? meta(contract.icon) : null, () => onProgress('contracts'), 'loadout-contract', contract ? contract.rule : 'No extra risk')}
+              {tile('Armory', `${save.meta.marks.toLocaleString()} Marks`, meta('mark'), () => onProgress('armory'), 'open-armory', 'Spend them on unlocks')}
             </div>
             {locked ? (
-              <span className="mode-lock hs-lock" data-testid="mode-lock">
+              <span className="hs-lock" data-testid="mode-lock">
                 {locked}
               </span>
             ) : (
@@ -266,12 +215,12 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
                   <em>Arena</em>
                   <b>{ARENAS[arena].name}</b>
                 </span>
-                <span className="hs-arena-go">Change ›</span>
+                <span className="hs-arena-go">Change</span>
               </button>
             )}
             <label className="hs-seed">
               <span>
-                Run seed <small>optional · leave empty for a random run</small>
+                Run seed <small>leave empty for a random run</small>
               </span>
               <input aria-label="Run seed" value={seed} onChange={e => onSeed(e.target.value)} placeholder="Random on start" />
             </label>
@@ -311,8 +260,8 @@ export function HeroSelect({ modeName, onMode, locked, hero, onHero, onProgress,
         )}
         {codex && <MasteryCodex hero={sel.id} onClose={() => setCodex(false)} />}
         <div className="hs-deploy">
-          <Cta onClick={onStart} testId="start-run" sub={`${sel.name} · ${modeName ?? 'Classic'}`}>
-            DEPLOY
+          <Cta onClick={onStart} testId="start-run" sub={`${nice(sel.name)} · ${nice(modeName ?? 'Classic')}`}>
+            Deploy
           </Cta>
         </div>
       </aside>

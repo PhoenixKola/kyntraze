@@ -33,8 +33,8 @@ for (const [W, H] of [[960, 540], [640, 360]]) {
     test('death shows the Results with the hero name, Retry keeps the hero and the arena', async ({ page }) => {
       await pick(page, 'ren', 'ashen'); const before = await sim(page);
       await page.evaluate(() => { const s = (window as unknown as { __KYNT_QA__: { sim: () => S } }).__KYNT_QA__.sim(); s.player.hp = 0.0001; (s as unknown as { enemies: unknown[] }).enemies.push({ id: 7, kind: 'pursuer', x: s.player.x, y: s.player.y, hp: 50, maxHp: 50, radius: 17, speed: 0, damage: 500, touchCooldown: 0, mode: 'move', modeT: 0, attackCd: 99, aimX: 1, aimY: 0, stagger: 0, spawnedAt: 0 }); });
-      await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 15000 }); await expect(page.getByTestId('result-hero')).toContainText('REN');
-      await page.getByRole('button', { name: /RETRY SAME SEED|RUN IT AGAIN/ }).first().click(); await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(800); const after = await sim(page); expect(after.hero).toBe('ren'); expect(after.arena).toBe(before.arena); expect(after.phase).toBe('running');
+      await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 15000 }); await expect(page.getByTestId('result-hero')).toContainText(/ren/i);
+      await page.getByRole('button', { name: /Retry same seed|Run it again/i }).first().click(); await page.waitForFunction(() => Boolean((window as unknown as { __KYNT_QA__?: unknown }).__KYNT_QA__)); await page.waitForTimeout(800); const after = await sim(page); expect(after.hero).toBe('ren'); expect(after.arena).toBe(before.arena); expect(after.phase).toBe('running');
     });
   });
 }

@@ -14,7 +14,7 @@ test('a volume change in the second run keeps the marks of the first', async ({ 
   });
   await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 30_000 }); const first = await saved(page); expect(first.marks).toBeGreaterThan(0); expect(first.runs).toBe(1);
   await page.getByTestId('results-retry').click(); await expect(page.getByTestId('results-screen')).toHaveCount(0); await page.waitForFunction(() => (window as unknown as Qa).__KYNT_QA__?.sim().phase === 'running', null, { timeout: 60_000 }); await page.waitForTimeout(800);
-  await page.keyboard.press('Escape'); await page.getByTestId('pause-menu').waitFor(); await page.locator('.pz-set').click(); await page.getByTestId('settings-menu').waitFor();
+  await page.keyboard.press('Escape'); await page.getByTestId('pause-menu').waitFor(); await page.getByTestId('pause-settings').click(); await page.getByTestId('settings-menu').waitFor();
   await page.locator('.ks input[type=range]').first().fill('40'); await page.waitForTimeout(300);
   const now = await saved(page); expect(now.settings).not.toBe(first.settings); expect(now.marks).toBe(first.marks); expect(now.runs).toBe(first.runs);
 });

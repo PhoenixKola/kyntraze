@@ -12,7 +12,7 @@ const checkResults = async (page: Page, w: number, h: number, name: string) => {
   await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(900);
   await page.screenshot({ path: `${SHOTS}/${name}_${w}x${h}.png` });
   const r = await page.evaluate(() => {
-    const vis = [...document.querySelectorAll('[data-testid="results-screen"] button, [data-testid="hint-bar"]')].map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent ?? '').trim().slice(0, 24), l: b.left, tp: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; });
+    const vis = [...document.querySelectorAll('[data-testid="results-screen"] button, .rx-title')].map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent ?? '').trim().slice(0, 24), l: b.left, tp: b.top, r: b.right, b: b.bottom, w: b.width, h: b.height }; });
     const root = document.querySelector('[data-testid="results-screen"]') as HTMLElement;
     return { vis, docX: document.documentElement.scrollWidth - innerWidth, docY: document.documentElement.scrollHeight - innerHeight, rootX: root.scrollWidth - root.clientWidth };
   });

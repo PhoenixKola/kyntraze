@@ -43,7 +43,7 @@ async function pair(browser: Browser, ra: Relay, rb: Relay, heroA: string, heroB
   await a.page.getByTestId('create-room').click(); await expect(a.page.getByTestId('room-view')).toBeVisible(); const code = (await a.page.locator('.lb-roomcode b').innerText()).trim();
   await b.page.getByTestId('room-code').fill(code); await b.page.getByTestId('join-room').click(); await expect(b.page.getByTestId('room-view')).toBeVisible();
   await a.page.getByTestId(`room-hero-${heroA}`).click(); await b.page.getByTestId(`room-hero-${heroB}`).click();
-  await expect(a.page.getByTestId('station-r')).toContainText(heroB.toUpperCase()); await expect(b.page.getByTestId('station-r')).toContainText(heroA.toUpperCase());
+  await expect(a.page.getByTestId('station-r')).toContainText(heroB, { ignoreCase: true }); await expect(b.page.getByTestId('station-r')).toContainText(heroA, { ignoreCase: true });
   return { a, b, code };
 }
 

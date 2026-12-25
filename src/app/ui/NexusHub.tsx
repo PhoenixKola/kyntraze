@@ -1,5 +1,5 @@
 import { characters } from '../../characters/catalog';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HEROES, type HeroId } from '../../content/heroes';
 import type { SaveV1 } from '../../sim/SaveSystem';
 import { MILESTONES } from '../../b22/mastery';
@@ -7,6 +7,7 @@ import { hubAudio } from '../../game/audio/hubAudio';
 import { sharedAbilityAudio } from '../../game/audio/abilityAudio';
 import { ASSET_BASE } from '../assetBase';
 import { HintBar } from './Chrome';
+import { nice } from './b29/Kit';
 import { nexusLine } from '../../b31/nexusChatter';
 import { activeRegistry } from '../../characters/resolve';
 import { allArcsDone, arcDone, chronicleDone } from '../../b31/chronicles';
@@ -15,24 +16,23 @@ import { Emblem } from '../../ui/emblems';
 export type NexusDest = 'deploy' | 'heroes' | 'modes' | 'online' | 'armory' | 'contracts' | 'archives' | 'records' | 'settings' | 'title' | 'chronicles' | 'rivals' | 'dojo';
 type Nav = { id: NexusDest; label: string; sub: string; em: string };
 /** Destinations grouped by intent: play now, prepare the next run, look back. Settings sits apart as a utility. */
-const GROUPS: { name: string; kind: 'rows' | 'tiles'; items: Nav[] }[] = [
-  { name: 'Play', kind: 'rows', items: [
-    { id: 'chronicles', label: 'CHRONICLES', sub: 'Five runners, chapter by chapter', em: 'folio' },
-    { id: 'heroes', label: 'HEROES', sub: 'Runner, arena and seed', em: 'crest' },
-    { id: 'modes', label: 'MODES & CO-OP', sub: 'Run types, couch co-op', em: 'linked' },
-    { id: 'online', label: 'ONLINE CO-OP', sub: 'Fracture Alliance', em: 'constellation' },
-    { id: 'rivals', label: 'RIVAL HUNT', sub: 'Duel Vaelor, Ilyra or Draeven', em: 'rival' }] },
-  { name: 'Prepare', kind: 'tiles', items: [
-    { id: 'armory', label: 'ARMORY', sub: 'Unlocks and outfits', em: 'blade' },
-    { id: 'contracts', label: 'CONTRACTS', sub: 'Boons and risks', em: 'seal' },
-    { id: 'dojo', label: 'DOJO', sub: 'Mastery Dojo: evades, links and chains', em: 'dojo' }] },
-  { name: 'Legacy', kind: 'tiles', items: [
-    { id: 'archives', label: 'ARCHIVES', sub: 'Mastery and horizons', em: 'tome' },
-    { id: 'records', label: 'RECORDS', sub: 'Marks and best runs', em: 'trophy' }] },
+const GROUPS: { name: string; kind: 'full' | 'short'; items: Nav[] }[] = [
+  { name: 'Play', kind: 'full', items: [
+    { id: 'chronicles', label: 'Chronicles', sub: 'Five runners, chapter by chapter', em: 'folio' },
+    { id: 'heroes', label: 'Heroes', sub: 'Runner, arena and seed', em: 'crest' },
+    { id: 'modes', label: 'Modes and co-op', sub: 'Run types, couch co-op', em: 'linked' },
+    { id: 'online', label: 'Online co-op', sub: 'Two runners, one room code', em: 'constellation' },
+    { id: 'rivals', label: 'Rival hunt', sub: 'Duel Vaelor, Ilyra or Draeven', em: 'rival' }] },
+  { name: 'Prepare', kind: 'short', items: [
+    { id: 'armory', label: 'Armory', sub: 'Unlocks and outfits', em: 'blade' },
+    { id: 'contracts', label: 'Contracts', sub: 'Boons and risks', em: 'seal' },
+    { id: 'dojo', label: 'Dojo', sub: 'Mastery Dojo: evades, links and chains', em: 'dojo' }] },
+  { name: 'Legacy', kind: 'short', items: [
+    { id: 'archives', label: 'Archives', sub: 'Mastery and horizons', em: 'tome' },
+    { id: 'records', label: 'Records', sub: 'Marks and best runs', em: 'trophy' }] },
 ];
-const NAV = GROUPS.flatMap(g => g.items);
 const ACCENT: Record<HeroId, string> = { kai: '#ffab4a', ren: '#ff4a5c', sora: '#5eb6ff', vex: '#a982ff', astra: '#e0b24a' };
-const BLURB: Record<HeroId, string> = { kai: 'Kinetic vanguard. Momentum and comet fists.', ren: 'Crimson brawler. Close, heavy, relentless.', sora: 'Azure duelist. Blades from a distance.', vex: 'Fallen vanguard. Riposte and dimensional cuts.', astra: 'Gravity sovereign. Mass, orbit and pressure.' };
+const BLURB: Record<HeroId, string> = { kai: 'Momentum and comet fists. Every kill makes the next one faster.', ren: 'Close, heavy and relentless. Red lightning in every blow.', sora: 'Blades from a distance, and never where the swarm expects.', vex: 'Ripostes and cuts through the dimension itself.', astra: 'Mass, orbit and pressure. The swarm comes to her.' };
 /** Real game sprites (transparent south-facing sheets): frame size, Idle (16 f, 10 fps) and BasicPunch (14 f, 16 fps) strips. */
 const FRAME: Record<HeroId, [number, number]> = { kai: [152, 167], ren: [160, 170], sora: [152, 167], vex: [166, 170], astra: [97, 154] };
 const sheet = (h: HeroId, clip: 'idle' | 'basicpunch') => `${ASSET_BASE}art/${h}/south/sheets/${h}_south_${clip}.png`;
@@ -58,12 +58,11 @@ function Sprite({ id, punch }: { id: HeroId; punch: boolean }) {
 }
 interface Props { save: SaveV1; hero: HeroId; arenaName: string; modeName: string; onHero: (h: HeroId) => void; onGo: (d: NexusDest) => void; backLabel?: string }
 /** Fracture Nexus: the home hub between runs. Layered drifting sanctuary, a living rift gate that carries the selected runner into the arena, four hero shrines with the real animated sprites, a navigation rail, a synthesized ambience, and an attunement that grows with progression. Presentation over existing screens. */
-export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLabel = 'TITLE' }: Props) {
+export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLabel = 'Back to the title' }: Props) {
   const root = useRef<HTMLElement | null>(null);
   const reduced = save.settings.reducedEffects || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const att = useMemo(() => attunement(save), [save]);
-  const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null), [diving, setDiving] = useState(false), [near, setNear] = useState<NexusDest>('heroes');
-  const nearNav = NAV.find(n => n.id === near);
+  const [punch, setPunch] = useState<{ id: HeroId; n: number } | null>(null), [diving, setDiving] = useState(false);
   const motes = useMemo(() => Array.from({ length: reduced ? 10 : 22 + att.tier * 6 }, (_, i) => ({ l: (i * 37) % 100, d: (i * 13) % 17, t: 11 + (i * 7) % 12, s: 2 + (i % 4), o: 0.25 + ((i * 11) % 6) / 10 })), [reduced, att.tier]);
   const move = (e: React.PointerEvent) => { if (reduced || !root.current) return; const r = root.current.getBoundingClientRect(); root.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); root.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); };
   // ambience: starts with the hub, ends when it is left (retries on the first gesture while audio is still locked)
@@ -77,7 +76,7 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
   const diveTimer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(diveTimer.current), []);   // leaving the hub never starts a run late
   const deploy = () => { if (diving) return; hubAudio.deploy(); setDiving(true); diveTimer.current = window.setTimeout(() => onGo('deploy'), reduced ? 220 : 980); };
-  useEffect(() => {
+  useLayoutEffect(() => {   // layout, not passive: the listener must be gone before the next screen can be seen, or it eats that screen's first Esc
     const key = (e: KeyboardEvent) => {
       if (diving) return;
       if (e.key === 'Escape') { e.preventDefault(); onGo('title'); return; }
@@ -127,61 +126,34 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
             <i key={i} style={{ left: `${m.l}%`, animationDelay: `-${m.d}s`, animationDuration: `${m.t}s`, width: m.s, height: m.s, opacity: m.o }} />
           ))}
         </div>
+        <div className="nx-shade" aria-hidden="true" />
         <header className="nx-title">
           <div className="nx-util">
-            <button className="text-button nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">
+            <button type="button" className="nx-back" onClick={() => onGo('title')} data-pad-cancel data-testid="nexus-back">
               ← {backLabel}
             </button>
             <button type="button" className="nx-settings" onClick={() => onGo('settings')} data-testid="nexus-settings" aria-label="Settings">
-              <i aria-hidden="true">⚙</i>SETTINGS
+              Settings
             </button>
           </div>
-          <p className="eyebrow">
-            <span className="orange-tick" />
-            DIMENSIONAL SANCTUARY
-          </p>
-          <h1>FRACTURE NEXUS</h1>
+          <h1>Fracture Nexus</h1>
           <p className="nx-tag">Between runs, the broken world holds still.</p>
         </header>
         <nav className="nx-nav" aria-label="Fracture Nexus destinations">
           {GROUPS.map((g, gi) => (
-            <section key={g.name} className={`nx-group g${gi} rx-${g.kind}`} aria-label={g.name}>
+            <section key={g.name} className={`nx-group g${gi} ${g.kind}`} aria-label={g.name}>
               <h2>{g.name}</h2>
-              <div className="rx-set" style={{ '--n': g.items.length } as CSSProperties}>
-                {g.items.map(n => (
-                  <button
-                    key={n.id}
-                    type="button"
-                    className={`nx-item ${near === n.id ? 'near' : ''}`}
-                    onClick={() => onGo(n.id)}
-                    onFocus={() => setNear(n.id)}
-                    onPointerEnter={() => setNear(n.id)}
-                    data-testid={`nexus-${n.id}`}
-                  >
-                    <span className="rx-medal" aria-hidden="true">
-                      <Emblem n={n.em} size={20} />
-                    </span>
-                    <span className="rx-plate">
-                      <b>{n.label}</b>
-                      <small className="rx-sr">{n.sub}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
+              {g.items.map(n => (
+                <button key={n.id} type="button" className="nx-item" onClick={() => onGo(n.id)} title={g.kind === 'short' ? n.sub : undefined} data-testid={`nexus-${n.id}`}>
+                  <Emblem n={n.em} size={20} />
+                  <span>
+                    <b>{n.label}</b>
+                    {g.kind === 'full' && <small>{n.sub}</small>}
+                  </span>
+                </button>
+              ))}
             </section>
           ))}
-          {nearNav && (
-            <p className="rx-detail" aria-hidden="true" key={nearNav.id}>
-              <span className="rx-d-em">
-                <Emblem n={nearNav.em} size={16} />
-              </span>
-              <span className="rx-d-t">
-                <b>{nearNav.label}</b>
-                <span>{nearNav.sub}</span>
-              </span>
-              <i className="rx-d-go">›</i>
-            </p>
-          )}
         </nav>
         <section className="nx-gate-wrap" aria-label="Deploy">
           <button
@@ -220,12 +192,9 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
               ))}
             </span>
             <span className="nx-gate-label">
-              <span className="nx-gl-top">
-                <i className="nx-dot" aria-hidden="true" />
-                <b>DEPLOY</b>
-              </span>
+              <b>Deploy</b>
               <small>
-                <em>{sel.name}</em> · {modeName} · {arenaName}
+                {nice(sel.name)} · {nice(modeName)} · {arenaName}
               </small>
             </span>
           </button>
@@ -257,12 +226,9 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
                 </span>
                 {pn && <span key={punch!.n} className={`nx-burst b-${h.id}`} aria-hidden="true" />}
                 <span className="nx-hero-cap">
-                  <b>
-                    {on ? '✓ ' : ''}
-                    {h.name}
-                  </b>
+                  <b>{h.name}</b>
                   <small>
-                    {n}/{m} FORMS
+                    {n}/{m} forms
                   </small>
                 </span>
               </button>
@@ -271,15 +237,14 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
         </section>
         <aside className="nx-focus" aria-live="polite" key={hero}>
           <header className="nx-f-head">
-            <span className="nx-f-eye">Selected runner</span>
+            <em>{sel.title.charAt(0) + sel.title.slice(1).toLowerCase()}</em>
             <h2>{sel.name}</h2>
-            <em>{sel.title}</em>
             <span className="nx-f-pips" role="img" aria-label={`${fn} of ${fm} transformations unlocked`}>
               {Array.from({ length: fm }, (_, k) => (
                 <i key={k} className={k < fn ? 'on' : ''} />
               ))}
               <span>
-                {fn}/{fm} forms
+                {fn} of {fm} forms
               </span>
             </span>
           </header>
@@ -299,10 +264,10 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
             </div>
           </dl>
           <blockquote className="nx-say" data-testid="nexus-say">
-            <b>{say.who}</b>
             <q>{say.text}</q>
+            <b>{nice(say.who)}</b>
           </blockquote>
-          <div className="nx-att" title="Grows with unlocked forms, mastery and story progress">
+          <div className="nx-att" title={`Grows with unlocked forms, mastery (${att.mastery[0]} of ${att.mastery[1]}) and story progress`}>
             <div className="nx-att-top">
               <span>Attunement</span>
               <b>{['Dormant', 'Stirring', 'Resonant', 'Ascendant'][att.tier]}</b>
@@ -320,15 +285,12 @@ export function NexusHub({ save, hero, arenaName, modeName, onHero, onGo, backLa
                 <em key={m} className={att.score * 100 >= m ? 'on' : ''} style={{ left: `${m}%` }} />
               ))}
             </div>
-            <small>
-              Grows with forms, mastery and story · {att.mastery[0]}/{att.mastery[1]} mastery
-            </small>
           </div>
         </aside>
         <HintBar
           hints={[
-            { key: 'ENTER', pad: 'A', label: 'SELECT' },
-            { key: 'TAB', pad: 'D-PAD', label: 'NAVIGATE' },
+            { key: 'ENTER', pad: 'A', label: 'Select' },
+            { key: 'TAB', pad: 'D-PAD', label: 'Navigate' },
             { key: 'ESC', pad: 'B', label: backLabel },
           ]}
         />

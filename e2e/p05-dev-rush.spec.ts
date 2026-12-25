@@ -24,6 +24,6 @@ for (const [w, h] of [[1280, 720], [640, 360]] as const) test(`local co-op partn
   await page.screenshot({ path: `${shotDir('rush')}/coop-partner_${w}x${h}.png` });
 });
 
-test('hub copy: Chronicles names what it holds (the first four runners), not a stale roster count', async ({ page }) => {
-  await hub(page, 1280, 720); await expect(page.getByTestId('nexus-hub')).toContainText('The first four runners, chapter by chapter'); await expect(page.getByTestId('nexus-hub')).not.toContainText('The story of the four runners');
+test('hub copy: Chronicles names what it holds (all five runners), not a stale roster count', async ({ page }) => {
+  await hub(page, 1280, 720); await expect(page.getByTestId('nexus-hub')).toContainText('Five runners, chapter by chapter'); await expect(page.getByTestId('nexus-hub')).not.toContainText('The story of the four runners');
 });

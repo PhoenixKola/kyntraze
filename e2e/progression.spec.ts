@@ -30,8 +30,8 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   // a natural defeat earns marks, exactly once, shown on Results
   await startRun(page); await dieNaturally(page);
   const total = Number(await page.getByTestId('reward-total').locator('[data-n]').getAttribute('data-n')); expect(total).toBeGreaterThan(8); await page.waitForTimeout(700);
-  await expect(page.getByTestId('results-armory')).toBeVisible(); await expect(page.getByRole('button', { name: /RETURN TO HUB/ })).toBeVisible(); await expect(page.getByTestId('hint-bar')).toBeVisible();
-  const box = await page.getByTestId('hint-bar').boundingBox(); expect(box!.y + box!.height).toBeLessThanOrEqual(h);   // nothing pinned below the viewport
+  await expect(page.getByTestId('results-armory')).toBeVisible(); await expect(page.getByRole('button', { name: /Return to hub/i })).toBeVisible();
+  const box = await page.getByTestId('results-retry').boundingBox(); expect(box!.y + box!.height).toBeLessThanOrEqual(h);   // nothing pinned below the viewport
   await page.screenshot({ path: `${SHOTS}/results-defeat_${w}x${h}.png` });
   expect((await saved(page)).meta.marks).toBe(total); expect((await saved(page)).meta.counters.runs).toBe(1);
   await page.reload(); expect((await saved(page)).meta.marks).toBe(total);   // reload cannot grant again
@@ -39,15 +39,15 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`B18 loop at ${w}x$
   await page.getByTestId('archives-button').click(); await page.getByTestId('archives-rush-vault').click(); expect(await marks(page)).toBe(total);
   const bul = page.getByTestId('unlock-boon_bulwark'); await expect(bul).toHaveAttribute('data-state', total >= 15 ? 'available' : 'poor');
   expect(total).toBeGreaterThanOrEqual(15);   // one early defeat already buys the first boon
-  await bul.focus(); await page.keyboard.press('Enter'); await expect(bul).toContainText('CONFIRM'); expect(await marks(page)).toBe(total);   // first press never spends
+  await bul.focus(); await page.keyboard.press('Enter'); await expect(bul).toContainText(/confirm/i); expect(await marks(page)).toBe(total);   // first press never spends
   await page.waitForTimeout(260); await page.keyboard.press('Enter'); await expect(bul).toHaveAttribute('data-state', 'equipped'); expect(await marks(page)).toBe(total - 15);
   await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); expect(await marks(page)).toBe(total - 15);   // repeats never spend twice
   await page.screenshot({ path: `${SHOTS}/armory-purchased_${w}x${h}.png` });
   await page.getByTestId('tab-contracts').click(); await page.getByTestId('contract-overrun').click(); await expect(page.getByTestId('contract-overrun')).toHaveAttribute('aria-pressed', 'true'); await page.screenshot({ path: `${SHOTS}/contracts-selected_${w}x${h}.png` });
   expect((await saved(page)).meta.contract).toBe('overrun'); expect((await saved(page)).meta.boon).toBe('bulwark');
   // the selection survives a reload and reaches the run: contract chip, +20 max HP, faster spawns recorded in the sim
-  await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('loadout-boon')).toContainText('BULWARK'); await expect(page.getByTestId('loadout-contract')).toContainText('OVERRUN'); await page.screenshot({ path: `${SHOTS}/hero-loadout_${w}x${h}.png` });
-  await page.getByTestId('start-run').click(); await expect(page.getByTestId('hud-contract')).toContainText('OVERRUN', { timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__));
+  await page.reload(); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click(); await expect(page.getByTestId('loadout-boon')).toContainText(/bulwark/i); await expect(page.getByTestId('loadout-contract')).toContainText(/overrun/i); await page.screenshot({ path: `${SHOTS}/hero-loadout_${w}x${h}.png` });
+  await page.getByTestId('start-run').click(); await expect(page.getByTestId('hud-contract')).toContainText(/overrun/i, { timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__));
   expect(await page.evaluate(() => (window as unknown as W).__KYNT_QA__!.sim().player.maxHp)).toBe(120);
   await page.screenshot({ path: `${SHOTS}/hud-contract_${w}x${h}.png` });
   expect(errors).toEqual([]);
@@ -62,11 +62,11 @@ test('B18: a controlled victory rewards once; the real save is untouched by QA r
   await page.waitForTimeout(600); await page.evaluate(() => (window as unknown as { __KYNT_QA__: { killBoss: (k: string) => void } }).__KYNT_QA__.killBoss('seraph'));
   await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 20000 }); await page.waitForTimeout(800);
   const total = Number(await page.getByTestId('reward-total').locator('[data-n]').getAttribute('data-n')); expect(total).toBeGreaterThan(60);
-  await expect(page.getByTestId('reward-panel')).toContainText('NULL SERAPH'); await page.screenshot({ path: `${SHOTS}/results-victory_960x540.png` });
+  await expect(page.getByTestId('reward-panel')).toContainText(/null seraph/i); await page.screenshot({ path: `${SHOTS}/results-victory_960x540.png` });
   const qa = await saved(page); expect(qa.meta.marks).toBe(total); expect(qa.meta.feats.first_win).toBeGreaterThan(0); expect(qa.unlocks.stillfire).toBe(true);
   const real = await page.evaluate(() => JSON.parse(localStorage.getItem('kyntraze-b00-v1') ?? '{}'));
   expect(real.meta).toBeUndefined(); expect(real.unlocks).toEqual({ cometheart: true, stillfire: false });   // the real save was never written by the QA route
-  await page.getByTestId('results-armory').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.getByTestId('tab-archives').click(); await page.getByRole('tab', { name: /^FEATS/ }).click(); await expect(page.getByTestId('feat-first_win')).toHaveAttribute('data-done', 'true');   // Records groups feats under their own sub-tab since the Records redesign await page.screenshot({ path: `${SHOTS}/archives-earned_960x540.png` });
+  await page.getByTestId('results-armory').click(); await expect(page.getByTestId('progression')).toBeVisible(); await page.getByTestId('tab-archives').click(); await page.getByRole('tab', { name: /^Feats/i }).click(); await expect(page.getByTestId('feat-first_win')).toHaveAttribute('data-done', 'true');   // Records groups feats under their own sub-tab since the Records redesign await page.screenshot({ path: `${SHOTS}/archives-earned_960x540.png` });
 });
 
 test('B18: progression is fully reachable by controller (mocked pad) and keyboard focus is never lost on tab switches', async ({ page }) => {
@@ -78,6 +78,6 @@ test('B18: progression is fully reachable by controller (mocked pad) and keyboar
   for (const b of [13, 13, 14, 14, 14, 15, 15, 15, 12]) { if ((await focusId()) === 'archives-button') break; await tap(b); }   // D-pad until ARCHIVES has focus (layout wraps differently per width)
   expect(await focusId()).toBe('archives-button'); await tap(0); await expect(page.getByTestId('archives')).toBeVisible(); await page.waitForTimeout(200);
   expect(await focusId()).toBe('archives-open-rush'); for (const b of [13, 13, 13, 14, 14]) { if ((await focusId()) === 'archives-rush-vault') break; await tap(b); } expect(await focusId()).toBe('archives-rush-vault'); await tap(0); await expect(page.getByTestId('progression')).toBeVisible();   // Pass A: Archives sheet, D-pad down to the footer's Rush Relic Vault, A await page.waitForTimeout(300);
-  expect(await focusId()).toMatch(/tab-|ARMORY/); await tap(15); await tap(15); await tap(0); await expect(page.getByTestId('pane-archives')).toBeVisible();   // right, right, A: Archives tab
+  expect(await focusId()).toMatch(/tab-|armory/i); await tap(15); await tap(15); await tap(0); await expect(page.getByTestId('pane-archives')).toBeVisible();   // right, right, A: Archives tab
   expect(await focusId()).not.toBe(''); await page.screenshot({ path: `${SHOTS}/pad-archives_640x360.png` }); await tap(1); await expect(page.getByTestId('title-screen')).toBeVisible();   // B goes back
 });

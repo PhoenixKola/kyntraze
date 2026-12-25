@@ -64,6 +64,6 @@ im = Image.open(os.path.join(S, "cards.png")); W, H = im.size; rgb, al = key(im)
 for i, name in enumerate(names):
     r, c = divmod(i, 2); x0, x1, y0, y1 = c * W // 2, (c + 1) * W // 2, r * H // 4, (r + 1) * H // 4
     a = al[y0:y1, x0:x1]; bx0, bx1, by0, by1 = cell_bbox(a, 0.9)
-    crop = Image.fromarray(rgb[y0:y1, x0:x1].astype(np.uint8)).crop((bx0 + 4, by0 + 4, bx1 - 4, by1 - 4)); crop = crop.resize((480, round(480 * crop.height / crop.width)), Image.LANCZOS)
+    crop = Image.fromarray(rgb[y0:y1, x0:x1].astype(np.uint8)).crop((bx0 + 4, by0 + 4, bx1 - 4, by1 - 4)); crop = crop.resize((800, round(800 * crop.height / crop.width)), Image.LANCZOS)
     crop.save(os.path.join(P, "ui/cards", name + ".webp"), quality=84)
 print("cards", names)

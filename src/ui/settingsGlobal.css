@@ -2,7 +2,7 @@
    fixed footer with the save action. The franchise skin is gold; opened from Rush's own screens the accent turns Rush cyan. */
 .ks-scrim { z-index: 20; background: radial-gradient(ellipse at 50% 42%, rgba(11, 20, 33, .55), rgba(3, 6, 12, .86)); }
 .ks { --ks-ac: var(--kz-gold); --ks-ac-hi: var(--kz-gold-hi); position: relative; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
-  width: min(880px, 94vw); height: min(620px, 92vh); padding: 22px 24px 0; font: 15px/1.4 var(--kz-font); color: #dfe6ee; overflow: hidden; }
+  width: min(58.7em, 94vw); height: min(41.4em, 92vh); padding: 22px 24px 0; font: clamp(15px, 1.75vmin, 26px)/1.4 var(--kz-font); color: #dfe6ee; overflow: hidden; }
 .ks--rush .ks { --ks-ac: var(--kz-cyan); --ks-ac-hi: #b6eef6; }
 :where(.ks) button { font: inherit; color: inherit; cursor: pointer; }
 
@@ -27,7 +27,7 @@
 .ks-pane { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 18px 2px; scrollbar-width: thin; scrollbar-color: rgba(243, 232, 207, .25) transparent; animation: ks-in .22s var(--kz-ease-out) both; }
 @keyframes ks-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .ks-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; font-size: .86em; line-height: 1.45; color: #9fb0c0; }
-.ks-scope { display: inline-block; width: max-content; max-width: 100%; padding: 2px 9px; border-radius: 99px; font-size: .78em; font-weight: 700; letter-spacing: .03em; color: #dfeaf3;
+.ks-scope { display: inline-block; width: max-content; max-width: 100%; padding: 2px 9px; border-radius: 99px; font-size: max(10px, .78em); font-weight: 700; letter-spacing: .03em; color: #dfeaf3;
   background: rgba(112, 216, 232, .1); box-shadow: inset 0 0 0 1px rgba(112, 216, 232, .28); }
 .ks-list { display: grid; gap: 8px; }
 .ks-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; cursor: pointer;

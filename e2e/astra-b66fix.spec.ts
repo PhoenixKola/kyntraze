@@ -36,6 +36,6 @@ test('Sanctuary shrine row: five shrines, Astra has her throne and real form cou
     await page.setViewportSize({ width: v.w, height: v.h }); await page.goto('/?seed=31&qa=1&unlock=all'); await page.getByTestId('play-button').click(); await page.waitForTimeout(2500);
     await page.screenshot({ path: `test-results/b66fix/shrine-${v.w}.png` });
     const m = await page.evaluate(() => { const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect(); const a = r('[data-testid="nexus-hero-astra"]'), f = r('.nx-focus'); return { astra: a && { l: a.left, t: a.top, r: a.right, b: a.bottom }, focus: f && { l: f.left, t: f.top, r: f.right, b: f.bottom }, cap: document.querySelector('[data-testid="nexus-hero-astra"] .nx-hero-cap small')?.textContent }; });
-    expect(m.cap).toMatch(/2\/2 FORMS/); expect(m.astra).toBeTruthy();
+    expect(m.cap).toMatch(/2\/2 forms/i); expect(m.astra).toBeTruthy();
   }
 });

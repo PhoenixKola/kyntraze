@@ -14,7 +14,7 @@ const CREDITS: [string, string][] = [
   ['Design & direction', 'The KYNTRAZE owner'], ['Production', 'Built with Claude Code'],
   ['Artwork', 'Original, generated with ImageGen from original prompts, then cleaned and fitted by the project\'s own scripts'],
   ['Music & sound', 'Original, synthesised in code and by the project\'s own scripts; no samples or third-party recordings'],
-  ['Software', 'Phaser, React, Vite (MIT) · TypeScript (Apache 2.0)'], ['Fonts', 'Your system\'s own; none are bundled'],
+  ['Software', 'Phaser, React, Vite (MIT) · TypeScript (Apache 2.0)'], ['Fonts', 'Barlow, Cinzel, Chakra Petch, Big Shoulders, Almendra, Philosopher, Alegreya and Kanit (SIL Open Font License 1.1)'],
 ];
 function Credits({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);

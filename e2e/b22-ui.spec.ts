@@ -30,7 +30,7 @@ test('B22 UI: pause stats stay inside their boxes, runners panel, modal X closes
 });
 test('B22 UI: runners records panel shows a card for every hero with their forms', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 }); await seed(page); await page.goto('/?qa=1'); await page.getByTestId('play-button').click(); await page.getByTestId('nexus-heroes').click();
-  await page.getByText('ARMORY').first().click(); await page.getByTestId('tab-archives').click(); await page.waitForTimeout(500);
-  await page.getByTestId('runner-records').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await expect(page.locator('.pg-runner')).toHaveCount(HERO_IDS.length);
+  await page.getByTestId('open-armory').click(); await page.getByTestId('tab-archives').click(); await page.waitForTimeout(500);
+  await page.getByTestId('runner-records').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await expect(page.getByTestId('runner-records').locator('article')).toHaveCount(HERO_IDS.length);
   await page.screenshot({ path: 'test-results/b22-ui-runners.png' });
 });

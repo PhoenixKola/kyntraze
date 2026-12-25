@@ -11,8 +11,11 @@ import { bondOfHero } from '../../bonds/model';
 import { artOf, artsOfCompanion } from '../../bonds/arts';
 import { effectiveStage, loadBond } from '../../bonds/profile';
 import { lookOf, artFor } from '../../bonds/runtime';
-import { Card, Chip, Cta, Frame, Panel } from './b29/Kit';
-import { HeroSprite } from './HeroSprite';
+import { Cta, Frame } from './b29/Kit';
+import { ASSET_BASE } from '../assetBase';
+import { heroPainting } from '../../presentation/forms/heroArt';
+import '../modes.css';
+import '../lobby.css';
 import { DEFAULT_SERVER_URL } from '../../net/defaultServer';
 
 interface Props { notice?: string; savedUrl: string; savedName: string; hero: HeroId; /** P02: an open connection whose room is back in the lobby (a rematch) */ initialNet?: NetClient | null; onSaveServer: (url: string, name: string) => void; onStart: (net: NetClient, seed: number) => void; onBack: () => void }
@@ -36,21 +39,28 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
   };
   const room = net?.room, leave = () => { net?.close(); onBack(); }, me = room?.players[room.you], official = url === DEFAULT_SERVER_URL && !adv;
   const allow = (r: 'lf' | 'ma' | 'ba') => roomAllows(mode, r);
-  const heroPick = (cur: HeroId, pick: (x: HeroId) => void, label: string, testPrefix?: string) => (
-    <div className="lb-heroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties} role="group" aria-label={label}>
+  const heroPick = (cur: HeroId | undefined, pick: (x: HeroId) => void, label: string, testPrefix?: string) => (
+    <div className="ms-pheroes lb-heroes" role="group" aria-label={label}>
       {HERO_IDS.map(x => (
-        <Card key={x} on={cur === x} accent={HERO_BY_ID[x].accent} onClick={() => pick(x)} testId={testPrefix ? `${testPrefix}-${x}` : undefined}>
-          <b>{x.toUpperCase()}</b>
-        </Card>
+        <button key={x} type="button" aria-pressed={cur === x} className={`ms-ph ${cur === x ? 'on' : ''}`} onClick={() => pick(x)} data-testid={testPrefix ? `${testPrefix}-${x}` : undefined}>
+          <img src={`${ASSET_BASE}${x === 'kai' ? 'ui/kai-portrait-base.png' : `ui/heroes/${x}-portrait-base.webp`}`} alt="" draggable={false}/><b>{HERO_BY_ID[x].name.charAt(0) + HERO_BY_ID[x].name.slice(1).toLowerCase()}</b>
+        </button>
       ))}
     </div>
   );
   const stage = !net ? 'CONNECT' : !room ? 'CHOOSE' : 'ROOM';
   const them = room ? room.players.find((_, i) => i !== room.you) : undefined;
   const bondLine = (who: { hero: HeroId; bond?: WireBond }) => { const d = bondOfHero(who.hero), b = who.bond; if (!d || !b) return ''; const a = artOf(b.art); return ` · ${d.stages[b.look - 1].title}${a ? ` · ${a.name}` : ''}`; };
-  const station = (side: 'l' | 'r', who: { name: string; hero: HeroId; ready?: boolean; connected?: boolean; bond?: WireBond; grace?: number } | null, label: string) => <div className={`lb-station ${side} ${who ? '' : 'empty'}`} style={who ? { '--c': HERO_BY_ID[who.hero].accent } as React.CSSProperties : undefined} data-testid={`station-${side}`}>
-    {who ? <HeroSprite hero={who.hero} k={1.35} flip={side === 'r'}/> : <span className="lb-ghost" aria-hidden="true"/>}
-    <span className="lb-plate"><b>{who ? who.name : 'Open seat'}</b><small>{who ? `${HERO_BY_ID[who.hero].name}${room ? (who.connected === false ? ` · reconnecting (${who.grace ?? 0} s)` : who.ready ? ' · ready' : ' · getting ready') : ''}${room ? bondLine(who) : ''}` : label}</small></span></div>;
+  const station = (side: 'l' | 'r', who: { name: string; hero: HeroId; ready?: boolean; connected?: boolean; bond?: WireBond; grace?: number } | null, label: string) => {
+    const art = heroPainting(who?.hero ?? 'ren');
+    const state = !room || !who ? '' : who.connected === false ? `Reconnecting (${who.grace ?? 0} s)` : who.ready ? 'Ready' : 'Getting ready';
+    return (
+      <div className={`lb-station ${side} ${who ? '' : 'none'} ${who?.ready ? 'ready' : ''}`} style={who ? { '--c': HERO_BY_ID[who.hero].accent } as React.CSSProperties : undefined} data-testid={`station-${side}`}>
+        {art && <img key={who?.hero ?? 'none'} className={art.className} src={art.src} alt="" draggable={false}/>}
+        <p className="lb-plate"><b>{who ? who.name : 'Open seat'}</b><small>{who ? `${HERO_BY_ID[who.hero].name.charAt(0)}${HERO_BY_ID[who.hero].name.slice(1).toLowerCase()}${room ? bondLine(who) : ''}` : label}</small>{state && <em>{state}</em>}</p>
+      </div>
+    );
+  };
   const mine = me ? { name: me.name, hero: me.hero, ready: me.ready, connected: me.connected, bond: me.bond } : { name: name || 'You', hero: h };
   const create = () => net?.send({ t: 'create', hero: h, mode, arena: defaultArena(mode, entry), bond: localBond(h), ...(lf && allow('lf') ? { lf: true } : {}), ...(ma && allow('ma') ? { ma: true } : {}), ...(ba && allow('ba') ? { ba: true } : {}), ...(mode === 'rival_hunt' ? { rival, tier } : {}) });
   const setBond = (b: WireBond, hero = me?.hero ?? h) => net?.send({ t: 'ready', ready: false, hero, bond: b });
@@ -116,7 +126,7 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
     <Frame
       testId="online-lobby"
       className="b29-lobby"
-      eyebrow="ONLINE CO-OP · ALLIANCE CHAMBER"
+      eyebrow="Online co-op"
       title={room ? `Room ${room.code}` : 'Fight together'}
       sub={room ? 'Share the code, pick your runner, then ready up.' : 'Team up with a friend over the internet.'}
       onBack={leave}
@@ -124,10 +134,8 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
       lit
       right={
         <>
-          <Chip tone={stage === 'ROOM' ? 'gold' : 'teal'}>
-            {stage === 'CONNECT' ? 'Step 1 · Say hello' : stage === 'CHOOSE' ? 'Step 2 · Host or join' : 'Step 3 · Ready up'}
-          </Chip>
-          {net && net.rtt > 0 && <Chip tone="mute">{net.rtt} ms</Chip>}
+          <ol className="lb-steps">{(['CONNECT', 'CHOOSE', 'ROOM'] as const).map((x, i) => <li key={x} data-n={i + 1} className={x === stage ? 'on' : ''} aria-current={x === stage ? 'step' : undefined}>{['Say hello', 'Host or join', 'Ready up'][i]}</li>)}</ol>
+          {net && net.rtt > 0 && <span className="lb-rtt">{net.rtt} ms</span>}
         </>
       }
       hints={[
@@ -139,13 +147,14 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
       {station('l', stage === 'CONNECT' || stage === 'CHOOSE' ? { name: name || 'You', hero: h } : mine, 'You')}
       <div className="lb-center">
         {!net && (
-          <Panel title="Welcome to the alliance" className="lb-card">
+          <section className="lb-card narrow">
+            <h3>Two runners, one fight</h3>
             {notice && (
               <p className="lb-note warn" role="status" data-testid="lobby-notice">
                 {notice}
               </p>
             )}
-            <p className="lb-lead">Two runners, one fight. Choose a name and we will find the room for you to host or join.</p>
+            <p className="lb-lead">Choose the name your friend will see. After that you host a room or join theirs.</p>
             <label className="lb-field">
               Your name
               <input value={name} maxLength={24} onChange={e => setName(e.target.value.replace(/[^\w .-]/g, ''))} data-testid="player-name" />
@@ -161,8 +170,8 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                 <b>We could not connect.</b> {fail}. Check your internet and try again.
               </p>
             )}
-            <Cta onClick={() => void connect()} disabled={!ok || busy} testId="connect" sub={busy ? 'One moment' : 'Connect to the alliance'}>
-              {busy ? 'CONNECTING…' : fail ? 'TRY AGAIN' : 'FIND A PARTNER'}
+            <Cta onClick={() => void connect()} disabled={!ok || busy} testId="connect" sub={busy ? 'One moment' : undefined}>
+              {busy ? 'Connecting…' : fail ? 'Try again' : 'Connect'}
             </Cta>
             <details className="lb-adv" open={!official}>
               <summary>Advanced: server</summary>
@@ -191,26 +200,22 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                   : 'Enter a wss:// address (ws://127.0.0.1 works for a local test server).'}
               </p>
             </details>
-          </Panel>
+          </section>
         )}
         {net && !room && (
-          <Panel title="Pick your runner, then host or join" className="lb-card">
+          <section className="lb-card">
             {status}
             {net.error && net.status !== 'failed' && (
               <p className="lb-note err" role="alert" data-testid="net-error">
                 {net.error}
               </p>
             )}
-            {heroPick(h, setH, 'Hero')}
+            <div className="lb-pick"><h4>Your runner</h4>{heroPick(h, setH, 'Hero')}</div>
             <div className="lb-split">
               <div className="lb-half">
                 <h4>Host a game</h4>
-                <div className="lb-modes" role="group" aria-label="Mode">
-                  {ROOM_MODES.map(m => (
-                    <Card key={m} on={mode === m} onClick={() => setMode(m)} testId={`lobby-mode-${m}`}>
-                      <b>{ROOM_MODE_INFO[m].label}</b>
-                    </Card>
-                  ))}
+                <div className="ms-optrow" role="group" aria-label="Mode">
+                  {ROOM_MODES.map(m => <button key={m} type="button" aria-pressed={mode === m} className={`ms-opt ${mode === m ? 'on' : ''}`} onClick={() => setMode(m)} data-testid={`lobby-mode-${m}`}>{ROOM_MODE_INFO[m].label}</button>)}
                 </div>
                 {mode === 'odyssey' && (
                   <div className="ms-optrow" role="group" aria-label="Starting realm">
@@ -261,28 +266,20 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                     </div>
                   </>
                 )}
-                {allow('lf') && (
-                  <button type="button" className={`ms-opt ${lf ? 'on' : ''}`} data-testid="lobby-living" aria-pressed={lf} onClick={() => setLf(!lf)}>
-                    Living Fractures: {lf ? 'on' : 'off'}
-                  </button>
-                )}
-                {allow('ba') && (
-                  <button type="button" className={`ms-opt ${ba ? 'on' : ''}`} data-testid="lobby-bond" aria-pressed={ba} onClick={() => setBa(!ba)}>
-                    Bond Arts: {ba ? 'on' : 'off'}
-                  </button>
-                )}
-                {allow('ma') && (
-                  <button type="button" className={`ms-opt ${ma ? 'on' : ''}`} data-testid="lobby-mastery" aria-pressed={ma} onClick={() => setMa(!ma)}>
-                    Mastery Rules: {ma ? 'on' : 'off'}
-                  </button>
-                )}
+                <div className="lb-rules">
+                  {([['lf', lf, setLf, 'living', 'Living Fractures'], ['ba', ba, setBa, 'bond', 'Bond Arts'], ['ma', ma, setMa, 'mastery', 'Mastery Rules']] as const).map(([id, on, set, test, label]) => allow(id) && (
+                    <div key={id} className={`ms-living ${on ? 'on' : ''}`}>
+                      <button type="button" className="ms-switch" data-testid={`lobby-${test}`} aria-pressed={on} onClick={() => set(!on)}><span className="ms-sw-track"><i/></span><span className="ms-sw-copy"><b>{label}</b></span></button>
+                    </div>
+                  ))}
+                </div>
                 <p className="lb-note" data-testid="lobby-rules">
                   {roomLabel({ mode, lf: lf && allow('lf'), ma: ma && allow('ma'), ba: ba && allow('ba'), ...(mode === 'rival_hunt' ? { rival, tier } : {}) })}.{' '}
                   {ROOM_MODE_INFO[mode].blurb}
                   {(lf && allow('lf')) || (ma && allow('ma')) || (ba && allow('ba')) ? ' Any rule here makes the room unranked.' : ''}
                 </p>
                 <Cta onClick={create} testId="create-room" sub="Get a room code">
-                  HOST A GAME
+                  Host
                 </Cta>
               </div>
               <div className="lb-half">
@@ -308,14 +305,14 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                   sub={code.length < 5 ? `${5 - code.length} more characters` : 'Enter the room'}
                   pad={false}
                 >
-                  JOIN
+                  Join
                 </Cta>
               </div>
             </div>
-          </Panel>
+          </section>
         )}
         {net && room && (
-          <Panel title="Your alliance" className="lb-card" data-testid="room-view">
+          <section className="lb-card" data-testid="room-view">
             {status}
             <div className="lb-roomcode">
               <small>Room code</small>
@@ -335,22 +332,7 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
                     : 'Your partner is getting ready.'}
             </p>
             {!me?.ready && (
-              <div className="lb-heroes" style={{ '--n': HERO_IDS.length } as React.CSSProperties} role="group" aria-label="Your hero">
-                {HERO_IDS.map(x => (
-                  <Card
-                    key={x}
-                    on={me?.hero === x}
-                    accent={HERO_BY_ID[x].accent}
-                    onClick={() => {
-                      setH(x);
-                      setBond(localBond(x), x);
-                    }}
-                    testId={`room-hero-${x}`}
-                  >
-                    <b>{HERO_BY_ID[x].name}</b>
-                  </Card>
-                ))}
-              </div>
+              heroPick(me?.hero, x => { setH(x); setBond(localBond(x), x); }, 'Your hero', 'room-hero')
             )}
             {bondPick()}
             <Cta
@@ -359,15 +341,15 @@ export function OnlineLobby({ notice, savedUrl, savedName, hero, initialNet, onS
               disabled={net.status !== 'connected'}
               sub={me?.ready ? 'Press to cancel' : room.players.length < 2 ? 'You can ready up while you wait' : 'Lock in your runner'}
             >
-              {me?.ready ? 'NOT READY' : 'READY'}
+              {me?.ready ? 'Not ready' : 'Ready'}
             </Cta>
-          </Panel>
+          </section>
         )}
       </div>
       {station(
         'r',
         room && them ? { name: them.name, hero: them.hero, ready: them.ready, connected: them.connected, bond: them.bond, grace: them.grace } : null,
-        room ? 'Waiting for a partner' : 'Your partner will stand here',
+        room ? 'Send your friend the code' : 'Your partner stands here',
       )}
     </Frame>
   );

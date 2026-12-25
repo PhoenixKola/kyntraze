@@ -51,7 +51,7 @@ const PLAY: Record<string, (page: Page, first: boolean) => Promise<void>> = {
     await expect(page.getByTestId('nexus-hub')).toBeVisible({ timeout: 60000 }); await page.getByTestId('nexus-heroes').click(); await page.getByTestId('start-run').click();
     await expect(page.locator('canvas').first()).toBeVisible({ timeout: 60000 }); await page.waitForTimeout(4000);
     await page.keyboard.down('d'); await page.waitForTimeout(900); await page.keyboard.up('d');
-    await page.getByRole('button', { name: 'Pause game' }).click(); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.locator('.pz-abandon').click();
+    await page.getByRole('button', { name: 'Pause game' }).click(); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.getByTestId('pause-abandon').click(); await page.getByTestId('abandon-yes').click();
   },
   async tactics(page) {
     await expect(page.getByTestId('tx-menu')).toBeVisible({ timeout: 60000 }); await page.getByTestId('tx-tab-practice').click(); await page.getByTestId('tx-card-patrol').click();

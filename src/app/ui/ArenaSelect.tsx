@@ -1,7 +1,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { ARENAS, ARENA_IDS, type ArenaId } from '../../content/arenas';
 import { ASSET_BASE } from '../assetBase';
-import { Chip, Cta, Frame } from './b29/Kit';
+import { Cta, Frame } from './b29/Kit';
+import '../arena-select.css';
 
 export const arenaCardUrl = (id: ArenaId) => `${ASSET_BASE}${ARENAS[id].artDir}/card.png`;
 const scenic = (id: ArenaId) => `art/menu/arena-${id}.webp`;
@@ -24,13 +25,12 @@ export function ArenaSelect({ selected, onSelect, onBack, allowed, onSwitchMode 
     const at = open.indexOf((document.activeElement as HTMLElement | null)?.dataset.arena as ArenaId), i = at < 0 ? open.indexOf(shown) : at, n = open[Math.max(0, Math.min(open.length - 1, i + d))]; if (!n) return;
     e.preventDefault(); choose(n); strip.current?.querySelector<HTMLElement>(`[data-arena="${n}"]`)?.focus();
   };
-  const facts: [string, string][] = [['Hazard', hz.name], ['Rhythm', `A strike roughly every ${hz.intervalStart}s, tightening to ${hz.intervalEnd}s as the run goes on`], ['Ground', cover(cur.solids.length)], ['Runs', REALM(shown) ? 'Fracture Expedition' : 'Classic, Endless, Boss Rush and challenges']];
-  return <Frame testId="arena-select" className="b29-arena" eyebrow="02 / PROJECTION CHAMBER" title="Where does the fracture open?" onBack={onBack} accent={accent} bg={scenic(shown)} lit
+  const facts: [string, string][] = [['Rhythm', `A strike roughly every ${hz.intervalStart}s, tightening to ${hz.intervalEnd}s as the run goes on`], ['Ground', cover(cur.solids.length)], ['Runs', REALM(shown) ? 'Fracture Expedition' : 'Classic, Endless, Boss Rush and challenges']];
+  return <Frame testId="arena-select" className="b29-arena" eyebrow="Projection chamber" title="Where does the fracture open?" onBack={onBack} accent={accent} bg={scenic(shown)} lit
     hints={[{ key: '←→', pad: 'D-PAD', label: 'CHOOSE' }, { key: 'ENTER', pad: 'A', label: 'CONFIRM' }, { key: 'ESC', pad: 'B', label: 'BACK' }]}>
     <section className="asx-detail" aria-live="polite" key={shown}>
       <div className="asx-text">
-        <p className="eyebrow">{cur.difficulty === 'REALM' ? 'Expedition realm' : 'Classic arena'}</p><h3 style={{ color: accent }}>{cur.name}</h3>
-        <div className="asx-chips">{cur.mood.map(m => <Chip key={m} tone="teal">{m.charAt(0) + m.slice(1).toLowerCase()}</Chip>)}</div>
+        <p className="asx-kind">{cur.difficulty === 'REALM' ? 'Expedition realm' : 'Classic arena'} · {cur.mood.map(m => m.toLowerCase()).join(', ')}</p><h3>{cur.name}</h3>
         <p className="asx-blurb">{cur.blurb}</p>
         <div className="asx-haz"><b>{hz.name}</b><span>{cur.hazardCue.replace(/^[A-Z ]+:\s*/, '').replace(/^./, c => c.toUpperCase())}</span></div>
         <dl className="asx-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -44,13 +44,12 @@ export function ArenaSelect({ selected, onSelect, onBack, allowed, onSwitchMode 
           className={`asx-card ${on ? 'on' : ''} ${look ? 'look' : ''} ${a.unlocked ? '' : 'locked'} ${fit ? '' : 'other'}`} style={{ '--c': ACCENT[id] } as CSSProperties}
           onClick={() => choose(id)} onDoubleClick={() => { if (fit) { onSelect(id); onBack(); } }}>
           <span className="asx-thumb" style={{ backgroundImage: preview(id) }} aria-hidden="true"/><span className="asx-shade" aria-hidden="true"/>
-          <span className="asx-name"><b>{a.name}</b><span className="asx-state">{!a.unlocked ? 'Locked' : !fit ? (REALM(id) ? 'Expedition realm · switches mode' : 'Classic arena · switches mode') : on ? 'Selected' : a.mood.slice(0, 2).map(m => m.charAt(0) + m.slice(1).toLowerCase()).join(' · ')}</span></span>
-          {on && <em className="b29-check" aria-hidden="true">✓</em>}
+          <span className="asx-name"><b>{a.name}</b><span className="asx-state">{!a.unlocked ? 'Locked' : !fit ? (REALM(id) ? 'For Expedition runs' : 'For Classic runs') : on ? 'Selected' : a.mood.slice(0, 2).map(m => m.charAt(0) + m.slice(1).toLowerCase()).join(' · ')}</span></span>
         </button>; })}
     </div>
     <div className="asx-act">
-        {ok ? <Cta onClick={onBack} testId="arena-confirm" sub="Return to deployment">CONFIRM ARENA</Cta>
-          : <Cta onClick={() => { setPeek(null); onSwitchMode?.(other, shown); }} testId="arena-switch" sub={`Switch to ${other === 'classic' ? 'Classic' : 'Fracture Expedition'}`}>USE THIS ARENA</Cta>}
+        {ok ? <Cta onClick={onBack} testId="arena-confirm" sub={cur.name}>Confirm</Cta>
+          : <Cta onClick={() => { setPeek(null); onSwitchMode?.(other, shown); }} testId="arena-switch" sub={`Switch to ${other === 'classic' ? 'Classic' : 'Fracture Expedition'}`}>Use this arena</Cta>}
     </div>
     </div>
   </Frame>;

@@ -2,7 +2,7 @@
 [data-game] { --kz-font: Barlow, 'Segoe UI', system-ui, sans-serif; --kz-font-title: Cinzel, 'Palatino Linotype', Georgia, serif; --kz-title-track: .04em;
   --kz-theme: #c9a36c; --kz-theme-hi: #f3e0b4; --kz-panel: linear-gradient(180deg, rgba(24, 40, 56, .97), rgba(11, 20, 33, .985)); --kz-line: rgba(201, 163, 108, .38); --kz-panel-text: #eef3ff; --kz-corner: 8px;
   --kz-veil: 6 11 18; --kz-cta: linear-gradient(180deg, #f8ebc6, #d9a94a); --kz-cta-ink: #1c1204; --kz-plate: inset(0 round 8px); --kz-band: none; --kz-scene: none; }
-[data-game="rush"] { --kz-font-title: 'Chakra Petch', Barlow, 'Segoe UI', sans-serif; --kz-title-track: .02em; --kz-theme: #e9a94a; --kz-theme-hi: #ffdf9a; --kz-panel: linear-gradient(180deg, rgba(12, 30, 38, .97), rgba(5, 13, 19, .985)); --kz-line: rgba(233, 169, 74, .42); --kz-corner: 3px; }
+[data-game="rush"] { --kz-font-title: 'Chakra Petch', Barlow, 'Segoe UI', sans-serif; --kz-title-track: .02em; --kz-theme: #e9a94a; --kz-theme-hi: #ffdf9a; --kz-panel: linear-gradient(180deg, rgba(12, 30, 38, .97), rgba(5, 13, 19, .985)); --kz-line: rgba(233, 169, 74, .42); --kz-corner: 3px; --kz-plate: polygon(.42em 0, 100% 0, 100% calc(100% - .42em), calc(100% - .42em) 100%, 0 100%, 0 .42em); }
 [data-game="tactics"] { --kz-font-title: 'Big Shoulders Display', 'Arial Narrow', Barlow, sans-serif; --kz-title-track: .03em; --kz-theme: #d9a94a; --kz-theme-hi: #f7dc9c; --kz-panel: linear-gradient(180deg, rgba(14, 26, 34, .97), rgba(6, 12, 18, .985)); --kz-line: rgba(217, 169, 74, .45); --kz-corner: 4px; --kz-veil: 5 12 16; --kz-cta: linear-gradient(100deg, #ffe19a, #e0982f); --kz-plate: polygon(.5em 0, 100% 0, calc(100% - .5em) 100%, 0 100%); --kz-band: polygon(0 5%, 100% 0, 100% 95%, 0 100%); --kz-scene: url(/art/tactics/story/key_title.webp); }
 [data-game="legends"] { --kz-font-title: 'KZ Duel', 'Palatino Linotype', Georgia, serif; --kz-title-track: .01em; --kz-theme: #d8a24a; --kz-theme-hi: #ffe3a0; --kz-panel: linear-gradient(180deg, rgba(34, 24, 56, .97), rgba(13, 9, 28, .985)); --kz-line: rgba(216, 162, 74, .5); --kz-corner: 10px; --kz-veil: 11 7 24; --kz-cta: linear-gradient(180deg, #ffedb8, #e09a35); --kz-cta-ink: #2a1402; --kz-plate: inset(0 round .5em); --kz-scene: url(/art/legends/ad_key.webp); }
 [data-game="convergence"] { --kz-font-title: Philosopher, 'Palatino Linotype', Georgia, serif; --kz-title-track: .02em; --kz-theme: #7fe6d6; --kz-theme-hi: #d6fff7; --kz-panel: linear-gradient(180deg, rgba(32, 20, 58, .97), rgba(14, 8, 28, .985)); --kz-line: rgba(127, 230, 214, .38); --kz-corner: 2px; --kz-veil: 11 6 22; --kz-cta: linear-gradient(180deg, #ffe8b0, #dda03f); --kz-plate: polygon(.55em 0, 100% 0, 100% calc(100% - .55em), calc(100% - .55em) 100%, 0 100%, 0 .55em); --kz-scene: url(/art/convergence/key.webp); }
@@ -11,14 +11,14 @@
 :where([data-game]) :where(h1, h2) { font-family: var(--kz-font-title); }
 /* big words that are not h1/h2 */
 [data-game="hub"] :is(.kq-info h3),
-[data-game="rush"] :is(.hs-name h3, .nx-gate-label b, .lz-dest, .rx-title, .rx-score-num, .mode-heading, .hud-clock > b, .ms-copy h3, .asx-text h3, .b29-cta > b, .lv-name, .pg-marks b),
+[data-game="rush"] :is(.hs-name h3, .rx-title, .rx-score-num, .hud-clock > b, .asx-text h3, .b29-cta > b, .pg-marks b),
 [data-game="tactics"] :is(.tb-enc b, .tb-cmd b, .tb-note header b, .tx-cutin .words, .tx-cutin .words b, .tx-stamp b, .tx-title-btn b),
 [data-game="legends"] .lg-announce b { font-family: var(--kz-font-title); }
 /* card names only once the card is big enough to read them; Legends numbers stay in Barlow, whose 1 cannot be taken for an I */
 @container (min-width: 140px) { [data-game="legends"] .lg-name { font-family: var(--kz-font-title); } }
-[data-game="rush"] .nx-group h2 { font-family: var(--kz-font); }
+
 /* the display faces carry their own rhythm: wide tracking pulls them apart */
-[data-game="rush"] :is(h1, h2:not(.nx-group h2), .hs-name h3, .nx-gate-label b, .lz-dest, .rx-title, .mode-heading) { letter-spacing: var(--kz-title-track); }
+[data-game="rush"] :is(h1, h2:not(.nx-group h2), .hs-name h3, .rx-title) { letter-spacing: var(--kz-title-track); }
 /* what a bar just lost stays lit, then drains (Meter.tsx) */
 .kz-meter u { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 255, 255, .75); transition: width .8s ease .3s; text-decoration: none; }
 

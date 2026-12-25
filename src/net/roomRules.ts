@@ -10,8 +10,8 @@ import type { HeroId } from '../content/heroes';
 export type RoomMode = 'classic' | 'fracture_expedition' | 'boss_rush' | 'odyssey' | 'rival_hunt';
 export const ROOM_MODES: readonly RoomMode[] = ['classic', 'fracture_expedition', 'boss_rush', 'odyssey', 'rival_hunt'];
 export const ROOM_MODE_INFO: Readonly<Record<RoomMode, { label: string; blurb: string }>> = {
-  classic: { label: 'Classic', blurb: 'The 15-minute Warden and Seraph campaign. Ranked unless a rule below is on.' },
-  fracture_expedition: { label: 'Fracture Expedition', blurb: 'Three acts through Aetherfall. Ranked unless a rule below is on.' },
+  classic: { label: 'Classic', blurb: 'The 15-minute Warden and Seraph campaign. Ranked unless a rule is on.' },
+  fracture_expedition: { label: 'Fracture Expedition', blurb: 'Three acts through Aetherfall. Ranked unless a rule is on.' },
   boss_rush: { label: 'Boss Rush', blurb: 'The Initiation Gauntlet: three bosses back to back. Ranked.' },
   odyssey: { label: 'Fracture Odyssey', blurb: 'One journey through three realms. Unranked.' },
   rival_hunt: { label: 'Rival Hunt', blurb: 'Duel a named rival together. Online exhibition: unranked, no unlocks or crests.' },

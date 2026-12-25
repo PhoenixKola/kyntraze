@@ -1,15 +1,15 @@
-"""B10.1: slices the full-colour ImageGen icon sheets in art/progression/source/icons into public/ui/upgrades/<id>.png (96x96, transparent).
+"""B10.1: slices the full-colour ImageGen icon sheets in art/progression/source/icons into public/ui/upgrades/<id>.png (96x96, transparent) and a large one for the level-up cards in lg/<id>.webp.
   python scripts/build-upgrade-icons.py"""
 import numpy as np, os
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S = os.path.join(R, "art", "progression", "source", "icons"); P = os.path.join(R, "public", "ui", "upgrades")
-os.makedirs(P, exist_ok=True)
+os.makedirs(os.path.join(P, "lg"), exist_ok=True)
 SHEETS = {
     "core": ["impact", "tempo", "reach", "echo", "pulse"], "beam": ["widelance", "hardlight", "afterburn", "lancecool", "conductor"],
     "sphere": ["bloombulk", "novacool", "afterglow", "twinbloom"], "survival": ["endurance", "plating", "mending", "secondwind"],
     "move": ["stride", "dashcool", "magnet", "richveins"], "drive": ["surgecell", "flareheart", "embercore"],
 }
-SIZE, INNER = 96, 90
+SIZE, INNER = 96, 90; BIG = 288
 
 def key(im):
     a = np.asarray(im.convert("RGB")).astype(float); r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -32,6 +32,6 @@ for sheet, ids in SHEETS.items():
     for (x0, x1), name in zip(runs, ids):
         a = al[:, x0:x1]; ys = np.nonzero((a > 0.5).any(axis=1))[0]; y0, y1 = ys.min(), ys.max() + 1
         out = np.zeros((y1 - y0, x1 - x0, 4)); out[..., :3] = rgb[y0:y1, x0:x1]; out[..., 3] = a[y0:y1] * 255
-        ic = Image.fromarray(out.astype(np.uint8), "RGBA"); sc = INNER / max(ic.size); ic = ic.resize((max(1, round(ic.width * sc)), max(1, round(ic.height * sc))), Image.LANCZOS)
+        ic = Image.fromarray(out.astype(np.uint8), "RGBA"); lg = ic.copy(); lg.thumbnail((BIG, BIG), Image.LANCZOS); lg.save(os.path.join(P, "lg", name + ".webp"), quality=88); sc = INNER / max(ic.size); ic = ic.resize((max(1, round(ic.width * sc)), max(1, round(ic.height * sc))), Image.LANCZOS)
         sq = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0)); sq.paste(ic, ((SIZE - ic.width) // 2, (SIZE - ic.height) // 2), ic); sq.save(os.path.join(P, name + ".png"))
 print("icons", sum(len(v) for v in SHEETS.values()))

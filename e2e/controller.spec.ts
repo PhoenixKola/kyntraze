@@ -23,7 +23,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: t
   await connect(page); await expect(page.getByTestId('pad-badge')).toBeVisible();
   // title -> hero select -> deploy, with A only
   // since B63 A on the title enters the city; a pad player reaches Rush through Quick Play (DOWN, A: Pass A stacks it under Enter the Nexus), whose focus starts on the last game (Rush on a fresh profile)
-  await page.waitForTimeout(300); await tap(page, 'DOWN'); expect(await focusedTestId(page)).toBe('quick-play-button'); await tap(page, 'A'); await expect(page.getByTestId('quick-play')).toBeVisible(); await page.waitForTimeout(250);
+  await page.waitForTimeout(300); await settled(page); await tap(page, 'DOWN'); expect(await focusedTestId(page)).toBe('quick-play-button'); await tap(page, 'A'); await expect(page.getByTestId('quick-play')).toBeVisible(); await page.waitForTimeout(250);
   expect(await focusedTestId(page)).toBe('quick-rush'); await tap(page, 'A'); await expect(page.getByTestId('nexus-heroes')).toBeVisible(); await page.waitForTimeout(250); await settled(page); await page.getByTestId('nexus-heroes').focus(); await tap(page, 'A'); await expect(page.getByTestId('hero-select')).toBeVisible(); await page.waitForTimeout(250);
   await page.screenshot({ path: `test-results/pad-heroselect-${w}x${h}.png` });
   await tap(page, 'A'); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 20000 }); await page.waitForFunction(() => Boolean((window as unknown as W).__KYNT_QA__)); await page.waitForTimeout(300);
@@ -39,7 +39,7 @@ for (const [w, h] of [[960, 540], [640, 360]] as const) test(`controller-only: t
   await tap(page, 'LB'); await page.waitForTimeout(250); s = await sim(page); expect(s.cast).toBe('sphere'); expect(s.sphereCd).toBeGreaterThan(10); await page.waitForTimeout(1500);
   await page.evaluate(() => { (window as unknown as W).__KYNT_QA__!.sim().player.drive = 100; }); await tap(page, 'Y'); await page.waitForTimeout(200); s = await sim(page); expect(s.form).toBe(1);
   // pause: START opens, menu navigates with the D-pad, B resumes
-  await tap(page, 'START'); await expect(page.getByTestId('pause-menu')).toBeVisible(); expect((await sim(page)).phase).toBe('paused'); await page.waitForTimeout(250);
+  await settled(page); await tap(page, 'START'); await expect(page.getByTestId('pause-menu')).toBeVisible(); expect((await sim(page)).phase).toBe('paused'); await page.waitForTimeout(250);
   await tap(page, 'DOWN'); await page.waitForTimeout(100); await page.screenshot({ path: `test-results/pad-pause-${w}x${h}.png` });
   await tap(page, 'A'); await expect(page.getByTestId('settings-menu')).toBeVisible(); await expect(page.getByTestId('settings-menu').getByTestId('pad-map')).toBeVisible(); await page.waitForTimeout(250);
   await page.screenshot({ path: `test-results/pad-settings-${w}x${h}.png` }); await tap(page, 'B'); await expect(page.getByTestId('settings-menu')).toHaveCount(0); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.waitForTimeout(250);

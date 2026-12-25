@@ -381,6 +381,7 @@ export class ArenaScene extends Phaser.Scene {
     if (this.hitstopLeft > 0) {
       this.hitstopLeft -= delta;
       simDelta = 0;
+      this.controller.hold();
     } else if (this.slowLeft > 0) {
       this.slowLeft -= delta;
       simDelta = delta * this.slowK;

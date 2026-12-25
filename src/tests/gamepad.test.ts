@@ -73,6 +73,11 @@ describe('unified InputController: keyboard + controller, one path', () => {
     expect(r[3].f && r[3].beam).toBe(true); expect(r[4].sig).toBe(true); expect(r[4].sphere).toBe(false); expect(paused()).toBe(1);
     expect(r[3].sphere || r[3].dash).toBe(false);
   });
+  it('a tap that starts and ends inside a hit-stop is kept for the next tick once, and START pauses at once', () => {
+    const { c, next, paused } = make([pad(), pad({ down: ['A', 'RB'] }), pad(), pad({ down: ['START'] }), pad()]);
+    c.read(); next(); for (let k = 0; k < 3; k++) { c.hold(); next(); } expect(paused()).toBe(1);
+    expect(c.read()).toMatchObject({ dash: true, beam: true, q: false }); expect(c.read()).toMatchObject({ dash: false, beam: false });
+  });
   it('left stick / D-pad drive the movement vector (8-way); the keyboard wins when both are used', () => {
     const { c, next } = make([pad({ axes: [0.9, 0.9, 0, 0] }), pad({ down: ['LEFT'] }), pad({ axes: [0.1, 0.1, 0, 0] })]);
     expect(c.read()).toMatchObject({ x: 1, y: 1 }); next(); expect(c.read()).toMatchObject({ x: -1, y: 0 }); next(); expect(c.read()).toMatchObject({ x: 0, y: 0 });

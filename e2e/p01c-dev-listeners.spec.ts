@@ -16,7 +16,7 @@ async function start(page: Page, coop?: string) {
 }
 async function offers(page: Page) { for (let i = 0; i < 8; i++) { const lv = page.getByTestId('level-up'); if (!(await lv.isVisible().catch(() => false))) return; await page.locator('[data-testid^="upgrade-"]').first().click({ timeout: 5000 }).catch(() => undefined); await page.waitForTimeout(400); } }   // a level-up offer pauses the run: take the first card, as a player would
 async function play(page: Page, ms: number) { const t0 = Date.now(); let i = 0; while (Date.now() - t0 < ms) { await offers(page); const k = ['KeyW', 'KeyD', 'KeyS', 'KeyA'][i++ % 4]; await page.keyboard.down(k); await page.keyboard.press('KeyQ'); await page.waitForTimeout(500); await page.keyboard.up(k); } }
-async function home(page: Page) { await offers(page); await page.keyboard.press('Escape'); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.getByRole('button', { name: /ABANDON RUN/ }).click(); await expect(page.getByTestId('nexus-heroes')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(1500); }
+async function home(page: Page) { await offers(page); await page.keyboard.press('Escape'); await expect(page.getByTestId('pause-menu')).toBeVisible(); await page.getByRole('button', { name: /Abandon run/i }).click(); await page.getByTestId('abandon-yes').click(); await expect(page.getByTestId('nexus-heroes')).toBeVisible({ timeout: 30_000 }); await page.waitForTimeout(1500); }
 test('Rush listeners stay bounded across repeated sessions', async ({ page }) => {
   test.setTimeout(900_000);
   const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
@@ -32,7 +32,7 @@ test('Rush listeners stay bounded across repeated sessions', async ({ page }) =>
   for (let pass = 1; pass <= 2; pass++) {   // retry from the results screen (scene teardown and a new game)
     if (pass === 1) await start(page); else { await page.getByTestId('results-retry').click(); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 180_000 }); }
     await play(page, 10_000);
-    await page.evaluate(() => { const s = (window as unknown as { __KYNT_QA__: QA }).__KYNT_QA__.sim(); s.player.hp = 0; });   // labelled
+    await page.evaluate(() => { const s = (window as unknown as { __KYNT_QA__: QA }).__KYNT_QA__.sim(); s.player.hp = 1; s.player.invulnerable = 0; s.enemies.push({ id: s.nextId++, kind: 'pursuer', x: s.player.x, y: s.player.y, hp: 9999, maxHp: 9999, radius: 16, damage: 30, speed: 0, touchCooldown: 0, attackCd: 99, aimX: 1, aimY: 0, mode: 'move', modeT: 1, stagger: 0 }); });   // labelled: a real hit ends the run
     await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 30_000 }); rows.push({ at: `results${pass}`, ...(await metrics(cdp)) });
   }
   await page.getByTestId('results-retry').click(); await expect(page.getByTestId('hud')).toBeVisible({ timeout: 180_000 }); await home(page); rows.push({ at: 'home-after-retries', ...(await metrics(cdp)) });

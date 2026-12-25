@@ -2,7 +2,7 @@
    primary = parchment-gold plate with a cut corner and a lit seam; secondary = slate plate with a gold hairline; quiet = icon + label, no slab;
    danger = dark plate, vermilion rule and text, never the most attractive action. Dialogs are kx-sheet: title zone, body, footer, one close. */
 .kx-emblem { display: block; flex: none; }
-.kx-eyebrow { margin: 0; font-size: .72em; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--kz-gold); }
+.kx-eyebrow { margin: 0; font-size: max(10px, .72em); font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--kz-gold); }
 
 /* dialog sheet */
 .kx-sheet { position: relative; color: var(--kz-text); background:

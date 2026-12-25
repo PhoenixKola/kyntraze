@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { victoryFrames, victoryPoseFor } from './victoryPose';
 import type { UiSnapshot } from '../../bridge/UiSnapshot';
 import { roundedTime } from '../../core/Math';
-import { HintBar, ModalX, usePad } from './Chrome';
 import { BuildStrip } from './BuildStrip';
 import { ASSET_BASE } from '../assetBase';
 import { CURRENCY, FEAT_BY_ID, UNLOCK_BY_ID, CONTRACT_BY_ID } from '../../content/meta';
-import { MarksBadge } from './ProgressionScreen';
 import { Num } from '../../ui/Num';
 import { COSMETICS } from '../../b22/cosmetics';
 import { HERO_BY_ID } from '../../content/heroes';
@@ -14,6 +12,7 @@ import { LF_COPY } from '../../b31/fractures';
 import { JourneyTimeline } from './OdysseyUi';
 import { useScrollMore } from '../../ui/useScrollMore';
 import { runnerArt } from './Hud';
+import '../results.css';
 /** B31A: a Fracture Chronicles mission result: chapter wording, first-clear reward, next chapter, map. */
 export interface ChronResult { kicker: string; name: string; reward: number; onNext?: () => void; nextLabel?: string; onMap: () => void }
 /** P02: an online run's authoritative result and the rematch state of both seats */
@@ -23,15 +22,27 @@ const base = ASSET_BASE;
 
 /** Victory and defeat share one structure (stats, build, actions) so the flow is the same; victory adds the key art, crest and a gold treatment. */
 export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron, online }: Props) {
-  const pad = usePad(), scroll = useRef<HTMLDivElement>(null), won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
+  const scroll = useRef<HTMLDivElement>(null), won = s.phase === 'victory', rw = s.reward, canEndless = won && !!s.asc?.canEndless && !!onEndless, chronNext = !!(chron && won && chron.onNext);
   useScrollMore(scroll, [s.phase]);
   const heroName = HERO_BY_ID[s.hero].name;
   const od = s.ody, bosses = s.run.bossTotal > 0 && s.run.bossTotal >= s.bosses ? `${s.bosses}/${s.run.bossTotal}` : s.bosses;
-  const stats: [string, string | number, string][] = [['TIME', roundedTime(s.seconds), 'Time'], ['LEVEL', s.level, 'Level'], ['ELIMS', s.kills.toLocaleString(), 'Eliminations'], od ? ['GUARDIANS', od.journey.filter(j => j.guardianDown).length, 'Guardians defeated'] : ['BOSSES', bosses, 'Bosses defeated']];
-  const actions = Number(chronNext) + Number(canEndless) + (online ? 2 : 1) + Number(!!chron) + Number(!online) + 1;
+  const stats: [string, string | number][] = [
+    ['Time', roundedTime(s.seconds)],
+    ['Level', s.level],
+    ['Eliminations', s.kills.toLocaleString('en-US')],
+    od ? ['Guardians', od.journey.filter(j => j.guardianDown).length] : ['Bosses', bosses],
+  ];
+  const mode = chron ? chron.kicker : od ? 'Fracture Odyssey' : won ? s.run.wonText : 'Connection to the zone lost';
+  const title = chron ? (won ? 'CHAPTER COMPLETE' : 'MISSION FAILED') : od ? (won ? 'THE SEAM IS WHOLE' : 'THE JOURNEY ENDS') : won ? 'THE FRACTURE HOLDS' : 'RUN TERMINATED';
+  const news: [string, string, string[]][] = [
+    ['nemesis-news', 'Fracture Nemesis', s.nemesisNews],
+    ['mastery-news', 'Fracture Mastery', s.masteryNews ?? []],
+    ['bond-news', 'Celestial Bonds', s.bondNews],
+  ];
+  const lf = s.lf && (s.lf.summary.hist.length > 0 || s.lf.summary.stats.discovered > 0) ? s.lf.summary : null;
   return (
     <div className={`overlay results-overlay rx ${won ? 'won' : 'lost'}`} data-testid="results-screen" data-outcome={won ? 'victory' : 'defeat'}>
-      <div className="rx-bg" style={{ backgroundImage: `url(${base}ui/${won ? 'victory-key' : 'defeat-key'}.webp)` }} aria-hidden="true" />
+      <div className="rx-sky" aria-hidden="true"><div className="rx-bg" style={{ backgroundImage: `url(${base}ui/${won ? 'victory-key' : 'defeat-key'}.webp)` }} /></div>
       <div className="rx-shade" aria-hidden="true" />
       <div className="rx-motes" aria-hidden="true">
         <i />
@@ -50,289 +61,196 @@ export function ResultsScreen({ s, onRetry, onHome, onProgress, onEndless, chron
         </div>
         <p className="rx-stage-name">
           <b>{s.partner ? `${heroName} & ${HERO_BY_ID[s.partner.hero].name}` : heroName}</b>
-          <span>
-            {won ? 'STANDING AT THE SEAM' : 'THE ZONE WAS LOST'} · LV {s.level}
-          </span>
+          <span>{won ? 'Standing at the seam' : 'The zone was lost'}</span>
         </p>
       </aside>
-      <section className="rx-panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
-        <ModalX onClose={onHome} label="Back to the Fracture Nexus" />
+      <section className="rx-in" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div className="rx-panel">
         <header className="rx-head">
-          <img className="rx-crest" src={`${base}ui/${won ? 'victory-crest' : 'defeat-crest'}.png`} alt="" draggable={false} />
           <img className="rx-mini" src={`${base}${runnerArt(s.hero, s.bestForm).portrait}`} alt="" draggable={false} />
           <div className="rx-titles">
-            <p className="eyebrow rx-eyebrow" data-testid="result-hero">
-              {chron
-                ? `${heroName} · ${chron.kicker}`.replace(/^(\w+) ·  · /i, '$1 · ')
-                : od
-                  ? `${heroName} · FRACTURE ODYSSEY`
-                  : `${heroName} · ${won ? s.run.wonText : 'CONNECTION TO THE ZONE LOST'}`}
+            <p className="rx-eyebrow" data-testid="result-hero">
+              {heroName}
+              {mode && ` · ${mode}`}
             </p>
             <h2 id="result-title" className="rx-title">
-              {chron
-                ? won
-                  ? 'CHAPTER COMPLETE'
-                  : 'MISSION FAILED'
-                : od
-                  ? won
-                    ? 'THE SEAM IS WHOLE'
-                    : 'THE JOURNEY ENDS'
-                  : won
-                    ? 'THE FRACTURE HOLDS'
-                    : 'RUN TERMINATED'}
+              {title}
             </h2>
             {chron ? (
               <p className="rx-sub" data-testid="chron-result">
                 {chron.name}
                 {won
                   ? chron.reward > 0
-                    ? ` · first clear +${chron.reward} Marks`
-                    : ' · replay, no second reward'
-                  : ' · nothing is lost. Try again, or step back to the map.'}
+                    ? `. First clear: +${chron.reward} marks.`
+                    : '. A replay pays no second reward.'
+                  : '. Nothing is lost: try again, or step back to the map.'}
               </p>
             ) : (
-              won && <p className="rx-sub">{heroName} sealed the rift. The zone falls quiet.</p>
+              won && <p className="rx-sub">{s.partner ? `${heroName} and ${HERO_BY_ID[s.partner.hero].name}` : heroName} sealed the rift. The zone falls quiet.</p>
             )}
-            {s.b22Crest && (
-              <p className="res-b22crest rx-equipped" data-testid="res-b22crest">
-                <img
-                  src={`${base}ui/crests/${s.b22Crest}_s.png`}
-                  alt=""
-                  draggable={false}
-                  onError={e => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                EQUIPPED CREST · {COSMETICS.find(c => c.id === s.b22Crest)?.name.toUpperCase() ?? ''}
+            {online && (
+              <p className="rx-sub" data-testid="online-result">
+                <b>{online.label}</b>
+                {online.ranked ? (online.rank ? ` · verified, board rank #${online.rank}` : ' · verified result') : ' · exhibition: no rank, unlocks or permanent rewards'}
               </p>
             )}
-          </div>
-          <div className="rx-score">
-            <span className="rx-score-label">SCORE</span>
-            <b className="rx-score-num"><Num value={s.score} from={0} /></b>
-            <span className="rx-score-unit">PTS</span>
           </div>
         </header>
         <div className="rx-scroll" ref={scroll} data-testid="results-scroll">
-          {online && (
-            <p className="rx-chron" data-testid="online-result">
-              <b>ONLINE · {online.label}</b>
-              {online.ranked
-                ? online.rank
-                  ? ` · verified, board rank #${online.rank}`
-                  : ' · verified result'
-                : ' · exhibition: unranked, no unlocks, crests or permanent rewards'}
+          <div className="rx-tally">
+            <p className="rx-score">
+              <span>Score</span>
+              <b className="rx-score-num">
+                <Num value={s.score} from={0} />
+              </b>
             </p>
-          )}
-          {chron && (
-            <p className="rx-chron" data-testid="chron-reward">
-              <b>{chron.name}</b>
-              {won
-                ? chron.reward > 0
-                  ? ` · first clear: +${chron.reward} Marks`
-                  : ' · replay: no second reward'
-                : ' · the mission was lost. Nothing is taken; try again or return to the map.'}
-            </p>
-          )}
-          <div className="rx-stats">
-            {stats.map(([k, v, t]) => (
-              <div key={k} className="rx-stat" title={t}>
-                <span>{k}</span>
-                <strong>{v}</strong>
-              </div>
-            ))}
+            <dl className="rx-stats">
+              {stats.map(([k, v]) => (
+                <div key={k} className="rx-stat">
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <p className="rx-meta">
-            <span>
-              <em>ARENA</em>
-              <b className="res-arena">{s.arenaName}</b>
-            </span>
-            <span>
-              <em>SEED</em>
-              <b>{s.seed}</b>
-            </span>
-          </p>
-          {od && <JourneyTimeline o={od} />}
-          {s.lf && (s.lf.summary.hist.length > 0 || s.lf.summary.stats.discovered > 0) && (
-            <section className="lf-sum rx-lf" data-testid="lf-summary">
-              <h4>
-                LIVING FRACTURES · {s.lf.summary.stats.won} won · {s.lf.summary.stats.failed + s.lf.summary.stats.expired} missed
-                {s.lf.summary.stats.relics ? ` · ${s.lf.summary.stats.relics} relic${s.lf.summary.stats.relics > 1 ? 's' : ''}` : ''}
-              </h4>
-              <ul>
-                {s.lf.summary.hist.slice(-5).map((h, i) => (
-                  <li key={i} className={h.outcome}>
-                    <b>{LF_COPY[h.kind].name}</b>
-                    <em>{h.outcome.toUpperCase()}</em>
-                    <span>{h.note}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {s.nemesisNews.length > 0 && (
-            <div className="rw-panel rx-rw rx-bond" data-testid="nemesis-news">
-              <header>
-                <span>FRACTURE NEMESIS</span>
-              </header>
-              <ul>
-                {s.nemesisNews.map(l => (
-                  <li key={l}>
-                    <span>{l}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {!!s.masteryNews?.length && (
-            <div className="rw-panel rx-rw rx-bond" data-testid="mastery-news">
-              <header>
-                <span>FRACTURE MASTERY</span>
-              </header>
-              <ul>
-                {s.masteryNews.map(l => (
-                  <li key={l}>
-                    <span>{l}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {s.bondNews.length > 0 && (
-            <div className="rw-panel rx-rw rx-bond" data-testid="bond-news">
-              <header>
-                <span>CELESTIAL BONDS</span>
-              </header>
-              <ul>
-                {s.bondNews.map(l => (
-                  <li key={l}>
-                    <span>{l}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {rw && (
-            <div className="rw-panel rx-rw" data-testid="reward-panel">
-              <header>
-                <span>{CURRENCY.name} EARNED</span>
-                <b data-testid="reward-total">+<Num value={rw.total} from={0} /></b>
-                <MarksBadge marks={rw.balance} crest={s.crest} />
-              </header>
-              <ul>
-                {rw.lines.map(l => (
-                  <li key={l.label}>
-                    <span>{l.label}</span>
-                    <b>+{l.marks}</b>
-                  </li>
-                ))}
-              </ul>
-              {(rw.newFeats.length > 0 || rw.unlocked.length > 0) && (
-                <div className="rw-new">
+          <div className="rx-cols">
+            {rw && (
+              <section className="rx-block rx-pay" data-testid="reward-panel">
+                <h3>
+                  <img src={`${base}ui/meta/mark.webp`} alt="" draggable={false} />
+                  <b data-testid="reward-total">
+                    +<Num value={rw.total} from={0} />
+                  </b>
+                  {CURRENCY.name}
+                </h3>
+                <ul>
+                  {rw.lines.map((l, i) => (
+                    <li key={l.label} style={{ '--i': i } as CSSProperties}>
+                      <span>{l.label.toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase())}</span>
+                      <b>+{l.marks}</b>
+                    </li>
+                  ))}
+                </ul>
+                {rw.contract && (
+                  <p>
+                    <b>{CONTRACT_BY_ID[rw.contract].name}</b> {rw.contractDone ? 'contract complete.' : 'was not completed. Its bonus pays on a victory.'}
+                  </p>
+                )}
+                {rw.firstRun && (
+                  <p>
+                    Marks are <b>permanent</b>. XP and upgrades reset every run; spend marks in the Armory on starting boons, tools and contracts.
+                  </p>
+                )}
+              </section>
+            )}
+            <div className="rx-side">
+              {rw && (rw.newFeats.length > 0 || rw.unlocked.length > 0) && (
+                <section className="rx-block rx-new">
+                  <h3>New</h3>
                   {rw.newFeats.map(f => (
-                    <span key={f} className="rw-chip feat">
-                      ★ {FEAT_BY_ID[f].name}
+                    <span key={f} className="feat">
+                      {FEAT_BY_ID[f].name}
                     </span>
                   ))}
                   {rw.unlocked.map(u => (
-                    <span key={u} className="rw-chip unlock">
-                      NEW: {UNLOCK_BY_ID[u].name}
-                    </span>
+                    <span key={u}>{UNLOCK_BY_ID[u].name}</span>
                   ))}
-                </div>
+                </section>
               )}
-              {rw.contract && (
-                <p className="rw-contract">
-                  {CONTRACT_BY_ID[rw.contract].name}: {rw.contractDone ? 'COMPLETE' : 'NOT COMPLETED · bonus pays on victory'}
+              <section className="rx-block">
+                <BuildStrip owned={s.owned} title="Build" />
+                <p className="rx-meta">
+                  <b className="res-arena">{s.arenaName}</b>
+                  <span>
+                    Seed <b>{s.seed}</b>
+                  </span>
+                  {s.b22Crest && (
+                    <span data-testid="res-b22crest">
+                      Crest <b>{COSMETICS.find(c => c.id === s.b22Crest)?.name}</b>
+                    </span>
+                  )}
                 </p>
+              </section>
+              {news.map(
+                ([id, name, lines]) =>
+                  lines.length > 0 && (
+                    <section key={id} className="rx-block" data-testid={id}>
+                      <h3>{name}</h3>
+                      {lines.map(l => (
+                        <p key={l}>{l}</p>
+                      ))}
+                    </section>
+                  ),
               )}
-              {rw.firstRun && (
-                <p className="rw-intro">
-                  Marks are <b>permanent</b>. XP and upgrades reset every run; spend marks in the Armory on starting boons, tools and contracts.
-                </p>
+              {lf && (
+                <section className="rx-block rx-lf" data-testid="lf-summary">
+                  <h3>Living Fractures</h3>
+                  <p>
+                    {lf.stats.won} won, {lf.stats.failed + lf.stats.expired} missed
+                    {lf.stats.relics ? `, ${lf.stats.relics} relic${lf.stats.relics > 1 ? 's' : ''}` : ''}
+                  </p>
+                  <ul>
+                    {lf.hist.slice(-5).map((h, i) => (
+                      <li key={i} className={h.outcome}>
+                        <b>{LF_COPY[h.kind].name}</b>
+                        <em>{h.outcome}</em>
+                        <span>{h.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               )}
             </div>
-          )}
-          <BuildStrip owned={s.owned} title="BUILD" />
-        </div>
-        <footer className="rx-foot">
-          <div className={`rx-actions n${actions}`}>
-            {chronNext && (
-              <button className="rx-btn gold" onClick={chron!.onNext} data-testid="chron-next" data-pad-default>
-                <b>{chron!.nextLabel ?? 'NEXT CHAPTER'}</b>
-                <span>→</span>
-              </button>
-            )}
-            {canEndless && (
-              <button className="rx-btn gold" onClick={onEndless} data-testid="continue-endless">
-                <b>CONTINUE · ENDLESS</b>
-                <span>∞</span>
-              </button>
-            )}
-            {online && (
-              <button
-                className="rx-btn gold"
-                onClick={online.onRematch}
-                disabled={!online.partnerHere || online.mine}
-                data-pad-default
-                data-testid="results-rematch"
-              >
-                <b>
-                  {!online.partnerHere
-                    ? 'PARTNER LEFT'
-                    : online.mine
-                      ? online.theirs
-                        ? 'STARTING…'
-                        : 'WAITING FOR PARTNER'
-                      : online.theirs
-                        ? 'ACCEPT REMATCH'
-                        : 'REMATCH'}
-                </b>
-                <span>↻</span>
-              </button>
-            )}
-            {online && (
-              <button className="rx-btn ghost" onClick={online.onLobby} data-testid="results-lobby">
-                <b>ONLINE LOBBY</b>
-              </button>
-            )}
-            {!online && (
-              <button
-                className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`}
-                onClick={onRetry}
-                data-pad-default={chronNext ? undefined : ''}
-                data-pad-start
-                data-testid="results-retry"
-              >
-                <b>{chron ? (won ? 'REPLAY MISSION' : 'RETRY MISSION') : won ? 'RUN IT AGAIN' : 'RETRY SAME SEED'}</b>
-                <span>↗</span>
-              </button>
-            )}
-            {chron && (
-              <button className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map">
-                <b>CHRONICLES</b>
-              </button>
-            )}
-            {!online && (
-              <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory">
-                <b>ARMORY{rw && rw.balance > 0 ? ` · ${rw.balance}` : ''}</b>
-              </button>
-            )}
-            <button className="rx-btn ghost" onClick={onHome}>
-              <b>RETURN TO HUB</b>
-            </button>
           </div>
-          <HintBar
-            hints={
-              pad && !online
-                ? [
-                    { key: 'ENTER', pad: 'A', label: 'SELECT' },
-                    { key: 'ENTER', pad: 'START', label: 'RETRY' },
-                  ]
-                : [{ key: 'ENTER', pad: 'A', label: 'SELECT' }]
-            }
-          />
-        </footer>
+          {od && <JourneyTimeline o={od} />}
+        </div>
+      </div>
+      <footer className="rx-foot">
+        {chronNext && (
+          <button className="rx-btn gold" onClick={chron!.onNext} data-testid="chron-next" data-pad-default>
+            {chron!.nextLabel ?? 'Next chapter'}
+          </button>
+        )}
+        {canEndless && (
+          <button className="rx-btn gold" onClick={onEndless} data-testid="continue-endless">
+            Continue in Endless
+          </button>
+        )}
+        {online && (
+          <button className="rx-btn gold" onClick={online.onRematch} disabled={!online.partnerHere || online.mine} data-pad-default data-testid="results-rematch">
+            {!online.partnerHere ? 'Partner left' : online.mine ? (online.theirs ? 'Starting…' : 'Waiting for partner') : online.theirs ? 'Accept rematch' : 'Rematch'}
+          </button>
+        )}
+        {online && (
+          <button className="rx-btn ghost" onClick={online.onLobby} data-testid="results-lobby">
+            Online lobby
+          </button>
+        )}
+        {!online && (
+          <button className={`rx-btn ${canEndless || chronNext ? 'ghost' : 'gold'}`} onClick={onRetry} data-pad-default={chronNext ? undefined : ''} data-pad-start data-testid="results-retry">
+            {chron ? (won ? 'Replay mission' : 'Retry mission') : won ? 'Run it again' : 'Retry same seed'}
+          </button>
+        )}
+        {chron && (
+          <button className="rx-btn ghost" onClick={chron.onMap} data-testid="chron-map">
+            Chronicles
+          </button>
+        )}
+        {!online && (
+          <button className="rx-btn ghost" onClick={onProgress} data-testid="results-armory">
+            Armory
+            {rw && rw.balance > 0 && (
+              <span>
+                <img src={`${base}ui/meta/mark.webp`} alt="" draggable={false} />
+                {rw.balance.toLocaleString('en-US')}
+              </span>
+            )}
+          </button>
+        )}
+        <button className="rx-btn ghost" onClick={onHome} data-testid="results-home" data-pad-cancel>
+          Return to hub
+        </button>
+      </footer>
       </section>
     </div>
   );

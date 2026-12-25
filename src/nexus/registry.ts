@@ -27,7 +27,7 @@ export const GAMES: Record<GameId, GameDef> = {
     shortcuts: [
       { id: 'heroes', label: 'Heroes & arena', hint: 'Pick a runner, arena and seed' },
       { id: 'modes', label: 'Modes & Odyssey', hint: 'Run types, co-op, Odyssey' },
-      { id: 'chronicles', label: 'Chronicles', hint: 'The first four runners, chapter by chapter' },
+      { id: 'chronicles', label: 'Chronicles', hint: 'Five runners, chapter by chapter' },
       { id: 'rivals', label: 'Rival Hunt', hint: 'Duel Vaelor, Ilyra or Draeven' },
       { id: 'dojo', label: 'Mastery Dojo', hint: 'Learn evades, links and chains' },
     ],

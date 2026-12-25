@@ -15,10 +15,11 @@ test('E fires the beam with a real cast, cooldown and Beam clip; R launches the 
   await page.waitForTimeout(300); s = await state(page); expect(s.cast).toBe('sphere'); expect(s.clip).toBe('Sphere');
   await page.waitForTimeout(900); s = await state(page); expect(s.sphere || s.scd > 0).toBeTruthy(); expect(s.scd).toBeGreaterThan(10);
 });
-test('Shift cancels a cast, Escape freezes it', async ({ page }) => {
+test('Shift twice cancels a cast, Escape freezes it', async ({ page }) => {
   await start(page);
   await page.keyboard.down('d'); await page.keyboard.down('e'); await page.waitForTimeout(80); await page.keyboard.up('e'); await page.waitForTimeout(150);
-  await page.keyboard.down('Shift'); await page.waitForTimeout(60); await page.keyboard.up('Shift'); await page.waitForTimeout(100); await page.keyboard.up('d');
+  for (let i = 0; i < 2; i++) { await page.keyboard.down('Shift'); await page.waitForTimeout(60); await page.keyboard.up('Shift'); await page.waitForTimeout(60); }   // one press waits for the hands, the second bails out
+  await page.waitForTimeout(60); await page.keyboard.up('d');
   expect((await state(page)).cast).toBeNull();
   await page.evaluate(() => { (window as unknown as { __KYNT_QA__: Qa }).__KYNT_QA__.sim().player.beamCooldown = 0; });
   await page.waitForTimeout(1000); await page.keyboard.press('e'); await page.waitForTimeout(150); await page.keyboard.press('Escape'); await page.waitForTimeout(200);

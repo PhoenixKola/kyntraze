@@ -2,34 +2,31 @@ import { legendArt } from '../../b22/artIcons';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { OfferCard, OwnedUpgrade } from '../../bridge/UiSnapshot';
 import { CATEGORIES, RARITY_LABEL, type UpgradeId } from '../../content/upgrades';
-import { HintBar, usePad } from './Chrome';
+import { usePad } from './Chrome';
 import { BuildStrip } from './BuildStrip';
 import { ASSET_BASE } from '../assetBase';
-
-const base = ASSET_BASE;
-const upgradeIcon = (id: string) => `url(${base}ui/upgrades/${id}.png)`;
 import type { AscCard } from '../../bridge/ascView';
-interface Props { hint?: (slot: OfferCard['slot']) => string | null; legend?: AscCard | null; onLegend?: (id: string) => void; level: number; reward?: boolean; /** the boss this reward is for */ beaten?: string; cards: OfferCard[]; owned: OwnedUpgrade[]; onChoose: (id: UpgradeId) => void; rerolls?: number; banishes?: number; onReroll?: () => void; onBanish?: (id: UpgradeId) => void }
+import '../levelup.css';
 
-function Card({ c, i, onChoose, picked, hint }: { c: OfferCard; i: number; onChoose: (id: UpgradeId) => void; picked: boolean; hint: string | null }) {
-  const cat = CATEGORIES[c.category];
-  const style = { '--c': cat.color, '--i': i, '--ico': upgradeIcon(c.id), '--art': `url(${base}ui/cards/${c.category}.webp)`, '--foil': `url(${base}ui/cards/epic.webp)` } as CSSProperties;
-  const next = c.stack + 1;
-  return <button className={`lv-card rarity-${c.rarity} ${picked ? 'picked' : ''}`} style={style} onClick={() => onChoose(c.id)} data-testid={`upgrade-${c.id}`} data-pad-default={i === 0 ? '' : undefined}
-    aria-label={`${c.name}. ${RARITY_LABEL[c.rarity]} ${c.catName ?? cat.name} upgrade. ${c.blurb}${hint ? ` (${hint})` : ''} ${c.label} ${c.before} to ${c.after}.`}>
-    <span className="lv-art" aria-hidden="true"/>
-    <span className="lv-key" aria-hidden="true">{i + 1}</span>
-    <span className="lv-medal" aria-hidden="true"><span className="lv-ico"/></span>
-    <span className="lv-tags"><b className="lv-rarity">{RARITY_LABEL[c.rarity]}</b><em>{c.catName ?? cat.name}</em></span>
-    <strong className="lv-name">{c.name}</strong>
-    <span className="lv-blurb">{c.blurb}{hint && <b className="lv-keyhint"> ({hint})</b>}</span>
-    <span className="lv-stat"><i>{c.label}</i><b>{c.before}<u aria-hidden="true">›</u><em>{c.after}</em></b></span>
-    <span className="lv-pips" aria-hidden="true">{c.max > 1 ? Array.from({ length: c.max }, (_, k) => <i key={k} className={k < c.stack ? 'on' : k === c.stack ? 'next' : ''}/>) : <i className="next one"/>}<small>{c.stack === 0 ? 'NEW' : `LV ${next}/${c.max}`}</small></span>
+interface Props { hint?: (slot: OfferCard['slot']) => string | null; legend?: AscCard | null; onLegend?: (id: string) => void; level: number; reward?: boolean; /** the boss this reward is for */ beaten?: string; /** the hero choosing, on a shared screen */ who?: string; cards: OfferCard[]; owned: OwnedUpgrade[]; onChoose: (id: UpgradeId) => void; rerolls?: number; banishes?: number; onReroll?: () => void; onBanish?: (id: UpgradeId) => void }
+
+function Card({ c, i, onChoose, hint }: { c: OfferCard; i: number; onChoose: (id: UpgradeId) => void; hint: string | null }) {
+  const cat = CATEGORIES[c.category], catName = c.catName ?? cat.name;
+  return <button className={`lu-card rarity-${c.rarity}`} onClick={() => onChoose(c.id)} data-testid={`upgrade-${c.id}`} data-pad-default={i === 0 ? '' : undefined}
+    aria-label={`${c.name}. ${RARITY_LABEL[c.rarity]} ${catName} upgrade. ${c.blurb}${hint ? ` (${hint})` : ''} ${c.label} ${c.before} to ${c.after}.`}>
+    <span className="lu-art" aria-hidden="true"/>
+    <i className="lu-key" aria-hidden="true">{i + 1}</i>
+    <span className="lu-pic" aria-hidden="true"><img src={`${ASSET_BASE}ui/upgrades/lg/${c.id}.webp`} alt="" draggable={false}/></span>
+    <span className="lu-tag"><b>{RARITY_LABEL[c.rarity]}</b>{catName}</span>
+    <strong className="lu-name">{c.name}</strong>
+    <span className="lu-blurb">{c.blurb}{hint && <b> ({hint})</b>}</span>
+    <span className="lu-stat"><i>{c.label}</i><b>{c.before}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg><em>{c.after}</em></b></span>
+    <span className="lu-pips" aria-hidden="true">{Array.from({ length: c.max }, (_, k) => <i key={k} className={k < c.stack ? 'on' : k === c.stack ? 'next' : ''}/>)}<small>{c.stack === 0 ? 'NEW' : `${c.stack + 1} / ${c.max}`}</small></span>
   </button>;
 }
 
 const EXIT_MS = 300;
-export function LevelUpScreen({ hint, legend, onLegend, level, reward, beaten, cards, owned, onChoose: choose, rerolls = 0, banishes = 0, onReroll, onBanish }: Props) {
+export function LevelUpScreen({ hint, legend, onLegend, level, reward, beaten, who, cards, owned, onChoose: choose, rerolls = 0, banishes = 0, onReroll, onBanish }: Props) {
   const isPad = usePad();
   const [pick, setPick] = useState<UpgradeId | null>(null), timer = useRef<number>(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -50,94 +47,77 @@ export function LevelUpScreen({ hint, legend, onLegend, level, reward, beaten, c
     };
     window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on);
   }, [cards, onChoose, rerolls, banishes, onReroll, onBanish, pick]);
-  const hasEpic = cards.some(c => c.rarity === 'epic');
+  const hasTools = rerolls > 0 || banishes > 0;
   return (
-    <div className={`overlay lv-overlay ${hasEpic ? 'has-epic' : ''} ${pick ? 'leaving' : ''}`} data-testid="level-up">
-      <section className="lv-modal" role="dialog" aria-modal="true" aria-labelledby="level-title">
-        <header className="lv-head">
-          <span className="lv-badge" aria-hidden="true">
-            <b>{reward ? '★' : level}</b>
-          </span>
-          <div>
-            <p className="eyebrow">{reward ? `${beaten ? `${beaten} DEFEATED · ` : ''}BOSS REWARD` : `LEVEL ${level} · NEW POWER`}</p>
-            <h2 id="level-title">{reward ? 'CLAIM YOUR SPOILS' : 'CHOOSE YOUR EVOLUTION'}</h2>
-          </div>
+    <div className={`overlay lu ${pick ? 'leaving' : ''}`} data-testid="level-up">
+      <section className="lu-in" role="dialog" aria-modal="true" aria-labelledby="level-title">
+        <header className="lu-head">
+          <p className="lu-kick">
+            {who && <b>{who} · </b>}
+            {reward ? (beaten ? `${beaten} DEFEATED` : 'BOSS REWARD') : `LEVEL ${level}`}
+          </p>
+          <h2 id="level-title">{reward ? 'CLAIM YOUR SPOILS' : 'CHOOSE YOUR EVOLUTION'}</h2>
         </header>
-        <div className="lv-list" role="group" aria-label="Upgrade choices">
+        <div className={`lu-row n${cards.length + (legend ? 1 : 0)}`} role="group" aria-label="Upgrade choices">
           {cards.map((c, i) => (
-            <Card key={c.id} c={c} i={i} onChoose={onChoose} picked={pick === c.id} hint={hint?.(c.slot) ?? null} />
+            <div
+              key={c.id}
+              className={`lu-slot ${pick === c.id ? 'picked' : ''}`}
+              style={{ '--i': i, '--c': CATEGORIES[c.category].color, '--art': `url(${ASSET_BASE}ui/cards/${c.category}.webp)` } as CSSProperties}
+            >
+              <Card c={c} i={i} onChoose={onChoose} hint={hint?.(c.slot) ?? null} />
+              {banishes > 0 && (
+                <button className="lu-ban" onClick={() => onBanish?.(c.id)} data-testid={`lv-banish-${i}`} aria-label={`Banish ${c.name}`} title="Never offer this card again in this run">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 4l16 16M20 4L4 20" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                  </svg>
+                  Banish
+                </button>
+              )}
+            </div>
           ))}
+          {legend && (
+            <div className="lu-slot" style={{ '--i': cards.length } as CSSProperties}>
+              <button className="lu-card legend" onClick={() => onLegend?.(legend.id)} data-testid={`legend-${legend.id}`}>
+                <span className="lu-art" aria-hidden="true" />
+                <span className="lu-pic" aria-hidden="true">
+                  <img src={`${ASSET_BASE}art/b22/${legendArt(legend.id)}.png`} alt="" draggable={false} />
+                </span>
+                <span className="lu-tag">{legend.sub}</span>
+                <strong className="lu-name">{legend.name}</strong>
+                {legend.lines.map((l, k) => (
+                  <span key={k} className="lu-blurb">
+                    {l}
+                  </span>
+                ))}
+              </button>
+            </div>
+          )}
         </div>
-        {legend && (
-          <button
-            className="lv-card asc-card legend-offer"
-            style={{ '--c': '#ffd36a' } as CSSProperties}
-            onClick={() => onLegend?.(legend.id)}
-            data-testid={`legend-${legend.id}`}
-          >
-            <img
-              className="asc-icon"
-              src={`${ASSET_BASE}art/b22/${legendArt(legend.id)}.png`}
-              alt=""
-              draggable={false}
-              onError={e => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-            <span className="lv-tags">
-              <b className="lv-rarity">{legend.sub}</b>
-              <em>INSTEAD OF A CARD</em>
-            </span>
-            <strong className="lv-name">{legend.name}</strong>
-            {legend.lines.map((l, k) => (
-              <span key={k} className="lv-blurb asc-line">
-                {l}
-              </span>
-            ))}
-          </button>
-        )}
-        {(rerolls > 0 || banishes > 0 || onReroll) && (rerolls > 0 || banishes > 0) && (
-          <div className="lv-tools" data-testid="lv-tools">
+        <div className="lu-end">
+        {hasTools && (
+          <div className="lu-tools" data-testid="lv-tools">
             {rerolls > 0 && (
-              <button className="lv-tool reroll" onClick={() => onReroll?.()} data-testid="lv-reroll">
-                <svg className="lv-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <button className="lu-re" onClick={() => onReroll?.()} data-testid="lv-reroll">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 5V2L7 6l5 4V7a5 5 0 11-5 5H5a7 7 0 107-7z" fill="currentColor" />
                 </svg>
-                <span>REROLL</span>
+                <span>Reroll</span>
                 <b>{rerolls}</b>
+                {!isPad && <kbd aria-hidden="true">R</kbd>}
               </button>
             )}
             {banishes > 0 && (
-              <span className="lv-banish">
-                <em>BANISH · {banishes} LEFT</em>
-                {cards.map((c, i) => (
-                  <button
-                    key={c.id}
-                    className="lv-tool ban"
-                    onClick={() => onBanish?.(c.id)}
-                    data-testid={`lv-banish-${i}`}
-                    aria-label={`Banish ${c.name}`}
-                    title={`Banish ${c.name}`}
-                  >
-                    <svg className="lv-ico" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-                    </svg>
-                    <b>{i + 1}</b>
-                  </button>
-                ))}
+              <span className="lu-left">
+                {banishes} {banishes === 1 ? 'banish' : 'banishes'} left
               </span>
             )}
           </div>
         )}
-        <BuildStrip owned={owned} title="YOUR BUILD" />
-        <HintBar
-          hints={[
-            { key: '1 2 3', pad: 'A', label: 'CHOOSE' },
-            { key: 'CLICK', pad: 'D-PAD', label: 'PICK / MOVE' },
-            ...(!isPad && rerolls > 0 ? [{ key: 'R', pad: 'R', label: 'REROLL' }] : []),
-            ...(!isPad && banishes > 0 ? [{ key: 'SHIFT+1-3', pad: 'B', label: 'BANISH' }] : []),
-          ]}
-        />
+        <div className="lu-foot">
+          <BuildStrip owned={owned} title="Your build" />
+        </div>
+        </div>
       </section>
     </div>
   );

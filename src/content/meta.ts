@@ -1,7 +1,7 @@
 import type { ArenaId } from './arenas';
 
 /** B18 meta-progression catalogue: one currency (Fracture Marks), starting boons (one equipped), run tools, profile crests, opt-in contracts, feats and per-arena mastery. Numbers are first-pass (tuned in B20). */
-export const CURRENCY = { name: 'FRACTURE MARKS', short: 'MARKS' } as const;
+export const CURRENCY = { name: 'Fracture Marks', short: 'Marks' } as const;
 
 export type BoonId = 'bulwark' | 'swift' | 'magnet' | 'spark' | 'scholar';
 export type ContractId = 'overrun' | 'glass' | 'pressure' | 'nosw' | 'bloodoath' | 'hollow' | 'longnight' | 'voidpact';
