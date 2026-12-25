@@ -1,18 +1,13 @@
-/** Dialogue, battle result, evolution scene, shop, sanctuary and options. */
+/** Dialogue, evolution scene and options. */
 import { Num } from '../../ui/Num';
 import { Ask } from '../../ui/Frame';
 import { ActRow, ChoiceRow, DemoFlash, DemoSound, DemoSpeed, DemoText, OptionsScreen, SliderRow, SwitchRow, type OptionTab } from '../../ui/Options';
 import { useEffect, useRef, useState } from 'react';
-import { ITEM, ITEMS, SHOP_STOCK } from '../content/items';
-import { MOVE } from '../content/moves';
 import { SPECIES_BY_ID } from '../content/species';
-import { addItem, type Journal, type Options } from '../core/progress';
-import type { Outcome } from '../core/session';
-import { MILESTONES } from '../content/campaign';
-import { AFF_COLOR, Bar, Btn, Coin, CreatureImg, Modal, Painting, bArt, creatureUrl, evoSceneUrl, nameOf, paintingUrl, warmArt } from './kit';
-import { maxHp, statsFor } from '../core/stats';
+import type { Options } from '../core/progress';
+import { AFF_COLOR, Btn, CreatureImg, bArt, creatureUrl, evoSceneUrl, paintingUrl, warmArt } from './kit';
+import { statsFor } from '../core/stats';
 import { sfx } from '../presentation/audio';
-import { restoreTeam } from '../core/progress';
 import { frameStyle } from '../../bonds/cosmetic';
 import type { Mentor } from './mentor';
 
@@ -28,106 +23,6 @@ export function Dialogue({ lines, onDone }: { lines: Line[]; onDone: () => void 
     <div className={`bs-dlg-box ${l.portrait ? 'said' : ''}`} key={i}>{l.who && <b className="bs-dlg-who">{l.who}</b>}<p>{l.text}</p><span className="bs-dlg-more" aria-hidden>{i + 1 < lines.length ? '▼' : '✦'}</span></div>
   </div>;
 }
-
-export function BattleResult({ outcome, title, lead, onClose }: { lead?: string; outcome: Outcome; title: string; onClose: () => void }) {
-  const levels = outcome.growth.filter(g => g.k === 'level'), learns = outcome.growth.filter(g => g.k === 'learn');
-  const v = outcome.blackout ? 'lose' : outcome.fled ? 'flee' : outcome.won ? 'win' : 'lose', head = outcome.blackout ? 'You blacked out' : outcome.fled ? 'You got away' : outcome.won ? 'Victory' : 'Defeat';
-  return (
-    <Modal
-      title={head}
-      variant={v}
-      wide
-      art={lead && <Painting id={outcome.bound?.species ?? lead} />}
-      kicker={outcome.won ? 'Battle won' : outcome.fled ? 'Escaped' : 'Battle lost'}
-      onClose={onClose}
-      actions={
-        <Btn v="primary" onClick={onClose} data-pad-default data-testid="result-continue">
-          Continue
-        </Btn>
-      }
-    >
-      {outcome.blackout && (
-        <p className="bs-result-text">
-          Your team was overwhelmed. You are carried back to the Haven sanctuary and healed. A tenth of your coins is lost in the scramble.
-        </p>
-      )}
-      {outcome.fled && <p className="bs-result-text">You slipped away from {title} without a scratch.</p>}
-      {!outcome.won && !outcome.fled && !outcome.blackout && <p className="bs-result-text">{title} proved too strong this time. Heal up and try again.</p>}
-      {outcome.won && (
-        <>
-          <p className="bs-result-text">
-            You won against <b>{title}</b>.
-          </p>
-          <div className="bs-reward-row">
-            <span className="bs-reward">
-              <small>Experience</small>
-              <b>+<Num value={outcome.xp} from={0} /> XP</b>
-            </span>
-            <span className="bs-reward">
-              <small>Coins</small>
-              <b>
-                <Coin n={outcome.coins} from={0} />
-              </b>
-            </span>
-          </div>
-          {outcome.bound && (
-            <p className="bs-result-bound">
-              <CreatureImg id={outcome.bound.species} className="mini" />
-              <span>
-                <small>New companion</small>
-                <b>{nameOf(outcome.bound)}</b>{' '}
-                {outcome.boundWhere === 'team'
-                  ? 'joined your team!'
-                  : outcome.boundWhere === 'storage'
-                    ? 'was sent to storage.'
-                    : 'could not be kept: everything is full.'}
-              </span>
-            </p>
-          )}
-          {(levels.length > 0 || learns.length > 0) && (
-            <ul className="bs-result-list">
-              {levels.map((g, k) =>
-                g.k === 'level' ? (
-                  <li key={`l${k}`}>
-                    {uidSpecies[g.uid] && <CreatureImg id={uidSpecies[g.uid]} className="mini" />}
-                    <span>
-                      {nameOfUid(g.uid)} reached <b>Lv {g.level}</b>
-                    </span>
-                    <span className="up">▲</span>
-                  </li>
-                ) : null,
-              )}
-              {learns.map((g, k) =>
-                g.k === 'learn' ? (
-                  <li key={`n${k}`}>
-                    {uidSpecies[g.uid] && <CreatureImg id={uidSpecies[g.uid]} className="mini" />}
-                    <span>
-                      {nameOfUid(g.uid)} learned <b>{MOVE[g.move].name}</b>
-                      {g.equipped ? '' : ' (kept in the Party screen)'}
-                    </span>
-                    <span className="up">✦</span>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-          )}
-          {outcome.newMilestones.length > 0 && (
-            <div className="bs-ms-new">
-              {outcome.newMilestones.map(id => (
-                <span key={id} className="bs-badge">
-                  ✦ {MILESTONES.find(m => m.id === id)?.name}
-                </span>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </Modal>
-  );
-}
-let uidNames: Record<string, string> = {}, uidSpecies: Record<string, string> = {};
-export const setUidNames = (j: Journal) => { uidNames = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, nameOf(c)])); uidSpecies = Object.fromEntries([...j.team, ...j.storage].map(c => [c.uid, c.species])); };
-const nameOfUid = (u: string) => uidNames[u] ?? 'A creature';
 
 const STATS5 = [['hp', 'Health'], ['pow', 'Power'], ['grd', 'Guard'], ['spi', 'Spirit'], ['spd', 'Speed']] as const;
 export function EvolutionScene({ from, to, level, nick, still, onCommit, onDone }: { from: string; to: string; level: number; nick?: string; still?: boolean; onCommit: () => void; onDone: (go: boolean) => void }) {
@@ -198,83 +93,6 @@ export function EvolutionScene({ from, to, level, nick, still, onCommit, onDone 
       </div>
     </div>
   );
-}
-
-export function Shop({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
-  const [tab, setTab] = useState<'buy' | 'sell'>('buy');
-  const buy = (id: string) => edit(j => { const p = ITEM[id].price; if (j.coins >= p) { j.coins -= p; addItem(j, id, 1); sfx('ui'); } });
-  const sell = (id: string) => edit(j => { if ((j.items[id] ?? 0) > 0) { j.items[id]--; if (j.items[id] <= 0) delete j.items[id]; j.coins += Math.floor(ITEM[id].price / 2); sfx('ui'); } });
-  const sellable = ITEMS.filter(i => (journal.items[i.id] ?? 0) > 0 && i.price > 0);
-  return (
-    <Modal
-      title="Brindle’s Supplies"
-      kicker="Haven market"
-      variant="shop"
-      wide
-      art={<img src={bArt('npc/shopkeeper.webp')} alt="" draggable={false} />}
-      onClose={onClose}
-      actions={
-        <>
-          <Coin n={journal.coins} />
-          <Btn onClick={onClose} data-pad-cancel data-testid="shop-close">
-            Leave
-          </Btn>
-        </>
-      }
-    >
-      <div className="bs-tabs mini" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'buy'} className={tab === 'buy' ? 'on' : ''} onClick={() => setTab('buy')}>
-          Buy
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'sell'} className={tab === 'sell' ? 'on' : ''} onClick={() => setTab('sell')}>
-          Sell
-        </button>
-      </div>
-      <ul className="bs-shop" data-testid="shop-list">
-        {(tab === 'buy' ? SHOP_STOCK.map(id => ITEM[id]) : sellable).map(it => (
-          <li key={it.id}>
-            <span className="bs-shop-ico">
-              <img
-                src={bArt(`ui/item_${it.id}.webp`)}
-                alt=""
-                draggable={false}
-                onError={e => {
-                  (e.target as HTMLImageElement).style.visibility = 'hidden';
-                }}
-              />
-            </span>
-            <span className="bs-shop-t">
-              <b>{it.name}</b>
-              <small>{it.text}</small>
-            </span>
-            <em className="bs-shop-own" title="You own">
-              Owned <b>{journal.items[it.id] ?? 0}</b>
-            </em>
-            {tab === 'buy' ? (
-              <Btn v="primary" onClick={() => buy(it.id)} why={journal.coins < it.price ? 'Not enough coins.' : undefined} data-testid={`buy-${it.id}`}>
-                <Coin n={it.price} />
-              </Btn>
-            ) : (
-              <Btn onClick={() => sell(it.id)} data-testid={`sell-${it.id}`}>
-                Sell <Coin n={Math.floor(it.price / 2)} />
-              </Btn>
-            )}
-          </li>
-        ))}
-        {tab === 'sell' && !sellable.length && <p className="bs-note">Nothing to sell.</p>}
-      </ul>
-    </Modal>
-  );
-}
-
-export function Sanctuary({ journal, edit, onClose }: { journal: Journal; edit: (fn: (j: Journal) => void) => void; onClose: () => void }) {
-  const [rested, setRested] = useState(false); const hurt = [...journal.team, ...journal.storage].filter(c => c.hp < maxHp(c)).length;
-  return <Modal title="Haven Sanctuary" kicker="Healer Ysolde" variant="sanct" wide art={<img src={bArt('npc/healer_ysolde.webp')} alt="" draggable={false}/>} onClose={onClose} actions={<Btn onClick={onClose} data-pad-cancel data-testid="sanct-close">Leave</Btn>}>
-    <p>Healer Ysolde greets you. “Rest here. Everyone heals, and nobody is ever charged for it.”</p>
-    <ul className="bs-sanct-team" aria-label="Team health">{journal.team.map(c => <li key={c.uid} className={c.hp <= 0 ? 'down' : ''}><CreatureImg id={c.species} className="mini"/><b>{nameOf(c)}</b><Bar value={c.hp} max={maxHp(c)} kind="hp" label={`${nameOf(c)} health`}/><small>{c.hp}/{maxHp(c)}</small></li>)}</ul>
-    <div className="bs-sanct"><Btn v="primary" onClick={() => { edit(j => { restoreTeam(j); }); sfx('heal'); setRested(true); }} data-pad-default data-testid="sanct-rest">Rest your whole roster<small>{hurt ? `${hurt} ${hurt === 1 ? 'creature needs' : 'creatures need'} healing · ` : ''}Restores health and refreshes Bond treats</small></Btn></div>
-    {rested && <p className="bs-sanct-ok" role="status" data-testid="sanct-done">Ysolde's light settles over your roster. Everyone is at full health, and Bond treats can be shared again.</p>}
-  </Modal>;
 }
 
 type OptTab = 'sound' | 'battle' | 'display' | 'journal';

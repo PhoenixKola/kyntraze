@@ -56,7 +56,7 @@ test('beasts online friend duel, two browsers, local server', async ({ browser }
   await b.page.getByTestId('duel-code').fill('ZZZZZZ'); await b.page.getByTestId('duel-join').click();
   await expect(b.page.getByTestId('duel-error')).toBeVisible({ timeout: 10000 }); await shot(b.page, 'b')('bad-code');
   await b.page.getByTestId('duel-code').fill(code); await b.page.getByTestId('duel-join').click(); await expect(b.page.getByTestId('duel-room-code')).toBeVisible({ timeout: 10000 });
-  await expect(a.page.locator('.bs-duel-players li').nth(1)).toContainText('Brin', { timeout: 10000 });
+  await expect(a.page.locator('[data-testid="duel-players"] li').nth(1)).toContainText('Brin', { timeout: 10000 });
   await shot(a.page, 'a')('table'); await shot(b.page, 'b')('table');
   await a.page.getByTestId('duel-ready').click(); await b.page.getByTestId('duel-ready').click();
   await expect(a.page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 }); await expect(b.page.getByTestId('bs-battle')).toBeVisible({ timeout: 20000 });

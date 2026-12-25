@@ -442,6 +442,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 .cv-stars i { width: .95em; height: .95em; background: linear-gradient(180deg, #fff4c9, #f3b23c 70%); clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 97%, 50% 76%, 19% 97%, 29% 60%, 0 37%, 37% 34%); }
 .cv-stars { filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000c); }
 .cv-stars.r1 i { background: linear-gradient(180deg, #f0f4fa, #9aa6b8 75%); }
+.cv-stars.r3 i { background: linear-gradient(180deg, #ffffff, #ffd257 45%, #ff8f3c); }
 .cv-stage .tier-1 { --frame: url(/art/convergence/ui/frame-1.webp); }
 .cv-stage .tier-2 { --frame: url(/art/convergence/ui/frame-2.webp); }
 .cv-stage .tier-3 { --frame: url(/art/convergence/ui/frame-3.webp); }
@@ -472,6 +473,7 @@ main:where(.cv-play)[data-coach="result"] .cv-result [data-testid="cv-allfights"
 .cv-trow .steps i { font: 700 max(11px, calc(14 * var(--cu))) var(--sans); font-style: normal; color: #948aa9; }
 .cv-trow .steps i + i::before { content: '›'; margin: 0 .35em; color: #8076957a; }
 .cv-trow .steps i.on { color: var(--gold); }
+.cv-trow.m4 .steps i.on { color: #d9c4ff; }
 .cv-trow:hover .nm, .cv-trow:focus-visible .nm { color: #fff; }
 .cv-trow:focus-visible, .cv-thex:focus-visible, .cv-stand .row:focus-visible, .cv-incbtn:focus-visible, .cv-meter button:focus-visible, .cv-gallery .cv-offer:focus-visible, .cv-slot button:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: 1px; }
 @keyframes cv-metal { 0% { transform: scale(.7); filter: brightness(3) drop-shadow(0 0 18px #fff3c2); } 55% { transform: scale(1.14); filter: brightness(1.7) drop-shadow(0 0 16px #ffd98a); } 100% { transform: none; } }
@@ -655,6 +657,7 @@ button.cv-isl:focus-visible { outline: 3px solid var(--brass-hi); outline-offset
 .cv-offer .copies i { width: max(6px, calc(9 * var(--cu))); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff80; }
 .cv-offer .copies i.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
 .cv-offer .up { position: absolute; z-index: 1; right: 4.5%; top: 27%; padding: 4px 7px; border-radius: 99px; background: #0a0616d9; box-shadow: 0 0 0 1px var(--gold); font-size: max(13px, calc(21 * var(--cu))); }
+.cv-offer.up3 .up { box-shadow: 0 0 0 2px #ffb35c, 0 0 14px #ff9a3c; }
 .cv-offer .lk { position: absolute; z-index: 1; left: 50%; top: -3%; width: 1.7em; height: 1.7em; transform: translateX(-50%); filter: drop-shadow(0 0 6px #4ee0c9); }
 .cv-gallery .cv-offer:hover:not([aria-disabled="true"]), .cv-gallery .cv-offer:focus-visible { transform: translateY(-5px) scale(1.025); z-index: 2; filter: brightness(1.1) drop-shadow(0 8px 14px #000c) drop-shadow(0 0 8px color-mix(in srgb, var(--tier) 65%, transparent)); }
 .cv-gallery .cv-offer:active:not([aria-disabled="true"]) { transform: scale(.98); }

@@ -156,7 +156,7 @@ test('exploration: arrival, walking, sanctuary, journal, party and storage, a wi
   await expect(page.getByTestId('bs-prompt')).toContainText(sanct.label.split(':')[0], { timeout: 20000 }); await shot('prompt'); await page.keyboard.press('e');
   await expect(page.getByRole('dialog', { name: 'Haven Sanctuary' })).toBeVisible(); await page.waitForTimeout(700); await shot('sanctuary');
   await page.getByTestId('sanct-rest').click(); await expect(page.getByTestId('sanct-done')).toBeVisible(); await page.waitForTimeout(600); await shot('rested');
-  for (const t of await page.locator('.bs-sanct-team small').allInnerTexts()) { const [a, b] = t.split('/'); expect(a).toBe(b); }
+  for (const t of await page.locator('.bm-beds small').allInnerTexts()) { const [a, b] = t.split('/'); expect(a).toBe(b); }
   await page.getByTestId('sanct-close').click(); await settle(page);
   // the journal atlas
   await page.keyboard.press('j'); await expect(page.getByTestId('bs-journal')).toBeVisible(); await page.getByTestId('tab-atlas').click(); await page.waitForTimeout(500); await shot('atlas');

@@ -8,17 +8,14 @@
 @keyframes sg-burst { 0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateX(var(--r)) scale(.3); opacity: 0; } }
 @keyframes sg-draw { from { stroke-dashoffset: var(--len, 1400); } to { stroke-dashoffset: 0; } }
 @keyframes sg-spin { to { transform: rotate(360deg); } }
-
 /* ground effects paint beneath both fields (creatures and plates) */
 .bs-fx.ground { z-index: 0; }
-
 /* Dawnfall Lance: a spear of dawn falls from the sky onto the foe */
 .sig-dawnfall_lance .halo { left: -2.4em; top: -26em; width: 4.8em; height: 30em; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--c) 35%, #fff4c8) 72%, transparent); filter: blur(7px); animation: sg-fade calc(1.2s * var(--u)) ease-out both; mix-blend-mode: screen; }
 .sig-dawnfall_lance .lance { left: -.55em; top: -13em; width: 1.1em; height: 13em; background: linear-gradient(180deg, transparent, #fff3c0 35%, #fff 80%, var(--c)); clip-path: polygon(50% 100%, 100% 78%, 64% 0, 36% 0, 0 78%); filter: drop-shadow(0 0 .7em var(--c)); animation: sg-lance calc(.8s * var(--u)) cubic-bezier(.7,0,.9,.4) calc(.1s * var(--u)) both; }
 @keyframes sg-lance { 0% { transform: translateY(-22em); opacity: 0; } 25% { opacity: 1; } 68% { transform: translateY(.6em); opacity: 1; } 100% { transform: translateY(.6em) scale(1.6, .15); opacity: 0; } }
 .sig-dawnfall_lance .flare { left: -4em; top: -4em; width: 8em; height: 8em; border-radius: 50%; background: radial-gradient(circle, #fff, color-mix(in srgb, var(--c) 65%, #ffd76a) 35%, transparent 68%); animation: sg-pop calc(.65s * var(--u)) ease-out calc(.6s * var(--u)) both; }
 .sig-dawnfall_lance .ember { left: -.3em; top: -.3em; width: .6em; height: .6em; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 .6em var(--c); animation: sg-burst calc(.75s * var(--u)) ease-out calc((.62s + var(--d)) * var(--u)) both; }
-
 /* Tidal Bulwark: a curling wall of water rises in front of the user, spray bursts on the foe */
 .sig-tidal_bulwark .wall { left: -2.6em; top: -8em; width: 5.2em; height: 16em; border-radius: 10% 80% 80% 10% / 50%; background: repeating-linear-gradient(172deg, rgba(255,255,255,0) 0 .8em, rgba(235,255,255,.45) .8em 1em), linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 40%, transparent) 30%, color-mix(in srgb, var(--c) 80%, #9ef) 78%, #f2ffff 94%, transparent); background-size: 100% 400%, 100% 100%; filter: drop-shadow(0 0 .7em color-mix(in srgb, var(--c) 80%, transparent)); translate: var(--sx) var(--sy); rotate: var(--sa); animation: sg-wall calc(1.35s * var(--u)) cubic-bezier(.2,.8,.3,1) both, sg-flow calc(1.35s * var(--u)) linear both; }
 @keyframes sg-flow { from { background-position: 0 0, 0 0; } to { background-position: 0 -6em, 0 0; } }
@@ -26,7 +23,6 @@
 @keyframes sg-wall { 0% { transform: translateX(var(--off, 3em)) scaleY(0); opacity: 0; } 30% { transform: translateX(var(--off, 3em)) scaleY(1.06); opacity: 1; } 70% { transform: translateX(var(--off, 3em)) scaleY(1); opacity: .95; } 100% { transform: translateX(var(--off, 3em)) scaleY(.9); opacity: 0; } }
 .sig-tidal_bulwark .crest { left: -3.5em; top: -3.5em; width: 7em; height: 7em; border-radius: 50%; border: .35em solid color-mix(in srgb, var(--c) 50%, #fff); animation: sg-pop calc(.6s * var(--u)) ease-out calc(.65s * var(--u)) both; }
 .sig-tidal_bulwark .drop { left: -.3em; top: -.45em; width: .6em; height: .9em; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: color-mix(in srgb, var(--c) 45%, #e8ffff); animation: sg-burst calc(.7s * var(--u)) ease-out calc(.65s * var(--u)) both; }
-
 /* Crown of Briars: a ring of thorns closes into a crown on the foe; leaves circle the user (Mend) */
 .sig-crown_of_briars .crown { left: 0; top: -1.2em; animation: sg-crown calc(1.5s * var(--u)) cubic-bezier(.2,.9,.3,1) calc(.15s * var(--u)) both; }
 .sig-crown_of_briars .crown i { left: -.45em; top: -1em; width: .9em; height: 2em; background: linear-gradient(0deg, #2f4a1c, color-mix(in srgb, var(--c) 70%, #c8f08a)); clip-path: polygon(50% 0, 100% 100%, 0 100%); transform: rotate(var(--a)) translateY(-5.4em); filter: drop-shadow(0 0 .3em var(--c)); }
@@ -34,7 +30,6 @@
 .sig-crown_of_briars .vine { left: -5.6em; top: -6.8em; width: 11.2em; height: 11.2em; border-radius: 50%; border: .28em dashed color-mix(in srgb, var(--c) 80%, #2f4a1c); animation: sg-fade calc(1.4s * var(--u)) ease-out calc(.2s * var(--u)) both, sg-spin calc(3s * var(--u)) linear infinite; }
 .sig-crown_of_briars .leaves { left: 0; top: 0; translate: var(--sx) var(--sy); animation: sg-spin calc(1.6s * var(--u)) linear both, sg-fade calc(1.6s * var(--u)) ease-out both; }
 .sig-crown_of_briars .leaves i { left: -.55em; top: -.3em; width: 1.1em; height: .6em; border-radius: 0 100%; background: linear-gradient(135deg, #b8ee8a, #4f9a3c); transform: rotate(var(--a)) translateX(4.6em); box-shadow: 0 0 .5em rgba(140,230,110,.6); }
-
 /* Fault Line: the ground splits from the user to the foe and stone shards burst up under it */
 .sig-fault_line .crack polyline { fill: none; stroke: #2a1d12; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1400; filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 2px #ffcf7a); animation: sg-draw calc(.5s * var(--u)) cubic-bezier(.5,0,.6,1) calc(.08s * var(--u)) both, sg-out calc(1.5s * var(--u)) linear both; }
 .sig-fault_line .crack .c2 { stroke-width: 3; animation-delay: calc(.25s * var(--u)), 0s; }
@@ -42,7 +37,6 @@
 .sig-fault_line .shard { left: var(--x); top: calc(92px - var(--h)); width: 1.1em; height: var(--h); margin-left: -.55em; background: linear-gradient(180deg, #e6d2a6, #8a6a40 60%, #4e3a22); clip-path: polygon(45% 0, 100% 100%, 0 100%); transform-origin: 50% 100%; animation: sg-rise calc(.9s * var(--u)) cubic-bezier(.2,1.4,.4,1) calc(var(--d) * var(--u)) both; filter: drop-shadow(0 0 .3em rgba(0,0,0,.5)); }
 @keyframes sg-rise { 0% { transform: scaleY(0); opacity: 1; } 35% { transform: scaleY(1.1); } 75% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(.6) translateY(.5em); opacity: 0; } }
 .sig-fault_line .dust { left: -6em; top: calc(92px - 1.5em); width: 12em; height: 3em; border-radius: 50%; background: radial-gradient(ellipse, rgba(170,140,100,.7), transparent 70%); filter: blur(4px); animation: sg-pop calc(.8s * var(--u)) ease-out calc(.45s * var(--u)) both; }
-
 /* Basalt Ram: a basalt streak drives from the user into the foe, the ground shudders, a kick of recoil returns */
 .sig-basalt_ram .trail { left: 0; top: -.9em; width: calc(var(--dist) * .32); height: 1.8em; translate: calc(var(--sx) * .32) calc(var(--sy) * .32); rotate: var(--sa); transform-origin: 0 50%; background: linear-gradient(90deg, transparent, rgba(70,52,38,.55) 40%, rgba(40,30,24,.95) 82%, color-mix(in srgb, var(--c) 60%, #ffe2a8)); clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%); animation: sg-streak calc(.6s * var(--u)) cubic-bezier(.6,0,.8,.6) calc(.25s * var(--u)) both; }
 @keyframes sg-streak { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
@@ -52,23 +46,21 @@
 .sig-basalt_ram .quake.q2 { animation-delay: calc(.8s * var(--u)); border-width: .25em; }
 .sig-basalt_ram .dust { left: -.6em; top: 1.6em; width: 1.2em; height: 1.2em; border-radius: 50%; background: rgba(160,130,95,.75); filter: blur(2px); --r: 6em; animation: sg-burst calc(.8s * var(--u)) ease-out calc(.64s * var(--u)) both; }
 .sig-basalt_ram .recoil { left: -2em; top: -2em; width: 4em; height: 4em; border-radius: 50%; border: .2em dotted color-mix(in srgb, var(--c) 70%, #fff); translate: var(--sx) var(--sy); animation: sg-pop calc(.5s * var(--u)) ease-out calc(1s * var(--u)) both; }
-
 /* Gale Edge: two spinning crescent blades of wind cross through the foe */
 .sig-gale_edge .blade { left: -2.8em; top: -2.8em; width: 5.6em; height: 5.6em; border-radius: 50%; background: radial-gradient(circle at 30% 50%, transparent 52%, #ffffff 58%, color-mix(in srgb, var(--c) 75%, #7fd8ff) 66%, transparent 70%); -webkit-mask: linear-gradient(90deg, transparent 35%, #000 55%); mask: linear-gradient(90deg, transparent 35%, #000 55%); filter: drop-shadow(0 0 .35em rgba(20,40,70,.7)) drop-shadow(0 0 .6em var(--c)); animation: sg-blade calc(.6s * var(--u)) cubic-bezier(.4,0,.7,1) calc(.4s * var(--u)) both; --lift: -2em; }
 .sig-gale_edge .blade.b2 { animation-delay: calc(1.05s * var(--u)); --lift: 2em; border-right-color: color-mix(in srgb, var(--c) 40%, #fff); }
 @keyframes sg-blade { 0% { transform: translate(var(--sx), calc(var(--sy) + var(--lift))) rotate(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 75% { transform: translate(.5em, calc(var(--lift) * -.3)) rotate(600deg) scale(1.1); opacity: 1; } 100% { transform: translate(-2.5em, calc(var(--lift) * -.8)) rotate(760deg) scale(.8); opacity: 0; } }
 .sig-gale_edge .streak { left: 0; top: -1px; width: var(--dist); height: 2px; translate: var(--sx) var(--sy); rotate: var(--sa); transform-origin: 0 50%; background: linear-gradient(90deg, transparent, rgba(240,252,255,.9) 70%, transparent); animation: sg-wind calc(.5s * var(--u)) ease-out calc((.35s + var(--d)) * var(--u)) both; }
 @keyframes sg-wind { 0% { transform: translateY(var(--y)) scaleX(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(var(--y)) scaleX(1) translateX(10%); opacity: 0; } }
-
 /* Static Storm: a dark cell gathers over the foe and three bolts strike, one per hit */
 .sig-static_storm .cloud { left: -8em; top: calc(-320px - 2.2em); width: 16em; height: 4.4em; border-radius: 50%; background: radial-gradient(ellipse, rgba(50,52,76,.92), rgba(50,52,76,.4) 50%, transparent 72%); filter: blur(3px); animation: sg-cloud calc(2.6s * var(--u)) ease-out both; }
 @keyframes sg-cloud { 0% { opacity: 0; transform: scaleX(.6); } 15% { opacity: 1; transform: scaleX(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
 .sig-static_storm .bolt polyline { fill: none; stroke: #fffbe0; stroke-width: 4; stroke-linejoin: bevel; filter: drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 2px #fff); }
 .sig-static_storm .bolt { opacity: 0; animation: sg-flash calc(.34s * var(--u)) steps(1, end) calc(.7s * var(--u)) both; }
-.sig-static_storm .bolt.k1 { animation-delay: calc(1.36s * var(--u)); } .sig-static_storm .bolt.k2 { animation-delay: calc(2.02s * var(--u)); }
+.sig-static_storm .bolt.k1 { animation-delay: calc(1.36s * var(--u)); }
+.sig-static_storm .bolt.k2 { animation-delay: calc(2.02s * var(--u)); }
 @keyframes sg-flash { 0% { opacity: 1; } 20% { opacity: .25; } 35% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 0; } }
 .sig-static_storm .spark { left: -.15em; top: -.9em; width: .3em; height: 1.8em; background: linear-gradient(#fff, var(--c)); --r: 3.5em; animation: sg-burst calc(.35s * var(--u)) ease-out calc((var(--d) + .55s) * var(--u)) both; }
-
 /* Veilmist: cool mist rises around the user and a veil settles (heal, cleanse, Mend) */
 .sig-veilmist .mist { left: calc(var(--x) - 3.6em); top: -5.5em; width: 7.2em; height: 11em; border-radius: 50%; background: radial-gradient(ellipse, rgba(235,252,255,.95), color-mix(in srgb, var(--c) 45%, rgba(190,240,250,.7)) 45%, transparent 72%); filter: blur(6px); animation: sg-mist calc(1.6s * var(--u)) ease-out calc(var(--d) * var(--u)) both; }
 @keyframes sg-mist { 0% { transform: translateY(3em) scale(.7); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-3em) scale(1.25); opacity: 0; } }
@@ -76,23 +68,24 @@
 @keyframes sg-veil { 0% { transform: translateY(-3em) scaleY(.4); opacity: 0; } 40% { transform: translateY(0) scaleY(1); opacity: 1; } 100% { opacity: 0; } }
 .sig-veilmist .drop { left: var(--x); top: 3em; width: .45em; height: .7em; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #e6fbff; box-shadow: 0 0 .5em var(--c); animation: sg-up calc(1.2s * var(--u)) ease-out calc((.25s + var(--d)) * var(--u)) both; }
 @keyframes sg-up { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-9em); opacity: 0; } }
-
 /* Thorn Web: a thorned web is drawn across the foe (Snare, Exposed) */
 .sig-thorn_web .web { animation: sg-out calc(1.7s * var(--u)) linear both; }
 .sig-thorn_web .web line, .sig-thorn_web .web polygon { fill: none; stroke: #2f4a1c; stroke-width: 3; stroke-linecap: round; --len: 260; stroke-dasharray: 260; filter: drop-shadow(0 0 3px var(--c)); animation: sg-draw calc(.35s * var(--u)) ease-out calc(.3s * var(--u)) both; }
 .sig-thorn_web .web polygon { stroke-width: 2.4; stroke: color-mix(in srgb, var(--c) 70%, #2f4a1c); --len: 700; stroke-dasharray: 700; }
-.sig-thorn_web .web .r1 { animation-delay: calc(.45s * var(--u)); } .sig-thorn_web .web .r2 { animation-delay: calc(.55s * var(--u)); } .sig-thorn_web .web .r0 { animation-delay: calc(.38s * var(--u)); }
+.sig-thorn_web .web .r1 { animation-delay: calc(.45s * var(--u)); }
+.sig-thorn_web .web .r2 { animation-delay: calc(.55s * var(--u)); }
+.sig-thorn_web .web .r0 { animation-delay: calc(.38s * var(--u)); }
 .sig-thorn_web .thorn { left: -.3em; top: -.5em; width: .6em; height: 1em; background: #6f9a3a; clip-path: polygon(50% 0, 100% 100%, 0 100%); translate: var(--x) var(--y); rotate: var(--a); animation: sg-thorn calc(1.3s * var(--u)) ease-out calc(.6s * var(--u)) both; }
 @keyframes sg-thorn { 0% { transform: scale(0); opacity: 0; } 25% { transform: scale(1.3); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
-
 /* Ashen Talon Storm: four raking sets of burning talon marks, one per hit, shedding ash */
 .sig-ashen_talons .talon { left: -4.5em; top: 0; rotate: var(--r); }
 .sig-ashen_talons .talon i { left: 0; width: 9em; height: .36em; border-radius: 50%; background: linear-gradient(90deg, transparent, #fff1d0 35%, var(--c) 70%, transparent); filter: drop-shadow(0 0 .35em var(--c)); transform-origin: 0 50%; animation: sg-rake calc(.42s * var(--u)) cubic-bezier(.3,.9,.4,1) calc(var(--d) * var(--u) + .52s * var(--u)) both; }
-.sig-ashen_talons .talon i:nth-child(1) { top: -1em; } .sig-ashen_talons .talon i:nth-child(2) { top: 0; animation-delay: calc((var(--d) + .55s) * var(--u)); } .sig-ashen_talons .talon i:nth-child(3) { top: 1em; animation-delay: calc((var(--d) + .58s) * var(--u)); }
+.sig-ashen_talons .talon i:nth-child(1) { top: -1em; }
+.sig-ashen_talons .talon i:nth-child(2) { top: 0; animation-delay: calc((var(--d) + .55s) * var(--u)); }
+.sig-ashen_talons .talon i:nth-child(3) { top: 1em; animation-delay: calc((var(--d) + .58s) * var(--u)); }
 @keyframes sg-rake { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1) translateX(1em); opacity: 0; } }
 .sig-ashen_talons .ash { left: var(--x); top: -1em; width: .35em; height: .35em; background: #6b625a; box-shadow: 0 0 .3em #ff9b4a; animation: sg-ash calc(1.4s * var(--u)) ease-out calc((var(--d) + .5s) * var(--u)) both; }
 @keyframes sg-ash { 0% { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-5em) translateX(1.5em) rotate(220deg); opacity: 0; } }
-
 /* Null Fold: space folds shut around the foe and its energy is pulled back to the user (Silence, energy drain) */
 .sig-null_fold .fold { left: -4.5em; top: -4.5em; width: 9em; height: 9em; border: .3em solid color-mix(in srgb, var(--c) 70%, #fff); background: radial-gradient(circle, rgba(12,4,26,.92) 0 35%, rgba(40,16,70,.5) 60%, transparent 72%); box-shadow: 0 0 1.4em var(--c), inset 0 0 1.4em var(--c); animation: sg-fold calc(1s * var(--u)) cubic-bezier(.6,0,.4,1) calc(.15s * var(--u)) both; }
 .sig-null_fold .fold.f2 { border-width: .18em; animation-delay: calc(.28s * var(--u)); --dir: -1; }
@@ -101,14 +94,12 @@
 @keyframes sg-rift { 0% { transform: scale(0); } 40% { transform: scale(1.4); } 100% { transform: scale(0); } }
 .sig-null_fold .mote { left: -.4em; top: -.4em; width: .8em; height: .8em; border-radius: 50%; background: #e8dcff; box-shadow: 0 0 .7em var(--c), 0 0 .2em #fff; animation: sg-drain calc(.7s * var(--u)) cubic-bezier(.5,0,.6,1) calc(var(--d) * var(--u) + .3s * var(--u)) both; }
 @keyframes sg-drain { 0% { transform: rotate(var(--a)) translateX(3.2em) rotate(calc(-1 * var(--a))); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--sx), var(--sy)) scale(.4); opacity: 0; } }
-
 /* Nocturne Lull: night falls over the foe, a crescent moon and a lullaby (Daze, Exposed) */
 .sig-nocturne_lull .dusk { left: -11em; top: -11em; width: 22em; height: 22em; border-radius: 50%; background: radial-gradient(circle, rgba(24,12,56,.55), rgba(24,12,56,.25) 45%, transparent 70%); animation: sg-fade calc(1.8s * var(--u)) ease-out both; }
 .sig-nocturne_lull .moon { left: 1.5em; top: -8.5em; width: 3em; height: 3em; border-radius: 50%; box-shadow: inset -.85em .35em 0 0 #f2ecff; filter: drop-shadow(0 0 .8em var(--c)) drop-shadow(0 0 .3em #fff); animation: sg-moon calc(1.8s * var(--u)) ease-out both; }
 @keyframes sg-moon { 0% { transform: translateY(-2em) rotate(-25deg); opacity: 0; } 30% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(1em) rotate(10deg); opacity: 0; } }
 .sig-nocturne_lull .note { left: var(--x); top: -6em; font: 700 1.4em/1 serif; font-style: normal; color: #ece4ff; text-shadow: 0 0 .5em var(--c), 0 0 .2em #fff; animation: sg-lull calc(1.5s * var(--u)) ease-in-out calc((.2s + var(--d)) * var(--u)) both; }
 @keyframes sg-lull { 0% { transform: translate(0, 0); opacity: 0; } 25% { opacity: 1; transform: translate(.6em, 1.5em); } 55% { transform: translate(-.6em, 3em); } 80% { opacity: .9; } 100% { transform: translate(.4em, 4.6em); opacity: 0; } }
-
 /* Helion Burst: the user forms a small sun, sights the foe precisely and it detonates into rays */
 .sig-helion_burst .sight { left: -2.4em; top: -2.4em; width: 4.8em; height: 4.8em; border-radius: 50%; border: 2px solid rgba(255,240,200,.95); box-shadow: 0 0 .6em var(--c); animation: sg-sight calc(.62s * var(--u)) ease-out both; }
 .sig-helion_burst .sight::before, .sig-helion_burst .sight::after { content: ""; position: absolute; left: 50%; top: -1em; bottom: -1em; width: 2px; margin-left: -1px; background: rgba(255,240,200,.9); }
@@ -119,7 +110,6 @@
 .sig-helion_burst .corona { left: -3em; top: -3em; width: 6em; height: 6em; border-radius: 50%; border: .35em solid #fff1c0; box-shadow: 0 0 1.6em var(--c), inset 0 0 1em var(--c); animation: sg-pop calc(.6s * var(--u)) ease-out calc(.68s * var(--u)) both; }
 .sig-helion_burst .ray { left: 0; top: -.12em; width: var(--l); height: .24em; transform-origin: 0 50%; rotate: var(--a); background: linear-gradient(90deg, #fff, #ffe08a 40%, transparent); animation: sg-ray calc(.55s * var(--u)) ease-out calc(.7s * var(--u)) both; }
 @keyframes sg-ray { 0% { transform: translateX(1em) scaleX(0); opacity: 1; } 50% { transform: translateX(1.5em) scaleX(1); opacity: 1; } 100% { transform: translateX(3em) scaleX(1); opacity: 0; } }
-
 /* Nine-Tail Mirage: nine foxfire tails fan out behind the user, foxfire curves in and the foe's outline wavers */
 .sig-nine_tail_mirage .tail { left: -.9em; top: -8.6em; width: 1.8em; height: 8.6em; border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%; background: linear-gradient(0deg, rgba(255,120,40,0), color-mix(in srgb, var(--c) 90%, #ff7a2a) 30%, #ffb45a 65%, #fff0c8 94%); filter: drop-shadow(0 0 .45em #ff8a3a) drop-shadow(0 0 .15em rgba(90,20,0,.6)); transform-origin: 50% 100%; translate: calc(var(--sx) - cos(var(--sa)) * 3.4em) calc(var(--sy) + 1.2em); rotate: calc(var(--a) * .8 - cos(var(--sa)) * 28deg); opacity: .9; animation: sg-tail calc(1.7s * var(--u)) ease-in-out calc(var(--d) * var(--u)) both; }
 @keyframes sg-tail { 0% { transform: scaleY(0); opacity: 0; } 22% { transform: scaleY(1.05) rotate(5deg); opacity: .95; } 45% { transform: scaleY(.95) rotate(-6deg); } 70% { transform: scaleY(1) rotate(4deg); opacity: .9; } 100% { transform: scaleY(.6) rotate(0); opacity: 0; } }
@@ -127,13 +117,11 @@
 @keyframes sg-fox { 0% { transform: translate(var(--sx), calc(var(--sy) - 4em)) scale(.4); opacity: 0; } 15% { opacity: 1; } 55% { transform: translate(calc(var(--sx) * .45), calc(var(--sy) * .45 - 7em + var(--k) * 3.5em)) scale(1) rotate(180deg); } 100% { transform: translate(0, 0) scale(.6) rotate(400deg); opacity: 0; } }
 .sig-nine_tail_mirage .shimmer { left: -6em; top: -7em; width: 12em; height: 14em; border-radius: 50%; border: .18em solid rgba(255,200,140,.55); box-shadow: 0 0 1.5em rgba(255,170,90,.45), inset 0 0 2em rgba(255,170,90,.35); animation: sg-haze calc(.9s * var(--u)) ease-in-out calc(.75s * var(--u)) both; }
 @keyframes sg-haze { 0% { transform: scale(.7); opacity: 0; } 30% { opacity: 1; transform: scale(1) skewX(4deg); } 60% { transform: scale(1.06) skewX(-4deg); } 100% { transform: scale(1.2); opacity: 0; } }
-
 /* Dawnsong: radiant song rings travel to the foe and golden feathers fall around the user (heal, Mend) */
 .sig-dawnsong .wave { left: -2.2em; top: -5em; width: 4.4em; height: 10em; border-radius: 50%; border-right: .55em solid #fff4c8; box-shadow: .5em 0 1em -.4em color-mix(in srgb, var(--c) 80%, #ffd76a); filter: drop-shadow(0 0 .5em #ffd76a) drop-shadow(0 0 .2em rgba(80,40,0,.5)); animation: sg-song calc(.75s * var(--u)) ease-out calc(var(--d) * var(--u)) both; }
 @keyframes sg-song { 0% { transform: translate(var(--sx), var(--sy)) rotate(var(--sa)) scale(.35); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(0, 0) rotate(var(--sa)) scale(1.5); opacity: 0; } }
 .sig-dawnsong .feather { left: calc(var(--x) - .35em); top: -6em; width: .7em; height: 1.6em; border-radius: 50% 50% 50% 50% / 80% 80% 20% 20%; background: linear-gradient(180deg, #fff6d6, #f2c45a); box-shadow: 0 0 .5em var(--c); translate: var(--sx) var(--sy); animation: sg-feather calc(1.5s * var(--u)) ease-in-out calc(var(--d) * var(--u)) both; }
 @keyframes sg-feather { 0% { transform: translateY(-2em) rotate(-30deg); opacity: 0; } 20% { opacity: 1; } 50% { transform: translate(.8em, 2em) rotate(25deg); } 100% { transform: translate(-.4em, 6em) rotate(-15deg); opacity: 0; } }
-
 /* Warden's Anchor: an anchor on a chain drops onto the foe while a ward dome closes over the user (guard, ward, Daze) */
 .sig-wardens_anchor .anchor { animation: sg-anchor calc(1.5s * var(--u)) cubic-bezier(.6,0,.9,.4) calc(.12s * var(--u)) both; }
 .sig-wardens_anchor .anchor path, .sig-wardens_anchor .anchor circle { fill: none; stroke: #e6deff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 5px var(--c)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
@@ -142,7 +130,6 @@
 .sig-wardens_anchor .thud { left: -5em; top: 2.2em; width: 10em; height: 3em; border-radius: 50%; border: .4em solid color-mix(in srgb, var(--c) 70%, #fff); box-shadow: 0 0 1.4em var(--c); animation: sg-pop calc(.7s * var(--u)) ease-out calc(.62s * var(--u)) both; }
 .sig-wardens_anchor .dome { left: -6em; top: -8em; width: 12em; height: 12em; border-radius: 50%; border: .2em solid color-mix(in srgb, var(--c) 55%, #fff); background: radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--c) 30%, transparent) 70%, transparent 72%); translate: var(--sx) var(--sy); animation: sg-dome calc(1.5s * var(--u)) cubic-bezier(.2,.9,.3,1) both; }
 @keyframes sg-dome { 0% { transform: scale(.3); opacity: 0; } 30% { transform: scale(1.05); opacity: 1; } 80% { opacity: .85; } 100% { transform: scale(1); opacity: 0; } }
-
 /* Leviathan Coil (Orvath): a gravity well opens under the foe, debris spirals into it and a celestial coil closes around it */
 .sig-leviathan_coil .lens { left: -10em; top: -10em; width: 20em; height: 20em; border-radius: 50%; background: radial-gradient(circle, transparent 28%, rgba(255,240,210,.12) 40%, rgba(10,6,20,.28) 52%, transparent 66%); animation: sg-lens calc(1.9s * var(--u)) ease-in-out both; }
 @keyframes sg-lens { 0% { transform: scale(1.6); opacity: 0; } 30% { opacity: 1; } 70% { transform: scale(.9); opacity: 1; } 100% { transform: scale(.7); opacity: 0; } }

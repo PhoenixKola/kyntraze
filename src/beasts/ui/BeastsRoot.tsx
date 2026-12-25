@@ -3,7 +3,7 @@ import { useCalm } from '../../ui/feel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { acquireRigs, hasRig, prewarm } from '../rig/RigCreature';
 import { isUnlockAll } from '../../core/profileStore';
-import { OPPONENT_BY_ID, QUESTS, SECRETS, STORY, ZONE_BY_ID, type Opponent } from '../content/campaign';
+import { OPPONENT_BY_ID, QUESTS, SECRETS, STORY, ZONE_BY_ID, ZONE_INFO as ZONES, type Opponent } from '../content/campaign';
 import { QUEST_RULES, progressKey, questProgress } from '../content/questRules';
 import * as story from '../content/story';
 import { SPECIES, SPECIES_BY_ID } from '../content/species';
@@ -18,11 +18,16 @@ import type { Exit, Spot } from '../world/areas';
 import type { Pt } from '../world/walk';
 import { playMusic, setMood, setVolumes, sfx, stopAll } from '../presentation/audio';
 import { Battle, MOOD_OF } from './Battle';
-import { Home, NewJourney } from './Home';
+import { Home } from './Home';
+import { NewJourney } from './NewJourney';
 import { World } from './World';
 import { Party } from './Party';
-import { JournalScreen, Records } from './Journal';
-import { BattleResult, Dialogue, EvolutionScene, OptionsPanel, Sanctuary, Shop, setUidNames, type Line } from './Misc';
+import { JournalScreen } from './Journal';
+import { Records } from './Records';
+import { mapOf, pic } from './Page';
+import { Sanctuary, Shop } from './Haven';
+import { Dialogue, EvolutionScene, OptionsPanel, type Line } from './Misc';
+import { BattleResult } from './End';
 import { Btn, Coin, CreatureImg, Modal, Icon, bArt, creatureUrl, nameOf } from './kit';
 import { maxHp } from '../core/stats';
 import { Ask, PauseMenu } from '../../ui/Frame';
@@ -30,6 +35,7 @@ import { Duel } from './Duel';
 import { goalOf, zoneName } from './goal';
 import { mentorOfTrial } from './mentor';
 import '../beasts.css';
+import '../menus.css';
 
 type Screen = 'home' | 'new' | 'world' | 'battle' | 'party' | 'journal' | 'records' | 'credits' | 'duel';
 interface BattleCtx { state: BattleState; zone: Journal['zone']; opponent?: Opponent; wildFoe?: ReturnType<typeof wildCreature>; title: string; seed: number }
@@ -57,7 +63,6 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
   const flash = useCallback((t: string) => { setToast(t); window.setTimeout(() => setToast(x => (x === t ? '' : x)), 2600); }, []);
   useCalm(!!journal?.options.reducedMotion);
   useEffect(() => { if (journal) { setVolumes(journal.options.music, journal.options.sfx); document.documentElement.dataset.bsText = journal.options.textSize; document.documentElement.dataset.bsRm = journal.options.reducedMotion ? "1" : ""; } }, [journal?.options]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (journal) setUidNames(journal); }, [journal]);
   useEffect(() => {
     const team = jr.current?.team.map(c => c.species) ?? [],
       first = SPECIES.find(sp => hasRig(sp.id))?.id;
@@ -100,6 +105,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
     if (!import.meta.env.DEV) return; const w = window as unknown as { __BS_QA__?: unknown };
     w.__BS_QA__ = {
       journal: () => jr.current,
+      result: (o: Partial<Outcome>) => setResult({ o: { won: false, fled: false, coins: 0, xp: 0, growth: [], flags: [], newMilestones: [], blackout: false, levels: {}, ...o }, title: 'Warden Moss', after: () => undefined }),
+      show: (what: 'shop' | 'rest' | 'credits') => { if (what === 'shop') setShop(true); else if (what === 'rest') setSanct(true); else setScreen('credits'); },
       opponent: (id: string) => {
         const o = OPPONENT_BY_ID[id];
         if (o) startOpponent(o);
@@ -345,7 +352,7 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
     portrait={battle.opponent && (SPECIES_BY_ID[battle.opponent.portrait] ? creatureUrl(battle.opponent.portrait) : bArt(`npc/${battle.opponent.portrait}.webp`))}/>);
   const z = ZONE_BY_ID[journal.zone], goal = goalOf(journal);
   return wrap(
-    <main className={`bs-worldscreen ${dlg ? 'talk' : ''}`} data-testid="bs-worldscreen">
+    <main className={`bs-worldscreen ${dlg ? 'talk' : ''} ${menu ? 'held' : ''}`} data-testid="bs-worldscreen">
       <header className="bs-hud">
         <div className="bs-hud-l">
           <b>{z.name}</b>
@@ -403,7 +410,8 @@ export default function BeastsRoot({ onExit, entry }: { onExit: () => void; entr
         <BattleResult
           outcome={result.o}
           title={result.title}
-          lead={(journal.team.find(c => c.hp > 0) ?? journal.team[0])?.species}
+          journal={journal}
+          lead={(journal.team.find(c => c.hp > 0) ?? journal.team[0]).species}
           onClose={() => {
             const a = result.after;
             setResult(null);
@@ -484,21 +492,10 @@ const story_chapter = (n: number) => STORY.chapters.find(c => c.n === n)?.name ?
 function Credits({ onDone }: { onDone: () => void }) {
   useEffect(() => { const k = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' '].includes(e.key)) onDone(); }; window.addEventListener('keydown', k); const t = setTimeout(onDone, 36000); return () => { window.removeEventListener('keydown', k); clearTimeout(t); }; }, [onDone]);
   return (
-    <main className="bs-credits" data-testid="bs-credits" onClick={onDone}>
-      <div className="bs-credits-roll">
-        {story.CREDITS.map(c => (
-          <section key={c.head}>
-            <h2>{c.head}</h2>
-            {c.lines.map(l => (
-              <p key={l}>{l}</p>
-            ))}
-          </section>
-        ))}
-        <p className="bs-credits-end">The realms are yours to wander.</p>
-      </div>
-      <button type="button" className="bs-skip" onClick={onDone} data-testid="credits-skip">
-        Skip ▸
-      </button>
+    <main className="bm bm-credits" data-testid="bs-credits" onClick={onDone}>
+      {ZONES.map((z, i) => <i key={z.id} style={{ ...pic(mapOf(z.id)), '--i': i } as React.CSSProperties} aria-hidden="true"/>)}
+      <div className="roll">{story.CREDITS.map(c => <section key={c.head}><h2>{c.head}</h2>{c.lines.map(l => <p key={l}>{l}</p>)}</section>)}<p className="end">The realms are yours to wander.</p></div>
+      <button type="button" className="kz-b" onClick={onDone} data-testid="credits-skip">Skip</button>
     </main>
   );
 }

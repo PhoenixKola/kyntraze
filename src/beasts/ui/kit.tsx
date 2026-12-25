@@ -34,7 +34,6 @@ export const STATUS_LABEL: Record<StatusId, { name: string; glyph: string; text:
 export function Btn({ v = 'secondary', children, className = '', why, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { v?: 'primary' | 'secondary' | 'quiet' | 'danger'; why?: string }) {
   return <button type="button" {...p} className={`bs-btn ${v} ${className}`} aria-disabled={why ? true : undefined} aria-describedby={undefined} onClick={e => { if (why) { e.preventDefault(); return; } p.onClick?.(e); }}>{children}</button>;
 }
-export const Panel = ({ title, children, className = '', right }: { title?: string; children: ReactNode; className?: string; right?: ReactNode }) => <section className={`bs-panel ${className}`}>{(title || right) && <header><h3>{title}</h3>{right}</header>}{children}</section>;
 export type IconId = 'book' | 'compass' | 'swords' | 'map' | 'scroll' | 'cog' | 'back' | 'shield' | 'swap' | 'bag' | 'seal' | 'run' | 'party' | 'duel' | 'bolt' | 'sigil' | 'talk' | 'heart' | 'quill' | 'pin' | 'bang' | 'ask' | 'box' | 'star' | 'lock' | 'pen' | 'leaf' | 'trash' | 'plus' | 'potion';
 const ICON: Record<IconId, string> = {
   book: 'M4 4.5C4 3.7 4.7 3 5.5 3H11v16H5.5C4.7 19 4 18.3 4 17.5v-13zM20 4.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5v-13zM6 21h12',
@@ -70,9 +69,6 @@ const ICON: Record<IconId, string> = {
 };
 export const Icon = ({ n, size = 22 }: { n: IconId; size?: number }) => <svg className="bs-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICON[n]}/></svg>;
 /** Large ornate menu plate with a medallion icon, label, hint and a sheen on hover. */
-export function MenuBtn({ icon, label, hint, v = 'secondary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: IconId; label: string; hint?: string; v?: 'primary' | 'secondary' }) {
-  return <button type="button" {...p} className={`bs-mb ${v} ${className}`}><span className="bs-mb-med"><Icon n={icon} size={26}/></span><span className="bs-mb-t"><b>{label}</b>{hint && <small>{hint}</small>}</span><span className="bs-mb-go" aria-hidden>›</span></button>;
-}
 /** Square battle command tile: round icon on top, label beneath. */
 const ACT_TIP: Record<string, string> = {
   Brace: 'Skip your attack and recover 25 energy. Damage you take this turn is still dealt.',
